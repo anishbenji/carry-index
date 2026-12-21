@@ -1,5 +1,5 @@
 import type { PublicModel } from "@cj/schema";
-import { formatCapacity, formatGrams, NNBSP } from "./format.ts";
+import { formatCapacity, formatGrams, groupThousands, NNBSP } from "./format.ts";
 import { modelSummary } from "./view.ts";
 
 /**
@@ -54,46 +54,77 @@ export const METRIC_RATES = [65, 60, 55, 50, 45, 40, 35, 30, 25, 20, 15] as cons
 export const IMPERIAL_RATES = [7, 8, 9, 10, 11, 12, 15, 20, 30] as const;
 /** The slot of `IMPERIAL_RATES[0]`: the 60 g/L line's. */
 export const IMPERIAL_FROM_SLOT = 1;
-/** Compact charts' grams per litre, densest first: every 10 up to 100 g/L, every 20 above it. */
-const COMPACT_RATES = [140, 120, 100, 90, 80, 70] as const;
+/**
+ * The slings and pouches charts' lines, densest first: g/L, and the L/lb line that shares its slot. The two share one
+ * only where each is the other's closest, so a unit switch turns a line only a little; any other line fades in place.
+ * Each g/L value is about 1.4 times the next, so the lines fan evenly. Whole L/lb cannot do that at the dense end: the
+ * step from 1 to 2 L/lb stays wide. A chart draws the values from just past its densest mark to just past its lightest,
+ * where the list reaches that far.
+ */
+export const COMPACT_LINES: readonly (readonly [gramsPerLitre: number | null, litresPerPound: number | null])[] = [
+  [1000, null],
+  [800, null],
+  [560, null],
+  [400, 1],
+  [280, null],
+  [200, 2],
+  [140, 3],
+  [null, 4],
+  [100, 5],
+  [70, 7],
+  [50, 10],
+  [35, 15],
+  [25, 20],
+  [20, null],
+  [15, 30],
+];
 const X_STEP = 5;
 export const GRAMS_PER_POUND = 453.59237;
 const Y_STEP = 200;
 
 /**
- * A unit's lines: its listed round values, and the next round value past each end. Past the list, a chart draws one
- * more line at a time until a line sits beyond its densest mark and one beyond its lightest, so a heavier or lighter
- * bag gets its line without a list to edit. Metric continues in the list's step at that end. Imperial goes one litre
+ * The backpacks chart's lines in one unit: its listed round values, and the next round value past each end. Past the
+ * list, a chart draws one more line at a time until a line sits beyond its densest mark and one beyond its lightest, so
+ * a heavier or lighter bag gets its line without a list to edit. Metric continues in fives. Imperial goes one litre
  * per pound denser at a time, and lighter to the next multiple of ten litres per pound at least 3 g/L lighter.
  *
- * At most `MAX_ADDED` lines are added past each end. Metric reaches 105 g/L for backpacks, 300 g/L for
- * slings and 1,050 g/L for pouches. Imperial stops at 1 L/lb (454 g/L).
+ * At most `MAX_ADDED` lines are added past each end: metric reaches 105 g/L, and imperial stops at 1 L/lb (454 g/L).
  */
 const MAX_ADDED = 8;
 
+type ToGramsPerLitre = (rate: number) => number;
+const perLitre: ToGramsPerLitre = (rate) => rate;
+const perPound: ToGramsPerLitre = (rate) => GRAMS_PER_POUND / rate;
+
 interface Ladder {
   rates: readonly number[];
-  gramsPerLitre: (rate: number) => number;
+  gramsPerLitre: ToGramsPerLitre;
   denser: (rate: number) => number | null;
   lighter: (rate: number) => number | null;
 }
 
-const metricLadder = (rates: readonly number[], step: number, denserStep = step): Ladder => ({
-  rates,
-  gramsPerLitre: (rate) => rate,
-  denser: (rate) => rate + denserStep,
-  lighter: (rate) => (rate > step ? rate - step : null),
-});
+const METRIC_LADDER: Ladder = {
+  rates: METRIC_RATES,
+  gramsPerLitre: perLitre,
+  denser: (rate) => rate + 5,
+  lighter: (rate) => (rate > 5 ? rate - 5 : null),
+};
 
-const imperialLadder = (rates: readonly number[]): Ladder => ({
-  rates,
-  gramsPerLitre: (rate) => GRAMS_PER_POUND / rate,
+const IMPERIAL_LADDER: Ladder = {
+  rates: IMPERIAL_RATES,
+  gramsPerLitre: perPound,
   denser: (rate) => (rate > 1 ? rate - 1 : null),
   lighter: (rate) => {
     const target = GRAMS_PER_POUND / rate - 3;
     return target > 0 ? Math.ceil(GRAMS_PER_POUND / target / 10) * 10 : null;
   },
-});
+};
+
+/** The lines just past the densest and the lightest mark, in g/L, where the rates reach them. */
+const boundsOf = (rates: readonly number[], toGpl: ToGramsPerLitre, densest: number, lightest: number) => {
+  const gpl = rates.map(toGpl);
+  return [gpl.findLast((d) => d > densest), gpl.find((d) => d < lightest)];
+};
 
 /** The ladder's values for marks from `lightest` to `densest` g/L, densest first, and how many were added above. */
 function ladderFor({ rates, gramsPerLitre, denser, lighter }: Ladder, densest: number, lightest: number) {
@@ -110,14 +141,83 @@ function ladderFor({ rates, gramsPerLitre, denser, lighter }: Ladder, densest: n
   const above = past(rates[0] as number, denser, (rate) => gramsPerLitre(rate) > densest).reverse();
   const below = past(rates[rates.length - 1] as number, lighter, (rate) => gramsPerLitre(rate) < lightest);
   const all = [...above, ...rates, ...below];
-  // The lines just past the densest and the lightest mark, where the ladder reaches them.
-  const over = all.filter((rate) => gramsPerLitre(rate) > densest).at(-1);
-  const under = all.find((rate) => gramsPerLitre(rate) < lightest);
+  return { rates: all, above: above.length, bounds: boundsOf(all, gramsPerLitre, densest, lightest) };
+}
+
+/**
+ * One line slot before it is placed: its rate in each unit, the g/L it stands at in each (a unit with no line hides it
+ * there) and its colour class.
+ */
+interface SlotRates {
+  rate: number | undefined;
+  lpl: number | undefined;
+  metricAt: number;
+  imperialAt: number;
+  className: Slot["className"];
+}
+
+interface Lines {
+  slots: SlotRates[];
+  /** Each unit's lines just past the marks (`boundsOf`). */
+  bounds: (number | undefined)[][];
+}
+
+function standardLines(densest: number, lightest: number): Lines {
+  const metric = ladderFor(METRIC_LADDER, densest, lightest);
+  const imperial = ladderFor(IMPERIAL_LADDER, densest, lightest);
+  // Slot `first + i` holds metric line i; the imperial lines keep their pairing with the listed metric ones.
+  const imperialFrom = metric.above + IMPERIAL_FROM_SLOT - imperial.above;
+  const first = Math.min(0, imperialFrom);
+  const last = Math.max(metric.rates.length, imperialFrom + imperial.rates.length);
+  const ramp = (position: number, from: number, count: number) =>
+    METRIC_RATES[from + Math.min(Math.max(position, 0), count - 1)] as number;
+  const slots = Array.from({ length: last - first }, (_, i) => i + first).map((at): SlotRates => {
+    const rate = metric.rates[at];
+    const lpl = imperial.rates[at - imperialFrom];
+    const ends = (rates: readonly number[], from: number) => (at < from ? rates[0] : rates[rates.length - 1]) as number;
+    const colourM = ramp(at - metric.above, 0, METRIC_RATES.length);
+    const colourI =
+      lpl === undefined ? colourM : ramp(at - imperialFrom - imperial.above, IMPERIAL_FROM_SLOT, IMPERIAL_RATES.length);
+    const colour = rate === undefined ? colourI : colourM;
+    return {
+      rate,
+      lpl,
+      metricAt: rate ?? ends(metric.rates, 0),
+      imperialAt: perPound(lpl ?? ends(imperial.rates, imperialFrom)),
+      className: colourI === colour ? `r${colour}` : `r${colour} i${colourI}`,
+    };
+  });
+  return { slots, bounds: [metric.bounds, imperial.bounds] };
+}
+
+function compactLines(densest: number, lightest: number): Lines {
+  const drawn = (rates: readonly number[], toGpl: ToGramsPerLitre) => {
+    const from = rates.findLastIndex((rate) => toGpl(rate) > densest);
+    const to = rates.findIndex((rate) => toGpl(rate) < lightest);
+    return rates.slice(Math.max(0, from), to < 0 ? undefined : to + 1);
+  };
+  const metric = drawn(
+    COMPACT_LINES.flatMap(([rate]) => rate ?? []),
+    perLitre,
+  );
+  const imperial = drawn(
+    COMPACT_LINES.flatMap(([, lpl]) => lpl ?? []),
+    perPound,
+  );
+  // The metric lines run down the colour ramp from the chart's densest; an imperial line without one takes the next's.
+  let colour = 0;
+  const slots = COMPACT_LINES.flatMap(([g, lb]): SlotRates[] => {
+    const rate = metric.find((value) => value === g);
+    const lpl = imperial.find((value) => value === lb);
+    const at = rate ?? (lpl && perPound(lpl));
+    if (at === undefined) return [];
+    const className = `r${METRIC_RATES[Math.min(colour, METRIC_RATES.length - 1)] as number}` as const;
+    if (rate !== undefined) colour++;
+    return [{ rate, lpl, metricAt: at, imperialAt: lpl ? perPound(lpl) : at, className }];
+  });
   return {
-    rates: all,
-    above: above.length,
-    listed: rates.length,
-    bounds: [over, under].map((rate) => (rate === undefined ? undefined : gramsPerLitre(rate))),
+    slots,
+    bounds: [boundsOf(metric, perLitre, densest, lightest), boundsOf(imperial, perPound, densest, lightest)],
   };
 }
 
@@ -150,7 +250,7 @@ export interface RayLine {
   lx: number;
   ly: number;
   anchor: "start" | "end";
-  /** False where no place for the caption is clear (`placeCaptions`): the line is drawn without it. */
+  /** False where no place for the caption is clear (`placeCaptions`): the backpacks chart draws the line without it. */
   captioned: boolean;
 }
 
@@ -164,7 +264,7 @@ export interface Slot {
   /**
    * The slot’s colour class, `r<n>`, and `i<n>` where its imperial line takes another colour. A listed line keeps its
    * slot's colour; a line past the listed ones takes the colour at that end of its own unit's lines. Compact charts
-   * reuse the colour ramp by position.
+   * take the colour ramp in order from their densest line.
    */
   className: `r${number}` | `r${number} i${number}`;
   metric: RayLine | null;
@@ -233,22 +333,7 @@ export function chartGeometry(
   // Only finite, positive densities steer the lines; with none, the listed lines stand alone.
   const densities = points.map((p) => p.y / p.x).filter((d) => Number.isFinite(d) && d > 0);
   const [densest, lightest] = [Math.max(...densities), Math.min(...densities)];
-  const metric = ladderFor(
-    pouches
-      ? metricLadder([250, 200, 150, 100], 50, 100)
-      : compact
-        ? metricLadder(COMPACT_RATES, 10, 20)
-        : metricLadder(METRIC_RATES, 5),
-    densest,
-    lightest,
-  );
-  // The first listed imperial line pairs with the second metric one. For pouches that puts 2 L/lb
-  // beside 200 g/L and 3 L/lb beside 150 g/L, leaving 1 L/lb for the dense end.
-  const imperial = ladderFor(
-    imperialLadder(pouches ? [2, 3, 4] : compact ? [3, 4, 5, 6, 7] : IMPERIAL_RATES),
-    densest,
-    lightest,
-  );
+  const lines = (compact ? compactLines : standardLines)(densest, lightest);
   const dx = niceRange(
     points.map((p) => p.x),
     xStep,
@@ -261,7 +346,7 @@ export function chartGeometry(
   );
   // Each unit's lines past the densest and the lightest mark must cross the plot. Where the marks' own gram range
   // leaves one wholly outside, the range grows by whole steps until it crosses.
-  for (const [over, under] of [metric.bounds, imperial.bounds]) {
+  for (const [over, under] of lines.bounds) {
     if (over !== undefined && over * dx[0] >= dy[1]) dy[1] = (Math.floor((over * dx[0]) / yStep) + 1) * yStep;
     if (under !== undefined && under * dx[1] <= dy[0])
       dy[0] = Math.max(0, (Math.ceil((under * dx[1]) / yStep) - 1) * yStep);
@@ -299,7 +384,8 @@ export function chartGeometry(
     const inside = spot(false);
     // In the top margin a caption may move up to 12 units further from its line's end to clear a neighbour's.
     const margin = [0, 4, 8, 12].map((shift) => spot(true, shift));
-    const spots = !throughTop ? [inside] : end.x + 3 + label.length * CHAR_WIDTH > width ? margin : [inside, ...margin];
+    const room = compact ? width - right : width;
+    const spots = !throughTop ? [inside] : end.x + 3 + label.length * CHAR_WIDTH > room ? margin : [inside, ...margin];
     return {
       rate,
       gramsPerLitre,
@@ -313,37 +399,17 @@ export function chartGeometry(
       spots,
     };
   };
-  // Slot `first + i` holds metric line i; the imperial lines keep their pairing with the listed metric ones.
-  const imperialFrom = metric.above + IMPERIAL_FROM_SLOT - imperial.above;
-  const first = Math.min(0, imperialFrom);
-  const last = Math.max(metric.rates.length, imperialFrom + imperial.rates.length);
-  const ramp = (position: number, from: number, count: number) =>
-    METRIC_RATES[from + Math.min(Math.max(position, 0), count - 1)] as number;
-  const slots = Array.from({ length: last - first }, (_, i) => i + first).flatMap((at, index): Slot[] => {
-    const rate = metric.rates[at];
-    const lpl = imperial.rates[at - imperialFrom];
-    const ends = (rates: readonly number[], from: number) => (at < from ? rates[0] : rates[rates.length - 1]) as number;
-    const metricAt = rate ?? ends(metric.rates, 0);
-    const imperialAt = GRAMS_PER_POUND / (lpl ?? ends(imperial.rates, imperialFrom));
-    const m = rate === undefined ? null : line(rate, rate, `${rate}${NNBSP}g/L`);
-    const i = lpl === undefined ? null : line(lpl, imperialAt, `${lpl}${NNBSP}L/lb`);
+  const candidates = lines.slots.flatMap(({ rate, lpl, metricAt, imperialAt, className }, index): Slot[] => {
+    const metric = rate === undefined ? null : line(rate, rate, `${groupThousands(rate)}${NNBSP}g/L`);
+    const imperial = lpl === undefined ? null : line(lpl, imperialAt, `${lpl}${NNBSP}L/lb`);
     // A slot with no line inside the plot in either unit is left out.
-    if (m === null && i === null) return [];
-    const colourM = ramp(at - metric.above, 0, metric.listed);
-    const colourI =
-      lpl === undefined ? colourM : ramp(at - imperialFrom - imperial.above, IMPERIAL_FROM_SLOT, imperial.listed);
-    const colour = rate === undefined ? colourI : colourM;
+    if (metric === null && imperial === null) return [];
     return [
-      {
-        index,
-        className: colourI === colour ? `r${colour}` : `r${colour} i${colourI}`,
-        metric: m,
-        imperial: i,
-        angle: { metric: angleOf(metricAt), imperial: angleOf(imperialAt) },
-      },
+      { index, className, metric, imperial, angle: { metric: angleOf(metricAt), imperial: angleOf(imperialAt) } },
     ];
   });
-  for (const unit of ["metric", "imperial"] as const) placeCaptions(slots, unit, dotBoxes);
+  for (const unit of ["metric", "imperial"] as const) placeCaptions(candidates, unit, dotBoxes, compact);
+  const slots = candidates.filter((slot) => slot.metric || slot.imperial);
   return {
     height,
     domain: { x: dx, y: dy },
@@ -678,9 +744,10 @@ type Spot = Pick<RayLine, "lx" | "ly" | "anchor">;
 
 /**
  * Each caption of one unit, lightest line first, takes its first place clear of every dot, the captions already placed
- * and the unit's other lines. Where no place is clear, the line is drawn without its caption.
+ * and the unit's other lines. Where no place is clear, the line is drawn without its caption, or, with `dropLine`, is
+ * left out.
  */
-function placeCaptions(slots: Slot[], unit: "metric" | "imperial", dots: readonly Box[]): void {
+function placeCaptions(slots: Slot[], unit: "metric" | "imperial", dots: readonly Box[], dropLine: boolean): void {
   const lines = slots.flatMap((slot) => (slot[unit] ? [slot[unit] as RayLine & { spots?: Spot[] }] : [])).reverse();
   const placed: Box[] = [];
   for (const line of lines) {
@@ -695,6 +762,8 @@ function placeCaptions(slots: Slot[], unit: "metric" | "imperial", dots: readonl
     delete line.spots;
     if (!spot) {
       line.captioned = false;
+      const slot = slots.find((s) => s[unit] === line);
+      if (dropLine && slot) slot[unit] = null;
       continue;
     }
     Object.assign(line, { lx: spot.lx, ly: spot.ly, anchor: spot.anchor });
