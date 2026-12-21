@@ -35,6 +35,11 @@ model:
     permission: own
   photos: []
   reviews: []
+  pitch:
+    text: A tall, narrow daypack that keeps your laptop and tablet in separate suspended pockets.
+    basis: ours
+    decided: '2026-12-21'
+    source: evergoods-civic-half-zip
 variants:
 - id: civic-half-zip-26l
   name: CIVIC Half Zip
@@ -149,5 +154,21 @@ variants:
       quote: 'Dual side utility stretch pockets'
     hidden_pocket: null
     luggage_pass_through: null
-features: []
+features:
+- id: civic-half-zip-26l-laptop
+  text: You can reach your laptop without opening the main compartment.
+  scope: design
+  sources:
+  - evergoods-civic-half-zip
+  applies_to:
+  - civic-half-zip-26l
+  status: draft
+- id: civic-half-zip-26l-keys
+  text: A key leash keeps your keys in the lid pocket.
+  scope: design
+  sources:
+  - evergoods-civic-half-zip
+  applies_to:
+  - civic-half-zip-26l
+  status: draft
 claims: []

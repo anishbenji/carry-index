@@ -35,6 +35,11 @@ model:
     permission: own
   photos: []
   reviews: []
+  pitch:
+    text: A compact travel pack with a back panel that slips over a suitcase handle.
+    basis: ours
+    decided: '2026-12-21'
+    source: evergoods-civic-travel-bag
 variants:
 - id: civic-travel-bag-20l
   name: CIVIC Travel Bag
@@ -189,7 +194,6 @@ variants:
   colourways:
   - name: Black and Coyote Brown
   warranty: Lifetime warranty
-  made_in: Vietnam
   units:
     weight:
       metric:
@@ -212,11 +216,6 @@ variants:
     basis: page
     method: Maker product page, 20L option; regular price
     fields: [name, volume_l, weight_g, dims_cm, fabric.shell, fabric.lining, laptop, opening, price, colourways, warranty]
-  - date: '2026-12-21'
-    source: pack-hacker-civic-travel-bag-20l
-    basis: page
-    method: Review specification table
-    fields: [made_in]
   card:
     opens:
       value: clamshell
@@ -308,7 +307,6 @@ variants:
   colourways:
   - name: Waxed Tan
   warranty: Lifetime warranty
-  made_in: Vietnam
   units:
     weight:
       metric:
@@ -331,11 +329,6 @@ variants:
     basis: page
     method: Maker product page, 20L option; regular price
     fields: [name, volume_l, weight_g, dims_cm, fabric.shell, fabric.lining, laptop, opening, price, colourways, warranty]
-  - date: '2026-12-21'
-    source: pack-hacker-civic-travel-bag-20l
-    basis: page
-    method: Review specification table
-    fields: [made_in]
   card:
     opens:
       value: clamshell
@@ -395,5 +388,25 @@ variants:
       source: evergoods-civic-travel-bag-26l-waxed-canvas
       read: '2026-12-21'
       quote: 'Luggage pass-through sleeve'
-features: []
+features:
+- id: civic-travel-bag-20l-keys
+  text: The front pocket opens from the side and has a key leash inside.
+  scope: design
+  sources:
+  - evergoods-civic-travel-bag
+  applies_to:
+  - civic-travel-bag-20l
+  - civic-travel-bag-20l-x-pac
+  - civic-travel-bag-20l-waxed-canvas
+  status: draft
+- id: civic-travel-bag-20l-stay
+  text: An aluminium strip supports the pack when you carry it sideways.
+  scope: design
+  sources:
+  - evergoods-civic-travel-bag
+  applies_to:
+  - civic-travel-bag-20l
+  - civic-travel-bag-20l-x-pac
+  - civic-travel-bag-20l-waxed-canvas
+  status: draft
 claims: []

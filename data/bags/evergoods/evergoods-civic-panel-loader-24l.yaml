@@ -35,6 +35,11 @@ model:
     permission: own
   photos: []
   reviews: []
+  pitch:
+    text: A daypack that opens like a suitcase, with a pocket above the shoulders for fragile items.
+    basis: ours
+    decided: '2026-12-21'
+    source: evergoods-civic-panel-loader
 variants:
 - id: civic-panel-loader-24l
   name: CIVIC Panel Loader
@@ -183,7 +188,6 @@ variants:
   colourways:
   - name: Black and Coyote Brown
   warranty: Lifetime warranty
-  made_in: Vietnam
   units:
     weight:
       metric:
@@ -206,11 +210,6 @@ variants:
     basis: page
     method: Maker product page, 24L option; regular price
     fields: [name, volume_l, weight_g, dims_cm, fabric.shell, fabric.lining, laptop, opening, price, colourways, warranty]
-  - date: '2026-12-21'
-    source: pack-hacker-civic-panel-loader-24l
-    basis: page
-    method: Review specification table
-    fields: [made_in]
   card:
     opens:
       value: clamshell
@@ -296,7 +295,6 @@ variants:
   colourways:
   - name: Waxed Tan
   warranty: Lifetime warranty
-  made_in: Vietnam
   units:
     weight:
       metric:
@@ -319,11 +317,6 @@ variants:
     basis: page
     method: Maker product page, 24L option; regular price
     fields: [name, volume_l, weight_g, dims_cm, fabric.shell, fabric.lining, laptop, opening, price, colourways, warranty]
-  - date: '2026-12-21'
-    source: pack-hacker-civic-panel-loader-24l
-    basis: page
-    method: Review specification table
-    fields: [made_in]
   card:
     opens:
       value: clamshell
@@ -377,5 +370,25 @@ variants:
         - evergoods-civic-panel-loader-waxed-canvas
     hidden_pocket: null
     luggage_pass_through: null
-features: []
+features:
+- id: civic-panel-loader-24l-front
+  text: You can reach the front pocket from the side while wearing the bag.
+  scope: design
+  sources:
+  - evergoods-civic-panel-loader
+  applies_to:
+  - civic-panel-loader-24l
+  - civic-panel-loader-24l-x-pac
+  - civic-panel-loader-24l-waxed-canvas
+  status: draft
+- id: civic-panel-loader-24l-stay
+  text: An aluminium strip supports the bag when you carry it by the side handle.
+  scope: design
+  sources:
+  - evergoods-civic-panel-loader
+  applies_to:
+  - civic-panel-loader-24l
+  - civic-panel-loader-24l-x-pac
+  - civic-panel-loader-24l-waxed-canvas
+  status: draft
 claims: []

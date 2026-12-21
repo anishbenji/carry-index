@@ -35,6 +35,11 @@ model:
     permission: own
   photos: []
   reviews: []
+  pitch:
+    text: A travel pack that opens like a suitcase, with a hip belt you can tuck away.
+    basis: ours
+    decided: '2026-12-21'
+    source: evergoods-civic-travel-bag
 variants:
 - id: civic-travel-bag-35l
   name: CIVIC Travel Bag
@@ -155,5 +160,21 @@ variants:
       source: evergoods-civic-travel-bag
       read: '2026-12-21'
       quote: 'CTB35 has a luggage pass-through strap.'
-features: []
+features:
+- id: civic-travel-bag-35l-strap
+  text: A strap on the back slips over a suitcase handle.
+  scope: design
+  sources:
+  - evergoods-civic-travel-bag
+  applies_to:
+  - civic-travel-bag-35l
+  status: draft
+- id: civic-travel-bag-35l-stay
+  text: An aluminium strip supports the pack when you carry it sideways.
+  scope: design
+  sources:
+  - evergoods-civic-travel-bag
+  applies_to:
+  - civic-travel-bag-35l
+  status: draft
 claims: []

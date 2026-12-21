@@ -35,6 +35,11 @@ model:
     permission: own
   photos: []
   reviews: []
+  pitch:
+    text: A slim daypack with a front pocket you can reach while wearing it.
+    basis: ours
+    decided: '2026-12-21'
+    source: evergoods-civic-panel-loader
 variants:
 - id: civic-panel-loader-16l
   name: CIVIC Panel Loader
@@ -182,7 +187,6 @@ variants:
   colourways:
   - name: Black and Coyote Brown
   warranty: Lifetime warranty
-  made_in: Vietnam
   units:
     weight:
       metric:
@@ -205,11 +209,6 @@ variants:
     basis: page
     method: Maker product page, 16L option; regular price
     fields: [name, volume_l, weight_g, dims_cm, fabric.shell, fabric.lining, laptop, opening, price, colourways, warranty]
-  - date: '2026-12-21'
-    source: pack-hacker-civic-panel-loader-16l
-    basis: page
-    method: Review specification table
-    fields: [made_in]
   card:
     opens:
       value: clamshell
@@ -295,7 +294,6 @@ variants:
   colourways:
   - name: Waxed Tan
   warranty: Lifetime warranty
-  made_in: Vietnam
   units:
     weight:
       metric:
@@ -318,11 +316,6 @@ variants:
     basis: page
     method: Maker product page, 16L option; regular price
     fields: [name, volume_l, weight_g, dims_cm, fabric.shell, fabric.lining, laptop, opening, price, colourways, warranty]
-  - date: '2026-12-21'
-    source: pack-hacker-civic-panel-loader-16l
-    basis: page
-    method: Review specification table
-    fields: [made_in]
   card:
     opens:
       value: clamshell
@@ -376,5 +369,25 @@ variants:
         - evergoods-civic-panel-loader-waxed-canvas
     hidden_pocket: null
     luggage_pass_through: null
-features: []
+features:
+- id: civic-panel-loader-16l-yoke
+  text: Your keys clip into a pocket above your shoulders.
+  scope: design
+  sources:
+  - evergoods-civic-panel-loader
+  applies_to:
+  - civic-panel-loader-16l
+  - civic-panel-loader-16l-x-pac
+  - civic-panel-loader-16l-waxed-canvas
+  status: draft
+- id: civic-panel-loader-16l-stay
+  text: An aluminium strip supports the bag when you carry it by the side handle.
+  scope: design
+  sources:
+  - evergoods-civic-panel-loader
+  applies_to:
+  - civic-panel-loader-16l
+  - civic-panel-loader-16l-x-pac
+  - civic-panel-loader-16l-waxed-canvas
+  status: draft
 claims: []

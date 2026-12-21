@@ -35,6 +35,11 @@ model:
     permission: own
   photos: []
   reviews: []
+  pitch:
+    text: A trail pack with a padded sleeve that takes a water bladder or a laptop.
+    basis: ours
+    decided: '2026-12-21'
+    source: evergoods-mountain-panel-loader-22l
 variants:
 - id: mountain-panel-loader-22l
   name: MOUNTAIN Panel Loader
@@ -184,7 +189,6 @@ variants:
   colourways:
   - name: Black
   warranty: Lifetime warranty
-  made_in: Vietnam
   units:
     weight:
       metric:
@@ -208,11 +212,6 @@ variants:
     method: Maker product page, 22L option; regular price
     fields: [name, volume_l, weight_g, dims_cm, fabric.shell, fabric.lining, laptop, opening, price, colourways, warranty]
     note: 'Weight is the pack without its removable 75 g waist belt, as the maker prints it.'
-  - date: '2026-12-21'
-    source: pack-hacker-mountain-panel-loader-22l
-    basis: page
-    method: Review specification table
-    fields: [made_in]
   card:
     opens:
       value: clamshell
@@ -241,6 +240,11 @@ variants:
       source: evergoods-mountain-panel-loader-22l-x-pac
       read: '2026-12-21'
       quote: 'External Zippers: #10 YKK Pu Coated RC Coil Sliders'
+    - words: 'YKK #8RC with DWR finish, inside'
+      basis: page
+      source: evergoods-mountain-panel-loader-22l-x-pac
+      read: '2026-12-21'
+      quote: 'Internal Zippers: YKK #8RC with DWR finish'
     max_load: null
     hip_belt:
       value: included
@@ -267,5 +271,23 @@ variants:
       quote: 'Two (2) side utility stretch pockets'
     hidden_pocket: null
     luggage_pass_through: null
-features: []
+features:
+- id: mountain-panel-loader-22l-stash
+  text: The full-panel front pocket is big enough for a windbreaker.
+  scope: design
+  sources:
+  - evergoods-mountain-panel-loader-22l
+  applies_to:
+  - mountain-panel-loader-22l
+  - mountain-panel-loader-22l-x-pac
+  status: draft
+- id: mountain-panel-loader-22l-tube
+  text: You can route a drinking tube to the left or right.
+  scope: design
+  sources:
+  - evergoods-mountain-panel-loader-22l
+  applies_to:
+  - mountain-panel-loader-22l
+  - mountain-panel-loader-22l-x-pac
+  status: draft
 claims: []

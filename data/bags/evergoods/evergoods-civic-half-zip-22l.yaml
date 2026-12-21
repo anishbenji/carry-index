@@ -35,6 +35,11 @@ model:
     permission: own
   photos: []
   reviews: []
+  pitch:
+    text: A slim daypack with a suspended laptop pocket you can open from outside.
+    basis: ours
+    decided: '2026-12-21'
+    source: evergoods-civic-half-zip
 variants:
 - id: civic-half-zip-22l
   name: CIVIC Half Zip
@@ -149,5 +154,21 @@ variants:
       quote: 'Dual side utility stretch pockets'
     hidden_pocket: null
     luggage_pass_through: null
-features: []
+features:
+- id: civic-half-zip-22l-keys
+  text: A key leash keeps your keys in the lid pocket.
+  scope: design
+  sources:
+  - evergoods-civic-half-zip
+  applies_to:
+  - civic-half-zip-22l
+  status: draft
+- id: civic-half-zip-22l-tube
+  text: You can thread a drinking tube through the shoulder straps.
+  scope: design
+  sources:
+  - evergoods-civic-half-zip
+  applies_to:
+  - civic-half-zip-22l
+  status: draft
 claims: []
