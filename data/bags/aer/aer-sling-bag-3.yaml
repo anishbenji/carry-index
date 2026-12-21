@@ -1,0 +1,161 @@
+model:
+  id: aer-sling-bag-3
+  brand: aer
+  label: Sling Bag 3
+  family: Sling Bag
+  category: sling
+  carry_modes: [shoulder]
+  use:
+  - edc
+  build_class: structured
+  drawings:
+  - file: drawings/aer-sling-bag-3/sketch/aer-sling-bag-3-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/aer-sling-bag-3/sketch/aer-sling-bag-3-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/aer-sling-bag-3/sketch/aer-sling-bag-3-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/aer-sling-bag-3/sketch/aer-sling-bag-3-sketch-side.svg
+    kind: drawing
+    view: side
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews: []
+  pitch:
+    text: A gym sling with a ventilated shoe compartment that stows away when empty.
+    basis: ours
+    decided: '2026-12-21'
+    source: aer-sling-bag-3
+variants:
+- id: aer-sling-bag-3-1680d
+  name: Sling Bag 3
+  page: aer-sling-bag-3
+  link:
+    url: https://aersf.com/products/sling-bag-3
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell:
+    - cordura-1680d-ballistic-nylon
+    shell_as_written: '1680D Cordura ballistic nylon'
+    lining: Liner with an antimicrobial coating
+  volume_l: 13.5
+  weight_g: 590
+  dims_cm:
+    h: 43
+    w: 25
+    d: 15
+  units:
+    weight:
+      metric:
+        g: 590
+        from: converted
+      imperial:
+        lb: 1.3
+        from: maker
+    dims:
+      metric:
+        cm:
+        - 43
+        - 25
+        - 15
+        from: maker
+      imperial:
+        in:
+        - 16.75
+        - 10
+        - 6
+        from: maker
+  laptop:
+    max_in: 13
+  price:
+    amount: 89
+    currency: USD
+    seller: aer
+  colourways:
+  - name: Black
+    shell: cordura-1680d-ballistic-nylon
+    page: aer-sling-bag-3
+  warranty: Aer covers manufacturing defects for life.
+  checks:
+  - date: '2026-12-20'
+    source: aer-sling-bag-3
+    basis: page
+    method: 'US listing, Black selected.'
+    fields:
+    - name
+    - volume_l
+    - weight_g
+    - dims_cm
+    - fabric.shell
+    - fabric.lining
+    - colourways
+    - laptop
+  - date: '2026-12-20'
+    source: aer-sling-bag-3-options
+    basis: page
+    method: 'US options and regular prices.'
+    fields:
+    - price
+  - date: '2026-12-20'
+    source: aer-warranty
+    basis: page
+    method: 'Maker warranty terms.'
+    fields:
+    - warranty
+  card:
+    opens: null
+    laptop_access: null
+    laptop_fits:
+      value:
+        inches: 13
+        device: laptop
+      basis: page
+      source: aer-sling-bag-3
+      read: '2026-12-20'
+      quote: 'fits up to 13" laptop'
+    zips:
+    - words: 'YKK zips'
+      basis: page
+      source: aer-sling-bag-3
+      read: '2026-12-20'
+      quote: 'YKK® zippers'
+    max_load: null
+    hip_belt: null
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets: null
+    hidden_pocket: null
+    luggage_pass_through: null
+features:
+- id: aer-sling-bag-3-shoes
+  text: The ventilated shoe compartment stows away.
+  scope: design
+  sources:
+  - aer-sling-bag-3
+  applies_to:
+  - aer-sling-bag-3-1680d
+  status: draft
+- id: aer-sling-bag-3-strap
+  text: The padded strap adjusts for either shoulder.
+  scope: design
+  sources:
+  - aer-sling-bag-3
+  applies_to:
+  - aer-sling-bag-3-1680d
+  status: draft
+claims: []

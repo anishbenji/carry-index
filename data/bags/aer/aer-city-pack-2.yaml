@@ -446,8 +446,8 @@ variants:
         g: 1000
         from: maker
       imperial:
-        lb: 2.20
-        from: converted
+        lb: 2.28
+        from: maker
     dims:
       metric:
         cm:
