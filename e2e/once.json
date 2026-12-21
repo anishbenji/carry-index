@@ -574,6 +574,13 @@
     "proof": "Expected: uppercase deciding-grams span in wide comparison table -> fails desktop-light."
   },
   {
+    "file": "comparison-ranges.spec.ts",
+    "title": "the star's note shows only beside a visible star",
+    "tag": "once",
+    "reason": "One made-up table at one width; dark changes colour only.",
+    "proof": "Measured 21 Dec 2026: drop the note's class changes from updateComparisonMarks -> the note stays after the filter, fails desktop-light."
+  },
+  {
     "file": "content.spec.ts",
     "title": "/.well-known/security.txt is served as UTF-8 plain text, names its own canonical URL, both contacts and the policy",
     "tag": "once",
@@ -2210,6 +2217,34 @@
     "tag": "once",
     "reason": "Non-layout HTML class check: verifies static initial comparison marks with JS off; no viewport/theme rule.",
     "proof": "Expected: drop static comparison marks on initial no-JS render -> fails desktop-light."
+  },
+  {
+    "file": "table-marks.spec.ts",
+    "title": "the /slings comparison fits at 1280 px, and its columns stay put through sorts and fewer rows",
+    "tag": "once",
+    "reason": "Sets 1280 px explicitly; dark changes colour only.",
+    "proof": "Measured 21 Dec 2026: raise the table's min-width from 66rem to 70rem -> 40 px of overflow, fails desktop-light. Dropping table-layout: fixed passes here; the 390 px test catches that."
+  },
+  {
+    "file": "table-marks.spec.ts",
+    "title": "the /backpacks comparison fits at 1280 px, and its columns stay put through sorts and fewer rows",
+    "tag": "once",
+    "reason": "Sets 1280 px explicitly; dark changes colour only.",
+    "proof": "Measured 21 Dec 2026: raise the table's min-width from 66rem to 70rem -> 40 px of overflow, fails desktop-light. Dropping table-layout: fixed passes here; the 390 px test catches that."
+  },
+  {
+    "file": "table-marks.spec.ts",
+    "title": "on a 390 px phone, a unit switch leaves the /slings comparison's columns as wide",
+    "tag": "phone-light",
+    "reason": "Sets 390 px explicitly; dark changes colour only.",
+    "proof": "Measured 21 Dec 2026: drop table-layout: fixed from the comparison table -> Weight 61 to 64 px, rate 80 to 76 px on the switch, fails phone-light."
+  },
+  {
+    "file": "table-marks.spec.ts",
+    "title": "on a 390 px phone, a unit switch leaves the /backpacks comparison's columns as wide",
+    "tag": "phone-light",
+    "reason": "Sets 390 px explicitly; dark changes colour only.",
+    "proof": "Measured 21 Dec 2026: drop table-layout: fixed from the comparison table -> Weight 65 to 64 px, rate 72 to 76 px on the switch, fails phone-light."
   },
   {
     "file": "table-semantics.spec.ts",

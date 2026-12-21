@@ -3,11 +3,19 @@ import type { JSX } from "@solidjs/web";
 import { createMemo, For, Show } from "solid-js";
 import { applies, hasScopedSources, paneList } from "./build-switch.ts";
 import { ArchivedCopy, BagCard, cardHrefs, ExtLink, pointLines, Unverified } from "./Card.tsx";
-import { comparisonRow, PriceFigures, RateFigures, WeightFigures } from "./ComparisonFigures.tsx";
+import {
+  Converted,
+  ConvertedNote,
+  comparisonRow,
+  PriceFigures,
+  RateFigures,
+  WeightFigures,
+} from "./ComparisonFigures.tsx";
 import { PrefsControls } from "./Controls.tsx";
 import { openingFact } from "./card-facts.ts";
 import { CHART_SIZE, chartLayout, chartName } from "./chart.ts";
-import { comparisonExtrema } from "./comparison-marks.ts";
+import type { Figure } from "./comparison-marks.ts";
+import { comparisonExtrema, IMPERIAL_CONVERTED, METRIC_CONVERTED, weightFigures } from "./comparison-marks.ts";
 import {
   ABOUT_PATH,
   COMPARE_FABRICS_PATH,
@@ -371,24 +379,24 @@ export function Chart(props: {
             </For>
           </tbody>
         </table>
+        <WeightNote builds={props.models.map((model) => modelSummary(model).weight[0].versions[0])} />
       </Show>
     </>
   );
 }
 
-/**
- * Units rule 2 in a table: a weight we worked out is marked converted, in the unit system that shows it only (the cards
- * name the maker's unit). Beside the figure, so sorting, which reads the cell's `data-sort-value`, is unaffected.
- */
 const ConvertedWeight = (props: { build: PublicModel["builds"][number] }) => (
   <>
-    <Show when={props.build.converted.weight}>
-      <span class="cv u-m"> converted</span>
-    </Show>
-    <Show when={props.build.imperialWeight.converted}>
-      <span class="cv u-i"> converted</span>
-    </Show>
+    <Converted when={props.build.converted.weight} units="u-m" />
+    <Converted when={props.build.imperialWeight.converted} units="u-i" />
   </>
+);
+
+const WeightNote = (props: { builds: readonly PublicModel["builds"][number][] }) => (
+  <ConvertedNote
+    metric={props.builds.some((build) => build.converted.weight)}
+    imperial={props.builds.some((build) => build.imperialWeight.converted)}
+  />
 );
 
 /**
@@ -663,8 +671,21 @@ export function ComparisonKey(props: { priced: boolean }) {
 
 /** Keeps the scroll region named and the live sort announcement outside its scroll bounds. */
 export function Comparison(props: Parameters<typeof ComparisonTable>[0]) {
+  const { rows, stats } = props.data;
+  const converted = (figure: Figure) => figure.converted;
+  const drawn = rows.map(({ figures }) => weightFigures(figures[0], stats));
   return (
     <>
+      <ConvertedNote
+        metric={drawn.some(({ metric }) => metric.some(converted))}
+        imperial={drawn.some(({ imperial, interior }) =>
+          [...imperial, ...interior.filter(({ marks }) => marks.length > 0)].some(converted),
+        )}
+        units={rows.some(({ figures }) =>
+          figures[0].some(([, , , flags = 0]) => flags & (METRIC_CONVERTED | IMPERIAL_CONVERTED)),
+        )}
+        price={rows.some(({ figures }) => figures[2].some(([, , ours]) => ours))}
+      />
       {/* biome-ignore lint/a11y/noNoninteractiveTabindex: Keyboard users need to scroll the comparison table even without JavaScript. */}
       <section class="table-scroll" tabindex="0" aria-labelledby={TABLE_CAPTION_ID}>
         <ComparisonTable {...props} />
@@ -901,6 +922,7 @@ export function BagPage(props: {
               </tbody>
             </table>
           </section>
+          <WeightNote builds={s.versions} />
         </div>
       </Show>
       <Show when={groups.length > 0 || cited.launchCoverage.length > 0}>

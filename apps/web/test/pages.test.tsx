@@ -566,7 +566,7 @@ describe("UHMWPE backpacks", () => {
           'Test Bag <20L> & "Co"',
           "Example Laminate",
           "20.5 L",
-          "950 g converted unverified",
+          "950 g* converted unverified",
           "○46.3 g/L (weakest)",
           "●$150.50 (best)",
           "Second Maker",
