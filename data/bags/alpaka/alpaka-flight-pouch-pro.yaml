@@ -1,0 +1,426 @@
+model:
+  id: alpaka-flight-pouch-pro
+  brand: alpaka
+  label: Flight Pouch Pro
+  family: Flight
+  category: pouch
+  sub_styles:
+  - travel-pouch
+  carry_modes:
+  - hand
+  - shoulder
+  use:
+  - travel
+  build_class: structured
+  reviews:
+  - source: pack-hacker-alpaka-flight-pouch-pro
+    covers: Axoflux 400D ripstop nylon, tested for two weeks. The pockets and included straps work well for flat travel essentials.
+      Bulky items crowd the layout, and the magnetic sleeve does not fully secure a passport. Pack Hacker discloses affiliate
+      commissions.
+    used_for: []
+variants:
+- id: alpaka-flight-pouch-pro-axoflux-400d
+  name: Flight Pouch Pro
+  short_name: Axoflux 400D
+  page: alpaka-flight-pouch-pro
+  link:
+    url: https://alpakagear.com/products/flight-pouch-pro
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell:
+    - alpaka-axoflux-400d-nylon
+    shell_as_written: Axoflux 400D ripstop nylon
+    lining: Axoflux X-Grid 150D ripstop polyester — Grey
+    lining_material: alpaka-axoflux-x-grid-150d-polyester
+  volume_l: 0.7
+  weight_g: 220
+  dims_cm:
+    h: 12.5
+    w: 22
+    d: 4
+  as_written:
+    weight: 220g (0.5lbs)
+    dims: 'Height: 12.5cm (4.9”); Width: 22cm (8.7”); Depth: 4cm (1.6”)'
+    volume: 0.7L
+  shoulder_strap:
+    cm:
+    - 80
+    - 140
+    in:
+    - 31.5
+    - 55.1
+  opening: Top zip
+  features:
+    hand_strap: 24.5 cm (9.6”)
+    shoulder_strap: 80–140 cm (31.5”–55.1”)
+    included: Detachable hand strap and shoulder strap
+  price:
+    amount: 55
+    currency: USD
+    seller: alpaka
+  colourways:
+  - name: Black
+  - name: Moonlight Blue
+  - name: Green
+  checks:
+  - date: '2026-12-21'
+    source: alpaka-flight-pouch-pro
+    basis: page
+    method: Maker product page and variant metadata
+    fields:
+    - name
+    - price
+    - fabric.shell
+    - fabric.lining
+    - volume_l
+    - weight_g
+    - dims_cm
+    - shoulder_strap
+    - opening
+    - colourways
+  - date: '2026-12-21'
+    source: alpaka-warranty
+    basis: page
+    method: Brand-wide warranty page.
+    fields:
+    - warranty
+  - date: '2026-12-21'
+    source: alpaka-our-quality
+    basis: page
+    method: Brand-wide production page.
+    fields:
+    - made_in
+    note: The page describes ALPAKA’s production as a whole. The 30 Nov 2026 owner ruling applies to ALPAKA bags until an
+      exception is found.
+  units:
+    weight:
+      metric:
+        g: 220
+        from: maker
+      imperial:
+        lb: 0.5
+        from: maker
+    dims:
+      metric:
+        cm:
+        - 12.5
+        - 22
+        - 4
+        from: maker
+      imperial:
+        in:
+        - 4.9
+        - 8.7
+        - 1.6
+        from: maker
+  card:
+    opens:
+      value: top
+      words: Top zip
+      basis: ours
+      decided: '2026-12-21'
+      looked_at:
+      - alpaka-flight-pouch-pro
+    laptop_access: null
+    laptop_fits: null
+    zips:
+    - words: YKK AquaGuard zips with paracord pulls
+      quote: YKK AquaGuard zippers with paracord pulls
+      basis: page
+      source: alpaka-flight-pouch-pro
+      read: '2026-12-21'
+    max_load: null
+    hip_belt: null
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets: null
+    hidden_pocket:
+      value: true
+      basis: page
+      source: alpaka-flight-pouch-pro
+      read: '2026-12-21'
+      quote: Hidden internal zip pocket
+    luggage_pass_through: null
+  made_in: China
+  warranty: Lifetime warranty against manufacturing defects; repair first, else store credit or a replacement of the same
+    value
+- id: alpaka-flight-pouch-pro-x42
+  name: Flight Pouch Pro
+  short_name: X-Pac X42
+  page: alpaka-flight-pouch-pro
+  link:
+    url: https://alpakagear.com/products/flight-pouch-pro
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell:
+    - x-pac-x42
+    shell_as_written: X-Pac® X42
+    lining: Axoflux X-Grid 150D ripstop polyester — Orange
+    lining_material: alpaka-axoflux-x-grid-150d-polyester
+  volume_l: 0.7
+  weight_g: 230
+  dims_cm:
+    h: 12.5
+    w: 22
+    d: 4
+  as_written:
+    weight: 230g (0.51lbs)
+    dims: 'Height: 12.5cm (4.9”); Width: 22cm (8.7”); Depth: 4cm (1.6”)'
+    volume: 0.7L
+  shoulder_strap:
+    cm:
+    - 80
+    - 140
+    in:
+    - 31.5
+    - 55.1
+  opening: Top zip
+  features:
+    hand_strap: 24.5 cm (9.6”)
+    shoulder_strap: 80–140 cm (31.5”–55.1”)
+    included: Detachable hand strap and shoulder strap
+  price:
+    amount: 69
+    currency: USD
+    seller: alpaka
+  colourways:
+  - name: Black
+  - name: Olive Green
+  checks:
+  - date: '2026-12-21'
+    source: alpaka-flight-pouch-pro
+    basis: page
+    method: Maker product page and variant metadata
+    fields:
+    - name
+    - price
+    - fabric.shell
+    - fabric.lining
+    - volume_l
+    - weight_g
+    - dims_cm
+    - shoulder_strap
+    - opening
+    - colourways
+  - date: '2026-12-21'
+    source: alpaka-warranty
+    basis: page
+    method: Brand-wide warranty page.
+    fields:
+    - warranty
+  - date: '2026-12-21'
+    source: alpaka-our-quality
+    basis: page
+    method: Brand-wide production page.
+    fields:
+    - made_in
+    note: The page describes ALPAKA’s production as a whole. The 30 Nov 2026 owner ruling applies to ALPAKA bags until an
+      exception is found.
+  units:
+    weight:
+      metric:
+        g: 230
+        from: maker
+      imperial:
+        lb: 0.51
+        from: maker
+    dims:
+      metric:
+        cm:
+        - 12.5
+        - 22
+        - 4
+        from: maker
+      imperial:
+        in:
+        - 4.9
+        - 8.7
+        - 1.6
+        from: maker
+  card:
+    opens:
+      value: top
+      words: Top zip
+      basis: ours
+      decided: '2026-12-21'
+      looked_at:
+      - alpaka-flight-pouch-pro
+    laptop_access: null
+    laptop_fits: null
+    zips:
+    - words: YKK AquaGuard zips with paracord pulls
+      quote: YKK AquaGuard zippers with paracord pulls
+      basis: page
+      source: alpaka-flight-pouch-pro
+      read: '2026-12-21'
+    max_load: null
+    hip_belt: null
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets: null
+    hidden_pocket:
+      value: true
+      basis: page
+      source: alpaka-flight-pouch-pro
+      read: '2026-12-21'
+      quote: Hidden internal zip pocket
+    luggage_pass_through: null
+  made_in: China
+  warranty: Lifetime warranty against manufacturing defects; repair first, else store credit or a replacement of the same
+    value
+- id: alpaka-flight-pouch-pro-ultradyne
+  name: Flight Pouch Pro - Ultradyne
+  short_name: Ultradyne 100D
+  page: alpaka-flight-pouch-pro-ultradyne
+  link:
+    url: https://alpakagear.com/products/flight-pouch-pro-ultradyne
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell:
+    - alpaka-ultradyne-100d
+    shell_as_written: Ultradyne™ 100D
+    lining: Axoflux X-Grid 150D ripstop polyester — Orange
+    lining_material: alpaka-axoflux-x-grid-150d-polyester
+  volume_l: 0.7
+  weight_g: 210
+  dims_cm:
+    h: 12.5
+    w: 22
+    d: 4
+  as_written:
+    weight: 210g (0.5lbs)
+    dims: 'Height: 12.5cm (4.9”); Width: 22cm (8.7”); Depth: 4cm (1.6”)'
+    volume: 0.7L
+  shoulder_strap:
+    cm:
+    - 80
+    - 140
+    in:
+    - 31.5
+    - 55.1
+  opening: Top zip
+  features:
+    hand_strap: 24.5 cm (9.6”)
+    shoulder_strap: 80–140 cm (31.5”–55.1”)
+    included: Detachable hand strap and shoulder strap
+  price:
+    amount: 69
+    currency: USD
+    seller: alpaka
+  colourways:
+  - name: Green
+  - name: Blue
+  - name: Black
+  - name: Gray
+  checks:
+  - date: '2026-12-21'
+    source: alpaka-flight-pouch-pro-ultradyne
+    basis: page
+    method: Maker product page and variant metadata
+    fields:
+    - name
+    - price
+    - fabric.shell
+    - fabric.lining
+    - volume_l
+    - dims_cm
+    - shoulder_strap
+    - opening
+    - colourways
+    - weight_g
+  - date: '2026-12-21'
+    source: alpaka-warranty
+    basis: page
+    method: Brand-wide warranty page.
+    fields:
+    - warranty
+  - date: '2026-12-21'
+    source: alpaka-our-quality
+    basis: page
+    method: Brand-wide production page.
+    fields:
+    - made_in
+    note: The page describes ALPAKA’s production as a whole. The 30 Nov 2026 owner ruling applies to ALPAKA bags until an
+      exception is found.
+  units:
+    weight:
+      metric:
+        g: 210
+        from: maker
+      imperial:
+        lb: 0.46
+        from: converted
+    dims:
+      metric:
+        cm:
+        - 12.5
+        - 22
+        - 4
+        from: maker
+      imperial:
+        in:
+        - 4.9
+        - 8.7
+        - 1.6
+        from: maker
+  card:
+    opens:
+      value: top
+      words: Top zip
+      basis: ours
+      decided: '2026-12-21'
+      looked_at:
+      - alpaka-flight-pouch-pro-ultradyne
+    laptop_access: null
+    laptop_fits: null
+    zips:
+    - words: YKK AquaGuard zips with paracord pulls
+      quote: YKK AquaGuard zippers with paracord pulls
+      basis: page
+      source: alpaka-flight-pouch-pro-ultradyne
+      read: '2026-12-21'
+    max_load: null
+    hip_belt: null
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets: null
+    hidden_pocket:
+      value: true
+      basis: page
+      source: alpaka-flight-pouch-pro-ultradyne
+      read: '2026-12-21'
+      quote: Hidden internal zip pocket
+    luggage_pass_through: null
+  notes:
+    weight_g: The US product page rounds the imperial figure to 0.5 lb. The imperial value here is converted from the maker’s
+      210 g.
+  made_in: China
+  warranty: Lifetime warranty against manufacturing defects; repair first, else store credit or a replacement of the same
+    value
+features:
+- id: alpaka-flight-pouch-pro-description
+  text: A travel organiser with a magnetic sleeve for your passport.
+  scope: design
+  status: draft
+  sources:
+  - alpaka-flight-pouch-pro
+  - alpaka-flight-pouch-pro-ultradyne
+  applies_to:
+  - alpaka-flight-pouch-pro-axoflux-400d
+  - alpaka-flight-pouch-pro-x42
+  - alpaka-flight-pouch-pro-ultradyne
+- id: alpaka-flight-pouch-pro-layout
+  text: A hidden zip pocket inside holds valuables.
+  scope: design
+  status: draft
+  sources:
+  - alpaka-flight-pouch-pro
+  - alpaka-flight-pouch-pro-ultradyne
+  applies_to:
+  - alpaka-flight-pouch-pro-axoflux-400d
+  - alpaka-flight-pouch-pro-x42
+  - alpaka-flight-pouch-pro-ultradyne
+claims: []

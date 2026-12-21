@@ -1159,3 +1159,143 @@ evergoods-210d-plain-weave-nylon:
     basis: page
     method: Maker product page
     fields: [name_as_written]
+alpaka-axoflux-210d-nylon:
+  name: Axoflux 210D ripstop nylon
+  maker: ALPAKA
+  family: nylon
+  construction: Ripstop weave, PFAS-free, with a waterproof coating
+  uhmwpe_role: none
+  uhmwpe_content:
+    published: false
+  in_uhmwpe_section:
+    decision: not-applicable
+  checks:
+  - date: '2026-12-21'
+    source: alpaka-flight-pouch
+    basis: page
+    method: Maker fabric or product page
+    fields:
+    - name_as_written
+  - date: '2026-12-21'
+    source: alpaka-materials
+    basis: page
+    method: Maker material specifications
+    fields:
+    - name_as_written
+    - uhmwpe_role
+  fibre: recycled nylon
+alpaka-axoflux-400d-nylon:
+  name: Axoflux 400D ripstop nylon
+  maker: ALPAKA
+  family: nylon
+  construction: Ripstop weave, PFAS-free
+  uhmwpe_role: none
+  uhmwpe_content:
+    published: false
+  in_uhmwpe_section:
+    decision: not-applicable
+  checks:
+  - date: '2026-12-21'
+    source: alpaka-flight-pouch-pro
+    basis: page
+    method: Maker fabric or product page
+    fields:
+    - name_as_written
+  - date: '2026-12-21'
+    source: alpaka-materials
+    basis: page
+    method: Maker material specifications
+    fields:
+    - name_as_written
+    - uhmwpe_role
+  fibre: recycled nylon
+alpaka-axoflux-x-grid-150d-polyester:
+  name: Axoflux X-Grid 150D ripstop polyester
+  maker: ALPAKA
+  family: polyester
+  construction: X-grid ripstop weave
+  uhmwpe_role: none
+  uhmwpe_content:
+    published: false
+  in_uhmwpe_section:
+    decision: not-applicable
+  checks:
+  - date: '2026-12-21'
+    source: alpaka-flight-pouch
+    basis: page
+    method: Maker fabric or product page
+    fields:
+    - name_as_written
+  - date: '2026-12-21'
+    source: alpaka-flight-pouch-pro
+    basis: page
+    method: Maker fabric or product page
+    fields:
+    - name_as_written
+  fibre: polyester
+alpaka-ultradyne-100d:
+  name: Ultradyne 100D
+  maker: ALPAKA
+  family: Ultradyne
+  fibre: UHMWPE
+  construction: Woven UHMWPE and recycled polyester face, recycled nylon reinforcement grid and recycled PET backing, with
+    no DWR coating. PFAS-free.
+  uhmwpe_role: face
+  uhmwpe_content:
+    published: true
+    statement: ALPAKA gives up to 60% UHMWPE in the outer face of Ultradyne.
+    source: https://alpakagear.com/blogs/news/ultradyne-extreme-durability-all-weather-performance
+  in_uhmwpe_section:
+    decision: undecided
+  checks:
+  - date: '2026-12-21'
+    source: alpaka-flight-pouch-ultradyne
+    basis: page
+    method: Maker product page
+    fields:
+    - name_as_written
+  - date: '2026-12-21'
+    source: alpaka-ultradyne-construction
+    basis: page
+    method: Maker fabric article
+    fields:
+    - uhmwpe_role
+    - uhmwpe_content
+  - date: '2026-12-21'
+    source: alpaka-materials
+    basis: page
+    method: Maker materials page identifies Ultradyne as woven
+    fields:
+    - name_as_written
+ecopak-epx200:
+  name: ECOPAK EPX200
+  maker: Challenge Sailcloth
+  family: ECOPAK
+  construction: 200d recycled polyester face, 45° Blue CrossPly, recycled polyester film, 70d recycled polyester ripstop backing,
+    C0 DWR
+  uhmwpe_role: none
+  uhmwpe_content:
+    published: false
+  in_uhmwpe_section:
+    decision: not-applicable
+  checks:
+  - date: '2026-12-21'
+    source: alpaka-flight-pouch
+    basis: page
+    method: Maker fabric or product page
+    fields:
+    - name_as_written
+  - date: '2026-12-21'
+    source: challenge-epx200-fabric
+    basis: page
+    method: Maker EPX200 specification
+    fields:
+    - name_as_written
+  - date: '2026-12-21'
+    source: challenge-ecopak-materials
+    basis: page
+    method: Maker fabric page confirms EPX construction
+    fields:
+    - uhmwpe_role
+  fibre: recycled polyester
+  note: 6.4 oz/yd² (216 g/m²).
