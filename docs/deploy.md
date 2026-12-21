@@ -186,15 +186,15 @@ The workflow has five jobs.
      configuration if the budget file does not parse, a built page matches no route type or more than one, or the
      folder has pages but no `404.html`, whose probe below ADR-0046 requires.
    - **Freshness.** A deploy takes a while to reach every edge location, so a reply is measured only when it answers
-     200 and its decoded body is byte for byte the built file. Pages that do not are asked for again every 5 seconds
+     200 (404 for the not-found page) and its decoded body is byte for byte the built file. Pages that do not are asked for again every 5 seconds
      (`LIVE_RETRY_DELAY_MS`), with no new round starting after 90 seconds (`LIVE_FRESH_WINDOW_MS`); a page that still
      differs fails as `not the deployed build after 90 s`, with the reason. A change at the edge that rewrote the
      HTML would show the same way.
    - **Verdict.** It counts the bytes as they arrive, still encoded, and fails the job, printing one line per page and
      encoding, if a page is over its budget, arrives with no `content-encoding` (the edge's compression rule stopped
      applying) or in another encoding, never serves the built file, or cannot be fetched. A timed-out request is
-     asked again like a stale page, within the same 90 seconds, and fails as `not the deployed build after 90 s` if it
-     never completes; any other failed request is not retried.
+     treated as a stale page: asked again while the 90 seconds allow another round, then failed as `not the deployed
+     build after 90 s`. A request that fails any other way, with no complete reply, fails at once.
    - **Time.** Sixteen requests run at once (`LIVE_CONCURRENCY`), each with 6 seconds to finish
      (`LIVE_REQUEST_TIMEOUT_MS`), and lines print in row order. The step stops after 4 minutes.
 
