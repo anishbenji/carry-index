@@ -177,6 +177,12 @@ describe("HomePage links", () => {
     for (const type of ["/slings", "/pouches", "/bags"]) expect(hrefs).not.toContain(type);
   });
 
+  it("sets the two-by-two layout from the page itself, for four counts only", () => {
+    const four = [...counts, { name: "Pouches", path: "/pouches", total: 2 }];
+    expect(links(".counts.four a", four)).toHaveLength(4);
+    expect(links(".counts.four a", counts)).toEqual([]);
+  });
+
   it("has no Slings link without slings to show", () => {
     const hrefs = (given?: HomeCount[]) => links(".hero a", given).map(([, href]) => href);
     expect(hrefs(counts.filter(({ path }) => path !== "/slings"))).not.toContain("/slings");
