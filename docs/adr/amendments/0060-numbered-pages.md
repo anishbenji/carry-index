@@ -20,8 +20,8 @@ and grows with each batch, and the build stops at the 21st.
 4. **The chart is on the first page** and covers every bag. Later pages link to it.
 5. **Type, the other filters and the sort work over every page.** A choice of 20 bags or fewer shows on one page. Shared choices apply on
    arrival, as they do on numbered backpack lists.
-6. **Old addresses keep working.** `/crossbodies` still leads to the crossbodies on every page, and `#bag-<slug>` opens the
-   page that holds the bag.
+6. **Old addresses keep working.** `/crossbodies` still leads to the crossbodies on every page. With JavaScript,
+   `#bag-<slug>` opens the page that holds the bag; without it, the first page links that bag's own page.
 7. **When the bags on other pages can't be loaded, the list and its address stay as they were.** The page says how many bags didn't load,
    offers another try and links to the bag the address names. Page links work without JavaScript.
 8. **When a list shrinks to 20, its page addresses lead to the list and its comparison address to the table,** each with a

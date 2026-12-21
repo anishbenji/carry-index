@@ -53,12 +53,14 @@ export async function listCount(request: APIRequestContext, path: string): Promi
  * step (`numbered.ts`).
  */
 export const paged = async (request: APIRequestContext, path: string): Promise<boolean> =>
-  (await listCount(request, path)) > (COMBINED.includes(path) ? CARDS_IN_HTML : MAX_ON_PAGE);
+  splits(path, await listCount(request, path));
+const splits = (path: string, count: number): boolean =>
+  count > (COMBINED.includes(path) ? CARDS_IN_HTML : MAX_ON_PAGE);
 
 /** The pages that together hold every card of a list: its numbered pages, or the list itself (see `laterCardsIn`). */
 export async function cardPages(request: APIRequestContext, path: string): Promise<string[]> {
   const count = await listCount(request, path);
-  if (!(await paged(request, path))) return [path];
+  if (!splits(path, count)) return [path];
   return [path, ...backpackFallbacks(count).flatMap((part) => (part.startsWith("page/") ? [`${path}/${part}`] : []))];
 }
 

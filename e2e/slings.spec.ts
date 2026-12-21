@@ -2,6 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import { CARDS_IN_HTML } from "../apps/web/src/routes.ts";
+import { modelsByLightest } from "../apps/web/src/view.ts";
 import { exportedModels } from "./drawing-catalogue.ts";
 import { cardPages, comparisonOf, watch } from "./ready.ts";
 
@@ -36,9 +37,10 @@ async function expectCards(page: Page, models: typeof bags) {
   await expect(page.locator("[data-count]")).toContainText(
     models === bags ? `${bags.length} bags` : `${models.length} of ${bags.length} bags`,
   );
-  await expect(cards).toHaveCount(CARDS_IN_HTML);
-  const shown = await cards.evaluateAll((all) => all.map((el) => el.getAttribute("data-model") ?? ""));
-  expect(models.map((m) => m.slug)).toEqual(expect.arrayContaining(shown));
+  const first = modelsByLightest(models).slice(0, CARDS_IN_HTML);
+  await expect
+    .poll(() => cards.evaluateAll((all) => all.map((el) => el.getAttribute("data-model"))))
+    .toEqual(first.map((m) => m.slug));
 }
 
 test("Type applies the whole shared selection, including on reload and Back", async ({ page }) => {

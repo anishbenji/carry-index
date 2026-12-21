@@ -1,16 +1,24 @@
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import type { IncomingMessage } from "node:http";
 import { get } from "node:http";
 import { get as secureGet } from "node:https";
 import { join } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
+import { BACKPACK_FALLBACK_FILE } from "./allow-list.ts";
 import { headerValues, REQUIRED_HEADERS } from "./headers.ts";
 import { redirectsValid } from "./redirects.ts";
 import { PREVIEW_SITE } from "./workers.ts";
 
 const pages = ["/", "/bags", "/backpacks", "/backpacks/uhmwpe", "/bags/aer-city-pack-2", "/fabrics/ultra"];
+const built = (dir: string, path: string) => existsSync(join(dir, `${path.slice(1)}.html`));
+const combinedLists = (dir: string) => ["/slings", "/pouches"].filter((path) => built(dir, path));
+/** The numbered and comparison pages this build has, for every list. */
+const fallbackPages = (dir: string) =>
+  readdirSync(dir, { recursive: true, encoding: "utf8" })
+    .filter((file) => BACKPACK_FALLBACK_FILE.test(file))
+    .map((file) => `/${file.slice(0, -".html".length)}`);
 function builtPages(dir: string) {
-  return [...pages, ...["/slings", "/pouches"].filter((path) => existsSync(join(dir, `${path.slice(1)}.html`)))];
+  return [...pages, ...combinedLists(dir), ...fallbackPages(dir)];
 }
 export function previewNoindex(dir: string, subdomain: string | undefined): boolean {
   if (!subdomain || !/^[a-z0-9-]+$/.test(subdomain)) return false;
@@ -69,6 +77,11 @@ export async function smoke(dir: string, origin: string, read: Read, mainRedirec
   const rulesToCheck = redirectRules(redirects);
   const present = new Set(rulesToCheck);
   const retired = new Set<string>();
+  // A list that grows again replaces the redirects it had while it was short with the pages themselves.
+  for (const path of fallbackPages(dir)) {
+    const [, list, page] = BACKPACK_FALLBACK_FILE.exec(`${path.slice(1)}.html`) ?? [];
+    for (const slash of ["", "/"]) retired.add(`${path}${slash} /${list}${page === "compare" ? "#table" : ""} 302`);
+  }
   if (builtPages(dir).includes("/slings")) {
     for (const slash of ["", "/"]) {
       retired.add(`/slings${slash} /bags#slings 302`);
@@ -121,11 +134,10 @@ export async function smoke(dir: string, origin: string, read: Read, mainRedirec
     count++;
   }
 
-  const numbered = ["slings", "pouches"].filter((list) => existsSync(join(dir, `${list}/page/2.html`)));
-  for (const list of ["backpacks", ...numbered]) {
+  for (const list of ["/backpacks", ...combinedLists(dir)]) {
     let next = 2;
-    while (existsSync(join(dir, `${list}/page/${next}.html`)) || redirects.includes(`/${list}/page/${next} `)) next++;
-    const missing = await read(new URL(`/${list}/page/${next}`, origin));
+    while (built(dir, `${list}/page/${next}`) || redirects.includes(`${list}/page/${next} `)) next++;
+    const missing = await read(new URL(`${list}/page/${next}`, origin));
     if (missing.status !== 404) throw new Error("past-end page did not return 404");
   }
   return count;
