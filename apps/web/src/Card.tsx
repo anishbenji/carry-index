@@ -308,7 +308,7 @@ export function largestView(drawing: DrawingSet): "front" | "side" {
     const { width, height } = viewSize(view, bagLayout(drawing, true).height);
     return width * height;
   };
-  return area(drawing.side) > area(drawing.front) ? "side" : "front";
+  return drawing.side && area(drawing.side) > area(drawing.front) ? "side" : "front";
 }
 
 /**
@@ -598,27 +598,31 @@ function DrawingPanel(props: {
                   Front
                 </span>
               </div>
-              <div class="vw">
-                <View
-                  drawing={drawing().side}
-                  cls={shiftClass(dropPercent(drawing().side))}
-                  caption="Side"
-                  heightPx={heightPx}
-                  alt={bag ? `Line-art sketch of the ${props.model.name}, side view` : ""}
-                  eager={eager(drawing(), "side")}
-                />
-                <HangRoom px={layout.wide ? backRoom(drawing()) : frontRoom(drawing())} />
-                <DimRule
-                  builds={props.builds}
-                  multi={props.multi}
-                  dim="depth"
-                  kind="dw"
-                  line={line("side", drawing().side)}
-                />
-                <span class="vlab" aria-hidden="true">
-                  Side
-                </span>
-              </div>
+              <Show when={drawing().side}>
+                {(side) => (
+                  <div class="vw">
+                    <View
+                      drawing={side()}
+                      cls={shiftClass(dropPercent(side()))}
+                      caption="Side"
+                      heightPx={heightPx}
+                      alt={bag ? `Line-art sketch of the ${props.model.name}, side view` : ""}
+                      eager={eager(drawing(), "side")}
+                    />
+                    <HangRoom px={layout.wide ? backRoom(drawing()) : frontRoom(drawing())} />
+                    <DimRule
+                      builds={props.builds}
+                      multi={props.multi}
+                      dim="depth"
+                      kind="dw"
+                      line={line("side", side())}
+                    />
+                    <span class="vlab" aria-hidden="true">
+                      Side
+                    </span>
+                  </div>
+                )}
+              </Show>
               <Show when={layout.wide && drawing().back}>{(back) => backView(drawing(), back())}</Show>
             </div>
             <Show when={second(drawing())}>
@@ -1260,7 +1264,7 @@ function ListingDrawingPanel(props: {
                   {([key, drawing]) => (
                     <div class={`vw view-${key}`}>
                       <div class="im">
-                        <Show when={key === "front" || key === "back"}>
+                        <Show when={key === "front" || (key === "back" && (props.drawing?.side || pair.length === 1))}>
                           <DimRule
                             builds={props.builds}
                             multi={props.multi}

@@ -255,7 +255,7 @@
   "size-limit-each-file": [
     {
       "name": "apps/web each type listing sheet (ADR-0017 and ADR-0060)",
-      "path": "apps/web/dist/client.sheets/{slings,pouches}.css",
+      "path": "apps/web/dist/client.sheets/{slings,pouches,uhmwpe}.css",
       "limit": "10 kB"
     },
     {

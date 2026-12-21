@@ -27,6 +27,7 @@ describe("the end-to-end suite", () => {
     const evidence = list(join(ROOT, "e2e/evidence/playwright.config.ts"));
     expect(evidence.suites.map((suite) => suite.file).sort((a, b) => a.localeCompare(b))).toEqual([
       "card-drawings-size.spec.ts",
+      "chart-link.spec.ts",
       "large-list.spec.ts",
       "numbered-performance.spec.ts",
       "numbered.spec.ts",

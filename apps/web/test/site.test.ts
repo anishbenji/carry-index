@@ -484,6 +484,26 @@ describe("the notes' rules (the shared sheet's, which bag pages and the listing 
     }
   });
 
+  it("checks pages against the UHMWPE list's own sheet, and that list against the listing sheet", () => {
+    const check = (file: string, cls: string) =>
+      assembleSite({
+        pages: sitePages(CATALOGUE),
+        renderBody: (page) =>
+          sitePages(CATALOGUE).find((spec) => spec.file === file)?.page.kind === page.kind
+            ? `<main class="${cls}"></main>`
+            : fakeRender(page),
+        css: "p{margin:0}",
+        bagCss: "p{margin:0}",
+        listingCss: "p{margin:0}.in-listing{margin:0}",
+        combinedCss: new Map([["backpacks/uhmwpe.html", "p{margin:0}.in-uhmwpe{margin:0}"]]),
+        headers: HEADERS,
+      });
+    expect(() => check("backpacks/uhmwpe.html", "in-uhmwpe")).not.toThrow();
+    expect(() => check("backpacks/uhmwpe.html", "in-listing")).toThrow(/uhmwpe\.html .*\.in-listing \(listing\)/);
+    for (const file of ["bags/test-bag-20l.html", "bags.html", "404.html"])
+      expect(() => check(file, "in-uhmwpe"), file).toThrow(/\.in-uhmwpe \(uhmwpe\)/);
+  });
+
   it("fails a bag page or the listing whose id matches an id-only rule misplaced in the notes block", () => {
     const css = "p{margin:0}@supports (--notes: 1) {#map{height:20rem}}";
     for (const kind of ["bag", "backpacks"] as const) {

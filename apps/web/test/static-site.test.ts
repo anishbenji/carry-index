@@ -15,7 +15,7 @@ import type { CardNode } from "../../../packages/deploy/src/card-tree.ts";
 import { hasCopyProblem, hasProcessVoice, readerText } from "../../../packages/deploy/src/copy-voice.ts";
 import { checkHeaders } from "../../../packages/deploy/src/headers.ts";
 import { listingGeometryCss, loadDrawings } from "../build/drawings.ts";
-import { CARDS_IN_HTML, laterPath, MAX_ON_PAGE } from "../build/later-cards.ts";
+import { CARDS_IN_HTML, laterPath, MAX_ON_PAGE, uhmwpeBackpacks } from "../build/later-cards.ts";
 import { SECURITY_TXT_EXPIRES } from "../build/notes.ts";
 import { edgeBytes, usesUnits } from "../build/site.ts";
 import { bootSnippetsOverBudget, staticSite } from "../build/static-site.ts";
@@ -456,6 +456,38 @@ it("keeps all names when a range of weights joins a crowded row", () => {
       builds: [{ ...build, slug: "example-version", capacityLitres: 26.6, weightGrams: 1300 }],
     },
   ]);
+});
+
+it("keeps the names of 45 made-up backpacks that the usual searches cannot place", () => {
+  const [, base] = CATALOGUE.models;
+  const build = base?.builds[0];
+  if (!base || !build) throw new Error("Missing sample bag");
+  // One bag each: litres, then each version's grams.
+  const bags = `
+    31/1500 21/850+910+950 26/1500+1560+1600 35/1550+1610+1850 24/1420 25/1080+1140+1280 21/1020 20/1020+1080+1320 21/1460+1520+1760
+    26/1500 25/1480 32/1550 20/1300+1360+1600 33/950 31/750+810+1050 31/1350 25/1280 26/1260+1320+1460
+    16/1850+1910+1950 22/1100+1160+1300 17/900+960+1100 34/850 20/1560+1620+1760 32/1550 17/950 24/1320 28/1560+1620+1760
+    24/1520 17/900 26/1380 28/1580 20/1120 26/1180 28/1280 26/1450+1510+1650 26/1200
+    23/1220+1280+1520 20/1000 26/1600 27/1200 34/1100+1160+1400 22/1650 22/1600 15/650 28/1580
+  `;
+  const kinds = ["Pack", "Daypack", "City Backpack", "Travel Backpack"];
+  checkChartLabels(
+    bags
+      .trim()
+      .split(/\s+/)
+      .map((bag, i) => {
+        const [litres, grams = ""] = bag.split("/");
+        const slug = `sample-${i}`;
+        const builds = grams.split("+").map((g) => ({
+          ...build,
+          slug: `${slug}-${g}`,
+          capacityLitres: Number(litres),
+          weightGrams: Number(g),
+          dimensionsMm: null,
+        }));
+        return { ...base, slug, name: `Sample ${kinds[i % 4]} ${i + 1}`, buildClass: "structured" as const, builds };
+      }),
+  );
 });
 
 it.each([79, 0])("keeps 48 clustered names clear and connected with a weight step of %i g", (step) => {
@@ -938,8 +970,8 @@ describe("staticSite", () => {
     expect(sources.has("pouches.html")).toBe(pouches);
     expect(sources.get("sitemap.xml")?.includes("/pouches</loc>")).toBe(pouches);
     const home = parse("index.html");
-    expect(home.querySelector('.go a[href="/pouches"]')?.textContent).toBe(pouches ? "Pouches" : undefined);
-    expect(home.querySelector('.go a[href="/slings"]')?.textContent).toBe("Slings");
+    expect(home.querySelector('.counts a[href="/pouches"] span')?.textContent).toBe(pouches ? "Pouches" : undefined);
+    expect(home.querySelector('.counts a[href="/slings"]')?.textContent).toMatch(/^\d+ Slings$/);
     for (const file of ["index.html", "bags.html", "about.html", "fabrics/ultra.html"]) {
       const doc = parse(file);
       expect(doc.querySelectorAll('nav[aria-label="Footer"] a[href="/pouches"]').length, file).toBe(pouches ? 1 : 0);
@@ -952,6 +984,29 @@ describe("staticSite", () => {
     expect(bags.querySelector("#slings-h")?.textContent).toBe("Slings");
     expect(bags.querySelector("#slings-h a")?.getAttribute("href")).toBe("/slings");
     expect(bags.querySelector("#crossbodies-h a")).toBeNull();
+  }, 30_000);
+
+  it("shows on the home page the very totals its linked list pages show beside their filters", async () => {
+    const { sources, generate } = await started();
+    generate({ [sheet.fileName]: sheet, "assets/styles-AbCdEfGh.js": { type: "chunk", code: "" } });
+    const parse = (file: string) => new new Window().DOMParser().parseFromString(sources.get(file) ?? "", "text/html");
+    const links = [...parse("index.html").querySelectorAll(".counts a")];
+    const pouches = typeIsLive(realCatalogue().models, TYPE_SECTIONS.pouch);
+    expect(links.map((a) => [a.getAttribute("href"), a.querySelector("span")?.textContent])).toEqual([
+      ["/backpacks", "Backpacks"],
+      ["/slings", "Slings"],
+      ...(pouches ? [["/pouches", "Pouches"]] : []),
+      ["/bags", "All bags"],
+    ]);
+    for (const a of links) {
+      const href = a.getAttribute("href") ?? "";
+      const shown = parse(`${href.slice(1)}.html`).querySelectorAll("[data-count]");
+      expect(shown.length, href).toBe(1);
+      const total = shown[0]?.textContent?.match(/^(\d+) (?:backpacks?|bags?)$/)?.[1];
+      expect(total, `${href} shows its total`).toMatch(/^\d+$/);
+      expect(a.querySelector("b")?.textContent, `the home number for ${href}`).toBe(total);
+      expect(a.textContent).toBe(`${total} ${a.querySelector("span")?.textContent}`);
+    }
   }, 30_000);
 
   it("lists the live Graflyte bags on the Graflyte note, and points the UHMWPE note to the UHMWPE backpacks (D115)", async () => {
@@ -1413,8 +1468,11 @@ describe("staticSite", () => {
     const [ratio, ...slotRules] = inlined.slice(headEnd).trim().split("\n");
     expect(ratio).toBe(`.chart{aspect-ratio:${chartViewBox(listingHtml)}}`);
     expect(slotRules).toHaveLength(slots.length);
+    // The UHMWPE list's sheet is its own while it is not every backpack; /bags always takes the shared listing sheet.
+    const shared = /<style>([\s\S]*?)<\/style>/.exec(sources.get("bags.html") ?? "")?.[1] ?? "";
+    expect(shared).toContain(listingSheet.source);
     for (const [file, html] of sources) {
-      if (file.startsWith("bags/")) expect(html.includes(`<style>${inlined}</style>`), file).toBe(true);
+      if (file.startsWith("bags/")) expect(html.includes(`<style>${shared}</style>`), file).toBe(true);
     }
     for (const page of ["404.html", "fabrics/ultra.html", "glossary.html"]) {
       expect(sources.get(page), page).toContain(`<style>${sheet.source}</style>`);
@@ -1623,6 +1681,8 @@ describe("staticSite", () => {
     const backpacksInlined = backpacksHtml.slice(backpacksStart, backpacksHtml.indexOf("</style>", backpacksStart));
     expect(backpacksInlined.length).toBeGreaterThan(0);
     expect(backpacksInlined === listingInlined, "/backpacks inlines the shared sheet").toBe(!ownSheet);
+    // /backpacks/uhmwpe takes one while it lists its bags in full and /backpacks does not share its sheet.
+    const uhmwpeOwn = ownSheet && uhmwpeBackpacks(models).length <= CARDS_IN_HTML;
     expect(readdirSync(dir).sort()).toEqual([
       "bag.css",
       "home.css",
@@ -1632,6 +1692,7 @@ describe("staticSite", () => {
       ...(models.some((m) => m.category === "pouch" && m.builds.length) ? ["pouches.css"] : []),
       "shared.css",
       "slings.css",
+      ...(uhmwpeOwn ? ["uhmwpe.css"] : []),
     ]);
     const slings = sources.get("slings.html") ?? "";
     expect(slings).toContain('<link rel="canonical" href="https://carryjournal.com/slings">');
@@ -1657,7 +1718,9 @@ describe("staticSite", () => {
     expect(readFileSync(join(dir, "bag.css"), "utf8")).toBe(
       bagSheets.toSorted((a, b) => edgeBytes(b) - edgeBytes(a))[0],
     );
-    expect(readFileSync(join(dir, "listing.css"), "utf8")).toBe(listingInlined);
+    const directory = /<style>([\s\S]*?)<\/style>/.exec(sources.get("bags.html") ?? "")?.[1];
+    expect(readFileSync(join(dir, "listing.css"), "utf8")).toBe(directory);
+    expect(readFileSync(join(dir, uhmwpeOwn ? "uhmwpe.css" : "listing.css"), "utf8")).toBe(listingInlined);
     expect([...sources.keys()].filter((file) => file.endsWith(".css"))).toEqual([]);
   }, 30_000);
 

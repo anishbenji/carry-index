@@ -73,6 +73,24 @@ describe("backpack listing", () => {
     dispose();
   });
 
+  it.each([true, false])("explains the scale for pouches with a side on the second card (%s)", (withSide) => {
+    const pouches = models.map((model) => ({ ...model, category: "pouch" as const }));
+    const group = combinedListings(pouches).find((group) => group.path === "/pouches");
+    if (!group) throw new Error("missing pouch listing");
+    const drawings = {
+      mixed: { front, back: front, iso: front },
+      other: withSide ? { front, side } : { front, back: front, iso: front },
+    };
+    const dispose = render(() => <BackpacksPage models={pouches} drawings={drawings} group={group} />, document.body);
+    expect(document.querySelector("#packsH + p")?.textContent).toContain("Each card lists height, width and depth.");
+    expect([...document.querySelectorAll("#bag-mixed .draw .vw")].map((el) => el.className)).toEqual([
+      "vw view-front",
+      "vw view-back",
+      "vw view-iso",
+    ]);
+    dispose();
+  });
+
   it("offers sorts for comparable prices and different fabric labels", () => {
     const mount = (bags: PublicModel[]) => {
       const dispose = render(() => <BackpacksPage models={bags} drawings={{}} />, document.body);

@@ -17,10 +17,20 @@ let files: Map<string, string>;
 beforeAll(async () => {
   const { render } = await loadRenderer(`${resolve(import.meta.dirname, "..")}/`);
   const models = largeList(COUNT);
+  const drawings = largeDrawings(models);
+  const slug = "synthetic-pack-30";
+  const last = drawings[slug];
+  if (!last) throw new Error("missing later card");
+  const { front } = last;
+  drawings[slug] = {
+    front,
+    back: { ...front, src: front.src.replace("-front", "-back") },
+    iso: { ...front, src: front.src.replace("-front", "-iso") },
+  };
   const page = {
     kind: "backpacks" as const,
     models,
-    drawings: largeDrawings(models),
+    drawings,
     references: CATALOGUE.references,
   };
   const whole = render(page);
@@ -141,6 +151,11 @@ describe("the later cards of a large list", () => {
     expect(net.asked).toEqual(["index", "data"]);
     expect(waiting()).toBe(0);
     expect(shown()).toEqual(numbers(1, COUNT));
+    expect([...one("#bag-synthetic-pack-30").querySelectorAll(".vlab")].map((el) => el.textContent)).toEqual([
+      "Front",
+      "Back",
+      "¾",
+    ]);
     expect(heard).toEqual([]);
     expect(button("Load 10 more cards")).toBeUndefined();
   });

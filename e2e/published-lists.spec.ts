@@ -165,3 +165,93 @@ test("the scale note follows the drawings on numbered pages", async ({ page }) =
   await pageLink(page, 2).click();
   await expect(note).toBeVisible();
 });
+
+test.describe("the chart of a numbered list", () => {
+  let pages = 0;
+  test.beforeEach(async ({ request }) => {
+    const { count } = await published(request, "/backpacks");
+    test.skip(count <= MAX_ON_PAGE, "/backpacks is a single page");
+    pages = Math.ceil(count / CARDS_IN_HTML);
+  });
+  const chart = (page: Page): Locator => page.locator("#map .chart");
+  const chartLink = (page: Page): Locator => page.getByRole("link", { name: "Chart on page 1", exact: true });
+  const ready = (page: Page) => expect(page.locator("[data-facets][data-ready]")).toBeVisible();
+
+  test("is on /backpacks and on no later page, and each page keeps its own address in search", async ({ request }) => {
+    const sitemap = await (await request.get("/sitemap.xml")).text();
+    for (let n = 1; n <= pages; n++) {
+      const path = n === 1 ? "/backpacks" : `/backpacks/page/${n}`;
+      const { html } = await published(request, path);
+      const section = /<section id="map".*?<\/section>/s.exec(html)?.[0] ?? "";
+      expect(section, path).toContain("Weight against volume (all backpacks)");
+      expect(section.includes("<svg"), path).toBe(n === 1);
+      expect(section.includes('href="/backpacks#map"'), path).toBe(n > 1);
+      expect(html, path).toContain(`<link rel="canonical" href="https://carryjournal.com${path}">`);
+      expect(sitemap, path).toContain(`<loc>https://carryjournal.com${path}</loc>`);
+    }
+  });
+
+  test("shows after page 2, page 1 in place and the link, and Back returns", async ({ page }) => {
+    await page.goto("/backpacks/page/2");
+    await ready(page);
+    await pageLink(page, 1).click();
+    await expect(page).toHaveURL("/backpacks");
+    await expect(chart(page)).toHaveCount(0);
+    await chartLink(page).click();
+    await expect(page).toHaveURL("/backpacks#map");
+    await expect(chart(page)).toBeInViewport();
+    await ready(page);
+    await expect(chart(page)).toBeInViewport();
+    await page.goBack();
+    await page.goBack();
+    await expect(page).toHaveURL("/backpacks/page/2");
+    await expect(page.locator("[data-count]")).toContainText("Page 2 of");
+  });
+
+  test("stays when page 2 opens in place, and gives way to the link on a reload", async ({ page }) => {
+    await page.goto("/backpacks");
+    await ready(page);
+    await pageLink(page, 2).click();
+    await expect(page).toHaveURL("/backpacks/page/2");
+    await expect(chart(page)).toHaveCount(1);
+    await expect(chartLink(page)).toHaveCount(0);
+    await page.reload();
+    await ready(page);
+    await expect(chart(page)).toHaveCount(0);
+    await expect(chartLink(page)).toBeVisible();
+  });
+
+  test("opens in a new tab from a modified click", async ({ page, context }) => {
+    await page.goto("/backpacks/page/2");
+    await ready(page);
+    await pageLink(page, 1).click();
+    await expect(page).toHaveURL("/backpacks");
+    const opened = context.waitForEvent("page");
+    await chartLink(page).click({ modifiers: ["ControlOrMeta"] });
+    const tab = await opened;
+    await expect(tab).toHaveURL("/backpacks#map");
+    await expect(chart(tab)).toHaveCount(1);
+    await expect(page).toHaveURL("/backpacks");
+  });
+
+  test("leaves its link and heading on a printed page 2", async ({ page }) => {
+    await page.goto("/backpacks/page/2");
+    await page.emulateMedia({ media: "print" });
+    await expect(page.locator("#mapH")).toBeVisible();
+    await expect(chartLink(page)).toBeVisible();
+  });
+
+  test.describe("without scripts", () => {
+    test.use({ javaScriptEnabled: false });
+    test("is one plain link away from the jump list and an old #map address", async ({ page }) => {
+      await page.goto("/backpacks/page/2#map");
+      await expect(chartLink(page)).toBeInViewport();
+      await page.goto("/backpacks/page/2");
+      await page.locator(".jump-sections").getByRole("link", { name: "Chart", exact: true }).click();
+      await expect(chartLink(page)).toBeInViewport();
+      await chartLink(page).click();
+      await expect(page).toHaveURL("/backpacks#map");
+      await expect(chart(page)).toBeInViewport();
+    });
+  });
+});

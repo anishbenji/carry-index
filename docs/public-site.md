@@ -9,7 +9,7 @@ step, no Solid start mode, the stylesheet inlined (ADR-0018), one CSP hash set f
 
 | Route | File in `apps/web/dist/client` | Shows |
 | --- | --- | --- |
-| `/` | `index.html` | The home page |
+| `/` | `index.html` | The home page. Under the sub-title, the totals that `/backpacks`, `/slings`, `/pouches` (from the build that first publishes it) and `/bags` show beside their filters, each a link to its page; `build/site.ts` counts each from the list that page is built from, and a test compares the built pages |
 | `/bags` | `bags.html` | Every bag by type then maker, each with its volume, weight and versions (`src/BagsPage.tsx`, ADR-0056). Past 30,000 B its rows drop the weight. While it lists the same versions as `/backpacks/uhmwpe`, its canonical link names that page and the sitemap leaves it out |
 | `/backpacks` | `backpacks.html` | All backpack models and versions, with ranges, filters, cards, a weight and volume chart, fabric families, a comparison table and links to their makers |
 | `/backpacks/uhmwpe` | `backpacks/uhmwpe.html` | The first filter page (ADR-0056): `/backpacks` with only the bags and versions its `?fabric=uhmwpe` link shows (`filterModels` in `src/directory.ts`), and an introduction to UHMWPE fabrics. The main address in search of every listing that shows the same bags and versions (`mainListings`): the others name it as canonical and stay out of the sitemap |
@@ -217,14 +217,16 @@ fabric family notes) is in `src/pages.tsx`.
   that weight only. The comparison table marks the lowest and highest weights, rates and comparable prices next to
   the figures they describe, with a glyph, colour and screen-reader words. The Model cell carries the version count
   for a bag with several versions. The Maker column names the maker (with "×" and the collaborator when there is one), and the Class
-  column names its chart group. The bag page gives each version’s own weight, volume, fabric, rate and price.
+  column names its chart group. Its columns have set widths (`listing.css`), so a sort, a filter or a late row moves none;
+  Fabric takes the width the others leave. It fits its box from a 1280 px window up and scrolls sideways below that.
+  The bag page gives each version’s own weight, volume, fabric, rate and price.
   Weight comparisons with comparison-only versions stay on the cards, named by their fabric.
 - Typography of values, in both unit systems: a narrow no-break space (U+202F) between a number and its unit and between
   thousands; a laptop size takes a double prime ("16″"). A range whose
   ends share a unit writes it once with a closed en dash ("520–1 480 g"), or with the sentence's own word ("27.1 to
   41.1 g/L"); ends in different units keep both ("12.0 oz – 1.15 lb"); ends that read the same are one figure ("1.76
   lb", never "1.76–1.76 lb"), and the imperial weight range takes its ends from the makers’ own pounds. When the first
-  end has a note, both ends keep their units and use a spaced en dash ("1.77 lb converted unverified – 1.8 lb"). A
+  end has a note, both ends keep their units and use a spaced en dash ("1.77 lb* unverified – 1.8 lb"); a star alone, for a converted figure, keeps the closed dash ("458*–503 g*"). A
   marked figure inside the range appears as a separate note after a comma. Unit changes leave the order in place.
 - `src/listing-view.ts` holds the listing's other pure parts: prices ("$289", "$349.99"), dates ("13 Nov 2026"),
   centimetres (sizes converted from inches rounded to the whole centimetre), counts in words, support lines, the
@@ -358,7 +360,13 @@ fabric family notes) is in `src/pages.tsx`.
 `build/drawings.ts` reads only the views the validated catalogue approves for each model (`models[].drawings`, the
 site's own drawings): the front and side views, and the back and ¾ (`iso`) views where approved. A view the catalogue
 does not list, a refused one included, is never read, emitted or shown on a card, even with its file on disk, and a
-model without an approved front and side has no drawings. Every file the build and the catalogue pipeline read
+model normally needs an approved front and side. For a signed-off set with no side, write `side: null` in its
+`BODY_CENTRES` row **before** running the drawing tools. Import and approve front, back and three-quarter (`iso`)
+and optionally one labelled open drawing. To add the side later, replace the null with its measured centre, add its
+body box, check the scale corrections against the side, and import and approve its file. For the three-view set,
+measure front and back in `BODY_BOXES`, use the front as the height and base reference, and list the back in
+`SCALED_VIEWS` if it needs correction. The bag page gives each its own row, with the ¾ on the view switch on phones.
+Depth remains in H × W × D. A missing required file stops the build even if the export dropped it. Every file the build and the catalogue pipeline read
 from `data/`, `content/` and `drawings/` goes through one guarded reader (`packages/deploy/src/repo-read.ts`): a
 regular file only, inside its approved folder (checked against the folder's real path; a folder that is not a plain
 relative path inside the root is refused when the reader is made), with no link anywhere in its path below the
@@ -722,9 +730,12 @@ which the notes' tables need, when it first moved; an attribute or id named only
 which have no `#packs`). Against a larger sheet a selector counts only if it names a class: an id alone there names that sheet's own
 section (the listing's `#map` chart), which a smaller sheet's page may reuse as an anchor (the fabric hub's `{#map}`
 heading). The notes rules stripped from the bag and listing sheets count with an id alone too, so a `#map` rule
-misplaced in the notes block fails the listing's build. The CSS budget applies to each
-sheet; the listing sheet holds every rule. (ADR-0018 amendment, "Changed 2026-11-28".) The build also writes each
-sheet as pages get it to `dist/client.sheets/` (`listing.css`, `bag.css` with the longest drawing and photo rules a bag page has, `notes.css`, `home.css` and `shared.css`, the hub,
+misplaced in the notes block fails the listing's build. `/backpacks/uhmwpe`, like `/slings`, takes a sheet of its own
+while it lists its bags in full and `/backpacks` does not share its sheet: each listed bag costs its sheet a rule, and
+the listing sheet, which is measured with the notes' rules, would pass the limit with 19 bags. Other pages are checked
+against that sheet too, and that page against the listing sheet. The CSS budget applies to each
+sheet; the listing sheet holds every rule but those only such a list's own sheet needs. (ADR-0018 amendment, "Changed 2026-11-28".) The build also writes each
+sheet as pages get it to `dist/client.sheets/` (`listing.css`, `bag.css` with the longest drawing and photo rules a bag page has, `notes.css`, `home.css`, a list's own sheet such as `slings.css` or `uhmwpe.css`, and `shared.css`, the hub,
 about, sources and 404 pages' sheet), beside the site and never served, where `bun run size` measures each against the
 10 kB whole-site CSS budget, gzip and Brotli, and again at Cloudflare's edge levels.
 
@@ -1045,6 +1056,12 @@ The build checks for both pages before accepting a 21st bag on either list. As w
 `data/published-addresses.json` when the list first crosses 20. Leave them there if it shrinks. The build then sends
 each address back to its own list with a 302 until the pages return.
 
+A list of more than 30 bags is split into numbered pages of 20, each with its own canonical address. `/backpacks` has its
+chart on the first page only ([ADR-0056 amendment](adr/amendments/0056-large-lists.md), point 10); every page of
+`/backpacks/uhmwpe` has its own. Later pages of `/backpacks` keep the `#map` section and its heading, with the link "Chart on page 1". Pages change in place, so a reader who opened page 2 can be at `/backpacks` in
+a document without the chart. `src/scripts/numbered.ts` then answers a plain click on the link with a reload and marks the
+history entry; the new page clears the mark, moves the focus to the chart's heading and scrolls to it.
+
 `build/later-cards.ts` turns the markup of the other
 cards into `assets/later-index-<hash8>.json` (what the filters read) and `assets/later-data-<hash8>.json` (the elements, as a
 tree whose names and addresses `packages/deploy/src/card-tree.ts` lists for the build, the deploy gate and the browser), and
@@ -1070,7 +1087,7 @@ empty today; a slug can join a named band in its type or use an explicit pixels-
 The full catalogue supplies one factor per type and band to both listings. That factor fits the widest pair of its
 largest drawing at the reference column width; front, side and back keep their body corrections and rulers. At each
 layout width every drawing in the band receives the same zoom. In the phone strip, which can scroll, a shared zoom floor keeps every image at least 122 px
-high, or 100 px for a sling (`drawingMinHeight`): today's smallest backpack side view was 163 px at the old listing scale, 122.25 px at 320 px, rounded down.
+high, 100 px for a sling or 60 px for a pouch (`drawingMinHeight`): today's smallest backpack side view was 163 px at the old listing scale, 122.25 px at 320 px, rounded down.
 From 900 px the drawings always fit their column, even at a very small text size. If a
 single factor cannot satisfy both the column width and that floor, the build stops so the owner can assign a band or
 override. No per-image clamp breaks the shared scale. Engines without CSS typed arithmetic retain the reference

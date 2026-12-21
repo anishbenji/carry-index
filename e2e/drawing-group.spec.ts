@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { BODY_CENTRES, DRAWINGS } from "../apps/web/src/drawings.ts";
 import { listingFitIsoShare } from "./drawing-catalogue.ts";
 import { cardPages, gotoReady, laterCardsIn } from "./ready.ts";
 
@@ -12,7 +13,9 @@ for (const width of [1280, 390])
       await laterCardsIn(page);
       for (const card of await page.locator("li.card").all()) {
         await card.scrollIntoViewIfNeeded();
-        const values = await card.evaluate(async (card) => {
+        const slug = (await card.getAttribute("data-model")) ?? "";
+        const noSide = BODY_CENTRES[DRAWINGS[slug] ?? ""]?.side === null;
+        const values = await card.evaluate(async (card, noSide) => {
           const images = [...card.querySelectorAll<HTMLImageElement>(".drawing-strip img")];
           await Promise.all(images.map((img) => img.decode()));
           const boxes = images.map((image) => image.getBoundingClientRect());
@@ -35,33 +38,45 @@ for (const width of [1280, 390])
             return ((bottom - top + 1) / 512) * box.height;
           });
           const views = [...card.querySelectorAll(".drawing-strip .vw")].map((view) => view.getBoundingClientRect());
-          const [front, side, back, iso] = views;
+          const [front, side] = views;
+          const back = views.at(-2);
+          const iso = views.at(-1);
           if (!front || !side || !back || !iso) throw Error("Missing approved view");
           const caption = card.querySelector(".fig-cap > span")?.getBoundingClientRect();
           const labels = [...card.querySelectorAll(".drawing-strip .vlab")].map((label) =>
             label.getBoundingClientRect(),
           );
-          const sideRule = card.querySelector(".view-side .dw")?.getBoundingClientRect();
-          if (!sideRule || !boxes[1] || !inkHeights[1]) throw Error("Missing side drawing or depth rule");
+          const index = noSide ? 0 : 1;
+          const sideRule = card.querySelector(noSide ? ".view-front .dw" : ".view-side .dw")?.getBoundingClientRect();
+          if (!sideRule || !boxes[index] || !inkHeights[index]) throw Error("Missing side drawing or depth rule");
           return {
-            sideWithRule: inkHeights[1] + (sideRule.bottom - boxes[1].bottom),
+            sideWithRule: inkHeights[index] + (sideRule.bottom - boxes[index].bottom),
             order: [...card.querySelectorAll(".drawing-strip .vlab")].map((label) => label.textContent),
-            extraGap: iso.left - back.right - (side.left - front.right),
+            extraGap:
+              noSide && innerWidth >= 900
+                ? iso.top - Math.max(front.bottom, back.bottom)
+                : iso.left - back.right - (side.left - front.right),
             captionGap: (caption?.top ?? Infinity) - Math.max(...labels.map((label) => label.bottom)),
             inkHeights,
             fits: boxes.every((box, i) => box.width <= (views[i]?.width ?? 0) + 0.5),
           };
-        });
-        expect(values.order).toEqual(["Front", "Side", "Back", "¾"]);
-        expect(values.extraGap).toBeGreaterThanOrEqual(6);
-        expect(values.extraGap).toBeLessThanOrEqual(12);
+        }, noSide);
+        expect(values.order).toEqual(noSide ? ["Front", "Back", "¾"] : ["Front", "Side", "Back", "¾"]);
+        if (noSide && width === 1280) {
+          // The ¾ occupies a separate row with the strip's 1.5rem gap.
+          expect(values.extraGap).toBeCloseTo(24, 0);
+        } else {
+          expect(values.extraGap).toBeGreaterThanOrEqual(6);
+          expect(values.extraGap).toBeLessThanOrEqual(12);
+        }
         expect(values.captionGap).toBeGreaterThanOrEqual(0);
         expect(values.captionGap).toBeLessThanOrEqual(12);
-        const mean = values.inkHeights.slice(0, 3).reduce((sum, height) => sum + height, 0) / 3;
-        const fit = listingFitIsoShare((await card.getAttribute("data-model")) ?? "");
+        const count = noSide ? 2 : 3;
+        const mean = values.inkHeights.slice(0, count).reduce((sum, height) => sum + height, 0) / count;
+        const fit = listingFitIsoShare(slug);
         const target = fit !== undefined ? mean * fit : width === 390 ? values.sideWithRule : mean;
-        expect((values.inkHeights[3] ?? 0) / target).toBeGreaterThanOrEqual(0.95);
-        expect((values.inkHeights[3] ?? 0) / target).toBeLessThanOrEqual(1.05);
+        expect((values.inkHeights[count] ?? 0) / target).toBeGreaterThanOrEqual(0.95);
+        expect((values.inkHeights[count] ?? 0) / target).toBeLessThanOrEqual(1.05);
         expect(values.fits).toBe(true);
       }
     }

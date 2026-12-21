@@ -10,7 +10,7 @@ export const WEIGHT_UNVERIFIED = 4;
 
 type Weight = readonly [grams: number, pounds: number, imperial: string, flags?: number];
 type Weights = readonly [Weight, ...Weight[]];
-type Price = readonly [dollars: number, unverified?: boolean];
+type Price = readonly [dollars: number, unverified?: boolean, converted?: boolean];
 
 export type ComparisonRow = readonly [weights: Weights, rate: Range, prices: readonly Price[]];
 
@@ -124,18 +124,19 @@ export function rateFigures([low, high]: Range, global: Range) {
 
 export function priceFigures(prices: readonly Price[], global: Range | undefined, format: (dollars: number) => string) {
   return prices.map(
-    ([dollars, unverified = false]): Figure => ({
+    ([dollars, unverified = false, converted = false]): Figure => ({
       text: format(dollars),
       values: [dollars],
       marks: marksFor([dollars], global),
       unverified,
+      converted,
     }),
   );
 }
 
 export function figureJoin(figures: readonly Figure[]): string {
   const first = figures[0];
-  return first && (first.converted || first.unverified || first.decidingGrams?.length) ? " – " : "–";
+  return first && (first.unverified || first.decidingGrams?.length) ? " – " : "–";
 }
 
 export function figureText(figure: Figure, join: string, followed: boolean): string {

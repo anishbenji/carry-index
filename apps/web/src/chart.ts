@@ -584,16 +584,22 @@ export interface Segment {
   y2: number;
 }
 
-/** Aim at the anchored edge (the centre for stacked names). Extend the usual short leader across larger gaps. */
+/**
+ * The point a leader aims at: the anchored edge (the centre for stacked names), level with the dot but held within the
+ * label's text box, which runs from 11 units above its baseline to 3 below.
+ */
+const leaderTarget = (dot: { y: number }, label: Pick<LabelSpec, "x" | "y">) => ({
+  x: label.x,
+  y: Math.min(Math.max(dot.y, label.y - 11), label.y + 3),
+});
+
+/** Aim at the leader's target. Extend the usual short leader across larger gaps. */
 export function leaderLine(
   dot: { x: number; y: number; r: number },
   label: Pick<LabelSpec, "x" | "y" | "anchor">,
 ): Segment | null {
-  // The label's text box runs from 11 units above its baseline to 3 below.
-  const boxTop = label.y - 11;
-  const boxBottom = label.y + 3;
-  if (dot.y >= boxTop && dot.y <= boxBottom && round1(Math.abs(label.x - dot.x)) <= 13) return null;
-  const target = { x: label.x, y: Math.min(Math.max(dot.y, boxTop), boxBottom) };
+  const target = leaderTarget(dot, label);
+  if (target.y === dot.y && round1(Math.abs(label.x - dot.x)) <= 13) return null;
   const dx = target.x - dot.x;
   const dy = target.y - dot.y;
   const distance = Math.hypot(dx, dy);
@@ -808,6 +814,7 @@ function placeAll(
   let worst = 0;
   const arrange = (outward = false, crowded = false) => {
     const leaders: Segment[] = [];
+    const gaps: Segment[] = [];
     const boxes: Box[] = [];
     const named: { dot: Dot; box: Box }[] = [];
     const place = ({ model, text, dot, nearby }: (typeof order)[number]) => {
@@ -861,6 +868,7 @@ function placeAll(
             continue;
           const label = { text, x, y, anchor };
           const leader = leaderLine(dot, label);
+          let gap: Segment | null = null;
           if (leader) {
             // Separate the starts of lines fanning out from the same point.
             if (outward && Math.abs(y - dot.y) > 22) {
@@ -881,14 +889,22 @@ function placeAll(
               leader.y1 = round1(leader.y1 + (limit * dy) / len);
               if (blocked(leader)) continue;
             }
-            if (boxes.some((b) => segmentHits(leader, b)) || leaders.some((line) => leadersTouch(line, leader)))
+            // No other line may pass through the gap between a line and its name either.
+            const target = leaderTarget(dot, label);
+            const toName = { x1: leader.x2, y1: leader.y2, x2: target.x, y2: target.y };
+            if (
+              boxes.some((b) => segmentHits(leader, b)) ||
+              [...leaders, ...gaps].some((line) => leadersTouch(line, leader) || leadersTouch(line, toName))
+            )
               continue;
+            gap = toName;
           }
           // Moving the start off a blocked dot can take it too far out to read as this dot's line.
           if (detached(dot, box, leader)) continue;
           boxes.push(box);
           named.push({ dot, box });
           if (leader) leaders.push(leader);
+          if (gap) gaps.push(gap);
           return { ...label, model, box, leader };
         }
       return null;
@@ -1039,6 +1055,12 @@ function layOut(models: readonly PublicModel[], preset: Preset | undefined, side
     const taller = atHeight(models, preset, sides, spacing);
     if (taller.labels.length) return taller;
   }
+  // Only when every search above has failed, so a chart they can place stays as it is. A crowded chart can need more
+  // than 16 passes. The tallest go first: on the 43 to 45 bag charts measured, they failed fastest.
+  for (const spacing of [36, 38, 34, 32]) {
+    const longer = atHeight(models, preset, sides, spacing, CROWDED.last.passes);
+    if (longer.labels.length) return longer;
+  }
   // Coincident marks may leave no clear leader. Keep the original scale and the complete comparison table.
   return first;
 }
@@ -1048,6 +1070,7 @@ function atHeight(
   preset: Preset | undefined,
   sides: readonly PairSide[],
   spacing: number,
+  passes = 16,
 ) {
   const point = (build: PublicModel["builds"][number]) => ({ x: build.capacityLitres, y: build.weightGrams });
   const points = chartPoints(models);
@@ -1102,7 +1125,7 @@ function atHeight(
     return { geometry: g, dots, bars, labels };
   };
   const apart = marks.map((dot, i) => ({ ...dot, x: xs[i] as number }));
-  const byModel = () => layout(apart, { reach: spacing > 18 ? 300 : 180, passes: 16, expanded: true }, true);
+  const byModel = () => layout(apart, { reach: spacing > 18 ? 300 : 180, passes, expanded: true }, true);
   if (spacing > 18) return byModel();
   const split = layout(apart);
   // Splitting a pair must never cost a name. A complete chart already wins any tie.

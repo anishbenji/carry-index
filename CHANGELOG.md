@@ -12,6 +12,176 @@ when that release's production deploy step finished. A release that changes noth
 Changes merged since the last release are described in [docs/changes/](docs/changes/), one file per change, until
 the release that deploys them lists them here.
 
+## [2026.12.21.21] - 2026-12-21
+
+Deployed 13:29 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/50754985085/attempts/1)).
+
+No change to the site. The list of UHMWPE backpacks has a stylesheet of its own, as the list of slings has, so adding the
+19th and 20th bag no longer stops the build.
+
+## [2026.12.21.20] - 2026-12-21
+
+Deployed 13:03 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/50751399973/attempts/1)).
+
+### Changed
+
+- In the comparison tables and each bag's Versions table, a star now marks a converted figure, with one short note
+  beside the table. The star also marks a price converted to dollars.
+- The comparison tables give fabric names more room, so rows are shorter. Columns keep their widths when you sort or
+  filter.
+
+### Fixed
+
+- On a phone, the fabric guide's long table notes are no longer squeezed into a narrow column.
+
+## [2026.12.21.19] - 2026-12-21
+
+Deployed 12:52 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/50749936322/attempts/1)).
+
+### Changed
+
+- On the list of all backpacks, the weight against volume chart is on the first page. Page 2 of that list, opened directly or reloaded, has a "Chart on page 1" link in its place, on screen and in print.
+
+## [2026.12.21.18] - 2026-12-21
+
+Deployed 11:57 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/50742138979/attempts/1)).
+
+The changelog gains releases 2026.12.21.7 to 2026.12.21.17.
+
+### Fixed
+
+- The versions switch on a bag page stays still while the page loads on a slow connection.
+
+## [2026.12.21.17] - 2026-12-21
+
+Deployed 11:16 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/50736906300/attempts/1)).
+
+The Pouches list appears once the first pouch is added.
+
+### Fixed
+
+- On the slings chart, the Momentum Sling's line no longer runs between the A4U Sling 2.0's line and its name.
+
+## [2026.12.21.16] - 2026-12-21
+
+Deployed 10:55 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/50734396021/attempts/1)).
+
+### Changed
+
+- The Almond Oak V1 is described as "A sleek, lightweight, expandable pack for one-bag travel."
+
+## [2026.12.21.15] - 2026-12-21
+
+Deployed 10:47 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/50733244007/attempts/1)).
+
+### Added
+
+- Bag pages name a bag's base fabric after its shell fabric, in the Fabric tile and the Versions table: for example
+  "X-Pac X21 · X-Pac X42 base" on the Rework Gear Toshi packs and "ULTRA 200X · ECOPAK EPLX840 base" on the CTactical
+  CT15 and CT21.
+
+### Changed
+
+- The Canvas fabric card on the backpacks page covers both waxed canvases from Halley Stevensons: CTactical's P400
+  Alchemy and EVERGOODS' P400 Wax C4X.
+
+## [2026.12.21.14] - 2026-12-21
+
+Deployed 09:48 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/50726464265/attempts/1)).
+
+No change to the site. The main backpack list, its numbered pages and its comparison page load less CSS. Measurement labels use less markup.
+
+## [2026.12.21.13] - 2026-12-21
+
+Deployed 09:27 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/50723955041/attempts/1)).
+
+### Added
+
+- Added 5 bag pages, each with line drawings, sizes, weights and links to the maker: the Fyro Citta Sling 1L and Citta Sling 3L, the Aer Sling Bag 3, the Moment Everything Sling 4L, and the first-generation Almond Oak Travel Backpack, which is no longer made.
+
+### Changed
+
+- The Matador × Carryology EDX Lite now names its second fabric, 70D Robic, beside its X-Pac VX07, and the Scarters Terminal Backpack T2 names its Mindful Microfibre beside its Everlast Nylon.
+- Matador no longer makes the original EDX, the EDX Lite or the EDX ULTRA. Each version links to Matador's archived product page.
+- The Matador × Pack Hacker ReFraction Pro is a limited edition.
+- The Fyro Levo 36L is now in the Ultralight class.
+- The ALPAKA Momentum Sling is now in the Structured class.
+
+### Fixed
+
+- The Aer City Pack 2 X-Pac now shows Aer's own weight in pounds (2.28 lb).
+- Corrected the spelling of ECOPAK EPLX840.
+
+## [2026.12.21.12] - 2026-12-21
+
+Deployed 09:03 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/50721319876/attempts/1)).
+
+The browser test that sorts a list by price now also checks that bags with no price come after
+every priced bag. The test of the fabric introduction on the backpack listings has a title that says the stillness check
+runs on the UHMWPE backpacks list only.
+
+### Changed
+
+- The slings chart spaces out its dashed lines above 100 g/L. They now step by 20 (120, 140 and so on) where they stepped by 10. Lines at 100 g/L and below stay 10 apart, and the litres per pound lines are the same.
+
+## [2026.12.21.11] - 2026-12-21
+
+Deployed 08:14 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/50715626017/attempts/1)).
+
+### Changed
+
+- A price set in another currency now appears as its rounded dollar figure at the top of a list and in the comparison
+  table, so the backpacks list has one price range in dollars. The bag's card and page still show both, such as
+  "₹15,990 (about $170)".
+- The best and weakest price marks in the comparison table now count those rounded dollar figures too.
+
+## [2026.12.21.10] - 2026-12-21
+
+Deployed 08:00 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/50714026269/attempts/1)).
+
+### Fixed
+
+- On the slings page, choosing a Type keeps the other bag links in the jump list where they were. The link of a bag the
+  Type hides leaves its space empty, so the list keeps its height and the page below it no longer moves.
+
+## [2026.12.21.9] - 2026-12-21
+
+Deployed 07:07 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/50708128913/attempts/1)).
+
+The deploy guide now says the live size check retries a timed-out request within its 90 s window.
+
+The live size check's timing test and the size-budgets test now take their page list from the
+build's own page list, so they count every page the site emits, the home page, the directory, the listings and the
+journal included, and the size-budgets test holds each page to the HTML budget of its route type in
+`packages/deploy/route-budgets.json`.
+
+### Added
+
+- Limited-run bags now say "Limited edition" on their cards, their bag pages and the bags directory. A limited run
+  that is also discontinued says both.
+
+## [2026.12.21.8] - 2026-12-21
+
+Deployed 06:20 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/50702864882/attempts/1)).
+
+The bag data schema refuses an empty place of manufacture, as the build already did.
+
+### Fixed
+
+- On wide bags' pages, the three-quarter drawing is drawn at its intended height, no longer slightly taller.
+
+## [2026.12.21.7] - 2026-12-21
+
+Deployed 05:51 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/50699630722/attempts/1)).
+
+On the weight charts, two bags whose marks are drawn over each other now get their names in separate rows rather than side by side in one row. On a bag page with two rows of drawings, the ¾ view now also counts the room left under the back for a strap or loop hanging below it, so it stands as tall as the back's row. No chart or bag page on the site has such a pair or loop today, so every page keeps its layout.
+
+The changelog gains releases 2026.12.20.1 to 2026.12.21.6.
+
+### Changed
+
+- The weight against volume charts gain dashed lines past their heaviest and lightest bags, in grams per litre and in litres per pound. The backpack charts gain 70 and 75 g/L and 6 L/lb, and the slings chart gains 140 g/L.
+
 ## [2026.12.21.6] - 2026-12-21
 
 Deployed 04:46 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/50692991968/attempts/1)).
@@ -2641,7 +2811,22 @@ Deployed 15:46 IST. The first deployment, with no pages yet.
   data and only allowed files go out. A release is a build whose production deploy succeeded.
 - Security headers on every response.
 
-[Unreleased]: https://github.com/anishbenji/carry-index/compare/8103105...main
+[Unreleased]: https://github.com/anishbenji/carry-index/compare/6b67117...main
+[2026.12.21.21]: https://github.com/anishbenji/carry-index/compare/bdafaa8...6b67117
+[2026.12.21.20]: https://github.com/anishbenji/carry-index/compare/e991786...bdafaa8
+[2026.12.21.19]: https://github.com/anishbenji/carry-index/compare/efdde41...e991786
+[2026.12.21.18]: https://github.com/anishbenji/carry-index/compare/b2e52ab...efdde41
+[2026.12.21.17]: https://github.com/anishbenji/carry-index/compare/c4cd0ff...b2e52ab
+[2026.12.21.16]: https://github.com/anishbenji/carry-index/compare/b845530...c4cd0ff
+[2026.12.21.15]: https://github.com/anishbenji/carry-index/compare/3cfc154...b845530
+[2026.12.21.14]: https://github.com/anishbenji/carry-index/compare/bd4ed98...3cfc154
+[2026.12.21.13]: https://github.com/anishbenji/carry-index/compare/478461f...bd4ed98
+[2026.12.21.12]: https://github.com/anishbenji/carry-index/compare/0ac0806...478461f
+[2026.12.21.11]: https://github.com/anishbenji/carry-index/compare/a9353a2...0ac0806
+[2026.12.21.10]: https://github.com/anishbenji/carry-index/compare/982d3c6...a9353a2
+[2026.12.21.9]: https://github.com/anishbenji/carry-index/compare/453e515...982d3c6
+[2026.12.21.8]: https://github.com/anishbenji/carry-index/compare/8fd6584...453e515
+[2026.12.21.7]: https://github.com/anishbenji/carry-index/compare/8103105...8fd6584
 [2026.12.21.6]: https://github.com/anishbenji/carry-index/compare/b6cb9e9...8103105
 [2026.12.21.5]: https://github.com/anishbenji/carry-index/compare/16e8248...b6cb9e9
 [2026.12.21.4]: https://github.com/anishbenji/carry-index/compare/3182669...16e8248

@@ -1,9 +1,9 @@
 import { expect, test } from "@playwright/test";
-import { DRAWINGS } from "../apps/web/src/drawings.ts";
+import { BODY_CENTRES, DRAWINGS } from "../apps/web/src/drawings.ts";
 import { exportedDrawingSets, exportedModels } from "./drawing-catalogue.ts";
 import { gotoReady } from "./ready.ts";
 
-test("every desktop bag page stacks its four drawings with no switch, and the panel ends at its bar", {
+test("every desktop bag page stacks its declared drawings with no switch, and the panel ends at its bar", {
   tag: "@once",
 }, async ({ page }) => {
   test.setTimeout(120_000);
@@ -16,7 +16,8 @@ test("every desktop bag page stacks its four drawings with no switch, and the pa
       const draw = page.locator("div.card .draw");
       const drawings = page.locator("div.card :is(.draw,.unscaled-panel) img:visible");
       const unscaled = sets[slug]?.packed ?? sets[slug]?.open;
-      await expect(drawings, where).toHaveCount(unscaled ? 5 : 4);
+      const count = BODY_CENTRES[DRAWINGS[slug] ?? ""]?.side === null ? 3 : 4;
+      await expect(drawings, where).toHaveCount(count + Number(!!unscaled));
       if (unscaled) {
         await expect(drawings.last()).toHaveAttribute("src", unscaled.src);
         await expect(page.locator("div.card .unscaled-panel figcaption").last()).toHaveText(
