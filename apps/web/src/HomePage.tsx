@@ -3,15 +3,13 @@
 import type { PublicBuild, PublicModel } from "@cj/schema";
 import { For, Show } from "solid-js";
 import { ABOUT_PATH, COMPARE_FABRICS_PATH, FABRICS_PATH, fabricPath, GLOSSARY_PATH } from "./content-routes.ts";
-import type { TypeSection } from "./directory.ts";
-import { typePath } from "./directory.ts";
 import { NNBSP } from "./format.ts";
 import { LANDING_DESCRIPTION, landingLineup } from "./landing.ts";
 import { formatDate } from "./listing-view.ts";
 import { curlyQuotes } from "./markdown.ts";
 import { Length, Litres, Weight } from "./measures.tsx";
 import type { Post } from "./notes.tsx";
-import { BACKPACKS_PATH, BAGS_PATH, bagPath, versionPath } from "./routes.ts";
+import { BACKPACKS_PATH, bagPath, versionPath } from "./routes.ts";
 import { formatPounds } from "./scripts/units.ts";
 import { versionName } from "./view.ts";
 
@@ -175,10 +173,17 @@ function FabricDiagram(props: { index: number }) {
   );
 }
 
+/** A list page the home page links by its size: `total` is the count that page shows beside its filters. */
+export interface HomeCount {
+  name: string;
+  path: string;
+  total: number;
+}
+
 export function HomePage(props: {
   models: readonly PublicModel[];
   backpacks: boolean;
-  sections?: readonly TypeSection[];
+  counts?: readonly HomeCount[] | undefined;
   latest?: Post | undefined;
 }) {
   return (
@@ -187,6 +192,21 @@ export function HomePage(props: {
         <div>
           <h1>A carry nerd’s journal</h1>
           <p class="thin">{LANDING_DESCRIPTION}</p>
+          <Show when={props.counts?.length}>
+            {/* biome-ignore lint/a11y/noRedundantRoles: Safari drops the native list role with list-style: none. */}
+            <ul class="counts" role="list">
+              <For each={props.counts}>
+                {(count) => (
+                  <li>
+                    {/* The space keeps the link's name "36 Backpacks" where the two parts stack. */}
+                    <a href={count.path}>
+                      <b>{count.total}</b> <span>{count.name}</span>
+                    </a>
+                  </li>
+                )}
+              </For>
+            </ul>
+          </Show>
         </div>
         <p class="me">
           Hi, <a href={ABOUT_PATH}>I’m Anish</a>, and this is part journal, part reference: notes on the bags and kit I
@@ -206,8 +226,6 @@ export function HomePage(props: {
               Backpacks, lightest first
             </a>
           </Show>
-          <For each={props.sections}>{(section) => <a href={typePath(section)}>{section.name}</a>}</For>
-          <a href={BAGS_PATH}>All bags</a>
           <a href={FABRICS_PATH}>Fabric guide</a>
         </p>
       </header>

@@ -5,8 +5,8 @@ import { describe, expect, it } from "vitest";
 import { BackpacksPage } from "../src/BackpacksPage.tsx";
 import { cardHrefs, largestView } from "../src/Card.tsx";
 import { CHART_SIZE } from "../src/chart.ts";
-import type { TypeSection } from "../src/directory.ts";
 import { filterModels, TYPE_SECTIONS, versionTokens } from "../src/directory.ts";
+import type { HomeCount } from "../src/HomePage.tsx";
 import { HomePage, LearnPage } from "../src/HomePage.tsx";
 import { bagReferences, externalHref } from "../src/listing-view.ts";
 import { BagPage, NotFoundPage, navCurrent, SiteLayout } from "../src/pages.tsx";
@@ -146,38 +146,42 @@ describe("HomePage fabric list", () => {
 });
 
 describe("HomePage links", () => {
-  const go = (sections?: TypeSection[]) => {
-    const { root, done } = mount(() => <HomePage models={[]} backpacks={true} {...(sections && { sections })} />);
+  const counts: HomeCount[] = [
+    { name: "Backpacks", path: "/backpacks", total: 36 },
+    { name: "Slings", path: "/slings", total: 11 },
+    { name: "All bags", path: "/bags", total: 51 },
+  ];
+  const links = (selector: string, given?: HomeCount[]) => {
+    const { root, done } = mount(() => <HomePage models={[]} backpacks={true} {...(given && { counts: given })} />);
     try {
-      return [...root.querySelectorAll(".go a")].map((a) => [text(a), a.getAttribute("href")]);
+      return [...root.querySelectorAll(selector)].map((a) => [text(a), a.getAttribute("href")]);
     } finally {
       done();
     }
   };
 
-  it("links Slings at its short address after the backpacks while there are slings to show", () => {
-    expect(go([TYPE_SECTIONS.sling])).toEqual([
+  it("keeps only the backpacks and fabric buttons, and links each count with its name as one link", () => {
+    expect(links(".go a", counts)).toEqual([
       ["Backpacks, lightest first", "/backpacks"],
-      ["Slings", "/slings"],
-      ["All bags", "/bags"],
       ["Fabric guide", "/fabrics"],
+    ]);
+    expect(links(".counts a", counts)).toEqual([
+      ["36 Backpacks", "/backpacks"],
+      ["11 Slings", "/slings"],
+      ["51 All bags", "/bags"],
     ]);
   });
 
-  it("links Pouches after Slings when both listings are built", () => {
-    expect(go([TYPE_SECTIONS.sling, TYPE_SECTIONS.pouch])).toEqual([
-      ["Backpacks, lightest first", "/backpacks"],
-      ["Slings", "/slings"],
-      ["Pouches", "/pouches"],
-      ["All bags", "/bags"],
-      ["Fabric guide", "/fabrics"],
-    ]);
-    expect(go([]).map(([, href]) => href)).not.toContain("/pouches");
+  it("links no bag type from the buttons, even with Slings and Pouches built", () => {
+    const hrefs = links(".go a", [...counts, { name: "Pouches", path: "/pouches", total: 2 }]).map(([, href]) => href);
+    for (const type of ["/slings", "/pouches", "/bags"]) expect(hrefs).not.toContain(type);
   });
 
   it("has no Slings link without slings to show", () => {
-    expect(go([]).map(([, href]) => href)).not.toContain("/slings");
-    expect(go().map(([, href]) => href)).not.toContain("/slings");
+    const hrefs = (given?: HomeCount[]) => links(".hero a", given).map(([, href]) => href);
+    expect(hrefs(counts.filter(({ path }) => path !== "/slings"))).not.toContain("/slings");
+    expect(hrefs()).not.toContain("/slings");
+    expect(links(".counts")).toEqual([]);
   });
 });
 

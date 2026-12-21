@@ -388,7 +388,7 @@ const PAUSES: readonly (readonly [
   ],
   ["@phone-light", "/", "the start of the wordmark", 'aria-current="page">Ca', ".wordmark", ".topnav"],
   ["@phone-light", "/", "the introduction's link", '<p class="me">Hi, <a href="/about">', ".me a", ".me"],
-  ["@phone-light", "/", "the start of a hero link", '<a href="/bags">All b', '.go a[href="/bags"]', ".go"],
+  ["@phone-light", "/", "the start of a hero link", '<a href="/fabrics">Fabric g', '.go a[href="/fabrics"]', ".go"],
   [
     "@phone-light",
     PHOTO_BAG,

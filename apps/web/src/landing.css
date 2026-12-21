@@ -32,6 +32,38 @@
   margin-top: 0.5rem;
   text-wrap: pretty;
 }
+.counts {
+  display: flex;
+  flex-wrap: wrap;
+  row-gap: 0.75rem;
+  margin-top: 1.25rem;
+}
+.counts > * {
+  padding-right: clamp(1rem, 3vw, 2.25rem);
+}
+.counts > * + * {
+  padding-left: clamp(1rem, 3vw, 2.25rem);
+  border-left: 1px solid var(--l);
+}
+.counts a {
+  display: block;
+  text-decoration: none;
+}
+.counts b {
+  display: block;
+  font-size: clamp(2.25rem, 1.5rem + 2.5vw, 3.25rem);
+  font-weight: 800;
+  font-stretch: 125%;
+  line-height: 1.05;
+  font-variant-numeric: tabular-nums;
+}
+.counts span {
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+.counts a:hover span {
+  text-decoration-thickness: 2px;
+}
 .me a {
   position: relative;
   display: inline-block;
