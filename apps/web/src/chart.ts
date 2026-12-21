@@ -1056,8 +1056,7 @@ function layOut(models: readonly PublicModel[], preset: Preset | undefined, side
     if (taller.labels.length) return taller;
   }
   // Only when every search above has failed, so a chart they can place stays as it is. A crowded chart can need more
-  // than 16 passes, but past about 38 units a bag, range bars grow tall enough to shut in a long name beside them.
-  // The tallest go first because they fail within a few passes; 32 and 34 can use all of theirs.
+  // than 16 passes. The tallest go first: on the 43 to 45 bag charts measured, they failed fastest.
   for (const spacing of [36, 38, 34, 32]) {
     const longer = atHeight(models, preset, sides, spacing, CROWDED.last.passes);
     if (longer.labels.length) return longer;
