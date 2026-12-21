@@ -19,6 +19,7 @@ import {
   TYPE_SECTIONS,
   typeIsLive,
 } from "../src/directory.ts";
+import { HomePage } from "../src/HomePage.tsx";
 import { BagPage } from "../src/pages.tsx";
 import { BACKPACK_FALLBACK_FILE, backpackFallbacks } from "../src/routes.ts";
 import { initDirectory } from "../src/scripts/directory-dom.ts";
@@ -133,6 +134,64 @@ describe("the pouches listing", () => {
 });
 
 describe("the first sling and pouch", () => {
+  it("add Slings and then Pouches to the home page's numbers, each the total its built page shows", () => {
+    const rendered = (models: PublicModel[]) => {
+      const pages = sitePages({ ...CATALOGUE, models, listing: [] });
+      const view = <T,>(file: string, read: (root: HTMLElement) => T): T => {
+        const page = pages.find((spec) => spec.file === file)?.page;
+        const root = document.createElement("div");
+        const dispose = render(
+          () =>
+            page?.kind === "home" ? (
+              <HomePage models={page.models} backpacks={true} counts={page.counts} />
+            ) : page?.kind === "bags" ? (
+              <BagsPage models={page.models} />
+            ) : page?.kind === "backpacks" ? (
+              <BackpacksPage {...page} />
+            ) : null,
+          root,
+        );
+        try {
+          return read(root);
+        } finally {
+          dispose();
+        }
+      };
+      const links = view("index.html", (root) =>
+        [...root.querySelectorAll(".counts a")].map((a) => [a.getAttribute("href") ?? "", a.textContent]),
+      );
+      return links.map(([href, link]) => {
+        const shown = view(`${href?.slice(1)}.html`, (root) => root.querySelector("[data-count]")?.textContent);
+        return [href, link, shown?.match(/^\d+/)?.[0]];
+      });
+    };
+    const sameTotals = (rows: (string | null | undefined)[][]) =>
+      rows.map(([href, link, total]) => [href, link?.startsWith(`${total} `)]);
+    const today = rendered(CATALOGUE.models);
+    expect(sameTotals(today)).toEqual([
+      ["/backpacks", true],
+      ["/bags", true],
+    ]);
+    const [sling, pouch] = smallBags as [PublicModel, PublicModel];
+    expect(sameTotals(rendered([...CATALOGUE.models, sling]))).toEqual([
+      ["/backpacks", true],
+      ["/slings", true],
+      ["/bags", true],
+    ]);
+    const four = rendered([...CATALOGUE.models, sling, pouch]);
+    expect(sameTotals(four)).toEqual([
+      ["/backpacks", true],
+      ["/slings", true],
+      ["/pouches", true],
+      ["/bags", true],
+    ]);
+    expect(four.map(([, link]) => link)).toEqual([
+      `${today[0]?.[2]} Backpacks`,
+      "1 Slings",
+      "1 Pouches",
+      `${Number(today[1]?.[2]) + 2} All bags`,
+    ]);
+  });
   it("redirects both short addresses to the matching sections", () => {
     expect(shortAddressRules(smallBags, [], ["bags.html"])).toBe(
       "/slings /bags#slings 302\n/slings/ /bags#slings 302\n/pouches /bags#pouches 302\n/pouches/ /bags#pouches 302\n",
