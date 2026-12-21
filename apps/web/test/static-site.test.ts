@@ -1423,7 +1423,7 @@ describe("staticSite", () => {
     const pages = [...sources].filter(([file]) => file.endsWith(".html"));
     expect(pages.length).toBeGreaterThan(5);
     // Assert counts/booleans with fixed messages so failures never print page text to public CI logs.
-    const failing = pages.filter(([, html]) => chartReferenceLabelFindings(html).length > 0).length;
+    const failing = pages.filter(([file, html]) => chartReferenceLabelFindings(html, file).length > 0).length;
     expect(failing, "built pages with a chart label that shows a converted value").toBe(0);
     const listing = sources.get("backpacks/uhmwpe.html") ?? "";
     const halfPound = /(<text class="tick u-i"[^>]*>)\d+\.5\u202flb(<\/text>)/.exec(listing);

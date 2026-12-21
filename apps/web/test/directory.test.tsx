@@ -2,6 +2,7 @@ import { join } from "node:path";
 import type { PublicModel } from "@cj/schema";
 import { render } from "@solidjs/web";
 import { afterEach, describe, expect, it } from "vitest";
+import { chartReferenceLabelFindings } from "../../../packages/checks/src/chart-labels.ts";
 import { BACKPACK_FALLBACK_FILE as deployFallback } from "../../../packages/deploy/src/allow-list.ts";
 import { crawlerFiles } from "../build/notes.ts";
 import { sharingCards } from "../build/sharing.ts";
@@ -113,6 +114,8 @@ describe("the pouches listing", () => {
       expect(root.querySelector(".cards .card")?.textContent).toContain("0.5");
       expect(root.querySelector(".listing-draw img")).toBeTruthy();
       expect(root.querySelector('svg.chart .dot[data-m="zip"]')).toBeTruthy();
+      expect(root.querySelector("svg.chart")?.textContent).toContain("0.25\u202flb");
+      expect(chartReferenceLabelFindings(root.innerHTML, page.group?.file)).toEqual([]);
       expect(root.querySelector(".af, [data-fit]")).toBeNull();
       expect(root.innerHTML).not.toMatch(/NaN|Infinity/);
     } finally {
