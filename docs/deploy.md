@@ -192,8 +192,9 @@ The workflow has five jobs.
      HTML would show the same way.
    - **Verdict.** It counts the bytes as they arrive, still encoded, and fails the job, printing one line per page and
      encoding, if a page is over its budget, arrives with no `content-encoding` (the edge's compression rule stopped
-     applying) or in another encoding, never serves the built file, or cannot be fetched (a failed or timed-out
-     request is not retried).
+     applying) or in another encoding, never serves the built file, or cannot be fetched. A timed-out request is
+     asked again like a stale page, within the same 90 seconds, and fails as `not the deployed build after 90 s` if it
+     never completes; any other failed request is not retried.
    - **Time.** Sixteen requests run at once (`LIVE_CONCURRENCY`), each with 6 seconds to finish
      (`LIVE_REQUEST_TIMEOUT_MS`), and lines print in row order. The step stops after 4 minutes.
 
