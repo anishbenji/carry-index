@@ -23,7 +23,8 @@ it.each(["packed", "open"] as const)(
   (view) => {
     const label = view === "open" ? "Tech compartment" : "Packed";
     const bag = { ...model, drawings: [{ view, file: "/extra.svg", ...(view === "open" ? { label } : {}) }] };
-    const set = { ...drawing, [view]: { src: "/extra.svg", width: 200, height: 120 } };
+    const extra = { src: "/extra.svg", width: 200, height: 120 };
+    const set = { ...drawing, ...(view === "open" ? { open: [{ ...extra, label }] } : { packed: extra }) };
     const root = document.createElement("div");
     const dispose = render(
       () => (
@@ -44,6 +45,32 @@ it.each(["packed", "open"] as const)(
     dispose();
   },
 );
+
+it("keeps every interior in record order on the bag page alone", () => {
+  const open = ["Front pockets", "Zip pocket and cards", "Main compartment"].map((label, i) => ({
+    ...drawing.front,
+    label,
+    src: `/pocket-${i}.svg`,
+  }));
+  const bag = { ...model, drawings: open.map(({ src, label }) => ({ view: "open" as const, file: src, label })) };
+  const root = document.createElement("div");
+  const dispose = render(
+    () => (
+      <>
+        <Card model={bag} drawing={{ ...drawing, open }} pxPerMm={0.4} />
+        <BagCard model={bag} drawing={{ ...drawing, open }} />
+      </>
+    ),
+    root,
+  );
+  const links = [...root.querySelectorAll<HTMLAnchorElement>('a[data-viewer][href^="/pocket-"]')];
+  expect(links.map((a) => a.dataset.caption)).toEqual(open.map((d) => d.label));
+  expect(links.map((a) => a.querySelector("img")?.alt)).toEqual(
+    open.map((d) => `Line-art sketch of the ${bag.name}, ${d.label}`),
+  );
+  expect(root.querySelectorAll('img[src^="/pocket-"]')).toHaveLength(3);
+  dispose();
+});
 
 it.each([false, true])(
   "renders every available view, ordered and reserved, on a listing card with version filters=%s",

@@ -260,6 +260,18 @@ describe("optimiseSet", () => {
     }
   });
 
+  it("imports numbered interiors together and refuses gaps and a fourth drawing", () => {
+    const add = (suffix: string) => writeFileSync(join(folder, sketchName("abc", suffix)), view);
+    add("open");
+    add("open-3");
+    expect(() => optimiseSet("abc", folder, out, () => 10000)).toThrow(/open-2/);
+    add("open-2");
+    expect(optimiseSet("abc", folder, out, () => 10000).fits).toBe(true);
+    expect(readdirSync(out)).toHaveLength(VIEWS.length + 3);
+    add("open-4");
+    expect(() => optimiseSet("abc", folder, out, () => 10000)).toThrow(/open-4/);
+  });
+
   it("refuses a set with both open and packed drawings before writing", () => {
     const before = contents();
     for (const extra of ["open", "packed"]) writeFileSync(join(folder, sketchName("abc", extra)), view);

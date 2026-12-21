@@ -42,7 +42,9 @@ async function fixture(page: Page, count = 4, path = "/backpacks", measured = tr
       : { kind: "backpacks", ...props, uhmwpe: true, references: CATALOGUE.references },
   );
   await page.route("**/drawings/synthetic/**", (route) => {
-    const drawing = Object.values(syntheticViews).find((view) => route.request().url().endsWith(view.src));
+    const drawing = Object.values(syntheticViews)
+      .flat()
+      .find((view) => route.request().url().endsWith(view.src));
     if (!drawing) throw new Error("Unknown synthetic drawing");
     return route.fulfill({
       contentType: "image/svg+xml",

@@ -392,7 +392,7 @@ const publicModel = z.strictObject({
   /** Each way of carrying it the maker documents, needing nothing beyond what comes with the bag. */
   carryModes: z.array(z.enum(CARRY_MODES)).max(CARRY_MODES.length),
   buildClass: z.enum(["structured", "ultralight", "packable"]),
-  /** The site's own line drawings (`permission: own`) that exist, one per view. */
+  /** The site's own line drawings (`permission: own`) that exist, including up to three labelled interiors. */
   drawings: z
     .array(
       z.strictObject({
@@ -405,7 +405,7 @@ const publicModel = z.strictObject({
           .regex(/^drawings\/[a-z0-9]+(?:-[a-z0-9]+)*\/sketch\/[a-z0-9]+(?:-[a-z0-9]+)*\.svg$/),
       }),
     )
-    .max(5),
+    .max(7),
   claims: z.strictObject({
     for: z.array(claim).max(30),
     against: z.array(claim).max(30),

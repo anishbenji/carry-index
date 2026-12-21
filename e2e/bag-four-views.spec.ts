@@ -10,21 +10,24 @@ test("every desktop bag page stacks its declared drawings with no switch, and th
   const sets = exportedDrawingSets();
   for (const width of [900, 1280]) {
     await page.setViewportSize({ width, height: 900 });
-    for (const slug of Object.keys(DRAWINGS)) {
+    for (const [slug, code] of Object.entries(DRAWINGS)) {
       const where = `${slug} at ${width} px`;
       await gotoReady(page, `/bags/${slug}`);
       const draw = page.locator("div.card .draw");
       const drawings = page.locator("div.card :is(.draw,.unscaled-panel) img:visible");
-      const unscaled = sets[slug]?.packed ?? sets[slug]?.open;
-      const count = BODY_CENTRES[DRAWINGS[slug] ?? ""]?.side === null ? 3 : 4;
-      await expect(drawings, where).toHaveCount(count + Number(!!unscaled));
-      if (unscaled) {
-        await expect(drawings.last()).toHaveAttribute("src", unscaled.src);
-        await expect(page.locator("div.card .unscaled-panel figcaption").last()).toHaveText(
-          exportedModels()
-            .find((m) => m.slug === slug)
-            ?.drawings.find((d) => d.view === "open")?.label ?? "Packed",
-        );
+      const extras =
+        exportedModels()
+          .find((m) => m.slug === slug)
+          ?.drawings.filter((d) => d.view === "open" || d.view === "packed") ?? [];
+      const count = BODY_CENTRES[code]?.side === null ? 3 : 4;
+      await expect(drawings, where).toHaveCount(count + extras.length);
+      for (const [i, extra] of extras.entries()) {
+        const image = drawings.nth(count + i);
+        const expected = extra.view === "packed" ? sets[slug]?.packed : sets[slug]?.open?.[i];
+        if (!expected) throw Error(`${slug}: missing ${extra.file}`);
+        expect(expected.src.split("?")[0]).toBe(`/${extra.file}`);
+        await expect(image).toHaveAttribute("src", expected.src);
+        await expect(image.locator("xpath=ancestor::figure[1]/figcaption")).toHaveText(extra.label ?? "Packed");
       }
       await expect(draw.locator(".vsw"), where).toBeHidden();
       const boxes = await drawings.evaluateAll((images) =>
@@ -40,7 +43,7 @@ test("every desktop bag page stacks its declared drawings with no switch, and th
           expect(apart, `${where}: drawings ${i + 1} and ${i + j + 2} are apart`).toBe(true);
         }
       }
-      await expect(page.locator("div.card :is(.draw,.unscaled-panel) .fig-cap"), where).toHaveCount(unscaled ? 2 : 1);
+      await expect(page.locator("div.card :is(.draw,.unscaled-panel) .fig-cap"), where).toHaveCount(1 + extras.length);
       const below = await draw.evaluate((panel) => {
         const bar = [...panel.querySelectorAll(".fig-cap")].at(-1);
         if (!bar) throw new Error("Missing drawing bar");

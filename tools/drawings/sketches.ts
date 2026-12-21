@@ -1,7 +1,7 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { MAX_DRAWING_BYTES } from "../../apps/web/build/drawings.ts";
-import { BODY_CENTRES, EXTRA_VIEWS, VIEWS } from "../../apps/web/src/drawings.ts";
+import { BODY_CENTRES, EXTRA_VIEWS, OPEN_VIEWS, VIEWS } from "../../apps/web/src/drawings.ts";
 import type { Fit } from "./optimise.ts";
 import { fitDrawing, TOLERANCES } from "./optimise.ts";
 
@@ -12,7 +12,7 @@ export const UNSERVED_VIEWS = ["interior", ""] as const;
 
 export const sketchName = (set: string, view: string): string => `${set}-sketch${view && `-${view}`}.svg`;
 
-export const UNSCALED_VIEWS = ["packed", "open"] as const;
+export const UNSCALED_VIEWS = ["packed", ...OPEN_VIEWS] as const;
 type UnscaledView = (typeof UNSCALED_VIEWS)[number];
 
 /** A redraw must preserve even a missing approved file. */
@@ -23,7 +23,20 @@ export function sketchViews(set: string, folder: string, out: string, approved: 
     if (approved.includes(view) || existsSync(join(out, name))) throw new Error(`${name}: not in ${folder}`);
     return false;
   });
-  if (extras.length > 1) throw new Error(`${set}: only one unscaled drawing allowed`);
+  if (extras.includes("packed") && extras.length > 1)
+    throw new Error(`${set}: only one unscaled drawing allowed with packed`);
+  for (const name of readdirSync(folder)) {
+    if (
+      name.startsWith(`${set}-sketch-open-`) &&
+      name.endsWith(".svg") &&
+      !OPEN_VIEWS.some((view) => sketchName(set, view) === name)
+    )
+      throw new Error(`${name}: only open, open-2 and open-3 are allowed`);
+  }
+  if (!extras.includes("packed"))
+    for (const view of OPEN_VIEWS.slice(0, extras.length)) {
+      if (!extras.includes(view)) throw new Error(`${sketchName(set, view)}: not in ${folder}`);
+    }
   if (BODY_CENTRES[set]?.side === null) {
     const name = sketchName(set, "side");
     if (existsSync(join(folder, name)) || existsSync(join(out, name)))

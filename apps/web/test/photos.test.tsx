@@ -60,6 +60,20 @@ it("does not add an empty gallery or all-photos switch", () => {
   dispose();
 });
 
+it("spaces multiple interiors and expands the photo strip for print", () => {
+  const base = CATALOGUE.models[0] as PublicModel;
+  const drawings = [
+    { view: "open", file: "sample-sketch-open.svg", label: "Front pockets" },
+    { view: "open", file: "sample-sketch-open-2.svg", label: "Card slots" },
+  ] satisfies PublicModel["drawings"];
+  expect(photoRules([{ ...base, drawings, photos: [] }])).toContain(
+    ".unscaled-panel>figure+figure .vw{margin:1rem auto}.unscaled-panel>figure+figure{break-inside:avoid}",
+  );
+  expect(photoRules([{ ...base, drawings, photos: [PHOTO] }])).toContain(
+    "@media print{.media{display:block;overflow:visible}.media>.unscaled-panel{break-inside:avoid}}",
+  );
+});
+
 it("reserves trim widths and offsets through fixed digit classes and rejects out-of-range trims", () => {
   const base = CATALOGUE.models[0] as PublicModel;
   const css = photoRules([{ ...base, photos: [PHOTO, PHOTO, { ...PHOTO, trim: { left: 0, right: 0 } }] }]);

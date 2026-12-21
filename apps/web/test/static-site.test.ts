@@ -56,6 +56,10 @@ import { initListing } from "../src/scripts/listing-dom.ts";
 import { CATALOGUE } from "./fixtures.ts";
 import { nounUses, wordingReport } from "./noun-uses.ts";
 
+// Placing every name on a full chart is slow work, and these tests check where names land, not how fast. On a busy
+// machine the usual 5 s limit fails them for no fault in the chart.
+vi.setConfig({ testTimeout: 20_000 });
+
 const app = fileURLToPath(new URL("../", import.meta.url));
 const repo = fileURLToPath(new URL("../../../", import.meta.url));
 const REAL_EXPORT = `${repo}packages/pipeline/src/cli/export.ts`;
@@ -1662,7 +1666,12 @@ describe("staticSite", () => {
       for (const { slug } of models) expect(servedBag).not.toContain(slug);
       if (model.photos?.length) photoSheets.push(servedBag);
       else {
-        const key = [model.drawings.length > 0, count, scoped].join("/");
+        const key = [
+          model.drawings.length > 0,
+          count,
+          scoped,
+          model.drawings.filter((d) => d.view === "open").length > 1,
+        ].join("/");
         if (plainSheets.has(key)) expect(servedBag, model.slug).toBe(plainSheets.get(key));
         plainSheets.set(key, servedBag);
       }

@@ -1196,18 +1196,40 @@ function modelOf(
     makerSays.push({ text, appliesTo, sources: sources.map(publicRef) });
   }
   const declared = data.model.drawings ?? [];
-  if (declared.filter((d) => d.view === "open" || d.view === "packed").length > 1)
-    throw new InputError(`${base.slug}: only one unscaled drawing allowed`);
+  const open = declared.filter((d) => d.view === "open");
+  const packed = declared.filter((d) => d.view === "packed");
+  if (packed.length && packed.length + open.length > 1)
+    throw new InputError(`${base.slug}: packed must be the only unscaled drawing`);
+  if (open.length > 3) throw new InputError(`${base.slug}: at most three open drawings`);
+  if (new Set(open.map((d) => d.file)).size !== open.length)
+    throw new InputError(`${base.slug}: duplicate open drawing file`);
+  const labels = new Set<string>();
   for (const d of declared) {
     if ((d.view === "open") !== (d.label !== undefined))
       throw new InputError(`${base.slug}: only open drawings require a label`);
-    if (d.view === "open" && d.permission !== "own") throw new InputError(`${base.slug}: open drawing must be owned`);
+    if (d.view === "open") {
+      if (d.permission !== "own") throw new InputError(`${base.slug}: open drawing must be owned`);
+      const label = d.label?.trim().toLowerCase();
+      if (!label) throw new InputError(`${base.slug}: open drawing requires a label`);
+      if (labels.has(label)) throw new InputError(`${base.slug}: duplicate open drawing label`);
+      labels.add(label);
+    }
     if ((d.view === "packed" || d.view === "open") && d.permission === "own" && !drawingFiles.has(d.file))
       throw new InputError(`${base.slug}: missing ${d.view} drawing ${d.file}`);
   }
+  for (let n = 1; n <= open.length; n++) {
+    const suffix = n === 1 ? "-sketch-open.svg" : `-sketch-open-${n}.svg`;
+    if (!open.some((d) => d.file.endsWith(suffix)))
+      throw new InputError(`${base.slug}: expected a file ending in ${suffix}`);
+  }
   const views = new Set<string>();
   const drawings = declared
-    .filter((d) => d.permission === "own" && drawingFiles.has(d.file) && !views.has(d.view) && views.add(d.view))
+    .filter(
+      (d) =>
+        d.permission === "own" &&
+        drawingFiles.has(d.file) &&
+        (d.view === "open" || (!views.has(d.view) && views.add(d.view))),
+    )
     .map((d) => ({ view: d.view, file: d.file, ...(d.label === undefined ? {} : { label: d.label }) }));
   const pitch = pitchOf(ctx, file);
   const photos = galleryOf(

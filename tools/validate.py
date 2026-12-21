@@ -79,8 +79,20 @@ def resolve(variant):
 
 
 def check_drawings(model, label, errors):
-    if sum(d.get('view') in ('packed', 'open') for d in model.get('drawings', [])) > 1:
+    drawings = model.get('drawings', [])
+    opened = [d for d in drawings if d.get('view') == 'open']
+    packed = sum(d.get('view') == 'packed' for d in drawings)
+    if packed and packed + len(opened) > 1:
         errors.append(f'{label}: only one unscaled drawing allowed')
+    elif len(opened) > 3:
+        errors.append(f'{label}: at most three open drawings')
+    else:
+        labels = [d.get('label', '').strip().lower() for d in opened]
+        if len(set(labels)) != len(labels):
+            errors.append(f'{label}: duplicate open drawing label')
+        for suffix in ('open', 'open-2', 'open-3')[:len(opened)]:
+            if not any(d.get('file', '').endswith(f'-sketch-{suffix}.svg') for d in opened):
+                errors.append(f'{label}: expected a file ending in -sketch-{suffix}.svg')
 
 
 def sides_agree(cm, inches, whole_cm):
