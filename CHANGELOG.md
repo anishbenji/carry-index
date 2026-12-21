@@ -12,6 +12,158 @@ when that release's production deploy step finished. A release that changes noth
 Changes merged since the last release are described in [docs/changes/](docs/changes/), one file per change, until
 the release that deploys them lists them here.
 
+## [2026.12.21.6] - 2026-12-21
+
+Deployed 04:46 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/50692991968/attempts/1)).
+
+### Changed
+
+- The Tortuga Superlite Daily lists its printed size of 45 x 27 x 17 cm and 18 x 10.5 x 7 in.
+
+## [2026.12.21.5] - 2026-12-21
+
+Deployed 04:22 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/50690597801/attempts/1)).
+
+### Added
+
+- Backpack, sling and other bag lists show how each version compares with airline size and weight limits for carry-ons and personal items.
+
+## [2026.12.21.4] - 2026-12-21
+
+Deployed 03:54 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/50687720660/attempts/1)).
+
+A bag whose maker prints its size in both inches and whole centimetres can now show both as printed, even when rounding puts them slightly apart.
+
+A build can now list a second fabric beside its shell fabric (`fabric.secondary`): it shows
+after the shell grades on the Fabric tile and in the Versions table, and does not count for the fabric class, filters,
+chart or UHMWPE list. No bag uses it yet.
+
+### Changed
+
+- The backpack, UHMWPE, slings, comparison and All bags lists download less script on a first visit and respond faster when filtering. The pages look and work the same.
+
+## [2026.12.21.3] - 2026-12-21
+
+Deployed 02:40 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/50679825310/attempts/1)).
+
+A new sharing image whose compressed data happens to look like an email address is compressed again with the same pixels, so it passes the deploy check.
+
+### Added
+
+- The Aer Day Sling 4 Max now lists its CORDURA and X-Pac versions beside Ultra, and the Able Carry Core Sling Plus its ripstop and X-Pac versions beside ULTRA.
+- The Able Carry Max EDC now lists its ripstop version, and the Rework Toshi Pack 20L, Toshi Pack 25L and Toshi Sling 6L their 840D nylon versions.
+- Each version has its own weight, price and link to the maker's page.
+
+### Changed
+
+- The Able Carry Core Sling Plus has a new description that fits all three of its versions.
+
+## [2026.12.21.2] - 2026-12-21
+
+Deployed 01:28 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/50672080012/attempts/1)).
+
+### Added
+
+- The ULA Dragonfly 30L now lists its two Robic nylon versions, the Dragonfly 36L its Robic nylon and X-Pac versions, and the Cicada its X-Pac version, each with its own weight, price and link to ULA's page.
+- The Ctactical CT21 Plus now covers CORDURA, ROBIC, ECOPAK, waxed canvas, Rough Tex and Soft Stuff nylon versions beside ULTRA, each with its own weight, price and features.
+
+### Changed
+
+- Four points about one fabric or version now show only when that version is chosen: the feel of ULTRA on the Aer City Pack 2 and City Pack Pro 2 24L, ULTRA in rain on the Ctactical CT15 Plus, and the EWP bottle pockets on the ULA Cicada.
+- The ULA ULTRA versions carry the fabric in their names: "ULTRA", "ULTRA Patchless", "ULTRA EWP" and "ULTRA Muse EWP".
+- Points about ULTRA fabric, or about the weight of an ULTRA version, show only on the ULA versions they describe.
+- Bag pages, the All bags directory and the home page download less script on a first visit. The pages look and work the same.
+
+## [2026.12.21.1] - 2026-12-21
+
+Deployed 01:04 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/50669747334/attempts/1)).
+
+No change to the site. A bag's shop link can now name the version it opens on, for Rework Gear's shop.
+
+Tests now check bag styles, chart marks, sling listings and fabric notes against the catalogue and sample bags.
+
+A bag whose lightest version has no photo will open on its lightest version with one.
+
+The data check's own tests for bag versions, version-specific pros and cons, and photos now use a small made-up catalogue, so adding or changing a real bag no longer affects them.
+
+Bag pages share more stylesheet rules so that adding versions takes less room in the security header. The size report shows the header length and hash counts.
+
+The browser tests for bag versions, drawings, photos, spec ranges and the comparison key now pick the bag they check from the catalogue, or use a made-up one, instead of naming a real bag and its figures.
+
+## [2026.12.20.8] - 2026-12-20
+
+Deployed 20:57 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/50643216622/attempts/1)).
+
+### Added
+
+- The Matador EDX page now has photos of the X-Pac and Lite versions from Carryology.
+
+## [2026.12.20.7] - 2026-12-20
+
+Deployed 20:27 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/50640018266/attempts/1)).
+
+### Changed
+
+- On the Matador EDX page, the two drawbacks from a review of the X-Pac version now show only when that version is chosen.
+
+## [2026.12.20.6] - 2026-12-20
+
+Deployed 20:17 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/50638914323/attempts/1)).
+
+The data check's own test for version-specific pros and cons now reads every version of the bag it uses, so it keeps working when that bag gains versions.
+
+### Added
+
+- The Ctactical CT15 Lite, CT15 Plus and CT21 Lite pages now cover CORDURA, ROBIC, ECOPAK and waxed canvas versions beside ULTRA, each with its own weight, price and features. The CT15 Plus also comes in Rough Tex and Soft Stuff nylon.
+
+## [2026.12.20.5] - 2026-12-20
+
+Deployed 19:52 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/50636239815/attempts/1)).
+
+Bag detail pages now have a 16,000-byte compressed HTML budget, and list pages now have a 39,999-byte compressed HTML budget (keeping 20 full cards in HTML); every other page type keeps its existing limit.
+
+### Changed
+
+- A bag’s strengths and drawbacks can now change when you choose a different version on its page or listing card.
+- The airline check now says that a cabin bag on ITA Airways is paid for on the Basic fare, which includes only a small personal item.
+
+## [2026.12.20.4] - 2026-12-20
+
+Deployed 18:31 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/50627919042/attempts/1)).
+
+The browser tests no longer rely on the Matador EDX having one version: the checks that need a bag with one version and its own photos now open the Tortuga Superlite Backpack, and the size checks on the UHMWPE listing read the versions that listing shows.
+
+The home page can show the Matador EDX as its Lite version once that version is listed.
+
+### Added
+
+- The Matador x Carryology EDX page now covers all three runs: the first in X-Pac, the lighter EDX Lite, and the current ULTRA version, each with its own weight, price and features.
+
+## [2026.12.20.3] - 2026-12-20
+
+Deployed 04:05 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/50547999649/attempts/2)). A redeploy of the same commit as 2026.12.20.2; no change to the site.
+
+## [2026.12.20.2] - 2026-12-20
+
+Deployed 04:05 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/50547999649/attempts/1)).
+
+No change to the site. The weight chart now keeps its names when bags gain several fabric versions: it counts a bag
+once when it looks for room, however many versions the bag has, and grows taller when the usual height has no room.
+
+Bag pages send fewer bytes by leaving out unused styles and script code.
+
+## [2026.12.20.1] - 2026-12-20
+
+Deployed 03:25 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/50544173427/attempts/1)).
+
+This adds releases 2026.12.19.19 to 2026.12.19.25 to the changelog.
+
+Bags with five or more versions no longer trip a build check by mistake.
+
+### Added
+
+- The Matador x Carryology EDX page compares the ULTRA version with the earlier X-Pac one.
+
 ## [2026.12.19.25] - 2026-12-19
 
 Deployed 23:32 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/50520393023/attempts/1)).
@@ -2489,7 +2641,21 @@ Deployed 15:46 IST. The first deployment, with no pages yet.
   data and only allowed files go out. A release is a build whose production deploy succeeded.
 - Security headers on every response.
 
-[Unreleased]: https://github.com/anishbenji/carry-index/compare/adaacfc...main
+[Unreleased]: https://github.com/anishbenji/carry-index/compare/8103105...main
+[2026.12.21.6]: https://github.com/anishbenji/carry-index/compare/b6cb9e9...8103105
+[2026.12.21.5]: https://github.com/anishbenji/carry-index/compare/16e8248...b6cb9e9
+[2026.12.21.4]: https://github.com/anishbenji/carry-index/compare/3182669...16e8248
+[2026.12.21.3]: https://github.com/anishbenji/carry-index/compare/75d05df...3182669
+[2026.12.21.2]: https://github.com/anishbenji/carry-index/compare/dde1afe...75d05df
+[2026.12.21.1]: https://github.com/anishbenji/carry-index/compare/595bf1e...dde1afe
+[2026.12.20.8]: https://github.com/anishbenji/carry-index/compare/5e7dca6...595bf1e
+[2026.12.20.7]: https://github.com/anishbenji/carry-index/compare/d29c08f...5e7dca6
+[2026.12.20.6]: https://github.com/anishbenji/carry-index/compare/49e1bb5...d29c08f
+[2026.12.20.5]: https://github.com/anishbenji/carry-index/compare/675070e...49e1bb5
+[2026.12.20.4]: https://github.com/anishbenji/carry-index/compare/17936cc...675070e
+[2026.12.20.3]: https://github.com/anishbenji/carry-index/actions/runs/50547999649/attempts/2
+[2026.12.20.2]: https://github.com/anishbenji/carry-index/compare/b23e1e3...17936cc
+[2026.12.20.1]: https://github.com/anishbenji/carry-index/compare/adaacfc...b23e1e3
 [2026.12.19.25]: https://github.com/anishbenji/carry-index/compare/2824038...adaacfc
 [2026.12.19.24]: https://github.com/anishbenji/carry-index/compare/f77176e...2824038
 [2026.12.19.23]: https://github.com/anishbenji/carry-index/compare/30c291e...f77176e
