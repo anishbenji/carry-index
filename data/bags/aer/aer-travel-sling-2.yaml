@@ -1,0 +1,222 @@
+model:
+  id: aer-travel-sling-2
+  brand: aer
+  label: Travel Sling 2
+  category: sling
+  carry_modes:
+  - shoulder
+  use:
+  - edc
+  - travel
+  build_class: structured
+  reviews:
+  - source: pack-hacker-aer-travel-sling-2
+    covers: The slim body holds daypack gear, but it can be hard to close when full. The strap orientation is fixed,
+      and the front zip can be difficult to open one-handed. Pack Hacker discloses affiliate commissions.
+    used_for: []
+  sub_styles:
+  - tech-sling
+variants:
+- id: aer-travel-sling-2-cordura-1680d
+  name: Travel Sling 2
+  short_name: CORDURA 1680D
+  page: aer-travel-sling-2
+  fabric:
+    shell:
+    - cordura-1680d-ballistic-nylon
+    shell_as_written: 1680D Cordura® ballistic nylon exterior
+    lining: Padded laptop pocket with soft lining (fits up to 16" laptop)
+  volume_l: 12.0
+  weight_g: 816
+  dims_cm:
+    h: 41.0
+    w: 28.0
+    d: 12.0
+  as_written:
+    weight: 1.8 lbs
+    volume: 12 L
+    dims: '• Length: 16" (41 cm) • Width: 11" (28 cm) • Depth: 4.5" (12 cm)'
+    laptop: Padded laptop pocket with soft lining (fits up to 16" laptop)
+  colourways:
+  - name: Black
+  checks:
+  - date: '2026-12-21'
+    source: aer-travel-sling-2
+    basis: page
+    method: Maker product specifications and US variant metadata
+    fields:
+    - name
+    - fabric.shell
+    - volume_l
+    - weight_g
+    - dims_cm
+    - colourways
+    - fabric.lining
+    - price
+  - date: '2026-12-21'
+    source: aer-warranty
+    basis: page
+    method: Brand-wide warranty page
+    fields:
+    - warranty
+  units:
+    weight:
+      metric:
+        g: 816
+        from: converted
+      imperial:
+        lb: 1.8
+        from: maker
+    dims:
+      metric:
+        cm:
+        - 41.0
+        - 28.0
+        - 12.0
+        from: maker
+      imperial:
+        in:
+        - 16.0
+        - 11.0
+        - 4.5
+        from: maker
+  price:
+    amount: 119
+    currency: USD
+    seller: aer
+  link:
+    url: https://aersf.com/products/travel-sling-2
+    kind: product-page
+    affiliate_url: null
+  warranty: Lifetime warranty against defects in materials and workmanship
+  card:
+    opens: null
+    laptop_access: null
+    laptop_fits:
+      value:
+        inches: 16
+        device: laptop
+      basis: page
+      source: aer-travel-sling-2
+      read: '2026-12-21'
+      quote: Padded laptop pocket with soft lining (fits up to 16" laptop)
+    zips:
+    - words: YKK zips
+      basis: page
+      source: aer-travel-sling-2
+      read: '2026-12-21'
+      quote: YKK® zippers
+    max_load: null
+    hip_belt: null
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets: null
+    hidden_pocket: null
+    luggage_pass_through:
+      value: true
+      basis: page
+      source: aer-travel-sling-2
+      read: '2026-12-21'
+      quote: Luggage handle pass through
+- id: aer-travel-sling-2-x-pac-vx42
+  name: Travel Sling 2 X-Pac
+  short_name: X-Pac VX42
+  page: aer-travel-sling-2-x-pac
+  fabric:
+    shell:
+    - x-pac-vx42
+    shell_as_written: VX-42 X-Pac™ sailcloth exterior by Dimension-Polyant®
+    lining: High-visibility orange interior liner
+  volume_l: 12.0
+  weight_g: 816
+  dims_cm:
+    h: 41.0
+    w: 28.0
+    d: 12.0
+  as_written:
+    weight: 1.8 lbs
+    volume: 12 L
+    dims: '• Length: 16" (41 cm) • Width: 11" (28 cm) • Depth: 4.5" (12 cm)'
+    laptop: Padded laptop pocket with soft lining (fits up to 16" laptop)
+  colourways:
+  - name: Black
+  checks:
+  - date: '2026-12-21'
+    source: aer-travel-sling-2-x-pac
+    basis: page
+    method: Maker product specifications and US variant metadata
+    fields:
+    - name
+    - fabric.shell
+    - volume_l
+    - weight_g
+    - dims_cm
+    - colourways
+    - fabric.lining
+    - price
+  - date: '2026-12-21'
+    source: aer-warranty
+    basis: page
+    method: Brand-wide warranty page
+    fields:
+    - warranty
+  units:
+    weight:
+      metric:
+        g: 816
+        from: converted
+      imperial:
+        lb: 1.8
+        from: maker
+    dims:
+      metric:
+        cm:
+        - 41.0
+        - 28.0
+        - 12.0
+        from: maker
+      imperial:
+        in:
+        - 16.0
+        - 11.0
+        - 4.5
+        from: maker
+  price:
+    amount: 145
+    currency: USD
+    seller: aer
+  link:
+    url: https://aersf.com/products/travel-sling-2-x-pac
+    kind: product-page
+    affiliate_url: null
+  warranty: Lifetime warranty against defects in materials and workmanship
+  card:
+    opens: null
+    laptop_access: null
+    laptop_fits:
+      value:
+        inches: 16
+        device: laptop
+      basis: page
+      source: aer-travel-sling-2-x-pac
+      read: '2026-12-21'
+      quote: Padded laptop pocket with soft lining (fits up to 16" laptop)
+    zips:
+    - words: YKK zips
+      basis: page
+      source: aer-travel-sling-2-x-pac
+      read: '2026-12-21'
+      quote: YKK® zippers
+    max_load: null
+    hip_belt: null
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets: null
+    hidden_pocket: null
+    luggage_pass_through:
+      value: true
+      basis: page
+      source: aer-travel-sling-2-x-pac
+      read: '2026-12-21'
+      quote: Luggage handle pass through
+claims: []

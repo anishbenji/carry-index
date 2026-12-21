@@ -1,0 +1,284 @@
+model:
+  id: aer-street-sling
+  brand: aer
+  label: Street Sling
+  category: sling
+  carry_modes:
+  - shoulder
+  use:
+  - edc
+  - travel
+  build_class: structured
+  reviews:
+  - source: pack-hacker-aer-street-sling
+    covers: The tall main compartment is easy to access for 2.4 L. The ballistic version feels heavy for its size,
+      and keys can pull other items out of the front pocket. Pack Hacker discloses affiliate commissions.
+    used_for: []
+  sub_styles:
+  - edc-sling
+variants:
+- id: aer-street-sling-cordura-1680d
+  name: Street Sling
+  short_name: CORDURA 1680D
+  page: aer-street-sling
+  fabric:
+    shell:
+    - cordura-1680d-ballistic-nylon
+    shell_as_written: 1680D CORDURA® ballistic nylon exterior (bluesign® approved)
+    lining: Lightweight ripstop nylon interior (bluesign® approved)
+  volume_l: 2.4
+  weight_g: 272
+  dims_cm:
+    h: 20.0
+    w: 14.0
+    d: 8.0
+  as_written:
+    weight: 0.6 lbs
+    volume: 2.4 L
+    dims: 'Height: 8" (20 cm) Width: 5.5" (14 cm) Depth: 3" (8 cm)'
+  colourways:
+  - name: Black
+  checks:
+  - date: '2026-12-21'
+    source: aer-street-sling
+    basis: page
+    method: Maker product specifications and US variant metadata
+    fields:
+    - name
+    - fabric.shell
+    - volume_l
+    - weight_g
+    - dims_cm
+    - colourways
+    - fabric.lining
+    - price
+  - date: '2026-12-21'
+    source: aer-warranty
+    basis: page
+    method: Brand-wide warranty page
+    fields:
+    - warranty
+  units:
+    weight:
+      metric:
+        g: 272
+        from: converted
+      imperial:
+        lb: 0.6
+        from: maker
+    dims:
+      metric:
+        cm:
+        - 20.0
+        - 14.0
+        - 8.0
+        from: maker
+      imperial:
+        in:
+        - 8.0
+        - 5.5
+        - 3.0
+        from: maker
+  price:
+    amount: 69
+    currency: USD
+    seller: aer
+  link:
+    url: https://aersf.com/products/street-sling
+    kind: product-page
+    affiliate_url: null
+  warranty: Lifetime warranty against defects in materials and workmanship
+  card:
+    opens: null
+    laptop_access: null
+    laptop_fits: null
+    zips:
+    - words: YKK zips
+      basis: page
+      source: aer-street-sling
+      read: '2026-12-21'
+      quote: YKK® zippers
+    max_load: null
+    hip_belt: null
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets: null
+    hidden_pocket: null
+    luggage_pass_through: null
+- id: aer-street-sling-x-pac-vx42
+  name: Street Sling X-Pac
+  short_name: X-Pac VX42
+  page: aer-street-sling-x-pac
+  fabric:
+    shell:
+    - x-pac-vx42
+    shell_as_written: VX-42 X-Pac™ exterior by Dimension-Polyant®
+    lining: High-visibility ripstop nylon interior (bluesign® approved)
+  volume_l: 2.4
+  weight_g: 254
+  dims_cm:
+    h: 20.0
+    w: 14.0
+    d: 8.0
+  as_written:
+    weight: 0.56 lbs
+    volume: 2.4 L
+    dims: 'Height: 8" (20 cm) Width: 5.5" (14 cm) Depth: 3" (8 cm)'
+  colourways:
+  - name: Black
+  checks:
+  - date: '2026-12-21'
+    source: aer-street-sling-x-pac
+    basis: page
+    method: Maker product specifications and US variant metadata
+    fields:
+    - name
+    - fabric.shell
+    - volume_l
+    - weight_g
+    - dims_cm
+    - colourways
+    - fabric.lining
+    - price
+  - date: '2026-12-21'
+    source: aer-warranty
+    basis: page
+    method: Brand-wide warranty page
+    fields:
+    - warranty
+  units:
+    weight:
+      metric:
+        g: 254
+        from: converted
+      imperial:
+        lb: 0.56
+        from: maker
+    dims:
+      metric:
+        cm:
+        - 20.0
+        - 14.0
+        - 8.0
+        from: maker
+      imperial:
+        in:
+        - 8.0
+        - 5.5
+        - 3.0
+        from: maker
+  price:
+    amount: 89
+    currency: USD
+    seller: aer
+  link:
+    url: https://aersf.com/products/street-sling-x-pac
+    kind: product-page
+    affiliate_url: null
+  warranty: Lifetime warranty against defects in materials and workmanship
+  card:
+    opens: null
+    laptop_access: null
+    laptop_fits: null
+    zips:
+    - words: YKK waterproof zips
+      basis: page
+      source: aer-street-sling-x-pac
+      read: '2026-12-21'
+      quote: YKK® waterproof zippers
+    max_load: null
+    hip_belt: null
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets: null
+    hidden_pocket: null
+    luggage_pass_through: null
+- id: aer-street-sling-ultra-400x
+  name: Street Sling Ultra
+  short_name: Ultra400X
+  page: aer-street-sling-ultra
+  fabric:
+    shell:
+    - ultra-400x
+    shell_as_written: Ultra400X exterior by Challenge Sailcloth
+    lining: Lightweight ripstop nylon interior (bluesign® approved)
+  volume_l: 2.4
+  weight_g: 236
+  dims_cm:
+    h: 20.0
+    w: 14.0
+    d: 8.0
+  as_written:
+    weight: 0.52 lbs
+    volume: 2.4 L
+    dims: 'Height: 8" (20 cm) Width: 5.5" (14 cm) Depth: 3" (8 cm)'
+  colourways:
+  - name: Black
+  checks:
+  - date: '2026-12-21'
+    source: aer-street-sling-ultra
+    basis: page
+    method: Maker product specifications and US variant metadata
+    fields:
+    - name
+    - fabric.shell
+    - volume_l
+    - weight_g
+    - dims_cm
+    - colourways
+    - fabric.lining
+    - price
+  - date: '2026-12-21'
+    source: aer-warranty
+    basis: page
+    method: Brand-wide warranty page
+    fields:
+    - warranty
+  units:
+    weight:
+      metric:
+        g: 236
+        from: converted
+      imperial:
+        lb: 0.52
+        from: maker
+    dims:
+      metric:
+        cm:
+        - 20.0
+        - 14.0
+        - 8.0
+        from: maker
+      imperial:
+        in:
+        - 8.0
+        - 5.5
+        - 3.0
+        from: maker
+  price:
+    amount: 99
+    currency: USD
+    seller: aer
+  link:
+    url: https://aersf.com/products/street-sling-ultra
+    kind: product-page
+    affiliate_url: null
+  warranty: Lifetime warranty against defects in materials and workmanship
+  card:
+    opens: null
+    laptop_access: null
+    laptop_fits: null
+    zips:
+    - words: YKK waterproof zips
+      basis: page
+      source: aer-street-sling-ultra
+      read: '2026-12-21'
+      quote: YKK® waterproof zippers
+    max_load: null
+    hip_belt: null
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets: null
+    hidden_pocket: null
+    luggage_pass_through: null
+claims: []

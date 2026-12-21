@@ -1,0 +1,108 @@
+model:
+  id: aer-go-sling-2
+  brand: aer
+  label: Go Sling 2
+  category: sling
+  carry_modes:
+  - shoulder
+  use:
+  - edc
+  - travel
+  build_class: packable
+  reviews:
+  - source: pack-hacker-aer-go-sling-2
+    covers: The internal organisers and magnetic strap closure work well for pocket essentials. Larger items crowd
+      the layout, and the zip can catch around corners. Pack Hacker discloses affiliate commissions.
+    used_for: []
+  sub_styles:
+  - edc-sling
+variants:
+- id: aer-go-sling-2-crinkle-210d
+  name: Go Sling 2
+  short_name: CORDURA Crinkle 210D
+  page: aer-go-sling-2
+  fabric:
+    shell:
+    - aer-cordura-crinkle-210d
+    shell_as_written: Lightweight 210D Cordura® crinkle nylon exterior (bluesign® approved)
+    lining: Soft woven lining for a premium look and feel (bluesign® approved)
+  volume_l: 0.8
+  weight_g: 136
+  dims_cm:
+    h: 24.0
+    w: 13.0
+    d: 5.0
+  as_written:
+    weight: 0.3 lbs
+    volume: 0.8 L
+    dims: 'Length: 9.5" (24 cm) Width: 5" (13 cm) Depth: 2" (5 cm)'
+  colourways:
+  - name: Black
+  checks:
+  - date: '2026-12-21'
+    source: aer-go-sling-2
+    basis: page
+    method: Maker product specifications and US variant metadata
+    fields:
+    - name
+    - fabric.shell
+    - volume_l
+    - weight_g
+    - dims_cm
+    - colourways
+    - fabric.lining
+    - price
+  - date: '2026-12-21'
+    source: aer-warranty
+    basis: page
+    method: Brand-wide warranty page
+    fields:
+    - warranty
+  units:
+    weight:
+      metric:
+        g: 136
+        from: converted
+      imperial:
+        lb: 0.3
+        from: maker
+    dims:
+      metric:
+        cm:
+        - 24.0
+        - 13.0
+        - 5.0
+        from: maker
+      imperial:
+        in:
+        - 9.5
+        - 5.0
+        - 2.0
+        from: maker
+  price:
+    amount: 59
+    currency: USD
+    seller: aer
+  link:
+    url: https://aersf.com/products/go-sling-2
+    kind: product-page
+    affiliate_url: null
+  warranty: Lifetime warranty against defects in materials and workmanship
+  card:
+    opens: null
+    laptop_access: null
+    laptop_fits: null
+    zips:
+    - words: YKK zips
+      basis: page
+      source: aer-go-sling-2
+      read: '2026-12-21'
+      quote: YKK® zippers
+    max_load: null
+    hip_belt: null
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets: null
+    hidden_pocket: null
+    luggage_pass_through: null
+claims: []

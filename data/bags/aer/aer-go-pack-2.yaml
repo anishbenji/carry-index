@@ -1,0 +1,126 @@
+model:
+  id: aer-go-pack-2
+  brand: aer
+  label: Go Pack 2
+  category: backpack
+  carry_modes:
+  - backpack_straps
+  use:
+  - edc
+  - travel
+  build_class: packable
+  reviews:
+  - source: pack-hacker-aer-go-pack-2
+    covers: The mesh straps and back panel breathe well. The top of the straps can rub the neck, and items can poke
+      through the unstructured back. Pack Hacker discloses affiliate commissions.
+    used_for: []
+  sub_styles:
+  - packable-daypack
+variants:
+- id: aer-go-pack-2-crinkle-210d
+  name: Go Pack 2
+  short_name: CORDURA Crinkle 210D
+  page: aer-go-pack-2
+  fabric:
+    shell:
+    - aer-cordura-crinkle-210d
+    shell_as_written: Lightweight 210D Cordura® crinkle nylon exterior (bluesign® approved)
+    lining: Soft woven lining for a premium look and feel (bluesign® approved)
+  volume_l: 20.0
+  weight_g: 590
+  dims_cm:
+    h: 43.0
+    w: 28.0
+    d: 14.0
+  as_written:
+    weight: 1.3 lbs
+    volume: 20 L
+    dims: 'Length: 17" (43 cm) Width: 11" (28 cm) Depth: 5.5" (14 cm)'
+    laptop: Suspended laptop pocket fits up to 16" laptop
+  colourways:
+  - name: Black
+  - name: Dust Orange
+  - name: Lunar Gray
+  - name: Navy
+  - name: Olive
+  - name: Tan
+  checks:
+  - date: '2026-12-21'
+    source: aer-go-pack-2
+    basis: page
+    method: Maker product specifications and US variant metadata
+    fields:
+    - name
+    - fabric.shell
+    - volume_l
+    - weight_g
+    - dims_cm
+    - colourways
+    - fabric.lining
+    - price
+  - date: '2026-12-21'
+    source: aer-warranty
+    basis: page
+    method: Brand-wide warranty page
+    fields:
+    - warranty
+  units:
+    weight:
+      metric:
+        g: 590
+        from: converted
+      imperial:
+        lb: 1.3
+        from: maker
+    dims:
+      metric:
+        cm:
+        - 43.0
+        - 28.0
+        - 14.0
+        from: maker
+      imperial:
+        in:
+        - 17.0
+        - 11.0
+        - 5.5
+        from: maker
+  price:
+    amount: 99
+    currency: USD
+    seller: aer
+  link:
+    url: https://aersf.com/products/go-pack-2
+    kind: product-page
+    affiliate_url: null
+  warranty: Lifetime warranty against defects in materials and workmanship
+  card:
+    opens: null
+    laptop_access: null
+    laptop_fits:
+      value:
+        inches: 16
+        device: laptop
+      basis: page
+      source: aer-go-pack-2
+      read: '2026-12-21'
+      quote: Suspended laptop pocket fits up to 16" laptop
+    zips:
+    - words: YKK zips
+      basis: page
+      source: aer-go-pack-2
+      read: '2026-12-21'
+      quote: YKK® zippers
+    max_load: null
+    hip_belt: null
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets: null
+    hidden_pocket: null
+    luggage_pass_through:
+      value: true
+      basis: page
+      source: aer-go-pack-2
+      read: '2026-12-21'
+      quote: Luggage handle pass-through
+claims: []

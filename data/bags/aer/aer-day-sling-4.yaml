@@ -1,0 +1,302 @@
+model:
+  id: aer-day-sling-4
+  brand: aer
+  label: Day Sling 4
+  category: sling
+  carry_modes:
+  - shoulder
+  use:
+  - edc
+  - travel
+  build_class: structured
+  reviews:
+  - source: pack-hacker-aer-day-sling-4
+    covers: The wide main opening makes contents easy to see and the strap stays tidy. The structured body can feel
+      large when lightly loaded, and the buckle is bulky. Pack Hacker discloses affiliate commissions.
+    used_for: []
+  sub_styles:
+  - tech-sling
+variants:
+- id: aer-day-sling-4-cordura-1680d
+  name: Day Sling 4
+  short_name: CORDURA 1680D
+  page: aer-day-sling-4
+  fabric:
+    shell:
+    - cordura-1680d-ballistic-nylon
+    shell_as_written: 1680D CORDURA® ballistic nylon exterior (bluesign® approved)
+    lining: Lightweight ripstop nylon interior (bluesign® approved)
+  volume_l: 2.5
+  weight_g: 336
+  dims_cm:
+    h: 15.0
+    w: 24.0
+    d: 7.5
+  as_written:
+    weight: 0.74 lbs
+    volume: 2.5 L
+    dims: 'Length: 9.5" (24 cm) Height: 6" (15 cm) Depth: 3" (7.5 cm)'
+  colourways:
+  - name: Black
+  - name: Navy
+  - name: Olive
+  checks:
+  - date: '2026-12-21'
+    source: aer-day-sling-4
+    basis: page
+    method: Maker product specifications and US variant metadata
+    fields:
+    - name
+    - fabric.shell
+    - volume_l
+    - weight_g
+    - dims_cm
+    - colourways
+    - fabric.lining
+    - price
+  - date: '2026-12-21'
+    source: aer-warranty
+    basis: page
+    method: Brand-wide warranty page
+    fields:
+    - warranty
+  units:
+    weight:
+      metric:
+        g: 336
+        from: converted
+      imperial:
+        lb: 0.74
+        from: maker
+    dims:
+      metric:
+        cm:
+        - 15.0
+        - 24.0
+        - 7.5
+        from: maker
+      imperial:
+        in:
+        - 6.0
+        - 9.5
+        - 3.0
+        from: maker
+  price:
+    amount: 79
+    currency: USD
+    seller: aer
+  link:
+    url: https://aersf.com/products/day-sling-4
+    kind: product-page
+    affiliate_url: null
+  warranty: Lifetime warranty against defects in materials and workmanship
+  card:
+    opens: null
+    laptop_access: null
+    laptop_fits: null
+    zips:
+    - words: YKK zips
+      basis: page
+      source: aer-day-sling-4
+      read: '2026-12-21'
+      quote: YKK® zippers
+    max_load: null
+    hip_belt: null
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets: null
+    hidden_pocket:
+      value: true
+      words: for a tracker
+      basis: page
+      source: aer-day-sling-4
+      read: '2026-12-21'
+      quote: Hidden smart tracker pocket
+    luggage_pass_through: null
+- id: aer-day-sling-4-x-pac-vx42
+  name: Day Sling 4 X-Pac
+  short_name: X-Pac VX42
+  page: aer-day-sling-4-x-pac
+  fabric:
+    shell:
+    - x-pac-vx42
+    shell_as_written: VX-42 X-Pac™ exterior by Dimension-Polyant®
+  volume_l: 2.5
+  weight_g: 331
+  dims_cm:
+    h: 15.0
+    w: 24.0
+    d: 7.5
+  as_written:
+    weight: 0.73 lbs
+    volume: 2.5 L
+    dims: 'Length: 9.5" (24 cm) Height: 6" (15 cm) Depth: 3" (7.5 cm)'
+  colourways:
+  - name: Black
+  checks:
+  - date: '2026-12-21'
+    source: aer-day-sling-4-x-pac
+    basis: page
+    method: Maker product specifications and US variant metadata
+    fields:
+    - name
+    - fabric.shell
+    - volume_l
+    - weight_g
+    - dims_cm
+    - colourways
+    - price
+  - date: '2026-12-21'
+    source: aer-warranty
+    basis: page
+    method: Brand-wide warranty page
+    fields:
+    - warranty
+  units:
+    weight:
+      metric:
+        g: 331
+        from: converted
+      imperial:
+        lb: 0.73
+        from: maker
+    dims:
+      metric:
+        cm:
+        - 15.0
+        - 24.0
+        - 7.5
+        from: maker
+      imperial:
+        in:
+        - 6.0
+        - 9.5
+        - 3.0
+        from: maker
+  price:
+    amount: 105
+    currency: USD
+    seller: aer
+  link:
+    url: https://aersf.com/products/day-sling-4-x-pac
+    kind: product-page
+    affiliate_url: null
+  warranty: Lifetime warranty against defects in materials and workmanship
+  card:
+    opens: null
+    laptop_access: null
+    laptop_fits: null
+    zips:
+    - words: YKK waterproof zips
+      basis: page
+      source: aer-day-sling-4-x-pac
+      read: '2026-12-21'
+      quote: YKK® waterproof zippers
+    max_load: null
+    hip_belt: null
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets: null
+    hidden_pocket:
+      value: true
+      words: for a tracker
+      basis: page
+      source: aer-day-sling-4-x-pac
+      read: '2026-12-21'
+      quote: Hidden smart tracker pocket
+    luggage_pass_through: null
+- id: aer-day-sling-4-ultra-400x
+  name: Day Sling 4 Ultra
+  short_name: Ultra400X
+  page: aer-day-sling-4-ultra
+  fabric:
+    shell:
+    - ultra-400x
+    shell_as_written: Ultra400X exterior by Challenge Sailcloth
+    lining: Nylon ripstop interior liner (bluesign® approved)
+  volume_l: 2.5
+  weight_g: 313
+  dims_cm:
+    h: 15.0
+    w: 24.0
+    d: 7.5
+  as_written:
+    weight: 0.69 lbs
+    volume: 2.5 L
+    dims: 'Length: 9.5" (24 cm) Height: 6" (15 cm) Depth: 3" (7.5 cm)'
+  colourways:
+  - name: Black
+  checks:
+  - date: '2026-12-21'
+    source: aer-day-sling-4-ultra
+    basis: page
+    method: Maker product specifications and US variant metadata
+    fields:
+    - name
+    - fabric.shell
+    - volume_l
+    - weight_g
+    - dims_cm
+    - colourways
+    - fabric.lining
+    - price
+  - date: '2026-12-21'
+    source: aer-warranty
+    basis: page
+    method: Brand-wide warranty page
+    fields:
+    - warranty
+  units:
+    weight:
+      metric:
+        g: 313
+        from: converted
+      imperial:
+        lb: 0.69
+        from: maker
+    dims:
+      metric:
+        cm:
+        - 15.0
+        - 24.0
+        - 7.5
+        from: maker
+      imperial:
+        in:
+        - 6.0
+        - 9.5
+        - 3.0
+        from: maker
+  price:
+    amount: 119
+    currency: USD
+    seller: aer
+  link:
+    url: https://aersf.com/products/day-sling-4-ultra
+    kind: product-page
+    affiliate_url: null
+  warranty: Lifetime warranty against defects in materials and workmanship
+  card:
+    opens: null
+    laptop_access: null
+    laptop_fits: null
+    zips:
+    - words: YKK zips
+      basis: page
+      source: aer-day-sling-4-ultra
+      read: '2026-12-21'
+      quote: YKK® zippers
+    max_load: null
+    hip_belt: null
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets: null
+    hidden_pocket:
+      value: true
+      words: for a tracker
+      basis: page
+      source: aer-day-sling-4-ultra
+      read: '2026-12-21'
+      quote: Hidden smart tracker pocket
+    luggage_pass_through: null
+claims: []

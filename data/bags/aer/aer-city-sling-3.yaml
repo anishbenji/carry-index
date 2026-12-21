@@ -1,0 +1,293 @@
+model:
+  id: aer-city-sling-3
+  brand: aer
+  label: City Sling 3
+  category: sling
+  carry_modes:
+  - shoulder
+  - waist
+  use:
+  - edc
+  - travel
+  build_class: structured
+  reviews:
+  - source: pack-hacker-aer-city-sling-3
+    covers: The exterior feels large for 2 L and the divided front pocket can be awkward. The side buckles are easy
+      to reach and the bag compresses as it empties. Pack Hacker discloses affiliate commissions.
+    used_for: []
+  sub_styles:
+  - edc-sling
+variants:
+- id: aer-city-sling-3-cordura-1680d
+  name: City Sling 3
+  short_name: CORDURA 1680D
+  page: aer-city-sling-3
+  fabric:
+    shell:
+    - cordura-1680d-ballistic-nylon
+    shell_as_written: 1680D CORDURA® ballistic nylon exterior (bluesign® approved)
+    lining: Lightweight nylon ripstop liner (bluesign® approved)
+  volume_l: 2.0
+  weight_g: 372
+  dims_cm:
+    h: 12.0
+    w: 33.0
+    d: 7.5
+  as_written:
+    weight: 0.82 lbs
+    volume: 2 L
+    dims: 'Width: 13" (33 cm) Height: 5" (12 cm) Depth: 3" (7.5 cm)'
+  colourways:
+  - name: Black
+  - name: Navy
+  - name: Olive
+  checks:
+  - date: '2026-12-21'
+    source: aer-city-sling-3
+    basis: page
+    method: Maker product specifications and US variant metadata
+    fields:
+    - name
+    - fabric.shell
+    - volume_l
+    - weight_g
+    - dims_cm
+    - colourways
+    - fabric.lining
+    - price
+    note: Aer prints 5 inches and 12 cm for height. The unit check rejects this pair. The imperial display is converted
+      from the printed metric dimensions.
+  - date: '2026-12-21'
+    source: aer-warranty
+    basis: page
+    method: Brand-wide warranty page
+    fields:
+    - warranty
+  units:
+    weight:
+      metric:
+        g: 372
+        from: converted
+      imperial:
+        lb: 0.82
+        from: maker
+    dims:
+      metric:
+        cm:
+        - 12.0
+        - 33.0
+        - 7.5
+        from: maker
+      imperial:
+        in:
+        - 4.7
+        - 13.0
+        - 3.0
+        from: converted
+  price:
+    amount: 89
+    currency: USD
+    seller: aer
+  link:
+    url: https://aersf.com/products/city-sling-3
+    kind: product-page
+    affiliate_url: null
+  warranty: Lifetime warranty against defects in materials and workmanship
+  card:
+    opens: null
+    laptop_access: null
+    laptop_fits: null
+    zips:
+    - words: YKK zips
+      basis: page
+      source: aer-city-sling-3
+      read: '2026-12-21'
+      quote: YKK® zippers
+    max_load: null
+    hip_belt: null
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets: null
+    hidden_pocket: null
+    luggage_pass_through: null
+- id: aer-city-sling-3-x-pac-vx42
+  name: City Sling 3 X-Pac
+  short_name: X-Pac VX42
+  page: aer-city-sling-3-x-pac
+  fabric:
+    shell:
+    - x-pac-vx42
+    shell_as_written: VX-42 X-Pac™ exterior by Dimension-Polyant®
+    lining: High-visibility ripstop nylon interior (bluesign® approved)
+  volume_l: 2.0
+  weight_g: 354
+  dims_cm:
+    h: 12.0
+    w: 33.0
+    d: 7.5
+  as_written:
+    weight: 0.78 lbs
+    volume: 2 L
+    dims: 'Width: 13" (33 cm) Height: 5" (12 cm) Depth: 3" (7.5 cm)'
+  colourways:
+  - name: Black
+  checks:
+  - date: '2026-12-21'
+    source: aer-city-sling-3-x-pac
+    basis: page
+    method: Maker product specifications and US variant metadata
+    fields:
+    - name
+    - fabric.shell
+    - volume_l
+    - weight_g
+    - dims_cm
+    - colourways
+    - fabric.lining
+    - price
+    note: Aer prints 5 inches and 12 cm for height. The unit check rejects this pair. The imperial display is converted
+      from the printed metric dimensions.
+  - date: '2026-12-21'
+    source: aer-warranty
+    basis: page
+    method: Brand-wide warranty page
+    fields:
+    - warranty
+  units:
+    weight:
+      metric:
+        g: 354
+        from: converted
+      imperial:
+        lb: 0.78
+        from: maker
+    dims:
+      metric:
+        cm:
+        - 12.0
+        - 33.0
+        - 7.5
+        from: maker
+      imperial:
+        in:
+        - 4.7
+        - 13.0
+        - 3.0
+        from: converted
+  price:
+    amount: 115
+    currency: USD
+    seller: aer
+  link:
+    url: https://aersf.com/products/city-sling-3-x-pac
+    kind: product-page
+    affiliate_url: null
+  warranty: Lifetime warranty against defects in materials and workmanship
+  card:
+    opens: null
+    laptop_access: null
+    laptop_fits: null
+    zips:
+    - words: YKK waterproof zips
+      basis: page
+      source: aer-city-sling-3-x-pac
+      read: '2026-12-21'
+      quote: YKK® waterproof zippers
+    max_load: null
+    hip_belt: null
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets: null
+    hidden_pocket: null
+    luggage_pass_through: null
+- id: aer-city-sling-3-ultra-400x
+  name: City Sling 3 Ultra
+  short_name: Ultra400X
+  page: aer-city-sling-3-ultra
+  fabric:
+    shell:
+    - ultra-400x
+    shell_as_written: Ultra400X exterior by Challenge Sailcloth
+    lining: Lightweight ripstop nylon interior (bluesign® approved)
+  volume_l: 2.0
+  weight_g: 336
+  dims_cm:
+    h: 12.0
+    w: 33.0
+    d: 7.5
+  as_written:
+    weight: 0.74 lbs
+    volume: 2 L
+    dims: 'Width: 13" (33 cm) Height: 5" (12 cm) Depth: 3" (7.5 cm)'
+  colourways:
+  - name: Black
+  checks:
+  - date: '2026-12-21'
+    source: aer-city-sling-3-ultra
+    basis: page
+    method: Maker product specifications and US variant metadata
+    fields:
+    - name
+    - fabric.shell
+    - volume_l
+    - weight_g
+    - dims_cm
+    - colourways
+    - fabric.lining
+    - price
+    note: Aer prints 5 inches and 12 cm for height. The unit check rejects this pair. The imperial display is converted
+      from the printed metric dimensions.
+  - date: '2026-12-21'
+    source: aer-warranty
+    basis: page
+    method: Brand-wide warranty page
+    fields:
+    - warranty
+  units:
+    weight:
+      metric:
+        g: 336
+        from: converted
+      imperial:
+        lb: 0.74
+        from: maker
+    dims:
+      metric:
+        cm:
+        - 12.0
+        - 33.0
+        - 7.5
+        from: maker
+      imperial:
+        in:
+        - 4.7
+        - 13.0
+        - 3.0
+        from: converted
+  price:
+    amount: 129
+    currency: USD
+    seller: aer
+  link:
+    url: https://aersf.com/products/city-sling-3-ultra
+    kind: product-page
+    affiliate_url: null
+  warranty: Lifetime warranty against defects in materials and workmanship
+  card:
+    opens: null
+    laptop_access: null
+    laptop_fits: null
+    zips:
+    - words: YKK waterproof zips
+      basis: page
+      source: aer-city-sling-3-ultra
+      read: '2026-12-21'
+      quote: YKK® waterproof zippers
+    max_load: null
+    hip_belt: null
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets: null
+    hidden_pocket: null
+    luggage_pass_through: null
+claims: []

@@ -1,0 +1,400 @@
+model:
+  id: alpaka-flight-satchel
+  brand: alpaka
+  label: Flight Satchel
+  category: satchel
+  carry_modes:
+  - shoulder
+  use:
+  - edc
+  - travel
+  build_class: structured
+  reviews:
+  - source: pack-hacker-alpaka-flight-satchel
+    covers: Axoflux version. The reviewer carried overnight clothes, toiletries and over-ear headphones. A 13-inch
+      MacBook Pro was a tight fit. Pack Hacker discloses affiliate commissions.
+    used_for: []
+  family: Flight
+variants:
+- id: alpaka-flight-satchel-axoflux-210d
+  name: Flight Satchel
+  short_name: Axoflux 210D
+  page: alpaka-flight-satchel
+  fabric:
+    shell:
+    - alpaka-axoflux-210d-nylon
+    shell_as_written: Axoflux 210D ripstop nylon
+    lining: X-Grid 150D ripstop polyester — Grey
+    lining_material: alpaka-axoflux-x-grid-150d-polyester
+  volume_l: 11.0
+  weight_g: 570
+  dims_cm:
+    h: 24.5
+    w: 35.0
+    d: 13.0
+  as_written:
+    weight: 570g (1.26lbs)
+    volume: 11L
+    dims: 'Height: 24.5cm (9.6”) Width: 35cm (13.8”) Depth: 13cm (5.1”)'
+    laptop: 13” laptop compartment (MacBook Air)
+  colourways:
+  - name: Black
+  - name: Green
+  checks:
+  - date: '2026-12-21'
+    source: alpaka-flight-satchel
+    basis: page
+    method: Maker product specifications and US variant metadata
+    fields:
+    - name
+    - fabric.shell
+    - volume_l
+    - weight_g
+    - dims_cm
+    - colourways
+    - fabric.lining
+    - price
+    - shoulder_strap
+    note: 'Shoulder strap: 90-160cm (35.4"-63.0”)'
+  - date: '2026-12-21'
+    source: alpaka-our-quality
+    basis: page
+    method: Brand-wide production page and owner ruling of 30 Nov 2026
+    fields:
+    - made_in
+  - date: '2026-12-21'
+    source: alpaka-warranty
+    basis: page
+    method: Brand-wide warranty page
+    fields:
+    - warranty
+  units:
+    weight:
+      metric:
+        g: 570
+        from: maker
+      imperial:
+        lb: 1.26
+        from: maker
+    dims:
+      metric:
+        cm:
+        - 24.5
+        - 35.0
+        - 13.0
+        from: maker
+      imperial:
+        in:
+        - 9.6
+        - 13.8
+        - 5.1
+        from: maker
+  price:
+    amount: 119
+    currency: USD
+    seller: alpaka
+  link:
+    url: https://alpakagear.com/products/flight-satchel
+    kind: product-page
+    affiliate_url: null
+  shoulder_strap:
+    cm:
+    - 90
+    - 160
+    in:
+    - 35.4
+    - 63
+  made_in: China
+  warranty: Lifetime warranty against manufacturing defects
+  card:
+    opens: null
+    laptop_access: null
+    laptop_fits:
+      value:
+        inches: 13
+        device: MacBook Air
+      basis: page
+      source: alpaka-flight-satchel
+      read: '2026-12-21'
+      quote: 13” laptop compartment (MacBook Air)
+    zips:
+    - words: YKK AquaGuard and standard zips
+      basis: page
+      source: alpaka-flight-satchel
+      read: '2026-12-21'
+      quote: YKK AquaGuard & standard zippers
+    max_load: null
+    hip_belt: null
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets:
+      value:
+        count: 2
+        kind: external_and_internal
+      basis: page
+      source: alpaka-flight-satchel
+      read: '2026-12-21'
+      quote: 1 interior water bottle pocket 1 exterior expandable bottle pocket with elastic cord
+    hidden_pocket: null
+    luggage_pass_through:
+      value: true
+      basis: page
+      source: alpaka-flight-satchel
+      read: '2026-12-21'
+      quote: Luggage pass-through
+- id: alpaka-flight-satchel-ultradyne
+  name: Flight Satchel - Ultradyne
+  short_name: Ultradyne 100D
+  page: alpaka-flight-satchel-ultradyne
+  fabric:
+    shell:
+    - alpaka-ultradyne-100d
+    shell_as_written: Ultradyne™ 100D
+    lining: Axoflux X-Grid 150D ripstop polyester — Orange
+    lining_material: alpaka-axoflux-x-grid-150d-polyester
+  volume_l: 11.0
+  weight_g: 550
+  dims_cm:
+    h: 24.5
+    w: 35.0
+    d: 13.0
+  as_written:
+    weight: 550g (1.22lbs)
+    volume: 11L
+    dims: 'Height: 24.5cm (9.6”) Width: 35cm (13.8”) Depth: 13cm (5.1”)'
+    laptop: 13” laptop compartment (MacBook Air)
+  colourways:
+  - name: Green
+  - name: Blue
+  - name: Black
+  - name: Gray
+  checks:
+  - date: '2026-12-21'
+    source: alpaka-flight-satchel-ultradyne
+    basis: page
+    method: Maker product specifications and US variant metadata
+    fields:
+    - name
+    - fabric.shell
+    - volume_l
+    - weight_g
+    - dims_cm
+    - colourways
+    - fabric.lining
+    - price
+    - shoulder_strap
+    note: 'Shoulder strap: 90-160cm (35.4"-63”)'
+  - date: '2026-12-21'
+    source: alpaka-our-quality
+    basis: page
+    method: Brand-wide production page and owner ruling of 30 Nov 2026
+    fields:
+    - made_in
+  - date: '2026-12-21'
+    source: alpaka-warranty
+    basis: page
+    method: Brand-wide warranty page
+    fields:
+    - warranty
+  units:
+    weight:
+      metric:
+        g: 550
+        from: maker
+      imperial:
+        lb: 1.22
+        from: maker
+    dims:
+      metric:
+        cm:
+        - 24.5
+        - 35.0
+        - 13.0
+        from: maker
+      imperial:
+        in:
+        - 9.6
+        - 13.8
+        - 5.1
+        from: maker
+  price:
+    amount: 139
+    currency: USD
+    seller: alpaka
+  link:
+    url: https://alpakagear.com/products/flight-satchel-ultradyne
+    kind: product-page
+    affiliate_url: null
+  shoulder_strap:
+    cm:
+    - 90
+    - 160
+    in:
+    - 35.4
+    - 63
+  made_in: China
+  warranty: Lifetime warranty against manufacturing defects
+  card:
+    opens: null
+    laptop_access: null
+    laptop_fits:
+      value:
+        inches: 13
+        device: MacBook Air
+      basis: page
+      source: alpaka-flight-satchel-ultradyne
+      read: '2026-12-21'
+      quote: 13” laptop compartment (MacBook Air)
+    zips:
+    - words: YKK AquaGuard and standard zips
+      basis: page
+      source: alpaka-flight-satchel-ultradyne
+      read: '2026-12-21'
+      quote: YKK AquaGuard & standard zippers
+    max_load: null
+    hip_belt: null
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets:
+      value:
+        count: 2
+        kind: external_and_internal
+      basis: page
+      source: alpaka-flight-satchel-ultradyne
+      read: '2026-12-21'
+      quote: 1 interior water bottle pocket 1 exterior expandable bottle pocket with elastic cord
+    hidden_pocket: null
+    luggage_pass_through:
+      value: true
+      basis: page
+      source: alpaka-flight-satchel-ultradyne
+      read: '2026-12-21'
+      quote: Luggage pass-through
+- id: alpaka-flight-satchel-epx400
+  name: Flight Satchel - Coyote Brown
+  short_name: ECOPAK EPX400
+  page: alpaka-flight-satchel-coyote-brown
+  fabric:
+    shell:
+    - ecopak-epx400
+    shell_as_written: ECOPAK™ EPX400
+    lining: Axoflux X-Grid 150D ripstop polyester — Orange
+    lining_material: alpaka-axoflux-x-grid-150d-polyester
+  volume_l: 11.0
+  weight_g: 640
+  dims_cm:
+    h: 24.5
+    w: 35.0
+    d: 13.0
+  as_written:
+    weight: 640g (1.42lbs)
+    volume: 11L
+    dims: 'Height: 24.5cm (9.6”) Width: 35cm (13.8”) Depth: 13cm (5.1”)'
+    laptop: 13” laptop compartment (MacBook Air)
+  colourways:
+  - name: Coyote Brown
+  checks:
+  - date: '2026-12-21'
+    source: alpaka-flight-satchel-coyote-brown
+    basis: page
+    method: Maker product specifications and US variant metadata
+    fields:
+    - name
+    - fabric.shell
+    - volume_l
+    - weight_g
+    - dims_cm
+    - colourways
+    - fabric.lining
+    - price
+    - shoulder_strap
+    - release
+    note: 'Shoulder strap: 90-160cm (35.4"-63.0”)'
+  - date: '2026-12-21'
+    source: alpaka-our-quality
+    basis: page
+    method: Brand-wide production page and owner ruling of 30 Nov 2026
+    fields:
+    - made_in
+  - date: '2026-12-21'
+    source: alpaka-warranty
+    basis: page
+    method: Brand-wide warranty page
+    fields:
+    - warranty
+  units:
+    weight:
+      metric:
+        g: 640
+        from: maker
+      imperial:
+        lb: 1.42
+        from: maker
+    dims:
+      metric:
+        cm:
+        - 24.5
+        - 35.0
+        - 13.0
+        from: maker
+      imperial:
+        in:
+        - 9.6
+        - 13.8
+        - 5.1
+        from: maker
+  price:
+    amount: 149
+    currency: USD
+    seller: alpaka
+  link:
+    url: https://alpakagear.com/products/flight-satchel-coyote-brown
+    kind: product-page
+    affiliate_url: null
+  shoulder_strap:
+    cm:
+    - 90
+    - 160
+    in:
+    - 35.4
+    - 63
+  release: limited
+  made_in: China
+  warranty: Lifetime warranty against manufacturing defects
+  card:
+    opens: null
+    laptop_access: null
+    laptop_fits:
+      value:
+        inches: 13
+        device: MacBook Air
+      basis: page
+      source: alpaka-flight-satchel-coyote-brown
+      read: '2026-12-21'
+      quote: 13” laptop compartment (MacBook Air)
+    zips:
+    - words: YKK AquaGuard and standard zips
+      basis: page
+      source: alpaka-flight-satchel-coyote-brown
+      read: '2026-12-21'
+      quote: YKK AquaGuard & standard zippers
+    max_load: null
+    hip_belt: null
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets:
+      value:
+        count: 2
+        kind: external_and_internal
+      basis: page
+      source: alpaka-flight-satchel-coyote-brown
+      read: '2026-12-21'
+      quote: 1 interior water bottle pocket 1 exterior expandable bottle pocket with elastic cord
+    hidden_pocket: null
+    luggage_pass_through:
+      value: true
+      basis: page
+      source: alpaka-flight-satchel-coyote-brown
+      read: '2026-12-21'
+      quote: Luggage pass-through
+claims: []
