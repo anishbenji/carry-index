@@ -56,7 +56,6 @@ export const IMPERIAL_RATES = [7, 8, 9, 10, 11, 12, 15, 20, 30] as const;
 export const IMPERIAL_FROM_SLOT = 1;
 const X_STEP = 5;
 export const GRAMS_PER_POUND = 453.59237;
-const LB_STEP = 0.5;
 const Y_STEP = 200;
 
 /**
@@ -179,7 +178,7 @@ export interface ChartGeometry {
   y: (grams: number) => number;
   xTicks: Tick[];
   yTicks: Tick[];
-  /** Pound ticks for the imperial view, every half pound, at their weight in grams. */
+  /** Pound ticks for the imperial view, every quarter pound for pouches and half pound otherwise. */
   yTicksLb: Tick[];
   /** Where 0 L and 0 g would sit on screen: below and left of the plot unless the axes start at zero. */
   origin: { x: number; y: number };
@@ -209,10 +208,11 @@ function ticks([low, high]: Range, step: number, at: (v: number) => number, form
   return out;
 }
 
-function poundTicks([low, high]: Range, at: (grams: number) => number): Tick[] {
+function poundTicks([low, high]: Range, at: (grams: number) => number, pouches: boolean): Tick[] {
+  const step = pouches ? 0.25 : 0.5;
   const out: Tick[] = [];
-  for (let lb = Math.ceil(low / GRAMS_PER_POUND / LB_STEP) * LB_STEP; lb * GRAMS_PER_POUND <= high; lb += LB_STEP) {
-    out.push({ value: lb, at: at(lb * GRAMS_PER_POUND), label: `${lb.toFixed(1)}${NNBSP}lb` });
+  for (let lb = Math.ceil(low / GRAMS_PER_POUND / step) * step; lb * GRAMS_PER_POUND <= high; lb += step) {
+    out.push({ value: lb, at: at(lb * GRAMS_PER_POUND), label: `${lb.toFixed(pouches ? 2 : 1)}${NNBSP}lb` });
   }
   return out;
 }
@@ -347,7 +347,7 @@ export function chartGeometry(
     y,
     xTicks: ticks(dx, xStep, x, formatCapacity),
     yTicks: ticks(dy, yStep, y, formatGrams),
-    yTicksLb: poundTicks(dy, y),
+    yTicksLb: poundTicks(dy, y, pouches),
     origin,
     rayLength,
     plotClip: {
