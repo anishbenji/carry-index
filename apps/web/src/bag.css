@@ -128,14 +128,16 @@ h2.display {
   margin-right: 0.125rem;
 }
 /* On narrow panels only the enlarged perspective view yields space. It is drawn to no scale, so its box takes the
-   drawing's own proportions and shrinks whole: a fixed height would leave the drawing floating above its foot. */
+   drawing's own proportions and shrinks whole: a fixed height would leave the drawing floating above its foot. A wide
+   bag's ¾ never shrinks (its rows zoom instead), so it keeps the attributes' box: a height following the width would
+   carry viewSize's rounded-up width into it, up to its height over width in px. */
 .v-bi .vw:first-child {
   flex: none;
 }
 .v-bi .vw:last-child a {
   max-width: 100%;
 }
-.spec-sheet .v-bi .vw:last-child img {
+.spec-sheet .draw:not(.wide-bag) .v-bi .vw:last-child img {
   height: auto;
 }
 
