@@ -795,6 +795,29 @@ describe("publicExportFrom: a model and its builds", () => {
     expect(() => exported(one(twice))).toThrow(/model-0\.yaml: variants\.0\.fabric\.secondary/);
   });
 
+  it("exports a base fabric in the shell's form, on its build only, leaving the fabric class to the shell", () => {
+    const withBase = MODEL.replace(
+      "    shell: [test-400a]\n",
+      "    shell: [test-400a]\n    base_material: test-nylon\n",
+    );
+    const catalogue = exported(one(withBase));
+    const [light, heavy] = catalogue.models[0]?.builds ?? [];
+    expect(light?.baseFabric).toEqual({ style: "Test nylon 500D", family: "nylon" });
+    expect(light?.fabric).toBe("uhmwpe");
+    expect(heavy && "baseFabric" in heavy).toBe(false);
+    expect(publicCatalogueSchema.parse(catalogue)).toEqual(catalogue);
+  });
+
+  it("refuses a base fabric that materials.yaml does not list", () => {
+    const missing = MODEL.replace(
+      "    shell: [test-400a]\n",
+      "    shell: [test-400a]\n    base_material: test-missing\n",
+    );
+    expect(() => exported(one(missing))).toThrow(
+      /model-0\.yaml: build example-pack-30l-light: material \(a key of 12 characters\) has no family/,
+    );
+  });
+
   it("keeps the comparison build off the model's builds and the listing", () => {
     const { models, listing } = exported();
     const slugs = (list: typeof models) => list.flatMap((m) => m.builds.map((b) => b.slug));

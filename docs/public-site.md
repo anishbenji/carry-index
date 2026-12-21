@@ -341,7 +341,9 @@ fabric family notes) is in `src/pages.tsx`.
   Graflyte to `/fabrics/graflyte`). A second listed fabric (`fabric.secondary`, exported as `secondaryFabrics`)
   follows the shell grades with the same " · " join and the same links (`shownFabrics` in `src/format.ts`), in the
   tile and the Versions table only: the fabric class, filters, sort keys, chart and UHMWPE listing read the shell
-  alone. The maker's own wording (`fabricAsNamed`) stays in the export and is not shown:
+  alone. A base panel's fabric (`base_material`, exported as `baseFabric`) comes last, labelled "base" outside its link
+  ("X-Pac X21 · X-Pac X42 base", `shownBase`), on the bag page's tile and Versions table only, never on a listing
+  card, and is left out where it repeats a style already named. The maker's own wording (`fabricAsNamed`) stays in the export and is not shown:
   the fabric notes say who makes what. On a multi-build card the tile follows the build switch. The drawing's caption
   says only what the drawing is ("Sketch · to scale"), and the comparison table's Fabric column shows the same grade
   for each build.

@@ -21,7 +21,7 @@ import {
 import { TYPE_SECTIONS, typePath } from "./directory.ts";
 import type { DrawingSet } from "./drawings.ts";
 
-import { formatCapacity, formatFabric, formatRange, shownFabrics } from "./format.ts";
+import { formatCapacity, formatFabric, formatRange, shownBase, shownFabrics } from "./format.ts";
 import {
   bagReferences,
   CLASS_NAMES,
@@ -154,11 +154,17 @@ export function SiteLayout(props: {
   );
 }
 
-/** A build's fabric as the listing names it: its listed styles ("ULTRA 400X"), else its fabric class ("UHMWPE"). */
-const buildFabric = (build: PublicModel["builds"][number]): string =>
-  (build.shellFabrics.length > 0 ? shownFabrics(build) : [formatFabric(build.fabric), ...shownFabrics(build)]).join(
-    " · ",
-  );
+/**
+ * A build's fabric as the Versions table names it: its listed styles ("ULTRA 400X"), else its fabric class ("UHMWPE"),
+ * then any base fabric ("X-Pac X42 base").
+ */
+const buildFabric = (build: PublicModel["builds"][number]): string => {
+  const base = shownBase(build);
+  return [
+    ...(build.shellFabrics.length > 0 ? shownFabrics(build) : [formatFabric(build.fabric), ...shownFabrics(build)]),
+    ...(base ? [`${base} base`] : []),
+  ].join(" · ");
+};
 
 export function Chart(props: {
   preset?: import("./routes.ts").TypeGroup["chart"] | undefined;
