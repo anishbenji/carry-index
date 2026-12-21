@@ -1,0 +1,26 @@
+import { z } from "zod";
+
+const index = z.int().nonnegative();
+const point = z.tuple([z.number().positive(), z.int().positive(), index.max(5), z.string().min(1)]);
+const model = z.tuple([
+  z.string().regex(/^[a-z0-9-]+$/),
+  z.string().min(1),
+  z.string().min(1),
+  index.max(2),
+  z.array(point).min(1),
+]);
+// Positions are integer tenths of an SVG unit. The optional segment runs from the bag to the name.
+const label = z.tuple([
+  index,
+  z.int(),
+  z.int(),
+  z.enum(["left", "right", "center"]),
+  z.boolean(),
+  z.tuple([z.int(), z.int(), z.int(), z.int()]).nullable(),
+]);
+export const weightChartSchema = z.strictObject({
+  models: z.array(model).min(1),
+  phone: z.array(label),
+  wide: z.array(label),
+});
+export type WeightChart = z.infer<typeof weightChartSchema>;

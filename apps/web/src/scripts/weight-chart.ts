@@ -1,0 +1,174 @@
+import type { WeightChart } from "@cj/schema";
+import type { Labels } from "../weight/draw.ts";
+import { clamp, draw, esc, fabrics, light, night, records } from "../weight/draw.ts";
+import type { ScreenBag } from "../weight/place.ts";
+import { verifiedText } from "./verified-asset.ts";
+
+export interface Plot extends HTMLElement {
+  match?: [Set<string> | null, string];
+  refresh?: () => void;
+  clear?: () => void;
+}
+
+async function load(root: Plot) {
+  const { json: url, integrity } = root.dataset;
+  if (!url || !integrity) return;
+  // The seal validates the schema. Integrity binds the response to those exact bytes.
+  const data: WeightChart = JSON.parse(await verifiedText({ url, integrity }, AbortSignal.timeout(12000)));
+  const bags = records(data.models);
+  const canvas = document.createElement("canvas").getContext("2d");
+  if (!canvas) return;
+  await document.fonts.ready;
+  canvas.font = "700 12px Archivo,system-ui,sans-serif";
+  const ui = document.createElement("div");
+  ui.innerHTML =
+    '<b></b> <button hidden>Clear filters</button><br><select aria-label="Find a bag"></select><output aria-live="polite"></output><svg role="img" aria-label="Weight against volume. Choose a bag above for its fabrics and weights." font-size="12" font-weight="650"></svg><strong hidden></strong>';
+  const svg = ui.querySelector("svg"),
+    pick = ui.querySelector("select"),
+    out = ui.querySelector("output"),
+    tip = ui.querySelector("strong"),
+    clear = ui.querySelector("button"),
+    title = ui.querySelector("b");
+  if (!svg || !pick || !out || !tip || !clear || !title) return;
+  const picture = root.querySelector("picture");
+  picture?.after(ui);
+  let chosen = -1,
+    hover = -1,
+    serial = 0,
+    screen: ScreenBag[] = [],
+    anchor: Element | null = null;
+  const cache = new Map<string, Labels>([
+    ["358:1000:false", data.phone],
+    ["1082:1120:false", data.wide],
+  ]);
+  const position = () => {
+    tip.hidden = true;
+    if (!anchor?.isConnected) return;
+    const r = anchor.getBoundingClientRect(),
+      s = svg.getBoundingClientRect();
+    const bottom = Math.min(s.bottom - 35, innerWidth <= 760 ? out.getBoundingClientRect().top : innerHeight);
+    const top = Math.max(s.top + 25, 0),
+      x = r.x + r.width / 2;
+    if (
+      r.top < top ||
+      r.bottom > bottom ||
+      [r.top + 1, r.bottom - 1].some((y) => document.elementFromPoint(x, y)?.closest("svg") !== svg)
+    )
+      return;
+    tip.hidden = false;
+    tip.style.left = `${clamp(r.x + 16, s.left, Math.min(innerWidth, s.right) - tip.offsetWidth - 4)}px`;
+    let y = r.top - tip.offsetHeight - 4;
+    if (y < top || document.elementFromPoint(x, y)?.closest("svg") !== svg) y = r.bottom + 4;
+    tip.style.top = `${clamp(y, top, bottom - tip.offsetHeight)}px`;
+  };
+  const imperial = () => document.documentElement.dataset.units === "imperial";
+  const highlight = (i: number) => {
+    hover = i;
+    const id = i < 0 ? chosen : i,
+      b = bags[id],
+      g = svg.querySelector(`[data-i="${id}"]`);
+    svg.querySelector(".hot")?.classList.remove("hot");
+    svg.classList.toggle("active", !!g);
+    if (g) {
+      g.classList.add("hot");
+      g.parentNode?.appendChild(g);
+    }
+    anchor = g && !g.querySelector("text") ? g.lastElementChild : null;
+    tip.textContent = b?.shortName ?? "";
+    out.classList.toggle("pinned", !!b);
+    out.textContent = b
+      ? `${b.fullName} · ${b.minL} L · ${b.builds.map((d) => `${fabrics[d.fabricIdx]} ${imperial() ? d.imperial : `${d.grams} g`}`).join(" / ")}`
+      : "Choose a bag to see its fabrics and weights. Tap again to cycle through nearby bags.";
+    position();
+  };
+  const select = (i: number) => {
+    chosen = i;
+    pick.value = String(i);
+    highlight(-1);
+  };
+  pick.onchange = () => select(+pick.value);
+  clear.onclick = () => {
+    root.clear?.();
+    pick.focus({ preventScroll: true });
+  };
+  const render = async () => {
+    const n = ++serial,
+      w = svg.clientWidth,
+      h = svg.clientHeight;
+    if (w <= 60 || !h) return;
+    const dark = getComputedStyle(root).getPropertyValue("--s").trim() === "#111922";
+    const [active] = root.match ?? [];
+    const key = `${w}:${h}:${imperial()}`;
+    const result = await draw(
+      bags,
+      w,
+      h,
+      active ?? null,
+      imperial(),
+      dark,
+      (t) => canvas.measureText(t).width,
+      () => new Promise((resolve) => setTimeout(resolve, 0)),
+      active ? undefined : cache.get(key),
+    );
+    if (n !== serial) return;
+    if (!active) cache.set(key, result.packed);
+    screen = result.screen;
+    svg.innerHTML = result.markup;
+    picture?.remove();
+    root.querySelectorAll<HTMLElement>("small span").forEach((e, i) => {
+      e.style.color = (dark ? night : light)[i] ?? "";
+    });
+    highlight(hover);
+  };
+  root.refresh = () => {
+    const [active, text] = root.match ?? [];
+    const options = bags
+      .filter((b) => !active || active.has(b.slug))
+      .sort((a, b) => a.fullName.localeCompare(b.fullName));
+    pick.innerHTML = `<option value="-1">Find a bag (${options.length})</option>${options.map((b) => `<option value="${b.idx}">${esc(b.fullName)}</option>`).join("")}`;
+    title.textContent = `${text || "All bags"} · ${options.length} of ${bags.length}`;
+    clear.hidden = !active;
+    select(options.some((b) => b.idx === chosen) ? chosen : -1);
+    void render();
+  };
+  const target = (e: MouseEvent) => Number((e.target as Element).closest<SVGGElement>("[data-i]")?.dataset.i ?? -1);
+  svg.onpointermove = (e) => {
+    if (!e.buttons && e.pointerType === "mouse" && target(e) !== hover) highlight(target(e));
+  };
+  svg.onpointerleave = () => highlight(-1);
+  let last: MouseEvent | undefined;
+  svg.onclick = (e) => {
+    const el = e.target as Element;
+    if (el.closest("[data-i] text,.leader")) return select(target(e));
+    const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(svg.getScreenCTM()?.inverse());
+    // Prefer a dot's centre over a range behind it, regardless of SVG paint order.
+    const near = screen
+      .filter((s) => s.active)
+      .map((s) => ({
+        id: s.bag.idx,
+        d: Math.min(
+          ...s.dots.map((d) => Math.hypot(d.x - p.x, d.y - p.y)),
+          s.hasRange ? 2 + Math.hypot(s.x - p.x, clamp(p.y, s.yTop, s.yBot) - p.y) : Infinity,
+        ),
+      }))
+      .filter((a) => a.d < 11)
+      .sort((a, b) => a.d - b.d);
+    const repeat = last && Math.hypot(e.clientX - last.clientX, e.clientY - last.clientY) < 3;
+    last = e;
+    const index = repeat ? near.findIndex((a) => a.id === chosen) : -1;
+    select(near[index + 1]?.id ?? near[0]?.id ?? target(e));
+  };
+  root.refresh();
+  window.addEventListener("scroll", position, true);
+  new ResizeObserver(render).observe(svg);
+  new MutationObserver(render).observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ["data-theme", "data-units"],
+  });
+  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", render);
+}
+const root = document.querySelector<Plot>("#vplot");
+if (root)
+  void load(root)
+    .catch(() => load(root))
+    .catch(() => {});

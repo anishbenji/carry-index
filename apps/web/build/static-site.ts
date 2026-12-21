@@ -29,6 +29,7 @@ import {
   sheetsDir,
   withJournalRules,
 } from "./site.ts";
+import { weightAssets } from "./weight-chart.ts";
 
 export interface StaticSiteOptions {
   /** The Vite root, `apps/web`. */
@@ -249,6 +250,7 @@ export function staticSite(options: StaticSiteOptions): Plugin {
   let headers = "";
   let published: string[] = [];
   let fit: ReturnType<typeof fitAssets> | undefined;
+  let plot: Awaited<ReturnType<typeof weightAssets>> | undefined;
   let exportPath = "";
   let servedSheets = "";
   return {
@@ -336,6 +338,12 @@ export function staticSite(options: StaticSiteOptions): Plugin {
       // Only a build with a list that needs it makes the large list's script, so no other build ships or changes a file.
       if (options.allowedScripts?.includes("bags") && catalogue.models.filter(isBackpack).length > CARDS_IN_HTML)
         this.emitFile({ type: "chunk", id: resolve(scriptsDir, "large-list.ts"), name: "large-list" });
+      const backpacks = catalogue.models.filter(isBackpack);
+      if (options.allowedScripts?.includes("bags") && backpacks.length > CARDS_IN_HTML) {
+        this.emitFile({ type: "chunk", id: resolve(scriptsDir, "weight-chart.ts"), name: "weight-chart" });
+        plot = await weightAssets(backpacks);
+        this.addWatchFile(resolve(options.root, "src/weight/plot.css"));
+      }
       const loaded = await loadRenderer(options.root);
       render = loaded.render;
       for (const file of [...loaded.files, options.headers, ...siteData.files]) this.addWatchFile(file);
@@ -401,6 +409,7 @@ export function staticSite(options: StaticSiteOptions): Plugin {
         allowed.add("listing-controls");
       }
       if (allowed.has("bags")) allowed.add("large-list");
+      if (plot) allowed.add("weight-chart");
       const keptScripts = new Map<string, number>();
       const scriptFiles = new Map<string, string>();
       const fonts: string[] = [];
@@ -557,9 +566,17 @@ export function staticSite(options: StaticSiteOptions): Plugin {
         if (ownSheet)
           largeListCss = sheet(
             onBackpacks,
-            chartRules(onBackpacks, [[largeUhmwpe ? onUhmwpe : [], ".uc"]]),
+            chartRules(plot ? [] : onBackpacks, [[largeUhmwpe ? onUhmwpe : [], ".uc"]]) +
+              (plot ? readFileSync(resolve(options.root, "src/weight/plot.css"), "utf8") : ""),
             laterCss(onBackpacks.length),
           );
+      }
+      const script = scriptFiles.get("weight-chart");
+      if (plot && script) {
+        for (const [fileName, source] of plot.files) this.emitFile({ type: "asset", fileName, source });
+        for (const { page } of pages)
+          if (page.kind === "backpacks" && !page.group && !page.uhmwpe && !page.fallback)
+            page.plot = { ...plot.frame, script: `/${script}` };
       }
       const renderPage = render;
       const sections = pages.flatMap(({ page }) =>
