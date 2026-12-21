@@ -510,6 +510,14 @@ describe("compactDrawing", () => {
     expect([...COMPACTED_TODAY].filter((code) => !Object.values(DRAWINGS).includes(code))).toEqual([]);
   });
 
+  // `gridDrawing` leaves a fractional frame off the grid, and only the slow browser comparison sees what that costs.
+  it("has a whole-number frame on every committed drawing", () => {
+    const fractional = committedSketches().filter(
+      (file) => !viewBoxOf(readFileSync(`${REPO}${file}`, "utf8")).every(Number.isInteger),
+    );
+    expect(fractional).toEqual([]);
+  });
+
   it("rewrites only the d attribute of the path elements the tokenizer finds, never text elsewhere", () => {
     const d = "M1.0,1.0 2.0,2.0Z";
     expect(compactDrawing(`<svg viewBox="0 0 1 1"><title>d="${d}"</title><path d="${d}"/></svg>`)).toBe(
