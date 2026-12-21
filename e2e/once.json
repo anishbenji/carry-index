@@ -1,7 +1,7 @@
 [
   {
     "file": "bag-four-views.spec.ts",
-    "title": "every desktop bag page stacks its four drawings with no switch, and the panel ends at its bar",
+    "title": "every desktop bag page stacks its declared drawings with no switch, and the panel ends at its bar",
     "tag": "once",
     "reason": "Sets 900 and 1280 px desktop widths explicitly; dark changes colour only.",
     "proof": "Expected: hide one desktop view or add padding below .fig-cap -> fails desktop-light."
