@@ -14,6 +14,7 @@ import {
 } from "../../../tools/drawings/optimise.ts";
 import { optimiseSet, readSketch, SERVED_VIEWS, setArguments, sketchName } from "../../../tools/drawings/sketches.ts";
 import { compactDrawing, viewBoxOf } from "../build/drawings.ts";
+import { BODY_CENTRES } from "../src/drawings.ts";
 
 const REPO = new URL("../../../", import.meta.url).pathname;
 
@@ -242,6 +243,22 @@ describe("optimiseSet", () => {
   const contents = () =>
     Object.fromEntries(readdirSync(out).map((name) => [name, readFileSync(join(out, name), "utf8")]));
   const optimised = simplifyDrawing(view, 0.3);
+
+  it("imports just three views only for an explicitly absent side", () => {
+    const side = sketchName("abc", "side");
+    rmSync(join(folder, side));
+    rmSync(join(out, side));
+    expect(() => optimiseSet("abc", folder, out, () => 10000)).toThrow(/sketch-side/);
+    Object.assign(BODY_CENTRES, { abc: { front: [50, 100], side: null, back: [50, 100] } });
+    try {
+      expect(optimiseSet("abc", folder, out, () => 10000).fits).toBe(true);
+      expect(new Set(readdirSync(out))).toEqual(new Set(VIEWS.filter((name) => name !== side)));
+      writeFileSync(join(folder, side), view);
+      expect(() => optimiseSet("abc", folder, out, () => 10000)).toThrow(/conflicts/);
+    } finally {
+      Reflect.deleteProperty(BODY_CENTRES, "abc");
+    }
+  });
 
   it("refuses a set with both open and packed drawings before writing", () => {
     const before = contents();

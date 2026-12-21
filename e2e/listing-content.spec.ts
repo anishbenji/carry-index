@@ -155,7 +155,7 @@ test("every approved listing view loads in order on scroll and bag drawings load
     ) ?? [];
   if (!slug || !code) throw new Error("Expected a bag with a dimensioned back drawing");
   await page.goto(`/bags/${slug}`);
-  const sideSrc = SETS[slug]?.side.src ?? "";
+  const sideSrc = SETS[slug]?.side?.src ?? "";
   const side = page.locator(`img[src="${sideSrc}"]`);
   await side.scrollIntoViewIfNeeded();
   await expect.poll(() => fetched.has(sideSrc)).toBe(true);

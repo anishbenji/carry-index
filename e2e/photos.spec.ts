@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
-import { BODY_BOXES, DRAWINGS } from "../apps/web/src/drawings.ts";
+import { BODY_BOXES, BODY_CENTRES, DRAWINGS } from "../apps/web/src/drawings.ts";
 import { curlyQuotes } from "../apps/web/src/markdown.ts";
 import { approvedViews, exportedModels } from "./drawing-catalogue.ts";
 import { drawingPaint, paintedPixel } from "./drawing-paint.ts";
@@ -257,8 +257,8 @@ for (const widths of [[320, 360, 380], [390, 430], [1280]]) {
     test.setTimeout(120_000);
     const models = exportedModels();
     for (const [slug, code] of Object.entries(DRAWINGS)) {
-      // A back view with no box is drawn at the side view's size, so its body's base is taken to stand where the side's does.
-      const body = BODY_BOXES[code]?.back ?? BODY_BOXES[code]?.side;
+      const noSide = BODY_CENTRES[code]?.side === null;
+      const body = BODY_BOXES[code]?.back ?? BODY_BOXES[code]?.[noSide ? "front" : "side"];
       if (!body) throw Error(`${slug}: no body box`);
       const unscaled = models
         .find((model) => model.slug === slug)
@@ -338,8 +338,8 @@ for (const widths of [[320, 360, 380], [390, 430], [1280]]) {
           expect(heights[1], context).toBe(heights[0]);
           expect(captions[1], context).toBe(captions[0]);
         }
-        expect(scales, context).toHaveLength(4);
-        const measured = scales.slice(0, 3);
+        expect(scales, context).toHaveLength(noSide ? 3 : 4);
+        const measured = scales.slice(0, -1);
         expect(Math.max(...measured) / Math.min(...measured) - 1, context).toBeLessThan(0.015);
         if (!wide) {
           // The two-row ¾ stands as tall as the back to its width line, or as its share of the row allows.
@@ -439,7 +439,7 @@ test("viewer drawings ignore page alignment nudges", { tag: "@light" }, async ({
 });
 
 test("every live bag captions drawings by view without repeating its name", { tag: "@once" }, async ({ page }) => {
-  for (const slug of Object.keys(DRAWINGS)) {
+  for (const [slug, code] of Object.entries(DRAWINGS)) {
     await gotoReady(page, `/bags/${slug}`);
     const name = (await page.locator("h1").textContent())?.trim();
     if (!name) throw new Error("Missing bag name");
@@ -471,7 +471,7 @@ test("every live bag captions drawings by view without repeating its name", { ta
     await opening.click();
     await page.getByRole("dialog").waitFor();
     const captions = await page.locator(".viewer figcaption").allTextContents();
-    const expected = ["Front", "Side", "Back", "¾"];
+    const expected = BODY_CENTRES[code]?.side === null ? ["Front", "Back", "¾"] : ["Front", "Side", "Back", "¾"];
     if (model?.drawings.some((d) => d.view === "packed")) expected.push("Packed");
     const label = model?.drawings.find((d) => d.view === "open")?.label;
     if (label) expected.push(label);
