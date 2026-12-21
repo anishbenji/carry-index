@@ -40,7 +40,7 @@ model:
   photos: []
   reviews:
   - source: pack-hacker-civic-access-pouch-0-5l
-    covers: Standard nylon build, tested as a maker-supplied pre-production sample. The pouch opens into a handy desk tray,
+    covers: Standard nylon version, tested as a maker-supplied pre-production sample. The pouch opens into a handy desk tray,
       but it cannot take wide items and has no dedicated grab handle.
     used_for: []
   pitch:
@@ -135,7 +135,7 @@ variants:
       source: evergoods-civic-access-pouch-0-5l
       read: '2026-12-21'
       quote: 'Exterior: #8RC with DWR finish'
-    - words: 'Internal zippers: #5RC'
+    - words: 'Internal zips: #5RC'
       basis: page
       source: evergoods-civic-access-pouch-0-5l
       read: '2026-12-21'
@@ -234,7 +234,7 @@ variants:
       source: evergoods-civic-access-pouch-0-5l-waxed-canvas
       read: '2026-12-21'
       quote: 'Chain: YKK #8RC and #5RC with DWR finish'
-    - words: Full-grain leather zipper pulls
+    - words: Full-grain leather zip pulls
       basis: page
       source: evergoods-civic-access-pouch-0-5l-waxed-canvas
       read: '2026-12-21'

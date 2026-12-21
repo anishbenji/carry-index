@@ -40,7 +40,7 @@ model:
   photos: []
   reviews:
   - source: pack-hacker-civic-access-pouch-2l
-    covers: Standard nylon build. It stands open on a desk and its adjustable divider makes the compartments flexible. The
+    covers: Standard nylon version. It stands open on a desk and its adjustable divider makes the compartments flexible. The
       stiff shell is harder to fit into an already full bag.
     used_for: []
   pitch:
@@ -219,17 +219,17 @@ variants:
     laptop_access: null
     laptop_fits: null
     zips:
-    - words: 'Exterior zipper: #8RC with DWR finish'
+    - words: 'Exterior zip: #8RC with DWR finish'
       basis: page
       source: evergoods-civic-access-pouch-2l-x-pac
       read: '2026-12-21'
       quote: 'Exterior zipper: #8RC with DWR finish'
-    - words: 'Internal zippers: #5RC'
+    - words: 'Internal zips: #5RC'
       basis: page
       source: evergoods-civic-access-pouch-2l-x-pac
       read: '2026-12-21'
       quote: 'Internal zippers: #5RC'
-    - words: PU-coated YKK zippers
+    - words: PU-coated YKK zips
       basis: page
       source: evergoods-civic-access-pouch-2l-x-pac
       read: '2026-12-21'
@@ -325,7 +325,7 @@ variants:
       source: evergoods-civic-access-pouch-2l-waxed-canvas
       read: '2026-12-21'
       quote: 'Chain: YKK #8RC and #5RC with DWR finish'
-    - words: Full-grain leather zipper pulls
+    - words: Full-grain leather zip pulls
       basis: page
       source: evergoods-civic-access-pouch-2l-waxed-canvas
       read: '2026-12-21'
