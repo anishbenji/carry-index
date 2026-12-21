@@ -9,7 +9,7 @@ step, no Solid start mode, the stylesheet inlined (ADR-0018), one CSP hash set f
 
 | Route | File in `apps/web/dist/client` | Shows |
 | --- | --- | --- |
-| `/` | `index.html` | The home page. Under the sub-title, the totals that `/backpacks`, `/slings` and `/bags` show beside their filters, each a link to its page; `build/site.ts` counts each from the list that page is built from, and a test compares the built pages |
+| `/` | `index.html` | The home page. Under the sub-title, the totals that `/backpacks`, `/slings`, `/pouches` (from the build that first publishes it) and `/bags` show beside their filters, each a link to its page; `build/site.ts` counts each from the list that page is built from, and a test compares the built pages |
 | `/bags` | `bags.html` | Every bag by type then maker, each with its volume, weight and versions (`src/BagsPage.tsx`, ADR-0056). Past 30,000 B its rows drop the weight. While it lists the same versions as `/backpacks/uhmwpe`, its canonical link names that page and the sitemap leaves it out |
 | `/backpacks` | `backpacks.html` | All backpack models and versions, with ranges, filters, cards, a weight and volume chart, fabric families, a comparison table and links to their makers |
 | `/backpacks/uhmwpe` | `backpacks/uhmwpe.html` | The first filter page (ADR-0056): `/backpacks` with only the bags and versions its `?fabric=uhmwpe` link shows (`filterModels` in `src/directory.ts`), and an introduction to UHMWPE fabrics. The main address in search of every listing that shows the same bags and versions (`mainListings`): the others name it as canonical and stay out of the sitemap |
