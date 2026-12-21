@@ -36,7 +36,7 @@ function lines({ centres, sizes }: { centres: typeof CENTRES; sizes: typeof SIZE
       const height = draw?.querySelector(".dh");
       const heights = [...(draw?.querySelectorAll(".dh") ?? [])].map((el) => el.getBoundingClientRect().height);
       const line = rule.querySelector(":scope span svg")?.getBoundingClientRect();
-      const text = rule.querySelector('[data-unit="mm"]');
+      const text = rule.querySelector('[data-i$="in"]');
       if (!draw || !view || !image || !height || !line || !text) throw Error("Incomplete drawing");
       const name = /-sketch-(\w+)\.svg\?v=[0-9a-f]{6}$/.exec(image.getAttribute("src") ?? "")?.[1] ?? "";
       const slug = rule.closest("[data-model]")?.getAttribute("data-model") ?? location.pathname.split("/").pop() ?? "";
@@ -53,7 +53,7 @@ function lines({ centres, sizes }: { centres: typeof CENTRES; sizes: typeof SIZE
         .flatMap((el) => {
           const words = document.createRange();
           words.selectNodeContents(el);
-          const value = el.querySelector('[data-unit="mm"]');
+          const value = el.querySelector('[data-i$="in"]');
           if (value?.parentElement) {
             words.selectNodeContents(value.parentElement);
             words.setStartBefore(value);
@@ -65,7 +65,7 @@ function lines({ centres, sizes }: { centres: typeof CENTRES; sizes: typeof SIZE
       return {
         slug,
         view: name,
-        heightText: height.querySelector('[data-unit="mm"]')?.textContent,
+        heightText: height.querySelector('[data-i$="in"]')?.textContent,
         lengthText: text.textContent,
         length: line.width - length * scale,
         centre: line.left + line.width / 2 - (box.left + box.width * (centres[slug]?.[name] ?? Number.NaN)),

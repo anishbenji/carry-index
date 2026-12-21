@@ -3244,3 +3244,72 @@ rework-gear-toshi-sling-6l-v2-840d-black:
   publisher: Rework Gear
   archived: null
   last_ok: '2026-12-20'
+fyro-citta-sling:
+  url: https://fyro.co/products/fyro-citta-sling
+  kind: maker-page
+  publisher: Fyro
+  archived: null
+  last_ok: '2026-12-20'
+fyro-citta-sling-options:
+  url: https://fyro.co/products/fyro-citta-sling.js
+  kind: maker-page
+  publisher: Fyro
+  archived: null
+  last_ok: '2026-12-20'
+aer-sling-bag-3:
+  url: https://aersf.com/products/sling-bag-3
+  kind: maker-page
+  publisher: Aer
+  archived: null
+  last_ok: '2026-12-20'
+aer-sling-bag-3-options:
+  url: https://aersf.com/products/sling-bag-3.js
+  kind: maker-page
+  publisher: Aer
+  archived: null
+  last_ok: '2026-12-20'
+almond-oak-25l-v1:
+  url: https://www.almondoak.com/products/travelbag-v1
+  kind: maker-page
+  publisher: Almond Oak
+  archived: null
+  last_ok: '2026-12-20'
+almond-oak-25l-v1-shop-2025:
+  url: https://web.archive.org/web/20250806031120/https://almondoak.com/products/travelbag
+  kind: maker-page
+  publisher: Almond Oak
+  archived: null
+  last_ok: '2026-12-20'
+moment-everything-sling-4l:
+  url: https://www.shopmoment.com/products/moment-everything-sling-4l
+  kind: maker-page
+  publisher: Moment
+  archived: null
+  last_ok: '2026-12-20'
+moment-everything-sling-4l-options:
+  url: https://www.shopmoment.com/products/moment-everything-sling-4l.js
+  kind: maker-page
+  publisher: Moment
+  archived: null
+  last_ok: '2026-12-20'
+matador-edx-ultra-shop-2025:
+  url: https://web.archive.org/web/20251005131052/https://www.matadorequipment.com/products/matador-x-carryology-edx-ultra-backpack
+  kind: maker-page
+  publisher: Matador
+  title: Matador® x Carryology EDX Ultra™ Backpack
+  archived: null
+  last_ok: '2026-12-21'
+matador-edx-shop-2023:
+  url: https://web.archive.org/web/20230701190039/https://matadorup.com/products/edx-backpack
+  kind: maker-page
+  publisher: Matador
+  title: Matador® x Carryology EDX™ Backpack
+  archived: null
+  last_ok: '2026-12-21'
+matador-edx-lite-shop-2025:
+  url: https://web.archive.org/web/20251005125300/https://www.matadorequipment.com/products/matador-x-carryology-edx-lite
+  kind: maker-page
+  publisher: Matador
+  title: Matador® x Carryology EDX™ Lite Backpack
+  archived: null
+  last_ok: '2026-12-21'

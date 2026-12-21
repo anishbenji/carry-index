@@ -149,7 +149,7 @@ test("filtering a tied gram weight updates its imperial note, suffix and range d
   await expect(note).toHaveCount(0);
   await expect(suffix).toHaveCount(0);
   await expect(dash).toHaveCount(0);
-  await expect(row.locator("td:nth-child(4) [data-unit]")).toHaveText("1.15 lb");
+  await expect(row.locator("td:nth-child(4) [data-i]")).toHaveText("1.15 lb");
   await page.getByRole("button", { name: "Reset filters" }).click();
   await expect(note).toHaveText("(520 g each)");
   await expect(suffix).toHaveText("lb");
@@ -161,7 +161,7 @@ test("filtering a tied gram weight updates its imperial note, suffix and range d
     ["fold", "1.13"],
   ]) {
     const weight = page.locator(`tr[data-model="${slug}"] td:nth-child(4)`);
-    await expect(weight.locator("[data-unit]")).toHaveText(`${pounds} lb`);
+    await expect(weight.locator("[data-i]")).toHaveText(`${pounds} lb`);
     await expect(weight.locator(".deciding-grams")).toHaveText("(520 g each)");
   }
 });

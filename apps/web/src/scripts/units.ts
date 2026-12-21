@@ -1,12 +1,12 @@
 /**
- * Pure unit conversion and formatting for `<span data-unit="g|mm|gpl">` measurements, run when the
+ * Pure unit conversion and formatting for `<span data-i>` measurements, run when the
  * pages are built: each span carries its imperial text in `data-i`, and the boot snippet and controls script only
  * swap the text (docs/units.md). Rule 1 (a maker's own imperial figure, shown as printed) and rule 2 (ours, marked
  * converted) need the publish export's `imperialWeight` and `dimensionsInches`; `formatImperial` converts a metric
  * figure where there is no imperial one (a range, a difference between builds, grams per litre).
  *
  * Volume is never converted: it reads in litres in both unit systems (docs/units.md, rule 5; ADR-0052), so a volume
- * span carries no `data-unit` and there is no `l` unit here.
+ * span carries no `data-i` and there is no `l` unit here.
  *
  * Exact international conversion factors:
  * - 1 lb = 453.59237 g (exact avoirdupois pound)
@@ -29,7 +29,7 @@ export const GRAMS_PER_POUND = 453.59237;
 export const GRAMS_PER_OUNCE = 28.349523125;
 export const MM_PER_INCH = 25.4;
 
-/** Parses a `data-unit` attribute, returning `null` for anything outside `"g" | "mm" | "gpl"`. */
+/** Parses a measurement unit, returning `null` for anything outside `"g" | "mm" | "gpl"`. */
 export function parseUnit(raw: string | null | undefined): MeasureUnit | null {
   return raw === "g" || raw === "mm" || raw === "gpl" ? raw : null;
 }

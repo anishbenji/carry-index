@@ -2154,6 +2154,7 @@ const approved: Record<string, { versions: string[]; comparison?: string }> = {
   "aer/aer-day-sling-4-max": {
     versions: ["aer-day-sling-4-max-cordura-1680d", "aer-day-sling-4-max-ultra-400x", "aer-day-sling-4-max-x-pac-vx42"],
   },
+  "aer/aer-sling-bag-3": { versions: ["aer-sling-bag-3-1680d"] },
   "aer/aer-travel-pack-4-28l": {
     versions: ["travel-pack-4-28l", "travel-pack-4-ultra-28l", "travel-pack-4-x-pac-28l"],
   },
@@ -2235,15 +2236,19 @@ const approved: Record<string, { versions: string[]; comparison?: string }> = {
     ],
   },
   "mokobara/mokobara-briefcase": { versions: ["mokobara-briefcase-nylon"] },
+  "moment/moment-everything-sling-4l": { versions: ["moment-everything-sling-4l-urban-ripstop"] },
   "tomtoc/tomtoc-explorer-t21-s": {
     versions: ["tomtoc-explorer-t21-s-recycled-polyester", "tomtoc-explorer-t21-s-x-pac"],
   },
   "fyro/fyro-levo-36l": { versions: ["fyro-levo-36l-carbonlite-330d-kodra"] },
+  "fyro/fyro-citta-sling-1l": { versions: ["fyro-citta-sling-1l-carbonlite-330d"] },
+  "fyro/fyro-citta-sling-3l": { versions: ["fyro-citta-sling-3l-carbonlite-330d"] },
   "pioneer-carry/pioneer-carry-panda-pack": { versions: ["pioneer-carry-panda-pack-mandarin-840"] },
   "boundary-supply/boundary-supply-errant-pro-x-pac-30l": {
     versions: ["boundary-supply-errant-pro-x-pac-30l-x-pac-vx07-ripstop"],
   },
   "almond-oak/almond-oak-25l-v2": { versions: ["almond-oak-25l-v2-nylon-420d-recycled"] },
+  "almond-oak/almond-oak-25l-v1": { versions: ["almond-oak-25l-v1-nylon-280d"] },
   "matador/matador-24l-adventure-pack": { versions: ["matador-24l-adventure-pack-nylon-420d-recycled"] },
   "rework-gear/rework-toshi-pack-25l-v2": {
     versions: ["rework-toshi-pack-25l-v2-nylon-840d", "rework-toshi-pack-25l-v2-x-pac-x21"],

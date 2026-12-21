@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import type { Page } from "@playwright/test";
 import { loadRenderer } from "../apps/web/build/static-site.ts";
@@ -38,6 +39,11 @@ export function comparisonModels(): typeof CATALOGUE.models {
   ];
 }
 
+// Synthetic short lists include an inline table even when their host has numbered cards and no table.
+export function inlineTableSheet(): string {
+  return readFileSync(new URL("../apps/web/dist/client.sheets/listing.css", import.meta.url), "utf8");
+}
+
 export async function comparisonFixture(
   page: Page,
   path: string,
@@ -49,7 +55,9 @@ export async function comparisonFixture(
   const body = render({ kind: "backpacks", ...props, uhmwpe: path !== "/backpacks" });
   await page.route(`**${path}*`, async (route) => {
     const response = await route.fetch();
-    const html = (await response.text()).replace(/<body>[\s\S]*?(?=<template>|<\/body>)/, () => `<body>${body}`);
+    const html = (await response.text())
+      .replace(/<style>[\s\S]*?<\/style>/, () => `<style>${inlineTableSheet()}</style>`)
+      .replace(/<body>[\s\S]*?(?=<template>|<\/body>)/, () => `<body>${body}`);
     await route.fulfill({ response, body: html });
   });
 }

@@ -417,7 +417,7 @@ ultragrid:
     - uhmwpe_role
     - uhmwpe_content
 ecopak-eplx840:
-  name: EcoPak EPLX840
+  name: ECOPAK EPLX840
   maker: Challenge Sailcloth
   family: ECOPAK
   fibre: recycled polyester
@@ -897,6 +897,24 @@ polyester-840d-recycled:
       fields:
         - name
         - uhmwpe_role
+mindful-microfibre:
+  name: Mindful Microfibre
+  maker: Scarters
+  family: microfibre
+  uhmwpe_role: none
+  uhmwpe_content:
+    published: false
+  in_uhmwpe_section:
+    decision: not-applicable
+  note: Scarters names it beside Everlast Nylon on the Terminal Backpack T2. The listing does not say which panels use it; read from the maker photos, it appears on the lower front pocket faces and lower sides. The fibre is not given.
+  checks:
+    - date: '2026-12-21'
+      source: scarters-terminal-backpack-t2-sand
+      basis: page
+      method: Maker listing. The fibre and mill are not given. The listing does not mention UHMWPE, so uhmwpe_role none is our inference.
+      fields:
+        - name
+        - uhmwpe_role
 everlast-nylon:
   name: Everlast Nylon
   maker: Scarters
@@ -1012,6 +1030,35 @@ robic-400:
     basis: page
     method: Published fabric specification
     fields: [name_as_written]
+robic-70d-ultra-ripstop:
+  name: 70D Robic
+  maker: Hyosung
+  family: nylon
+  fibre: nylon with a UHMWPE ripstop grid
+  construction: 70D Robic nylon with a UHMWPE-reinforced ripstop
+  uhmwpe_role: grid-only
+  uhmwpe_content:
+    published: false
+    statement: The 70D Robic nylon uses UHMWPE only as ripstop reinforcement. Carryology gives no fibre percentage.
+    source: https://www.carryology.com/projects/exclusive-release-matador-x-carryology-edx-lite/
+  in_uhmwpe_section:
+    decision: not-applicable
+    reasons: 'Used here only as a second fabric beside X-Pac VX07. As a shell it would meet the disqualifier: the UHMWPE is only a ripstop reinforcement in a nylon weave.'
+    decided: '2026-12-21'
+  checks:
+  - date: '2026-12-21'
+    source: carryology-collaboration-par-exclusive-release-matador-x-carryology-edx-l
+    basis: page
+    method: Collaboration partner's release page, as recorded on the EDX Lite build
+    fields:
+    - name_as_written
+    - uhmwpe_role
+    - uhmwpe_content
+  - date: '2026-12-21'
+    source: hyosung-robic
+    basis: page
+    method: Hyosung's Robic specification, for the Robic yarn; the release does not name the weaving mill
+    fields: [name_as_written]
 robic-330d:
   name: 330D ROBIC
   maker: Hyosung
@@ -1065,6 +1112,34 @@ nylon-840d:
   checks:
   - date: '2026-12-20'
     source: rework-gear-toshi-pack-20l-v2
+    basis: page
+    method: Maker's product page
+    fields: [name_as_written]
+nylon-280d-pu:
+  name: 280D PU-coated nylon
+  maker: Mill not stated
+  family: nylon
+  fibre: nylon
+  uhmwpe_role: none
+  uhmwpe_content: *id001
+  in_uhmwpe_section: *id002
+  checks:
+  - date: '2026-12-20'
+    source: almond-oak-25l-v1
+    basis: page
+    method: Maker's product page
+    fields: [name_as_written]
+urban-ripstop-420d:
+  name: Urban Ripstop 420D nylon
+  maker: Moment brand; mill not stated
+  family: nylon
+  fibre: nylon
+  uhmwpe_role: none
+  uhmwpe_content: *id001
+  in_uhmwpe_section: *id002
+  checks:
+  - date: '2026-12-20'
+    source: moment-everything-sling-4l
     basis: page
     method: Maker's product page
     fields: [name_as_written]

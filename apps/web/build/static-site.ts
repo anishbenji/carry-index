@@ -558,6 +558,7 @@ export function staticSite(options: StaticSiteOptions): Plugin {
         ...(homeSheet?.type === "asset" ? { homeCss: text(homeSheet.source) } : {}),
         ...(listingCss === undefined ? {} : { listingCss }),
         ...(largeListCss === undefined ? {} : { largeListCss }),
+        ...(listingSheet?.type === "asset" ? { compareCss: text(listingSheet.source) } : {}),
         ...(bagCss === undefined ? {} : { bagCss, perBagSwitch: true }),
         ...(options.testWithoutBagSheet ? { testWithoutBagSheet: true as const } : {}),
         headers,

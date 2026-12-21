@@ -3,7 +3,7 @@ import { comparisonExtrema, markGlyph, markLabel, marksFor, primaryMark } from "
 
 /** Metric numbers in a table cell or figure, ignoring thousand separators. */
 export const metricNums = (el: Element): string[] => {
-  const unit = el.querySelector<HTMLElement>("[data-unit]");
+  const unit = el.querySelector<HTMLElement>("[data-i]");
   return (
     ((unit ? (unit.dataset.m ?? unit.textContent) : (el.querySelector(".u-m:not(.cv)") ?? el).textContent) ?? "")
       .replace(/[\u202f,]/g, "")

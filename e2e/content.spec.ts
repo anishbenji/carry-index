@@ -466,7 +466,7 @@ test("the home line-up shows every name and weight at 320 px with the text size 
       items.flatMap((item) => {
         const name = item.querySelector(".cap b") as HTMLElement;
         const tag = item.querySelector(".tag") as HTMLElement;
-        const weight = tag.querySelector("[data-unit]") as HTMLElement;
+        const weight = tag.querySelector("[data-i]") as HTMLElement;
         const hanger = item.querySelector(".dn") as HTMLElement;
         const range = document.createRange();
         range.selectNodeContents(name);
