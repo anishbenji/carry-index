@@ -55,6 +55,13 @@ export const DRAWINGS: Readonly<Record<string, string>> = {
   "fyro-citta-sling-3l": "fyro-citta-sling-3l",
   "aer-sling-bag-3": "aer-sling-bag-3",
   "moment-everything-sling-4l": "moment-everything-sling-4l",
+  "evergoods-civic-half-zip-22l": "chz22",
+  "evergoods-civic-half-zip-26l": "chz26",
+  "evergoods-civic-travel-bag-20l": "ctb20",
+  "evergoods-civic-travel-bag-35l": "ctb35",
+  "evergoods-civic-panel-loader-16l": "cpl16",
+  "evergoods-civic-panel-loader-24l": "cpl24",
+  "evergoods-mountain-panel-loader-22l": "mpl22",
 };
 
 /** The views every drawing set has: front and side, drawn on the cards and bag pages. */
