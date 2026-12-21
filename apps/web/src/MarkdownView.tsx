@@ -57,7 +57,7 @@ function sections(rows: readonly Inline[][][], groups: readonly TableGroup[] = [
     .filter((section) => section.group !== undefined || section.rows.length > 0);
 }
 
-/** Characters past which a table cell reads as prose: its column keeps a readable width on a phone (notes.css). */
+/** Characters past which a table cell reads as prose: its column keeps a readable width (notes.css). */
 const LONG_CELL = 75;
 
 function MarkdownBlock(props: { block: Block; caption: string; id: string }): JSX.Element {

@@ -250,7 +250,7 @@ for (const path of ["/slings", "/backpacks"]) {
     }
     for (const sort of await box.locator("thead button").all()) {
       await sort.click();
-      await expect(box.locator("thead th").filter({ has: sort })).toHaveAttribute("aria-sort", /./);
+      await expect(sort.locator("..")).toHaveAttribute("aria-sort", /./);
       expect(await read()).toEqual({ overflow: 0, spilt: 0, widths: start.widths });
     }
     await box.evaluate((el) => {

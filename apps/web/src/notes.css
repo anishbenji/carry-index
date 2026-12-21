@@ -141,10 +141,8 @@
   .article .table-wrap {
     margin: 1.25rem 0;
   }
-  @media (max-width: 699.98px) {
-    .article .long {
-      min-width: 10rem;
-    }
+  .article .long {
+    min-width: 10rem;
   }
 }
 @supports (--multi-build: 1) {
