@@ -1,8 +1,9 @@
+import { basename } from "node:path";
 import { brotliCompressSync, constants, gzipSync } from "node:zlib";
 import type { PublicCatalogue } from "@cj/schema";
 import { bagStylesheet, hasScopedSources, maxBuilds } from "../src/build-switch.ts";
 import { pagePath, SITE_ORIGIN } from "../src/content-routes.ts";
-import { combinedListings, filterModels, mainListings, TYPE_SECTIONS } from "../src/directory.ts";
+import { combinedListings, directoryTotal, filterModels, mainListings, TYPE_SECTIONS } from "../src/directory.ts";
 import { bagLayout, DRAWING_BANDS, DRAWING_OVERRIDES, drawingScales } from "../src/drawing-scale.ts";
 import type { DrawingSet } from "../src/drawings.ts";
 import { bagAlignCss } from "../src/drawings.ts";
@@ -12,7 +13,9 @@ import { photoRules } from "../src/photos.ts";
 import type { StaticPage } from "../src/render.tsx";
 import {
   BACKPACKS_FILE,
+  BACKPACKS_PATH,
   BAGS_FILE,
+  BAGS_PATH,
   backpackFallbacks,
   backpackPath,
   bagFile,
@@ -22,7 +25,7 @@ import {
   TYPE_GROUPS,
   UHMWPE_FILE,
 } from "../src/routes.ts";
-import { listingRanks } from "../src/view.ts";
+import { listingRanks, modelsByLightest } from "../src/view.ts";
 import { checkBackpacksPage } from "./backpack-size.ts";
 import { cspPolicy, hasExternalScripts, inlineHashes, sha256, withCsp } from "./csp.ts";
 import { CARDS_IN_HTML, isBackpack, laterFiles, MAX_ON_PAGE, uhmwpeBackpacks } from "./later-cards.ts";
@@ -154,8 +157,21 @@ export function sitePages(catalogue: PublicCatalogue, drawings: Readonly<Record<
     const canonical = main.get(file);
     return canonical === undefined ? {} : { canonical };
   };
+  const listings = combinedListings(catalogue.models);
+  // Each number comes from the list its page is built from and is counted as that page counts it, so the two always
+  // match (owner, 21 Dec 2026). A listing's number appears exactly when its page is built, and Slings counts the whole
+  // listing, crossbodies included, not one category.
+  const counts = [
+    { name: "Backpacks", path: BACKPACKS_PATH, total: modelsByLightest(backpacks).length },
+    ...listings.map(({ types, path, models }) => ({
+      name: TYPE_SECTIONS[types[0]].name,
+      path,
+      total: modelsByLightest(models).length,
+    })),
+    { name: "All bags", path: BAGS_PATH, total: directoryTotal(catalogue.models) },
+  ];
   const pages: PageSpec[] = [
-    ...combinedListings(catalogue.models).map(
+    ...listings.map(
       (group): PageSpec => ({
         file: group.file,
         title: `${group.title} · ${SITE}`,
@@ -181,7 +197,7 @@ export function sitePages(catalogue: PublicCatalogue, drawings: Readonly<Record<
       file: HOME_FILE,
       title: SITE,
       description: LANDING_DESCRIPTION,
-      page: { kind: "home", models: catalogue.models, backpacks: false },
+      page: { kind: "home", models: catalogue.models, backpacks: false, counts },
     },
     ...bags,
     {
@@ -356,6 +372,7 @@ export const SERVED_SHEET_NAMES = [
   "home",
   ...SHEETS,
   "large-list",
+  "uhmwpe",
   ...TYPE_GROUPS.map((group) => TYPE_SECTIONS[group.types[0]].id),
 ] as const;
 
@@ -857,7 +874,16 @@ export function assembleSite(options: {
       ],
     ]),
   );
-  for (const [file, css] of combined) served.set(file.slice(0, -5), css);
+  // The UHMWPE list's own sheet holds its bags' rules, which no sheet above does, so check against it as well.
+  const uhmwpeCss = combined.get(UHMWPE_FILE);
+  const lacksUhmwpe = (css: string) =>
+    uhmwpeCss === undefined
+      ? []
+      : largerOnlySelectors(css, uhmwpeCss)
+          .filter((entry) => entry.classes.length > 0)
+          .map((entry) => ({ ...entry, larger: "uhmwpe" }));
+  for (const name of ladder) lacks.get(name)?.push(...lacksUhmwpe(whole[name] as string));
+  for (const [file, css] of combined) served.set(basename(file, ".html"), css);
   if (hasHome) served.set("home", homeCss);
   if (largeListCss !== undefined) served.set("large-list", largeListCss);
   // Shared documents take only the optional note rules matched by their rendered markup.
@@ -1023,13 +1049,22 @@ export function assembleSite(options: {
     const pageIds = idsUsed(body);
     const candidates =
       spec.page.kind === "home" && options.homeCss !== undefined
-        ? ladder.slice(1).flatMap((larger) =>
-            largerOnlySelectors(homeCss, whole[larger] as string)
-              .filter((entry) => entry.classes.length > 0)
-              .map((entry) => ({ ...entry, larger })),
-          )
+        ? [
+            ...ladder.slice(1).flatMap((larger) =>
+              largerOnlySelectors(homeCss, whole[larger] as string)
+                .filter((entry) => entry.classes.length > 0)
+                .map((entry) => ({ ...entry, larger })),
+            ),
+            ...lacksUhmwpe(homeCss),
+          ]
         : [
-            ...(lacks.get(sheet) ?? []),
+            // A list with a sheet of its own has its own bags' rules in place of these.
+            ...(lacks.get(sheet) ?? []).filter(
+              ({ larger }) => larger !== "uhmwpe" || !(ownSheet || combined.has(spec.file)),
+            ),
+            ...(spec.file === UHMWPE_FILE && combined.has(spec.file)
+              ? largerOnlySelectors(css, whole.listing as string).map((entry) => ({ ...entry, larger: "listing" }))
+              : []),
             ...(sheet === "shared"
               ? largerOnlySelectors(css, needsNoteExtras(body) ? notes : lite)
                   // The selector matcher ignores element types and combinators, so check these rules' exact shapes.

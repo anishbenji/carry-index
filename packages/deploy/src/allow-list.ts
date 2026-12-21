@@ -184,13 +184,12 @@ const pair = z.union([z.literal(0), z.tuple([text, text])]);
 const printed = z.union([text, z.number()]);
 const piece = z.tuple([
   z.union([
-    z.literal([0, 4, 5, 6]),
+    z.literal([0, 4, 5]),
     z.array(z.tuple([z.int().min(0).max(3), z.int().positive(), printed, printed])).max(4),
   ]),
   text,
   z.union([z.literal("inf"), z.number().nonnegative()]),
   z.literal([0, 1]),
-  pair,
   pair,
   pair,
 ]);

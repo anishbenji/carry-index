@@ -9,7 +9,7 @@ step, no Solid start mode, the stylesheet inlined (ADR-0018), one CSP hash set f
 
 | Route | File in `apps/web/dist/client` | Shows |
 | --- | --- | --- |
-| `/` | `index.html` | The home page |
+| `/` | `index.html` | The home page. Under the sub-title, the totals that `/backpacks`, `/slings`, `/pouches` (from the build that first publishes it) and `/bags` show beside their filters, each a link to its page; `build/site.ts` counts each from the list that page is built from, and a test compares the built pages |
 | `/bags` | `bags.html` | Every bag by type then maker, each with its volume, weight and versions (`src/BagsPage.tsx`, ADR-0056). Past 30,000 B its rows drop the weight. While it lists the same versions as `/backpacks/uhmwpe`, its canonical link names that page and the sitemap leaves it out |
 | `/backpacks` | `backpacks.html` | All backpack models and versions, with ranges, filters, cards, a weight and volume chart, fabric families, a comparison table and links to their makers |
 | `/backpacks/uhmwpe` | `backpacks/uhmwpe.html` | The first filter page (ADR-0056): `/backpacks` with only the bags and versions its `?fabric=uhmwpe` link shows (`filterModels` in `src/directory.ts`), and an introduction to UHMWPE fabrics. The main address in search of every listing that shows the same bags and versions (`mainListings`): the others name it as canonical and stay out of the sitemap |
@@ -217,14 +217,16 @@ fabric family notes) is in `src/pages.tsx`.
   that weight only. The comparison table marks the lowest and highest weights, rates and comparable prices next to
   the figures they describe, with a glyph, colour and screen-reader words. The Model cell carries the version count
   for a bag with several versions. The Maker column names the maker (with "×" and the collaborator when there is one), and the Class
-  column names its chart group. The bag page gives each version’s own weight, volume, fabric, rate and price.
+  column names its chart group. Its columns have set widths (`listing.css`), so a sort, a filter or a late row moves none;
+  Fabric takes the width the others leave. It fits its box from a 1280 px window up and scrolls sideways below that.
+  The bag page gives each version’s own weight, volume, fabric, rate and price.
   Weight comparisons with comparison-only versions stay on the cards, named by their fabric.
 - Typography of values, in both unit systems: a narrow no-break space (U+202F) between a number and its unit and between
   thousands; a laptop size takes a double prime ("16″"). A range whose
   ends share a unit writes it once with a closed en dash ("520–1 480 g"), or with the sentence's own word ("27.1 to
   41.1 g/L"); ends in different units keep both ("12.0 oz – 1.15 lb"); ends that read the same are one figure ("1.76
   lb", never "1.76–1.76 lb"), and the imperial weight range takes its ends from the makers’ own pounds. When the first
-  end has a note, both ends keep their units and use a spaced en dash ("1.77 lb converted unverified – 1.8 lb"). A
+  end has a note, both ends keep their units and use a spaced en dash ("1.77 lb* unverified – 1.8 lb"); a star alone, for a converted figure, keeps the closed dash ("458*–503 g*"). A
   marked figure inside the range appears as a separate note after a comma. Unit changes leave the order in place.
 - `src/listing-view.ts` holds the listing's other pure parts: prices ("$289", "$349.99"), dates ("13 Nov 2026"),
   centimetres (sizes converted from inches rounded to the whole centimetre), counts in words, support lines, the
@@ -722,9 +724,12 @@ which the notes' tables need, when it first moved; an attribute or id named only
 which have no `#packs`). Against a larger sheet a selector counts only if it names a class: an id alone there names that sheet's own
 section (the listing's `#map` chart), which a smaller sheet's page may reuse as an anchor (the fabric hub's `{#map}`
 heading). The notes rules stripped from the bag and listing sheets count with an id alone too, so a `#map` rule
-misplaced in the notes block fails the listing's build. The CSS budget applies to each
-sheet; the listing sheet holds every rule. (ADR-0018 amendment, "Changed 2026-11-28".) The build also writes each
-sheet as pages get it to `dist/client.sheets/` (`listing.css`, `bag.css` with the longest drawing and photo rules a bag page has, `notes.css`, `home.css` and `shared.css`, the hub,
+misplaced in the notes block fails the listing's build. `/backpacks/uhmwpe`, like `/slings`, takes a sheet of its own
+while it lists its bags in full and `/backpacks` does not share its sheet: each listed bag costs its sheet a rule, and
+the listing sheet, which is measured with the notes' rules, would pass the limit with 19 bags. Other pages are checked
+against that sheet too, and that page against the listing sheet. The CSS budget applies to each
+sheet; the listing sheet holds every rule but those only such a list's own sheet needs. (ADR-0018 amendment, "Changed 2026-11-28".) The build also writes each
+sheet as pages get it to `dist/client.sheets/` (`listing.css`, `bag.css` with the longest drawing and photo rules a bag page has, `notes.css`, `home.css`, a list's own sheet such as `slings.css` or `uhmwpe.css`, and `shared.css`, the hub,
 about, sources and 404 pages' sheet), beside the site and never served, where `bun run size` measures each against the
 10 kB whole-site CSS budget, gzip and Brotli, and again at Cloudflare's edge levels.
 

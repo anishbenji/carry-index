@@ -12,6 +12,46 @@ when that release's production deploy step finished. A release that changes noth
 Changes merged since the last release are described in [docs/changes/](docs/changes/), one file per change, until
 the release that deploys them lists them here.
 
+## [2026.12.21.21] - 2026-12-21
+
+Deployed 13:29 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/50754985085/attempts/1)).
+
+No change to the site. The list of UHMWPE backpacks has a stylesheet of its own, as the list of slings has, so adding the
+19th and 20th bag no longer stops the build.
+
+## [2026.12.21.20] - 2026-12-21
+
+Deployed 13:03 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/50751399973/attempts/1)).
+
+### Changed
+
+- In the comparison tables and each bag's Versions table, a star now marks a converted figure, with one short note
+  beside the table. The star also marks a price converted to dollars.
+- The comparison tables give fabric names more room, so rows are shorter. Columns keep their widths when you sort or
+  filter.
+
+### Fixed
+
+- On a phone, the fabric guide's long table notes are no longer squeezed into a narrow column.
+
+## [2026.12.21.19] - 2026-12-21
+
+Deployed 12:52 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/50749936322/attempts/1)).
+
+### Changed
+
+- On the list of all backpacks, the weight against volume chart is on the first page. Page 2 of that list, opened directly or reloaded, has a "Chart on page 1" link in its place, on screen and in print.
+
+## [2026.12.21.18] - 2026-12-21
+
+Deployed 11:57 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/50742138979/attempts/1)).
+
+The changelog gains releases 2026.12.21.7 to 2026.12.21.17.
+
+### Fixed
+
+- The versions switch on a bag page stays still while the page loads on a slow connection.
+
 ## [2026.12.21.17] - 2026-12-21
 
 Deployed 11:16 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/50736906300/attempts/1)).
@@ -2771,7 +2811,11 @@ Deployed 15:46 IST. The first deployment, with no pages yet.
   data and only allowed files go out. A release is a build whose production deploy succeeded.
 - Security headers on every response.
 
-[Unreleased]: https://github.com/anishbenji/carry-index/compare/b2e52ab...main
+[Unreleased]: https://github.com/anishbenji/carry-index/compare/6b67117...main
+[2026.12.21.21]: https://github.com/anishbenji/carry-index/compare/bdafaa8...6b67117
+[2026.12.21.20]: https://github.com/anishbenji/carry-index/compare/e991786...bdafaa8
+[2026.12.21.19]: https://github.com/anishbenji/carry-index/compare/efdde41...e991786
+[2026.12.21.18]: https://github.com/anishbenji/carry-index/compare/b2e52ab...efdde41
 [2026.12.21.17]: https://github.com/anishbenji/carry-index/compare/c4cd0ff...b2e52ab
 [2026.12.21.16]: https://github.com/anishbenji/carry-index/compare/b845530...c4cd0ff
 [2026.12.21.15]: https://github.com/anishbenji/carry-index/compare/3cfc154...b845530

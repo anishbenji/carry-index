@@ -60,7 +60,7 @@ describe("a figure with no source is marked unverified (P2)", () => {
       expect(text(card?.querySelector(".gl-line"))).toBe("20.5 L · 950 g unverified · 46.3 g/L · $150.50 unverified");
       expect(card?.querySelector(".specs .wide")).toBeNull();
       const row = root.querySelector('#table tr[data-model="test-bag-20l"]');
-      expect(text(row?.children[3])).toBe("950 g converted unverified");
+      expect(text(row?.children[3])).toBe("950 g* converted unverified");
       expect(text(row?.children[5])).toBe("●$150.50 unverified (best)");
       for (const note of root.querySelectorAll(".unv")) expect(note.textContent).toBe("unverified");
     });

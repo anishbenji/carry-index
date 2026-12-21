@@ -55,25 +55,55 @@ test("at 320 px, endpoint annotations and mixed currencies follow the figures in
   const rate = row.locator("td").nth(3);
   const price = row.locator("td").nth(4);
   const verifyUnchanged = async () => {
-    await expect(price.locator(".figure")).toHaveText(["$250", "○$280 unverified (weakest)"]);
+    await expect(price.locator(".figure")).toHaveText(["$250", "○$280* converted unverified (weakest)"]);
     await expect(price.locator(".priced")).toHaveText("2 of 3 priced");
     await expect(row.locator("td").nth(1)).toHaveText("30 L");
     await expect(row.locator("td").nth(7)).toHaveText("15.5″ / 16″");
     await expect(row.locator("td").nth(8)).toHaveText("Roll top / Clamshell");
   };
   await expect(weight.locator(".u-m .best")).toHaveText("●800 (best)");
-  await expect(weight.locator(".u-m .worst")).toHaveText("○805 g converted unverified (weakest)");
+  await expect(weight.locator(".u-m .worst")).toHaveText("○805 g* converted unverified (weakest)");
   await expect(rate.locator(".u-m .best")).toHaveText("●26.7 (best)");
   await verifyUnchanged();
 
   await page.getByRole("button", { name: "Imperial", exact: true }).click();
   await expect(weight.locator(".u-m")).toBeHidden();
   await expect(weight.locator(".u-i .worst")).toBeVisible();
-  await expect(weight.locator(".u-i .worst")).toHaveText("○1.77 lb converted unverified (weakest)");
-  await expect(weight.locator(".u-i")).toHaveText("○1.77 lb converted unverified (weakest) – ●1.8 lb (best)");
+  await expect(weight.locator(".u-i .worst")).toHaveText("○1.77 lb* converted unverified (weakest)");
+  await expect(weight.locator(".u-i")).toHaveText("○1.77 lb* converted unverified (weakest) – ●1.8 lb (best)");
   await expect(weight.locator(".u-i .best")).toHaveText("●1.8 lb (best)");
   await expect(rate.locator(".u-i .best")).toHaveText("●17.0 L/lb (best)");
   await verifyUnchanged();
+});
+
+test("the star's note shows only beside a visible star", { tag: "@once" }, async ({ page }) => {
+  const [first, second] = CATALOGUE.models as [PublicModel, PublicModel];
+  const build = first.builds[0] as PublicBuild;
+  const plain = { ...build, converted: { weight: false, dimensions: false } };
+  const starred = {
+    ...second,
+    builds: [{ ...plain, slug: "starred", converted: { ...plain.converted, weight: true } }],
+  };
+  await comparisonFixture(page, "/backpacks/uhmwpe", [{ ...first, builds: [plain] }, starred]);
+  await gotoReady(page, "/backpacks/uhmwpe");
+  const note = page.locator("#table > .sub");
+  await page.locator('[data-units-set="metric"]').click();
+  await expect(note).toBeVisible();
+  await page.locator('[data-units-set="imperial"]').click();
+  await expect(note).toBeHidden();
+  await page.locator('[data-units-set="metric"]').click();
+  // The first sort loads the script that also follows filters.
+  await page.locator('#table th[data-sort-key="price"] button').click();
+  await expect(page.locator('#table th[data-sort-key="price"]')).toHaveAttribute("aria-sort", /./);
+  const filter = (hidden: boolean) =>
+    page.locator(`#table tr[data-model="${starred.slug}"]`).evaluate((row: HTMLElement, hide) => {
+      row.hidden = hide;
+      row.closest("table")?.dispatchEvent(new Event("comparison-filter", { bubbles: true }));
+    }, hidden);
+  await filter(true);
+  await expect(note).toBeHidden();
+  await filter(false);
+  await expect(note).toBeVisible();
 });
 
 test("the comparison table keeps the deciding grams in lowercase on a wide screen", { tag: "@once" }, async ({

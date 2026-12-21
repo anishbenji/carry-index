@@ -67,28 +67,21 @@ it("keeps printed pairs together and shows a strict total without suppressing th
     "Economy",
     8,
     1,
-    0,
     ["55 × 35 × 20 cm · < 115 cm total", "22 × 14 × 8 in · < ≈45.3 in total"],
     ["8 kg shared", "≈17.6 lb shared"],
   ]);
 });
-it("allows fresh dates and keeps undated figures only as unverified text", () => {
+it("allows fresh dates and gives an undated airline the same rules as a dated one", () => {
   const units = a.co.units;
   if (!units) throw Error("missing units");
   const fresh = { ...a, v: today, co: { ...a.co, units: { ...units, read: today } } };
   expect(bind([fresh], [c], today)[0]?.[2]).toBe(today);
-  expect(bind([{ ...fresh, v: null }], [c], today)[0]?.[5]).toEqual([
-    6,
-    "",
-    0,
-    0,
-    [
-      "Earlier · reference only · unverified · under seat · 8 kg shared",
-      "Earlier · reference only · unverified · under seat · ≈17.6 lb shared",
-    ],
-    0,
-    0,
-  ]);
+  const undated = bind([{ ...fresh, v: null }], [c], today)[0];
+  expect(undated?.[2]).toBeNull();
+  expect(undated?.[4]).toEqual(bind([fresh], [c], today)[0]?.[4]);
+  expect(undated?.[5]).toEqual([4, "", 8, 0, 0, ["8 kg shared", "≈17.6 lb shared"]]);
+  const none = { ...fresh, v: null, pi: { ...a.pi, no: true } };
+  expect(bind([none], [{ ...c, evidence: evidence(none) }], today)[0]?.[5]).toEqual([5, "", 0, 0, 0, 0]);
 });
 it("names the airline when evidence changes or coverage differs", () => {
   const units = a.co.units;

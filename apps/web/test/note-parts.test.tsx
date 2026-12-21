@@ -38,6 +38,11 @@ describe("Markdown sections", () => {
     expect(shape(mount(""))).toEqual([]);
   });
 
+  it("marks the table columns that hold prose, so a phone gives them room", () => {
+    const root = mount(`## One {#one}\n\n| a | b |\n| --- | --- |\n| short | ${"word ".repeat(20)}|`);
+    expect([...root.querySelectorAll("thead th")].map((th) => th.className)).toEqual(["", "long"]);
+  });
+
   it("keeps table caption IDs unique across parts", () => {
     const table = "| a |\n| --- |\n| 1 |";
     const root = mount(`## One {#one}\n\n${table}\n\n## Two {#two}\n\n${table}`);
