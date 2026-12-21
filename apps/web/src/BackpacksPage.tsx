@@ -13,6 +13,7 @@ import {
   CLASS_NAMES,
   cardKeys,
   classRanges,
+  dollarAmount,
   fabricCardUsage,
   formatPriceRange,
   makerLine,
@@ -48,23 +49,6 @@ import { listingRanks, listingStats, modelSummary, modelsByLightest } from "./vi
 export interface LaterBags {
   build: string;
   after: number;
-}
-
-function priceRangesOf(models: readonly PublicModel[]) {
-  const byCurrency = new Map<string, Parameters<typeof formatPriceRange>[0]>();
-  for (const model of models) {
-    for (const build of model.builds) {
-      if (!build.listPrice) continue;
-      const { amount, currency, rate } = build.listPrice;
-      const cur = byCurrency.get(currency);
-      if (!cur) byCurrency.set(currency, { currency, min: amount, max: amount, rate });
-      else {
-        cur.min = Math.min(cur.min, amount);
-        cur.max = Math.max(cur.max, amount);
-      }
-    }
-  }
-  return [...byCurrency.values()];
 }
 
 export function BackpacksPage(props: {
@@ -191,7 +175,7 @@ export function BackpacksPage(props: {
     );
   }
   const stats = models.length > 0 ? listingStats(models) : undefined;
-  const priceRanges = priceRangesOf(models);
+  const prices = models.flatMap((m) => m.builds.flatMap((b) => (b.listPrice ? dollarAmount(b.listPrice) : [])));
   const classes = BUILD_CLASSES.filter((c) => models.some((m) => m.buildClass === c));
   const ranges = classRanges(models);
   const fabricCards = FAMILIES.map((f) => ({
@@ -241,7 +225,11 @@ export function BackpacksPage(props: {
             <span class="chip">
               <WeightSpread grams={stats.weight} pounds={stats.pounds} />
             </span>
-            <For each={priceRanges}>{(range) => <span class="chip">{formatPriceRange(range)}</span>}</For>
+            <Show when={prices.length > 0}>
+              <span class="chip">
+                {formatPriceRange({ currency: "USD", min: Math.min(...prices), max: Math.max(...prices) })}
+              </span>
+            </Show>
           </p>
         )}
         <Show when={models.length > 0}>

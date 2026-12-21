@@ -27,11 +27,13 @@ import {
   bagReferences,
   CLASS_NAMES,
   cardKeys,
+  dollarAmount,
   formatLaptop,
   formatPrice,
   groupReferences,
   makerLine,
   referenceName,
+  singleCurrency,
 } from "./listing-view.ts";
 import { Litres, PerLitre, PerLitreRange, VolumeSpread, Weight, WeightSpread } from "./measures.tsx";
 import { CONTACT_ALIAS } from "./notes.tsx";
@@ -452,8 +454,7 @@ function ComparisonTable(props: {
   inline?: boolean;
 }) {
   const { rows, stats } = props.data;
-  // The compact browser rows omit USD and use positive indices for every other currency.
-  const currencies = [...new Set(rows.flatMap(({ figures }) => figures[2].map(([, currency]) => currency)))];
+  const mixed = singleCurrency(rows.map(({ model }) => model)) === null;
   const priced = rows.some(({ figures }) => figures[2].length > 0);
   // A deciding-grams note can appear under a filter only for a gram weight shared by two builds with different pounds.
   const poundsByGrams = new Map<number, number>();
@@ -479,8 +480,7 @@ function ComparisonTable(props: {
             b.weightGrams,
             b.imperialWeight.pounds,
             b.gramsPerLitre,
-            b.listPrice?.amount,
-            b.listPrice?.currency,
+            b.listPrice && dollarAmount(b.listPrice),
             b.laptopInches,
             openingFact(b).text,
           ]);
@@ -496,7 +496,7 @@ function ComparisonTable(props: {
   const row = ({ model, figures, count, named }: (typeof rows)[number] & { count?: number; named?: boolean }) => {
     const [weights, rate, prices] = figures;
     const s = modelSummary(model);
-    const keys = cardKeys(model, stats.mixed);
+    const keys = cardKeys(model, mixed);
     const maker = makerLine(model);
     const labels = s.openings.map(({ value, versions }) => {
       const facts = versions.map(openingFact);
@@ -515,7 +515,7 @@ function ComparisonTable(props: {
     const compareData = JSON.stringify([
       weights.map(([grams, pounds]) => (possibleTies.has(grams) ? [grams, pounds] : [grams])),
       rate[0] === rate[1] ? [rate[0]] : rate,
-      prices.map(([amount, currency]) => (currency === "USD" ? [amount] : [amount, currencies.indexOf(currency) + 1])),
+      prices.map(([dollars]) => [dollars]),
     ]);
     const capText =
       keys.capacity[0] === keys.capacity[1]
@@ -555,15 +555,7 @@ function ComparisonTable(props: {
         <td class="num price-cell" {...sortRange(keys.price)}>
           <Show
             when={s.versions[0]?.discontinued}
-            fallback={
-              <PriceFigures
-                mixed={stats.mixed}
-                prices={prices}
-                priced={s.priced}
-                count={s.count}
-                global={stats.price}
-              />
-            }
+            fallback={<PriceFigures prices={prices} priced={s.priced} count={s.count} global={stats.price} />}
           >
             Discontinued
           </Show>
