@@ -373,6 +373,11 @@ variants:
     source: https://www.ula-equipment.com/product/ultra-30l-patchless-dragonfly/
     permission: none
   checks:
+  - date: '2026-12-22'
+    source: ula-ultra-30l-patchless-dragonfly
+    basis: page
+    method: Maker product page, price read
+    fields: [price]
   - date: '2026-11-13'
     source: ula-ultra-30l-patchless-dragonfly
     basis: page
@@ -529,6 +534,11 @@ variants:
   - name: ULTRA 400TX Black Magic
     shell: ultra-400tx
   checks:
+  - date: '2026-12-22'
+    source: ula-ultra-dragonfly
+    basis: page
+    method: Maker product page, price read
+    fields: [price]
   - date: '2026-11-13'
     source: ula-ultra-dragonfly
     basis: page
@@ -685,6 +695,11 @@ variants:
   colourways:
   - name: Black Magic
   checks:
+  - date: '2026-12-22'
+    source: ula-30l-dragonfly-pass-thru
+    basis: page
+    method: Maker product page, price read
+    fields: [price]
   - date: '2026-11-13'
     source: ula-30l-dragonfly-pass-thru
     basis: page

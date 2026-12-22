@@ -148,6 +148,11 @@ variants:
     source: https://ctactical.com/products/ct21-plus-ultra400x
     permission: none
   checks:
+  - date: '2026-12-22'
+    source: ctactical-ct21-plus-ultra400x
+    basis: page
+    method: Maker product page, price read
+    fields: [price]
   - date: '2026-11-13'
     source: ctactical-ct21-plus-ultra400x
     basis: page
@@ -300,6 +305,11 @@ variants:
   - name: Black Magic
   opening: Main compartment opens flat, up to 180°; separate Plus compartment
   checks:
+  - date: '2026-12-22'
+    source: ctactical-ct21-plus-ultra200x
+    basis: page
+    method: Maker product page, price read
+    fields: [price]
   - date: '2026-11-13'
     source: ctactical-ct21-plus-ultra200x
     basis: page
