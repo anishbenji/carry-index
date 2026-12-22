@@ -182,17 +182,22 @@ test("cards built from the list's data are the cards page 2 has as HTML, in the 
   for (const each of [page, html]) {
     for (const card of await full(each).all()) {
       await card.scrollIntoViewIfNeeded();
+      await card.locator(".af").scrollIntoViewIfNeeded();
+      await expect(card.locator(".af")).toContainText("Carry-on");
       await expect
         .poll(() => card.locator("img").evaluateAll((all) => all.every((img) => (img as HTMLImageElement).complete)))
         .toBe(true);
     }
   }
+  // Only the HTML's first card asks for its drawings ahead of the rest.
   const markup = (from: Page) =>
     full(from).evaluateAll((all) => {
       const plain = (el: Element): unknown => [
         el.namespaceURI,
         el.localName,
-        Object.fromEntries([...el.attributes].map(({ name, value }) => [name, value])),
+        Object.fromEntries(
+          [...el.attributes].flatMap(({ name, value }) => (name === "fetchpriority" ? [] : [[name, value]])),
+        ),
         [...el.childNodes].map((node) => (node instanceof Element ? plain(node) : node.textContent)),
       ];
       return all.map(plain);
