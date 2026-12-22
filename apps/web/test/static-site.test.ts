@@ -377,14 +377,15 @@ it("keeps full chart names on the published sling and UHMWPE listings", () => {
   checkChartLabels(slingsOnly);
   checkChartLabels(uhmwpe);
   expect(overlappingPairs(slings, "compact")).toEqual([
+    "aer-day-sling-4 / alpaka-flight-sling-pro-2-5l",
     "aer-day-sling-4-max / rework-toshi-sling-6l-v2",
     "aer-day-sling-4-max / rework-toshi-sling-6l-v2",
+    "aer-street-sling / pioneer-carry-a4u-sling-2-0",
     "alpaka-flight-sling-1l / fyro-citta-sling-1l",
     "fyro-citta-sling-3l / tomtoc-explorer-t21-s",
   ]);
   expect(overlappingPairs(slingsOnly)).toEqual([
-    "aer-day-sling-4-max / rework-toshi-sling-6l-v2",
-    "aer-day-sling-4-max / rework-toshi-sling-6l-v2",
+    "aer-day-sling-4 / alpaka-flight-sling-pro-2-5l",
     "aer-day-sling-4-max / rework-toshi-sling-6l-v2",
     "aer-day-sling-4-max / rework-toshi-sling-6l-v2",
     "alpaka-flight-sling-1l / fyro-citta-sling-1l",
