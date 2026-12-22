@@ -280,18 +280,19 @@ for (const list of ["/backpacks", "/slings"])
     expect(await scroll()).toBeGreaterThan(top + 100);
     expect(await axes(svg)).toEqual(whole);
 
-    await place();
-    top = await scroll();
-    // One finger starts on a mark, which the first redraw removes from under it.
-    const mark = await svg.evaluate((el) => {
-      for (const dot of el.querySelectorAll(".build-dot")) {
-        const { x, y, width, height } = dot.getBoundingClientRect();
-        const at = { x: x + width / 2, y: y + height / 2 };
-        if (at.x > 110 && at.x < 230 && at.y > 200 && at.y < 450) return at;
-      }
-      throw Error("no mark");
+    // One finger starts on a mark near the chart's middle, which the first redraw removes from under it.
+    const { x, y } = await svg.evaluate((el) => {
+      const middle = (n: Element) => {
+        const b = n.getBoundingClientRect();
+        return { x: b.x + b.width / 2, y: b.y + b.height / 2 };
+      };
+      const from = middle(el);
+      const off = (n: Element) => Math.hypot(middle(n).x - from.x, middle(n).y - from.y);
+      const mark = [...el.querySelectorAll(".build-dot")].reduce((a, b) => (off(b) < off(a) ? b : a));
+      scrollBy(0, middle(mark).y - 350);
+      return middle(mark);
     });
-    const { x, y } = mark;
+    top = await scroll();
     await touch("touchStart", [x, y], [x + 40, y + 40]);
     for (let i = 1; i <= 8; i++) await touch("touchMove", [x - 8 * i, y - 8 * i], [x + 40 + 8 * i, y + 40 + 8 * i]);
     await touch("touchEnd");
@@ -352,7 +353,10 @@ test("on a phone the chosen bag's details cover neither the axis nor the focused
   const { plot, svg, pick } = await openChart(page);
   for (const index of [3, 10, 17, 24, 31]) {
     await pick.selectOption({ index });
-    await plot.getByRole("button", { name: "Compare" }).click();
+    const { y } = (await svg.boundingBox()) ?? { y: 0 };
+    await plot.getByRole("button", { name: "Compare" }).tap();
+    // The list grows above the chart without moving it.
+    expect(Math.abs(((await svg.boundingBox())?.y ?? 0) - y)).toBeLessThan(1);
   }
   await expect(plot.getByRole("button", { name: /^Remove / })).toHaveCount(5);
   await pick.selectOption({ index: 5 });
