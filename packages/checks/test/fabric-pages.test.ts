@@ -19,3 +19,8 @@ test("the table holds the approved fabric pages, and each is published, let thro
     expect(LIGHTHOUSE_PAGES).toContainEqual(expect.objectContaining({ path, listing: true }));
   }
 });
+
+test("the gate refuses a fabric that is not in the table", () => {
+  for (const page of ["", "/page/2", "/compare"])
+    expect(allowListRow(`backpacks/polyester${page}.html`), page).toBeUndefined();
+});

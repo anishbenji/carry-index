@@ -298,6 +298,11 @@ describe("the page of a large list", () => {
     const { models, files, whole } = built;
     const compare = files.get("backpacks/compare.html") ?? "";
     expect(compare).toContain("<style>p{}.sticky{position:sticky}</style>");
+    expect(
+      [...parsed(compare).querySelectorAll('main a[href^="/backpacks"]')]
+        .filter((el) => el.textContent?.startsWith("Page "))
+        .map((el) => [el.textContent, el.getAttribute("href")]),
+    ).toEqual(sizes.map((_, i) => [`Page ${i + 1}`, i === 0 ? "/backpacks" : `/backpacks/page/${i + 1}`]));
     const first = parsed(whole).querySelector("#map");
     const ids = models.map((model) => model.slug);
     expect(backpackFallbacks(count)).toEqual([...sizes.slice(1).map((_, i) => `page/${i + 2}`), "compare"]);

@@ -715,7 +715,8 @@ it("separates only the lazy weight chart pair on /backpacks, a fabric's page and
   expect(measure(`${frame}<script src="/${js}"></script>`).files).toContain(js);
   expect(measure(frame, "slings.html").files).toEqual([]);
   expect(measure(frame, "backpacks/uhmwpe.html").files).toEqual([]);
-  expect(measure(frame, "bags.html").files).toEqual([js, data]);
+  for (const route of ["bags.html", "backpacks/polyester.html"])
+    expect(measure(frame, route).files, route).toEqual([js, data]);
 });
 it.each(["js", "json"])("caps chart %s on its own", (ext) => {
   const large = Array.from({ length: 20000 }, (_, i) => Math.sin(i)).join();
