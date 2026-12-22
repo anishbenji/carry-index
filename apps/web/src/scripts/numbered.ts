@@ -98,7 +98,13 @@ export function numberedPages(doc: Document, list: HTMLElement) {
         status: doc.activeElement?.id === "cj-sort" ? "Sorting…" : "Filtering…",
       };
     },
-    draw<T extends { el: HTMLElement }>(rows: T[], rowOf: (el: HTMLElement) => T, matches: number[], query: string) {
+    draw<T extends { el: HTMLElement }>(
+      rows: T[],
+      rowOf: (el: HTMLElement) => T,
+      matches: number[],
+      query: string,
+      filling: boolean,
+    ) {
       const { id, push, cleared } = pager.wanted;
       const { index, pages, n, visible } = pager.slice(rows, matches);
       const next: HTMLElement[] = [];
@@ -134,7 +140,8 @@ export function numberedPages(doc: Document, list: HTMLElement) {
       if (title) title.textContent = name + suffix;
       doc.title = doc.title.replace(/ · Page \d+/, "").replace(" · ", `${suffix} · `);
       // An ordinary anchor such as `#map` stays. A Type has moved into the query, and a bag's fragment goes with its card.
-      const hash = COMBINED && !push && !/^#(?:type=|bag-)/.test(view.location.hash) ? view.location.hash : "";
+      const hash =
+        filling || (COMBINED && !push && !/^#(?:type=|bag-)/.test(view.location.hash)) ? view.location.hash : "";
       const url = address(n) + query + (index >= 0 ? `#${id}` : hash);
       const { history } = view;
       if (push) history.pushState(null, "", url);

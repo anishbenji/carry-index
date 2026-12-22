@@ -226,7 +226,7 @@ export function initDirectory(doc: Document): void {
     return { filter, p };
   };
   /** Shows the list as chosen. */
-  const commit = (): void => {
+  const commit = (filling = false): void => {
     if (backpacks) delete doc.documentElement.dataset.hold;
     const st = stateOf(chosen, sort);
     const picks = new Map<string, string>();
@@ -248,6 +248,7 @@ export function initDirectory(doc: Document): void {
         rowOf,
         p.order.filter((i) => !p.hide[i]),
         st ? format(st) : "",
+        filling,
       );
     }
     if (!NUMBERED && !(LARGE && later?.pages)) {
@@ -360,7 +361,7 @@ export function initDirectory(doc: Document): void {
       list.ariaBusy = rest === undefined ? null : "true";
       const mine = ++drawing;
       rest?.then(
-        () => mine === drawing && commit(),
+        () => mine === drawing && commit(true),
         () => mine === drawing && waiting?.load(),
       );
     }
