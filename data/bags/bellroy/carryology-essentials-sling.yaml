@@ -60,8 +60,8 @@ variants:
       w: 30
       d: 10
     as_written:
-      weight: 12.7oz
-      dims: "Dimensions: 200 x 300 x 100mm"
+      weight: 12.7oz | 360g
+      dims: "Dimensions: 200 x 300 x 100mm | External Dimensions 7.9 × 11.8 × 3.9in"
     units:
       weight:
         metric:
