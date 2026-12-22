@@ -35,6 +35,8 @@ export interface LaterCards {
   count(): void;
   /** Whether every card is in the list, once they are or it is clear that they are not coming soon. */
   need(): Promise<boolean>;
+  /** Gets the cards the list now only keeps room for, if any. */
+  rest?(): Promise<void> | undefined;
   /** Runs `change`, which may alter the list's height, with what a reader below the list sees held still. */
   still(change: () => void): void;
 }

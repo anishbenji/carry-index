@@ -8,6 +8,8 @@ import type { LaterCards } from "./later-cards.ts";
 import { pause, WAIT_MS } from "./later-cards.ts";
 import type { numberedPages } from "./numbered.ts";
 
+/** A result shows once this many of its cards are here. The rest, below the screen, follow into the room kept for them. */
+const FIRST = 4;
 /** With this many cards or fewer still to come, opening the filters fetches them all, so a choice shows at once. */
 const FEW = 60;
 
@@ -67,7 +69,7 @@ export function listLoader(
       return stale;
     },
     get waiting() {
-      return pages.data ? lacking(on.wanted()).length : 1;
+      return pages.data ? lacking(on.wanted().slice(0, FIRST)).length : 1;
     },
     start(handlers) {
       on = handlers;
@@ -99,10 +101,11 @@ export function listLoader(
     need: () =>
       Promise.race([
         load()
-          .then(() => get(on.wanted()))
+          .then(() => get(on.wanted().slice(0, FIRST)))
           .then(() => true),
         pause(WAIT_MS).then(() => false),
       ]).catch(() => false),
     still: (change) => change(),
+    rest: () => (lacking(on.wanted()).length ? get(on.wanted()).then(() => {}) : undefined),
   };
 }

@@ -85,8 +85,10 @@ const pressFilter = () =>
       const pills = [...document.querySelectorAll<HTMLButtonElement>("#cj-filter-fabric button:not([hidden])")];
       (pills.find((pill) => pill.textContent?.startsWith("X-Pac")) as HTMLButtonElement).click();
     },
-    () => / of /.test(document.querySelector("[data-count]")?.textContent ?? "") && !document.querySelector(".cards > li:not(:has(.card-body))"),
+    () => / of /.test(document.querySelector("[data-count]")?.textContent ?? "") && !!document.querySelector(".cards > li:first-child .card-body"),
   );
+/** Until no card is only a kept place. */
+const allIn = () => time(() => {}, () => !document.querySelector(".cards > li:not(:has(.card-body))"));
 const sortBy = () =>
   time(
     () => {
@@ -121,7 +123,9 @@ for (let run = 0; run < runs; run++) {
       await page.evaluate(() => (document.querySelector("[data-facets-open]") as HTMLButtonElement).click());
       note(copy, "open the filters to all groups shown, ms", await page.evaluate(groupsShown));
       await quiet(600);
-      note(copy, "tap a fabric to result, ms", await page.evaluate(pressFilter));
+      const tap = await page.evaluate(pressFilter);
+      note(copy, "tap a fabric to result, ms", tap);
+      note(copy, "tap a fabric to every card in, ms", tap + (await page.evaluate(allIn)));
       await quiet(600);
       note(copy, "change the sort to result, ms", await page.evaluate(sortBy));
       await quiet(600);

@@ -204,6 +204,7 @@ export function initDirectory(doc: Document): void {
   const showAll = beside("Show all", view.location.pathname);
 
   let waiting: ReturnType<typeof waitingView> | undefined;
+  let drawing = 0;
   /** The rows, hidden or shown and in order, as the controls now ask. */
   const planned = (st: State | undefined, picks?: Map<string, string>) => {
     const filter = st && (st.g.length || st.v.length) ? format({ ...st, o: "" }) : "";
@@ -353,7 +354,16 @@ export function initDirectory(doc: Document): void {
         // Safari refuses a burst of address changes; the list is right and the next change writes the address.
       }
     }
-    if (LARGE) waiting?.drawn();
+    if (LARGE) {
+      waiting?.drawn();
+      const rest = later?.rest?.();
+      list.ariaBusy = rest === undefined ? null : "true";
+      const mine = ++drawing;
+      rest?.then(
+        () => mine === drawing && commit(),
+        () => mine === drawing && waiting?.load(),
+      );
+    }
   };
 
   const from = panel.querySelector<HTMLInputElement>("#volume-from");
@@ -724,13 +734,13 @@ export function initDirectory(doc: Document): void {
         const { id } = pages.wanted;
         // The drawing clears the filters to show a bag the address names.
         if (id && rows.some((row, i) => row.el.id === id && p.hide[i])) ({ p } = planned(stateOf(empty, sort)));
-        return pages
-          .slice(
-            rows,
-            p.order.filter((i) => !p.hide[i]),
-            n,
-          )
-          .visible.flatMap((i) => rows[i]?.el ?? []);
+        const { visible } = pages.slice(
+          rows,
+          p.order.filter((i) => !p.hide[i]),
+          n,
+        );
+        // The bag the address names is needed first.
+        return visible.flatMap((i) => rows[i]?.el ?? []).sort((a, b) => +(b.id === id) - +(a.id === id));
       },
     });
     if (later.pages) {

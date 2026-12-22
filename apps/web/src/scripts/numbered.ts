@@ -107,6 +107,11 @@ export function numberedPages(doc: Document, list: HTMLElement) {
         if (!row) continue;
         const card = pager.data?.take(row.el);
         if (card) Object.assign(row, rowOf(card));
+        else if (pager.data?.lacks(row.el)) {
+          // It takes the room `listing.css` keeps for a card not drawn yet.
+          row.el.className = "card";
+          row.el.style.contain = "size";
+        }
         next.push(row.el);
       }
       // Preserve cards that stay visible, including the reader's chosen version and focus.

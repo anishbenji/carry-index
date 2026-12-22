@@ -49,8 +49,10 @@ export function openList(doc: Document, list: HTMLElement, index: ListIndex) {
     /** The bag's card, once: from then on it stands for the bag. */
     take(el: HTMLElement) {
       const card = made.get(el);
-      made.delete(el);
-      bags.delete(el);
+      if (card) {
+        made.delete(el);
+        bags.delete(el);
+      }
       return card;
     },
   };
