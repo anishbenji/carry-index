@@ -54,6 +54,8 @@ CASES = [
     ('dims', '43cm x 33cm x 18-23cm', cm(43, 33, 18), PASS),
     ('dims', '52 x 31 x 22.5 cm (H x W x D)', cm(52, 31, 22.5), PASS),
     ('dims', '52 x 31 x 22.5 cm (H x W x D)', cm(52, 31, 25.2), SLIP),
+    ('dims', '15.25 x 28 x 9.5 cm', cm(15.3, 28, 9.5), PASS),
+    ('dims', '15.25 x 28 x 9.5 cm', cm(15.2, 28, 9.5), SLIP),
     ('dims', '200 x 300 x 100mm', cm(20, 30, 10), PASS),
     ('dims', '17" x 13" x 7-9"', inches(17, 13, 7), PASS),
     ('dims', '13W x 20.5H x 7.9D" / 33W x 52H x 20D cm', inches(20.5, 13, 7.9), PASS),

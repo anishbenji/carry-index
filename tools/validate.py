@@ -6,6 +6,7 @@
 Exit code 1 if any error is found. Errors block publishing; warnings do not.
 """
 import argparse, datetime, glob, json, os, re, sys
+from decimal import ROUND_HALF_UP, Decimal
 import yaml
 from jsonschema import Draft202012Validator
 
@@ -155,8 +156,10 @@ def check_as_written(variant, where, errors):
         if text is None or entry.get('from') != 'maker':
             continue
         printed = printed_figures(text, units)
-        if (field, system) == ('weight', 'metric'):
-            printed = {int(grams + 0.5) for grams in printed}  # "Whole grams" in docs/units.md.
+        # "Whole grams" and "Whole millimetres" in docs/units.md. Decimal, as round() takes 15.25 to 15.2.
+        place = {('weight', 'metric'): '1', ('dims', 'metric'): '0.1'}.get((field, system))
+        if place:
+            printed = {float(Decimal(str(n)).quantize(Decimal(place), ROUND_HALF_UP)) for n in printed}
         if 'lb' in entry:
             ours = printed_figures(entry.get('shown', f'{entry["lb"]} lb'), units)
         else:
