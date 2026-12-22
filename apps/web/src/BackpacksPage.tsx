@@ -3,7 +3,7 @@ import { For, Show } from "solid-js";
 import { Card } from "./Card.tsx";
 import { FacetControls } from "./Controls.tsx";
 import { COMPARE_FABRICS_PATH, FABRICS_PATH } from "./content-routes.ts";
-import { makerLabels, TYPE_SECTIONS, volumePills } from "./directory.ts";
+import { filterModels, makerLabels, TYPE_SECTIONS, volumePills } from "./directory.ts";
 import type { DrawingScales } from "./drawing-scale.ts";
 import { bagPxPerMm, drawingScales, listingSet } from "./drawing-scale.ts";
 import type { DrawingSet } from "./drawings.ts";
@@ -178,12 +178,14 @@ export function BackpacksPage(props: {
   const prices = models.flatMap((m) => m.builds.flatMap((b) => (b.listPrice ? dollarAmount(b.listPrice) : [])));
   const classes = BUILD_CLASSES.filter((c) => models.some((m) => m.buildClass === c));
   const ranges = classRanges(models);
-  const fabricCards = FAMILIES.map((f) => ({
-    ...f,
-    ...fabricCardUsage(models, f, props.graflyte),
-  })).filter((f) => f.used !== "");
+  const fabricCards = FAMILIES.filter((f) => !props.fabric || f.fabric === props.fabric.id)
+    .map((f) => ({
+      ...f,
+      ...fabricCardUsage(models, f, props.graflyte),
+    }))
+    .filter((f) => f.used !== "");
   // The other fabric pages' own section already holds their one card's text.
-  const fabricPages = FABRIC_PAGES.filter(({ id }) => models.some((m) => m.builds.some((b) => b.fabric === id)));
+  const fabricPages = FABRIC_PAGES.filter(({ id }) => filterModels(models, `?fabric=${id}`).length > 0);
   const gridCards = props.fabric && props.fabric.id !== "uhmwpe" ? [] : fabricCards;
   const fabrics = fabricGrid(gridCards.length);
 

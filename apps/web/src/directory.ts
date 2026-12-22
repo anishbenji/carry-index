@@ -1,4 +1,5 @@
 import type { PublicModel } from "@cj/schema";
+import { buildFabrics } from "./format.ts";
 import { fabricNoteId } from "./listing-view.ts";
 import type { TypeGroup } from "./routes.ts";
 import { BACKPACK_FALLBACK_FILE, BAGS_PATH, TYPE_GROUPS, UHMWPE_PATH } from "./routes.ts";
@@ -95,9 +96,9 @@ export const entryTokens = (model: PublicModel): string =>
     ...model.carryModes.map((mode) => `c${mode}`),
   ].join(" ");
 
-/** A version's family token, plus a token for each shell grade that has a filter of its own. */
+/** A token for each family a version is listed under, plus a token for each shell grade that has a filter of its own. */
 export function versionTokens(build: PublicModel["builds"][number]) {
-  const fabrics = new Set<string>([build.fabric]);
+  const fabrics = new Set<string>(buildFabrics(build));
   for (const { style } of build.shellFabrics) {
     // Axodyne has no fabric note of its own, only a section of the UHMWPE one.
     const id = style === "Axodyne" ? "axodyne" : fabricNoteId(style);

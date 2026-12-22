@@ -1294,7 +1294,9 @@ describe("staticSite", () => {
     const builds = realCatalogue().models.flatMap((model) => model.builds);
     const mismatched = FAMILIES.flatMap((family) =>
       builds.filter(
-        (build) => build.shellFabrics.some((fabric) => covers(family, fabric)) && build.fabric !== family.fabric,
+        (build) =>
+          build.shellFabrics.some((fabric) => covers(family, fabric)) &&
+          ![build.fabric, ...(build.alsoFabrics ?? [])].includes(family.fabric),
       ),
     ).length;
     expect(mismatched, "builds whose fabric differs from their family card's fabric in src/listing-view.ts").toBe(0);

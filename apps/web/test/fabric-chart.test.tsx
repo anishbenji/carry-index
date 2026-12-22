@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { fabricLists } from "../build/later-cards.ts";
 import { weightAssets } from "../build/weight-chart.ts";
 import { BackpacksPage } from "../src/BackpacksPage.tsx";
+import { filterModels } from "../src/directory.ts";
 import { FABRIC_PAGES } from "../src/routes.ts";
 import { CATALOGUE } from "./fixtures.ts";
 
@@ -34,7 +35,7 @@ const words = (el: Element | null | undefined) => el?.textContent?.replace(/\s+/
 /** The UHMWPE list of `bags`, with its chart, as the build makes them. */
 async function fabricPage(bags: PublicModel[]) {
   const models = fabricLists(bags)[0]?.models ?? [];
-  const { files, frame } = await weightAssets(models, undefined, true);
+  const { files, frame } = await weightAssets(models, undefined, "uhmwpe");
   const json = [...files].find(([file]) => file.endsWith(".json"))?.[1] ?? "";
   const plot = { ...frame, script: "/assets/weight-chart-12345678.js" };
   const dispose = render(
@@ -93,6 +94,13 @@ it("links the page of each fabric its bags are in from the top of the backpacks 
   dispose();
 });
 
+it("links the page of a fabric that a bag has only as its other fabric", () => {
+  const both = bag("both", { ...version("Only", "uhmwpe", 800, 200), alsoFabrics: ["nylon"] });
+  const dispose = render(() => <BackpacksPage models={[both]} drawings={{}} />, document.body);
+  expect(words(document.querySelector(".bhero .thin"))).toMatch(/ See UHMWPE and nylon backpacks\.$/);
+  dispose();
+});
+
 describe("a fabric page's bag whose lightest and cheapest version is in another fabric", () => {
   const mixed = bag(
     "mixed",
@@ -134,6 +142,81 @@ describe("a fabric page's bag whose lightest and cheapest version is in another 
   it("names the version in the chart where the page lists one of several", async () => {
     const { dispose, points } = await fabricPage([bag("mixed", ...(mixed.builds.slice(0, 2) as [PublicBuild]))]);
     expect(points.mixed).toEqual([[700, "Ultra"]]);
+    dispose();
+  });
+});
+
+describe("a bag whose one version comes in two fabrics", () => {
+  const both: PublicBuild = {
+    ...version("Only", "polyester", 800, 200),
+    alsoFabrics: ["nylon"],
+    shellFabrics: [
+      { style: "Example Shield 210D", family: "polyester" },
+      { style: "Example Shield 210D", family: "nylon" },
+    ],
+  };
+  const models = [bag("both", both), bag("plain", version("Plain", "nylon", 900, 200))];
+  const chartOf = async (...args: Parameters<typeof weightAssets>) => {
+    const { files, frame } = await weightAssets(...args);
+    const { models } = JSON.parse([...files].find(([file]) => file.endsWith(".json"))?.[1] ?? "") as WeightChart;
+    return { frame, still: files.get(frame.wide.slice(1)) ?? "", points: models[0]?.[4] };
+  };
+
+  it("has one mark in both colours, both fabrics in the key and one weight in the readout", async () => {
+    const { frame, still, points } = await chartOf(models);
+    expect(frame.fabrics.filter(Boolean)).toEqual(["Nylon", "Polyester"]);
+    expect(points?.map(([, grams, fabric, , name]) => [grams, fabric, name])).toEqual([
+      [800, 5, "Polyester / Nylon"],
+      [800, 0, "Polyester / Nylon"],
+    ]);
+    const mark = /data-m="both".*?<\/g>/.exec(still)?.[0] ?? "";
+    expect(mark.match(/class="build-dot"/g)).toHaveLength(1);
+    expect(mark).toContain('fill="url(#split-5-0)"');
+    expect([frame.sizes, frame.bars]).toEqual([false, false]);
+  });
+
+  it("is on each fabric's page once, in that page's colour", async () => {
+    for (const [id, index] of [
+      ["nylon", 0],
+      ["polyester", 5],
+    ] as const) {
+      const list = filterModels(models, `?fabric=${id}`);
+      expect(list.filter(({ slug }) => slug === "both")).toHaveLength(1);
+      const { points } = await chartOf(list, undefined, id);
+      expect(points?.map(([, grams, fabric, , name]) => [grams, fabric, name])).toEqual([[800, index, ""]]);
+    }
+  });
+
+  it("puts only UHMWPE cards on the UHMWPE page, and a card for each of its fabrics on the full list", () => {
+    const shell: PublicBuild = {
+      ...version("Only", "uhmwpe", 800, 200),
+      alsoFabrics: ["nylon"],
+      shellFabrics: [
+        { style: "ULTRA 200X", family: "ULTRA X" },
+        { style: "840D nylon", family: "nylon" },
+      ],
+    };
+    const cards = (fabric?: (typeof FABRIC_PAGES)[number]) => {
+      const dispose = render(
+        () => <BackpacksPage models={[bag("both", shell)]} drawings={{}} fabric={fabric} />,
+        document.body,
+      );
+      const names = [...document.querySelectorAll(".fab-card h3")].map(words);
+      dispose();
+      return names;
+    };
+    expect(cards(FABRIC_PAGES[0])).toEqual(["ULTRA X / ULTRA TX"]);
+    expect(cards()).toEqual(["ULTRA X / ULTRA TX", "Nylon"]);
+  });
+
+  it("names both fabrics on its card, in the table and in its sort key", () => {
+    const dispose = render(() => <BackpacksPage models={models} drawings={{}} />, document.body);
+    const card = document.querySelector("#bag-both");
+    const named = "Example Shield 210D (Polyester / Nylon)";
+    const cells = [...(card?.querySelectorAll(".specs div") ?? [])].map(words);
+    expect(cells).toContain(`Fabric${named}`);
+    expect(card?.getAttribute("data-fabric-sort")).toBe(named);
+    expect(words(document.querySelector("#table tr[data-model=both]"))).toContain(named);
     dispose();
   });
 });

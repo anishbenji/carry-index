@@ -3,7 +3,7 @@ export interface BuildPt {
   grams: number;
   imperial: string;
   fabricIdx: number;
-  /** The version's name, where the list has one fabric to name. */
+  /** The version's name where the list has one fabric to name, or both fabrics of a version in two. */
   name?: string | undefined;
 }
 

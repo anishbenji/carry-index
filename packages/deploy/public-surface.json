@@ -1,4 +1,5 @@
 [
+  "bagSchema.alsoFabrics[]: string",
   "bagSchema.brand: string",
   "bagSchema.capacityLitres: number",
   "bagSchema.fabric: string",
@@ -22,6 +23,7 @@
   "journalPostSchema.title: string",
   "publicCatalogueSchema.listing[].brand: string",
   "publicCatalogueSchema.listing[].buildClass: string",
+  "publicCatalogueSchema.listing[].builds[].alsoFabrics[]: string",
   "publicCatalogueSchema.listing[].builds[].baseFabric.family: string",
   "publicCatalogueSchema.listing[].builds[].baseFabric.style: string",
   "publicCatalogueSchema.listing[].builds[].brand: string",
@@ -289,6 +291,7 @@
   "publicCatalogueSchema.listing[].subStyles[]: string",
   "publicCatalogueSchema.models[].brand: string",
   "publicCatalogueSchema.models[].buildClass: string",
+  "publicCatalogueSchema.models[].builds[].alsoFabrics[]: string",
   "publicCatalogueSchema.models[].builds[].baseFabric.family: string",
   "publicCatalogueSchema.models[].builds[].baseFabric.style: string",
   "publicCatalogueSchema.models[].builds[].brand: string",

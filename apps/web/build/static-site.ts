@@ -347,7 +347,7 @@ export function staticSite(options: StaticSiteOptions): Plugin {
             !page.fallback &&
             (!page.group || page.group.scale)
           )
-            plots.set(file, await weightAssets(page.models, page.group?.scale, page.fabric !== undefined));
+            plots.set(file, await weightAssets(page.models, page.group?.scale, page.fabric?.id));
       if (plots.size) {
         this.emitFile({ type: "chunk", id: resolve(scriptsDir, "weight-chart.ts"), name: "weight-chart" });
         this.addWatchFile(resolve(options.root, "src/weight/plot.css"));
