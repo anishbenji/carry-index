@@ -108,7 +108,7 @@ variants:
         - 55.1
     as_written:
       weight: 385G
-      dims: 27.5cm x 54cm x 18cm
+      dims: 27.5cm x 54cm x 18cm | 10.8” x 21.3” x 7.1”
       volume: 28L
     units:
       weight:

@@ -121,7 +121,7 @@ model:
     covers: 'CTB26 26L mainline 2023 nylon release (not ULTRA) after 2-3 weeks of use; compared with his Civic Half Zip 26; says the CTB fabric is thinner. Uploaded 2023-05-29. Discloses: Description only says 3 weeks of use; no affiliate links, sample or sponsorship statement.'
     used_for:
     - ctb26-pro-2
-  sourcing: Based on owner reviews of the ULTRA version on Evergoods' site, owner reviews at Mukama and Rushfaster, reviews of the 420D nylon version from Nomads Nation and Pack Hacker, video reviews from Danny Packs and Ryan Bowman, and Evergoods' own pages.
+  sourcing: Based on owner reviews of the ULTRA version on EVERGOODS' site, owner reviews at Mukama and Rushfaster, reviews of the 420D nylon version from Nomads Nation and Pack Hacker, video reviews from Danny Packs and Ryan Bowman, and EVERGOODS' own pages.
   pitch:
     text: A travel pack that opens like a suitcase, with a front pocket you can reach from the side.
     basis: ours
@@ -199,14 +199,14 @@ variants:
     method: Search subagent, page opened through WebFetch on 13 Nov 2026
     fields:
     - made_in
-    note: From a retailer; no Evergoods page states it
+    note: From a retailer; no EVERGOODS page states it
   - date: '2026-11-13'
     source: evergoods-the-ultra-travel-system-coming-soon
     basis: page
     method: Search subagent, page opened through WebFetch on 13 Nov 2026
     fields:
     - release
-    note: Evergoods calls it a limited edition collection with no restock planned
+    note: EVERGOODS calls it a limited edition collection with no restock planned
   made_in: Vietnam
   units:
     weight:
@@ -679,7 +679,7 @@ variants:
           - 11.5
           - 8
         from: maker
-  # Evergoods' page gives no country of manufacture for this version; its inner label says only designed and developed in Bozeman.
+  # EVERGOODS' page gives no country of manufacture for this version; its inner label says only designed and developed in Bozeman.
   card:
     opens:
       value: clamshell
@@ -771,7 +771,7 @@ claims:
     size: Same, 26L
     fabric: ULTRA (Mukama owner), 420D nylon (Pack Hacker), not stated (Rushfaster owner)
     assigned: 'yes'
-    found: Evergoods lists the usual CIVIC Travel Bag pocket set on the ULTRA page; it does not say outright that the layout is identical, and one of the three sources is an owner of the ULTRA build.
+    found: EVERGOODS lists the usual CIVIC Travel Bag pocket set on the ULTRA page; it does not say outright that the layout is identical, and one of the three sources is an owner of the ULTRA build.
     decided: '2026-11-13'
   status: approved
   source_notes:
@@ -786,7 +786,7 @@ claims:
     about: same build; one verified customer review on a retailer's page
   replaces: ctb26-pro-1
   wording_note: 'One 420D owner, not a repeated line. Yoke, stash and security detail unsupported; second owner''s point split to -b. 17 Nov 2026: support widened with Pack Hacker, Rushfaster, Mukama, Danny Packs (research/reviews-2026-11-17/merged/ctb26.json points 0, 1); was ''one owner review''. Pack Hacker (420D nylon), a Rushfaster owner (earlier build) and a Mukama owner (ULTRA) all confirm lots of pockets and good organisation. Danny Packs (X-Pac build) says the front pocket adds space ''without eating into the main compartment''. Build label changed from ''From reviews of the 420D nylon build'' to ''Also from reviews of the 420D nylon, X-Pac and earlier builds'' to fit the wider sources. Reworded the same day from ''Plenty of pockets, with some left spare.'' to ''Plenty of well-organised pockets, none eating into each other or the main compartment.''. Anish asked on 17 Nov 2026 for his two pocket lines to be one. No single source states the whole line: Pack Hacker, a Rushfaster owner
-    and a Mukama owner back plenty of pockets and good organisation, the Evergoods owner review backs pockets not robbing each other, and Danny Packs backs not eating into the main compartment. This line now also covers ''Filling one pocket does not eat into the space of the others.'' (ctb26-pro-1-b), merged into it the same day at Anish''s call. 7 Dec 2026: reworded from ''Plenty of well-organised pockets, none eating into each other or the main compartment.''. Dropped danny-packs-video-evergoods-ctb26-revisited (backed only not eating into the main compartment) and evergoods-civic-travel-bag-26l (backed spare pockets and pockets not robbing each other, not organisation); support updated to ''three reviewers and owners agree'' and from_build.label updated to ''Also from a 420D nylon review and an owner of an earlier version''.'
+    and a Mukama owner back plenty of pockets and good organisation, the EVERGOODS owner review backs pockets not robbing each other, and Danny Packs backs not eating into the main compartment. This line now also covers ''Filling one pocket does not eat into the space of the others.'' (ctb26-pro-1-b), merged into it the same day at Anish''s call. 7 Dec 2026: reworded from ''Plenty of well-organised pockets, none eating into each other or the main compartment.''. Dropped danny-packs-video-evergoods-ctb26-revisited (backed only not eating into the main compartment) and evergoods-civic-travel-bag-26l (backed spare pockets and pockets not robbing each other, not organisation); support updated to ''three reviewers and owners agree'' and from_build.label updated to ''Also from a 420D nylon review and an owner of an earlier version''.'
 - id: ctb26-pro-2
   kind: pro
   text: Useful external bottle pockets.
@@ -864,7 +864,7 @@ claims:
 - id: ctb26-pro-3
   kind: pro
   text: An aluminium stay keeps the bag sturdy when carried by the side handle.
-  support: Evergoods' product page
+  support: EVERGOODS' product page
   scope: design
   basis: unstated
   sources:
@@ -878,7 +878,7 @@ claims:
     about: this bag's own page
   evidence:
     status: supported
-    note: 'Evergoods'' ULTRA page lists "Aluminum side stay for sturdy side carry".'
+    note: 'EVERGOODS'' ULTRA page lists "Aluminum side stay for sturdy side carry".'
     checked: '2026-12-15'
     method: Page opened by Claude on 15 Dec 2026; GPT-6.2 Sol opened it separately the same day.
   replaces: ctb26-pro-3
@@ -899,7 +899,7 @@ claims:
     size: Same, 26L (the owner names the CTB26)
     fabric: 420D nylon
     assigned: 'yes'
-    found: Evergoods lists the usual CIVIC Travel Bag pocket set on the ULTRA page; it does not say outright that the layout is identical.
+    found: EVERGOODS lists the usual CIVIC Travel Bag pocket set on the ULTRA page; it does not say outright that the layout is identical.
     decided: '2026-11-13'
   status: held
   source_notes:
@@ -1029,7 +1029,7 @@ legacy:
   laptop: 16"
   fabric: ULTRA 200X
   opening: Panel-load clamshell
-  brand: Evergoods
+  brand: EVERGOODS
   src: https://evergoods.us/products/civic-travel-bag-ultra
   claims:
   - id: ctb26-pro-1
