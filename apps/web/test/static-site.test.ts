@@ -437,14 +437,15 @@ it("keeps full chart names on the published sling and UHMWPE listings", () => {
   checkChartLabels(slingsOnly);
   checkChartLabels(uhmwpe);
   expect(overlappingPairs(slings, "compact")).toEqual([
+    "aer-day-sling-4 / alpaka-flight-sling-pro-2-5l",
     "aer-day-sling-4-max / rework-toshi-sling-6l-v2",
     "aer-day-sling-4-max / rework-toshi-sling-6l-v2",
+    "aer-street-sling / pioneer-carry-a4u-sling-2-0",
     "alpaka-flight-sling-1l / fyro-citta-sling-1l",
     "fyro-citta-sling-3l / tomtoc-explorer-t21-s",
   ]);
   expect(overlappingPairs(slingsOnly)).toEqual([
-    "aer-day-sling-4-max / rework-toshi-sling-6l-v2",
-    "aer-day-sling-4-max / rework-toshi-sling-6l-v2",
+    "aer-day-sling-4 / alpaka-flight-sling-pro-2-5l",
     "aer-day-sling-4-max / rework-toshi-sling-6l-v2",
     "aer-day-sling-4-max / rework-toshi-sling-6l-v2",
     "alpaka-flight-sling-1l / fyro-citta-sling-1l",
@@ -1665,13 +1666,13 @@ describe("staticSite", () => {
 
   it("inlines the bag sheet into bag pages and writes every sheet as served beside the output folder (P-8)", async () => {
     const { emitted, sources, generate, out } = await started();
-    // A bag page without photos keeps the sheet's no-photo block (`withBagBlocks`); the others go without it.
-    const plainBag = "p{margin:0}.card{margin:1px}";
-    const soloRules = ".solo .dviews{margin:3px}";
+    // A bag page with photos keeps the sheet's photo block (`withBagBlocks`); the others go without it.
+    const plainBag = "p{margin:0}.card{margin:1px}.solo .dviews{margin:3px}";
+    const photoBlock = ".media-col .dviews{margin:3px}";
     const bagSheet = {
       type: "asset" as const,
       fileName: "assets/styles-bag-AbCdEfGh.css",
-      source: `${plainBag}@supports (--solo-draw: 1){${soloRules}}`,
+      source: `${plainBag}@supports (--bag-photos: 1){${photoBlock}}`,
       names: ["styles-bag.css"],
     };
     const listingSheet = {
@@ -1719,7 +1720,7 @@ describe("staticSite", () => {
         citations.some((c) => !citations.some((other) => other.url === c.url && !other.restricted));
       const count =
         model.builds.length === 1 ? 1 : maxBuilds(models.filter((other) => hasScopedSources(other) === scoped));
-      const sheet = bagStylesheet(model.photos?.length ? plainBag : plainBag + soloRules, count, scoped);
+      const sheet = bagStylesheet(model.photos?.length ? plainBag + photoBlock : plainBag, count, scoped);
       const servedBag = sheet + drawingRules + photoRules([model], count);
       const styles = [...html.matchAll(/<style>([\s\S]*?)<\/style>/g)].map((match) => match[1]);
       expect(styles, model.slug).toEqual([servedBag]);

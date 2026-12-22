@@ -1,0 +1,183 @@
+model:
+  id: alpaka-flight-sling-pro-2-5l
+  brand: alpaka
+  label: Flight Sling Pro (2.5L)
+  category: sling
+  carry_modes:
+  - shoulder
+  use:
+  - edc
+  - travel
+  build_class: structured
+  drawings:
+  - file: drawings/alpaka-flight-sling-pro-2-5l/sketch/alpaka-flight-sling-pro-2-5l-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/alpaka-flight-sling-pro-2-5l/sketch/alpaka-flight-sling-pro-2-5l-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/alpaka-flight-sling-pro-2-5l/sketch/alpaka-flight-sling-pro-2-5l-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/alpaka-flight-sling-pro-2-5l/sketch/alpaka-flight-sling-pro-2-5l-sketch-open.svg
+    kind: drawing
+    view: open
+    label: Main compartment
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/alpaka-flight-sling-pro-2-5l/sketch/alpaka-flight-sling-pro-2-5l-sketch-open-2.svg
+    kind: drawing
+    view: open
+    label: Front pocket
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  reviews:
+  - source: pack-hacker-alpaka-flight-sling-pro-2-5l
+    covers: Axoflux version. The main compartment feels roomy for 2.5 L. Deploying the bottle sleeve reduces interior
+      space and visibility. Pack Hacker discloses affiliate commissions.
+    used_for: []
+  sub_styles:
+  - tech-sling
+  family: Flight
+  pitch:
+    text: A sling with a fleece-lined sleeve for a small tablet.
+    basis: ours
+    decided: '2026-12-21'
+    source: alpaka-flight-sling-pro-2-5l
+variants:
+- id: alpaka-flight-sling-pro-2-5l-axoflux-400d
+  name: Flight Sling Pro (2.5L)
+  short_name: Axoflux 400D
+  page: alpaka-flight-sling-pro-2-5l
+  fabric:
+    shell:
+    - alpaka-axoflux-400d-nylon
+    shell_as_written: Axoflux 400D ripstop nylon
+    lining: Axoflux X-Grid 150D ripstop polyester — Grey
+    lining_material: alpaka-axoflux-x-grid-150d-polyester
+  volume_l: 2.5
+  weight_g: 350
+  dims_cm:
+    h: 18.5
+    w: 27.0
+    d: 6.0
+  as_written:
+    weight: 350g (0.77lbs)
+    volume: 2.5L
+    dims: 'Height: 18.5cm (7.3”) Width: 27cm (10.6”) Depth: 6cm (2.4”)'
+  colourways:
+  - name: Black
+  - name: Green
+  - name: Moonlight Blue
+  checks:
+  - date: '2026-12-21'
+    source: alpaka-flight-sling-pro-2-5l
+    basis: page
+    method: Maker product specifications and US variant metadata
+    fields:
+    - name
+    - fabric.shell
+    - volume_l
+    - weight_g
+    - dims_cm
+    - colourways
+    - fabric.lining
+    - price
+    - shoulder_strap
+    note: 'Strap length: 80-140cm (31.5”-55.1”)'
+  - date: '2026-12-21'
+    source: alpaka-our-quality
+    basis: page
+    method: Brand-wide production page and owner ruling of 30 Nov 2026
+    fields:
+    - made_in
+  - date: '2026-12-21'
+    source: alpaka-warranty
+    basis: page
+    method: Brand-wide warranty page
+    fields:
+    - warranty
+  units:
+    weight:
+      metric:
+        g: 350
+        from: maker
+      imperial:
+        lb: 0.77
+        from: maker
+    dims:
+      metric:
+        cm:
+        - 18.5
+        - 27.0
+        - 6.0
+        from: maker
+      imperial:
+        in:
+        - 7.3
+        - 10.6
+        - 2.4
+        from: maker
+  price:
+    amount: 79
+    currency: USD
+    seller: alpaka
+  link:
+    url: https://alpakagear.com/products/flight-sling-pro-2-5l
+    kind: product-page
+    affiliate_url: null
+  shoulder_strap:
+    cm:
+    - 80
+    - 140
+    in:
+    - 31.5
+    - 55.1
+  made_in: China
+  warranty: Lifetime warranty against manufacturing defects; repair first, else store credit or a replacement of
+    the same value
+  card:
+    opens: null
+    laptop_access: null
+    laptop_fits: null
+    zips:
+    - words: YKK AquaGuard and standard zips
+      basis: page
+      source: alpaka-flight-sling-pro-2-5l
+      read: '2026-12-21'
+      quote: YKK AquaGuard and standard zippers
+    max_load: null
+    hip_belt: null
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets:
+      value:
+        count: 1
+        kind: external
+      basis: page
+      source: alpaka-flight-sling-pro-2-5l
+      read: '2026-12-21'
+      quote: 1 expandable bottom sleeve with drawstring and cord lock (fits bottles up to 8cm in diameter)
+    hidden_pocket: null
+    luggage_pass_through: null
+features:
+- id: alpaka-flight-sling-pro-2-5l-feature
+  text: A drawstring sleeve for a bottle or umbrella zips away when empty.
+  scope: design
+  status: approved
+  sources:
+  - alpaka-flight-sling-pro-2-5l
+  applies_to:
+  - alpaka-flight-sling-pro-2-5l-axoflux-400d
+claims: []
