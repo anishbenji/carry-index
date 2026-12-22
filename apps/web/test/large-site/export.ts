@@ -2,7 +2,8 @@ import { spawnSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import type { PublicCatalogue } from "@cj/schema";
-import { syntheticCode, syntheticSlug } from "./names.ts";
+import type { LargeList } from "./names.ts";
+import { copied, inList, syntheticCode, syntheticSlug } from "./names.ts";
 
 const root = fileURLToPath(new URL("../../../../", import.meta.url));
 const args = process.argv.slice(2);
@@ -13,20 +14,24 @@ if (exported.status !== 0) process.exit(1);
 const [out = ""] = args;
 const catalogue = JSON.parse(readFileSync(out, "utf8")) as PublicCatalogue;
 const count = Number(process.env.LARGE_LIST_COUNT);
+const list = (process.env.LARGE_LIST ?? "backpacks") as LargeList;
 // Each count is a list size the evidence needs exactly (30 the most one page holds, 31 the fewest numbered pages), with
 // at least one synthetic copy so the copied drawings are built too: a real catalogue that large leaves its last
 // backpacks out.
-const real = catalogue.models.filter(({ category, builds }) => category === "backpack" && builds.length > 0);
+const real = catalogue.models.filter(inList(list));
 // Both routes need the requested count, including after the catalogue adds other fabrics.
-const published = real.filter((m) => m.builds.some((b) => b.fabric === "uhmwpe")).slice(0, count - 1);
+const published = real
+  .filter((m) => list === "slings" || m.builds.some((b) => b.fabric === "uhmwpe"))
+  .slice(0, count - 1);
 const left = new Set(real.filter((m) => !published.includes(m)).map(({ slug }) => slug));
 catalogue.models = catalogue.models.filter(({ slug }) => !left.has(slug));
 catalogue.listing = catalogue.listing.filter(({ slug }) => !left.has(slug));
 for (let n = published.length + 1; n <= count; n++) {
-  const from = published[(n * 5) % published.length];
-  if (!from) throw new Error("no published backpack to copy");
+  const from = copied(published, n, count);
+  if (!from) throw new Error("no published bag to copy");
   const name = (slug: string) => `synthetic-${n}-${slug}`;
-  const grams = ((n * 37) % 13) * 25 - 150;
+  const spread = ((n * 37) % 13) * 25 - 150;
+  const grams = list === "backpacks" ? spread : n === count ? 3000 : Math.max(0, spread);
   catalogue.models.push({
     ...from,
     slug: syntheticSlug(n),
