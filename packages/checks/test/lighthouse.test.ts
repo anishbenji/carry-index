@@ -15,7 +15,7 @@ import { headerNames, headerValues, REQUIRED_HEADERS } from "../../deploy/src/he
 import { MAX_FILE_BYTES } from "../../deploy/src/seal.ts";
 import { readPhotos } from "../../pipeline/src/catalogue.ts";
 import { REPO_ROOT } from "../src/cli/root.ts";
-import type { LighthousePage } from "../src/lighthouse.ts";
+import type { LighthousePage, RunMetrics } from "../src/lighthouse.ts";
 import {
   answersOk,
   baseUrlFromArgs,
@@ -678,6 +678,118 @@ describe("runsByPage", () => {
         "gateConfirmedAt=unavailable ",
       );
     }
+  });
+
+  describe("what kept a slow load's main thread busy", () => {
+    const PATH = "/fabrics/ultra";
+    const task = (startTime: number, duration: number, url: string) => ({ startTime, duration, url });
+    const DETAIL = {
+      environment: { benchmarkIndex: 2402.5 },
+      work: {
+        details: {
+          items: [
+            { group: "styleLayout", duration: 888.4 },
+            { group: "other", duration: 1114 },
+          ],
+        },
+      },
+      tasks: {
+        details: {
+          items: [
+            task(1191, 238, `${ORIGIN}${PATH}`),
+            task(935, 200, "Unattributable"),
+            task(1453, 150, `${ORIGIN}/not-in-the-build`),
+          ],
+        },
+      },
+    };
+    const run = (tbt: number, detail: { environment?: unknown; work?: unknown; tasks?: unknown } = DETAIL) => {
+      const report = lhr(PATH, { tbt }) as { audits: object };
+      const audits = {
+        ...report.audits,
+        "mainthread-work-breakdown": detail.work,
+        "long-tasks": detail.tasks,
+      };
+      return readRun({ ...report, environment: detail.environment, audits });
+    };
+    const added = (runs: RunMetrics[]) => navigationDiagnosticLines(page("fabric note"), runs, undefined).slice(3);
+
+    it("prints each slow load's, then one faster load's to compare", () => {
+      const fast = { environment: { benchmarkIndex: 3000 }, work: DETAIL.work, tasks: { details: { items: [] } } };
+      expect(added([run(246), run(0, fast), run(50)])).toEqual([
+        "lighthouse: main thread, fabric note (/fabrics/ultra) run 1: total blocking time 246 ms, benchmark index 2402.5",
+        "  work: styleLayout 888 ms, other 1114 ms",
+        "  first contentful paint 900 ms, to the end of the last long task: 703 ms",
+        "  long tasks: 3",
+        "    at 935 ms for 200 ms, unattributable",
+        `    at 1191 ms for 238 ms, ${ORIGIN}${PATH}`,
+        `    at 1453 ms for 150 ms, ${ORIGIN}${WITHHELD_PATH}`,
+        expect.stringContaining("run 3: total blocking time 50 ms"),
+        ...Array(6).fill(expect.any(String)),
+        "lighthouse: main thread, fabric note (/fabrics/ultra) run 2, a faster load to compare: total blocking time 0 ms, benchmark index 3000",
+        "  work: styleLayout 888 ms, other 1114 ms",
+        "  first contentful paint 900 ms, to the end of the last long task: none",
+        "  long tasks: 0",
+      ]);
+    });
+
+    it("prints nothing for a page whose loads are all under 50 ms", () => {
+      expect(added([run(0), run(49.9), run(5)])).toEqual([]);
+    });
+
+    it("keeps to 15 lines a load, with the longest tasks in order of start", () => {
+      const items = Array.from({ length: 20 }, (_, i) => task(i * 100, 50 + i, "Unattributable"));
+      const lines = added([run(900, { ...DETAIL, tasks: { details: { items } } })].flatMap((r) => [r, r, r]));
+      expect(lines).toHaveLength(45);
+      expect(lines.slice(4, 6)).toEqual([
+        "    at 1000 ms for 60 ms, unattributable",
+        "    at 1100 ms for 61 ms, unattributable",
+      ]);
+      expect(lines[14]).toBe("    and 10 shorter");
+    });
+
+    it.each([
+      ["absent", {}],
+      ["null", { environment: null, work: null, tasks: null }],
+      ["another shape", { environment: "x", work: { details: { items: {} } }, tasks: { details: [] } }],
+      [
+        "odd rows",
+        { environment: { benchmarkIndex: "1" }, work: { details: { items: [null, { group: 1 }] } }, tasks: [] },
+      ],
+    ])('prints "not available" and does not throw when the fields are %s', (_, detail) => {
+      expect(added([run(80, detail), run(80, detail), run(80, detail)]).slice(0, 4)).toEqual([
+        "lighthouse: main thread, fabric note (/fabrics/ultra) run 1: total blocking time 80 ms, benchmark index not available",
+        "  work: not available",
+        "  first contentful paint 900 ms, to the end of the last long task: not available",
+        "  long tasks: not available",
+      ]);
+    });
+
+    it("prints only Lighthouse's own work names, and any number of tasks in 15 lines", () => {
+      const odd = `${ORIGIN}/?token=secret`;
+      const work = { details: { items: [{ group: odd, duration: 9 }, ...DETAIL.work.details.items] } };
+      const items = Array.from({ length: 200_000 }, (_, i) => task(i, 1, "Unattributable"));
+      const lines = added([run(80, { ...DETAIL, work, tasks: { details: { items } } }), run(80), run(80)]);
+      expect(lines[1]).toBe("  work: styleLayout 888 ms, other 1114 ms");
+      expect(lines[14]).toBe("    and 199990 shorter");
+      expect(lines.join()).not.toContain("secret");
+    });
+
+    it("never changes the verdict", () => {
+      for (const tbts of [
+        [246, 80, 0],
+        [246, 0, 0],
+      ]) {
+        const judge = (detail: object) =>
+          evaluatePage(
+            page("fabric note"),
+            tbts.map((tbt) => run(tbt, detail)),
+            undefined,
+            { live: true },
+          );
+        expect(judge(DETAIL)).toEqual(judge({}));
+      }
+    });
   });
 
   it("still refuses a copied report with different diagnostic fields", () => {
