@@ -130,7 +130,6 @@ export function zoomable(
     if (!e.buttons) grab = undefined;
     else if (on() && (dragged || Math.hypot(e.clientX - grab.clientX, e.clientY - grab.clientY) > 4)) {
       dragged = true;
-      svg.setPointerCapture(e.pointerId);
       move(1, point(grab.clientX, grab.clientY), point(e.clientX, e.clientY));
       grab = e;
     }

@@ -106,8 +106,11 @@ async function load(root: Plot) {
       : "";
   };
   const { picks, toggle, write } = comparison(held, pick, about, () => {
+    const was = root.offsetHeight;
     select(-1);
     write();
+    // The list grows above the chart, which stays where the reader has it.
+    scrollBy(0, root.offsetHeight - was);
     said.textContent = `Bags compared: ${picks.size}`;
     void render();
   });

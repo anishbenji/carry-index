@@ -350,8 +350,6 @@ export async function draw(
       ],
     ],
   ];
-  const range = (from: number, length: number, digits = 0) =>
-    `${from.toFixed(digits)} to ${(from + length).toFixed(digits)}`;
-  const seen = `Bags in view: ${screen.filter((s) => s.active).length}, ${range(x0, dx)} L, ${range(low / u, dy / u, +imperial)} ${imperial ? "lb" : "g"}`;
+  const seen = `Bags in view: ${screen.filter((s) => s.active).length}, ${Math.round(x0)} to ${Math.round(x0 + dx)} L, ${(low / u).toFixed(+imperial)} to ${((low + dy) / u).toFixed(+imperial)} ${imperial ? "lb" : "g"}`;
   return { shapes, screen, packed, plot, unplaced, seen };
 }
