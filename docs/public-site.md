@@ -1109,7 +1109,7 @@ empty today; a slug can join a named band in its type or use an explicit pixels-
 The full catalogue supplies one factor per type and band to both listings. That factor fits the widest pair of its
 largest drawing at the reference column width; front, side and back keep their body corrections and rulers. At each
 layout width every drawing in the band receives the same zoom. In the phone strip, which can scroll, a shared zoom floor keeps every image at least 122 px
-high, 100 px for a sling or 60 px for a pouch (`drawingMinHeight`): today's smallest backpack side view was 163 px at the old listing scale, 122.25 px at 320 px, rounded down.
+high, 90 px for a sling or 60 px for a pouch (`drawingMinHeight`): today's smallest backpack side view was 163 px at the old listing scale, 122.25 px at 320 px, rounded down.
 From 900 px the drawings always fit their column, even at a very small text size. If a
 single factor cannot satisfy both the column width and that floor, the build stops so the owner can assign a band or
 override. No per-image clamp breaks the shared scale. Engines without CSS typed arithmetic retain the reference

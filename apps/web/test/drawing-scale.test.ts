@@ -93,8 +93,8 @@ it("uses the measured 122px minimum without breaking the shared factor", () => {
   expect(minimumNominal * scale.minimumZoom).toBeGreaterThanOrEqual(122);
 });
 
-it("gives slings a 100px minimum, pouches 60px and every other category the backpacks' 122px", () => {
-  expect(drawingMinHeight("sling")).toBe(100);
+it("gives slings a 90px minimum, pouches 60px and every other category the backpacks' 122px", () => {
+  expect(drawingMinHeight("sling")).toBe(90);
   expect(drawingMinHeight("pouch")).toBe(60);
   for (const category of ["backpack", "crossbody", "duffel", "tote"] as const)
     expect(drawingMinHeight(category), category).toBe(122);
