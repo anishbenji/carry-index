@@ -32,8 +32,12 @@ In the owner's words: "The page has one switch, Metric / Imperial, and everythin
 | Airline limits converted to imperial | not stored yet (see below) | inches and pounds to 1 decimal |
 
 **Whole grams (owner, 30 Nov 2026).** Grams are stored and shown in whole grams, even where a maker prints a
-fraction of a gram (ULA prints 799.5 g for one pack; the data holds 800 g). This is the one exception to rule 1: the
-maker's own figure is kept as printed in every other unit and precision.
+fraction of a gram (ULA prints 799.5 g for one pack; the data holds 800 g).
+
+**Whole millimetres.** A maker's half millimetre is kept to the nearest whole millimetre, halves up (Moment prints
+15.25 cm for one sling; the data holds 15.3 cm).
+
+These are the two exceptions to rule 1: the maker's own figure is kept as printed in every other unit and precision.
 
 The last row's "not stored yet" dates from 13 Nov 2026: the airline file now stores the converted figures (see
 "Airlines" below).
@@ -54,7 +58,10 @@ The last row's "not stored yet" dates from 13 Nov 2026: the airline file now sto
 ## Bags: what is stored
 
 Each build in `data/bags/` has a `units` block, written by `tools/migrate/apply_decisions.py` (the `UNITS` table) and
-checked by `tools/validate.py`. The maker's exact wording stays in `as_written`.
+checked by `tools/validate.py`. The maker's exact wording stays in `as_written`. To catch typing
+slips, the validator stops on a volume or a `from: maker` figure that is not in that wording with its unit; text it
+cannot read is only counted. Which of several printed figures applies (a range, an expanded volume, another version,
+height or width) stays with the reviewer who checks the source.
 
 ```yaml
 units:
