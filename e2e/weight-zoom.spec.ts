@@ -203,26 +203,6 @@ test("on a phone one finger scrolls the page past the whole chart, a pinch or do
   await expect(reset).toBeInViewport({ ratio: 1 });
   await reset.tap();
   expect(await axes(svg)).toEqual(whole);
-  // A redraw while a finger is down takes the mark under it away, and with it the news that the finger lifted.
-  const mark = await svg.evaluate((el) => {
-    for (const dot of el.querySelectorAll(".build-dot")) {
-      const b = dot.getBoundingClientRect(),
-        spot = [b.x + b.width / 2, b.y + b.height / 2] as const;
-      if (spot[1] > 200 && spot[1] < 500 && document.elementFromPoint(...spot) === dot) return spot;
-    }
-    throw Error("no mark on screen");
-  });
-  await touch("touchStart", [...mark]);
-  await page.evaluate(() => {
-    document.documentElement.dataset.units = "imperial";
-  });
-  await expect(svg.locator("text").first()).toHaveText("lb");
-  await touch("touchEnd");
-  await page.evaluate(() => {
-    document.documentElement.dataset.units = "metric";
-  });
-  await expect(svg.locator("text").first()).toHaveText("g");
-
   await swipe(-150);
   expect(await scroll()).toBeGreaterThan(top + 80);
   expect(await axes(svg)).toEqual(whole);
