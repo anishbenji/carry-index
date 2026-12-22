@@ -454,16 +454,16 @@ function cleanAs(svg: string, profile: Profile, found?: { title: boolean }): str
   return cleaned;
 }
 
-const LINE = /<line x1="([^"]*)" y1="([^"]*)" x2="([^"]*)" y2="([^"]*)"/g;
+const LINE = /<line x1="([^"]*)" y1="([^"]*)" x2="([^"]*)" y2="([^"]*)"([^>]*\/>)/g;
 
 /**
- * Writes each `<line>` as the same stroke in the shorter `<path>` form. One path per line: joining several into one
- * saves more but changes how their edges blend.
+ * Writes each self-closing `<line/>` as the same stroke in the shorter `<path>` form. One path per line: joining
+ * several into one saves more but changes how their edges blend.
  */
 export const shortLines = (svg: string): string =>
-  svg.replace(LINE, (_, x1, y1, x2, y2) => {
+  svg.replace(LINE, (_, x1, y1, x2, y2, rest) => {
     const end = y1 === y2 ? `H${x2}` : x1 === x2 ? `V${y2}` : `L${x2} ${y2}`;
-    return `<path d="M${x1} ${y1}${end}"`;
+    return `<path d="M${x1} ${y1}${end}"${rest}`;
   });
 
 /**
