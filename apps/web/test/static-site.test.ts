@@ -40,6 +40,7 @@ import { pagePath } from "../src/content-routes.ts";
 import { combinedListings, TYPE_SECTIONS, typeIsLive } from "../src/directory.ts";
 import { drawingScaleCss, drawingScales } from "../src/drawing-scale.ts";
 import { bagAlignCss, DRAWINGS, drawingFile } from "../src/drawings.ts";
+import { approvals, approvedDrawing } from "../src/HomePage.tsx";
 import {
   bagReferences,
   covers,
@@ -1096,6 +1097,14 @@ describe("staticSite", () => {
     const unread = pages.filter((page) => readerText(sources.get(page) ?? "") === "").length;
     expect(unread, "pages copy-check could not read whole; run bun run copy-check locally").toBe(0);
   }, 30_000);
+
+  it("matches every drawing approved for the home line-up to a published version", () => {
+    const builds = realCatalogue().models.flatMap((model) => model.builds.map((build) => ({ model, build })));
+    const unmatched = Object.keys(approvals).filter(
+      (slug) => !builds.some(({ model, build }) => build.slug === slug && approvedDrawing(model.slug, build)),
+    );
+    expect(unmatched).toEqual([]);
+  });
 
   it("links the live slings at /slings from the home page and every footer, and links only the Slings heading of the pair on /bags", async () => {
     const { sources, generate } = await started();
