@@ -5,6 +5,6 @@
 
 ### Fixed
 
-- The menu now marks "Bags" on every page of a bag type's list and on its comparison page, such as the second page of
-  slings. Before, only the backpacks pages did this.
+- The menu now marks "Bags" on the pages under every bag type, such as the second page of slings and the slings
+  comparison.
 - The About page's description, which search results can show, now says the catalogue covers bags, not only backpacks.
