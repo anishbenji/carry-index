@@ -1076,7 +1076,7 @@ main > section {
     translate: 0 var(--vs);
   }
   .listing-draw .dh {
-    bottom: var(--foot);
+    bottom: var(--foot, 0);
   }
   .listing-draw .dw svg {
     border-width: calc(1px / var(--z, 1));
