@@ -1,6 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import type { Locator } from "@playwright/test";
 import { expect, test } from "@playwright/test";
+import { drawingMinHeight } from "../apps/web/src/drawing-scale.ts";
 import { exportedModels } from "./drawing-catalogue.ts";
 import { watch } from "./ready.ts";
 
@@ -168,7 +169,9 @@ test("each card paints its listing views with rulers and a reachable final view"
         if (el instanceof HTMLImageElement) await el.decode();
       });
       await expect(image).toBeInViewport();
-      expect(await image.evaluate((el) => el.getBoundingClientRect().height)).toBeGreaterThanOrEqual(100);
+      expect(await image.evaluate((el) => el.getBoundingClientRect().height)).toBeGreaterThanOrEqual(
+        drawingMinHeight("sling"),
+      );
     }
   }
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
