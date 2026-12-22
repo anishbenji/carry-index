@@ -718,7 +718,7 @@ it("keeps Type and maker order on combined listings without the backpack-only co
   expect(document.querySelector(".gl-rank")).toBeNull();
   document.querySelector<HTMLButtonElement>("[data-facets-open]")?.click();
   const panel = document.querySelector("#facets");
-  expect(panel?.textContent).not.toMatch(/Kind of pack|Reset filters|Price:|Fabric: A|Grams per litre:/);
+  expect(panel?.textContent).not.toMatch(/Kind of pack|Reset filters|Price:|Fabric: A|Weight for volume:/);
   expect([...document.querySelectorAll("#facets legend")].map((el) => el.textContent)).not.toContain("Maker");
   const type = document.querySelector<HTMLSelectElement>("#cj-type");
   const sort = document.querySelector<HTMLSelectElement>("#cj-sort");
