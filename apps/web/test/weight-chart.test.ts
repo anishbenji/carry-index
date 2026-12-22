@@ -1,9 +1,9 @@
 import type { WeightChart } from "@cj/schema";
-import { afterEach, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
-afterEach(() => vi.unstubAllGlobals());
+let svg: SVGSVGElement;
 
-it("picks the bag under the finger when the browser moves the tap's click onto a close neighbour", async () => {
+beforeEach(async () => {
   // A far larger bag leaves the first two a few pixels apart.
   const models: WeightChart["models"] = [
     ["near", "Near bag", "Near bag", 0, [[27, 1440, 0, "3.2 lb"]]],
@@ -19,26 +19,56 @@ it("picks the bag under the finger when the browser moves the tap's click onto a
     <div class="plot-controls"></div>
     <div>${"<button></button>".repeat(5)}<div>${"<button></button>".repeat(4)}</div></div>
     <div><svg class="chart"></svg></div></div>`;
-  const svg = document.querySelector("svg") as SVGSVGElement;
+  svg = document.querySelector("svg") as SVGSVGElement;
   Object.defineProperties(svg, { clientWidth: { value: 348 }, clientHeight: { value: 1000 } });
   Element.prototype.getBoundingClientRect = () => new DOMRect(0, 0, 348, 1000);
   (SVGElement.prototype as SVGTextElement).getComputedTextLength = () => 0;
   document.elementFromPoint = () => null;
+  vi.resetModules();
   await import("../src/scripts/weight-chart.ts");
   await vi.waitFor(() => expect(svg.ariaBusy).toBe("false"));
+});
+afterEach(() => vi.unstubAllGlobals());
 
-  const spot = (i: number) => {
-    const dot = svg.querySelector(`[data-point="${i}"] .build-dot`);
-    return { clientX: Number(dot?.getAttribute("cx")), clientY: Number(dot?.getAttribute("cy")), bubbles: true };
-  };
+const mark = (i: number) => svg.querySelector(`[data-point="${i}"] .build-dot`) as Element;
+const spot = (i: number) => ({
+  clientX: Number(mark(i).getAttribute("cx")),
+  clientY: Number(mark(i).getAttribute("cy")),
+  bubbles: true,
+});
+/** A tap at bag `finger`, whose click the browser moves onto `clicked`. */
+const tap = (finger: number, clicked = finger) => {
+  mark(clicked).dispatchEvent(new PointerEvent("pointerup", spot(finger)));
+  mark(clicked).dispatchEvent(new MouseEvent("click", { ...spot(clicked), detail: 1 }));
+};
+/** A click with no pointer, as from voice control or a screen reader. */
+const activate = (i: number) => mark(i).dispatchEvent(new MouseEvent("click", { bubbles: true }));
+const picked = () => document.querySelector("select")?.value;
+
+it("picks the bag under the finger when the browser moves the tap's click onto a close neighbour", () => {
   expect(spot(1).clientX - spot(0).clientX).toBeLessThan(11);
-  for (const [finger, neighbour] of [
-    [0, 1],
-    [1, 0],
-  ] as const) {
-    const mark = svg.querySelector(`[data-point="${neighbour}"] .build-dot`);
-    mark?.dispatchEvent(new PointerEvent("pointerup", spot(finger)));
-    mark?.dispatchEvent(new MouseEvent("click", spot(neighbour)));
-    expect(document.querySelector("select")?.value).toBe(String(finger));
-  }
+  tap(0, 1);
+  expect(picked()).toBe("0");
+  tap(1, 0);
+  expect(picked()).toBe("1");
+});
+
+it("picks the bag a click with no pointer names, after a tap on another", () => {
+  tap(0);
+  expect(picked()).toBe("0");
+  // Not the close neighbour, which a second tap in one place moves on to.
+  activate(2);
+  expect(picked()).toBe("2");
+});
+
+it("picks the bag a click with no pointer names, after a drag", () => {
+  (document.querySelector("[id=vplot] > div:nth-child(2) > button:nth-child(2)") as HTMLButtonElement).click();
+  const at = (clientX: number) => ({ clientX, clientY: 500, bubbles: true, buttons: 1, pointerId: 1 });
+  svg.dispatchEvent(new PointerEvent("pointerdown", at(200)));
+  svg.dispatchEvent(new PointerEvent("pointermove", at(180)));
+  svg.dispatchEvent(new PointerEvent("pointerup", at(180)));
+  svg.dispatchEvent(new MouseEvent("click", { ...at(180), detail: 1 }));
+  expect(picked()).toBe("-1");
+  activate(1);
+  expect(picked()).toBe("1");
 });

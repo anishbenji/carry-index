@@ -276,11 +276,17 @@ async function load(root: Plot) {
   svg.onpointerup = (e) => {
     lifted = e;
   };
+  svg.onpointercancel = () => {
+    lifted = undefined;
+  };
   svg.onclick = (click) => {
-    if (zoom.dragged()) return;
     // A phone moves a tap's click onto a mark near the finger, which may not be the nearest.
-    const e = lifted ?? click,
-      el = document.elementFromPoint(e.clientX, e.clientY);
+    const e = lifted;
+    lifted = undefined;
+    // Voice control and screen readers click a mark with no pointer, which leaves `detail` at 0.
+    if (!e || !click.detail) return select(target(click.target));
+    if (zoom.dragged()) return;
+    const el = document.elementFromPoint(e.clientX, e.clientY);
     if (el?.closest("[data-point] text,.leader")) return select(target(el));
     const at = zoom.point(e),
       r = svg.getBoundingClientRect(),
