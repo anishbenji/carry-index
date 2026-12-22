@@ -96,18 +96,6 @@ describe("plan", () => {
     expect(plan(entries, { ...NONE, o: "weight-desc" }).order).toEqual([2, 0, 3, 1]);
     expect(compare("ULA", "aer")).toBeGreaterThan(0);
   });
-
-  it("puts the lightest first among entries with one sort value, either way, then keeps the page's order", () => {
-    const entries = [
-      ["200", "1000"],
-      ["200", "900"],
-      ["100", "950"],
-      ["200", "900"],
-    ].map(([o, w]) => ({ m: [true], o, w }));
-    expect(plan(entries, { ...NONE, o: "price-asc" }).order).toEqual([2, 1, 3, 0]);
-    expect(plan(entries, { ...NONE, o: "weight-desc" }).order).toEqual([1, 3, 0, 2]);
-    expect(plan(entries, NONE).order).toEqual([0, 1, 2, 3]);
-  });
 });
 
 it("labels bands and other ranges", () => {

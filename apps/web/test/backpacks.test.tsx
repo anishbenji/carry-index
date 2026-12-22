@@ -1,10 +1,8 @@
 import type { PublicBuild, PublicModel } from "@cj/schema";
-import type { JSX } from "@solidjs/web";
 import { render } from "@solidjs/web";
 import { Window } from "happy-dom";
 import { afterEach, describe, expect, it } from "vitest";
 import { checkBackpacksPage } from "../build/backpack-size.ts";
-import { fabricLists } from "../build/later-cards.ts";
 import { BackpacksPage } from "../src/BackpacksPage.tsx";
 import { GRAMS_PER_POUND } from "../src/chart.ts";
 import { combinedListings, filterModels, makerLabels } from "../src/directory.ts";
@@ -13,7 +11,6 @@ import { FABRIC_PAGES } from "../src/routes.ts";
 import { applyUnits } from "../src/scripts/controls-dom.ts";
 import { initDirectory } from "../src/scripts/directory-dom.ts";
 import { initListing } from "../src/scripts/listing-dom.ts";
-import { SORT } from "../src/scripts/listing-rules.ts";
 import { CATALOGUE } from "./fixtures.ts";
 
 const base = CATALOGUE.models[0] as PublicModel;
@@ -400,67 +397,6 @@ describe("backpack listing", () => {
     document.querySelector<HTMLButtonElement>("[data-facets-apply]")?.click();
     expect(document.querySelector(".chart .vbar")?.classList.contains("dimmed")).toBe(dim);
     dispose();
-  });
-
-  describe("a fabric's page and the full list under its filter", () => {
-    const nylon = (slug: string, weightGrams: number, amount: number, capacityLitres: number, style = "Robic") => ({
-      ...build,
-      slug,
-      shortName: slug,
-      fabric: "nylon" as const,
-      weightGrams,
-      capacityLitres,
-      gramsPerLitre: weightGrams / capacityLitres,
-      listPrice: { currency: "USD", amount },
-      shellFabrics: [{ style, family: "nylon" }],
-    });
-    const bag = (slug: string, brand: string, ...builds: [PublicBuild, ...PublicBuild[]]): PublicModel => ({
-      ...base,
-      slug,
-      name: slug,
-      brand,
-      builds,
-    });
-    const tied = nylon("tied", 1000, 200, 25);
-    const bags = [
-      // Its heaviest version is also its largest, cheapest and lightest for its volume.
-      bag("wide", "Aer", nylon("small", 700, 300, 20), nylon("large", 1200, 100, 40, "Ballistic")),
-      bag("middle", "ULA", nylon("only", 900, 250, 30, "CORDURA")),
-      // Level with the next bag in every other sort. Its version in another fabric puts it first in the full list.
-      bag("late", "Matador", { ...tied, slug: "light", fabric: "uhmwpe", weightGrams: 300, shellFabrics: [] }, tied),
-      bag("early", "Matador", { ...tied, weightGrams: 950, gramsPerLitre: tied.gramsPerLitre }),
-    ];
-    const fabric = FABRIC_PAGES.find(({ id }) => id === "nylon");
-    const listed = fabricLists(bags).find((list) => list.fabric === fabric)?.models ?? [];
-    const order = (address: string, page: () => JSX.Element) => {
-      document.defaultView?.history.replaceState(null, "", address);
-      const dispose = render(page, document.body);
-      initDirectory(document);
-      document.querySelector<HTMLButtonElement>("[data-facets-apply]")?.click();
-      const shown = [...document.querySelectorAll("#packs .card:not([hidden])")].map(({ id }) => id.slice(4));
-      dispose();
-      document.body.replaceChildren();
-      return shown;
-    };
-
-    const orders: Record<keyof typeof SORT, string[]> = {
-      "weight-asc": ["wide", "middle", "early", "late"],
-      "weight-desc": ["late", "early", "middle", "wide"],
-      "capacity-asc": ["wide", "early", "late", "middle"],
-      "capacity-desc": ["middle", "early", "late", "wide"],
-      "price-asc": ["early", "late", "middle", "wide"],
-      "gpl-asc": ["middle", "wide", "early", "late"],
-      "maker-asc": ["wide", "early", "late", "middle"],
-      "fabric-asc": ["middle", "wide", "early", "late"],
-    };
-
-    it.each(Object.keys(SORT))("list their bags in one order by %s", (sort) => {
-      const full = order(`/backpacks?fabric=nylon&sort=${sort}`, () => <BackpacksPage models={bags} drawings={{}} />);
-      const page = order(`/backpacks/nylon?sort=${sort}`, () => (
-        <BackpacksPage models={listed} drawings={{}} fabric={fabric} />
-      ));
-      expect({ full, page }).toEqual({ full: orders[sort], page: orders[sort] });
-    });
   });
 
   it("ranks all-pass bags by the lightest match and keeps a preview only across sorts", () => {

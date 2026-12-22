@@ -1166,8 +1166,8 @@ function Glance(props: { build: PublicBuild; rank?: BagRank | undefined }) {
 }
 
 /** The card's data attributes carry the sort keys its listing script reads (filtered lists use `data-t` instead of fabric/class/collab). */
-function cardAttributes(model: PublicModel, mixed = false, filtered?: boolean, byLightest?: boolean) {
-  const keys = cardKeys(byLightest ? { ...model, builds: [modelSummary(model).versions[0]] } : model, mixed);
+function cardAttributes(model: PublicModel, mixed = false, filtered?: boolean) {
+  const keys = cardKeys(model, mixed);
   return {
     "data-model": model.slug,
     "data-figures":
@@ -1212,8 +1212,6 @@ interface CardProps {
   rank?: BagRank | undefined;
   /** On a list with the version filters: the card carries what they match on, and links each version. */
   filtered?: boolean;
-  /** On a fabric's page: the bag sorts by its lightest version, as it does on the full list under that fabric's filter. */
-  byLightest?: boolean;
   combined?: boolean;
   /** The card carries its drawings' figures (`listing-geometry.ts`), as its page's sheet has no rule for each bag. */
   geometry?: boolean | undefined;
@@ -1228,7 +1226,7 @@ export function Card(props: CardProps & { pxPerMm: number; mixed?: boolean }) {
     <li
       class="card"
       id={`bag-${model.slug}`}
-      {...cardAttributes(model, props.mixed, props.filtered, props.byLightest)}
+      {...cardAttributes(model, props.mixed, props.filtered)}
       data-t={
         props.filtered
           ? [entryTokens(model), props.combined ? `t${model.category}` : "", tokens?.t].filter(Boolean).join(" ")
