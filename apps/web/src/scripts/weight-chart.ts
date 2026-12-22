@@ -102,7 +102,7 @@ async function load(root: Plot) {
     tip.textContent = b?.shortName ?? "";
     out.classList.toggle("pinned", !!b);
     out.textContent = b
-      ? `${b.fullName} · ${b.minL}${b.minL === b.maxL ? "" : `–${b.maxL}`} L · ${b.builds.map((d) => `${fabrics[d.fabricIdx]} ${imperial() ? d.imperial : `${d.grams} g`}`).join(" / ")}`
+      ? `${b.fullName} · ${b.minL}${b.minL === b.maxL ? "" : `–${b.maxL}`} L · ${[...new Set(b.builds.map((d) => `${fabrics[d.fabricIdx]} ${imperial() ? d.imperial : `${d.grams} g`}`))].join(" / ")}`
       : "Choose a bag to see its fabrics and weights. Tap again to cycle through nearby bags.";
     position();
   };

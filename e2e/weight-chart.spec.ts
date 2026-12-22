@@ -23,7 +23,10 @@ for (const [path, width] of LISTS.flatMap((path) => [390, 1280].map((width) => [
       const option = pick.locator("option").nth(n);
       const id = await option.getAttribute("value");
       await expect(page.locator("#vplot .hot")).toHaveAttribute("data-point", id ?? "");
-      await expect(page.locator("#vplot output")).toContainText((await option.textContent()) ?? "missing option");
+      const output = page.locator("#vplot output");
+      await expect(output).toContainText((await option.textContent()) ?? "missing option");
+      const builds = (await output.textContent())?.split(" · ").pop()?.split(" / ") ?? [];
+      expect(new Set(builds).size).toBe(builds.length);
     }
     await pick.press("Home");
     for (let i = 0; i < total; i++) {
@@ -124,6 +127,17 @@ for (const [path, width] of LISTS.flatMap((path) => [390, 1280].map((width) => [
     await page.locator("#vplot [data-point]").first().waitFor();
     await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
     expect(await page.locator("html").getAttribute("data-shift")).toBeNull();
+  });
+  test(`Clear filters appears without moving the chart on ${path} at ${width}`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 });
+    await gotoReady(page, `${path}#map`);
+    await page.locator("#vplot [data-point]").first().waitFor();
+    const controls = page.locator("#vplot .plot-controls");
+    const height = (await controls.boundingBox())?.height;
+    await page.locator("[data-facets-open]").click();
+    await page.locator("[data-volume]:visible").first().click();
+    await expect(controls.getByRole("button", { name: "Clear filters" })).toBeVisible();
+    expect((await controls.boundingBox())?.height).toBe(height);
   });
   test(`every density guide has a caption beyond the full range in both units on ${path} at ${width}`, async ({
     page,

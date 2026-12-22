@@ -3,3 +3,8 @@
 - The weight chart on the slings and crossbodies page now matches the backpacks chart. Colour shows the fabric and shape
   shows the kind of build. Hover, tap or pick a bag to see its fabrics and weights, and the page's filters fade the bags
   that do not match.
+- On the backpacks and slings charts, a fabric that two builds share at the same weight is listed once.
+
+### Fixed
+
+- Filtering the backpacks list no longer pushes its weight chart down, and "Clear filters" has a small gap before it.

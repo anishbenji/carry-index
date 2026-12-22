@@ -548,8 +548,6 @@ export function staticSite(options: StaticSiteOptions): Plugin {
       // listing page draws.
       let listingCss: string | undefined;
       let largeListCss: string | undefined;
-      // Clear filters appears with the first filter: without margins its line fits the height the controls hold.
-      const CLEAR_BUTTON = "#vplot .plot-controls button{margin-block:0}";
       const combinedCss = new Map<string, string>();
       if (listingSheet?.type === "asset") {
         const makers = catalogue.references?.makers;
@@ -574,9 +572,7 @@ export function staticSite(options: StaticSiteOptions): Plugin {
               drawingScaleCss(scale) +
                 listingGeometryCss(page.models, sets, scale) +
                 (page.models.length > CARDS_IN_HTML ? LATER_CSS : ""),
-              groupPlots.has(file)
-                ? plotCss + CLEAR_BUTTON
-                : chartSlotCss(chartLayout(page.models, page.group.chart).geometry),
+              groupPlots.has(file) ? plotCss : chartSlotCss(chartLayout(page.models, page.group.chart).geometry),
               maxBuilds(page.models),
             ),
           );
