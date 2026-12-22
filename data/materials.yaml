@@ -1354,3 +1354,37 @@ niid-neo-shield-210d:
       for Dewy Moss, Diamond Grid Black and Pearly Gray. The Japanese N2 campaign names nylon for Graphite Gray
       and polyester for Diamond Grid Black and Pearly Gray. Nylon is the catalogue family for the shared record.
   fibre: Polyester / Nylon
+aer-cordura-crinkle-210d:
+  name: CORDURA 210D crinkle nylon
+  maker: CORDURA
+  family: nylon
+  fibre: nylon
+  uhmwpe_role: none
+  uhmwpe_content:
+    published: false
+  in_uhmwpe_section:
+    decision: not-applicable
+  checks:
+  - date: '2026-12-21'
+    source: aer-go-pack-2
+    basis: page
+    method: Maker product specifications and US variant metadata
+    fields:
+    - name_as_written
+aer-cordura-recor-840d:
+  name: CORDURA re/cor 840D recycled nylon
+  maker: CORDURA
+  family: nylon
+  fibre: recycled nylon
+  uhmwpe_role: none
+  uhmwpe_content:
+    published: false
+  in_uhmwpe_section:
+    decision: not-applicable
+  checks:
+  - date: '2026-12-21'
+    source: aer-pro-sling
+    basis: page
+    method: Maker product specifications and US variant metadata
+    fields:
+    - name_as_written
