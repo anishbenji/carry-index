@@ -273,9 +273,9 @@ test("up to five bags stay highlighted and listed in either unit, through filter
     await expect(pick).toHaveValue("-1");
   }
   await expect(plot.locator('[aria-live="polite"].sr-only')).toHaveText("Bags compared: 5");
-  const hot = () =>
-    svg.locator(".hot").evaluateAll((marks) => marks.map((m) => (m as SVGElement).dataset.point ?? "").sort());
-  expect(await hot()).toEqual(six.slice(0, 5).sort());
+  const hot = () => svg.locator(".hot").evaluateAll((marks) => marks.map((m) => (m as SVGElement).dataset.point ?? ""));
+  const five = new Set(six.slice(0, 5));
+  expect(new Set(await hot())).toEqual(five);
   await expect(svg.locator(".hot:has(text)")).toHaveCount(5);
   await pick.selectOption(six[5] ?? "");
   await compare.click();
@@ -289,16 +289,20 @@ test("up to five bags stay highlighted and listed in either unit, through filter
   await page.evaluate(() => document.querySelector<HTMLElement>("[data-facets-open]")?.click());
   await page.locator('[data-volume="20-24"]').click();
   await expect(svg.locator("[data-dim]").first()).toBeAttached();
-  expect(await hot()).toEqual(six.slice(0, 5).sort());
+  expect(new Set(await hot())).toEqual(five);
   await plot.getByRole("button", { name: "Zoom to these" }).click();
   await axes(svg);
-  expect(await hot()).toEqual(six.slice(0, 5).sort());
+  expect(new Set(await hot())).toEqual(five);
 
-  for (let left = 4; left >= 0; left--) {
+  // Focus moves to the next bag in the list, and to the picker after the last.
+  for (const left of [4, 3, 2, 1]) {
     await listed.first().press("Enter");
     await expect(listed).toHaveCount(left);
-    await expect(left ? listed.first() : pick).toBeFocused();
+    await expect(listed.first()).toBeFocused();
   }
+  await listed.first().press("Enter");
+  await expect(listed).toHaveCount(0);
+  await expect(pick).toBeFocused();
   await expect(svg.locator(".hot")).toHaveCount(0);
 });
 
