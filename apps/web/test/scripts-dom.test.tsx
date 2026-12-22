@@ -3,6 +3,7 @@ import { render } from "@solidjs/web";
 import { describe, expect, it, vi } from "vitest";
 import { BackpacksPage } from "../src/BackpacksPage.tsx";
 import { PrefsControls } from "../src/Controls.tsx";
+import { FABRIC_PAGES } from "../src/routes.ts";
 import {
   followSheetNav,
   initBagControls,
@@ -59,7 +60,7 @@ describe("Solid control components", () => {
     const { root, done } = mountSolid(() => (
       <>
         <PrefsControls />
-        <BackpacksPage uhmwpe models={CATALOGUE.models} drawings={{}} />
+        <BackpacksPage fabric={FABRIC_PAGES[0]} models={CATALOGUE.models} drawings={{}} />
       </>
     ));
     try {

@@ -5,7 +5,7 @@ import { formatCm } from "../apps/web/src/listing-view.ts";
 import { modelSummary } from "../apps/web/src/view.ts";
 import type { PublicModel } from "../packages/schema/src/public.ts";
 import { exportedListing, exportedModels } from "./drawing-catalogue.ts";
-import { cardPages, gotoReady, laterCardsIn, oneColumn } from "./ready.ts";
+import { cardPages, gotoReady, oneColumn } from "./ready.ts";
 
 const noSide = (slug: string) => BODY_CENTRES[DRAWINGS[slug] ?? ""]?.side === null;
 const CENTRES = Object.fromEntries(
@@ -134,7 +134,6 @@ test(
       const shown = { screen: new Set<string>(), print: new Set<string>() };
       for (const path of await cardPages(page.request, listing)) {
         await gotoReady(page, path);
-        await laterCardsIn(page);
         for (const media of ["screen", "print"] as const) {
           await page.emulateMedia({ media });
           const found = await page.evaluate(lines, { centres: CENTRES, sizes });

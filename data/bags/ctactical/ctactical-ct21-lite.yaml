@@ -92,7 +92,7 @@ model:
     covers: 'other build: CT21 V2.0/V3.0 in 500D CORDURA; unsigned, hands-on status unclear'
     used_for: []
   - source: the-perfect-bag-video-ct21-plus-vs-ct21-lite
-    covers: 'CT21 Lite vs CT21 Plus, the ''upgraded CT21'', posted 12 Aug 2026. Lite: single compartment, two front-panel pockets, laptop and tablet sleeves, zippered side pocket and zippered bottle pocket; he measures it 13 x 18.5 x 6.5 in. No fabric is named for the bags shown. He praises the waxed canvas version and its olive, slate and chestnut colours, so the pair shown may be waxed canvas, not ULTRA. Says orange lining on most colours, blue on slate gray and navy. Discloses: Says he paid for both bags and they were not gifted by CTactical. Channel policy: no payments from bag makers; Amazon affiliate links used, including for the leather handles he added'
+    covers: 'CT21 Lite vs CT21 Plus, the ''upgraded CT21'', posted 12 Aug 2026. Lite: single compartment, two front-panel pockets, laptop and tablet sleeves, zippered side pocket and zippered bottle pocket; he measures it 13 x 18.5 x 6.5 in. No fabric is named for the bags shown. He praises the waxed canvas version and its olive, slate and chestnut colours, so the pair shown may be waxed canvas, not ULTRA. Says orange lining on most colours, blue on slate gray and navy. Discloses: Says he paid for both bags and they were not gifted by Ctactical. Channel policy: no payments from bag makers; Amazon affiliate links used, including for the leather handles he added'
     used_for:
     - ct21l-pro-6
   - source: pangolins-with-packs-chuyen-tactical-ct21-v3-backpack-review
@@ -609,7 +609,7 @@ variants:
     - name: Black
   made_in: Vietnam
   as_written:
-    weight: 1,240 g / 2.47 lb (CTactical), 1.24 kg / 2.73 lb (Chuyên Tactical)
+    weight: 1,240 g / 2.47 lb (Ctactical), 1.24 kg / 2.73 lb (Chuyên Tactical)
   checks:
     - date: '2026-12-19'
       source: ctactical-ct21-lite-robic-nylon-420d-ripstop
@@ -1204,7 +1204,7 @@ legacy:
     - 'ct21l-con-1: moved to features (maker statement).'
   - id: ct21l-con-2
     kind: con
-    text: Lighter-duty harness than Evergoods / Able Carry
+    text: Lighter-duty harness than EVERGOODS / Able Carry
     scope: material
     basis: unstated
     sources:
@@ -1217,7 +1217,7 @@ legacy:
     - names-other-bag
     evidence:
       status: not_found
-      note: No source compares this harness with Evergoods or Able Carry. Reviews of older or other builds call straps firm or less plush and rate GORUCK better for load carrying.
+      note: No source compares this harness with EVERGOODS or Able Carry. Reviews of older or other builds call straps firm or less plush and rate GORUCK better for load carrying.
       checked: '2026-11-13'
       method: Search subagent, page opened through WebFetch on 13 Nov 2026
     source_notes:

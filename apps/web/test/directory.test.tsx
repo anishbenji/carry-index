@@ -3,7 +3,7 @@ import type { PublicModel } from "@cj/schema";
 import { render } from "@solidjs/web";
 import { afterEach, describe, expect, it } from "vitest";
 import { chartReferenceLabelFindings } from "../../../packages/checks/src/chart-labels.ts";
-import { allowListRow, BACKPACK_FALLBACK_FILE as deployFallback } from "../../../packages/deploy/src/allow-list.ts";
+import { allowListRow } from "../../../packages/deploy/src/allow-list.ts";
 import { crawlerFiles } from "../build/notes.ts";
 import { sharingCards } from "../build/sharing.ts";
 import { assembleSite, DIRECTORY_BRIEF_BYTES, edgeBytes, sitePages } from "../build/site.ts";
@@ -297,10 +297,6 @@ describe("the slings links", () => {
 
 describe("the short addresses", () => {
   const tote = bag("t", 10, { category: "tote" });
-
-  it("accepts exactly the same backpack page names as the deploy gate", () => {
-    expect(BACKPACK_FALLBACK_FILE).toEqual(deployFallback);
-  });
 
   it("permanently redirects both published UHMWPE addresses to the filter page", () => {
     expect(shortAddressRules([], ["/uhmwpe-backpacks"], ["backpacks/uhmwpe.html"])).toBe(

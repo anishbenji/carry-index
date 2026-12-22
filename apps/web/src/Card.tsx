@@ -56,7 +56,7 @@ import {
 } from "./scripts/units.ts";
 import type { Figures } from "./scripts/version-selection.ts";
 import type { BagRank, Range } from "./view.ts";
-import { modelSummary, statusText, valuesOf, versionName } from "./view.ts";
+import { allVersions, modelSummary, statusText, valuesOf, versionName } from "./view.ts";
 
 /**
  * One card per model, on the listing and on the bag's own page (v29's card anatomy, items 1 to 7): the header with the
@@ -1333,19 +1333,6 @@ function ListingDrawingPanel(props: {
   );
 }
 
-/**
- * A bag whose card the browser builds from data (`scripts/later-cards.ts`): the card's own top row, under the id the
- * card will have, so the words a reader is on stay where they are when the rest comes.
- */
-export function LaterCard(props: { model: PublicModel }) {
-  return (
-    <li class="card" id={`bag-${props.model.slug}`}>
-      <CardHead model={props.model} />
-      <div class="card-body" />
-    </li>
-  );
-}
-
 /** The card's top row: the heading, then each version's price and shop link. */
 function CardHead(props: { model: PublicModel; bag?: boolean }) {
   const model = props.model;
@@ -1461,7 +1448,7 @@ function CardContents(props: CardProps & { pxPerMm?: number }) {
   const builds = summary.versions;
   const multi = summary.count > 1;
   // The summary follows catalogue order even when the listing omits other fabrics.
-  const { catalogueBuilds = model.builds }: PublicModel & { catalogueBuilds?: PublicModel["builds"] } = model;
+  const catalogueBuilds = allVersions(model);
   const showFit = showsFit(model);
   const gallery = photoGroups(model, builds);
   const claims = model.claims;
@@ -1497,8 +1484,8 @@ function CardContents(props: CardProps & { pxPerMm?: number }) {
           // The maker can publish elsewhere too, such as a launch article or a crowdfunding campaign.
           const onProductPage = builds.some((build) => build.productUrl === pitch().source.url);
           const attribution =
-            publisher === "Evergoods" && publisher === model.brand && onProductPage
-              ? "From the Evergoods product page"
+            publisher === "EVERGOODS" && publisher === model.brand && onProductPage
+              ? "From the EVERGOODS product page"
               : `From ${publisher}`;
           const linkName = `${attribution} for the ${name}`;
           return (
@@ -1519,7 +1506,8 @@ function CardContents(props: CardProps & { pxPerMm?: number }) {
       <Show when={multi}>
         <fieldset class="bsw">
           <legend>
-            {summary.count} versions<span class="sr-only"> of the {model.name}</span>
+            {catalogueBuilds.length > summary.count ? `${summary.count} of ${catalogueBuilds.length}` : summary.count}{" "}
+            versions<span class="sr-only"> of the {model.name}</span>
           </legend>
           <For each={builds}>
             {(build, i) => {

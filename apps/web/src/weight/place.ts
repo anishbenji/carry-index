@@ -3,6 +3,8 @@ export interface BuildPt {
   grams: number;
   imperial: string;
   fabricIdx: number;
+  /** The version's name, where the list has one fabric to name. */
+  name?: string | undefined;
 }
 
 export interface BagRecord {

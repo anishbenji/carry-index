@@ -29,7 +29,6 @@ describe("the end-to-end suite", () => {
       "card-drawings-size.spec.ts",
       "chart-link.spec.ts",
       "combined.spec.ts",
-      "large-list.spec.ts",
       "numbered-performance.spec.ts",
       "numbered.spec.ts",
     ]);

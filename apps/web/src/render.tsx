@@ -30,8 +30,8 @@ export type StaticPage =
       references?: PublicCatalogue["references"] | undefined;
       plot?: import("./BackpacksPage.tsx").PlotFrame;
       later?: LaterBags | undefined;
-      /** The UHMWPE filter page rather than `/backpacks`. */
-      uhmwpe?: boolean;
+      /** One fabric's page rather than `/backpacks`. */
+      fabric?: import("./routes.ts").FabricPage;
       fallback?: BackpackFallback;
     }
   | { kind: "bags"; models: readonly PublicModel[]; brief?: boolean; typePages?: readonly string[] }

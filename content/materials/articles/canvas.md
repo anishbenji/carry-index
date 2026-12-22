@@ -18,9 +18,9 @@ Waxed canvas has a wax dressing, and the recipe varies. British Millerain uses a
 
 ## Two P400 shells {#p400}
 
-### CTactical P400 Alchemy
+### Ctactical P400 Alchemy
 
-The waxed canvas versions of the CT15 Lite, CT15 Plus, CT21 Lite and CT21 Plus use Halley Stevensons P400 Alchemy [^5][^7][^8][^9]. The mill starts with 100% cotton. CTactical describes the cloth as slightly firm and warm to the touch *(maker claim)* [^4][^5].
+The waxed canvas versions of the CT15 Lite, CT15 Plus, CT21 Lite and CT21 Plus use Halley Stevensons P400 Alchemy [^5][^7][^8][^9]. The mill starts with 100% cotton. Ctactical describes the cloth as slightly firm and warm to the touch *(maker claim)* [^4][^5].
 
 ### EVERGOODS P400 Wax C4X
 

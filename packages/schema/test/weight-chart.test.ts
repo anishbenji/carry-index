@@ -6,6 +6,8 @@ it("accepts only known fabrics and shapes and integer tenths for saved chart pos
   const label = [0, 110, 127, "left", false, [100, 100, 105, 120]];
   const data = { models: [["example-pack", "Example Pack", "Pack", 1, [point]]], phone: [label], wide: [] };
   expect(checkedChart.parse(data)).toEqual(data);
+  const named = { ...data, models: [["example-pack", "Example Pack", "Pack", 1, [[...point, "Ultra"]]]] };
+  expect(checkedChart.parse(named)).toEqual(named);
   for (const changed of [
     { ...data, other: 1 },
     { ...data, models: [["example-pack", "Example Pack", "Pack", 3, [point]]] },

@@ -1,7 +1,14 @@
 import { z } from "zod";
 
 const index = z.int().nonnegative();
-const point = z.tuple([z.number().positive(), z.int().positive(), index.max(5), z.string().min(1)]);
+// Litres, grams, fabric, imperial weight. A list of one fabric adds the version's name, empty for a bag's only version.
+const point = z.tuple([
+  z.number().positive(),
+  z.int().positive(),
+  index.max(5),
+  z.string().min(1),
+  z.string().optional(),
+]);
 const model = z.tuple([
   z.string().regex(/^[a-z0-9-]+$/),
   z.string().min(1),

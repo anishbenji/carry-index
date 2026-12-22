@@ -4,7 +4,8 @@ import { chartName } from "../apps/web/src/chart.ts";
 import { cardPages, gotoReady, listCount, paged } from "./ready.ts";
 import type { ColorScheme } from "./themes.ts";
 
-const LISTING = "/backpacks/uhmwpe";
+// The list whose chart is drawn at build time. The others load theirs (`weight-chart.spec.ts`).
+const LISTING = "/pouches";
 
 const RAYS: Record<ColorScheme, Record<number, string>> = {
   light: {
@@ -136,7 +137,7 @@ const axes = (page: Page) =>
 
 async function expectChartIn(page: Page, scheme: ColorScheme): Promise<void> {
   const drawn = await rays(page);
-  expect(drawn.map((r) => r.rate)).toEqual([65, 60, 55, 50, 45, 40, 35, 30, 25, 20, 15]);
+  expect(drawn.map((r) => r.rate)).toEqual([65, 60, 55, 50, 45, 40, 35, 35]);
   for (const ray of drawn) {
     expect(ray, `${ray.rate} g/L`).toEqual({
       rate: ray.rate,
@@ -150,7 +151,7 @@ async function expectChartIn(page: Page, scheme: ColorScheme): Promise<void> {
     expect(contrast(painted, channels(ray.background)), `${ray.rate} g/L as painted`).toBeGreaterThanOrEqual(3);
   }
   const contrasts = await textContrasts(page);
-  expect(contrasts.filter((t) => t.ray)).toHaveLength(20);
+  expect(contrasts.filter((t) => t.ray)).toHaveLength(12);
   for (const t of contrasts) expect(t.ratio, `"${t.text}" against the chart background`).toBeGreaterThanOrEqual(4.5);
   const models = contrasts.filter((t) => t.model);
   expect(models.length).toBeGreaterThan(0);
@@ -318,31 +319,23 @@ test("pressing Imperial turns each line to its round L/lb rate and Metric turns 
   await page.goto(LISTING);
   await expectLinesIn(page, "metric");
   expect(await visibleRayLabels(page)).toEqual([
-    "65\u202fg/L",
-    "60\u202fg/L",
-    "55\u202fg/L",
-    "50\u202fg/L",
-    "45\u202fg/L",
-    "40\u202fg/L",
-    "35\u202fg/L",
-    "30\u202fg/L",
-    "25\u202fg/L",
-    "20\u202fg/L",
-    "15\u202fg/L",
+    "800\u202fg/L",
+    "560\u202fg/L",
+    "400\u202fg/L",
+    "280\u202fg/L",
+    "200\u202fg/L",
+    "140\u202fg/L",
+    "100\u202fg/L",
   ]);
   await page.locator('[data-units-set="imperial"]').click();
   await settle(page);
   await expectLinesIn(page, "imperial");
   expect(await visibleRayLabels(page)).toEqual([
-    "7\u202fL/lb",
-    "8\u202fL/lb",
-    "9\u202fL/lb",
-    "10\u202fL/lb",
-    "11\u202fL/lb",
-    "12\u202fL/lb",
-    "15\u202fL/lb",
-    "20\u202fL/lb",
-    "30\u202fL/lb",
+    "1\u202fL/lb",
+    "2\u202fL/lb",
+    "3\u202fL/lb",
+    "4\u202fL/lb",
+    "5\u202fL/lb",
   ]);
   await page.locator('[data-units-set="metric"]').click();
   await settle(page);
@@ -375,7 +368,8 @@ test("halfway through the switch each line sits between its two rates", { tag: "
     expect(line.drawn, line.slot).toBeGreaterThan(low + 0.1);
     expect(line.drawn, line.slot).toBeLessThan(high - 0.1);
   }
-  expect(moving).toBeGreaterThanOrEqual(5);
+  // The four rates /pouches draws in both units: 400, 200, 140 and 100 g/L turn to 1, 2, 3 and 5 L/lb.
+  expect(moving).toBe(4);
   expect(await visibleRayLabels(page)).toEqual([]);
   const painted = await page
     .locator(".chart text.ray-l")
@@ -415,14 +409,14 @@ test("a page loaded in imperial draws the lines in place, with no transition", {
   await expectLinesIn(page, "imperial");
 });
 
-for (const route of [LISTING, "/backpacks", "/slings"]) {
+for (const route of [LISTING, "/backpacks", "/backpacks/uhmwpe", "/slings"]) {
   test(`${route} keeps every full bag name clear of marks, and its lines unbroken`, async ({ page, isMobile }) => {
     await page.setViewportSize(isMobile ? { width: 390, height: 844 } : { width: 1280, height: 800 });
     // A list split into pages shows some of its bags on each, takes a shared filter as it loads and charts them all.
     const split = await paged(page.request, route);
     const interactive = route !== LISTING;
     const total = split || interactive ? await listCount(page.request, route) : 0;
-    const filter = { "/backpacks": "?volume=20-24", "/slings": "?type=sling" }[route] ?? "";
+    const filter = route === LISTING ? "" : route === "/slings" ? "?type=sling" : "?volume=20-24";
     await gotoReady(page, route + filter);
     // The shared volume filter replaces cards. Wait for it before reading card names across two browser calls.
     if (interactive && (split || route === "/slings")) {
@@ -612,7 +606,7 @@ for (const route of [LISTING, "/backpacks", "/slings"]) {
     await page.locator('[data-units-set="imperial"]').click();
     await check();
     if (interactive) {
-      if (!split && route === "/backpacks")
+      if (!split && route !== "/slings")
         await page.getByRole("button", { name: "Apply shared filters and sort" }).click();
       await expect(page.locator("#vplot [data-dim]").first()).toBeAttached();
       await check();

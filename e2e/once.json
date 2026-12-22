@@ -1127,6 +1127,34 @@
     "proof": "Run 13 Dec 2026, large lists: one extra request for card data failed 3 of 3 in all four setups; with no break it passed in all four."
   },
   {
+    "file": "published-lists.spec.ts",
+    "title": "cards built from the list's data are the cards page 2 has as HTML, in the units the reader has chosen",
+    "tag": "once",
+    "reason": "Compares the markup of the same cards made two ways; no script reads the theme or the screen width to make a card.",
+    "proof": "Run 22 Dec 2026, tag removed: cards built without the event that sets their units failed in all four setups; with no break it passed in all four."
+  },
+  {
+    "file": "published-lists.spec.ts",
+    "title": "with data saver on, the button that brings the other cards works from the keyboard and does not print",
+    "tag": "once",
+    "reason": "One button, one print rule and one focus move, the same for every theme and screen.",
+    "proof": "Run 22 Dec 2026, tag removed: showing the button in print, then not moving the focus, each failed in all four setups; with no break it passed in all four."
+  },
+  {
+    "file": "published-lists.spec.ts",
+    "title": "a reader below the list stays there › when a filter that waited for the cards shortens it",
+    "tag": "light",
+    "reason": "The height the list loses depends on the screen width; dark changes colour only.",
+    "proof": "Run 22 Dec 2026, tag removed: turning scroll anchoring off, then letting the page's frame be the anchor, each failed in all four setups; with no break it passed in all four."
+  },
+  {
+    "file": "published-lists.spec.ts",
+    "title": "a reader below the list stays there › when its cards could not load, in a browser without scroll anchoring",
+    "tag": "light",
+    "reason": "The height the button adds depends on the screen width; dark changes colour only.",
+    "proof": "Run 22 Dec 2026, tag removed: without the script's scroll correction it failed in all four setups; with no break it passed in all four."
+  },
+  {
     "file": "listing-content.spec.ts",
     "title": "the keyboard switches a listing card's version while its front and side drawings stay in place",
     "tag": "light",

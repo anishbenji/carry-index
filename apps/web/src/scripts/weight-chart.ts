@@ -63,8 +63,8 @@ async function load(root: Plot) {
     screen: ScreenBag[] = [],
     anchor: Element | null = null;
   const cache = new Map<string, Labels>([
-    ["348:1000:false", data.phone],
-    ["1082:1120:false", data.wide],
+    ["348:false", data.phone],
+    ["1082:false", data.wide],
   ]);
   const position = () => {
     tip.hidden = true;
@@ -102,8 +102,8 @@ async function load(root: Plot) {
     tip.textContent = b?.shortName ?? "";
     out.classList.toggle("pinned", !!b);
     out.textContent = b
-      ? `${b.fullName} · ${b.minL}${b.minL === b.maxL ? "" : `–${b.maxL}`} L · ${[...new Set(b.builds.map((d) => `${fabrics[d.fabricIdx]} ${imperial() ? d.imperial : `${d.grams} g`}`))].join(" / ")}`
-      : "Choose a bag to see its fabrics and weights. Tap again to cycle through nearby bags.";
+      ? `${b.fullName} · ${b.minL}${b.minL === b.maxL ? "" : `–${b.maxL}`} L · ${[...new Set(b.builds.map((d) => `${d.name ?? fabrics[d.fabricIdx]} ${imperial() ? d.imperial : `${d.grams} g`}`.trim()))].join(" / ")}`
+      : `Choose a bag to see its ${bags[0]?.builds[0]?.name === undefined ? "fabrics" : "versions"} and weights. Tap again to cycle through nearby bags.`;
     position();
   };
   const select = (i: number) => {
@@ -135,7 +135,7 @@ async function load(root: Plot) {
       document.documentElement.dataset.theme === "dark" ||
       (document.documentElement.dataset.theme !== "light" && matchMedia("(prefers-color-scheme: dark)").matches);
     const [active] = matched(root);
-    const key = `${w}:${h}:${imperial()}`;
+    const key = `${w}:${imperial()}`;
     const result = await draw(
       bags,
       w,

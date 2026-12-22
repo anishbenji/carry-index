@@ -3,6 +3,7 @@ import { render } from "@solidjs/web";
 import { expect, it } from "vitest";
 import { validVersionRows } from "../build/site.ts";
 import { BackpacksPage } from "../src/BackpacksPage.tsx";
+import { FABRIC_PAGES } from "../src/routes.ts";
 import { applyUnits, initBagControls } from "../src/scripts/controls-dom.ts";
 import type { ComparisonTable } from "../src/scripts/listing-dom.ts";
 import { initListing } from "../src/scripts/listing-dom.ts";
@@ -16,7 +17,7 @@ const text = (el: Element | null | undefined) => el?.textContent?.replace(/\s+/g
 function listing(models: PublicModel[], verify: (doc: Document) => void) {
   const doc = document.implementation.createHTMLDocument("range examples");
   const dispose = render(
-    () => <BackpacksPage uhmwpe models={models} references={CATALOGUE.references} drawings={{}} />,
+    () => <BackpacksPage fabric={FABRIC_PAGES[0]} models={models} references={CATALOGUE.references} drawings={{}} />,
     doc.body,
   );
   try {

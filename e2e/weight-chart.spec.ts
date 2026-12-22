@@ -1,7 +1,20 @@
 import { expect, test } from "@playwright/test";
+import { exportedListing } from "./drawing-catalogue.ts";
 import { gotoReady, listCount, watch } from "./ready.ts";
 
-const LISTS = ["/backpacks", "/slings"];
+/** The density guides each list's weights and volumes reach. */
+const GUIDES: Record<string, Record<"g/L" | "L/lb", number[]>> = {
+  "/backpacks": {
+    "g/L": [95, 80, 70, 60, 50, 45, 40, 35, 30, 25, 20, 15],
+    "L/lb": [4, 5, 6, 7, 8, 9, 10, 12, 14, 17, 21, 28],
+  },
+  "/backpacks/uhmwpe": {
+    "g/L": [60, 50, 45, 40, 35, 30, 25, 20, 15],
+    "L/lb": [7, 8, 9, 10, 12, 14, 17, 21, 28],
+  },
+  "/slings": { "g/L": [200, 140, 100, 70, 50, 35], "L/lb": [2, 3, 4, 5, 7, 10, 15] },
+};
+const LISTS = Object.keys(GUIDES);
 
 for (const [path, width] of LISTS.flatMap((path) => [390, 1280].map((width) => [path, width] as const)))
   test(`every bag on ${path} is identifiable by touch and keyboard at ${width}`, async ({
@@ -153,14 +166,7 @@ for (const [path, width] of LISTS.flatMap((path) => [390, 1280].map((width) => [
     await page.setViewportSize({ width, height: 844 });
     await gotoReady(page, `${path}#map`);
     const svg = page.locator("#vplot svg.chart");
-    const guides =
-      path === "/slings"
-        ? { "g/L": [200, 140, 100, 70, 50, 35], "L/lb": [2, 3, 4, 5, 7, 10, 15] }
-        : {
-            "g/L": [95, 80, 70, 60, 50, 45, 40, 35, 30, 25, 20, 15],
-            "L/lb": [4, 5, 6, 7, 8, 9, 10, 12, 14, 17, 21, 28],
-          };
-    for (const [unit, rates] of Object.entries(guides)) {
+    for (const [unit, rates] of Object.entries(GUIDES[path] ?? {})) {
       if (unit === "L/lb") await page.locator('[data-units-set="imperial"]').click();
       await expect(svg.locator("text").filter({ hasText: unit })).toHaveText(rates.map((v) => `${v} ${unit}`));
       const rays = svg.locator(".ray");
@@ -181,7 +187,7 @@ for (const [path, width] of LISTS.flatMap((path) => [390, 1280].map((width) => [
           );
         // The owner accepted these four without a name on a phone. Picking or tapping one still shows it.
         expect(unnamed.sort()).toEqual(
-          width === 390
+          path === "/slings" && width === 390
             ? ["ALPAKA Flight Sling Pro (2.5L)", "ALPAKA Momentum Sling", "Aer Day Sling 4", "Bellroy Essentials Sling"]
             : [],
         );
@@ -189,7 +195,7 @@ for (const [path, width] of LISTS.flatMap((path) => [390, 1280].map((width) => [
     }
   });
 }
-for (const path of LISTS) {
+for (const path of ["/backpacks", "/slings"])
   test(`a fabric filter leaves every bag on ${path} marked in that fabric's colour`, async ({ page }) => {
     await gotoReady(page, `${path}?fabric=x-pac#map`);
     const plot = page.locator("#vplot");
@@ -217,6 +223,18 @@ for (const path of LISTS) {
     expect(bags).toBeGreaterThan(0);
     expect(wrong).toEqual([]);
   });
+
+test("on a list of one fabric the chart names each version it gives a weight for", async ({ page }) => {
+  const model = exportedListing().find((m) => new Set(m.builds.map((b) => b.weightGrams)).size > 1);
+  if (!model) throw new Error("no UHMWPE bag has versions of different weights");
+  await gotoReady(page, "/backpacks/uhmwpe#map");
+  await page.locator("#vplot select").selectOption({ label: `${model.brand} ${model.name}` });
+  const output = page.locator("#vplot output");
+  for (const build of model.builds)
+    await expect(output).toContainText(`${build.shortName ?? build.name} ${build.weightGrams} g`);
+});
+
+for (const path of LISTS) {
   test(`without scripts the picture and its key on ${path} share their colours in each theme`, async ({
     browser,
     baseURL,
@@ -236,7 +254,9 @@ for (const path of LISTS) {
           return { filter: swatch.filter, colour: `#${hex}` };
         }),
       );
-      expect(keys.length).toBeGreaterThan(1);
+      // A list of one fabric has no fabric colours to explain.
+      if (path === "/backpacks/uhmwpe") expect(keys).toEqual([]);
+      else expect(keys.length).toBeGreaterThan(1);
       for (const key of keys) {
         expect(key.filter).toBe(filter);
         expect(still).toContain(key.colour);
@@ -268,11 +288,10 @@ for (const [path, width] of LISTS.flatMap((path) => [320, 390, 430, 600].map((wi
     await page.setViewportSize({ width, height: 844 });
     await gotoReady(page, `${path}#map`);
     const svg = page.locator("#vplot svg.chart");
-    for (const unit of ["g/L", "L/lb"]) {
-      const guides = path === "/backpacks" ? 12 : unit === "g/L" ? 6 : 7;
+    for (const [unit, rates] of Object.entries(GUIDES[path] ?? {})) {
       if (unit === "L/lb") await page.locator('[data-units-set="imperial"]').click();
-      await expect(svg.locator("text").filter({ hasText: unit })).toHaveCount(guides);
-      await expect(svg.locator(".ray")).toHaveCount(guides);
+      await expect(svg.locator("text").filter({ hasText: unit })).toHaveCount(rates.length);
+      await expect(svg.locator(".ray")).toHaveCount(rates.length);
       const collisions = await svg.evaluate((root, unit) => {
         const labels = [...root.querySelectorAll("text")].filter((t) => t.textContent?.includes(unit));
         const paths = [...root.querySelectorAll<SVGPathElement>(".ray")];
