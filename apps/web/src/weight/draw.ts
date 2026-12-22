@@ -102,8 +102,6 @@ export async function draw(
   saved?: Labels,
   scale: Scale = SCALES.backpacks,
   view = WHOLE,
-  /** Where the bags stood when `saved` was placed: each name then keeps its distance from its bag. */
-  before?: readonly ScreenBag[],
   /** The only bags to name, by index. */
   named?: ReadonlySet<number>,
 ) {
@@ -238,20 +236,14 @@ export async function draw(
     caps.push({ x: ax - 48, y: ay - 12, w: 48, h: 16 });
   }
 
-  const tenths = (x: number) => Math.round(10 * x);
+  const tenths = (x = 0) => Math.round(10 * x);
+  // A name's place is kept from its bag's first mark, so a saved one moves with its bag.
+  const mark = (s?: ScreenBag) => [tenths(s?.dots[0]?.x), tenths(s?.dots[0]?.y)] as const;
   const packed =
-    (before
-      ? saved?.flatMap(([i, x, y, align, wrap, l]): Labels => {
-          const [from, to] = [before, screen].map((list) => list.find((s) => s.bag.idx === i)?.dots[0]);
-          if (!from || !to) return [];
-          const a = 10 * (to.x - from.x),
-            b = 10 * (to.y - from.y);
-          return [[i, x + a, y + b, align, wrap, l && [l[0] + a, l[1] + b, l[2] + a, l[3] + b]]];
-        })
-      : saved) ??
+    saved ??
     (
       await placeLabels(
-        named ? screen.filter((s) => named.has(s.bag.idx)) : screen,
+        named?.size ? screen.filter((s) => named.has(s.bag.idx)) : screen,
         plot,
         caps,
         measureName,
@@ -259,15 +251,17 @@ export async function draw(
         pause,
         zoomed,
       )
-    ).map(({ bagIdx, x, y, align, lines, leader: p }): Labels[number] => [
-      bagIdx,
-      tenths(x),
-      tenths(y),
-      align,
-      lines.length > 1,
-      p ? [tenths(p.x1), tenths(p.y1), tenths(p.x2), tenths(p.y2)] : null,
-    ]);
-  const by = new Map(packed.map((l) => [l[0], l]));
+    ).map(({ bagIdx, x, y, align, lines, leader: p }): Labels[number] => {
+      const [a, b] = mark(screen.find((s) => s.bag.idx === bagIdx));
+      return [
+        bagIdx,
+        tenths(x) - a,
+        tenths(y) - b,
+        align,
+        lines.length > 1,
+        p && [tenths(p.x1) - a, tenths(p.y1) - b, tenths(p.x2) - a, tenths(p.y2) - b],
+      ];
+    });
   const content: Shape[] = [],
     splits = new Map<string, Shape>();
   /** A fabric's colour, or equal slices of each fabric's where builds share a mark. */
@@ -287,8 +281,9 @@ export async function draw(
   for (const s of screen) {
     const { x, yTop, yBot, bag: b } = s,
       i = b.idx,
-      l = by.get(i),
-      p = l?.[5]?.map((n) => n / 10);
+      l = packed.find((l) => l[0] === i),
+      at = mark(s),
+      p = l?.[5]?.map((n, j) => (n + (at[j % 2] ?? 0)) / 10);
     const a: Shape[] = [];
     if (s.hasRange)
       a.push([
@@ -323,7 +318,14 @@ export async function draw(
       const [, x, y, align, wrap] = l;
       const lines = (wrap && wrapTwoLines(b.shortName)) || [b.shortName];
       lines.forEach((line, j) => {
-        a.push(txt(x / 10, y / 10 + j * 15, line, { left: "start", right: "end", center: "middle" }[align]));
+        a.push(
+          txt(
+            (x + at[0]) / 10,
+            (y + at[1]) / 10 + j * 15,
+            line,
+            { left: "start", right: "end", center: "middle" }[align],
+          ),
+        );
       });
     }
     content.push(["g", { "data-point": i, "data-m": b.slug, ...(s.active ? {} : { "data-dim": "" }) }, a]);
@@ -350,6 +352,8 @@ export async function draw(
       ],
     ],
   ];
-  const seen = `Bags in view: ${screen.filter((s) => s.active).length}, ${Math.round(x0)} to ${Math.round(x0 + dx)} L, ${(low / u).toFixed(+imperial)} to ${((low + dy) / u).toFixed(+imperial)} ${imperial ? "lb" : "g"}`;
+  // Three figures: never coarser than the axis, so the two ends never read the same.
+  const range = (...ends: number[]) => ends.map((n) => +n.toPrecision(3)).join(" to ");
+  const seen = `Bags in view: ${screen.filter((s) => s.active).length}, ${range(x0, x0 + dx)} L, ${range(low / u, (low + dy) / u)} ${imperial ? "lb" : "g"}`;
   return { shapes, screen, packed, plot, unplaced, seen };
 }

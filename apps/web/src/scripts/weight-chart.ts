@@ -3,9 +3,12 @@ import { comparison } from "../weight/compare.ts";
 import type { Labels, ScaleName, Shape } from "../weight/draw.ts";
 import { clamp, draw, extent, fabrics, light, measureName, night, records, SCALES } from "../weight/draw.ts";
 import type { BagRecord, ScreenBag } from "../weight/place.ts";
-import { zoomable } from "../weight/zoom.ts";
+import { apart, zoomable } from "../weight/zoom.ts";
 import type { GROUP_KEYS } from "./listing-rules.ts";
 import { add, verifiedText } from "./verified-asset.ts";
+
+/** How long after the last movement names are placed again. */
+const PAUSE = 110;
 
 type GroupKey = "volume" | (typeof GROUP_KEYS)[number];
 
@@ -61,13 +64,14 @@ async function load(root: Plot) {
     bar = add(ui, "div", "", "plot-zoom");
   // Beside the chart, not in the controls above it, so it can stay on screen for the chart's whole height.
   ui.after(bar);
-  pick.setAttribute("aria-label", "Find a bag");
+  pick.ariaLabel = "Find a bag";
   out.ariaLive = said.ariaLive = "polite";
   const picture = root.querySelector("picture");
 
   let chosen = -1,
     hover = -1,
     serial = 0,
+    timer = 0,
     screen: ScreenBag[] = [],
     labels: Labels = [],
     listed: BagRecord[] = [],
@@ -173,6 +177,8 @@ async function load(root: Plot) {
       w = svg.clientWidth,
       h = svg.clientHeight;
     if (w <= 60 || !h || matchMedia("print").matches) return;
+    clearTimeout(timer);
+    svg.ariaBusy = "true";
     const dark =
       document.documentElement.dataset.theme === "dark" ||
       (document.documentElement.dataset.theme !== "light" && matchMedia("(prefers-color-scheme: dark)").matches);
@@ -191,10 +197,10 @@ async function load(root: Plot) {
       moving ? labels : key ? cache.get(key) : undefined,
       scale,
       zoom.view,
-      moving && screen,
-      picks.size ? picks : undefined,
+      picks,
     );
-    if (n !== serial) return;
+    // A pinch stretches the drawing, and has it redrawn when it ends.
+    if (n !== serial || svg.style.scale) return;
     screen = result.screen;
     labels = result.packed;
     if (key && !moving) cache.set(key, labels);
@@ -202,6 +208,7 @@ async function load(root: Plot) {
     svg.replaceChildren(...result.shapes.map(makeShape));
     if (moving) {
       highlight(hover);
+      timer = window.setTimeout(render, PAUSE);
       return;
     }
     // Optional Archivo can leave a wider system face on the first visit. Fit only
@@ -222,9 +229,10 @@ async function load(root: Plot) {
     });
     highlight(hover);
     svg.ariaBusy = "false";
-    return result.seen;
+    if (timer) said.textContent = result.seen;
+    timer = 0;
   };
-  const zoom = zoomable(svg, bar, said, extent(bags, scale), render);
+  const zoom = zoomable(svg, bar, extent(bags, scale), render);
   const fit = add(bar, "button", "Zoom to these"),
     compare = add(bar, "button", "Compare");
   bar.append(zoom.pan);
@@ -266,27 +274,29 @@ async function load(root: Plot) {
     if (zoom.dragged()) return;
     const el = e.target as Element;
     if (el.closest("[data-point] text,.leader")) return select(target(e));
-    const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(svg.getScreenCTM()?.inverse());
+    const at = zoom.point(e),
+      r = svg.getBoundingClientRect(),
+      off = (x: number, y: number) => apart(e, { clientX: r.x + x, clientY: r.y + y });
     // Prefer a dot's centre over a range behind it, regardless of SVG paint order.
     const near = screen
-      .filter((s) => s.active && zoom.inside(e))
+      .filter((s) => s.active && at.every((n) => n >= 0 && n <= 1))
       .map((s) => ({
         id: s.bag.idx,
         d: Math.min(
-          ...s.dots.map((d) => Math.hypot(d.x - p.x, d.y - p.y)),
-          s.hasRange ? 2 + Math.hypot(s.x - p.x, clamp(p.y, s.yTop, s.yBot) - p.y) : Infinity,
+          ...s.dots.map((d) => off(d.x, d.y)),
+          s.hasRange ? 2 + off(s.x, clamp(e.clientY - r.y, s.yTop, s.yBot)) : Infinity,
         ),
       }))
       .filter((a) => a.d < 11)
       .sort((a, b) => a.d - b.d);
-    const gap = last ? Math.hypot(e.clientX - last.clientX, e.clientY - last.clientY) : Infinity;
+    const gap = last ? apart(e, last) : Infinity;
     last = e;
     const index = gap < 3 ? near.findIndex((a) => a.id === chosen) : -1,
       id = near[index + 1]?.id ?? near[0]?.id ?? target(e);
     select(id);
     // Two taps on empty space zoom in. Repeated taps on a mark still cycle through its neighbours.
     const twice = id < 0 && gap < 24 && e.timeStamp - empty < 300;
-    if (twice) zoom.at(2, e.clientX, e.clientY);
+    if (twice) zoom.move(2, at);
     empty = id < 0 && !twice ? e.timeStamp : 0;
   };
   root.refresh();

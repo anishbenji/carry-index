@@ -66,7 +66,7 @@
 }
 #vplot .chart-wrap {
   position: relative;
-  overflow: visible;
+  overflow: clip;
   margin: 0;
   border: 0;
   padding: 0;
@@ -98,6 +98,10 @@
   height: 1120px;
   display: block;
   user-select: none;
+}
+/* One finger always scrolls the page, zoomed or not. Two move and pinch the chart. */
+#vplot .plot-zoom ~ .chart-wrap svg {
+  touch-action: pan-x pan-y;
 }
 #vplot [data-point] {
   cursor: pointer;
@@ -177,7 +181,7 @@
     border-top: 1px solid;
   }
   /* The pinned bag's details never cover what the keyboard moves to. */
-  html {
+  html:has(.pinned):not(:has(.away)) {
     scroll-padding-bottom: 25vh;
   }
   /* Over the chart, so it stays where it is when they come. */
@@ -185,6 +189,10 @@
     position: absolute;
     top: 100%;
     right: 0;
+    padding-left: 4px;
+    border: solid;
+    border-width: 0 0 1px 1px;
+    border-radius: 0 0 0 6px;
     background: var(--s);
   }
 }

@@ -9,7 +9,8 @@ const model = z.tuple([
   index.max(2),
   z.array(point).min(1),
 ]);
-// Positions are integer tenths of an SVG unit. The optional segment runs from the bag to the name.
+// Positions are integer tenths of an SVG unit, from the bag's first mark. The optional segment runs from the bag to the
+// name.
 const label = z.tuple([
   index,
   z.int(),
