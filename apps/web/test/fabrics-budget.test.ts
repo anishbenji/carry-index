@@ -146,7 +146,7 @@ it.each([CARDS_IN_HTML - 1, CARDS_IN_HTML])(
     }
     const html = readFileSync(join(base, "client/backpacks/uhmwpe.html"), "utf8");
     expect(html.match(/<li class="card"/g)).toHaveLength(total);
-    const css = readFileSync(join(base, "client.sheets/uhmwpe.css"), "utf8");
+    const css = readFileSync(join(base, "client.sheets/fabric-list.css"), "utf8");
     expect(html).toContain(`<style>${css}</style>`);
     expect(edgeBytes(css)).toBeLessThanOrEqual(CSS_BUDGET_BYTES);
   },

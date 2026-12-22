@@ -26,7 +26,6 @@ import {
   pageNumber,
   singlePageMax,
   TYPE_GROUPS,
-  UHMWPE_FILE,
 } from "../src/routes.ts";
 import { listingRanks, modelsByLightest } from "../src/view.ts";
 import { checkBackpacksPage } from "./backpack-size.ts";
@@ -228,7 +227,7 @@ export function sitePages(catalogue: PublicCatalogue, drawings: Readonly<Record<
         references: catalogue.references,
         drawings,
         drawingScales: scales,
-        ...(cardsHoldGeometry(backpacks.length) && { cardGeometry: true }),
+        cardGeometry: true,
       },
       ...canonicalFor(BACKPACKS_FILE),
     },
@@ -245,8 +244,7 @@ export function sitePages(catalogue: PublicCatalogue, drawings: Readonly<Record<
           references: catalogue.references,
           drawings,
           drawingScales: scales,
-          // Over 20 bags this page takes the backpacks' sheet, and reads its rules.
-          ...(models.length > CARDS_IN_HTML && cardsHoldGeometry(backpacks.length) && { cardGeometry: true }),
+          cardGeometry: true,
         },
       }),
     ),
@@ -387,7 +385,7 @@ export const SERVED_SHEET_NAMES = [
   "home",
   ...SHEETS,
   "large-list",
-  "uhmwpe",
+  "fabric-list",
   ...TYPE_GROUPS.map((group) => TYPE_SECTIONS[group.types[0]].id),
 ] as const;
 
@@ -608,8 +606,10 @@ export function assembleSite(options: {
   perBagSwitch?: boolean;
   /** The listing's stylesheet; without it the listing takes `css`. */
   listingCss?: string;
-  /** The separate sheet for /backpacks and any UHMWPE list with later cards. */
+  /** The separate sheet for /backpacks and every fabric list with later cards. */
   largeListCss?: string;
+  /** The one sheet of every fabric list whose cards are all in its page. */
+  fabricListCss?: string;
   compareCss?: string;
   combinedCss?: ReadonlyMap<string, string>;
   headers: string;
@@ -817,8 +817,10 @@ export function assembleSite(options: {
     const whole = spec && wholeLists.get(spec);
     combined.set(file, listingSheet(css, whole ? "numbered" : "full", whole));
   }
+  const fabricListCss = options.fabricListCss === undefined ? undefined : listingSheet(options.fabricListCss, "full");
   for (const sheet of [
     ...combined.values(),
+    fabricListCss ?? "",
     ...Object.values(whole),
     ...(hasHome ? [homeCss] : []),
     largeListCss ?? "",
@@ -895,16 +897,16 @@ export function assembleSite(options: {
       ],
     ]),
   );
-  // The UHMWPE list's own sheet holds its bags' rules, which no sheet above does, so check against it as well.
-  const uhmwpeCss = combined.get(UHMWPE_FILE);
-  const lacksUhmwpe = (css: string) =>
-    uhmwpeCss === undefined
+  // The fabric lists' own sheet holds rules which no sheet above does, so check against it as well.
+  const lacksFabricList = (css: string) =>
+    fabricListCss === undefined
       ? []
-      : largerOnlySelectors(css, uhmwpeCss)
+      : largerOnlySelectors(css, fabricListCss)
           .filter((entry) => entry.classes.length > 0)
-          .map((entry) => ({ ...entry, larger: "uhmwpe" }));
-  for (const name of ladder) lacks.get(name)?.push(...lacksUhmwpe(whole[name] as string));
+          .map((entry) => ({ ...entry, larger: "fabric-list" }));
+  for (const name of ladder) lacks.get(name)?.push(...lacksFabricList(whole[name] as string));
   for (const [file, css] of combined) served.set(basename(file, ".html"), css);
+  if (fabricListCss !== undefined) served.set("fabric-list", fabricListCss);
   if (hasHome) served.set("home", homeCss);
   if (largeListCss !== undefined) served.set("large-list", largeListCss);
   // Shared documents take only the optional note rules matched by their rendered markup.
@@ -951,6 +953,7 @@ export function assembleSite(options: {
     // (ADR-0051), insert it. An `import()` in the controls would count it against every page.
     const large = spec.page.kind === "backpacks" && spec.page.models.length > CARDS_IN_HTML;
     const ownSheet = spec.page.kind === "backpacks" && (!spec.page.fabric || large);
+    const shortFabricCss = spec.page.kind === "backpacks" && spec.page.fabric && !large ? fabricListCss : undefined;
     const fallback = spec.page.kind === "backpacks" && spec.page.fallback;
     const group = spec.page.kind === "backpacks" ? spec.page.group : undefined;
     const largeSrc = group ? largeCombinedSrc : largeListSrc;
@@ -974,7 +977,8 @@ export function assembleSite(options: {
         css:
           spec.page.kind === "home"
             ? homeCss
-            : (combined.get(group && fallback && fallback !== "compare" ? group.file : spec.file) ??
+            : (shortFabricCss ??
+              combined.get(group && fallback && fallback !== "compare" ? group.file : spec.file) ??
               (ownSheet && largeListCss !== undefined
                 ? fallback === "compare"
                   ? (compareCss ?? largeListCss)
@@ -1085,14 +1089,14 @@ export function assembleSite(options: {
                 .filter((entry) => entry.classes.length > 0)
                 .map((entry) => ({ ...entry, larger })),
             ),
-            ...lacksUhmwpe(homeCss),
+            ...lacksFabricList(homeCss),
           ]
         : [
             // A list with a sheet of its own has its own bags' rules in place of these.
             ...(lacks.get(sheet) ?? []).filter(
-              ({ larger }) => larger !== "uhmwpe" || !(ownSheet || combined.has(spec.file)),
+              ({ larger }) => larger !== "fabric-list" || !(ownSheet || shortFabricCss !== undefined),
             ),
-            ...(spec.file === UHMWPE_FILE && combined.has(spec.file)
+            ...(shortFabricCss !== undefined
               ? largerOnlySelectors(css, whole.listing as string).map((entry) => ({ ...entry, larger: "listing" }))
               : []),
             ...(sheet === "shared"

@@ -1,13 +1,12 @@
 import type { PublicBuild, PublicModel } from "@cj/schema";
 import { render } from "@solidjs/web";
 import { afterEach, expect, it } from "vitest";
-import { CARDS_IN_HTML, fabricLists, listingSheetBags } from "../build/later-cards.ts";
+import { fabricLists } from "../build/later-cards.ts";
 import { sitePages } from "../build/site.ts";
 import { BackpacksPage } from "../src/BackpacksPage.tsx";
 import { chartLayout, chartRules, chartSlotCss } from "../src/chart.ts";
 import { FABRIC_PAGES } from "../src/routes.ts";
 import { initDirectory } from "../src/scripts/directory-dom.ts";
-import { modelSummary } from "../src/view.ts";
 import { CATALOGUE } from "./fixtures.ts";
 
 const base = CATALOGUE.models[0] as PublicModel;
@@ -88,25 +87,6 @@ it("draws each chart's lines at its own angles once the pages list different bag
       ],
     ),
   ).toBe(own([plain]));
-});
-
-it("keeps the drawing rules of a UHMWPE bag outside the listing once only the backpacks page is large", () => {
-  const others = Array.from({ length: CARDS_IN_HTML }, (_, n) => ({ ...nylon, slug: `nylon-${n}` }));
-  const bags = listingSheetBags({ models: [plain, mixed, ...others] });
-  expect(bags.map(({ slug }) => slug)).toEqual(["plain", "mixed"]);
-});
-
-it("keeps only the UHMWPE page's bags on the shared sheet even for a short list", () => {
-  const sling = { ...plain, slug: "sling", category: "sling" as const };
-  const bags = listingSheetBags({ models: [plain, mixed, nylon, sling] });
-  expect(bags.map(({ slug }) => slug)).toEqual(["plain", "mixed"]);
-});
-
-it("uses the lightest version across fabrics for drawing height when /backpacks shares the sheet", () => {
-  const ultra = { ...version("ultra", "uhmwpe", 900), dimensionsMm: { height: 500, width: 300, depth: 200 } };
-  const xpac = { ...version("xpac", "x-pac", 800), dimensionsMm: { height: 420, width: 300, depth: 200 } };
-  const bags = listingSheetBags({ models: [bag("pack", ultra, xpac)] });
-  expect(bags.map((model) => modelSummary(model).versions[0].dimensionsMm?.height)).toEqual([420]);
 });
 
 it("keeps catalogue fit indices after fabric selection and weight ordering", () => {

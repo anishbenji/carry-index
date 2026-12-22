@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import type { PublicCatalogue, PublicModel } from "@cj/schema";
+import type { PublicModel } from "@cj/schema";
 import type { CardNode } from "../../../packages/deploy/src/card-tree.ts";
 import { checkCard } from "../../../packages/deploy/src/card-tree.ts";
 import { filterModels } from "../src/directory.ts";
@@ -26,13 +26,6 @@ export const fabricLists = (models: readonly PublicModel[]) =>
     file: fabricListFile(fabric),
     models: filterModels(models.filter(isBackpack), `?fabric=${fabric.id}`),
   })).filter((list) => list.models.length > 0);
-
-export function listingSheetBags({ models }: Pick<PublicCatalogue, "models">): PublicModel[] {
-  const uhmwpe = fabricLists(models).flatMap((list) => list.models);
-  if (uhmwpe.length > CARDS_IN_HTML) return [];
-  const backpacks = models.filter(isBackpack);
-  return backpacks.length === uhmwpe.length ? backpacks : uhmwpe;
-}
 
 /**
  * The large list's own rules, in the listing sheet only when there is one. With scripts on, and until it is clear that the

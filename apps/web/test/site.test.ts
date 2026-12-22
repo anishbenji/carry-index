@@ -70,6 +70,7 @@ describe("sitePages", () => {
       references: CATALOGUE.references,
       drawings: {},
       drawingScales: {},
+      cardGeometry: true,
     });
   });
 
@@ -128,6 +129,7 @@ describe("sitePages", () => {
         CATALOGUE.models.filter((m) => m.category === "backpack"),
         drawings,
       ),
+      cardGeometry: true,
     });
     expect(pages[1]?.page).toEqual({ kind: "bag", model: CATALOGUE.models[0], drawing: undefined, ...FROM_CATALOGUE });
     expect(pages[2]?.page).toEqual({
@@ -485,7 +487,7 @@ describe("the notes' rules (the shared sheet's, which bag pages and the listing 
     }
   });
 
-  it("checks pages against the UHMWPE list's own sheet, and that list against the listing sheet", () => {
+  it("checks pages against the fabric lists' own sheet, and those lists against the listing sheet", () => {
     const check = (file: string, cls: string) =>
       assembleSite({
         pages: sitePages(CATALOGUE),
@@ -496,13 +498,13 @@ describe("the notes' rules (the shared sheet's, which bag pages and the listing 
         css: "p{margin:0}",
         bagCss: "p{margin:0}",
         listingCss: "p{margin:0}.in-listing{margin:0}",
-        combinedCss: new Map([["backpacks/uhmwpe.html", "p{margin:0}.in-uhmwpe{margin:0}"]]),
+        fabricListCss: "p{margin:0}.in-fabric-list{margin:0}",
         headers: HEADERS,
       });
-    expect(() => check("backpacks/uhmwpe.html", "in-uhmwpe")).not.toThrow();
+    expect(() => check("backpacks/uhmwpe.html", "in-fabric-list")).not.toThrow();
     expect(() => check("backpacks/uhmwpe.html", "in-listing")).toThrow(/uhmwpe\.html .*\.in-listing \(listing\)/);
     for (const file of ["bags/test-bag-20l.html", "bags.html", "404.html"])
-      expect(() => check(file, "in-uhmwpe"), file).toThrow(/\.in-uhmwpe \(uhmwpe\)/);
+      expect(() => check(file, "in-fabric-list"), file).toThrow(/\.in-fabric-list \(fabric-list\)/);
   });
 
   it("fails a bag page or the listing whose id matches an id-only rule misplaced in the notes block", () => {

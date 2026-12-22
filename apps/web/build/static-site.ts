@@ -10,13 +10,12 @@ import { listingStylesheet, maxBuilds } from "../src/build-switch.ts";
 import { chartLayout, chartRules, chartSlotCss } from "../src/chart.ts";
 import { combinedListings, shortAddressRules, TYPE_SECTIONS } from "../src/directory.ts";
 import { DRAWING_BANDS, DRAWING_OVERRIDES, drawingScaleCss, drawingScales } from "../src/drawing-scale.ts";
-import { cardsHoldGeometry } from "../src/listing-geometry.ts";
 import type { renderBody } from "../src/render.tsx";
-import { MAX_ON_PAGE, UHMWPE_FILE } from "../src/routes.ts";
+import { MAX_ON_PAGE } from "../src/routes.ts";
 import { BOOT_SCRIPT_MAX_BYTES, bootScript, footerBootScript } from "../src/scripts/boot.ts";
 import { listingGeometryCss } from "./drawings.ts";
 import { fitAssets } from "./fit.ts";
-import { CARDS_IN_HTML, fabricLists, isBackpack, LATER_CSS, laterCss, listingSheetBags } from "./later-cards.ts";
+import { CARDS_IN_HTML, fabricLists, isBackpack, LATER_CSS, laterCss } from "./later-cards.ts";
 import { loadSite } from "./load-site.ts";
 import { crawlerFiles, pageDates } from "./notes.ts";
 import { sharingCards, sharingImages } from "./sharing.ts";
@@ -544,6 +543,7 @@ export function staticSite(options: StaticSiteOptions): Plugin {
       // listing page draws.
       let listingCss: string | undefined;
       let largeListCss: string | undefined;
+      let fabricListCss: string | undefined;
       const combinedCss = new Map<string, string>();
       if (listingSheet?.type === "asset") {
         const makers = catalogue.references?.makers;
@@ -551,11 +551,11 @@ export function staticSite(options: StaticSiteOptions): Plugin {
           this.error("cj-static-site: the catalogue export is missing its maker references");
         }
         const onBackpacks = catalogue.models.filter(isBackpack);
-        const onUhmwpe = fabricLists(catalogue.models).flatMap((list) => list.models);
-        const ownSheet = onBackpacks.length > CARDS_IN_HTML || onBackpacks.length > onUhmwpe.length;
-        const largeUhmwpe = onUhmwpe.length > CARDS_IN_HTML;
+        const onFabrics = fabricLists(catalogue.models).map((list) => list.models);
+        const short = onFabrics.filter((models) => models.length <= CARDS_IN_HTML).flat();
+        const long = onFabrics.filter((models) => models.length > CARDS_IN_HTML).flat();
         const { sets } = drawings;
-        const scales = drawingScales(onBackpacks, sets, DRAWING_BANDS, DRAWING_OVERRIDES, onUhmwpe);
+        const scales = drawingScales(onBackpacks, sets, DRAWING_BANDS, DRAWING_OVERRIDES, onFabrics.flat());
         const plotCss =
           plot || groupPlots.size ? readFileSync(resolve(options.root, "src/weight/plot.css"), "utf8") : "";
         for (const { file, page } of pages) {
@@ -574,33 +574,23 @@ export function staticSite(options: StaticSiteOptions): Plugin {
           );
         }
         const builds = maxBuilds(onBackpacks);
-        const sheet = (models: PublicCatalogue["listing"], chartCss: string, rules = "", inCards = false) =>
+        const sheet = (models: PublicCatalogue["listing"], chartCss: string, rules = "") =>
           listingStylesheet(
             text(listingSheet.source),
-            drawingScaleCss(scales) + listingGeometryCss(models, sets, scales, inCards) + rules,
+            drawingScaleCss(scales) + (models.length ? listingGeometryCss(models, sets, scales, true) : "") + rules,
             chartCss,
             builds,
           );
-        const shared = sheet(
-          listingSheetBags(catalogue),
-          chartRules(ownSheet ? (largeUhmwpe ? [] : onUhmwpe) : onBackpacks, [[ownSheet ? [] : onUhmwpe, ".uc"]]),
-        );
-        // Each listed bag costs its sheet a rule. While only /backpacks/uhmwpe needs these bags' rules it takes them in a
-        // sheet of its own, so the shared one, which also holds the notes' rules, does not grow with the list.
-        if (ownSheet && !largeUhmwpe && pages.some(({ file }) => file === UHMWPE_FILE)) {
-          combinedCss.set(UHMWPE_FILE, shared);
-          listingCss = sheet([], chartRules([], []));
-        } else listingCss = shared;
-        if (ownSheet) {
-          const inCards = cardsHoldGeometry(onBackpacks.length);
+        listingCss = sheet([], "");
+        // Two sheets however many fabric pages there are: the header names every sheet, and must stay one short line.
+        if (short.length) fabricListCss = sheet(short, chartRules(short, []));
+        if (onBackpacks.length)
           largeListCss = sheet(
-            // The UHMWPE list drops versions, so a bag may be drawn there at a size, and with letters, no backpack has.
-            inCards && largeUhmwpe ? [...onBackpacks, ...onUhmwpe] : onBackpacks,
-            chartRules(plot ? [] : onBackpacks, [[largeUhmwpe ? onUhmwpe : [], ".uc"]]) + (plot ? plotCss : ""),
+            // A fabric list drops versions, so a bag may be drawn there at a size, and with letters, no backpack has.
+            [...onBackpacks, ...long],
+            chartRules(plot ? [] : onBackpacks, [[long, ".uc"]]) + (plot ? plotCss : ""),
             laterCss(onBackpacks.length),
-            inCards,
           );
-        }
       }
       const script = scriptFiles.get("weight-chart");
       if (script)
@@ -624,6 +614,7 @@ export function staticSite(options: StaticSiteOptions): Plugin {
         ...(homeSheet?.type === "asset" ? { homeCss: text(homeSheet.source) } : {}),
         ...(listingCss === undefined ? {} : { listingCss }),
         ...(largeListCss === undefined ? {} : { largeListCss }),
+        ...(fabricListCss === undefined ? {} : { fabricListCss }),
         ...(listingSheet?.type === "asset" ? { compareCss: text(listingSheet.source) } : {}),
         ...(bagCss === undefined ? {} : { bagCss, perBagSwitch: true }),
         ...(options.testWithoutBagSheet ? { testWithoutBagSheet: true as const } : {}),
