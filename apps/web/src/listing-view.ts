@@ -393,6 +393,14 @@ export const FAMILIES: readonly {
     styles: ["Axodyne"],
   },
   {
+    name: "ALPAKA Ultradyne",
+    ...noteLink("uhmwpe", "#house"),
+    text: "ALPAKA describes the face of Ultradyne as up to 60% UHMWPE with recycled polyester, over a recycled nylon grid and a recycled PET backing.",
+    fabric: "uhmwpe",
+    styles: [],
+    families: ["Ultradyne"],
+  },
+  {
     name: "X-Pac",
     ...noteLink("x-pac", "#build"),
     text: FABRIC_TEXTS["x-pac"],
@@ -415,6 +423,14 @@ export const FAMILIES: readonly {
     fabric: "nylon",
     styles: [],
     families: ["nylon"],
+  },
+  {
+    name: "Polyester",
+    ...noteLink("polyester", "#types"),
+    text: "Polyester takes up almost no water. Most recycled bag polyester starts as plastic bottles.",
+    fabric: "polyester",
+    styles: [],
+    families: ["polyester"],
   },
   {
     name: "Canvas",

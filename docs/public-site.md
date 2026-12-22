@@ -376,7 +376,7 @@ fabric family notes) is in `src/pages.tsx`.
   Nothing in the header scrolls sideways (larger text wraps). The fabric notes' nav does scroll sideways on a phone,
   fading out at its end, and at its start once scrolled; the controls script reveals an already-focused link or the
   current page's link on load, and keeps keyboard-focused links in view without moving a link under a pointer press.
-  Links and controls are 44 px high to the touch. The four fabric family cards on the listing link to their fabric notes.
+  Links and controls are 44 px high to the touch. The fabric family cards on a listing link to their fabric notes.
   Every grade a listing bag card links to a fabric note belongs to one of those four cards (D-12).
 - A card names its fabric once, in the Fabric tile: the build's exact fabric and grade from the export's
   `shellFabrics` in order (`fabricGrades` in `src/listing-view.ts`: "ULTRA 400X", or "ULTRA 400X · ULTRA 200X" for a
