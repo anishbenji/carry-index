@@ -107,7 +107,7 @@ export function initFit(): () => void {
       if (fit.open) {
         const [module, data] = await Promise.all([import("./airlines.ts"), load(rules)]);
         adoptStyle(document, data.css);
-        reset = module.default(panel, data, slug, version, add, draw, checkedDate);
+        reset = module.default(panel, module.unpack(data), slug, version, add, draw, checkedDate);
         return;
       }
     } catch {

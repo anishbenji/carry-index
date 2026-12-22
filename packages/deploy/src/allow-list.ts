@@ -192,17 +192,20 @@ const piece = z.tuple([
   z.union([z.literal("inf"), z.number().nonnegative()]),
   z.literal([0, 1]),
   pair,
-  pair,
 ]);
+const checked = [z.array(z.int().positive()).length(3), z.int().positive(), z.iso.date()] as const;
 const rules = z.strictObject({
   css: text,
   help: text,
   rows: z.array(z.tuple([text, z.url({ protocol: /^https?$/ }), z.iso.date().nullable(), z.array(text), piece, piece])),
+  // A number repeats an earlier version that is written out in full.
   bags: z.record(
     modelKey,
-    z.array(
-      z.tuple([z.array(z.int().positive()).length(3), z.int().positive(), z.iso.date(), z.iso.date()]).nullable(),
-    ),
+    z
+      .array(z.union([z.int().nonnegative(), z.tuple(checked), z.tuple([...checked, z.iso.date()]), z.null()]))
+      .refine((versions) =>
+        versions.every((v, i) => typeof v !== "number" || (v < i && typeof versions[v] !== "number")),
+      ),
   ),
 });
 const summary = z.strictObject({
