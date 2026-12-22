@@ -30,6 +30,7 @@ import {
 import { listingRanks, listingStats, modelsByLightest } from "../src/view.ts";
 import { checkBackpacksPage } from "./backpack-size.ts";
 import { cspPolicy, hasExternalScripts, inlineHashes, sha256, withCsp } from "./csp.ts";
+import { omitEndTags } from "./end-tags.ts";
 import { CARDS_IN_HTML, fabricLists, isBackpack, laterFiles } from "./later-cards.ts";
 
 /**
@@ -289,21 +290,14 @@ export const escapeHtml = (text: string): string =>
 const isArticle = (page: StaticPage): boolean =>
   page.kind === "bag" || (page.kind === "content" && (page.content.kind === "article" || page.content.kind === "post"));
 
-/**
- * These tags are optional at the listed boundaries in the escaped, server-rendered note markup.
- * The copy check needs explicit table cell ends to recognise placeholder values.
- */
-function compactNoteBody(body: string): string {
-  return body
-    .replace(/<\/li>(?=<li[ >]|<\/ol>|<\/ul>)/g, "")
-    .replace(/<\/dt>(?=<(?:dt|dd)[ >])/g, "")
-    .replace(/<\/dd>(?=<(?:dt|dd)[ >]|<\/(?:dl|div)>)/g, "")
-    .replace(/<\/tr>(?=<tr[ >]|<\/thead>|<\/tbody>)/g, "")
-    .replace(
-      /<\/p>(?=<(?:h[1-6]|div|p|ul|ol|dl|nav|table|figure|section|blockquote)[ >]|<\/(?:section|header|div|footer)>)/g,
-      "",
-    )
-    .replace(/(<t[dh](?:\s[^>]*?)?)\sdata-quoted=""/g, "$1 data-quoted");
+/** Whether a page's markup leaves out optional end tags: lists, `/bags`, and the fabric notes, sources and other text pages. */
+const omitsEndTags = (page: StaticPage): boolean =>
+  page.kind === "bags" || page.kind === "content" || (page.kind === "backpacks" && page.fallback !== "compare");
+
+/** A page's body as it is served: the same document in fewer bytes. */
+function compactBody(page: StaticPage, body: string): string {
+  if (!omitsEndTags(page)) return body;
+  return omitEndTags(body).replace(/(<t[dh](?:\s[^>]*?)?)\sdata-quoted=""/g, "$1 data-quoted");
 }
 
 /**
@@ -984,7 +978,7 @@ export function assembleSite(options: {
       if (!validVersionRows(body.replace(late, ""))) throw new Error(`${spec.file}: a page's body holds a <template>`);
       const docOptions: Parameters<typeof documentHtml>[0] = {
         ...spec,
-        body: spec.page.kind === "content" && spec.page.content.kind === "article" ? compactNoteBody(body) : body,
+        body: compactBody(spec.page, body),
         css:
           spec.page.kind === "home"
             ? homeCss

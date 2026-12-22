@@ -2,17 +2,19 @@ import type { PublicModel } from "@cj/schema";
 import { For, Show } from "solid-js";
 import { FacetControls } from "./Controls.tsx";
 import { directorySections, directoryTotal, entryTokens, typePath, versionTokens, volumePills } from "./directory.ts";
-import { groupThousands } from "./format.ts";
-import { cardKeys, makerLine, singleCurrency, sortPrice } from "./listing-view.ts";
+import { NNBSP } from "./format.ts";
+import { cardKeys, figuresText, makerLine, singleCurrency } from "./listing-view.ts";
 import { VolumeSpread, WeightSpread } from "./measures.tsx";
 import { bagPath, versionPath } from "./routes.ts";
 import { formatPounds } from "./scripts/units.ts";
-import type { Figures } from "./scripts/version-selection.ts";
 import { modelSummary, poundsOf, statusText, versionName } from "./view.ts";
 
-const ends = (range: readonly [number, number] | null | undefined) => ({
-  low: range?.[0],
-  high: range && range[0] !== range[1] ? range[1] : undefined,
+/** What the sort reads on a bag of one version. With several, the script works it out from `data-figures` (`bagValue`). */
+const sortValues = (keys: ReturnType<typeof cardKeys>) => ({
+  "data-weight-g": keys.weight[0],
+  "data-capacity-l": keys.capacity[0],
+  "data-price": keys.price?.[0],
+  "data-gpl": keys.gramsPerLitre[0],
 });
 
 /** One bag of the directory. Its data attributes are what links and the facets filter and sort by. */
@@ -20,8 +22,6 @@ function Row(props: { model: PublicModel; mixed: boolean; brief: boolean }) {
   const model = props.model;
   const s = modelSummary(model);
   const keys = cardKeys(model, props.mixed);
-  const weight = ends(keys.weight);
-  const capacity = ends(keys.capacity);
   const only = s.count === 1 ? versionTokens(s.versions[0]) : undefined;
   // The bag's line says "Limited edition" only when every version is one; otherwise each limited version says it.
   const allLimited = s.versions.every((b) => b.limited);
@@ -32,29 +32,11 @@ function Row(props: { model: PublicModel; mixed: boolean; brief: boolean }) {
       data-model={model.slug}
       data-figures={
         s.count > 1
-          ? JSON.stringify(
-              s.versions.map(
-                (b): Figures => [
-                  b.slug,
-                  b.weightGrams,
-                  b.capacityLitres,
-                  sortPrice(b.listPrice, props.mixed) ?? "",
-                  b.gramsPerLitre,
-                  b.imperialWeight.pounds,
-                  formatPounds(b.imperialWeight).split(" ")[0] ?? "",
-                  groupThousands(b.weightGrams),
-                ],
-              ),
-            )
+          ? figuresText(model, (b) => formatPounds(b.imperialWeight).split(NNBSP)[0] ?? "", props.mixed)
           : undefined
       }
       data-maker={keys.maker}
-      data-weight-g={weight.low}
-      data-weight-max={weight.high}
-      data-capacity-l={capacity.low}
-      data-capacity-max={capacity.high}
-      data-price={keys.price?.[0]}
-      data-gpl={keys.gramsPerLitre[0]}
+      {...(s.count > 1 ? {} : sortValues(keys))}
       data-t={[entryTokens(model), only?.t].filter(Boolean).join(" ")}
       data-vol={only?.vol}
     >
@@ -76,7 +58,7 @@ function Row(props: { model: PublicModel; mixed: boolean; brief: boolean }) {
             {(build) => {
               const data = versionTokens(build);
               return (
-                <li data-version={build.slug} data-t={data.t} data-vol={data.vol}>
+                <li data-t={data.t} data-vol={data.vol}>
                   <a href={versionPath(model.slug, build.slug)}>{versionName(build)}</a>
                   <Show when={!allLimited && build.limited}> · Limited edition</Show>
                 </li>

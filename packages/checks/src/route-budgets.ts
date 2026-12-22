@@ -419,32 +419,50 @@ interface Element {
   openTag: string;
 }
 
-const START_TAG = /<([a-zA-Z][\w:-]*)(?:\s[^>]*)?>/g;
+const TAG = /<(\/?)([a-zA-Z][\w:-]*)(?:\s[^>]*)?>/g;
+const VOID = /^(?:area|base|br|col|embed|hr|img|input|link|meta|source|track|wbr)$/;
+/**
+ * What a list's pages leave out (`apps/web/build/end-tags.ts`): an open element whose end tag HTML makes optional, and
+ * the start tags that end it. The end tag of any element around it ends it too.
+ */
+const ENDED_BY: Readonly<Record<string, RegExp>> = {
+  li: /^li$/,
+  dt: /^d[td]$/,
+  dd: /^d[td]$/,
+  p: /^(?:address|article|aside|blockquote|details|dialog|div|dl|fieldset|figcaption|figure|footer|form|h[1-6]|header|hgroup|hr|main|menu|nav|ol|p|pre|section|table|ul)$/,
+  tr: /^tr$/,
+};
 
 /**
- * Every element whose start tag passes `accept`, with the span up to its matching end tag (same-name tags nested inside
- * are counted). A self-closing tag, or one with no end tag, spans only itself.
+ * Every element whose start tag passes `accept`, with the span up to its end tag, or up to the tag that ends it where
+ * its own is left out. A self-closing or void tag, or one nothing ends, spans only itself.
  */
 function elements(html: string, accept: (openTag: string, tag: string) => boolean): Element[] {
   const found: Element[] = [];
-  for (const match of html.matchAll(START_TAG)) {
-    const [openTag, tag = ""] = match;
-    if (!accept(openTag, tag)) continue;
+  const open: { tag: string; element?: Element }[] = [];
+  const close = (end: number): void => {
+    const element = open.pop()?.element;
+    if (element) element.end = end;
+  };
+  for (const match of html.matchAll(TAG)) {
+    const [openTag, slash, name = ""] = match;
+    const tag = name.toLowerCase();
     const start = match.index;
-    let end = start + openTag.length;
-    if (!openTag.endsWith("/>")) {
-      const same = new RegExp(`<(/?)${tag}(?=[\\s>/])[^>]*>`, "gi");
-      same.lastIndex = end;
-      let depth = 1;
-      for (let next = same.exec(html); next !== null; next = same.exec(html)) {
-        depth += next[1] === "/" ? -1 : next[0].endsWith("/>") ? 0 : 1;
-        if (depth === 0) {
-          end = next.index + next[0].length;
-          break;
-        }
-      }
+    if (slash) {
+      const at = open.findLastIndex((el) => el.tag === tag);
+      if (at < 0) continue;
+      while (open.length > at + 1) close(start);
+      close(start + openTag.length);
+      continue;
     }
-    found.push({ tag, start, end, openTag });
+    // `<li><p>a<li>` ends both. Anything else inside the element, such as a cell or a list, keeps it open.
+    let ended = open.length;
+    for (let at = open.length - 1; ENDED_BY[open[at]?.tag ?? ""]; at--)
+      if (ENDED_BY[open[at]?.tag ?? ""]?.test(tag)) ended = at;
+    while (open.length > ended) close(start);
+    const element = accept(openTag, tag) ? { tag, start, end: start + openTag.length, openTag } : undefined;
+    if (element) found.push(element);
+    if (!openTag.endsWith("/>") && !VOID.test(tag)) open.push(element ? { tag, element } : { tag });
   }
   return found;
 }

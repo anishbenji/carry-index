@@ -339,6 +339,21 @@ export function cardKeys(model: PublicModel, mixed = false) {
 }
 
 /**
+ * `data-figures`, for a bag of several versions: what the scripts sort and pick by, a version after each `;` and its
+ * figures between `|`, in `modelSummary` order. The litres are left out, as each version's element holds them
+ * (`data-vol`). `detail` is the text the page's script needs beside the figures (`Figures`).
+ */
+export function figuresText(model: PublicModel, detail: (build: PublicBuild) => string, mixed = false): string {
+  return modelSummary(model)
+    .versions.map((b) => {
+      const text = detail(b);
+      if (/[;|]/.test(text)) throw new Error(`${b.slug}: a figure's text holds ; or |: ${text}`);
+      return [b.slug, b.weightGrams, sortPrice(b.listPrice, mixed) ?? "", b.gramsPerLitre, text].join("|");
+    })
+    .join(";");
+}
+
+/**
  * Each fabric's paragraph: on its own page, and on its card where a list has several fabrics. UHMWPE has three cards and
  * an introduction of its own (`FabricIntro`). A new row in `FABRIC_PAGES` needs a paragraph here to build.
  */

@@ -55,7 +55,8 @@ async function settled(page: Page): Promise<number> {
 const labels = (page: Page) =>
   page.locator("[data-i]").evaluateAll((els) =>
     els.map((el) => ({
-      unit: el.matches("[data-g]")
+      // The lines comparing versions leave the mark off their weights; the checks below hold each one to grams.
+      unit: el.matches('[data-g], .ataglance [data-i]:not([data-i$="in"], [data-i$="L/lb"])')
         ? "g"
         : el.matches('[data-i$="in"]')
           ? "mm"

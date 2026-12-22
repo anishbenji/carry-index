@@ -648,6 +648,32 @@ describe("forecastLine", () => {
     expect(line).toContain(`first-view drawings (3): gzip ${front.gzip} B, brotli ${front.brotli} B`);
   });
 
+  it("measures the same items when the page leaves out the end tags HTML makes optional", () => {
+    const html = (full: boolean) => {
+      const end = (tag: string) => (full ? `</${tag}>` : "");
+      const card = (id: string) =>
+        `<li class="card" data-model="${id}"><dl><div><dt>Volume${end("dt")}<dd>${id.length} L${end("dd")}</div></dl>` +
+        `<ul><li><p>${`Notes on ${id}. `.repeat(8)}${end("p")}${end("li")}<li>Second${end("li")}</ul>` +
+        `<p>End of ${id}${end("p")}${end("li")}`;
+      const row = (id: string) => `<tr><td><a href="/bags/${id}">${id}</a></td><td>${id.length} L</td>${end("tr")}`;
+      const ids = ["alpha-pack", "beta-pack-two", "gamma"];
+      return page(`<ol>${ids.map(card).join("")}</ol><table><tbody>${ids.map(row).join("")}</tbody></table>`);
+    };
+    const parsed = parseRouteBudgets(REAL);
+    const listing = parsed.ok ? parsed.budgets.routeTypes.listing : undefined;
+    if (!listing) throw new Error("the committed budgets have no listing row");
+    const added = (full: boolean) => {
+      const { line } = forecastLine(".", "a.html", html(full), listing, []);
+      return (/adds up to gzip (\d+) B, brotli (\d+) B/.exec(line) ?? []).slice(1).map(Number);
+    };
+    const [gzip = 0, brotli = 0] = added(true);
+    const [shortGzip = 0, shortBrotli = 0] = added(false);
+    expect(gzip).toBeGreaterThan(30);
+    // An item is lighter by no more than its own end tags.
+    expect(Math.abs(gzip - shortGzip)).toBeLessThan(15);
+    expect(Math.abs(brotli - shortBrotli)).toBeLessThan(15);
+  });
+
   it("fails the run when a listing shows a first-view drawing that is not in the built site", () => {
     const html = page(
       `<ol><li data-model="alpha-pack"><img src="/drawings/alpha/sketch/alpha-sketch-front.svg"></li></ol>` +

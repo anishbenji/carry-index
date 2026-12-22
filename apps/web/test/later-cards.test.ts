@@ -74,7 +74,11 @@ describe("cards as data", () => {
         expect(rows[i]?.[0]).toBe(card.getAttribute("data-model"));
         expect(rows[i]?.[1]).toBe(card.getAttribute("data-t"));
         expect(rows[i]?.[1]).toMatch(/mexample-maker-[a-z] b(structured|packable|ultralight)/);
-        expect(card.getAttribute("data-fabric-sort")).toBeTruthy();
+        const versions = card.getAttribute("data-figures")?.split(";");
+        // The fabric sort reads a bag's fabric, or each version's.
+        expect(versions?.map((version) => version.split("|")[4]) ?? [card.getAttribute("data-fabric-sort")]).toEqual(
+          own.map(() => expect.stringMatching(/./)),
+        );
         expect(rows[i]?.[2]).toEqual(
           own.map((el) => [
             el.getAttribute("data-version"),

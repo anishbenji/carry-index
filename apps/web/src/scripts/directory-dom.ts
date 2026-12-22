@@ -19,7 +19,7 @@ import {
   sharedScale,
   volumeLabel,
 } from "./listing-rules.ts";
-import { directoryValue, selectedValue, selection } from "./version-selection.ts";
+import { bagValue, directoryValue, selectedValue, selection } from "./version-selection.ts";
 
 // The panel's order. Volume leads: it is in the page from the start and never hides, while the other groups arrive with
 // the later cards and shrink as choices narrow them, which would move it if they came first.
@@ -139,7 +139,8 @@ export function initDirectory(doc: Document): void {
     const inner = [...el.querySelectorAll<HTMLElement>("[data-vol]")];
     const versions = (inner.length > 0 ? inner : [el]).map((part) => ({
       el: part,
-      slug: part.dataset.version ?? "",
+      // A version of `/bags` is named by its link alone, `#v-<slug>`.
+      slug: part.dataset.version ?? part.querySelector("a")?.hash.slice(3) ?? "",
       tokens: (part === el ? (el.dataset.t ?? "") : `${el.dataset.t} ${part.dataset.t}`).split(" "),
       vol: part.dataset.vol ?? "",
     }));
@@ -213,7 +214,7 @@ export function initDirectory(doc: Document): void {
         const o =
           makers && order === "maker-asc"
             ? makers[row.versions[0]?.tokens[0]?.slice(1) ?? ""]
-            : (SORT[order] ?? []).map((name) => row.el.dataset[name]).find(Boolean);
+            : (bagValue(row, order) ?? (SORT[order] ?? []).map((name) => row.el.dataset[name]).find(Boolean));
         if (!LARGE && !backpacks) return { m, o: directoryValue(row, m, st, o) };
         const pick = selection(row, m, st)?.[0];
         if (pick && row.table) picks.set(row.el.dataset.model ?? "", pick[0]);

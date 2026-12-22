@@ -44,6 +44,8 @@ const bagPage = (i: number) =>
 const text = (el: Element | null | undefined) => el?.textContent?.replace(/\s+/g, " ").trim();
 const imperial = (root: ParentNode, selector: string) =>
   [...root.querySelectorAll(selector)].map((el) => el.getAttribute("data-i"));
+/** Every weight, by its imperial text: the lines comparing versions leave off the mark the scripts look for (`data-g`). */
+const WEIGHT = '[data-i]:not([data-i$="in"], [data-i$="L/lb"])';
 const pane = (root: ParentNode, grams: number) =>
   [...root.querySelectorAll(".card .bp")].find((bp) => {
     const weight = bp.querySelector(".specs [data-g]");
@@ -55,7 +57,7 @@ describe("rule 1: the maker's own imperial figure is shown as printed", () => {
     const { root, done } = listing();
     try {
       expect(imperial(pane(root, 812), ".specs [data-g]")).toEqual(["28.6\u202foz (1.79\u202flb)"]);
-      expect(imperial(pane(root, 812), ".gl-line [data-g]")).toEqual(["28.6\u202foz (1.79\u202flb)"]);
+      expect(imperial(pane(root, 812), `.gl-line ${WEIGHT}`)).toEqual(["28.6\u202foz (1.79\u202flb)"]);
       const weight = root.querySelector('#table tr[data-model="example-pack-30l"] td:nth-child(4) .u-i');
       expect(text(weight)).toBe("●1.79 (best)–○2.7 lb (weakest)");
       expect(text(weight)).not.toContain("oz");
@@ -280,7 +282,7 @@ describe("the rounding table", () => {
     const { root, done } = listing();
     try {
       const light = pane(root, 812);
-      expect(imperial(light, ".gl-o [data-g]").slice(0, 3)).toEqual([
+      expect(imperial(light, `.gl-o ${WEIGHT}`).slice(0, 3)).toEqual([
         "14.6\u202foz",
         "28.6\u202foz (1.79\u202flb)",
         "2.7\u202flb",
@@ -321,7 +323,7 @@ describe("the rounding table", () => {
     ));
     try {
       const heavy = [...pane(root, 812).querySelectorAll(".gl-o")].find((p) => p.textContent?.includes("Heavy"));
-      expect(imperial(heavy as Element, "[data-g]")).toEqual([
+      expect(imperial(heavy as Element, WEIGHT)).toEqual([
         "3.6\u202foz",
         "27.4\u202foz (1.71\u202flb)",
         "31\u202foz (1.94\u202flb)",
@@ -456,7 +458,7 @@ describe("rule 3: a verdict from the grams reads the same in both systems", () =
     });
     try {
       const old = line(root, "nylon");
-      expect(imperial(old as Element, "[data-g]")).toEqual(["28.6 oz (1.79 lb)"]);
+      expect(imperial(old as Element, WEIGHT)).toEqual(["28.6 oz (1.79 lb)"]);
       expect(old?.querySelector(".u-i")).toBeNull();
       expect(text(old)).toBe("Same weight as the nylon version (812 g)");
     } finally {
@@ -468,7 +470,7 @@ describe("rule 3: a verdict from the grams reads the same in both systems", () =
     });
     try {
       const old = line(apart.root, "nylon");
-      expect(imperial(old as Element, "[data-g]")).toEqual(["28.7 oz (1.79 lb)"]);
+      expect(imperial(old as Element, WEIGHT)).toEqual(["28.7 oz (1.79 lb)"]);
       expect(text(old?.querySelector(".u-i"))).toBe(", 812 g each");
     } finally {
       apart.done();
@@ -484,7 +486,7 @@ describe("rule 3: a verdict from the grams reads the same in both systems", () =
     try {
       const heavy = line(root, "Heavy");
       expect(text(heavy?.querySelector(".u-i"))).toBe("About");
-      expect(imperial(heavy as Element, "[data-g]")[0]).toBe("0.1\u202foz");
+      expect(imperial(heavy as Element, WEIGHT)[0]).toBe("0.1\u202foz");
       expect(text(heavy)).toContain("lighter than Heavy");
     } finally {
       done();
@@ -497,7 +499,7 @@ describe("rule 3: a verdict from the grams reads the same in both systems", () =
     });
     try {
       const old = line(root, "nylon");
-      expect(imperial(old as Element, "[data-g]")).toEqual(["1.8\u202flb"]);
+      expect(imperial(old as Element, WEIGHT)).toEqual(["1.8\u202flb"]);
       expect(text(old?.querySelector(".u-i"))).toBe(", 812 g each");
     } finally {
       done();
@@ -579,7 +581,7 @@ describe("the difference between two builds", () => {
     const exact = withBuild({}, "example-pack-30l-heavy", { ...change, converted: false });
     try {
       const heavy = line(exact.root, "Heavy");
-      expect(imperial(heavy as Element, "[data-g]")[0]).toBe("1\u202fg");
+      expect(imperial(heavy as Element, WEIGHT)[0]).toBe("1\u202fg");
       expect(heavy?.querySelector(".u-i, .u-m")).toBeNull();
       expect(text(heavy)).toMatch(/^1 g lighter than Heavy/);
     } finally {
