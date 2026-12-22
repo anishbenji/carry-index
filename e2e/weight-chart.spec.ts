@@ -169,6 +169,23 @@ for (const [path, width] of LISTS.flatMap((path) => [390, 1280].map((width) => [
       expect(new Set(colours).size).toBe(rates.length);
       if (path === "/backpacks")
         await expect(svg.locator("[data-point]:has(text)")).toHaveCount(width === 390 ? 26 : 42);
+      else {
+        const unnamed = await svg
+          .locator("[data-point]:not(:has(text))")
+          .evaluateAll((bags) =>
+            bags.map((bag) =>
+              document
+                .querySelector(`#vplot option[value="${(bag as SVGElement).dataset.point}"]`)
+                ?.textContent?.trim(),
+            ),
+          );
+        // The owner accepted these four without a name on a phone. Picking or tapping one still shows it.
+        expect(unnamed.sort()).toEqual(
+          width === 390
+            ? ["ALPAKA Flight Sling Pro (2.5L)", "ALPAKA Momentum Sling", "Aer Day Sling 4", "Bellroy Essentials Sling"]
+            : [],
+        );
+      }
     }
   });
 }

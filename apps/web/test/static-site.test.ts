@@ -406,8 +406,9 @@ it.each([
     const captions = [...JSON.stringify(drawing.shapes).matchAll(/"(\d+) (?:g\/L|L\/lb)"/g)].map((m) => Number(m[1]));
     expect(captions).toHaveLength(list === "backpacks" ? 12 : imperial ? 7 : 6);
     const [low, high] = [Math.min(...values), Math.max(...values)];
-    // The densest guide can pass through the densest mark, as the slings' 200 g/L one does.
-    expect(captions.filter((v) => (imperial ? v <= low : v >= high))).toHaveLength(1);
+    // One guide lies past each end. Only the slings' densest may instead pass through the densest mark, at 200 g/L.
+    const atEdge = (v: number) => list === "slings" && v === (imperial ? low : high);
+    expect(captions.filter((v) => atEdge(v) || (imperial ? v < low : v > high))).toHaveLength(1);
     expect(captions.filter((v) => (imperial ? v > high : v < low))).toHaveLength(1);
   }
   if (width === 348) {
