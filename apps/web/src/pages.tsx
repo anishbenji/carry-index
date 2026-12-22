@@ -96,7 +96,7 @@ export function navCurrent(current: string | undefined, href: string): "page" | 
   }
   if (current.startsWith(`${JOURNAL_PATH}/`)) return href === JOURNAL_PATH ? "true" : undefined;
   if (current === SOURCES_PATH) return href === ABOUT_PATH ? "true" : undefined;
-  if (current.startsWith(`${BAGS_PATH}/`) || current.startsWith("/backpacks/") || BAG_SECTION_PATHS.has(current))
+  if (current.startsWith(`${BAGS_PATH}/`) || BAG_SECTION_PATHS.has(`/${current.split("/")[1]}`))
     return href === BAGS_PATH ? "true" : undefined;
   return undefined;
 }

@@ -302,6 +302,14 @@ describe("SiteLayout", () => {
     expect(marked(undefined)).toEqual([]);
   });
 
+  it("marks Bags on every bag type's page and the pages under it", () => {
+    for (const { id } of Object.values(TYPE_SECTIONS)) {
+      for (const path of [`/${id}`, `/${id}/page/2`, `/${id}/compare`]) {
+        expect(navCurrent(path, "/bags"), path).toBe("true");
+      }
+    }
+  });
+
   it("starts with a skip link to a focus target at the start of the main landmark", () => {
     const { root, done } = mount(() => (
       <SiteLayout>
