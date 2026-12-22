@@ -1,4 +1,6 @@
 import { createHash } from "node:crypto";
+import { mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 import type { PublicModel } from "@cj/schema";
 import type { InputReader } from "../../../packages/deploy/src/repo-read.ts";
 import { inputReader, RepoInputError } from "../../../packages/deploy/src/repo-read.ts";
@@ -761,6 +763,27 @@ export function servedDrawing(cleaned: string): string {
 }
 
 /**
+ * `servedDrawing`, once per drawing and version of this file: a build after the first reads the result from
+ * `node_modules/.cache`, which is never committed. Every result still passes the gate's own drawing check.
+ */
+const CACHE = join(import.meta.dirname, "../node_modules/.cache/served-drawings");
+let recipe: string | undefined;
+function remembered(cleaned: string): string {
+  recipe ??= readFileSync(join(import.meta.dirname, "drawings.ts"), "utf8");
+  const name = join(CACHE, `${createHash("sha256").update(recipe).update(cleaned).digest("hex")}.svg`);
+  try {
+    return readFileSync(name, "utf8");
+  } catch {
+    const text = servedDrawing(cleaned);
+    mkdirSync(CACHE, { recursive: true });
+    // Written beside and moved into place, so a build that stops half way leaves no half file.
+    writeFileSync(`${name}.${process.pid}`, text);
+    renameSync(`${name}.${process.pid}`, name);
+    return text;
+  }
+}
+
+/**
  * The address pages give a drawing: its path and a short hash of the bytes served there. A redrawn file keeps its path
  * and is cached for a day or more (`public/_headers`), so without the hash a returning reader would get the new page
  * with the old drawing. The server ignores the query, so the plain path still works.
@@ -923,7 +946,7 @@ export function loadDrawings(
       let text: string;
       try {
         const cleaned = cleanDrawing(readSvgFile(drawings, file.slice("drawings/".length), "drawing"));
-        text = servedDrawing(cleaned);
+        text = remembered(cleaned);
         // The committed drawing's, not the served grid's: the body boxes are measured on it, and only the shape of the
         // `<img>` size matters to the page.
         const viewBox = viewBoxOf(cleaned);
