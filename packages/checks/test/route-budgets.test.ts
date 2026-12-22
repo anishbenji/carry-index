@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -6,6 +7,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { parseRouteBudgets, ROUTE_BUDGETS_FILE } from "../../deploy/src/route-budgets.ts";
 import { BROTLI_EDGE_MARGIN_BYTES } from "../src/edge.ts";
 import {
+  AIRLINE_SUMMARY_LIMIT,
   adr0017Problems,
   compressed,
   evaluateRouteBudgets,
@@ -726,4 +728,90 @@ it.each(["js", "json"])("caps chart %s on its own", (ext) => {
       "before-widget-opens",
     ).problems,
   ).toEqual([expect.stringContaining(`${ext} exceeds`)]);
+});
+
+describe("the airline summary's address on <main>", () => {
+  const text = '{"css":"","rows":[]}';
+  const digest = createHash("sha256").update(text).digest();
+  const file = `assets/summary-${digest.toString("hex")}.json`;
+  const sri = `sha256-${digest.toString("base64")}`;
+  const main = (address = file, integrity = sri) =>
+    `<main data-summary="/${address}" data-sri="${integrity}"><p>x</p></main>`;
+  const measure = (
+    html: string,
+    files: Record<string, string> = { [file]: text },
+    route = "bags/x.html",
+    type = "bag",
+  ) => pageScripts(join(site(files), SITE), route, html, "before-widget-opens", new Map(), type);
+
+  it("is not counted as a script", () => {
+    expect(measure(main())).toEqual({ size: { gzip: 0, brotli: 0 }, files: [], problems: [] });
+  });
+
+  it.each([
+    ["a second <main>", main() + main()],
+    ["another element", `${main()}<div data-summary="/${file}" data-sri="${sri}"></div>`],
+    ["only another element", `<div data-summary="/${file}" data-sri="${sri}"></div>`],
+    ["another attribute", main().replace("data-summary", "data-json")],
+    ["no digest beside it", `<main data-summary="/${file}">x</main>`],
+    ["a script tag", `${main()}<script src="/${file}"></script>`],
+    ["a script preload", `<link rel="preload" as="script" href="/${file}">${main()}`],
+    ["a module preload", `<link rel="modulepreload" href="/${file}">${main()}`],
+    ["an import", `${main()}<script>import("/${file}")</script>`],
+  ])("is counted in %s", (_, html) => {
+    const { files, size } = measure(html);
+    expect(files).toEqual([file]);
+    expect(size.brotli).toBeGreaterThan(0);
+  });
+
+  it.each([
+    "assets/rules-12345678.json",
+    "assets/summary-12345678.json",
+    `assets/summary-extra-${digest.toString("hex")}.json`,
+    `data/summary-${digest.toString("hex")}.json`,
+  ])("does not cover another file, %s", (other) => {
+    expect(measure(main(other), { [other]: text }).files).toEqual([other]);
+    expect(measure(`${main()}<p data-x="/${other}"></p>`, { [file]: text, [other]: text }).files).toEqual([other]);
+  });
+
+  it("is left out on bag pages and every kind of list only", () => {
+    const parsed = parseRouteBudgets(REAL);
+    if (!parsed.ok) throw new Error(parsed.problems.join("\n"));
+    const reading = [
+      "bags/x.html",
+      "backpacks.html",
+      "backpacks/page/2.html",
+      "backpacks/uhmwpe.html",
+      "backpacks/uhmwpe/page/2.html",
+      "slings.html",
+      "slings/page/2.html",
+      "pouches.html",
+    ];
+    const others = ["index.html", "about.html", "404.html", "bags.html", "fabrics/x.html", "backpacks/compare.html"];
+    const { types } = matchRouteTypes([...reading, ...others], parsed.budgets);
+    const counted = (route: string) => measure(main(), undefined, route, types.get(route)).files;
+    expect(reading.filter((route) => counted(route).length > 0)).toEqual([]);
+    for (const route of others) expect(counted(route), route).toEqual([file]);
+  });
+
+  it("fails when the file is over its own limit, or the site has a second summary", () => {
+    const large = Array.from({ length: 1000 }, (_, i) => Math.sin(i)).join();
+    const sha = createHash("sha256").update(large).digest();
+    const largeFile = `assets/summary-${sha.toString("hex")}.json`;
+    expect(measure(main(largeFile, `sha256-${sha.toString("base64")}`), { [largeFile]: large }).problems).toEqual([
+      `/${largeFile} exceeds ${AIRLINE_SUMMARY_LIMIT} B`,
+    ]);
+    expect(measure(main(), { [file]: text, "assets/summary-other.json": text }).problems).toEqual([
+      "the built site has 2 airline summaries, not one",
+    ]);
+  });
+
+  it("fails when the file is missing, or is not the one its name and digest say", () => {
+    expect(measure(main(), {}).problems).toEqual([
+      `the airline summary the page names, /${file}, is not in the built site`,
+    ]);
+    const wrong = [`/${file} does not match the digests in its name and data-sri`];
+    expect(measure(main(), { [file]: `${text} ` }).problems).toEqual(wrong);
+    expect(measure(main(file, `sha256-${"A".repeat(43)}=`)).problems).toEqual(wrong);
+  });
 });
