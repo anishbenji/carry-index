@@ -1014,8 +1014,8 @@ export function listingGeometryCss(
       const prefix = `[data-model="${slug}"] .draw`;
       const declarations = [`--ht:${ht}px`, `--foot:${foot}%`];
       if (lead) declarations.push(`--lead:${lead}rem`);
-      if (fs) declarations.push(`--fs:${fs}%`);
-      if (bs) declarations.push(`--bs:${bs}%`);
+      if (fs !== undefined) declarations.push(`--fs:${fs}%`);
+      if (bs !== undefined) declarations.push(`--bs:${bs}%`);
       if (hang) declarations.push(`--hang:${hang}px`);
       if (fh) declarations.push(`--fh:${fh}px`);
       let rules = `${prefix}{${declarations.join(";")}}`;

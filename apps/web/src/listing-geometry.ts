@@ -11,9 +11,9 @@ export interface ListingGeometry {
   foot: number;
   /** How far the pairs stand right of the middle, rem. */
   lead: number;
-  /** The front and back views' base alignment, in percent of their own height. */
-  fs: number;
-  bs: number;
+  /** The front and back views' base alignment, in percent of their own height, where they need one. */
+  fs?: number;
+  bs?: number;
   /** The room below the back and the front for what hangs there, px. */
   hang: number;
   fh: number;
@@ -50,8 +50,8 @@ export function listingGeometry(model: PublicModel, set: DrawingSet, height: num
     ht,
     foot,
     lead: pairLead(set, height, stackedViews(model)),
-    fs: Math.round(front * 1e4) / 1e2,
-    bs: Math.round(back * 1e4) / 1e2,
+    ...(front && { fs: Math.round(front * 1e4) / 1e2 }),
+    ...(back && { bs: Math.round(back * 1e4) / 1e2 }),
     hang,
     // The front's row has only the gap above its width line, so it gets room only where a strap passes that gap.
     fh: hangRoom([{ ...set.front, drop: front }], height, 0),
@@ -110,35 +110,38 @@ export function geometryCodes(geometry: ListingGeometry): {
   const mark = lead ? LEADS[Math.round(lead * 10) - 1] : "";
   if (mark === undefined) throw new Error(`a listing drawing's lead of ${lead}rem has no mark in data-geo`);
   return {
-    card: NAMES.map((name) => code(name, geometry[name])).join("") + mark,
+    card: NAMES.map((name) => code(name, geometry[name] ?? 0)).join("") + mark,
     ...(frontHangs && { front: "" }),
     ...(backFoot !== undefined && { back: code("foot", backFoot) }),
     ...(isoHeight !== undefined && { iso: code("ht", isoHeight) }),
   };
 }
 
-/** The rules that read `data-geo`: at most one for each letter and mark, however many bags the list has. */
+/**
+ * The rules that read `data-geo`: at most one for each letter and mark, however many bags the list has. A letter's own
+ * property starts `--_`, as the sheets already use `--r`, `--z` and other single letters.
+ */
 export function geometryCodeCss(geometries: readonly ListingGeometry[]): string {
   const codes = geometries.map(geometryCodes);
   const used = new Set(codes.flatMap(({ card, back = "", iso = "" }) => [...card, ...back, ...iso]));
   const lettersUsed = (field: Field) => lettersOf(field).filter((letter) => used.has(letter));
   const sum = (field: Field) => {
     const letters = lettersOf(field);
-    const terms = lettersUsed(field).map((letter) => `var(--${letter},0)*${2 ** letters.indexOf(letter)}`);
+    const terms = lettersUsed(field).map((letter) => `var(--_${letter},0)*${2 ** letters.indexOf(letter)}`);
     const up = field in UP && used.has(UP[field as keyof typeof UP]) ? `*var(--${field}u,1)` : "";
     return terms.length ? `--${field}:calc((${terms.join(" + ")})*${FIELDS[field][0]}${up})` : "";
   };
   // A view's own figure starts from nothing, not from the letters it inherits from its card.
   const restart = (view: string, field: Field) =>
     `:where(.view-${view})[data-geo]{${lettersUsed(field)
-      .map((letter) => `--${letter}:0`)
+      .map((letter) => `--_${letter}:0`)
       .join(";")}}`;
   const own = (view: "front" | "back" | "iso") => codes.some((each) => each[view] !== undefined);
   const rule = (mark: string, declaration: string) => (used.has(mark) ? `[data-geo*="${mark}"]{${declaration}}` : "");
   return (
     (own("back") ? restart("back", "foot") : "") +
     (own("iso") ? restart("iso", "ht") : "") +
-    [...LETTERS].map((letter) => (used.has(letter) ? `[data-geo*=${letter}]{--${letter}:1}` : "")).join("") +
+    [...LETTERS].map((letter) => (used.has(letter) ? `[data-geo*=${letter}]{--_${letter}:1}` : "")).join("") +
     rule(UP.fs, "--fsu:-1") +
     rule(UP.bs, "--bsu:-1") +
     [...LEADS].map((mark, i) => rule(mark, `--lead:.${i + 1}rem`)).join("") +

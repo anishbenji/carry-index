@@ -1,3 +1,4 @@
+import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import type { ListingGeometry } from "../src/listing-geometry.ts";
 import { geometryCodeCss, geometryCodes } from "../src/listing-geometry.ts";
@@ -19,9 +20,19 @@ describe("a listing card's data-geo", () => {
     for (const bag of [...bags, { ...plain, fs: 0.01, bs: -0.03 }]) {
       const found = readGeometry(geometryCodeCss([...bags, bag]), geometryCodes(bag).card);
       for (const name of ["ht", "foot", "fs", "bs", "hang", "fh"] as const)
-        expect(found[`--${name}`] ?? 0, `${name} of ${JSON.stringify(bag)}`).toBeCloseTo(bag[name], 8);
+        expect(found[`--${name}`] ?? 0, `${name} of ${JSON.stringify(bag)}`).toBeCloseTo(bag[name] ?? 0, 8);
       expect(found["--lead"]).toBe(bag.lead ? `${String(bag.lead).slice(1)}rem` : undefined);
     }
+  });
+
+  it("names no letter's property as a stylesheet names its own", () => {
+    const src = `${import.meta.dirname}/../src/`;
+    const sheets = readdirSync(src, { recursive: true, encoding: "utf8" }).filter((file) => file.endsWith(".css"));
+    const own = new Set(sheets.flatMap((file) => readFileSync(src + file, "utf8").match(/--[\w-]+/g) ?? []));
+    expect(own).toContain("--r");
+    const letters = [...css.matchAll(/\[data-geo\*=\w\]\{(--\w+):1\}/g)].map(([, name = ""]) => name);
+    expect(letters.length).toBeGreaterThan(30);
+    expect(letters.filter((name) => own.has(name))).toEqual([]);
   });
 
   it("gives a view its own figure, not one added to its card's", () => {
