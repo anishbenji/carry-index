@@ -2,12 +2,33 @@ import type { WeightChart } from "@cj/schema";
 import type { Labels, ScaleName, Shape } from "../weight/draw.ts";
 import { clamp, draw, fabrics, light, measureName, night, records, SCALES } from "../weight/draw.ts";
 import type { ScreenBag } from "../weight/place.ts";
+import type { GROUP_KEYS } from "./listing-rules.ts";
 import { add, verifiedText } from "./verified-asset.ts";
 
+type GroupKey = "volume" | (typeof GROUP_KEYS)[number];
+
 export interface Plot extends HTMLElement {
-  match?: [Set<string> | null, string];
+  /** The list's rows and choices, with what names a choice: the chart names them, as the list's script is near its limit. */
+  match?: [
+    rows: readonly { el: HTMLElement }[],
+    chosen: { type: string } & Record<GroupKey, readonly string[]>,
+    label: (key: GroupKey, value: string) => string,
+    makers: Record<string, string> | null,
+  ];
   refresh?: () => void;
   clear?: () => void;
+}
+
+/** The bags the filters leave, or null without a filter, and the filters' names. */
+function matched({ match }: Plot): [Set<string> | null, string] {
+  if (!match) return [null, ""];
+  const [rows, { type, ...chosen }, label, makers] = match;
+  const names = (Object.keys(chosen) as GroupKey[]).flatMap((key) =>
+    chosen[key].map((value) => (key === "maker" ? makers?.[value] : label(key, value))),
+  );
+  if (type) names.unshift(document.querySelector<HTMLSelectElement>("#cj-type")?.selectedOptions[0]?.text);
+  const active = names.length ? new Set(rows.filter(({ el }) => !el.hidden).map(({ el }) => el.id.slice(4))) : null;
+  return [active, names.join(" · ")];
 }
 
 function makeShape([tag, attrs, children]: Shape): SVGElement {
@@ -113,13 +134,13 @@ async function load(root: Plot) {
     const dark =
       document.documentElement.dataset.theme === "dark" ||
       (document.documentElement.dataset.theme !== "light" && matchMedia("(prefers-color-scheme: dark)").matches);
-    const [active] = root.match ?? [];
+    const [active] = matched(root);
     const key = `${w}:${h}:${imperial()}`;
     const result = await draw(
       bags,
       w,
       h,
-      active ?? null,
+      active,
       imperial(),
       dark,
       () => new Promise((resolve) => setTimeout(resolve, 0)),
@@ -150,7 +171,7 @@ async function load(root: Plot) {
     highlight(hover);
   };
   root.refresh = () => {
-    const [active, text] = root.match ?? [];
+    const [active, text] = matched(root);
     const options = bags
       .filter((b) => !active || active.has(b.slug))
       .sort((a, b) => a.fullName.localeCompare(b.fullName));

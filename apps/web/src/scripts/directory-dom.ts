@@ -122,14 +122,12 @@ export function initDirectory(doc: Document): void {
   if (plot)
     new IntersectionObserver(
       (entries, o) => {
-        if (entries[0]?.isIntersecting) {
+        if (entries.some((entry) => entry.isIntersecting)) {
           o.disconnect();
-          const scripts = doc.querySelector<HTMLTemplateElement>("template[data-plot]")?.content;
-          const first = scripts?.querySelector("script");
-          if (first && scripts) {
-            first.onerror = () => doc.head.append(scripts);
-            doc.head.append(first);
-          }
+          const scripts = (doc.querySelector("[data-plot]") as HTMLTemplateElement).content;
+          const first = scripts.firstElementChild as HTMLScriptElement;
+          first.onerror = () => doc.head.append(scripts);
+          doc.head.append(first);
         }
       },
       { rootMargin: "500px" },
@@ -295,12 +293,7 @@ export function initDirectory(doc: Document): void {
       note.hidden = !sharedScale(scales.filter((_, i) => !p.hide[i] && rows[i]?.el.parentElement === list));
     }
     if (plot && changed) {
-      const picked = PACK_KEYS.flatMap((k) => chosen[k].map((v) => (k === "maker" ? makers?.[v] : label(k, v))));
-      if (typeField?.value) picked.unshift(typeField.selectedOptions[0]?.text);
-      plot.match = [
-        filter ? new Set(rows.filter((r) => !r.el.hidden).map((r) => r.el.id.slice(4))) : null,
-        picked.join(" · "),
-      ];
+      plot.match = [rows, chosen, label, makers];
       plot.refresh?.();
     }
     for (const mark of chartMarks) {
@@ -636,7 +629,7 @@ export function initDirectory(doc: Document): void {
   clearFields();
   bar.hidden = false;
   bar.dataset.ready = "";
-  if (typeField) typeField.value = linked.chosen.type;
+  if (COMBINED && typeField) typeField.value = linked.chosen.type;
   if (!LARGE && linked.chosen.type) {
     // The browser can reach a fragment before the controls load. Keep its position across the first filter.
     hold(() => {
