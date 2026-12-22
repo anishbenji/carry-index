@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join, matchesGlob, posix } from "node:path";
 import { brotliCompressSync, constants, gzipSync } from "node:zlib";
+import { FABRIC_FILE } from "../../deploy/src/fabric-pages.ts";
 import type { RouteBudgets, RouteType } from "../../deploy/src/route-budgets.ts";
 import { parseRouteBudgets, ROUTE_BUDGETS_FILE } from "../../deploy/src/route-budgets.ts";
 import { BROTLI_EDGE_MARGIN_BYTES } from "./edge.ts";
@@ -314,7 +315,7 @@ export function pageScripts(
   // Only the two deferred URLs in the chart frame qualify. A preload, script tag or other
   // reference to the same file still goes through the ordinary queue.
   const frame =
-    (page === "backpacks.html" || page === "slings.html") &&
+    (page === "backpacks.html" || page === "slings.html" || FABRIC_FILE.test(page)) &&
     /<div id="vplot" data-src="\/(assets\/weight-chart-[\w-]{8}\.js)" data-json="\/(assets\/weight-chart-[a-f0-9]{8}\.json)"/.exec(
       html,
     );

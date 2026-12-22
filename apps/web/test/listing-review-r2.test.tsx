@@ -6,7 +6,7 @@ import { render } from "@solidjs/web";
 import { describe, expect, it } from "vitest";
 import { BackpacksPage } from "../src/BackpacksPage.tsx";
 import { buildSwitchCss, listingStylesheet, MAX_BUILDS, maxBuilds } from "../src/build-switch.ts";
-import { BagPage } from "../src/pages.tsx";
+import { BagPage, Chart } from "../src/pages.tsx";
 import { FABRIC_PAGES } from "../src/routes.ts";
 import { CATALOGUE, FROM_CATALOGUE } from "./fixtures.ts";
 
@@ -166,24 +166,19 @@ describe("the opening and laptop size carry their own source (r19, P2)", () => {
 describe("the chart tells the build classes apart by shape as well as colour (P2)", () => {
   const packable: PublicModel = { ...SINGLE, slug: "pack-flat", name: "Pack Flat", buildClass: "packable" };
 
-  it("draws structured builds as filled circles, ultralight as squares and packable as rings, as the legend does", () => {
-    withModels([MULTI, SINGLE, packable], (root) => {
-      const marks = [...root.querySelectorAll("#map svg .dot")].map((m) => [
-        m.tagName.toLowerCase(),
-        m.getAttribute("class"),
-      ]);
+  it("draws structured builds as filled circles, ultralight as squares and packable as rings", () => {
+    const { root, done } = mount(() => <Chart models={[MULTI, SINGLE, packable]} />);
+    try {
+      const marks = [...root.querySelectorAll(".dot")].map((m) => [m.tagName.toLowerCase(), m.getAttribute("class")]);
       expect(marks.filter(([, c]) => c?.includes("c-ultralight")).map(([t]) => t)).toEqual(["rect", "rect"]);
       expect(marks.filter(([, c]) => c?.includes("c-structured")).map(([t]) => t)).toEqual(["circle"]);
       expect(marks.filter(([, c]) => c?.includes("c-packable")).map(([t]) => t)).toEqual(["circle"]);
-      for (const sq of root.querySelectorAll("#map svg rect.dot")) {
+      for (const sq of root.querySelectorAll("rect.dot")) {
         expect(sq.getAttribute("width")).toBe(sq.getAttribute("height"));
       }
-      expect([...root.querySelectorAll("#map .legend .lg")].map((s) => s.className)).toEqual([
-        "lg c-structured",
-        "lg c-ultralight",
-        "lg c-packable",
-      ]);
-    });
+    } finally {
+      done();
+    }
   });
 
   it("styles the legend's swatches with the same cues: a square for ultralight, a ring for packable", () => {

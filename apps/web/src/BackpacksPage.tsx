@@ -60,9 +60,15 @@ export interface PlotFrame {
   integrity: string;
   phone: string;
   wide: string;
+  /** The key's fabrics by colour, empty where the list has no bag in one, and none at all for a one-fabric list. */
   fabrics: string[];
   phoneRays: string;
   wideRays: string;
+  short: boolean;
+  /** Whether any bag has marks of two sizes, a bar between them, or a mark moved beside another. */
+  sizes: boolean;
+  bars: boolean;
+  moved: boolean;
 }
 export function BackpacksPage(props: {
   plot?: PlotFrame;
@@ -133,7 +139,6 @@ export function BackpacksPage(props: {
       filtered
     />
   );
-  const allUhmwpe = models.length > 0 && models.every((m) => m.builds.every((b) => b.fabric === "uhmwpe"));
   const comparison = () => {
     const data = comparisonData(models);
     return (
@@ -145,8 +150,8 @@ export function BackpacksPage(props: {
         <ComparisonKey priced={!!data.stats.price} />
         <div class="lede range-note">
           <p>
-            {allUhmwpe ? "Weights and prices cover UHMWPE versions only. " : ""}The lightest version is not always the
-            cheapest.
+            {props.fabric ? `Weights and prices cover ${props.fabric.name} versions only. ` : ""}The lightest version is
+            not always the cheapest.
           </p>
         </div>
         <Comparison data={data} caption={`${name} side by side`} inline={!props.fallback} backpacks />
@@ -363,7 +368,7 @@ export function BackpacksPage(props: {
             {props.group || props.fabric ? "Weight against volume" : "Weight against volume (all backpacks)"}
           </h2>
           <Show
-            when={current === 1 || props.fabric}
+            when={current === 1}
             fallback={
               <p class="lede">
                 <a data-chart href={`${base}#map`}>
@@ -390,6 +395,7 @@ export function BackpacksPage(props: {
                 data-json={props.plot.url}
                 data-integrity={props.plot.integrity}
                 data-scale={props.group?.scale}
+                class={props.plot.short ? "short" : undefined}
               >
                 <div class="plot-controls"></div>
                 <div class="chart-wrap">
@@ -398,7 +404,7 @@ export function BackpacksPage(props: {
                     <img
                       loading="lazy"
                       width="1082"
-                      height="1120"
+                      height={props.plot.short ? 560 : 1120}
                       src={props.plot.wide}
                       alt={`${props.group ? "Bag" : "Backpack"} weights in grams against volume in litres. The comparison table lists every ${noun}.`}
                     />
@@ -411,28 +417,39 @@ export function BackpacksPage(props: {
                     font-weight="650"
                   >
                     <g class="contrast-guides">
-                      <svg aria-hidden="true" viewBox="0 0 348 1000">
+                      <svg aria-hidden="true" viewBox={`0 0 348 ${props.plot.short ? 560 : 1000}`}>
                         <path class="ray" d={props.plot.phoneRays} />
                       </svg>
-                      <svg aria-hidden="true" viewBox="0 0 1082 1120">
+                      <svg aria-hidden="true" viewBox={`0 0 1082 ${props.plot.short ? 560 : 1120}`}>
                         <path class="ray" d={props.plot.wideRays} />
                       </svg>
                     </g>
                   </svg>
                 </div>
                 <small>
-                  <For each={props.plot.fabrics}>{(name) => <span hidden={!name}>{name}</span>}</For>
-                  <br />
-                  {`${classes.map((c) => `${MARKS[c]} ${CLASS_NAMES[c]}`).join(" ")}. The largest mark shows the lightest build. Bars join the lightest and heaviest builds. Marks at the same volume can shift up to 0.4 L either way.`}
+                  <Show when={props.plot.fabrics.length > 0}>
+                    <For each={props.plot.fabrics}>{(name) => <span hidden={!name}>{name}</span>}</For>
+                    <br />
+                  </Show>
+                  {[
+                    classes.length > 1 && `${classes.map((c) => `${MARKS[c]} ${CLASS_NAMES[c]}`).join(" ")}.`,
+                    props.plot.sizes && "The largest mark shows the lightest version.",
+                    props.plot.bars && "Bars join the lightest and heaviest versions.",
+                    props.plot.moved && "Marks at the same volume can shift up to 0.4 L either way.",
+                  ]
+                    .filter(Boolean)
+                    .join(" ")}
                 </small>
               </div>
             ) : (
-              <>
-                <Chart preset={props.group?.chart} models={models} backpacks uhmwpe={!!props.fabric} />
-                <p class="legend">
-                  <For each={classes}>{(c) => <span class={`lg c-${c}`}>{CLASS_NAMES[c]}</span>}</For>
-                </p>
-              </>
+              props.group && (
+                <>
+                  <Chart preset={props.group.chart} models={models} backpacks />
+                  <p class="legend">
+                    <For each={classes}>{(c) => <span class={`lg c-${c}`}>{CLASS_NAMES[c]}</span>}</For>
+                  </p>
+                </>
+              )
             )}
           </Show>
         </section>

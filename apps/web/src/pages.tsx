@@ -182,7 +182,6 @@ export function Chart(props: {
   preset?: import("./routes.ts").TypeGroup["chart"] | undefined;
   models: readonly PublicModel[];
   backpacks?: boolean;
-  uhmwpe?: boolean | undefined;
 }) {
   const { geometry: g, dots, bars, labels } = chartLayout(props.models, props.preset);
   const { width, left, right, top, bottom } = CHART_SIZE;
@@ -200,7 +199,7 @@ export function Chart(props: {
       viewBox={`0 0 ${width} ${height}`}
       role="img"
       aria-labelledby="chartT chartD"
-      class={props.uhmwpe ? "chart bc uc" : props.backpacks ? "chart bc" : "chart"}
+      class={props.backpacks ? "chart bc" : "chart"}
       width={width}
       height={height}
     >
@@ -343,11 +342,7 @@ export function Chart(props: {
         class="chart-wrap"
         // biome-ignore lint/a11y/noNoninteractiveTabindex: Keyboard users need to scroll the chart on narrow screens even without JavaScript.
         tabindex="0"
-        aria-label={
-          props.backpacks && !props.uhmwpe && !props.preset
-            ? "Weight against volume chart for all backpacks"
-            : "Weight against volume chart"
-        }
+        aria-label="Weight against volume chart"
       >
         {chart}
       </section>

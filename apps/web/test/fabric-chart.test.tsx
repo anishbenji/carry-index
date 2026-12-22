@@ -1,0 +1,132 @@
+import type { PublicBuild, PublicModel, WeightChart } from "@cj/schema";
+import { render } from "@solidjs/web";
+import { afterEach, describe, expect, it } from "vitest";
+import { fabricLists } from "../build/later-cards.ts";
+import { weightAssets } from "../build/weight-chart.ts";
+import { BackpacksPage } from "../src/BackpacksPage.tsx";
+import { FABRIC_PAGES } from "../src/routes.ts";
+import { CATALOGUE } from "./fixtures.ts";
+
+const base = CATALOGUE.models[0] as PublicModel;
+const version = (
+  shortName: string,
+  fabric: PublicBuild["fabric"],
+  weightGrams: number,
+  amount: number,
+): PublicBuild => ({
+  ...(base.builds[0] as PublicBuild),
+  slug: shortName.toLowerCase().replace(" ", "-"),
+  shortName,
+  fabric,
+  weightGrams,
+  capacityLitres: 24,
+  listPrice: { currency: "USD", amount },
+});
+const bag = (slug: string, ...builds: [PublicBuild, ...PublicBuild[]]): PublicModel => ({
+  ...base,
+  slug,
+  name: slug,
+  buildClass: "structured",
+  builds,
+});
+const words = (el: Element | null | undefined) => el?.textContent?.replace(/\s+/g, " ").trim();
+
+/** The UHMWPE list of `bags`, with its chart, as the build makes them. */
+async function fabricPage(bags: PublicModel[]) {
+  const models = fabricLists(bags)[0]?.models ?? [];
+  const { files, frame } = await weightAssets(models, undefined, true);
+  const json = [...files].find(([file]) => file.endsWith(".json"))?.[1] ?? "";
+  const plot = { ...frame, script: "/assets/weight-chart-12345678.js" };
+  const dispose = render(
+    () => <BackpacksPage models={models} drawings={{}} fabric={FABRIC_PAGES[0]} plot={plot} />,
+    document.body,
+  );
+  const data = JSON.parse(json) as WeightChart;
+  const points = data.models.map(([slug, , , , points]) => [slug, points.map(([, grams, , , name]) => [grams, name])]);
+  return { dispose, points: Object.fromEntries(points) };
+}
+
+afterEach(() => document.body.replaceChildren());
+
+describe("a fabric page's bag whose lightest and cheapest version is in another fabric", () => {
+  const mixed = bag(
+    "mixed",
+    version("Plain", "nylon", 500, 100),
+    version("Ultra", "uhmwpe", 700, 300),
+    version("Ultra Max", "uhmwpe", 900, 400),
+  );
+  const single = bag("single", version("Only", "uhmwpe", 800, 200));
+
+  it("shows the page's fabric alone in the facts, card, table and chart, and counts the versions left out", async () => {
+    const { dispose, points } = await fabricPage([mixed, single]);
+    const [, weights, prices] = [...document.querySelectorAll(".hero-facts .chip")].map(words);
+    expect([weights?.slice(0, 9), prices]).toEqual(["700–900 g", "$200 – $400"]);
+    expect(words(document.querySelector("#bag-mixed legend"))).toBe("2 of 3 versions of the mixed");
+    expect(document.querySelector("#bag-single legend")).toBeNull();
+    const row = document.querySelector("tr[data-model=mixed]");
+    expect(words(row?.querySelector(".price-cell"))).toBe("$300 – ○$400 (weakest)");
+    expect(row?.textContent).not.toContain("500");
+    expect(words(document.querySelector("#table .range-note"))).toBe(
+      "Weights and prices cover UHMWPE versions only. The lightest version is not always the cheapest.",
+    );
+    expect(points).toEqual({
+      mixed: [
+        [700, "Ultra"],
+        [900, "Ultra Max"],
+      ],
+      single: [[800, ""]],
+    });
+    dispose();
+  });
+
+  it("names the version in the chart where the page lists one of several", async () => {
+    const { dispose, points } = await fabricPage([bag("mixed", ...(mixed.builds.slice(0, 2) as [PublicBuild]))]);
+    expect(points.mixed).toEqual([[700, "Ultra"]]);
+    dispose();
+  });
+});
+
+describe("the chart's key and notes", () => {
+  const key = () => words(document.querySelector("#vplot small"));
+
+  it("say nothing where every bag has one mark, one kind and its own volume", async () => {
+    const { dispose } = await fabricPage([bag("single", version("Only", "uhmwpe", 800, 200))]);
+    expect(key()).toBe("");
+    expect(document.querySelectorAll("#vplot small span")).toHaveLength(0);
+    dispose();
+  });
+
+  it("explain the kinds, sizes, bars and shifted marks a chart has", async () => {
+    const { dispose } = await fabricPage([
+      bag("two", version("Only", "uhmwpe", 800, 200), version("Heavy", "uhmwpe", 1200, 300)),
+      { ...bag("beside", version("Only", "uhmwpe", 810, 200)), buildClass: "packable" },
+    ]);
+    expect(key()).toBe(
+      "● Structured ○ Packable. The largest mark shows the lightest version. Bars join the lightest and heaviest versions. Marks at the same volume can shift up to 0.4 L either way.",
+    );
+    dispose();
+  });
+
+  it("name the fabrics on a list of several", async () => {
+    const models = [bag("one", version("Only", "uhmwpe", 800, 200)), bag("two", version("Plain", "nylon", 900, 200))];
+    const { frame } = await weightAssets(models);
+    const plot = { ...frame, script: "/assets/weight-chart-12345678.js" };
+    const dispose = render(() => <BackpacksPage models={models} drawings={{}} plot={plot} />, document.body);
+    expect([...document.querySelectorAll("#vplot small span:not([hidden])")].map(words)).toEqual(["Nylon", "UHMWPE"]);
+    dispose();
+  });
+});
+
+it.each([
+  [12, "short", ["0 0 348 560", "0 0 1082 560"]],
+  [13, null, ["0 0 348 1000", "0 0 1082 1120"]],
+])("draws a chart of %i bags at its own height", async (count, className, boxes) => {
+  const bags = Array.from({ length: count }, (_, i) => bag(`pack-${i}`, version("Only", "uhmwpe", 600 + 50 * i, 200)));
+  const { dispose } = await fabricPage(bags);
+  expect(document.querySelector("#vplot")?.getAttribute("class")).toBe(className);
+  expect([...document.querySelectorAll("#vplot .contrast-guides svg")].map((el) => el.getAttribute("viewBox"))).toEqual(
+    boxes,
+  );
+  expect(document.querySelector("#vplot img")?.getAttribute("height")).toBe(boxes[1]?.split(" ")[3]);
+  dispose();
+});

@@ -4,7 +4,6 @@ import { afterEach, expect, it } from "vitest";
 import { fabricLists } from "../build/later-cards.ts";
 import { sitePages } from "../build/site.ts";
 import { BackpacksPage } from "../src/BackpacksPage.tsx";
-import { chartLayout, chartRules, chartSlotCss } from "../src/chart.ts";
 import { FABRIC_PAGES } from "../src/routes.ts";
 import { initDirectory } from "../src/scripts/directory-dom.ts";
 import { CATALOGUE } from "./fixtures.ts";
@@ -57,36 +56,6 @@ it("is the main page in search of the listings that match it, and of no other on
   expect(mains([plain, nylon], [plain])).toEqual({
     "backpacks.html": "bags.html",
   });
-});
-
-it("draws each chart's lines at its own angles once the pages list different bags", () => {
-  const own = (models: PublicModel[], scope?: string) => chartSlotCss(chartLayout(models).geometry, scope);
-  const all = [plain, nylon];
-  expect(own([plain])).not.toBe(own(all));
-  const css = chartRules(
-    [plain],
-    [
-      [all, ".bc"],
-      [[plain], ".uc"],
-    ],
-  );
-  // The scopes weigh the same, so the last one a chart has decides. The filter page's chart has all three.
-  expect(css).toBe([own([plain]), own(all, ".bc"), own([plain], ".uc")].join("\n"));
-  const dispose = render(
-    () => <BackpacksPage models={[plain]} drawings={{}} fabric={FABRIC_PAGES[0]} />,
-    document.body,
-  );
-  expect(document.querySelector("svg.chart")?.getAttribute("class")).toBe("chart bc uc");
-  dispose();
-  expect(
-    chartRules(
-      [plain],
-      [
-        [[plain], ".bc"],
-        [[plain], ".uc"],
-      ],
-    ),
-  ).toBe(own([plain]));
 });
 
 it("keeps catalogue fit indices after fabric selection and weight ordering", () => {

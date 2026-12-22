@@ -2,7 +2,7 @@ import type { PublicModel } from "@cj/schema";
 import { render } from "@solidjs/web";
 import { afterEach, describe, expect, it } from "vitest";
 import { BackpacksPage } from "../src/BackpacksPage.tsx";
-import { BagPage, SiteLayout } from "../src/pages.tsx";
+import { BagPage, Chart, SiteLayout } from "../src/pages.tsx";
 import { FABRIC_PAGES } from "../src/routes.ts";
 import { BOOT_SCRIPT } from "../src/scripts/boot.ts";
 import { applyUnits } from "../src/scripts/controls-dom.ts";
@@ -180,7 +180,9 @@ describe("units on the v29 pages", () => {
       "g/L",
       "L/lb",
     ]);
-    const chart = root.querySelector("#map svg");
+    dispose?.();
+    dispose = render(() => <Chart models={CATALOGUE.models} />, root);
+    const chart = root.querySelector("svg.chart");
     expect(chart?.querySelectorAll("text.tick.u-i").length).toBeGreaterThan(0);
     expect(chart?.querySelector("text.ray-l .u-i, text.ray-l.u-i")).not.toBeNull();
   });

@@ -56,7 +56,7 @@ import {
 } from "./scripts/units.ts";
 import type { Figures } from "./scripts/version-selection.ts";
 import type { BagRank, Range } from "./view.ts";
-import { modelSummary, statusText, valuesOf, versionName } from "./view.ts";
+import { allVersions, modelSummary, statusText, valuesOf, versionName } from "./view.ts";
 
 /**
  * One card per model, on the listing and on the bag's own page (v29's card anatomy, items 1 to 7): the header with the
@@ -1461,7 +1461,7 @@ function CardContents(props: CardProps & { pxPerMm?: number }) {
   const builds = summary.versions;
   const multi = summary.count > 1;
   // The summary follows catalogue order even when the listing omits other fabrics.
-  const { catalogueBuilds = model.builds }: PublicModel & { catalogueBuilds?: PublicModel["builds"] } = model;
+  const catalogueBuilds = allVersions(model);
   const showFit = showsFit(model);
   const gallery = photoGroups(model, builds);
   const claims = model.claims;
@@ -1519,7 +1519,8 @@ function CardContents(props: CardProps & { pxPerMm?: number }) {
       <Show when={multi}>
         <fieldset class="bsw">
           <legend>
-            {summary.count} versions<span class="sr-only"> of the {model.name}</span>
+            {catalogueBuilds.length > summary.count ? `${summary.count} of ${catalogueBuilds.length}` : summary.count}{" "}
+            versions<span class="sr-only"> of the {model.name}</span>
           </legend>
           <For each={builds}>
             {(build, i) => {

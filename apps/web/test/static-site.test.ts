@@ -32,8 +32,6 @@ import {
   dotBox,
   GRAMS_PER_POUND,
   hit,
-  IMPERIAL_FROM_SLOT,
-  IMPERIAL_RATES,
   segmentHits,
 } from "../src/chart.ts";
 import { pagePath } from "../src/content-routes.ts";
@@ -167,9 +165,9 @@ const uhmwpeBuilds = () =>
 const switchBuilds = (html: string): number =>
   Math.max(1, ...[...html.matchAll(/<input[^>]*\bvalue="(\d+)"/g)].map((m) => Number(m[1])));
 
-/** The listing chart's viewBox width and height, as `width/height`. */
+/** The still chart's viewBox width and height, as `width/height`. */
 function chartViewBox(html: string): string {
-  const [, width, height] = html.match(/<svg viewBox="0 0 (\d+) (\d+)"[^>]*class="chart bc uc"/) ?? [];
+  const [, width, height] = html.match(/<svg viewBox="0 0 (\d+) (\d+)"[^>]*class="chart bc"/) ?? [];
   return `${width}/${height}`;
 }
 
@@ -1578,16 +1576,9 @@ describe("staticSite", () => {
     const builds = backpackBuilds();
     expect(switchBuilds(listingHtml)).toBe(uhmwpeBuilds());
     expect(builds).toBeGreaterThanOrEqual(2);
-    const headEnd = expectFabricListHead(inlined, listingSheet.source, builds);
+    expectFabricListHead(inlined, listingSheet.source, builds);
     expect(inlined).toContain(`.card:has(.bsw input[value="${builds}"]:checked) [data-bp]:not([data-bp~="${builds}"])`);
     expect(inlined).not.toContain(`[value="${builds + 1}"]`);
-    const slots = [...listingHtml.matchAll(/<g class="r\d+ s(\d+)[^"]*"/g)].map((m) => m[1]);
-    expect(slots.length).toBeGreaterThanOrEqual(5);
-    for (const slot of slots)
-      expect(inlined).toMatch(new RegExp(`\\.chart \\.s${slot}\\{--a-m:-[\\d.]+deg;--ai:-[\\d.]+deg\\}`));
-    const [ratio, ...slotRules] = inlined.slice(headEnd).trim().split("\n");
-    expect(ratio).toBe(`.chart{aspect-ratio:${chartViewBox(listingHtml)}}`);
-    expect(slotRules).toHaveLength(slots.length);
     // The fabric lists share a sheet of their own; /bags takes the listing sheet.
     const shared = /<style>([\s\S]*?)<\/style>/.exec(sources.get("bags.html") ?? "")?.[1] ?? "";
     expect(shared).toContain(listingSheet.source);
@@ -1607,7 +1598,7 @@ describe("staticSite", () => {
     // Assert counts/booleans with fixed messages so failures never print page text to public CI logs.
     const failing = pages.filter(([file, html]) => chartReferenceLabelFindings(html, file).length > 0).length;
     expect(failing, "built pages with a chart label that shows a converted value").toBe(0);
-    const listing = sources.get("backpacks/uhmwpe.html") ?? "";
+    const listing = sources.get("slings.html") ?? "";
     const halfPound = /(<text class="tick u-i"[^>]*>)\d+\.5\u202flb(<\/text>)/.exec(listing);
     expect(halfPound !== null, "the listing chart has a half-pound tick").toBe(true);
     const off = listing.replace(halfPound?.[0] ?? "", `${halfPound?.[1]}1.3\u202flb${halfPound?.[2]}`);
@@ -1623,8 +1614,8 @@ describe("staticSite", () => {
       names: ["styles-listing.css"],
     };
     generate({ [sheet.fileName]: sheet, [listingSheet.fileName]: listingSheet });
-    const html = sources.get("backpacks/uhmwpe.html") ?? "";
-    const svgStart = html.indexOf('class="chart bc uc"');
+    const html = sources.get("slings.html") ?? "";
+    const svgStart = html.indexOf('class="chart bc"');
     expect(svgStart).toBeGreaterThan(-1);
     const svg = html.slice(svgStart, html.indexOf("</svg>", svgStart));
     const attr = (attributes: string, name: string) => new RegExp(`\\s${name}="([^"]*)"`).exec(attributes)?.[1] ?? "";
@@ -1650,21 +1641,28 @@ describe("staticSite", () => {
     const angle = (gramsPerLitre: number) => (-Math.atan((gramsPerLitre * pxPerGram) / pxPerLitre) * 180) / Math.PI;
     const style = html.slice(html.indexOf("<style>"), html.indexOf("</style>"));
     const slots = svg.split('<g class="r').slice(1);
-    expect(slots.length).toBeGreaterThanOrEqual(5);
+    const labels = { metric: 0, imperial: 0 };
     for (const part of slots) {
-      const [, metric = "", index = ""] = /^(\d+) s(\d+)/.exec(part) ?? [];
-      const litresPerPound =
-        /class="ray-l u-i"[^>]*>(\d+)\u202fL\/lb</.exec(part)?.[1] ??
-        IMPERIAL_RATES[Number(index) - IMPERIAL_FROM_SLOT] ??
-        (Number(index) < IMPERIAL_FROM_SLOT ? IMPERIAL_RATES[0] : IMPERIAL_RATES[IMPERIAL_RATES.length - 1]);
+      const index = /^\d+ s(\d+)/.exec(part)?.[1] ?? "";
+      const labelled = (unit: "m" | "i") => {
+        const value = new RegExp(`class="ray-l u-${unit}"[^>]*>([\\d\u202f]+)\u202f`).exec(part)?.[1];
+        return value && Number(value.replaceAll("\u202f", ""));
+      };
+      const [metric, litresPerPound] = [labelled("m"), labelled("i")];
       const rule = new RegExp(`\\.chart \\.s${index}\\{--a-m:(-[\\d.]+)deg;--ai:(-[\\d.]+)deg\\}`).exec(style);
       expect(rule, `slot ${index} has its angle rule`).not.toBeNull();
-      expect(Math.abs(Number(rule?.[1]) - angle(Number(metric))), `slot ${index} metric angle`).toBeLessThan(0.01);
-      expect(
-        Math.abs(Number(rule?.[2]) - angle(GRAMS_PER_POUND / Number(litresPerPound))),
-        `slot ${index} imperial angle`,
-      ).toBeLessThan(0.01);
+      if (metric) {
+        labels.metric++;
+        expect(Math.abs(Number(rule?.[1]) - angle(metric)), `slot ${index} metric angle`).toBeLessThan(0.01);
+      }
+      if (litresPerPound) {
+        labels.imperial++;
+        const drawn = Math.abs(Number(rule?.[2]) - angle(GRAMS_PER_POUND / litresPerPound));
+        expect(drawn, `slot ${index} imperial angle`).toBeLessThan(0.01);
+      }
     }
+    expect(labels.metric).toBeGreaterThanOrEqual(5);
+    expect(labels.imperial).toBeGreaterThanOrEqual(5);
   }, 30_000);
 
   it("ships the drawings' cache rule, keeps every security header as it was, and passes the deploy gate's header check", async () => {
@@ -1749,11 +1747,7 @@ describe("staticSite", () => {
     const listingHtml = sources.get("backpacks/uhmwpe.html") ?? "";
     const styleStart = listingHtml.indexOf("<style>") + "<style>".length;
     const listingInlined = listingHtml.slice(styleStart, listingHtml.indexOf("</style>", styleStart));
-    const headEnd = expectFabricListHead(listingInlined, listingSheet.source, backpackBuilds());
-    const [ratio, ...slotRules] = listingInlined.slice(headEnd).trim().split("\n");
-    expect(ratio).toBe(`.chart{aspect-ratio:${chartViewBox(listingHtml)}}`);
-    expect(slotRules.length).toBeGreaterThanOrEqual(5);
-    for (const rule of slotRules) expect(rule).toMatch(/^\.chart \.s\d+\{--a-m:-[\d.]+deg;--ai:-[\d.]+deg\}$/);
+    expectFabricListHead(listingInlined, listingSheet.source, backpackBuilds());
     const { models } = realCatalogue();
     expect(models).toHaveLength(bagPages.length);
     const plainSheets = new Map<string, string>();
@@ -1814,6 +1808,7 @@ describe("staticSite", () => {
     expect(slings).toContain('<link rel="canonical" href="https://carryjournal.com/slings">');
     const css = readFileSync(join(dir, "slings.css"), "utf8");
     expect(slings).toContain(`<style>${css}</style>`);
+    expect(css).toContain(`.chart{aspect-ratio:${chartViewBox(slings)}}`);
     const chart = new new Window().DOMParser().parseFromString(slings, "text/html").querySelector("svg.chart");
     expect(chart).toBeTruthy();
     const slots = [...(chart?.querySelectorAll("g") ?? [])].flatMap((g) =>

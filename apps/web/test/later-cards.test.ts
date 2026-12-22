@@ -345,18 +345,15 @@ describe("the page of a large list", () => {
     });
   });
 
-  it("keeps the chart on every numbered UHMWPE page", () => {
+  it("keeps the UHMWPE chart on page 1, with a link to it from later pages", () => {
     const { models, drawings } = page(31);
     for (const model of models) for (const build of model.builds) build.fabric = "uhmwpe";
-    const charts = sitePages({ ...CATALOGUE, models }, drawings).flatMap(({ page }) => {
-      if (page.kind !== "backpacks" || !page.fabric || page.fallback === "compare") return [];
-      const map = parsed(render(page)).querySelector("#map");
-      return [[!!map?.querySelector("svg"), map?.querySelector("[data-chart]")?.getAttribute("href")]];
-    });
-    expect(charts).toEqual([
-      [true, undefined],
-      [true, undefined],
-    ]);
+    const links = sitePages({ ...CATALOGUE, models }, drawings).flatMap(({ page }) =>
+      page.kind === "backpacks" && page.fabric && page.fallback !== "compare"
+        ? [parsed(render(page)).querySelector("#map [data-chart]")?.getAttribute("href")]
+        : [],
+    );
+    expect(links).toEqual([undefined, "/backpacks/uhmwpe#map"]);
   });
 
   it("rejects a final page missing its only full card", () => {

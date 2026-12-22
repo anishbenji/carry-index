@@ -323,29 +323,27 @@ describe("backpack listing", () => {
     dispose();
   });
 
-  it.each([
-    [800, 800, 1000, true],
-    [800, 900, 1000, true],
-    [900, 1000, 800, true],
-    [800, 1000, 800, false],
-  ] as const)("checks both endpoints with nylon at %i and %i g and UHMWPE at %i g", (a, b, c, dim) => {
-    const weights = [a, b, c].map(
-      (weightGrams, i): PublicBuild => ({
-        ...build,
-        weightGrams,
-        capacityLitres: 24,
-        slug: `variant-${i}`,
-        fabric: i === 2 ? "uhmwpe" : "nylon",
-      }),
-    );
-    history.replaceState(null, "", "/backpacks?fabric=nylon");
-    const dispose = render(
-      () => <BackpacksPage models={[{ ...base, builds: weights }]} drawings={{}} />,
-      document.body,
-    );
+  it("dims the pouches chart's marks, bars and names outside the chosen volumes", () => {
+    const version = (slug: string, capacityLitres: number, weightGrams: number) =>
+      ({ ...build, slug, capacityLitres, weightGrams }) satisfies PublicBuild;
+    const pouches = [
+      { ...base, slug: "mixed", builds: [version("a", 2, 100), version("b", 2, 160), version("c", 5, 200)] },
+      { ...base, slug: "other", builds: [version("d", 5, 300)] },
+    ].map((model): PublicModel => ({ ...model, category: "pouch" }));
+    const group = combinedListings(pouches).find((group) => group.path === "/pouches");
+    if (!group) throw new Error("missing pouch listing");
+    history.replaceState(null, "", "/pouches?volume=0-3");
+    const dispose = render(() => <BackpacksPage models={pouches} drawings={{}} group={group} />, document.body);
     initDirectory(document);
     document.querySelector<HTMLButtonElement>("[data-facets-apply]")?.click();
-    expect(document.querySelector(".chart .vbar")?.classList.contains("dimmed")).toBe(dim);
+    const dimmed = (selector: string) =>
+      [...document.querySelectorAll(`.chart ${selector}`)].map((el) => el.classList.contains("dimmed"));
+    expect([dimmed(".vbar"), dimmed('[data-v="a"], [data-v="b"]'), dimmed('[data-v="c"]')]).toEqual([
+      [false],
+      [false, false],
+      [true],
+    ]);
+    expect([dimmed('.lbl[data-m="mixed"]'), dimmed('.lbl[data-m="other"]')]).toEqual([[false], [true]]);
     dispose();
   });
 
@@ -391,7 +389,7 @@ describe("backpack listing", () => {
     dispose();
   });
 
-  it("counts one bag for either fabric, including a shared dot, and clears before table mount", () => {
+  it("counts one bag for either fabric, and clears before table mount", () => {
     const document = listingDocument();
     const mixed = {
       ...models[0],
@@ -410,7 +408,6 @@ describe("backpack listing", () => {
     expect(pills.map((p) => p.textContent)).toEqual(["Nylon (1)", "UHMWPE (1)"]);
     pills[0]?.click();
     expect(document.querySelector("[data-version=roomy] input:checked")).not.toBeNull();
-    expect(document.querySelector(".chart .dot[data-v]")?.classList.contains("dimmed")).toBe(false);
     pills[0]?.click();
     initListing(document);
     expect(document.querySelector("tr[data-model=mixed] th")?.textContent).not.toContain("1 of");
@@ -459,9 +456,6 @@ describe("backpack listing", () => {
     expect(
       [...document.querySelectorAll<HTMLAnchorElement>(".dir-count a:not([hidden])")].map((a) => a.pathname),
     ).toContain("/bags/other");
-    expect(document.querySelector('.chart .dot[data-v="light"]')?.classList.contains("dimmed")).toBe(true);
-    expect(document.querySelector('.chart .dot[data-v="roomy"]')?.classList.contains("dimmed")).toBe(false);
-    expect(document.querySelector('.chart .lbl[data-m="other"]')?.classList.contains("dimmed")).toBe(true);
     expect(document.activeElement?.hasAttribute("data-facets-open")).toBe(true);
     expect(document.querySelector("#bag-mixed input:checked")?.getAttribute("value")).toBe("2");
     dispose();
@@ -483,7 +477,7 @@ describe("backpack listing", () => {
     dispose();
   });
 
-  it("shows one dollar price range across currencies and qualifies the table only for all-UHMWPE builds", () => {
+  it("shows one dollar price range across currencies and names the fabric under a fabric list's table", () => {
     const mixed = [
       {
         ...models[0],
@@ -506,9 +500,12 @@ describe("backpack listing", () => {
       "The lightest version is not always the cheapest.",
     );
     dispose();
-    const clear = render(() => <BackpacksPage models={[models[1]]} drawings={{}} />, document.body);
-    expect(document.querySelector("#table .range-note")?.textContent).toContain(
-      "Weights and prices cover UHMWPE versions only.",
+    const clear = render(
+      () => <BackpacksPage models={[models[1]]} drawings={{}} fabric={FABRIC_PAGES[0]} />,
+      document.body,
+    );
+    expect(document.querySelector("#table .range-note")?.textContent).toBe(
+      "Weights and prices cover UHMWPE versions only. The lightest version is not always the cheapest.",
     );
     clear();
   });

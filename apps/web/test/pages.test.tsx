@@ -9,7 +9,7 @@ import { filterModels, TYPE_SECTIONS, versionTokens } from "../src/directory.ts"
 import type { HomeCount } from "../src/HomePage.tsx";
 import { HomePage, LearnPage } from "../src/HomePage.tsx";
 import { bagReferences, externalHref } from "../src/listing-view.ts";
-import { BagPage, NotFoundPage, navCurrent, SiteLayout } from "../src/pages.tsx";
+import { BagPage, Chart, NotFoundPage, navCurrent, SiteLayout } from "../src/pages.tsx";
 import { FABRIC_PAGES } from "../src/routes.ts";
 import { SkipTarget } from "../src/SkipTarget.tsx";
 import { metricNums } from "../src/scripts/comparison-marks-dom.ts";
@@ -637,9 +637,9 @@ describe("UHMWPE backpacks", () => {
   });
 
   it("draws the chart as inline SVG: one dot per build and one label per model", () => {
-    const { root, done } = listing();
+    const { root, done } = mount(() => <Chart models={CATALOGUE.models} />);
     try {
-      const svg = root.querySelector("#map svg");
+      const svg = root.querySelector("svg");
       expect(svg?.getAttribute("role")).toBe("img");
       expect(text(svg?.querySelector("desc"))).toBe(
         "One mark per point, volume across and weight up, its shape and colour by kind of pack as the legend below " +
@@ -658,9 +658,9 @@ describe("UHMWPE backpacks", () => {
   });
 
   it("draws each density ray in its own classed group, the two axes, a variant bar and the smaller second dot", () => {
-    const { root, done } = listing();
+    const { root, done } = mount(() => <Chart models={CATALOGUE.models} />);
     try {
-      const svg = root.querySelector("#map svg");
+      const svg = root.querySelector("svg");
       const groups = [...(svg?.querySelectorAll("g[class^='r']") ?? [])];
       expect(groups.map((g) => g.getAttribute("class"))).toEqual([
         "r65 s0 no-i",
@@ -741,11 +741,9 @@ describe("UHMWPE backpacks", () => {
         builds: [bag("same-point-b"), bag("same-point-b-twin")],
       },
     ];
-    const { root, done } = mount(() => (
-      <BackpacksPage fabric={FABRIC_PAGES[0]} models={models} references={CATALOGUE.references} drawings={{}} />
-    ));
+    const { root, done } = mount(() => <Chart models={models} />);
     try {
-      const dots = [...root.querySelectorAll("#map svg circle.dot")];
+      const dots = [...root.querySelectorAll("circle.dot")];
       expect(dots.map((d) => [d.getAttribute("data-m"), d.getAttribute("r")])).toEqual([
         ["same-point-a", "6"],
         ["same-point-b", "6"],
@@ -762,6 +760,14 @@ describe("UHMWPE backpacks", () => {
   it("names the Almond Oak Travel Backpack V2 with its maker on the chart only", () => {
     const [first, ...rest] = CATALOGUE.models as [PublicModel, ...PublicModel[]];
     const model = { ...first, slug: "almond-oak-25l-v2", name: "Travel Backpack V2 25L" };
+    const chart = mount(() => <Chart models={[model, ...rest]} />);
+    try {
+      expect(text(chart.root.querySelector('text.lbl[data-m="almond-oak-25l-v2"]'))).toBe(
+        "Almond Oak Travel Backpack V2",
+      );
+    } finally {
+      chart.done();
+    }
     const listing = mount(() => (
       <BackpacksPage
         fabric={FABRIC_PAGES[0]}
@@ -772,9 +778,6 @@ describe("UHMWPE backpacks", () => {
     ));
     try {
       const { root } = listing;
-      expect(text(root.querySelector('#map svg text.lbl[data-m="almond-oak-25l-v2"]'))).toBe(
-        "Almond Oak Travel Backpack V2",
-      );
       expect(text(root.querySelector(`#packs #bag-almond-oak-25l-v2`))).toContain("Travel Backpack V2 25L");
       expect(text(root.querySelector('#table th a[href$="/almond-oak-25l-v2"]'))).toBe("Travel Backpack V2 25L");
       const outsideChart = [...root.querySelectorAll("section")].filter((s) => !s.closest("#map"));
