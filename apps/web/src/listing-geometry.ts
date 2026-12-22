@@ -63,7 +63,7 @@ export function listingGeometry(model: PublicModel, set: DrawingSet, height: num
 }
 
 /**
- * A list's sheet has a rule for each bag, drawn or not, so on a long list the rules outgrow the cards. Above this many
+ * A list's sheet has a rule for each drawn bag, so on a long list the rules outgrow the cards. Above this many listed
  * bags each card carries its figures in `data-geo` instead, read by one set of rules that stops growing. On a shorter
  * list the rules are the smaller of the two (measured 22 Dec 2026: the two cost the same at about 35 bags).
  */

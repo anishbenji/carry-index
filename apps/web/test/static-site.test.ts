@@ -2096,8 +2096,9 @@ describe("staticSite", () => {
     expect(readGeometry(style, card?.getAttribute("data-geo") ?? "")["--bs"]).toBe(-0.15);
   }, 30_000);
 
-  it("gives every drawn listing card its geometry: a rule in its page's sheet, or data-geo and the rules that read it", async () => {
-    const { sources, generate } = await started();
+  /** Builds the lists and checks each drawn card's height against its image's; the pages checked, and how each read it. */
+  async function cardHeights(options?: StartOptions): Promise<string[]> {
+    const { sources, generate } = await started(undefined, options);
     const listingSheet = {
       type: "asset" as const,
       fileName: "assets/styles-listing-AbCdEfGh.css",
@@ -2122,9 +2123,19 @@ describe("staticSite", () => {
             );
         const reference = card.querySelector(".view-side img") ?? card.querySelector(".view-front img");
         expect(height, `${file}: ${card.id}`).toBe(Number(reference?.getAttribute("height")));
-        seen.add(geo ? "in cards" : "in rules");
+        seen.add(`${file.replace(/(\/page\/\d+)?\.html$/, "")} ${geo ? "in cards" : "in rules"}`);
       }
     }
-    expect(seen).toEqual(new Set(["in cards", "in rules"]));
+    return [...seen];
+  }
+
+  it("gives every drawn listing card its geometry: a rule in its page's sheet, or data-geo and the rules that read it", async () => {
+    const seen = await cardHeights();
+    expect(new Set(seen.map((each) => each.replace(/^\S+ /, "")))).toEqual(new Set(["in cards", "in rules"]));
+  }, 30_000);
+
+  it("reads a version only the UHMWPE list draws at its height, when that list takes the backpacks' sheet", async () => {
+    const seen = await cardHeights({ exporter: `${app}test/restricted-height-export.ts` });
+    expect(seen).toEqual(expect.arrayContaining(["backpacks in cards", "backpacks/uhmwpe in cards"]));
   }, 30_000);
 });

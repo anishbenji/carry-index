@@ -586,14 +586,17 @@ export function staticSite(options: StaticSiteOptions): Plugin {
           combinedCss.set(UHMWPE_FILE, shared);
           listingCss = sheet([], chartRules([], []));
         } else listingCss = shared;
-        if (ownSheet)
+        if (ownSheet) {
+          const inCards = cardsHoldGeometry(onBackpacks.length);
           largeListCss = sheet(
-            onBackpacks,
+            // The UHMWPE list drops versions, so a bag may be drawn there at a size, and with letters, no backpack has.
+            inCards && largeUhmwpe ? [...onBackpacks, ...onUhmwpe] : onBackpacks,
             chartRules(plot ? [] : onBackpacks, [[largeUhmwpe ? onUhmwpe : [], ".uc"]]) +
               (plot ? readFileSync(resolve(options.root, "src/weight/plot.css"), "utf8") : ""),
             laterCss(onBackpacks.length),
-            cardsHoldGeometry(onBackpacks.length),
+            inCards,
           );
+        }
       }
       const script = scriptFiles.get("weight-chart");
       if (plot && script) {
