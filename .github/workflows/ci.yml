@@ -549,7 +549,7 @@ jobs:
           status=0
           "$RUNNER_TEMP/validator-venv/bin/python" tools/validate.py --report "$RUNNER_TEMP/validation-report.md" --today "$(TZ=Asia/Kolkata date +%F)" > "$RUNNER_TEMP/validation-output.txt" 2>&1 || status=$?
           errors=$({ grep --count '^ERROR ' "$RUNNER_TEMP/validation-output.txt" || test $? = 1; })
-          echo "data validator: $errors error(s), exit status $status; the messages stay on the runner (see docs/deploy.md for the local command)"
+          echo "data validator: $errors error(s), exit status $status, $(sed -nE 's/^[0-9]+ errors, ([0-9]+) warnings -> .*/\1/p' "$RUNNER_TEMP/validation-output.txt" | grep . || echo unknown) warning(s); the messages stay on the runner (see docs/deploy.md for the local command)"
           exit "$status"
       - name: Validator tests
         shell: bash

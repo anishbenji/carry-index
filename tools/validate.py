@@ -120,6 +120,63 @@ def check_lengths(variant, where, errors):
             check_pair(cm, inches, 'shoulder_strap')
 
 
+NUMBER = r'(?<![\d.,])((?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?)'
+LENGTH_UNITS = {'metric': r'(cm\b|mm\b)', 'imperial': r'(inches\b|in\b|["”″])'}
+
+
+def printed_figures(as_written):
+    """The figures in the maker's text, as {(field, system): [[figure] or [three sides], ...]}. Text that fits no
+    pattern gives an empty list, never a guess."""
+    def num(text):
+        return float((text or '0').replace(',', ''))
+
+    weight, volume, dims = (as_written.get(k, '') for k in ('weight', 'volume', 'dims'))
+    found = {
+        ('weight', 'metric'): [[num(n) * (1000 if unit.lower() == 'kg' else 1)]
+                               for n, unit in re.findall(rf'{NUMBER}\s*(kg|gm|g)\b', weight, re.I)],
+        ('weight', 'imperial'): [[num(lb) + num(oz or only_oz) / 16] for lb, oz, only_oz in re.findall(
+            rf'{NUMBER}\s*lbs?\b(?:\s*{NUMBER}\s*oz\b)?|{NUMBER}\s*oz\b', weight, re.I)],
+        ('volume', 'metric'): [[num(n)] for n in re.findall(rf'{NUMBER}\s*(?:l|lts|lit(?:er|re)s?)\b', volume, re.I)],
+    }
+    for system, unit in LENGTH_UNITS.items():
+        side = rf'(?:\b[HWDL]:?\s*)?{NUMBER}\s*{unit}?\s*(?:[HWDL]\b)?\s*'
+        sizes = [((a, b, c), last or after_label) for a, _, b, _, c, last, after_label in
+                 re.findall(rf'{side}[x×]\s*{side}[x×]\s*{side}{unit}?', dims, re.I) if last or after_label]
+        if not sizes:
+            # Sides printed one by one ("Height: 21cm (8.3”); Width: ..."): only exactly three can be one size.
+            single = re.findall(rf'{NUMBER}\s*{unit}', dims, re.I)
+            if len(single) == 3 and len({u for _, u in single}) == 1:
+                sizes = [([n for n, _ in single], single[0][1])]
+        found['dims', system] = [[num(n) / (10 if u.lower() == 'mm' else 1) for n in sides] for sides, u in sizes]
+    return found
+
+
+def check_as_written(variant, where, errors):
+    """Compare our figures with the maker's text; returns how many were compared and how many were not.
+    Only a figure marked as the maker's is held to the text: a converted one is held to the figure it came from."""
+    as_written, units = variant.get('as_written', {}), variant.get('units', {})
+    # Half of the last place we keep: whole grams, pounds to 2 decimals, the rest to 1 (docs/units.md).
+    ours = [('volume', 'metric', [variant['volume_l']], 0.051)] if variant.get('volume_l') is not None else []
+    for field, system, key, rounding in (('weight', 'metric', 'g', 0.51), ('weight', 'imperial', 'lb', 0.0051),
+                                         ('dims', 'metric', 'cm', 0.051), ('dims', 'imperial', 'in', 0.051)):
+        entry = units.get(field, {}).get(system, {})
+        if entry.get('from') == 'maker':
+            figure = entry[key]
+            ours.append((field, system, figure if field == 'dims' else [figure], rounding))
+    ours = [row for row in ours if row[0] in as_written]
+    found = printed_figures(as_written)
+    compared = 0
+    for field, system, figures, rounding in ours:
+        printed = found[field, system]
+        if not printed:
+            continue
+        compared += 1
+        # Makers name the sides differently and often not at all, so a size is compared whatever its order.
+        if not any(all(abs(a - b) <= rounding for a, b in zip(sorted(figures), sorted(p))) for p in printed):
+            errors.append(f'{where}: {system} {field} {figures} differs from the maker\'s printed {printed}')
+    return compared, len(ours) - compared
+
+
 def schema_error(e):
     """The field and the failed rule, built from the schema side only. `e.message` quotes the rejected value, and a
     pasted address can carry a signed query or a token, so no rejected value is ever echoed, except a number: it
@@ -274,6 +331,7 @@ def main():
     model_ids, variant_ids, claim_ids = set(), set(), set()
     all_variant_ids = {v['id'] for _, b in bags for v in b['variants']}
     model_tokens = {}
+    n_compared = n_not_compared = 0
     for label, b in bags:
         m = b['model']
         if m['id'] in model_ids:
@@ -326,6 +384,9 @@ def main():
         model_tokens[m['id']] = [m['label']] + [v['name'] for v in b['variants']]
         for v in b['variants']:
             check_lengths(v, f'{label}: {v["id"]}', errors)
+            compared, not_compared = check_as_written(v, f'{label}: {v["id"]}', errors)
+            n_compared += compared
+            n_not_compared += not_compared
             # units: both systems on file, and each "converted" figure agrees with the figure it was worked out from
             un = v.get('units')
             if not un:
@@ -585,6 +646,7 @@ def main():
     print(f'{len(bags)} models, {len(variant_ids) - n_cmp} builds in sections, {n_cmp} comparison builds, '
           f'{n_claims} pros and cons, {n_features} features, {n_computed} computed')
     print(f'{verified_total} checked field values, {unverified_total} unverified')
+    print(f'{n_compared} figures compared with the maker\'s text, {n_not_compared} not compared')
     if not notes_present:
         print('skipped: my_note links not checked (data/my-notes.yaml is private and not present here)')
     print(f'{len(errors)} errors, {len(warnings)} warnings -> {os.path.relpath(args.report, ROOT)}')
