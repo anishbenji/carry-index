@@ -132,7 +132,7 @@ test("forced colours keep the chart's marks and legend visible on the contrast t
     await page.evaluate(() => Promise.all(document.getAnimations().map((a) => a.finished)));
   };
   for (const theme of SITE_THEMES) {
-    await open(page, LISTING, theme);
+    await open(page, "/pouches", theme);
     const canvas = await style(page.locator("body"), "background-color");
     const canvasText = await systemColour(page, "CanvasText");
     for (const unit of ["metric", "imperial"] as const) {
@@ -147,15 +147,11 @@ test("forced colours keep the chart's marks and legend visible on the contrast t
         [".chart .ax", "stroke"],
         [ray, "stroke"],
         [grid, "stroke"],
-        [".chart .leader", "stroke"],
         [".chart .lbl", "fill"],
         [`.chart .tick:not(.${hidden})`, "fill"],
         [`.chart .ray-l:not(.${hidden})`, "fill"],
         [".chart .vbar.c-structured", "stroke"],
-        [".chart .vbar.c-ultralight", "stroke"],
         [".chart .dot.c-structured", "fill"],
-        [".chart .dot.c-ultralight", "fill"],
-        [".chart .dot.c-packable", "stroke"],
       ];
       const text = new Set([".chart .lbl", `.chart .tick:not(.${hidden})`, `.chart .ray-l:not(.${hidden})`]);
       for (const [selector, property] of painted) {
@@ -191,21 +187,37 @@ test("forced colours keep the chart's marks and legend visible on the contrast t
     }
     await page.locator('[data-units-set="metric"]').click();
     await settle();
-    for (const c of ["structured", "ultralight"]) {
-      const swatch = await style(page.locator(`.lg.c-${c}`), "background-color", "::before");
-      expect(channels(swatch)[3], `${theme}: ${c} swatch is filled`).toBe(1);
-      expect(contrast(swatch, canvas), `${theme}: ${c} swatch`).toBeGreaterThanOrEqual(3);
+    const swatch = await style(page.locator(".legend .lg.c-structured"), "background-color", "::before");
+    expect(channels(swatch)[3], `${theme}: structured swatch is filled`).toBe(1);
+    expect(contrast(swatch, canvas), `${theme}: structured swatch`).toBeGreaterThanOrEqual(3);
+    // These lists load their chart, over lines the page draws, each with a stylesheet of its own.
+    for (const path of ["/backpacks", LISTING]) {
+      await open(page, path, theme);
+      const rays = await page
+        .locator(".chart > g:not(.no-m) .ray")
+        .evaluateAll((els) => els.map((el) => getComputedStyle(el).stroke));
+      expect(rays.length, `${theme}: ${path} rays drawn`).toBeGreaterThan(0);
+      for (const paint of rays) expect(paint, `${theme}: ${path} ray colour`).toBe(canvasText);
+      await page.locator("#vplot").scrollIntoViewIfNeeded();
+      await page.locator("#vplot [data-point]").first().waitFor();
+      const marks = await page.locator("#vplot").evaluate((plot) => ({
+        dots: [...plot.querySelectorAll(".build-dot")].map((dot) => {
+          const { fill, stroke } = getComputedStyle(dot);
+          return [fill, stroke].filter((paint) => paint.startsWith("rgb"));
+        }),
+        key: [...plot.querySelectorAll("small span")].map((entry) => [getComputedStyle(entry, "::before").color]),
+      }));
+      for (const [what, paints] of Object.entries(marks)) {
+        // A list of one fabric has no fabric colours in its key.
+        if (what === "key" && path === LISTING) expect(paints).toEqual([]);
+        else expect(paints.length, `${theme}: ${path} ${what} drawn`).toBeGreaterThan(0);
+        for (const paint of paints)
+          expect(
+            Math.max(...paint.map((colour) => contrast(over(colour, canvas), canvas))),
+            `${theme}: ${path} ${what} ${paint}`,
+          ).toBeGreaterThanOrEqual(3);
+      }
     }
-    const ring = await style(page.locator(".lg.c-packable"), "border-top-color", "::before");
-    expect(contrast(ring, canvas), `${theme}: packable swatch`).toBeGreaterThanOrEqual(3);
-
-    // /backpacks uses its own large-list stylesheet; verify forced-colors chart ray override stays active there too.
-    await open(page, "/backpacks", theme);
-    const bpRays = await page
-      .locator(".chart > g:not(.no-m) .ray")
-      .evaluateAll((els) => els.map((el) => getComputedStyle(el).stroke));
-    expect(bpRays.length, `${theme}: /backpacks rays drawn`).toBeGreaterThan(0);
-    for (const paint of bpRays) expect(paint, `${theme}: /backpacks ray colour`).toBe(canvasText);
   }
 });
 

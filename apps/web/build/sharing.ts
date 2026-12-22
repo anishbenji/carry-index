@@ -6,7 +6,7 @@ import { readWalkedEntry, walkTree } from "../../../packages/deploy/src/walk.ts"
 import { pagePath } from "../src/content-routes.ts";
 import { formatCapacity, formatGrams, formatRange } from "../src/format.ts";
 import { makerLine } from "../src/listing-view.ts";
-import { bagPath } from "../src/routes.ts";
+import { bagPath, fabricTitle } from "../src/routes.ts";
 import { modelSummary, poundsOf } from "../src/view.ts";
 import { blockInlines, inlines } from "./notes.ts";
 import type { PageSpec, SharingImage } from "./site.ts";
@@ -17,7 +17,6 @@ const PAGES: Readonly<Record<string, Lines>> = {
   "/": ["", "Carry Journal", "Bags & kit for EDC and travel"],
   "/bags": ["", "Bags", "Bags by type and maker, with the volume of each"],
   "/backpacks": ["Bags", "Backpacks", "Weights, volumes, fabrics and drawings"],
-  "/backpacks/uhmwpe": ["Bags", "UHMWPE backpacks", "Weights, volumes, fabrics and drawings"],
   "/learn": ["", "Learn", "Fabric notes, a fabric comparison and a glossary"],
   "/fabrics": ["", "Fabric notes", "Fibre, yarn, weave, coating, laminate, and the tests behind the numbers"],
   "/fabrics/compare": ["Fabric notes", "Side by side", "Every class in one table, grouped by test method"],
@@ -34,8 +33,8 @@ function lines({ file, page }: PageSpec): Lines {
     const grams = formatRange(formatGrams(weight[0].value), formatGrams(weight[1].value));
     return [makerLine(page.model), page.model.name, `${litres}\n${grams} · ${formatRange(...poundsOf(pounds))}`];
   }
-  if (page.kind === "backpacks" && page.group)
-    return ["Bags", page.group.title, "Weights, volumes, fabrics and drawings"];
+  const list = page.kind === "backpacks" && (page.group?.title ?? (page.fabric && fabricTitle(page.fabric)));
+  if (list) return ["Bags", list, "Weights, volumes, fabrics and drawings"];
   const fixed = PAGES[pagePath(file)];
   if (fixed) return fixed;
   if (page.kind === "content") {

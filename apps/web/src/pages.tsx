@@ -48,6 +48,7 @@ import { CONTACT_ALIAS } from "./notes.tsx";
 
 export { FAMILIES } from "./listing-view.ts";
 
+import type { FabricPage } from "./routes.ts";
 import { BAGS_PATH, bagPath, HOME_PATH, UHMWPE_PATH, versionId } from "./routes.ts";
 import { SkipTarget } from "./SkipTarget.tsx";
 import { compareSortValues } from "./scripts/sort-filter.ts";
@@ -182,7 +183,6 @@ export function Chart(props: {
   preset?: import("./routes.ts").TypeGroup["chart"] | undefined;
   models: readonly PublicModel[];
   backpacks?: boolean;
-  uhmwpe?: boolean | undefined;
 }) {
   const { geometry: g, dots, bars, labels } = chartLayout(props.models, props.preset);
   const { width, left, right, top, bottom } = CHART_SIZE;
@@ -200,7 +200,7 @@ export function Chart(props: {
       viewBox={`0 0 ${width} ${height}`}
       role="img"
       aria-labelledby="chartT chartD"
-      class={props.uhmwpe ? "chart bc uc" : props.backpacks ? "chart bc" : "chart"}
+      class={props.backpacks ? "chart bc" : "chart"}
       width={width}
       height={height}
     >
@@ -343,11 +343,7 @@ export function Chart(props: {
         class="chart-wrap"
         // biome-ignore lint/a11y/noNoninteractiveTabindex: Keyboard users need to scroll the chart on narrow screens even without JavaScript.
         tabindex="0"
-        aria-label={
-          props.backpacks && !props.uhmwpe && !props.preset
-            ? "Weight against volume chart for all backpacks"
-            : "Weight against volume chart"
-        }
+        aria-label="Weight against volume chart"
       >
         {chart}
       </section>
@@ -697,8 +693,7 @@ export function Comparison(props: Parameters<typeof ComparisonTable>[0]) {
   );
 }
 
-/** The opening of the fabric section (`#fabric`) on both UHMWPE listings. */
-export function UhmwpeIntro() {
+function UhmwpeIntro() {
   return (
     <>
       <p class="kicker">The material</p>
@@ -716,6 +711,9 @@ export function UhmwpeIntro() {
     </>
   );
 }
+
+/** The opening of each fabric page's own fabric section (`#fabric`). A new row in `FABRIC_PAGES` needs one here to build. */
+export const FABRIC_INTROS: Readonly<Record<FabricPage["id"], () => JSX.Element>> = { uhmwpe: UhmwpeIntro };
 
 /** The listed packable builds, with their models. */
 const packables = (models: readonly PublicModel[]) =>

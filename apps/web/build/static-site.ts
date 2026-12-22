@@ -7,16 +7,14 @@ import solid from "@solidjs/vite-plugin";
 import type { Plugin } from "vite";
 import { createRunnableDevEnvironment, resolveConfig, version as viteVersion } from "vite";
 import { listingStylesheet, maxBuilds } from "../src/build-switch.ts";
-import { chartLayout, chartRules, chartSlotCss } from "../src/chart.ts";
+import { chartLayout, chartSlotCss } from "../src/chart.ts";
 import { combinedListings, shortAddressRules, TYPE_SECTIONS } from "../src/directory.ts";
 import { DRAWING_BANDS, DRAWING_OVERRIDES, drawingScaleCss, drawingScales } from "../src/drawing-scale.ts";
-import { cardsHoldGeometry } from "../src/listing-geometry.ts";
 import type { renderBody } from "../src/render.tsx";
-import { MAX_ON_PAGE, UHMWPE_FILE } from "../src/routes.ts";
 import { BOOT_SCRIPT_MAX_BYTES, bootScript, footerBootScript } from "../src/scripts/boot.ts";
 import { listingGeometryCss } from "./drawings.ts";
 import { fitAssets } from "./fit.ts";
-import { CARDS_IN_HTML, isBackpack, LATER_CSS, laterCss, listingSheetBags, uhmwpeBackpacks } from "./later-cards.ts";
+import { CARDS_IN_HTML, fabricLists, isBackpack, LATER_CSS } from "./later-cards.ts";
 import { loadSite } from "./load-site.ts";
 import { crawlerFiles, pageDates } from "./notes.ts";
 import { sharingCards, sharingImages } from "./sharing.ts";
@@ -253,9 +251,8 @@ export function staticSite(options: StaticSiteOptions): Plugin {
   let published: string[] = [];
   let fit: ReturnType<typeof fitAssets> | undefined;
   type Plot = Awaited<ReturnType<typeof weightAssets>>;
-  let plot: Plot | undefined;
   /** The combined lists' interactive charts, by the list's file. */
-  const groupPlots = new Map<string, Plot>();
+  const plots = new Map<string, Plot>();
   let exportPath = "";
   let servedSheets = "";
   return {
@@ -312,22 +309,7 @@ export function staticSite(options: StaticSiteOptions): Plugin {
         if ((match[1] !== "combined" && !realPath.startsWith(`${scriptsDir}/`)) || !realPath.endsWith(".ts"))
           return null;
         this.addWatchFile(realPath);
-        const source = readFileSync(realPath, "utf8");
-        // A numbered directory never grows short cards in place. Retain both paths for mixed catalogues. A combined list
-        // has its own script, which never does.
-        if (
-          siteData &&
-          realPath.endsWith("/later-cards.ts") &&
-          siteData.pages.every(
-            ({ page }) =>
-              page.kind !== "backpacks" ||
-              page.group ||
-              page.models.length <= CARDS_IN_HTML ||
-              page.models.length > MAX_ON_PAGE,
-          )
-        )
-          return source.replace("const NUMBERED_ONLY: boolean = false", "const NUMBERED_ONLY = true");
-        return source;
+        return readFileSync(realPath, "utf8");
       },
     },
     async buildStart() {
@@ -356,14 +338,17 @@ export function staticSite(options: StaticSiteOptions): Plugin {
         combinedListings(catalogue.models).some((group) => group.models.length > CARDS_IN_HTML)
       )
         this.emitFile({ type: "chunk", id: resolve(scriptsDir, "large-combined.ts"), name: "large-combined" });
-      const backpacks = catalogue.models.filter(isBackpack);
-      if (options.allowedScripts?.includes("bags") && backpacks.length > CARDS_IN_HTML)
-        plot = await weightAssets(backpacks);
-      groupPlots.clear();
+      plots.clear();
       if (options.allowedScripts?.includes("bags"))
-        for (const { file, models, scale } of combinedListings(catalogue.models))
-          if (scale) groupPlots.set(file, await weightAssets(models, scale));
-      if (plot || groupPlots.size) {
+        for (const { file, page } of siteData.pages)
+          if (
+            page.kind === "backpacks" &&
+            page.models.length > 0 &&
+            !page.fallback &&
+            (!page.group || page.group.scale)
+          )
+            plots.set(file, await weightAssets(page.models, page.group?.scale, page.fabric !== undefined));
+      if (plots.size) {
         this.emitFile({ type: "chunk", id: resolve(scriptsDir, "weight-chart.ts"), name: "weight-chart" });
         this.addWatchFile(resolve(options.root, "src/weight/plot.css"));
       }
@@ -432,7 +417,7 @@ export function staticSite(options: StaticSiteOptions): Plugin {
         allowed.add("listing-controls");
       }
       if (allowed.has("bags")) allowed.add("large-list").add("large-combined");
-      if (plot || groupPlots.size) allowed.add("weight-chart");
+      if (plots.size) allowed.add("weight-chart");
       const keptScripts = new Map<string, number>();
       const scriptFiles = new Map<string, string>();
       const fonts: string[] = [];
@@ -544,6 +529,7 @@ export function staticSite(options: StaticSiteOptions): Plugin {
       // listing page draws.
       let listingCss: string | undefined;
       let largeListCss: string | undefined;
+      let fabricListCss: string | undefined;
       const combinedCss = new Map<string, string>();
       if (listingSheet?.type === "asset") {
         const makers = catalogue.references?.makers;
@@ -551,13 +537,12 @@ export function staticSite(options: StaticSiteOptions): Plugin {
           this.error("cj-static-site: the catalogue export is missing its maker references");
         }
         const onBackpacks = catalogue.models.filter(isBackpack);
-        const onUhmwpe = uhmwpeBackpacks(catalogue.models);
-        const ownSheet = onBackpacks.length > CARDS_IN_HTML || onBackpacks.length > onUhmwpe.length;
-        const largeUhmwpe = onUhmwpe.length > CARDS_IN_HTML;
+        const onFabrics = fabricLists(catalogue.models).map((list) => list.models);
+        const short = onFabrics.filter((models) => models.length <= CARDS_IN_HTML).flat();
+        const long = onFabrics.filter((models) => models.length > CARDS_IN_HTML).flat();
         const { sets } = drawings;
-        const scales = drawingScales(onBackpacks, sets, DRAWING_BANDS, DRAWING_OVERRIDES, onUhmwpe);
-        const plotCss =
-          plot || groupPlots.size ? readFileSync(resolve(options.root, "src/weight/plot.css"), "utf8") : "";
+        const scales = drawingScales(onBackpacks, sets, DRAWING_BANDS, DRAWING_OVERRIDES, onFabrics.flat());
+        const plotCss = plots.size ? readFileSync(resolve(options.root, "src/weight/plot.css"), "utf8") : "";
         for (const { file, page } of pages) {
           if (page.kind !== "backpacks" || !page.group || page.fallback || !page.drawingScales) continue;
           const scale = page.drawingScales;
@@ -568,46 +553,35 @@ export function staticSite(options: StaticSiteOptions): Plugin {
               drawingScaleCss(scale) +
                 listingGeometryCss(page.models, sets, scale, page.cardGeometry) +
                 (page.models.length > CARDS_IN_HTML ? LATER_CSS : ""),
-              groupPlots.has(file) ? plotCss : chartSlotCss(chartLayout(page.models, page.group.chart).geometry),
+              plots.has(file) ? plotCss : chartSlotCss(chartLayout(page.models, page.group.chart).geometry),
               maxBuilds(page.models),
             ),
           );
         }
         const builds = maxBuilds(onBackpacks);
-        const sheet = (models: PublicCatalogue["listing"], chartCss: string, rules = "", inCards = false) =>
+        const sheet = (models: PublicCatalogue["listing"], chartCss: string, rules = "") =>
           listingStylesheet(
             text(listingSheet.source),
-            drawingScaleCss(scales) + listingGeometryCss(models, sets, scales, inCards) + rules,
+            drawingScaleCss(scales) + (models.length ? listingGeometryCss(models, sets, scales, true) : "") + rules,
             chartCss,
             builds,
           );
-        const shared = sheet(
-          listingSheetBags(catalogue),
-          chartRules(ownSheet ? (largeUhmwpe ? [] : onUhmwpe) : onBackpacks, [[ownSheet ? [] : onUhmwpe, ".uc"]]),
-        );
-        // Each listed bag costs its sheet a rule. While only /backpacks/uhmwpe needs these bags' rules it takes them in a
-        // sheet of its own, so the shared one, which also holds the notes' rules, does not grow with the list.
-        if (ownSheet && !largeUhmwpe && pages.some(({ file }) => file === UHMWPE_FILE)) {
-          combinedCss.set(UHMWPE_FILE, shared);
-          listingCss = sheet([], chartRules([], []));
-        } else listingCss = shared;
-        if (ownSheet) {
-          const inCards = cardsHoldGeometry(onBackpacks.length);
+        listingCss = sheet([], "");
+        // Two sheets however many fabric pages there are: the header names every sheet, and must stay one short line.
+        if (short.length) fabricListCss = sheet(short, plotCss);
+        if (onBackpacks.length)
           largeListCss = sheet(
-            // The UHMWPE list drops versions, so a bag may be drawn there at a size, and with letters, no backpack has.
-            inCards && largeUhmwpe ? [...onBackpacks, ...onUhmwpe] : onBackpacks,
-            chartRules(plot ? [] : onBackpacks, [[largeUhmwpe ? onUhmwpe : [], ".uc"]]) + (plot ? plotCss : ""),
-            laterCss(onBackpacks.length),
-            inCards,
+            // A fabric list drops versions, so a bag may be drawn there at a size, and with letters, no backpack has.
+            [...onBackpacks, ...long],
+            plotCss,
+            onBackpacks.length > CARDS_IN_HTML ? LATER_CSS : "",
           );
-        }
       }
       const script = scriptFiles.get("weight-chart");
       if (script)
         for (const { file, page } of pages) {
-          if (page.kind !== "backpacks" || page.uhmwpe || page.fallback) continue;
-          const own = page.group ? groupPlots.get(file) : plot;
-          if (!own) continue;
+          const own = plots.get(file);
+          if (page.kind !== "backpacks" || !own) continue;
           for (const [fileName, source] of own.files) this.emitFile({ type: "asset", fileName, source });
           page.plot = { ...own.frame, script: `/${script}` };
         }
@@ -624,6 +598,7 @@ export function staticSite(options: StaticSiteOptions): Plugin {
         ...(homeSheet?.type === "asset" ? { homeCss: text(homeSheet.source) } : {}),
         ...(listingCss === undefined ? {} : { listingCss }),
         ...(largeListCss === undefined ? {} : { largeListCss }),
+        ...(fabricListCss === undefined ? {} : { fabricListCss }),
         ...(listingSheet?.type === "asset" ? { compareCss: text(listingSheet.source) } : {}),
         ...(bagCss === undefined ? {} : { bagCss, perBagSwitch: true }),
         ...(options.testWithoutBagSheet ? { testWithoutBagSheet: true as const } : {}),

@@ -77,8 +77,8 @@ async function load(root: Plot) {
     listed: BagRecord[] = [],
     anchor: Element | null = null;
   const cache = new Map<string, Labels>([
-    ["348:1000:false", data.phone],
-    ["1082:1120:false", data.wide],
+    ["348:false", data.phone],
+    ["1082:false", data.wide],
   ]);
   const position = () => {
     tip.hidden = true;
@@ -106,7 +106,7 @@ async function load(root: Plot) {
   const about = (i: number) => {
     const b = bags[i];
     return b
-      ? `${b.fullName} · ${b.minL}${b.minL === b.maxL ? "" : `–${b.maxL}`} L · ${[...new Set(b.builds.map((d) => `${fabrics[d.fabricIdx]} ${imperial() ? d.imperial : `${d.grams} g`}`))].join(" / ")}`
+      ? `${b.fullName} · ${b.minL}${b.minL === b.maxL ? "" : `–${b.maxL}`} L · ${[...new Set(b.builds.map((d) => `${d.name ?? fabrics[d.fabricIdx]} ${imperial() ? d.imperial : `${d.grams} g`}`.trim()))].join(" / ")}`
       : "";
   };
   const { picks, toggle, write } = comparison(held, pick, about, () => {
@@ -137,7 +137,9 @@ async function load(root: Plot) {
     out.classList.toggle("pinned", id >= 0);
     const text =
       about(id) ||
-      (picks.size ? "" : "Choose a bag to see its fabrics and weights. Tap again to cycle through nearby bags.");
+      (picks.size
+        ? ""
+        : `Choose a bag to see its ${bags[0]?.builds[0]?.name === undefined ? "fabrics" : "versions"} and weights. Tap again to cycle through nearby bags.`);
     // New text here makes the browser restyle the whole page, even when it says the same.
     if (out.textContent !== text) out.textContent = text;
     compare.ariaDisabled = String(chosen < 0);
@@ -187,7 +189,7 @@ async function load(root: Plot) {
     const [active] = matched(root);
     // A held bag stays on the chart whatever the filters leave.
     if (active) for (const i of picks) active.add(bags[i]?.slug ?? "");
-    const key = !active && !picks.size && !zoom.on() && `${w}:${h}:${imperial()}`;
+    const key = !active && !picks.size && !zoom.on() && `${w}:${imperial()}`;
     const result = await draw(
       bags,
       w,

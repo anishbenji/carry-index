@@ -464,8 +464,8 @@ function keepPlace(doc: Document, view: Window): void {
       // Only where the browser itself put the page, and only before the reader has pressed or focused anything: moving
       // the page under a press, or away from the focus, would be worse than the wrong place. A finger still down is not
       // yet an activation, so the boot snippet marks a touch.
-      // Chromium may go by an element it noted rather than by the number. Beside a later card's short entry that is
-      // the wrong place, so on a large list any position no wheel has moved is the browser's own.
+      // Chromium may go by an element it noted rather than by the number, so on a numbered list any position no wheel
+      // has moved is the browser's own.
       const untouched =
         (Math.abs(view.scrollY - Math.min(Number(y), root.scrollHeight - view.innerHeight)) < 2 ||
           (!dataset.w && doc.querySelector("[data-later]"))) &&

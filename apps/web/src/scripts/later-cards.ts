@@ -1,10 +1,7 @@
 /**
- * On a single page the missing cards replace their short entries in place. Numbered lists keep the trees
- * until a card is first shown. Both share the same in-flight index and data requests. A combined list with later cards
- * always has numbered pages, so its script is built without the single page's parts (`COMBINED`).
+ * The bags on a numbered list's other pages: what the filters read, then each card's tree, kept until the card is
+ * first shown.
  */
-import { buildCards } from "./card-tree.ts";
-import { COMBINED } from "./combined-off.ts";
 import { numberedPages } from "./numbered.ts";
 
 /** A bag as the filters read it before its card is built: slug, its tokens, and per version slug, tokens, volume. */
@@ -15,7 +12,7 @@ export type LaterRow = readonly [
 ];
 
 export interface LaterCards {
-  pages: ReturnType<typeof numberedPages>;
+  pages: NonNullable<ReturnType<typeof numberedPages>>;
   readonly stale: boolean;
   /** How many bags are still without their card. */
   readonly waiting: number;
@@ -23,25 +20,17 @@ export interface LaterCards {
   start(on: {
     /** The bags still to come, once the filters can count them. */
     index: (entries: HTMLElement[], rows: readonly LaterRow[]) => void;
-    /** Every card is available. */
-    joined: () => void;
     /** The reader pressed the load button. */
     press: () => void;
   }): void;
-  /** Gets what the filters read, unless it is here or on its way. */
-  count(): void;
-  /** Whether every card is in the list, once they are or it is clear that they are not coming soon. */
+  /** Whether every card is here, once they are or it is clear that they are not coming soon. */
   need(): Promise<boolean>;
-  /** Runs `change`, which may alter the list's height, with what a reader below the list sees held still. */
-  still(change: () => void): void;
 }
 
 /** How long a reader waits for the data before the page says so. The download itself carries on. */
 export const WAIT_MS = 10_000;
 /** A drawing that stalls must not hold the data back for longer than this, as it does not hold the drawings. */
 const DRAWINGS_MS = 5_000;
-
-const NUMBERED_ONLY: boolean = false;
 
 const pause = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
@@ -62,9 +51,9 @@ export function laterCards(doc: Document): LaterCards | undefined {
   const build = list?.dataset.later;
   if (!list || !view || !build) return undefined;
   const pages = numberedPages(doc, list);
+  if (!pages) return undefined;
+  const { entries } = pages;
   let stale = false;
-  const entries =
-    pages?.entries ?? (COMBINED ? [] : [...list.querySelectorAll<HTMLElement>(".card:not([data-model])")]);
   const root = doc.documentElement;
   let on: Parameters<LaterCards["start"]>[0] | undefined;
   let waiting = entries.length;
@@ -73,31 +62,24 @@ export function laterCards(doc: Document): LaterCards | undefined {
     const response = await fetch(`/assets/later-${kind}-${build}.json`, { priority: "low" });
     const file = response.ok ? ((await response.json()) as { build?: string }) : undefined;
     if (file?.build !== build) {
-      stale = !!pages && (response.ok || response.status === 404 || response.status === 410);
+      stale = response.ok || response.status === 404 || response.status === 410;
       throw new Error(`no later ${kind}`);
     }
     return file as T;
   };
 
-  /** The bag the address names: the filters hold on to its element. */
-  const named = view.location.hash.slice(1);
-
-  /** Runs `change` with what the reader is looking at held still, also while the browser settles card heights. Returns
-   *  what it held. */
-  const still = (
-    change: (near?: HTMLElement) => void,
-    among: readonly HTMLElement[] = entries,
-  ): HTMLElement | undefined => {
+  /** Runs `change` with the section the reader is looking at held still, also while the browser settles card heights. */
+  const still = (change: () => void): void => {
     const top = (el: Element) => el.getBoundingClientRect().top;
-    const below = [...among, ...doc.querySelectorAll<HTMLElement>("#packs ~ section")];
+    const below = [...doc.querySelectorAll<HTMLElement>("#packs ~ section")];
     const near =
       // The first whose heading is on screen.
       below.find(
-        (el) => (el.querySelector("h2, h3") ?? el).getBoundingClientRect().bottom > 0 && top(el) < view.innerHeight,
+        (el) => (el.querySelector("h2") ?? el).getBoundingClientRect().bottom > 0 && top(el) < view.innerHeight,
       ) ?? below.findLast((el) => top(el) < 0);
     const spot = (): number | undefined => near && top(near);
     const before = spot();
-    change(near);
+    change();
     const off = (): number => (before === undefined ? 0 : (spot() ?? before) - before);
     let frames = 12;
     let y = view.scrollY;
@@ -110,7 +92,6 @@ export function laterCards(doc: Document): LaterCards | undefined {
       if (--frames) view.requestAnimationFrame(keep);
     };
     keep();
-    return near;
   };
 
   const { bar: controls, button } = controlButton(doc, `Load ${waiting} more cards`);
@@ -121,47 +102,15 @@ export function laterCards(doc: Document): LaterCards | undefined {
   offer.append(controls);
 
   const fill = ({ cards }: { cards: readonly unknown[] }): void => {
-    const pressed = doc.activeElement === button;
-    if (NUMBERED_ONLY || pages) {
-      pages?.read(cards);
-      if (pressed) doc.querySelector<HTMLElement>("[data-facets-open]")?.focus();
-    } else if (!COMBINED) {
-      // Made in a document of its own, so no drawing is requested before its card is in the page.
-      const made = buildCards(doc.implementation.createHTMLDocument(), cards);
-      const held = still((near) => {
-        entries.forEach((entry, i) => {
-          const card = made[i] as HTMLElement;
-          const [head, ...rest] = card.children;
-          // The top row the reader is looking at, or has the focus in, stays as it is and the card grows around it. The
-          // others are replaced: browsers count a card that changes size as movement, and a new one not.
-          const keep = entry === near || entry.id === named || entry.contains(doc.activeElement);
-          if (keep && head) {
-            for (const { name, value } of card.attributes) entry.setAttribute(name, value);
-            while (entry.lastChild !== entry.firstElementChild) entry.lastChild?.remove();
-            entry.append(...rest);
-          } else {
-            entry.replaceWith(card);
-            entries[i] = card;
-          }
-        });
-        // The controls apply the active units to the new cards and re-measure scroll boxes on this event.
-        doc.dispatchEvent(new view.Event("contentvisibilityautostatechange"));
-        offer.hidden = true;
-      });
-      // The pressed button has gone, so the focus goes to a card on screen: the one held still, if it was a card.
-      if (pressed)
-        (entries.find((entry) => entry === held) ?? entries.at(-1))?.querySelector<HTMLElement>("h3 a")?.focus();
-    }
+    pages.read(cards);
+    if (doc.activeElement === button) doc.querySelector<HTMLElement>("[data-facets-open]")?.focus();
     waiting = 0;
     offer.hidden = true;
-    on?.joined();
   };
 
   const offerLoad = (): void => {
     if (!offer.hidden) return;
     still(() => {
-      // The room the page keeps for the cards (`LATER_CSS`) goes, as they are not on their way.
-      list.removeAttribute("data-later");
       offer.hidden = false;
     });
   };
@@ -170,7 +119,7 @@ export function laterCards(doc: Document): LaterCards | undefined {
   const index = (): Promise<void> => {
     counted ??= read<{ rows: readonly LaterRow[] }>("index")
       .then(({ rows }) => {
-        if (pages && (rows.length !== entries.length || rows.some(([slug], i) => entries[i]?.id !== `bag-${slug}`)))
+        if (rows.length !== entries.length || rows.some(([slug], i) => entries[i]?.id !== `bag-${slug}`))
           throw new Error("unexpected backpack index");
         on?.index(entries, rows);
       })
@@ -180,7 +129,6 @@ export function laterCards(doc: Document): LaterCards | undefined {
       });
     return counted;
   };
-  const count = (): void => void index().catch(() => {});
   let all: Promise<void> | undefined;
   const load = (): Promise<void> => {
     all ??= index()
@@ -212,23 +160,17 @@ export function laterCards(doc: Document): LaterCards | undefined {
           await new Promise((resolve) => view.requestAnimationFrame(resolve));
         const { connection } = view.navigator as Navigator & { connection?: { saveData?: boolean } };
         if (connection?.saveData) {
-          if (!COMBINED && !pages) count();
           offerLoad();
           return;
         }
-        const here = entries.some((entry) => {
-          const { top, bottom } = entry.getBoundingClientRect();
-          return entry.id === named || (bottom > 0 && top < view.innerHeight);
-        });
-        if (!here) {
+        // The bag the address names is on another page, so its card cannot wait for this page's drawings.
+        if (!entries.some(({ id }) => id === view.location.hash.slice(1))) {
           const drawings = [...list.querySelectorAll<HTMLImageElement>(".card:first-child img")];
           await Promise.race([pause(DRAWINGS_MS), Promise.all(drawings.map((img) => img.decode().catch(() => {})))]);
         }
         await load().catch(() => {});
       })();
     },
-    still: (change) => (COMBINED || pages ? change() : void still(change, [])),
-    count: COMBINED || pages ? () => {} : count,
     async need() {
       // Said on the button too: the status line is some screens above it.
       button.textContent = "Loading…";
@@ -239,8 +181,7 @@ export function laterCards(doc: Document): LaterCards | undefined {
         ),
         pause(WAIT_MS).then(() => false),
       ]);
-      if (!came && (COMBINED || pages)) offer.hidden = true;
-      else if (!came) button.textContent = `${waiting} backpacks didn’t load. Try again`;
+      if (!came) offer.hidden = true;
       return came;
     },
   };

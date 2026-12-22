@@ -3,6 +3,7 @@ import type { PublicModel, WeightChart } from "@cj/schema";
 import { chartName } from "../src/chart.ts";
 import { formatFabric } from "../src/format.ts";
 import { formatPounds } from "../src/scripts/units.ts";
+import { allVersions, versionName } from "../src/view.ts";
 import type { ScaleName, Shape } from "../src/weight/draw.ts";
 import { draw, fabrics, records, SCALES } from "../src/weight/draw.ts";
 
@@ -27,7 +28,17 @@ function rays(shapes: readonly Shape[], { left, bottom }: { left: number; bottom
     })
     .join("");
 }
-export async function weightAssets(source: readonly PublicModel[], scale: ScaleName = "backpacks") {
+
+/** The most bags a half-height chart holds. */
+const SHORT_CHART = 12;
+
+/** `oneFabric` names each bag's versions in the readout, in place of a fabric they all share. */
+export async function weightAssets(
+  source: readonly PublicModel[],
+  scale: ScaleName = "backpacks",
+  oneFabric: boolean = false,
+) {
+  const short = source.length <= SHORT_CHART;
   const models: WeightChart["models"] = source.map((m) => [
     m.slug,
     `${m.brand} ${m.name}`,
@@ -40,6 +51,7 @@ export async function weightAssets(source: readonly PublicModel[], scale: ScaleN
         b.weightGrams,
         fabrics.indexOf(formatFabric(b.fabric)),
         formatPounds(b.imperialWeight),
+        ...(oneFabric ? ([allVersions(m).length > 1 ? versionName(b) : ""] as const) : ([] as const)),
       ]),
   ]);
   const bags = records(models);
@@ -51,7 +63,7 @@ export async function weightAssets(source: readonly PublicModel[], scale: ScaleN
     return { url: `/${file}`, integrity: `sha256-${hash.toString("base64")}` };
   }
   async function picture(width: number, height: number) {
-    const { shapes, packed, plot } = await draw(
+    const { shapes, packed, plot, screen } = await draw(
       bags,
       width,
       height,
@@ -63,15 +75,26 @@ export async function weightAssets(source: readonly PublicModel[], scale: ScaleN
       SCALES[scale],
     );
     const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" font-family="Arial,sans-serif" font-size="12" font-weight="bold" color="#182739"><rect width="100%" height="100%" fill="#fafbfa"/><style>text{paint-order:stroke;stroke:#fafbfa;stroke-width:3.5px;stroke-linejoin:round}</style>${shapes.map(serialize).join("")}</svg>`;
-    return { url: asset("weight-still", "svg", svg).url, packed, rays: rays(shapes, plot) };
+    return {
+      url: asset("weight-still", "svg", svg).url,
+      packed,
+      rays: rays(shapes, plot),
+      moved: screen.some((s) => s.laneOffset > 0),
+    };
   }
-  const phone = await picture(348, 1000),
-    wide = await picture(1082, 1120);
+  const phone = await picture(348, short ? 560 : 1000),
+    wide = await picture(1082, short ? 560 : 1120);
   const data: WeightChart = { models, phone: phone.packed, wide: wide.packed };
   return {
     files,
     frame: {
-      fabrics: fabrics.map((name, i) => (models.some((m) => m[4].some((b) => b[2] === i)) ? name : "")),
+      fabrics: oneFabric
+        ? []
+        : fabrics.map((name, i) => (models.some((m) => m[4].some((b) => b[2] === i)) ? name : "")),
+      short,
+      sizes: bags.some((b) => new Set(b.builds.map((d) => `${d.litres} ${d.grams}`)).size > 1),
+      bars: bags.some((b) => b.maxG > b.minG && b.minL === b.maxL),
+      moved: phone.moved || wide.moved,
       phone: phone.url,
       wide: wide.url,
       phoneRays: phone.rays,

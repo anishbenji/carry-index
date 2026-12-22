@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { FABRIC_PAGES } from "../../deploy/src/fabric-pages.ts";
 import { headerNames, headerValues } from "../../deploy/src/headers.ts";
 import type { Photo } from "../../pipeline/src/photos.ts";
 import type {
@@ -82,7 +83,14 @@ export const LIGHTHOUSE_PAGES: readonly LighthousePage[] = [
   { name: "home", path: "/", lead: "text", listing: false },
   { name: "learn", path: "/learn", lead: "text", listing: false },
   { name: "backpacks", path: "/backpacks", lead: "text", listing: true },
-  { name: "UHMWPE filter", path: "/backpacks/uhmwpe", lead: "text", listing: true },
+  ...FABRIC_PAGES.map(
+    ({ id, name }): LighthousePage => ({
+      name: `${name} filter`,
+      path: `/backpacks/${id}`,
+      lead: "text",
+      listing: true,
+    }),
+  ),
   { name: "directory", path: "/bags", lead: "text", listing: true },
   { name: "bag page", path: "/bags/evergoods-civic-travel-bag-26l", lead: "text", listing: false },
   { name: "fabric note", path: "/fabrics/ultra", lead: "text", listing: false },

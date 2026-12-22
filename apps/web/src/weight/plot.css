@@ -103,6 +103,10 @@
   display: block;
   user-select: none;
 }
+/* Few bags leave a full-height chart mostly empty. */
+#vplot.short svg.chart {
+  height: 560px;
+}
 /* One finger always scrolls the page, zoomed or not. Two move and pinch the chart. */
 #vplot svg[aria-busy] {
   touch-action: pan-x pan-y;

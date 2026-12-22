@@ -1,12 +1,10 @@
 import { spawnSync } from "node:child_process";
-import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import type { PublicCatalogue } from "@cj/schema";
 import solid from "@solidjs/vite-plugin";
 import { build } from "vite";
-import { loadDrawings } from "../../build/drawings.ts";
-import { loadRenderer, staticSite } from "../../build/static-site.ts";
-import { drawingScales } from "../../src/drawing-scale.ts";
+import { staticSite } from "../../build/static-site.ts";
 import { BODY_BOXES, BODY_CENTRES, DRAWINGS, LISTING_FIT, SCALED_VIEWS } from "../../src/drawings.ts";
 import viteConfig from "../../vite.config.ts";
 import { copied, inList, syntheticCode, syntheticSlug } from "./names.ts";
@@ -80,22 +78,3 @@ await build({
     }),
   ],
 });
-
-if (kind === "slings") process.exit(0);
-
-const { render } = await loadRenderer(app);
-const { sets } = loadDrawings(inputs, catalogue.models);
-const whole = render({
-  kind: "backpacks",
-  models,
-  drawings: sets,
-  drawingScales: drawingScales(models, sets),
-  references: catalogue.references,
-});
-const LIST = /<ol class="cards"[\s\S]*?<\/ol>/;
-const list = LIST.exec(whole)?.[0];
-if (!list) throw new Error("the whole page has no list");
-writeFileSync(
-  `${dir}/whole.html`,
-  readFileSync(`${dir}/client/backpacks.html`, "utf8").replace(LIST, () => list),
-);

@@ -4,6 +4,7 @@ import { expect, test } from "@playwright/test";
 import { gotoReady, watch } from "./ready.ts";
 
 const LIST = "/backpacks";
+const LISTS = [LIST, "/backpacks/uhmwpe", "/slings"];
 
 async function openChart(page: Page, path = `${LIST}#map`) {
   await gotoReady(page, path);
@@ -155,7 +156,7 @@ test("a dimmed button changes and announces nothing, and + dims at the closest z
   await press(["Zoom in"]);
 });
 
-for (const list of ["/backpacks", "/slings"])
+for (const list of LISTS)
   test(`a click beside the plot of ${list} picks no bag, though one lies there out of view`, { tag: "@once" }, async ({
     page,
   }) => {
@@ -271,7 +272,7 @@ test("a drag and the arrow keys pan a zoomed chart, and a drag leaves the chosen
   await expect(pick).toHaveValue(id);
 });
 
-for (const list of ["/backpacks", "/slings"])
+for (const list of LISTS)
   test(`on a phone one finger always scrolls ${list}, and two fingers, two taps or the buttons zoom and move its chart`, {
     tag: "@phone-light",
   }, async ({ page }) => {
@@ -732,7 +733,7 @@ test("up to five bags stay highlighted and listed in either unit, through filter
   await expect(svg.locator(".hot")).toHaveCount(0);
 });
 
-for (const list of ["/backpacks", "/slings"])
+for (const list of LISTS)
   test(`the line of buttons keeps its height on ${list} as it arrives and as Compare turns to Remove`, {
     tag: "@once",
   }, async ({ page }) => {

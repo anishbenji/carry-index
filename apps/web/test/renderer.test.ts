@@ -42,8 +42,8 @@ describe("the rendered pages", () => {
   });
 });
 
-describe("an empty section", () => {
-  it("still builds every bag page, and the listing shows its empty state", () => {
+describe("a fabric without a bag", () => {
+  it("has no page, and every bag page is still built", () => {
     const { render } = compiled;
     const catalogue = {
       ...CATALOGUE,
@@ -59,7 +59,7 @@ describe("an empty section", () => {
       css: "p{}",
       headers: HEADERS,
     });
-    expect(site.files.get("backpacks/uhmwpe.html")).toContain("0 backpacks");
+    expect([...site.files.keys()].filter((file) => file.startsWith("backpacks/"))).toEqual([]);
     for (const model of CATALOGUE.models) expect(site.files.has(`bags/${model.slug}.html`), model.slug).toBe(true);
   });
 });

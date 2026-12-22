@@ -14,8 +14,6 @@ export interface WaitingView {
   load(): void;
   /** The list has been drawn as chosen. */
   drawn(): void;
-  /** The cards are in: takes back a message that they are not. */
-  joined(): void;
 }
 
 export function waitingView(
@@ -30,7 +28,6 @@ export function waitingView(
   let shown = current();
   // A later request, or a drawn list, outdates the ones before it.
   let request = 0;
-  let failed = false;
 
   const { bar, button } = controlButton(doc, "Try again");
   button.hidden = true;
@@ -39,20 +36,17 @@ export function waitingView(
   let bagLink: Node | undefined;
   const load = (): void => {
     const wanted = current();
-    const id = later.pages?.wanted.id;
+    const { id, status } = later.pages.wanted;
     const mine = ++request;
-    failed = false;
-    const status = later.pages?.wanted.status ?? "Loading…";
     if (count.textContent !== status) count.textContent = status;
     bagLink?.parentNode?.removeChild(bagLink);
     button.hidden = true;
     void later.need().then((came) => {
       if (mine !== request) return;
       if (came) {
-        later.still(commit);
+        commit();
         return;
       }
-      failed = true;
       shown();
       if (id) {
         bagLink = doc.getElementById(id)?.closest("[data-other] li")?.querySelector("a")?.cloneNode(true);
@@ -80,12 +74,8 @@ export function waitingView(
       bagLink?.parentNode?.removeChild(bagLink);
       shown = current();
       request++;
-      failed = false;
       if (doc.activeElement === button) home.focus({ preventScroll: true });
       button.hidden = true;
-    },
-    joined() {
-      if (failed && !later.pages) commit();
     },
   };
 }

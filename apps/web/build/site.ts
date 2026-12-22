@@ -7,6 +7,7 @@ import { combinedListings, directoryTotal, filterModels, mainListings, TYPE_SECT
 import { bagLayout, DRAWING_BANDS, DRAWING_OVERRIDES, drawingScales } from "../src/drawing-scale.ts";
 import type { DrawingSet } from "../src/drawings.ts";
 import { bagAlignCss } from "../src/drawings.ts";
+import { formatCapacity } from "../src/format.ts";
 import { LANDING_DESCRIPTION } from "../src/landing.ts";
 import { cardsHoldGeometry } from "../src/listing-geometry.ts";
 import { makerLine } from "../src/listing-view.ts";
@@ -19,18 +20,17 @@ import {
   BAGS_PATH,
   backpackFallbacks,
   bagFile,
+  fabricTitle,
   HOME_FILE,
   listPath,
   NOT_FOUND_FILE,
   pageNumber,
-  singlePageMax,
   TYPE_GROUPS,
-  UHMWPE_FILE,
 } from "../src/routes.ts";
-import { listingRanks, modelsByLightest } from "../src/view.ts";
+import { listingRanks, listingStats, modelsByLightest } from "../src/view.ts";
 import { checkBackpacksPage } from "./backpack-size.ts";
 import { cspPolicy, hasExternalScripts, inlineHashes, sha256, withCsp } from "./csp.ts";
-import { CARDS_IN_HTML, isBackpack, laterFiles, MAX_ON_PAGE, uhmwpeBackpacks } from "./later-cards.ts";
+import { CARDS_IN_HTML, fabricLists, isBackpack, laterFiles } from "./later-cards.ts";
 
 /**
  * N2 (ADR-0017): the whole site's CSS under 10 KB compressed, read as 10,000 bytes at the levels Cloudflare
@@ -145,13 +145,19 @@ export function sitePages(catalogue: PublicCatalogue, drawings: Readonly<Record<
       },
     };
   });
-  const uhmwpe = uhmwpeBackpacks(catalogue.models);
+  const fabrics = fabricLists(catalogue.models);
   const graflyte = filterModels(catalogue.models, "?fabric=graflyte");
   // Only backpack listings draw to a shared scale; a type with no listing must not hold the build to its minimum.
-  const scales = drawingScales(backpacks, drawings, DRAWING_BANDS, DRAWING_OVERRIDES, uhmwpe);
-  // The UHMWPE filter page comes first wherever listings match (ADR-0056, point 5).
+  const scales = drawingScales(
+    backpacks,
+    drawings,
+    DRAWING_BANDS,
+    DRAWING_OVERRIDES,
+    fabrics.flatMap((list) => list.models),
+  );
+  // A fabric page comes first wherever listings match (ADR-0056, point 5).
   const main = mainListings([
-    { file: UHMWPE_FILE, models: uhmwpe },
+    ...fabrics,
     { file: BAGS_FILE, models: catalogue.models },
     { file: BACKPACKS_FILE, models: backpacks },
   ]);
@@ -221,26 +227,28 @@ export function sitePages(catalogue: PublicCatalogue, drawings: Readonly<Record<
         references: catalogue.references,
         drawings,
         drawingScales: scales,
-        ...(cardsHoldGeometry(backpacks.length) && { cardGeometry: true }),
+        cardGeometry: true,
       },
       ...canonicalFor(BACKPACKS_FILE),
     },
-    {
-      file: UHMWPE_FILE,
-      title: `UHMWPE backpacks · ${SITE}`,
-      description: "UHMWPE backpack weights, volumes, fabrics and drawings.",
-      page: {
-        kind: "backpacks",
-        uhmwpe: true,
-        models: uhmwpe,
-        graflyte,
-        references: catalogue.references,
-        drawings,
-        drawingScales: scales,
-        // Over 20 bags this page takes the backpacks' sheet, and reads its rules.
-        ...(uhmwpe.length > CARDS_IN_HTML && cardsHoldGeometry(backpacks.length) && { cardGeometry: true }),
-      },
-    },
+    ...fabrics.map(({ fabric, file, models }): PageSpec => {
+      const [low, high] = listingStats(models).capacity;
+      return {
+        file,
+        title: `${fabricTitle(fabric)} · ${SITE}`,
+        description: `${models.length} ${fabric.name} backpacks, from ${low} to ${formatCapacity(high)}, compared by weight, volume and price.`,
+        page: {
+          kind: "backpacks",
+          fabric,
+          models,
+          graflyte,
+          references: catalogue.references,
+          drawings,
+          drawingScales: scales,
+          cardGeometry: true,
+        },
+      };
+    }),
     {
       file: NOT_FOUND_FILE,
       title: `Page not found · ${SITE}`,
@@ -251,7 +259,7 @@ export function sitePages(catalogue: PublicCatalogue, drawings: Readonly<Record<
   return pages.flatMap((spec) => {
     const { page } = spec;
     if (page.kind !== "backpacks" || page.models.length <= CARDS_IN_HTML) return [spec];
-    const name = page.group?.title ?? (page.uhmwpe ? "UHMWPE backpacks" : "Backpacks");
+    const name = page.group?.title ?? (page.fabric ? fabricTitle(page.fabric) : "Backpacks");
     return [
       spec,
       ...backpackFallbacks(page.models.length).map(
@@ -378,7 +386,7 @@ export const SERVED_SHEET_NAMES = [
   "home",
   ...SHEETS,
   "large-list",
-  "uhmwpe",
+  "fabric-list",
   ...TYPE_GROUPS.map((group) => TYPE_SECTIONS[group.types[0]].id),
 ] as const;
 
@@ -599,15 +607,15 @@ export function assembleSite(options: {
   perBagSwitch?: boolean;
   /** The listing's stylesheet; without it the listing takes `css`. */
   listingCss?: string;
-  /** The separate sheet for /backpacks and any UHMWPE list with later cards. */
+  /** The separate sheet for /backpacks and every fabric list with later cards. */
   largeListCss?: string;
+  /** The one sheet of every fabric list whose cards are all in its page. */
+  fabricListCss?: string;
   compareCss?: string;
   combinedCss?: ReadonlyMap<string, string>;
   headers: string;
   /** `/bags`'s hashed script, in a template there for the controls to insert. */
   directorySrc?: string;
-  /** Isolated render tests may supply a limit without building the rest of the site. */
-  maxBackpacks?: number;
   /** The hashed script `/backpacks` takes in its place when some of its cards come from data (`large-list.ts`). */
   largeListSrc?: string;
   /** The same for a combined listing in numbered pages (`large-combined.ts`). */
@@ -721,10 +729,15 @@ export function assembleSite(options: {
   if (options.bagCss !== undefined) whole.bag = options.bagCss + (bagExtraRules[0] ?? "");
   // The full listing keeps every rule. Remove only the build markers before measuring it.
   if (options.listingCss !== undefined)
-    whole.listing = ["catalogue", "comparison", "other-lists"].reduce(
+    whole.listing = ["catalogue", "comparison", "other-lists", "old-chart"].reduce(
       (css, flag) => withoutFlagBlocks(css, flag, flag, true),
       options.listingCss,
     );
+  // A fabric page never draws the old chart: `plot.css` replaces the rules of it that the new one's classes match.
+  const fabricRules = ["catalogue", "comparison", "other-lists"].reduce(
+    (css, flag) => withoutFlagBlocks(css, flag, flag, true),
+    withoutFlagBlocks(options.listingCss ?? "", "old-chart", "old-chart"),
+  );
   const ladder = SHEETS.filter((name) => whole[name] !== undefined);
   const hasHome = options.pages.some(({ page }) => page.kind === "home");
   const withoutPageActions = (css: string) => withoutFlagBlocks(css, "page-actions", "page actions");
@@ -747,23 +760,24 @@ export function assembleSite(options: {
       ...flags,
     ]);
   const homeCss = ofPage(options.homeCss ?? options.css);
-  // A large UHMWPE list still shares the sheet and may need an inline table.
-  const numbered = options.pages.find(
-    ({ file, page }) => file === BACKPACKS_FILE && page.kind === "backpacks" && page.models.length > MAX_ON_PAGE,
-  );
-  const numberedOnly =
-    numbered &&
-    options.largeListCss !== undefined &&
-    !options.pages.some(({ page }) => page.kind === "backpacks" && page.uhmwpe && page.models.length > CARDS_IN_HTML);
   // Before pagination the renderer includes every card, including those later built from data.
   const wholeLists = new Map<PageSpec, string>();
-  if (numberedOnly) wholeLists.set(numbered, options.renderBody(numbered.page));
   for (const spec of options.pages) {
     const { page } = spec;
-    if (page.kind === "backpacks" && page.group && !page.fallback && page.models.length > CARDS_IN_HTML)
+    if (page.kind === "backpacks" && !page.fallback && page.models.length > CARDS_IN_HTML)
       wholeLists.set(spec, options.renderBody(page));
   }
-  const listingSheet = (source: string, mode: "full" | "numbered" | "compare", whole?: string) => {
+  // The long fabric lists share the backpacks page's sheet.
+  const largeLists = [...wholeLists]
+    .flatMap(([{ page }, html]) => (page.kind === "backpacks" && !page.group ? [html] : []))
+    .join("");
+  const listingSheet = (
+    source: string,
+    mode: "full" | "numbered" | "compare",
+    whole?: string,
+    // The backpack and fabric lists load their chart; a combined list without one of those draws the old one.
+    oldChart = false,
+  ) => {
     const classes = mode === "numbered" && whole ? classesUsed(whole) : undefined;
     const features = cardFlags().map(
       ([flag, keep]) => [flag, classes && flag !== "multi-build" ? classes.has(flag) : keep] as const,
@@ -788,6 +802,7 @@ export function assembleSite(options: {
         ["catalogue", mode !== "compare"],
         ["comparison", mode !== "numbered"],
         ["other-lists", mode === "full"],
+        ["old-chart", oldChart],
       ],
       features,
     );
@@ -797,19 +812,18 @@ export function assembleSite(options: {
   const largeListCss =
     options.largeListCss === undefined
       ? undefined
-      : listingSheet(
-          options.largeListCss,
-          numberedOnly ? "numbered" : "full",
-          numberedOnly ? wholeLists.get(numbered) : undefined,
-        );
+      : listingSheet(options.largeListCss, largeLists ? "numbered" : "full", largeLists);
   const combined = new Map<string, string>();
   for (const [file, css] of options.combinedCss ?? []) {
     const spec = options.pages.find((page) => page.file === file);
     const whole = spec && wholeLists.get(spec);
-    combined.set(file, listingSheet(css, whole ? "numbered" : "full", whole));
+    const oldChart = spec?.page.kind === "backpacks" && !spec.page.plot;
+    combined.set(file, listingSheet(css, whole ? "numbered" : "full", whole, oldChart));
   }
+  const fabricListCss = options.fabricListCss === undefined ? undefined : listingSheet(options.fabricListCss, "full");
   for (const sheet of [
     ...combined.values(),
+    fabricListCss ?? "",
     ...Object.values(whole),
     ...(hasHome ? [homeCss] : []),
     largeListCss ?? "",
@@ -886,16 +900,16 @@ export function assembleSite(options: {
       ],
     ]),
   );
-  // The UHMWPE list's own sheet holds its bags' rules, which no sheet above does, so check against it as well.
-  const uhmwpeCss = combined.get(UHMWPE_FILE);
-  const lacksUhmwpe = (css: string) =>
-    uhmwpeCss === undefined
+  // The fabric lists' own sheet holds rules which no sheet above does, so check against it as well.
+  const lacksFabricList = (css: string) =>
+    fabricListCss === undefined
       ? []
-      : largerOnlySelectors(css, uhmwpeCss)
+      : largerOnlySelectors(css, fabricListCss)
           .filter((entry) => entry.classes.length > 0)
-          .map((entry) => ({ ...entry, larger: "uhmwpe" }));
-  for (const name of ladder) lacks.get(name)?.push(...lacksUhmwpe(whole[name] as string));
+          .map((entry) => ({ ...entry, larger: "fabric-list" }));
+  for (const name of ladder) lacks.get(name)?.push(...lacksFabricList(whole[name] as string));
   for (const [file, css] of combined) served.set(basename(file, ".html"), css);
+  if (fabricListCss !== undefined) served.set("fabric-list", fabricListCss);
   if (hasHome) served.set("home", homeCss);
   if (largeListCss !== undefined) served.set("large-list", largeListCss);
   // Shared documents take only the optional note rules matched by their rendered markup.
@@ -941,7 +955,8 @@ export function assembleSite(options: {
     // A script of the page's own stays inert in a template, so it starts only once the controls, after the first paint
     // (ADR-0051), insert it. An `import()` in the controls would count it against every page.
     const large = spec.page.kind === "backpacks" && spec.page.models.length > CARDS_IN_HTML;
-    const ownSheet = spec.page.kind === "backpacks" && (!spec.page.uhmwpe || large);
+    const ownSheet = spec.page.kind === "backpacks" && (!spec.page.fabric || large);
+    const shortFabricCss = spec.page.kind === "backpacks" && spec.page.fabric && !large ? fabricListCss : undefined;
     const fallback = spec.page.kind === "backpacks" && spec.page.fallback;
     const group = spec.page.kind === "backpacks" ? spec.page.group : undefined;
     const largeSrc = group ? largeCombinedSrc : largeListSrc;
@@ -965,7 +980,8 @@ export function assembleSite(options: {
         css:
           spec.page.kind === "home"
             ? homeCss
-            : (combined.get(group && fallback && fallback !== "compare" ? group.file : spec.file) ??
+            : (shortFabricCss ??
+              combined.get(group && fallback && fallback !== "compare" ? group.file : spec.file) ??
               (ownSheet && largeListCss !== undefined
                 ? fallback === "compare"
                   ? (compareCss ?? largeListCss)
@@ -1004,7 +1020,7 @@ export function assembleSite(options: {
     let { html, css } = documentOf(body);
     if (spec.page.kind === "backpacks") {
       const offset = (pageNumber(spec.page.fallback) - 1) * CARDS_IN_HTML;
-      if (large && (!fallback || (fallback !== "compare" && spec.page.models.length > singlePageMax(spec.page)))) {
+      if (large && fallback !== "compare") {
         const later = laterFiles(body, offset, late);
         for (const [file, text] of later.files) files.set(file, text);
         body = options.renderBody({ ...spec.page, later: { build: later.build, after: CARDS_IN_HTML } }) + late;
@@ -1021,15 +1037,12 @@ export function assembleSite(options: {
         ),
       );
       let count = page.models.length;
-      if (complete && count > singlePageMax(page)) {
+      if (complete && large) {
         const expected = fallback === "compare" ? 0 : Math.min(count - offset, CARDS_IN_HTML);
         count = body.match(/<li class="card"/g)?.length ?? 0;
         if (count !== expected) throw new Error(`${spec.file}: expected ${expected} full cards, got ${count}`);
       }
-      checkBackpacksPage(count, html, {
-        file: spec.file,
-        most: options.maxBackpacks ?? (complete ? MAX_ON_PAGE : undefined),
-      });
+      checkBackpacksPage(count, html, { file: spec.file });
     }
     if (page.kind === "bags" && edgeBytes(html) > DIRECTORY_BRIEF_BYTES) {
       body = options.renderBody({ ...page, brief: true }) + late;
@@ -1076,15 +1089,15 @@ export function assembleSite(options: {
                 .filter((entry) => entry.classes.length > 0)
                 .map((entry) => ({ ...entry, larger })),
             ),
-            ...lacksUhmwpe(homeCss),
+            ...lacksFabricList(homeCss),
           ]
         : [
             // A list with a sheet of its own has its own bags' rules in place of these.
             ...(lacks.get(sheet) ?? []).filter(
-              ({ larger }) => larger !== "uhmwpe" || !(ownSheet || combined.has(spec.file)),
+              ({ larger }) => larger !== "fabric-list" || !(ownSheet || shortFabricCss !== undefined),
             ),
-            ...(spec.file === UHMWPE_FILE && combined.has(spec.file)
-              ? largerOnlySelectors(css, whole.listing as string).map((entry) => ({ ...entry, larger: "listing" }))
+            ...(shortFabricCss !== undefined
+              ? largerOnlySelectors(css, fabricRules).map((entry) => ({ ...entry, larger: "listing" }))
               : []),
             ...(sheet === "shared"
               ? largerOnlySelectors(css, needsNoteExtras(body) ? notes : lite)

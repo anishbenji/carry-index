@@ -582,6 +582,7 @@
   "weightChartSchema.models[][4][][1]: integer",
   "weightChartSchema.models[][4][][2]: integer",
   "weightChartSchema.models[][4][][3]: string",
+  "weightChartSchema.models[][4][][4]: string",
   "weightChartSchema.phone[][0]: integer",
   "weightChartSchema.phone[][1]: integer",
   "weightChartSchema.phone[][2]: integer",

@@ -22,7 +22,13 @@ export const light = ["#163877", "#b7490b", "#007763", "#932182", "#734f08", "#6
 export const night = ["#73baff", "#ff9758", "#46d6bd", "#c8a1ff", "#ff82ab", "#c2d366"];
 export function records(models: WeightChart["models"]): BagRecord[] {
   return models.map(([slug, fullName, shortName, classIdx, pts], idx) => {
-    const builds = pts.map(([litres, grams, fabricIdx, imperial]) => ({ litres, grams, fabricIdx, imperial })),
+    const builds = pts.map(([litres, grams, fabricIdx, imperial, name]) => ({
+        litres,
+        grams,
+        fabricIdx,
+        imperial,
+        name,
+      })),
       gs = pts.map((p) => p[1]),
       ls = pts.map((p) => p[0]);
     return {
