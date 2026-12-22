@@ -172,7 +172,34 @@ for (const [path, width] of LISTS.flatMap((path) => [390, 1280].map((width) => [
     }
   });
 }
-for (const path of LISTS)
+for (const path of LISTS) {
+  test(`a fabric filter leaves every bag on ${path} marked in that fabric's colour`, async ({ page }) => {
+    await gotoReady(page, `${path}?fabric=x-pac#map`);
+    const plot = page.locator("#vplot");
+    await plot.locator("[data-dim]").first().waitFor();
+    const { bags, wrong } = await plot.evaluate((root) => {
+      const key = [...root.querySelectorAll<HTMLElement>("small span")].find((s) => s.textContent === "X-Pac");
+      const colour = key?.style.getPropertyValue("--ink");
+      if (!colour) throw Error("missing key");
+      const bags = [...root.querySelectorAll<SVGElement>("[data-point]:not([data-dim])")];
+      const colours = (mark: Element) =>
+        ["fill", "stroke"].flatMap((paint) => {
+          const value = mark.getAttribute(paint) ?? "";
+          const mix = /^url\((#.+)\)$/.exec(value)?.[1];
+          return mix
+            ? [...root.querySelectorAll(`linearGradient${mix} > stop`)].map((stop) => stop.getAttribute("stop-color"))
+            : [value];
+        });
+      return {
+        bags: bags.length,
+        wrong: bags
+          .filter((bag) => ![...bag.querySelectorAll(".build-dot")].flatMap(colours).includes(colour))
+          .map((bag) => bag.dataset.m),
+      };
+    });
+    expect(bags).toBeGreaterThan(0);
+    expect(wrong).toEqual([]);
+  });
   test(`the whole wide drawing on ${path} fits on paper above the key`, async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 844 });
     await gotoReady(page, `${path}#map`);
@@ -190,6 +217,7 @@ for (const path of LISTS)
     });
     expect(overflow).toBe(0);
   });
+}
 
 for (const [path, width] of LISTS.flatMap((path) => [320, 390, 430, 600].map((width) => [path, width] as const))) {
   test(`no neighbouring guide crosses a density caption on ${path} at ${width}`, async ({ page }) => {

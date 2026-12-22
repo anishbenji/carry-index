@@ -231,7 +231,22 @@ export async function draw(
     };
   });
   const by = new Map(labels.map((l) => [l.bagIdx, l]));
-  const content: Shape[] = [];
+  const content: Shape[] = [],
+    splits = new Map<string, Shape>();
+  /** A fabric's colour, or equal slices of each fabric's where builds share a mark. */
+  const paint = (ids: number[]) => {
+    const [first = "currentColor", ...rest] = ids.map((i) => palette[i] ?? "currentColor");
+    if (!rest.length) return first;
+    const id = `split-${ids.join("-")}`;
+    splits.set(id, [
+      "linearGradient",
+      { id },
+      [first, ...rest].flatMap((colour, i) =>
+        [i, i + 1].map((n): Shape => ["stop", { offset: n / ids.length, "stop-color": colour }]),
+      ),
+    ]);
+    return `url(#${id})`;
+  };
   for (const s of screen) {
     const { x, yTop, yBot, bag: b } = s,
       i = b.idx,
@@ -257,7 +272,7 @@ export async function draw(
     if (p) a.push(["path", { class: "leader", d: `M${p.ax} ${p.ay}L${p.x2} ${p.y2}`, stroke: "currentColor" }]);
     for (const d of s.dots.toReversed()) {
       const { r, y } = d,
-        colour = palette[d.fabricIdx] ?? "currentColor",
+        colour = paint(d.fabrics),
         attr = { class: "build-dot", fill: colour, stroke: paper, "stroke-width": 1.3 };
       a.push(
         b.classIdx === 2
@@ -274,7 +289,11 @@ export async function draw(
     content.push(["g", { "data-point": i, "data-m": b.slug, ...(s.active ? {} : { "data-dim": "" }) }, a]);
   }
   const shapes: Shape[] = [
-    ["defs", {}, [["clipPath", { id: "chartPlot" }, [["rect", { x: L, y: T, width: w, height: h }]]]]],
+    [
+      "defs",
+      {},
+      [["clipPath", { id: "chartPlot" }, [["rect", { x: L, y: T, width: w, height: h }]]], ...splits.values()],
+    ],
     [
       "g",
       { fill: "currentColor", "font-size": 11 },

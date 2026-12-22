@@ -4,6 +4,7 @@
   shows the kind of build. Hover, tap or pick a bag to see its fabrics and weights, and the page's filters fade the bags
   that do not match.
 - On the backpacks and slings charts, a fabric that two builds share at the same weight is listed once.
+- Where a bag's builds share a weight in different fabrics, its mark on those charts is split between the fabric colours.
 
 ### Fixed
 

@@ -54,7 +54,8 @@ import { BACKPACK_FALLBACK_FILE } from "../src/routes.ts";
 import { BOOT_SCRIPT_MAX_BYTES, bootScript, footerBootScript } from "../src/scripts/boot.ts";
 import { applyUnits } from "../src/scripts/controls-dom.ts";
 import { initListing } from "../src/scripts/listing-dom.ts";
-import { draw, records, SCALES } from "../src/weight/draw.ts";
+import type { Shape } from "../src/weight/draw.ts";
+import { draw, light, night, records, SCALES } from "../src/weight/draw.ts";
 import { CATALOGUE } from "./fixtures.ts";
 import { nounUses, wordingReport } from "./noun-uses.ts";
 
@@ -448,7 +449,52 @@ it.each([
   const filtered = await draw(bags, width, height, active, false, false, async () => {}, undefined, scale);
   expect(filtered.screen.map((s) => s.dots)).toEqual(result.screen.map((s) => s.dots));
   for (const [i] of filtered.packed) expect(active.has(bags[i]?.slug ?? "")).toBe(true);
+  // Every fabric a filter can match is on the bag's marks, so no bag is left in another fabric's colour alone.
+  for (const { bag, dots } of result.screen)
+    expect(new Set(dots.flatMap((d) => d.fabrics)), bag.slug).toEqual(new Set(bag.builds.map((b) => b.fabricIdx)));
 });
+
+it.each([
+  ["a filled dot", 0, "fill"],
+  ["a square", 1, "fill"],
+  ["a ring", 2, "stroke"],
+] as const)(
+  "splits %s equally between fabrics at one volume and weight, in the same outline",
+  async (_, kind, paint) => {
+    for (const dark of [false, true]) {
+      const marks = async (...builds: [number, number][]) => {
+        const bags = records([
+          ["bag", "Bag", "Bag", kind, builds.map(([grams, fabric]) => [10, grams, fabric, "1 lb"])],
+          ["other", "Other", "Other", 0, [[20, 900, 4, "2 lb"]]],
+        ]);
+        const text = JSON.stringify((await draw(bags, 348, 1000, null, false, dark, async () => {})).shapes);
+        const all: Shape[] = [];
+        const walk = (shape: Shape) => {
+          all.push(shape);
+          if (Array.isArray(shape[2])) shape[2].forEach(walk);
+        };
+        (JSON.parse(text) as Shape[]).forEach(walk);
+        const group = all.find(([, attrs]) => attrs["data-m"] === "bag")?.[2] as Shape[];
+        return { all, dots: group.filter(([, attrs]) => attrs.class === "build-dot") };
+      };
+      const palette = dark ? night : light;
+      const plain = await marks([500, 0]);
+      expect(plain.dots.map(([, attrs]) => attrs[paint])).toEqual([palette[0]]);
+      const split = await marks([500, 0], [500, 1], [500, 1]);
+      expect(split.dots).toHaveLength(1);
+      const id = /^url\(#(.+)\)$/.exec(String(split.dots[0]?.[1][paint]))?.[1];
+      const stops = split.all.find(([tag, attrs]) => tag === "linearGradient" && attrs.id === id)?.[2] as Shape[];
+      expect(stops.map(([, attrs]) => [attrs.offset, attrs["stop-color"]])).toEqual([
+        [0, palette[0]],
+        [0.5, palette[0]],
+        [0.5, palette[1]],
+        [1, palette[1]],
+      ]);
+      const outline = ([tag, attrs]: Shape) => [tag, { ...attrs, [paint]: "" }];
+      expect(split.dots.map(outline)).toEqual(plain.dots.map(outline));
+    }
+  },
+);
 
 it("keeps full chart names on the published sling and UHMWPE listings", () => {
   const catalogue = realCatalogue();

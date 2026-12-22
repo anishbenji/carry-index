@@ -278,6 +278,7 @@ fabric family notes) is in `src/pages.tsx`.
   stays until the interactive drawing is ready. The seal checks the data against `weightChartSchema`.
 - `src/weight/draw.ts` draws the same axes and marks for the still and live views. Shape identifies
   the class and colour identifies the fabric. The largest mark shows the lightest build.
+  Builds of one bag at the same volume and weight share a mark, split into equal slices of their fabric colours.
   Twelve dashed guides run from red at the heavy end to green at the light end. Each has a caption.
   Metric uses 15 to 50 g/L in steps of 5, then 60, 70, 80 and 95. Imperial uses 4, 5, 6, 7, 8, 9, 10,
   12, 14, 17, 21 and 28 L/lb, spaced by slope.
