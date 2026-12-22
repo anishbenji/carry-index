@@ -9,9 +9,13 @@
 #vplot .plot-controls {
   min-height: calc(7.5em + 14px);
 }
-/* Clear filters appears with the first filter: without block margins its line fits the height the controls hold. */
+/* Clear filters can appear after the chart has loaded: its line is held open, so nothing below it moves. */
 #vplot .plot-controls button {
+  display: inline-block;
   margin: 0 0 0 0.5em;
+}
+#vplot .plot-controls button[hidden] {
+  visibility: hidden;
 }
 #vplot select {
   margin-top: 0.75rem;

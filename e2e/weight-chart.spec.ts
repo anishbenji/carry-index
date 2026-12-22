@@ -128,16 +128,24 @@ for (const [path, width] of LISTS.flatMap((path) => [390, 1280].map((width) => [
     await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
     expect(await page.locator("html").getAttribute("data-shift")).toBeNull();
   });
-  test(`Clear filters appears without moving the chart on ${path} at ${width}`, async ({ page }) => {
+  test(`Clear filters appears without moving the picker or the chart on ${path} at ${width}`, async ({ page }) => {
     await page.setViewportSize({ width, height: 844 });
     await gotoReady(page, `${path}#map`);
     await page.locator("#vplot [data-point]").first().waitFor();
-    const controls = page.locator("#vplot .plot-controls");
-    const height = (await controls.boundingBox())?.height;
+    const clear = page.locator("#vplot .plot-controls button");
+    await expect(clear).toBeHidden();
+    const places = () =>
+      page.locator("#vplot").evaluate((plot) =>
+        ["select", "svg.chart"].map((part) => {
+          const top = plot.querySelector(part)?.getBoundingClientRect().top ?? Number.NaN;
+          return Math.round(top - plot.getBoundingClientRect().top);
+        }),
+      );
+    const before = await places();
     await page.locator("[data-facets-open]").click();
     await page.locator("[data-volume]:visible").first().click();
-    await expect(controls.getByRole("button", { name: "Clear filters" })).toBeVisible();
-    expect((await controls.boundingBox())?.height).toBe(height);
+    await expect(clear).toBeVisible();
+    expect(await places()).toEqual(before);
   });
   test(`every density guide has a caption beyond the full range in both units on ${path} at ${width}`, async ({
     page,

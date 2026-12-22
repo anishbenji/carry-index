@@ -7,4 +7,5 @@
 
 ### Fixed
 
-- Filtering the backpacks list no longer pushes its weight chart down, and "Clear filters" has a small gap before it.
+- Filtering the backpacks list no longer pushes its weight chart or bag picker down, and "Clear filters" has a small gap
+  before it.
