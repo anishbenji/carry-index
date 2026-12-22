@@ -20,6 +20,7 @@ import {
 import type { Drawing, DrawingSet } from "./drawings.ts";
 import { BODY_CENTRES, bodyFoot, DRAWINGS, dropPercent, shiftClass } from "./drawings.ts";
 import { fabricGrade, formatFabric, formatGrams, shownBase, shownFabrics } from "./format.ts";
+import { geometryCodes, listingGeometry } from "./listing-geometry.ts";
 import {
   CLASS_NAMES,
   cardKeys,
@@ -511,6 +512,7 @@ function DrawingPanel(props: {
   drawing: DrawingSet | undefined;
   /** The listing's type-and-band scale; a bag page, which shows one bag, has none. */
   pxPerMm: number | undefined;
+  geometry: boolean | undefined;
 }) {
   const first = props.builds[0] as PublicBuild;
   // Within each listing band, published heights remain comparable across bags.
@@ -1211,6 +1213,8 @@ interface CardProps {
   /** On a list with the version filters: the card carries what they match on, and links each version. */
   filtered?: boolean;
   combined?: boolean;
+  /** The card carries its drawings' figures (`listing-geometry.ts`), as its page's sheet has no rule for each bag. */
+  geometry?: boolean | undefined;
 }
 
 /** A model's card on the listing: a list item the jump links, sort and filters find, its name a link to the bag's page. */
@@ -1243,14 +1247,19 @@ function ListingDrawingPanel(props: {
   multi: boolean;
   drawing: DrawingSet | undefined;
   heightPx: number;
+  geometry: boolean | undefined;
 }) {
   const labels: Readonly<Record<string, string>> = { front: "Front", side: "Side", back: "Back", iso: "¾" };
   const views = drawingViews(props.drawing);
   const pairs = stackedViews(props.model)
     ? views.map((view) => [view])
     : Array.from({ length: Math.ceil(views.length / 2) }, (_, i) => views.slice(i * 2, i * 2 + 2));
+  const codes: Readonly<Record<string, string | undefined>> =
+    props.geometry && props.drawing
+      ? { ...geometryCodes(listingGeometry(props.model, props.drawing, props.heightPx)) }
+      : {};
   return (
-    <figure class="draw listing-draw" data-scale={drawingBand(props.model)}>
+    <figure class="draw listing-draw" data-scale={drawingBand(props.model)} data-geo={codes.card}>
       <Show when={props.drawing} fallback={<p class="no-draw">No drawing yet.</p>}>
         {/* biome-ignore lint/a11y/useSemanticElements: The group contains illustrations, not form controls for a fieldset. */}
         {/* biome-ignore lint/a11y/noNoninteractiveTabindex: Keyboard users need to scroll through the drawings even without JavaScript. */}
@@ -1260,7 +1269,7 @@ function ListingDrawingPanel(props: {
               <div class={i() === 0 ? "dviews v-fs" : "dviews v-bi"}>
                 <For each={pair}>
                   {([key, drawing]) => (
-                    <div class={`vw view-${key}`}>
+                    <div class={`vw view-${key}`} data-geo={codes[key]}>
                       <div class="im">
                         <Show when={key === "front" || (key === "back" && (props.drawing?.side || pair.length === 1))}>
                           <DimRule
@@ -1539,7 +1548,14 @@ function CardContents(props: CardProps & { pxPerMm?: number }) {
         <Show
           when={bag && (model.photos?.length ?? 0) > 0}
           fallback={
-            <DrawingPanel model={model} builds={builds} multi={multi} drawing={props.drawing} pxPerMm={props.pxPerMm} />
+            <DrawingPanel
+              model={model}
+              builds={builds}
+              multi={multi}
+              drawing={props.drawing}
+              pxPerMm={props.pxPerMm}
+              geometry={props.geometry}
+            />
           }
         >
           <div class="media-col" data-empty={gallery.empty || undefined}>
@@ -1551,6 +1567,7 @@ function CardContents(props: CardProps & { pxPerMm?: number }) {
                 multi={multi}
                 drawing={props.drawing}
                 pxPerMm={props.pxPerMm}
+                geometry={props.geometry}
               />
               {/* biome-ignore lint/a11y/noRedundantRoles: Safari drops the list role from a list styled with list-style: none (G4). */}
               <ul class="photos" role="list">

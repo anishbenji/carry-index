@@ -2,7 +2,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { cleanFigure } from "../build/drawings.ts";
+import { cleanFigure, shortLines } from "../build/drawings.ts";
 import { loadContent } from "../build/notes.ts";
 
 const byCodeUnit = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0);
@@ -29,7 +29,7 @@ describe("the committed figures", () => {
     );
     for (const name of committed.filter((n) => !held.includes(n))) {
       const shipped = loaded.figures.get(`fabrics/figures/${name}`);
-      expect(shipped, name).toBe(readFileSync(join(dir, "figures", name), "utf8"));
+      expect(shipped, name).toBe(shortLines(readFileSync(join(dir, "figures", name), "utf8")));
       expect(shipped, name).toMatch(/^<svg [^>]*><title>[^<]+<\/title>/);
     }
   });
@@ -48,4 +48,13 @@ describe("the committed figures", () => {
       expect(readFileSync(join(dir, "figures", name), "utf8"), name).not.toMatch(/carry\s*index/i);
     for (const { f } of placed) expect(`${f.alt} ${f.caption} ${f.note ?? ""}`).not.toMatch(/carry\s*index/i);
   });
+});
+
+it("writes each line as a path between the same two points with the same look", () => {
+  const look = ' stroke-width=".4"/>';
+  expect(
+    shortLines(
+      `<line x1="0" y1="4.5" x2="250" y2="4.5"${look}<line x1="9" y1="0" x2="9" y2="96"/><line x1="-346" y1="0" x2="-250" y2="96"/>`,
+    ),
+  ).toBe(`<path d="M0 4.5H250"${look}<path d="M9 0V96"/><path d="M-346 0L-250 96"/>`);
 });

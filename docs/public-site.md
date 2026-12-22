@@ -1107,7 +1107,9 @@ fetches the files and fills the cards in, and `waiting-view.ts`, which holds a s
 scripts on, each top row takes its card's room from the start (`LATER_CSS`), so a reader who comes back to one is put in the
 right place and nothing moves when the cards arrive. The page,
 the files' names and their contents carry the same hash, so a file from another build is never used. The page also has a
-stylesheet of its own (`dist/client.sheets/large-list.css`). A build without such a list makes none of these files. To see
+stylesheet of its own (`dist/client.sheets/large-list.css`). On a list of more than 35 bags that sheet has no rule for each
+bag's drawings: each card carries their sizes and shifts in `data-geo`, a letter for each power of two
+(`src/listing-geometry.ts`), and one set of rules that stops growing reads them. A build without such a list makes none of these files. To see
 one, run `bun apps/web/test/large-site/build.ts 30 <empty folder>`, which adds synthetic bags to the published ones.
 
 D232's normal and contrast palettes apply to every view. Captions name the view. Drawings without
