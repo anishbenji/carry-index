@@ -198,7 +198,10 @@ tbody tr[hidden] {
     font-size: 0.8125rem;
   }
 
-  /* The chart. */
+  /* The chart. 40rem keeps the imperial weight ranges to one line each; at 36rem the second wrapped. */
+  #mapH + .lede {
+    max-width: 40rem;
+  }
   .chart-wrap {
     border: 1px solid var(--l);
     padding: 0.625rem 0.375rem 0.25rem;
