@@ -11,6 +11,7 @@ import {
 } from "../build/later-cards.ts";
 import { assembleSite, sitePages } from "../build/site.ts";
 import { loadRenderer } from "../build/static-site.ts";
+import { cardsHoldGeometry } from "../src/listing-geometry.ts";
 import { backpackFallbacks } from "../src/routes.ts";
 import { bootScript, footerBootScript } from "../src/scripts/boot.ts";
 import { buildCards } from "../src/scripts/card-tree.ts";
@@ -276,7 +277,7 @@ describe("the page of a large list", () => {
       renderBody: render,
       css: styles,
     }).files;
-    return { models, files, whole: render(fixture) };
+    return { models, files, whole: render({ ...fixture, cardGeometry: cardsHoldGeometry(count) }) };
   };
   const partitions = new Map<number, ReturnType<typeof partition>>();
   beforeAll(() => {
