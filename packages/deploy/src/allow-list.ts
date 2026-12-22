@@ -183,6 +183,7 @@ const LATER_DATA = z.strictObject({
 
 /** A numbered list's index (`apps/web/build/list-index.ts`): columns of plain words and numbers, each of one length. */
 const count = z.int().nonnegative();
+const PAGE_CARDS = 20;
 const LIST_INDEX = z
   .strictObject({
     build,
@@ -205,12 +206,14 @@ const LIST_INDEX = z
     p: z.array(z.number().nonnegative()),
     x: z.record(z.string().regex(/^\d+$/), z.record(z.string().regex(/^[a-zA-Z]+$/), text)),
     d: z.record(z.string().regex(/^\d+$/), text),
+    P: z.array(z.string().regex(/^[0-9a-z]{7}$/)),
   })
-  .refine(({ s, c, n, M, K, r, F, G, w, l, p }) => {
+  .refine(({ s, c, n, M, K, r, F, G, w, l, p, P }) => {
     const versions = n.reduce((sum, each) => sum + each, 0);
     return (
       [c, n, M, K].every((column) => column.length === s.length) &&
       [0, s.length].includes(r.length) &&
+      P.length === Math.ceil(s.length / PAGE_CARDS) &&
       [F, G, w, l, p].every((column) => column.length === versions)
     );
   });
@@ -218,6 +221,17 @@ const LIST_INDEX = z
 const isCard = (bytes: Uint8Array): boolean => {
   try {
     checkCard(json(bytes)?.value);
+    return !hasDuplicateKeys(utf8(bytes) ?? "");
+  } catch {
+    return false;
+  }
+};
+/** The cards of one page of the list. */
+const areCards = (bytes: Uint8Array): boolean => {
+  try {
+    const cards = json(bytes)?.value;
+    if (!Array.isArray(cards) || cards.length < 1 || cards.length > PAGE_CARDS) return false;
+    for (const card of cards) checkCard(card);
     return !hasDuplicateKeys(utf8(bytes) ?? "");
   } catch {
     return false;
@@ -302,6 +316,7 @@ export const ALLOW_LIST: readonly AllowListRow[] = [
     canonical: canonicalJson,
   },
   { kind: "card", path: /^assets\/card-[0-9a-z]{7}\.json$/, accepts: isCard, canonical: canonicalJson },
+  { kind: "cards", path: /^assets\/cards-[0-9a-z]{7}\.json$/, accepts: areCards, canonical: canonicalJson },
   {
     kind: "later cards' index",
     path: /^assets\/later-index-[0-9a-f]{8}\.json$/,

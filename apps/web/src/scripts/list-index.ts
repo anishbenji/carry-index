@@ -32,6 +32,8 @@ export interface ListIndex {
   p: number[];
   /** Data attributes, by their `dataset` names, the columns cannot give back, by bag: the build writes them whole. */
   x: Record<string, Attributes>;
+  /** One file per page of the unfiltered list, with that page's cards in order. */
+  P: string[];
   /** The grams each of a joint place's bags has, where the line names them. */
   d: Record<string, string>;
 }

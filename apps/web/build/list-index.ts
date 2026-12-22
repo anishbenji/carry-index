@@ -3,7 +3,7 @@ import { isDeepStrictEqual } from "node:util";
 import type { CardNode } from "../../../packages/deploy/src/card-tree.ts";
 import type { Attributes, ListIndex } from "../src/scripts/list-index.ts";
 import { attributesOf, placeLine, readIndex } from "../src/scripts/list-index.ts";
-import { readMarkup } from "./later-cards.ts";
+import { CARDS_IN_HTML, readMarkup } from "./later-cards.ts";
 
 /** What the index carries in place of the cards' own attributes. */
 const MOVED = /^data-(?:figures|t|vol|weight-g|weight-max|capacity-l|capacity-max|price|gpl|fabric-sort)$/;
@@ -104,7 +104,9 @@ export function listData(html: string, makers: string[], script = ""): ListData 
     p: [],
     x: {},
     d: {},
+    P: [],
   };
+  const trees: string[] = [];
   const expected: unknown[] = [];
   cards.forEach((card, i) => {
     const slug = card[1]["data-model"] ?? "";
@@ -164,9 +166,17 @@ export function listData(html: string, makers: string[], script = ""): ListData 
     if (files.has(path)) throw new Error(`list index: two cards share the name ${name}`);
     files.set(path, json);
     index.c.push(name);
+    trees.push(json);
     expected.push([slug, wanted, pills.map(([, a]) => [a["data-t"], a["data-vol"]])]);
   });
   if (index.r.length !== 0 && index.r.length !== cards.length) throw new Error("list index: a bag has no place");
+  // A page's cards together too: as one file they take half the bytes they take one by one.
+  for (let at = 0; at < trees.length; at += CARDS_IN_HTML) {
+    const json = `[${trees.slice(at, at + CARDS_IN_HTML).join()}]`;
+    const name = cardName(json);
+    files.set(`assets/cards-${name}.json`, json);
+    index.P.push(name);
+  }
   const build = digest(script + JSON.stringify(index)).slice(0, 8);
   const full: ListIndex = { build, ...index };
   const given = readIndex(full).map(({ slug, attributes, versions }) => [slug, sorted(attributes), versions]);

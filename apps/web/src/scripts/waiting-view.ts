@@ -3,6 +3,7 @@
  * status line says so, and the list is drawn once, from the latest choice. Until then, and if the cards cannot be
  * had, the list and its address stay as they are.
  */
+import { COMBINED } from "./combined-off.ts";
 import type { LaterCards } from "./later-cards.ts";
 import { controlButton } from "./later-cards.ts";
 
@@ -46,6 +47,8 @@ export function waitingView(
         commit();
         return;
       }
+      // Read before the controls go back to what the list shows.
+      const { missing } = later;
       shown();
       if (id) {
         const link = doc.createElement("a");
@@ -55,7 +58,7 @@ export function waitingView(
         bagLink = link;
         count.after(link);
       }
-      count.textContent = "Some bags didn’t load.";
+      count.textContent = `${missing} ${COMBINED ? "bags" : "backpacks"} didn’t load.`;
       button.textContent = later.stale ? "Reload" : "Try again";
       button.hidden = false;
       button.onclick = () => {

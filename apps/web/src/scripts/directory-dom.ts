@@ -220,9 +220,9 @@ export function initDirectory(doc: Document): void {
   let waiting: ReturnType<typeof waitingView> | undefined;
   let drawing = 0;
   /** The rows, hidden or shown and in order, as the controls now ask. */
-  const planned = (st: State | undefined, picks?: Map<string, string>) => {
+  const planned = (st: State | undefined, picks?: Map<string, string>, by = sort) => {
     const filter = st && (st.g.length || st.v.length) ? format({ ...st, o: "" }) : "";
-    const order = sort || (backpacks && filter ? "weight-asc" : "");
+    const order = by || (backpacks && filter ? "weight-asc" : "");
     const p = plan(
       rows.map((row) => {
         const m = row.versions.map((version) => !st || passes(st, version.tokens, version.vol));
@@ -243,14 +243,15 @@ export function initDirectory(doc: Document): void {
     ...chosen,
     [key]: had ? chosen[key].filter((other) => other !== value) : inOrder(key, [...chosen[key], value]),
   });
-  /** The bags page `n`, or the page asked for, shows of the choices in the controls, or of `as`. */
-  const wanted = (n?: number, as = chosen): HTMLElement[] => {
+  /** The bags page `n`, or the page asked for, shows of the choices in the controls, or of `as` and the sort `by`. */
+  const wanted = (n?: number, as = chosen, by = sort): HTMLElement[] => {
     const pages = later?.pages;
     if (!pages) return [];
-    let { p } = planned(stateOf(as, sort));
+    let { p } = planned(stateOf(as, by), undefined, by);
     const { id } = pages.wanted;
     // The drawing clears the filters to show a bag the address names.
-    if (id && rows.some((row, i) => row.el.id === id && p.hide[i])) ({ p } = planned(stateOf(empty, sort)));
+    if (id && rows.some((row, i) => row.el.id === id && p.hide[i]))
+      ({ p } = planned(stateOf(empty, by), undefined, by));
     const { visible } = pages.slice(
       rows,
       p.order.filter((i) => !p.hide[i]),
@@ -572,6 +573,15 @@ export function initDirectory(doc: Document): void {
       option.textContent = text;
       select.append(option);
     }
+    if (LARGE)
+      for (const type of ["pointerdown", "keydown"])
+        select.addEventListener(type, () => {
+          // The menu is open: the first cards of each order come while the reader chooses. One order at a time, so that no
+          // press waits for the next.
+          [...select.options].forEach(({ value }, i) => {
+            setTimeout(() => later?.peek(() => wanted(1, chosen, value)), i * 30);
+          });
+        });
     select.addEventListener("change", () => {
       sort = select.value;
       change();

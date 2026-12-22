@@ -84,13 +84,15 @@ const filter = async (page: Page, wait = 1500) => {
   });
 };
 const sort = (page: Page) =>
-  page.evaluate(() =>
-    result(() => {
+  page.evaluate(async () => {
+    document.querySelector("#cj-sort")?.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }));
+    await new Promise((resolve) => setTimeout(resolve, 1000));
+    return result(() => {
       const select = document.querySelector("#cj-sort") as HTMLSelectElement;
       select.value = "capacity-desc";
       select.dispatchEvent(new Event("change"));
-    }),
-  );
+    });
+  });
 const turn = async (page: Page, wait: number) => {
   await page.evaluate(() => document.querySelector("[data-pages]")?.scrollIntoView({ block: "center", behavior: "instant" }));
   await page.waitForTimeout(wait);

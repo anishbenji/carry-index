@@ -92,15 +92,19 @@ const pressFilter = async () => {
 };
 /** Until no card is only a kept place. */
 const allIn = () => time(() => {}, () => !document.querySelector(".cards > li:not(:has(.card-body))"));
-const sortBy = () =>
-  time(
+const sortBy = async () => {
+  // The menu opens, and a second passes while the reader chooses.
+  document.querySelector("#cj-sort")?.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }));
+  await new Promise((resolve) => setTimeout(resolve, 1000));
+  return time(
     () => {
       const select = document.querySelector("#cj-sort") as HTMLSelectElement;
       select.value = "capacity-desc";
       select.dispatchEvent(new Event("change"));
     },
-    () => /largest first/.test(document.querySelector("[data-count]")?.textContent ?? ""),
+    () => /largest first/.test(document.querySelector("[data-count]")?.textContent ?? "") && !!document.querySelector(".cards > li:first-child .card-body"),
   );
+};
 const groupsShown = () => time(() => {}, () => !!document.querySelector("#cj-filter-fabric button:not([hidden])"));
 
 for (let run = 0; run < runs; run++) {
