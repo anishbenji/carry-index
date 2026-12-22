@@ -185,6 +185,8 @@ test("forced colours keep the chart's marks and legend visible on the contrast t
         }
       }
     }
+    await page.locator('[data-units-set="metric"]').click();
+    await settle();
     // These lists load their chart, over lines the page draws, each with a stylesheet of its own.
     for (const path of ["/backpacks", LISTING]) {
       await open(page, path, theme);
