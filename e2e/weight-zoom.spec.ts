@@ -732,6 +732,49 @@ test("up to five bags stay highlighted and listed in either unit, through filter
   await expect(svg.locator(".hot")).toHaveCount(0);
 });
 
+for (const list of ["/backpacks", "/slings"])
+  test(`the line of buttons keeps its height on ${list} as it arrives and as Compare turns to Remove`, {
+    tag: "@once",
+  }, async ({ page }) => {
+    const cdp = await page.context().newCDPSession(page);
+    // 354 px is where the line only just breaks. Larger text breaks it on wider screens.
+    for (const [width, text] of [
+      [320, 16],
+      [354, 16],
+      [390, 24],
+      [1280, 24],
+    ] as const) {
+      await page.setViewportSize({ width, height: 900 });
+      await cdp.send("Page.setFontSizes", { fontSizes: { standard: text } });
+      const gate = Promise.withResolvers<void>();
+      await page.route("**/listing-controls-*.js", async (route) => {
+        await gate.promise;
+        await route.continue();
+      });
+      // A change of the hash alone would keep the last page.
+      await page.goto(`${list}?w=${width}`, { waitUntil: "domcontentloaded" });
+      const plot = page.locator("#vplot");
+      const height = () =>
+        plot.evaluate((el) => {
+          const edge = (part: string) => el.querySelector(part)?.getBoundingClientRect() ?? new DOMRect();
+          return edge(".chart-wrap").top - edge(".plot-controls").bottom;
+        });
+      const waiting = await height();
+      expect(waiting).toBeGreaterThan(40);
+      gate.resolve();
+      await plot.scrollIntoViewIfNeeded();
+      await plot.locator("[data-point]").first().waitFor();
+      expect(await height(), `${width} px`).toBe(waiting);
+      const pick = plot.locator("select");
+      await pick.selectOption({ index: 3 });
+      await plot.getByRole("button", { name: "Compare" }).press("Enter");
+      await pick.selectOption({ index: 3 });
+      await expect(plot.getByRole("button", { name: "Remove", exact: true })).toBeVisible();
+      expect(await height(), `${width} px`).toBe(waiting);
+      await page.unroute("**/listing-controls-*.js");
+    }
+  });
+
 test("a zoomed comparison shows its focus and passes axe", async ({ page }) => {
   const { plot, svg, pick } = await openChart(page);
   for (const index of [2, 9]) {

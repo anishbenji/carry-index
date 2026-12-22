@@ -381,6 +381,20 @@ export function BackpacksPage(props: {
                 data-scale={props.group?.scale}
               >
                 <div class="plot-controls"></div>
+                {/* In the page from the start, so its lines are held open at any width and in any font. */}
+                <div class="plot-zoom" inert>
+                  <button aria-label="Zoom out">−</button>
+                  <button aria-label="Zoom in">+</button>
+                  <button aria-label="Reset zoom">Reset</button>
+                  <button>Zoom to these</button>
+                  <button>Compare</button>
+                  <div hidden>
+                    <button aria-label="Move left">←</button>
+                    <button aria-label="Move up">↑</button>
+                    <button aria-label="Move down">↓</button>
+                    <button aria-label="Move right">→</button>
+                  </div>
+                </div>
                 <div class="chart-wrap">
                   <picture>
                     <source media="(max-width:600px)" srcset={props.plot.phone} />

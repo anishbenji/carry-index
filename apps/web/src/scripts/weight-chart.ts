@@ -3,6 +3,7 @@ import { comparison } from "../weight/compare.ts";
 import type { Labels, ScaleName, Shape } from "../weight/draw.ts";
 import { clamp, draw, extent, fabrics, light, measureName, night, records, SCALES } from "../weight/draw.ts";
 import type { BagRecord, ScreenBag } from "../weight/place.ts";
+import type { Bar } from "../weight/zoom.ts";
 import { apart, zoomable } from "../weight/zoom.ts";
 import type { GROUP_KEYS } from "./listing-rules.ts";
 import { add, verifiedText } from "./verified-asset.ts";
@@ -61,9 +62,8 @@ async function load(root: Plot) {
     out = add(ui, "output"),
     tip = add(ui, "strong"),
     said = add(ui, "span", "", "sr-only"),
-    bar = add(ui, "div", "", "plot-zoom");
-  // Beside the chart, not in the controls above it, so it can stay on screen for the chart's whole height.
-  ui.after(bar);
+    // Beside the chart, not in the controls above it, so it can stay on screen for the chart's whole height.
+    bar = ui.nextElementSibling as HTMLElement;
   pick.ariaLabel = "Find a bag";
   out.ariaLive = said.ariaLive = "polite";
   const picture = root.querySelector("picture");
@@ -234,9 +234,8 @@ async function load(root: Plot) {
     timer = 0;
   };
   const zoom = zoomable(svg, bar, extent(bags, scale), render);
-  const fit = add(bar, "button", "Zoom to these"),
-    compare = add(bar, "button", "Compare");
-  bar.append(zoom.pan);
+  const [, , , fit, compare] = bar.children as unknown as Bar;
+  bar.inert = false;
   /** The bags "Zoom to these" shows: the compared ones, or what the filters leave, or the chosen one. */
   const these = () =>
     picks.size

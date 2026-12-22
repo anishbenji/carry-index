@@ -2644,5 +2644,19 @@
     "tag": "light",
     "reason": "The list of compared bags sits differently at each width; dark changes colour only.",
     "proof": "Observed: allow a sixth bag -> fails desktop-light and phone-light."
+  },
+  {
+    "file": "weight-zoom.spec.ts",
+    "title": "the line of buttons keeps its height on /backpacks as it arrives and as Compare turns to Remove",
+    "tag": "once",
+    "reason": "The test sets its own widths; dark changes colour only.",
+    "proof": "Observed: hold one 45 px line open for the buttons -> fails desktop-light."
+  },
+  {
+    "file": "weight-zoom.spec.ts",
+    "title": "the line of buttons keeps its height on /slings as it arrives and as Compare turns to Remove",
+    "tag": "once",
+    "reason": "The test sets its own widths; dark changes colour only.",
+    "proof": "Observed: hold one 45 px line open for the buttons -> fails desktop-light."
   }
 ]

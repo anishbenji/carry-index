@@ -1,4 +1,3 @@
-import { add } from "../scripts/verified-asset.ts";
 import type { extent, View } from "./draw.ts";
 import { clamp } from "./draw.ts";
 import type { BagRecord } from "./place.ts";
@@ -13,6 +12,16 @@ export const apart = (a: Spot, b: Spot) => Math.hypot(a.clientX - b.clientX, a.c
 
 /** A place in the drawing, as shares of the plot from its left and top. */
 type Point = readonly [x: number, y: number];
+
+/** The line of buttons in the page. */
+export type Bar = readonly [
+  out: HTMLButtonElement,
+  more: HTMLButtonElement,
+  reset: HTMLButtonElement,
+  fit: HTMLButtonElement,
+  compare: HTMLButtonElement,
+  pan: HTMLElement,
+];
 
 /**
  * The zoom buttons, gestures and keys of the drawing in `svg`. `draw` draws a frame of a movement.
@@ -68,25 +77,22 @@ export function zoomable(
 
   /** The buttons by the key that presses each. */
   const keys: Record<string, HTMLButtonElement> = {};
-  const button = (to: HTMLElement, key: string, text: string, label: string, act: () => void) => {
-    const b = add(to, "button", text);
-    b.ariaLabel = label;
+  const [out, more, reset, , , pan] = bar.children as unknown as Bar;
+  const button = (b: HTMLButtonElement, key: string, act: () => void) => {
     b.onclick = () => b.ariaDisabled !== "true" && act();
     keys[key] = b;
-    return b;
   };
-  const out = button(bar, "-", "−", "Zoom out", () => step(1 / STEP)),
-    more = button(bar, "+", "+", "Zoom in", () => step(STEP)),
-    reset = button(bar, "0", "Reset", "Reset zoom", () => step(0)),
-    pan = add(bar, "div");
-  keys["="] = more;
-  for (const [name, text, x, y] of [
-    ["Left", "←", 1, 0],
-    ["Up", "↑", 0, 1],
-    ["Down", "↓", 0, -1],
-    ["Right", "→", -1, 0],
+  button(out, "-", () => step(1 / STEP));
+  button(more, "=", () => step(STEP));
+  button(more, "+", () => step(STEP));
+  button(reset, "0", () => step(0));
+  for (const [i, name, x, y] of [
+    [0, "Left", 1, 0],
+    [1, "Up", 0, 1],
+    [2, "Down", 0, -1],
+    [3, "Right", -1, 0],
   ] as const)
-    button(pan, `Arrow${name}`, text, `Move ${name.toLowerCase()}`, () => move(1, [0, 0], [x / 5, y / 5]));
+    button(pan.children[i] as HTMLButtonElement, `Arrow${name}`, () => move(1, [0, 0], [x / 5, y / 5]));
   const sync = () => {
     out.ariaDisabled = reset.ariaDisabled = String(!on());
     more.ariaDisabled = String(view.kx * view.ky >= MAX * MAX);
@@ -166,7 +172,6 @@ export function zoomable(
   return {
     view,
     on,
-    pan,
     show,
     point,
     move,

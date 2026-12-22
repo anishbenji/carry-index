@@ -44,6 +44,10 @@
   min-width: 36px;
   font-size: 0.85rem;
 }
+/* As wide for "Remove" as for "Compare", so the line never breaks differently between them. */
+#vplot .plot-zoom button:nth-child(5) {
+  min-width: 5.3em;
+}
 #vplot .plot-zoom div:not([hidden]) {
   display: flex;
   gap: 4px;
@@ -100,7 +104,7 @@
   user-select: none;
 }
 /* One finger always scrolls the page, zoomed or not. Two move and pinch the chart. */
-#vplot .plot-zoom ~ .chart-wrap svg {
+#vplot svg[aria-busy] {
   touch-action: pan-x pan-y;
   /* The plot's corner, inside the margins `draw` leaves for the axes. */
   transform-origin: 43px 25px;
@@ -216,10 +220,12 @@
 #vplot small span:nth-child(6) {
   --ink: #697414;
 }
-/* The zoom buttons' line is held open until they come. */
-@media (scripting: enabled) {
-  #vplot:not(:has(.plot-zoom)) .chart-wrap {
-    margin-top: 45px;
+#vplot .plot-zoom[inert] {
+  visibility: hidden;
+}
+@media (scripting: none) {
+  #vplot .plot-zoom {
+    display: none;
   }
 }
 @media print {

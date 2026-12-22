@@ -298,7 +298,9 @@ fabric family notes) is in `src/pages.tsx`.
   shows the whole chart. A plain wheel and a single finger always scroll the page, zoomed or not
   (`touch-action: pan-x pan-y`). A pinch counts only fingers that came down on the chart. It stretches the drawing to
   the new view, kept within the same limits, and redraws it when a finger lifts: a phone stops sending a finger's moves
-  once the mark it started on has gone. The buttons stay at the top of the screen for as long as the chart is there, and a dimmed one does nothing.
+  once the mark it started on has gone. The buttons are in the page from the start, hidden until the
+  script wires them, so their line or lines are held open at any width and text size. They stay at the top of the screen
+  for as long as the chart is there, and a dimmed one does nothing.
   The chart itself is not a tab stop, as the buttons do all its keys do. "Zoom to these" fits the compared bags, or what
   the filters leave, or the chosen bag. Nothing animates. A name's place is kept from its bag's first mark, so names
   travel with their bags while the chart moves; when it stops (`aria-busy` turns `false`) they are placed again and a
