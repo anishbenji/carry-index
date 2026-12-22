@@ -1,19 +1,21 @@
 import AxeBuilder from "@axe-core/playwright";
 import type { APIRequestContext, Locator, Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
+import { combinedListings } from "../apps/web/src/directory.ts";
 import { CARDS_IN_HTML, MAX_ON_PAGE } from "../apps/web/src/routes.ts";
-import { laterCardsIn, watch } from "./ready.ts";
+import { exportedModels } from "./drawing-catalogue.ts";
+import { laterCardsIn, paged, watch } from "./ready.ts";
 
-// The published backpack lists, as the real site builds them: a list of more than CARDS_IN_HTML bags holds the rest as
+// The published lists, as the real site builds them: a list of more than CARDS_IN_HTML bags holds the rest as
 // top rows that its script fills in, with a second page and a comparison for readers without scripts (ADR-0056, D398).
 // Past MAX_ON_PAGE bags each numbered page holds CARDS_IN_HTML full cards and links the others, and the comparison has
-// a page of its own. `e2e/evidence/` checks the same on a synthetic site of 30 to 61 bags.
-const LISTS = ["/backpacks", "/backpacks/uhmwpe"] as const;
+// a page of its own. A combined list (ADR-0060) does so past CARDS_IN_HTML. `e2e/evidence/` checks the same on a synthetic site of 30 to 61 bags.
+const LISTS = ["/backpacks", "/backpacks/uhmwpe", ...combinedListings(exportedModels()).map(({ path }) => path)];
 const AXE_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22a", "wcag22aa", "best-practice"];
 
 async function published(request: APIRequestContext, path: string): Promise<{ html: string; count: number }> {
   const html = await (await request.get(path)).text();
-  return { html, count: Number(/data-count>(\d+) backpacks?</.exec(html)?.[1]) };
+  return { html, count: Number(/data-count>(\d+) (?:backpack|bag)s?</.exec(html)?.[1]) };
 }
 
 /** The ids of the bags a numbered list's first page links on to, in the list's order. */
@@ -34,7 +36,7 @@ test("the published list of 20 or fewer asks for none of it", { tag: "@once" }, 
     const list = await published(request, path);
     if (list.count <= CARDS_IN_HTML) small.push({ path, ...list });
   }
-  test.skip(small.length === 0, "every published list is past 20 backpacks");
+  test.skip(small.length === 0, "every published list is past 20 bags");
   for (const { path, html, count } of small) {
     expect(html.match(/<li class="card"/g)?.length ?? 0, path).toBe(count);
     const asked: string[] = [];
@@ -45,7 +47,7 @@ test("the published list of 20 or fewer asks for none of it", { tag: "@once" }, 
     await page.waitForLoadState("networkidle");
     page.off("request", listen);
     expect(
-      asked.filter((asset) => /later-|large-list|\.json$/.test(asset)),
+      asked.filter((asset) => /later-|large-|\.json$/.test(asset)),
       path,
     ).toEqual([]);
     await expect(full(page), path).toHaveCount(count);
@@ -53,16 +55,18 @@ test("the published list of 20 or fewer asks for none of it", { tag: "@once" }, 
 });
 
 for (const path of LISTS) {
-  test.describe(`${path} past 20 backpacks`, () => {
+  test.describe(`${path} past 20 bags`, () => {
     let count = 0;
     let later: string[] = [];
+    let numbered = false;
     test.beforeEach(async ({ request }) => {
       let html: string;
       ({ html, count } = await published(request, path));
-      test.skip(count <= CARDS_IN_HTML, `${path} lists 20 backpacks or fewer`);
+      test.skip(count <= CARDS_IN_HTML, `${path} lists 20 bags or fewer`);
       later = others(html);
+      numbered = await paged(request, path);
     });
-    const split = () => count > MAX_ON_PAGE;
+    const split = () => numbered;
 
     test(`every later bag on ${path} becomes a full card in its place, from the list's own files`, async ({ page }) => {
       const problems = await watch(page);

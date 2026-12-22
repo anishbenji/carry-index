@@ -33,15 +33,7 @@ import {
   UhmwpeIntro,
 } from "./pages.tsx";
 import type { BackpackFallback } from "./routes.ts";
-import {
-  BACKPACKS_PATH,
-  backpackPath,
-  bagPath,
-  CARDS_IN_HTML,
-  MAX_ON_PAGE,
-  pageNumber,
-  UHMWPE_PATH,
-} from "./routes.ts";
+import { BACKPACKS_PATH, bagPath, CARDS_IN_HTML, listPath, pageNumber, singlePageMax, UHMWPE_PATH } from "./routes.ts";
 import { sharedScale } from "./scripts/listing-rules.ts";
 import { listingRanks, listingStats, modelSummary, modelsByLightest } from "./view.ts";
 
@@ -83,7 +75,7 @@ export function BackpacksPage(props: {
   const mixed = singleCurrency(models) === null;
   const priced = models.some((model) => modelSummary(model).priced > 0);
   const ranks = props.group ? undefined : listingRanks(models, props.uhmwpe ? "UHMWPE backpack" : "backpack");
-  const numbered = models.length > MAX_ON_PAGE && props.fallback !== "compare";
+  const numbered = models.length > singlePageMax(props) && props.fallback !== "compare";
   const current = pageNumber(props.fallback);
   const start = numbered && props.later ? (current - 1) * CARDS_IN_HTML : 0;
   const inHtml = models.slice(start, props.later && start + props.later.after);
@@ -111,8 +103,9 @@ export function BackpacksPage(props: {
     );
   };
 
-  const base = props.group?.path ?? backpackPath(props.uhmwpe);
+  const base = listPath(props);
   const name = props.group?.title ?? (props.uhmwpe ? "UHMWPE backpacks" : "Backpacks");
+  const pagesLabel = props.group ? `${name} pages` : "Backpack pages";
   const card = (model: PublicModel) => (
     <Card
       mixed={mixed}
@@ -152,7 +145,7 @@ export function BackpacksPage(props: {
           <h1 class="display">
             {name} · {second ? "Page 2" : "Comparison"}
           </h1>
-          <nav class="thin" aria-label="Backpack pages">
+          <nav class="thin" aria-label={pagesLabel}>
             <a href={base}>Page 1</a> ·{" "}
             {second ? <a href={`${base}/compare`}>Full comparison table</a> : <a href={`${base}/page/2`}>Page 2</a>}
           </nav>
@@ -307,7 +300,7 @@ export function BackpacksPage(props: {
           <For each={numbered ? [] : models.slice(inHtml.length)}>{(model) => <LaterCard model={model} />}</For>
         </ol>
         <Show when={numbered && props.later}>
-          <nav aria-label="Backpack pages" data-pages>
+          <nav aria-label={pagesLabel} data-pages>
             <For each={Array.from({ length: Math.ceil(models.length / CARDS_IN_HTML) }, (_, i) => i + 1)}>
               {(n) => (
                 <>
@@ -321,7 +314,7 @@ export function BackpacksPage(props: {
               Full comparison table
             </a>
           </nav>
-          <ul data-other aria-label="Backpacks on other pages">
+          <ul data-other aria-label={props.group ? "Bags on other pages" : "Backpacks on other pages"}>
             <For each={models.filter((model) => !inHtml.includes(model))}>
               {(model) => (
                 <li id={`bag-${model.slug}`}>

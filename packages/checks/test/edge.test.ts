@@ -1,9 +1,12 @@
+import { randomBytes } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { brotliCompressSync, constants, gzipSync } from "node:zlib";
 import { afterEach, describe, expect, it } from "vitest";
 import {
   BROTLI_EDGE_MARGIN_BYTES,
+  COMBINED_SCRIPTS_LIMIT_BYTES,
   evaluateAssetCoverage,
+  evaluateCombinedScripts,
   evaluateEachFileSizes,
   evaluateEdgeSizes,
 } from "../src/edge.ts";
@@ -221,7 +224,48 @@ describe("Brotli edge safety margin", () => {
   });
 });
 
+describe("evaluateCombinedScripts", () => {
+  const assets = "apps/web/dist/client/assets";
+  const check = (files: Record<string, string | Uint8Array>) => {
+    const t = makeTree(files);
+    cleanups.push(t.cleanup);
+    return evaluateCombinedScripts(t.root);
+  };
+  // Random bytes do not compress, so each file's length is close to its compressed size.
+  const bytes = (length: number) => randomBytes(length);
+
+  it("holds the filters and a combined list's script to 14,000 B together, though each is under it alone", () => {
+    expect(COMBINED_SCRIPTS_LIMIT_BYTES).toBe(14_000);
+    const pair = (each: number) =>
+      check({
+        [`${assets}/listing-controls-12345678.js`]: bytes(each),
+        [`${assets}/large-combined-12345678.js`]: bytes(each),
+      });
+    expect(pair(6_800).ok).toBe(true);
+    const over = pair(7_000);
+    expect(over.ok).toBe(false);
+    expect(over.lines.join()).toMatch(/limit 14000 B: FAIL/);
+  });
+
+  it("passes a site with no numbered combined list and fails one whose filters script is missing", () => {
+    expect(check({ [`${assets}/listing-controls-12345678.js`]: bytes(20_000) }).ok).toBe(true);
+    expect(check({ [`${assets}/large-combined-12345678.js`]: "go();" })).toEqual({
+      ok: false,
+      lines: ["combined list scripts: listing-controls matches no file; failing"],
+    });
+  });
+});
+
 describe("evaluateAssetCoverage", () => {
+  it("counts a combined list's script as covered by its own check", () => {
+    const t = makeTree({
+      "package.json": JSON.stringify({ "size-limit": [] }),
+      "apps/web/dist/client/assets/large-combined-12345678.js": "go();",
+    });
+    cleanups.push(t.cleanup);
+    expect(evaluateAssetCoverage(t.root).lines.join("\n")).not.toContain("large-combined");
+  });
+
   it.each([false, true])("covers the listing sheets with pouches built: %s", (pouches) => {
     const t = makeTree({
       "package.json": readFileSync(new URL("../../../package.json", import.meta.url), "utf8"),

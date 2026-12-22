@@ -25,7 +25,9 @@
         "backpacks.html",
         "backpacks/uhmwpe.html",
         "backpacks/page/*.html",
-        "backpacks/uhmwpe/page/*.html"
+        "backpacks/uhmwpe/page/*.html",
+        "slings/page/*.html",
+        "pouches/page/*.html"
       ],
       "html": "39999 B",
       "failAt": 1,
@@ -34,8 +36,13 @@
       "forecast": { "firstViewDrawings": ["drawings/**/*-front.svg", "drawings/**/*-side.svg"] }
     },
     "backpack-comparison": {
-      "description": "Full comparison table for a backpack list (ADR-0056)",
-      "pages": ["backpacks/compare.html", "backpacks/uhmwpe/compare.html"],
+      "description": "Full comparison table for a backpack or combined type list (ADR-0056, ADR-0060)",
+      "pages": [
+        "backpacks/compare.html",
+        "backpacks/uhmwpe/compare.html",
+        "slings/compare.html",
+        "pouches/compare.html"
+      ],
       "html": "39999 B",
       "failAt": 1,
       "fold": { "before": "<section id=\"table\"", "html": "14 kB" },

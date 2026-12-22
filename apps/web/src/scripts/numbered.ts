@@ -2,6 +2,7 @@ import type { CardNode } from "../../../../packages/deploy/src/card-tree.ts";
 import { checkCard } from "../../../../packages/deploy/src/card-tree.ts";
 import { CARDS_IN_HTML, MAX_ON_PAGE } from "../routes.ts";
 import { buildCards } from "./card-tree.ts";
+import { COMBINED } from "./combined-off.ts";
 
 const plain = (event: MouseEvent) =>
   !(event.metaKey || event.ctrlKey || event.altKey || event.shiftKey || event.button);
@@ -84,7 +85,12 @@ export function numberedPages(doc: Document, list: HTMLElement) {
         restore();
       };
       view.addEventListener("popstate", follow);
-      if ((named() && !list.querySelector(":target")) || view.location.search) follow();
+      if (
+        (named() && !list.querySelector(":target")) ||
+        view.location.search ||
+        (COMBINED && list.dataset.types?.split(" ").some((type) => view.location.hash === `#type=${type}`))
+      )
+        follow();
     },
     reset(keepTarget = false) {
       pager.wanted = {
@@ -96,7 +102,8 @@ export function numberedPages(doc: Document, list: HTMLElement) {
     draw<T extends { el: HTMLElement }>(rows: T[], rowOf: (el: HTMLElement) => T, matches: number[], query: string) {
       const { id, push, cleared } = pager.wanted;
       const index = matches.findIndex((i) => rows[i]?.el.id === id);
-      const pages = matches.length > MAX_ON_PAGE ? Math.ceil(matches.length / CARDS_IN_HTML) : 1;
+      const pages =
+        matches.length > (COMBINED ? CARDS_IN_HTML : MAX_ON_PAGE) ? Math.ceil(matches.length / CARDS_IN_HTML) : 1;
       const n = pages === 1 ? 1 : index >= 0 ? Math.floor(index / CARDS_IN_HTML) + 1 : Math.min(pages, pager.wanted.n);
       const start = (n - 1) * CARDS_IN_HTML;
       const visible = matches.slice(start, pages === 1 ? undefined : start + CARDS_IN_HTML);
@@ -131,7 +138,9 @@ export function numberedPages(doc: Document, list: HTMLElement) {
       const suffix = pages > 1 ? ` · Page ${n}` : "";
       if (title) title.textContent = name + suffix;
       doc.title = doc.title.replace(/ · Page \d+/, "").replace(" · ", `${suffix} · `);
-      const url = address(n) + query + (index >= 0 ? `#${id}` : "");
+      // An ordinary anchor such as `#map` stays. A Type has moved into the query, and a bag's fragment goes with its card.
+      const hash = COMBINED && !push && !/^#(?:type=|bag-)/.test(view.location.hash) ? view.location.hash : "";
+      const url = address(n) + query + (index >= 0 ? `#${id}` : hash);
       const { history } = view;
       if (push) history.pushState(null, "", url);
       else history.replaceState(history.state, "", url);
@@ -139,7 +148,8 @@ export function numberedPages(doc: Document, list: HTMLElement) {
       else if (push) show(heading);
       pager.wanted = { ...reset(), n };
       return (
-        (pages > 1 ? ` · Page ${n} of ${pages}` : "") + (cleared ? " · Filters cleared to show this backpack." : "")
+        (pages > 1 ? ` · Page ${n} of ${pages}` : "") +
+        (cleared ? ` · Filters cleared to show this ${COMBINED ? "bag" : "backpack"}.` : "")
       );
     },
   };
