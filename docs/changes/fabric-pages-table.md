@@ -9,3 +9,4 @@
 ### Fixed
 
 - The key and notes of the weight charts cover only what each chart shows.
+- The comparison page links to every page of its list, not just the first two.
