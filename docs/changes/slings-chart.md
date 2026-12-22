@@ -10,3 +10,4 @@
 
 - Filtering the backpacks list no longer pushes its weight chart or bag picker down, and "Clear filters" has a small gap
   before it.
+- In dark mode, the picture shown before the weight chart loads now uses the same colours as its key.

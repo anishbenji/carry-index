@@ -275,7 +275,8 @@ fabric family notes) is in `src/pages.tsx`.
 - On `/backpacks` and `/slings`, `build/weight-chart.ts` draws two still SVGs in grams and litres. A phone gets
   the narrow picture. As the chart approaches the screen the directory loads the chart script,
   which requests the data with an integrity check. A failed download gets one retry. The picture
-  stays until the interactive drawing is ready. The seal checks the data against `weightChartSchema`.
+  stays until the interactive drawing is ready. In dark themes the page's `--sf` filter recolours it and its
+  key alike. The seal checks the data against `weightChartSchema`.
 - `src/weight/draw.ts` draws the same axes and marks for the still and live views. Shape identifies
   the class and colour identifies the fabric. The largest mark shows the lightest build.
   Builds of one bag at the same volume and weight share a mark, split into equal slices of their fabric colours.

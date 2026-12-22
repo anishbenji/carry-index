@@ -50,7 +50,7 @@ export async function weightAssets(source: readonly PublicModel[], scale: ScaleN
       undefined,
       SCALES[scale],
     );
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" font-family="Arial,sans-serif" font-size="12" font-weight="bold" color="#182739"><rect width="100%" height="100%" fill="#fafbfa"/><style>text{paint-order:stroke;stroke:#fafbfa;stroke-width:3.5px;stroke-linejoin:round}@media(prefers-color-scheme:dark){svg{filter:invert(1) hue-rotate(180deg)}}</style>${shapes.map(serialize).join("")}</svg>`;
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" font-family="Arial,sans-serif" font-size="12" font-weight="bold" color="#182739"><rect width="100%" height="100%" fill="#fafbfa"/><style>text{paint-order:stroke;stroke:#fafbfa;stroke-width:3.5px;stroke-linejoin:round}</style>${shapes.map(serialize).join("")}</svg>`;
     return { url: asset("weight-still", "svg", svg).url, packed, rays };
   }
   const phone = await picture(348, 1000),

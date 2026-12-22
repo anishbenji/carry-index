@@ -28,6 +28,11 @@
   content: "● ";
   color: var(--ink);
 }
+/* The still picture and its key are drawn in the light colours. The live chart sets the key's own dark ones. */
+#vplot img,
+#vplot:has(img) small span::before {
+  filter: var(--sf);
+}
 #vplot .chart-wrap {
   position: relative;
   overflow: visible;

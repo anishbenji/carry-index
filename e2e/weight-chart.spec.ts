@@ -200,6 +200,33 @@ for (const path of LISTS) {
     expect(bags).toBeGreaterThan(0);
     expect(wrong).toEqual([]);
   });
+  test(`without scripts the picture and its key on ${path} share their colours in each theme`, async ({
+    browser,
+    baseURL,
+  }) => {
+    for (const colorScheme of ["light", "dark"] as const) {
+      const page = await browser.newPage({ ...(baseURL && { baseURL }), javaScriptEnabled: false, colorScheme });
+      await page.goto(`${path}#map`);
+      const picture = page.locator("#vplot img");
+      const filter = await picture.evaluate((img) => getComputedStyle(img).filter);
+      expect(filter === "none").toBe(colorScheme === "light");
+      const still = await (await page.request.get((await picture.getAttribute("src")) ?? "")).text();
+      expect(still).not.toMatch(/filter|prefers-color-scheme/);
+      const keys = await page.locator("#vplot small span:visible").evaluateAll((spans) =>
+        spans.map((span) => {
+          const swatch = getComputedStyle(span, "::before");
+          const hex = (swatch.color.match(/\d+/g) ?? []).map((n) => Number(n).toString(16).padStart(2, "0")).join("");
+          return { filter: swatch.filter, colour: `#${hex}` };
+        }),
+      );
+      expect(keys.length).toBeGreaterThan(1);
+      for (const key of keys) {
+        expect(key.filter).toBe(filter);
+        expect(still).toContain(key.colour);
+      }
+      await page.close();
+    }
+  });
   test(`the whole wide drawing on ${path} fits on paper above the key`, async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 844 });
     await gotoReady(page, `${path}#map`);
