@@ -42,8 +42,12 @@ test("the chart retries its module and data, follows the list and keeps the sele
 }) => {
   let scripts = 0,
     data = 0;
+  // The live deploy check refuses any query string but a drawing's own version, so a retry must not add one.
+  const queries: string[] = [];
   await page.route("**/assets/weight-chart-*", (route) => {
-    const script = new URL(route.request().url()).pathname.endsWith(".js");
+    const url = new URL(route.request().url());
+    if (url.search) queries.push(url.search);
+    const script = url.pathname.endsWith(".js");
     return (script ? ++scripts : ++data) === 1 ? route.abort() : route.continue();
   });
   await gotoReady(page, "/backpacks?volume=20-24");
@@ -52,6 +56,7 @@ test("the chart retries its module and data, follows the list and keeps the sele
   await frame.scrollIntoViewIfNeeded();
   await expect(frame.locator("[data-dim]").first()).toBeAttached();
   expect([scripts, data]).toEqual([2, 2]);
+  expect(queries).toEqual([]);
   const select = frame.locator("select");
   await select.selectOption({ index: 1 });
   const chosen = await select.inputValue();
