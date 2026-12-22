@@ -2,14 +2,13 @@ import AxeBuilder from "@axe-core/playwright";
 import type { APIRequestContext, Locator, Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import { combinedListings } from "../apps/web/src/directory.ts";
-import { CARDS_IN_HTML, MAX_ON_PAGE } from "../apps/web/src/routes.ts";
+import { CARDS_IN_HTML } from "../apps/web/src/routes.ts";
 import { exportedModels } from "./drawing-catalogue.ts";
-import { laterCardsIn, paged, watch } from "./ready.ts";
+import { watch } from "./ready.ts";
 
-// The published lists, as the real site builds them: a list of more than CARDS_IN_HTML bags holds the rest as
-// top rows that its script fills in, with a second page and a comparison for readers without scripts (ADR-0056, D398).
-// Past MAX_ON_PAGE bags each numbered page holds CARDS_IN_HTML full cards and links the others, and the comparison has
-// a page of its own. A combined list (ADR-0060) does so past CARDS_IN_HTML. `e2e/evidence/` checks the same on a synthetic site of 30 to 61 bags.
+// The published lists, as the real site builds them: past CARDS_IN_HTML bags each numbered page holds that many full
+// cards and links the others, and the comparison has a page of its own (ADR-0056, ADR-0060). `e2e/evidence/` checks the
+// same on synthetic sites of 21 to 61 bags.
 const LISTS = ["/backpacks", "/backpacks/uhmwpe", ...combinedListings(exportedModels()).map(({ path }) => path)];
 const AXE_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22a", "wcag22aa", "best-practice"];
 
@@ -58,15 +57,12 @@ for (const path of LISTS) {
   test.describe(`${path} past 20 bags`, () => {
     let count = 0;
     let later: string[] = [];
-    let numbered = false;
     test.beforeEach(async ({ request }) => {
       let html: string;
       ({ html, count } = await published(request, path));
       test.skip(count <= CARDS_IN_HTML, `${path} lists 20 bags or fewer`);
       later = others(html);
-      numbered = await paged(request, path);
     });
-    const split = () => numbered;
 
     test(`every later bag on ${path} becomes a full card in its place, from the list's own files`, async ({ page }) => {
       const problems = await watch(page);
@@ -74,23 +70,17 @@ for (const path of LISTS) {
       page.on("request", (sent) => asked.push(new URL(sent.url()).pathname));
       await page.goto(path);
       const order = await ids(cards(page));
-      if (split()) {
-        // Before the pager attaches, a click follows the HTML fallback and never requests the card data.
-        await expect(page.locator("[data-facets][data-ready]")).toBeVisible();
-        expect(order).toHaveLength(CARDS_IN_HTML);
-        expect(later).toHaveLength(count - CARDS_IN_HTML);
-        expect(await ids(full(page))).toEqual(order);
-        for (let n = 2; n <= Math.ceil(count / CARDS_IN_HTML); n++) {
-          const here = later.slice((n - 2) * CARDS_IN_HTML, (n - 1) * CARDS_IN_HTML);
-          await pageLink(page, n).click();
-          await expect(page).toHaveURL(`${path}/page/${n}`);
-          await expect(full(page)).toHaveCount(here.length);
-          expect(await ids(cards(page))).toEqual(here);
-        }
-      } else {
-        expect(order).toHaveLength(count);
-        await laterCardsIn(page);
-        expect(await ids(full(page))).toEqual(order);
+      // Before the pager attaches, a click follows the HTML fallback and never requests the card data.
+      await expect(page.locator("[data-facets][data-ready]")).toBeVisible();
+      expect(order).toHaveLength(CARDS_IN_HTML);
+      expect(later).toHaveLength(count - CARDS_IN_HTML);
+      expect(await ids(full(page))).toEqual(order);
+      for (let n = 2; n <= Math.ceil(count / CARDS_IN_HTML); n++) {
+        const here = later.slice((n - 2) * CARDS_IN_HTML, (n - 1) * CARDS_IN_HTML);
+        await pageLink(page, n).click();
+        await expect(page).toHaveURL(`${path}/page/${n}`);
+        await expect(full(page)).toHaveCount(here.length);
+        expect(await ids(cards(page))).toEqual(here);
       }
       const fit = full(page).last().locator(".af");
       await fit.scrollIntoViewIfNeeded();
@@ -102,15 +92,8 @@ for (const path of LISTS) {
 
     test(`a shared ${path}/page/2 link opens the list at bag 21`, async ({ page }) => {
       await page.goto(`${path}/page/2`, { waitUntil: "commit" });
-      await laterCardsIn(page);
-      if (split()) {
-        await expect(page).toHaveURL(`${path}/page/2`);
-        await expect(full(page).first()).toHaveId(later[0] ?? "");
-        return;
-      }
-      const first = full(page).nth(CARDS_IN_HTML);
-      await expect(page).toHaveURL(`${path}#${await first.getAttribute("id")}`);
-      await expect(first.locator("h3")).toBeInViewport();
+      await expect(page).toHaveURL(`${path}/page/2`);
+      await expect(full(page).first()).toHaveId(later[0] ?? "");
     });
 
     // Axe needs script callbacks, so the site's own scripts are blocked in the response for the audit.
@@ -141,13 +124,11 @@ for (const path of LISTS) {
       }) => {
         await page.goto(path);
         await expect(full(page)).toHaveCount(CARDS_IN_HTML);
-        const rest = split() ? later : (await ids(cards(page))).slice(CARDS_IN_HTML);
-        expect(rest.length).toBeGreaterThan(0);
-        for (const id of rest) await expect(page.locator(`#${id} ${split() ? "" : "h3 "}a`)).toBeVisible();
-        if (!split()) await expect(page.locator(".table-scroll tbody tr[data-model]")).toHaveCount(count);
+        expect(later.length).toBeGreaterThan(0);
+        for (const id of later) await expect(page.locator(`#${id} a`)).toBeVisible();
         await page.getByRole("link", { name: /Page 2/ }).click();
         await expect(page).toHaveURL(`${path}/page/2`);
-        const second = rest.slice(0, CARDS_IN_HTML);
+        const second = later.slice(0, CARDS_IN_HTML);
         expect((await ids(full(page))).slice(0, second.length)).toEqual(second);
         await page.getByRole("link", { name: "Full comparison table" }).click();
         await expect(page).toHaveURL(`${path}/compare`);
@@ -174,7 +155,7 @@ test.describe("the chart of a numbered list", () => {
   let pages = 0;
   test.beforeEach(async ({ request }) => {
     const { count } = await published(request, "/backpacks");
-    test.skip(count <= MAX_ON_PAGE, "/backpacks is a single page");
+    test.skip(count <= CARDS_IN_HTML, "/backpacks is a single page");
     pages = Math.ceil(count / CARDS_IN_HTML);
   });
   const chart = (page: Page): Locator => page.locator("#map .chart");

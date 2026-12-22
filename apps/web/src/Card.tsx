@@ -1333,19 +1333,6 @@ function ListingDrawingPanel(props: {
   );
 }
 
-/**
- * A bag whose card the browser builds from data (`scripts/later-cards.ts`): the card's own top row, under the id the
- * card will have, so the words a reader is on stay where they are when the rest comes.
- */
-export function LaterCard(props: { model: PublicModel }) {
-  return (
-    <li class="card" id={`bag-${props.model.slug}`}>
-      <CardHead model={props.model} />
-      <div class="card-body" />
-    </li>
-  );
-}
-
 /** The card's top row: the heading, then each version's price and shop link. */
 function CardHead(props: { model: PublicModel; bag?: boolean }) {
   const model = props.model;

@@ -12,7 +12,7 @@ import type { DrawingSet } from "../apps/web/src/drawings.ts";
 import { FABRIC_PAGES } from "../apps/web/src/routes.ts";
 import { CATALOGUE } from "../apps/web/test/fixtures.ts";
 import { inlineTableSheet } from "./comparison-fixture.ts";
-import { cardPages, gotoReady, laterCardsIn } from "./ready.ts";
+import { cardPages, gotoReady } from "./ready.ts";
 
 const REPO = fileURLToPath(new URL("../", import.meta.url));
 const syntheticViews: DrawingSet = {
@@ -335,7 +335,6 @@ for (const width of [1280, 390])
         );
       if (javaScriptEnabled) {
         await gotoReady(page, "/backpacks#bag-matador-edx");
-        await laterCardsIn(page);
       } else await page.goto("/backpacks#bag-matador-edx");
       const card = page.locator("#bag-matador-edx"),
         strip = card.locator(".drawing-strip");
@@ -583,7 +582,6 @@ for (const path of ["/backpacks", "/backpacks/uhmwpe"])
     await cdp.send("Page.setFontSizes", { fontSizes: { standard: 9 } });
     for (const address of await cardPages(page.request, path)) {
       await gotoReady(page, address);
-      await laterCardsIn(page);
       await expect(page.locator("html")).toHaveCSS("font-size", "9px");
       const cards = page.locator("li.card:has(.drawing-strip)");
       expect(await cards.count()).toBeGreaterThan(0);

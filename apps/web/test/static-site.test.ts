@@ -15,7 +15,7 @@ import type { CardNode } from "../../../packages/deploy/src/card-tree.ts";
 import { hasCopyProblem, hasProcessVoice, readerText } from "../../../packages/deploy/src/copy-voice.ts";
 import { checkHeaders } from "../../../packages/deploy/src/headers.ts";
 import { listingGeometryCss, loadDrawings } from "../build/drawings.ts";
-import { CARDS_IN_HTML, laterPath, MAX_ON_PAGE } from "../build/later-cards.ts";
+import { CARDS_IN_HTML, laterPath } from "../build/later-cards.ts";
 import { SECURITY_TXT_EXPIRES } from "../build/notes.ts";
 import { edgeBytes, usesUnits } from "../build/site.ts";
 import { bootSnippetsOverBudget, staticSite } from "../build/static-site.ts";
@@ -715,7 +715,7 @@ function checkListings(
     const expected = bags.map((m) => m.slug).sort(byName);
     const builds = (id: string) => bags.find((model) => id === `bag-${model.slug}`)?.builds.length ?? -1;
     // Past one page, each list keeps its table on its own /compare page and its full cards on numbered pages.
-    if (bags.length > (file.startsWith("backpacks") ? MAX_ON_PAGE : CARDS_IN_HTML)) {
+    if (bags.length > CARDS_IN_HTML) {
       const base = file.slice(0, -5);
       const table = parse(`${base}/compare.html`).querySelectorAll("#table tbody tr");
       const rows = [...table].map((el) => el.getAttribute("data-model") ?? "");
@@ -757,32 +757,12 @@ function checkListings(
     }
     const rows = [...doc.querySelectorAll("#table tbody tr")].map((el) => el.getAttribute("data-model") ?? "");
     expect(rows.sort(byName), `${file} #table tbody tr`).toEqual(expected);
-    // A list longer than CARDS_IN_HTML holds its first bags as full cards and each later one as a linked heading.
     const cards = [...doc.querySelectorAll(".cards > li.card")];
     expect(cards.map((el) => el.id.replace(/^bag-/, "")).sort(byName), `${file} cards`).toEqual(expected);
-    const full = cards.slice(0, CARDS_IN_HTML);
-    expect(
-      full.every((el) => el.id === `bag-${el.getAttribute("data-model")}`),
-      `${file} full cards`,
-    ).toBe(true);
-    expect(
-      cards.slice(CARDS_IN_HTML).some((el) => el.hasAttribute("data-model")),
-      `${file} later cards`,
-    ).toBe(false);
-    for (const card of full) expect(card.querySelectorAll(".card-info > .bp"), card.id).toHaveLength(builds(card.id));
-    // Each later bag's full card comes in the deferred data and on its numbered page, with every version's pane.
-    const later = cards.slice(CARDS_IN_HTML);
-    if (later.length === 0) continue;
-    const deferred = deferredOf(doc);
-    later.forEach((card, i) => {
-      if (builds(card.id) > 1) laterVersions++;
-      const data = deferred?.find(([, attributes]) => attributes.id === card.id);
-      expect(data && panes(data), `${file} deferred ${card.id}`).toBe(builds(card.id));
-      const page = file.replace(/\.html$/, `/page/${Math.floor(i / CARDS_IN_HTML) + 2}.html`);
-      const own = parse(page).getElementById(card.id);
-      expect(own?.getAttribute("data-model"), `${page} ${card.id}`).toBe(card.id.slice(4));
-      expect(own?.querySelectorAll(".card-info > .bp"), `${page} ${card.id}`).toHaveLength(builds(card.id));
-    });
+    for (const card of cards) {
+      expect(card.id, `${file} full card`).toBe(`bag-${card.getAttribute("data-model")}`);
+      expect(card.querySelectorAll(".card-info > .bp"), card.id).toHaveLength(builds(card.id));
+    }
   }
   return laterVersions;
 }
@@ -849,39 +829,31 @@ describe("staticSite", () => {
     }
   }, 30_000);
 
-  it.each([
-    ["deferred", "later-export.ts", CARDS_IN_HTML + 2],
-    ["numbered-page", "numbered-export.ts", MAX_ON_PAGE + 2],
-  ])(
-    "puts every version's pane on each later bag's %s card",
-    async (_kind, file, target) => {
-      const exporter = `${app}test/${file}`;
-      const { sources, generate } = await started(undefined, { exporter });
-      generate({ [sheet.fileName]: sheet });
-      const catFile = join(outFolder(), "later.catalogue.json");
-      execFileSync("bun", [exporter, catFile], { cwd: repo });
-      const catalogue = JSON.parse(readFileSync(catFile, "utf8")) as PublicCatalogue;
-      const win = new Window();
-      try {
-        const parse = (file: string) => new win.DOMParser().parseFromString(sources.get(file) ?? "", "text/html");
-        // The real export and a few synthetic two-version bags, heavier than every real one, so they are later cards.
-        const backpack = (model: PublicModel) => model.category === "backpack" && model.builds.length > 0;
-        const real = realCatalogue().models.filter(backpack).length;
-        const expected = Math.max(3, target - real);
-        const added = catalogue.models.filter((model) => model.slug.startsWith("synthetic-later-")).length;
-        expect(added, "synthetic bags").toBe(expected);
-        const total = real + expected;
-        expect(total, "backpacks").toBeGreaterThan(CARDS_IN_HTML);
-        expect(
-          checkListings(parse, sources, catalogue),
-          "later cards with more than one version",
-        ).toBeGreaterThanOrEqual(Math.max(1, Math.min(expected, total - CARDS_IN_HTML)));
-      } finally {
-        win.close();
-      }
-    },
-    60_000,
-  );
+  it("puts every version's pane on each later bag's deferred and numbered-page card", async () => {
+    const exporter = `${app}test/later-export.ts`;
+    const { sources, generate } = await started(undefined, { exporter });
+    generate({ [sheet.fileName]: sheet });
+    const catFile = join(outFolder(), "later.catalogue.json");
+    execFileSync("bun", [exporter, catFile], { cwd: repo });
+    const catalogue = JSON.parse(readFileSync(catFile, "utf8")) as PublicCatalogue;
+    const win = new Window();
+    try {
+      const parse = (file: string) => new win.DOMParser().parseFromString(sources.get(file) ?? "", "text/html");
+      // The real export and a few synthetic two-version bags, heavier than every real one, so they are later cards.
+      const backpack = (model: PublicModel) => model.category === "backpack" && model.builds.length > 0;
+      const real = realCatalogue().models.filter(backpack).length;
+      const expected = Math.max(3, CARDS_IN_HTML + 2 - real);
+      const added = catalogue.models.filter((model) => model.slug.startsWith("synthetic-later-")).length;
+      expect(added, "synthetic bags").toBe(expected);
+      const total = real + expected;
+      expect(total, "backpacks").toBeGreaterThan(CARDS_IN_HTML);
+      expect(checkListings(parse, sources, catalogue), "later cards with more than one version").toBeGreaterThanOrEqual(
+        Math.max(1, Math.min(expected, total - CARDS_IN_HTML)),
+      );
+    } finally {
+      win.close();
+    }
+  }, 60_000);
 
   it("renders every exported bag's claims, pitch and fact sources in the right version pane", async () => {
     const { sources, generate } = await started();
@@ -1444,15 +1416,13 @@ describe("staticSite", () => {
     const pages = [...sources].filter(([file]) => file.endsWith(".html"));
     const counts = { full: 0, theme: 0 };
     const numbered = (list: string) =>
-      Number(/data-count>(\d+) (?:backpack|bag)s?</.exec(sources.get(`${list}.html`) ?? "")?.[1]) >
-      (list.startsWith("backpacks") ? MAX_ON_PAGE : CARDS_IN_HTML);
+      Number(/data-count>(\d+) (?:backpack|bag)s?</.exec(sources.get(`${list}.html`) ?? "")?.[1]) > CARDS_IN_HTML;
     for (const [file, html] of pages) {
       const body = /<body>([\s\S]*)<\/body>/.exec(html)?.[1] ?? "";
       const hasUnits = usesUnits(body);
       const fallback = BACKPACK_FALLBACK_FILE.exec(file);
       expect(snippet(html), file).toBe(
-        // A long list's compare page holds its sortable table. Up to MAX_ON_PAGE bags its page 2 is plain cards for a
-        // page without scripts; past that each numbered page is a list of its own.
+        // A long list's compare page holds its sortable table, and each numbered page is a list of its own.
         ["backpacks.html", "backpacks/uhmwpe.html", "slings.html", "pouches.html"].includes(file) ||
           fallback?.[2] === "compare" ||
           (fallback !== null && numbered(fallback[1] ?? ""))
@@ -2056,7 +2026,7 @@ describe("staticSite", () => {
   it("sorts and marks converted single-weight rows (Tortuga Superlite Daily) accurately on built /backpacks markup", async () => {
     const { sources, generate } = await started();
     generate({ [sheet.fileName]: sheet, "assets/styles-AbCdEfGh.js": { type: "chunk", code: "" } });
-    // Past MAX_ON_PAGE bags the table has a page of its own.
+    // Past CARDS_IN_HTML bags the table has a page of its own.
     const html =
       ["backpacks.html", "backpacks/compare.html"]
         .map((file) => sources.get(file) ?? "")

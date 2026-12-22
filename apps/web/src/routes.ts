@@ -42,8 +42,8 @@ export const BACKPACKS_FILE = "backpacks.html";
 export const UHMWPE_PATH = "/backpacks/uhmwpe";
 export const UHMWPE_FILE = "backpacks/uhmwpe.html";
 
+/** The bags a page lists. A longer list has numbered pages (ADR-0056). */
 export const CARDS_IN_HTML = 20;
-export const MAX_ON_PAGE = 30;
 export type BackpackFallback = `page/${number}` | "compare";
 export const pageNumber = (fallback?: BackpackFallback): number =>
   fallback && fallback !== "compare" ? Number(fallback.slice(5)) : 1;
@@ -62,8 +62,6 @@ type AnyList = { group?: { path: string } | undefined; fabric?: FabricPage | und
 /** The address of a list's first page. */
 export const listPath = ({ group, fabric }: AnyList): string =>
   group?.path ?? (fabric ? `${BACKPACKS_PATH}/${fabric.id}` : BACKPACKS_PATH);
-/** The most bags a list shows without numbered pages. */
-export const singlePageMax = (list: AnyList): number => (list.group ? CARDS_IN_HTML : MAX_ON_PAGE);
 
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 

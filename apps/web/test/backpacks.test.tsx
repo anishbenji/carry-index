@@ -682,11 +682,6 @@ describe("what stops a backpack page from shipping", () => {
       /without scripts need page 2 and the comparison page/,
     );
   });
-
-  it("accepts 30 bags where a test raises the limit, and never 31", () => {
-    expect(() => checkBackpacksPage(30, "", { ...sized(1, 1), most: 30 })).not.toThrow();
-    expect(() => checkBackpacksPage(31, "", { ...sized(1, 1), most: 40 })).toThrow(/at most 30/);
-  });
 });
 
 it.each(["crossbody", "sling"])("omits Type and ignores %s when the alias has no live bags", (type) => {

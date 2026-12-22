@@ -4,7 +4,6 @@ import { CARDS_IN_HTML, laterFiles } from "../build/later-cards.ts";
 import { loadRenderer } from "../build/static-site.ts";
 import { initDirectory } from "../src/scripts/directory-dom.ts";
 import { WAIT_MS } from "../src/scripts/later-cards.ts";
-import { initListing } from "../src/scripts/listing-dom.ts";
 import { CATALOGUE } from "./fixtures.ts";
 import { largeDrawings, largeList } from "./large.ts";
 
@@ -88,7 +87,7 @@ const one = <T extends HTMLElement>(selector: string): T => {
 };
 const status = () => one("[data-count]").textContent;
 const shown = () => [...document.querySelectorAll(".cards > .card:not([hidden])")].map((el) => el.id.slice(19));
-const waiting = () => document.querySelectorAll(".cards > .card:not([data-model])").length;
+const turnTo = (n: number) => one(`[data-pages] a:nth-of-type(${n})`).click();
 const button = (name: string) =>
   [...document.querySelectorAll("button")].find(
     (el) => el.textContent === name && !el.hidden && !el.closest("[hidden]"),
@@ -122,77 +121,52 @@ const said = () => {
   return heard;
 };
 
-describe("the later cards of a large list", () => {
-  it("passes a later card’s pick to a table mounted after the cards arrive", async () => {
-    net.held.add("data");
-    start();
-    await settle();
-    pill("Nylon").click();
-    net.release();
-    await settle();
-    initListing(document);
-    const row = one("tr[data-model=synthetic-pack-22]");
-    expect(row.textContent).toContain("1 of 2 versions");
-    expect(row.children[3]?.textContent).toContain("920");
-    expect(row.children[3]?.textContent).not.toContain("925");
-  });
-
-  it("join the same list in its order once the first card's drawings are in, with no word to the reader", async () => {
+describe("the cards of a numbered list's other pages", () => {
+  it("come once the first card's drawings are in, with no word to the reader, and fill page 2", async () => {
     let drawn = () => {};
     HTMLImageElement.prototype.decode = () => new Promise<void>((resolve) => (drawn = resolve));
     start();
     const heard = said();
     await vi.advanceTimersByTimeAsync(100);
-    expect(net.asked).toEqual(["index"]);
+    expect(net.asked).toEqual([]);
     drawn();
     // drawn() only resolves the last decode promise; advance 5 s so the other hits the fallback timeout.
     await vi.advanceTimersByTimeAsync(5_000);
     await settle();
     expect(net.asked).toEqual(["index", "data"]);
-    expect(waiting()).toBe(0);
-    expect(shown()).toEqual(numbers(1, COUNT));
+    expect(heard).toEqual([]);
+    expect(button("Load 10 more cards")).toBeUndefined();
+    expect(shown()).toEqual(numbers(1, 20));
+    turnTo(2);
+    expect(shown()).toEqual(numbers(21, COUNT));
     expect([...one("#bag-synthetic-pack-30").querySelectorAll(".vlab")].map((el) => el.textContent)).toEqual([
       "Front",
       "Back",
       "¾",
     ]);
-    expect(heard).toEqual([]);
-    expect(button("Load 10 more cards")).toBeUndefined();
   });
 
   it("are counted by the filters as soon as the index is in, before their cards are", async () => {
     net.held.add("data");
     start();
     await settle();
-    expect(waiting()).toBe(10);
+    expect(net.asked).toEqual(["index", "data"]);
     expect(pill("Nylon").textContent).toBe("Nylon (10)");
   });
 
-  it("wait for the reader with data saver on, while the filters have every choice", async () => {
+  it("wait for the reader with data saver on", async () => {
     saveData = true;
     start();
     await settle();
-    expect(net.asked).toEqual(["index"]);
-    expect(pill("Nylon").textContent).toBe("Nylon (10)");
+    expect(net.asked).toEqual([]);
     button("Load 10 more cards")?.click();
     await settle();
-    expect(shown()).toEqual(numbers(1, COUNT));
-    expect(status()).toBe("30 backpacks");
-  });
-
-  it("are asked for again by the filters when what they read did not come", async () => {
-    saveData = true;
-    net.answer.index = "down";
-    start();
-    await settle();
-    expect(button("Nylon (10)")).toBeUndefined();
-    net.answer.index = "file";
-    for (const _ of ["close", "open"]) one("[data-facets-open]").click();
-    await settle();
     expect(pill("Nylon").textContent).toBe("Nylon (10)");
+    expect(shown()).toEqual(numbers(1, 20));
+    expect(status()).toBe("30 backpacks · Page 1 of 2");
   });
 
-  it("say at the button that they are loading, and that they did not come", async () => {
+  it("say at the button that they are loading, and in the status line that they did not come", async () => {
     saveData = true;
     net.answer.data = "down";
     net.held.add("data");
@@ -204,9 +178,11 @@ describe("the later cards of a large list", () => {
     net.release();
     await settle();
     net.answer.data = "file";
-    button("10 backpacks didn’t load. Try again")?.click();
+    expect(button("Loading…")).toBeUndefined();
+    expect(status()).toBe("10 backpacks didn’t load.");
+    button("Try again")?.click();
     await settle();
-    expect(waiting()).toBe(0);
+    expect(status()).toBe("30 backpacks · Page 1 of 2");
   });
 
   it("say nothing when the background download fails, and offer to load them", async () => {
@@ -217,28 +193,28 @@ describe("the later cards of a large list", () => {
     expect(heard).toEqual([]);
     expect(button("Try again")).toBeUndefined();
     expect(button("Load 10 more cards")).toBeDefined();
-    expect(one("#bag-synthetic-pack-21 h3 a").getAttribute("href")).toBe("/bags/synthetic-pack-21");
+    expect(one("[data-other] #bag-synthetic-pack-21 a").getAttribute("href")).toBe("/bags/synthetic-pack-21");
   });
 });
 
-describe("a choice made before the later cards are in", () => {
+describe("a choice made before the other pages' cards are in", () => {
   it("registers at once, says so, and draws the list and address once the cards are here", async () => {
     net.held.add("index");
     start();
     const heard = said();
     const before = shown();
-    sort("weight-desc");
     one("#cj-sort").focus();
+    sort("weight-desc");
     await settle();
-    expect(status()).toBe("Loading…");
+    expect(status()).toBe("Sorting…");
     expect(one<HTMLSelectElement>("#cj-sort").value).toBe("weight-desc");
     expect(shown()).toEqual(before);
     expect(location.search).toBe("");
     net.release();
     await settle();
-    expect(shown()).toEqual(numbers(1, COUNT).toReversed());
+    expect(shown()).toEqual(numbers(11, COUNT).toReversed());
     expect(location.search).toBe("?sort=weight-desc");
-    expect(heard).toEqual(["Loading…", "30 backpacks · Weight: heaviest first"]);
+    expect(heard).toEqual(["Sorting…", "30 backpacks · Weight: heaviest first · Page 1 of 2"]);
     expect(document.activeElement?.id).toBe("cj-sort");
   });
 
@@ -248,9 +224,10 @@ describe("a choice made before the later cards are in", () => {
     await settle();
     const replace = vi.spyOn(history, "replaceState");
     pill("Nylon").click();
-    expect(status()).toBe("Loading…");
+    expect(status()).toBe("Filtering…");
+    one("#cj-sort").focus();
     sort("weight-desc");
-    expect(status()).toBe("Loading…");
+    expect(status()).toBe("Sorting…");
     net.release();
     await settle();
     expect(shown()).toEqual(numbers(21, 30).toReversed());
@@ -259,19 +236,20 @@ describe("a choice made before the later cards are in", () => {
   });
 });
 
-describe("when the later cards cannot be had", () => {
+describe("when the other pages' cards cannot be had", () => {
   it.each([
     ["index", "down"],
-    ["data", 404],
+    ["data", "down"],
   ] as const)("keeps the list, puts the controls back and offers the choice again (%s: %s)", async (kind, answer) => {
     net.answer[kind] = answer;
     start();
     const heard = said();
     const before = shown();
+    one("#cj-sort").focus();
     sort("weight-desc");
     await settle();
     expect(status()).toBe("10 backpacks didn’t load.");
-    expect(heard).toEqual(["Loading…", "10 backpacks didn’t load."]);
+    expect(heard).toEqual(["Sorting…", "10 backpacks didn’t load."]);
     expect(shown()).toEqual(before);
     expect(location.search).toBe("");
     expect(one<HTMLSelectElement>("#cj-sort").value).toBe("weight-asc");
@@ -280,26 +258,41 @@ describe("when the later cards cannot be had", () => {
     button("Try again")?.click();
     expect(one<HTMLSelectElement>("#cj-sort").value).toBe("weight-desc");
     await settle();
-    expect(shown()).toEqual(numbers(1, COUNT).toReversed());
+    expect(shown()).toEqual(numbers(11, COUNT).toReversed());
     expect(button("Try again")).toBeUndefined();
     expect(document.activeElement).toBe(one("[data-facets-open]"));
   });
 
-  it("says so after ten seconds, and takes it back if they come late, with the list as it was", async () => {
+  it("offers to reload, at the address chosen, when a new build has replaced the data", async () => {
+    net.answer.data = 404;
+    const assign = vi.spyOn(location, "assign").mockImplementation(() => {});
+    start("/backpacks/page/2");
+    await settle();
+    one("#cj-sort").focus();
+    sort("weight-desc");
+    await settle();
+    button("Reload")?.click();
+    expect(assign.mock.calls).toEqual([["/backpacks?sort=weight-desc"]]);
+  });
+
+  it("says so after ten seconds, with the list as it was, and draws the choice at once if they came late", async () => {
     net.held.add("data");
     start();
     await settle();
+    one("#cj-sort").focus();
     sort("weight-desc");
     await vi.advanceTimersByTimeAsync(WAIT_MS - 1);
-    expect(status()).toBe("Loading…");
+    expect(status()).toBe("Sorting…");
     await vi.advanceTimersByTimeAsync(1);
     expect(status()).toBe("10 backpacks didn’t load.");
     net.release();
     await settle();
-    expect(waiting()).toBe(0);
     expect(net.asked).toEqual(["index", "data"]);
-    expect(shown()).toEqual(numbers(1, COUNT));
-    expect(status()).toBe("30 backpacks");
+    expect(shown()).toEqual(numbers(1, 20));
+    button("Try again")?.click();
+    await settle();
+    expect(net.asked).toEqual(["index", "data"]);
+    expect(shown()).toEqual(numbers(11, COUNT).toReversed());
     expect(button("Try again")).toBeUndefined();
   });
 });
@@ -334,13 +327,13 @@ it("restores a pending range on Back and keeps previews across numbered pages un
     expect(one<HTMLInputElement>("#bag-synthetic-pack-22 .bsw input:checked").value).toBe("2");
     const heavy = one<HTMLInputElement>('#bag-synthetic-pack-25 .bsw input[value="2"]');
     heavy.click();
-    one("[data-pages] a").click();
+    turnTo(1);
     expect(shown()).toEqual(numbers(1, 20));
-    one("[data-pages] a:nth-of-type(2)").click();
+    turnTo(2);
     expect(heavy.checked).toBe(true);
     to.value = "50";
     to.dispatchEvent(new Event("change"));
-    one("[data-pages] a:nth-of-type(2)").click();
+    turnTo(2);
     expect(heavy.checked).toBe(false);
     expect(one<HTMLInputElement>("#bag-synthetic-pack-22 .bsw input:checked").value).toBe("1");
   } finally {

@@ -11,11 +11,10 @@ import { chartLayout, chartSlotCss } from "../src/chart.ts";
 import { combinedListings, shortAddressRules, TYPE_SECTIONS } from "../src/directory.ts";
 import { DRAWING_BANDS, DRAWING_OVERRIDES, drawingScaleCss, drawingScales } from "../src/drawing-scale.ts";
 import type { renderBody } from "../src/render.tsx";
-import { MAX_ON_PAGE } from "../src/routes.ts";
 import { BOOT_SCRIPT_MAX_BYTES, bootScript, footerBootScript } from "../src/scripts/boot.ts";
 import { listingGeometryCss } from "./drawings.ts";
 import { fitAssets } from "./fit.ts";
-import { CARDS_IN_HTML, fabricLists, isBackpack, LATER_CSS, laterCss } from "./later-cards.ts";
+import { CARDS_IN_HTML, fabricLists, isBackpack, LATER_CSS } from "./later-cards.ts";
 import { loadSite } from "./load-site.ts";
 import { crawlerFiles, pageDates } from "./notes.ts";
 import { sharingCards, sharingImages } from "./sharing.ts";
@@ -310,22 +309,7 @@ export function staticSite(options: StaticSiteOptions): Plugin {
         if ((match[1] !== "combined" && !realPath.startsWith(`${scriptsDir}/`)) || !realPath.endsWith(".ts"))
           return null;
         this.addWatchFile(realPath);
-        const source = readFileSync(realPath, "utf8");
-        // A numbered directory never grows short cards in place. Retain both paths for mixed catalogues. A combined list
-        // has its own script, which never does.
-        if (
-          siteData &&
-          realPath.endsWith("/later-cards.ts") &&
-          siteData.pages.every(
-            ({ page }) =>
-              page.kind !== "backpacks" ||
-              page.group ||
-              page.models.length <= CARDS_IN_HTML ||
-              page.models.length > MAX_ON_PAGE,
-          )
-        )
-          return source.replace("const NUMBERED_ONLY: boolean = false", "const NUMBERED_ONLY = true");
-        return source;
+        return readFileSync(realPath, "utf8");
       },
     },
     async buildStart() {
@@ -590,7 +574,7 @@ export function staticSite(options: StaticSiteOptions): Plugin {
             // A fabric list drops versions, so a bag may be drawn there at a size, and with letters, no backpack has.
             [...onBackpacks, ...long],
             plotCss,
-            laterCss(onBackpacks.length),
+            onBackpacks.length > CARDS_IN_HTML ? LATER_CSS : "",
           );
       }
       const script = scriptFiles.get("weight-chart");

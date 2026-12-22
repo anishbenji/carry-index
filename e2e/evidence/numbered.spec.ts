@@ -17,7 +17,7 @@ test.beforeAll(() => {
 });
 test.afterAll(() => site.remove());
 
-for (const count of [31, 60, 61] as const) {
+for (const count of [21, 30, 60, 61] as const) {
   test(`${count} backpacks without scripts, both lists and every fragment`, once, async ({ page }) => {
     const built = count === 61 ? site : buildLargeSite(count);
     try {
@@ -137,7 +137,7 @@ test("data saver waits, sort then filter draws only matches", once, async ({ pag
       els.map((el) => Number(el.getAttribute("data-weight-max") ?? el.getAttribute("data-weight-g"))),
     );
   expect(weights.length).toBeGreaterThan(0);
-  expect(weights.length).toBeLessThanOrEqual(30);
+  expect(weights.length).toBeLessThanOrEqual(20);
   expect(weights).toEqual([...weights].sort((a, b) => b - a));
 });
 

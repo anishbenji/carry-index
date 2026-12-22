@@ -15,7 +15,7 @@ const [out = ""] = args;
 const catalogue = JSON.parse(readFileSync(out, "utf8")) as PublicCatalogue;
 const count = Number(process.env.LARGE_LIST_COUNT);
 const list = (process.env.LARGE_LIST ?? "backpacks") as LargeList;
-// Each count is a list size the evidence needs exactly (30 the most one page holds, 31 the fewest numbered pages), with
+// Each count is a list size the evidence needs exactly (21 the fewest numbered pages), with
 // at least one synthetic copy so the copied drawings are built too: a real catalogue that large leaves its last
 // backpacks out.
 const real = catalogue.models.filter(inList(list));

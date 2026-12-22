@@ -1617,13 +1617,17 @@ describe("assembleSite, the bag pages' sheet", () => {
       ...sheets,
       largeListCss: sheets.listingCss,
       pages: [
-        { file: "backpacks.html", title: "Backpacks", description: "Backpacks", page: backpacksPage },
+        ...([undefined, "page/2", "compare"] as const).map((fallback) => ({
+          file: fallback ? `backpacks/${fallback}.html` : "backpacks.html",
+          title: "Backpacks",
+          description: "Backpacks",
+          page: { ...backpacksPage, ...(fallback && { fallback }) },
+        })),
         ...pages.filter((p) => p.file !== "backpacks.html"),
       ],
       headers: HEADERS,
       directorySrc: "/assets/bags-abcdefgh.js",
       largeListSrc: "/assets/large-list-abcdefgh.js",
-      maxBackpacks: 30,
       renderBody: (page) => (page.kind === "backpacks" ? `<main>${renderReal(page)}</main>` : "<main></main>"),
     });
     const html = site.files.get("backpacks.html") ?? "";
@@ -1631,8 +1635,8 @@ describe("assembleSite, the bag pages' sheet", () => {
     const body = html.slice(html.indexOf("</style>") + 8);
     // Card 21 (the only card without a drawing) lives in later JSON data, not in the initial HTML body.
     expect(body).not.toContain('class="no-draw"');
-    const laterData = [...site.files.entries()].find(([f]) => f.startsWith("assets/later-data-"))?.[1] ?? "";
-    expect(laterData).toContain("no-draw");
+    const laterData = [...site.files].filter(([f]) => f.startsWith("assets/later-data-")).map(([, text]) => text);
+    expect(laterData.join("")).toContain("no-draw");
     expect(style).toMatch(/\.no-draw\s*\{/);
   });
 });

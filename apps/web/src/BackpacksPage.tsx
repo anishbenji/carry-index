@@ -1,6 +1,6 @@
 import type { PublicCatalogue, PublicModel } from "@cj/schema";
 import { For, Show } from "solid-js";
-import { Card, LaterCard } from "./Card.tsx";
+import { Card } from "./Card.tsx";
 import { FacetControls } from "./Controls.tsx";
 import { COMPARE_FABRICS_PATH, FABRICS_PATH } from "./content-routes.ts";
 import { makerLabels, TYPE_SECTIONS, volumePills } from "./directory.ts";
@@ -33,20 +33,11 @@ import {
   UhmwpeIntro,
 } from "./pages.tsx";
 import type { BackpackFallback, FabricPage } from "./routes.ts";
-import {
-  BACKPACKS_PATH,
-  bagPath,
-  CARDS_IN_HTML,
-  fabricTitle,
-  listPath,
-  pageNumber,
-  singlePageMax,
-  UHMWPE_PATH,
-} from "./routes.ts";
+import { BACKPACKS_PATH, bagPath, CARDS_IN_HTML, fabricTitle, listPath, pageNumber, UHMWPE_PATH } from "./routes.ts";
 import { sharedScale } from "./scripts/listing-rules.ts";
 import { listingRanks, listingStats, modelSummary, modelsByLightest } from "./view.ts";
 
-/** The bags whose cards the browser builds from data: those past the first `after`, in the files named `build`. */
+/** The bags on a list's other pages, whose cards the browser builds from the files named `build`; this one shows `after`. */
 export interface LaterBags {
   build: string;
   after: number;
@@ -95,7 +86,7 @@ export function BackpacksPage(props: {
   const ranks = props.group
     ? undefined
     : listingRanks(models, props.fabric ? `${props.fabric.name} backpack` : "backpack");
-  const numbered = models.length > singlePageMax(props) && props.fallback !== "compare";
+  const numbered = models.length > CARDS_IN_HTML && props.fallback !== "compare";
   const current = pageNumber(props.fallback);
   const start = numbered && props.later ? (current - 1) * CARDS_IN_HTML : 0;
   const inHtml = models.slice(start, props.later && start + props.later.after);
@@ -158,48 +149,18 @@ export function BackpacksPage(props: {
       </section>
     );
   };
-  if (props.fallback && !numbered) {
-    const second = props.fallback === "page/2";
+  if (props.fallback === "compare")
     return (
       <>
         <header class="hero bhero">
-          <h1 class="display">
-            {name} · {second ? "Page 2" : "Comparison"}
-          </h1>
+          <h1 class="display">{name} · Comparison</h1>
           <nav class="thin" aria-label={pagesLabel}>
-            <a href={base}>Page 1</a> ·{" "}
-            {second ? <a href={`${base}/compare`}>Full comparison table</a> : <a href={`${base}/page/2`}>Page 2</a>}
+            <a href={base}>Page 1</a> · <a href={`${base}/page/2`}>Page 2</a>
           </nav>
         </header>
-        {second ? (
-          <section id="packs" class="bpacks" aria-labelledby="packsH" data-list={base}>
-            <h2 class="display" id="packsH">
-              Specs and reviews
-            </h2>
-            {scaleNote(groups.slice(CARDS_IN_HTML))}
-            {/* biome-ignore lint/a11y/noRedundantRoles: Safari drops the list role when list-style is none. */}
-            <ol class="cards" role="list" start={CARDS_IN_HTML + 1} data-facet-list="backpacks">
-              <For each={models.slice(CARDS_IN_HTML)}>{card}</For>
-            </ol>
-            <h2 class="display">
-              <a href={base}>{name} on page 1</a>
-            </h2>
-            <ul>
-              <For each={models.slice(0, CARDS_IN_HTML)}>
-                {(model) => (
-                  <li id={`bag-${model.slug}`}>
-                    <a href={bagPath(model.slug)}>{model.name}</a>
-                  </li>
-                )}
-              </For>
-            </ul>
-          </section>
-        ) : (
-          comparison()
-        )}
+        {comparison()}
       </>
     );
-  }
   const stats = models.length > 0 ? listingStats(models) : undefined;
   const prices = models.flatMap((m) => m.builds.flatMap((b) => (b.listPrice ? dollarAmount(b.listPrice) : [])));
   const classes = BUILD_CLASSES.filter((c) => models.some((m) => m.buildClass === c));
@@ -318,7 +279,6 @@ export function BackpacksPage(props: {
           data-later={props.later?.build}
         >
           <For each={inHtml}>{card}</For>
-          <For each={numbered ? [] : models.slice(inHtml.length)}>{(model) => <LaterCard model={model} />}</For>
         </ol>
         <Show when={numbered && props.later}>
           <nav aria-label={pagesLabel} data-pages>
@@ -346,19 +306,6 @@ export function BackpacksPage(props: {
               )}
             </For>
           </ul>
-        </Show>
-        <Show when={!numbered && props.later}>
-          <noscript>
-            <nav class="thin" aria-label="Backpack pages">
-              <a href={`${base}/page/2`}>
-                Page 2 ·{" "}
-                {models.length === CARDS_IN_HTML + 1
-                  ? "1 more backpack"
-                  : `${models.length - CARDS_IN_HTML} more backpacks`}
-              </a>{" "}
-              · <a href={`${base}/compare`}>Full comparison table</a>
-            </nav>
-          </noscript>
         </Show>
       </section>
       <Show when={models.length > 0}>

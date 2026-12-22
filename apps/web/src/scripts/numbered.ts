@@ -1,6 +1,6 @@
 import type { CardNode } from "../../../../packages/deploy/src/card-tree.ts";
 import { checkCard } from "../../../../packages/deploy/src/card-tree.ts";
-import { CARDS_IN_HTML, MAX_ON_PAGE } from "../routes.ts";
+import { CARDS_IN_HTML } from "../routes.ts";
 import { buildCards } from "./card-tree.ts";
 import { COMBINED } from "./combined-off.ts";
 
@@ -102,11 +102,10 @@ export function numberedPages(doc: Document, list: HTMLElement) {
     draw<T extends { el: HTMLElement }>(rows: T[], rowOf: (el: HTMLElement) => T, matches: number[], query: string) {
       const { id, push, cleared } = pager.wanted;
       const index = matches.findIndex((i) => rows[i]?.el.id === id);
-      const pages =
-        matches.length > (COMBINED ? CARDS_IN_HTML : MAX_ON_PAGE) ? Math.ceil(matches.length / CARDS_IN_HTML) : 1;
-      const n = pages === 1 ? 1 : index >= 0 ? Math.floor(index / CARDS_IN_HTML) + 1 : Math.min(pages, pager.wanted.n);
+      const pages = Math.ceil(matches.length / CARDS_IN_HTML) || 1;
+      const n = index >= 0 ? Math.floor(index / CARDS_IN_HTML) + 1 : Math.min(pages, pager.wanted.n);
       const start = (n - 1) * CARDS_IN_HTML;
-      const visible = matches.slice(start, pages === 1 ? undefined : start + CARDS_IN_HTML);
+      const visible = matches.slice(start, start + CARDS_IN_HTML);
       const next: HTMLElement[] = [];
       for (const i of visible) {
         const row = rows[i];

@@ -24,13 +24,12 @@ import {
   listPath,
   NOT_FOUND_FILE,
   pageNumber,
-  singlePageMax,
   TYPE_GROUPS,
 } from "../src/routes.ts";
 import { listingRanks, modelsByLightest } from "../src/view.ts";
 import { checkBackpacksPage } from "./backpack-size.ts";
 import { cspPolicy, hasExternalScripts, inlineHashes, sha256, withCsp } from "./csp.ts";
-import { CARDS_IN_HTML, fabricLists, isBackpack, laterFiles, MAX_ON_PAGE } from "./later-cards.ts";
+import { CARDS_IN_HTML, fabricLists, isBackpack, laterFiles } from "./later-cards.ts";
 
 /**
  * N2 (ADR-0017): the whole site's CSS under 10 KB compressed, read as 10,000 bytes at the levels Cloudflare
@@ -615,8 +614,6 @@ export function assembleSite(options: {
   headers: string;
   /** `/bags`'s hashed script, in a template there for the controls to insert. */
   directorySrc?: string;
-  /** Isolated render tests may supply a limit without building the rest of the site. */
-  maxBackpacks?: number;
   /** The hashed script `/backpacks` takes in its place when some of its cards come from data (`large-list.ts`). */
   largeListSrc?: string;
   /** The same for a combined listing in numbered pages (`large-combined.ts`). */
@@ -756,22 +753,17 @@ export function assembleSite(options: {
       ...flags,
     ]);
   const homeCss = ofPage(options.homeCss ?? options.css);
-  // A large UHMWPE list still shares the sheet and may need an inline table.
-  const numbered = options.pages.find(
-    ({ file, page }) => file === BACKPACKS_FILE && page.kind === "backpacks" && page.models.length > MAX_ON_PAGE,
-  );
-  const numberedOnly =
-    numbered &&
-    options.largeListCss !== undefined &&
-    !options.pages.some(({ page }) => page.kind === "backpacks" && page.fabric && page.models.length > CARDS_IN_HTML);
   // Before pagination the renderer includes every card, including those later built from data.
   const wholeLists = new Map<PageSpec, string>();
-  if (numberedOnly) wholeLists.set(numbered, options.renderBody(numbered.page));
   for (const spec of options.pages) {
     const { page } = spec;
-    if (page.kind === "backpacks" && page.group && !page.fallback && page.models.length > CARDS_IN_HTML)
+    if (page.kind === "backpacks" && !page.fallback && page.models.length > CARDS_IN_HTML)
       wholeLists.set(spec, options.renderBody(page));
   }
+  // The long fabric lists share the backpacks page's sheet.
+  const largeLists = [...wholeLists]
+    .flatMap(([{ page }, html]) => (page.kind === "backpacks" && !page.group ? [html] : []))
+    .join("");
   const listingSheet = (source: string, mode: "full" | "numbered" | "compare", whole?: string) => {
     const classes = mode === "numbered" && whole ? classesUsed(whole) : undefined;
     const features = cardFlags().map(
@@ -806,11 +798,7 @@ export function assembleSite(options: {
   const largeListCss =
     options.largeListCss === undefined
       ? undefined
-      : listingSheet(
-          options.largeListCss,
-          numberedOnly ? "numbered" : "full",
-          numberedOnly ? wholeLists.get(numbered) : undefined,
-        );
+      : listingSheet(options.largeListCss, largeLists ? "numbered" : "full", largeLists);
   const combined = new Map<string, string>();
   for (const [file, css] of options.combinedCss ?? []) {
     const spec = options.pages.find((page) => page.file === file);
@@ -1017,7 +1005,7 @@ export function assembleSite(options: {
     let { html, css } = documentOf(body);
     if (spec.page.kind === "backpacks") {
       const offset = (pageNumber(spec.page.fallback) - 1) * CARDS_IN_HTML;
-      if (large && (!fallback || (fallback !== "compare" && spec.page.models.length > singlePageMax(spec.page)))) {
+      if (large && fallback !== "compare") {
         const later = laterFiles(body, offset, late);
         for (const [file, text] of later.files) files.set(file, text);
         body = options.renderBody({ ...spec.page, later: { build: later.build, after: CARDS_IN_HTML } }) + late;
@@ -1034,15 +1022,12 @@ export function assembleSite(options: {
         ),
       );
       let count = page.models.length;
-      if (complete && count > singlePageMax(page)) {
+      if (complete && large) {
         const expected = fallback === "compare" ? 0 : Math.min(count - offset, CARDS_IN_HTML);
         count = body.match(/<li class="card"/g)?.length ?? 0;
         if (count !== expected) throw new Error(`${spec.file}: expected ${expected} full cards, got ${count}`);
       }
-      checkBackpacksPage(count, html, {
-        file: spec.file,
-        most: options.maxBackpacks ?? (complete ? MAX_ON_PAGE : undefined),
-      });
+      checkBackpacksPage(count, html, { file: spec.file });
     }
     if (page.kind === "bags" && edgeBytes(html) > DIRECTORY_BRIEF_BYTES) {
       body = options.renderBody({ ...page, brief: true }) + late;
