@@ -490,7 +490,7 @@ test("on a phone a pinch stops at the chart's limits, and nothing jumps when the
         }),
       );
     });
-  /** Lifts the fingers and says how far that moved most marks: a few at one volume stand apart by their size. */
+  /** Lifts the fingers and says how far that moved any mark. */
   const jump = async () => {
     const before = await marks();
     await touch("touchEnd");
@@ -500,7 +500,7 @@ test("on a phone a pinch stops at the chart's limits, and nothing jumps when the
       const now = after[id];
       return now ? [Math.hypot(now[0] - x, now[1] - y)] : [];
     });
-    return moved.sort((a, b) => a - b)[Math.floor(moved.length / 2)] ?? Infinity;
+    return moved.length ? Math.max(...moved) : Infinity;
   };
 
   await test.step("pinched in, and moved, at the whole chart", async () => {
@@ -551,7 +551,13 @@ test("on a phone a pinch stops at the chart's limits, and nothing jumps when the
   });
 
   await test.step("pinched out past the closest zoom", async () => {
-    await pick.selectOption({ index: 5 });
+    await plot.getByRole("button", { name: "Reset zoom" }).tap();
+    await expect.poll(() => axes(svg)).toEqual(whole);
+    // The bag furthest from any other: those at one volume stand 12 px apart, which a pinch stretches until it ends.
+    const all = Object.entries(await marks());
+    const room = ([id, [x, y]]: [string, Place]) =>
+      Math.min(...all.flatMap(([other, [a, b]]) => (other === id ? [] : [Math.hypot(a - x, b - y)])));
+    await pick.selectOption(all.reduce((a, b) => (room(b) > room(a) ? b : a))[0]);
     await plot.getByRole("button", { name: "Zoom to these" }).tap();
     await axes(svg);
     const at = await svg.locator(".hot .build-dot").first().boundingBox();
