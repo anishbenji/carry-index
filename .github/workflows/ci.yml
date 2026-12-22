@@ -220,14 +220,14 @@ jobs:
       - name: Install Playwright Chromium
         if: steps.site-changes.outputs.needed != 'false'
         run: bun x playwright install chromium
-      # An even split by test count leaves the slow accessibility scans to the last shards. These weights, one per
-      # shard, are each shard's share of the tests for about equal time (medians of six runs, December 2026). They
-      # only move the cut points: every test still runs in exactly one shard.
+      # An even split by test count leaves the first shard the slow tests that walk every bag. These weights, one per
+      # shard, are each shard's share of the tests for about equal time (two runs, 22 December 2026). They only move
+      # the cut points: every test still runs in exactly one shard.
       - name: End-to-end tests (one shard)
         if: steps.site-changes.outputs.needed != 'false'
         env:
           SHARD: ${{ matrix.shard }}
-          PWTEST_SHARD_WEIGHTS: "160:168:141:135:89"
+          PWTEST_SHARD_WEIGHTS: "159:184:215:249:301"
         run: bun run test:e2e --shard="$SHARD"
 
   lighthouse:
