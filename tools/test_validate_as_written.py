@@ -62,6 +62,10 @@ CASES = [
     ('dims', '13W x 20.5H x 7.9D" / 33W x 52H x 20D cm', inches(20.5, 13, 7.9), PASS),
     ('dims', 'Height 19.25" (49 cm), Width 12.75" (32 cm), Depth 8" (20 cm)', inches(19.25, 12.75, 8), PASS),
     ('dims', 'Height 19.25" (49 cm), Width 12.75" (32 cm), Depth 8" (20 cm)', inches(19.2, 12.75, 8), SLIP),
+    # Fewer figures read than we store: the text says it another way, so it is not compared.
+    ('dims', 'H: 50 x W: 30 x D: 20 cm', cm(50, 30, 20), UNREAD),
+    ('dims', '45cm x 27.5cm x 16cm (fits 16" laptop)', inches(17.7, 10.8, 6.3), UNREAD),
+    ('dims', '30 x 30 x 15 cm', cm(30, 30, 15), PASS),
     ('dims', '18 1/2" x 11" x 7"', inches(18.5, 11, 7), UNREAD),
     ('dims', '52 x 31 x 22.5 in the UK specs', inches(20.5, 12.2, 8.9), UNREAD),
     ('dims', '"50 x 30 x 20" cm', inches(19.7, 11.8, 7.9), UNREAD),

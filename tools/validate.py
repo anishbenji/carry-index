@@ -164,8 +164,9 @@ def check_as_written(variant, where, errors):
             ours = printed_figures(entry.get('shown', f'{entry["lb"]} lb'), units)
         else:
             ours = entry.get('cm') or entry.get('in') or [entry.get('g', variant.get('volume_l'))]
-        counts[not printed] += 1
-        if printed and (not ours or not set(ours) <= printed):
+        readable = bool(printed) and len(printed) >= len(set(ours))
+        counts[not readable] += 1
+        if readable and (not ours or not set(ours) <= printed):
             errors.append(f'{where}: {system} {field} {sorted(ours)} is not in the maker\'s text: {sorted(printed)}')
     return counts
 
