@@ -12,7 +12,7 @@ function segments(box: HTMLElement, values: number[]) {
 }
 
 export function cardFit(doc: Document) {
-  const asset = summaryAsset;
+  const asset = summaryAsset(doc);
   if (!asset) return;
   const updates: (() => void)[] = [];
   addEventListener("pageshow", () => {

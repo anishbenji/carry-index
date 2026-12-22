@@ -1,4 +1,5 @@
 // @vitest-environment node
+import { createHash } from "node:crypto";
 import { mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -98,6 +99,21 @@ it("keeps both airline downloads and all four parts of the bag stylesheet within
     expect(compressed(summary)[encoding]).toBeLessThanOrEqual(3000);
     expect(compressed(rules)[encoding]).toBeLessThanOrEqual(17000);
   }
+});
+
+// A new bag changes the summary. A script that named it would change too, and every reader would download it again.
+it("names the airline summary and its digest on the pages that read it, not in a script", () => {
+  const [file = ""] = readdirSync(join(outDir, "assets")).filter((name) => name.startsWith("summary-"));
+  const digest = createHash("sha256")
+    .update(readFileSync(join(outDir, "assets", file)))
+    .digest("base64");
+  const [bag = ""] = readdirSync(join(outDir, "bags")).filter((name) => name.endsWith(".html"));
+  for (const page of [join("bags", bag), "backpacks.html"])
+    expect(readFileSync(join(outDir, page), "utf8")).toContain(
+      `data-summary="/assets/${file}" data-sri="sha256-${digest}"`,
+    );
+  for (const script of readdirSync(join(outDir, "assets")).filter((name) => name.endsWith(".js")))
+    expect(readFileSync(join(outDir, "assets", script), "utf8")).not.toContain(file);
 });
 
 // The build stops when a whole sheet is over the limit, so building is the check on the sheets as they are measured there.

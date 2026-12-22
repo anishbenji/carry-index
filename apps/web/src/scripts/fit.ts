@@ -49,9 +49,11 @@ export function unpack({ rows, bags, ...rest }: Packed): Rules {
 
 export { add };
 
-declare const __FIT_ASSET__: VerifiedAsset;
-// Unbundled renderers have no generated asset.
-export const summaryAsset = typeof __FIT_ASSET__ === "undefined" ? undefined : __FIT_ASSET__;
+/** The page names the summary, so that a new bag, which changes the file, leaves the scripts readers hold as they are. */
+export function summaryAsset(doc: Document): VerifiedAsset | undefined {
+  const { summary: url, sri: integrity } = doc.querySelector("main")?.dataset ?? {};
+  return url && integrity ? { url, integrity } : undefined;
+}
 
 export function fitRows<T>(
   el: HTMLElement,
@@ -138,7 +140,7 @@ export function initFit(): () => void {
     if (busy) return;
     busy = true;
     try {
-      summary ??= load(__FIT_ASSET__);
+      summary ??= load(summaryAsset(document) as VerifiedAsset);
       const { css, words, models, rules } = await summary;
       const draw = (counts: number[][]) => {
         repaint = bars(el, counts, words);
