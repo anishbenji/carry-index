@@ -243,7 +243,7 @@ describe("the chart's key and notes", () => {
   });
 
   it("explain a split mark on every list whose chart has one, and only there", async () => {
-    const split = "A split mark shows two fabrics.";
+    const split = "A split mark shows more than one fabric.";
     const legends = async (...builds: [PublicBuild, ...PublicBuild[]]) => {
       const seen: Record<string, boolean> = {};
       const packs = [bag("one", ...builds)];
