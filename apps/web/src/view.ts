@@ -100,14 +100,14 @@ export function modelSummary(model: PublicModel): BagSummary {
   return summary;
 }
 
-export function modelsByLightest(models: readonly PublicModel[]): PublicModel[] {
+/** Bags of one weight go by name, or with `keepTies` stay in the order given. */
+export function modelsByLightest(models: readonly PublicModel[], keepTies = false): PublicModel[] {
   return models
     .filter((model) => model.builds.length > 0)
     .sort(
       (a, b) =>
         modelSummary(a).weight[0].value - modelSummary(b).weight[0].value ||
-        byCodeUnit(a.name, b.name) ||
-        byCodeUnit(a.slug, b.slug),
+        (keepTies ? 0 : byCodeUnit(a.name, b.name) || byCodeUnit(a.slug, b.slug)),
     );
 }
 

@@ -74,7 +74,7 @@ export function BackpacksPage(props: {
   fallback?: BackpackFallback;
   group?: import("./directory.ts").CombinedListing;
 }) {
-  const models = modelsByLightest(props.models);
+  const models = modelsByLightest(props.models, props.fabric !== undefined);
   const types = props.group?.types
     .filter((type) => models.some((m) => m.category === type))
     .map((value) => ({ value, label: TYPE_SECTIONS[value].name }));

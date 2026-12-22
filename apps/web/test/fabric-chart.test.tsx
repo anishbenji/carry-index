@@ -121,6 +121,13 @@ describe("a fabric page's bag whose lightest and cheapest version is in another 
     dispose();
   });
 
+  it("stands among bags of its weight where the full list has it, as under the filter", async () => {
+    const birch = bag("birch", version("Plain", "nylon", 500, 100), version("Ultra", "uhmwpe", 700, 300));
+    const { dispose } = await fabricPage([bag("alder", version("Only", "uhmwpe", 700, 200)), birch]);
+    expect([...document.querySelectorAll("#packs .card")].map((card) => card.id)).toEqual(["bag-birch", "bag-alder"]);
+    dispose();
+  });
+
   it("names the version in the chart where the page lists one of several", async () => {
     const { dispose, points } = await fabricPage([bag("mixed", ...(mixed.builds.slice(0, 2) as [PublicBuild]))]);
     expect(points.mixed).toEqual([[700, "Ultra"]]);

@@ -1,7 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
-import { exportedModels } from "./drawing-catalogue.ts";
 import { cardPages, gotoReady, listCount, watch } from "./ready.ts";
 
 /** Each fabric's page, written out: its address, the filter link it answers for, and its heading. */
@@ -31,7 +30,7 @@ const status = (page: Page) => page.locator("[data-count]");
 /** What the list open in `page` shows on all of its pages, turning each in place. */
 async function everyPage(page: Page, count: number) {
   const all = await shown(page);
-  for (let n = 2; all.length < count; n++) {
+  for (let n = 2; n <= Math.ceil(count / 20); n++) {
     await page.locator("[data-pages]").getByText(`Page ${n}`, { exact: true }).click();
     await expect(page).toHaveURL(new RegExp(`/page/${n}(?:\\?|$)`));
     await expect.poll(async () => (await shown(page))[0]?.[0]).not.toBe(all.at(-20)?.[0]);
@@ -60,34 +59,22 @@ test("each fabric page lists what its filter link shows, with and without script
   const noScripts = await browser.newContext({ baseURL: baseURL ?? "", javaScriptEnabled: false });
   const plain = await noScripts.newPage();
   for (const [path, fabric] of PAGES) {
-    const lightest = new Map(
-      exportedModels().map(({ slug, builds }) => [
-        `bag-${slug}`,
-        Math.min(...builds.filter((build) => build.fabric === fabric).map((build) => build.weightGrams)),
-      ]),
-    );
-    // Bags of one weight stand in name order on a fabric page and in the full list's order under a filter.
-    const facts = (cards: Awaited<ReturnType<typeof shown>>) => ({
-      weights: cards.map(([id]) => lightest.get(id ?? "")),
-      cards: new Map(cards.map(([id, ...versions]) => [id, versions])),
-    });
     const count = await listCount(page.request, path);
     await page.goto(`/backpacks?fabric=${fabric}`);
     await expect(status(page), path).toHaveText(new RegExp(`^${count} of `));
     const filtered = await everyPage(page, count);
     expect(filtered, path).toHaveLength(count);
-    expect(facts(filtered).weights, path).toEqual(facts(filtered).weights.toSorted((a = 0, b = 0) => a - b));
 
     await gotoReady(page, path);
     await expect(page.locator("[data-facets][data-ready]")).toBeVisible();
-    expect(facts(await everyPage(page, count)), path).toEqual(facts(filtered));
+    expect(await everyPage(page, count), path).toEqual(filtered);
 
     const parts = [];
     for (const part of await cardPages(page.request, path)) {
       await plain.goto(part);
       parts.push(...(await shown(plain)));
     }
-    expect(facts(parts), `${path} without scripts`).toEqual(facts(filtered));
+    expect(parts, `${path} without scripts`).toEqual(filtered);
   }
   await noScripts.close();
 });
