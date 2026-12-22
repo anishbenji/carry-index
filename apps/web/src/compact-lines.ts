@@ -21,4 +21,5 @@ export const COMPACT_LINES: readonly (readonly [gramsPerLitre: number | null, li
   [25, 20],
   [20, null],
   [15, 30],
+  [10, 45],
 ];

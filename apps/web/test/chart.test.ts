@@ -1345,6 +1345,19 @@ describe("chartGeometry, lines past the listed ones", () => {
     ]);
   });
 
+  it("draws a line lighter than a 13.8 g/L sling in both units", () => {
+    const g = chartGeometry(
+      [
+        { x: 10, y: 138 },
+        { x: 5, y: 300 },
+      ],
+      undefined,
+      "compact",
+    );
+    expect(ratesOf(g, "metric")).toEqual([70, 50, 35, 25, 20, 15, 10]);
+    expect(ratesOf(g, "imperial")).toEqual([7, 10, 15, 20, 30, 45]);
+  });
+
   it("starts at zero for a small, light pouch and takes its lines from the same list as the slings", () => {
     // Volume and weight of the smallest, densest pouch and the largest one, then a pouch light enough to pass 0 g.
     const pouches = [
