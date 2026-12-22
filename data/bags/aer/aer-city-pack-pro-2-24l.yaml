@@ -1039,7 +1039,7 @@ computed:
   rule: Weight against the other builds of the same bag, from their records.
   state: Built. Weight against the 1680D CORDURA build, from the two records (tools/summary_lines.py).
 legacy:
-  verdict: Costs $156 less than the Evergoods and does most of the same job.
+  verdict: Costs $156 less than the EVERGOODS and does most of the same job.
   price_note: 'aersf.com · sold out · 20 L: $249'
   avail: Regular line · sold out
   origin: USA
@@ -1164,7 +1164,7 @@ legacy:
     - nomads-nation-evergoods-ctb26-review
     evidence:
       status: not_found
-      note: No source found for stiff handles or a plastic insert. Stranded Variable calls the handles plush, Pack Hacker cushioned. Nomads Nation says this of the Evergoods CTB26 side handle instead.
+      note: No source found for stiff handles or a plastic insert. Stranded Variable calls the handles plush, Pack Hacker cushioned. Nomads Nation says this of the EVERGOODS CTB26 side handle instead.
       checked: '2026-11-13'
       method: Search subagent, page opened through WebFetch on 13 Nov 2026
     source_notes:
@@ -1175,7 +1175,7 @@ legacy:
     - source: nomads-nation-evergoods-ctb26-review
       about: 420D nylon build, not ULTRA (updated 2026-11-09); affiliate site whose author promotes his own bag brand
     outcome:
-    - 'cpp2-con-2: dropped. Not found. Reviews call the handles plush and cushioned; the stiff-handle remark is from a review of the Evergoods CTB26.'
+    - 'cpp2-con-2: dropped. Not found. Reviews call the handles plush and cushioned; the stiff-handle remark is from a review of the EVERGOODS CTB26.'
   - id: cpp2-con-3
     kind: con
     text: Crinkly Ultra texture reads casual, not corporate
