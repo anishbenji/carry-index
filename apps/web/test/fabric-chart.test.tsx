@@ -94,6 +94,13 @@ it("links the page of each fabric its bags are in from the top of the backpacks 
   dispose();
 });
 
+it("links the page of a fabric that a bag has only as its other fabric", () => {
+  const both = bag("both", { ...version("Only", "uhmwpe", 800, 200), alsoFabrics: ["nylon"] });
+  const dispose = render(() => <BackpacksPage models={[both]} drawings={{}} />, document.body);
+  expect(words(document.querySelector(".bhero .thin"))).toMatch(/ See UHMWPE and nylon backpacks\.$/);
+  dispose();
+});
+
 describe("a fabric page's bag whose lightest and cheapest version is in another fabric", () => {
   const mixed = bag(
     "mixed",
