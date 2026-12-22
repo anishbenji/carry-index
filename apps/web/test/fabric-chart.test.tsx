@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { fabricLists } from "../build/later-cards.ts";
 import { weightAssets } from "../build/weight-chart.ts";
 import { BackpacksPage } from "../src/BackpacksPage.tsx";
-import { filterModels } from "../src/directory.ts";
+import { combinedListings, filterModels } from "../src/directory.ts";
 import { FABRIC_PAGES } from "../src/routes.ts";
 import { CATALOGUE } from "./fixtures.ts";
 
@@ -230,6 +230,27 @@ describe("the chart's key and notes", () => {
       "● Structured ○ Packable. The largest mark shows the lightest version. Bars join the lightest and heaviest versions. Marks at the same volume can shift up to 0.4 L either way.",
     );
     dispose();
+  });
+
+  it("explain a split mark on a slings chart that has one, and only there", async () => {
+    const legend = async (...builds: [PublicBuild, ...PublicBuild[]]) => {
+      const models = [{ ...bag("one", ...builds), category: "sling" as const }];
+      const group = combinedListings(models).find(({ path }) => path === "/slings");
+      if (!group) throw new Error("no slings list");
+      const { frame } = await weightAssets(models, "slings");
+      const plot = { ...frame, script: "/assets/weight-chart-12345678.js" };
+      const dispose = render(
+        () => <BackpacksPage models={models} drawings={{}} group={group} plot={plot} />,
+        document.body,
+      );
+      const text = key();
+      dispose();
+      return text;
+    };
+    const split = "A split mark shows two fabrics.";
+    expect(await legend({ ...version("Only", "polyester", 800, 200), alsoFabrics: ["nylon"] })).toContain(split);
+    expect(await legend(version("A", "nylon", 800, 200), version("B", "x-pac", 800, 200))).toContain(split);
+    expect(await legend(version("A", "nylon", 800, 200), version("B", "x-pac", 900, 200))).not.toContain(split);
   });
 
   it("name the fabrics on a list of several", async () => {
