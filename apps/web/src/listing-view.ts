@@ -417,6 +417,25 @@ export function fabricListPath(id: string): string {
   return `${BAGS_PATH}?fabric=${id}`;
 }
 
+/** A list of more bags than this names, beside each fabric, only its own page's bags and links to the rest. */
+export const MOST_NAMED = 60;
+
+/** The bags on this page that use a fabric, and how many more the list has, which its fabric filter shows. */
+export function pageFabricUsage(
+  models: readonly PublicModel[],
+  here: readonly PublicModel[],
+  card: (typeof FAMILIES)[number],
+  path: string,
+) {
+  const shown = fabricModels(here, card.styles, card.families);
+  return {
+    used: makerNames(shown),
+    more: fabricModels(models, card.styles, card.families).length - shown.length,
+    // The house-fabric note's card counts one of its fabrics, which has a filter of its own.
+    list: `${path}?fabric=${card.id === "uhmwpe" ? "axodyne" : card.id}`,
+  };
+}
+
 export function fabricCardUsage(
   models: readonly PublicModel[],
   card: (typeof FAMILIES)[number],

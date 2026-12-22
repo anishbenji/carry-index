@@ -10,6 +10,7 @@ import { listingStylesheet, maxBuilds } from "../src/build-switch.ts";
 import { chartLayout, chartSlotCss } from "../src/chart.ts";
 import { combinedListings, shortAddressRules, TYPE_SECTIONS } from "../src/directory.ts";
 import { DRAWING_BANDS, DRAWING_OVERRIDES, drawingScaleCss, drawingScales } from "../src/drawing-scale.ts";
+import { LINKED_BAGS } from "../src/linked-bags.ts";
 import type { renderBody } from "../src/render.tsx";
 import { BOOT_SCRIPT_MAX_BYTES, bootScript, footerBootScript } from "../src/scripts/boot.ts";
 import { listingGeometryCss } from "./drawings.ts";
@@ -269,7 +270,10 @@ export function staticSite(options: StaticSiteOptions): Plugin {
       order: "pre",
       handler(source, importer) {
         // A second dynamic importer would otherwise turn the pass-through into a shared request.
-        if (source === "\0vite/preload-helper.js" && importer?.endsWith("?entry=bag")) return "\0cj-bag-preload";
+        if (source === "\0vite/preload-helper.js") {
+          const tag = /\?entry=(bag|large|combined)$/.exec(importer ?? "")?.[1];
+          return tag ? `\0cj-${tag}-preload` : null;
+        }
         if (!importer || !source.startsWith(".")) return null;
         const match = ENTRY_QUERY.exec(importer);
         const importerPath = match ? importer.slice(0, match.index) : importer;
@@ -302,7 +306,8 @@ export function staticSite(options: StaticSiteOptions): Plugin {
         // The build sets `modulePreload: false` and the lazy listing island has no CSS deps, so Vite's ~750 B preload
         // helper is dead weight; replacing it with a pass-through (pinned to the verified Vite version) lets Rolldown
         // inline raw `import("./listing-*.js")`.
-        if (id === "\0vite/preload-helper.js" || id === "\0cj-bag-preload") return preloadHelperOverride(viteVersion);
+        if (id === "\0vite/preload-helper.js" || /^\0cj-(?:bag|large|combined)-preload$/.test(id))
+          return preloadHelperOverride(viteVersion);
         const match = ENTRY_QUERY.exec(id);
         if (!match) return null;
         const realPath = id.slice(0, match.index);
@@ -416,7 +421,7 @@ export function staticSite(options: StaticSiteOptions): Plugin {
         allowed.add("airlines");
         allowed.add("listing-controls");
       }
-      if (allowed.has("bags")) allowed.add("large-list").add("large-combined");
+      if (allowed.has("bags")) allowed.add("large-list").add("large-combined").add("list-data");
       if (plots.size) allowed.add("weight-chart");
       const keptScripts = new Map<string, number>();
       const scriptFiles = new Map<string, string>();
@@ -593,7 +598,11 @@ export function staticSite(options: StaticSiteOptions): Plugin {
         combinedCss,
         pages,
         ...(sharing ? { images: sharing.images } : {}),
-        renderBody: (page) => renderPage(page, journal.posts[0], sections, fit?.summary),
+        renderBody: (page) => {
+          const body = renderPage(page, journal.posts[0], sections, fit?.summary);
+          return fit ? fit.place(body) : body;
+        },
+        linked: new Set(LINKED_BAGS),
         css,
         ...(homeSheet?.type === "asset" ? { homeCss: text(homeSheet.source) } : {}),
         ...(listingCss === undefined ? {} : { listingCss }),

@@ -1,6 +1,8 @@
 /**
- * The bags on a numbered list's other pages: what the filters read, then each card's tree, kept until the card is
- * first shown.
+ * A numbered list's data: one index for the whole list, and one file per card, fetched when a page or a result first
+ * shows that card. A page's own cost stays the same however many bags the list has, and a new bag leaves every other
+ * card's file as it was. An index small enough to go unnoticed (`data-near`, set by the build) comes in the background;
+ * a larger one when the reader turns to the filters or the page links.
  */
 import { numberedPages } from "./numbered.ts";
 
@@ -13,24 +15,33 @@ export type LaterRow = readonly [
 
 export interface LaterCards {
   pages: NonNullable<ReturnType<typeof numberedPages>>;
+  /** The page names files of a build the site no longer has. */
   readonly stale: boolean;
-  /** How many bags are still without their card. */
+  /** How many of the first cards of what the controls ask for are still to come. */
   readonly waiting: number;
-  /** Starts the background download; with data saver on, only offers the cards. */
+  /** Listens for the reader turning to the filters or the page links, and gets a small index in the background. */
   start(on: {
-    /** The bags still to come, once the filters can count them. */
-    index: (entries: HTMLElement[], rows: readonly LaterRow[]) => void;
-    /** The reader pressed the load button. */
-    press: () => void;
+    /** The bags on other pages, once the filters can count them. */
+    index: (entries: HTMLElement[], rows: readonly LaterRow[], makers: string[]) => void;
+    /** The bags page `n`, or the page asked for, shows of the choices now in the controls. */
+    wanted: (n?: number) => HTMLElement[];
   }): void;
-  /** Whether every card is here, once they are or it is clear that they are not coming soon. */
+  /** Gets what the filters read, unless it is here or on its way. */
+  count(): void;
+  /** Whether the first cards are here, once they are or it is clear that they are not coming soon. */
   need(): Promise<boolean>;
+  /** Gets the cards the list now only keeps room for, if any. */
+  rest(): Promise<void> | undefined;
+  /** Fetches the first cards of a choice about to be made. */
+  peek(which: () => HTMLElement[]): void;
 }
 
 /** How long a reader waits for the data before the page says so. The download itself carries on. */
 export const WAIT_MS = 10_000;
-/** A drawing that stalls must not hold the data back for longer than this, as it does not hold the drawings. */
-const DRAWINGS_MS = 5_000;
+/** A result shows once this many of its cards are here. The rest, below the screen, follow into the room kept for them. */
+const FIRST = 4;
+/** With this many cards or fewer still to come, opening the filters fetches them all, so a choice shows at once. */
+const FEW = 60;
 
 const pause = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
@@ -47,100 +58,53 @@ export function controlButton(doc: Document, text: string): { bar: HTMLSpanEleme
 
 export function laterCards(doc: Document): LaterCards | undefined {
   const list = doc.querySelector<HTMLElement>("[data-later]");
-  const view = doc.defaultView;
   const build = list?.dataset.later;
-  if (!list || !view || !build) return undefined;
+  if (!list || !build) return undefined;
   const pages = numberedPages(doc, list);
   if (!pages) return undefined;
-  const { entries } = pages;
+  const coming = new Map<HTMLElement, Promise<void>>();
+  const { connection } = navigator as Navigator & { connection?: { saveData?: boolean } };
+  const saving = connection?.saveData;
   let stale = false;
-  const root = doc.documentElement;
-  let on: Parameters<LaterCards["start"]>[0] | undefined;
-  let waiting = entries.length;
-
-  const read = async <T>(kind: "index" | "data"): Promise<T> => {
-    const response = await fetch(`/assets/later-${kind}-${build}.json`, { priority: "low" });
-    const file = response.ok ? ((await response.json()) as { build?: string }) : undefined;
-    if (file?.build !== build) {
-      stale = response.ok || response.status === 404 || response.status === 410;
-      throw new Error(`no later ${kind}`);
-    }
-    return file as T;
+  let on: Parameters<LaterCards["start"]>[0];
+  const read = async (name: string, priority?: RequestPriority) => {
+    const response = await fetch(`/assets/${name}.json`, priority && { priority });
+    stale ||= response.status === 404;
+    if (!response.ok) throw new Error(name);
+    return response.json();
   };
-
-  /** Runs `change` with the section the reader is looking at held still, also while the browser settles card heights. */
-  const still = (change: () => void): void => {
-    const top = (el: Element) => el.getBoundingClientRect().top;
-    const below = [...doc.querySelectorAll<HTMLElement>("#packs ~ section")];
-    const near =
-      // The first whose heading is on screen.
-      below.find(
-        (el) => (el.querySelector("h2") ?? el).getBoundingClientRect().bottom > 0 && top(el) < view.innerHeight,
-      ) ?? below.findLast((el) => top(el) < 0);
-    const spot = (): number | undefined => near && top(near);
-    const before = spot();
-    change();
-    const off = (): number => (before === undefined ? 0 : (spot() ?? before) - before);
-    let frames = 12;
-    let y = view.scrollY;
-    const keep = (): void => {
-      // The reader has scrolled: the page is theirs again.
-      if (Math.abs(view.scrollY - y) > 1 && Math.abs(off()) > 1 && frames < 12) return;
-      const by = off();
-      if (Math.abs(by) >= 1) view.scrollBy({ top: by, behavior: "instant" });
-      y = view.scrollY;
-      if (--frames) view.requestAnimationFrame(keep);
-    };
-    keep();
-  };
-
-  const { bar: controls, button } = controlButton(doc, `Load ${waiting} more cards`);
-  button.dataset.laterLoad = "";
-  // A hidden `.controls` keeps its room, so what is hidden is the paragraph around it.
-  const offer = doc.createElement("p");
-  offer.hidden = true;
-  offer.append(controls);
-
-  const fill = ({ cards }: { cards: readonly unknown[] }): void => {
-    pages.read(cards);
-    if (doc.activeElement === button) doc.querySelector<HTMLElement>("[data-facets-open]")?.focus();
-    waiting = 0;
-    offer.hidden = true;
-  };
-
-  const offerLoad = (): void => {
-    if (!offer.hidden) return;
-    still(() => {
-      offer.hidden = false;
-    });
-  };
-
-  let counted: Promise<void> | undefined;
-  const index = (): Promise<void> => {
-    counted ??= read<{ rows: readonly LaterRow[] }>("index")
-      .then(({ rows }) => {
-        if (rows.length !== entries.length || rows.some(([slug], i) => entries[i]?.id !== `bag-${slug}`))
-          throw new Error("unexpected backpack index");
-        on?.index(entries, rows);
+  let index: Promise<void> | undefined;
+  const load = (priority?: RequestPriority): Promise<void> => {
+    index ??= Promise.all([read(`list-${build}`, priority), import("./list-data.ts")])
+      .then(([data, { openList }]) => {
+        pages.data = openList(doc, list, data);
+        const { entries, rows } = pages.data;
+        on.index(entries, rows, data.a);
       })
       .catch((error) => {
-        counted = undefined;
+        index = undefined;
         throw error;
       });
-    return counted;
+    return index;
   };
-  let all: Promise<void> | undefined;
-  const load = (): Promise<void> => {
-    all ??= index()
-      .then(() => read<{ cards: readonly unknown[] }>("data"))
-      .then(fill)
-      .catch((error) => {
-        all = undefined;
-        offerLoad();
-        throw error;
-      });
-    return all;
+  const card = (el: HTMLElement, priority?: RequestPriority): Promise<void> => {
+    let wait = coming.get(el);
+    if (!wait) {
+      wait = read(pages.data?.file(el) ?? "", priority)
+        .then((tree) => pages.data?.read(el, tree))
+        .finally(() => coming.delete(el));
+      coming.set(el, wait);
+    }
+    return wait;
   };
+  const lacking = (els: HTMLElement[]) => els.filter((el) => pages.data?.lacks(el));
+  const get = (els: HTMLElement[], priority?: RequestPriority) =>
+    Promise.all(lacking(els).map((el) => card(el, priority)));
+  /** Gets the index, then the cards `which` names, before the reader needs them. */
+  const ahead = (which?: () => HTMLElement[]) =>
+    void load()
+      .then(() => (which && !saving ? get(which(), "low") : []))
+      .catch(() => {});
 
   return {
     pages,
@@ -148,41 +112,51 @@ export function laterCards(doc: Document): LaterCards | undefined {
       return stale;
     },
     get waiting() {
-      return waiting;
+      return pages.data ? lacking(on.wanted().slice(0, FIRST)).length : 1;
     },
     start(handlers) {
       on = handlers;
-      list.after(offer);
-      button.addEventListener("click", handlers.press);
-      void (async () => {
-        // The controls first bring a returning reader back to their place, before any card changes.
-        for (let frames = 60; frames > 0 && root.dataset.js?.includes("#place;"); frames--)
-          await new Promise((resolve) => view.requestAnimationFrame(resolve));
-        const { connection } = view.navigator as Navigator & { connection?: { saveData?: boolean } };
-        if (connection?.saveData) {
-          offerLoad();
-          return;
-        }
-        // The bag the address names is on another page, so its card cannot wait for this page's drawings.
-        if (!entries.some(({ id }) => id === view.location.hash.slice(1))) {
-          const drawings = [...list.querySelectorAll<HTMLImageElement>(".card:first-child img")];
-          await Promise.race([pause(DRAWINGS_MS), Promise.all(drawings.map((img) => img.decode().catch(() => {})))]);
-        }
-        await load().catch(() => {});
-      })();
+      for (const type of ["pointerover", "focusin", "touchstart"] as const)
+        list.parentElement?.addEventListener(
+          type,
+          ({ target }) => {
+            const n = pages.of(target);
+            if (n) ahead(() => on.wanted(n));
+            else if ((target as Element).closest("[data-facets]")) ahead();
+          },
+          { passive: true },
+        );
+      // A reader near the end of this page is likely to want the next one, so its cards come before the tap.
+      if (!saving)
+        new IntersectionObserver(
+          (entries) => {
+            if (entries.some((entry) => entry.isIntersecting)) ahead(() => on.wanted(pages.wanted.n + 1));
+          },
+          { rootMargin: "1200px" },
+        ).observe(pages.nav);
+      if ("near" in list.dataset && !saving)
+        // As before: after the first card's drawings, or five seconds.
+        void Promise.race([
+          pause(5000),
+          Promise.all([...list.querySelectorAll<HTMLImageElement>(".card:first-child img")].map((img) => img.decode())),
+        ])
+          .catch(() => {})
+          .then(() => load("low"))
+          .catch(() => {});
     },
-    async need() {
-      // Said on the button too: the status line is some screens above it.
-      button.textContent = "Loading…";
-      const came = await Promise.race([
-        load().then(
-          () => true,
-          () => false,
-        ),
+    count: () =>
+      ahead(() => {
+        const left = pages.data?.left() ?? [];
+        return left.length > FEW ? [] : left;
+      }),
+    need: () =>
+      Promise.race([
+        load()
+          .then(() => get(on.wanted().slice(0, FIRST)))
+          .then(() => true),
         pause(WAIT_MS).then(() => false),
-      ]);
-      if (!came) offer.hidden = true;
-      return came;
-    },
+      ]).catch(() => false),
+    peek: (which) => ahead(() => which().slice(0, FIRST)),
+    rest: () => (lacking(on.wanted()).length ? get(on.wanted()).then(() => {}) : undefined),
   };
 }

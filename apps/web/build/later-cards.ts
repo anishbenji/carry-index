@@ -1,14 +1,12 @@
-import { createHash } from "node:crypto";
 import type { PublicModel } from "@cj/schema";
 import type { CardNode } from "../../../packages/deploy/src/card-tree.ts";
 import { checkCard } from "../../../packages/deploy/src/card-tree.ts";
 import { filterModels } from "../src/directory.ts";
 import { CARDS_IN_HTML, FABRIC_PAGES, fabricListFile } from "../src/routes.ts";
-import type { LaterRow } from "../src/scripts/later-cards.ts";
 
 /**
- * The data files of a list in numbered pages (ADR-0056 amendment, 13 Dec 2026): the cards on its other pages, turned
- * into data the browser builds the same elements from (`card-tree.ts`).
+ * The lists in numbered pages (ADR-0056 amendment, 13 Dec 2026), and their cards read from the page's markup as data the
+ * browser builds the same elements from (`card-tree.ts`, `list-index.ts`).
  */
 
 export { CARDS_IN_HTML };
@@ -74,48 +72,4 @@ export function readMarkup(html: string): CardNode[] {
     checkCard(card);
     return card;
   });
-}
-
-export interface LaterFiles {
-  /** The name the page and both files carry; a file with another is from another build. */
-  build: string;
-  files: Map<string, string>;
-}
-
-export const laterPath = (kind: "index" | "data", build: string): string => `assets/later-${kind}-${build}.json`;
-
-const attribute = ([, attributes]: CardNode, name: string): string => attributes[name] ?? "";
-
-const within = ([, , ...children]: CardNode): CardNode[] =>
-  children.flatMap((child) => (typeof child === "string" ? [] : [child, ...within(child)]));
-
-/** The two files for all cards outside the HTML page starting at `start`. */
-export function laterFiles(html: string, start = 0, script = ""): LaterFiles {
-  const list = /<ol class="cards"[^>]*>([\s\S]*?)<\/ol>/.exec(html)?.[1];
-  if (list === undefined) throw new Error("later cards: the page has no list");
-  const cards = readMarkup(list).filter((_, i) => i < start || i >= start + CARDS_IN_HTML);
-  const rows = cards.map((card): LaterRow => {
-    const versions = within(card).filter((node) => attribute(node, "data-vol") !== "");
-    return [
-      attribute(card, "data-model"),
-      attribute(card, "data-t"),
-      (versions.length > 0 ? versions : [card]).map((node) => [
-        attribute(node, "data-version"),
-        node === card ? "" : attribute(node, "data-t"),
-        attribute(node, "data-vol"),
-      ]),
-    ];
-  });
-  const build = createHash("sha256")
-    .update(script)
-    .update(JSON.stringify([rows, cards]))
-    .digest("hex")
-    .slice(0, 8);
-  return {
-    build,
-    files: new Map([
-      [laterPath("index", build), JSON.stringify({ build, rows })],
-      [laterPath("data", build), JSON.stringify({ build, cards })],
-    ]),
-  };
 }

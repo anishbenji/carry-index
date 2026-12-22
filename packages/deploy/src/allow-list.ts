@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { fitSchema } from "@cj/schema";
 import { z } from "zod";
-import { checkedChart } from "../../schema/src/weight-chart.ts";
+import { packedChartSchema } from "../../schema/src/weight-chart.ts";
 import { checkCard } from "./card-tree.ts";
 import { BACKPACK_FALLBACK_FILE, FABRIC_FILE } from "./fabric-pages.ts";
 import { isPlainIco, isPlainPng } from "./icons.ts";
@@ -181,7 +181,49 @@ const LATER_DATA = z.strictObject({
   ),
 });
 
-const modelKey = z.string().regex(/^[a-z0-9-]+$/);
+/** A numbered list's index (`apps/web/build/list-index.ts`): columns of plain words and numbers, each of one length. */
+const count = z.int().nonnegative();
+const LIST_INDEX = z
+  .strictObject({
+    build,
+    o: text,
+    a: z.array(text),
+    m: z.array(z.string().regex(/^m[a-z0-9-]+(?: m[a-z0-9-]+)*$/)),
+    k: z.array(z.string().regex(/^[a-z0-9 _-]*$/)),
+    f: z.array(z.string().regex(/^[a-z0-9 _-]*$/)),
+    g: z.array(text),
+    s: z.array(z.string().regex(/^[a-z0-9-]+$/)),
+    c: z.array(z.string().regex(/^[0-9a-z]{7}$/)),
+    n: z.array(z.int().positive().max(20)),
+    M: z.array(count),
+    K: z.array(count),
+    r: z.array(count),
+    F: z.array(count),
+    G: z.array(count),
+    w: z.array(z.int().positive()),
+    l: z.array(z.number().positive()),
+    p: z.array(z.number().nonnegative()),
+    x: z.record(z.string().regex(/^\d+$/), z.record(z.string().regex(/^[a-zA-Z]+$/), text)),
+    d: z.record(z.string().regex(/^\d+$/), text),
+  })
+  .refine(({ s, c, n, M, K, r, F, G, w, l, p }) => {
+    const versions = n.reduce((sum, each) => sum + each, 0);
+    return (
+      [c, n, M, K].every((column) => column.length === s.length) &&
+      [0, s.length].includes(r.length) &&
+      [F, G, w, l, p].every((column) => column.length === versions)
+    );
+  });
+/** One card, which may hold only what `card-tree.ts` lists. */
+const isCard = (bytes: Uint8Array): boolean => {
+  try {
+    checkCard(json(bytes)?.value);
+    return !hasDuplicateKeys(utf8(bytes) ?? "");
+  } catch {
+    return false;
+  }
+};
+
 const pair = z.union([z.literal(0), z.tuple([text, text])]);
 const printed = z.union([text, z.number()]);
 const piece = z.tuple([
@@ -194,23 +236,14 @@ const piece = z.tuple([
   z.literal([0, 1]),
   pair,
 ]);
-const checked = [z.array(z.int().positive()).length(3), z.int().positive(), z.iso.date()] as const;
 const rules = z.strictObject({
   css: text,
   help: text,
   rows: z.array(z.tuple([text, z.url({ protocol: /^https?$/ }), z.iso.date().nullable(), z.array(text), piece, piece])),
-  // A number repeats an earlier version that is written out in full; a missing version is always null.
-  bags: z.record(
-    modelKey,
-    z
-      .array(z.union([z.int().nonnegative(), z.tuple(checked), z.tuple([...checked, z.iso.date()]), z.null()]))
-      .refine((versions) => versions.every((v, i) => typeof v !== "number" || (v < i && Array.isArray(versions[v])))),
-  ),
 });
 const summary = z.strictObject({
   css: text,
   words: z.array(text).length(15),
-  models: z.record(modelKey, z.array(z.array(z.array(z.int().nonnegative()).length(4)).length(4).nullable())),
   rules: z.strictObject({
     url: text.regex(/^\/assets\/rules-[a-f0-9]{64}\.json$/),
     integrity: text.regex(/^sha256-[A-Za-z0-9+/]{43}=$/),
@@ -263,6 +296,13 @@ export const ALLOW_LIST: readonly AllowListRow[] = [
     canonical: canonicalJson,
   },
   {
+    kind: "list index",
+    path: /^assets\/list-[0-9a-f]{8}\.json$/,
+    accepts: isLater(LIST_INDEX),
+    canonical: canonicalJson,
+  },
+  { kind: "card", path: /^assets\/card-[0-9a-z]{7}\.json$/, accepts: isCard, canonical: canonicalJson },
+  {
     kind: "later cards' index",
     path: /^assets\/later-index-[0-9a-f]{8}\.json$/,
     accepts: isLater(LATER_INDEX),
@@ -278,7 +318,7 @@ export const ALLOW_LIST: readonly AllowListRow[] = [
   {
     kind: "weight chart",
     path: /^assets\/weight-chart-[a-f0-9]{8}\.json$/,
-    accepts: isLater(checkedChart),
+    accepts: isLater(packedChartSchema),
     canonical: canonicalJson,
   },
   { kind: "weight chart picture", path: /^assets\/weight-still-[a-f0-9]{8}\.svg$/, accepts: isDrawing },

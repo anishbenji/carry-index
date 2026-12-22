@@ -1,6 +1,6 @@
-import type { WeightChart } from "@cj/schema";
 import type { Labels, ScaleName, Shape } from "../weight/draw.ts";
 import { clamp, draw, fabrics, light, measureName, night, records, SCALES } from "../weight/draw.ts";
+import { unpackChart } from "../weight/pack.ts";
 import type { ScreenBag } from "../weight/place.ts";
 import type { GROUP_KEYS } from "./listing-rules.ts";
 import { add, verifiedText } from "./verified-asset.ts";
@@ -42,7 +42,7 @@ async function load(root: Plot) {
   const { json: url, integrity, scale } = root.dataset;
   if (!url || !integrity) return;
   // The seal validates the schema. Integrity binds the response to those exact bytes.
-  const data: WeightChart = JSON.parse(await verifiedText({ url, integrity }, AbortSignal.timeout(12000)));
+  const data = unpackChart(JSON.parse(await verifiedText({ url, integrity }, AbortSignal.timeout(12000))));
   const bags = records(data.models);
   const ui = root.querySelector<HTMLElement>(".plot-controls");
   const svg = root.querySelector<SVGSVGElement>("svg.chart");

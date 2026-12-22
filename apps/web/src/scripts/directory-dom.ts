@@ -75,6 +75,21 @@ const stateOf = (chosen: Chosen, sort: string): State | undefined =>
     LARGE && !COMBINED ? "" : chosen.type,
   );
 
+/** How many bags and versions carry each token: one pass gives every pill's count, however many makers there are. */
+function tallied(bags: readonly (readonly { tokens: readonly string[] }[])[]) {
+  const tally: Record<string, [bags: number, versions: number]> = {};
+  for (const versions of bags) {
+    const seen = new Set<string>();
+    for (const token of versions.flatMap((version) => [...new Set(version.tokens)])) {
+      tally[token] ??= [0, 0];
+      if (!seen.has(token)) tally[token][0]++;
+      seen.add(token);
+      tally[token][1]++;
+    }
+  }
+  return tally;
+}
+
 /**
  * Wires the directory. A large list's page leaves some cards out (`later-cards.ts`); all that deals with them is under
  * `LARGE`, so the script of a short list is built without it.
@@ -96,8 +111,12 @@ export function initDirectory(doc: Document): void {
   const types = LARGE && !COMBINED ? [] : (list.dataset.types?.split(" ") ?? []);
   const fragment = LARGE ? "" : types.some((t) => view.location.hash === `#type=${t}`) ? view.location.hash : "";
   const KEYS = packControls ? PACK_KEYS : (["volume", "fabric", "style", "carry"] as const);
-  const makers: Record<string, string> | null = backpacks
-    ? Object.fromEntries((JSON.parse(panel.dataset.makers ?? "[]") as string[]).map((name) => [makerId(name), name]))
+  const byId = (names: string[]) => Object.fromEntries(names.map((name) => [makerId(name), name]));
+  // A numbered list's makers come with its index. Until then any maker in a link stands.
+  let makers: Record<string, string> | null | undefined = backpacks
+    ? LARGE && !panel.dataset.makers
+      ? undefined
+      : byId(JSON.parse(panel.dataset.makers ?? "[]"))
     : null;
   const readLink = () => {
     // Numbered pages read the address again on Back, when the Type it opened with has left the fragment.
@@ -199,14 +218,11 @@ export function initDirectory(doc: Document): void {
   const showAll = beside("Show all", view.location.pathname);
 
   let waiting: ReturnType<typeof waitingView> | undefined;
-  /** Shows the list as chosen. */
-  const commit = (): void => {
-    if (backpacks) delete doc.documentElement.dataset.hold;
-    const st = stateOf(chosen, sort);
+  let drawing = 0;
+  /** The rows, hidden or shown and in order, as the controls now ask. */
+  const planned = (st: State | undefined, picks?: Map<string, string>) => {
     const filter = st && (st.g.length || st.v.length) ? format({ ...st, o: "" }) : "";
-    const changed = filter !== markedFilter;
     const order = sort || (backpacks && filter ? "weight-asc" : "");
-    const picks = new Map<string, string>();
     const p = plan(
       rows.map((row) => {
         const m = row.versions.map((version) => !st || passes(st, version.tokens, version.vol));
@@ -216,11 +232,40 @@ export function initDirectory(doc: Document): void {
             : (SORT[order] ?? []).map((name) => row.el.dataset[name]).find(Boolean);
         if (!LARGE && !backpacks) return { m, o: directoryValue(row, m, st, o) };
         const pick = selection(row, m, st)?.[0];
-        if (pick && row.table) picks.set(row.el.dataset.model ?? "", pick[0]);
+        if (pick && row.table) picks?.set(row.el.dataset.model ?? "", pick[0]);
         return { m, o: selectedValue(pick, order, o) };
       }),
       { g: [], v: [], o: order },
     );
+    return { filter, p };
+  };
+  const toggled = (key: Key, value: string, had = chosen[key].includes(value)): Chosen => ({
+    ...chosen,
+    [key]: had ? chosen[key].filter((other) => other !== value) : inOrder(key, [...chosen[key], value]),
+  });
+  /** The bags page `n`, or the page asked for, shows of the choices in the controls, or of `as`. */
+  const wanted = (n?: number, as = chosen): HTMLElement[] => {
+    const pages = later?.pages;
+    if (!pages) return [];
+    let { p } = planned(stateOf(as, sort));
+    const { id } = pages.wanted;
+    // The drawing clears the filters to show a bag the address names.
+    if (id && rows.some((row, i) => row.el.id === id && p.hide[i])) ({ p } = planned(stateOf(empty, sort)));
+    const { visible } = pages.slice(
+      rows,
+      p.order.filter((i) => !p.hide[i]),
+      n,
+    );
+    // The bag the address names is needed first.
+    return visible.flatMap((i) => rows[i]?.el ?? []).sort((a, b) => +(b.id === id) - +(a.id === id));
+  };
+  /** Shows the list as chosen. */
+  const commit = (filling = false): void => {
+    if (backpacks) delete doc.documentElement.dataset.hold;
+    const st = stateOf(chosen, sort);
+    const picks = new Map<string, string>();
+    const { filter, p } = planned(st, picks);
+    const changed = filter !== markedFilter;
     let pageStatus = "";
     if (LARGE && later) {
       const { pages } = later;
@@ -237,6 +282,7 @@ export function initDirectory(doc: Document): void {
         rowOf,
         p.order.filter((i) => !p.hide[i]),
         st ? format(st) : "",
+        filling,
       );
     }
     if (!LARGE) {
@@ -292,7 +338,7 @@ export function initDirectory(doc: Document): void {
       note.hidden = !sharedScale(scales.filter((_, i) => !p.hide[i] && rows[i]?.el.parentElement === list));
     }
     if (plot && changed) {
-      plot.match = [rows, chosen, label, makers];
+      plot.match = [rows, chosen, label, makers as Record<string, string> | null];
       plot.refresh?.();
     }
     for (const mark of doc.querySelectorAll<SVGElement>(".chart [data-m]")) {
@@ -343,7 +389,16 @@ export function initDirectory(doc: Document): void {
         // Safari refuses a burst of address changes; the list is right and the next change writes the address.
       }
     }
-    if (LARGE) waiting?.drawn();
+    if (LARGE) {
+      waiting?.drawn();
+      const rest = later?.rest();
+      list.ariaBusy = rest === undefined ? null : "true";
+      const mine = ++drawing;
+      rest?.then(
+        () => mine === drawing && hold(() => commit(true)),
+        () => mine === drawing && waiting?.load(),
+      );
+    }
   };
 
   const from = panel.querySelector<HTMLInputElement>("#volume-from");
@@ -465,6 +520,8 @@ export function initDirectory(doc: Document): void {
         // could otherwise move the pill before pointerup and lose the click.
         pill.addEventListener("pointerdown", (event) => {
           if (doc.activeElement === from || doc.activeElement === to) event.preventDefault();
+          // The finger is down: the cards this choice shows first can already be on their way.
+          if (LARGE) later?.peek(() => wanted(1, toggled(key, value)));
         });
         pill.addEventListener("click", () => {
           pill.focus();
@@ -473,10 +530,7 @@ export function initDirectory(doc: Document): void {
             if (typed) chosen = { ...chosen, volume: [] };
             clearFields();
           }
-          chosen = {
-            ...chosen,
-            [key]: had ? chosen[key].filter((other) => other !== value) : inOrder(key, [...chosen[key], value]),
-          };
+          chosen = toggled(key, value, had);
           if (!typed && (!LARGE || counted) && chosen.volume.length)
             chosen = {
               ...chosen,
@@ -558,11 +612,14 @@ export function initDirectory(doc: Document): void {
         // A fabric can narrow the choice within a bag without removing the bag.
         const fab = key === "fabric";
         const all = fab ? active.reduce((n, vs) => n + vs.length, 0) : active.length;
-        const found = pills.map(({ value }) =>
-          countIn(
-            active,
-            key === "volume" ? stateOf({ ...empty, volume: [value] }, "") : { g: [[key[0] + value]], v: [], o: "" },
-          ),
+        const tally = LARGE && key !== "volume" ? tallied(active) : undefined;
+        const found = pills.map(({ value }): [number, number] =>
+          LARGE && tally
+            ? (tally[key[0] + value] ?? [0, 0])
+            : countIn(
+                active,
+                key === "volume" ? stateOf({ ...empty, volume: [value] }, "") : { g: [[key[0] + value]], v: [], o: "" },
+              ),
         );
         const useful = found.filter(([b]) => b).length > 1 && found.some(([b, v]) => b && (fab ? v : b) < all);
         pills.forEach(({ value, pill }, i) => {
@@ -581,6 +638,7 @@ export function initDirectory(doc: Document): void {
 
   const setOpen = (open: boolean): void => {
     if (open) {
+      if (LARGE) later?.count();
       paint ??= build();
       paint();
     }
@@ -660,7 +718,13 @@ export function initDirectory(doc: Document): void {
       draw,
     );
     later.start({
-      index(entries, found) {
+      index(entries, found, names) {
+        if (!makers) {
+          const known = byId(names);
+          makers = known;
+          for (const { chosen: from } of [linked, { chosen }])
+            from.maker = from.maker.filter((id) => Object.hasOwn(known, id));
+        }
         found.forEach(([, tokens, versions], i) => {
           const el = entries[i];
           if (!el) return;
@@ -677,13 +741,14 @@ export function initDirectory(doc: Document): void {
             panes: [],
           });
         });
-        const current = rows.splice(0, list.children.length);
+        // The cards on the page have now been given what they are read by.
+        const current = rows.splice(0, list.children.length).map(({ el }) => rowOf(el));
         rows.splice(later.pages.offset, 0, ...current);
         counted = true;
         addGroups?.();
         paint?.();
       },
-      press: () => waiting?.load(),
+      wanted,
     });
     const update = () => {
       if (!waiting?.waits()) draw();

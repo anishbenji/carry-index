@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { isDeepStrictEqual } from "node:util";
 import type { PublicModel, WeightChart } from "@cj/schema";
 import { chartName } from "../src/chart.ts";
 import { formatFabric } from "../src/format.ts";
@@ -6,15 +7,47 @@ import { formatPounds } from "../src/scripts/units.ts";
 import { allVersions, versionName } from "../src/view.ts";
 import type { ScaleName, Shape } from "../src/weight/draw.ts";
 import { draw, fabrics, records, SCALES } from "../src/weight/draw.ts";
+import type { PackedChart } from "../src/weight/pack.ts";
+import { poundsText, slugOf, unpackChart } from "../src/weight/pack.ts";
 
 function serialize([tag, attrs, children]: Shape): string {
   const content =
     typeof children === "string"
       ? children.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;")
       : (children?.map(serialize).join("") ?? "");
+  // A picture's marks can't be pointed at, so they need no bag, and a tenth of a unit is finer than any screen shows.
+  const shown = (value: string | number, name: string) =>
+    typeof value === "number" || name === "d"
+      ? String(value).replace(/\d+\.\d{2,}/g, (n) => String(+(+n).toFixed(2)))
+      : value;
   return `<${tag}${Object.entries(attrs)
-    .map(([k, v]) => ` ${k}="${v}"`)
+    .filter(([k]) => !k.startsWith("data-") && k !== "class")
+    .map(([k, v]) => ` ${k}="${shown(v, k)}"`)
     .join("")}>${content}</${tag}>`;
+}
+function packChart(source: readonly PublicModel[], { models, phone, wide }: WeightChart): PackedChart {
+  const a = [...new Set(source.map((m) => m.brand))];
+  const versions = models.flatMap((m) => m[4]);
+  /** Only the values that differ from what the reader's side works out. */
+  const others = (values: readonly (readonly [string, string])[]) =>
+    Object.fromEntries(values.flatMap(([value, expected], i) => (value === expected ? [] : [[i, value]])));
+  return {
+    a,
+    b: source.map((m) => a.indexOf(m.brand)),
+    n: source.map((m) => m.name),
+    c: models.map((m) => m[3]).join(""),
+    k: models.map((m) => m[4].length),
+    l: versions.map(([litres]) => litres),
+    g: versions.map(([, grams]) => grams),
+    f: versions.map(([, , fabric]) => fabric).join(""),
+    s: others(models.map(([slug, full]) => [slug, slugOf(full)])),
+    h: others(models.map(([, , short], i) => [short, source[i]?.name ?? ""])),
+    p: others(versions.map(([, grams, , pounds]) => [pounds, poundsText(grams)])),
+    // A one-fabric list names its versions, all of them or none.
+    ...(versions.some((each) => each[4] !== undefined) && { v: versions.map((each) => each[4] ?? "") }),
+    phone,
+    wide,
+  };
 }
 /** The most bags a half-height chart holds. */
 const SHORT_CHART = 12;
@@ -67,6 +100,8 @@ export async function weightAssets(
   const phone = await picture(348, short ? 560 : 1000),
     wide = await picture(1082, short ? 560 : 1120);
   const data: WeightChart = { models, phone: phone.packed, wide: wide.packed };
+  const packed = packChart(source, data);
+  if (!isDeepStrictEqual(unpackChart(packed), data)) throw new Error("the packed weight chart does not unpack");
   return {
     files,
     frame: {
@@ -81,7 +116,7 @@ export async function weightAssets(
       wide: wide.url,
       phoneRays: phone.rays,
       wideRays: wide.rays,
-      ...asset("weight-chart", "json", JSON.stringify(data)),
+      ...asset("weight-chart", "json", JSON.stringify(packed)),
     },
   };
 }

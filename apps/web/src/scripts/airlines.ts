@@ -29,8 +29,8 @@ export function compare(rule: Piece[0], cm: number[]) {
 }
 export default function airlines(
   panel: HTMLElement,
-  { rows, bags, help }: Rules,
-  slug: string,
+  { rows, help }: Rules,
+  sizes: (Bag | null)[],
   version: () => number,
   add: typeof import("./fit.ts").add,
   draw: (counts: number[][]) => void,
@@ -120,7 +120,7 @@ export default function airlines(
         q.focus();
       };
 
-    bag = bags[slug]?.[version()] as Bag;
+    bag = sizes[version()] as Bag;
     const [sides, g] = bag;
     const cm = [...sides, sides.reduce((a, b) => a + b)];
     const j = document.documentElement.dataset.units ? 1 : 0,

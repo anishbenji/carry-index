@@ -161,6 +161,18 @@
       "limit": "14 kB"
     },
     {
+      "name": "apps/web list data module, gzip (a numbered list's index and cards, loaded with its data, ADR-0017)",
+      "path": "apps/web/dist/client/assets/list-data-*.js",
+      "gzip": true,
+      "limit": "4 kB"
+    },
+    {
+      "name": "apps/web list data module, Brotli (a numbered list's index and cards, loaded with its data, ADR-0017)",
+      "path": "apps/web/dist/client/assets/list-data-*.js",
+      "brotli": true,
+      "limit": "4 kB"
+    },
+    {
       "name": "apps/web large-list JS assets combined, gzip (listing-controls plus large-list island and <1 KB inline boot snippet under 15 KB listing budget, ADR-0017)",
       "path": [
         "apps/web/dist/client/assets/listing-controls-*.js",

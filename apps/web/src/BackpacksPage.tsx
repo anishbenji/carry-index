@@ -16,7 +16,9 @@ import {
   dollarAmount,
   fabricCardUsage,
   formatPriceRange,
+  MOST_NAMED,
   makerLine,
+  pageFabricUsage,
   singleCurrency,
 } from "./listing-view.ts";
 import { VolumeSpread, WeightSpread } from "./measures.tsx";
@@ -40,6 +42,10 @@ import { listingRanks, listingStats, modelSummary, modelsByLightest } from "./vi
 /** The bags on a list's other pages, whose cards the browser builds from the files named `build`; this one shows `after`. */
 export interface LaterBags {
   build: string;
+  /** The index is small enough to fetch before anyone asks. */
+  near?: boolean;
+  /** The bags on other pages that keep a link here for old `#bag-` addresses. All of them when not given. */
+  linked?: ReadonlySet<string>;
   after: number;
 }
 
@@ -90,6 +96,7 @@ export function BackpacksPage(props: {
   const current = pageNumber(props.fallback);
   const start = numbered && props.later ? (current - 1) * CARDS_IN_HTML : 0;
   const inHtml = models.slice(start, props.later && start + props.later.after);
+  const elsewhere = models.filter((m) => !inHtml.includes(m) && (props.later?.linked?.has(m.slug) ?? true));
 
   // Use the actual card factor, including individual fit adjustments. Zero means no measured drawing.
   const factors = models.map((model) =>
@@ -178,8 +185,10 @@ export function BackpacksPage(props: {
   const ranges = classRanges(models);
   const fabricCards = FAMILIES.map((f) => ({
     ...f,
-    ...fabricCardUsage(models, f, props.graflyte),
-  })).filter((f) => f.used !== "");
+    ...(models.length > MOST_NAMED
+      ? pageFabricUsage(models, inHtml, f, base)
+      : fabricCardUsage(models, f, props.graflyte)),
+  })).filter((f) => f.used !== "" || f.more > 0);
   const fabrics = fabricGrid(fabricCards.length);
 
   const sectionLinks = [
@@ -266,7 +275,7 @@ export function BackpacksPage(props: {
           <FacetControls
             types={types}
             volumes={volumePills(models)}
-            makers={makerLabels(models)}
+            makers={numbered ? undefined : makerLabels(models)}
             priced={!props.group && priced}
             fabrics={!props.group && new Set(models.map((m) => cardKeys(m).fabricSort)).size > 1}
           />
@@ -288,6 +297,7 @@ export function BackpacksPage(props: {
           data-facet-list="backpacks"
           data-types={types && types.length > 1 ? types.map((type) => type.value).join(" ") : undefined}
           data-later={props.later?.build}
+          data-near={props.later?.near ? "" : undefined}
         >
           <For each={inHtml}>{card}</For>
         </ol>
@@ -306,17 +316,20 @@ export function BackpacksPage(props: {
               Full comparison table
             </a>
           </nav>
-          <ul data-other aria-label={props.group ? "Bags on other pages" : "Backpacks on other pages"}>
-            <For each={models.filter((model) => !inHtml.includes(model))}>
-              {(model) => (
-                <li id={`bag-${model.slug}`}>
-                  <a href={bagPath(model.slug)}>
-                    {makerLine(model)} {model.name}
-                  </a>
-                </li>
-              )}
-            </For>
-          </ul>
+          {/* The scripts take this out with the first list they draw, which also tells `keepPlace` that it is there. */}
+          <Show when={elsewhere.length > 0} fallback={<span data-other hidden />}>
+            <ul data-other aria-label={props.group ? "Bags on other pages" : "Backpacks on other pages"}>
+              <For each={elsewhere}>
+                {(model) => (
+                  <li id={`bag-${model.slug}`}>
+                    <a href={bagPath(model.slug)}>
+                      {makerLine(model)} {model.name}
+                    </a>
+                  </li>
+                )}
+              </For>
+            </ul>
+          </Show>
         </Show>
       </section>
       <Show when={models.length > 0}>
@@ -439,8 +452,8 @@ export function BackpacksPage(props: {
                   <p class="used">
                     Used by: {f.used}
                     <Show when={f.more > 0}>
-                      {" "}
-                      <a href={f.list}>and {f.more} more</a>
+                      {f.used && " "}
+                      <a href={f.list}>{f.used ? `and ${f.more} more` : `${f.more} ${noun}${f.more > 1 ? "s" : ""}`}</a>
                     </Show>
                   </p>
                 </div>

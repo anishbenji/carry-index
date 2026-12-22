@@ -1,4 +1,4 @@
-import { add, fitRows, summaryAsset } from "./fit.ts";
+import { add, countsOf, fitRows, summaryAsset } from "./fit.ts";
 import { adoptStyle, verifiedText } from "./verified-asset.ts";
 
 // CSS colours follow the theme even on cards detached by pagination.
@@ -29,11 +29,11 @@ export function cardFit(doc: Document) {
     const card = el.closest<HTMLElement>("[data-model]") as HTMLElement;
     try {
       ready ??= load();
-      const { words, models } = await ready;
+      const { words } = await ready;
       const update = () => {
         const index =
           card.querySelector<HTMLInputElement>("[data-fit]:checked")?.dataset.fit ?? (el.dataset.fit as string);
-        const counts = models[card.dataset.model as string][index];
+        const counts = countsOf(el, index);
         el.hidden = !counts;
         if (counts) fitRows(el, counts, words, "h4", segments);
       };

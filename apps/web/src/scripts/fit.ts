@@ -2,13 +2,12 @@ import type { Bag, Pair, Piece, Row } from "./airlines.ts";
 import type { VerifiedAsset } from "./verified-asset.ts";
 import { add, adoptStyle, verifiedText } from "./verified-asset.ts";
 
-export type Rules = { rows: Row[]; bags: Record<string, (Bag | null)[]>; help: string };
+export type Rules = { rows: Row[]; help: string };
 type PackedPiece = [Piece[0], string, Piece[2], number, Pair | 0];
 /** The download as `pack` (build/fit.ts) writes it: each piece without its size pair, which follows from its limits,
- * and each bag version as one date when both checks share it, or as the index of an earlier identical version. */
-export type Packed = Omit<Rules, "rows" | "bags"> & {
+ * whichever bag asks. */
+export type Packed = Omit<Rules, "rows"> & {
   rows: [string, string, string | null, string[], PackedPiece, PackedPiece][];
-  bags: Record<string, ([number[], number, string] | Bag | number | null)[]>;
 };
 const join = (...words: string[]) => words.filter(Boolean).join(" · ");
 /** A piece's printed size in centimetres and inches, from its limits. */
@@ -24,7 +23,19 @@ export function sizes(rule: Piece[0], strict: number): Pair | 0 {
     );
   }) as Pair;
 }
-export function unpack({ rows, bags, ...rest }: Packed): Rules {
+/** A bag's versions as its page holds them: one date when both checks share it, or the index of an earlier version. */
+export function unpackSizes(versions: ([number[], number, string] | Bag | number | null)[]): (Bag | null)[] {
+  const out: (Bag | null)[] = [];
+  for (const v of versions)
+    out.push(typeof v === "number" ? (out[v] as Bag | null) : v && (v.length === 3 ? [...v, v[2]] : v));
+  return out;
+}
+/** A version's four bars from its box's `data-counts`, or undefined for one without a size. */
+export const countsOf = (el: HTMLElement, version: number | string): number[][] | undefined => {
+  const own = el.dataset.counts?.split(";")[+version];
+  return own ? own.split(",").map((bar) => bar.split(" ").map(Number)) : undefined;
+};
+export function unpack({ rows, ...rest }: Packed): Rules {
   const piece = ([rule, words, w, strict, weights]: PackedPiece): Piece => [
     rule,
     words,
@@ -36,14 +47,6 @@ export function unpack({ rows, bags, ...rest }: Packed): Rules {
   return {
     ...rest,
     rows: rows.map(([n, url, date, regions, a, b]) => [n, url, date, regions, piece(a), piece(b)]),
-    bags: Object.fromEntries(
-      Object.entries(bags).map(([slug, versions]) => {
-        const out: (Bag | null)[] = [];
-        for (const v of versions)
-          out.push(typeof v === "number" ? (out[v] as Bag | null) : v && (v.length === 3 ? [...v, v[2]] : v));
-        return [slug, out];
-      }),
-    ),
   };
 }
 
@@ -116,7 +119,6 @@ export function initFit(): () => void {
   const el = box;
   const fit = document.querySelector("#fit") as HTMLDetailsElement;
   const panel = document.querySelector("#panel") as HTMLElement;
-  const slug = el.dataset.slug as string;
   const version = () => +(document.querySelector<HTMLInputElement>("[data-fit]:checked")?.dataset.fit ?? 0);
   // WebKit can retain a response even when its integrity check failed.
   let cache: RequestCache = "default";
@@ -141,7 +143,7 @@ export function initFit(): () => void {
     busy = true;
     try {
       summary ??= load(summaryAsset(document) as VerifiedAsset);
-      const { css, words, models, rules } = await summary;
+      const { css, words, rules } = await summary;
       const draw = (counts: number[][]) => {
         repaint = bars(el, counts, words);
         repaint();
@@ -149,13 +151,21 @@ export function initFit(): () => void {
       if (!reset) {
         adoptStyle(document, css);
         add(el.nextElementSibling as HTMLElement, "p", words[4]);
-        reset = () => draw(models[slug][version()]);
+        reset = () => draw(countsOf(el, version()) as number[][]);
         update();
       }
       if (fit.open) {
         const [module, data] = await Promise.all([import("./airlines.ts"), load(rules)]);
         adoptStyle(document, data.css);
-        reset = module.default(panel, unpack(data), slug, version, add, draw, checkedDate);
+        reset = module.default(
+          panel,
+          unpack(data),
+          unpackSizes(JSON.parse(el.dataset.sizes ?? "[]")),
+          version,
+          add,
+          draw,
+          checkedDate,
+        );
         return;
       }
     } catch {

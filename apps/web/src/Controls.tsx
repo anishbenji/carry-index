@@ -39,7 +39,7 @@ export function PrefsControls(props: { units?: boolean }) {
  */
 export function FacetControls(props: {
   types?: readonly { value: string; label: string }[] | undefined;
-  makers?: Record<string, string>;
+  makers?: Record<string, string> | undefined;
   priced?: boolean;
   fabrics?: boolean;
   volumes: readonly { value: string; count: number }[];

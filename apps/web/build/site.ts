@@ -3,12 +3,20 @@ import { brotliCompressSync, constants, gzipSync } from "node:zlib";
 import type { PublicCatalogue } from "@cj/schema";
 import { bagStylesheet, hasScopedSources, maxBuilds } from "../src/build-switch.ts";
 import { pagePath, SITE_ORIGIN } from "../src/content-routes.ts";
-import { combinedListings, directoryTotal, filterModels, mainListings, TYPE_SECTIONS } from "../src/directory.ts";
+import {
+  combinedListings,
+  directoryTotal,
+  filterModels,
+  mainListings,
+  makerLabels,
+  TYPE_SECTIONS,
+} from "../src/directory.ts";
 import { bagLayout, DRAWING_BANDS, DRAWING_OVERRIDES, drawingScales } from "../src/drawing-scale.ts";
 import type { DrawingSet } from "../src/drawings.ts";
 import { bagAlignCss } from "../src/drawings.ts";
 import { formatCapacity } from "../src/format.ts";
 import { LANDING_DESCRIPTION } from "../src/landing.ts";
+import { LINKED_PAGES } from "../src/linked-bags.ts";
 import { cardsHoldGeometry } from "../src/listing-geometry.ts";
 import { makerLine } from "../src/listing-view.ts";
 import { photoRules } from "../src/photos.ts";
@@ -30,7 +38,8 @@ import {
 import { listingRanks, listingStats, modelsByLightest } from "../src/view.ts";
 import { checkBackpacksPage } from "./backpack-size.ts";
 import { cspPolicy, hasExternalScripts, inlineHashes, sha256, withCsp } from "./csp.ts";
-import { CARDS_IN_HTML, fabricLists, isBackpack, laterFiles } from "./later-cards.ts";
+import { CARDS_IN_HTML, fabricLists, isBackpack } from "./later-cards.ts";
+import { leanCards, listData, NEAR_BYTES } from "./list-index.ts";
 
 /**
  * N2 (ADR-0017): the whole site's CSS under 10 KB compressed, read as 10,000 bytes at the levels Cloudflare
@@ -579,6 +588,7 @@ const attributesUsed = (html: string): Set<string> =>
     ),
   );
 
+const NONE: ReadonlySet<string> = new Set();
 const byCodeUnit = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0);
 
 /**
@@ -599,6 +609,8 @@ const byCodeUnit = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0
 export function assembleSite(options: {
   pages: readonly PageSpec[];
   renderBody: (page: StaticPage) => string;
+  /** The bags whose old `#bag-` addresses on a numbered list the other pages answer with a link. */
+  linked?: ReadonlySet<string>;
   css: string;
   /** The home page’s stylesheet; without it the home page takes the shared rules. */
   homeCss?: string;
@@ -762,6 +774,8 @@ export function assembleSite(options: {
   const homeCss = ofPage(options.homeCss ?? options.css);
   // Before pagination the renderer includes every card, including those later built from data.
   const wholeLists = new Map<PageSpec, string>();
+  /** One index and one set of card files for all of a list's numbered pages. */
+  const listBuilds = new Map<string, { build: string; near: boolean }>();
   for (const spec of options.pages) {
     const { page } = spec;
     if (page.kind === "backpacks" && !page.fallback && page.models.length > CARDS_IN_HTML)
@@ -1015,17 +1029,34 @@ export function assembleSite(options: {
         : spec.page.kind === "bags"
           ? { ...spec.page, typePages }
           : spec.page;
-    let body =
-      (wholeLists.get(spec) || (page.kind === "bag" && bagBodies.get(page)) || options.renderBody(page)) + late;
-    let { html, css } = documentOf(body);
+    const isNumbered = large && fallback !== "compare";
+    let body = isNumbered
+      ? ""
+      : (wholeLists.get(spec) || (page.kind === "bag" && bagBodies.get(page)) || options.renderBody(page)) + late;
+    let { html, css } = isNumbered ? { html: "", css: "" } : documentOf(body);
+    if (spec.page.kind === "backpacks" && isNumbered) {
+      const { fallback: _, ...first } = spec.page;
+      const path = listPath(first);
+      let data = listBuilds.get(path);
+      if (data === undefined) {
+        const whole = [...wholeLists].find(([{ page }]) => page.kind === "backpacks" && listPath(page) === path)?.[1];
+        const made = listData(whole ?? options.renderBody(first), Object.values(makerLabels(first.models)), late);
+        for (const [file, text] of made.files) files.set(file, text);
+        data = { build: made.build, near: edgeBytes(made.index) <= NEAR_BYTES };
+        listBuilds.set(path, data);
+      }
+      const later = {
+        ...data,
+        after: CARDS_IN_HTML,
+        ...(options.linked && {
+          linked: pageNumber(spec.page.fallback) <= (LINKED_PAGES[path] ?? 1) ? options.linked : NONE,
+        }),
+      };
+      body = leanCards(options.renderBody({ ...spec.page, later })) + late;
+      ({ html, css } = documentOf(body));
+    }
     if (spec.page.kind === "backpacks") {
       const offset = (pageNumber(spec.page.fallback) - 1) * CARDS_IN_HTML;
-      if (large && fallback !== "compare") {
-        const later = laterFiles(body, offset, late);
-        for (const [file, text] of later.files) files.set(file, text);
-        body = options.renderBody({ ...spec.page, later: { build: later.build, after: CARDS_IN_HTML } }) + late;
-        ({ html, css } = documentOf(body));
-      }
       const page = spec.page;
       const complete = backpackFallbacks(page.models.length).every((part) =>
         options.pages.some(
