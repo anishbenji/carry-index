@@ -18,7 +18,10 @@ export interface State {
   o: string;
 }
 
-/** Sort keys in links, each with the entry's data attributes (`dataset` names) read in order. */
+/**
+ * Sort keys in links, each with the entry's data attributes (`dataset` names) read in order. A bag of several versions
+ * has `data-figures` in their place (`bagValue`).
+ */
 export const SORT: Readonly<Record<string, readonly string[]>> = {
   "weight-asc": ["weightG"],
   "weight-desc": ["weightMax", "weightG"],

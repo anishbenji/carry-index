@@ -1503,7 +1503,7 @@ function CardContents(props: CardProps & { pxPerMm?: number }) {
             {(build, i) => {
               const data = props.filtered ? versionTokens(build) : undefined;
               return (
-                <label class="pill" data-t={data?.t} data-vol={data?.vol} data-version={data ? build.slug : undefined}>
+                <label class="pill" data-t={data?.t} data-vol={data?.vol}>
                   <input
                     type="radio"
                     name={`b-${model.slug}`}

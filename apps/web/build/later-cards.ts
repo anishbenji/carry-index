@@ -95,18 +95,31 @@ const attribute = ([, attributes]: CardNode, name: string): string => attributes
 const within = ([, , ...children]: CardNode): CardNode[] =>
   children.flatMap((child) => (typeof child === "string" ? [] : [child, ...within(child)]));
 
+/** The version a pane of a card is for, from the pane's link to it. */
+const paneVersion = (node: CardNode): string | undefined =>
+  attribute(node, "class") === "bp"
+    ? within(node)
+        .map((inner) => attribute(inner, "href").split("#v-")[1])
+        .find(Boolean)
+    : undefined;
+
 /** The two files for all cards outside the HTML page starting at `start`. */
 export function laterFiles(html: string, start = 0, script = ""): LaterFiles {
   const list = /<ol class="cards"[^>]*>([\s\S]*?)<\/ol>/.exec(html)?.[1];
   if (list === undefined) throw new Error("later cards: the page has no list");
   const cards = readMarkup(list).filter((_, i) => i < start || i >= start + CARDS_IN_HTML);
   const rows = cards.map((card): LaterRow => {
-    const versions = within(card).filter((node) => attribute(node, "data-vol") !== "");
+    const nodes = within(card);
+    const versions = nodes.filter((node) => attribute(node, "data-vol") !== "");
+    // Each of several versions is named by its pane's link, `#v-<slug>`, in the switch's order.
+    const names = versions.length > 0 ? nodes.flatMap((node) => paneVersion(node) ?? []) : [];
+    if (names.length !== versions.length)
+      throw new Error(`later cards: ${attribute(card, "id")} names ${names.length} of ${versions.length} versions`);
     return [
       attribute(card, "data-model"),
       attribute(card, "data-t"),
-      (versions.length > 0 ? versions : [card]).map((node) => [
-        attribute(node, "data-version"),
+      (versions.length > 0 ? versions : [card]).map((node, i) => [
+        names[i] ?? attribute(node, "data-version"),
         node === card ? "" : attribute(node, "data-t"),
         attribute(node, "data-vol"),
       ]),

@@ -137,10 +137,11 @@ export function initDirectory(doc: Document): void {
   const rowOf = (el: HTMLElement) => {
     if (mountFit) mountFit(el);
     const inner = [...el.querySelectorAll<HTMLElement>("[data-vol]")];
-    const versions = (inner.length > 0 ? inner : [el]).map((part) => ({
+    // Each of several versions is named by its link alone, `#v-<slug>`: on its pane of a card, or in its line of `/bags`.
+    const links = el.querySelectorAll<HTMLAnchorElement>(".bp>.more a,[data-vol]>a");
+    const versions = (inner.length > 0 ? inner : [el]).map((part, i) => ({
       el: part,
-      // A version of `/bags` is named by its link alone, `#v-<slug>`.
-      slug: part.dataset.version ?? part.querySelector("a")?.hash.slice(3) ?? "",
+      slug: part.dataset.version ?? links[i]?.hash.slice(3) ?? "",
       tokens: (part === el ? (el.dataset.t ?? "") : `${el.dataset.t} ${part.dataset.t}`).split(" "),
       vol: part.dataset.vol ?? "",
     }));

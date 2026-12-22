@@ -13,18 +13,19 @@ const PAGES = [
 ] as const;
 const AXE_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22a", "wcag22aa", "best-practice"];
 
-/** What a page of a list shows: each bag's card, and each of its versions. A bag with one version names it on the card. */
+/** What a page of a list shows: each bag's card, and each of its versions, by the link on the version's pane. */
 const shown = (page: Page) =>
-  page
-    .locator("#packs .card[data-model]:not([hidden])")
-    .evaluateAll((cards) =>
-      cards.map((card) => [
-        card.id,
-        ...[card, ...card.querySelectorAll("*")]
-          .filter((el) => el.matches("[data-version]:not([hidden])"))
-          .map((el) => el.getAttribute("data-version")),
-      ]),
-    );
+  page.locator("#packs .card[data-model]:not([hidden])").evaluateAll((cards) =>
+    cards.map((card) => [
+      card.id,
+      ...[...card.querySelectorAll(".bp:not([hidden]) > .more a")].map((el) => {
+        const pane = el.closest(".bp")?.getAttribute("data-bp");
+        const label = card.querySelector(`.bsw input[value="${pane}"]`)?.closest("label");
+        // A version's switch and its pane show and hide together.
+        return `${el.getAttribute("href")?.split("#v-")[1]}${label?.hidden ? " without its switch" : ""}`;
+      }),
+    ]),
+  );
 const status = (page: Page) => page.locator("[data-count]");
 /** The first page's whole heading: a list in numbered pages says which one it is. */
 const heading = async (page: Page, path: string, title: string) =>
