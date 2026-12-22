@@ -28,10 +28,13 @@ const TYPES: Readonly<Record<string, string>> = {
   ".woff2": "font/woff2",
 };
 
-export function buildLargeSite(count: 30 | 31 | 60 | 61 | 80): LargeSite {
+export function buildLargeSite(
+  count: 23 | 30 | 31 | 40 | 60 | 61 | 80,
+  list: "backpacks" | "slings" = "backpacks",
+): LargeSite {
   const dir = mkdtempSync(join(tmpdir(), `cj-large-${count}-`));
   const script = fileURLToPath(new URL("../apps/web/test/large-site/build.ts", import.meta.url));
-  const built = spawnSync("bun", [script, String(count), dir], { encoding: "utf8", timeout: 90_000 });
+  const built = spawnSync("bun", [script, String(count), dir, list], { encoding: "utf8", timeout: 90_000 });
   if (built.status !== 0) throw new Error(`the ${count}-bag site did not build: ${built.stderr}`);
   const client = join(dir, "client");
   const block = /^\/\*\n((?: {2}.*\n)+)/m.exec(readFileSync(join(client, "_headers"), "utf8"))?.[1] ?? "";
@@ -60,7 +63,7 @@ export function buildLargeSite(count: 30 | 31 | 60 | 61 | 80): LargeSite {
       const asked: string[] = [];
       await page.route("**/*", async (route) => {
         const path = decodeURIComponent(new URL(route.request().url()).pathname);
-        const kind = /^\/assets\/(?:later-(index|data)|(large-list))-/.exec(path);
+        const kind = /^\/assets\/(?:later-(index|data)|(large-list|large-combined))-/.exec(path);
         const later = kind && ((kind[1] ?? "script") as LaterFile);
         if (later || path.endsWith(".svg")) asked.push(later ?? path);
         if (later) {
