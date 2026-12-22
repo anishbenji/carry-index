@@ -294,13 +294,15 @@ fabric family notes) is in `src/pages.tsx`.
 - `src/weight/zoom.ts` zooms and pans that chart. A view is the part shown: its left and top edges as shares of the
   whole, and a zoom each way, from 1 to 16. `draw` narrows its axes to the view, so the whole chart comes out exactly as
   the still picture does. Zoom with a pinch, two taps or clicks on empty space, the buttons, + and −, or the wheel with
-  Ctrl or Cmd. Pan with a drag or the arrow keys. Reset or 0 shows the whole chart. A plain wheel always scrolls the
-  page. One finger scrolls it over the whole chart (`touch-action: pan-x pan-y`) and moves a zoomed one (`none`), so the
-  buttons stay at the top of the screen for as long as the chart is there. "Zoom to these" fits the compared bags, or
-  what the filters leave, or the chosen bag. Nothing animates. While the chart moves, names travel with their bags; when
-  it stops they are placed again and a live region says how many bags are in view and between which volumes.
-- `src/weight/compare.ts` holds up to five bags. They stay highlighted and on the chart whatever the filters leave, only
-  they are named, and each is listed with its fabrics and weights on a button that removes it.
+  Ctrl or Cmd. Pan with two fingers, a mouse drag, the arrow buttons shown while zoomed, or the arrow keys. Reset or 0
+  shows the whole chart. A plain wheel and a single finger always scroll the page, zoomed or not
+  (`touch-action: pan-x pan-y`). The buttons stay at the top of the screen for as long as the chart is there, and a dimmed one does nothing.
+  The chart itself is not a tab stop, as the buttons do all its keys do. "Zoom to these" fits the compared bags, or what
+  the filters leave, or the chosen bag. Nothing animates. While the chart moves, names travel with their bags; when it
+  stops (`aria-busy` turns `false`) they are placed again and a live region says how many bags are in view, and between
+  which volumes and weights.
+- `src/weight/compare.ts` holds up to five bags. They stay highlighted whatever the filters leave, wherever the zoomed
+  part shows them, only they are named, and each is listed with its fabrics and weights on a button that removes it.
 - The other listing charts mark each build class by shape as well as colour (WCAG 1.4.1): structured an ink dot, ultralight a
   signal-coloured square on the dot's centre and size, packable a purple ring; the legend's swatches match. A model's
   other builds take the smaller size (`dot-2`) in the same shape, and its range bar takes its class colour

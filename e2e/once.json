@@ -2528,6 +2528,34 @@
   },
   {
     "file": "weight-zoom.spec.ts",
+    "title": "a dimmed button changes and announces nothing, and + dims at the closest zoom",
+    "tag": "once",
+    "reason": "The buttons do the same at every width; dark changes colour only.",
+    "proof": "Expected: let a dimmed button act -> fails desktop-light."
+  },
+  {
+    "file": "weight-zoom.spec.ts",
+    "title": "a click beside the plot of /backpacks picks no bag, though one lies there out of view",
+    "tag": "once",
+    "reason": "A tap and a click pick the same way at every width; dark changes colour only.",
+    "proof": "Expected: pick the nearest mark wherever the click lands -> fails desktop-light."
+  },
+  {
+    "file": "weight-zoom.spec.ts",
+    "title": "a click beside the plot of /slings picks no bag, though one lies there out of view",
+    "tag": "once",
+    "reason": "A tap and a click pick the same way at every width; dark changes colour only.",
+    "proof": "Expected: pick the nearest mark wherever the click lands -> fails desktop-light."
+  },
+  {
+    "file": "weight-zoom.spec.ts",
+    "title": "a mouse let go outside the chart no longer moves it",
+    "tag": "once",
+    "reason": "Mouse only; dark changes colour only.",
+    "proof": "Expected: keep a drag going with no button pressed -> fails desktop-light."
+  },
+  {
+    "file": "weight-zoom.spec.ts",
     "title": "a drag and the arrow keys pan a zoomed chart, and a drag leaves the chosen bag chosen",
     "tag": "once",
     "reason": "Mouse and keyboard only; the phone test covers touch. dark changes colour only.",
@@ -2535,10 +2563,24 @@
   },
   {
     "file": "weight-zoom.spec.ts",
-    "title": "on a phone one finger scrolls the page past the whole chart, a pinch or double tap zooms, and Reset frees the page",
+    "title": "on a phone one finger always scrolls /backpacks, and two fingers, two taps or the buttons zoom and move its chart",
     "tag": "phone-light",
     "reason": "Touch gestures; dark changes colour only.",
-    "proof": "Observed: keep `touch-action: none` at the whole chart -> fails phone-light."
+    "proof": "Expected: let one finger move a zoomed chart (`touch-action: none`) -> fails phone-light."
+  },
+  {
+    "file": "weight-zoom.spec.ts",
+    "title": "on a phone one finger always scrolls /slings, and two fingers, two taps or the buttons zoom and move its chart",
+    "tag": "phone-light",
+    "reason": "Touch gestures; dark changes colour only.",
+    "proof": "Expected: let one finger move a zoomed chart (`touch-action: none`) -> fails phone-light."
+  },
+  {
+    "file": "weight-zoom.spec.ts",
+    "title": "on a phone the chosen bag's details cover neither the axis nor the focused control beside five compared bags",
+    "tag": "phone-light",
+    "reason": "The details are pinned to the screen only on a phone; dark changes colour only.",
+    "proof": "Expected: drop the page's `scroll-padding-bottom` -> fails phone-light."
   },
   {
     "file": "weight-zoom.spec.ts",

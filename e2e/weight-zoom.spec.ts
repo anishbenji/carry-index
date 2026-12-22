@@ -15,15 +15,7 @@ async function openChart(page: Page, path = `${LIST}#map`) {
 
 /** The litres and weights on the axes, once the drawing has settled: names come back after a movement's last frame. */
 async function axes(svg: Locator) {
-  let last = "";
-  await expect
-    .poll(async () => {
-      const now = await svg.evaluate((el) => el.innerHTML);
-      const same = now === last;
-      last = now;
-      return same;
-    })
-    .toBe(true);
+  await expect(svg).toHaveAttribute("aria-busy", "false");
   return svg.evaluate((el) => {
     const texts = [...(el.querySelector("g")?.querySelectorAll("text") ?? [])].slice(2);
     const read = (end: boolean) =>
@@ -32,10 +24,25 @@ async function axes(svg: Locator) {
   });
 }
 const width = (values: number[]) => Math.max(...values) - Math.min(...values);
-const zoomedIn = (now: Awaited<ReturnType<typeof axes>>, before: Awaited<ReturnType<typeof axes>>) => {
-  expect(width(now.litres)).toBeLessThan(width(before.litres));
+type Axes = Awaited<ReturnType<typeof axes>>;
+/** The axes once both have closed in from `before`: a wheel or a tap can reach the page after the call that sent it. */
+async function zoomedIn(svg: Locator, before: Axes) {
+  await expect.poll(async () => width((await axes(svg)).litres)).toBeLessThan(width(before.litres));
+  const now = await axes(svg);
   expect(width(now.weights)).toBeLessThan(width(before.weights));
-};
+  return now;
+}
+/** Counts every change to the chart, its controls and what they announce. */
+const changes = (plot: Locator) =>
+  plot.evaluateHandle((el) => {
+    const seen = { count: 0 };
+    new MutationObserver((list) => {
+      seen.count += list.length;
+    }).observe(el, { subtree: true, childList: true, characterData: true, attributes: true });
+    return seen;
+  });
+const twoFrames = (page: Page) =>
+  page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
 /** A bare place in the plot that is on screen, away from every mark and name. */
 const emptySpot = (svg: Locator) =>
   svg.evaluate((el) => {
@@ -79,10 +86,10 @@ test("buttons, keys, Ctrl or Cmd with the wheel and a double click zoom, and Res
     await test.step(name, async () => {
       await zoom();
       expect(await svg.evaluate((el) => el.getAnimations({ subtree: true }).length)).toBe(0);
-      zoomedIn(await axes(svg), whole);
+      await zoomedIn(svg, whole);
       await expect(reset).toHaveAttribute("aria-disabled", "false");
       await back();
-      expect(await axes(svg)).toEqual(whole);
+      await expect.poll(() => axes(svg)).toEqual(whole);
       expect(await svg.innerHTML()).toBe(drawing);
     });
   expect(errors).toEqual([]);
@@ -102,6 +109,86 @@ test("a plain wheel scrolls the page over the whole chart and over a zoomed one"
     await expect.poll(() => page.evaluate(() => scrollY)).toBe(top + 120);
     expect(await axes(svg)).toEqual(before);
   }
+});
+
+test("a dimmed button changes and announces nothing, and + dims at the closest zoom", { tag: "@once" }, async ({
+  page,
+}) => {
+  const { plot, svg } = await openChart(page);
+  const button = (name: string) => plot.getByRole("button", { name, exact: true });
+  /** Presses a dimmed button, which Playwright would otherwise wait on. */
+  const press = async (names: string[]) => {
+    await axes(svg);
+    const seen = await changes(plot);
+    for (const name of names) {
+      await expect(button(name)).toHaveAttribute("aria-disabled", "true");
+      await button(name).click({ force: true });
+    }
+    await twoFrames(page);
+    expect(await seen.evaluate((s) => s.count)).toBe(0);
+  };
+  await press(["Zoom out", "Reset zoom", "Zoom to these", "Compare"]);
+  // 1.5 to the 7th is the first step past 16.
+  for (let i = 0; i < 7; i++) {
+    await expect(button("Zoom in")).toHaveAttribute("aria-disabled", "false");
+    await button("Zoom in").click();
+    await axes(svg);
+  }
+  await press(["Zoom in"]);
+});
+
+for (const list of ["/backpacks", "/slings"])
+  test(`a click beside the plot of ${list} picks no bag, though one lies there out of view`, { tag: "@once" }, async ({
+    page,
+  }) => {
+    const { plot, svg, pick } = await openChart(page, `${list}#map`);
+    // The bag with the longest range: its lightest build can go below the plot while the rest stays in it.
+    const id = await svg.evaluate((el) => {
+      const tall = (g: Element) => g.querySelector(".range-bar")?.getBoundingClientRect().height ?? 0;
+      return [...el.querySelectorAll<SVGElement>("[data-point]")].reduce((a, b) => (tall(b) > tall(a) ? b : a)).dataset
+        .point;
+    });
+    await pick.selectOption(id ?? "");
+    await plot.getByRole("button", { name: "Zoom to these" }).click();
+    await axes(svg);
+    await svg.evaluate((el) => el.scrollIntoView({ block: "end" }));
+    const range = svg.locator(`[data-point="${id}"] .range-bar`);
+    const ends = async () => {
+      const [chart, bar] = [await svg.boundingBox(), await range.boundingBox()];
+      if (!chart || !bar) throw Error("missing range");
+      return { x: bar.x + bar.width / 2, top: bar.y, bottom: bar.y + bar.height, floor: chart.y + chart.height - 35 };
+    };
+    const was = await ends();
+    const from = await emptySpot(svg);
+    await page.mouse.move(from.x, from.y);
+    await page.mouse.down();
+    await page.mouse.move(from.x, from.y + was.floor + 9 - was.bottom, { steps: 4 });
+    await page.mouse.up();
+    await axes(svg);
+    const now = await ends();
+    expect(now.bottom - now.floor).toBeGreaterThan(5);
+    await pick.selectOption("-1");
+    await page.mouse.click(now.x, now.floor + 6);
+    await expect(pick).toHaveValue("-1");
+    await page.mouse.click(now.x, now.floor - 20);
+    await expect(pick).not.toHaveValue("-1");
+  });
+
+test("a mouse let go outside the chart no longer moves it", { tag: "@once" }, async ({ page }) => {
+  const errors = await watch(page);
+  const { plot, svg } = await openChart(page);
+  await plot.getByRole("button", { name: "Zoom in" }).click();
+  const before = await axes(svg);
+  const { x, y } = await emptySpot(svg);
+  const left = (await svg.boundingBox())?.x ?? 0;
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(left - 20, y);
+  await page.mouse.up();
+  await page.mouse.move(x, y, { steps: 5 });
+  await page.mouse.move(x + 40, y + 40, { steps: 5 });
+  expect(await axes(svg)).toEqual(before);
+  expect(errors).toEqual([]);
 });
 
 test("a drag and the arrow keys pan a zoomed chart, and a drag leaves the chosen bag chosen", { tag: "@once" }, async ({
@@ -156,67 +243,143 @@ test("a drag and the arrow keys pan a zoomed chart, and a drag leaves the chosen
   await expect(pick).toHaveValue(id);
 });
 
-test("on a phone one finger scrolls the page past the whole chart, a pinch or double tap zooms, and Reset frees the page", {
+for (const list of ["/backpacks", "/slings"])
+  test(`on a phone one finger always scrolls ${list}, and two fingers, two taps or the buttons zoom and move its chart`, {
+    tag: "@phone-light",
+  }, async ({ page }) => {
+    const { plot, svg } = await openChart(page, `${list}#map`);
+    const place = () => svg.evaluate((el) => scrollTo(0, scrollY + el.getBoundingClientRect().top - 60));
+    await place();
+    const cdp = await page.context().newCDPSession(page);
+    const touch = (type: string, ...points: [x: number, y: number][]) =>
+      cdp.send("Input.dispatchTouchEvent", {
+        type: type as "touchStart",
+        touchPoints: points.map(([x, y], id) => ({ x, y, id })),
+      });
+    const swipe = async (dy: number) => {
+      await touch("touchStart", [200, 500]);
+      for (let i = 1; i <= 8; i++) await touch("touchMove", [200, 500 + (dy * i) / 8]);
+      await touch("touchEnd");
+    };
+    /** How far down the page is, once a swipe's own momentum has ended. */
+    const scroll = async () => {
+      let last = -1;
+      await expect
+        .poll(async () => {
+          const now = await page.evaluate(() => Math.round(scrollY));
+          const still = now === last;
+          last = now;
+          return still;
+        })
+        .toBe(true);
+      return last;
+    };
+    const whole = await axes(svg);
+    let top = await scroll();
+    await swipe(-200);
+    expect(await scroll()).toBeGreaterThan(top + 100);
+    expect(await axes(svg)).toEqual(whole);
+
+    await place();
+    top = await scroll();
+    // One finger starts on a mark, which the first redraw removes from under it.
+    const mark = await svg.evaluate((el) => {
+      for (const dot of el.querySelectorAll(".build-dot")) {
+        const { x, y, width, height } = dot.getBoundingClientRect();
+        const at = { x: x + width / 2, y: y + height / 2 };
+        if (at.x > 110 && at.x < 230 && at.y > 200 && at.y < 450) return at;
+      }
+      throw Error("no mark");
+    });
+    const { x, y } = mark;
+    await touch("touchStart", [x, y], [x + 40, y + 40]);
+    for (let i = 1; i <= 8; i++) await touch("touchMove", [x - 8 * i, y - 8 * i], [x + 40 + 8 * i, y + 40 + 8 * i]);
+    await touch("touchEnd");
+    // The fingers end 4.2 times as far apart.
+    const pinched = await zoomedIn(svg, whole);
+    expect(width(pinched.litres)).toBeLessThan(width(whole.litres) / 2.5);
+    await touch("touchStart", [150, 380], [250, 380]);
+    for (let i = 1; i <= 8; i++) await touch("touchMove", [150, 380 - 15 * i], [250, 380 - 15 * i]);
+    await touch("touchEnd");
+    const moved = await axes(svg);
+    expect(moved.litres).toEqual(pinched.litres);
+    expect(moved.weights[0]).toBeLessThan(pinched.weights[0] ?? 0);
+    expect(await page.evaluate(() => visualViewport?.scale)).toBe(1);
+    expect(await scroll()).toBe(top);
+
+    await swipe(-200);
+    expect(await scroll()).toBeGreaterThan(top + 100);
+    expect(await axes(svg)).toEqual(moved);
+
+    // The buttons stay on screen wherever the page is stopped over the chart.
+    const button = (name: string) => plot.getByRole("button", { name });
+    await expect(button("Reset zoom")).toBeInViewport({ ratio: 1 });
+    const chart = await svg.boundingBox();
+    await button("Reset zoom").tap();
+    await expect.poll(() => axes(svg)).toEqual(whole);
+    await expect(button("Move right")).toBeHidden();
+    await button("Zoom in").tap();
+    await button("Zoom in").tap();
+    let before = await axes(svg);
+    expect(await svg.boundingBox()).toEqual(chart);
+    for (const [way, axis, sign] of [
+      ["right", "litres", 1],
+      ["left", "litres", -1],
+      ["up", "weights", 1],
+      ["down", "weights", -1],
+    ] as const) {
+      const arrow = button(`Move ${way}`);
+      await expect(arrow).toBeInViewport({ ratio: 1 });
+      const size = await arrow.boundingBox();
+      expect(Math.min(size?.width ?? 0, size?.height ?? 0)).toBeGreaterThanOrEqual(24);
+      for (let i = 0; i < 3; i++) await arrow.tap();
+      const now = await axes(svg);
+      expect(Math.sign((now[axis][0] ?? 0) - (before[axis][0] ?? 0)), way).toBe(sign);
+      before = now;
+    }
+    await button("Reset zoom").tap();
+    await expect.poll(() => axes(svg)).toEqual(whole);
+    const spot = await emptySpot(svg);
+    const tap: [number, number] = [spot.x, spot.y];
+    // Sent together: on a busy machine a second `tap` can come too late to be a double tap.
+    await Promise.all([touch("touchStart", tap), touch("touchEnd"), touch("touchStart", tap), touch("touchEnd")]);
+    await zoomedIn(svg, whole);
+  });
+
+test("on a phone the chosen bag's details cover neither the axis nor the focused control beside five compared bags", {
   tag: "@phone-light",
 }, async ({ page }) => {
-  const { plot, svg } = await openChart(page);
-  const place = () => svg.evaluate((el) => scrollTo(0, scrollY + el.getBoundingClientRect().top - 60));
-  await place();
-  const cdp = await page.context().newCDPSession(page);
-  const touch = (type: string, ...points: [x: number, y: number][]) =>
-    cdp.send("Input.dispatchTouchEvent", {
-      type: type as "touchStart",
-      touchPoints: points.map(([x, y], id) => ({ x, y, id })),
-    });
-  const swipe = async (dy: number) => {
-    await touch("touchStart", [200, 500]);
-    for (let i = 1; i <= 8; i++) await touch("touchMove", [200, 500 + (dy * i) / 8]);
-    await touch("touchEnd");
-  };
-  /** How far down the page is, once a swipe's own momentum has ended. */
-  const scroll = async () => {
-    let last = -1;
-    await expect
-      .poll(async () => {
-        const now = await page.evaluate(() => Math.round(scrollY));
-        const still = now === last;
-        last = now;
-        return still;
-      })
-      .toBe(true);
-    return last;
-  };
-  const whole = await axes(svg);
-  let top = await scroll();
-  await swipe(-200);
-  expect(await scroll()).toBeGreaterThan(top + 100);
-  expect(await axes(svg)).toEqual(whole);
+  const { plot, svg, pick } = await openChart(page);
+  for (const index of [3, 10, 17, 24, 31]) {
+    await pick.selectOption({ index });
+    await plot.getByRole("button", { name: "Compare" }).click();
+  }
+  await expect(plot.getByRole("button", { name: /^Remove / })).toHaveCount(5);
+  await pick.selectOption({ index: 5 });
+  const details = plot.locator("output");
+  await expect(details).toHaveCSS("position", "fixed");
+  const edge = async () => (await details.boundingBox())?.y ?? 0;
+  await svg.evaluate((el) => el.scrollIntoView({ block: "end" }));
+  const axis = await svg.locator("text", { hasText: /^L$/ }).boundingBox();
+  expect((axis?.y ?? Infinity) + (axis?.height ?? 0)).toBeLessThanOrEqual(await edge());
 
-  // The same part of the chart is under the fingers however far the swipe carried the page.
-  await place();
-  top = await scroll();
-  await touch("touchStart", [180, 380], [220, 420]);
-  for (let i = 1; i <= 8; i++) await touch("touchMove", [180 - 9 * i, 380 - 9 * i], [220 + 9 * i, 420 + 9 * i]);
-  await touch("touchEnd");
-  const pinched = await axes(svg);
-  zoomedIn(pinched, whole);
-  expect(await page.evaluate(() => visualViewport?.scale)).toBe(1);
-  await swipe(-200);
-  expect((await axes(svg)).weights[0]).toBeLessThan(pinched.weights[0] ?? 0);
-  expect(await scroll()).toBe(top);
-
-  // Reset stays on screen wherever the page is stopped over the chart.
-  const reset = plot.getByRole("button", { name: "Reset zoom" });
-  await expect(reset).toBeInViewport({ ratio: 1 });
-  await reset.tap();
-  expect(await axes(svg)).toEqual(whole);
-  await swipe(-150);
-  expect(await scroll()).toBeGreaterThan(top + 80);
-  expect(await axes(svg)).toEqual(whole);
-  const { x, y } = await emptySpot(svg);
-  // Sent together: on a busy machine a second `tap` can come too late to be a double tap.
-  await Promise.all([touch("touchStart", [x, y]), touch("touchEnd"), touch("touchStart", [x, y]), touch("touchEnd")]);
-  zoomedIn(await axes(svg), whole);
+  // The first control after the chart, left at the foot of the screen, then reached with Tab.
+  await plot.evaluate((el) => {
+    const next = [...document.querySelectorAll<HTMLElement>("a[href], button, input, select")].find(
+      (n) => el.compareDocumentPosition(n) & Node.DOCUMENT_POSITION_FOLLOWING && n.checkVisibility() && !el.contains(n),
+    );
+    if (!next) throw Error("nothing after the chart");
+    [...el.querySelectorAll("button")].findLast((b) => b.checkVisibility())?.focus({ preventScroll: true });
+    scrollBy(0, next.getBoundingClientRect().bottom - innerHeight + 4);
+  });
+  await page.keyboard.press("Tab");
+  const focused = await page.evaluate(() => {
+    const el = document.activeElement;
+    return { after: !el?.closest("#vplot"), bottom: el?.getBoundingClientRect().bottom ?? Infinity };
+  });
+  expect(focused.after).toBe(true);
+  await expect(details).toHaveCSS("position", "fixed");
+  expect(focused.bottom).toBeLessThanOrEqual(await edge());
 });
 
 test("Zoom to these fits the filtered bags, and the zoom outlives a filter or unit change", {
@@ -234,12 +397,17 @@ test("Zoom to these fits the filtered bags, and the zoom outlives a filter or un
   expect(Math.max(...close.litres)).toBeLessThanOrEqual(28);
   await expect(active).toHaveCount(total);
   await expect(plot.locator('[aria-live="polite"].sr-only')).toHaveText(
-    new RegExp(`^Bags in view: ${total}, from \\d+(\\.\\d)? to \\d+(\\.\\d)? L$`),
+    new RegExp(`^Bags in view: ${total}, \\d+ to \\d+ L, \\d+ to \\d+ g$`),
   );
 
   await page.locator('[data-units-set="imperial"]').click();
   await expect(svg.locator("text").first()).toHaveText("lb");
-  expect((await axes(svg)).litres).toEqual(close.litres);
+  const pounds = await axes(svg);
+  expect(pounds.litres).toEqual(close.litres);
+  const step = (values: number[]) => Math.abs((values[1] ?? 0) - (values[0] ?? 0));
+  expect(pounds.weights.length).toBeGreaterThan(3);
+  expect(Math.max(...pounds.weights) * 453.59).toBeLessThan(Math.max(...close.weights) + step(close.weights));
+  expect(Math.min(...pounds.weights) * 453.59).toBeGreaterThan(Math.min(...close.weights) - step(close.weights));
   await page.locator('[data-units-set="metric"]').click();
   await plot.getByRole("button", { name: "Clear filters" }).click();
   await expect(svg.locator("[data-dim]")).toHaveCount(0);
@@ -290,6 +458,9 @@ test("up to five bags stay highlighted and listed in either unit, through filter
   const five = new Set(six.slice(0, 5));
   expect(new Set(await hot())).toEqual(five);
   await expect(svg.locator(".hot:has(text)")).toHaveCount(5);
+  await pick.selectOption(six[0] ?? "");
+  await expect(compare).toHaveCount(0);
+  await expect(plot.getByRole("button", { name: "Remove", exact: true })).toBeVisible();
   await pick.selectOption(six[5] ?? "");
   await compare.click();
   await expect(listed).toHaveCount(5);
@@ -328,13 +499,14 @@ test("a zoomed comparison shows its focus and passes axe", async ({ page }) => {
   await plot.getByRole("button", { name: "Zoom in" }).focus();
   await page.keyboard.press("Enter");
   await axes(svg);
-  for (const name of ["Reset zoom", "Zoom to these", "Compare"]) {
+  for (const name of ["Reset zoom", "Zoom to these", "Compare", "Move left", "Move up", "Move down", "Move right"]) {
     await page.keyboard.press("Tab");
-    await expect(plot.getByRole("button", { name })).toBeFocused();
+    const button = plot.getByRole("button", { name });
+    await expect(button).toBeFocused();
+    expect(await button.evaluate((el) => getComputedStyle(el).outlineStyle)).toBe("solid");
   }
   await page.keyboard.press("Tab");
-  await expect(svg).toBeFocused();
-  expect(await svg.evaluate((el) => getComputedStyle(el).outlineStyle)).toBe("solid");
+  await expect(plot.locator(":focus")).toHaveCount(0);
   const { violations } = await new AxeBuilder({ page }).include("#vplot").analyze();
   expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(", ")}`)).toEqual([]);
 });
