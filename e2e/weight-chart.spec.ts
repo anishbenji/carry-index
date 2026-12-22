@@ -146,7 +146,7 @@ for (const [path, width] of LISTS.flatMap((path) => [390, 1280].map((width) => [
       const colours = await rays.evaluateAll((lines) => lines.map((line) => getComputedStyle(line).stroke));
       expect(new Set(colours).size).toBe(rates.length);
       if (path === "/backpacks")
-        await expect(svg.locator("[data-point]:has(text)")).toHaveCount(width === 390 ? 25 : 41);
+        await expect(svg.locator("[data-point]:has(text)")).toHaveCount(width === 390 ? 26 : 42);
     }
   });
 }

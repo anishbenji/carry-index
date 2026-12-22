@@ -2196,16 +2196,29 @@ const approved: Record<string, { versions: string[]; comparison?: string }> = {
       "city-pack-pro-2-x-pac-24l",
     ],
   },
+  "aer/aer-city-sling-3": {
+    versions: ["aer-city-sling-3-cordura-1680d", "aer-city-sling-3-ultra-400x", "aer-city-sling-3-x-pac-vx42"],
+  },
+  "aer/aer-day-sling-4": {
+    versions: ["aer-day-sling-4-cordura-1680d", "aer-day-sling-4-ultra-400x", "aer-day-sling-4-x-pac-vx42"],
+  },
   "aer/aer-day-sling-4-max": {
     versions: ["aer-day-sling-4-max-cordura-1680d", "aer-day-sling-4-max-ultra-400x", "aer-day-sling-4-max-x-pac-vx42"],
   },
+  "aer/aer-go-pack-2": { versions: ["aer-go-pack-2-crinkle-210d"] },
+  "aer/aer-go-sling-2": { versions: ["aer-go-sling-2-crinkle-210d"] },
+  "aer/aer-pro-sling": { versions: ["aer-pro-sling-recor-840d"] },
   "aer/aer-sling-bag-3": { versions: ["aer-sling-bag-3-1680d"] },
+  "aer/aer-street-sling": {
+    versions: ["aer-street-sling-cordura-1680d", "aer-street-sling-ultra-400x", "aer-street-sling-x-pac-vx42"],
+  },
   "aer/aer-travel-pack-4-28l": {
     versions: ["travel-pack-4-28l", "travel-pack-4-ultra-28l", "travel-pack-4-x-pac-28l"],
   },
   "aer/aer-travel-pack-4-35l": {
     versions: ["travel-pack-4-35l", "travel-pack-4-ultra-35l", "travel-pack-4-x-pac-35l"],
   },
+  "aer/aer-travel-sling-2": { versions: ["aer-travel-sling-2-cordura-1680d", "aer-travel-sling-2-x-pac-vx42"] },
   "alpaka/alpaka-flight-pouch": {
     versions: [
       "alpaka-flight-pouch-axoflux-210d",
@@ -2222,6 +2235,9 @@ const approved: Record<string, { versions: string[]; comparison?: string }> = {
       "alpaka-flight-pouch-pro-ultradyne",
       "alpaka-flight-pouch-pro-x42",
     ],
+  },
+  "alpaka/alpaka-flight-satchel": {
+    versions: ["alpaka-flight-satchel-axoflux-210d", "alpaka-flight-satchel-epx400", "alpaka-flight-satchel-ultradyne"],
   },
   "alpaka/alpaka-flight-sling-1l": {
     versions: [
@@ -2240,6 +2256,7 @@ const approved: Record<string, { versions: string[]; comparison?: string }> = {
       "alpaka-flight-sling-2l-vx21",
     ],
   },
+  "alpaka/alpaka-flight-sling-pro-2-5l": { versions: ["alpaka-flight-sling-pro-2-5l-axoflux-400d"] },
   "alpaka/alpaka-flight-tote-l": { versions: ["alpaka-flight-tote-l-axoflux-400d"] },
   "alpaka/alpaka-flight-tote-m": { versions: ["alpaka-flight-tote-m-axoflux-400d"] },
   "alpaka/alpaka-momentum-backpack": { versions: ["momentum-backpack"] },

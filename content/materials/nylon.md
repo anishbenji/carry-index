@@ -25,7 +25,7 @@ An independent fact-check on 23 Oct 2026 compared every number and claim on this
 - Axoflux 600D fibre.
 - Independent like-for-like nylon vs polyester tests.
 
-## Sources (60, numbered as on the page)
+## Sources (69, numbered as on the page)
 
 1. [Britannica — Nylon](https://www.britannica.com/science/nylon)
 2. [Swicofil — Fibre density chart](https://www.swicofil.com/commerce/basic-information/yarn-manual/density-chart)
@@ -92,3 +92,7 @@ An independent fact-check on 23 Oct 2026 compared every number and claim on this
 63. [EVERGOODS — CIVIC Access Pouch 1L](https://evergoods.us/products/civic-access-pouch-1l)
 64. [EVERGOODS — CIVIC Access Pouch 2L](https://evergoods.us/products/civic-access-pouch-2l)
 65. [ALPAKA — Flight Sling 1L](https://alpakagear.com/products/flight-sling-1l)
+66. [CORDURA — re/cor](https://cordura.com/RECOR)
+67. [Aer — Pro Sling](https://web.archive.org/web/20261127070748/https://aersf.com/products/pro-sling)
+68. [Aer — Go Sling 2](https://aersf.com/products/go-sling-2)
+69. [Aer — Go Pack 2](https://aersf.com/products/go-pack-2)

@@ -22,13 +22,15 @@ const numbered = bags.length > CARDS_IN_HTML;
 
 async function expectModels(items: Locator, models: typeof bags, attribute = "data-model") {
   expect(models.length).toBeGreaterThan(0);
-  await expect(items).toHaveCount(models.length);
-  expect(
-    await items.evaluateAll(
-      (nodes, attr) => nodes.map((n) => n.getAttribute(attr) ?? "").sort((a, b) => a.localeCompare(b)),
-      attribute,
-    ),
-  ).toEqual(models.map((m) => m.slug).sort((a, b) => a.localeCompare(b)));
+  // Waits for the bags, not their number: a filtered list can hold as many cards as the page it replaces.
+  await expect
+    .poll(() =>
+      items.evaluateAll(
+        (nodes, attr) => nodes.map((n) => n.getAttribute(attr) ?? "").sort((a, b) => a.localeCompare(b)),
+        attribute,
+      ),
+    )
+    .toEqual(models.map((m) => m.slug).sort((a, b) => a.localeCompare(b)));
 }
 
 /** These bags' cards, or the first page of them when the list is numbered and they need more than one. */
