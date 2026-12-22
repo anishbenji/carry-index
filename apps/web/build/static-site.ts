@@ -326,12 +326,7 @@ export function staticSite(options: StaticSiteOptions): Plugin {
           )
         )
           return source.replace("const NUMBERED_ONLY: boolean = false", "const NUMBERED_ONLY = true");
-        return fit && realPath.endsWith("/fit.ts")
-          ? source.replace(
-              "declare const __FIT_ASSET__: VerifiedAsset;",
-              `const __FIT_ASSET__ = ${JSON.stringify(fit.summary)};`,
-            )
-          : source;
+        return source;
       },
     },
     async buildStart() {
@@ -619,7 +614,7 @@ export function staticSite(options: StaticSiteOptions): Plugin {
         combinedCss,
         pages,
         ...(sharing ? { images: sharing.images } : {}),
-        renderBody: (page) => renderPage(page, journal.posts[0], sections),
+        renderBody: (page) => renderPage(page, journal.posts[0], sections, fit?.summary),
         css,
         ...(homeSheet?.type === "asset" ? { homeCss: text(homeSheet.source) } : {}),
         ...(listingCss === undefined ? {} : { listingCss }),
