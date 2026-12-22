@@ -6,7 +6,7 @@ evergoods-civic-travel-bag-ultra:
   kind: maker-page
   publisher: Evergoods
   archived: null
-  last_ok: '2026-12-10'
+  last_ok: '2026-12-22'
 aer-city-pack-pro-2-ultra-24l:
   url: https://aersf.com/products/city-pack-pro-2-ultra-24l
   kind: maker-page
@@ -24,73 +24,73 @@ ula-ultra-cicada:
   kind: maker-page
   publisher: ULA Equipment
   archived: null
-  last_ok: '2026-12-10'
+  last_ok: '2026-12-22'
 ula-ultra-cicada-ewp:
   url: https://www.ula-equipment.com/product/ultra-cicada-ewp/
   kind: maker-page
   publisher: ULA Equipment
   archived: null
-  last_ok: '2026-12-10'
+  last_ok: '2026-12-22'
 ula-ultra-muse-cicada:
   url: https://www.ula-equipment.com/product/ultra-muse-cicada/
   kind: maker-page
   publisher: ULA Equipment
   archived: null
-  last_ok: '2026-12-10'
+  last_ok: '2026-12-22'
 ula-ultra-30l-patchless-dragonfly:
   url: https://www.ula-equipment.com/product/ultra-30l-patchless-dragonfly/
   kind: maker-page
   publisher: ULA Equipment
   archived: null
-  last_ok: '2026-12-10'
+  last_ok: '2026-12-22'
 ula-ultra-dragonfly:
   url: https://www.ula-equipment.com/product/ultra-dragonfly/
   kind: maker-page
   publisher: ULA Equipment
   archived: null
-  last_ok: '2026-12-10'
+  last_ok: '2026-12-22'
 ula-30l-dragonfly-pass-thru:
   url: https://www.ula-equipment.com/product/30l-dragonfly-pass-thru/
   kind: maker-page
   publisher: ULA Equipment
   archived: null
-  last_ok: '2026-12-10'
+  last_ok: '2026-12-22'
 ctactical-ct15-lite-ultra200x:
   url: https://ctactical.com/products/ct15-lite-ultra200x
   kind: maker-page
   publisher: Ctactical
   archived: null
-  last_ok: '2026-12-10'
+  last_ok: '2026-12-22'
 ctactical-ct21-lite-ultra200x:
   url: https://ctactical.com/products/ct21-lite-ultra200x
   kind: maker-page
   publisher: Ctactical
   archived: null
-  last_ok: '2026-12-10'
+  last_ok: '2026-12-22'
 ctactical-ct21-lite-ultra400x:
   url: https://ctactical.com/products/ct21-lite-ultra400x
   kind: maker-page
   publisher: Ctactical
   archived: null
-  last_ok: '2026-12-10'
+  last_ok: '2026-12-22'
 ctactical-ct15-plus-ultra200x:
   url: https://ctactical.com/products/ct15-plus-ultra200x
   kind: maker-page
   publisher: Ctactical
   archived: null
-  last_ok: '2026-12-10'
+  last_ok: '2026-12-22'
 ctactical-ct21-plus-ultra400x:
   url: https://ctactical.com/products/ct21-plus-ultra400x
   kind: maker-page
   publisher: Ctactical
   archived: null
-  last_ok: '2026-12-10'
+  last_ok: '2026-12-22'
 ctactical-ct21-plus-ultra200x:
   url: https://ctactical.com/products/ct21-plus-ultra200x
   kind: maker-page
   publisher: Ctactical
   archived: null
-  last_ok: '2026-12-10'
+  last_ok: '2026-12-22'
 matador-x-carryology-edx-ultra-backpack:
   url: https://www.matadorequipment.com/products/matador-x-carryology-edx-ultra-backpack
   kind: maker-page
@@ -102,13 +102,13 @@ tortuga-superlite-backpack:
   kind: maker-page
   publisher: Tortuga
   archived: null
-  last_ok: '2026-12-10'
+  last_ok: '2026-12-22'
 db-weigh-lighter-hugger-30l-weigh-darker:
   url: https://dbjourney.com/en-us/products/weigh-lighter-hugger-backpack-30l-weigh-darker
   kind: maker-page
   publisher: Db Journey
   archived: null
-  last_ok: '2026-12-10'
+  last_ok: '2026-12-22'
 db-weigh-lighter-hugger-30l-monochrome:
   url: https://dbjourney.com/en-us/products/weigh-lighter-hugger-backpack-30l-monochrome
   kind: maker-page
@@ -376,7 +376,7 @@ evergoods-civic-travel-bag-26l:
   published: null
   relays_maker_info: true
   archived: null
-  last_ok: '2026-11-17'
+  last_ok: '2026-12-22'
   opened_by: Search subagent, page opened through WebFetch on 13 Nov 2026
 ctactical-ct21-v3-0-backpack-slick-ultra400x-wbp:
   url: https://ctactical.vn/products/ct21-v3-0-backpack-slick-ultra400x-wbp
@@ -1221,7 +1221,7 @@ db-hugger-backpack-30l-oatmilk:
   kind: maker-page
   publisher: Db Journey
   title: Hugger Backpack 30L Oatmilk
-  archived: null
+  archived: https://web.archive.org/web/20250917144117/https://dbjourney.com/en-ca/products/hugger-backpack-30l-oatmilk
   last_ok: '2026-11-13'
   opened_by: Claude, WebFetch
 alpaka-kickstarter-momentum-collection:
@@ -1424,7 +1424,7 @@ db-hugger-backpack-30l-black-out-us:
   publisher: Db Journey
   title: Hugger Backpack 30L Black Out
   archived: null
-  last_ok: '2026-11-15'
+  last_ok: '2026-12-22'
   opened_by: Search subagent, Firecrawl (US location)
 aer-uk-city-pack-pro-2-ultra-24l:
   url: https://aersf.co.uk/products/city-pack-pro-2-ultra-24l
