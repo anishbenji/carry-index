@@ -3,6 +3,7 @@ import { fitSchema } from "@cj/schema";
 import { z } from "zod";
 import { checkedChart } from "../../schema/src/weight-chart.ts";
 import { checkCard } from "./card-tree.ts";
+import { BACKPACK_FALLBACK_FILE, FABRIC_FILE } from "./fabric-pages.ts";
 import { isPlainIco, isPlainPng } from "./icons.ts";
 import { hasUnknownNamedReference } from "./named-refs.ts";
 import type { Rule } from "./problems.ts";
@@ -226,13 +227,9 @@ function canonicalJson(bytes: Uint8Array): Uint8Array {
   return new TextEncoder().encode(JSON.stringify(json(bytes)?.value));
 }
 
-// The deploy gate cannot depend on the web app. The directory tests keep these two expressions identical.
-export const BACKPACK_FALLBACK_FILE =
-  /^(backpacks(?:\/uhmwpe)?|slings|pouches)\/(page\/(?:[2-9]|[1-9]\d+)|compare)\.html$/;
-
 export const ALLOW_LIST: readonly AllowListRow[] = [
   { kind: "page", path: /^(?:(?:bags|fabrics)\/)?[a-z0-9-]+\.html$/, accepts: isPage },
-  { kind: "page", path: /^backpacks\/uhmwpe\.html$/, accepts: isPage },
+  { kind: "page", path: FABRIC_FILE, accepts: isPage },
   { kind: "page", path: BACKPACK_FALLBACK_FILE, accepts: isPage },
   { kind: "page", path: /^journal\/[a-z0-9-]+\.html$/, accepts: isPage },
   { kind: "hashed asset", path: /^assets\/[a-z0-9_-]+-[A-Za-z0-9_-]{8}\.(?:js|css)$/, accepts: isUtf8 },

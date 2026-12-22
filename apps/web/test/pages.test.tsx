@@ -9,7 +9,8 @@ import { filterModels, TYPE_SECTIONS, versionTokens } from "../src/directory.ts"
 import type { HomeCount } from "../src/HomePage.tsx";
 import { HomePage, LearnPage } from "../src/HomePage.tsx";
 import { bagReferences, externalHref } from "../src/listing-view.ts";
-import { BagPage, NotFoundPage, navCurrent, SiteLayout } from "../src/pages.tsx";
+import { BagPage, Chart, NotFoundPage, navCurrent, SiteLayout } from "../src/pages.tsx";
+import { FABRIC_PAGES } from "../src/routes.ts";
 import { SkipTarget } from "../src/SkipTarget.tsx";
 import { metricNums } from "../src/scripts/comparison-marks-dom.ts";
 import { initListing } from "../src/scripts/listing-dom.ts";
@@ -373,7 +374,7 @@ describe("UHMWPE backpacks", () => {
   const listing = (models = CATALOGUE.models) =>
     mount(() => (
       <BackpacksPage
-        uhmwpe
+        fabric={FABRIC_PAGES[0]}
         models={models}
         references={CATALOGUE.references}
         drawings={{ "example-pack-30l": DRAWING }}
@@ -644,9 +645,9 @@ describe("UHMWPE backpacks", () => {
   });
 
   it("draws the chart as inline SVG: one dot per build and one label per model", () => {
-    const { root, done } = listing();
+    const { root, done } = mount(() => <Chart models={CATALOGUE.models} />);
     try {
-      const svg = root.querySelector("#map svg");
+      const svg = root.querySelector("svg");
       expect(svg?.getAttribute("role")).toBe("img");
       expect(text(svg?.querySelector("desc"))).toBe(
         "One mark per point, volume across and weight up, its shape and colour by kind of pack as the legend below " +
@@ -665,9 +666,9 @@ describe("UHMWPE backpacks", () => {
   });
 
   it("draws each density ray in its own classed group, the two axes, a variant bar and the smaller second dot", () => {
-    const { root, done } = listing();
+    const { root, done } = mount(() => <Chart models={CATALOGUE.models} />);
     try {
-      const svg = root.querySelector("#map svg");
+      const svg = root.querySelector("svg");
       const groups = [...(svg?.querySelectorAll("g[class^='r']") ?? [])];
       expect(groups.map((g) => g.getAttribute("class"))).toEqual([
         "r65 s0 no-i",
@@ -748,11 +749,9 @@ describe("UHMWPE backpacks", () => {
         builds: [bag("same-point-b"), bag("same-point-b-twin")],
       },
     ];
-    const { root, done } = mount(() => (
-      <BackpacksPage uhmwpe models={models} references={CATALOGUE.references} drawings={{}} />
-    ));
+    const { root, done } = mount(() => <Chart models={models} />);
     try {
-      const dots = [...root.querySelectorAll("#map svg circle.dot")];
+      const dots = [...root.querySelectorAll("circle.dot")];
       expect(dots.map((d) => [d.getAttribute("data-m"), d.getAttribute("r")])).toEqual([
         ["same-point-a", "6"],
         ["same-point-b", "6"],
@@ -769,14 +768,24 @@ describe("UHMWPE backpacks", () => {
   it("names the Almond Oak Travel Backpack V2 with its maker on the chart only", () => {
     const [first, ...rest] = CATALOGUE.models as [PublicModel, ...PublicModel[]];
     const model = { ...first, slug: "almond-oak-25l-v2", name: "Travel Backpack V2 25L" };
+    const chart = mount(() => <Chart models={[model, ...rest]} />);
+    try {
+      expect(text(chart.root.querySelector('text.lbl[data-m="almond-oak-25l-v2"]'))).toBe(
+        "Almond Oak Travel Backpack V2",
+      );
+    } finally {
+      chart.done();
+    }
     const listing = mount(() => (
-      <BackpacksPage uhmwpe models={[model, ...rest]} references={CATALOGUE.references} drawings={{}} />
+      <BackpacksPage
+        fabric={FABRIC_PAGES[0]}
+        models={[model, ...rest]}
+        references={CATALOGUE.references}
+        drawings={{}}
+      />
     ));
     try {
       const { root } = listing;
-      expect(text(root.querySelector('#map svg text.lbl[data-m="almond-oak-25l-v2"]'))).toBe(
-        "Almond Oak Travel Backpack V2",
-      );
       expect(text(root.querySelector(`#packs #bag-almond-oak-25l-v2`))).toContain("Travel Backpack V2 25L");
       expect(text(root.querySelector('#table th a[href$="/almond-oak-25l-v2"]'))).toBe("Travel Backpack V2 25L");
       const outsideChart = [...root.querySelectorAll("section")].filter((s) => !s.closest("#map"));
@@ -1342,7 +1351,7 @@ describe("body corrections on the drawings", () => {
   it("draws a corrected listing view taller by its factor, the side unchanged, and keeps the height line at the published height", () => {
     const { root, done } = mount(() => (
       <BackpacksPage
-        uhmwpe
+        fabric={FABRIC_PAGES[0]}
         models={CATALOGUE.models}
         references={CATALOGUE.references}
         drawings={{ "example-pack-30l": SCALED }}
@@ -1373,7 +1382,7 @@ describe("body corrections on the drawings", () => {
     };
     const { root, done } = mount(() => (
       <BackpacksPage
-        uhmwpe
+        fabric={FABRIC_PAGES[0]}
         models={[partial, ...others]}
         references={CATALOGUE.references}
         drawings={{ "example-pack-30l": SCALED }}
@@ -1397,7 +1406,7 @@ describe("body corrections on the drawings", () => {
   it("keeps an uncorrected card's height line at the drawing's height", () => {
     const { root, done } = mount(() => (
       <BackpacksPage
-        uhmwpe
+        fabric={FABRIC_PAGES[0]}
         models={CATALOGUE.models}
         references={CATALOGUE.references}
         drawings={{ "example-pack-30l": DRAWING }}
@@ -1453,7 +1462,7 @@ describe("review round 5", () => {
   it("lazy-loads the listing cards' sketches but not the bag page's, whose largest view on a phone is fetched first (LCP)", () => {
     const listing = mount(() => (
       <BackpacksPage
-        uhmwpe
+        fabric={FABRIC_PAGES[0]}
         models={CATALOGUE.models}
         references={CATALOGUE.references}
         drawings={{ "example-pack-30l": DRAWING }}
@@ -1600,7 +1609,12 @@ describe("largestView", () => {
     const previous = location.href;
     history.replaceState(null, "", "/backpacks/uhmwpe");
     const { root, done } = mount(() => (
-      <BackpacksPage uhmwpe models={CATALOGUE.models} references={CATALOGUE.references} drawings={{}} />
+      <BackpacksPage
+        fabric={FABRIC_PAGES[0]}
+        models={CATALOGUE.models}
+        references={CATALOGUE.references}
+        drawings={{}}
+      />
     ));
     try {
       openPanel(document);
@@ -1665,7 +1679,7 @@ describe("largestView", () => {
   it("names the one packable build in the chart lede, and gives a range when there are several", () => {
     const lede = (models: typeof CATALOGUE.models): string => {
       const { root, done } = mount(() => (
-        <BackpacksPage uhmwpe models={models} references={CATALOGUE.references} drawings={{}} />
+        <BackpacksPage fabric={FABRIC_PAGES[0]} models={models} references={CATALOGUE.references} drawings={{}} />
       ));
       try {
         return text(root.querySelector("#map .lede")) ?? "";
@@ -1691,7 +1705,12 @@ describe("largestView", () => {
 
   it("orders a grams-per-litre range low to high in each unit system (litres per pound runs the other way)", () => {
     const { root, done } = mount(() => (
-      <BackpacksPage uhmwpe models={CATALOGUE.models} references={CATALOGUE.references} drawings={{}} />
+      <BackpacksPage
+        fabric={FABRIC_PAGES[0]}
+        models={CATALOGUE.models}
+        references={CATALOGUE.references}
+        drawings={{}}
+      />
     ));
     try {
       const values = (el: Element | null | undefined) =>
@@ -1713,7 +1732,12 @@ describe("largestView", () => {
 describe("review round 6, listing", () => {
   it("shows the fabric filter and fabric sort only when the cards have more than one fabric", () => {
     const two = mount(() => (
-      <BackpacksPage uhmwpe models={CATALOGUE.models} references={CATALOGUE.references} drawings={{}} />
+      <BackpacksPage
+        fabric={FABRIC_PAGES[0]}
+        models={CATALOGUE.models}
+        references={CATALOGUE.references}
+        drawings={{}}
+      />
     ));
     try {
       openPanel(document);
@@ -1725,7 +1749,7 @@ describe("review round 6, listing", () => {
     const uhmwpeOnly = CATALOGUE.models.filter((m) => m.builds.every((b) => b.fabric === "uhmwpe"));
     expect(uhmwpeOnly.length).toBeGreaterThan(0);
     const one = mount(() => (
-      <BackpacksPage uhmwpe models={uhmwpeOnly} references={CATALOGUE.references} drawings={{}} />
+      <BackpacksPage fabric={FABRIC_PAGES[0]} models={uhmwpeOnly} references={CATALOGUE.references} drawings={{}} />
     ));
     try {
       openPanel(document);
@@ -1739,7 +1763,7 @@ describe("review round 6, listing", () => {
 
   it("renders an empty state, with no ranges, chart, cards or table, when the section lists no builds", () => {
     const { root, done } = mount(() => (
-      <BackpacksPage uhmwpe models={[]} references={CATALOGUE.references} drawings={{}} />
+      <BackpacksPage fabric={FABRIC_PAGES[0]} models={[]} references={CATALOGUE.references} drawings={{}} />
     ));
     try {
       expect(text(root.querySelector("h1"))).toBe("UHMWPE backpacks");

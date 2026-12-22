@@ -4,8 +4,10 @@ import { render } from "@solidjs/web";
 import { describe, expect, it } from "vitest";
 import { BackpacksPage } from "../src/BackpacksPage.tsx";
 import { buildSwitchCss } from "../src/build-switch.ts";
+import { combinedListings } from "../src/directory.ts";
 import { fabricNotePath } from "../src/listing-view.ts";
 import { BagPage, FAMILIES } from "../src/pages.tsx";
+import { FABRIC_PAGES } from "../src/routes.ts";
 import { initListing } from "../src/scripts/listing-dom.ts";
 import { modelSummary } from "../src/view.ts";
 import { CATALOGUE } from "./fixtures.ts";
@@ -45,7 +47,7 @@ function withListing<T>(
   models = CATALOGUE.models,
 ): T {
   const { root, done } = mount(() => (
-    <BackpacksPage uhmwpe models={models} references={CATALOGUE.references} drawings={drawings} />
+    <BackpacksPage fabric={FABRIC_PAGES[0]} models={models} references={CATALOGUE.references} drawings={drawings} />
   ));
   try {
     return run(root);
@@ -146,7 +148,12 @@ describe("the fabric section", () => {
     ];
     const mixed = { ...first, builds: first.builds.map((b, i) => ({ ...b, shellFabrics: grades[i % 2] ?? [] })) };
     const { root, done } = mount(() => (
-      <BackpacksPage uhmwpe models={[mixed, ...rest]} references={CATALOGUE.references} drawings={{}} />
+      <BackpacksPage
+        fabric={FABRIC_PAGES[0]}
+        models={[mixed, ...rest]}
+        references={CATALOGUE.references}
+        drawings={{}}
+      />
     ));
     try {
       const shown = new Set(
@@ -170,7 +177,11 @@ describe("the fabric section", () => {
 
 describe("the chart", () => {
   it("colours each dot by its build class and names the classes in a legend", () => {
-    withListing((root) => {
+    const models = CATALOGUE.models.map((model) => ({ ...model, category: "pouch" as const }));
+    const group = combinedListings(models).find(({ path }) => path === "/pouches");
+    if (!group) throw new Error("missing pouch listing");
+    const { root, done } = mount(() => <BackpacksPage group={group} models={models} drawings={{}} />);
+    try {
       const dots = [...root.querySelectorAll("#map .dot")].map((c) => c.getAttribute("class"));
       expect(dots.sort((a, b) => (a ?? "").localeCompare(b ?? ""))).toEqual([
         "dot c-structured",
@@ -182,7 +193,9 @@ describe("the chart", () => {
         ["lg c-ultralight", "Ultralight"],
       ]);
       expect(text(root.querySelector("#map desc"))).toContain("its shape and colour by kind of pack");
-    });
+    } finally {
+      done();
+    }
   });
 });
 
@@ -385,7 +398,7 @@ describe("the drawing's dimension rules follow the chosen build (r19, P3)", () =
   const rules = (model: typeof multi) => {
     const { root, done } = mount(() => (
       <BackpacksPage
-        uhmwpe
+        fabric={FABRIC_PAGES[0]}
         models={[model, single]}
         references={CATALOGUE.references}
         drawings={{ "example-pack-30l": FULL_SET }}
@@ -540,7 +553,7 @@ describe("the listing controls", () => {
       })),
     };
     const { root, done } = mount(() => (
-      <BackpacksPage uhmwpe models={[usd, euro]} references={CATALOGUE.references} drawings={{}} />
+      <BackpacksPage fabric={FABRIC_PAGES[0]} models={[usd, euro]} references={CATALOGUE.references} drawings={{}} />
     ));
     try {
       openPanel(document);
@@ -589,7 +602,12 @@ describe("converted figures", () => {
       })),
     };
     const { root, done } = mount(() => (
-      <BackpacksPage uhmwpe models={[converted, ...rest]} references={CATALOGUE.references} drawings={{}} />
+      <BackpacksPage
+        fabric={FABRIC_PAGES[0]}
+        models={[converted, ...rest]}
+        references={CATALOGUE.references}
+        drawings={{}}
+      />
     ));
     try {
       const spec = (term: string) =>

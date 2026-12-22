@@ -7,7 +7,8 @@ import { BackpacksPage } from "../src/BackpacksPage.tsx";
 import { Markdown } from "../src/MarkdownView.tsx";
 import type { Block } from "../src/markdown.ts";
 import { parseMarkdown } from "../src/markdown.ts";
-import { BagPage } from "../src/pages.tsx";
+import { BagPage, Chart } from "../src/pages.tsx";
+import { FABRIC_PAGES } from "../src/routes.ts";
 import { applyUnits, initListingControls } from "../src/scripts/controls-dom.ts";
 import { initDirectory } from "../src/scripts/directory-dom.ts";
 import { initListing } from "../src/scripts/listing-dom.ts";
@@ -41,7 +42,7 @@ function mount(view: () => JSX.Element): { root: HTMLElement; doc: Document } {
 const listing = () =>
   mount(() => (
     <BackpacksPage
-      uhmwpe
+      fabric={FABRIC_PAGES[0]}
       models={CATALOGUE.models}
       references={CATALOGUE.references}
       drawings={{
@@ -230,7 +231,12 @@ describe("the build switch's status line (A-8)", () => {
       ),
     };
     const { root, doc } = mount(() => (
-      <BackpacksPage uhmwpe models={[unverifiedModel, single]} references={CATALOGUE.references} drawings={{}} />
+      <BackpacksPage
+        fabric={FABRIC_PAGES[0]}
+        models={[unverifiedModel, single]}
+        references={CATALOGUE.references}
+        drawings={{}}
+      />
     ));
     initListingControls(doc, { storage: null, session: null });
     const radio = root.querySelector<HTMLInputElement>('#bag-example-pack-30l .bsw input[value="2"]');
@@ -313,8 +319,10 @@ describe("scroll boxes that do not scroll (A-16)", () => {
     Object.defineProperty(box, "clientWidth", { configurable: true, value: 320 });
     initListingControls(doc, { storage: null, session: null });
     expect(box.getAttribute("tabindex")).toBe("0");
-    const chart = root.querySelector<HTMLElement>(".chart-wrap");
-    expect(chart?.hasAttribute("tabindex")).toBe(false);
+    dispose?.();
+    const still = mount(() => <Chart models={CATALOGUE.models} />);
+    initListingControls(still.doc, { storage: null, session: null });
+    expect(still.root.querySelector(".chart-wrap")?.hasAttribute("tabindex")).toBe(false);
   });
 
   it("stay a tab stop when a box overflows vertically only", () => {

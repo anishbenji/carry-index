@@ -10,6 +10,10 @@ const byCodeUnit = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0
 
 export const versionName = (build: PublicBuild): string => build.shortName ?? build.name;
 
+/** Every version of the bag, also on a list that shows only some of them (`filterModels`). */
+export const allVersions = (model: PublicModel & { catalogueBuilds?: PublicModel["builds"] }): PublicModel["builds"] =>
+  model.catalogueBuilds ?? model.builds;
+
 /** "Limited edition", "Discontinued", both, or "": a limited release and a discontinued build are separate facts. */
 export const statusText = (limited: boolean | undefined, discontinued: boolean): string =>
   [limited && "Limited edition", discontinued && "Discontinued"].filter(Boolean).join(" · ");

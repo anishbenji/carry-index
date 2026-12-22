@@ -12,7 +12,7 @@ step, no Solid start mode, the stylesheet inlined (ADR-0018), one CSP hash set f
 | `/` | `index.html` | The home page. Under the sub-title, the totals that `/backpacks`, `/slings`, `/pouches` (from the build that first publishes it) and `/bags` show beside their filters, each a link to its page; `build/site.ts` counts each from the list that page is built from, and a test compares the built pages |
 | `/bags` | `bags.html` | Every bag by type then maker, each with its volume, weight and versions (`src/BagsPage.tsx`, ADR-0056). Past 30,000 B its rows drop the weight. While it lists the same versions as `/backpacks/uhmwpe`, its canonical link names that page and the sitemap leaves it out |
 | `/backpacks` | `backpacks.html` | All backpack models and versions, with ranges, filters, cards, a weight and volume chart, fabric families, a comparison table and links to their makers |
-| `/backpacks/uhmwpe` | `backpacks/uhmwpe.html` | The first filter page (ADR-0056): `/backpacks` with only the bags and versions its `?fabric=uhmwpe` link shows (`filterModels` in `src/directory.ts`), and an introduction to UHMWPE fabrics. The main address in search of every listing that shows the same bags and versions (`mainListings`): the others name it as canonical and stay out of the sitemap |
+| `/backpacks/uhmwpe` | `backpacks/uhmwpe.html` | The first fabric page (ADR-0056), one for each row of `FABRIC_PAGES` (`packages/deploy/src/fabric-pages.ts`): `/backpacks` with only the bags and versions its `?fabric=uhmwpe` link shows (`filterModels` in `src/directory.ts`), and an introduction to UHMWPE fabrics. The main address in search of every listing that shows the same bags and versions (`mainListings`): the others name it as canonical and stay out of the sitemap |
 | Other types' short addresses | `_redirects`: `302` to `/bags#<type>` | Made by the build for each type with a bag (`src/directory.ts`); a type in `data/published-addresses.json` with no bag left goes to `/bags`, and a page of the same name replaces the rule |
 | `/bags/<slug>` | `bags/<slug>.html` | One bag: maker, name, a summary line (builds, weight, volume; no count where the one build listed is compared with others), its spec sheet, for a model with more than one build a Versions table with each version’s short name, weight, volume, fabric style, g/L (L/lb in imperial), and price, "Reviews and sources", and a "Suggest a correction" link, an email to the public contact alias with the bag named in the subject (ADR-0033, amended). A version’s row adds a “Sold as” line, on the first row with that name, when the maker’s product name differs from both the bag’s name and the short name. The spec sheet is the full card (`CardContents` in `src/Card.tsx`, shared by `Card` and `BagCard`): price and maker link, drawings with both switches, each build’s specs with their sources, "At a glance", and every For, Against, Notes and "Maker says" point with its source links (under `#reviews`). It differs from the listing’s card in six ways: the pitch includes its source attribution and archived copy; its heading has no maker and no link to the page itself; its drawings’ bodies are 160 px high, not to the listing’s scale; a build that lists no fabric style names its fabric class; where builds differ in grams per litre, the range across them follows each build’s own figure; and its For, Against, Notes and "Maker says" lists show every point with its source links instead of capping For and Against at three and linking here. A one-build page has no table (F-6, 2 Dec 2026): the card’s heading gives the model name and class, the hero gives the maker’s product name in a “Sold as” line only when it differs from the bag’s name, and Weight says when it is converted (units rule 2). "Reviews and sources" lists the catalogue references that the bag’s own points cite (`bagReferences`), in the reference groups, with titles and archived copies; a maker page the card already links is left out, and so is the section when it is empty |
 | `/drawings/<code>/sketch/<code>-sketch-{front,side,back,iso}.svg` | same path | The committed line drawings the cards show (front, side, back and ¾), cleaned and compacted by the build |
@@ -272,8 +272,8 @@ fabric family notes) is in `src/pages.tsx`.
   drawn by its published height (times a view's body correction, see Drawings), with height, width and depth lines
   from the card's builds. When only some of a card's builds have a size, each of those has its own lines, marked
   with its pane, so a chosen build with no size shows none.
-- On `/backpacks` and `/slings`, `build/weight-chart.ts` draws two still SVGs in grams and litres. A phone gets
-  the narrow picture. As the chart approaches the screen the directory loads the chart script,
+- On `/backpacks`, `/backpacks/uhmwpe` and `/slings`, `build/weight-chart.ts` draws two still SVGs in grams and litres. A
+  phone gets the narrow picture, and a list of 12 bags or fewer a chart half as tall. As the chart approaches the screen the directory loads the chart script,
   which requests the data with an integrity check. A failed download gets one retry. The picture
   stays until the interactive drawing is ready. In dark themes the page's `--sf` filter recolours it and its
   key alike. The seal checks the data against `weightChartSchema`.
@@ -291,11 +291,12 @@ fabric family notes) is in `src/pages.tsx`.
   The browser places names again after a filter or resize and remembers the unfiltered positions.
   Filtering fades the bags outside the selection and leaves the axes in place. The picker lists all
   matches, including unnamed marks. Hover or tap for details, or tap again to cycle through neighbours.
-- The other listing charts mark each build class by shape as well as colour (WCAG 1.4.1): structured an ink dot, ultralight a
+  On a fabric page the details name each version instead of its fabric. The key and notes cover only the marks drawn.
+- The chart on `/pouches` marks each build class by shape as well as colour (WCAG 1.4.1): structured an ink dot, ultralight a
   signal-coloured square on the dot's centre and size, packable a purple ring; the legend's swatches match. A model's
   other builds take the smaller size (`dot-2`) in the same shape, and its range bar takes its class colour
   (`vbar c-<class>`).
-- `src/chart.ts` lays out those charts at build time. The axes round out to 5 L and 200 g steps.
+- `src/chart.ts` lays out that chart at build time. The axes round out to 5 L and 200 g steps.
   Longer model names get space first, with ties broken by model slug. Each full name stays inside the plot
   and clear of other names, dots, weight ranges and the density captions for both unit systems. Grid and
   density lines run on behind a name, whose halo in the sheet's colour keeps them off its letters. A short leader points toward a displaced name.
@@ -335,7 +336,7 @@ fabric family notes) is in `src/pages.tsx`.
   share a point). The rate-line labels stay in the readable text colour: the
   `fill` of `.chart .ray-l` in `src/listing.css` is the one switch to colour them by line instead
   (`fill: var(--y)`), which six of the light colours would fail at 4.5:1.
-- On a narrow screen the UHMWPE chart keeps a minimum width of 860 px (its viewBox width), so its text is never drawn
+- On a narrow screen the pouches chart keeps a minimum width of 860 px (its viewBox width), so its text is never drawn
   below its stated size; it scrolls sideways inside its box (labelled "Weight against volume chart"). On paper it fits the page. On a phone (under 700 px) the
   comparison table keeps its sticky model column narrow enough for Weight to show alongside it; it scrolls inside a box at most 75 % of the screen tall, with its header
   row and model column kept in view; a link focused there has a scroll margin that keeps it clear of the header row.
@@ -662,7 +663,7 @@ contract shared with the v29 page templates:
   import fails (a deploy can remove the hashed chunk an open page expects), the page reloads once, remembered in
   `sessionStorage`; if that fails too, or the reload cannot be remembered, the table sort buttons are hidden.
 - **Directory and backpack filters** share `apps/web/src/scripts/directory-dom.ts`. The controls activate a
-  `<template>` after the first paint (ADR-0051). Short lists load `assets/bags-<hash8>.js` and larger backpack
+  `<template>` after the first paint (ADR-0051). Lists of up to 20 bags load `assets/bags-<hash8>.js` and longer backpack
   lists load `assets/large-list-<hash8>.js`. The script works on `.dir` or `[data-facet-list="backpacks"]`.
   It reuses the build-time volume pills, builds the style, carry and fabric filters and the sort
   from the rows' data, and writes the choice to the address, as
@@ -725,6 +726,9 @@ The shared sheet comes in two forms: the rules only some fabric notes use (the a
 sit in one block marked `@supports (--note-extras: 1)` in `src/notes.css`, and `build/site.ts` strips that block
 (`withoutNoteExtras`) from the sheet of every page that uses none of them (`needsNoteExtras`): the fabric notes hub,
 about, sources and 404 pages, and the bag and listing sheets, so the hub stays under its 14 kB budget.
+The rules only the older chart uses sit in blocks marked `@supports (--old-chart: 1)` in `src/listing.css`. A combined
+backpack-type list whose chart is not loaded separately (`/pouches`) keeps them; every other sheet drops them. The rules both
+charts use (line weights, print, forced colours, skipped rendering off screen) stay outside those blocks.
 Bag pages share the rules for unscaled panels, solo drawings, missing drawings and unverified figures. Only wide
 layouts, photo galleries and multiple versions need the larger optional blocks. Drawings or photos add the fixed
 alignment rules. A gallery adds crop and pane rules. Multi-version bags use the largest version count for their switch type
@@ -753,12 +757,11 @@ which the notes' tables need, when it first moved; an attribute or id named only
 which have no `#packs`). Against a larger sheet a selector counts only if it names a class: an id alone there names that sheet's own
 section (the listing's `#map` chart), which a smaller sheet's page may reuse as an anchor (the fabric hub's `{#map}`
 heading). The notes rules stripped from the bag and listing sheets count with an id alone too, so a `#map` rule
-misplaced in the notes block fails the listing's build. `/backpacks/uhmwpe`, like `/slings`, takes a sheet of its own
-while it lists its bags in full and `/backpacks` does not share its sheet: each listed bag costs its sheet a rule, and
-the listing sheet, which is measured with the notes' rules, would pass the limit with 19 bags. Other pages are checked
-against that sheet too, and that page against the listing sheet. The CSS budget applies to each
+misplaced in the notes block fails the listing's build. Fabric pages of up to 20 bags share one sheet
+(`fabric-list.css`), and longer ones share `/backpacks`' numbered sheet (`large-list.css`). A combined list such as
+`/slings` takes a sheet of its own. Other pages are checked against those sheets too. The CSS budget applies to each
 sheet; the listing sheet holds every rule but those only such a list's own sheet needs. (ADR-0018 amendment, "Changed 2026-11-28".) The build also writes each
-sheet as pages get it to `dist/client.sheets/` (`listing.css`, `bag.css` with the longest drawing and photo rules a bag page has, `notes.css`, `home.css`, a list's own sheet such as `slings.css` or `uhmwpe.css`, and `shared.css`, the hub,
+sheet as pages get it to `dist/client.sheets/` (`listing.css`, `bag.css` with the longest drawing and photo rules a bag page has, `notes.css`, `home.css`, `fabric-list.css`, `large-list.css`, a combined list's own sheet such as `slings.css`, and `shared.css`, the hub,
 about, sources and 404 pages' sheet), beside the site and never served, where `bun run size` measures each against the
 10 kB whole-site CSS budget, gzip and Brotli, and again at Cloudflare's edge levels.
 
@@ -1071,30 +1074,23 @@ images decode, any fails, a later card comes within 160 px of the viewport, or a
 fallback covers a stalled download, a cancelled navigation or a failed script. During navigation a late decode
 does not release later drawings on the departing page. Without scripts there is no wait.
 
-**Backpack lists with more than 20 bags** ([ADR-0056](adr/amendments/0056-backpack-fallbacks.md)).
-Each of `/backpacks` and `/backpacks/uhmwpe` holds up to 20 full cards in its HTML and the top row of each remaining
-card, up to 30 bags. Without scripts the list links to `/page/2` and `/compare` under its own address. The second
-page uses the same cards and ranks as the full list, with links to the other bags under their original fragments.
-The comparison has the same rows as the list. Both pages share the parent listing's canonical address and sharing image.
-With scripts a page 2 link opens the list at the named bag or at bag 21, keeping the query.
+**Backpack lists with more than 20 bags** ([ADR-0056 amendment](adr/amendments/0056-fabric-pages.md)).
+`/backpacks` and the fabric pages are each split into numbered pages of 20 full cards from the 21st bag, each page with its
+own canonical address and sharing the list's image. A filtered list is split the same way. The whole table is at `/compare`
+under the list's address, which stays its canonical address. The build refuses a 21st bag on a list without those
+pages. As with any new page, add their addresses to `data/published-addresses.json` when a list first needs them, and leave them there if it shrinks: the
+build then sends each back to its own list with a 302 until the page returns.
 
-The build checks for both pages before accepting a 21st bag on either list. As with any new page, add its two addresses to
-`data/published-addresses.json` when the list first crosses 20. Leave them there if it shrinks. The build then sends
-each address back to its own list with a 302 until the pages return.
-
-A list of more than 30 bags is split into numbered pages of 20, each with its own canonical address. `/backpacks` has its
-chart on the first page only ([ADR-0056 amendment](adr/amendments/0056-large-lists.md), point 10); every page of
-`/backpacks/uhmwpe` has its own. Later pages of `/backpacks` keep the `#map` section and its heading, with the link "Chart on page 1". Pages change in place, so a reader who opened page 2 can be at `/backpacks` in
+The chart is on the first page only. Later pages keep the `#map` section and its heading, with the link "Chart on page 1". Pages change in place, so a reader who opened page 2 can be at `/backpacks` in
 a document without the chart. `src/scripts/numbered.ts` then answers a plain click on the link with a reload and marks the
 history entry; the new page clears the mark, moves the focus to the chart's heading and scrolls to it.
 
 **Combined lists with more than 20 bags** ([ADR-0060 amendment](adr/amendments/0060-numbered-pages.md)). `/slings` and
 `/pouches` stay on one page up to 20 bags. From the 21st they use the numbered pages above: 20 full cards a page at
-`/slings/page/N`, the chart on the first page, and the whole table at `/slings/compare`. Combined lists have no
-top-row stage in between. The Type filter, the other filters and the sort work over every page, and the old `#type=` and `#bag-` addresses
-open the page they name. The deploy gate's allow-list and `BACKPACK_FALLBACK_FILE` in `src/routes.ts` name each list, so a
-new group needs an entry in both. These lists load `large-combined.ts`, the numbered script with Type kept and the one-page
-steps compiled out (`combined-on.ts`). `bun run size` holds it and `listing-controls.ts` to 14,000 B together. When
+`/slings/page/N`, the chart on the first page, and the whole table at `/slings/compare`. The Type filter, the other filters and the sort work over every page, and the old `#type=` and `#bag-` addresses
+open the page they name. `BACKPACK_FALLBACK_FILE` in `packages/deploy/src/fabric-pages.ts` names each list for the deploy
+gate and the routes, so a new group needs an entry there. These lists load `large-combined.ts`, the numbered script with Type kept
+(`combined-on.ts`). `bun run size` holds it and `listing-controls.ts` to 14,000 B together. When
 a list first crosses 20, add its new addresses to `data/published-addresses.json`; if it shrinks, the build sends each page
 to the list and the comparison to `#table` with a 302. To see one, run
 `bun apps/web/test/large-site/build.ts 23 <empty folder> slings`.
@@ -1103,14 +1099,12 @@ to the list and the comparison to `#table` with a 302. To see one, run
 cards into `assets/later-index-<hash8>.json` (what the filters read) and `assets/later-data-<hash8>.json` (the elements, as a
 tree whose names and addresses `packages/deploy/src/card-tree.ts` lists for the build, the deploy gate and the browser), and
 `src/scripts/large-list.ts` takes the place of `bags.ts` on that page. It is the same filters with `later-cards.ts`, which
-fetches the files and fills the cards in, and `waiting-view.ts`, which holds a sort or filter until they are in. With
-scripts on, each top row takes its card's room from the start (`LATER_CSS`), so a reader who comes back to one is put in the
-right place and nothing moves when the cards arrive. The page,
+fetches the files and builds the cards of the page asked for, and `waiting-view.ts`, which holds a sort or filter until they are in. The page,
 the files' names and their contents carry the same hash, so a file from another build is never used. The page also has a
-stylesheet of its own (`dist/client.sheets/large-list.css`). On a list of more than 35 bags that sheet has no rule for each
+stylesheet of its own (`dist/client.sheets/large-list.css`). The sheets of the backpack lists, and of a combined list past 35 bags, have no rule for each
 bag's drawings: each card carries their sizes and shifts in `data-geo`, a letter for each power of two
 (`src/listing-geometry.ts`), and one set of rules that stops growing reads them. A build without such a list makes none of these files. To see
-one, run `bun apps/web/test/large-site/build.ts 30 <empty folder>`, which adds synthetic bags to the published ones.
+one, run `bun apps/web/test/large-site/build.ts 21 <empty folder>`, which adds synthetic bags to the published ones.
 
 D232's normal and contrast palettes apply to every view. Captions name the view. Drawings without
 measurements are labelled “Sketch”. Measured drawings retain “Sketch · to scale” (D241).

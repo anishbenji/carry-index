@@ -16,6 +16,7 @@ import {
   viewSize,
 } from "../src/drawing-scale.ts";
 import type { Drawing, DrawingSet } from "../src/drawings.ts";
+import { FABRIC_PAGES } from "../src/routes.ts";
 
 import { CATALOGUE } from "./fixtures.ts";
 
@@ -187,7 +188,7 @@ describe("a drawing set's listing fit (LISTING_FIT)", () => {
       () => <BackpacksPage models={models} drawings={sets} drawingScales={scales} />,
       () => (
         <BackpacksPage
-          uhmwpe
+          fabric={FABRIC_PAGES[0]}
           models={models}
           references={CATALOGUE.references}
           drawings={sets}

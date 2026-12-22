@@ -15,7 +15,7 @@ import type { CardNode } from "../../../packages/deploy/src/card-tree.ts";
 import { hasCopyProblem, hasProcessVoice, readerText } from "../../../packages/deploy/src/copy-voice.ts";
 import { checkHeaders } from "../../../packages/deploy/src/headers.ts";
 import { listingGeometryCss, loadDrawings } from "../build/drawings.ts";
-import { CARDS_IN_HTML, laterPath, MAX_ON_PAGE, uhmwpeBackpacks } from "../build/later-cards.ts";
+import { CARDS_IN_HTML, laterPath } from "../build/later-cards.ts";
 import { SECURITY_TXT_EXPIRES } from "../build/notes.ts";
 import { edgeBytes, usesUnits } from "../build/site.ts";
 import { bootSnippetsOverBudget, staticSite } from "../build/static-site.ts";
@@ -32,8 +32,6 @@ import {
   dotBox,
   GRAMS_PER_POUND,
   hit,
-  IMPERIAL_FROM_SLOT,
-  IMPERIAL_RATES,
   segmentHits,
 } from "../src/chart.ts";
 import { pagePath } from "../src/content-routes.ts";
@@ -159,21 +157,18 @@ const sha = (text: string) => `'sha256-${createHash("sha256").update(text, "utf8
 const sheet = { type: "asset" as const, fileName: "assets/styles-AbCdEfGh.css", source: "p{margin:0}" };
 
 /** The most versions of one listed backpack, which the version rules in either backpack list's sheet cover. */
-const backpackBuilds = () => Math.max(1, ...sharedSheet(realCatalogue()).backpacks.map((m) => m.builds.length));
+const backpackBuilds = () => Math.max(1, ...backpacksIn(realCatalogue()).map((m) => m.builds.length));
 
 /** The most UHMWPE versions of one listed backpack, which the UHMWPE list's switches show. */
 const uhmwpeBuilds = () =>
-  Math.max(
-    1,
-    ...sharedSheet(realCatalogue()).backpacks.map((m) => m.builds.filter((b) => b.fabric === "uhmwpe").length),
-  );
+  Math.max(1, ...backpacksIn(realCatalogue()).map((m) => m.builds.filter((b) => b.fabric === "uhmwpe").length));
 
 const switchBuilds = (html: string): number =>
   Math.max(1, ...[...html.matchAll(/<input[^>]*\bvalue="(\d+)"/g)].map((m) => Number(m[1])));
 
-/** The listing chart's viewBox width and height, as `width/height`. */
+/** The still chart's viewBox width and height, as `width/height`. */
 function chartViewBox(html: string): string {
-  const [, width, height] = html.match(/<svg viewBox="0 0 (\d+) (\d+)"[^>]*class="chart bc uc"/) ?? [];
+  const [, width, height] = html.match(/<svg viewBox="0 0 (\d+) (\d+)"[^>]*class="chart bc"/) ?? [];
   return `${width}/${height}`;
 }
 
@@ -209,21 +204,14 @@ function shownFor(card: Element, version: string, selector: string) {
   return all.filter(shown);
 }
 
-// The pages that share the listing sheet (ADR-0056): /backpacks/uhmwpe while its cards fit its
-// HTML. /backpacks shares it only while it lists no other bag and fits; otherwise it takes its own sheet. Worked out
-// from catalogue membership, not from the build's own helpers.
-function sharedSheet(catalogue: PublicCatalogue) {
-  const backpacks = catalogue.models.filter((model) => model.category === "backpack" && model.builds.length > 0);
-  const uhmwpe = backpacks
+// Worked out from catalogue membership, not from the build's own helpers.
+const backpacksIn = ({ models }: PublicCatalogue): PublicModel[] =>
+  models.filter((model) => model.category === "backpack" && model.builds.length > 0);
+
+const uhmwpeIn = (catalogue: PublicCatalogue): PublicModel[] =>
+  backpacksIn(catalogue)
     .map((model) => ({ ...model, builds: model.builds.filter((build) => build.fabric === "uhmwpe") }))
     .filter((model) => model.builds.length > 0);
-  const placed = new Map<string, PublicModel>();
-  if (uhmwpe.length <= CARDS_IN_HTML)
-    for (const model of uhmwpe) if (!placed.has(model.slug)) placed.set(model.slug, model);
-  const backpacksOwn = backpacks.length > CARDS_IN_HTML || backpacks.some((model) => !placed.has(model.slug));
-  // When /backpacks shares the sheet, its cards show every version, so the sheet's geometry covers them all.
-  return { backpacks, placed: backpacksOwn ? [...placed.values()] : backpacks, backpacksOwn };
-}
 
 function checkChartLabels(models: PublicModel[], preset?: "compact") {
   const { labels, dots, geometry } = chartLayout(models, preset);
@@ -357,7 +345,7 @@ it("checks split marks even when the catalogue has no split pair", () => {
 });
 
 it("keeps the original split-mark geometry for the inline chart", () => {
-  checkSplits(sharedSheet(realCatalogue()).backpacks);
+  checkSplits(backpacksIn(realCatalogue()));
 });
 
 // Record after inspecting the two stills. Each pair is one intersection of painted outlines.
@@ -391,7 +379,7 @@ it.each([
   const listed =
     list === "slings"
       ? catalogue.models.filter((m) => ["sling", "crossbody"].includes(m.category) && m.builds.length > 0)
-      : sharedSheet(catalogue).backpacks;
+      : backpacksIn(catalogue);
   const scale = SCALES[list];
   const { files, frame } = await weightAssets(listed, list);
   const data: WeightChart = JSON.parse(files.get(frame.url.slice(1)) ?? "");
@@ -503,9 +491,7 @@ it("keeps full chart names on the published sling and UHMWPE listings", () => {
   const catalogue = realCatalogue();
   const slings = catalogue.models.filter((m) => ["sling", "crossbody"].includes(m.category) && m.builds.length > 0);
   const slingsOnly = catalogue.models.filter((m) => m.category === "sling" && m.builds.length > 0);
-  const uhmwpe = sharedSheet(catalogue)
-    .backpacks.map((m) => ({ ...m, builds: m.builds.filter((b) => b.fabric === "uhmwpe") }))
-    .filter((m) => m.builds.length > 0);
+  const uhmwpe = uhmwpeIn(catalogue);
   checkChartLabels(slings, "compact");
   checkChartLabels(slingsOnly);
   checkChartLabels(uhmwpe);
@@ -528,7 +514,7 @@ it("keeps full chart names on the published sling and UHMWPE listings", () => {
 });
 
 it("shortens ReFraction Pro on the chart alone", () => {
-  const { backpacks } = sharedSheet(realCatalogue());
+  const backpacks = backpacksIn(realCatalogue());
   const slug = "matador-x-pack-hacker-refraction-pro-packable-backpack";
   expect(backpacks.find((m) => m.slug === slug)?.name).toBe("ReFraction Pro Packable Backpack");
   expect(chartLayout(backpacks).labels.find((l) => l.model === slug)?.text).toBe("ReFraction Pro");
@@ -537,7 +523,7 @@ it("shortens ReFraction Pro on the chart alone", () => {
 it.each(["V1", "V2"])(
   "charts the real Almond Oak Travel Backpack %s under its maker's name and keeps its own name elsewhere",
   (v) => {
-    const { backpacks } = sharedSheet(realCatalogue());
+    const backpacks = backpacksIn(realCatalogue());
     const slug = `almond-oak-25l-${v.toLowerCase()}`;
     expect(backpacks.find((m) => m.slug === slug)?.name).toBe(`Travel Backpack ${v} 25L`);
     const label = chartLayout(backpacks).labels.find((l) => l.model === slug);
@@ -546,7 +532,7 @@ it.each(["V1", "V2"])(
 );
 
 it("keeps every backpack name when one more bag joins the crowded middle of the chart", () => {
-  const { backpacks } = sharedSheet(realCatalogue());
+  const backpacks = backpacksIn(realCatalogue());
   const [base] = backpacks;
   const build = base?.builds[0];
   if (!base || !build) throw new Error("Missing backpack fixture");
@@ -555,7 +541,7 @@ it("keeps every backpack name when one more bag joins the crowded middle of the 
 });
 
 it("keeps both new names and the catalogue when two backpacks join the same weight row", () => {
-  const { backpacks } = sharedSheet(realCatalogue());
+  const backpacks = backpacksIn(realCatalogue());
   const [base] = backpacks;
   const build = base?.builds[0];
   if (!base || !build) throw new Error("Missing backpack fixture");
@@ -573,7 +559,7 @@ it("keeps both new names and the catalogue when two backpacks join the same weig
 });
 
 it("keeps all names when a range of weights joins a crowded row", () => {
-  const { backpacks } = sharedSheet(realCatalogue());
+  const backpacks = backpacksIn(realCatalogue());
   const [base] = backpacks;
   const build = base?.builds[0];
   if (!base || !build) throw new Error("Missing backpack fixture");
@@ -628,7 +614,7 @@ it("keeps the names of 45 made-up backpacks that the usual searches cannot place
 });
 
 it.each([79, 0])("keeps 48 clustered names clear and connected with a weight step of %i g", (step) => {
-  const [base] = sharedSheet(realCatalogue()).backpacks;
+  const [base] = backpacksIn(realCatalogue());
   const build = base?.builds[0];
   if (!base || !build) throw new Error("Missing backpack fixture");
   checkChartLabels(
@@ -644,24 +630,18 @@ it.each([79, 0])("keeps 48 clustered names clear and connected with a weight ste
 });
 
 /**
- * Checks the shared sheet's head: the source, the build switch, the band scales and one geometry block for each bag
- * `sharedSheet` places, in any order, and none for another bag. Returns where the chart rules start.
+ * Checks the head of the fabric lists' sheet: the source, the build switch, the band scales and the rules that read each
+ * card's `data-geo`, which name no bag. Returns where the chart rules start.
  */
-function expectSharedHead(inlined: string, source: string, builds: number): number {
+function expectFabricListHead(inlined: string, source: string, builds: number): number {
   const catalogue = realCatalogue();
   const sets = loadDrawings(repo, catalogue.models).sets;
-  const { backpacks, placed } = sharedSheet(catalogue);
-  const scales = drawingScales(backpacks, sets);
-  const start = `${source}\n${buildSwitchCss(builds)}${drawingScaleCss(scales)}`;
-  expect(inlined.startsWith(start)).toBe(true);
-  const blocks = placed.map((model) => listingGeometryCss([model], sets, scales));
-  const end = start.length + blocks.reduce((sum, block) => sum + block.length, 0);
-  const geometry = inlined.slice(start.length, end);
-  expect(blocks.filter((block) => !geometry.includes(block)).length, "placed bags missing from the sheet").toBe(0);
-  const slugs = new Set(placed.map((model) => model.slug));
-  const others = [...geometry.matchAll(/\[data-model="([^"]+)"\]/g)].filter((m) => !slugs.has(m[1] ?? ""));
-  expect(others.length, "bags the shared sheet should not place").toBe(0);
-  return end;
+  const scales = drawingScales(backpacksIn(catalogue), sets);
+  const geometry = listingGeometryCss(uhmwpeIn(catalogue), sets, scales, true);
+  expect(geometry).not.toContain("data-model");
+  const head = `${source}\n${buildSwitchCss(builds)}${drawingScaleCss(scales)}${geometry}`;
+  expect(inlined.startsWith(head)).toBe(true);
+  return head.length;
 }
 
 function fabricLinks(html: string): string[] {
@@ -736,7 +716,7 @@ function checkListings(
     const expected = bags.map((m) => m.slug).sort(byName);
     const builds = (id: string) => bags.find((model) => id === `bag-${model.slug}`)?.builds.length ?? -1;
     // Past one page, each list keeps its table on its own /compare page and its full cards on numbered pages.
-    if (bags.length > (file.startsWith("backpacks") ? MAX_ON_PAGE : CARDS_IN_HTML)) {
+    if (bags.length > CARDS_IN_HTML) {
       const base = file.slice(0, -5);
       const table = parse(`${base}/compare.html`).querySelectorAll("#table tbody tr");
       const rows = [...table].map((el) => el.getAttribute("data-model") ?? "");
@@ -778,32 +758,12 @@ function checkListings(
     }
     const rows = [...doc.querySelectorAll("#table tbody tr")].map((el) => el.getAttribute("data-model") ?? "");
     expect(rows.sort(byName), `${file} #table tbody tr`).toEqual(expected);
-    // A list longer than CARDS_IN_HTML holds its first bags as full cards and each later one as a linked heading.
     const cards = [...doc.querySelectorAll(".cards > li.card")];
     expect(cards.map((el) => el.id.replace(/^bag-/, "")).sort(byName), `${file} cards`).toEqual(expected);
-    const full = cards.slice(0, CARDS_IN_HTML);
-    expect(
-      full.every((el) => el.id === `bag-${el.getAttribute("data-model")}`),
-      `${file} full cards`,
-    ).toBe(true);
-    expect(
-      cards.slice(CARDS_IN_HTML).some((el) => el.hasAttribute("data-model")),
-      `${file} later cards`,
-    ).toBe(false);
-    for (const card of full) expect(card.querySelectorAll(".card-info > .bp"), card.id).toHaveLength(builds(card.id));
-    // Each later bag's full card comes in the deferred data and on its numbered page, with every version's pane.
-    const later = cards.slice(CARDS_IN_HTML);
-    if (later.length === 0) continue;
-    const deferred = deferredOf(doc);
-    later.forEach((card, i) => {
-      if (builds(card.id) > 1) laterVersions++;
-      const data = deferred?.find(([, attributes]) => attributes.id === card.id);
-      expect(data && panes(data), `${file} deferred ${card.id}`).toBe(builds(card.id));
-      const page = file.replace(/\.html$/, `/page/${Math.floor(i / CARDS_IN_HTML) + 2}.html`);
-      const own = parse(page).getElementById(card.id);
-      expect(own?.getAttribute("data-model"), `${page} ${card.id}`).toBe(card.id.slice(4));
-      expect(own?.querySelectorAll(".card-info > .bp"), `${page} ${card.id}`).toHaveLength(builds(card.id));
-    });
+    for (const card of cards) {
+      expect(card.id, `${file} full card`).toBe(`bag-${card.getAttribute("data-model")}`);
+      expect(card.querySelectorAll(".card-info > .bp"), card.id).toHaveLength(builds(card.id));
+    }
   }
   return laterVersions;
 }
@@ -870,39 +830,31 @@ describe("staticSite", () => {
     }
   }, 30_000);
 
-  it.each([
-    ["deferred", "later-export.ts", CARDS_IN_HTML + 2],
-    ["numbered-page", "numbered-export.ts", MAX_ON_PAGE + 2],
-  ])(
-    "puts every version's pane on each later bag's %s card",
-    async (_kind, file, target) => {
-      const exporter = `${app}test/${file}`;
-      const { sources, generate } = await started(undefined, { exporter });
-      generate({ [sheet.fileName]: sheet });
-      const catFile = join(outFolder(), "later.catalogue.json");
-      execFileSync("bun", [exporter, catFile], { cwd: repo });
-      const catalogue = JSON.parse(readFileSync(catFile, "utf8")) as PublicCatalogue;
-      const win = new Window();
-      try {
-        const parse = (file: string) => new win.DOMParser().parseFromString(sources.get(file) ?? "", "text/html");
-        // The real export and a few synthetic two-version bags, heavier than every real one, so they are later cards.
-        const backpack = (model: PublicModel) => model.category === "backpack" && model.builds.length > 0;
-        const real = realCatalogue().models.filter(backpack).length;
-        const expected = Math.max(3, target - real);
-        const added = catalogue.models.filter((model) => model.slug.startsWith("synthetic-later-")).length;
-        expect(added, "synthetic bags").toBe(expected);
-        const total = real + expected;
-        expect(total, "backpacks").toBeGreaterThan(CARDS_IN_HTML);
-        expect(
-          checkListings(parse, sources, catalogue),
-          "later cards with more than one version",
-        ).toBeGreaterThanOrEqual(Math.max(1, Math.min(expected, total - CARDS_IN_HTML)));
-      } finally {
-        win.close();
-      }
-    },
-    60_000,
-  );
+  it("puts every version's pane on each later bag's deferred and numbered-page card", async () => {
+    const exporter = `${app}test/later-export.ts`;
+    const { sources, generate } = await started(undefined, { exporter });
+    generate({ [sheet.fileName]: sheet });
+    const catFile = join(outFolder(), "later.catalogue.json");
+    execFileSync("bun", [exporter, catFile], { cwd: repo });
+    const catalogue = JSON.parse(readFileSync(catFile, "utf8")) as PublicCatalogue;
+    const win = new Window();
+    try {
+      const parse = (file: string) => new win.DOMParser().parseFromString(sources.get(file) ?? "", "text/html");
+      // The real export and a few synthetic two-version bags, heavier than every real one, so they are later cards.
+      const backpack = (model: PublicModel) => model.category === "backpack" && model.builds.length > 0;
+      const real = realCatalogue().models.filter(backpack).length;
+      const expected = Math.max(3, CARDS_IN_HTML + 2 - real);
+      const added = catalogue.models.filter((model) => model.slug.startsWith("synthetic-later-")).length;
+      expect(added, "synthetic bags").toBe(expected);
+      const total = real + expected;
+      expect(total, "backpacks").toBeGreaterThan(CARDS_IN_HTML);
+      expect(checkListings(parse, sources, catalogue), "later cards with more than one version").toBeGreaterThanOrEqual(
+        Math.max(1, Math.min(expected, total - CARDS_IN_HTML)),
+      );
+    } finally {
+      win.close();
+    }
+  }, 60_000);
 
   it("renders every exported bag's claims, pitch and fact sources in the right version pane", async () => {
     const { sources, generate } = await started();
@@ -1473,15 +1425,13 @@ describe("staticSite", () => {
     const pages = [...sources].filter(([file]) => file.endsWith(".html"));
     const counts = { full: 0, theme: 0 };
     const numbered = (list: string) =>
-      Number(/data-count>(\d+) (?:backpack|bag)s?</.exec(sources.get(`${list}.html`) ?? "")?.[1]) >
-      (list.startsWith("backpacks") ? MAX_ON_PAGE : CARDS_IN_HTML);
+      Number(/data-count>(\d+) (?:backpack|bag)s?</.exec(sources.get(`${list}.html`) ?? "")?.[1]) > CARDS_IN_HTML;
     for (const [file, html] of pages) {
       const body = /<body>([\s\S]*)<\/body>/.exec(html)?.[1] ?? "";
       const hasUnits = usesUnits(body);
       const fallback = BACKPACK_FALLBACK_FILE.exec(file);
       expect(snippet(html), file).toBe(
-        // A long list's compare page holds its sortable table. Up to MAX_ON_PAGE bags its page 2 is plain cards for a
-        // page without scripts; past that each numbered page is a list of its own.
+        // A long list's compare page holds its sortable table, and each numbered page is a list of its own.
         ["backpacks.html", "backpacks/uhmwpe.html", "slings.html", "pouches.html"].includes(file) ||
           fallback?.[2] === "compare" ||
           (fallback !== null && numbered(fallback[1] ?? ""))
@@ -1605,17 +1555,10 @@ describe("staticSite", () => {
     const builds = backpackBuilds();
     expect(switchBuilds(listingHtml)).toBe(uhmwpeBuilds());
     expect(builds).toBeGreaterThanOrEqual(2);
-    const headEnd = expectSharedHead(inlined, listingSheet.source, builds);
+    expectFabricListHead(inlined, listingSheet.source, builds);
     expect(inlined).toContain(`.card:has(.bsw input[value="${builds}"]:checked) [data-bp]:not([data-bp~="${builds}"])`);
     expect(inlined).not.toContain(`[value="${builds + 1}"]`);
-    const slots = [...listingHtml.matchAll(/<g class="r\d+ s(\d+)[^"]*"/g)].map((m) => m[1]);
-    expect(slots.length).toBeGreaterThanOrEqual(5);
-    for (const slot of slots)
-      expect(inlined).toMatch(new RegExp(`\\.chart \\.s${slot}\\{--a-m:-[\\d.]+deg;--ai:-[\\d.]+deg\\}`));
-    const [ratio, ...slotRules] = inlined.slice(headEnd).trim().split("\n");
-    expect(ratio).toBe(`.chart{aspect-ratio:${chartViewBox(listingHtml)}}`);
-    expect(slotRules).toHaveLength(slots.length);
-    // The UHMWPE list's sheet is its own while it is not every backpack; /bags always takes the shared listing sheet.
+    // The fabric lists share a sheet of their own; /bags takes the listing sheet.
     const shared = /<style>([\s\S]*?)<\/style>/.exec(sources.get("bags.html") ?? "")?.[1] ?? "";
     expect(shared).toContain(listingSheet.source);
     for (const [file, html] of sources) {
@@ -1634,7 +1577,7 @@ describe("staticSite", () => {
     // Assert counts/booleans with fixed messages so failures never print page text to public CI logs.
     const failing = pages.filter(([file, html]) => chartReferenceLabelFindings(html, file).length > 0).length;
     expect(failing, "built pages with a chart label that shows a converted value").toBe(0);
-    const listing = sources.get("backpacks/uhmwpe.html") ?? "";
+    const listing = sources.get("slings.html") ?? "";
     const halfPound = /(<text class="tick u-i"[^>]*>)\d+\.5\u202flb(<\/text>)/.exec(listing);
     expect(halfPound !== null, "the listing chart has a half-pound tick").toBe(true);
     const off = listing.replace(halfPound?.[0] ?? "", `${halfPound?.[1]}1.3\u202flb${halfPound?.[2]}`);
@@ -1650,8 +1593,8 @@ describe("staticSite", () => {
       names: ["styles-listing.css"],
     };
     generate({ [sheet.fileName]: sheet, [listingSheet.fileName]: listingSheet });
-    const html = sources.get("backpacks/uhmwpe.html") ?? "";
-    const svgStart = html.indexOf('class="chart bc uc"');
+    const html = sources.get("slings.html") ?? "";
+    const svgStart = html.indexOf('class="chart bc"');
     expect(svgStart).toBeGreaterThan(-1);
     const svg = html.slice(svgStart, html.indexOf("</svg>", svgStart));
     const attr = (attributes: string, name: string) => new RegExp(`\\s${name}="([^"]*)"`).exec(attributes)?.[1] ?? "";
@@ -1677,21 +1620,28 @@ describe("staticSite", () => {
     const angle = (gramsPerLitre: number) => (-Math.atan((gramsPerLitre * pxPerGram) / pxPerLitre) * 180) / Math.PI;
     const style = html.slice(html.indexOf("<style>"), html.indexOf("</style>"));
     const slots = svg.split('<g class="r').slice(1);
-    expect(slots.length).toBeGreaterThanOrEqual(5);
+    const labels = { metric: 0, imperial: 0 };
     for (const part of slots) {
-      const [, metric = "", index = ""] = /^(\d+) s(\d+)/.exec(part) ?? [];
-      const litresPerPound =
-        /class="ray-l u-i"[^>]*>(\d+)\u202fL\/lb</.exec(part)?.[1] ??
-        IMPERIAL_RATES[Number(index) - IMPERIAL_FROM_SLOT] ??
-        (Number(index) < IMPERIAL_FROM_SLOT ? IMPERIAL_RATES[0] : IMPERIAL_RATES[IMPERIAL_RATES.length - 1]);
+      const index = /^\d+ s(\d+)/.exec(part)?.[1] ?? "";
+      const labelled = (unit: "m" | "i") => {
+        const value = new RegExp(`class="ray-l u-${unit}"[^>]*>([\\d\u202f]+)\u202f`).exec(part)?.[1];
+        return value && Number(value.replaceAll("\u202f", ""));
+      };
+      const [metric, litresPerPound] = [labelled("m"), labelled("i")];
       const rule = new RegExp(`\\.chart \\.s${index}\\{--a-m:(-[\\d.]+)deg;--ai:(-[\\d.]+)deg\\}`).exec(style);
       expect(rule, `slot ${index} has its angle rule`).not.toBeNull();
-      expect(Math.abs(Number(rule?.[1]) - angle(Number(metric))), `slot ${index} metric angle`).toBeLessThan(0.01);
-      expect(
-        Math.abs(Number(rule?.[2]) - angle(GRAMS_PER_POUND / Number(litresPerPound))),
-        `slot ${index} imperial angle`,
-      ).toBeLessThan(0.01);
+      if (metric) {
+        labels.metric++;
+        expect(Math.abs(Number(rule?.[1]) - angle(metric)), `slot ${index} metric angle`).toBeLessThan(0.01);
+      }
+      if (litresPerPound) {
+        labels.imperial++;
+        const drawn = Math.abs(Number(rule?.[2]) - angle(GRAMS_PER_POUND / litresPerPound));
+        expect(drawn, `slot ${index} imperial angle`).toBeLessThan(0.01);
+      }
     }
+    expect(labels.metric).toBeGreaterThanOrEqual(5);
+    expect(labels.imperial).toBeGreaterThanOrEqual(5);
   }, 30_000);
 
   it("ships the drawings' cache rule, keeps every security header as it was, and passes the deploy gate's header check", async () => {
@@ -1776,11 +1726,7 @@ describe("staticSite", () => {
     const listingHtml = sources.get("backpacks/uhmwpe.html") ?? "";
     const styleStart = listingHtml.indexOf("<style>") + "<style>".length;
     const listingInlined = listingHtml.slice(styleStart, listingHtml.indexOf("</style>", styleStart));
-    const headEnd = expectSharedHead(listingInlined, listingSheet.source, backpackBuilds());
-    const [ratio, ...slotRules] = listingInlined.slice(headEnd).trim().split("\n");
-    expect(ratio).toBe(`.chart{aspect-ratio:${chartViewBox(listingHtml)}}`);
-    expect(slotRules.length).toBeGreaterThanOrEqual(5);
-    for (const rule of slotRules) expect(rule).toMatch(/^\.chart \.s\d+\{--a-m:-[\d.]+deg;--ai:-[\d.]+deg\}$/);
+    expectFabricListHead(listingInlined, listingSheet.source, backpackBuilds());
     const { models } = realCatalogue();
     expect(models).toHaveLength(bagPages.length);
     const plainSheets = new Map<string, string>();
@@ -1825,31 +1771,23 @@ describe("staticSite", () => {
     expect(new Set(plainSheets.values()).size).toBe(plainSheets.size);
     expect(new Set(photoSheets).size).toBeLessThan(photoSheets.length);
     const dir = join(out, "client.sheets");
-    // /backpacks takes a sheet of its own once it lists a bag the shared listing sheet leaves out (or outgrows its
-    // HTML); that sheet is then served as large-list.css, and otherwise no such file is written.
-    const ownSheet = sharedSheet(realCatalogue()).backpacksOwn;
-    const backpacksHtml = sources.get("backpacks.html") ?? "";
-    const backpacksStart = backpacksHtml.indexOf("<style>") + "<style>".length;
-    const backpacksInlined = backpacksHtml.slice(backpacksStart, backpacksHtml.indexOf("</style>", backpacksStart));
-    expect(backpacksInlined.length).toBeGreaterThan(0);
-    expect(backpacksInlined === listingInlined, "/backpacks inlines the shared sheet").toBe(!ownSheet);
-    // /backpacks/uhmwpe takes one while it lists its bags in full and /backpacks does not share its sheet.
-    const uhmwpeOwn = ownSheet && uhmwpeBackpacks(models).length <= CARDS_IN_HTML;
+    const inlinedIn = (file: string) => /<style>([\s\S]*?)<\/style>/.exec(sources.get(file) ?? "")?.[1];
     expect(readdirSync(dir).sort()).toEqual([
       "bag.css",
+      "fabric-list.css",
       "home.css",
-      ...(ownSheet ? ["large-list.css"] : []),
+      "large-list.css",
       "listing.css",
       "notes.css",
       ...(models.some((m) => m.category === "pouch" && m.builds.length) ? ["pouches.css"] : []),
       "shared.css",
       "slings.css",
-      ...(uhmwpeOwn ? ["uhmwpe.css"] : []),
     ]);
     const slings = sources.get("slings.html") ?? "";
     expect(slings).toContain('<link rel="canonical" href="https://carryjournal.com/slings">');
     const css = readFileSync(join(dir, "slings.css"), "utf8");
     expect(slings).toContain(`<style>${css}</style>`);
+    expect(css).toContain(`.chart{aspect-ratio:${chartViewBox(slings)}}`);
     const chart = new new Window().DOMParser().parseFromString(slings, "text/html").querySelector("svg.chart");
     expect(chart).toBeTruthy();
     const slots = [...(chart?.querySelectorAll("g") ?? [])].flatMap((g) =>
@@ -1866,13 +1804,12 @@ describe("staticSite", () => {
     expect(sources.get("_redirects")).toContain(
       "/crossbodies /slings#type=crossbody 302\n/crossbodies/ /slings#type=crossbody 302",
     );
-    if (ownSheet) expect(readFileSync(join(dir, "large-list.css"), "utf8")).toBe(backpacksInlined);
+    expect(readFileSync(join(dir, "large-list.css"), "utf8")).toBe(inlinedIn("backpacks.html"));
     expect(readFileSync(join(dir, "bag.css"), "utf8")).toBe(
       bagSheets.toSorted((a, b) => edgeBytes(b) - edgeBytes(a))[0],
     );
-    const directory = /<style>([\s\S]*?)<\/style>/.exec(sources.get("bags.html") ?? "")?.[1];
-    expect(readFileSync(join(dir, "listing.css"), "utf8")).toBe(directory);
-    expect(readFileSync(join(dir, uhmwpeOwn ? "uhmwpe.css" : "listing.css"), "utf8")).toBe(listingInlined);
+    expect(readFileSync(join(dir, "listing.css"), "utf8")).toBe(inlinedIn("bags.html"));
+    expect(readFileSync(join(dir, "fabric-list.css"), "utf8")).toBe(listingInlined);
     expect([...sources.keys()].filter((file) => file.endsWith(".css"))).toEqual([]);
   }, 30_000);
 
@@ -2098,7 +2035,7 @@ describe("staticSite", () => {
   it("sorts and marks converted single-weight rows (Tortuga Superlite Daily) accurately on built /backpacks markup", async () => {
     const { sources, generate } = await started();
     generate({ [sheet.fileName]: sheet, "assets/styles-AbCdEfGh.js": { type: "chunk", code: "" } });
-    // Past MAX_ON_PAGE bags the table has a page of its own.
+    // Past CARDS_IN_HTML bags the table has a page of its own.
     const html =
       ["backpacks.html", "backpacks/compare.html"]
         .map((file) => sources.get(file) ?? "")

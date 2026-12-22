@@ -19,8 +19,8 @@ const first = from?.builds[0];
 if (!from || !first) throw new Error("no published backpack to copy");
 // Heavier than every real bag, so they come last in a listing, lightest first, and after its full cards.
 const heaviest = Math.max(...catalogue.models.flatMap(({ builds }) => builds.map(({ weightGrams }) => weightGrams)));
-// At least a few, and enough to reach past the full cards (or the total numbered-export.ts asks for).
-const added = Math.max(3, (Number(process.env.LATER_TOTAL) || CARDS_IN_HTML + 2) - backpacks.length);
+// At least a few, and enough to reach past the full cards.
+const added = Math.max(3, CARDS_IN_HTML + 2 - backpacks.length);
 for (let n = 1; n <= added; n++) {
   const slug = `synthetic-later-${n}`;
   const versions = ["a", "b"].map((key, i) => ({

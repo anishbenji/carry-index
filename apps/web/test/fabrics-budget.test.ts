@@ -12,10 +12,13 @@ import {
   largestPassingSize,
   loadRouteBudgets,
 } from "../../../packages/checks/src/route-budgets.ts";
+import { listingGeometryCss } from "../build/drawings.ts";
 import { postOf } from "../build/journal.ts";
-import { CARDS_IN_HTML } from "../build/later-cards.ts";
+import { CARDS_IN_HTML, fabricLists, isBackpack } from "../build/later-cards.ts";
 import * as inputs from "../build/load-site.ts";
-import { CSS_BUDGET_BYTES, edgeBytes } from "../build/site.ts";
+import { CSS_BUDGET_BYTES } from "../build/site.ts";
+import { DRAWING_BANDS, DRAWING_OVERRIDES, drawingScales } from "../src/drawing-scale.ts";
+import { backpackFallbacks } from "../src/routes.ts";
 import config from "../vite.config.ts";
 
 // Cloudflare's edge Brotli output varies by ~80 B; keep at least 150 B under the 14,000 B learn budget.
@@ -25,6 +28,7 @@ const root = join(import.meta.dirname, "..");
 let dir = "";
 let outDir = "";
 let spy: ReturnType<typeof vi.spyOn> | undefined;
+let real: ReturnType<typeof inputs.loadSite> | undefined;
 
 beforeAll(async () => {
   dir = mkdtempSync(join(tmpdir(), "fabrics-budget-"));
@@ -33,6 +37,7 @@ beforeAll(async () => {
   // Enable the real menu and stylesheet without publishing a synthetic route or needing its sharing card.
   spy = vi.spyOn(inputs, "loadSite").mockImplementation((...args) => {
     const site = original(...args);
+    real ??= site;
     if (!site.journal.posts.length) {
       site.journal.posts.push(
         postOf({
@@ -121,14 +126,42 @@ it("names the airline summary and its digest on the pages that read it, not in a
     expect(readFileSync(join(outDir, "assets", script), "utf8")).not.toContain(file);
 });
 
-// The build stops when a whole sheet is over the limit, so building is the check on the sheets as they are measured there.
-it.each([CARDS_IN_HTML - 1, CARDS_IN_HTML])(
-  "builds with %i UHMWPE backpacks, their rules in that list's own sheet",
-  async (total) => {
+/** The two real backpacks outside UHMWPE whose drawings add the most rules to that list's sheet, one after the other. */
+function heaviest(): string[] {
+  if (!real) throw new Error("the real site was not built first");
+  const { catalogue, drawings } = real;
+  const all = catalogue.models.filter(isBackpack);
+  const listed = [...(fabricLists(catalogue.models)[0]?.models ?? [])];
+  const scales = drawingScales(all, drawings.sets, DRAWING_BANDS, DRAWING_OVERRIDES, listed);
+  const added: string[] = [];
+  for (let n = 0; n < 2; n++) {
+    const [next] = all
+      .filter(({ slug }) => !listed.some((model) => model.slug === slug))
+      .map((model) => ({ model, size: listingGeometryCss([...listed, model], drawings.sets, scales, true).length }))
+      .sort((a, b) => b.size - a.size);
+    if (!next) throw new Error("no backpack left to add");
+    listed.push(next.model);
+    added.push(next.model.slug);
+  }
+  return added;
+}
+
+// The build stops when a whole sheet is over the limit as it measures them; the sheet is held here to the size check's
+// own measure, which is stricter.
+it.each([
+  [CARDS_IN_HTML - 2, "fabric-list"],
+  [CARDS_IN_HTML - 1, "fabric-list"],
+  [CARDS_IN_HTML, "fabric-list"],
+  [CARDS_IN_HTML + 1, "large-list"],
+  [2 * CARDS_IN_HTML, "large-list"],
+])(
+  "builds with %i UHMWPE backpacks, the heaviest added first, on pages of 20 with the %s sheet",
+  async (total, sheet) => {
     const base = join(dir, `uhmwpe-${total}`);
     const original = vi.mocked(inputs.loadSite).getMockImplementation();
     if (!original) throw new Error("loadSite is not mocked");
     vi.stubEnv("UHMWPE_TOTAL", String(total));
+    vi.stubEnv("UHMWPE_ADD", heaviest().join(","));
     vi.mocked(inputs.loadSite).mockImplementation((options, path) =>
       original({ ...options, exporter: join(root, "test/uhmwpe-export.ts") }, path),
     );
@@ -144,11 +177,16 @@ it.each([CARDS_IN_HTML - 1, CARDS_IN_HTML])(
       vi.mocked(inputs.loadSite).mockImplementation(original);
       vi.unstubAllEnvs();
     }
-    const html = readFileSync(join(base, "client/backpacks/uhmwpe.html"), "utf8");
-    expect(html.match(/<li class="card"/g)).toHaveLength(total);
-    const css = readFileSync(join(base, "client.sheets/uhmwpe.css"), "utf8");
-    expect(html).toContain(`<style>${css}</style>`);
-    expect(edgeBytes(css)).toBeLessThanOrEqual(CSS_BUDGET_BYTES);
+    const css = readFileSync(join(base, `client.sheets/${sheet}.css`), "utf8");
+    expect(Math.max(...Object.values(compressed(css)))).toBeLessThanOrEqual(CSS_BUDGET_BYTES);
+    const cards = ["", ...backpackFallbacks(total)]
+      .filter((part) => part !== "compare")
+      .map((part) => {
+        const html = readFileSync(join(base, "client", `${join("backpacks/uhmwpe", part)}.html`), "utf8");
+        expect(html).toContain(`<style>${css}</style>`);
+        return html.match(/<li class="card"/g)?.length;
+      });
+    expect(cards).toEqual(Array.from({ length: Math.ceil(total / 20) }, (_, i) => Math.min(20, total - 20 * i)));
   },
   60_000,
 );

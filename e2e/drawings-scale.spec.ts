@@ -5,12 +5,11 @@ import { DRAWING_PAIR_WIDTH, drawingScales } from "../apps/web/src/drawing-scale
 import type { View } from "../apps/web/src/drawings.ts";
 import { BODY_BOXES, BODY_CENTRES, DRAWINGS, SCALED_VIEWS } from "../apps/web/src/drawings.ts";
 import { formatCm } from "../apps/web/src/listing-view.ts";
-import { CARDS_IN_HTML } from "../apps/web/src/routes.ts";
 import { modelSummary } from "../apps/web/src/view.ts";
 import type { PublicModel } from "../packages/schema/src/public.ts";
 import { exportedDrawingSets, exportedListing, exportedModels, listingFitIsoShare } from "./drawing-catalogue.ts";
 import { backpackCards } from "./drawing-scroll.ts";
-import { cardPages, laterCardsIn } from "./ready.ts";
+import { cardPages } from "./ready.ts";
 
 const LISTING = "/backpacks/uhmwpe";
 const MODELS = exportedModels();
@@ -43,7 +42,6 @@ test("both listings show every exported view at the same scale", { tag: "@once" 
     const drawn: Record<string, DrawingGeometry[]> = {};
     for (const address of await cardPages(page.request, path)) {
       await page.goto(address);
-      await laterCardsIn(page);
       const cards = page.locator("li.card");
       await cards.locator(".draw img").evaluateAll(async (images) => {
         await document.fonts.ready;
@@ -495,7 +493,6 @@ for (const path of ["/backpacks", LISTING]) {
       let dragonflies = 0;
       for (const address of await cardPages(page.request, path)) {
         await page.goto(address);
-        await laterCardsIn(page);
         const dragonfly = page.locator("#bag-ula-dragonfly-30l .drawing-strip");
         if ((await dragonfly.count()) > 0) {
           dragonflies++;
@@ -615,14 +612,7 @@ for (const path of ["/backpacks", LISTING]) {
     };
     const boxes = await printed();
     expect(boxes.length).toBeGreaterThan(1);
-    // Past CARDS_IN_HTML a list holds its later bags as top rows until its script fills them in, after the first card's
-    // drawings or a five-second wait (D398); a print before then holds those top rows.
-    expect(boxes.slice(0, CARDS_IN_HTML)).not.toContain(null);
-    verifyPrint(boxes.filter((card) => card !== null));
-    if (boxes.includes(null)) {
-      await laterCardsIn(page, 15_000);
-      verifyPrint(await printed());
-    }
+    verifyPrint(boxes);
     for (const address of (await cardPages(page.request, path)).slice(1)) {
       await page.goto(address);
       verifyPrint(await printed());

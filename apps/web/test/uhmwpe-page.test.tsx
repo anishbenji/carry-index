@@ -1,12 +1,11 @@
 import type { PublicBuild, PublicModel } from "@cj/schema";
 import { render } from "@solidjs/web";
 import { afterEach, expect, it } from "vitest";
-import { CARDS_IN_HTML, listingSheetBags, uhmwpeBackpacks } from "../build/later-cards.ts";
+import { fabricLists } from "../build/later-cards.ts";
 import { sitePages } from "../build/site.ts";
 import { BackpacksPage } from "../src/BackpacksPage.tsx";
-import { chartLayout, chartRules, chartSlotCss } from "../src/chart.ts";
+import { FABRIC_PAGES } from "../src/routes.ts";
 import { initDirectory } from "../src/scripts/directory-dom.ts";
-import { modelSummary } from "../src/view.ts";
 import { CATALOGUE } from "./fixtures.ts";
 
 const base = CATALOGUE.models[0] as PublicModel;
@@ -39,7 +38,7 @@ it("lists the bags and versions that /backpacks?fabric=uhmwpe leaves showing", (
     .map((el) => el.dataset.version);
   dispose();
   expect(shown).toEqual(["mixed-ultra", "plain-ultra"]);
-  const listed = uhmwpeBackpacks([mixed, plain, nylon, { ...plain, slug: "tote", category: "tote" }]);
+  const listed = fabricLists([mixed, plain, nylon, { ...plain, slug: "tote", category: "tote" }])[0]?.models ?? [];
   expect(listed.flatMap((model) => model.builds.map((build) => build.slug))).toEqual(shown);
 });
 
@@ -59,58 +58,32 @@ it("is the main page in search of the listings that match it, and of no other on
   });
 });
 
-it("draws each chart's lines at its own angles once the pages list different bags", () => {
-  const own = (models: PublicModel[], scope?: string) => chartSlotCss(chartLayout(models).geometry, scope);
-  const all = [plain, nylon];
-  expect(own([plain])).not.toBe(own(all));
-  const css = chartRules(
-    [plain],
-    [
-      [all, ".bc"],
-      [[plain], ".uc"],
-    ],
+it("introduces the page by the fabric's own versions, not the bag's others", () => {
+  const litres = (build: PublicBuild, capacityLitres: number) => ({ ...build, capacityLitres });
+  const models = [
+    bag("wide", litres(version("ultra", "uhmwpe", 700), 16), litres(version("nylon", "nylon", 600), 45)),
+    bag("small", litres(version("small-ultra", "uhmwpe", 900), 36)),
+  ];
+  const spec = sitePages({ ...CATALOGUE, models }).find(({ file }) => file === "backpacks/uhmwpe.html");
+  expect(spec?.description?.replace(/\s/g, " ")).toBe(
+    "2 UHMWPE backpacks, from 16 to 36 L, compared by weight, volume and price.",
   );
-  // The scopes weigh the same, so the last one a chart has decides. The filter page's chart has all three.
-  expect(css).toBe([own([plain]), own(all, ".bc"), own([plain], ".uc")].join("\n"));
-  const dispose = render(() => <BackpacksPage models={[plain]} drawings={{}} uhmwpe />, document.body);
-  expect(document.querySelector("svg.chart")?.getAttribute("class")).toBe("chart bc uc");
+  if (spec?.page.kind !== "backpacks") throw new Error("no UHMWPE page");
+  const { page } = spec;
+  const dispose = render(() => <BackpacksPage {...page} />, document.body);
+  const intro = document.querySelector(".bhero .thin");
+  expect(intro?.textContent).toBe("EDC and travel backpacks, showing UHMWPE versions only. See all backpacks.");
+  expect(intro?.querySelector("a")?.getAttribute("href")).toBe("/backpacks");
   dispose();
-  expect(
-    chartRules(
-      [plain],
-      [
-        [[plain], ".bc"],
-        [[plain], ".uc"],
-      ],
-    ),
-  ).toBe(own([plain]));
-});
-
-it("keeps the drawing rules of a UHMWPE bag outside the listing once only the backpacks page is large", () => {
-  const others = Array.from({ length: CARDS_IN_HTML }, (_, n) => ({ ...nylon, slug: `nylon-${n}` }));
-  const bags = listingSheetBags({ models: [plain, mixed, ...others] });
-  expect(bags.map(({ slug }) => slug)).toEqual(["plain", "mixed"]);
-});
-
-it("keeps only the UHMWPE page's bags on the shared sheet even for a short list", () => {
-  const sling = { ...plain, slug: "sling", category: "sling" as const };
-  const bags = listingSheetBags({ models: [plain, mixed, nylon, sling] });
-  expect(bags.map(({ slug }) => slug)).toEqual(["plain", "mixed"]);
-});
-
-it("uses the lightest version across fabrics for drawing height when /backpacks shares the sheet", () => {
-  const ultra = { ...version("ultra", "uhmwpe", 900), dimensionsMm: { height: 500, width: 300, depth: 200 } };
-  const xpac = { ...version("xpac", "x-pac", 800), dimensionsMm: { height: 420, width: 300, depth: 200 } };
-  const bags = listingSheetBags({ models: [bag("pack", ultra, xpac)] });
-  expect(bags.map((model) => modelSummary(model).versions[0].dimensionsMm?.height)).toEqual([420]);
 });
 
 it("keeps catalogue fit indices after fabric selection and weight ordering", () => {
-  const models = uhmwpeBackpacks([
-    bag("one", version("nylon", "nylon", 900), version("ultra", "uhmwpe", 800)),
-    bag("two", version("other", "nylon", 850), version("heavy", "uhmwpe", 950), version("light", "uhmwpe", 650)),
-  ]);
-  const dispose = render(() => <BackpacksPage models={models} drawings={{}} uhmwpe />, document.body);
+  const models =
+    fabricLists([
+      bag("one", version("nylon", "nylon", 900), version("ultra", "uhmwpe", 800)),
+      bag("two", version("other", "nylon", 850), version("heavy", "uhmwpe", 950), version("light", "uhmwpe", 650)),
+    ])[0]?.models ?? [];
+  const dispose = render(() => <BackpacksPage models={models} drawings={{}} fabric={FABRIC_PAGES[0]} />, document.body);
   expect(document.querySelector("#bag-one .af")?.getAttribute("data-fit")).toBe("1");
   expect(document.querySelector('#bag-two [data-version="heavy"] input')?.getAttribute("data-fit")).toBe("1");
   expect(document.querySelector('#bag-two [data-version="light"] input')?.getAttribute("data-fit")).toBe("2");
