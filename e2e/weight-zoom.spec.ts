@@ -57,6 +57,13 @@ const emptySpot = (svg: Locator) =>
       }
     throw Error("no empty place");
   });
+type Place = [x: number, y: number];
+/** Puts fingers on the screen. Each call lists all that are down, and one left out has been lifted. */
+async function fingers(page: Page) {
+  const cdp = await page.context().newCDPSession(page);
+  return (type: "touchStart" | "touchMove" | "touchEnd" | "touchCancel", ...points: Place[]) =>
+    cdp.send("Input.dispatchTouchEvent", { type, touchPoints: points.map(([x, y], id) => ({ x, y, id })) });
+}
 
 test("buttons, keys, Ctrl or Cmd with the wheel and a double click zoom, and Reset or 0 shows the whole chart", {
   tag: "@once",
@@ -188,6 +195,16 @@ test("a mouse let go outside the chart no longer moves it", { tag: "@once" }, as
   await page.mouse.move(x, y, { steps: 5 });
   await page.mouse.move(x + 40, y + 40, { steps: 5 });
   expect(await axes(svg)).toEqual(before);
+  // Pressed again outside, as when selecting text, and brought back over the chart.
+  await page.mouse.move(left - 20, y);
+  await page.mouse.down();
+  await page.mouse.move(x + 40, y + 40, { steps: 5 });
+  await page.mouse.up();
+  expect(await axes(svg)).toEqual(before);
+  // A press that opens a menu, which takes the release.
+  await svg.dispatchEvent("pointerdown", { pointerId: 1, pointerType: "mouse", clientX: x, clientY: y });
+  await page.mouse.move(x, y, { steps: 5 });
+  expect(await axes(svg)).toEqual(before);
   expect(errors).toEqual([]);
 });
 
@@ -250,12 +267,7 @@ for (const list of ["/backpacks", "/slings"])
     const { plot, svg } = await openChart(page, `${list}#map`);
     const place = () => svg.evaluate((el) => scrollTo(0, scrollY + el.getBoundingClientRect().top - 60));
     await place();
-    const cdp = await page.context().newCDPSession(page);
-    const touch = (type: string, ...points: [x: number, y: number][]) =>
-      cdp.send("Input.dispatchTouchEvent", {
-        type: type as "touchStart",
-        touchPoints: points.map(([x, y], id) => ({ x, y, id })),
-      });
+    const touch = await fingers(page);
     const swipe = async (dy: number) => {
       await touch("touchStart", [200, 500]);
       for (let i = 1; i <= 8; i++) await touch("touchMove", [200, 500 + (dy * i) / 8]);
@@ -280,7 +292,7 @@ for (const list of ["/backpacks", "/slings"])
     expect(await scroll()).toBeGreaterThan(top + 100);
     expect(await axes(svg)).toEqual(whole);
 
-    // One finger starts on a mark near the chart's middle, which the first redraw removes from under it.
+    // One finger starts on a mark near the chart's middle.
     const { x, y } = await svg.evaluate((el) => {
       const middle = (n: Element) => {
         const b = n.getBoundingClientRect();
@@ -341,11 +353,114 @@ for (const list of ["/backpacks", "/slings"])
     await button("Reset zoom").tap();
     await expect.poll(() => axes(svg)).toEqual(whole);
     const spot = await emptySpot(svg);
-    const tap: [number, number] = [spot.x, spot.y];
+    const tap: Place = [spot.x, spot.y];
     // Sent together: on a busy machine a second `tap` can come too late to be a double tap.
     await Promise.all([touch("touchStart", tap), touch("touchEnd"), touch("touchStart", tap), touch("touchEnd")]);
     await zoomedIn(svg, whole);
   });
+
+test("on a phone a pinch counts only fingers on the chart, picks no bag, and ends when it is cancelled", {
+  tag: "@phone-light",
+}, async ({ page }) => {
+  const { plot, svg, pick } = await openChart(page);
+  await svg.evaluate((el) => scrollTo(0, scrollY + el.getBoundingClientRect().top - 100));
+  const touch = await fingers(page);
+  const whole = await axes(svg);
+  const reset = plot.getByRole("button", { name: "Reset zoom" });
+  const stretch = () => svg.evaluate((el) => el.style.scale);
+  /** Two places on screen that a finger can start on, the first over `kind`, far enough apart to pinch. */
+  const pair = (kind: ".build-dot" | "text") =>
+    svg.evaluate((el, first) => {
+      const over = (selector: string) =>
+        [...el.querySelectorAll(`[data-point] ${selector}`)].flatMap((n): Place[] => {
+          const { x, y, width: w, height: h } = n.getBoundingClientRect();
+          const at: Place = [x + w / 2, y + h / 2];
+          return at[1] > 200 && at[1] < innerHeight - 100 && document.elementFromPoint(...at) === n ? [at] : [];
+        });
+      for (const a of over(first))
+        for (const b of over(".build-dot")) {
+          const gap = Math.hypot(a[0] - b[0], a[1] - b[1]);
+          if (gap > 80 && gap < 160) return [a, b] as const;
+        }
+      throw Error("no two places");
+    }, kind);
+  /** Lands the fingers one after the other and moves each 40 px away from the other. */
+  const spread = async (a: Place, b: Place) => {
+    await touch("touchStart", a);
+    await touch("touchStart", a, b);
+    const gap = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    const [x, y] = [(b[0] - a[0]) / gap, (b[1] - a[1]) / gap];
+    let ends: [Place, Place] = [a, b];
+    for (let i = 5; i <= 40; i += 5) {
+      ends = [
+        [a[0] - x * i, a[1] - y * i],
+        [b[0] + x * i, b[1] + y * i],
+      ];
+      await touch("touchMove", ...ends);
+    }
+    return ends;
+  };
+
+  await test.step("one finger on the buttons and one on the chart", async () => {
+    const box = await plot.getByRole("button", { name: "Zoom out" }).boundingBox();
+    if (!box) throw Error("no button");
+    const [, mark] = await pair(".build-dot");
+    await spread([box.x + box.width / 2, box.y + box.height / 2], mark);
+    expect(await stretch()).toBe("");
+    await touch("touchEnd");
+    expect(await axes(svg)).toEqual(whole);
+  });
+
+  for (const kind of [".build-dot", "text"] as const)
+    await test.step(`fingers that start on ${kind} and a mark, lifted one by one`, async () => {
+      const marks = await svg.locator("[data-point]").elementHandles();
+      const [end] = await spread(...(await pair(kind)));
+      expect(Number(await stretch())).toBeGreaterThan(1.4);
+      // A phone stops sending a finger's moves once what it started on has gone.
+      for (const mark of marks) expect(await mark.evaluate((n) => n.isConnected)).toBe(true);
+      await touch("touchMove", end);
+      await touch("touchEnd");
+      await zoomedIn(svg, whole);
+      expect(await stretch()).toBe("");
+      await expect(pick).toHaveValue("-1");
+      await reset.tap();
+      await expect.poll(() => axes(svg)).toEqual(whole);
+    });
+
+  await test.step("a cancelled pinch", async () => {
+    const [a, b] = await pair(".build-dot");
+    await spread(a, b);
+    await touch("touchCancel");
+    const zoomed = await zoomedIn(svg, whole);
+    expect(await stretch()).toBe("");
+    const top = await page.evaluate(() => scrollY);
+    await touch("touchStart", b);
+    for (let i = 1; i <= 8; i++) await touch("touchMove", [b[0], b[1] - 20 * i]);
+    await touch("touchEnd");
+    await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(top + 80);
+    expect(await axes(svg)).toEqual(zoomed);
+    await reset.tap();
+    await expect.poll(() => axes(svg)).toEqual(whole);
+  });
+
+  // Safari gives the text itself, not its element, as what a finger on a name touched.
+  await svg.evaluate((el) => {
+    const target = el.querySelector("[data-point] text")?.firstChild;
+    if (!target) throw Error("no name");
+    const send = (type: string, ...ys: number[]) =>
+      target.dispatchEvent(
+        new TouchEvent(type, {
+          bubbles: true,
+          cancelable: true,
+          touches: ys.map((clientY, identifier) => new Touch({ identifier, target, clientX: 200, clientY })),
+        }),
+      );
+    send("touchstart", 300, 400);
+    send("touchmove", 250, 450);
+    send("touchend");
+  });
+  await zoomedIn(svg, whole);
+});
 
 test("on a phone the chosen bag's details cover neither the axis nor the focused control beside five compared bags", {
   tag: "@phone-light",
@@ -356,9 +471,13 @@ test("on a phone the chosen bag's details cover neither the axis nor the focused
     await plot.getByRole("button", { name: "Compare" }).tap();
   }
   await expect(plot.getByRole("button", { name: /^Remove / })).toHaveCount(5);
+  // The page keeps room at its foot only for details that are there.
+  const html = page.locator("html");
+  await expect(html).toHaveCSS("scroll-padding-bottom", "auto");
   await pick.selectOption({ index: 5 });
   const details = plot.locator("output");
   await expect(details).toHaveCSS("position", "fixed");
+  await expect(html).not.toHaveCSS("scroll-padding-bottom", "auto");
   const edge = async () => (await details.boundingBox())?.y ?? 0;
   await svg.evaluate((el) => el.scrollIntoView({ block: "end" }));
   const axis = await svg.locator("text", { hasText: /^L$/ }).boundingBox();
@@ -381,6 +500,8 @@ test("on a phone the chosen bag's details cover neither the axis nor the focused
   expect(focused.after).toBe(true);
   await expect(details).toHaveCSS("position", "fixed");
   expect(focused.bottom).toBeLessThanOrEqual(await edge());
+  await pick.selectOption("-1");
+  await expect(html).toHaveCSS("scroll-padding-bottom", "auto");
 });
 
 test("Zoom to these fits the filtered bags, and the zoom outlives a filter or unit change", {
@@ -398,7 +519,7 @@ test("Zoom to these fits the filtered bags, and the zoom outlives a filter or un
   expect(Math.max(...close.litres)).toBeLessThanOrEqual(28);
   await expect(active).toHaveCount(total);
   await expect(plot.locator('[aria-live="polite"].sr-only')).toHaveText(
-    new RegExp(`^Bags in view: ${total}, \\d+ to \\d+ L, \\d+ to \\d+ g$`),
+    new RegExp(`^Bags in view: ${total}, [\\d.]+ to [\\d.]+ L, \\d+ to \\d+ g$`),
   );
 
   await page.locator('[data-units-set="imperial"]').click();

@@ -2552,7 +2552,7 @@
     "title": "a mouse let go outside the chart no longer moves it",
     "tag": "once",
     "reason": "Mouse only; dark changes colour only.",
-    "proof": "Observed: keep a drag going with no button pressed -> fails desktop-light."
+    "proof": "Observed: keep a drag after the button is let go outside -> fails desktop-light."
   },
   {
     "file": "weight-zoom.spec.ts",
@@ -2573,7 +2573,14 @@
     "title": "on a phone one finger always scrolls /slings, and two fingers, two taps or the buttons zoom and move its chart",
     "tag": "phone-light",
     "reason": "Touch gestures; dark changes colour only.",
-    "proof": "Observed: follow a pinch on the chart alone, not on the mark a finger started on -> fails phone-light."
+    "proof": "Observed: let one finger move a zoomed chart (`touch-action: none`) -> fails phone-light."
+  },
+  {
+    "file": "weight-zoom.spec.ts",
+    "title": "on a phone a pinch counts only fingers on the chart, picks no bag, and ends when it is cancelled",
+    "tag": "phone-light",
+    "reason": "Touch gestures; dark changes colour only.",
+    "proof": "Observed: count a finger on the buttons as part of a pinch -> fails phone-light."
   },
   {
     "file": "weight-zoom.spec.ts",
