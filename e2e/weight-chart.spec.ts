@@ -16,7 +16,7 @@ const GUIDES: Record<string, Record<"g/L" | "L/lb", number[]>> = {
 };
 const LISTS = Object.keys(GUIDES);
 
-for (const [path, width] of LISTS.flatMap((path) => [390, 1280].map((width) => [path, width] as const)))
+for (const [path, width] of LISTS.flatMap((path) => [320, 390, 1280].map((width) => [path, width] as const)))
   test(`every bag on ${path} is identifiable by touch and keyboard at ${width}`, async ({
     browser,
     request,

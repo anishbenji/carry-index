@@ -198,15 +198,14 @@ export async function draw(
   const unplaced: number[] = [];
   function caption(x: number, y: number, k: number) {
     // Preserve the edge placements first. If blocked, slide the caption across its own guide.
-    for (const shift of W < 500 ? [0, 4, 8, 12, 16, 20, 24, 28, 32] : [0]) {
+    for (const shift of zoomed && W >= 500 ? [0] : [0, 4, 8, 12, 16, 20, 24, 28, 32]) {
       for (let offset = 0; offset < h; offset += shift ? 10 : 21) {
         const ay = y + 14 + offset;
         const at = x - 3 - (offset * w * dy) / (h * dx * k);
         if (ay > B - 4 || at < L - 3) break;
         const ax = clamp(at + shift, L + 48, R - 3);
         // All slopes rise to the right. A crossing must enter between these opposite corners.
-        if (W < 500 && slopes.some((s) => s !== k && X(gramsAt(ay - 12) / s) > ax - 38 && X(gramsAt(ay + 4) / s) < ax))
-          continue;
+        if (slopes.some((s) => s !== k && X(gramsAt(ay - 12) / s) > ax - 38 && X(gramsAt(ay + 4) / s) < ax)) continue;
         if (caps.some((c) => Math.abs(c.x - ax + 48) < 52 && Math.abs(c.y - ay + 12) < 20)) continue;
         const half = shift ? 20 : 24;
         if (screen.some((b) => Math.abs(b.x - ax + half) < (shift ? 28 : 34) && b.yTop < ay + 9 && b.yBot > ay - 19))
@@ -214,11 +213,9 @@ export async function draw(
         return { ax, ay };
       }
     }
+    // A guide with no clear place for its caption is left out.
     unplaced.push(k);
-    // A zoomed chart can show just the corner of a guide, too little to caption, so it leaves that guide out.
-    if (zoomed) return null;
-    // Keep the guide visible even on screens narrower than the supported layouts.
-    return { ax: R - 3, ay: clamp(y + 14, T + 14, B - 4) };
+    return null;
   }
   for (const [index, k] of slopes.entries()) {
     const x = Math.min(R, X((low + dy) / k)),

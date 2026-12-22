@@ -264,18 +264,24 @@ async function load(root: Plot) {
     select(options.some((b) => b.idx === chosen) ? chosen : -1);
     void render();
   };
-  const target = (e: MouseEvent) =>
-    Number((e.target as Element).closest<SVGGElement>("[data-point]")?.dataset.point ?? -1);
+  const target = (el: EventTarget | null) =>
+    Number((el as Element | null)?.closest<SVGGElement>("[data-point]")?.dataset.point ?? -1);
   svg.onpointermove = (e) => {
-    if (!e.buttons && e.pointerType === "mouse" && target(e) !== hover) highlight(target(e));
+    if (!e.buttons && e.pointerType === "mouse" && target(e.target) !== hover) highlight(target(e.target));
   };
   svg.onpointerleave = () => highlight(-1);
   let last: MouseEvent | undefined,
+    lifted: MouseEvent | undefined,
     empty = 0;
-  svg.onclick = (e) => {
+  svg.onpointerup = (e) => {
+    lifted = e;
+  };
+  svg.onclick = (click) => {
     if (zoom.dragged()) return;
-    const el = e.target as Element;
-    if (el.closest("[data-point] text,.leader")) return select(target(e));
+    // A phone moves a tap's click onto a mark near the finger, which may not be the nearest.
+    const e = lifted ?? click,
+      el = document.elementFromPoint(e.clientX, e.clientY);
+    if (el?.closest("[data-point] text,.leader")) return select(target(el));
     const at = zoom.point(e),
       r = svg.getBoundingClientRect(),
       off = (x: number, y: number) => apart(e, { clientX: r.x + x, clientY: r.y + y });
@@ -294,7 +300,7 @@ async function load(root: Plot) {
     const gap = last ? apart(e, last) : Infinity;
     last = e;
     const index = gap < 3 ? near.findIndex((a) => a.id === chosen) : -1,
-      id = near[index + 1]?.id ?? near[0]?.id ?? target(e);
+      id = near[index + 1]?.id ?? near[0]?.id ?? target(e.target);
     select(id);
     // Two taps on empty space zoom in. Repeated taps on a mark still cycle through its neighbours.
     const twice = id < 0 && gap < 24 && e.timeStamp - empty < 300;
