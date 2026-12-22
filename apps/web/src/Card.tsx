@@ -1497,8 +1497,8 @@ function CardContents(props: CardProps & { pxPerMm?: number }) {
           // The maker can publish elsewhere too, such as a launch article or a crowdfunding campaign.
           const onProductPage = builds.some((build) => build.productUrl === pitch().source.url);
           const attribution =
-            publisher === "Evergoods" && publisher === model.brand && onProductPage
-              ? "From the Evergoods product page"
+            publisher === "EVERGOODS" && publisher === model.brand && onProductPage
+              ? "From the EVERGOODS product page"
               : `From ${publisher}`;
           const linkName = `${attribution} for the ${name}`;
           return (
