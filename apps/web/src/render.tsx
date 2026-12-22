@@ -23,6 +23,8 @@ export type StaticPage =
       graflyte?: readonly PublicModel[];
       drawings: Readonly<Record<string, DrawingSet>>;
       drawingScales?: DrawingScales | undefined;
+      /** The cards carry their drawings' figures, as the page's sheet has no rule for each bag (`listing-geometry.ts`). */
+      cardGeometry?: boolean;
       references?: PublicCatalogue["references"] | undefined;
       plot?: import("./BackpacksPage.tsx").PlotFrame;
       later?: LaterBags | undefined;
