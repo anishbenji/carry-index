@@ -26,14 +26,15 @@ import {
   Comparison,
   ComparisonKey,
   comparisonData,
-  FABRIC_INTROS,
   FAMILIES,
+  FabricIntro,
   packableBuilds,
   packableLabel,
   RefList,
+  Unbroken,
 } from "./pages.tsx";
 import type { BackpackFallback, FabricPage } from "./routes.ts";
-import { BACKPACKS_PATH, bagPath, CARDS_IN_HTML, fabricTitle, listPath, pageNumber, UHMWPE_PATH } from "./routes.ts";
+import { BACKPACKS_PATH, bagPath, CARDS_IN_HTML, FABRIC_PAGES, fabricTitle, listPath, pageNumber } from "./routes.ts";
 import { sharedScale } from "./scripts/listing-rules.ts";
 import { listingRanks, listingStats, modelSummary, modelsByLightest } from "./view.ts";
 
@@ -74,7 +75,7 @@ export function BackpacksPage(props: {
   fallback?: BackpackFallback;
   group?: import("./directory.ts").CombinedListing;
 }) {
-  const models = modelsByLightest(props.models);
+  const models = modelsByLightest(props.models, props.fabric !== undefined);
   const types = props.group?.types
     .filter((type) => models.some((m) => m.category === type))
     .map((value) => ({ value, label: TYPE_SECTIONS[value].name }));
@@ -145,8 +146,9 @@ export function BackpacksPage(props: {
         <ComparisonKey priced={!!data.stats.price} />
         <div class="lede range-note">
           <p>
-            {props.fabric ? `Weights and prices cover ${props.fabric.name} versions only. ` : ""}The lightest version is
-            not always the cheapest.
+            <Unbroken
+              text={`${props.fabric ? `Weights and prices cover ${props.fabric.name} versions only. ` : ""}The lightest version is not always the cheapest.`}
+            />
           </p>
         </div>
         <Comparison data={data} caption={`${name} side by side`} inline={!props.fallback} backpacks />
@@ -180,7 +182,10 @@ export function BackpacksPage(props: {
     ...f,
     ...fabricCardUsage(models, f, props.graflyte),
   })).filter((f) => f.used !== "");
-  const fabrics = fabricGrid(fabricCards.length);
+  // The other fabric pages' own section already holds their one card's text.
+  const fabricPages = FABRIC_PAGES.filter(({ id }) => models.some((m) => m.builds.some((b) => b.fabric === id)));
+  const gridCards = props.fabric && props.fabric.id !== "uhmwpe" ? [] : fabricCards;
+  const fabrics = fabricGrid(gridCards.length);
 
   const sectionLinks = [
     { label: "Specs and reviews", href: "#packs" },
@@ -206,11 +211,21 @@ export function BackpacksPage(props: {
               fallback={
                 <>
                   EDC and travel backpacks, compared by published weight, volume and fabric. See{" "}
-                  <a href={UHMWPE_PATH}>UHMWPE backpacks</a>.
+                  <For each={fabricPages}>
+                    {(fabric, i) => (
+                      <>
+                        {i() > 0 && (i() < fabricPages.length - 1 ? ", " : " and ")}
+                        <a href={listPath({ fabric })}>
+                          <Unbroken text={fabric.name} />
+                        </a>
+                      </>
+                    )}
+                  </For>{" "}
+                  backpacks.
                 </>
               }
             >
-              EDC and travel backpacks, showing {props.fabric?.name} versions only. See{" "}
+              <Unbroken text={`EDC and travel backpacks, showing ${props.fabric?.name} versions only.`} /> See{" "}
               <a href={BACKPACKS_PATH}>all backpacks</a>.
             </Show>
           )}
@@ -442,7 +457,7 @@ export function BackpacksPage(props: {
       </Show>
       <Show when={fabricCards.length > 0}>
         <section id="fabric" class="fabric-strip" aria-labelledby="fabricH">
-          <Show when={!props.fabric} fallback={props.fabric && FABRIC_INTROS[props.fabric.id]()}>
+          <Show when={!props.fabric} fallback={props.fabric && <FabricIntro fabric={props.fabric} />}>
             <p class="kicker">The materials</p>
             <h2 class="display" id="fabricH">
               Fabrics in these {props.group ? "bags" : "backpacks"}
@@ -454,27 +469,31 @@ export function BackpacksPage(props: {
           </Show>
           {/* Shows the finished introduction while the grid is still arriving (listing.css). */}
           <span hidden />
-          <div class={fabrics.grid}>
-            <For each={fabricCards}>
-              {(f, i) => (
-                <div class={fabrics.card(i())}>
-                  <h3>
-                    <a class="fab-link" href={f.href}>
-                      {f.name}
-                    </a>
-                  </h3>
-                  <p>{f.text}</p>
-                  <p class="used">
-                    Used by: {f.used}
-                    <Show when={f.more > 0}>
-                      {" "}
-                      <a href={f.list}>and {f.more} more</a>
-                    </Show>
-                  </p>
-                </div>
-              )}
-            </For>
-          </div>
+          <Show when={gridCards.length > 0}>
+            <div class={fabrics.grid}>
+              <For each={gridCards}>
+                {(f, i) => (
+                  <div class={fabrics.card(i())}>
+                    <h3>
+                      <a class="fab-link" href={f.href}>
+                        {f.name}
+                      </a>
+                    </h3>
+                    <p>
+                      <Unbroken text={f.text} />
+                    </p>
+                    <p class="used">
+                      Used by: {f.used}
+                      <Show when={f.more > 0}>
+                        {" "}
+                        <a href={f.list}>and {f.more} more</a>
+                      </Show>
+                    </p>
+                  </div>
+                )}
+              </For>
+            </div>
+          </Show>
         </section>
       </Show>
       <Show when={!numbered && models.length > 0}>{comparison()}</Show>

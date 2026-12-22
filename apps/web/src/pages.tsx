@@ -36,6 +36,7 @@ import {
   CLASS_NAMES,
   cardKeys,
   dollarAmount,
+  FABRIC_TEXTS,
   formatLaptop,
   formatPrice,
   groupReferences,
@@ -49,7 +50,7 @@ import { CONTACT_ALIAS } from "./notes.tsx";
 export { FAMILIES } from "./listing-view.ts";
 
 import type { FabricPage } from "./routes.ts";
-import { BAGS_PATH, bagPath, HOME_PATH, UHMWPE_PATH, versionId } from "./routes.ts";
+import { BACKPACKS_PATH, BAGS_PATH, bagPath, HOME_PATH, versionId } from "./routes.ts";
 import { SkipTarget } from "./SkipTarget.tsx";
 import { compareSortValues } from "./scripts/sort-filter.ts";
 import { formatPounds } from "./scripts/units.ts";
@@ -554,7 +555,9 @@ function ComparisonTable(props: {
             <span class="version-count"> {s.count} versions</span>
           </Show>
         </th>
-        <td>{keys.fabricSort}</td>
+        <td>
+          <Unbroken text={keys.fabricSort} />
+        </td>
         <td class="num" {...(compact ? {} : sortRange(keys.capacity))}>
           {compact ? capText : <VolumeSpread range={keys.capacity} />}
         </td>
@@ -712,8 +715,31 @@ function UhmwpeIntro() {
   );
 }
 
-/** The opening of each fabric page's own fabric section (`#fabric`). A new row in `FABRIC_PAGES` needs one here to build. */
-export const FABRIC_INTROS: Readonly<Record<FabricPage["id"], () => JSX.Element>> = { uhmwpe: UhmwpeIntro };
+/** A fabric page's own fabric section (`#fabric`): the whole of it, except on UHMWPE's page, where the grade cards follow. */
+/** Text with "X-Pac" kept on one line: a browser may break a line at its hyphen. */
+export const Unbroken = (props: { text: string }) => (
+  <For each={props.text.split(/(X-Pac)/)}>{(part) => (part === "X-Pac" ? <span class="nb">{part}</span> : part)}</For>
+);
+
+export function FabricIntro(props: { fabric: FabricPage }) {
+  const { id, name } = props.fabric;
+  if (id === "uhmwpe") return <UhmwpeIntro />;
+  return (
+    <>
+      <p class="kicker">The material</p>
+      <h2 class="display" id="fabricH">
+        {formatFabric(id)}
+      </h2>
+      <p class="lede">
+        <Unbroken text={FABRIC_TEXTS[id]} /> See{" "}
+        <a href={fabricPath(id)}>
+          <Unbroken text={`${name} construction and care`} />
+        </a>{" "}
+        and <a href={COMPARE_FABRICS_PATH}>compare backpack fabrics</a>.
+      </p>
+    </>
+  );
+}
 
 /** The listed packable builds, with their models. */
 const packables = (models: readonly PublicModel[]) =>
@@ -958,7 +984,7 @@ export function NotFoundPage() {
       <p class="kicker">Error 404</p>
       <h1>Page not found</h1>
       <p class="lede">
-        Browse <a href={UHMWPE_PATH}>UHMWPE backpacks</a>.
+        Browse <a href={BACKPACKS_PATH}>backpacks</a>.
       </p>
     </header>
   );

@@ -13,6 +13,7 @@ import { chartReferenceLabelFindings } from "../../../packages/checks/src/chart-
 import { inCi } from "../../../packages/checks/src/ci-log.ts";
 import type { CardNode } from "../../../packages/deploy/src/card-tree.ts";
 import { hasCopyProblem, hasProcessVoice, readerText } from "../../../packages/deploy/src/copy-voice.ts";
+import { FABRIC_PAGES } from "../../../packages/deploy/src/fabric-pages.ts";
 import { checkHeaders } from "../../../packages/deploy/src/headers.ts";
 import { listingGeometryCss, loadDrawings } from "../build/drawings.ts";
 import { CARDS_IN_HTML, laterPath } from "../build/later-cards.ts";
@@ -208,9 +209,9 @@ function shownFor(card: Element, version: string, selector: string) {
 const backpacksIn = ({ models }: PublicCatalogue): PublicModel[] =>
   models.filter((model) => model.category === "backpack" && model.builds.length > 0);
 
-const uhmwpeIn = (catalogue: PublicCatalogue): PublicModel[] =>
+const fabricIn = (catalogue: PublicCatalogue, fabric: string): PublicModel[] =>
   backpacksIn(catalogue)
-    .map((model) => ({ ...model, builds: model.builds.filter((build) => build.fabric === "uhmwpe") }))
+    .map((model) => ({ ...model, builds: model.builds.filter((build) => build.fabric === fabric) }))
     .filter((model) => model.builds.length > 0);
 
 function checkChartLabels(models: PublicModel[], preset?: "compact") {
@@ -506,7 +507,7 @@ it("keeps full chart names on the published sling and UHMWPE listings", () => {
   const catalogue = realCatalogue();
   const slings = catalogue.models.filter((m) => ["sling", "crossbody"].includes(m.category) && m.builds.length > 0);
   const slingsOnly = catalogue.models.filter((m) => m.category === "sling" && m.builds.length > 0);
-  const uhmwpe = uhmwpeIn(catalogue);
+  const uhmwpe = fabricIn(catalogue, "uhmwpe");
   checkChartLabels(slings, "compact");
   checkChartLabels(slingsOnly);
   checkChartLabels(uhmwpe);
@@ -645,14 +646,15 @@ it.each([79, 0])("keeps 48 clustered names clear and connected with a weight ste
 });
 
 /**
- * Checks the head of the fabric lists' sheet: the source, the build switch, the band scales and the rules that read each
- * card's `data-geo`, which name no bag. Returns where the chart rules start.
+ * Checks the head of the short fabric lists' sheet: the source, the build switch, the band scales and the rules that
+ * read each card's `data-geo`, which name no bag. Returns where the chart rules start.
  */
 function expectFabricListHead(inlined: string, source: string, builds: number): number {
   const catalogue = realCatalogue();
   const sets = loadDrawings(repo, catalogue.models).sets;
   const scales = drawingScales(backpacksIn(catalogue), sets);
-  const geometry = listingGeometryCss(uhmwpeIn(catalogue), sets, scales, true);
+  const short = FABRIC_PAGES.map(({ id }) => fabricIn(catalogue, id)).filter((list) => list.length <= CARDS_IN_HTML);
+  const geometry = listingGeometryCss(short.flat(), sets, scales, true);
   expect(geometry).not.toContain("data-model");
   const head = `${source}\n${buildSwitchCss(builds)}${drawingScaleCss(scales)}${geometry}`;
   expect(inlined.startsWith(head)).toBe(true);
@@ -1122,7 +1124,7 @@ describe("staticSite", () => {
     }
   }, 30_000);
 
-  it("lists the live Graflyte bags on the Graflyte note, and points the UHMWPE note to the UHMWPE backpacks (D115)", async () => {
+  it("lists the live Graflyte bags on the Graflyte note, and points each fabric page's note to its backpacks and every bag in it (D115)", async () => {
     const { sources, generate } = await started();
     generate({ [sheet.fileName]: sheet, "assets/styles-AbCdEfGh.js": { type: "chunk", code: "" } });
     const parse = (file: string) => new new Window().DOMParser().parseFromString(sources.get(file) ?? "", "text/html");
@@ -1158,17 +1160,37 @@ describe("staticSite", () => {
     expect([...(ultra?.querySelectorAll("a") ?? [])].map((link) => link.getAttribute("href"))).toEqual([
       "/bags?fabric=ultra",
     ]);
-    const line = "The UHMWPE backpacks list shows every bag on this site made in these fabrics.";
-    for (const id of ["nylon", "polyester", "x-pac", "ecopak", "uhmwpe", "ultra", "graflyte", "dcf", "compare"]) {
+    const pages: Record<string, string> = {
+      uhmwpe: "UHMWPE",
+      nylon: "nylon",
+      "x-pac": "X-Pac",
+      canvas: "canvas",
+      ecopak: "ECOPAK",
+    };
+    for (const id of [
+      "nylon",
+      "polyester",
+      "x-pac",
+      "ecopak",
+      "uhmwpe",
+      "ultra",
+      "graflyte",
+      "dcf",
+      "canvas",
+      "compare",
+    ]) {
       const doc = parse(`fabrics/${id}.html`);
-      const listsBags = id === "graflyte" || id === "uhmwpe" || id === "ultra";
+      const name = pages[id];
+      const listsBags = id === "graflyte" || id === "ultra" || name !== undefined;
       expect(doc.querySelector("h2#fabric-bags") !== null, id).toBe(listsBags);
       expect(doc.querySelector('nav.toc a[href="#fabric-bags"]') !== null, id).toBe(listsBags);
-      const said = [...doc.querySelectorAll("p")].filter((p) => p.textContent === line);
+      const said = [...doc.querySelectorAll("h2#fabric-bags + p")].filter(
+        (p) => p.textContent === `See ${name} backpacks or every bag in ${name}.`,
+      );
       expect(
-        said.map((p) => p.querySelector("a")?.getAttribute("href")),
+        said.map((p) => [...p.querySelectorAll("a")].map((a) => a.getAttribute("href"))),
         id,
-      ).toEqual(id === "uhmwpe" ? ["/backpacks/uhmwpe"] : []);
+      ).toEqual(name ? [[`/backpacks/${id}`, `/bags?fabric=${id}`]] : []);
     }
   }, 30_000);
 
@@ -1250,20 +1272,22 @@ describe("staticSite", () => {
     expect(uncovered, "linked fabric grades missing from FAMILIES styles in src/pages.tsx").toBe(0);
   }, 30_000);
 
-  it("covers every live backpack shell fabric in the /backpacks family cards", () => {
-    const builds = realCatalogue()
-      .models.filter((model) => model.category === "backpack")
-      .flatMap((model) => model.builds);
-    expect(builds.length).toBeGreaterThan(0);
-    const missing = builds.filter(
-      (build) =>
-        build.shellFabrics.length === 0 ||
-        build.shellFabrics.some((fabric) => !FAMILIES.some((family) => covers(family, fabric))),
-    );
-    expect(
-      missing.length,
-      "Every live backpack build needs shell fabrics with matching styles in FAMILIES in src/pages.tsx",
-    ).toBe(0);
+  it("has a family card for every shell fabric on the pages that show the cards", () => {
+    const catalogue = realCatalogue();
+    const lists = [
+      ["/backpacks", backpacksIn(catalogue)],
+      ...combinedListings(catalogue.models).map(({ path, models }) => [path, models] as const),
+    ] as const;
+    expect(lists.map(([path]) => path)).toEqual(["/backpacks", "/slings", "/pouches"]);
+    const missing = lists.flatMap(([path, models]) => {
+      const builds = models.flatMap((model) => model.builds);
+      expect(builds.length, path).toBeGreaterThan(0);
+      expect(builds.filter((build) => build.shellFabrics.length === 0).length, `${path}: no shell fabric`).toBe(0);
+      const shells = builds.flatMap((build) => build.shellFabrics);
+      const bare = shells.filter((fabric) => !FAMILIES.some((family) => covers(family, fabric)));
+      return [...new Set(bare.map((fabric) => `${path}: ${fabric.family}`))];
+    });
+    expect(missing, "families with no card in FAMILIES in src/listing-view.ts").toEqual([]);
   }, 30_000);
 
   it("gives each family card the fabric its live builds map to, so the UHMWPE pages show only UHMWPE cards", () => {
@@ -1447,7 +1471,16 @@ describe("staticSite", () => {
       const fallback = BACKPACK_FALLBACK_FILE.exec(file);
       expect(snippet(html), file).toBe(
         // A long list's compare page holds its sortable table, and each numbered page is a list of its own.
-        ["backpacks.html", "backpacks/uhmwpe.html", "slings.html", "pouches.html"].includes(file) ||
+        [
+          "backpacks.html",
+          "backpacks/uhmwpe.html",
+          "backpacks/nylon.html",
+          "backpacks/x-pac.html",
+          "backpacks/canvas.html",
+          "backpacks/ecopak.html",
+          "slings.html",
+          "pouches.html",
+        ].includes(file) ||
           fallback?.[2] === "compare" ||
           (fallback !== null && numbered(fallback[1] ?? ""))
           ? listing
@@ -2140,7 +2173,8 @@ describe("staticSite", () => {
     generate({ [sheet.fileName]: sheet, [listingSheet.fileName]: listingSheet });
     const seen = new Set<string>();
     for (const [file, html] of sources) {
-      if (!/^(backpacks|slings|pouches)(\/uhmwpe)?(\/page\/\d+)?\.html$/.test(file)) continue;
+      if (!/^(backpacks(\/(uhmwpe|nylon|x-pac|canvas|ecopak))?|slings|pouches)(\/page\/\d+)?\.html$/.test(file))
+        continue;
       const doc = new new Window().DOMParser().parseFromString(html, "text/html");
       const css = [...doc.querySelectorAll("style")].map((el) => el.textContent).join("");
       for (const card of doc.querySelectorAll(".card[data-model]")) {
@@ -2155,7 +2189,7 @@ describe("staticSite", () => {
             );
         const reference = card.querySelector(".view-side img") ?? card.querySelector(".view-front img");
         expect(height, `${file}: ${card.id}`).toBe(Number(reference?.getAttribute("height")));
-        seen.add(`${file.replace(/(\/page\/\d+)?\.html$/, "")} ${geo ? "in cards" : "in rules"}`);
+        seen.add(`${file.replace(/\.html$/, "")} ${geo ? "in cards" : "in rules"}`);
       }
     }
     return [...seen];
@@ -2164,6 +2198,11 @@ describe("staticSite", () => {
   it("gives every drawn listing card its geometry: a rule in its page's sheet, or data-geo and the rules that read it", async () => {
     const seen = await cardHeights();
     expect(new Set(seen.map((each) => each.replace(/^\S+ /, "")))).toEqual(new Set(["in cards", "in rules"]));
+    expect(seen).toEqual(
+      expect.arrayContaining(
+        ["uhmwpe", "nylon", "nylon/page/2", "x-pac", "canvas", "ecopak"].map((page) => `backpacks/${page} in cards`),
+      ),
+    );
   }, 30_000);
 
   it("reads a version only the UHMWPE list draws at its height, when that list takes the backpacks' sheet", async () => {

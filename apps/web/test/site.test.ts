@@ -49,6 +49,7 @@ describe("sitePages", () => {
       "bags.html",
       "backpacks.html",
       "backpacks/uhmwpe.html",
+      "backpacks/x-pac.html",
       "404.html",
     ]);
     expect(pages.map((p) => p.title)).toEqual([
@@ -58,9 +59,13 @@ describe("sitePages", () => {
       "Bags · Carry Journal",
       "Backpacks · Carry Journal",
       "UHMWPE backpacks · Carry Journal",
+      "X-Pac backpacks · Carry Journal",
       "Page not found · Carry Journal",
     ]);
     expect(new Set(pages.map((p) => p.description)).size).toBe(pages.length);
+    expect(pages[4]?.description).toBe(
+      "2 backpacks in UHMWPE and X-Pac, from 20.5 to 30\u202fL, compared by weight, volume and price.",
+    );
     expect(pages[1]?.page).toEqual({ kind: "bag", model: CATALOGUE.models[0], drawing: undefined, ...FROM_CATALOGUE });
     expect(pages[5]?.page).toEqual({
       kind: "backpacks",
@@ -78,6 +83,28 @@ describe("sitePages", () => {
     const page = sitePages(CATALOGUE).find(({ file }) => file === "backpacks.html");
     expect(page?.canonical).toBe("bags.html");
     expect(page?.page).toMatchObject({ kind: "backpacks", models: CATALOGUE.models });
+  });
+
+  it("names the first of two fabric pages with the same versions as the other's canonical page", () => {
+    const [pack, other] = CATALOGUE.models;
+    const version = pack?.builds[0];
+    if (!pack || !other || !version) throw new Error("fixture has no two models");
+    // Real versions have one family and a slug of their own, so only two versions with one slug make the lists alike.
+    const alike: PublicModel = {
+      ...pack,
+      builds: [
+        { ...version, fabric: "nylon" },
+        { ...version, fabric: "canvas" },
+      ],
+    };
+    const canonical = new Map(
+      sitePages({ ...CATALOGUE, models: [alike, other] }).map((page) => [page.file, page.canonical]),
+    );
+    expect([...canonical].filter(([file]) => file.startsWith("backpacks/"))).toEqual([
+      ["backpacks/nylon.html", undefined],
+      ["backpacks/x-pac.html", undefined],
+      ["backpacks/canvas.html", "backpacks/nylon.html"],
+    ]);
   });
 
   it("names both makers in a collaboration's title and description (F-8)", () => {
@@ -684,6 +711,7 @@ describe("assembleSite", () => {
       "bags.html",
       "backpacks.html",
       "backpacks/uhmwpe.html",
+      "backpacks/x-pac.html",
       "404.html",
       "_headers",
       "_redirects",

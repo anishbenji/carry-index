@@ -17,7 +17,7 @@ export const measureName = (name: string) =>
 
 export type Shape = [string, Record<string, string | number>, (Shape[] | string)?];
 export const clamp = (x: number, a: number, b: number) => Math.min(b, Math.max(a, x));
-export const fabrics = ["Nylon", "X-Pac", "UHMWPE", "EcoPak", "Canvas", "Polyester"];
+export const fabrics = ["Nylon", "X-Pac", "UHMWPE", "ECOPAK", "Canvas", "Polyester"];
 export const light = ["#163877", "#b7490b", "#007763", "#932182", "#734f08", "#697414"];
 export const night = ["#73baff", "#ff9758", "#46d6bd", "#c8a1ff", "#ff82ab", "#c2d366"];
 export function records(models: WeightChart["models"]): BagRecord[] {

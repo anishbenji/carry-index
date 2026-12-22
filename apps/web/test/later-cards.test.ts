@@ -191,6 +191,7 @@ describe("the page of a large list", () => {
     expect([...files.keys()].filter((f) => f.endsWith(".html")).sort((a, b) => a.localeCompare(b))).toEqual([
       "backpacks.html",
       "backpacks/compare.html",
+      "backpacks/nylon.html",
       "backpacks/page/2.html",
       "backpacks/uhmwpe.html",
     ]);

@@ -49,7 +49,7 @@ describe("a fabric without a bag", () => {
       ...CATALOGUE,
       models: CATALOGUE.models.map((model) => ({
         ...model,
-        builds: model.builds.map((build) => ({ ...build, fabric: "nylon" as const })),
+        builds: model.builds.map((build) => ({ ...build, fabric: "polyester" as const })),
       })),
     };
     const site = assembleSite({

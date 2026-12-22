@@ -4,8 +4,6 @@ import { afterEach, describe, expect, it } from "vitest";
 import { fabricLists } from "../build/later-cards.ts";
 import { weightAssets } from "../build/weight-chart.ts";
 import { BackpacksPage } from "../src/BackpacksPage.tsx";
-import { FABRIC_INTROS } from "../src/pages.tsx";
-import type { FabricPage } from "../src/routes.ts";
 import { FABRIC_PAGES } from "../src/routes.ts";
 import { CATALOGUE } from "./fixtures.ts";
 
@@ -50,17 +48,48 @@ async function fabricPage(bags: PublicModel[]) {
 
 afterEach(() => document.body.replaceChildren());
 
-it("opens a fabric page's own section with that fabric's introduction", () => {
-  const intros = FABRIC_INTROS as Record<string, (typeof FABRIC_INTROS)["uhmwpe"]>;
-  const wool = { id: "wool", name: "Wool" } as unknown as FabricPage;
-  intros.wool = () => <p>Wool is a fleece.</p>;
+it("gives a fabric page's own section that fabric's heading, paragraph and two links, and no cards", () => {
+  const waxed = { ...version("Only", "canvas", 800, 200), shellFabrics: [{ style: "P400 Wax C4X", family: "canvas" }] };
+  const canvas = FABRIC_PAGES.find(({ id }) => id === "canvas");
   const dispose = render(
-    () => <BackpacksPage models={[bag("one", version("Only", "uhmwpe", 800, 200))]} drawings={{}} fabric={wool} />,
+    () => <BackpacksPage models={[bag("one", waxed)]} drawings={{}} fabric={canvas} />,
     document.body,
   );
-  expect(words(document.querySelector("#fabric p"))).toBe("Wool is a fleece.");
-  expect(document.querySelector("#fabric")?.textContent).not.toContain("Three UHMWPE fabric families");
-  delete intros.wool;
+  const section = document.querySelector("#fabric");
+  expect(words(document.querySelector("h1"))).toBe("Canvas backpacks");
+  expect(words(document.querySelector(".bhero .thin"))).toBe(
+    "EDC and travel backpacks, showing canvas versions only. See all backpacks.",
+  );
+  expect(words(section?.querySelector("h2"))).toBe("Canvas");
+  expect(words(section?.querySelector(".lede"))).toMatch(
+    /^Waxed canvas is cotton canvas .+ See canvas construction and care and compare backpack fabrics\.$/,
+  );
+  expect([...(section?.querySelectorAll("a") ?? [])].map((a) => a.getAttribute("href"))).toEqual([
+    "/fabrics/canvas",
+    "/fabrics/compare",
+  ]);
+  dispose();
+});
+
+it("links the page of each fabric its bags are in from the top of the backpacks page", () => {
+  const two = bag("two", version("Waxed", "canvas", 800, 200), version("Plain", "nylon", 900, 200));
+  const first = render(() => <BackpacksPage models={[two]} drawings={{}} />, document.body);
+  expect(words(document.querySelector(".bhero .thin"))).toMatch(/ See nylon and canvas backpacks\.$/);
+  first();
+  const [one, ...rest] = FABRIC_PAGES.map(({ id }) => version(id, id, 800, 200));
+  const all = bag("all", one as PublicBuild, ...rest);
+  const dispose = render(() => <BackpacksPage models={[all]} drawings={{}} />, document.body);
+  const line = document.querySelector(".bhero .thin");
+  expect(words(line)).toBe(
+    "EDC and travel backpacks, compared by published weight, volume and fabric. See UHMWPE, nylon, X-Pac, canvas and ECOPAK backpacks.",
+  );
+  expect([...(line?.querySelectorAll("a") ?? [])].map((a) => a.getAttribute("href"))).toEqual([
+    "/backpacks/uhmwpe",
+    "/backpacks/nylon",
+    "/backpacks/x-pac",
+    "/backpacks/canvas",
+    "/backpacks/ecopak",
+  ]);
   dispose();
 });
 
@@ -92,6 +121,13 @@ describe("a fabric page's bag whose lightest and cheapest version is in another 
       ],
       single: [[800, ""]],
     });
+    dispose();
+  });
+
+  it("stands among bags of its weight where the full list has it, as under the filter", async () => {
+    const birch = bag("birch", version("Plain", "nylon", 500, 100), version("Ultra", "uhmwpe", 700, 300));
+    const { dispose } = await fabricPage([bag("alder", version("Only", "uhmwpe", 700, 200)), birch]);
+    expect([...document.querySelectorAll("#packs .card")].map((card) => card.id)).toEqual(["bag-birch", "bag-alder"]);
     dispose();
   });
 

@@ -683,7 +683,7 @@ test("an unknown address gets the 404 page with status 404", { tag: "@light" }, 
   const response = await page.goto("/bags/no-such-bag");
   expect(response?.status()).toBe(404);
   await expect(page.locator("h1")).toHaveText("Page not found");
-  await expect(page.locator('main a[href="/backpacks/uhmwpe"]')).toBeVisible();
+  await expect(page.locator('main a[href="/backpacks"]')).toBeVisible();
 });
 
 test("a page address with a trailing slash redirects to the one without", { tag: "@once" }, async ({ page }) => {

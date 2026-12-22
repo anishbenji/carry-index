@@ -5,6 +5,7 @@ import { checkCard } from "../../../packages/deploy/src/card-tree.ts";
 import { filterModels } from "../src/directory.ts";
 import { CARDS_IN_HTML, FABRIC_PAGES, fabricListFile } from "../src/routes.ts";
 import type { LaterRow } from "../src/scripts/later-cards.ts";
+import { modelsByLightest } from "../src/view.ts";
 
 /**
  * The data files of a list in numbered pages (ADR-0056 amendment, 13 Dec 2026): the cards on its other pages, turned
@@ -16,13 +17,18 @@ export { CARDS_IN_HTML };
 /** Whether `/backpacks` lists the bag. */
 export const isBackpack = (model: PublicModel): boolean => model.category === "backpack" && model.builds.length > 0;
 
-/** Each fabric page with a bag to list, and the bags and versions it lists. */
-export const fabricLists = (models: readonly PublicModel[]) =>
-  FABRIC_PAGES.map((fabric) => ({
+/**
+ * Each fabric page with a bag to list, and the bags and versions it lists. They come in the full list's order, which
+ * the filter keeps between bags of one weight, so a bag is on the same numbered page of both.
+ */
+export const fabricLists = (models: readonly PublicModel[]) => {
+  const backpacks = modelsByLightest(models.filter(isBackpack));
+  return FABRIC_PAGES.map((fabric) => ({
     fabric,
     file: fabricListFile(fabric),
-    models: filterModels(models.filter(isBackpack), `?fabric=${fabric.id}`),
+    models: filterModels(backpacks, `?fabric=${fabric.id}`),
   })).filter((list) => list.models.length > 0);
+};
 
 /**
  * The large list's own rules, in the listing sheet only when there is one.

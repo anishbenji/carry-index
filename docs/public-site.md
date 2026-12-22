@@ -12,7 +12,7 @@ step, no Solid start mode, the stylesheet inlined (ADR-0018), one CSP hash set f
 | `/` | `index.html` | The home page. Under the sub-title, the totals that `/backpacks`, `/slings`, `/pouches` (from the build that first publishes it) and `/bags` show beside their filters, each a link to its page; `build/site.ts` counts each from the list that page is built from, and a test compares the built pages |
 | `/bags` | `bags.html` | Every bag by type then maker, each with its volume, weight and versions (`src/BagsPage.tsx`, ADR-0056). Past 30,000 B its rows drop the weight. While it lists the same versions as `/backpacks/uhmwpe`, its canonical link names that page and the sitemap leaves it out |
 | `/backpacks` | `backpacks.html` | All backpack models and versions, with ranges, filters, cards, a weight and volume chart, fabric families, a comparison table and links to their makers |
-| `/backpacks/uhmwpe` | `backpacks/uhmwpe.html` | The first fabric page (ADR-0056), one for each row of `FABRIC_PAGES` (`packages/deploy/src/fabric-pages.ts`): `/backpacks` with only the bags and versions its `?fabric=uhmwpe` link shows (`filterModels` in `src/directory.ts`), and an introduction to UHMWPE fabrics. The main address in search of every listing that shows the same bags and versions (`mainListings`): the others name it as canonical and stay out of the sitemap |
+| `/backpacks/<fabric>` | `backpacks/<fabric>.html` | A fabric page (ADR-0056), one for each row of `FABRIC_PAGES` (`packages/deploy/src/fabric-pages.ts`): `uhmwpe`, `nylon`, `x-pac`, `canvas` and `ecopak`. `/backpacks` with only the bags and versions its `?fabric=<fabric>` link shows (`filterModels` in `src/directory.ts`), and a paragraph about the fabric (`FABRIC_TEXTS` in `src/listing-view.ts`; UHMWPE has an introduction and three grade cards). The main address in search of every listing that shows the same bags and versions (`mainListings`): the others name it as canonical and stay out of the sitemap |
 | Other types' short addresses | `_redirects`: `302` to `/bags#<type>` | Made by the build for each type with a bag (`src/directory.ts`); a type in `data/published-addresses.json` with no bag left goes to `/bags`, and a page of the same name replaces the rule |
 | `/bags/<slug>` | `bags/<slug>.html` | One bag: maker, name, a summary line (builds, weight, volume; no count where the one build listed is compared with others), its spec sheet, for a model with more than one build a Versions table with each version’s short name, weight, volume, fabric style, g/L (L/lb in imperial), and price, "Reviews and sources", and a "Suggest a correction" link, an email to the public contact alias with the bag named in the subject (ADR-0033, amended). A version’s row adds a “Sold as” line, on the first row with that name, when the maker’s product name differs from both the bag’s name and the short name. The spec sheet is the full card (`CardContents` in `src/Card.tsx`, shared by `Card` and `BagCard`): price and maker link, drawings with both switches, each build’s specs with their sources, "At a glance", and every For, Against, Notes and "Maker says" point with its source links (under `#reviews`). It differs from the listing’s card in six ways: the pitch includes its source attribution and archived copy; its heading has no maker and no link to the page itself; its drawings’ bodies are 160 px high, not to the listing’s scale; a build that lists no fabric style names its fabric class; where builds differ in grams per litre, the range across them follows each build’s own figure; and its For, Against, Notes and "Maker says" lists show every point with its source links instead of capping For and Against at three and linking here. A one-build page has no table (F-6, 2 Dec 2026): the card’s heading gives the model name and class, the hero gives the maker’s product name in a “Sold as” line only when it differs from the bag’s name, and Weight says when it is converted (units rule 2). "Reviews and sources" lists the catalogue references that the bag’s own points cite (`bagReferences`), in the reference groups, with titles and archived copies; a maker page the card already links is left out, and so is the section when it is empty |
 | `/drawings/<code>/sketch/<code>-sketch-{front,side,back,iso}.svg` | same path | The committed line drawings the cards show (front, side, back and ¾), cleaned and compacted by the build |
@@ -28,13 +28,13 @@ step, no Solid start mode, the stylesheet inlined (ADR-0018), one CSP hash set f
 | `/sources` | `sources.html` | Every maker with links to its bag pages, each sheet with its source count, the hub's numbered sources, and the thanks to the series the notes credit ("Thanks to u/strandedvariable for the r/ManyBaggers series on ..."); the build takes a research note's credit only from a paragraph that opens with "Thanks to u/strandedvariable" |
 | `/sitemap.xml`, `/robots.txt` | `sitemap.xml`, `robots.txt` | Every page but the 404 page at `https://carryjournal.com/...`; `lastmod` comes only from the data (see below). `robots.txt` opens with the Content Signals preamble (its EU Directive 2019/790 Article 4 reservation of rights) and a comment that the signals do not limit Carry Journal's CC BY 4.0 licence on its own catalogue compilation and contributions (pointing to `LICENSE-NOTICE.md` and CC BY 4.0), allows all, signals `search=yes, ai-input=yes, ai-train=no` ([Content Signals](https://contentsignals.org/)) and names the sitemap |
 | `/.well-known/security.txt` | `.well-known/security.txt` | RFC 9116: two contacts in order of preference (GitHub private vulnerability reporting, then the public contact alias by email, `mailto:` and the address), a fixed `Expires` date, `Preferred-Languages: en`, its canonical URL and the policy (`SECURITY.md`) |
-| any other path | `404.html` | "Page not found", with a link to `/backpacks/uhmwpe` |
+| any other path | `404.html` | "Page not found", with a link to `/backpacks` |
 
 The deployed Worker serves assets with `html_handling: "drop-trailing-slash"` and `not_found_handling: "404-page"`
-(`packages/deploy/src/workers.ts`), so `backpacks/uhmwpe.html`, `bags/<slug>.html` and `fabrics/<id>.html` are served
-at `/backpacks/uhmwpe`, `/bags/<slug>` and `/fabrics/<id>` (ADR-0023), the forms with a trailing slash redirect there, and an unknown path
+(`packages/deploy/src/workers.ts`), so `backpacks/<fabric>.html`, `bags/<slug>.html` and `fabrics/<id>.html` are served
+at `/backpacks/<fabric>`, `/bags/<slug>` and `/fabrics/<id>` (ADR-0023), the forms with a trailing slash redirect there, and an unknown path
 gets `404.html` with status 404. The gate's allow-list (`packages/deploy/src/allow-list.ts`)
-accepts top-level pages, pages under `bags/`, `fabrics/` and `journal/`, `backpacks/uhmwpe.html`, the drawings, the figures under `fabrics/figures/`
+accepts top-level pages, pages under `bags/`, `fabrics/` and `journal/`, the fabric pages, the drawings, the figures under `fabrics/figures/`
 (lower-case kebab-case names, SVG only), sharing images under `assets/og-<hash>.png`, plus `robots.txt`, `sitemap.xml` and `.well-known/security.txt`. It also
 has three icon rows, at the site root only: `favicon.svg` (an SVG), `favicon.ico` (a 16 px and a 32 px PNG frame) and
 `apple-touch-icon.png` (180 x 180, opaque); `packages/deploy/src/icons.ts` accepts a PNG only when its chunks are IHDR,
@@ -272,7 +272,7 @@ fabric family notes) is in `src/pages.tsx`.
   drawn by its published height (times a view's body correction, see Drawings), with height, width and depth lines
   from the card's builds. When only some of a card's builds have a size, each of those has its own lines, marked
   with its pane, so a chosen build with no size shows none.
-- On `/backpacks`, `/backpacks/uhmwpe` and `/slings`, `build/weight-chart.ts` draws two still SVGs in grams and litres. A
+- On `/backpacks`, the fabric pages and `/slings`, `build/weight-chart.ts` draws two still SVGs in grams and litres. A
   phone gets the narrow picture, and a list of 12 bags or fewer a chart half as tall. As the chart approaches the screen the directory loads the chart script,
   which requests the data with an integrity check. A failed download gets one retry. The picture
   stays until the interactive drawing is ready. In dark themes the page's `--sf` filter recolours it and its
@@ -376,7 +376,7 @@ fabric family notes) is in `src/pages.tsx`.
   Nothing in the header scrolls sideways (larger text wraps). The fabric notes' nav does scroll sideways on a phone,
   fading out at its end, and at its start once scrolled; the controls script reveals an already-focused link or the
   current page's link on load, and keeps keyboard-focused links in view without moving a link under a pointer press.
-  Links and controls are 44 px high to the touch. The four fabric family cards on the listing link to their fabric notes.
+  Links and controls are 44 px high to the touch. The fabric family cards on a listing link to their fabric notes.
   Every grade a listing bag card links to a fabric note belongs to one of those four cards (D-12).
 - A card names its fabric once, in the Fabric tile: the build's exact fabric and grade from the export's
   `shellFabrics` in order (`fabricGrades` in `src/listing-view.ts`: "ULTRA 400X", or "ULTRA 400X · ULTRA 200X" for a
@@ -932,7 +932,7 @@ renders every page and fails on the noun, allowing only the verb phrases it list
   file; it fails on a page over budget, served uncompressed or in another encoding, never the built file with a 200,
   unreachable, or with no single route type. `deploy-public.yml` runs it after every successful deploy (docs/deploy.md).
 - `bun run lighthouse` (`packages/checks/src/cli/lighthouse.ts`, budgets in `packages/checks/src/lighthouse.ts`):
-  Lighthouse CI, mobile profile, three runs each of the home page, `/learn`, the listing, `/backpacks`, `/backpacks/uhmwpe`, the directory (`/bags`), `/bags/evergoods-civic-travel-bag-26l` and `/fabrics/ultra`, and the first journal post by address when there is one (all text-led),
+  Lighthouse CI, mobile profile, three runs each of the home page, `/learn`, the listing, `/backpacks`, the fabric pages, the directory (`/bags`), `/bags/evergoods-civic-travel-bag-26l` and `/fabrics/ultra`, and the first journal post by address when there is one (all text-led),
   every budget judged on each page's representative run (Lighthouse CI's pick), except server response when given
   both `--warn-speed-budgets live` and a `--base-url` on `https://carryjournal.com` (at least 2 of the 3 runs cached with `cf-cache-status: HIT` and
   at least 2 under 500 ms, warning on a single stall or fewer than 2 loads under 100 ms,

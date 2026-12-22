@@ -59,13 +59,17 @@ test("sitemap.xml lists home, the listing, every public bag page and every conte
   const backpacks = models.filter((model) => model.category === "backpack" && model.builds.length > 0);
   const members = (list: readonly PublicModel[]) =>
     JSON.stringify(list.flatMap((model) => model.builds.map((build) => `${model.slug} ${build.slug}`)).sort());
-  const uhmwpe = backpacks
-    .map((model) => ({ ...model, builds: model.builds.filter((build) => build.fabric === "uhmwpe") }))
-    .filter((model) => model.builds.length > 0);
+  const fabrics = ["uhmwpe", "nylon", "x-pac", "canvas", "ecopak"].map((fabric) => {
+    const list = backpacks.map((model) => ({
+      ...model,
+      builds: model.builds.filter((build) => build.fabric === fabric),
+    }));
+    return [`/backpacks/${fabric}`, list.filter((model) => model.builds.length > 0)] as const;
+  });
   const mains = new Map<string, string>();
   const canonical = new Map<string, string>();
   for (const [path, list] of [
-    ["/backpacks/uhmwpe", uhmwpe],
+    ...fabrics,
     ["/bags", models.filter((model) => model.builds.length > 0)],
     ["/backpacks", backpacks],
   ] as const) {
@@ -88,7 +92,7 @@ test("sitemap.xml lists home, the listing, every public bag page and every conte
   const numbered: string[] = [];
   for (const [path, list] of [
     ["/backpacks", backpacks],
-    ["/backpacks/uhmwpe", uhmwpe],
+    ...fabrics,
     ...combinedListings(models).map((group) => [group.path, group.models] as const),
   ] as const) {
     for (const fallback of backpackFallbacks(list.length)) {

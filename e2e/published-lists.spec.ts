@@ -2,14 +2,18 @@ import AxeBuilder from "@axe-core/playwright";
 import type { APIRequestContext, Locator, Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import { combinedListings } from "../apps/web/src/directory.ts";
-import { CARDS_IN_HTML } from "../apps/web/src/routes.ts";
+import { CARDS_IN_HTML, FABRIC_PAGES, listPath } from "../apps/web/src/routes.ts";
 import { exportedModels } from "./drawing-catalogue.ts";
 import { watch } from "./ready.ts";
 
 // The published lists, as the real site builds them: past CARDS_IN_HTML bags each numbered page holds that many full
 // cards and links the others, and the comparison has a page of its own (ADR-0056, ADR-0060). `e2e/evidence/` checks the
 // same on synthetic sites of 21 to 61 bags.
-const LISTS = ["/backpacks", "/backpacks/uhmwpe", ...combinedListings(exportedModels()).map(({ path }) => path)];
+const LISTS = [
+  "/backpacks",
+  ...FABRIC_PAGES.map((fabric) => listPath({ fabric })),
+  ...combinedListings(exportedModels()).map(({ path }) => path),
+];
 const AXE_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22a", "wcag22aa", "best-practice"];
 
 async function published(request: APIRequestContext, path: string): Promise<{ html: string; count: number }> {

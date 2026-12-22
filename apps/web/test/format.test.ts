@@ -11,7 +11,7 @@ describe("formatCapacity", () => {
 describe("formatFabric", () => {
   it("names each listed fabric as it is written", () => {
     expect(formatFabric("uhmwpe")).toBe("UHMWPE");
-    expect(formatFabric("ecopak")).toBe("EcoPak");
+    expect(formatFabric("ecopak")).toBe("ECOPAK");
     expect(formatFabric("x-pac")).toBe("X-Pac");
     expect(formatFabric("nylon")).toBe("Nylon");
     expect(formatFabric("polyester")).toBe("Polyester");

@@ -28,7 +28,7 @@ export function formatRange(low: string, high: string, join = "\u2013"): string 
 
 const FABRIC_NAMES: Readonly<Record<Fabric, string>> = {
   uhmwpe: "UHMWPE",
-  ecopak: "EcoPak",
+  ecopak: "ECOPAK",
   "x-pac": "X-Pac",
   nylon: "Nylon",
   polyester: "Polyester",

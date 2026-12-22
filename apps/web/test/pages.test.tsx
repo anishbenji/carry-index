@@ -1449,9 +1449,9 @@ describe("NotFoundPage", () => {
     const { root, done } = mount(() => <NotFoundPage />);
     try {
       expect(text(root.querySelector("h1"))).toBe("Page not found");
-      expect(root.querySelector('a[href="/backpacks/uhmwpe"]')).not.toBeNull();
-      expect(text(root.querySelector(".lede"))).toBe("Browse UHMWPE backpacks.");
-      expect(text(root.querySelector(".lede a"))).toBe("UHMWPE backpacks");
+      expect(root.querySelector('a[href="/backpacks"]')).not.toBeNull();
+      expect(text(root.querySelector(".lede"))).toBe("Browse backpacks.");
+      expect(text(root.querySelector(".lede a"))).toBe("backpacks");
     } finally {
       done();
     }

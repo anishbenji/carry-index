@@ -2450,11 +2450,25 @@
     "proof": "Expected: misscale width/depth ruler or misplace under body -> fails desktop-light and phone-light."
   },
   {
-    "file": "uhmwpe-page.spec.ts",
-    "title": "the UHMWPE page lists what its filter link shows, and each page links to the other",
+    "file": "fabric-pages.spec.ts",
+    "title": "each fabric page lists what its filter link shows, with and without scripts",
     "tag": "once",
-    "reason": "Compares which cards and versions two pages show, and follows two links. Every theme and screen gets the same HTML and the same filter script.",
-    "proof": "Run 14 Dec 2026, UHMWPE page: one bag left off the page failed 3 of 3 in all four setups; with no break it passed 3 of 3 in all four."
+    "reason": "Compares which cards and versions two lists show, and in what order. Every theme and screen gets the same HTML and the same filter script.",
+    "proof": "Run 23 Dec 2026: the last canvas bag left off its page failed in all four setups; with no break it passed in all four."
+  },
+  {
+    "file": "fabric-pages.spec.ts",
+    "title": "the backpacks page links every fabric page, and each links back",
+    "tag": "once",
+    "reason": "Follows links in the same HTML on every theme and screen.",
+    "proof": "Run 23 Dec 2026: the canvas link sent to the ECOPAK page failed in all four setups; with no break it passed in all four."
+  },
+  {
+    "file": "fabric-pages.spec.ts",
+    "title": "a shared sort opens on the nylon list's second page, and a bag link opens the page its bag is on",
+    "tag": "once",
+    "reason": "Checks which bags the list script puts on a numbered page and which address it opens; neither depends on theme or width.",
+    "proof": "Run 23 Dec 2026: page 2 without the address of its other bags failed in all four setups; with no break it passed in all four."
   },
   {
     "file": "drawings-scale.spec.ts",

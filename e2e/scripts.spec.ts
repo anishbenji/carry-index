@@ -107,7 +107,7 @@ function buildListingFixture(css: string, listingControlsAsset: string): string 
           </tr>
         </thead>
         <tbody>
-          <tr data-model="haul-35"><th scope="row" data-sort-value="Gamma Haul 35">Gamma Haul 35</th><td data-sort-value="1234"><span data-g="1" data-i="2.72 lb">1.23 kg</span></td><td data-sort-value="35"><span class="litres">35 L</span></td><td data-sort-value="EcoPak">EcoPak</td></tr>
+          <tr data-model="haul-35"><th scope="row" data-sort-value="Gamma Haul 35">Gamma Haul 35</th><td data-sort-value="1234"><span data-g="1" data-i="2.72 lb">1.23 kg</span></td><td data-sort-value="35"><span class="litres">35 L</span></td><td data-sort-value="ECOPAK">ECOPAK</td></tr>
           <tr data-model="feather-18"><th scope="row" data-sort-value="Alpha Feather 18">Alpha Feather 18</th><td data-sort-value="340"><span data-g="1" data-i="12.0 oz">340 g</span></td><td data-sort-value="18"><span class="litres">18 L</span></td><td data-sort-value="UHMWPE">UHMWPE</td></tr>
           <tr data-model="trail-30"><th scope="row" data-sort-value="Alpha Trail 30">Alpha Trail 30</th><td data-sort-value="812"><span data-g="1" data-i="1.79 lb">812 g</span></td><td data-sort-value="30"><span class="litres">30 L</span></td><td data-sort-value="UHMWPE">UHMWPE</td></tr>
           <tr data-model="day-24"><th scope="row" data-sort-value="Beta Day 24">Beta Day 24</th><td data-sort-value="520"><span data-g="1" data-i="1.15 lb">520 g</span></td><td data-sort-value="24"><span class="litres">24 L</span></td><td data-sort-value="X-Pac">X-Pac</td></tr>
@@ -406,7 +406,7 @@ test("listing island stays unloaded on content pages and sorts/filters cards and
   await expect(page.locator("table[data-sortable] tbody tr:visible")).toHaveCount(2);
   await expect(page.getByRole("button", { name: "Reset filters" })).toBeVisible();
 
-  await expect(page.locator("#facets button").filter({ hasText: "EcoPak (0)" })).toBeHidden();
+  await expect(page.locator("#facets button").filter({ hasText: "ECOPAK (0)" })).toBeHidden();
   await page.goto(`${fixture.origin}/fixture-listing?maker=alpha-packs&fabric=ecopak&sort=weight-desc`);
   await page.getByRole("button", { name: "Apply shared filters and sort" }).click();
   await expect(page.locator("[role=status][data-count]")).toHaveText("0 of 4 backpacks · Weight: heaviest first");

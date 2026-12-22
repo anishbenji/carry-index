@@ -4,7 +4,7 @@ import { fabricListPath, formatDate, isoFromDate } from "./listing-view.ts";
 import { InlineContent, Markdown } from "./MarkdownView.tsx";
 import type { Block, Inline } from "./markdown.ts";
 import { curlyQuotes } from "./markdown.ts";
-import { bagPath, UHMWPE_PATH } from "./routes.ts";
+import { BACKPACKS_PATH, BAGS_PATH, bagPath, FABRIC_PAGES, listPath } from "./routes.ts";
 import { SkipTarget } from "./SkipTarget.tsx";
 
 /**
@@ -126,6 +126,7 @@ function MakerList(props: { makers: readonly Maker[] }) {
 function ArticleView(props: { article: Article; sheets: Sheet[] }) {
   const article = props.article;
   const ownSources = article.sourcesPath === article.sheet.path;
+  const fabric = FABRIC_PAGES.find(({ id }) => fabricPath(id) === article.sheet.path);
   return (
     <div class="notes article">
       <nav class="sheet-nav" aria-label="Fabric notes">
@@ -165,8 +166,8 @@ function ArticleView(props: { article: Article; sheets: Sheet[] }) {
         </Show>
         <nav class="toc" aria-label="On this page">
           <For each={article.toc}>{(entry) => <a href={`#${entry.id}`}>{entry.text}</a>}</For>
-          <Show when={article.bags || article.makerNames || article.sheet.path === fabricPath("uhmwpe")}>
-            <a href="#fabric-bags">Bags in {article.title}</a>
+          <Show when={article.bags || article.makerNames || fabric}>
+            <a href="#fabric-bags">Bags in {fabric?.name ?? article.title}</a>
           </Show>
           <a href={ownSources ? "#sources" : `${article.sourcesPath}#${HUB_SOURCES_ID}`}>Sources</a>
         </nav>
@@ -184,14 +185,15 @@ function ArticleView(props: { article: Article; sheets: Sheet[] }) {
           </Show>
         </section>
       </Show>
-      <Show when={article.sheet.path === fabricPath("uhmwpe")}>
+      {fabric && (
         <section class="part">
-          <h2 id="fabric-bags">Bags in {article.title}</h2>
+          <h2 id="fabric-bags">Bags in {fabric.name}</h2>
           <p>
-            The <a href={UHMWPE_PATH}>UHMWPE backpacks</a> list shows every bag on this site made in these fabrics.
+            See <a href={listPath({ fabric })}>{fabric.name} backpacks</a> or{" "}
+            <a href={`${BAGS_PATH}?fabric=${fabric.id}`}>every bag in {fabric.name}</a>.
           </p>
         </section>
-      </Show>
+      )}
       <h2 id="sources">Where the numbers come from</h2>
       <Show
         when={ownSources}
@@ -290,8 +292,8 @@ export function ContentPageView(props: { page: ContentPage }) {
             {curlyQuotes(
               "I compare the details that decide whether a bag works: what it weighs, how much it holds, what it's made of and what its owners say after living with it. If you're choosing a bag, start with ",
             )}
-            <a href={`${UHMWPE_PATH}#table`}>the comparisons</a>. If you want to know what separates one fabric from
-            another, <a href={FABRICS_PATH}>the fabric guide</a> is for you.
+            <a href={`${BACKPACKS_PATH}/compare`}>the comparisons</a>. If you want to know what separates one fabric
+            from another, <a href={FABRICS_PATH}>the fabric guide</a> is for you.
           </p>
           <h2>{curlyQuotes("How it's checked")}</h2>
           <p>

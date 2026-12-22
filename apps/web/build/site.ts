@@ -1,6 +1,6 @@
 import { basename } from "node:path";
 import { brotliCompressSync, constants, gzipSync } from "node:zlib";
-import type { PublicCatalogue } from "@cj/schema";
+import type { PublicCatalogue, PublicModel } from "@cj/schema";
 import { bagStylesheet, hasScopedSources, maxBuilds } from "../src/build-switch.ts";
 import { pagePath, SITE_ORIGIN } from "../src/content-routes.ts";
 import { combinedListings, directoryTotal, filterModels, mainListings, TYPE_SECTIONS } from "../src/directory.ts";
@@ -10,7 +10,7 @@ import { bagAlignCss } from "../src/drawings.ts";
 import { formatCapacity } from "../src/format.ts";
 import { LANDING_DESCRIPTION } from "../src/landing.ts";
 import { cardsHoldGeometry } from "../src/listing-geometry.ts";
-import { makerLine } from "../src/listing-view.ts";
+import { joinAnd, makerLine } from "../src/listing-view.ts";
 import { photoRules } from "../src/photos.ts";
 import type { StaticPage } from "../src/render.tsx";
 import {
@@ -116,6 +116,11 @@ export interface PageSpec {
   canonical?: string;
 }
 
+function listDescription(models: readonly PublicModel[], what: string): string {
+  const [low, high] = listingStats(models).capacity;
+  return `${models.length} ${what}, from ${low} to ${formatCapacity(high)}, compared by weight, volume and price.`;
+}
+
 /**
  * Every page of the site: the listing, one page per model, the directory, and the 404 page. Throws on a slug used twice. `drawings`
  * holds each model's line drawings by slug; a model without one shows none.
@@ -219,7 +224,10 @@ export function sitePages(catalogue: PublicCatalogue, drawings: Readonly<Record<
     {
       file: BACKPACKS_FILE,
       title: `Backpacks · ${SITE}`,
-      description: "Backpack weights, volumes, fabrics and drawings.",
+      description:
+        backpacks.length > 0
+          ? listDescription(backpacks, `backpacks in ${joinAnd(fabrics.map(({ fabric }) => fabric.name))}`)
+          : "Backpacks, compared by weight, volume and price.",
       page: {
         kind: "backpacks",
         models: backpacks,
@@ -231,12 +239,11 @@ export function sitePages(catalogue: PublicCatalogue, drawings: Readonly<Record<
       },
       ...canonicalFor(BACKPACKS_FILE),
     },
-    ...fabrics.map(({ fabric, file, models }): PageSpec => {
-      const [low, high] = listingStats(models).capacity;
-      return {
+    ...fabrics.map(
+      ({ fabric, file, models }): PageSpec => ({
         file,
         title: `${fabricTitle(fabric)} · ${SITE}`,
-        description: `${models.length} ${fabric.name} backpacks, from ${low} to ${formatCapacity(high)}, compared by weight, volume and price.`,
+        description: listDescription(models, `${fabric.name} backpacks`),
         page: {
           kind: "backpacks",
           fabric,
@@ -247,8 +254,9 @@ export function sitePages(catalogue: PublicCatalogue, drawings: Readonly<Record<
           drawingScales: scales,
           cardGeometry: true,
         },
-      };
-    }),
+        ...canonicalFor(file),
+      }),
+    ),
     {
       file: NOT_FOUND_FILE,
       title: `Page not found · ${SITE}`,

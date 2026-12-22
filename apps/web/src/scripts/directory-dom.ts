@@ -44,7 +44,7 @@ const NAMES: Readonly<Record<string, string>> = {
   uhmwpe: "UHMWPE",
   ultra: "ULTRA",
   dcf: "DCF",
-  ecopak: "EcoPak",
+  ecopak: "ECOPAK",
   "x-pac": "X-Pac",
 };
 

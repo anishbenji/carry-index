@@ -57,7 +57,8 @@ export function backpackFallbacks(count: number): BackpackFallback[] {
 }
 /** A fabric's page (ADR-0056): `/backpacks?fabric=<id>` as a page of its own. */
 export const fabricListFile = ({ id }: FabricPage): string => `backpacks/${id}.html`;
-export const fabricTitle = ({ name }: FabricPage): string => `${name} backpacks`;
+export const fabricTitle = ({ name }: FabricPage): string =>
+  `${name.charAt(0).toUpperCase()}${name.slice(1)} backpacks`;
 type AnyList = { group?: { path: string } | undefined; fabric?: FabricPage | undefined };
 /** The address of a list's first page. */
 export const listPath = ({ group, fabric }: AnyList): string =>
