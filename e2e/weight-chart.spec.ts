@@ -1,14 +1,20 @@
 import { expect, test } from "@playwright/test";
 import { gotoReady, listCount, watch } from "./ready.ts";
 
-for (const width of [390, 1280])
-  test(`every backpack is identifiable by touch and keyboard at ${width}`, async ({ browser, request, baseURL }) => {
+const LISTS = ["/backpacks", "/slings"];
+
+for (const [path, width] of LISTS.flatMap((path) => [390, 1280].map((width) => [path, width] as const)))
+  test(`every bag on ${path} is identifiable by touch and keyboard at ${width}`, async ({
+    browser,
+    request,
+    baseURL,
+  }) => {
     const page = await browser.newPage({ baseURL: baseURL ?? "", hasTouch: true, viewport: { width, height: 844 } });
     const errors = await watch(page);
-    await gotoReady(page, "/backpacks#map");
+    await gotoReady(page, `${path}#map`);
     await page.locator("#vplot").scrollIntoViewIfNeeded();
     const pick = page.locator("#vplot select");
-    const total = await listCount(request, "/backpacks");
+    const total = await listCount(request, path);
     await expect(pick.locator("option")).toHaveCount(total + 1);
     await pick.focus();
     await pick.press("Home");
@@ -17,7 +23,10 @@ for (const width of [390, 1280])
       const option = pick.locator("option").nth(n);
       const id = await option.getAttribute("value");
       await expect(page.locator("#vplot .hot")).toHaveAttribute("data-point", id ?? "");
-      await expect(page.locator("#vplot output")).toContainText((await option.textContent()) ?? "missing option");
+      const output = page.locator("#vplot output");
+      await expect(output).toContainText((await option.textContent()) ?? "missing option");
+      const builds = (await output.textContent())?.split(" · ").pop()?.split(" / ") ?? [];
+      expect(new Set(builds).size).toBe(builds.length);
     }
     await pick.press("Home");
     for (let i = 0; i < total; i++) {
@@ -68,6 +77,21 @@ test("the chart retries its module and data, follows the list and keeps the sele
   await expect(page).not.toHaveURL(/volume=/);
 });
 
+test("the slings chart names the Type it follows, and Clear filters resets the list", async ({ page, request }) => {
+  const total = await listCount(request, "/slings");
+  await gotoReady(page, "/slings?type=crossbody#map");
+  const frame = page.locator("#vplot");
+  await frame.scrollIntoViewIfNeeded();
+  await expect(frame.locator("[data-dim]").first()).toBeAttached();
+  const shown = await frame.locator("[data-point]:not([data-dim])").count();
+  await expect(frame.locator("b")).toHaveText(`Crossbodies · ${shown} of ${total}`);
+  await frame.getByRole("button", { name: "Clear filters" }).click();
+  await expect(frame.locator("b")).toHaveText(`All bags · ${total} of ${total}`);
+  await expect(frame.locator("[data-dim]")).toHaveCount(0);
+  await expect(page.getByLabel("Type", { exact: true })).toHaveValue("");
+  await expect(page).not.toHaveURL(/type=/);
+});
+
 for (const kind of ["script", "data"])
   test(`a missing chart ${kind} leaves a readable picture and working list`, async ({ page }) => {
     let tries = 0;
@@ -88,8 +112,8 @@ for (const kind of ["script", "data"])
     await expect(page).toHaveURL(/volume=20-24/);
   });
 
-for (const width of [390, 1280]) {
-  test(`loading the chart at the map link causes no shift at ${width}`, async ({ page }) => {
+for (const [path, width] of LISTS.flatMap((path) => [390, 1280].map((width) => [path, width] as const))) {
+  test(`loading the chart at the map link causes no shift on ${path} at ${width}`, async ({ page }) => {
     await page.setViewportSize({ width, height: 844 });
     await page.addInitScript(() => {
       new PerformanceObserver((list) => {
@@ -99,56 +123,156 @@ for (const width of [390, 1280]) {
         }
       }).observe({ type: "layout-shift", buffered: true });
     });
-    await gotoReady(page, "/backpacks#map");
+    await gotoReady(page, `${path}#map`);
     await page.locator("#vplot [data-point]").first().waitFor();
     await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
     expect(await page.locator("html").getAttribute("data-shift")).toBeNull();
   });
-  test(`every density guide has a caption beyond the full range in both units at ${width}`, async ({ page }) => {
+  test(`Clear filters appears without moving the picker or the chart on ${path} at ${width}`, async ({ page }) => {
     await page.setViewportSize({ width, height: 844 });
-    await gotoReady(page, "/backpacks#map");
+    await gotoReady(page, `${path}#map`);
+    await page.locator("#vplot [data-point]").first().waitFor();
+    const clear = page.locator("#vplot .plot-controls button");
+    await expect(clear).toBeHidden();
+    const places = () =>
+      page.locator("#vplot").evaluate((plot) =>
+        ["select", "svg.chart"].map((part) => {
+          const top = plot.querySelector(part)?.getBoundingClientRect().top ?? Number.NaN;
+          return Math.round(top - plot.getBoundingClientRect().top);
+        }),
+      );
+    const before = await places();
+    await page.locator("[data-facets-open]").click();
+    await page.locator("[data-volume]:visible").first().click();
+    await expect(clear).toBeVisible();
+    expect(await places()).toEqual(before);
+  });
+  test(`every density guide has a caption beyond the full range in both units on ${path} at ${width}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 844 });
+    await gotoReady(page, `${path}#map`);
     const svg = page.locator("#vplot svg.chart");
-    for (const [unit, rates] of [
-      ["g/L", [95, 80, 70, 60, 50, 45, 40, 35, 30, 25, 20, 15]],
-      ["L/lb", [4, 5, 6, 7, 8, 9, 10, 12, 14, 17, 21, 28]],
-    ] as const) {
+    const guides =
+      path === "/slings"
+        ? { "g/L": [200, 140, 100, 70, 50, 35], "L/lb": [2, 3, 4, 5, 7, 10, 15] }
+        : {
+            "g/L": [95, 80, 70, 60, 50, 45, 40, 35, 30, 25, 20, 15],
+            "L/lb": [4, 5, 6, 7, 8, 9, 10, 12, 14, 17, 21, 28],
+          };
+    for (const [unit, rates] of Object.entries(guides)) {
       if (unit === "L/lb") await page.locator('[data-units-set="imperial"]').click();
       await expect(svg.locator("text").filter({ hasText: unit })).toHaveText(rates.map((v) => `${v} ${unit}`));
-      const guides = svg.locator(".ray");
-      await expect(guides).toHaveCount(rates.length);
-      const colours = await guides.evaluateAll((lines) => lines.map((line) => getComputedStyle(line).stroke));
+      const rays = svg.locator(".ray");
+      await expect(rays).toHaveCount(rates.length);
+      const colours = await rays.evaluateAll((lines) => lines.map((line) => getComputedStyle(line).stroke));
       expect(new Set(colours).size).toBe(rates.length);
-      await expect(svg.locator("[data-point]:has(text)")).toHaveCount(width === 390 ? 26 : 42);
+      if (path === "/backpacks")
+        await expect(svg.locator("[data-point]:has(text)")).toHaveCount(width === 390 ? 26 : 42);
+      else {
+        const unnamed = await svg
+          .locator("[data-point]:not(:has(text))")
+          .evaluateAll((bags) =>
+            bags.map((bag) =>
+              document
+                .querySelector(`#vplot option[value="${(bag as SVGElement).dataset.point}"]`)
+                ?.textContent?.trim(),
+            ),
+          );
+        // The owner accepted these four without a name on a phone. Picking or tapping one still shows it.
+        expect(unnamed.sort()).toEqual(
+          width === 390
+            ? ["ALPAKA Flight Sling Pro (2.5L)", "ALPAKA Momentum Sling", "Aer Day Sling 4", "Bellroy Essentials Sling"]
+            : [],
+        );
+      }
     }
   });
 }
-test("the whole wide drawing fits on paper above the key", async ({ page }) => {
-  await page.setViewportSize({ width: 1280, height: 844 });
-  await gotoReady(page, "/backpacks#map");
-  await page.locator("#vplot [data-point]").first().waitFor();
-  await expect(page.locator("#vplot svg.chart")).toHaveAttribute("viewBox", /^0 0 [1-9]\d+ [1-9]\d+$/);
-  await page.emulateMedia({ media: "print" });
-  await page.setViewportSize({ width: 720, height: 1050 });
-  const overflow = await page.locator("#vplot svg.chart").evaluate((svg) => {
-    const r = svg.getBoundingClientRect();
-    const bottom = svg.parentElement?.nextElementSibling?.getBoundingClientRect().top ?? 0;
-    return [...svg.querySelectorAll("text,.build-dot,.range-bar")].filter((e) => {
-      const b = e.getBoundingClientRect();
-      return b.left < r.left || b.right > r.right || b.top < r.top || b.bottom > Math.min(bottom, r.bottom) + 1;
-    }).length;
+for (const path of LISTS) {
+  test(`a fabric filter leaves every bag on ${path} marked in that fabric's colour`, async ({ page }) => {
+    await gotoReady(page, `${path}?fabric=x-pac#map`);
+    const plot = page.locator("#vplot");
+    await plot.locator("[data-dim]").first().waitFor();
+    const { bags, wrong } = await plot.evaluate((root) => {
+      const key = [...root.querySelectorAll<HTMLElement>("small span")].find((s) => s.textContent === "X-Pac");
+      const colour = key?.style.getPropertyValue("--ink");
+      if (!colour) throw Error("missing key");
+      const bags = [...root.querySelectorAll<SVGElement>("[data-point]:not([data-dim])")];
+      const colours = (mark: Element) =>
+        ["fill", "stroke"].flatMap((paint) => {
+          const value = mark.getAttribute(paint) ?? "";
+          const mix = /^url\((#.+)\)$/.exec(value)?.[1];
+          return mix
+            ? [...root.querySelectorAll(`linearGradient${mix} > stop`)].map((stop) => stop.getAttribute("stop-color"))
+            : [value];
+        });
+      return {
+        bags: bags.length,
+        wrong: bags
+          .filter((bag) => ![...bag.querySelectorAll(".build-dot")].flatMap(colours).includes(colour))
+          .map((bag) => bag.dataset.m),
+      };
+    });
+    expect(bags).toBeGreaterThan(0);
+    expect(wrong).toEqual([]);
   });
-  expect(overflow).toBe(0);
-});
+  test(`without scripts the picture and its key on ${path} share their colours in each theme`, async ({
+    browser,
+    baseURL,
+  }) => {
+    for (const colorScheme of ["light", "dark"] as const) {
+      const page = await browser.newPage({ ...(baseURL && { baseURL }), javaScriptEnabled: false, colorScheme });
+      await page.goto(`${path}#map`);
+      const picture = page.locator("#vplot img");
+      const filter = await picture.evaluate((img) => getComputedStyle(img).filter);
+      expect(filter === "none").toBe(colorScheme === "light");
+      const still = await (await page.request.get((await picture.getAttribute("src")) ?? "")).text();
+      expect(still).not.toMatch(/filter|prefers-color-scheme/);
+      const keys = await page.locator("#vplot small span:visible").evaluateAll((spans) =>
+        spans.map((span) => {
+          const swatch = getComputedStyle(span, "::before");
+          const hex = (swatch.color.match(/\d+/g) ?? []).map((n) => Number(n).toString(16).padStart(2, "0")).join("");
+          return { filter: swatch.filter, colour: `#${hex}` };
+        }),
+      );
+      expect(keys.length).toBeGreaterThan(1);
+      for (const key of keys) {
+        expect(key.filter).toBe(filter);
+        expect(still).toContain(key.colour);
+      }
+      await page.close();
+    }
+  });
+  test(`the whole wide drawing on ${path} fits on paper above the key`, async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 844 });
+    await gotoReady(page, `${path}#map`);
+    await page.locator("#vplot [data-point]").first().waitFor();
+    await expect(page.locator("#vplot svg.chart")).toHaveAttribute("viewBox", /^0 0 [1-9]\d+ [1-9]\d+$/);
+    await page.emulateMedia({ media: "print" });
+    await page.setViewportSize({ width: 720, height: 1050 });
+    const overflow = await page.locator("#vplot svg.chart").evaluate((svg) => {
+      const r = svg.getBoundingClientRect();
+      const bottom = svg.parentElement?.nextElementSibling?.getBoundingClientRect().top ?? 0;
+      return [...svg.querySelectorAll("text,.build-dot,.range-bar")].filter((e) => {
+        const b = e.getBoundingClientRect();
+        return b.left < r.left || b.right > r.right || b.top < r.top || b.bottom > Math.min(bottom, r.bottom) + 1;
+      }).length;
+    });
+    expect(overflow).toBe(0);
+  });
+}
 
-for (const width of [320, 390, 430, 600]) {
-  test(`no neighbouring guide crosses a density caption at ${width}`, async ({ page }) => {
+for (const [path, width] of LISTS.flatMap((path) => [320, 390, 430, 600].map((width) => [path, width] as const))) {
+  test(`no neighbouring guide crosses a density caption on ${path} at ${width}`, async ({ page }) => {
     await page.setViewportSize({ width, height: 844 });
-    await gotoReady(page, "/backpacks#map");
+    await gotoReady(page, `${path}#map`);
     const svg = page.locator("#vplot svg.chart");
     for (const unit of ["g/L", "L/lb"]) {
+      const guides = path === "/backpacks" ? 12 : unit === "g/L" ? 6 : 7;
       if (unit === "L/lb") await page.locator('[data-units-set="imperial"]').click();
-      await expect(svg.locator("text").filter({ hasText: unit })).toHaveCount(12);
-      await expect(svg.locator(".ray")).toHaveCount(12);
+      await expect(svg.locator("text").filter({ hasText: unit })).toHaveCount(guides);
+      await expect(svg.locator(".ray")).toHaveCount(guides);
       const collisions = await svg.evaluate((root, unit) => {
         const labels = [...root.querySelectorAll("text")].filter((t) => t.textContent?.includes(unit));
         const paths = [...root.querySelectorAll<SVGPathElement>(".ray")];

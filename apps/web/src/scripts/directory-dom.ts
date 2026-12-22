@@ -118,23 +118,20 @@ export function initDirectory(doc: Document): void {
         )
       : [],
   );
-  const plot = LARGE && !COMBINED && doc.querySelector<import("./weight-chart.ts").Plot>("#vplot");
+  const plot = doc.querySelector<import("./weight-chart.ts").Plot>("#vplot");
   if (plot)
     new IntersectionObserver(
       (entries, o) => {
-        if (entries[0]?.isIntersecting) {
+        if (entries.some((entry) => entry.isIntersecting)) {
           o.disconnect();
-          const scripts = doc.querySelector<HTMLTemplateElement>("template[data-plot]")?.content;
-          const first = scripts?.querySelector("script");
-          if (first && scripts) {
-            first.onerror = () => doc.head.append(scripts);
-            doc.head.append(first);
-          }
+          const scripts = (doc.querySelector("[data-plot]") as HTMLTemplateElement).content;
+          const first = scripts.firstElementChild as HTMLScriptElement;
+          first.onerror = () => doc.head.append(scripts);
+          doc.head.append(first);
         }
       },
       { rootMargin: "500px" },
     ).observe(plot);
-  const chartMarks = backpacks ? [...doc.querySelectorAll<SVGElement>(".chart [data-m]")] : [];
   const later = LARGE ? laterCards(doc) : undefined;
   const mountFit = backpacks && cardFit(doc);
   const rowOf = (el: HTMLElement) => {
@@ -295,13 +292,10 @@ export function initDirectory(doc: Document): void {
       note.hidden = !sharedScale(scales.filter((_, i) => !p.hide[i] && rows[i]?.el.parentElement === list));
     }
     if (plot && changed) {
-      plot.match = [
-        filter ? new Set(rows.filter((r) => !r.el.hidden).map((r) => r.el.id.slice(4))) : null,
-        PACK_KEYS.flatMap((k) => chosen[k].map((v) => (k === "maker" ? makers?.[v] : label(k, v)))).join(" · "),
-      ];
+      plot.match = [rows, chosen, label, makers];
       plot.refresh?.();
     }
-    for (const mark of chartMarks) {
+    for (const mark of doc.querySelectorAll<SVGElement>(".chart [data-m]")) {
       // A dot needs one matching version. A bar needs one at each end, with endpoints separated by |.
       const groups = mark.dataset.v?.split("|");
       const dim = groups
@@ -362,7 +356,7 @@ export function initDirectory(doc: Document): void {
   const message = (text = ""): void => {
     error.textContent = text;
     // Every restored, cleared or undone choice comes through here.
-    if (COMBINED && typeField) typeField.value = chosen.type;
+    if (typeField) typeField.value = chosen.type;
     if (text) paint?.();
     for (const input of rangeInputs) {
       if (text) input.setAttribute("aria-invalid", "true");
@@ -634,7 +628,7 @@ export function initDirectory(doc: Document): void {
   clearFields();
   bar.hidden = false;
   bar.dataset.ready = "";
-  if (typeField) typeField.value = linked.chosen.type;
+  if (COMBINED && typeField) typeField.value = linked.chosen.type;
   if (!LARGE && linked.chosen.type) {
     // The browser can reach a fragment before the controls load. Keep its position across the first filter.
     hold(() => {

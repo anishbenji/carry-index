@@ -59,15 +59,11 @@ test("Type applies the whole shared selection, including on reload and Back", as
     );
   }
   await expect(page.locator("[data-count]")).toContainText(`${sacoches.length} of ${bags.length} bags`);
-  // Versions at the same volume and weight share one mark within a bag.
-  const dots = bags.flatMap((model) => {
-    const points = new Set(model.builds.map((b) => `${b.capacityLitres}/${b.weightGrams}`));
-    return Array.from(points, () => model);
-  });
-  await expectModels(page.locator(".chart .dot"), dots, "data-m");
+  await page.locator("#vplot").scrollIntoViewIfNeeded();
+  await expectModels(page.locator("#vplot [data-point]"), bags, "data-m");
   await expectModels(
-    page.locator(".chart .dot.dimmed"),
-    dots.filter((m) => !sacoches.includes(m)),
+    page.locator("#vplot [data-dim]"),
+    bags.filter((m) => !sacoches.includes(m)),
     "data-m",
   );
   if (!numbered) {
@@ -132,13 +128,21 @@ test("sort alone waits for Apply and the two six-litre labels stay separate", as
   expect(Math.max(...weights(heaviest))).toBe(Math.max(...allWeights));
   await expect(first).toHaveAttribute("data-weight-g", String(Math.min(...weights(heaviest))));
   await page.emulateMedia({ forcedColors: "active" });
-  const labels = page.locator('.chart .lbl:is([data-m="aer-day-sling-4-max"],[data-m="rework-toshi-sling-6l-v2"])');
-  await expect(labels).toHaveCount(2);
+  await page.locator("#vplot").scrollIntoViewIfNeeded();
+  const names = ["aer-day-sling-4-max", "rework-toshi-sling-6l-v2"].map((slug) =>
+    page.locator(`#vplot [data-m="${slug}"] text`),
+  );
   for (const units of ["Metric", "Imperial"]) {
     await page.getByRole("button", { name: units, exact: true }).click();
-    await labels.first().scrollIntoViewIfNeeded();
-    const [a, b] = await labels.evaluateAll((els) => els.map((el) => el.getBoundingClientRect().toJSON()));
-    expect(a.bottom <= b.top || b.bottom <= a.top).toBe(true);
+    // The redraw that puts the unit on the axis also places the names for it.
+    await expect(page.locator("#vplot svg.chart text").first()).toHaveText(units === "Metric" ? "g" : "lb");
+    const [a = [], b = []] = await Promise.all(
+      names.map((lines) => lines.evaluateAll((els) => els.map((el) => el.getBoundingClientRect().toJSON()))),
+    );
+    expect(a.length && b.length).toBeGreaterThan(0);
+    for (const p of a)
+      for (const q of b)
+        expect(p.bottom <= q.top || q.bottom <= p.top || p.right <= q.left || q.right <= p.left).toBe(true);
   }
 });
 
