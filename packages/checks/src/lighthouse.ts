@@ -223,6 +223,16 @@ export interface RunMetrics {
   /** The robots.txt Lighthouse fetched and the SEO category scored. */
   robotsTxt: ReceivedRobotsTxt;
   navigationDiagnostics?: NavigationDiagnostics;
+  mainThread?: MainThreadDetail;
+}
+
+/** What a report says kept the main thread busy, for the log only; a field it lacks, or has in another shape, is left out. */
+interface MainThreadDetail {
+  benchmarkIndex?: number;
+  /** Milliseconds by kind of work, at 4x CPU. */
+  groups?: { name: string; ms: number }[];
+  /** Tasks of 50 ms or more at 4x CPU, on the simulated timeline `fcp` is on; Lighthouse lists the 20 longest. */
+  longTasks?: { start: number; ms: number; url: string }[];
 }
 
 type Json = Record<string, unknown>;
@@ -483,6 +493,7 @@ export function readRun(lhr: unknown, oneRun = false): RunMetrics {
     documents,
     robotsTxt,
     ...(navigationDiagnostics === undefined ? {} : { navigationDiagnostics }),
+    mainThread: readMainThread(root),
   };
 }
 
@@ -530,6 +541,38 @@ function sortedKeys(value: unknown): unknown {
   );
 }
 
+const isTime = (value: unknown): value is number => typeof value === "number" && Number.isFinite(value);
+/** `value[key]`, or undefined when `value` is no object: for reading a report without ever refusing it. */
+const field = (value: unknown, key: string): unknown =>
+  typeof value === "object" && value !== null ? (value as Json)[key] : undefined;
+
+/** Reads a `MainThreadDetail` without ever throwing: a report odd here must still be judged. */
+function readMainThread(root: Json): MainThreadDetail {
+  const details = (id: string): unknown => field(field(root.audits, id), "details");
+  const benchmarkIndex = field(root.environment, "benchmarkIndex");
+  const work = field(details("mainthread-work-breakdown"), "items");
+  const tasks = field(details("long-tasks"), "items");
+  return {
+    ...(isTime(benchmarkIndex) ? { benchmarkIndex } : {}),
+    ...(Array.isArray(work)
+      ? {
+          groups: work.flatMap((item: unknown) => {
+            const [name, ms] = [field(item, "group"), field(item, "duration")];
+            return typeof name === "string" && isTime(ms) ? [{ name, ms }] : [];
+          }),
+        }
+      : {}),
+    ...(Array.isArray(tasks)
+      ? {
+          longTasks: tasks.flatMap((item: unknown) => {
+            const [start, ms, url] = [field(item, "startTime"), field(item, "duration"), field(item, "url")];
+            return isTime(start) && isTime(ms) && typeof url === "string" ? [{ start, ms, url }] : [];
+          }),
+        }
+      : {}),
+  };
+}
+
 /** Preserve report identity when an optional diagnostic field is added, removed or edited. */
 function withoutNavigationDiagnostics(root: Json): Json {
   const audits = root.audits as Json | undefined;
@@ -567,15 +610,46 @@ export function runsByPage(
   return runs;
 }
 
-/** One line per ordered report, including an explicit marker for each unavailable field. */
+/** Blocking time from which a load's main-thread detail is printed; the budget itself is in `checksFor`. */
+const SLOW_LOAD_TBT_MS = 50;
+const LONG_TASKS_PRINTED = 10;
+
+/** What kept one load's main thread busy, in at most `LONG_TASKS_PRINTED` + 5 lines. */
+function mainThreadLines(label: string, run: RunMetrics, siteDir?: string): string[] {
+  const { benchmarkIndex, groups, longTasks } = run.mainThread ?? {};
+  const missing = "not available";
+  const last = longTasks?.length ? Math.max(...longTasks.map((task) => task.start + task.ms)) : undefined;
+  const shown = [...(longTasks ?? [])]
+    .sort((a, b) => b.ms - a.ms)
+    .slice(0, LONG_TASKS_PRINTED)
+    .sort((a, b) => a.start - b.start);
+  const more = (longTasks?.length ?? 0) - shown.length;
+  return [
+    `lighthouse: main thread, ${label}: total blocking time ${asMs(run.tbt)}, benchmark index ${benchmarkIndex ?? missing}`,
+    `  work: ${groups?.length ? groups.map(({ name, ms }) => `${name} ${asMs(ms)}`).join(", ") : missing}`,
+    `  first contentful paint ${asMs(run.fcp)}, to the end of the last long task: ${last === undefined ? (longTasks ? "none" : missing) : asMs(last - run.fcp)}`,
+    `  long tasks: ${longTasks?.length ?? missing}`,
+    ...shown.map(
+      ({ start, ms, url }) =>
+        `    at ${asMs(start)} for ${asMs(ms)}, ${url === "Unattributable" ? "unattributable" : safeUrl(url, siteDir)}`,
+    ),
+    ...(more > 0 ? [`    and ${more} shorter`] : []),
+  ];
+}
+
+/**
+ * One line per ordered report, including an explicit marker for each unavailable field; then, when a load's blocking
+ * time is `SLOW_LOAD_TBT_MS` or more, what kept each such load's main thread busy, and the first faster load's to compare.
+ */
 export function navigationDiagnosticLines(
   page: LighthousePage,
   runs: readonly RunMetrics[],
   confirmedAt: string | undefined,
+  siteDir?: string,
 ): string[] {
   const gateConfirmedAt = utcTimestamp(confirmedAt);
   const show = (value: string | number | boolean | null | undefined): string => String(value ?? "unavailable");
-  return runs.map(({ serverResponse, navigationDiagnostics: nav }, i) =>
+  const navigations = runs.map(({ serverResponse, navigationDiagnostics: nav }, i) =>
     [
       `lighthouse: navigation diagnostics ${page.name} (${page.path}) run ${i + 1}`,
       `serverResponseMs=${serverResponse}`,
@@ -591,6 +665,15 @@ export function navigationDiagnosticLines(
       `contentEncoding=${show(nav?.contentEncoding)}`,
     ].join(" "),
   );
+  const detail = (run: RunMetrics, note: string): string[] =>
+    mainThreadLines(`${page.name} (${page.path}) run ${runs.indexOf(run) + 1}${note}`, run, siteDir);
+  const slow = runs.filter((run) => run.tbt >= SLOW_LOAD_TBT_MS);
+  const fast = slow.length === 0 ? undefined : runs.find((run) => run.tbt < SLOW_LOAD_TBT_MS);
+  return [
+    ...navigations,
+    ...slow.flatMap((run) => detail(run, "")),
+    ...(fast === undefined ? [] : detail(fast, ", a faster load to compare")),
+  ];
 }
 
 /** One assertion on one page: its label, the budget in words, how to read the value from a run and judge it. */
