@@ -12,8 +12,8 @@ from jsonschema import Draft202012Validator
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
 DATA = os.path.join(ROOT, 'data')
 EXTRA_FIGURES = ['packed.dims_cm', 'packed.weight_with_cord_g', 'shoulder_strap']
-TRACKED = ['name', 'price', 'release', 'volume_l', 'weight_g', 'dims_cm', 'laptop', 'opening',
-           'fabric.shell', 'fabric.lining', 'fabric.base', 'made_in', 'warranty', 'colourways'] + EXTRA_FIGURES
+TRACKED = ['name', 'price', 'release', 'volume_l', 'weight_g', 'dims_cm', 'laptop', 'opening', 'fabric.shell',
+           'fabric.secondary', 'fabric.lining', 'fabric.base', 'made_in', 'warranty', 'colourways'] + EXTRA_FIGURES
 LAUNCH_CRITICAL = ['name', 'price', 'volume_l', 'weight_g', 'dims_cm']
 FRESH_DAYS = {'price': 30}
 FRESH_DEFAULT = 180
@@ -79,8 +79,26 @@ def resolve(variant):
 
 
 def check_drawings(model, label, errors):
-    if sum(d.get('view') in ('packed', 'open') for d in model.get('drawings', [])) > 1:
+    drawings = model.get('drawings', [])
+    opened = [d for d in drawings if d.get('view') == 'open']
+    packed = sum(d.get('view') == 'packed' for d in drawings)
+    if packed and packed + len(opened) > 1:
         errors.append(f'{label}: only one unscaled drawing allowed')
+    elif len(opened) > 3:
+        errors.append(f'{label}: at most three open drawings')
+    else:
+        labels = [d.get('label', '').strip().lower() for d in opened]
+        if len(set(labels)) != len(labels):
+            errors.append(f'{label}: duplicate open drawing label')
+        for suffix in ('open', 'open-2', 'open-3')[:len(opened)]:
+            if not any(d.get('file', '').endswith(f'-sketch-{suffix}.svg') for d in opened):
+                errors.append(f'{label}: expected a file ending in -sketch-{suffix}.svg')
+
+
+def sides_agree(cm, inches):
+    # The export's rule for one side of a size the maker printed twice (docs/units.md), in its millimetres.
+    apart = abs(inches * 25.4 - cm * 10)
+    return apart <= cm * 10 * 0.04 or (cm == int(cm) and apart < 10)
 
 
 def check_lengths(variant, where, errors):
@@ -342,8 +360,9 @@ def main():
                     if dm['metric']['from'] == 'converted' and dm['imperial']['from'] == 'converted':
                         errors.append(f'{label}: {v["id"]}: dimensions are marked converted in both systems')
                     for c_cm, c_in in zip(cm, inch):
-                        if abs(c_cm - c_in * 2.54) > max(0.7, 0.04 * c_cm):
-                            errors.append(f'{label}: {v["id"]}: {c_in} in and {c_cm} cm disagree by more than 4%')
+                        if (dm['metric']['from'] == dm['imperial']['from'] == 'maker'
+                                and not sides_agree(c_cm, c_in)):
+                            errors.append(f'{label}: {v["id"]}: {c_in} in and {c_cm} cm are too far apart')
                         if dm['metric']['from'] == 'converted' and abs(c_cm - c_in * 2.54) > 0.051:
                             errors.append(f'{label}: {v["id"]}: converted centimetres are not the inch figure to 1 decimal')
                         if dm['imperial']['from'] == 'converted' and abs(c_in - c_cm / 2.54) > 0.051:
@@ -354,7 +373,7 @@ def main():
             if v['page'] not in sources:
                 errors.append(f'{label}: {v["id"]}: page "{v["page"]}" is not in sources.yaml')
             fab = v['fabric']
-            for mid in fab['shell'] + [fab[k] for k in ('lining_material', 'base_material') if k in fab]:
+            for mid in fab['shell'] + fab.get('secondary', []) + [fab[k] for k in ('lining_material', 'base_material') if k in fab]:
                 if mid not in materials:
                     errors.append(f'{label}: {v["id"]}: material "{mid}" is not in materials.yaml')
             if v.get('discontinued'):

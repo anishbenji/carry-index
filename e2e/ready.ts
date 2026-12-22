@@ -1,6 +1,7 @@
 import type { APIRequestContext, Page, Response } from "@playwright/test";
 import { expect } from "@playwright/test";
-import { backpackFallbacks, MAX_ON_PAGE } from "../apps/web/src/routes.ts";
+import { TYPE_SECTIONS, typePath } from "../apps/web/src/directory.ts";
+import { backpackFallbacks, CARDS_IN_HTML, MAX_ON_PAGE, TYPE_GROUPS } from "../apps/web/src/routes.ts";
 
 const LISTING = "/backpacks/uhmwpe";
 
@@ -35,24 +36,31 @@ export const oneColumn = (page: Page) => (page.viewportSize()?.width ?? 0) < 900
 export const laterCardsIn = (page: Page, timeout?: number): Promise<void> =>
   expect(page.locator("[data-facet-list] > .card:not([data-model])")).toHaveCount(0, timeout ? { timeout } : {});
 
-/** How many backpacks a published list holds, from its status line; NaN for a page without one. */
+/** The combined lists (ADR-0060), which split into numbered pages past CARDS_IN_HTML bags. */
+const COMBINED: readonly string[] = TYPE_GROUPS.map(({ types }) => typePath(TYPE_SECTIONS[types[0]]));
+
+/** How many bags a published list holds, from its status line; NaN for a page without one. */
 export async function listCount(request: APIRequestContext, path: string): Promise<number> {
   const html = await (await request.get(path)).text();
-  return Number(/data-count>(\d+) backpacks?</.exec(html)?.[1]);
+  const count = COMBINED.includes(path) ? /data-count>(\d+) bags?</ : /data-count>(\d+) backpacks?</;
+  return Number(count.exec(html)?.[1]);
 }
 
 /**
- * Whether a list is split into numbered pages of its cards: past MAX_ON_PAGE bags (ADR-0056 large lists, point 8). Its
+ * Whether a list is split into numbered pages of its cards: past MAX_ON_PAGE backpacks (ADR-0056 large lists, point 8),
+ * or past CARDS_IN_HTML bags on a combined list (ADR-0060 numbered pages). Its
  * comparison table then has a page of its own, and a shared address's filters and sort apply at once, without an Apply
  * step (`numbered.ts`).
  */
 export const paged = async (request: APIRequestContext, path: string): Promise<boolean> =>
-  (await listCount(request, path)) > MAX_ON_PAGE;
+  splits(path, await listCount(request, path));
+const splits = (path: string, count: number): boolean =>
+  count > (COMBINED.includes(path) ? CARDS_IN_HTML : MAX_ON_PAGE);
 
 /** The pages that together hold every card of a list: its numbered pages, or the list itself (see `laterCardsIn`). */
 export async function cardPages(request: APIRequestContext, path: string): Promise<string[]> {
   const count = await listCount(request, path);
-  if (!(count > MAX_ON_PAGE)) return [path];
+  if (!splits(path, count)) return [path];
   return [path, ...backpackFallbacks(count).flatMap((part) => (part.startsWith("page/") ? [`${path}/${part}`] : []))];
 }
 

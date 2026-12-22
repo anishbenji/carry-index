@@ -3,7 +3,9 @@
  * status line says so, and the list is drawn once, from the latest choice. Until then, and if the cards cannot be
  * had, the list and its address stay as they are.
  */
+import { COMBINED } from "./combined-off.ts";
 import type { LaterCards } from "./later-cards.ts";
+import { controlButton } from "./later-cards.ts";
 
 export interface WaitingView {
   /** Takes the choice now in the controls, if it has to wait for cards. */
@@ -18,38 +20,20 @@ export interface WaitingView {
 
 export function waitingView(
   doc: Document,
-  {
-    later,
-    reload,
-    count,
-    home,
-    current,
-    commit,
-  }: {
-    later: LaterCards;
-    reload: () => void;
-    /** The status line. */
-    count: HTMLElement;
-    /** The control that takes the focus from a button that goes. */
-    home: HTMLElement;
-    /** Keeps the choice now in the controls; calling the result puts it back there, with the list not drawn. */
-    current: () => () => void;
-    /** Draws the list and brings the controls up to date. */
-    commit: () => void;
-  },
+  later: LaterCards,
+  count: HTMLElement,
+  home: HTMLElement,
+  reload: () => void,
+  current: () => () => void,
+  commit: () => void,
 ): WaitingView {
   let shown = current();
   // A later request, or a drawn list, outdates the ones before it.
   let request = 0;
   let failed = false;
 
-  const button = doc.createElement("button");
-  button.type = "button";
+  const { bar, button } = controlButton(doc, "Try again");
   button.hidden = true;
-  button.textContent = "Try again";
-  const bar = doc.createElement("span");
-  bar.className = "controls";
-  bar.append(button);
   count.after(bar);
 
   let bagLink: Node | undefined;
@@ -74,7 +58,7 @@ export function waitingView(
         bagLink = doc.getElementById(id)?.closest("[data-other] li")?.querySelector("a")?.cloneNode(true);
         if (bagLink) count.after(bagLink);
       }
-      count.textContent = `${later.waiting} backpacks didn’t load.`;
+      count.textContent = `${later.waiting} ${COMBINED ? "bags" : "backpacks"} didn’t load.`;
       button.textContent = later.stale ? "Reload" : "Try again";
       button.hidden = false;
       button.onclick = () => {

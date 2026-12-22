@@ -49,7 +49,7 @@ test("the home line-up stays at one scale and switches weight without changing v
   const heights = await drawings.evaluateAll((views) => views.map((view) => view.getBoundingClientRect().height));
   expect(new Set(heights).size).toBe(1);
   expect(heights[0]).toBeGreaterThan(100);
-  const tags = page.locator(".line .tag [data-unit]");
+  const tags = page.locator(".line .tag [data-i]");
   await expect(tags.first()).toHaveText(await metricWeight(tags.first()));
   const imperialWeight = (await tags.first().getAttribute("data-i")) ?? "";
   expect(imperialWeight).toMatch(/\d/);
@@ -86,10 +86,10 @@ test.describe("home with scripts off", () => {
   test("keeps the drawings, links and metric weights", async ({ page }) => {
     await page.goto("/");
     await expect(page.locator(".line .up svg")).toHaveCount(9);
-    const weight = page.locator(".line .tag [data-unit]").first();
+    const weight = page.locator(".line .tag [data-i]").first();
     await expect(weight).toHaveText(await metricWeight(weight));
     await expect(page.getByRole("link", { name: "Backpacks, lightest first" })).toHaveAttribute("href", "/backpacks");
-    await expect(page.getByRole("link", { name: "All bags", exact: true })).toHaveAttribute("href", "/bags");
+    await expect(page.getByRole("link", { name: /^\d+ All bags$/ })).toHaveAttribute("href", "/bags");
     await expect(page.getByRole("link", { name: "Fabric guide" })).toHaveAttribute("href", "/fabrics");
     const version = page.locator('.line a[href*="#v-"]').first();
     const href = await version.getAttribute("href");

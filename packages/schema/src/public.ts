@@ -191,6 +191,8 @@ const publicBuild = bagSchema.extend({
   shortName,
   /** The maker's product page (for one build, the partner's page that sells it). */
   productUrl: httpsUrl.nullable(),
+  /** The maker sells this build as a limited release. */
+  limited: z.literal(true).optional(),
   discontinued: z.strictObject({ lastSeen: isoDate, archived: archivedUrl }).optional(),
   /** The list price as the maker lists it, in its currency. */
   listPrice: z
@@ -227,6 +229,14 @@ const publicBuild = bagSchema.extend({
   fabricAsNamed: text.nullable(),
   /** The shell's listed fabrics (`data/materials.yaml`): the style (`ULTRA 400X`) and its family (`ULTRA X`). */
   shellFabrics: z.array(z.strictObject({ style: label, family: label })).max(10),
+  /** A second listed fabric the maker names beside the shell, in the same form; it never sets the build's `fabric`. */
+  secondaryFabrics: z
+    .array(z.strictObject({ style: label, family: label }))
+    .min(1)
+    .max(10)
+    .optional(),
+  /** The base panel's listed fabric, in the same form, shown after the others; it never sets the build's `fabric`. */
+  baseFabric: z.strictObject({ style: label, family: label }).optional(),
   opening: text.nullable(),
   /** The largest laptop the maker says fits, as a nominal screen size in inches (a designation, not a measurement). */
   laptopInches: z.number().positive().max(30).nullable(),
@@ -382,7 +392,7 @@ const publicModel = z.strictObject({
   /** Each way of carrying it the maker documents, needing nothing beyond what comes with the bag. */
   carryModes: z.array(z.enum(CARRY_MODES)).max(CARRY_MODES.length),
   buildClass: z.enum(["structured", "ultralight", "packable"]),
-  /** The site's own line drawings (`permission: own`) that exist, one per view. */
+  /** The site's own line drawings (`permission: own`) that exist, including up to three labelled interiors. */
   drawings: z
     .array(
       z.strictObject({
@@ -395,7 +405,7 @@ const publicModel = z.strictObject({
           .regex(/^drawings\/[a-z0-9]+(?:-[a-z0-9]+)*\/sketch\/[a-z0-9]+(?:-[a-z0-9]+)*\.svg$/),
       }),
     )
-    .max(5),
+    .max(7),
   claims: z.strictObject({
     for: z.array(claim).max(30),
     against: z.array(claim).max(30),
@@ -474,7 +484,7 @@ export interface BagSummary {
   poundValues: readonly BagEndpoint<number>[];
   capacity: BagRange;
   gramsPerLitre: BagRange;
-  prices: readonly { currency: string; range: BagRange; values: readonly BagEndpoint<number>[] }[];
+  prices: readonly { currency: string; range: BagRange }[];
   priced: number;
   fabrics: readonly BagEndpoint<string>[];
   laptops: readonly BagEndpoint<number | null>[];

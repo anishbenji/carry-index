@@ -43,6 +43,7 @@ model:
 variants:
 - id: rework-toshi-sling-6l-v2-x-pac-x21
   name: Toshi Sling 6L V2 X-Pac X21/X42
+  short_name: X-Pac
   page: rework-gear-toshi-sling-6l-v2
   link:
     url: https://reworkgear.com/products/toshi-sling-6l-v2
@@ -146,6 +147,101 @@ variants:
     bottle_pockets: null
     hidden_pocket: null
     luggage_pass_through: null
+- id: rework-toshi-sling-6l-v2-nylon-840d
+  name: Toshi Sling 6L V2 840D Nylon
+  short_name: 840D Nylon
+  page: rework-gear-toshi-sling-6l-v2-840d-black
+  link:
+    url: https://reworkgear.com/products/toshi-sling-6l-v2
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell:
+    - nylon-840d
+    shell_as_written: 840D Nylon
+    lining: Gray 210-denier PU-coated ripstop nylon
+  volume_l: 6
+  weight_g: 488
+  dims_cm:
+    h: 20
+    w: 29
+    d: 10
+  units:
+    weight:
+      metric:
+        g: 488
+        from: maker
+      imperial:
+        lb: 1.1
+        from: maker
+    dims:
+      metric:
+        cm:
+        - 20
+        - 29
+        - 10
+        from: maker
+      imperial:
+        in:
+        - 8
+        - 11.5
+        - 4
+        from: maker
+  price:
+    amount: 109
+    currency: USD
+    seller: rework-gear
+  colourways:
+  - name: Black
+    shell: nylon-840d
+    page: rework-gear-toshi-sling-6l-v2-840d-black
+  warranty: Rework Gear offers a limited lifetime warranty for defects and functional failures. It excludes long-term delamination.
+  made_in: Vietnam
+  notes:
+    weight_g: The weight includes the compression straps.
+  checks:
+  - date: '2026-12-20'
+    source: rework-gear-toshi-sling-6l-v2-840d-black
+    basis: page
+    method: Product specifications for the 840D Nylon option. Dimensions read as H × W × D.
+    fields:
+    - name
+    - volume_l
+    - weight_g
+    - dims_cm
+    - fabric.shell
+    - fabric.lining
+  - date: '2026-12-20'
+    source: rework-gear-toshi-sling-6l-v2-840d-black
+    basis: page
+    method: US option 840D Black, variant 55995096858916, regular USD price.
+    fields:
+    - price
+    - colourways
+  - date: '2026-12-16'
+    source: rework-gear-warranty
+    basis: page
+    method: Maker warranty terms.
+    fields:
+    - warranty
+  - date: '2026-12-16'
+    source: rework-gear-faqs
+    basis: page
+    method: Maker FAQ on production.
+    fields:
+    - made_in
+  card:
+    opens: null
+    laptop_access: null
+    laptop_fits: null
+    zips: []
+    max_load: null
+    hip_belt: null
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets: null
+    hidden_pocket: null
+    luggage_pass_through: null
 features:
 - id: rework-toshi-sling-6l-v2-pocketing
   text: Suspended pockets keep small items above bulkier gear.
@@ -154,6 +250,7 @@ features:
   - rework-gear-toshi-sling-6l-v2
   applies_to:
   - rework-toshi-sling-6l-v2-x-pac-x21
+  - rework-toshi-sling-6l-v2-nylon-840d
   status: approved
 claims:
 - id: rework-toshi-sling-6l-v2-stowable-straps

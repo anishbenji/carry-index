@@ -2,6 +2,7 @@ import type { PublicModel } from "@cj/schema";
 import { describe, expect, it } from "vitest";
 import { listingGeometryCss } from "../build/drawings.ts";
 import {
+  BACK_ROW_CLEARANCE,
   bagLayout,
   DRAWING_BANDS,
   DRAWING_ISO_GAP,
@@ -92,10 +93,23 @@ it("uses the measured 122px minimum without breaking the shared factor", () => {
   expect(minimumNominal * scale.minimumZoom).toBeGreaterThanOrEqual(122);
 });
 
-it("gives slings a 100px minimum and every other category the backpacks' 122px", () => {
-  expect(drawingMinHeight("sling")).toBe(100);
+it("gives slings a 90px minimum, pouches 60px and every other category the backpacks' 122px", () => {
+  expect(drawingMinHeight("sling")).toBe(90);
+  expect(drawingMinHeight("pouch")).toBe(60);
   for (const category of ["backpack", "crossbody", "duffel", "tote"] as const)
     expect(drawingMinHeight(category), category).toBe(122);
+});
+
+it("fits a 60 mm pouch at the scale of a wide 146 mm one", () => {
+  const wide = { ...set, front: { ...set.front, width: 181 } };
+  const large = model("large", "pouch", 146, 1);
+  const small = model("small", "pouch", 60, 0.5);
+  const scales = drawingScales([large, small], { large: wide, small: set }, DRAWING_BANDS, {}, [], "common");
+  const scale = scales[drawingBand(small)];
+  if (!scale) throw new Error("Missing scale");
+  expect(scales[drawingBand(large)]).toBe(scale);
+  expect(Math.round(60 * scale.pxPerMm)).toBeGreaterThanOrEqual(60);
+  expect(Math.round(60 * scale.pxPerMm)).toBeLessThan(100);
 });
 
 it("fits a 150 mm sling at the slings' shared scale, which a 150 mm crossbody is still too short for", () => {
@@ -110,7 +124,7 @@ it("fits a 150 mm sling at the slings' shared scale, which a 150 mm crossbody is
   const height = Math.round(150 * scale.pxPerMm);
   expect(height).toBeGreaterThanOrEqual(100);
   expect(height).toBeLessThan(122);
-  expect(height * scale.minimumZoom).toBeGreaterThanOrEqual(100);
+  expect(height * scale.minimumZoom).toBeGreaterThanOrEqual(drawingMinHeight("sling"));
   expect(scale.minimumZoom).toBeLessThanOrEqual(1);
   const crossbody = { ...short, category: "crossbody" } as const;
   expect(() => drawingScales([tall, crossbody], sets, DRAWING_BANDS, {}, [], "common")).toThrow(/minimum height/);
@@ -202,6 +216,20 @@ it("moves a card's pairs only when its height line lacks room, and by no more th
   expect(css.match(/[^}]*--lead:[^;}]*/g)).toEqual([expect.stringMatching(/^\[data-model="wide"\].*--lead:0\.6rem$/s)]);
 });
 
+it("gives a listing's front row room only where the front's straps pass the gap above its width line", () => {
+  // A slung bag's front has a row of its own, a backpack's shares one with its side. Both are drawn 200 px tall here.
+  for (const category of ["backpack", "sling"] as const) {
+    const bag = model("strap", category, 400, 5);
+    const room = (hangPx: number) => {
+      const strap: DrawingSet = { ...set, front: { ...set.front, drop: hangPx / 200 } };
+      const scales = { [drawingBand(bag)]: { pxPerMm: 0.5, minimumZoom: 1 } };
+      return listingGeometryCss([bag], { strap }, scales).match(/--fh:[^;}]+/)?.[0];
+    };
+    expect([-20, 0, 4.8].map(room), category).toEqual([undefined, undefined, undefined]);
+    expect([4.9, 6.5, 20].map(room), category).toEqual(["--fh:5px", "--fh:7px", "--fh:20px"]);
+  }
+});
+
 it("fits every view into its box by its height, within half a pixel of the true height, a tall narrow one included", () => {
   // The Dragonfly 30L front's proportions and body correction, at the heights a listing or bag page asks for.
   const tall = { src: "/drawings/x/sketch/x-sketch-front.svg", width: 690, height: 1114, scale: 1.1443 };
@@ -281,12 +309,26 @@ it("keeps a bag page's two rows at 160 px while the front and side fit the 278 p
     back: { src: "/back.svg", width: 600, height: 800, drop: 0.1 },
     iso: { src: "/iso.svg", width: 1000, height: 1000 },
   };
-  // The ¾: the back's 160 px less its 10 % drop, 144, plus 28 px for its width line and label; the bag's 160 px where
-  // no size is given.
-  expect(bagLayout(fits, true)).toEqual({ wide: false, height: 160, isoHeight: 172 });
+  // The ¾: the back's 160 px less its 10 % drop, 144, plus 28 px for its width line and label and the 6 px left under
+  // the back for its 16 px hang (`hangRoom`); the bag's 160 px where no size is given.
+  expect(bagLayout(fits, true)).toEqual({ wide: false, height: 160, isoHeight: 178 });
   expect(bagLayout(fits, false)).toEqual({ wide: false, height: 160, isoHeight: 160 });
   // A side one pixel wider does not fit.
   expect(bagLayout({ ...fits, side: { src: "/side.svg", width: 395, height: 800 } }, true).wide).toBe(true);
+});
+
+it("stands a two-row ¾ as tall as the back's row with the room under a hanging loop", () => {
+  const set = (drop: number): DrawingSet => ({
+    front: { src: "/front.svg", width: 800, height: 800 },
+    side: { src: "/side.svg", width: 300, height: 800 },
+    back: { src: "/back.svg", width: 800, height: 800, drop },
+    iso: { src: "/iso.svg", width: 900, height: 800 },
+  });
+  // A 24 px loop below the back's 136 px body: the row keeps 10 px, so the page adds 14 under it.
+  expect(hangRoom([set(0.15).back], 160, BACK_ROW_CLEARANCE)).toBe(14);
+  expect(bagLayout(set(0.15), true)).toEqual({ wide: false, height: 160, isoHeight: 136 + 28 + 14 });
+  // An 8 px strap fits the row's own room, so nothing is added.
+  expect(bagLayout(set(0.05), true)).toEqual({ wide: false, height: 160, isoHeight: 152 + 28 });
 });
 
 describe("a wide bag's page (D395)", () => {

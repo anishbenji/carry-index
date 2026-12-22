@@ -50,16 +50,41 @@ export const DRAWINGS: Readonly<Record<string, string>> = {
   "ula-cicada-22l": "cicada",
   "ula-dragonfly-30l": "dfly",
   "ula-dragonfly-36l": "dfly36",
+  "almond-oak-25l-v1": "ao25",
+  "fyro-citta-sling-1l": "fyro-citta-sling-1l",
+  "fyro-citta-sling-3l": "fyro-citta-sling-3l",
+  "aer-sling-bag-3": "aer-sling-bag-3",
+  "moment-everything-sling-4l": "moment-everything-sling-4l",
+  "evergoods-civic-access-pouch-0-5l": "evergoods-civic-access-pouch-0-5l",
+  "evergoods-civic-access-pouch-1l": "evergoods-civic-access-pouch-1l",
+  "evergoods-civic-access-pouch-2l": "evergoods-civic-access-pouch-2l",
+  "alpaka-flight-pouch": "alpaka-flight-pouch",
+  "alpaka-flight-pouch-pro": "alpaka-flight-pouch-pro",
+  "evergoods-civic-half-zip-22l": "chz22",
+  "evergoods-civic-half-zip-26l": "chz26",
+  "evergoods-civic-travel-bag-20l": "ctb20",
+  "evergoods-civic-travel-bag-35l": "ctb35",
+  "evergoods-civic-panel-loader-16l": "cpl16",
+  "evergoods-civic-panel-loader-24l": "cpl24",
+  "evergoods-mountain-panel-loader-22l": "mpl22",
+  "alpaka-flight-sling-1l": "alpaka-flight-sling-1l",
+  "alpaka-flight-sling-2l": "alpaka-flight-sling-2l",
+  "alpaka-flight-tote-l": "alpaka-flight-tote-l",
+  "alpaka-flight-tote-m": "alpaka-flight-tote-m",
+  "niid-neo-n1l": "niid-neo-n1l",
+  "niid-neo-n2": "niid-neo-n2",
 };
 
-/** The views every drawing set has: front and side, drawn on the cards and bag pages. */
+/** Required unless BODY_CENTRES explicitly declares side: null. */
 export const VIEWS = ["front", "side"] as const;
 /** Additional views, all shown on listing cards; bag pages put them behind their view switch (`iso` is ¾). */
 export const EXTRA_VIEWS = ["back", "iso"] as const;
 export type View = (typeof VIEWS)[number] | (typeof EXTRA_VIEWS)[number];
 
+export const OPEN_VIEWS = ["open", "open-2", "open-3"] as const;
+
 /** The drawing's path in the repository and in the site, which are the same (the gate's drawing row). */
-export const drawingFile = (code: string, view: View | "packed" | "open"): string =>
+export const drawingFile = (code: string, view: View | "packed" | (typeof OPEN_VIEWS)[number]): string =>
   `drawings/${code}/sketch/${code}-sketch-${view}.svg`;
 
 export interface Drawing {
@@ -333,6 +358,110 @@ export const BODY_BOXES: Readonly<Record<string, Partial<Record<View, BodyBox>>>
     side: [12.5, 1023.0, [0, 0, 740, 1046]],
     back: [12.5, 1017.0, [0, 0, 768, 1052]],
   },
+  ao25: {
+    front: [61.5, 791.5, [-8, -8, 560, 800]],
+    side: [36, 791.5, [-8, -8, 519, 800]],
+    back: [39, 703, [-8, -8, 548, 796]],
+  },
+  "fyro-citta-sling-1l": {
+    front: [36, 501, [46, 96, 1107, 513]],
+    side: [8, 660, [-8, -8, 378, 746]],
+    back: [27, 495.5, [45, 704, 1212, 613]],
+  },
+  "fyro-citta-sling-3l": {
+    front: [14, 533.5, [123, 113, 1091, 584]],
+    side: [13.5, 532.5, [1703, 782, 334, 590]],
+    back: [8, 586.5, [-8, -8, 1361, 721]],
+  },
+  "aer-sling-bag-3": {
+    front: [91, 619, [-8, -8, 383, 627]],
+    side: [103, 629.5, [-8, -8, 426, 638]],
+    back: [120, 645.5, [-8, -8, 418, 654]],
+  },
+  "moment-everything-sling-4l": {
+    front: [22, 602, [0, 0, 1438, 621]],
+    side: [46.5, 627, [0, 0, 482, 668]],
+    back: [21.5, 577.5, [0, 0, 1152, 620]],
+  },
+  "evergoods-civic-access-pouch-0-5l": {
+    front: [30, 2468, [0, 0, 10129, 2500]],
+    back: [56.5, 2377, [0, 0, 8624, 2500]],
+  },
+  "evergoods-civic-access-pouch-1l": {
+    front: [19.5, 2481, [0, 0, 4528, 2500]],
+    back: [17, 2485.5, [0, 0, 3604, 2500]],
+  },
+  "evergoods-civic-access-pouch-2l": {
+    front: [19, 2482.5, [0, 0, 4276, 2500]],
+    back: [19.5, 2483, [0, 0, 3896, 2500]],
+  },
+  "alpaka-flight-pouch": {
+    front: [77.5, 2422.5, [0, 0, 5411, 2500]],
+    back: [78.5, 2423, [0, 0, 5501, 2500]],
+  },
+  "alpaka-flight-pouch-pro": {
+    front: [64.5, 2434, [0, 0, 4623, 2500]],
+    back: [67.5, 2431, [0, 0, 4724, 2500]],
+  },
+  chz22: {
+    front: [70, 2430, [0, 0, 1551, 2500]],
+    side: [32.5, 2451.5, [0, 0, 1844, 2500]],
+    back: [77.5, 2293.5, [0, 0, 1442, 2500]],
+  },
+  chz26: {
+    front: [70, 2430, [0, 0, 1563, 2500]],
+    side: [32.5, 2456.5, [0, 0, 2009, 2500]],
+    back: [77.5, 2206.5, [0, 0, 1942, 2500]],
+  },
+  ctb20: {
+    front: [67, 2311, [0, 0, 1690, 2500]],
+    side: [46, 2418, [0, 0, 2104, 2500]],
+    back: [69.5, 2248, [0, 0, 1641, 2500]],
+  },
+  ctb35: {
+    front: [120, 2419.5, [0, 0, 1609, 2500]],
+    side: [42.5, 2471, [0, 0, 1961, 2500]],
+    back: [66, 2364, [0, 0, 2168, 2500]],
+  },
+  cpl16: {
+    front: [43.5, 2317, [0, 0, 1786, 2500]],
+    side: [31.5, 2277, [0, 0, 1825, 2500]],
+    back: [41, 2369.5, [0, 0, 1803, 2500]],
+  },
+  cpl24: {
+    front: [43.5, 2459, [0, 0, 2013, 2500]],
+    side: [25.5, 2433, [0, 0, 1858, 2500]],
+    back: [23, 2319.5, [0, 0, 1638, 2500]],
+  },
+  mpl22: {
+    front: [8, 2372, [0, 0, 1478, 2500]],
+    side: [9, 2461, [0, 0, 1921, 2500]],
+    back: [7.5, 2335.5, [0, 0, 1396, 2500]],
+  },
+  "alpaka-flight-sling-1l": {
+    front: [49.5, 2453.5, [0, 0, 3819, 2500]],
+    back: [51.5, 2454, [0, 0, 3854, 2500]],
+  },
+  "alpaka-flight-sling-2l": {
+    front: [45.5, 2456, [0, 0, 3827, 2500]],
+    back: [43, 2458.5, [0, 0, 3926, 2500]],
+  },
+  "alpaka-flight-tote-l": {
+    front: [1086, 2471, [0, 0, 1758, 2500]],
+    back: [1039, 2469.5, [0, 0, 1777, 2500]],
+  },
+  "alpaka-flight-tote-m": {
+    front: [1110, 2468.5, [0, 0, 1755, 2500]],
+    back: [1110, 2470, [0, 0, 1706, 2500]],
+  },
+  "niid-neo-n1l": {
+    front: [141, 2358.5, [0, 0, 5021, 2500]],
+    back: [134.5, 2343, [0, 0, 4928, 2500]],
+  },
+  "niid-neo-n2": {
+    front: [135, 2368, [0, 0, 4239, 2500]],
+    back: [128.5, 2359, [0, 0, 4164, 2500]],
+  },
 };
 
 /** Where a view's width or depth line is centred: `[centre, width]`, the body's middle and the viewBox's width it was
@@ -342,9 +471,11 @@ export type BodyCentre = readonly [centre: number, width: number];
 /**
  * The middle of the bag's body in each front, side and back view, measured on 13 Dec 2026 halfway between the body's
  * widest left and right edges. Side pockets count as body. Grab handles, shoulder straps, buckles, zip pulls, bungee
- * cords and hip belts do not; a side view's body runs from the back panel's padding to the front panel.
+ * cords and hip belts do not. Set side to null only for a signed-off front, back and ¾ set. Its front anchors scale and alignment.
  */
-export const BODY_CENTRES: Readonly<Record<string, Readonly<Record<"front" | "side" | "back", BodyCentre>>>> = {
+export const BODY_CENTRES: Readonly<
+  Record<string, Readonly<{ front: BodyCentre; side: BodyCentre | null; back: BodyCentre }>>
+> = {
   "carryology-essentials-sling": { front: [800, 1552], side: [334.5, 864], back: [753, 1514] },
   "pioneer-carry-a4u-sling-2-0": { front: [533.5, 1042], side: [141, 244], back: [506, 983] },
   "aer-day-sling-4-max-ultra": { front: [456, 919], side: [189, 578], back: [555, 1122] },
@@ -391,6 +522,29 @@ export const BODY_CENTRES: Readonly<Record<string, Readonly<Record<"front" | "si
   "matador-24l-adventure-pack": { front: [357.0, 734], side: [222.0, 676], back: [333.0, 666] },
   toshi25: { front: [646.0, 1291], side: [445.0, 1255], back: [630.0, 1260] },
   "fyro-tenax-22l": { front: [357.0, 780], side: [465.0, 740], back: [398.0, 768] },
+  ao25: { front: [280, 560], side: [210, 519], back: [280, 548] },
+  "fyro-citta-sling-1l": { front: [581, 1107], side: [161.5, 378], back: [650.5, 1212] },
+  "fyro-citta-sling-3l": { front: [535, 1091], side: [135.5, 334], back: [745, 1361] },
+  "aer-sling-bag-3": { front: [202, 383], side: [144.5, 426], back: [197.5, 418] },
+  "moment-everything-sling-4l": { front: [654, 1438], side: [203.5, 482], back: [565, 1152] },
+  "evergoods-civic-access-pouch-0-5l": { front: [5132, 10129], side: null, back: [3979, 8624] },
+  "evergoods-civic-access-pouch-1l": { front: [2263, 4528], side: null, back: [1803, 3604] },
+  "evergoods-civic-access-pouch-2l": { front: [2137, 4276], side: null, back: [2157, 3896] },
+  "alpaka-flight-pouch": { front: [3155, 5411], side: null, back: [2328, 5501] },
+  "alpaka-flight-pouch-pro": { front: [2426, 4623], side: null, back: [2260, 4724] },
+  chz22: { front: [743.5, 1551], side: [1164, 1844], back: [697, 1442] },
+  chz26: { front: [770.5, 1563], side: [1369, 2009], back: [1199.5, 1942] },
+  ctb20: { front: [844.5, 1690], side: [1310, 2104], back: [789, 1641] },
+  ctb35: { front: [800.5, 1609], side: [1218, 1961], back: [1239, 2168] },
+  cpl16: { front: [893, 1786], side: [1157, 1825], back: [888, 1803] },
+  cpl24: { front: [900, 2013], side: [1162, 1858], back: [763, 1638] },
+  mpl22: { front: [738, 1478], side: [1216, 1921], back: [698, 1396] },
+  "alpaka-flight-sling-1l": { front: [1956.5, 3819], side: null, back: [1825, 3854] },
+  "alpaka-flight-sling-2l": { front: [1929.5, 3827], side: null, back: [1860, 3926] },
+  "alpaka-flight-tote-l": { front: [879, 1758], side: null, back: [888, 1777] },
+  "alpaka-flight-tote-m": { front: [878, 1755], side: null, back: [852.5, 1706] },
+  "niid-neo-n1l": { front: [2548, 5021], side: null, back: [2398, 4928] },
+  "niid-neo-n2": { front: [2126.5, 4239], side: null, back: [2067, 4164] },
 };
 
 /**
@@ -398,7 +552,7 @@ export const BODY_CENTRES: Readonly<Record<string, Readonly<Record<"front" | "si
  * no width line, so needs none.
  */
 export function checkBodyCentre(
-  centres: Partial<Record<View, BodyCentre>> | undefined,
+  centres: Partial<Record<View, BodyCentre | null>> | undefined,
   view: View,
   width: number,
 ): void {
@@ -462,6 +616,20 @@ export const SCALED_VIEWS: Readonly<Record<string, readonly View[]>> = {
   "scarters-terminal-backpack": ["back"], // 4.8 %.
   slited: ["front", "back"], // 1.7 % and 5.0 % since the redraw of Dec 2026.
   tp4: ["front"],
+  ao25: ["front", "back"], // 3.5 % and 13.2 %.
+  "fyro-citta-sling-1l": ["front", "back"], // 3.6 % and 14.4 %.
+  "fyro-citta-sling-3l": ["front", "back"], // 1.1 % and 9.6 %.
+  "aer-sling-bag-3": ["front", "back"], // 2.0 % and 2.7 %.
+  "moment-everything-sling-4l": ["front", "back"], // 7.0 % and 3.1 %.
+  "evergoods-civic-access-pouch-0-5l": ["back"], // 5.1 %.
+  chz22: ["front", "back"], // +2.50% and +9.16%.
+  chz26: ["front", "back"], // +2.71% and +13.86%.
+  ctb20: ["front", "back"], // +5.70% and +8.88%.
+  ctb35: ["front", "back"], // +5.61% and +5.68%.
+  cpl16: ["front", "back"], // -1.23% and -3.56%.
+  cpl24: ["back"], // +4.83%.
+  mpl22: ["front", "back"], // +3.72% and +5.33%.
+  "alpaka-flight-tote-l": ["back"], // -3.2 %.
 };
 
 /** A listing fit: the share of its band's scale its views are drawn at, and its ¾'s height over theirs. */
@@ -514,17 +682,18 @@ export function checkBodyBox(boxes: Partial<Record<View, BodyBox>> | undefined, 
   checkedBox(view, box, viewBox);
 }
 
-/** The view's box and the side view's, checked; undefined for the side view and a view without a box. */
+/** The view's box and the reference box, checked. The reference itself needs no correction. */
 function boxesFor(
   boxes: Partial<Record<View, BodyBox>> | undefined,
   view: View,
   viewBox: ViewBox,
-  sideViewBox: ViewBox,
-): { box: BodyBox; side: BodyBox } | undefined {
+  referenceBox: ViewBox,
+  reference: "side" | "front" = "side",
+): { box: BodyBox; reference: BodyBox } | undefined {
   const box = boxes?.[view];
-  if (!boxes || !box || view === "side") return undefined;
+  if (!boxes || !box || view === reference) return undefined;
   if (view === "iso") throw new Error("the ¾ view is drawn in perspective and is never measured; remove its body box");
-  return { box: checkedBox(view, box, viewBox), side: checkedBox("side", boxes.side, sideViewBox) };
+  return { box: checkedBox(view, box, viewBox), reference: checkedBox(reference, boxes[reference], referenceBox) };
 }
 
 /**
@@ -538,12 +707,13 @@ export function bodyScale(
   boxes: Partial<Record<View, BodyBox>> | undefined,
   view: View,
   viewBox: ViewBox,
-  sideViewBox: ViewBox,
+  referenceBox: ViewBox,
+  reference: "side" | "front" = "side",
 ): number {
-  const found = boxesFor(boxes, view, viewBox, sideViewBox);
+  const found = boxesFor(boxes, view, viewBox, referenceBox, reference);
   if (!found) return 1;
   const share = ([top, bottom, [, , , height]]: BodyBox) => (bottom - top) / height;
-  return share(found.side) / share(found.box);
+  return share(found.reference) / share(found.box);
 }
 
 /**
@@ -557,17 +727,20 @@ export function baseDrop(
   boxes: Partial<Record<View, BodyBox>> | undefined,
   view: View,
   viewBox: ViewBox,
-  sideViewBox: ViewBox,
+  referenceBox: ViewBox,
   scale: number,
+  reference: "side" | "front" = "side",
 ): number {
-  const found = boxesFor(boxes, view, viewBox, sideViewBox);
+  const found = boxesFor(boxes, view, viewBox, referenceBox, reference);
   if (!found) return 0;
   const gap = ([, bottom, [, , , height]]: BodyBox) => (height - bottom) / height;
-  return gap(found.box) - gap(found.side) / scale;
+  return gap(found.box) - gap(found.reference) / scale;
 }
 
-export type DrawingSet = Record<(typeof VIEWS)[number], Drawing> &
-  Partial<Record<(typeof EXTRA_VIEWS)[number] | "packed" | "open", Drawing>>;
+export type DrawingSet = { front: Drawing; packed?: Drawing; open?: (Drawing & { label: string })[] } & (
+  | { side: Drawing; back?: Drawing; iso?: Drawing }
+  | { side?: never; back: Drawing; iso: Drawing }
+);
 
 /** In percent of the drawn height: a smaller shift moves a sketch by less than half a pixel, and every page pays for it. */
 const SMALLEST_SHIFT = 0.2;
@@ -577,9 +750,9 @@ const SMALLEST_SHIFT = 0.2;
  * The two images differ in height by their body corrections, so each view's line needs its own.
  */
 export function bodyFoot(slug: string, set: DrawingSet, view: "front" | "back" = "front"): number {
-  const side = BODY_BOXES[DRAWINGS[slug] ?? ""]?.side;
-  if (!side) return 0;
-  const [top, bottom, [, , , height]] = side;
+  const reference = BODY_BOXES[DRAWINGS[slug] ?? ""]?.[set.side ? "side" : "front"];
+  if (!reference) return 0;
+  const [top, bottom, [, , , height]] = reference;
   return Math.round(((height - bottom) / (bottom - top) / (set[view]?.scale ?? 1)) * 1e3) / 10;
 }
 

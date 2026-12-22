@@ -37,3 +37,7 @@ Thanks to u/strandedvariable for the r/ManyBaggers series on [Nylon](https://www
 14. [Ennis Fabrics, Cordura 1000](https://ennisfabrics.com/products/cordura-1000)
 15. [Dimension-Polyant, VX42](https://www.x-pac.com/product/vx42/)
 16. [CottonWorks (Cotton Incorporated) — Basic woven fabric designs](https://cottonworks.com/learning-hub/weaving/basic-woven-fabric-designs/) — modified 21 Apr 2025
+17. [EVERGOODS — CIVIC Panel Loader, Waxed Canvas](https://evergoods.us/products/civic-panel-loader-waxed-canvas)
+18. [EVERGOODS — CIVIC Access Pouch 0.5L, Waxed Canvas](https://evergoods.us/products/civic-access-pouch-0-5l-waxed-canvas)
+19. [EVERGOODS — CIVIC Access Pouch 1L, Waxed Canvas](https://evergoods.us/products/civic-access-pouch-1l-waxed-canvas)
+20. [EVERGOODS — CIVIC Access Pouch 2L, Waxed Canvas](https://evergoods.us/products/civic-access-pouch-2l-waxed-canvas)

@@ -1,0 +1,640 @@
+model:
+  id: alpaka-flight-sling-1l
+  brand: alpaka
+  label: Flight Sling (1L)
+  family: Flight
+  category: sling
+  sub_styles:
+  - edc-sling
+  carry_modes:
+  - shoulder
+  use:
+  - edc
+  - travel
+  build_class: structured
+  drawings:
+  - file: drawings/alpaka-flight-sling-1l/sketch/alpaka-flight-sling-1l-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/alpaka-flight-sling-1l/sketch/alpaka-flight-sling-1l-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/alpaka-flight-sling-1l/sketch/alpaka-flight-sling-1l-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/alpaka-flight-sling-1l/sketch/alpaka-flight-sling-1l-sketch-open.svg
+    kind: drawing
+    view: open
+    label: Divided pockets
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/alpaka-flight-sling-1l/sketch/alpaka-flight-sling-1l-sketch-open-2.svg
+    kind: drawing
+    view: open
+    label: Phone sleeve
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  reviews: []
+  pitch:
+    text: A small phone sling that doubles as a tech pouch.
+    basis: ours
+    decided: '2026-12-21'
+    source: alpaka-flight-sling-1l
+variants:
+- id: alpaka-flight-sling-1l-axoflux-210d
+  name: Flight Sling (1L)
+  short_name: Axoflux 210D
+  page: alpaka-flight-sling-1l
+  link:
+    url: https://alpakagear.com/products/flight-sling-1l
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell:
+    - alpaka-axoflux-210d-nylon
+    shell_as_written: Axoflux 210D ripstop nylon
+    lining: Axoflux X-Grid 150D ripstop polyester — Grey
+    lining_material: alpaka-axoflux-x-grid-150d-polyester
+  volume_l: 1
+  weight_g: 200
+  dims_cm:
+    h: 14.5
+    w: 20.5
+    d: 5
+  as_written:
+    weight: 200g (0.45lbs)
+    dims: 'Height: 14.5 cm (5.7”); Width: 20.5cm (8.1”); Depth: 5 cm (2.0”)'
+    volume: 1L
+  price:
+    amount: 45
+    currency: USD
+    seller: alpaka
+  colourways:
+  - name: Black/Gray
+  - name: Green/Gray
+  checks:
+  - date: '2026-12-21'
+    source: alpaka-flight-sling-1l
+    basis: page
+    method: US product page and variant metadata. Price matches the variant’s compare-at price.
+    fields:
+    - name
+    - price
+    - volume_l
+    - fabric.shell
+    - colourways
+    - fabric.lining
+    - weight_g
+    - dims_cm
+    - opening
+    - shoulder_strap
+    note: The maker prints one weight for the listed Axoflux, VX42 and X42 options.
+  - date: '2026-12-21'
+    source: alpaka-warranty
+    basis: page
+    method: Brand-wide warranty page
+    fields:
+    - warranty
+  - date: '2026-12-21'
+    source: alpaka-our-quality
+    basis: page
+    method: Brand-wide production page and owner ruling of 30 Nov 2026
+    fields:
+    - made_in
+  units:
+    weight:
+      metric:
+        g: 200
+        from: maker
+      imperial:
+        lb: 0.45
+        from: maker
+    dims:
+      metric:
+        cm:
+        - 14.5
+        - 20.5
+        - 5
+        from: maker
+      imperial:
+        in:
+        - 5.7
+        - 8.1
+        - 2
+        from: maker
+  made_in: China
+  warranty: Lifetime warranty against manufacturing defects; repair first, else store credit or a replacement of
+    the same value
+  opening: Top zip
+  shoulder_strap:
+    cm:
+    - 80
+    - 140
+    in:
+    - 31.5
+    - 55.1
+  card:
+    opens:
+      value: top
+      words: Top zip
+      basis: ours
+      decided: '2026-12-21'
+      looked_at:
+      - alpaka-flight-sling-1l
+    laptop_access: null
+    laptop_fits: null
+    zips:
+    - words: YKK AquaGuard zips
+      basis: page
+      source: alpaka-flight-sling-1l
+      read: '2026-12-21'
+      quote: YKK AquaGuard zippers
+    max_load: null
+    hip_belt: null
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets: null
+    hidden_pocket: null
+    luggage_pass_through: null
+- id: alpaka-flight-sling-1l-vx42
+  name: Flight Sling (1L)
+  short_name: X-Pac VX42
+  page: alpaka-flight-sling-1l
+  link:
+    url: https://alpakagear.com/products/flight-sling-1l
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell:
+    - x-pac-vx42
+    shell_as_written: X-Pac® VX42
+    lining: Axoflux X-Grid 210D ripstop nylon — Orange
+    lining_material: alpaka-axoflux-x-grid-210d-nylon
+  volume_l: 1
+  weight_g: 200
+  dims_cm:
+    h: 14.5
+    w: 20.5
+    d: 5
+  as_written:
+    weight: 200g (0.45lbs)
+    dims: 'Height: 14.5 cm (5.7”); Width: 20.5cm (8.1”); Depth: 5 cm (2.0”)'
+    volume: 1L
+  price:
+    amount: 59
+    currency: USD
+    seller: alpaka
+  colourways:
+  - name: Black/Orange
+  checks:
+  - date: '2026-12-21'
+    source: alpaka-flight-sling-1l
+    basis: page
+    method: US product page and variant metadata. Price matches the variant’s compare-at price.
+    fields:
+    - name
+    - price
+    - volume_l
+    - fabric.shell
+    - colourways
+    - fabric.lining
+    - weight_g
+    - dims_cm
+    - opening
+    - shoulder_strap
+    note: The maker prints one weight for the listed Axoflux, VX42 and X42 options.
+  - date: '2026-12-21'
+    source: alpaka-warranty
+    basis: page
+    method: Brand-wide warranty page
+    fields:
+    - warranty
+  - date: '2026-12-21'
+    source: alpaka-our-quality
+    basis: page
+    method: Brand-wide production page and owner ruling of 30 Nov 2026
+    fields:
+    - made_in
+  units:
+    weight:
+      metric:
+        g: 200
+        from: maker
+      imperial:
+        lb: 0.45
+        from: maker
+    dims:
+      metric:
+        cm:
+        - 14.5
+        - 20.5
+        - 5
+        from: maker
+      imperial:
+        in:
+        - 5.7
+        - 8.1
+        - 2
+        from: maker
+  made_in: China
+  warranty: Lifetime warranty against manufacturing defects; repair first, else store credit or a replacement of
+    the same value
+  opening: Top zip
+  shoulder_strap:
+    cm:
+    - 80
+    - 140
+    in:
+    - 31.5
+    - 55.1
+  card:
+    opens:
+      value: top
+      words: Top zip
+      basis: ours
+      decided: '2026-12-21'
+      looked_at:
+      - alpaka-flight-sling-1l
+    laptop_access: null
+    laptop_fits: null
+    zips:
+    - words: YKK AquaGuard zips
+      basis: page
+      source: alpaka-flight-sling-1l
+      read: '2026-12-21'
+      quote: YKK AquaGuard zippers
+    max_load: null
+    hip_belt: null
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets: null
+    hidden_pocket: null
+    luggage_pass_through: null
+- id: alpaka-flight-sling-1l-x42
+  name: Flight Sling (1L)
+  short_name: X-Pac X42
+  page: alpaka-flight-sling-1l
+  link:
+    url: https://alpakagear.com/products/flight-sling-1l
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell:
+    - x-pac-x42
+    shell_as_written: X-Pac® X42
+    lining: Axoflux X-Grid 210D ripstop nylon — Orange
+    lining_material: alpaka-axoflux-x-grid-210d-nylon
+  volume_l: 1
+  weight_g: 200
+  dims_cm:
+    h: 14.5
+    w: 20.5
+    d: 5
+  as_written:
+    weight: 200g (0.45lbs)
+    dims: 'Height: 14.5 cm (5.7”); Width: 20.5cm (8.1”); Depth: 5 cm (2.0”)'
+    volume: 1L
+  price:
+    amount: 59
+    currency: USD
+    seller: alpaka
+  colourways:
+  - name: Olive Green/Orange
+  checks:
+  - date: '2026-12-21'
+    source: alpaka-flight-sling-1l
+    basis: page
+    method: US product page and variant metadata. Price matches the variant’s compare-at price.
+    fields:
+    - name
+    - price
+    - volume_l
+    - fabric.shell
+    - colourways
+    - fabric.lining
+    - weight_g
+    - dims_cm
+    - opening
+    - shoulder_strap
+    note: The maker prints one weight for the listed Axoflux, VX42 and X42 options.
+  - date: '2026-12-21'
+    source: alpaka-warranty
+    basis: page
+    method: Brand-wide warranty page
+    fields:
+    - warranty
+  - date: '2026-12-21'
+    source: alpaka-our-quality
+    basis: page
+    method: Brand-wide production page and owner ruling of 30 Nov 2026
+    fields:
+    - made_in
+  units:
+    weight:
+      metric:
+        g: 200
+        from: maker
+      imperial:
+        lb: 0.45
+        from: maker
+    dims:
+      metric:
+        cm:
+        - 14.5
+        - 20.5
+        - 5
+        from: maker
+      imperial:
+        in:
+        - 5.7
+        - 8.1
+        - 2
+        from: maker
+  made_in: China
+  warranty: Lifetime warranty against manufacturing defects; repair first, else store credit or a replacement of
+    the same value
+  opening: Top zip
+  shoulder_strap:
+    cm:
+    - 80
+    - 140
+    in:
+    - 31.5
+    - 55.1
+  card:
+    opens:
+      value: top
+      words: Top zip
+      basis: ours
+      decided: '2026-12-21'
+      looked_at:
+      - alpaka-flight-sling-1l
+    laptop_access: null
+    laptop_fits: null
+    zips:
+    - words: YKK AquaGuard zips
+      basis: page
+      source: alpaka-flight-sling-1l
+      read: '2026-12-21'
+      quote: YKK AquaGuard zippers
+    max_load: null
+    hip_belt: null
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets: null
+    hidden_pocket: null
+    luggage_pass_through: null
+- id: alpaka-flight-sling-1l-ultradyne
+  name: Flight Sling (1L) - Ultradyne
+  short_name: Ultradyne 100D
+  page: alpaka-flight-sling-1l-ultradyne
+  link:
+    url: https://alpakagear.com/products/flight-sling-1l-ultradyne
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell:
+    - alpaka-ultradyne-100d
+    shell_as_written: Ultradyne™ 100D
+    lining: Axoflux X-Grid 150D ripstop polyester — Orange
+    lining_material: alpaka-axoflux-x-grid-150d-polyester
+  volume_l: 1
+  weight_g: 190
+  dims_cm:
+    h: 14.5
+    w: 20.5
+    d: 5
+  as_written:
+    weight: 190g (0.42lbs)
+    dims: 'Height: 14.5 cm (5.7”); Width: 20.5cm (8.1”); Depth: 5cm (2.0”)'
+    volume: 1L
+  price:
+    amount: 59
+    currency: USD
+    seller: alpaka
+  colourways:
+  - name: Black
+  - name: Gray
+  checks:
+  - date: '2026-12-21'
+    source: alpaka-flight-sling-1l-ultradyne
+    basis: page
+    method: US product page and variant metadata. Price matches the variant’s compare-at price.
+    fields:
+    - name
+    - price
+    - volume_l
+    - fabric.shell
+    - colourways
+    - fabric.lining
+    - weight_g
+    - dims_cm
+    - opening
+    - shoulder_strap
+  - date: '2026-12-21'
+    source: alpaka-warranty
+    basis: page
+    method: Brand-wide warranty page
+    fields:
+    - warranty
+  - date: '2026-12-21'
+    source: alpaka-our-quality
+    basis: page
+    method: Brand-wide production page and owner ruling of 30 Nov 2026
+    fields:
+    - made_in
+  units:
+    weight:
+      metric:
+        g: 190
+        from: maker
+      imperial:
+        lb: 0.42
+        from: maker
+    dims:
+      metric:
+        cm:
+        - 14.5
+        - 20.5
+        - 5
+        from: maker
+      imperial:
+        in:
+        - 5.7
+        - 8.1
+        - 2
+        from: maker
+  made_in: China
+  warranty: Lifetime warranty against manufacturing defects; repair first, else store credit or a replacement of
+    the same value
+  opening: Top zip
+  shoulder_strap:
+    cm:
+    - 80
+    - 140
+    in:
+    - 31.5
+    - 55.1
+  card:
+    opens:
+      value: top
+      words: Top zip
+      basis: ours
+      decided: '2026-12-21'
+      looked_at:
+      - alpaka-flight-sling-1l-ultradyne
+    laptop_access: null
+    laptop_fits: null
+    zips:
+    - words: YKK AquaGuard zips
+      basis: page
+      source: alpaka-flight-sling-1l-ultradyne
+      read: '2026-12-21'
+      quote: YKK AquaGuard zippers
+    max_load: null
+    hip_belt: null
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets: null
+    hidden_pocket: null
+    luggage_pass_through: null
+- id: alpaka-flight-sling-1l-vx21
+  name: Flight Sling (1L) - Spanish Teal
+  short_name: X-Pac VX21
+  page: alpaka-flight-sling-1l-spanish-teal
+  link:
+    url: https://alpakagear.com/products/flight-sling-1l-spanish-teal
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell:
+    - x-pac-vx21
+    shell_as_written: X-Pac® VX21
+    lining: Axoflux X-Grid 150D ripstop polyester — Orange
+    lining_material: alpaka-axoflux-x-grid-150d-polyester
+  volume_l: 1
+  weight_g: 200
+  dims_cm:
+    h: 14.5
+    w: 20.5
+    d: 5
+  as_written:
+    weight: 200g (0.45lbs)
+    dims: 'Height: 14.5 cm (5.7”); Width: 20.5cm (8.1”); Depth: 5cm (2.0”)'
+    volume: 1L
+  price:
+    amount: 69
+    currency: USD
+    seller: alpaka
+  colourways:
+  - name: Spanish Teal
+  checks:
+  - date: '2026-12-21'
+    source: alpaka-flight-sling-1l-spanish-teal
+    basis: page
+    method: US product page and variant metadata. Price matches the variant’s compare-at price.
+    fields:
+    - name
+    - price
+    - volume_l
+    - fabric.shell
+    - colourways
+    - fabric.lining
+    - weight_g
+    - dims_cm
+    - opening
+    - shoulder_strap
+  - date: '2026-12-21'
+    source: alpaka-warranty
+    basis: page
+    method: Brand-wide warranty page
+    fields:
+    - warranty
+  - date: '2026-12-21'
+    source: alpaka-our-quality
+    basis: page
+    method: Brand-wide production page and owner ruling of 30 Nov 2026
+    fields:
+    - made_in
+  units:
+    weight:
+      metric:
+        g: 200
+        from: maker
+      imperial:
+        lb: 0.45
+        from: maker
+    dims:
+      metric:
+        cm:
+        - 14.5
+        - 20.5
+        - 5
+        from: maker
+      imperial:
+        in:
+        - 5.7
+        - 8.1
+        - 2
+        from: maker
+  made_in: China
+  warranty: Lifetime warranty against manufacturing defects; repair first, else store credit or a replacement of
+    the same value
+  opening: Top zip
+  shoulder_strap:
+    cm:
+    - 80
+    - 140
+    in:
+    - 31.5
+    - 55.1
+  card:
+    opens:
+      value: top
+      words: Top zip
+      basis: ours
+      decided: '2026-12-21'
+      looked_at:
+      - alpaka-flight-sling-1l-spanish-teal
+    laptop_access: null
+    laptop_fits: null
+    zips:
+    - words: YKK AquaGuard zips
+      basis: page
+      source: alpaka-flight-sling-1l-spanish-teal
+      read: '2026-12-21'
+      quote: YKK AquaGuard zippers
+    max_load: null
+    hip_belt: null
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets: null
+    hidden_pocket: null
+    luggage_pass_through: null
+features:
+- id: alpaka-flight-sling-1l-feature
+  text: A magnetic tether holds your keys in the front pocket.
+  scope: design
+  status: approved
+  sources:
+  - alpaka-flight-sling-1l
+  - alpaka-flight-sling-1l-ultradyne
+  - alpaka-flight-sling-1l-spanish-teal
+  applies_to:
+  - alpaka-flight-sling-1l-axoflux-210d
+  - alpaka-flight-sling-1l-vx42
+  - alpaka-flight-sling-1l-x42
+  - alpaka-flight-sling-1l-ultradyne
+  - alpaka-flight-sling-1l-vx21
+claims: []

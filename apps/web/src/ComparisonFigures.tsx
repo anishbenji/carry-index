@@ -17,7 +17,7 @@ import {
   weightFigures,
 } from "./comparison-marks.ts";
 import { formatGrams } from "./format.ts";
-import { formatPrice } from "./listing-view.ts";
+import { dollarAmount, formatDollars } from "./listing-view.ts";
 import { PerLitre, Weight } from "./measures.tsx";
 import { formatPounds } from "./scripts/units.ts";
 
@@ -30,12 +30,17 @@ export function comparisonRow(summary: BagSummary): ComparisonRow {
       (build.imperialWeight.converted ? IMPERIAL_CONVERTED : 0) |
       (build.weightSource === null ? WEIGHT_UNVERIFIED : 0),
   ];
-  const prices = summary.prices.flatMap(({ currency, range, values }) =>
-    [...new Set(summary.prices.length === 1 ? range : values)].map(
-      ({ value, versions }) =>
-        [value, currency, versions.some((build) => build.priceSource === null), versions[0]?.listPrice?.rate] as const,
-    ),
+  const priced = summary.versions.flatMap(({ listPrice, priceSource }) =>
+    listPrice
+      ? [{ dollars: dollarAmount(listPrice), unverified: priceSource === null, converted: Boolean(listPrice.rate) }]
+      : [],
   );
+  const dollars = priced.map((price) => price.dollars);
+  const ends = new Set(dollars.length > 0 ? [Math.min(...dollars), Math.max(...dollars)] : []);
+  const prices = [...ends].map((end) => {
+    const same = priced.filter((price) => price.dollars === end);
+    return [end, same.some((price) => price.unverified), same.some((price) => price.converted)] as const;
+  });
   return [
     [weight(summary.versions[0]), ...summary.versions.slice(1).map(weight)],
     [summary.gramsPerLitre[0].value, summary.gramsPerLitre[1].value],
@@ -43,14 +48,41 @@ export function comparisonRow(summary: BagSummary): ComparisonRow {
   ];
 }
 
+/** Units rule 2 in a table: a star on a figure we worked out, in the unit system that shows it. `ConvertedNote` explains it. */
+export function Converted(props: { when: boolean | undefined; units?: "u-m" | "u-i" }) {
+  const star = () => (
+    <>
+      <span class="star" aria-hidden="true">
+        *
+      </span>
+      <span class="sr-only"> converted</span>
+    </>
+  );
+  return <Show when={props.when}>{props.units ? <span class={props.units}>{star()}</span> : star()}</Show>;
+}
+
+/**
+ * What the star means, shown in the unit systems with a starred figure on screen: with both unit classes it shows in
+ * neither, until a filter brings one in. `units`: any version's weight is ours, drawn or not.
+ */
+export function ConvertedNote(props: { metric: boolean; imperial: boolean; units?: boolean; price?: boolean }) {
+  const from = [(props.units ?? (props.metric || props.imperial)) && "units", props.price && "currency"].filter(
+    Boolean,
+  );
+  const cls = ["sub", !props.imperial && !props.price && "u-m", !props.metric && !props.price && "u-i"];
+  return (
+    <Show when={from.length > 0}>
+      <p class={cls.filter(Boolean).join(" ")}>* Converted from the maker’s own {from.join(" or ")}.</p>
+    </Show>
+  );
+}
+
 function FigureNotes(props: { figure: Figure; possibleTies?: ReadonlySet<number> | undefined }) {
   const candidates = () =>
     (props.figure.imperialGrams ?? []).filter((g) => !props.possibleTies || props.possibleTies.has(g));
   return (
     <>
-      <Show when={props.figure.converted}>
-        <span class="cv"> converted</span>
-      </Show>
+      <Converted when={props.figure.converted} />
       <For each={candidates()}>
         {(grams) => {
           const tied = props.figure.decidingGrams?.includes(grams) ?? false;
@@ -104,7 +136,6 @@ function Figures(props: {
   const variableJoin =
     props.figures.length > 1 &&
     Boolean(first?.imperialGrams?.some((g) => !props.possibleTies || props.possibleTies.has(g))) &&
-    !first?.converted &&
     !first?.unverified;
   return (
     <For each={props.figures}>
@@ -146,9 +177,7 @@ export function WeightFigures(props: {
     return (
       <FigureValue figure={{ ...first, converted: false }}>
         <Weight g={props.weights[0][0]} imperial={pounds.text} />
-        <Show when={first.converted}>
-          <span class="cv u-m"> converted</span>
-        </Show>
+        <Converted when={first.converted} units="u-m" />
         <Show when={pounds.converted || hasTie}>
           <span class="u-i">
             <FigureNotes figure={{ ...pounds, marks: [], unverified: false }} possibleTies={props.possibleTies} />
@@ -205,17 +234,15 @@ export function RateFigures(props: { range: Range; global: Range }) {
 
 export function PriceFigures(props: {
   prices: ComparisonRow[2];
-  mixed: boolean;
   priced: number;
   count: number;
   global?: Range | undefined;
 }) {
-  const figures = priceFigures(props.prices, props.global, props.mixed, formatPrice);
-  const currencies = new Set(props.prices.map(([, currency]) => currency));
+  const figures = priceFigures(props.prices, props.global, formatDollars);
   return (
     <>
       <Show when={figures.length > 0} fallback="–">
-        <Figures figures={figures} join={currencies.size === 1 ? "\u00a0– " : " / "} />
+        <Figures figures={figures} join={"\u00a0– "} />
       </Show>
       <Show when={props.count > 1 && props.priced < props.count}>
         <span class="cv priced">

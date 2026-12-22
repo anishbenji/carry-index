@@ -7,7 +7,9 @@ import { afterAll, beforeAll, expect, it, vi } from "vitest";
 import { BROTLI_EDGE_MARGIN_BYTES } from "../../../packages/checks/src/edge.ts";
 import { compressed, largestPassingSize, loadRouteBudgets } from "../../../packages/checks/src/route-budgets.ts";
 import { postOf } from "../build/journal.ts";
+import { CARDS_IN_HTML } from "../build/later-cards.ts";
 import * as inputs from "../build/load-site.ts";
+import { CSS_BUDGET_BYTES, edgeBytes } from "../build/site.ts";
 import config from "../vite.config.ts";
 
 // Cloudflare's edge Brotli output varies by ~80 B; keep at least 150 B under the 14,000 B learn budget.
@@ -97,3 +99,35 @@ it("keeps both airline downloads and all four parts of the bag stylesheet within
     expect(compressed(rules)[encoding]).toBeLessThanOrEqual(17000);
   }
 });
+
+// The build stops when a whole sheet is over the limit, so building is the check on the sheets as they are measured there.
+it.each([CARDS_IN_HTML - 1, CARDS_IN_HTML])(
+  "builds with %i UHMWPE backpacks, their rules in that list's own sheet",
+  async (total) => {
+    const base = join(dir, `uhmwpe-${total}`);
+    const original = vi.mocked(inputs.loadSite).getMockImplementation();
+    if (!original) throw new Error("loadSite is not mocked");
+    vi.stubEnv("UHMWPE_TOTAL", String(total));
+    vi.mocked(inputs.loadSite).mockImplementation((options, path) =>
+      original({ ...options, exporter: join(root, "test/uhmwpe-export.ts") }, path),
+    );
+    try {
+      await build({
+        ...config,
+        root,
+        configFile: false,
+        logLevel: "error",
+        build: { ...config.build, outDir: join(base, "client") },
+      });
+    } finally {
+      vi.mocked(inputs.loadSite).mockImplementation(original);
+      vi.unstubAllEnvs();
+    }
+    const html = readFileSync(join(base, "client/backpacks/uhmwpe.html"), "utf8");
+    expect(html.match(/<li class="card"/g)).toHaveLength(total);
+    const css = readFileSync(join(base, "client.sheets/uhmwpe.css"), "utf8");
+    expect(html).toContain(`<style>${css}</style>`);
+    expect(edgeBytes(css)).toBeLessThanOrEqual(CSS_BUDGET_BYTES);
+  },
+  60_000,
+);

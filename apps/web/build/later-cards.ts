@@ -37,8 +37,10 @@ export function listingSheetBags({ models }: Pick<PublicCatalogue, "models">): P
  * The page's frame reaches from its top to its end, so left in it would be what the browser's scroll anchoring holds on
  * to, and nothing else would stay in place.
  */
-export const LATER_LIST_CSS =
-  "@media screen{[data-js] [data-later]>.card:not([data-model]){contain:size}}@media print{[data-later-load]{display:none}}.sheet::before{overflow-anchor:none}.dir-count .controls{margin:-.75rem 0}";
+const SHARED_CSS =
+  "@media print{[data-later-load]{display:none}}.sheet::before{overflow-anchor:none}.dir-count .controls{margin:-.75rem 0}";
+
+export const LATER_LIST_CSS = `${SHARED_CSS}@media screen{[data-js] [data-later]>.card:not([data-model]){contain:size}}`;
 
 export const NUMBERED_PAGES_CSS =
   "[data-pages]{display:flex;flex-wrap:wrap;align-items:center;margin:1rem 0;border-block:1px solid var(--l);padding:.5rem 0}" +
@@ -46,7 +48,7 @@ export const NUMBERED_PAGES_CSS =
   "[data-pages] [aria-current]{font-weight:750;text-decoration:none;background:var(--f)}[data-pages] #table{margin-left:auto}" +
   "[data-js] [data-other]{display:none}";
 
-export const LATER_CSS = LATER_LIST_CSS + NUMBERED_PAGES_CSS;
+export const LATER_CSS = SHARED_CSS + NUMBERED_PAGES_CSS;
 
 /** Only the rules a list of `count` backpacks actually renders. */
 export function laterCss(count: number): string {

@@ -2,9 +2,12 @@ import { join } from "node:path";
 import type { PublicModel } from "@cj/schema";
 import { render } from "@solidjs/web";
 import { afterEach, describe, expect, it } from "vitest";
-import { BACKPACK_FALLBACK_FILE as deployFallback } from "../../../packages/deploy/src/allow-list.ts";
+import { chartReferenceLabelFindings } from "../../../packages/checks/src/chart-labels.ts";
+import { allowListRow, BACKPACK_FALLBACK_FILE as deployFallback } from "../../../packages/deploy/src/allow-list.ts";
+import { crawlerFiles } from "../build/notes.ts";
 import { sharingCards } from "../build/sharing.ts";
 import { assembleSite, DIRECTORY_BRIEF_BYTES, edgeBytes, sitePages } from "../build/site.ts";
+import { BackpacksPage } from "../src/BackpacksPage.tsx";
 import { BagsPage } from "../src/BagsPage.tsx";
 import { pagePath } from "../src/content-routes.ts";
 import {
@@ -16,8 +19,9 @@ import {
   TYPE_SECTIONS,
   typeIsLive,
 } from "../src/directory.ts";
+import { HomePage } from "../src/HomePage.tsx";
 import { BagPage } from "../src/pages.tsx";
-import { BACKPACK_FALLBACK_FILE, backpackFallbacks } from "../src/routes.ts";
+import { BACKPACK_FALLBACK_FILE, backpackFallbacks, TYPE_GROUPS } from "../src/routes.ts";
 import { initDirectory } from "../src/scripts/directory-dom.ts";
 import { parse } from "../src/scripts/listing-rules.ts";
 import { selectedValue, selection } from "../src/scripts/version-selection.ts";
@@ -74,7 +78,120 @@ const smallBags = [
   smallBag({ category: "pouch", name: "Zip", subStyles: ["tech-pouch"], carryModes: [] }, 0.7, 70, 0.15),
 ];
 
+describe("the pouches listing", () => {
+  it("omits the page, sitemap entry and directory link without a listed pouch", () => {
+    const files = sitePages(CATALOGUE).map(({ file }) => file);
+    expect(files).not.toContain("pouches.html");
+    expect(crawlerFiles(files).get("sitemap.xml")).not.toContain("/pouches");
+    expect(markup(CATALOGUE.models)).not.toContain('href="/pouches"');
+    expect(combinedListings([{ ...SMALL, category: "pouch", builds: [] }])).toEqual([]);
+  });
+
+  it("lists a half-litre pouch with drawings, a chart and a directory link but no airline fit", () => {
+    const pouch = smallBag(
+      { category: "pouch", name: "Zip", subStyles: ["travel-pouch"], carryModes: [] },
+      0.5,
+      200,
+      0.44,
+    );
+    for (const build of pouch.builds) {
+      build.dimensionsMm = { height: 110, width: 170, depth: 30 };
+      build.dimensionsInches = { height: 4.3, width: 6.7, depth: 1.2, converted: true };
+    }
+    const front = { src: "/drawings/zip-front.svg", width: 170, height: 110 };
+    const side = { src: "/drawings/zip-side.svg", width: 30, height: 110 };
+    const pages = sitePages({ ...CATALOGUE, models: [PACK, pouch], listing: [] }, { zip: { front, side } });
+    const files = pages.map(({ file }) => file);
+    expect(crawlerFiles(files).get("sitemap.xml")).toContain("/pouches</loc>");
+    expect(shortAddressRules([pouch], [], files)).toBe("");
+    const page = pages.find(({ file }) => file === "pouches.html")?.page;
+    if (page?.kind !== "backpacks") throw new Error("missing pouch listing");
+    expect(page.group).toMatchObject({ title: "Pouches", path: "/pouches", chart: "compact", drawingScale: "common" });
+    const root = document.createElement("div");
+    const dispose = render(() => <BackpacksPage {...page} />, root);
+    try {
+      expect(root.querySelector("h1")?.textContent?.trim()).toBe("Pouches");
+      expect(root.querySelectorAll(".cards .card")).toHaveLength(1);
+      expect(root.querySelector(".cards .card")?.textContent).toContain("0.5");
+      expect(root.querySelector(".listing-draw img")).toBeTruthy();
+      expect(root.querySelector('svg.chart .dot[data-m="zip"]')).toBeTruthy();
+      expect(root.querySelector("svg.chart")?.textContent).toContain("0.25\u202flb");
+      expect(chartReferenceLabelFindings(root.innerHTML, page.group?.file)).toEqual([]);
+      expect(root.querySelector(".af, [data-fit]")).toBeNull();
+      expect(root.innerHTML).not.toMatch(/NaN|Infinity/);
+    } finally {
+      dispose();
+    }
+    const doc = new DOMParser().parseFromString(
+      markup(
+        [PACK, pouch],
+        files.map((file) => file.replace(/\.html$/, "")),
+      ),
+      "text/html",
+    );
+    expect(doc.querySelector("#pouches-h a")?.getAttribute("href")).toBe("/pouches");
+  });
+});
+
 describe("the first sling and pouch", () => {
+  it("add Slings and then Pouches to the home page's numbers, each the total its built page shows", () => {
+    const rendered = (models: PublicModel[]) => {
+      const pages = sitePages({ ...CATALOGUE, models, listing: [] });
+      const view = <T,>(file: string, read: (root: HTMLElement) => T): T => {
+        const page = pages.find((spec) => spec.file === file)?.page;
+        const root = document.createElement("div");
+        const dispose = render(
+          () =>
+            page?.kind === "home" ? (
+              <HomePage models={page.models} backpacks={true} counts={page.counts} />
+            ) : page?.kind === "bags" ? (
+              <BagsPage models={page.models} />
+            ) : page?.kind === "backpacks" ? (
+              <BackpacksPage {...page} />
+            ) : null,
+          root,
+        );
+        try {
+          return read(root);
+        } finally {
+          dispose();
+        }
+      };
+      const links = view("index.html", (root) =>
+        [...root.querySelectorAll(".counts a")].map((a) => [a.getAttribute("href") ?? "", a.textContent]),
+      );
+      return links.map(([href, link]) => {
+        const shown = view(`${href?.slice(1)}.html`, (root) => root.querySelector("[data-count]")?.textContent);
+        return [href, link, shown?.match(/^\d+/)?.[0]];
+      });
+    };
+    const sameTotals = (rows: (string | null | undefined)[][]) =>
+      rows.map(([href, link, total]) => [href, link?.startsWith(`${total} `)]);
+    const today = rendered(CATALOGUE.models);
+    expect(sameTotals(today)).toEqual([
+      ["/backpacks", true],
+      ["/bags", true],
+    ]);
+    const [sling, pouch] = smallBags as [PublicModel, PublicModel];
+    expect(sameTotals(rendered([...CATALOGUE.models, sling]))).toEqual([
+      ["/backpacks", true],
+      ["/slings", true],
+      ["/bags", true],
+    ]);
+    const four = rendered([...CATALOGUE.models, sling, pouch]);
+    expect(sameTotals(four)).toEqual([
+      ["/backpacks", true],
+      ["/slings", true],
+      ["/pouches", true],
+      ["/bags", true],
+    ]);
+    expect(four.map(([, link]) => link)).toEqual([
+      `${today[0]?.[2]} Backpacks`,
+      "1 Slings",
+      "1 Pouches",
+      `${Number(today[1]?.[2]) + 2} All bags`,
+    ]);
+  });
   it("redirects both short addresses to the matching sections", () => {
     expect(shortAddressRules(smallBags, [], ["bags.html"])).toBe(
       "/slings /bags#slings 302\n/slings/ /bags#slings 302\n/pouches /bags#pouches 302\n/pouches/ /bags#pouches 302\n",
@@ -884,7 +1001,7 @@ describe("the filters", () => {
   });
 });
 
-it("keeps combined addresses disjoint and refuses a 21st card", () => {
+it("keeps combined addresses disjoint and numbers a list from its 21st bag", () => {
   const sling = bag("small", 3, { category: "sling" });
   const tote = bag("canvas", 8, { category: "tote" });
   const groups = [
@@ -896,7 +1013,18 @@ it("keeps combined addresses disjoint and refuses a 21st card", () => {
   expect(combinedListings([bag("cross", 4, { category: "crossbody" })])).toEqual([]);
   const twenty = Array.from({ length: 20 }, (_, i) => ({ ...sling, slug: `sling-${i}` }));
   expect(combinedListings(twenty)[0]?.models).toHaveLength(20);
-  expect(() => sitePages({ ...CATALOGUE, models: [...twenty, sling] })).toThrow(/20 cards/);
+  const files = (models: PublicModel[]) =>
+    sitePages({ ...CATALOGUE, models })
+      .map(({ file }) => file)
+      .filter((file) => file.startsWith("slings"));
+  expect(files(twenty)).toEqual(["slings.html"]);
+  expect(files([...twenty, sling])).toEqual(["slings.html", "slings/page/2.html", "slings/compare.html"]);
+  // Both the build and the deploy's allow-list name the lists outright, so a new group fails here first.
+  for (const { path } of combinedListings(TYPE_GROUPS.map(({ types }) => bag(types[0], 3, { category: types[0] }))))
+    for (const page of ["page/2", "compare"]) {
+      expect(`${path.slice(1)}/${page}.html`).toMatch(BACKPACK_FALLBACK_FILE);
+      expect(allowListRow(`${path.slice(1)}/${page}.html`)).toBeDefined();
+    }
   expect(shortAddressRules([sling], [], ["slings.html"])).toBe(
     "/crossbodies /slings#type=crossbody 302\n/crossbodies/ /slings#type=crossbody 302\n",
   );

@@ -6,6 +6,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { parseRouteBudgets, ROUTE_BUDGETS_FILE } from "../../deploy/src/route-budgets.ts";
 import { BROTLI_EDGE_MARGIN_BYTES } from "../src/edge.ts";
 import {
+  adr0017Problems,
   compressed,
   evaluateRouteBudgets,
   forecastLine,
@@ -463,30 +464,17 @@ describe("evaluateRouteBudgets: the 90% cutoff (review r2)", () => {
       return chunks.join(" ");
     };
     const htmlOver = (limit: number, wrap = (body: string) => page(`<p>${body}</p>`)) => {
-      let lo = 1;
-      let hi = Math.max(1000, Math.ceil(limit / 3));
-      const measure = (n: number) => {
-        const html = wrap(words(n));
+      // The compressed size grows almost in step with the word count, so scaling lands within 1% in a few tries; a
+      // bisection compressed some forty pages and ran close to the test's time limit on a busy machine.
+      let count = Math.ceil(limit / 4);
+      for (let tries = 0; tries < 10; tries++) {
+        const html = wrap(words(count));
         const c = compressed(html);
-        return { html, size: Math.max(c.gzip, c.brotli) };
-      };
-      let best = measure(hi);
-      while (best.size <= limit) {
-        lo = hi;
-        hi *= 2;
-        best = measure(hi);
+        const size = Math.max(c.gzip, c.brotli);
+        if (size > limit && size <= limit * 1.01) return { html, size };
+        count = Math.ceil((count * limit * 1.005) / size);
       }
-      while (lo + 32 < hi) {
-        const mid = Math.floor((lo + hi) / 2);
-        const m = measure(mid);
-        if (m.size > limit) {
-          hi = mid;
-          best = m;
-        } else {
-          lo = mid;
-        }
-      }
-      return best;
+      throw new Error(`no page just over ${limit} B found`);
     };
     const between14kAnd16k = htmlOver(14_000);
     expect(between14kAnd16k.size).toBeGreaterThan(14_000);
@@ -537,6 +525,10 @@ describe("matchRouteTypes", () => {
       "backpacks/compare.html",
       "backpacks/uhmwpe/page/2.html",
       "backpacks/uhmwpe/compare.html",
+      "slings/page/2.html",
+      "slings/compare.html",
+      "pouches/page/2.html",
+      "pouches/compare.html",
       "slings.html",
       "backpacks.html",
       "backpacks/uhmwpe.html",
@@ -562,6 +554,10 @@ describe("matchRouteTypes", () => {
       "backpacks/page/2.html": "backpacks",
       "backpacks/page/3.html": "backpacks",
       "backpacks/uhmwpe/page/10.html": "backpacks",
+      "slings/page/2.html": "backpacks",
+      "slings/compare.html": "backpack-comparison",
+      "pouches/page/2.html": "backpacks",
+      "pouches/compare.html": "backpack-comparison",
       "backpacks/compare.html": "backpack-comparison",
       "backpacks/uhmwpe/page/2.html": "backpacks",
       "backpacks/uhmwpe/compare.html": "backpack-comparison",
@@ -672,31 +668,7 @@ describe("the committed route budgets", () => {
 
   it("stay within ADR-0017 and its route-type, bag-page-limit and list-page-limit amendments", () => {
     if (!parsed.ok) throw new Error("the committed budgets do not parse");
-    const { routeTypes, files } = parsed.budgets;
-    expect(routeTypes.bag).toBeDefined();
-    const listingTypes = new Set(["listing", "backpacks", "backpack-comparison", "directory", "collection"]);
-    for (const [name, row] of Object.entries(routeTypes)) {
-      if (listingTypes.has(name)) {
-        expect(row.html, name).toBe(39_999);
-        expect(row.failAt, name).toBe(1);
-        expect(row.fold?.html, name).toBeLessThanOrEqual(14_000);
-        expect(row.javascript.limit, name).toBeLessThanOrEqual(15_000);
-        expect(row.forecast, name).toBeDefined();
-      } else if (name === "bag") {
-        expect(row.html, name).toBe(16_000);
-        expect(row.failAt, name).toBeLessThanOrEqual(1);
-        expect(row.javascript.limit, name).toBeLessThanOrEqual(8_000);
-        expect(row.javascript.counts, name).toBe("widget-code-included");
-      } else {
-        expect(row.html, name).toBeLessThanOrEqual(14_000);
-        expect(row.failAt, name).toBeLessThanOrEqual(1);
-        expect(row.javascript.limit, name).toBeLessThanOrEqual(8_000);
-        expect(row.javascript.counts, name).toBe("widget-code-included");
-      }
-    }
-    const cap = (pattern: string) => files.find((row) => row.files.includes(pattern))?.limit;
-    expect(cap("fabrics/figures/*.svg")).toBeLessThanOrEqual(2_400);
-    expect(cap("drawings/**/*.svg")).toBeLessThanOrEqual(74_500);
+    expect(adr0017Problems(parsed.budgets)).toEqual([]);
   });
 });
 
@@ -721,4 +693,37 @@ describe("Brotli edge safety margin in route budgets", () => {
     expect(evaluateRouteBudgets(site({ "a.html": html }, budgetsWith({ html: `${limitAboveRaw} B` }))).ok).toBe(false);
     expect(evaluateRouteBudgets(site({ "a.html": html }, budgetsWith({ html: `${size.brotli} B` }))).ok).toBe(true);
   });
+});
+
+it("separates only the lazy backpack chart pair and still counts lookalikes and direct scripts", () => {
+  const js = "assets/weight-chart-12345678.js",
+    data = "assets/weight-chart-12345678.json";
+  const extra = ["assets/weight-chart-extra-12345678.js", "assets/weight-chart-extra-12345678.json"];
+  const dir = join(site(Object.fromEntries([js, data, ...extra].map((f) => [f, "{}"]))), SITE);
+  const frame = `<div id="vplot" data-src="/${js}" data-json="/${data}"></div>`;
+  const measure = (markup: string, route = "backpacks.html") => pageScripts(dir, route, markup, "before-widget-opens");
+  expect(
+    measure(
+      frame +
+        `<template data-plot><script type="module" src="/${js}"></script><script type="module" src="/${js}#retry"></script></template>`,
+    ).files,
+  ).toEqual([]);
+  expect(measure(frame).files).toEqual([]);
+  expect(measure(frame + extra.map((f) => `<div data-src="/${f}"></div>`).join("")).files).toEqual(extra);
+  expect(measure(`${frame}<script src="/${js}"></script>`).files).toContain(js);
+  expect(measure(frame, "bags.html").files).toEqual([js, data]);
+});
+it.each(["js", "json"])("caps chart %s on its own", (ext) => {
+  const large = Array.from({ length: 20000 }, (_, i) => Math.sin(i)).join();
+  const js = "assets/weight-chart-12345678.js",
+    data = "assets/weight-chart-12345678.json";
+  const dir = join(site({ [js]: ext === "js" ? large : "", [data]: ext === "json" ? large : "[]" }), SITE);
+  expect(
+    pageScripts(
+      dir,
+      "backpacks.html",
+      `<div id="vplot" data-src="/${js}" data-json="/${data}"></div>`,
+      "before-widget-opens",
+    ).problems,
+  ).toEqual([expect.stringContaining(`${ext} exceeds`)]);
 });

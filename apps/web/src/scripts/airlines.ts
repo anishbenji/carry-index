@@ -1,8 +1,9 @@
-type Test = [number, number, string | number, string | number];
-type Pair = [string, string];
-type Piece = [Test[] | 0 | 4 | 5 | 6, string, number | "inf", number, Pair | 0, Pair | 0, Pair | 0];
-type Row = [string, string, string | null, string[], Piece, Piece];
-type Bag = [number[], number, string, string];
+import type { Rules } from "./fit.ts";
+export type Test = [number, number, string | number, string | number];
+export type Pair = [string, string];
+export type Piece = [Test[] | 0 | 4 | 5, string, number | "inf", number, Pair | 0, Pair | 0];
+export type Row = [string, string, string | null, string[], Piece, Piece];
+export type Bag = [number[], number, string, string];
 export function compare(rule: Piece[0], cm: number[]) {
   let rank = 3,
     gap = -Infinity,
@@ -28,7 +29,7 @@ export function compare(rule: Piece[0], cm: number[]) {
 }
 export default function airlines(
   panel: HTMLElement,
-  { rows, bags, help }: { rows: Row[]; bags: Record<string, Bag[]>; help: string },
+  { rows, bags, help }: Rules,
   slug: string,
   version: () => number,
   add: typeof import("./fit.ts").add,
@@ -125,12 +126,10 @@ export default function airlines(
     const j = document.documentElement.dataset.units ? 1 : 0,
       suffix = j ? " in" : " cm",
       counts = [0, 1, 2, 3].map(() => [0, 0, 0, 0]);
-    function result([rule, words, w, strict, prior, limits, weights]: Piece, k: number) {
+    function result([rule, words, w, strict, limits, weights]: Piece, k: number) {
       const { rank, gap, side, pair } = compare(rule, cm);
       const label =
-        rank === 3
-          ? ["No published size", "No personal item", "Being checked"][Number(rule) - 4]
-          : ["Fits", "Close", "No"][rank];
+        rank === 3 ? ["No published size", "No personal item"][Number(rule) - 4] : ["Fits", "Close", "No"][rank];
       const pct = typeof w === "number" && w ? g / (10 * w) : 0,
         h = !w ? 3 : pct < 15 ? 0 : pct <= 25 ? 1 : 2;
       (counts[k] as number[])[rank] = ((counts[k] as number[])[rank] as number) + 1;
@@ -156,7 +155,7 @@ export default function airlines(
           add(box, "span", (limits as Pair)[j]);
           if (j) add(box, "span", `≈${(v / 254).toFixed(1)} vs ${pair[3]} in · ${v / 100} vs ${pair[2]} cm`);
         } else if (words) add(box, "strong", words);
-        if (rule !== 5 && rule !== 6)
+        if (rule !== 5)
           add(
             box,
             "b",
@@ -168,7 +167,6 @@ export default function airlines(
             `c${h}`,
           );
         if (weights) add(box, "span", weights[j]);
-        if (prior) add(box, "div", prior[j], "prior");
       };
     }
     matches = rows

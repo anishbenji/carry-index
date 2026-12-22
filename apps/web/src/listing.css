@@ -1,5 +1,5 @@
 /* Custom properties: --ht side drawing height, --foot body base above the image's foot, --lead pair shift, --hang back
-   hang, --vs view shift, --va view aspect, --drop rule drop, --z drawing zoom, --show backpack drawing display, --mz minimum drawing
+   hang, --fh front hang room, --vs view shift, --va view aspect, --drop rule drop, --z drawing zoom, --show backpack drawing display, --mz minimum drawing
    zoom, --pair drawing pair width, --ig drawing iso gap, --r rule, --fa front aspect, --fs front shift, --sa side
    aspect, --ss side shift, --ba back aspect, --bs back shift, --ia iso aspect, --is iso shift, --dim ink soft, --l
    line, --in ink, --s sheet, --a signal, --ed edge, --t signal text, --f line faint, --u packable, --np nav link
@@ -16,53 +16,80 @@
 /* Bold row headers in a table body: fabric-note tables render `tbody th[scope="row"]` at normal weight (while
    `th[scope="rowgroup"]` stays bold), whereas the listing's comparison table (here) and the bag pages' versions table
    (in `bag.css`) set explicit `font-weight: 700`, scoped to their wrappers' classes so the build's guard sees them. */
-.table-scroll tbody th {
-  font-weight: 700;
+@supports (--comparison: 1) {
+  .table-scroll tbody th {
+    font-weight: 700;
+  }
 }
-/* The tokens only the listing uses: the fabric band, the packable class, and the
+@supports (--catalogue: 1) {
+  /* The tokens only the listing uses: the fabric band, the packable class, and the
    chart's grams-per-litre line colours, v29's ramp from red (heavy for the volume) to teal (light). Light
    rays are drawn at full opacity, and 40 g/L is a shade darker than v29's, so every ray reaches 3:1 against the
    sheet; dark rays reach it at 0.8. */
-:root {
-  --ro: 1;
-  --fabric: #12161c;
-  --u: rgb(112, 83, 166);
-}
-.chart .r65 {
-  --y: var(--r65, rgb(150, 36, 52));
-}
-.chart .r60 {
-  --y: var(--r60, rgb(178, 58, 40));
-}
-.chart .r55 {
-  --y: var(--r55, rgb(188, 80, 48));
-}
-.chart .r50 {
-  --y: var(--r50, rgb(196, 108, 55));
-}
-.chart .r45 {
-  --y: var(--r45, rgb(193, 133, 60));
-}
-.chart .r40 {
-  --y: var(--r40, rgb(164, 142, 59));
-}
-.chart .r35 {
-  --y: var(--r35, rgb(124, 156, 77));
-}
-.chart .r30 {
-  --y: var(--r30, rgb(92, 148, 90));
-}
-.chart .r25 {
-  --y: var(--r25, rgb(63, 143, 99));
-}
-.chart .r20 {
-  --y: var(--r20, rgb(46, 138, 112));
-}
-.chart .r15 {
-  --y: var(--r15, rgb(27, 131, 120));
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
+  :root {
+    --ro: 1;
+    --fabric: #12161c;
+    --u: rgb(112, 83, 166);
+  }
+  .chart .r65 {
+    --y: var(--r65, rgb(150, 36, 52));
+  }
+  .chart .r60 {
+    --y: var(--r60, rgb(178, 58, 40));
+  }
+  .chart .r55 {
+    --y: var(--r55, rgb(188, 80, 48));
+  }
+  .chart .r50 {
+    --y: var(--r50, rgb(196, 108, 55));
+  }
+  .chart .r45 {
+    --y: var(--r45, rgb(193, 133, 60));
+  }
+  .chart .r40 {
+    --y: var(--r40, rgb(164, 142, 59));
+  }
+  .chart .r35 {
+    --y: var(--r35, rgb(124, 156, 77));
+  }
+  .chart .r30 {
+    --y: var(--r30, rgb(92, 148, 90));
+  }
+  .chart .r25 {
+    --y: var(--r25, rgb(63, 143, 99));
+  }
+  .chart .r20 {
+    --y: var(--r20, rgb(46, 138, 112));
+  }
+  .chart .r15 {
+    --y: var(--r15, rgb(27, 131, 120));
+  }
+  /* An imperial line past the listed ones takes the colour at that end of the imperial lines (`Slot.className`). */
+  :root[data-units="imperial"] .chart .i60 {
+    --y: var(--r60, rgb(178, 58, 40));
+  }
+  :root[data-units="imperial"] .chart .i20 {
+    --y: var(--r20, rgb(46, 138, 112));
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --ro: 0.8;
+      --r65: rgb(230, 102, 128);
+      --r60: rgb(232, 112, 92);
+      --r55: rgb(236, 129, 96);
+      --r50: rgb(238, 148, 102);
+      --r45: rgb(232, 168, 99);
+      --r40: rgb(217, 188, 99);
+      --r35: rgb(169, 198, 111);
+      --r30: rgb(134, 194, 127);
+      --r25: rgb(103, 188, 140);
+      --r20: rgb(82, 183, 154);
+      --r15: rgb(69, 176, 164);
+      --fabric: #070a0e;
+      --u: rgb(179, 154, 230);
+    }
+  }
+  :root[data-theme="dark"] {
     --ro: 0.8;
     --r65: rgb(230, 102, 128);
     --r60: rgb(232, 112, 92);
@@ -79,356 +106,350 @@
     --u: rgb(179, 154, 230);
   }
 }
-:root[data-theme="dark"] {
-  --ro: 0.8;
-  --r65: rgb(230, 102, 128);
-  --r60: rgb(232, 112, 92);
-  --r55: rgb(236, 129, 96);
-  --r50: rgb(238, 148, 102);
-  --r45: rgb(232, 168, 99);
-  --r40: rgb(217, 188, 99);
-  --r35: rgb(169, 198, 111);
-  --r30: rgb(134, 194, 127);
-  --r25: rgb(103, 188, 140);
-  --r20: rgb(82, 183, 154);
-  --r15: rgb(69, 176, 164);
-  --fabric: #070a0e;
-  --u: rgb(179, 154, 230);
-}
 
 [data-model][hidden],
 tbody tr[hidden] {
   display: none;
 }
 
-/* The hero: counts and jump links. */
-.hero-facts {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.625rem;
-  margin-top: 1.5rem;
-}
-.chip {
-  border: 1px solid var(--ed);
-  padding: 0.3125rem 0.6875rem;
-  font-size: 0.78125rem;
-  font-weight: 600;
-  background: var(--s);
-}
-.jump ul {
-  list-style: none;
-  padding: 0;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 1rem;
-  margin-top: 1.5rem;
-  font-size: 0.8125rem;
-}
-.jump .jump-sections {
-  font-weight: 700;
-}
-.jump ul + ul {
-  margin-top: 0.5rem;
-}
-/* Stacked link lists: each link at least 24 px high (WCAG 2.2 target size). */
-.jump a {
-  display: inline-block;
-  padding: 0.25rem 0;
-  color: var(--dim);
-}
+@supports (--catalogue: 1) {
+  /* The hero: counts and jump links. */
+  .hero-facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.625rem;
+    margin-top: 1.5rem;
+  }
+  .chip {
+    border: 1px solid var(--ed);
+    padding: 0.3125rem 0.6875rem;
+    font-size: 0.78125rem;
+    font-weight: 600;
+    background: var(--s);
+  }
+  .jump ul {
+    list-style: none;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1rem;
+    margin-top: 1.5rem;
+    font-size: 0.8125rem;
+  }
+  .jump .jump-sections {
+    font-weight: 700;
+  }
+  .jump ul + ul {
+    margin-top: 0.5rem;
+  }
+  /* Stacked link lists: each link at least 24 px high (WCAG 2.2 target size). */
+  .jump a {
+    display: inline-block;
+    padding: 0.25rem 0;
+    color: var(--dim);
+  }
 
-/* The fabric families: a dark band across the sheet. */
-.fabric-strip {
-  background: var(--fabric);
-  color: #e8edf2;
-  margin: 0 -1.25rem;
-  padding: 2.75rem 1.25rem;
-  border-top: none;
-}
-.fabric-strip .kicker,
-.fab-card .used {
-  color: #ff7a47;
-}
-.fabric-strip h2,
-.fab-card h3,
-:where(.fabric-strip) .lede a {
-  color: #fff;
-}
-.fabric-strip .lede,
-.fab-card p {
-  color: #aebbc9;
-}
-.fabric-grid {
-  display: grid;
-  gap: 1.25rem;
-  margin-top: 1.75rem;
-}
-.fab-card {
-  border: 1px solid #2c3542;
-  padding: 1.25rem 1.375rem 1.375rem;
-  background: #171c24;
-}
-.fab-card h3 {
-  font-stretch: 112%;
-  font-size: 1.125rem;
-  font-weight: 800;
-  line-height: 1.2;
-  margin-bottom: 0.5rem;
-}
-.fab-card p {
-  font-size: 0.875rem;
-}
-.fab-link {
-  text-decoration-color: #ff7a47;
-}
-.fab-card .used {
-  margin-top: 0.875rem;
-  font-size: 0.8125rem;
-}
+  /* The fabric families: a dark band across the sheet. */
+  .fabric-strip {
+    background: var(--fabric);
+    color: #e8edf2;
+    margin: 0 -1.25rem;
+    padding: 2.75rem 1.25rem;
+    border-top: none;
+  }
+  .fabric-strip .kicker,
+  .fab-card .used {
+    color: #ff7a47;
+  }
+  .fabric-strip h2,
+  .fab-card h3,
+  :where(.fabric-strip) .lede a {
+    color: #fff;
+  }
+  .fabric-strip .lede,
+  .fab-card p {
+    color: #aebbc9;
+  }
+  .fabric-grid {
+    display: grid;
+    gap: 1.25rem;
+    margin-top: 1.75rem;
+  }
+  .fab-card {
+    border: 1px solid #2c3542;
+    padding: 1.25rem 1.375rem 1.375rem;
+    background: #171c24;
+  }
+  .fab-card h3 {
+    font-stretch: 112%;
+    font-size: 1.125rem;
+    font-weight: 800;
+    line-height: 1.2;
+    margin-bottom: 0.5rem;
+  }
+  .fab-card p {
+    font-size: 0.875rem;
+  }
+  .fab-link {
+    text-decoration-color: #ff7a47;
+  }
+  .fab-card .used {
+    margin-top: 0.875rem;
+    font-size: 0.8125rem;
+  }
 
-/* The chart. */
-.chart-wrap {
-  border: 1px solid var(--l);
-  padding: 0.625rem 0.375rem 0.25rem;
-  margin-top: 1.5rem;
-  overflow-x: auto;
-}
-/* A model name with no break points would otherwise set the table's width and scroll the whole page on a phone. */
-.chart-table th[scope="row"] {
-  overflow-wrap: anywhere;
-}
-.chart {
-  display: block;
-  width: 100%;
-  /* The viewBox's width (CHART_SIZE), so the chart's text is never drawn under its stated size: a narrower screen
+  /* The chart. 40rem keeps the imperial weight ranges to one line each; at 36rem the second wrapped. */
+  #mapH + .lede {
+    max-width: 40rem;
+  }
+  .chart-wrap {
+    border: 1px solid var(--l);
+    padding: 0.625rem 0.375rem 0.25rem;
+    margin-top: 1.5rem;
+    overflow-x: auto;
+  }
+  /* A model name with no break points would otherwise set the table's width and scroll the whole page on a phone. */
+  .chart-table th[scope="row"] {
+    overflow-wrap: anywhere;
+  }
+  .chart {
+    display: block;
+    width: 100%;
+    /* The viewBox's width (CHART_SIZE), so the chart's text is never drawn under its stated size: a narrower screen
      scrolls it. */
-  min-width: 860px;
-  height: auto;
-}
-.chart .grid {
-  fill: none;
-  stroke: var(--f);
-}
-/* The left and bottom axes; the top and right edges are the last grid lines. */
-.chart .ax {
-  stroke: var(--in);
-  stroke-width: 1.4;
-}
-.chart .ray {
-  stroke: var(--y);
-  stroke-width: 1.25;
-  stroke-dasharray: 6 5;
-  opacity: var(--ro);
-  /* Each line slot is drawn flat from the data origin and turned to its rate in the unit showing; the angles
+    min-width: 860px;
+    height: auto;
+  }
+  .chart .grid {
+    fill: none;
+    stroke: var(--f);
+  }
+  /* The left and bottom axes; the top and right edges are the last grid lines. */
+  .chart .ax {
+    stroke: var(--in);
+    stroke-width: 1.4;
+  }
+  .chart .ray {
+    stroke: var(--y);
+    stroke-width: 1.25;
+    stroke-dasharray: 6 5;
+    opacity: var(--ro);
+    /* Each line slot is drawn flat from the data origin and turned to its rate in the unit showing; the angles
      (`--a-m`, `--ai`) are written per slot by the build (`chartSlotCss` in src/chart.ts). An SVG element's
      transform origin is its own coordinate system's origin, which the line's group puts at the data origin. */
-  transform: rotate(var(--a-m));
-}
-:root[data-units="imperial"] .chart .ray {
-  transform: rotate(var(--ai));
-}
-/* A slot with no line in the unit showing (metric has eleven, imperial nine) fades out where it sits. The fade runs on
+    transform: rotate(var(--a-m));
+  }
+  :root[data-units="imperial"] .chart .ray {
+    transform: rotate(var(--ai));
+  }
+  /* A slot with no line in the unit showing fades out where it sits. The fade runs on
    stroke-opacity so that `opacity` keeps only the theme's --ro and a theme switch does not animate it. */
-:root:not([data-units="imperial"]) .chart .no-m .ray,
-:root[data-units="imperial"] .chart .no-i .ray {
-  stroke-opacity: 0;
-}
-.chart text {
-  fill: var(--dim);
-  font-size: 12px;
-}
-/* The ray labels' fill is the one switch for their colour: v29 colours them by ray (fill: var(--y)), but six of
+  :root:not([data-units="imperial"]) .chart .no-m .ray,
+  :root[data-units="imperial"] .chart .no-i .ray {
+    stroke-opacity: 0;
+  }
+  .chart text {
+    fill: var(--dim);
+    font-size: 12px;
+  }
+  /* The ray labels' fill is the one switch for their colour: v29 colours them by ray (fill: var(--y)), but six of
    the light ramp's colours fall under 4.5:1 against the page, so they keep the readable text colour for now. */
-.chart .ray-l {
-  fill: var(--dim);
-  font-size: 11px;
-  font-weight: 600;
-}
-.chart .leader {
-  stroke: var(--dim);
-  stroke-width: 1;
-}
-.chart .vbar {
-  fill: var(--a);
-  /* The filter fades the whole mark, including this faint fill. */
-  fill-opacity: 0.16;
-}
-/* Model labels carry a halo in the sheet's colour, painted under the ink, so a ray crossing a label keeps clear of
+  .chart .ray-l {
+    fill: var(--dim);
+    font-size: 11px;
+    font-weight: 600;
+  }
+  .chart .leader {
+    stroke: var(--dim);
+    stroke-width: 1;
+  }
+  .chart .vbar {
+    fill: var(--a);
+    /* The filter fades the whole mark, including this faint fill. */
+    fill-opacity: 0.16;
+  }
+  /* Model labels carry a halo in the sheet's colour, painted under the ink, so a ray crossing a label keeps clear of
    its letters (v29). */
-.chart .lbl {
-  fill: var(--in);
-  font-size: 13px;
-  font-weight: 700;
-  stroke: var(--s);
-  stroke-width: 3.5;
-  stroke-linejoin: round;
-  paint-order: stroke;
-}
-.chart .dot {
-  fill: var(--a);
-  stroke: var(--s);
-  stroke-width: 2;
-}
-.chart .dot-2 {
-  opacity: 0.85;
-}
-/* Build classes by colour and shape, so colour is never the only signal (WCAG 1.4.1): structured an ink dot, ultralight
+  .chart .lbl {
+    fill: var(--in);
+    font-size: 13px;
+    font-weight: 700;
+    stroke: var(--s);
+    stroke-width: 3.5;
+    stroke-linejoin: round;
+    paint-order: stroke;
+  }
+  .chart .dot {
+    fill: var(--a);
+    stroke: var(--s);
+    stroke-width: 2;
+  }
+  .chart .dot-2 {
+    opacity: 0.85;
+  }
+  /* Build classes by colour and shape, so colour is never the only signal (WCAG 1.4.1): structured an ink dot, ultralight
    a signal-coloured square, packable a purple ring (purple only for packable). Each keeps 3:1 against the sheet. */
-.chart .c-structured {
-  fill: var(--in);
-}
-.chart .c-packable {
-  fill: var(--s);
-  stroke: var(--u);
-  stroke-width: 3;
-}
-/* The range bars take their model's class colour too, as a fill (ultralight keeps the signal colour above). */
-.chart .vbar.c-structured {
-  fill: var(--in);
-}
-.chart .vbar.c-packable {
-  fill: var(--u);
-  stroke: none;
-}
-.legend {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.25rem 1.25rem;
-  margin-top: 0.75rem;
-  font-size: 0.8125rem;
-  color: var(--dim);
-}
-.lg::before {
-  content: "";
-  display: inline-block;
-  width: 0.6875rem;
-  height: 0.6875rem;
-  margin-right: 0.4375rem;
-  vertical-align: -0.05rem;
-  border-radius: 50%;
-  background: var(--a);
-}
-.lg.c-structured::before {
-  background: var(--in);
-}
-.lg.c-ultralight::before {
-  border-radius: 0;
-}
-.lg.c-packable::before {
-  background: none;
-  border: 3px solid var(--u);
-}
+  .chart .c-structured {
+    fill: var(--in);
+  }
+  .chart .c-packable {
+    fill: var(--s);
+    stroke: var(--u);
+    stroke-width: 3;
+  }
+  /* The range bars take their model's class colour too, as a fill (ultralight keeps the signal colour above). */
+  .chart .vbar.c-structured {
+    fill: var(--in);
+  }
+  .chart .vbar.c-packable {
+    fill: var(--u);
+    stroke: none;
+  }
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.25rem;
+    margin-top: 0.75rem;
+    font-size: 0.8125rem;
+    color: var(--dim);
+  }
+  .lg::before {
+    content: "";
+    display: inline-block;
+    width: 0.6875rem;
+    height: 0.6875rem;
+    margin-right: 0.4375rem;
+    vertical-align: -0.05rem;
+    border-radius: 50%;
+    background: var(--a);
+  }
+  .lg.c-structured::before {
+    background: var(--in);
+  }
+  .lg.c-ultralight::before {
+    border-radius: 0;
+  }
+  .lg.c-packable::before {
+    background: none;
+    border: 3px solid var(--u);
+  }
 
-/* The sort and filter bar: a ruled row of labelled fields, the class chips and the result count. */
-.listing-controls {
-  gap: 0.75rem 1.5rem;
-  margin: 1.5rem 0 0;
-  padding: 0.75rem 0;
-  border-block: 1px solid var(--l);
+  /* The sort and filter bar: a ruled row of labelled fields, the class chips and the result count. */
+  .listing-controls {
+    gap: 0.75rem 1.5rem;
+    margin: 1.5rem 0 0;
+    padding: 0.75rem 0;
+    border-block: 1px solid var(--l);
+  }
+  .control-field {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    max-width: 100%;
+  }
+  .control-field label {
+    font-size: 0.6875rem;
+    font-weight: 700;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--dim);
+  }
 }
-.control-field {
-  display: inline-flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem;
-  max-width: 100%;
-}
-.control-field label {
-  font-size: 0.6875rem;
-  font-weight: 700;
-  letter-spacing: 0.09em;
-  text-transform: uppercase;
-  color: var(--dim);
-}
-.cv.deciding-grams {
-  letter-spacing: 0;
-  text-transform: none;
+@supports (--comparison: 1) {
+  .cv.deciding-grams {
+    letter-spacing: 0;
+    text-transform: none;
+  }
 }
 /* Sections: the page's own, not the scroll boxes nested in them. */
 main > section {
   padding: 2.75rem 0;
   border-top: 1px solid var(--l);
 }
-.control-field select,
-.volume-fields input {
-  max-width: 100%;
-  min-height: 2rem;
-  padding: 0.1875rem 0.5rem;
-  font: inherit;
-  font-size: 0.8125rem;
-  font-weight: 600;
-  color: var(--in);
-  background: var(--s);
-  border: 1px solid var(--ed);
-  border-radius: 0;
-  cursor: pointer;
-}
-/* The directory (`/bags`): its filters, the count and the rows. The two buttons share one place, so swapping them moves
-   nothing. */
-.facet-bar {
-  display: grid;
-  justify-items: start;
-}
-.facet-bar > * {
-  grid-area: 1 / 1;
-}
-.facet-bar .off {
-  visibility: hidden;
-}
-.facets {
-  display: grid;
-  gap: 1rem;
-  flex: 1 0 100%;
-}
-:is(.facets, .dir-count, .jump) [hidden],
-.facets[hidden] {
-  display: none;
-}
-/* A shared Type can hide a whole row of jump links after the browser has reached the chart.
-   Keep that space at the end so the list above the chart does not shift as the cards disappear. */
-:where(.bhero:has(+ .bpacks [data-types])) .jump [hidden] {
-  display: block;
-  visibility: hidden;
-  order: 1;
-}
-.volume-fields {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem 1rem;
-  flex: 1 0 100%;
-  margin-bottom: 0.5rem;
-}
-.volume-fields input {
-  width: 5rem;
-  font-size: 1rem;
-  cursor: text;
-}
-.facets :is(select, input) {
-  height: 2rem;
-}
-@media (max-width: 699.98px) {
-  .facets :is(select, input) {
-    height: 2.75rem;
+@supports (--catalogue: 1) {
+  .control-field select,
+  .volume-fields input {
+    max-width: 100%;
+    min-height: 2rem;
+    padding: 0.1875rem 0.5rem;
+    font: inherit;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--in);
+    background: var(--s);
+    border: 1px solid var(--ed);
+    border-radius: 0;
+    cursor: pointer;
   }
-}
-#volume-error {
-  flex: 1 0 100%;
-  min-height: 1.55em;
-  margin: 0 0 0.5rem;
-  font-size: 0.8125rem;
-}
-.facets legend {
-  margin-bottom: 0.375rem;
-  padding: 0;
-  font-size: 0.8125rem;
-  font-weight: 700;
-}
-.dir-count {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 1rem;
-  margin-top: 1.25rem;
-  color: var(--dim);
+  /* The directory (`/bags`): its filters, the count and the rows. The two buttons share one place, so swapping them moves
+   nothing. */
+  .facet-bar {
+    display: grid;
+    justify-items: start;
+  }
+  .facet-bar > * {
+    grid-area: 1 / 1;
+  }
+  .facet-bar .off {
+    visibility: hidden;
+  }
+  .facets {
+    display: grid;
+    gap: 1rem;
+    flex: 1 0 100%;
+  }
+  :is(.facets, .dir-count, .jump) [hidden],
+  .facets[hidden] {
+    display: none;
+  }
+  @supports (--other-lists: 1) {
+    /* A shared Type can hide jump links after the browser has reached the chart. Each keeps its own space: moved to the
+       end, it would re-wrap the links after it, and a new row would push the chart down. */
+    :where(.bhero:has(+ .bpacks [data-types])) .jump [hidden] {
+      display: block;
+      visibility: hidden;
+    }
+  }
+  .volume-fields {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1rem;
+    flex: 1 0 100%;
+    margin-bottom: 0.5rem;
+  }
+  .volume-fields input {
+    width: 5rem;
+    font-size: 1rem;
+    cursor: text;
+  }
+  .facets :is(select, input) {
+    height: 2rem;
+  }
+  @media (max-width: 699.98px) {
+    .facets :is(select, input) {
+      height: 2.75rem;
+    }
+  }
+  #volume-error {
+    flex: 1 0 100%;
+    min-height: 1.55em;
+    margin: 0 0 0.5rem;
+    font-size: 0.8125rem;
+  }
+  .facets legend {
+    margin-bottom: 0.375rem;
+    padding: 0;
+    font-size: 0.8125rem;
+    font-weight: 700;
+  }
+  .dir-count {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1rem;
+    margin-top: 1.25rem;
+    color: var(--dim);
+  }
 }
 @supports (--dir: 1) {
   .dir ul {
@@ -465,296 +486,317 @@ main > section {
     padding: 0.125rem 0;
   }
 }
-/* A sort button and its plain-text twin take the same room, so revealing the button moves nothing. */
-.sort-btn,
-.sort-txt {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.25rem;
-  min-height: 2rem;
-  padding: 0.125rem 0;
-  font-weight: 700;
-}
-.sort-btn {
-  font: inherit;
-  letter-spacing: inherit;
-  text-transform: inherit;
-  font-weight: 700;
-  color: inherit;
-  background: transparent;
-  border: 0;
-  cursor: pointer;
-}
-.sort-btn:hover {
-  color: var(--in);
-}
-/* The sort buttons are in the HTML, hidden: the controls script reveals them, and the header's plain text shows until
+@supports (--comparison: 1) {
+  /* A sort button and its plain-text twin take the same room, so revealing the button moves nothing. */
+  .sort-btn,
+  .sort-txt {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    min-height: 2rem;
+    padding: 0.125rem 0;
+    font-weight: 700;
+  }
+  .sort-btn {
+    font: inherit;
+    letter-spacing: inherit;
+    text-transform: inherit;
+    font-weight: 700;
+    color: inherit;
+    background: transparent;
+    border: 0;
+    cursor: pointer;
+  }
+  .sort-btn:hover {
+    color: var(--in);
+  }
+  /* The sort buttons are in the HTML, hidden: the controls script reveals them, and the header's plain text shows until
    then, without scripts, and when the island failed to load (the controls script hides them again). */
-.sort-btn[hidden],
-.sort-btn:not([hidden]) + .sort-txt {
-  display: none;
-}
-th[aria-sort="ascending"] .sort-ind::after {
-  content: "▲";
-  font-size: 0.75em;
-}
-th[aria-sort="descending"] .sort-ind::after {
-  content: "▼";
-  font-size: 0.75em;
-}
-
-/* Spec-sheet cards. */
-.cards {
-  display: grid;
-  gap: 1.5rem;
-  margin-top: 1.5rem;
-  padding: 0;
-  list-style: none;
-}
-.cards > .card {
-  min-width: 0;
-}
-/* Start the first card alongside the deferred controls request, after the initial paint. */
-:root[data-drawings] [data-facet-list] > .card:first-child {
-  --show: block;
-}
-.card-link {
-  text-decoration: none;
-}
-.card-link:hover {
-  text-decoration: underline;
-}
-/* Listing-only links under short cards: each link at least 24 px high (WCAG 2.5.8). */
-.rest {
-  margin-top: 0.375rem;
-  padding-left: 1.125rem;
-  font-size: 0.8125rem;
-}
-.rest a,
-.more a {
-  display: inline-block;
-  padding: 0.25rem 0;
-  color: var(--t);
-}
-.more {
-  margin-top: 1rem;
-  font-size: 0.8125rem;
-  color: var(--dim);
-}
-/* The comparison table: a framed, banded sheet whose model column stays put. */
-.table-scroll {
-  position: relative;
-  overflow-x: auto;
-  margin-top: 1.25rem;
-  border: 1.5px solid var(--ed);
-}
-.table-scroll table {
-  min-width: 960px;
-}
-.table-scroll :is(th, td) {
-  padding-inline: 0.625rem;
-}
-.table-scroll tr:last-child > * {
-  border-bottom: 0;
-}
-/* The head has one row, so only body rows are even. */
-.table-scroll tr:nth-child(even) > * {
-  background: var(--pp);
-}
-/* Figures are set right, so their headings are too. */
-.table-scroll th.num {
-  text-align: right;
-}
-/* A price range breaks after its dash ("$289.99 –" over "$319.99"): on one line, the ranges leave the table too
-   little room at desktop width once a wider fallback font is in use. */
-.table-scroll td.price-cell {
-  white-space: normal;
-}
-.sticky {
-  position: sticky;
-  left: 0;
-  background: var(--s);
-  border-right: 1px solid var(--l);
-  min-width: 10rem;
-  max-width: 15rem;
-}
-.sticky a {
-  color: var(--t);
-  text-decoration: none;
-}
-.sticky a:hover {
-  text-decoration: underline;
-}
-.version-count,
-.priced {
-  display: block;
-}
-.version-count {
-  color: var(--dim);
-  font-weight: 400;
-}
-.best {
-  color: var(--g);
-  font-weight: 800;
-}
-.worst {
-  color: var(--b);
-  font-weight: 800;
-}
-.mk {
-  margin-right: 0.3em;
-  font-size: 0.75em;
-}
-.vh {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
-/* About and references. */
-.about {
-  font-size: 0.8125rem;
-  color: var(--dim);
-}
-.about-h {
-  font-size: 0.75rem;
-  font-weight: 800;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--in);
-  margin-bottom: 0.625rem;
-}
-.about-p {
-  max-width: 44rem;
-}
-/* Two 24rem columns fit after the column gap, the sheet's padding and its border. */
-@media (min-width: calc(56.5rem + 2px)) {
-  #about ul.refs {
-    columns: 2;
-  }
-}
-.about-p + .about-p {
-  margin-top: 0.625rem;
-}
-/* The build sets the columns and marks the cards that end the grid (fabric-grid.ts), so no card moves while the rest of
-   the HTML arrives. Text in a card that takes a wider share is held to a readable measure. */
-@media (min-width: 520px) {
-  .fabric-grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
-  .fab-alone2 {
-    grid-column: 1 / -1;
-  }
-  .fab-card p {
-    max-width: 65ch;
-  }
-}
-/* The comparison table on a phone: a narrow model column, tighter cells, so the weight shows beside it, and a box no
-   taller than the screen that scrolls both ways under a header row that stays put. Screen only: print gets the whole
-   table. */
-@media screen and (max-width: 699.98px) {
-  .table-scroll {
-    max-height: max(75svh, 14rem);
-    overflow: auto;
-    content-visibility: auto;
-    contain-intrinsic-block-size: auto 673px;
-  }
-  /* A link focused by keyboard scrolls clear of the held header row (WCAG 2.4.11). The margin sits on the link, not as
-     scroll padding on the box, which WebKit before Safari 27 ignores when it scrolls focus into view. */
-  .table-scroll tbody a {
-    scroll-margin-top: 3.5rem;
-  }
-  .table-scroll table {
-    min-width: 44rem;
-  }
-  .table-scroll :is(th, td) {
-    padding-inline: 0.375rem;
-    overflow-wrap: normal;
-  }
-  .table-scroll .sticky {
-    width: 6rem;
-    min-width: 0;
-  }
-  /* Auto layout respects each word and measurement's intrinsic width. Keep the first figures compact so
-     Weight fits beside Model, Fabric and Volume, and leave the remaining width for the later columns. */
-  .table-scroll th:where([data-sort-key="fabric"], [data-sort-key="capacity"], [data-sort-key="weight"]) {
-    width: 1px;
-  }
-  .table-scroll th[data-sort-key="opening"] {
-    width: 14rem;
-  }
-  /* A weight's note ("converted", "(520 g each)") goes under its figure and in plain letters: beside it, or in
-     spaced capitals, one note pushes the Weight column off a narrow phone. */
-  .table-scroll td .cv {
-    display: block;
-    letter-spacing: 0;
-    text-transform: none;
-    white-space: normal;
-  }
-  .table-scroll thead th {
-    position: sticky;
-    top: 0;
-    z-index: 1;
-    background: var(--s);
-    letter-spacing: 0.02em;
-    /* A collapsed border stays behind when its cell sticks; a shadow comes with it. */
-    box-shadow: 0 1.5px var(--ed);
-  }
-  .table-scroll thead .sticky {
-    z-index: 2;
-  }
-}
-@media screen and (max-width: 399.98px) {
-  .table-scroll table {
-    min-width: 46rem;
-    font-size: 0.78125rem;
-  }
-  .table-scroll :is(th, td) {
-    padding-inline: 0.25rem;
-  }
-  .table-scroll .sticky {
-    width: 4.5rem;
-  }
-  .table-scroll th[data-sort-key="opening"] {
-    width: 10rem;
-  }
-  .table-scroll thead th {
-    font-size: 0.625rem;
-    letter-spacing: 0;
-  }
-}
-
-/* A range ("1 390–1 440 g", the widest weight) may part after its dash in the phone layout, where a wide fallback font
-   needs the room to keep Weight in view before Archivo arrives; the table parts it only when it does not fit whole. */
-@media screen and (min-width: 700px) {
-  .table-scroll wbr {
+  .sort-btn[hidden],
+  .sort-btn:not([hidden]) + .sort-txt {
     display: none;
   }
-}
-/* With a wide fallback font, Model, Fabric, Volume and Weight sit at their longest words by 340 px. */
-@media screen and (max-width: 359.98px) {
-  .table-scroll :is(th, td) {
-    padding-inline: 0.1875rem;
+  th[aria-sort="ascending"] .sort-ind::after {
+    content: "▲";
+    font-size: 0.75em;
+  }
+  th[aria-sort="descending"] .sort-ind::after {
+    content: "▼";
+    font-size: 0.75em;
   }
 }
-@media screen and (max-width: 339.98px) {
-  /* Wider fallback glyphs need room through Weight even before Archivo is available. The Fabric column takes its
-     longest word, a maker's capitals ("MANDARIN") included. */
+@supports (--catalogue: 1) {
+  /* Spec-sheet cards. */
+  .cards {
+    display: grid;
+    gap: 1.5rem;
+    margin-top: 1.5rem;
+    padding: 0;
+    list-style: none;
+  }
+  .cards > .card {
+    min-width: 0;
+  }
+  /* Start the first card alongside the deferred controls request, after the initial paint. */
+  :root[data-drawings] [data-facet-list] > .card:first-child {
+    --show: block;
+  }
+  .card-link {
+    text-decoration: none;
+  }
+  .card-link:hover {
+    text-decoration: underline;
+  }
+  /* Listing-only links under short cards: each link at least 24 px high (WCAG 2.5.8). */
+  .rest {
+    margin-top: 0.375rem;
+    padding-left: 1.125rem;
+    font-size: 0.8125rem;
+  }
+  .rest a,
+  .more a {
+    display: inline-block;
+    padding: 0.25rem 0;
+    color: var(--t);
+  }
+  .more {
+    margin-top: 1rem;
+    font-size: 0.8125rem;
+    color: var(--dim);
+  }
+}
+@supports (--comparison: 1) {
+  /* The comparison table: a framed, banded sheet whose model column stays put. */
+  .table-scroll {
+    position: relative;
+    overflow-x: auto;
+    margin-top: 1.25rem;
+    border: 1.5px solid var(--ed);
+  }
+  /* Set widths, so no sort, filter, version or late row moves a column. Each is sized for its longest figure or word;
+     Fabric, the longest text, takes the rest. */
   .table-scroll table {
-    font-size: 0.75rem;
+    table-layout: fixed;
+    min-width: 66rem;
+  }
+  .table-scroll th:is(:nth-child(3), :nth-child(8), :nth-child(9)) {
+    width: 7.7em;
+  }
+  .table-scroll th:is(:nth-child(5), :nth-child(6), :nth-child(7)) {
+    width: 9.4em;
+  }
+  .table-scroll th:is(:nth-child(4), :nth-child(10)) {
+    width: 11em;
   }
   .table-scroll :is(th, td) {
-    padding-inline: 0.0625rem;
+    padding-inline: 0.5rem;
   }
-  .table-scroll .sticky {
-    width: 4rem;
+  .table-scroll tr:last-child > * {
+    border-bottom: 0;
+  }
+  /* The head has one row, so only body rows are even. */
+  .table-scroll tr:nth-child(even) > * {
+    background: var(--pp);
+  }
+  /* Figures are set right, so their headings are too. */
+  .table-scroll th.num {
+    text-align: right;
+  }
+  /* A range breaks after its dash ("$289.99 –" over "$319.99") rather than run into the next column. */
+  .table-scroll td.num {
+    white-space: normal;
+  }
+  /* A line can break after the slash in "g/L". */
+  .table-scroll td:nth-child(5) .figure {
+    white-space: nowrap;
+  }
+  .sticky {
+    position: sticky;
+    left: 0;
+    background: var(--s);
+    border-right: 1px solid var(--l);
+    width: 8rem;
+  }
+  .sticky a {
+    color: var(--t);
+    text-decoration: none;
+  }
+  .sticky a:hover {
+    text-decoration: underline;
+  }
+  .version-count,
+  .deciding-grams,
+  .priced {
+    display: block;
+  }
+  .version-count {
+    color: var(--dim);
+    font-weight: 400;
+  }
+  .best {
+    color: var(--g);
+    font-weight: 800;
+  }
+  .worst {
+    color: var(--b);
+    font-weight: 800;
+  }
+  .mk {
+    margin-right: 0.3em;
+    font-size: 0.75em;
+  }
+  .vh {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+@supports (--catalogue: 1) {
+  /* About and references. */
+  .about {
+    font-size: 0.8125rem;
+    color: var(--dim);
+  }
+  .about-h {
+    font-size: 0.75rem;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--in);
+    margin-bottom: 0.625rem;
+  }
+  .about-p {
+    max-width: 44rem;
+  }
+  /* Two 24rem columns fit after the column gap, the sheet's padding and its border. */
+  @media (min-width: calc(56.5rem + 2px)) {
+    #about ul.refs {
+      columns: 2;
+    }
+  }
+  .about-p + .about-p {
+    margin-top: 0.625rem;
+  }
+  /* The build sets the columns and marks the cards that end the grid (fabric-grid.ts), so no card moves while the rest of
+   the HTML arrives. Text in a card that takes a wider share is held to a readable measure. */
+  @media (min-width: 520px) {
+    .fabric-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    .fab-alone2 {
+      grid-column: 1 / -1;
+    }
+    .fab-card p {
+      max-width: 65ch;
+    }
+  }
+}
+@supports (--comparison: 1) {
+  /* The comparison table on a phone: a narrow model column, tighter cells, so the weight shows beside it, and a box no
+   taller than the screen that scrolls both ways under a header row that stays put. Screen only: print gets the whole
+   table. */
+  @media screen and (max-width: 699.98px) {
+    .table-scroll {
+      max-height: max(75svh, 14rem);
+      overflow: auto;
+      content-visibility: auto;
+      contain-intrinsic-block-size: auto 673px;
+    }
+    /* A link focused by keyboard scrolls clear of the held header row (WCAG 2.4.11). The margin sits on the link, not as
+     scroll padding on the box, which WebKit before Safari 27 ignores when it scrolls focus into view. */
+    .table-scroll tbody a {
+      scroll-margin-top: 3.5rem;
+    }
+    .table-scroll table {
+      min-width: 0;
+    }
+    .table-scroll :is(th, td) {
+      padding-inline: 0.375rem;
+    }
+    .table-scroll .sticky {
+      width: 6.4rem;
+    }
+    /* A figure's note goes in plain letters: spaced capitals are wider than the column. */
+    .table-scroll .cv,
+    .table-scroll .unv {
+      letter-spacing: 0;
+      text-transform: none;
+    }
+    .table-scroll thead th {
+      position: sticky;
+      top: 0;
+      z-index: 1;
+      background: var(--s);
+      letter-spacing: 0.02em;
+      /* A collapsed border stays behind when its cell sticks; a shadow comes with it. */
+      box-shadow: 0 1.5px var(--ed);
+    }
+    .table-scroll thead .sticky {
+      z-index: 2;
+    }
+    /* Fabric takes what Model, Volume and Weight leave of the screen, less a sliver of the next column. */
+    .table-scroll th:nth-child(2) {
+      width: min(100vw - 19.2rem, 12rem);
+    }
+    .table-scroll th:nth-child(3) {
+      width: 6.5em;
+    }
+    .table-scroll th:nth-child(4) {
+      width: 7.2em;
+    }
+    .table-scroll th:nth-child(10) {
+      width: 16em;
+    }
+  }
+  @media screen and (max-width: 399.98px) {
+    .table-scroll table {
+      font-size: 0.78125rem;
+    }
+    .table-scroll :is(th, td) {
+      padding-inline: 0.25rem;
+    }
+    .table-scroll .sticky {
+      width: 5.7rem;
+    }
+    .table-scroll thead th {
+      font-size: 0.625rem;
+      letter-spacing: 0;
+    }
+    .table-scroll th:nth-child(2) {
+      width: calc(100vw - 17.5rem);
+    }
+    .table-scroll th:nth-child(3) {
+      width: 6em;
+    }
+  }
+  /* A wide fallback font needs the room for its longest words. */
+  @media screen and (max-width: 359.98px) {
+    .table-scroll table {
+      font-size: 0.75rem;
+    }
+    .table-scroll :is(th, td) {
+      padding-inline: 0.0625rem;
+    }
+    .table-scroll .sticky {
+      width: 5.2rem;
+    }
+    .table-scroll th:nth-child(2) {
+      width: max(4.4rem, 100vw - 17.5rem);
+    }
+    .table-scroll th:nth-child(3) {
+      width: 5.4em;
+    }
+    .table-scroll th:nth-child(4) {
+      width: 6.4em;
+    }
   }
 }
 
-/* Below the fold, cards and sections with reserved heights are laid out and painted as they near the viewport
+@supports (--catalogue: 1) {
+  /* Below the fold, cards and sections with reserved heights are laid out and painted as they near the viewport
    (site audit P-7). The comparison table is skipped only when its scroll box is capped on narrow screens. At wider
    widths, the natural height accounts for rows wrapping at different widths across fonts and platforms.
    Reserves use mean heights measured in Chromium with Archivo loaded. Cards include the pitch: at viewport widths
@@ -773,37 +815,37 @@ th[aria-sort="descending"] .sort-ind::after {
    (#52, LCP), but only the chart itself: the text around it is always laid out. Skipped, an SVG has no intrinsic size,
    so it keeps its drawn height by its viewBox's ratio, which the build writes for each chart (`chartSlotCss`): at
    every width its skipped and drawn heights are the same. */
-#packs .card,
-.chart {
-  content-visibility: auto;
-}
-#packs .card {
-  contain-intrinsic-block-size: auto 2043px;
-  overflow: hidden;
-}
-@media (min-width: 360px) {
-  #packs .card {
-    contain-intrinsic-block-size: auto 1947px;
+  #packs .card,
+  .chart {
+    content-visibility: auto;
   }
-}
-/* Keep the last visible card laid out beside the table: scrolling straight to the table, as by dragging the scroll bar, would otherwise
+  #packs .card {
+    contain-intrinsic-block-size: auto 2043px;
+    overflow: hidden;
+  }
+  @media (min-width: 360px) {
+    #packs .card {
+      contain-intrinsic-block-size: auto 1947px;
+    }
+  }
+  /* Keep the last visible card laid out beside the table: scrolling straight to the table, as by dragging the scroll bar, would otherwise
    draw it just after landing, and the difference from the mean card could move the table's heading. Filtering moves the
    hidden cards to the end. On the backpack lists the chart and fabric notes follow the cards, and a last card drawn late
    would move those instead. */
-#packs .card:nth-last-child(1 of :not([hidden])) {
-  content-visibility: visible;
-}
-/* A jump link lays the whole page out before the browser scrolls, so its heading lands in place and stays there,
+  #packs .card:nth-last-child(1 of :not([hidden])) {
+    content-visibility: visible;
+  }
+  /* A jump link lays the whole page out before the browser scrolls, so its heading lands in place and stays there,
    however far the heights above are off. They only shape the scroll bar until then. A visit that starts at a section
    link does so from the first frame (`data-js` carries the link's fragment, see `boot.ts`): on a slow connection the
    browser paints before the section it is to show has arrived, and laying out only then would move what it painted. A
    return to a place further down the page does too, until the controls have put the reader back (`keepPlace` in
    `controls-dom.ts`); one to a card leaves out the table below it, which takes time to lay out and moves nothing. */
-:root:is([data-js*="#"], :has(:target)) :is(#packs .card, .chart) {
-  content-visibility: visible;
+  :root:is([data-js*="#"], :has(:target)) :is(#packs .card, .chart) {
+    content-visibility: visible;
+  }
 }
-/* On such a visit the table shows once all of it has arrived: a row that arrives late can widen a column and move the
-   rows already painted. What follows it in its section, a status line, shows it has all arrived (`:last-child` would not
+/* On such a visit the table shows once all of it has arrived. What follows it in its section, a status line, shows it has all arrived (`:last-child` would not
    do: Chromium matches it only once the whole section has). The card still arriving waits in the same way, as its later
    drawings and switches move the earlier ones. On backpacks the ruler arrives before its placeholder and the side
    view changes the pair’s centre. Keep the strip in layout but out of sight until its caption arrives, even on
@@ -821,8 +863,10 @@ th[aria-sort="descending"] .sort-ind::after {
     animation: show 0s 5s forwards;
   }
 }
-:root:is([data-js*="#"]:not([data-js*="#place;bag-"]), :has(:target)) .table-scroll {
-  content-visibility: visible;
+@supports (--comparison: 1) {
+  :root:is([data-js*="#"]:not([data-js*="#place;bag-"]), :has(:target)) .table-scroll {
+    content-visibility: visible;
+  }
 }
 @keyframes show {
   to {
@@ -840,275 +884,286 @@ th[aria-sort="descending"] .sort-ind::after {
     overflow: visible;
   }
 }
-.bc .dimmed:not(.lbl) {
-  opacity: 0.22;
-}
-/* Only the letters fade: a faint halo would let a line through them. */
-.bc .lbl.dimmed {
-  fill-opacity: 0.22;
-}
-/* Windows contrast themes (forced colours) repaint backgrounds and text, not SVG art (the card's rules are in `bag.css`).
+@supports (--catalogue: 1) {
+  .bc .dimmed:not(.lbl) {
+    opacity: 0.22;
+  }
+  /* Only the letters fade: a faint halo would let a line through them. */
+  .bc .lbl.dimmed {
+    fill-opacity: 0.22;
+  }
+  /* Windows contrast themes (forced colours) repaint backgrounds and text, not SVG art (the card's rules are in `bag.css`).
    The chart and its legend take the theme's text and page colours, so the site theme cannot paint dark marks on a dark
    theme; the classes still differ by shape. The range bars, faint fills elsewhere, are full-strength outlines under
    the dots. */
-@media (forced-colors: active) {
-  .chart,
-  .legend {
-    --in: CanvasText;
-    --dim: CanvasText;
-    --s: Canvas;
-    --l: CanvasText;
-    --f: CanvasText;
-    --a: CanvasText;
-    --u: CanvasText;
-    --ro: 1;
+  @media (forced-colors: active) {
+    .chart,
+    .legend {
+      --in: CanvasText;
+      --dim: CanvasText;
+      --s: Canvas;
+      --l: CanvasText;
+      --f: CanvasText;
+      --a: CanvasText;
+      --u: CanvasText;
+      --ro: 1;
+    }
+    /* Grid keeps CanvasText (GrayText can sit close to Canvas) and separates from axes by width and dash. */
+    .chart .grid {
+      stroke-width: 0.6;
+      stroke-dasharray: 2 3;
+    }
+    .chart .ray {
+      stroke: CanvasText;
+    }
+    /* The attribute outweighs the per-class fills above. */
+    .chart .vbar[class] {
+      fill: none;
+      stroke: CanvasText;
+      stroke-width: 1;
+    }
+    .cards .pill {
+      transition: none;
+    }
+    .bc .dimmed[data-m]:not(.lbl) {
+      opacity: 0.45;
+    }
+    .bc .lbl.dimmed[data-m] {
+      fill-opacity: 0.45;
+    }
+    .lg::before {
+      forced-color-adjust: none;
+    }
   }
-  /* Grid keeps CanvasText (GrayText can sit close to Canvas) and separates from axes by width and dash. */
-  .chart .grid {
-    stroke-width: 0.6;
-    stroke-dasharray: 2 3;
-  }
-  .chart .ray {
-    stroke: CanvasText;
-  }
-  /* The attribute outweighs the per-class fills above. */
-  .chart .vbar[class] {
-    fill: none;
-    stroke: CanvasText;
-    stroke-width: 1;
-  }
-  .cards .pill {
-    transition: none;
-  }
-  .bc .dimmed[data-m]:not(.lbl) {
-    opacity: 0.45;
-  }
-  .bc .lbl.dimmed[data-m] {
-    fill-opacity: 0.45;
-  }
-  .lg::before {
-    forced-color-adjust: none;
-  }
-}
-/* The chart keeps both unit systems drawn and fades between them (v29's ticks and line labels), over
+  /* The chart keeps both unit systems drawn and fades between them (v29's ticks and line labels), over
    `bag.css`'s rule that shows one: it is imported first, so these rules, of the same specificity, win. */
-:root .chart .u-m,
-:root .chart .u-i {
-  display: inline;
-}
-/* The unit not showing is hidden (`visibility`) as well as transparent. */
-:root[data-units="imperial"] .chart .u-m,
-:root:not([data-units="imperial"]) .chart .u-i {
-  opacity: 0;
-  visibility: hidden;
-}
-/* The unit switch moves the chart as v29 does: each line turns about the origin to its new rate over 520 ms, its
+  :root .chart .u-m,
+  :root .chart .u-i {
+    display: inline;
+  }
+  /* The unit not showing is hidden (`visibility`) as well as transparent. */
+  :root[data-units="imperial"] .chart .u-m,
+  :root:not([data-units="imperial"]) .chart .u-i {
+    opacity: 0;
+    visibility: hidden;
+  }
+  /* The unit switch moves the chart as v29 does: each line turns about the origin to its new rate over 520 ms, its
    outgoing label fades over the first half and the incoming one over the second, and the weight ticks crossfade over
    0.45 s. A transition never runs on the first style, so a page loaded in imperial draws straight in place.
    Visibility transitions with the same timing as opacity: it stays visible until an outgoing fade ends and turns
    visible as an incoming fade starts. */
-@media (prefers-reduced-motion: no-preference) {
-  .bc [data-m] {
-    transition: opacity 0.2s;
+  @media (prefers-reduced-motion: no-preference) {
+    .bc [data-m] {
+      transition: opacity 0.2s;
+    }
+    .chart .u-m,
+    .chart .u-i {
+      transition:
+        opacity 450ms ease-in-out,
+        visibility 450ms;
+    }
+    .chart .ray {
+      transition:
+        transform 520ms ease-in-out,
+        stroke-opacity 520ms ease-in-out;
+    }
+    .chart .ray-l {
+      transition:
+        opacity 260ms ease-in-out,
+        visibility 260ms;
+    }
+    :root:not([data-units="imperial"]) .chart .ray-l.u-m,
+    :root[data-units="imperial"] .chart .ray-l.u-i {
+      transition-delay: 260ms;
+    }
   }
-  .chart .u-m,
-  .chart .u-i {
-    transition:
-      opacity 450ms ease-in-out,
-      visibility 450ms;
-  }
-  .chart .ray {
-    transition:
-      transform 520ms ease-in-out,
-      stroke-opacity 520ms ease-in-out;
-  }
-  .chart .ray-l {
-    transition:
-      opacity 260ms ease-in-out,
-      visibility 260ms;
-  }
-  :root:not([data-units="imperial"]) .chart .ray-l.u-m,
-  :root[data-units="imperial"] .chart .ray-l.u-i {
-    transition-delay: 260ms;
-  }
-}
 
-[data-facet-list] :is([data-vol], [data-version])[hidden] {
-  display: none;
-}
-[data-facet-list] [data-bp][hidden] {
-  /* biome-ignore lint/complexity/noImportantStyles: A filtered version stays hidden even if the generated build switch rules select its pane. */
-  display: none !important;
-}
-[data-facet-list] .dviews img {
-  display: var(--show, block);
-}
-/* Keep one fallback clock running through the controls reveal and the first card’s download. */
-@media screen {
-  :root[data-js]:is(:has([data-controls="prefs"][hidden]), [data-hold]) [data-facet-list] {
-    --show: none;
-    animation: backpack-drawings-shown 0s 5s forwards;
+  [data-facet-list] :is([data-vol], [data-version])[hidden] {
+    display: none;
   }
-}
-@keyframes backpack-drawings-shown {
-  to {
-    --show: block;
+  [data-facet-list] [data-bp][hidden] {
+    /* biome-ignore lint/complexity/noImportantStyles: A filtered version stays hidden even if the generated build switch rules select its pane. */
+    display: none !important;
   }
-}
+  [data-facet-list] .dviews img {
+    display: var(--show, block);
+  }
+  /* Keep one fallback clock running through the controls reveal and the first card’s download. */
+  @media screen {
+    :root[data-js]:is(:has([data-controls="prefs"][hidden]), [data-hold]) [data-facet-list] {
+      --show: none;
+      animation: backpack-drawings-shown 0s 5s forwards;
+    }
+  }
+  @keyframes backpack-drawings-shown {
+    to {
+      --show: block;
+    }
+  }
 
-/* Every pair shares the band's scale; only phone drawings scroll inside the card. */
-.listing-info {
-  align-self: start;
+  /* Every pair shares the band's scale; only phone drawings scroll inside the card. */
+  .listing-info {
+    align-self: start;
+  }
 }
 .bhero,
 .bpacks .controls {
   padding: calc(0.735rem + 0.46vw) 0;
 }
-.bpacks {
-  padding-top: calc(0.735rem + 0.46vw);
-}
-.bhero p,
-.bhero .jump ul,
-.bpacks > :not(h2) {
-  margin-top: calc(0.735rem + 0.46vw);
-}
-
-/* Every to-scale view keeps one space below its drawing box: the width line's (`--r`), plus the back view's
-   overhang (`--hang`, from the build) where its body stands on the side's base line, so hanging straps clear the
-   line and the label. On the desktop the back pairs with the ¾, which reserves the same space to share its base. */
-.listing-draw {
-  padding: 1.25rem 0.75rem 0.625rem;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-start;
-  container-type: inline-size;
-  align-self: stretch;
-  --drop: calc(var(--hang, 0px) * var(--z, 1));
-  --r: calc(0.3rem + 1px + 1.55 * 0.6875rem);
-}
-.drawing-strip {
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 1.5rem;
-  padding: 1rem 1rem 0.25rem;
-}
-/* Height lines hang outside their pair. Only a card whose widest pair leaves its line no room in the strip has a --lead
-   from the build, which moves its pairs right of the middle; no drawing is smaller for it. */
-.listing-draw .dviews {
-  display: flex;
-  flex-wrap: nowrap;
-  padding: 0;
-  translate: var(--lead);
-  gap: 0.75rem;
-}
-.listing-draw .vw {
-  flex: none;
-  max-width: none;
-  width: min-content;
-  display: flex;
-}
-.listing-draw .im {
-  display: grid;
-}
-.listing-draw .im > :is(img, .drawing-space) {
-  grid-area: 1 / 1;
-}
-.listing-draw .view-back .im {
-  margin-bottom: var(--drop);
-}
-.listing-draw .view-iso .im {
-  margin-bottom: calc(var(--r) + var(--drop));
-}
-.listing-draw .vw img {
-  max-width: none;
-  translate: 0 var(--vs);
-}
-.listing-draw .dh {
-  bottom: var(--foot);
-}
-.listing-draw .dw svg {
-  border-width: calc(1px / var(--z, 1));
-}
-.view-front {
-  --vs: var(--fs, 0%);
-}
-.view-back {
-  --vs: var(--bs, 0%);
-}
-.view-iso {
-  margin-inline-start: var(--ig, 8px);
-}
-.listing-draw .fig-cap {
-  flex-wrap: wrap;
-  align-items: baseline;
-  margin-top: 0;
-  padding: 0.25rem 0.25rem 0;
-  border-top: 0;
-}
-.listing-draw .fig-cap::after {
-  content: "";
-  flex-basis: 100%;
-  order: 1;
-}
-.listing-draw .vw img,
-.listing-draw .drawing-space,
-.listing-draw .dim svg {
-  zoom: var(--z, 1);
-}
-@supports (zoom: calc(1px / 1px)) {
-  .listing-draw {
-    /* No minimum here: only the phone strip can scroll to a drawing wider than its column. */
-    --z: calc((100cqw - 2.75rem) / var(--pair));
+@supports (--catalogue: 1) {
+  .bpacks {
+    padding-top: calc(0.735rem + 0.46vw);
   }
-}
-@media screen and (max-width: 899px) {
+  .bhero p,
+  .bhero .jump ul,
+  .bpacks > :not(h2) {
+    margin-top: calc(0.735rem + 0.46vw);
+  }
+
+  /* Every to-scale view keeps one space below its drawing box: the width line's (`--r`), plus the back view's
+   overhang (`--hang`, from the build) where its body stands on the side's base line, so hanging straps clear the
+   line and the label. On the desktop the back pairs with the ¾, which reserves the same space to share its base, and
+   the front's row has its own room (`--fh`), set only where a front strap would reach the width line. */
+  .listing-draw {
+    padding: 1.25rem 0.75rem 0.625rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    container-type: inline-size;
+    align-self: stretch;
+    --drop: calc(var(--hang, 0px) * var(--z, 1));
+    --r: calc(0.3rem + 1px + 1.55 * 0.6875rem);
+  }
   .drawing-strip {
-    flex-direction: row;
-    align-items: flex-end;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    padding: 1rem 1rem 0.25rem;
+  }
+  /* Height lines hang outside their pair. Only a card whose widest pair leaves its line no room in the strip has a --lead
+   from the build, which moves its pairs right of the middle; no drawing is smaller for it. */
+  .listing-draw .dviews {
+    display: flex;
+    flex-wrap: nowrap;
+    padding: 0;
+    translate: var(--lead);
     gap: 0.75rem;
-    padding-inline: 1.5rem;
-    overflow: auto hidden;
-    scrollbar-width: none;
-    scroll-snap-type: x mandatory;
-    scroll-padding-inline: 1.5rem;
-    overscroll-behavior-x: contain;
+  }
+  .listing-draw .vw {
+    flex: none;
+    max-width: none;
+    width: min-content;
+    display: flex;
+  }
+  .listing-draw .im {
+    display: grid;
+  }
+  .listing-draw .im > :is(img, .drawing-space) {
+    grid-area: 1 / 1;
+  }
+  :where(.drawing-strip) .v-fs .im {
+    margin-bottom: calc(var(--fh, 0px) * var(--z, 1));
+  }
+  .listing-draw .view-back .im {
+    margin-bottom: var(--drop);
+  }
+  .listing-draw .view-iso .im {
+    margin-bottom: calc(var(--r) + var(--drop));
+  }
+  .listing-draw .vw img {
+    max-width: none;
+    translate: 0 var(--vs);
+  }
+  .listing-draw .dh {
+    bottom: var(--foot);
+  }
+  .listing-draw .dw svg {
+    border-width: calc(1px / var(--z, 1));
+  }
+  .view-front {
+    --vs: var(--fs, 0%);
+  }
+  .view-back {
+    --vs: var(--bs, 0%);
+  }
+  .view-iso {
+    margin-inline-start: var(--ig, 8px);
+  }
+  .listing-draw .fig-cap {
+    flex-wrap: wrap;
+    align-items: baseline;
+    margin-top: 0;
+    padding: 0.25rem 0.25rem 0;
+    border-top: 0;
+  }
+  .listing-draw .fig-cap::after {
+    content: "";
+    flex-basis: 100%;
+    order: 1;
+  }
+  .listing-draw .vw img,
+  .listing-draw .drawing-space,
+  .listing-draw .dim svg {
+    zoom: var(--z, 1);
   }
   @supports (zoom: calc(1px / 1px)) {
     .listing-draw {
-      --z: max(var(--mz, 0.5), calc((100cqw - 3.75rem) / var(--pair)));
+      /* No minimum here: only the phone strip can scroll to a drawing wider than its column. */
+      --z: calc((100cqw - 2.75rem) / var(--pair));
     }
   }
-  /* One strip, one base line: every view lowered by the back's overhang, so all width lines share a line, and the
-     front's height line covers the row. The ¾ is as tall as the side view's drawing and width line together (that
+  @media screen and (max-width: 899px) {
+    .drawing-strip {
+      flex-direction: row;
+      align-items: flex-end;
+      gap: 0.75rem;
+      padding-inline: 1.5rem;
+      overflow: auto hidden;
+      scrollbar-width: none;
+      scroll-snap-type: x mandatory;
+      scroll-padding-inline: 1.5rem;
+      overscroll-behavior-x: contain;
+    }
+    @supports (zoom: calc(1px / 1px)) {
+      .listing-draw {
+        --z: max(var(--mz, 0.5), calc((100cqw - 3.75rem) / var(--pair)));
+      }
+    }
+    /* One strip, one base line: every view lowered by the front's or back's overhang, whichever is more, so all width
+     lines share a line, and the front's height line covers the row. The ¾ is as tall as the side view's drawing and width line together (that
      space divided by its zoom, so it stays its CSS size). */
-  .listing-draw .im {
-    margin-bottom: var(--drop);
+    .listing-draw {
+      --drop: calc(max(var(--hang, 0px), var(--fh, 0px)) * var(--z, 1));
+    }
+    .listing-draw .im {
+      margin-bottom: var(--drop);
+    }
+    /* The strip cuts off whatever passes its edge, so the front's height line has to fit in the strip's padding. */
+    .listing-draw .dh {
+      margin-right: 0.2rem;
+    }
+    .listing-draw .view-back .dh {
+      visibility: hidden;
+    }
+    .listing-draw .view-iso .im {
+      margin-bottom: 0;
+    }
+    .listing-draw .view-iso .im > :is(img, .drawing-space) {
+      width: auto;
+      height: calc(var(--ht) + (var(--r) + var(--drop)) / var(--z, 1));
+    }
+    .listing-draw .dviews {
+      display: contents;
+    }
+    .listing-draw .vw {
+      scroll-snap-align: start;
+    }
   }
-  /* The strip cuts off whatever passes its edge, so the front's height line has to fit in the strip's padding. */
-  .listing-draw .dh {
-    margin-right: 0.2rem;
+  .drawing-strip:focus-visible {
+    outline: 2px solid var(--a);
+    outline-offset: -2px;
   }
-  .listing-draw .view-back .dh {
-    visibility: hidden;
-  }
-  .listing-draw .view-iso .im {
-    margin-bottom: 0;
-  }
-  .listing-draw .view-iso .im > :is(img, .drawing-space) {
-    width: auto;
-    height: calc(var(--ht) + (var(--r) + var(--drop)) / var(--z, 1));
-  }
-  .listing-draw .dviews {
-    display: contents;
-  }
-  .listing-draw .vw {
-    scroll-snap-align: start;
-  }
-}
-.drawing-strip:focus-visible {
-  outline: 2px solid var(--a);
-  outline-offset: -2px;
 }
 @media (min-width: 700px) {
   main > section {
@@ -1122,40 +1177,139 @@ th[aria-sort="descending"] .sort-ind::after {
     contain-intrinsic-block-size: auto 1608px;
   }
 }
-@media (min-width: 900px) {
-  #packs .card {
-    contain-intrinsic-block-size: auto 1398px;
+@supports (--catalogue: 1) {
+  @media (min-width: 900px) {
+    #packs .card {
+      contain-intrinsic-block-size: auto 1398px;
+    }
+    .listing-draw {
+      border-bottom: none;
+    }
+    /* A lone view has room for its line, so it stays in the middle. */
+    .listing-draw .vw:only-child {
+      margin: 0;
+      translate: calc(-1 * var(--lead));
+    }
   }
-  .listing-draw {
-    border-bottom: none;
+  @media (min-width: 1100px) {
+    .fab-c4 {
+      grid-template-columns: repeat(4, 1fr);
+    }
+    /* Six tracks, two to a card, so two cards on the last row can share it evenly. */
+    .fab-c3 {
+      grid-template-columns: repeat(6, 1fr);
+    }
+    .fab-c3 > * {
+      grid-column: span 2;
+    }
+    .fab-c3 > .fab-pair3 {
+      grid-column: span 3;
+    }
+    .fab-c3 > .fab-alone3 {
+      grid-column: 1 / -1;
+    }
+    #packs .card {
+      contain-intrinsic-block-size: auto 1150px;
+    }
+    :root[data-units="imperial"] #packs .card {
+      contain-intrinsic-block-size: auto 1131px;
+    }
   }
-  /* A lone view has room for its line, so it stays in the middle. */
-  .listing-draw .vw:only-child {
-    margin: 0;
-    translate: calc(-1 * var(--lead));
+
+  .af {
+    container-type: inline-size;
+    border-top: 1px solid var(--l);
   }
-}
-@media (min-width: 1100px) {
-  .fab-c4 {
-    grid-template-columns: repeat(4, 1fr);
+  @media (scripting: enabled) {
+    /* Mean drawn heights in Archivo, including fit. See docs/public-site.md. */
+    #packs {
+      --card-320: 2354px;
+      --card-360: 2165px;
+      --card-700: 1995px;
+      --card-900: 1628px;
+      --card-1100: 1333px;
+      --card-imperial: 1322px;
+    }
+    @supports (--other-lists: 1) {
+      #packs[data-list="/backpacks/uhmwpe"] {
+        --card-320: 2695px;
+        --card-360: 2470px;
+        --card-700: 2202px;
+        --card-900: 1878px;
+        --card-1100: 1528px;
+        --card-imperial: 1511px;
+      }
+      #packs[data-list="/slings"] {
+        --card-320: 1804px;
+        --card-360: 1647px;
+        --card-700: 1587px;
+        --card-900: 1220px;
+        --card-1100: 1129px;
+        --card-imperial: 1120px;
+      }
+    }
+    #packs .card {
+      contain-intrinsic-block-size: auto var(--card-320);
+    }
+    @media (min-width: 360px) {
+      #packs .card {
+        contain-intrinsic-block-size: auto var(--card-360);
+      }
+    }
+    @media (min-width: 700px) {
+      #packs .card {
+        contain-intrinsic-block-size: auto var(--card-700);
+      }
+    }
+    @media (min-width: 900px) {
+      #packs .card {
+        contain-intrinsic-block-size: auto var(--card-900);
+      }
+    }
+    @media (min-width: 1100px) {
+      #packs .card {
+        contain-intrinsic-block-size: auto var(--card-1100);
+      }
+      :root[data-units="imperial"] #packs .card {
+        contain-intrinsic-block-size: auto var(--card-imperial);
+      }
+    }
+    .card-info {
+      container-type: inline-size;
+    }
+    .cards .af:is(:empty, :has(h4)) {
+      min-height: calc(var(--fit-height, 23.375rem) - 44px);
+    }
+    @container (min-width: 36rem) {
+      .af {
+        --fit-height: calc(13.75rem + 78px);
+      }
+    }
+    @container (max-width: 17rem) {
+      .af {
+        --fit-height: 28.125rem;
+      }
+    }
+    @container (max-width: 11rem) {
+      .af {
+        --fit-height: 33rem;
+      }
+    }
+    @container (max-width: 9rem) {
+      .af {
+        --fit-height: 41rem;
+      }
+    }
   }
-  /* Six tracks, two to a card, so two cards on the last row can share it evenly. */
-  .fab-c3 {
-    grid-template-columns: repeat(6, 1fr);
+  .cards .af > div > div > div {
+    display: flex;
+    margin: 0.25rem 0;
+    height: 10px;
   }
-  .fab-c3 > * {
-    grid-column: span 2;
-  }
-  .fab-c3 > .fab-pair3 {
-    grid-column: span 3;
-  }
-  .fab-c3 > .fab-alone3 {
-    grid-column: 1 / -1;
-  }
-  #packs .card {
-    contain-intrinsic-block-size: auto 1150px;
-  }
-  :root[data-units="imperial"] #packs .card {
-    contain-intrinsic-block-size: auto 1131px;
+  @media (forced-colors: active) {
+    .cards .af > div > div > div {
+      forced-color-adjust: none;
+      outline: 1px solid CanvasText;
+    }
   }
 }

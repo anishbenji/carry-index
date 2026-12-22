@@ -43,7 +43,7 @@ const imperial = (root: ParentNode, selector: string) =>
   [...root.querySelectorAll(selector)].map((el) => el.getAttribute("data-i"));
 const pane = (root: ParentNode, grams: number) =>
   [...root.querySelectorAll(".card .bp")].find((bp) => {
-    const weight = bp.querySelector('.specs [data-unit="g"]');
+    const weight = bp.querySelector(".specs [data-g]");
     return (weight?.getAttribute("data-m") ?? weight?.textContent) === formatGrams(grams);
   }) as HTMLElement;
 
@@ -51,12 +51,12 @@ describe("rule 1: the maker's own imperial figure is shown as printed", () => {
   it("shows the maker's ounces with our pounds on the card, and pounds alone in the tables", () => {
     const { root, done } = listing();
     try {
-      expect(imperial(pane(root, 812), '.specs [data-unit="g"]')).toEqual(["28.6\u202foz (1.79\u202flb)"]);
-      expect(imperial(pane(root, 812), '.gl-line [data-unit="g"]')).toEqual(["28.6\u202foz (1.79\u202flb)"]);
+      expect(imperial(pane(root, 812), ".specs [data-g]")).toEqual(["28.6\u202foz (1.79\u202flb)"]);
+      expect(imperial(pane(root, 812), ".gl-line [data-g]")).toEqual(["28.6\u202foz (1.79\u202flb)"]);
       const weight = root.querySelector('#table tr[data-model="example-pack-30l"] td:nth-child(4) .u-i');
       expect(text(weight)).toBe("●1.79 (best)–○2.7 lb (weakest)");
       expect(text(weight)).not.toContain("oz");
-      expect(imperial(pane(root, 1234), '.specs [data-unit="g"]')).toEqual(["2.7\u202flb"]);
+      expect(imperial(pane(root, 1234), ".specs [data-g]")).toEqual(["2.7\u202flb"]);
     } finally {
       done();
     }
@@ -65,7 +65,7 @@ describe("rule 1: the maker's own imperial figure is shown as printed", () => {
   it("shows the maker's own inches as printed, not inches worked out from the centimetres", () => {
     const { root, done } = listing();
     try {
-      expect(imperial(pane(root, 812), '.specs [data-unit="mm"]')).toEqual(["18\u202fin", "11\u202fin", "5\u202fin"]);
+      expect(imperial(pane(root, 812), '.specs [data-i$="in"]')).toEqual(["18\u202fin", "11\u202fin", "5\u202fin"]);
     } finally {
       done();
     }
@@ -75,11 +75,11 @@ describe("rule 1: the maker's own imperial figure is shown as printed", () => {
     const { root, done } = listing();
     try {
       applyUnits(document, "imperial");
-      expect(text(pane(root, 812).querySelector('.specs [data-unit="g"]'))).toBe("28.6 oz (1.79 lb)");
-      expect(text(pane(root, 812).querySelector('.specs [data-unit="mm"]'))).toBe("18 in");
+      expect(text(pane(root, 812).querySelector(".specs [data-g]"))).toBe("28.6 oz (1.79 lb)");
+      expect(text(pane(root, 812).querySelector('.specs [data-i$="in"]'))).toBe("18 in");
       applyUnits(document, "metric");
-      expect(text(pane(root, 812).querySelector('.specs [data-unit="g"]'))).toBe("812 g");
-      expect(text(pane(root, 812).querySelector('.specs [data-unit="mm"]'))).toBe("46 cm");
+      expect(text(pane(root, 812).querySelector(".specs [data-g]"))).toBe("812 g");
+      expect(text(pane(root, 812).querySelector('.specs [data-i$="in"]'))).toBe("46 cm");
     } finally {
       done();
     }
@@ -91,9 +91,9 @@ describe("rule 1: the maker's own imperial figure is shown as printed", () => {
       const points = [...root.querySelectorAll(".claims")].map(text);
       expect(points.length).toBeGreaterThan(0);
       applyUnits(document, "imperial");
-      expect(text(pane(root, 812).querySelector('.specs [data-unit="g"]'))).toBe("28.6 oz (1.79 lb)");
-      expect(text(pane(root, 1234).querySelector('.specs [data-unit="g"]'))).toBe("2.7 lb");
-      expect(text(pane(root, 812).querySelector('.specs [data-unit="mm"]'))).toBe("18 in");
+      expect(text(pane(root, 812).querySelector(".specs [data-g]"))).toBe("28.6 oz (1.79 lb)");
+      expect(text(pane(root, 1234).querySelector(".specs [data-g]"))).toBe("2.7 lb");
+      expect(text(pane(root, 812).querySelector('.specs [data-i$="in"]'))).toBe("18 in");
       expect([...root.querySelectorAll(".claims")].map(text)).toEqual(points);
     } finally {
       applyUnits(document, "metric");
@@ -104,7 +104,7 @@ describe("rule 1: the maker's own imperial figure is shown as printed", () => {
   it("shows the maker's pounds on a bag page's builds table", () => {
     const { root, done } = bagPage(0);
     try {
-      expect(imperial(root, '.table-wrap [data-unit="g"]')).toEqual(["1.79\u202flb", "2.7\u202flb"]);
+      expect(imperial(root, ".table-wrap [data-g]")).toEqual(["1.79\u202flb", "2.7\u202flb"]);
     } finally {
       done();
     }
@@ -133,16 +133,17 @@ describe("rule 2: only what is missing is converted, and it is marked converted 
       ),
     }));
     const weightCell = (row: Element | null | undefined) =>
-      [...(row?.querySelectorAll("td") ?? [])].find((td) => td.querySelector('[data-unit="g"]'));
+      [...(row?.querySelectorAll("td") ?? [])].find((td) => td.querySelector("[data-g]"));
 
     it("marks grams converted from the maker's pounds in metric only, in the comparison table and on the bag page", () => {
       const { root, done } = listing();
       try {
         const cell = weightCell(root.querySelector('#table tr[data-model="test-bag-20l"]'));
-        expect(text(cell?.querySelector(".cv.u-m"))).toBe("converted");
-        expect(cell?.querySelector(".cv.u-i")).toBeNull();
+        expect(text(cell?.querySelector(".u-m"))).toBe("* converted");
+        expect(cell?.querySelector(".u-i")).toBeNull();
+        expect(text(root.querySelector("#table > .sub.u-m"))).toBe("* Converted from the maker’s own units.");
         expect(cell && metricNums(cell)).toEqual(["950"]);
-        expect(root.querySelector('#table tr[data-model="example-pack-30l"] td:nth-child(4) .cv')).toBeNull();
+        expect(root.querySelector('#table tr[data-model="example-pack-30l"] td:nth-child(4) .star')).toBeNull();
       } finally {
         done();
       }
@@ -164,11 +165,14 @@ describe("rule 2: only what is missing is converted, and it is marked converted 
       ));
       try {
         const cell = root.querySelector('#table tr[data-model="example-pack-30l"] td:nth-child(4)');
-        expect(text(cell?.querySelector(".u-i .worst"))).toBe("○2.72 lb converted (weakest)");
-        expect(text(cell?.querySelector(".u-i .worst .cv"))).toBe("converted");
-        expect(cell?.querySelector(".u-m .cv")).toBeNull();
+        expect(text(cell?.querySelector(".u-i .worst"))).toBe("○2.72 lb* converted (weakest)");
+        expect(text(cell?.querySelector(".u-i .worst .star"))).toBe("*");
+        expect(cell?.querySelector(".u-i .worst .star")?.getAttribute("aria-hidden")).toBe("true");
+        expect(text(cell?.querySelector(".u-i .worst .sr-only"))).toBe("converted");
+        expect(cell?.querySelector(".u-m .star")).toBeNull();
         expect(cell && metricNums(cell).at(-1)).toBe("1234");
-        expect(cell?.querySelector(".u-i .best .cv")).toBeNull();
+        expect(text(cell?.querySelector(".u-i .best"))).toBe("●1.79 (best)");
+        expect(cell?.querySelector(".u-i .best :is(.star, .sr-only)")).toBeNull();
       } finally {
         done();
       }
@@ -177,9 +181,10 @@ describe("rule 2: only what is missing is converted, and it is marked converted 
       ));
       try {
         const [light, heavy] = [...bag.root.querySelectorAll(".table-wrap tbody tr")].map(weightCell);
-        expect(text(heavy?.querySelector(".cv.u-i"))).toBe("converted");
-        expect(heavy?.querySelector(".cv.u-m")).toBeNull();
-        expect(light?.querySelector(".cv")).toBeNull();
+        expect(text(heavy?.querySelector(".u-i"))).toBe("* converted");
+        expect(heavy?.querySelector(".u-m")).toBeNull();
+        expect(light?.querySelector(".star")).toBeNull();
+        expect(text(bag.root.querySelector(".builds-sec > .sub.u-i"))).toBe("* Converted from the maker’s own units.");
       } finally {
         bag.done();
       }
@@ -190,7 +195,7 @@ describe("rule 2: only what is missing is converted, and it is marked converted 
     const { root, done } = listing();
     try {
       const heavy = pane(root, 1234);
-      expect(imperial(heavy, '.specs [data-unit="mm"]')).toEqual(["19.7\u202fin", "11.8\u202fin", "7.9\u202fin"]);
+      expect(imperial(heavy, '.specs [data-i$="in"]')).toEqual(["19.7\u202fin", "11.8\u202fin", "7.9\u202fin"]);
       expect(text(heavy.querySelector(".specs .u-i.sub"))).toBe("converted from the maker’s centimetres");
       expect(heavy.querySelector(".specs .u-m.sub")).toBeNull();
     } finally {
@@ -218,7 +223,7 @@ describe("rule 6: weight per litre is g/L in metric and L/lb in imperial, to one
   it("gives every grams-per-litre span its litres per pound", () => {
     const { root, done } = listing();
     try {
-      const spans = [...root.querySelectorAll('[data-unit="gpl"]')];
+      const spans = [...root.querySelectorAll('[data-i$="L/lb"]')];
       expect(spans.length).toBeGreaterThan(0);
       for (const span of spans) {
         expect(span.textContent).toMatch(/^\d+\.\d\u202fg\/L$/);
@@ -272,7 +277,7 @@ describe("the rounding table", () => {
     const { root, done } = listing();
     try {
       const light = pane(root, 812);
-      expect(imperial(light, '.gl-o [data-unit="g"]').slice(0, 3)).toEqual([
+      expect(imperial(light, ".gl-o [data-g]").slice(0, 3)).toEqual([
         "14.6\u202foz",
         "28.6\u202foz (1.79\u202flb)",
         "2.7\u202flb",
@@ -308,7 +313,7 @@ describe("the rounding table", () => {
     ));
     try {
       const heavy = [...pane(root, 812).querySelectorAll(".gl-o")].find((p) => p.textContent?.includes("Heavy"));
-      expect(imperial(heavy as Element, '[data-unit="g"]')).toEqual([
+      expect(imperial(heavy as Element, "[data-g]")).toEqual([
         "3.6\u202foz",
         "27.4\u202foz (1.71\u202flb)",
         "31\u202foz (1.94\u202flb)",
@@ -372,7 +377,7 @@ describe("rule 3: a verdict from the grams reads the same in both systems", () =
       const cells = [...root.querySelectorAll("table tbody td:nth-child(4)")];
       expect(cells.map((td) => td.querySelector(".best") !== null)).toEqual([true, true]);
       expect(text(cells[0]?.querySelector(".u-i .best"))).toContain("1.79");
-      expect(imperial(cells[1] as Element, '[data-unit="g"]')[0]).toBe("1.8\u202flb");
+      expect(imperial(cells[1] as Element, "[data-g]")[0]).toBe("1.8\u202flb");
       expect(cells.map((td) => text(td.querySelector(".u-i .cv")))).toEqual(["(812 g each)", "(812 g each)"]);
     } finally {
       done();
@@ -441,7 +446,7 @@ describe("rule 3: a verdict from the grams reads the same in both systems", () =
     });
     try {
       const old = line(root, "nylon");
-      expect(imperial(old as Element, '[data-unit="g"]')).toEqual(["28.6 oz (1.79 lb)"]);
+      expect(imperial(old as Element, "[data-g]")).toEqual(["28.6 oz (1.79 lb)"]);
       expect(old?.querySelector(".u-i")).toBeNull();
       expect(text(old)).toBe("Same weight as the nylon version (812 g)");
     } finally {
@@ -453,7 +458,7 @@ describe("rule 3: a verdict from the grams reads the same in both systems", () =
     });
     try {
       const old = line(apart.root, "nylon");
-      expect(imperial(old as Element, '[data-unit="g"]')).toEqual(["28.7 oz (1.79 lb)"]);
+      expect(imperial(old as Element, "[data-g]")).toEqual(["28.7 oz (1.79 lb)"]);
       expect(text(old?.querySelector(".u-i"))).toBe(", 812 g each");
     } finally {
       apart.done();
@@ -469,7 +474,7 @@ describe("rule 3: a verdict from the grams reads the same in both systems", () =
     try {
       const heavy = line(root, "Heavy");
       expect(text(heavy?.querySelector(".u-i"))).toBe("About");
-      expect(imperial(heavy as Element, '[data-unit="g"]')[0]).toBe("0.1\u202foz");
+      expect(imperial(heavy as Element, "[data-g]")[0]).toBe("0.1\u202foz");
       expect(text(heavy)).toContain("lighter than Heavy");
     } finally {
       done();
@@ -482,7 +487,7 @@ describe("rule 3: a verdict from the grams reads the same in both systems", () =
     });
     try {
       const old = line(root, "nylon");
-      expect(imperial(old as Element, '[data-unit="g"]')).toEqual(["1.8\u202flb"]);
+      expect(imperial(old as Element, "[data-g]")).toEqual(["1.8\u202flb"]);
       expect(text(old?.querySelector(".u-i"))).toBe(", 812 g each");
     } finally {
       done();
@@ -562,7 +567,7 @@ describe("the difference between two builds", () => {
     const exact = withBuild({}, "example-pack-30l-heavy", { ...change, converted: false });
     try {
       const heavy = line(exact.root, "Heavy");
-      expect(imperial(heavy as Element, '[data-unit="g"]')[0]).toBe("1\u202fg");
+      expect(imperial(heavy as Element, "[data-g]")[0]).toBe("1\u202fg");
       expect(heavy?.querySelector(".u-i, .u-m")).toBeNull();
       expect(text(heavy)).toMatch(/^1 g lighter than Heavy/);
     } finally {
@@ -725,7 +730,7 @@ describe("the drawing's size labels", () => {
       />
     ));
     try {
-      return [...root.querySelectorAll(`#bag-${model.slug} .dim.dh [data-unit="mm"]`)].map((el) => [
+      return [...root.querySelectorAll(`#bag-${model.slug} .dim.dh [data-i$="in"]`)].map((el) => [
         text(el),
         el.getAttribute("data-i"),
       ]);

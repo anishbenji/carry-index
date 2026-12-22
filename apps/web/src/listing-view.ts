@@ -23,7 +23,11 @@ export const CLASS_NAMES: Readonly<Record<BuildClass, string>> = {
 
 type Price = NonNullable<PublicBuild["listPrice"]>;
 
-function dollarAmount(price: Price) {
+/**
+ * The price in dollars: exact when the maker lists dollars, else the rounded estimate. Outside a bag's card and page,
+ * every price is shown and compared by this figure (owner, 21 Dec 2026).
+ */
+export function dollarAmount(price: Price) {
   return price.rate ? Math.round(price.amount / price.rate.perUsd / 10) * 10 : price.amount;
 }
 
@@ -41,15 +45,15 @@ export function formatPrice(price: Price): string {
     minimumFractionDigits: whole ? 0 : 2,
     maximumFractionDigits: whole ? 0 : 2,
   }).format(price.amount);
-  return price.rate ? `${listed} (about ${formatPrice({ amount: dollarAmount(price), currency: "USD" })})` : listed;
+  return price.rate ? `${listed} (about ${formatDollars(dollarAmount(price))})` : listed;
 }
 
+export const formatDollars = (amount: number): string => formatPrice({ amount, currency: "USD" });
+
 /** A price range in one currency: "$215 – $425", or one price when both ends match. */
-export function formatPriceRange(range: { currency: string; min: number; max: number; rate?: Price["rate"] }): string {
-  const low = formatPrice({ amount: range.min, currency: range.currency, rate: range.rate });
-  return range.min === range.max
-    ? low
-    : `${low} – ${formatPrice({ amount: range.max, currency: range.currency, rate: range.rate })}`;
+export function formatPriceRange(range: { currency: string; min: number; max: number }): string {
+  const low = formatPrice({ amount: range.min, currency: range.currency });
+  return range.min === range.max ? low : `${low} – ${formatPrice({ amount: range.max, currency: range.currency })}`;
 }
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -399,7 +403,7 @@ export const FAMILIES: readonly {
   {
     name: "Canvas",
     ...noteLink("canvas", "#p400"),
-    text: "EVERGOODS worked with the Scottish mill Halley Stevensons on P400 Wax C4X, a waxed cotton. It describes the wax as harder and more crystalline than the wax usually used on clothing.",
+    text: "Both waxed canvases here come from the Scottish mill Halley Stevensons. CTactical uses its P400 Alchemy, a cotton finished with C4X and softer waxes. EVERGOODS worked with the mill on P400 Wax C4X, which it describes as harder and more crystalline than the wax usually used on clothing.",
     fabric: "canvas",
     styles: [],
     families: ["canvas"],

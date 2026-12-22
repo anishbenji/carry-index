@@ -15,8 +15,9 @@ export const DRAWING_OVERRIDES: Readonly<Partial<Record<string, string | number>
 
 /** Smallest current backpack side view: 163px at the old reference scale, 122.25px at 320px (rounded down). */
 export const DRAWING_MIN_HEIGHT = 122;
-/** A sling's own minimum, so the short ones fit the scale slings share (owner decision, 19 Dec 2026). */
-const CATEGORY_MIN_HEIGHT: Readonly<Partial<Record<PublicModel["category"], number>>> = { sling: 100 };
+/** Slings' and pouches' own minimums, so the short ones fit the scale their type shares (owner decisions, 19, 21 and
+ *  22 Dec 2026). */
+const CATEGORY_MIN_HEIGHT: Readonly<Partial<Record<PublicModel["category"], number>>> = { sling: 90, pouch: 60 };
 export const drawingMinHeight = (category: PublicModel["category"]): number =>
   CATEGORY_MIN_HEIGHT[category] ?? DRAWING_MIN_HEIGHT;
 /** 23.5rem column minus padding, ruler clearance and pair gap, at the 16px reference font. */
@@ -47,10 +48,9 @@ export function drawingBand(
 
 export function drawingViews(set: DrawingSet | undefined): [string, Drawing][] {
   const order: Readonly<Partial<Record<string, number>>> = { front: 0, side: 1, back: 2, iso: 4 };
-  return (Object.entries(set ?? {}) as [string, Drawing | undefined][])
-    .filter(
-      (entry): entry is [string, Drawing] => entry[0] !== "packed" && entry[0] !== "open" && entry[1] !== undefined,
-    )
+  const { open, packed, ...views } = set ?? {};
+  return Object.entries(views)
+    .filter((entry): entry is [string, Drawing] => entry[1] !== undefined)
     .sort(([a], [b]) => (order[a] ?? 3) - (order[b] ?? 3));
 }
 
@@ -109,13 +109,13 @@ export const stackedViews = (model: PublicModel, groups = TYPE_GROUPS) =>
   groups.some((group) => group.drawingScale === "common" && group.types.includes(model.category));
 
 function widestPair(views: readonly [string, Drawing][], height: number, stacked = false): number {
-  const set = Object.fromEntries(views) as DrawingSet;
-  if (stacked) return Math.max(0, ...views.map(([key, view]) => listingViewBox(set, key, view, height).width));
+  const width = (key: string, view: Drawing) => viewSize(view, listingHeight(views, key, height)).width;
+  if (stacked) return Math.max(0, ...views.map(([key, view]) => width(key, view)));
   let max = 0;
   for (let i = 0; i < views.length; i += 2)
     max = Math.max(
       max,
-      views.slice(i, i + 2).reduce((sum, [key, view]) => sum + listingViewBox(set, key, view, height).width, 0) +
+      views.slice(i, i + 2).reduce((sum, [key, view]) => sum + width(key, view), 0) +
         (views.slice(i, i + 2).length === 2 && views.slice(i, i + 2).some(([key]) => key === "iso")
           ? DRAWING_ISO_GAP
           : 0),
@@ -188,22 +188,28 @@ export interface BagLayout {
 
 /**
  * A bag page's drawing layout. A bag whose front and side fit side by side at `BAG_DRAWING_HEIGHT` keeps two rows at
- * that height, its ¾ as tall as the back's painted body plus the strap clearance, width line and label (28 px), or as
- * tall as the bag where no size is given; the ¾ then yields any space the back leaves short (bag.css). A wider bag gets
+ * that height, its ¾ as tall as the back's painted body plus the strap clearance, width line and label (28 px) and the
+ * room left under the back for what hangs below it (`hangRoom`), or as tall as the bag where no size is given; the ¾ then yields any space the back leaves short (bag.css). A wider bag gets
  * three rows, at the greatest height to 160 at which its front, and its side and back, fit their rows, so no view is
  * narrowed; its ¾ is sized so that `isoPresence` comes to its set's presence, as far as its row allows.
  */
 export function bagLayout(set: DrawingSet | undefined, dims: boolean): BagLayout {
   const width = (drawing: Drawing | undefined, height: number) => (drawing ? viewSize(drawing, height).width : 0);
   let height = BAG_DRAWING_HEIGHT;
-  if (!set || width(set.front, height) + width(set.side, height) <= PAIR_ROOM) {
+  if (!set || (set.side && width(set.front, height) + width(set.side, height) <= PAIR_ROOM)) {
     const back = set?.back;
-    const isoHeight = back && dims ? Math.round(viewSize(back, height).height * (1 - (back.drop ?? 0))) + 28 : height;
+    const isoHeight =
+      back && dims
+        ? Math.round(viewSize(back, height).height * (1 - (back.drop ?? 0))) +
+          28 +
+          hangRoom([back], height, BACK_ROW_CLEARANCE)
+        : height;
     return { wide: false, height, isoHeight };
   }
   while (
     height > 1 &&
-    (width(set.front, height) > FRONT_ROOM || width(set.side, height) + width(set.back, height) > SIDE_BACK_ROOM)
+    (width(set.front, height) > FRONT_ROOM ||
+      width(set.side, height) + width(set.back, height) > (set.side ? SIDE_BACK_ROOM : FRONT_ROOM))
   )
     height--;
   let isoHeight = 1;
@@ -214,6 +220,9 @@ export function bagLayout(set: DrawingSet | undefined, dims: boolean): BagLayout
   }
   return { wide: true, height, isoHeight };
 }
+
+/** What the back's row keeps above its width line already, bag.css's 0.625rem at 16px text (`hangRoom`). */
+export const BACK_ROW_CLEARANCE = 10;
 
 /** The gap above a width line, card.css's 0.3rem at 16px text. */
 const LINE_GAP = 4.8;

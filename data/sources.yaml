@@ -1291,7 +1291,7 @@ alpaka-warranty:
   publisher: ALPAKA
   title: Warranty
   archived: null
-  last_ok: '2026-11-17'
+  last_ok: '2026-12-21'
   opened_by: WebFetch, 17 Nov 2026
 pack-hacker-alpaka-momentum-backpack:
   url: https://www.packhacker.com/travel-gear/alpaka/momentum-backpack-22l/
@@ -1390,7 +1390,7 @@ alpaka-our-quality:
   publisher: ALPAKA
   title: Our Quality
   archived: null
-  last_ok: '2026-12-07'
+  last_ok: '2026-12-21'
   opened_by: Claude through Firecrawl on 7 Dec 2026
 alpaka-video-momentum-collection-deep-dive:
   url: https://www.youtube.com/watch?v=JU0IFOcYZyw
@@ -3172,3 +3172,461 @@ ctactical-ct21-plus-soft-stuff-nylon-1000d:
   publisher: Ctactical
   archived: null
   last_ok: '2026-12-16'
+aer-day-sling-4-max-cordura:
+  url: https://aersf.com/products/day-sling-4-max
+  kind: maker-page
+  publisher: Aer
+  archived: null
+  last_ok: '2026-12-20'
+aer-day-sling-4-max-x-pac:
+  url: https://aersf.com/products/day-sling-4-max-x-pac
+  kind: maker-page
+  publisher: Aer
+  archived: null
+  last_ok: '2026-12-20'
+able-carry-core-sling-plus-midnight-blue:
+  url: https://ablecarry.com/products/core-sling-plus-midnight-blue
+  kind: maker-page
+  publisher: Able Carry
+  archived: null
+  last_ok: '2026-12-20'
+able-carry-core-sling-plus-x-pac-black:
+  url: https://ablecarry.com/products/core-sling-plus-x-pac-black
+  kind: maker-page
+  publisher: Able Carry
+  archived: null
+  last_ok: '2026-12-20'
+able-carry-core-sling-plus-x-pac-olive:
+  url: https://ablecarry.com/products/core-sling-plus-x-pac-olive
+  kind: maker-page
+  publisher: Able Carry
+  archived: null
+  last_ok: '2026-12-20'
+able-carry-max-edc-ripstop-black:
+  url: https://ablecarry.com/products/max-edc-ripstop-black
+  kind: maker-page
+  publisher: Able Carry
+  archived: null
+  last_ok: '2026-12-20'
+able-carry-max-edc-ripstop-tan:
+  url: https://ablecarry.com/products/max-edc-ripstop-tan
+  kind: maker-page
+  publisher: Able Carry
+  archived: null
+  last_ok: '2026-12-20'
+able-carry-max-edc-midnight-blue:
+  url: https://ablecarry.com/products/max-edc-midnight-blue
+  kind: maker-page
+  publisher: Able Carry
+  archived: null
+  last_ok: '2026-12-20'
+able-carry-max-edc-ripstop-olive:
+  url: https://ablecarry.com/products/max-edc-1
+  kind: maker-page
+  publisher: Able Carry
+  archived: null
+  last_ok: '2026-12-20'
+rework-gear-toshi-pack-20l-v2-840d-black:
+  url: https://reworkgear.com/products/toshi-pack-20l-v2?variant=55773160177956
+  kind: maker-page
+  publisher: Rework Gear
+  archived: null
+  last_ok: '2026-12-20'
+rework-gear-toshi-pack-25l-v2-840d-black:
+  url: https://reworkgear.com/products/toshi-pack-25l-v2?variant=55773159686436
+  kind: maker-page
+  publisher: Rework Gear
+  archived: null
+  last_ok: '2026-12-20'
+rework-gear-toshi-sling-6l-v2-840d-black:
+  url: https://reworkgear.com/products/toshi-sling-6l-v2
+  kind: maker-page
+  publisher: Rework Gear
+  archived: null
+  last_ok: '2026-12-20'
+fyro-citta-sling:
+  url: https://fyro.co/products/fyro-citta-sling
+  kind: maker-page
+  publisher: Fyro
+  archived: null
+  last_ok: '2026-12-20'
+fyro-citta-sling-options:
+  url: https://fyro.co/products/fyro-citta-sling.js
+  kind: maker-page
+  publisher: Fyro
+  archived: null
+  last_ok: '2026-12-20'
+aer-sling-bag-3:
+  url: https://aersf.com/products/sling-bag-3
+  kind: maker-page
+  publisher: Aer
+  archived: null
+  last_ok: '2026-12-20'
+aer-sling-bag-3-options:
+  url: https://aersf.com/products/sling-bag-3.js
+  kind: maker-page
+  publisher: Aer
+  archived: null
+  last_ok: '2026-12-20'
+almond-oak-25l-v1:
+  url: https://www.almondoak.com/products/travelbag-v1
+  kind: maker-page
+  publisher: Almond Oak
+  archived: null
+  last_ok: '2026-12-20'
+almond-oak-25l-v1-shop-2025:
+  url: https://web.archive.org/web/20250806031120/https://almondoak.com/products/travelbag
+  kind: maker-page
+  publisher: Almond Oak
+  archived: null
+  last_ok: '2026-12-20'
+moment-everything-sling-4l:
+  url: https://www.shopmoment.com/products/moment-everything-sling-4l
+  kind: maker-page
+  publisher: Moment
+  archived: null
+  last_ok: '2026-12-20'
+moment-everything-sling-4l-options:
+  url: https://www.shopmoment.com/products/moment-everything-sling-4l.js
+  kind: maker-page
+  publisher: Moment
+  archived: null
+  last_ok: '2026-12-20'
+matador-edx-ultra-shop-2025:
+  url: https://web.archive.org/web/20251005131052/https://www.matadorequipment.com/products/matador-x-carryology-edx-ultra-backpack
+  kind: maker-page
+  publisher: Matador
+  title: Matador® x Carryology EDX Ultra™ Backpack
+  archived: null
+  last_ok: '2026-12-21'
+matador-edx-shop-2023:
+  url: https://web.archive.org/web/20230701190039/https://matadorup.com/products/edx-backpack
+  kind: maker-page
+  publisher: Matador
+  title: Matador® x Carryology EDX™ Backpack
+  archived: null
+  last_ok: '2026-12-21'
+matador-edx-lite-shop-2025:
+  url: https://web.archive.org/web/20251005125300/https://www.matadorequipment.com/products/matador-x-carryology-edx-lite
+  kind: maker-page
+  publisher: Matador
+  title: Matador® x Carryology EDX™ Lite Backpack
+  archived: null
+  last_ok: '2026-12-21'
+evergoods-civic-half-zip:
+  url: https://evergoods.us/products/civic-half-zip
+  kind: maker-page
+  publisher: Evergoods
+  archived: null
+  last_ok: '2026-12-21'
+evergoods-civic-travel-bag:
+  url: https://evergoods.us/products/civic-travel-bag
+  kind: maker-page
+  publisher: Evergoods
+  archived: null
+  last_ok: '2026-12-21'
+evergoods-civic-panel-loader:
+  url: https://evergoods.us/products/civic-panel-loader
+  kind: maker-page
+  publisher: Evergoods
+  archived: null
+  last_ok: '2026-12-21'
+evergoods-civic-panel-loader-x-pac:
+  url: https://evergoods.us/products/civic-panel-loader-x-pac
+  kind: maker-page
+  publisher: Evergoods
+  archived: null
+  last_ok: '2026-12-21'
+evergoods-civic-panel-loader-waxed-canvas:
+  url: https://evergoods.us/products/civic-panel-loader-waxed-canvas
+  kind: maker-page
+  publisher: Evergoods
+  archived: null
+  last_ok: '2026-12-21'
+evergoods-mountain-panel-loader-22l:
+  url: https://evergoods.us/products/mountain-panel-loader-22l
+  kind: maker-page
+  publisher: Evergoods
+  archived: null
+  last_ok: '2026-12-21'
+evergoods-mountain-panel-loader-22l-x-pac:
+  url: https://evergoods.us/products/mountain-panel-loader-22l-x-pac
+  kind: maker-page
+  publisher: Evergoods
+  archived: null
+  last_ok: '2026-12-21'
+pack-hacker-civic-half-zip-22l:
+  url: https://www.packhacker.com/travel-gear/evergoods/civic-half-zip-22l-v3/
+  kind: review
+  publisher: Pack Hacker
+  published: '2025-07-29'
+  archived: null
+  last_ok: '2026-12-21'
+pack-hacker-civic-half-zip-26l:
+  url: https://www.packhacker.com/travel-gear/evergoods/civic-half-zip-26l-v3/
+  kind: review
+  publisher: Pack Hacker
+  archived: null
+  last_ok: '2026-12-21'
+pack-hacker-civic-travel-bag-20l:
+  url: https://www.packhacker.com/travel-gear/evergoods/civic-travel-bag-20l-ctb20/
+  kind: review
+  publisher: Pack Hacker
+  published: '2025-05-21'
+  archived: null
+  last_ok: '2026-12-21'
+pack-hacker-civic-travel-bag-35l:
+  url: https://www.packhacker.com/travel-gear/evergoods/civic-travel-bag-35l-ctb35/
+  kind: review
+  publisher: Pack Hacker
+  archived: null
+  last_ok: '2026-12-21'
+pack-hacker-civic-panel-loader-16l:
+  url: https://www.packhacker.com/travel-gear/evergoods/civic-panel-loader-16l/
+  kind: review
+  publisher: Pack Hacker
+  archived: null
+  last_ok: '2026-12-21'
+pack-hacker-civic-panel-loader-24l:
+  url: https://www.packhacker.com/travel-gear/evergoods/civic-panel-loader-24l/
+  kind: review
+  publisher: Pack Hacker
+  published: '2024-11-14'
+  archived: null
+  last_ok: '2026-12-21'
+pack-hacker-mountain-panel-loader-22l:
+  url: https://www.packhacker.com/travel-gear/evergoods/mountain-panel-loader-22l-mpl22/
+  kind: review
+  publisher: Pack Hacker
+  archived: null
+  last_ok: '2026-12-21'
+pack-hacker-civic-access-pouch-0-5l:
+  url: https://www.packhacker.com/travel-gear/evergoods/civic-access-pouch-0-5l/
+  kind: review
+  publisher: Pack Hacker
+  archived: null
+  last_ok: '2026-12-21'
+evergoods-civic-access-pouch-0-5l:
+  url: https://evergoods.us/products/civic-access-pouch-0-5l
+  kind: maker-page
+  publisher: Evergoods
+  archived: null
+  last_ok: '2026-12-21'
+evergoods-civic-access-pouch-0-5l-waxed-canvas:
+  url: https://evergoods.us/products/civic-access-pouch-0-5l-waxed-canvas
+  kind: maker-page
+  publisher: Evergoods
+  archived: null
+  last_ok: '2026-12-21'
+pack-hacker-civic-access-pouch-1l:
+  url: https://www.packhacker.com/travel-gear/evergoods/civic-access-pouch-1l-cap1/
+  kind: review
+  publisher: Pack Hacker
+  archived: null
+  last_ok: '2026-12-21'
+evergoods-civic-access-pouch-1l:
+  url: https://evergoods.us/products/civic-access-pouch-1l
+  kind: maker-page
+  publisher: Evergoods
+  archived: null
+  last_ok: '2026-12-21'
+evergoods-civic-access-pouch-1l-x-pac:
+  url: https://evergoods.us/products/civic-access-pouch-1l-x-pac
+  kind: maker-page
+  publisher: Evergoods
+  archived: null
+  last_ok: '2026-12-21'
+evergoods-civic-access-pouch-1l-waxed-canvas:
+  url: https://evergoods.us/products/civic-access-pouch-1l-waxed-canvas
+  kind: maker-page
+  publisher: Evergoods
+  archived: null
+  last_ok: '2026-12-21'
+pack-hacker-civic-access-pouch-2l:
+  url: https://www.packhacker.com/travel-gear/evergoods/civic-access-pouch-2l-cap2l/
+  kind: review
+  publisher: Pack Hacker
+  archived: null
+  last_ok: '2026-12-21'
+evergoods-civic-access-pouch-2l:
+  url: https://evergoods.us/products/civic-access-pouch-2l
+  kind: maker-page
+  publisher: Evergoods
+  archived: null
+  last_ok: '2026-12-21'
+evergoods-civic-access-pouch-2l-x-pac:
+  url: https://evergoods.us/products/civic-access-pouch-2l-x-pac
+  kind: maker-page
+  publisher: Evergoods
+  archived: null
+  last_ok: '2026-12-21'
+evergoods-civic-access-pouch-2l-waxed-canvas:
+  url: https://evergoods.us/products/civic-access-pouch-2l-waxed-canvas
+  kind: maker-page
+  publisher: Evergoods
+  archived: null
+  last_ok: '2026-12-21'
+alpaka-ultradyne-construction:
+  url: https://alpakagear.com/blogs/news/ultradyne-extreme-durability-all-weather-performance
+  kind: maker-page
+  publisher: ALPAKA
+  archived: null
+  last_ok: '2026-12-21'
+alpaka-flight-pouch:
+  url: https://alpakagear.com/products/flight-pouch
+  kind: maker-page
+  publisher: ALPAKA
+  archived: null
+  last_ok: '2026-12-21'
+alpaka-flight-pouch-ultradyne:
+  url: https://alpakagear.com/products/flight-pouch-ultradyne
+  kind: maker-page
+  publisher: ALPAKA
+  archived: null
+  last_ok: '2026-12-21'
+alpaka-flight-pouch-pro:
+  url: https://alpakagear.com/products/flight-pouch-pro
+  kind: maker-page
+  publisher: ALPAKA
+  archived: null
+  last_ok: '2026-12-21'
+alpaka-flight-pouch-pro-ultradyne:
+  url: https://alpakagear.com/products/flight-pouch-pro-ultradyne
+  kind: maker-page
+  publisher: ALPAKA
+  archived: null
+  last_ok: '2026-12-21'
+pack-hacker-alpaka-flight-pouch:
+  url: https://www.packhacker.com/travel-gear/alpaka/flight-pouch/
+  kind: review
+  publisher: Pack Hacker
+  archived: null
+  last_ok: '2026-12-21'
+pack-hacker-alpaka-flight-pouch-pro:
+  url: https://www.packhacker.com/travel-gear/alpaka/flight-pouch-pro/
+  kind: review
+  publisher: Pack Hacker
+  archived: null
+  last_ok: '2026-12-21'
+alpaka-materials:
+  url: https://alpakagear.com/pages/materials
+  kind: maker-page
+  publisher: ALPAKA
+  archived: null
+  last_ok: '2026-12-21'
+challenge-epx200-fabric:
+  url: https://www.challengesailcloth.com/epx-collection-outdoor
+  kind: maker-page
+  publisher: Challenge Sailcloth
+  archived: null
+  last_ok: '2026-12-21'
+challenge-ecopak-materials:
+  url: https://www.challenge-outdoor.com/ecopak
+  kind: maker-page
+  publisher: Challenge Sailcloth
+  archived: null
+  last_ok: '2026-12-21'
+nomads-nation-alpaka-flight-tote:
+  url: https://nomadsnation.com/alpaka-flight-tote-review/
+  kind: review
+  publisher: Nomads Nation
+  archived: null
+  last_ok: '2026-12-21'
+pack-hacker-alpaka-flight-sling:
+  url: https://www.packhacker.com/travel-gear/alpaka/flight-sling/
+  kind: review
+  publisher: Pack Hacker
+  archived: null
+  last_ok: '2026-12-21'
+nomads-nation-alpaka-flight-sling:
+  url: https://nomadsnation.com/alpaka-flight-sling-review/
+  kind: review
+  publisher: Nomads Nation
+  archived: null
+  last_ok: '2026-12-21'
+alpaka-flight-tote-m:
+  url: https://alpakagear.com/products/flight-tote-m
+  kind: maker-page
+  publisher: ALPAKA
+  archived: null
+  last_ok: '2026-12-21'
+alpaka-flight-tote-l:
+  url: https://alpakagear.com/products/flight-tote-l
+  kind: maker-page
+  publisher: ALPAKA
+  archived: null
+  last_ok: '2026-12-21'
+alpaka-flight-sling-1l:
+  url: https://alpakagear.com/products/flight-sling-1l
+  kind: maker-page
+  publisher: ALPAKA
+  archived: null
+  last_ok: '2026-12-21'
+alpaka-flight-sling-1l-ultradyne:
+  url: https://alpakagear.com/products/flight-sling-1l-ultradyne
+  kind: maker-page
+  publisher: ALPAKA
+  archived: null
+  last_ok: '2026-12-21'
+alpaka-flight-sling-1l-spanish-teal:
+  url: https://alpakagear.com/products/flight-sling-1l-spanish-teal
+  kind: maker-page
+  publisher: ALPAKA
+  archived: null
+  last_ok: '2026-12-21'
+alpaka-flight-sling-2l:
+  url: https://alpakagear.com/products/flight-sling-2l
+  kind: maker-page
+  publisher: ALPAKA
+  archived: null
+  last_ok: '2026-12-21'
+alpaka-flight-sling-2l-ultradyne:
+  url: https://alpakagear.com/products/flight-sling-2l-ultradyne
+  kind: maker-page
+  publisher: ALPAKA
+  archived: null
+  last_ok: '2026-12-21'
+alpaka-flight-sling-2l-spanish-teal:
+  url: https://alpakagear.com/products/flight-sling-2l-spanish-teal
+  kind: maker-page
+  publisher: ALPAKA
+  archived: null
+  last_ok: '2026-12-21'
+niid-neo-kickstarter:
+  url: https://www.kickstarter.com/projects/485414743/neo-n2-and-n1l-evolve-your-everyday-carry
+  kind: maker-page
+  publisher: NIID
+  archived: null
+  last_ok: '2026-12-21'
+niid-warranty:
+  url: https://niid.com/pages/return-exchange-policy
+  kind: maker-page
+  publisher: NIID
+  archived: null
+  last_ok: '2026-12-21'
+niid-neo-n1l:
+  url: https://niid.com/products/niid-neo-nomad-sling-bag-n1l
+  kind: maker-page
+  publisher: NIID
+  archived: null
+  last_ok: '2026-12-21'
+niid-neo-n2:
+  url: https://niid.com/products/niid-neo-nomad-9l-sling-bag-n2
+  kind: maker-page
+  publisher: NIID
+  archived: null
+  last_ok: '2026-12-21'
+bag-and-wallet-alpaka-flight-tote:
+  url: https://www.bagandwallet.ru/blogs/blog/obzor-sumki-alpaka-flight-tote-medium-i-large
+  kind: review
+  publisher: Bag & Wallet
+  archived: null
+  last_ok: '2026-12-21'
+  published: '2025-12-16'
+makuake-magazine-niid-neo-n2:
+  url: https://magazine.makuake.com/articles/niid_neo_nomad2
+  kind: launch-coverage
+  publisher: Makuake Magazine
+  archived: null
+  last_ok: '2026-12-21'
+  published: '2026-03-31'

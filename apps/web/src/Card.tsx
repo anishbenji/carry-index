@@ -6,6 +6,7 @@ import type { ChecklistRow } from "./card-facts.ts";
 import { checklistRows, specFacts } from "./card-facts.ts";
 import { entryTokens, versionTokens } from "./directory.ts";
 import {
+  BACK_ROW_CLEARANCE,
   bagLayout,
   drawingBand,
   drawingViews,
@@ -18,7 +19,7 @@ import {
 } from "./drawing-scale.ts";
 import type { Drawing, DrawingSet } from "./drawings.ts";
 import { BODY_CENTRES, bodyFoot, DRAWINGS, dropPercent, shiftClass } from "./drawings.ts";
-import { fabricGrade, fabricGrades, formatFabric, formatGrams } from "./format.ts";
+import { fabricGrade, formatFabric, formatGrams, shownBase, shownFabrics } from "./format.ts";
 import {
   CLASS_NAMES,
   cardKeys,
@@ -54,7 +55,7 @@ import {
 } from "./scripts/units.ts";
 import type { Figures } from "./scripts/version-selection.ts";
 import type { BagRank, Range } from "./view.ts";
-import { modelSummary, valuesOf, versionName } from "./view.ts";
+import { modelSummary, statusText, valuesOf, versionName } from "./view.ts";
 
 /**
  * One card per model, on the listing and on the bag's own page (v29's card anatomy, items 1 to 7): the header with the
@@ -307,7 +308,7 @@ export function largestView(drawing: DrawingSet): "front" | "side" {
     const { width, height } = viewSize(view, bagLayout(drawing, true).height);
     return width * height;
   };
-  return area(drawing.side) > area(drawing.front) ? "side" : "front";
+  return drawing.side && area(drawing.side) > area(drawing.front) ? "side" : "front";
 }
 
 /**
@@ -528,7 +529,7 @@ function DrawingPanel(props: {
   const frontRoom = (drawing: DrawingSet) =>
     hangRoom(layout.wide ? [drawing.front] : [drawing.front, drawing.side], heightPx, 0);
   const backRoom = (drawing: DrawingSet) =>
-    hangRoom(layout.wide ? [drawing.side, drawing.back] : [drawing.back], heightPx, 10);
+    hangRoom(layout.wide ? [drawing.side, drawing.back] : [drawing.back], heightPx, BACK_ROW_CLEARANCE);
   const backView = (drawing: DrawingSet, back: Drawing) => (
     <div class="vw">
       <div class="im">
@@ -557,11 +558,11 @@ function DrawingPanel(props: {
   );
   // A wide bag's back joins its side, so its second pair is the ¾ alone (D395).
   const second = (drawing: DrawingSet) => (layout.wide ? drawing.iso : drawing.back && drawing.iso);
-  const extra = props.drawing?.open ?? props.drawing?.packed;
+  const extras = props.drawing?.open ?? (props.drawing?.packed ? [{ ...props.drawing.packed, label: "Packed" }] : []);
   const strip = !!props.model.photos?.length;
   const panel = `draw${layout.wide ? " wide-bag" : ""}${props.model.photos?.length ? "" : " solo"}`;
   const views = (
-    <figure class={extra && !strip ? undefined : panel}>
+    <figure class={extras.length && !strip ? undefined : panel}>
       <Show when={props.drawing} fallback={<p class="no-draw">No drawing yet.</p>}>
         {(drawing) => (
           <>
@@ -597,27 +598,31 @@ function DrawingPanel(props: {
                   Front
                 </span>
               </div>
-              <div class="vw">
-                <View
-                  drawing={drawing().side}
-                  cls={shiftClass(dropPercent(drawing().side))}
-                  caption="Side"
-                  heightPx={heightPx}
-                  alt={bag ? `Line-art sketch of the ${props.model.name}, side view` : ""}
-                  eager={eager(drawing(), "side")}
-                />
-                <HangRoom px={layout.wide ? backRoom(drawing()) : frontRoom(drawing())} />
-                <DimRule
-                  builds={props.builds}
-                  multi={props.multi}
-                  dim="depth"
-                  kind="dw"
-                  line={line("side", drawing().side)}
-                />
-                <span class="vlab" aria-hidden="true">
-                  Side
-                </span>
-              </div>
+              <Show when={drawing().side}>
+                {(side) => (
+                  <div class="vw">
+                    <View
+                      drawing={side()}
+                      cls={shiftClass(dropPercent(side()))}
+                      caption="Side"
+                      heightPx={heightPx}
+                      alt={bag ? `Line-art sketch of the ${props.model.name}, side view` : ""}
+                      eager={eager(drawing(), "side")}
+                    />
+                    <HangRoom px={layout.wide ? backRoom(drawing()) : frontRoom(drawing())} />
+                    <DimRule
+                      builds={props.builds}
+                      multi={props.multi}
+                      dim="depth"
+                      kind="dw"
+                      line={line("side", side())}
+                    />
+                    <span class="vlab" aria-hidden="true">
+                      Side
+                    </span>
+                  </div>
+                )}
+              </Show>
               <Show when={layout.wide && drawing().back}>{(back) => backView(drawing(), back())}</Show>
             </div>
             <Show when={second(drawing())}>
@@ -665,33 +670,31 @@ function DrawingPanel(props: {
       </figcaption>
     </figure>
   );
-  if (!extra) return views;
-  const label = props.drawing?.open ? props.model.drawings.find((d) => d.view === "open")?.label : "Packed";
-  if (!label) throw new Error("Missing open drawing label");
-  const figure = (
+  if (!extras.length) return views;
+  const figures = extras.map((extra) => (
     <figure class={strip ? "unscaled-panel" : undefined}>
       <div class="vw">
         <View
           drawing={extra}
           heightPx={Math.min(240, Math.floor((240 * extra.height) / extra.width))}
-          alt={`Line-art sketch of the ${props.model.name}, ${props.drawing?.open ? label : "packed view"}`}
-          caption={label}
+          alt={`Line-art sketch of the ${props.model.name}, ${props.drawing?.packed ? "packed view" : extra.label}`}
+          caption={extra.label}
         />
       </div>
       <figcaption class="fig-cap">
-        <span>{label}</span>
+        <span>{extra.label}</span>
       </figcaption>
     </figure>
-  );
+  ));
   return strip ? (
     <>
       {views}
-      {figure}
+      {figures}
     </>
   ) : (
     <div class={`${panel} unscaled-panel`}>
       {views}
-      {figure}
+      {figures}
     </div>
   );
 }
@@ -778,8 +781,9 @@ function WeightConversion(props: { build: PublicBuild }) {
 function Specs(props: { build: PublicBuild; subject: string; bag: boolean; perLitre: Range | undefined }) {
   const b = props.build;
   const facts = specFacts(b);
-  const styles = fabricGrades(b);
+  const styles = shownFabrics(b);
   const grades = props.bag && styles.length === 0 ? [formatFabric(b.fabric)] : styles;
+  const base = props.bag ? shownBase(b) : undefined;
   return (
     <dl class="specs">
       <div>
@@ -901,6 +905,17 @@ function Specs(props: { build: PublicBuild; subject: string; bag: boolean; perLi
                 </>
               )}
             </For>
+            <Show when={base}>
+              {(style) => (
+                <>
+                  {" · "}
+                  <Show when={fabricNotePath(style())} fallback={style()}>
+                    {(href) => <a href={href()}>{style()}</a>}
+                  </Show>
+                  {" base"}
+                </>
+              )}
+            </Show>
           </dd>
         </div>
       </Show>
@@ -1247,7 +1262,7 @@ function ListingDrawingPanel(props: {
                   {([key, drawing]) => (
                     <div class={`vw view-${key}`}>
                       <div class="im">
-                        <Show when={key === "front" || key === "back"}>
+                        <Show when={key === "front" || (key === "back" && (props.drawing?.side || pair.length === 1))}>
                           <DimRule
                             builds={props.builds}
                             multi={props.multi}
@@ -1334,12 +1349,14 @@ function CardHead(props: { model: PublicModel; bag?: boolean }) {
       <CardHeading model={model} bag={props.bag ?? false} />
       <For each={builds}>
         {(build, i) => (
-          <Show when={build.listPrice || build.productUrl || build.discontinued}>
+          <Show when={build.listPrice || build.productUrl || build.discontinued || build.limited}>
             <div class="buy" data-bp={pane(multi, i())}>
+              <Show when={statusText(build.limited, build.discontinued !== undefined)}>
+                {(status) => <span>{status()}</span>}
+              </Show>
               <Show when={build.discontinued}>
                 {(offer) => (
                   <>
-                    <span>Discontinued</span>
                     <Show when={props.bag}>
                       <span>Last seen for sale {formatDate(offer().lastSeen)}</span>
                     </Show>
@@ -1429,6 +1446,10 @@ function CardContents(props: CardProps & { pxPerMm?: number }) {
   const summary = modelSummary(model);
   const builds = summary.versions;
   const multi = summary.count > 1;
+  // The summary follows catalogue order even when the listing omits other fabrics.
+  const { catalogueBuilds = model.builds }: PublicModel & { catalogueBuilds?: PublicModel["builds"] } = model;
+  // NO_CARRY_TYPES in packages/schema/src/bag-types.ts. The web app imports schema types only.
+  const showFit = !["pouch", "dopp-kit", "packing-cube", "laptop-sleeve"].includes(model.category);
   const gallery = photoGroups(model, builds);
   const claims = model.claims;
   const makerSections = statementSections(model.makerSays, builds);
@@ -1496,7 +1517,7 @@ function CardContents(props: CardProps & { pxPerMm?: number }) {
                     type="radio"
                     name={`b-${model.slug}`}
                     value={String(i() + 1)}
-                    data-fit={bag ? model.builds.indexOf(build) : undefined}
+                    data-fit={bag || showFit ? catalogueBuilds.indexOf(build) : undefined}
                     data-version={bag ? versionId(build.slug) : undefined}
                     id={bag ? `#${versionId(build.slug)}` : undefined}
                     checked={i() === 0}
@@ -1714,6 +1735,9 @@ function CardContents(props: CardProps & { pxPerMm?: number }) {
                 </For>
               </Show>
             </div>
+          </Show>
+          <Show when={!bag && showFit}>
+            <div class="af" data-fit={multi ? undefined : catalogueBuilds.indexOf(builds[0])}></div>
           </Show>
           <Show when={bag}>
             <div class="af" data-slug={model.slug} data-err="The airline list didn’t load. Reopen to retry."></div>

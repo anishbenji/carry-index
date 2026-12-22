@@ -5,7 +5,7 @@ import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import { loadRenderer } from "../apps/web/build/static-site.ts";
 import { bagLayout } from "../apps/web/src/drawing-scale.ts";
-import type { BodyBox, DrawingSet } from "../apps/web/src/drawings.ts";
+import type { BodyBox, Drawing, DrawingSet, View } from "../apps/web/src/drawings.ts";
 import { baseDrop, bodyScale } from "../apps/web/src/drawings.ts";
 import { CATALOGUE } from "../apps/web/test/fixtures.ts";
 import { gotoReady } from "./ready.ts";
@@ -22,7 +22,7 @@ const DRAWING = Object.fromEntries(
     view,
     { src: `/drawings/synthetic/wide-${view}.svg`, width, height },
   ]),
-) as DrawingSet;
+) as Record<View, Drawing>;
 
 // A short sling whose strap hangs far below the back's body, which stands from 39.8 to 275.2 units down its drawing.
 const HANGING_BODIES = {
@@ -55,7 +55,7 @@ function wideBlock(): string {
   return css.slice(open.index + open[0].length, at - 1);
 }
 
-async function wideFixture(page: Page, drawing: DrawingSet = DRAWING) {
+async function wideFixture(page: Page, drawing: Record<View, Drawing> = DRAWING) {
   const base = CATALOGUE.models[0];
   if (!base) throw new Error("Missing synthetic model");
   const model = { ...base, slug: "wide-example", name: "Wide Example", photos: [] };

@@ -417,7 +417,7 @@ ultragrid:
     - uhmwpe_role
     - uhmwpe_content
 ecopak-eplx840:
-  name: EcoPak EPLX840
+  name: ECOPAK EPLX840
   maker: Challenge Sailcloth
   family: ECOPAK
   fibre: recycled polyester
@@ -897,6 +897,24 @@ polyester-840d-recycled:
       fields:
         - name
         - uhmwpe_role
+mindful-microfibre:
+  name: Mindful Microfibre
+  maker: Scarters
+  family: microfibre
+  uhmwpe_role: none
+  uhmwpe_content:
+    published: false
+  in_uhmwpe_section:
+    decision: not-applicable
+  note: Scarters names it beside Everlast Nylon on the Terminal Backpack T2. The listing does not say which panels use it; read from the maker photos, it appears on the lower front pocket faces and lower sides. The fibre is not given.
+  checks:
+    - date: '2026-12-21'
+      source: scarters-terminal-backpack-t2-sand
+      basis: page
+      method: Maker listing. The fibre and mill are not given. The listing does not mention UHMWPE, so uhmwpe_role none is our inference.
+      fields:
+        - name
+        - uhmwpe_role
 everlast-nylon:
   name: Everlast Nylon
   maker: Scarters
@@ -1012,6 +1030,35 @@ robic-400:
     basis: page
     method: Published fabric specification
     fields: [name_as_written]
+robic-70d-ultra-ripstop:
+  name: 70D Robic
+  maker: Hyosung
+  family: nylon
+  fibre: nylon with a UHMWPE ripstop grid
+  construction: 70D Robic nylon with a UHMWPE-reinforced ripstop
+  uhmwpe_role: grid-only
+  uhmwpe_content:
+    published: false
+    statement: The 70D Robic nylon uses UHMWPE only as ripstop reinforcement. Carryology gives no fibre percentage.
+    source: https://www.carryology.com/projects/exclusive-release-matador-x-carryology-edx-lite/
+  in_uhmwpe_section:
+    decision: not-applicable
+    reasons: 'Used here only as a second fabric beside X-Pac VX07. As a shell it would meet the disqualifier: the UHMWPE is only a ripstop reinforcement in a nylon weave.'
+    decided: '2026-12-21'
+  checks:
+  - date: '2026-12-21'
+    source: carryology-collaboration-par-exclusive-release-matador-x-carryology-edx-l
+    basis: page
+    method: Collaboration partner's release page, as recorded on the EDX Lite build
+    fields:
+    - name_as_written
+    - uhmwpe_role
+    - uhmwpe_content
+  - date: '2026-12-21'
+    source: hyosung-robic
+    basis: page
+    method: Hyosung's Robic specification, for the Robic yarn; the release does not name the weaving mill
+    fields: [name_as_written]
 robic-330d:
   name: 330D ROBIC
   maker: Hyosung
@@ -1026,3 +1073,284 @@ robic-330d:
     basis: page
     method: Published fabric specification
     fields: [name_as_written]
+recor-cordura-ripstop:
+  name: Re/Cor CORDURA ripstop nylon
+  maker: CORDURA
+  family: nylon
+  fibre: nylon
+  uhmwpe_role: none
+  uhmwpe_content: *id001
+  in_uhmwpe_section: *id002
+  checks:
+  - date: '2026-12-20'
+    source: able-carry-core-sling-plus-midnight-blue
+    basis: page
+    method: Maker's product page
+    fields: [name_as_written]
+recor-210d-ripstop:
+  name: re/cor 210D ripstop nylon
+  maker: CORDURA
+  family: nylon
+  fibre: nylon
+  uhmwpe_role: none
+  uhmwpe_content: *id001
+  in_uhmwpe_section: *id002
+  checks:
+  - date: '2026-12-20'
+    source: able-carry-max-edc-ripstop-black
+    basis: page
+    method: Maker's product page
+    fields: [name_as_written]
+nylon-840d:
+  name: 840D nylon
+  maker: Mill not stated
+  family: nylon
+  fibre: nylon
+  uhmwpe_role: none
+  uhmwpe_content: *id001
+  in_uhmwpe_section: *id002
+  checks:
+  - date: '2026-12-20'
+    source: rework-gear-toshi-pack-20l-v2
+    basis: page
+    method: Maker's product page
+    fields: [name_as_written]
+nylon-280d-pu:
+  name: 280D PU-coated nylon
+  maker: Mill not stated
+  family: nylon
+  fibre: nylon
+  uhmwpe_role: none
+  uhmwpe_content: *id001
+  in_uhmwpe_section: *id002
+  checks:
+  - date: '2026-12-20'
+    source: almond-oak-25l-v1
+    basis: page
+    method: Maker's product page
+    fields: [name_as_written]
+urban-ripstop-420d:
+  name: Urban Ripstop 420D nylon
+  maker: Moment brand; mill not stated
+  family: nylon
+  fibre: nylon
+  uhmwpe_role: none
+  uhmwpe_content: *id001
+  in_uhmwpe_section: *id002
+  checks:
+  - date: '2026-12-20'
+    source: moment-everything-sling-4l
+    basis: page
+    method: Maker's product page
+    fields: [name_as_written]
+evergoods-840d-ballistic-nylon:
+  name: '840d ballistic nylon 6'
+  maker: EVERGOODS; mill not stated
+  family: nylon
+  fibre: nylon
+  construction: 'Balanced ballistic weave in solution-dyed nylon 6 with a C0 water-repellent finish'
+  uhmwpe_role: none
+  uhmwpe_content: *id001
+  in_uhmwpe_section: *id002
+  note: 'Name as on Evergoods'' CIVIC Half Zip and CIVIC Panel Loader pages. The mill is not given.'
+  checks:
+  - date: '2026-12-21'
+    source: evergoods-civic-half-zip
+    basis: page
+    method: Maker product page
+    fields: [name_as_written]
+evergoods-210d-plain-weave-nylon:
+  name: '210d HT nylon 6,6'
+  maker: EVERGOODS; mill not stated
+  family: nylon
+  fibre: nylon
+  construction: 'High-density plain weave in high-tenacity nylon 6,6, with a PU coating on the back and a silicone finish on the face'
+  uhmwpe_role: none
+  uhmwpe_content: *id001
+  in_uhmwpe_section: *id002
+  note: 'Name as on Evergoods'' MOUNTAIN Panel Loader 22L page. The mill is not given.'
+  checks:
+  - date: '2026-12-21'
+    source: evergoods-mountain-panel-loader-22l
+    basis: page
+    method: Maker product page
+    fields: [name_as_written]
+alpaka-axoflux-210d-nylon:
+  name: Axoflux 210D ripstop nylon
+  maker: ALPAKA
+  family: nylon
+  construction: Ripstop weave, PFAS-free, with a waterproof coating
+  uhmwpe_role: none
+  uhmwpe_content:
+    published: false
+  in_uhmwpe_section:
+    decision: not-applicable
+  checks:
+  - date: '2026-12-21'
+    source: alpaka-flight-pouch
+    basis: page
+    method: Maker fabric or product page
+    fields:
+    - name_as_written
+  - date: '2026-12-21'
+    source: alpaka-materials
+    basis: page
+    method: Maker material specifications
+    fields:
+    - name_as_written
+    - uhmwpe_role
+  fibre: recycled nylon
+alpaka-axoflux-400d-nylon:
+  name: Axoflux 400D ripstop nylon
+  maker: ALPAKA
+  family: nylon
+  construction: Ripstop weave, PFAS-free
+  uhmwpe_role: none
+  uhmwpe_content:
+    published: false
+  in_uhmwpe_section:
+    decision: not-applicable
+  checks:
+  - date: '2026-12-21'
+    source: alpaka-flight-pouch-pro
+    basis: page
+    method: Maker fabric or product page
+    fields:
+    - name_as_written
+  - date: '2026-12-21'
+    source: alpaka-materials
+    basis: page
+    method: Maker material specifications
+    fields:
+    - name_as_written
+    - uhmwpe_role
+  fibre: recycled nylon
+alpaka-axoflux-x-grid-150d-polyester:
+  name: Axoflux X-Grid 150D ripstop polyester
+  maker: ALPAKA
+  family: polyester
+  construction: X-grid ripstop weave
+  uhmwpe_role: none
+  uhmwpe_content:
+    published: false
+  in_uhmwpe_section:
+    decision: not-applicable
+  checks:
+  - date: '2026-12-21'
+    source: alpaka-flight-pouch
+    basis: page
+    method: Maker fabric or product page
+    fields:
+    - name_as_written
+  - date: '2026-12-21'
+    source: alpaka-flight-pouch-pro
+    basis: page
+    method: Maker fabric or product page
+    fields:
+    - name_as_written
+  fibre: polyester
+alpaka-ultradyne-100d:
+  name: Ultradyne 100D
+  maker: ALPAKA
+  family: Ultradyne
+  fibre: UHMWPE
+  construction: Woven UHMWPE and recycled polyester face, recycled nylon reinforcement grid and recycled PET backing, with
+    no DWR coating. PFAS-free.
+  uhmwpe_role: face
+  uhmwpe_content:
+    published: true
+    statement: ALPAKA gives up to 60% UHMWPE in the outer face of Ultradyne.
+    source: https://alpakagear.com/blogs/news/ultradyne-extreme-durability-all-weather-performance
+  in_uhmwpe_section:
+    decision: undecided
+  checks:
+  - date: '2026-12-21'
+    source: alpaka-flight-pouch-ultradyne
+    basis: page
+    method: Maker product page
+    fields:
+    - name_as_written
+  - date: '2026-12-21'
+    source: alpaka-ultradyne-construction
+    basis: page
+    method: Maker fabric article
+    fields:
+    - uhmwpe_role
+    - uhmwpe_content
+  - date: '2026-12-21'
+    source: alpaka-materials
+    basis: page
+    method: Maker materials page identifies Ultradyne as woven
+    fields:
+    - name_as_written
+ecopak-epx200:
+  name: ECOPAK EPX200
+  maker: Challenge Sailcloth
+  family: ECOPAK
+  construction: 200d recycled polyester face, 45° Blue CrossPly, recycled polyester film, 70d recycled polyester ripstop backing,
+    C0 DWR
+  uhmwpe_role: none
+  uhmwpe_content:
+    published: false
+  in_uhmwpe_section:
+    decision: not-applicable
+  checks:
+  - date: '2026-12-21'
+    source: alpaka-flight-pouch
+    basis: page
+    method: Maker fabric or product page
+    fields:
+    - name_as_written
+  - date: '2026-12-21'
+    source: challenge-epx200-fabric
+    basis: page
+    method: Maker EPX200 specification
+    fields:
+    - name_as_written
+  - date: '2026-12-21'
+    source: challenge-ecopak-materials
+    basis: page
+    method: Maker fabric page confirms EPX construction
+    fields:
+    - uhmwpe_role
+  fibre: recycled polyester
+  note: 6.4 oz/yd² (216 g/m²).
+alpaka-axoflux-x-grid-210d-nylon:
+  name: Axoflux X-Grid 210D ripstop nylon
+  maker: ALPAKA
+  family: nylon
+  construction: X-grid ripstop weave
+  uhmwpe_role: none
+  uhmwpe_content:
+    published: false
+  in_uhmwpe_section:
+    decision: not-applicable
+  checks:
+  - date: '2026-12-21'
+    source: alpaka-flight-sling-1l
+    basis: page
+    method: Maker materials panel
+    fields:
+    - name_as_written
+  fibre: nylon
+niid-neo-shield-210d:
+  name: NEO Shield 210D
+  maker: NIID
+  family: nylon
+  construction: Water-repellent 210D fabric
+  uhmwpe_role: none
+  uhmwpe_content:
+    published: false
+  in_uhmwpe_section:
+    decision: not-applicable
+  checks:
+  - date: '2026-12-21'
+    source: niid-neo-kickstarter
+    basis: page
+    method: Maker campaign comparison chart and colour images
+    fields:
+    - name_as_written
+    note: The Kickstarter chart says Polyester / Nylon for the bag. NIID’s N2 storefront image descriptions name nylon
+      for Dewy Moss, Diamond Grid Black and Pearly Gray. The Japanese N2 campaign names nylon for Graphite Gray
+      and polyester for Diamond Grid Black and Pearly Gray. Nylon is the catalogue family for the shared record.
+  fibre: Polyester / Nylon

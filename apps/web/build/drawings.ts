@@ -6,6 +6,7 @@ import type { DrawingScales } from "../src/drawing-scale.ts";
 import {
   bagPxPerMm,
   drawingViews,
+  hangRoom,
   listingDrawHeight,
   listingSet,
   listingViewBox,
@@ -27,6 +28,7 @@ import {
   EXTRA_VIEWS,
   ISO_PRESENCE,
   LISTING_FIT,
+  OPEN_VIEWS,
   SCALED_VIEWS,
   VIEWS,
 } from "../src/drawings.ts";
@@ -803,8 +805,8 @@ export function readSvgFile(
  * Reads, for every mapped bag, the views the validated catalogue approves for it (`models[].drawings`: the site's
  * own drawings, `permission: own`) from the repository at `repo`, and returns each bag's drawing set (keyed by model
  * slug) and the cleaned files to emit, keyed by their site path. A view the catalogue does not list, a refused one
- * included, is never read, emitted or handed to a card, even when its file is on disk; a model without both an
- * approved front and side view gets no set and no files (35 r8). Each view gets its body correction (`bodyScale`, for
+ * included, is never read, emitted or handed to a card, even when its file is on disk; a model without
+ * approval for all its required views gets no set and no files (35 r8). Each view gets its body correction (`bodyScale`, for
  * the views `scaledViews` lists) and its base alignment (`baseDrop`) from `bodyBoxes` where it has them (`BODY_BOXES`
  * and `SCALED_VIEWS` unless a test passes others). Throws, naming the file, on an approved drawing that is missing or
  * unusable, or whose body box does not fit it.
@@ -862,13 +864,20 @@ export function loadDrawings(
   const sources = drawings.files;
   for (const { slug, drawings } of models) {
     const extras = drawings.filter((d) => d.view === "packed" || d.view === "open");
-    if (extras.length > 1) throw new Error(`${slug}: only one unscaled drawing allowed`);
-    const extra = extras[0];
-    if (!extra || (extra.view !== "packed" && extra.view !== "open")) continue;
+    if (!extras.length) continue;
     const code = DRAWINGS[slug];
-    if (!code) throw new Error(`${slug}: no drawing set for ${extra.file}`);
-    const expected = drawingFile(code, extra.view);
-    if (extra.file !== expected) throw new Error(`${slug}: expected ${expected}, got ${extra.file}`);
+    if (!code) throw new Error(`${slug}: no drawing set for ${extras[0]?.file}`);
+    const packed = extras.some((d) => d.view === "packed");
+    if ((packed && extras.length > 1) || extras.length > OPEN_VIEWS.length)
+      throw new Error(`${slug}: unscaled drawings must be one packed or up to three open`);
+    const expected = (packed ? ["packed" as const] : OPEN_VIEWS.slice(0, extras.length)).map((view) =>
+      drawingFile(code, view),
+    );
+    for (const extra of extras) {
+      const index = expected.indexOf(extra.file);
+      if (index < 0) throw new Error(`${slug}: expected ${expected.join(" or ")}, got ${extra.file}`);
+      expected.splice(index, 1);
+    }
   }
   const approved = new Map(models.map((model) => [model.slug, model.drawings]));
   // The catalogue's name for each view (`publicModel.drawings[].view`); the build's `iso` is the three-quarter view.
@@ -878,19 +887,37 @@ export function loadDrawings(
     back: "back",
     iso: "three-quarter",
     packed: "packed",
-    open: "open",
   } as const;
   for (const [slug, code] of Object.entries(DRAWINGS)) {
     const listed = approved.get(slug) ?? [];
     const isApproved = (view: keyof typeof catalogueView) =>
       listed.some((d) => d.view === catalogueView[view] && d.file === drawingFile(code, view));
-    if (!VIEWS.every(isApproved)) continue;
+    const noSide = bodyCentres[code]?.side === null;
+    if (noSide && (listed.some((d) => d.view === "side") || bodyBoxes[code]?.side))
+      throw new Error(`${code}: side view conflicts with side: null in BODY_CENTRES`);
+    // The export drops missing files. Distinguish that from an unapproved view without reading its contents.
+    const required = noSide ? (["front", ...EXTRA_VIEWS] as const) : VIEWS;
+    if (approved.has(slug)) {
+      for (const view of required) {
+        if (
+          !isApproved(view) &&
+          !drawings
+            .list(`${code}/sketch`)
+            .some((entry) => entry.kind === "file" && entry.name === `${code}-sketch-${view}.svg`)
+        )
+          throw new Error(`${drawingFile(code, view)}: missing required drawing`);
+      }
+    }
+    if (!required.every(isApproved)) continue;
     const set: Partial<DrawingSet> = {};
     // Each loaded view's cleaned viewBox, which its body box must have been measured on.
     const viewBoxes: Partial<Record<View, ViewBox>> = {};
-    for (const view of [...VIEWS, ...EXTRA_VIEWS, "packed", "open"] as const) {
-      if (!isApproved(view)) continue;
-      const file = drawingFile(code, view);
+    const approvedViews = ([...VIEWS, ...EXTRA_VIEWS, "packed"] as const)
+      .filter(isApproved)
+      .map((view) => ({ view, file: drawingFile(code, view) }));
+    const interiors = listed.filter((d) => d.view === "open").map((d) => ({ ...d, view: "open" as const }));
+    for (const item of [...approvedViews, ...interiors]) {
+      const { view, file } = item;
       let text: string;
       try {
         const cleaned = cleanDrawing(readSvgFile(drawings, file.slice("drawings/".length), "drawing"));
@@ -900,21 +927,29 @@ export function loadDrawings(
         const viewBox = viewBoxOf(cleaned);
         if (view !== "packed" && view !== "open") viewBoxes[view] = viewBox;
         const src = drawingAddress(file, text);
-        set[view] = { src, width: viewBox[2], height: viewBox[3] };
-        const presence = isoPresence[code];
-        if (view === "iso" && presence !== undefined) set[view].presence = presence;
-        if (view === "iso") iso.set(src, cleaned);
+        const drawing = { src, width: viewBox[2], height: viewBox[3] };
+        if (view === "open") {
+          if (!item.label) throw new Error("missing open drawing label");
+          set.open ??= [];
+          set.open.push({ ...drawing, label: item.label });
+        } else {
+          set[view] = drawing;
+          const presence = isoPresence[code];
+          if (view === "iso" && presence !== undefined) set[view].presence = presence;
+          if (view === "iso") iso.set(src, cleaned);
+        }
       } catch (error) {
         // The file and the reason only: no cause chain in a public build log (35 r9).
         throw new Error(`${file}: ${error instanceof Error ? error.message : String(error)}`);
       }
       files.set(file, text);
     }
-    const sideViewBox = viewBoxes.side;
-    if (set.front && set.side && sideViewBox) {
-      // The published height is the body's (D325), so the side view is drawn taller by what its frame adds around it.
-      const side = bodyBoxes[code]?.side;
-      const frame = side ? sideViewBox[3] / (side[1] - side[0]) : 1;
+    const reference = noSide ? "front" : "side";
+    const referenceBox = viewBoxes[reference];
+    if (set.front && referenceBox) {
+      // The published height is the body's (D325), so the reference view is drawn taller by what its frame adds around it.
+      const referenceBody = bodyBoxes[code]?.[reference];
+      const frame = referenceBody ? referenceBox[3] / (referenceBody[1] - referenceBody[0]) : 1;
       // The body correction (`SCALED_VIEWS`) and the base alignment (`BODY_BOXES`), each set only on a view it changes.
       for (const view of [...VIEWS, ...EXTRA_VIEWS]) {
         const drawing = set[view];
@@ -927,10 +962,10 @@ export function loadDrawings(
           // box in a set whose other approved views have none).
           checkBodyBox(boxes, view, viewBox);
           checkBodyCentre(bodyCentres[code], view, viewBox[2]);
-          const scale = scaled ? bodyScale(boxes, view, viewBox, sideViewBox) : 1;
+          const scale = scaled ? bodyScale(boxes, view, viewBox, referenceBox, reference) : 1;
           // Checked even where the view is not scaled, so every box in the table is checked against its drawing.
-          if (!scaled) bodyScale(boxes, view, viewBox, sideViewBox);
-          const drop = Math.round(baseDrop(boxes, view, viewBox, sideViewBox, scale) * 1e4) / 1e4;
+          if (!scaled) bodyScale(boxes, view, viewBox, referenceBox, reference);
+          const drop = Math.round(baseDrop(boxes, view, viewBox, referenceBox, scale, reference) * 1e4) / 1e4;
           if (view !== "iso" && scale * frame !== 1) drawing.scale = scale * frame;
           if (drop !== 0) drawing.drop = drop;
         } catch (error) {
@@ -938,14 +973,16 @@ export function loadDrawings(
           throw new Error(`${drawingFile(code, view)}: ${error instanceof Error ? error.message : String(error)}`);
         }
       }
-      sets[slug] = {
-        front: set.front,
-        side: set.side,
-        ...(set.back ? { back: set.back } : {}),
-        ...(set.iso ? { iso: set.iso } : {}),
-        ...(set.open ? { open: set.open } : {}),
-        ...(set.packed ? { packed: set.packed } : {}),
-      };
+      const { front, side: profile, back, iso: perspective, ...extra } = set;
+      if (profile)
+        sets[slug] = {
+          front,
+          side: profile,
+          ...(back && { back }),
+          ...(perspective && { iso: perspective }),
+          ...extra,
+        };
+      else if (back && perspective) sets[slug] = { front, back, iso: perspective, ...extra };
     }
   }
   return { sets, files, sources: [...sources], iso };
@@ -968,31 +1005,41 @@ export function listingGeometryCss(
       const height = listingDrawHeight(set, modelSummary(model).versions[0]?.dimensionsMm?.height ?? 0, factor);
       const rules: string[] = [];
       const boxes = BODY_BOXES[DRAWINGS[model.slug] ?? ""];
-      const paintedHeight = (view: DrawingSet["side"]) => viewSize(view, height).height;
-      const sideHeight = paintedHeight(set.side);
+      const paintedHeight = (view: DrawingSet["front"]) => viewSize(view, height).height;
+      const reference = set.side ? "side" : "front";
+      const referenceHeight = paintedHeight(set.side ?? set.front);
       const declarations: string[] = [];
+      let backHang = 0;
+      let frontRoom = 0;
       for (const [key, view] of views) {
         // Front, side, back and iso carry their aspect ratio on the element (width/height, plus viewBox on iso's
         // spacer); only custom extra views need an explicit aspect ratio in CSS.
         if (!["front", "side", "back", "iso"].includes(key))
           declarations.push(`--${viewKey(key)}a:${Math.round((view.width / view.height) * 1e4) / 1e4}`);
       }
-      declarations.push(`--ht:${Math.round(sideHeight * 100) / 100}px`, `--foot:${bodyFoot(model.slug, set)}%`);
+      declarations.push(`--ht:${Math.round(referenceHeight * 100) / 100}px`, `--foot:${bodyFoot(model.slug, set)}%`);
       const lead = pairLead(set, height, stackedViews(model));
       if (lead) declarations.push(`--lead:${lead}rem`);
       for (const [key, view] of views) {
         const box = boxes?.[key as View];
-        const side = boxes?.side;
+        const referenceBox = boxes?.[reference];
         const drop =
-          box && side
-            ? baseDrop(boxes, key as View, box[2], side[2], paintedHeight(view) / sideHeight)
+          box && referenceBox
+            ? baseDrop(boxes, key as View, box[2], referenceBox[2], paintedHeight(view) / referenceHeight, reference)
             : (view.drop ?? 0);
         if (drop) declarations.push(`--${viewKey(key)}s:${Math.round(drop * 1e4) / 1e2}%`);
         // A back view lowered onto the side's base line hangs below its box; its width line clears the overhang.
         const hang = Math.round(drop * paintedHeight(view));
-        if (key === "back" && hang > 0) declarations.push(`--hang:${hang}px`);
+        if (key === "back" && hang > 0) backHang = hang;
+        // The front's row has only the gap above its width line, so it gets room only where a strap passes that gap.
+        if (key === "front") frontRoom = hangRoom([{ ...view, drop }], height, 0);
       }
+      if (backHang) declarations.push(`--hang:${backHang}px`);
+      if (frontRoom) declarations.push(`--fh:${frontRoom}px`);
       rules.push(`${prefix}{${declarations.join(";")}}`);
+      // Without a side, the front shares the back's row and needs the same strap clearance.
+      if (!set.side && !stackedViews(model) && backHang)
+        rules.push(`${prefix} .view-front .im{margin-bottom:var(--drop)}`);
       // The back's line stands in the back's image; its own foot only where the front's would set it half a pixel off.
       const backFoot = set.back ? bodyFoot(model.slug, set, "back") : 0;
       const off = set.back ? (Math.abs(backFoot - bodyFoot(model.slug, set)) / 100) * paintedHeight(set.back) : 0;

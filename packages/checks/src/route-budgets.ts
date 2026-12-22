@@ -50,6 +50,48 @@ export function loadRouteBudgets(
   return parseRouteBudgets(readFileSync(path, "utf8"));
 }
 
+const LISTING_TYPES = new Set(["listing", "backpacks", "backpack-comparison", "directory", "collection"]);
+
+/**
+ * Where `budgets` go past ADR-0017 and its route-type, bag-page-limit and list-page-limit amendments, one line per
+ * breach naming the route type or file cap; empty when they stay within. Changing a figure here needs a recorded decision.
+ */
+export function adr0017Problems(budgets: RouteBudgets): string[] {
+  const problems: string[] = [];
+  const atMost = (what: string, value: number | undefined, limit: number) => {
+    if (value === undefined || value > limit)
+      problems.push(`${what} is ${value ?? "missing"}, ADR-0017 allows ${limit}`);
+  };
+  const exactly = (what: string, value: unknown, wanted: unknown) => {
+    if (value !== wanted) problems.push(`${what} is ${String(value)}, ADR-0017 sets ${String(wanted)}`);
+  };
+  const { routeTypes, files } = budgets;
+  if (routeTypes.bag === undefined) problems.push("bag: no route type, ADR-0017 sets one");
+  for (const [name, row] of Object.entries(routeTypes)) {
+    if (LISTING_TYPES.has(name)) {
+      exactly(`${name}: html`, row.html, 39_999);
+      exactly(`${name}: failAt`, row.failAt, 1);
+      atMost(`${name}: fold html`, row.fold?.html, 14_000);
+      atMost(`${name}: javascript limit`, row.javascript.limit, 15_000);
+      if (row.forecast === undefined) problems.push(`${name}: forecast is missing, ADR-0017 sets one`);
+    } else if (name === "bag") {
+      exactly(`${name}: html`, row.html, 16_000);
+      atMost(`${name}: failAt`, row.failAt, 1);
+      atMost(`${name}: javascript limit`, row.javascript.limit, 8_000);
+      exactly(`${name}: javascript counts`, row.javascript.counts, "widget-code-included");
+    } else {
+      atMost(`${name}: html`, row.html, 14_000);
+      atMost(`${name}: failAt`, row.failAt, 1);
+      atMost(`${name}: javascript limit`, row.javascript.limit, 8_000);
+      exactly(`${name}: javascript counts`, row.javascript.counts, "widget-code-included");
+    }
+  }
+  const cap = (pattern: string) => files.find((row) => row.files.includes(pattern))?.limit;
+  atMost("fabrics/figures/*.svg: cap", cap("fabrics/figures/*.svg"), 2_400);
+  atMost("drawings/**/*.svg: cap", cap("drawings/**/*.svg"), 74_500);
+  return problems;
+}
+
 const byCodeUnit = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0);
 
 const matchesAny = (file: string, patterns: readonly string[]): boolean =>
@@ -156,7 +198,7 @@ function scriptKind(type: string | undefined): "runs" | "skip" | "unknown" {
 /** A preload of a script: `<link rel="modulepreload" href>` or `<link rel="preload" as="script" href>`. */
 const LINK = /<link\b((?:[^>"']|"[^"]*"|'[^']*')*)>/gi;
 /** A root-relative script the page names anywhere, such as the `import()` in the boot snippet. */
-const NAMED_SCRIPT = /["'`(]\/((?:[\w.-]+\/)*[\w.-]+\.m?js)(?=["'`)?#])/g;
+const NAMED_SCRIPT = /["'`(]\/((?:[\w.-]+\/)*[\w.-]+\.(?:m?js|json))(?=["'`)?#])/g;
 /*
  * The import scan fails closed: it may read more imports than a file holds, never fewer. Each specifier it finds is then
  * either counted as a file or reported, so an import it reads wrongly fails the check rather than counting 0 B.
@@ -223,6 +265,17 @@ export function pageScripts(
   const size: Compressed = { gzip: 0, brotli: 0 };
   const queue: { address: string; from: string }[] = [];
   const problems: string[] = [];
+  // Only the two deferred URLs in the chart frame qualify. A preload, script tag or other
+  // reference to the same file still goes through the ordinary queue.
+  const frame =
+    page === "backpacks.html" &&
+    /<div id="vplot" data-src="\/(assets\/weight-chart-[\w-]{8}\.js)" data-json="\/(assets\/weight-chart-[a-f0-9]{8}\.json)"/.exec(
+      html,
+    );
+  if (frame) {
+    const template = `<template data-plot><script type="module" src="/${frame[1]}"></script><script type="module" src="/${frame[1]}#retry"></script></template>`;
+    html = html.replace(template, "");
+  }
   for (const [, attributes = "", body = ""] of html.matchAll(SCRIPT)) {
     const type = attributeValue("type", attributes);
     const kind = scriptKind(type);
@@ -252,7 +305,27 @@ export function pageScripts(
     const href = attributeValue("href", attributes);
     if (preloadsScript && href !== undefined) queue.push({ address: href, from: page });
   }
-  for (const [, file = ""] of html.matchAll(NAMED_SCRIPT)) queue.push({ address: `/${file}`, from: page });
+  if (frame) {
+    for (const [file, limit] of [
+      [frame[1], 11000],
+      [frame[2], 14000],
+    ] as const) {
+      if (!file || !existsSync(join(siteDir, file))) {
+        problems.push(`missing weight chart asset ${file}`);
+        continue;
+      }
+      const bytes = readFileSync(join(siteDir, file));
+      const size = compressed(bytes);
+      if (Math.max(size.gzip, size.brotli) > limit) problems.push(`${file} exceeds ${limit} B`);
+      if (file.endsWith(".js")) {
+        const imports = importSpecifiers(bytes.toString("utf8"), true);
+        problems.push(...imports.problems);
+        for (const address of imports.specifiers) queue.push({ address, from: file });
+      }
+    }
+  }
+  for (const [, file = ""] of (frame ? html.replace(frame[0], "") : html).matchAll(NAMED_SCRIPT))
+    queue.push({ address: `/${file}`, from: page });
   const seen = new Set<string>();
   const outside = new Set<string>();
   while (queue.length > 0) {

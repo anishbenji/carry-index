@@ -3,7 +3,7 @@ import { comparisonExtrema, markGlyph, markLabel, marksFor, primaryMark } from "
 
 /** Metric numbers in a table cell or figure, ignoring thousand separators. */
 export const metricNums = (el: Element): string[] => {
-  const unit = el.querySelector<HTMLElement>("[data-unit]");
+  const unit = el.querySelector<HTMLElement>("[data-i]");
   return (
     ((unit ? (unit.dataset.m ?? unit.textContent) : (el.querySelector(".u-m:not(.cv)") ?? el).textContent) ?? "")
       .replace(/[\u202f,]/g, "")
@@ -40,7 +40,7 @@ export function updateComparisonMarks(table: HTMLTableElement): void {
         const values = price
           ? [price[0]]
           : (figure.dataset.markValues ? figure.dataset.markValues.split(",") : metricNums(figure)).map(Number);
-        const marks = extrema.mixed && price?.[1] ? [] : marksFor(values, ranges[i]);
+        const marks = marksFor(values, ranges[i]);
         const primary = primaryMark(marks);
         figure.className = primary ? `figure ${primary}` : "figure";
         for (const node of figure.querySelectorAll(".mk, .vh")) node.remove();
@@ -69,4 +69,11 @@ export function updateComparisonMarks(table: HTMLTableElement): void {
       }
     }
   }
+
+  // A star out of sight, in a hidden row or an unmarked middle figure, needs no note.
+  const stars = [...table.querySelectorAll(".star")];
+  const starless = (other: string) => stars.every((star) => star.closest(`[hidden], ${other}`));
+  const note = doc.querySelector("#table > .sub");
+  note?.classList.toggle("u-m", starless(".u-m"));
+  note?.classList.toggle("u-i", starless(".u-i"));
 }

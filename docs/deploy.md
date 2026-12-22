@@ -186,14 +186,15 @@ The workflow has five jobs.
      configuration if the budget file does not parse, a built page matches no route type or more than one, or the
      folder has pages but no `404.html`, whose probe below ADR-0046 requires.
    - **Freshness.** A deploy takes a while to reach every edge location, so a reply is measured only when it answers
-     200 and its decoded body is byte for byte the built file. Pages that do not are asked for again every 5 seconds
+     200 (404 for the not-found page) and its decoded body is byte for byte the built file. Pages that do not are asked for again every 5 seconds
      (`LIVE_RETRY_DELAY_MS`), with no new round starting after 90 seconds (`LIVE_FRESH_WINDOW_MS`); a page that still
      differs fails as `not the deployed build after 90 s`, with the reason. A change at the edge that rewrote the
      HTML would show the same way.
    - **Verdict.** It counts the bytes as they arrive, still encoded, and fails the job, printing one line per page and
      encoding, if a page is over its budget, arrives with no `content-encoding` (the edge's compression rule stopped
-     applying) or in another encoding, never serves the built file, or cannot be fetched (a failed or timed-out
-     request is not retried).
+     applying) or in another encoding, never serves the built file, or cannot be fetched. A timed-out request is
+     treated as a stale page: asked again while the 90 seconds allow another round, then failed as `not the deployed
+     build after 90 s`. A request that fails any other way, with no complete reply, fails at once.
    - **Time.** Sixteen requests run at once (`LIVE_CONCURRENCY`), each with 6 seconds to finish
      (`LIVE_REQUEST_TIMEOUT_MS`), and lines print in row order. The step stops after 4 minutes.
 
@@ -498,8 +499,15 @@ included, refuses a run whose report is a copy of another, also when its keys ar
 On pull requests and pushes to `main`, CI's `lighthouse` job passes `--one-run`: each page runs once, every budget
 below is judged on that run except LCP minus TTFB and total blocking time, and those two are printed as "not judged
 here" because the `speed check` job judges load and blocking time instead
-([speed-check amendment](adr/amendments/0017-speed-check.md), options 1a, 2a and 3a). `--one-run` is taken alone, with
+([speed-check amendment](adr/amendments/0017-speed-check.md), options 1a, 2a and 3a). The Performance budget is judged
+there on the score without its blocking-time part, and the full score is printed
+([one-run score amendment](adr/amendments/0017-one-run-score.md)). The speed check judges the median of three CPU-scaled
+traces, not Lighthouse's own blocking score, so the two can disagree. `--one-run` is taken alone, with
 at most `--shard`. The live check keeps three runs and both budgets.
+
+Just after a deploy, one Cloudflare location can briefly serve an unchanged file with another Content-Security-Policy,
+most likely the previous release's. If the live check fails only on that, re-run the failed job once, and look into it if
+it fails again.
 
 The live job prints one diagnostic line per measured navigation, in collection order for each page. It includes
 the unrounded `server-response-time` reading, the request start and deploy confirmation times in UTC, negotiated
@@ -514,7 +522,7 @@ have no effect on build verification or pull-request and `main` verdicts, and co
 | Measure | Budget | Source |
 |---|---|---|
 | Accessibility, Best Practices, SEO | 100 | architecture doc, "Quality gates" |
-| Performance | 95 or more (100 stays the target) | architecture doc, "Quality gates"; ADR-0017 |
+| Performance | 95 or more (100 stays the target); with `--one-run`, of the score without blocking time | architecture doc, "Quality gates"; ADR-0017; [one-run score amendment](adr/amendments/0017-one-run-score.md) |
 | Server response | under 100 ms (Lighthouse's `server-response-time`, as observed); in the live check, at least 2 of the 3 runs cached (`cf-cache-status: HIT`) and at least 2 under 500 ms, warning on a single stall or fewer than 2 loads under 100 ms | architecture doc, "Time to first byte": "Server response under 100 ms in Lighthouse", kept by ADR-0017; the live rule by the [live server-response amendment](adr/amendments/0017-live-server-response-stalls.md) |
 | Cumulative layout shift | 0 | ADR-0017: "CLS 0 in the lab on every template" |
 | Total blocking time | under 50 ms on content pages and on the listing; in the live check, the middle value of the 3 runs | ADR-0017: "total blocking time at 4x CPU 0 ms on content pages and under 50 ms on the listing", the content-page number changed to under 50 ms by the [content blocking-time amendment](adr/amendments/0017-content-blocking-time.md); on pull requests and pushes to `main` the `speed check` judges blocking time instead ([speed-check amendment](adr/amendments/0017-speed-check.md)); the live check's middle value by the [live blocking-time amendment](adr/amendments/0017-live-blocking-middle.md); content-page blocking time warns on live deploys ([amendment](adr/amendments/0017-two-speed-budgets-warn.md), [per-page amendment](adr/amendments/0017-speed-budgets-page-by-page.md), [base-comparison amendment](adr/amendments/0017-speed-budgets-compare-base.md)) |

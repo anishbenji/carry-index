@@ -43,11 +43,21 @@ class PackedFiguresTest(unittest.TestCase):
             with self.subTest(fields=fields):
                 self.assertFalse(VARIANT.is_valid(dict(BUILD, **fields)))
 
+    def test_empty_made_in_is_refused(self):
+        self.assertTrue(VARIANT.is_valid(dict(BUILD, made_in='Vietnam')))
+        self.assertFalse(VARIANT.is_valid(dict(BUILD, made_in='')))
+
     def test_inches_rounded_to_a_quarter(self):
         size = {'dims_cm': {'h': 22, 'w': 30, 'd': 10}, 'dims_in': {'h': 8.75, 'w': 11.75, 'd': 4}}
         errors = []
         validate.check_lengths(dict(BUILD, packed=size), 'example-pack', errors)
         self.assertEqual(errors, [])
+
+    def test_listed_size_printed_in_both_systems(self):
+        for cm, inches, agree in [(7, 2.5, True), (7, 2.366, True), (7, 2.358, False), (12, 5, True),
+                                  (6.9, 2.5, False), (7.5, 2.8, False), (7.5, 3, True), (50.5, 19.2, True)]:
+            with self.subTest(cm=cm, inches=inches):
+                self.assertEqual(validate.sides_agree(cm, inches), agree)
 
     def test_disagreement_and_reversed_range(self):
         for fields in [{'packed': dict(SIZE, dims_in={'h': 6.5, 'w': 8.9, 'd': 2.8})},
@@ -64,6 +74,18 @@ class DrawingTest(unittest.TestCase):
         errors = []
         validate.check_drawings({'drawings': [{'view': 'open'}, {'view': 'packed'}]}, 'sample', errors)
         self.assertEqual(errors, ['sample: only one unscaled drawing allowed'])
+
+    def test_numbered_open_drawings(self):
+        rows = [dict(view='open', label=f'Pocket {i}', file=f'sample-sketch-open{suffix}.svg')
+                for i, suffix in enumerate(['', '-2', '-3'])]
+        def problems(items):
+            errors = []
+            validate.check_drawings({'drawings': items}, 'sample', errors)
+            return errors
+        self.assertEqual(problems(rows[::-1]), [])
+        self.assertTrue(problems(rows[1:]))
+        self.assertTrue(problems(rows + [rows[0]]))
+        self.assertTrue(problems([rows[0], dict(rows[1], label=rows[0]['label'])]))
 
     def test_open_label_belongs_only_to_drawings(self):
         rows = DEFS['bagFile']['properties']['model']['properties']['drawings']

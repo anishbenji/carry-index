@@ -171,3 +171,19 @@ describe("T8 check 1: records with fixed keys (security review r1, P1)", () => {
     expect(openShapes({ sample })).toEqual([]);
   });
 });
+
+test("a new string position in a chart model or build changes the published surface", () => {
+  const chart = catalogue.weightChartSchema;
+  const model = chart.shape.models.element;
+  const [slug, name, short, shape, builds] = model.def.items;
+  const build = builds.element;
+  const extended = chart.extend({
+    models: z.array(
+      z.tuple([slug, name, short, shape, z.array(z.tuple([...build.def.items, z.string()])), z.string()]),
+    ),
+  });
+  const surface = publicSurface({ chart: extended });
+  expect(surface).not.toEqual(publicSurface({ chart }));
+  expect(surface).toContain("chart.models[][5]: string");
+  expect(surface).toContain("chart.models[][4][][4]: string");
+});

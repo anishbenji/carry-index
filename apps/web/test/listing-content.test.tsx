@@ -350,7 +350,7 @@ describe("a multi-build card", () => {
       if (!model) throw new Error("Missing drawing fixture");
       const sizes = modelSummary(model).versions.map((build) => build.dimensionsMm);
       expect(sizes[0]?.height).toBe(457);
-      expect(draw?.querySelector('.dh [data-unit="mm"]')?.getAttribute("data-i")).toBe("18\u202fin");
+      expect(draw?.querySelector('.dh [data-i$="in"]')?.getAttribute("data-i")).toBe("18\u202fin");
       const height = Number(draw?.querySelector(".dh svg")?.getAttribute("height"));
       const widths = [...(draw?.querySelectorAll(".view-front .dw [data-bp]") ?? [])].map((label, index) => {
         const mm = sizes[index]?.width;
@@ -545,8 +545,8 @@ describe("the listing controls", () => {
     try {
       openPanel(document);
       expect(root.querySelector('#cj-sort option[value="price-asc"]')).not.toBeNull();
-      expect(text(root.querySelector(`tr[data-model="${euro.slug}"] .price-cell`))).toBe("€230 (about $260)");
-      expect(root.querySelector(".price-cell .mk")).toBeNull();
+      expect(text(root.querySelector(`tr[data-model="${euro.slug}"] .price-cell`))).toBe("○$260* converted (weakest)");
+      expect(text(root.querySelector(`tr[data-model="${usd.slug}"] .price-cell .best`))).toMatch(/^●\$\d+ \(best\)$/);
       expect(root.querySelector("#table td.best:nth-child(6), #table td.worst:nth-child(6)")).toBeNull();
       const numHeads = [...root.querySelectorAll("#table thead th.num")].map((th) =>
         text(th.querySelector(".sort-txt") ?? th),

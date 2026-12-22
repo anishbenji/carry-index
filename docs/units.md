@@ -86,7 +86,8 @@ ounce wording in `asPrinted`, and whether the pounds are ours) and `dimensionsIn
 two decimals, inches to one) and marks it converted. It stops the build when a `units` block disagrees with
 `weight_g` or `dims_cm`, when pounds have more than two decimals or converted inches more than one (a maker's own
 inches stay as printed: 17.875 in), when two figures the maker printed sit more than 4% apart (the grams and its ounces
-where it prints them, so 746 g and 27.4 oz stop the build, though its 1.71 lb is within 4%), when a figure marked `converted` is not the other system's figure converted and rounded as the table
+where it prints them, so 746 g and 27.4 oz stop the build, though its 1.71 lb is within 4%; a side printed in whole centimetres may instead be less than 1 cm from its inches, whatever the other sides, as a maker's
+rounding alone passes 4% on a small bag: 2.5 in printed as 7 cm), when a figure marked `converted` is not the other system's figure converted and rounded as the table
 above says (pounds to two decimals, grams to the whole gram, inches and centimetres to one decimal; grams from the
 maker's own figure, its ounces where it prints them, so 27.4 oz is 777 g, never 776 g from its 1.71 lb), when the
 maker's ounces are not its pounds, when both systems are marked converted, or when a build has `units.dims` but no `dims_cm`.
@@ -152,14 +153,18 @@ and CSS shows one.
 | Weight for volume | grams per litre to 1 decimal: `27.1 g/L` | litres per pound to 1 decimal, worked out from the grams per litre: `16.7 L/lb` (the inverse, so a range lists its ends the other way round) | Yes |
 | Dimensions (H × W × D) | centimetres: as the maker prints them (`48.2 cm`, `46 cm`), to the whole centimetre when converted from the maker's inches (`47 cm`) | the maker's own inches as printed (`19.25 in`, `18 in`); ours, from millimetres, to 1 decimal (`20.5 in`) | Yes |
 | Laptop size | inches as the maker gives it: `16″`, `15.5″` | the same | **No** (rule 5) |
-| Price | the maker's currency, with a rough USD figure for other currencies, e.g. `₹5,999 (about $60)` | the same | **No** (rule 5) |
-| Chart | volume across in litres, weight up in grams every 200 g, lines at whole grams per litre (60 to 15) | volume across in litres, weight up in pounds every half pound, lines at whole litres per pound (7 to 30, F-3) | Weight axis and line labels |
+| Price | on a bag's card and page, the maker's currency, with a rough USD figure for other currencies, e.g. `₹5,999 (about $60)`; everywhere else (a list's price range, the comparison table), that dollar figure alone: `$60` | the same | **No** (rule 5) |
+| Chart | volume across in litres, weight up in grams every 200 g, lines at whole grams per litre (60 to 15) | volume across in litres, weight up in pounds every quarter pound on the pouches chart and every half pound elsewhere, lines at whole litres per pound (7 to 30, F-3) | Weight axis and line labels |
 | Title block | `litres · grams` | `litres · pounds` | Weight only |
 
 - **Marked converted (rule 2).** A card says "converted from the maker's pounds" or "converted from the maker's inches"
   beside a metric figure that is ours, in metric only, and "converted from the maker's grams" or "converted from the
   maker's centimetres" beside an imperial one, in imperial only. The comparison table and the bag page’s Versions
-  table put "converted" beside a figure in the unit system where it was converted. A range end carries the note
+  table put a star on a figure in the unit system where it was converted ("458*–503 g*"), with one note beside the table:
+  "* Converted from the maker’s own units." The note shows only while the units on screen have a starred figure in that
+  table. Screen readers hear "converted" with the figure. A comparison-table price worked out from another currency is starred in
+  both systems. The note names what the table's versions have: "units" for weights, "currency" for prices alone
+  ("* Converted from the maker’s own currency."), and "units or currency" for both. A range end carries the star
   if any version at that figure needs it. A difference worked out from a converted figure
   starts "About" in the system where it is ours, as does an imperial difference worked out from the grams because
   the makers' own pounds show none or point the other way (the export accepts printed pounds within 4% of the grams).

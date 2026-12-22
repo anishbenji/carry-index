@@ -12,6 +12,7 @@ const PHOTO_BAG = "/bags/tortuga-superlite-backpack";
 
 const CUTS: readonly (readonly [name: string, after: RegExp, last: string, bag?: string])[] = [
   ["the price", /class="price">[^<]*<\/span><\/span>/, ".buy .price"],
+  ["the first version's button", /<fieldset class="bsw">.*?<input [^>]*>/s, ".bsw input"],
   ["the height line", /<span class="dim dh[^"]*"[^>]*>/, ".v-fs .dh"],
   ["the front drawing", /<img [^>]*-front\.svg\?v=[0-9a-f]{6}"[^>]*>/, '.v-fs img[src*="-front.svg?v="]'],
   ["the front view", /<span class="vlab"[^>]*>Front<\/span><\/div>/, ".v-fs .vw:first-child .vlab"],
@@ -124,7 +125,7 @@ test("every card shows its name, price and drawings once the listing has loaded"
   await page.goto("/backpacks/uhmwpe", { waitUntil: "load" });
   const without = await page.locator("#packs .card").evaluateAll((cards) =>
     cards.flatMap((card) =>
-      [".card-head > :first-child", ".buy", ".v-fs"]
+      [".card-head > :first-child", ".buy", ".bsw > *", ".v-fs"]
         .filter((part) => {
           const parts = [...card.querySelectorAll(part)];
           return parts.length > 0 && parts.every((el) => getComputedStyle(el).display === "none");
@@ -387,7 +388,7 @@ const PAUSES: readonly (readonly [
   ],
   ["@phone-light", "/", "the start of the wordmark", 'aria-current="page">Ca', ".wordmark", ".topnav"],
   ["@phone-light", "/", "the introduction's link", '<p class="me">Hi, <a href="/about">', ".me a", ".me"],
-  ["@phone-light", "/", "the start of a hero link", '<a href="/bags">All b', '.go a[href="/bags"]', ".go"],
+  ["@phone-light", "/", "the start of a hero link", '<a href="/fabrics">Fabric g', '.go a[href="/fabrics"]', ".go"],
   [
     "@phone-light",
     PHOTO_BAG,
@@ -519,7 +520,7 @@ for (const tag of ["@once", "@phone-light"] as const) {
   });
 }
 
-test("the fabric introduction on each backpack listing stays still and shows while the fabric cards arrive", {
+test("the fabric introduction on each backpack listing stays hidden until it is complete and shows while the fabric cards arrive, and on the UHMWPE backpacks list it stays still", {
   tag: "@once",
 }, async ({ context, baseURL }) => {
   if (!baseURL) throw new Error("no base URL");

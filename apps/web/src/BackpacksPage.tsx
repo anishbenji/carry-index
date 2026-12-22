@@ -13,6 +13,7 @@ import {
   CLASS_NAMES,
   cardKeys,
   classRanges,
+  dollarAmount,
   fabricCardUsage,
   formatPriceRange,
   makerLine,
@@ -32,15 +33,7 @@ import {
   UhmwpeIntro,
 } from "./pages.tsx";
 import type { BackpackFallback } from "./routes.ts";
-import {
-  BACKPACKS_PATH,
-  backpackPath,
-  bagPath,
-  CARDS_IN_HTML,
-  MAX_ON_PAGE,
-  pageNumber,
-  UHMWPE_PATH,
-} from "./routes.ts";
+import { BACKPACKS_PATH, bagPath, CARDS_IN_HTML, listPath, pageNumber, singlePageMax, UHMWPE_PATH } from "./routes.ts";
 import { sharedScale } from "./scripts/listing-rules.ts";
 import { listingRanks, listingStats, modelSummary, modelsByLightest } from "./view.ts";
 
@@ -50,24 +43,18 @@ export interface LaterBags {
   after: number;
 }
 
-function priceRangesOf(models: readonly PublicModel[]) {
-  const byCurrency = new Map<string, Parameters<typeof formatPriceRange>[0]>();
-  for (const model of models) {
-    for (const build of model.builds) {
-      if (!build.listPrice) continue;
-      const { amount, currency, rate } = build.listPrice;
-      const cur = byCurrency.get(currency);
-      if (!cur) byCurrency.set(currency, { currency, min: amount, max: amount, rate });
-      else {
-        cur.min = Math.min(cur.min, amount);
-        cur.max = Math.max(cur.max, amount);
-      }
-    }
-  }
-  return [...byCurrency.values()];
+export interface PlotFrame {
+  script: string;
+  url: string;
+  integrity: string;
+  phone: string;
+  wide: string;
+  fabrics: string[];
+  phoneRays: string;
+  wideRays: string;
 }
-
 export function BackpacksPage(props: {
+  plot?: PlotFrame;
   models: readonly PublicModel[];
   graflyte?: readonly PublicModel[];
   drawings: Readonly<Record<string, DrawingSet>>;
@@ -88,7 +75,7 @@ export function BackpacksPage(props: {
   const mixed = singleCurrency(models) === null;
   const priced = models.some((model) => modelSummary(model).priced > 0);
   const ranks = props.group ? undefined : listingRanks(models, props.uhmwpe ? "UHMWPE backpack" : "backpack");
-  const numbered = models.length > MAX_ON_PAGE && props.fallback !== "compare";
+  const numbered = models.length > singlePageMax(props) && props.fallback !== "compare";
   const current = pageNumber(props.fallback);
   const start = numbered && props.later ? (current - 1) * CARDS_IN_HTML : 0;
   const inHtml = models.slice(start, props.later && start + props.later.after);
@@ -102,8 +89,9 @@ export function BackpacksPage(props: {
   const scaleNote = (page: number[], interactive = false) => {
     const shared = sharedScale(page);
     if (!shared && !interactive) return null;
-    const text =
-      "The front and side drawings share one height scale across all cards; read the dimension labels for width and depth.";
+    const text = models.some(({ slug }) => props.drawings[slug] && !props.drawings[slug]?.side)
+      ? "The front drawings share one height scale across all cards. Each card lists height, width and depth."
+      : "The front and side drawings share one height scale across all cards; read the dimension labels for width and depth.";
     return (
       <p
         hidden={!shared}
@@ -115,8 +103,9 @@ export function BackpacksPage(props: {
     );
   };
 
-  const base = props.group?.path ?? backpackPath(props.uhmwpe);
+  const base = listPath(props);
   const name = props.group?.title ?? (props.uhmwpe ? "UHMWPE backpacks" : "Backpacks");
+  const pagesLabel = props.group ? `${name} pages` : "Backpack pages";
   const card = (model: PublicModel) => (
     <Card
       mixed={mixed}
@@ -156,19 +145,19 @@ export function BackpacksPage(props: {
           <h1 class="display">
             {name} · {second ? "Page 2" : "Comparison"}
           </h1>
-          <nav class="thin" aria-label="Backpack pages">
+          <nav class="thin" aria-label={pagesLabel}>
             <a href={base}>Page 1</a> ·{" "}
             {second ? <a href={`${base}/compare`}>Full comparison table</a> : <a href={`${base}/page/2`}>Page 2</a>}
           </nav>
         </header>
         {second ? (
-          <section id="packs" class="bpacks" aria-labelledby="packsH">
+          <section id="packs" class="bpacks" aria-labelledby="packsH" data-list={base}>
             <h2 class="display" id="packsH">
               Specs and reviews
             </h2>
             {scaleNote(groups.slice(CARDS_IN_HTML))}
             {/* biome-ignore lint/a11y/noRedundantRoles: Safari drops the list role when list-style is none. */}
-            <ol class="cards" role="list" start={CARDS_IN_HTML + 1}>
+            <ol class="cards" role="list" start={CARDS_IN_HTML + 1} data-facet-list="backpacks">
               <For each={models.slice(CARDS_IN_HTML)}>{card}</For>
             </ol>
             <h2 class="display">
@@ -191,7 +180,7 @@ export function BackpacksPage(props: {
     );
   }
   const stats = models.length > 0 ? listingStats(models) : undefined;
-  const priceRanges = priceRangesOf(models);
+  const prices = models.flatMap((m) => m.builds.flatMap((b) => (b.listPrice ? dollarAmount(b.listPrice) : [])));
   const classes = BUILD_CLASSES.filter((c) => models.some((m) => m.buildClass === c));
   const ranges = classRanges(models);
   const fabricCards = FAMILIES.map((f) => ({
@@ -241,7 +230,11 @@ export function BackpacksPage(props: {
             <span class="chip">
               <WeightSpread grams={stats.weight} pounds={stats.pounds} />
             </span>
-            <For each={priceRanges}>{(range) => <span class="chip">{formatPriceRange(range)}</span>}</For>
+            <Show when={prices.length > 0}>
+              <span class="chip">
+                {formatPriceRange({ currency: "USD", min: Math.min(...prices), max: Math.max(...prices) })}
+              </span>
+            </Show>
           </p>
         )}
         <Show when={models.length > 0}>
@@ -271,7 +264,7 @@ export function BackpacksPage(props: {
           </nav>
         </Show>
       </header>
-      <section id="packs" class="bpacks" aria-labelledby="packsH">
+      <section id="packs" class="bpacks" aria-labelledby="packsH" data-list={base}>
         <h2 class="display" id="packsH">
           Specs and reviews
         </h2>
@@ -307,7 +300,7 @@ export function BackpacksPage(props: {
           <For each={numbered ? [] : models.slice(inHtml.length)}>{(model) => <LaterCard model={model} />}</For>
         </ol>
         <Show when={numbered && props.later}>
-          <nav aria-label="Backpack pages" data-pages>
+          <nav aria-label={pagesLabel} data-pages>
             <For each={Array.from({ length: Math.ceil(models.length / CARDS_IN_HTML) }, (_, i) => i + 1)}>
               {(n) => (
                 <>
@@ -321,7 +314,7 @@ export function BackpacksPage(props: {
               Full comparison table
             </a>
           </nav>
-          <ul data-other aria-label="Backpacks on other pages">
+          <ul data-other aria-label={props.group ? "Bags on other pages" : "Backpacks on other pages"}>
             <For each={models.filter((model) => !inHtml.includes(model))}>
               {(model) => (
                 <li id={`bag-${model.slug}`}>
@@ -353,21 +346,78 @@ export function BackpacksPage(props: {
           <h2 class="display" id="mapH">
             {props.group || props.uhmwpe ? "Weight against volume" : "Weight against volume (all backpacks)"}
           </h2>
-          {!props.group && (
-            <p class="lede">
-              <ClassRange label="Ultralight packs" range={ranges.ultralight} />
-              <ClassRange
-                label="Structured packs"
-                range={ranges.structured}
-                tail=" Frames, padding and heavier zips add weight."
-              />
-              <ClassRange label={packableLabel(models)} range={ranges.packable} one={packableBuilds(models) === 1} />
-            </p>
-          )}
-          <Chart preset={props.group?.chart} models={models} backpacks uhmwpe={props.uhmwpe} />
-          <p class="legend">
-            <For each={classes}>{(c) => <span class={`lg c-${c}`}>{CLASS_NAMES[c]}</span>}</For>
-          </p>
+          <Show
+            when={current === 1 || props.uhmwpe}
+            fallback={
+              <p class="lede">
+                <a data-chart href={`${base}#map`}>
+                  Chart on page 1
+                </a>
+              </p>
+            }
+          >
+            {!props.group && (
+              <p class="lede">
+                <ClassRange label="Ultralight packs" range={ranges.ultralight} />
+                <ClassRange
+                  label="Structured packs"
+                  range={ranges.structured}
+                  tail=" Frames, padding and heavier zips add weight."
+                />
+                <ClassRange label={packableLabel(models)} range={ranges.packable} one={packableBuilds(models) === 1} />
+              </p>
+            )}
+            {props.plot ? (
+              <div
+                id="vplot"
+                data-src={props.plot.script}
+                data-json={props.plot.url}
+                data-integrity={props.plot.integrity}
+              >
+                <div class="plot-controls"></div>
+                <div class="chart-wrap">
+                  <picture>
+                    <source media="(max-width:600px)" srcset={props.plot.phone} />
+                    <img
+                      loading="lazy"
+                      width="1082"
+                      height="1120"
+                      src={props.plot.wide}
+                      alt="Backpack weights in grams against volume in litres. The comparison table lists every backpack."
+                    />
+                  </picture>
+                  <svg
+                    class="chart"
+                    role="img"
+                    aria-label="Weight against volume. The comparison table lists every backpack."
+                    font-size="12"
+                    font-weight="650"
+                  >
+                    <g class="contrast-guides">
+                      <svg aria-hidden="true" viewBox="0 0 348 1000">
+                        <path class="ray" d={props.plot.phoneRays} />
+                      </svg>
+                      <svg aria-hidden="true" viewBox="0 0 1082 1120">
+                        <path class="ray" d={props.plot.wideRays} />
+                      </svg>
+                    </g>
+                  </svg>
+                </div>
+                <small>
+                  <For each={props.plot.fabrics}>{(name) => <span hidden={!name}>{name}</span>}</For>
+                  <br />● Structured　■ Ultralight　○ Packable. The largest mark shows the lightest build. Bars join the
+                  lightest and heaviest builds. Marks at the same volume can shift up to 0.4 L either way.
+                </small>
+              </div>
+            ) : (
+              <>
+                <Chart preset={props.group?.chart} models={models} backpacks uhmwpe={props.uhmwpe} />
+                <p class="legend">
+                  <For each={classes}>{(c) => <span class={`lg c-${c}`}>{CLASS_NAMES[c]}</span>}</For>
+                </p>
+              </>
+            )}
+          </Show>
         </section>
       </Show>
       <Show when={fabricCards.length > 0}>

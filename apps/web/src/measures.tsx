@@ -8,29 +8,25 @@ import { formatGramsPerLitre } from "./view.ts";
 /*
  * The boot snippet and controls swap the metric text inside each span with the imperial text in data-i.
  * Use the maker's own imperial figure when the export carries one (docs/units.md, rule 1), otherwise convert
- * the metric figure at build time. Volume stays in litres in both systems (rule 5), so it needs neither attribute.
+ * the metric figure at build time. Volume stays in litres in both systems (rule 5), so it needs no alternate text.
  */
 
 /** A weight in grams; `imperial` is its imperial text when the maker's own figure gives it. */
 export const Weight = (props: { g: number; imperial?: string | undefined }) => (
-  <span data-unit="g" data-i={props.imperial ?? formatImperial("g", props.g)}>
+  <span data-g="1" data-i={props.imperial ?? formatImperial("g", props.g)}>
     {formatGrams(props.g)}
   </span>
 );
 export const Litres = (props: { l: number }) => <span class="litres">{formatCapacity(props.l)}</span>;
 export const PerLitre = (props: { v: number }) => (
-  <span data-unit="gpl" data-i={formatImperial("gpl", props.v)}>
-    {formatGramsPerLitre(props.v)}
-  </span>
+  <span data-i={formatImperial("gpl", props.v)}>{formatGramsPerLitre(props.v)}</span>
 );
 /**
  * A length in whole millimetres, shown in centimetres (rounded to the centimetre when converted from inches);
  * `imperial` is its imperial text when the maker's own inches give it.
  */
 export const Length = (props: { mm: number; converted: boolean; imperial?: string | undefined }) => (
-  <span data-unit="mm" data-i={props.imperial ?? formatImperial("mm", props.mm)}>
-    {formatCm(props.mm, props.converted)}
-  </span>
+  <span data-i={props.imperial ?? formatImperial("mm", props.mm)}>{formatCm(props.mm, props.converted)}</span>
 );
 
 /** A range's text in each unit system; CSS shows the copy for the current units, so no script converts it. */

@@ -1,0 +1,341 @@
+model:
+  id: evergoods-civic-access-pouch-1l
+  brand: evergoods
+  label: CIVIC Access Pouch 1L
+  family: CIVIC Access Pouch
+  category: pouch
+  sub_styles:
+  - edc-organizer
+  carry_modes:
+  - hand
+  use:
+  - edc
+  build_class: structured
+  drawings:
+  - file: drawings/evergoods-civic-access-pouch-1l/sketch/evergoods-civic-access-pouch-1l-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/evergoods-civic-access-pouch-1l/sketch/evergoods-civic-access-pouch-1l-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/evergoods-civic-access-pouch-1l/sketch/evergoods-civic-access-pouch-1l-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/evergoods-civic-access-pouch-1l/sketch/evergoods-civic-access-pouch-1l-sketch-open.svg
+    kind: drawing
+    view: open
+    label: Main compartment
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews:
+  - source: pack-hacker-civic-access-pouch-1l
+    covers: Standard nylon version. The magnetic flap feels secure and the gussets make room for bulky gear. The open sides
+      mean loose items need to go in a pocket before folding it shut.
+    used_for: []
+  pitch:
+    text: A slim organiser that expands as you fill it.
+    basis: ours
+    decided: '2026-12-21'
+    source: evergoods-civic-access-pouch-1l
+variants:
+- id: civic-access-pouch-1l
+  name: CIVIC Access Pouch 1L
+  short_name: Nylon
+  page: evergoods-civic-access-pouch-1l
+  link:
+    url: https://evergoods.us/products/civic-access-pouch-1l
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell:
+    - nylon-420d-high-tenacity
+    shell_as_written: 420d HT nylon 6 with PU coating (Solution Dyed Black); 420d HT nylon 6,6 with PU coating (other colours)
+    lining: 210d HT nylon 6,6 HT with PU coating on back and silicone finish on the face
+    lining_material: evergoods-210d-plain-weave-nylon
+  volume_l: 1.0
+  weight_g: 147
+  dims_cm:
+    h: 14.6
+    w: 25.4
+    d: 1.9
+  as_written:
+    weight: 5.2oz | 147.4g
+    dims: 10"W x 5.75"D x 0.75"H | 25.4W x 14.6D x 1.9H cm
+  opening: Clamshell with magnetic flap
+  price:
+    amount: 75
+    currency: USD
+    seller: evergoods
+  release: regular
+  warranty: Lifetime warranty
+  checks:
+  - date: '2026-12-21'
+    source: evergoods-civic-access-pouch-1l
+    basis: page
+    method: Maker product page
+    fields:
+    - name
+    - price
+    - volume_l
+    - weight_g
+    - dims_cm
+    - fabric.shell
+    - fabric.lining
+    - opening
+    - warranty
+  units:
+    weight:
+      metric:
+        g: 147
+        from: maker
+      imperial:
+        lb: 0.33
+        shown: 5.2 oz
+        from: maker
+    dims:
+      metric:
+        cm:
+        - 14.6
+        - 25.4
+        - 1.9
+        from: maker
+      imperial:
+        in:
+        - 5.75
+        - 10
+        - 0.75
+        from: maker
+  notes:
+    dims_cm: The maker labels the short face axis D and the empty thickness H.
+  card:
+    opens:
+      value: clamshell
+      words: Clamshell with magnetic flap
+      basis: page
+      source: evergoods-civic-access-pouch-1l
+      read: '2026-12-21'
+      quote: Clamshell opening
+    laptop_access: null
+    laptop_fits: null
+    zips:
+    - words: 'YKK #5RC with DWR finish'
+      basis: page
+      source: evergoods-civic-access-pouch-1l
+      read: '2026-12-21'
+      quote: 'YKK #5RC with DWR finish'
+    max_load: null
+    hip_belt: null
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets: null
+    hidden_pocket: null
+    luggage_pass_through: null
+- id: civic-access-pouch-1l-x-pac
+  name: CIVIC Access Pouch 1L - X-Pac
+  short_name: X-Pac
+  page: evergoods-civic-access-pouch-1l-x-pac
+  link:
+    url: https://evergoods.us/products/civic-access-pouch-1l-x-pac
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell:
+    - x-pac-x42
+    shell_as_written: Black X-Pac X42
+    lining: Coyote Brown 210d HT nylon with PU coating on back and silicone finish on the face
+  volume_l: 1.0
+  weight_g: 166
+  dims_cm:
+    h: 14.6
+    w: 25.4
+    d: 1.9
+  as_written:
+    weight: 5.85oz | 166g
+    dims: 10"W x 5.75"D x 0.75"H | 25.4W x 14.6D x 1.9H cm
+  opening: Clamshell with magnetic flap
+  price:
+    amount: 99
+    currency: USD
+    seller: evergoods
+  warranty: Lifetime warranty
+  checks:
+  - date: '2026-12-21'
+    source: evergoods-civic-access-pouch-1l-x-pac
+    basis: page
+    method: Maker product page
+    fields:
+    - name
+    - price
+    - volume_l
+    - weight_g
+    - dims_cm
+    - fabric.shell
+    - fabric.lining
+    - opening
+    - warranty
+  units:
+    weight:
+      metric:
+        g: 166
+        from: maker
+      imperial:
+        lb: 0.37
+        shown: 5.85 oz
+        from: maker
+    dims:
+      metric:
+        cm:
+        - 14.6
+        - 25.4
+        - 1.9
+        from: maker
+      imperial:
+        in:
+        - 5.75
+        - 10
+        - 0.75
+        from: maker
+  notes:
+    dims_cm: The maker labels the short face axis D and the empty thickness H.
+    release: The maker identifies this as part of its summer 2026 capsule. The listing does not specify a limited run.
+  card:
+    opens:
+      value: clamshell
+      words: Clamshell with magnetic flap
+      basis: page
+      source: evergoods-civic-access-pouch-1l-x-pac
+      read: '2026-12-21'
+      quote: Clamshell opening
+    laptop_access: null
+    laptop_fits: null
+    zips:
+    - words: '#5 YKK RC with DWR finish'
+      basis: page
+      source: evergoods-civic-access-pouch-1l-x-pac
+      read: '2026-12-21'
+      quote: '#5 YKK RC with DWR finish'
+    max_load: null
+    hip_belt: null
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets: null
+    hidden_pocket: null
+    luggage_pass_through: null
+- id: civic-access-pouch-1l-waxed-canvas
+  name: CIVIC Access Pouch 1L - Waxed Canvas
+  short_name: Waxed Canvas
+  page: evergoods-civic-access-pouch-1l-waxed-canvas
+  link:
+    url: https://evergoods.us/products/civic-access-pouch-1l-waxed-canvas
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell:
+    - canvas-p400-wax-c4x
+    shell_as_written: P400 Wax C4X
+    lining: 210d HT nylon 6,6 HT with PU coating on back and silicone finish on the face
+    lining_material: evergoods-210d-plain-weave-nylon
+  volume_l: 1.0
+  weight_g: 194
+  dims_cm:
+    h: 14.6
+    w: 25.4
+    d: 1.9
+  as_written:
+    weight: 6.85oz | 194g
+    dims: 10"W x 5.75"D x 0.75"H | 25.4W x 14.6D x 1.9H cm
+  opening: Clamshell with a string-and-button closure
+  price:
+    amount: 99
+    currency: USD
+    seller: evergoods
+  release: limited
+  warranty: Lifetime warranty
+  checks:
+  - date: '2026-12-21'
+    source: evergoods-civic-access-pouch-1l-waxed-canvas
+    basis: page
+    method: Maker product page
+    fields:
+    - name
+    - price
+    - volume_l
+    - weight_g
+    - dims_cm
+    - fabric.shell
+    - fabric.lining
+    - opening
+    - warranty
+    - release
+  units:
+    weight:
+      metric:
+        g: 194
+        from: maker
+      imperial:
+        lb: 0.43
+        shown: 6.85 oz
+        from: maker
+    dims:
+      metric:
+        cm:
+        - 14.6
+        - 25.4
+        - 1.9
+        from: maker
+      imperial:
+        in:
+        - 5.75
+        - 10
+        - 0.75
+        from: maker
+  notes:
+    dims_cm: The maker labels the short face axis D and the empty thickness H.
+  card:
+    opens:
+      value: clamshell
+      words: Clamshell with a string-and-button closure
+      basis: page
+      source: evergoods-civic-access-pouch-1l-waxed-canvas
+      read: '2026-12-21'
+      quote: Clamshell opening
+    laptop_access: null
+    laptop_fits: null
+    zips:
+    - words: 'YKK #5RC with DWR finish'
+      basis: page
+      source: evergoods-civic-access-pouch-1l-waxed-canvas
+      read: '2026-12-21'
+      quote: 'Chain: YKK #5RC with DWR finish'
+    max_load: null
+    hip_belt: null
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets: null
+    hidden_pocket: null
+    luggage_pass_through: null
+features:
+- id: civic-access-pouch-1l-layout
+  text: Full-length pockets keep longer items separate from small items in the zipped mesh pockets.
+  scope: design
+  status: approved
+  sources:
+  - evergoods-civic-access-pouch-1l
+  - evergoods-civic-access-pouch-1l-x-pac
+  - evergoods-civic-access-pouch-1l-waxed-canvas
+  applies_to:
+  - civic-access-pouch-1l
+  - civic-access-pouch-1l-x-pac
+  - civic-access-pouch-1l-waxed-canvas
+claims: []

@@ -1,5 +1,5 @@
 import type { PublicModel } from "@cj/schema";
-import { formatCapacity, formatGrams, NNBSP } from "./format.ts";
+import { formatCapacity, formatGrams, groupThousands, NNBSP } from "./format.ts";
 import { modelSummary } from "./view.ts";
 
 /**
@@ -24,6 +24,7 @@ export const CHART_NAMES: ReadonlyMap<string, string> = new Map([
   ["pioneer-carry-panda-pack", "Panda Pack"],
   ["fyro-tenax-22l", "Tenax"],
   ["db-weigh-lighter-hugger-30l", "Weigh Lighter Hugger"],
+  ["almond-oak-25l-v1", "Almond Oak Travel Backpack V1"],
   ["almond-oak-25l-v2", "Almond Oak Travel Backpack V2"],
   ["matador-x-pack-hacker-refraction-pro-packable-backpack", "ReFraction Pro"],
 ]);
@@ -35,8 +36,7 @@ export const chartName = (model: Pick<PublicModel, "slug" | "name">): string =>
  * The density lines' reference values. Every reference value a reader sees on a chart (gridlines, tick labels and the
  * density lines) is a round number in the unit shown. A value is never converted from the other unit and printed with
  * its decimals. Each unit gets its own round set. Metric: multiples of 5 g/L. Imperial: whole numbers of L/lb, spaced
- * so the lines sit about as evenly as the metric ones. The pound ticks already follow this: every 0.5 lb, placed at
- * its weight in grams. (`chartReferenceLabelFindings` in `packages/checks` finds a built chart that breaks this; CI
+ * so the lines sit about as evenly as the metric ones. Each pound tick sits at its weight in grams. (`chartReferenceLabelFindings` in `packages/checks` finds a built chart that breaks this; CI
  * runs it over every page the web app builds, in `test/static-site.test.ts`. It is not part of the deploy gate.)
  *
  * Litres per pound is the reciprocal of grams per litre, so even L/lb steps would bunch on the light side; v29's
@@ -45,20 +45,181 @@ export const chartName = (model: Pick<PublicModel, "slug" | "name">): string =>
  * units.
  */
 // Neighbouring lines stay at least 3 g/L apart in either list (x L/lb is `GRAMS_PER_POUND` / x in g/L).
-/** Grams per litre, densest first: v29's `G_RATES`, with 65 above them for the bags past 60 (D417). */
+/** Grams per litre, densest first: v29's `G_RATES`, with 65 above them (D417). */
 export const METRIC_RATES = [65, 60, 55, 50, 45, 40, 35, 30, 25, 20, 15] as const;
 /**
- * Litres per pound, densest first: v29's `LB_RATES`, paired with the metric lines from 60 g/L down. 7 L/lb (64.8 g/L)
- * already sits above every listed bag, so the 65 g/L slot has no imperial line and rests, hidden, on the first; the
- * 15 g/L slot has none either and rests on the last.
+ * Litres per pound, densest first: v29's `LB_RATES`, paired with the metric lines from 60 g/L down. A slot with no
+ * imperial line of its own rests, hidden, on the nearest end of its chart's imperial lines.
  */
 export const IMPERIAL_RATES = [7, 8, 9, 10, 11, 12, 15, 20, 30] as const;
 /** The slot of `IMPERIAL_RATES[0]`: the 60 g/L line's. */
 export const IMPERIAL_FROM_SLOT = 1;
+/**
+ * The slings and pouches charts' lines, densest first: g/L, and the L/lb line that shares its slot. The two share one
+ * only where each is the other's closest, so a unit switch turns a line only a little; any other line fades in place.
+ * Each g/L value is about 1.4 times the next, so the lines fan evenly. Whole L/lb cannot do that at the dense end: the
+ * step from 1 to 2 L/lb stays wide. A chart draws the values from just past its densest mark to just past its lightest,
+ * where the list reaches that far.
+ */
+export const COMPACT_LINES: readonly (readonly [gramsPerLitre: number | null, litresPerPound: number | null])[] = [
+  [1000, null],
+  [800, null],
+  [560, null],
+  [400, 1],
+  [280, null],
+  [200, 2],
+  [140, 3],
+  [null, 4],
+  [100, 5],
+  [70, 7],
+  [50, 10],
+  [35, 15],
+  [25, 20],
+  [20, null],
+  [15, 30],
+];
 const X_STEP = 5;
 export const GRAMS_PER_POUND = 453.59237;
-const LB_STEP = 0.5;
 const Y_STEP = 200;
+
+/**
+ * The backpacks chart's lines in one unit: its listed round values, and the next round value past each end. Past the
+ * list, a chart draws one more line at a time until a line sits beyond its densest mark and one beyond its lightest, so
+ * a heavier or lighter bag gets its line without a list to edit. Metric continues in fives. Imperial goes one litre
+ * per pound denser at a time, and lighter to the next multiple of ten litres per pound at least 3 g/L lighter.
+ *
+ * At most `MAX_ADDED` lines are added past each end: metric reaches 105 g/L, and imperial stops at 1 L/lb (454 g/L).
+ */
+const MAX_ADDED = 8;
+
+type ToGramsPerLitre = (rate: number) => number;
+const perLitre: ToGramsPerLitre = (rate) => rate;
+const perPound: ToGramsPerLitre = (rate) => GRAMS_PER_POUND / rate;
+
+interface Ladder {
+  rates: readonly number[];
+  gramsPerLitre: ToGramsPerLitre;
+  denser: (rate: number) => number | null;
+  lighter: (rate: number) => number | null;
+}
+
+const METRIC_LADDER: Ladder = {
+  rates: METRIC_RATES,
+  gramsPerLitre: perLitre,
+  denser: (rate) => rate + 5,
+  lighter: (rate) => (rate > 5 ? rate - 5 : null),
+};
+
+const IMPERIAL_LADDER: Ladder = {
+  rates: IMPERIAL_RATES,
+  gramsPerLitre: perPound,
+  denser: (rate) => (rate > 1 ? rate - 1 : null),
+  lighter: (rate) => {
+    const target = GRAMS_PER_POUND / rate - 3;
+    return target > 0 ? Math.ceil(GRAMS_PER_POUND / target / 10) * 10 : null;
+  },
+};
+
+/** The lines just past the densest and the lightest mark, in g/L, where the rates reach them. */
+const boundsOf = (rates: readonly number[], toGpl: ToGramsPerLitre, densest: number, lightest: number) => {
+  const gpl = rates.map(toGpl);
+  return [gpl.findLast((d) => d > densest), gpl.find((d) => d < lightest)];
+};
+
+/** The ladder's values for marks from `lightest` to `densest` g/L, densest first, and how many were added above. */
+function ladderFor({ rates, gramsPerLitre, denser, lighter }: Ladder, densest: number, lightest: number) {
+  const past = (from: number, next: (rate: number) => number | null, beyond: (rate: number) => boolean) => {
+    const out: number[] = [];
+    for (
+      let rate = next(from);
+      rate !== null && out.length < MAX_ADDED && !beyond(out.at(-1) ?? from);
+      rate = next(rate)
+    )
+      out.push(rate);
+    return out;
+  };
+  const above = past(rates[0] as number, denser, (rate) => gramsPerLitre(rate) > densest).reverse();
+  const below = past(rates[rates.length - 1] as number, lighter, (rate) => gramsPerLitre(rate) < lightest);
+  const all = [...above, ...rates, ...below];
+  return { rates: all, above: above.length, bounds: boundsOf(all, gramsPerLitre, densest, lightest) };
+}
+
+/**
+ * One line slot before it is placed: its rate in each unit, the g/L it stands at in each (a unit with no line hides it
+ * there) and its colour class.
+ */
+interface SlotRates {
+  rate: number | undefined;
+  lpl: number | undefined;
+  metricAt: number;
+  imperialAt: number;
+  className: Slot["className"];
+}
+
+interface Lines {
+  slots: SlotRates[];
+  /** Each unit's lines just past the marks (`boundsOf`). */
+  bounds: (number | undefined)[][];
+}
+
+function standardLines(densest: number, lightest: number): Lines {
+  const metric = ladderFor(METRIC_LADDER, densest, lightest);
+  const imperial = ladderFor(IMPERIAL_LADDER, densest, lightest);
+  // Slot `first + i` holds metric line i; the imperial lines keep their pairing with the listed metric ones.
+  const imperialFrom = metric.above + IMPERIAL_FROM_SLOT - imperial.above;
+  const first = Math.min(0, imperialFrom);
+  const last = Math.max(metric.rates.length, imperialFrom + imperial.rates.length);
+  const ramp = (position: number, from: number, count: number) =>
+    METRIC_RATES[from + Math.min(Math.max(position, 0), count - 1)] as number;
+  const slots = Array.from({ length: last - first }, (_, i) => i + first).map((at): SlotRates => {
+    const rate = metric.rates[at];
+    const lpl = imperial.rates[at - imperialFrom];
+    const ends = (rates: readonly number[], from: number) => (at < from ? rates[0] : rates[rates.length - 1]) as number;
+    const colourM = ramp(at - metric.above, 0, METRIC_RATES.length);
+    const colourI =
+      lpl === undefined ? colourM : ramp(at - imperialFrom - imperial.above, IMPERIAL_FROM_SLOT, IMPERIAL_RATES.length);
+    const colour = rate === undefined ? colourI : colourM;
+    return {
+      rate,
+      lpl,
+      metricAt: rate ?? ends(metric.rates, 0),
+      imperialAt: perPound(lpl ?? ends(imperial.rates, imperialFrom)),
+      className: colourI === colour ? `r${colour}` : `r${colour} i${colourI}`,
+    };
+  });
+  return { slots, bounds: [metric.bounds, imperial.bounds] };
+}
+
+function compactLines(densest: number, lightest: number): Lines {
+  const drawn = (rates: readonly number[], toGpl: ToGramsPerLitre) => {
+    const from = rates.findLastIndex((rate) => toGpl(rate) > densest);
+    const to = rates.findIndex((rate) => toGpl(rate) < lightest);
+    return rates.slice(Math.max(0, from), to < 0 ? undefined : to + 1);
+  };
+  const metric = drawn(
+    COMPACT_LINES.flatMap(([rate]) => rate ?? []),
+    perLitre,
+  );
+  const imperial = drawn(
+    COMPACT_LINES.flatMap(([, lpl]) => lpl ?? []),
+    perPound,
+  );
+  // The metric lines run down the colour ramp from the chart's densest; an imperial line without one takes the next's.
+  let colour = 0;
+  const slots = COMPACT_LINES.flatMap(([g, lb]): SlotRates[] => {
+    const rate = metric.find((value) => value === g);
+    const lpl = imperial.find((value) => value === lb);
+    const at = rate ?? (lpl && perPound(lpl));
+    if (at === undefined) return [];
+    const className = `r${METRIC_RATES[Math.min(colour, METRIC_RATES.length - 1)] as number}` as const;
+    if (rate !== undefined) colour++;
+    return [{ rate, lpl, metricAt: at, imperialAt: lpl ? perPound(lpl) : at, className }];
+  });
+  return {
+    slots,
+    bounds: [boundsOf(metric, perLitre, densest, lightest), boundsOf(imperial, perPound, densest, lightest)],
+  };
+}
 
 export interface Point {
   /** Litres. */
@@ -89,6 +250,8 @@ export interface RayLine {
   lx: number;
   ly: number;
   anchor: "start" | "end";
+  /** False where no place for the caption is clear (`placeCaptions`): the backpacks chart draws the line without it. */
+  captioned: boolean;
 }
 
 /**
@@ -98,8 +261,12 @@ export interface RayLine {
  */
 export interface Slot {
   index: number;
-  /** The slot’s colour class in both units. Compact charts reuse the colour ramp by position. */
-  className: `r${number}`;
+  /**
+   * The slot’s colour class, `r<n>`, and `i<n>` where its imperial line takes another colour. A listed line keeps its
+   * slot's colour; a line past the listed ones takes the colour at that end of its own unit's lines. Compact charts
+   * take the colour ramp in order from their densest line.
+   */
+  className: `r${number}` | `r${number} i${number}`;
   metric: RayLine | null;
   imperial: RayLine | null;
   /** Screen angles in degrees, clockwise from the x axis (so negative is up), about `origin`. */
@@ -113,7 +280,7 @@ export interface ChartGeometry {
   y: (grams: number) => number;
   xTicks: Tick[];
   yTicks: Tick[];
-  /** Pound ticks for the imperial view, every half pound, at their weight in grams. */
+  /** Pound ticks for the imperial view, every quarter pound for pouches and half pound otherwise. */
   yTicksLb: Tick[];
   /** Where 0 L and 0 g would sit on screen: below and left of the plot unless the axes start at zero. */
   origin: { x: number; y: number };
@@ -129,10 +296,10 @@ type Range = [number, number];
 const round1 = (value: number): number => Math.round(value * 10) / 10;
 const round2 = (value: number): number => Math.round(value * 100) / 100;
 
-/** The data's range rounded out to whole steps, with at least `margin` clear at each end. */
+/** The data's range rounded out to whole steps, with at least `margin` clear at each end but never below zero. */
 function niceRange(values: readonly number[], step: number, margin: number): Range {
   return [
-    Math.floor((Math.min(...values) - margin) / step) * step,
+    Math.max(0, Math.floor((Math.min(...values) - margin) / step) * step),
     Math.ceil((Math.max(...values) + margin) / step) * step,
   ];
 }
@@ -143,10 +310,11 @@ function ticks([low, high]: Range, step: number, at: (v: number) => number, form
   return out;
 }
 
-function poundTicks([low, high]: Range, at: (grams: number) => number): Tick[] {
+function poundTicks([low, high]: Range, at: (grams: number) => number, pouches: boolean): Tick[] {
+  const step = pouches ? 0.25 : 0.5;
   const out: Tick[] = [];
-  for (let lb = Math.ceil(low / GRAMS_PER_POUND / LB_STEP) * LB_STEP; lb * GRAMS_PER_POUND <= high; lb += LB_STEP) {
-    out.push({ value: lb, at: at(lb * GRAMS_PER_POUND), label: `${lb.toFixed(1)}${NNBSP}lb` });
+  for (let lb = Math.ceil(low / GRAMS_PER_POUND / step) * step; lb * GRAMS_PER_POUND <= high; lb += step) {
+    out.push({ value: lb, at: at(lb * GRAMS_PER_POUND), label: `${lb.toFixed(pouches ? 2 : 1)}${NNBSP}lb` });
   }
   return out;
 }
@@ -154,15 +322,18 @@ function poundTicks([low, high]: Range, at: (grams: number) => number): Tick[] {
 export function chartGeometry(
   points: readonly Point[],
   height: number = CHART_SIZE.height,
-  preset: import("./routes.ts").TypeGroup["chart"] = "standard",
+  preset: import("./routes.ts").TypeGroup["chart"] | "pouches" = "standard",
 ): ChartGeometry {
   if (points.length === 0) throw new Error("chartGeometry: no points to draw");
   const { width, left, right, top, bottom } = CHART_SIZE;
-  const compact = preset === "compact";
+  const pouches = preset === "pouches";
+  const compact = preset === "compact" || pouches;
   const xStep = compact ? 1 : X_STEP;
   const yStep = compact ? 100 : Y_STEP;
-  const metricRates = compact ? [130, 120, 110, 100, 90, 80, 70] : METRIC_RATES;
-  const imperialRates = compact ? [3, 4, 5, 6, 7] : IMPERIAL_RATES;
+  // Only finite, positive densities steer the lines; with none, the listed lines stand alone.
+  const densities = points.map((p) => p.y / p.x).filter((d) => Number.isFinite(d) && d > 0);
+  const [densest, lightest] = [Math.max(...densities), Math.min(...densities)];
+  const lines = (compact ? compactLines : standardLines)(densest, lightest);
   const dx = niceRange(
     points.map((p) => p.x),
     xStep,
@@ -173,6 +344,13 @@ export function chartGeometry(
     yStep,
     50,
   );
+  // Each unit's lines past the densest and the lightest mark must cross the plot. Where the marks' own gram range
+  // leaves one wholly outside, the range grows by whole steps until it crosses.
+  for (const [over, under] of lines.bounds) {
+    if (over !== undefined && over * dx[0] >= dy[1]) dy[1] = (Math.floor((over * dx[0]) / yStep) + 1) * yStep;
+    if (under !== undefined && under * dx[1] <= dy[0])
+      dy[0] = Math.max(0, (Math.ceil((under * dx[1]) / yStep) - 1) * yStep);
+  }
   const pxPerLitre = (width - left - right) / (dx[1] - dx[0]);
   const pxPerGram = (height - top - bottom) / (dy[1] - dy[0]);
   const x = (v: number) => round1(left + (v - dx[0]) * pxPerLitre);
@@ -189,14 +367,26 @@ export function chartGeometry(
   const dotBoxes = points.map((p) => dotBox(x(p.x), y(p.y), DOT_R.main));
   const angleOf = (gramsPerLitre: number) =>
     round2((-Math.atan((gramsPerLitre * pxPerGram) / pxPerLitre) * 180) / Math.PI);
-  const line = (rate: number, gramsPerLitre: number, label: string): RayLine | null => {
+  // A line's caption sits just past its top end, else before it in the top margin; a line leaving by the right edge
+  // has its caption just inside that edge. `placeCaptions` picks among them.
+  const line = (rate: number, gramsPerLitre: number, label: string): (RayLine & { spots: Spot[] }) | null => {
     // The line grams = gramsPerLitre * litres, clipped to the plot box.
     const x1 = Math.max(dx[0], dy[0] / gramsPerLitre);
     const x2 = Math.min(dx[1], dy[1] / gramsPerLitre);
     if (x1 >= x2) return null;
     const throughTop = x2 < dx[1];
     const end = { x: x(x2), y: y(gramsPerLitre * x2) };
-    const ray = (before: boolean): RayLine => ({
+    const spot = (before: boolean, shift = 0): Spot => ({
+      lx: throughTop ? round1(end.x + (before ? -3 - shift : 3)) : round1(width - right - 4),
+      ly: throughTop ? top + (before ? -5 : 11) : round1(end.y - 5),
+      anchor: throughTop && !before ? "start" : "end",
+    });
+    const inside = spot(false);
+    // In the top margin a caption may move up to 12 units further from its line's end to clear a neighbour's.
+    const margin = [0, 4, 8, 12].map((shift) => spot(true, shift));
+    const room = compact ? width - right : width;
+    const spots = !throughTop ? [inside] : end.x + 3 + label.length * CHAR_WIDTH > room ? margin : [inside, ...margin];
+    return {
       rate,
       gramsPerLitre,
       label,
@@ -204,37 +394,22 @@ export function chartGeometry(
       y1: y(gramsPerLitre * x1),
       x2: end.x,
       y2: throughTop ? top : end.y,
-      lx: throughTop ? round1(end.x + (before ? -3 : 3)) : round1(width - right - 4),
-      ly: throughTop ? top + (before ? -5 : 11) : round1(end.y - 5),
-      anchor: throughTop && !before ? "start" : "end",
-    });
-    // A top label with no room after the line's end, or that would cover a dot there, goes before it, in the top
-    // margin, clear of the line and of every dot.
-    const inside = ray(false);
-    const before =
-      throughTop &&
-      (end.x + 3 + label.length * CHAR_WIDTH > width || dotBoxes.some((dot) => hit(captionBox(inside), dot)));
-    return before ? ray(true) : inside;
+      ...(spots[0] as Spot),
+      captioned: true,
+      spots,
+    };
   };
-  const slots = metricRates.flatMap((rate, index): Slot[] => {
-    const lpl = imperialRates[index - IMPERIAL_FROM_SLOT];
-    const restsOn =
-      index < IMPERIAL_FROM_SLOT ? (imperialRates[0] as number) : (imperialRates[imperialRates.length - 1] as number);
-    const imperialAt = GRAMS_PER_POUND / (lpl ?? restsOn);
-    const metric = line(rate, rate, `${rate}${NNBSP}g/L`);
+  const candidates = lines.slots.flatMap(({ rate, lpl, metricAt, imperialAt, className }, index): Slot[] => {
+    const metric = rate === undefined ? null : line(rate, rate, `${groupThousands(rate)}${NNBSP}g/L`);
     const imperial = lpl === undefined ? null : line(lpl, imperialAt, `${lpl}${NNBSP}L/lb`);
     // A slot with no line inside the plot in either unit is left out.
     if (metric === null && imperial === null) return [];
     return [
-      {
-        index,
-        className: `r${compact ? (METRIC_RATES[index] ?? rate) : rate}`,
-        metric,
-        imperial,
-        angle: { metric: angleOf(rate), imperial: angleOf(imperialAt) },
-      },
+      { index, className, metric, imperial, angle: { metric: angleOf(metricAt), imperial: angleOf(imperialAt) } },
     ];
   });
+  for (const unit of ["metric", "imperial"] as const) placeCaptions(candidates, unit, dotBoxes, compact);
+  const slots = candidates.filter((slot) => slot.metric || slot.imperial);
   return {
     height,
     domain: { x: dx, y: dy },
@@ -242,7 +417,7 @@ export function chartGeometry(
     y,
     xTicks: ticks(dx, xStep, x, formatCapacity),
     yTicks: ticks(dy, yStep, y, formatGrams),
-    yTicksLb: poundTicks(dy, y),
+    yTicksLb: poundTicks(dy, y, pouches),
     origin,
     rayLength,
     plotClip: {
@@ -476,16 +651,22 @@ export interface Segment {
   y2: number;
 }
 
-/** Aim at the anchored edge (the centre for stacked names). Extend the usual short leader across larger gaps. */
+/**
+ * The point a leader aims at: the anchored edge (the centre for stacked names), level with the dot but held within the
+ * label's text box, which runs from 11 units above its baseline to 3 below.
+ */
+const leaderTarget = (dot: { y: number }, label: Pick<LabelSpec, "x" | "y">) => ({
+  x: label.x,
+  y: Math.min(Math.max(dot.y, label.y - 11), label.y + 3),
+});
+
+/** Aim at the leader's target. Extend the usual short leader across larger gaps. */
 export function leaderLine(
   dot: { x: number; y: number; r: number },
   label: Pick<LabelSpec, "x" | "y" | "anchor">,
 ): Segment | null {
-  // The label's text box runs from 11 units above its baseline to 3 below.
-  const boxTop = label.y - 11;
-  const boxBottom = label.y + 3;
-  if (dot.y >= boxTop && dot.y <= boxBottom && round1(Math.abs(label.x - dot.x)) <= 13) return null;
-  const target = { x: label.x, y: Math.min(Math.max(dot.y, boxTop), boxBottom) };
+  const target = leaderTarget(dot, label);
+  if (target.y === dot.y && round1(Math.abs(label.x - dot.x)) <= 13) return null;
   const dx = target.x - dot.x;
   const dy = target.y - dot.y;
   const distance = Math.hypot(dx, dy);
@@ -528,6 +709,15 @@ export const captionBox = (r: Pick<RayLine, "lx" | "ly" | "anchor">): Box => ({
   h: 19,
 });
 
+/**
+ * The room a density caption's text takes, for its clearance from lines and other captions: 11 units above its baseline
+ * to 3 below, as for names, and 2 units clear at each end.
+ */
+export const captionTextBox = (r: Pick<RayLine, "lx" | "ly" | "anchor" | "label">): Box => {
+  const w = r.label.length * CHAR_WIDTH + 4;
+  return { x: r.lx - (r.anchor === "end" ? w - 2 : 2), y: r.ly - 11, w, h: 14 };
+};
+
 /** The room a dot takes, with 2 units clear around it. */
 export const dotBox = (x: number, y: number, r: number): Box => ({
   x: x - r - 2,
@@ -538,6 +728,48 @@ export const dotBox = (x: number, y: number, r: number): Box => ({
 
 export const hit = (a: Box, b: Box): boolean =>
   a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+
+/**
+ * Whether a name reads as no dot's: its box is more than 16 units from the dot's centre, with no leader running from
+ * within 8 units of that centre to within 8 units of the box. The placer and the static site's label check share it.
+ */
+export function detached(dot: { x: number; y: number }, box: Box, leader: Segment | null): boolean {
+  const fromBox = (x: number, y: number) =>
+    Math.hypot(Math.max(box.x - x, x - box.x - box.w, 0), Math.max(box.y - y, y - box.y - box.h, 0));
+  if (fromBox(dot.x, dot.y) <= 16) return false;
+  return !leader || Math.hypot(leader.x1 - dot.x, leader.y1 - dot.y) > 8 || fromBox(leader.x2, leader.y2) > 8;
+}
+
+type Spot = Pick<RayLine, "lx" | "ly" | "anchor">;
+
+/**
+ * Each caption of one unit, lightest line first, takes its first place clear of every dot, the captions already placed
+ * and the unit's other lines. Where no place is clear, the line is drawn without its caption, or, with `dropLine`, is
+ * left out.
+ */
+function placeCaptions(slots: Slot[], unit: "metric" | "imperial", dots: readonly Box[], dropLine: boolean): void {
+  const lines = slots.flatMap((slot) => (slot[unit] ? [slot[unit] as RayLine & { spots?: Spot[] }] : [])).reverse();
+  const placed: Box[] = [];
+  for (const line of lines) {
+    const spot = (line.spots ?? [line]).find((s) => {
+      const text = captionTextBox({ ...s, label: line.label });
+      return (
+        !dots.some((dot) => hit(captionBox(s), dot)) &&
+        !placed.some((other) => hit(text, other)) &&
+        !lines.some((other) => other !== line && segmentHits(other, text, 0))
+      );
+    });
+    delete line.spots;
+    if (!spot) {
+      line.captioned = false;
+      const slot = slots.find((s) => s[unit] === line);
+      if (dropLine && slot) slot[unit] = null;
+      continue;
+    }
+    Object.assign(line, { lx: spot.lx, ly: spot.ly, anchor: spot.anchor });
+    placed.push(captionTextBox({ ...spot, label: line.label }));
+  }
+}
 
 /** Half the leader's 1-unit stroke (listing.css), so a name clears the painted line, not just its centre. */
 const LEADER_CLEARANCE = 0.5;
@@ -587,18 +819,49 @@ function leadersTouch(a: Segment, b: Segment) {
   );
 }
 
+/**
+ * Two names in one row for marks drawn over each other (centres within half the smaller radius): side by side they
+ * read as one name across both marks. Marks merely overlapping keep the side-by-side names the placer gives them.
+ */
+const sameRow = (a: { dot: Dot; box: Box }, b: { dot: Dot; box: Box }) =>
+  Math.hypot(a.dot.x - b.dot.x, a.dot.y - b.dot.y) < Math.min(a.dot.r, b.dot.r) / 2 &&
+  a.box.y < b.box.y + b.box.h &&
+  b.box.y < a.box.y + a.box.h;
+
 type LabelSearch = { reach: number; passes: number; expanded?: boolean };
 
-/** Reserve the wider names first, with a stable tie break independent of listing order.
- * Both sets of ray captions need clearance because changing units never moves the bags. */
+type Names = readonly { model: string; text: string; dot: Dot }[];
+type Marks = readonly (Dot & { c?: PublicModel["buildClass"] })[];
+
+/**
+ * Reserve the wider names first, with a stable tie break independent of listing order.
+ * Both sets of ray captions need clearance because changing units never moves the bags.
+ * Only a layout with two `sameRow` names is searched again with that rule, so every other chart keeps its layout
+ * until the chart rework (D602); where the second search places no layout, the first stands.
+ */
 export function placeNames(
-  names: readonly { model: string; text: string; dot: Dot }[],
-  dots: readonly (Dot & { c?: PublicModel["buildClass"] })[],
+  names: Names,
+  dots: Marks,
   bars: readonly RangeBar[],
-  { slots, height }: Pick<ChartGeometry, "slots" | "height">,
+  geometry: Pick<ChartGeometry, "slots" | "height">,
   search: LabelSearch = CROWDED.usual,
 ) {
+  const first = placeAll(names, dots, bars, geometry, search, false);
+  const rows = (first ?? []).map((label, i) => ({ dot: (names[i] as Names[number]).dot, box: label.box }));
+  if (!rows.some((a, i) => rows.some((b, j) => j > i && sameRow(a, b)))) return first;
+  return placeAll(names, dots, bars, geometry, search, true) ?? first;
+}
+
+function placeAll(
+  names: Names,
+  dots: Marks,
+  bars: readonly RangeBar[],
+  { slots, height }: Pick<ChartGeometry, "slots" | "height">,
+  search: LabelSearch,
+  apart: boolean,
+) {
   const { width, left, right, top, bottom } = CHART_SIZE;
+  // A caption left off keeps its place clear too, so one rule covers every line, as the label checks expect.
   const captions = slots.flatMap((s) => [s.metric, s.imperial].flatMap((r) => (r ? [captionBox(r)] : [])));
   const dotBoxes = dots.map(({ x, y, r }) => dotBox(x, y, r));
   const occupied = [
@@ -621,7 +884,9 @@ export function placeNames(
   let worst = 0;
   const arrange = (outward = false, crowded = false) => {
     const leaders: Segment[] = [];
+    const gaps: Segment[] = [];
     const boxes: Box[] = [];
+    const named: { dot: Dot; box: Box }[] = [];
     const place = ({ model, text, dot, nearby }: (typeof order)[number]) => {
       // Include the halo and leave room for bold capitals in the fallback font.
       const w =
@@ -667,11 +932,13 @@ export function placeNames(
             box.y + box.h >= height - bottom ||
             occupied.some((b) => hit(box, b)) ||
             boxes.some((b) => hit(box, b)) ||
-            leaders.some((line) => segmentHits(line, box))
+            leaders.some((line) => segmentHits(line, box)) ||
+            (apart && named.some((n) => sameRow(n, { dot, box })))
           )
             continue;
           const label = { text, x, y, anchor };
           const leader = leaderLine(dot, label);
+          let gap: Segment | null = null;
           if (leader) {
             // Separate the starts of lines fanning out from the same point.
             if (outward && Math.abs(y - dot.y) > 22) {
@@ -692,11 +959,22 @@ export function placeNames(
               leader.y1 = round1(leader.y1 + (limit * dy) / len);
               if (blocked(leader)) continue;
             }
-            if (boxes.some((b) => segmentHits(leader, b)) || leaders.some((line) => leadersTouch(line, leader)))
+            // No other line may pass through the gap between a line and its name either.
+            const target = leaderTarget(dot, label);
+            const toName = { x1: leader.x2, y1: leader.y2, x2: target.x, y2: target.y };
+            if (
+              boxes.some((b) => segmentHits(leader, b)) ||
+              [...leaders, ...gaps].some((line) => leadersTouch(line, leader) || leadersTouch(line, toName))
+            )
               continue;
+            gap = toName;
           }
+          // Moving the start off a blocked dot can take it too far out to read as this dot's line.
+          if (detached(dot, box, leader)) continue;
           boxes.push(box);
+          named.push({ dot, box });
           if (leader) leaders.push(leader);
+          if (gap) gaps.push(gap);
           return { ...label, model, box, leader };
         }
       return null;
@@ -847,6 +1125,12 @@ function layOut(models: readonly PublicModel[], preset: Preset | undefined, side
     const taller = atHeight(models, preset, sides, spacing);
     if (taller.labels.length) return taller;
   }
+  // Only when every search above has failed, so a chart they can place stays as it is. A crowded chart can need more
+  // than 16 passes. The tallest go first: on the 43 to 45 bag charts measured, they failed fastest.
+  for (const spacing of [36, 38, 34, 32]) {
+    const longer = atHeight(models, preset, sides, spacing, CROWDED.last.passes);
+    if (longer.labels.length) return longer;
+  }
   // Coincident marks may leave no clear leader. Keep the original scale and the complete comparison table.
   return first;
 }
@@ -856,12 +1140,14 @@ function atHeight(
   preset: Preset | undefined,
   sides: readonly PairSide[],
   spacing: number,
+  passes = 16,
 ) {
   const point = (build: PublicModel["builds"][number]) => ({ x: build.capacityLitres, y: build.weightGrams });
   const points = chartPoints(models);
   const { top, bottom } = CHART_SIZE;
   const initialHeight = Math.max(CHART_SIZE.height, top + bottom + spacing * models.length);
-  const g = chartGeometry(points, initialHeight, preset);
+  const pouches = preset === "compact" && models.every((m) => m.category === "pouch");
+  const g = chartGeometry(points, initialHeight, pouches ? "pouches" : preset);
   // Each model's lightest build gets the full dot; its other builds a smaller, lighter one, one per point (v29).
   // Dots and range bars carry the model's build class (`c-<class>`), which the stylesheet colours.
   const marks = models.flatMap((model) => {
@@ -909,7 +1195,7 @@ function atHeight(
     return { geometry: g, dots, bars, labels };
   };
   const apart = marks.map((dot, i) => ({ ...dot, x: xs[i] as number }));
-  const byModel = () => layout(apart, { reach: spacing > 18 ? 300 : 180, passes: 16, expanded: true }, true);
+  const byModel = () => layout(apart, { reach: spacing > 18 ? 300 : 180, passes, expanded: true }, true);
   if (spacing > 18) return byModel();
   const split = layout(apart);
   // Splitting a pair must never cost a name. A complete chart already wins any tie.

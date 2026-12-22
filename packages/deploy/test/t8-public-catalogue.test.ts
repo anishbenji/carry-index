@@ -49,6 +49,8 @@ const build = {
   shoulderStrap: { minMm: 740, maxMm: 1400, minInches: 29.1, maxInches: 55.1, source: campaign },
   fabricAsNamed: "TEST 400A",
   shellFabrics: [{ style: "TEST 400A", family: "TEST A" }],
+  secondaryFabrics: [{ style: "TEST 70N", family: "TEST N" }],
+  baseFabric: { style: "TEST 840E", family: "TEST E" },
   opening: "Front-loading",
   laptopInches: 15.5,
   madeIn: { country: "Testland", source, checked: "2026-11-17" },
@@ -181,6 +183,7 @@ const former = {
       listPrice: null,
       priceSource: null,
       productUrl: null,
+      limited: true,
       discontinued: { archived, lastSeen: "2026-12-01" },
     },
   ],
@@ -226,8 +229,11 @@ function withExtraKey(root: unknown, location: (string | number)[], extra: Recor
 }
 
 function leafPaths(value: unknown, path: string, out: Set<string>): Set<string> {
-  if (Array.isArray(value)) for (const item of value) leafPaths(item, `${path}[]`, out);
-  else if (typeof value === "object" && value !== null)
+  if (Array.isArray(value)) {
+    // Photo widths are a tuple. Each declared position needs its own value in the sample.
+    for (const [i, item] of value.entries())
+      leafPaths(item, path.endsWith(".widths") ? `${path}[${i}]` : `${path}[]`, out);
+  } else if (typeof value === "object" && value !== null)
     for (const [key, inner] of Object.entries(value)) leafPaths(inner, `${path}.${key}`, out);
   else out.add(path);
   return out;

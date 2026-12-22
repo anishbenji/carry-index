@@ -1,9 +1,18 @@
 import { resolve } from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";
-import { CARDS_IN_HTML, isBackpack, laterFiles, laterPath, MAX_ON_PAGE, readMarkup } from "../build/later-cards.ts";
+import {
+  CARDS_IN_HTML,
+  isBackpack,
+  laterCss,
+  laterFiles,
+  laterPath,
+  MAX_ON_PAGE,
+  readMarkup,
+} from "../build/later-cards.ts";
 import { assembleSite, sitePages } from "../build/site.ts";
 import { loadRenderer } from "../build/static-site.ts";
 import { backpackFallbacks } from "../src/routes.ts";
+import { bootScript, footerBootScript } from "../src/scripts/boot.ts";
 import { buildCards } from "../src/scripts/card-tree.ts";
 import { numberedPages } from "../src/scripts/numbered.ts";
 import { CATALOGUE } from "./fixtures.ts";
@@ -204,23 +213,87 @@ describe("the page of a large list", () => {
     }
   });
 
-  it.each([
-    [31, [20, 11]],
-    [61, [20, 20, 20, 1]],
-  ] as const)("partitions %i backpacks between HTML and later data", (count, sizes) => {
+  it.each([false, true])(
+    "puts a one-card second page on the same listing scripts as page 1, never bag-controls (all UHMWPE: %s)",
+    (allUltra) => {
+      const { models, drawings } = page(21);
+      if (allUltra) for (const model of models) for (const build of model.builds) build.fabric = "uhmwpe";
+      const bagSrc = "/assets/bag-controls-AbCdEf12.js";
+      const listingSrc = "/assets/listing-controls-AbCdEf12.js";
+      const homeSrc = "/assets/home-controls-AbCdEf12.js";
+      const themeSrc = "/assets/controls-AbCdEf12.js";
+      const largeListSrc = "/assets/large-list-AbCdEf12.js";
+      const directorySrc = "/assets/bags-AbCdEf12.js";
+      const files = assembleSite({
+        testWithoutBagSheet: true,
+        pages: sitePages({ ...CATALOGUE, models }, drawings),
+        renderBody: render,
+        css: styles,
+        headers: "/*\n  Content-Security-Policy: default-src 'none'\n",
+        inlineScript: bootScript(bagSrc),
+        homeScript: bootScript(homeSrc),
+        listingScript: bootScript(listingSrc),
+        themeScript: footerBootScript(themeSrc),
+        scriptSrc: bagSrc,
+        homeScriptSrc: homeSrc,
+        listingScriptSrc: listingSrc,
+        themeScriptSrc: themeSrc,
+        directorySrc,
+        largeListSrc,
+      }).files;
+      const first = files.get("backpacks.html") ?? "";
+      const second = files.get("backpacks/page/2.html") ?? "";
+      expect(cardsOf(second)).toHaveLength(1);
+      expect(second).toContain(listingSrc);
+      expect(second).toContain(largeListSrc);
+      expect(second).not.toContain(bagSrc);
+      expect(first).toContain(listingSrc);
+      expect(first).toContain(largeListSrc);
+      if (!allUltra) return;
+      const filtered = files.get("backpacks/uhmwpe/page/2.html") ?? "";
+      expect(cardsOf(filtered)).toHaveLength(1);
+      expect(filtered).toContain(listingSrc);
+      expect(filtered).toContain(largeListSrc);
+      expect(filtered).not.toContain(bagSrc);
+    },
+  );
+
+  // Placing the chart's names and compressing each page take most of a build, so the build is not in the test's time.
+  const partition = (count: number) => {
     const fixture = page(count);
     const { models, drawings } = fixture;
     const pages = sitePages({ ...CATALOGUE, models }, drawings).filter(
       ({ page }) => page.kind === "backpacks" && !page.uhmwpe,
     );
+    const listing =
+      "p{}@supports (--comparison: 1){.sticky{position:sticky}}@supports (--catalogue: 1){.chart{display:block}}";
     const files = assembleSite({
       testWithoutBagSheet: true,
       pages,
+      largeListCss: listing + laterCss(count),
+      compareCss: listing,
       headers: "/*\n  Content-Security-Policy: default-src 'none'\n",
       renderBody: render,
       css: styles,
     }).files;
-    const whole = render(fixture);
+    return { models, files, whole: render(fixture) };
+  };
+  const partitions = new Map<number, ReturnType<typeof partition>>();
+  beforeAll(() => {
+    for (const count of [31, 61]) partitions.set(count, partition(count));
+  });
+
+  it.each([
+    [31, [20, 11]],
+    [61, [20, 20, 20, 1]],
+  ] as const)("partitions %i backpacks between HTML and later data", (count, sizes) => {
+    const built = partitions.get(count);
+    if (!built) throw new Error(`no build of ${count} backpacks`);
+    const { models, files, whole } = built;
+    const compare = files.get("backpacks/compare.html") ?? "";
+    expect(compare).toContain("<style>p{}.sticky{position:sticky}</style>");
+    expect(laterCss(MAX_ON_PAGE)).toContain("contain:size");
+    const first = parsed(whole).querySelector("#map");
     const ids = models.map((model) => model.slug);
     expect(backpackFallbacks(count)).toEqual([...sizes.slice(1).map((_, i) => `page/${i + 2}`), "compare"]);
     sizes.forEach((size, i) => {
@@ -228,6 +301,11 @@ describe("the page of a large list", () => {
       const path = i === 0 ? "backpacks" : `backpacks/page/${i + 1}`;
       const html = files.get(`${path}.html`) ?? "";
       const root = parsed(html);
+      const css = root.querySelector("style")?.textContent;
+      expect(css).toContain(".chart{display:block}");
+      expect(css).not.toContain(".sticky");
+      expect(css).not.toContain("contain:size");
+      expect(css).toContain("[data-later-load]");
       expect([...root.querySelectorAll(".cards > .card")].map((el) => el.getAttribute("data-model"))).toEqual(
         ids.slice(start, start + size),
       );
@@ -248,14 +326,39 @@ describe("the page of a large list", () => {
       );
       expect(root.querySelector("[data-pages] [aria-current=page]")?.textContent?.trim()).toBe(`Page ${i + 1}`);
       expect(root.querySelector("[data-other] a")?.textContent).toContain(models[i === 0 ? 20 : 0]?.brand);
+      const section = root.querySelector("#map");
+      expect(section?.querySelector("h2")?.outerHTML).toBe(first?.querySelector("h2")?.outerHTML);
+      expect(root.querySelector('.jump-sections a[href="#map"]')?.textContent).toBe("Chart");
+      if (i === 0) expect(section?.outerHTML).toBe(first?.outerHTML);
+      else {
+        expect(section?.querySelector("svg, .legend")).toBeNull();
+        expect(
+          [...(section?.querySelectorAll("a") ?? [])].map((el) => [el.textContent, el.getAttribute("href")]),
+        ).toEqual([["Chart on page 1", "/backpacks#map"]]);
+      }
     });
+  });
+
+  it("keeps the chart on every numbered UHMWPE page", () => {
+    const { models, drawings } = page(31);
+    for (const model of models) for (const build of model.builds) build.fabric = "uhmwpe";
+    const charts = sitePages({ ...CATALOGUE, models }, drawings).flatMap(({ page }) => {
+      if (page.kind !== "backpacks" || !page.uhmwpe || page.fallback === "compare") return [];
+      const map = parsed(render(page)).querySelector("#map");
+      return [[!!map?.querySelector("svg"), map?.querySelector("[data-chart]")?.getAttribute("href")]];
+    });
+    expect(charts).toEqual([
+      [true, undefined],
+      [true, undefined],
+    ]);
   });
 
   it("rejects a final page missing its only full card", () => {
     const { models, drawings } = page(61);
-    const pages = sitePages({ ...CATALOGUE, models }, drawings).filter(
-      ({ page }) => page.kind === "backpacks" && !page.uhmwpe,
-    );
+    const pages = sitePages({ ...CATALOGUE, models }, drawings)
+      .filter(({ page }) => page.kind === "backpacks" && !page.uhmwpe)
+      // The final page first, so the build stops there instead of after it has built every other page.
+      .sort((a, b) => Number(b.file.endsWith("page/4.html")) - Number(a.file.endsWith("page/4.html")));
     expect(() =>
       assembleSite({
         testWithoutBagSheet: true,

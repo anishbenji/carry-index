@@ -1,0 +1,174 @@
+model:
+  id: evergoods-civic-half-zip-22l
+  brand: evergoods
+  label: CIVIC Half Zip 22L
+  family: CIVIC Half Zip
+  category: backpack
+  sub_styles: [daypack]
+  carry_modes: [backpack_straps, hand]
+  use: [edc]
+  build_class: structured
+  drawings:
+  - file: drawings/chz22/sketch/chz22-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/chz22/sketch/chz22-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/chz22/sketch/chz22-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/chz22/sketch/chz22-sketch-side.svg
+    kind: drawing
+    view: side
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews: []
+  pitch:
+    text: A slim daypack with a suspended laptop pocket you can open from outside.
+    basis: ours
+    decided: '2026-12-21'
+    source: evergoods-civic-half-zip
+variants:
+- id: civic-half-zip-22l
+  name: CIVIC Half Zip
+  page: evergoods-civic-half-zip
+  link:
+    url: https://evergoods.us/products/civic-half-zip
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell: [evergoods-840d-ballistic-nylon]
+    shell_as_written: 'Custom developed 840d ballistic nylon 6 balanced woven with C0 durable water repellent finish.'
+    lining: '420d HT nylon with PU coating'
+  volume_l: 22
+  weight_g: 1134
+  dims_cm:
+    h: 48
+    w: 24
+    d: 14
+  as_written:
+    weight: '22L: 2lbs 8oz | 1134g'
+    dims: '9.5"W x 5.5"D x 19"H | 24W x 14D x 48H cm'
+  laptop:
+    max_in: 17
+    type: suspended stretch pocket
+  opening: Half-zip
+  price:
+    amount: 215
+    currency: USD
+    seller: evergoods
+  colourways:
+  - name: Fossil Brown
+  - name: Solution Dyed Black
+  warranty: Lifetime warranty
+  made_in: Vietnam
+  units:
+    weight:
+      metric:
+        g: 1134
+        from: maker
+      imperial:
+        lb: 2.5
+        shown: 2 lb 8 oz
+        from: maker
+    dims:
+      metric:
+        cm: [48, 24, 14]
+        from: maker
+      imperial:
+        in: [19, 9.5, 5.5]
+        from: maker
+  checks:
+  - date: '2026-12-21'
+    source: evergoods-civic-half-zip
+    basis: page
+    method: Maker product page, 22L option; regular price
+    fields: [name, volume_l, weight_g, dims_cm, fabric.shell, fabric.lining, laptop, opening, price, colourways, warranty]
+  - date: '2026-12-21'
+    source: pack-hacker-civic-half-zip-22l
+    basis: page
+    method: Review specification table
+    fields: [made_in]
+  card:
+    opens:
+      value: clamshell_partial
+      words: 'Half-zip main compartment'
+      basis: ours
+      decided: '2026-12-21'
+      looked_at:
+        - evergoods-civic-half-zip
+    laptop_access:
+      value: own_compartment
+      basis: page
+      source: evergoods-civic-half-zip
+      read: '2026-12-21'
+      quote: 'External suspended laptop pocket'
+    laptop_fits:
+      value:
+        inches: 17
+        device: laptop
+      basis: page
+      source: evergoods-civic-half-zip
+      read: '2026-12-21'
+      quote: 'Suspended and dedicated stretch laptop pocket fits most 17" devices.'
+    zips:
+    - words: 'YKK #10RC and #8RC with DWR finish'
+      basis: page
+      source: evergoods-civic-half-zip
+      read: '2026-12-21'
+      quote: 'YKK #10RC and #8RC with DWR finish'
+    max_load: null
+    hip_belt:
+      value: none
+      basis: ours
+      decided: '2026-12-21'
+      looked_at:
+        - evergoods-civic-half-zip
+    load_lifters: null
+    frame_sheet:
+      value: true
+      words: 'HDPE'
+      basis: page
+      source: evergoods-civic-half-zip
+      read: '2026-12-21'
+      quote: 'Frame Sheet: HDPE'
+    bottle_pockets:
+      value:
+        count: 2
+        kind: stretch
+      basis: page
+      source: evergoods-civic-half-zip
+      read: '2026-12-21'
+      quote: 'Dual side utility stretch pockets'
+    hidden_pocket: null
+    luggage_pass_through: null
+features:
+- id: civic-half-zip-22l-keys
+  text: A key leash keeps your keys in the lid pocket.
+  scope: design
+  sources:
+  - evergoods-civic-half-zip
+  applies_to:
+  - civic-half-zip-22l
+  status: approved
+- id: civic-half-zip-22l-tube
+  text: You can thread a drinking tube through the shoulder straps.
+  scope: design
+  sources:
+  - evergoods-civic-half-zip
+  applies_to:
+  - civic-half-zip-22l
+  status: approved
+claims: []

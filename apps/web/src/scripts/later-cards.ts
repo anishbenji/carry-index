@@ -1,11 +1,11 @@
 /**
  * On a single page the missing cards replace their short entries in place. Numbered lists keep the trees
- * until a card is first shown. Both share the same in-flight index and data requests.
+ * until a card is first shown. Both share the same in-flight index and data requests. A combined list with later cards
+ * always has numbered pages, so its script is built without the single page's parts (`COMBINED`).
  */
 import { buildCards } from "./card-tree.ts";
-import { applyUnits } from "./controls-dom.ts";
+import { COMBINED } from "./combined-off.ts";
 import { numberedPages } from "./numbered.ts";
-import { parseUnits } from "./prefs.ts";
 
 /** A bag as the filters read it before its card is built: slug, its tokens, and per version slug, tokens, volume. */
 export type LaterRow = readonly [
@@ -41,7 +41,20 @@ export const WAIT_MS = 10_000;
 /** A drawing that stalls must not hold the data back for longer than this, as it does not hold the drawings. */
 const DRAWINGS_MS = 5_000;
 
+const NUMBERED_ONLY: boolean = false;
+
 const pause = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
+
+/** Creates `<span class="controls"><button type="button">text</button></span>` for deferred card actions. */
+export function controlButton(doc: Document, text: string): { bar: HTMLSpanElement; button: HTMLButtonElement } {
+  const button = doc.createElement("button");
+  button.type = "button";
+  button.textContent = text;
+  const bar = doc.createElement("span");
+  bar.className = "controls";
+  bar.append(button);
+  return { bar, button };
+}
 
 export function laterCards(doc: Document): LaterCards | undefined {
   const list = doc.querySelector<HTMLElement>("[data-later]");
@@ -50,7 +63,8 @@ export function laterCards(doc: Document): LaterCards | undefined {
   if (!list || !view || !build) return undefined;
   const pages = numberedPages(doc, list);
   let stale = false;
-  const entries = pages?.entries ?? [...list.querySelectorAll<HTMLElement>(".card:not([data-model])")];
+  const entries =
+    pages?.entries ?? (COMBINED ? [] : [...list.querySelectorAll<HTMLElement>(".card:not([data-model])")]);
   const root = doc.documentElement;
   let on: Parameters<LaterCards["start"]>[0] | undefined;
   let waiting = entries.length;
@@ -99,55 +113,47 @@ export function laterCards(doc: Document): LaterCards | undefined {
     return near;
   };
 
-  const button = doc.createElement("button");
-  button.type = "button";
+  const { bar: controls, button } = controlButton(doc, `Load ${waiting} more cards`);
   button.dataset.laterLoad = "";
   // A hidden `.controls` keeps its room, so what is hidden is the paragraph around it.
   const offer = doc.createElement("p");
   offer.hidden = true;
-  const controls = doc.createElement("span");
-  controls.className = "controls";
-  controls.append(button);
   offer.append(controls);
-  button.textContent = `Load ${waiting} more cards`;
 
   const fill = ({ cards }: { cards: readonly unknown[] }): void => {
-    if (pages) {
-      pages.read(cards);
-      if (doc.activeElement === button) doc.querySelector<HTMLElement>("[data-facets-open]")?.focus();
-      waiting = 0;
-      offer.hidden = true;
-      on?.joined();
-      return;
-    }
-    // Made in a document of its own, so no drawing is requested before its card is in the page.
-    const made = buildCards(doc.implementation.createHTMLDocument(), cards);
     const pressed = doc.activeElement === button;
-    const held = still((near) => {
-      entries.forEach((entry, i) => {
-        const card = made[i] as HTMLElement;
-        const [head, ...rest] = card.children;
-        // The top row the reader is looking at, or has the focus in, stays as it is and the card grows around it. The
-        // others are replaced: browsers count a card that changes size as movement, and a new one not.
-        const keep = entry === near || entry.id === named || entry.contains(doc.activeElement);
-        if (keep && head) {
-          for (const { name, value } of card.attributes) entry.setAttribute(name, value);
-          while (entry.lastChild !== entry.firstElementChild) entry.lastChild?.remove();
-          entry.append(...rest);
-        } else {
-          entry.replaceWith(card);
-          entries[i] = card;
-        }
+    if (NUMBERED_ONLY || pages) {
+      pages?.read(cards);
+      if (pressed) doc.querySelector<HTMLElement>("[data-facets-open]")?.focus();
+    } else if (!COMBINED) {
+      // Made in a document of its own, so no drawing is requested before its card is in the page.
+      const made = buildCards(doc.implementation.createHTMLDocument(), cards);
+      const held = still((near) => {
+        entries.forEach((entry, i) => {
+          const card = made[i] as HTMLElement;
+          const [head, ...rest] = card.children;
+          // The top row the reader is looking at, or has the focus in, stays as it is and the card grows around it. The
+          // others are replaced: browsers count a card that changes size as movement, and a new one not.
+          const keep = entry === near || entry.id === named || entry.contains(doc.activeElement);
+          if (keep && head) {
+            for (const { name, value } of card.attributes) entry.setAttribute(name, value);
+            while (entry.lastChild !== entry.firstElementChild) entry.lastChild?.remove();
+            entry.append(...rest);
+          } else {
+            entry.replaceWith(card);
+            entries[i] = card;
+          }
+        });
+        // The controls apply the active units to the new cards and re-measure scroll boxes on this event.
+        doc.dispatchEvent(new view.Event("contentvisibilityautostatechange"));
+        offer.hidden = true;
       });
-      applyUnits(doc, parseUnits(root.dataset.units));
-      offer.hidden = true;
-    });
+      // The pressed button has gone, so the focus goes to a card on screen: the one held still, if it was a card.
+      if (pressed)
+        (entries.find((entry) => entry === held) ?? entries.at(-1))?.querySelector<HTMLElement>("h3 a")?.focus();
+    }
     waiting = 0;
-    // The pressed button has gone, so the focus goes to a card on screen: the one held still, if it was a card.
-    if (pressed)
-      (entries.find((entry) => entry === held) ?? entries.at(-1))?.querySelector<HTMLElement>("h3 a")?.focus();
-    // The controls measure every scroll box again on this event, the new cards' included.
-    doc.dispatchEvent(new view.Event("contentvisibilityautostatechange"));
+    offer.hidden = true;
     on?.joined();
   };
 
@@ -206,7 +212,7 @@ export function laterCards(doc: Document): LaterCards | undefined {
           await new Promise((resolve) => view.requestAnimationFrame(resolve));
         const { connection } = view.navigator as Navigator & { connection?: { saveData?: boolean } };
         if (connection?.saveData) {
-          if (!pages) count();
+          if (!COMBINED && !pages) count();
           offerLoad();
           return;
         }
@@ -221,8 +227,8 @@ export function laterCards(doc: Document): LaterCards | undefined {
         await load().catch(() => {});
       })();
     },
-    still: (change) => (pages ? change() : void still(change, [])),
-    count: pages ? () => {} : count,
+    still: (change) => (COMBINED || pages ? change() : void still(change, [])),
+    count: COMBINED || pages ? () => {} : count,
     async need() {
       // Said on the button too: the status line is some screens above it.
       button.textContent = "Loading…";
@@ -233,7 +239,7 @@ export function laterCards(doc: Document): LaterCards | undefined {
         ),
         pause(WAIT_MS).then(() => false),
       ]);
-      if (!came && pages) offer.hidden = true;
+      if (!came && (COMBINED || pages)) offer.hidden = true;
       else if (!came) button.textContent = `${waiting} backpacks didn’t load. Try again`;
       return came;
     },

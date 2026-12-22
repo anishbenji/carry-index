@@ -58,7 +58,8 @@ import {
  *
  * On pull requests and pushes to `main` (`--one-run`), each page runs once and every budget but LCP minus TTFB and
  * total blocking time is judged on that run; those two are the trace-based speed check's
- * (docs/adr/amendments/0017-speed-check.md). The live check keeps three runs and both budgets.
+ * (docs/adr/amendments/0017-speed-check.md), so Performance is scored there without its blocking-time part
+ * (docs/adr/amendments/0017-one-run-score.md). The live check keeps three runs, both budgets and the full score.
  *
  * Three readings were made for this gate and accepted by the owner on 3 Dec 2026 (Option A,
  * docs/adr/amendments/0017-lighthouse-readings.md): which requests count as "before LCP" (those the largest paint
@@ -102,8 +103,9 @@ export function pagesToMeasure(
     post === undefined
       ? [...LIGHTHOUSE_PAGES]
       : [...LIGHTHOUSE_PAGES, { name: "journal post", path: post, lead: "text", listing: false }];
-  if (siteDir && existsSync(join(siteDir, "slings.html")))
-    fixed.push({ name: "slings", path: "/slings", lead: "text", listing: true });
+  for (const name of ["slings", "pouches"])
+    if (siteDir && existsSync(join(siteDir, `${name}.html`)))
+      fixed.push({ name, path: `/${name}`, lead: "text", listing: true });
   const path = `/bags/${photos[0]?.bag}`;
   if (!live || photos.length === 0) return fixed;
   if (fixed.some((page) => page.path === path)) {
@@ -176,6 +178,8 @@ export interface LoadedRequest {
 /** What one Lighthouse run measured, read from its LHR. */
 export interface RunMetrics {
   performance: number;
+  /** With one run only: the Performance score from its four other parts, at Lighthouse's weights and rounding. */
+  performanceWithoutBlocking?: number;
   accessibility: number;
   bestPractices: number;
   seo: number;
@@ -243,6 +247,37 @@ function score(categories: Json, id: string): number {
   return number(object(categories[id], `categories.${id}`).score, `categories.${id}.score`);
 }
 
+const PERFORMANCE_PARTS = [
+  "cumulative-layout-shift",
+  "first-contentful-paint",
+  "largest-contentful-paint",
+  "speed-index",
+  "total-blocking-time",
+];
+
+/** Throws unless the category weighs exactly `PERFORMANCE_PARTS`, once each: a part left out could raise the score. */
+function scoreWithoutBlocking(categories: Json, audits: Json): number {
+  const refs = array(object(categories.performance, "categories.performance").auditRefs, "performance auditRefs")
+    .map((item, i) => {
+      const ref = object(item, `performance auditRefs ${i}`);
+      return {
+        id: string(ref.id, `performance auditRefs ${i} id`),
+        weight: number(ref.weight, `performance auditRefs ${i} weight`),
+      };
+    })
+    .filter((ref) => ref.weight > 0);
+  const ids = refs.map((ref) => ref.id);
+  if (ids.length !== PERFORMANCE_PARTS.length || !PERFORMANCE_PARTS.every((id) => ids.includes(id))) {
+    throw new Error(
+      `lighthouse result: performance weighs ${ids.join(", ")}, not exactly ${PERFORMANCE_PARTS.join(", ")}`,
+    );
+  }
+  const parts = refs.filter((ref) => ref.id !== "total-blocking-time");
+  const weights = parts.reduce((sum, { weight }) => sum + weight, 0);
+  const sum = parts.reduce((sum, { id, weight }) => sum + weight * number(audit(audits, id).score, `${id} score`), 0);
+  return Math.round((sum / weights) * 100) / 100;
+}
+
 function audit(audits: Json, id: string): Json {
   const found = object(audits[id], `audits.${id}`);
   // Lighthouse keeps an audit that failed to run, with its error and no details; reading that as "nothing found"
@@ -299,7 +334,7 @@ function checkSubparts(names: readonly string[], image: boolean): void {
  *   image, that image. Requests that merely started before LCP (a favicon, a deferred module script, other
  *   images) are listed for reference.
  */
-export function readRun(lhr: unknown): RunMetrics {
+export function readRun(lhr: unknown, oneRun = false): RunMetrics {
   const root = object(lhr, "the result");
   if (root.runtimeError !== undefined) {
     const error = object(root.runtimeError, "runtimeError");
@@ -417,6 +452,7 @@ export function readRun(lhr: unknown): RunMetrics {
   const strip = ({ url, resourceType }: Request): Request => ({ url, resourceType });
   return {
     performance: score(categories, "performance"),
+    ...(oneRun ? { performanceWithoutBlocking: scoreWithoutBlocking(categories, audits) } : {}),
     accessibility: score(categories, "accessibility"),
     bestPractices: score(categories, "best-practices"),
     seo: score(categories, "seo"),
@@ -496,7 +532,10 @@ function withoutNavigationDiagnostics(root: Json): Json {
   return { ...root, audits: { ...audits, [RESPONSE_BODIES_AUDIT]: { ...responseAudit, details } } };
 }
 
-export function runsByPage(reports: readonly { name: string; lhr: unknown }[]): Map<string, RunMetrics[]> {
+export function runsByPage(
+  reports: readonly { name: string; lhr: unknown }[],
+  oneRun = false,
+): Map<string, RunMetrics[]> {
   const timed = reports.map(({ name, lhr }) => {
     const root = object(lhr, name);
     const fetchTime = typeof root.fetchTime === "string" ? Date.parse(root.fetchTime) : Number.NaN;
@@ -516,7 +555,7 @@ export function runsByPage(reports: readonly { name: string; lhr: unknown }[]): 
     seen.set(identity, name);
   }
   const runs = new Map<string, RunMetrics[]>();
-  for (const { lhr, href } of timed) runs.set(href, [...(runs.get(href) ?? []), readRun(lhr)]);
+  for (const { lhr, href } of timed) runs.set(href, [...(runs.get(href) ?? []), readRun(lhr, oneRun)]);
   return runs;
 }
 
@@ -622,8 +661,11 @@ function allowedBeforeLcp(page: LighthousePage, run: RunMetrics, request: Reques
   return page.lead === "image" && request.url === run.lcpImage;
 }
 
-/** The checks for `page`, from the budgets in this file's header; `live` for the live check's own rules. */
-export function checksFor(page: LighthousePage, live = false): Check[] {
+/**
+ * The checks for `page`, from the budgets in this file's header; `live` for the live check's own rules, `oneRun` for
+ * the Performance score without blocking time (docs/adr/amendments/0017-one-run-score.md).
+ */
+export function checksFor(page: LighthousePage, live = false, oneRun = false): Check[] {
   const score = (metric: string, key: "accessibility" | "bestPractices" | "seo"): Check => ({
     metric,
     budget: "100",
@@ -635,9 +677,10 @@ export function checksFor(page: LighthousePage, live = false): Check[] {
   const requestLimit = page.lead === "image" ? 3 : 2;
   return [
     {
-      metric: "Performance",
+      metric: oneRun ? "Performance without blocking time" : "Performance",
       budget: "95 or more",
-      value: (run) => run.performance,
+      value: (run) =>
+        oneRun ? number(run.performanceWithoutBlocking, "performance without blocking time") : run.performance,
       pass: (value) => value >= 0.95,
       format: asScore,
     },
@@ -733,7 +776,10 @@ export interface EvaluateOptions {
    * instead of on the representative run; the CLI sets it only from `liveServerResponseRuleApplies`.
    */
   live?: boolean;
-  /** One run per page, judged on every budget but `SPEED_CHECK_METRICS`, which are printed and not judged. */
+  /**
+   * One run per page, judged on every budget but `SPEED_CHECK_METRICS`, which are printed and not judged, and on the
+   * Performance score without blocking time.
+   */
   oneRun?: boolean;
 }
 
@@ -777,7 +823,11 @@ function evaluatePageDetailed(
   const hardFailures: string[] = [];
   const warnings: string[] = [];
   const warnableFailed: Check[] = [];
-  for (const check of checksFor(page, live)) {
+  if (oneRun) {
+    const full = asScore((runs[representative] as RunMetrics).performance);
+    lines.push(`  not judged here Performance: ${full} (it counts blocking time, which the speed check judges)`);
+  }
+  for (const check of checksFor(page, live, oneRun)) {
     const values = runs.map(check.value);
     const value = check.judgeMiddle ? median(values) : (values[representative] as number);
     const judged = check.judgeMiddle ? `the middle of ${runs.length} runs` : `representative run ${representative + 1}`;

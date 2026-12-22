@@ -177,6 +177,7 @@ const variantShape = z.object({
   colourways: z.array(z.object({ page: idSchema.optional() })).optional(),
   record: z.enum(["full", "comparison"]).optional(),
   discontinued: z.literal(true).optional(),
+  release: z.enum(["regular", "limited", "pre-launch"]).optional(),
   card: cardShape.optional(),
   link: z.object({ url: z.string() }).nullable().optional(),
   price: z
@@ -187,7 +188,19 @@ const variantShape = z.object({
     .object({ h: z.number().positive(), w: z.number().positive(), d: z.number().positive() })
     .nullable()
     .optional(),
-  fabric: z.object({ shell: z.array(idSchema), shell_as_written: z.string().min(1).optional() }).optional(),
+  fabric: z
+    .object({
+      shell: z.array(idSchema),
+      shell_as_written: z.string().min(1).optional(),
+      secondary: z
+        .array(idSchema)
+        .min(1)
+        .max(10)
+        .refine((ids) => new Set(ids).size === ids.length)
+        .optional(),
+      base_material: idSchema.optional(),
+    })
+    .optional(),
   opening: z.string().min(1).nullable().optional(),
   laptop: z.object({ max_in: z.number().positive() }).nullable().optional(),
   made_in: z.string().min(1).nullable().optional(),
@@ -498,6 +511,9 @@ const OUNCES_AS_PRINTED = /^(?:(\d{1,3}) lb )?(\d{1,4}(?:\.\d{1,2})?) oz$/;
 const round = (value: number, places: number): number => Math.round(value * 10 ** places) / 10 ** places;
 const decimals = (value: number, places: number): boolean => Math.abs(value - round(value, places)) < 1e-9;
 const near = (value: number, target: number): boolean => Math.abs(value - target) <= target * IMPERIAL_TOLERANCE;
+/** On a small bag, a maker's rounding to whole centimetres alone passes 4%: 2.5 in (6.35 cm) printed as 7 cm. */
+const nearSide = (inches: number, cm: number): boolean =>
+  near(inches * MM_PER_INCH, cm * 10) || (Number.isInteger(cm) && Math.abs(inches * MM_PER_INCH - cm * 10) < 10);
 /**
  * Whether `value` is `exact` rounded to `places` decimals (docs/units.md, rounding table): within half a step of it, so
  * a tie may round either way, as `tools/migrate/apply_decisions.py` rounds half up on the decimal text.
@@ -605,7 +621,7 @@ function dimensionsInchesOf(
     if (imperial.in.some((v, i) => !convertedTo(cm[i] as number, (v * MM_PER_INCH) / 10, 1))) {
       throw new InputError(`${field}.metric.cm is not the maker's inches converted to one decimal`);
     }
-  } else if (imperial.in.some((v, i) => !near(v * MM_PER_INCH, (cm[i] as number) * 10))) {
+  } else if (imperial.in.some((v, i) => !nearSide(v, cm[i] as number))) {
     throw new InputError(`${field}.imperial.in is far from dims_cm`);
   }
   const [height, width, depth] = imperial.in;
@@ -921,6 +937,12 @@ function buildOf(
   const variant = file.data.variants.find((v) => v.id === bag.slug);
   if (!variant) throw new InputError(`${file.path}: build ${bag.slug} is missing`);
   const where = `${file.path}: build ${variant.id}`;
+  const listed = (id: string) => {
+    const material = entryOf(materials, id);
+    if (!material?.family)
+      throw new InputError(`${where}: material ${keyByLength(id)} has no family in ${MATERIALS_PATH}`);
+    return { style: material.name, family: material.family };
+  };
   for (const check of variant.checks ?? []) {
     const source = entryOf(ctx.sources, check.source);
     if (!source) throw new InputError(`${where}: check source ${keyByLength(check.source)} is not in ${SOURCES_PATH}`);
@@ -954,6 +976,8 @@ function buildOf(
   const checked = (c: { date: string; ref: SourceRef } | undefined) =>
     c ? { name: c.ref.name, url: c.ref.url, checked: c.date, ...copyOf(c.ref.archived) } : null;
   const weight = sourced("weight_g", true);
+  // Only a limited release is shown, and only with a public source for it; regular and pre-launch are not exported.
+  const limited = sourced("release", variant.release === "limited") !== undefined;
   // The price alone fails closed: only the newest price check, and only a maker's or retailer's page (see
   // `listPriceCheck`); without one the amount is withheld with its source and reported.
   const priced = price === undefined ? undefined : ctx.listPriceCheck(variant, where);
@@ -982,6 +1006,7 @@ function buildOf(
   const build: PublicBuild = {
     ...bag,
     ...(variant.short_name === undefined ? {} : { shortName: variant.short_name }),
+    ...(limited && { limited: true as const }),
     ...(discontinued && { discontinued }),
     productUrl: discontinued ? null : (published(variant.link?.url, `${where}: link.url`) ?? null),
     listPrice:
@@ -1025,12 +1050,9 @@ function buildOf(
       file.path,
       `variants[${variant.id}].fabric.shell_as_written`,
     ),
-    shellFabrics: (variant.fabric?.shell ?? []).map((id) => {
-      const material = entryOf(materials, id);
-      if (!material?.family)
-        throw new InputError(`${where}: material ${keyByLength(id)} has no family in ${MATERIALS_PATH}`);
-      return { style: material.name, family: material.family };
-    }),
+    shellFabrics: (variant.fabric?.shell ?? []).map(listed),
+    ...(variant.fabric?.secondary && { secondaryFabrics: variant.fabric.secondary.map(listed) }),
+    ...(variant.fabric?.base_material && { baseFabric: listed(variant.fabric.base_material) }),
     opening: opens ? ctx.text(variant.opening ?? undefined, file.path, `variants[${variant.id}].opening`) : null,
     laptopInches: laptop ? (variant.laptop?.max_in ?? null) : null,
     madeIn:
@@ -1174,18 +1196,40 @@ function modelOf(
     makerSays.push({ text, appliesTo, sources: sources.map(publicRef) });
   }
   const declared = data.model.drawings ?? [];
-  if (declared.filter((d) => d.view === "open" || d.view === "packed").length > 1)
-    throw new InputError(`${base.slug}: only one unscaled drawing allowed`);
+  const open = declared.filter((d) => d.view === "open");
+  const packed = declared.filter((d) => d.view === "packed");
+  if (packed.length && packed.length + open.length > 1)
+    throw new InputError(`${base.slug}: packed must be the only unscaled drawing`);
+  if (open.length > 3) throw new InputError(`${base.slug}: at most three open drawings`);
+  if (new Set(open.map((d) => d.file)).size !== open.length)
+    throw new InputError(`${base.slug}: duplicate open drawing file`);
+  const labels = new Set<string>();
   for (const d of declared) {
     if ((d.view === "open") !== (d.label !== undefined))
       throw new InputError(`${base.slug}: only open drawings require a label`);
-    if (d.view === "open" && d.permission !== "own") throw new InputError(`${base.slug}: open drawing must be owned`);
+    if (d.view === "open") {
+      if (d.permission !== "own") throw new InputError(`${base.slug}: open drawing must be owned`);
+      const label = d.label?.trim().toLowerCase();
+      if (!label) throw new InputError(`${base.slug}: open drawing requires a label`);
+      if (labels.has(label)) throw new InputError(`${base.slug}: duplicate open drawing label`);
+      labels.add(label);
+    }
     if ((d.view === "packed" || d.view === "open") && d.permission === "own" && !drawingFiles.has(d.file))
       throw new InputError(`${base.slug}: missing ${d.view} drawing ${d.file}`);
   }
+  for (let n = 1; n <= open.length; n++) {
+    const suffix = n === 1 ? "-sketch-open.svg" : `-sketch-open-${n}.svg`;
+    if (!open.some((d) => d.file.endsWith(suffix)))
+      throw new InputError(`${base.slug}: expected a file ending in ${suffix}`);
+  }
   const views = new Set<string>();
   const drawings = declared
-    .filter((d) => d.permission === "own" && drawingFiles.has(d.file) && !views.has(d.view) && views.add(d.view))
+    .filter(
+      (d) =>
+        d.permission === "own" &&
+        drawingFiles.has(d.file) &&
+        (d.view === "open" || (!views.has(d.view) && views.add(d.view))),
+    )
     .map((d) => ({ view: d.view, file: d.file, ...(d.label === undefined ? {} : { label: d.label }) }));
   const pitch = pitchOf(ctx, file);
   const photos = galleryOf(

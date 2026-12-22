@@ -3,11 +3,19 @@ import type { JSX } from "@solidjs/web";
 import { createMemo, For, Show } from "solid-js";
 import { applies, hasScopedSources, paneList } from "./build-switch.ts";
 import { ArchivedCopy, BagCard, cardHrefs, ExtLink, pointLines, Unverified } from "./Card.tsx";
-import { comparisonRow, PriceFigures, RateFigures, WeightFigures } from "./ComparisonFigures.tsx";
+import {
+  Converted,
+  ConvertedNote,
+  comparisonRow,
+  PriceFigures,
+  RateFigures,
+  WeightFigures,
+} from "./ComparisonFigures.tsx";
 import { PrefsControls } from "./Controls.tsx";
 import { openingFact } from "./card-facts.ts";
 import { CHART_SIZE, chartLayout, chartName } from "./chart.ts";
-import { comparisonExtrema } from "./comparison-marks.ts";
+import type { Figure } from "./comparison-marks.ts";
+import { comparisonExtrema, IMPERIAL_CONVERTED, METRIC_CONVERTED, weightFigures } from "./comparison-marks.ts";
 import {
   ABOUT_PATH,
   COMPARE_FABRICS_PATH,
@@ -18,19 +26,22 @@ import {
   LEARN_PATH,
   SOURCES_PATH,
 } from "./content-routes.ts";
+import type { TypeSection } from "./directory.ts";
 import { TYPE_SECTIONS, typePath } from "./directory.ts";
 import type { DrawingSet } from "./drawings.ts";
 
-import { fabricGrade, formatCapacity, formatFabric, formatRange } from "./format.ts";
+import { formatCapacity, formatFabric, formatRange, shownBase, shownFabrics } from "./format.ts";
 import {
   bagReferences,
   CLASS_NAMES,
   cardKeys,
+  dollarAmount,
   formatLaptop,
   formatPrice,
   groupReferences,
   makerLine,
   referenceName,
+  singleCurrency,
 } from "./listing-view.ts";
 import { Litres, PerLitre, PerLitreRange, VolumeSpread, Weight, WeightSpread } from "./measures.tsx";
 import { CONTACT_ALIAS } from "./notes.tsx";
@@ -49,7 +60,7 @@ import { modelSummary, poundsOf, valuesOf, versionName } from "./view.ts";
  * sheet with a top nav, a hero, the fabric families, the weight-against-volume chart, spec-sheet cards, the
  * comparison table and the references. Rendered once at build time, with no hydration keys and no client script.
  * Every value shown comes from a `Bag` or its model's slug, name and maker: the public surface. Measurements carry
- * `data-unit` and the imperial text in `data-i`. The text defaults to metric.
+ * the imperial text in `data-i`. The text defaults to metric.
  */
 
 const NAV = [
@@ -63,12 +74,14 @@ const NAV = [
 const navLinks = (journal: boolean | undefined) => NAV.filter(({ href }) => journal || href !== JOURNAL_PATH);
 
 /**
- * The footer's links: the menu's, with Slings after Bags while there is a sling to show. The header has no room for
- * it: a fifth link wraps a tablet's header (744 px) onto a second row.
+ * The footer's links: the menu's, with live listings after Bags. The header has no room for
+ * them: a fifth link wraps a tablet's header (744 px) onto a second row.
  */
-const footerLinks = (journal: boolean | undefined, slings: boolean | undefined) =>
+const footerLinks = (journal: boolean | undefined, sections: readonly TypeSection[] | undefined) =>
   navLinks(journal).flatMap((item) =>
-    slings && item.href === BAGS_PATH ? [item, { label: "Slings", href: typePath(TYPE_SECTIONS.sling) }] : [item],
+    sections && item.href === BAGS_PATH
+      ? [item, ...sections.map((section) => ({ label: section.name, href: typePath(section) }))]
+      : [item],
   );
 
 const BAG_SECTION_PATHS = new Set(Object.values(TYPE_SECTIONS).map(({ id }) => `/${id}`));
@@ -87,11 +100,11 @@ export function navCurrent(current: string | undefined, href: string): "page" | 
   return undefined;
 }
 
-function SiteFooter(props: { journal: boolean | undefined; slings: boolean | undefined }) {
+function SiteFooter(props: { journal: boolean | undefined; sections: readonly TypeSection[] | undefined }) {
   return (
     <footer class="site-footer">
       <nav aria-label="Footer">
-        <For each={footerLinks(props.journal, props.slings)}>{(item) => <a href={item.href}>{item.label}</a>}</For>
+        <For each={footerLinks(props.journal, props.sections)}>{(item) => <a href={item.href}>{item.label}</a>}</For>
         <a href={SOURCES_PATH}>Sources</a>
       </nav>
       <p>
@@ -112,8 +125,7 @@ export function SiteLayout(props: {
   home?: boolean;
   /** Whether the site has a journal post. */
   journal?: boolean;
-  /** Whether `/bags` has slings to show. */
-  slings?: boolean;
+  sections?: readonly TypeSection[];
   /** "page": the page places its own `SkipTarget` (after its own repeated navigation); else it opens <main>. */
   skipTarget?: "start" | "page";
   children: JSX.Element;
@@ -146,14 +158,23 @@ export function SiteLayout(props: {
           </Show>
           {props.children}
         </main>
-        <SiteFooter journal={props.journal} slings={props.slings} />
+        <SiteFooter journal={props.journal} sections={props.sections} />
       </div>
     </div>
   );
 }
 
-/** A build's fabric as the listing names it: its listed styles ("ULTRA 400X"), else its fabric class ("UHMWPE"). */
-const buildFabric = (build: PublicModel["builds"][number]): string => fabricGrade(build) || formatFabric(build.fabric);
+/**
+ * A build's fabric as the Versions table names it: its listed styles ("ULTRA 400X"), else its fabric class ("UHMWPE"),
+ * then any base fabric ("X-Pac X42 base").
+ */
+const buildFabric = (build: PublicModel["builds"][number]): string => {
+  const base = shownBase(build);
+  return [
+    ...(build.shellFabrics.length > 0 ? shownFabrics(build) : [formatFabric(build.fabric), ...shownFabrics(build)]),
+    ...(base ? [`${base} base`] : []),
+  ].join(" · ");
+};
 
 export function Chart(props: {
   preset?: import("./routes.ts").TypeGroup["chart"] | undefined;
@@ -230,7 +251,7 @@ export function Chart(props: {
             <g transform={`translate(${g.origin.x} ${g.origin.y})`} clip-path="url(#chartPlot)">
               <line class="ray" x2={g.rayLength} />
             </g>
-            <Show when={s.metric}>
+            <Show when={s.metric?.captioned && s.metric}>
               {(r) => (
                 <text
                   class="ray-l u-m"
@@ -242,7 +263,7 @@ export function Chart(props: {
                 </text>
               )}
             </Show>
-            <Show when={s.imperial}>
+            <Show when={s.imperial?.captioned && s.imperial}>
               {(r) => (
                 <text
                   class="ray-l u-i"
@@ -358,24 +379,24 @@ export function Chart(props: {
             </For>
           </tbody>
         </table>
+        <WeightNote builds={props.models.map((model) => modelSummary(model).weight[0].versions[0])} />
       </Show>
     </>
   );
 }
 
-/**
- * Units rule 2 in a table: a weight we worked out is marked converted, in the unit system that shows it only (the cards
- * name the maker's unit). Beside the figure, so sorting, which reads the cell's `data-sort-value`, is unaffected.
- */
 const ConvertedWeight = (props: { build: PublicModel["builds"][number] }) => (
   <>
-    <Show when={props.build.converted.weight}>
-      <span class="cv u-m"> converted</span>
-    </Show>
-    <Show when={props.build.imperialWeight.converted}>
-      <span class="cv u-i"> converted</span>
-    </Show>
+    <Converted when={props.build.converted.weight} units="u-m" />
+    <Converted when={props.build.imperialWeight.converted} units="u-i" />
   </>
+);
+
+const WeightNote = (props: { builds: readonly PublicModel["builds"][number][] }) => (
+  <ConvertedNote
+    metric={props.builds.some((build) => build.converted.weight)}
+    imperial={props.builds.some((build) => build.imperialWeight.converted)}
+  />
 );
 
 /**
@@ -447,8 +468,7 @@ function ComparisonTable(props: {
   inline?: boolean;
 }) {
   const { rows, stats } = props.data;
-  // The compact browser rows omit USD and use positive indices for every other currency.
-  const currencies = [...new Set(rows.flatMap(({ figures }) => figures[2].map(([, currency]) => currency)))];
+  const mixed = singleCurrency(rows.map(({ model }) => model)) === null;
   const priced = rows.some(({ figures }) => figures[2].length > 0);
   // A deciding-grams note can appear under a filter only for a gram weight shared by two builds with different pounds.
   const poundsByGrams = new Map<number, number>();
@@ -474,8 +494,7 @@ function ComparisonTable(props: {
             b.weightGrams,
             b.imperialWeight.pounds,
             b.gramsPerLitre,
-            b.listPrice?.amount,
-            b.listPrice?.currency,
+            b.listPrice && dollarAmount(b.listPrice),
             b.laptopInches,
             openingFact(b).text,
           ]);
@@ -491,7 +510,7 @@ function ComparisonTable(props: {
   const row = ({ model, figures, count, named }: (typeof rows)[number] & { count?: number; named?: boolean }) => {
     const [weights, rate, prices] = figures;
     const s = modelSummary(model);
-    const keys = cardKeys(model, stats.mixed);
+    const keys = cardKeys(model, mixed);
     const maker = makerLine(model);
     const labels = s.openings.map(({ value, versions }) => {
       const facts = versions.map(openingFact);
@@ -510,7 +529,7 @@ function ComparisonTable(props: {
     const compareData = JSON.stringify([
       weights.map(([grams, pounds]) => (possibleTies.has(grams) ? [grams, pounds] : [grams])),
       rate[0] === rate[1] ? [rate[0]] : rate,
-      prices.map(([amount, currency]) => (currency === "USD" ? [amount] : [amount, currencies.indexOf(currency) + 1])),
+      prices.map(([dollars]) => [dollars]),
     ]);
     const capText =
       keys.capacity[0] === keys.capacity[1]
@@ -550,15 +569,7 @@ function ComparisonTable(props: {
         <td class="num price-cell" {...sortRange(keys.price)}>
           <Show
             when={s.versions[0]?.discontinued}
-            fallback={
-              <PriceFigures
-                mixed={stats.mixed}
-                prices={prices}
-                priced={s.priced}
-                count={s.count}
-                global={stats.price}
-              />
-            }
+            fallback={<PriceFigures prices={prices} priced={s.priced} count={s.count} global={stats.price} />}
           >
             Discontinued
           </Show>
@@ -660,8 +671,21 @@ export function ComparisonKey(props: { priced: boolean }) {
 
 /** Keeps the scroll region named and the live sort announcement outside its scroll bounds. */
 export function Comparison(props: Parameters<typeof ComparisonTable>[0]) {
+  const { rows, stats } = props.data;
+  const converted = (figure: Figure) => figure.converted;
+  const drawn = rows.map(({ figures }) => weightFigures(figures[0], stats));
   return (
     <>
+      <ConvertedNote
+        metric={drawn.some(({ metric }) => metric.some(converted))}
+        imperial={drawn.some(({ imperial, interior }) =>
+          [...imperial, ...interior.filter(({ marks }) => marks.length > 0)].some(converted),
+        )}
+        units={rows.some(({ figures }) =>
+          figures[0].some(([, , , flags = 0]) => flags & (METRIC_CONVERTED | IMPERIAL_CONVERTED)),
+        )}
+        price={rows.some(({ figures }) => figures[2].some(([, , ours]) => ours))}
+      />
       {/* biome-ignore lint/a11y/noNoninteractiveTabindex: Keyboard users need to scroll the comparison table even without JavaScript. */}
       <section class="table-scroll" tabindex="0" aria-labelledby={TABLE_CAPTION_ID}>
         <ComparisonTable {...props} />
@@ -898,6 +922,7 @@ export function BagPage(props: {
               </tbody>
             </table>
           </section>
+          <WeightNote builds={s.versions} />
         </div>
       </Show>
       <Show when={groups.length > 0 || cited.launchCoverage.length > 0}>
