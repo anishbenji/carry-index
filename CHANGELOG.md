@@ -12,6 +12,107 @@ when that release's production deploy step finished. A release that changes noth
 Changes merged since the last release are described in [docs/changes/](docs/changes/), one file per change, until
 the release that deploys them lists them here.
 
+## [2026.12.22.5] - 2026-12-22
+
+Deployed 15:19 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/51025045026/attempts/1)).
+
+The slings list tests wait for the right bags to show, not just the right number of them, and the test that opens every bag page runs in four parts so that it finishes in time.
+
+### Added
+
+- Added 9 bags with sizes, weights and sources: the ALPAKA Flight Satchel and Flight Sling Pro, and the Aer Day Sling 4, Pro Sling, City Sling 3, Travel Sling 2, Street Sling, Go Sling 2 and Go Pack 2.
+
+### Changed
+
+- The nylon guide now covers CORDURA's recycled re/cor nylon and the crinkle nylon Aer uses in its Go bags. The polyester guide explains where polyester appears in laminates and linings.
+
+## [2026.12.22.4] - 2026-12-22
+
+Deployed 13:07 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/51000431794/attempts/1)).
+
+No change to the site. The airline fit download is about 2.5 KB smaller after compression.
+
+## [2026.12.22.3] - 2026-12-22
+
+Deployed 11:58 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/50989472488/attempts/1)).
+
+The weight chart's second try at loading its script no longer adds a query string to the address, which the check run after each deploy refused.
+
+### Changed
+
+- The text above the backpacks weight chart is a little wider on large screens, so its weight ranges take 2 lines in both metric and imperial.
+
+## [2026.12.22.2] - 2026-12-22
+
+Deployed 11:47 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/50987374851/attempts/1)).
+
+The build can now split a combined list, such as slings and crossbodies, into numbered pages with a
+comparison page of its own once it passes 20 bags. No list is that long yet.
+
+### Changed
+
+- On phones, the drawings on the slings list are about 10% smaller at their smallest size. Every sling still shares one scale.
+
+## [2026.12.22.1] - 2026-12-22
+
+Deployed 10:12 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/50973302549/attempts/1)).
+
+On pull requests and pushes to `main`, page performance is scored without blocking time, which the speed check measures.
+
+A bag's size can now show the maker's own centimetres and inches when one side is rounded to a whole centimetre and another is not.
+
+### Changed
+
+- The backpack weight chart fits a phone’s width and follows the list filters. Colours show fabrics. Some names appear only when you choose a backpack. Tap a mark, hover over it or choose a name from the list to see fabrics and weights. Tap again to see nearby backpacks.
+
+## [2026.12.21.30] - 2026-12-21
+
+Deployed 21:41 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/50841388473/attempts/1)).
+
+### Changed
+
+- The dashed weight-for-volume lines on the slings and pouches charts are spaced evenly, in metric and imperial, and
+  every line has its own label.
+
+## [2026.12.21.29] - 2026-12-21
+
+Deployed 20:57 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/50832702642/attempts/1)).
+
+### Added
+
+- Added 6 bags, each with line drawings of the outside and the inside, sizes, weights and links to the maker: the ALPAKA Flight Tote M and L, the ALPAKA Flight Sling 1L and 2L, and the NIID NEO N1L and N2.
+
+## [2026.12.21.28] - 2026-12-21
+
+Deployed 20:24 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/50825905564/attempts/1)).
+
+The browser check that compares every served drawing with its source runs in six parts, so it stays
+within its time limit as bags are added.
+
+### Added
+
+- Added 5 pouches, each with line drawings of the outside and the open compartments, sizes, weights and links to the maker: the EVERGOODS Civic Access Pouch 0.5L, 1L and 2L, and the ALPAKA Flight Pouch and Flight Pouch Pro.
+
+## [2026.12.21.27] - 2026-12-21
+
+Deployed 19:50 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/50819353600/attempts/1)).
+
+No change to the site. Once pouches are listed, the home page shows its four bag counts in one column on a small screen
+with very large text, so the page does not scroll sideways.
+
+## [2026.12.21.26] - 2026-12-21
+
+Deployed 19:09 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/50811100031/attempts/1)).
+
+The changelog gains releases 2026.12.21.24 and 2026.12.21.25.
+
+A quick test now refuses a line drawing whose frame is not in whole numbers, which used to surface only in the slow browser tests.
+
+### Added
+
+- Added 7 EVERGOODS bag pages, each with line drawings, sizes, weights and links to the maker: the Civic Half Zip 22L and 26L, the Civic Panel Loader 16L and 24L, the Civic Travel Bag 20L and 35L, and the Mountain Panel Loader 22L.
+- Added feature lines to the Almond Oak 25L V1, the Fyro Citta Sling 1L and 3L, the Aer Sling Bag 3 and the Moment Everything Sling 4L.
+
 ## [2026.12.21.25] - 2026-12-21
 
 Deployed 18:10 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/50801813472/attempts/1)).
@@ -2862,7 +2963,17 @@ Deployed 15:46 IST. The first deployment, with no pages yet.
   data and only allowed files go out. A release is a build whose production deploy succeeded.
 - Security headers on every response.
 
-[Unreleased]: https://github.com/anishbenji/carry-index/compare/c8f2cce...main
+[Unreleased]: https://github.com/anishbenji/carry-index/compare/6d699a9...main
+[2026.12.22.5]: https://github.com/anishbenji/carry-index/compare/08bd43e...6d699a9
+[2026.12.22.4]: https://github.com/anishbenji/carry-index/compare/9323519...08bd43e
+[2026.12.22.3]: https://github.com/anishbenji/carry-index/compare/2808be4...9323519
+[2026.12.22.2]: https://github.com/anishbenji/carry-index/compare/c50391a...2808be4
+[2026.12.22.1]: https://github.com/anishbenji/carry-index/compare/699a53f...c50391a
+[2026.12.21.30]: https://github.com/anishbenji/carry-index/compare/9abb2e4...699a53f
+[2026.12.21.29]: https://github.com/anishbenji/carry-index/compare/14801e9...9abb2e4
+[2026.12.21.28]: https://github.com/anishbenji/carry-index/compare/519f573...14801e9
+[2026.12.21.27]: https://github.com/anishbenji/carry-index/compare/4a8d397...519f573
+[2026.12.21.26]: https://github.com/anishbenji/carry-index/compare/c8f2cce...4a8d397
 [2026.12.21.25]: https://github.com/anishbenji/carry-index/compare/94ff9a6...c8f2cce
 [2026.12.21.24]: https://github.com/anishbenji/carry-index/compare/f481d48...94ff9a6
 [2026.12.21.23]: https://github.com/anishbenji/carry-index/compare/bf4d23f...f481d48
