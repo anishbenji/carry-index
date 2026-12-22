@@ -1,2 +1,2 @@
 ### Changed
-- Sling drawings on the slings list are a little smaller on phones, so wider slings can share the same true-to-scale drawings.
+- On phones, the drawings on the slings list are about 10% smaller at their smallest size. Every sling still shares one scale.
