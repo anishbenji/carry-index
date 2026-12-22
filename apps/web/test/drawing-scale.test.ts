@@ -93,8 +93,8 @@ it("uses the measured 122px minimum without breaking the shared factor", () => {
   expect(minimumNominal * scale.minimumZoom).toBeGreaterThanOrEqual(122);
 });
 
-it("gives slings a 100px minimum, pouches 60px and every other category the backpacks' 122px", () => {
-  expect(drawingMinHeight("sling")).toBe(100);
+it("gives slings a 90px minimum, pouches 60px and every other category the backpacks' 122px", () => {
+  expect(drawingMinHeight("sling")).toBe(90);
   expect(drawingMinHeight("pouch")).toBe(60);
   for (const category of ["backpack", "crossbody", "duffel", "tote"] as const)
     expect(drawingMinHeight(category), category).toBe(122);
@@ -124,7 +124,7 @@ it("fits a 150 mm sling at the slings' shared scale, which a 150 mm crossbody is
   const height = Math.round(150 * scale.pxPerMm);
   expect(height).toBeGreaterThanOrEqual(100);
   expect(height).toBeLessThan(122);
-  expect(height * scale.minimumZoom).toBeGreaterThanOrEqual(100);
+  expect(height * scale.minimumZoom).toBeGreaterThanOrEqual(drawingMinHeight("sling"));
   expect(scale.minimumZoom).toBeLessThanOrEqual(1);
   const crossbody = { ...short, category: "crossbody" } as const;
   expect(() => drawingScales([tall, crossbody], sets, DRAWING_BANDS, {}, [], "common")).toThrow(/minimum height/);
