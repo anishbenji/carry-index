@@ -1362,7 +1362,7 @@ describe("liveServerResponseRuleApplies", () => {
     ]);
   });
 
-  it("partitions every measured page once across ci.yml's 4 legs and deploy-public.yml's 8 legs", () => {
+  it("partitions every measured page once across ci.yml's 2 legs and deploy-public.yml's 8 legs", () => {
     const readShards = (file: string): { index: number; total: number }[] => {
       const text = readFileSync(new URL(`../../../.github/workflows/${file}`, import.meta.url), "utf8");
       const block = /\n {2}lighthouse:\n[\s\S]*?(?=\n {2}[a-z][\w-]*:|\s*$)/.exec(text)?.[0] ?? "";
@@ -1380,7 +1380,7 @@ describe("liveServerResponseRuleApplies", () => {
 
     const photos = readPhotos(REPO_ROOT);
     for (const [file, live, expectedCount] of [
-      ["ci.yml", false, 4],
+      ["ci.yml", false, 2],
       ["deploy-public.yml", true, 8],
     ] as const) {
       const shards = readShards(file);

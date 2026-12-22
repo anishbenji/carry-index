@@ -131,7 +131,7 @@ jobs:
       # Every shard reports, so one failing shard does not hide another's result.
       fail-fast: false
       matrix:
-        shard: [1/5, 2/5, 3/5, 4/5, 5/5]
+        shard: [1/8, 2/8, 3/8, 4/8, 5/8, 6/8, 7/8, 8/8]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -221,13 +221,13 @@ jobs:
         if: steps.site-changes.outputs.needed != 'false'
         run: bun x playwright install chromium
       # An even split by test count leaves the first shard the slow tests that walk every bag. These weights, one per
-      # shard, are each shard's share of the tests for about equal time (two runs, 22 December 2026). They only move
-      # the cut points: every test still runs in exactly one shard.
+      # shard, are each shard's share of the tests for about equal time on equal machines (19 runs, 22 December 2026, with
+      # each machine's speed taken out). They only move the cut points: every test still runs in exactly one shard.
       - name: End-to-end tests (one shard)
         if: steps.site-changes.outputs.needed != 'false'
         env:
           SHARD: ${{ matrix.shard }}
-          PWTEST_SHARD_WEIGHTS: "159:184:215:249:301"
+          PWTEST_SHARD_WEIGHTS: "112:67:125:194:136:194:180:184"
         run: bun run test:e2e --shard="$SHARD"
 
   lighthouse:
@@ -239,7 +239,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [1/4, 2/4, 3/4, 4/4]
+        shard: [1/2, 2/2]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -327,11 +327,11 @@ jobs:
         timeout-minutes: 8
         run: bun run speed-check
 
-  # One leg per workspace that has a test script, each on a runner of its own, all at once. Run together on one
-  # 4-vCPU runner, the five workspaces' Vitest processes each started a pool of three workers (15 workers and five
+  # One leg per long workspace, each on a runner of its own, all at once; unit-tests-short has the rest. Run together on
+  # one 4-vCPU runner, the five workspaces' Vitest processes each started a pool of three workers (15 workers and five
   # main processes on four cores), and the heaviest tests, 1-2 s alone, missed Vitest's 5 s timeout: 15 of 42 failed
   # CI attempts from 2 to 5 Dec 2026 (task 86). Here each Vitest pool has a runner's cores to itself. T10 checks that
-  # the list is exactly the workspaces with a test script, so a new one cannot be left out.
+  # the two jobs hold exactly the workspaces with a test script, so a new one cannot be left out.
   unit-tests:
     name: unit tests (${{ matrix.workspace }})
     runs-on: ubuntu-24.04
@@ -342,7 +342,7 @@ jobs:
       # Every leg reports, so one red workspace does not hide another's result.
       fail-fast: false
       matrix:
-        workspace: [apps/web, packages/checks, packages/deploy, packages/pipeline, packages/schema]
+        workspace: [apps/web, packages/checks]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -383,12 +383,50 @@ jobs:
           WORKSPACE: ${{ matrix.workspace }}
         run: bun run --cwd "$WORKSPACE" test --testTimeout=15000
 
+  # The three short workspaces' tests, one after another on one runner, so no two Vitest pools share its cores. Each has
+  # the 15 minutes a leg of unit-tests has, and the job holds all three and five minutes of setup. A suite runs whatever
+  # an earlier one did, unless the run was cancelled or the install did not succeed.
+  unit-tests-short:
+    name: unit tests (packages/deploy, packages/pipeline, packages/schema)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+          package-manager-cache: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: 1.4.2
+          no-cache: true
+      - name: Install (frozen lockfile, no package scripts)
+        id: install
+        run: bun install --frozen-lockfile --ignore-scripts
+      - name: Unit tests, packages/deploy (15 s per-test timeout)
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        timeout-minutes: 15
+        run: bun run --cwd packages/deploy test --testTimeout=15000
+      - name: Unit tests, packages/pipeline (15 s per-test timeout)
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        timeout-minutes: 15
+        run: bun run --cwd packages/pipeline test --testTimeout=15000
+      - name: Unit tests, packages/schema (15 s per-test timeout)
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        timeout-minutes: 15
+        run: bun run --cwd packages/schema test --testTimeout=15000
+
   # The required check (with data validator and secret scan): it passes only when every job it needs passed, each
   # shard and each unit-test leg included. It runs whatever they did, because a required check that is skipped counts
   # as passed. T10 checks that it needs every other job except the three that are checks of their own.
   script-contract:
     name: script contract
-    needs: [static-checks, build, browser-tests, lighthouse, speed-check, unit-tests]
+    needs: [static-checks, build, browser-tests, lighthouse, speed-check, unit-tests, unit-tests-short]
     if: always()
     runs-on: ubuntu-24.04
     timeout-minutes: 5
@@ -410,11 +448,12 @@ jobs:
             static checks
             build
             speed check
-          # The unit-tests matrix, written again: T10 checks both equal the workspaces with a test script.
-          WORKSPACES: apps/web packages/checks packages/deploy packages/pipeline packages/schema
+            unit tests (packages/deploy, packages/pipeline, packages/schema)
+          # The unit-tests matrix, written again: T10 checks both are the same.
+          WORKSPACES: apps/web packages/checks
           # The browser-tests and lighthouse matrices, written again: T10 checks both are the same whole set of shards.
-          SHARDS: 1/5 2/5 3/5 4/5 5/5
-          LIGHTHOUSE_SHARDS: 1/4 2/4 3/4 4/4
+          SHARDS: 1/8 2/8 3/8 4/8 5/8 6/8 7/8 8/8
+          LIGHTHOUSE_SHARDS: 1/2 2/2
           GH_TOKEN: ${{ github.token }}
           # Reads the run attempt's jobs (every page, as gh --slurp prints them) on standard input. Node, not jq: the
           # runner image has it and every development machine needs it (.node-version), so T10 runs this as written.
