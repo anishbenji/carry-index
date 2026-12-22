@@ -126,7 +126,7 @@
     display: none;
   }
 }
-@media screen and (width < 900px) {
+@media (width < 900px) {
   /* The switch shows one pair at a time, so both share a grid cell. */
   .draw .dviews {
     grid-area: 1 / 1;

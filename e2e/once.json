@@ -8,10 +8,31 @@
   },
   {
     "file": "bag-print.spec.ts",
-    "title": "an A4 print of a bag page shows every drawing and photo of its version, none cut off",
+    "title": "at A4 widths, the print layout of every bag page shows every drawing and photo of the version it opens on",
     "tag": "once",
-    "reason": "Sets the A4 content widths itself and prints; dark changes colour only.",
-    "proof": "Run 22 Dec 2026: undoing in print the drawing pairs, the switch's hiding, the photo grid or the whole-gallery rule each failed desktop-light, and so did a 60rem minimum width on .table-wrap table."
+    "reason": "Sets the A4 content widths itself and measures the print layout, not the PDF; dark changes colour only.",
+    "proof": "Run 22 Dec 2026: undoing in print the drawing pairs, their block layout, the switch's hiding, the photo grid, its three columns, the whole gallery or the no-split rule each failed desktop-light."
+  },
+  {
+    "file": "bag-print.spec.ts",
+    "title": "a PDF of a sling whose drawings cross a page break draws each one once, none over another",
+    "tag": "once",
+    "reason": "The A4 paper sets the layout, not the window; dark changes colour only.",
+    "proof": "Run 22 Dec 2026: undoing the panels' block layout printed one drawing over another and failed desktop-light; so did hiding the back and three-quarter pair."
+  },
+  {
+    "file": "bag-print.spec.ts",
+    "title": "a PDF made before any scrolling holds the photos of the X-Pac version of EDX when it is chosen",
+    "tag": "once",
+    "reason": "The A4 paper sets the layout, not the window; dark changes colour only.",
+    "proof": "Run 22 Dec 2026: switching back to the opening version as printing began, and dropping the photos not loaded by then, each failed desktop-light."
+  },
+  {
+    "file": "bag-print.spec.ts",
+    "title": "a PDF made before any scrolling holds the photos of the ULTRA version of EDX when it is chosen",
+    "tag": "once",
+    "reason": "The A4 paper sets the layout, not the window; dark changes colour only.",
+    "proof": "Run 22 Dec 2026: switching back to the opening version as printing began, and dropping the photos not loaded by then, each failed desktop-light."
   },
   {
     "file": "bags.spec.ts",

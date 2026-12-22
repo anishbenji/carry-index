@@ -79,7 +79,7 @@ type Bundle = Record<
 type Emitted = { fileName: string; source?: string };
 type Started = {
   atStart: readonly Emitted[];
-  configure: (out: string, allowedScripts?: readonly string[]) => void;
+  configure: (out: string) => void;
   generate: (context: unknown, bundle: Bundle) => unknown;
 };
 const startedPlugins = new Map<string, Promise<Started>>();
@@ -92,17 +92,20 @@ function outFolder(): string {
 
 type StartOptions = { production?: boolean; exporter?: string };
 
-async function buildStarted({ production = false, exporter = REAL_EXPORT }: StartOptions): Promise<Started> {
-  const options: Parameters<typeof staticSite>[0] = {
+async function buildStarted(
+  allowedScripts?: readonly string[],
+  { production = false, exporter = REAL_EXPORT }: StartOptions = {},
+): Promise<Started> {
+  const plugin = staticSite({
     root: app,
     exporter,
     headers: `${app}public/_headers`,
     repo,
+    ...(allowedScripts ? { allowedScripts } : {}),
     notes: `${repo}content/materials`,
     // Most of these builds give no bag sheet (a stylesheet-only bundle); the production build never may.
     ...(production ? {} : { testWithoutBagSheet: true as const }),
-  };
-  const plugin = staticSite(options);
+  });
   const atStart: Emitted[] = [];
   const context = {
     addWatchFile() {},
@@ -113,10 +116,8 @@ async function buildStarted({ production = false, exporter = REAL_EXPORT }: Star
       throw new Error(message);
     },
   };
-  const configure = (out: string, allowedScripts: readonly string[] = []) => {
-    options.allowedScripts = allowedScripts;
-    (plugin.configResolved as Hook).call(context, { root: app, build: { outDir: join(out, "client") } });
-  };
+  const configure = (out: string) =>
+    void (plugin.configResolved as Hook).call(context, { root: app, build: { outDir: join(out, "client") } });
   configure(outFolder());
   await (plugin.buildStart as Hook).call(context);
   return { atStart, configure, generate: (own, bundle) => (plugin.generateBundle as Hook).call(own, {}, bundle) };
@@ -126,9 +127,8 @@ async function started(
   allowedScripts?: readonly string[],
   { production = false, exporter = REAL_EXPORT }: StartOptions = {},
 ) {
-  // Not keyed by script list: loading the data and renderer takes seconds, and the list matters only from `generate`.
-  const key = JSON.stringify([production, exporter]);
-  const ready = startedPlugins.get(key) ?? buildStarted({ production, exporter });
+  const key = JSON.stringify([allowedScripts ?? null, production, exporter]);
+  const ready = startedPlugins.get(key) ?? buildStarted(allowedScripts, { production, exporter });
   startedPlugins.set(key, ready);
   const plugin = await ready;
   const out = outFolder();
@@ -145,7 +145,7 @@ async function started(
   };
   for (const file of plugin.atStart) context.emitFile(file);
   const generate = (bundle: Bundle) => {
-    plugin.configure(out, allowedScripts);
+    plugin.configure(out);
     return plugin.generate(context, bundle);
   };
   return { emitted, sources, generate, out };

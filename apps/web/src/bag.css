@@ -255,7 +255,8 @@ h2.display {
 }
 
 @media print {
-  /* Chromium prints a grid's next row over one that a page break has pushed down. */
+  /* The phone's pairs share one grid cell, and Chromium prints a grid's next row over one that a page break has
+     pushed down. */
   .draw,
   .unscaled-panel > figure {
     display: block;

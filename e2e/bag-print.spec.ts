@@ -1,7 +1,9 @@
+import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import { exportedModels } from "./drawing-catalogue.ts";
+import { printedImages, squareImage } from "./pdf-images.ts";
 
-test("an A4 print of a bag page shows every drawing and photo of its version, none cut off", {
+test("at A4 widths, the print layout of every bag page shows every drawing and photo of the version it opens on", {
   tag: "@once",
 }, async ({ page }) => {
   test.setTimeout(120_000);
@@ -68,3 +70,69 @@ test("an A4 print of a bag page shows every drawing and photo of its version, no
     }
   }
 });
+
+const A4 = { format: "A4", margin: { top: "1cm", right: "1cm", bottom: "1cm", left: "1cm" } };
+
+/** Serves every drawing and photo as a square of its own size, and returns the size given to each path. */
+async function serveNumberedPictures(page: Page): Promise<Map<string, number>> {
+  const sizes = new Map<string, number>();
+  await page.route(/\/(?:drawings|photos)\/[^?]+\.(?:svg|avif|webp)/, async (route) => {
+    const { pathname } = new URL(route.request().url());
+    const size = sizes.get(pathname) ?? 200 + sizes.size;
+    sizes.set(pathname, size);
+    await route.fulfill({ contentType: "image/bmp", body: squareImage(size) });
+  });
+  return sizes;
+}
+
+test("a PDF of a sling whose drawings cross a page break draws each one once, none over another", {
+  tag: "@once",
+}, async ({ page }) => {
+  const slug = "alpaka-flight-sling-pro-2-5l";
+  await serveNumberedPictures(page);
+  await page.goto(`/bags/${slug}`, { waitUntil: "networkidle" });
+  const images = printedImages(await page.pdf(A4));
+  expect(new Set(images.map((image) => image.page)).size, "pages with drawings").toBeGreaterThan(1);
+  expect(new Set(images.map((image) => image.width)).size, "different drawings").toBe(images.length);
+  expect(images).toHaveLength(exportedModels().find((model) => model.slug === slug)?.drawings.length ?? 0);
+  const overlaps = images.flatMap((a, i) =>
+    images
+      .slice(i + 1)
+      .filter(
+        (b) =>
+          a.page === b.page &&
+          Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 &&
+          Math.min(a.top, b.top) - Math.max(a.bottom, b.bottom) > 1,
+      )
+      .map((b) => [a, b]),
+  );
+  expect(overlaps).toEqual([]);
+});
+
+// Photos stay lazy on screen; this relies on Chromium loading the lazy ones when it prints.
+for (const [name, version] of [
+  ["X-Pac", "matador-x-carryology-edx-backpack"],
+  ["ULTRA", "matador-x-carryology-edx-ultra-backpack"],
+]) {
+  test(`a PDF made before any scrolling holds the photos of the ${name} version of EDX when it is chosen`, {
+    tag: "@once",
+  }, async ({ page }) => {
+    const model = exportedModels().find(({ slug }) => slug === "matador-edx");
+    const sizes = await serveNumberedPictures(page);
+    const having = (has: (file: string) => boolean) =>
+      (model?.photos ?? []).filter(({ paths }) => Object.values(paths).some(has)).map(({ paths }) => paths.webp);
+    const chosen = (model?.photos ?? [])
+      .filter(({ versions }) => versions.some(({ slug }) => slug === version))
+      .map(({ paths }) => paths.webp);
+    await page.goto(`/bags/${model?.slug}`);
+    const loaded = having((file) => sizes.has(file));
+    expect(chosen.filter((photo) => !loaded.includes(photo)).length, "photos not loaded yet").toBeGreaterThan(1);
+    // A click from the page itself, because Playwright's would scroll to the control first.
+    await page.evaluate(
+      (slug) => document.querySelector<HTMLInputElement>(`.bsw input[data-version="v-${slug}"]`)?.click(),
+      version,
+    );
+    const widths = new Set(printedImages(await page.pdf(A4)).map((image) => image.width));
+    expect(having((file) => widths.has(sizes.get(file) ?? 0))).toEqual(chosen);
+  });
+}
