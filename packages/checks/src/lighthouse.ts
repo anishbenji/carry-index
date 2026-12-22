@@ -546,6 +546,17 @@ const isTime = (value: unknown): value is number => typeof value === "number" &&
 const field = (value: unknown, key: string): unknown =>
   typeof value === "object" && value !== null ? (value as Json)[key] : undefined;
 
+/** Lighthouse's own names for main-thread work: no other text from a report's work table is printed. */
+const WORK_GROUPS = new Set([
+  "parseHTML",
+  "styleLayout",
+  "paintCompositeRender",
+  "scriptParseCompile",
+  "scriptEvaluation",
+  "garbageCollection",
+  "other",
+]);
+
 /** Reads a `MainThreadDetail` without ever throwing: a report odd here must still be judged. */
 function readMainThread(root: Json): MainThreadDetail {
   const details = (id: string): unknown => field(field(root.audits, id), "details");
@@ -556,9 +567,9 @@ function readMainThread(root: Json): MainThreadDetail {
     ...(isTime(benchmarkIndex) ? { benchmarkIndex } : {}),
     ...(Array.isArray(work)
       ? {
-          groups: work.flatMap((item: unknown) => {
+          groups: work.slice(0, WORK_GROUPS.size).flatMap((item: unknown) => {
             const [name, ms] = [field(item, "group"), field(item, "duration")];
-            return typeof name === "string" && isTime(ms) ? [{ name, ms }] : [];
+            return typeof name === "string" && WORK_GROUPS.has(name) && isTime(ms) ? [{ name, ms }] : [];
           }),
         }
       : {}),
@@ -618,7 +629,7 @@ const LONG_TASKS_PRINTED = 10;
 function mainThreadLines(label: string, run: RunMetrics, siteDir?: string): string[] {
   const { benchmarkIndex, groups, longTasks } = run.mainThread ?? {};
   const missing = "not available";
-  const last = longTasks?.length ? Math.max(...longTasks.map((task) => task.start + task.ms)) : undefined;
+  const last = longTasks?.length ? longTasks.reduce((end, task) => Math.max(end, task.start + task.ms), 0) : undefined;
   const shown = [...(longTasks ?? [])]
     .sort((a, b) => b.ms - a.ms)
     .slice(0, LONG_TASKS_PRINTED)

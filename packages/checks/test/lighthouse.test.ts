@@ -765,6 +765,16 @@ describe("runsByPage", () => {
       ]);
     });
 
+    it("prints only Lighthouse's own work names, and any number of tasks in 15 lines", () => {
+      const odd = `${ORIGIN}/?token=secret`;
+      const work = { details: { items: [{ group: odd, duration: 9 }, ...DETAIL.work.details.items] } };
+      const items = Array.from({ length: 200_000 }, (_, i) => task(i, 1, "Unattributable"));
+      const lines = added([run(80, { ...DETAIL, work, tasks: { details: { items } } }), run(80), run(80)]);
+      expect(lines[1]).toBe("  work: styleLayout 888 ms, other 1114 ms");
+      expect(lines[14]).toBe("    and 199990 shorter");
+      expect(lines.join()).not.toContain("secret");
+    });
+
     it("never changes the verdict", () => {
       for (const tbts of [
         [246, 80, 0],
