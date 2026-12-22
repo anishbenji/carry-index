@@ -3,9 +3,9 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect, it } from "vitest";
-import { fitAssets } from "../build/fit.ts";
+import { fitAssets, pack } from "../build/fit.ts";
 import airlines, { compare } from "../src/scripts/airlines.ts";
-import { add, checkedDate } from "../src/scripts/fit.ts";
+import { add, checkedDate, unpack } from "../src/scripts/fit.ts";
 
 it("builds pinned summary and rules descriptors whose hex paths and SRI digests match emitted bytes", () => {
   const base = mkdtempSync(join(tmpdir(), "cj-fit-assets-"));
@@ -130,4 +130,70 @@ it("keeps a strict total at equality Close and counts undated airlines like date
   expect(text("tbody tr:nth-child(3) td b")).toEqual(["No", "Medium 15%", "No personal item"]);
   [...panel.querySelectorAll("button")].find((b) => b.textContent === "Checked only")?.click();
   expect(text("tbody th a")).toEqual(["A"]);
+});
+
+it("packs the rules download smaller and unpacks it to exactly what the pipeline wrote", () => {
+  const rules: Omit<Parameters<typeof airlines>[1], "help"> = {
+    rows: [
+      [
+        "A",
+        "https://example.org",
+        "2026-12-19",
+        ["Europe", "Asia"],
+        [
+          [
+            [0, 5500, 55, 22],
+            [1, 3500, 35, 14],
+            [2, 2000, 20, 8],
+            [3, 11500, 115, "≈45.3"],
+          ],
+          "Economy",
+          8,
+          1,
+          ["55 × 35 × 20 cm · < 115 cm total", "22 × 14 × 8 in · < ≈45.3 in total"],
+          ["8 kg shared", "≈17.6 lb shared"],
+        ],
+        [
+          [[3, 11500, "≈115", 45]],
+          "",
+          4,
+          0,
+          ["≤ ≈115 cm total", "≤ 45 in total"],
+          ["4 kg · in the cabin", "≈8.8 lb · in the cabin"],
+        ],
+      ],
+      ["B", "https://example.com", null, ["Asia"], [0, "", "inf", 0, 0, 0], [5, "", 0, 0, 0, 0]],
+      [
+        "C",
+        "https://example.net",
+        null,
+        ["Europe"],
+        [4, "Basic fare", 7, 0, 0, ["7 kg", "≈15.4 lb"]],
+        [4, "", 0, 0, 0, 0],
+      ],
+    ],
+    bags: {
+      same: [
+        [[2100, 1150, 200], 180, "2026-12-21", "2026-12-21"],
+        [[2100, 1150, 200], 180, "2026-12-21", "2026-12-21"],
+        [[2100, 1150, 200], 180, "2026-12-21", "2026-12-21"],
+      ],
+      mixed: [
+        [[5000, 4000, 2500], 1500, "2026-12-04", "2026-12-07"],
+        [[5200, 4000, 2500], 1600, "2026-12-04", "2026-12-04"],
+        null,
+        [[5000, 4000, 2500], 1500, "2026-12-04", "2026-12-07"],
+        null,
+      ],
+      none: [],
+    },
+  };
+  const text = JSON.stringify(pack(rules));
+  expect(JSON.parse(text).bags.mixed.filter((v: unknown) => v === null)).toHaveLength(2);
+  expect(text.length).toBeLessThan(JSON.stringify(rules).length);
+  expect(unpack({ help: "", ...JSON.parse(text) })).toEqual({ help: "", ...rules });
+  const [row] = rules.rows;
+  if (!row) throw new Error("missing row");
+  const misprinted = [...row.slice(0, 4), [...row[4].slice(0, 4), ["55 × 35 cm", "22 × 14 in"], row[4][5]], row[5]];
+  expect(() => pack({ ...rules, rows: [misprinted as typeof row] })).toThrow("A: printed size does not follow");
 });

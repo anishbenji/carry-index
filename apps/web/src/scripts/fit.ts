@@ -1,5 +1,51 @@
+import type { Bag, Pair, Piece, Row } from "./airlines.ts";
 import type { VerifiedAsset } from "./verified-asset.ts";
 import { add, adoptStyle, verifiedText } from "./verified-asset.ts";
+
+export type Rules = { rows: Row[]; bags: Record<string, (Bag | null)[]>; help: string };
+type PackedPiece = [Piece[0], string, Piece[2], number, Pair | 0];
+/** The download as `pack` (build/fit.ts) writes it: each piece without its size pair, which follows from its limits,
+ * and each bag version as one date when both checks share it, or as the index of an earlier identical version. */
+export type Packed = Omit<Rules, "rows" | "bags"> & {
+  rows: [string, string, string | null, string[], PackedPiece, PackedPiece][];
+  bags: Record<string, ([number[], number, string] | Bag | number | null)[]>;
+};
+const join = (...words: string[]) => words.filter(Boolean).join(" · ");
+/** A piece's printed size in centimetres and inches, from its limits. */
+export function sizes(rule: Piece[0], strict: number): Pair | 0 {
+  if (!Array.isArray(rule)) return 0;
+  const total = rule.find((t) => t[0] === 3);
+  return [2, 3].map((col) => {
+    const unit = col === 2 ? " cm" : " in";
+    const sides = rule.filter((t) => t[0] !== 3).map((t) => t[col]);
+    return join(
+      sides.length ? sides.join(" × ") + unit : "",
+      total ? `${(strict ? "< " : "≤ ") + total[col] + unit} total` : "",
+    );
+  }) as Pair;
+}
+export function unpack({ rows, bags, ...rest }: Packed): Rules {
+  const piece = ([rule, words, w, strict, weights]: PackedPiece): Piece => [
+    rule,
+    words,
+    w,
+    strict,
+    sizes(rule, strict),
+    weights,
+  ];
+  return {
+    ...rest,
+    rows: rows.map(([n, url, date, regions, a, b]) => [n, url, date, regions, piece(a), piece(b)]),
+    bags: Object.fromEntries(
+      Object.entries(bags).map(([slug, versions]) => {
+        const out: (Bag | null)[] = [];
+        for (const v of versions)
+          out.push(typeof v === "number" ? (out[v] as Bag | null) : v && (v.length === 3 ? [...v, v[2]] : v));
+        return [slug, out];
+      }),
+    ),
+  };
+}
 
 export { add };
 
@@ -107,7 +153,7 @@ export function initFit(): () => void {
       if (fit.open) {
         const [module, data] = await Promise.all([import("./airlines.ts"), load(rules)]);
         adoptStyle(document, data.css);
-        reset = module.default(panel, data, slug, version, add, draw, checkedDate);
+        reset = module.default(panel, unpack(data), slug, version, add, draw, checkedDate);
         return;
       }
     } catch {

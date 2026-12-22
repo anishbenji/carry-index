@@ -1,8 +1,9 @@
-type Test = [number, number, string | number, string | number];
-type Pair = [string, string];
-type Piece = [Test[] | 0 | 4 | 5, string, number | "inf", number, Pair | 0, Pair | 0];
-type Row = [string, string, string | null, string[], Piece, Piece];
-type Bag = [number[], number, string, string];
+import type { Rules } from "./fit.ts";
+export type Test = [number, number, string | number, string | number];
+export type Pair = [string, string];
+export type Piece = [Test[] | 0 | 4 | 5, string, number | "inf", number, Pair | 0, Pair | 0];
+export type Row = [string, string, string | null, string[], Piece, Piece];
+export type Bag = [number[], number, string, string];
 export function compare(rule: Piece[0], cm: number[]) {
   let rank = 3,
     gap = -Infinity,
@@ -28,7 +29,7 @@ export function compare(rule: Piece[0], cm: number[]) {
 }
 export default function airlines(
   panel: HTMLElement,
-  { rows, bags, help }: { rows: Row[]; bags: Record<string, Bag[]>; help: string },
+  { rows, bags, help }: Rules,
   slug: string,
   version: () => number,
   add: typeof import("./fit.ts").add,
