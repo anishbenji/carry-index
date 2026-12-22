@@ -37,7 +37,7 @@ const SORTS: readonly (readonly [string, string])[] = [
   ["capacity-desc", "Volume: largest first"],
   ["price-asc", "Price: lowest first"],
   ["fabric-asc", "Fabric: A to Z"],
-  ["gpl-asc", "Grams per litre: lowest first"],
+  ["gpl-asc", "Weight for volume: lightest first"],
 ];
 
 const NAMES: Readonly<Record<string, string>> = {

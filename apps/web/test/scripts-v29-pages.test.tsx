@@ -135,7 +135,7 @@ describe("the backpack price sort and build-class chips (listing content slice)"
     sort.dispatchEvent(new Event("change", { bubbles: true }));
     expect(order()).toEqual(["example-pack-30l", "test-bag-20l"]);
     const status = root.querySelector("[data-count]");
-    expect(status?.textContent).toBe("2 backpacks · Grams per litre: lowest first");
+    expect(status?.textContent).toBe("2 backpacks · Weight for volume: lightest first");
 
     const chip = choices(root, "Kind of pack").find((b) => b.textContent === "Structured (1)");
     chip?.click();

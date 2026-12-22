@@ -58,3 +58,8 @@ it("writes each line as a path between the same two points with the same look", 
     ),
   ).toBe(`<path d="M0 4.5H250"${look}<path d="M9 0V96"/><path d="M-346 0L-250 96"/>`);
 });
+
+it("leaves a line with a closing tag as it is", () => {
+  const line = '<line x1="0" y1="4" x2="9" y2="4" stroke-width=".4"></line>';
+  expect(shortLines(line)).toBe(line);
+});
