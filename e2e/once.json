@@ -2601,7 +2601,7 @@
     "title": "a click beside the plot of /backpacks/uhmwpe picks no bag, though one lies there out of view",
     "tag": "once",
     "reason": "A tap and a click pick the same way at every width; dark changes colour only.",
-    "proof": "Expected: pick the nearest mark wherever the click lands -> fails desktop-light."
+    "proof": "The same shared code as this test on /backpacks and /slings, observed there: pick the nearest mark wherever the click lands -> fails desktop-light."
   },
   {
     "file": "weight-zoom.spec.ts",
@@ -2636,7 +2636,7 @@
     "title": "on a phone one finger always scrolls /backpacks/uhmwpe, and two fingers, two taps or the buttons zoom and move its chart",
     "tag": "phone-light",
     "reason": "Touch gestures; dark changes colour only.",
-    "proof": "Expected: let one finger move a zoomed chart (`touch-action: none`) -> fails phone-light."
+    "proof": "The same shared code as this test on /backpacks and /slings, observed there: let one finger move a zoomed chart (`touch-action: none`) -> fails phone-light."
   },
   {
     "file": "weight-zoom.spec.ts",
@@ -2692,7 +2692,7 @@
     "title": "the hint under Find a bag shows in full on a 320 px phone",
     "tag": "once",
     "reason": "The test sets its own width; dark changes colour only.",
-    "proof": "Expected: hold two lines open for the hint at 320 px -> fails desktop-light where the device's font is wider than Archivo."
+    "proof": "Observed 23 Dec 2026: take the third line held for the hint at up to 22em out of the built pages -> fails desktop-light, with 20 px of the hint cut off on /backpacks in the device's font; put back, it passes."
   },
   {
     "file": "weight-zoom.spec.ts",
@@ -2706,7 +2706,7 @@
     "title": "the line of buttons keeps its height on /backpacks/uhmwpe as it arrives and as Compare turns to Remove",
     "tag": "once",
     "reason": "The test sets its own widths; dark changes colour only.",
-    "proof": "Expected: hold one 45 px line open for the buttons -> fails desktop-light."
+    "proof": "The same shared code as this test on /backpacks and /slings, observed there: hold one 45 px line open for the buttons -> fails desktop-light."
   },
   {
     "file": "weight-zoom.spec.ts",
