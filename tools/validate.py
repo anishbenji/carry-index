@@ -120,61 +120,51 @@ def check_lengths(variant, where, errors):
             check_pair(cm, inches, 'shoulder_strap')
 
 
-NUMBER = r'(?<![\d.,])((?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?)'
-LENGTH_UNITS = {'metric': r'(cm\b|mm\b)', 'imperial': r'(inches\b|in\b|["”″])'}
+NUMBER = r'(?<![\d.,])(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?'
+# The units a maker prints for each figure, with their size in the unit compared: litres, grams, ounces, cm, inches.
+# "52 x 31 x 22.5 in the UK specs" and a quoted '"50 x 30 x 20" cm' are not inches.
+PRINTED_UNITS = {
+    ('volume', 'metric'): {r'(?:l|lts|lit(?:er|re)s?)\b': 1},
+    ('weight', 'metric'): {r'kg\b': 1000, r'(?:g|gm)\b': 1},
+    ('weight', 'imperial'): {r'lbs?\b': 16, r'oz\b': 1},
+    ('dims', 'metric'): {r'cm\b': 1, r'mm\b': 0.1},
+    ('dims', 'imperial'): {r'(?:inches\b|in\b|["”″])(?!\s*(?:cm|mm|the)\b)': 1},
+}
 
 
-def printed_figures(as_written):
-    """The figures in the maker's text, as {(field, system): [[figure] or [three sides], ...]}. Text that fits no
-    pattern gives an empty list, never a guess."""
-    def num(text):
-        return float((text or '0').replace(',', ''))
-
-    weight, volume, dims = (as_written.get(k, '') for k in ('weight', 'volume', 'dims'))
-    found = {
-        ('weight', 'metric'): [[num(n) * (1000 if unit.lower() == 'kg' else 1)]
-                               for n, unit in re.findall(rf'{NUMBER}\s*(kg|gm|g)\b', weight, re.I)],
-        ('weight', 'imperial'): [[num(lb) + num(oz or only_oz) / 16] for lb, oz, only_oz in re.findall(
-            rf'{NUMBER}\s*lbs?\b(?:\s*{NUMBER}\s*oz\b)?|{NUMBER}\s*oz\b', weight, re.I)],
-        ('volume', 'metric'): [[num(n)] for n in re.findall(rf'{NUMBER}\s*(?:l|lts|lit(?:er|re)s?)\b', volume, re.I)],
-    }
-    for system, unit in LENGTH_UNITS.items():
-        side = rf'(?:\b[HWDL]:?\s*)?{NUMBER}\s*{unit}?\s*(?:[HWDL]\b)?\s*'
-        sizes = [((a, b, c), last or after_label) for a, _, b, _, c, last, after_label in
-                 re.findall(rf'{side}[x×]\s*{side}[x×]\s*{side}{unit}?', dims, re.I) if last or after_label]
-        if not sizes:
-            # Sides printed one by one ("Height: 21cm (8.3”); Width: ..."): only exactly three can be one size.
-            single = re.findall(rf'{NUMBER}\s*{unit}', dims, re.I)
-            if len(single) == 3 and len({u for _, u in single}) == 1:
-                sizes = [([n for n, _ in single], single[0][1])]
-        found['dims', system] = [[num(n) / (10 if u.lower() == 'mm' else 1) for n in sides] for sides, u in sizes]
-    return found
+def printed_figures(text, units):
+    """Every number the text gives in these units, alone or in a group that shares one ("50 x 30 x 20 cm", "25–30 L")."""
+    if re.search(r'\d\s+\d+/\d|[¼½¾]', text):
+        return set()  # No record has a fraction; reading half of one would fail a correct figure.
+    text = re.sub(rf'(?<![\d.,])(\d+)\s*lbs?\b\.?,?\s*({NUMBER})\s*oz\b',
+                  lambda m: f'{int(m[1]) * 16 + float(m[2])} oz', text, flags=re.I)
+    return {round(float(n.replace(',', '')) * size, 4) for unit, size in units.items()
+            for group in re.findall(
+                rf'((?:{NUMBER}\s*[HWDL]?\s*(?:[x×/–-]|to)\s*)*{NUMBER})\s*[HWDL]?\s*{unit}', text, re.I)
+            for n in re.findall(NUMBER, group)}
 
 
 def check_as_written(variant, where, errors):
-    """Compare our figures with the maker's text; returns how many were compared and how many were not.
-    Only a figure marked as the maker's is held to the text: a converted one is held to the figure it came from."""
-    as_written, units = variant.get('as_written', {}), variant.get('units', {})
-    # Half of the last place we keep: whole grams, pounds to 2 decimals, the rest to 1 (docs/units.md).
-    ours = [('volume', 'metric', [variant['volume_l']], 0.051)] if variant.get('volume_l') is not None else []
-    for field, system, key, rounding in (('weight', 'metric', 'g', 0.51), ('weight', 'imperial', 'lb', 0.0051),
-                                         ('dims', 'metric', 'cm', 0.051), ('dims', 'imperial', 'in', 0.051)):
-        entry = units.get(field, {}).get(system, {})
-        if entry.get('from') == 'maker':
-            figure = entry[key]
-            ours.append((field, system, figure if field == 'dims' else [figure], rounding))
-    ours = [row for row in ours if row[0] in as_written]
-    found = printed_figures(as_written)
-    compared = 0
-    for field, system, figures, rounding in ours:
-        printed = found[field, system]
-        if not printed:
+    """Catch a typing slip: a maker's figure must be in the maker's text. Which of several printed figures applies (a
+    range, an expanded volume, another version, height or width) is for the reviewer who reads the source.
+    Returns how many figures were compared and how many were not."""
+    counts = [0, 0]
+    for (field, system), units in PRINTED_UNITS.items():
+        text = variant.get('as_written', {}).get(field)
+        entry = {'from': 'maker'} if field == 'volume' else variant.get('units', {}).get(field, {}).get(system, {})
+        if text is None or entry.get('from') != 'maker':
             continue
-        compared += 1
-        # Makers name the sides differently and often not at all, so a size is compared whatever its order.
-        if not any(all(abs(a - b) <= rounding for a, b in zip(sorted(figures), sorted(p))) for p in printed):
-            errors.append(f'{where}: {system} {field} {figures} differs from the maker\'s printed {printed}')
-    return compared, len(ours) - compared
+        printed = printed_figures(text, units)
+        if (field, system) == ('weight', 'metric'):
+            printed = {int(grams + 0.5) for grams in printed}  # "Whole grams" in docs/units.md.
+        if 'lb' in entry:
+            ours = printed_figures(entry.get('shown', f'{entry["lb"]} lb'), units)
+        else:
+            ours = entry.get('cm') or entry.get('in') or [entry.get('g', variant.get('volume_l'))]
+        counts[not printed] += 1
+        if printed and not set(ours) <= printed:
+            errors.append(f'{where}: {system} {field} {sorted(ours)} is not in the maker\'s text: {sorted(printed)}')
+    return counts
 
 
 def schema_error(e):

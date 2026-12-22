@@ -54,8 +54,10 @@ The last row's "not stored yet" dates from 13 Nov 2026: the airline file now sto
 ## Bags: what is stored
 
 Each build in `data/bags/` has a `units` block, written by `tools/migrate/apply_decisions.py` (the `UNITS` table) and
-checked by `tools/validate.py`. The maker's exact wording stays in `as_written`, and where
-it gives a clear figure, the validator stops on a volume or a `from: maker` figure that differs by more than rounding.
+checked by `tools/validate.py`. The maker's exact wording stays in `as_written`. To catch typing
+slips, the validator stops on a volume or a `from: maker` figure that is not in that wording with its unit; text it
+cannot read is only counted. Which of several printed figures applies (a range, an expanded volume, another version,
+height or width) stays with the reviewer who checks the source.
 
 ```yaml
 units:

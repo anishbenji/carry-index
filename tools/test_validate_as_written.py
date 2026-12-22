@@ -1,67 +1,86 @@
-"""Our figures against the maker's text: tools/validate.py refuses a figure the text does not give.
+"""Typing slips in the maker's figures: tools/validate.py refuses a figure that is not in the maker's text.
 
-Run: uv run --no-project --python 3.12 --with-requirements tools/validate-requirements.txt python -m unittest tools/test_validate_as_written.py
+Run: uv run --no-project --python 3.12 --with-requirements tools/validate-requirements.txt python tools/test_validate_as_written.py
 """
 
 import unittest
 
+from validate import check_as_written
 from validator_fixture import ValidatorCase, catalogue
 
+PASS, SLIP, UNREAD = ([1, 0], 0), ([1, 0], 1), ([0, 1], 0)
 
-def sample(text, *, grams=1000, pounds=None, volume=20, inches=None):
-    """One version (1000 g, 20 L, 50 x 30 x 20 cm) with the maker's text; pounds or inches given are the maker's own."""
-    data = catalogue(listed=1)
-    version = data['bag']['variants'][0]
-    version.update(as_written=text, weight_g=grams, volume_l=volume)
-    weight = version['units']['weight']
-    weight['metric']['g'] = grams
-    weight['imperial'] = {'lb': pounds, 'from': 'maker'} if pounds else {
-        'lb': round(grams / 453.59237, 2), 'from': 'converted'}
-    if inches:
-        version['units']['dims']['imperial'] = {'in': inches, 'from': 'maker'}
-    return data
+
+def volume(litres):
+    return {'volume_l': litres}
+
+
+def grams(figure):
+    return {'units': {'weight': {'metric': {'g': figure, 'from': 'maker'}}}}
+
+
+def pounds(figure, **shown):
+    return {'units': {'weight': {'imperial': {'lb': figure, 'from': 'maker', **shown}}}}
+
+
+def cm(*sides):
+    return {'units': {'dims': {'metric': {'cm': list(sides), 'from': 'maker'}}}}
+
+
+def inches(*sides):
+    return {'units': {'dims': {'imperial': {'in': list(sides), 'from': 'maker'}}}}
+
+
+CASES = [
+    # Any figure in the text passes; which one applies is the reviewer's call.
+    ('volume', '25–30 L', volume(25), PASS),
+    ('volume', '25L + 5L', volume(25), PASS),
+    ('volume', '25L, expandable to 30L', volume(52), SLIP),
+    ('volume', '1,857 cu in (30 L)', volume(30), PASS),
+    ('volume', '1,857 cu in', volume(30), UNREAD),
+    ('weight', '950–1,000 g', grams(950), PASS),
+    ('weight', '2.45 lb (US), 1.1 kg (UK)', grams(1100), PASS),
+    ('weight', '2.45 lb (US), 1.1 kg (UK)', grams(1110), SLIP),
+    ('weight', '28.2 oz | 799.5 g', grams(800), PASS),
+    ('weight', '28.2 oz | 799.5 g', grams(799), SLIP),
+    ('weight', '12.7oz', grams(360), UNREAD),
+    ('weight', '27.4 oz (777 g)', pounds(1.71, shown='27.4 oz'), PASS),
+    ('weight', '27.4 oz (777 g)', pounds(1.71, shown='27.3 oz'), SLIP),
+    ('weight', '2lbs 8oz | 1134g', pounds(2.5, shown='2 lb 8 oz'), PASS),
+    ('weight', '2 lbs. 8 oz.', pounds(2.5), PASS),
+    ('weight', '2 lbs, 8 oz', pounds(2.5), PASS),
+    ('weight', '2 lbs, 8 oz', pounds(2), SLIP),
+    ('weight', '2 1/2 lbs', pounds(2.5), UNREAD),
+    ('dims', '43cm x 33cm x 18-23cm', cm(43, 33, 18), PASS),
+    ('dims', '52 x 31 x 22.5 cm (H x W x D)', cm(52, 31, 22.5), PASS),
+    ('dims', '52 x 31 x 22.5 cm (H x W x D)', cm(52, 31, 25.2), SLIP),
+    ('dims', '200 x 300 x 100mm', cm(20, 30, 10), PASS),
+    ('dims', '17" x 13" x 7-9"', inches(17, 13, 7), PASS),
+    ('dims', '13W x 20.5H x 7.9D" / 33W x 52H x 20D cm', inches(20.5, 13, 7.9), PASS),
+    ('dims', 'Height 19.25" (49 cm), Width 12.75" (32 cm), Depth 8" (20 cm)', inches(19.25, 12.75, 8), PASS),
+    ('dims', 'Height 19.25" (49 cm), Width 12.75" (32 cm), Depth 8" (20 cm)', inches(19.2, 12.75, 8), SLIP),
+    ('dims', '18 1/2" x 11" x 7"', inches(18.5, 11, 7), UNREAD),
+    ('dims', '52 x 31 x 22.5 in the UK specs', inches(20.5, 12.2, 8.9), UNREAD),
+    ('dims', '"50 x 30 x 20" cm', inches(19.7, 11.8, 7.9), UNREAD),
+]
 
 
 class AsWrittenTest(ValidatorCase):
-    def assert_counts(self, data, compared, not_compared):
+    def test_each_figure_against_the_text(self):
+        for field, text, figure, (counts, refused) in CASES:
+            with self.subTest(text=text, figure=figure):
+                errors = []
+                self.assertEqual(check_as_written({**figure, 'as_written': {field: text}}, 'sample', errors), counts)
+                self.assertEqual(len(errors), refused, errors)
+
+    def test_the_validator_refuses_a_slip_and_counts_the_rest(self):
+        data = catalogue(listed=1)
+        version = data['bag']['variants'][0]
+        version['as_written'] = {'volume': '20 L', 'weight': 'about a kilo'}
+        self.assertIn("1 figures compared with the maker's text, 1 not compared", self.validate(data).stdout)
         self.assert_accepted(data)
-        self.assertIn(f"{compared} figures compared with the maker's text, {not_compared} not compared",
-                      self.validate(data).stdout)
-
-    def test_figures_that_agree_pass(self):
-        for text, figures in (
-            ({'weight': '1,000 g'}, {}),
-            ({'weight': '2.2 lb (US), 1 kg (UK)'}, {}),
-            ({'weight': '999.6 GM'}, {}),
-            ({'volume': '1,220 cu in | 20 L'}, {}),
-            ({'volume': 'Capacity 20 liters, 25 liters expanded'}, {}),
-            ({'dims': '30W x 20D x 50H cm'}, {}),
-            ({'dims': '500 x 300 x 200mm'}, {}),
-            ({'dims': 'Height: 50cm (19.7”); Width: 30cm (11.8”); Depth: 20cm (7.9”)'}, {}),
-        ):
-            with self.subTest(text=text):
-                self.assert_counts(sample(text, **figures), 1, 0)
-
-    def test_both_systems_are_compared_when_the_maker_prints_both(self):
-        self.assert_counts(sample({'weight': '2lbs 3.3oz | 1000g', 'dims': '11.8"W x 7.9"D x 19.7"H | 30W x 20D x 50H cm'},
-                                  pounds=2.21, inches=[19.7, 11.8, 7.9]), 4, 0)
-
-    def test_a_slip_is_refused(self):
-        for text, figures, error in (
-            ({'weight': '1000 g'}, {'grams': 1010}, 'metric weight'),
-            ({'weight': '1.01 kg'}, {}, 'metric weight'),
-            ({'weight': '2lbs 3oz'}, {'pounds': 2.21}, 'imperial weight'),
-            ({'volume': '22L'}, {}, 'metric volume'),
-            ({'dims': '50 x 30 x 21 cm'}, {}, 'metric dims'),
-            ({'dims': 'Height: 50cm; Width: 31cm; Depth: 20cm'}, {}, 'metric dims'),
-            ({'dims': '19.7 x 11.8 x 8.1in'}, {'inches': [19.7, 11.8, 7.9]}, 'imperial dims'),
-        ):
-            with self.subTest(text=text):
-                self.assert_refused(sample(text, **figures), error)
-
-    def test_text_without_a_clear_figure_is_counted_not_refused(self):
-        self.assert_counts(sample({'weight': 'about a kilo', 'volume': '1,220 cu in', 'dims': '50 cm tall, 30 cm wide'}),
-                           0, 3)
+        version['volume_l'] = 21
+        self.assert_refused(data, "metric volume [21] is not in the maker's text")
 
 
 if __name__ == '__main__':
