@@ -232,6 +232,9 @@ test("on a list of one fabric the chart names each version it gives a weight for
   const output = page.locator("#vplot output");
   for (const build of model.builds)
     await expect(output).toContainText(`${build.shortName ?? build.name} ${build.weightGrams} g`);
+  const details = await output.textContent();
+  await page.locator("#vplot").getByRole("button", { name: "Compare" }).click();
+  await expect(page.locator("#vplot").getByRole("button", { name: /^Remove / })).toHaveText(`× ${details}`);
 });
 
 for (const path of LISTS) {

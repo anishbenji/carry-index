@@ -4,7 +4,6 @@ import type { RayLine, Segment } from "../src/chart.ts";
 import {
   CHART_NAMES,
   CHART_SIZE,
-  COMPACT_LINES,
   captionBox,
   captionTextBox,
   chartGeometry,
@@ -26,6 +25,7 @@ import {
   rangeBars,
   segmentHits,
 } from "../src/chart.ts";
+import { COMPACT_LINES } from "../src/compact-lines.ts";
 import { CATALOGUE } from "./fixtures.ts";
 
 // Placing every name on a full chart is slow work, and these tests check where names land, not how fast. On a busy

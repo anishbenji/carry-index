@@ -55,7 +55,14 @@ export interface PlacedLabel {
   y: number; // first-line baseline y
   align: "left" | "right" | "center";
   /** Leader from anchor on bag (x1,y1) to edge near label (x2,y2), or null if adjacent. */
-  leader: { x1: number; y1: number; x2: number; y2: number } | null;
+  leader: Line | null;
+}
+
+interface Line {
+  x1: number;
+  y1: number;
+  x2: number;
+  y2: number;
 }
 
 export interface PlotRect {
@@ -158,14 +165,7 @@ function boxesHit(a: Box, b: Box, pad = 0): boolean {
   return a.x - pad < b.x + b.w && b.x - pad < a.x + a.w && a.y - pad < b.y + b.h && b.y - pad < a.y + a.h;
 }
 
-function segHitsBox(x1: number, y1: number, x2: number, y2: number, b: Box, pad: number): boolean {
-  const bx1 = b.x - pad;
-  const bx2 = b.x + b.w + pad;
-  const by1 = b.y - pad;
-  const by2 = b.y + b.h + pad;
-  if (Math.max(x1, x2) < bx1 || Math.min(x1, x2) > bx2 || Math.max(y1, y2) < by1 || Math.min(y1, y2) > by2) {
-    return false;
-  }
+function segHitsBox({ x1, y1, x2, y2 }: Line, b: Box, pad: number): boolean {
   const dx = x2 - x1;
   const dy = y2 - y1;
   let t0 = 0;
@@ -182,10 +182,16 @@ function segHitsBox(x1: number, y1: number, x2: number, y2: number, b: Box, pad:
     }
     return true;
   };
-  return clip(-dx, x1 - bx1) && clip(dx, bx2 - x1) && clip(-dy, y1 - by1) && clip(dy, by2 - y1) && t0 <= t1;
+  return (
+    clip(-dx, x1 - b.x + pad) &&
+    clip(dx, b.x + b.w + pad - x1) &&
+    clip(-dy, y1 - b.y + pad) &&
+    clip(dy, b.y + b.h + pad - y1) &&
+    t0 <= t1
+  );
 }
 
-function segDistPt(x1: number, y1: number, x2: number, y2: number, px: number, py: number): number {
+function segDistPt({ x1, y1, x2, y2 }: Line, px: number, py: number): number {
   const dx = x2 - x1;
   const dy = y2 - y1;
   const len2 = dx * dx + dy * dy;
@@ -194,40 +200,12 @@ function segDistPt(x1: number, y1: number, x2: number, y2: number, px: number, p
   return Math.hypot(x1 + t * dx - px, y1 + t * dy - py);
 }
 
-function segsNear(
-  ax1: number,
-  ay1: number,
-  ax2: number,
-  ay2: number,
-  bx1: number,
-  by1: number,
-  bx2: number,
-  by2: number,
-  pad = 2,
-): boolean {
-  if (
-    Math.max(ax1, ax2) + pad < Math.min(bx1, bx2) ||
-    Math.max(bx1, bx2) + pad < Math.min(ax1, ax2) ||
-    Math.max(ay1, ay2) + pad < Math.min(by1, by2) ||
-    Math.max(by1, by2) + pad < Math.min(ay1, ay2)
-  ) {
-    return false;
-  }
-  const ccw = (p1x: number, p1y: number, p2x: number, p2y: number, p3x: number, p3y: number) =>
-    (p2x - p1x) * (p3y - p1y) - (p2y - p1y) * (p3x - p1x);
-  const d1 = ccw(ax1, ay1, ax2, ay2, bx1, by1);
-  const d2 = ccw(ax1, ay1, ax2, ay2, bx2, by2);
-  const d3 = ccw(bx1, by1, bx2, by2, ax1, ay1);
-  const d4 = ccw(bx1, by1, bx2, by2, ax2, ay2);
-  if (((d1 > 0 && d2 < 0) || (d1 < 0 && d2 > 0)) && ((d3 > 0 && d4 < 0) || (d3 < 0 && d4 > 0))) {
-    return true;
-  }
-  return (
-    segDistPt(ax1, ay1, ax2, ay2, bx1, by1) <= pad ||
-    segDistPt(ax1, ay1, ax2, ay2, bx2, by2) <= pad ||
-    segDistPt(bx1, by1, bx2, by2, ax1, ay1) <= pad ||
-    segDistPt(bx1, by1, bx2, by2, ax2, ay2) <= pad
-  );
+function segsNear(a: Line, b: Line, pad: number): boolean {
+  // Which side of a line a point is on, by sign.
+  const side = ({ x1, y1, x2, y2 }: Line, x: number, y: number) => (x2 - x1) * (y - y1) - (y2 - y1) * (x - x1);
+  const splits = (l: Line, m: Line) => side(l, m.x1, m.y1) * side(l, m.x2, m.y2) < 0;
+  const touches = (l: Line, m: Line) => segDistPt(l, m.x1, m.y1) <= pad || segDistPt(l, m.x2, m.y2) <= pad;
+  return (splits(a, b) && splits(b, a)) || touches(a, b) || touches(b, a);
 }
 
 interface Anchor {
@@ -240,29 +218,15 @@ interface Anchor {
   verticalOnly: boolean;
 }
 
-interface CandResult {
+interface CandResult extends Omit<PlacedLabel, "bagIdx"> {
   box: Box;
-  lx: number;
-  ly: number;
-  lines: string[];
-  align: "left" | "right" | "center";
-  leader: PlacedLabel["leader"];
 }
 
 export function wrapTwoLines(text: string): [string, string] | null {
-  if (text.length < 9 || !text.includes(" ")) return null;
-  const mid = text.length / 2;
+  if (text.length < 9) return null;
+  const off = (i: number) => Math.abs(i - text.length / 2);
   let best = -1;
-  let bestDist = Infinity;
-  for (let i = 0; i < text.length; i++) {
-    if (text[i] === " ") {
-      const d = Math.abs(i - mid);
-      if (d < bestDist) {
-        bestDist = d;
-        best = i;
-      }
-    }
-  }
+  for (let i = 0; i < text.length; i++) if (text[i] === " " && (best < 0 || off(i) < off(best))) best = i;
   if (best < 2 || text.length - best < 2) return null;
   return [text.slice(0, best), text.slice(best + 1)];
 }
@@ -280,6 +244,8 @@ export async function placeLabels(
   measureText: (text: string) => number,
   fontSize: number,
   pause: () => Promise<void>,
+  /** Zoomed in, short pointers find room for as many names in a third of the time. */
+  zoomed: boolean,
 ): Promise<PlacedLabel[]> {
   const activeBags = screenBags.filter((sb) => sb.active);
   if (activeBags.length === 0) return [];
@@ -287,7 +253,6 @@ export async function placeLabels(
   const boxH = Math.ceil(fontSize + 4);
 
   const baselineOffset = Math.round(fontSize * 0.36);
-  const maxReach = plot.width > 500 ? 180 : 100;
   let started = performance.now();
 
   const pLeft = plot.left + 4;
@@ -309,12 +274,19 @@ export async function placeLabels(
     r: number;
   }
 
-  const obsStrips: ObsBox[][] = Array.from({ length: nStrips }, () => []);
-  const addObs = (o: ObsBox) => {
-    const s0 = stripOf(o.y - 4);
-    const s1 = stripOf(o.y + o.h + 4);
-    for (let s = s0; s <= s1; s++) obsStrips[s]?.push(o);
+  const strips = <T>(): T[][] => Array.from({ length: nStrips }, () => []);
+  /** Adds `item` to each strip its height, `y0` to `y1`, crosses. */
+  const file = <T>(into: T[][], item: T, y0: number, y1: number) => {
+    for (let s = stripOf(y0); s <= stripOf(y1); s++) into[s]?.push(item);
   };
+  /** Whether `test` holds for anything filed between `y0` and `y1`. */
+  const any = <T>(from: T[][], y0: number, y1: number, test: (item: T) => boolean) => {
+    for (let s = stripOf(y0), end = stripOf(y1); s <= end; s++)
+      for (const item of from[s] ?? []) if (test(item)) return true;
+    return false;
+  };
+  const obsStrips = strips<ObsBox>();
+  const addObs = (o: ObsBox) => file(obsStrips, o, o.y - 4, o.y + o.h + 4);
 
   for (const sb of activeBags) {
     const owner = sb.bag.idx;
@@ -346,63 +318,42 @@ export async function placeLabels(
     }
   }
 
-  // Helper: check if an anchor point is unambiguously bag `owner`'s
-  const checkAnchor = (
-    owner: number,
-    ax: number,
-    ay: number,
-  ): { ok: boolean; forceDirX: -1 | 0 | 1; verticalOnly: boolean } => {
-    if (ax < pLeft || ax > pRight || ay < pTop || ay > pBottom) {
-      return { ok: false, forceDirX: 0, verticalOnly: false };
-    }
-    const s0 = stripOf(ay - 14);
-    const s1 = stripOf(ay + 14);
+  /** The sides a pointer may leave a point of `owner`'s by, or null where the point could be another bag's. */
+  const checkAnchor = (owner: number, ax: number, ay: number): Pick<Anchor, "forceDirX" | "verticalOnly"> | null => {
+    if (ax < pLeft || ax > pRight || ay < pTop || ay > pBottom) return null;
     let closeLeft = false;
     let closeRight = false;
-    for (let s = s0; s <= s1; s++) {
-      for (const o of obsStrips[s] ?? []) {
-        if (o.owner === owner) continue;
-        if (o.isDot) {
-          const dist = Math.hypot(ax - o.cx, ay - o.cy);
-          // Strict rejection if touching/overlapping another dot's visual halo
-          if (dist < o.r + 3) return { ok: false, forceDirX: 0, verticalOnly: false };
-          // If close (e.g. micro-lane pair at 10.5 px centre-to-centre), force outward escape
-          if (dist < o.r + 7) {
-            if (o.cx < ax - 0.5) closeLeft = true;
-            else if (o.cx > ax + 0.5) closeRight = true;
-            else return { ok: false, forceDirX: 0, verticalOnly: false };
-          }
-        } else {
-          // Another bag's range bar
-          if (ax >= o.x - 1.5 && ax <= o.x + o.w + 1.5 && ay >= o.y - 1.5 && ay <= o.y + o.h + 1.5) {
-            return { ok: false, forceDirX: 0, verticalOnly: false };
-          }
-          if (Math.abs(ax - o.cx) < BAR_HALF + 11 && ay >= o.y - 3 && ay <= o.y + o.h + 3) {
-            if (o.cx < ax - 0.5) closeLeft = true;
-            else if (o.cx > ax + 0.5) closeRight = true;
-          }
-        }
+    const unclear = any(obsStrips, ay - 14, ay + 14, (o) => {
+      if (o.owner === owner) return false;
+      const left = o.cx < ax - 0.5;
+      const right = o.cx > ax + 0.5;
+      if (o.isDot) {
+        const dist = Math.hypot(ax - o.cx, ay - o.cy);
+        // Strict rejection if touching/overlapping another dot's visual halo
+        if (dist < o.r + 3) return true;
+        // If close (e.g. micro-lane pair at 10.5 px centre-to-centre), force outward escape
+        if (dist >= o.r + 7) return false;
+        if (!left && !right) return true;
+      } else {
+        // Another bag's range bar
+        if (ax >= o.x - 1.5 && ax <= o.x + o.w + 1.5 && ay >= o.y - 1.5 && ay <= o.y + o.h + 1.5) return true;
+        if (Math.abs(ax - o.cx) >= BAR_HALF + 11 || ay < o.y - 3 || ay > o.y + o.h + 3) return false;
       }
-    }
-    if (closeLeft && closeRight) return { ok: true, forceDirX: 0, verticalOnly: true };
-    return { ok: true, forceDirX: closeLeft ? 1 : closeRight ? -1 : 0, verticalOnly: false };
+      closeLeft ||= left;
+      closeRight ||= right;
+      return false;
+    });
+    if (unclear) return null;
+    const verticalOnly = closeLeft && closeRight;
+    return { forceDirX: verticalOnly ? 0 : closeLeft ? 1 : closeRight ? -1 : 0, verticalOnly };
   };
 
   // Build valid anchors for each active bag (lightest dot, heaviest dot, build dots, plus points along range bar!)
-  const bagAnchors = new Map<number, Anchor[]>();
-  const bagWidths = new Map<number, number>();
-  const bagWrapped = new Map<number, { lines: string[]; w: number } | null>();
-  const crowdCount = new Map<number, number>();
-
-  for (const sb of activeBags) {
+  const widthOf = (lines: string[]) => Math.ceil(Math.max(...lines.map(measureText))) + 6;
+  const spots = activeBags.map((sb) => {
     const owner = sb.bag.idx;
     const text = sb.bag.shortName;
-    bagWidths.set(owner, Math.ceil(measureText(text)) + 6);
-    const wrapped = wrapTwoLines(text);
-    bagWrapped.set(
-      owner,
-      wrapped ? { lines: wrapped, w: Math.ceil(Math.max(measureText(wrapped[0]), measureText(wrapped[1]))) + 6 } : null,
-    );
+    const variants = [[text], wrapTwoLines(text)].flatMap((lines) => (lines ? [{ lines, w: widthOf(lines) }] : []));
 
     const anchors: Anchor[] = [];
     const seenY = new Set<number>();
@@ -410,9 +361,9 @@ export async function placeLabels(
       const ky = Math.round(ay / 8);
       if (onBar && seenY.has(ky)) return;
       const res = checkAnchor(owner, ax, ay);
-      if (!res.ok) return;
+      if (!res) return;
       seenY.add(ky);
-      anchors.push({ x: ax, y: ay, r, forceDirX: res.forceDirX, verticalOnly: res.verticalOnly });
+      anchors.push({ x: ax, y: ay, r, ...res });
     };
 
     // 1. Lightest dot first
@@ -440,17 +391,12 @@ export async function placeLabels(
       }
     }
 
-    bagAnchors.set(owner, anchors);
-
     // Measure local crowding within 55 px to prioritize trapped bags first
     let crowd = 0;
-    const s0 = stripOf(sb.yTop - 55);
-    const s1 = stripOf(sb.yBot + 55);
-    for (let s = s0; s <= s1; s++) {
-      for (const o of obsStrips[s] ?? []) {
-        if (o.owner !== owner && Math.abs(o.cx - sb.x) < 60) crowd++;
-      }
-    }
+    any(obsStrips, sb.yTop - 55, sb.yBot + 55, (o) => {
+      if (o.owner !== owner && Math.abs(o.cx - sb.x) < 60) crowd++;
+      return false;
+    });
     if (
       plot.width > 500 &&
       !sb.hasRange &&
@@ -459,117 +405,57 @@ export async function placeLabels(
       )
     )
       crowd += 1000;
-    crowdCount.set(owner, crowd);
-  }
+    return { sb, anchors, variants, crowd };
+  });
 
   // Placed structures (indexed by Y strip for fast collision queries)
   const placed: PlacedLabel[] = [];
-  const labelStrips: Box[][] = Array.from({ length: nStrips }, () => []);
-  const leaderStrips: NonNullable<PlacedLabel["leader"]>[][] = Array.from({ length: nStrips }, () => []);
+  const labelStrips = strips<Box>();
+  const leaderStrips = strips<Line>();
+  /** The height a pointer crosses, with room for its stroke. */
+  const span = ({ y1, y2 }: Line) => [Math.min(y1, y2) - 4, Math.max(y1, y2) + 4] as const;
 
   const addPlaced = (lbl: PlacedLabel, box: Box) => {
     placed.push(lbl);
-    const s0 = stripOf(box.y - 3);
-    const s1 = stripOf(box.y + box.h + 3);
-    for (let s = s0; s <= s1; s++) labelStrips[s]?.push(box);
-    if (lbl.leader) {
-      const ls0 = stripOf(Math.min(lbl.leader.y1, lbl.leader.y2) - 4);
-      const ls1 = stripOf(Math.max(lbl.leader.y1, lbl.leader.y2) + 4);
-      for (let s = ls0; s <= ls1; s++) leaderStrips[s]?.push(lbl.leader);
-    }
+    file(labelStrips, box, box.y - 3, box.y + box.h + 3);
+    if (lbl.leader) file(leaderStrips, lbl.leader, ...span(lbl.leader));
   };
 
   // Check if box hits static obstacles (captions, dots, range bars)
-  const boxHitsStatic = (box: Box): boolean => {
-    if (box.x < pLeft || box.x + box.w > pRight || box.y < pTop || box.y + box.h > pBottom) return true;
-    for (const caption of captionBoxes) {
-      if (boxesHit(box, caption, 2)) return true;
-    }
-    const s0 = stripOf(box.y - 2);
-    const s1 = stripOf(box.y + box.h + 2);
-    for (let s = s0; s <= s1; s++) {
-      for (const o of obsStrips[s] ?? []) {
-        if (boxesHit(box, o, 2)) return true;
-      }
-    }
-    return false;
-  };
+  const boxHitsStatic = (box: Box): boolean =>
+    box.x < pLeft ||
+    box.x + box.w > pRight ||
+    box.y < pTop ||
+    box.y + box.h > pBottom ||
+    captionBoxes.some((caption) => boxesHit(box, caption, 2)) ||
+    any(obsStrips, box.y - 2, box.y + box.h + 2, (o) => boxesHit(box, o, 2));
 
   // Check if leader hits static obstacles (dots or range bars of OTHER bags)
-  const leaderHitsStatic = (owner: number, x1: number, y1: number, x2: number, y2: number): boolean => {
-    const s0 = stripOf(Math.min(y1, y2) - 4);
-    const s1 = stripOf(Math.max(y1, y2) + 4);
-    for (let s = s0; s <= s1; s++) {
-      for (const o of obsStrips[s] ?? []) {
-        if (o.owner === owner) continue;
-        if (o.isDot) {
-          if (segDistPt(x1, y1, x2, y2, o.cx, o.cy) <= o.r + 2.2) return true;
-        } else {
-          if (segHitsBox(x1, y1, x2, y2, o, 1.0)) return true;
-        }
-      }
-    }
-    return false;
-  };
+  const leaderHitsStatic = (owner: number, l: Line): boolean =>
+    any(
+      obsStrips,
+      ...span(l),
+      (o) => o.owner !== owner && (o.isDot ? segDistPt(l, o.cx, o.cy) <= o.r + 2.2 : segHitsBox(l, o, 1.0)),
+    );
 
   // Leave room for the 3.5 px text halo, half the pointer stroke and coordinate rounding.
-  const blocked = (box: Box, leader: PlacedLabel["leader"]): boolean => {
-    const bs0 = stripOf(box.y - 2);
-    const bs1 = stripOf(box.y + box.h + 2);
-    for (let s = bs0; s <= bs1; s++) {
-      for (const other of labelStrips[s] ?? []) {
-        if (boxesHit(box, other, 1.5)) {
-          return true;
-        }
-      }
-      for (const l of leaderStrips[s] ?? []) {
-        if (segHitsBox(l.x1, l.y1, l.x2, l.y2, box, 3.5)) {
-          return true;
-        }
-      }
-    }
-
-    if (leader) {
-      const ls0 = stripOf(Math.min(leader.y1, leader.y2) - 4);
-      const ls1 = stripOf(Math.max(leader.y1, leader.y2) + 4);
-      for (let s = ls0; s <= ls1; s++) {
-        for (const other of labelStrips[s] ?? []) {
-          if (segHitsBox(leader.x1, leader.y1, leader.x2, leader.y2, other, 3.5)) {
-            return true;
-          }
-        }
-        for (const ol of leaderStrips[s] ?? []) {
-          if (segsNear(leader.x1, leader.y1, leader.x2, leader.y2, ol.x1, ol.y1, ol.x2, ol.y2, 2.2)) {
-            return true;
-          }
-        }
-      }
-    }
-
-    return false;
-  };
+  const blocked = (box: Box, leader: Line | null): boolean =>
+    any(labelStrips, box.y - 2, box.y + box.h + 2, (other) => boxesHit(box, other, 1.5)) ||
+    any(leaderStrips, box.y - 2, box.y + box.h + 2, (l) => segHitsBox(l, box, 3.5)) ||
+    (!!leader &&
+      (any(labelStrips, ...span(leader), (other) => segHitsBox(leader, other, 3.5)) ||
+        any(leaderStrips, ...span(leader), (l) => segsNear(leader, l, 2.2))));
 
   // Candidate generator for a single bag
-  const plotMidX = (pLeft + pRight) / 2;
   // Shorter phone pointers need more choices near the mark than at the edge.
   const radii =
-    maxReach === 100 ? [15, 20, 25, 30, 35, 43, 51, 62, 73, 87, 100] : Array.from({ length: 28 }, (_, i) => 15 + i * 6);
+    zoomed || plot.width <= 500
+      ? [15, 20, 25, 30, 35, 43, 51, 62, 73, 87, 100]
+      : Array.from({ length: 28 }, (_, i) => 15 + i * 6);
   const lineH = Math.ceil(fontSize * 1.18);
   // Angles in radians: horizontal first, then shallow diagonals, then steeper, then vertical
   const baseAnglesRight = [0, -0.24, 0.24, -0.52, 0.52, -0.85, 0.85, -1.25, 1.25, -Math.PI / 2, Math.PI / 2];
-  const baseAnglesLeft = [
-    Math.PI,
-    Math.PI + 0.24,
-    Math.PI - 0.24,
-    Math.PI + 0.52,
-    Math.PI - 0.52,
-    Math.PI + 0.85,
-    Math.PI - 0.85,
-    Math.PI + 1.25,
-    Math.PI - 1.25,
-    -Math.PI / 2,
-    Math.PI / 2,
-  ];
+  const baseAnglesLeft = baseAnglesRight.map((angle, i) => (i < 9 ? Math.PI - angle : angle));
   const verticalAngles = [-Math.PI / 2, Math.PI / 2, -1.3, 1.3, -1.84, 1.84];
 
   function buildCandidate(
@@ -585,55 +471,18 @@ export async function placeLabels(
     const cy = a.y + dy;
     const totalH = lines.length === 1 ? boxH : lineH * lines.length + 3;
     const curHalfH = totalH / 2;
-    let align: "left" | "right" | "center";
-    let bx: number;
-    let lx: number;
-    if (forceAlign) {
-      align = forceAlign;
-    } else if (Math.abs(dx) < 6 && Math.abs(dy) >= 12) {
-      align = "center";
-    } else if (dx >= 0) {
-      align = "left";
-    } else {
-      align = "right";
-    }
-    if (align === "center") {
-      bx = cx - w / 2;
-      lx = cx;
-    } else if (align === "left") {
-      bx = cx;
-      lx = cx + 3;
-    } else {
-      bx = cx - w;
-      lx = cx - 3;
-    }
+    const align = forceAlign ?? (Math.abs(dx) < 6 && Math.abs(dy) >= 12 ? "center" : dx >= 0 ? "left" : "right");
+    const [bx, lx] =
+      align === "center" ? [cx - w / 2, cx] : align === "left" ? [cx, cx + 3] : ([cx - w, cx - 3] as const);
     const by = cy - curHalfH;
     const ly = lines.length === 1 ? cy + baselineOffset : by + fontSize + 1;
     const box: Box = { x: bx, y: by, w, h: totalH };
 
-    if (adjacent) {
-      return { box, lx, ly, lines, align, leader: null };
-    }
-
     // Target edge on label box
     const tx = align === "left" ? bx - 2 : align === "right" ? bx + w + 2 : cx;
     const ty = align === "center" ? (dy < 0 ? by + totalH + 2 : by - 2) : cy;
-    if (Math.hypot(tx - a.x, ty - a.y) <= 6) {
-      return { box, lx, ly, lines, align, leader: null };
-    }
-    return {
-      box,
-      lx,
-      ly,
-      lines,
-      align,
-      leader: {
-        x1: a.x,
-        y1: a.y,
-        x2: tx,
-        y2: ty,
-      },
-    };
+    const beside = adjacent || Math.hypot(tx - a.x, ty - a.y) <= 6;
+    return { box, x: lx, y: ly, lines, align, leader: beside ? null : { x1: a.x, y1: a.y, x2: tx, y2: ty } };
   }
 
   // An adjacent name must read as belonging to its own mark.
@@ -641,32 +490,17 @@ export async function placeLabels(
     const distBoxPt = (px: number, py: number) =>
       Math.hypot(Math.max(box.x - px, px - (box.x + box.w), 0), Math.max(box.y - py, py - (box.y + box.h), 0));
     const ownDist = distBoxPt(a.x, a.y);
-    const checkRadius = hasLeader ? 10 : ownDist + 4;
-    const s0 = stripOf(box.y - checkRadius - 8);
-    const s1 = stripOf(box.y + box.h + checkRadius + 8);
-    for (let s = s0; s <= s1; s++) {
-      for (const o of obsStrips[s] ?? []) {
-        if (o.owner === owner || !o.isDot) continue;
-        const dOther = distBoxPt(o.cx, o.cy) - o.r;
-        if (!hasLeader && dOther <= ownDist - a.r + 3) return true;
-        if (hasLeader && dOther < 8) return true;
-      }
-    }
-    return false;
+    const checkRadius = (hasLeader ? 10 : ownDist + 4) + 8;
+    return any(obsStrips, box.y - checkRadius, box.y + box.h + checkRadius, (o) => {
+      if (o.owner === owner || !o.isDot) return false;
+      const dOther = distBoxPt(o.cx, o.cy) - o.r;
+      return hasLeader ? dOther < 8 : dOther <= ownDist - a.r + 3;
+    });
   };
 
-  function findSlotForBag(sb: ScreenBag): CandResult | null {
+  function findSlotForBag({ sb, anchors, variants }: (typeof spots)[number]): CandResult | null {
     const owner = sb.bag.idx;
-    const anchors = bagAnchors.get(owner);
-    if (!anchors || anchors.length === 0) return null;
-    const text = sb.bag.shortName;
-    const w1 = bagWidths.get(owner) ?? Infinity;
-    const wrap = bagWrapped.get(owner);
-    const variants: Array<{ lines: string[]; w: number }> = wrap
-      ? [{ lines: [text], w: w1 }, wrap]
-      : [{ lines: [text], w: w1 }];
-
-    const preferRight = sb.x >= plotMidX * 0.62;
+    const preferRight = sb.x >= (pLeft + pRight) * 0.31;
     const sideOrder: (-1 | 1)[] = preferRight ? [1, -1] : [-1, 1];
 
     for (const { lines, w } of variants) {
@@ -685,13 +519,13 @@ export async function placeLabels(
           if (!a) continue;
           const angleLists = a.verticalOnly
             ? [verticalAngles]
-            : a.forceDirX === 1
-              ? [baseAnglesRight]
-              : a.forceDirX === -1
-                ? [baseAnglesLeft]
-                : preferRight
-                  ? [baseAnglesRight, baseAnglesLeft]
-                  : [baseAnglesLeft, baseAnglesRight];
+            : sideOrder
+                .filter((dir) => !a.forceDirX || a.forceDirX === dir)
+                .map((dir, i) => {
+                  const angles = dir > 0 ? baseAnglesRight : baseAnglesLeft;
+                  // The last two, straight up and down, are the same on both sides.
+                  return i ? angles.slice(0, 9) : angles;
+                });
 
           for (const angles of angleLists) {
             for (const [angIdx, ang] of angles.entries()) {
@@ -704,10 +538,7 @@ export async function placeLabels(
               for (const forceAlign of aligns) {
                 const cand = buildCandidate(a, lines, w, dx, dy, false, forceAlign);
                 if (!cand.leader || boxHitsStatic(cand.box) || boxCloserToOther(owner, a, cand.box, true)) continue;
-                const { x1, y1, x2, y2 } = cand.leader;
-                if (segHitsBox(x1, y1, x2, y2, cand.box, 1) || leaderHitsStatic(owner, x1, y1, x2, y2)) {
-                  continue;
-                }
+                if (segHitsBox(cand.leader, cand.box, 1) || leaderHitsStatic(owner, cand.leader)) continue;
                 if (!blocked(cand.box, cand.leader)) return cand;
               }
             }
@@ -720,36 +551,20 @@ export async function placeLabels(
   }
 
   // On wide plots prioritise the busiest columns. On phones the outer names fit more often.
-  const ordered = [...activeBags].sort((a, b) => {
-    const ca = crowdCount.get(a.bag.idx) ?? 0;
-    const cb = crowdCount.get(b.bag.idx) ?? 0;
-    if (cb !== ca) return plot.width > 500 ? cb - ca : ca - cb;
-    const aa = bagAnchors.get(a.bag.idx)?.length ?? 0;
-    const ab = bagAnchors.get(b.bag.idx)?.length ?? 0;
-    if (aa !== ab) return aa - ab;
-    return a.bag.slug < b.bag.slug ? -1 : 1;
-  });
+  spots.sort(
+    (a, b) =>
+      (plot.width > 500 ? b.crowd - a.crowd : a.crowd - b.crowd) ||
+      a.anchors.length - b.anchors.length ||
+      (a.sb.bag.slug < b.sb.bag.slug ? -1 : 1),
+  );
 
-  for (const sb of ordered) {
+  for (const spot of spots) {
     if (performance.now() - started > 12) {
       await pause();
       started = performance.now();
     }
-    const res = findSlotForBag(sb);
-    if (res) {
-      addPlaced(
-        {
-          bagIdx: sb.bag.idx,
-          lines: res.lines,
-          x: res.lx,
-          y: res.ly,
-          align: res.align,
-
-          leader: res.leader,
-        },
-        res.box,
-      );
-    }
+    const res = findSlotForBag(spot);
+    if (res) addPlaced({ bagIdx: spot.sb.bag.idx, ...res }, res.box);
   }
 
   return placed;

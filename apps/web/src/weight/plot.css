@@ -5,9 +5,16 @@
     sans-serif;
   overflow-wrap: anywhere;
   margin-top: 1rem;
+  --details: 3em;
+}
+/* The hint takes a third line on the narrowest phones. */
+@media (max-width: 22em) {
+  #vplot {
+    --details: 4.5em;
+  }
 }
 #vplot .plot-controls {
-  min-height: calc(7.5em + 14px);
+  min-height: calc(4.5em + 14px + var(--details));
 }
 /* Clear filters can appear after the chart has loaded: its line is held open, so nothing below it moves. */
 #vplot .plot-controls button {
@@ -19,6 +26,41 @@
 }
 #vplot select {
   margin-top: 0.75rem;
+}
+#vplot .held {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+#vplot .held button {
+  margin: 0;
+  text-align: left;
+}
+/* On screen for the chart's whole height, as the chart is taller than most windows. */
+#vplot .plot-zoom {
+  position: sticky;
+  top: 0;
+  z-index: 9;
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 4px;
+  min-height: 45px;
+  background: var(--s);
+}
+#vplot .plot-zoom button {
+  min-width: 36px;
+  font-size: 0.85rem;
+}
+/* As wide for "Remove" as for "Compare", so the line never breaks differently between them. */
+#vplot .plot-zoom button:nth-child(5) {
+  min-width: 5.3em;
+}
+#vplot .plot-zoom div:not([hidden]) {
+  display: flex;
+  gap: 4px;
+}
+#vplot [aria-disabled="true"] {
+  opacity: 0.45;
 }
 #vplot small span {
   white-space: nowrap;
@@ -35,7 +77,7 @@
 }
 #vplot .chart-wrap {
   position: relative;
-  overflow: visible;
+  overflow: clip;
   margin: 0;
   border: 0;
   padding: 0;
@@ -72,6 +114,12 @@
 #vplot.short svg.chart {
   height: 560px;
 }
+/* One finger always scrolls the page, zoomed or not. Two move and pinch the chart. */
+#vplot svg[aria-busy] {
+  touch-action: pan-x pan-y;
+  /* The plot's corner, inside the margins `draw` leaves for the axes. */
+  transform-origin: 43px 25px;
+}
 #vplot [data-point] {
   cursor: pointer;
 }
@@ -87,7 +135,7 @@
 }
 #vplot output {
   display: block;
-  height: 3em;
+  height: var(--details);
   overflow: auto;
 }
 #vplot svg.active [data-point]:not(.hot) {
@@ -134,20 +182,35 @@
 }
 @media (max-width: 760px) {
   #vplot:has(.pinned:not(.away)) select {
-    margin-bottom: calc(3em + 5px);
+    margin-bottom: calc(var(--details) + 5px);
   }
   #vplot output.pinned:not(.away) {
+    height: auto;
     position: fixed;
     bottom: 0;
     left: 0;
     right: 0;
     background: var(--s);
-    height: auto;
     max-height: 25vh;
     overflow: auto;
     z-index: 10;
     padding: 8px;
     border-top: 1px solid;
+  }
+  /* The pinned bag's details never cover what the keyboard moves to. */
+  html:has(.pinned):not(:has(.away)) {
+    scroll-padding-bottom: 25vh;
+  }
+  /* Over the chart, so it stays where it is when they come. */
+  #vplot .plot-zoom div {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    padding-left: 4px;
+    border: solid;
+    border-width: 0 0 1px 1px;
+    border-radius: 0 0 0 6px;
+    background: var(--s);
   }
 }
 #vplot small span:nth-child(1) {
@@ -168,8 +231,16 @@
 #vplot small span:nth-child(6) {
   --ink: #697414;
 }
+#vplot .plot-zoom[inert] {
+  visibility: hidden;
+}
+@media (scripting: none) {
+  #vplot .plot-zoom {
+    display: none;
+  }
+}
 @media print {
-  #vplot .plot-controls {
+  #vplot :is(.plot-controls, .plot-zoom) {
     display: none;
   }
   #vplot svg.chart {

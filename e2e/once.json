@@ -2567,5 +2567,152 @@
     "tag": "phone-light",
     "reason": "Sets 390 x 844 itself, the width the fault was reported at; dark changes colour only.",
     "proof": "Redraw the panel without holding the pressed control while the later cards load, or hold it when it is off screen -> fails phone-light."
+  },
+  {
+    "file": "weight-zoom.spec.ts",
+    "title": "buttons, keys, Ctrl or Cmd with the wheel and a double click zoom, and Reset or 0 shows the whole chart",
+    "tag": "once",
+    "reason": "Mouse and keyboard only; the phone test covers touch. dark changes colour only.",
+    "proof": "Observed: make Reset leave the view unchanged -> fails desktop-light."
+  },
+  {
+    "file": "weight-zoom.spec.ts",
+    "title": "a plain wheel scrolls the page over the whole chart and over a zoomed one",
+    "tag": "once",
+    "reason": "A wheel needs a mouse; dark changes colour only.",
+    "proof": "Observed: zoom on a wheel without Ctrl or Cmd -> fails desktop-light."
+  },
+  {
+    "file": "weight-zoom.spec.ts",
+    "title": "a dimmed button changes and announces nothing, and + dims at the closest zoom",
+    "tag": "once",
+    "reason": "The buttons do the same at every width; dark changes colour only.",
+    "proof": "Observed: let a dimmed button act -> fails desktop-light."
+  },
+  {
+    "file": "weight-zoom.spec.ts",
+    "title": "a click beside the plot of /backpacks picks no bag, though one lies there out of view",
+    "tag": "once",
+    "reason": "A tap and a click pick the same way at every width; dark changes colour only.",
+    "proof": "Observed: pick the nearest mark wherever the click lands -> fails desktop-light."
+  },
+  {
+    "file": "weight-zoom.spec.ts",
+    "title": "a click beside the plot of /backpacks/uhmwpe picks no bag, though one lies there out of view",
+    "tag": "once",
+    "reason": "A tap and a click pick the same way at every width; dark changes colour only.",
+    "proof": "The same shared code as this test on /backpacks and /slings, observed there: pick the nearest mark wherever the click lands -> fails desktop-light."
+  },
+  {
+    "file": "weight-zoom.spec.ts",
+    "title": "a click beside the plot of /slings picks no bag, though one lies there out of view",
+    "tag": "once",
+    "reason": "A tap and a click pick the same way at every width; dark changes colour only.",
+    "proof": "Observed: pick the nearest mark wherever the click lands -> fails desktop-light."
+  },
+  {
+    "file": "weight-zoom.spec.ts",
+    "title": "a mouse let go outside the chart no longer moves it",
+    "tag": "once",
+    "reason": "Mouse only; dark changes colour only.",
+    "proof": "Observed: keep a drag after the button is let go outside -> fails desktop-light."
+  },
+  {
+    "file": "weight-zoom.spec.ts",
+    "title": "a drag and the arrow keys pan a zoomed chart, and a drag leaves the chosen bag chosen",
+    "tag": "once",
+    "reason": "Mouse and keyboard only; the phone test covers touch. dark changes colour only.",
+    "proof": "Observed: let a drag's click through -> fails desktop-light."
+  },
+  {
+    "file": "weight-zoom.spec.ts",
+    "title": "on a phone one finger always scrolls /backpacks, and two fingers, two taps or the buttons zoom and move its chart",
+    "tag": "phone-light",
+    "reason": "Touch gestures; dark changes colour only.",
+    "proof": "Observed: let one finger move a zoomed chart (`touch-action: none`) -> fails phone-light."
+  },
+  {
+    "file": "weight-zoom.spec.ts",
+    "title": "on a phone one finger always scrolls /backpacks/uhmwpe, and two fingers, two taps or the buttons zoom and move its chart",
+    "tag": "phone-light",
+    "reason": "Touch gestures; dark changes colour only.",
+    "proof": "The same shared code as this test on /backpacks and /slings, observed there: let one finger move a zoomed chart (`touch-action: none`) -> fails phone-light."
+  },
+  {
+    "file": "weight-zoom.spec.ts",
+    "title": "on a phone one finger always scrolls /slings, and two fingers, two taps or the buttons zoom and move its chart",
+    "tag": "phone-light",
+    "reason": "Touch gestures; dark changes colour only.",
+    "proof": "Observed: let one finger move a zoomed chart (`touch-action: none`) -> fails phone-light."
+  },
+  {
+    "file": "weight-zoom.spec.ts",
+    "title": "on a phone a pinch counts only fingers on the chart, picks no bag, and ends when it is cancelled",
+    "tag": "phone-light",
+    "reason": "Touch gestures; dark changes colour only.",
+    "proof": "Observed: count a finger on the buttons as part of a pinch -> fails phone-light."
+  },
+  {
+    "file": "weight-zoom.spec.ts",
+    "title": "on a phone a pinch stops at the chart's limits, and nothing jumps when the fingers lift",
+    "tag": "phone-light",
+    "reason": "Touch gestures; dark changes colour only.",
+    "proof": "Observed: stretch the drawing as far as the fingers go, whatever the limits -> fails phone-light."
+  },
+  {
+    "file": "weight-zoom.spec.ts",
+    "title": "on a phone the chosen bag's details cover neither the axis nor the focused control beside five compared bags",
+    "tag": "phone-light",
+    "reason": "The details are pinned to the screen only on a phone; dark changes colour only.",
+    "proof": "Observed: drop the page's `scroll-padding-bottom` -> fails phone-light."
+  },
+  {
+    "file": "weight-zoom.spec.ts",
+    "title": "Zoom to these fits the filtered bags, and the zoom outlives a filter or unit change",
+    "tag": "light",
+    "reason": "The zoom depends on the chart's width, so both widths run; dark changes colour only.",
+    "proof": "Expected: reset the view when the filters change -> fails desktop-light and phone-light."
+  },
+  {
+    "file": "weight-zoom.spec.ts",
+    "title": "zooming in names bags the whole chart has no room to name on a phone",
+    "tag": "phone-light",
+    "reason": "The whole chart has room for every name on a desktop; dark changes colour only.",
+    "proof": "Observed: keep the whole chart's names when zoomed -> fails phone-light."
+  },
+  {
+    "file": "weight-zoom.spec.ts",
+    "title": "up to five bags stay highlighted and listed in either unit, through filters, until each is removed",
+    "tag": "light",
+    "reason": "The list of compared bags sits differently at each width; dark changes colour only.",
+    "proof": "Observed: allow a sixth bag -> fails desktop-light and phone-light."
+  },
+  {
+    "file": "weight-zoom.spec.ts",
+    "title": "the hint under Find a bag shows in full on a 320 px phone",
+    "tag": "once",
+    "reason": "The test sets its own width; dark changes colour only.",
+    "proof": "Observed 23 Dec 2026: take the third line held for the hint at up to 22em out of the built pages -> fails desktop-light, with 20 px of the hint cut off on /backpacks in the device's font; put back, it passes."
+  },
+  {
+    "file": "weight-zoom.spec.ts",
+    "title": "the line of buttons keeps its height on /backpacks as it arrives and as Compare turns to Remove",
+    "tag": "once",
+    "reason": "The test sets its own widths; dark changes colour only.",
+    "proof": "Observed: hold one 45 px line open for the buttons -> fails desktop-light."
+  },
+  {
+    "file": "weight-zoom.spec.ts",
+    "title": "the line of buttons keeps its height on /backpacks/uhmwpe as it arrives and as Compare turns to Remove",
+    "tag": "once",
+    "reason": "The test sets its own widths; dark changes colour only.",
+    "proof": "The same shared code as this test on /backpacks and /slings, observed there: hold one 45 px line open for the buttons -> fails desktop-light."
+  },
+  {
+    "file": "weight-zoom.spec.ts",
+    "title": "the line of buttons keeps its height on /slings as it arrives and as Compare turns to Remove",
+    "tag": "once",
+    "reason": "The test sets its own widths; dark changes colour only.",
+    "proof": "Observed: hold one 45 px line open for the buttons -> fails desktop-light."
   }
 ]

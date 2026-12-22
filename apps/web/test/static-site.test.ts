@@ -369,19 +369,21 @@ const reviewedSlingPairs = {
   ],
   1082: ["aer-day-sling-4-max / rework-toshi-sling-6l-v2", "aer-street-sling / pioneer-carry-a4u-sling-2-0"],
 };
+/** The bags on a list's weight chart. */
+function weighed(list: "backpacks" | "slings") {
+  const catalogue = realCatalogue();
+  return list === "slings"
+    ? catalogue.models.filter((m) => ["sling", "crossbody"].includes(m.category) && m.builds.length > 0)
+    : backpacksIn(catalogue);
+}
 it.each([
   ["backpacks", 348],
   ["backpacks", 1082],
   ["slings", 348],
   ["slings", 1082],
 ] as const)("reviews overlapping %s marks and saved labels at %i drawing pixels", async (list, width) => {
-  const catalogue = realCatalogue();
-  const listed =
-    list === "slings"
-      ? catalogue.models.filter((m) => ["sling", "crossbody"].includes(m.category) && m.builds.length > 0)
-      : backpacksIn(catalogue);
   const scale = SCALES[list];
-  const { files, frame } = await weightAssets(listed, list);
+  const { files, frame } = await weightAssets(weighed(list), list);
   const data: WeightChart = JSON.parse(files.get(frame.url.slice(1)) ?? "");
   const bags = records(data.models);
   const height = width === 348 ? 1000 : 1120;
@@ -443,6 +445,19 @@ it.each([
   // Every fabric a filter can match is on the bag's marks, so no bag is left in another fabric's colour alone.
   for (const { bag, dots } of result.screen)
     expect(new Set(dots.flatMap((d) => d.fabrics)), bag.slug).toEqual(new Set(bag.builds.map((b) => b.fabricIdx)));
+});
+
+it.each(["backpacks", "slings"] as const)("tells the two ends of the closest views of %s apart", async (list) => {
+  const { files, frame } = await weightAssets(weighed(list), list);
+  const bags = records((JSON.parse(files.get(frame.url.slice(1)) ?? "") as WeightChart).models);
+  for (const imperial of [false, true])
+    for (let edge = 0; edge < 16; edge++) {
+      const view = { x: edge / 16, y: edge / 16, kx: 16, ky: 16 };
+      const { seen } = await draw(bags, 348, 1000, null, imperial, false, async () => {}, [], SCALES[list], view);
+      const ends = [...seen.matchAll(/([\d.]+) to ([\d.]+) (?:L|g|lb)/g)].map((m) => m.slice(1).map(Number));
+      expect(ends, seen).toHaveLength(2);
+      for (const [low = 0, high = 0] of ends) expect(low, seen).toBeLessThan(high);
+    }
 });
 
 it.each([

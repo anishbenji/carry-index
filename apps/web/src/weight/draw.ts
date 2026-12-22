@@ -1,7 +1,7 @@
 import type { WeightChart } from "@cj/schema";
-import { COMPACT_LINES } from "../chart.ts";
+import { COMPACT_LINES } from "../compact-lines.ts";
 import { GRAMS_PER_POUND } from "../scripts/units.ts";
-import type { BagRecord, Box } from "./place.ts";
+import type { BagRecord, Box, ScreenBag } from "./place.ts";
 import { layoutScreenBags, placeLabels, wrapTwoLines } from "./place.ts";
 
 // Rounded up to tenths of a pixel, measured in Archivo 700 at 12px, starting at space.
@@ -73,7 +73,30 @@ export const SCALES = {
     imperial: COMPACT_LINES.flatMap(([, rate]) => rate ?? []),
   },
 } satisfies Record<string, Scale>;
+const STEPS = [0.02, 0.05, 0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 50];
 export type ScaleName = keyof typeof SCALES;
+
+/** The part of the chart in view: its left and top edges as shares of the whole, and the zoom each way. */
+export interface View {
+  x: number;
+  y: number;
+  kx: number;
+  ky: number;
+}
+const WHOLE: View = { x: 0, y: 0, kx: 1, ky: 1 };
+
+/** The litres and grams the whole chart covers: where each starts, and how far it runs. */
+export function extent(bags: readonly BagRecord[], scale: Scale) {
+  const x0 = Math.max(0, Math.floor(Math.min(...bags.map((b) => b.minL))) - scale.pad),
+    low = Math.max(0, Math.floor(Math.min(...bags.map((b) => b.minG)) / 100) * 100 - 50);
+  return {
+    x0,
+    dx: Math.ceil(Math.max(...bags.map((b) => b.maxL))) + scale.pad - x0,
+    low,
+    dy: Math.ceil(Math.max(...bags.map((b) => b.maxG)) / 100) * 100 + 80 - low,
+  };
+}
+
 export async function draw(
   bags: BagRecord[],
   W: number,
@@ -84,13 +107,18 @@ export async function draw(
   pause: () => Promise<void>,
   saved?: Labels,
   scale: Scale = SCALES.backpacks,
+  view = WHOLE,
+  /** The only bags to name, by index. */
+  named?: ReadonlySet<number>,
 ) {
   const paper = dark ? "#15202b" : "#fff",
     palette = dark ? night : light;
-  const x0 = Math.max(0, Math.floor(Math.min(...bags.map((b) => b.minL))) - scale.pad),
-    dx = Math.ceil(Math.max(...bags.map((b) => b.maxL))) + scale.pad - x0;
-  const low = Math.max(0, Math.floor(Math.min(...bags.map((b) => b.minG)) / 100) * 100 - 50),
-    dy = Math.ceil(Math.max(...bags.map((b) => b.maxG)) / 100) * 100 + 80 - low;
+  const zoomed = view.kx * view.ky > 1,
+    all = extent(bags, scale),
+    dx = all.dx / view.kx,
+    dy = all.dy / view.ky,
+    x0 = all.x0 + view.x * all.dx,
+    low = all.low + (1 - view.y - 1 / view.ky) * all.dy;
   const L = 43,
     T = 25,
     R = W - 17,
@@ -100,7 +128,9 @@ export async function draw(
   const X = (l: number) => L + (w * (l - x0)) / dx,
     Y = (g: number) => T + h * (1 - (g - low) / dy);
   const plot = { left: L, top: T, right: R, bottom: B, width: w, height: h };
-  const screen = layoutScreenBags(bags, active, X, Y, w < 500);
+  const screen = layoutScreenBags(bags, active, X, Y, w < 500).filter(
+    (s) => s.yBot > T && s.yTop < B && s.dots.some((d) => d.x > L && d.x < R),
+  );
   let grid = "";
   const caps: Box[] = [],
     axes: Shape[] = [],
@@ -111,9 +141,10 @@ export async function draw(
     { x, y, "text-anchor": a },
     String(s),
   ];
-  const sx = [1, 2, 5, 10, 20, 50].find((k) => k >= (dx * (w > 500 ? 64 : 37)) / w) ?? 100,
+  const step = (n: number) => STEPS.find((k) => k >= n) ?? 100,
+    sx = step((dx * (w > 500 ? 64 : 37)) / w),
     u = imperial ? GRAMS_PER_POUND : 1,
-    sy = imperial ? scale.pounds : scale.grams;
+    sy = view.ky > 1 ? step((dy * 60) / h / u) : imperial ? scale.pounds : scale.grams;
   for (let l = 0; l <= x0 + dx; l += sx) {
     const x = X(l);
     if (x < L || x > R) continue;
@@ -183,19 +214,19 @@ export async function draw(
         return { ax, ay };
       }
     }
-    // Keep the guide visible even on screens narrower than the supported layouts.
     unplaced.push(k);
+    // A zoomed chart can show just the corner of a guide, too little to caption, so it leaves that guide out.
+    if (zoomed) return null;
+    // Keep the guide visible even on screens narrower than the supported layouts.
     return { ax: R - 3, ay: clamp(y + 14, T + 14, B - 4) };
   }
-  const rays: string[] = [];
   for (const [index, k] of slopes.entries()) {
     const x = Math.min(R, X((low + dy) / k)),
       y = Math.max(T, Y((x0 + dx) * k));
     if (x < L || y > B) continue;
-    const { ax, ay } = caption(x, y, k);
-    rays.push(
-      `M${Math.max(L, X(low / k)).toFixed(1)} ${Math.min(B, Y(x0 * k)).toFixed(1)}L${x.toFixed(1)} ${y.toFixed(1)}`,
-    );
+    const at = caption(x, y, k);
+    if (!at) continue;
+    const { ax, ay } = at;
     guides.push([
       "path",
       {
@@ -211,32 +242,32 @@ export async function draw(
     caps.push({ x: ax - 48, y: ay - 12, w: 48, h: 16 });
   }
 
-  const tenths = (x: number) => Math.round(10 * x);
+  const tenths = (x = 0) => Math.round(10 * x);
+  // A name's place is kept from its bag's first mark, so a saved one moves with its bag.
+  const mark = (s?: ScreenBag) => [tenths(s?.dots[0]?.x), tenths(s?.dots[0]?.y)] as const;
   const packed =
     saved ??
-    (await placeLabels(screen, plot, caps, measureName, 12, pause)).map(
-      ({ bagIdx, x, y, align, lines, leader: p }): Labels[number] => [
+    (
+      await placeLabels(
+        named?.size ? screen.filter((s) => named.has(s.bag.idx)) : screen,
+        plot,
+        caps,
+        measureName,
+        12,
+        pause,
+        zoomed,
+      )
+    ).map(({ bagIdx, x, y, align, lines, leader: p }): Labels[number] => {
+      const [a, b] = mark(screen.find((s) => s.bag.idx === bagIdx));
+      return [
         bagIdx,
-        tenths(x),
-        tenths(y),
+        tenths(x) - a,
+        tenths(y) - b,
         align,
         lines.length > 1,
-        p ? [tenths(p.x1), tenths(p.y1), tenths(p.x2), tenths(p.y2)] : null,
-      ],
-    );
-  const labels = packed.map(([bagIdx, x, y, align, wrap, l]) => {
-    const name = bags[bagIdx]?.shortName ?? "";
-    return {
-      bagIdx,
-      x: x / 10,
-      y: y / 10,
-      align,
-      lines: (wrap && wrapTwoLines(name)) || [name],
-      lineHeight: 15,
-      leader: l && { ax: l[0] / 10, ay: l[1] / 10, x2: l[2] / 10, y2: l[3] / 10 },
-    };
-  });
-  const by = new Map(labels.map((l) => [l.bagIdx, l]));
+        p && [tenths(p.x1) - a, tenths(p.y1) - b, tenths(p.x2) - a, tenths(p.y2) - b],
+      ];
+    });
   const content: Shape[] = [],
     splits = new Map<string, Shape>();
   /** A fabric's colour, or equal slices of each fabric's where builds share a mark. */
@@ -256,8 +287,9 @@ export async function draw(
   for (const s of screen) {
     const { x, yTop, yBot, bag: b } = s,
       i = b.idx,
-      l = by.get(i),
-      p = l?.leader;
+      l = packed.find((l) => l[0] === i),
+      at = mark(s),
+      p = l?.[5]?.map((n, j) => (n + (at[j % 2] ?? 0)) / 10);
     const a: Shape[] = [];
     if (s.hasRange)
       a.push([
@@ -275,7 +307,7 @@ export async function draw(
           "stroke-opacity": 0.85,
         },
       ]);
-    if (p) a.push(["path", { class: "leader", d: `M${p.ax} ${p.ay}L${p.x2} ${p.y2}`, stroke: "currentColor" }]);
+    if (p) a.push(["path", { class: "leader", d: `M${p[0]} ${p[1]}L${p[2]} ${p[3]}`, stroke: "currentColor" }]);
     for (const d of s.dots.toReversed()) {
       const { r, y } = d,
         colour = paint(d.fabrics),
@@ -288,10 +320,20 @@ export async function draw(
             : ["circle", { ...attr, cx: d.x, cy: y, r }],
       );
     }
-    if (l)
-      l.lines.forEach((line, j) => {
-        a.push(txt(l.x, l.y + j * l.lineHeight, line, { left: "start", right: "end", center: "middle" }[l.align]));
+    if (l) {
+      const [, x, y, align, wrap] = l;
+      const lines = (wrap && wrapTwoLines(b.shortName)) || [b.shortName];
+      lines.forEach((line, j) => {
+        a.push(
+          txt(
+            (x + at[0]) / 10,
+            (y + at[1]) / 10 + j * 15,
+            line,
+            { left: "start", right: "end", center: "middle" }[align],
+          ),
+        );
       });
+    }
     content.push(["g", { "data-point": i, "data-m": b.slug, ...(s.active ? {} : { "data-dim": "" }) }, a]);
   }
   const shapes: Shape[] = [
@@ -316,5 +358,8 @@ export async function draw(
       ],
     ],
   ];
-  return { shapes, screen, packed, plot, unplaced, rays: rays.join("") };
+  // Three figures tell the two ends apart at the closest zoom.
+  const range = (...ends: number[]) => ends.map((n) => +n.toPrecision(3)).join(" to ");
+  const seen = `Bags in view: ${screen.filter((s) => s.active).length}, ${range(x0, x0 + dx)} L, ${range(low / u, (low + dy) / u)} ${imperial ? "lb" : "g"}`;
+  return { shapes, screen, packed, plot, unplaced, seen };
 }
