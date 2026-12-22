@@ -15,5 +15,7 @@
   fabrics in their bags.
 - ECOPAK is spelled the maker's way in filters, charts and tables.
 - A fabric's backpack page puts its bags in the same order as the backpacks page does when filtered to that fabric,
-  under every sort. Bags level on a sort are listed lightest first.
+  under every sort.
+- On the backpacks, slings and pouches pages, bags level on a sort are listed lightest first, by the weight each card
+  shows once filtered.
 - "X-Pac" no longer splits across two lines in the page introductions, the fabric cards and the comparison tables.

@@ -463,6 +463,38 @@ describe("backpack listing", () => {
     });
   });
 
+  it("puts bags level on a sort in the order of the weights their cards show, on a list of slings", () => {
+    const sling = (slug: string, ...weights: [PublicBuild["fabric"], number][]): PublicModel => ({
+      ...base,
+      slug,
+      name: slug,
+      category: "sling",
+      builds: weights.map(([fabric, weightGrams]) => ({
+        ...build,
+        slug: fabric,
+        shortName: fabric,
+        fabric,
+        weightGrams,
+      })) as [PublicBuild],
+    });
+    const slings = [sling("two", ["nylon", 300], ["x-pac", 700]), sling("one", ["x-pac", 500])];
+    const group = combinedListings(slings).find(({ path }) => path === "/slings");
+    if (!group) throw new Error("missing sling listing");
+    const order = (query: string) => {
+      history.replaceState(null, "", `/slings${query}`);
+      const dispose = render(() => <BackpacksPage models={slings} drawings={{}} group={group} />, document.body);
+      initDirectory(document);
+      document.querySelector<HTMLButtonElement>("[data-facets-apply]")?.click();
+      const shown = [...document.querySelectorAll("#packs .card:not([hidden])")].map(({ id }) => id);
+      dispose();
+      document.body.replaceChildren();
+      return shown;
+    };
+    expect(order("?sort=maker-asc")).toEqual(["bag-two", "bag-one"]);
+    // The filter leaves the 700 g version of the first bag against the 500 g of the other.
+    expect(order("?fabric=x-pac&sort=maker-asc")).toEqual(["bag-one", "bag-two"]);
+  });
+
   it("ranks all-pass bags by the lightest match and keeps a preview only across sorts", () => {
     const document = listingDocument();
     const mixed = {
