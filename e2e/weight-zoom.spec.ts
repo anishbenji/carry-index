@@ -43,14 +43,14 @@ const changes = (plot: Locator) =>
   });
 const twoFrames = (page: Page) =>
   page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
-/** A bare place in the plot that is on screen, away from every mark and name. */
+/** A bare place in the plot that is on screen, away from every mark and name, with room to drag from it. */
 const emptySpot = (svg: Locator) =>
   svg.evaluate((el) => {
     const r = el.getBoundingClientRect();
     // Closer together than the smallest mark is wide, so none slips between them.
     const around = [-24, -18, -12, -6, 0, 6, 12, 18, 24];
     for (let y = Math.max(r.top, 0) + 120; y < Math.min(r.bottom, innerHeight) - 120; y += 9)
-      for (let x = r.left + 80; x < r.right - 60; x += 9) {
+      for (let x = r.left + 100; x < r.right - 60; x += 9) {
         const near = around.flatMap((a) => around.map((b) => document.elementFromPoint(x + a, y + b)));
         if (document.elementFromPoint(x, y) !== el) continue;
         if (near.every((n) => n?.closest("svg") === el && !n.closest("[data-point]"))) return { x, y };
@@ -353,10 +353,7 @@ test("on a phone the chosen bag's details cover neither the axis nor the focused
   const { plot, svg, pick } = await openChart(page);
   for (const index of [3, 10, 17, 24, 31]) {
     await pick.selectOption({ index });
-    const { y } = (await svg.boundingBox()) ?? { y: 0 };
     await plot.getByRole("button", { name: "Compare" }).tap();
-    // The list grows above the chart without moving it.
-    expect(Math.abs(((await svg.boundingBox())?.y ?? 0) - y)).toBeLessThan(1);
   }
   await expect(plot.getByRole("button", { name: /^Remove / })).toHaveCount(5);
   await pick.selectOption({ index: 5 });
@@ -452,8 +449,11 @@ test("up to five bags stay highlighted and listed in either unit, through filter
   for (const [i, id] of six.slice(0, 5).entries()) {
     await pick.selectOption(id);
     const details = await plot.locator("output").textContent();
+    const { y } = (await svg.boundingBox()) ?? { y: 0 };
     await compare.click();
     await expect(listed).toHaveCount(i + 1);
+    // The list grows above the chart without moving it.
+    expect(Math.abs(((await svg.boundingBox())?.y ?? 0) - y)).toBeLessThan(1);
     await expect(listed.last()).toHaveText(`× ${details}`);
     await expect(pick).toHaveValue("-1");
   }
