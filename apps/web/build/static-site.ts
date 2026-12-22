@@ -10,6 +10,7 @@ import { listingStylesheet, maxBuilds } from "../src/build-switch.ts";
 import { chartLayout, chartRules, chartSlotCss } from "../src/chart.ts";
 import { combinedListings, shortAddressRules, TYPE_SECTIONS } from "../src/directory.ts";
 import { DRAWING_BANDS, DRAWING_OVERRIDES, drawingScaleCss, drawingScales } from "../src/drawing-scale.ts";
+import { cardsHoldGeometry } from "../src/listing-geometry.ts";
 import type { renderBody } from "../src/render.tsx";
 import { MAX_ON_PAGE, UHMWPE_FILE } from "../src/routes.ts";
 import { BOOT_SCRIPT_MAX_BYTES, bootScript, footerBootScript } from "../src/scripts/boot.ts";
@@ -251,7 +252,10 @@ export function staticSite(options: StaticSiteOptions): Plugin {
   let headers = "";
   let published: string[] = [];
   let fit: ReturnType<typeof fitAssets> | undefined;
-  let plot: Awaited<ReturnType<typeof weightAssets>> | undefined;
+  type Plot = Awaited<ReturnType<typeof weightAssets>>;
+  let plot: Plot | undefined;
+  /** The combined lists' interactive charts, by the list's file. */
+  const groupPlots = new Map<string, Plot>();
   let exportPath = "";
   let servedSheets = "";
   return {
@@ -353,9 +357,14 @@ export function staticSite(options: StaticSiteOptions): Plugin {
       )
         this.emitFile({ type: "chunk", id: resolve(scriptsDir, "large-combined.ts"), name: "large-combined" });
       const backpacks = catalogue.models.filter(isBackpack);
-      if (options.allowedScripts?.includes("bags") && backpacks.length > CARDS_IN_HTML) {
-        this.emitFile({ type: "chunk", id: resolve(scriptsDir, "weight-chart.ts"), name: "weight-chart" });
+      if (options.allowedScripts?.includes("bags") && backpacks.length > CARDS_IN_HTML)
         plot = await weightAssets(backpacks);
+      groupPlots.clear();
+      if (options.allowedScripts?.includes("bags"))
+        for (const { file, models, scale } of combinedListings(catalogue.models))
+          if (scale) groupPlots.set(file, await weightAssets(models, scale));
+      if (plot || groupPlots.size) {
+        this.emitFile({ type: "chunk", id: resolve(scriptsDir, "weight-chart.ts"), name: "weight-chart" });
         this.addWatchFile(resolve(options.root, "src/weight/plot.css"));
       }
       const loaded = await loadRenderer(options.root);
@@ -423,7 +432,7 @@ export function staticSite(options: StaticSiteOptions): Plugin {
         allowed.add("listing-controls");
       }
       if (allowed.has("bags")) allowed.add("large-list").add("large-combined");
-      if (plot) allowed.add("weight-chart");
+      if (plot || groupPlots.size) allowed.add("weight-chart");
       const keptScripts = new Map<string, number>();
       const scriptFiles = new Map<string, string>();
       const fonts: string[] = [];
@@ -547,6 +556,8 @@ export function staticSite(options: StaticSiteOptions): Plugin {
         const largeUhmwpe = onUhmwpe.length > CARDS_IN_HTML;
         const { sets } = drawings;
         const scales = drawingScales(onBackpacks, sets, DRAWING_BANDS, DRAWING_OVERRIDES, onUhmwpe);
+        const plotCss =
+          plot || groupPlots.size ? readFileSync(resolve(options.root, "src/weight/plot.css"), "utf8") : "";
         for (const { file, page } of pages) {
           if (page.kind !== "backpacks" || !page.group || page.fallback || !page.drawingScales) continue;
           const scale = page.drawingScales;
@@ -555,18 +566,18 @@ export function staticSite(options: StaticSiteOptions): Plugin {
             listingStylesheet(
               text(listingSheet.source),
               drawingScaleCss(scale) +
-                listingGeometryCss(page.models, sets, scale) +
+                listingGeometryCss(page.models, sets, scale, page.cardGeometry) +
                 (page.models.length > CARDS_IN_HTML ? LATER_CSS : ""),
-              chartSlotCss(chartLayout(page.models, page.group.chart).geometry),
+              groupPlots.has(file) ? plotCss : chartSlotCss(chartLayout(page.models, page.group.chart).geometry),
               maxBuilds(page.models),
             ),
           );
         }
         const builds = maxBuilds(onBackpacks);
-        const sheet = (models: PublicCatalogue["listing"], chartCss: string, rules = "") =>
+        const sheet = (models: PublicCatalogue["listing"], chartCss: string, rules = "", inCards = false) =>
           listingStylesheet(
             text(listingSheet.source),
-            drawingScaleCss(scales) + listingGeometryCss(models, sets, scales) + rules,
+            drawingScaleCss(scales) + listingGeometryCss(models, sets, scales, inCards) + rules,
             chartCss,
             builds,
           );
@@ -580,21 +591,26 @@ export function staticSite(options: StaticSiteOptions): Plugin {
           combinedCss.set(UHMWPE_FILE, shared);
           listingCss = sheet([], chartRules([], []));
         } else listingCss = shared;
-        if (ownSheet)
+        if (ownSheet) {
+          const inCards = cardsHoldGeometry(onBackpacks.length);
           largeListCss = sheet(
-            onBackpacks,
-            chartRules(plot ? [] : onBackpacks, [[largeUhmwpe ? onUhmwpe : [], ".uc"]]) +
-              (plot ? readFileSync(resolve(options.root, "src/weight/plot.css"), "utf8") : ""),
+            // The UHMWPE list drops versions, so a bag may be drawn there at a size, and with letters, no backpack has.
+            inCards && largeUhmwpe ? [...onBackpacks, ...onUhmwpe] : onBackpacks,
+            chartRules(plot ? [] : onBackpacks, [[largeUhmwpe ? onUhmwpe : [], ".uc"]]) + (plot ? plotCss : ""),
             laterCss(onBackpacks.length),
+            inCards,
           );
+        }
       }
       const script = scriptFiles.get("weight-chart");
-      if (plot && script) {
-        for (const [fileName, source] of plot.files) this.emitFile({ type: "asset", fileName, source });
-        for (const { page } of pages)
-          if (page.kind === "backpacks" && !page.group && !page.uhmwpe && !page.fallback)
-            page.plot = { ...plot.frame, script: `/${script}` };
-      }
+      if (script)
+        for (const { file, page } of pages) {
+          if (page.kind !== "backpacks" || page.uhmwpe || page.fallback) continue;
+          const own = page.group ? groupPlots.get(file) : plot;
+          if (!own) continue;
+          for (const [fileName, source] of own.files) this.emitFile({ type: "asset", fileName, source });
+          page.plot = { ...own.frame, script: `/${script}` };
+        }
       const renderPage = render;
       const sections = pages.flatMap(({ page }) =>
         page.kind === "backpacks" && page.group && !page.fallback ? [TYPE_SECTIONS[page.group.types[0]]] : [],

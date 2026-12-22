@@ -159,8 +159,7 @@ test("the chart is on page 1 only, and its link from page 2 lands on it", once, 
   await page.getByRole("link", { name: "Chart on page 1", exact: true }).click();
   await expect(page).toHaveURL("/slings#map");
   await expect(page.locator("#map .chart")).toBeInViewport();
-  await expect(page.locator("#map .chart .dot").first()).toBeAttached();
-  await expect(page.locator("#vplot")).toHaveCount(0);
+  await expect(page.locator("#vplot [data-point]").first()).toBeAttached();
 });
 
 test("a failed script leaves working links to page 2 and the comparison", once, async ({ page }) => {

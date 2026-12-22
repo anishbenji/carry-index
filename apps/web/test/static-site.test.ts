@@ -54,8 +54,10 @@ import { BACKPACK_FALLBACK_FILE } from "../src/routes.ts";
 import { BOOT_SCRIPT_MAX_BYTES, bootScript, footerBootScript } from "../src/scripts/boot.ts";
 import { applyUnits } from "../src/scripts/controls-dom.ts";
 import { initListing } from "../src/scripts/listing-dom.ts";
-import { draw, records } from "../src/weight/draw.ts";
+import type { Shape } from "../src/weight/draw.ts";
+import { draw, light, night, records, SCALES } from "../src/weight/draw.ts";
 import { CATALOGUE } from "./fixtures.ts";
+import { readGeometry } from "./geometry-css.ts";
 import { nounUses, wordingReport } from "./noun-uses.ts";
 
 // Placing every name on a full chart is slow work, and these tests check where names land, not how fast. On a busy
@@ -368,29 +370,53 @@ const reviewedPhonePairs = [
   "evergoods-civic-half-zip-26l / rework-toshi-pack-25l-v2",
   "evergoods-mountain-panel-loader-22l / ula-cicada-22l",
 ];
-it.each([348, 1082])("reviews overlapping backpack marks and saved labels at %i drawing pixels", async (width) => {
-  const { backpacks } = sharedSheet(realCatalogue());
-  const { files, frame } = await weightAssets(backpacks);
+const reviewedSlingPairs = {
+  348: [
+    "aer-city-sling-3 / aer-day-sling-4",
+    "aer-street-sling / alpaka-flight-sling-2l",
+    "aer-street-sling / alpaka-momentum-sling",
+    "aer-street-sling / pioneer-carry-a4u-sling-2-0",
+    "alpaka-flight-sling-pro-2-5l / tomtoc-explorer-t21-s",
+  ],
+  1082: ["aer-day-sling-4-max / rework-toshi-sling-6l-v2", "aer-street-sling / pioneer-carry-a4u-sling-2-0"],
+};
+it.each([
+  ["backpacks", 348],
+  ["backpacks", 1082],
+  ["slings", 348],
+  ["slings", 1082],
+] as const)("reviews overlapping %s marks and saved labels at %i drawing pixels", async (list, width) => {
+  const catalogue = realCatalogue();
+  const listed =
+    list === "slings"
+      ? catalogue.models.filter((m) => ["sling", "crossbody"].includes(m.category) && m.builds.length > 0)
+      : sharedSheet(catalogue).backpacks;
+  const scale = SCALES[list];
+  const { files, frame } = await weightAssets(listed, list);
   const data: WeightChart = JSON.parse(files.get(frame.url.slice(1)) ?? "");
   const bags = records(data.models);
-  const result = await draw(bags, width, width === 348 ? 1000 : 1120, null, false, false, async () => {});
+  const height = width === 348 ? 1000 : 1120;
+  const result = await draw(bags, width, height, null, false, false, async () => {}, undefined, scale);
   expect(result.packed).toEqual(width === 348 ? data.phone : data.wide);
   const densities = bags.flatMap((b) => b.builds.map((d) => d.grams / d.litres));
   for (const imperial of [false, true]) {
     const drawing = imperial
-      ? await draw(bags, width, width === 348 ? 1000 : 1120, null, true, false, async () => {})
+      ? await draw(bags, width, height, null, true, false, async () => {}, undefined, scale)
       : result;
     const values = densities.map((k) => (imperial ? GRAMS_PER_POUND / k : k));
     const captions = [...JSON.stringify(drawing.shapes).matchAll(/"(\d+) (?:g\/L|L\/lb)"/g)].map((m) => Number(m[1]));
-    expect(captions).toHaveLength(12);
-    expect(captions.filter((v) => v < Math.min(...values))).toHaveLength(1);
-    expect(captions.filter((v) => v > Math.max(...values))).toHaveLength(1);
+    expect(captions).toHaveLength(list === "backpacks" ? 12 : imperial ? 7 : 6);
+    const [low, high] = [Math.min(...values), Math.max(...values)];
+    // One guide lies past each end. Only the slings' densest may instead pass through the densest mark, at 200 g/L.
+    const atEdge = (v: number) => list === "slings" && v === (imperial ? low : high);
+    expect(captions.filter((v) => atEdge(v) || (imperial ? v < low : v > high))).toHaveLength(1);
+    expect(captions.filter((v) => (imperial ? v > high : v < low))).toHaveLength(1);
   }
   if (width === 348) {
     // Caption placement is independent of names. Skip name layout for the width sweep.
     for (let w = 278; w <= 558; w++)
       for (const imperial of [false, true]) {
-        const { unplaced } = await draw(bags, w, 1000, null, imperial, false, async () => {}, []);
+        const { unplaced } = await draw(bags, w, 1000, null, imperial, false, async () => {}, [], scale);
         expect(unplaced, `${w}px ${imperial ? "imperial" : "metric"}`).toEqual([]);
       }
   }
@@ -419,12 +445,58 @@ it.each([348, 1082])("reviews overlapping backpack marks and saved labels at %i 
       )
         pairs.push(`${a.model} / ${b.model}`);
     }
-  expect(pairs.sort((a, b) => a.localeCompare(b))).toEqual(width === 348 ? reviewedPhonePairs : []);
+  const reviewed = list === "slings" ? reviewedSlingPairs[width] : width === 348 ? reviewedPhonePairs : [];
+  expect(pairs.sort((a, b) => a.localeCompare(b))).toEqual(reviewed);
   const active = new Set(bags.slice(0, 12).map((b) => b.slug));
-  const filtered = await draw(bags, width, width === 348 ? 1000 : 1120, active, false, false, async () => {});
+  const filtered = await draw(bags, width, height, active, false, false, async () => {}, undefined, scale);
   expect(filtered.screen.map((s) => s.dots)).toEqual(result.screen.map((s) => s.dots));
   for (const [i] of filtered.packed) expect(active.has(bags[i]?.slug ?? "")).toBe(true);
+  // Every fabric a filter can match is on the bag's marks, so no bag is left in another fabric's colour alone.
+  for (const { bag, dots } of result.screen)
+    expect(new Set(dots.flatMap((d) => d.fabrics)), bag.slug).toEqual(new Set(bag.builds.map((b) => b.fabricIdx)));
 });
+
+it.each([
+  ["a filled dot", 0, "fill"],
+  ["a square", 1, "fill"],
+  ["a ring", 2, "stroke"],
+] as const)(
+  "splits %s equally between fabrics at one volume and weight, in the same outline",
+  async (_, kind, paint) => {
+    for (const dark of [false, true]) {
+      const marks = async (...builds: [number, number][]) => {
+        const bags = records([
+          ["bag", "Bag", "Bag", kind, builds.map(([grams, fabric]) => [10, grams, fabric, "1 lb"])],
+          ["other", "Other", "Other", 0, [[20, 900, 4, "2 lb"]]],
+        ]);
+        const text = JSON.stringify((await draw(bags, 348, 1000, null, false, dark, async () => {})).shapes);
+        const all: Shape[] = [];
+        const walk = (shape: Shape) => {
+          all.push(shape);
+          if (Array.isArray(shape[2])) shape[2].forEach(walk);
+        };
+        (JSON.parse(text) as Shape[]).forEach(walk);
+        const group = all.find(([, attrs]) => attrs["data-m"] === "bag")?.[2] as Shape[];
+        return { all, dots: group.filter(([, attrs]) => attrs.class === "build-dot") };
+      };
+      const palette = dark ? night : light;
+      const plain = await marks([500, 0]);
+      expect(plain.dots.map(([, attrs]) => attrs[paint])).toEqual([palette[0]]);
+      const split = await marks([500, 0], [500, 1], [500, 1]);
+      expect(split.dots).toHaveLength(1);
+      const id = /^url\(#(.+)\)$/.exec(String(split.dots[0]?.[1][paint]))?.[1];
+      const stops = split.all.find(([tag, attrs]) => tag === "linearGradient" && attrs.id === id)?.[2] as Shape[];
+      expect(stops.map(([, attrs]) => [attrs.offset, attrs["stop-color"]])).toEqual([
+        [0, palette[0]],
+        [0.5, palette[0]],
+        [0.5, palette[1]],
+        [1, palette[1]],
+      ]);
+      const outline = ([tag, attrs]: Shape) => [tag, { ...attrs, [paint]: "" }];
+      expect(split.dots.map(outline)).toEqual(plain.dots.map(outline));
+    }
+  },
+);
 
 it("keeps full chart names on the published sling and UHMWPE listings", () => {
   const catalogue = realCatalogue();
@@ -2086,9 +2158,55 @@ describe("staticSite", () => {
       names: ["styles-listing.css"],
     };
     generate({ [sheet.fileName]: sheet, [listingSheet.fileName]: listingSheet });
-    const html = sources.get("backpacks.html") ?? "";
+    const pages = [...sources].filter(([file]) => /^backpacks(\/page\/\d+)?\.html$/.test(file)).map(([, html]) => html);
+    const html = pages.find((page) => page.includes('id="bag-db-weigh-lighter-hugger-30l"')) ?? "";
     const style = html.slice(html.indexOf("<style>") + 7, html.indexOf("</style>"));
-    expect(style).toContain('[data-model="db-weigh-lighter-hugger-30l"] .draw{');
-    expect(style).toMatch(/\[data-model="db-weigh-lighter-hugger-30l"\] \.draw\{[^}]*--bs:-0\.15%/);
+    const card = new new Window().DOMParser()
+      .parseFromString(html, "text/html")
+      .querySelector("#bag-db-weigh-lighter-hugger-30l .listing-draw");
+    expect(readGeometry(style, card?.getAttribute("data-geo") ?? "")["--bs"]).toBe(-0.15);
+  }, 30_000);
+
+  /** Builds the lists and checks each drawn card's height against its image's; the pages checked, and how each read it. */
+  async function cardHeights(options?: StartOptions): Promise<string[]> {
+    const { sources, generate } = await started(undefined, options);
+    const listingSheet = {
+      type: "asset" as const,
+      fileName: "assets/styles-listing-AbCdEfGh.css",
+      source: "p{margin:0}.card{margin:1px}.chart{margin:2px}",
+      names: ["styles-listing.css"],
+    };
+    generate({ [sheet.fileName]: sheet, [listingSheet.fileName]: listingSheet });
+    const seen = new Set<string>();
+    for (const [file, html] of sources) {
+      if (!/^(backpacks|slings|pouches)(\/uhmwpe)?(\/page\/\d+)?\.html$/.test(file)) continue;
+      const doc = new new Window().DOMParser().parseFromString(html, "text/html");
+      const css = [...doc.querySelectorAll("style")].map((el) => el.textContent).join("");
+      for (const card of doc.querySelectorAll(".card[data-model]")) {
+        if (!card.querySelector(".listing-draw img")) continue;
+        const geo = card.querySelector(".listing-draw")?.getAttribute("data-geo");
+        const height = geo
+          ? readGeometry(css, geo)["--ht"]
+          : Number(
+              css.match(
+                new RegExp(`\\[data-model="${card.getAttribute("data-model")}"\\] \\.draw\\{--ht:(\\d+)px`),
+              )?.[1],
+            );
+        const reference = card.querySelector(".view-side img") ?? card.querySelector(".view-front img");
+        expect(height, `${file}: ${card.id}`).toBe(Number(reference?.getAttribute("height")));
+        seen.add(`${file.replace(/(\/page\/\d+)?\.html$/, "")} ${geo ? "in cards" : "in rules"}`);
+      }
+    }
+    return [...seen];
+  }
+
+  it("gives every drawn listing card its geometry: a rule in its page's sheet, or data-geo and the rules that read it", async () => {
+    const seen = await cardHeights();
+    expect(new Set(seen.map((each) => each.replace(/^\S+ /, "")))).toEqual(new Set(["in cards", "in rules"]));
+  }, 30_000);
+
+  it("reads a version only the UHMWPE list draws at its height, when that list takes the backpacks' sheet", async () => {
+    const seen = await cardHeights({ exporter: `${app}test/restricted-height-export.ts` });
+    expect(seen).toEqual(expect.arrayContaining(["backpacks in cards", "backpacks/uhmwpe in cards"]));
   }, 30_000);
 });

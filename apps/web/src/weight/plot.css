@@ -9,6 +9,14 @@
 #vplot .plot-controls {
   min-height: calc(7.5em + 14px);
 }
+/* Clear filters can appear after the chart has loaded: its line is held open, so nothing below it moves. */
+#vplot .plot-controls button {
+  display: inline-block;
+  margin: 0 0 0 0.5em;
+}
+#vplot .plot-controls button[hidden] {
+  visibility: hidden;
+}
 #vplot select {
   margin-top: 0.75rem;
 }
@@ -19,6 +27,11 @@
 #vplot small span::before {
   content: "● ";
   color: var(--ink);
+}
+/* The still picture and its key are drawn in the light colours. The live chart sets the key's own dark ones. */
+#vplot img,
+#vplot:has(img) small span::before {
+  filter: var(--sf);
 }
 #vplot .chart-wrap {
   position: relative;

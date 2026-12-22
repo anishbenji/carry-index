@@ -22,7 +22,8 @@ export interface ScreenDot {
   x: number;
   y: number;
   r: number;
-  fabricIdx: number;
+  /** Each fabric with a build here, lightest first: builds at one spot share a mark. */
+  fabrics: number[];
 }
 
 export interface ScreenBag {
@@ -129,20 +130,20 @@ export function layoutScreenBags(
   }
   for (const sb of screenBags) {
     const b = sb.bag;
-    const seen = new Set<string>();
+    const seen = new Map<string, ScreenDot>();
     const dots: ScreenDot[] = [];
     for (const [j, pt] of b.builds.entries()) {
       const dx = pt.litres === b.minL ? sb.x : xOf(pt.litres);
       const dy = yOf(pt.grams);
       const key = `${Math.round(dx * 2)}:${Math.round(dy * 2)}`;
-      if (seen.has(key)) continue;
-      seen.add(key);
-      dots.push({
-        x: dx,
-        y: dy,
-        r: j === 0 ? (compact ? 4.9 : MAIN_R) : SUB_R,
-        fabricIdx: pt.fabricIdx,
-      });
+      const same = seen.get(key);
+      if (same) {
+        if (!same.fabrics.includes(pt.fabricIdx)) same.fabrics.push(pt.fabricIdx);
+        continue;
+      }
+      const dot = { x: dx, y: dy, r: j === 0 ? (compact ? 4.9 : MAIN_R) : SUB_R, fabrics: [pt.fabricIdx] };
+      seen.set(key, dot);
+      dots.push(dot);
     }
     sb.dots = dots;
   }
