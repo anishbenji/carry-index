@@ -464,6 +464,18 @@ function cleanAs(svg: string, profile: Profile, found?: { title: boolean }): str
   return cleaned;
 }
 
+const LINE = /<line x1="([^"]*)" y1="([^"]*)" x2="([^"]*)" y2="([^"]*)"/g;
+
+/**
+ * Writes each `<line>` as the same stroke in the shorter `<path>` form. One path per line: joining several into one
+ * saves more but changes how their edges blend.
+ */
+export const shortLines = (svg: string): string =>
+  svg.replace(LINE, (_, x1, y1, x2, y2) => {
+    const end = y1 === y2 ? `H${x2}` : x1 === x2 ? `V${y2}` : `L${x2} ${y2}`;
+    return `<path d="M${x1} ${y1}${end}"`;
+  });
+
 /**
  * A fabric-note figure (`content/materials/figures/`), made ready to ship as an `<img>`: cleaned as `cleanDrawing`
  * cleans a sketch, but read against the figures' allow-list (`FIGURE_ALLOWED`), so it holds no CSS (no `<style>` or
