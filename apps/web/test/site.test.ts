@@ -1239,7 +1239,7 @@ describe("assembleSite, the bag pages' sheet", () => {
     expect(site.served.get("bag")).toBe(sharedBagSheet);
   });
 
-  describe("the bag sheet's blocks for a wide bag and for a panel without photos", () => {
+  describe("the bag sheet's blocks for a wide bag and for photos", () => {
     const view = (name: string, width: number, height: number) => ({ src: `/drawings/${name}.svg`, width, height });
     const models = CATALOGUE.models.map((model, i) =>
       i === 0 ? { ...model, slug: "wide-sling" } : { ...model, slug: "narrow-pack", photos: [PHOTO] },
@@ -1292,7 +1292,7 @@ describe("assembleSite, the bag pages' sheet", () => {
       expect(site.served.get("bag")).toBe(photo);
     });
 
-    it("fail the build on a page that draws one its sheet does not keep for it", () => {
+    it("fail the build on a page whose sheet lacks the rules for what it draws", () => {
       for (const [cls, file, rules] of [
         ["wide-bag", "narrow-pack", "--wide-bag"],
         // gallery.css keeps the .solo rules outside any block, so a sheet without them fails on the first page.
