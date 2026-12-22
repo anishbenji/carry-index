@@ -99,7 +99,7 @@ variants:
       weight_with_cord_g: 425
     as_written:
       weight: 340G
-      dims: 44cm x 35cm x 17cm
+      dims: 44cm x 35cm x 17cm | 17.3” x 13.8” x 6.7”
       volume: 28L
       laptop: Tote mode fits a 16" MacBook, groceries, and essentials.(We recommend using a protective sleeve for laptops.)
     units:

@@ -26,7 +26,7 @@ In the owner's words: "The page has one switch, Metric / Imperial, and everythin
 | Pounds from a maker's ounces (27.4 oz) | 2 decimals, beside the maker's own figure | "27.4 oz (1.71 lb)" on the card; lb alone in tables |
 | Centimetres converted from inches | 1 decimal | whole centimetre |
 | Inches converted from centimetres | 1 decimal | 1 decimal |
-| A maker's own figure | as printed | as printed (Evergoods prints 48.2 × 29.2 × 20.3 cm) |
+| A maker's own figure | as printed | as printed (EVERGOODS prints 48.2 × 29.2 × 20.3 cm) |
 | L/lb | not stored | 1 decimal |
 | Difference between two builds, imperial | not stored | ounces to 1 decimal under 1 lb, otherwise pounds to 2 decimals |
 | Airline limits converted to imperial | not stored yet (see below) | inches and pounds to 1 decimal |
@@ -79,7 +79,7 @@ All 23 builds on file (18 listed, 5 kept for comparison) have a `units` block wi
 | Maker | Converted by us |
 |---|---|
 | Aer | grams for the two comparison builds (City Pack Pro 2 24L and Travel Pack 4 28L in nylon), whose pages give pounds only |
-| Ctactical, Evergoods, Matador, Tortuga | nothing |
+| Ctactical, EVERGOODS, Matador, Tortuga | nothing |
 | Db | pounds and inches for the standard Hugger 30L (a comparison build), whose page gives metric only |
 | ULA | centimetres for every build: ULA gives sizes in inches only |
 
