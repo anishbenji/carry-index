@@ -7,6 +7,7 @@ import { combinedListings, directoryTotal, filterModels, mainListings, TYPE_SECT
 import { bagLayout, DRAWING_BANDS, DRAWING_OVERRIDES, drawingScales } from "../src/drawing-scale.ts";
 import type { DrawingSet } from "../src/drawings.ts";
 import { bagAlignCss } from "../src/drawings.ts";
+import { formatCapacity } from "../src/format.ts";
 import { LANDING_DESCRIPTION } from "../src/landing.ts";
 import { cardsHoldGeometry } from "../src/listing-geometry.ts";
 import { makerLine } from "../src/listing-view.ts";
@@ -26,7 +27,7 @@ import {
   pageNumber,
   TYPE_GROUPS,
 } from "../src/routes.ts";
-import { listingRanks, modelsByLightest } from "../src/view.ts";
+import { listingRanks, listingStats, modelsByLightest } from "../src/view.ts";
 import { checkBackpacksPage } from "./backpack-size.ts";
 import { cspPolicy, hasExternalScripts, inlineHashes, sha256, withCsp } from "./csp.ts";
 import { CARDS_IN_HTML, fabricLists, isBackpack, laterFiles } from "./later-cards.ts";
@@ -230,11 +231,12 @@ export function sitePages(catalogue: PublicCatalogue, drawings: Readonly<Record<
       },
       ...canonicalFor(BACKPACKS_FILE),
     },
-    ...fabrics.map(
-      ({ fabric, file, models }): PageSpec => ({
+    ...fabrics.map(({ fabric, file, models }): PageSpec => {
+      const [low, high] = listingStats(models).capacity;
+      return {
         file,
         title: `${fabricTitle(fabric)} · ${SITE}`,
-        description: `${fabric.name} backpack weights, volumes, fabrics and drawings.`,
+        description: `${models.length} ${fabric.name} backpacks, from ${low} to ${formatCapacity(high)}, compared by weight, volume and price.`,
         page: {
           kind: "backpacks",
           fabric,
@@ -245,8 +247,8 @@ export function sitePages(catalogue: PublicCatalogue, drawings: Readonly<Record<
           drawingScales: scales,
           cardGeometry: true,
         },
-      }),
-    ),
+      };
+    }),
     {
       file: NOT_FOUND_FILE,
       title: `Page not found · ${SITE}`,

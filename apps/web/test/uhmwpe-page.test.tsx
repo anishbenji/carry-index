@@ -58,6 +58,25 @@ it("is the main page in search of the listings that match it, and of no other on
   });
 });
 
+it("introduces the page by the fabric's own versions, not the bag's others", () => {
+  const litres = (build: PublicBuild, capacityLitres: number) => ({ ...build, capacityLitres });
+  const models = [
+    bag("wide", litres(version("ultra", "uhmwpe", 700), 16), litres(version("nylon", "nylon", 600), 45)),
+    bag("small", litres(version("small-ultra", "uhmwpe", 900), 36)),
+  ];
+  const spec = sitePages({ ...CATALOGUE, models }).find(({ file }) => file === "backpacks/uhmwpe.html");
+  expect(spec?.description?.replace(/\s/g, " ")).toBe(
+    "2 UHMWPE backpacks, from 16 to 36 L, compared by weight, volume and price.",
+  );
+  if (spec?.page.kind !== "backpacks") throw new Error("no UHMWPE page");
+  const { page } = spec;
+  const dispose = render(() => <BackpacksPage {...page} />, document.body);
+  const intro = document.querySelector(".bhero .thin");
+  expect(intro?.textContent).toBe("EDC and travel backpacks, showing UHMWPE versions only. See all backpacks.");
+  expect(intro?.querySelector("a")?.getAttribute("href")).toBe("/backpacks");
+  dispose();
+});
+
 it("keeps catalogue fit indices after fabric selection and weight ordering", () => {
   const models =
     fabricLists([

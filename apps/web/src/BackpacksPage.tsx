@@ -199,7 +199,7 @@ export function BackpacksPage(props: {
                 </>
               }
             >
-              EDC and travel backpacks in UHMWPE fabrics, compared by published weight, volume and fabric. See{" "}
+              EDC and travel backpacks, showing {props.fabric?.name} versions only. See{" "}
               <a href={BACKPACKS_PATH}>all backpacks</a>.
             </Show>
           )}
