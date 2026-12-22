@@ -216,7 +216,6 @@ export async function draw(
     // Keep the guide visible even on screens narrower than the supported layouts.
     return { ax: R - 3, ay: clamp(y + 14, T + 14, B - 4) };
   }
-  const rays: string[] = [];
   for (const [index, k] of slopes.entries()) {
     const x = Math.min(R, X((low + dy) / k)),
       y = Math.max(T, Y((x0 + dx) * k));
@@ -224,9 +223,6 @@ export async function draw(
     const at = caption(x, y, k);
     if (!at) continue;
     const { ax, ay } = at;
-    rays.push(
-      `M${Math.max(L, X(low / k)).toFixed(1)} ${Math.min(B, Y(x0 * k)).toFixed(1)}L${x.toFixed(1)} ${y.toFixed(1)}`,
-    );
     guides.push([
       "path",
       {
@@ -354,5 +350,8 @@ export async function draw(
       ],
     ],
   ];
-  return { shapes, screen, packed, plot, unplaced, rays: rays.join("") };
+  const range = (from: number, length: number, digits = 0) =>
+    `${from.toFixed(digits)} to ${(from + length).toFixed(digits)}`;
+  const seen = `Bags in view: ${screen.filter((s) => s.active).length}, ${range(x0, dx)} L, ${range(low / u, dy / u, +imperial)} ${imperial ? "lb" : "g"}`;
+  return { shapes, screen, packed, plot, unplaced, seen };
 }

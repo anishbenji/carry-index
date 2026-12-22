@@ -11,24 +11,29 @@ const PAUSE = 110;
 /** A place in the drawing, as shares of the plot from its left and top. */
 type Point = readonly [x: number, y: number];
 
-/** The zoom buttons, gestures and keys of the drawing in `svg`. `draw(true)` draws a frame of a movement. */
+/**
+ * The zoom buttons, gestures and keys of the drawing in `svg`. `draw(true)` draws a frame of a movement. `draw()` places
+ * the names again and resolves to what is in view, or to nothing where a later drawing overtook it.
+ */
 export function zoomable(
   svg: SVGSVGElement,
   bar: HTMLElement,
   said: HTMLElement,
   { x0, dx, low, dy }: ReturnType<typeof extent>,
-  draw: (moving?: true) => Promise<void>,
+  draw: (moving?: true) => Promise<string | undefined>,
 ) {
   const view: View = { x: 0, y: 0, kx: 1, ky: 1 };
-  const fingers = new Map<number, PointerEvent>();
   let frame = 0,
     timer = 0,
+    grab: PointerEvent | undefined,
     dragged = false;
   const on = () => view.kx * view.ky > 1;
-  const litres = (share: number) => Number((x0 + share * dx).toFixed(1));
 
-  const look = (kx: number, ky: number, x: number, y: number, wait = 0) => {
-    Object.assign(view, { kx, ky, x: clamp(x, 0, 1 - 1 / kx), y: clamp(y, 0, 1 - 1 / ky) });
+  const look = (kx: number, ky: number, left: number, top: number) => {
+    const x = clamp(left, 0, 1 - 1 / kx),
+      y = clamp(top, 0, 1 - 1 / ky);
+    Object.assign(view, { kx, ky, x, y });
+    svg.ariaBusy = "true";
     cancelAnimationFrame(frame);
     clearTimeout(timer);
     frame = requestAnimationFrame(() => {
@@ -36,16 +41,16 @@ export function zoomable(
       // After `draw` has read the chart's size, so the browser restyles once for both.
       sync();
       timer = window.setTimeout(async () => {
-        await draw();
-        said.textContent = `Bags in view: ${svg.querySelectorAll("[data-point]:not([data-dim])").length}, from ${litres(view.x)} to ${litres(view.x + 1 / view.kx)} L`;
-      }, wait);
+        const seen = await draw();
+        if (seen) said.textContent = seen;
+      }, PAUSE);
     });
   };
   /** Zooms by `by` and brings what is at `from` to `to`. */
-  const move = (by: number, from: Point, to = from, wait?: number) => {
+  const move = (by: number, from: Point, to = from) => {
     const kx = clamp(view.kx * by, 1, MAX),
       ky = clamp(view.ky * by, 1, MAX);
-    look(kx, ky, view.x + from[0] / view.kx - to[0] / kx, view.y + from[1] / view.ky - to[1] / ky, wait);
+    look(kx, ky, view.x + from[0] / view.kx - to[0] / kx, view.y + from[1] / view.ky - to[1] / ky);
   };
   /** A place on the screen, inside the margins `draw` leaves for the axes. */
   const point = (x: number, y: number): Point => {
@@ -72,78 +77,99 @@ export function zoomable(
     look(kx, ky, x - 0.5 / kx, 1 - y - 0.5 / ky);
   };
 
-  const button = (text: string, label: string, by: number) => {
-    const b = add(bar, "button", text);
+  /** The buttons by the key that presses each. */
+  const keys: Record<string, HTMLButtonElement> = {};
+  const button = (to: HTMLElement, key: string, text: string, label: string, act: () => void) => {
+    const b = add(to, "button", text);
     b.ariaLabel = label;
-    b.onclick = () => step(by);
+    b.onclick = () => b.ariaDisabled !== "true" && act();
+    keys[key] = b;
     return b;
   };
-  const out = button("−", "Zoom out", 1 / STEP);
-  button("+", "Zoom in", STEP);
-  const reset = button("Reset", "Reset zoom", 0);
+  const out = button(bar, "-", "−", "Zoom out", () => step(1 / STEP)),
+    more = button(bar, "+", "+", "Zoom in", () => step(STEP)),
+    reset = button(bar, "0", "Reset", "Reset zoom", () => step(0)),
+    pan = add(bar, "div");
+  keys["="] = more;
+  for (const [name, text, x, y] of [
+    ["Left", "←", 1, 0],
+    ["Up", "↑", 0, 1],
+    ["Down", "↓", 0, -1],
+    ["Right", "→", -1, 0],
+  ] as const)
+    button(pan, `Arrow${name}`, text, `Move ${name.toLowerCase()}`, () => move(1, [0, 0], [x / 5, y / 5]));
   const sync = () => {
-    // One finger scrolls the page past the whole chart, and moves a zoomed one. Two always reach the script.
-    svg.style.touchAction = on() ? "none" : "pan-x pan-y";
     out.ariaDisabled = reset.ariaDisabled = String(!on());
+    more.ariaDisabled = String(view.kx * view.ky >= MAX * MAX);
+    if (!on() && pan.contains(document.activeElement)) reset.focus();
+    pan.hidden = !on();
   };
   sync();
 
-  svg.tabIndex = 0;
+  // Not a tab stop: the buttons do all that its keys do. A click on the chart still lets the keys move it.
+  svg.tabIndex = -1;
   svg.onkeydown = bar.onkeydown = (e) => {
-    if (e.ctrlKey || e.metaKey || e.altKey) return;
-    const by = { "+": STEP, "=": STEP, "-": 1 / STEP, "0": 0 }[e.key],
-      side = ["ArrowRight", "ArrowDown", "ArrowLeft", "ArrowUp"].indexOf(e.key);
-    if (by !== undefined) step(by);
-    else if (side >= 0 && on()) {
-      e.preventDefault();
-      const by = side < 2 ? -0.1 : 0.1;
-      move(1, [0, 0], side % 2 ? [0, by] : [by, 0], PAUSE);
-    }
+    const b = keys[e.key];
+    if (!b || e.ctrlKey || e.metaKey || e.altKey || (b.parentNode === pan && !on())) return;
+    e.preventDefault();
+    b.click();
   };
   svg.onwheel = (e) => {
     if (!e.ctrlKey && !e.metaKey) return;
     e.preventDefault();
-    move(Math.exp(clamp(e.deltaY * -0.01, -0.4, 0.4)), point(e.clientX, e.clientY), undefined, PAUSE);
+    move(Math.exp(clamp(e.deltaY * -0.01, -0.4, 0.4)), point(e.clientX, e.clientY));
   };
 
-  /** The middle of the fingers, and how far apart they are. */
-  const grip = () => {
-    const [a, b = a] = [...fingers.values()] as [PointerEvent, PointerEvent?];
-    return [
-      point((a.clientX + b.clientX) / 2, (a.clientY + b.clientY) / 2),
-      Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY) || 1,
-    ] as const;
-  };
   svg.onpointerdown = (e) => {
-    if (e.button) return;
-    if (!fingers.size) dragged = false;
-    fingers.set(e.pointerId, e);
+    dragged = false;
+    if (e.pointerType !== "touch" && !e.button) grab = e;
   };
   svg.addEventListener("pointermove", (e) => {
-    const was = fingers.get(e.pointerId);
+    if (e.pointerId !== grab?.pointerId) return;
     // A mouse released outside the chart sends no pointerup here.
-    if (!e.buttons) fingers.clear();
-    if (!was || !e.buttons) return;
-    if (fingers.size < 2 && !(on() && (dragged || Math.hypot(e.clientX - was.clientX, e.clientY - was.clientY) > 4)))
-      return;
-    dragged = true;
-    // Redrawing removes the mark a finger landed on, so the drawing itself follows the fingers.
-    for (const id of fingers.keys()) svg.setPointerCapture(id);
-    const [from, apart] = grip();
-    fingers.set(e.pointerId, e);
-    const [to, now] = grip();
-    move(now / apart, from, to, PAUSE);
+    if (!e.buttons) grab = undefined;
+    else if (on() && (dragged || Math.hypot(e.clientX - grab.clientX, e.clientY - grab.clientY) > 4)) {
+      dragged = true;
+      svg.setPointerCapture(e.pointerId);
+      move(1, point(grab.clientX, grab.clientY), point(e.clientX, e.clientY));
+      grab = e;
+    }
   });
-  svg.onpointerup = svg.onpointercancel = (e) => fingers.delete(e.pointerId);
-  // Without this Safari can scroll the page during a pinch.
+
+  // One finger always scrolls the page, zoomed or not. Two move and pinch the chart.
+  svg.style.touchAction = "pan-x pan-y";
+  /** The middle of two fingers, and how far apart they are. */
+  const grip = ({ touches: [a, b] }: TouchEvent) =>
+    a &&
+    b &&
+    ([
+      point((a.clientX + b.clientX) / 2, (a.clientY + b.clientY) / 2),
+      Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY) || 1,
+    ] as const);
+  let held: ReturnType<typeof grip>;
+  const pinch = (e: TouchEvent) => {
+    const now = grip(e);
+    if (!now || !held) return;
+    e.preventDefault();
+    move(now[1] / held[1], held[0], now[0]);
+    held = now;
+  };
   svg.ontouchstart = (e) => {
-    if (e.touches.length > 1) e.preventDefault();
+    // Too late to stop once the first finger is scrolling the page.
+    held = e.cancelable ? grip(e) : undefined;
+    if (!held) return;
+    e.preventDefault();
+    // A redraw removes the mark under a finger, whose later touches then reach that mark alone.
+    for (const { target } of e.touches) (target as SVGElement).ontouchmove = pinch;
   };
 
   return {
     view,
     on,
+    pan,
     show,
+    /** Whether a tap is in the plot, not on the axes, where marks a zoom has pushed out of view still lie. */
+    inside: (e: MouseEvent) => point(e.clientX, e.clientY).every((n) => n >= 0 && n <= 1),
     at: (by: number, x: number, y: number) => move(by, point(x, y)),
     /** Whether the last press moved the chart, so its click picks nothing. */
     dragged: () => dragged,

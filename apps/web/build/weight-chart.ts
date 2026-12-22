@@ -15,6 +15,18 @@ function serialize([tag, attrs, children]: Shape): string {
     .map(([k, v]) => ` ${k}="${v}"`)
     .join("")}>${content}</${tag}>`;
 }
+/** The guides' lines inside the plot, for the copy a page in forced colours draws over the still picture. */
+function rays(shapes: readonly Shape[], { left, bottom }: { left: number; bottom: number }): string {
+  return shapes
+    .flatMap(([, , children]) => (typeof children === "object" ? children : []))
+    .filter(([, { class: name }]) => name === "ray")
+    .map(([, { d }]) => {
+      const [x = 0, y = 0, right = 0, top = 0] = String(d).slice(1).split(/[ L]/).map(Number);
+      const from = Math.max(0, (left - x) / (right - x), (y - bottom) / (y - top));
+      return `M${[x + from * (right - x), y - from * (y - top)].map((n) => n.toFixed(1)).join(" ")}L${right.toFixed(1)} ${top.toFixed(1)}`;
+    })
+    .join("");
+}
 export async function weightAssets(source: readonly PublicModel[], scale: ScaleName = "backpacks") {
   const models: WeightChart["models"] = source.map((m) => [
     m.slug,
@@ -39,7 +51,7 @@ export async function weightAssets(source: readonly PublicModel[], scale: ScaleN
     return { url: `/${file}`, integrity: `sha256-${hash.toString("base64")}` };
   }
   async function picture(width: number, height: number) {
-    const { shapes, packed, rays } = await draw(
+    const { shapes, packed, plot } = await draw(
       bags,
       width,
       height,
@@ -51,7 +63,7 @@ export async function weightAssets(source: readonly PublicModel[], scale: ScaleN
       SCALES[scale],
     );
     const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" font-family="Arial,sans-serif" font-size="12" font-weight="bold" color="#182739"><rect width="100%" height="100%" fill="#fafbfa"/><style>text{paint-order:stroke;stroke:#fafbfa;stroke-width:3.5px;stroke-linejoin:round}</style>${shapes.map(serialize).join("")}</svg>`;
-    return { url: asset("weight-still", "svg", svg).url, packed, rays };
+    return { url: asset("weight-still", "svg", svg).url, packed, rays: rays(shapes, plot) };
   }
   const phone = await picture(348, 1000),
     wide = await picture(1082, 1120);

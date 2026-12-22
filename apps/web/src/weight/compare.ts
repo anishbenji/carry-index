@@ -22,7 +22,7 @@ export function comparison(list: HTMLElement, pick: HTMLElement, about: (bag: nu
       button.onclick = () => {
         toggle(bag);
         // The pressed button is gone, so focus goes to the next one, or back to the picker after the last.
-        (list.querySelector("button") ?? pick).focus({ preventScroll: true });
+        (list.querySelector("button") ?? pick).focus();
       };
     }
   };

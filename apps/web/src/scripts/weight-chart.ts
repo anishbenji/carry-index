@@ -54,9 +54,8 @@ async function load(root: Plot) {
     clear = add(ui, "button", "Clear filters");
   add(ui, "br");
   const pick = add(ui, "select"),
-    panel = add(ui, "div"),
-    held = add(panel, "div", "", "held"),
-    out = add(panel, "output"),
+    held = add(ui, "div", "", "held"),
+    out = add(ui, "output"),
     tip = add(ui, "strong"),
     said = add(ui, "span", "", "sr-only"),
     bar = add(ui, "div", "", "plot-zoom");
@@ -82,7 +81,7 @@ async function load(root: Plot) {
     if (!anchor?.isConnected) return;
     const r = anchor.getBoundingClientRect(),
       s = svg.getBoundingClientRect();
-    const bottom = Math.min(s.bottom - 35, innerWidth <= 760 ? panel.getBoundingClientRect().top : innerHeight);
+    const bottom = Math.min(s.bottom - 35, innerWidth <= 760 ? out.getBoundingClientRect().top : innerHeight);
     const top = Math.max(s.top + 25, 0),
       x = r.x + r.width / 2;
     if (
@@ -116,7 +115,7 @@ async function load(root: Plot) {
     hover = i;
     const id = i < 0 ? chosen : i;
     for (const g of svg.querySelectorAll(".hot")) g.classList.remove("hot");
-    svg.classList.remove("active");
+    svg.classList.toggle("active", picks.size > 0);
     anchor = null;
     for (const j of new Set([...picks, id])) {
       const g = svg.querySelector(`[data-point="${j}"]`);
@@ -127,19 +126,22 @@ async function load(root: Plot) {
       if (j === id && !g.querySelector("text")) anchor = g.lastElementChild;
     }
     tip.textContent = bags[id]?.shortName ?? "";
-    panel.classList.toggle("pinned", id >= 0 || picks.size > 0);
+    out.classList.toggle("pinned", id >= 0);
     const text =
       about(id) ||
       (picks.size ? "" : "Choose a bag to see its fabrics and weights. Tap again to cycle through nearby bags.");
     // New text here makes the browser restyle the whole page, even when it says the same.
     if (out.textContent !== text) out.textContent = text;
     compare.ariaDisabled = String(chosen < 0);
+    compare.textContent = picks.has(chosen) ? "Remove" : "Compare";
     fit.ariaDisabled = String(!these().length);
     position();
   };
   const select = (i: number) => {
     chosen = i;
     pick.value = String(i);
+    // A compared bag the filters leave out is on the chart but not in the picker.
+    if (pick.selectedIndex < 0) pick.value = "-1";
     highlight(-1);
   };
   const find = (i: number) => {
@@ -181,7 +183,7 @@ async function load(root: Plot) {
       active,
       imperial(),
       dark,
-      () => new Promise((resolve) => setTimeout(resolve, 0)),
+      () => new Promise((resolve) => setTimeout(() => n === serial && resolve())),
       moving ? labels : key ? cache.get(key) : undefined,
       scale,
       zoom.view,
@@ -194,7 +196,10 @@ async function load(root: Plot) {
     if (key && !moving) cache.set(key, labels);
     svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
     svg.replaceChildren(...result.shapes.map(makeShape));
-    if (moving) return highlight(hover);
+    if (moving) {
+      highlight(hover);
+      return;
+    }
     // Optional Archivo can leave a wider system face on the first visit. Fit only
     // overflowing runs to their reserved width, reading all metrics before writing.
     const widths = [...svg.querySelectorAll("text")].map((label) => {
@@ -212,10 +217,13 @@ async function load(root: Plot) {
       e.style.setProperty("--ink", (dark ? night : light)[i] ?? "");
     });
     highlight(hover);
+    svg.ariaBusy = "false";
+    return result.seen;
   };
   const zoom = zoomable(svg, bar, said, extent(bags, scale), render);
   const fit = add(bar, "button", "Zoom to these"),
     compare = add(bar, "button", "Compare");
+  bar.append(zoom.pan);
   /** The bags "Zoom to these" shows: the compared ones, or what the filters leave, or the chosen one. */
   const these = () =>
     picks.size
@@ -257,7 +265,7 @@ async function load(root: Plot) {
     const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(svg.getScreenCTM()?.inverse());
     // Prefer a dot's centre over a range behind it, regardless of SVG paint order.
     const near = screen
-      .filter((s) => s.active)
+      .filter((s) => s.active && zoom.inside(e))
       .map((s) => ({
         id: s.bag.idx,
         d: Math.min(
@@ -280,7 +288,7 @@ async function load(root: Plot) {
   root.refresh();
   window.addEventListener("scroll", position, true);
   new IntersectionObserver(([entry]) => {
-    panel.classList.toggle("away", !entry?.isIntersecting);
+    out.classList.toggle("away", !entry?.isIntersecting);
   }).observe(root);
   const redraw = () => void render();
   new ResizeObserver(redraw).observe(svg);

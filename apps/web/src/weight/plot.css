@@ -29,7 +29,7 @@
   margin: 0;
   text-align: left;
 }
-/* On screen for the chart's whole height: a zoomed chart keeps a finger's drag to itself, so Reset has to stay in reach. */
+/* On screen for the chart's whole height, as the chart is taller than most windows. */
 #vplot .plot-zoom {
   position: sticky;
   top: 0;
@@ -43,6 +43,10 @@
 #vplot .plot-zoom button {
   min-width: 36px;
   font-size: 0.85rem;
+}
+#vplot .plot-zoom div:not([hidden]) {
+  display: flex;
+  gap: 4px;
 }
 #vplot [aria-disabled="true"] {
   opacity: 0.45;
@@ -159,10 +163,8 @@
   #vplot:has(.pinned:not(.away)) select {
     margin-bottom: calc(3em + 5px);
   }
-  #vplot .pinned:not(.away) output {
+  #vplot output.pinned:not(.away) {
     height: auto;
-  }
-  #vplot .pinned:not(.away) {
     position: fixed;
     bottom: 0;
     left: 0;
@@ -173,6 +175,17 @@
     z-index: 10;
     padding: 8px;
     border-top: 1px solid;
+  }
+  /* The pinned bag's details never cover what the keyboard moves to. */
+  html {
+    scroll-padding-bottom: 25vh;
+  }
+  /* Over the chart, so it stays where it is when they come. */
+  #vplot .plot-zoom div {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    background: var(--s);
   }
 }
 #vplot small span:nth-child(1) {
