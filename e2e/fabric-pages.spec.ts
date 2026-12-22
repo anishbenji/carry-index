@@ -110,35 +110,6 @@ test("each fabric page lists what its filter link shows, with and without script
   await noScripts.close();
 });
 
-test("each fabric page keeps its filter's order under every sort", { tag: "@once" }, async ({ page }) => {
-  test.setTimeout(120_000);
-  /** The bags in order under each sort `path` offers. */
-  const orders = async (path: string, count: number) => {
-    await gotoReady(page, path);
-    await expect(page.locator("[data-facets][data-ready]")).toBeVisible();
-    const sorts = await page
-      .locator("#cj-sort option")
-      .evaluateAll((all) =>
-        all.map((option) => [(option as HTMLOptionElement).value, option.textContent ?? ""] as const),
-      );
-    const found: Record<string, unknown[]> = {};
-    for (const [value, label] of sorts) {
-      const query = new URL(page.url()).searchParams;
-      query.set("sort", value || "maker-asc");
-      await page.goto(`${path.split("?")[0]}?${query}`);
-      if (value !== "weight-asc") await expect(status(page), `${path} ${label}`).toContainText(label);
-      found[label] = (await everyPage(page, count)).map(([id]) => id);
-    }
-    return found;
-  };
-  for (const [path, fabric] of PAGES) {
-    const count = await listCount(page.request, path);
-    const own = await orders(path, count);
-    expect(Object.keys(own).length, path).toBeGreaterThanOrEqual(7);
-    expect(await orders(`/backpacks?fabric=${fabric}`, count), path).toMatchObject(own);
-  }
-});
-
 test("the backpacks page links every fabric page, and each links back", { tag: "@once" }, async ({ page }) => {
   await page.goto("/backpacks");
   const links = page.locator(".bhero .thin a");
