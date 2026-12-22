@@ -172,6 +172,11 @@ variants:
     source: https://evergoods.us/products/civic-travel-bag-ultra
     permission: none
   checks:
+  - date: '2026-12-22'
+    source: evergoods-civic-travel-bag-ultra
+    basis: page
+    method: Maker product page, price read
+    fields: [price]
   - date: '2026-11-13'
     source: evergoods-civic-travel-bag-ultra
     basis: page
@@ -315,6 +320,11 @@ variants:
     max_in: 16
     type: padded, suspended pocket
   checks:
+  - date: '2026-12-22'
+    source: evergoods-civic-travel-bag-26l
+    basis: page
+    method: Maker product page, price read
+    fields: [price]
   - date: '2026-12-19'
     source: evergoods-civic-travel-bag-26l
     basis: page

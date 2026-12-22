@@ -296,6 +296,11 @@ variants:
     source: https://www.tortugabackpacks.com/products/superlite-backpack
     permission: none
   checks:
+  - date: '2026-12-22'
+    source: tortuga-superlite-backpack
+    basis: page
+    method: Maker product page, price read
+    fields: [price]
   - date: '2026-11-13'
     source: tortuga-superlite-backpack
     basis: page
