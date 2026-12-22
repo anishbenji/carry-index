@@ -447,6 +447,13 @@ test("on a phone a pinch counts only fingers on the chart, picks no bag, and end
     await touch("touchEnd");
     await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(top + 80);
     expect(await axes(svg)).toEqual(zoomed);
+    // The page glides on after the finger lifts, and a tap on a gliding page can stop it instead of pressing.
+    const moving = () =>
+      page.evaluate(() => {
+        const from = scrollY;
+        return new Promise((done) => setTimeout(() => done(scrollY - from), 100));
+      });
+    await expect.poll(moving).toBe(0);
     await reset.tap();
     await expect.poll(() => axes(svg)).toEqual(whole);
   });
