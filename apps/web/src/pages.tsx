@@ -52,6 +52,7 @@ import { BAGS_PATH, bagPath, HOME_PATH, UHMWPE_PATH, versionId } from "./routes.
 import { SkipTarget } from "./SkipTarget.tsx";
 import { compareSortValues } from "./scripts/sort-filter.ts";
 import { formatPounds } from "./scripts/units.ts";
+import type { VerifiedAsset } from "./scripts/verified-asset.ts";
 import type { BagRank } from "./view.ts";
 import { modelSummary, poundsOf, valuesOf, versionName } from "./view.ts";
 
@@ -126,6 +127,7 @@ export function SiteLayout(props: {
   /** Whether the site has a journal post. */
   journal?: boolean;
   sections?: readonly TypeSection[];
+  fit?: VerifiedAsset | undefined;
   /** "page": the page places its own `SkipTarget` (after its own repeated navigation); else it opens <main>. */
   skipTarget?: "start" | "page";
   children: JSX.Element;
@@ -152,7 +154,7 @@ export function SiteLayout(props: {
           </nav>
           <PrefsControls units={props.units === true} />
         </header>
-        <main class={props.home ? "home" : undefined}>
+        <main class={props.home ? "home" : undefined} data-summary={props.fit?.url} data-sri={props.fit?.integrity}>
           <Show when={props.skipTarget !== "page"}>
             <SkipTarget />
           </Show>
