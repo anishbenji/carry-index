@@ -162,10 +162,12 @@ for (const [path, width] of LISTS.flatMap((path) => [390, 1280].map((width) => [
   });
   test(`every density guide has a caption beyond the full range in both units on ${path} at ${width}`, async ({
     page,
+    request,
   }) => {
     await page.setViewportSize({ width, height: 844 });
     await gotoReady(page, `${path}#map`);
     const svg = page.locator("#vplot svg.chart");
+    const total = await listCount(request, path);
     for (const unit of ["g/L", "L/lb"] as const) {
       const rates = guides(path, unit);
       if (unit === "L/lb") await page.locator('[data-units-set="imperial"]').click();
@@ -174,6 +176,7 @@ for (const [path, width] of LISTS.flatMap((path) => [390, 1280].map((width) => [
       await expect(rays).toHaveCount(rates.length);
       const colours = await rays.evaluateAll((lines) => lines.map((line) => getComputedStyle(line).stroke));
       expect(new Set(colours).size).toBe(rates.length);
+      await expect(svg.locator("[data-point]")).toHaveCount(total);
       if (path === "/backpacks")
         // Counts the bags without a name, so a new bag that has one changes nothing here. Picking or tapping one shows it.
         await expect(svg.locator("[data-point]:not(:has(text))")).toHaveCount(width === 390 ? 18 : 2);
