@@ -1085,8 +1085,8 @@ history entry; the new page clears the mark, moves the focus to the chart's head
 **Combined lists with more than 20 bags** ([ADR-0060 amendment](adr/amendments/0060-numbered-pages.md)). `/slings` and
 `/pouches` stay on one page up to 20 bags. From the 21st they use the numbered pages above: 20 full cards a page at
 `/slings/page/N`, the chart on the first page, and the whole table at `/slings/compare`. The Type filter, the other filters and the sort work over every page, and the old `#type=` and `#bag-` addresses
-open the page they name. The deploy gate's allow-list and `BACKPACK_FALLBACK_FILE` in `src/routes.ts` name each list, so a
-new group needs an entry in both. These lists load `large-combined.ts`, the numbered script with Type kept
+open the page they name. `BACKPACK_FALLBACK_FILE` in `packages/deploy/src/fabric-pages.ts` names each list for the deploy
+gate and the routes, so a new group needs an entry there. These lists load `large-combined.ts`, the numbered script with Type kept
 (`combined-on.ts`). `bun run size` holds it and `listing-controls.ts` to 14,000 B together. When
 a list first crosses 20, add its new addresses to `data/published-addresses.json`; if it shrinks, the build sends each page
 to the list and the comparison to `#table` with a 302. To see one, run

@@ -7,8 +7,8 @@
 ## Decision
 
 1. **One table, `FABRIC_PAGES` in `packages/deploy/src/fabric-pages.ts`, lists the fabrics with a backpack page.** The
-   gate, routes, sitemap, preview check and Lighthouse list read it. Where two lists hold the same bags and versions, the
-   first fabric in the table is the main address in search. Adding a fabric needs the owner's OK.
+   gate, routes, sitemap, preview check and Lighthouse list read it. Where `/bags` or `/backpacks` holds the same bags and
+   versions as a fabric page, the fabric page is the main address in search. Adding a fabric needs the owner's OK.
 2. **`/backpacks` and the fabric pages follow [ADR-0060's numbered pages](0060-numbered-pages.md):** 20 full cards a page, `/page/N` and
    `/compare` from the 21st bag, their redirects when a list shrinks, and their treatment in search. Filtered lists split
    from the 21st match too. This replaces the single page of 21 to 30 bags.

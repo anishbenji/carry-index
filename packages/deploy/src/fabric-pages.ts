@@ -1,7 +1,6 @@
 /**
  * The fabrics with a backpack page of their own (ADR-0056). The gate, the routes, the sitemap, the preview check and the
- * Lighthouse list read this table, first row first where two lists hold the same bags. It sits here because the gate
- * cannot depend on the web app.
+ * Lighthouse list read this table. It sits here because the gate cannot depend on the web app.
  */
 export const FABRIC_PAGES = [{ id: "uhmwpe", name: "UHMWPE" }] as const satisfies readonly {
   id: string;
