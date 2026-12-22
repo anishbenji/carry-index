@@ -555,7 +555,9 @@ function ComparisonTable(props: {
             <span class="version-count"> {s.count} versions</span>
           </Show>
         </th>
-        <td>{keys.fabricSort}</td>
+        <td>
+          <Unbroken text={keys.fabricSort} />
+        </td>
         <td class="num" {...(compact ? {} : sortRange(keys.capacity))}>
           {compact ? capText : <VolumeSpread range={keys.capacity} />}
         </td>
@@ -714,6 +716,11 @@ function UhmwpeIntro() {
 }
 
 /** A fabric page's own fabric section (`#fabric`): the whole of it, except on UHMWPE's page, where the grade cards follow. */
+/** Text with "X-Pac" kept on one line: a browser may break a line at its hyphen. */
+export const Unbroken = (props: { text: string }) => (
+  <For each={props.text.split(/(X-Pac)/)}>{(part) => (part === "X-Pac" ? <span class="nb">{part}</span> : part)}</For>
+);
+
 export function FabricIntro(props: { fabric: FabricPage }) {
   const { id, name } = props.fabric;
   if (id === "uhmwpe") return <UhmwpeIntro />;
@@ -724,8 +731,11 @@ export function FabricIntro(props: { fabric: FabricPage }) {
         {formatFabric(id)}
       </h2>
       <p class="lede">
-        {FABRIC_TEXTS[id]} See <a href={fabricPath(id)}>{name} construction and care</a> and{" "}
-        <a href={COMPARE_FABRICS_PATH}>compare backpack fabrics</a>.
+        <Unbroken text={FABRIC_TEXTS[id]} /> See{" "}
+        <a href={fabricPath(id)}>
+          <Unbroken text={`${name} construction and care`} />
+        </a>{" "}
+        and <a href={COMPARE_FABRICS_PATH}>compare backpack fabrics</a>.
       </p>
     </>
   );

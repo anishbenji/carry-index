@@ -177,9 +177,9 @@ describe("the two boot snippets", () => {
       listingScriptSrc: listingSrc,
     };
     const site = assembleSite({ testWithoutBagSheet: true, ...options, listingScript: listing });
-    for (const [file, html] of site.files) {
-      if (file.endsWith(".html")) expect(snippetOf(html) === listing, file).toBe(file === "backpacks/uhmwpe.html");
-    }
+    const withListing = [...site.files].filter(([file, html]) => file.endsWith(".html") && snippetOf(html) === listing);
+    // The fabric pages of the two bags in the fixture, one in each fabric.
+    expect(withListing.map(([file]) => file)).toEqual(["backpacks/uhmwpe.html", "backpacks/x-pac.html"]);
     expect(scriptSrc(site.policy)).toContain(hash(listing));
     expect(() => assembleSite({ testWithoutBagSheet: true, ...options, listingScript: BOOT_SCRIPT })).toThrow(
       /listing's boot snippet does not load/,
