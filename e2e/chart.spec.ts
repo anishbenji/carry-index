@@ -368,7 +368,8 @@ test("halfway through the switch each line sits between its two rates", { tag: "
     expect(line.drawn, line.slot).toBeGreaterThan(low + 0.1);
     expect(line.drawn, line.slot).toBeLessThan(high - 0.1);
   }
-  expect(moving).toBeGreaterThanOrEqual(5);
+  // The four rates /pouches draws in both units: 400, 200, 140 and 100 g/L turn to 1, 2, 3 and 5 L/lb.
+  expect(moving).toBe(4);
   expect(await visibleRayLabels(page)).toEqual([]);
   const painted = await page
     .locator(".chart text.ray-l")

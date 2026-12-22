@@ -182,7 +182,7 @@ for (const [path, width] of LISTS.flatMap((path) => [390, 1280].map((width) => [
           );
         // The owner accepted these four without a name on a phone. Picking or tapping one still shows it.
         expect(unnamed.sort()).toEqual(
-          width === 390
+          path === "/slings" && width === 390
             ? ["ALPAKA Flight Sling Pro (2.5L)", "ALPAKA Momentum Sling", "Aer Day Sling 4", "Bellroy Essentials Sling"]
             : [],
         );
@@ -249,7 +249,9 @@ for (const path of LISTS) {
           return { filter: swatch.filter, colour: `#${hex}` };
         }),
       );
-      expect(keys.length).toBeGreaterThan(1);
+      // A list of one fabric has no fabric colours to explain.
+      if (path === "/backpacks/uhmwpe") expect(keys).toEqual([]);
+      else expect(keys.length).toBeGreaterThan(1);
       for (const key of keys) {
         expect(key.filter).toBe(filter);
         expect(still).toContain(key.colour);
@@ -282,7 +284,7 @@ for (const [path, width] of LISTS.flatMap((path) => [320, 390, 430, 600].map((wi
     await gotoReady(page, `${path}#map`);
     const svg = page.locator("#vplot svg.chart");
     for (const unit of ["g/L", "L/lb"]) {
-      const guides = path === "/backpacks" ? 12 : unit === "g/L" ? 6 : 7;
+      const guides = path !== "/slings" ? 12 : unit === "g/L" ? 6 : 7;
       if (unit === "L/lb") await page.locator('[data-units-set="imperial"]').click();
       await expect(svg.locator("text").filter({ hasText: unit })).toHaveCount(guides);
       await expect(svg.locator(".ray")).toHaveCount(guides);
