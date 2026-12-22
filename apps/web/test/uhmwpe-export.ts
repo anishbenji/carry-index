@@ -18,6 +18,8 @@ const total = Number(process.env.UHMWPE_TOTAL);
 const listed = (fabricLists(catalogue.models)[0]?.models ?? []).map(({ slug }) => slug);
 const others = catalogue.models.filter((model) => isBackpack(model) && !listed.includes(model.slug));
 const first = process.env.UHMWPE_ADD?.split(",") ?? [];
+const unknown = first.filter((slug) => !others.some((model) => model.slug === slug));
+if (unknown.length > 0) throw new Error(`UHMWPE_ADD names no other backpack: ${unknown.join(", ")}`);
 const wanted = [...new Set([...listed, ...first, ...others.map(({ slug }) => slug)])].slice(0, total);
 if (wanted.length < total) throw new Error(`the catalogue has only ${wanted.length} backpacks`);
 for (const model of catalogue.models.filter(isBackpack)) {
