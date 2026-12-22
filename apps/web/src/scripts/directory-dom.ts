@@ -225,6 +225,26 @@ export function initDirectory(doc: Document): void {
     );
     return { filter, p };
   };
+  const toggled = (key: Key, value: string, had = chosen[key].includes(value)): Chosen => ({
+    ...chosen,
+    [key]: had ? chosen[key].filter((other) => other !== value) : inOrder(key, [...chosen[key], value]),
+  });
+  /** The bags page `n`, or the page asked for, shows of the choices in the controls, or of `as`. */
+  const wanted = (n?: number, as = chosen): HTMLElement[] => {
+    const pages = later?.pages;
+    if (!pages) return [];
+    let { p } = planned(stateOf(as, sort));
+    const { id } = pages.wanted;
+    // The drawing clears the filters to show a bag the address names.
+    if (id && rows.some((row, i) => row.el.id === id && p.hide[i])) ({ p } = planned(stateOf(empty, sort)));
+    const { visible } = pages.slice(
+      rows,
+      p.order.filter((i) => !p.hide[i]),
+      n,
+    );
+    // The bag the address names is needed first.
+    return visible.flatMap((i) => rows[i]?.el ?? []).sort((a, b) => +(b.id === id) - +(a.id === id));
+  };
   /** Shows the list as chosen. */
   const commit = (filling = false): void => {
     if (backpacks) delete doc.documentElement.dataset.hold;
@@ -486,6 +506,8 @@ export function initDirectory(doc: Document): void {
         // could otherwise move the pill before pointerup and lose the click.
         pill.addEventListener("pointerdown", (event) => {
           if (doc.activeElement === from || doc.activeElement === to) event.preventDefault();
+          // The finger is down: the cards this choice shows first can already be on their way.
+          if (LARGE) later?.peek?.(() => wanted(1, toggled(key, value)));
         });
         pill.addEventListener("click", () => {
           pill.focus();
@@ -494,10 +516,7 @@ export function initDirectory(doc: Document): void {
             if (typed) chosen = { ...chosen, volume: [] };
             clearFields();
           }
-          chosen = {
-            ...chosen,
-            [key]: had ? chosen[key].filter((other) => other !== value) : inOrder(key, [...chosen[key], value]),
-          };
+          chosen = toggled(key, value, had);
           if (!typed && (!LARGE || counted) && chosen.volume.length)
             chosen = {
               ...chosen,
@@ -739,21 +758,7 @@ export function initDirectory(doc: Document): void {
         },
         press: () => waiting?.load(),
       }),
-      wanted(n) {
-        const pages = later.pages;
-        if (!pages) return [];
-        let { p } = planned(stateOf(chosen, sort));
-        const { id } = pages.wanted;
-        // The drawing clears the filters to show a bag the address names.
-        if (id && rows.some((row, i) => row.el.id === id && p.hide[i])) ({ p } = planned(stateOf(empty, sort)));
-        const { visible } = pages.slice(
-          rows,
-          p.order.filter((i) => !p.hide[i]),
-          n,
-        );
-        // The bag the address names is needed first.
-        return visible.flatMap((i) => rows[i]?.el ?? []).sort((a, b) => +(b.id === id) - +(a.id === id));
-      },
+      wanted,
     });
     if (later.pages) {
       const update = () => {

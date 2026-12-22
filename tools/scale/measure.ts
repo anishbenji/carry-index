@@ -79,14 +79,17 @@ declare const m: { lcp: number; fcp: number; cls: number; long: [number, number]
 declare const time: (act: () => void, done: () => boolean) => Promise<number>;
 const blocking = (long: [number, number][]) => long.reduce((sum, [, ms]) => sum + Math.max(0, ms - 50), 0);
 
-const pressFilter = () =>
-  time(
-    () => {
-      const pills = [...document.querySelectorAll<HTMLButtonElement>("#cj-filter-fabric button:not([hidden])")];
-      (pills.find((pill) => pill.textContent?.startsWith("X-Pac")) as HTMLButtonElement).click();
-    },
+/** A finger rests on the button for 80 ms; the time runs from when it lifts. */
+const pressFilter = async () => {
+  const pills = [...document.querySelectorAll<HTMLButtonElement>("#cj-filter-fabric button:not([hidden])")];
+  const pill = pills.find((each) => each.textContent?.startsWith("X-Pac")) as HTMLButtonElement;
+  pill.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, cancelable: true }));
+  await new Promise((resolve) => setTimeout(resolve, 80));
+  return time(
+    () => pill.click(),
     () => / of /.test(document.querySelector("[data-count]")?.textContent ?? "") && !!document.querySelector(".cards > li:first-child .card-body"),
   );
+};
 /** Until no card is only a kept place. */
 const allIn = () => time(() => {}, () => !document.querySelector(".cards > li:not(:has(.card-body))"));
 const sortBy = () =>

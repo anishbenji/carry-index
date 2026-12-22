@@ -37,6 +37,8 @@ export interface LaterCards {
   need(): Promise<boolean>;
   /** Gets the cards the list now only keeps room for, if any. */
   rest?(): Promise<void> | undefined;
+  /** Fetches the first cards of a choice about to be made. */
+  peek?(which: () => HTMLElement[]): void;
   /** Runs `change`, which may alter the list's height, with what a reader below the list sees held still. */
   still(change: () => void): void;
 }

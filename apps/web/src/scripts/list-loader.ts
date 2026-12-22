@@ -106,6 +106,7 @@ export function listLoader(
         pause(WAIT_MS).then(() => false),
       ]).catch(() => false),
     still: (change) => change(),
+    peek: (which) => ahead(() => which().slice(0, FIRST)),
     rest: () => (lacking(on.wanted()).length ? get(on.wanted()).then(() => {}) : undefined),
   };
 }
