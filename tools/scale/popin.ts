@@ -14,6 +14,8 @@ import { serve } from "./serve.ts";
 
 const args = process.argv.slice(2);
 const at = args.indexOf("--runs");
+const failuresOnly = args.includes("--failures");
+if (failuresOnly) args.splice(args.indexOf("--failures"), 1);
 const runs = at < 0 ? 5 : Number(args.splice(at, 2)[1]);
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM ?? "/opt/pw-browsers/chromium" });
 declare const flick: (jump: boolean) => Promise<{ empty: number; most: number }>;
@@ -113,7 +115,7 @@ const CASES: Record<string, (page: Page) => Promise<[ms: number, seen: { empty: 
 };
 const middle = (values: number[]) => { const v = values.toSorted((a, b) => a - b); return `${Math.round(v[v.length >> 1] ?? NaN)} (${Math.round(v[0] ?? NaN)}–${Math.round(v.at(-1) ?? NaN)})`; };
 const sites = await Promise.all(args.map(async (copy) => ({ copy, ...(await serve(join(resolve(copy), "apps/web/dist/client"))) })));
-for (const [name, act] of Object.entries(CASES)) {
+for (const [name, act] of failuresOnly ? [] : Object.entries(CASES)) {
   console.log(name);
   for (const { copy, origin } of sites) {
     const times: number[] = [], empty: number[] = [], most: number[] = [];
@@ -129,7 +131,7 @@ for (const [name, act] of Object.entries(CASES)) {
 console.log("files that don't come");
 for (const { copy, origin } of sites) {
   const context = await browser.newContext({ viewport: { width: 412, height: 823 }, ignoreHTTPSErrors: true });
-  for (const [what, pattern] of [["every card file fails", /\/assets\/(?:card-|later-data)/], ["the index fails", /\/assets\/(?:list-[0-9a-f]{8}|later-index)/]] as const) {
+  for (const [what, pattern] of [["every card file fails", /\/assets\/(?:cards?-|later-data)/], ["the index fails", /\/assets\/(?:list-[0-9a-f]{8}|later-index)/]] as const) {
     const page = await context.newPage();
     await page.route(pattern, (route) => route.abort());
     await page.goto(`${origin}/backpacks`);
@@ -139,7 +141,7 @@ for (const { copy, origin } of sites) {
       const count = document.querySelector("[data-count]");
       return `“${count?.textContent}”, button “${[...(count?.parentElement?.querySelectorAll("button") ?? [])].filter((b) => b.checkVisibility()).map((b) => b.textContent)}”, ${document.querySelectorAll(".cards > li .card-body").length} full cards, ${document.querySelectorAll(".cards > li:not(:has(.card-body))").length} empty`;
     });
-    await page.locator("[data-pages] a", { hasText: "Page 2" }).click();
+    await page.locator(`[data-pages] a[href$="/page/2"]`).click();
     await page.waitForTimeout(1500);
     console.log(`  ${copy}: ${what}, page 2: ${await say()}`);
     await page.unroute(pattern);
@@ -148,6 +150,41 @@ for (const { copy, origin } of sites) {
     console.log(`    then Try again: ${await say()}, at ${new URL(page.url()).pathname}`);
     await page.close();
   }
+}
+console.log("one card file of a fabric's result fails, and data saver");
+for (const { copy, origin } of sites) {
+  const context = await browser.newContext({ viewport: { width: 412, height: 823 }, ignoreHTTPSErrors: true });
+  const page = await context.newPage();
+  await page.goto(`${origin}/backpacks`);
+  await page.waitForSelector("[data-facets-open]:visible");
+  let seen = 0;
+  await page.route(/\/assets\/cards?-/, (route) => (++seen === 6 ? route.abort() : route.continue()));
+  await page.locator("[data-facets-open]").click();
+  await page.locator("#cj-filter-fabric button", { hasText: "X-Pac" }).click();
+  await page.waitForTimeout(2500);
+  const say = () => page.evaluate(() => `“${document.querySelector("[data-count]")?.textContent}”, ${document.querySelectorAll(".cards > li .card-body").length} full cards, ${document.querySelectorAll(".cards > li:not(:has(.card-body))").length} empty`);
+  console.log(`  ${copy}: ${await say()}`);
+  const again = page.getByRole("button", { name: /^(?:Try again|Reload)/ }).first();
+  if (await again.isVisible()) {
+    await again.click();
+    await page.waitForTimeout(1500);
+    console.log(`    then Try again: ${await say()}`);
+  }
+  await context.close();
+  const saver = await browser.newContext({ viewport: { width: 412, height: 823 }, ignoreHTTPSErrors: true });
+  await saver.addInitScript(() => Object.defineProperty(Navigator.prototype, "connection", { get: () => ({ saveData: true }) }));
+  const thrifty = await saver.newPage();
+  const asked: string[] = [];
+  thrifty.on("request", (request) => { if (/\/assets\/(?:cards?-|list-[0-9a-f]{8}|later-)/.test(request.url())) asked.push(request.url()); });
+  await thrifty.goto(`${origin}/backpacks`);
+  await thrifty.waitForTimeout(1500);
+  for (let i = 0; i < 40; i++) { await thrifty.evaluate(() => scrollBy({ top: 900, behavior: "instant" })); await thrifty.waitForTimeout(30); }
+  await thrifty.waitForTimeout(800);
+  console.log(`    data saver: ${asked.length} list files asked for by a reader who only scrolls`);
+  await thrifty.locator(`[data-pages] a[href$="/page/2"]`).click();
+  await thrifty.waitForTimeout(1500);
+  console.log(`    data saver, page 2: ${await thrifty.evaluate(() => document.querySelector("[data-count]")?.textContent)}, ${asked.length} files`);
+  await saver.close();
 }
 await browser.close();
 process.exit(0);
