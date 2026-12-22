@@ -24,9 +24,9 @@ export interface State {
  */
 export const SORT: Readonly<Record<string, readonly string[]>> = {
   "weight-asc": ["weightG"],
-  "weight-desc": ["weightMax", "weightG"],
+  "weight-desc": ["weightG"],
   "capacity-asc": ["capacityL", "vol"],
-  "capacity-desc": ["capacityMax", "capacityL", "vol"],
+  "capacity-desc": ["capacityL", "vol"],
   "price-asc": ["price"],
   "gpl-asc": ["gpl"],
   "maker-asc": ["maker"],

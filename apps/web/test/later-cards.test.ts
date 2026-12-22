@@ -81,12 +81,10 @@ describe("cards as data", () => {
         );
         expect(rows[i]?.[2]).toEqual(
           own.map((el, n) => [
-            el === card
-              ? el.getAttribute("data-version")
-              : card
-                  .querySelector(`.bp[data-bp="${n + 1}"] > .more a`)
-                  ?.getAttribute("href")
-                  ?.split("#v-")[1],
+            card
+              .querySelector(el === card ? ".bp > .more a" : `.bp[data-bp="${n + 1}"] > .more a`)
+              ?.getAttribute("href")
+              ?.split("#v-")[1],
             el === card ? "" : el.getAttribute("data-t"),
             el.getAttribute("data-vol"),
           ]),

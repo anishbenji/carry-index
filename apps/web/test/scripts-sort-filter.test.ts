@@ -40,13 +40,25 @@ function listing(cards: readonly BuildCardData[], query: string) {
       li.dataset.fabricSort = c.fabric;
       for (const [key, value] of Object.entries({
         weightG: c.weightGrams,
-        weightMax: c.weightMax,
         capacityL: c.capacityLitres,
-        capacityMax: c.capacityMax,
         price: c.price,
         gpl: c.gramsPerLitre,
       })) {
         if (value != null) li.dataset[key] = String(value);
+      }
+      if (c.weightMax !== undefined || c.capacityMax !== undefined) {
+        // A bag with a range has a version at each end, marked up as its card is.
+        const ends = [
+          [c.weightGrams, c.capacityLitres],
+          [c.weightMax ?? c.weightGrams, c.capacityMax ?? c.capacityLitres],
+        ];
+        li.dataset.figures = ends.map(([grams], i) => `v${i}|${grams}||${c.gramsPerLitre ?? 1}|${c.fabric}`).join(";");
+        li.innerHTML =
+          ends.map(([, litres]) => `<label data-t="" data-vol="${litres}"></label>`).join("") +
+          ends
+            .map((_, i) => `<div class="bp" data-bp="${i + 1}"><p class="more"><a href="#v-v${i}"></a></p></div>`)
+            .join("");
+        for (const key of ["weightG", "capacityL", "price", "gpl", "fabricSort"]) delete li.dataset[key];
       }
       list.append(li);
     }

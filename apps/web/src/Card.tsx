@@ -1181,12 +1181,10 @@ function cardAttributes(model: PublicModel, mixed = false, filtered?: boolean) {
       ? {}
       : {
           "data-weight-g": keys.weight[0],
-          "data-weight-max": keys.weight[0] === keys.weight[1] ? undefined : keys.weight[1],
           "data-capacity-l":
             filtered && model.builds.length === 1 && typeof model.builds[0]?.capacityLitres === "number"
               ? undefined
               : keys.capacity[0],
-          "data-capacity-max": keys.capacity[0] === keys.capacity[1] ? undefined : keys.capacity[1],
           "data-fabric-sort": keys.fabricSort,
           "data-price": keys.price?.[0],
           "data-gpl": keys.gramsPerLitre[0],
@@ -1223,7 +1221,6 @@ export function Card(props: CardProps & { pxPerMm: number; mixed?: boolean }) {
           : undefined
       }
       data-vol={props.filtered ? tokens?.vol : undefined}
-      data-version={props.filtered ? only?.slug : undefined}
     >
       <CardContents {...props} />
     </li>

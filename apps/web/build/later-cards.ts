@@ -110,16 +110,17 @@ export function laterFiles(html: string, start = 0, script = ""): LaterFiles {
   const cards = readMarkup(list).filter((_, i) => i < start || i >= start + CARDS_IN_HTML);
   const rows = cards.map((card): LaterRow => {
     const nodes = within(card);
-    const versions = nodes.filter((node) => attribute(node, "data-vol") !== "");
-    // Each of several versions is named by its pane's link, `#v-<slug>`, in the switch's order.
-    const names = versions.length > 0 ? nodes.flatMap((node) => paneVersion(node) ?? []) : [];
+    const switches = nodes.filter((node) => attribute(node, "data-vol") !== "");
+    const versions = switches.length > 0 ? switches : [card];
+    // A version is named by its pane's link, `#v-<slug>`; panes and switches are in one order.
+    const names = nodes.flatMap((node) => paneVersion(node) ?? []);
     if (names.length !== versions.length)
       throw new Error(`later cards: ${attribute(card, "id")} names ${names.length} of ${versions.length} versions`);
     return [
       attribute(card, "data-model"),
       attribute(card, "data-t"),
-      (versions.length > 0 ? versions : [card]).map((node, i) => [
-        names[i] ?? attribute(node, "data-version"),
+      versions.map((node, i) => [
+        names[i] ?? "",
         node === card ? "" : attribute(node, "data-t"),
         attribute(node, "data-vol"),
       ]),
