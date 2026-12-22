@@ -250,14 +250,17 @@ test("trimmed phone photos select their painted resolution at DPR 3", { tag: "@p
 });
 
 // Each group starts at a width that opens the page; the widths after it only resize it. Separate tests share the
-// workers, so none nears its time limit as bags are added.
-for (const widths of [[320, 360, 380], [390, 430], [1280]]) {
-  test(`every live bag keeps labels and dimensions eight pixels inside the drawing area at ${widths.join(", ")}px`, {
-    tag: "@once",
-  }, async ({ page }) => {
+// workers, so none nears its time limit as bags are added; the number of thirds is fixed
+// because e2e/once.json lists every title.
+const DRAWN = Object.entries(DRAWINGS);
+const THIRDS = [0, 1, 2];
+const LABEL_WIDTHS = [[320, 360, 380], [390, 430], [1280]];
+for (const { widths, third } of LABEL_WIDTHS.flatMap((widths) => THIRDS.map((third) => ({ widths, third })))) {
+  const title = `every live bag keeps labels and dimensions eight pixels inside the drawing area at ${widths.join(", ")}px`;
+  test(`${title}, third ${third + 1}`, { tag: "@once" }, async ({ page }) => {
     test.setTimeout(120_000);
     const models = exportedModels();
-    for (const [slug, code] of Object.entries(DRAWINGS)) {
+    for (const [slug, code] of DRAWN.filter((_, index) => index % THIRDS.length === third)) {
       const noSide = BODY_CENTRES[code]?.side === null;
       const body = BODY_BOXES[code]?.back ?? BODY_BOXES[code]?.[noSide ? "front" : "side"];
       if (!body) throw Error(`${slug}: no body box`);
