@@ -541,7 +541,7 @@ jobs:
           uv pip install --python "$RUNNER_TEMP/validator-venv" --require-hashes -r tools/validate-requirements.txt
       # The validator's messages can quote a rejected value, which may be private, and this log is public (Sol
       # security re-run, C5-4). Its output and report stay in the run temp folder, which nothing uploads; the log
-      # gets only the error count and the exit status. See docs/deploy.md for the local command.
+      # gets only the error and warning counts and the exit status. See docs/deploy.md for the local command.
       - name: Validate the catalogue data
         shell: bash
         run: |
