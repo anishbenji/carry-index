@@ -8,12 +8,12 @@ test("at A4 widths, the print layout of every bag page shows every drawing and p
 }, async ({ page }) => {
   test.setTimeout(120_000);
   await page.emulateMedia({ media: "print" });
-  // A4 upright, then on its side, less the browser's default margins.
-  for (const width of [718, 1046]) {
-    await page.setViewportSize({ width, height: 1000 });
-    for (const { slug, drawings, photos = [], builds } of exportedModels()) {
+  for (const { slug, drawings, photos = [], builds } of exportedModels()) {
+    await page.goto(`/bags/${slug}`);
+    // A4 upright, then on its side, less the browser's default margins.
+    for (const width of [718, 1046]) {
       const where = `${slug} at ${width} px`;
-      await page.goto(`/bags/${slug}`);
+      await page.setViewportSize({ width, height: 1000 });
       const { chosen, ...printed } = await page.evaluate(() => {
         const shown = (selector: string) =>
           [...document.querySelectorAll<HTMLElement>(selector)].filter((el) =>
@@ -88,7 +88,7 @@ async function serveNumberedPictures(page: Page): Promise<Map<string, number>> {
 test("a PDF of a sling whose drawings cross a page break draws each one once, none over another", {
   tag: "@once",
 }, async ({ page }) => {
-  const slug = "alpaka-flight-sling-pro-2-5l";
+  const slug = "alpaka-flight-sling-1l";
   await serveNumberedPictures(page);
   await page.goto(`/bags/${slug}`, { waitUntil: "networkidle" });
   const images = printedImages(await page.pdf(A4));
@@ -109,7 +109,8 @@ test("a PDF of a sling whose drawings cross a page break draws each one once, no
   expect(overlaps).toEqual([]);
 });
 
-// Photos stay lazy on screen; this relies on Chromium loading the lazy ones when it prints.
+// Desktop Chromium with fast responses only: it loads lazy photos when it prints, but prints without those that take
+// longer than about two seconds.
 for (const [name, version] of [
   ["X-Pac", "matador-x-carryology-edx-backpack"],
   ["ULTRA", "matador-x-carryology-edx-ultra-backpack"],
