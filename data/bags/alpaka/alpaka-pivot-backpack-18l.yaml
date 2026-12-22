@@ -103,7 +103,7 @@ variants:
       weight_with_cord_g: 420
     as_written:
       weight: 335G
-      dims: 45cm x 27.5cm x 16cm
+      dims: 45cm x 27.5cm x 16cm | 17.7” x 10.8” x 6.3”
       volume: 18L
       laptop: Backpack mode fits a 16" MacBook, a light jacket, a bottle, and essentials. (We recommend using a protective sleeve for laptops.)
     units:
