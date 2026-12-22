@@ -347,6 +347,32 @@ describe("backpack listing", () => {
     dispose();
   });
 
+  it.each([
+    [800, 800, 1000, true],
+    [800, 900, 1000, true],
+    [900, 1000, 800, true],
+    [800, 1000, 800, false],
+  ] as const)("checks both endpoints with nylon at %i and %i g and UHMWPE at %i g", (a, b, c, dim) => {
+    const builds = [a, b, c].map(
+      (weightGrams, i): PublicBuild => ({
+        ...build,
+        weightGrams,
+        capacityLitres: 24,
+        slug: `variant-${i}`,
+        fabric: i === 2 ? "uhmwpe" : "nylon",
+      }),
+    );
+    const pouch: PublicModel = { ...base, category: "pouch", builds };
+    const group = combinedListings([pouch]).find((group) => group.path === "/pouches");
+    if (!group) throw new Error("missing pouch listing");
+    history.replaceState(null, "", "/pouches?fabric=nylon");
+    const dispose = render(() => <BackpacksPage models={[pouch]} drawings={{}} group={group} />, document.body);
+    initDirectory(document);
+    document.querySelector<HTMLButtonElement>("[data-facets-apply]")?.click();
+    expect(document.querySelector(".chart .vbar")?.classList.contains("dimmed")).toBe(dim);
+    dispose();
+  });
+
   it("ranks all-pass bags by the lightest match and keeps a preview only across sorts", () => {
     const document = listingDocument();
     const mixed = {

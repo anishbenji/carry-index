@@ -1153,7 +1153,7 @@ function atHeight(
             .map((b) => b.slug)
             .join(" "),
         )
-        .join(" ");
+        .join("|");
       return { ...bar, model: model.slug, v, c: model.buildClass };
     });
   });

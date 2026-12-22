@@ -296,9 +296,12 @@ export function initDirectory(doc: Document): void {
       plot.refresh?.();
     }
     for (const mark of doc.querySelectorAll<SVGElement>(".chart [data-m]")) {
-      const { m = "", v } = mark.dataset;
-      const shown = v ? v.split(" ").some((version) => visibleVersions.has(`${m}/${version}`)) : visibleModels.has(m);
-      mark.classList.toggle("dimmed", !shown);
+      // A dot needs one matching version. A bar needs one at each end, with endpoints separated by |.
+      const groups = mark.dataset.v?.split("|");
+      const dim = groups
+        ? groups.some((group) => !group.split(" ").some((v) => visibleVersions.has(`${mark.dataset.m}/${v}`)))
+        : !visibleModels.has(mark.dataset.m ?? "");
+      mark.classList.toggle("dimmed", dim);
     }
     if (backpacks && changed) {
       markedFilter = filter;
