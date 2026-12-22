@@ -1084,6 +1084,17 @@ chart on the first page only ([ADR-0056 amendment](adr/amendments/0056-large-lis
 a document without the chart. `src/scripts/numbered.ts` then answers a plain click on the link with a reload and marks the
 history entry; the new page clears the mark, moves the focus to the chart's heading and scrolls to it.
 
+**Combined lists with more than 20 bags** ([ADR-0060 amendment](adr/amendments/0060-numbered-pages.md)). `/slings` and
+`/pouches` stay on one page up to 20 bags. From the 21st they use the numbered pages above: 20 full cards a page at
+`/slings/page/N`, the chart on the first page, and the whole table at `/slings/compare`. Combined lists have no
+top-row stage in between. The Type filter, the other filters and the sort work over every page, and the old `#type=` and `#bag-` addresses
+open the page they name. The deploy gate's allow-list and `BACKPACK_FALLBACK_FILE` in `src/routes.ts` name each list, so a
+new group needs an entry in both. These lists load `large-combined.ts`, the numbered script with Type kept and the one-page
+steps compiled out (`combined-on.ts`). `bun run size` holds it and `listing-controls.ts` to 14,000 B together. When
+a list first crosses 20, add its new addresses to `data/published-addresses.json`; if it shrinks, the build sends each page
+to the list and the comparison to `#table` with a 302. To see one, run
+`bun apps/web/test/large-site/build.ts 23 <empty folder> slings`.
+
 `build/later-cards.ts` turns the markup of the other
 cards into `assets/later-index-<hash8>.json` (what the filters read) and `assets/later-data-<hash8>.json` (the elements, as a
 tree whose names and addresses `packages/deploy/src/card-tree.ts` lists for the build, the deploy gate and the browser), and
@@ -1109,7 +1120,7 @@ empty today; a slug can join a named band in its type or use an explicit pixels-
 The full catalogue supplies one factor per type and band to both listings. That factor fits the widest pair of its
 largest drawing at the reference column width; front, side and back keep their body corrections and rulers. At each
 layout width every drawing in the band receives the same zoom. In the phone strip, which can scroll, a shared zoom floor keeps every image at least 122 px
-high, 100 px for a sling or 60 px for a pouch (`drawingMinHeight`): today's smallest backpack side view was 163 px at the old listing scale, 122.25 px at 320 px, rounded down.
+high, 90 px for a sling or 60 px for a pouch (`drawingMinHeight`): today's smallest backpack side view was 163 px at the old listing scale, 122.25 px at 320 px, rounded down.
 From 900 px the drawings always fit their column, even at a very small text size. If a
 single factor cannot satisfy both the column width and that floor, the build stops so the owner can assign a band or
 override. No per-image clamp breaks the shared scale. Engines without CSS typed arithmetic retain the reference

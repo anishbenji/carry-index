@@ -3,7 +3,7 @@ import type { PublicModel } from "@cj/schema";
 import { render } from "@solidjs/web";
 import { afterEach, describe, expect, it } from "vitest";
 import { chartReferenceLabelFindings } from "../../../packages/checks/src/chart-labels.ts";
-import { BACKPACK_FALLBACK_FILE as deployFallback } from "../../../packages/deploy/src/allow-list.ts";
+import { allowListRow, BACKPACK_FALLBACK_FILE as deployFallback } from "../../../packages/deploy/src/allow-list.ts";
 import { crawlerFiles } from "../build/notes.ts";
 import { sharingCards } from "../build/sharing.ts";
 import { assembleSite, DIRECTORY_BRIEF_BYTES, edgeBytes, sitePages } from "../build/site.ts";
@@ -21,7 +21,7 @@ import {
 } from "../src/directory.ts";
 import { HomePage } from "../src/HomePage.tsx";
 import { BagPage } from "../src/pages.tsx";
-import { BACKPACK_FALLBACK_FILE, backpackFallbacks } from "../src/routes.ts";
+import { BACKPACK_FALLBACK_FILE, backpackFallbacks, TYPE_GROUPS } from "../src/routes.ts";
 import { initDirectory } from "../src/scripts/directory-dom.ts";
 import { parse } from "../src/scripts/listing-rules.ts";
 import { selectedValue, selection } from "../src/scripts/version-selection.ts";
@@ -1001,7 +1001,7 @@ describe("the filters", () => {
   });
 });
 
-it("keeps combined addresses disjoint and refuses a 21st card", () => {
+it("keeps combined addresses disjoint and numbers a list from its 21st bag", () => {
   const sling = bag("small", 3, { category: "sling" });
   const tote = bag("canvas", 8, { category: "tote" });
   const groups = [
@@ -1013,7 +1013,18 @@ it("keeps combined addresses disjoint and refuses a 21st card", () => {
   expect(combinedListings([bag("cross", 4, { category: "crossbody" })])).toEqual([]);
   const twenty = Array.from({ length: 20 }, (_, i) => ({ ...sling, slug: `sling-${i}` }));
   expect(combinedListings(twenty)[0]?.models).toHaveLength(20);
-  expect(() => sitePages({ ...CATALOGUE, models: [...twenty, sling] })).toThrow(/20 cards/);
+  const files = (models: PublicModel[]) =>
+    sitePages({ ...CATALOGUE, models })
+      .map(({ file }) => file)
+      .filter((file) => file.startsWith("slings"));
+  expect(files(twenty)).toEqual(["slings.html"]);
+  expect(files([...twenty, sling])).toEqual(["slings.html", "slings/page/2.html", "slings/compare.html"]);
+  // Both the build and the deploy's allow-list name the lists outright, so a new group fails here first.
+  for (const { path } of combinedListings(TYPE_GROUPS.map(({ types }) => bag(types[0], 3, { category: types[0] }))))
+    for (const page of ["page/2", "compare"]) {
+      expect(`${path.slice(1)}/${page}.html`).toMatch(BACKPACK_FALLBACK_FILE);
+      expect(allowListRow(`${path.slice(1)}/${page}.html`)).toBeDefined();
+    }
   expect(shortAddressRules([sling], [], ["slings.html"])).toBe(
     "/crossbodies /slings#type=crossbody 302\n/crossbodies/ /slings#type=crossbody 302\n",
   );

@@ -226,7 +226,8 @@ function canonicalJson(bytes: Uint8Array): Uint8Array {
 }
 
 // The deploy gate cannot depend on the web app. The directory tests keep these two expressions identical.
-export const BACKPACK_FALLBACK_FILE = /^(backpacks(?:\/uhmwpe)?)\/(page\/(?:[2-9]|[1-9]\d+)|compare)\.html$/;
+export const BACKPACK_FALLBACK_FILE =
+  /^(backpacks(?:\/uhmwpe)?|slings|pouches)\/(page\/(?:[2-9]|[1-9]\d+)|compare)\.html$/;
 
 export const ALLOW_LIST: readonly AllowListRow[] = [
   { kind: "page", path: /^(?:(?:bags|fabrics)\/)?[a-z0-9-]+\.html$/, accepts: isPage },
