@@ -8,6 +8,7 @@ Exit code 1 if any error is found. Errors block publishing; warnings do not.
 import argparse, datetime, glob, json, os, re, sys
 import yaml
 from jsonschema import Draft202012Validator
+from yaml.composer import Composer
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
 DATA = os.path.join(ROOT, 'data')
@@ -28,16 +29,21 @@ def today_in_india(now=None):
 
 def load(path):
     with open(path, encoding='utf-8') as f:
-        return yaml.safe_load(f)
+        return yaml.load(f, Loader=yaml.CSafeLoader)
 
 
 class RepeatedKey(yaml.MarkedYAMLError):
     """A mapping in a bag file that gives one key twice."""
 
 
-class BagLoader(yaml.SafeLoader):
+class BagLoader(Composer, yaml.CSafeLoader):
     """The safe loader, refusing a repeated key as the export's YAML reader does. PyYAML keeps the last value without a
-    word, so the check runs on the composed nodes, before any value can overwrite another."""
+    word, so the check runs on the composed nodes, before any value can overwrite another. libyaml scans the text;
+    PyYAML's own composer comes first, because the C one builds its nodes without calling the method below."""
+
+    def __init__(self, stream):
+        yaml.CSafeLoader.__init__(self, stream)
+        Composer.__init__(self)
 
     def compose_mapping_node(self, anchor):
         node = super().compose_mapping_node(anchor)
