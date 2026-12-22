@@ -138,6 +138,23 @@ for (let run = 0; run < runs; run++) {
       note(copy, "memory after both, MB", (await cdp.send("Runtime.getHeapUsage")).usedSize / 1e6);
       await context.close();
     }
+    // One who reads to the end of the page and touches nothing: drawings, airline results, the chart and what comes ahead.
+    {
+      const { context, page, seen, quiet } = await open(origin);
+      await page.goto(`${origin}/backpacks`, { waitUntil: "load" });
+      await page.waitForSelector("[data-facets-open]:visible");
+      await page.evaluate(async () => {
+        while (scrollY + innerHeight < document.body.scrollHeight - 2) {
+          scrollBy({ top: innerHeight, behavior: "instant" });
+          await new Promise((resolve) => setTimeout(resolve, 60));
+        }
+      });
+      await quiet();
+      note(copy, "KB, read to the end", seen.bytes / 1000);
+      note(copy, "of which data files, read to the end, KB", seen.data / 1000);
+      note(copy, "requests, read to the end", seen.requests);
+      await context.close();
+    }
     // One reader who goes straight for the filters.
     {
       const { context, page } = await open(origin);
