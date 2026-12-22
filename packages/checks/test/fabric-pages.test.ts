@@ -7,7 +7,13 @@ import { REPO_ROOT } from "../src/cli/root.ts";
 import { LIGHTHOUSE_PAGES } from "../src/lighthouse.ts";
 
 /** Written out, not read from the table, so a row lost there fails here. */
-const APPROVED = ["/backpacks/uhmwpe"];
+const APPROVED = [
+  "/backpacks/uhmwpe",
+  "/backpacks/nylon",
+  "/backpacks/x-pac",
+  "/backpacks/canvas",
+  "/backpacks/ecopak",
+];
 
 test("the table holds the approved fabric pages, and each is published, let through the gate and measured", () => {
   const published = JSON.parse(readFileSync(join(REPO_ROOT, "data/published-addresses.json"), "utf8")) as string[];

@@ -184,7 +184,7 @@ test("the backpack introduction and first specs stay still as the HTML arrives",
       );
     // The partial link and the complete link balance the paragraph at different words.
     sendThrough('<a href="/backpacks/uhmwpe">UH');
-    const link = page.locator(".bhero .thin a");
+    const link = page.locator(".bhero .thin a").first();
     await expect(link).toHaveText("UH");
     await page.waitForFunction(() => performance.getEntriesByName("first-contentful-paint").length > 0);
     await frames();
@@ -192,7 +192,7 @@ test("the backpack introduction and first specs stay still as the HTML arrives",
     const cells = page.locator(".card-specs").first().locator(".specs:first-child > div");
     sendThrough("<div><dt>Weight</dt><dd>");
     await expect(link).toBeVisible();
-    await expect(link).toHaveText("UHMWPE backpacks");
+    await expect(link).toHaveText("UHMWPE");
     await expect(cells).toHaveCount(2);
     await frames();
     expect.soft(await shifts.jsonValue(), "the introduction link").toEqual([]);

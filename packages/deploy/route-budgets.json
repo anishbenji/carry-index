@@ -24,8 +24,16 @@
         "pouches.html",
         "backpacks.html",
         "backpacks/uhmwpe.html",
+        "backpacks/nylon.html",
+        "backpacks/x-pac.html",
+        "backpacks/canvas.html",
+        "backpacks/ecopak.html",
         "backpacks/page/*.html",
         "backpacks/uhmwpe/page/*.html",
+        "backpacks/nylon/page/*.html",
+        "backpacks/x-pac/page/*.html",
+        "backpacks/canvas/page/*.html",
+        "backpacks/ecopak/page/*.html",
         "slings/page/*.html",
         "pouches/page/*.html"
       ],
@@ -40,6 +48,10 @@
       "pages": [
         "backpacks/compare.html",
         "backpacks/uhmwpe/compare.html",
+        "backpacks/nylon/compare.html",
+        "backpacks/x-pac/compare.html",
+        "backpacks/canvas/compare.html",
+        "backpacks/ecopak/compare.html",
         "slings/compare.html",
         "pouches/compare.html"
       ],

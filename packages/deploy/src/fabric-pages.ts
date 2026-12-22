@@ -1,11 +1,15 @@
 /**
  * The fabrics with a backpack page of their own (ADR-0056). The gate, the routes, the sitemap, the preview check and the
- * Lighthouse list read this table. It sits here because the gate cannot depend on the web app.
+ * Lighthouse list read this table. It sits here because the gate cannot depend on the web app. `name` is the fabric's
+ * name inside a sentence.
  */
-export const FABRIC_PAGES = [{ id: "uhmwpe", name: "UHMWPE" }] as const satisfies readonly {
-  id: string;
-  name: string;
-}[];
+export const FABRIC_PAGES = [
+  { id: "uhmwpe", name: "UHMWPE" },
+  { id: "nylon", name: "nylon" },
+  { id: "x-pac", name: "X-Pac" },
+  { id: "canvas", name: "canvas" },
+  { id: "ecopak", name: "ECOPAK" },
+] as const satisfies readonly { id: string; name: string }[];
 export type FabricPage = (typeof FABRIC_PAGES)[number];
 
 /* The page scripts import the routes, so the bundler must see that nothing here has an effect. */

@@ -69,7 +69,7 @@ const CARDS: readonly BuildCardData[] = [
   { model: "alpha-22-ultra", weightGrams: 520, capacityLitres: 22, maker: "Alpha Packs", fabric: "UHMWPE" },
   { model: "beta-30-ultra", weightGrams: 812, capacityLitres: 30, maker: "Beta Works", fabric: "UHMWPE" },
   { model: "alpha-35-nylon", weightGrams: 1234, capacityLitres: 35, maker: "Alpha Packs", fabric: "Nylon" },
-  { model: "gamma-20-eco", weightGrams: 640, capacityLitres: 20, maker: "Gamma Co", fabric: "EcoPak" },
+  { model: "gamma-20-eco", weightGrams: 640, capacityLitres: 20, maker: "Gamma Co", fabric: "ECOPAK" },
 ];
 
 describe("shared sort keys", () => {
@@ -182,7 +182,7 @@ describe("backpack filtering", () => {
       "Gamma Co (1)",
     ]);
     expect(choices(doc, "Fabric").map((b) => b.textContent)).toEqual([
-      "EcoPak (1)",
+      "ECOPAK (1)",
       "Nylon (1)",
       "UHMWPE (2)",
       "X-Pac (1)",

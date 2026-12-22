@@ -1122,7 +1122,7 @@ describe("staticSite", () => {
     }
   }, 30_000);
 
-  it("lists the live Graflyte bags on the Graflyte note, and points the UHMWPE note to the UHMWPE backpacks (D115)", async () => {
+  it("lists the live Graflyte bags on the Graflyte note, and points each fabric page's note to its backpacks and every bag in it (D115)", async () => {
     const { sources, generate } = await started();
     generate({ [sheet.fileName]: sheet, "assets/styles-AbCdEfGh.js": { type: "chunk", code: "" } });
     const parse = (file: string) => new new Window().DOMParser().parseFromString(sources.get(file) ?? "", "text/html");
@@ -1158,17 +1158,37 @@ describe("staticSite", () => {
     expect([...(ultra?.querySelectorAll("a") ?? [])].map((link) => link.getAttribute("href"))).toEqual([
       "/bags?fabric=ultra",
     ]);
-    const line = "The UHMWPE backpacks list shows every bag on this site made in these fabrics.";
-    for (const id of ["nylon", "polyester", "x-pac", "ecopak", "uhmwpe", "ultra", "graflyte", "dcf", "compare"]) {
+    const pages: Record<string, string> = {
+      uhmwpe: "UHMWPE",
+      nylon: "nylon",
+      "x-pac": "X-Pac",
+      canvas: "canvas",
+      ecopak: "ECOPAK",
+    };
+    for (const id of [
+      "nylon",
+      "polyester",
+      "x-pac",
+      "ecopak",
+      "uhmwpe",
+      "ultra",
+      "graflyte",
+      "dcf",
+      "canvas",
+      "compare",
+    ]) {
       const doc = parse(`fabrics/${id}.html`);
-      const listsBags = id === "graflyte" || id === "uhmwpe" || id === "ultra";
+      const name = pages[id];
+      const listsBags = id === "graflyte" || id === "ultra" || name !== undefined;
       expect(doc.querySelector("h2#fabric-bags") !== null, id).toBe(listsBags);
       expect(doc.querySelector('nav.toc a[href="#fabric-bags"]') !== null, id).toBe(listsBags);
-      const said = [...doc.querySelectorAll("p")].filter((p) => p.textContent === line);
+      const said = [...doc.querySelectorAll("h2#fabric-bags + p")].filter(
+        (p) => p.textContent === `See ${name} backpacks or every bag in ${name}.`,
+      );
       expect(
-        said.map((p) => p.querySelector("a")?.getAttribute("href")),
+        said.map((p) => [...p.querySelectorAll("a")].map((a) => a.getAttribute("href"))),
         id,
-      ).toEqual(id === "uhmwpe" ? ["/backpacks/uhmwpe"] : []);
+      ).toEqual(name ? [[`/backpacks/${id}`, `/bags?fabric=${id}`]] : []);
     }
   }, 30_000);
 

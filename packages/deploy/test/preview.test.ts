@@ -82,7 +82,18 @@ test.each(["pass", "header", "noindex", "stale", "fragment", "query", "location"
       _redirects:
         "/packs /bags#backpacks 302\n/packs/ /bags#backpacks 302\n/uhmwpe-backpacks /backpacks/uhmwpe 301\n/uhmwpe-backpacks/ /backpacks/uhmwpe 301\n",
     });
-    const paths = ["/", "/bags", "/backpacks", "/backpacks/uhmwpe", "/bags/aer-city-pack-2", "/fabrics/ultra"];
+    const paths = [
+      "/",
+      "/bags",
+      "/backpacks",
+      "/backpacks/uhmwpe",
+      "/backpacks/nylon",
+      "/backpacks/x-pac",
+      "/backpacks/canvas",
+      "/backpacks/ecopak",
+      "/bags/aer-city-pack-2",
+      "/fabrics/ultra",
+    ];
     const seen: string[] = [];
     for (const path of paths) writeTree(site.root, { [path === "/" ? "index.html" : `${path.slice(1)}.html`]: body });
     try {
@@ -171,6 +182,10 @@ test.each([
       "bags",
       "backpacks",
       "backpacks/uhmwpe",
+      "backpacks/nylon",
+      "backpacks/x-pac",
+      "backpacks/canvas",
+      "backpacks/ecopak",
       "bags/aer-city-pack-2",
       "fabrics/ultra",
       ...(fault === "missing" ? [] : ["slings"]),

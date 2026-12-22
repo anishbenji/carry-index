@@ -1,6 +1,7 @@
 import type { ClaimSourceRef, Fabric, PublicBuild, PublicCatalogue, PublicModel, SourceRef } from "@cj/schema";
 import { fabricPath } from "./content-routes.ts";
 import { formatFabric, NNBSP } from "./format.ts";
+import type { FabricPage } from "./routes.ts";
 import { BAGS_PATH, UHMWPE_PATH } from "./routes.ts";
 import { modelSummary, valuesOf } from "./view.ts";
 
@@ -337,6 +338,21 @@ export function cardKeys(model: PublicModel, mixed = false) {
   };
 }
 
+/**
+ * Each fabric's paragraph: on its own page, and on its card where a list has several fabrics. UHMWPE has three cards and
+ * an introduction of its own (`FabricIntro`). A new row in `FABRIC_PAGES` needs a paragraph here to build.
+ */
+export const FABRIC_TEXTS: Readonly<Record<Exclude<FabricPage["id"], "uhmwpe">, string>> = {
+  nylon:
+    "Bags use nylon 6 or nylon 6,6, in weaves such as packcloth, ripstop and ballistic. CORDURA is a brand of yarn found in several of them. Many bag nylons have a coating on the back to keep water out.",
+  "x-pac":
+    "Standard X-Pac grades from Dimension-Polyant are a woven face, diagonal X-PLY yarns and a waterproof film pressed into one sheet. VX grades add a polyester taffeta backer, which X-Pac says helps hold stitches.",
+  canvas:
+    "Waxed canvas is cotton canvas dressed with wax, which helps rain bead and run off. The wax darkens the cloth and wears pale where the bag folds, and fresh wax renews it.",
+  ecopak:
+    "ECOPAK is Challenge Outdoor’s line of laminated pack fabrics. Standard grades have a woven recycled-polyester face, diagonal CrossPly yarns and a film bonded into one sheet. EPX grades add a ripstop backer on the inside, and EPLX grades leave the film bare. Hybrid grades such as EPLX600 MultiCam are not 100% recycled.",
+};
+
 const noteLink = (id: string, section = "") => ({ id, href: fabricPath(id) + section });
 
 /**
@@ -379,7 +395,7 @@ export const FAMILIES: readonly {
   {
     name: "X-Pac",
     ...noteLink("x-pac", "#build"),
-    text: "Standard X-Pac grades such as X21, X42, X50 and VX21 are a woven face, diagonal X-PLY yarns and a waterproof film pressed into one sheet. VX21 adds a polyester taffeta backer, which X-Pac says helps hold stitches.",
+    text: FABRIC_TEXTS["x-pac"],
     fabric: "x-pac",
     styles: [],
     families: ["X-Pac"],
@@ -387,7 +403,7 @@ export const FAMILIES: readonly {
   {
     name: "ECOPAK",
     ...noteLink("ecopak", "#build"),
-    text: "Challenge Outdoor’s recycled-polyester laminates. Standard grades have a woven face, diagonal CrossPly yarns and a film bonded into one sheet. EPX grades add a ripstop backer on the inside, and EPLX grades leave the film bare.",
+    text: FABRIC_TEXTS.ecopak,
     fabric: "ecopak",
     styles: [],
     families: ["ECOPAK"],
@@ -395,15 +411,15 @@ export const FAMILIES: readonly {
   {
     name: "Nylon",
     ...noteLink("nylon", "#types"),
-    text: "Bag nylon is nylon 6 or nylon 6,6, woven as packcloth, ripstop, CORDURA or ballistic, or as a maker's own fabric. Most have a coating on the back to keep water out.",
+    text: FABRIC_TEXTS.nylon,
     fabric: "nylon",
     styles: [],
     families: ["nylon"],
   },
   {
     name: "Canvas",
-    ...noteLink("canvas", "#p400"),
-    text: "Both waxed canvases here come from the Scottish mill Halley Stevensons. CTactical uses its P400 Alchemy, a cotton finished with C4X and softer waxes. EVERGOODS worked with the mill on P400 Wax C4X, which it describes as harder and more crystalline than the wax usually used on clothing.",
+    ...noteLink("canvas", "#cloth"),
+    text: FABRIC_TEXTS.canvas,
     fabric: "canvas",
     styles: [],
     families: ["canvas"],
