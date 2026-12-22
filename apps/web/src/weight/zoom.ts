@@ -116,7 +116,11 @@ export function zoomable(
   };
   svg.onpointerdown = (e) => {
     if (e.button) return;
-    if (!fingers.size) dragged = false;
+    // A redraw can remove the mark a finger is on, and then its pointerup never arrives here.
+    if (e.isPrimary) {
+      fingers.clear();
+      dragged = false;
+    }
     fingers.set(e.pointerId, e);
   };
   svg.addEventListener("pointermove", (e) => {

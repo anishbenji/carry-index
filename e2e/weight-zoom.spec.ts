@@ -40,9 +40,11 @@ const zoomedIn = (now: Awaited<ReturnType<typeof axes>>, before: Awaited<ReturnT
 const emptySpot = (svg: Locator) =>
   svg.evaluate((el) => {
     const r = el.getBoundingClientRect();
+    // Closer together than the smallest mark is wide, so none slips between them.
+    const around = [-24, -18, -12, -6, 0, 6, 12, 18, 24];
     for (let y = Math.max(r.top, 0) + 120; y < Math.min(r.bottom, innerHeight) - 120; y += 9)
       for (let x = r.left + 80; x < r.right - 60; x += 9) {
-        const near = [-26, 0, 26].flatMap((a) => [-26, 0, 26].map((b) => document.elementFromPoint(x + a, y + b)));
+        const near = around.flatMap((a) => around.map((b) => document.elementFromPoint(x + a, y + b)));
         if (near.every((n) => n?.closest("svg") === el && !n.closest("[data-point]"))) return { x, y };
       }
     throw Error("no empty place");
@@ -151,7 +153,8 @@ test("on a phone one finger scrolls the page past the whole chart, a pinch or do
   tag: "@phone-light",
 }, async ({ page }) => {
   const { plot, svg } = await openChart(page);
-  await svg.evaluate((el) => scrollTo(0, scrollY + el.getBoundingClientRect().top - 60));
+  const place = () => svg.evaluate((el) => scrollTo(0, scrollY + el.getBoundingClientRect().top - 60));
+  await place();
   const cdp = await page.context().newCDPSession(page);
   const touch = (type: string, ...points: [x: number, y: number][]) =>
     cdp.send("Input.dispatchTouchEvent", {
@@ -182,6 +185,8 @@ test("on a phone one finger scrolls the page past the whole chart, a pinch or do
   expect(await scroll()).toBeGreaterThan(top + 100);
   expect(await axes(svg)).toEqual(whole);
 
+  // The same part of the chart is under the fingers however far the swipe carried the page.
+  await place();
   top = await scroll();
   await touch("touchStart", [180, 380], [220, 420]);
   for (let i = 1; i <= 8; i++) await touch("touchMove", [180 - 9 * i, 380 - 9 * i], [220 + 9 * i, 420 + 9 * i]);
@@ -198,11 +203,32 @@ test("on a phone one finger scrolls the page past the whole chart, a pinch or do
   await expect(reset).toBeInViewport({ ratio: 1 });
   await reset.tap();
   expect(await axes(svg)).toEqual(whole);
+  // A redraw while a finger is down takes the mark under it away, and with it the news that the finger lifted.
+  const mark = await svg.evaluate((el) => {
+    for (const dot of el.querySelectorAll(".build-dot")) {
+      const b = dot.getBoundingClientRect(),
+        spot = [b.x + b.width / 2, b.y + b.height / 2] as const;
+      if (spot[1] > 200 && spot[1] < 500 && document.elementFromPoint(...spot) === dot) return spot;
+    }
+    throw Error("no mark on screen");
+  });
+  await touch("touchStart", [...mark]);
+  await page.evaluate(() => {
+    document.documentElement.dataset.units = "imperial";
+  });
+  await expect(svg.locator("text").first()).toHaveText("lb");
+  await touch("touchEnd");
+  await page.evaluate(() => {
+    document.documentElement.dataset.units = "metric";
+  });
+  await expect(svg.locator("text").first()).toHaveText("g");
+
   await swipe(-150);
   expect(await scroll()).toBeGreaterThan(top + 80);
+  expect(await axes(svg)).toEqual(whole);
   const { x, y } = await emptySpot(svg);
-  await page.touchscreen.tap(x, y);
-  await page.touchscreen.tap(x, y);
+  // Sent together: on a busy machine a second `tap` can come too late to be a double tap.
+  await Promise.all([touch("touchStart", [x, y]), touch("touchEnd"), touch("touchStart", [x, y]), touch("touchEnd")]);
   zoomedIn(await axes(svg), whole);
 });
 
