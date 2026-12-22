@@ -818,6 +818,18 @@ describe("the airline summary's address on <main>", () => {
     expect(airlineSummaryLimit(join(site({ "index.html": "x", ...pages }), SITE))).toBe(limit);
   });
 
+  it("lets a site with more bags have a larger file", () => {
+    const text = Array.from({ length: 380 }, (_, i) => Math.sin(i)).join();
+    const sha = createHash("sha256").update(text).digest();
+    const file = `assets/summary-${sha.toString("hex")}.json`;
+    const problems = (bags: number) => {
+      const pages = Object.fromEntries(Array.from({ length: bags }, (_, i) => [`bags/b${i}.html`, "x"]));
+      return measure(main(file, `sha256-${sha.toString("base64")}`), { [file]: text, ...pages }).problems;
+    };
+    expect(problems(80)).toEqual([`/${file} exceeds 3200 B`]);
+    expect(problems(100)).toEqual([]);
+  });
+
   it("fails when the file is missing, or is not the one its name and digest say", () => {
     expect(measure(main(), {}).problems).toEqual([
       `the airline summary the page names, /${file}, is not in the built site`,
