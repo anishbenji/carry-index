@@ -372,38 +372,43 @@ for (const width of [320, 359, 375, 390, 393, 430]) {
   });
 }
 
-test("each bag page's front, side and back views stand their bodies on one base line, at one body height", async ({
-  page,
-}) => {
-  let placed = 0;
-  for (const [slug, code] of Object.entries(DRAWINGS)) {
-    await page.goto(`/bags/${slug}`);
-    const named = await page
-      .locator(".spec-sheet :is(.draw,.unscaled-panel) img")
-      .evaluateAll((els) =>
-        els.map((el) => [
-          /-sketch-([\w-]+)\.svg\?v=[0-9a-f]{6}$/.exec(el.getAttribute("src") ?? "")?.[1],
-          el.getAttribute("alt"),
-        ]),
-      );
-    expect(named.length, `bag page ${code}: drawings`).toBeGreaterThanOrEqual(2);
-    for (const [view, alt] of named) {
-      const label = view?.startsWith("open")
-        ? MODELS.find((model) => model.slug === slug)?.drawings.find((drawing) =>
-            drawing.file.endsWith(`-sketch-${view}.svg`),
-          )?.label
-        : `${view === "iso" ? "three-quarter" : view} view`;
-      if (!label) throw new Error(`${slug}: missing open drawing label`);
-      const match = new RegExp(`^Line-art sketch of the (.+), ${label.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`).exec(
-        alt ?? "",
-      );
-      expect(match, `bag page ${code} ${view}: alt ${alt}`).not.toBeNull();
-      await expect(page.locator(".spec-sheet h3").first()).toContainText(match?.[1] ?? "∅");
+// One test for every bag's page would pass the 30 s limit on a busy machine, and takes longer with each bag added.
+const PAGE_PARTS = 4;
+for (let part = 1; part <= PAGE_PARTS; part++) {
+  test(`each bag page's front, side and back views stand their bodies on one base line, at one body height (part ${part} of ${PAGE_PARTS})`, async ({
+    page,
+  }) => {
+    let placed = 0;
+    const pages = Object.entries(DRAWINGS).filter((_, i) => i % PAGE_PARTS === part - 1);
+    for (const [slug, code] of pages) {
+      await page.goto(`/bags/${slug}`);
+      const named = await page
+        .locator(".spec-sheet :is(.draw,.unscaled-panel) img")
+        .evaluateAll((els) =>
+          els.map((el) => [
+            /-sketch-([\w-]+)\.svg\?v=[0-9a-f]{6}$/.exec(el.getAttribute("src") ?? "")?.[1],
+            el.getAttribute("alt"),
+          ]),
+        );
+      expect(named.length, `bag page ${code}: drawings`).toBeGreaterThanOrEqual(2);
+      for (const [view, alt] of named) {
+        const label = view?.startsWith("open")
+          ? MODELS.find((model) => model.slug === slug)?.drawings.find((drawing) =>
+              drawing.file.endsWith(`-sketch-${view}.svg`),
+            )?.label
+          : `${view === "iso" ? "three-quarter" : view} view`;
+        if (!label) throw new Error(`${slug}: missing open drawing label`);
+        const match = new RegExp(`^Line-art sketch of the (.+), ${label.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`).exec(
+          alt ?? "",
+        );
+        expect(match, `bag page ${code} ${view}: alt ${alt}`).not.toBeNull();
+        await expect(page.locator(".spec-sheet h3").first()).toContainText(match?.[1] ?? "∅");
+      }
+      placed += await checkDrawing(page.locator(".spec-sheet .draw"), slug, code, "bag page");
     }
-    placed += await checkDrawing(page.locator(".spec-sheet .draw"), slug, code, "bag page");
-  }
-  expect(placed).toBeGreaterThan(0);
-});
+    expect(placed).toBeGreaterThan(0);
+  });
+}
 
 /** Checks every drawing on the bags' pages at each width, and counts the views their column narrows. */
 async function narrowedViews(page: Page, widths: readonly number[], slugs = Object.keys(DRAWINGS)) {
