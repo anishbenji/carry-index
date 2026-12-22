@@ -28,7 +28,7 @@ import type { Block, Inline } from "../src/markdown.ts";
 import { inlineText, parseMarkdown } from "../src/markdown.ts";
 import type { Article, Maker, Post, Sheet } from "../src/notes.tsx";
 import { NOT_FOUND_FILE, UHMWPE_FILE } from "../src/routes.ts";
-import { cleanFigure, readSvgFile } from "./drawings.ts";
+import { cleanFigure, readSvgFile, shortLines } from "./drawings.ts";
 import type { PageSpec } from "./site.ts";
 
 /**
@@ -314,7 +314,7 @@ export interface LoadedContent {
   articles: Article[];
   /** Every file read, so the build can record them in its module graph. */
   files: string[];
-  /** The cleaned figure files the articles show, by site path (`fabrics/figures/<name>.svg`), to ship as they are. */
+  /** The cleaned figure files the articles show, by site path (`fabrics/figures/<name>.svg`), lines shortened, to ship. */
   figures: Map<string, string>;
 }
 
@@ -398,7 +398,7 @@ export function loadContent(dir: string, root: string = dir): LoadedContent {
           throw new Error(`the figures read add up to more than ${MAX_TOTAL_FIGURE_BYTES.toLocaleString("en")} bytes`);
         }
         const { text, width, height } = cleanFigure(svg);
-        figures.set(figureFile(name), text);
+        figures.set(figureFile(name), shortLines(text));
         sizes.set(name, { width, height });
         return { width, height };
       } catch (error) {
@@ -542,7 +542,7 @@ export function contentPages(
     {
       file: ABOUT_FILE,
       title: `About · ${SITE}`,
-      description: "What Carry Journal is: a catalogue of backpacks with each version's weight, capacity and fabric.",
+      description: "What Carry Journal is: a catalogue of bags with each version's weight, volume and fabric.",
       // No counts: a count of makers could disagree with the Makers lists (F-8).
       page: { kind: "content", content: { kind: "about" } },
     },

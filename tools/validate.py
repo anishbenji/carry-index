@@ -6,6 +6,7 @@
 Exit code 1 if any error is found. Errors block publishing; warnings do not.
 """
 import argparse, datetime, glob, json, os, re, sys
+from decimal import ROUND_HALF_UP, Decimal
 import yaml
 from jsonschema import Draft202012Validator
 
@@ -118,6 +119,56 @@ def check_lengths(variant, where, errors):
             errors.append(f'{where}: shoulder_strap ends must increase')
         for cm, inches in zip(strap['cm'], strap['in']):
             check_pair(cm, inches, 'shoulder_strap')
+
+
+NUMBER = r'(?<![\d.,])(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?'
+# The units a maker prints for each figure, with their size in the unit compared: litres, grams, ounces, cm, inches.
+# "52 x 31 x 22.5 in the UK specs" and a quoted '"50 x 30 x 20" cm' are not inches.
+PRINTED_UNITS = {
+    ('volume', 'metric'): {r'(?:l|lts|lit(?:er|re)s?)\b': 1},
+    ('weight', 'metric'): {r'kg\b': 1000, r'(?:g|gm)\b': 1},
+    ('weight', 'imperial'): {r'lbs?\b': 16, r'oz\b': 1},
+    ('dims', 'metric'): {r'cm\b': 1, r'mm\b': 0.1},
+    ('dims', 'imperial'): {r'(?:inches\b|in\b|["”″])(?!\s*(?:cm|mm|the)\b)': 1},
+}
+
+
+def printed_figures(text, units):
+    """Every number the text gives in these units, alone or in a group that shares one ("50 x 30 x 20 cm", "25–30 L")."""
+    if re.search(r'\d\s+\d+/\d|[¼½¾]', text):
+        return set()  # No record has a fraction; reading half of one would fail a correct figure.
+    text = re.sub(rf'(?<![\d.,])(\d+)\s*lbs?\b\.?,?\s*({NUMBER})\s*oz\b',
+                  lambda m: f'{int(m[1]) * 16 + float(m[2])} oz', text, flags=re.I)
+    return {round(float(n.replace(',', '')) * size, 4) for unit, size in units.items()
+            for group in re.findall(
+                rf'((?:{NUMBER}\s*[HWDL]?\s*(?:[x×/–-]|to)\s*)*{NUMBER})\s*[HWDL]?\s*{unit}', text, re.I)
+            for n in re.findall(NUMBER, group)}
+
+
+def check_as_written(variant, where, errors):
+    """Catch a typing slip: a maker's figure must be in the maker's text. Which of several printed figures applies (a
+    range, an expanded volume, another version, height or width) is for the reviewer who reads the source.
+    Returns how many figures were compared and how many were not."""
+    counts = [0, 0]
+    for (field, system), units in PRINTED_UNITS.items():
+        text = variant.get('as_written', {}).get(field)
+        entry = {'from': 'maker'} if field == 'volume' else variant.get('units', {}).get(field, {}).get(system, {})
+        if text is None or entry.get('from') != 'maker':
+            continue
+        printed = printed_figures(text, units)
+        # "Whole grams" and "Whole millimetres" in docs/units.md. Decimal, as round() takes 15.25 to 15.2.
+        place = {('weight', 'metric'): '1', ('dims', 'metric'): '0.1'}.get((field, system))
+        if place:
+            printed = {float(Decimal(str(n)).quantize(Decimal(place), ROUND_HALF_UP)) for n in printed}
+        if 'lb' in entry:
+            ours = printed_figures(entry.get('shown', f'{entry["lb"]} lb'), units)
+        else:
+            ours = entry.get('cm') or entry.get('in') or [entry.get('g', variant.get('volume_l'))]
+        readable = bool(printed) and len(printed) >= len(set(ours))
+        counts[not readable] += 1
+        if readable and (not ours or not set(ours) <= printed):
+            errors.append(f'{where}: {system} {field} {sorted(ours)} is not in the maker\'s text: {sorted(printed)}')
+    return counts
 
 
 def schema_error(e):
@@ -274,6 +325,7 @@ def main():
     model_ids, variant_ids, claim_ids = set(), set(), set()
     all_variant_ids = {v['id'] for _, b in bags for v in b['variants']}
     model_tokens = {}
+    n_compared = n_not_compared = 0
     for label, b in bags:
         m = b['model']
         if m['id'] in model_ids:
@@ -326,6 +378,9 @@ def main():
         model_tokens[m['id']] = [m['label']] + [v['name'] for v in b['variants']]
         for v in b['variants']:
             check_lengths(v, f'{label}: {v["id"]}', errors)
+            compared, not_compared = check_as_written(v, f'{label}: {v["id"]}', errors)
+            n_compared += compared
+            n_not_compared += not_compared
             # units: both systems on file, and each "converted" figure agrees with the figure it was worked out from
             un = v.get('units')
             if not un:
@@ -585,6 +640,7 @@ def main():
     print(f'{len(bags)} models, {len(variant_ids) - n_cmp} builds in sections, {n_cmp} comparison builds, '
           f'{n_claims} pros and cons, {n_features} features, {n_computed} computed')
     print(f'{verified_total} checked field values, {unverified_total} unverified')
+    print(f'{n_compared} figures compared with the maker\'s text, {n_not_compared} not compared')
     if not notes_present:
         print('skipped: my_note links not checked (data/my-notes.yaml is private and not present here)')
     print(f'{len(errors)} errors, {len(warnings)} warnings -> {os.path.relpath(args.report, ROOT)}')

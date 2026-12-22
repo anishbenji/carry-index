@@ -299,7 +299,7 @@ describe("price, grams per litre and build class (listing content slice)", () =>
   it("names the new sorts in the status line", () => {
     expect(listing(PRICED, "sort=price-asc").status).toBe("4 backpacks · Price: lowest first");
     expect(listing(PRICED, "build=ultralight&sort=gpl-asc").status).toBe(
-      "2 of 4 backpacks · Grams per litre: lowest first",
+      "2 of 4 backpacks · Weight for volume: lightest first",
     );
   });
 });

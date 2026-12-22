@@ -40,6 +40,7 @@ import { pagePath } from "../src/content-routes.ts";
 import { combinedListings, TYPE_SECTIONS, typeIsLive } from "../src/directory.ts";
 import { drawingScaleCss, drawingScales } from "../src/drawing-scale.ts";
 import { bagAlignCss, DRAWINGS, drawingFile } from "../src/drawings.ts";
+import { approvals, approvedDrawing } from "../src/HomePage.tsx";
 import {
   bagReferences,
   covers,
@@ -57,6 +58,7 @@ import { initListing } from "../src/scripts/listing-dom.ts";
 import type { Shape } from "../src/weight/draw.ts";
 import { draw, light, night, records, SCALES } from "../src/weight/draw.ts";
 import { CATALOGUE } from "./fixtures.ts";
+import { readGeometry } from "./geometry-css.ts";
 import { nounUses, wordingReport } from "./noun-uses.ts";
 
 // Placing every name on a full chart is slow work, and these tests check where names land, not how fast. On a busy
@@ -1096,6 +1098,14 @@ describe("staticSite", () => {
     const unread = pages.filter((page) => readerText(sources.get(page) ?? "") === "").length;
     expect(unread, "pages copy-check could not read whole; run bun run copy-check locally").toBe(0);
   }, 30_000);
+
+  it("matches every drawing approved for the home line-up to a published version", () => {
+    const builds = realCatalogue().models.flatMap((model) => model.builds.map((build) => ({ model, build })));
+    const unmatched = Object.keys(approvals).filter(
+      (slug) => !builds.some(({ model, build }) => build.slug === slug && approvedDrawing(model.slug, build)),
+    );
+    expect(unmatched).toEqual([]);
+  });
 
   it("links the live slings at /slings from the home page and every footer, and links only the Slings heading of the pair on /bags", async () => {
     const { sources, generate } = await started();
@@ -2157,9 +2167,55 @@ describe("staticSite", () => {
       names: ["styles-listing.css"],
     };
     generate({ [sheet.fileName]: sheet, [listingSheet.fileName]: listingSheet });
-    const html = sources.get("backpacks.html") ?? "";
+    const pages = [...sources].filter(([file]) => /^backpacks(\/page\/\d+)?\.html$/.test(file)).map(([, html]) => html);
+    const html = pages.find((page) => page.includes('id="bag-db-weigh-lighter-hugger-30l"')) ?? "";
     const style = html.slice(html.indexOf("<style>") + 7, html.indexOf("</style>"));
-    expect(style).toContain('[data-model="db-weigh-lighter-hugger-30l"] .draw{');
-    expect(style).toMatch(/\[data-model="db-weigh-lighter-hugger-30l"\] \.draw\{[^}]*--bs:-0\.15%/);
+    const card = new new Window().DOMParser()
+      .parseFromString(html, "text/html")
+      .querySelector("#bag-db-weigh-lighter-hugger-30l .listing-draw");
+    expect(readGeometry(style, card?.getAttribute("data-geo") ?? "")["--bs"]).toBe(-0.15);
+  }, 30_000);
+
+  /** Builds the lists and checks each drawn card's height against its image's; the pages checked, and how each read it. */
+  async function cardHeights(options?: StartOptions): Promise<string[]> {
+    const { sources, generate } = await started(undefined, options);
+    const listingSheet = {
+      type: "asset" as const,
+      fileName: "assets/styles-listing-AbCdEfGh.css",
+      source: "p{margin:0}.card{margin:1px}.chart{margin:2px}",
+      names: ["styles-listing.css"],
+    };
+    generate({ [sheet.fileName]: sheet, [listingSheet.fileName]: listingSheet });
+    const seen = new Set<string>();
+    for (const [file, html] of sources) {
+      if (!/^(backpacks|slings|pouches)(\/uhmwpe)?(\/page\/\d+)?\.html$/.test(file)) continue;
+      const doc = new new Window().DOMParser().parseFromString(html, "text/html");
+      const css = [...doc.querySelectorAll("style")].map((el) => el.textContent).join("");
+      for (const card of doc.querySelectorAll(".card[data-model]")) {
+        if (!card.querySelector(".listing-draw img")) continue;
+        const geo = card.querySelector(".listing-draw")?.getAttribute("data-geo");
+        const height = geo
+          ? readGeometry(css, geo)["--ht"]
+          : Number(
+              css.match(
+                new RegExp(`\\[data-model="${card.getAttribute("data-model")}"\\] \\.draw\\{--ht:(\\d+)px`),
+              )?.[1],
+            );
+        const reference = card.querySelector(".view-side img") ?? card.querySelector(".view-front img");
+        expect(height, `${file}: ${card.id}`).toBe(Number(reference?.getAttribute("height")));
+        seen.add(`${file.replace(/(\/page\/\d+)?\.html$/, "")} ${geo ? "in cards" : "in rules"}`);
+      }
+    }
+    return [...seen];
+  }
+
+  it("gives every drawn listing card its geometry: a rule in its page's sheet, or data-geo and the rules that read it", async () => {
+    const seen = await cardHeights();
+    expect(new Set(seen.map((each) => each.replace(/^\S+ /, "")))).toEqual(new Set(["in cards", "in rules"]));
+  }, 30_000);
+
+  it("reads a version only the UHMWPE list draws at its height, when that list takes the backpacks' sheet", async () => {
+    const seen = await cardHeights({ exporter: `${app}test/restricted-height-export.ts` });
+    expect(seen).toEqual(expect.arrayContaining(["backpacks in cards", "backpacks/uhmwpe in cards"]));
   }, 30_000);
 });

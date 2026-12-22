@@ -12,7 +12,7 @@ import viteConfig from "../../vite.config.ts";
 import { copied, inList, syntheticCode, syntheticSlug } from "./names.ts";
 
 const [count = "", dir = "", kind = "backpacks"] = process.argv.slice(2);
-if (!/^\d\d$/.test(count) || !dir || (kind !== "backpacks" && kind !== "slings")) {
+if (!/^\d{2,3}$/.test(count) || !dir || (kind !== "backpacks" && kind !== "slings")) {
   console.error("usage: build.ts <count> <dir> [backpacks|slings]");
   process.exit(2);
 }
