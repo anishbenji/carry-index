@@ -9,6 +9,8 @@ export interface ListIndex {
   build: string;
   /** What the place lines call a bag. */
   o: string;
+  /** The makers' names. */
+  a: string[];
   /** Each distinct value once: a bag's maker tokens, its other tokens, a version's fabric tokens, a fabric's name. */
   m: string[];
   k: string[];

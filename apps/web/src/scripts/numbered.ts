@@ -1,10 +1,6 @@
-import type { CardNode } from "../../../../packages/deploy/src/card-tree.ts";
-import { checkCard } from "../../../../packages/deploy/src/card-tree.ts";
 import { CARDS_IN_HTML, MAX_ON_PAGE } from "../routes.ts";
-import { buildCards } from "./card-tree.ts";
 import { COMBINED } from "./combined-off.ts";
-import type { IndexedBag } from "./list-index.ts";
-import { dress } from "./list-index.ts";
+import type { openList } from "./list-data.ts";
 
 const plain = (event: MouseEvent) =>
   !(event.metaKey || event.ctrlKey || event.altKey || event.shiftKey || event.button);
@@ -46,7 +42,6 @@ export function numberedPages(doc: Document, list: HTMLElement) {
     view.history.pushState("chart", "", chart.href);
     view.location.reload();
   });
-  const trees = new Map<HTMLElement, CardNode>();
   const address = (n: number) => base + (n > 1 ? `/page/${n}` : "");
   const heading = doc.getElementById("packsH");
   const title = doc.querySelector("h1");
@@ -54,20 +49,13 @@ export function numberedPages(doc: Document, list: HTMLElement) {
   const named = () => (view.location.hash.startsWith("#bag-") ? view.location.hash.slice(1) : "");
   const reset = () => ({ n: 1, push: false, id: "", cleared: false, status: "Loading…" });
   const pager = {
-    /** What the index says of each bag outside the page's HTML. */
-    bags: new Map<HTMLElement, IndexedBag>(),
-    /** Whether the bag's card is still to be fetched. */
-    lacks: (el: HTMLElement) => pager.bags.has(el) && !trees.has(el),
+    /** The list's data, once the reader has asked for it. */
+    data: undefined as ReturnType<typeof openList> | undefined,
     /** The page a page link leads to. */
     of: (target: EventTarget | null) => links.indexOf((target as Element).closest("a") as HTMLAnchorElement) + 1,
     offset: (initial - 1) * CARDS_IN_HTML,
     address,
     wanted: { ...reset(), n: initial },
-    read(el: HTMLElement, tree: unknown) {
-      checkCard(tree);
-      if (tree[1].id !== el.id) throw new Error(el.id);
-      trees.set(el, tree);
-    },
     /** Which of the matches the next drawing shows. */
     slice<T extends { el: HTMLElement }>(
       rows: T[],
@@ -117,16 +105,8 @@ export function numberedPages(doc: Document, list: HTMLElement) {
       for (const i of visible) {
         const row = rows[i];
         if (!row) continue;
-        const tree = trees.get(row.el);
-        if (tree) {
-          trees.delete(row.el);
-          const [made] = buildCards(doc, [tree]);
-          const bag = pager.bags.get(row.el);
-          if (made && bag) {
-            dress(made, bag);
-            Object.assign(row, rowOf(made));
-          }
-        }
+        const card = pager.data?.take(row.el);
+        if (card) Object.assign(row, rowOf(card));
         next.push(row.el);
       }
       // Preserve cards that stay visible, including the reader's chosen version and focus.

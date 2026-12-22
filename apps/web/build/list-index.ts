@@ -44,13 +44,17 @@ const cardName = (text: string) =>
     .slice(-7)
     .padStart(7, "0");
 
+/** An index of at most this many bytes at the edge comes in the background; a larger one waits to be asked for. */
+export const NEAR_BYTES = 5_000;
+
 export interface ListData {
+  index: string;
   build: string;
   files: Map<string, string>;
 }
 
 /** The index and one file per card for the whole list rendered as `html`, in the page's order. */
-export function listData(html: string, noun: string, script = ""): ListData {
+export function listData(html: string, noun: string, makers: string[], script = ""): ListData {
   const markup = LIST.exec(html)?.[2];
   if (markup === undefined) throw new Error("list index: the page has no list");
   const cards = readMarkup(markup);
@@ -73,6 +77,7 @@ export function listData(html: string, noun: string, script = ""): ListData {
   const [m, k, f, g] = [table(), table(), table(), table()];
   const index: Omit<ListIndex, "build"> = {
     o: noun,
+    a: makers,
     m: m.values,
     k: k.values,
     f: f.values,
@@ -99,17 +104,17 @@ export function listData(html: string, noun: string, script = ""): ListData {
     const pills = inside.filter(isPill);
     const several = own.figures !== undefined;
     const tokens = (own.t ?? "").split(" ");
-    const makers = tokens.filter((token) => token.startsWith("m")).join(" ");
+    const makerTokens = tokens.filter((token) => token.startsWith("m")).join(" ");
     const rest = tokens.filter((token) => !/^[mf]/.test(token)).join(" ");
     const fabrics = tokens.filter((token) => token.startsWith("f")).join(" ");
     type Raw = [string, number, number, number | "", number, string];
     const figures: Raw[] = several
       ? JSON.parse(own.figures as string)
       : [["", +(own.weightG ?? 0), +(own.vol ?? 0), +(own.price ?? 0), 0, own.fabricSort ?? ""]];
-    const maker = makers.split(" ")[0]?.slice(1) ?? "";
+    const maker = makerTokens.split(" ")[0]?.slice(1) ?? "";
     index.s.push(slug.startsWith(`${maker}-`) ? slug.slice(maker.length) : slug);
     index.n.push(figures.length);
-    index.M.push(m.of(makers));
+    index.M.push(m.of(makerTokens));
     index.K.push(k.of(rest));
     figures.forEach(([, grams, litres, price, , fabric], v) => {
       index.F.push(f.of(several ? (pills[v]?.[1]["data-t"] ?? "") : fabrics));
@@ -122,7 +127,7 @@ export function listData(html: string, noun: string, script = ""): ListData {
     const wanted = { ...own };
     if (several) wanted.figures = JSON.stringify(figures.map((figure, v) => [`${v + 1}`, ...figure.slice(1)]));
     const given = attributesOf(
-      `${makers} ${rest}`,
+      `${makerTokens} ${rest}`,
       figures.map(([, grams, litres, price, , fabric], v) => [
         grams,
         litres,
@@ -166,8 +171,9 @@ export function listData(html: string, noun: string, script = ""): ListData {
     )
   )
     throw new Error("list index: the columns do not give the cards' attributes back");
-  files.set(`assets/list-${build}.json`, JSON.stringify(full));
-  return { build, files };
+  const text = JSON.stringify(full);
+  files.set(`assets/list-${build}.json`, text);
+  return { build, index: text, files };
 }
 
 const sorted = (attributes: Attributes): Attributes => Object.fromEntries(Object.entries(attributes).sort());

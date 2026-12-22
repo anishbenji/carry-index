@@ -4,7 +4,7 @@
  * always has numbered pages, so its script is built without the single page's parts (`COMBINED`).
  */
 import { buildCards } from "./card-tree.ts";
-import { listData } from "./list-data.ts";
+import { listLoader } from "./list-loader.ts";
 import { numberedPages } from "./numbered.ts";
 import { NUMBERED } from "./numbered-only.ts";
 
@@ -23,7 +23,7 @@ export interface LaterCards {
   /** Starts the background download; with data saver on, only offers the cards. */
   start(on: {
     /** The bags still to come, once the filters can count them. */
-    index: (entries: HTMLElement[], rows: readonly LaterRow[]) => void;
+    index: (entries: HTMLElement[], rows: readonly LaterRow[], makers?: string[]) => void;
     /** Every card is available. */
     joined?: () => void;
     /** The reader pressed the load button. */
@@ -63,7 +63,7 @@ export function laterCards(doc: Document): LaterCards | undefined {
   const build = list?.dataset.later;
   if (!list || !view || !build) return undefined;
   const pages = numberedPages(doc, list);
-  if (pages) return listData(doc, list, build, pages);
+  if (pages) return listLoader(doc, list, build, pages);
   if (NUMBERED) return undefined;
   const entries = [...list.querySelectorAll<HTMLElement>(".card:not([data-model])")];
   const root = doc.documentElement;

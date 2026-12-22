@@ -3,7 +3,14 @@ import { brotliCompressSync, constants, gzipSync } from "node:zlib";
 import type { PublicCatalogue } from "@cj/schema";
 import { bagStylesheet, hasScopedSources, maxBuilds } from "../src/build-switch.ts";
 import { pagePath, SITE_ORIGIN } from "../src/content-routes.ts";
-import { combinedListings, directoryTotal, filterModels, mainListings, TYPE_SECTIONS } from "../src/directory.ts";
+import {
+  combinedListings,
+  directoryTotal,
+  filterModels,
+  mainListings,
+  makerLabels,
+  TYPE_SECTIONS,
+} from "../src/directory.ts";
 import { bagLayout, DRAWING_BANDS, DRAWING_OVERRIDES, drawingScales } from "../src/drawing-scale.ts";
 import type { DrawingSet } from "../src/drawings.ts";
 import { bagAlignCss } from "../src/drawings.ts";
@@ -31,7 +38,7 @@ import { listingRanks, modelsByLightest } from "../src/view.ts";
 import { checkBackpacksPage } from "./backpack-size.ts";
 import { cspPolicy, hasExternalScripts, inlineHashes, sha256, withCsp } from "./csp.ts";
 import { CARDS_IN_HTML, isBackpack, laterFiles, MAX_ON_PAGE, uhmwpeBackpacks } from "./later-cards.ts";
-import { leanCards, listData } from "./list-index.ts";
+import { leanCards, listData, NEAR_BYTES } from "./list-index.ts";
 
 /**
  * N2 (ADR-0017): the whole site's CSS under 10 KB compressed, read as 10,000 bytes at the levels Cloudflare
@@ -767,7 +774,7 @@ export function assembleSite(options: {
   // Before pagination the renderer includes every card, including those later built from data.
   const wholeLists = new Map<PageSpec, string>();
   /** One index and one set of card files for all of a list's numbered pages. */
-  const listBuilds = new Map<string, string>();
+  const listBuilds = new Map<string, { build: string; near: boolean }>();
   if (numberedOnly) wholeLists.set(numbered, options.renderBody(numbered.page));
   for (const spec of options.pages) {
     const { page } = spec;
@@ -1019,16 +1026,16 @@ export function assembleSite(options: {
     if (spec.page.kind === "backpacks" && isNumbered) {
       const { fallback: _, ...first } = spec.page;
       const path = listPath(first);
-      let build = listBuilds.get(path);
-      if (build === undefined) {
+      let data = listBuilds.get(path);
+      if (data === undefined) {
         const whole = [...wholeLists].find(([{ page }]) => page.kind === "backpacks" && listPath(page) === path)?.[1];
         const noun = first.group ? "bag" : first.uhmwpe ? "UHMWPE backpack" : "backpack";
-        const data = listData(whole ?? options.renderBody(first), noun, late);
-        for (const [file, text] of data.files) files.set(file, text);
-        build = data.build;
-        listBuilds.set(path, build);
+        const made = listData(whole ?? options.renderBody(first), noun, Object.values(makerLabels(first.models)), late);
+        for (const [file, text] of made.files) files.set(file, text);
+        data = { build: made.build, near: edgeBytes(made.index) <= NEAR_BYTES };
+        listBuilds.set(path, data);
       }
-      const later = { build, after: CARDS_IN_HTML, ...(options.linked && { linked: options.linked }) };
+      const later = { ...data, after: CARDS_IN_HTML, ...(options.linked && { linked: options.linked }) };
       body = leanCards(options.renderBody({ ...spec.page, later })) + late;
       ({ html, css } = documentOf(body));
     }

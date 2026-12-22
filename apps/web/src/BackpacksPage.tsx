@@ -40,6 +40,8 @@ import { listingRanks, listingStats, modelSummary, modelsByLightest } from "./vi
 /** The bags whose cards the browser builds from data: those past the first `after`, in the files named `build`. */
 export interface LaterBags {
   build: string;
+  /** The index is small enough to fetch before anyone asks. */
+  near?: boolean;
   /** The bags on other pages that keep a link here for old `#bag-` addresses. All of them when not given. */
   linked?: ReadonlySet<string>;
   after: number;
@@ -193,6 +195,8 @@ export function BackpacksPage(props: {
   const fabricCards = FAMILIES.map((f) => ({
     ...f,
     ...fabricCardUsage(models, f, props.graflyte),
+    // Every page of a long list names its own bags: all their names on every page would grow with the list.
+    here: numbered ? fabricCardUsage(inHtml, f) : undefined,
   })).filter((f) => f.used !== "");
   const fabrics = fabricGrid(fabricCards.length);
 
@@ -280,7 +284,7 @@ export function BackpacksPage(props: {
           <FacetControls
             types={types}
             volumes={volumePills(models)}
-            makers={makerLabels(models)}
+            makers={numbered ? undefined : makerLabels(models)}
             priced={!props.group && priced}
             fabrics={!props.group && new Set(models.map((m) => cardKeys(m).fabricSort)).size > 1}
           />
@@ -302,6 +306,7 @@ export function BackpacksPage(props: {
           data-facet-list="backpacks"
           data-types={types && types.length > 1 ? types.map((type) => type.value).join(" ") : undefined}
           data-later={props.later?.build}
+          data-near={props.later?.near ? "" : undefined}
         >
           <For each={inHtml}>{card}</For>
           <For each={numbered ? [] : models.slice(inHtml.length)}>{(model) => <LaterCard model={model} />}</For>
@@ -354,7 +359,7 @@ export function BackpacksPage(props: {
             {props.group || props.uhmwpe ? "Weight against volume" : "Weight against volume (all backpacks)"}
           </h2>
           <Show
-            when={current === 1 || props.uhmwpe}
+            when={current === 1 || (props.uhmwpe && !numbered)}
             fallback={
               <p class="lede">
                 <a data-chart href={`${base}#map`}>
@@ -452,13 +457,20 @@ export function BackpacksPage(props: {
                     </a>
                   </h3>
                   <p>{f.text}</p>
-                  <p class="used">
-                    Used by: {f.used}
-                    <Show when={f.more > 0}>
-                      {" "}
-                      <a href={f.list}>and {f.more} more</a>
-                    </Show>
-                  </p>
+                  <Show
+                    when={f.here}
+                    fallback={
+                      <p class="used">
+                        Used by: {f.used}
+                        <Show when={f.more > 0}>
+                          {" "}
+                          <a href={f.list}>and {f.more} more</a>
+                        </Show>
+                      </p>
+                    }
+                  >
+                    {(here) => <p class="used">On this page: {here().used || "none"}</p>}
+                  </Show>
                 </div>
               )}
             </For>

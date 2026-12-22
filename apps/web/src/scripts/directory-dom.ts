@@ -97,8 +97,12 @@ export function initDirectory(doc: Document): void {
   const types = LARGE && !COMBINED ? [] : (list.dataset.types?.split(" ") ?? []);
   const fragment = LARGE ? "" : types.some((t) => view.location.hash === `#type=${t}`) ? view.location.hash : "";
   const KEYS = packControls ? PACK_KEYS : (["volume", "fabric", "style", "carry"] as const);
-  const makers: Record<string, string> | null = backpacks
-    ? Object.fromEntries((JSON.parse(panel.dataset.makers ?? "[]") as string[]).map((name) => [makerId(name), name]))
+  const byId = (names: string[]) => Object.fromEntries(names.map((name) => [makerId(name), name]));
+  // A numbered list's makers come with its index. Until then any maker in a link stands.
+  let makers: Record<string, string> | null | undefined = backpacks
+    ? LARGE && !panel.dataset.makers
+      ? undefined
+      : byId(JSON.parse(panel.dataset.makers ?? "[]"))
     : null;
   const readLink = () => {
     // Numbered pages read the address again on Back, when the Type it opened with has left the fragment.
@@ -298,7 +302,7 @@ export function initDirectory(doc: Document): void {
       note.hidden = !sharedScale(scales.filter((_, i) => !p.hide[i] && rows[i]?.el.parentElement === list));
     }
     if (plot && changed) {
-      plot.match = [rows, chosen, label, makers];
+      plot.match = [rows, chosen, label, makers ?? null];
       plot.refresh?.();
     }
     for (const mark of doc.querySelectorAll<SVGElement>(".chart [data-m]")) {
@@ -670,7 +674,13 @@ export function initDirectory(doc: Document): void {
       draw,
     );
     later.start({
-      index(entries, found) {
+      index(entries, found, names) {
+        if (names && !makers) {
+          const known = byId(names);
+          makers = known;
+          for (const { chosen: from } of [linked, { chosen }])
+            from.maker = from.maker.filter((id) => Object.hasOwn(known, id));
+        }
         found.forEach(([slug, tokens, versions], i) => {
           const el = entries[i];
           if (!el) return;

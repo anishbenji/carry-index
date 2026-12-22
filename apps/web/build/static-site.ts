@@ -255,6 +255,8 @@ export function staticSite(options: StaticSiteOptions): Plugin {
   let fit: ReturnType<typeof fitAssets> | undefined;
   type Plot = Awaited<ReturnType<typeof weightAssets>>;
   let plot: Plot | undefined;
+  /** The same for a UHMWPE list in numbered pages. */
+  let uhmwpePlot: Plot | undefined;
   /** The combined lists' interactive charts, by the list's file. */
   const groupPlots = new Map<string, Plot>();
   let exportPath = "";
@@ -273,7 +275,10 @@ export function staticSite(options: StaticSiteOptions): Plugin {
       order: "pre",
       handler(source, importer) {
         // A second dynamic importer would otherwise turn the pass-through into a shared request.
-        if (source === "\0vite/preload-helper.js" && importer?.endsWith("?entry=bag")) return "\0cj-bag-preload";
+        if (source === "\0vite/preload-helper.js") {
+          const tag = /\?entry=(bag|large|combined)$/.exec(importer ?? "")?.[1];
+          return tag ? `\0cj-${tag}-preload` : null;
+        }
         if (!importer || !source.startsWith(".")) return null;
         const match = ENTRY_QUERY.exec(importer);
         const importerPath = match ? importer.slice(0, match.index) : importer;
@@ -306,7 +311,8 @@ export function staticSite(options: StaticSiteOptions): Plugin {
         // The build sets `modulePreload: false` and the lazy listing island has no CSS deps, so Vite's ~750 B preload
         // helper is dead weight; replacing it with a pass-through (pinned to the verified Vite version) lets Rolldown
         // inline raw `import("./listing-*.js")`.
-        if (id === "\0vite/preload-helper.js" || id === "\0cj-bag-preload") return preloadHelperOverride(viteVersion);
+        if (id === "\0vite/preload-helper.js" || /^\0cj-(?:bag|large|combined)-preload$/.test(id))
+          return preloadHelperOverride(viteVersion);
         const match = ENTRY_QUERY.exec(id);
         if (!match) return null;
         const realPath = id.slice(0, match.index);
@@ -361,6 +367,8 @@ export function staticSite(options: StaticSiteOptions): Plugin {
       const backpacks = catalogue.models.filter(isBackpack);
       if (options.allowedScripts?.includes("bags") && backpacks.length > CARDS_IN_HTML)
         plot = await weightAssets(backpacks);
+      const uhmwpe = uhmwpeBackpacks(catalogue.models);
+      if (plot && uhmwpe.length > MAX_ON_PAGE) uhmwpePlot = await weightAssets(uhmwpe);
       groupPlots.clear();
       if (options.allowedScripts?.includes("bags"))
         for (const { file, models, scale } of combinedListings(catalogue.models))
@@ -433,7 +441,7 @@ export function staticSite(options: StaticSiteOptions): Plugin {
         allowed.add("airlines");
         allowed.add("listing-controls");
       }
-      if (allowed.has("bags")) allowed.add("large-list").add("large-combined");
+      if (allowed.has("bags")) allowed.add("large-list").add("large-combined").add("list-data");
       if (plot || groupPlots.size) allowed.add("weight-chart");
       const keptScripts = new Map<string, number>();
       const scriptFiles = new Map<string, string>();
@@ -598,7 +606,8 @@ export function staticSite(options: StaticSiteOptions): Plugin {
           largeListCss = sheet(
             // The UHMWPE list drops versions, so a bag may be drawn there at a size, and with letters, no backpack has.
             inCards && largeUhmwpe ? [...onBackpacks, ...onUhmwpe] : onBackpacks,
-            chartRules(plot ? [] : onBackpacks, [[largeUhmwpe ? onUhmwpe : [], ".uc"]]) + (plot ? plotCss : ""),
+            chartRules(plot ? [] : onBackpacks, [[largeUhmwpe && !uhmwpePlot ? onUhmwpe : [], ".uc"]]) +
+              (plot ? plotCss : ""),
             laterCss(onBackpacks.length),
             inCards,
           );
@@ -607,8 +616,8 @@ export function staticSite(options: StaticSiteOptions): Plugin {
       const script = scriptFiles.get("weight-chart");
       if (script)
         for (const { file, page } of pages) {
-          if (page.kind !== "backpacks" || page.uhmwpe || page.fallback) continue;
-          const own = page.group ? groupPlots.get(file) : plot;
+          if (page.kind !== "backpacks" || page.fallback) continue;
+          const own = page.group ? groupPlots.get(file) : page.uhmwpe ? uhmwpePlot : plot;
           if (!own) continue;
           for (const [fileName, source] of own.files) this.emitFile({ type: "asset", fileName, source });
           page.plot = { ...own.frame, script: `/${script}` };
