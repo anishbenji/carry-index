@@ -119,6 +119,7 @@ variants:
     method: Specification list of the N2's Japanese campaign, run by NIID's distributor in Japan
     fields:
     - fabric.shell
+    - colourways
     note: Nylon for Graphite Gray, polyester for Diamond Grid Black and Pearly Gray. Dewy Moss is not in the list. NIID's own
       shop image descriptions name nylon for Diamond Grid Black and Pearly Gray.
   - date: '2026-12-21'
@@ -198,7 +199,7 @@ features:
 claims:
 - id: niid-neo-n2-note-fabric
   kind: note
-  text: NIID's Japanese distributor lists Graphite Gray in nylon, and Diamond Grid Black and Pearly Gray in polyester.
+  text: NIID's Japanese distributor lists Graphite Gray in nylon, and Diamond Grid Black and Pearly Gray in polyester. (retailer)
   support: one distributor page
   scope: material
   basis: unstated

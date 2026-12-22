@@ -3626,7 +3626,8 @@ bag-and-wallet-alpaka-flight-tote:
 makuake-niid-neo-n2:
   url: https://www.makuake.com/project/niid_neo_nomad2/
   kind: other
-  publisher: Makuake
+  publisher: Il Primo on Makuake
+  title: NEO N2 campaign
   relays_maker_info: true
   archived: null
   last_ok: '2026-12-23'
@@ -3634,7 +3635,8 @@ makuake-niid-neo-n2:
 makuake-niid-neo-n2-n1l:
   url: https://www.makuake.com/project/neo_n2_n1l/
   kind: other
-  publisher: Makuake
+  publisher: Il Primo on Makuake
+  title: NEO N3 and N1L campaign
   relays_maker_info: true
   archived: null
   last_ok: '2026-12-23'

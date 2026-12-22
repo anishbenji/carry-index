@@ -1357,7 +1357,8 @@ niid-neo-shield-210d-nylon:
     method: Specification list of the N2's Japanese campaign, run by NIID's distributor in Japan
     fields:
     - name_as_written
-    note: Names nylon for Graphite Gray. Dewy Moss is not in the list.
+    note: Names nylon for Graphite Gray. Dewy Moss is not in the list. No data sheet, coating
+      or mill is published.
   fibre: nylon
 niid-neo-shield-210d-polyester:
   name: NEO Shield 210D
