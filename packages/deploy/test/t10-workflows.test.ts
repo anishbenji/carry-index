@@ -2608,13 +2608,13 @@ describe("T10 the Lighthouse gate runs on the sealed build and on the live site,
     'bun run lighthouse --warn-speed-budgets live --base-url https://carryjournal.com --built lighthouse-artifact/public-site --shard="$SHARD"';
   const runsLighthouse = (step: Step): boolean => /\blighthouse\b/.test(step.run ?? "");
 
-  test("ci.yml's lighthouse job runs sharded across 4 legs on the site it built and gate-checked, with Playwright's Chromium", () => {
+  test("ci.yml's lighthouse job runs sharded across 2 legs on the site it built and gate-checked, with Playwright's Chromium", () => {
     const lighthouse = job("ci.yml", "lighthouse");
     expect(lighthouse.needs).toBeUndefined();
     expect(lighthouse.if).toBeUndefined();
     expect(lighthouse.env).toBeUndefined();
     expect(lighthouse.strategy?.["fail-fast"]).toBe(false);
-    expect(lighthouse.strategy?.matrix).toStrictEqual({ shard: ["1/4", "2/4", "3/4", "4/4"] });
+    expect(lighthouse.strategy?.matrix).toStrictEqual({ shard: ["1/2", "2/2"] });
     const steps = lighthouse.steps ?? [];
     expect(steps.map((s) => s.uses?.replace(/@[0-9a-f]{40}$/, "") ?? s.id ?? s.run?.trim())).toEqual([
       "actions/checkout",
@@ -3164,6 +3164,10 @@ function unitTestStepsAllowed(steps: readonly Step[]): boolean {
   return JSON.stringify(steps.map(stepShape)) === JSON.stringify(UNIT_TESTS_STEPS);
 }
 
+const SHORT_WORKSPACES = ["packages/deploy", "packages/pipeline", "packages/schema"];
+const SHORT_SUITES = SHORT_WORKSPACES.map((ws) => `bun run --cwd ${ws} test --testTimeout=15000`);
+const SHORT_JOB = `unit tests (${SHORT_WORKSPACES.join(", ")})`;
+
 const COMMAND_LINES: Record<string, string[]> = {
   "ci.yml static-checks": ["bun install --frozen-lockfile --ignore-scripts", "bun run typecheck", "bun run lint"],
   "ci.yml build": [
@@ -3196,6 +3200,7 @@ const COMMAND_LINES: Record<string, string[]> = {
     "bun x playwright install --with-deps chromium",
     "bun run speed-check",
   ],
+  "ci.yml unit-tests-short": ["bun install --frozen-lockfile --ignore-scripts", ...SHORT_SUITES],
   "ci.yml script-contract": [
     'gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/attempts/$GITHUB_RUN_ATTEMPT/jobs?per_page=100" | node -e "$CHECK_LEGS"',
   ],
@@ -3267,6 +3272,11 @@ interface LegJob {
   conclusion: string | null;
 }
 
+function unitLegs(): string[] {
+  const listed = job("ci.yml", "unit-tests").strategy?.matrix?.workspace;
+  return Array.isArray(listed) ? listed.map(String) : [];
+}
+
 function shards(): string[] {
   const listed = job("ci.yml", "browser-tests").strategy?.matrix?.shard;
   return Array.isArray(listed) ? listed.map(String) : [];
@@ -3277,14 +3287,14 @@ function lighthouseShards(): string[] {
   return Array.isArray(listed) ? listed.map(String) : [];
 }
 
-const SINGLE_JOBS = ["static checks", "build", "speed check"];
+const SINGLE_JOBS = ["static checks", "build", "speed check", SHORT_JOB];
 
 function passingLegs(): LegJob[] {
   return [
     ...SINGLE_JOBS,
     ...shards().map((shard) => `browser tests (${shard})`),
     ...lighthouseShards().map((shard) => `lighthouse (${shard})`),
-    ...workspacesWithTests().map((ws) => `unit tests (${ws})`),
+    ...unitLegs().map((ws) => `unit tests (${ws})`),
   ].map((name) => ({ name, conclusion: "success" }));
 }
 
@@ -3394,12 +3404,12 @@ describe("T10 CI runs each workspace's unit tests on a runner of its own, under 
     }
   });
 
-  test("the legs, and script contract's list of them, are exactly the workspaces with a test script", () => {
+  test("the legs and the short job's workspaces are exactly the workspaces with a test script, and script contract lists the legs", () => {
     const legs = job("ci.yml", "unit-tests").strategy?.matrix?.workspace;
     expect(Array.isArray(legs)).toBe(true);
     const expected = workspacesWithTests().sort(byName);
     expect(expected.length).toBeGreaterThan(0);
-    expect([...(legs as string[])].sort(byName)).toEqual(expected);
+    expect([...(legs as string[]), ...SHORT_WORKSPACES].sort(byName)).toEqual(expected);
     const listed = String(job("ci.yml", "script-contract").steps?.[0]?.env?.WORKSPACES ?? "");
     expect(listed.split(" ")).toEqual(legs);
   });
@@ -3412,6 +3422,46 @@ describe("T10 CI runs each workspace's unit tests on a runner of its own, under 
     expect(tests).toHaveLength(1);
     expect(tests[0]?.env).toStrictEqual({ WORKSPACE: expr("matrix.workspace") });
     expect(tests[0]?.if).toBe(UNIT_IF);
+  });
+
+  test("the short job runs its suites as plain steps, each with a leg's time, all of them inside the job's", () => {
+    type Timed<T> = T & { "timeout-minutes"?: number };
+    const legMinutes = (job("ci.yml", "unit-tests") as Timed<Job>)["timeout-minutes"] ?? 0;
+    const short = job("ci.yml", "unit-tests-short") as Timed<Job> & { name?: string };
+    expect(short.name).toBe(SHORT_JOB);
+    expect([short.needs, short.if, short.env, short.strategy]).toEqual([undefined, undefined, undefined, undefined]);
+    const steps = short.steps ?? [];
+    expect(steps.map((s) => s.uses ?? s.run)).toEqual([
+      ...UNIT_TESTS_STEPS.flatMap((s) => (s.uses === undefined ? [] : [s.uses])),
+      "bun install --frozen-lockfile --ignore-scripts",
+      ...SHORT_SUITES,
+    ]);
+    expect(steps.filter((s) => "continue-on-error" in s)).toEqual([]);
+    const suites = steps.slice(-SHORT_WORKSPACES.length) as Timed<Step>[];
+    expect(legMinutes).toBeGreaterThan(0);
+    for (const suite of suites) expect(suite["timeout-minutes"], suite.name).toBe(legMinutes);
+    expect(short["timeout-minutes"]).toBe(suites.length * legMinutes + 5);
+  });
+
+  test.each([
+    {
+      when: "the install and every earlier suite passed",
+      cancelled: false,
+      earlier: true,
+      install: "success",
+      runs: true,
+    },
+    { when: "an earlier suite failed or timed out", cancelled: false, earlier: false, install: "success", runs: true },
+    { when: "the run was cancelled", cancelled: true, earlier: true, install: "success", runs: false },
+    { when: "the install failed", cancelled: false, earlier: false, install: "failure", runs: false },
+    { when: "a step before the install failed", cancelled: false, earlier: false, install: "skipped", runs: false },
+  ])("the short job's suites each run when $when: $runs", ({ cancelled, earlier, install, runs }) => {
+    const steps = job("ci.yml", "unit-tests-short").steps ?? [];
+    expect(steps.findIndex((s) => s.id === "install")).toBe(steps.length - SHORT_WORKSPACES.length - 1);
+    for (const suite of steps.slice(-SHORT_WORKSPACES.length)) {
+      const scope = { cancelled, needsSucceeded: earlier, context: { "steps.install.outcome": install } };
+      expect(evaluate(suite.if ?? "", scope), suite.name).toBe(runs);
+    }
   });
 
   test("only the packages/checks leg installs gitleaks, before its tests", () => {
@@ -3891,7 +3941,7 @@ describe("T10 ci.yml's browser tests and Lighthouse build and check the site the
     const tests = steps[steps.length - 1];
     expect(tests?.env).toStrictEqual({
       SHARD: expr("matrix.shard"),
-      PWTEST_SHARD_WEIGHTS: "159:184:215:249:301",
+      PWTEST_SHARD_WEIGHTS: "112:67:125:194:136:194:180:184",
     });
     expect(tests?.run ?? "").not.toMatch(/\$\{\{/);
   });
