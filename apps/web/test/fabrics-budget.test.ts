@@ -7,7 +7,7 @@ import { build } from "vite";
 import { afterAll, beforeAll, expect, it, vi } from "vitest";
 import { BROTLI_EDGE_MARGIN_BYTES } from "../../../packages/checks/src/edge.ts";
 import {
-  AIRLINE_SUMMARY_LIMIT,
+  airlineSummaryLimit,
   compressed,
   largestPassingSize,
   loadRouteBudgets,
@@ -106,7 +106,7 @@ it("keeps both airline downloads and all four parts of the bag stylesheet within
   ].map(compressed);
   for (const encoding of ["gzip", "brotli"] as const) {
     expect(styles.reduce((sum, s) => sum + s[encoding], 0)).toBeLessThanOrEqual(10000);
-    expect(compressed(summary)[encoding]).toBeLessThanOrEqual(AIRLINE_SUMMARY_LIMIT);
+    expect(compressed(summary)[encoding]).toBeLessThanOrEqual(airlineSummaryLimit(outDir));
     expect(compressed(rules)[encoding]).toBeLessThanOrEqual(17000);
   }
 });
