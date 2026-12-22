@@ -83,7 +83,6 @@ export async function weightAssets(source: readonly PublicModel[], scale: ScaleN
       packed,
       rays: rays(shapes, plot),
       moved: screen.some((s) => s.laneOffset > 0),
-      split: screen.some((s) => s.dots.some((dot) => dot.fabrics.length > 1)),
     };
   }
   const phone = await picture(348, short ? 560 : 1000),
@@ -99,7 +98,6 @@ export async function weightAssets(source: readonly PublicModel[], scale: ScaleN
       sizes: bags.some((b) => new Set(b.builds.map((d) => `${d.litres} ${d.grams}`)).size > 1),
       bars: bags.some((b) => b.maxG > b.minG && b.minL === b.maxL),
       moved: phone.moved || wide.moved,
-      split: phone.split || wide.split,
       phone: phone.url,
       wide: wide.url,
       phoneRays: phone.rays,
