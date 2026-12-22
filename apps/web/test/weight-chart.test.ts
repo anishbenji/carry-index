@@ -8,7 +8,7 @@ beforeEach(async () => {
   const models: WeightChart["models"] = [
     ["near", "Near bag", "Near bag", 0, [[27, 1440, 0, "3.2 lb"]]],
     ["beside", "Beside bag", "Beside bag", 0, [[28, 1440, 0, "3.2 lb"]]],
-    ["far", "Far bag", "Far bag", 1, [[70, 1300, 0, "2.9 lb"]]],
+    ["far", "Far bag", "Far bag", 0, [[70, 1300, 0, "2.9 lb"]]],
   ];
   const data: WeightChart = { models, phone: [], wide: [] };
   vi.stubGlobal("fetch", async () => new Response(JSON.stringify(data)));
@@ -78,6 +78,23 @@ it("zooms on a double tap whose releases both come before its clicks", async () 
   await vi.waitFor(() =>
     expect(document.querySelector("[id=vplot] > div:nth-child(2) > button")?.ariaDisabled).toBe("false"),
   );
+});
+
+it("gives each click its own tap when two releases both come before the clicks", () => {
+  const empty = { clientX: 250, clientY: 800, bubbles: true };
+  const zoomOut = document.querySelector("[id=vplot] > div:nth-child(2) > button");
+  const click = (at: MouseEventInit) => svg.dispatchEvent(new MouseEvent("click", { ...at, detail: 1 }));
+  for (const [first, second, picks] of [
+    [spot(0), empty, ["0", "-1"]],
+    [spot(0), spot(2), ["0", "2"]],
+  ] as const) {
+    for (const at of [first, second]) svg.dispatchEvent(new PointerEvent("pointerup", at));
+    click(first);
+    expect(picked()).toBe(picks[0]);
+    click(second);
+    expect(picked()).toBe(picks[1]);
+    expect(zoomOut?.ariaDisabled).toBe("true");
+  }
 });
 
 it("picks the bag a click with no pointer names, after a drag", () => {

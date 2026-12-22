@@ -274,16 +274,12 @@ async function load(root: Plot) {
     lifted: MouseEvent | undefined,
     empty = 0;
   svg.onpointerup = (e) => {
-    lifted = e.button ? undefined : e;
-  };
-  svg.onpointercancel = () => {
-    lifted = undefined;
+    lifted = e;
   };
   svg.onclick = (click) => {
     // A phone moves a tap's click onto a mark near the finger, which may not be the nearest.
-    // In a fast double tap both releases can come before the first click, so the second click stands for itself.
-    const e = lifted ?? click;
-    lifted = undefined;
+    // In a fast double tap both releases can come before the first click, so a release far from a click is not its own.
+    const e = lifted && apart(lifted, click) < 11 ? lifted : click;
     // Voice control and screen readers click a mark with no pointer, which leaves `detail` at 0.
     if (!click.detail) return select(target(click.target));
     if (zoom.dragged()) return;
