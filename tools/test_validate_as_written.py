@@ -46,6 +46,7 @@ CASES = [
     ('weight', '12.7oz', grams(360), UNREAD),
     ('weight', '27.4 oz (777 g)', pounds(1.71, shown='27.4 oz'), PASS),
     ('weight', '27.4 oz (777 g)', pounds(1.71, shown='27.3 oz'), SLIP),
+    ('weight', '27.4 oz (777 g)', pounds(1.71, shown='27.4 ozz'), SLIP),
     ('weight', '2lbs 8oz | 1134g', pounds(2.5, shown='2 lb 8 oz'), PASS),
     ('weight', '2 lbs. 8 oz.', pounds(2.5), PASS),
     ('weight', '2 lbs, 8 oz', pounds(2.5), PASS),

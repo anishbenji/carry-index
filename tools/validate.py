@@ -165,7 +165,7 @@ def check_as_written(variant, where, errors):
         else:
             ours = entry.get('cm') or entry.get('in') or [entry.get('g', variant.get('volume_l'))]
         counts[not printed] += 1
-        if printed and not set(ours) <= printed:
+        if printed and (not ours or not set(ours) <= printed):
             errors.append(f'{where}: {system} {field} {sorted(ours)} is not in the maker\'s text: {sorted(printed)}')
     return counts
 
