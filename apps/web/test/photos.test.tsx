@@ -69,9 +69,10 @@ it("spaces multiple interiors and expands the photo strip for print", () => {
   expect(photoRules([{ ...base, drawings, photos: [] }])).toContain(
     ".unscaled-panel>figure+figure .vw{margin:1rem auto}.unscaled-panel>figure+figure{break-inside:avoid}",
   );
-  expect(photoRules([{ ...base, drawings, photos: [PHOTO] }])).toContain(
-    "@media print{.media{display:block;overflow:visible}.media>.unscaled-panel{break-inside:avoid}}",
-  );
+  for (const views of [drawings, []])
+    expect(photoRules([{ ...base, drawings: views, photos: [PHOTO] }])).toContain(
+      "@media print{.media{display:block;overflow:visible}.media>.unscaled-panel{break-inside:avoid}}",
+    );
 });
 
 it("reserves trim widths and offsets through fixed digit classes and rejects out-of-range trims", () => {

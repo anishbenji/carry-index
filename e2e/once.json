@@ -11,7 +11,7 @@
     "title": "an A4 portrait print of a bag page cuts nothing off",
     "tag": "once",
     "reason": "Sets the A4 portrait content width itself and prints; dark changes colour only.",
-    "proof": "Run 22 Dec 2026: a 60rem minimum width on .table-wrap table failed desktop-light, and so did the pages the known-fault filter leaves out."
+    "proof": "Run 22 Dec 2026: a 60rem minimum width on .table-wrap table failed desktop-light, and so did a build that opens the photo strip for print only on bags with several interior drawings."
   },
   {
     "file": "bags.spec.ts",

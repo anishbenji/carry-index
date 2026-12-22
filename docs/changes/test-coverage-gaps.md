@@ -1,1 +1,3 @@
-No change to the site. Two slow tests run faster, and a new check prints bag pages on A4 portrait and fails if anything is cut off.
+### Fixed
+
+- Printing a bag page that has photos shows all the photos of the chosen version, where the paper used to cut the row off after the first drawings.

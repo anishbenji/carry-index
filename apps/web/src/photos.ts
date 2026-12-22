@@ -50,11 +50,8 @@ export function photoRules(models: readonly PublicModel[], switchSize = 1): stri
     return multiple
       ? ".unscaled-panel>figure+figure .vw{margin:1rem auto}.unscaled-panel>figure+figure{break-inside:avoid}"
       : "";
-  // Print cannot scroll the phone strip to reveal the other interiors.
-  const print = multiple
-    ? "@media print{.media{display:block;overflow:visible}.media>.unscaled-panel{break-inside:avoid}}"
-    : "";
-  return PHOTO_DIGIT_CSS + photoPaneRules(models, switchSize) + print;
+  // Print cannot scroll the phone strip to reveal the rest of the gallery.
+  return `${PHOTO_DIGIT_CSS}${photoPaneRules(models, switchSize)}@media print{.media{display:block;overflow:visible}.media>.unscaled-panel{break-inside:avoid}}`;
 }
 
 /**
