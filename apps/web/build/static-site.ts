@@ -8,14 +8,14 @@ import type { Plugin } from "vite";
 import { createRunnableDevEnvironment, resolveConfig, version as viteVersion } from "vite";
 import { listingStylesheet, maxBuilds } from "../src/build-switch.ts";
 import { chartLayout, chartRules, chartSlotCss } from "../src/chart.ts";
-import { shortAddressRules, TYPE_SECTIONS } from "../src/directory.ts";
+import { combinedListings, shortAddressRules, TYPE_SECTIONS } from "../src/directory.ts";
 import { DRAWING_BANDS, DRAWING_OVERRIDES, drawingScaleCss, drawingScales } from "../src/drawing-scale.ts";
 import type { renderBody } from "../src/render.tsx";
-import { UHMWPE_FILE } from "../src/routes.ts";
+import { MAX_ON_PAGE, UHMWPE_FILE } from "../src/routes.ts";
 import { BOOT_SCRIPT_MAX_BYTES, bootScript, footerBootScript } from "../src/scripts/boot.ts";
 import { listingGeometryCss } from "./drawings.ts";
 import { fitAssets } from "./fit.ts";
-import { CARDS_IN_HTML, isBackpack, laterCss, listingSheetBags, uhmwpeBackpacks } from "./later-cards.ts";
+import { CARDS_IN_HTML, isBackpack, LATER_CSS, laterCss, listingSheetBags, uhmwpeBackpacks } from "./later-cards.ts";
 import { loadSite } from "./load-site.ts";
 import { crawlerFiles, pageDates } from "./notes.ts";
 import { sharingCards, sharingImages } from "./sharing.ts";
@@ -29,6 +29,7 @@ import {
   sheetsDir,
   withJournalRules,
 } from "./site.ts";
+import { weightAssets } from "./weight-chart.ts";
 
 export interface StaticSiteOptions {
   /** The Vite root, `apps/web`. */
@@ -214,7 +215,7 @@ export function controlsChunkProblem(chunk: ScriptChunk, name = "controls"): str
     : `cj-static-site: the ${name} script, which non-listing pages load, ${found.join("; ")}`;
 }
 
-const ENTRY_QUERY = /\?entry=(bag|home|listing|large|directory)$/;
+const ENTRY_QUERY = /\?entry=(bag|home|listing|large|combined|directory)$/;
 
 /** The exact Vite version whose `\0vite/preload-helper.js` contract has been verified for our pass-through override. */
 export const PRELOAD_HELPER_VITE_VERSION = "8.3.8";
@@ -242,6 +243,7 @@ export function staticSite(options: StaticSiteOptions): Plugin {
     [resolve(scriptsDir, "controls-listing.ts"), "listing"],
     [resolve(scriptsDir, "bags.ts"), "directory"],
     [resolve(scriptsDir, "large-list.ts"), "large"],
+    [resolve(scriptsDir, "large-combined.ts"), "combined"],
   ]);
   let siteData: ReturnType<typeof loadSite> | undefined;
   let sharing: ReturnType<typeof sharingImages> | undefined;
@@ -249,6 +251,7 @@ export function staticSite(options: StaticSiteOptions): Plugin {
   let headers = "";
   let published: string[] = [];
   let fit: ReturnType<typeof fitAssets> | undefined;
+  let plot: Awaited<ReturnType<typeof weightAssets>> | undefined;
   let exportPath = "";
   let servedSheets = "";
   return {
@@ -266,18 +269,26 @@ export function staticSite(options: StaticSiteOptions): Plugin {
       handler(source, importer) {
         // A second dynamic importer would otherwise turn the pass-through into a shared request.
         if (source === "\0vite/preload-helper.js" && importer?.endsWith("?entry=bag")) return "\0cj-bag-preload";
-        if (!importer || !source.startsWith("./")) return null;
+        if (!importer || !source.startsWith(".")) return null;
         const match = ENTRY_QUERY.exec(importer);
         const importerPath = match ? importer.slice(0, match.index) : importer;
         const tag = match?.[1] ?? entryTagByFile.get(importerPath);
-        if (!tag) return null;
+        // The combined list's script shares `routes.ts` and `card-tree.ts` with the large list's. It takes copies of its own,
+        // since a shared chunk would be one more request for both and would change the large list's file.
+        if (!tag || (tag !== "combined" && !source.startsWith("./"))) return null;
         // The large list's filters take the parts every other page is built without.
-        const part = tag === "large" && source === "./later-off.ts" ? "./later-on.ts" : source;
+        const large = tag === "large" || tag === "combined";
+        const part =
+          large && source === "./later-off.ts"
+            ? "./later-on.ts"
+            : tag === "combined" && source === "./combined-off.ts"
+              ? "./combined-on.ts"
+              : source;
         const target = resolve(dirname(importerPath), part);
         if (
           target === resolve(scriptsDir, "airlines.ts") ||
           target === listingModule ||
-          !target.startsWith(`${scriptsDir}/`) ||
+          (tag !== "combined" && !target.startsWith(`${scriptsDir}/`)) ||
           !target.endsWith(".ts")
         )
           return null;
@@ -294,9 +305,24 @@ export function staticSite(options: StaticSiteOptions): Plugin {
         const match = ENTRY_QUERY.exec(id);
         if (!match) return null;
         const realPath = id.slice(0, match.index);
-        if (!realPath.startsWith(`${scriptsDir}/`) || !realPath.endsWith(".ts")) return null;
+        if ((match[1] !== "combined" && !realPath.startsWith(`${scriptsDir}/`)) || !realPath.endsWith(".ts"))
+          return null;
         this.addWatchFile(realPath);
         const source = readFileSync(realPath, "utf8");
+        // A numbered directory never grows short cards in place. Retain both paths for mixed catalogues. A combined list
+        // has its own script, which never does.
+        if (
+          siteData &&
+          realPath.endsWith("/later-cards.ts") &&
+          siteData.pages.every(
+            ({ page }) =>
+              page.kind !== "backpacks" ||
+              page.group ||
+              page.models.length <= CARDS_IN_HTML ||
+              page.models.length > MAX_ON_PAGE,
+          )
+        )
+          return source.replace("const NUMBERED_ONLY: boolean = false", "const NUMBERED_ONLY = true");
         return fit && realPath.endsWith("/fit.ts")
           ? source.replace(
               "declare const __FIT_ASSET__: VerifiedAsset;",
@@ -326,6 +352,17 @@ export function staticSite(options: StaticSiteOptions): Plugin {
       // Only a build with a list that needs it makes the large list's script, so no other build ships or changes a file.
       if (options.allowedScripts?.includes("bags") && catalogue.models.filter(isBackpack).length > CARDS_IN_HTML)
         this.emitFile({ type: "chunk", id: resolve(scriptsDir, "large-list.ts"), name: "large-list" });
+      if (
+        options.allowedScripts?.includes("bags") &&
+        combinedListings(catalogue.models).some((group) => group.models.length > CARDS_IN_HTML)
+      )
+        this.emitFile({ type: "chunk", id: resolve(scriptsDir, "large-combined.ts"), name: "large-combined" });
+      const backpacks = catalogue.models.filter(isBackpack);
+      if (options.allowedScripts?.includes("bags") && backpacks.length > CARDS_IN_HTML) {
+        this.emitFile({ type: "chunk", id: resolve(scriptsDir, "weight-chart.ts"), name: "weight-chart" });
+        plot = await weightAssets(backpacks);
+        this.addWatchFile(resolve(options.root, "src/weight/plot.css"));
+      }
       const loaded = await loadRenderer(options.root);
       render = loaded.render;
       for (const file of [...loaded.files, options.headers, ...siteData.files]) this.addWatchFile(file);
@@ -390,7 +427,8 @@ export function staticSite(options: StaticSiteOptions): Plugin {
         allowed.add("airlines");
         allowed.add("listing-controls");
       }
-      if (allowed.has("bags")) allowed.add("large-list");
+      if (allowed.has("bags")) allowed.add("large-list").add("large-combined");
+      if (plot) allowed.add("weight-chart");
       const keptScripts = new Map<string, number>();
       const scriptFiles = new Map<string, string>();
       const fonts: string[] = [];
@@ -426,6 +464,7 @@ export function staticSite(options: StaticSiteOptions): Plugin {
       const directory = scriptFiles.get("bags");
       if (allowed.has("bags") && !directory) this.error("cj-static-site: the directory script was not built");
       const largeList = scriptFiles.get("large-list");
+      const largeCombined = scriptFiles.get("large-combined");
       const listing = scriptFiles.get("listing");
       if (allowed.has("listing") && !listing) this.error("cj-static-site: the listing script was not built");
       const bagControls = scriptFiles.get("bag-controls");
@@ -514,13 +553,15 @@ export function staticSite(options: StaticSiteOptions): Plugin {
         const { sets } = drawings;
         const scales = drawingScales(onBackpacks, sets, DRAWING_BANDS, DRAWING_OVERRIDES, onUhmwpe);
         for (const { file, page } of pages) {
-          if (page.kind !== "backpacks" || !page.group || !page.drawingScales) continue;
+          if (page.kind !== "backpacks" || !page.group || page.fallback || !page.drawingScales) continue;
           const scale = page.drawingScales;
           combinedCss.set(
             file,
             listingStylesheet(
               text(listingSheet.source),
-              drawingScaleCss(scale) + listingGeometryCss(page.models, sets, scale),
+              drawingScaleCss(scale) +
+                listingGeometryCss(page.models, sets, scale) +
+                (page.models.length > CARDS_IN_HTML ? LATER_CSS : ""),
               chartSlotCss(chartLayout(page.models, page.group.chart).geometry),
               maxBuilds(page.models),
             ),
@@ -547,13 +588,21 @@ export function staticSite(options: StaticSiteOptions): Plugin {
         if (ownSheet)
           largeListCss = sheet(
             onBackpacks,
-            chartRules(onBackpacks, [[largeUhmwpe ? onUhmwpe : [], ".uc"]]),
+            chartRules(plot ? [] : onBackpacks, [[largeUhmwpe ? onUhmwpe : [], ".uc"]]) +
+              (plot ? readFileSync(resolve(options.root, "src/weight/plot.css"), "utf8") : ""),
             laterCss(onBackpacks.length),
           );
       }
+      const script = scriptFiles.get("weight-chart");
+      if (plot && script) {
+        for (const [fileName, source] of plot.files) this.emitFile({ type: "asset", fileName, source });
+        for (const { page } of pages)
+          if (page.kind === "backpacks" && !page.group && !page.uhmwpe && !page.fallback)
+            page.plot = { ...plot.frame, script: `/${script}` };
+      }
       const renderPage = render;
       const sections = pages.flatMap(({ page }) =>
-        page.kind === "backpacks" && page.group ? [TYPE_SECTIONS[page.group.types[0]]] : [],
+        page.kind === "backpacks" && page.group && !page.fallback ? [TYPE_SECTIONS[page.group.types[0]]] : [],
       );
       const site = assembleSite({
         combinedCss,
@@ -570,6 +619,7 @@ export function staticSite(options: StaticSiteOptions): Plugin {
         headers,
         ...(directory ? { directorySrc: `/${directory}` } : {}),
         ...(largeList ? { largeListSrc: `/${largeList}` } : {}),
+        ...(largeCombined ? { largeCombinedSrc: `/${largeCombined}` } : {}),
         redirects: shortAddressRules(
           catalogue.models,
           published,

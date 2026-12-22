@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test } from "vitest";
 import { main } from "../src/cli.ts";
@@ -128,59 +128,93 @@ test.each(["pass", "header", "noindex", "stale", "fragment", "query", "location"
   },
 );
 
-test.each(["pass", "missing", "alias", "query", "unrelated", "slash", "slash-status", "status", "target", "stale"])(
-  "combined listing transition %s",
-  async (fault) => {
-    const aliases = ["/crossbodies", "/crossbodies/"];
-    const baseline = ["slings", "crossbodies"]
-      .flatMap((name) => ["", "/"].map((slash) => `/${name}${slash} /bags#${name} 302\n`))
+const PASSES = ["pass", "numbered", "shrunk"];
+test.each([
+  ...PASSES,
+  "missing",
+  "alias",
+  "query",
+  "unrelated",
+  "slash",
+  "slash-status",
+  "status",
+  "target",
+  "stale",
+  "past-end",
+  "page-stale",
+  "page-header",
+  "compare-404",
+  "shrunk-past-end",
+])("combined listing transition %s", async (fault) => {
+  const aliases = ["/crossbodies", "/crossbodies/"];
+  const baseline = ["slings", "crossbodies"]
+    .flatMap((name) => ["", "/"].map((slash) => `/${name}${slash} /bags#${name} 302\n`))
+    .join("");
+  const shrunk = fault.startsWith("shrunk");
+  const numbered = ["numbered", "past-end", "compare-404"].includes(fault) || fault.startsWith("page");
+  // What a build writes for a list that has shrunk to one page.
+  const retired = (list: string) =>
+    ["", "/"]
+      .map((slash) => `${list}/page/2${slash} ${list} 302\n${list}/compare${slash} ${list}#table 302\n`)
       .join("");
-    const site = minimalSite({
-      _redirects: aliases
+  const site = minimalSite({
+    _redirects:
+      aliases
         .slice(0, fault === "alias" ? 1 : 2)
         .map((path) => `${path} /slings#type=crossbody 302\n`)
-        .join(""),
-    });
-    try {
-      const body = '<main id="backpacks"></main>';
-      for (const path of [
-        "index",
-        "bags",
-        "backpacks",
-        "backpacks/uhmwpe",
-        "bags/aer-city-pack-2",
-        "fabrics/ultra",
-        ...(fault === "missing" ? [] : ["slings"]),
-      ])
-        writeTree(site.root, { [`${path}.html`]: body });
-      const run = smoke(
-        site.root,
-        "https://example.com",
-        async (url) => {
-          if (url.pathname === "/slings/")
-            return new Response(null, {
-              status: fault === "slash-status" ? 308 : 307,
-              headers: { location: `/slings${fault === "slash" ? "" : url.search}` },
-            });
-          if (aliases.includes(url.pathname))
-            return new Response(null, {
-              status: fault === "status" ? 301 : 302,
-              headers: {
-                location: `/slings${fault === "query" ? "" : url.search}#type=${fault === "target" ? "sling" : "crossbody"}`,
-              },
-            });
-          if (url.pathname === "/backpacks/page/2") return new Response(null, { status: 404 });
-          const headers = new Headers({ "x-robots-tag": "noindex" });
-          for (const line of MINIMAL_HEADERS.split("\n").filter((line) => line.startsWith("  ")))
-            headers.set(line.slice(2, line.indexOf(":")), line.slice(line.indexOf(":") + 2));
-          return new Response(fault === "stale" && url.pathname === "/slings" ? "old" : body, { headers });
-        },
-        baseline + (fault === "unrelated" ? "/other /bags#other 302\n" : ""),
-      );
-      if (fault === "pass") expect(await run).toBe(2);
-      else await expect(run).rejects.toThrow();
-    } finally {
-      site.cleanup();
-    }
-  },
-);
+        .join("") + (shrunk ? retired("/slings") : ""),
+  });
+  try {
+    const body = '<main id="backpacks"></main>';
+    for (const path of [
+      "index",
+      "bags",
+      "backpacks",
+      "backpacks/uhmwpe",
+      "bags/aer-city-pack-2",
+      "fabrics/ultra",
+      ...(fault === "missing" ? [] : ["slings"]),
+      ...(numbered ? ["slings/page/2", "slings/compare"] : []),
+    ])
+      writeTree(site.root, { [`${path}.html`]: body });
+    const run = smoke(
+      site.root,
+      "https://example.com",
+      async (url) => {
+        if (url.pathname === "/slings/")
+          return new Response(null, {
+            status: fault === "slash-status" ? 308 : 307,
+            headers: { location: `/slings${fault === "slash" ? "" : url.search}` },
+          });
+        if (aliases.includes(url.pathname))
+          return new Response(null, {
+            status: fault === "status" ? 301 : 302,
+            headers: {
+              location: `/slings${fault === "query" ? "" : url.search}#type=${fault === "target" ? "sling" : "crossbody"}`,
+            },
+          });
+        const [, list = "", page] = /^(\/slings)\/(page\/2|compare)\/?$/.exec(url.pathname) ?? [];
+        if (shrunk && list)
+          return new Response(null, {
+            status: 302,
+            headers: { location: `${list}${url.search}${page === "compare" ? "#table" : ""}` },
+          });
+        if (fault === "compare-404" && page === "compare") return new Response(body, { status: 404 });
+        if (fault.endsWith("past-end") && url.pathname === "/slings/page/3") return new Response(null);
+        if (!existsSync(join(site.root, `${url.pathname === "/" ? "index" : url.pathname}.html`)))
+          return new Response(null, { status: 404 });
+        const headers = new Headers({ "x-robots-tag": "noindex" });
+        for (const line of MINIMAL_HEADERS.split("\n").filter((line) => line.startsWith("  ")))
+          headers.set(line.slice(2, line.indexOf(":")), line.slice(line.indexOf(":") + 2));
+        if (fault === "page-header" && page) headers.delete("x-robots-tag");
+        const stale = { stale: "/slings", "page-stale": "/slings/page/2" }[fault] === url.pathname;
+        return new Response(stale ? "old" : body, { headers });
+      },
+      baseline + (fault === "unrelated" ? "/other /bags#other 302\n" : ""),
+    );
+    if (PASSES.includes(fault)) expect(await run).toBe(shrunk ? 6 : 2);
+    else await expect(run).rejects.toThrow();
+  } finally {
+    site.cleanup();
+  }
+});

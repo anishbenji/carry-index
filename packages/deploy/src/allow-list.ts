@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { fitSchema } from "@cj/schema";
 import { z } from "zod";
+import { checkedChart } from "../../schema/src/weight-chart.ts";
 import { checkCard } from "./card-tree.ts";
 import { isPlainIco, isPlainPng } from "./icons.ts";
 import { hasUnknownNamedReference } from "./named-refs.ts";
@@ -225,7 +226,8 @@ function canonicalJson(bytes: Uint8Array): Uint8Array {
 }
 
 // The deploy gate cannot depend on the web app. The directory tests keep these two expressions identical.
-export const BACKPACK_FALLBACK_FILE = /^(backpacks(?:\/uhmwpe)?)\/(page\/(?:[2-9]|[1-9]\d+)|compare)\.html$/;
+export const BACKPACK_FALLBACK_FILE =
+  /^(backpacks(?:\/uhmwpe)?|slings|pouches)\/(page\/(?:[2-9]|[1-9]\d+)|compare)\.html$/;
 
 export const ALLOW_LIST: readonly AllowListRow[] = [
   { kind: "page", path: /^(?:(?:bags|fabrics)\/)?[a-z0-9-]+\.html$/, accepts: isPage },
@@ -275,6 +277,13 @@ export const ALLOW_LIST: readonly AllowListRow[] = [
     canonical: canonicalJson,
   },
   { kind: "fixed file", path: /^_headers$/, accepts: isUtf8 },
+  {
+    kind: "weight chart",
+    path: /^assets\/weight-chart-[a-f0-9]{8}\.json$/,
+    accepts: isLater(checkedChart),
+    canonical: canonicalJson,
+  },
+  { kind: "weight chart picture", path: /^assets\/weight-still-[a-f0-9]{8}\.svg$/, accepts: isDrawing },
   { kind: "favicon", path: /^favicon\.svg$/, accepts: isDrawing },
   // The raster icons, binary: checked structurally (icons.ts) and pinned to the reviewed files' exact bytes. An ICO
   // with a 16 px and a 32 px PNG frame for /favicon.ico; a 180 px opaque PNG for iOS home screens.

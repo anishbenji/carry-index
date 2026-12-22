@@ -272,11 +272,26 @@ fabric family notes) is in `src/pages.tsx`.
   drawn by its published height (times a view's body correction, see Drawings), with height, width and depth lines
   from the card's builds. When only some of a card's builds have a size, each of those has its own lines, marked
   with its pane, so a chosen build with no size shows none.
-- The chart marks each build class by shape as well as colour (WCAG 1.4.1): structured an ink dot, ultralight a
+- On `/backpacks`, `build/weight-chart.ts` draws two still SVGs in grams and litres. A phone gets
+  the narrow picture. As the chart approaches the screen the directory loads the chart script,
+  which requests the data with an integrity check. A failed download gets one retry. The picture
+  stays until the interactive drawing is ready. The seal checks the data against `weightChartSchema`.
+- `src/weight/draw.ts` draws the same axes and marks for the still and live views. Shape identifies
+  the class and colour identifies the fabric. The largest mark shows the lightest build.
+  Twelve dashed guides run from red at the heavy end to green at the light end. Each has a caption.
+  Metric uses 15 to 50 g/L in steps of 5, then 60, 70, 80 and 95. Imperial uses 4, 5, 6, 7, 8, 9, 10,
+  12, 14, 17, 21 and 28 L/lb, spaced by slope.
+  The page reserves space for the controls before the script arrives. Print scales the whole drawing to fit.
+  Equal volumes can shift by up to 0.4 L, short of halfway to the next volume. A name can sit beside
+  a mark or point anywhere clear on its range. The two saved layouts use tenths of a pixel.
+  The browser places names again after a filter or resize and remembers the unfiltered positions.
+  Filtering fades the bags outside the selection and leaves the axes in place. The picker lists all
+  matches, including unnamed marks. Hover or tap for details, or tap again to cycle through neighbours.
+- The other listing charts mark each build class by shape as well as colour (WCAG 1.4.1): structured an ink dot, ultralight a
   signal-coloured square on the dot's centre and size, packable a purple ring; the legend's swatches match. A model's
   other builds take the smaller size (`dot-2`) in the same shape, and its range bar takes its class colour
   (`vbar c-<class>`).
-- `src/chart.ts` lays out both charts at build time. The axes round out to 5 L and 200 g steps.
+- `src/chart.ts` lays out those charts at build time. The axes round out to 5 L and 200 g steps.
   Longer model names get space first, with ties broken by model slug. Each full name stays inside the plot
   and clear of other names, dots, weight ranges and the density captions for both unit systems. Grid and
   density lines run on behind a name, whose halo in the sheet's colour keeps them off its letters. A short leader points toward a displaced name.
@@ -316,7 +331,7 @@ fabric family notes) is in `src/pages.tsx`.
   share a point). The rate-line labels stay in the readable text colour: the
   `fill` of `.chart .ray-l` in `src/listing.css` is the one switch to colour them by line instead
   (`fill: var(--y)`), which six of the light colours would fail at 4.5:1.
-- On a narrow screen the chart keeps a minimum width of 860 px (its viewBox width), so its text is never drawn
+- On a narrow screen the UHMWPE chart keeps a minimum width of 860 px (its viewBox width), so its text is never drawn
   below its stated size; it scrolls sideways inside its box (labelled "Weight against volume chart"). On paper it fits the page. On a phone (under 700 px) the
   comparison table keeps its sticky model column narrow enough for Weight to show alongside it; it scrolls inside a box at most 75 % of the screen tall, with its header
   row and model column kept in view; a link focused there has a scroll margin that keeps it clear of the header row.
@@ -1068,6 +1083,17 @@ chart on the first page only ([ADR-0056 amendment](adr/amendments/0056-large-lis
 `/backpacks/uhmwpe` has its own. Later pages of `/backpacks` keep the `#map` section and its heading, with the link "Chart on page 1". Pages change in place, so a reader who opened page 2 can be at `/backpacks` in
 a document without the chart. `src/scripts/numbered.ts` then answers a plain click on the link with a reload and marks the
 history entry; the new page clears the mark, moves the focus to the chart's heading and scrolls to it.
+
+**Combined lists with more than 20 bags** ([ADR-0060 amendment](adr/amendments/0060-numbered-pages.md)). `/slings` and
+`/pouches` stay on one page up to 20 bags. From the 21st they use the numbered pages above: 20 full cards a page at
+`/slings/page/N`, the chart on the first page, and the whole table at `/slings/compare`. Combined lists have no
+top-row stage in between. The Type filter, the other filters and the sort work over every page, and the old `#type=` and `#bag-` addresses
+open the page they name. The deploy gate's allow-list and `BACKPACK_FALLBACK_FILE` in `src/routes.ts` name each list, so a
+new group needs an entry in both. These lists load `large-combined.ts`, the numbered script with Type kept and the one-page
+steps compiled out (`combined-on.ts`). `bun run size` holds it and `listing-controls.ts` to 14,000 B together. When
+a list first crosses 20, add its new addresses to `data/published-addresses.json`; if it shrinks, the build sends each page
+to the list and the comparison to `#table` with a 302. To see one, run
+`bun apps/web/test/large-site/build.ts 23 <empty folder> slings`.
 
 `build/later-cards.ts` turns the markup of the other
 cards into `assets/later-index-<hash8>.json` (what the filters read) and `assets/later-data-<hash8>.json` (the elements, as a

@@ -33,15 +33,7 @@ import {
   UhmwpeIntro,
 } from "./pages.tsx";
 import type { BackpackFallback } from "./routes.ts";
-import {
-  BACKPACKS_PATH,
-  backpackPath,
-  bagPath,
-  CARDS_IN_HTML,
-  MAX_ON_PAGE,
-  pageNumber,
-  UHMWPE_PATH,
-} from "./routes.ts";
+import { BACKPACKS_PATH, bagPath, CARDS_IN_HTML, listPath, pageNumber, singlePageMax, UHMWPE_PATH } from "./routes.ts";
 import { sharedScale } from "./scripts/listing-rules.ts";
 import { listingRanks, listingStats, modelSummary, modelsByLightest } from "./view.ts";
 
@@ -51,7 +43,18 @@ export interface LaterBags {
   after: number;
 }
 
+export interface PlotFrame {
+  script: string;
+  url: string;
+  integrity: string;
+  phone: string;
+  wide: string;
+  fabrics: string[];
+  phoneRays: string;
+  wideRays: string;
+}
 export function BackpacksPage(props: {
+  plot?: PlotFrame;
   models: readonly PublicModel[];
   graflyte?: readonly PublicModel[];
   drawings: Readonly<Record<string, DrawingSet>>;
@@ -72,7 +75,7 @@ export function BackpacksPage(props: {
   const mixed = singleCurrency(models) === null;
   const priced = models.some((model) => modelSummary(model).priced > 0);
   const ranks = props.group ? undefined : listingRanks(models, props.uhmwpe ? "UHMWPE backpack" : "backpack");
-  const numbered = models.length > MAX_ON_PAGE && props.fallback !== "compare";
+  const numbered = models.length > singlePageMax(props) && props.fallback !== "compare";
   const current = pageNumber(props.fallback);
   const start = numbered && props.later ? (current - 1) * CARDS_IN_HTML : 0;
   const inHtml = models.slice(start, props.later && start + props.later.after);
@@ -100,8 +103,9 @@ export function BackpacksPage(props: {
     );
   };
 
-  const base = props.group?.path ?? backpackPath(props.uhmwpe);
+  const base = listPath(props);
   const name = props.group?.title ?? (props.uhmwpe ? "UHMWPE backpacks" : "Backpacks");
+  const pagesLabel = props.group ? `${name} pages` : "Backpack pages";
   const card = (model: PublicModel) => (
     <Card
       mixed={mixed}
@@ -141,7 +145,7 @@ export function BackpacksPage(props: {
           <h1 class="display">
             {name} · {second ? "Page 2" : "Comparison"}
           </h1>
-          <nav class="thin" aria-label="Backpack pages">
+          <nav class="thin" aria-label={pagesLabel}>
             <a href={base}>Page 1</a> ·{" "}
             {second ? <a href={`${base}/compare`}>Full comparison table</a> : <a href={`${base}/page/2`}>Page 2</a>}
           </nav>
@@ -296,7 +300,7 @@ export function BackpacksPage(props: {
           <For each={numbered ? [] : models.slice(inHtml.length)}>{(model) => <LaterCard model={model} />}</For>
         </ol>
         <Show when={numbered && props.later}>
-          <nav aria-label="Backpack pages" data-pages>
+          <nav aria-label={pagesLabel} data-pages>
             <For each={Array.from({ length: Math.ceil(models.length / CARDS_IN_HTML) }, (_, i) => i + 1)}>
               {(n) => (
                 <>
@@ -310,7 +314,7 @@ export function BackpacksPage(props: {
               Full comparison table
             </a>
           </nav>
-          <ul data-other aria-label="Backpacks on other pages">
+          <ul data-other aria-label={props.group ? "Bags on other pages" : "Backpacks on other pages"}>
             <For each={models.filter((model) => !inHtml.includes(model))}>
               {(model) => (
                 <li id={`bag-${model.slug}`}>
@@ -363,10 +367,56 @@ export function BackpacksPage(props: {
                 <ClassRange label={packableLabel(models)} range={ranges.packable} one={packableBuilds(models) === 1} />
               </p>
             )}
-            <Chart preset={props.group?.chart} models={models} backpacks uhmwpe={props.uhmwpe} />
-            <p class="legend">
-              <For each={classes}>{(c) => <span class={`lg c-${c}`}>{CLASS_NAMES[c]}</span>}</For>
-            </p>
+            {props.plot ? (
+              <div
+                id="vplot"
+                data-src={props.plot.script}
+                data-json={props.plot.url}
+                data-integrity={props.plot.integrity}
+              >
+                <div class="plot-controls"></div>
+                <div class="chart-wrap">
+                  <picture>
+                    <source media="(max-width:600px)" srcset={props.plot.phone} />
+                    <img
+                      loading="lazy"
+                      width="1082"
+                      height="1120"
+                      src={props.plot.wide}
+                      alt="Backpack weights in grams against volume in litres. The comparison table lists every backpack."
+                    />
+                  </picture>
+                  <svg
+                    class="chart"
+                    role="img"
+                    aria-label="Weight against volume. The comparison table lists every backpack."
+                    font-size="12"
+                    font-weight="650"
+                  >
+                    <g class="contrast-guides">
+                      <svg aria-hidden="true" viewBox="0 0 348 1000">
+                        <path class="ray" d={props.plot.phoneRays} />
+                      </svg>
+                      <svg aria-hidden="true" viewBox="0 0 1082 1120">
+                        <path class="ray" d={props.plot.wideRays} />
+                      </svg>
+                    </g>
+                  </svg>
+                </div>
+                <small>
+                  <For each={props.plot.fabrics}>{(name) => <span hidden={!name}>{name}</span>}</For>
+                  <br />● Structured　■ Ultralight　○ Packable. The largest mark shows the lightest build. Bars join the
+                  lightest and heaviest builds. Marks at the same volume can shift up to 0.4 L either way.
+                </small>
+              </div>
+            ) : (
+              <>
+                <Chart preset={props.group?.chart} models={models} backpacks uhmwpe={props.uhmwpe} />
+                <p class="legend">
+                  <For each={classes}>{(c) => <span class={`lg c-${c}`}>{CLASS_NAMES[c]}</span>}</For>
+                </p>
+              </>
+            )}
           </Show>
         </section>
       </Show>

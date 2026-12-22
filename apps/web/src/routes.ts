@@ -32,8 +32,12 @@ export const UHMWPE_FILE = "backpacks/uhmwpe.html";
 
 export const CARDS_IN_HTML = 20;
 export const MAX_ON_PAGE = 30;
-/** The list and suffix captured here also drive redirects when a published page disappears. */
-export const BACKPACK_FALLBACK_FILE = /^(backpacks(?:\/uhmwpe)?)\/(page\/(?:[2-9]|[1-9]\d+)|compare)\.html$/;
+/**
+ * The numbered and comparison pages of each approved list. A new combined list is added here only once approved.
+ * The list and suffix captured here also drive redirects when a published page disappears.
+ */
+export const BACKPACK_FALLBACK_FILE =
+  /^(backpacks(?:\/uhmwpe)?|slings|pouches)\/(page\/(?:[2-9]|[1-9]\d+)|compare)\.html$/;
 export type BackpackFallback = `page/${number}` | "compare";
 export const pageNumber = (fallback?: BackpackFallback): number =>
   fallback && fallback !== "compare" ? Number(fallback.slice(5)) : 1;
@@ -46,6 +50,11 @@ export function backpackFallbacks(count: number): BackpackFallback[] {
   ];
 }
 export const backpackPath = (uhmwpe?: boolean) => (uhmwpe ? UHMWPE_PATH : BACKPACKS_PATH);
+type AnyList = { group?: { path: string } | undefined; uhmwpe?: boolean | undefined };
+/** The address of a list's first page. */
+export const listPath = (list: AnyList): string => list.group?.path ?? backpackPath(list.uhmwpe);
+/** The most bags a list shows without numbered pages. */
+export const singlePageMax = (list: AnyList): number => (list.group ? CARDS_IN_HTML : MAX_ON_PAGE);
 
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 

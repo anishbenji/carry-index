@@ -2,6 +2,7 @@ import { cardFit } from "./card-fit.ts";
 /**
  * The directory and backpack listing's filters and sort, and the button that applies a shared link's (ADR-0056). Volume pills reuse the build-time markup; the other groups are built from the rows' data.
  */
+import { COMBINED } from "./combined-off.ts";
 import { LARGE, laterCards, waitingView } from "./later-off.ts";
 import type { ComparisonTable } from "./listing-dom.ts";
 import type { State } from "./listing-rules.ts";
@@ -62,14 +63,17 @@ const inOrder = (key: Key, values: Iterable<string>): string[] =>
 /** What a query's valid part chooses, one list per key. */
 function chosenIn(search: string): { chosen: Chosen; sort: string } {
   const query = new URLSearchParams(search);
-  const chosen = { type: LARGE ? "" : (query.get("type") ?? "") } as Chosen;
+  const chosen = { type: LARGE && !COMBINED ? "" : (query.get("type") ?? "") } as Chosen;
   for (const key of PACK_KEYS) chosen[key] = inOrder(key, (query.get(key) ?? "").split(",").filter(Boolean));
   return { chosen, sort: query.get("sort") ?? "" };
 }
 
 const stateOf = (chosen: Chosen, sort: string): State | undefined =>
   // `read`, not `parse`, whose length limit is for links: this one is longer than the link it came from.
-  read(`?${PACK_KEYS.map((key) => `${key}=${chosen[key].join()}`).join("&")}&sort=${sort}`, LARGE ? "" : chosen.type);
+  read(
+    `?${PACK_KEYS.map((key) => `${key}=${chosen[key].join()}`).join("&")}&sort=${sort}`,
+    LARGE && !COMBINED ? "" : chosen.type,
+  );
 
 /**
  * Wires the directory. A large list's page leaves some cards out (`later-cards.ts`); all that deals with them is under
@@ -86,18 +90,23 @@ export function initDirectory(doc: Document): void {
   const count = doc.querySelector<HTMLElement>("[data-count]");
   if (!view || !list || !openButton || !applyButton || !panel || !count) return;
 
-  // Combined listings cap at CARDS_IN_HTML (`combinedListings`), so a large list is always a backpack listing.
   const backpacks = LARGE || list.dataset.facetList === "backpacks";
-  const packControls = LARGE || (backpacks && !panel.hasAttribute("data-combined"));
-  const typeField = LARGE ? null : panel.querySelector<HTMLSelectElement>("#cj-type");
-  const types = LARGE ? [] : (list.dataset.types?.split(" ") ?? []);
+  const packControls = !COMBINED && (LARGE || (backpacks && !panel.hasAttribute("data-combined")));
+  const typeField = LARGE && !COMBINED ? null : panel.querySelector<HTMLSelectElement>("#cj-type");
+  const types = LARGE && !COMBINED ? [] : (list.dataset.types?.split(" ") ?? []);
   const fragment = LARGE ? "" : types.some((t) => view.location.hash === `#type=${t}`) ? view.location.hash : "";
   const KEYS = packControls ? PACK_KEYS : (["volume", "fabric", "style", "carry"] as const);
   const makers: Record<string, string> | null = backpacks
     ? Object.fromEntries((JSON.parse(panel.dataset.makers ?? "[]") as string[]).map((name) => [makerId(name), name]))
     : null;
   const readLink = () => {
-    const state = parse(view.location.search, types, fragment, packControls ? makers : null);
+    // Numbered pages read the address again on Back, when the Type it opened with has left the fragment.
+    const state = parse(
+      view.location.search,
+      types,
+      COMBINED ? view.location.hash : fragment,
+      packControls ? makers : null,
+    );
     if (state?.o === "fabric-asc" && !panel.hasAttribute("data-fabrics")) state.o = "";
     return chosenIn(state ? format(state) : "");
   };
@@ -109,6 +118,22 @@ export function initDirectory(doc: Document): void {
         )
       : [],
   );
+  const plot = LARGE && !COMBINED && doc.querySelector<import("./weight-chart.ts").Plot>("#vplot");
+  if (plot)
+    new IntersectionObserver(
+      (entries, o) => {
+        if (entries[0]?.isIntersecting) {
+          o.disconnect();
+          const scripts = doc.querySelector<HTMLTemplateElement>("template[data-plot]")?.content;
+          const first = scripts?.querySelector("script");
+          if (first && scripts) {
+            first.onerror = () => doc.head.append(scripts);
+            doc.head.append(first);
+          }
+        }
+      },
+      { rootMargin: "500px" },
+    ).observe(plot);
   const chartMarks = backpacks ? [...doc.querySelectorAll<SVGElement>(".chart [data-m]")] : [];
   const later = LARGE ? laterCards(doc) : undefined;
   const mountFit = backpacks && cardFit(doc);
@@ -217,7 +242,7 @@ export function initDirectory(doc: Document): void {
         st ? format(st) : "",
       );
     }
-    if (!(LARGE && later?.pages)) {
+    if (!COMBINED && !(LARGE && later?.pages)) {
       const homes = new Map<Element, HTMLElement[]>();
       for (const i of p.order) {
         const el = rows[i]?.el;
@@ -269,6 +294,13 @@ export function initDirectory(doc: Document): void {
       if (!note.textContent && note.dataset.note) note.textContent = note.dataset.note;
       note.hidden = !sharedScale(scales.filter((_, i) => !p.hide[i] && rows[i]?.el.parentElement === list));
     }
+    if (plot && changed) {
+      plot.match = [
+        filter ? new Set(rows.filter((r) => !r.el.hidden).map((r) => r.el.id.slice(4))) : null,
+        PACK_KEYS.flatMap((k) => chosen[k].map((v) => (k === "maker" ? makers?.[v] : label(k, v)))).join(" · "),
+      ];
+      plot.refresh?.();
+    }
     for (const mark of chartMarks) {
       // A dot needs one matching version. A bar needs one at each end, with endpoints separated by |.
       const groups = mark.dataset.v?.split("|");
@@ -305,7 +337,7 @@ export function initDirectory(doc: Document): void {
     if (instead) instead.hidden = target?.hidden !== true;
     if (LARGE && later?.pages) {
       showAll.href = later.pages.address(1);
-    } else {
+    } else if (!COMBINED) {
       const { history, location } = view;
       try {
         history.replaceState(
@@ -329,6 +361,8 @@ export function initDirectory(doc: Document): void {
   let typed = false;
   const message = (text = ""): void => {
     error.textContent = text;
+    // Every restored, cleared or undone choice comes through here.
+    if (COMBINED && typeField) typeField.value = chosen.type;
     if (text) paint?.();
     for (const input of rangeInputs) {
       if (text) input.setAttribute("aria-invalid", "true");
@@ -342,10 +376,15 @@ export function initDirectory(doc: Document): void {
   };
   let paint: (() => void) | undefined;
   /** Redraws with the control in use held still: the title, the scale note and the jump links above the panel change
-   *  with the list, and so do the panel's own groups. A control scrolled off screen is no longer in use. */
+   *  with the list, and so do the panel's own groups. A control scrolled off screen is no longer in use. A numbered
+   *  combined list applies a shared Type late, so there the section the address names is held too, unless a page turns. */
   const hold = (
     redraw: () => void,
-    used: Element | null = panel.contains(doc.activeElement) ? doc.activeElement : null,
+    used: Element | null = panel.contains(doc.activeElement)
+      ? doc.activeElement
+      : COMBINED && anchor?.matches("section") && !later?.pages?.wanted.push
+        ? anchor
+        : null,
   ): void => {
     const { top, bottom } = used?.getBoundingClientRect() ?? { top: 0, bottom: 0 };
     redraw();
@@ -363,6 +402,12 @@ export function initDirectory(doc: Document): void {
     else draw();
   };
 
+  if (plot)
+    plot.clear = () => {
+      chosen = empty;
+      clearFields();
+      change();
+    };
   const applyRange = (): void => {
     if (rangeInputs.some((input) => input.validity.badInput || !/^(?:\d{1,3})?$/.test(input.value))) {
       message("Use whole numbers from 0 to 999.");
@@ -651,7 +696,7 @@ export function initDirectory(doc: Document): void {
         paint?.();
       },
       joined() {
-        if (!later.pages)
+        if (!COMBINED && !later.pages)
           rows.forEach((row, i) => {
             rows[i] = rowOf(doc.getElementById(row.el.id) ?? row.el);
           });

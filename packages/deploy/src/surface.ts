@@ -242,12 +242,11 @@ function walkSchema(name: string, root: JsonSchema): Walked {
     return { keys: [], rest: true };
   };
   const visitArray = (node: { readonly [key: string]: unknown }, path: string, refs: ReadonlySet<string>): void => {
-    const items = [
-      ...(Array.isArray(node.prefixItems) ? node.prefixItems : []),
-      ...("items" in node ? [node.items] : []),
-    ];
-    if (items.length === 0) visit(true, `${path}[]`, refs);
-    for (const item of items) visit(item, `${path}[]`, refs);
+    // A tuple can gain another field of an existing type. Keep each position distinct.
+    const prefix = Array.isArray(node.prefixItems) ? node.prefixItems : [];
+    for (const [i, item] of prefix.entries()) visit(item, `${path}[${i}]`, refs);
+    if ("items" in node) visit(node.items, `${path}[]`, refs);
+    else if (!prefix.length) visit(true, `${path}[]`, refs);
   };
   visit(root, name, new Set());
   return found;

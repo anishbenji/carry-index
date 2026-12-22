@@ -1,20 +1,19 @@
 import { spawnSync } from "node:child_process";
-import { cpSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import type { PublicCatalogue } from "@cj/schema";
 import solid from "@solidjs/vite-plugin";
 import { build } from "vite";
 import { loadDrawings } from "../../build/drawings.ts";
-import { isBackpack } from "../../build/later-cards.ts";
 import { loadRenderer, staticSite } from "../../build/static-site.ts";
 import { drawingScales } from "../../src/drawing-scale.ts";
 import { BODY_BOXES, BODY_CENTRES, DRAWINGS, LISTING_FIT, SCALED_VIEWS } from "../../src/drawings.ts";
 import viteConfig from "../../vite.config.ts";
-import { syntheticCode, syntheticSlug } from "./names.ts";
+import { copied, inList, syntheticCode, syntheticSlug } from "./names.ts";
 
-const [count = "", dir = ""] = process.argv.slice(2);
-if (!/^\d\d$/.test(count) || !dir) {
-  console.error("usage: build.ts <count> <dir>");
+const [count = "", dir = "", kind = "backpacks"] = process.argv.slice(2);
+if (!/^\d\d$/.test(count) || !dir || (kind !== "backpacks" && kind !== "slings")) {
+  console.error("usage: build.ts <count> <dir> [backpacks|slings]");
   process.exit(2);
 }
 const repo = fileURLToPath(new URL("../../../../", import.meta.url));
@@ -28,6 +27,7 @@ for (const path of ["drawings", "content/materials", "data/published-addresses.j
   });
 
 process.env.LARGE_LIST_COUNT = count;
+process.env.LARGE_LIST = kind;
 
 const published = Object.keys(DRAWINGS).length;
 const own = <T>(table: Readonly<Record<string, T>>) => table as Record<string, T>;
@@ -35,19 +35,19 @@ const from = `${dir}/catalogue.json`;
 const exported = spawnSync("bun", [`${app}test/large-site/export.ts`, from], { stdio: "inherit", env: process.env });
 if (exported.status !== 0) process.exit(1);
 const catalogue = JSON.parse(readFileSync(from, "utf8")) as PublicCatalogue;
-const models = catalogue.models.filter(isBackpack);
+const models = catalogue.models.filter(inList(kind));
 const originals = models.filter(({ slug }) => !slug.startsWith("synthetic-pack-"));
 for (let n = originals.length + 1; n <= Number(count); n++) {
-  const original = originals[(n * 5) % originals.length];
+  const original = copied(originals, n, Number(count));
   const code = original && DRAWINGS[original.slug];
   if (!code) continue;
   const copy = syntheticCode(n);
-  for (const view of ["front", "side", "back", "iso"]) {
-    const source = `${inputs}drawings/${code}/sketch/${code}-sketch-${view}.svg`;
-    if (!existsSync(source)) continue;
-    mkdirSync(`${inputs}drawings/${copy}/sketch`, { recursive: true });
-    cpSync(source, `${inputs}drawings/${copy}/sketch/${copy}-sketch-${view}.svg`);
-  }
+  const sketches = `${inputs}drawings/${code}/sketch`;
+  const prefix = `${code}-sketch-`;
+  mkdirSync(`${inputs}drawings/${copy}/sketch`, { recursive: true });
+  for (const file of existsSync(sketches) ? readdirSync(sketches) : [])
+    if (file.startsWith(prefix))
+      cpSync(`${sketches}/${file}`, `${inputs}drawings/${copy}/sketch/${copy}-sketch-${file.slice(prefix.length)}`);
   own(DRAWINGS)[syntheticSlug(n)] = copy;
   const boxes = BODY_BOXES[code];
   if (boxes) own(BODY_BOXES)[copy] = boxes;
@@ -80,6 +80,8 @@ await build({
     }),
   ],
 });
+
+if (kind === "slings") process.exit(0);
 
 const { render } = await loadRenderer(app);
 const { sets } = loadDrawings(inputs, catalogue.models);

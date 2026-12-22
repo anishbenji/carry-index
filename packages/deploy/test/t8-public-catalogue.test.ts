@@ -229,8 +229,11 @@ function withExtraKey(root: unknown, location: (string | number)[], extra: Recor
 }
 
 function leafPaths(value: unknown, path: string, out: Set<string>): Set<string> {
-  if (Array.isArray(value)) for (const item of value) leafPaths(item, `${path}[]`, out);
-  else if (typeof value === "object" && value !== null)
+  if (Array.isArray(value)) {
+    // Photo widths are a tuple. Each declared position needs its own value in the sample.
+    for (const [i, item] of value.entries())
+      leafPaths(item, path.endsWith(".widths") ? `${path}[${i}]` : `${path}[]`, out);
+  } else if (typeof value === "object" && value !== null)
     for (const [key, inner] of Object.entries(value)) leafPaths(inner, `${path}.${key}`, out);
   else out.add(path);
   return out;

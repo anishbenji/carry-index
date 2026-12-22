@@ -156,10 +156,46 @@ export function evaluateEachFileSizes(root: string): EdgeResult {
   return { ok, lines };
 }
 
+/** The scripts of a combined list in numbered pages, which exist only once such a list passes 20 bags. */
+const COMBINED_SCRIPTS = {
+  controls: "apps/web/dist/client/assets/listing-controls-*.js",
+  island: "apps/web/dist/client/assets/large-combined-*.js",
+};
+/** As the large list's pair in `package.json`: with the inline boot snippet it stays under the 15 KB listing budget. */
+export const COMBINED_SCRIPTS_LIMIT_BYTES = 14_000;
+
+/**
+ * Holds the two scripts of a numbered combined list to one limit, at the largest of gzip 8 and 9 and Brotli 4 and 11.
+ * It has no `size-limit` row, since a row whose pattern matches no file fails and most builds have no such list.
+ */
+export function evaluateCombinedScripts(root: string): EdgeResult {
+  const label = "combined list scripts";
+  const island = globSync(COMBINED_SCRIPTS.island, { cwd: root });
+  if (island.length === 0) return { ok: true, lines: [`${label}: no combined list has numbered pages`] };
+  const controls = globSync(COMBINED_SCRIPTS.controls, { cwd: root });
+  if (controls.length === 0) return { ok: false, lines: [`${label}: listing-controls matches no file; failing`] };
+  const files = [...controls, ...island].map((file) => readFileSync(join(root, file)));
+  const total = (size: (bytes: Buffer) => number) => files.reduce((sum, bytes) => sum + size(bytes), 0);
+  const gzip = (level: number) => total((bytes) => gzipSync(bytes, { level }).length);
+  const brotli = (quality: number) =>
+    total((bytes) => brotliCompressSync(bytes, { params: { [constants.BROTLI_PARAM_QUALITY]: quality } }).length);
+  const largest = Math.max(
+    gzip(9),
+    gzip(GZIP_LEVEL),
+    Math.max(brotli(11), brotli(BROTLI_QUALITY)) + files.length * BROTLI_EDGE_MARGIN_BYTES,
+  );
+  const ok = largest <= COMBINED_SCRIPTS_LIMIT_BYTES;
+  return {
+    ok,
+    lines: [`${label}: ${largest} B, limit ${COMBINED_SCRIPTS_LIMIT_BYTES} B: ${ok ? "pass" : "FAIL"}`],
+  };
+}
+
 /**
  * Ensures every built stylesheet in `apps/web/dist/client.sheets` and every stylesheet or script anywhere under
  * `apps/web/dist/client` is covered in both gzip and Brotli by root `package.json` `size-limit` or
- * `size-limit-each-file` rows, so a new sheet or script cannot slip past `bun run size` unmeasured.
+ * `size-limit-each-file` rows, so a new sheet or script cannot slip past `bun run size` unmeasured. A combined list's
+ * script is covered by `evaluateCombinedScripts`.
  */
 export function evaluateAssetCoverage(root: string): EdgeResult {
   const pkg: unknown = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
@@ -171,6 +207,10 @@ export function evaluateAssetCoverage(root: string): EdgeResult {
       : undefined;
   const gzipCovered = new Set<string>();
   const brotliCovered = new Set<string>();
+  for (const file of globSync(COMBINED_SCRIPTS.island, { cwd: root }).map(normalizePath)) {
+    gzipCovered.add(file);
+    brotliCovered.add(file);
+  }
   if (Array.isArray(rawLimit)) {
     for (const target of rawLimit) {
       const { path, limit, gzip, brotli } = (typeof target === "object" && target !== null ? target : {}) as {
