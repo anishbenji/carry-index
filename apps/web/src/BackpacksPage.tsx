@@ -43,6 +43,8 @@ export interface LaterBags {
   after: number;
 }
 
+const MARKS = { structured: "●", ultralight: "■", packable: "○" };
+
 export interface PlotFrame {
   script: string;
   url: string;
@@ -105,6 +107,7 @@ export function BackpacksPage(props: {
   };
 
   const base = listPath(props);
+  const noun = props.group ? "bag" : "backpack";
   const name = props.group?.title ?? (props.uhmwpe ? "UHMWPE backpacks" : "Backpacks");
   const pagesLabel = props.group ? `${name} pages` : "Backpack pages";
   const card = (model: PublicModel) => (
@@ -375,6 +378,7 @@ export function BackpacksPage(props: {
                 data-src={props.plot.script}
                 data-json={props.plot.url}
                 data-integrity={props.plot.integrity}
+                data-scale={props.group?.scale}
               >
                 <div class="plot-controls"></div>
                 <div class="chart-wrap">
@@ -385,13 +389,13 @@ export function BackpacksPage(props: {
                       width="1082"
                       height="1120"
                       src={props.plot.wide}
-                      alt="Backpack weights in grams against volume in litres. The comparison table lists every backpack."
+                      alt={`${props.group ? "Bag" : "Backpack"} weights in grams against volume in litres. The comparison table lists every ${noun}.`}
                     />
                   </picture>
                   <svg
                     class="chart"
                     role="img"
-                    aria-label="Weight against volume. The comparison table lists every backpack."
+                    aria-label={`Weight against volume. The comparison table lists every ${noun}.`}
                     font-size="12"
                     font-weight="650"
                   >
@@ -407,8 +411,8 @@ export function BackpacksPage(props: {
                 </div>
                 <small>
                   <For each={props.plot.fabrics}>{(name) => <span hidden={!name}>{name}</span>}</For>
-                  <br />● Structured　■ Ultralight　○ Packable. The largest mark shows the lightest build. Bars join the
-                  lightest and heaviest builds. Marks at the same volume can shift up to 0.4 L either way.
+                  <br />
+                  {`${classes.map((c) => `${MARKS[c]} ${CLASS_NAMES[c]}`).join(" ")}. The largest mark shows the lightest build. Bars join the lightest and heaviest builds. Marks at the same volume can shift up to 0.4 L either way.`}
                 </small>
               </div>
             ) : (

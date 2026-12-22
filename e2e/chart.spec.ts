@@ -415,15 +415,17 @@ test("a page loaded in imperial draws the lines in place, with no transition", {
   await expectLinesIn(page, "imperial");
 });
 
-for (const route of [LISTING, "/backpacks"]) {
+for (const route of [LISTING, "/backpacks", "/slings"]) {
   test(`${route} keeps every full bag name clear of marks, and its lines unbroken`, async ({ page, isMobile }) => {
     await page.setViewportSize(isMobile ? { width: 390, height: 844 } : { width: 1280, height: 800 });
     // A list split into pages shows some of its bags on each, takes a shared filter as it loads and charts them all.
     const split = await paged(page.request, route);
-    const total = split ? await listCount(page.request, route) : 0;
-    await gotoReady(page, route === "/backpacks" ? "/backpacks?volume=20-24" : route);
+    const interactive = route !== LISTING;
+    const total = split || interactive ? await listCount(page.request, route) : 0;
+    const filter = { "/backpacks": "?volume=20-24", "/slings": "?type=sling" }[route] ?? "";
+    await gotoReady(page, route + filter);
     // The shared volume filter replaces cards. Wait for it before reading card names across two browser calls.
-    if (split && route === "/backpacks") {
+    if (interactive && (split || route === "/slings")) {
       await showChart(page);
       await expect(page.locator("#vplot [data-dim]").first()).toBeAttached();
     }
@@ -440,7 +442,7 @@ for (const route of [LISTING, "/backpacks"]) {
           cards.map(([id = "", name]) => [id, name && chartName({ slug: id.replace(/^bag-/, ""), name })]),
         ),
       };
-      if (route === "/backpacks") {
+      if (interactive) {
         const plot = page.locator("#vplot");
         await expect(plot.locator("[data-point]")).toHaveCount(total);
         await expect(plot.locator("[data-point] text").first()).toBeVisible();
@@ -609,8 +611,9 @@ for (const route of [LISTING, "/backpacks"]) {
     await check();
     await page.locator('[data-units-set="imperial"]').click();
     await check();
-    if (route === "/backpacks") {
-      if (!split) await page.getByRole("button", { name: "Apply shared filters and sort" }).click();
+    if (interactive) {
+      if (!split && route === "/backpacks")
+        await page.getByRole("button", { name: "Apply shared filters and sort" }).click();
       await expect(page.locator("#vplot [data-dim]").first()).toBeAttached();
       await check();
       await page.locator('[data-units-set="metric"]').click();

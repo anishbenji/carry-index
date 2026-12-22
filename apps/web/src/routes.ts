@@ -6,9 +6,17 @@ export interface TypeGroup {
   title: string;
   chart: "compact" | "standard";
   drawingScale: "common" | "bands";
+  /** The interactive chart's axes and guides (`src/weight/draw.ts`). Without one the list has the still chart. */
+  scale?: "slings";
 }
 export const TYPE_GROUPS: readonly TypeGroup[] = [
-  { types: ["sling", "crossbody"], title: "Slings and crossbodies", chart: "compact", drawingScale: "common" },
+  {
+    types: ["sling", "crossbody"],
+    title: "Slings and crossbodies",
+    chart: "compact",
+    drawingScale: "common",
+    scale: "slings",
+  },
   { types: ["pouch"], title: "Pouches", chart: "compact", drawingScale: "common" },
 ];
 

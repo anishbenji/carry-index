@@ -1448,6 +1448,11 @@ function statementSections(statements: PublicModel["makerSays"], builds: readonl
   return [{ bp: undefined, lines }];
 }
 
+/** Whether a listing card shows airline fit. NO_CARRY_TYPES in packages/schema/src/bag-types.ts: the web app imports
+ *  schema types only. */
+export const showsFit = (model: PublicModel): boolean =>
+  !["pouch", "dopp-kit", "packing-cube", "laptop-sleeve"].includes(model.category);
+
 /** What both cards hold. `pxPerMm`, the listing's drawing scale, is given on the listing only. */
 function CardContents(props: CardProps & { pxPerMm?: number }) {
   const bag = props.pxPerMm === undefined;
@@ -1457,8 +1462,7 @@ function CardContents(props: CardProps & { pxPerMm?: number }) {
   const multi = summary.count > 1;
   // The summary follows catalogue order even when the listing omits other fabrics.
   const { catalogueBuilds = model.builds }: PublicModel & { catalogueBuilds?: PublicModel["builds"] } = model;
-  // NO_CARRY_TYPES in packages/schema/src/bag-types.ts. The web app imports schema types only.
-  const showFit = !["pouch", "dopp-kit", "packing-cube", "laptop-sleeve"].includes(model.category);
+  const showFit = showsFit(model);
   const gallery = photoGroups(model, builds);
   const claims = model.claims;
   const makerSections = statementSections(model.makerSays, builds);

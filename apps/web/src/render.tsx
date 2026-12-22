@@ -3,6 +3,7 @@ import { renderToString } from "@solidjs/web";
 import type { LaterBags } from "./BackpacksPage.tsx";
 import { BackpacksPage } from "./BackpacksPage.tsx";
 import { BagsPage } from "./BagsPage.tsx";
+import { showsFit } from "./Card.tsx";
 import { ABOUT_PATH, JOURNAL_PATH, LEARN_PATH, SOURCES_PATH } from "./content-routes.ts";
 import type { DrawingScales } from "./drawing-scale.ts";
 import type { DrawingSet } from "./drawings.ts";
@@ -13,6 +14,7 @@ import { ContentPageView } from "./notes.tsx";
 import { BagPage, NotFoundPage, SiteLayout } from "./pages.tsx";
 import type { BackpackFallback } from "./routes.ts";
 import { BAGS_PATH, bagPath, HOME_PATH, listPath } from "./routes.ts";
+import type { VerifiedAsset } from "./scripts/verified-asset.ts";
 import type { BagRank } from "./view.ts";
 
 export type StaticPage =
@@ -75,13 +77,17 @@ const TEXT_MARK = /<!--!\$-->/g;
 
 /**
  * `latest` is the newest journal post, if there is one: the home page names it and every page's menu has Journal.
- * The footer links to the lead sections of the listings built for this catalogue.
+ * The footer links to the lead sections of the listings built for this catalogue. `fit` is the airline summary's
+ * address and digest, named on the pages whose scripts read it.
  */
 export function renderBody(
   page: StaticPage,
   latest?: Post,
   sections: readonly import("./directory.ts").TypeSection[] = [],
+  fit?: VerifiedAsset,
 ): string {
+  const usesFit =
+    page.kind === "bag" || (page.kind === "backpacks" && page.fallback !== "compare" && page.models.some(showsFit));
   return renderToString(
     () => (
       <SiteLayout
@@ -90,6 +96,7 @@ export function renderBody(
         home={page.kind === "home"}
         journal={latest !== undefined}
         sections={sections}
+        fit={usesFit ? fit : undefined}
         skipTarget={page.kind === "content" && page.content.kind === "article" ? "page" : "start"}
       >
         {page.kind === "backpacks" ? (
