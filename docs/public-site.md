@@ -726,6 +726,9 @@ The shared sheet comes in two forms: the rules only some fabric notes use (the a
 sit in one block marked `@supports (--note-extras: 1)` in `src/notes.css`, and `build/site.ts` strips that block
 (`withoutNoteExtras`) from the sheet of every page that uses none of them (`needsNoteExtras`): the fabric notes hub,
 about, sources and 404 pages, and the bag and listing sheets, so the hub stays under its 14 kB budget.
+The rules only the older chart uses sit in blocks marked `@supports (--old-chart: 1)` in `src/listing.css`. A combined
+backpack-type list whose chart is not loaded separately (`/pouches`) keeps them; every other sheet drops them. The rules both
+charts use (line weights, print, forced colours, skipped rendering off screen) stay outside those blocks.
 Bag pages share the rules for unscaled panels, solo drawings, missing drawings and unverified figures. Only wide
 layouts, photo galleries and multiple versions need the larger optional blocks. Drawings or photos add the fixed
 alignment rules. A gallery adds crop and pane rules. Multi-version bags use the largest version count for their switch type

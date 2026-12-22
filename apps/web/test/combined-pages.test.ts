@@ -5,6 +5,7 @@ import { LATER_CSS } from "../build/later-cards.ts";
 import { crawlerFiles } from "../build/notes.ts";
 import { assembleSite, sitePages } from "../build/site.ts";
 import { loadRenderer } from "../build/static-site.ts";
+import type { PlotFrame } from "../src/BackpacksPage.tsx";
 import { shortAddressRules } from "../src/directory.ts";
 import { initDirectory } from "../src/scripts/directory-dom.ts";
 import { CATALOGUE } from "./fixtures.ts";
@@ -338,4 +339,20 @@ describe("a reader on a numbered combined list", () => {
       "Carry",
     ]);
   });
+});
+
+it("keeps the old chart's rules only on the list that draws it", () => {
+  const css = `${LISTING}@supports (--old-chart: 1){.vbar{fill:red}}`;
+  const plot = { script: "/assets/weight-chart-abcdefgh.js", fabrics: [] as string[] } as PlotFrame;
+  const styles = (own?: PlotFrame) => {
+    const pages = specs(20).map((spec) =>
+      spec.page.kind === "backpacks" && spec.page.group
+        ? { ...spec, page: { ...spec.page, ...(own && { plot: own }) } }
+        : spec,
+    );
+    const page = assemble(20, { pages, combinedCss: new Map([["slings.html", css]]) }).get("slings.html") ?? "";
+    return /<style>([^<]*)</.exec(page)?.[1];
+  };
+  expect(styles()).toContain(".vbar{fill:red}");
+  expect(styles(plot)).not.toContain(".vbar");
 });
