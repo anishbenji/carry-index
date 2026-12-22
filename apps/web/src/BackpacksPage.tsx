@@ -410,7 +410,7 @@ export function BackpacksPage(props: {
                 <small>
                   <For each={props.plot.fabrics}>{(name) => <span hidden={!name}>{name}</span>}</For>
                   <br />
-                  {`${classes.map((c) => `${MARKS[c]} ${CLASS_NAMES[c]}`).join("　")}. The largest mark shows the lightest build. Bars join the lightest and heaviest builds. Marks at the same volume can shift up to 0.4 L either way.`}
+                  {`${classes.map((c) => `${MARKS[c]} ${CLASS_NAMES[c]}`).join(" ")}. The largest mark shows the lightest build. Bars join the lightest and heaviest builds. Marks at the same volume can shift up to 0.4 L either way.`}
                 </small>
               </div>
             ) : (

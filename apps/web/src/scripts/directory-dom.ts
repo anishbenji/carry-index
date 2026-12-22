@@ -295,12 +295,11 @@ export function initDirectory(doc: Document): void {
       note.hidden = !sharedScale(scales.filter((_, i) => !p.hide[i] && rows[i]?.el.parentElement === list));
     }
     if (plot && changed) {
+      const picked = PACK_KEYS.flatMap((k) => chosen[k].map((v) => (k === "maker" ? makers?.[v] : label(k, v))));
+      if (typeField?.value) picked.unshift(typeField.selectedOptions[0]?.text);
       plot.match = [
         filter ? new Set(rows.filter((r) => !r.el.hidden).map((r) => r.el.id.slice(4))) : null,
-        [
-          ...(typeField?.value ? [typeField.selectedOptions[0]?.text] : []),
-          ...PACK_KEYS.flatMap((k) => chosen[k].map((v) => (k === "maker" ? makers?.[v] : label(k, v)))),
-        ].join(" · "),
+        picked.join(" · "),
       ];
       plot.refresh?.();
     }
