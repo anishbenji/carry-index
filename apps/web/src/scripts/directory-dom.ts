@@ -381,7 +381,7 @@ export function initDirectory(doc: Document): void {
       list.ariaBusy = rest === undefined ? null : "true";
       const mine = ++drawing;
       rest?.then(
-        () => mine === drawing && commit(true),
+        () => mine === drawing && hold(() => commit(true)),
         () => mine === drawing && waiting?.load(),
       );
     }

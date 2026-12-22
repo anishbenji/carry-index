@@ -69,7 +69,10 @@ if (extra < 0) {
 const A = ["Nor", "Vel", "Tam", "Kes", "Or", "Bry", "Hal", "Quil", "Sar", "Dun", "Fen", "Lum", "Mar", "Pel", "Rov", "Tor", "Wex", "Yar", "Zem", "Cal"];
 const B = ["dale", "wick", "ora", "stead", "ven", "mark", "field", "ro", "ett", "holm", "by", "and", "ica", "low", "ane"];
 const realMakers = new Set(originals.map(({ file }) => (file.model as Obj).brand)).size;
-const makerCount = Math.max(1, Math.round(realMakers * (total / originals.length) ** 0.75) - realMakers);
+/** `--as 300` keeps the makers of a 300-bag copy, so that a 301-bag one differs from it by one bag alone. */
+const as = args.indexOf("--as");
+const sized = as < 0 ? total : Number(args[as + 1]);
+const makerCount = Math.max(1, Math.round(realMakers * (sized / originals.length) ** 0.75) - realMakers);
 const makers: { id: string; name: string }[] = [];
 for (let i = 0; makers.length < makerCount; i++) {
   const name = `${A[(i * 7) % A.length]}${B[(i * 11 + Math.floor(i / A.length)) % B.length]}${i >= 300 ? ` ${Math.floor(i / 300) + 1}` : ""}`;
