@@ -934,9 +934,14 @@ export function assembleSite(options: {
     if (large && fallback !== "compare" && directorySrc !== undefined && largeListSrc === undefined)
       throw new Error(`${spec.file}: a list of over ${CARDS_IN_HTML} bags needs its own script`);
     const lateSrc = fallback === "compare" ? undefined : large ? largeListSrc : directorySrc;
+    // Inert, server-written URLs let the directory start the module under Trusted Types.
+    const chart = spec.page.kind === "backpacks" && spec.page.plot?.script;
+    const deferred = chart
+      ? `<template data-plot><script type="module" src="${chart}"></script><script type="module" src="${chart}?retry"></script></template>`
+      : "";
     const late =
       (spec.page.kind === "bags" || spec.page.kind === "backpacks") && lateSrc !== undefined
-        ? `<template><script type="module" src="${lateSrc}"></script></template>`
+        ? `<template><script type="module" src="${lateSrc}"></script></template>${deferred}`
         : "";
     const documentOf = (body: string) => {
       if (!validVersionRows(body.replace(late, ""))) throw new Error(`${spec.file}: a page's body holds a <template>`);

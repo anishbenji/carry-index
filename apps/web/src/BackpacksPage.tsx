@@ -51,7 +51,18 @@ export interface LaterBags {
   after: number;
 }
 
+export interface PlotFrame {
+  script: string;
+  url: string;
+  integrity: string;
+  phone: string;
+  wide: string;
+  fabrics: string[];
+  phoneRays: string;
+  wideRays: string;
+}
 export function BackpacksPage(props: {
+  plot?: PlotFrame;
   models: readonly PublicModel[];
   graflyte?: readonly PublicModel[];
   drawings: Readonly<Record<string, DrawingSet>>;
@@ -363,10 +374,56 @@ export function BackpacksPage(props: {
                 <ClassRange label={packableLabel(models)} range={ranges.packable} one={packableBuilds(models) === 1} />
               </p>
             )}
-            <Chart preset={props.group?.chart} models={models} backpacks uhmwpe={props.uhmwpe} />
-            <p class="legend">
-              <For each={classes}>{(c) => <span class={`lg c-${c}`}>{CLASS_NAMES[c]}</span>}</For>
-            </p>
+            {props.plot ? (
+              <div
+                id="vplot"
+                data-src={props.plot.script}
+                data-json={props.plot.url}
+                data-integrity={props.plot.integrity}
+              >
+                <div class="plot-controls"></div>
+                <div class="chart-wrap">
+                  <picture>
+                    <source media="(max-width:600px)" srcset={props.plot.phone} />
+                    <img
+                      loading="lazy"
+                      width="1082"
+                      height="1120"
+                      src={props.plot.wide}
+                      alt="Backpack weights in grams against volume in litres. The comparison table lists every backpack."
+                    />
+                  </picture>
+                  <svg
+                    class="chart"
+                    role="img"
+                    aria-label="Weight against volume. The comparison table lists every backpack."
+                    font-size="12"
+                    font-weight="650"
+                  >
+                    <g class="contrast-guides">
+                      <svg aria-hidden="true" viewBox="0 0 348 1000">
+                        <path class="ray" d={props.plot.phoneRays} />
+                      </svg>
+                      <svg aria-hidden="true" viewBox="0 0 1082 1120">
+                        <path class="ray" d={props.plot.wideRays} />
+                      </svg>
+                    </g>
+                  </svg>
+                </div>
+                <small>
+                  <For each={props.plot.fabrics}>{(name) => <span hidden={!name}>{name}</span>}</For>
+                  <br />● Structured　■ Ultralight　○ Packable. The largest mark shows the lightest build. Bars join the
+                  lightest and heaviest builds. Marks at the same volume can shift up to 0.4 L either way.
+                </small>
+              </div>
+            ) : (
+              <>
+                <Chart preset={props.group?.chart} models={models} backpacks uhmwpe={props.uhmwpe} />
+                <p class="legend">
+                  <For each={classes}>{(c) => <span class={`lg c-${c}`}>{CLASS_NAMES[c]}</span>}</For>
+                </p>
+              </>
+            )}
           </Show>
         </section>
       </Show>

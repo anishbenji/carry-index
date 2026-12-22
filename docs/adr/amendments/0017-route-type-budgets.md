@@ -5,6 +5,7 @@
   [bag-page-limit amendment](0017-bag-page-limit.md) on 2026-12-20 (`/bags/<slug>` HTML raised to 16 KB) and by the
   [list-page-limit amendment](0017-list-page-limit.md) on 2026-12-20 (listing HTML raised from 35,999 B to 39,999 B,
   dropping the 90% early stop while keeping 20 full cards in HTML)
+- **Proposed amendment:** [Deferred backpack chart files](0017-chart-files.md)
 - **Amends:** [ADR-0017](../0017-budgets.md) (N2), how its size rows are applied; the three combined rows (every front
   and side drawing, every back and three-quarter drawing, all fabric figures) are retired and replaced by per-file caps.
   No other number changes.

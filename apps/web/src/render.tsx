@@ -24,6 +24,7 @@ export type StaticPage =
       drawings: Readonly<Record<string, DrawingSet>>;
       drawingScales?: DrawingScales | undefined;
       references?: PublicCatalogue["references"] | undefined;
+      plot?: import("./BackpacksPage.tsx").PlotFrame;
       later?: LaterBags | undefined;
       /** The UHMWPE filter page rather than `/backpacks`. */
       uhmwpe?: boolean;

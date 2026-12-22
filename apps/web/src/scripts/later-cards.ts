@@ -39,6 +39,8 @@ export const WAIT_MS = 10_000;
 /** A drawing that stalls must not hold the data back for longer than this, as it does not hold the drawings. */
 const DRAWINGS_MS = 5_000;
 
+const NUMBERED_ONLY: boolean = false;
+
 const pause = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
 /** Creates `<span class="controls"><button type="button">text</button></span>` for deferred card actions. */
@@ -117,8 +119,8 @@ export function laterCards(doc: Document): LaterCards | undefined {
 
   const fill = ({ cards }: { cards: readonly unknown[] }): void => {
     const pressed = doc.activeElement === button;
-    if (pages) {
-      pages.read(cards);
+    if (NUMBERED_ONLY || pages) {
+      pages?.read(cards);
       if (pressed) doc.querySelector<HTMLElement>("[data-facets-open]")?.focus();
     } else {
       // Made in a document of its own, so no drawing is requested before its card is in the page.
