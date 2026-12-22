@@ -4,6 +4,8 @@ import { afterEach, describe, expect, it } from "vitest";
 import { fabricLists } from "../build/later-cards.ts";
 import { weightAssets } from "../build/weight-chart.ts";
 import { BackpacksPage } from "../src/BackpacksPage.tsx";
+import { FABRIC_INTROS } from "../src/pages.tsx";
+import type { FabricPage } from "../src/routes.ts";
 import { FABRIC_PAGES } from "../src/routes.ts";
 import { CATALOGUE } from "./fixtures.ts";
 
@@ -47,6 +49,20 @@ async function fabricPage(bags: PublicModel[]) {
 }
 
 afterEach(() => document.body.replaceChildren());
+
+it("opens a fabric page's own section with that fabric's introduction", () => {
+  const intros = FABRIC_INTROS as Record<string, (typeof FABRIC_INTROS)["uhmwpe"]>;
+  const wool = { id: "wool", name: "Wool" } as unknown as FabricPage;
+  intros.wool = () => <p>Wool is a fleece.</p>;
+  const dispose = render(
+    () => <BackpacksPage models={[bag("one", version("Only", "uhmwpe", 800, 200))]} drawings={{}} fabric={wool} />,
+    document.body,
+  );
+  expect(words(document.querySelector("#fabric p"))).toBe("Wool is a fleece.");
+  expect(document.querySelector("#fabric")?.textContent).not.toContain("Three UHMWPE fabric families");
+  delete intros.wool;
+  dispose();
+});
 
 describe("a fabric page's bag whose lightest and cheapest version is in another fabric", () => {
   const mixed = bag(

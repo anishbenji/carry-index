@@ -48,6 +48,7 @@ import { CONTACT_ALIAS } from "./notes.tsx";
 
 export { FAMILIES } from "./listing-view.ts";
 
+import type { FabricPage } from "./routes.ts";
 import { BAGS_PATH, bagPath, HOME_PATH, UHMWPE_PATH, versionId } from "./routes.ts";
 import { SkipTarget } from "./SkipTarget.tsx";
 import { compareSortValues } from "./scripts/sort-filter.ts";
@@ -692,8 +693,7 @@ export function Comparison(props: Parameters<typeof ComparisonTable>[0]) {
   );
 }
 
-/** The opening of the fabric section (`#fabric`) on both UHMWPE listings. */
-export function UhmwpeIntro() {
+function UhmwpeIntro() {
   return (
     <>
       <p class="kicker">The material</p>
@@ -711,6 +711,9 @@ export function UhmwpeIntro() {
     </>
   );
 }
+
+/** The opening of each fabric page's own fabric section (`#fabric`). A new row in `FABRIC_PAGES` needs one here to build. */
+export const FABRIC_INTROS: Readonly<Record<FabricPage["id"], () => JSX.Element>> = { uhmwpe: UhmwpeIntro };
 
 /** The listed packable builds, with their models. */
 const packables = (models: readonly PublicModel[]) =>

@@ -26,11 +26,11 @@ import {
   Comparison,
   ComparisonKey,
   comparisonData,
+  FABRIC_INTROS,
   FAMILIES,
   packableBuilds,
   packableLabel,
   RefList,
-  UhmwpeIntro,
 } from "./pages.tsx";
 import type { BackpackFallback, FabricPage } from "./routes.ts";
 import { BACKPACKS_PATH, bagPath, CARDS_IN_HTML, fabricTitle, listPath, pageNumber, UHMWPE_PATH } from "./routes.ts";
@@ -118,6 +118,10 @@ export function BackpacksPage(props: {
   const noun = props.group ? "bag" : "backpack";
   const name = props.group?.title ?? (props.fabric ? fabricTitle(props.fabric) : "Backpacks");
   const pagesLabel = props.group ? `${name} pages` : "Backpack pages";
+  const pageLinks = Array.from({ length: Math.ceil(models.length / CARDS_IN_HTML) }, (_, i) => ({
+    n: i + 1,
+    href: i === 0 ? base : `${base}/page/${i + 1}`,
+  }));
   const card = (model: PublicModel) => (
     <Card
       mixed={mixed}
@@ -155,7 +159,14 @@ export function BackpacksPage(props: {
         <header class="hero bhero">
           <h1 class="display">{name} · Comparison</h1>
           <nav class="thin" aria-label={pagesLabel}>
-            <a href={base}>Page 1</a> · <a href={`${base}/page/2`}>Page 2</a>
+            <For each={pageLinks}>
+              {({ n, href }) => (
+                <>
+                  {n > 1 && " · "}
+                  <a href={href}>Page {n}</a>
+                </>
+              )}
+            </For>
           </nav>
         </header>
         {comparison()}
@@ -282,10 +293,10 @@ export function BackpacksPage(props: {
         </ol>
         <Show when={numbered && props.later}>
           <nav aria-label={pagesLabel} data-pages>
-            <For each={Array.from({ length: Math.ceil(models.length / CARDS_IN_HTML) }, (_, i) => i + 1)}>
-              {(n) => (
+            <For each={pageLinks}>
+              {({ n, href }) => (
                 <>
-                  <a href={n === 1 ? base : `${base}/page/${n}`} aria-current={n === current ? "page" : undefined}>
+                  <a href={href} aria-current={n === current ? "page" : undefined}>
                     Page {n}
                   </a>{" "}
                 </>
@@ -403,7 +414,7 @@ export function BackpacksPage(props: {
       </Show>
       <Show when={fabricCards.length > 0}>
         <section id="fabric" class="fabric-strip" aria-labelledby="fabricH">
-          <Show when={!props.fabric} fallback={<UhmwpeIntro />}>
+          <Show when={!props.fabric} fallback={props.fabric && FABRIC_INTROS[props.fabric.id]()}>
             <p class="kicker">The materials</p>
             <h2 class="display" id="fabricH">
               Fabrics in these {props.group ? "bags" : "backpacks"}
