@@ -132,6 +132,7 @@ export function BackpacksPage(props: {
       combined={!!props.group}
       geometry={props.cardGeometry}
       filtered
+      byLightest={props.fabric !== undefined}
     />
   );
   const comparison = () => {

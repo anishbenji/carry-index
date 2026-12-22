@@ -217,7 +217,7 @@ export function initDirectory(doc: Document): void {
         if (!LARGE && !backpacks) return { m, o: directoryValue(row, m, st, o) };
         const pick = selection(row, m, st)?.[0];
         if (pick && row.table) picks.set(row.el.dataset.model ?? "", pick[0]);
-        return { m, o: selectedValue(pick, order, o) };
+        return { m, o: selectedValue(pick, order, o), w: selectedValue(pick, "weight", row.el.dataset.weightG) };
       }),
       { g: [], v: [], o: order },
     );

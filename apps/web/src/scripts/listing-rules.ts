@@ -139,17 +139,22 @@ export function compare(a = "", b = "", desc = false): number {
 }
 
 /**
- * The plan for entries under `st`: each entry is its versions' pass results and its sort value. `order` holds entry
- * indices (ties keep page order); `hide` the entries with no passing version; `vhide` the failing versions of the
- * entries that show.
+ * The plan for entries under `st`: each entry is its versions' pass results, its sort value and the weight that settles
+ * a tie. `order` holds entry indices (lightest first within a tie, then page order), so a fabric's page and the full
+ * list under its filter agree; `hide` the entries with no passing version; `vhide` the failing versions of the entries
+ * that show.
  */
 export function plan(
-  entries: readonly { m: readonly boolean[]; o?: string | undefined }[],
+  entries: readonly { m: readonly boolean[]; o?: string | undefined; w?: string | undefined }[],
   st: State,
 ): { order: number[]; hide: boolean[]; vhide: boolean[][]; shown: number } {
   const hide = entries.map((entry) => !entry.m.includes(true));
   const order = entries.map((_, i) => i);
-  if (st.o) order.sort((a, b) => compare(entries[a]?.o, entries[b]?.o, st.o.endsWith("-desc")) || a - b);
+  if (st.o)
+    order.sort(
+      (a, b) =>
+        compare(entries[a]?.o, entries[b]?.o, st.o.endsWith("-desc")) || compare(entries[a]?.w, entries[b]?.w) || a - b,
+    );
   return {
     order,
     hide,
