@@ -118,7 +118,7 @@ for (const width of [390, 1280]) {
       await expect(guides).toHaveCount(rates.length);
       const colours = await guides.evaluateAll((lines) => lines.map((line) => getComputedStyle(line).stroke));
       expect(new Set(colours).size).toBe(rates.length);
-      await expect(svg.locator("[data-point]:has(text)")).toHaveCount(width === 390 ? 25 : 41);
+      await expect(svg.locator("[data-point]:has(text)")).toHaveCount(width === 390 ? 26 : 42);
     }
   });
 }

@@ -50,7 +50,7 @@ Most recycled bag polyester starts as bottles: CORDURA's re/cor RPET, Hyosung's 
 
 ## Hidden polyester {#hidden}
 
-Polyester shows up inside almost every fabric on this site:
+Polyester shows up inside most of the laminates on this site, and in many linings:
 
 - **Films.** The waterproof film in X-Pac, ECOPAK, ULTRA and DCF is polyester (PET) [^20][^22][^23][^24].
 - **Scrims.** X21's X-PLY is recycled polyester [^12], and ECOPAK's CrossPly is recycled polyester [^25].
@@ -58,7 +58,7 @@ Polyester shows up inside almost every fabric on this site:
 - **Faces.** ULTRA's face is UHMWPE blended with high-tenacity polyester [^27]. DCF Hybrids mostly have polyester faces [^28][^29]. ALPAKA's Ultradyne face is UHMWPE and recycled polyester [^30].
 - **Linings.** ALPAKA lines many of its bags with polyester ripstops, such as Axoflux X-Grid 150D in the Flight pouches and totes [^31][^33][^34][^35][^36].
 
-The exception is ALUULA's Graflyte, which is sold as all polyethylene [^32].
+Graflyte is an exception: ALUULA sells it as all polyethylene [^32].
 
 ## Polyester and nylon {#reputation}
 

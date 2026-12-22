@@ -1,0 +1,148 @@
+model:
+  id: aer-pro-sling
+  brand: aer
+  label: Pro Sling
+  category: sling
+  carry_modes:
+  - shoulder
+  use:
+  - edc
+  - travel
+  build_class: structured
+  drawings:
+  - file: drawings/aer-pro-sling/sketch/aer-pro-sling-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/aer-pro-sling/sketch/aer-pro-sling-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/aer-pro-sling/sketch/aer-pro-sling-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/aer-pro-sling/sketch/aer-pro-sling-sketch-side.svg
+    kind: drawing
+    view: side
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/aer-pro-sling/sketch/aer-pro-sling-sketch-open.svg
+    kind: drawing
+    view: open
+    label: Main compartment
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  reviews:
+  - source: pack-hacker-aer-pro-sling
+    covers: The main compartment holds larger everyday items. Small items can settle at the bottom, and reaching
+      the key leash takes opening 2 zips. Pack Hacker discloses affiliate commissions.
+    used_for: []
+  sub_styles:
+  - tech-sling
+  pitch:
+    text: A small tablet sling that doubles as a desk pouch.
+    basis: ours
+    decided: '2026-12-21'
+    source: pack-hacker-aer-pro-sling
+variants:
+- id: aer-pro-sling-recor-840d
+  name: Pro Sling
+  short_name: CORDURA re/cor 840D
+  page: aer-pro-sling-archive
+  fabric:
+    shell:
+    - aer-cordura-recor-840d
+    shell_as_written: 840D CORDURA® re/cor™ recycled nylon exterior (bluesign® approved)
+    lining: Soft woven recycled nylon lining for a premium look and feel (bluesign® approved)
+  volume_l: 4.5
+  weight_g: 272
+  dims_cm:
+    h: 17.5
+    w: 29.0
+    d: 9.0
+  as_written:
+    weight: 0.6 lbs
+    volume: 4.5 L
+    dims: 'Height: 7” (17.5 cm) Width: 11.5” (29 cm) Depth: 3.5” (9 cm)'
+  colourways:
+  - name: Black
+  - name: Olive
+  checks:
+  - date: '2026-12-21'
+    source: aer-pro-sling-archive
+    basis: page
+    method: Maker product specifications and US variant metadata
+    fields:
+    - name
+    - fabric.shell
+    - volume_l
+    - weight_g
+    - dims_cm
+    - colourways
+    - fabric.lining
+    note: This item has been discontinued and will not be restocked.
+  - date: '2026-12-21'
+    source: aer-warranty
+    basis: page
+    method: Brand-wide warranty page
+    fields:
+    - warranty
+  units:
+    weight:
+      metric:
+        g: 272
+        from: converted
+      imperial:
+        lb: 0.6
+        from: maker
+    dims:
+      metric:
+        cm:
+        - 17.5
+        - 29.0
+        - 9.0
+        from: maker
+      imperial:
+        in:
+        - 7.0
+        - 11.5
+        - 3.5
+        from: maker
+  discontinued: true
+  warranty: Lifetime warranty against defects in materials and workmanship
+  card:
+    opens: null
+    laptop_access: null
+    laptop_fits: null
+    zips:
+    - words: YKK zips
+      basis: page
+      source: aer-pro-sling-archive
+      read: '2026-12-21'
+      quote: YKK® zippers
+    max_load: null
+    hip_belt: null
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets: null
+    hidden_pocket: null
+    luggage_pass_through: null
+features:
+- id: aer-pro-sling-feature
+  text: You can move the strap to wear the sling over either shoulder.
+  scope: design
+  status: approved
+  sources:
+  - aer-pro-sling-archive
+  applies_to:
+  - aer-pro-sling-recor-840d
+claims: []
