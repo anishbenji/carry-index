@@ -45,7 +45,7 @@ const cardName = (text: string) =>
     .padStart(7, "0");
 
 /** An index of at most this many bytes at the edge comes in the background; a larger one waits to be asked for. */
-export const NEAR_BYTES = 5_000;
+export const NEAR_BYTES = 20_000;
 
 export interface ListData {
   index: string;

@@ -579,11 +579,22 @@ export function initDirectory(doc: Document): void {
         // A fabric can narrow the choice within a bag without removing the bag.
         const fab = key === "fabric";
         const all = fab ? active.reduce((n, vs) => n + vs.length, 0) : active.length;
-        const found = pills.map(({ value }) =>
-          countIn(
-            active,
-            key === "volume" ? stateOf({ ...empty, volume: [value] }, "") : { g: [[key[0] + value]], v: [], o: "" },
-          ),
+        // One pass over the bags gives every pill's count, however many makers there are.
+        const tally: Record<string, [bags: number, versions: number]> = {};
+        if (key !== "volume")
+          for (const vs of active) {
+            const seen: Record<string, number> = {};
+            for (const token of vs.flatMap((v) => [...new Set(v.tokens)])) {
+              tally[token] ??= [0, 0];
+              if (!seen[token]) tally[token][0]++;
+              seen[token] = 1;
+              tally[token][1]++;
+            }
+          }
+        const found = pills.map(({ value }): [number, number] =>
+          key === "volume"
+            ? countIn(active, stateOf({ ...empty, volume: [value] }, ""))
+            : (tally[key[0] + value] ?? [0, 0]),
         );
         const useful = found.filter(([b]) => b).length > 1 && found.some(([b, v]) => b && (fab ? v : b) < all);
         pills.forEach(({ value, pill }, i) => {

@@ -129,6 +129,7 @@ for (let run = 0; run < runs; run++) {
       await quiet(600);
       note(copy, "change the sort to result, ms", await page.evaluate(sortBy));
       await quiet(600);
+      note(copy, "layout shift, filters included", await page.evaluate(() => m.cls));
       note(copy, "KB for the filter and the sort", (seen.bytes - before) / 1000);
       await cdp.send("HeapProfiler.collectGarbage");
       note(copy, "memory after both, MB", (await cdp.send("Runtime.getHeapUsage")).usedSize / 1e6);
