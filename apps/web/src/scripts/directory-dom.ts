@@ -19,6 +19,7 @@ import {
   sharedScale,
   volumeLabel,
 } from "./listing-rules.ts";
+import { NUMBERED } from "./numbered-only.ts";
 import { directoryValue, selectedValue, selection } from "./version-selection.ts";
 
 // The panel's order. Volume leads: it is in the page from the start and never hides, while the other groups arrive with
@@ -199,14 +200,10 @@ export function initDirectory(doc: Document): void {
   const showAll = beside("Show all", view.location.pathname);
 
   let waiting: ReturnType<typeof waitingView> | undefined;
-  /** Shows the list as chosen. */
-  const commit = (): void => {
-    if (backpacks) delete doc.documentElement.dataset.hold;
-    const st = stateOf(chosen, sort);
+  /** The rows, hidden or shown and in order, as the controls now ask. */
+  const planned = (st: State | undefined, picks?: Map<string, string>) => {
     const filter = st && (st.g.length || st.v.length) ? format({ ...st, o: "" }) : "";
-    const changed = filter !== markedFilter;
     const order = sort || (backpacks && filter ? "weight-asc" : "");
-    const picks = new Map<string, string>();
     const p = plan(
       rows.map((row) => {
         const m = row.versions.map((version) => !st || passes(st, version.tokens, version.vol));
@@ -216,11 +213,20 @@ export function initDirectory(doc: Document): void {
             : (SORT[order] ?? []).map((name) => row.el.dataset[name]).find(Boolean);
         if (!LARGE && !backpacks) return { m, o: directoryValue(row, m, st, o) };
         const pick = selection(row, m, st)?.[0];
-        if (pick && row.table) picks.set(row.el.dataset.model ?? "", pick[0]);
+        if (pick && row.table) picks?.set(row.el.dataset.model ?? "", pick[0]);
         return { m, o: selectedValue(pick, order, o) };
       }),
       { g: [], v: [], o: order },
     );
+    return { filter, p };
+  };
+  /** Shows the list as chosen. */
+  const commit = (): void => {
+    if (backpacks) delete doc.documentElement.dataset.hold;
+    const st = stateOf(chosen, sort);
+    const picks = new Map<string, string>();
+    const { filter, p } = planned(st, picks);
+    const changed = filter !== markedFilter;
     let pageStatus = "";
     if (LARGE && later?.pages) {
       const pages = later.pages;
@@ -239,7 +245,7 @@ export function initDirectory(doc: Document): void {
         st ? format(st) : "",
       );
     }
-    if (!COMBINED && !(LARGE && later?.pages)) {
+    if (!NUMBERED && !(LARGE && later?.pages)) {
       const homes = new Map<Element, HTMLElement[]>();
       for (const i of p.order) {
         const el = rows[i]?.el;
@@ -331,7 +337,7 @@ export function initDirectory(doc: Document): void {
     if (instead) instead.hidden = target?.hidden !== true;
     if (LARGE && later?.pages) {
       showAll.href = later.pages.address(1);
-    } else if (!COMBINED) {
+    } else if (!NUMBERED) {
       const { history, location } = view;
       try {
         history.replaceState(
@@ -682,21 +688,40 @@ export function initDirectory(doc: Document): void {
           });
         });
         if (later.pages) {
-          const current = rows.splice(0, list.children.length);
+          // The cards on the page have now been given what they are read by.
+          const current = rows.splice(0, list.children.length).map(({ el }) => rowOf(el));
           rows.splice(later.pages.offset, 0, ...current);
         }
         counted = true;
         addGroups?.();
         paint?.();
       },
-      joined() {
-        if (!COMBINED && !later.pages)
-          rows.forEach((row, i) => {
-            rows[i] = rowOf(doc.getElementById(row.el.id) ?? row.el);
-          });
-        waiting?.joined();
+      // Only a single page fetches its cards unasked.
+      ...(!NUMBERED && {
+        joined() {
+          if (!NUMBERED && !later.pages)
+            rows.forEach((row, i) => {
+              rows[i] = rowOf(doc.getElementById(row.el.id) ?? row.el);
+            });
+          waiting?.joined();
+        },
+        press: () => waiting?.load(),
+      }),
+      wanted(n) {
+        const pages = later.pages;
+        if (!pages) return [];
+        let { p } = planned(stateOf(chosen, sort));
+        const { id } = pages.wanted;
+        // The drawing clears the filters to show a bag the address names.
+        if (id && rows.some((row, i) => row.el.id === id && p.hide[i])) ({ p } = planned(stateOf(empty, sort)));
+        return pages
+          .slice(
+            rows,
+            p.order.filter((i) => !p.hide[i]),
+            n,
+          )
+          .visible.flatMap((i) => rows[i]?.el ?? []);
       },
-      press: () => waiting?.load(),
     });
     if (later.pages) {
       const update = () => {

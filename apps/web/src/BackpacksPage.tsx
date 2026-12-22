@@ -40,6 +40,8 @@ import { listingRanks, listingStats, modelSummary, modelsByLightest } from "./vi
 /** The bags whose cards the browser builds from data: those past the first `after`, in the files named `build`. */
 export interface LaterBags {
   build: string;
+  /** The bags on other pages that keep a link here for old `#bag-` addresses. All of them when not given. */
+  linked?: ReadonlySet<string>;
   after: number;
 }
 
@@ -320,7 +322,7 @@ export function BackpacksPage(props: {
             </a>
           </nav>
           <ul data-other aria-label={props.group ? "Bags on other pages" : "Backpacks on other pages"}>
-            <For each={models.filter((model) => !inHtml.includes(model))}>
+            <For each={models.filter((m) => !inHtml.includes(m) && (props.later?.linked?.has(m.slug) ?? true))}>
               {(model) => (
                 <li id={`bag-${model.slug}`}>
                   <a href={bagPath(model.slug)}>

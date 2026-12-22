@@ -3,9 +3,9 @@
  * status line says so, and the list is drawn once, from the latest choice. Until then, and if the cards cannot be
  * had, the list and its address stay as they are.
  */
-import { COMBINED } from "./combined-off.ts";
 import type { LaterCards } from "./later-cards.ts";
 import { controlButton } from "./later-cards.ts";
+import { NUMBERED } from "./numbered-only.ts";
 
 export interface WaitingView {
   /** Takes the choice now in the controls, if it has to wait for cards. */
@@ -55,10 +55,14 @@ export function waitingView(
       failed = true;
       shown();
       if (id) {
-        bagLink = doc.getElementById(id)?.closest("[data-other] li")?.querySelector("a")?.cloneNode(true);
-        if (bagLink) count.after(bagLink);
+        const link = doc.createElement("a");
+        link.href = `/bags/${id.slice(4)}`;
+        link.textContent = "Open this bag";
+        bagLink = link;
+        count.after(link);
       }
-      count.textContent = `${later.waiting} ${COMBINED ? "bags" : "backpacks"} didn’t load.`;
+      count.textContent =
+        NUMBERED || later.pages ? "Some bags didn’t load." : `${later.waiting} backpacks didn’t load.`;
       button.textContent = later.stale ? "Reload" : "Try again";
       button.hidden = false;
       button.onclick = () => {
@@ -85,7 +89,7 @@ export function waitingView(
       button.hidden = true;
     },
     joined() {
-      if (failed && !later.pages) commit();
+      if (!NUMBERED && failed && !later.pages) commit();
     },
   };
 }

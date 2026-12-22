@@ -31,6 +31,7 @@ import { listingRanks, modelsByLightest } from "../src/view.ts";
 import { checkBackpacksPage } from "./backpack-size.ts";
 import { cspPolicy, hasExternalScripts, inlineHashes, sha256, withCsp } from "./csp.ts";
 import { CARDS_IN_HTML, isBackpack, laterFiles, MAX_ON_PAGE, uhmwpeBackpacks } from "./later-cards.ts";
+import { leanCards, listData } from "./list-index.ts";
 
 /**
  * N2 (ADR-0017): the whole site's CSS under 10 KB compressed, read as 10,000 bytes at the levels Cloudflare
@@ -591,6 +592,8 @@ const byCodeUnit = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0
 export function assembleSite(options: {
   pages: readonly PageSpec[];
   renderBody: (page: StaticPage) => string;
+  /** The bags whose old `#bag-` addresses on a numbered list the other pages answer with a link. */
+  linked?: ReadonlySet<string>;
   css: string;
   /** The home page’s stylesheet; without it the home page takes the shared rules. */
   homeCss?: string;
@@ -747,16 +750,24 @@ export function assembleSite(options: {
       ...flags,
     ]);
   const homeCss = ofPage(options.homeCss ?? options.css);
-  // A large UHMWPE list still shares the sheet and may need an inline table.
+  // A UHMWPE list of 21 to 30 bags shares the sheet and has its table inline.
   const numbered = options.pages.find(
     ({ file, page }) => file === BACKPACKS_FILE && page.kind === "backpacks" && page.models.length > MAX_ON_PAGE,
   );
   const numberedOnly =
     numbered &&
     options.largeListCss !== undefined &&
-    !options.pages.some(({ page }) => page.kind === "backpacks" && page.uhmwpe && page.models.length > CARDS_IN_HTML);
+    !options.pages.some(
+      ({ page }) =>
+        page.kind === "backpacks" &&
+        page.uhmwpe &&
+        page.models.length > CARDS_IN_HTML &&
+        page.models.length <= MAX_ON_PAGE,
+    );
   // Before pagination the renderer includes every card, including those later built from data.
   const wholeLists = new Map<PageSpec, string>();
+  /** One index and one set of card files for all of a list's numbered pages. */
+  const listBuilds = new Map<string, string>();
   if (numberedOnly) wholeLists.set(numbered, options.renderBody(numbered.page));
   for (const spec of options.pages) {
     const { page } = spec;
@@ -999,12 +1010,31 @@ export function assembleSite(options: {
         : spec.page.kind === "bags"
           ? { ...spec.page, typePages }
           : spec.page;
-    let body =
-      (wholeLists.get(spec) || (page.kind === "bag" && bagBodies.get(page)) || options.renderBody(page)) + late;
-    let { html, css } = documentOf(body);
+    const isNumbered =
+      spec.page.kind === "backpacks" && fallback !== "compare" && spec.page.models.length > singlePageMax(spec.page);
+    let body = isNumbered
+      ? ""
+      : (wholeLists.get(spec) || (page.kind === "bag" && bagBodies.get(page)) || options.renderBody(page)) + late;
+    let { html, css } = isNumbered ? { html: "", css: "" } : documentOf(body);
+    if (spec.page.kind === "backpacks" && isNumbered) {
+      const { fallback: _, ...first } = spec.page;
+      const path = listPath(first);
+      let build = listBuilds.get(path);
+      if (build === undefined) {
+        const whole = [...wholeLists].find(([{ page }]) => page.kind === "backpacks" && listPath(page) === path)?.[1];
+        const noun = first.group ? "bag" : first.uhmwpe ? "UHMWPE backpack" : "backpack";
+        const data = listData(whole ?? options.renderBody(first), noun, late);
+        for (const [file, text] of data.files) files.set(file, text);
+        build = data.build;
+        listBuilds.set(path, build);
+      }
+      const later = { build, after: CARDS_IN_HTML, ...(options.linked && { linked: options.linked }) };
+      body = leanCards(options.renderBody({ ...spec.page, later })) + late;
+      ({ html, css } = documentOf(body));
+    }
     if (spec.page.kind === "backpacks") {
       const offset = (pageNumber(spec.page.fallback) - 1) * CARDS_IN_HTML;
-      if (large && (!fallback || (fallback !== "compare" && spec.page.models.length > singlePageMax(spec.page)))) {
+      if (large && !isNumbered && !fallback) {
         const later = laterFiles(body, offset, late);
         for (const [file, text] of later.files) files.set(file, text);
         body = options.renderBody({ ...spec.page, later: { build: later.build, after: CARDS_IN_HTML } }) + late;

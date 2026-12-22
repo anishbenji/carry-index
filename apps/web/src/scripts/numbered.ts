@@ -3,6 +3,8 @@ import { checkCard } from "../../../../packages/deploy/src/card-tree.ts";
 import { CARDS_IN_HTML, MAX_ON_PAGE } from "../routes.ts";
 import { buildCards } from "./card-tree.ts";
 import { COMBINED } from "./combined-off.ts";
+import type { IndexedBag } from "./list-index.ts";
+import { dress } from "./list-index.ts";
 
 const plain = (event: MouseEvent) =>
   !(event.metaKey || event.ctrlKey || event.altKey || event.shiftKey || event.button);
@@ -18,8 +20,8 @@ export function numberedPages(doc: Document, list: HTMLElement) {
   const nav = doc.querySelector<HTMLElement>("[data-pages]");
   const other = doc.querySelector<HTMLElement>("[data-other]");
   const view = doc.defaultView;
-  if (!nav || !other || !view) return;
-  other.hidden = true;
+  if (!nav || !view) return;
+  if (other) other.hidden = true;
   // WebKit can lose a `#map` address's place when the page above it changes height during loading, on the first page as on
   // later ones. A new visit there is put back at the section unless the reader has moved on, and so is the reload below,
   // which leaves the mark.
@@ -45,11 +47,6 @@ export function numberedPages(doc: Document, list: HTMLElement) {
     view.location.reload();
   });
   const trees = new Map<HTMLElement, CardNode>();
-  const entries = [...other.querySelectorAll("li")].map((item) => {
-    const el = doc.createElement("li");
-    el.id = item.id;
-    return el;
-  });
   const address = (n: number) => base + (n > 1 ? `/page/${n}` : "");
   const heading = doc.getElementById("packsH");
   const title = doc.querySelector("h1");
@@ -57,19 +54,33 @@ export function numberedPages(doc: Document, list: HTMLElement) {
   const named = () => (view.location.hash.startsWith("#bag-") ? view.location.hash.slice(1) : "");
   const reset = () => ({ n: 1, push: false, id: "", cleared: false, status: "Loading…" });
   const pager = {
-    entries,
+    /** What the index says of each bag outside the page's HTML. */
+    bags: new Map<HTMLElement, IndexedBag>(),
+    /** Whether the bag's card is still to be fetched. */
+    lacks: (el: HTMLElement) => pager.bags.has(el) && !trees.has(el),
+    /** The page a page link leads to. */
+    of: (target: EventTarget | null) => links.indexOf((target as Element).closest("a") as HTMLAnchorElement) + 1,
     offset: (initial - 1) * CARDS_IN_HTML,
     address,
     wanted: { ...reset(), n: initial },
-    read(cards: readonly unknown[]) {
-      if (cards.length !== entries.length) throw new Error("missing cards");
-      cards.forEach((tree, i) => {
-        checkCard(tree);
-        const el = entries[i];
-        if (!el || el.id !== tree[1].id) throw new Error("unexpected card");
-        for (const [key, value] of Object.entries(tree[1])) el.setAttribute(key, value);
-        trees.set(el, tree);
-      });
+    read(el: HTMLElement, tree: unknown) {
+      checkCard(tree);
+      if (tree[1].id !== el.id) throw new Error(el.id);
+      trees.set(el, tree);
+    },
+    /** Which of the matches the next drawing shows. */
+    slice<T extends { el: HTMLElement }>(
+      rows: T[],
+      matches: number[],
+      page?: number,
+    ): { index: number; pages: number; n: number; visible: number[] } {
+      const index = matches.findIndex((i) => rows[i]?.el.id === pager.wanted.id);
+      const pages =
+        matches.length > (COMBINED ? CARDS_IN_HTML : MAX_ON_PAGE) ? Math.ceil(matches.length / CARDS_IN_HTML) : 1;
+      const n =
+        pages === 1 ? 1 : index >= 0 ? Math.floor(index / CARDS_IN_HTML) + 1 : Math.min(pages, page ?? pager.wanted.n);
+      const start = (n - 1) * CARDS_IN_HTML;
+      return { index, pages, n, visible: matches.slice(start, pages === 1 ? undefined : start + CARDS_IN_HTML) };
     },
     start(change: () => void, restore: () => void) {
       links.forEach((link, i) => {
@@ -101,12 +112,7 @@ export function numberedPages(doc: Document, list: HTMLElement) {
     },
     draw<T extends { el: HTMLElement }>(rows: T[], rowOf: (el: HTMLElement) => T, matches: number[], query: string) {
       const { id, push, cleared } = pager.wanted;
-      const index = matches.findIndex((i) => rows[i]?.el.id === id);
-      const pages =
-        matches.length > (COMBINED ? CARDS_IN_HTML : MAX_ON_PAGE) ? Math.ceil(matches.length / CARDS_IN_HTML) : 1;
-      const n = pages === 1 ? 1 : index >= 0 ? Math.floor(index / CARDS_IN_HTML) + 1 : Math.min(pages, pager.wanted.n);
-      const start = (n - 1) * CARDS_IN_HTML;
-      const visible = matches.slice(start, pages === 1 ? undefined : start + CARDS_IN_HTML);
+      const { index, pages, n, visible } = pager.slice(rows, matches);
       const next: HTMLElement[] = [];
       for (const i of visible) {
         const row = rows[i];
@@ -115,7 +121,11 @@ export function numberedPages(doc: Document, list: HTMLElement) {
         if (tree) {
           trees.delete(row.el);
           const [made] = buildCards(doc, [tree]);
-          if (made) Object.assign(row, rowOf(made));
+          const bag = pager.bags.get(row.el);
+          if (made && bag) {
+            dress(made, bag);
+            Object.assign(row, rowOf(made));
+          }
         }
         next.push(row.el);
       }
@@ -126,7 +136,7 @@ export function numberedPages(doc: Document, list: HTMLElement) {
         const at = list.children.item(i);
         if (at !== card) list.insertBefore(card, at);
       });
-      other.remove();
+      other?.remove();
       // The controls apply the active units to any newly shown or restored cards and re-measure scroll boxes.
       doc.dispatchEvent(new view.Event("contentvisibilityautostatechange"));
       links.forEach((link, i) => {

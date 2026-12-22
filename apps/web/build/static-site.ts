@@ -10,6 +10,7 @@ import { listingStylesheet, maxBuilds } from "../src/build-switch.ts";
 import { chartLayout, chartRules, chartSlotCss } from "../src/chart.ts";
 import { combinedListings, shortAddressRules, TYPE_SECTIONS } from "../src/directory.ts";
 import { DRAWING_BANDS, DRAWING_OVERRIDES, drawingScaleCss, drawingScales } from "../src/drawing-scale.ts";
+import { LINKED_BAGS } from "../src/linked-bags.ts";
 import { cardsHoldGeometry } from "../src/listing-geometry.ts";
 import type { renderBody } from "../src/render.tsx";
 import { MAX_ON_PAGE, UHMWPE_FILE } from "../src/routes.ts";
@@ -316,17 +317,18 @@ export function staticSite(options: StaticSiteOptions): Plugin {
         // A numbered directory never grows short cards in place. Retain both paths for mixed catalogues. A combined list
         // has its own script, which never does.
         if (
-          siteData &&
-          realPath.endsWith("/later-cards.ts") &&
-          siteData.pages.every(
-            ({ page }) =>
-              page.kind !== "backpacks" ||
-              page.group ||
-              page.models.length <= CARDS_IN_HTML ||
-              page.models.length > MAX_ON_PAGE,
-          )
+          realPath.endsWith("/numbered-only.ts") &&
+          (match[1] === "combined" ||
+            (match[1] === "large" &&
+              siteData?.pages.every(
+                ({ page }) =>
+                  page.kind !== "backpacks" ||
+                  page.group ||
+                  page.models.length <= CARDS_IN_HTML ||
+                  page.models.length > MAX_ON_PAGE,
+              )))
         )
-          return source.replace("const NUMBERED_ONLY: boolean = false", "const NUMBERED_ONLY = true");
+          return "export const NUMBERED = true;";
         return source;
       },
     },
@@ -619,7 +621,11 @@ export function staticSite(options: StaticSiteOptions): Plugin {
         combinedCss,
         pages,
         ...(sharing ? { images: sharing.images } : {}),
-        renderBody: (page) => renderPage(page, journal.posts[0], sections, fit?.summary),
+        renderBody: (page) => {
+          const body = renderPage(page, journal.posts[0], sections, fit?.summary);
+          return fit ? fit.place(body) : body;
+        },
+        linked: new Set(LINKED_BAGS),
         css,
         ...(homeSheet?.type === "asset" ? { homeCss: text(homeSheet.source) } : {}),
         ...(listingCss === undefined ? {} : { listingCss }),

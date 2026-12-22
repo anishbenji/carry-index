@@ -4,8 +4,9 @@
  * always has numbered pages, so its script is built without the single page's parts (`COMBINED`).
  */
 import { buildCards } from "./card-tree.ts";
-import { COMBINED } from "./combined-off.ts";
+import { listData } from "./list-data.ts";
 import { numberedPages } from "./numbered.ts";
+import { NUMBERED } from "./numbered-only.ts";
 
 /** A bag as the filters read it before its card is built: slug, its tokens, and per version slug, tokens, volume. */
 export type LaterRow = readonly [
@@ -24,9 +25,11 @@ export interface LaterCards {
     /** The bags still to come, once the filters can count them. */
     index: (entries: HTMLElement[], rows: readonly LaterRow[]) => void;
     /** Every card is available. */
-    joined: () => void;
+    joined?: () => void;
     /** The reader pressed the load button. */
-    press: () => void;
+    press?: () => void;
+    /** The bags page `n`, or the page asked for, shows of the choices now in the controls. */
+    wanted: (n?: number) => HTMLElement[];
   }): void;
   /** Gets what the filters read, unless it is here or on its way. */
   count(): void;
@@ -41,9 +44,7 @@ export const WAIT_MS = 10_000;
 /** A drawing that stalls must not hold the data back for longer than this, as it does not hold the drawings. */
 const DRAWINGS_MS = 5_000;
 
-const NUMBERED_ONLY: boolean = false;
-
-const pause = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
+export const pause = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
 /** Creates `<span class="controls"><button type="button">text</button></span>` for deferred card actions. */
 export function controlButton(doc: Document, text: string): { bar: HTMLSpanElement; button: HTMLButtonElement } {
@@ -62,9 +63,9 @@ export function laterCards(doc: Document): LaterCards | undefined {
   const build = list?.dataset.later;
   if (!list || !view || !build) return undefined;
   const pages = numberedPages(doc, list);
-  let stale = false;
-  const entries =
-    pages?.entries ?? (COMBINED ? [] : [...list.querySelectorAll<HTMLElement>(".card:not([data-model])")]);
+  if (pages) return listData(doc, list, build, pages);
+  if (NUMBERED) return undefined;
+  const entries = [...list.querySelectorAll<HTMLElement>(".card:not([data-model])")];
   const root = doc.documentElement;
   let on: Parameters<LaterCards["start"]>[0] | undefined;
   let waiting = entries.length;
@@ -73,7 +74,6 @@ export function laterCards(doc: Document): LaterCards | undefined {
     const response = await fetch(`/assets/later-${kind}-${build}.json`, { priority: "low" });
     const file = response.ok ? ((await response.json()) as { build?: string }) : undefined;
     if (file?.build !== build) {
-      stale = !!pages && (response.ok || response.status === 404 || response.status === 410);
       throw new Error(`no later ${kind}`);
     }
     return file as T;
@@ -122,10 +122,7 @@ export function laterCards(doc: Document): LaterCards | undefined {
 
   const fill = ({ cards }: { cards: readonly unknown[] }): void => {
     const pressed = doc.activeElement === button;
-    if (NUMBERED_ONLY || pages) {
-      pages?.read(cards);
-      if (pressed) doc.querySelector<HTMLElement>("[data-facets-open]")?.focus();
-    } else if (!COMBINED) {
+    {
       // Made in a document of its own, so no drawing is requested before its card is in the page.
       const made = buildCards(doc.implementation.createHTMLDocument(), cards);
       const held = still((near) => {
@@ -154,7 +151,7 @@ export function laterCards(doc: Document): LaterCards | undefined {
     }
     waiting = 0;
     offer.hidden = true;
-    on?.joined();
+    on?.joined?.();
   };
 
   const offerLoad = (): void => {
@@ -170,8 +167,6 @@ export function laterCards(doc: Document): LaterCards | undefined {
   const index = (): Promise<void> => {
     counted ??= read<{ rows: readonly LaterRow[] }>("index")
       .then(({ rows }) => {
-        if (pages && (rows.length !== entries.length || rows.some(([slug], i) => entries[i]?.id !== `bag-${slug}`)))
-          throw new Error("unexpected backpack index");
         on?.index(entries, rows);
       })
       .catch((error) => {
@@ -196,23 +191,21 @@ export function laterCards(doc: Document): LaterCards | undefined {
 
   return {
     pages,
-    get stale() {
-      return stale;
-    },
+    stale: false,
     get waiting() {
       return waiting;
     },
     start(handlers) {
       on = handlers;
       list.after(offer);
-      button.addEventListener("click", handlers.press);
+      button.addEventListener("click", () => handlers.press?.());
       void (async () => {
         // The controls first bring a returning reader back to their place, before any card changes.
         for (let frames = 60; frames > 0 && root.dataset.js?.includes("#place;"); frames--)
           await new Promise((resolve) => view.requestAnimationFrame(resolve));
         const { connection } = view.navigator as Navigator & { connection?: { saveData?: boolean } };
         if (connection?.saveData) {
-          if (!COMBINED && !pages) count();
+          count();
           offerLoad();
           return;
         }
@@ -227,8 +220,8 @@ export function laterCards(doc: Document): LaterCards | undefined {
         await load().catch(() => {});
       })();
     },
-    still: (change) => (COMBINED || pages ? change() : void still(change, [])),
-    count: COMBINED || pages ? () => {} : count,
+    still: (change) => void still(change, []),
+    count,
     async need() {
       // Said on the button too: the status line is some screens above it.
       button.textContent = "Loading…";
@@ -239,8 +232,7 @@ export function laterCards(doc: Document): LaterCards | undefined {
         ),
         pause(WAIT_MS).then(() => false),
       ]);
-      if (!came && (COMBINED || pages)) offer.hidden = true;
-      else if (!came) button.textContent = `${waiting} backpacks didn’t load. Try again`;
+      if (!came) button.textContent = `${waiting} backpacks didn’t load. Try again`;
       return came;
     },
   };
