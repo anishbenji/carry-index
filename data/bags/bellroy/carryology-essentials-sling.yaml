@@ -61,7 +61,7 @@ variants:
       d: 10
     as_written:
       weight: 12.7oz | 360g
-      dims: "Dimensions: 200 x 300 x 100mm | External Dimensions 7.9 × 11.8 × 3.9in"
+      dims: "Dimensions: 200 x 300 x 100mm | External Dimensions 7.9 × 11.8 × 3.9 in"
     units:
       weight:
         metric:
@@ -120,6 +120,13 @@ variants:
           - dims_cm
           - weight_g
           - warranty
+      - date: '2026-12-22'
+        source: carryology-essentials-sling
+        basis: page
+        method: Maker specifications in the US (oz, inches) and India (g, mm) views. Unlabelled dimensions interpreted as H × W × D.
+        fields:
+          - weight_g
+          - dims_cm
     card:
       opens: null
       laptop_access: null

@@ -1,1 +1,3 @@
-No change to the site. The bag records keep the maker's printed text in both unit systems for six builds.
+### Changed
+
+- The weight and size sources for the Carryology Essentials Sling link to Bellroy's product page.
