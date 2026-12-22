@@ -122,7 +122,9 @@ and never rides along with it.
 - Content is also a bag's rows in `data/sources.yaml`, `data/brands.yaml` and `data/materials.yaml`, a new bag's line
   in `data/published-addresses.json` and, for a type's first live bag, its short address there (`/<type id>` from
   `TYPE_SECTIONS` in `apps/web/src/directory.ts`; approved by ADR-0056 with that bag), and the bag's entry in the
-  approved bags and versions list in `packages/pipeline/test/public.test.ts`. Entries are only added, except that an existing entry may be changed or
+  approved bags and versions list in `packages/pipeline/test/public.test.ts`. A bag that first takes a list past a page
+  boundary also adds that list's exact new `/page/N` and `/compare` lines to `data/published-addresses.json`, with no
+  code or limit change. Entries are only added, except that an existing entry may be changed or
   removed only to match a content change whose approval by the owner is quoted in the pull request. Loosening a check,
   as opposed to an entry, is not content: it waits for the owner, with a reason. Unserved sketch files may be removed
   only when the optimiser reports them as removed.

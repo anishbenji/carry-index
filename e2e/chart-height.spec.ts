@@ -4,7 +4,7 @@ import { expect, test } from "@playwright/test";
 // Headless Chromium hides scroll bars; without that flag a page can take a classic one, whose gutter narrows the page.
 test.use({ launchOptions: { ignoreDefaultArgs: ["--hide-scrollbars"] } });
 
-const PAGES = ["/backpacks", "/backpacks/uhmwpe"] as const;
+const PAGES = ["/backpacks", "/backpacks/uhmwpe", "/pouches"] as const;
 const WIDTHS = [320, 390, 1036, 1440] as const;
 
 /** The chart's height and whether its drawing is laid out (`content-visibility: auto` skips it far from view). */

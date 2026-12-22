@@ -7,6 +7,7 @@ import { BackpacksPage } from "../src/BackpacksPage.tsx";
 import { formatGrams, formatRange } from "../src/format.ts";
 import { WeightSpread } from "../src/measures.tsx";
 import { BagPage } from "../src/pages.tsx";
+import { FABRIC_PAGES } from "../src/routes.ts";
 import { metricNums } from "../src/scripts/comparison-marks-dom.ts";
 import { applyUnits } from "../src/scripts/controls-dom.ts";
 import {
@@ -35,7 +36,9 @@ function mount(view: () => JSX.Element): { root: HTMLElement; done: () => void }
 }
 
 const listing = () =>
-  mount(() => <BackpacksPage uhmwpe models={CATALOGUE.models} references={CATALOGUE.references} drawings={{}} />);
+  mount(() => (
+    <BackpacksPage fabric={FABRIC_PAGES[0]} models={CATALOGUE.models} references={CATALOGUE.references} drawings={{}} />
+  ));
 const bagPage = (i: number) =>
   mount(() => <BagPage model={CATALOGUE.models[i] as PublicModel} drawing={undefined} {...FROM_CATALOGUE} />);
 const text = (el: Element | null | undefined) => el?.textContent?.replace(/\s+/g, " ").trim();
@@ -161,7 +164,7 @@ describe("rule 2: only what is missing is converted, and it is marked converted 
 
     it("marks pounds converted from the maker's grams in imperial only, in the comparison table and on the bag page", () => {
       const { root, done } = mount(() => (
-        <BackpacksPage uhmwpe models={oursInPounds} references={CATALOGUE.references} drawings={{}} />
+        <BackpacksPage fabric={FABRIC_PAGES[0]} models={oursInPounds} references={CATALOGUE.references} drawings={{}} />
       ));
       try {
         const cell = root.querySelector('#table tr[data-model="example-pack-30l"] td:nth-child(4)');
@@ -309,7 +312,12 @@ describe("the rounding table", () => {
           },
     );
     const { root, done } = mount(() => (
-      <BackpacksPage uhmwpe models={[{ ...first, builds }, ...rest]} references={CATALOGUE.references} drawings={{}} />
+      <BackpacksPage
+        fabric={FABRIC_PAGES[0]}
+        models={[{ ...first, builds }, ...rest]}
+        references={CATALOGUE.references}
+        drawings={{}}
+      />
     ));
     try {
       const heavy = [...pane(root, 812).querySelectorAll(".gl-o")].find((p) => p.textContent?.includes("Heavy"));
@@ -342,12 +350,12 @@ describe("rule 3: a verdict from the grams reads the same in both systems", () =
       const { root, done } = mount(() => <BackpacksPage {...page} />);
       try {
         const rank = (slug: string) => text(root.querySelector(`#bag-${slug} .gl-rank`));
-        expect(rank(lighter.slug)).toBe(page.uhmwpe ? undefined : "Lightest backpack listed");
+        expect(rank(lighter.slug)).toBe(page.fabric ? undefined : "Lightest backpack listed");
         for (const { slug } of tied) {
           expect(rank(slug)).toBe(
-            page.uhmwpe ? "Joint lightest UHMWPE backpack listed" : "Joint 2nd lightest backpack listed",
+            page.fabric ? "Joint lightest UHMWPE backpack listed" : "Joint 2nd lightest backpack listed",
           );
-          if (!page.uhmwpe) {
+          if (!page.fabric) {
             const bag = pages.find((p) => p.file === `bags/${slug}.html`)?.page;
             expect(bag?.kind === "bag" && bag.rank?.line).toBe(rank(slug));
           }
@@ -368,7 +376,7 @@ describe("rule 3: a verdict from the grams reads the same in both systems", () =
     };
     const models = [first, { ...second, builds: [tiedSingle] }];
     const { root, done } = mount(() => (
-      <BackpacksPage uhmwpe models={models} references={CATALOGUE.references} drawings={{}} />
+      <BackpacksPage fabric={FABRIC_PAGES[0]} models={models} references={CATALOGUE.references} drawings={{}} />
     ));
     try {
       const rank = root.querySelector("#bag-test-bag-20l .gl-rank");
@@ -434,7 +442,9 @@ describe("rule 3: a verdict from the grams reads the same in both systems", () =
         : { ...b, otherBuilds: b.otherBuilds.map((o) => (o.slug === slug ? { ...o, ...change } : o)) },
     );
     const models = [{ ...first, builds }, ...rest];
-    return mount(() => <BackpacksPage uhmwpe models={models} references={CATALOGUE.references} drawings={{}} />);
+    return mount(() => (
+      <BackpacksPage fabric={FABRIC_PAGES[0]} models={models} references={CATALOGUE.references} drawings={{}} />
+    ));
   };
   const line = (root: ParentNode, name: string) =>
     [...pane(root, 812).querySelectorAll(".gl-o")].find((p) => p.textContent?.includes(name));
@@ -519,7 +529,9 @@ describe("the difference between two builds", () => {
           },
     );
     const models = [{ ...first, builds }, ...rest];
-    return mount(() => <BackpacksPage uhmwpe models={models} references={CATALOGUE.references} drawings={{}} />);
+    return mount(() => (
+      <BackpacksPage fabric={FABRIC_PAGES[0]} models={models} references={CATALOGUE.references} drawings={{}} />
+    ));
   };
   const line = (root: ParentNode, name: string) =>
     [...pane(root, 812).querySelectorAll(".gl-o")].find((p) => p.textContent?.includes(name));
@@ -723,7 +735,7 @@ describe("the drawing's size labels", () => {
     }));
     const { root, done } = mount(() => (
       <BackpacksPage
-        uhmwpe
+        fabric={FABRIC_PAGES[0]}
         models={[{ ...model, builds }]}
         references={CATALOGUE.references}
         drawings={{ [model.slug]: DRAWING }}

@@ -9,7 +9,7 @@ export type LaterFile = "index" | "data" | "script";
 
 export interface LargeSite {
   client: string;
-  serve: (page: Page, options?: { whole?: boolean; blockScripts?: boolean }) => Promise<Served>;
+  serve: (page: Page, options?: { blockScripts?: boolean }) => Promise<Served>;
   remove: () => void;
 }
 
@@ -29,7 +29,7 @@ const TYPES: Readonly<Record<string, string>> = {
 };
 
 export function buildLargeSite(
-  count: 23 | 30 | 31 | 40 | 60 | 61 | 80,
+  count: 21 | 23 | 40 | 41 | 61 | 80,
   list: "backpacks" | "slings" = "backpacks",
 ): LargeSite {
   const dir = mkdtempSync(join(tmpdir(), `cj-large-${count}-`));
@@ -50,7 +50,7 @@ export function buildLargeSite(
   return {
     client,
     remove: () => rmSync(dir, { recursive: true, force: true }),
-    async serve(page, { whole = false, blockScripts = false } = {}) {
+    async serve(page, { blockScripts = false } = {}) {
       const responseHeaders = { ...headers };
       if (blockScripts) {
         const policy = "Content-Security-Policy";
@@ -72,10 +72,7 @@ export function buildLargeSite(
           if (answer === "fail") return route.abort("connectionfailed");
           if (typeof answer === "number") return route.fulfill({ status: answer, headers, body: "" });
         }
-        const file =
-          path === "/backpacks" && whole
-            ? join(dir, "whole.html")
-            : join(client, path.slice(1) + (extname(path) ? "" : ".html"));
+        const file = join(client, path.slice(1) + (extname(path) ? "" : ".html"));
         if (!existsSync(file) || extname(file) === "") return route.fulfill({ status: 404, headers, body: "" });
         return route.fulfill({
           headers: { ...responseHeaders, "content-type": TYPES[extname(file)] ?? "application/octet-stream" },

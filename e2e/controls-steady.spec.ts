@@ -1,6 +1,5 @@
 import type { Locator, Page, Route } from "@playwright/test";
 import { expect, test } from "@playwright/test";
-import { laterCardsIn } from "./ready.ts";
 
 const background = (button: Locator) => button.evaluate((el) => getComputedStyle(el).backgroundColor);
 
@@ -37,7 +36,6 @@ async function movedBy(page: Page, control: Locator): Promise<number> {
   await control.click();
   await expect(control).toHaveAttribute("aria-pressed", "true");
   await expect(page.locator("[data-count]")).toHaveText(/^\d+ of /);
-  await laterCardsIn(page);
   return Math.abs((await top(control)) - before);
 }
 
@@ -84,7 +82,6 @@ test("a filter pressed while the later cards load stays put, and their arrival l
   await page.evaluate(() => scrollBy({ top: 1000, behavior: "instant" }));
   const place = await page.evaluate(() => scrollY);
   await (await held.promise).continue();
-  await laterCardsIn(page);
   await expect(page.locator("[data-count]")).toHaveText(/^\d+ of /);
   expect(await page.evaluate(() => scrollY), "after they arrive").toBe(place);
 });

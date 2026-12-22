@@ -2,7 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import { approvedViews, exportedModels } from "./drawing-catalogue.ts";
-import { comparisonOf, gotoReady, laterCardsIn, listCount, paged, watch } from "./ready.ts";
+import { comparisonOf, gotoReady, listCount, paged, watch } from "./ready.ts";
 
 const AXE_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22a", "wcag22aa", "best-practice"];
 const SHARED = "/bags?volume=10-19,20-24&sort=weight-asc";
@@ -199,7 +199,6 @@ test("a backpack filter updates card and comparison rows together from the keybo
   const all = split ? await listCount(page.request, "/backpacks") : await cards.count();
   if (!split) await expect(comparison).toHaveCount(all);
   await expect(page.locator("#bag-matador-edx")).toBeInViewport();
-  await laterCardsIn(page);
   if (split) {
     await toggle(page).press("Enter");
     await page.locator("#volume-from").fill("20");
@@ -443,7 +442,6 @@ test("the ULTRA note and both listings agree on the bags in each fabric", async 
       expect(expected.length).toBeGreaterThan(0);
       const link = `${path}?fabric=${id}`;
       if (link !== "/bags?fabric=ultra") await page.goto(link);
-      await laterCardsIn(page);
       if (!split) {
         expect(await names()).toEqual(all);
         await apply(page).click();

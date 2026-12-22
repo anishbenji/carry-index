@@ -4,6 +4,7 @@ import type { Page } from "@playwright/test";
 import { loadRenderer } from "../apps/web/build/static-site.ts";
 import type { DrawingSet } from "../apps/web/src/drawings.ts";
 import { DRAWINGS } from "../apps/web/src/drawings.ts";
+import { FABRIC_PAGES } from "../apps/web/src/routes.ts";
 import { CATALOGUE } from "../apps/web/test/fixtures.ts";
 
 function pack(slug: string, brand: string, litres: number, grams: number, price: number, pounds?: number) {
@@ -52,7 +53,7 @@ export async function comparisonFixture(
 ) {
   const { render } = await loadRenderer(fileURLToPath(new URL("../apps/web/", import.meta.url)));
   const props = { models, drawings, references: CATALOGUE.references };
-  const body = render({ kind: "backpacks", ...props, uhmwpe: path !== "/backpacks" });
+  const body = render({ kind: "backpacks", ...props, ...(path !== "/backpacks" && { fabric: FABRIC_PAGES[0] }) });
   await page.route(`**${path}*`, async (route) => {
     const response = await route.fetch();
     const html = (await response.text())

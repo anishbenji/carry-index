@@ -68,6 +68,10 @@
   display: block;
   user-select: none;
 }
+/* Few bags leave a full-height chart mostly empty. */
+#vplot.short svg.chart {
+  height: 560px;
+}
 #vplot [data-point] {
   cursor: pointer;
 }

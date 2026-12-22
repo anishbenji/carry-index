@@ -222,8 +222,8 @@ export function initDirectory(doc: Document): void {
       { g: [], v: [], o: order },
     );
     let pageStatus = "";
-    if (LARGE && later?.pages) {
-      const pages = later.pages;
+    if (LARGE && later) {
+      const { pages } = later;
       const id = pages.wanted.id;
       if (id && rows.some((row, i) => row.el.id === id && p.hide[i])) {
         chosen = empty;
@@ -239,7 +239,7 @@ export function initDirectory(doc: Document): void {
         st ? format(st) : "",
       );
     }
-    if (!COMBINED && !(LARGE && later?.pages)) {
+    if (!LARGE) {
       const homes = new Map<Element, HTMLElement[]>();
       for (const i of p.order) {
         const el = rows[i]?.el;
@@ -329,9 +329,9 @@ export function initDirectory(doc: Document): void {
     count.textContent = `${part}${total}${sorted ? ` · ${sorted[1]}` : ""}${LARGE ? pageStatus : ""}`;
     showAll.hidden = ![p.hide, ...p.vhide].some((hidden) => hidden.includes(true));
     if (instead) instead.hidden = target?.hidden !== true;
-    if (LARGE && later?.pages) {
+    if (LARGE && later) {
       showAll.href = later.pages.address(1);
-    } else if (!COMBINED) {
+    } else if (!LARGE) {
       const { history, location } = view;
       try {
         history.replaceState(
@@ -376,7 +376,7 @@ export function initDirectory(doc: Document): void {
     redraw: () => void,
     used: Element | null = panel.contains(doc.activeElement)
       ? doc.activeElement
-      : COMBINED && anchor?.matches("section") && !later?.pages?.wanted.push
+      : COMBINED && anchor?.matches("section") && !later?.pages.wanted.push
         ? anchor
         : null,
   ): void => {
@@ -391,7 +391,7 @@ export function initDirectory(doc: Document): void {
       paint?.();
     });
   const change = (keepTarget = false): void => {
-    if (LARGE) later?.pages?.reset(keepTarget);
+    if (LARGE) later?.pages.reset(keepTarget);
     if (LARGE && waiting?.waits()) hold(() => paint?.());
     else draw();
   };
@@ -581,7 +581,6 @@ export function initDirectory(doc: Document): void {
 
   const setOpen = (open: boolean): void => {
     if (open) {
-      if (LARGE) later?.count();
       paint ??= build();
       paint();
     }
@@ -645,17 +644,14 @@ export function initDirectory(doc: Document): void {
       openButton,
       () => {
         const st = stateOf(chosen, sort);
-        const pages = later.pages;
-        if (pages)
-          view.location.assign(
-            pages.address(pages.wanted.n) + (st ? format(st) : "") + (pages.wanted.id ? `#${pages.wanted.id}` : ""),
-          );
+        const { address, wanted } = later.pages;
+        view.location.assign(address(wanted.n) + (st ? format(st) : "") + (wanted.id ? `#${wanted.id}` : ""));
       },
       () => {
-        const wanted = later.pages?.wanted;
+        const { wanted } = later.pages;
         const now = [chosen, sort, from.value, to.value, typed] as const;
         return () => {
-          if (later.pages && wanted) later.pages.wanted = wanted;
+          later.pages.wanted = wanted;
           [chosen, sort, from.value, to.value, typed] = now;
           message();
           paint?.();
@@ -665,7 +661,7 @@ export function initDirectory(doc: Document): void {
     );
     later.start({
       index(entries, found) {
-        found.forEach(([slug, tokens, versions], i) => {
+        found.forEach(([, tokens, versions], i) => {
           const el = entries[i];
           if (!el) return;
           rows.push({
@@ -677,37 +673,26 @@ export function initDirectory(doc: Document): void {
               vol,
             })),
             jump: undefined,
-            table: comparison.get(slug),
+            table: undefined,
             panes: [],
           });
         });
-        if (later.pages) {
-          const current = rows.splice(0, list.children.length);
-          rows.splice(later.pages.offset, 0, ...current);
-        }
+        const current = rows.splice(0, list.children.length);
+        rows.splice(later.pages.offset, 0, ...current);
         counted = true;
         addGroups?.();
         paint?.();
       },
-      joined() {
-        if (!COMBINED && !later.pages)
-          rows.forEach((row, i) => {
-            rows[i] = rowOf(doc.getElementById(row.el.id) ?? row.el);
-          });
-        waiting?.joined();
-      },
       press: () => waiting?.load(),
     });
-    if (later.pages) {
-      const update = () => {
-        if (!waiting?.waits()) draw();
-      };
-      swap(false);
-      later.pages.start(update, () => {
-        restore(readLink());
-        update();
-      });
-    }
+    const update = () => {
+      if (!waiting?.waits()) draw();
+    };
+    swap(false);
+    later.pages.start(update, () => {
+      restore(readLink());
+      update();
+    });
   }
 
   if (backpacks) {

@@ -1,4 +1,8 @@
 import type { PublicModel } from "@cj/schema";
+import type { FabricPage } from "../../../packages/deploy/src/fabric-pages.ts";
+
+export { BACKPACK_FALLBACK_FILE, FABRIC_PAGES } from "../../../packages/deploy/src/fabric-pages.ts";
+export type { FabricPage };
 
 type Category = PublicModel["category"];
 export interface TypeGroup {
@@ -34,18 +38,12 @@ export const HOME_PATH = "/";
 export const HOME_FILE = "index.html";
 export const BACKPACKS_PATH = "/backpacks";
 export const BACKPACKS_FILE = "backpacks.html";
-/** The first filter page (ADR-0056): `/backpacks?fabric=uhmwpe` as a page of its own. */
+/** Where links to the UHMWPE backpacks lead, the retired `/uhmwpe-backpacks` included. */
 export const UHMWPE_PATH = "/backpacks/uhmwpe";
 export const UHMWPE_FILE = "backpacks/uhmwpe.html";
 
+/** The bags a page lists. A longer list has numbered pages (ADR-0056). */
 export const CARDS_IN_HTML = 20;
-export const MAX_ON_PAGE = 30;
-/**
- * The numbered and comparison pages of each approved list. A new combined list is added here only once approved.
- * The list and suffix captured here also drive redirects when a published page disappears.
- */
-export const BACKPACK_FALLBACK_FILE =
-  /^(backpacks(?:\/uhmwpe)?|slings|pouches)\/(page\/(?:[2-9]|[1-9]\d+)|compare)\.html$/;
 export type BackpackFallback = `page/${number}` | "compare";
 export const pageNumber = (fallback?: BackpackFallback): number =>
   fallback && fallback !== "compare" ? Number(fallback.slice(5)) : 1;
@@ -57,12 +55,13 @@ export function backpackFallbacks(count: number): BackpackFallback[] {
     "compare",
   ];
 }
-export const backpackPath = (uhmwpe?: boolean) => (uhmwpe ? UHMWPE_PATH : BACKPACKS_PATH);
-type AnyList = { group?: { path: string } | undefined; uhmwpe?: boolean | undefined };
+/** A fabric's page (ADR-0056): `/backpacks?fabric=<id>` as a page of its own. */
+export const fabricListFile = ({ id }: FabricPage): string => `backpacks/${id}.html`;
+export const fabricTitle = ({ name }: FabricPage): string => `${name} backpacks`;
+type AnyList = { group?: { path: string } | undefined; fabric?: FabricPage | undefined };
 /** The address of a list's first page. */
-export const listPath = (list: AnyList): string => list.group?.path ?? backpackPath(list.uhmwpe);
-/** The most bags a list shows without numbered pages. */
-export const singlePageMax = (list: AnyList): number => (list.group ? CARDS_IN_HTML : MAX_ON_PAGE);
+export const listPath = ({ group, fabric }: AnyList): string =>
+  group?.path ?? (fabric ? `${BACKPACKS_PATH}/${fabric.id}` : BACKPACKS_PATH);
 
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 

@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { BODY_CENTRES, DRAWINGS } from "../apps/web/src/drawings.ts";
 import { listingFitIsoShare } from "./drawing-catalogue.ts";
-import { cardPages, gotoReady, laterCardsIn } from "./ready.ts";
+import { cardPages, gotoReady } from "./ready.ts";
 
 for (const width of [1280, 390])
   test(`at ${width}px the scaled group and final perspective stay visually distinct`, {
@@ -10,7 +10,6 @@ for (const width of [1280, 390])
     await page.setViewportSize({ width, height: 900 });
     for (const address of await cardPages(page.request, "/backpacks")) {
       await gotoReady(page, address);
-      await laterCardsIn(page);
       for (const card of await page.locator("li.card").all()) {
         await card.scrollIntoViewIfNeeded();
         const slug = (await card.getAttribute("data-model")) ?? "";

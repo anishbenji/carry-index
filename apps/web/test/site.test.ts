@@ -30,6 +30,7 @@ import { bagAlignCss } from "../src/drawings.ts";
 import { BagPage } from "../src/pages.tsx";
 import { photoRules } from "../src/photos.ts";
 import type { StaticPage } from "../src/render.tsx";
+import { FABRIC_PAGES } from "../src/routes.ts";
 import { initViewer } from "../src/scripts/viewer.ts";
 import { CATALOGUE, FROM_CATALOGUE } from "./fixtures.ts";
 import { PHOTO } from "./photo-fixture.ts";
@@ -63,12 +64,13 @@ describe("sitePages", () => {
     expect(pages[1]?.page).toEqual({ kind: "bag", model: CATALOGUE.models[0], drawing: undefined, ...FROM_CATALOGUE });
     expect(pages[5]?.page).toEqual({
       kind: "backpacks",
-      uhmwpe: true,
+      fabric: FABRIC_PAGES[0],
       models: CATALOGUE.models.slice(0, 1),
       graflyte: [],
       references: CATALOGUE.references,
       drawings: {},
       drawingScales: {},
+      cardGeometry: true,
     });
   });
 
@@ -118,7 +120,7 @@ describe("sitePages", () => {
     const pages = sitePages(CATALOGUE, drawings);
     expect(pages[5]?.page).toEqual({
       kind: "backpacks",
-      uhmwpe: true,
+      fabric: FABRIC_PAGES[0],
       models: CATALOGUE.models.slice(0, 1),
       graflyte: [],
       references: CATALOGUE.references,
@@ -127,6 +129,7 @@ describe("sitePages", () => {
         CATALOGUE.models.filter((m) => m.category === "backpack"),
         drawings,
       ),
+      cardGeometry: true,
     });
     expect(pages[1]?.page).toEqual({ kind: "bag", model: CATALOGUE.models[0], drawing: undefined, ...FROM_CATALOGUE });
     expect(pages[2]?.page).toEqual({
@@ -484,7 +487,7 @@ describe("the notes' rules (the shared sheet's, which bag pages and the listing 
     }
   });
 
-  it("checks pages against the UHMWPE list's own sheet, and that list against the listing sheet", () => {
+  it("checks pages against the fabric lists' own sheet, and those lists against the listing sheet", () => {
     const check = (file: string, cls: string) =>
       assembleSite({
         pages: sitePages(CATALOGUE),
@@ -495,13 +498,13 @@ describe("the notes' rules (the shared sheet's, which bag pages and the listing 
         css: "p{margin:0}",
         bagCss: "p{margin:0}",
         listingCss: "p{margin:0}.in-listing{margin:0}",
-        combinedCss: new Map([["backpacks/uhmwpe.html", "p{margin:0}.in-uhmwpe{margin:0}"]]),
+        fabricListCss: "p{margin:0}.in-fabric-list{margin:0}",
         headers: HEADERS,
       });
-    expect(() => check("backpacks/uhmwpe.html", "in-uhmwpe")).not.toThrow();
+    expect(() => check("backpacks/uhmwpe.html", "in-fabric-list")).not.toThrow();
     expect(() => check("backpacks/uhmwpe.html", "in-listing")).toThrow(/uhmwpe\.html .*\.in-listing \(listing\)/);
     for (const file of ["bags/test-bag-20l.html", "bags.html", "404.html"])
-      expect(() => check(file, "in-uhmwpe"), file).toThrow(/\.in-uhmwpe \(uhmwpe\)/);
+      expect(() => check(file, "in-fabric-list"), file).toThrow(/\.in-fabric-list \(fabric-list\)/);
   });
 
   it("fails a bag page or the listing whose id matches an id-only rule misplaced in the notes block", () => {
@@ -1614,13 +1617,17 @@ describe("assembleSite, the bag pages' sheet", () => {
       ...sheets,
       largeListCss: sheets.listingCss,
       pages: [
-        { file: "backpacks.html", title: "Backpacks", description: "Backpacks", page: backpacksPage },
+        ...([undefined, "page/2", "compare"] as const).map((fallback) => ({
+          file: fallback ? `backpacks/${fallback}.html` : "backpacks.html",
+          title: "Backpacks",
+          description: "Backpacks",
+          page: { ...backpacksPage, ...(fallback && { fallback }) },
+        })),
         ...pages.filter((p) => p.file !== "backpacks.html"),
       ],
       headers: HEADERS,
       directorySrc: "/assets/bags-abcdefgh.js",
       largeListSrc: "/assets/large-list-abcdefgh.js",
-      maxBackpacks: 30,
       renderBody: (page) => (page.kind === "backpacks" ? `<main>${renderReal(page)}</main>` : "<main></main>"),
     });
     const html = site.files.get("backpacks.html") ?? "";
@@ -1628,8 +1635,8 @@ describe("assembleSite, the bag pages' sheet", () => {
     const body = html.slice(html.indexOf("</style>") + 8);
     // Card 21 (the only card without a drawing) lives in later JSON data, not in the initial HTML body.
     expect(body).not.toContain('class="no-draw"');
-    const laterData = [...site.files.entries()].find(([f]) => f.startsWith("assets/later-data-"))?.[1] ?? "";
-    expect(laterData).toContain("no-draw");
+    const laterData = [...site.files].filter(([f]) => f.startsWith("assets/later-data-")).map(([, text]) => text);
+    expect(laterData.join("")).toContain("no-draw");
     expect(style).toMatch(/\.no-draw\s*\{/);
   });
 });

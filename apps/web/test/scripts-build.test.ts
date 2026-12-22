@@ -165,7 +165,7 @@ describe("the two boot snippets", () => {
     const options = {
       pages: sitePages(CATALOGUE),
       renderBody: (page: StaticPage) =>
-        page.kind === "backpacks" && page.uhmwpe
+        page.kind === "backpacks" && page.fabric
           ? `<main>${LABEL}<table data-sortable=""></table></main>`
           : render(page),
       css: "p{}",
