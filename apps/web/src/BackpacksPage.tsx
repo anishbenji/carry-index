@@ -176,10 +176,12 @@ export function BackpacksPage(props: {
   const prices = models.flatMap((m) => m.builds.flatMap((b) => (b.listPrice ? dollarAmount(b.listPrice) : [])));
   const classes = BUILD_CLASSES.filter((c) => models.some((m) => m.buildClass === c));
   const ranges = classRanges(models);
-  const fabricCards = FAMILIES.map((f) => ({
-    ...f,
-    ...fabricCardUsage(models, f, props.graflyte),
-  })).filter((f) => f.used !== "");
+  const fabricCards = FAMILIES.filter((f) => !props.fabric || f.fabric === props.fabric.id)
+    .map((f) => ({
+      ...f,
+      ...fabricCardUsage(models, f, props.graflyte),
+    }))
+    .filter((f) => f.used !== "");
   // The other fabric pages' own section already holds their one card's text.
   const gridCards = props.fabric && props.fabric.id !== "uhmwpe" ? [] : fabricCards;
   const fabrics = fabricGrid(gridCards.length);

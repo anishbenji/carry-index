@@ -177,6 +177,28 @@ describe("a bag whose one version comes in two fabrics", () => {
     }
   });
 
+  it("puts only UHMWPE cards on the UHMWPE page, and a card for each of its fabrics on the full list", () => {
+    const shell: PublicBuild = {
+      ...version("Only", "uhmwpe", 800, 200),
+      alsoFabrics: ["nylon"],
+      shellFabrics: [
+        { style: "ULTRA 200X", family: "ULTRA X" },
+        { style: "840D nylon", family: "nylon" },
+      ],
+    };
+    const cards = (fabric?: (typeof FABRIC_PAGES)[number]) => {
+      const dispose = render(
+        () => <BackpacksPage models={[bag("both", shell)]} drawings={{}} fabric={fabric} />,
+        document.body,
+      );
+      const names = [...document.querySelectorAll(".fab-card h3")].map(words);
+      dispose();
+      return names;
+    };
+    expect(cards(FABRIC_PAGES[0])).toEqual(["ULTRA X / ULTRA TX"]);
+    expect(cards()).toEqual(["ULTRA X / ULTRA TX", "Nylon"]);
+  });
+
   it("names both fabrics on its card, in the table and in its sort key", () => {
     const dispose = render(() => <BackpacksPage models={models} drawings={{}} />, document.body);
     const card = document.querySelector("#bag-both");

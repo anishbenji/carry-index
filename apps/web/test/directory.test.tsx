@@ -514,6 +514,26 @@ describe("the filters", () => {
     input("to").dispatchEvent(new Event("change"));
   };
 
+  it("counts a bag in two fabrics under each, and once when both are chosen", () => {
+    const only = (slug: string, fabrics: Partial<PublicModel["builds"][number]>) =>
+      bag(slug, 0, { builds: [{ ...LIGHT, slug: `${slug}-v`, shellFabrics: [], ...fabrics }] });
+    open("", [
+      only("both", { fabric: "polyester", alsoFabrics: ["nylon"] }),
+      only("nylon", { fabric: "nylon" }),
+      only("canvas", { fabric: "canvas" }),
+    ]);
+    get("[data-facets-open]").click();
+    const counts = () => ["Canvas", "Nylon", "Polyester"].map((name) => pill(name).textContent);
+    const all = ["Canvas (1)", "Nylon (2)", "Polyester (1)"];
+    expect(counts()).toEqual(all);
+    pill("Polyester").click();
+    expect([shown(), get("[data-count]").textContent]).toEqual([["both"], "1 of 3 bags"]);
+    pill("Nylon").click();
+    expect(location.search).toBe("?fabric=nylon,polyester");
+    expect([shown(), get("[data-count]").textContent]).toEqual([["both", "nylon"], "2 of 3 bags"]);
+    expect(counts()).toEqual(all);
+  });
+
   it("keeps each original fabric URL and both sub-styles, and matches notes per version", () => {
     const families = ["uhmwpe", "ecopak", "x-pac", "nylon", "polyester", "canvas"] as const;
     const versions = families.map((fabric) => ({ ...LIGHT, slug: fabric, fabric, shellFabrics: [] }));

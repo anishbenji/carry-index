@@ -33,6 +33,7 @@ const build = {
   weightGrams: 812,
   capacityLitres: 30,
   fabric: "uhmwpe",
+  alsoFabrics: ["nylon"],
   productUrl: "https://maker.example.com/p",
   listPrice: {
     amount: 249.99,
