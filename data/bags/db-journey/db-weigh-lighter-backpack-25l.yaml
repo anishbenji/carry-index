@@ -1,0 +1,172 @@
+model:
+  id: db-weigh-lighter-backpack-25l
+  brand: db-journey
+  label: Weigh Lighter Backpack 25L
+  family: Backpack
+  category: backpack
+  carry_modes: [backpack_straps, hand]
+  use: [outdoor]
+  build_class: ultralight
+  drawings:
+  - file: drawings/db-weigh-lighter-backpack-25l/sketch/db-weigh-lighter-backpack-25l-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/db-weigh-lighter-backpack-25l/sketch/db-weigh-lighter-backpack-25l-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/db-weigh-lighter-backpack-25l/sketch/db-weigh-lighter-backpack-25l-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/db-weigh-lighter-backpack-25l/sketch/db-weigh-lighter-backpack-25l-sketch-side.svg
+    kind: drawing
+    view: side
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/db-weigh-lighter-backpack-25l/sketch/db-weigh-lighter-backpack-25l-sketch-open.svg
+    kind: drawing
+    view: open
+    label: Main compartment
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews: []
+  pitch:
+    text: A roll-top pack with interchangeable straps for skis or a splitboard.
+    basis: ours
+    decided: '2026-12-23'
+    source: db-weigh-lighter-backpack-25l-weigh-darker
+variants:
+  - id: weigh-lighter-backpack-25l-graflyte
+    name: Weigh Lighter Backpack 25L
+    page: db-weigh-lighter-backpack-25l-weigh-darker
+    link:
+      url: https://dbjourney.com/en-us/products/weigh-lighter-backpack-25l-weigh-darker
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell: [aluula-graflyte]
+      shell_as_written: 'Main: 100% Polyethylene (ALUULA Graflyte™️ )'
+      lining: 93.7% Polyamide, 6.3% Polyester
+    volume_l: 25
+    weight_g: 470
+    dims_cm:
+      h: 52
+      w: 31
+      d: 21
+    laptop:
+      max_in: 16
+      type: internal compartment
+    as_written:
+      weight: 1.04 lbs in the specifications on the US page; 0.47 kg on the UK page; 470g base weight in the description
+      dims: 20.47 x 12.2 x 8.27 in (H x W x D) on the US page; 52 x 31 x 21 cm (H x W x D) on the UK page
+      volume: 25L
+      laptop: Internal laptop compartment - holds up to 16” MacBook Pro
+    opening: Roll top and two-way vertical zip
+    price:
+      amount: 499
+      currency: USD
+      seller: db-journey
+    colourways:
+      - name: Weigh Darker
+      - name: Monochrome
+        page: db-weigh-lighter-backpack-25l-monochrome
+      - name: Aurora
+        page: db-weigh-lighter-backpack-25l-aurora
+    made_in: Vietnam
+    units:
+      weight:
+        metric:
+          g: 470
+          from: maker
+        imperial:
+          lb: 1.04
+          from: maker
+      dims:
+        metric:
+          cm: [52, 31, 21]
+          from: maker
+        imperial:
+          in: [20.47, 12.2, 8.27]
+          from: maker
+    checks:
+      - date: '2026-12-22'
+        source: db-weigh-lighter-backpack-25l-weigh-darker
+        basis: page
+        method: Maker product page, US store; regular price
+        fields: [name, volume_l, weight_g, dims_cm, fabric.shell, fabric.lining, price, colourways, made_in, laptop, opening]
+      - date: '2026-12-22'
+        source: db-weigh-lighter-backpack-25l-monochrome
+        basis: page
+        method: Maker product page, US store; same figures as Weigh Darker
+        fields: [volume_l, weight_g, dims_cm, price, colourways]
+      - date: '2026-12-22'
+        source: db-weigh-lighter-backpack-25l-aurora
+        basis: page
+        method: Maker product page, US store; same figures as Weigh Darker
+        fields: [volume_l, weight_g, dims_cm, price, colourways]
+        note: The Aurora page prints its main material as 100% Polyethylene and names ALUULA Graflyte in the description.
+      - date: '2026-12-22'
+        source: db-weigh-lighter-backpack-25l-weigh-darker-uk
+        basis: page
+        method: Maker product page, UK store, for the kilogram and centimetre figures
+        fields: [weight_g, dims_cm]
+    card:
+      opens:
+        value: roll_top
+        words: Roll top and two-way vertical zip
+        basis: page
+        source: db-weigh-lighter-backpack-25l-weigh-darker
+        read: '2026-12-22'
+        quote: Access your gear through the roll-top closure for instant adjustments, or via the two-way vertical zipper
+      laptop_access:
+        value: inside_main
+        basis: page
+        source: db-weigh-lighter-backpack-25l-weigh-darker
+        read: '2026-12-22'
+        quote: Internal laptop compartment - holds up to 16” MacBook Pro
+      laptop_fits:
+        value:
+          inches: 16
+          device: MacBook Pro
+        basis: page
+        source: db-weigh-lighter-backpack-25l-weigh-darker
+        read: '2026-12-22'
+        quote: Internal laptop compartment - holds up to 16” MacBook Pro
+      zips: []
+      max_load: null
+      hip_belt:
+        value: included
+        basis: page
+        source: db-weigh-lighter-backpack-25l-weigh-darker
+        read: '2026-12-22'
+        quote: Adjustable hip belt
+      load_lifters:
+        value: true
+        basis: page
+        source: db-weigh-lighter-backpack-25l-weigh-darker
+        read: '2026-12-22'
+        quote: Ergonomic padded shoulder straps with load adjusters
+      frame_sheet: null
+      bottle_pockets: null
+      hidden_pocket: null
+      luggage_pass_through: null
+features:
+  - id: db-weigh-lighter-backpack-25l-feature
+    text: A vertical zip lets you open the side wide to repack without going through the roll-top.
+    scope: design
+    status: approved
+    sources: [db-weigh-lighter-backpack-25l-weigh-darker]
+    applies_to:
+      - weigh-lighter-backpack-25l-graflyte
+claims: []

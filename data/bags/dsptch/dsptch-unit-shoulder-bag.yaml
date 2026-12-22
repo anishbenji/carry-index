@@ -1,0 +1,498 @@
+model:
+  id: dsptch-unit-shoulder-bag
+  brand: dsptch
+  label: Unit Shoulder Bag
+  family: Unit
+  category: sling
+  category_reason: DSPTCH names it a shoulder bag; its angled side wings, quick-release strap and snug carry across the
+    back make it a sling.
+  sub_styles: [tech-sling]
+  carry_modes: [shoulder]
+  use: [edc]
+  build_class: structured
+  drawings:
+  - file: drawings/dsptch-unit-shoulder-bag/sketch/dsptch-unit-shoulder-bag-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/dsptch-unit-shoulder-bag/sketch/dsptch-unit-shoulder-bag-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/dsptch-unit-shoulder-bag/sketch/dsptch-unit-shoulder-bag-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews: []
+  pitch:
+    text: A shoulder bag for a 14-inch laptop with a separate strap for your jacket.
+    basis: ours
+    decided: '2026-12-23'
+    source: dsptch-unit-shoulder-bag-epx200
+variants:
+  - id: dsptch-unit-shoulder-bag-ultra
+    short_name: ULTRA 400X
+    name: Unit Shoulder Bag - RND Edition - Ultra - Greyscale
+    page: dsptch-unit-shoulder-bag-ultra
+    link:
+      url: https://www.dsptch.com/products/unit-shoulder-bag-rnd-edition-black-ultra
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell: [ultra-400x]
+      secondary: [ultra-100x]
+      shell_as_written: Challenge Sailcloth Ultra™ 400 X - Black; Challenge Sailcloth Ultra™ 100 X - Charcoal
+      lining: 420D Nylon Packcloth Fabric w/ DWR coating
+    volume_l: 12
+    weight_g: 652
+    dims_cm:
+      h: 33.0
+      w: 45.7
+      d: 11.4
+    laptop:
+      max_in: 14
+      type: sleeve in the main compartment
+    as_written:
+      weight: 1 lb 7 oz
+      dims: 18" x 13" x 4.5"
+      volume: 12L
+      laptop: Main compartment features a laptop sleeve that will accommodate a 14" laptop.
+    price:
+      amount: 292
+      currency: USD
+      seller: dsptch
+    colourways:
+      - name: Greyscale
+    made_in: USA
+    warranty: Lifetime Guarantee
+    units:
+      weight:
+        metric:
+          g: 652
+          from: converted
+        imperial:
+          lb: 1.44
+          shown: 1 lb 7 oz
+          from: maker
+      dims:
+        metric:
+          cm: [33.0, 45.7, 11.4]
+          from: converted
+        imperial:
+          in: [13, 18, 4.5]
+          from: maker
+    checks:
+      - date: '2026-12-22'
+        source: dsptch-unit-shoulder-bag-ultra
+        basis: page
+        method: Maker product page; regular price. Ounces and inches converted to grams and centimetres.
+        fields: [name, volume_l, weight_g, dims_cm, fabric.shell, fabric.secondary, fabric.lining, price, colourways, made_in,
+          warranty, laptop]
+        note: DSPTCH prints the size without naming the axes; the photos show width, height, depth. The page lists two exterior
+          fabrics; the photos show the first on the main body.
+    card:
+      opens: null
+      laptop_access:
+        value: inside_main
+        basis: page
+        source: dsptch-unit-shoulder-bag-ultra
+        read: '2026-12-22'
+        quote: Main compartment features a laptop sleeve that will accommodate a 14" laptop.
+      laptop_fits:
+        value:
+          inches: 14
+          device: laptop
+        basis: page
+        source: dsptch-unit-shoulder-bag-ultra
+        read: '2026-12-22'
+        quote: Main compartment features a laptop sleeve that will accommodate a 14" laptop.
+      zips: []
+      max_load: null
+      hip_belt: null
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets: null
+      hidden_pocket:
+        value: true
+        basis: page
+        source: dsptch-unit-shoulder-bag-ultra
+        read: '2026-12-22'
+        quote: Hidden zip pocket on the left side of the bag
+      luggage_pass_through: null
+  - id: dsptch-unit-shoulder-bag-epx200
+    short_name: ECOPAK EPX200
+    name: Unit Shoulder Bag - RND Edition - ECOPAK - Coyote Brown/Olive
+    page: dsptch-unit-shoulder-bag-epx200
+    link:
+      url: https://www.dsptch.com/products/unit-shoulder-bag-rnd-edition-coyote
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell: [ecopak-epx200]
+      secondary: [robic-420d-ripstop]
+      shell_as_written: Challenge Outdoor ECOPAK™ EPX 200 - Coyote Brown; 420D ROBIC® Nylon Fabric - Olive
+      lining: 420D Nylon Packcloth Fabric w/ DWR coating
+    volume_l: 12
+    weight_g: 652
+    dims_cm:
+      h: 33.0
+      w: 45.7
+      d: 11.4
+    laptop:
+      max_in: 14
+      type: sleeve in the main compartment
+    as_written:
+      weight: 1 lb 7 oz
+      dims: 18" x 13" x 4.5"
+      volume: 12L
+      laptop: Main compartment features a laptop sleeve that will accommodate a 14" laptop.
+    price:
+      amount: 292
+      currency: USD
+      seller: dsptch
+    colourways:
+      - name: Coyote Brown/Olive
+    made_in: USA
+    warranty: Lifetime Guarantee
+    units:
+      weight:
+        metric:
+          g: 652
+          from: converted
+        imperial:
+          lb: 1.44
+          shown: 1 lb 7 oz
+          from: maker
+      dims:
+        metric:
+          cm: [33.0, 45.7, 11.4]
+          from: converted
+        imperial:
+          in: [13, 18, 4.5]
+          from: maker
+    checks:
+      - date: '2026-12-22'
+        source: dsptch-unit-shoulder-bag-epx200
+        basis: page
+        method: Maker product page; regular price. Ounces and inches converted to grams and centimetres.
+        fields: [name, volume_l, weight_g, dims_cm, fabric.shell, fabric.secondary, fabric.lining, price, colourways, made_in,
+          warranty, laptop]
+        note: DSPTCH prints the size without naming the axes; the photos show width, height, depth. The page lists two exterior
+          fabrics; the photos show the first on the main body.
+    card:
+      opens: null
+      laptop_access:
+        value: inside_main
+        basis: page
+        source: dsptch-unit-shoulder-bag-epx200
+        read: '2026-12-22'
+        quote: Main compartment features a laptop sleeve that will accommodate a 14" laptop.
+      laptop_fits:
+        value:
+          inches: 14
+          device: laptop
+        basis: page
+        source: dsptch-unit-shoulder-bag-epx200
+        read: '2026-12-22'
+        quote: Main compartment features a laptop sleeve that will accommodate a 14" laptop.
+      zips: []
+      max_load: null
+      hip_belt: null
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets: null
+      hidden_pocket:
+        value: true
+        basis: page
+        source: dsptch-unit-shoulder-bag-epx200
+        read: '2026-12-22'
+        quote: Hidden zip pocket on the left side of the bag
+      luggage_pass_through: null
+  - id: dsptch-unit-shoulder-bag-epx400
+    short_name: ECOPAK EPX400
+    name: Unit Shoulder Bag - RND Edition - EPX400 - Black/Grid
+    page: dsptch-unit-shoulder-bag-epx400
+    link:
+      url: https://www.dsptch.com/products/unit-shoulder-bag-rnd-edition-epx400-black-grid
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell: [ecopak-epx400]
+      secondary: [nylon-210d-ripstop]
+      shell_as_written: Challenge Outdoor ECOPAK™ EPX 400 - Black; 210D Nylon Ripstop - Black/Silver
+      lining: 420D Nylon Packcloth Fabric w/ DWR coating
+    volume_l: 12
+    weight_g: 652
+    dims_cm:
+      h: 33.0
+      w: 45.7
+      d: 11.4
+    laptop:
+      max_in: 14
+      type: sleeve in the main compartment
+    as_written:
+      weight: 1 lb 7 oz
+      dims: 18" x 13" x 4.5"
+      volume: 12L
+      laptop: Main compartment features a laptop sleeve that will accommodate a 14" laptop.
+    price:
+      amount: 292
+      currency: USD
+      seller: dsptch
+    colourways:
+      - name: Black/Grid
+    made_in: USA
+    warranty: Lifetime Guarantee
+    units:
+      weight:
+        metric:
+          g: 652
+          from: converted
+        imperial:
+          lb: 1.44
+          shown: 1 lb 7 oz
+          from: maker
+      dims:
+        metric:
+          cm: [33.0, 45.7, 11.4]
+          from: converted
+        imperial:
+          in: [13, 18, 4.5]
+          from: maker
+    checks:
+      - date: '2026-12-22'
+        source: dsptch-unit-shoulder-bag-epx400
+        basis: page
+        method: Maker product page; regular price. Ounces and inches converted to grams and centimetres.
+        fields: [name, volume_l, weight_g, dims_cm, fabric.shell, fabric.secondary, fabric.lining, price, colourways, made_in,
+          warranty, laptop]
+        note: DSPTCH prints the size without naming the axes; the photos show width, height, depth. The page lists two exterior
+          fabrics; the photos show the first on the main body.
+    card:
+      opens: null
+      laptop_access:
+        value: inside_main
+        basis: page
+        source: dsptch-unit-shoulder-bag-epx400
+        read: '2026-12-22'
+        quote: Main compartment features a laptop sleeve that will accommodate a 14" laptop.
+      laptop_fits:
+        value:
+          inches: 14
+          device: laptop
+        basis: page
+        source: dsptch-unit-shoulder-bag-epx400
+        read: '2026-12-22'
+        quote: Main compartment features a laptop sleeve that will accommodate a 14" laptop.
+      zips: []
+      max_load: null
+      hip_belt: null
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets: null
+      hidden_pocket:
+        value: true
+        basis: page
+        source: dsptch-unit-shoulder-bag-epx400
+        read: '2026-12-22'
+        quote: Hidden zip pocket on the left side of the bag
+      luggage_pass_through: null
+  - id: dsptch-unit-shoulder-bag-x50
+    short_name: X-Pac X50
+    name: Unit Shoulder Bag - RND Edition - X-PAC X50 - Light Army
+    page: dsptch-unit-shoulder-bag-x50
+    link:
+      url: https://www.dsptch.com/products/unit-shoulder-bag-rnd-edition-x-pac-x50-light-army
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell: [x-pac-x50-tactical]
+      shell_as_written: X-PAC X50 Tactical
+      lining: 420D Nylon Packcloth Fabric w/ DWR coating
+    volume_l: 12
+    weight_g: 652
+    dims_cm:
+      h: 33.0
+      w: 45.7
+      d: 11.4
+    laptop:
+      max_in: 14
+      type: sleeve in the main compartment
+    as_written:
+      weight: 1 lb 7 oz
+      dims: 18" x 13" x 4.5"
+      volume: 12L
+      laptop: Main compartment features a laptop sleeve that will accommodate a 14" laptop.
+    price:
+      amount: 292
+      currency: USD
+      seller: dsptch
+    colourways:
+      - name: Light Army
+    made_in: USA
+    warranty: Lifetime Guarantee
+    units:
+      weight:
+        metric:
+          g: 652
+          from: converted
+        imperial:
+          lb: 1.44
+          shown: 1 lb 7 oz
+          from: maker
+      dims:
+        metric:
+          cm: [33.0, 45.7, 11.4]
+          from: converted
+        imperial:
+          in: [13, 18, 4.5]
+          from: maker
+    checks:
+      - date: '2026-12-22'
+        source: dsptch-unit-shoulder-bag-x50
+        basis: page
+        method: Maker product page; regular price. Ounces and inches converted to grams and centimetres.
+        fields: [name, volume_l, weight_g, dims_cm, fabric.shell, fabric.lining, price, colourways, made_in, warranty, laptop]
+        note: DSPTCH prints the size without naming the axes; the photos show width, height, depth.
+    card:
+      opens: null
+      laptop_access:
+        value: inside_main
+        basis: page
+        source: dsptch-unit-shoulder-bag-x50
+        read: '2026-12-22'
+        quote: Main compartment features a laptop sleeve that will accommodate a 14" laptop.
+      laptop_fits:
+        value:
+          inches: 14
+          device: laptop
+        basis: page
+        source: dsptch-unit-shoulder-bag-x50
+        read: '2026-12-22'
+        quote: Main compartment features a laptop sleeve that will accommodate a 14" laptop.
+      zips: []
+      max_load: null
+      hip_belt: null
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets: null
+      hidden_pocket:
+        value: true
+        basis: page
+        source: dsptch-unit-shoulder-bag-x50
+        read: '2026-12-22'
+        quote: Hidden zip pocket on the left side of the bag
+      luggage_pass_through: null
+  - id: dsptch-unit-shoulder-bag-cordura-500d
+    short_name: CORDURA 500D
+    name: Unit Shoulder Bag - RND Edition - Badlands Camo
+    page: dsptch-unit-shoulder-bag-badlands-camo
+    link:
+      url: https://www.dsptch.com/products/unit-shoulder-bag-rnd-edition-badlands-camo
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell: [cordura-500d-nylon]
+      shell_as_written: 500D Cordura Nylon Fabric
+      lining: 420D Nylon Packcloth Fabric w/ DWR coating
+    volume_l: 12
+    weight_g: 595
+    dims_cm:
+      h: 33.0
+      w: 45.7
+      d: 11.4
+    laptop:
+      max_in: 14
+      type: sleeve in the main compartment
+    as_written:
+      weight: 1 lb 5 oz
+      dims: 18" x 13" x 4.5"
+      volume: 12L
+      laptop: Main compartment features a laptop sleeve that will accommodate a 14" laptop.
+    price:
+      amount: 292
+      currency: USD
+      seller: dsptch
+    colourways:
+      - name: Badlands Camo
+      - name: Tiger Camo
+        page: dsptch-unit-shoulder-bag-tiger-camo
+    made_in: USA
+    warranty: Lifetime Guarantee
+    units:
+      weight:
+        metric:
+          g: 595
+          from: converted
+        imperial:
+          lb: 1.31
+          shown: 1 lb 5 oz
+          from: maker
+      dims:
+        metric:
+          cm: [33.0, 45.7, 11.4]
+          from: converted
+        imperial:
+          in: [13, 18, 4.5]
+          from: maker
+    checks:
+      - date: '2026-12-22'
+        source: dsptch-unit-shoulder-bag-badlands-camo
+        basis: page
+        method: Maker product page; regular price. Ounces and inches converted to grams and centimetres.
+        fields: [name, volume_l, weight_g, dims_cm, fabric.shell, fabric.lining, price, colourways, made_in, warranty, laptop]
+        note: DSPTCH prints the size without naming the axes; the photos show width, height, depth.
+      - date: '2026-12-22'
+        source: dsptch-unit-shoulder-bag-tiger-camo
+        basis: page
+        method: Maker product page; same figures as Badlands Camo
+        fields: [volume_l, weight_g, dims_cm, fabric.shell, price, colourways]
+    card:
+      opens: null
+      laptop_access:
+        value: inside_main
+        basis: page
+        source: dsptch-unit-shoulder-bag-badlands-camo
+        read: '2026-12-22'
+        quote: Main compartment features a laptop sleeve that will accommodate a 14" laptop.
+      laptop_fits:
+        value:
+          inches: 14
+          device: laptop
+        basis: page
+        source: dsptch-unit-shoulder-bag-badlands-camo
+        read: '2026-12-22'
+        quote: Main compartment features a laptop sleeve that will accommodate a 14" laptop.
+      zips: []
+      max_load: null
+      hip_belt: null
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets: null
+      hidden_pocket:
+        value: true
+        basis: page
+        source: dsptch-unit-shoulder-bag-badlands-camo
+        read: '2026-12-22'
+        quote: Hidden zip pocket on the left side of the bag
+      luggage_pass_through: null
+features:
+  - id: dsptch-unit-shoulder-bag-feature
+    text: You can slip a compact camera into the hidden pocket on the left and attach a pouch on the right.
+    scope: design
+    status: approved
+    sources: [dsptch-unit-shoulder-bag-epx200]
+    applies_to:
+      - dsptch-unit-shoulder-bag-ultra
+      - dsptch-unit-shoulder-bag-epx200
+      - dsptch-unit-shoulder-bag-epx400
+      - dsptch-unit-shoulder-bag-x50
+      - dsptch-unit-shoulder-bag-cordura-500d
+claims: []
