@@ -100,7 +100,8 @@ class ValidatorCardTest(unittest.TestCase):
                     if case != 'price':
                         del v['price']
                     if case != 'check':
-                        v['checks'][0]['fields'].remove('price')
+                        v['checks'] = [{**c, 'fields': rest} for c in v['checks']
+                                       if (rest := [f for f in c['fields'] if f != 'price'])]
                 self.edit_yaml(EVERGOODS, change)
                 source = {'publisher': 'Example', 'kind': {'review': 'review', 'full': 'retailer'}.get(case, 'maker-page'),
                           'url': 'https://example.com/pack' if case == 'live' else replay}
