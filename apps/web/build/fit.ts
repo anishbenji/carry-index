@@ -2,8 +2,8 @@ import { createHash } from "node:crypto";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { isDeepStrictEqual } from "node:util";
-import type { Packed, unpack } from "../src/scripts/airlines.ts";
-import { sizes } from "../src/scripts/airlines.ts";
+import type { Packed, unpack } from "../src/scripts/fit.ts";
+import { sizes } from "../src/scripts/fit.ts";
 import { help, words } from "./fit-labels.ts";
 
 type Rules = Omit<ReturnType<typeof unpack>, "help">;

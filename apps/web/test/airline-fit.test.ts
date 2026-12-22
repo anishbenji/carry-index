@@ -4,8 +4,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect, it } from "vitest";
 import { fitAssets, pack } from "../build/fit.ts";
-import airlines, { compare, unpack } from "../src/scripts/airlines.ts";
-import { add, checkedDate } from "../src/scripts/fit.ts";
+import airlines, { compare } from "../src/scripts/airlines.ts";
+import { add, checkedDate, unpack } from "../src/scripts/fit.ts";
 
 it("builds pinned summary and rules descriptors whose hex paths and SRI digests match emitted bytes", () => {
   const base = mkdtempSync(join(tmpdir(), "cj-fit-assets-"));
