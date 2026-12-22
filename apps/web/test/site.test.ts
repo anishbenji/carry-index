@@ -85,6 +85,28 @@ describe("sitePages", () => {
     expect(page?.page).toMatchObject({ kind: "backpacks", models: CATALOGUE.models });
   });
 
+  it("names the first of two fabric pages with the same versions as the other's canonical page", () => {
+    const [pack, other] = CATALOGUE.models;
+    const version = pack?.builds[0];
+    if (!pack || !other || !version) throw new Error("fixture has no two models");
+    // Real versions have one family and a slug of their own, so only two versions with one slug make the lists alike.
+    const alike: PublicModel = {
+      ...pack,
+      builds: [
+        { ...version, fabric: "nylon" },
+        { ...version, fabric: "canvas" },
+      ],
+    };
+    const canonical = new Map(
+      sitePages({ ...CATALOGUE, models: [alike, other] }).map((page) => [page.file, page.canonical]),
+    );
+    expect([...canonical].filter(([file]) => file.startsWith("backpacks/"))).toEqual([
+      ["backpacks/nylon.html", undefined],
+      ["backpacks/x-pac.html", undefined],
+      ["backpacks/canvas.html", "backpacks/nylon.html"],
+    ]);
+  });
+
   it("names both makers in a collaboration's title and description (F-8)", () => {
     const [model] = CATALOGUE.models;
     if (!model) throw new Error("fixture has no model");
