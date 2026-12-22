@@ -72,11 +72,14 @@ it("gives a fabric page's own section that fabric's heading, paragraph and two l
   dispose();
 });
 
-it("links every fabric's page from the top of the backpacks page", () => {
-  const dispose = render(
-    () => <BackpacksPage models={[bag("one", version("Only", "nylon", 800, 200))]} drawings={{}} />,
-    document.body,
-  );
+it("links the page of each fabric its bags are in from the top of the backpacks page", () => {
+  const two = bag("two", version("Waxed", "canvas", 800, 200), version("Plain", "nylon", 900, 200));
+  const first = render(() => <BackpacksPage models={[two]} drawings={{}} />, document.body);
+  expect(words(document.querySelector(".bhero .thin"))).toMatch(/ See nylon and canvas backpacks\.$/);
+  first();
+  const [one, ...rest] = FABRIC_PAGES.map(({ id }) => version(id, id, 800, 200));
+  const all = bag("all", one as PublicBuild, ...rest);
+  const dispose = render(() => <BackpacksPage models={[all]} drawings={{}} />, document.body);
   const line = document.querySelector(".bhero .thin");
   expect(words(line)).toBe(
     "EDC and travel backpacks, compared by published weight, volume and fabric. See UHMWPE, nylon, X-Pac, canvas and ECOPAK backpacks.",

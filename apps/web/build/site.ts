@@ -254,6 +254,7 @@ export function sitePages(catalogue: PublicCatalogue, drawings: Readonly<Record<
           drawingScales: scales,
           cardGeometry: true,
         },
+        ...canonicalFor(file),
       }),
     ),
     {

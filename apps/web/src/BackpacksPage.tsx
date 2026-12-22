@@ -31,6 +31,7 @@ import {
   packableBuilds,
   packableLabel,
   RefList,
+  Unbroken,
 } from "./pages.tsx";
 import type { BackpackFallback, FabricPage } from "./routes.ts";
 import { BACKPACKS_PATH, bagPath, CARDS_IN_HTML, FABRIC_PAGES, fabricTitle, listPath, pageNumber } from "./routes.ts";
@@ -146,8 +147,9 @@ export function BackpacksPage(props: {
         <ComparisonKey priced={!!data.stats.price} />
         <div class="lede range-note">
           <p>
-            {props.fabric ? `Weights and prices cover ${props.fabric.name} versions only. ` : ""}The lightest version is
-            not always the cheapest.
+            <Unbroken
+              text={`${props.fabric ? `Weights and prices cover ${props.fabric.name} versions only. ` : ""}The lightest version is not always the cheapest.`}
+            />
           </p>
         </div>
         <Comparison data={data} caption={`${name} side by side`} inline={!props.fallback} backpacks />
@@ -184,6 +186,7 @@ export function BackpacksPage(props: {
     }))
     .filter((f) => f.used !== "");
   // The other fabric pages' own section already holds their one card's text.
+  const fabricPages = FABRIC_PAGES.filter(({ id }) => models.some((m) => m.builds.some((b) => b.fabric === id)));
   const gridCards = props.fabric && props.fabric.id !== "uhmwpe" ? [] : fabricCards;
   const fabrics = fabricGrid(gridCards.length);
 
@@ -211,11 +214,13 @@ export function BackpacksPage(props: {
               fallback={
                 <>
                   EDC and travel backpacks, compared by published weight, volume and fabric. See{" "}
-                  <For each={FABRIC_PAGES}>
+                  <For each={fabricPages}>
                     {(fabric, i) => (
                       <>
-                        {i() > 0 && (i() < FABRIC_PAGES.length - 1 ? ", " : " and ")}
-                        <a href={listPath({ fabric })}>{fabric.name}</a>
+                        {i() > 0 && (i() < fabricPages.length - 1 ? ", " : " and ")}
+                        <a href={listPath({ fabric })}>
+                          <Unbroken text={fabric.name} />
+                        </a>
                       </>
                     )}
                   </For>{" "}
@@ -223,7 +228,7 @@ export function BackpacksPage(props: {
                 </>
               }
             >
-              EDC and travel backpacks, showing {props.fabric?.name} versions only. See{" "}
+              <Unbroken text={`EDC and travel backpacks, showing ${props.fabric?.name} versions only.`} /> See{" "}
               <a href={BACKPACKS_PATH}>all backpacks</a>.
             </Show>
           )}
@@ -478,7 +483,9 @@ export function BackpacksPage(props: {
                         {f.name}
                       </a>
                     </h3>
-                    <p>{f.text}</p>
+                    <p>
+                      <Unbroken text={f.text} />
+                    </p>
                     <p class="used">
                       Used by: {f.used}
                       <Show when={f.more > 0}>

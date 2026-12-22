@@ -14,3 +14,4 @@
 - The slings page has notes on polyester and ALPAKA Ultradyne, and the pouches page on ALPAKA Ultradyne, among the
   fabrics in their bags.
 - ECOPAK is spelled the maker's way in filters, charts and tables.
+- "X-Pac" no longer splits across two lines in the page introductions, the fabric cards and the comparison tables.

@@ -12,6 +12,133 @@ when that release's production deploy step finished. A release that changes noth
 Changes merged since the last release are described in [docs/changes/](docs/changes/), one file per change, until
 the release that deploys them lists them here.
 
+## [2026.12.23.3] - 2026-12-23
+
+Deployed 01:17 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/51152107656/attempts/1)).
+
+The browser tests run on eight machines instead of five, and the short checks share machines to make room.
+
+### Added
+
+- The weight charts on the backpacks, UHMWPE backpacks and slings pages zoom and pan. Pinch, double-tap an empty space,
+  use the + and − buttons or keys, or hold Ctrl or Cmd and scroll. Move around with two fingers, a mouse drag, or the
+  arrow buttons or keys, and press Reset or 0 for the whole chart. One finger always scrolls the page. More bags are
+  named as you zoom in.
+- "Zoom to these" fits the bags you have filtered to, or the ones you are comparing.
+- "Compare" holds up to five bags on the chart, with their fabrics and weights listed below the picker.
+
+### Fixed
+
+- On the narrowest phones the hint under "Find a bag" shows in full.
+
+## [2026.12.23.2] - 2026-12-23
+
+Deployed 00:44 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/51144713005/attempts/1)).
+
+### Changed
+
+- EVERGOODS and Ctactical are now spelled the way the makers write them.
+- The weight and size sources for the Carryology Essentials Sling link to Bellroy's product page.
+
+## [2026.12.23.1] - 2026-12-23
+
+Deployed 00:31 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/51141946340/attempts/1)).
+
+The size limit for the airline summary file now grows with the number of bags.
+
+The browser test for jumping to the filters waits until the weight chart is drawn.
+
+### Changed
+
+- The UHMWPE backpacks page has the same weight chart as the backpacks page. It fits a phone without scrolling sideways, and
+  picking a bag names its versions and their weights.
+- Lists show 20 bags a page, including lists narrowed by a filter. Filters, sorting and the comparison table cover every page.
+- The UHMWPE backpacks page says at the top that it shows UHMWPE versions only, and links to all backpacks.
+- A card on the UHMWPE page gives how many of a bag's versions it shows, such as "4 of 8 versions".
+
+### Fixed
+
+- The key and notes of the weight charts cover only what each chart shows.
+- The comparison page links to every page of its list, not just the first two.
+
+## [2026.12.22.11] - 2026-12-22
+
+Deployed 22:44 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/51118635572/attempts/1)).
+
+### Changed
+
+- Prices for some versions of Ctactical's CT15 and CT21, the Db Weigh Lighter Hugger 30L, the Evergoods CIVIC Travel
+  Bag 26L, the Tortuga Superlite, and the ULA Cicada and Dragonfly show 22 Dec 2026 as the date they were checked.
+
+## [2026.12.22.10] - 2026-12-22
+
+Deployed 21:33 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/51102476874/attempts/1)).
+
+The data check now compares each weight, volume and size with the maker's own text, and its
+public log line gives the number of warnings as well as errors.
+
+### Fixed
+
+- Bag pages now print every drawing, and set the chosen version's photos three to a row. Photos that have loaded print;
+  Chrome loads the rest as it prints, but on a slow connection, or in Safari, some may be blank.
+
+## [2026.12.22.9] - 2026-12-22
+
+Deployed 20:44 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/51091085898/attempts/1)).
+
+### Changed
+
+- The sort "Grams per litre: lowest first" is now called "Weight for volume: lightest first", so its name fits both
+  metric and imperial units. The order is the same.
+
+### Fixed
+
+- The menu now marks "Bags" on the pages under every bag type, such as the second page of slings and the slings
+  comparison.
+- The About page's description, which search results can show, now says the catalogue covers bags, not only backpacks.
+
+## [2026.12.22.8] - 2026-12-22
+
+Deployed 19:22 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/51073433246/attempts/1)).
+
+### Changed
+
+- The fabric notes’ diagrams are smaller downloads and look the same.
+- The backpacks list’s pages are slightly smaller downloads, with every drawing at the same size and in the same place.
+
+## [2026.12.22.7] - 2026-12-22
+
+Deployed 18:30 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/51062526232/attempts/1)).
+
+### Changed
+
+- The weight chart on the slings and crossbodies page now matches the backpacks chart. Colour shows the fabric and shape
+  shows the kind of build. Hover, tap or pick a bag to see its fabrics and weights, and the page's filters fade the bags
+  that do not match.
+- On the backpacks and slings charts, a fabric that two builds share at the same weight is listed once.
+- Where a bag's builds share a weight in different fabrics, its mark on those charts is split between the fabric colours.
+
+### Fixed
+
+- Filtering the backpacks list no longer pushes its weight chart or bag picker down, and "Clear filters" has a small gap
+  before it.
+- In dark mode, the picture shown before the weight chart loads now uses the same colours as its key.
+
+## [2026.12.22.6] - 2026-12-22
+
+Deployed 18:07 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/51058015270/attempts/1)).
+
+The build drops an unused switch for bag pages without photos and still stops when such a page's stylesheet has no rules for its drawing panel.
+
+The changelog gains releases 2026.12.21.26 to 2026.12.22.5.
+
+The browser tests are divided again between their five parallel jobs, by times measured on
+22 December 2026, so the jobs take about equal time. Every test still runs once.
+
+### Changed
+
+- Changes to the airline summary no longer make returning readers download the bag pages’ and lists’ scripts again.
+
 ## [2026.12.22.5] - 2026-12-22
 
 Deployed 15:19 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/51025045026/attempts/1)).
@@ -2963,7 +3090,16 @@ Deployed 15:46 IST. The first deployment, with no pages yet.
   data and only allowed files go out. A release is a build whose production deploy succeeded.
 - Security headers on every response.
 
-[Unreleased]: https://github.com/anishbenji/carry-index/compare/6d699a9...main
+[Unreleased]: https://github.com/anishbenji/carry-index/compare/191b163...main
+[2026.12.23.3]: https://github.com/anishbenji/carry-index/compare/c64acd4...191b163
+[2026.12.23.2]: https://github.com/anishbenji/carry-index/compare/1b75175...c64acd4
+[2026.12.23.1]: https://github.com/anishbenji/carry-index/compare/db45ad5...1b75175
+[2026.12.22.11]: https://github.com/anishbenji/carry-index/compare/15ca7d3...db45ad5
+[2026.12.22.10]: https://github.com/anishbenji/carry-index/compare/c5db7c7...15ca7d3
+[2026.12.22.9]: https://github.com/anishbenji/carry-index/compare/7e64e4a...c5db7c7
+[2026.12.22.8]: https://github.com/anishbenji/carry-index/compare/bdb424f...7e64e4a
+[2026.12.22.7]: https://github.com/anishbenji/carry-index/compare/dc18e69...bdb424f
+[2026.12.22.6]: https://github.com/anishbenji/carry-index/compare/6d699a9...dc18e69
 [2026.12.22.5]: https://github.com/anishbenji/carry-index/compare/08bd43e...6d699a9
 [2026.12.22.4]: https://github.com/anishbenji/carry-index/compare/9323519...08bd43e
 [2026.12.22.3]: https://github.com/anishbenji/carry-index/compare/2808be4...9323519

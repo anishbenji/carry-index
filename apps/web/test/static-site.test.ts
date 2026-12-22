@@ -2175,7 +2175,8 @@ describe("staticSite", () => {
     generate({ [sheet.fileName]: sheet, [listingSheet.fileName]: listingSheet });
     const seen = new Set<string>();
     for (const [file, html] of sources) {
-      if (!/^(backpacks|slings|pouches)(\/uhmwpe)?(\/page\/\d+)?\.html$/.test(file)) continue;
+      if (!/^(backpacks(\/(uhmwpe|nylon|x-pac|canvas|ecopak))?|slings|pouches)(\/page\/\d+)?\.html$/.test(file))
+        continue;
       const doc = new new Window().DOMParser().parseFromString(html, "text/html");
       const css = [...doc.querySelectorAll("style")].map((el) => el.textContent).join("");
       for (const card of doc.querySelectorAll(".card[data-model]")) {
@@ -2190,7 +2191,7 @@ describe("staticSite", () => {
             );
         const reference = card.querySelector(".view-side img") ?? card.querySelector(".view-front img");
         expect(height, `${file}: ${card.id}`).toBe(Number(reference?.getAttribute("height")));
-        seen.add(`${file.replace(/(\/page\/\d+)?\.html$/, "")} ${geo ? "in cards" : "in rules"}`);
+        seen.add(`${file.replace(/\.html$/, "")} ${geo ? "in cards" : "in rules"}`);
       }
     }
     return [...seen];
@@ -2199,6 +2200,11 @@ describe("staticSite", () => {
   it("gives every drawn listing card its geometry: a rule in its page's sheet, or data-geo and the rules that read it", async () => {
     const seen = await cardHeights();
     expect(new Set(seen.map((each) => each.replace(/^\S+ /, "")))).toEqual(new Set(["in cards", "in rules"]));
+    expect(seen).toEqual(
+      expect.arrayContaining(
+        ["uhmwpe", "nylon", "nylon/page/2", "x-pac", "canvas", "ecopak"].map((page) => `backpacks/${page} in cards`),
+      ),
+    );
   }, 30_000);
 
   it("reads a version only the UHMWPE list draws at its height, when that list takes the backpacks' sheet", async () => {
