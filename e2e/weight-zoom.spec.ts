@@ -36,7 +36,7 @@ const zoomedIn = (now: Awaited<ReturnType<typeof axes>>, before: Awaited<ReturnT
   expect(width(now.litres)).toBeLessThan(width(before.litres));
   expect(width(now.weights)).toBeLessThan(width(before.weights));
 };
-/** An empty place in the plot that is on screen, away from every mark and name. */
+/** A bare place in the plot that is on screen, away from every mark and name. */
 const emptySpot = (svg: Locator) =>
   svg.evaluate((el) => {
     const r = el.getBoundingClientRect();
@@ -45,6 +45,7 @@ const emptySpot = (svg: Locator) =>
     for (let y = Math.max(r.top, 0) + 120; y < Math.min(r.bottom, innerHeight) - 120; y += 9)
       for (let x = r.left + 80; x < r.right - 60; x += 9) {
         const near = around.flatMap((a) => around.map((b) => document.elementFromPoint(x + a, y + b)));
+        if (document.elementFromPoint(x, y) !== el) continue;
         if (near.every((n) => n?.closest("svg") === el && !n.closest("[data-point]"))) return { x, y };
       }
     throw Error("no empty place");
@@ -103,7 +104,9 @@ test("a plain wheel scrolls the page over the whole chart and over a zoomed one"
   }
 });
 
-test("a drag and the arrow keys pan a zoomed chart, and a drag picks no bag", { tag: "@once" }, async ({ page }) => {
+test("a drag and the arrow keys pan a zoomed chart, and a drag leaves the chosen bag chosen", { tag: "@once" }, async ({
+  page,
+}) => {
   const { svg, pick } = await openChart(page);
   // The whole chart leaves the arrow keys to the page.
   await svg.focus();
@@ -126,27 +129,31 @@ test("a drag and the arrow keys pan a zoomed chart, and a drag picks no bag", { 
     before = now;
   }
   expect(await page.evaluate(() => scrollY)).toBe(still);
-  // A mark in the middle of the part on screen, so the chart has room to move and the pointer stays on it.
-  const from = await svg.evaluate((el) => {
-    const r = el.getBoundingClientRect(),
-      middle = { x: r.x + r.width / 2, y: innerHeight / 2 };
-    const marks = [...el.querySelectorAll<SVGElement>("[data-point]")].flatMap((g) => {
-      const b = g.querySelector(".build-dot")?.getBoundingClientRect();
-      return b ? [{ id: g.dataset.point, x: b.x + b.width / 2, y: b.y + b.height / 2 }] : [];
-    });
-    const off = (m: { x: number; y: number }) => Math.hypot(m.x - middle.x, m.y - middle.y);
-    return marks.reduce((a, b) => (off(b) < off(a) ? b : a));
+  // The bag nearest the middle, so the drag leaves it on the chart.
+  const id = await svg.evaluate((el) => {
+    const middle = (b: DOMRect) => [b.x + b.width / 2, b.y + b.height / 2] as const;
+    const [x, y] = middle(el.getBoundingClientRect());
+    const off = (g: Element) => {
+      const [a, b] = middle((g.querySelector(".build-dot") ?? g).getBoundingClientRect());
+      return Math.hypot(a - x, b - y);
+    };
+    const marks = [...el.querySelectorAll<SVGElement>("[data-point]")];
+    return marks.reduce((a, b) => (off(b) < off(a) ? b : a)).dataset.point ?? "";
   });
+  await pick.selectOption(id);
+  const mark = svg.locator(`[data-point="${id}"] .build-dot`).first();
+  const was = await mark.boundingBox();
+  const from = await emptySpot(svg);
   await page.mouse.move(from.x, from.y);
   await page.mouse.down();
   await page.mouse.move(from.x - 90, from.y - 60, { steps: 6 });
   await page.mouse.up();
   await axes(svg);
-  const moved = await svg.locator(`[data-point="${from.id}"] .build-dot`).first().boundingBox();
-  if (!moved) throw Error("missing mark");
-  expect(Math.abs(moved.x + moved.width / 2 - (from.x - 90))).toBeLessThan(1);
-  expect(Math.abs(moved.y + moved.height / 2 - (from.y - 60))).toBeLessThan(1);
-  await expect(pick).toHaveValue("-1");
+  const now = await mark.boundingBox();
+  if (!was || !now) throw Error("missing mark");
+  expect(Math.abs(now.x - (was.x - 90))).toBeLessThan(1);
+  expect(Math.abs(now.y - (was.y - 60))).toBeLessThan(1);
+  await expect(pick).toHaveValue(id);
 });
 
 test("on a phone one finger scrolls the page past the whole chart, a pinch or double tap zooms, and Reset frees the page", {

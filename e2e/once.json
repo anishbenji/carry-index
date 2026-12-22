@@ -2517,28 +2517,28 @@
     "title": "buttons, keys, Ctrl or Cmd with the wheel and a double click zoom, and Reset or 0 shows the whole chart",
     "tag": "once",
     "reason": "Mouse and keyboard only; the phone test covers touch. dark changes colour only.",
-    "proof": "Expected: make Reset leave the view unchanged -> fails desktop-light."
+    "proof": "Observed: make Reset leave the view unchanged -> fails desktop-light."
   },
   {
     "file": "weight-zoom.spec.ts",
     "title": "a plain wheel scrolls the page over the whole chart and over a zoomed one",
     "tag": "once",
     "reason": "A wheel needs a mouse; dark changes colour only.",
-    "proof": "Expected: zoom on a wheel without Ctrl or Cmd -> fails desktop-light."
+    "proof": "Observed: zoom on a wheel without Ctrl or Cmd -> fails desktop-light."
   },
   {
     "file": "weight-zoom.spec.ts",
-    "title": "a drag and the arrow keys pan a zoomed chart, and a drag picks no bag",
+    "title": "a drag and the arrow keys pan a zoomed chart, and a drag leaves the chosen bag chosen",
     "tag": "once",
     "reason": "Mouse and keyboard only; the phone test covers touch. dark changes colour only.",
-    "proof": "Expected: let a drag's click pick a bag -> fails desktop-light."
+    "proof": "Observed: let a drag's click through -> fails desktop-light."
   },
   {
     "file": "weight-zoom.spec.ts",
     "title": "on a phone one finger scrolls the page past the whole chart, a pinch or double tap zooms, and Reset frees the page",
     "tag": "phone-light",
     "reason": "Touch gestures; dark changes colour only.",
-    "proof": "Expected: keep `touch-action: none` at the whole chart -> fails phone-light."
+    "proof": "Observed: keep `touch-action: none` at the whole chart -> fails phone-light."
   },
   {
     "file": "weight-zoom.spec.ts",
@@ -2552,13 +2552,13 @@
     "title": "zooming in names bags the whole chart has no room to name on a phone",
     "tag": "phone-light",
     "reason": "The whole chart has room for every name on a desktop; dark changes colour only.",
-    "proof": "Expected: keep the whole chart's names when zoomed -> fails phone-light."
+    "proof": "Observed: keep the whole chart's names when zoomed -> fails phone-light."
   },
   {
     "file": "weight-zoom.spec.ts",
     "title": "up to five bags stay highlighted and listed in either unit, through filters, until each is removed",
     "tag": "light",
     "reason": "The list of compared bags sits differently at each width; dark changes colour only.",
-    "proof": "Expected: allow a sixth bag -> fails desktop-light and phone-light."
+    "proof": "Observed: allow a sixth bag -> fails desktop-light and phone-light."
   }
 ]
