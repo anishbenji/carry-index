@@ -184,6 +184,7 @@ export function BackpacksPage(props: {
     ...fabricCardUsage(models, f, props.graflyte),
   })).filter((f) => f.used !== "");
   // The other fabric pages' own section already holds their one card's text.
+  const fabricPages = FABRIC_PAGES.filter(({ id }) => models.some((m) => m.builds.some((b) => b.fabric === id)));
   const gridCards = props.fabric && props.fabric.id !== "uhmwpe" ? [] : fabricCards;
   const fabrics = fabricGrid(gridCards.length);
 
@@ -211,10 +212,10 @@ export function BackpacksPage(props: {
               fallback={
                 <>
                   EDC and travel backpacks, compared by published weight, volume and fabric. See{" "}
-                  <For each={FABRIC_PAGES}>
+                  <For each={fabricPages}>
                     {(fabric, i) => (
                       <>
-                        {i() > 0 && (i() < FABRIC_PAGES.length - 1 ? ", " : " and ")}
+                        {i() > 0 && (i() < fabricPages.length - 1 ? ", " : " and ")}
                         <a href={listPath({ fabric })}>
                           <Unbroken text={fabric.name} />
                         </a>
