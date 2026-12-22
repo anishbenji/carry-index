@@ -1272,20 +1272,22 @@ describe("staticSite", () => {
     expect(uncovered, "linked fabric grades missing from FAMILIES styles in src/pages.tsx").toBe(0);
   }, 30_000);
 
-  it("covers every live backpack shell fabric in the /backpacks family cards", () => {
-    const builds = realCatalogue()
-      .models.filter((model) => model.category === "backpack")
-      .flatMap((model) => model.builds);
-    expect(builds.length).toBeGreaterThan(0);
-    const missing = builds.filter(
-      (build) =>
-        build.shellFabrics.length === 0 ||
-        build.shellFabrics.some((fabric) => !FAMILIES.some((family) => covers(family, fabric))),
-    );
-    expect(
-      missing.length,
-      "Every live backpack build needs shell fabrics with matching styles in FAMILIES in src/pages.tsx",
-    ).toBe(0);
+  it("has a family card for every shell fabric on the pages that show the cards", () => {
+    const catalogue = realCatalogue();
+    const lists = [
+      ["/backpacks", backpacksIn(catalogue)],
+      ...combinedListings(catalogue.models).map(({ path, models }) => [path, models] as const),
+    ] as const;
+    expect(lists.map(([path]) => path)).toEqual(["/backpacks", "/slings", "/pouches"]);
+    const missing = lists.flatMap(([path, models]) => {
+      const builds = models.flatMap((model) => model.builds);
+      expect(builds.length, path).toBeGreaterThan(0);
+      expect(builds.filter((build) => build.shellFabrics.length === 0).length, `${path}: no shell fabric`).toBe(0);
+      const shells = builds.flatMap((build) => build.shellFabrics);
+      const bare = shells.filter((fabric) => !FAMILIES.some((family) => covers(family, fabric)));
+      return [...new Set(bare.map((fabric) => `${path}: ${fabric.family}`))];
+    });
+    expect(missing, "families with no card in FAMILIES in src/listing-view.ts").toEqual([]);
   }, 30_000);
 
   it("gives each family card the fabric its live builds map to, so the UHMWPE pages show only UHMWPE cards", () => {
