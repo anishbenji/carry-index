@@ -1,6 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
+import { exportedModels } from "./drawing-catalogue.ts";
 import { cardPages, gotoReady, listCount, watch } from "./ready.ts";
 
 /** Each fabric's page, written out: its address, the filter link it answers for, and its heading. */
@@ -59,22 +60,34 @@ test("each fabric page lists what its filter link shows, with and without script
   const noScripts = await browser.newContext({ baseURL: baseURL ?? "", javaScriptEnabled: false });
   const plain = await noScripts.newPage();
   for (const [path, fabric] of PAGES) {
+    const lightest = new Map(
+      exportedModels().map(({ slug, builds }) => [
+        `bag-${slug}`,
+        Math.min(...builds.filter((build) => build.fabric === fabric).map((build) => build.weightGrams)),
+      ]),
+    );
+    // Bags of one weight stand in name order on a fabric page and in the full list's order under a filter.
+    const facts = (cards: Awaited<ReturnType<typeof shown>>) => ({
+      weights: cards.map(([id]) => lightest.get(id ?? "")),
+      cards: new Map(cards.map(([id, ...versions]) => [id, versions])),
+    });
     const count = await listCount(page.request, path);
     await page.goto(`/backpacks?fabric=${fabric}`);
     await expect(status(page), path).toHaveText(new RegExp(`^${count} of `));
     const filtered = await everyPage(page, count);
     expect(filtered, path).toHaveLength(count);
+    expect(facts(filtered).weights, path).toEqual(facts(filtered).weights.toSorted((a = 0, b = 0) => a - b));
 
     await gotoReady(page, path);
     await expect(page.locator("[data-facets][data-ready]")).toBeVisible();
-    expect(await everyPage(page, count), path).toEqual(filtered);
+    expect(facts(await everyPage(page, count)), path).toEqual(facts(filtered));
 
     const parts = [];
     for (const part of await cardPages(page.request, path)) {
       await plain.goto(part);
       parts.push(...(await shown(plain)));
     }
-    expect(parts, `${path} without scripts`).toEqual(filtered);
+    expect(facts(parts), `${path} without scripts`).toEqual(facts(filtered));
   }
   await noScripts.close();
 });
@@ -106,8 +119,10 @@ test("a shared sort opens on the nylon list's second page, and a bag link opens 
   await expect(page).toHaveURL(`${path}/page/2?sort=weight-desc`);
   const heaviest = await shown(page);
   expect(heaviest).toHaveLength(lightest.length);
+  await gotoReady(page, path);
+  const [unsorted] = await shown(page);
   await page.goto(`${path}?sort=weight-desc`);
-  await expect.poll(async () => (await shown(page))[0]).not.toEqual(heaviest[0]);
+  await expect.poll(async () => (await shown(page))[0]).not.toEqual(unsorted);
   const first = await shown(page);
   expect(new Set([...first, ...heaviest].map(([id]) => id)).size).toBe(first.length + heaviest.length);
 
