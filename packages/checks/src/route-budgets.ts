@@ -256,8 +256,15 @@ function resolveScript(address: string, from: string): string | undefined {
 const AIRLINE_SUMMARY =
   /<main data-summary="\/(assets\/summary-([0-9a-f]{64})\.json)" data-sri="sha256-([A-Za-z0-9+/]{43}=)">/;
 const AIRLINE_SUMMARY_TYPES: readonly string[] = ["bag", "backpacks"];
-/** The most the summary may be in each encoding, in bytes. */
-export const AIRLINE_SUMMARY_LIMIT = 3000;
+/**
+ * The most the summary may be in each encoding, in bytes: 40 for each bag page in the built site, never under 3,000 or
+ * over 10,000. It holds a few counts for every bag, so it grows with the catalogue (owner, 22 Dec 2026).
+ */
+export function airlineSummaryLimit(siteDir: string): number {
+  const folder = join(siteDir, "bags");
+  const bags = existsSync(folder) ? readdirSync(folder).filter((name) => name.endsWith(".html")).length : 0;
+  return Math.min(10_000, Math.max(3000, 40 * bags));
+}
 
 /**
  * `html` without the first airline summary address, and what is wrong with it: any other mention of the file, or of
@@ -281,8 +288,8 @@ function withoutAirlineSummary(
     problems.push(`/${file} does not match the digests in its name and data-sri`);
   const size = cache.get(file) ?? compressed(bytes);
   cache.set(file, size);
-  if (Math.max(size.gzip, size.brotli) > AIRLINE_SUMMARY_LIMIT)
-    problems.push(`/${file} exceeds ${AIRLINE_SUMMARY_LIMIT} B`);
+  const limit = airlineSummaryLimit(siteDir);
+  if (Math.max(size.gzip, size.brotli) > limit) problems.push(`/${file} exceeds ${limit} B`);
   const summaries = readdirSync(join(siteDir, "assets")).filter((name) => matchesGlob(name, "summary-*.json"));
   if (summaries.length > 1) problems.push(`the built site has ${summaries.length} airline summaries, not one`);
   return { html: rest, problems };

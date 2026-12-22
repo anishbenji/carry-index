@@ -7,8 +7,8 @@ import { afterEach, describe, expect, it } from "vitest";
 import { parseRouteBudgets, ROUTE_BUDGETS_FILE } from "../../deploy/src/route-budgets.ts";
 import { BROTLI_EDGE_MARGIN_BYTES } from "../src/edge.ts";
 import {
-  AIRLINE_SUMMARY_LIMIT,
   adr0017Problems,
+  airlineSummaryLimit,
   compressed,
   evaluateRouteBudgets,
   forecastLine,
@@ -800,11 +800,22 @@ describe("the airline summary's address on <main>", () => {
     const sha = createHash("sha256").update(large).digest();
     const largeFile = `assets/summary-${sha.toString("hex")}.json`;
     expect(measure(main(largeFile, `sha256-${sha.toString("base64")}`), { [largeFile]: large }).problems).toEqual([
-      `/${largeFile} exceeds ${AIRLINE_SUMMARY_LIMIT} B`,
+      `/${largeFile} exceeds 3000 B`,
     ]);
     expect(measure(main(), { [file]: text, "assets/summary-other.json": text }).problems).toEqual([
       "the built site has 2 airline summaries, not one",
     ]);
+  });
+
+  it.each([
+    [0, 3000],
+    [75, 3000],
+    [76, 3040],
+    [250, 10_000],
+    [300, 10_000],
+  ])("may be 40 B for each of %i bags, from 3,000 to 10,000 B: %i B", (bags, limit) => {
+    const pages = Object.fromEntries(Array.from({ length: bags }, (_, i) => [`bags/b${i}.html`, "x"]));
+    expect(airlineSummaryLimit(join(site({ "index.html": "x", ...pages }), SITE))).toBe(limit);
   });
 
   it("fails when the file is missing, or is not the one its name and digest say", () => {

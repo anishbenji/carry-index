@@ -135,7 +135,8 @@ and never rides along with it.
   change.
 - A pull request that touches anything else (components, build code, schema, budgets, CI) is not a content one: split
   that part out.
-- The full local check suite still runs and must pass. Review covers what changed for readers: before and after renders
+- The short local check (types, lint, build, data, privacy wall and security) must pass before the merge, and so must
+  every GitHub check, which includes the unit, size and browser tests (owner, 22 Dec 2026). Review covers what changed for readers: before and after renders
   of each view and of the bag's sharing image, sizes and ink difference, and body boxes, with any `SCALED_VIEWS` or `LISTING_FIT` change flagged for the owner. Each
   claim and figure is checked against its source link, and reader copy against `docs/writing.md`, by a reviewer from
   another model family than its author. The content director arranges that check before handover, and it counts while the
