@@ -1,10 +1,11 @@
 import type { PublicBuild, PublicModel } from "@cj/schema";
 import { render } from "@solidjs/web";
 import { afterEach, expect, it } from "vitest";
-import { CARDS_IN_HTML, listingSheetBags, uhmwpeBackpacks } from "../build/later-cards.ts";
+import { CARDS_IN_HTML, fabricLists, listingSheetBags } from "../build/later-cards.ts";
 import { sitePages } from "../build/site.ts";
 import { BackpacksPage } from "../src/BackpacksPage.tsx";
 import { chartLayout, chartRules, chartSlotCss } from "../src/chart.ts";
+import { FABRIC_PAGES } from "../src/routes.ts";
 import { initDirectory } from "../src/scripts/directory-dom.ts";
 import { modelSummary } from "../src/view.ts";
 import { CATALOGUE } from "./fixtures.ts";
@@ -39,7 +40,7 @@ it("lists the bags and versions that /backpacks?fabric=uhmwpe leaves showing", (
     .map((el) => el.dataset.version);
   dispose();
   expect(shown).toEqual(["mixed-ultra", "plain-ultra"]);
-  const listed = uhmwpeBackpacks([mixed, plain, nylon, { ...plain, slug: "tote", category: "tote" }]);
+  const listed = fabricLists([mixed, plain, nylon, { ...plain, slug: "tote", category: "tote" }])[0]?.models ?? [];
   expect(listed.flatMap((model) => model.builds.map((build) => build.slug))).toEqual(shown);
 });
 
@@ -72,7 +73,10 @@ it("draws each chart's lines at its own angles once the pages list different bag
   );
   // The scopes weigh the same, so the last one a chart has decides. The filter page's chart has all three.
   expect(css).toBe([own([plain]), own(all, ".bc"), own([plain], ".uc")].join("\n"));
-  const dispose = render(() => <BackpacksPage models={[plain]} drawings={{}} uhmwpe />, document.body);
+  const dispose = render(
+    () => <BackpacksPage models={[plain]} drawings={{}} fabric={FABRIC_PAGES[0]} />,
+    document.body,
+  );
   expect(document.querySelector("svg.chart")?.getAttribute("class")).toBe("chart bc uc");
   dispose();
   expect(
@@ -106,11 +110,12 @@ it("uses the lightest version across fabrics for drawing height when /backpacks 
 });
 
 it("keeps catalogue fit indices after fabric selection and weight ordering", () => {
-  const models = uhmwpeBackpacks([
-    bag("one", version("nylon", "nylon", 900), version("ultra", "uhmwpe", 800)),
-    bag("two", version("other", "nylon", 850), version("heavy", "uhmwpe", 950), version("light", "uhmwpe", 650)),
-  ]);
-  const dispose = render(() => <BackpacksPage models={models} drawings={{}} uhmwpe />, document.body);
+  const models =
+    fabricLists([
+      bag("one", version("nylon", "nylon", 900), version("ultra", "uhmwpe", 800)),
+      bag("two", version("other", "nylon", 850), version("heavy", "uhmwpe", 950), version("light", "uhmwpe", 650)),
+    ])[0]?.models ?? [];
+  const dispose = render(() => <BackpacksPage models={models} drawings={{}} fabric={FABRIC_PAGES[0]} />, document.body);
   expect(document.querySelector("#bag-one .af")?.getAttribute("data-fit")).toBe("1");
   expect(document.querySelector('#bag-two [data-version="heavy"] input')?.getAttribute("data-fit")).toBe("1");
   expect(document.querySelector('#bag-two [data-version="light"] input')?.getAttribute("data-fit")).toBe("2");

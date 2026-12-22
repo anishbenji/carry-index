@@ -7,6 +7,7 @@ import { describe, expect, it } from "vitest";
 import { BackpacksPage } from "../src/BackpacksPage.tsx";
 import { buildSwitchCss, listingStylesheet, MAX_BUILDS, maxBuilds } from "../src/build-switch.ts";
 import { BagPage } from "../src/pages.tsx";
+import { FABRIC_PAGES } from "../src/routes.ts";
 import { CATALOGUE, FROM_CATALOGUE } from "./fixtures.ts";
 
 // happy-dom gives import.meta.url no file path; Vitest runs from apps/web.
@@ -29,7 +30,7 @@ const text = (el: Element | null | undefined) => el?.textContent?.replace(/\s+/g
 
 function withModels<T>(models: readonly PublicModel[], run: (root: HTMLElement) => T): T {
   const { root, done } = mount(() => (
-    <BackpacksPage uhmwpe models={models} references={CATALOGUE.references} drawings={{}} />
+    <BackpacksPage fabric={FABRIC_PAGES[0]} models={models} references={CATALOGUE.references} drawings={{}} />
   ));
   try {
     return run(root);

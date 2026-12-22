@@ -28,7 +28,7 @@ const specs = (count: number) => {
   const models = combined(count);
   return sitePages({ ...CATALOGUE, models, listing: [] }, largeDrawings(models)).filter(
     // `/backpacks` uses the listing sheet, and the build refuses a sheet no page uses.
-    ({ page }) => page.kind === "backpacks" && !page.uhmwpe,
+    ({ page }) => page.kind === "backpacks" && !page.fabric,
   );
 };
 const LISTING =

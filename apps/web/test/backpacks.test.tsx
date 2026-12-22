@@ -7,6 +7,7 @@ import { BackpacksPage } from "../src/BackpacksPage.tsx";
 import { GRAMS_PER_POUND } from "../src/chart.ts";
 import { combinedListings, filterModels, makerLabels } from "../src/directory.ts";
 import { Chart } from "../src/pages.tsx";
+import { FABRIC_PAGES } from "../src/routes.ts";
 import { applyUnits } from "../src/scripts/controls-dom.ts";
 import { initDirectory } from "../src/scripts/directory-dom.ts";
 import { initListing } from "../src/scripts/listing-dom.ts";
@@ -66,7 +67,10 @@ describe("backpack listing", () => {
   ];
   it.each([true, false])("explains the shared height scale under the cards heading (UHMWPE %s)", (uhmwpe) => {
     const drawings = { mixed: { front, side }, other: { front, side } };
-    const dispose = render(() => <BackpacksPage models={models} drawings={drawings} uhmwpe={uhmwpe} />, document.body);
+    const dispose = render(
+      () => <BackpacksPage models={models} drawings={drawings} fabric={uhmwpe ? FABRIC_PAGES[0] : undefined} />,
+      document.body,
+    );
     expect(document.querySelector("#packsH + p")?.textContent).toBe(
       "The front and side drawings share one height scale across all cards; read the dimension labels for width and depth.",
     );
@@ -229,7 +233,7 @@ describe("backpack listing", () => {
             models={bags.slice(0, count)}
             graflyte={bags.slice(0, listed).map((bag) => ({ ...bag }))}
             drawings={{}}
-            uhmwpe
+            fabric={FABRIC_PAGES[0]}
           />
         ),
         document.body,

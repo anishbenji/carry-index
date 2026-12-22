@@ -6,6 +6,7 @@ import { BackpacksPage } from "../src/BackpacksPage.tsx";
 import { buildSwitchCss } from "../src/build-switch.ts";
 import { fabricNotePath } from "../src/listing-view.ts";
 import { BagPage, FAMILIES } from "../src/pages.tsx";
+import { FABRIC_PAGES } from "../src/routes.ts";
 import { initListing } from "../src/scripts/listing-dom.ts";
 import { modelSummary } from "../src/view.ts";
 import { CATALOGUE } from "./fixtures.ts";
@@ -45,7 +46,7 @@ function withListing<T>(
   models = CATALOGUE.models,
 ): T {
   const { root, done } = mount(() => (
-    <BackpacksPage uhmwpe models={models} references={CATALOGUE.references} drawings={drawings} />
+    <BackpacksPage fabric={FABRIC_PAGES[0]} models={models} references={CATALOGUE.references} drawings={drawings} />
   ));
   try {
     return run(root);
@@ -146,7 +147,12 @@ describe("the fabric section", () => {
     ];
     const mixed = { ...first, builds: first.builds.map((b, i) => ({ ...b, shellFabrics: grades[i % 2] ?? [] })) };
     const { root, done } = mount(() => (
-      <BackpacksPage uhmwpe models={[mixed, ...rest]} references={CATALOGUE.references} drawings={{}} />
+      <BackpacksPage
+        fabric={FABRIC_PAGES[0]}
+        models={[mixed, ...rest]}
+        references={CATALOGUE.references}
+        drawings={{}}
+      />
     ));
     try {
       const shown = new Set(
@@ -385,7 +391,7 @@ describe("the drawing's dimension rules follow the chosen build (r19, P3)", () =
   const rules = (model: typeof multi) => {
     const { root, done } = mount(() => (
       <BackpacksPage
-        uhmwpe
+        fabric={FABRIC_PAGES[0]}
         models={[model, single]}
         references={CATALOGUE.references}
         drawings={{ "example-pack-30l": FULL_SET }}
@@ -540,7 +546,7 @@ describe("the listing controls", () => {
       })),
     };
     const { root, done } = mount(() => (
-      <BackpacksPage uhmwpe models={[usd, euro]} references={CATALOGUE.references} drawings={{}} />
+      <BackpacksPage fabric={FABRIC_PAGES[0]} models={[usd, euro]} references={CATALOGUE.references} drawings={{}} />
     ));
     try {
       openPanel(document);
@@ -589,7 +595,12 @@ describe("converted figures", () => {
       })),
     };
     const { root, done } = mount(() => (
-      <BackpacksPage uhmwpe models={[converted, ...rest]} references={CATALOGUE.references} drawings={{}} />
+      <BackpacksPage
+        fabric={FABRIC_PAGES[0]}
+        models={[converted, ...rest]}
+        references={CATALOGUE.references}
+        drawings={{}}
+      />
     ));
     try {
       const spec = (term: string) =>

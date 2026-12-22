@@ -30,6 +30,7 @@ import { bagAlignCss } from "../src/drawings.ts";
 import { BagPage } from "../src/pages.tsx";
 import { photoRules } from "../src/photos.ts";
 import type { StaticPage } from "../src/render.tsx";
+import { FABRIC_PAGES } from "../src/routes.ts";
 import { initViewer } from "../src/scripts/viewer.ts";
 import { CATALOGUE, FROM_CATALOGUE } from "./fixtures.ts";
 import { PHOTO } from "./photo-fixture.ts";
@@ -63,7 +64,7 @@ describe("sitePages", () => {
     expect(pages[1]?.page).toEqual({ kind: "bag", model: CATALOGUE.models[0], drawing: undefined, ...FROM_CATALOGUE });
     expect(pages[5]?.page).toEqual({
       kind: "backpacks",
-      uhmwpe: true,
+      fabric: FABRIC_PAGES[0],
       models: CATALOGUE.models.slice(0, 1),
       graflyte: [],
       references: CATALOGUE.references,
@@ -118,7 +119,7 @@ describe("sitePages", () => {
     const pages = sitePages(CATALOGUE, drawings);
     expect(pages[5]?.page).toEqual({
       kind: "backpacks",
-      uhmwpe: true,
+      fabric: FABRIC_PAGES[0],
       models: CATALOGUE.models.slice(0, 1),
       graflyte: [],
       references: CATALOGUE.references,

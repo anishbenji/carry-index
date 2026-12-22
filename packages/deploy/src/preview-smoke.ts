@@ -4,12 +4,19 @@ import { get } from "node:http";
 import { get as secureGet } from "node:https";
 import { join } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
-import { BACKPACK_FALLBACK_FILE } from "./allow-list.ts";
+import { BACKPACK_FALLBACK_FILE, FABRIC_PAGES } from "./fabric-pages.ts";
 import { headerValues, REQUIRED_HEADERS } from "./headers.ts";
 import { redirectsValid } from "./redirects.ts";
 import { PREVIEW_SITE } from "./workers.ts";
 
-const pages = ["/", "/bags", "/backpacks", "/backpacks/uhmwpe", "/bags/aer-city-pack-2", "/fabrics/ultra"];
+const pages = [
+  "/",
+  "/bags",
+  "/backpacks",
+  ...FABRIC_PAGES.map(({ id }) => `/backpacks/${id}`),
+  "/bags/aer-city-pack-2",
+  "/fabrics/ultra",
+];
 const built = (dir: string, path: string) => existsSync(join(dir, `${path.slice(1)}.html`));
 const combinedLists = (dir: string) => ["/slings", "/pouches"].filter((path) => built(dir, path));
 /** The numbered and comparison pages this build has, for every list. */

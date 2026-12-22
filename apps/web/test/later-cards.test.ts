@@ -264,7 +264,7 @@ describe("the page of a large list", () => {
     const fixture = page(count);
     const { models, drawings } = fixture;
     const pages = sitePages({ ...CATALOGUE, models }, drawings).filter(
-      ({ page }) => page.kind === "backpacks" && !page.uhmwpe,
+      ({ page }) => page.kind === "backpacks" && !page.fabric,
     );
     const listing =
       "p{}@supports (--comparison: 1){.sticky{position:sticky}}@supports (--catalogue: 1){.chart{display:block}}";
@@ -344,7 +344,7 @@ describe("the page of a large list", () => {
     const { models, drawings } = page(31);
     for (const model of models) for (const build of model.builds) build.fabric = "uhmwpe";
     const charts = sitePages({ ...CATALOGUE, models }, drawings).flatMap(({ page }) => {
-      if (page.kind !== "backpacks" || !page.uhmwpe || page.fallback === "compare") return [];
+      if (page.kind !== "backpacks" || !page.fabric || page.fallback === "compare") return [];
       const map = parsed(render(page)).querySelector("#map");
       return [[!!map?.querySelector("svg"), map?.querySelector("[data-chart]")?.getAttribute("href")]];
     });
@@ -357,7 +357,7 @@ describe("the page of a large list", () => {
   it("rejects a final page missing its only full card", () => {
     const { models, drawings } = page(61);
     const pages = sitePages({ ...CATALOGUE, models }, drawings)
-      .filter(({ page }) => page.kind === "backpacks" && !page.uhmwpe)
+      .filter(({ page }) => page.kind === "backpacks" && !page.fabric)
       // The final page first, so the build stops there instead of after it has built every other page.
       .sort((a, b) => Number(b.file.endsWith("page/4.html")) - Number(a.file.endsWith("page/4.html")));
     expect(() =>

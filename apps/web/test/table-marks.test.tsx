@@ -3,6 +3,7 @@ import { resolve } from "node:path";
 import { render } from "@solidjs/web";
 import { describe, expect, it } from "vitest";
 import { BackpacksPage } from "../src/BackpacksPage.tsx";
+import { FABRIC_PAGES } from "../src/routes.ts";
 
 import { CATALOGUE } from "./fixtures.ts";
 
@@ -15,7 +16,14 @@ function withListing(check: (root: HTMLElement) => void): void {
   const root = document.createElement("div");
   document.body.append(root);
   const dispose = render(
-    () => <BackpacksPage uhmwpe models={CATALOGUE.models} references={CATALOGUE.references} drawings={{}} />,
+    () => (
+      <BackpacksPage
+        fabric={FABRIC_PAGES[0]}
+        models={CATALOGUE.models}
+        references={CATALOGUE.references}
+        drawings={{}}
+      />
+    ),
     root,
   );
   try {

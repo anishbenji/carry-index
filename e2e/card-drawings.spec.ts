@@ -9,6 +9,7 @@ import { listingGeometryCss } from "../apps/web/build/drawings.ts";
 import { loadRenderer } from "../apps/web/build/static-site.ts";
 import { drawingScaleCss, drawingScales } from "../apps/web/src/drawing-scale.ts";
 import type { DrawingSet } from "../apps/web/src/drawings.ts";
+import { FABRIC_PAGES } from "../apps/web/src/routes.ts";
 import { CATALOGUE } from "../apps/web/test/fixtures.ts";
 import { inlineTableSheet } from "./comparison-fixture.ts";
 import { cardPages, gotoReady, laterCardsIn } from "./ready.ts";
@@ -39,7 +40,7 @@ async function fixture(page: Page, count = 4, path = "/backpacks", measured = tr
   const body = render(
     path === "/backpacks"
       ? { kind: "backpacks", ...props }
-      : { kind: "backpacks", ...props, uhmwpe: true, references: CATALOGUE.references },
+      : { kind: "backpacks", ...props, fabric: FABRIC_PAGES[0], references: CATALOGUE.references },
   );
   await page.route("**/drawings/synthetic/**", (route) => {
     const drawing = Object.values(syntheticViews)

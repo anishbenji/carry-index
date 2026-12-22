@@ -3,6 +3,7 @@ import { render } from "@solidjs/web";
 import { afterEach, describe, expect, it } from "vitest";
 import { BackpacksPage } from "../src/BackpacksPage.tsx";
 import { BagPage, SiteLayout } from "../src/pages.tsx";
+import { FABRIC_PAGES } from "../src/routes.ts";
 import { BOOT_SCRIPT } from "../src/scripts/boot.ts";
 import { applyUnits } from "../src/scripts/controls-dom.ts";
 import { initListing } from "../src/scripts/listing-dom.ts";
@@ -22,7 +23,7 @@ function mountListing(models: readonly PublicModel[] = CATALOGUE.models): { root
   Object.defineProperty(doc, "defaultView", { value: window, configurable: true });
   const root = doc.body;
   dispose = render(
-    () => <BackpacksPage uhmwpe models={models} references={CATALOGUE.references} drawings={{}} />,
+    () => <BackpacksPage fabric={FABRIC_PAGES[0]} models={models} references={CATALOGUE.references} drawings={{}} />,
     root,
   );
   return { root, doc };
@@ -190,7 +191,14 @@ describe("volume stays in litres in imperial", () => {
   const volumes = (root: ParentNode) => [...root.querySelectorAll(".litres")].map((el) => el.textContent);
 
   const pages = {
-    listing: () => <BackpacksPage uhmwpe models={CATALOGUE.models} references={CATALOGUE.references} drawings={{}} />,
+    listing: () => (
+      <BackpacksPage
+        fabric={FABRIC_PAGES[0]}
+        models={CATALOGUE.models}
+        references={CATALOGUE.references}
+        drawings={{}}
+      />
+    ),
     "bag page": () => <BagPage model={CATALOGUE.models[0] as PublicModel} drawing={undefined} {...FROM_CATALOGUE} />,
   };
 

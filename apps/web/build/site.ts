@@ -19,6 +19,7 @@ import {
   BAGS_PATH,
   backpackFallbacks,
   bagFile,
+  fabricTitle,
   HOME_FILE,
   listPath,
   NOT_FOUND_FILE,
@@ -30,7 +31,7 @@ import {
 import { listingRanks, modelsByLightest } from "../src/view.ts";
 import { checkBackpacksPage } from "./backpack-size.ts";
 import { cspPolicy, hasExternalScripts, inlineHashes, sha256, withCsp } from "./csp.ts";
-import { CARDS_IN_HTML, isBackpack, laterFiles, MAX_ON_PAGE, uhmwpeBackpacks } from "./later-cards.ts";
+import { CARDS_IN_HTML, fabricLists, isBackpack, laterFiles, MAX_ON_PAGE } from "./later-cards.ts";
 
 /**
  * N2 (ADR-0017): the whole site's CSS under 10 KB compressed, read as 10,000 bytes at the levels Cloudflare
@@ -145,13 +146,19 @@ export function sitePages(catalogue: PublicCatalogue, drawings: Readonly<Record<
       },
     };
   });
-  const uhmwpe = uhmwpeBackpacks(catalogue.models);
+  const fabrics = fabricLists(catalogue.models);
   const graflyte = filterModels(catalogue.models, "?fabric=graflyte");
   // Only backpack listings draw to a shared scale; a type with no listing must not hold the build to its minimum.
-  const scales = drawingScales(backpacks, drawings, DRAWING_BANDS, DRAWING_OVERRIDES, uhmwpe);
-  // The UHMWPE filter page comes first wherever listings match (ADR-0056, point 5).
+  const scales = drawingScales(
+    backpacks,
+    drawings,
+    DRAWING_BANDS,
+    DRAWING_OVERRIDES,
+    fabrics.flatMap((list) => list.models),
+  );
+  // A fabric page comes first wherever listings match (ADR-0056, point 5).
   const main = mainListings([
-    { file: UHMWPE_FILE, models: uhmwpe },
+    ...fabrics,
     { file: BAGS_FILE, models: catalogue.models },
     { file: BACKPACKS_FILE, models: backpacks },
   ]);
@@ -225,22 +232,24 @@ export function sitePages(catalogue: PublicCatalogue, drawings: Readonly<Record<
       },
       ...canonicalFor(BACKPACKS_FILE),
     },
-    {
-      file: UHMWPE_FILE,
-      title: `UHMWPE backpacks · ${SITE}`,
-      description: "UHMWPE backpack weights, volumes, fabrics and drawings.",
-      page: {
-        kind: "backpacks",
-        uhmwpe: true,
-        models: uhmwpe,
-        graflyte,
-        references: catalogue.references,
-        drawings,
-        drawingScales: scales,
-        // Over 20 bags this page takes the backpacks' sheet, and reads its rules.
-        ...(uhmwpe.length > CARDS_IN_HTML && cardsHoldGeometry(backpacks.length) && { cardGeometry: true }),
-      },
-    },
+    ...fabrics.map(
+      ({ fabric, file, models }): PageSpec => ({
+        file,
+        title: `${fabricTitle(fabric)} · ${SITE}`,
+        description: `${fabric.name} backpack weights, volumes, fabrics and drawings.`,
+        page: {
+          kind: "backpacks",
+          fabric,
+          models,
+          graflyte,
+          references: catalogue.references,
+          drawings,
+          drawingScales: scales,
+          // Over 20 bags this page takes the backpacks' sheet, and reads its rules.
+          ...(models.length > CARDS_IN_HTML && cardsHoldGeometry(backpacks.length) && { cardGeometry: true }),
+        },
+      }),
+    ),
     {
       file: NOT_FOUND_FILE,
       title: `Page not found · ${SITE}`,
@@ -251,7 +260,7 @@ export function sitePages(catalogue: PublicCatalogue, drawings: Readonly<Record<
   return pages.flatMap((spec) => {
     const { page } = spec;
     if (page.kind !== "backpacks" || page.models.length <= CARDS_IN_HTML) return [spec];
-    const name = page.group?.title ?? (page.uhmwpe ? "UHMWPE backpacks" : "Backpacks");
+    const name = page.group?.title ?? (page.fabric ? fabricTitle(page.fabric) : "Backpacks");
     return [
       spec,
       ...backpackFallbacks(page.models.length).map(
@@ -754,7 +763,7 @@ export function assembleSite(options: {
   const numberedOnly =
     numbered &&
     options.largeListCss !== undefined &&
-    !options.pages.some(({ page }) => page.kind === "backpacks" && page.uhmwpe && page.models.length > CARDS_IN_HTML);
+    !options.pages.some(({ page }) => page.kind === "backpacks" && page.fabric && page.models.length > CARDS_IN_HTML);
   // Before pagination the renderer includes every card, including those later built from data.
   const wholeLists = new Map<PageSpec, string>();
   if (numberedOnly) wholeLists.set(numbered, options.renderBody(numbered.page));
@@ -941,7 +950,7 @@ export function assembleSite(options: {
     // A script of the page's own stays inert in a template, so it starts only once the controls, after the first paint
     // (ADR-0051), insert it. An `import()` in the controls would count it against every page.
     const large = spec.page.kind === "backpacks" && spec.page.models.length > CARDS_IN_HTML;
-    const ownSheet = spec.page.kind === "backpacks" && (!spec.page.uhmwpe || large);
+    const ownSheet = spec.page.kind === "backpacks" && (!spec.page.fabric || large);
     const fallback = spec.page.kind === "backpacks" && spec.page.fallback;
     const group = spec.page.kind === "backpacks" ? spec.page.group : undefined;
     const largeSrc = group ? largeCombinedSrc : largeListSrc;

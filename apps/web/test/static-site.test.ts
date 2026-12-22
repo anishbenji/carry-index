@@ -15,7 +15,7 @@ import type { CardNode } from "../../../packages/deploy/src/card-tree.ts";
 import { hasCopyProblem, hasProcessVoice, readerText } from "../../../packages/deploy/src/copy-voice.ts";
 import { checkHeaders } from "../../../packages/deploy/src/headers.ts";
 import { listingGeometryCss, loadDrawings } from "../build/drawings.ts";
-import { CARDS_IN_HTML, laterPath, MAX_ON_PAGE, uhmwpeBackpacks } from "../build/later-cards.ts";
+import { CARDS_IN_HTML, fabricLists, laterPath, MAX_ON_PAGE } from "../build/later-cards.ts";
 import { SECURITY_TXT_EXPIRES } from "../build/notes.ts";
 import { edgeBytes, usesUnits } from "../build/site.ts";
 import { bootSnippetsOverBudget, staticSite } from "../build/static-site.ts";
@@ -1825,7 +1825,7 @@ describe("staticSite", () => {
     expect(backpacksInlined.length).toBeGreaterThan(0);
     expect(backpacksInlined === listingInlined, "/backpacks inlines the shared sheet").toBe(!ownSheet);
     // /backpacks/uhmwpe takes one while it lists its bags in full and /backpacks does not share its sheet.
-    const uhmwpeOwn = ownSheet && uhmwpeBackpacks(models).length <= CARDS_IN_HTML;
+    const uhmwpeOwn = ownSheet && (fabricLists(models)[0]?.models ?? []).length <= CARDS_IN_HTML;
     expect(readdirSync(dir).sort()).toEqual([
       "bag.css",
       "home.css",

@@ -3,7 +3,7 @@ import type { PublicCatalogue, PublicModel } from "@cj/schema";
 import type { CardNode } from "../../../packages/deploy/src/card-tree.ts";
 import { checkCard } from "../../../packages/deploy/src/card-tree.ts";
 import { filterModels } from "../src/directory.ts";
-import { CARDS_IN_HTML, MAX_ON_PAGE } from "../src/routes.ts";
+import { CARDS_IN_HTML, FABRIC_PAGES, fabricListFile, MAX_ON_PAGE } from "../src/routes.ts";
 import type { LaterRow } from "../src/scripts/later-cards.ts";
 
 /**
@@ -19,12 +19,16 @@ export const MAX_PUBLISHED = CARDS_IN_HTML;
 /** Whether `/backpacks` lists the bag. */
 export const isBackpack = (model: PublicModel): boolean => model.category === "backpack" && model.builds.length > 0;
 
-/** The bags and versions `/backpacks/uhmwpe` lists. */
-export const uhmwpeBackpacks = (models: readonly PublicModel[]): PublicModel[] =>
-  filterModels(models.filter(isBackpack), "?fabric=uhmwpe");
+/** Each fabric page with a bag to list, and the bags and versions it lists. */
+export const fabricLists = (models: readonly PublicModel[]) =>
+  FABRIC_PAGES.map((fabric) => ({
+    fabric,
+    file: fabricListFile(fabric),
+    models: filterModels(models.filter(isBackpack), `?fabric=${fabric.id}`),
+  })).filter((list) => list.models.length > 0);
 
 export function listingSheetBags({ models }: Pick<PublicCatalogue, "models">): PublicModel[] {
-  const uhmwpe = uhmwpeBackpacks(models);
+  const uhmwpe = fabricLists(models).flatMap((list) => list.models);
   if (uhmwpe.length > CARDS_IN_HTML) return [];
   const backpacks = models.filter(isBackpack);
   return backpacks.length === uhmwpe.length ? backpacks : uhmwpe;

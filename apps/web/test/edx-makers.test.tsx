@@ -7,6 +7,7 @@ import { BackpacksPage } from "../src/BackpacksPage.tsx";
 import { BagCard } from "../src/Card.tsx";
 import { entryTokens, makerLabels } from "../src/directory.ts";
 import { BagPage } from "../src/pages.tsx";
+import { FABRIC_PAGES } from "../src/routes.ts";
 import { passes, read } from "../src/scripts/listing-rules.ts";
 import { CATALOGUE, FROM_CATALOGUE } from "./fixtures.ts";
 import { choices, openPanel } from "./pack-panel.ts";
@@ -82,7 +83,9 @@ function expectLabelsResolveOnce(root: HTMLElement): void {
 }
 
 function withListing<T>(run: (root: HTMLElement) => T): T {
-  const { root, done } = mount(() => <BackpacksPage uhmwpe models={LISTING} references={REFERENCES} drawings={{}} />);
+  const { root, done } = mount(() => (
+    <BackpacksPage fabric={FABRIC_PAGES[0]} models={LISTING} references={REFERENCES} drawings={{}} />
+  ));
   try {
     return run(root);
   } finally {

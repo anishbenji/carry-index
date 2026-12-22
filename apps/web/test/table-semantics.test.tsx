@@ -8,6 +8,7 @@ import { Markdown } from "../src/MarkdownView.tsx";
 import type { Block } from "../src/markdown.ts";
 import { parseMarkdown } from "../src/markdown.ts";
 import { BagPage } from "../src/pages.tsx";
+import { FABRIC_PAGES } from "../src/routes.ts";
 import { applyUnits, initListingControls } from "../src/scripts/controls-dom.ts";
 import { initDirectory } from "../src/scripts/directory-dom.ts";
 import { initListing } from "../src/scripts/listing-dom.ts";
@@ -41,7 +42,7 @@ function mount(view: () => JSX.Element): { root: HTMLElement; doc: Document } {
 const listing = () =>
   mount(() => (
     <BackpacksPage
-      uhmwpe
+      fabric={FABRIC_PAGES[0]}
       models={CATALOGUE.models}
       references={CATALOGUE.references}
       drawings={{
@@ -230,7 +231,12 @@ describe("the build switch's status line (A-8)", () => {
       ),
     };
     const { root, doc } = mount(() => (
-      <BackpacksPage uhmwpe models={[unverifiedModel, single]} references={CATALOGUE.references} drawings={{}} />
+      <BackpacksPage
+        fabric={FABRIC_PAGES[0]}
+        models={[unverifiedModel, single]}
+        references={CATALOGUE.references}
+        drawings={{}}
+      />
     ));
     initListingControls(doc, { storage: null, session: null });
     const radio = root.querySelector<HTMLInputElement>('#bag-example-pack-30l .bsw input[value="2"]');

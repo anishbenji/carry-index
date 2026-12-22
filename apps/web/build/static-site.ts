@@ -16,7 +16,7 @@ import { MAX_ON_PAGE, UHMWPE_FILE } from "../src/routes.ts";
 import { BOOT_SCRIPT_MAX_BYTES, bootScript, footerBootScript } from "../src/scripts/boot.ts";
 import { listingGeometryCss } from "./drawings.ts";
 import { fitAssets } from "./fit.ts";
-import { CARDS_IN_HTML, isBackpack, LATER_CSS, laterCss, listingSheetBags, uhmwpeBackpacks } from "./later-cards.ts";
+import { CARDS_IN_HTML, fabricLists, isBackpack, LATER_CSS, laterCss, listingSheetBags } from "./later-cards.ts";
 import { loadSite } from "./load-site.ts";
 import { crawlerFiles, pageDates } from "./notes.ts";
 import { sharingCards, sharingImages } from "./sharing.ts";
@@ -551,7 +551,7 @@ export function staticSite(options: StaticSiteOptions): Plugin {
           this.error("cj-static-site: the catalogue export is missing its maker references");
         }
         const onBackpacks = catalogue.models.filter(isBackpack);
-        const onUhmwpe = uhmwpeBackpacks(catalogue.models);
+        const onUhmwpe = fabricLists(catalogue.models).flatMap((list) => list.models);
         const ownSheet = onBackpacks.length > CARDS_IN_HTML || onBackpacks.length > onUhmwpe.length;
         const largeUhmwpe = onUhmwpe.length > CARDS_IN_HTML;
         const { sets } = drawings;
@@ -605,7 +605,7 @@ export function staticSite(options: StaticSiteOptions): Plugin {
       const script = scriptFiles.get("weight-chart");
       if (script)
         for (const { file, page } of pages) {
-          if (page.kind !== "backpacks" || page.uhmwpe || page.fallback) continue;
+          if (page.kind !== "backpacks" || page.fabric || page.fallback) continue;
           const own = page.group ? groupPlots.get(file) : plot;
           if (!own) continue;
           for (const [fileName, source] of own.files) this.emitFile({ type: "asset", fileName, source });
