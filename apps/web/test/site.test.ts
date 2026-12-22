@@ -49,6 +49,7 @@ describe("sitePages", () => {
       "bags.html",
       "backpacks.html",
       "backpacks/uhmwpe.html",
+      "backpacks/x-pac.html",
       "404.html",
     ]);
     expect(pages.map((p) => p.title)).toEqual([
@@ -58,9 +59,13 @@ describe("sitePages", () => {
       "Bags · Carry Journal",
       "Backpacks · Carry Journal",
       "UHMWPE backpacks · Carry Journal",
+      "X-Pac backpacks · Carry Journal",
       "Page not found · Carry Journal",
     ]);
     expect(new Set(pages.map((p) => p.description)).size).toBe(pages.length);
+    expect(pages[4]?.description).toBe(
+      "2 backpacks in UHMWPE and X-Pac, from 20.5 to 30\u202fL, compared by weight, volume and price.",
+    );
     expect(pages[1]?.page).toEqual({ kind: "bag", model: CATALOGUE.models[0], drawing: undefined, ...FROM_CATALOGUE });
     expect(pages[5]?.page).toEqual({
       kind: "backpacks",
@@ -684,6 +689,7 @@ describe("assembleSite", () => {
       "bags.html",
       "backpacks.html",
       "backpacks/uhmwpe.html",
+      "backpacks/x-pac.html",
       "404.html",
       "_headers",
       "_redirects",
