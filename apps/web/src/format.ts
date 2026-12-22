@@ -40,36 +40,50 @@ export function formatFabric(fabric: Fabric): string {
   return FABRIC_NAMES[fabric];
 }
 
+/** Every fabric a build is listed under, in the data's order; one for nearly every build. */
+export const buildFabrics = (build: Pick<PublicBuild, "fabric" | "alsoFabrics">): Fabric[] => [
+  build.fabric,
+  ...(build.alsoFabrics ?? []),
+];
+
+/** Those fabrics by name: "Polyester / Nylon". */
+export const fabricNames = (build: Pick<PublicBuild, "fabric" | "alsoFabrics">): string =>
+  buildFabrics(build).map(formatFabric).join(" / ");
+
+type Shell = Pick<PublicBuild, "fabric" | "alsoFabrics" | "shellFabrics">;
+
 /** Whole grams, as v29 shows every weight: "520 g", "1 150 g". */
 export function formatGrams(grams: number): string {
   return `${groupThousands(grams)}${NNBSP}g`;
 }
 
-/** A build's exact fabrics and grades, from its listed shell fabrics in order, each style once ("ULTRA 400X"). */
-export function fabricGrades(build: Pick<PublicBuild, "shellFabrics">): string[] {
-  return [...new Set(build.shellFabrics.map((fabric) => fabric.style))];
+/**
+ * A build's exact fabrics and grades, from its listed shell fabrics in order, each style once ("ULTRA 400X"). One style
+ * sold in two fabrics is followed by both.
+ */
+export function fabricGrades(build: Shell): string[] {
+  const styles = [...new Set(build.shellFabrics.map((fabric) => fabric.style))];
+  return build.alsoFabrics && styles.length === 1 ? [`${styles[0]} (${fabricNames(build)})`] : styles;
 }
 
 /**
  * The fabrics a reader sees named: the shell grades, then any second listed fabric, each style once. Only the shell
  * grades set the fabric class, filters and sort keys, so those keep reading `fabricGrades`.
  */
-export function shownFabrics(build: Pick<PublicBuild, "shellFabrics" | "secondaryFabrics">): string[] {
-  return [...new Set([...build.shellFabrics, ...(build.secondaryFabrics ?? [])].map((fabric) => fabric.style))];
+export function shownFabrics(build: Shell & Pick<PublicBuild, "secondaryFabrics">): string[] {
+  return [...new Set([...fabricGrades(build), ...(build.secondaryFabrics ?? []).map((fabric) => fabric.style)])];
 }
 
 /**
  * The base panel's fabric style, shown after `shownFabrics` with a "base" label on the bag page only; undefined when
  * none is listed or it is already named there. Like the second fabric, it never sets the class, filters or sort keys.
  */
-export function shownBase(
-  build: Pick<PublicBuild, "shellFabrics" | "secondaryFabrics" | "baseFabric">,
-): string | undefined {
+export function shownBase(build: Shell & Pick<PublicBuild, "secondaryFabrics" | "baseFabric">): string | undefined {
   const style = build.baseFabric?.style;
   return style && !shownFabrics(build).includes(style) ? style : undefined;
 }
 
 /** The grades as one string ("ULTRA 400X", or "ULTRA 400X · ULTRA 200X" for a shell in two); empty when none is listed. */
-export function fabricGrade(build: Pick<PublicBuild, "shellFabrics">): string {
+export function fabricGrade(build: Shell): string {
   return fabricGrades(build).join(" · ");
 }

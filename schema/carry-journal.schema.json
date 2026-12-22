@@ -1203,6 +1203,15 @@
               },
               "description": "Material ids. More than one when the maker sells fabric options under one listing and one set of specs."
             },
+            "listed_as": {
+              "type": "array",
+              "minItems": 2,
+              "uniqueItems": true,
+              "items": {
+                "enum": ["uhmwpe", "ecopak", "x-pac", "nylon", "polyester", "canvas"]
+              },
+              "description": "Every fabric the build is listed under, in the order shown, for a build sold in more than one. It must name each fabric its shell materials map to, once. A build whose shell maps to more than one fabric without it is refused."
+            },
             "shell_as_written": {
               "type": "string"
             },

@@ -381,7 +381,9 @@ fabric family notes) is in `src/pages.tsx`.
 - A card names its fabric once, in the Fabric tile: the build's exact fabric and grade from the export's
   `shellFabrics` in order (`fabricGrades` in `src/listing-view.ts`: "ULTRA 400X", or "ULTRA 400X · ULTRA 200X" for a
   shell in two), each linked to the fabric note that covers it (`fabricNotePath`: ULTRA styles to `/fabrics/ultra`,
-  Graflyte to `/fabrics/graflyte`). A second listed fabric (`fabric.secondary`, exported as `secondaryFabrics`)
+  Graflyte to `/fabrics/graflyte`). A version sold in two fabrics (`fabric.listed_as`, exported as `alsoFabrics`) names both
+  after its one grade ("Shield 210D (Polyester / Nylon)"), matches both fabric filters and has one two-colour mark on
+  the chart. A second listed fabric (`fabric.secondary`, exported as `secondaryFabrics`)
   follows the shell grades with the same " · " join and the same links (`shownFabrics` in `src/format.ts`), in the
   tile and the Versions table only: the fabric class, filters, sort keys, chart and UHMWPE listing read the shell
   alone. A base panel's fabric (`base_material`, exported as `baseFabric`) comes last, labelled "base" outside its link

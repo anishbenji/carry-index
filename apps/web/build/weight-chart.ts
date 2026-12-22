@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
-import type { PublicModel, WeightChart } from "@cj/schema";
+import type { Fabric, PublicModel, WeightChart } from "@cj/schema";
 import { chartName } from "../src/chart.ts";
-import { formatFabric } from "../src/format.ts";
+import { buildFabrics, fabricNames, formatFabric } from "../src/format.ts";
 import { formatPounds } from "../src/scripts/units.ts";
 import { allVersions, versionName } from "../src/view.ts";
 import type { ScaleName, Shape } from "../src/weight/draw.ts";
@@ -32,12 +32,11 @@ function rays(shapes: readonly Shape[], { left, bottom }: { left: number; bottom
 /** The most bags a half-height chart holds. */
 const SHORT_CHART = 12;
 
-/** `oneFabric` names each bag's versions in the readout, in place of a fabric they all share. */
-export async function weightAssets(
-  source: readonly PublicModel[],
-  scale: ScaleName = "backpacks",
-  oneFabric: boolean = false,
-) {
+/**
+ * `oneFabric` is the fabric every version listed shares: the readout names each bag's versions in place of it. A version
+ * in two fabrics is a point in each at the same place, which the chart draws as one mark.
+ */
+export async function weightAssets(source: readonly PublicModel[], scale: ScaleName = "backpacks", oneFabric?: Fabric) {
   const short = source.length <= SHORT_CHART;
   const models: WeightChart["models"] = source.map((m) => [
     m.slug,
@@ -46,13 +45,17 @@ export async function weightAssets(
     ["structured", "ultralight", "packable"].indexOf(m.buildClass),
     m.builds
       .toSorted((a, b) => a.weightGrams - b.weightGrams)
-      .map((b) => [
-        b.capacityLitres,
-        b.weightGrams,
-        fabrics.indexOf(formatFabric(b.fabric)),
-        formatPounds(b.imperialWeight),
-        ...(oneFabric ? ([allVersions(m).length > 1 ? versionName(b) : ""] as const) : ([] as const)),
-      ]),
+      .flatMap((b) => {
+        const ownName = allVersions(m).length > 1 ? versionName(b) : "";
+        const name = oneFabric ? ownName : b.alsoFabrics && fabricNames(b);
+        return (oneFabric ? [oneFabric] : buildFabrics(b)).map((fabric): WeightChart["models"][number][4][number] => [
+          b.capacityLitres,
+          b.weightGrams,
+          fabrics.indexOf(formatFabric(fabric)),
+          formatPounds(b.imperialWeight),
+          ...(name === undefined ? ([] as const) : ([name] as const)),
+        ]);
+      }),
   ]);
   const bags = records(models);
   const files = new Map<string, string>();

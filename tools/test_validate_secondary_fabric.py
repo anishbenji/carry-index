@@ -1,4 +1,5 @@
-"""A second listed fabric beside the shell: its ids must be in materials.yaml, and a check may cite it.
+"""A second listed fabric beside the shell: its ids must be in materials.yaml, and a check may cite it. The fabrics a
+build is listed under (`listed_as`).
 
 Run: uv run --no-project --python 3.12 --with-requirements tools/validate-requirements.txt python tools/test_validate_secondary_fabric.py
 """
@@ -42,6 +43,19 @@ class ValidatorSecondaryFabricTest(ValidatorCase):
         self.assert_refused(data, 'fabric/secondary: fails the "maxItems" rule')
         data['bag']['variants'][-1]['fabric']['secondary'].pop()
         self.assert_accepted(data)
+
+
+class ValidatorListedAsTest(ValidatorCase):
+    def listed_as(self, fabrics):
+        data = catalogue()
+        data['bag']['variants'][-1]['fabric']['listed_as'] = fabrics
+        return data
+
+    def test_takes_two_listed_fabrics_and_refuses_one_a_repeat_or_an_unlisted_one(self):
+        self.assert_accepted(self.listed_as(['polyester', 'nylon']))
+        self.assert_refused(self.listed_as(['nylon']), 'fabric/listed_as: fails the "minItems" rule')
+        self.assert_refused(self.listed_as(['nylon', 'nylon']), 'fabric/listed_as: fails the "uniqueItems" rule')
+        self.assert_refused(self.listed_as(['nylon', 'wool']), 'fabric/listed_as/1: fails the "enum" rule')
 
 
 if __name__ == '__main__':

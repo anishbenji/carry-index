@@ -1,7 +1,8 @@
 import { z } from "zod";
 
 const index = z.int().nonnegative();
-// Litres, grams, fabric, imperial weight. A list of one fabric adds the version's name, empty for a bag's only version.
+// Litres, grams, fabric, imperial weight. A list of one fabric adds the version's name, empty for a bag's only version;
+// elsewhere a version in two fabrics is a point in each, both named for the two.
 const point = z.tuple([
   z.number().positive(),
   z.int().positive(),

@@ -1,5 +1,5 @@
 import type { Bag, CatalogueExport, CatalogueModel, Fabric } from "@cj/schema";
-import { bagSchema, publicCatalogueSchema } from "@cj/schema";
+import { bagSchema, FABRICS, publicCatalogueSchema } from "@cj/schema";
 import { z } from "zod";
 import { inputReader } from "../../deploy/src/repo-read.ts";
 import { BAG_TYPES, NO_CARRY_TYPES } from "../../schema/src/bag-types.ts";
@@ -74,7 +74,9 @@ const modelFile = z.object({
         id: idSchema,
         name: z.string(),
         record: z.enum(["full", "comparison"]).optional(),
-        fabric: z.object({ shell: z.array(idSchema) }).optional(),
+        fabric: z
+          .object({ shell: z.array(idSchema), listed_as: z.array(z.enum(FABRICS)).min(2).optional() })
+          .optional(),
         volume_l: z.number().nullable().optional(),
         weight_g: z.number().nullable().optional(),
       }),
@@ -205,16 +207,25 @@ function parseModels(input: CatalogueInput, rule?: { category: string }): Parsed
             return fabricOf(id, material);
           }),
         );
-        if (fabrics.size > 1) {
+        // Two fabrics are refused unless the build states them, so a wrong material id never lists it under a second one.
+        const listedAs = variant.fabric?.listed_as;
+        if (listedAs && (listedAs.length !== fabrics.size || [...fabrics].some((id) => !listedAs.includes(id)))) {
+          throw new InputError(
+            `${path}: build ${variant.id}: fabric.listed_as: does not name each fabric of its shell once`,
+          );
+        }
+        if (!listedAs && fabrics.size > 1) {
           throw new InputError(`${path}: build ${variant.id}: fabric.shell: its materials map to more than one fabric`);
         }
+        const [fabric, ...alsoFabrics] = listedAs ?? fabrics;
         const result = bagSchema.safeParse({
           slug: variant.id,
           name: variant.name,
           brand,
           weightGrams: variant.weight_g,
           capacityLitres: variant.volume_l,
-          fabric: [...fabrics][0],
+          fabric,
+          ...(alsoFabrics.length > 0 && { alsoFabrics }),
         });
         if (!result.success)
           throw new InputError(`${path}: build ${variant.id}: ${zodProblems(result.error, bagSchema)}`);

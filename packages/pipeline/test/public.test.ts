@@ -828,6 +828,18 @@ describe("publicExportFrom: a model and its builds", () => {
     expect(publicCatalogueSchema.parse(catalogue)).toEqual(catalogue);
   });
 
+  it("exports every fabric a build is listed under, and nothing more on a build in one", () => {
+    const both = MODEL.replace(
+      "    shell: [test-400a]\n",
+      "    shell: [test-400a, test-nylon]\n    listed_as: [uhmwpe, nylon]\n",
+    );
+    const catalogue = exported(one(both));
+    const [light, heavy] = catalogue.models[0]?.builds ?? [];
+    expect([light?.fabric, light?.alsoFabrics]).toEqual(["uhmwpe", ["nylon"]]);
+    expect(heavy && "alsoFabrics" in heavy).toBe(false);
+    expect(publicCatalogueSchema.parse(catalogue)).toEqual(catalogue);
+  });
+
   it("refuses a second listed fabric named twice", () => {
     const twice = MODEL.replace(
       "    shell: [test-400a]\n",

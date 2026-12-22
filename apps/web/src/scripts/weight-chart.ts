@@ -139,7 +139,7 @@ async function load(root: Plot) {
       about(id) ||
       (picks.size
         ? ""
-        : `Choose a bag to see its ${bags[0]?.builds[0]?.name === undefined ? "fabrics" : "versions"} and weights. Tap again to cycle through nearby bags.`);
+        : `Choose a bag to see its ${bags.some((b) => b.builds[0]?.name === undefined) ? "fabrics" : "versions"} and weights. Tap again to cycle through nearby bags.`);
     // New text here makes the browser restyle the whole page, even when it says the same.
     if (out.textContent !== text) out.textContent = text;
     compare.ariaDisabled = String(chosen < 0);

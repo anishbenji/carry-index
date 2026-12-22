@@ -15,6 +15,12 @@ export const bagSchema = z.strictObject({
   weightGrams: z.int().positive(),
   capacityLitres: z.number().positive(),
   fabric: z.enum(FABRICS),
+  /** The other fabrics a build sold in more than one is listed under, after `fabric`; absent for a build in one. */
+  alsoFabrics: z
+    .array(z.enum(FABRICS))
+    .min(1)
+    .max(FABRICS.length - 1)
+    .optional(),
 });
 
 export type Bag = z.infer<typeof bagSchema>;

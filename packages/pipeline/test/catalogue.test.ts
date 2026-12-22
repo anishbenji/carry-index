@@ -167,6 +167,33 @@ describe("catalogueFrom", () => {
     );
   });
 
+  describe("a build that states the fabrics it is listed under", () => {
+    const listedAs = (names: string, shell = "test-uhmwpe-b, test-nylon") =>
+      SECOND.replace("    shell: [test-uhmwpe-b]\n", `    shell: [${shell}]\n    listed_as: [${names}]\n`);
+    const read = (text: string) => catalogueFrom({ brands: BRANDS, materials: MATERIALS, models: files(text) });
+
+    it("is listed under each, in the order stated", () => {
+      const fabrics = (text: string) => read(text)[0]?.builds.map((b) => [b.fabric, b.alsoFabrics]);
+      expect(fabrics(listedAs("uhmwpe, nylon"))).toEqual([["uhmwpe", ["nylon"]]]);
+      expect(fabrics(listedAs("nylon, uhmwpe"))).toEqual([["nylon", ["uhmwpe"]]]);
+    });
+
+    it.each([
+      ["a fabric none of its materials is", "uhmwpe, canvas", undefined],
+      ["fewer fabrics than its materials are", "uhmwpe, nylon", "test-uhmwpe-b"],
+      ["one fabric twice", "uhmwpe, nylon, nylon", undefined],
+    ])("throws on %s", (_, names, shell) => {
+      expect(() => read(listedAs(names, shell))).toThrow(
+        /another-bag-20l: fabric\.listed_as: does not name each fabric of its shell once/,
+      );
+    });
+
+    it("throws on a single fabric or one the catalogue does not list", () => {
+      expect(() => read(listedAs("uhmwpe"))).toThrow(/variants\.0\.fabric\.listed_as/);
+      expect(() => read(listedAs("uhmwpe, wool"))).toThrow(/variants\.0\.fabric\.listed_as/);
+    });
+  });
+
   it("takes the fabric class from the shell alone, whatever a second listed fabric maps to", () => {
     const withSecond = SECOND.replace(
       "    shell: [test-uhmwpe-b]\n",
