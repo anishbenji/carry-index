@@ -1239,7 +1239,7 @@ describe("assembleSite, the bag pages' sheet", () => {
     expect(site.served.get("bag")).toBe(sharedBagSheet);
   });
 
-  describe("the bag sheet's blocks for a wide bag and for a panel without photos", () => {
+  describe("the bag sheet's blocks for a wide bag and for photos", () => {
     const view = (name: string, width: number, height: number) => ({ src: `/drawings/${name}.svg`, width, height });
     const models = CATALOGUE.models.map((model, i) =>
       i === 0 ? { ...model, slug: "wide-sling" } : { ...model, slug: "narrow-pack", photos: [PHOTO] },
@@ -1252,8 +1252,8 @@ describe("assembleSite, the bag pages' sheet", () => {
       "narrow-pack": { front: view("n-front", 1, 2), side: view("n-side", 1, 2) },
     };
     const wideRules = ".draw.wide-bag .v-fs{flex-wrap:wrap}";
-    const soloRules = ".solo .dviews{zoom:1}";
-    const blocks = `${bag}@supports (--wide-bag: 1){${wideRules}}@supports (--solo-draw: 1){${soloRules}}`;
+    const photoBlock = ".media-col .dviews{zoom:1}";
+    const blocks = `${bag}@supports (--wide-bag: 1){${wideRules}}@supports (--bag-photos: 1){${photoBlock}}`;
     const assemble = (renderBody: (page: StaticPage) => string, bagCss = blocks) =>
       assembleSite({
         pages: sitePages(catalogue, drawings),
@@ -1270,10 +1270,10 @@ describe("assembleSite, the bag pages' sheet", () => {
 
     it("go, unmarked, only to the pages that draw them, and into the policy", () => {
       const site = assemble((page) =>
-        page.kind === "bag" ? drawn(page.model.slug === "wide-sling" ? "wide-bag solo" : "") : render(page),
+        page.kind === "bag" ? drawn(page.model.slug === "wide-sling" ? "wide-bag" : "media-col") : render(page),
       );
-      const wide = bag + wideRules + soloRules + bagAlignCss();
-      const plain = bag + bagAlignCss() + photoRules([narrow]);
+      const wide = bag + wideRules + bagAlignCss();
+      const plain = bag + photoBlock + bagAlignCss() + photoRules([narrow]);
       expect(styleOf(site, "bags/wide-sling.html")).toBe(wide);
       expect(styleOf(site, "bags/narrow-pack.html")).toBe(plain);
       expect(site.served.get("bag")).toBe([wide, plain].toSorted((a, b) => edgeBytes(b) - edgeBytes(a))[0]);
@@ -1282,23 +1282,24 @@ describe("assembleSite, the bag pages' sheet", () => {
     });
 
     it("leave the size check the sheet of the page heaviest at the edge, not the longest", () => {
-      // The no-photo block repeats one rule: its page's sheet is the longest, yet the lightest once compressed.
-      const repeated = soloRules.repeat(400);
-      const site = assemble(render, `${bag}@supports (--solo-draw: 1){${repeated}}`);
-      const solo = bag + repeated + bagAlignCss();
+      // The wide block repeats one rule: its page's sheet is the longest, yet the lightest once compressed.
+      const repeated = wideRules.repeat(400);
+      const site = assemble(render, `${bag}@supports (--wide-bag: 1){${repeated}}`);
+      const wide = bag + repeated + bagAlignCss();
       const photo = bag + bagAlignCss() + photoRules([narrow]);
-      expect(solo.length).toBeGreaterThan(photo.length);
-      expect(edgeBytes(photo)).toBeGreaterThan(edgeBytes(solo));
+      expect(wide.length).toBeGreaterThan(photo.length);
+      expect(edgeBytes(photo)).toBeGreaterThan(edgeBytes(wide));
       expect(site.served.get("bag")).toBe(photo);
     });
 
-    it("fail the build on a page that draws one its sheet does not keep for it", () => {
-      for (const [cls, flag] of [
-        ["wide-bag", "wide-bag"],
-        ["solo", "solo-draw"],
+    it("fail the build on a page whose sheet lacks the rules for what it draws", () => {
+      for (const [cls, file, rules] of [
+        ["wide-bag", "narrow-pack", "--wide-bag"],
+        // gallery.css keeps the .solo rules outside any block, so a sheet without them fails on the first page.
+        ["solo", "wide-sling", "\\.solo"],
       ] as const) {
         expect(() => assemble((page) => (page.kind === "bag" ? drawn(cls) : render(page)))).toThrow(
-          new RegExp(`bags/narrow-pack\\.html draws \\.${cls} but its stylesheet has no --${flag} rules for it`),
+          new RegExp(`bags/${file}\\.html draws \\.${cls} but its stylesheet has no ${rules} rules for it`),
         );
       }
     });
@@ -1321,12 +1322,12 @@ describe("assembleSite, the bag pages' sheet", () => {
     it("fail the build on a page that draws one when the bag sheet has no such block at all", () => {
       for (const [cls, flag] of [
         ["wide-bag", "wide-bag"],
-        ["solo", "solo-draw"],
+        ["media-col", "bag-photos"],
       ] as const) {
         expect(() =>
           assembleSite({
             pages: sitePages(catalogue, drawings),
-            renderBody: (page) => (page.kind === "bag" ? drawn("wide-bag solo") : render(page)),
+            renderBody: (page) => (page.kind === "bag" ? drawn("wide-bag media-col") : render(page)),
             css: shared,
             bagCss: blocks.replace(/@supports \(--([\w-]+): 1\)\{[^}]*\}/g, (block, name) =>
               name === flag ? "" : block,
