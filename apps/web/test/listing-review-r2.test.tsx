@@ -6,6 +6,7 @@ import { render } from "@solidjs/web";
 import { describe, expect, it } from "vitest";
 import { BackpacksPage } from "../src/BackpacksPage.tsx";
 import { buildSwitchCss, listingStylesheet, MAX_BUILDS, maxBuilds } from "../src/build-switch.ts";
+import { combinedListings } from "../src/directory.ts";
 import { BagPage, Chart } from "../src/pages.tsx";
 import { FABRIC_PAGES } from "../src/routes.ts";
 import { CATALOGUE, FROM_CATALOGUE } from "./fixtures.ts";
@@ -176,6 +177,22 @@ describe("the chart tells the build classes apart by shape as well as colour (P2
       for (const sq of root.querySelectorAll("rect.dot")) {
         expect(sq.getAttribute("width")).toBe(sq.getAttribute("height"));
       }
+    } finally {
+      done();
+    }
+  });
+
+  it("keys each class the chart has, as a pouches page shows it", () => {
+    const pouches = [MULTI, SINGLE, packable].map((model): PublicModel => ({ ...model, category: "pouch" }));
+    const group = combinedListings(pouches).find(({ path }) => path === "/pouches");
+    if (!group) throw new Error("missing pouch listing");
+    const { root, done } = mount(() => <BackpacksPage group={group} models={pouches} drawings={{}} />);
+    try {
+      expect([...root.querySelectorAll("#map .legend .lg")].map((s) => s.className)).toEqual([
+        "lg c-structured",
+        "lg c-ultralight",
+        "lg c-packable",
+      ]);
     } finally {
       done();
     }

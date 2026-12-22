@@ -323,6 +323,32 @@ describe("backpack listing", () => {
     dispose();
   });
 
+  it("keeps a pouches chart dot that stands for two versions while one of them matches", () => {
+    const version = (slug: string, fabric: PublicBuild["fabric"]) =>
+      ({ ...build, slug, fabric, capacityLitres: 2, weightGrams: 100 }) satisfies PublicBuild;
+    const pouches = [
+      { ...base, slug: "mixed", builds: [version("a", "nylon"), version("b", "uhmwpe")] },
+      { ...base, slug: "other", builds: [{ ...version("c", "uhmwpe"), weightGrams: 300 }] },
+    ].map((model): PublicModel => ({ ...model, category: "pouch" }));
+    const group = combinedListings(pouches).find((group) => group.path === "/pouches");
+    if (!group) throw new Error("missing pouch listing");
+    history.replaceState(null, "", "/pouches?fabric=nylon");
+    const dispose = render(() => <BackpacksPage models={pouches} drawings={{}} group={group} />, document.body);
+    initDirectory(document);
+    document.querySelector<HTMLButtonElement>("[data-facets-apply]")?.click();
+    expect(
+      [...document.querySelectorAll(".chart .dot")].map((el) => [
+        el.getAttribute("data-m"),
+        el.getAttribute("data-v"),
+        el.classList.contains("dimmed"),
+      ]),
+    ).toEqual([
+      ["mixed", "a b", false],
+      ["other", null, true],
+    ]);
+    dispose();
+  });
+
   it("dims the pouches chart's marks, bars and names outside the chosen volumes", () => {
     const version = (slug: string, capacityLitres: number, weightGrams: number) =>
       ({ ...build, slug, capacityLitres, weightGrams }) satisfies PublicBuild;

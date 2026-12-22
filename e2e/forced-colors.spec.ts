@@ -187,6 +187,9 @@ test("forced colours keep the chart's marks and legend visible on the contrast t
     }
     await page.locator('[data-units-set="metric"]').click();
     await settle();
+    const swatch = await style(page.locator(".legend .lg.c-structured"), "background-color", "::before");
+    expect(channels(swatch)[3], `${theme}: structured swatch is filled`).toBe(1);
+    expect(contrast(swatch, canvas), `${theme}: structured swatch`).toBeGreaterThanOrEqual(3);
     // These lists load their chart, over lines the page draws, each with a stylesheet of its own.
     for (const path of ["/backpacks", LISTING]) {
       await open(page, path, theme);

@@ -27,6 +27,7 @@ const pageLink = (page: Page, n: number): Locator =>
 
 const cards = (page: Page): Locator => page.locator(".cards > .card");
 const full = (page: Page): Locator => page.locator(".cards > .card[data-model]");
+const ready = (page: Page): Promise<void> => expect(page.locator("[data-facets][data-ready]")).toBeVisible();
 const ids = (list: Locator): Promise<string[]> => list.evaluateAll((all) => all.map((el) => el.id));
 
 test("the published list of 20 or fewer asks for none of it", { tag: "@once" }, async ({ page, request }) => {
@@ -138,6 +139,168 @@ for (const path of LISTS) {
   });
 }
 
+const LATER = "**/assets/later-*.json";
+const status = (page: Page): Locator => page.locator("[data-count]");
+
+/** Holds the list's own data files back until told to let them through or to fail them. */
+async function holdLater(page: Page): Promise<{ asked: Promise<void>; answer: (how: "file" | "fail") => void }> {
+  let answer: (how: "file" | "fail") => void = () => {};
+  const answered = new Promise<"file" | "fail">((done) => {
+    answer = done;
+  });
+  let ask = () => {};
+  const asked = new Promise<void>((done) => {
+    ask = done;
+  });
+  await page.route(LATER, async (route) => {
+    ask();
+    await ((await answered) === "file" ? route.continue() : route.abort("connectionfailed"));
+  });
+  return { asked, answer };
+}
+
+test("cards built from the list's data are the cards page 2 has as HTML, in the units the reader has chosen", {
+  tag: "@once",
+}, async ({ page, context }) => {
+  const problems = await watch(page);
+  await page.goto("/backpacks");
+  await page.locator('[data-units-set="imperial"]').first().click();
+  await page.reload();
+  await ready(page);
+  await pageLink(page, 2).click();
+  await expect(page).toHaveURL("/backpacks/page/2");
+  await expect(full(page)).toHaveCount(CARDS_IN_HTML);
+  const labels = await full(page)
+    .locator("[data-i]")
+    .evaluateAll((all) => all.map((el) => [el.textContent, (el as HTMLElement).dataset.i]));
+  expect(labels.length).toBeGreaterThan(0);
+  expect(labels.filter(([text, imperial]) => text !== imperial)).toEqual([]);
+
+  const html = await context.newPage();
+  await html.goto("/backpacks/page/2");
+  await ready(html);
+  for (const each of [page, html]) {
+    for (const card of await full(each).all()) {
+      await card.scrollIntoViewIfNeeded();
+      await expect
+        .poll(() => card.locator("img").evaluateAll((all) => all.every((img) => (img as HTMLImageElement).complete)))
+        .toBe(true);
+    }
+  }
+  const markup = (from: Page) =>
+    full(from).evaluateAll((all) => {
+      const plain = (el: Element): unknown => [
+        el.namespaceURI,
+        el.localName,
+        Object.fromEntries([...el.attributes].map(({ name, value }) => [name, value])),
+        [...el.childNodes].map((node) => (node instanceof Element ? plain(node) : node.textContent)),
+      ];
+      return all.map(plain);
+    });
+  await expect.poll(() => markup(page)).toEqual(await markup(html));
+  for (const each of [page, html]) await each.locator('[data-units-set="metric"]').first().click();
+  expect(await markup(page)).toEqual(await markup(html));
+  expect(problems).toEqual([]);
+});
+
+for (const retried of [false, true]) {
+  test(`a list has no accessibility problem ${retried ? "once Try again has brought its cards" : "when a choice could not load its cards"}`, async ({
+    page,
+    request,
+  }) => {
+    const { count } = await published(request, "/backpacks");
+    let fails = true;
+    await page.route(LATER, (route) => (fails ? route.abort("connectionfailed") : route.continue()));
+    await page.goto("/backpacks");
+    await ready(page);
+    await page.locator("[data-facets-open]").click();
+    const before = await ids(cards(page));
+    await page.selectOption("#cj-sort", "weight-desc");
+    await expect(status(page)).toHaveText(`${count - CARDS_IN_HTML} backpacks didn’t load.`);
+    expect(await ids(cards(page))).toEqual(before);
+    if (retried) {
+      fails = false;
+      await page.getByRole("button", { name: "Try again", exact: true }).press("Enter");
+      await expect(status(page)).toContainText("Weight: heaviest first");
+      expect(await ids(full(page))).not.toEqual(before);
+    }
+    const { violations } = await new AxeBuilder({ page }).withTags(AXE_TAGS).analyze();
+    expect(violations.map(({ id, nodes }) => `${id}: ${nodes[0]?.html}`)).toEqual([]);
+  });
+}
+
+test("with data saver on, the button that brings the other cards works from the keyboard and does not print", {
+  tag: "@once",
+}, async ({ page, request }) => {
+  const { count } = await published(request, "/backpacks");
+  await page.addInitScript(() =>
+    Object.defineProperty(navigator, "connection", { configurable: true, value: { saveData: true } }),
+  );
+  await page.goto("/backpacks");
+  const load = page.getByRole("button", { name: `Load ${count - CARDS_IN_HTML} more cards` });
+  await expect(load).toBeVisible();
+  await page.emulateMedia({ media: "print" });
+  await expect(load).toBeHidden();
+  await page.emulateMedia({ media: "screen" });
+  await load.press("Enter");
+  await expect(page.locator("[data-facets-open]")).toBeFocused();
+  await expect(page.locator("[data-later-load]")).toBeHidden();
+});
+
+test.describe("a reader below the list stays there", () => {
+  /** Runs `change` with the fabric section's heading mid-screen, then checks each frame that follows. */
+  const stays = async (page: Page, change: () => Promise<void>): Promise<void> => {
+    const heading = page.locator("#fabric h2");
+    const top = () =>
+      heading.evaluate(
+        (el) =>
+          new Promise<number>((done) =>
+            requestAnimationFrame(() => requestAnimationFrame(() => done(el.getBoundingClientRect().top))),
+          ),
+      );
+    await heading.evaluate((el) => el.scrollIntoView({ block: "center", behavior: "instant" }));
+    let before = Number.NaN;
+    await expect
+      .poll(async () => {
+        const was = before;
+        before = await top();
+        return before === was;
+      })
+      .toBe(true);
+    await change();
+    for (let i = 0; i < 12; i++) expect(Math.abs((await top()) - before)).toBeLessThanOrEqual(1);
+  };
+
+  test("when a filter that waited for the cards shortens it", { tag: "@light" }, async ({ page }) => {
+    const later = await holdLater(page);
+    await page.goto("/backpacks?build=packable");
+    await ready(page);
+    await later.asked;
+    await expect(cards(page)).toHaveCount(CARDS_IN_HTML);
+    await stays(page, async () => {
+      later.answer("file");
+      await expect(status(page)).toHaveText(/^\d+ of \d+ backpacks/);
+    });
+    expect(await page.locator(".cards > .card:not([hidden])").count()).toBeLessThan(CARDS_IN_HTML);
+  });
+
+  test("when its cards could not load, in a browser without scroll anchoring", { tag: "@light" }, async ({ page }) => {
+    await page.addInitScript(() => {
+      const none = new CSSStyleSheet();
+      none.replaceSync("html{overflow-anchor:none!important}");
+      document.adoptedStyleSheets = [none];
+    });
+    const later = await holdLater(page);
+    await page.goto("/backpacks");
+    await ready(page);
+    await later.asked;
+    await stays(page, async () => {
+      later.answer("fail");
+      await expect(page.locator("[data-later-load]")).toBeVisible();
+    });
+  });
+});
+
 test("the scale note follows the drawings on numbered pages", async ({ page }) => {
   await page.goto("/backpacks/page/2");
   const note = page.getByText("The front and side drawings share one height scale", { exact: false });
@@ -160,7 +323,6 @@ test.describe("the chart of a numbered list", () => {
   });
   const chart = (page: Page): Locator => page.locator("#map .chart");
   const chartLink = (page: Page): Locator => page.getByRole("link", { name: "Chart on page 1", exact: true });
-  const ready = (page: Page) => expect(page.locator("[data-facets][data-ready]")).toBeVisible();
 
   test("is on /backpacks and on no later page, and each page keeps its own address in search", async ({ request }) => {
     const sitemap = await (await request.get("/sitemap.xml")).text();
