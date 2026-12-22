@@ -10,6 +10,7 @@ import { listingStylesheet, maxBuilds } from "../src/build-switch.ts";
 import { chartLayout, chartRules, chartSlotCss } from "../src/chart.ts";
 import { combinedListings, shortAddressRules, TYPE_SECTIONS } from "../src/directory.ts";
 import { DRAWING_BANDS, DRAWING_OVERRIDES, drawingScaleCss, drawingScales } from "../src/drawing-scale.ts";
+import { cardsHoldGeometry } from "../src/listing-geometry.ts";
 import type { renderBody } from "../src/render.tsx";
 import { MAX_ON_PAGE, UHMWPE_FILE } from "../src/routes.ts";
 import { BOOT_SCRIPT_MAX_BYTES, bootScript, footerBootScript } from "../src/scripts/boot.ts";
@@ -565,7 +566,7 @@ export function staticSite(options: StaticSiteOptions): Plugin {
             listingStylesheet(
               text(listingSheet.source),
               drawingScaleCss(scale) +
-                listingGeometryCss(page.models, sets, scale) +
+                listingGeometryCss(page.models, sets, scale, page.cardGeometry) +
                 (page.models.length > CARDS_IN_HTML ? LATER_CSS : ""),
               groupPlots.has(file) ? plotCss : chartSlotCss(chartLayout(page.models, page.group.chart).geometry),
               maxBuilds(page.models),
@@ -573,10 +574,10 @@ export function staticSite(options: StaticSiteOptions): Plugin {
           );
         }
         const builds = maxBuilds(onBackpacks);
-        const sheet = (models: PublicCatalogue["listing"], chartCss: string, rules = "") =>
+        const sheet = (models: PublicCatalogue["listing"], chartCss: string, rules = "", inCards = false) =>
           listingStylesheet(
             text(listingSheet.source),
-            drawingScaleCss(scales) + listingGeometryCss(models, sets, scales) + rules,
+            drawingScaleCss(scales) + listingGeometryCss(models, sets, scales, inCards) + rules,
             chartCss,
             builds,
           );
@@ -590,12 +591,16 @@ export function staticSite(options: StaticSiteOptions): Plugin {
           combinedCss.set(UHMWPE_FILE, shared);
           listingCss = sheet([], chartRules([], []));
         } else listingCss = shared;
-        if (ownSheet)
+        if (ownSheet) {
+          const inCards = cardsHoldGeometry(onBackpacks.length);
           largeListCss = sheet(
-            onBackpacks,
+            // The UHMWPE list drops versions, so a bag may be drawn there at a size, and with letters, no backpack has.
+            inCards && largeUhmwpe ? [...onBackpacks, ...onUhmwpe] : onBackpacks,
             chartRules(plot ? [] : onBackpacks, [[largeUhmwpe ? onUhmwpe : [], ".uc"]]) + (plot ? plotCss : ""),
             laterCss(onBackpacks.length),
+            inCards,
           );
+        }
       }
       const script = scriptFiles.get("weight-chart");
       if (script)

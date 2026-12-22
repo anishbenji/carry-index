@@ -3,23 +3,12 @@ import type { PublicModel } from "@cj/schema";
 import type { InputReader } from "../../../packages/deploy/src/repo-read.ts";
 import { inputReader, RepoInputError } from "../../../packages/deploy/src/repo-read.ts";
 import type { DrawingScales } from "../src/drawing-scale.ts";
-import {
-  bagPxPerMm,
-  drawingViews,
-  hangRoom,
-  listingDrawHeight,
-  listingSet,
-  listingViewBox,
-  pairLead,
-  stackedViews,
-  viewSize,
-} from "../src/drawing-scale.ts";
+import { bagPxPerMm, listingDrawHeight, listingSet } from "../src/drawing-scale.ts";
 import type { BodyBox, DrawingSet, View, ViewBox } from "../src/drawings.ts";
 import {
   BODY_BOXES,
   BODY_CENTRES,
   baseDrop,
-  bodyFoot,
   bodyScale,
   checkBodyBox,
   checkBodyCentre,
@@ -32,6 +21,7 @@ import {
   SCALED_VIEWS,
   VIEWS,
 } from "../src/drawings.ts";
+import { geometryCodeCss, listingGeometry } from "../src/listing-geometry.ts";
 import { modelSummary } from "../src/view.ts";
 import { edgeBytes } from "./site.ts";
 
@@ -463,6 +453,18 @@ function cleanAs(svg: string, profile: Profile, found?: { title: boolean }): str
   readDrawing(cleaned, profile, found);
   return cleaned;
 }
+
+const LINE = /<line x1="([^"]*)" y1="([^"]*)" x2="([^"]*)" y2="([^"]*)"/g;
+
+/**
+ * Writes each `<line>` as the same stroke in the shorter `<path>` form. One path per line: joining several into one
+ * saves more but changes how their edges blend.
+ */
+export const shortLines = (svg: string): string =>
+  svg.replace(LINE, (_, x1, y1, x2, y2) => {
+    const end = y1 === y2 ? `H${x2}` : x1 === x2 ? `V${y2}` : `L${x2} ${y2}`;
+    return `<path d="M${x1} ${y1}${end}"`;
+  });
 
 /**
  * A fabric-note figure (`content/materials/figures/`), made ready to ship as an `<img>`: cleaned as `cleanDrawing`
@@ -988,74 +990,41 @@ export function loadDrawings(
   return { sets, files, sources: [...sources], iso };
 }
 
-/** Reserve the perspective aspect before loading, and align rounded widths to the side's actual body base. */
+/**
+ * Aligns rounded widths to the side's actual body base: a rule for each bag, or, when the cards hold their own figures
+ * (`cardsHoldGeometry`), the rules that read them.
+ */
 export function listingGeometryCss(
   models: readonly PublicModel[],
   sets: Readonly<Record<string, DrawingSet>>,
   scales: DrawingScales,
+  inCards = false,
 ): string {
-  const viewKey = (key: string) => (["front", "side", "back", "iso"].includes(key) ? key[0] : key);
-  return models
-    .flatMap((model) => {
-      const set = listingSet(model, sets[model.slug]);
-      if (!set) return [];
-      const prefix = `[data-model="${model.slug}"] .draw`;
-      const views = drawingViews(set);
-      const factor = bagPxPerMm(scales, model);
-      const height = listingDrawHeight(set, modelSummary(model).versions[0]?.dimensionsMm?.height ?? 0, factor);
-      const rules: string[] = [];
-      const boxes = BODY_BOXES[DRAWINGS[model.slug] ?? ""];
-      const paintedHeight = (view: DrawingSet["front"]) => viewSize(view, height).height;
-      const reference = set.side ? "side" : "front";
-      const referenceHeight = paintedHeight(set.side ?? set.front);
-      const declarations: string[] = [];
-      let backHang = 0;
-      let frontRoom = 0;
-      for (const [key, view] of views) {
-        // Front, side, back and iso carry their aspect ratio on the element (width/height, plus viewBox on iso's
-        // spacer); only custom extra views need an explicit aspect ratio in CSS.
-        if (!["front", "side", "back", "iso"].includes(key))
-          declarations.push(`--${viewKey(key)}a:${Math.round((view.width / view.height) * 1e4) / 1e4}`);
-      }
-      declarations.push(`--ht:${Math.round(referenceHeight * 100) / 100}px`, `--foot:${bodyFoot(model.slug, set)}%`);
-      const lead = pairLead(set, height, stackedViews(model));
+  const drawn = models.flatMap((model) => {
+    const set = listingSet(model, sets[model.slug]);
+    if (!set) return [];
+    const mm = modelSummary(model).versions[0]?.dimensionsMm?.height ?? 0;
+    const height = listingDrawHeight(set, mm, bagPxPerMm(scales, model));
+    return [{ slug: model.slug, geometry: listingGeometry(model, set, height) }];
+  });
+  if (inCards) return geometryCodeCss(drawn.map(({ geometry }) => geometry));
+  return drawn
+    .map(({ slug, geometry }) => {
+      const { ht, foot, lead, fs, bs, hang, fh, backFoot, isoHeight, frontHangs } = geometry;
+      const prefix = `[data-model="${slug}"] .draw`;
+      const declarations = [`--ht:${ht}px`, `--foot:${foot}%`];
       if (lead) declarations.push(`--lead:${lead}rem`);
-      for (const [key, view] of views) {
-        const box = boxes?.[key as View];
-        const referenceBox = boxes?.[reference];
-        const drop =
-          box && referenceBox
-            ? baseDrop(boxes, key as View, box[2], referenceBox[2], paintedHeight(view) / referenceHeight, reference)
-            : (view.drop ?? 0);
-        if (drop) declarations.push(`--${viewKey(key)}s:${Math.round(drop * 1e4) / 1e2}%`);
-        // A back view lowered onto the side's base line hangs below its box; its width line clears the overhang.
-        const hang = Math.round(drop * paintedHeight(view));
-        if (key === "back" && hang > 0) backHang = hang;
-        // The front's row has only the gap above its width line, so it gets room only where a strap passes that gap.
-        if (key === "front") frontRoom = hangRoom([{ ...view, drop }], height, 0);
-      }
-      if (backHang) declarations.push(`--hang:${backHang}px`);
-      if (frontRoom) declarations.push(`--fh:${frontRoom}px`);
-      rules.push(`${prefix}{${declarations.join(";")}}`);
-      // Without a side, the front shares the back's row and needs the same strap clearance.
-      if (!set.side && !stackedViews(model) && backHang)
-        rules.push(`${prefix} .view-front .im{margin-bottom:var(--drop)}`);
-      // The back's line stands in the back's image; its own foot only where the front's would set it half a pixel off.
-      const backFoot = set.back ? bodyFoot(model.slug, set, "back") : 0;
-      const off = set.back ? (Math.abs(backFoot - bodyFoot(model.slug, set)) / 100) * paintedHeight(set.back) : 0;
-      if (off >= 0.5) rules.push(`${prefix} .view-back{--foot:${backFoot}%}`);
-      // On the phone strip a fitted ¾ keeps the row's height, standing on the views' base line, not on their width lines.
-      if (set.iso?.isoHeight !== undefined) {
-        const iso = listingViewBox(set, "iso", set.iso, height).height;
-        rules.push(
-          `@media screen and (max-width:899px){${prefix} .view-iso .im>:is(img,.drawing-space){height:${iso}px}` +
-            `${prefix} .view-iso .im{margin-bottom:calc(var(--r) + var(--drop))}}`,
-        );
-      }
-      for (const [key] of views) {
-        if (!["front", "side", "back", "iso"].includes(key))
-          rules.push(`${prefix} .view-${key}{--va:var(--${viewKey(key)}a);--vs:var(--${viewKey(key)}s,0%)}`);
-      }
+      if (fs !== undefined) declarations.push(`--fs:${fs}%`);
+      if (bs !== undefined) declarations.push(`--bs:${bs}%`);
+      if (hang) declarations.push(`--hang:${hang}px`);
+      if (fh) declarations.push(`--fh:${fh}px`);
+      let rules = `${prefix}{${declarations.join(";")}}`;
+      if (frontHangs) rules += `${prefix} .view-front .im{margin-bottom:var(--drop)}`;
+      if (backFoot !== undefined) rules += `${prefix} .view-back{--foot:${backFoot}%}`;
+      if (isoHeight !== undefined)
+        rules +=
+          `@media screen and (max-width:899px){${prefix} .view-iso .im>:is(img,.drawing-space){height:${isoHeight}px}` +
+          `${prefix} .view-iso .im{margin-bottom:calc(var(--r) + var(--drop))}}`;
       return rules;
     })
     .join("");

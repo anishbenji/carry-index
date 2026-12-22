@@ -8,6 +8,7 @@ import { bagLayout, DRAWING_BANDS, DRAWING_OVERRIDES, drawingScales } from "../s
 import type { DrawingSet } from "../src/drawings.ts";
 import { bagAlignCss } from "../src/drawings.ts";
 import { LANDING_DESCRIPTION } from "../src/landing.ts";
+import { cardsHoldGeometry } from "../src/listing-geometry.ts";
 import { makerLine } from "../src/listing-view.ts";
 import { photoRules } from "../src/photos.ts";
 import type { StaticPage } from "../src/render.tsx";
@@ -191,6 +192,7 @@ export function sitePages(catalogue: PublicCatalogue, drawings: Readonly<Record<
             [],
             group.drawingScale,
           ),
+          ...(cardsHoldGeometry(group.models.length) && { cardGeometry: true }),
         },
       }),
     ),
@@ -219,6 +221,7 @@ export function sitePages(catalogue: PublicCatalogue, drawings: Readonly<Record<
         references: catalogue.references,
         drawings,
         drawingScales: scales,
+        ...(cardsHoldGeometry(backpacks.length) && { cardGeometry: true }),
       },
       ...canonicalFor(BACKPACKS_FILE),
     },
@@ -234,6 +237,8 @@ export function sitePages(catalogue: PublicCatalogue, drawings: Readonly<Record<
         references: catalogue.references,
         drawings,
         drawingScales: scales,
+        // Over 20 bags this page takes the backpacks' sheet, and reads its rules.
+        ...(uhmwpe.length > CARDS_IN_HTML && cardsHoldGeometry(backpacks.length) && { cardGeometry: true }),
       },
     },
     {
