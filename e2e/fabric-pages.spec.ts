@@ -26,6 +26,28 @@ const shown = (page: Page) =>
       ]),
     );
 const status = (page: Page) => page.locator("[data-count]");
+/** The first page's whole heading: a list in numbered pages says which one it is. */
+const heading = async (page: Page, path: string, title: string) =>
+  (await listCount(page.request, path)) > 20 ? `${title} · Page 1` : title;
+
+/** The lines each "X-Pac" in the page's own text takes, headings and bag names left out. */
+const xPacLines = (page: Page) =>
+  page.locator(".bhero .thin, #fabric p, .range-note p, #table tbody td:nth-of-type(1)").evaluateAll((parts) =>
+    parts.flatMap((part) => {
+      const lines: number[] = [];
+      const texts = document.createTreeWalker(part, NodeFilter.SHOW_TEXT);
+      while (texts.nextNode()) {
+        const text = texts.currentNode.textContent ?? "";
+        for (let at = text.indexOf("X-Pac"); at >= 0; at = text.indexOf("X-Pac", at + 1)) {
+          const range = document.createRange();
+          range.setStart(texts.currentNode, at);
+          range.setEnd(texts.currentNode, at + 5);
+          lines.push(new Set([...range.getClientRects()].map(({ top }) => top)).size);
+        }
+      }
+      return lines;
+    }),
+  );
 
 /** What the list open in `page` shows on all of its pages, turning each in place. */
 async function everyPage(page: Page, count: number) {
@@ -44,7 +66,13 @@ for (const [path, , title] of PAGES)
     const problems = await watch(page);
     await gotoReady(page, path);
     await expect(page.locator("[data-facets][data-ready]")).toBeVisible();
-    await expect(page.getByRole("heading", { level: 1 })).toContainText(title);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(await heading(page, path, title));
+    if (path === "/backpacks/x-pac") {
+      await page.locator("#table").scrollIntoViewIfNeeded();
+      const lines = await xPacLines(page);
+      expect(lines.length).toBeGreaterThan(4);
+      expect(new Set(lines)).toEqual(new Set([1]));
+    }
     expect((await new AxeBuilder({ page }).withTags(AXE_TAGS).analyze()).violations).toEqual([]);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
     expect(problems).toEqual([]);
@@ -75,8 +103,40 @@ test("each fabric page lists what its filter link shows, with and without script
       parts.push(...(await shown(plain)));
     }
     expect(parts, `${path} without scripts`).toEqual(filtered);
+    await plain.goto(path);
+    await plain.getByRole("link", { name: "all backpacks", exact: true }).click();
+    await expect(plain).toHaveURL("/backpacks");
   }
   await noScripts.close();
+});
+
+test("each fabric page keeps its filter's order under every sort", { tag: "@once" }, async ({ page }) => {
+  test.setTimeout(120_000);
+  /** The bags in order under each sort `path` offers. */
+  const orders = async (path: string, count: number) => {
+    await gotoReady(page, path);
+    await expect(page.locator("[data-facets][data-ready]")).toBeVisible();
+    const sorts = await page
+      .locator("#cj-sort option")
+      .evaluateAll((all) =>
+        all.map((option) => [(option as HTMLOptionElement).value, option.textContent ?? ""] as const),
+      );
+    const found: Record<string, unknown[]> = {};
+    for (const [value, label] of sorts) {
+      const query = new URL(page.url()).searchParams;
+      query.set("sort", value || "maker-asc");
+      await page.goto(`${path.split("?")[0]}?${query}`);
+      if (value !== "weight-asc") await expect(status(page), `${path} ${label}`).toContainText(label);
+      found[label] = (await everyPage(page, count)).map(([id]) => id);
+    }
+    return found;
+  };
+  for (const [path, fabric] of PAGES) {
+    const count = await listCount(page.request, path);
+    const own = await orders(path, count);
+    expect(Object.keys(own).length, path).toBeGreaterThanOrEqual(7);
+    expect(await orders(`/backpacks?fabric=${fabric}`, count), path).toMatchObject(own);
+  }
 });
 
 test("the backpacks page links every fabric page, and each links back", { tag: "@once" }, async ({ page }) => {
@@ -86,7 +146,7 @@ test("the backpacks page links every fabric page, and each links back", { tag: "
   for (const [i, [path, , title]] of PAGES.entries()) {
     await links.nth(i).click();
     await expect(page).toHaveURL(path);
-    await expect(page.getByRole("heading", { level: 1 })).toContainText(title);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(await heading(page, path, title));
     await page.getByRole("link", { name: "all backpacks", exact: true }).click();
     await expect(page).toHaveURL("/backpacks");
   }
