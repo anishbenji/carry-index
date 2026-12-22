@@ -281,10 +281,11 @@ async function load(root: Plot) {
   };
   svg.onclick = (click) => {
     // A phone moves a tap's click onto a mark near the finger, which may not be the nearest.
-    const e = lifted;
+    // In a fast double tap both releases can come before the first click, so the second click stands for itself.
+    const e = lifted ?? click;
     lifted = undefined;
     // Voice control and screen readers click a mark with no pointer, which leaves `detail` at 0.
-    if (!e || !click.detail) return select(target(click.target));
+    if (!click.detail) return select(target(click.target));
     if (zoom.dragged()) return;
     const el = document.elementFromPoint(e.clientX, e.clientY);
     if (el?.closest("[data-point] text,.leader")) return select(target(el));

@@ -71,6 +71,15 @@ it("picks the bag a click with no pointer names, without zooming, after a tap on
   expect(document.querySelector("[id=vplot] > div:nth-child(2) > button")?.ariaDisabled).toBe("true");
 });
 
+it("zooms on a double tap whose releases both come before its clicks", async () => {
+  const empty = { clientX: 250, clientY: 800, bubbles: true };
+  for (const _ of [1, 2]) svg.dispatchEvent(new PointerEvent("pointerup", empty));
+  for (const detail of [1, 2]) svg.dispatchEvent(new MouseEvent("click", { ...empty, detail }));
+  await vi.waitFor(() =>
+    expect(document.querySelector("[id=vplot] > div:nth-child(2) > button")?.ariaDisabled).toBe("false"),
+  );
+});
+
 it("picks the bag a click with no pointer names, after a drag", () => {
   (document.querySelector("[id=vplot] > div:nth-child(2) > button:nth-child(2)") as HTMLButtonElement).click();
   const at = (clientX: number) => ({ clientX, clientY: 500, bubbles: true, buttons: 1, pointerId: 1 });
