@@ -368,7 +368,16 @@ const reviewedPhonePairs = [
   "evergoods-civic-half-zip-26l / rework-toshi-pack-25l-v2",
   "evergoods-mountain-panel-loader-22l / ula-cicada-22l",
 ];
-const reviewedSlingPairs = { 348: [], 1082: ["aer-day-sling-4-max / rework-toshi-sling-6l-v2"] };
+const reviewedSlingPairs = {
+  348: [
+    "aer-city-sling-3 / aer-day-sling-4",
+    "aer-street-sling / alpaka-flight-sling-2l",
+    "aer-street-sling / alpaka-momentum-sling",
+    "aer-street-sling / pioneer-carry-a4u-sling-2-0",
+    "alpaka-flight-sling-pro-2-5l / tomtoc-explorer-t21-s",
+  ],
+  1082: ["aer-day-sling-4-max / rework-toshi-sling-6l-v2", "aer-street-sling / pioneer-carry-a4u-sling-2-0"],
+};
 it.each([
   ["backpacks", 348],
   ["backpacks", 1082],
