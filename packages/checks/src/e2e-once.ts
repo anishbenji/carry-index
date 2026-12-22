@@ -3,7 +3,7 @@ interface ListedSpec {
   title: string;
   file: string;
   tags: string[];
-  tests: Array<{ projectName: string; annotations?: Array<{ type: string; description?: string }> }>;
+  tests: Array<{ projectName: string }>;
 }
 interface ListedSuite {
   title: string;
@@ -106,22 +106,4 @@ export function onceProblems(every: Listing, run: Listing, approved: readonly On
     if (!all.has(name)) problems.push(`runs, but is not listed with the config's filters removed: ${name}`);
   }
   return problems;
-}
-
-/** The bags each part of a split test names (`e2e/bag-parts.ts`), by file, project and the title the parts share. */
-export function partedBags(listing: Listing): Map<string, string[]> {
-  const found = new Map<string, string[]>();
-  const visit = (suite: ListedSuite) => {
-    for (const spec of suite.specs ?? []) {
-      for (const { projectName, annotations = [] } of spec.tests) {
-        const bags = annotations.find(({ type }) => type === "bags")?.description?.split(" ");
-        if (!bags) continue;
-        const test = `${spec.file} › ${spec.title.replace(/ \(part \d+ of \d+\)$/, "")} [${projectName}]`;
-        found.set(test, [...(found.get(test) ?? []), ...bags]);
-      }
-    }
-    suite.suites?.forEach(visit);
-  };
-  listing.suites.forEach(visit);
-  return found;
 }

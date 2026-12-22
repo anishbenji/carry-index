@@ -3,9 +3,9 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { beforeAll, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import type { Listing, OnceEntry, SetupTag } from "../src/e2e-once.ts";
-import { onceProblems, partedBags } from "../src/e2e-once.ts";
+import { onceProblems } from "../src/e2e-once.ts";
 
 const ROOT = fileURLToPath(new URL("../../../", import.meta.url).href);
 const FOUR = ["desktop-light", "phone-light", "desktop-dark", "phone-dark"];
@@ -21,22 +21,8 @@ function list(config: string): Listing {
 }
 
 describe("the end-to-end suite", () => {
-  let main: Listing;
-  beforeAll(() => {
-    main = list(join(ROOT, "playwright.config.ts"));
-  }, 60_000);
-
-  it("gives every drawn bag to exactly one part of each test split by bag", async () => {
-    const parted = partedBags(main);
-    expect(parted.size).toBeGreaterThan(0);
-    // By path: the web app is not one of this package's TypeScript references.
-    const drawings: { DRAWINGS: Record<string, string> } = await import(join(ROOT, "apps/web/src/drawings.ts"));
-    const byName = (a: string, b: string) => a.localeCompare(b);
-    const drawn = Object.keys(drawings.DRAWINGS).sort(byName);
-    for (const [test, bags] of parted) expect(bags.sort(byName), test).toEqual(drawn);
-  });
-
   it("lists the synthetic specs only in the evidence suite", () => {
+    const main = list(join(ROOT, "playwright.config.ts"));
     expect(main.suites.map((suite) => suite.file)).not.toContainEqual(expect.stringMatching(/^evidence\//));
     const evidence = list(join(ROOT, "e2e/evidence/playwright.config.ts"));
     expect(evidence.suites.map((suite) => suite.file).sort((a, b) => a.localeCompare(b))).toEqual([
@@ -61,11 +47,24 @@ export default { ...open(config), testIgnore: ["**/evidence/**"], testDir: ${JSO
 `,
       );
       const approved = JSON.parse(readFileSync(join(ROOT, "e2e/once.json"), "utf8")) as OnceEntry[];
-      expect(onceProblems(list(unfiltered), main, approved)).toEqual([]);
+      expect(onceProblems(list(unfiltered), list(join(ROOT, "playwright.config.ts")), approved)).toEqual([]);
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
   }, 60_000);
+});
+
+describe("bagParts", () => {
+  it.each([2, 4, 6, 12])("deals every drawn bag into exactly one of %i parts", async (count) => {
+    // By path: neither folder is one of this package's TypeScript references.
+    const { DRAWINGS }: { DRAWINGS: Record<string, string> } = await import(join(ROOT, "apps/web/src/drawings.ts"));
+    const { bagParts }: { bagParts: (count: number) => Array<{ name: string; bags: Array<[string, string]> }> } =
+      await import(join(ROOT, "e2e/bag-parts.ts"));
+    const parts = bagParts(count);
+    expect(parts.map(({ name }) => name)).toEqual(Array.from({ length: count }, (_, n) => `part ${n + 1} of ${count}`));
+    const byName = (a: string[], b: string[]) => String(a[0]).localeCompare(String(b[0]));
+    expect(parts.flatMap(({ bags }) => bags).sort(byName)).toEqual(Object.entries(DRAWINGS).sort(byName));
+  });
 });
 
 describe("onceProblems", () => {

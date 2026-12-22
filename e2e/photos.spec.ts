@@ -256,10 +256,9 @@ for (const { widths, parts } of [
   { widths: [390, 430], parts: 4 },
   { widths: [1280], parts: 2 },
 ]) {
-  for (const { name, bags, annotation } of bagParts(parts)) {
+  for (const { name, bags } of bagParts(parts)) {
     test(`every live bag keeps labels and dimensions eight pixels inside the drawing area at ${widths.join(", ")}px (${name})`, {
       tag: "@once",
-      annotation,
     }, async ({ page }) => {
       test.setTimeout(120_000);
       const models = exportedModels();
@@ -452,10 +451,9 @@ test("viewer drawings ignore page alignment nudges", { tag: "@light" }, async ({
   expect(await image.evaluate((el) => getComputedStyle(el).translate)).toBe("none");
 });
 
-for (const { name, bags, annotation } of bagParts(2)) {
+for (const { name, bags } of bagParts(2)) {
   test(`every live bag captions drawings by view without repeating its name (${name})`, {
     tag: "@once",
-    annotation,
   }, async ({ page }) => {
     for (const [slug] of bags) {
       await gotoReady(page, `/bags/${slug}`);
