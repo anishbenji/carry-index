@@ -2422,7 +2422,7 @@ describe("T10 the data validator's messages stay on the runner (Sol security re-
     const stdout = `3 models\n2 errors, 0 warnings -> report\nERROR status: '${address}' is not one of the allowed values\nERROR notes: '${address}' is too long\n`;
     const { status, output, temp } = runValidate(stdout, "", 1);
     expect(status).not.toBe(0);
-    expect(output).toContain("data validator: 2 error(s), exit status 1");
+    expect(output).toContain("data validator: 2 error(s), exit status 1, 0 warning(s);");
     expect(output).not.toContain(address);
     expect(output).not.toContain("is not one of");
     expect(temp).toContain(address);
@@ -2431,13 +2431,13 @@ describe("T10 the data validator's messages stay on the runner (Sol security re-
   test("a clean validation passes and says so", () => {
     const { status, output } = runValidate("3 models\n0 errors, 1 warnings -> report\n", "", 0);
     expect(status, output).toBe(0);
-    expect(output).toContain("data validator: 0 error(s), exit status 0");
+    expect(output).toContain("data validator: 0 error(s), exit status 0, 1 warning(s);");
   });
 
   test("a validator that fails without ERROR lines (a crash) still fails, printing nothing of it", () => {
     const { status, output } = runValidate("", `Traceback: ValueError: '${address}'\n`, 2);
     expect(status).not.toBe(0);
-    expect(output).toContain("data validator: 0 error(s), exit status 2");
+    expect(output).toContain("data validator: 0 error(s), exit status 2, unknown warning(s);");
     expect(output).not.toContain(address);
     expect(output).not.toContain("Traceback");
   });

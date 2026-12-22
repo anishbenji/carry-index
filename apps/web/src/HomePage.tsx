@@ -21,7 +21,9 @@ const drawings = import.meta.glob<string>("./landing-drawings/*.svg", {
 });
 
 // Keyed by version. An approval covers its scale and the caption the owner reviewed; null means no label is needed.
-const approvals: Readonly<Record<string, readonly [heightMm: number, caption: string | typeof versionName | null]>> = {
+export const approvals: Readonly<
+  Record<string, readonly [heightMm: number, caption: string | typeof versionName | null]>
+> = {
   "travel-pack-4-ultra-28l": [490, "Ultra"],
   "momentum-backpack": [480, null],
   "ct21-lite-ultra200x": [475, versionName],
@@ -34,7 +36,7 @@ const approvals: Readonly<Record<string, readonly [heightMm: number, caption: st
   "30l-ultra-dragonfly": [470, versionName],
 };
 
-function approvedDrawing(slug: string, build: PublicBuild) {
+export function approvedDrawing(slug: string, build: PublicBuild) {
   const approval = approvals[build.slug];
   const svg = drawings[`./landing-drawings/${slug}.svg`];
   if (!approval || !svg) return undefined;
