@@ -28,7 +28,6 @@ test("jumping to the filters on a 390 px phone keeps them in place once the char
   expect(chart, "the jump turns the chart's skipping off").toBe("visible");
   await expect(page).toHaveURL(/#packs$/);
   await page.locator("#map").scrollIntoViewIfNeeded();
-  // Drawing the bags replaces the chart's contents; a part read during the swap counts as hidden.
   await expect(page.locator(".chart [data-point]").first()).toBeAttached();
   await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
   expect(await laidOut(page, ".chart > g")).toBe(true);
@@ -81,11 +80,13 @@ const headingSettles = (page: Page, target: string) =>
     return `heading from ${top} to ${bottom} px`;
   });
 
+// Finds and reads the box in one step: a redraw of the weight chart between the two would leave a detached part.
 const laidOut = (page: Page, selector: string) =>
-  page
-    .locator(selector)
-    .last()
-    .evaluate((el) => el.firstElementChild?.checkVisibility({ contentVisibilityAuto: true }));
+  page.evaluate(
+    (css) =>
+      [...document.querySelectorAll(css)].at(-1)?.firstElementChild?.checkVisibility({ contentVisibilityAuto: true }),
+    selector,
+  );
 
 for (const { width, units, target, above } of [
   { width: 320, units: "metric", target: "#table", above: "#packs .card:not(:last-child)" },
