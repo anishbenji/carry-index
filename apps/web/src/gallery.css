@@ -126,7 +126,7 @@
     display: none;
   }
 }
-@media (width < 900px) {
+@media screen and (width < 900px) {
   /* The switch shows one pair at a time, so both share a grid cell. */
   .draw .dviews {
     grid-area: 1 / 1;
@@ -149,7 +149,7 @@
   }
 }
 @supports (--bag-photos: 1) {
-  @media (width < 900px) {
+  @media screen and (width < 900px) {
     .media .dh {
       line-height: 1.1;
     }
@@ -186,7 +186,7 @@
    text, where nothing changes); a browser that cannot divide lengths keeps the zoom above. Beside photos the photo
    column is the container (`.media .draw .dviews`). A panel without photos is its own container. Keep these small .solo rules
    on every bag page so a gallery without a drawing needs no separate stylesheet. */
-@media (width < 900px) {
+@media screen and (width < 900px) {
   .solo {
     container-type: inline-size;
   }
@@ -220,7 +220,7 @@
   }
 }
 @supports (--bag-photos: 1) {
-  @media (min-width: 900px) {
+  @media print, (min-width: 900px) {
     .media-col {
       border-right: 1px solid var(--l);
     }
@@ -281,7 +281,7 @@
     place-self: center;
     margin-block: 1rem;
   }
-  @media (width < 900px) {
+  @media screen and (width < 900px) {
     .media > .unscaled-panel {
       border-left: var(--photos, 1px solid var(--l));
     }
