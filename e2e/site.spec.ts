@@ -1211,7 +1211,7 @@ test("on a phone the chart draws its text at full size and scrolls sideways", { 
   page,
 }) => {
   await page.setViewportSize({ width: 375, height: 740 });
-  await page.goto(LISTING);
+  await page.goto("/pouches");
   await page.locator("#map").scrollIntoViewIfNeeded();
   const sizes = await page.locator("svg.chart text").evaluateAll((texts) =>
     texts
@@ -1451,7 +1451,7 @@ test("the header fits: section links that never scroll, in as few rows as the wi
 test("printed, the chart fits the page instead of keeping its screen minimum width", { tag: "@light" }, async ({
   page,
 }) => {
-  await page.goto(LISTING);
+  await page.goto("/pouches");
   await page.emulateMedia({ media: "print" });
   expect(await page.locator("svg.chart").evaluate((el) => getComputedStyle(el).minWidth)).toBe("0px");
   await page.emulateMedia({ media: "screen" });

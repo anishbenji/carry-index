@@ -1,7 +1,8 @@
 import { expect, test } from "@playwright/test";
+import { exportedListing } from "./drawing-catalogue.ts";
 import { gotoReady, listCount, watch } from "./ready.ts";
 
-const LISTS = ["/backpacks", "/slings"];
+const LISTS = ["/backpacks", "/backpacks/uhmwpe", "/slings"];
 
 for (const [path, width] of LISTS.flatMap((path) => [390, 1280].map((width) => [path, width] as const)))
   test(`every bag on ${path} is identifiable by touch and keyboard at ${width}`, async ({
@@ -189,7 +190,7 @@ for (const [path, width] of LISTS.flatMap((path) => [390, 1280].map((width) => [
     }
   });
 }
-for (const path of LISTS) {
+for (const path of ["/backpacks", "/slings"])
   test(`a fabric filter leaves every bag on ${path} marked in that fabric's colour`, async ({ page }) => {
     await gotoReady(page, `${path}?fabric=x-pac#map`);
     const plot = page.locator("#vplot");
@@ -217,6 +218,17 @@ for (const path of LISTS) {
     expect(bags).toBeGreaterThan(0);
     expect(wrong).toEqual([]);
   });
+
+test("on a list of one fabric the chart names each version it gives a weight for", async ({ page }) => {
+  const model = exportedListing().find((m) => new Set(m.builds.map((b) => b.weightGrams)).size > 1);
+  if (!model) throw new Error("no UHMWPE bag has versions of different weights");
+  await gotoReady(page, "/backpacks/uhmwpe#map");
+  await page.locator("#vplot select").selectOption({ label: `${model.brand} ${model.name}` });
+  const output = page.locator("#vplot output");
+  for (const build of model.builds) await expect(output).toContainText(`${build.shortName} ${build.weightGrams} g`);
+});
+
+for (const path of LISTS) {
   test(`without scripts the picture and its key on ${path} share their colours in each theme`, async ({
     browser,
     baseURL,
