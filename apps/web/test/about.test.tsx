@@ -48,7 +48,7 @@ describe("about page", () => {
         text: clean(a.textContent),
       }));
       expect(links).toEqual([
-        { href: "/backpacks/uhmwpe#table", text: "the comparisons" },
+        { href: "/backpacks/compare", text: "the comparisons" },
         { href: "/fabrics", text: "the fabric guide" },
         { href: `mailto:${CONTACT}`, text: CONTACT },
       ]);

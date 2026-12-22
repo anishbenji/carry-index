@@ -13,6 +13,7 @@ import { chartReferenceLabelFindings } from "../../../packages/checks/src/chart-
 import { inCi } from "../../../packages/checks/src/ci-log.ts";
 import type { CardNode } from "../../../packages/deploy/src/card-tree.ts";
 import { hasCopyProblem, hasProcessVoice, readerText } from "../../../packages/deploy/src/copy-voice.ts";
+import { FABRIC_PAGES } from "../../../packages/deploy/src/fabric-pages.ts";
 import { checkHeaders } from "../../../packages/deploy/src/headers.ts";
 import { listingGeometryCss, loadDrawings } from "../build/drawings.ts";
 import { CARDS_IN_HTML, laterPath } from "../build/later-cards.ts";
@@ -208,9 +209,9 @@ function shownFor(card: Element, version: string, selector: string) {
 const backpacksIn = ({ models }: PublicCatalogue): PublicModel[] =>
   models.filter((model) => model.category === "backpack" && model.builds.length > 0);
 
-const uhmwpeIn = (catalogue: PublicCatalogue): PublicModel[] =>
+const fabricIn = (catalogue: PublicCatalogue, fabric: string): PublicModel[] =>
   backpacksIn(catalogue)
-    .map((model) => ({ ...model, builds: model.builds.filter((build) => build.fabric === "uhmwpe") }))
+    .map((model) => ({ ...model, builds: model.builds.filter((build) => build.fabric === fabric) }))
     .filter((model) => model.builds.length > 0);
 
 function checkChartLabels(models: PublicModel[], preset?: "compact") {
@@ -506,7 +507,7 @@ it("keeps full chart names on the published sling and UHMWPE listings", () => {
   const catalogue = realCatalogue();
   const slings = catalogue.models.filter((m) => ["sling", "crossbody"].includes(m.category) && m.builds.length > 0);
   const slingsOnly = catalogue.models.filter((m) => m.category === "sling" && m.builds.length > 0);
-  const uhmwpe = uhmwpeIn(catalogue);
+  const uhmwpe = fabricIn(catalogue, "uhmwpe");
   checkChartLabels(slings, "compact");
   checkChartLabels(slingsOnly);
   checkChartLabels(uhmwpe);
@@ -645,14 +646,15 @@ it.each([79, 0])("keeps 48 clustered names clear and connected with a weight ste
 });
 
 /**
- * Checks the head of the fabric lists' sheet: the source, the build switch, the band scales and the rules that read each
- * card's `data-geo`, which name no bag. Returns where the chart rules start.
+ * Checks the head of the short fabric lists' sheet: the source, the build switch, the band scales and the rules that
+ * read each card's `data-geo`, which name no bag. Returns where the chart rules start.
  */
 function expectFabricListHead(inlined: string, source: string, builds: number): number {
   const catalogue = realCatalogue();
   const sets = loadDrawings(repo, catalogue.models).sets;
   const scales = drawingScales(backpacksIn(catalogue), sets);
-  const geometry = listingGeometryCss(uhmwpeIn(catalogue), sets, scales, true);
+  const short = FABRIC_PAGES.map(({ id }) => fabricIn(catalogue, id)).filter((list) => list.length <= CARDS_IN_HTML);
+  const geometry = listingGeometryCss(short.flat(), sets, scales, true);
   expect(geometry).not.toContain("data-model");
   const head = `${source}\n${buildSwitchCss(builds)}${drawingScaleCss(scales)}${geometry}`;
   expect(inlined.startsWith(head)).toBe(true);
@@ -1467,7 +1469,16 @@ describe("staticSite", () => {
       const fallback = BACKPACK_FALLBACK_FILE.exec(file);
       expect(snippet(html), file).toBe(
         // A long list's compare page holds its sortable table, and each numbered page is a list of its own.
-        ["backpacks.html", "backpacks/uhmwpe.html", "slings.html", "pouches.html"].includes(file) ||
+        [
+          "backpacks.html",
+          "backpacks/uhmwpe.html",
+          "backpacks/nylon.html",
+          "backpacks/x-pac.html",
+          "backpacks/canvas.html",
+          "backpacks/ecopak.html",
+          "slings.html",
+          "pouches.html",
+        ].includes(file) ||
           fallback?.[2] === "compare" ||
           (fallback !== null && numbered(fallback[1] ?? ""))
           ? listing
