@@ -132,7 +132,6 @@ export function initDirectory(doc: Document): void {
       },
       { rootMargin: "500px" },
     ).observe(plot);
-  const chartMarks = backpacks ? [...doc.querySelectorAll<SVGElement>(".chart [data-m]")] : [];
   const later = LARGE ? laterCards(doc) : undefined;
   const mountFit = backpacks && cardFit(doc);
   const rowOf = (el: HTMLElement) => {
@@ -296,7 +295,7 @@ export function initDirectory(doc: Document): void {
       plot.match = [rows, chosen, label, makers];
       plot.refresh?.();
     }
-    for (const mark of chartMarks) {
+    for (const mark of doc.querySelectorAll<SVGElement>(".chart [data-m]")) {
       // A dot needs one matching version. A bar needs one at each end, with endpoints separated by |.
       const groups = mark.dataset.v?.split("|");
       const dim = groups
