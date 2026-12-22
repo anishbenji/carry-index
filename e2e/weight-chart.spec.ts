@@ -225,7 +225,8 @@ test("on a list of one fabric the chart names each version it gives a weight for
   await gotoReady(page, "/backpacks/uhmwpe#map");
   await page.locator("#vplot select").selectOption({ label: `${model.brand} ${model.name}` });
   const output = page.locator("#vplot output");
-  for (const build of model.builds) await expect(output).toContainText(`${build.shortName} ${build.weightGrams} g`);
+  for (const build of model.builds)
+    await expect(output).toContainText(`${build.shortName ?? build.name} ${build.weightGrams} g`);
 });
 
 for (const path of LISTS) {
