@@ -4,6 +4,10 @@ import { exportedDrawingSets } from "./drawing-catalogue.ts";
 import { measureDrawingLoads, slowDrawingConnection, trackDrawingRequests } from "./drawing-scroll.ts";
 import { gotoReady } from "./ready.ts";
 
+// The scroll waits a fixed number of frames per step and arrival times are worked out from steps, not the wall clock, so
+// waiting for a 60 Hz screen only adds time.
+test.use({ launchOptions: { args: ["--disable-frame-rate-limit", "--disable-gpu-vsync"] } });
+
 const sets = exportedDrawingSets();
 // Measured full-scroll drawing payload plus 5%; update only with a fresh comparison.
 const DRAWING_BYTE_CEILING = { decoded: 3_415_822, transferred: 931_267 };
