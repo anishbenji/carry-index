@@ -142,7 +142,7 @@ h2.display {
 }
 
 /* One-column bag pages switch between drawing pairs; listing.css keeps all pairs visible in its grid or strip. */
-@media (width < 900px) {
+@media screen and (width < 900px) {
   .draw:has(.vsw input:checked) .v-fs {
     display: none;
   }
@@ -177,7 +177,7 @@ h2.display {
   /* The ¾ alone is much shorter than the other rows, so the pair not shown keeps its room and the panel its height.
      Without :has() no switch shows, and every row is shown (card.css). */
   @supports selector(:has(*)) {
-    @media (width < 900px) {
+    @media screen and (width < 900px) {
       .draw.wide-bag .v-bi,
       .draw.wide-bag:has(.vsw input:checked) .v-fs {
         display: flex;
@@ -189,7 +189,7 @@ h2.display {
     }
   }
   /* The phone zooms of gallery.css, held to these rows' need: the front, the side and back, and the ¾. */
-  @media (width < 900px) {
+  @media screen and (width < 900px) {
     .draw.wide-bag .dviews {
       zoom: min(1.04, 100cqw / max(284px + 2.75rem, 256px + 4.5rem, 288px + 2.5rem));
     }
@@ -213,7 +213,7 @@ h2.display {
     }
   }
 }
-@media (min-width: 900px) {
+@media print, (min-width: 900px) {
   .draw .v-bi {
     border-top: 1px solid var(--l);
   }
@@ -251,6 +251,19 @@ h2.display {
   }
   .unscaled-panel > figure:last-child .vw {
     margin: 1rem auto;
+  }
+}
+
+@media print {
+  /* Chromium prints a grid's next row over one that a page break has pushed down. */
+  .draw,
+  .unscaled-panel > figure {
+    display: block;
+  }
+  .vw,
+  .unscaled-panel > figure + figure,
+  .media > .unscaled-panel {
+    break-inside: avoid;
   }
 }
 

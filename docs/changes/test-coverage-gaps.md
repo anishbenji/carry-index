@@ -1,3 +1,3 @@
 ### Fixed
 
-- Printing a bag page that has photos shows all the photos of the chosen version, where the paper used to cut the row off after the first drawings.
+- Printing a bag page now shows all its drawings, and all the photos of the chosen version, three to a row.

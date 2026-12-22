@@ -43,6 +43,10 @@ export function photoClass(trim: Trim): string {
   return out.join(" ");
 }
 
+/** Paper takes the wide screen's gallery (gallery.css), three photos to a row, with none split by a page. */
+const PHOTO_PRINT_CSS =
+  "@media print{.media li{break-inside:avoid}.media ul{grid-template-columns:repeat(3,1fr);background:none}.media-col{border:0}.morep{display:none}}";
+
 /** Gallery rules for photo crops, version panes and additional interiors. */
 export function photoRules(models: readonly PublicModel[], switchSize = 1): string {
   const multiple = models.some((model) => model.drawings.filter((d) => d.view === "open").length > 1);
@@ -50,8 +54,7 @@ export function photoRules(models: readonly PublicModel[], switchSize = 1): stri
     return multiple
       ? ".unscaled-panel>figure+figure .vw{margin:1rem auto}.unscaled-panel>figure+figure{break-inside:avoid}"
       : "";
-  // Print cannot scroll the phone strip to reveal the rest of the gallery.
-  return `${PHOTO_DIGIT_CSS}${photoPaneRules(models, switchSize)}@media print{.media{display:block;overflow:visible}.media>.unscaled-panel{break-inside:avoid}}`;
+  return PHOTO_DIGIT_CSS + photoPaneRules(models, switchSize) + PHOTO_PRINT_CSS;
 }
 
 /**
@@ -148,10 +151,10 @@ function photoPaneRules(models: readonly PublicModel[], switchSize: number): str
   }
   if (galleries.some((g) => g.more)) {
     out += variableOverflow
-      ? `@media(min-width:900px){${indices
+      ? `@media screen and (min-width:900px){${indices
           .map((n) => `${chosen(n)} .media-col:not(:has(.morep input:checked)) [data-o~="${n}"]`)
           .join(",")}{display:none}}`
-      : "@media(min-width:900px){.media-col:not(:has(.morep input:checked)) [data-o]{display:none}}";
+      : "@media screen and (min-width:900px){.media-col:not(:has(.morep input:checked)) [data-o]{display:none}}";
   }
   return `@supports selector(:has(*)){${out}}`;
 }

@@ -71,7 +71,7 @@ it("spaces multiple interiors and expands the photo strip for print", () => {
   );
   for (const views of [drawings, []])
     expect(photoRules([{ ...base, drawings: views, photos: [PHOTO] }])).toContain(
-      "@media print{.media{display:block;overflow:visible}.media>.unscaled-panel{break-inside:avoid}}",
+      "@media print{.media li{break-inside:avoid}.media ul{grid-template-columns:repeat(3,1fr);background:none}.media-col{border:0}.morep{display:none}}",
     );
 });
 
