@@ -807,6 +807,9 @@ describe("the airline summary's address on <main>", () => {
     ]);
   });
 
+  const siteMap = (length: number, folder = "bags") =>
+    Array.from({ length }, (_, i) => `<url><loc>https://example.com/${folder}/b${i}</loc></url>`).join("");
+
   it.each([
     [0, 3000],
     [75, 3000],
@@ -814,8 +817,13 @@ describe("the airline summary's address on <main>", () => {
     [250, 10_000],
     [300, 10_000],
   ])("may be 40 B for each of %i bags, from 3,000 to 10,000 B: %i B", (bags, limit) => {
-    const pages = Object.fromEntries(Array.from({ length: bags }, (_, i) => [`bags/b${i}.html`, "x"]));
-    expect(airlineSummaryLimit(join(site({ "index.html": "x", ...pages }), SITE))).toBe(limit);
+    expect(airlineSummaryLimit(join(site({ "sitemap.xml": siteMap(bags) }), SITE))).toBe(limit);
+  });
+
+  it("counts a bag once, and neither another page nor a stray file", () => {
+    const map = siteMap(80).repeat(2) + siteMap(9, "fabrics");
+    const stray = Object.fromEntries(Array.from({ length: 9 }, (_, i) => [`bags/stray${i}.html`, "x"]));
+    expect(airlineSummaryLimit(join(site({ "sitemap.xml": map, ...stray }), SITE))).toBe(3200);
   });
 
   it("lets a site with more bags have a larger file", () => {
@@ -823,8 +831,8 @@ describe("the airline summary's address on <main>", () => {
     const sha = createHash("sha256").update(text).digest();
     const file = `assets/summary-${sha.toString("hex")}.json`;
     const problems = (bags: number) => {
-      const pages = Object.fromEntries(Array.from({ length: bags }, (_, i) => [`bags/b${i}.html`, "x"]));
-      return measure(main(file, `sha256-${sha.toString("base64")}`), { [file]: text, ...pages }).problems;
+      const files = { [file]: text, "sitemap.xml": siteMap(bags) };
+      return measure(main(file, `sha256-${sha.toString("base64")}`), files).problems;
     };
     expect(problems(80)).toEqual([`/${file} exceeds 3200 B`]);
     expect(problems(100)).toEqual([]);

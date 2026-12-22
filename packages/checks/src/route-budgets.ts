@@ -257,13 +257,14 @@ const AIRLINE_SUMMARY =
   /<main data-summary="\/(assets\/summary-([0-9a-f]{64})\.json)" data-sri="sha256-([A-Za-z0-9+/]{43}=)">/;
 const AIRLINE_SUMMARY_TYPES: readonly string[] = ["bag", "backpacks"];
 /**
- * The most the summary may be in each encoding, in bytes: 40 for each bag page in the built site, never under 3,000 or
- * over 10,000. It holds a few counts for every bag, so it grows with the catalogue (owner, 22 Dec 2026).
+ * The most the summary may be in each encoding, in bytes: 40 for each bag, never under 3,000 or over 10,000. It holds a
+ * few counts for every bag, so it grows with the catalogue (owner, 22 Dec 2026). The site map lists the catalogue's bags,
+ * so a stray page in the build adds nothing.
  */
 export function airlineSummaryLimit(siteDir: string): number {
-  const folder = join(siteDir, "bags");
-  const bags = existsSync(folder) ? readdirSync(folder).filter((name) => name.endsWith(".html")).length : 0;
-  return Math.min(10_000, Math.max(3000, 40 * bags));
+  const map = join(siteDir, "sitemap.xml");
+  const bags = existsSync(map) ? readFileSync(map, "utf8").matchAll(/<loc>[^<]*(\/bags\/[a-z0-9-]+)<\/loc>/g) : [];
+  return Math.min(10_000, Math.max(3000, 40 * new Set(Array.from(bags, ([, bag]) => bag)).size));
 }
 
 /**

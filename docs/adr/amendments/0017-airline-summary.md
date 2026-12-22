@@ -17,7 +17,7 @@ import of it, and any other `.json` address are counted as before. No other limi
 
 ## The file's own limit
 
-40 bytes for each bag page in the built site, never under 3,000 bytes or over 10,000 (owner, 22 December 2026). The
+40 bytes for each bag in the site map, never under 3,000 bytes or over 10,000 (owner, 22 December 2026). The
 limit was a flat 3,000 bytes. The file holds a few counts for every bag, so it grows with the catalogue: it was 2,943
 bytes at 78 bags. A flat 10,000 bytes would let the file triple in size with no new bag. Past 250 bags the file
 has to get smaller for each bag.
