@@ -7,8 +7,8 @@ import { afterEach, describe, expect, it } from "vitest";
 import { parseRouteBudgets, ROUTE_BUDGETS_FILE } from "../../deploy/src/route-budgets.ts";
 import { BROTLI_EDGE_MARGIN_BYTES } from "../src/edge.ts";
 import {
-  AIRLINE_SUMMARY_LIMIT,
   adr0017Problems,
+  airlineSummaryLimit,
   compressed,
   evaluateRouteBudgets,
   forecastLine,
@@ -800,11 +800,42 @@ describe("the airline summary's address on <main>", () => {
     const sha = createHash("sha256").update(large).digest();
     const largeFile = `assets/summary-${sha.toString("hex")}.json`;
     expect(measure(main(largeFile, `sha256-${sha.toString("base64")}`), { [largeFile]: large }).problems).toEqual([
-      `/${largeFile} exceeds ${AIRLINE_SUMMARY_LIMIT} B`,
+      `/${largeFile} exceeds 3000 B`,
     ]);
     expect(measure(main(), { [file]: text, "assets/summary-other.json": text }).problems).toEqual([
       "the built site has 2 airline summaries, not one",
     ]);
+  });
+
+  const siteMap = (length: number, folder = "bags") =>
+    Array.from({ length }, (_, i) => `<url><loc>https://example.com/${folder}/b${i}</loc></url>`).join("");
+
+  it.each([
+    [0, 3000],
+    [75, 3000],
+    [76, 3040],
+    [250, 10_000],
+    [300, 10_000],
+  ])("may be 40 B for each of %i bags, from 3,000 to 10,000 B: %i B", (bags, limit) => {
+    expect(airlineSummaryLimit(join(site({ "sitemap.xml": siteMap(bags) }), SITE))).toBe(limit);
+  });
+
+  it("counts a bag once, and neither another page nor a stray file", () => {
+    const map = siteMap(80).repeat(2) + siteMap(9, "fabrics");
+    const stray = Object.fromEntries(Array.from({ length: 9 }, (_, i) => [`bags/stray${i}.html`, "x"]));
+    expect(airlineSummaryLimit(join(site({ "sitemap.xml": map, ...stray }), SITE))).toBe(3200);
+  });
+
+  it("lets a site with more bags have a larger file", () => {
+    const text = Array.from({ length: 380 }, (_, i) => Math.sin(i)).join();
+    const sha = createHash("sha256").update(text).digest();
+    const file = `assets/summary-${sha.toString("hex")}.json`;
+    const problems = (bags: number) => {
+      const files = { [file]: text, "sitemap.xml": siteMap(bags) };
+      return measure(main(file, `sha256-${sha.toString("base64")}`), files).problems;
+    };
+    expect(problems(80)).toEqual([`/${file} exceeds 3200 B`]);
+    expect(problems(100)).toEqual([]);
   });
 
   it("fails when the file is missing, or is not the one its name and digest say", () => {
