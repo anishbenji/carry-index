@@ -235,7 +235,7 @@ variants:
     luggage_pass_through: null
 - id: aer-street-sling-ultra-400x
   name: Street Sling Ultra
-  short_name: Ultra400X
+  short_name: Ultra
   page: aer-street-sling-ultra
   fabric:
     shell:

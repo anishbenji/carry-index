@@ -251,7 +251,7 @@ variants:
     luggage_pass_through: null
 - id: aer-day-sling-4-ultra-400x
   name: Day Sling 4 Ultra
-  short_name: Ultra400X
+  short_name: Ultra
   page: aer-day-sling-4-ultra
   fabric:
     shell:

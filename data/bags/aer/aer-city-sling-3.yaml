@@ -239,7 +239,7 @@ variants:
     luggage_pass_through: null
 - id: aer-city-sling-3-ultra-400x
   name: City Sling 3 Ultra
-  short_name: Ultra400X
+  short_name: Ultra
   page: aer-city-sling-3-ultra
   fabric:
     shell:
