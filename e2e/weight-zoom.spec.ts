@@ -733,6 +733,18 @@ test("up to five bags stay highlighted and listed in either unit, through filter
   await expect(svg.locator(".hot")).toHaveCount(0);
 });
 
+test("the hint under Find a bag shows in full on a 320 px phone", { tag: "@once" }, async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  // The device's own font stands in when Archivo is late, and can be wider.
+  await page.route("**/*.woff2", (route) => route.abort());
+  for (const list of LISTS) {
+    await openChart(page, `${list}#map`);
+    const hint = page.locator("#vplot output");
+    await expect(hint).toHaveText(/nearby bags\.$/);
+    expect(await hint.evaluate((el) => el.scrollHeight - el.clientHeight), list).toBe(0);
+  }
+});
+
 for (const list of LISTS)
   test(`the line of buttons keeps its height on ${list} as it arrives and as Compare turns to Remove`, {
     tag: "@once",

@@ -5,9 +5,16 @@
     sans-serif;
   overflow-wrap: anywhere;
   margin-top: 1rem;
+  --details: 3em;
+}
+/* The hint takes a third line on the narrowest phones. */
+@media (max-width: 22em) {
+  #vplot {
+    --details: 4.5em;
+  }
 }
 #vplot .plot-controls {
-  min-height: calc(7.5em + 14px);
+  min-height: calc(4.5em + 14px + var(--details));
 }
 /* Clear filters can appear after the chart has loaded: its line is held open, so nothing below it moves. */
 #vplot .plot-controls button {
@@ -128,7 +135,7 @@
 }
 #vplot output {
   display: block;
-  height: 3em;
+  height: var(--details);
   overflow: auto;
 }
 #vplot svg.active [data-point]:not(.hot) {
@@ -175,7 +182,7 @@
 }
 @media (max-width: 760px) {
   #vplot:has(.pinned:not(.away)) select {
-    margin-bottom: calc(3em + 5px);
+    margin-bottom: calc(var(--details) + 5px);
   }
   #vplot output.pinned:not(.away) {
     height: auto;

@@ -6,3 +6,7 @@
   named as you zoom in.
 - "Zoom to these" fits the bags you have filtered to, or the ones you are comparing.
 - "Compare" holds up to five bags on the chart, with their fabrics and weights listed below the picker.
+
+### Fixed
+
+- On the narrowest phones the hint under "Find a bag" shows in full.

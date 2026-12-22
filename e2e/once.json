@@ -2689,6 +2689,13 @@
   },
   {
     "file": "weight-zoom.spec.ts",
+    "title": "the hint under Find a bag shows in full on a 320 px phone",
+    "tag": "once",
+    "reason": "The test sets its own width; dark changes colour only.",
+    "proof": "Expected: hold two lines open for the hint at 320 px -> fails desktop-light where the device's font is wider than Archivo."
+  },
+  {
+    "file": "weight-zoom.spec.ts",
     "title": "the line of buttons keeps its height on /backpacks as it arrives and as Compare turns to Remove",
     "tag": "once",
     "reason": "The test sets its own widths; dark changes colour only.",
