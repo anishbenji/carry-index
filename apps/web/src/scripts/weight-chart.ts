@@ -274,7 +274,7 @@ async function load(root: Plot) {
     lifted: MouseEvent | undefined,
     empty = 0;
   svg.onpointerup = (e) => {
-    lifted = e;
+    lifted = e.button ? undefined : e;
   };
   svg.onpointercancel = () => {
     lifted = undefined;

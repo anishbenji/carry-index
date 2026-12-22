@@ -61,6 +61,16 @@ it("picks the bag a click with no pointer names, after a tap on another", () => 
   expect(picked()).toBe("2");
 });
 
+it("picks the bag a click with no pointer names, without zooming, after a tap on empty space", async () => {
+  const empty = { clientX: 250, clientY: 800, bubbles: true };
+  svg.dispatchEvent(new PointerEvent("pointerup", empty));
+  svg.dispatchEvent(new MouseEvent("click", { ...empty, detail: 1 }));
+  expect(picked()).toBe("-1");
+  activate(1);
+  expect(picked()).toBe("1");
+  expect(document.querySelector("[id=vplot] > div:nth-child(2) > button")?.ariaDisabled).toBe("true");
+});
+
 it("picks the bag a click with no pointer names, after a drag", () => {
   (document.querySelector("[id=vplot] > div:nth-child(2) > button:nth-child(2)") as HTMLButtonElement).click();
   const at = (clientX: number) => ({ clientX, clientY: 500, bubbles: true, buttons: 1, pointerId: 1 });

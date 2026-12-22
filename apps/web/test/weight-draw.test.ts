@@ -1,7 +1,7 @@
 import type { WeightChart } from "@cj/schema";
 import { expect, it } from "vitest";
 import type { Shape } from "../src/weight/draw.ts";
-import { draw, records } from "../src/weight/draw.ts";
+import { draw, extent, records, SCALES } from "../src/weight/draw.ts";
 
 /** Forty bags of 15 to 36 L at 20 to 90 g/L, and one of 70 L. */
 const models: WeightChart["models"] = [
@@ -44,3 +44,31 @@ it.each([false, true])(
     }
   },
 );
+
+it("keeps every guide two slings show when zoomed to them on a chart 500 px wide", async () => {
+  // Litres and grams of the slings in view, and of the ones that set the whole chart's reach.
+  const slings: [number, number][] = [
+    [4.5, 550],
+    [13.5, 590],
+    [0.8, 136],
+    [12, 816],
+    [2, 372],
+    [6, 460],
+    [9, 500],
+  ];
+  const bags = records(
+    slings.map(([litres, grams], i): WeightChart["models"][number] => [
+      `sling-${i}`,
+      `Sling ${i}`,
+      `Sling ${i}`,
+      0,
+      [[litres, grams, 0, "1 lb"]],
+    ]),
+  );
+  const { dx, dy, x0, low } = extent(bags, SCALES.slings);
+  const kx = 0.55 / (9 / dx);
+  const view = { kx, ky: 8, x: (9 - x0) / dx - 0.5 / kx, y: 1 - (570 - low) / dy - 1 / 16 };
+  const { shapes } = await draw(bags, 500, 1000, null, true, false, async () => {}, [], SCALES.slings, view);
+  const labels = all(shapes).flatMap(([, , text]) => (typeof text === "string" && text.endsWith("L/lb") ? [text] : []));
+  expect(labels).toEqual(["2 L/lb", "3 L/lb", "4 L/lb", "5 L/lb", "7 L/lb", "10 L/lb", "15 L/lb"]);
+});
