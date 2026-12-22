@@ -282,7 +282,7 @@ variants:
     basis: page
     method: Maker product page, price read
     fields: [price]
-    note: Read on Db's US store page for the Black Out colourway of the same Hugger Backpack 30L.
+    note: Read on Db's US store page for the Black Out colourway of the same Hugger Backpack 30L; the Oatmilk page now returns 404. Price assumed the same across colourways.
   - date: '2026-11-13'
     source: db-hugger-backpack-30l-oatmilk
     basis: page
