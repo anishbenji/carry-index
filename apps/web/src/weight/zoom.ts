@@ -29,9 +29,7 @@ export function zoomable(
   const on = () => view.kx * view.ky > 1;
 
   const look = (kx: number, ky: number, left: number, top: number) => {
-    const x = clamp(left, 0, 1 - 1 / kx),
-      y = clamp(top, 0, 1 - 1 / ky);
-    Object.assign(view, { kx, ky, x, y });
+    Object.assign(view, { kx, ky, x: clamp(left, 0, 1 - 1 / kx), y: clamp(top, 0, 1 - 1 / ky) });
     void draw(true);
     // After `draw` has read the chart's size, so the browser restyles once for both.
     sync();
@@ -44,7 +42,8 @@ export function zoomable(
   };
   /** A place on the screen, inside the margins `draw` leaves for the axes. */
   const point = ({ clientX: x, clientY: y }: Spot): Point => {
-    const r = svg.getBoundingClientRect();
+    // Not the chart's own box, which a pinch stretches.
+    const r = (svg.parentNode as HTMLElement).getBoundingClientRect();
     return [(x - r.x - 43) / (r.width - 60), (y - r.y - 25) / (r.height - 60)];
   };
   /** Zooms about the middle of the part on screen, as the chart is taller than most windows. */
@@ -139,25 +138,27 @@ export function zoomable(
     const from = grip(start);
     // Too late to stop once the first finger is scrolling the page.
     if (!from || !start.cancelable) return;
-    let to = from;
     dragged = true;
-    const { x, y } = svg.getBoundingClientRect();
-    svg.style.transformOrigin = `${from.clientX - x}px ${from.clientY - y}px`;
-    // Stretches the drawing until a finger lifts. Nothing redraws it meanwhile, as that would remove the marks under the
-    // fingers, and the rest of their events with them.
+    const was = { ...view },
+      at = point(from),
+      { style } = svg;
+    // Stretches the drawing to the view until a finger lifts. Nothing redraws it meanwhile, as that would remove the
+    // marks under the fingers, and the rest of their events with them.
     const follow = (e: TouchEvent) => {
       const now = grip(e);
       e.preventDefault();
       if (now) {
-        to = now;
-        svg.style.translate = `${to.clientX - from.clientX}px ${to.clientY - from.clientY}px`;
-        svg.style.scale = String(to.gap / from.gap);
+        Object.assign(view, was);
+        move(now.gap / from.gap, at, point(now));
+        style.scale = `${view.kx / was.kx} ${view.ky / was.ky}`;
+        style.translate = `${(was.x - view.x) * view.kx * (svg.clientWidth - 60)}px ${(was.y - view.y) * view.ky * (svg.clientHeight - 60)}px`;
       } else {
         for (const type of TOUCHES) svg.removeEventListener(type, follow);
-        svg.style.scale = svg.style.translate = "";
-        move(to.gap / from.gap, point(from), point(to));
+        style.scale = style.translate = "";
+        void draw(true);
       }
     };
+    style.scale = "1";
     follow(start);
     for (const type of TOUCHES) svg.addEventListener(type, follow);
   };

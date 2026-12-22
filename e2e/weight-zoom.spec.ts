@@ -64,6 +64,17 @@ async function fingers(page: Page) {
   return (type: "touchStart" | "touchMove" | "touchEnd" | "touchCancel", ...points: Place[]) =>
     cdp.send("Input.dispatchTouchEvent", { type, touchPoints: points.map(([x, y], id) => ({ x, y, id })) });
 }
+type Pair = readonly [Place, Place];
+/** Lands two fingers one after the other and moves both, leaving them down. */
+async function glide(touch: Awaited<ReturnType<typeof fingers>>, from: Pair, to: Pair) {
+  await touch("touchStart", from[0]);
+  await touch("touchStart", ...from);
+  const along = (i: 0 | 1, part: number): Place => [
+    from[i][0] + (to[i][0] - from[i][0]) * part,
+    from[i][1] + (to[i][1] - from[i][1]) * part,
+  ];
+  for (let step = 1; step <= 8; step++) await touch("touchMove", along(0, step / 8), along(1, step / 8));
+}
 
 test("buttons, keys, Ctrl or Cmd with the wheel and a double click zoom, and Reset or 0 shows the whole chart", {
   tag: "@once",
@@ -384,20 +395,15 @@ test("on a phone a pinch counts only fingers on the chart, picks no bag, and end
         }
       throw Error("no two places");
     }, kind);
-  /** Lands the fingers one after the other and moves each 40 px away from the other. */
+  /** Moves each finger 40 px away from the other. */
   const spread = async (a: Place, b: Place) => {
-    await touch("touchStart", a);
-    await touch("touchStart", a, b);
     const gap = Math.hypot(b[0] - a[0], b[1] - a[1]);
-    const [x, y] = [(b[0] - a[0]) / gap, (b[1] - a[1]) / gap];
-    let ends: [Place, Place] = [a, b];
-    for (let i = 5; i <= 40; i += 5) {
-      ends = [
-        [a[0] - x * i, a[1] - y * i],
-        [b[0] + x * i, b[1] + y * i],
-      ];
-      await touch("touchMove", ...ends);
-    }
+    const [x, y] = [(40 * (b[0] - a[0])) / gap, (40 * (b[1] - a[1])) / gap];
+    const ends: Pair = [
+      [a[0] - x, a[1] - y],
+      [b[0] + x, b[1] + y],
+    ];
+    await glide(touch, [a, b], ends);
     return ends;
   };
 
@@ -415,7 +421,8 @@ test("on a phone a pinch counts only fingers on the chart, picks no bag, and end
     await test.step(`fingers that start on ${kind} and a mark, lifted one by one`, async () => {
       const marks = await svg.locator("[data-point]").elementHandles();
       const [end] = await spread(...(await pair(kind)));
-      expect(Number(await stretch())).toBeGreaterThan(1.4);
+      expect(Number.parseFloat(await stretch())).toBeGreaterThan(1.4);
+      await expect(svg).toHaveAttribute("aria-busy", "true");
       // A phone stops sending a finger's moves once what it started on has gone.
       for (const mark of marks) expect(await mark.evaluate((n) => n.isConnected)).toBe(true);
       await touch("touchMove", end);
@@ -460,6 +467,110 @@ test("on a phone a pinch counts only fingers on the chart, picks no bag, and end
     send("touchend");
   });
   await zoomedIn(svg, whole);
+});
+
+test("on a phone a pinch stops at the chart's limits, and nothing jumps when the fingers lift", {
+  tag: "@phone-light",
+}, async ({ page }) => {
+  const { plot, svg, pick } = await openChart(page);
+  await svg.evaluate((el) => scrollTo(0, scrollY + el.getBoundingClientRect().top - 100));
+  const touch = await fingers(page);
+  const whole = await axes(svg);
+  const box = await svg.boundingBox();
+  /** The middle of each mark by its bag, for those on the plot. */
+  const marks = () =>
+    svg.evaluate((el) => {
+      const r = el.parentElement?.getBoundingClientRect() ?? new DOMRect();
+      return Object.fromEntries(
+        [...el.querySelectorAll<SVGElement>("[data-point]")].flatMap((g): [string, Place][] => {
+          const b = g.querySelector(".build-dot")?.getBoundingClientRect() ?? new DOMRect();
+          const [x, y] = [b.x + b.width / 2, b.y + b.height / 2];
+          const inside = x > r.x + 43 && x < r.right - 17 && y > r.y + 25 && y < r.bottom - 35;
+          return inside ? [[g.dataset.point ?? "", [x, y]]] : [];
+        }),
+      );
+    });
+  /** Lifts the fingers and says how far that moved most marks: a few at one volume stand apart by their size. */
+  const jump = async () => {
+    const before = await marks();
+    await touch("touchEnd");
+    await axes(svg);
+    const after = await marks();
+    const moved = Object.entries(before).flatMap(([id, [x, y]]) => {
+      const now = after[id];
+      return now ? [Math.hypot(now[0] - x, now[1] - y)] : [];
+    });
+    return moved.sort((a, b) => a - b)[Math.floor(moved.length / 2)] ?? Infinity;
+  };
+
+  await test.step("pinched in, and moved, at the whole chart", async () => {
+    for (const to of [
+      [
+        [170, 390],
+        [210, 390],
+      ],
+      [
+        [110, 540],
+        [270, 540],
+      ],
+    ] satisfies Pair[]) {
+      await glide(
+        touch,
+        [
+          [110, 390],
+          [270, 390],
+        ],
+        to,
+      );
+      expect(await svg.boundingBox()).toEqual(box);
+      expect(await jump()).toBeLessThan(1);
+      expect(await axes(svg)).toEqual(whole);
+    }
+  });
+
+  await test.step("moved past the left edge", async () => {
+    for (let i = 0; i < 2; i++) await plot.getByRole("button", { name: "Zoom in" }).tap();
+    const zoomed = await axes(svg);
+    for (let i = 0; i < 2; i++) {
+      await glide(
+        touch,
+        [
+          [80, 390],
+          [160, 390],
+        ],
+        [
+          [220, 390],
+          [300, 390],
+        ],
+      );
+      expect(await jump()).toBeLessThan(1);
+    }
+    const edge = Math.min(...(await axes(svg)).litres);
+    expect(edge).toBeLessThan(Math.min(...zoomed.litres));
+    expect(edge).toBeLessThanOrEqual(Math.min(...whole.litres));
+  });
+
+  await test.step("pinched out past the closest zoom", async () => {
+    await pick.selectOption({ index: 5 });
+    await plot.getByRole("button", { name: "Zoom to these" }).tap();
+    await axes(svg);
+    const at = await svg.locator(".hot .build-dot").first().boundingBox();
+    if (!at) throw Error("no mark");
+    const [x, y] = [at.x + at.width / 2, at.y + at.height / 2];
+    await glide(
+      touch,
+      [
+        [x - 25, y],
+        [x + 25, y],
+      ],
+      [
+        [x - 120, y],
+        [x + 120, y],
+      ],
+    );
+    expect(await jump()).toBeLessThan(1);
+    await expect(plot.getByRole("button", { name: "Zoom in" })).toHaveAttribute("aria-disabled", "true");
+  });
 });
 
 test("on a phone the chosen bag's details cover neither the axis nor the focused control beside five compared bags", {

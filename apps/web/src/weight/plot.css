@@ -102,6 +102,8 @@
 /* One finger always scrolls the page, zoomed or not. Two move and pinch the chart. */
 #vplot .plot-zoom ~ .chart-wrap svg {
   touch-action: pan-x pan-y;
+  /* The plot's corner, inside the margins `draw` leaves for the axes. */
+  transform-origin: 43px 25px;
 }
 #vplot [data-point] {
   cursor: pointer;

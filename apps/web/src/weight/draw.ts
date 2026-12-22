@@ -352,7 +352,7 @@ export async function draw(
       ],
     ],
   ];
-  // Three figures: never coarser than the axis, so the two ends never read the same.
+  // Three figures tell the two ends apart at the closest zoom.
   const range = (...ends: number[]) => ends.map((n) => +n.toPrecision(3)).join(" to ");
   const seen = `Bags in view: ${screen.filter((s) => s.active).length}, ${range(x0, x0 + dx)} L, ${range(low / u, (low + dy) / u)} ${imperial ? "lb" : "g"}`;
   return { shapes, screen, packed, plot, unplaced, seen };

@@ -179,6 +179,8 @@ async function load(root: Plot) {
     if (w <= 60 || !h || matchMedia("print").matches) return;
     clearTimeout(timer);
     svg.ariaBusy = "true";
+    // A pinch stretches the drawing, and has it redrawn when it ends.
+    if (svg.style.scale) return;
     const dark =
       document.documentElement.dataset.theme === "dark" ||
       (document.documentElement.dataset.theme !== "light" && matchMedia("(prefers-color-scheme: dark)").matches);
@@ -199,8 +201,7 @@ async function load(root: Plot) {
       zoom.view,
       picks,
     );
-    // A pinch stretches the drawing, and has it redrawn when it ends.
-    if (n !== serial || svg.style.scale) return;
+    if (n !== serial) return;
     screen = result.screen;
     labels = result.packed;
     if (key && !moving) cache.set(key, labels);

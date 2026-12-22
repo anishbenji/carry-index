@@ -2612,6 +2612,13 @@
   },
   {
     "file": "weight-zoom.spec.ts",
+    "title": "on a phone a pinch stops at the chart's limits, and nothing jumps when the fingers lift",
+    "tag": "phone-light",
+    "reason": "Touch gestures; dark changes colour only.",
+    "proof": "Observed: stretch the drawing as far as the fingers go, whatever the limits -> fails phone-light."
+  },
+  {
+    "file": "weight-zoom.spec.ts",
     "title": "on a phone the chosen bag's details cover neither the axis nor the focused control beside five compared bags",
     "tag": "phone-light",
     "reason": "The details are pinned to the screen only on a phone; dark changes colour only.",
