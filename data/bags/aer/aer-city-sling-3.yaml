@@ -328,7 +328,7 @@ variants:
     luggage_pass_through: null
 features:
 - id: aer-city-sling-3-feature
-  text: You can reach the divided front pocket from either end.
+  text: You can open the front pocket from either end.
   scope: design
   status: approved
   sources:

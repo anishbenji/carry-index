@@ -45,7 +45,7 @@ model:
     used_for: []
   family: Flight
   pitch:
-    text: A work satchel with room for a small laptop and headphones.
+    text: A travel satchel with room for a small laptop and headphones.
     basis: ours
     decided: '2026-12-21'
     source: nomads-nation-alpaka-flight-satchel
