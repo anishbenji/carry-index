@@ -3,9 +3,9 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 import type { Listing, OnceEntry, SetupTag } from "../src/e2e-once.ts";
-import { onceProblems } from "../src/e2e-once.ts";
+import { onceProblems, partedBags } from "../src/e2e-once.ts";
 
 const ROOT = fileURLToPath(new URL("../../../", import.meta.url).href);
 const FOUR = ["desktop-light", "phone-light", "desktop-dark", "phone-dark"];
@@ -21,8 +21,22 @@ function list(config: string): Listing {
 }
 
 describe("the end-to-end suite", () => {
+  let main: Listing;
+  beforeAll(() => {
+    main = list(join(ROOT, "playwright.config.ts"));
+  }, 60_000);
+
+  it("gives every drawn bag to exactly one part of each test split by bag", async () => {
+    const parted = partedBags(main);
+    expect(parted.size).toBeGreaterThan(0);
+    // By path: the web app is not one of this package's TypeScript references.
+    const drawings: { DRAWINGS: Record<string, string> } = await import(join(ROOT, "apps/web/src/drawings.ts"));
+    const byName = (a: string, b: string) => a.localeCompare(b);
+    const drawn = Object.keys(drawings.DRAWINGS).sort(byName);
+    for (const [test, bags] of parted) expect(bags.sort(byName), test).toEqual(drawn);
+  });
+
   it("lists the synthetic specs only in the evidence suite", () => {
-    const main = list(join(ROOT, "playwright.config.ts"));
     expect(main.suites.map((suite) => suite.file)).not.toContainEqual(expect.stringMatching(/^evidence\//));
     const evidence = list(join(ROOT, "e2e/evidence/playwright.config.ts"));
     expect(evidence.suites.map((suite) => suite.file).sort((a, b) => a.localeCompare(b))).toEqual([
@@ -47,7 +61,7 @@ export default { ...open(config), testIgnore: ["**/evidence/**"], testDir: ${JSO
 `,
       );
       const approved = JSON.parse(readFileSync(join(ROOT, "e2e/once.json"), "utf8")) as OnceEntry[];
-      expect(onceProblems(list(unfiltered), list(join(ROOT, "playwright.config.ts")), approved)).toEqual([]);
+      expect(onceProblems(list(unfiltered), main, approved)).toEqual([]);
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }

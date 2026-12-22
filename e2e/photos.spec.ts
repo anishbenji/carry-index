@@ -2,8 +2,9 @@ import AxeBuilder from "@axe-core/playwright";
 import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import { bagLayout } from "../apps/web/src/drawing-scale.ts";
-import { BODY_BOXES, BODY_CENTRES, DRAWINGS } from "../apps/web/src/drawings.ts";
+import { BODY_BOXES, BODY_CENTRES } from "../apps/web/src/drawings.ts";
 import { curlyQuotes } from "../apps/web/src/markdown.ts";
+import { bagParts } from "./bag-parts.ts";
 import { approvedViews, exportedDrawingSets, exportedModels } from "./drawing-catalogue.ts";
 import { drawingPaint, paintedPixel } from "./drawing-paint.ts";
 import { PHOTO_PAGE, syntheticGallery } from "./photos-fixture.ts";
@@ -249,110 +250,119 @@ test("trimmed phone photos select their painted resolution at DPR 3", { tag: "@p
   }
 });
 
-// Each group starts at a width that opens the page; the widths after it only resize it. Separate tests share the
-// workers, so none nears its time limit as bags are added.
-for (const widths of [[320, 360, 380], [390, 430], [1280]]) {
-  test(`every live bag keeps labels and dimensions eight pixels inside the drawing area at ${widths.join(", ")}px`, {
-    tag: "@once",
-  }, async ({ page }) => {
-    test.setTimeout(120_000);
-    const models = exportedModels();
-    for (const [slug, code] of Object.entries(DRAWINGS)) {
-      const noSide = BODY_CENTRES[code]?.side === null;
-      const body = BODY_BOXES[code]?.back ?? BODY_BOXES[code]?.[noSide ? "front" : "side"];
-      if (!body) throw Error(`${slug}: no body box`);
-      const model = models.find((model) => model.slug === slug);
-      if (!model) throw Error(`${slug}: no catalogue record`);
-      const scaled = approvedViews(slug).length;
-      const unscaled = model.drawings.length - scaled;
-      const { wide } = bagLayout(exportedDrawingSets()[slug], true);
-      const second = wide ? 1 : 2;
-      for (const width of widths) {
-        await openAtWidth(page, `/bags/${slug}`, width);
-        const draw = page.locator("div.card .draw");
-        // A wide bag's back stands beside its side, and its second pair is the ¾ alone (D395).
-        const first = oneColumn(page) ? scaled - second : scaled;
-        const context = `${slug} ${width}`;
-        const scales: number[] = [];
-        const heights: number[] = [];
-        const rulers: number[] = [];
-        const captions: number[] = [];
-        for (const checked of oneColumn(page) ? [false, true] : [false]) {
-          if (oneColumn(page))
-            await page.getByRole("checkbox", { name: wide ? /^¾ view/ : /Back & ¾ views/ }).setChecked(checked);
-          const images = draw.locator(".dviews img:visible");
-          await expect(page.locator("div.card :is(.draw,.unscaled-panel) img:visible"), context).toHaveCount(
-            (checked ? second : first) + unscaled,
-          );
-          await images.evaluateAll((els) => Promise.all(els.map((el) => (el as HTMLImageElement).decode())));
-          await checkLabelClearance(draw, `${context} ${checked}`);
-          rulers.push(
-            ...(await draw
-              .locator(".dviews .dh:visible")
-              .evaluateAll((els) => els.map((el) => el.getBoundingClientRect().height))),
-          );
-          heights.push(await draw.evaluate((el) => el.getBoundingClientRect().height));
-          captions.push(
-            await draw.evaluate(
-              (el) => (el.querySelector(".fig-cap")?.getBoundingClientRect().top ?? 0) - el.getBoundingClientRect().top,
-            ),
-          );
-          scales.push(
-            ...(await images.evaluateAll((els) =>
-              els.map((img) => img.getBoundingClientRect().width / Number(img.getAttribute("width"))),
-            )),
-          );
-        }
-        if (wide && oneColumn(page)) await page.getByRole("checkbox", { name: /^¾ view/ }).setChecked(false);
-        const back = draw.locator(wide ? ".v-fs > .vw:has(.dh) ~ .vw:has(.dh)" : ".v-bi");
-        expect(await back.locator(".dim:visible").count(), context).toBe(2);
-        expect(rulers.length, context).toBeGreaterThanOrEqual(2);
-        expect(new Set(rulers).size, `${context}: every height line one length`).toBe(1);
-        const result = await back.evaluate((pair, base) => {
-          const images = [...pair.querySelectorAll("img")].map((img) => img.getBoundingClientRect());
-          const labels = [...pair.querySelectorAll(".dim, .vlab")].filter((el) => el.checkVisibility());
-          const own = pair.matches(".vw") ? ":scope" : ".vw:first-child";
-          const ruler = pair.querySelector(`${own} .dh`)?.getBoundingClientRect();
-          const image = images[0];
-          const width = pair.querySelector(`${own} .dw`)?.getBoundingClientRect();
-          if (!ruler || !image || !width) throw Error("Missing back dimensions");
-          const iso = images[1] ?? image;
-          const style = getComputedStyle(pair);
-          const zoom = image.width / Number(pair.querySelector("img")?.getAttribute("width"));
-          const room =
-            pair.getBoundingClientRect().width -
-            image.width -
-            (parseFloat(style.paddingLeft) + parseFloat(style.paddingRight) + parseFloat(style.columnGap)) * zoom;
-          return {
-            target: Math.min(width.bottom - image.top, (room * iso.height) / iso.width),
-            iso: iso.height,
-            right: (pair.closest(".draw")?.getBoundingClientRect().right ?? 0) - iso.right,
-            end: ruler.bottom - (image.top + base * image.height),
-            overlaps: labels
-              .filter((label) => {
-                const r = label.getBoundingClientRect();
-                return images.some((i) => r.left < i.right && r.right > i.left && r.top < i.bottom && r.bottom > i.top);
-              })
-              .map((label) => label.textContent),
-          };
-        }, body[1] / body[2][3]);
-        expect(result.overlaps, context).toEqual([]);
-        expect(Math.abs(result.end), context).toBeLessThanOrEqual(1);
-        if (oneColumn(page)) {
-          expect(heights[1], context).toBe(heights[0]);
-          expect(captions[1], context).toBe(captions[0]);
-        }
-        expect(scales, context).toHaveLength(noSide ? 3 : 4);
-        const measured = scales.slice(0, -1);
-        expect(Math.max(...measured) / Math.min(...measured) - 1, context).toBeLessThan(0.015);
-        if (!wide) {
-          // The two-row ¾ stands as tall as the back to its width line, or as its share of the row allows.
-          expect(Math.abs(result.iso - result.target), context).toBeLessThanOrEqual(2);
-          if (width < 900) expect(result.right, context).toBeGreaterThanOrEqual(8);
+// Each group starts at a width that opens the page; the widths after it only resize it.
+for (const { widths, parts } of [
+  { widths: [320, 360, 380], parts: 6 },
+  { widths: [390, 430], parts: 4 },
+  { widths: [1280], parts: 2 },
+]) {
+  for (const { name, bags, annotation } of bagParts(parts)) {
+    test(`every live bag keeps labels and dimensions eight pixels inside the drawing area at ${widths.join(", ")}px (${name})`, {
+      tag: "@once",
+      annotation,
+    }, async ({ page }) => {
+      test.setTimeout(120_000);
+      const models = exportedModels();
+      for (const [slug, code] of bags) {
+        const noSide = BODY_CENTRES[code]?.side === null;
+        const body = BODY_BOXES[code]?.back ?? BODY_BOXES[code]?.[noSide ? "front" : "side"];
+        if (!body) throw Error(`${slug}: no body box`);
+        const model = models.find((model) => model.slug === slug);
+        if (!model) throw Error(`${slug}: no catalogue record`);
+        const scaled = approvedViews(slug).length;
+        const unscaled = model.drawings.length - scaled;
+        const { wide } = bagLayout(exportedDrawingSets()[slug], true);
+        const second = wide ? 1 : 2;
+        for (const width of widths) {
+          await openAtWidth(page, `/bags/${slug}`, width);
+          const draw = page.locator("div.card .draw");
+          // A wide bag's back stands beside its side, and its second pair is the ¾ alone (D395).
+          const first = oneColumn(page) ? scaled - second : scaled;
+          const context = `${slug} ${width}`;
+          const scales: number[] = [];
+          const heights: number[] = [];
+          const rulers: number[] = [];
+          const captions: number[] = [];
+          for (const checked of oneColumn(page) ? [false, true] : [false]) {
+            if (oneColumn(page))
+              await page.getByRole("checkbox", { name: wide ? /^¾ view/ : /Back & ¾ views/ }).setChecked(checked);
+            const images = draw.locator(".dviews img:visible");
+            await expect(page.locator("div.card :is(.draw,.unscaled-panel) img:visible"), context).toHaveCount(
+              (checked ? second : first) + unscaled,
+            );
+            await images.evaluateAll((els) => Promise.all(els.map((el) => (el as HTMLImageElement).decode())));
+            await checkLabelClearance(draw, `${context} ${checked}`);
+            rulers.push(
+              ...(await draw
+                .locator(".dviews .dh:visible")
+                .evaluateAll((els) => els.map((el) => el.getBoundingClientRect().height))),
+            );
+            heights.push(await draw.evaluate((el) => el.getBoundingClientRect().height));
+            captions.push(
+              await draw.evaluate(
+                (el) =>
+                  (el.querySelector(".fig-cap")?.getBoundingClientRect().top ?? 0) - el.getBoundingClientRect().top,
+              ),
+            );
+            scales.push(
+              ...(await images.evaluateAll((els) =>
+                els.map((img) => img.getBoundingClientRect().width / Number(img.getAttribute("width"))),
+              )),
+            );
+          }
+          if (wide && oneColumn(page)) await page.getByRole("checkbox", { name: /^¾ view/ }).setChecked(false);
+          const back = draw.locator(wide ? ".v-fs > .vw:has(.dh) ~ .vw:has(.dh)" : ".v-bi");
+          expect(await back.locator(".dim:visible").count(), context).toBe(2);
+          expect(rulers.length, context).toBeGreaterThanOrEqual(2);
+          expect(new Set(rulers).size, `${context}: every height line one length`).toBe(1);
+          const result = await back.evaluate((pair, base) => {
+            const images = [...pair.querySelectorAll("img")].map((img) => img.getBoundingClientRect());
+            const labels = [...pair.querySelectorAll(".dim, .vlab")].filter((el) => el.checkVisibility());
+            const own = pair.matches(".vw") ? ":scope" : ".vw:first-child";
+            const ruler = pair.querySelector(`${own} .dh`)?.getBoundingClientRect();
+            const image = images[0];
+            const width = pair.querySelector(`${own} .dw`)?.getBoundingClientRect();
+            if (!ruler || !image || !width) throw Error("Missing back dimensions");
+            const iso = images[1] ?? image;
+            const style = getComputedStyle(pair);
+            const zoom = image.width / Number(pair.querySelector("img")?.getAttribute("width"));
+            const room =
+              pair.getBoundingClientRect().width -
+              image.width -
+              (parseFloat(style.paddingLeft) + parseFloat(style.paddingRight) + parseFloat(style.columnGap)) * zoom;
+            return {
+              target: Math.min(width.bottom - image.top, (room * iso.height) / iso.width),
+              iso: iso.height,
+              right: (pair.closest(".draw")?.getBoundingClientRect().right ?? 0) - iso.right,
+              end: ruler.bottom - (image.top + base * image.height),
+              overlaps: labels
+                .filter((label) => {
+                  const r = label.getBoundingClientRect();
+                  return images.some(
+                    (i) => r.left < i.right && r.right > i.left && r.top < i.bottom && r.bottom > i.top,
+                  );
+                })
+                .map((label) => label.textContent),
+            };
+          }, body[1] / body[2][3]);
+          expect(result.overlaps, context).toEqual([]);
+          expect(Math.abs(result.end), context).toBeLessThanOrEqual(1);
+          if (oneColumn(page)) {
+            expect(heights[1], context).toBe(heights[0]);
+            expect(captions[1], context).toBe(captions[0]);
+          }
+          expect(scales, context).toHaveLength(noSide ? 3 : 4);
+          const measured = scales.slice(0, -1);
+          expect(Math.max(...measured) / Math.min(...measured) - 1, context).toBeLessThan(0.015);
+          if (!wide) {
+            // The two-row ¾ stands as tall as the back to its width line, or as its share of the row allows.
+            expect(Math.abs(result.iso - result.target), context).toBeLessThanOrEqual(2);
+            if (width < 900) expect(result.right, context).toBeGreaterThanOrEqual(8);
+          }
         }
       }
-    }
-  });
+    });
+  }
 }
 
 test("maximum captions reflow at 200 percent text with reachable credits", async ({ page, context }) => {
@@ -442,52 +452,57 @@ test("viewer drawings ignore page alignment nudges", { tag: "@light" }, async ({
   expect(await image.evaluate((el) => getComputedStyle(el).translate)).toBe("none");
 });
 
-test("every live bag captions drawings by view without repeating its name", { tag: "@once" }, async ({ page }) => {
-  for (const slug of Object.keys(DRAWINGS)) {
-    await gotoReady(page, `/bags/${slug}`);
-    const name = (await page.locator("h1").textContent())?.trim();
-    if (!name) throw new Error("Missing bag name");
-    const opening = page.locator(".draw a[data-viewer]").first();
-    await expect(opening.locator("img")).toHaveAttribute(
-      "alt",
-      new RegExp(name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")),
-    );
-    const selected = page.locator(".bsw input:checked");
-    const version = (await selected.count()) ? await selected.inputValue() : "1";
-    const model = exportedModels().find((model) => model.slug === slug);
-    const catalogue = model?.photos ?? [];
-    const tiles = await page.locator(`.photos li[data-bp~="${version}"]`).evaluateAll((tiles) =>
-      tiles.map((tile) => ({
-        path: tile.querySelector("a")?.getAttribute("href"),
-        caption: tile.querySelector("a")?.getAttribute("data-caption"),
-        alt: tile.querySelector("img")?.alt,
-        credit: tile.querySelector("[data-photo-credit]")?.textContent,
-      })),
-    );
-    const photos = tiles.map((tile) => {
-      const photo = catalogue.find((p) => p.paths.webp_large === tile.path);
-      if (!photo || !tile.credit) throw new Error("Missing photo or credit");
-      const caption = curlyQuotes(photo.viewer_caption);
-      expect(tile.alt).toBe(curlyQuotes(photo.alt));
-      expect(tile.caption).toBe(caption === tile.alt ? null : caption);
-      return `${caption} · ${tile.credit}`;
-    });
-    await opening.click();
-    await page.getByRole("dialog").waitFor();
-    const captions = await page.locator(".viewer figcaption").allTextContents();
-    const expected = approvedViews(slug).length === 3 ? ["Front", "Back", "¾"] : ["Front", "Side", "Back", "¾"];
-    if (model?.drawings.some((d) => d.view === "packed")) expected.push("Packed");
-    for (const drawing of model?.drawings ?? []) {
-      if (drawing.view === "open" && drawing.label) expected.push(drawing.label);
+for (const { name, bags, annotation } of bagParts(2)) {
+  test(`every live bag captions drawings by view without repeating its name (${name})`, {
+    tag: "@once",
+    annotation,
+  }, async ({ page }) => {
+    for (const [slug] of bags) {
+      await gotoReady(page, `/bags/${slug}`);
+      const name = (await page.locator("h1").textContent())?.trim();
+      if (!name) throw new Error("Missing bag name");
+      const opening = page.locator(".draw a[data-viewer]").first();
+      await expect(opening.locator("img")).toHaveAttribute(
+        "alt",
+        new RegExp(name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")),
+      );
+      const selected = page.locator(".bsw input:checked");
+      const version = (await selected.count()) ? await selected.inputValue() : "1";
+      const model = exportedModels().find((model) => model.slug === slug);
+      const catalogue = model?.photos ?? [];
+      const tiles = await page.locator(`.photos li[data-bp~="${version}"]`).evaluateAll((tiles) =>
+        tiles.map((tile) => ({
+          path: tile.querySelector("a")?.getAttribute("href"),
+          caption: tile.querySelector("a")?.getAttribute("data-caption"),
+          alt: tile.querySelector("img")?.alt,
+          credit: tile.querySelector("[data-photo-credit]")?.textContent,
+        })),
+      );
+      const photos = tiles.map((tile) => {
+        const photo = catalogue.find((p) => p.paths.webp_large === tile.path);
+        if (!photo || !tile.credit) throw new Error("Missing photo or credit");
+        const caption = curlyQuotes(photo.viewer_caption);
+        expect(tile.alt).toBe(curlyQuotes(photo.alt));
+        expect(tile.caption).toBe(caption === tile.alt ? null : caption);
+        return `${caption} · ${tile.credit}`;
+      });
+      await opening.click();
+      await page.getByRole("dialog").waitFor();
+      const captions = await page.locator(".viewer figcaption").allTextContents();
+      const expected = approvedViews(slug).length === 3 ? ["Front", "Back", "¾"] : ["Front", "Side", "Back", "¾"];
+      if (model?.drawings.some((d) => d.view === "packed")) expected.push("Packed");
+      for (const drawing of model?.drawings ?? []) {
+        if (drawing.view === "open" && drawing.label) expected.push(drawing.label);
+      }
+      expect(captions, slug).toHaveLength(expected.length + photos.length);
+      const drawings = captions.slice(0, expected.length);
+      expect(drawings, slug).toEqual(expected);
+      for (const caption of drawings) expect(caption, slug).not.toContain(name);
+      expect(captions.slice(expected.length), slug).toEqual(photos);
+      await expect(page.locator(".viewer [role=status]")).toHaveText(`1 of ${expected.length + photos.length}: Front`);
     }
-    expect(captions, slug).toHaveLength(expected.length + photos.length);
-    const drawings = captions.slice(0, expected.length);
-    expect(drawings, slug).toEqual(expected);
-    for (const caption of drawings) expect(caption, slug).not.toContain(name);
-    expect(captions.slice(expected.length), slug).toEqual(photos);
-    await expect(page.locator(".viewer [role=status]")).toHaveText(`1 of ${expected.length + photos.length}: Front`);
-  }
-});
+  });
+}
 
 test("phone strip has no vertical scroll and contains its 44px drawing switch", { tag: "@phone-light" }, async ({
   page,

@@ -813,42 +813,84 @@
   },
   {
     "file": "drawings-units.spec.ts",
-    "title": "the served drawings draw what the build's grid draws, closer than a 0.003 px move, and the committed drawings within the grid's rounding (part 1 of 6)",
+    "title": "the served drawings draw what the build's grid draws, closer than a 0.003 px move, and the committed drawings within the grid's rounding (part 1 of 12)",
     "tag": "once",
     "reason": "Paints each served file alone, at a fixed scale, on a blank page. The build's drawing check, run on the served file, refuses anything that could depend on the theme or screen.",
     "proof": "Run 13 Dec 2026, be943741: a dark-mode rule in a `<style>`, and a `style = \"color-scheme…\"` on each path, each added where the build writes the files, failed 3 of 3 in desktop light; with no break it passed 3 of 3."
   },
   {
     "file": "drawings-units.spec.ts",
-    "title": "the served drawings draw what the build's grid draws, closer than a 0.003 px move, and the committed drawings within the grid's rounding (part 2 of 6)",
+    "title": "the served drawings draw what the build's grid draws, closer than a 0.003 px move, and the committed drawings within the grid's rounding (part 2 of 12)",
     "tag": "once",
     "reason": "Paints each served file alone, at a fixed scale, on a blank page. The build's drawing check, run on the served file, refuses anything that could depend on the theme or screen.",
     "proof": "Run 13 Dec 2026, be943741: a dark-mode rule in a `<style>`, and a `style = \"color-scheme…\"` on each path, each added where the build writes the files, failed 3 of 3 in desktop light; with no break it passed 3 of 3."
   },
   {
     "file": "drawings-units.spec.ts",
-    "title": "the served drawings draw what the build's grid draws, closer than a 0.003 px move, and the committed drawings within the grid's rounding (part 3 of 6)",
+    "title": "the served drawings draw what the build's grid draws, closer than a 0.003 px move, and the committed drawings within the grid's rounding (part 3 of 12)",
     "tag": "once",
     "reason": "Paints each served file alone, at a fixed scale, on a blank page. The build's drawing check, run on the served file, refuses anything that could depend on the theme or screen.",
     "proof": "Run 13 Dec 2026, be943741: a dark-mode rule in a `<style>`, and a `style = \"color-scheme…\"` on each path, each added where the build writes the files, failed 3 of 3 in desktop light; with no break it passed 3 of 3."
   },
   {
     "file": "drawings-units.spec.ts",
-    "title": "the served drawings draw what the build's grid draws, closer than a 0.003 px move, and the committed drawings within the grid's rounding (part 4 of 6)",
+    "title": "the served drawings draw what the build's grid draws, closer than a 0.003 px move, and the committed drawings within the grid's rounding (part 4 of 12)",
     "tag": "once",
     "reason": "Paints each served file alone, at a fixed scale, on a blank page. The build's drawing check, run on the served file, refuses anything that could depend on the theme or screen.",
     "proof": "Run 13 Dec 2026, be943741: a dark-mode rule in a `<style>`, and a `style = \"color-scheme…\"` on each path, each added where the build writes the files, failed 3 of 3 in desktop light; with no break it passed 3 of 3."
   },
   {
     "file": "drawings-units.spec.ts",
-    "title": "the served drawings draw what the build's grid draws, closer than a 0.003 px move, and the committed drawings within the grid's rounding (part 5 of 6)",
+    "title": "the served drawings draw what the build's grid draws, closer than a 0.003 px move, and the committed drawings within the grid's rounding (part 5 of 12)",
     "tag": "once",
     "reason": "Paints each served file alone, at a fixed scale, on a blank page. The build's drawing check, run on the served file, refuses anything that could depend on the theme or screen.",
     "proof": "Run 13 Dec 2026, be943741: a dark-mode rule in a `<style>`, and a `style = \"color-scheme…\"` on each path, each added where the build writes the files, failed 3 of 3 in desktop light; with no break it passed 3 of 3."
   },
   {
     "file": "drawings-units.spec.ts",
-    "title": "the served drawings draw what the build's grid draws, closer than a 0.003 px move, and the committed drawings within the grid's rounding (part 6 of 6)",
+    "title": "the served drawings draw what the build's grid draws, closer than a 0.003 px move, and the committed drawings within the grid's rounding (part 6 of 12)",
+    "tag": "once",
+    "reason": "Paints each served file alone, at a fixed scale, on a blank page. The build's drawing check, run on the served file, refuses anything that could depend on the theme or screen.",
+    "proof": "Run 13 Dec 2026, be943741: a dark-mode rule in a `<style>`, and a `style = \"color-scheme…\"` on each path, each added where the build writes the files, failed 3 of 3 in desktop light; with no break it passed 3 of 3."
+  },
+  {
+    "file": "drawings-units.spec.ts",
+    "title": "the served drawings draw what the build's grid draws, closer than a 0.003 px move, and the committed drawings within the grid's rounding (part 7 of 12)",
+    "tag": "once",
+    "reason": "Paints each served file alone, at a fixed scale, on a blank page. The build's drawing check, run on the served file, refuses anything that could depend on the theme or screen.",
+    "proof": "Run 13 Dec 2026, be943741: a dark-mode rule in a `<style>`, and a `style = \"color-scheme…\"` on each path, each added where the build writes the files, failed 3 of 3 in desktop light; with no break it passed 3 of 3."
+  },
+  {
+    "file": "drawings-units.spec.ts",
+    "title": "the served drawings draw what the build's grid draws, closer than a 0.003 px move, and the committed drawings within the grid's rounding (part 8 of 12)",
+    "tag": "once",
+    "reason": "Paints each served file alone, at a fixed scale, on a blank page. The build's drawing check, run on the served file, refuses anything that could depend on the theme or screen.",
+    "proof": "Run 13 Dec 2026, be943741: a dark-mode rule in a `<style>`, and a `style = \"color-scheme…\"` on each path, each added where the build writes the files, failed 3 of 3 in desktop light; with no break it passed 3 of 3."
+  },
+  {
+    "file": "drawings-units.spec.ts",
+    "title": "the served drawings draw what the build's grid draws, closer than a 0.003 px move, and the committed drawings within the grid's rounding (part 9 of 12)",
+    "tag": "once",
+    "reason": "Paints each served file alone, at a fixed scale, on a blank page. The build's drawing check, run on the served file, refuses anything that could depend on the theme or screen.",
+    "proof": "Run 13 Dec 2026, be943741: a dark-mode rule in a `<style>`, and a `style = \"color-scheme…\"` on each path, each added where the build writes the files, failed 3 of 3 in desktop light; with no break it passed 3 of 3."
+  },
+  {
+    "file": "drawings-units.spec.ts",
+    "title": "the served drawings draw what the build's grid draws, closer than a 0.003 px move, and the committed drawings within the grid's rounding (part 10 of 12)",
+    "tag": "once",
+    "reason": "Paints each served file alone, at a fixed scale, on a blank page. The build's drawing check, run on the served file, refuses anything that could depend on the theme or screen.",
+    "proof": "Run 13 Dec 2026, be943741: a dark-mode rule in a `<style>`, and a `style = \"color-scheme…\"` on each path, each added where the build writes the files, failed 3 of 3 in desktop light; with no break it passed 3 of 3."
+  },
+  {
+    "file": "drawings-units.spec.ts",
+    "title": "the served drawings draw what the build's grid draws, closer than a 0.003 px move, and the committed drawings within the grid's rounding (part 11 of 12)",
+    "tag": "once",
+    "reason": "Paints each served file alone, at a fixed scale, on a blank page. The build's drawing check, run on the served file, refuses anything that could depend on the theme or screen.",
+    "proof": "Run 13 Dec 2026, be943741: a dark-mode rule in a `<style>`, and a `style = \"color-scheme…\"` on each path, each added where the build writes the files, failed 3 of 3 in desktop light; with no break it passed 3 of 3."
+  },
+  {
+    "file": "drawings-units.spec.ts",
+    "title": "the served drawings draw what the build's grid draws, closer than a 0.003 px move, and the committed drawings within the grid's rounding (part 12 of 12)",
     "tag": "once",
     "reason": "Paints each served file alone, at a fixed scale, on a blank page. The build's drawing check, run on the served file, refuses anything that could depend on the theme or screen.",
     "proof": "Run 13 Dec 2026, be943741: a dark-mode rule in a `<style>`, and a `style = \"color-scheme…\"` on each path, each added where the build writes the files, failed 3 of 3 in desktop light; with no break it passed 3 of 3."
@@ -1758,21 +1800,84 @@
   },
   {
     "file": "photos.spec.ts",
-    "title": "every live bag keeps labels and dimensions eight pixels inside the drawing area at 320, 360, 380px",
+    "title": "every live bag keeps labels and dimensions eight pixels inside the drawing area at 320, 360, 380px (part 1 of 6)",
     "tag": "once",
     "reason": "Explicit desktop/multi-width or DOM/HTTP/no-JS check; dark adds no signal.",
     "proof": "Expected: reduce label clearance below 8 px at [320, 360, 380] -> fails desktop-light."
   },
   {
     "file": "photos.spec.ts",
-    "title": "every live bag keeps labels and dimensions eight pixels inside the drawing area at 390, 430px",
+    "title": "every live bag keeps labels and dimensions eight pixels inside the drawing area at 320, 360, 380px (part 2 of 6)",
+    "tag": "once",
+    "reason": "Explicit desktop/multi-width or DOM/HTTP/no-JS check; dark adds no signal.",
+    "proof": "Expected: reduce label clearance below 8 px at [320, 360, 380] -> fails desktop-light."
+  },
+  {
+    "file": "photos.spec.ts",
+    "title": "every live bag keeps labels and dimensions eight pixels inside the drawing area at 320, 360, 380px (part 3 of 6)",
+    "tag": "once",
+    "reason": "Explicit desktop/multi-width or DOM/HTTP/no-JS check; dark adds no signal.",
+    "proof": "Expected: reduce label clearance below 8 px at [320, 360, 380] -> fails desktop-light."
+  },
+  {
+    "file": "photos.spec.ts",
+    "title": "every live bag keeps labels and dimensions eight pixels inside the drawing area at 320, 360, 380px (part 4 of 6)",
+    "tag": "once",
+    "reason": "Explicit desktop/multi-width or DOM/HTTP/no-JS check; dark adds no signal.",
+    "proof": "Expected: reduce label clearance below 8 px at [320, 360, 380] -> fails desktop-light."
+  },
+  {
+    "file": "photos.spec.ts",
+    "title": "every live bag keeps labels and dimensions eight pixels inside the drawing area at 320, 360, 380px (part 5 of 6)",
+    "tag": "once",
+    "reason": "Explicit desktop/multi-width or DOM/HTTP/no-JS check; dark adds no signal.",
+    "proof": "Expected: reduce label clearance below 8 px at [320, 360, 380] -> fails desktop-light."
+  },
+  {
+    "file": "photos.spec.ts",
+    "title": "every live bag keeps labels and dimensions eight pixels inside the drawing area at 320, 360, 380px (part 6 of 6)",
+    "tag": "once",
+    "reason": "Explicit desktop/multi-width or DOM/HTTP/no-JS check; dark adds no signal.",
+    "proof": "Expected: reduce label clearance below 8 px at [320, 360, 380] -> fails desktop-light."
+  },
+  {
+    "file": "photos.spec.ts",
+    "title": "every live bag keeps labels and dimensions eight pixels inside the drawing area at 390, 430px (part 1 of 4)",
     "tag": "once",
     "reason": "Explicit desktop/multi-width or DOM/HTTP/no-JS check; dark adds no signal.",
     "proof": "Expected: reduce label clearance below 8 px at [390, 430] -> fails desktop-light."
   },
   {
     "file": "photos.spec.ts",
-    "title": "every live bag keeps labels and dimensions eight pixels inside the drawing area at 1280px",
+    "title": "every live bag keeps labels and dimensions eight pixels inside the drawing area at 390, 430px (part 2 of 4)",
+    "tag": "once",
+    "reason": "Explicit desktop/multi-width or DOM/HTTP/no-JS check; dark adds no signal.",
+    "proof": "Expected: reduce label clearance below 8 px at [390, 430] -> fails desktop-light."
+  },
+  {
+    "file": "photos.spec.ts",
+    "title": "every live bag keeps labels and dimensions eight pixels inside the drawing area at 390, 430px (part 3 of 4)",
+    "tag": "once",
+    "reason": "Explicit desktop/multi-width or DOM/HTTP/no-JS check; dark adds no signal.",
+    "proof": "Expected: reduce label clearance below 8 px at [390, 430] -> fails desktop-light."
+  },
+  {
+    "file": "photos.spec.ts",
+    "title": "every live bag keeps labels and dimensions eight pixels inside the drawing area at 390, 430px (part 4 of 4)",
+    "tag": "once",
+    "reason": "Explicit desktop/multi-width or DOM/HTTP/no-JS check; dark adds no signal.",
+    "proof": "Expected: reduce label clearance below 8 px at [390, 430] -> fails desktop-light."
+  },
+  {
+    "file": "photos.spec.ts",
+    "title": "every live bag keeps labels and dimensions eight pixels inside the drawing area at 1280px (part 1 of 2)",
+    "tag": "once",
+    "reason": "Explicit desktop/multi-width or DOM/HTTP/no-JS check; dark adds no signal.",
+    "proof": "Expected: reduce label clearance below 8 px at [1280] -> fails desktop-light."
+  },
+  {
+    "file": "photos.spec.ts",
+    "title": "every live bag keeps labels and dimensions eight pixels inside the drawing area at 1280px (part 2 of 2)",
     "tag": "once",
     "reason": "Explicit desktop/multi-width or DOM/HTTP/no-JS check; dark adds no signal.",
     "proof": "Expected: reduce label clearance below 8 px at [1280] -> fails desktop-light."
@@ -1800,7 +1905,14 @@
   },
   {
     "file": "photos.spec.ts",
-    "title": "every live bag captions drawings by view without repeating its name",
+    "title": "every live bag captions drawings by view without repeating its name (part 1 of 2)",
+    "tag": "once",
+    "reason": "Non-layout HTML text check: checks drawing caption text on every live bag page; no viewport/theme rule.",
+    "proof": "Expected: repeat bag name in drawing caption -> fails desktop-light."
+  },
+  {
+    "file": "photos.spec.ts",
+    "title": "every live bag captions drawings by view without repeating its name (part 2 of 2)",
     "tag": "once",
     "reason": "Non-layout HTML text check: checks drawing caption text on every live bag page; no viewport/theme rule.",
     "proof": "Expected: repeat bag name in drawing caption -> fails desktop-light."
