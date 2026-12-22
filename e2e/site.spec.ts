@@ -819,6 +819,13 @@ for (const [path, width] of [
 
 async function expectKeyboardWalk(page: Page, path: string): Promise<string[]> {
   await gotoReady(page, path);
+  // The chart adds its bag picker as it comes near. Load it first, or a fast walk passes the place before it exists.
+  const plot = page.locator("#vplot");
+  if (await plot.count()) {
+    await plot.scrollIntoViewIfNeeded();
+    await expect(plot.locator("select")).toBeVisible();
+    await page.evaluate(() => scrollTo(0, 0));
+  }
   const focusables = (full: boolean) =>
     page.evaluate((full) => {
       const idOf = (el: Element) =>

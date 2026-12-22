@@ -193,23 +193,25 @@ test("forced colours keep the chart's marks and legend visible on the contrast t
         .evaluateAll((els) => els.map((el) => getComputedStyle(el).stroke));
       expect(rays.length, `${theme}: ${path} rays drawn`).toBeGreaterThan(0);
       for (const paint of rays) expect(paint, `${theme}: ${path} ray colour`).toBe(canvasText);
-    }
-    await page.locator("#vplot").scrollIntoViewIfNeeded();
-    await page.locator("#vplot [data-point]").first().waitFor();
-    const marks = await page.locator("#vplot").evaluate((plot) => ({
-      dots: [...plot.querySelectorAll(".build-dot")].map((dot) => {
-        const { fill, stroke } = getComputedStyle(dot);
-        return [fill, stroke].filter((paint) => paint.startsWith("rgb"));
-      }),
-      key: [...plot.querySelectorAll("small span")].map((entry) => [getComputedStyle(entry, "::before").color]),
-    }));
-    for (const [what, paints] of Object.entries(marks)) {
-      expect(paints.length, `${theme}: ${what} drawn`).toBeGreaterThan(0);
-      for (const paint of paints)
-        expect(
-          Math.max(...paint.map((colour) => contrast(over(colour, canvas), canvas))),
-          `${theme}: ${what} ${paint}`,
-        ).toBeGreaterThanOrEqual(3);
+      await page.locator("#vplot").scrollIntoViewIfNeeded();
+      await page.locator("#vplot [data-point]").first().waitFor();
+      const marks = await page.locator("#vplot").evaluate((plot) => ({
+        dots: [...plot.querySelectorAll(".build-dot")].map((dot) => {
+          const { fill, stroke } = getComputedStyle(dot);
+          return [fill, stroke].filter((paint) => paint.startsWith("rgb"));
+        }),
+        key: [...plot.querySelectorAll("small span")].map((entry) => [getComputedStyle(entry, "::before").color]),
+      }));
+      for (const [what, paints] of Object.entries(marks)) {
+        // A list of one fabric has no fabric colours in its key.
+        if (what === "key" && path === LISTING) expect(paints).toEqual([]);
+        else expect(paints.length, `${theme}: ${path} ${what} drawn`).toBeGreaterThan(0);
+        for (const paint of paints)
+          expect(
+            Math.max(...paint.map((colour) => contrast(over(colour, canvas), canvas))),
+            `${theme}: ${path} ${what} ${paint}`,
+          ).toBeGreaterThanOrEqual(3);
+      }
     }
   }
 });

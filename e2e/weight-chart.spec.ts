@@ -2,7 +2,19 @@ import { expect, test } from "@playwright/test";
 import { exportedListing } from "./drawing-catalogue.ts";
 import { gotoReady, listCount, watch } from "./ready.ts";
 
-const LISTS = ["/backpacks", "/backpacks/uhmwpe", "/slings"];
+/** The density guides each list's weights and volumes reach. */
+const GUIDES: Record<string, Record<"g/L" | "L/lb", number[]>> = {
+  "/backpacks": {
+    "g/L": [95, 80, 70, 60, 50, 45, 40, 35, 30, 25, 20, 15],
+    "L/lb": [4, 5, 6, 7, 8, 9, 10, 12, 14, 17, 21, 28],
+  },
+  "/backpacks/uhmwpe": {
+    "g/L": [60, 50, 45, 40, 35, 30, 25, 20, 15],
+    "L/lb": [7, 8, 9, 10, 12, 14, 17, 21, 28],
+  },
+  "/slings": { "g/L": [200, 140, 100, 70, 50, 35], "L/lb": [2, 3, 4, 5, 7, 10, 15] },
+};
+const LISTS = Object.keys(GUIDES);
 
 for (const [path, width] of LISTS.flatMap((path) => [390, 1280].map((width) => [path, width] as const)))
   test(`every bag on ${path} is identifiable by touch and keyboard at ${width}`, async ({
@@ -154,14 +166,7 @@ for (const [path, width] of LISTS.flatMap((path) => [390, 1280].map((width) => [
     await page.setViewportSize({ width, height: 844 });
     await gotoReady(page, `${path}#map`);
     const svg = page.locator("#vplot svg.chart");
-    const guides =
-      path === "/slings"
-        ? { "g/L": [200, 140, 100, 70, 50, 35], "L/lb": [2, 3, 4, 5, 7, 10, 15] }
-        : {
-            "g/L": [95, 80, 70, 60, 50, 45, 40, 35, 30, 25, 20, 15],
-            "L/lb": [4, 5, 6, 7, 8, 9, 10, 12, 14, 17, 21, 28],
-          };
-    for (const [unit, rates] of Object.entries(guides)) {
+    for (const [unit, rates] of Object.entries(GUIDES[path] ?? {})) {
       if (unit === "L/lb") await page.locator('[data-units-set="imperial"]').click();
       await expect(svg.locator("text").filter({ hasText: unit })).toHaveText(rates.map((v) => `${v} ${unit}`));
       const rays = svg.locator(".ray");
@@ -283,11 +288,10 @@ for (const [path, width] of LISTS.flatMap((path) => [320, 390, 430, 600].map((wi
     await page.setViewportSize({ width, height: 844 });
     await gotoReady(page, `${path}#map`);
     const svg = page.locator("#vplot svg.chart");
-    for (const unit of ["g/L", "L/lb"]) {
-      const guides = path !== "/slings" ? 12 : unit === "g/L" ? 6 : 7;
+    for (const [unit, rates] of Object.entries(GUIDES[path] ?? {})) {
       if (unit === "L/lb") await page.locator('[data-units-set="imperial"]').click();
-      await expect(svg.locator("text").filter({ hasText: unit })).toHaveCount(guides);
-      await expect(svg.locator(".ray")).toHaveCount(guides);
+      await expect(svg.locator("text").filter({ hasText: unit })).toHaveCount(rates.length);
+      await expect(svg.locator(".ray")).toHaveCount(rates.length);
       const collisions = await svg.evaluate((root, unit) => {
         const labels = [...root.querySelectorAll("text")].filter((t) => t.textContent?.includes(unit));
         const paths = [...root.querySelectorAll<SVGPathElement>(".ray")];

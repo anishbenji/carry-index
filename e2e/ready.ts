@@ -1,6 +1,6 @@
 import type { APIRequestContext, Page, Response } from "@playwright/test";
 import { expect } from "@playwright/test";
-import { backpackFallbacks, CARDS_IN_HTML } from "../apps/web/src/routes.ts";
+import { BAGS_PATH, backpackFallbacks, CARDS_IN_HTML } from "../apps/web/src/routes.ts";
 
 const LISTING = "/backpacks/uhmwpe";
 
@@ -39,12 +39,12 @@ export async function listCount(request: APIRequestContext, path: string): Promi
 }
 
 /**
- * Whether a list is split into numbered pages of its cards: past CARDS_IN_HTML bags (ADR-0060 numbered pages). Its
- * comparison table then has a page of its own, and a shared address's filters and sort apply at once, without an Apply
- * step (`numbered.ts`).
+ * Whether a list is split into numbered pages of its cards: past CARDS_IN_HTML bags (ADR-0060 numbered pages), except
+ * the directory, whose short rows all stay on one page. Its comparison table then has a page of its own, and a shared
+ * address's filters and sort apply at once, without an Apply step (`numbered.ts`).
  */
 export const paged = async (request: APIRequestContext, path: string): Promise<boolean> =>
-  (await listCount(request, path)) > CARDS_IN_HTML;
+  path !== BAGS_PATH && (await listCount(request, path)) > CARDS_IN_HTML;
 
 /** The pages that together hold every card of a list: its numbered pages, or the list itself. */
 export async function cardPages(request: APIRequestContext, path: string): Promise<string[]> {
