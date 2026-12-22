@@ -273,7 +273,7 @@ export function pageScripts(
       html,
     );
   if (frame) {
-    const template = `<template data-plot><script type="module" src="/${frame[1]}"></script><script type="module" src="/${frame[1]}?retry"></script></template>`;
+    const template = `<template data-plot><script type="module" src="/${frame[1]}"></script><script type="module" src="/${frame[1]}#retry"></script></template>`;
     html = html.replace(template, "");
   }
   for (const [, attributes = "", body = ""] of html.matchAll(SCRIPT)) {

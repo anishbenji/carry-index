@@ -705,7 +705,7 @@ it("separates only the lazy backpack chart pair and still counts lookalikes and 
   expect(
     measure(
       frame +
-        `<template data-plot><script type="module" src="/${js}"></script><script type="module" src="/${js}?retry"></script></template>`,
+        `<template data-plot><script type="module" src="/${js}"></script><script type="module" src="/${js}#retry"></script></template>`,
     ).files,
   ).toEqual([]);
   expect(measure(frame).files).toEqual([]);

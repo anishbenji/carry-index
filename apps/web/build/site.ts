@@ -956,7 +956,7 @@ export function assembleSite(options: {
     // Inert, server-written URLs let the directory start the module under Trusted Types.
     const chart = spec.page.kind === "backpacks" && spec.page.plot?.script;
     const deferred = chart
-      ? `<template data-plot><script type="module" src="${chart}"></script><script type="module" src="${chart}?retry"></script></template>`
+      ? `<template data-plot><script type="module" src="${chart}"></script><script type="module" src="${chart}#retry"></script></template>`
       : "";
     const late =
       (spec.page.kind === "bags" || spec.page.kind === "backpacks") && lateSrc !== undefined
