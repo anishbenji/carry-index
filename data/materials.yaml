@@ -27,7 +27,7 @@ ultra-200x:
         - https://www.challenge-outdoor.com/ultra-weave
         - https://www.challenge-outdoor.com/ultra
       test3_experience:
-        finding: 'Maker figures: the Evergoods CTB26 in ULTRA 200X is 1459 g against 1587 g for the 420D nylon CTB26, about 8% lighter. No review on file describes the look or feel of a 200X bag against a nylon one.'
+        finding: 'Maker figures: the EVERGOODS CTB26 in ULTRA 200X is 1459 g against 1587 g for the 420D nylon CTB26, about 8% lighter. No review on file describes the look or feel of a 200X bag against a nylon one.'
         sources:
         - https://evergoods.us/products/civic-travel-bag-ultra
         - https://evergoods.us/products/civic-travel-bag-26l
@@ -459,7 +459,7 @@ nylon-420d-high-tenacity:
   uhmwpe_role: none
   uhmwpe_content: *id001
   in_uhmwpe_section: *id002
-  note: Name as on Evergoods' page, which gives Nylon 6,6 for most colours and Nylon 6 for Solution Dyed Black.
+  note: Name as on EVERGOODS' page, which gives Nylon 6,6 for most colours and Nylon 6 for Solution Dyed Black.
 x-pac-x50:
   name: X-Pac X50
   maker: Dimension-Polyant
@@ -573,7 +573,7 @@ canvas-p400-alchemy:
   in_uhmwpe_section:
     decision: not-applicable
     reasons: Waxed cotton shell.
-  note: The mill and CTactical list 530 g/m² (15.6 oz/yd² converted). The mill lists a 1,520 mm roll width. CTactical names it on the CT15 and CT21 Lite and Plus waxed builds.
+  note: The mill and Ctactical list 530 g/m² (15.6 oz/yd² converted). The mill lists a 1,520 mm roll width. Ctactical names it on the CT15 and CT21 Lite and Plus waxed builds.
   checks:
   - date: '2026-12-16'
     source: halley-stevensons-p400-alchemy
@@ -1152,7 +1152,7 @@ evergoods-840d-ballistic-nylon:
   uhmwpe_role: none
   uhmwpe_content: *id001
   in_uhmwpe_section: *id002
-  note: 'Name as on Evergoods'' CIVIC Half Zip and CIVIC Panel Loader pages. The mill is not given.'
+  note: 'Name as on EVERGOODS'' CIVIC Half Zip and CIVIC Panel Loader pages. The mill is not given.'
   checks:
   - date: '2026-12-21'
     source: evergoods-civic-half-zip
@@ -1168,7 +1168,7 @@ evergoods-210d-plain-weave-nylon:
   uhmwpe_role: none
   uhmwpe_content: *id001
   in_uhmwpe_section: *id002
-  note: 'Name as on Evergoods'' MOUNTAIN Panel Loader 22L page. The mill is not given.'
+  note: 'Name as on EVERGOODS'' MOUNTAIN Panel Loader 22L page. The mill is not given.'
   checks:
   - date: '2026-12-21'
     source: evergoods-mountain-panel-loader-22l
