@@ -189,6 +189,7 @@ it("packs the rules download smaller and unpacks it to exactly what the pipeline
     },
   };
   const text = JSON.stringify(pack(rules));
+  expect(JSON.parse(text).bags.mixed.filter((v: unknown) => v === null)).toHaveLength(2);
   expect(text.length).toBeLessThan(JSON.stringify(rules).length);
   expect(unpack({ help: "", ...JSON.parse(text) })).toEqual({ help: "", ...rules });
   const [row] = rules.rows;

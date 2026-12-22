@@ -23,11 +23,12 @@ it("admits only the closed summary and rules at full digest paths", () => {
   }
 });
 
-it("admits a bag version that repeats an earlier written-out one and refuses any other index", () => {
+it("admits a bag version that repeats an earlier written-out one and refuses an index to anything else", () => {
   const accepts = allowListRow(`assets/rules-${"a".repeat(64)}.json`)?.accepts;
   const written = [[2100, 1150, 200], 180, "2026-12-21"];
   const admits = (versions: unknown[]) =>
     accepts?.(Buffer.from(JSON.stringify({ css: "", help: "", rows: [], bags: { pouch: versions } }))) ?? false;
   expect(admits([written, [...written, "2026-12-20"], null, 0, 1])).toBe(true);
-  for (const versions of [[0], [written, 2, null], [written, 0, 1]]) expect(admits(versions)).toBe(false);
+  for (const versions of [[0], [written, 2, null], [written, 0, 1], [null, 0], [written, null, 1]])
+    expect(admits(versions)).toBe(false);
 });

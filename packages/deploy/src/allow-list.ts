@@ -198,14 +198,12 @@ const rules = z.strictObject({
   css: text,
   help: text,
   rows: z.array(z.tuple([text, z.url({ protocol: /^https?$/ }), z.iso.date().nullable(), z.array(text), piece, piece])),
-  // A number repeats an earlier version that is written out in full.
+  // A number repeats an earlier version that is written out in full; a missing version is always null.
   bags: z.record(
     modelKey,
     z
       .array(z.union([z.int().nonnegative(), z.tuple(checked), z.tuple([...checked, z.iso.date()]), z.null()]))
-      .refine((versions) =>
-        versions.every((v, i) => typeof v !== "number" || (v < i && typeof versions[v] !== "number")),
-      ),
+      .refine((versions) => versions.every((v, i) => typeof v !== "number" || (v < i && Array.isArray(versions[v])))),
   ),
 });
 const summary = z.strictObject({

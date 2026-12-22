@@ -27,7 +27,13 @@ export function pack({ rows, bags }: Rules): Omit<Packed, "help"> {
           slug,
           versions.map((v, i) => {
             const first = seen.indexOf(seen[i] as string);
-            return first < i ? first : v && v[2] === v[3] ? ([v[0], v[1], v[2]] as [number[], number, string]) : v;
+            return v === null
+              ? v
+              : first < i
+                ? first
+                : v[2] === v[3]
+                  ? ([v[0], v[1], v[2]] as [number[], number, string])
+                  : v;
           }),
         ];
       }),
