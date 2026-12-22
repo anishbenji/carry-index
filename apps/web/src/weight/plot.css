@@ -20,6 +20,31 @@
 #vplot select {
   margin-top: 0.75rem;
 }
+#vplot .held {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+#vplot .held button {
+  margin: 0;
+  text-align: left;
+}
+/* On screen for the chart's whole height: a zoomed chart keeps a finger's drag to itself, so Reset has to stay in reach. */
+#vplot .plot-zoom {
+  position: sticky;
+  top: 0;
+  z-index: 9;
+  height: 45px;
+  background: var(--s);
+}
+#vplot .plot-zoom button {
+  min-width: 36px;
+  margin-right: 5px;
+  font-size: 0.85rem;
+}
+#vplot [aria-disabled="true"] {
+  opacity: 0.45;
+}
 #vplot small span {
   white-space: nowrap;
   margin-right: 0.8em;
@@ -132,13 +157,15 @@
   #vplot:has(.pinned:not(.away)) select {
     margin-bottom: calc(3em + 5px);
   }
-  #vplot output.pinned:not(.away) {
+  #vplot .pinned:not(.away) output {
+    height: auto;
+  }
+  #vplot .pinned:not(.away) {
     position: fixed;
     bottom: 0;
     left: 0;
     right: 0;
     background: var(--s);
-    height: auto;
     max-height: 25vh;
     overflow: auto;
     z-index: 10;
@@ -164,8 +191,14 @@
 #vplot small span:nth-child(6) {
   --ink: #697414;
 }
+/* The zoom buttons' line is held open until they come. */
+@media (scripting: enabled) {
+  #vplot:not(:has(.plot-zoom)) .chart-wrap {
+    margin-top: 45px;
+  }
+}
 @media print {
-  #vplot .plot-controls {
+  #vplot :is(.plot-controls, .plot-zoom) {
     display: none;
   }
   #vplot svg.chart {

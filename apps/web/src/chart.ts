@@ -1,4 +1,5 @@
 import type { PublicModel } from "@cj/schema";
+import { COMPACT_LINES } from "./compact-lines.ts";
 import { formatCapacity, formatGrams, groupThousands, NNBSP } from "./format.ts";
 import { modelSummary } from "./view.ts";
 
@@ -54,30 +55,6 @@ export const METRIC_RATES = [65, 60, 55, 50, 45, 40, 35, 30, 25, 20, 15] as cons
 export const IMPERIAL_RATES = [7, 8, 9, 10, 11, 12, 15, 20, 30] as const;
 /** The slot of `IMPERIAL_RATES[0]`: the 60 g/L line's. */
 export const IMPERIAL_FROM_SLOT = 1;
-/**
- * The slings and pouches charts' lines, densest first: g/L, and the L/lb line that shares its slot. The two share one
- * only where each is the other's closest, so a unit switch turns a line only a little; any other line fades in place.
- * Each g/L value is about 1.4 times the next, so the lines fan evenly. Whole L/lb cannot do that at the dense end: the
- * step from 1 to 2 L/lb stays wide. A chart draws the values from just past its densest mark to just past its lightest,
- * where the list reaches that far.
- */
-export const COMPACT_LINES: readonly (readonly [gramsPerLitre: number | null, litresPerPound: number | null])[] = [
-  [1000, null],
-  [800, null],
-  [560, null],
-  [400, 1],
-  [280, null],
-  [200, 2],
-  [140, 3],
-  [null, 4],
-  [100, 5],
-  [70, 7],
-  [50, 10],
-  [35, 15],
-  [25, 20],
-  [20, null],
-  [15, 30],
-];
 const X_STEP = 5;
 export const GRAMS_PER_POUND = 453.59237;
 const Y_STEP = 200;

@@ -1,7 +1,9 @@
 import type { WeightChart } from "@cj/schema";
+import { comparison } from "../weight/compare.ts";
 import type { Labels, ScaleName, Shape } from "../weight/draw.ts";
-import { clamp, draw, fabrics, light, measureName, night, records, SCALES } from "../weight/draw.ts";
-import type { ScreenBag } from "../weight/place.ts";
+import { clamp, draw, extent, fabrics, light, measureName, night, records, SCALES } from "../weight/draw.ts";
+import type { BagRecord, ScreenBag } from "../weight/place.ts";
+import { zoomable } from "../weight/zoom.ts";
 import type { GROUP_KEYS } from "./listing-rules.ts";
 import { add, verifiedText } from "./verified-asset.ts";
 
@@ -39,11 +41,12 @@ function makeShape([tag, attrs, children]: Shape): SVGElement {
   return node;
 }
 async function load(root: Plot) {
-  const { json: url, integrity, scale } = root.dataset;
+  const { json: url, integrity } = root.dataset;
   if (!url || !integrity) return;
   // The seal validates the schema. Integrity binds the response to those exact bytes.
   const data: WeightChart = JSON.parse(await verifiedText({ url, integrity }, AbortSignal.timeout(12000)));
-  const bags = records(data.models);
+  const bags = records(data.models),
+    scale = SCALES[(root.dataset.scale ?? "backpacks") as ScaleName];
   const ui = root.querySelector<HTMLElement>(".plot-controls");
   const svg = root.querySelector<SVGSVGElement>("svg.chart");
   if (!svg || !ui) return;
@@ -51,16 +54,24 @@ async function load(root: Plot) {
     clear = add(ui, "button", "Clear filters");
   add(ui, "br");
   const pick = add(ui, "select"),
-    out = add(ui, "output"),
-    tip = add(ui, "strong");
+    panel = add(ui, "div"),
+    held = add(panel, "div", "", "held"),
+    out = add(panel, "output"),
+    tip = add(ui, "strong"),
+    said = add(ui, "span", "", "sr-only"),
+    bar = add(ui, "div", "", "plot-zoom");
+  // Beside the chart, not in the controls above it, so it can stay on screen for the chart's whole height.
+  ui.after(bar);
   pick.setAttribute("aria-label", "Find a bag");
-  out.setAttribute("aria-live", "polite");
+  out.ariaLive = said.ariaLive = "polite";
   const picture = root.querySelector("picture");
 
   let chosen = -1,
     hover = -1,
     serial = 0,
     screen: ScreenBag[] = [],
+    labels: Labels = [],
+    listed: BagRecord[] = [],
     anchor: Element | null = null;
   const cache = new Map<string, Labels>([
     ["348:1000:false", data.phone],
@@ -71,12 +82,14 @@ async function load(root: Plot) {
     if (!anchor?.isConnected) return;
     const r = anchor.getBoundingClientRect(),
       s = svg.getBoundingClientRect();
-    const bottom = Math.min(s.bottom - 35, innerWidth <= 760 ? out.getBoundingClientRect().top : innerHeight);
+    const bottom = Math.min(s.bottom - 35, innerWidth <= 760 ? panel.getBoundingClientRect().top : innerHeight);
     const top = Math.max(s.top + 25, 0),
       x = r.x + r.width / 2;
     if (
       r.top < top ||
       r.bottom > bottom ||
+      x < s.left + 43 ||
+      x > s.right - 17 ||
       [r.top + 1, r.bottom - 1].some((y) => document.elementFromPoint(x, y)?.closest("svg") !== svg)
     )
       return;
@@ -87,23 +100,39 @@ async function load(root: Plot) {
     tip.style.top = `${clamp(y, top, bottom - tip.offsetHeight)}px`;
   };
   const imperial = () => document.documentElement.dataset.units === "imperial";
+  const about = (i: number) => {
+    const b = bags[i];
+    return b
+      ? `${b.fullName} · ${b.minL}${b.minL === b.maxL ? "" : `–${b.maxL}`} L · ${[...new Set(b.builds.map((d) => `${fabrics[d.fabricIdx]} ${imperial() ? d.imperial : `${d.grams} g`}`))].join(" / ")}`
+      : "";
+  };
+  const { picks, toggle, write } = comparison(held, pick, about, () => {
+    select(-1);
+    write();
+    said.textContent = `Bags compared: ${picks.size}`;
+    void render();
+  });
   const highlight = (i: number) => {
     hover = i;
-    const id = i < 0 ? chosen : i,
-      b = bags[id],
-      g = svg.querySelector(`[data-point="${id}"]`);
-    svg.querySelector(".hot")?.classList.remove("hot");
-    svg.classList.toggle("active", !!g);
-    if (g) {
+    const id = i < 0 ? chosen : i;
+    for (const g of svg.querySelectorAll(".hot")) g.classList.remove("hot");
+    svg.classList.remove("active");
+    anchor = null;
+    for (const j of new Set([...picks, id])) {
+      const g = svg.querySelector(`[data-point="${j}"]`);
+      if (!g) continue;
+      svg.classList.add("active");
       g.classList.add("hot");
       g.parentNode?.appendChild(g);
+      if (j === id && !g.querySelector("text")) anchor = g.lastElementChild;
     }
-    anchor = g && !g.querySelector("text") ? g.lastElementChild : null;
-    tip.textContent = b?.shortName ?? "";
-    out.classList.toggle("pinned", !!b);
-    out.textContent = b
-      ? `${b.fullName} · ${b.minL}${b.minL === b.maxL ? "" : `–${b.maxL}`} L · ${[...new Set(b.builds.map((d) => `${fabrics[d.fabricIdx]} ${imperial() ? d.imperial : `${d.grams} g`}`))].join(" / ")}`
-      : "Choose a bag to see its fabrics and weights. Tap again to cycle through nearby bags.";
+    tip.textContent = bags[id]?.shortName ?? "";
+    panel.classList.toggle("pinned", id >= 0 || picks.size > 0);
+    out.textContent =
+      about(id) ||
+      (picks.size ? "" : "Choose a bag to see its fabrics and weights. Tap again to cycle through nearby bags.");
+    compare.ariaDisabled = String(chosen < 0);
+    fit.ariaDisabled = String(!these().length);
     position();
   };
   const select = (i: number) => {
@@ -111,7 +140,12 @@ async function load(root: Plot) {
     pick.value = String(i);
     highlight(-1);
   };
-  pick.onchange = () => select(+pick.value);
+  const find = (i: number) => {
+    select(i);
+    const bag = bags[i];
+    if (bag && !screen.some((s) => s.bag === bag)) zoom.show([bag], true);
+  };
+  pick.onchange = () => find(+pick.value);
   // Some platforms open the native menu on Down without committing a change.
   // Plain arrows preview each bag. Alt+Down and Space still open the menu.
   pick.onkeydown = (event) => {
@@ -120,13 +154,13 @@ async function load(root: Plot) {
     if (!delta) return;
     event.preventDefault();
     const next = pick.options[pick.selectedIndex + delta];
-    if (next) select(+next.value);
+    if (next) find(+next.value);
   };
   clear.onclick = () => {
     root.clear?.();
     pick.focus({ preventScroll: true });
   };
-  const render = async () => {
+  const render = async (moving?: true) => {
     const n = ++serial,
       w = svg.clientWidth,
       h = svg.clientHeight;
@@ -135,7 +169,9 @@ async function load(root: Plot) {
       document.documentElement.dataset.theme === "dark" ||
       (document.documentElement.dataset.theme !== "light" && matchMedia("(prefers-color-scheme: dark)").matches);
     const [active] = matched(root);
-    const key = `${w}:${h}:${imperial()}`;
+    // A held bag stays on the chart whatever the filters leave.
+    if (active) for (const i of picks) active.add(bags[i]?.slug ?? "");
+    const key = !active && !picks.size && !zoom.on() && `${w}:${h}:${imperial()}`;
     const result = await draw(
       bags,
       w,
@@ -144,14 +180,19 @@ async function load(root: Plot) {
       imperial(),
       dark,
       () => new Promise((resolve) => setTimeout(resolve, 0)),
-      active ? undefined : cache.get(key),
-      SCALES[scale as ScaleName],
+      moving ? labels : key ? cache.get(key) : undefined,
+      scale,
+      zoom.view,
+      moving && screen,
+      picks.size ? picks : undefined,
     );
     if (n !== serial) return;
-    if (!active) cache.set(key, result.packed);
     screen = result.screen;
+    labels = result.packed;
+    if (key && !moving) cache.set(key, labels);
     svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
     svg.replaceChildren(...result.shapes.map(makeShape));
+    if (moving) return highlight(hover);
     // Optional Archivo can leave a wider system face on the first visit. Fit only
     // overflowing runs to their reserved width, reading all metrics before writing.
     const widths = [...svg.querySelectorAll("text")].map((label) => {
@@ -170,11 +211,26 @@ async function load(root: Plot) {
     });
     highlight(hover);
   };
+  const zoom = zoomable(svg, bar, said, extent(bags, scale), render);
+  const fit = add(bar, "button", "Zoom to these"),
+    compare = add(bar, "button", "Compare");
+  /** The bags "Zoom to these" shows: the compared ones, or what the filters leave, or the chosen one. */
+  const these = () =>
+    picks.size
+      ? bags.filter((b) => picks.has(b.idx))
+      : listed.length < bags.length
+        ? listed
+        : bags.filter((b) => b.idx === chosen);
+  fit.onclick = () => zoom.show(these());
+  compare.onclick = () => {
+    if (chosen >= 0 && !toggle(chosen)) out.textContent = "Remove a bag to compare another.";
+  };
   root.refresh = () => {
     const [active, text] = matched(root);
     const options = bags
       .filter((b) => !active || active.has(b.slug))
       .sort((a, b) => a.fullName.localeCompare(b.fullName));
+    listed = options;
     pick.replaceChildren(
       new Option(`Find a bag (${options.length})`, "-1"),
       ...options.map((b) => new Option(b.fullName, String(b.idx))),
@@ -190,8 +246,10 @@ async function load(root: Plot) {
     if (!e.buttons && e.pointerType === "mouse" && target(e) !== hover) highlight(target(e));
   };
   svg.onpointerleave = () => highlight(-1);
-  let last: MouseEvent | undefined;
+  let last: MouseEvent | undefined,
+    empty = 0;
   svg.onclick = (e) => {
+    if (zoom.dragged()) return;
     const el = e.target as Element;
     if (el.closest("[data-point] text,.leader")) return select(target(e));
     const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(svg.getScreenCTM()?.inverse());
@@ -207,22 +265,31 @@ async function load(root: Plot) {
       }))
       .filter((a) => a.d < 11)
       .sort((a, b) => a.d - b.d);
-    const repeat = last && Math.hypot(e.clientX - last.clientX, e.clientY - last.clientY) < 3;
+    const gap = last ? Math.hypot(e.clientX - last.clientX, e.clientY - last.clientY) : Infinity;
     last = e;
-    const index = repeat ? near.findIndex((a) => a.id === chosen) : -1;
-    select(near[index + 1]?.id ?? near[0]?.id ?? target(e));
+    const index = gap < 3 ? near.findIndex((a) => a.id === chosen) : -1,
+      id = near[index + 1]?.id ?? near[0]?.id ?? target(e);
+    select(id);
+    // Two taps on empty space zoom in. Repeated taps on a mark still cycle through its neighbours.
+    const twice = id < 0 && gap < 24 && e.timeStamp - empty < 300;
+    if (twice) zoom.at(2, e.clientX, e.clientY);
+    empty = id < 0 && !twice ? e.timeStamp : 0;
   };
   root.refresh();
   window.addEventListener("scroll", position, true);
   new IntersectionObserver(([entry]) => {
-    out.classList.toggle("away", !entry?.isIntersecting);
+    panel.classList.toggle("away", !entry?.isIntersecting);
   }).observe(root);
-  new ResizeObserver(render).observe(svg);
-  new MutationObserver(render).observe(document.documentElement, {
+  const redraw = () => void render();
+  new ResizeObserver(redraw).observe(svg);
+  new MutationObserver(() => {
+    write();
+    redraw();
+  }).observe(document.documentElement, {
     attributes: true,
     attributeFilter: ["data-theme", "data-units"],
   });
-  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", render);
+  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", redraw);
 }
 const root = document.querySelector<Plot>("#vplot");
 if (root)
