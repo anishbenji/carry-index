@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join, matchesGlob, posix } from "node:path";
 import { brotliCompressSync, constants, gzipSync } from "node:zlib";
 import type { RouteBudgets, RouteType } from "../../deploy/src/route-budgets.ts";
@@ -250,26 +250,42 @@ function resolveScript(address: string, from: string): string | undefined {
 }
 
 /**
- * The one other data file a page may name uncounted: the airline summary, on `<main>`, which its scripts fetch and check
- * against `data-sri` when a reader comes near an airline result (owner, 22 Dec 2026). `fabrics-budget.test.ts` caps it.
+ * The one other data file a page may name uncounted: the airline summary, on the `<main>` of a bag page or a list, whose
+ * scripts fetch it and check it against `data-sri` when a reader comes near an airline result (owner, 22 Dec 2026).
  */
 const AIRLINE_SUMMARY =
   /<main data-summary="\/(assets\/summary-([0-9a-f]{64})\.json)" data-sri="sha256-([A-Za-z0-9+/]{43}=)">/;
+const AIRLINE_SUMMARY_TYPES: readonly string[] = ["bag", "backpacks"];
+/** The most the summary may be in each encoding, in bytes. */
+export const AIRLINE_SUMMARY_LIMIT = 3000;
 
 /**
  * `html` without the first airline summary address, and what is wrong with it: any other mention of the file, or of
  * another, is still counted as a script the page names.
  */
-function withoutAirlineSummary(siteDir: string, html: string): { html: string; problems: string[] } {
+function withoutAirlineSummary(
+  siteDir: string,
+  html: string,
+  cache: Map<string, Compressed>,
+): { html: string; problems: string[] } {
   const [tag, file = "", hex, sri] = AIRLINE_SUMMARY.exec(html) ?? [];
   if (tag === undefined) return { html, problems: [] };
   const rest = html.replace(tag, "<main>");
   const path = join(siteDir, file);
   if (!existsSync(path))
     return { html: rest, problems: [`the airline summary the page names, /${file}, is not in the built site`] };
-  const digest = createHash("sha256").update(readFileSync(path)).digest();
-  const matches = digest.toString("hex") === hex && digest.toString("base64") === sri;
-  return { html: rest, problems: matches ? [] : [`/${file} does not match the digests in its name and data-sri`] };
+  const problems: string[] = [];
+  const bytes = readFileSync(path);
+  const digest = createHash("sha256").update(bytes).digest();
+  if (digest.toString("hex") !== hex || digest.toString("base64") !== sri)
+    problems.push(`/${file} does not match the digests in its name and data-sri`);
+  const size = cache.get(file) ?? compressed(bytes);
+  cache.set(file, size);
+  if (Math.max(size.gzip, size.brotli) > AIRLINE_SUMMARY_LIMIT)
+    problems.push(`/${file} exceeds ${AIRLINE_SUMMARY_LIMIT} B`);
+  const summaries = readdirSync(join(siteDir, "assets")).filter((name) => matchesGlob(name, "summary-*.json"));
+  if (summaries.length > 1) problems.push(`the built site has ${summaries.length} airline summaries, not one`);
+  return { html: rest, problems };
 }
 
 /**
@@ -277,7 +293,7 @@ function withoutAirlineSummary(siteDir: string, html: string): { html: string; p
  * on its own, summed per encoding. Files are the ones the page names (a `src`, a script preload, a root-relative path in
  * its markup, an import in an inline script), resolved against the page's folder, and, transitively, their static
  * imports, resolved against their own; with `widget-code-included`, also every module they can load with `import()`.
- * A script from outside the site, or named but missing from it, is a problem, never 0 B.
+ * A script from outside the site, or named but missing from it, is a problem, never 0 B. `type` is the page's route type.
  */
 export function pageScripts(
   siteDir: string,
@@ -285,13 +301,16 @@ export function pageScripts(
   html: string,
   counts: RouteType["javascript"]["counts"],
   cache: Map<string, Compressed> = new Map(),
+  type = "",
 ): { size: Compressed; files: string[]; problems: string[] } {
   const size: Compressed = { gzip: 0, brotli: 0 };
   const queue: { address: string; from: string }[] = [];
   const problems: string[] = [];
-  const summary = withoutAirlineSummary(siteDir, html);
-  html = summary.html;
-  problems.push(...summary.problems);
+  if (AIRLINE_SUMMARY_TYPES.includes(type)) {
+    const summary = withoutAirlineSummary(siteDir, html, cache);
+    html = summary.html;
+    problems.push(...summary.problems);
+  }
   // Only the two deferred URLs in the chart frame qualify. A preload, script tag or other
   // reference to the same file still goes through the ordinary queue.
   const frame =
@@ -552,7 +571,7 @@ export function evaluateRouteBudgets(root: string): RouteResult {
         );
       }
     }
-    const js = pageScripts(siteDir, page, html, row.javascript.counts, scriptCache);
+    const js = pageScripts(siteDir, page, html, row.javascript.counts, scriptCache, type);
     for (const problem of js.problems) fail(`route size: ${page} (${type}): ${problem}: FAIL`);
     report(
       js.size.gzip <= row.javascript.limit && js.size.brotli <= row.javascript.limit,

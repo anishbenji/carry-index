@@ -1,3 +1,3 @@
 ### Changed
 
-- When a new bag is added, returning readers no longer download the bag pages’ and lists’ scripts again.
+- Changes to the airline summary no longer make returning readers download the bag pages’ and lists’ scripts again.
