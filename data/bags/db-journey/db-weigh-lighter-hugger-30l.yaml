@@ -172,6 +172,11 @@ variants:
     source: https://dbjourney.com/en-us/products/weigh-lighter-hugger-backpack-30l-weigh-darker
     permission: none
   checks:
+  - date: '2026-12-22'
+    source: db-weigh-lighter-hugger-30l-weigh-darker
+    basis: page
+    method: Maker product page, price read
+    fields: [price]
   - date: '2026-11-13'
     source: db-weigh-lighter-hugger-30l-weigh-darker
     basis: page
@@ -272,6 +277,12 @@ variants:
     dims: 52 x 31 x 22.5 cm (H x W x D)
   made_in: Vietnam
   checks:
+  - date: '2026-12-22'
+    source: db-hugger-backpack-30l-black-out-us
+    basis: page
+    method: Maker product page, price read
+    fields: [price]
+    note: Read on Db's US store page for the Black Out colourway of the same Hugger Backpack 30L.
   - date: '2026-11-13'
     source: db-hugger-backpack-30l-oatmilk
     basis: page
