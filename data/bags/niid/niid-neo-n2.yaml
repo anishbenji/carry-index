@@ -65,7 +65,11 @@ variants:
     affiliate_url: null
   fabric:
     shell:
-    - niid-neo-shield-210d
+    - niid-neo-shield-210d-polyester
+    - niid-neo-shield-210d-nylon
+    listed_as:
+    - polyester
+    - nylon
     shell_as_written: NEO Shield (Polyester / Nylon)
   volume_l: 9
   weight_g: 500
@@ -84,8 +88,11 @@ variants:
   colourways:
   - name: Dewy Moss
   - name: Diamond Grid Black
+    shell: niid-neo-shield-210d-polyester
   - name: Pearly Gray
+    shell: niid-neo-shield-210d-polyester
   - name: Graphite Gray
+    shell: niid-neo-shield-210d-nylon
   checks:
   - date: '2026-12-21'
     source: niid-neo-n2
@@ -106,6 +113,14 @@ variants:
     - dims_cm
     - fabric.shell
     note: 'Recommended Capacity: 8+1L. Max Capacity: 10+1.1L. Compatible: iPad Pro - 11 inch.'
+  - date: '2026-12-23'
+    source: makuake-niid-neo-n2
+    basis: page
+    method: Specification list of the N2's Japanese campaign, run by NIID's distributor in Japan
+    fields:
+    - fabric.shell
+    note: Nylon for Graphite Gray, polyester for Diamond Grid Black and Pearly Gray. Dewy Moss is not in the list. NIID's own
+      shop image descriptions name nylon for Diamond Grid Black and Pearly Gray.
   - date: '2026-12-21'
     source: niid-warranty
     basis: page
@@ -180,4 +195,17 @@ features:
   - niid-neo-n2
   applies_to:
   - niid-neo-n2-neo-shield
-claims: []
+claims:
+- id: niid-neo-n2-note-fabric
+  kind: note
+  text: NIID's Japanese distributor lists Graphite Gray in nylon, and Diamond Grid Black and Pearly Gray in polyester.
+  support: one distributor page
+  scope: material
+  basis: unstated
+  about: fabric
+  sources:
+  - makuake-niid-neo-n2
+  observed_on:
+  - niid-neo-n2-neo-shield
+  status: approved
+  wording_note: Wording proposed on 23 Dec 2026. The owner has not approved it yet; do not merge before that.

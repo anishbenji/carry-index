@@ -1333,7 +1333,7 @@ alpaka-axoflux-x-grid-210d-nylon:
     fields:
     - name_as_written
   fibre: nylon
-niid-neo-shield-210d:
+niid-neo-shield-210d-nylon:
   name: NEO Shield 210D
   maker: NIID
   family: nylon
@@ -1350,10 +1350,43 @@ niid-neo-shield-210d:
     method: Maker campaign comparison chart and colour images
     fields:
     - name_as_written
-    note: The Kickstarter chart says Polyester / Nylon for the bag. NIID’s N2 storefront image descriptions name nylon
-      for Dewy Moss, Diamond Grid Black and Pearly Gray. The Japanese N2 campaign names nylon for Graphite Gray
-      and polyester for Diamond Grid Black and Pearly Gray. Nylon is the catalogue family for the shared record.
-  fibre: Polyester / Nylon
+    note: The Kickstarter chart says Polyester / Nylon for the bag, at 210D in every colour.
+  - date: '2026-12-23'
+    source: makuake-niid-neo-n2
+    basis: page
+    method: Specification list of the N2's Japanese campaign, run by NIID's distributor in Japan
+    fields:
+    - name_as_written
+    note: Names nylon for Graphite Gray. Dewy Moss is not in the list.
+  fibre: nylon
+niid-neo-shield-210d-polyester:
+  name: NEO Shield 210D
+  maker: NIID
+  family: polyester
+  construction: Water-repellent 210D fabric
+  uhmwpe_role: none
+  uhmwpe_content:
+    published: false
+  in_uhmwpe_section:
+    decision: not-applicable
+  checks:
+  - date: '2026-12-21'
+    source: niid-neo-kickstarter
+    basis: page
+    method: Maker campaign comparison chart and colour images
+    fields:
+    - name_as_written
+    note: The Kickstarter chart says Polyester / Nylon for the bag, at 210D in every colour.
+  - date: '2026-12-23'
+    source: makuake-niid-neo-n2
+    basis: page
+    method: Specification list of the N2's Japanese campaign, run by NIID's distributor in Japan
+    fields:
+    - name_as_written
+    note: Names polyester for Diamond Grid Black and Pearly Gray. Dewy Moss is not in the list. NIID's own N2 shop
+      image descriptions name nylon for Dewy Moss, Diamond Grid Black and Pearly Gray, so the two pages disagree on
+      the last two. No data sheet, coating or mill is published.
+  fibre: polyester
 aer-cordura-crinkle-210d:
   name: CORDURA 210D crinkle nylon
   maker: CORDURA

@@ -3623,6 +3623,22 @@ bag-and-wallet-alpaka-flight-tote:
   archived: null
   last_ok: '2026-12-21'
   published: '2025-12-16'
+makuake-niid-neo-n2:
+  url: https://www.makuake.com/project/niid_neo_nomad2/
+  kind: other
+  publisher: Makuake
+  relays_maker_info: true
+  archived: null
+  last_ok: '2026-12-23'
+  opened_by: Claude through Firecrawl on 23 Dec 2026
+makuake-niid-neo-n2-n1l:
+  url: https://www.makuake.com/project/neo_n2_n1l/
+  kind: other
+  publisher: Makuake
+  relays_maker_info: true
+  archived: null
+  last_ok: '2026-12-23'
+  opened_by: Claude through Firecrawl on 23 Dec 2026
 makuake-magazine-niid-neo-n2:
   url: https://magazine.makuake.com/articles/niid_neo_nomad2
   kind: launch-coverage
