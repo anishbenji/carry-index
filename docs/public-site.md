@@ -272,7 +272,7 @@ fabric family notes) is in `src/pages.tsx`.
   drawn by its published height (times a view's body correction, see Drawings), with height, width and depth lines
   from the card's builds. When only some of a card's builds have a size, each of those has its own lines, marked
   with its pane, so a chosen build with no size shows none.
-- On `/backpacks`, `build/weight-chart.ts` draws two still SVGs in grams and litres. A phone gets
+- On `/backpacks` and `/slings`, `build/weight-chart.ts` draws two still SVGs in grams and litres. A phone gets
   the narrow picture. As the chart approaches the screen the directory loads the chart script,
   which requests the data with an integrity check. A failed download gets one retry. The picture
   stays until the interactive drawing is ready. The seal checks the data against `weightChartSchema`.
@@ -281,6 +281,8 @@ fabric family notes) is in `src/pages.tsx`.
   Twelve dashed guides run from red at the heavy end to green at the light end. Each has a caption.
   Metric uses 15 to 50 g/L in steps of 5, then 60, 70, 80 and 95. Imperial uses 4, 5, 6, 7, 8, 9, 10,
   12, 14, 17, 21 and 28 L/lb, spaced by slope.
+  `/slings` sets `scale` in `TYPE_GROUPS`, which picks its entry in `SCALES`: gridlines every 100 g or 0.25 lb and the
+  `COMPACT_LINES` guides, from the one at or just past the densest bag to the one just past the lightest.
   The page reserves space for the controls before the script arrives. Print scales the whole drawing to fit.
   Equal volumes can shift by up to 0.4 L, short of halfway to the next volume. A name can sit beside
   a mark or point anywhere clear on its range. The two saved layouts use tenths of a pixel.

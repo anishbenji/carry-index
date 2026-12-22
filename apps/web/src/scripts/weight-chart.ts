@@ -1,6 +1,6 @@
 import type { WeightChart } from "@cj/schema";
-import type { Labels, Shape } from "../weight/draw.ts";
-import { clamp, draw, fabrics, light, measureName, night, records } from "../weight/draw.ts";
+import type { Labels, ScaleName, Shape } from "../weight/draw.ts";
+import { clamp, draw, fabrics, light, measureName, night, records, SCALES } from "../weight/draw.ts";
 import type { ScreenBag } from "../weight/place.ts";
 import { add, verifiedText } from "./verified-asset.ts";
 
@@ -18,7 +18,7 @@ function makeShape([tag, attrs, children]: Shape): SVGElement {
   return node;
 }
 async function load(root: Plot) {
-  const { json: url, integrity } = root.dataset;
+  const { json: url, integrity, scale } = root.dataset;
   if (!url || !integrity) return;
   // The seal validates the schema. Integrity binds the response to those exact bytes.
   const data: WeightChart = JSON.parse(await verifiedText({ url, integrity }, AbortSignal.timeout(12000)));
@@ -124,6 +124,7 @@ async function load(root: Plot) {
       dark,
       () => new Promise((resolve) => setTimeout(resolve, 0)),
       active ? undefined : cache.get(key),
+      SCALES[scale as ScaleName],
     );
     if (n !== serial) return;
     if (!active) cache.set(key, result.packed);

@@ -54,7 +54,7 @@ import { BACKPACK_FALLBACK_FILE } from "../src/routes.ts";
 import { BOOT_SCRIPT_MAX_BYTES, bootScript, footerBootScript } from "../src/scripts/boot.ts";
 import { applyUnits } from "../src/scripts/controls-dom.ts";
 import { initListing } from "../src/scripts/listing-dom.ts";
-import { draw, records } from "../src/weight/draw.ts";
+import { draw, records, SCALES } from "../src/weight/draw.ts";
 import { CATALOGUE } from "./fixtures.ts";
 import { nounUses, wordingReport } from "./noun-uses.ts";
 
@@ -368,29 +368,43 @@ const reviewedPhonePairs = [
   "evergoods-civic-half-zip-26l / rework-toshi-pack-25l-v2",
   "evergoods-mountain-panel-loader-22l / ula-cicada-22l",
 ];
-it.each([348, 1082])("reviews overlapping backpack marks and saved labels at %i drawing pixels", async (width) => {
-  const { backpacks } = sharedSheet(realCatalogue());
-  const { files, frame } = await weightAssets(backpacks);
+const reviewedSlingPairs = { 348: [], 1082: ["aer-day-sling-4-max / rework-toshi-sling-6l-v2"] };
+it.each([
+  ["backpacks", 348],
+  ["backpacks", 1082],
+  ["slings", 348],
+  ["slings", 1082],
+] as const)("reviews overlapping %s marks and saved labels at %i drawing pixels", async (list, width) => {
+  const catalogue = realCatalogue();
+  const listed =
+    list === "slings"
+      ? catalogue.models.filter((m) => ["sling", "crossbody"].includes(m.category) && m.builds.length > 0)
+      : sharedSheet(catalogue).backpacks;
+  const scale = SCALES[list];
+  const { files, frame } = await weightAssets(listed, list);
   const data: WeightChart = JSON.parse(files.get(frame.url.slice(1)) ?? "");
   const bags = records(data.models);
-  const result = await draw(bags, width, width === 348 ? 1000 : 1120, null, false, false, async () => {});
+  const height = width === 348 ? 1000 : 1120;
+  const result = await draw(bags, width, height, null, false, false, async () => {}, undefined, scale);
   expect(result.packed).toEqual(width === 348 ? data.phone : data.wide);
   const densities = bags.flatMap((b) => b.builds.map((d) => d.grams / d.litres));
   for (const imperial of [false, true]) {
     const drawing = imperial
-      ? await draw(bags, width, width === 348 ? 1000 : 1120, null, true, false, async () => {})
+      ? await draw(bags, width, height, null, true, false, async () => {}, undefined, scale)
       : result;
     const values = densities.map((k) => (imperial ? GRAMS_PER_POUND / k : k));
     const captions = [...JSON.stringify(drawing.shapes).matchAll(/"(\d+) (?:g\/L|L\/lb)"/g)].map((m) => Number(m[1]));
-    expect(captions).toHaveLength(12);
-    expect(captions.filter((v) => v < Math.min(...values))).toHaveLength(1);
-    expect(captions.filter((v) => v > Math.max(...values))).toHaveLength(1);
+    expect(captions).toHaveLength(list === "backpacks" ? 12 : imperial ? 7 : 6);
+    const [low, high] = [Math.min(...values), Math.max(...values)];
+    // The densest guide can pass through the densest mark, as the slings' 200 g/L one does.
+    expect(captions.filter((v) => (imperial ? v <= low : v >= high))).toHaveLength(1);
+    expect(captions.filter((v) => (imperial ? v > high : v < low))).toHaveLength(1);
   }
   if (width === 348) {
     // Caption placement is independent of names. Skip name layout for the width sweep.
     for (let w = 278; w <= 558; w++)
       for (const imperial of [false, true]) {
-        const { unplaced } = await draw(bags, w, 1000, null, imperial, false, async () => {}, []);
+        const { unplaced } = await draw(bags, w, 1000, null, imperial, false, async () => {}, [], scale);
         expect(unplaced, `${w}px ${imperial ? "imperial" : "metric"}`).toEqual([]);
       }
   }
@@ -419,9 +433,10 @@ it.each([348, 1082])("reviews overlapping backpack marks and saved labels at %i 
       )
         pairs.push(`${a.model} / ${b.model}`);
     }
-  expect(pairs.sort((a, b) => a.localeCompare(b))).toEqual(width === 348 ? reviewedPhonePairs : []);
+  const reviewed = list === "slings" ? reviewedSlingPairs[width] : width === 348 ? reviewedPhonePairs : [];
+  expect(pairs.sort((a, b) => a.localeCompare(b))).toEqual(reviewed);
   const active = new Set(bags.slice(0, 12).map((b) => b.slug));
-  const filtered = await draw(bags, width, width === 348 ? 1000 : 1120, active, false, false, async () => {});
+  const filtered = await draw(bags, width, height, active, false, false, async () => {}, undefined, scale);
   expect(filtered.screen.map((s) => s.dots)).toEqual(result.screen.map((s) => s.dots));
   for (const [i] of filtered.packed) expect(active.has(bags[i]?.slug ?? "")).toBe(true);
 });

@@ -695,7 +695,7 @@ describe("Brotli edge safety margin in route budgets", () => {
   });
 });
 
-it("separates only the lazy backpack chart pair and still counts lookalikes and direct scripts", () => {
+it("separates only the lazy weight chart pair on /backpacks and /slings, and still counts lookalikes and direct scripts", () => {
   const js = "assets/weight-chart-12345678.js",
     data = "assets/weight-chart-12345678.json";
   const extra = ["assets/weight-chart-extra-12345678.js", "assets/weight-chart-extra-12345678.json"];
@@ -711,6 +711,7 @@ it("separates only the lazy backpack chart pair and still counts lookalikes and 
   expect(measure(frame).files).toEqual([]);
   expect(measure(frame + extra.map((f) => `<div data-src="/${f}"></div>`).join("")).files).toEqual(extra);
   expect(measure(`${frame}<script src="/${js}"></script>`).files).toContain(js);
+  expect(measure(frame, "slings.html").files).toEqual([]);
   expect(measure(frame, "bags.html").files).toEqual([js, data]);
 });
 it.each(["js", "json"])("caps chart %s on its own", (ext) => {

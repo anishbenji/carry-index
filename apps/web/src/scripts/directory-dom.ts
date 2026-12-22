@@ -118,7 +118,7 @@ export function initDirectory(doc: Document): void {
         )
       : [],
   );
-  const plot = LARGE && !COMBINED && doc.querySelector<import("./weight-chart.ts").Plot>("#vplot");
+  const plot = doc.querySelector<import("./weight-chart.ts").Plot>("#vplot");
   if (plot)
     new IntersectionObserver(
       (entries, o) => {
@@ -297,7 +297,10 @@ export function initDirectory(doc: Document): void {
     if (plot && changed) {
       plot.match = [
         filter ? new Set(rows.filter((r) => !r.el.hidden).map((r) => r.el.id.slice(4))) : null,
-        PACK_KEYS.flatMap((k) => chosen[k].map((v) => (k === "maker" ? makers?.[v] : label(k, v)))).join(" · "),
+        [
+          ...(typeField?.value ? [typeField.selectedOptions[0]?.text] : []),
+          ...PACK_KEYS.flatMap((k) => chosen[k].map((v) => (k === "maker" ? makers?.[v] : label(k, v)))),
+        ].join(" · "),
       ];
       plot.refresh?.();
     }
@@ -362,7 +365,7 @@ export function initDirectory(doc: Document): void {
   const message = (text = ""): void => {
     error.textContent = text;
     // Every restored, cleared or undone choice comes through here.
-    if (COMBINED && typeField) typeField.value = chosen.type;
+    if (typeField) typeField.value = chosen.type;
     if (text) paint?.();
     for (const input of rangeInputs) {
       if (text) input.setAttribute("aria-invalid", "true");

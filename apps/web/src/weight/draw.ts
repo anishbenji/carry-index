@@ -1,4 +1,5 @@
 import type { WeightChart } from "@cj/schema";
+import { COMPACT_LINES } from "../chart.ts";
 import { GRAMS_PER_POUND } from "../scripts/units.ts";
 import type { BagRecord, Box } from "./place.ts";
 import { layoutScreenBags, placeLabels, wrapTwoLines } from "./place.ts";
@@ -39,6 +40,34 @@ export function records(models: WeightChart["models"]): BagRecord[] {
   });
 }
 export type Labels = WeightChart["phone"];
+
+interface Scale {
+  /** Litres left clear at each side. */
+  pad: number;
+  grams: number;
+  pounds: number;
+  /** The density guides, densest first. */
+  metric: readonly number[];
+  imperial: readonly number[];
+}
+export const SCALES = {
+  backpacks: {
+    pad: 3,
+    grams: 200,
+    pounds: 0.5,
+    // Whole L/lb values spaced by slope, with smaller angular gaps towards the light end.
+    metric: [95, 80, 70, 60, 50, 45, 40, 35, 30, 25, 20, 15],
+    imperial: [4, 5, 6, 7, 8, 9, 10, 12, 14, 17, 21, 28],
+  },
+  slings: {
+    pad: 1,
+    grams: 100,
+    pounds: 0.25,
+    metric: COMPACT_LINES.flatMap(([rate]) => rate ?? []),
+    imperial: COMPACT_LINES.flatMap(([, rate]) => rate ?? []),
+  },
+} satisfies Record<string, Scale>;
+export type ScaleName = keyof typeof SCALES;
 export async function draw(
   bags: BagRecord[],
   W: number,
@@ -48,11 +77,12 @@ export async function draw(
   dark: boolean,
   pause: () => Promise<void>,
   saved?: Labels,
+  scale: Scale = SCALES.backpacks,
 ) {
   const paper = dark ? "#15202b" : "#fff",
     palette = dark ? night : light;
-  const x0 = Math.floor(Math.min(...bags.map((b) => b.minL))) - 3,
-    dx = Math.ceil(Math.max(...bags.map((b) => b.maxL))) + 3 - x0;
+  const x0 = Math.max(0, Math.floor(Math.min(...bags.map((b) => b.minL))) - scale.pad),
+    dx = Math.ceil(Math.max(...bags.map((b) => b.maxL))) + scale.pad - x0;
   const low = Math.max(0, Math.floor(Math.min(...bags.map((b) => b.minG)) / 100) * 100 - 50),
     dy = Math.ceil(Math.max(...bags.map((b) => b.maxG)) / 100) * 100 + 80 - low;
   const L = 43,
@@ -77,7 +107,7 @@ export async function draw(
   ];
   const sx = [1, 2, 5, 10, 20, 50].find((k) => k >= (dx * (w > 500 ? 64 : 37)) / w) ?? 100,
     u = imperial ? GRAMS_PER_POUND : 1,
-    sy = imperial ? 0.5 : 200;
+    sy = imperial ? scale.pounds : scale.grams;
   for (let l = 0; l <= x0 + dx; l += sx) {
     const x = X(l);
     if (x < L || x > R) continue;
@@ -90,10 +120,13 @@ export async function draw(
     grid += `M${L} ${y}H${R}`;
     axes.push(txt(L - 7, y + 4, Number(g.toFixed(2)), "end"));
   }
-  // Whole L/lb values spaced by slope, with smaller angular gaps towards the light end.
-  const rates = imperial
-    ? [4, 5, 6, 7, 8, 9, 10, 12, 14, 17, 21, 28]
-    : [95, 80, 70, 60, 50, 45, 40, 35, 30, 25, 20, 15];
+  const slope = (v: number) => (imperial ? u / v : v),
+    densities = bags.flatMap((b) => b.builds.map((d) => d.grams / d.litres)),
+    listed = imperial ? scale.imperial : scale.metric;
+  // From the guide at or just past the densest mark to the one just past the lightest.
+  const from = listed.findLastIndex((v) => slope(v) >= Math.max(...densities)),
+    to = listed.findIndex((v) => slope(v) < Math.min(...densities));
+  const rates = listed.slice(Math.max(0, from), to < 0 ? undefined : to + 1);
   const inks = dark
     ? [
         "#e66680",
@@ -123,7 +156,7 @@ export async function draw(
         "#2e8a70",
         "#1b8378",
       ];
-  const slopes = rates.map((v) => (imperial ? u / v : v));
+  const slopes = rates.map(slope);
   const gramsAt = (py: number) => low + (dy * (B - py)) / h;
   const unplaced: number[] = [];
   function caption(x: number, y: number, k: number) {
@@ -162,7 +195,7 @@ export async function draw(
       {
         class: "ray",
         d: `M${X(0)} ${Y(0)}L${x} ${y}`,
-        color: inks[index] ?? "currentColor",
+        color: inks[Math.round((index * (inks.length - 1)) / (rates.length - 1))] ?? "currentColor",
         stroke: "currentColor",
         "stroke-dasharray": "5 5",
         opacity: ".55",
