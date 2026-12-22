@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
@@ -17,7 +17,8 @@ test.beforeAll(() => {
 });
 test.afterAll(() => site.remove());
 
-for (const count of [21, 30, 60, 61] as const) {
+// Each side of a page boundary: 21 bags start the second page and 41 the third; 40 fill two exactly.
+for (const count of [21, 40, 41, 61] as const) {
   test(`${count} backpacks without scripts, both lists and every fragment`, once, async ({ page }) => {
     const built = count === 61 ? site : buildLargeSite(count);
     try {
@@ -29,6 +30,7 @@ for (const count of [21, 30, 60, 61] as const) {
         const all = new Set<string>();
         let ids: string[] = [];
         const pages = Math.ceil(count / 20);
+        expect(existsSync(join(built.client, `${base}/page/${pages + 1}.html`))).toBe(false);
         for (let n = 1; n <= pages + 1; n++) {
           const path = base + (n === 1 ? "" : n > pages ? "/compare" : `/page/${n}`);
           const html = readFileSync(join(built.client, `${path}.html`), "utf8");
@@ -131,11 +133,14 @@ test("data saver waits, sort then filter draws only matches", once, async ({ pag
   await expect(page.locator("[data-count]")).toHaveText("Filtering…");
   wire.release();
   await expect(page).toHaveURL(/backpacks\?volume=20-24&sort=weight-desc$/);
-  const weights = await page
-    .locator(cards)
-    .evaluateAll((els) =>
-      els.map((el) => Number(el.getAttribute("data-weight-max") ?? el.getAttribute("data-weight-g"))),
-    );
+  // A filtered list sorts by the lightest version that matches, so a bag's other versions do not count.
+  const weights = await page.locator(cards).evaluateAll((els) =>
+    els.map((el) => {
+      const versions = JSON.parse(el.getAttribute("data-figures") ?? "[]") as [string, number, number][];
+      if (versions.length === 0) return Number(el.getAttribute("data-weight-g"));
+      return Math.min(...versions.filter(([, , litres]) => litres >= 20 && litres <= 24).map(([, grams]) => grams));
+    }),
+  );
   expect(weights.length).toBeGreaterThan(0);
   expect(weights.length).toBeLessThanOrEqual(20);
   expect(weights).toEqual([...weights].sort((a, b) => b - a));

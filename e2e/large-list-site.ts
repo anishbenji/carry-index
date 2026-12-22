@@ -29,7 +29,7 @@ const TYPES: Readonly<Record<string, string>> = {
 };
 
 export function buildLargeSite(
-  count: 21 | 23 | 30 | 40 | 60 | 61 | 80,
+  count: 21 | 23 | 40 | 41 | 61 | 80,
   list: "backpacks" | "slings" = "backpacks",
 ): LargeSite {
   const dir = mkdtempSync(join(tmpdir(), `cj-large-${count}-`));

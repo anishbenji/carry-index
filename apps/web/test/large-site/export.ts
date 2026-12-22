@@ -20,9 +20,14 @@ const list = (process.env.LARGE_LIST ?? "backpacks") as LargeList;
 // backpacks out.
 const real = catalogue.models.filter(inList(list));
 // Both routes need the requested count, including after the catalogue adds other fabrics.
-const published = real
-  .filter((m) => list === "slings" || m.builds.some((b) => b.fabric === "uhmwpe"))
-  .slice(0, count - 1);
+const wanted = real.filter((m) => list === "slings" || m.builds.some((b) => b.fabric === "uhmwpe"));
+// The UHMWPE bags have the most versions, so a short list keeps those with the fewest; its first page then holds cards as
+// long as a published page's. From 30 bags every published one is in.
+const kept =
+  list === "slings"
+    ? wanted.slice(0, count - 1)
+    : [...wanted].sort((a, b) => a.builds.length - b.builds.length).slice(0, Math.ceil(count * 0.7));
+const published = wanted.filter((m) => kept.includes(m));
 const left = new Set(real.filter((m) => !published.includes(m)).map(({ slug }) => slug));
 catalogue.models = catalogue.models.filter(({ slug }) => !left.has(slug));
 catalogue.listing = catalogue.listing.filter(({ slug }) => !left.has(slug));
