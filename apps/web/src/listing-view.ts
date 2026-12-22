@@ -395,7 +395,7 @@ export const FAMILIES: readonly {
   {
     name: "ALPAKA Ultradyne",
     ...noteLink("uhmwpe", "#house"),
-    text: "ALPAKA describes the face of Ultradyne as up to 60% UHMWPE with recycled polyester, over a recycled nylon grid and a recycled PET backing.",
+    text: "A woven face over a reinforcing grid and a backing. ALPAKA gives the face as up to 60% UHMWPE with recycled polyester, the grid as recycled nylon and the backing as recycled PET, with no DWR coating. Its figures are 65 and 80 lb tear strength, 3,600 abrasion cycles and over 200 psi water resistance, with no test methods named.",
     fabric: "uhmwpe",
     styles: [],
     families: ["Ultradyne"],
@@ -427,7 +427,7 @@ export const FAMILIES: readonly {
   {
     name: "Polyester",
     ...noteLink("polyester", "#types"),
-    text: "Polyester takes up almost no water. Most recycled bag polyester starts as plastic bottles.",
+    text: "Bag polyester is PET, the same polymer as drink bottles and the films inside many laminates. In normal air it takes up 0.4–0.8% water, against 4.0–4.5% for nylon 6,6. It stretches 12–18% before breaking, against 15–28% for nylon, and resists UV better. At the same denier, a polyester yarn is about 9% thinner because the fibre is denser. tomtoc describes its 840D fabric as recycled polyester with GRS certification.",
     fabric: "polyester",
     styles: [],
     families: ["polyester"],
