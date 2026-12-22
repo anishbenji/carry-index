@@ -29,11 +29,12 @@ export function zoomable(
 
   const look = (kx: number, ky: number, x: number, y: number, wait = 0) => {
     Object.assign(view, { kx, ky, x: clamp(x, 0, 1 - 1 / kx), y: clamp(y, 0, 1 - 1 / ky) });
-    sync();
     cancelAnimationFrame(frame);
     clearTimeout(timer);
     frame = requestAnimationFrame(() => {
       void draw(true);
+      // After `draw` has read the chart's size, so the browser restyles once for both.
+      sync();
       timer = window.setTimeout(async () => {
         await draw();
         said.textContent = `Bags in view: ${svg.querySelectorAll("[data-point]:not([data-dim])").length}, from ${litres(view.x)} to ${litres(view.x + 1 / view.kx)} L`;
@@ -66,7 +67,7 @@ export function zoomable(
     };
     const [x, w] = middle("minL", "maxL", x0, dx),
       [y, h] = middle("minG", "maxG", low, dy),
-      kx = keep ? view.kx : clamp(0.65 / w, 1, 8),
+      kx = keep ? view.kx : clamp(0.55 / w, 1, 8),
       ky = keep ? view.ky : clamp(0.8 / h, 1, 8);
     look(kx, ky, x - 0.5 / kx, 1 - y - 0.5 / ky);
   };

@@ -128,9 +128,11 @@ async function load(root: Plot) {
     }
     tip.textContent = bags[id]?.shortName ?? "";
     panel.classList.toggle("pinned", id >= 0 || picks.size > 0);
-    out.textContent =
+    const text =
       about(id) ||
       (picks.size ? "" : "Choose a bag to see its fabrics and weights. Tap again to cycle through nearby bags.");
+    // New text here makes the browser restyle the whole page, even when it says the same.
+    if (out.textContent !== text) out.textContent = text;
     compare.ariaDisabled = String(chosen < 0);
     fit.ariaDisabled = String(!these().length);
     position();
