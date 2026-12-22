@@ -1,7 +1,7 @@
 # Large-list evidence
 
 Run `bun run build` and then `bun run evidence:large-list`. Record the tested commit, command,
-passes and failures for each of the four projects, and 21-bag HTML and CSS sizes in the PR body.
+passes and failures for each of the four projects, and 21-bag HTML and CSS sizes from real bags (below) in the PR body.
 Report gzip levels 8 and 9 and Brotli qualities 4 and 11. HTML must be at most 39,999 bytes
 and CSS must be under 10,000 bytes.
 
@@ -23,7 +23,10 @@ Reviewers should require a fresh run for changes to any of these paths or condit
 
 The numbered-page evidence builds 21, 40, 41 and 61 backpacks once each. It prints the larger gzip
 and Brotli measurements for both lists, every page and each comparison, and counts the header
-rules. Keep these builds in this on-demand suite. The default suite checks the published lists themselves,
+rules. The bags it adds are made up and have one version each, so its pages are smaller than a real
+list of the same length: read it as evidence of how the pages work. For sizes, build with real bags
+moved into the list (`apps/web/test/uhmwpe-export.ts`, checked by `apps/web/test/fabrics-budget.test.ts`).
+Keep these builds in this on-demand suite. The default suite checks the published lists themselves,
 at whatever size they are (`e2e/published-lists.spec.ts`).
 `combined.spec.ts` builds a combined list of 23 and of 40 synthetic bags and checks the same limits, the Type filter, the
 sort, old links, failed downloads, printing and pages without scripts.

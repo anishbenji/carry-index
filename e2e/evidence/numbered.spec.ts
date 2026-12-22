@@ -133,12 +133,20 @@ test("data saver waits, sort then filter draws only matches", once, async ({ pag
   await expect(page.locator("[data-count]")).toHaveText("Filtering…");
   wire.release();
   await expect(page).toHaveURL(/backpacks\?volume=20-24&sort=weight-desc$/);
-  // A filtered list sorts by the lightest version that matches, so a bag's other versions do not count.
+  // A filtered list sorts by the lightest version that matches, so a bag's other versions do not count. The band ends
+  // just before 25 L, and a version matches when any part of its reported range is inside it.
   const weights = await page.locator(cards).evaluateAll((els) =>
     els.map((el) => {
-      const versions = JSON.parse(el.getAttribute("data-figures") ?? "[]") as [string, number, number][];
+      const versions = JSON.parse(el.getAttribute("data-figures") ?? "[]") as [string, number][];
       if (versions.length === 0) return Number(el.getAttribute("data-weight-g"));
-      return Math.min(...versions.filter(([, , litres]) => litres >= 20 && litres <= 24).map(([, grams]) => grams));
+      const inBand = ([slug]: [string, number]) => {
+        const sizes = el.querySelector<HTMLElement>(`[data-version="${slug}"]`)?.dataset.vol?.split(",") ?? [];
+        return sizes.some((size) => {
+          const ends = size.split("-").map(Number);
+          return Math.max(...ends) >= 20 && Math.min(...ends) < 25;
+        });
+      };
+      return Math.min(...versions.filter(inBand).map(([, grams]) => grams));
     }),
   );
   expect(weights.length).toBeGreaterThan(0);
