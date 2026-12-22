@@ -16,6 +16,7 @@ import { postOf } from "../build/journal.ts";
 import { CARDS_IN_HTML } from "../build/later-cards.ts";
 import * as inputs from "../build/load-site.ts";
 import { CSS_BUDGET_BYTES, edgeBytes } from "../build/site.ts";
+import { backpackFallbacks } from "../src/routes.ts";
 import config from "../vite.config.ts";
 
 // Cloudflare's edge Brotli output varies by ~80 B; keep at least 150 B under the 14,000 B learn budget.
@@ -122,9 +123,14 @@ it("names the airline summary and its digest on the pages that read it, not in a
 });
 
 // The build stops when a whole sheet is over the limit, so building is the check on the sheets as they are measured there.
-it.each([CARDS_IN_HTML - 1, CARDS_IN_HTML])(
-  "builds with %i UHMWPE backpacks, their rules in that list's own sheet",
-  async (total) => {
+it.each([
+  [CARDS_IN_HTML - 1, "fabric-list"],
+  [CARDS_IN_HTML, "fabric-list"],
+  [CARDS_IN_HTML + 1, "large-list"],
+  [2 * CARDS_IN_HTML, "large-list"],
+])(
+  "builds with %i UHMWPE backpacks, on pages of 20 with the %s sheet",
+  async (total, sheet) => {
     const base = join(dir, `uhmwpe-${total}`);
     const original = vi.mocked(inputs.loadSite).getMockImplementation();
     if (!original) throw new Error("loadSite is not mocked");
@@ -144,11 +150,16 @@ it.each([CARDS_IN_HTML - 1, CARDS_IN_HTML])(
       vi.mocked(inputs.loadSite).mockImplementation(original);
       vi.unstubAllEnvs();
     }
-    const html = readFileSync(join(base, "client/backpacks/uhmwpe.html"), "utf8");
-    expect(html.match(/<li class="card"/g)).toHaveLength(total);
-    const css = readFileSync(join(base, "client.sheets/fabric-list.css"), "utf8");
-    expect(html).toContain(`<style>${css}</style>`);
+    const css = readFileSync(join(base, `client.sheets/${sheet}.css`), "utf8");
     expect(edgeBytes(css)).toBeLessThanOrEqual(CSS_BUDGET_BYTES);
+    const cards = ["", ...backpackFallbacks(total)]
+      .filter((part) => part !== "compare")
+      .map((part) => {
+        const html = readFileSync(join(base, "client", `${join("backpacks/uhmwpe", part)}.html`), "utf8");
+        expect(html).toContain(`<style>${css}</style>`);
+        return html.match(/<li class="card"/g)?.length;
+      });
+    expect(cards).toEqual(Array.from({ length: Math.ceil(total / 20) }, (_, i) => Math.min(20, total - 20 * i)));
   },
   60_000,
 );
