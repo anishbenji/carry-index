@@ -268,21 +268,23 @@ for (const { widths, third } of LABEL_WIDTHS.flatMap((widths) => THIRDS.map((thi
       if (!model) throw Error(`${slug}: no catalogue record`);
       const scaled = approvedViews(slug).length;
       const unscaled = model.drawings.length - scaled;
-      const { wide } = bagLayout(exportedDrawingSets()[slug], true);
-      const second = wide ? 1 : 2;
+      const set = exportedDrawingSets()[slug];
+      const { wide } = bagLayout(set, true);
+      const second = (set?.iso ? 1 : 0) + (wide || !set?.back ? 0 : 1);
       for (const width of widths) {
         await openAtWidth(page, `/bags/${slug}`, width);
         const draw = page.locator("div.card .draw");
         // A wide bag's back stands beside its side, and its second pair is the ¾ alone (D395).
-        const first = oneColumn(page) ? scaled - second : scaled;
+        const switched = oneColumn(page) && second > 0;
+        const first = switched ? scaled - second : scaled;
         const context = `${slug} ${width}`;
         const scales: number[] = [];
         const heights: number[] = [];
         const rulers: number[] = [];
         const captions: number[] = [];
-        for (const checked of oneColumn(page) ? [false, true] : [false]) {
-          if (oneColumn(page))
-            await page.getByRole("checkbox", { name: wide ? /^¾ view/ : /Back & ¾ views/ }).setChecked(checked);
+        for (const checked of switched ? [false, true] : [false]) {
+          if (switched)
+            await page.getByRole("checkbox", { name: second === 1 ? /^¾ view/ : /Back & ¾ views/ }).setChecked(checked);
           const images = draw.locator(".dviews img:visible");
           await expect(page.locator("div.card :is(.draw,.unscaled-panel) img:visible"), context).toHaveCount(
             (checked ? second : first) + unscaled,
@@ -312,7 +314,7 @@ for (const { widths, third } of LABEL_WIDTHS.flatMap((widths) => THIRDS.map((thi
         if (tilted) {
           expect(wide, `${context}: no ¾ view beside the back`).toBe(true);
           await expect(draw.locator(".tilt-line .dim:visible"), context).toHaveCount(4);
-        } else {
+        } else if (set?.back) {
           const back = draw.locator(wide ? ".v-fs > .vw:has(.dh) ~ .vw:has(.dh)" : ".v-bi");
           expect(await back.locator(".dim:visible").count(), context).toBe(2);
           expect(rulers.length, context).toBeGreaterThanOrEqual(2);
@@ -355,12 +357,12 @@ for (const { widths, third } of LABEL_WIDTHS.flatMap((widths) => THIRDS.map((thi
             if (width < 900) expect(result.right, context).toBeGreaterThanOrEqual(8);
           }
         }
-        if (oneColumn(page)) {
+        if (switched) {
           expect(heights[1], context).toBe(heights[0]);
           expect(captions[1], context).toBe(captions[0]);
         }
-        expect(scales, context).toHaveLength(noSide ? 3 : 4);
-        const measured = scales.slice(0, -1);
+        expect(scales, context).toHaveLength(!set?.back ? scaled : noSide ? 3 : 4);
+        const measured = set?.iso ? scales.slice(0, -1) : scales;
         expect(Math.max(...measured) / Math.min(...measured) - 1, context).toBeLessThan(0.015);
       }
     }

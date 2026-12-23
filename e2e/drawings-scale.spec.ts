@@ -242,7 +242,7 @@ async function checkDrawing(draw: Locator, slug: string, code: string, where: st
     }),
   );
   for (const gap of gaps) expect(gap, `${where} ${code} back/3-4 image clears its label`).toBeGreaterThanOrEqual(-0.5);
-  if (tilted(code, "back")) return placed;
+  if (tilted(code, "back") || !boxedViews(slug, ["back"]).length) return placed;
   const lift = await draw.locator(wide ? ".v-fs > .vw ~ .vw .im" : ".v-bi .im").evaluate((im) => {
     const line = im.querySelector(".dh");
     if (!line) throw Error("Missing the back's height line");
