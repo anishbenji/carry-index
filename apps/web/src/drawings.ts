@@ -536,7 +536,7 @@ export const BODY_BOXES: Readonly<Record<string, Partial<Record<View, BodyBox>>>
   },
   "cotopaxi-allpa-35l-travel-pack": {
     front: [277.5, 2228.5, [0, 0, 1464, 2500]],
-    back: [123.5, 2095.5, [0, 0, 1623, 2500]],
+    back: [150, 2095.5, [0, 0, 1623, 2500]],
     side: [277.5, 2223, [0, 0, 1677, 2500]],
   },
 };
