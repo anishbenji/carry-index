@@ -39,6 +39,17 @@ function version(slug: string, grams: number, pounds: number, over: Partial<Publ
   };
 }
 
+it("marks a model name with a word too long for the phone table's first column", () => {
+  const names = ["Compartment Pack", "Daybreaker 2"];
+  listing(
+    names.map((name, i) => ({ ...base, slug: `bag-${i}`, name })),
+    (doc) => {
+      const long = [...doc.querySelectorAll("#table tbody .long-word")].map((el) => el.textContent);
+      expect(long).toEqual(["Compartment Pack"]);
+    },
+  );
+});
+
 it("keeps flags with the displayed endpoint, including when a metric mark belongs to a different imperial end", () => {
   const a = version("a", 800, 1.8, { gramsPerLitre: 26.7, listPrice: { amount: 250, currency: "USD" } });
   const b = version("b", 805, 1.77, { gramsPerLitre: 26.8, listPrice: { amount: 220, currency: "USD" } });

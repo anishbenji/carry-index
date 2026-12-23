@@ -47,9 +47,15 @@ for (const root of [16, 20, 32]) {
         const switchable = oneColumn(page) && (await page.locator(".draw .vsw input").count()) > 0;
         for (const checked of switchable ? [false, true] : [false]) {
           if (switchable) await page.locator(".draw .vsw input").setChecked(checked);
-          await draw
-            .locator("img:visible")
-            .evaluateAll((els) => Promise.all(els.map((el) => (el as HTMLImageElement).decode())));
+          await draw.locator("img:visible").evaluateAll((els) =>
+            Promise.all(
+              els.map((el) => {
+                // A lazy open view far below the fold would otherwise never load.
+                (el as HTMLImageElement).loading = "eager";
+                return (el as HTMLImageElement).decode();
+              }),
+            ),
+          );
           const at = `${slug} ${width} px ${root} px text${checked ? " switched" : ""}`;
           const found = await draw.evaluate(views);
           expect(found.length, at).toBeGreaterThan(0);

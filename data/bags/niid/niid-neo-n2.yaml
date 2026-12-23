@@ -24,6 +24,12 @@ model:
     shows_variant: null
     credit: Carry Journal
     permission: own
+  - file: drawings/niid-neo-n2/sketch/niid-neo-n2-sketch-side.svg
+    kind: drawing
+    view: side
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
   - file: drawings/niid-neo-n2/sketch/niid-neo-n2-sketch-back.svg
     kind: drawing
     view: back

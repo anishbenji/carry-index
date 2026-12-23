@@ -1388,6 +1388,60 @@ niid-neo-shield-210d-polyester:
       image descriptions name nylon for Dewy Moss, Diamond Grid Black and Pearly Gray, so the two pages disagree on
       the last two. No data sheet, coating or mill is published.
   fibre: polyester
+x-pac-x33:
+  name: X-Pac X33
+  maker: Dimension-Polyant
+  family: X-Pac
+  fibre: 75% nylon, 25% polyester
+  construction: 330-denier CORDURA nylon face, recycled polyester X-PLY and a 0.5 mil polyester film backing
+  uhmwpe_role: none
+  uhmwpe_content:
+    published: false
+    statement: Not sold as a UHMWPE fabric.
+  in_uhmwpe_section:
+    decision: not-applicable
+    reasons: X33 has a nylon face and polyester layers.
+  note: Dimension-Polyant lists 249 g/m² and sells it in MultiCam. GORUCK names it for Multicam only.
+  checks:
+  - date: '2026-12-22'
+    source: x-pac-x33-fabric
+    basis: page
+    method: Dimension-Polyant X33 product page
+    fields: [name_as_written]
+  - date: '2026-12-22'
+    source: goruck-gr0-x-pac
+    basis: page
+    method: Public bag maker page
+    fields: [name_as_written]
+  - date: '2026-12-22'
+    source: goruck-bullet-ruck-x-pac
+    basis: page
+    method: Public bag maker page
+    fields: [name_as_written]
+canvas-army-duck-waxed:
+  name: Army Duck Waxed Canvas
+  maker: Not stated
+  family: canvas
+  construction: Duck canvas with a Martexin wax finish
+  uhmwpe_role: none
+  uhmwpe_content:
+    published: false
+    statement: Not sold as a UHMWPE fabric.
+  in_uhmwpe_section:
+    decision: not-applicable
+    reasons: Waxed canvas shell.
+  note: GORUCK lists 10.10 oz on the Bullet Ruck Double Compartment and names no weight for the GR2.
+  checks:
+  - date: '2026-12-22'
+    source: goruck-bullet-ruck-double-compartment-waxed-canvas
+    basis: page
+    method: Public bag maker page
+    fields: [name_as_written]
+  - date: '2026-12-22'
+    source: goruck-gr2-waxed-canvas
+    basis: page
+    method: Public bag maker page
+    fields: [name_as_written]
 aer-cordura-crinkle-210d:
   name: CORDURA 210D crinkle nylon
   maker: CORDURA
@@ -1467,6 +1521,16 @@ cordura-500d-nylon:
   checks:
     - date: '2026-12-22'
       source: dsptch-unit-shoulder-bag-badlands-camo
+      basis: page
+      method: Public bag maker page
+      fields: [name_as_written]
+    - date: '2026-12-22'
+      source: goruck-bullet-ruck-classic
+      basis: page
+      method: Public bag maker page
+      fields: [name_as_written]
+    - date: '2026-12-22'
+      source: goruck-bullet-ruck-laptop
       basis: page
       method: Public bag maker page
       fields: [name_as_written]
