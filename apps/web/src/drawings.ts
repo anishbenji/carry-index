@@ -982,12 +982,17 @@ export function bagAlignCss(): string {
   return FIXED_BAG_ALIGN_CSS;
 }
 
+/**
+ * The last rule is for a phone strip too narrow for the view. A level height line hangs in the padding before its view,
+ * but a tilted view holds its own lines, so there it rests that much nearer the strip's edge.
+ */
 const TILTED_CSS =
   ".tilted{position:relative;display:flex;align-items:flex-start;margin-bottom:.4rem}" +
   ".tilted svg{flex:none;zoom:var(--z,1)}" +
   ".tilt-line{position:absolute;inset:0 auto auto 0;display:flex;align-items:flex-end;pointer-events:none}" +
   ".tilt-line>span{width:0;height:0;rotate:calc((var(--ga,0)*10 + var(--gb,0) + var(--gc,0)/10 + var(--gd,0)/100)*var(--gm,1)*1deg)}" +
-  ".tilt-line .dw{margin:0}";
+  ".tilt-line .dw{margin:0}" +
+  "@container (width < 20rem){.listing-draw .vw:has(.tilted){scroll-margin-inline-start:-1.2rem}}";
 
 /**
  * The rules for a tilted bag's lines, for a sheet whose page draws one of these sets; "" for every other. Their turn is
