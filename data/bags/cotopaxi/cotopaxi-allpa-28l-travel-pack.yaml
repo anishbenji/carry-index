@@ -46,7 +46,7 @@ model:
     text: A travel backpack that opens like a suitcase with zipped mesh compartments on both sides.
     basis: ours
     decided: '2026-12-23'
-    source: cotopaxi-jp-allpa-28l-travel-pack
+    source: cotopaxi-allpa-28l-travel-pack-del-dia-dark
 variants:
 - id: allpa-28l-travel-pack-del-dia
   name: Allpa 28L Travel Pack Del Día
@@ -99,6 +99,8 @@ variants:
   - name: Del Día Dark
     page: cotopaxi-allpa-28l-travel-pack-del-dia-dark
   warranty: Cotopaxi replaces items with a manufacturing defect for the lifetime of the product.
+  notes:
+    laptop_access: '2026-12-23: Cotopaxi''s photo of this version on its US Del Día page (S26UAllpa28LTravelPack-DelDia_A1) shows a laptop in its own zipped compartment at the back, apart from the main zip. The Japanese Del Día page says the version functions the same as the standard Allpa 28L, whose Japanese page lists that pocket.'
   checks:
   - date: '2026-12-23'
     source: cotopaxi-allpa-28l-travel-pack-del-dia
@@ -111,6 +113,7 @@ variants:
     basis: page
     method: US product page; same price, size and published material categories as Del Día
     fields: [volume_l, dims_cm, fabric.shell, price, colourways]
+    note: 'Its open photo (S26UAllpa28LTravelPack-DelDiaDark_Butterfly) shows zipped mesh over the compartments on both sides. It supports the description for this version; the standard version''s Japanese page states the same in text.'
   - date: '2026-12-23'
     source: cotopaxi-uk-allpa-28l-travel-pack-del-dia
     basis: page
@@ -150,9 +153,9 @@ variants:
     laptop_access:
       value: own_compartment
       basis: page
-      source: cotopaxi-jp-allpa-28l-travel-pack
+      source: cotopaxi-jp-allpa-28l-travel-pack-del-dia
       read: '2026-12-23'
-      quote: 背面に裏地がフリース素材のラップトップ(最大15)用のパッド付きジッパーポケット
+      quote: スタンダードなカラー展開のAllpa 28L Travel Packと機能面は同じですが
     laptop_fits: null
     zips:
     - words: Lockable main zip (YKK)
