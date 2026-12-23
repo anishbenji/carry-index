@@ -190,10 +190,16 @@ for (const [path, width] of LISTS.flatMap((path) => [390, 1280].map((width) => [
                 ?.textContent?.trim(),
             ),
           );
-        // The owner accepted these four without a name on a phone. Picking or tapping one still shows it.
+        // The owner accepted these five without a name on a phone. Picking or tapping one still shows it.
         expect(unnamed.sort()).toEqual(
           path === "/slings" && width === 390
-            ? ["ALPAKA Flight Sling Pro (2.5L)", "ALPAKA Momentum Sling", "Aer Day Sling 4", "Bellroy Essentials Sling"]
+            ? [
+                "ALPAKA Flight Sling Pro (2.5L)",
+                "ALPAKA Momentum Sling",
+                "Aer Day Sling 4",
+                "Bellroy Essentials Sling",
+                "NIID NEO N1L",
+              ]
             : [],
         );
       }
