@@ -552,8 +552,8 @@ export const BODY_BOXES: Readonly<Record<string, Partial<Record<View, BodyBox>>>
     side: [277.5, 2223, [0, 0, 1677, 2500]],
   },
   "cotopaxi-allpa-42l-travel-pack": {
-    front: [279.5, 2232.5, [0, 0, 1592, 2500]],
-    back: [203, 2107, [0, 0, 1636, 2500]],
+    front: [100.5, 2053.5, [0, 179, 1592, 2140]],
+    back: [24, 1928, [0, 179, 1636, 2140]],
   },
   "goruck-bullet-ruck-classic-15l": {
     front: [76, 2470, [0, 0, 1689, 2500]],
