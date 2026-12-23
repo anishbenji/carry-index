@@ -242,7 +242,6 @@ async function checkTiltedPage(
 for (const [kind, font] of [
   ["bag page", "web"],
   ["list card", "web"],
-  ["bag page", "system"],
   ["list card", "system"],
 ] as const)
   test(

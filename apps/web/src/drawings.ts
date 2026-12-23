@@ -976,9 +976,9 @@ export function bagAlignCss(): string {
 
 /**
  * The last rule is for a phone strip too narrow for the view. A level height line hangs in the padding before its view,
- * but a tilted view holds its own lines, so there it rests that much nearer the strip's edge. Larger text widens the
- * labels but not the drawings there, and two views' labels can face each other, so the room beside and under a view grows
- * faster than the text.
+ * but a tilted view holds its own lines, so there it rests that much nearer the strip's edge. Two views' labels can face
+ * each other, so a view has 8 px more beside it. Larger text widens the labels but not the drawings, so that room, and
+ * the room under a view, grows faster than the text.
  */
 const TILTED_CSS =
   ".tilted{position:relative;display:flex;align-items:flex-start;margin-bottom:.4rem}" +
