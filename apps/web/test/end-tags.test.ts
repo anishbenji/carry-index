@@ -58,6 +58,11 @@ describe("omitEndTags", () => {
   it.each([
     ["text follows", "<ul><li>a</li> <li>b</li></ul>", "<ul><li>a</li> <li>b</ul>"],
     ["a comment follows", "<div><p>a</p><!-- b --><p>c</p></div>", "<div><p>a</p><!-- b --><p>c</div>"],
+    [
+      "a comment ending in --!> follows",
+      "<div><p>a</p><!-- b --!><p>c</p></div>",
+      "<div><p>a</p><!-- b --!><p>c</div>",
+    ],
     ["an inline element follows a paragraph", "<div><p>a</p><a>b</a></div>", "<div><p>a</p><a>b</a></div>"],
     ["a list follows an item", "<ul><li>a</li></ul><ul><li>b</li></ul>", "<ul><li>a</ul><ul><li>b</ul>"],
     ["a term ends its group", "<dl><div><dt>a</dt></div></dl>", "<dl><div><dt>a</dt></div></dl>"],

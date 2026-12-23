@@ -420,7 +420,7 @@ interface Element {
 }
 
 /** A tag, or a whole comment, whose text holds no tags. */
-const TAG = /<!--[\s\S]*?-->|<(\/?)([a-zA-Z][\w:-]*)(?:\s[^>]*)?>/g;
+const TAG = /<!--[\s\S]*?--!?>|<(\/?)([a-zA-Z][\w:-]*)(?:\s[^>]*)?>/g;
 const VOID = /^(?:area|base|br|col|embed|hr|img|input|link|meta|source|track|wbr)$/;
 /**
  * What a list's pages leave out (`apps/web/build/end-tags.ts`): an open element whose end tag HTML makes optional, and

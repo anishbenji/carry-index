@@ -42,7 +42,7 @@ const TEXT_ONLY = new Set(["script", "style", "textarea", "title", "noscript", "
 
 /** A comment, an end tag, a start tag with its attributes, or text. */
 const TOKEN =
-  /(<!--[\s\S]*?-->)|<\/([a-zA-Z][\w:-]*)\s*>|<([a-zA-Z][\w:-]*)(?:\s+[^\s"'<>/=]+(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s"'=<>`]+))?)*\s*(\/?)>|([^<]+)/gy;
+  /(<!--[\s\S]*?--!?>)|<\/([a-zA-Z][\w:-]*)\s*>|<([a-zA-Z][\w:-]*)(?:\s+[^\s"'<>/=]+(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s"'=<>`]+))?)*\s*(\/?)>|([^<]+)/gy;
 
 export function omitEndTags(html: string): string {
   const open: string[] = [];

@@ -473,7 +473,7 @@ test("the directory loads home-controls (not bag-controls) while theme, units an
   expect(problems).toEqual([]);
 });
 
-test("sorting draws every bag's figures again as they were built", { tag: "@light" }, async ({ browser, page }) => {
+test("sorting draws every bag's figures again as they were built", async ({ browser, page }) => {
   const figures = (list: Page) =>
     list
       .locator(".dir [data-model]")
