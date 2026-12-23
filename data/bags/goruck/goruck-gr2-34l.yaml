@@ -1,0 +1,250 @@
+model:
+  id: goruck-gr2-34l
+  brand: goruck
+  label: GR2 34L
+  family: GR2
+  category: backpack
+  sub_styles: [travel-pack, daypack]
+  carry_modes: [backpack_straps, hand]
+  use: [edc, travel]
+  build_class: structured
+  drawings:
+  - file: drawings/goruck-gr2-34l/sketch/goruck-gr2-34l-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/goruck-gr2-34l/sketch/goruck-gr2-34l-sketch-side.svg
+    kind: drawing
+    view: side
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/goruck-gr2-34l/sketch/goruck-gr2-34l-sketch-open.svg
+    kind: drawing
+    view: open
+    label: Main compartment
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/goruck-gr2-34l/sketch/goruck-gr2-34l-sketch-open-2.svg
+    kind: drawing
+    view: open
+    label: Outer compartment
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews: []
+  pitch:
+    text: A travel backpack you can live out of and use as a daypack.
+    basis: ours
+    decided: '2026-12-23'
+    source: goruck-gr2
+variants:
+- id: gr2-34l
+  name: GR2®
+  short_name: CORDURA
+  page: goruck-gr2
+  link:
+    url: https://www.goruck.com/products/gr2
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell: [cordura-1000d-nylon]
+    shell_as_written: '1000D CORDURA; back panel 1000D CORDURA'
+    other: '210D CORDURA back panel on Armor Grey'
+  volume_l: 34
+  weight_g: 1860
+  dims_cm:
+    h: 52.1
+    w: 31.8
+    d: 22.9
+  as_written:
+    weight: 'Weight: 26L 3.9 lbs / 34L 4.1 lbs / 40L 4.5 lbs'
+    dims: '34L 12.5"W x 20.5"H x 9"D'
+    volume: 'Capacity: 26L, 34L, or 40L'
+  opening: Opens flat
+  price:
+    amount: 385
+    currency: USD
+    seller: goruck
+  colourways:
+  - name: Black
+  - name: Ranger Green
+  - name: Armor Grey + Black
+  warranty: Scars Lifetime Guarantee
+  made_in: Vietnam
+  units:
+    weight:
+      metric:
+        g: 1860
+        from: converted
+      imperial:
+        lb: 4.1
+        from: maker
+    dims:
+      metric:
+        cm: [52.1, 31.8, 22.9]
+        from: converted
+      imperial:
+        in: [20.5, 12.5, 9]
+        from: maker
+  checks:
+  - date: '2026-12-22'
+    source: goruck-gr2
+    basis: page
+    method: Maker product page, US store; regular price
+    fields: [name, volume_l, weight_g, dims_cm, fabric.shell, opening, price, colourways, warranty, made_in]
+  card:
+    opens:
+      value: clamshell_flat
+      words: 'Opens flat'
+      basis: page
+      source: goruck-gr2
+      read: '2026-12-22'
+      quote: 'Makes it easier to pack, organize, and find something when on the go.'
+    laptop_access:
+      value: own_compartment
+      basis: page
+      source: goruck-gr2
+      read: '2026-12-22'
+      quote: 'The separate compartment next to your back is extra reinforced to securely take a laptop into combat.'
+    laptop_fits: null
+    zips:
+    - words: 'YKK zips'
+      basis: page
+      source: goruck-gr2
+      read: '2026-12-22'
+      quote: 'YKK zippers with silent, glove-friendly 550 cord zipper pulls'
+    max_load: null
+    hip_belt: null
+    load_lifters: null
+    frame_sheet:
+      value: true
+      words: 'Removable hard plastic'
+      basis: page
+      source: goruck-gr2
+      read: '2026-12-22'
+      quote: 'Removable, hard plastic frame sheet stabilizes the laptop compartment'
+    bottle_pockets:
+      value:
+        count: 0
+        kind: none
+      basis: ours
+      decided: '2026-12-22'
+      looked_at:
+        - goruck-gr2
+    hidden_pocket: null
+    luggage_pass_through: null
+- id: gr2-34l-waxed-canvas
+  name: GR2® - Waxed Canvas
+  short_name: Waxed Canvas
+  page: goruck-gr2-waxed-canvas
+  link:
+    url: https://www.goruck.com/products/gr2-waxed-canvas
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell: [canvas-army-duck-waxed]
+    shell_as_written: 'Waxed canvas with a Martexin Wax finish'
+  volume_l: 34
+  weight_g: 2404
+  dims_cm:
+    h: 52.1
+    w: 31.8
+    d: 22.9
+  as_written:
+    weight: 'Weight: 26L 4.5 lbs / 34L 5.3 lbs'
+    dims: '34L 12.5"W x 20.5"H x 9"D'
+    volume: 'Capacity: 26L or 34L'
+    laptop: 'fits 17"+ laptops'
+  opening: Opens flat
+  price:
+    amount: 455
+    currency: USD
+    seller: goruck
+  colourways:
+  - name: Field Tan
+  - name: Dark Oak
+  - name: Slate
+  warranty: Scars Lifetime Guarantee
+  made_in: Vietnam
+  units:
+    weight:
+      metric:
+        g: 2404
+        from: converted
+      imperial:
+        lb: 5.3
+        from: maker
+    dims:
+      metric:
+        cm: [52.1, 31.8, 22.9]
+        from: converted
+      imperial:
+        in: [20.5, 12.5, 9]
+        from: maker
+  checks:
+  - date: '2026-12-22'
+    source: goruck-gr2-waxed-canvas
+    basis: page
+    method: Maker product page, US store; regular price
+    fields: [name, volume_l, weight_g, dims_cm, fabric.shell, opening, price, colourways, warranty, made_in]
+  card:
+    opens:
+      value: clamshell_flat
+      words: 'Opens flat'
+      basis: page
+      source: goruck-gr2-waxed-canvas
+      read: '2026-12-22'
+      quote: 'Opens flat, making it easier to pack and organize'
+    laptop_access:
+      value: own_compartment
+      basis: page
+      source: goruck-gr2-waxed-canvas
+      read: '2026-12-22'
+      quote: 'Bombproof laptop compartment fits 17"+ laptops'
+    laptop_fits:
+      value:
+        inches: 17
+        device: and larger laptops
+      basis: page
+      source: goruck-gr2-waxed-canvas
+      read: '2026-12-22'
+      quote: 'Bombproof laptop compartment fits 17"+ laptops'
+    zips:
+    - words: 'YKK zips'
+      basis: page
+      source: goruck-gr2-waxed-canvas
+      read: '2026-12-22'
+      quote: 'YKK zippers with silent, glove-friendly 550 cord zipper pulls'
+    max_load: null
+    hip_belt: null
+    load_lifters: null
+    frame_sheet:
+      value: true
+      words: 'Removable hard plastic'
+      basis: page
+      source: goruck-gr2-waxed-canvas
+      read: '2026-12-22'
+      quote: 'Removable, hard plastic frame sheet stabilizes the laptop compartment'
+    bottle_pockets:
+      value:
+        count: 0
+        kind: none
+      basis: ours
+      decided: '2026-12-22'
+      looked_at:
+        - goruck-gr2-waxed-canvas
+    hidden_pocket: null
+    luggage_pass_through: null
+features:
+- id: goruck-gr2-34l-feature
+  text: You can reach cables in the built-in front pouch without unpacking your clothes.
+  scope: design
+  status: approved
+  sources: [goruck-gr2, goruck-gr2-waxed-canvas]
+  applies_to: [gr2-34l, gr2-34l-waxed-canvas]
+claims: []

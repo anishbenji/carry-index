@@ -85,6 +85,16 @@ export const DRAWINGS: Readonly<Record<string, string>> = {
   "db-weigh-lighter-backpack-25l": "db-weigh-lighter-backpack-25l",
   "db-weigh-lighter-sling-10l": "db-weigh-lighter-sling-10l",
   "dsptch-unit-shoulder-bag": "dsptch-unit-shoulder-bag",
+  "goruck-bullet-ruck-classic-15l": "goruck-bullet-ruck-classic-15l",
+  "goruck-bullet-ruck-double-compartment-18l": "goruck-bullet-ruck-double-compartment-18l",
+  "goruck-bullet-ruck-laptop-16l": "goruck-bullet-ruck-laptop-16l",
+  "goruck-gr0-x-pac-16l": "goruck-gr0-x-pac-16l",
+  "goruck-gr1-21l": "goruck-gr1-21l",
+  "goruck-gr1-26l": "goruck-gr1-26l",
+  "goruck-gr2-26l": "goruck-gr2-26l",
+  "goruck-gr2-34l": "goruck-gr2-34l",
+  "goruck-gr2-40l": "goruck-gr2-40l",
+  "goruck-gym-bag-38l": "goruck-gym-bag-38l",
 };
 
 /** Required unless BODY_CENTRES explicitly declares side: null. */
@@ -546,6 +556,46 @@ export const BODY_BOXES: Readonly<Record<string, BodyBoxes>> = {
     front: [652.5, 2454.5, [0, 0, 2906, 2500]],
     back: [1131.5, 2468, [0, 0, 1994, 2500]],
   },
+  "goruck-bullet-ruck-classic-15l": {
+    front: [76, 2470, [0, 0, 1689, 2500]],
+    side: [96, 2476, [0, 0, 1307, 2500]],
+  },
+  "goruck-bullet-ruck-double-compartment-18l": {
+    front: [94, 2474, [0, 0, 1656, 2500]],
+    side: [104, 2480, [0, 0, 1631, 2500]],
+  },
+  "goruck-bullet-ruck-laptop-16l": {
+    front: [74, 2460, [0, 0, 1649, 2500]],
+    side: [70, 2472, [0, 0, 1417, 2500]],
+  },
+  "goruck-gr0-x-pac-16l": {
+    front: [138, 2456, [0, 0, 1930, 2500]],
+    side: [154, 2444, [0, 0, 1281, 2500]],
+  },
+  "goruck-gr1-21l": {
+    front: [60, 2468, [0, 0, 1730, 2500]],
+    side: [68, 2480, [0, 0, 1379, 2500]],
+  },
+  "goruck-gr1-26l": {
+    front: [80, 2454, [0, 0, 1675, 2500]],
+    side: [106, 2464, [0, 0, 1332, 2500]],
+  },
+  "goruck-gr2-26l": {
+    front: [82, 2484, [0, 0, 1842, 2500]],
+    side: [74, 2480, [0, 0, 2015, 2500]],
+  },
+  "goruck-gr2-34l": {
+    front: [80, 2474, [0, 0, 1656, 2500]],
+    side: [84, 2480, [0, 0, 1709, 2500]],
+  },
+  "goruck-gr2-40l": {
+    front: [85, 2470, [0, 0, 1548, 2500]],
+    side: [74, 2468, [0, 0, 1469, 2500]],
+  },
+  "goruck-gym-bag-38l": {
+    front: [308, 2368, [0, 0, 4680, 2500]],
+    side: [68, 2442, [0, 0, 2542, 2500]],
+  },
 };
 
 /** Where a view's width or depth line is centred: `[centre, width]`, the body's middle and the viewBox's width it was
@@ -641,6 +691,16 @@ export const BODY_CENTRES: Readonly<
   "db-weigh-lighter-backpack-25l": { front: [650.5, 1290], side: [515.5, 1121], back: [783, 1580] },
   "db-weigh-lighter-sling-10l": { front: [2017.5, 3851], side: [822, 1736], back: [2062.5, 4199] },
   "dsptch-unit-shoulder-bag": { front: [1479.5, 2906], side: null, back: [982.5, 1994] },
+  "goruck-bullet-ruck-classic-15l": { front: [754, 1689], side: [773, 1307] },
+  "goruck-bullet-ruck-double-compartment-18l": { front: [782, 1656], side: [988, 1631] },
+  "goruck-bullet-ruck-laptop-16l": { front: [784, 1649], side: [892, 1417] },
+  "goruck-gr0-x-pac-16l": { front: [951, 1930], side: [763, 1281] },
+  "goruck-gr1-21l": { front: [868, 1730], side: [795, 1379] },
+  "goruck-gr1-26l": { front: [837, 1675], side: [750, 1332] },
+  "goruck-gr2-26l": { front: [917, 1842], side: [1299, 2015] },
+  "goruck-gr2-34l": { front: [824, 1656], side: [984, 1709] },
+  "goruck-gr2-40l": { front: [773, 1548], side: [796, 1469] },
+  "goruck-gym-bag-38l": { front: [2350, 4680], side: [1277, 2542] },
 };
 
 /**
@@ -738,6 +798,10 @@ export const SCALED_VIEWS: Readonly<Record<string, readonly View[]>> = {
   "db-weigh-lighter-sling-10l": ["front", "back"], // +8.2 % and -3.6 %: the straps stand above the front's body.
   // "scaling changes are fine - this should be the standard going forward got side, back & front views" (owner, 17 Dec 2026, D424)
   "dsptch-unit-shoulder-bag": ["back"], // +34.8 %: the strap stands above the back's body.
+  // "scaling changes are fine - this should be the standard going forward got side, back & front views" (owner, 17 Dec 2026, D424)
+  "goruck-gr0-x-pac-16l": ["front"], // -1.2 %.
+  // "scaling changes are fine - this should be the standard going forward got side, back & front views" (owner, 17 Dec 2026, D424)
+  "goruck-gym-bag-38l": ["front"], // +15.2 %: the handles stand above the front's body.
 };
 
 /** A listing fit: the share of its band's scale its views are drawn at, and its ¾'s height over theirs. */

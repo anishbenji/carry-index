@@ -144,3 +144,6 @@ moment:
 niid:
   name: NIID
   site: https://niid.com
+goruck:
+  name: GORUCK
+  site: https://www.goruck.com
