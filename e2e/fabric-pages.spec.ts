@@ -144,9 +144,8 @@ test("a shared sort opens on the nylon list's second page, and a bag link opens 
   expect(lightest).toHaveLength(Math.min(count - 20, 20));
 
   await page.goto(`${path}/page/2?sort=weight-desc`);
-  // The middle bag of 41 opens page 2 whichever way the list is sorted.
-  const at = count === 41 ? 1 : 0;
-  await expect.poll(async () => (await shown(page))[at]).not.toEqual(lightest[at]);
+  // The last card: with about 40 bags, a middle one can head page 2 whichever way the list is sorted.
+  await expect.poll(async () => (await shown(page)).at(-1)).not.toEqual(lightest.at(-1));
   await expect(page).toHaveURL(`${path}/page/2?sort=weight-desc`);
   const heaviest = await shown(page);
   expect(heaviest).toHaveLength(lightest.length);

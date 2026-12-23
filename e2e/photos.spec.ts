@@ -308,7 +308,7 @@ for (const { widths, third } of LABEL_WIDTHS.flatMap((widths) => THIRDS.map((thi
             )),
           );
         }
-        if (wide && oneColumn(page)) await page.getByRole("checkbox", { name: /^¾ view/ }).setChecked(false);
+        if (wide && switched) await page.getByRole("checkbox", { name: /^¾ view/ }).setChecked(false);
         if (switched) {
           expect(heights[1], context).toBe(heights[0]);
           expect(captions[1], context).toBe(captions[0]);
