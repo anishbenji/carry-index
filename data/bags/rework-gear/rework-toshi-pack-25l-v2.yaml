@@ -33,7 +33,47 @@ model:
     shows_variant: null
     credit: Carry Journal
     permission: own
-  photos: []
+  photos:
+  - file: "carry-journal/rework-toshi-pack-25l-v2-x-pac-front"
+    caption: "Front"
+    versions: ["rework-toshi-pack-25l-v2-x-pac-x21"]
+    alt: "Front of a black backpack, with a smooth front panel and two zip pulls at the top"
+    credit_text: "Carry Journal, edited"
+    view: "front"
+    edits: "Background removed, perspective straightened and colours corrected"
+    widths: [640,1600]
+    trim: {"left":150,"right":150}
+    sha256: {"avif":"eada783196525b9d56be5876cd3b8b82bc0d3b0947a3c506f1cd40b9689dea49","webp":"72725bee749072483e332d0a0737f3f03fb3030930a80a18b2efbad338e056fc","avif_large":"c1401754eea1c30da3f67f15d1b0e6dd83ce1f2fed9eed96fb5ba928966a86f7","webp_large":"442fd9de04a02bd38919d64dec7a2354bd3093914bf33de6d75b5d4f1bccbc27"}
+  - file: "carry-journal/rework-toshi-pack-25l-v2-x-pac-three-quarter"
+    caption: "Three-quarter"
+    versions: ["rework-toshi-pack-25l-v2-x-pac-x21"]
+    alt: "Three-quarter view of the backpack, showing its curved zips and a side pocket"
+    credit_text: "Carry Journal, edited"
+    view: "three-quarter"
+    edits: "Background removed, perspective straightened and colours corrected"
+    widths: [640,1600]
+    trim: {"left":123,"right":121}
+    sha256: {"avif":"27732fd34502de37bcaff8d2c70a215e601309fd274ff00f1ed2bd24943ec6be","webp":"e2ddb6c633f79fb616c4915d3f51f518350b8968c2780748b97611e8b8092cdb","avif_large":"f1bac416b349a6cb78482aa9f856b8d24ab2aa797b7ce9d772457675f85b06d2","webp_large":"cfbbbfba26d8dc824d884cfa55c6caf287c65bc4d300ddce72ce573b24c97726"}
+  - file: "carry-journal/rework-toshi-pack-25l-v2-x-pac-side"
+    caption: "Side"
+    versions: ["rework-toshi-pack-25l-v2-x-pac-x21"]
+    alt: "Side of the backpack, with a side pocket, a long diagonal zip and the shoulder straps behind"
+    credit_text: "Carry Journal, edited"
+    view: "side"
+    edits: "Background removed, perspective straightened and colours corrected"
+    widths: [640,1600]
+    trim: {"left":133,"right":133}
+    sha256: {"avif":"87881c7e8a6f6d1642f3963e7647fcf68477b1fff95e26d6c4e2d7bf7ec7c3be","webp":"571923b3e37ab1a326b84a1145a6ad1e91923c6dcda2618f0bba24cd3fe6a996","avif_large":"81cf0f453c1aac8db38e8de52d51b80a7b2c7801b27f8b677648971f4d56159f","webp_large":"5f451ec66ce35f02daf72da424f04e44b794ad5aef64504ed7c46c16263e43fc"}
+  - file: "carry-journal/rework-toshi-pack-25l-v2-x-pac-back"
+    caption: "Back"
+    versions: ["rework-toshi-pack-25l-v2-x-pac-x21"]
+    alt: "Back of the backpack, with padded shoulder straps, a chest strap and a top handle"
+    credit_text: "Carry Journal, edited"
+    view: "back"
+    edits: "Background removed, perspective straightened and colours corrected"
+    widths: [640,1600]
+    trim: {"left":105,"right":105}
+    sha256: {"avif":"9059c0d9c1a0906ac1dda0bf0c9974ace2bb7493bc6bc2eb1b39cb8ab5914987","webp":"26f517f8b35c24771f8c4aa7ccae76e27dc39578c220f1777f82a75092a6dc11","avif_large":"74fb9cea257ce3d70b936ce3f66c28586f26b77d91ff2e0acaf0131053af420a","webp_large":"b08e266680ff693aa8b08a3aafc1684b69f93bc9d12dc1179d1b7909f7efcd59"}
   reviews: []
   pitch:
     text: A city pack that opens flat like a suitcase for packing and loads from the top on the go.
