@@ -2450,6 +2450,20 @@
     "proof": "Expected: misscale width/depth ruler or misplace under body -> fails desktop-light and phone-light."
   },
   {
+    "file": "true-length-lines.spec.ts",
+    "title": "a made-up bag drawn at an angle has true-length lines along its own axes on a bag page",
+    "tag": "light",
+    "reason": "Sets 320, 390 and 1280 px, print and 200% text itself; dark changes no lengths.",
+    "proof": "Run 23 Dec 2026: lines 3% long, a turn 1 degree off, the height line moved onto the strap end and the width line moved 3 px each failed desktop-light and phone-light."
+  },
+  {
+    "file": "true-length-lines.spec.ts",
+    "title": "a made-up bag drawn at an angle has true-length lines along its own axes on a list card",
+    "tag": "light",
+    "reason": "Sets 320, 390 and 1280 px, print and 200% text itself; dark changes no lengths.",
+    "proof": "Run 23 Dec 2026: lines 3% long, a turn 1 degree off, the height line moved onto the strap end and the width line moved 3 px each failed desktop-light and phone-light."
+  },
+  {
     "file": "fabric-pages.spec.ts",
     "title": "each fabric page lists what its filter link shows, with and without scripts",
     "tag": "once",
