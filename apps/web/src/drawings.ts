@@ -548,14 +548,14 @@ export const BODY_BOXES: Readonly<Record<string, Partial<Record<View, BodyBox>>>
     back: [1131.5, 2468, [0, 0, 1994, 2500]],
   },
   "cotopaxi-allpa-28l-travel-pack": {
-    front: [332.5, 2281.5, [0, 0, 1388, 2500]],
-    back: [184, 2147.5, [0, 0, 1601, 2500]],
-    side: [249, 2201.5, [0, 0, 1980, 2500]],
+    front: [228.5, 2177.5, [0, 104, 1388, 2292]],
+    back: [80, 2043.5, [0, 104, 1601, 2292]],
+    side: [145, 2097.5, [0, 104, 1980, 2292]],
   },
   "cotopaxi-allpa-35l-travel-pack": {
-    front: [277.5, 2228.5, [0, 0, 1464, 2500]],
-    back: [150, 2095.5, [0, 0, 1623, 2500]],
-    side: [277.5, 2223, [0, 0, 1677, 2500]],
+    front: [169.5, 2120.5, [0, 108, 1464, 2284]],
+    back: [42, 1987.5, [0, 108, 1623, 2284]],
+    side: [169.5, 2115, [0, 108, 1677, 2284]],
   },
   "goruck-bullet-ruck-classic-15l": {
     front: [76, 2470, [0, 0, 1689, 2500]],
@@ -867,7 +867,7 @@ export const LISTING_FIT: Readonly<Record<string, ListingFit>> = {
   "dsptch-unit-shoulder-bag": { views: 0.92, iso: 1.63 },
   // The middle of three sizes shown (owner, 23 Dec 2026): the back and ¾ fill the 307 px pair, and the front, side and back
   // stay larger than the Allpa 28L's.
-  "cotopaxi-allpa-35l-travel-pack": { views: 0.925, iso: 1.118 },
+  "cotopaxi-allpa-35l-travel-pack": { views: 0.925, iso: 1.188 },
 };
 
 /**
