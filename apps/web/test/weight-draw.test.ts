@@ -21,6 +21,20 @@ const models: WeightChart["models"] = [
 const all = (shapes: readonly Shape[]): Shape[] =>
   shapes.flatMap((s) => [s, ...(typeof s[2] === "object" ? all(s[2]) : [])]);
 
+it.each([false, true])("keeps every guide on phones beside a 70 L bag, imperial %s", async (imperial) => {
+  const bags = records(models);
+  for (let width = 278; width <= 390; width++) {
+    const { unplaced, shapes } = await draw(bags, width, 1000, null, imperial, false, async () => {}, []);
+    expect(unplaced, `${width}px`).toEqual([]);
+    const labels = all(shapes).flatMap(([, , text]) =>
+      typeof text === "string" && /(g\/L|L\/lb)$/.test(text) ? [Number.parseInt(text, 10)] : [],
+    );
+    expect(labels).toEqual(
+      imperial ? [5, 6, 7, 8, 9, 10, 12, 14, 17, 21, 28] : [95, 80, 70, 60, 50, 45, 40, 35, 30, 25, 20, 15],
+    );
+  }
+});
+
 it.each([false, true])(
   "puts each guide's label nearest its own line beside a far larger bag, imperial %s",
   async (imperial) => {

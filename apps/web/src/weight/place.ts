@@ -90,24 +90,16 @@ export function layoutScreenBags(
   yOf: (grams: number) => number,
   compact: boolean,
 ): ScreenBag[] {
-  const screenBags: ScreenBag[] = new Array(bags.length);
-
-  for (const [i, b] of bags.entries()) {
-    const active = !activeSet || activeSet.has(b.slug);
-    const rawX = xOf(b.minL);
-    const yTop = yOf(b.maxG);
-    const yBot = yOf(b.minG);
-    screenBags[i] = {
-      bag: b,
-      active,
-      x: rawX,
-      yTop,
-      yBot,
-      hasRange: b.maxG > b.minG && b.minL === b.maxL,
-      laneOffset: 0,
-      dots: [],
-    };
-  }
+  const screenBags = bags.map<ScreenBag>((bag) => ({
+    bag,
+    active: !activeSet || activeSet.has(bag.slug),
+    x: xOf(bag.minL),
+    yTop: yOf(bag.maxG),
+    yBot: yOf(bag.minG),
+    hasRange: bag.maxG > bag.minG && bag.minL === bag.maxL,
+    laneOffset: 0,
+    dots: [],
+  }));
 
   // Each side stops short of the midpoint to the next volume.
   {
@@ -140,7 +132,6 @@ export function layoutScreenBags(
   for (const sb of screenBags) {
     const b = sb.bag;
     const seen = new Map<string, ScreenDot>();
-    const dots: ScreenDot[] = [];
     for (const [j, pt] of b.builds.entries()) {
       const dx = pt.litres === b.minL ? sb.x : xOf(pt.litres);
       const dy = yOf(pt.grams);
@@ -152,16 +143,15 @@ export function layoutScreenBags(
       }
       const dot = { x: dx, y: dy, r: j === 0 ? (compact ? 4.9 : MAIN_R) : SUB_R, fabrics: [pt.fabricIdx] };
       seen.set(key, dot);
-      dots.push(dot);
+      sb.dots.push(dot);
     }
-    sb.dots = dots;
   }
 
   return screenBags;
 }
 
 // Fast geometry helpers
-function boxesHit(a: Box, b: Box, pad = 0): boolean {
+export function boxesHit(a: Box, b: Box, pad = 0): boolean {
   return a.x - pad < b.x + b.w && b.x - pad < a.x + a.w && a.y - pad < b.y + b.h && b.y - pad < a.y + a.h;
 }
 
@@ -172,22 +162,15 @@ function segHitsBox({ x1, y1, x2, y2 }: Line, b: Box, pad: number): boolean {
   let t1 = 1;
   const clip = (p: number, q: number) => {
     if (p === 0) return q >= 0;
-    const r = q / p;
-    if (p < 0) {
-      if (r > t1) return false;
-      if (r > t0) t0 = r;
-    } else {
-      if (r < t0) return false;
-      if (r < t1) t1 = r;
-    }
-    return true;
+    if (p < 0) t0 = Math.max(t0, q / p);
+    else t1 = Math.min(t1, q / p);
+    return t0 <= t1;
   };
   return (
     clip(-dx, x1 - b.x + pad) &&
     clip(dx, b.x + b.w + pad - x1) &&
     clip(-dy, y1 - b.y + pad) &&
-    clip(dy, b.y + b.h + pad - y1) &&
-    t0 <= t1
+    clip(dy, b.y + b.h + pad - y1)
   );
 }
 
@@ -212,10 +195,8 @@ interface Anchor {
   x: number;
   y: number;
   r: number;
-  /** If restricted to outward half-plane (from a close neighbour), dirX is -1 or +1, else 0. */
-  forceDirX: -1 | 0 | 1;
-  /** True if close neighbours sit on BOTH left and right (allow vertical escape only). */
-  verticalOnly: boolean;
+  /** A crowded anchor can force a pointer left (-1), right (1) or vertical (0). */
+  sides: number[];
 }
 
 interface CandResult extends Omit<PlacedLabel, "bagIdx"> {
@@ -242,17 +223,14 @@ export async function placeLabels(
   plot: PlotRect,
   captionBoxes: readonly Box[],
   measureText: (text: string) => number,
-  fontSize: number,
   pause: () => Promise<void>,
   /** Zoomed in, short pointers find room for as many names in a third of the time. */
   zoomed: boolean,
 ): Promise<PlacedLabel[]> {
   const activeBags = screenBags.filter((sb) => sb.active);
-  if (activeBags.length === 0) return [];
 
-  const boxH = Math.ceil(fontSize + 4);
-
-  const baselineOffset = Math.round(fontSize * 0.36);
+  if (!activeBags.length) return [];
+  const fontSize = 12;
   let started = performance.now();
 
   const pLeft = plot.left + 4;
@@ -262,7 +240,7 @@ export async function placeLabels(
 
   // Spatial bucket index by Y strip (32 px per strip) for fast O(1) collision checks
   const STRIP = 32;
-  const nStrips = Math.max(1, Math.ceil((plot.bottom + 32) / STRIP));
+  const nStrips = Math.ceil(plot.bottom / STRIP) + 1;
   const stripOf = (y: number) => Math.max(0, Math.min(nStrips - 1, (y / STRIP) | 0));
 
   // Static obstacles: active dots and active range bars (with owner bagIdx)
@@ -281,8 +259,7 @@ export async function placeLabels(
   };
   /** Whether `test` holds for anything filed between `y0` and `y1`. */
   const any = <T>(from: T[][], y0: number, y1: number, test: (item: T) => boolean) => {
-    for (let s = stripOf(y0), end = stripOf(y1); s <= end; s++)
-      for (const item of from[s] ?? []) if (test(item)) return true;
+    for (let s = stripOf(y0), end = stripOf(y1); s <= end; s++) if (from[s]?.some(test)) return true;
     return false;
   };
   const obsStrips = strips<ObsBox>();
@@ -319,7 +296,7 @@ export async function placeLabels(
   }
 
   /** The sides a pointer may leave a point of `owner`'s by, or null where the point could be another bag's. */
-  const checkAnchor = (owner: number, ax: number, ay: number): Pick<Anchor, "forceDirX" | "verticalOnly"> | null => {
+  const checkAnchor = (owner: number, ax: number, ay: number, preferred: number[]): number[] | null => {
     if (ax < pLeft || ax > pRight || ay < pTop || ay > pBottom) return null;
     let closeLeft = false;
     let closeRight = false;
@@ -344,45 +321,39 @@ export async function placeLabels(
       return false;
     });
     if (unclear) return null;
-    const verticalOnly = closeLeft && closeRight;
-    return { forceDirX: verticalOnly ? 0 : closeLeft ? 1 : closeRight ? -1 : 0, verticalOnly };
+    return closeLeft && closeRight ? [0] : closeLeft ? [1] : closeRight ? [-1] : preferred;
   };
 
   // Build valid anchors for each active bag (lightest dot, heaviest dot, build dots, plus points along range bar!)
-  const widthOf = (lines: string[]) => Math.ceil(Math.max(...lines.map(measureText))) + 6;
   const spots = activeBags.map((sb) => {
     const owner = sb.bag.idx;
     const text = sb.bag.shortName;
-    const variants = [[text], wrapTwoLines(text)].flatMap((lines) => (lines ? [{ lines, w: widthOf(lines) }] : []));
+    const variants = [[text], wrapTwoLines(text)].flatMap((lines) =>
+      lines ? [{ lines, w: Math.ceil(Math.max(...lines.map(measureText))) + 6 }] : [],
+    );
 
     const anchors: Anchor[] = [];
+    const preferred = sb.x >= (pLeft + pRight) * 0.31 ? [1, -1] : [-1, 1];
     const seenY = new Set<number>();
     const tryPush = (ax: number, ay: number, onBar: boolean, r: number) => {
       const ky = Math.round(ay / 8);
       if (onBar && seenY.has(ky)) return;
-      const res = checkAnchor(owner, ax, ay);
-      if (!res) return;
+      const sides = checkAnchor(owner, ax, ay, preferred);
+      if (!sides) return;
       seenY.add(ky);
-      anchors.push({ x: ax, y: ay, r, ...res });
+      anchors.push({ x: ax, y: ay, r, sides });
     };
 
-    // 1. Lightest dot first
-    const main = sb.dots[0];
+    // Give the two ends of a range first choice of a pointer.
+    const [main, ...rest] = sb.dots;
     if (main) tryPush(main.x, main.y, false, main.r);
-
-    // 2. If range exists, try heaviest dot, then other build dots, then evenly spaced bar points
     if (sb.hasRange) {
-      const heaviest = sb.dots[sb.dots.length - 1];
-      if (heaviest && heaviest !== main) tryPush(heaviest.x, heaviest.y, false, heaviest.r);
-      for (let k = 1; k < sb.dots.length - 1; k++) {
-        const d = sb.dots[k];
-        if (!d) continue;
-        tryPush(d.x, d.y, false, d.r);
-      }
+      const last = rest.pop();
+      if (last) rest.unshift(last);
+      for (const d of rest) tryPush(d.x, d.y, false, d.r);
       const span = sb.yBot - sb.yTop;
       if (span >= 18) {
         const steps = Math.min(7, Math.max(2, Math.floor(span / 20)));
-        // Try top/bottom ends first, then middle
         for (let step = 1; step < steps; step++) {
           const frac = step / steps;
           const ay = sb.yTop + span * frac;
@@ -452,7 +423,6 @@ export async function placeLabels(
     zoomed || plot.width <= 500
       ? [15, 20, 25, 30, 35, 43, 51, 62, 73, 87, 100]
       : Array.from({ length: 28 }, (_, i) => 15 + i * 6);
-  const lineH = Math.ceil(fontSize * 1.18);
   // Angles in radians: horizontal first, then shallow diagonals, then steeper, then vertical
   const baseAnglesRight = [0, -0.24, 0.24, -0.52, 0.52, -0.85, 0.85, -1.25, 1.25, -Math.PI / 2, Math.PI / 2];
   const baseAnglesLeft = baseAnglesRight.map((angle, i) => (i < 9 ? Math.PI - angle : angle));
@@ -469,13 +439,13 @@ export async function placeLabels(
   ): CandResult {
     const cx = a.x + dx;
     const cy = a.y + dy;
-    const totalH = lines.length === 1 ? boxH : lineH * lines.length + 3;
+    const totalH = lines.length === 1 ? fontSize + 4 : 15 * lines.length + 3;
     const curHalfH = totalH / 2;
     const align = forceAlign ?? (Math.abs(dx) < 6 && Math.abs(dy) >= 12 ? "center" : dx >= 0 ? "left" : "right");
     const [bx, lx] =
       align === "center" ? [cx - w / 2, cx] : align === "left" ? [cx, cx + 3] : ([cx - w, cx - 3] as const);
     const by = cy - curHalfH;
-    const ly = lines.length === 1 ? cy + baselineOffset : by + fontSize + 1;
+    const ly = lines.length === 1 ? cy + 4 : by + fontSize + 1;
     const box: Box = { x: bx, y: by, w, h: totalH };
 
     // Target edge on label box
@@ -500,36 +470,24 @@ export async function placeLabels(
 
   function findSlotForBag({ sb, anchors, variants }: (typeof spots)[number]): CandResult | null {
     const owner = sb.bag.idx;
-    const preferRight = sb.x >= (pLeft + pRight) * 0.31;
-    const sideOrder: (-1 | 1)[] = preferRight ? [1, -1] : [-1, 1];
 
     for (const { lines, w } of variants) {
       for (const a of anchors)
-        for (const dir of sideOrder) {
-          if (a.verticalOnly || (a.forceDirX && a.forceDirX !== dir)) continue;
+        for (const dir of a.sides) {
+          if (!dir) continue;
           const cand = buildCandidate(a, lines, w, dir * (a.r + 5), 0, true);
           if (!boxHitsStatic(cand.box) && !boxCloserToOther(owner, a, cand.box, false) && !blocked(cand.box, null))
             return cand;
         }
       // Start with short pointers and keep them on the open side of a crowded range.
       for (const r of radii) {
-        const anchorLimit = r > 120 ? Math.min(4, anchors.length) : anchors.length;
-        for (let ai = 0; ai < anchorLimit; ai++) {
-          const a = anchors[ai];
-          if (!a) continue;
-          const angleLists = a.verticalOnly
-            ? [verticalAngles]
-            : sideOrder
-                .filter((dir) => !a.forceDirX || a.forceDirX === dir)
-                .map((dir, i) => {
-                  const angles = dir > 0 ? baseAnglesRight : baseAnglesLeft;
-                  // The last two, straight up and down, are the same on both sides.
-                  return i ? angles.slice(0, 9) : angles;
-                });
-
-          for (const angles of angleLists) {
+        for (const [ai, a] of anchors.entries()) {
+          if (r > 120 && ai >= 4) break;
+          for (const [side, dir] of a.sides.entries()) {
+            const angles = !dir ? verticalAngles : dir > 0 ? baseAnglesRight : baseAnglesLeft;
+            // Straight up and down are the same on both sides.
             for (const [angIdx, ang] of angles.entries()) {
-              if (r > 135 && !a.verticalOnly && angIdx > 4) break;
+              if ((side && angIdx >= 9) || (r > 135 && dir && angIdx > 4)) break;
               const dx = Math.cos(ang) * r;
               const dy = Math.sin(ang) * r;
               // For vertical/near-vertical leaders, try center, left, and right alignment so the label can extend into open space above/below a neighbour

@@ -2,7 +2,7 @@ import type { WeightChart } from "@cj/schema";
 import { COMPACT_LINES } from "../compact-lines.ts";
 import { GRAMS_PER_POUND } from "../scripts/units.ts";
 import type { BagRecord, Box, ScreenBag } from "./place.ts";
-import { layoutScreenBags, placeLabels, wrapTwoLines } from "./place.ts";
+import { boxesHit, layoutScreenBags, placeLabels, wrapTwoLines } from "./place.ts";
 
 // Rounded up to tenths of a pixel, measured in Archivo 700 at 12px, starting at space.
 // The external still image can fall back to the device sans-serif.
@@ -196,30 +196,45 @@ export async function draw(
   const slopes = rates.map(slope);
   const unplaced: number[] = [];
   function caption(x: number, y: number, k: number) {
-    // Preserve the edge placements first. If blocked, slide the caption across its own guide. Last, on a wide chart, let
-    // another guide cross it.
-    for (const shift of [0, 4, 8, 12, 16, 20, 24, 28, 32, -1]) {
-      for (let offset = 0; offset < h; offset += shift ? 10 : 21) {
-        const ay = y + 14 + offset;
-        const at = x - 3 - (offset * w * dy) / (h * dx * k);
-        if (ay > B - 4 || at < L - 3) break;
-        const ax = clamp(at + shift, L + 48, R - 3);
-        /** How far right of the caption's end the guide `s` is, `down` from its baseline. */
-        const right = (s: number, down: number) => X((low + (dy * (B - ay - down)) / h) / s) - ax,
-          off = (s: number) => Math.abs(right(s, -4) + 18);
-        // The caption is nearest its own guide. All slopes rise to the right, so a crossing must enter between these
-        // opposite corners.
-        if (
-          slopes.some(
-            (s) => s !== k && (off(s) < off(k) || ((shift >= 0 || W < 500) && right(s, -12) > -38 && right(s, 4) < 0)),
+    // Keep horizontal placements first. Where the fan narrows, turn the caption about the
+    // same centre (18 left and 4 up from its anchor) and try either side of its line.
+    for (const vertical of [false, true]) {
+      for (const shift of vertical ? [0, 2, -2, 4, -4] : [0, 4, 8, 12, 16, 20, 24, 28, 32, -1]) {
+        for (let offset = vertical ? 22 : 0; offset < h; offset += vertical || shift ? 10 : 21) {
+          const ay = y + (vertical ? 4 : 14) + offset;
+          const at = x - 3 - (offset * w * dy) / (h * dx * k);
+          const ax = clamp(at + shift + (vertical ? 21 : 0), L + (vertical ? 26 : 48), R - 3);
+          const box = vertical ? { x: ax - 26, y: ay - 24, w: 16, h: 40 } : { x: ax - 48, y: ay - 12, w: 48, h: 16 };
+          if (box.y + box.h > B || at < L - 3) break;
+          /** How far right of the anchor the guide is at this height. */
+          const right = (s: number, atY: number) => X((low + (dy * (B - atY)) / h) / s) - ax,
+            off = (s: number) => Math.abs(right(s, ay - 4) + 18);
+          // The caption is nearest its own guide. All slopes rise to the right, so a crossing must enter between these
+          // opposite corners.
+          if (
+            slopes.some(
+              (s) =>
+                s !== k &&
+                (off(s) < off(k) ||
+                  ((vertical || shift >= 0 || W < 500) &&
+                    right(s, box.y) > (vertical ? -26 : -38) &&
+                    right(s, box.y + box.h) < (vertical ? -10 : 0))),
+            )
           )
-        )
-          continue;
-        if (caps.some((c) => Math.abs(c.x - ax + 48) < 52 && Math.abs(c.y - ay + 12) < 20)) continue;
-        const half = shift ? 20 : 24;
-        if (screen.some((b) => Math.abs(b.x - ax + half) < (shift ? 28 : 34) && b.yTop < ay + 9 && b.yBot > ay - 19))
-          continue;
-        return { ax, ay };
+            continue;
+          if (caps.some((c) => boxesHit(c, box, vertical ? 0 : 4))) continue;
+          const half = vertical ? 18 : shift ? 20 : 24;
+          if (
+            screen.some(
+              (b) =>
+                Math.abs(b.x - ax + half) < (vertical ? 16 : shift ? 28 : 34) &&
+                b.yTop < box.y + box.h + 5 &&
+                b.yBot > box.y - 7,
+            )
+          )
+            continue;
+          return { ax, ay, box, vertical };
+        }
       }
     }
     // A guide with no clear place for its caption is left out.
@@ -232,7 +247,7 @@ export async function draw(
     if (x < L || y > B) continue;
     const at = caption(x, y, k);
     if (!at) continue;
-    const { ax, ay } = at;
+    const { ax, ay, box, vertical } = at;
     guides.push([
       "path",
       {
@@ -244,8 +259,10 @@ export async function draw(
         opacity: ".55",
       },
     ]);
-    ticks.push(txt(ax, ay, rates[index] + (imperial ? " L/lb" : " g/L"), "end"));
-    caps.push({ x: ax - 48, y: ay - 12, w: 48, h: 16 });
+    const tick = txt(ax, ay, rates[index] + (imperial ? " L/lb" : " g/L"), vertical ? "middle" : "end");
+    if (vertical) Object.assign(tick[1], { "writing-mode": "vertical-rl", dx: -18, dy: -4 });
+    ticks.push(tick);
+    caps.push(box);
   }
 
   const tenths = (x = 0) => Math.round(10 * x);
@@ -259,7 +276,6 @@ export async function draw(
         plot,
         caps,
         measureName,
-        12,
         pause,
         zoomed,
       )
