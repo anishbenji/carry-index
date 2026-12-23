@@ -71,8 +71,9 @@ const app = fileURLToPath(new URL("../", import.meta.url));
 const repo = fileURLToPath(new URL("../../../", import.meta.url));
 const REAL_EXPORT = `${repo}packages/pipeline/src/cli/export.ts`;
 const sharedDrawings = shareDrawings();
-// Every real build needs this export and these drawings; loaded here, no one test pays for them in its own time limit.
-beforeAll(() => void loadDrawings(repo, realCatalogue().models), 60_000);
+// Most tests below read this one build of the real site. Its export, drawings and pages together get the 30 s that a
+// test which builds the site itself has, so it runs before any test can do part of that work.
+beforeAll(async () => void (await siteOf()), 30_000);
 afterAll(() => sharedDrawings.mockRestore());
 const dirs: string[] = [];
 afterEach(() => {
@@ -841,9 +842,6 @@ function checkListings(
 }
 
 describe("staticSite", () => {
-  // Most of these tests read this one build of the real site, so none of them pays for it in its own time limit.
-  beforeAll(async () => void (await siteOf()), 60_000);
-
   it("refuses a bundle with any script chunk: the site ships no script (N2 JavaScript budgets)", async () => {
     const { emitted, generate } = await started(undefined, MADE_UP);
     const bundle: Bundle = { [sheet.fileName]: sheet, "assets/main-AbCdEfGh.js": { type: "chunk", code: "go();\n" } };
