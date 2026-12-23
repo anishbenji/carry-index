@@ -1,0 +1,160 @@
+model:
+  id: peak-design-travel-backpack-20l
+  brand: peak-design
+  label: Travel Backpack 20L
+  family: Travel Backpack
+  category: backpack
+  sub_styles: [travel-pack, daypack]
+  carry_modes: [backpack_straps, hand]
+  use: [edc, travel]
+  build_class: structured
+  drawings:
+  - file: drawings/peak-design-travel-backpack-20l/sketch/peak-design-travel-backpack-20l-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/peak-design-travel-backpack-20l/sketch/peak-design-travel-backpack-20l-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/peak-design-travel-backpack-20l/sketch/peak-design-travel-backpack-20l-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/peak-design-travel-backpack-20l/sketch/peak-design-travel-backpack-20l-sketch-side.svg
+    kind: drawing
+    view: side
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/peak-design-travel-backpack-20l/sketch/peak-design-travel-backpack-20l-sketch-open.svg
+    kind: drawing
+    view: open
+    label: Main compartment
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews: []
+  pitch:
+    text: An expandable travel backpack that opens flat through the back panel.
+    basis: ours
+    decided: '2026-12-23'
+    source: peak-design-travel-backpack-20l
+variants:
+- id: travel-backpack-20l-versa-shell-330d
+  name: Travel Backpack 20L
+  short_name: Versa Shell 330D
+  page: peak-design-travel-backpack-20l
+  link:
+    url: https://www.peakdesign.com/global/products/travel-backpack
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell: [peak-design-versa-shell-330d-nylon]
+    shell_as_written: Weatherproof solution-dyed 330D nylon Versa Shell
+    lining: Solution-dyed 150D recycled polyester
+    other: 900D bottom liner
+  volume_l: 20
+  weight_g: 1150
+  dims_cm:
+    h: 46
+    w: 30
+    d: 14.5
+  as_written:
+    weight: 1150g (2.5 lbs)
+    dims: 'Standard: 46cm x 30cm x 14.5cm (18" x 11.8" x 5.7"); Expanded: 46cm x 30cm x 21.5cm (18" x 11.8" x 8.4")'
+    volume: 'Min: 20L; Max: 23L'
+  units:
+    weight:
+      metric:
+        g: 1150
+        from: maker
+      imperial:
+        lb: 2.5
+        from: maker
+    dims:
+      metric:
+        cm: [46, 30, 14.5]
+        from: maker
+      imperial:
+        in: [18, 11.8, 5.7]
+        from: maker
+  laptop:
+    max_in: 16
+    type: MacBook Pro
+  opening: Lay-flat clamshell
+  price:
+    amount: 199.95
+    currency: USD
+    seller: peak-design
+  colourways:
+  - name: Black
+  - name: Sage
+  - name: Stone
+  warranty: Peak Design's lifetime guarantee covers manufacturing defects and failures that stop a product working.
+  notes:
+    volume_l: The pack expands to 23 L.
+    dims_cm: Depth increases to 215 mm when expanded.
+  checks:
+  - date: '2026-12-23'
+    source: peak-design-travel-backpack-20l
+    basis: page
+    method: Maker product page, 20L selected; Specs, Materials and Design Features; regular price
+    fields: [name, volume_l, weight_g, dims_cm, fabric.shell, fabric.lining, laptop, opening, price, colourways]
+  - date: '2026-12-23'
+    source: peak-design-warranty
+    basis: page
+    method: Maker warranty page
+    fields: [warranty]
+  card:
+    opens:
+      value: clamshell_flat
+      words: Lay-flat clamshell
+      basis: page
+      source: peak-design-travel-backpack-20l
+      read: '2026-12-23'
+      quote: The huge UltraZip™ clamshell lays open flat for full visibility
+    laptop_access: null
+    laptop_fits:
+      value:
+        inches: 16
+        device: MacBook Pro
+      basis: page
+      source: peak-design-travel-backpack-20l
+      read: '2026-12-23'
+      quote: 'fits up to 16"" MacBook Pro'
+    zips:
+    - words: UltraZip™ main zip
+      basis: page
+      source: peak-design-travel-backpack-20l
+      read: '2026-12-23'
+      quote: The huge UltraZip™ clamshell
+    max_load: null
+    hip_belt: null
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets: null
+    hidden_pocket:
+      value: true
+      words: bottle and AirTag™ pocket
+      basis: page
+      source: peak-design-travel-backpack-20l
+      read: '2026-12-23'
+      quote: hidden water bottle and AirTag™ pocket
+    luggage_pass_through: null
+features:
+- id: peak-design-travel-backpack-20l-feature
+  text: External straps clip onto the shell so you can lash on a rain jacket or tripod.
+  scope: design
+  status: approved
+  sources: [peak-design-travel-backpack-20l]
+  applies_to:
+  - travel-backpack-20l-versa-shell-330d
+claims: []

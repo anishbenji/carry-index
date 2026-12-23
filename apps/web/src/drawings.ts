@@ -85,6 +85,10 @@ export const DRAWINGS: Readonly<Record<string, string>> = {
   "db-weigh-lighter-backpack-25l": "db-weigh-lighter-backpack-25l",
   "db-weigh-lighter-sling-10l": "db-weigh-lighter-sling-10l",
   "dsptch-unit-shoulder-bag": "dsptch-unit-shoulder-bag",
+  "peak-design-travel-backpack-20l": "peak-design-travel-backpack-20l",
+  "peak-design-travel-backpack-30l": "peak-design-travel-backpack-30l",
+  "peak-design-travel-duffel-35l": "peak-design-travel-duffel-35l",
+  "peak-design-travel-duffel-80l": "peak-design-travel-duffel-80l",
 };
 
 /** Required unless BODY_CENTRES explicitly declares side: null. */
@@ -527,6 +531,25 @@ export const BODY_BOXES: Readonly<Record<string, Partial<Record<View, BodyBox>>>
     front: [652.5, 2454.5, [0, 0, 2906, 2500]],
     back: [1131.5, 2468, [0, 0, 1994, 2500]],
   },
+  "peak-design-travel-backpack-20l": {
+    front: [186, 2410, [0, 0, 1823, 2500]],
+    back: [192, 2417, [0, 0, 1839, 2500]],
+    side: [174, 2394, [0, 0, 1500, 2500]],
+  },
+  "peak-design-travel-backpack-30l": {
+    front: [138, 2362, [0, 0, 1637, 2500]],
+    back: [138, 2362, [0, 0, 1678, 2500]],
+    side: [135, 2365, [0, 0, 1769, 2500]],
+  },
+  "peak-design-travel-duffel-35l": {
+    front: [728, 2351, [0, 0, 3670, 2500]],
+    back: [461, 2089, [0, 0, 3340, 2500]],
+    side: [512, 2130, [0, 0, 2277, 2500]],
+  },
+  "peak-design-travel-duffel-80l": {
+    front: [871, 2399, [0, 0, 3324, 2500]],
+    side: [869, 2389, [0, 0, 1756, 2500]],
+  },
 };
 
 /** Where a view's width or depth line is centred: `[centre, width]`, the body's middle and the viewBox's width it was
@@ -622,6 +645,10 @@ export const BODY_CENTRES: Readonly<
   "db-weigh-lighter-backpack-25l": { front: [650.5, 1290], side: [515.5, 1121], back: [783, 1580] },
   "db-weigh-lighter-sling-10l": { front: [2017.5, 3851], side: [822, 1736], back: [2062.5, 4199] },
   "dsptch-unit-shoulder-bag": { front: [1479.5, 2906], side: null, back: [982.5, 1994] },
+  "peak-design-travel-backpack-20l": { front: [979, 1823], side: [504.5, 1500], back: [860.5, 1839] },
+  "peak-design-travel-backpack-30l": { front: [818.5, 1637], side: [1117, 1769], back: [858.5, 1678] },
+  "peak-design-travel-duffel-35l": { front: [1797, 3670], side: [1165.5, 2277], back: [1668.5, 3340] },
+  "peak-design-travel-duffel-80l": { front: [1659, 3324], side: [876.5, 1756] },
 };
 
 /**

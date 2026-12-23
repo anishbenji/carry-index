@@ -2390,6 +2390,14 @@ const approved: Record<string, { versions: string[]; comparison?: string }> = {
   "fyro/fyro-levo-36l": { versions: ["fyro-levo-36l-carbonlite-330d-kodra"] },
   "fyro/fyro-citta-sling-1l": { versions: ["fyro-citta-sling-1l-carbonlite-330d"] },
   "fyro/fyro-citta-sling-3l": { versions: ["fyro-citta-sling-3l-carbonlite-330d"] },
+  "peak-design/peak-design-travel-backpack-20l": { versions: ["travel-backpack-20l-versa-shell-330d"] },
+  "peak-design/peak-design-travel-backpack-30l": {
+    versions: ["travel-backpack-30l-versa-shell-400d", "travel-backpack-30l-x-pac-vx21"],
+  },
+  "peak-design/peak-design-travel-duffel-35l": {
+    versions: ["travel-duffel-35l-versa-shell-600d", "travel-duffel-35l-x-pac-vx21"],
+  },
+  "peak-design/peak-design-travel-duffel-80l": { versions: ["travel-duffel-80l-versa-shell-600d"] },
   "pioneer-carry/pioneer-carry-panda-pack": { versions: ["pioneer-carry-panda-pack-mandarin-840"] },
   "boundary-supply/boundary-supply-errant-pro-x-pac-30l": {
     versions: ["boundary-supply-errant-pro-x-pac-30l-x-pac-vx07-ripstop"],

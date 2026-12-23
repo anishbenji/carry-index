@@ -1470,3 +1470,54 @@ cordura-500d-nylon:
       basis: page
       method: Public bag maker page
       fields: [name_as_written]
+peak-design-versa-shell-330d-nylon:
+  name: Versa Shell 330D nylon
+  maker: Peak Design; mill not stated
+  family: nylon
+  fibre: nylon
+  construction: Solution-dyed 330D nylon with a PFAS-free water-repellent finish
+  uhmwpe_role: none
+  uhmwpe_content:
+    published: false
+  in_uhmwpe_section:
+    decision: not-applicable
+  checks:
+  - date: '2026-12-23'
+    source: peak-design-travel-backpack-20l
+    basis: page
+    method: Maker product page, Materials
+    fields: [name_as_written]
+peak-design-versa-shell-400d-nylon:
+  name: Versa Shell 400D nylon
+  maker: Peak Design; mill not stated
+  family: nylon
+  fibre: nylon
+  construction: 100% recycled 400D nylon, water-repellent impregnated and double poly coated
+  uhmwpe_role: none
+  uhmwpe_content:
+    published: false
+  in_uhmwpe_section:
+    decision: not-applicable
+  checks:
+  - date: '2026-12-23'
+    source: peak-design-travel-backpack-30l
+    basis: page
+    method: Maker product page, Materials
+    fields: [name_as_written]
+peak-design-versa-shell-600d-nylon:
+  name: Versa Shell 600D nylon
+  maker: Peak Design; mill not stated
+  family: nylon
+  fibre: nylon
+  construction: 100% recycled, solution-dyed 600D nylon canvas with a C0 water-repellent finish
+  uhmwpe_role: none
+  uhmwpe_content:
+    published: false
+  in_uhmwpe_section:
+    decision: not-applicable
+  checks:
+  - date: '2026-12-23'
+    source: peak-design-travel-duffel-35l
+    basis: page
+    method: Maker product page, Materials
+    fields: [name_as_written]
