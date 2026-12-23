@@ -2414,6 +2414,7 @@ const approved: Record<string, { versions: string[]; comparison?: string }> = {
   "peak-design/peak-design-travel-duffel-35l": {
     versions: ["travel-duffel-35l-versa-shell-600d", "travel-duffel-35l-x-pac-vx21"],
   },
+  "peak-design/peak-design-travel-duffel-65l": { versions: ["travel-duffel-65l-versa-shell-600d"] },
   "peak-design/peak-design-travel-duffel-80l": { versions: ["travel-duffel-80l-versa-shell-600d"] },
   "pioneer-carry/pioneer-carry-panda-pack": { versions: ["pioneer-carry-panda-pack-mandarin-840"] },
   "boundary-supply/boundary-supply-errant-pro-x-pac-30l": {
