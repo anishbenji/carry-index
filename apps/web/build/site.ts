@@ -6,7 +6,7 @@ import { pagePath, SITE_ORIGIN } from "../src/content-routes.ts";
 import { combinedListings, directoryTotal, filterModels, mainListings, TYPE_SECTIONS } from "../src/directory.ts";
 import { bagLayout, DRAWING_BANDS, DRAWING_OVERRIDES, drawingScales } from "../src/drawing-scale.ts";
 import type { DrawingSet } from "../src/drawings.ts";
-import { bagAlignCss } from "../src/drawings.ts";
+import { bagAlignCss, tiltedCss } from "../src/drawings.ts";
 import { formatCapacity } from "../src/format.ts";
 import { LANDING_DESCRIPTION } from "../src/landing.ts";
 import { cardsHoldGeometry } from "../src/listing-geometry.ts";
@@ -721,6 +721,7 @@ export function assembleSite(options: {
     return (
       (options.perBagSwitch ? bagStylesheet("", count, scoped) : "") +
       (page.drawing || page.model.photos?.length ? bagAlignCss() : "") +
+      tiltedCss([page.drawing]) +
       photoRules([page.model], count)
     );
   };

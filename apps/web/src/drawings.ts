@@ -117,6 +117,19 @@ export interface Drawing {
   presence?: number;
   /** A listing ¾'s height as a multiple of the views' (`LISTING_FIT`, through `listingSet`), in place of their mean. */
   isoHeight?: number;
+  /** A view of a bag drawn at an angle, whose lines run along the bag's own axes. Absent for a level or unmeasured bag. */
+  tilt?: Tilt;
+}
+
+/**
+ * Where a tilted bag's body sits, seen level with its long edge: `base` its lower edge and `middle` its middle, each from
+ * the image's middle as a share of the image's height. `span` is its longest published width over its height.
+ */
+export interface Tilt {
+  readonly angle: number;
+  readonly base: number;
+  readonly middle: number;
+  readonly span: number;
 }
 
 /** A drawing's viewBox, its four numbers as its root `<svg>` gives them. */
@@ -126,8 +139,11 @@ export type ViewBox = readonly [minX: number, minY: number, width: number, heigh
  * A bag's body in one view: `[top, bottom, viewBox]`, the top and bottom in units down from the top of that view's
  * viewBox, and the whole viewBox they were measured on. A redraw that changes any of its four numbers (a taller frame,
  * or artwork moved inside it, which shifts the origin) must be measured again.
+ *
+ * A bag drawn at an angle also gives the `angle` of its long edge, in degrees clockwise from level (-90 to 90). Its top,
+ * its bottom and its `BODY_CENTRES` middle are then measured with the drawing turned level about the viewBox's middle.
  */
-export type BodyBox = readonly [top: number, bottom: number, viewBox: ViewBox];
+export type BodyBox = readonly [top: number, bottom: number, viewBox: ViewBox, angle?: number];
 
 /**
  * Where the main body of the bag sits in each front, side and back view, measured on 29 Nov 2026 (brief 36) from 2x
@@ -747,7 +763,7 @@ export const LISTING_FIT: Readonly<Record<string, ListingFit>> = {
  */
 function checkedBox(name: View, b: BodyBox | undefined, viewBox: ViewBox): BodyBox {
   if (!b) throw new Error(`the ${name} view has no body box to compare with`);
-  const [top, bottom, measuredOn] = b;
+  const [top, bottom, measuredOn, angle] = b;
   if (measuredOn.length !== 4 || measuredOn.some((n, i) => n !== viewBox[i])) {
     throw new Error(
       `the ${name} view's body box was measured on the viewBox ${measuredOn.join(" ")}, not ${viewBox.join(" ")}: ` +
@@ -757,6 +773,11 @@ function checkedBox(name: View, b: BodyBox | undefined, viewBox: ViewBox): BodyB
   const height = viewBox[3];
   if (!(top >= 0 && top < bottom && bottom <= height)) {
     throw new Error(`the ${name} view's body box [${top}, ${bottom}] must lie within 0-${height}, top first`);
+  }
+  if (angle !== undefined && !(Math.abs(angle) > 0 && Math.abs(angle) < 90)) {
+    throw new Error(
+      `the ${name} view's body box is at ${angle} degrees, not between -90 and 90; a level bag has no angle`,
+    );
   }
   return b;
 }
@@ -811,8 +832,8 @@ export function bodyScale(
  * How far a view must move down, as a share of its own drawn height, for its body base to land on the side view's
  * when both stand on one line (their image bottoms): the gap below its base, (viewBox height - bottom) / height, less
  * the side view's gap divided by the view's `scale` (the side view is drawn at the shared height, this view at `scale`
- * times it). Negative when the view's base sits lower than the side view's. 0 for the side view and a view without a
- * box; throws as `bodyScale` does.
+ * times it). Negative when the view's base sits lower than the side view's. 0 for the side view, a view without a
+ * box and a tilted bag, which has no level base; throws as `bodyScale` does.
  */
 export function baseDrop(
   boxes: Partial<Record<View, BodyBox>> | undefined,
@@ -823,9 +844,26 @@ export function baseDrop(
   reference: "side" | "front" = "side",
 ): number {
   const found = boxesFor(boxes, view, viewBox, referenceBox, reference);
-  if (!found) return 0;
+  if (!found || found.box[3] !== undefined || found.reference[3] !== undefined) return 0;
   const gap = ([, bottom, [, , , height]]: BodyBox) => (height - bottom) / height;
   return gap(found.box) - gap(found.reference) / scale;
+}
+
+/** A view's `tilt`, from its checked box and body middle; undefined for a level bag or one with no published size. */
+export function bodyTilt(
+  box: BodyBox | undefined,
+  centre: BodyCentre | null | undefined,
+  sizes: readonly ({ height: number; width: number } | null)[],
+): Tilt | undefined {
+  const measured = sizes.filter((size) => size !== null);
+  if (box?.[3] === undefined || !centre || !measured.length) return undefined;
+  const [, bottom, [, , width, height], angle] = box;
+  return {
+    angle,
+    base: bottom / height - 0.5,
+    middle: (centre[0] - width / 2) / height,
+    span: Math.max(...measured.map((size) => size.width)) / Math.min(...measured.map((size) => size.height)),
+  };
 }
 
 export type DrawingSet = { front: Drawing; packed?: Drawing; open?: (Drawing & { label: string })[] } & (
@@ -864,6 +902,19 @@ const FIXED_BAG_ALIGN_CSS =
  */
 export function bagAlignCss(): string {
   return FIXED_BAG_ALIGN_CSS;
+}
+
+const TILTED_CSS =
+  ".tilted{display:flex;align-items:flex-start;margin-bottom:.4rem}" +
+  ".tilted svg{zoom:var(--z,1)}" +
+  ".tilt-lines{position:absolute;inset:0;overflow:visible;pointer-events:none;fill:currentColor;text-anchor:middle;" +
+  "font-size:calc(.6875rem/var(--z,1))}" +
+  ".tilt-lines path{stroke:var(--a);stroke-width:calc(1px/var(--z,1))}" +
+  "@media (forced-colors:active){.tilt-lines{color:CanvasText}.tilt-lines path{stroke:CanvasText}}";
+
+/** The rules for a tilted bag's lines, for a sheet whose page draws one of these sets; "" for every other. */
+export function tiltedCss(sets: readonly (DrawingSet | undefined)[]): string {
+  return sets.some((set) => set?.front.tilt || set?.side?.tilt || set?.back?.tilt) ? TILTED_CSS : "";
 }
 
 /** A view's vertical base drop in percent of its drawn height, rounded to 0.01%. */
