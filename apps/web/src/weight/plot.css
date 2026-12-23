@@ -66,6 +66,11 @@
   white-space: nowrap;
   margin-right: 0.8em;
 }
+@media (width < 390px) {
+  #vplot small span:not([hidden]) {
+    display: inline-block;
+  }
+}
 #vplot small span::before {
   content: "● ";
   color: var(--ink);

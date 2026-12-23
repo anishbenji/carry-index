@@ -304,6 +304,7 @@ for (const [path, width] of LISTS.flatMap((path) => [320, 390, 430, 600].map((wi
       if (unit === "L/lb") await page.locator('[data-units-set="imperial"]').click();
       await expect(svg.locator("text").filter({ hasText: unit })).toHaveCount(rates.length);
       await expect(svg.locator(".ray")).toHaveCount(rates.length);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
       const collisions = await svg.evaluate((root, unit) => {
         const labels = [...root.querySelectorAll("text")].filter((t) => t.textContent?.includes(unit));
         const paths = [...root.querySelectorAll<SVGPathElement>(".ray")];
