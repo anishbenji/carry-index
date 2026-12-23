@@ -42,7 +42,7 @@ export function comparisonRow(summary: BagSummary): ComparisonRow {
     return [end, same.some((price) => price.unverified), same.some((price) => price.converted)] as const;
   });
   return [
-    [weight(summary.versions[0]), ...summary.versions.slice(1).map(weight)],
+    [weight(summary.current[0]), ...summary.current.slice(1).map(weight)],
     [summary.gramsPerLitre[0].value, summary.gramsPerLitre[1].value],
     prices,
   ];

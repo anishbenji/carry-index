@@ -55,7 +55,7 @@ import {
   formatWeightDifference,
 } from "./scripts/units.ts";
 import type { BagRank, Range } from "./view.ts";
-import { allVersions, modelSummary, statusText, valuesOf, versionName } from "./view.ts";
+import { allVersions, modelSummary, statusScope, statusText, versionName } from "./view.ts";
 
 /**
  * One card per model, on the listing and on the bag's own page (v29's card anatomy, items 1 to 7): the header with the
@@ -1320,6 +1320,8 @@ function ListingDrawingPanel(props: {
   );
 }
 
+const buildStatus = (build: PublicBuild) => statusText(build.limited, build.discontinued !== undefined);
+
 /** The card's top row: the heading, then each version's price and shop link. */
 function CardHead(props: { model: PublicModel; bag?: boolean }) {
   const model = props.model;
@@ -1334,8 +1336,13 @@ function CardHead(props: { model: PublicModel; bag?: boolean }) {
         {(build, i) => (
           <Show when={build.listPrice || build.productUrl || build.discontinued || build.limited}>
             <div class="buy" data-bp={pane(multi, i())}>
-              <Show when={statusText(build.limited, build.discontinued !== undefined)}>
-                {(status) => <span>{status()}</span>}
+              <Show when={buildStatus(build)}>
+                {(status) => (
+                  <span>
+                    {multi ? "" : statusScope(model, [build], (b) => buildStatus(b) === status())}
+                    {status()}
+                  </span>
+                )}
               </Show>
               <Show when={build.discontinued}>
                 {(offer) => (
@@ -1459,7 +1466,9 @@ function CardContents(props: CardProps & { pxPerMm?: number }) {
       const count = (counts[i] ?? 0) - limit;
       return count > 0 ? [{ ...link, count }] : [];
     });
-  const perLitre = valuesOf(summary.gramsPerLitre);
+  // Each version's figure sits beside the range of all of them, a discontinued one's included.
+  const rates = builds.map((build) => build.gramsPerLitre);
+  const perLitre = [Math.min(...rates), Math.max(...rates)] as const;
   const name = model.name;
   const subjectOf = (build: PublicBuild) => (multi ? `${name} (${versionName(build)})` : name);
   return (
@@ -1640,7 +1649,14 @@ function CardContents(props: CardProps & { pxPerMm?: number }) {
                       </a>
                     </p>
                   </Show>
-                  <Glance build={build} rank={build.weightGrams === props.rank?.weightGrams ? props.rank : undefined} />
+                  <Glance
+                    build={build}
+                    rank={
+                      summary.current.includes(build) && build.weightGrams === props.rank?.weightGrams
+                        ? props.rank
+                        : undefined
+                    }
+                  />
                 </div>
               );
             }}

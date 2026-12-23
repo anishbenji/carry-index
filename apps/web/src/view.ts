@@ -18,6 +18,14 @@ export const allVersions = (model: PublicModel & { catalogueBuilds?: PublicModel
 export const statusText = (limited: boolean | undefined, discontinued: boolean): string =>
   [limited && "Limited edition", discontinued && "Discontinued"].filter(Boolean).join(" · ");
 
+/**
+ * What goes before a status shown for `builds` alone, as on a fabric's list: their names, unless `has` is true of every
+ * version of the bag. Without them the status would read as the whole bag's.
+ */
+export function statusScope(model: PublicModel, builds: readonly PublicBuild[], has: (b: PublicBuild) => boolean) {
+  return allVersions(model).every(has) ? "" : `${builds.map(versionName).join(", ")} · `;
+}
+
 function byVersion(a: PublicBuild, b: PublicBuild): number {
   return (
     a.weightGrams - b.weightGrams ||
@@ -73,23 +81,26 @@ export function modelSummary(model: PublicModel): BagSummary {
   const [first, ...other] = orderedVersions(model);
   if (!first) throw new Error(`${model.slug} has no version`);
   const versions = [first, ...other] as const;
-  const prices = groupFigures(versions, (build) => build.listPrice?.currency).flatMap((group) => {
+  const [onSale, ...others] = versions.filter((b) => !b.discontinued);
+  const current = onSale ? ([onSale, ...others] as const) : versions;
+  const prices = groupFigures(current, (build) => build.listPrice?.currency).flatMap((group) => {
     if (group.value === undefined) return [];
     return [
       { currency: group.value, range: ends(orderedFigures(group.versions, (build) => build.listPrice?.amount ?? 0)) },
     ];
   });
-  const poundValues = orderedFigures(versions, (b) => b.imperialWeight.pounds);
+  const poundValues = orderedFigures(current, (b) => b.imperialWeight.pounds);
   const summary = {
     versions,
+    current,
     count: versions.length,
-    weight: ends(orderedFigures(versions, (b) => b.weightGrams)),
+    weight: ends(orderedFigures(current, (b) => b.weightGrams)),
     pounds: ends(poundValues),
     poundValues,
-    capacity: ends(orderedFigures(versions, (b) => b.capacityLitres)),
-    gramsPerLitre: ends(orderedFigures(versions, (b) => b.gramsPerLitre)),
+    capacity: ends(orderedFigures(current, (b) => b.capacityLitres)),
+    gramsPerLitre: ends(orderedFigures(current, (b) => b.gramsPerLitre)),
     prices,
-    priced: versions.filter((b) => b.listPrice !== null).length,
+    priced: current.filter((b) => b.listPrice !== null).length,
     fabrics: groupFigures(versions, (b) => fabricGrade(b) || formatFabric(b.fabric)),
     laptops: groupFigures(versions, (b) => b.laptopInches).sort(
       (a, b) => (a.value ?? Number.POSITIVE_INFINITY) - (b.value ?? Number.POSITIVE_INFINITY),

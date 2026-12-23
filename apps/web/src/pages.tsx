@@ -56,7 +56,7 @@ import { compareSortValues } from "./scripts/sort-filter.ts";
 import { formatPounds } from "./scripts/units.ts";
 import type { VerifiedAsset } from "./scripts/verified-asset.ts";
 import type { BagRank } from "./view.ts";
-import { modelSummary, poundsOf, valuesOf, versionName } from "./view.ts";
+import { allVersions, modelSummary, poundsOf, statusScope, valuesOf, versionName } from "./view.ts";
 
 /**
  * The public pages of the static-first build (ADR-0015, spike PR 8), laid out as the approved v29 mock: a drawing
@@ -484,7 +484,11 @@ function ComparisonTable(props: {
   const variants = props.inline
     ? rows.flatMap(({ model }) => {
         if (model.builds.length < 2) return [];
-        const versions = model.builds.map((build) => ({ ...model, builds: [build] }));
+        const versions = model.builds.map((build) => ({
+          ...model,
+          builds: [build],
+          catalogueBuilds: allVersions(model),
+        }));
         const columns = versions.map((v) => {
           const b = modelSummary(v).versions[0];
           return JSON.stringify([
@@ -569,10 +573,10 @@ function ComparisonTable(props: {
         </td>
         <td class="num price-cell" {...sortRange(keys.price)}>
           <Show
-            when={s.versions[0]?.discontinued}
-            fallback={<PriceFigures prices={prices} priced={s.priced} count={s.count} global={stats.price} />}
+            when={s.current[0].discontinued}
+            fallback={<PriceFigures prices={prices} priced={s.priced} count={s.current.length} global={stats.price} />}
           >
-            Discontinued
+            {statusScope(model, s.versions, (b) => b.discontinued !== undefined)}Discontinued
           </Show>
         </td>
         <td data-sort-value={keys.maker === maker ? undefined : keys.maker}>{maker}</td>
@@ -939,7 +943,11 @@ export function BagPage(props: {
                         <PerLitre v={build.gramsPerLitre} />
                       </td>
                       <td class="num">
-                        {build.listPrice ? formatPrice(build.listPrice) : "–"}
+                        {build.listPrice
+                          ? formatPrice(build.listPrice)
+                          : build.discontinued && !s.current.includes(build)
+                            ? "Discontinued"
+                            : "–"}
                         <Unverified when={build.listPrice !== null && build.priceSource === null} />
                       </td>
                     </tr>

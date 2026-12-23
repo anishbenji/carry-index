@@ -9,6 +9,8 @@ export type Figures = [
   /** The fabric on a card; on `/bags`, the pounds as printed. */
   detail: string,
   litres: string,
+  /** Only on a discontinued version of a bag that has others on sale, whose row is one longer. */
+  former: string | undefined,
 ];
 
 type Row = { el: HTMLElement; versions: { slug: string; vol: string }[]; figures?: Figures[] };
@@ -38,10 +40,11 @@ export function selection(row: Row, mask: boolean[], state?: State) {
 
 /**
  * The figure at the low (`sign` -1) or high (1) end of a range: the first version's there, as `modelSummary` has it. A
- * missing price, the only blank, is dearer than any, as the price sort only asks for the low end.
+ * missing price, the only blank, is dearer than any, as the price sort only asks for the low end. A longer row, a
+ * discontinued version's, counts only when `all` has no shorter one.
  */
 const endOf = (all: Figures[], key: number, sign: number) =>
-  all.reduce((a, b) => (+(b[key] || 1e9) * sign > +(a[key] || 1e9) * sign ? b : a))[key];
+  all.reduce((a, b) => ((a.length - b.length || (+(b[key] || 1e9) - +(a[key] || 1e9)) * sign) > 0 ? b : a))[key];
 
 export function directoryValue(row: Row, mask: boolean[], state: State | undefined, fallback: string | undefined) {
   const matches = selection(row, mask, state);
@@ -63,7 +66,6 @@ export function directoryValue(row: Row, mask: boolean[], state: State | undefin
   return selectedValue(matches?.[0], state?.o, fallback);
 }
 
-const FABRIC = 4;
 const fieldOf = (sort = "") => ["", "weight", "price", "gpl", "fabric", "capacity"].indexOf(sort.split("-")[0] ?? "");
 
 export function selectedValue(pick: Figures | undefined, sort: string | undefined, fallback: string | undefined) {
@@ -79,7 +81,8 @@ export function bagValue(row: Row, sort: string): string | undefined {
   const index = fieldOf(sort);
   const all = index > 0 && figuresOf(row);
   if (all)
-    return index === FABRIC
+    // The fabric.
+    return index === 4
       ? [...new Set(all.map((version) => version[index]))].join(" / ")
       : endOf(all, index, sort.endsWith("-desc") ? 1 : -1);
 }

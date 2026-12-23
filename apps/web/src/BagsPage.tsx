@@ -23,9 +23,10 @@ function Row(props: { model: PublicModel; mixed: boolean; brief: boolean }) {
   const s = modelSummary(model);
   const keys = cardKeys(model, props.mixed);
   const only = s.count === 1 ? versionTokens(s.versions[0]) : undefined;
-  // The bag's line says "Limited edition" only when every version is one; otherwise each limited version says it.
+  // The bag's line gives a status only when every version has it; otherwise each version that has it says it.
   const allLimited = s.versions.every((b) => b.limited);
-  const status = statusText(allLimited, s.versions[0]?.discontinued !== undefined);
+  const allDiscontinued = s.current[0].discontinued !== undefined;
+  const status = statusText(allLimited, allDiscontinued);
   return (
     <li
       id={`bag-${model.slug}`}
@@ -57,10 +58,14 @@ function Row(props: { model: PublicModel; mixed: boolean; brief: boolean }) {
           <For each={s.versions}>
             {(build) => {
               const data = versionTokens(build);
+              const own = statusText(
+                !allLimited && build.limited,
+                !allDiscontinued && build.discontinued !== undefined,
+              );
               return (
                 <li data-t={data.t} data-vol={data.vol}>
                   <a href={versionPath(model.slug, build.slug)}>{versionName(build)}</a>
-                  <Show when={!allLimited && build.limited}> · Limited edition</Show>
+                  <Show when={own}> · {own}</Show>
                 </li>
               );
             }}

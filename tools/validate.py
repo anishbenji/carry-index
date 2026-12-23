@@ -359,8 +359,6 @@ def main():
             if v.get('discontinued') and v.get('record') == 'comparison':
                 errors.append(f'{label}: {v["id"]}: comparison builds cannot be discontinued')
         listed = [v for v in b['variants'] if v.get('record') != 'comparison']
-        if len({v.get('discontinued', False) for v in listed}) > 1:
-            errors.append(f'{label}: cannot mix current and discontinued versions')
         short_names = set()
         for v in b['variants']:
             raw_name = v.get('short_name')
