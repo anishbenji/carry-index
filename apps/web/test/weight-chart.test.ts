@@ -21,7 +21,7 @@ beforeEach(async () => {
       <div class="held"></div><output></output><strong hidden></strong><span></span>
     </div>
     <div>${"<button></button>".repeat(5)}<div>${"<button></button>".repeat(4)}</div></div>
-    <div><svg class="chart"></svg></div></div>`;
+    <div class="chart-wrap"><div><svg class="chart"></svg></div><svg class="touch-axes"></svg></div></div>`;
   svg = document.querySelector("svg") as SVGSVGElement;
   Object.defineProperties(svg, { clientWidth: { value: 348 }, clientHeight: { value: 1000 } });
   Element.prototype.getBoundingClientRect = () => new DOMRect(0, 0, 348, 1000);
