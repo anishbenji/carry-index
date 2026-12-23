@@ -26,7 +26,7 @@ import {
 } from "../build/drawings.ts";
 import { edgeBytes } from "../build/site.ts";
 import { drawingViews } from "../src/drawing-scale.ts";
-import type { BodyBox, View, ViewBox } from "../src/drawings.ts";
+import type { BodyBox, BodyBoxes, View, ViewBox } from "../src/drawings.ts";
 import {
   BODY_BOXES,
   BODY_CENTRES,
@@ -58,7 +58,7 @@ function committedViewBox(code: string, view: View): ViewBox {
   return box;
 }
 
-function committedBox(code: string, view: View): BodyBox {
+function committedBox<V extends View>(code: string, view: V): NonNullable<BodyBoxes[V]> {
   const box = BODY_BOXES[code]?.[view];
   if (!box) throw new Error(`${code} has no ${view} body box`);
   return box;

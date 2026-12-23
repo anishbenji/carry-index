@@ -145,6 +145,9 @@ export type ViewBox = readonly [minX: number, minY: number, width: number, heigh
  * its bottom and its `BODY_CENTRES` middle are then measured with the drawing turned level about the viewBox's middle.
  */
 export type BodyBox = readonly [top: number, bottom: number, viewBox: ViewBox, angle?: number];
+type LevelBox = readonly [top: number, bottom: number, viewBox: ViewBox];
+/** A bag's boxes: only its front and back can be drawn at an angle. */
+export type BodyBoxes = { front?: BodyBox; side?: LevelBox; back?: BodyBox; iso?: LevelBox };
 
 /**
  * Where the main body of the bag sits in each front, side and back view, measured on 29 Nov 2026 (brief 36) from 2x
@@ -156,7 +159,7 @@ export type BodyBox = readonly [top: number, bottom: number, viewBox: ViewBox, a
  * and the build stops when a drawing's viewBox no longer matches. The drawings themselves are the owner's and are not
  * edited.
  */
-export const BODY_BOXES: Readonly<Record<string, Partial<Record<View, BodyBox>>>> = {
+export const BODY_BOXES: Readonly<Record<string, BodyBoxes>> = {
   "carryology-essentials-sling": {
     front: [14.5, 763.5, [0, 0, 1552, 776]],
     side: [13.5, 1137, [0, 0, 864, 1152]],
@@ -927,7 +930,7 @@ const TILTED_CSS =
  * in `shiftClass`'s digits, which a bag sheet has already (`bagAlignCss`) and a listing's gets here (`digits`).
  */
 export function tiltedCss(sets: readonly (DrawingSet | undefined)[], digits = false): string {
-  const tilted = sets.some((set) => set?.front.tilt || set?.side?.tilt || set?.back?.tilt);
+  const tilted = sets.some((set) => set?.front.tilt || set?.back?.tilt);
   return tilted ? TILTED_CSS + (digits ? DRAW_DIGIT_CSS + MINUS_CSS : "") : "";
 }
 

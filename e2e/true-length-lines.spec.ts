@@ -110,7 +110,7 @@ function lines({ centres, sizes }: { centres: typeof CENTRES; sizes: typeof SIZE
  * What `lines` measures, for the lines of a bag drawn at an angle. Everything is read off the painted page and compared
  * with where the bag's own body is in its painted image, so a line at the wrong scale, angle or place fails.
  */
-async function tiltedLines({ bodies, sizes, ink }: { bodies: typeof TILTED; sizes: typeof SIZES; ink: boolean }) {
+async function tiltedLines({ bodies, sizes }: { bodies: typeof TILTED; sizes: typeof SIZES }) {
   type Point = readonly [x: number, y: number];
   const degrees = 180 / Math.PI;
   const middleOf = (r: DOMRect): Point => [r.left + r.width / 2, r.top + r.height / 2];
@@ -215,23 +215,21 @@ async function tiltedLines({ bodies, sizes, ink }: { bodies: typeof TILTED; size
       .filter((r) => r.width > 0)
       .map(boxOf);
     let inked = 0;
-    if (ink) {
-      await image.decode();
-      const canvas = new OffscreenCanvas(Math.ceil(painted.width * 2), Math.ceil(painted.height * 2));
-      const context = canvas.getContext("2d") as OffscreenCanvasRenderingContext2D;
-      context.drawImage(image, 0, 0, canvas.width, canvas.height);
-      const { data } = context.getImageData(0, 0, canvas.width, canvas.height);
-      if (!data.some((value, i) => i % 4 === 3 && value > 128)) throw Error("The drawing has no ink");
-      for (const [a, b, c, d] of parts as [Point, Point, Point, Point][])
-        for (let i = 0; i <= 200; i++)
-          for (let j = 0; j <= 20; j++) {
-            const mix = (k: 0 | 1) => (a[k] * (200 - i) + b[k] * i) * (20 - j) + (d[k] * (200 - i) + c[k] * i) * j;
-            const x = Math.floor((mix(0) / 4000 - painted.left) * 2);
-            const y = Math.floor((mix(1) / 4000 - painted.top) * 2);
-            if (x < 0 || y < 0 || x >= canvas.width || y >= canvas.height) continue;
-            if ((data[(y * canvas.width + x) * 4 + 3] ?? 0) > 128) inked++;
-          }
-    }
+    await image.decode();
+    const canvas = new OffscreenCanvas(Math.ceil(painted.width * 2), Math.ceil(painted.height * 2));
+    const context = canvas.getContext("2d") as OffscreenCanvasRenderingContext2D;
+    context.drawImage(image, 0, 0, canvas.width, canvas.height);
+    const { data } = context.getImageData(0, 0, canvas.width, canvas.height);
+    if (!data.some((value, i) => i % 4 === 3 && value > 128)) throw Error("The drawing has no ink");
+    for (const [a, b, c, d] of parts as [Point, Point, Point, Point][])
+      for (let i = 0; i <= 200; i++)
+        for (let j = 0; j <= 20; j++) {
+          const mix = (k: 0 | 1) => (a[k] * (200 - i) + b[k] * i) * (20 - j) + (d[k] * (200 - i) + c[k] * i) * j;
+          const x = Math.floor((mix(0) / 4000 - painted.left) * 2);
+          const y = Math.floor((mix(1) / 4000 - painted.top) * 2);
+          if (x < 0 || y < 0 || x >= canvas.width || y >= canvas.height) continue;
+          if ((data[(y * canvas.width + x) * 4 + 3] ?? 0) > 128) inked++;
+        }
     found.push({
       slug,
       view,
@@ -386,7 +384,7 @@ async function checkTiltedPage(
     await page.evaluate((size) => {
       document.documentElement.style.fontSize = size;
     }, text);
-    const found = await page.evaluate(tiltedLines, { bodies, sizes, ink: true });
+    const found = await page.evaluate(tiltedLines, { bodies, sizes });
     expect(found.map((line) => line.view)).toEqual(expected);
     checkTilted(found, `${context} ${media} ${text}`, sizes);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
@@ -395,14 +393,6 @@ async function checkTiltedPage(
   await page.evaluate(() => {
     document.documentElement.style.fontSize = "";
   });
-}
-
-/** The page that holds the bag's card, of its own type's list. */
-async function listsWith(page: Page, slug: string): Promise<string[]> {
-  for (const list of ["/backpacks", "/slings", "/pouches"])
-    for (const path of await cardPages(page.request, list))
-      if ((await (await page.request.get(path)).text()).includes(`id="bag-${slug}"`)) return [path];
-  throw Error(`${slug} is on no list`);
 }
 
 for (const kind of ["bag page", "list card"] as const)
@@ -425,10 +415,13 @@ for (const kind of ["bag page", "list card"] as const)
         await checkTiltedPage(page, bodies, sizes(1), ["front", "back"], `${kind} ${width}px, second version`);
         for (const slug of Object.keys(TILTED)) {
           const views = Object.keys(TILTED[slug] ?? {});
-          for (const path of kind === "bag page" ? [`/bags/${slug}`] : await listsWith(page, slug)) {
-            await gotoReady(page, path);
-            await checkTiltedPage(page, TILTED, SIZES, views, `${path} ${width}px`);
-          }
+          let live = kind === "bag page" ? `/bags/${slug}` : "";
+          for (const list of live ? [] : ["/backpacks", "/slings", "/pouches"])
+            for (const part of await cardPages(page.request, list))
+              if ((await (await page.request.get(part)).text()).includes(`id="bag-${slug}"`)) live = part;
+          expect(live, `${slug} is on a list`).not.toBe("");
+          await gotoReady(page, live);
+          await checkTiltedPage(page, TILTED, SIZES, views, `${live} ${width}px`);
         }
       }
     },
