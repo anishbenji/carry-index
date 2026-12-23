@@ -54,7 +54,11 @@ variants:
     affiliate_url: null
   fabric:
     shell:
-    - niid-neo-shield-210d
+    - niid-neo-shield-210d-polyester
+    - niid-neo-shield-210d-nylon
+    listed_as:
+    - polyester
+    - nylon
     shell_as_written: NEO Shield (Polyester / Nylon)
   volume_l: 5
   weight_g: 370
@@ -95,6 +99,13 @@ variants:
     - dims_cm
     - fabric.shell
     note: 'Recommended Capacity: 4+0.6L. Max Capacity: 5+0.7L. Compatible: iPad mini7.'
+  - date: '2026-12-23'
+    source: makuake-niid-neo-n2-n1l
+    basis: page
+    method: N1L specification table on the Japanese campaign page run by NIID's distributor in Japan
+    fields:
+    - fabric.shell
+    note: Nylon / polyester for the bag, with no split by colour.
   - date: '2026-12-21'
     source: niid-warranty
     basis: page
