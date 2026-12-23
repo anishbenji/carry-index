@@ -97,6 +97,12 @@ export function extent(bags: readonly BagRecord[], scale: Scale) {
   };
 }
 
+const txt = (x: number, y: number, s: string | number, a = "middle"): Shape => [
+  "text",
+  { x, y, "text-anchor": a },
+  String(s),
+];
+
 export async function draw(
   bags: BagRecord[],
   W: number,
@@ -110,11 +116,12 @@ export async function draw(
   view = WHOLE,
   /** The only bags to name, by index. */
   named?: ReadonlySet<number>,
+  axesOnly = false,
 ) {
   const paper = dark ? "#15202b" : "#fff",
     palette = dark ? night : light;
-  const zoomed = view.kx * view.ky > 1,
-    all = extent(bags, scale),
+  const zoomed = view.kx * view.ky > 1;
+  const all = extent(bags, scale),
     dx = all.dx / view.kx,
     dy = all.dy / view.ky,
     x0 = all.x0 + view.x * all.dx,
@@ -128,19 +135,8 @@ export async function draw(
   const X = (l: number) => L + (w * (l - x0)) / dx,
     Y = (g: number) => T + h * (1 - (g - low) / dy);
   const plot = { left: L, top: T, right: R, bottom: B, width: w, height: h };
-  const screen = layoutScreenBags(bags, active, X, Y, w < 500).filter(
-    (s) => s.yBot > T && s.yTop < B && s.dots.some((d) => d.x > L && d.x < R),
-  );
   let grid = "";
-  const caps: Box[] = [],
-    axes: Shape[] = [],
-    guides: Shape[] = [],
-    ticks: Shape[] = [];
-  const txt = (x: number, y: number, s: string | number, a = "middle"): Shape => [
-    "text",
-    { x, y, "text-anchor": a },
-    String(s),
-  ];
+  const axes: Shape[] = [];
   const step = (n: number) => STEPS.find((k) => k >= n) ?? 100,
     sx = step((dx * (w > 500 ? 64 : 37)) / w),
     u = imperial ? GRAMS_PER_POUND : 1,
@@ -157,6 +153,24 @@ export async function draw(
     grid += `M${L} ${y}H${R}`;
     axes.push(txt(L - 7, y + 4, Number(g.toFixed(2)), "end"));
   }
+
+  const axis: Shape = [
+    "g",
+    { fill: "currentColor", "font-size": 11 },
+    [
+      txt(L - 7, 14, imperial ? "lb" : "g", "end"),
+      txt(R, H - 3, "L"),
+      ...axes,
+      ["path", { d: grid, stroke: "currentColor", opacity: 0.1 }],
+    ],
+  ];
+  if (axesOnly) return { shapes: [axis], plot, screen: [], packed: [], unplaced: [], seen: "" };
+  const screen = layoutScreenBags(bags, active, X, Y, w < 500).filter(
+    (s) => s.yBot > T && s.yTop < B && s.dots.some((d) => d.x > L && d.x < R),
+  );
+  const caps: Box[] = [],
+    guides: Shape[] = [],
+    ticks: Shape[] = [];
   const slope = (v: number) => (imperial ? u / v : v),
     densities = bags.flatMap((b) => b.builds.map((d) => d.grams / d.litres)),
     listed = imperial ? scale.imperial : scale.metric;
@@ -365,20 +379,11 @@ export async function draw(
       {},
       [["clipPath", { id: "chartPlot" }, [["rect", { x: L, y: T, width: w, height: h }]]], ...splits.values()],
     ],
-    [
-      "g",
-      { fill: "currentColor", "font-size": 11 },
-      [txt(L - 7, 14, imperial ? "lb" : "g", "end"), txt(R, H - 3, "L"), ...axes],
-    ],
+    axis,
     [
       "g",
       { "clip-path": "url(#chartPlot)", fill: "currentColor" },
-      [
-        ["path", { d: grid, stroke: "currentColor", opacity: 0.1 }],
-        ...guides,
-        ["g", { "font-size": 11 }, ticks],
-        ...content,
-      ],
+      [...guides, ["g", { "font-size": 11 }, ticks], ...content],
     ],
   ];
   // Three figures tell the two ends apart at the closest zoom.

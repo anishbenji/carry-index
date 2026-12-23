@@ -2,6 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import { drawingMinHeight } from "../apps/web/src/drawing-scale.ts";
+import { BODY_BOXES, DRAWINGS } from "../apps/web/src/drawings.ts";
 import { CARDS_IN_HTML } from "../apps/web/src/routes.ts";
 import { modelsByLightest } from "../apps/web/src/view.ts";
 import { cardFigures } from "./card-figures.ts";
@@ -197,9 +198,15 @@ test("each card paints its listing views with rulers and a reachable final view"
       const expected = drawn.find(({ model }) => model.slug === slug)?.views ?? [];
       const strip = page.locator(`.card[data-model="${slug}"] .drawing-strip`);
       await strip.scrollIntoViewIfNeeded();
-      if (expected.some((d) => d.view === "front" || d.view === "back"))
-        await expect(strip.locator(".dh:visible").first()).toBeVisible();
-      await expect(strip.locator(".dw")).toHaveCount(expected.filter((d) => d.view !== "three-quarter").length);
+      const boxes = BODY_BOXES[DRAWINGS[slug ?? ""] ?? ""];
+      const measured = expected.filter((d) => d.view === "front" || d.view === "back");
+      // A view drawn at an angle has both its lines turned; every other has one height line beside the row.
+      const tilted = measured.filter((d) => boxes?.[d.view as "front" | "back"]?.[3] !== undefined).length;
+      if (measured.length > tilted) await expect(strip.locator(".dh:visible").first()).toBeVisible();
+      await expect(strip.locator(".tilt-line .dw:visible")).toHaveCount(2 * tilted);
+      await expect(strip.locator(".dw:not(.tilt-line *)")).toHaveCount(
+        expected.filter((d) => d.view !== "three-quarter").length - tilted,
+      );
       const views = strip.locator("img");
       await expect(views).toHaveCount(expected.length);
       for (const image of await views.all()) {

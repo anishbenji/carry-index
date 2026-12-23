@@ -12,6 +12,48 @@ when that release's production deploy step finished. A release that changes noth
 Changes merged since the last release are described in [docs/changes/](docs/changes/), one file per change, until
 the release that deploys them lists them here.
 
+## [2026.12.23.23] - 2026-12-23
+
+Deployed 22:33 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/51388170222/attempts/1)).
+
+### Added
+
+- The Rework Toshi Pack 25L's page now has 4 photos of the X-Pac version: front, three-quarter, side and back.
+
+## [2026.12.23.22] - 2026-12-23
+
+Deployed 22:21 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/51385521867/attempts/1)).
+
+Large-list tests now keep bags with custom drawing scales under their original names.
+
+A bag's shop link can now name the size it opens on, for Peak Design's shop.
+
+The speed check now prints the figures of every page load, so a failure can be traced to the load
+behind it. After a deploy, the live check waits until each measured page and the files it names arrive with this build's
+content and headers before it measures them, for 90 seconds at most. When a browser test fails, the error file it leaves is
+kept for 7 days. No limit was loosened.
+
+A test that redraws the committed line drawings reuses the results of the test before it, so it
+stays well inside its time limit as bags are added.
+
+### Added
+
+- Cotopaxi Allpa 28L Travel Pack and Allpa 35L Travel Pack, each in Del Día and 840D nylon versions, with their specs, sources and line drawings.
+- Peak Design Travel Backpack 20L, 30L and 45L, with their specs, sources and line drawings.
+- Peak Design Travel Duffel 35L, 50L, 65L and 80L, with their specs, sources and line drawings.
+
+## [2026.12.23.21] - 2026-12-23
+
+Deployed 18:06 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/51332841580/attempts/1)).
+
+The changelog records the twelve releases from 2026.12.23.9 to 2026.12.23.20.
+
+### Changed
+
+- The X-Pac article adds VX21 Ocean Edition: its recycled face and backer, weight, tear and abrasion figures, and water-repellent finish.
+- The nylon article adds the fabrics of the Cotopaxi Allpa 35L and Peak Design's Versa Shell.
+- The glossary explains deadstock.
+
 ## [2026.12.23.20] - 2026-12-23
 
 Deployed 17:39 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/51327526530/attempts/1)).
@@ -3254,7 +3296,10 @@ Deployed 15:46 IST. The first deployment, with no pages yet.
   data and only allowed files go out. A release is a build whose production deploy succeeded.
 - Security headers on every response.
 
-[Unreleased]: https://github.com/anishbenji/carry-index/compare/bd22c5b...main
+[Unreleased]: https://github.com/anishbenji/carry-index/compare/f984d5d...main
+[2026.12.23.23]: https://github.com/anishbenji/carry-index/compare/c0558af...f984d5d
+[2026.12.23.22]: https://github.com/anishbenji/carry-index/compare/2b5cbba...c0558af
+[2026.12.23.21]: https://github.com/anishbenji/carry-index/compare/bd22c5b...2b5cbba
 [2026.12.23.20]: https://github.com/anishbenji/carry-index/compare/eb97562...bd22c5b
 [2026.12.23.19]: https://github.com/anishbenji/carry-index/compare/01a7998...eb97562
 [2026.12.23.18]: https://github.com/anishbenji/carry-index/actions/runs/51322335499/attempts/2
