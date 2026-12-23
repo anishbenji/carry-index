@@ -38,7 +38,7 @@ import {
 import { pagePath } from "../src/content-routes.ts";
 import { combinedListings, TYPE_SECTIONS, typeIsLive } from "../src/directory.ts";
 import { drawingScaleCss, drawingScales } from "../src/drawing-scale.ts";
-import { bagAlignCss, DRAWINGS, drawingFile } from "../src/drawings.ts";
+import { bagAlignCss, DRAWINGS, drawingFile, tiltedCss } from "../src/drawings.ts";
 import { approvals, approvedDrawing } from "../src/HomePage.tsx";
 import {
   bagReferences,
@@ -177,8 +177,10 @@ function chartViewBox(html: string): string {
 
 function emittedDrawingSets(emitted: readonly string[]): ReturnType<typeof loadDrawings>["sets"] {
   const view = { front: "front", side: "side", back: "back", iso: "three-quarter" } as const;
+  const { models } = realCatalogue();
   const approved = Object.entries(DRAWINGS).map(([slug, code]) => ({
     slug,
+    builds: models.find((model) => model.slug === slug)?.builds ?? [],
     drawings: (["front", "side", "back", "iso"] as const)
       .filter((v) => emitted.includes(drawingFile(code, v)))
       .map((v) => ({ view: view[v], file: drawingFile(code, v) })),
@@ -1804,7 +1806,8 @@ describe("staticSite", () => {
       const count =
         model.builds.length === 1 ? 1 : maxBuilds(models.filter((other) => hasScopedSources(other) === scoped));
       const sheet = bagStylesheet(model.photos?.length ? plainBag + photoBlock : plainBag, count, scoped);
-      const servedBag = sheet + drawingRules + photoRules([model], count);
+      const tiltRules = tiltedCss([sets[model.slug]]);
+      const servedBag = sheet + drawingRules + tiltRules + photoRules([model], count);
       const styles = [...html.matchAll(/<style>([\s\S]*?)<\/style>/g)].map((match) => match[1]);
       expect(styles, model.slug).toEqual([servedBag]);
       expect(html.includes("--a-m:")).toBe(false);
@@ -1813,6 +1816,7 @@ describe("staticSite", () => {
       else {
         const key = [
           model.drawings.length > 0,
+          tiltRules !== "",
           count,
           scoped,
           model.drawings.filter((d) => d.view === "open").length > 1,
