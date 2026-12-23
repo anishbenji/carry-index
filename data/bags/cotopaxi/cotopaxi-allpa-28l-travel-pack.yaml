@@ -100,7 +100,7 @@ variants:
     page: cotopaxi-allpa-28l-travel-pack-del-dia-dark
   warranty: Cotopaxi replaces items with a manufacturing defect for the lifetime of the product.
   notes:
-    laptop_access: '2026-12-23: Cotopaxi''s photo of this version on its US Del Día page (S26UAllpa28LTravelPack-DelDia_A1) shows a laptop in its own zipped compartment at the back, apart from the main zip. The same page says the version is identical to the standard Allpa 28L in features and function.'
+    laptop_access: '2026-12-23: Cotopaxi''s photo of this version on its US Del Día page (S26UAllpa28LTravelPack-DelDia_A1) shows a laptop in its own zipped compartment at the back, apart from the main zip. The same page lists a 15 in padded, fleece-lined laptop sleeve.'
   checks:
   - date: '2026-12-23'
     source: cotopaxi-allpa-28l-travel-pack-del-dia
@@ -155,7 +155,7 @@ variants:
       basis: page
       source: cotopaxi-allpa-28l-travel-pack-del-dia
       read: '2026-12-23'
-      quote: Identical to our standard Allpa 28L Travel Pack in features and function
+      quote: 15 in padded + fleece-lined laptop sleeve
     laptop_fits: null
     zips:
     - words: Lockable main zip (YKK)
