@@ -229,6 +229,15 @@ jobs:
           SHARD: ${{ matrix.shard }}
           PWTEST_SHARD_WEIGHTS: "112:67:125:194:136:194:180:184"
         run: bun run test:e2e --shard="$SHARD"
+      # Playwright writes the page's text outline here when a test fails; it is lost with the machine otherwise.
+      - name: Keep the failed tests' error files for 7 days
+        if: failure() && steps.site-changes.outputs.needed != 'false'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: browser-test-errors-${{ strategy.job-index }}-${{ github.run_attempt }}
+          path: test-results/**/error-context.md
+          if-no-files-found: ignore
+          retention-days: 7
 
   lighthouse:
     name: lighthouse (${{ matrix.shard }})
