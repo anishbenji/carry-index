@@ -182,7 +182,7 @@ for (const [path, width] of LISTS.flatMap((path) => [390, 1280].map((width) => [
       if (path === "/backpacks")
         // Counts the bags without a name, so a new bag that has one changes nothing here. Picking or tapping one shows it.
         await expect(svg.locator("[data-point]:not(:has(text))")).toHaveCount(
-          width === 390 ? { "g/L": 36, "L/lb": 35 }[unit] : 5,
+          width === 390 ? { "g/L": 39, "L/lb": 39 }[unit] : 6,
         );
       else {
         const unnamed = await svg
@@ -286,7 +286,7 @@ for (const path of LISTS) {
     await page.setViewportSize({ width: 720, height: 1050 });
     const overflow = await page.locator("#vplot svg.chart").evaluate((svg) => {
       const r = svg.getBoundingClientRect();
-      const bottom = svg.parentElement?.nextElementSibling?.getBoundingClientRect().top ?? 0;
+      const bottom = svg.closest(".chart-wrap")?.nextElementSibling?.getBoundingClientRect().top ?? 0;
       return [...svg.querySelectorAll("text,.build-dot,.range-bar")].filter((e) => {
         const b = e.getBoundingClientRect();
         return b.left < r.left || b.right > r.right || b.top < r.top || b.bottom > Math.min(bottom, r.bottom) + 1;
@@ -306,6 +306,7 @@ for (const [path, width] of LISTS.flatMap((path) => [320, 390, 430, 600].map((wi
       if (unit === "L/lb") await page.locator('[data-units-set="imperial"]').click();
       await expect(svg.locator("text").filter({ hasText: unit })).toHaveCount(rates.length);
       await expect(svg.locator(".ray")).toHaveCount(rates.length);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
       const collisions = await svg.evaluate((root, unit) => {
         const labels = [...root.querySelectorAll("text")].filter((t) => t.textContent?.includes(unit));
         const paths = [...root.querySelectorAll<SVGPathElement>(".ray")];
@@ -353,4 +354,20 @@ test("filtered phone names stay inside the drawing with a wider fallback font", 
       .map((t) => t.textContent);
   });
   expect(outside).toEqual([]);
+});
+
+test("the fabric key wraps with doubled text on phones", async ({ page }) => {
+  await gotoReady(page, "/backpacks#map");
+  await page.locator("#vplot [data-point]").first().waitFor();
+  await page.evaluate(() => {
+    document.documentElement.style.fontSize = "200%";
+  });
+  for (const width of [320, 390, 410, 430]) {
+    await page.setViewportSize({ width, height: 844 });
+    const keys = page.locator("#vplot small span:visible");
+    const edges = await keys.evaluateAll((items) => items.map((el) => el.getBoundingClientRect().right));
+    expect(edges.length).toBeGreaterThan(1);
+    expect(Math.max(...edges)).toBeLessThanOrEqual(width);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+  }
 });

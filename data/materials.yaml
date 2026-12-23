@@ -649,6 +649,24 @@ x-pac-vx21:
     basis: page
     method: Dimension-Polyant VX21 product page.
     fields: [name_as_written, uhmwpe_role, uhmwpe_content]
+x-pac-vx21-ocean-edition:
+  name: X-Pac VX21 Ocean Edition
+  maker: Dimension-Polyant
+  family: X-Pac
+  fibre: nylon and polyester
+  construction: 210D post-consumer recycled regen Ocean nylon face, 0.25 mil polyester film, recycled polyester X-PLY at 22°, 50D recycled polyester taffeta backing and non-fluorinated DWR
+  uhmwpe_role: none
+  uhmwpe_content:
+    published: false
+  in_uhmwpe_section:
+    decision: not-applicable
+  note: Dimension-Polyant specifies 210 g/m² and a 60% nylon, 40% polyester composition.
+  checks:
+  - date: '2026-12-23'
+    source: x-pac-vx21-ocean-edition
+    basis: page
+    method: Dimension-Polyant VX21 Ocean Edition product page. The non-fluorinated finish is from its article at https://www.x-pac.com/designed-to-perform-spotlight-on-x-pac-vx21-ocean-edition/
+    fields: [name_as_written]
 
 baida-nylon:
   name: Baida Nylon
@@ -1534,6 +1552,62 @@ cordura-500d-nylon:
       basis: page
       method: Public bag maker page
       fields: [name_as_written]
+peak-design-versa-shell-330d-nylon:
+  name: Versa Shell 330D nylon
+  maker: Peak Design; mill not stated
+  family: nylon
+  fibre: recycled nylon
+  construction: Solution-dyed 330D nylon canvas from 100% recycled fibre, with a PFAS-free water-repellent finish
+  uhmwpe_role: none
+  uhmwpe_content:
+    published: false
+  in_uhmwpe_section:
+    decision: not-applicable
+  checks:
+  - date: '2026-12-23'
+    source: peak-design-travel-backpack-20l
+    basis: page
+    method: Maker product page, 20L in Black, Materials for the dyeing and finish; Design Features for the recycled nylon canvas
+    fields: [name_as_written]
+peak-design-versa-shell-400d-nylon:
+  name: Versa Shell 400D nylon
+  maker: Peak Design; mill not stated
+  family: nylon
+  fibre: recycled nylon
+  construction: 400D nylon canvas from 100% recycled fibre, impregnated with a water-repellent finish and double poly coated
+  uhmwpe_role: none
+  uhmwpe_content:
+    published: false
+  in_uhmwpe_section:
+    decision: not-applicable
+  checks:
+  - date: '2026-12-23'
+    source: peak-design-travel-backpack-30l
+    basis: page
+    method: Maker product page, 30L in Black, Materials
+    fields: [name_as_written]
+peak-design-versa-shell-600d-nylon:
+  name: Versa Shell 600D nylon
+  maker: Peak Design; mill not stated
+  family: nylon
+  fibre: recycled nylon
+  construction: Solution-dyed 600D nylon canvas from 100% recycled fibre, with a C0 water-repellent finish
+  uhmwpe_role: none
+  uhmwpe_content:
+    published: false
+  in_uhmwpe_section:
+    decision: not-applicable
+  checks:
+  - date: '2026-12-23'
+    source: peak-design-travel-duffel-35l
+    basis: page
+    method: Maker product page, 35L in Black, Materials
+    fields: [name_as_written]
+  - date: '2026-12-23'
+    source: peak-design-travel-duffel-80l
+    basis: page
+    method: Maker product page, 80L in Black, Materials. The same text as the 35L, solution-dyeing included.
+    fields: [name_as_written]
 nylon-840d-recycled-tpu:
   name: 840D recycled TPU-coated nylon
   maker: Mill not stated

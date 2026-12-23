@@ -20,7 +20,14 @@ import {
   utcTimestamp,
 } from "./lighthouse-audit.ts";
 import type { LiveClock, RawFetch } from "./live-size.ts";
-import { IncompleteResponseError, LIVE_FRESH_WINDOW_MS, LIVE_RETRY_DELAY_MS } from "./live-size.ts";
+import {
+  IncompleteResponseError,
+  LateReplyError,
+  LIVE_CONCURRENCY,
+  LIVE_FRESH_WINDOW_MS,
+  LIVE_REQUEST_TIMEOUT_MS,
+  LIVE_RETRY_DELAY_MS,
+} from "./live-size.ts";
 import type { SiteSnapshot, WarnReason } from "./site-fingerprint.ts";
 import {
   isDrawingVersion,
@@ -1501,6 +1508,29 @@ function referencedUrls(html: string, pageUrl: string): string[] {
   });
 }
 
+/** The `rel` values of the links a browser fetches as files; a `canonical` or `alternate` link names a page. */
+const FILE_LINKS = new Set(["stylesheet", "icon", "apple-touch-icon", "preload", "modulepreload", "manifest"]);
+
+/** The URLs of the other files a built page names itself: its icons and other file links, and its own CSS's `url()`s. */
+function linkedUrls(html: string, pageUrl: string): string[] {
+  const attribute = (tag: string, name: string): string =>
+    (new RegExp(`\\s${name}="([^"]*)"`).exec(tag)?.[1] ?? "").replaceAll("&amp;", "&");
+  const links = [...html.matchAll(/<link\s[^>]*>/g)]
+    .filter(([tag]) =>
+      attribute(tag, "rel")
+        .split(/\s+/)
+        .some((rel) => FILE_LINKS.has(rel)),
+    )
+    .map(([tag]) => attribute(tag, "href"));
+  const css = [...html.matchAll(/<style[^>]*>(.*?)<\/style>/gs)].map(([, text]) => text).join("\n");
+  const urls = [...css.matchAll(/url\(\s*(?:"([^"]*)"|'([^']*)'|([^"')\s]+))\s*\)/g)].map(
+    ([, double, single, bare]) => double ?? single ?? bare ?? "",
+  );
+  return [...links, ...urls]
+    .filter((url) => url !== "" && !url.startsWith("#"))
+    .flatMap((url) => URL.parse(url, pageUrl)?.href ?? []);
+}
+
 /**
  * Every request the runs made (`RunMetrics.loaded`: each row of `network-requests`, so a file requested after the
  * largest paint, as the deferred controls script is, counts too), with the status and decoded size Chromium got, then
@@ -1530,11 +1560,17 @@ export function loadedRequests(runs: readonly RunMetrics[]): (LoadedRequest | { 
  * when a re-run of an older workflow run measures a newer release, whose pages may be byte for byte the same while a
  * drawing they show is not. The summary reflects only the findings left after the freshness window.
  *
- * A deploy takes a while to reach every edge location, so with a `clock` (before the runs only) the files that
- * answered other than 200, or with another body, are asked for again, round after round, `LIVE_RETRY_DELAY_MS` apart.
- * No repeat request starts later than `LIVE_FRESH_WINDOW_MS` after the first request, so waiting never lengthens a
- * check whose first round was already that slow; a file that still differs then fails. A failure that waiting cannot
- * mend ends the wait. Without a clock (after the runs) a file that differs fails at once: the runs may have loaded it.
+ * A deploy takes a while to reach every edge location, so with a `clock` (before the runs only) the runs wait for one
+ * clean pass. A pass asks for each of those files, and for the icons, font and other files the pages name
+ * (`linkedUrls`), and each must answer 200 with its built body and the headers `receivedBodyProblems` will hold it to.
+ * A pass asks for `LIVE_CONCURRENCY` files at a time, so a healthy one is short. After a pass that found a file wrong,
+ * the whole list is asked for again `LIVE_RETRY_DELAY_MS` later. All of it ends `LIVE_FRESH_WINDOW_MS` after the first
+ * request: the requests in flight are cut off, none starts later, and a file not checked by then is not verified. The lines then say how often each file matched, not why: neither a stale edge nor a
+ * lasting fault shows itself as such. A failure that waiting cannot mend ends the wait at once, and a header rule the
+ * gate does not record fails before any request.
+ *
+ * Without a clock (after the runs) a file that differs fails at once: the runs may have loaded it. Headers are not
+ * looked at then, since the runs' own are what counts (`receivedBodyProblems`).
  *
  * The one URL that need not be a built file is a photo in `photos` (the bag rows): its body must have the listed hash
  * and be within its size cap instead (`expectedFile`). `pages` are the pages measured.
@@ -1552,11 +1588,13 @@ export async function checkLiveBuild(
   const noResponse = "a request got no response";
   const wrongStatus = "a request returned an unexpected HTTP status";
   const mismatch = "response bytes differ from the build";
+  const headersDiffer = "response headers differ from the build";
   const unverified = "a file could not be verified";
   interface Finding {
     line: string;
     reason: string;
-    again?: () => Promise<Finding | undefined>;
+    /** Set when a later answer may be right. */
+    mayMend?: true;
   }
   // Three runs may report the same problem. Keep one line and its reason.
   const found = new Map<string, string>();
@@ -1595,30 +1633,63 @@ export async function checkLiveBuild(
       // The page's own check below names the missing file.
       continue;
     }
-    for (const url of referencedUrls(html, `${origin}${page.path}`)) touch({ url });
+    const pageUrl = `${origin}${page.path}`;
+    for (const url of referencedUrls(html, pageUrl)) touch({ url });
+    if (clock !== undefined) for (const url of linkedUrls(html, pageUrl)) touch({ url });
   }
   for (const request of loaded) touch(request);
-  const ask = async (url: string, built: ExpectedFile): Promise<Finding | undefined> => {
+  const headers = builtHeaders(siteDir);
+  const unsupported = clock === undefined ? [] : unrecordedHeaders(headers);
+  for (const line of unsupported) found.set(line, unverified);
+  interface Target {
+    url: string;
+    built: ExpectedFile;
+    /** A measured page, not a file one names. */
+    page: boolean;
+    probes: number;
+    matched: number;
+    /** What the last probe that did not match found. */
+    last?: Finding;
+  }
+  const start = clock?.now() ?? 0;
+  /** What is left of the window; undefined after the runs, which have none. */
+  const left = (): number | undefined =>
+    clock === undefined ? undefined : LIVE_FRESH_WINDOW_MS - (clock.now() - start);
+  const ask = async (
+    { url, built, page }: Target,
+    atMostMs: number | undefined,
+  ): Promise<Finding | "cut off" | undefined> => {
     // An interrupted command must not go on probing the live site, nor read the probes it cut short as failures.
     signal?.throwIfAborted();
-    const again = () => ask(url, built);
+    const mayMend = true;
     try {
-      const reply = await fetch(url, "br");
+      const reply = await (atMostMs === undefined ? fetch(url, "br") : fetch(url, "br", atMostMs));
       if (reply.status === -1 || reply.status === 0) {
-        return { line: `lighthouse: ${url} gave no response`, reason: noResponse, again };
+        return { line: `lighthouse: ${url} gave no response`, reason: noResponse, mayMend };
       }
       if (reply.status !== 200) {
-        return { line: `lighthouse: ${url} answered HTTP ${reply.status}, not 200`, reason: wrongStatus, again };
+        return { line: `lighthouse: ${url} answered HTTP ${reply.status}, not 200`, reason: wrongStatus, mayMend };
       }
       if (reply.sha256 === undefined) {
-        return { line: `lighthouse: ${url} could not be decoded`, reason: unverified, again };
+        return { line: `lighthouse: ${url} could not be decoded`, reason: unverified, mayMend };
       }
       if (reply.sha256 !== built.sha256) {
-        return { line: `lighthouse: ${url} is not ${built.name}`, reason: mismatch, again };
+        return { line: `lighthouse: ${url} is not ${built.name}`, reason: mismatch, mayMend };
       }
-      return undefined;
+      if (clock === undefined) return undefined;
+      const received = recordedHeaders(reply.rawHeaders ?? []);
+      const wrong = [
+        ...headerProblems(headers, built.photo, url, received).map(({ line, policies }) => line + policies),
+        ...(page ? robotsTagProblem(headers, url, received) : []),
+      ];
+      if (wrong.length === 0) return undefined;
+      return { line: `lighthouse: ${url} came ${wrong.join(" and ")}`, reason: headersDiffer, mayMend };
     } catch (error) {
       signal?.throwIfAborted();
+      const cause = error instanceof IncompleteResponseError ? error.cause : error;
+      if (cause instanceof LateReplyError && atMostMs !== undefined && atMostMs <= LIVE_REQUEST_TIMEOUT_MS) {
+        return "cut off";
+      }
       if (error instanceof IncompleteResponseError) {
         return {
           line: `lighthouse: ${safeUrl(url, siteDir)} answered HTTP ${error.status} but the body was incomplete: ${redactUrls(error.message)}`,
@@ -1628,42 +1699,71 @@ export async function checkLiveBuild(
       return { line: `lighthouse: ${url} could not be fetched: ${redactUrls(message(error))}`, reason: noResponse };
     }
   };
-  let findings: Finding[] = [...found].map(([line, reason]) => ({ line, reason }));
-  const start = clock?.now() ?? 0;
+  const report = (findings: readonly Finding[]) => ({
+    problems: findings.map((finding) => printable(finding.line)),
+    summary: [...new Set(findings.map((finding) => finding.reason))].join("; "),
+  });
+  /** An address's findings in the order they are reported: what no later answer can change, then the last pass's. */
+  interface Row {
+    lasting: Finding[];
+    target?: Target;
+    now?: Finding | undefined;
+  }
+  const rows: Row[] = [...found].map(([line, reason]) => ({ lasting: [{ line, reason }] }));
   for (const [address, path] of addresses) {
     const url = `${origin}${address}`;
     const built = expectedFile(siteDir, path, url, photos);
     if ("problem" in built) {
-      findings.push({ line: built.problem, reason: unverified });
+      rows.push({ lasting: [{ line: built.problem, reason: unverified }] });
       continue;
     }
-    for (const size of sizes.get(address) ?? []) {
+    const lasting = [...(sizes.get(address) ?? [])].flatMap((size): Finding[] => {
       const problem = sizeProblem(url, size, built);
-      if (problem !== undefined) findings.push({ line: problem, reason: mismatch });
-    }
-    const finding = await ask(url, built);
-    if (finding !== undefined) findings.push(finding);
+      return problem === undefined ? [] : [{ line: problem, reason: mismatch }];
+    });
+    const page = pages.some((measured) => measured.path === path);
+    rows.push({ lasting, target: { url, built, page, probes: 0, matched: 0 } });
   }
-  while (
-    clock !== undefined &&
-    findings.length > 0 &&
-    findings.every((finding) => finding.again !== undefined) &&
-    clock.now() - start + LIVE_RETRY_DELAY_MS < LIVE_FRESH_WINDOW_MS
-  ) {
+  const window = `${LIVE_FRESH_WINDOW_MS / 1000} s`;
+  if (unsupported.length > 0) return report(rows.flatMap(({ lasting }) => lasting));
+  for (;;) {
+    // One iterator shared by every worker, so each file is asked for once a pass.
+    const queue = rows.values();
+    const worker = async (): Promise<void> => {
+      for (const row of queue) {
+        const { target } = row;
+        if (target === undefined) continue;
+        const remaining = left();
+        const finding = remaining !== undefined && remaining <= 0 ? "cut off" : await ask(target, remaining);
+        if (finding === "cut off" || (left() ?? 0) < 0) {
+          const line = `lighthouse: ${target.url} was not checked before the ${window} limit`;
+          row.now = { line, reason: unverified, mayMend: true };
+          continue;
+        }
+        row.now = finding;
+        target.probes += 1;
+        if (finding === undefined) target.matched += 1;
+        else target.last = finding;
+      }
+    };
+    // After the runs there is no window to fit in, and that check stays one request at a time.
+    await Promise.all(Array.from({ length: clock === undefined ? 1 : LIVE_CONCURRENCY }, worker));
+    const findings = rows.flatMap(({ lasting, now }) => (now === undefined ? lasting : [...lasting, now]));
+    const waiting = clock !== undefined && findings.length > 0 && findings.every((finding) => finding.mayMend);
+    if (!waiting) return report(findings);
+    if ((left() ?? 0) <= LIVE_RETRY_DELAY_MS) {
+      return report(
+        rows.flatMap(({ target, now }): Finding[] => {
+          if (target?.last === undefined) return now === undefined ? [] : [now];
+          const { last, matched, probes } = target;
+          const seen = matched === 0 ? `never matched within ${window}` : `matched on ${matched} of ${probes} probes`;
+          return [{ line: `${last.line}: ${seen}`, reason: last.reason }];
+        }),
+      );
+    }
     await clock.sleep(LIVE_RETRY_DELAY_MS, signal);
     signal?.throwIfAborted();
-    const left: Finding[] = [];
-    for (const finding of findings) {
-      const inWindow = clock.now() - start < LIVE_FRESH_WINDOW_MS;
-      const now = inWindow && finding.again !== undefined ? await finding.again() : finding;
-      if (now !== undefined) left.push(now);
-    }
-    findings = left;
   }
-  return {
-    problems: findings.map((finding) => printable(finding.line)),
-    summary: [...new Set(findings.map((finding) => finding.reason))].join("; "),
-  };
 }
 
 /** Per-URL diagnostics for callers that do not need the CLI summary. */
@@ -1719,15 +1819,8 @@ export function receivedBodyProblems(
   const found = new Set<string>();
   const bare = (url: string): string => url.replace(/#.*$/, "");
   const robots = builtDigest(siteDir, "/robots.txt", `${origin}/robots.txt`);
-  const headersFile = join(siteDir, "_headers");
-  // No `_headers` is no rules: the asset server then sends no X-Robots-Tag.
-  const headers = existsSync(headersFile) ? readFileSync(headersFile, "utf8") : "";
-  const names = headerNames(headers).filter((name) => name !== "x-robots-tag" && RECORDED.has(name));
-  for (const name of headerNames(headers).filter((name) => !RECORDED.has(name))) {
-    found.add(
-      `lighthouse: the built _headers sets ${headerName(name)}, which the gate does not record, so no run can show it arrived`,
-    );
-  }
+  const headers = builtHeaders(siteDir);
+  for (const line of unrecordedHeaders(headers)) found.add(line);
   const outside = (url: string): boolean => {
     const parsed = URL.parse(url);
     return parsed !== null && (parsed.protocol === "http:" || parsed.protocol === "https:") && parsed.origin !== origin;
@@ -1761,32 +1854,17 @@ export function receivedBodyProblems(
       // A refused URL is reported below.
       if (site === undefined || "refused" in site) continue;
       const where = safeUrl(`${origin}${site.path}`, siteDir);
-      const responseHeaders = photos.some((photo) => photo.path === site.path) ? PHOTO_HEADERS : headers;
-      const responseNames =
-        responseHeaders === headers ? names : headerNames(PHOTO_HEADERS).filter((name) => RECORDED.has(name));
-      for (const name of responseNames) {
-        const sent = headerValues(responseHeaders, response.url, name);
-        if (sent.join(", ") === "") continue;
-        const values = response.headers[name] ?? [];
-        if (values.map(withoutOws).join(", ") !== sent.join(", ")) {
-          found.add(
-            `lighthouse: a run received ${where} ${headerMismatch(headerName(name), values, sent, responseHeaders === PHOTO_HEADERS ? "the photo Worker" : undefined)}, so the result is not this build's`,
-          );
-        }
+      const photo = photos.some((listed) => listed.path === site.path);
+      for (const { line } of headerProblems(headers, photo, response.url, response.headers)) {
+        found.add(`lighthouse: a run received ${where} ${line}, so the result is not this build's`);
       }
     }
     for (const document of run.documents) {
       const site = sitePath(document.url, origin, builtSha256(siteDir));
       if (site === undefined || "refused" in site) continue;
       const where = safeUrl(`${origin}${site.path}`, siteDir);
-      const xRobotsTag = document.headers["x-robots-tag"] ?? [];
-      // The asset server joins every matching rule's value into one field; Chromium's own field boundaries stay.
-      const joined = headerValues(headers, document.url, "x-robots-tag").join(", ");
-      const expected = joined === "" ? [] : [joined];
-      if (directives(xRobotsTag) !== directives(expected)) {
-        found.add(
-          `lighthouse: a run received ${where} ${headerMismatch("X-Robots-Tag", xRobotsTag, expected)}, so its SEO score is not this build's`,
-        );
+      for (const line of robotsTagProblem(headers, document.url, document.headers)) {
+        found.add(`lighthouse: a run received ${where} ${line}, so its SEO score is not this build's`);
       }
     }
     const bodies = new Map<string, ReceivedBody[]>();
@@ -1826,6 +1904,72 @@ export function receivedBodyProblems(
     }
   }
   return [...found].map(printable);
+}
+
+/** The built `_headers`; no file is no rules, and the asset server then sends no X-Robots-Tag. */
+function builtHeaders(siteDir: string): string {
+  const file = join(siteDir, "_headers");
+  return existsSync(file) ? readFileSync(file, "utf8") : "";
+}
+
+/** One line per header the built `_headers` sets that the gate does not record. */
+function unrecordedHeaders(headers: string): string[] {
+  return headerNames(headers)
+    .filter((name) => !RECORDED.has(name))
+    .map(
+      (name) =>
+        `lighthouse: the built _headers sets ${headerName(name)}, which the gate does not record, so no run can show it arrived`,
+    );
+}
+
+/** Of a reply's headers as Node gives them (`rawHeaders`), the ones the gate records, as its gatherer keeps them. */
+function recordedHeaders(rawHeaders: readonly string[]): ReceivedHeaders {
+  const recorded: Record<string, string[]> = {};
+  for (let i = 0; i + 1 < rawHeaders.length; i += 2) {
+    const name = (rawHeaders[i] as string).toLowerCase();
+    if (RECORDED.has(name)) recorded[name] = [...(recorded[name] ?? []), rawHeaders[i + 1] as string];
+  }
+  return recorded;
+}
+
+/**
+ * How the headers received for `url` differ from those its build sends, or for a photo the photo Worker, X-Robots-Tag
+ * apart (`robotsTagProblem`). `policies` is empty but for a Content-Security-Policy: then it gives a short hash of the
+ * received and the built one, so that a received policy can be told from another build's without printing it.
+ */
+function headerProblems(
+  headers: string,
+  photo: boolean,
+  url: string,
+  received: ReceivedHeaders,
+): { line: string; policies: string }[] {
+  const rules = photo ? PHOTO_HEADERS : headers;
+  return headerNames(rules)
+    .filter((name) => name !== "x-robots-tag" && RECORDED.has(name))
+    .flatMap((name) => {
+      const sent = headerValues(rules, url, name);
+      const expected = sent.join(", ");
+      const values = received[name] ?? [];
+      const got = values.map(withoutOws).join(", ");
+      if (expected === "" || got === expected) return [];
+      const line = headerMismatch(headerName(name), values, sent, photo ? "the photo Worker" : undefined);
+      if (name !== "content-security-policy") return [{ line, policies: "" }];
+      const short = (policy: string): string => createHash("sha256").update(policy).digest("hex").slice(0, 12);
+      const policies =
+        values.length === 0
+          ? ` (built policy ${short(expected)})`
+          : ` (received policy ${short(got)}, built ${short(expected)})`;
+      return [{ line, policies }];
+    });
+}
+
+/** How a page's X-Robots-Tag differs from the one the built `_headers` sends for `url`; empty when it does not. */
+function robotsTagProblem(headers: string, url: string, received: Partial<ReceivedHeaders>): string[] {
+  const values = received["x-robots-tag"] ?? [];
+  // The asset server joins every matching rule's value into one field; the received field boundaries stay.
+  const joined = headerValues(headers, url, "x-robots-tag").join(", ");
+  const expected = joined === "" ? [] : [joined];
+  return directives(values) === directives(expected) ? [] : [headerMismatch("X-Robots-Tag", values, expected)];
 }
 
 /**

@@ -15,6 +15,12 @@ model:
     shows_variant: null
     credit: Carry Journal
     permission: own
+  - file: drawings/goruck-gr2-34l/sketch/goruck-gr2-34l-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
   - file: drawings/goruck-gr2-34l/sketch/goruck-gr2-34l-sketch-side.svg
     kind: drawing
     view: side
