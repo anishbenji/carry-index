@@ -277,6 +277,32 @@ describe("backpack listing", () => {
     dispose();
   });
 
+  it("shows the DCF card only on a list with a bag in a DCF grade, whichever grade it is", () => {
+    const shelled = (slug: string, style: string, family: string): PublicModel => ({
+      ...base,
+      slug,
+      name: slug,
+      builds: [{ ...build, slug: `${slug}-v`, fabric: "uhmwpe", shellFabrics: [{ style, family }] }],
+    });
+    const ultra = shelled("ultra-pack", "ULTRA 200X", "ULTRA X");
+    const cards = (models: PublicModel[]) => {
+      const dispose = render(() => <BackpacksPage models={models} drawings={{}} />, document.body);
+      const links = [...document.querySelectorAll(".fab-card h3 a")].map((a) => [
+        a.textContent,
+        a.getAttribute("href"),
+      ]);
+      dispose();
+      return links;
+    };
+    const ultraCard = ["ULTRA X / ULTRA TX", "/fabrics/ultra#x-tx"];
+    expect(cards([ultra])).toEqual([ultraCard]);
+    for (const style of ["5.0 oz Dyneema Composite Fabric", "Example Dyneema Composite Fabric"])
+      expect(cards([ultra, shelled("dcf-pack", style, "Dyneema Composite")]), style).toEqual([
+        ultraCard,
+        ["DCF", "/fabrics/dcf#build"],
+      ]);
+  });
+
   it("lists the measurements outside the plot when a cluster blocks leaders at the rate captions", () => {
     const points = [
       [44, 1580],
