@@ -12,6 +12,33 @@ when that release's production deploy step finished. A release that changes noth
 Changes merged since the last release are described in [docs/changes/](docs/changes/), one file per change, until
 the release that deploys them lists them here.
 
+## [2026.12.23.8] - 2026-12-23
+
+Deployed 05:58 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/51207349310/attempts/1)).
+
+When a page is slow to respond in the live speed check, the log now says what kept the browser
+busy.
+
+A browser test of the chart's double tap now scrolls the chart back into view before it taps.
+
+### Fixed
+
+- On the weight charts, a tap on a phone now picks the bag nearest the finger where two bags sit close together.
+- Each weight-per-litre label on the weight charts stays beside its own line, zoomed in or not, even when
+  one bag is much larger than the rest.
+
+## [2026.12.23.7] - 2026-12-23
+
+Deployed 04:40 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/51193684042/attempts/1)).
+
+The weight chart tests take their guide lines from the catalogue, so adding a bag no longer means editing them.
+
+The changelog gains releases 2026.12.23.4 to 2026.12.23.6.
+
+### Added
+
+- Added 3 bags with sizes, weights and sources: the Db Weigh Lighter Backpack 25L, the Db Weigh Lighter Sling 10L and the DSPTCH Unit Shoulder Bag.
+
 ## [2026.12.23.6] - 2026-12-23
 
 Deployed 03:33 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/51180543754/attempts/1)).
@@ -3130,7 +3157,9 @@ Deployed 15:46 IST. The first deployment, with no pages yet.
   data and only allowed files go out. A release is a build whose production deploy succeeded.
 - Security headers on every response.
 
-[Unreleased]: https://github.com/anishbenji/carry-index/compare/fdab6f8...main
+[Unreleased]: https://github.com/anishbenji/carry-index/compare/bab6fae...main
+[2026.12.23.8]: https://github.com/anishbenji/carry-index/compare/fe87f37...bab6fae
+[2026.12.23.7]: https://github.com/anishbenji/carry-index/compare/fdab6f8...fe87f37
 [2026.12.23.6]: https://github.com/anishbenji/carry-index/compare/730d930...fdab6f8
 [2026.12.23.5]: https://github.com/anishbenji/carry-index/compare/8cca8fa...730d930
 [2026.12.23.4]: https://github.com/anishbenji/carry-index/compare/191b163...8cca8fa
