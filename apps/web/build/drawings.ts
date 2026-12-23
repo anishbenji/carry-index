@@ -831,8 +831,8 @@ export function loadDrawings(
   sets: Record<string, DrawingSet>;
   files: Map<string, string>;
   sources: string[];
-  /** Approved three-quarter views before the download grid rounds their paths. */
-  iso: Map<string, string>;
+  /** Each bag's sharing drawing, its three-quarter view or else its front, before the download grid rounds its paths. */
+  pictures: Map<string, string>;
 } {
   // Every code in the body tables must be a mapped drawing set, so no entry is silently never applied.
   const codes = new Set(Object.values(DRAWINGS));
@@ -865,7 +865,7 @@ export function loadDrawings(
     }
   }
   const sets: Record<string, DrawingSet> = {};
-  const iso = new Map<string, string>();
+  const pictures = new Map<string, string>();
   const files = new Map<string, string>();
   // Every drawing is read through the repository's guarded reader (35 r9); `sources` is what it read.
   const drawings = inputReader(repo, "drawings");
@@ -945,7 +945,7 @@ export function loadDrawings(
           set[view] = drawing;
           const presence = isoPresence[code];
           if (view === "iso" && presence !== undefined) set[view].presence = presence;
-          if (view === "iso") iso.set(src, cleaned);
+          if (view === (isApproved("iso") ? "iso" : "front")) pictures.set(src, cleaned);
         }
       } catch (error) {
         // The file and the reason only: no cause chain in a public build log (35 r9).
@@ -996,7 +996,7 @@ export function loadDrawings(
       else if (back && perspective) sets[slug] = { front, back, iso: perspective, ...extra };
     }
   }
-  return { sets, files, sources: [...sources], iso };
+  return { sets, files, sources: [...sources], pictures };
 }
 
 /**

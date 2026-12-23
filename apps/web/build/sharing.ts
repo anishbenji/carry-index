@@ -46,7 +46,7 @@ function lines({ file, page }: PageSpec): Lines {
 }
 
 function cardHtml([top, name, line]: Lines, bag: boolean, font: string, svg: string, linked = false) {
-  const size = name.length > (bag ? 16 : 12) ? 80 : 96;
+  const size = bag && name.length > 32 ? 64 : name.length > (bag ? 16 : 12) ? 80 : 96;
   const picture = Buffer.from(svg).toString("base64");
   return `<style>@font-face{font-family:A;src:url(data:font/woff2;base64,${font});font-weight:100 900;font-stretch:62% 125%}
 *{box-sizing:border-box;margin:0}body{width:1200px;height:630px;background:#f3f5f4;color:#182739;font-family:A;position:relative;overflow:hidden}
@@ -68,17 +68,17 @@ interface Card {
   alt: string;
 }
 
-/** The three-quarter drawing of the first bag a post links to; none when it links to no bag. */
-function linkedBag(page: PageSpec["page"], isoOf: ReadonlyMap<string, string | undefined>): string | undefined {
+/** The sharing drawing of the first bag a post links to; none when it links to no bag. */
+function linkedBag(page: PageSpec["page"], pictureOf: ReadonlyMap<string, string | undefined>): string | undefined {
   if (page.kind !== "content" || page.content.kind !== "post") return;
   for (const content of page.content.post.blocks.flatMap(blockInlines))
     for (const inline of inlines(content)) {
-      const svg = inline.kind === "link" && isoOf.get(inline.href.replace(/#.*/, ""));
+      const svg = inline.kind === "link" && pictureOf.get(inline.href.replace(/#.*/, ""));
       if (svg) return svg;
     }
 }
 
-export function sharingCards(app: string, pages: readonly PageSpec[], iso: ReadonlyMap<string, string>) {
+export function sharingCards(app: string, pages: readonly PageSpec[], pictures: ReadonlyMap<string, string>) {
   const fontPath = "src/fonts/archivo-latin.woff2";
   const abs = join(app, fontPath);
   const read = readWalkedEntry({ abs, stat: lstatSync(abs), real: join(realpathSync(app), fontPath) }, 63_000);
@@ -87,17 +87,19 @@ export function sharingCards(app: string, pages: readonly PageSpec[], iso: Reado
   const reader = inputReader(app, "build");
   const profile = reader.read("bag-site-paper.svg");
   const cards: Card[] = [];
-  const isoOf = new Map(
-    pages.flatMap(({ page }) =>
-      page.kind === "bag" ? [[bagPath(page.model.slug), iso.get(page.drawing?.iso?.src ?? "")] as const] : [],
-    ),
+  const pictureOf = new Map(
+    pages.flatMap(({ page }) => {
+      if (page.kind !== "bag") return [];
+      const drawing = page.drawing?.iso ?? page.drawing?.front;
+      return [[bagPath(page.model.slug), pictures.get(drawing?.src ?? "")] as const];
+    }),
   );
   for (const spec of pages) {
     const { file, page } = spec;
     if (page.kind === "notFound" || (page.kind === "backpacks" && page.fallback)) continue;
-    const linked = linkedBag(page, isoOf);
-    const picture = page.kind === "bag" ? isoOf.get(bagPath(page.model.slug)) : (linked ?? profile);
-    if (!picture) throw new Error(`${file} needs an approved three-quarter drawing`);
+    const linked = linkedBag(page, pictureOf);
+    const picture = page.kind === "bag" ? pictureOf.get(bagPath(page.model.slug)) : (linked ?? profile);
+    if (!picture) throw new Error(`${file} needs an approved three-quarter or front drawing`);
     const copy = lines(spec);
     const html = cardHtml(copy, page.kind === "bag", font, picture, linked !== undefined);
     const name = `${file.slice(0, -5).replaceAll("/", "-")}-${hash(html)}.png`;

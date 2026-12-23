@@ -326,7 +326,7 @@ export function staticSite(options: StaticSiteOptions): Plugin {
       if (options.fitCss) fit = fitAssets(exportPath, options.fitCss);
       const { catalogue } = siteData;
       if (options.sharing) {
-        const { cards, sources } = sharingCards(options.root, siteData.pages, siteData.drawings.iso);
+        const { cards, sources } = sharingCards(options.root, siteData.pages, siteData.drawings.pictures);
         sharing = sharingImages(options.sharing, cards);
         for (const file of [...sources, ...sharing.sources]) this.addWatchFile(file);
       }

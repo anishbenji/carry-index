@@ -943,6 +943,7 @@ describe("chartName", () => {
       "fyro-tenax-22l": "Tenax",
       "matador-18l-personal-item-travel-pack": "18L Personal Item",
       "matador-x-pack-hacker-refraction-pro-packable-backpack": "ReFraction Pro",
+      "goruck-bullet-ruck-double-compartment-18l": "Bullet Ruck Double",
       "mission-workshop-meridian-ls": "Meridian LS",
       "pioneer-carry-panda-pack": "Panda Pack",
       "ula-cicada-22l": "Cicada",
