@@ -853,7 +853,7 @@ export function median(values: readonly number[]): number {
 }
 
 /**
- * The index of the representative run, picked as Lighthouse CI 0.16 picks it (`computeRepresentativeRuns` in
+ * The index of the representative run, picked as Lighthouse CI picks it (`computeRepresentativeRuns` in
  * `@lhci/utils`): the run nearest the median first contentful paint and the median time to interactive, by the sum
  * of the squared distances, and the earliest run of those equally near. Every check is judged on that one run, so a
  * page cannot pass on budgets that each pass in a different run; the live check's server response and blocking time
@@ -2086,7 +2086,7 @@ export const LIGHTHOUSE_CONFIG = fileURLToPath(new URL("./lighthouse-config.ts",
  * the machine. `--no-settings.…` is how Lighthouse CI passes it as `false`: `--settings.enableErrorReporting=false`
  * arrives as the string "false", which Lighthouse reads as on.
  *
- * `--no-lighthouserc` stops Lighthouse CI 0.16 loading a `lighthouserc` file it finds in its working folder
+ * `--no-lighthouserc` stops Lighthouse CI loading a `lighthouserc` file it finds in its working folder
  * (`hasOptedOutOfRcDetection` in `@lhci/utils/src/lighthouserc.js`): its settings would be merged with these and could
  * replace the Chromium flags or the config, or switch the runs to PageSpeed Insights, which sends the URL to Google.
  * `lhciEnv` keeps the `LHCI_*` variables, which do the same, from reaching it.
@@ -2166,7 +2166,7 @@ const LHCI_ENV_NAMES: ReadonlySet<string> = new Set([
 /**
  * The environment Lighthouse CI runs with: `CHROME_PATH` set to `chromePath`, and of `env` only what Node, Chromium and
  * Lighthouse need to start on macOS and on an Ubuntu runner (`LHCI_ENV_NAMES`, and the `LC_*` and `XDG_*` locale and
- * user-folder variables). Lighthouse CI 0.16 reads every `LHCI_*` variable as an option (yargs `.env("LHCI")`) and
+ * user-folder variables). Lighthouse CI reads every `LHCI_*` variable as an option (yargs `.env("LHCI")`) and
  * merges the `collect` ones (`LHCI_COLLECT__…`) over its arguments, so one inherited from another project could change
  * the Chromium flags or the config, select PageSpeed Insights, or name a `lighthouserc` (`LHCI_CONFIG`); it passes its
  * whole environment on to each Lighthouse and its Chromium. So everything else is dropped: `NODE_OPTIONS` (code loaded

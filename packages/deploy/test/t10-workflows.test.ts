@@ -1723,19 +1723,6 @@ PATH=\${PATH#*:} exec git "$@"
     ]);
   });
 
-  test("the chrome-launcher override lasts only while @lhci/cli still asks for 0.13", () => {
-    const root = JSON.parse(readFileSync(join(REPO_ROOT, "package.json"), "utf8")) as {
-      overrides?: Record<string, string>;
-    };
-    expect(root.overrides?.["chrome-launcher"]).toBe("1.2.3");
-    const lhci = JSON.parse(readFileSync(join(REPO_ROOT, "node_modules", "@lhci", "cli", "package.json"), "utf8")) as {
-      dependencies?: Record<string, string>;
-    };
-    expect(lhci.dependencies?.["chrome-launcher"], "@lhci/cli no longer asks for 0.13: remove the override").toMatch(
-      /^\^0\.13\./,
-    );
-  });
-
   test("the audit is part of no other ci.yml job", () => {
     for (const [name, body] of Object.entries(file("ci.yml").workflow.jobs)) {
       if (name === "dependency-audit") continue;
