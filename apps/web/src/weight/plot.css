@@ -117,6 +117,15 @@
 /* One finger always scrolls the page, zoomed or not. Two move and pinch the chart. */
 #vplot svg[aria-busy] {
   touch-action: pan-x pan-y;
+  overflow: visible;
+  transform-origin: 43px 25px;
+}
+#vplot svg.chart > g:first-of-type {
+  pointer-events: none;
+}
+#vplot svg.chart > g:first-of-type,
+#vplot #chartPlot rect {
+  transform: var(--undo, none);
   /* The plot's corner, inside the margins `draw` leaves for the axes. */
   transform-origin: 43px 25px;
 }

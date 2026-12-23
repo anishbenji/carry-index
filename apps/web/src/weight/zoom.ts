@@ -148,19 +148,26 @@ export function zoomable(
     const was = { ...view },
       at = point(from),
       { style } = svg;
-    // Stretches the drawing to the view until a finger lifts. Nothing redraws it meanwhile, as that would remove the
-    // marks under the fingers, and the rest of their events with them.
     const follow = (e: TouchEvent) => {
       const now = grip(e);
       e.preventDefault();
       if (now) {
+        const w = svg.clientWidth - 60,
+          h = svg.clientHeight - 60;
         Object.assign(view, was);
         move(now.gap / from.gap, at, point(now));
-        style.scale = `${view.kx / was.kx} ${view.ky / was.ky}`;
-        style.translate = `${(was.x - view.x) * view.kx * (svg.clientWidth - 60)}px ${(was.y - view.y) * view.ky * (svg.clientHeight - 60)}px`;
+        const kx = view.kx / was.kx,
+          ky = view.ky / was.ky,
+          x = (was.x - view.x) * view.kx * w,
+          y = (was.y - view.y) * view.ky * h;
+        style.scale = `${kx} ${ky}`;
+        style.translate = `${x}px ${y}px`;
+        // The axes and plot clip share the plot origin and undo its movement in reverse order.
+        style.setProperty("--undo", `scale(${1 / kx},${1 / ky}) translate(${-x}px,${-y}px)`);
       } else {
         for (const type of TOUCHES) svg.removeEventListener(type, follow);
         style.scale = style.translate = "";
+        style.removeProperty("--undo");
         void draw(true);
       }
     };

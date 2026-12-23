@@ -178,8 +178,7 @@ async function load(root: Plot) {
     if (w <= 60 || !h || matchMedia("print").matches) return;
     clearTimeout(timer);
     svg.ariaBusy = "true";
-    // A pinch stretches the drawing, and has it redrawn when it ends.
-    if (svg.style.scale) return;
+    const pinch = !!svg.style.scale;
     const dark =
       document.documentElement.dataset.theme === "dark" ||
       (document.documentElement.dataset.theme !== "light" && matchMedia("(prefers-color-scheme: dark)").matches);
@@ -199,8 +198,11 @@ async function load(root: Plot) {
       scale,
       zoom.view,
       picks,
+      pinch,
     );
     if (n !== serial) return;
+    // Keep the touch targets connected until the fingers lift.
+    if (pinch) return svg.querySelector("g")?.replaceWith(...result.shapes.map(makeShape));
     screen = result.screen;
     labels = result.packed;
     if (key && !moving) cache.set(key, labels);
