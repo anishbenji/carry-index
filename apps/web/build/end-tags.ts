@@ -38,7 +38,7 @@ const VOID = new Set("area base br col embed hr img input link meta source track
  * Elements read as text up to their end tag. With scripts on, a browser reads `noscript` that way, so a tag left out
  * inside one would change the text it holds.
  */
-const TEXT_ONLY = new Set(["script", "style", "textarea", "title", "noscript"]);
+const TEXT_ONLY = new Set(["script", "style", "textarea", "title", "noscript", "iframe", "noembed", "noframes", "xmp"]);
 
 /** A comment, an end tag, a start tag with its attributes, or text. */
 const TOKEN =

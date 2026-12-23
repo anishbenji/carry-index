@@ -76,6 +76,11 @@ describe("omitEndTags", () => {
     expect(omitEndTags(html)).toBe(html);
   });
 
+  it.each(["iframe", "noembed", "noframes", "xmp"])("copies the text of <%s> as it is", (name) => {
+    const html = `<div><${name}><div><p>A</p><p>B</p></div></${name}></div>`;
+    expect(omitEndTags(html)).toBe(html);
+  });
+
   it.each([
     ["an element left open", "<div><p>a</p>", "<div> is not closed"],
     ["a stray end tag", "<div>a</div></p>", "</p> closes <nothing>"],

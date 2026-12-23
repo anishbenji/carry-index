@@ -824,6 +824,16 @@ describe("the filters", () => {
     expect(facts()).toEqual(["18–25 L", "812–1 234 g", "1.78–2.7 lb"]);
   });
 
+  it("keeps a figure's decimals whole when it draws them again", () => {
+    const fine = bag("fine", 0, { builds: [{ ...LIGHT, capacityLitres: 18.1234 }, HEAVY] });
+    open("?style=daypack", [fine]);
+    const litres = () => get("#bag-fine .litres").textContent;
+    const built = litres();
+    expect(built).toContain("18.1234");
+    enter("18", "");
+    expect(litres()).toBe(built);
+  });
+
   it("sorts by the summary's first matching version even when all pass", () => {
     open("?style=daypack&sort=capacity-desc", [mixed, bag("mid", 24.8), bag("low", 22)]);
     apply().click();

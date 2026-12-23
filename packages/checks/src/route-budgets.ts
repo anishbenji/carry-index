@@ -419,7 +419,8 @@ interface Element {
   openTag: string;
 }
 
-const TAG = /<(\/?)([a-zA-Z][\w:-]*)(?:\s[^>]*)?>/g;
+/** A tag, or a whole comment, whose text holds no tags. */
+const TAG = /<!--[\s\S]*?-->|<(\/?)([a-zA-Z][\w:-]*)(?:\s[^>]*)?>/g;
 const VOID = /^(?:area|base|br|col|embed|hr|img|input|link|meta|source|track|wbr)$/;
 /**
  * What a list's pages leave out (`apps/web/build/end-tags.ts`): an open element whose end tag HTML makes optional, and
@@ -445,7 +446,8 @@ function elements(html: string, accept: (openTag: string, tag: string) => boolea
     if (element) element.end = end;
   };
   for (const match of html.matchAll(TAG)) {
-    const [openTag, slash, name = ""] = match;
+    const [openTag, slash, name] = match;
+    if (name === undefined) continue;
     const tag = name.toLowerCase();
     const start = match.index;
     if (slash) {

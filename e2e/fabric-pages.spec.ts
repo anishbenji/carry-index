@@ -16,15 +16,17 @@ const AXE_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22a", "wcag22
 /** What a page of a list shows: each bag's card, and each of its versions, by the link on the version's pane. */
 const shown = (page: Page) =>
   page.locator("#packs .card[data-model]:not([hidden])").evaluateAll((cards) =>
-    cards.map((card) => [
-      card.id,
-      ...[...card.querySelectorAll(".bp:not([hidden]) > .more a")].map((el) => {
-        const pane = el.closest(".bp")?.getAttribute("data-bp");
-        const label = card.querySelector(`.bsw input[value="${pane}"]`)?.closest("label");
-        // A version's switch and its pane show and hide together.
-        return `${el.getAttribute("href")?.split("#v-")[1]}${label?.hidden ? " without its switch" : ""}`;
-      }),
-    ]),
+    cards.map((card) => {
+      const links = [...card.querySelectorAll(".bp:not([hidden]) > .more a")];
+      const panes = links.map((el) => el.closest(".bp")?.getAttribute("data-bp"));
+      const switches = [...card.querySelectorAll<HTMLInputElement>(".bsw label:not([hidden]) input")].map(
+        (el) => el.value,
+      );
+      // A version's switch and its pane show and hide together; a bag with one version has no switch.
+      if (card.querySelector(".bsw") && `${switches}` !== `${panes}`)
+        throw new Error(`${card.id} shows panes ${panes} with switches ${switches}`);
+      return [card.id, ...links.map((el) => el.getAttribute("href")?.split("#v-")[1])];
+    }),
   );
 const status = (page: Page) => page.locator("[data-count]");
 /** The first page's whole heading: a list in numbered pages says which one it is. */

@@ -41,7 +41,7 @@ export function selection(row: Row, mask: boolean[], state?: State) {
  * missing price, the only blank, is dearer than any, as the price sort only asks for the low end.
  */
 const endOf = (all: Figures[], key: number, sign: number) =>
-  all.reduce((a, b) => (Number(b[key] || 1e9) * sign > Number(a[key] || 1e9) * sign ? b : a))[key];
+  all.reduce((a, b) => (+(b[key] || 1e9) * sign > +(a[key] || 1e9) * sign ? b : a))[key];
 
 export function directoryValue(row: Row, mask: boolean[], state: State | undefined, fallback: string | undefined) {
   const matches = selection(row, mask, state);
@@ -57,8 +57,8 @@ export function directoryValue(row: Row, mask: boolean[], state: State | undefin
     // Equal pounds may have different printed precision; each end shows its first version's.
     const low = endOf(all, key, -1);
     const high = endOf(all, key, 1);
-    // Grouped as `groupThousands` does when the page is built. Only grams reach four digits, and none reaches seven.
-    span.textContent = `${low === high ? low : `${low}–${high}`}\u202f${unit}`.replace(/\B(?=\d{3}\b)/g, "\u202f");
+    // Grams alone are grouped, as `groupThousands` does when the page is built; none reaches seven digits.
+    span.textContent = `${low === high ? low : `${low}–${high}`}\u202f${unit}`.replace(/\B(?=\d{3}\b.*g)/g, "\u202f");
   }
   return selectedValue(matches?.[0], state?.o, fallback);
 }
