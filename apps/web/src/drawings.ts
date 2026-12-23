@@ -87,6 +87,16 @@ export const DRAWINGS: Readonly<Record<string, string>> = {
   "dsptch-unit-shoulder-bag": "dsptch-unit-shoulder-bag",
   "cotopaxi-allpa-28l-travel-pack": "cotopaxi-allpa-28l-travel-pack",
   "cotopaxi-allpa-35l-travel-pack": "cotopaxi-allpa-35l-travel-pack",
+  "goruck-bullet-ruck-classic-15l": "goruck-bullet-ruck-classic-15l",
+  "goruck-bullet-ruck-double-compartment-18l": "goruck-bullet-ruck-double-compartment-18l",
+  "goruck-bullet-ruck-laptop-16l": "goruck-bullet-ruck-laptop-16l",
+  "goruck-gr0-x-pac-16l": "goruck-gr0-x-pac-16l",
+  "goruck-gr1-21l": "goruck-gr1-21l",
+  "goruck-gr1-26l": "goruck-gr1-26l",
+  "goruck-gr2-26l": "goruck-gr2-26l",
+  "goruck-gr2-34l": "goruck-gr2-34l",
+  "goruck-gr2-40l": "goruck-gr2-40l",
+  "goruck-gym-bag-38l": "goruck-gym-bag-38l",
 };
 
 /** Required unless BODY_CENTRES explicitly declares side: null. */
@@ -475,6 +485,7 @@ export const BODY_BOXES: Readonly<Record<string, Partial<Record<View, BodyBox>>>
   "niid-neo-n2": {
     front: [135, 2368, [0, 0, 4239, 2500]],
     back: [128.5, 2359, [0, 0, 4164, 2500]],
+    side: [135, 2368.5, [0, 0, 2088, 2500]],
   },
   "alpaka-flight-satchel": {
     front: [170, 2429.5, [0, 0, 3680, 2500]],
@@ -538,6 +549,46 @@ export const BODY_BOXES: Readonly<Record<string, Partial<Record<View, BodyBox>>>
     front: [277.5, 2228.5, [0, 0, 1464, 2500]],
     back: [150, 2095.5, [0, 0, 1623, 2500]],
     side: [277.5, 2223, [0, 0, 1677, 2500]],
+  },
+  "goruck-bullet-ruck-classic-15l": {
+    front: [76, 2470, [0, 0, 1689, 2500]],
+    side: [96, 2476, [0, 0, 1307, 2500]],
+  },
+  "goruck-bullet-ruck-double-compartment-18l": {
+    front: [94, 2474, [0, 0, 1656, 2500]],
+    side: [104, 2480, [0, 0, 1631, 2500]],
+  },
+  "goruck-bullet-ruck-laptop-16l": {
+    front: [74, 2460, [0, 0, 1649, 2500]],
+    side: [70, 2472, [0, 0, 1417, 2500]],
+  },
+  "goruck-gr0-x-pac-16l": {
+    front: [138, 2456, [0, 0, 1930, 2500]],
+    side: [154, 2444, [0, 0, 1281, 2500]],
+  },
+  "goruck-gr1-21l": {
+    front: [60, 2468, [0, 0, 1730, 2500]],
+    side: [68, 2480, [0, 0, 1379, 2500]],
+  },
+  "goruck-gr1-26l": {
+    front: [80, 2454, [0, 0, 1675, 2500]],
+    side: [106, 2464, [0, 0, 1332, 2500]],
+  },
+  "goruck-gr2-26l": {
+    front: [82, 2484, [0, 0, 1842, 2500]],
+    side: [74, 2480, [0, 0, 2015, 2500]],
+  },
+  "goruck-gr2-34l": {
+    front: [80, 2474, [0, 0, 1656, 2500]],
+    side: [84, 2480, [0, 0, 1709, 2500]],
+  },
+  "goruck-gr2-40l": {
+    front: [85, 2470, [0, 0, 1548, 2500]],
+    side: [74, 2468, [0, 0, 1469, 2500]],
+  },
+  "goruck-gym-bag-38l": {
+    front: [308, 2368, [0, 0, 4680, 2500]],
+    side: [68, 2442, [0, 0, 2542, 2500]],
   },
 };
 
@@ -621,7 +672,7 @@ export const BODY_CENTRES: Readonly<
   "alpaka-flight-tote-l": { front: [879, 1758], side: null, back: [888, 1777] },
   "alpaka-flight-tote-m": { front: [878, 1755], side: null, back: [852.5, 1706] },
   "niid-neo-n1l": { front: [2548, 5021], side: null, back: [2398, 4928] },
-  "niid-neo-n2": { front: [2126.5, 4239], side: null, back: [2067, 4164] },
+  "niid-neo-n2": { front: [2126.5, 4239], side: [1044, 2088], back: [2067, 4164] },
   "alpaka-flight-satchel": { front: [1840, 3680], side: null, back: [2082.5, 4054] },
   "alpaka-flight-sling-pro-2-5l": { front: [1998.5, 3877], side: null, back: [1872, 3938] },
   "aer-day-sling-4": { front: [1890.5, 3861], side: [1422, 2101], back: [2647.5, 5410] },
@@ -636,6 +687,16 @@ export const BODY_CENTRES: Readonly<
   "dsptch-unit-shoulder-bag": { front: [1479.5, 2906], side: null, back: [982.5, 1994] },
   "cotopaxi-allpa-28l-travel-pack": { front: [733, 1388], side: [545.5, 1980], back: [812, 1601] },
   "cotopaxi-allpa-35l-travel-pack": { front: [759.5, 1464], side: [626.5, 1677], back: [800.5, 1623] },
+  "goruck-bullet-ruck-classic-15l": { front: [754, 1689], side: [773, 1307] },
+  "goruck-bullet-ruck-double-compartment-18l": { front: [782, 1656], side: [988, 1631] },
+  "goruck-bullet-ruck-laptop-16l": { front: [784, 1649], side: [892, 1417] },
+  "goruck-gr0-x-pac-16l": { front: [951, 1930], side: [763, 1281] },
+  "goruck-gr1-21l": { front: [868, 1730], side: [795, 1379] },
+  "goruck-gr1-26l": { front: [837, 1675], side: [750, 1332] },
+  "goruck-gr2-26l": { front: [917, 1842], side: [1299, 2015] },
+  "goruck-gr2-34l": { front: [824, 1656], side: [984, 1709] },
+  "goruck-gr2-40l": { front: [773, 1548], side: [796, 1469] },
+  "goruck-gym-bag-38l": { front: [2350, 4680], side: [1277, 2542] },
 };
 
 /**
@@ -733,6 +794,10 @@ export const SCALED_VIEWS: Readonly<Record<string, readonly View[]>> = {
   "db-weigh-lighter-sling-10l": ["front", "back"], // +8.2 % and -3.6 %: the straps stand above the front's body.
   // "scaling changes are fine - this should be the standard going forward got side, back & front views" (owner, 17 Dec 2026, D424)
   "dsptch-unit-shoulder-bag": ["back"], // +34.8 %: the strap stands above the back's body.
+  // "scaling changes are fine - this should be the standard going forward got side, back & front views" (owner, 17 Dec 2026, D424)
+  "goruck-gr0-x-pac-16l": ["front"], // -1.2 %.
+  // "scaling changes are fine - this should be the standard going forward got side, back & front views" (owner, 17 Dec 2026, D424)
+  "goruck-gym-bag-38l": ["front"], // +15.2 %: the handles stand above the front's body.
 };
 
 /** A listing fit: the share of its band's scale its views are drawn at, and its ¾'s height over theirs. */
