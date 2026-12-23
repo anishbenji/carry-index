@@ -72,7 +72,7 @@ const { parse } = createRequire(join(REPO, "packages/pipeline/package.json"))("y
   parse(text: string): { model: { id: string; drawings?: { file: string; view: string }[] } };
 };
 const declared = new Map<string, { file: string; view: string }[]>();
-for (const path of readdirSync(join(REPO, "data/bags"), { recursive: true })) {
+for (const path of readdirSync(join(REPO, "data/bags"), { recursive: true, encoding: "utf8" })) {
   if (!path.endsWith(".yaml")) continue;
   const { model } = parse(readFileSync(join(REPO, "data/bags", path), "utf8"));
   const code = DRAWINGS[model.id];
