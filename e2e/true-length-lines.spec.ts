@@ -4,10 +4,11 @@ import { BODY_CENTRES, DRAWINGS } from "../apps/web/src/drawings.ts";
 import { formatCm } from "../apps/web/src/listing-view.ts";
 import { modelSummary } from "../apps/web/src/view.ts";
 import type { PublicModel } from "../packages/schema/src/public.ts";
-import { exportedListing, exportedModels } from "./drawing-catalogue.ts";
+import { exportedListing, exportedModels, recordedViews } from "./drawing-catalogue.ts";
 import { cardPages, gotoReady, oneColumn } from "./ready.ts";
 
-const noSide = (slug: string) => BODY_CENTRES[DRAWINGS[slug] ?? ""]?.side === null;
+/** A bag's views with a width or depth line: all but the ¾. */
+const linedViews = (slug: string) => recordedViews(slug).filter((view) => view !== "iso");
 const CENTRES = Object.fromEntries(
   Object.entries(DRAWINGS).map(([slug, code]) => [
     slug,
@@ -139,7 +140,7 @@ test(
           const found = await page.evaluate(lines, { centres: CENTRES, sizes });
           const bags = new Set(found.map((line) => line.slug));
           for (const slug of bags) shown[media].add(slug);
-          expect(found).toHaveLength([...bags].reduce((total, slug) => total + (noSide(slug) ? 2 : 3), 0));
+          expect(found).toHaveLength([...bags].reduce((total, slug) => total + linedViews(slug).length, 0));
           check(found, `${path} ${media}`, sizes);
         }
         await page.emulateMedia({ media: "screen" });
@@ -150,17 +151,19 @@ test(
       await gotoReady(page, `/bags/${slug}`);
       // A wide bag's side and back share its first pair, so all three lines show at once (D395).
       const wide = await page.locator("div.card .draw").evaluate((el) => el.classList.contains("wide-bag"));
+      const lined = linedViews(slug);
+      // The second pair of a bag without a back is its ¾ alone, which has no lines.
       const states =
-        oneColumn(page) && !wide
+        oneColumn(page) && !wide && recordedViews(slug).includes("iso")
           ? ([
               [false, ["front", "side"]],
-              [true, ["back"]],
+              [true, lined.filter((view) => view === "back")],
             ] as const)
-          : ([[null, ["front", "side", "back"]]] as const);
+          : ([[null, lined]] as const);
       for (const [back, views] of states) {
-        if (back !== null) await page.getByRole("checkbox", { name: /Back & ¾ views/ }).setChecked(back);
+        if (back !== null) await page.getByRole("checkbox", { name: /¾ view/ }).setChecked(back);
         const found = await page.evaluate(lines, { centres: CENTRES, sizes: SIZES });
-        expect(found.map((line) => line.view)).toEqual(noSide(slug) ? ["front", "back"] : views);
+        expect(found.map((line) => line.view)).toEqual(views);
         check(found, "bag page", SIZES);
       }
     }

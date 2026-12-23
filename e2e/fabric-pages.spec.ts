@@ -1,6 +1,8 @@
 import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
+import { CARDS_IN_HTML } from "../apps/web/src/routes.ts";
+import { backpacksByWeight } from "./drawing-catalogue.ts";
 import { cardPages, gotoReady, listCount, watch } from "./ready.ts";
 
 /** Each fabric's page, written out: its address, the filter link it answers for, and its heading. */
@@ -34,9 +36,9 @@ const status = (page: Page) => page.locator("[data-count]");
 const heading = async (page: Page, path: string, title: string) =>
   (await listCount(page.request, path)) > 20 ? `${title} · Page 1` : title;
 
-/** The lines each "X-Pac" in the page's own text takes, headings and bag names left out. */
-const xPacLines = (page: Page) =>
-  page.locator(".bhero .thin, #fabric p, .range-note p, #table tbody td:nth-of-type(1)").evaluateAll((parts) =>
+/** The lines each "X-Pac" in the parts of the page takes. */
+const xPacLines = (page: Page, parts: string) =>
+  page.locator(parts).evaluateAll((parts) =>
     parts.flatMap((part) => {
       const lines: number[] = [];
       const texts = document.createTreeWalker(part, NodeFilter.SHOW_TEXT);
@@ -73,9 +75,16 @@ for (const [path, , title] of PAGES)
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(await heading(page, path, title));
     if (path === "/backpacks/x-pac") {
       await page.locator("#table").scrollIntoViewIfNeeded();
-      const lines = await xPacLines(page);
-      expect(lines.length).toBeGreaterThan(4);
-      expect(new Set(lines)).toEqual(new Set([1]));
+      const text = await xPacLines(page, ".bhero .thin, #fabric p, .range-note p");
+      expect(text.length, "the page's own text").toBeGreaterThan(0);
+      const { length: count } = backpacksByWeight("X-Pac");
+      const table = count > CARDS_IN_HTML ? await page.context().newPage() : page;
+      if (table !== page) await gotoReady(table, `${path}/compare`);
+      await table.locator("#table").scrollIntoViewIfNeeded();
+      const rows = await xPacLines(table, "#table tbody td:nth-of-type(1)");
+      expect(rows.length, "a fabric for every bag").toBeGreaterThanOrEqual(count);
+      if (table !== page) await table.close();
+      expect(new Set([...text, ...rows])).toEqual(new Set([1]));
     }
     expect((await new AxeBuilder({ page }).withTags(AXE_TAGS).analyze()).violations).toEqual([]);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
@@ -131,24 +140,21 @@ test("a shared sort opens on the nylon list's second page, and a bag link opens 
   tag: "@once",
 }, async ({ page }) => {
   const path = "/backpacks/nylon";
-  const count = await listCount(page.request, path);
+  const ids = async () => (await shown(page)).map(([id]) => id);
+  const [lightest, heaviest] = [backpacksByWeight("nylon"), backpacksByWeight("nylon", true)];
+  expect(lightest).toHaveLength(await listCount(page.request, path));
   await gotoReady(page, `${path}/page/2`);
-  const lightest = await shown(page);
-  expect(lightest).toHaveLength(Math.min(count - 20, 20));
+  expect(await ids()).toEqual(lightest.slice(20, 40));
 
   await page.goto(`${path}/page/2?sort=weight-desc`);
-  await expect.poll(async () => (await shown(page))[0]).not.toEqual(lightest[0]);
+  await expect.poll(ids).toEqual(heaviest.slice(20, 40));
   await expect(page).toHaveURL(`${path}/page/2?sort=weight-desc`);
-  const heaviest = await shown(page);
-  expect(heaviest).toHaveLength(lightest.length);
   await gotoReady(page, path);
-  const [unsorted] = await shown(page);
+  expect(await ids()).toEqual(lightest.slice(0, 20));
   await page.goto(`${path}?sort=weight-desc`);
-  await expect.poll(async () => (await shown(page))[0]).not.toEqual(unsorted);
-  const first = await shown(page);
-  expect(new Set([...first, ...heaviest].map(([id]) => id)).size).toBe(first.length + heaviest.length);
+  await expect.poll(ids).toEqual(heaviest.slice(0, 20));
 
-  const [last = ""] = lightest.at(-1) ?? [];
+  const last = lightest.slice(20, 40).at(-1);
   await page.goto(`${path}#${last}`);
   await expect(page).toHaveURL(`${path}/page/2#${last}`);
   await expect(page.locator(`#${last}[data-model]`)).toBeInViewport();
