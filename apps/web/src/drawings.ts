@@ -558,7 +558,7 @@ export type BodyCentre = readonly [centre: number, width: number];
  * cords and hip belts do not. Set side to null only for a signed-off front, back and ¾ set. Its front anchors scale and alignment.
  */
 export const BODY_CENTRES: Readonly<
-  Record<string, Readonly<{ front: BodyCentre; side: BodyCentre | null; back: BodyCentre }>>
+  Record<string, Readonly<{ front: BodyCentre; side: BodyCentre | null; back?: BodyCentre }>>
 > = {
   "carryology-essentials-sling": { front: [800, 1552], side: [334.5, 864], back: [753, 1514] },
   "pioneer-carry-a4u-sling-2-0": { front: [533.5, 1042], side: [141, 244], back: [506, 983] },

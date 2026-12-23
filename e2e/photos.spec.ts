@@ -4,7 +4,7 @@ import { expect, test } from "@playwright/test";
 import { bagLayout } from "../apps/web/src/drawing-scale.ts";
 import { BODY_BOXES, BODY_CENTRES, DRAWINGS } from "../apps/web/src/drawings.ts";
 import { curlyQuotes } from "../apps/web/src/markdown.ts";
-import { approvedViews, exportedDrawingSets, exportedModels } from "./drawing-catalogue.ts";
+import { approvedViews, exportedDrawingSets, exportedModels, recordedViews } from "./drawing-catalogue.ts";
 import { drawingPaint, paintedPixel } from "./drawing-paint.ts";
 import { PHOTO_PAGE, syntheticGallery } from "./photos-fixture.ts";
 import { gotoReady, oneColumn, watch } from "./ready.ts";
@@ -266,18 +266,19 @@ for (const { widths, third } of LABEL_WIDTHS.flatMap((widths) => THIRDS.map((thi
       if (!body) throw Error(`${slug}: no body box`);
       const model = models.find((model) => model.slug === slug);
       if (!model) throw Error(`${slug}: no catalogue record`);
-      const scaled = approvedViews(slug).length;
+      const recorded = recordedViews(slug);
+      const scaled = recorded.length;
       const unscaled = model.drawings.length - scaled;
-      const set = exportedDrawingSets()[slug];
-      const { wide } = bagLayout(set, true);
-      const second = (set?.iso ? 1 : 0) + (wide || !set?.back ? 0 : 1);
+      const { wide } = bagLayout(exportedDrawingSets()[slug], true);
+      // A wide bag's back stands beside its side, so its second pair is the ¾ alone (D395), as for a bag without a back.
+      const second = recorded.filter((view) => view === "iso" || (view === "back" && !wide)).length;
       for (const width of widths) {
         await openAtWidth(page, `/bags/${slug}`, width);
         const draw = page.locator("div.card .draw");
-        // A wide bag's back stands beside its side, and its second pair is the ¾ alone (D395).
         const switched = oneColumn(page) && second > 0;
         const first = switched ? scaled - second : scaled;
         const context = `${slug} ${width}`;
+        await expect(page.locator("div.card .vsw:visible"), context).toHaveCount(switched ? 1 : 0);
         const scales: number[] = [];
         const heights: number[] = [];
         const rulers: number[] = [];
@@ -308,62 +309,79 @@ for (const { widths, third } of LABEL_WIDTHS.flatMap((widths) => THIRDS.map((thi
             )),
           );
         }
-        if (wide && oneColumn(page)) await page.getByRole("checkbox", { name: /^¾ view/ }).setChecked(false);
-        // Bounds of a turned line hold more than the line, so true-length-lines.spec.ts measures a tilted bag's.
-        const tilted = BODY_BOXES[code]?.back?.[3] !== undefined;
-        if (tilted) {
-          expect(wide, `${context}: no ¾ view beside the back`).toBe(true);
-          await expect(draw.locator(".tilt-line .dim:visible"), context).toHaveCount(4);
-        } else if (set?.back) {
-          const back = draw.locator(wide ? ".v-fs > .vw:has(.dh) ~ .vw:has(.dh)" : ".v-bi");
-          expect(await back.locator(".dim:visible").count(), context).toBe(2);
-          expect(rulers.length, context).toBeGreaterThanOrEqual(2);
-          expect(new Set(rulers).size, `${context}: every height line one length`).toBe(1);
-          const result = await back.evaluate((pair, base) => {
-            const images = [...pair.querySelectorAll("img")].map((img) => img.getBoundingClientRect());
-            const labels = [...pair.querySelectorAll(".dim, .vlab")].filter((el) => el.checkVisibility());
-            const own = pair.matches(".vw") ? ":scope" : ".vw:first-child";
-            const ruler = pair.querySelector(`${own} .dh`)?.getBoundingClientRect();
-            const image = images[0];
-            const width = pair.querySelector(`${own} .dw`)?.getBoundingClientRect();
-            if (!ruler || !image || !width) throw Error("Missing back dimensions");
-            const iso = images[1] ?? image;
-            const style = getComputedStyle(pair);
-            const zoom = image.width / Number(pair.querySelector("img")?.getAttribute("width"));
-            const room =
-              pair.getBoundingClientRect().width -
-              image.width -
-              (parseFloat(style.paddingLeft) + parseFloat(style.paddingRight) + parseFloat(style.columnGap)) * zoom;
-            return {
-              target: Math.min(width.bottom - image.top, (room * iso.height) / iso.width),
-              iso: iso.height,
-              right: (pair.closest(".draw")?.getBoundingClientRect().right ?? 0) - iso.right,
-              end: ruler.bottom - (image.top + base * image.height),
-              overlaps: labels
-                .filter((label) => {
-                  const r = label.getBoundingClientRect();
-                  return images.some(
-                    (i) => r.left < i.right && r.right > i.left && r.top < i.bottom && r.bottom > i.top,
-                  );
-                })
-                .map((label) => label.textContent),
-            };
-          }, body[1] / body[2][3]);
-          expect(result.overlaps, context).toEqual([]);
-          expect(Math.abs(result.end), context).toBeLessThanOrEqual(1);
-          if (!wide) {
-            // The two-row ¾ stands as tall as the back to its width line, or as its share of the row allows.
-            expect(Math.abs(result.iso - result.target), context).toBeLessThanOrEqual(2);
-            if (width < 900) expect(result.right, context).toBeGreaterThanOrEqual(8);
-          }
-        }
+        if (wide && switched) await page.getByRole("checkbox", { name: /^¾ view/ }).setChecked(false);
         if (switched) {
           expect(heights[1], context).toBe(heights[0]);
           expect(captions[1], context).toBe(captions[0]);
         }
-        expect(scales, context).toHaveLength(!set?.back ? scaled : noSide ? 3 : 4);
-        const measured = set?.iso ? scales.slice(0, -1) : scales;
+        expect(scales, context).toHaveLength(scaled);
+        const measured = recorded.includes("iso") ? scales.slice(0, -1) : scales;
         expect(Math.max(...measured) / Math.min(...measured) - 1, context).toBeLessThan(0.015);
+        if (!recorded.includes("back")) {
+          expect(rulers, `${context}: one height line`).toHaveLength(1);
+          if (!recorded.includes("iso")) continue;
+          const iso = await draw.locator(".v-bi").evaluate((pair) => {
+            const image = pair.querySelector("img")?.getBoundingClientRect();
+            const label = pair.querySelector(".vlab")?.getBoundingClientRect();
+            const panel = pair.closest(".draw")?.getBoundingClientRect();
+            if (!image || !label || !panel) throw Error("Missing ¾ view");
+            return { height: image.height, gap: label.top - image.bottom, right: panel.right - image.right };
+          });
+          expect(iso.gap, `${context}: ¾ label clear of its drawing`).toBeGreaterThanOrEqual(0);
+          if (wide) continue;
+          if (width < 900) expect(iso.right, context).toBeGreaterThanOrEqual(8);
+          // As tall as the front with a back row's strap clearance, width line and label under it: 28 px.
+          if (switched) await page.getByRole("checkbox", { name: /^¾ view/ }).setChecked(false);
+          const front = await draw.locator(".v-fs img").first().boundingBox();
+          const target = (front?.height ?? 0) + 28 * (scales[0] ?? 0);
+          expect(Math.abs(iso.height - target), `${context}: ¾ beside the front`).toBeLessThanOrEqual(2);
+          continue;
+        }
+        // Bounds of a turned line hold more than the line, so true-length-lines.spec.ts measures a tilted bag's.
+        if (BODY_BOXES[code]?.back?.[3] !== undefined) {
+          expect(wide, `${context}: no ¾ view beside the back`).toBe(true);
+          await expect(draw.locator(".tilt-line .dim:visible"), context).toHaveCount(4);
+          continue;
+        }
+        const back = draw.locator(wide ? ".v-fs > .vw:has(.dh) ~ .vw:has(.dh)" : ".v-bi");
+        expect(await back.locator(".dim:visible").count(), context).toBe(2);
+        expect(rulers.length, context).toBeGreaterThanOrEqual(2);
+        expect(new Set(rulers).size, `${context}: every height line one length`).toBe(1);
+        const result = await back.evaluate((pair, base) => {
+          const images = [...pair.querySelectorAll("img")].map((img) => img.getBoundingClientRect());
+          const labels = [...pair.querySelectorAll(".dim, .vlab")].filter((el) => el.checkVisibility());
+          const own = pair.matches(".vw") ? ":scope" : ".vw:first-child";
+          const ruler = pair.querySelector(`${own} .dh`)?.getBoundingClientRect();
+          const image = images[0];
+          const width = pair.querySelector(`${own} .dw`)?.getBoundingClientRect();
+          if (!ruler || !image || !width) throw Error("Missing back dimensions");
+          const iso = images[1] ?? image;
+          const style = getComputedStyle(pair);
+          const zoom = image.width / Number(pair.querySelector("img")?.getAttribute("width"));
+          const room =
+            pair.getBoundingClientRect().width -
+            image.width -
+            (parseFloat(style.paddingLeft) + parseFloat(style.paddingRight) + parseFloat(style.columnGap)) * zoom;
+          return {
+            target: Math.min(width.bottom - image.top, (room * iso.height) / iso.width),
+            iso: iso.height,
+            right: (pair.closest(".draw")?.getBoundingClientRect().right ?? 0) - iso.right,
+            end: ruler.bottom - (image.top + base * image.height),
+            overlaps: labels
+              .filter((label) => {
+                const r = label.getBoundingClientRect();
+                return images.some((i) => r.left < i.right && r.right > i.left && r.top < i.bottom && r.bottom > i.top);
+              })
+              .map((label) => label.textContent),
+          };
+        }, body[1] / body[2][3]);
+        expect(result.overlaps, context).toEqual([]);
+        expect(Math.abs(result.end), context).toBeLessThanOrEqual(1);
+        if (!wide) {
+          // The two-row ¾ stands as tall as the back to its width line, or as its share of the row allows.
+          expect(Math.abs(result.iso - result.target), context).toBeLessThanOrEqual(2);
+          if (width < 900) expect(result.right, context).toBeGreaterThanOrEqual(8);
+        }
       }
     }
   });
@@ -489,7 +507,8 @@ test("every live bag captions drawings by view without repeating its name", { ta
     await opening.click();
     await page.getByRole("dialog").waitFor();
     const captions = await page.locator(".viewer figcaption").allTextContents();
-    const expected = approvedViews(slug).length === 3 ? ["Front", "Back", "¾"] : ["Front", "Side", "Back", "¾"];
+    const names: Record<string, string> = { front: "Front", side: "Side", back: "Back", iso: "¾" };
+    const expected = recordedViews(slug).map((view) => names[view] ?? view);
     if (model?.drawings.some((d) => d.view === "packed")) expected.push("Packed");
     for (const drawing of model?.drawings ?? []) {
       if (drawing.view === "open" && drawing.label) expected.push(drawing.label);
