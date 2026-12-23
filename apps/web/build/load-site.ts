@@ -47,7 +47,7 @@ export function loadSite(
   // Only the drawings the validated catalogue approves are read, emitted and shown (35 r8).
   const drawings = options.repo
     ? loadDrawings(options.repo, catalogue.models)
-    : { sets: {}, files: new Map<string, string>(), sources: [], iso: new Map<string, string>() };
+    : { sets: {}, files: new Map<string, string>(), sources: [], pictures: new Map<string, string>() };
   // The notes are read through the guarded reader from the repository root down (35 r9).
   const notes = options.notes === undefined ? undefined : loadContent(options.notes, options.repo ?? options.notes);
   const journal =

@@ -205,6 +205,22 @@ describe("sharing images", () => {
     expect(() => sharingCards(app, sitePages(CATALOGUE), new Map())).toThrow(/three-quarter/);
   });
 
+  it("uses the front drawing until the bag has a three-quarter one", () => {
+    const front = { src: "/drawings/x/sketch/x-sketch-front.svg", width: 100, height: 100 };
+    const svgs = new Map([
+      [front.src, '<svg id="front"/>'],
+      [iso.src, '<svg id="iso"/>'],
+    ]);
+    const picture = (views: Partial<Record<"iso", typeof iso>>) => {
+      const drawing = { front, side: front, ...views };
+      const pages = sitePages({ ...CATALOGUE, models: [model], listing: [] }, { [model.slug]: drawing });
+      const html = sharingCards(app, pages, svgs).cards.find((card) => card.page.startsWith("bags/"))?.html;
+      return Buffer.from(html?.match(/<img src="data:image\/svg\+xml;base64,([^"]+)/)?.[1] ?? "", "base64").toString();
+    };
+    expect(picture({})).toBe('<svg id="front"/>');
+    expect(picture({ iso })).toBe('<svg id="iso"/>');
+  });
+
   it("shows the first bag a post links to, and the site's drawing on a post that links to none", () => {
     const svg = '<svg id="linked"/>';
     const post = (body: string) =>
