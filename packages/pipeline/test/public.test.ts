@@ -2390,6 +2390,20 @@ const approved: Record<string, { versions: string[]; comparison?: string }> = {
   "fyro/fyro-levo-36l": { versions: ["fyro-levo-36l-carbonlite-330d-kodra"] },
   "fyro/fyro-citta-sling-1l": { versions: ["fyro-citta-sling-1l-carbonlite-330d"] },
   "fyro/fyro-citta-sling-3l": { versions: ["fyro-citta-sling-3l-carbonlite-330d"] },
+  "goruck/goruck-bullet-ruck-classic-15l": { versions: ["bullet-ruck-classic-15l", "bullet-ruck-x-pac-15l"] },
+  "goruck/goruck-bullet-ruck-double-compartment-18l": {
+    versions: ["bullet-ruck-double-compartment-18l", "bullet-ruck-double-compartment-18l-waxed-canvas"],
+  },
+  "goruck/goruck-bullet-ruck-laptop-16l": {
+    versions: ["bullet-ruck-laptop-16l", "bullet-ruck-laptop-16l-ripstop-robic"],
+  },
+  "goruck/goruck-gr0-x-pac-16l": { versions: ["gr0-x-pac-16l"] },
+  "goruck/goruck-gr1-21l": { versions: ["gr1-21l"] },
+  "goruck/goruck-gr1-26l": { versions: ["gr1-26l"] },
+  "goruck/goruck-gr2-26l": { versions: ["gr2-26l", "gr2-26l-waxed-canvas"] },
+  "goruck/goruck-gr2-34l": { versions: ["gr2-34l", "gr2-34l-waxed-canvas"] },
+  "goruck/goruck-gr2-40l": { versions: ["gr2-40l"] },
+  "goruck/goruck-gym-bag-38l": { versions: ["gym-bag-38l"] },
   "pioneer-carry/pioneer-carry-panda-pack": { versions: ["pioneer-carry-panda-pack-mandarin-840"] },
   "boundary-supply/boundary-supply-errant-pro-x-pac-30l": {
     versions: ["boundary-supply-errant-pro-x-pac-30l-x-pac-vx07-ripstop"],

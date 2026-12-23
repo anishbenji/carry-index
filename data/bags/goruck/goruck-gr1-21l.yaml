@@ -1,0 +1,152 @@
+model:
+  id: goruck-gr1-21l
+  brand: goruck
+  label: GR1 21L
+  family: GR1
+  category: backpack
+  sub_styles: [daypack]
+  carry_modes: [backpack_straps, hand]
+  use: [edc, travel]
+  build_class: structured
+  drawings:
+  - file: drawings/goruck-gr1-21l/sketch/goruck-gr1-21l-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/goruck-gr1-21l/sketch/goruck-gr1-21l-sketch-side.svg
+    kind: drawing
+    view: side
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/goruck-gr1-21l/sketch/goruck-gr1-21l-sketch-open.svg
+    kind: drawing
+    view: open
+    label: Main compartment
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews: []
+  pitch:
+    text: A commuter backpack that rides high on your back and fits most 15-inch laptops.
+    basis: ours
+    decided: '2026-12-23'
+    source: goruck-gr1-usa
+variants:
+- id: gr1-21l
+  name: GR1®
+  page: goruck-gr1-usa
+  link:
+    url: https://www.goruck.com/products/gr1-usa
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell: [cordura-1000d-nylon]
+    shell_as_written: '1000D CORDURA body'
+  volume_l: 21
+  weight_g: 1270
+  dims_cm:
+    h: 45.7
+    w: 29.2
+    d: 14
+  as_written:
+    weight: 'Weight: 21L 2.8 lbs / 26L 3.1 lbs'
+    dims: '21L 11.5"W x 18"H x 5.5"D'
+    volume: 'Capacity: 21L or 26L'
+    laptop: 'Laptop: 21L fits most 15" laptops / 26L fits most 16" laptops'
+  laptop:
+    max_in: 15
+    type: separate compartment next to the back
+  opening: Opens flat
+  price:
+    amount: 395
+    currency: USD
+    seller: goruck
+  colourways:
+  - name: Black
+  - name: Wolf Grey
+  - name: Ranger Green
+  - name: Multicam Arid
+  warranty: Scars Lifetime Guarantee
+  made_in: USA
+  units:
+    weight:
+      metric:
+        g: 1270
+        from: converted
+      imperial:
+        lb: 2.8
+        from: maker
+    dims:
+      metric:
+        cm: [45.7, 29.2, 14]
+        from: converted
+      imperial:
+        in: [18, 11.5, 5.5]
+        from: maker
+  checks:
+  - date: '2026-12-22'
+    source: goruck-gr1-usa
+    basis: page
+    method: Maker product page, US store; regular price
+    fields: [name, volume_l, weight_g, dims_cm, fabric.shell, laptop, opening, price, colourways, warranty, made_in]
+    note: 'The page gives 1000D CORDURA for every colour. GORUCK''s image file names for Multicam Arid say 500D.'
+  card:
+    opens:
+      value: clamshell_flat
+      words: 'Opens flat'
+      basis: page
+      source: goruck-gr1-usa
+      read: '2026-12-22'
+      quote: 'Opens flat, making it easier to pack and organize'
+    laptop_access:
+      value: own_compartment
+      basis: page
+      source: goruck-gr1-usa
+      read: '2026-12-22'
+      quote: 'Bombproof laptop compartment next to your back, extra reinforced'
+    laptop_fits:
+      value:
+        inches: 15
+        device: laptop
+      basis: page
+      source: goruck-gr1-usa
+      read: '2026-12-22'
+      quote: 'Laptop: 21L fits most 15" laptops / 26L fits most 16" laptops'
+    zips:
+    - words: 'YKK zips'
+      basis: page
+      source: goruck-gr1-usa
+      read: '2026-12-22'
+      quote: 'YKK zippers with silent, glove-friendly zipper pulls'
+    max_load: null
+    hip_belt: null
+    load_lifters: null
+    frame_sheet:
+      value: true
+      words: 'Removable hard plastic'
+      basis: page
+      source: goruck-gr1-usa
+      read: '2026-12-22'
+      quote: 'A removable, hard plastic frame sheet stabilizes the laptop compartment'
+    bottle_pockets:
+      value:
+        count: 0
+        kind: none
+      basis: ours
+      decided: '2026-12-22'
+      looked_at:
+        - goruck-gr1-usa
+    hidden_pocket: null
+    luggage_pass_through: null
+features:
+- id: goruck-gr1-21l-feature
+  text: Webbing rows sewn high inside the pack let you hang admin pouches or carabiners within reach instead of burying small gear at the bottom.
+  scope: design
+  status: approved
+  sources: [goruck-gr1-usa, everyday-marksman-goruck-gr1]
+  applies_to: [gr1-21l]
+claims: []
