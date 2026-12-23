@@ -870,7 +870,8 @@ export const SCALED_VIEWS: Readonly<Record<string, readonly View[]>> = {
   "goruck-gr0-x-pac-16l": ["front"], // -1.2 %.
   // "scaling changes are fine - this should be the standard going forward got side, back & front views" (owner, 17 Dec 2026, D424)
   "goruck-gym-bag-38l": ["front"], // +15.2 %: the handles stand above the front's body.
-  "cotopaxi-allpa-42l-travel-pack": ["back"], // 2.5 % against the front, as it has no side view.
+  // Approved with its listing size (owner, 24 Dec 2026).
+  "cotopaxi-allpa-42l-travel-pack": ["back"], // +2.5 % against the front, as it has no side view.
 };
 
 /** A listing fit: the share of its band's scale its views are drawn at, and its ¾'s height over theirs. */
@@ -894,6 +895,9 @@ export const LISTING_FIT: Readonly<Record<string, ListingFit>> = {
   // The middle of three sizes shown (owner, 23 Dec 2026): the back and ¾ fill the 307 px pair, and the front, side and back
   // stay larger than the Allpa 28L's.
   "cotopaxi-allpa-35l-travel-pack": { views: 0.925, iso: 1.188 },
+  // The middle of three sizes shown (owner, 24 Dec 2026): the Allpa 35L is as tall a bag, so both are drawn at one scale with
+  // their ¾ equally tall. Unscaled, the front and back are wider than the 307 px pair.
+  "cotopaxi-allpa-42l-travel-pack": { views: 0.925, iso: 1.118 },
 };
 
 /**
