@@ -368,9 +368,12 @@ async function checkTiltedPage(
   expected: readonly string[],
   context: string,
 ) {
-  // The drawings are lazy, and the ink check needs each one painted.
+  // The drawings are lazy, and a card off screen has no layout (`content-visibility`): the checks need both.
   await page.locator(".draw .tilted img").evaluateAll((images) => {
-    for (const image of images) (image as HTMLImageElement).loading = "eager";
+    for (const image of images as HTMLImageElement[]) {
+      image.loading = "eager";
+      for (let el = image.parentElement; el; el = el.parentElement) el.style.contentVisibility = "visible";
+    }
   });
   for (const [media, text] of [
     ["screen", "100%"],
