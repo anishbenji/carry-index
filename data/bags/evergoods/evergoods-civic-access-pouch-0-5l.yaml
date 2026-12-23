@@ -147,6 +147,97 @@ variants:
     bottle_pockets: null
     hidden_pocket: null
     luggage_pass_through: null
+- id: civic-access-pouch-0-5l-x-pac
+  name: CIVIC Access Pouch 0.5L - X-Pac
+  short_name: X-Pac
+  page: evergoods-civic-access-pouch-0-5l-x-pac
+  fabric:
+    shell:
+    - x-pac-x42
+    shell_as_written: Black X-Pac X42
+    lining: Coyote Brown 210d HT nylon 6,6 HT with PU coating on back and silicone finish on the face
+  volume_l: 0.5
+  weight_g: 89
+  dims_cm:
+    h: 6.4
+    w: 21.5
+    d: 7.1
+  as_written:
+    weight: 3.15oz // 89g
+    dims: |-
+      8.5"W x 2.8"L x 2.5"H
+      21.5W x 7.1L x 6.4H cm
+  opening: End-to-end zip opens into a tray
+  release: limited
+  discontinued: true
+  warranty: Lifetime warranty
+  checks:
+  - date: '2026-12-23'
+    source: evergoods-civic-access-pouch-0-5l-x-pac
+    basis: page
+    method: Archived maker product page, on sale on 19 Mar 2026
+    fields:
+    - name
+    - volume_l
+    - weight_g
+    - dims_cm
+    - fabric.shell
+    - fabric.lining
+    - opening
+    - warranty
+    - release
+  units:
+    weight:
+      metric:
+        g: 89
+        from: maker
+      imperial:
+        lb: 0.2
+        shown: 3.15 oz
+        from: maker
+    dims:
+      metric:
+        cm:
+        - 6.4
+        - 21.5
+        - 7.1
+        from: maker
+      imperial:
+        in:
+        - 2.5
+        - 8.5
+        - 2.8
+        from: maker
+  notes:
+    release: Sold in the maker's summer 2024 and 2025 X-Pac capsules. The figures are the 2025 page's; the 2024 page gave 88 g and 21.6 x 6 x 5.7 cm.
+  card:
+    opens:
+      value: clamshell_flat
+      words: End-to-end zip opens into a tray
+      basis: page
+      source: evergoods-civic-access-pouch-0-5l-x-pac
+      read: '2026-12-23'
+      quote: Opens and sits flat like a tray on a tabletop
+    laptop_access: null
+    laptop_fits: null
+    zips:
+    - words: 'Exterior: #8RC with DWR finish'
+      basis: page
+      source: evergoods-civic-access-pouch-0-5l-x-pac
+      read: '2026-12-23'
+      quote: 'Exterior zipper: #8RC with DWR finish'
+    - words: 'Internal zips: #5RC'
+      basis: page
+      source: evergoods-civic-access-pouch-0-5l-x-pac
+      read: '2026-12-23'
+      quote: 'Internal zippers: #5RC'
+    max_load: null
+    hip_belt: null
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets: null
+    hidden_pocket: null
+    luggage_pass_through: null
 - id: civic-access-pouch-0-5l-waxed-canvas
   name: CIVIC Access Pouch 0.5L - Waxed Canvas
   short_name: Waxed Canvas
@@ -253,8 +344,10 @@ features:
   status: approved
   sources:
   - evergoods-civic-access-pouch-0-5l
+  - evergoods-civic-access-pouch-0-5l-x-pac
   - evergoods-civic-access-pouch-0-5l-waxed-canvas
   applies_to:
   - civic-access-pouch-0-5l
+  - civic-access-pouch-0-5l-x-pac
   - civic-access-pouch-0-5l-waxed-canvas
 claims: []
