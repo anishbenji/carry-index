@@ -30,9 +30,9 @@ export function landingLineup(models: readonly PublicModel[], hasDrawing: (pick:
   const backpacks = models
     .filter((model) => model.category === "backpack" && model.builds.length > 0)
     .map((model) => {
-      const versions = modelSummary(model).versions;
-      const opening = versions[0].weightGrams;
-      const build = versions.reduce((best, next) =>
+      const { current } = modelSummary(model);
+      const opening = current[0].weightGrams;
+      const build = current.reduce((best, next) =>
         next.weightGrams === opening && next.capacityLitres > best.capacityLitres ? next : best,
       );
       return { model, build };
@@ -52,7 +52,9 @@ export function landingLineup(models: readonly PublicModel[], hasDrawing: (pick:
     const shown = pickMakers(candidates.filter(hasDrawing));
     // A bag that opens on a heavier version, the one with photos, is placed by that weight.
     const heavier = candidates.some(({ model, build }) => build.weightGrams > modelSummary(model).weight[0].value);
-    if (heavier || ideal.some((pick, i) => shown[i] !== pick)) complete = false;
+    // Ask the owner before this heading can call a line-up with a discontinued bag the lightest (D746).
+    const former = shown.some(({ model }) => !modelSummary(model).onSale);
+    if (heavier || former || ideal.some((pick, i) => shown[i] !== pick)) complete = false;
     return shown.length ? [{ label, shown }] : [];
   });
   return {

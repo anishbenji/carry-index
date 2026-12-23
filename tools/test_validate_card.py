@@ -75,7 +75,7 @@ class ValidatorCardTest(unittest.TestCase):
         replay = 'https://web.archive.org/web/20230924230000/https://example.com/pack'
         for case, message in [
                 ('omitted', None), ('full', None), ('comparison', 'comparison builds cannot be discontinued'),
-                ('mixed', 'cannot mix current and discontinued'), ('live', 'Wayback'), ('review', 'maker-page'),
+                ('mixed', None), ('mixed-price', 'no price'), ('live', 'Wayback'), ('review', 'maker-page'),
                 ('price', 'no price'), ('link', 'no link'), ('check', 'price check'),
                 ('missing-link', 'no link out'), ('missing-price', 'missing launch-critical field price')]:
             with self.subTest(case=case):
@@ -93,11 +93,11 @@ class ValidatorCardTest(unittest.TestCase):
                         v['record'] = 'full'
                     if case == 'comparison':
                         other['discontinued'] = True
-                    if case == 'mixed':
+                    if case.startswith('mixed'):
                         other['record'] = 'full'
                     if case != 'link':
                         del v['link']
-                    if case != 'price':
+                    if case not in ('price', 'mixed-price'):
                         del v['price']
                     if case != 'check':
                         v['checks'] = [{**c, 'fields': rest} for c in v['checks']
