@@ -32,10 +32,15 @@ export interface RawResponse {
   bytes: number;
   /** The SHA-256 of the decoded body; undefined when it does not decode (or decodes past the size cap). */
   sha256: string | undefined;
+  /** Every header as it arrived, repeats apart: name, value, name, value (Node's own `rawHeaders`). Never print one. */
+  rawHeaders?: readonly string[];
 }
 
-/** Fetches a URL asking for one encoding only and reports the reply's status, encoding, encoded size and body hash. */
-export type RawFetch = (url: string, encoding: LiveEncoding) => Promise<RawResponse>;
+/**
+ * Fetches a URL asking for one encoding only and reports the reply's status, encoding, encoded size and body hash.
+ * `atMostMs` shortens the fetch's own time limit for this one request.
+ */
+export type RawFetch = (url: string, encoding: LiveEncoding, atMostMs?: number) => Promise<RawResponse>;
 
 export interface LiveTarget {
   /** The page's path on the site (the built file `fabrics/ultra.html` is `/fabrics/ultra`). */
@@ -385,7 +390,7 @@ export class IncompleteResponseError extends Error {
 /**
  * A `RawFetch` over Node's own HTTP client, which neither decodes the body nor follows redirects, so the bytes it
  * counts are the bytes the edge sent (it decodes a copy only to hash it). It sends `Accept-Encoding` with the one encoding asked for. A reply that has not
- * finished within `timeoutMs` of the request is abandoned and the promise rejects, as does one whose body passes
+ * finished within `timeoutMs` of the request (or the request's own `atMostMs`, when shorter) is abandoned and the promise rejects, as does one whose body passes
  * `maxBytes`. Once `signal` aborts, the request in flight is abandoned and every later one rejects before it is sent,
  * each with the signal's reason.
  */
@@ -395,12 +400,13 @@ export function rawFetch(
   maxBytes: number = MAX_BODY_BYTES,
   signal?: AbortSignal,
 ): RawFetch {
-  return (url, encoding) =>
+  return (url, encoding, atMostMs = timeoutMs) =>
     new Promise<RawResponse>((resolve, reject) => {
       if (signal?.aborted) {
         reject(signal.reason);
         return;
       }
+      const limitMs = Math.min(timeoutMs, atMostMs);
       let status: number | undefined;
       const fail = (error: Error) => reject(status === undefined ? error : new IncompleteResponseError(status, error));
       const send = url.startsWith("http:") ? httpRequest : httpsRequest;
@@ -432,6 +438,7 @@ export function rawFetch(
               contentType: res.headers["content-type"],
               bytes,
               sha256: bodyHash(Buffer.concat(chunks), header, maxBytes),
+              rawHeaders: res.rawHeaders,
             });
           });
           res.on("error", (error) => {
@@ -442,11 +449,11 @@ export function rawFetch(
       );
       const cancelTimer = setTimer(() => {
         signal?.removeEventListener("abort", onAbort);
-        const late = new LateReplyError(timeoutMs);
+        const late = new LateReplyError(limitMs);
         // Rejects first: once a reply has started, destroying the request surfaces as the reply's own "aborted".
         fail(late);
         req.destroy(late);
-      }, timeoutMs);
+      }, limitMs);
       const onAbort = (): void => {
         cancel();
         reject(signal?.reason);

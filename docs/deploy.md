@@ -260,7 +260,10 @@ The workflow has five jobs.
    the bytes any other query selects need not be the bare path's), and the body Chromium received for it in each run must hash (SHA-256) to its built file's, since a
    drawing one digit off is the same size: GitHub's "Re-run failed jobs"
    re-runs this job without `deploy`, and by then a newer release may be live, whose pages can be byte for byte the
-   same while a drawing at the same URL is not, so a pass is only ever this run's build's. A failure prints a line
+   same while a drawing at the same URL is not, so a pass is only ever this run's build's. Before the runs the check
+   also asks for the icons, font and other files those pages name, compares every answer's headers with the ones
+   that build sends, and starts the runs only after one pass over the whole list with nothing wrong
+   ([below](#the-check-before-the-live-runs)). A failure prints a line
    naming the page and the metric with its three runs, and fails the run; the deploy has already happened and
    stands, so fix the page in a pull request. The step stops after 10 minutes and the job after 15.
 5. **`triggers`** runs only on a manual run on `main` with **apply_triggers** ticked, in `public-production`, and
@@ -508,8 +511,34 @@ traces, not Lighthouse's own blocking score, so the two can disagree. `--one-run
 at most `--shard`. The live check keeps three runs and both budgets.
 
 Just after a deploy, one Cloudflare location can briefly serve an unchanged file with another Content-Security-Policy,
-most likely the previous release's. If the live check fails only on that, re-run the failed job once, and look into it if
-it fails again.
+most likely the previous release's. The check before the live runs waits for that to pass, but one clean pass cannot
+promise the browser the same answers later. If the live check fails only on that during a run, re-run the failed job
+once, and look into it if it fails again.
+
+### The check before the live runs
+
+Before the runs, the live check asks for each measured page and each same-site file the page's built HTML names: in a
+`src`, in a `<link href>` that loads a file (stylesheet, icon, touch icon, preload, module preload or manifest) and in
+a `url()` of its own CSS, version strings kept. Each must answer 200 with its built file's body and with the headers
+the built `_headers` sets, or the photo Worker's for a photo; these are the same header rules that judge the runs.
+If any answer is wrong, it waits 5 seconds (`LIVE_RETRY_DELAY_MS`) and asks for the whole list again. The runs start
+after one pass with nothing wrong.
+
+A pass asks for 28 files at a time (`LIVE_CONCURRENCY`). All of this ends 90 seconds after the first request
+(`LIVE_FRESH_WINDOW_MS`). A request waits at most 6 seconds, or what
+is left of the 90 if that is less, and none starts later. Every line below fails the check, and says what was seen, not
+why:
+
+| The line ends with | What was seen |
+|---|---|
+| `never matched within 90 s` | The file was wrong every time it was asked for |
+| `matched on 3 of 7 probes` | The file was right in some passes only |
+| `was not checked before the 90 s limit` | The last pass did not get the file's whole answer in time |
+
+A file that cannot be fetched fails after that pass, without another. A header in `_headers` that the check does not
+record fails before any request. A Content-Security-Policy line gives the first 12 characters of the SHA-256 of the received and the
+built policy, never the policy. When the received one equals an earlier release's, that release's policy was served;
+it does not show from where.
 
 The live job prints one diagnostic line per measured navigation, in collection order for each page. It includes
 the unrounded `server-response-time` reading, the request start and deploy confirmation times in UTC, negotiated
@@ -574,13 +603,13 @@ warnings, printing the reading, budget and reason and emitting a GitHub Actions 
 ([two-speed-budgets amendment](adr/amendments/0017-two-speed-budgets-warn.md); [per-page amendment](adr/amendments/0017-speed-budgets-page-by-page.md); [base-comparison amendment](adr/amendments/0017-speed-budgets-compare-base.md)). Every other check still fails: scores, CLS, server response, requests before LCP, image-led LCP minus TTFB, image-led LCP image presence, the listing's blocking time, and any build, serve, verification or measurement error. CI's `lighthouse` job no longer passes either flag or builds the pull request's base: the [speed-check amendment](adr/amendments/0017-speed-check.md) (option 3a) retired that comparison, and the job passes `--one-run` (above). With `--base-site`, after the first pass finishes, the two budgets warn for any measured page whose loaded files across all three runs, `_redirects`, serving config and `_headers` (minus CSP `'sha256-…'` hashes) match base (or on pushes to `main`). If a changed page fails either warnable budget and `--base-root` is given, the runner keeps the pull request server on 127.0.0.1:8828, starts the base folder's `e2e/serve.ts` on 127.0.0.1:8829, and runs one `lhci collect --numberOfRuns=1` across five alternating rounds (base and PR once per round, order swapped every round) into its own report folder with Chromium restricted to those two local origins, all within a single 15-minute deadline. Each side's five reports are read with `readRun` and checked with `receivedBodyProblems` against that side's build and catalogue. The budget then fails only if the PR median misses the budget and is more than 20 ms above the base median; otherwise it passes (if under budget) or warns, printing both medians and all ten values. A missing base folder, a new page, a server/collection/validation error, a count other than five per side, or the deadline leaves the first-pass failure standing (the step stops after 22 minutes and the job after 32). It stops at once if port 8828 is already in use, and as soon as the server
 exits; it waits at most 60 seconds in all for the server's first answer, however long each try stalls. With
 `--base-url https://<host> --built <folder>` it measures that live origin, and fails unless each measured page and
-each file its built HTML names in a `src` is that built folder's file just before and just after the runs, and every
+each file its built HTML names in a `src` is that built folder's file just before (with its headers, and with more
+files: [the check before the live runs](#the-check-before-the-live-runs)) and just after the runs, and every
 same-origin request the runs made, before or after the largest paint, is just after (each fetched at exactly the URL
 Chromium asked for: a same-origin request with a query string fails the check, and so does one that got other than
 200, or other than its built file's size, in the run). Those fetches, each stopped after 6 seconds, are its only wait for
-the live site: before the runs, files that do not answer 200 with the built file yet (an edge can serve the previous
-release's copy for a few seconds after a deploy) are asked for again every 5 seconds, with no repeat request starting
-more than 90 seconds after the first (`LIVE_FRESH_WINDOW_MS`), and one that still differs fails the check; after the
+the live site: before the runs, a list with a wrong answer in it (an edge can serve the previous release's copy for a
+few seconds after a deploy) is asked for again as a whole until 90 seconds after the first request; after the
 runs a file that differs fails at once (to run it from a machine, build the commit that is live and pass `--built apps/web/dist/client`); `--base-url` without `--built`, or any other argument, exits
 with 2 before anything starts, printing the rule a refused `--base-url` breaks but never the value, which may hold
 credentials or a token. In both modes every Lighthouse run uses `packages/checks/src/lighthouse-config.ts`: only the
