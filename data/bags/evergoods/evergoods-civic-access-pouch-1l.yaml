@@ -168,6 +168,7 @@ variants:
     amount: 99
     currency: USD
     seller: evergoods
+  release: limited
   warranty: Lifetime warranty
   checks:
   - date: '2026-12-21'
@@ -184,6 +185,13 @@ variants:
     - fabric.lining
     - opening
     - warranty
+  - date: '2026-12-23'
+    source: evergoods-x-pac-capsule-2026
+    basis: page
+    method: Maker blog post
+    fields:
+    - release
+    note: EVERGOODS lists the pouch in the capsule and says each product was made in relatively limited batches
   units:
     weight:
       metric:
@@ -208,7 +216,7 @@ variants:
         from: maker
   notes:
     dims_cm: The maker labels the short face axis D and the empty thickness H.
-    release: The maker identifies this as part of its summer 2026 capsule. The listing does not specify a limited run.
+    release: Part of the maker's summer 2026 X-Pac capsule, which it says was made in relatively limited batches with no restock planned. Marked limited like the 2L from the same capsule (owner, 23 Dec 2026).
   card:
     opens:
       value: clamshell
