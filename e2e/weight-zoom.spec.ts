@@ -139,6 +139,8 @@ test("a dimmed button changes and announces nothing, and + dims at the closest z
   const press = async (names: string[]) => {
     await axes(svg);
     const seen = await changes(plot);
+    // A scroll that ends late reaches the chart here too, and must not write to it either.
+    await page.evaluate(() => scrollBy(0, 1));
     for (const name of names) {
       await expect(button(name)).toHaveAttribute("aria-disabled", "true");
       await button(name).click({ force: true });

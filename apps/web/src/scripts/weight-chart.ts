@@ -81,7 +81,8 @@ async function load(root: Plot) {
     ["1082:false", data.wide],
   ]);
   const position = () => {
-    tip.hidden = true;
+    // Runs on every scroll, and even an unchanged write counts as a change to the page.
+    tip.hidden ||= true;
     if (!anchor?.isConnected) return;
     const r = anchor.getBoundingClientRect(),
       s = svg.getBoundingClientRect();
