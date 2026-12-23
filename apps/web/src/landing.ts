@@ -28,7 +28,7 @@ function pickMakers(candidates: readonly Pick[]): Pick[] {
 
 export function landingLineup(models: readonly PublicModel[], hasDrawing: (pick: Pick) => boolean) {
   const backpacks = models
-    .filter((model) => model.category === "backpack" && model.builds.length > 0)
+    .filter((model) => model.category === "backpack" && model.builds.length > 0 && modelSummary(model).onSale)
     .map((model) => {
       const { current } = modelSummary(model);
       const opening = current[0].weightGrams;
