@@ -3,6 +3,7 @@
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { existsSync, mkdtempSync, readdirSync, readFileSync, readSync, rmSync } from "node:fs";
+import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { PublicCatalogue } from "@cj/schema";
@@ -69,8 +70,22 @@ const vb = (height: number): ViewBox => [0, 0, 100, height];
 const CATALOGUE_VIEW = { front: "front", side: "side", back: "back", iso: "three-quarter" } as const;
 
 const referenceFor = (code: string) => (BODY_CENTRES[code]?.side === null ? "front" : "side");
-const expectedViews = (code: string) =>
-  referenceFor(code) === "front" ? (["front", ...EXTRA_VIEWS] as const) : [...VIEWS, ...EXTRA_VIEWS];
+// Read the records independently: the catalogue export drops missing files.
+const { parse } = createRequire(join(REPO, "packages/pipeline/package.json"))("yaml") as {
+  parse(text: string): { model: { id: string; drawings?: { file: string; view: string }[] } };
+};
+const declared = new Map<string, { file: string; view: string }[]>();
+for (const path of readdirSync(join(REPO, "data/bags"), { recursive: true, encoding: "utf8" })) {
+  if (!path.endsWith(".yaml")) continue;
+  const { model } = parse(readFileSync(join(REPO, "data/bags", path), "utf8"));
+  const code = DRAWINGS[model.id];
+  if (code) declared.set(code, model.drawings ?? []);
+}
+function expectedViews(code: string) {
+  const drawings = declared.get(code);
+  if (!drawings) throw new Error(`No drawing record for ${code}`);
+  return [...VIEWS, ...EXTRA_VIEWS].filter((view) => drawings.some((d) => d.view === CATALOGUE_VIEW[view]));
+}
 
 const SYNTHETIC_CENTRES = Object.fromEntries(
   Object.values(DRAWINGS).map((code) => [code, { front: [5, 10], side: [5, 10], back: [5, 10] }] as const),
@@ -208,6 +223,14 @@ describe("cleanDrawing", () => {
     const files = committedSketches();
     for (const code of Object.values(DRAWINGS)) {
       for (const view of expectedViews(code)) expect(files).toContain(drawingFile(code, view));
+      const names = declared
+        .get(code)
+        ?.map((d) => d.file)
+        .sort();
+      expect(
+        files.filter((file) => file.startsWith(`drawings/${code}/sketch/`)),
+        code,
+      ).toEqual(names);
     }
     for (const file of files) {
       const raw = readFileSync(`${REPO}${file}`, "utf8");
@@ -798,8 +821,8 @@ describe("loadDrawings", () => {
       expect(set?.front.src).toBe(address("front"));
       expect(set?.side?.src).toBe(referenceFor(code) === "front" ? undefined : address("side"));
       expect(set?.front.width).toBeGreaterThan(0);
-      expect(set?.back?.src).toBe(address("back"));
-      expect(set?.iso?.src).toBe(address("iso"));
+      expect(set?.back?.src).toBe(expectedViews(code).includes("back") ? address("back") : undefined);
+      expect(set?.iso?.src).toBe(expectedViews(code).includes("iso") ? address("iso") : undefined);
       expect(files.size).toBe(expectedViews(code).length + extras.length);
       for (const [i, extra] of extras.entries()) {
         const drawing = extra.view === "packed" ? set?.packed : set?.open?.[i];

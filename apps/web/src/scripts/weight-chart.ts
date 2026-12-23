@@ -6,7 +6,7 @@ import type { BagRecord, ScreenBag } from "../weight/place.ts";
 import type { Bar } from "../weight/zoom.ts";
 import { apart, zoomable } from "../weight/zoom.ts";
 import type { GROUP_KEYS } from "./listing-rules.ts";
-import { add, verifiedText } from "./verified-asset.ts";
+import { verifiedText } from "./verified-asset.ts";
 
 /** How long after the last movement names are placed again. */
 const PAUSE = 110;
@@ -54,18 +54,18 @@ async function load(root: Plot) {
   const ui = root.querySelector<HTMLElement>(".plot-controls");
   const svg = root.querySelector<SVGSVGElement>("svg.chart");
   if (!svg || !ui) return;
-  const title = add(ui, "b"),
-    clear = add(ui, "button", "Clear filters");
-  add(ui, "br");
-  const pick = add(ui, "select"),
-    held = add(ui, "div", "", "held"),
-    out = add(ui, "output"),
-    tip = add(ui, "strong"),
-    said = add(ui, "span", "", "sr-only"),
-    // Beside the chart, not in the controls above it, so it can stay on screen for the chart's whole height.
-    bar = ui.nextElementSibling as HTMLElement;
-  pick.ariaLabel = "Find a bag";
-  out.ariaLive = said.ariaLive = "polite";
+  const [title, clear, , pick, held, out, tip, said] = ui.children as unknown as [
+    HTMLElement,
+    HTMLButtonElement,
+    HTMLBRElement,
+    HTMLSelectElement,
+    HTMLElement,
+    HTMLOutputElement,
+    HTMLElement,
+    HTMLElement,
+  ];
+  const hint = out.textContent;
+  const bar = ui.nextElementSibling as HTMLElement;
   const picture = root.querySelector("picture");
 
   let chosen = -1,
@@ -136,11 +136,7 @@ async function load(root: Plot) {
     }
     tip.textContent = bags[id]?.shortName ?? "";
     out.classList.toggle("pinned", id >= 0);
-    const text =
-      about(id) ||
-      (picks.size
-        ? ""
-        : `Choose a bag to see its ${bags.some((b) => b.builds[0]?.name === undefined) ? "fabrics" : "versions"} and weights. Tap again to cycle through nearby bags.`);
+    const text = about(id) || (picks.size ? "" : hint);
     // New text here makes the browser restyle the whole page, even when it says the same.
     if (out.textContent !== text) out.textContent = text;
     compare.ariaDisabled = String(chosen < 0);
@@ -238,7 +234,7 @@ async function load(root: Plot) {
   };
   const zoom = zoomable(svg, bar, extent(bags, scale), render);
   const [, , , fit, compare] = bar.children as unknown as Bar;
-  bar.inert = false;
+  ui.inert = bar.inert = false;
   /** The bags "Zoom to these" shows: the compared ones, or what the filters leave, or the chosen one. */
   const these = () =>
     picks.size

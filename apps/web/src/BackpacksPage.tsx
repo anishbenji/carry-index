@@ -373,7 +373,21 @@ export function BackpacksPage(props: {
                 data-scale={props.group?.scale}
                 class={props.plot.short ? "short" : undefined}
               >
-                <div class="plot-controls"></div>
+                <div class="plot-controls" inert>
+                  <b></b>
+                  <button type="button" hidden>
+                    Clear filters
+                  </button>
+                  <br />
+                  <select aria-label="Find a bag"></select>
+                  <div class="held"></div>
+                  <output aria-live="polite">
+                    Choose a bag to see its {props.plot.fabrics.length ? "fabrics" : "versions"} and weights. Tap again
+                    to cycle through nearby bags.
+                  </output>
+                  <strong hidden></strong>
+                  <span class="sr-only" aria-live="polite"></span>
+                </div>
                 {/* In the page from the start, so its lines are held open at any width and in any font. */}
                 <div class="plot-zoom" inert>
                   <button type="button" aria-label="Zoom out">

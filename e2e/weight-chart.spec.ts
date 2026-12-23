@@ -117,6 +117,8 @@ for (const kind of ["script", "data"])
     await gotoReady(page, "/backpacks#map");
     await page.locator("#vplot").scrollIntoViewIfNeeded();
     await expect.poll(() => tries).toBe(2);
+    await expect(page.locator("#vplot select")).toBeHidden();
+    await expect(page.locator("#vplot .plot-controls")).toHaveAttribute("inert", "");
     await expect
       .poll(() => page.locator("#vplot img").evaluate((el) => (el as HTMLImageElement).naturalWidth))
       .toBeGreaterThan(0);
@@ -256,6 +258,7 @@ for (const path of LISTS) {
     for (const colorScheme of ["light", "dark"] as const) {
       const page = await browser.newPage({ ...(baseURL && { baseURL }), javaScriptEnabled: false, colorScheme });
       await page.goto(`${path}#map`);
+      await expect(page.locator("#vplot select")).toBeHidden();
       const picture = page.locator("#vplot img");
       const filter = await picture.evaluate((img) => getComputedStyle(img).filter);
       expect(filter === "none").toBe(colorScheme === "light");
