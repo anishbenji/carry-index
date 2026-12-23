@@ -343,9 +343,9 @@ test("filtered phone names stay inside the drawing with a wider fallback font", 
     el.style.letterSpacing = "1px";
   });
   await page.locator('[data-units-set="imperial"]').click();
-  await expect(svg.locator("text").filter({ hasText: "L/lb" })).toHaveCount(12);
+  await expect(svg.locator("text").filter({ hasText: "L/lb" })).toHaveCount(guides("/backpacks", "L/lb").length);
   await page.locator('[data-units-set="metric"]').click();
-  await expect(svg.locator("text").filter({ hasText: "g/L" })).toHaveCount(12);
+  await expect(svg.locator("text").filter({ hasText: "g/L" })).toHaveCount(guides("/backpacks", "g/L").length);
   const outside = await svg.evaluate((el) => {
     const plot = el.querySelector<SVGRectElement>("clipPath rect")?.getBBox();
     if (!plot) throw Error("missing plot");
