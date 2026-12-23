@@ -90,21 +90,25 @@ async function load(root: Plot) {
     const bottom = Math.min(s.bottom - 35, innerWidth <= 760 ? out.getBoundingClientRect().top : innerHeight);
     const top = Math.max(s.top + 25, 0),
       x = r.x + r.width / 2;
+    const overChart = (y: number) => document.elementFromPoint(x, y)?.closest("svg") === svg;
     if (
       r.top < top ||
       r.bottom > bottom ||
       x < s.left + 43 ||
       x > s.right - 17 ||
-      [r.top + 1, r.bottom - 1].some((y) => document.elementFromPoint(x, y)?.closest("svg") !== svg)
+      !overChart(r.top + 1) ||
+      !overChart(r.bottom - 1)
     )
       return;
     tip.hidden = false;
     tip.style.left = `${clamp(r.x + 16, s.left, Math.min(innerWidth, s.right) - tip.offsetWidth - 4)}px`;
     let y = r.top - tip.offsetHeight - 4;
-    if (y < top || document.elementFromPoint(x, y)?.closest("svg") !== svg) y = r.bottom + 4;
+    if (y < top || !overChart(y)) y = r.bottom + 4;
     tip.style.top = `${clamp(y, top, bottom - tip.offsetHeight)}px`;
   };
-  const imperial = () => document.documentElement.dataset.units === "imperial";
+  const settings = document.documentElement.dataset;
+  const systemDark = matchMedia("(prefers-color-scheme: dark)");
+  const imperial = () => settings.units === "imperial";
   const about = (i: number) => {
     const b = bags[i];
     return b
@@ -180,9 +184,7 @@ async function load(root: Plot) {
     clearTimeout(timer);
     svg.ariaBusy = "true";
     const pinch = !!svg.style.scale;
-    const dark =
-      document.documentElement.dataset.theme === "dark" ||
-      (document.documentElement.dataset.theme !== "light" && matchMedia("(prefers-color-scheme: dark)").matches);
+    const dark = settings.theme === "dark" || (settings.theme !== "light" && systemDark.matches);
     const [active] = matched(root);
     // A held bag stays on the chart whatever the filters leave.
     if (active) for (const i of picks) active.add(bags[i]?.slug ?? "");
@@ -217,15 +219,15 @@ async function load(root: Plot) {
     }
     // Optional Archivo can leave a wider system face on the first visit. Fit only
     // overflowing runs to their reserved width, reading all metrics before writing.
-    const widths = [...svg.querySelectorAll("text")].map((label) => {
+    const overflowing: [SVGTextElement, number][] = [];
+    for (const label of svg.querySelectorAll("text")) {
       const max = label.closest("[data-point]") ? measureName(label.textContent ?? "") : 36;
-      return { label, max, width: label.getComputedTextLength() };
-    });
-    for (const { label, max, width } of widths)
-      if (width > max) {
-        label.setAttribute("lengthAdjust", "spacingAndGlyphs");
-        label.setAttribute("textLength", String(max));
-      }
+      if (label.getComputedTextLength() > max) overflowing.push([label, max]);
+    }
+    for (const [label, max] of overflowing) {
+      label.setAttribute("lengthAdjust", "spacingAndGlyphs");
+      label.setAttribute("textLength", String(max));
+    }
     picture?.remove();
     root.querySelectorAll<HTMLElement>("small span").forEach((e, i) => {
       e.hidden = !bags.some((b) => (!active || active.has(b.slug)) && b.builds.some((d) => d.fabricIdx === i));
@@ -325,7 +327,7 @@ async function load(root: Plot) {
     attributes: true,
     attributeFilter: ["data-theme", "data-units"],
   });
-  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", redraw);
+  systemDark.addEventListener("change", redraw);
 }
 const root = document.querySelector<Plot>("#vplot");
 if (root)
