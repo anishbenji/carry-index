@@ -364,6 +364,8 @@ for (const list of LISTS)
     }
     await button("Reset zoom").tap();
     await expect.poll(() => axes(svg)).toEqual(whole);
+    // The swipes above leave the page a varying way down, which can take the chart's middle off the screen.
+    await place();
     const spot = await emptySpot(svg);
     const tap: Place = [spot.x, spot.y];
     // Sent together: on a busy machine a second `tap` can come too late to be a double tap.
