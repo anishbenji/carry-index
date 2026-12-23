@@ -2051,6 +2051,48 @@
     "proof": "Expected: ignore US timezone default imperial or overwrite saved metric -> fails desktop-light."
   },
   {
+    "file": "section-policy.spec.ts",
+    "title": "every kind of page runs with its styles and scripts and no policy violation",
+    "tag": "desktop",
+    "reason": "No layout read: loads one page per inlined stylesheet and script and reads policy reports; no width changes what is inlined.",
+    "proof": "Expected: drop one hash from either policy -> fails desktop-light and desktop-dark."
+  },
+  {
+    "file": "section-policy.spec.ts",
+    "title": "each kind of file that is not a page is served with the fixed policy that allows nothing",
+    "tag": "once",
+    "reason": "Reads response headers only; no viewport/theme rule.",
+    "proof": "Expected: remove an extension's rule from public/_headers -> fails desktop-light."
+  },
+  {
+    "file": "section-policy.spec.ts",
+    "title": "a changed stylesheet on a bag page is blocked",
+    "tag": "once",
+    "reason": "Reads whether the browser refused the inline sheet; no viewport/theme rule.",
+    "proof": "Expected: serve the page without its policy, or with that sheet's hash -> fails desktop-light."
+  },
+  {
+    "file": "section-policy.spec.ts",
+    "title": "a changed stylesheet on another page is blocked",
+    "tag": "once",
+    "reason": "Reads whether the browser refused the inline sheet; no viewport/theme rule.",
+    "proof": "Expected: serve the page without its policy, or with that sheet's hash -> fails desktop-light."
+  },
+  {
+    "file": "section-policy.spec.ts",
+    "title": "a bag page's stylesheet on another page is blocked",
+    "tag": "once",
+    "reason": "Reads whether the browser refused the inline sheet; no viewport/theme rule.",
+    "proof": "Expected: serve the page without its policy, or with that sheet's hash -> fails desktop-light."
+  },
+  {
+    "file": "section-policy.spec.ts",
+    "title": "a list's stylesheet on a bag page is blocked",
+    "tag": "once",
+    "reason": "Reads whether the browser refused the inline sheet; no viewport/theme rule.",
+    "proof": "Expected: serve the page without its policy, or with that sheet's hash -> fails desktop-light."
+  },
+  {
     "file": "site.spec.ts",
     "title": "the listing and every bag page load with only their boot and control scripts, one h1, headings in order and no console problem",
     "tag": "once",

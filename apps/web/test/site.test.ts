@@ -6,7 +6,7 @@ import { brotliCompressSync, constants } from "node:zlib";
 import type { PublicModel } from "@cj/schema";
 import { render as mount } from "@solidjs/web";
 import { describe, expect, it } from "vitest";
-import { cspPolicy, inlineHashes } from "../build/csp.ts";
+import { inlineHashes } from "../build/csp.ts";
 import { journalPages, postOf } from "../build/journal.ts";
 import { contentPages, loadContent } from "../build/notes.ts";
 import { sharingCards, sharingImages } from "../build/sharing.ts";
@@ -1044,6 +1044,12 @@ describe("assembleSite, the bag pages' sheet", () => {
   const bag = `${shared}.specs{margin:0}`;
   const listing = `${bag}.chart .dot{fill:red}.card-head{padding:0}`;
   const pages = sitePages(CATALOGUE);
+  /** Exactly these stylesheets are allowed: on every page but the bag pages, and on those (the 404 page's too). */
+  const expectStyles = (site: ReturnType<typeof assembleSite>, others: readonly string[], bags: readonly string[]) => {
+    const list = (sheets: readonly string[]) => `style-src ${sorted([...new Set(sheets.map(hash))]).join(" ")};`;
+    expect(site.policy).toContain(list(others));
+    expect(site.sections.get("/bags/*")).toContain(list(bags));
+  };
   const bagFile = pages.find((p) => p.page.kind === "bag")?.file ?? "";
   const render = (page: StaticPage) =>
     page.kind === "backpacks"
@@ -1064,7 +1070,7 @@ describe("assembleSite, the bag pages' sheet", () => {
     expect(site.files.get(bagFile)).toContain(`<style>${bag}</style>`);
     expect(site.files.get("backpacks/uhmwpe.html")).toContain(`<style>${listing}</style>`);
     expect(site.files.get("404.html")).toContain(`<style>${shared}</style>`);
-    expect(site.policy).toContain(`style-src ${sorted([hash(shared), hash(bag), hash(listing)]).join(" ")};`);
+    expectStyles(site, [shared, listing], [bag, shared]);
     expect(Object.fromEntries(site.served)).toEqual({ notes: shared, shared, bag, listing, home: shared });
   });
 
@@ -1097,7 +1103,7 @@ describe("assembleSite, the bag pages' sheet", () => {
     expect(html).toContain('body:has(.bsw input[value="2"]:checked)');
   });
 
-  it("keeps the CSP below 1,800 characters across catalogue mixes at every version count", () => {
+  it("fits every kind of bag page in the bag pages' policy, with room to double, at every version count", () => {
     const base = CATALOGUE.models[0];
     const build = base?.builds[0];
     const claim = base?.claims.for[0];
@@ -1119,9 +1125,9 @@ describe("assembleSite, the bag pages' sheet", () => {
         const versions = builds.map(({ slug }) => ({ slug, name: slug }));
         const photo = { ...PHOTO, versions };
         const more = Array.from({ length: 5 }, () => photo);
-        const add = (drawing: (typeof shapes)[number], photos?: PublicModel["photos"], scoped = false) => {
+        const add = (drawing: (typeof shapes)[number] | undefined, photos?: PublicModel["photos"], scoped = false) => {
           const slug = `sample-${models.length}`;
-          drawings[slug] = drawing;
+          if (drawing) drawings[slug] = drawing;
           models.push({
             ...base,
             slug,
@@ -1131,8 +1137,10 @@ describe("assembleSite, the bag pages' sheet", () => {
             claims: { for: scoped ? [{ ...claim, appliesTo: ["build-0"] }] : [], notes: [], against: [] },
           });
         };
-        for (const drawing of shapes) add(drawing);
-        add(normal, more);
+        for (const scoped of n > 1 ? [false, true] : [false]) {
+          for (const drawing of [undefined, ...shapes]) add(drawing, undefined, scoped);
+          for (const drawing of [normal, shapes[1]]) add(drawing, more, scoped);
+        }
         if (n === 1) add({ ...normal, packed: view }, more);
         if (n > 1) {
           const first = { ...PHOTO, versions: versions.slice(0, 1) };
@@ -1160,24 +1168,26 @@ describe("assembleSite, the bag pages' sheet", () => {
         listingCss: listing,
         headers: HEADERS,
       });
-      return new Set(models.flatMap(({ slug }) => inlineHashes(site.files.get(`bags/${slug}.html`) ?? "").styles));
+      const styles = new Set(
+        models.flatMap(({ slug }) => inlineHashes(site.files.get(`bags/${slug}.html`) ?? "").styles),
+      );
+      return { styles, policy: site.sections.get("/bags/*") ?? "" };
     };
     const sample = sheets([1, 3, 20]);
     const full = sheets(Array.from({ length: 20 }, (_, i) => i + 1));
-    expect(full).toEqual(sample);
-    expect(full.size).toBe(9);
-    // The built site's eleven other styles and four scripts, including both self sources.
-    const other = Array.from({ length: 11 }, (_, i) => hash(String(i)));
-    const policy = cspPolicy({
-      styles: [...other, ...full],
-      scripts: other.slice(0, 4),
-      selfScripts: true,
-      selfFonts: true,
-    });
-    expect(`  Content-Security-Policy: ${policy}`.length).toBeLessThan(1800);
+    expect(full.styles).toEqual(sample.styles);
+    // No drawing, narrow or wide, and narrow or wide with photos; each for one version, several, and several whose
+    // references switch too.
+    expect(full.styles.size).toBe(15);
+    // The built site's policy also names two scripts, 'self' for them, and the font.
+    const built = "'self' ; font-src 'self'".length + 2 * (hash("").length + 1);
+    // Rules that some drawn bags need and others do not would double the 12 kinds with a drawing.
+    const doubled = 12 * (hash("").length + 1);
+    const line = `Content-Security-Policy: ${full.policy}`.length;
+    expect(line + built + doubled).toBeLessThanOrEqual(2000);
   });
 
-  it("shares bag sheets across trims, credits and photo counts but separates different switch rules", () => {
+  it("shares one bag sheet across trims, credits, photo counts and panes, and one more where references switch", () => {
     const base = CATALOGUE.models[0];
     const claim = base?.claims.for[0];
     if (!base || !claim || base.builds.length !== 2) throw new Error("Need two versions and a sourced claim");
@@ -1217,8 +1227,8 @@ describe("assembleSite, the bag pages' sheet", () => {
       expect(style, slug).toBeTruthy();
       return style;
     });
-    expect(sheets[0]).toBe(sheets[1]);
-    expect(new Set(sheets).size).toBe(5);
+    expect(new Set(sheets.slice(0, -1)).size).toBe(1);
+    expect(new Set(sheets).size).toBe(2);
   });
 
   it("shares fixed photo-crop rules across bag pages, varying only by presence and version count", () => {
@@ -1232,7 +1242,7 @@ describe("assembleSite, the bag pages' sheet", () => {
           file,
           page: { ...page, model },
           sheet:
-            bagStylesheet(bag, model.builds.length) + (model.photos?.length ? bagAlignCss() : "") + photoRules([model]),
+            bagStylesheet(bag, model.builds.length) + (model.photos?.length ? bagAlignCss() + photoRules([model]) : ""),
         };
       });
       const sheets = withPhotos.map(({ sheet }) => sheet);
@@ -1250,7 +1260,7 @@ describe("assembleSite, the bag pages' sheet", () => {
         headers: HEADERS,
       });
       for (const { file, sheet } of withPhotos) expect(site.files.get(file)).toContain(`<style>${sheet}</style>`);
-      expect(site.policy).toContain(`style-src ${sorted([shared, listing, ...sheets].map(hash)).join(" ")};`);
+      expectStyles(site, [shared, listing], [shared, ...sheets]);
       expect(site.served.get("bag")).toBe(sheets.toSorted((a, b) => edgeBytes(b) - edgeBytes(a))[0]);
     }
   });
@@ -1289,10 +1299,10 @@ describe("assembleSite, the bag pages' sheet", () => {
       headers: HEADERS,
     });
     const styleOf = (file: string) => /<style>([\s\S]*?)<\/style>/.exec(site.files.get(file) ?? "")?.[1] ?? "";
-    const sharedBagSheet = bag + bagAlignCss();
+    const sharedBagSheet = bag + bagAlignCss() + photoRules([]);
     expect(styleOf("bags/ula-dragonfly-30l.html")).toBe(sharedBagSheet);
     expect(styleOf("bags/ula-cicada-22l.html")).toBe(sharedBagSheet);
-    expect(site.policy).toContain(`style-src ${sorted([shared, listing, sharedBagSheet].map(hash)).join(" ")};`);
+    expectStyles(site, [shared, listing], [shared, sharedBagSheet]);
     expect(site.served.get("bag")).toBe(sharedBagSheet);
   });
 
@@ -1329,20 +1339,19 @@ describe("assembleSite, the bag pages' sheet", () => {
       const site = assemble((page) =>
         page.kind === "bag" ? drawn(page.model.slug === "wide-sling" ? "wide-bag" : "media-col") : render(page),
       );
-      const wide = bag + wideRules + bagAlignCss();
+      const wide = bag + wideRules + bagAlignCss() + photoRules([]);
       const plain = bag + photoBlock + bagAlignCss() + photoRules([narrow]);
       expect(styleOf(site, "bags/wide-sling.html")).toBe(wide);
       expect(styleOf(site, "bags/narrow-pack.html")).toBe(plain);
       expect(site.served.get("bag")).toBe([wide, plain].toSorted((a, b) => edgeBytes(b) - edgeBytes(a))[0]);
-      expect(site.policy).toContain(hash(wide));
-      expect(site.policy).toContain(hash(plain));
+      expectStyles(site, [shared, listing], [shared, wide, plain]);
     });
 
     it("leave the size check the sheet of the page heaviest at the edge, not the longest", () => {
       // The wide block repeats one rule: its page's sheet is the longest, yet the lightest once compressed.
       const repeated = wideRules.repeat(400);
       const site = assemble(render, `${bag}@supports (--wide-bag: 1){${repeated}}`);
-      const wide = bag + repeated + bagAlignCss();
+      const wide = bag + repeated + bagAlignCss() + photoRules([]);
       const photo = bag + bagAlignCss() + photoRules([narrow]);
       expect(wide.length).toBeGreaterThan(photo.length);
       expect(edgeBytes(photo)).toBeGreaterThan(edgeBytes(wide));

@@ -2,11 +2,11 @@
 # Vite copies public/ into dist/client; packages/deploy's gate requires this file and checks every rule
 # (packages/deploy/src/headers.ts). Format and host patterns:
 # https://developers.cloudflare.com/workers/static-assets/headers/ (a host placeholder matches anything but ".").
-# The build (apps/web/build/static-site.ts) copies this file into the site with the CSP line replaced: the same policy,
-# with 'self' for the hashed /assets scripts and the site's one hash set (the inline stylesheets in use and the three
-# inline boot snippets), plus font-src 'self' for the one self-hosted font file (ADR-0050); the build fails if a page has an
-# inline style or script outside that set, or if the set holds a
-# hash no page uses. The line below is that policy as built with the font and with no hashes (cspPolicy with
+# The build (apps/web/build/static-site.ts) copies this file into the site with the /* rule's CSP line replaced: the same
+# policy, with 'self' for the hashed /assets scripts and the hashes of the pages' inline stylesheets and boot snippets,
+# plus font-src 'self' for the one self-hosted font file (ADR-0050). It adds a /bags/* rule that replaces that policy
+# with one holding the bag pages' hashes; the build fails if a page has an inline style or script its own policy does
+# not allow, or if a policy holds a hash no page uses. The line below is that policy as built with the font and with no hashes (cspPolicy with
 # selfFonts and empty hash lists), Trusted Types required with no policy allowed. Never 'unsafe-inline'. Never
 # auto-merged: the owner merges.
 
@@ -18,6 +18,44 @@
   Permissions-Policy: accelerometer=(), autoplay=(), camera=(), display-capture=(), encrypted-media=(), fullscreen=(), geolocation=(), gyroscope=(), hid=(), idle-detection=(), magnetometer=(), microphone=(), midi=(), payment=(), publickey-credentials-get=(), screen-wake-lock=(), serial=(), usb=(), xr-spatial-tracking=()
   Cross-Origin-Opener-Policy: same-origin
   Cross-Origin-Resource-Policy: same-origin
+
+# Files that are not pages run and load nothing, so their policy never changes with the pages' hashes. These rules sort
+# after /*, which Cloudflare applies first, and before /bags/*.
+/*.css
+  ! Content-Security-Policy
+  Content-Security-Policy: default-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; require-trusted-types-for 'script'; trusted-types 'none'
+
+/*.ico
+  ! Content-Security-Policy
+  Content-Security-Policy: default-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; require-trusted-types-for 'script'; trusted-types 'none'
+
+/*.js
+  ! Content-Security-Policy
+  Content-Security-Policy: default-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; require-trusted-types-for 'script'; trusted-types 'none'
+
+/*.json
+  ! Content-Security-Policy
+  Content-Security-Policy: default-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; require-trusted-types-for 'script'; trusted-types 'none'
+
+/*.png
+  ! Content-Security-Policy
+  Content-Security-Policy: default-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; require-trusted-types-for 'script'; trusted-types 'none'
+
+/*.svg
+  ! Content-Security-Policy
+  Content-Security-Policy: default-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; require-trusted-types-for 'script'; trusted-types 'none'
+
+/*.txt
+  ! Content-Security-Policy
+  Content-Security-Policy: default-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; require-trusted-types-for 'script'; trusted-types 'none'
+
+/*.woff2
+  ! Content-Security-Policy
+  Content-Security-Policy: default-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; require-trusted-types-for 'script'; trusted-types 'none'
+
+/*.xml
+  ! Content-Security-Policy
+  Content-Security-Policy: default-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; require-trusted-types-for 'script'; trusted-types 'none'
 
 # ADR-0045: noindex on the workers.dev hosts only, never on carryjournal.com. The first pattern is Cloudflare's
 # documented one for "*.*.workers.dev" (<worker>.<subdomain> and version-preview hosts); the second covers a

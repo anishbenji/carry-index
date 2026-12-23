@@ -259,6 +259,60 @@ function cspWeak(value: string, isRoot: boolean): boolean {
   return isRoot && !(names.has("default-src") && names.has("frame-ancestors"));
 }
 
+const directivesOf = (policy: string): Map<string, string[]> =>
+  new Map(
+    policy
+      .split(";")
+      .map((d) => d.split(ASCII_WHITESPACE).filter(Boolean))
+      .filter((d) => d.length > 0)
+      .map(([name = "", ...sources]) => [name.toLowerCase(), sources]),
+  );
+
+const HASH_SOURCE = /^'sha(?:256|384|512)-/i;
+
+/**
+ * Whether `policy` allows nothing the site's own (`site`) does not, but for the hashes of inline scripts and styles:
+ * it names no other directive, keeps every one that is not a list of sources as it is, and what each source list
+ * allows, or `default-src` in its place, the site's allows too.
+ */
+function noLooserCsp(site: string, policy: string): boolean {
+  const [from, to] = [directivesOf(site), directivesOf(policy)];
+  const allowed = (directives: Map<string, string[]>, name: string) =>
+    (directives.get(name) ?? directives.get("default-src") ?? ["*"]).filter(
+      (source) => source.toLowerCase() !== "'none'",
+    );
+  return (
+    [...to.keys()].every((name) => from.has(name)) &&
+    [...from].every(([name, sources]) => {
+      if (!name.endsWith("-src")) return to.get(name)?.join(" ") === sources.join(" ");
+      const inline = name === "script-src" || name === "style-src";
+      const known = allowed(from, name);
+      return allowed(to, name).every((source) => known.includes(source) || (inline && HASH_SOURCE.test(source)));
+    })
+  );
+}
+
+/**
+ * Whether `block` replaces the `/*` rule's CSP at its own addresses with one no looser. Cloudflare applies matching
+ * rules in byte order of their patterns, and `wrangler dev` in file order, so it must come after `/*` in both: earlier,
+ * its removal does nothing and the two policies are joined.
+ */
+function replacesCsp(block: Block, blocks: readonly Block[]): boolean {
+  const root = blocks.find((b) => b.pattern === "/*");
+  const csp = (b: Block | undefined) => b?.headers.find((h) => h.name === "content-security-policy")?.value;
+  const [site, policy] = [csp(root), csp(block)];
+  return (
+    root !== undefined &&
+    site !== undefined &&
+    policy !== undefined &&
+    block.removed.includes("content-security-policy") &&
+    block.pattern.startsWith("/") &&
+    block.pattern > root.pattern &&
+    blocks.indexOf(block) > blocks.indexOf(root) &&
+    noLooserCsp(site, policy)
+  );
+}
+
 /** An RFC 7230 quoted string. */
 const QUOTED_STRING = /^"(?:[^"\\]|\\.)*"$/;
 
@@ -331,7 +385,8 @@ export interface HeaderCheckOptions {
  * `REQUIRED_HEADERS` entry (`headers-missing`), and no block may weaken one: a CSP source `'unsafe-inline'`,
  * `'unsafe-eval'`, `'unsafe-hashes'` or any `*`, a root CSP without `default-src` and `frame-ancestors`, HSTS under a
  * year, `X-Content-Type-Options` other than `nosniff`, a leaky `Referrer-Policy`, a `*` in `Permissions-Policy`,
- * COOP or CORP looser than same-origin, a `! Name` line removing a required header, or a required header other
+ * COOP or CORP looser than same-origin, a `! Name` line removing a required header (but the CSP, where the same rule
+ * sets one no looser: `replacesCsp`), or a required header other
  * than the CSP set more than once anywhere in the file (`headers-weak`; HSTS is parsed in full: one valid `max-age`,
  * no directive twice). The file is read as Wrangler reads it: any line Wrangler would warn about and skip is
  * `headers-invalid`, and so is a CSP value holding a comma (a policy list), a CSP set twice in one rule, or a required
@@ -357,8 +412,9 @@ export function checkHeaders(siteDir: string, options: HeaderCheckOptions = {}):
     repeated ||
     blocks.some(
       (b) =>
-        b.removed.some((name) => required.has(name)) ||
-        b.headers.some((h) => valueWeak(h.name, h.value, b.pattern === "/*")),
+        b.removed.some(
+          (name) => required.has(name) && !(name === "content-security-policy" && replacesCsp(b, blocks)),
+        ) || b.headers.some((h) => valueWeak(h.name, h.value, b.pattern === "/*")),
     );
   // A browser splits a CSP value on commas into separate policies before it parses any (CSP3, "parse a serialized
   // CSP list"), so a comma would hide a policy from the checks above; and Cloudflare joins a header set twice in one

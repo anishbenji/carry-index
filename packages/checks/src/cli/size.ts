@@ -10,18 +10,19 @@ import { finishGate, REPO_ROOT } from "./run.ts";
 finishGate(evaluateSizeGate(REPO_ROOT), () => {
   const headers = join(REPO_ROOT, "apps/web/dist/client/_headers");
   if (existsSync(headers)) {
-    const policy = readFileSync(headers, "utf8")
+    let pattern = "";
+    for (const line of readFileSync(headers, "utf8")
       .split("\n")
-      .find((line) => line.trimStart().startsWith("Content-Security-Policy:"))
-      ?.trimEnd();
-    if (policy) {
+      .map((text) => text.trimEnd())) {
+      if (/^[^\s#]/.test(line)) pattern = line;
+      if (!line.trimStart().startsWith("Content-Security-Policy:") || !line.includes("'sha256-")) continue;
       const hashes = (directive: string) =>
-        policy
+        line
           .split(directive)[1]
           ?.split(";")[0]
           ?.match(/'sha256-/g)?.length ?? 0;
       console.log(
-        `CSP line: ${policy.length} characters, ${hashes("style-src")} style hashes, ${hashes("script-src")} script hashes`,
+        `CSP line of ${pattern}: ${line.length} characters, ${hashes("style-src")} style hashes, ${hashes("script-src")} script hashes`,
       );
     }
   }
