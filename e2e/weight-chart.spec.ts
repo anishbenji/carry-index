@@ -181,7 +181,9 @@ for (const [path, width] of LISTS.flatMap((path) => [390, 1280].map((width) => [
       await expect(svg.locator("[data-point]")).toHaveCount(total);
       if (path === "/backpacks")
         // Counts the bags without a name, so a new bag that has one changes nothing here. Picking or tapping one shows it.
-        await expect(svg.locator("[data-point]:not(:has(text))")).toHaveCount(width === 390 ? 18 : 2);
+        await expect(svg.locator("[data-point]:not(:has(text))")).toHaveCount(
+          width === 390 ? { "g/L": 32, "L/lb": 31 }[unit] : 5,
+        );
       else {
         const unnamed = await svg
           .locator("[data-point]:not(:has(text))")
@@ -337,9 +339,9 @@ test("filtered phone names stay inside the drawing with a wider fallback font", 
     el.style.letterSpacing = "1px";
   });
   await page.locator('[data-units-set="imperial"]').click();
-  await expect(svg.locator("text").filter({ hasText: "L/lb" })).toHaveCount(12);
+  await expect(svg.locator("text").filter({ hasText: "L/lb" })).toHaveCount(guides("/backpacks", "L/lb").length);
   await page.locator('[data-units-set="metric"]').click();
-  await expect(svg.locator("text").filter({ hasText: "g/L" })).toHaveCount(12);
+  await expect(svg.locator("text").filter({ hasText: "g/L" })).toHaveCount(guides("/backpacks", "g/L").length);
   const outside = await svg.evaluate((el) => {
     const plot = el.querySelector<SVGRectElement>("clipPath rect")?.getBBox();
     if (!plot) throw Error("missing plot");
