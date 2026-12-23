@@ -28,6 +28,7 @@ export const CHART_NAMES: ReadonlyMap<string, string> = new Map([
   ["almond-oak-25l-v1", "Almond Oak Travel Backpack V1"],
   ["almond-oak-25l-v2", "Almond Oak Travel Backpack V2"],
   ["matador-x-pack-hacker-refraction-pro-packable-backpack", "ReFraction Pro"],
+  ["goruck-bullet-ruck-double-compartment-18l", "Bullet Ruck Double"],
 ]);
 
 export const chartName = (model: Pick<PublicModel, "slug" | "name">): string =>

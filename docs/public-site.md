@@ -80,7 +80,7 @@ Each also has an absolute `og:image` with width, height and alt text, and sets `
 When shipping a content change, run `bun apps/web/build/make-sharing.ts` from the repository root and commit the
 changes under `apps/web/build/sharing/`. The script uses the installed Playwright Chromium offline. It draws missing
 1200 × 630 PNGs, checks that the text fits and removes obsolete cards. Bag cards use the approved three-quarter
-drawing, maker, model, litres and weight in both units. A journal post's card uses the same drawing of the first bag the
+drawing (the front one until a bag has it), maker, model, litres and weight in both units. A journal post's card uses the same drawing of the first bag the
 post links to. Other cards, and posts that link to no bag, use `apps/web/build/bag-site-paper.svg`.
 A picture whose compressed bytes spell an email address by chance is compressed again with the same pixels.
 

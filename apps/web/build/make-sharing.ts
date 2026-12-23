@@ -9,7 +9,7 @@ import { sharingCards } from "./sharing.ts";
 const app = resolve(import.meta.dirname, "..");
 const folder = join(app, "build/sharing");
 const { pages, drawings } = loadSite(siteInputs(resolve(app, "../..")), join(app, "dist/sharing.catalogue.json"));
-const { cards } = sharingCards(app, pages, drawings.iso);
+const { cards } = sharingCards(app, pages, drawings.pictures);
 mkdirSync(folder, { recursive: true });
 const obsolete = new Set<string>();
 for (const entry of inputReader(app, "build/sharing").list("")) {
