@@ -3900,6 +3900,42 @@ dsptch-unit-shoulder-bag-tiger-camo:
   publisher: DSPTCH
   archived: null
   last_ok: '2026-12-22'
+dsptch-unit-sling-bag-epx200:
+  url: https://www.dsptch.com/products/unit-sling-bag-rnd-edition-coyote
+  kind: maker-page
+  publisher: DSPTCH
+  archived: null
+  last_ok: '2026-12-22'
+dsptch-unit-sling-bag-ultra:
+  url: https://www.dsptch.com/products/unit-sling-bag-rnd-edition-ultra-greyscale
+  kind: maker-page
+  publisher: DSPTCH
+  archived: null
+  last_ok: '2026-12-22'
+dsptch-unit-sling-bag-epx400:
+  url: https://www.dsptch.com/products/unit-sling-bag-rnd-edition-epx400-black-grid
+  kind: maker-page
+  publisher: DSPTCH
+  archived: null
+  last_ok: '2026-12-22'
+dsptch-unit-sling-bag-x50:
+  url: https://www.dsptch.com/products/unit-sling-bag-rnd-edition-x-pac-x50-light-army
+  kind: maker-page
+  publisher: DSPTCH
+  archived: null
+  last_ok: '2026-12-22'
+dsptch-unit-sling-bag-badlands-camo:
+  url: https://www.dsptch.com/products/unit-sling-bag-rnd-edition-badlands-camo
+  kind: maker-page
+  publisher: DSPTCH
+  archived: null
+  last_ok: '2026-12-22'
+dsptch-unit-sling-bag-tiger-camo:
+  url: https://www.dsptch.com/products/unit-sling-bag-rnd-edition-tiger-camo
+  kind: maker-page
+  publisher: DSPTCH
+  archived: null
+  last_ok: '2026-12-22'
 extremtextil-72681:
   url: https://www.extremtextil.de/en/ultra-100-x-backpack-laminate-with-uhmwpe-122g-sqm/72681
   kind: retailer
