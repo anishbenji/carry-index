@@ -710,15 +710,13 @@ describe("contentPages: the bags each fabric note lists (D115)", () => {
   };
   const [ultra, laminate] = CATALOGUE.models;
   if (!ultra || !laminate) throw new Error("the fixture has two models");
-  const graflyte = (slug: string, name: string) => ({
+  const shelled = (slug: string, name: string, style: string, family: string) => ({
     ...laminate,
     slug,
     name,
-    builds: laminate.builds.map((build) => ({
-      ...build,
-      shellFabrics: [{ style: "ALUULA Graflyte", family: "ALUULA" }],
-    })),
+    builds: laminate.builds.map((build) => ({ ...build, shellFabrics: [{ style, family }] })),
   });
+  const graflyte = (slug: string, name: string) => shelled(slug, name, "ALUULA Graflyte", "ALUULA");
 
   it("lists each bag with a build in Graflyte under its maker on the Graflyte note, and lists no bags elsewhere", () => {
     // A model with no listed version has nothing in the fabric, so it is not live there (ADR-0056).
@@ -737,6 +735,16 @@ describe("contentPages: the bags each fabric note lists (D115)", () => {
   it("lists nothing on the Graflyte note while no Graflyte bag is live", () => {
     const pages = contentPages(loadContent(contentDir()), CATALOGUE);
     expect(bagsOn(pages, "fabrics/graflyte.html")).toBeUndefined();
+  });
+
+  it("lists each bag with a version in DCF on the DCF note, and nothing while none is live", () => {
+    const dcf = shelled("dcf-bag", "DCF Bag", "5.0 oz Dyneema Composite Fabric", "Dyneema Composite");
+    const listed = (models: (typeof CATALOGUE)["models"]) =>
+      bagsOn(contentPages(loadContent(contentDir()), { models, listing: models }), "fabrics/dcf.html");
+    expect(listed([ultra, laminate, dcf])).toEqual([
+      { brand: "Second Maker", models: [{ name: "DCF Bag", slug: "dcf-bag" }] },
+    ]);
+    expect(listed([ultra, laminate, { ...dcf, builds: [] }])).toBeUndefined();
   });
 });
 
