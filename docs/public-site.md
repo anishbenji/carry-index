@@ -184,7 +184,7 @@ lightest version, with the deciding grams in imperial when tied bags’ pound fi
    port, no fragment, and no
    query parameter unless it is
    allow-listed for its host (`PUBLIC_QUERY_PARAMS`: YouTube's `v`, four sites' WordPress `p` and, for a shop whose one page sells several
-   versions, Shopify's `variant`, which the sources on file use; YouTube's bare and mobile hosts share its entry; hosts compare without regard to case, parameter names
+   versions, Shopify's `variant` or Peak Design's `Size`, which the sources on file use; YouTube's bare and mobile hosts share its entry; hosts compare without regard to case, parameter names
    in their exact case, so `?V=` is refused). The export
    drops a fragment (and a bare `?`) silently and stops, naming the file and field, on any other query parameter or
    an empty pair such as `?&v=…&` (`publicUrl`): dropping one could send the link to another page. The schema's URL check refuses anything that does not follow
@@ -300,9 +300,10 @@ fabric family notes) is in `src/pages.tsx`.
   the still picture does. Zoom with a pinch, two taps or clicks on empty space, the buttons, + and −, or the wheel with
   Ctrl or Cmd. Pan with two fingers, a mouse drag, the arrow buttons shown while zoomed, or the arrow keys. Reset or 0
   shows the whole chart. A plain wheel and a single finger always scroll the page, zoomed or not
-  (`touch-action: pan-x pan-y`). A pinch counts only fingers that came down on the chart. It stretches the drawing to
-  the new view, kept within the same limits, and redraws it when a finger lifts: a phone stops sending a finger's moves
-  once the mark it started on has gone. The buttons are in the page from the start, hidden until the
+  (`touch-action: pan-x pan-y`). A pinch counts only fingers that came down on the chart. The marks stay connected to their touch targets while
+  the plot stretches and moves inside its frame. A second SVG redraws the axes in the margins and the grid over the
+  moving plot. When a finger lifts or the browser cancels the gesture, the chart redraws at the final view and
+  clears the temporary axes. The buttons are in the page from the start, hidden until the
   script wires them, so their line or lines are held open at any width and text size. They stay at the top of the screen
   for as long as the chart is there, and a dimmed one does nothing.
   The chart itself is not a tab stop, as the buttons do all its keys do. "Zoom to these" fits the compared bags, or what
@@ -492,7 +493,12 @@ depth line is as long as the size it states at that same scale, and is centred o
 width it was measured on (13 Dec 2026). Side pockets count as body; handles, straps, buckles, zip pulls, bungee cords
 and hip belts do not, and a side view's body runs from the back panel's padding to the front panel. A front, side or
 back view with no middle, or a drawing of another width, stops the build, so a new or redrawn view must have it
-measured. Where the drawn body is wider or narrower than its stated size, the line shows the difference. On the bag page
+measured. Where the drawn body is wider or narrower than its stated size, the line shows the difference.
+A bag drawn at an angle has its long edge's angle as the fourth number of its `BODY_BOXES` row, in degrees clockwise from
+level. Its top, bottom and middle are then measured with the drawing turned level about the viewBox's middle, so its scale
+comes from the bag's own height. `tiltedLines` in `src/drawing-scale.ts` places the lines: the width line along the bag, the
+height line square to it past its lower end, both at the drawing's scale. A list and a bag page fit the lines' room with
+the view (`viewWidth`). `e2e/true-length-lines.spec.ts` checks both kinds of line. On the bag page
 the bodies are 160 px high, and the second of a pair moves to a row of its own where the two do
 not fit side by side. `e2e/drawings-scale.spec.ts` checks the rendered result: each card and bag page draws exactly the boxed
 views the build gives that model (from the catalogue export, read by the build's own loader), every boxed view's body

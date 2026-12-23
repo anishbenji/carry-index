@@ -15,6 +15,12 @@ model:
     shows_variant: null
     credit: Carry Journal
     permission: own
+  - file: drawings/goruck-bullet-ruck-double-compartment-18l/sketch/goruck-bullet-ruck-double-compartment-18l-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
   - file: drawings/goruck-bullet-ruck-double-compartment-18l/sketch/goruck-bullet-ruck-double-compartment-18l-sketch-side.svg
     kind: drawing
     view: side

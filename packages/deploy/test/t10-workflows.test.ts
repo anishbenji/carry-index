@@ -280,6 +280,7 @@ function evaluate(source: string, scope: ExpressionScope, asCondition = true): b
       take(")");
       if (token === "cancelled") return scope.cancelled;
       if (token === "success") return scope.needsSucceeded && !scope.cancelled;
+      if (token === "failure") return !scope.needsSucceeded && !scope.cancelled;
       throw new Error(`unsupported function ${token}()`);
     }
     const value = scope.context[token];
@@ -1308,11 +1309,16 @@ describe("T10 the gate's private diagnostics never leave the runner (security-so
   test("artifact uploads in any workflow name only repository-relative build paths", () => {
     const uploads = allSteps().filter((s) => s.step.uses?.startsWith("actions/upload-artifact@"));
     expect(uploads.map((s) => `${s.file} ${s.job}`).sort(byName)).toEqual([
+      "ci.yml browser-tests",
       "ci.yml build",
       "deploy-public.yml build",
       "preview.yml lighthouse",
     ]);
-    for (const { file, step } of uploads) {
+    for (const { file, job: name, step } of uploads) {
+      if (name === "browser-tests") {
+        expect(withPaths(step)).toEqual(["test-results/**/error-context.md"]);
+        continue;
+      }
       if (file === "ci.yml") {
         expect(step.if).toBe(
           "github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.actor == github.repository_owner && github.base_ref == 'main'",
@@ -3690,14 +3696,22 @@ describe("T10 ci.yml's browser tests and Lighthouse build and check the site the
   const shape = (steps: readonly Step[]): (string | undefined)[] =>
     steps.map((s) => s.uses?.replace(/@[0-9a-f]{40}$/, "") ?? s.run?.trim());
 
-  test("CI has only the build's preview upload and no downloads", () => {
+  const BROWSER_TEST_ERRORS = `browser-test-errors-${expr("strategy.job-index")}-${expr("github.run_attempt")}`;
+
+  test("CI has only the build's preview upload, the failed browser tests' error files and no downloads", () => {
     const steps = allSteps().filter((s) => s.file === "ci.yml");
     expect(
       steps
         .filter((s) => /^actions\/(?:upload|download)-artifact@/.test(s.step.uses ?? ""))
         .map((s) => [s.job, s.step.with?.name]),
-    ).toEqual([["build", "preview-site"]]);
-    expect(file("ci.yml").text.match(/upload-artifact|download-artifact/g)).toEqual(["upload-artifact"]);
+    ).toEqual([
+      ["build", "preview-site"],
+      ["browser-tests", BROWSER_TEST_ERRORS],
+    ]);
+    expect(file("ci.yml").text.match(/upload-artifact|download-artifact/g)).toEqual([
+      "upload-artifact",
+      "upload-artifact",
+    ]);
   });
 
   test("the static checks job type-checks and lints, and nothing else", () => {
@@ -3736,9 +3750,18 @@ describe("T10 ci.yml's browser tests and Lighthouse build and check the site the
       ...BUILD_AND_CHECK,
       CHROMIUM,
       'bun run test:e2e --shard="$SHARD"',
+      "actions/upload-artifact",
     ]);
     expect(steps[0]?.with).toStrictEqual({ "persist-credentials": false, "fetch-depth": 2 });
-    for (const [index, step] of steps.entries()) {
+    const upload = steps.at(-1);
+    expect(upload?.if).toBe(`failure() && ${SITE_CHANGES_IF}`);
+    expect(upload?.with).toStrictEqual({
+      name: BROWSER_TEST_ERRORS,
+      path: "test-results/**/error-context.md",
+      "if-no-files-found": "ignore",
+      "retention-days": 7,
+    });
+    for (const [index, step] of steps.slice(0, -1).entries()) {
       const label = `browser-tests ${step.name ?? step.uses ?? ""}`;
       if (index < 2) expect(step.if, label).toBeUndefined();
       else expect(step.if, label).toBe(SITE_CHANGES_IF);
@@ -3888,7 +3911,11 @@ describe("T10 ci.yml's browser tests and Lighthouse build and check the site the
       }
       for (const name of ["browser-tests", "lighthouse", "speed-check"] as const) {
         for (const step of (job("ci.yml", name).steps ?? []).slice(2)) {
-          expect(evaluate(step.if ?? "", scope), `${name} ${step.name ?? step.uses}`).toBe(expected);
+          const label = `${name} ${step.name ?? step.uses}`;
+          if (step.with?.name === BROWSER_TEST_ERRORS) {
+            expect(evaluate(step.if ?? "", scope), label).toBe(false);
+            expect(evaluate(step.if ?? "", { ...scope, needsSucceeded: false }), label).toBe(expected);
+          } else expect(evaluate(step.if ?? "", scope), label).toBe(expected);
         }
       }
     } finally {
@@ -3936,9 +3963,11 @@ describe("T10 ci.yml's browser tests and Lighthouse build and check the site the
     }
   });
 
+  const endToEndStep = (): Step | undefined =>
+    job("ci.yml", "browser-tests").steps?.find((step) => step.run?.startsWith("bun run test:e2e"));
+
   test("each browser-tests shard passes its shard to the end-to-end gate as data", () => {
-    const steps = job("ci.yml", "browser-tests").steps ?? [];
-    const tests = steps[steps.length - 1];
+    const tests = endToEndStep();
     expect(tests?.env).toStrictEqual({
       SHARD: expr("matrix.shard"),
       PWTEST_SHARD_WEIGHTS: "112:67:125:194:136:194:180:184",
@@ -3947,10 +3976,7 @@ describe("T10 ci.yml's browser tests and Lighthouse build and check the site the
   });
 
   test("every browser-tests shard has a weight above zero, so none passes without running a test", () => {
-    const steps = job("ci.yml", "browser-tests").steps ?? [];
-    const weights = String(steps[steps.length - 1]?.env?.PWTEST_SHARD_WEIGHTS)
-      .split(":")
-      .map(Number);
+    const weights = String(endToEndStep()?.env?.PWTEST_SHARD_WEIGHTS).split(":").map(Number);
     expect(weights).toHaveLength(shards().length);
     for (const weight of weights) expect(weight).toBeGreaterThan(0);
   });

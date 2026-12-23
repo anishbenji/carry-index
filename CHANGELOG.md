@@ -12,6 +12,145 @@ when that release's production deploy step finished. A release that changes noth
 Changes merged since the last release are described in [docs/changes/](docs/changes/), one file per change, until
 the release that deploys them lists them here.
 
+## [2026.12.23.23] - 2026-12-23
+
+Deployed 22:33 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/51388170222/attempts/1)).
+
+### Added
+
+- The Rework Toshi Pack 25L's page now has 4 photos of the X-Pac version: front, three-quarter, side and back.
+
+## [2026.12.23.22] - 2026-12-23
+
+Deployed 22:21 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/51385521867/attempts/1)).
+
+Large-list tests now keep bags with custom drawing scales under their original names.
+
+A bag's shop link can now name the size it opens on, for Peak Design's shop.
+
+The speed check now prints the figures of every page load, so a failure can be traced to the load
+behind it. After a deploy, the live check waits until each measured page and the files it names arrive with this build's
+content and headers before it measures them, for 90 seconds at most. When a browser test fails, the error file it leaves is
+kept for 7 days. No limit was loosened.
+
+A test that redraws the committed line drawings reuses the results of the test before it, so it
+stays well inside its time limit as bags are added.
+
+### Added
+
+- Cotopaxi Allpa 28L Travel Pack and Allpa 35L Travel Pack, each in Del Día and 840D nylon versions, with their specs, sources and line drawings.
+- Peak Design Travel Backpack 20L, 30L and 45L, with their specs, sources and line drawings.
+- Peak Design Travel Duffel 35L, 50L, 65L and 80L, with their specs, sources and line drawings.
+
+## [2026.12.23.21] - 2026-12-23
+
+Deployed 18:06 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/51332841580/attempts/1)).
+
+The changelog records the twelve releases from 2026.12.23.9 to 2026.12.23.20.
+
+### Changed
+
+- The X-Pac article adds VX21 Ocean Edition: its recycled face and backer, weight, tear and abrasion figures, and water-repellent finish.
+- The nylon article adds the fabrics of the Cotopaxi Allpa 35L and Peak Design's Versa Shell.
+- The glossary explains deadstock.
+
+## [2026.12.23.20] - 2026-12-23
+
+Deployed 17:39 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/51327526530/attempts/1)).
+
+### Added
+
+- Added three-quarter drawings of 8 GORUCK bags: the Bullet Ruck Classic 15L and Double Compartment 18L, GR1 21L and 26L, GR2 26L, 34L and 40L, and Gym Bag 38L.
+
+## [2026.12.23.19] - 2026-12-23
+
+Deployed 17:25 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/51325059564/attempts/1)).
+
+### Changed
+
+- The X-Pac version of the EVERGOODS CIVIC Access Pouch 1L is marked as a limited edition, like the 2L from the same summer 2026 capsule.
+
+## [2026.12.23.18] - 2026-12-23
+
+Deployed 17:12 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/51322335499/attempts/2)). A redeploy of the same commit as 2026.12.23.17; no change to the site.
+
+## [2026.12.23.17] - 2026-12-23
+
+Deployed 17:12 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/51322335499/attempts/1)).
+
+### Added
+
+- The NIID NEO N2 sling has a side drawing.
+
+## [2026.12.23.16] - 2026-12-23
+
+Deployed 16:55 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/51319502373/attempts/1)).
+
+### Added
+
+- Added 10 GORUCK bags with sizes, weights, sources and line drawings: the Bullet Ruck Classic 15L, Bullet Ruck Laptop 16L, Bullet Ruck Double Compartment 18L, GR0 X-Pac 16L, GR1 21L and 26L, GR2 26L, 34L and 40L, and Gym Bag 38L.
+
+## [2026.12.23.15] - 2026-12-23
+
+Deployed 16:33 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/51315317205/attempts/1)).
+
+### Changed
+
+- The lines in the drawings of eight bags are easier to read and match the rest of the site: ALPAKA Pivot Duffel 28L, Aer Go Pack 2, Aer Street Sling, Aer Day Sling 4, Pioneer Carry A4U Sling 2.0, DSPTCH Unit Shoulder Bag, Almond Oak Travel Backpack V1 25L and Matador EDX. The shapes are unchanged.
+
+## [2026.12.23.14] - 2026-12-23
+
+Deployed 16:17 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/51312191876/attempts/1)).
+
+No change to the site. A bag without a back view can show its three-quarter view on its page, and the checks have room for more bags and more pages.
+
+## [2026.12.23.13] - 2026-12-23
+
+Deployed 14:06 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/51287264645/attempts/1)).
+
+The bag lists have a card for Dyneema Composite Fabric (DCF), and the DCF note has a list of bags in it. Each shows once a listed bag has a version in DCF.
+
+A bag with no three-quarter drawing can now use its front drawing in its sharing image, and the GORUCK Bullet Ruck Double Compartment 18L has a shorter name for charts.
+
+### Fixed
+
+- Weight charts turn guide labels sideways when the lines are too close together to fit them across.
+- The backpack chart adds a 110 g/L guide when a bag weighs more than 95 grams per litre.
+
+## [2026.12.23.12] - 2026-12-23
+
+Deployed 11:53 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/51264372577/attempts/1)).
+
+### Changed
+
+- The NIID NEO N1L and NEO N2 slings are listed under both polyester and nylon, and the N2's page says which colours are
+  in which.
+
+## [2026.12.23.11] - 2026-12-23
+
+Deployed 11:38 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/51261818142/attempts/1)).
+
+### Added
+
+- The line under the weight chart says that a split mark shows more than one fabric, on the lists whose chart has one.
+
+## [2026.12.23.10] - 2026-12-23
+
+Deployed 10:33 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/51251664375/attempts/1)).
+
+### Changed
+
+- The bag lists, the Bags page and the sources page download in fewer bytes: the fullest backpacks page and the sources
+  page are about 4% smaller, and the Bags page about 11%. Every word, link and picture on them is the same.
+
+## [2026.12.23.9] - 2026-12-23
+
+Deployed 09:17 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/51240169964/attempts/1)).
+
+No change to the site. The changelog gains releases 2026.12.23.7 and 2026.12.23.8.
+
+The weight chart no longer hides its bag label again on every scroll when it is already hidden.
+
 ## [2026.12.23.8] - 2026-12-23
 
 Deployed 05:58 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/51207349310/attempts/1)).
@@ -3157,7 +3296,22 @@ Deployed 15:46 IST. The first deployment, with no pages yet.
   data and only allowed files go out. A release is a build whose production deploy succeeded.
 - Security headers on every response.
 
-[Unreleased]: https://github.com/anishbenji/carry-index/compare/bab6fae...main
+[Unreleased]: https://github.com/anishbenji/carry-index/compare/f984d5d...main
+[2026.12.23.23]: https://github.com/anishbenji/carry-index/compare/c0558af...f984d5d
+[2026.12.23.22]: https://github.com/anishbenji/carry-index/compare/2b5cbba...c0558af
+[2026.12.23.21]: https://github.com/anishbenji/carry-index/compare/bd22c5b...2b5cbba
+[2026.12.23.20]: https://github.com/anishbenji/carry-index/compare/eb97562...bd22c5b
+[2026.12.23.19]: https://github.com/anishbenji/carry-index/compare/01a7998...eb97562
+[2026.12.23.18]: https://github.com/anishbenji/carry-index/actions/runs/51322335499/attempts/2
+[2026.12.23.17]: https://github.com/anishbenji/carry-index/compare/4c61df7...01a7998
+[2026.12.23.16]: https://github.com/anishbenji/carry-index/compare/4d8131a...4c61df7
+[2026.12.23.15]: https://github.com/anishbenji/carry-index/compare/ffecc8a...4d8131a
+[2026.12.23.14]: https://github.com/anishbenji/carry-index/compare/a0c763c...ffecc8a
+[2026.12.23.13]: https://github.com/anishbenji/carry-index/compare/20ee1cb...a0c763c
+[2026.12.23.12]: https://github.com/anishbenji/carry-index/compare/fb0f0cc...20ee1cb
+[2026.12.23.11]: https://github.com/anishbenji/carry-index/compare/481659e...fb0f0cc
+[2026.12.23.10]: https://github.com/anishbenji/carry-index/compare/f210392...481659e
+[2026.12.23.9]: https://github.com/anishbenji/carry-index/compare/bab6fae...f210392
 [2026.12.23.8]: https://github.com/anishbenji/carry-index/compare/fe87f37...bab6fae
 [2026.12.23.7]: https://github.com/anishbenji/carry-index/compare/fdab6f8...fe87f37
 [2026.12.23.6]: https://github.com/anishbenji/carry-index/compare/730d930...fdab6f8

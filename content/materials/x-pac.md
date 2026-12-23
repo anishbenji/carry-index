@@ -26,7 +26,7 @@ An independent fact-check on 23 Oct 2026 compared every number and claim on this
 - Crease whitening on X-Pac: no source found either way.
 - First X-Pac launch year (DP says only 'mid-2000s' for X4).
 
-## Sources (55, numbered as on the page)
+## Sources (57, numbered as on the page)
 
 1. [Dimension-Polyant — Company](https://www.dimension-polyant.com/company/)
 2. [Soldier Systems — Dimension-Polyant launches X-Pac Tactical](https://soldiersystems.net/2024/09/25/dimension-polyant-launches-x-pac-tactical/) — 25 Sep 2024
@@ -83,3 +83,5 @@ An independent fact-check on 23 Oct 2026 compared every number and claim on this
 53. [Ripstop by the Roll — X-Pac UX20 hyperTEC](https://ripstopbytheroll.com/products/x-pac-ux20-hypertec)
 54. [Extremtextil — X-Pac range](https://www.extremtextil.de/en/x-pac) — prices incl. 19% VAT
 55. [Tom Bihn — Synik 30](https://www.tombihn.com/products/synik-30)
+56. [X-Pac — VX21 Ocean Edition](https://www.x-pac.com/product/vx21-ocean-edition/)
+57. [X-Pac — Designed to perform: Spotlight on VX21 Ocean Edition](https://www.x-pac.com/designed-to-perform-spotlight-on-x-pac-vx21-ocean-edition/)
