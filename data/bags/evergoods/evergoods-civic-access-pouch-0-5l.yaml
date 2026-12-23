@@ -185,7 +185,13 @@ variants:
     - fabric.lining
     - opening
     - warranty
+  - date: '2026-12-23'
+    source: evergoods-x-pac-capsule-2025
+    basis: page
+    method: Maker blog post
+    fields:
     - release
+    note: EVERGOODS lists the pouch in the capsule and says each piece is built in limited quantities
   units:
     weight:
       metric:
@@ -209,7 +215,7 @@ variants:
         - 2.8
         from: maker
   notes:
-    release: Sold in the maker's summer 2024 and 2025 X-Pac capsules. The figures are the 2025 page's; the 2024 page gave 88 g and 21.6 x 6 x 5.7 cm.
+    release: Sold in the maker's summer 2024 and 2025 X-Pac capsules; it says the 2025 pieces were built in limited quantities. The figures are the 2025 page's; the 2024 page gave 88 g and 21.6 x 6 x 5.7 cm.
   card:
     opens:
       value: clamshell_flat
