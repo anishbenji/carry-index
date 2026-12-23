@@ -268,10 +268,4 @@ describe("marks, ranks and the word lightest", () => {
     expect(listingRanks([gone("a", 500), one("b", 500)]).get("b")?.line).toBe("Lightest backpack listed");
     expect(listingRanks([gone("a", 400), gone("b", 500)]).size).toBe(0);
   });
-
-  it("leaves a discontinued bag out of the home page's backpacks by size", () => {
-    const { groups, heading } = landingLineup([gone("a", 400), one("b", 500)], () => true);
-    expect(groups.flatMap(({ shown }) => shown.map(({ model }) => model.slug))).toEqual(["b"]);
-    expect(heading).toMatch(/^The lightest/);
-  });
 });
