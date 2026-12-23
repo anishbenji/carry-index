@@ -53,7 +53,7 @@ variants:
   short_name: Versa Shell 400D
   page: peak-design-travel-backpack-30l
   link:
-    url: https://www.peakdesign.com/global/products/travel-backpack
+    url: https://www.peakdesign.com/global/products/travel-backpack?Size=30L
     kind: product-page
     affiliate_url: null
   fabric:
@@ -167,7 +167,7 @@ variants:
   short_name: X-Pac VX21
   page: peak-design-travel-backpack-30l-x-pac
   link:
-    url: https://www.peakdesign.com/global/products/travel-backpack
+    url: https://www.peakdesign.com/global/products/travel-backpack?Size=30L
     kind: product-page
     affiliate_url: null
   fabric:
