@@ -97,6 +97,7 @@ export const DRAWINGS: Readonly<Record<string, string>> = {
   "goruck-gym-bag-38l": "goruck-gym-bag-38l",
   "peak-design-travel-backpack-20l": "peak-design-travel-backpack-20l",
   "peak-design-travel-backpack-30l": "peak-design-travel-backpack-30l",
+  "peak-design-travel-backpack-45l": "peak-design-travel-backpack-45l",
   "peak-design-travel-duffel-35l": "peak-design-travel-duffel-35l",
   "peak-design-travel-duffel-80l": "peak-design-travel-duffel-80l",
 };
@@ -591,6 +592,11 @@ export const BODY_BOXES: Readonly<Record<string, Partial<Record<View, BodyBox>>>
     back: [138, 2362, [0, 0, 1678, 2500]],
     side: [135, 2365, [0, 0, 1769, 2500]],
   },
+  "peak-design-travel-backpack-45l": {
+    front: [131, 2357, [0, 0, 1621, 2500]],
+    back: [156, 2384, [0, 0, 1647, 2500]],
+    side: [159, 2381, [0, 0, 1233, 2500]],
+  },
   "peak-design-travel-duffel-35l": {
     front: [728, 2351, [0, 0, 3670, 2500]],
     back: [461, 2089, [0, 0, 3340, 2500]],
@@ -707,6 +713,7 @@ export const BODY_CENTRES: Readonly<
   "goruck-gym-bag-38l": { front: [2350, 4680], side: [1277, 2542] },
   "peak-design-travel-backpack-20l": { front: [979, 1823], side: [504.5, 1500], back: [860.5, 1839] },
   "peak-design-travel-backpack-30l": { front: [818.5, 1637], side: [1117, 1769], back: [858.5, 1678] },
+  "peak-design-travel-backpack-45l": { front: [807.5, 1621], side: [627.5, 1233], back: [853, 1647] },
   "peak-design-travel-duffel-35l": { front: [1797, 3670], side: [1165.5, 2277], back: [1668.5, 3340] },
   "peak-design-travel-duffel-80l": { front: [1659, 3324], side: [876.5, 1756] },
 };

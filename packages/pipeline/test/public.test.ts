@@ -2408,6 +2408,9 @@ const approved: Record<string, { versions: string[]; comparison?: string }> = {
   "peak-design/peak-design-travel-backpack-30l": {
     versions: ["travel-backpack-30l-versa-shell-400d", "travel-backpack-30l-x-pac-vx21"],
   },
+  "peak-design/peak-design-travel-backpack-45l": {
+    versions: ["travel-backpack-45l-versa-shell-400d", "travel-backpack-45l-x-pac-vx21"],
+  },
   "peak-design/peak-design-travel-duffel-35l": {
     versions: ["travel-duffel-35l-versa-shell-600d", "travel-duffel-35l-x-pac-vx21"],
   },

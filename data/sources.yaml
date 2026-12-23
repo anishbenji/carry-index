@@ -4105,3 +4105,21 @@ treeline-peak-design-travel-backpack-30l:
   archived: null
   last_ok: '2026-12-23'
   published: '2025-07-11'
+peak-design-travel-backpack-45l:
+  url: https://www.peakdesign.com/global/products/travel-backpack
+  kind: maker-page
+  publisher: Peak Design
+  archived: null
+  last_ok: '2026-12-23'
+peak-design-travel-backpack-45l-x-pac:
+  url: https://www.peakdesign.com/global/products/travel-backpack
+  kind: maker-page
+  publisher: Peak Design
+  archived: null
+  last_ok: '2026-12-23'
+pack-hacker-peak-design-travel-backpack-45l:
+  url: https://www.packhacker.com/travel-gear/peak-design/travel-backpack/
+  kind: review
+  publisher: Pack Hacker
+  archived: null
+  last_ok: '2026-12-23'
