@@ -4,7 +4,7 @@ import type { InputReader } from "../../../packages/deploy/src/repo-read.ts";
 import { inputReader, RepoInputError } from "../../../packages/deploy/src/repo-read.ts";
 import type { DrawingScales } from "../src/drawing-scale.ts";
 import { bagPxPerMm, listingDrawHeight, listingSet } from "../src/drawing-scale.ts";
-import type { BodyBox, DrawingSet, View, ViewBox } from "../src/drawings.ts";
+import type { BodyBoxes, DrawingSet, View, ViewBox } from "../src/drawings.ts";
 import {
   BODY_BOXES,
   BODY_CENTRES,
@@ -822,7 +822,7 @@ export function loadDrawings(
     drawings: readonly { view: string; file: string; label?: string | undefined }[];
     builds?: readonly { dimensionsMm: { height: number; width: number } | null }[];
   }[],
-  bodyBoxes: Readonly<Record<string, Partial<Record<View, BodyBox>>>> = BODY_BOXES,
+  bodyBoxes: Readonly<Record<string, BodyBoxes>> = BODY_BOXES,
   scaledViews: Readonly<Record<string, readonly View[]>> = SCALED_VIEWS,
   bodyCentres: typeof BODY_CENTRES = BODY_CENTRES,
   isoPresence: typeof ISO_PRESENCE = ISO_PRESENCE,
@@ -977,7 +977,8 @@ export function loadDrawings(
           const drop = Math.round(baseDrop(boxes, view, viewBox, referenceBox, scale, reference) * 1e4) / 1e4;
           if (view !== "iso" && scale * frame !== 1) drawing.scale = scale * frame;
           if (drop !== 0) drawing.drop = drop;
-          const tilt = view !== "iso" && bodyTilt(boxes?.[view], bodyCentres[code]?.[view], sizes.get(slug) ?? []);
+          const measured = view === "front" || view === "back";
+          const tilt = measured && bodyTilt(boxes?.[view], bodyCentres[code]?.[view], sizes.get(slug) ?? []);
           if (tilt) drawing.tilt = tilt;
         } catch (error) {
           // The file and the reason only, as for a read error above: no cause chain in a public build log.

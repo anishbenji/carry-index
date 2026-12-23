@@ -517,7 +517,7 @@ function TiltedView(props: {
   children: JSX.Element;
 }) {
   const lines = tiltedLines(props.drawing, props.heightPx);
-  const heightMm = props.builds[0]?.dimensionsMm?.height;
+  const heightMm = props.builds.find((build) => build.dimensionsMm)?.dimensionsMm?.height;
   const tenth = (px: number) => Math.round(px * 10) / 10;
   return (
     <Show when={lines}>
