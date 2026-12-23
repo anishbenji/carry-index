@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { fabricLists } from "../build/later-cards.ts";
 import { weightAssets } from "../build/weight-chart.ts";
 import { BackpacksPage } from "../src/BackpacksPage.tsx";
-import { filterModels } from "../src/directory.ts";
+import { combinedListings, filterModels } from "../src/directory.ts";
 import { FABRIC_PAGES } from "../src/routes.ts";
 import { CATALOGUE } from "./fixtures.ts";
 
@@ -240,6 +240,44 @@ describe("the chart's key and notes", () => {
       "● Structured ○ Packable. The largest mark shows the lightest version. Bars join the lightest and heaviest versions. Marks at the same volume can shift up to 0.4 L either way.",
     );
     dispose();
+  });
+
+  it("explain a split mark on every list whose chart has one, and only there", async () => {
+    const split = "A split mark shows more than one fabric.";
+    const legends = async (...builds: [PublicBuild, ...PublicBuild[]]) => {
+      const seen: Record<string, boolean> = {};
+      const packs = [bag("one", ...builds)];
+      const slings = packs.map((m) => ({ ...m, category: "sling" as const }));
+      const group = combinedListings(slings).find(({ path }) => path === "/slings");
+      if (!group) throw new Error("no slings list");
+      for (const [path, models, props, frame] of [
+        ["/backpacks", packs, {}, (await weightAssets(packs)).frame],
+        ["/slings", slings, { group }, (await weightAssets(slings, "slings")).frame],
+        [
+          "/backpacks/uhmwpe",
+          packs,
+          { fabric: FABRIC_PAGES[0] },
+          (await weightAssets(packs, undefined, "uhmwpe")).frame,
+        ],
+      ] as const) {
+        const plot = { ...frame, script: "/assets/weight-chart-12345678.js" };
+        const dispose = render(
+          () => <BackpacksPage models={models} drawings={{}} plot={plot} {...props} />,
+          document.body,
+        );
+        seen[path] = Boolean(key()?.includes(split));
+        dispose();
+      }
+      return seen;
+    };
+    const shown = { "/backpacks": true, "/slings": true, "/backpacks/uhmwpe": false };
+    expect(await legends({ ...version("Only", "uhmwpe", 800, 200), alsoFabrics: ["nylon"] })).toEqual(shown);
+    expect(await legends(version("A", "uhmwpe", 800, 200), version("B", "nylon", 800, 200))).toEqual(shown);
+    expect(await legends(version("A", "uhmwpe", 800, 200), version("B", "nylon", 900, 200))).toEqual({
+      "/backpacks": false,
+      "/slings": false,
+      "/backpacks/uhmwpe": false,
+    });
   });
 
   it("name the fabrics on a list of several", async () => {
