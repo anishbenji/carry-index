@@ -67,7 +67,7 @@ model:
   - file: "carry-journal/rework-toshi-pack-25l-v2-x-pac-back"
     caption: "Back"
     versions: ["rework-toshi-pack-25l-v2-x-pac-x21"]
-    alt: "Back of the backpack, with padded shoulder straps, a chest strap and a top handle"
+    alt: "Back of the backpack, with a top handle, padded shoulder straps and loose webbing at the bottom"
     credit_text: "Carry Journal, edited"
     view: "back"
     edits: "Background removed, perspective straightened and colours corrected"
