@@ -3924,6 +3924,24 @@ extremtextil-72681:
   publisher: Extremtextil
   archived: null
   last_ok: '2026-12-22'
+cotopaxi-allpa-28l-travel-pack:
+  url: https://www.cotopaxi.com/products/allpa-28l-travel-pack-6
+  kind: maker-page
+  publisher: Cotopaxi
+  archived: null
+  last_ok: '2026-12-23'
+cotopaxi-allpa-28l-travel-pack-other-colours:
+  url: https://www.cotopaxi.com/products/allpa-28l-travel-pack-2
+  kind: maker-page
+  publisher: Cotopaxi
+  archived: null
+  last_ok: '2026-12-23'
+rei-cotopaxi-allpa-28l-travel-pack:
+  url: https://www.rei.com/product/236945/cotopaxi-allpa-28-l-travel-pack
+  kind: retailer
+  publisher: REI
+  archived: null
+  last_ok: '2026-12-23'
 cotopaxi-allpa-28l-travel-pack-del-dia:
   url: https://www.cotopaxi.com/products/allpa-28l-travel-pack-del-dia
   kind: maker-page
