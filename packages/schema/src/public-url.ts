@@ -19,6 +19,7 @@ export const PUBLIC_QUERY_PARAMS: Readonly<Record<string, Readonly<Record<string
   "www.ula-equipment.com": { p: "[0-9]{1,12}" },
   "nomadsnation.com": { p: "[0-9]{1,12}" },
   "reworkgear.com": { variant: "[0-9]{1,16}" },
+  "www.peakdesign.com": { Size: "[0-9]{2}L" },
 };
 
 /**
