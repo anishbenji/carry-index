@@ -179,8 +179,9 @@ async function checkLabelClearance(draw: Locator, slug: string, context: string)
   expect(sized, `${context}: a published width and depth`).toBe(true);
   expect(views.length, context).toBeGreaterThan(0);
   for (const { name, lines } of views) {
-    // The ¾ view is drawn at an angle, so no published length fits it.
-    expect(lines, `${context} ${name}: width or depth lines`).toHaveLength(name === "iso" ? 0 : 1);
+    // No published length fits the ¾ view, and a tilted bag's height line is drawn like its width line.
+    const expected = name === "iso" ? 0 : name && TILTED[slug]?.[name] ? 2 : 1;
+    expect(lines, `${context} ${name}: lines drawn`).toHaveLength(expected);
     for (const line of lines) {
       expect(line.width, `${context} ${name} line`).toBeGreaterThan(0);
       for (const edge of ["left", "right"] as const) {
