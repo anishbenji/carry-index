@@ -32,10 +32,15 @@ function figuresOf(row: Row): Figures[] | undefined {
   return row.figures;
 }
 
-/** Masks follow modelSummary order, including its tie breakers. Sort alone keeps the whole bag. */
+/**
+ * The versions a filter keeps, those on sale first: a bag is sorted, measured and marked by the first. Masks follow
+ * modelSummary order, including its tie breakers. Sort alone keeps the whole bag.
+ */
 export function selection(row: Row, mask: boolean[], state?: State) {
-  if (mask.length < 2 || (!state?.g.length && !state?.v.length) || !mask.includes(true)) return;
-  return figuresOf(row)?.filter((_, i) => mask[i]);
+  if ((!state?.g.length && !state?.v.length) || !mask.includes(true)) return;
+  return figuresOf(row)
+    ?.filter((_, i) => mask[i])
+    .sort((a, b) => a.length - b.length);
 }
 
 /**
@@ -44,7 +49,7 @@ export function selection(row: Row, mask: boolean[], state?: State) {
  * discontinued version's, counts only when `all` has no shorter one.
  */
 const endOf = (all: Figures[], key: number, sign: number) =>
-  all.reduce((a, b) => ((a.length - b.length || (+(b[key] || 1e9) - +(a[key] || 1e9)) * sign) > 0 ? b : a))[key];
+  [...all].sort((a, b) => a.length - b.length || (+(b[key] || 1e9) - +(a[key] || 1e9)) * sign)[0]?.[key];
 
 export function directoryValue(row: Row, mask: boolean[], state: State | undefined, fallback: string | undefined) {
   const matches = selection(row, mask, state);

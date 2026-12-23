@@ -56,7 +56,7 @@ import { compareSortValues } from "./scripts/sort-filter.ts";
 import { formatPounds } from "./scripts/units.ts";
 import type { VerifiedAsset } from "./scripts/verified-asset.ts";
 import type { BagRank } from "./view.ts";
-import { allVersions, modelSummary, poundsOf, statusScope, valuesOf, versionName } from "./view.ts";
+import { allVersions, buildStatus, modelSummary, poundsOf, statusScope, valuesOf, versionName } from "./view.ts";
 
 /**
  * The public pages of the static-first build (ADR-0015, spike PR 8), laid out as the approved v29 mock: a drawing
@@ -936,6 +936,9 @@ export function BagPage(props: {
                         >
                           <span class="version-alias"> Sold as {build.name}</span>
                         </Show>
+                        <Show when={buildStatus(build)}>
+                          {(status) => <span class="version-alias"> {status()}</span>}
+                        </Show>
                       </th>
                       <td class="num">
                         <Weight g={build.weightGrams} imperial={formatPounds(build.imperialWeight)} />
@@ -950,11 +953,7 @@ export function BagPage(props: {
                         <PerLitre v={build.gramsPerLitre} />
                       </td>
                       <td class="num">
-                        {build.listPrice
-                          ? formatPrice(build.listPrice)
-                          : build.discontinued && !s.current.includes(build)
-                            ? "Discontinued"
-                            : "–"}
+                        {build.listPrice ? formatPrice(build.listPrice) : "–"}
                         <Unverified when={build.listPrice !== null && build.priceSource === null} />
                       </td>
                     </tr>

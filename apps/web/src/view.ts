@@ -18,6 +18,8 @@ export const allVersions = (model: PublicModel & { catalogueBuilds?: PublicModel
 export const statusText = (limited: boolean | undefined, discontinued: boolean): string =>
   [limited && "Limited edition", discontinued && "Discontinued"].filter(Boolean).join(" · ");
 
+export const buildStatus = (build: PublicBuild) => statusText(build.limited, build.discontinued !== undefined);
+
 /**
  * What goes before a status shown for `builds` alone, as on a fabric's list: their names, unless `has` is true of every
  * version of the bag. Without them the status would read as the whole bag's.
@@ -35,12 +37,16 @@ function byVersion(a: PublicBuild, b: PublicBuild): number {
   );
 }
 
-/** By weight, after the version the bag opens on: its lightest with a photo, or its lightest when none has one. */
+/**
+ * The version the bag opens on, whatever its status: its lightest with a photo, or its lightest when none has one. Then
+ * those on sale by weight, then the discontinued ones, so a filter that leaves both opens the card on one on sale.
+ */
 function orderedVersions(model: PublicModel): PublicBuild[] {
   const versions = [...model.builds].sort(byVersion);
   const pictured = new Set(model.photos?.flatMap((photo) => photo.versions.map(({ slug }) => slug)));
-  const opening = versions.find(({ slug }) => pictured.has(slug));
-  return opening ? [opening, ...versions.filter((version) => version !== opening)] : versions;
+  const opening = versions.find(({ slug }) => pictured.has(slug)) ?? versions[0];
+  const rank = (b: PublicBuild) => (b === opening ? 0 : b.discontinued ? 2 : 1);
+  return versions.sort((a, b) => rank(a) - rank(b));
 }
 
 function groupFigures<T>(versions: readonly PublicBuild[], read: (build: PublicBuild) => T): BagEndpoint<T>[] {
@@ -157,7 +163,10 @@ interface RankedBag {
   poundsAtLow?: readonly number[];
 }
 
-/** A bag shares its position with other bags whose lightest versions match its own. */
+/**
+ * A bag shares its position with other bags whose lightest versions match its own. `listed` counts the bags beside them
+ * that have no rank too: a bag is "the only" one only in a list of one.
+ */
 export function rankBags(bags: readonly RankedBag[], noun = "bag", listed = bags.length): Map<string, BagRank> {
   if (!bags.every(({ low, high }) => Number.isFinite(low) && Number.isFinite(high))) {
     throw new Error("a bag’s weight range needs finite figures");
@@ -179,7 +188,7 @@ export function rankBags(bags: readonly RankedBag[], noun = "bag", listed = bags
       const phrase = joint ? `Joint ${order}` : order.charAt(0).toUpperCase() + order.slice(1);
       ranks.set(bag.slug, {
         position,
-        of: listed,
+        of: bags.length,
         weightGrams: bag.low,
         line: `${listed === 1 ? "The only" : phrase} ${noun} listed`,
         ...(joint && pounds.size > 1 ? { decidingGrams: bag.low } : {}),

@@ -82,9 +82,9 @@ export function applyUnits(doc: Document, choice: UnitsChoice): void {
 }
 
 /**
- * Says a card's chosen version in its status line under the build switch, when the switch changes the weight and list
- * price around it: "<version> weighs <weight>. List price <price>." (with " unverified" when `.unv` sits beside a
- * figure, and the price sentence omitted when none is available), in the units shown.
+ * Says a card's chosen version in its status line under the build switch, when the switch changes the weight, label and
+ * list price around it: "<version> weighs <weight>. <label>. List price <price>." (with " unverified" when `.unv` sits
+ * beside a figure, and the label or price sentence omitted when there is none), in the units shown.
  */
 export function sayBuild(input: HTMLInputElement): void {
   const card = input.closest(".card");
@@ -97,8 +97,13 @@ export function sayBuild(input: HTMLInputElement): void {
   };
   const name = input.closest("label")?.textContent?.trim() ?? "";
   const weight = fig(`.bp[data-bp="${input.value}"] [data-g]`);
+  const label = card.querySelector(`.buy[data-bp="${input.value}"] [data-status]`)?.textContent;
   const price = fig(`.buy[data-bp="${input.value}"] .price`);
-  status.textContent = [name && (weight ? `${name} weighs ${weight}.` : `${name}.`), price && `List price ${price}.`]
+  status.textContent = [
+    name && (weight ? `${name} weighs ${weight}.` : `${name}.`),
+    label && `${label}.`,
+    price && `List price ${price}.`,
+  ]
     .filter(Boolean)
     .join(" ");
 }

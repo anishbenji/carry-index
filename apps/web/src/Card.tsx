@@ -55,7 +55,7 @@ import {
   formatWeightDifference,
 } from "./scripts/units.ts";
 import type { BagRank, Range } from "./view.ts";
-import { allVersions, modelSummary, statusScope, statusText, versionName } from "./view.ts";
+import { allVersions, buildStatus, modelSummary, statusScope, valuesOf, versionName } from "./view.ts";
 
 /**
  * One card per model, on the listing and on the bag's own page (v29's card anatomy, items 1 to 7): the header with the
@@ -1320,8 +1320,6 @@ function ListingDrawingPanel(props: {
   );
 }
 
-const buildStatus = (build: PublicBuild) => statusText(build.limited, build.discontinued !== undefined);
-
 /** The card's top row: the heading, then each version's price and shop link. */
 function CardHead(props: { model: PublicModel; bag?: boolean }) {
   const model = props.model;
@@ -1338,7 +1336,7 @@ function CardHead(props: { model: PublicModel; bag?: boolean }) {
             <div class="buy" data-bp={pane(multi, i())}>
               <Show when={buildStatus(build)}>
                 {(status) => (
-                  <span>
+                  <span data-status>
                     {multi ? "" : statusScope(model, [build], (b) => buildStatus(b) === status())}
                     {status()}
                   </span>
@@ -1466,9 +1464,7 @@ function CardContents(props: CardProps & { pxPerMm?: number }) {
       const count = (counts[i] ?? 0) - limit;
       return count > 0 ? [{ ...link, count }] : [];
     });
-  // Each version's figure sits beside the range of all of them, a discontinued one's included.
-  const rates = builds.map((build) => build.gramsPerLitre);
-  const perLitre = [Math.min(...rates), Math.max(...rates)] as const;
+  const perLitre = valuesOf(summary.gramsPerLitre);
   const name = model.name;
   const subjectOf = (build: PublicBuild) => (multi ? `${name} (${versionName(build)})` : name);
   return (
@@ -1635,7 +1631,9 @@ function CardContents(props: CardProps & { pxPerMm?: number }) {
                       build={build}
                       subject={subjectOf(build)}
                       bag={bag}
-                      perLitre={bag && perLitre[0] !== perLitre[1] ? perLitre : undefined}
+                      perLitre={
+                        bag && summary.current.includes(build) && perLitre[0] !== perLitre[1] ? perLitre : undefined
+                      }
                     />
                     <Show when={rows.length > 0}>
                       <Checklist rows={rows} subject={subjectOf(build)} bag={bag} />

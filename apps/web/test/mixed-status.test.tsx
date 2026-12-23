@@ -1,6 +1,7 @@
-import type { PublicBuild, PublicModel } from "@cj/schema";
+import type { PublicBuild, PublicModel, WeightChart } from "@cj/schema";
 import { render } from "@solidjs/web";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { weightAssets } from "../build/weight-chart.ts";
 import { BackpacksPage } from "../src/BackpacksPage.tsx";
 import { BagsPage } from "../src/BagsPage.tsx";
 import { chartLayout } from "../src/chart.ts";
@@ -9,6 +10,8 @@ import { landingLineup } from "../src/landing.ts";
 import { cardKeys, figuresText } from "../src/listing-view.ts";
 import { BagPage } from "../src/pages.tsx";
 import { updateComparisonMarks } from "../src/scripts/comparison-marks-dom.ts";
+import { sayBuild } from "../src/scripts/controls-dom.ts";
+import { initDirectory } from "../src/scripts/directory-dom.ts";
 import { bagValue, directoryValue } from "../src/scripts/version-selection.ts";
 import { listingRanks, listingStats, modelSummary, modelsByLightest, versionName } from "../src/view.ts";
 import { CATALOGUE } from "./fixtures.ts";
@@ -71,12 +74,19 @@ function show(page: () => ReturnType<typeof BagsPage>): HTMLElement {
   return document.body;
 }
 const text = (el: Element | null | undefined) => (el?.textContent ?? "").replace(/\s+/g, " ").trim();
+/** Each row of a bag page's Versions table: its name cell, then its price. */
+const versionRows = (body: HTMLElement) =>
+  [...body.querySelectorAll(".builds-sec tbody tr")].map((row) =>
+    [row.firstElementChild, row.lastElementChild]
+      .map((cell) => text(cell).replace(/ Sold as Synthetic \S+/, ""))
+      .join(" | "),
+  );
 
 describe("a bag with versions on sale and one that is discontinued", () => {
-  it("orders and opens by the same rules whatever a version's status", () => {
+  it("opens by the same rules whatever a version's status, then puts the versions on sale first", () => {
     const photo = { ...PHOTO, versions: [{ slug: "heavy", name: "heavy" }] };
     expect(slugs(modelSummary(mixed).versions)).toEqual(["former", "light", "heavy"]);
-    expect(slugs(modelSummary({ ...mixed, photos: [photo] }).versions)).toEqual(["heavy", "former", "light"]);
+    expect(slugs(modelSummary({ ...mixed, photos: [photo] }).versions)).toEqual(["heavy", "light", "former"]);
   });
 
   it("takes its ranges, prices and rank from the versions on sale, and counts every version", () => {
@@ -195,31 +205,68 @@ describe("a bag with versions on sale and one that is discontinued", () => {
     expect(offers).toHaveLength(3);
     expect(offers.slice(1).join()).not.toMatch(/Discontinued|Last seen/);
     expect(offers[0]).toMatch(/^Limited edition · Discontinued ?Last seen for sale 24 Sep 2023/);
-    expect([...body.querySelectorAll(".builds-sec tbody tr td:last-child")].map(text)).toEqual([
-      "Discontinued",
-      "$200",
-      "$250",
-    ]);
+    expect(versionRows(body)).toEqual(["former Limited edition · Discontinued | –", "light | $200", "heavy | $250"]);
     const panes = [...body.querySelectorAll(".card-info > .bp")].map(text);
     expect(rank).toBeDefined();
     expect(panes.map((pane) => pane.includes(rank?.line ?? "?"))).toEqual([false, true, false]);
   });
 
-  it("gives the range of every version beside a version's grams per litre", () => {
-    const body = show(() => <BagPage model={mixed} drawing={undefined} references={CATALOGUE.references} />);
-    expect(text(body.querySelector(".card-info > .bp"))).toMatch(/23\.3.*30.* across its versions/);
+  it("gives the range of the versions on sale beside each one's grams per litre, and a discontinued one's alone", () => {
+    const denser = version("denser", 900, 20, FORMER);
+    const rates = (model: PublicModel) => {
+      const body = show(() => <BagPage model={model} drawing={undefined} references={CATALOGUE.references} />);
+      const found = [...body.querySelectorAll(".card-info > .bp")].map(
+        (pane) => text(pane).match(/[\d.]+ g\/L(?:.*?across its versions)?/)?.[0],
+      );
+      dispose?.();
+      document.body.replaceChildren();
+      // Its own figure, then the range's ends; the imperial range follows.
+      return found.map((rate) => rate?.match(/\d+\.\d/g)?.slice(0, 3));
+    };
+    expect(rates(bag([light, heavy, denser]))).toEqual([["23.3", "23.3", "30.0"], ["30.0", "23.3", "30.0"], ["45.0"]]);
+    expect(rates(bag([former, version("former-2", 950, 20, FORMER)]))).toEqual([
+      ["30.0", "30.0", "47.5"],
+      ["47.5", "30.0", "47.5"],
+    ]);
+  });
+
+  it("tells screen readers a version's status when a card switches to it", () => {
+    const body = show(() => <BackpacksPage models={[mixed]} drawings={{}} references={CATALOGUE.references} />);
+    const said = (value: string) => {
+      sayBuild(body.querySelector(`.bsw input[value="${value}"]`) as HTMLInputElement);
+      return text(body.querySelector("[data-bsw-status]"));
+    };
+    expect(said("1")).toBe("former weighs 600 g. Limited edition · Discontinued.");
+    expect(said("2")).toBe("light weighs 700 g. List price $200.");
+  });
+
+  it("has its largest chart mark on the lightest version on sale, and keeps every version's mark", async () => {
+    const largest = async (model: PublicModel) => {
+      const { files } = await weightAssets([model]);
+      const json = [...files].find(([file]) => file.endsWith(".json"))?.[1] ?? "";
+      const [grams] = (JSON.parse(json) as WeightChart).models.map(([, , , , points]) =>
+        points.map((point) => point[1]),
+      );
+      const { dots } = chartLayout([model]);
+      return [grams, dots.toSorted((a, b) => b.r - a.r)[0]?.v, dots.length];
+    };
+    expect(await largest(mixed)).toEqual([[700, 900, 600], "light", 3]);
+    expect(await largest(retired)).toEqual([[600, 950], "former", 2]);
   });
 });
 
 describe("a bag whose versions are all discontinued", () => {
-  it("keeps its ranges, its one status and a dash in the Versions table", () => {
+  it("keeps its ranges, its one status in the directory and each version's in the Versions table", () => {
     expect(cardKeys(retired)).toMatchObject({ weight: [600, 950], capacity: [20, 20], price: null });
     const directory = show(() => <BagsPage models={[retired]} />);
     expect(directory.innerHTML.match(/Discontinued/g)).toHaveLength(1);
     dispose?.();
     document.body.replaceChildren();
     const page = show(() => <BagPage model={retired} drawing={undefined} references={CATALOGUE.references} />);
-    expect([...page.querySelectorAll(".builds-sec tbody tr td:last-child")].map(text)).toEqual(["–", "–"]);
+    expect(versionRows(page)).toEqual([
+      "former Limited edition · Discontinued | –",
+      "former-2 Limited edition · Discontinued | –",
+    ]);
   });
 });
 
@@ -267,14 +314,22 @@ describe("marks, ranks and the word lightest", () => {
 
   it("ranks only the bags on sale, and numbers them without a gap", () => {
     const models = [gone("a", 400), one("b", 500), gone("c", 600), one("d", 700), gone("e", 800), one("f", 900)];
-    const lines = [...listingRanks(models)].map(([slug, { line }]) => `${slug} ${line}`);
+    const lines = [...listingRanks(models)].map(
+      ([slug, { line, position, of }]) => `${slug} ${line} ${position}/${of}`,
+    );
     expect(lines).toEqual([
-      "b Lightest backpack listed",
-      "d 2nd lightest backpack listed",
-      "f Heaviest backpack listed",
+      "b Lightest backpack listed 1/3",
+      "d 2nd lightest backpack listed 2/3",
+      "f Heaviest backpack listed 3/3",
     ]);
     expect(listingRanks([gone("a", 500), one("b", 500)]).get("b")?.line).toBe("Lightest backpack listed");
     expect(listingRanks([gone("a", 400), gone("b", 500)]).size).toBe(0);
+  });
+
+  it("says the lightest backpacks only of a home line-up that is all on sale", () => {
+    const heading = (model: PublicModel) => landingLineup([model, one("b", 500)], () => true).heading;
+    expect(heading(one("a", 400))).toBe("The lightest backpacks by size, one per maker");
+    expect(heading(gone("a", 400))).toBe("Light backpacks by size, one per maker");
   });
 
   it("keeps a discontinued bag in the lists, filters, counts, chart and home line-up it would be in on sale", () => {
@@ -303,5 +358,106 @@ describe("marks, ranks and the word lightest", () => {
     expect(body.querySelectorAll("#bag-a, #table .table-scroll tbody tr[data-model='a']")).toHaveLength(2);
     expect(body.querySelector("#bag-a .gl-rank")).toBeNull();
     expect(text(body.querySelector("#bag-a .buy"))).toMatch(/Discontinued/);
+  });
+});
+
+describe("a browser filter that matches versions on sale and discontinued ones", () => {
+  afterEach(() => history.replaceState(null, "", "/"));
+
+  const canvas = { fabric: "canvas" as const, shellFabrics: [{ style: "Waxed canvas", family: "Waxed canvas" }] };
+  const pack = (slug: string, builds: PublicBuild[]) =>
+    bag(builds, { slug, name: slug, brand: slug, category: "backpack" });
+  /** Its lightest version, the one it opens on, is discontinued. */
+  const opensFormer = pack("a", [former, light, heavy]);
+  /** Its discontinued version is neither the first nor the last by weight. */
+  const between = pack("b", [
+    version("first", 500, 20, usd(100)),
+    version("gone", 560, 20, FORMER),
+    version("waxed", 800, 20, { ...usd(300), ...canvas }),
+  ]);
+  const rival = (weightGrams: number, more: Partial<PublicBuild>) =>
+    pack("rival", [version("rival", weightGrams, 25, more)]);
+  const filtered = (page: () => ReturnType<typeof BagsPage>, query: string) => {
+    history.replaceState(null, "", `/${query}`);
+    const body = show(page);
+    initDirectory(document);
+    body.querySelector<HTMLButtonElement>("[data-facets-apply]")?.click();
+    return body;
+  };
+  /** The table's script mounts once a document, so each test takes its own copy. */
+  const comparison = async (body: HTMLElement, slug: string) => {
+    vi.resetModules();
+    (await import("../src/scripts/listing-dom.ts")).initListing(document);
+    return body.querySelector<HTMLElement>(`#table tr[data-model="${slug}"]`);
+  };
+  const order = (body: HTMLElement, rows: string) =>
+    [...body.querySelectorAll<HTMLElement>(`${rows}[data-model]:not([hidden])`)].map((el) => el.dataset.model);
+
+  // Each rival's figure lies between the discontinued version's and that of the version on sale that matches.
+  it.each([
+    ["every version, lightest first", opensFormer, rival(650, usd(220)), "volume=20-34&sort=weight-asc", 700],
+    ["every version, by price", opensFormer, rival(650, usd(220)), "volume=20-34&sort=price-asc", 700],
+    ["every version, by volume", opensFormer, rival(650, usd(220)), "volume=20-34&sort=capacity-asc", 700],
+    [
+      "two of three fabrics, lightest first",
+      between,
+      rival(600, { ...usd(320), ...canvas }),
+      "fabric=x-pac,canvas&sort=weight-asc",
+      800,
+    ],
+    [
+      "two of three fabrics, by price",
+      between,
+      rival(600, { ...usd(320), ...canvas }),
+      "fabric=x-pac,canvas&sort=price-asc",
+      800,
+    ],
+  ])("uses the one on sale: %s", async (_, model, other, query, grams) => {
+    const models = [model, other];
+    const expected = query.endsWith("price-asc") ? [model.slug, "rival"] : ["rival", model.slug];
+    const list = filtered(
+      () => <BackpacksPage models={models} drawings={{}} references={CATALOGUE.references} />,
+      `?${query}`,
+    );
+    expect(order(list, ".card")).toEqual(expected);
+
+    const row = await comparison(list, model.slug);
+    expect(text(row)).toContain("1 of 3 versions");
+    expect(text(row)).not.toContain("Discontinued");
+    expect(JSON.parse(row?.dataset.c ?? "[]")[0]).toEqual([[grams]]);
+    // The heavier of two bags on sale, so the mark is its own.
+    expect(text(row?.children[3])).toContain("weakest");
+    dispose?.();
+    dispose = undefined;
+    document.body.replaceChildren();
+
+    expect(
+      order(
+        filtered(() => <BagsPage models={models} />, `?${query}`),
+        ".dir li",
+      ),
+    ).toEqual(expected);
+  });
+
+  it("opens a card on the version on sale when the one it was on no longer matches", () => {
+    const models = [between, rival(600, canvas)];
+    const body = filtered(
+      () => <BackpacksPage models={models} drawings={{}} references={CATALOGUE.references} />,
+      "?fabric=x-pac,canvas",
+    );
+    expect(text(body.querySelector("#bag-b .bsw input:checked")?.closest("label"))).toBe("waxed");
+  });
+
+  it("uses the discontinued one, labelled and without a mark, when no other matches", async () => {
+    const models = [between, rival(600, FORMER)];
+    const body = filtered(
+      () => <BackpacksPage models={models} drawings={{}} references={CATALOGUE.references} />,
+      "?fabric=x-pac&sort=weight-asc",
+    );
+    expect(order(body, ".card")).toEqual(["b", "rival"]);
+    const row = await comparison(body, "b");
+    expect(text(row)).toContain("560 g");
+    expect(text(row)).toContain("gone · Discontinued");
+    expect(text(row)).not.toMatch(/best|weakest/);
   });
 });

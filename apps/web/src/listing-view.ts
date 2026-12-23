@@ -324,7 +324,7 @@ export function singleCurrency(models: readonly PublicModel[]): string | null {
 /** Both sort surfaces read the same range ends and text keys. */
 export function cardKeys(model: PublicModel, mixed = false) {
   const summary = modelSummary(model);
-  const prices = summary.versions.flatMap((b) => sortPrice(b.listPrice, mixed) ?? []);
+  const prices = summary.current.flatMap((b) => sortPrice(b.listPrice, mixed) ?? []);
   return {
     weight: valuesOf(summary.weight),
     capacity: valuesOf(summary.capacity),
