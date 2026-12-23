@@ -59,7 +59,7 @@ variants:
   fabric:
     shell: [deadstock-nylon]
     shell_as_written: Deadstock nylon + polyester
-    lining: Recycled polyester
+    lining: Polyester
   volume_l: 28
   weight_g: 1020
   dims_cm:
@@ -116,7 +116,7 @@ variants:
     basis: page
     method: UK maker page for this version, specs and Factory Information
     fields: [weight_g, fabric.shell, fabric.lining]
-    note: 'It says "We used recycled nylon for the shell and recycled polyester for the liner", so the shell is listed as nylon only. The US "Deadstock nylon + polyester", the UK "100% deadstock nylon & polyester" and the Japanese "ナイロン、ポリエステル" are lines for the whole bag. Cotopaxi''s EU page (https://eu.cotopaxi.com/en/products/rucksack-allpa-28l-travel-pack-del-dia, read 23 Dec 2026) lists 1000D polyester and 840D ballistic nylon for a 49 x 28 x 23 cm, 1190 g bag, the older version, and is not used.'
+    note: 'It says "We used recycled nylon for the shell and recycled polyester for the liner", so the shell is listed as nylon and the lining as polyester. "Recycled" is left out because the maker calls the same cloth deadstock. The US "Deadstock nylon + polyester", the UK "100% deadstock nylon & polyester" and the Japanese "ナイロン、ポリエステル" are lines for the whole bag. Cotopaxi''s EU page (https://eu.cotopaxi.com/en/products/rucksack-allpa-28l-travel-pack-del-dia, read 23 Dec 2026) lists 1000D polyester and 840D ballistic nylon without naming the layer, 49 x 28 x 23 cm and 1190 g. These differ from the figures published here, and the page is not used.'
   - date: '2026-12-23'
     source: cotopaxi-jp-allpa-28l-travel-pack-del-dia
     basis: page

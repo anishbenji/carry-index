@@ -59,7 +59,7 @@ variants:
   fabric:
     shell: [deadstock-nylon]
     shell_as_written: Deadstock nylon + polyester
-    lining: Recycled polyester
+    lining: Polyester
   volume_l: 35
   weight_g: 1100
   dims_cm:
@@ -117,7 +117,7 @@ variants:
     basis: page
     method: UK maker page for this version, Factory Information
     fields: [fabric.shell, fabric.lining]
-    note: 'It says "We used recycled nylon for the shell and recycled polyester for the liner", so the shell is listed as nylon only. The US "Deadstock nylon + polyester" and the Japanese "ナイロン、ポリエステル" are lines for the whole bag. Two EU pages, both read 23 Dec 2026, disagree and are not used: https://eu.cotopaxi.com/en/products/allpa-35l-travel-pack-del-dia gives a 100% recycled polyester outer with 1000D polyester and 840D ballistic nylon, the older version; https://eu.cotopaxi.com/en/products/rucksack-allpa-35l-travel-pack-dark-del-dia-1 prints the standard version''s 840D shells and 1.33 kg for the Dark colour.'
+    note: 'It says "We used recycled nylon for the shell and recycled polyester for the liner", so the shell is listed as nylon and the lining as polyester. "Recycled" is left out because the maker calls the same cloth deadstock. The US "Deadstock nylon + polyester" and the Japanese "ナイロン、ポリエステル" are lines for the whole bag. Two EU pages, both read 23 Dec 2026, differ from the figures published here and are not used: https://eu.cotopaxi.com/en/products/allpa-35l-travel-pack-del-dia gives an outer material of 100% recycled polyester, TPU-coated 1000D polyester with 840D ballistic nylon panelling, and 1587 g; https://eu.cotopaxi.com/en/products/rucksack-allpa-35l-travel-pack-dark-del-dia-1 gives two 840D nylon outer materials and 1.33 kg for the Dark colour.'
   - date: '2026-12-23'
     source: cotopaxi-jp-allpa-35l-travel-pack-del-dia
     basis: page
