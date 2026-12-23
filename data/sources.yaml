@@ -3924,3 +3924,39 @@ extremtextil-72681:
   publisher: Extremtextil
   archived: null
   last_ok: '2026-12-22'
+cotopaxi-allpa-28l-travel-pack-del-dia:
+  url: https://www.cotopaxi.com/products/allpa-28l-travel-pack-del-dia
+  kind: maker-page
+  publisher: Cotopaxi
+  archived: null
+  last_ok: '2026-12-23'
+cotopaxi-allpa-28l-travel-pack-del-dia-dark:
+  url: https://www.cotopaxi.com/products/allpa-28l-travel-pack-del-dia-dark
+  kind: maker-page
+  publisher: Cotopaxi
+  archived: null
+  last_ok: '2026-12-23'
+cotopaxi-jp-allpa-28l-travel-pack-del-dia:
+  url: https://cotopaxi.jp/products/allpa-28l-travel-pack-del-dia
+  kind: maker-page
+  publisher: Cotopaxi
+  archived: null
+  last_ok: '2026-12-23'
+cotopaxi-jp-allpa-28l-travel-pack-del-dia-dark:
+  url: https://cotopaxi.jp/products/allpa-28l-travel-pack-del-dia-dark
+  kind: maker-page
+  publisher: Cotopaxi
+  archived: null
+  last_ok: '2026-12-23'
+cotopaxi-warranty:
+  url: https://help.cotopaxi.com/our-warranty-policy-SkhapT9Nn
+  kind: maker-page
+  publisher: Cotopaxi
+  archived: null
+  last_ok: '2026-12-23'
+pack-hacker-cotopaxi-allpa-28l-travel-pack:
+  url: https://www.packhacker.com/travel-gear/cotopaxi/allpa-28l-travel-pack/
+  kind: review
+  publisher: Pack Hacker
+  archived: null
+  last_ok: '2026-12-23'

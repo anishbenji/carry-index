@@ -85,6 +85,7 @@ export const DRAWINGS: Readonly<Record<string, string>> = {
   "db-weigh-lighter-backpack-25l": "db-weigh-lighter-backpack-25l",
   "db-weigh-lighter-sling-10l": "db-weigh-lighter-sling-10l",
   "dsptch-unit-shoulder-bag": "dsptch-unit-shoulder-bag",
+  "cotopaxi-allpa-28l-travel-pack": "cotopaxi-allpa-28l-travel-pack",
 };
 
 /** Required unless BODY_CENTRES explicitly declares side: null. */
@@ -527,6 +528,11 @@ export const BODY_BOXES: Readonly<Record<string, Partial<Record<View, BodyBox>>>
     front: [652.5, 2454.5, [0, 0, 2906, 2500]],
     back: [1131.5, 2468, [0, 0, 1994, 2500]],
   },
+  "cotopaxi-allpa-28l-travel-pack": {
+    front: [332.5, 2281.5, [0, 0, 1388, 2500]],
+    back: [184, 2147.5, [0, 0, 1601, 2500]],
+    side: [249, 2201.5, [0, 0, 1980, 2500]],
+  },
 };
 
 /** Where a view's width or depth line is centred: `[centre, width]`, the body's middle and the viewBox's width it was
@@ -622,6 +628,7 @@ export const BODY_CENTRES: Readonly<
   "db-weigh-lighter-backpack-25l": { front: [650.5, 1290], side: [515.5, 1121], back: [783, 1580] },
   "db-weigh-lighter-sling-10l": { front: [2017.5, 3851], side: [822, 1736], back: [2062.5, 4199] },
   "dsptch-unit-shoulder-bag": { front: [1479.5, 2906], side: null, back: [982.5, 1994] },
+  "cotopaxi-allpa-28l-travel-pack": { front: [733, 1388], side: [545.5, 1980], back: [812, 1601] },
 };
 
 /**

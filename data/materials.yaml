@@ -1470,3 +1470,35 @@ cordura-500d-nylon:
       basis: page
       method: Public bag maker page
       fields: [name_as_written]
+deadstock-nylon:
+  name: Deadstock nylon
+  maker: Mill not stated
+  family: nylon
+  fibre: nylon
+  uhmwpe_role: none
+  uhmwpe_content:
+    published: false
+  in_uhmwpe_section:
+    decision: not-applicable
+  checks:
+  - date: '2026-12-23'
+    source: cotopaxi-allpa-28l-travel-pack-del-dia
+    basis: page
+    method: Maker's materials list; no denier or coating given
+    fields: [name, uhmwpe_role]
+deadstock-polyester:
+  name: Deadstock polyester
+  maker: Mill not stated
+  family: polyester
+  fibre: polyester
+  uhmwpe_role: none
+  uhmwpe_content:
+    published: false
+  in_uhmwpe_section:
+    decision: not-applicable
+  checks:
+  - date: '2026-12-23'
+    source: cotopaxi-allpa-28l-travel-pack-del-dia
+    basis: page
+    method: Maker's materials list; no denier or coating given
+    fields: [name, uhmwpe_role]
