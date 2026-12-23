@@ -75,6 +75,10 @@ export function approvedViews(slug: string): string[] {
   );
 }
 
+/** Which of the front, side, back and ¾ a bag's record approves, by their sketch files' names. */
+export const recordedViews = (slug: string): string[] =>
+  approvedViews(slug).map((file) => /-sketch-(\w+)\.svg$/.exec(file)?.[1] ?? file);
+
 export function exportedDrawingSets() {
   const models = exportedModels();
   if (cachedSets === undefined) cachedSets = loadDrawings(REPO, [...models]).sets;

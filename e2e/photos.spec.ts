@@ -4,7 +4,7 @@ import { expect, test } from "@playwright/test";
 import { bagLayout } from "../apps/web/src/drawing-scale.ts";
 import { BODY_BOXES, BODY_CENTRES, DRAWINGS } from "../apps/web/src/drawings.ts";
 import { curlyQuotes } from "../apps/web/src/markdown.ts";
-import { approvedViews, exportedDrawingSets, exportedModels } from "./drawing-catalogue.ts";
+import { approvedViews, exportedDrawingSets, exportedModels, recordedViews } from "./drawing-catalogue.ts";
 import { drawingPaint, paintedPixel } from "./drawing-paint.ts";
 import { PHOTO_PAGE, syntheticGallery } from "./photos-fixture.ts";
 import { gotoReady, oneColumn, watch } from "./ready.ts";
@@ -266,23 +266,25 @@ for (const { widths, third } of LABEL_WIDTHS.flatMap((widths) => THIRDS.map((thi
       if (!body) throw Error(`${slug}: no body box`);
       const model = models.find((model) => model.slug === slug);
       if (!model) throw Error(`${slug}: no catalogue record`);
-      const scaled = approvedViews(slug).length;
+      const recorded = recordedViews(slug);
+      const scaled = recorded.length;
       const unscaled = model.drawings.length - scaled;
       const { wide } = bagLayout(exportedDrawingSets()[slug], true);
-      const second = wide ? 1 : 2;
+      // A wide bag's back stands beside its side, so its second pair is the ¾ alone (D395), as for a bag without a back.
+      const second = recorded.filter((view) => view === "iso" || (view === "back" && !wide)).length;
       for (const width of widths) {
         await openAtWidth(page, `/bags/${slug}`, width);
         const draw = page.locator("div.card .draw");
-        // A wide bag's back stands beside its side, and its second pair is the ¾ alone (D395).
-        const first = oneColumn(page) ? scaled - second : scaled;
+        const switched = oneColumn(page) && second > 0;
+        const first = switched ? scaled - second : scaled;
         const context = `${slug} ${width}`;
         const scales: number[] = [];
         const heights: number[] = [];
         const rulers: number[] = [];
         const captions: number[] = [];
-        for (const checked of oneColumn(page) ? [false, true] : [false]) {
-          if (oneColumn(page))
-            await page.getByRole("checkbox", { name: wide ? /^¾ view/ : /Back & ¾ views/ }).setChecked(checked);
+        for (const checked of switched ? [false, true] : [false]) {
+          if (switched)
+            await page.getByRole("checkbox", { name: second === 1 ? /^¾ view/ : /Back & ¾ views/ }).setChecked(checked);
           const images = draw.locator(".dviews img:visible");
           await expect(page.locator("div.card :is(.draw,.unscaled-panel) img:visible"), context).toHaveCount(
             (checked ? second : first) + unscaled,
@@ -307,6 +309,14 @@ for (const { widths, third } of LABEL_WIDTHS.flatMap((widths) => THIRDS.map((thi
           );
         }
         if (wide && oneColumn(page)) await page.getByRole("checkbox", { name: /^¾ view/ }).setChecked(false);
+        if (switched) {
+          expect(heights[1], context).toBe(heights[0]);
+          expect(captions[1], context).toBe(captions[0]);
+        }
+        expect(scales, context).toHaveLength(scaled);
+        const measured = recorded.includes("iso") ? scales.slice(0, -1) : scales;
+        expect(Math.max(...measured) / Math.min(...measured) - 1, context).toBeLessThan(0.015);
+        if (!recorded.includes("back")) continue;
         const back = draw.locator(wide ? ".v-fs > .vw:has(.dh) ~ .vw:has(.dh)" : ".v-bi");
         expect(await back.locator(".dim:visible").count(), context).toBe(2);
         expect(rulers.length, context).toBeGreaterThanOrEqual(2);
@@ -341,13 +351,6 @@ for (const { widths, third } of LABEL_WIDTHS.flatMap((widths) => THIRDS.map((thi
         }, body[1] / body[2][3]);
         expect(result.overlaps, context).toEqual([]);
         expect(Math.abs(result.end), context).toBeLessThanOrEqual(1);
-        if (oneColumn(page)) {
-          expect(heights[1], context).toBe(heights[0]);
-          expect(captions[1], context).toBe(captions[0]);
-        }
-        expect(scales, context).toHaveLength(noSide ? 3 : 4);
-        const measured = scales.slice(0, -1);
-        expect(Math.max(...measured) / Math.min(...measured) - 1, context).toBeLessThan(0.015);
         if (!wide) {
           // The two-row ¾ stands as tall as the back to its width line, or as its share of the row allows.
           expect(Math.abs(result.iso - result.target), context).toBeLessThanOrEqual(2);

@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
-import { cardPages, gotoReady, listCount, watch } from "./ready.ts";
+import { cardPages, comparisonOf, gotoReady, listCount, watch } from "./ready.ts";
 
 /** Each fabric's page, written out: its address, the filter link it answers for, and its heading. */
 const PAGES = [
@@ -74,6 +74,13 @@ for (const [path, , title] of PAGES)
     if (path === "/backpacks/x-pac") {
       await page.locator("#table").scrollIntoViewIfNeeded();
       const lines = await xPacLines(page);
+      const comparison = await comparisonOf(page.request, path);
+      if (comparison !== path) {
+        const table = await page.context().newPage();
+        await gotoReady(table, comparison);
+        lines.push(...(await xPacLines(table)));
+        await table.close();
+      }
       expect(lines.length).toBeGreaterThan(4);
       expect(new Set(lines)).toEqual(new Set([1]));
     }
@@ -137,7 +144,9 @@ test("a shared sort opens on the nylon list's second page, and a bag link opens 
   expect(lightest).toHaveLength(Math.min(count - 20, 20));
 
   await page.goto(`${path}/page/2?sort=weight-desc`);
-  await expect.poll(async () => (await shown(page))[0]).not.toEqual(lightest[0]);
+  // The middle bag of 41 opens page 2 whichever way the list is sorted.
+  const at = count === 41 ? 1 : 0;
+  await expect.poll(async () => (await shown(page))[at]).not.toEqual(lightest[at]);
   await expect(page).toHaveURL(`${path}/page/2?sort=weight-desc`);
   const heaviest = await shown(page);
   expect(heaviest).toHaveLength(lightest.length);

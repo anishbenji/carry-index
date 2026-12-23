@@ -4,7 +4,7 @@ import { expect, test } from "@playwright/test";
 import { combinedListings } from "../apps/web/src/directory.ts";
 import { CARDS_IN_HTML, FABRIC_PAGES, listPath } from "../apps/web/src/routes.ts";
 import { exportedModels } from "./drawing-catalogue.ts";
-import { watch } from "./ready.ts";
+import { cardPages, watch } from "./ready.ts";
 
 // The published lists, as the real site builds them: past CARDS_IN_HTML bags each numbered page holds that many full
 // cards and links the others, and the comparison has a page of its own (ADR-0056, ADR-0060). `e2e/evidence/` checks the
@@ -311,15 +311,22 @@ test.describe("a reader below the list stays there", () => {
 });
 
 test("the scale note follows the drawings on numbered pages", async ({ page }) => {
-  await page.goto("/backpacks/page/2");
+  // The LEVO alone is drawn to a scale of its own, so only the page it is on leaves the note out.
+  const levo = "bag-fyro-levo-36l";
+  const pages = await cardPages(page.request, "/backpacks");
+  const html = await Promise.all(pages.map(async (path) => (await page.request.get(path)).text()));
+  const own = html.findIndex((text) => text.includes(`<li class="card" id="${levo}"`)) + 1;
+  expect(own).toBeGreaterThan(0);
+  const other = own === 1 ? 2 : 1;
+  await page.goto(pages[other - 1] ?? "");
   const note = page.getByText("The front and side drawings share one height scale", { exact: false });
   await expect(note).toBeVisible();
-  await pageLink(page, 1).click();
-  await expect(page.locator("#bag-fyro-levo-36l.card")).toBeVisible();
+  await pageLink(page, own).click();
+  await expect(page.locator(`#${levo}.card`)).toBeVisible();
   await expect(note).toBeHidden();
   await page.reload();
   await expect(note).toBeHidden();
-  await pageLink(page, 2).click();
+  await pageLink(page, other).click();
   await expect(note).toBeVisible();
 });
 
