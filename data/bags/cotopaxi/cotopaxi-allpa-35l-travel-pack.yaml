@@ -46,7 +46,7 @@ model:
     text: A travel backpack that opens like a suitcase with zipped mesh compartments on both sides.
     basis: ours
     decided: '2026-12-23'
-    source: cotopaxi-allpa-35l-travel-pack
+    source: cotopaxi-jp-allpa-35l-travel-pack-del-dia
 variants:
 - id: allpa-35l-travel-pack-del-dia
   name: Allpa 35L Travel Pack Del Día
@@ -106,18 +106,18 @@ variants:
     basis: page
     method: US product page, Specs + Care and Features; regular price
     fields: [name, volume_l, dims_cm, fabric.shell, laptop, opening, price, colourways]
-    note: 'The US page prints 2 lb 15 oz (1.33 kg), the standard version''s weight; its product feed prints 2 lb 7 oz.'
+    note: 'The US page prints 2 lb 15 oz (1.33 kg), the same figure as the standard version''s page; its product feed prints 2 lb 7 oz.'
   - date: '2026-12-23'
     source: cotopaxi-allpa-35l-travel-pack-del-dia-dark
     basis: page
-    method: US product page; same price, size and materials as Del Día
+    method: US product page; same price, size and published material categories as Del Día
     fields: [volume_l, dims_cm, fabric.shell, price, colourways]
   - date: '2026-12-23'
     source: cotopaxi-jp-allpa-35l-travel-pack-del-dia
     basis: page
     method: Japanese maker page for this version
-    fields: [weight_g]
-    note: 'Cotopaxi Japan''s article of 29 Aug 2024 gives 1480g to 1100g for the redesign.'
+    fields: [weight_g, laptop, opening]
+    note: 'It lists a zipped mesh compartment on each side and a separate zipped laptop pocket at the back. Cotopaxi Japan''s article of 29 Aug 2024 gives 1480g to 1100g for the redesign.'
   - date: '2026-12-23'
     source: cotopaxi-uk-allpa-35l-travel-pack-del-dia-dark
     basis: page
@@ -139,12 +139,12 @@ variants:
     laptop_access:
       value: own_compartment
       basis: page
-      source: pack-hacker-cotopaxi-allpa-35l-travel-pack
+      source: cotopaxi-jp-allpa-35l-travel-pack-del-dia
       read: '2026-12-23'
-      quote: The first compartment we’ll check out is the rear laptop compartment.
+      quote: 背面に裏地がフリース素材のラップトップ(最大15)用のパッド付きジッパーポケット
     laptop_fits: null
     zips:
-    - words: Lockable YKK zips
+    - words: Lockable main zip (YKK)
       basis: page
       source: cotopaxi-allpa-35l-travel-pack-del-dia
       read: '2026-12-23'
@@ -236,6 +236,12 @@ variants:
     method: US product page, Specs + Care and Features; regular price
     fields: [name, volume_l, weight_g, dims_cm, fabric.shell, fabric.lining, laptop, opening, price, colourways]
   - date: '2026-12-23'
+    source: cotopaxi-jp-allpa-35l-travel-pack
+    basis: page
+    method: Japanese maker page for this version
+    fields: [weight_g, laptop, opening]
+    note: 'It lists a zipped mesh compartment on each side and a separate zipped laptop pocket at the back.'
+  - date: '2026-12-23'
     source: cotopaxi-warranty
     basis: page
     method: Maker warranty policy
@@ -256,7 +262,7 @@ variants:
       quote: The first compartment we’ll check out is the rear laptop compartment.
     laptop_fits: null
     zips:
-    - words: Lockable YKK zips
+    - words: Lockable main zip (YKK)
       basis: page
       source: cotopaxi-allpa-35l-travel-pack
       read: '2026-12-23'
@@ -291,7 +297,7 @@ features:
   text: A separate outside zip lets you pull out a laptop without opening the suitcase compartment.
   scope: design
   status: approved
-  sources: [pack-hacker-cotopaxi-allpa-35l-travel-pack]
+  sources: [cotopaxi-jp-allpa-35l-travel-pack-del-dia, pack-hacker-cotopaxi-allpa-35l-travel-pack]
   applies_to:
   - allpa-35l-travel-pack-del-dia
   - allpa-35l-travel-pack-840d

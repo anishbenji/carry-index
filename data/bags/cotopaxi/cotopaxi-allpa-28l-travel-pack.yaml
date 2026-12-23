@@ -46,7 +46,7 @@ model:
     text: A travel backpack that opens like a suitcase with zipped mesh compartments on both sides.
     basis: ours
     decided: '2026-12-23'
-    source: cotopaxi-allpa-28l-travel-pack-del-dia
+    source: cotopaxi-jp-allpa-28l-travel-pack
 variants:
 - id: allpa-28l-travel-pack-del-dia
   name: Allpa 28L Travel Pack Del Día
@@ -105,17 +105,24 @@ variants:
     basis: page
     method: US product page, Specs + Care and Features; regular price
     fields: [name, volume_l, dims_cm, fabric.shell, laptop, opening, price, colourways]
-    note: 'The US page prints 2 lb 8 oz (1.02 kg), two figures that differ by 11%; its product feed prints 2 lb 4 oz.'
+    note: 'The US page''s weight contradicts itself: it prints 2 lb 8 oz (1,134 g) and 1.02 kg for one bag. Its product feed prints 2 lb 4 oz (1,021 g). Neither US figure is used.'
   - date: '2026-12-23'
     source: cotopaxi-allpa-28l-travel-pack-del-dia-dark
     basis: page
-    method: US product page; same price, size and materials as Del Día
+    method: US product page; same price, size and published material categories as Del Día
     fields: [volume_l, dims_cm, fabric.shell, price, colourways]
   - date: '2026-12-23'
     source: cotopaxi-jp-allpa-28l-travel-pack-del-dia
     basis: page
     method: Japanese maker page for this version
     fields: [weight_g]
+    note: 'It says the version functions the same as the standard Allpa 28L, and names mesh on the left compartment only.'
+  - date: '2026-12-23'
+    source: cotopaxi-jp-allpa-28l-travel-pack
+    basis: page
+    method: Japanese maker page for the standard version, which the Del Día page says functions the same
+    fields: [laptop, opening]
+    note: 'It lists a zipped mesh compartment on each side and a separate zipped laptop pocket at the back.'
   - date: '2026-12-23'
     source: cotopaxi-jp-allpa-28l-travel-pack-del-dia-dark
     basis: page
@@ -137,12 +144,12 @@ variants:
     laptop_access:
       value: own_compartment
       basis: page
-      source: pack-hacker-cotopaxi-allpa-28l-travel-pack
+      source: cotopaxi-jp-allpa-28l-travel-pack
       read: '2026-12-23'
-      quote: At the back is the laptop compartment.
+      quote: 背面に裏地がフリース素材のラップトップ(最大15)用のパッド付きジッパーポケット
     laptop_fits: null
     zips:
-    - words: Lockable YKK zips
+    - words: Lockable main zip (YKK)
       basis: page
       source: cotopaxi-allpa-28l-travel-pack-del-dia
       read: '2026-12-23'
@@ -177,7 +184,7 @@ features:
   text: A separate outside zip lets you pull out a laptop without opening the suitcase compartment.
   scope: design
   status: approved
-  sources: [pack-hacker-cotopaxi-allpa-28l-travel-pack]
+  sources: [cotopaxi-jp-allpa-28l-travel-pack-del-dia, cotopaxi-jp-allpa-28l-travel-pack, pack-hacker-cotopaxi-allpa-28l-travel-pack]
   applies_to:
   - allpa-28l-travel-pack-del-dia
 claims: []

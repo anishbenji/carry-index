@@ -3936,6 +3936,12 @@ cotopaxi-allpa-28l-travel-pack-del-dia-dark:
   publisher: Cotopaxi
   archived: null
   last_ok: '2026-12-23'
+cotopaxi-jp-allpa-28l-travel-pack:
+  url: https://cotopaxi.jp/products/allpa-28l-travel-pack
+  kind: maker-page
+  publisher: Cotopaxi
+  archived: null
+  last_ok: '2026-12-23'
 cotopaxi-jp-allpa-28l-travel-pack-del-dia:
   url: https://cotopaxi.jp/products/allpa-28l-travel-pack-del-dia
   kind: maker-page
@@ -3962,6 +3968,12 @@ cotopaxi-allpa-35l-travel-pack-del-dia:
   last_ok: '2026-12-23'
 cotopaxi-allpa-35l-travel-pack-del-dia-dark:
   url: https://www.cotopaxi.com/products/allpa-35l-travel-pack-del-dia-dark-pt
+  kind: maker-page
+  publisher: Cotopaxi
+  archived: null
+  last_ok: '2026-12-23'
+cotopaxi-jp-allpa-35l-travel-pack:
+  url: https://cotopaxi.jp/products/allpa-35l-travel-pack
   kind: maker-page
   publisher: Cotopaxi
   archived: null
