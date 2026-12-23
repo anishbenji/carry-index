@@ -32,16 +32,11 @@ const inks = z
   .array(z.union([colour, z.literal("currentColor")]))
   .min(1)
   .max(16);
-const guides = z
-  .strictObject({
-    rates: z.array(z.int().positive()).min(1).max(16),
-    day: inks,
-    night: inks,
-  })
-  .refine(
-    ({ rates, day, night }) => rates.length === day.length && rates.length === night.length,
-    "Each guide needs both colours",
-  );
+const guides = z.strictObject({
+  rates: z.array(z.int().positive()).min(1).max(16),
+  day: inks,
+  night: inks,
+});
 const scale = z.strictObject({
   from: index,
   skip: index,
@@ -52,10 +47,7 @@ const scale = z.strictObject({
   fabrics: z.array(z.enum(["Nylon", "X-Pac", "UHMWPE", "ECOPAK", "Canvas", "Polyester"])).length(6),
   light: z.array(colour).length(6),
   night: z.array(colour).length(6),
-  steps: z
-    .array(z.number().min(0.02))
-    .length(11)
-    .refine((values) => values.every((v, i) => v > (values[i - 1] ?? 0))),
+  steps: z.array(z.number().min(0.02)).length(11),
   grams: z.int().min(100),
   pounds: z.number().min(0.25),
   metric: guides,
@@ -69,6 +61,14 @@ export const weightChartSchema = z.strictObject({
 });
 // Cross-record checks run at the seal after structural validation.
 export const checkedChart = weightChartSchema
+  .refine(
+    ({ scale }) =>
+      [scale.metric, scale.imperial].every(
+        ({ rates, day, night }) => rates.length === day.length && rates.length === night.length,
+      ),
+    "Each guide needs both colours",
+  )
+  .refine(({ scale }) => scale.steps.every((v, i) => v > (scale.steps[i - 1] ?? 0)), "Scale steps must increase")
   .refine(({ models, scale }) => {
     const { from, skip, low, dy, x0, dx } = scale;
     if (skip ? from <= x0 || from + 2 >= x0 + dx : from !== 0) return false;
