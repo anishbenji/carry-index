@@ -17,9 +17,12 @@ a discontinued bag would rank lightest or heaviest.
 1. **A status belongs to the version it is true of** (D728: "the label should only be for that"). "Limited edition",
    "Discontinued" and "Last seen for sale" show on that version only. The whole bag carries a status only when it is
    true of every version. Where a card shows only one of a bag's versions, the status names it; where it shows several,
-   the version switch does.
+   the version switch does. A comparison table says "Discontinued" under the bag's name, which a phone shows without
+   scrolling.
 2. **Status does not change the preselected version** (D727: "Use the same rules as others for default preselected
-   version"). After that one, the versions on sale come before the discontinued ones.
+   version"). After that one, the versions on sale come before the discontinued ones. A bag that opens on a
+   discontinued version keeps it on its card under a filter that matches both kinds, which must be settled before the
+   first such bag is published.
 3. **Weight ranks and the best (●) and weakest (○) marks count only versions on sale** (D739: "When there is a
    discontinued version as the lightest, move on the next lightest available version"; then, on bags with nothing on
    sale: "Ok in the ranking tables, but keep them in the chart", D743). This covers weight and grams per litre, in every

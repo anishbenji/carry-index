@@ -74,6 +74,9 @@ function show(page: () => ReturnType<typeof BagsPage>): HTMLElement {
   return document.body;
 }
 const text = (el: Element | null | undefined) => (el?.textContent ?? "").replace(/\s+/g, " ").trim();
+/** What a comparison row says under the bag's name, which a phone shows without scrolling, then its price. */
+const nameAndPrice = (row: Element | null) =>
+  `${text(row?.querySelector(".version-count"))} | ${text(row?.querySelector(".price-cell"))}`;
 /** Each row of a bag page's Versions table: its name cell, then its price. */
 const versionRows = (body: HTMLElement) =>
   [...body.querySelectorAll(".builds-sec tbody tr")].map((row) =>
@@ -168,16 +171,36 @@ describe("a bag with versions on sale and one that is discontinued", () => {
 
   it("names the version that is discontinued where a fabric leaves only that one", () => {
     const body = listed(mixed.builds);
-    expect(text(body.querySelector("#table .price-cell"))).toBe("former · Discontinued");
+    expect(nameAndPrice(body.querySelector("#table .table-scroll tbody tr"))).toBe("former · Discontinued | –");
     expect(text(body.querySelector(".card .buy"))).toMatch(/^former · Limited edition · Discontinued ?Archived/);
+  });
+
+  it("says so under the name of a bag that is all discontinued, and of no other", () => {
+    const models = [retired, bag([former], { slug: "one" }), { ...onSale, slug: "sale" }, { ...mixed, slug: "mix" }];
+    const body = show(() => <BackpacksPage models={models} drawings={{}} references={CATALOGUE.references} />);
+    const said = [...body.querySelectorAll<HTMLElement>("#table .table-scroll tbody tr")].map((row) => [
+      row.dataset.model,
+      text(row.querySelector(".version-count")),
+    ]);
+    expect(Object.fromEntries(said)).toEqual({
+      "synthetic-mixed": "2 versions Discontinued",
+      one: "Discontinued",
+      sale: "2 versions",
+      mix: "3 versions",
+    });
+    // The name alone sorts the column.
+    const name = body.querySelector<HTMLElement>("#table tr[data-model='one'] th");
+    expect(name?.dataset.sortValue).toBe("Synthetic Mixed");
   });
 
   it("names the version that is discontinued in its own row of the whole bag's comparison", () => {
     const body = show(() => <BackpacksPage models={[mixed]} drawings={{}} references={CATALOGUE.references} />);
     const rows = body.querySelector<HTMLTemplateElement>("template[data-vrows]")?.content;
-    const cells = [...(rows?.querySelectorAll(".price-cell") ?? [])].map(text);
-    expect(cells).toHaveLength(3);
-    expect(cells.filter((cell) => cell.includes("Discontinued"))).toEqual(["former · Discontinued"]);
+    expect([...(rows?.querySelectorAll("tr") ?? [])].map(nameAndPrice)).toEqual([
+      "1 of 3 versions Discontinued | –",
+      "1 of 3 versions | ○$250 (weakest)",
+      "1 of 3 versions | ●$200 (best)",
+    ]);
   });
 
   const special = version("special", 800, 30, { ...usd(300), limited: true, shellFabrics: FORMER.shellFabrics });
@@ -457,7 +480,7 @@ describe("a browser filter that matches versions on sale and discontinued ones",
     expect(order(body, ".card")).toEqual(["b", "rival"]);
     const row = await comparison(body, "b");
     expect(text(row)).toContain("560 g");
-    expect(text(row)).toContain("gone · Discontinued");
+    expect(nameAndPrice(row)).toBe("1 of 3 versions Discontinued | –");
     expect(text(row)).not.toMatch(/best|weakest/);
   });
 });
