@@ -3,7 +3,7 @@ import type { PublicBuild } from "@cj/schema";
 /** Every guide line the weight charts can draw, densest first, written out here so a change to the site's own list shows. */
 const LINES = {
   backpacks: {
-    "g/L": [95, 80, 70, 60, 50, 45, 40, 35, 30, 25, 20, 15],
+    "g/L": [110, 95, 80, 70, 60, 50, 45, 40, 35, 30, 25, 20, 15],
     "L/lb": [4, 5, 6, 7, 8, 9, 10, 12, 14, 17, 21, 28],
   },
   slings: {

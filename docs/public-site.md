@@ -262,7 +262,7 @@ fabric family notes) is in `src/pages.tsx`.
   such ("About …, converted from the maker's pounds"). A null field renders no row. A shown figure no check covers
   (its weight, price, size, opening or laptop source is null) is marked "unverified" in words wherever it shows: the
   spec grid, the card's price, "At a glance" and the table.
-- A card's build switch (multi-build models) and a bag page's "Back & ¾ views" switch are native radio and checkbox inputs;
+- A card's build switch (multi-build models) and a bag page's "Back & ¾ views" switch ("¾ view" where the ¾ stands alone) are native radio and checkbox inputs;
   CSS (`:has()`) shows the chosen build's price, maker link, dimension labels, spec grid and "At a glance"
   (`data-bp`) and, on bag pages narrower than 900 px, the chosen pair of drawings; from 900 px, where the card has two
   columns, all available drawings show and the views switch is hidden. They need no script; where `:has()` is missing, every build and view
@@ -280,10 +280,11 @@ fabric family notes) is in `src/pages.tsx`.
 - `src/weight/draw.ts` draws the same axes and marks for the still and live views. Shape identifies
   the class and colour identifies the fabric. The largest mark shows the lightest build.
   Builds of one bag at the same volume and weight share a mark, split into equal slices of their fabric colours.
-  Dashed guides run from red at the heavy end to green at the light end. Each has a caption nearest its
-  own line; a guide with no clear place for one is left out.
-  `/backpacks` has twelve: in metric, 15 to 50 g/L in steps of 5, then 60, 70, 80 and 95; in imperial, 4, 5, 6, 7,
-  8, 9, 10, 12, 14, 17, 21 and 28 L/lb, spaced by slope.
+  Dashed guides run from red at the heavy end to green at the light end. Each caption sits nearest its
+  own line and can turn sideways when the lines are close together. A guide with no clear place for a caption is left out.
+  `/backpacks` draws the guides needed to bracket the bags. Metric guides run from 15 to 50 g/L in steps of 5,
+  then 60, 70, 80 and 95, with 110 for bags above 95 g/L. Imperial guides are 4, 5, 6, 7, 8, 9, 10, 12, 14, 17,
+  21 and 28 L/lb, spaced by slope.
   `/slings` sets `scale` in `TYPE_GROUPS`, which picks its entry in `SCALES`: gridlines every 100 g or 0.25 lb and the
   `COMPACT_LINES` guides, from the one at or just past the densest bag to the one just past the lightest.
   The page reserves space for the controls before the script arrives. Print scales the whole drawing to fit.

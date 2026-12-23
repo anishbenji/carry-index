@@ -416,6 +416,14 @@ export const FAMILIES: readonly {
     families: ["Ultradyne"],
   },
   {
+    name: "DCF",
+    ...noteLink("dcf", "#build"),
+    text: "Dyneema Composite Fabric (DCF) has straight UHMWPE fibres laid at right angles to each other and bonded to polyester film. Hybrid grades add a woven nylon or polyester face on one side.",
+    fabric: "uhmwpe",
+    styles: ["5.0 oz Dyneema Composite Fabric"],
+    families: ["Dyneema Composite"],
+  },
+  {
     name: "X-Pac",
     ...noteLink("x-pac", "#build"),
     text: FABRIC_TEXTS["x-pac"],
@@ -470,7 +478,7 @@ export function fabricCardUsage(
   graflyte: readonly PublicModel[] = [],
 ) {
   const bags = fabricModels(models, card.styles, card.families);
-  // Only the Graflyte note lists individual bags without scripts. It can include other bag types.
+  // The Graflyte card links to its note's list, which can include other bag types.
   const exact =
     card.id === "graflyte" &&
     bags.length === graflyte.length &&
