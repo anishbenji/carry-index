@@ -3,9 +3,10 @@ import { fileURLToPath } from "node:url";
 import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import { cleanDrawing, compactDrawing, gridDrawing, viewBoxSize } from "../apps/web/build/drawings.ts";
-import { BODY_CENTRES, DRAWINGS, drawingFile, EXTRA_VIEWS, VIEWS } from "../apps/web/src/drawings.ts";
+import { DRAWINGS, drawingFile, EXTRA_VIEWS, VIEWS } from "../apps/web/src/drawings.ts";
 import { UNITS_KEY } from "../apps/web/src/scripts/prefs.ts";
 import { formatImperial, parseUnit } from "../apps/web/src/scripts/units.ts";
+import { recordedViews } from "./drawing-catalogue.ts";
 
 const REPO = fileURLToPath(new URL("../", import.meta.url));
 const LISTING = "/backpacks/uhmwpe";
@@ -299,11 +300,11 @@ for (let part = 1; part <= GRID_PARTS; part++)
     test.setTimeout(120_000);
     const WORST_LEVELS = 32;
     await page.setContent("<!doctype html><title>compare</title>");
-    const sets = Object.values(DRAWINGS).filter((_, i) => i % GRID_PARTS === part - 1);
+    const sets = Object.entries(DRAWINGS).filter((_, i) => i % GRID_PARTS === part - 1);
     expect(sets.length).toBeGreaterThan(0);
-    for (const code of sets) {
+    for (const [slug, code] of sets) {
       for (const view of [...VIEWS, ...EXTRA_VIEWS]) {
-        if (view === "side" && BODY_CENTRES[code]?.side === null) continue;
+        if (!recordedViews(slug).includes(view)) continue;
         const file = drawingFile(code, view);
         const before = cleanDrawing(readFileSync(`${REPO}${file}`, "utf8"));
         const response = await request.get(`/${file}`);
