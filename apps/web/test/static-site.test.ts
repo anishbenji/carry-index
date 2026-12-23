@@ -357,13 +357,25 @@ it("keeps the original split-mark geometry for the inline chart", () => {
 // Record after inspecting the two stills. Each pair is one intersection of painted outlines.
 const reviewedPhonePairs = [
   "able-carry-max-edc / evergoods-civic-travel-bag-26l",
+  "aer-city-pack-2 / goruck-bullet-ruck-laptop-16l",
+  "aer-city-pack-2 / goruck-gr0-x-pac-16l",
   "aer-city-pack-pro-2-24l / matador-24l-adventure-pack",
   "aer-city-pack-pro-2-24l / scarters-terminal-backpack-t2",
+  "aer-travel-pack-4-28l / ctactical-ct15-plus",
+  "aer-travel-pack-4-28l / ctactical-ct15-plus",
+  "ctactical-ct15-lite / dsptch-daypack",
+  "ctactical-ct15-lite / fyro-tenax-22l",
   "ctactical-ct15-plus / ctactical-ct21-lite",
   "ctactical-ct21-lite / mission-workshop-meridian-ls",
   "evergoods-civic-half-zip-26l / pioneer-carry-panda-pack",
   "evergoods-civic-half-zip-26l / rework-toshi-pack-25l-v2",
   "evergoods-mountain-panel-loader-22l / ula-cicada-22l",
+  "goruck-bullet-ruck-laptop-16l / goruck-gr0-x-pac-16l",
+];
+const reviewedWidePairs = [
+  "aer-city-pack-2 / goruck-bullet-ruck-laptop-16l",
+  "aer-city-pack-2 / goruck-gr0-x-pac-16l",
+  "aer-city-pack-pro-2-24l / matador-24l-adventure-pack",
 ];
 const reviewedSlingPairs = {
   348: [
@@ -445,7 +457,8 @@ it.each([
       )
         pairs.push(`${a.model} / ${b.model}`);
     }
-  const reviewed = list === "slings" ? reviewedSlingPairs[width] : width === 348 ? reviewedPhonePairs : [];
+  const reviewed =
+    list === "slings" ? reviewedSlingPairs[width] : width === 348 ? reviewedPhonePairs : reviewedWidePairs;
   expect(pairs.sort((a, b) => a.localeCompare(b))).toEqual(reviewed);
   const active = new Set(bags.slice(0, 12).map((b) => b.slug));
   const filtered = await draw(bags, width, height, active, false, false, async () => {}, undefined, scale);
