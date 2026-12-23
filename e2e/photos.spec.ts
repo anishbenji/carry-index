@@ -129,6 +129,9 @@ test(
   },
 );
 
+/** The least room a live bag leaves beside a width or depth line: the NIID NEO N1L's has 0.8 px at 380 px. */
+const LINE_ROOM = 0.5;
+
 async function checkLabelClearance(draw: Locator, context: string) {
   const clearances = await draw.evaluate((el) => {
     const panel = el.getBoundingClientRect();
@@ -153,6 +156,22 @@ async function checkLabelClearance(draw: Locator, context: string) {
   for (const part of clearances) {
     for (const edge of ["left", "right", "top", "bottom"] as const) {
       expect(part[edge], `${context} ${part.text} ${edge}`).toBeGreaterThanOrEqual(8);
+    }
+  }
+  // A width or depth line is drawn to scale and can be wider than its `.dw`; a height line is its `.dh`, checked above.
+  const lines = await draw.evaluate((el) => {
+    const panel = el.getBoundingClientRect();
+    return [...el.querySelectorAll(".dviews .dw")]
+      .filter((rule) => rule.checkVisibility())
+      .map((rule) => {
+        const line = rule.querySelector(":scope span svg")?.getBoundingClientRect();
+        if (!line?.width) throw new Error(`No line drawn for ${rule.textContent}`);
+        return { text: rule.textContent, left: line.left - panel.left, right: panel.right - line.right };
+      });
+  });
+  for (const line of lines) {
+    for (const edge of ["left", "right"] as const) {
+      expect(line[edge], `${context} ${line.text} line ${edge}`).toBeGreaterThanOrEqual(LINE_ROOM);
     }
   }
 }
