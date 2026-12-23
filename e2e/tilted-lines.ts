@@ -60,6 +60,7 @@ export async function tiltedLines({ bodies, sizes }: { bodies: typeof TILTED; si
       }),
     );
   const found = [];
+  const panels: { draw: Element; parts: Point[][]; roomy: Point[][] }[] = [];
   for (const panel of document.querySelectorAll(".draw .tilted")) {
     if (!panel.checkVisibility({ visibilityProperty: true })) continue;
     const draw = panel.closest(".draw") as Element;
@@ -111,11 +112,15 @@ export async function tiltedLines({ bodies, sizes }: { bodies: typeof TILTED; si
           rows: label.offsetHeight / Number.parseFloat(getComputedStyle(label).lineHeight),
           line: turned(at, length, 1, turn),
           words: text,
+          // A label's size differs by a fraction of a pixel between machines, so it needs more room than none.
+          roomy: turned(words, label.offsetWidth + 8, label.offsetHeight + 8, turn),
         };
       });
     const [width, side] = drawn;
     if (!width || !side || drawn.length !== 2) throw Error(`${drawn.length} lines on ${slug} ${view}`);
     const parts = [width.line, width.words, side.line, side.words];
+    const roomy = [width.line, width.roomy, side.line, side.roomy];
+    panels.push({ draw, parts, roomy });
     const shown = (selector: string) =>
       [...draw.querySelectorAll(selector)].filter((el) => el.checkVisibility({ visibilityProperty: true }));
     const others = [
@@ -163,10 +168,17 @@ export async function tiltedLines({ bodies, sizes }: { bodies: typeof TILTED; si
       outside: Math.min(width.outside, side.outside),
       rows: Math.max(width.rows, side.rows),
       touching:
-        parts.filter((part) => others.some((other) => !apart(part, other))).length +
+        roomy.filter((part) => others.some((other) => !apart(part, other))).length +
         parts.filter((part, i) => i > 1 && parts.slice(0, 2).some((other) => !apart(part, other))).length,
       inked,
     });
   }
+  // One view's labels can face the next one's.
+  for (const [i, one] of panels.entries())
+    for (const other of panels)
+      if (other !== one && other.draw === one.draw)
+        (found[i] as { touching: number }).touching += one.roomy.filter((part) =>
+          other.parts.some((next) => !apart(part, next)),
+        ).length;
   return found;
 }
