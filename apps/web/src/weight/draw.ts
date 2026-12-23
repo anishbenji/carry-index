@@ -194,18 +194,26 @@ export async function draw(
         "#1b8378",
       ];
   const slopes = rates.map(slope);
-  const gramsAt = (py: number) => low + (dy * (B - py)) / h;
   const unplaced: number[] = [];
   function caption(x: number, y: number, k: number) {
-    // Preserve the edge placements first. If blocked, slide the caption across its own guide.
-    for (const shift of W < 500 ? [0, 4, 8, 12, 16, 20, 24, 28, 32] : [0]) {
+    // Preserve the edge placements first. If blocked, slide the caption across its own guide. Last, on a wide chart, let
+    // another guide cross it.
+    for (const shift of [0, 4, 8, 12, 16, 20, 24, 28, 32, -1]) {
       for (let offset = 0; offset < h; offset += shift ? 10 : 21) {
         const ay = y + 14 + offset;
         const at = x - 3 - (offset * w * dy) / (h * dx * k);
         if (ay > B - 4 || at < L - 3) break;
         const ax = clamp(at + shift, L + 48, R - 3);
-        // All slopes rise to the right. A crossing must enter between these opposite corners.
-        if (W < 500 && slopes.some((s) => s !== k && X(gramsAt(ay - 12) / s) > ax - 38 && X(gramsAt(ay + 4) / s) < ax))
+        /** How far right of the caption's end the guide `s` is, `down` from its baseline. */
+        const right = (s: number, down: number) => X((low + (dy * (B - ay - down)) / h) / s) - ax,
+          off = (s: number) => Math.abs(right(s, -4) + 18);
+        // The caption is nearest its own guide. All slopes rise to the right, so a crossing must enter between these
+        // opposite corners.
+        if (
+          slopes.some(
+            (s) => s !== k && (off(s) < off(k) || ((shift >= 0 || W < 500) && right(s, -12) > -38 && right(s, 4) < 0)),
+          )
+        )
           continue;
         if (caps.some((c) => Math.abs(c.x - ax + 48) < 52 && Math.abs(c.y - ay + 12) < 20)) continue;
         const half = shift ? 20 : 24;
@@ -214,11 +222,9 @@ export async function draw(
         return { ax, ay };
       }
     }
+    // A guide with no clear place for its caption is left out.
     unplaced.push(k);
-    // A zoomed chart can show just the corner of a guide, too little to caption, so it leaves that guide out.
-    if (zoomed) return null;
-    // Keep the guide visible even on screens narrower than the supported layouts.
-    return { ax: R - 3, ay: clamp(y + 14, T + 14, B - 4) };
+    return null;
   }
   for (const [index, k] of slopes.entries()) {
     const x = Math.min(R, X((low + dy) / k)),
