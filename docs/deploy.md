@@ -550,6 +550,11 @@ setup on a reused connection. A scheduled check of an already-live build has no 
 The live server-response rule reads `cacheStatus` (and prints `edgeLocation` on slow-response warnings); diagnostics
 have no effect on build verification or pull-request and `main` verdicts, and collection adds no page requests.
 
+When a response of a measured load came with another Content-Security-Policy than the build's, a `wrong policy` line
+follows, for each page, run and address: a short hash of the received and the built policy, never their text, and the
+Cloudflare location and cache status that answered. It tells an old release's policy at one location from a wrong one
+everywhere.
+
 When a load's total blocking time is 50 ms or more, the job also prints what that load's report says kept the main
 thread busy, and the same for one faster load of the page, if there is one: the benchmark index (Lighthouse's measure of
 the machine's speed, taken just before the page loads), main-thread work by kind, the time from first contentful paint
