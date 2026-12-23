@@ -478,6 +478,10 @@ export type BagRange = readonly [BagEndpoint<number>, BagEndpoint<number>];
 
 export interface BagSummary {
   versions: readonly [PublicBuild, ...PublicBuild[]];
+  /** What the ranges, prices and rank cover: the versions on sale, or every version of a bag that has none. */
+  current: readonly [PublicBuild, ...PublicBuild[]];
+  /** Whether any version is on sale. Only then can the bag be marked best or weakest, or named lightest or heaviest. */
+  onSale: boolean;
   count: number;
   weight: BagRange;
   pounds: BagRange;
