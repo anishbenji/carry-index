@@ -94,7 +94,7 @@ variants:
     basis: page
     method: Maker product page, 80L selected; Specs and Materials; regular price
     fields: [name, volume_l, weight_g, dims_cm, fabric.shell, fabric.lining, opening, price, colourways]
-    note: Peak Design prints the three figures without axis names. The front and side photos show the longest as width, the shortest as height and the middle one as depth.
+    note: 'Selection read, 80L in Black: https://support.peakdesign.com/products/travel-duffel?Color=Black&Size=80L. Peak Design lists the figures without axis labels, in the order width, depth, height. The front and side photos show the longest as width, the shortest as height and the middle one as depth. Gin-ichi''s labelled figures for the 35L, 50L and 65L put the same axes on the maker''s order (https://www.ginichi.com/shop/g/g133814/). 80 L is the maker''s size name: the Specs block gives a capacity of 8 packing units and no separate litre figure.'
   - date: '2026-12-23'
     source: peak-design-warranty
     basis: page

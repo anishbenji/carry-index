@@ -108,6 +108,7 @@ variants:
     basis: page
     method: Maker product page, 30L in Black; Specs and Materials; regular price
     fields: [name, volume_l, weight_g, dims_cm, fabric.shell, fabric.lining, laptop, opening, price, colourways]
+    note: 'Selection read, 30L in Black: https://support.peakdesign.com/products/travel-backpack?Color=Black&Size=30L. The maker confirms a rear hatch to the main compartment; Pack Hacker calls the bag a full clamshell. Both are the basis for "opens flat through the back panel".'
   - date: '2026-12-23'
     source: peak-design-warranty
     basis: page
@@ -146,14 +147,7 @@ variants:
       quote: Tuck-away shoulder straps and optional hip belt accessory.
     load_lifters: null
     frame_sheet: null
-    bottle_pockets:
-      value:
-        count: 2
-        kind: external
-      basis: page
-      source: peak-design-travel-backpack-30l
-      read: '2026-12-23'
-      quote: Expansive side pockets for water bottles, tripods, and more.
+    bottle_pockets: null
     hidden_pocket: null
     luggage_pass_through: null
 - id: travel-backpack-30l-x-pac-vx21
@@ -211,7 +205,7 @@ variants:
     basis: page
     method: Maker product page, 30L in Coyote X-Pac; Specs and Materials; regular price
     fields: [name, volume_l, weight_g, dims_cm, fabric.shell, laptop, opening, price, colourways]
-    note: The page prints this colour's own Specs block with the same figures as Black.
+    note: 'Selection read, 30L in Coyote X-Pac: https://support.peakdesign.com/products/travel-backpack?Color=Coyote+X-Pac%E2%84%A2&Size=30L. The page prints this colour''s own Specs block with the same figures as Black. The maker confirms a rear hatch to the main compartment; Pack Hacker calls the bag a full clamshell. Both are the basis for "opens flat through the back panel".'
   - date: '2026-12-23'
     source: peak-design-warranty
     basis: page
@@ -250,14 +244,7 @@ variants:
       quote: Tuck-away shoulder straps and optional hip belt accessory.
     load_lifters: null
     frame_sheet: null
-    bottle_pockets:
-      value:
-        count: 2
-        kind: external
-      basis: page
-      source: peak-design-travel-backpack-30l-x-pac
-      read: '2026-12-23'
-      quote: Expansive side pockets for water bottles, tripods, and more.
+    bottle_pockets: null
     hidden_pocket: null
     luggage_pass_through: null
 features:

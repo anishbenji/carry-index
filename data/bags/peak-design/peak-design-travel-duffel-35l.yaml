@@ -101,7 +101,7 @@ variants:
     basis: page
     method: Maker product page, 35L in Black; Specs and Materials; regular price
     fields: [name, volume_l, weight_g, dims_cm, fabric.shell, fabric.lining, opening, price, colourways]
-    note: Peak Design prints the three figures without axis names. The front and side photos show the longest as width, the shortest as height and the middle one as depth.
+    note: 'Selection read, 35L in Black: https://support.peakdesign.com/products/travel-duffel?Color=Black&Size=35L. Peak Design lists the figures without axis labels, in the order width, depth, height. The front and side photos show the longest as width, the shortest as height and the middle one as depth. Gin-ichi labels the 35L H26 × W56 × D34.5 cm (https://www.ginichi.com/shop/g/g133814/).'
   - date: '2026-12-23'
     source: peak-design-warranty
     basis: page
@@ -179,7 +179,7 @@ variants:
     basis: page
     method: Maker product page, 35L in Coyote X-Pac; Specs and Materials; regular price
     fields: [name, volume_l, weight_g, dims_cm, fabric.shell, opening, price, colourways]
-    note: Peak Design prints the three figures without axis names. The front and side photos show the longest as width, the shortest as height and the middle one as depth.
+    note: 'Selection read, 35L in Coyote X-Pac: https://support.peakdesign.com/products/travel-duffel?Color=Coyote+X-Pac%E2%84%A2&Size=35L. Peak Design lists the figures without axis labels, in the order width, depth, height. The front and side photos show the longest as width, the shortest as height and the middle one as depth. Gin-ichi labels the 35L H26 × W56 × D34.5 cm (https://www.ginichi.com/shop/g/g133814/).'
   - date: '2026-12-23'
     source: peak-design-warranty
     basis: page
