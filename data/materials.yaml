@@ -1556,8 +1556,8 @@ peak-design-versa-shell-330d-nylon:
   name: Versa Shell 330D nylon
   maker: Peak Design; mill not stated
   family: nylon
-  fibre: nylon
-  construction: Solution-dyed 330D nylon with a PFAS-free water-repellent finish
+  fibre: recycled nylon
+  construction: Solution-dyed 330D nylon canvas from 100% recycled fibre, with a PFAS-free water-repellent finish
   uhmwpe_role: none
   uhmwpe_content:
     published: false
@@ -1567,7 +1567,7 @@ peak-design-versa-shell-330d-nylon:
   - date: '2026-12-23'
     source: peak-design-travel-backpack-20l
     basis: page
-    method: Maker product page, 20L selected, Materials. It names no recycled content for the shell.
+    method: Maker product page, 20L in Black, Materials for the dyeing and finish; Design Features for the recycled nylon canvas
     fields: [name_as_written]
 peak-design-versa-shell-400d-nylon:
   name: Versa Shell 400D nylon
