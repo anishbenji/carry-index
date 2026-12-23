@@ -2176,6 +2176,12 @@ x-pac-vx21:
   publisher: Dimension-Polyant
   archived: null
   last_ok: '2026-12-16'
+x-pac-vx21-ocean-edition:
+  url: https://www.x-pac.com/product/vx21-ocean-edition/
+  kind: maker-page
+  publisher: Dimension-Polyant
+  archived: null
+  last_ok: '2026-12-23'
 mission-workshop-meridian-ls-options:
   url: https://missionworkshop.com/products/meridian-ls.js
   kind: maker-other
@@ -4002,6 +4008,132 @@ extremtextil-72681:
   publisher: Extremtextil
   archived: null
   last_ok: '2026-12-22'
+cotopaxi-allpa-28l-travel-pack:
+  url: https://www.cotopaxi.com/products/allpa-28l-travel-pack-6
+  kind: maker-page
+  publisher: Cotopaxi
+  archived: null
+  last_ok: '2026-12-23'
+cotopaxi-allpa-28l-travel-pack-other-colours:
+  url: https://www.cotopaxi.com/products/allpa-28l-travel-pack-2
+  kind: maker-page
+  publisher: Cotopaxi
+  archived: null
+  last_ok: '2026-12-23'
+rei-cotopaxi-allpa-28l-travel-pack:
+  url: https://www.rei.com/product/236945/cotopaxi-allpa-28-l-travel-pack
+  kind: retailer
+  publisher: REI
+  archived: null
+  last_ok: '2026-12-23'
+cotopaxi-allpa-28l-travel-pack-del-dia:
+  url: https://www.cotopaxi.com/products/allpa-28l-travel-pack-del-dia
+  kind: maker-page
+  publisher: Cotopaxi
+  archived: null
+  last_ok: '2026-12-23'
+cotopaxi-allpa-28l-travel-pack-del-dia-dark:
+  url: https://www.cotopaxi.com/products/allpa-28l-travel-pack-del-dia-dark
+  kind: maker-page
+  publisher: Cotopaxi
+  archived: null
+  last_ok: '2026-12-23'
+cotopaxi-jp-allpa-28l-travel-pack:
+  url: https://cotopaxi.jp/products/allpa-28l-travel-pack
+  kind: maker-page
+  publisher: Cotopaxi
+  archived: null
+  last_ok: '2026-12-23'
+cotopaxi-jp-allpa-28l-travel-pack-del-dia:
+  url: https://cotopaxi.jp/products/allpa-28l-travel-pack-del-dia
+  kind: maker-page
+  publisher: Cotopaxi
+  archived: null
+  last_ok: '2026-12-23'
+cotopaxi-jp-allpa-28l-travel-pack-del-dia-dark:
+  url: https://cotopaxi.jp/products/allpa-28l-travel-pack-del-dia-dark
+  kind: maker-page
+  publisher: Cotopaxi
+  archived: null
+  last_ok: '2026-12-23'
+cotopaxi-allpa-35l-travel-pack:
+  url: https://www.cotopaxi.com/products/allpa-35l-travel-pack-4
+  kind: maker-page
+  publisher: Cotopaxi
+  archived: null
+  last_ok: '2026-12-23'
+cotopaxi-allpa-35l-travel-pack-del-dia:
+  url: https://www.cotopaxi.com/products/allpa-35l-travel-pack-del-dia-1
+  kind: maker-page
+  publisher: Cotopaxi
+  archived: null
+  last_ok: '2026-12-23'
+cotopaxi-allpa-35l-travel-pack-del-dia-dark:
+  url: https://www.cotopaxi.com/products/allpa-35l-travel-pack-del-dia-dark-pt
+  kind: maker-page
+  publisher: Cotopaxi
+  archived: null
+  last_ok: '2026-12-23'
+cotopaxi-jp-allpa-35l-travel-pack:
+  url: https://cotopaxi.jp/products/allpa-35l-travel-pack
+  kind: maker-page
+  publisher: Cotopaxi
+  archived: null
+  last_ok: '2026-12-23'
+cotopaxi-jp-allpa-35l-travel-pack-del-dia:
+  url: https://cotopaxi.jp/products/allpa-35l-travel-pack-del-dia
+  kind: maker-page
+  publisher: Cotopaxi
+  archived: null
+  last_ok: '2026-12-23'
+cotopaxi-uk-allpa-28l-travel-pack-del-dia:
+  url: https://uk.cotopaxi.com/products/cotopaxi-allpa-28l-travel-pack-del-dia
+  kind: maker-page
+  publisher: Cotopaxi
+  archived: null
+  last_ok: '2026-12-23'
+cotopaxi-uk-allpa-35l-travel-pack-del-dia:
+  url: https://uk.cotopaxi.com/products/allpa-35l-travel-pack-del-dia-redesign
+  kind: maker-page
+  publisher: Cotopaxi
+  archived: null
+  last_ok: '2026-12-23'
+cotopaxi-eu-allpa-35l-travel-pack:
+  url: https://eu.cotopaxi.com/en/products/rucksack-allpa-35l-travel-pack-4
+  kind: maker-page
+  publisher: Cotopaxi
+  archived: null
+  last_ok: '2026-12-23'
+cotopaxi-help-allpa-del-dia:
+  url: https://help.cotopaxi.com/what-is-the-difference-between-the-classic-allpa-and-the-del-dia-allpa-HyVBFgOo_
+  kind: maker-page
+  publisher: Cotopaxi
+  archived: null
+  last_ok: '2026-12-23'
+cotopaxi-uk-allpa-35l-travel-pack-del-dia-dark:
+  url: https://uk.cotopaxi.com/products/allpa-35l-travel-pack-del-dia-dark
+  kind: maker-page
+  publisher: Cotopaxi
+  archived: null
+  last_ok: '2026-12-23'
+cotopaxi-warranty:
+  url: https://help.cotopaxi.com/our-warranty-policy-SkhapT9Nn
+  kind: maker-page
+  publisher: Cotopaxi
+  archived: null
+  last_ok: '2026-12-23'
+pack-hacker-cotopaxi-allpa-28l-travel-pack:
+  url: https://www.packhacker.com/travel-gear/cotopaxi/allpa-28l-travel-pack/
+  kind: review
+  publisher: Pack Hacker
+  archived: null
+  last_ok: '2026-12-23'
+pack-hacker-cotopaxi-allpa-35l-travel-pack:
+  url: https://www.packhacker.com/travel-gear/cotopaxi/allpa-35l-travel-pack/
+  kind: review
+  publisher: Pack Hacker
+  archived: null
+  last_ok: '2026-12-23'
 ruck-dot-beer-goruck-bullet-ruck-laptop:
   url: https://ruck.beer/16l-bullet-ruck-review/
   kind: review
@@ -4050,3 +4182,94 @@ ruck-authority-goruck-gr2:
   archived: null
   last_ok: '2026-12-23'
   published: '2026-09-29'
+peak-design-travel-backpack-20l:
+  url: https://www.peakdesign.com/global/products/travel-backpack
+  kind: maker-page
+  publisher: Peak Design
+  archived: null
+  last_ok: '2026-12-23'
+peak-design-travel-backpack-30l:
+  url: https://www.peakdesign.com/global/products/travel-backpack
+  kind: maker-page
+  publisher: Peak Design
+  archived: null
+  last_ok: '2026-12-23'
+peak-design-travel-backpack-30l-x-pac:
+  url: https://www.peakdesign.com/global/products/travel-backpack
+  kind: maker-page
+  publisher: Peak Design
+  archived: null
+  last_ok: '2026-12-23'
+peak-design-travel-duffel-35l:
+  url: https://www.peakdesign.com/global/products/travel-duffel
+  kind: maker-page
+  publisher: Peak Design
+  archived: null
+  last_ok: '2026-12-23'
+peak-design-travel-duffel-35l-x-pac:
+  url: https://www.peakdesign.com/global/products/travel-duffel
+  kind: maker-page
+  publisher: Peak Design
+  archived: null
+  last_ok: '2026-12-23'
+peak-design-travel-duffel-50l:
+  url: https://www.peakdesign.com/global/products/travel-duffel
+  kind: maker-page
+  publisher: Peak Design
+  archived: null
+  last_ok: '2026-12-23'
+peak-design-travel-duffel-50l-x-pac:
+  url: https://www.peakdesign.com/global/products/travel-duffel
+  kind: maker-page
+  publisher: Peak Design
+  archived: null
+  last_ok: '2026-12-23'
+peak-design-travel-duffel-65l:
+  url: https://www.peakdesign.com/global/products/travel-duffel
+  kind: maker-page
+  publisher: Peak Design
+  archived: null
+  last_ok: '2026-12-23'
+peak-design-travel-duffel-80l:
+  url: https://www.peakdesign.com/global/products/travel-duffel
+  kind: maker-page
+  publisher: Peak Design
+  archived: null
+  last_ok: '2026-12-23'
+peak-design-warranty:
+  url: https://www.peakdesign.com/pages/warranty
+  kind: maker-page
+  publisher: Peak Design
+  archived: null
+  last_ok: '2026-12-23'
+pack-hacker-peak-design-travel-backpack-30l:
+  url: https://www.packhacker.com/travel-gear/peak-design/travel-backpack-30l/
+  kind: review
+  publisher: Pack Hacker
+  archived: null
+  last_ok: '2026-12-23'
+treeline-peak-design-travel-backpack-30l:
+  url: https://www.treelinereview.com/gearreviews/peak-design-travel-backpack-review
+  kind: review
+  publisher: Treeline Review
+  archived: null
+  last_ok: '2026-12-23'
+  published: '2025-07-11'
+peak-design-travel-backpack-45l:
+  url: https://www.peakdesign.com/global/products/travel-backpack
+  kind: maker-page
+  publisher: Peak Design
+  archived: null
+  last_ok: '2026-12-23'
+peak-design-travel-backpack-45l-x-pac:
+  url: https://www.peakdesign.com/global/products/travel-backpack
+  kind: maker-page
+  publisher: Peak Design
+  archived: null
+  last_ok: '2026-12-23'
+pack-hacker-peak-design-travel-backpack-45l:
+  url: https://www.packhacker.com/travel-gear/peak-design/travel-backpack/
+  kind: review
+  publisher: Pack Hacker
+  archived: null
+  last_ok: '2026-12-23'
