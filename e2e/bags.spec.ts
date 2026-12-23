@@ -473,9 +473,9 @@ test("the directory loads home-controls (not bag-controls) while theme, units an
   expect(problems).toEqual([]);
 });
 
-test("sorting draws every bag's figures again as they were built", { tag: "@light" }, async ({ page }) => {
-  const figures = () =>
-    page
+test("sorting draws every bag's figures again as they were built", { tag: "@light" }, async ({ browser, page }) => {
+  const figures = (list: Page) =>
+    list
       .locator(".dir [data-model]")
       .evaluateAll((bags) =>
         Object.fromEntries(
@@ -485,10 +485,14 @@ test("sorting draws every bag's figures again as they were built", { tag: "@ligh
           ]),
         ),
       );
+  // Without scripts, so the figures are the built ones.
+  const plain = await browser.newPage({ javaScriptEnabled: false });
+  await plain.goto("/bags");
+  const built = await figures(plain);
+  await plain.close();
   await gotoReady(page, "/bags?sort=weight-asc");
-  const built = await figures();
   const [first] = await rows(page).evaluateAll((bags) => bags.map(({ id }) => id));
   await apply(page).click();
   await expect(rows(page).first()).not.toHaveId(first ?? "");
-  expect(await figures()).toEqual(built);
+  expect(await figures(page)).toEqual(built);
 });
