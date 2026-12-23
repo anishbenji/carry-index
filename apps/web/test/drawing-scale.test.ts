@@ -17,7 +17,9 @@ import {
   listingViewHeight,
   pairLead,
   stackedViews,
+  tiltedLines,
   viewSize,
+  viewWidth,
 } from "../src/drawing-scale.ts";
 import type { Drawing, DrawingSet } from "../src/drawings.ts";
 import { BODY_BOXES, DRAWINGS } from "../src/drawings.ts";
@@ -393,4 +395,58 @@ it("stacks views for a second common-scale group only while it shares a scale", 
   const second = { types: ["tote", "duffel"], title: "Travel", chart: "standard", drawingScale: "common" } as const;
   expect(stackedViews(tote, [...TYPE_GROUPS, second])).toBe(true);
   expect(stackedViews(tote, [...TYPE_GROUPS, { ...second, drawingScale: "bands" }])).toBe(false);
+});
+
+describe("the lines of a bag drawn at an angle (tiltedLines)", () => {
+  // A bag 90 units high, its lower edge 45 units below the middle of a 300-unit frame, 200 units long at the drawing's scale.
+  const view = (angle: number, span = 2): Drawing => ({
+    src: "/drawings/x/sketch/x-sketch-front.svg",
+    width: 300,
+    height: 300,
+    scale: 300 / 90,
+    tilt: { angle, base: 0.15, middle: 0, span },
+  });
+  const lines = (angle: number) => {
+    const found = tiltedLines(view(angle), 90);
+    if (!found) throw new Error("no lines");
+    return found;
+  };
+
+  it("has none for a level view, whose width is its image's", () => {
+    expect(tiltedLines(set.front, 90)).toBeUndefined();
+    expect(viewWidth(set.front, 90)).toBe(viewSize(set.front, 90).width);
+  });
+
+  it("runs the width line along the bag and the height line square to it past the lower end", () => {
+    const { width, height } = lines(30);
+    expect([width.turn, height.turn]).toEqual([30, -60]);
+    // 54 px below the middle and 118 px along, in the bag's own axes: turned 30 degrees about the image's middle.
+    expect(width.x).toBeCloseTo(150 - 54 * Math.sin(Math.PI / 6), 6);
+    expect(width.y).toBeCloseTo(150 + 54 * Math.cos(Math.PI / 6), 6);
+    expect(height.x).toBeCloseTo(150 + 108 * Math.cos(Math.PI / 6), 6);
+    expect(height.y).toBeCloseTo(150 + 108 * Math.sin(Math.PI / 6), 6);
+  });
+
+  it("mirrors a bag that leans the other way, its labels still upright", () => {
+    const [right, left] = [lines(30), lines(-30)];
+    expect([left.width.turn, left.height.turn]).toEqual([-30, 60]);
+    for (const line of ["width", "height"] as const) {
+      expect(left[line].x).toBeCloseTo(300 - right[line].x, 6);
+      expect(left[line].y).toBeCloseTo(right[line].y, 6);
+    }
+    expect(left.room).toEqual({ left: right.room.right, right: right.room.left, bottom: right.room.bottom });
+  });
+
+  it("counts the lines' room in the width a list and a bag page fit", () => {
+    // Four times as wide as high, so its lines pass the image.
+    const tilted = view(50, 4);
+    const room = tiltedLines(tilted, 90)?.room ?? { left: 0, right: 0 };
+    expect(room.left).toBeGreaterThan(0);
+    expect(viewWidth(tilted, 90)).toBe(300 + room.left + room.right);
+    const views: DrawingSet = { front: tilted, back: view(-50, 4), iso: set.front };
+    const { wide, height } = bagLayout(views, true);
+    expect(wide).toBe(true);
+    expect(viewWidth(tilted, height)).toBeLessThanOrEqual(284);
+    expect(viewWidth(tilted, height + 1)).toBeGreaterThan(284);
+  });
 });

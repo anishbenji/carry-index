@@ -27,7 +27,7 @@ import {
 } from "../build/drawings.ts";
 import { edgeBytes } from "../build/site.ts";
 import { drawingViews } from "../src/drawing-scale.ts";
-import type { BodyBox, View, ViewBox } from "../src/drawings.ts";
+import type { BodyBox, BodyBoxes, View, ViewBox } from "../src/drawings.ts";
 import {
   BODY_BOXES,
   BODY_CENTRES,
@@ -35,6 +35,8 @@ import {
   baseDrop,
   bodyFoot,
   bodyScale,
+  bodyTilt,
+  checkBodyBox,
   checkBodyCentre,
   DRAWINGS,
   drawingFile,
@@ -43,6 +45,7 @@ import {
   ISO_PRESENCE,
   SCALED_VIEWS,
   shiftClass,
+  tiltedCss,
   VIEWS,
 } from "../src/drawings.ts";
 
@@ -56,7 +59,7 @@ function committedViewBox(code: string, view: View): ViewBox {
   return box;
 }
 
-function committedBox(code: string, view: View): BodyBox {
+function committedBox<V extends View>(code: string, view: V): NonNullable<BodyBoxes[V]> {
   const box = BODY_BOXES[code]?.[view];
   if (!box) throw new Error(`${code} has no ${view} body box`);
   return box;
@@ -685,10 +688,19 @@ describe("gridDrawing", () => {
   const committed = Object.values(DRAWINGS).flatMap((code) =>
     expectedViews(code).map((view) => ({ code, view, file: drawingFile(code, view) })),
   );
+  // Two tests read every committed drawing; redrawing them all twice nears the test time limit as bags are added.
+  const forms = new Map<string, { before: string; after: string; ungridded: string }>();
+  const formsOf = (file: string) => {
+    let form = forms.get(file);
+    if (!form) {
+      const before = cleanDrawing(readFileSync(`${REPO}${file}`, "utf8"));
+      form = { before, after: servedDrawing(before), ungridded: compactDrawing(before) };
+      forms.set(file, form);
+    }
+    return form;
+  };
   it.each(committed)("keeps the shape of $code $view as served: every point within 1/3 of a unit", ({ file }) => {
-    const before = cleanDrawing(readFileSync(`${REPO}${file}`, "utf8"));
-    const after = servedDrawing(before);
-    const ungridded = compactDrawing(before);
+    const { before, after, ungridded } = formsOf(file);
     if (after === ungridded) {
       expect(after).toBe(ungridded);
       return;
@@ -753,8 +765,8 @@ describe("gridDrawing", () => {
     const needed = Math.floor(committed.length / 2) + 1;
     let redrawn = 0;
     for (const { file } of committed) {
-      const before = cleanDrawing(readFileSync(`${REPO}${file}`, "utf8"));
-      if (servedDrawing(before) !== compactDrawing(before) && ++redrawn >= needed) break;
+      const { after, ungridded } = formsOf(file);
+      if (after !== ungridded && ++redrawn >= needed) break;
     }
     expect(redrawn).toBeGreaterThan(committed.length / 2);
   });
@@ -949,6 +961,27 @@ describe("loadDrawings reads only the catalogue's approved drawings (35 r8, P1)"
           centres,
         ),
       ).toThrow(/sketch-iso/);
+    } finally {
+      done();
+    }
+  });
+
+  it("gives a tilted front and back their lines' place and scale, and a level one none", async () => {
+    const { repo, done } = await fullRepo();
+    try {
+      const { rmSync } = await import("node:fs");
+      rmSync(repo + drawingFile(code, "side"));
+      const models = approvals(repo)
+        .filter((m) => m.slug === slug)
+        .map((m) => ({ ...m, builds: [{ dimensionsMm: { height: 100, width: 200 } }] }));
+      const centres = { ...SYNTHETIC_CENTRES, [code]: { front: [6, 10], side: null, back: [5, 10] } } as const;
+      const boxes = { [code]: { front: [8, 12, [0, 0, 10, 20], 45], back: [4, 14, [0, 0, 10, 20]] } } as const;
+      const set = loadDrawings(repo, models, boxes, { [code]: ["back"] }, centres).sets[slug];
+      expect(set?.front.tilt).toEqual({ angle: 45, base: expect.closeTo(0.1, 10), middle: 0.05, span: 2 });
+      expect(set?.front.scale).toBe(5);
+      expect(set?.back).toMatchObject({ scale: 2 });
+      expect(set?.back?.tilt).toBeUndefined();
+      expect(set?.back?.drop).toBeUndefined();
     } finally {
       done();
     }
@@ -1730,6 +1763,36 @@ describe("baseDrop: every view's body base on the side view's", () => {
     for (const [code, views] of Object.entries(SCALED_VIEWS)) {
       for (const view of views) expect(BODY_BOXES[code]?.[view], `${code} ${view}`).toBeDefined();
     }
+  });
+});
+
+describe("a bag drawn at an angle", () => {
+  const box: BodyBox = [40, 60, vb(100), 40];
+
+  it("keeps its body's place and turn, with the longest published width over the height", () => {
+    const sizes = [{ height: 200, width: 300 }, null, { height: 200, width: 500 }];
+    const tilt = bodyTilt(box, [55, 100], sizes);
+    expect(tilt).toEqual({ angle: 40, base: expect.closeTo(0.1, 10), middle: 0.05, span: 2.5 });
+    expect(bodyTilt([40, 60, vb(100)], [55, 100], sizes)).toBeUndefined();
+    expect(bodyTilt(box, [55, 100], [null])).toBeUndefined();
+  });
+
+  it("takes its scale from its own height and has no level base to line up", () => {
+    const boxes = { front: box, back: [30, 70, vb(100), -40] } as const;
+    expect(bodyScale(boxes, "back", vb(100), vb(100), "front")).toBeCloseTo(0.5, 10);
+    expect(baseDrop(boxes, "back", vb(100), vb(100), 0.5, "front")).toBe(0);
+  });
+
+  it.each([0, 90, -120, Number.NaN])("refuses %d degrees", (angle) => {
+    expect(() => checkBodyBox({ front: [40, 60, vb(100), angle] }, "front", vb(100))).toThrow(/degrees/);
+  });
+
+  it("adds the lines' rules only to a sheet that draws one", () => {
+    const level = { src: "/a.svg", width: 10, height: 10 };
+    const tilt = bodyTilt(box, [55, 100], [{ height: 200, width: 300 }]);
+    if (!tilt) throw new Error("not tilted");
+    expect(tiltedCss([undefined, { front: level, side: level }])).toBe("");
+    expect(tiltedCss([{ front: level, back: { ...level, tilt }, iso: level }])).toContain(".tilt-line");
   });
 });
 

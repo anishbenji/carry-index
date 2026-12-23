@@ -1,0 +1,139 @@
+model:
+  id: peak-design-travel-duffel-65l
+  brand: peak-design
+  label: Travel Duffel 65L
+  family: Travel Duffel
+  category: duffel
+  carry_modes: [hand, shoulder, backpack_straps]
+  use: [travel]
+  build_class: structured
+  drawings:
+  - file: drawings/peak-design-travel-duffel-65l/sketch/peak-design-travel-duffel-65l-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/peak-design-travel-duffel-65l/sketch/peak-design-travel-duffel-65l-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/peak-design-travel-duffel-65l/sketch/peak-design-travel-duffel-65l-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/peak-design-travel-duffel-65l/sketch/peak-design-travel-duffel-65l-sketch-side.svg
+    kind: drawing
+    view: side
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/peak-design-travel-duffel-65l/sketch/peak-design-travel-duffel-65l-sketch-open.svg
+    kind: drawing
+    view: open
+    label: Main compartment
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews: []
+  pitch:
+    text: A wide-opening travel holdall whose handles reposition for short backpack carry.
+    basis: ours
+    decided: '2026-12-23'
+    source: peak-design-travel-duffel-65l
+variants:
+- id: travel-duffel-65l-versa-shell-600d
+  name: Travel Duffel 65L
+  short_name: Versa Shell 600D
+  page: peak-design-travel-duffel-65l
+  link:
+    url: https://www.peakdesign.com/global/products/travel-duffel
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell: [peak-design-versa-shell-600d-nylon]
+    shell_as_written: Versa Shell™ 600D weatherproof, 100% recycled nylon canvas
+    lining: High-visibility grey nylon
+    other: 900D waterproof bottom liner
+  volume_l: 65
+  weight_g: 1300
+  dims_cm:
+    h: 32
+    w: 76
+    d: 34
+  as_written:
+    weight: 1.3kg (2.9lb)
+    dims: '76cm x 34cm x 32cm (29.9" x 13.4" x 12.6")'
+    volume: 65L
+  units:
+    weight:
+      metric:
+        g: 1300
+        from: maker
+      imperial:
+        lb: 2.9
+        from: maker
+    dims:
+      metric:
+        cm: [32, 76, 34]
+        from: maker
+      imperial:
+        in: [12.6, 29.9, 13.4]
+        from: maker
+  opening: Extra-long top zip
+  price:
+    amount: 179.95
+    currency: USD
+    seller: peak-design
+  colourways:
+  - name: Black
+  - name: Eclipse
+  warranty: Peak Design's lifetime guarantee covers manufacturing defects and failures that stop a product working.
+  checks:
+  - date: '2026-12-23'
+    source: peak-design-travel-duffel-65l
+    basis: page
+    method: Maker product page, 65L in Black; Specs and Materials; regular price
+    fields: [name, volume_l, weight_g, dims_cm, fabric.shell, fabric.lining, opening, price, colourways]
+    note: 'Selection read, 65L in Black: https://support.peakdesign.com/products/travel-duffel?Color=Black&Size=65L. Peak Design lists the figures without axis labels, in the order width, depth, height. The front and side photos show the longest as width, the shortest as height and the middle one as depth. Gin-ichi labels the 65L H32 × W76 × D34 cm (https://www.ginichi.com/shop/g/g133814/).'
+  - date: '2026-12-23'
+    source: peak-design-warranty
+    basis: page
+    method: Maker warranty page
+    fields: [warranty]
+  card:
+    opens: null
+    laptop_access: null
+    laptop_fits: null
+    zips:
+    - words: '#10 UltraZip™ main zip'
+      basis: page
+      source: peak-design-travel-duffel-65l
+      read: '2026-12-23'
+      quote: 'A burly #10 weatherproof UltraZip™ can withstand decades of use'
+    max_load: null
+    hip_belt: null
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets: null
+    hidden_pocket: null
+    luggage_pass_through:
+      value: true
+      basis: page
+      source: peak-design-travel-duffel-65l
+      read: '2026-12-23'
+      quote: also double as a luggage pass-through for roller bag carry
+features:
+- id: peak-design-travel-duffel-65l-feature
+  text: You can clip a camera cube inside to stop it sliding around.
+  scope: design
+  status: approved
+  sources: [peak-design-travel-duffel-65l]
+  applies_to:
+  - travel-duffel-65l-versa-shell-600d
+claims: []
