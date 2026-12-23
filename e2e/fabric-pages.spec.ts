@@ -23,7 +23,8 @@ const shown = (page: Page) =>
         (el) => el.value,
       );
       // A version's switch and its pane show and hide together; a bag with one version has no switch.
-      if (card.querySelector(".bsw") && `${switches}` !== `${panes}`)
+      const several = card.querySelectorAll(".bp > .more a").length > 1;
+      if (`${switches}` !== `${several ? panes : ""}`)
         throw new Error(`${card.id} shows panes ${panes} with switches ${switches}`);
       return [card.id, ...links.map((el) => el.getAttribute("href")?.split("#v-")[1])];
     }),
