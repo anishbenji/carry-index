@@ -46,7 +46,7 @@ function lines({ file, page }: PageSpec): Lines {
 }
 
 function cardHtml([top, name, line]: Lines, bag: boolean, font: string, svg: string, linked = false) {
-  const size = name.length > (bag ? 16 : 12) ? 80 : 96;
+  const size = bag && name.length > 32 ? 64 : name.length > (bag ? 16 : 12) ? 80 : 96;
   const picture = Buffer.from(svg).toString("base64");
   return `<style>@font-face{font-family:A;src:url(data:font/woff2;base64,${font});font-weight:100 900;font-stretch:62% 125%}
 *{box-sizing:border-box;margin:0}body{width:1200px;height:630px;background:#f3f5f4;color:#182739;font-family:A;position:relative;overflow:hidden}
