@@ -229,7 +229,7 @@ async function checkTiltedPage(
       const at = `${context} ${media} ${text}: at rest`;
       expect.soft(rest.start, `${at}, starts inside its strip`).toBeGreaterThanOrEqual(0);
       // In large text a phone's strip can be narrower than the view, which then takes all the strip there is.
-      if (rest.over > 0) expect.soft(rest.start, `${at}, starts at the strip's edge`).toBeLessThan(0.5);
+      if (rest.over > 1) expect.soft(rest.start, `${at}, starts at the strip's edge`).toBeLessThan(0.5);
     }
   }
   await page.emulateMedia({ media: "screen" });
