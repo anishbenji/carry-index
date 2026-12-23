@@ -375,6 +375,8 @@ async function checkTiltedPage(
       for (let el = image.parentElement; el; el = el.parentElement) el.style.contentVisibility = "visible";
     }
   });
+  // A list shows its other cards' drawings once the first card's have loaded (`data-hold`).
+  await expect(page.locator(".draw .tilted img:visible")).toHaveCount(expected.length);
   for (const [media, text] of [
     ["screen", "100%"],
     ["screen", "200%"],
