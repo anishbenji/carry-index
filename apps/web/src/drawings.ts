@@ -541,8 +541,8 @@ export const BODY_BOXES: Readonly<Record<string, Partial<Record<View, BodyBox>>>
     side: [200, 2254, [0, 0, 1736, 2500]],
   },
   "dsptch-unit-sling-bag": {
-    front: [748.5, 2465, [0, 0, 2009, 2500]],
-    back: [731.5, 2464.5, [0, 0, 2230, 2500]],
+    front: [1159, 2320, [0, 0, 2009, 2500], 53],
+    back: [1254, 2428.5, [0, 0, 2230, 2500], -54],
   },
   "dsptch-unit-shoulder-bag": {
     front: [652.5, 2454.5, [0, 0, 2906, 2500]],
@@ -642,7 +642,7 @@ export const BODY_CENTRES: Readonly<
   "aer-go-pack-2": { front: [896, 1792], side: [922, 1534], back: [1036.5, 2086] },
   "db-weigh-lighter-backpack-25l": { front: [650.5, 1290], side: [515.5, 1121], back: [783, 1580] },
   "db-weigh-lighter-sling-10l": { front: [2017.5, 3851], side: [822, 1736], back: [2062.5, 4199] },
-  "dsptch-unit-sling-bag": { front: [844, 2009], side: null, back: [1392.5, 2230] },
+  "dsptch-unit-sling-bag": { front: [1021, 2009], side: null, back: [1097, 2230] },
   "dsptch-unit-shoulder-bag": { front: [1479.5, 2906], side: null, back: [982.5, 1994] },
 };
 
@@ -741,6 +741,7 @@ export const SCALED_VIEWS: Readonly<Record<string, readonly View[]>> = {
   "db-weigh-lighter-sling-10l": ["front", "back"], // +8.2 % and -3.6 %: the straps stand above the front's body.
   // "scaling changes are fine - this should be the standard going forward got side, back & front views" (owner, 17 Dec 2026, D424)
   "dsptch-unit-shoulder-bag": ["back"], // +34.8 %: the strap stands above the back's body.
+  "dsptch-unit-sling-bag": ["back"], // -1.1 %.
 };
 
 /** A listing fit: the share of its band's scale its views are drawn at, and its ¾'s height over theirs. */
@@ -761,6 +762,8 @@ export const LISTING_FIT: Readonly<Record<string, ListingFit>> = {
   levo36: { views: 0.914, iso: 1.08 },
   // "yes to the Unit Shoulder 92% scale" (owner, 23 Dec 2026, D692): the back and ¾ fill the 307 px pair.
   "dsptch-unit-shoulder-bag": { views: 0.92, iso: 1.63 },
+  // The back and its lines fill the 307 px column; the ¾ keeps the mean of the front's and back's drawn heights.
+  "dsptch-unit-sling-bag": { views: 0.92, iso: 2.14 },
 };
 
 /**
