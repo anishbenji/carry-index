@@ -205,6 +205,29 @@ describe("sharing images", () => {
     expect(() => sharingCards(app, sitePages(CATALOGUE), new Map())).toThrow(/three-quarter/);
   });
 
+  it("sets a bag name of over 32 characters smaller, so it does not run to a fourth line", () => {
+    const size = (name: string) => bag(name, "<svg/>").html.match(/h1\{font-size:(\d+)px/)?.[1];
+    expect(size("Example Pack")).toBe("96");
+    expect(size("Example Packable Travel Backpack")).toBe("80");
+    expect(size("Example Ruck Double Compartment 18L")).toBe("64");
+  });
+
+  it("uses the front drawing until the bag has a three-quarter one", () => {
+    const front = { src: "/drawings/x/sketch/x-sketch-front.svg", width: 100, height: 100 };
+    const svgs = new Map([
+      [front.src, '<svg id="front"/>'],
+      [iso.src, '<svg id="iso"/>'],
+    ]);
+    const picture = (views: Partial<Record<"iso", typeof iso>>) => {
+      const drawing = { front, side: front, ...views };
+      const pages = sitePages({ ...CATALOGUE, models: [model], listing: [] }, { [model.slug]: drawing });
+      const html = sharingCards(app, pages, svgs).cards.find((card) => card.page.startsWith("bags/"))?.html;
+      return Buffer.from(html?.match(/<img src="data:image\/svg\+xml;base64,([^"]+)/)?.[1] ?? "", "base64").toString();
+    };
+    expect(picture({})).toBe('<svg id="front"/>');
+    expect(picture({ iso })).toBe('<svg id="iso"/>');
+  });
+
   it("shows the first bag a post links to, and the site's drawing on a post that links to none", () => {
     const svg = '<svg id="linked"/>';
     const post = (body: string) =>
