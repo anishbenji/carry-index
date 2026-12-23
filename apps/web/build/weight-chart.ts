@@ -19,14 +19,20 @@ function serialize([tag, attrs, children]: Shape): string {
     .join("")}>${content}</${tag}>`;
 }
 /** The guides' lines inside the plot, for the copy a page in forced colours draws over the still picture. */
-function rays(shapes: readonly Shape[], { left, bottom }: { left: number; bottom: number }): string {
+function rays(
+  shapes: readonly Shape[],
+  { left, bottom, top: ceiling }: { left: number; bottom: number; top: number },
+): string {
   return shapes
     .flatMap(([, , children]) => (typeof children === "object" ? children : []))
     .filter(([, { class: name }]) => name === "ray")
-    .map(([, { d }]) => {
-      const [x = 0, y = 0, right = 0, top = 0] = String(d).slice(1).split(/[ L]/).map(Number);
+    .flatMap(([, { d }]) => String(d).slice(1).split(" M"))
+    .map((segment) => {
+      const [x = 0, y = 0, right = 0, top = 0] = segment.split(/[ L]/).map(Number);
       const from = Math.max(0, (left - x) / (right - x), (y - bottom) / (y - top));
-      return `M${[x + from * (right - x), y - from * (y - top)].map((n) => n.toFixed(1)).join(" ")}L${right.toFixed(1)} ${top.toFixed(1)}`;
+      const to = Math.min(1, (y - ceiling) / (y - top));
+      const point = (v: number) => [x + v * (right - x), y - v * (y - top)].map((n) => n.toFixed(1)).join(" ");
+      return from < to ? `M${point(from)}L${point(to)}` : "";
     })
     .join("");
 }

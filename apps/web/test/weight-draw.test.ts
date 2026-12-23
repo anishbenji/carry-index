@@ -135,3 +135,56 @@ it.each([false, true])("keeps distinct guides with both a 70 L and a 103 g/L bag
     }
   }
 });
+
+it.each([
+  [[15, 30, 40, 70], 42, 65],
+  [[15, 30, 40, 42, 70], 44, 65],
+  [[15, 30, 40, 42, 65, 70, 80], 44, 60],
+  [[15, 35, 55, 65], 37, 50],
+] as const)("skips only the last empty stretch in %j", async (litres, from, to) => {
+  const bags = records(litres.map((l, i) => [`bag-${i}`, "Bag", "Bag", 0, [[l, 500 + 20 * l, 0, "2 lb"]]]));
+  const render = (active: Set<string> | null) =>
+    draw(bags, 1082, 1120, active, false, false, async () => {}, [], chartScale(bags));
+  const full = await render(null);
+  const filtered = await render(new Set(["bag-0"]));
+  expect(filtered.screen.map((s) => s.dots)).toEqual(full.screen.map((s) => s.dots));
+  expect(full.seen).toContain(`${from}–${to} L omitted`);
+  const shapes = all(full.shapes);
+  expect(shapes.some((s) => s[2] === `${from}–${to} L omitted`)).toBe(true);
+  const ticks = shapes.flatMap(([tag, attrs, text]) =>
+    tag === "text" && attrs.y === full.plot.bottom + 18 ? [Number(text)] : [],
+  );
+  expect(ticks.some((v) => v <= from)).toBe(true);
+  expect(ticks.some((v) => v >= to)).toBe(true);
+  expect(ticks.every((v) => v <= from || v >= to)).toBe(true);
+  const lines = shapes.filter((s) => s[1].class === "ray");
+  expect(lines.length).toBeGreaterThan(0);
+  for (const [, attrs] of lines) {
+    const [x, y, left, yl, right, yr, end, top] = String(attrs.d)
+      .slice(1)
+      .split(/[ LM]+/)
+      .map(Number);
+    if (
+      x === undefined ||
+      y === undefined ||
+      left === undefined ||
+      yl === undefined ||
+      right === undefined ||
+      yr === undefined ||
+      end === undefined ||
+      top === undefined
+    )
+      throw Error("missing guide segment");
+    expect(right).toBeGreaterThan(left);
+    expect((yl - y) / from).toBeCloseTo((yr - y) / to, 7);
+    expect((yl - y) / (left - x)).toBeCloseTo((top - yr) / (end - right), 7);
+  }
+});
+
+it("leaves a gap just under 20 L at the same scale as the rest of the chart", async () => {
+  const bags = records([10, 20, 39.9].map((l, i) => [`bag-${i}`, "Bag", "Bag", 0, [[l, 900, 0, "2 lb"]]]));
+  const result = await draw(bags, 1082, 1120, null, false, false, async () => {}, [], chartScale(bags));
+  const [a = 0, b = 0, c = 0] = result.screen.map((s) => s.x);
+  expect((c - b) / (b - a)).toBeCloseTo(1.99, 7);
+  expect(result.seen).not.toContain("omitted");
+});

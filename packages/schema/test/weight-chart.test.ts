@@ -7,6 +7,8 @@ it("accepts only known fabrics and shapes and integer tenths for saved chart pos
   const light = Array(6).fill("#123456");
   const metric = { rates: [40, 35], day: light.slice(0, 2), night: light.slice(0, 2) };
   const scale = {
+    from: 0,
+    skip: 0,
     x0: 17,
     dx: 6,
     low: 650,
@@ -28,6 +30,10 @@ it("accepts only known fabrics and shapes and integer tenths for saved chart pos
   for (const changed of [
     { ...data, other: 1 },
     ...[
+      { skip: -1 },
+      { from: 19, skip: 20 },
+      { from: 19 },
+      { dx: 2 },
       { dx: 0 },
       { low: -1 },
       { night: ["bad", ...light.slice(1)] },

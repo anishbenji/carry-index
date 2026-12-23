@@ -49,9 +49,16 @@ export type ScaleName = keyof typeof SCALES;
 function extent(bags: readonly BagRecord[], scale: Scale) {
   const x0 = Math.max(0, Math.floor(Math.min(...bags.map((b) => b.minL))) - scale.pad),
     low = Math.max(0, Math.floor(Math.min(...bags.map((b) => b.minG)) / 100) * 100 - 50);
+  // Keep two litres above and five below the neighbours, then compress the rest to a two-litre strip.
+  const sizes = bags.flatMap((b) => b.builds.map((d) => d.litres)).sort((a, b) => a - b);
+  const gap = sizes.findLastIndex((v, i) => v - (sizes[i - 1] ?? v) >= 20);
+  const from = gap < 0 ? 0 : Math.ceil(sizes[gap - 1] ?? 0) + 2;
+  const skip = gap < 0 ? 0 : Math.floor(sizes[gap] ?? 0) - 5 - from - 2;
   return {
+    from,
+    skip,
     x0,
-    dx: Math.ceil(Math.max(...bags.map((b) => b.maxL))) + scale.pad - x0,
+    dx: Math.ceil(Math.max(...bags.map((b) => b.maxL))) + scale.pad - x0 - skip,
     low,
     dy: Math.ceil(Math.max(...bags.map((b) => b.maxG)) / 100) * 100 + 80 - low,
   };

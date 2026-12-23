@@ -43,6 +43,8 @@ const guides = z
     "Each guide needs both colours",
   );
 const scale = z.strictObject({
+  from: index,
+  skip: index,
   x0: index,
   dx: z.int().positive(),
   low: index,
@@ -67,12 +69,23 @@ export const weightChartSchema = z.strictObject({
   wide: z.array(label),
 });
 // Cross-record checks run at the seal after structural validation.
-export const checkedChart = weightChartSchema.refine(
-  ({ models, phone, wide }) =>
-    [phone, wide].every((labels) => {
-      const ids = new Set(labels.map((l) => l[0]));
-      return ids.size === labels.length && labels.every((l) => l[0] < models.length);
-    }),
-  "Each label must identify a different model in this chart",
-);
+export const checkedChart = weightChartSchema
+  .refine(({ models, scale }) => {
+    const { from, skip, low, dy, x0, dx } = scale;
+    if (skip ? from <= x0 || from + 2 >= x0 + dx : from !== 0) return false;
+    return models.every((model) =>
+      model[4].every(
+        ([l, g]) =>
+          g >= low && g <= low + dy && l >= x0 && l <= x0 + dx + skip && (!skip || l <= from || l >= from + skip + 2),
+      ),
+    );
+  }, "Each mark must be on the chart and outside the omitted interval")
+  .refine(
+    ({ models, phone, wide }) =>
+      [phone, wide].every((labels) => {
+        const ids = new Set(labels.map((l) => l[0]));
+        return ids.size === labels.length && labels.every((l) => l[0] < models.length);
+      }),
+    "Each label must identify a different model in this chart",
+  );
 export type WeightChart = z.infer<typeof weightChartSchema>;

@@ -7,11 +7,21 @@ import { records } from "../src/weight/draw.ts";
 let svg: SVGSVGElement;
 
 beforeEach(async () => {
-  // A far larger bag leaves the first two a few pixels apart.
+  // Keep a continuous scale with two marks only a few pixels apart.
   const models: WeightChart["models"] = [
     ["near", "Near bag", "Near bag", 0, [[27, 1440, 0, "3.2 lb"]]],
     ["beside", "Beside bag", "Beside bag", 0, [[28, 1440, 0, "3.2 lb"]]],
     ["far", "Far bag", "Far bag", 0, [[70, 1300, 0, "2.9 lb"]]],
+    [
+      "middle",
+      "Middle bag",
+      "Middle bag",
+      0,
+      [
+        [42, 1200, 0, "2.6 lb"],
+        [56, 1500, 0, "3.3 lb"],
+      ],
+    ],
   ];
   const data: WeightChart = { models, phone: [], wide: [], scale: chartScale(records(models)) };
   vi.stubGlobal("fetch", async () => new Response(JSON.stringify(data)));
