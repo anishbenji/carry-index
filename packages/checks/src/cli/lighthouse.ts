@@ -358,7 +358,13 @@ try {
     try {
       for (const page of pages) {
         const pageRuns = runs.get(new URL(page.path, base).href) ?? [];
-        for (const line of navigationDiagnosticLines(page, pageRuns, confirmedAt)) console.log(printable(line));
+        const lines = navigationDiagnosticLines(
+          page,
+          pageRuns,
+          confirmedAt,
+          live === undefined ? LOCAL_BUILT : parsed.built,
+        );
+        for (const line of lines) console.log(printable(line));
       }
     } catch (error) {
       console.log(

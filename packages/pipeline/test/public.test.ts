@@ -2324,11 +2324,22 @@ const approved: Record<string, { versions: string[]; comparison?: string }> = {
       "ct21-plus-waxed-canvas",
     ],
   },
+  "db-journey/db-weigh-lighter-backpack-25l": { versions: ["weigh-lighter-backpack-25l-graflyte"] },
   "db-journey/db-weigh-lighter-hugger-30l": {
     versions: ["weigh-lighter-hugger-backpack-30l-weigh-darker"],
     comparison: "hugger-backpack-30l-oatmilk",
   },
+  "db-journey/db-weigh-lighter-sling-10l": { versions: ["weigh-lighter-sling-10l-graflyte"] },
   "dsptch/dsptch-daypack": { versions: ["dsptch-daypack-x-pac-x10", "dsptch-daypack-x-pac-x50-tactical"] },
+  "dsptch/dsptch-unit-shoulder-bag": {
+    versions: [
+      "dsptch-unit-shoulder-bag-cordura-500d",
+      "dsptch-unit-shoulder-bag-epx200",
+      "dsptch-unit-shoulder-bag-epx400",
+      "dsptch-unit-shoulder-bag-ultra",
+      "dsptch-unit-shoulder-bag-x50",
+    ],
+  },
   "evergoods/evergoods-civic-access-pouch-0-5l": {
     versions: ["civic-access-pouch-0-5l", "civic-access-pouch-0-5l-waxed-canvas"],
   },

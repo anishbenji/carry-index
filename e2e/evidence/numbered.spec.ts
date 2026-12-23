@@ -137,10 +137,15 @@ test("data saver waits, sort then filter draws only matches", once, async ({ pag
   // just before 25 L, and a version matches when any part of its reported range is inside it.
   const weights = await page.locator(cards).evaluateAll((els) =>
     els.map((el) => {
-      const versions = JSON.parse(el.getAttribute("data-figures") ?? "[]") as [string, number][];
+      const versions = (el.getAttribute("data-figures")?.split(";") ?? []).map((version): [string, number] => {
+        const [slug = "", grams] = version.split("|");
+        return [slug, Number(grams)];
+      });
       if (versions.length === 0) return Number(el.getAttribute("data-weight-g"));
       const inBand = ([slug]: [string, number]) => {
-        const sizes = el.querySelector<HTMLElement>(`[data-version="${slug}"]`)?.dataset.vol?.split(",") ?? [];
+        const pane = el.querySelector(`.bp:has(> .more a[href$="#v-${slug}"])`)?.getAttribute("data-bp");
+        const label = el.querySelector(`.bsw input[value="${pane}"]`)?.closest<HTMLElement>("[data-vol]");
+        const sizes = label?.dataset.vol?.split(",") ?? [];
         return sizes.some((size) => {
           const ends = size.split("-").map(Number);
           return Math.max(...ends) >= 20 && Math.min(...ends) < 25;

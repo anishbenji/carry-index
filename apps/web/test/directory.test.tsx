@@ -19,12 +19,14 @@ import {
   TYPE_SECTIONS,
   typeIsLive,
 } from "../src/directory.ts";
+import { fabricGrade, formatFabric } from "../src/format.ts";
 import { HomePage } from "../src/HomePage.tsx";
+import { cardKeys, figuresText } from "../src/listing-view.ts";
 import { BagPage } from "../src/pages.tsx";
 import { BACKPACK_FALLBACK_FILE, backpackFallbacks, TYPE_GROUPS } from "../src/routes.ts";
 import { initDirectory } from "../src/scripts/directory-dom.ts";
-import { parse } from "../src/scripts/listing-rules.ts";
-import { selectedValue, selection } from "../src/scripts/version-selection.ts";
+import { parse, SORT } from "../src/scripts/listing-rules.ts";
+import { bagValue, selectedValue, selection } from "../src/scripts/version-selection.ts";
 import { modelSummary } from "../src/view.ts";
 import { CATALOGUE } from "./fixtures.ts";
 
@@ -794,7 +796,8 @@ describe("the filters", () => {
       apply().click();
       const el = get("#bag-city");
       const links = [...el.querySelectorAll<HTMLElement>("li[data-vol]")];
-      const row = { el, versions: links.map((link) => ({ slug: link.dataset.version ?? "" })) };
+      const slugOf = (link: HTMLElement) => link.querySelector("a")?.getAttribute("href")?.split("#v-")[1] ?? "";
+      const row = { el, versions: links.map((link) => ({ slug: slugOf(link), vol: link.dataset.vol ?? "" })) };
       const pick = selection(
         row,
         links.map((link) => !link.hidden),
@@ -821,6 +824,16 @@ describe("the filters", () => {
     expect(facts()).toEqual(["18–25 L", "812–1 234 g", "1.78–2.7 lb"]);
   });
 
+  it("keeps a figure's decimals whole when it draws them again", () => {
+    const fine = bag("fine", 0, { builds: [{ ...LIGHT, capacityLitres: 18.1234 }, HEAVY] });
+    open("?style=daypack", [fine]);
+    const litres = () => get("#bag-fine .litres").textContent;
+    const built = litres();
+    expect(built).toContain("18.1234");
+    enter("18", "");
+    expect(litres()).toBe(built);
+  });
+
   it("sorts by the summary's first matching version even when all pass", () => {
     open("?style=daypack&sort=capacity-desc", [mixed, bag("mid", 24.8), bag("low", 22)]);
     apply().click();
@@ -843,7 +856,7 @@ describe("the filters", () => {
   it("checks version identity on the first filter only and reuses its figures", () => {
     open("", [mixed]);
     const el = get("#bag-mixed");
-    const versions = modelSummary(mixed).versions.map(({ slug }) => ({ slug }));
+    const versions = modelSummary(mixed).versions.map((b) => ({ slug: b.slug, vol: String(b.capacityLitres) }));
     const row = { el, versions };
     const mask = [true, true, true];
     const state = parse("?maker=second-maker");
@@ -854,6 +867,41 @@ describe("the filters", () => {
     expect(selection(row, mask, state)?.[0]?.[0]).toBe("standard");
     delete el.dataset.figures;
     expect(selection(row, [false, true, false], state)?.[0]?.[0]).toBe(LIGHT.slug);
+  });
+
+  it("sorts a whole bag of several versions by the values a bag of one carries", () => {
+    const unpriced = bag("unpriced", 0, {
+      builds: [
+        { ...HEAVY, listPrice: null },
+        { ...LIGHT, listPrice: null },
+      ],
+    });
+    const partly = bag("partly", 0, { builds: [HEAVY, { ...LIGHT, listPrice: null }] });
+    const alike = bag("alike", 0, { builds: [LIGHT, { ...LIGHT, slug: "alike-other" }] });
+    for (const model of [mixed, PACK, unpriced, partly, alike]) {
+      const { versions } = modelSummary(model);
+      const keys = cardKeys(model);
+      const el = document.createElement("li");
+      el.dataset.figures = figuresText(model, (b) => fabricGrade(b) || formatFabric(b.fabric));
+      const row = { el, versions: versions.map((b) => ({ slug: b.slug, vol: String(b.capacityLitres) })) };
+      const { price } = keys;
+      expect(Object.fromEntries(Object.keys(SORT).map((sort) => [sort, bagValue(row, sort)])), model.slug).toEqual({
+        "weight-asc": String(keys.weight[0]),
+        "weight-desc": String(keys.weight[1]),
+        "capacity-asc": String(keys.capacity[0]),
+        "capacity-desc": String(keys.capacity[1]),
+        "price-asc": price ? String(price[0]) : "",
+        "gpl-asc": String(keys.gramsPerLitre[0]),
+        "maker-asc": undefined,
+        "fabric-asc": keys.fabricSort,
+      });
+    }
+    expect(bagValue({ el: document.createElement("li"), versions: [] }, "weight-asc")).toBeUndefined();
+  });
+
+  it("refuses text that would be read as another figure or version", () => {
+    expect(() => figuresText(mixed, () => "nylon; canvas")).toThrow("a figure's text holds ; or |");
+    expect(() => figuresText(mixed, () => "nylon|canvas")).toThrow("a figure's text holds ; or |");
   });
 
   it("leave the list as built until a shared link is applied", () => {

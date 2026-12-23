@@ -438,17 +438,9 @@ describe("UHMWPE backpacks", () => {
       const first = cards[0] as HTMLElement;
       expect({ ...first.dataset }).toEqual({
         model: "example-pack-30l",
-        weightMax: "1234",
-        weightG: "812",
-        capacityL: "30",
         t: "mexample-maker bultralight sdaypack cbackpack_straps chand",
-        fabricSort: "ULTRA 200X / ULTRA 400X",
-        price: "199",
-        gpl: "27.1",
-        figures: JSON.stringify([
-          ["example-pack-30l-light", 812, 30, 199, 27.1, "ULTRA 200X"],
-          ["example-pack-30l-heavy", 1234, 30, 249, 41.1, "ULTRA 400X"],
-        ]),
+        // Its range ends, fabrics and prices are worked out from these, and its litres from each version's `data-vol`.
+        figures: "example-pack-30l-light|812|199|27.1|ULTRA 200X;example-pack-30l-heavy|1234|249|41.1|ULTRA 400X",
       });
       expect([...(first.querySelector(".specs")?.querySelectorAll("dt, dd") ?? [])].map(text)).toEqual([
         "Volume",

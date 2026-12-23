@@ -4,6 +4,7 @@ import { bagLayout, drawingViews } from "../apps/web/src/drawing-scale.ts";
 import { DRAWINGS, SCALED_VIEWS } from "../apps/web/src/drawings.ts";
 import { fabricGrid } from "../apps/web/src/fabric-grid.ts";
 import { CATALOGUE } from "../apps/web/test/fixtures.ts";
+import { cardFigures } from "./card-figures.ts";
 import { bagPageFixture, comparisonFixture } from "./comparison-fixture.ts";
 import { exportedDrawingSets, exportedModels } from "./drawing-catalogue.ts";
 import { cardPages, oneColumn, watch } from "./ready.ts";
@@ -67,11 +68,10 @@ test("sort by price and the build-class chips work on the cards and the table", 
   await sort.focus();
   await expect(page.locator("[data-facets][data-ready]").first()).toBeAttached();
   await sort.selectOption("price-asc");
-  const prices = await page
-    .locator("[data-facet-list] > li:not([hidden])")
-    .evaluateAll((cards) =>
-      cards.map((c) => (c.hasAttribute("data-price") ? Number(c.getAttribute("data-price")) : null)),
-    );
+  const prices = (await cardFigures(page.locator("[data-facet-list] > li:not([hidden])"))).map((card) => {
+    const listed = card.prices.filter((price) => price !== null);
+    return listed.length > 0 ? Math.min(...listed) : null;
+  });
   const priced = prices.filter((price) => price !== null);
   expect(priced.length).toBeGreaterThan(1);
   // A bag with no price, such as a discontinued one, comes after every priced bag.

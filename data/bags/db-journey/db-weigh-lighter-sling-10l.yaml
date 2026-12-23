@@ -1,0 +1,137 @@
+model:
+  id: db-weigh-lighter-sling-10l
+  brand: db-journey
+  label: Weigh Lighter Sling 10L
+  family: Sling
+  category: sling
+  sub_styles: [edc-sling]
+  carry_modes: [shoulder]
+  use: [outdoor]
+  build_class: ultralight
+  drawings:
+  - file: drawings/db-weigh-lighter-sling-10l/sketch/db-weigh-lighter-sling-10l-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/db-weigh-lighter-sling-10l/sketch/db-weigh-lighter-sling-10l-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/db-weigh-lighter-sling-10l/sketch/db-weigh-lighter-sling-10l-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/db-weigh-lighter-sling-10l/sketch/db-weigh-lighter-sling-10l-sketch-side.svg
+    kind: drawing
+    view: side
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/db-weigh-lighter-sling-10l/sketch/db-weigh-lighter-sling-10l-sketch-open.svg
+    kind: drawing
+    view: open
+    label: Main compartment
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews: []
+  pitch:
+    text: An ultralight ski-touring sling with elastic cords and quick-release pull tabs to compress the main compartment.
+    basis: ours
+    decided: '2026-12-23'
+    source: db-weigh-lighter-sling-10l-weigh-darker
+variants:
+  - id: weigh-lighter-sling-10l-graflyte
+    name: Weigh Lighter Sling 10L
+    page: db-weigh-lighter-sling-10l-weigh-darker
+    link:
+      url: https://dbjourney.com/en-us/products/weigh-lighter-sling-10l-weigh-darker
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell: [aluula-graflyte]
+      shell_as_written: 'Main: 100% Polyethylene (ALUULA Graflyte™️ )'
+      lining: 93.7% Polyamide, 6.3% Polyester
+    volume_l: 10
+    weight_g: 138
+    dims_cm:
+      h: 20
+      w: 34
+      d: 15
+    as_written:
+      weight: 0.3 lbs in the specifications on the US page; 0.138 kg on the UK page; 138g base weight in the description
+      dims: 7.87 x 13.39 x 5.91 in (H x W x D) on the US page; 20 x 34 x 15 cm (H x W x D) on the UK page
+      volume: 10L
+    price:
+      amount: 199
+      currency: USD
+      seller: db-journey
+    colourways:
+      - name: Weigh Darker
+      - name: Monochrome
+        page: db-weigh-lighter-sling-10l-monochrome
+    made_in: Vietnam
+    units:
+      weight:
+        metric:
+          g: 138
+          from: maker
+        imperial:
+          lb: 0.3
+          from: maker
+      dims:
+        metric:
+          cm: [20, 34, 15]
+          from: maker
+        imperial:
+          in: [7.87, 13.39, 5.91]
+          from: maker
+    checks:
+      - date: '2026-12-22'
+        source: db-weigh-lighter-sling-10l-weigh-darker
+        basis: page
+        method: Maker product page, US store; regular price
+        fields: [name, volume_l, weight_g, dims_cm, fabric.shell, fabric.lining, price, colourways, made_in]
+      - date: '2026-12-22'
+        source: db-weigh-lighter-sling-10l-monochrome
+        basis: page
+        method: Maker product page, US store; same figures as Weigh Darker
+        fields: [volume_l, weight_g, dims_cm, price, colourways]
+      - date: '2026-12-22'
+        source: db-weigh-lighter-sling-10l-weigh-darker-uk
+        basis: page
+        method: Maker product page, UK store, for the kilogram and centimetre figures
+        fields: [weight_g, dims_cm]
+    card:
+      opens: null
+      laptop_access: null
+      laptop_fits: null
+      zips: []
+      max_load: null
+      hip_belt:
+        value: included
+        basis: page
+        source: db-weigh-lighter-sling-10l-weigh-darker
+        read: '2026-12-22'
+        quote: Stabilizing, fully-adjustable hip belt
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets: null
+      hidden_pocket: null
+      luggage_pass_through: null
+features:
+  - id: db-weigh-lighter-sling-10l-feature
+    text: Sections in the main compartment keep your climbing skins separate from your snacks.
+    scope: design
+    status: approved
+    sources: [db-weigh-lighter-sling-10l-weigh-darker]
+    applies_to:
+      - weigh-lighter-sling-10l-graflyte
+claims: []
