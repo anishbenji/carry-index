@@ -537,6 +537,7 @@ describe("rawFetch", () => {
       contentType: "text/html",
       bytes: brotliCompressSync(page).length,
       sha256,
+      rawHeaders: expect.arrayContaining(["content-encoding", "br"]),
     });
     expect(gzip).toEqual({
       status: 200,
@@ -544,6 +545,7 @@ describe("rawFetch", () => {
       contentType: "text/html",
       bytes: gzipSync(page).length,
       sha256,
+      rawHeaders: expect.arrayContaining(["content-encoding", "gzip"]),
     });
   });
 
@@ -616,6 +618,32 @@ describe("rawFetch", () => {
     );
   });
 
+  it("keeps a header sent twice as two values", async () => {
+    const { base } = await serve((_req, res) => {
+      res.writeHead(200, ["X-Robots-Tag", "noindex", "X-Robots-Tag", "nofollow"]);
+      res.end();
+    });
+    expect((await rawFetch(5000)(`${base}/a`, "br")).rawHeaders?.slice(0, 4)).toEqual([
+      "X-Robots-Tag",
+      "noindex",
+      "X-Robots-Tag",
+      "nofollow",
+    ]);
+  });
+
+  it("gives one request less time than the others when asked, never more", async () => {
+    const { base } = await serve(() => {});
+    const limits: number[] = [];
+    const fetch = rawFetch(5000, (fire, ms) => {
+      limits.push(ms);
+      queueMicrotask(fire);
+      return () => {};
+    });
+    await expect(fetch(`${base}/a`, "br", 1200)).rejects.toThrow("no complete reply within 1200 ms");
+    await expect(fetch(`${base}/a`, "br", 9000)).rejects.toThrow("no complete reply within 5000 ms");
+    expect(limits).toEqual([1200, 5000]);
+  });
+
   it("does not follow a redirect", async () => {
     const { base } = await serve((_req, res) => {
       res.writeHead(307, { location: "/elsewhere" });
@@ -626,6 +654,7 @@ describe("rawFetch", () => {
       contentEncoding: undefined,
       bytes: 0,
       sha256: sha(""),
+      rawHeaders: expect.arrayContaining(["location", "/elsewhere"]),
     });
   });
 

@@ -190,7 +190,7 @@ async function main(): Promise<void> {
       { spawnGroup },
       { buildShadowArtifact, detectProcessorModel, runOneRunLighthouse },
       { serializeSiteSnapshot, siteSnapshot },
-      { detectRunnerCloud, formatCalibrationSummary, resolveSelectedPages, runSpeedCheck },
+      { detectRunnerCloud, formatCalibrationSummary, resolveSelectedPages, resultLines, runSpeedCheck },
     ] = await Promise.all([
       import("./root.ts"),
       import("../lighthouse.ts"),
@@ -290,12 +290,7 @@ async function main(): Promise<void> {
       console.log(`speed-check: recovered the start of ${result.recoveredLoads.length} load(s): ${desc}`);
     }
 
-    for (const r of result.pages) {
-      const status = r.failures.length === 0 ? "PASS" : `FAIL (${r.failures.join("; ")})`;
-      console.log(
-        `  ${r.page.path.padEnd(36)} scaledLcp=${r.scaledLcpMs}ms/<${r.lcpLimitMs}ms scaledTbt=${r.scaledTbtMs}ms wall=${r.wallLcpMs}ms idle=${r.idleWaitMs}ms controls=${r.controlsMatchedLoads}/${r.totalLoads} ${status}`,
-      );
-    }
+    for (const line of resultLines(result)) console.log(line);
 
     if (lighthouseSummary) {
       if (lighthouseSummary.error) {
