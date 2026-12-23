@@ -1016,7 +1016,10 @@ export function listingGeometryCss(
     const height = listingDrawHeight(set, mm, bagPxPerMm(scales, model));
     return [{ slug: model.slug, geometry: listingGeometry(model, set, height) }];
   });
-  const tilted = tiltedCss(models.map((model) => sets[model.slug]));
+  const tilted = tiltedCss(
+    models.map((model) => sets[model.slug]),
+    true,
+  );
   if (inCards) return geometryCodeCss(drawn.map(({ geometry }) => geometry)) + tilted;
   const rulesOfBags = drawn
     .map(({ slug, geometry }) => {

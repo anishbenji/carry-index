@@ -889,11 +889,13 @@ const DRAW_DIGIT_CSS = [..."abcd"]
   .flatMap((place) => Array.from({ length: 9 }, (_, i) => `.g${place}${i + 1}{--g${place}:${i + 1}}`))
   .join("");
 
+const MINUS_CSS = ".gm{--gm:-1}";
+
 const FIXED_BAG_ALIGN_CSS =
   ".dh,.dviews img[class]{--v:calc((var(--ga,0)*10 + var(--gb,0) + var(--gc,0)/10 + var(--gd,0)/100)*var(--gm,1)*1%)}" +
   ".dh{bottom:var(--v)}.dviews img[class]{translate:0 var(--v)}" +
   DRAW_DIGIT_CSS +
-  ".gm{--gm:-1}";
+  MINUS_CSS;
 
 /**
  * Fixed digit-class rules for a bag page's drawing base alignment, height-line lift and photo crops (`.ga*`/`.gb*`
@@ -905,16 +907,19 @@ export function bagAlignCss(): string {
 }
 
 const TILTED_CSS =
-  ".tilted{display:flex;align-items:flex-start;margin-bottom:.4rem}" +
-  ".tilted svg{zoom:var(--z,1)}" +
-  ".tilt-lines{position:absolute;inset:0;overflow:visible;pointer-events:none;fill:currentColor;text-anchor:middle;" +
-  "font-size:calc(.6875rem/var(--z,1))}" +
-  ".tilt-lines path{stroke:var(--a);stroke-width:calc(1px/var(--z,1))}" +
-  "@media (forced-colors:active){.tilt-lines{color:CanvasText}.tilt-lines path{stroke:CanvasText}}";
+  ".tilted{position:relative;display:flex;align-items:flex-start;margin-bottom:.4rem}" +
+  ".tilted svg{flex:none;zoom:var(--z,1)}" +
+  ".tilt-line{position:absolute;inset:0 auto auto 0;display:flex;align-items:flex-end;pointer-events:none}" +
+  ".tilt-line>span{width:0;height:0;rotate:calc((var(--ga,0)*10 + var(--gb,0) + var(--gc,0)/10 + var(--gd,0)/100)*var(--gm,1)*1deg)}" +
+  ".tilt-line .dw{margin:0}";
 
-/** The rules for a tilted bag's lines, for a sheet whose page draws one of these sets; "" for every other. */
-export function tiltedCss(sets: readonly (DrawingSet | undefined)[]): string {
-  return sets.some((set) => set?.front.tilt || set?.side?.tilt || set?.back?.tilt) ? TILTED_CSS : "";
+/**
+ * The rules for a tilted bag's lines, for a sheet whose page draws one of these sets; "" for every other. Their turn is
+ * in `shiftClass`'s digits, which a bag sheet has already (`bagAlignCss`) and a listing's gets here (`digits`).
+ */
+export function tiltedCss(sets: readonly (DrawingSet | undefined)[], digits = false): string {
+  const tilted = sets.some((set) => set?.front.tilt || set?.side?.tilt || set?.back?.tilt);
+  return tilted ? TILTED_CSS + (digits ? DRAW_DIGIT_CSS + MINUS_CSS : "") : "";
 }
 
 /** A view's vertical base drop in percent of its drawn height, rounded to 0.01%. */

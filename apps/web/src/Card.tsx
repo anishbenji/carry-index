@@ -51,7 +51,6 @@ import {
   differenceFromGrams,
   differenceInGrams,
   formatCardWeight,
-  formatImperial,
   formatInches,
   formatPounds,
   formatWeightDifference,
@@ -507,8 +506,8 @@ function DimRule(props: {
 }
 
 /**
- * A tilted view's image (`children`) with its width and height lines over it (`tiltedLines`), and the room they need
- * beside and below it. SVG, since the CSP allows no inline style to turn an element by the bag's own angle.
+ * A tilted view's image (`children`), the room its lines need beside and below it, and the lines (`tiltedLines`): each a
+ * width line's rule, turned about its middle, which a strut from the panel's top left puts in place.
  */
 function TiltedView(props: {
   builds: readonly PublicBuild[];
@@ -517,56 +516,39 @@ function TiltedView(props: {
   heightPx: number;
   children: JSX.Element;
 }) {
-  const lines = () => tiltedLines(props.drawing, props.heightPx) as NonNullable<ReturnType<typeof tiltedLines>>;
-  const size = () => viewSize(props.drawing, props.heightPx);
+  const lines = tiltedLines(props.drawing, props.heightPx);
+  const heightMm = props.builds[0]?.dimensionsMm?.height;
   const tenth = (px: number) => Math.round(px * 10) / 10;
-  const pxPerMm = () => props.heightPx / (props.builds[0]?.dimensionsMm?.height ?? 1);
-  const labels = props.builds.map((build, i) => ({
-    bp: pane(props.multi, i),
-    dims: build.dimensionsMm,
-    sides: (["width", "height"] as const).map((dim) => ({
-      dim,
-      text: build.dimensionsMm ? formatCm(build.dimensionsMm[dim], build.converted.dimensions) : "",
-      inches: inchesOf(build, dim),
-    })),
-  }));
-  // As a level view: one pair of lines when every version reads the same in both unit systems, else one for each.
-  const reads = labels.map(({ sides }) => sides.map(({ text, inches }) => `${text} ${inches}`).join());
-  const same = reads.every((text) => text === reads[0]);
   return (
-    <div class="tilted">
-      <svg width={lines().room.left} height="1" aria-hidden="true" />
-      <div class="im">
-        {props.children}
-        <svg class="dim tilt-lines" {...size()} aria-hidden="true">
-          <For each={same ? labels.slice(0, 1) : labels}>
-            {({ bp, dims, sides }) => (
-              <Show when={dims}>
-                {(mm) => (
-                  <g data-bp={same ? undefined : bp}>
-                    <For each={sides}>
-                      {({ dim, text, inches }) => {
-                        const { x, y, turn } = lines()[dim];
-                        const length = tenth(dim === "height" ? props.heightPx : mm().width * pxPerMm());
-                        return (
-                          <g data-dim={dim} transform={`translate(${tenth(x)} ${tenth(y)})rotate(${turn})`}>
-                            <path d={`M${-length / 2} 0h${length}`} />
-                            <text dy="1.1em" data-i={inches ?? formatImperial("mm", mm()[dim])}>
-                              {text}
-                            </text>
-                          </g>
-                        );
-                      }}
-                    </For>
-                  </g>
-                )}
-              </Show>
+    <Show when={lines}>
+      {(found) => (
+        <div class="tilted">
+          <svg width={found().room.left} height="1" aria-hidden="true" />
+          <div class="im">{props.children}</div>
+          <svg
+            width={found().room.right}
+            height={viewSize(props.drawing, props.heightPx).height + found().room.bottom}
+            aria-hidden="true"
+          />
+          <For each={["width", "height"] as const}>
+            {(dim) => (
+              <span class="tilt-line" aria-hidden="true">
+                <svg width={tenth(found().room.left + found()[dim].x)} height={tenth(found()[dim].y)} />
+                <span class={shiftClass(found()[dim].turn)}>
+                  <DimRule
+                    builds={props.builds}
+                    multi={props.multi}
+                    dim={dim}
+                    kind="dw"
+                    line={heightMm ? { pxPerMm: props.heightPx / heightMm, shiftPx: 0 } : undefined}
+                  />
+                </span>
+              </span>
             )}
           </For>
-        </svg>
-      </div>
-      <svg width={lines().room.right} height={size().height + lines().room.bottom} aria-hidden="true" />
-    </div>
+        </div>
+      )}
+    </Show>
   );
 }
 

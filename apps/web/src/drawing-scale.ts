@@ -66,7 +66,7 @@ export function viewSize(drawing: Drawing, heightPx: number): { width: number; h
   return { width: Math.ceil((height * drawing.width) / drawing.height - 1e-9), height };
 }
 
-/** One of a tilted view's lines: its middle, px from the image's top left, and its label's turn in degrees. */
+/** One of a tilted view's lines: its middle, in px from the image's top left, and its label's turn in degrees. */
 export interface TiltedLine {
   x: number;
   y: number;
