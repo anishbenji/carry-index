@@ -56,6 +56,7 @@ import { applyUnits } from "../src/scripts/controls-dom.ts";
 import { initListing } from "../src/scripts/listing-dom.ts";
 import type { Shape } from "../src/weight/draw.ts";
 import { draw, light, night, records, SCALES } from "../src/weight/draw.ts";
+import { guidesFor } from "./density-guides.ts";
 import { CATALOGUE } from "./fixtures.ts";
 import { readGeometry } from "./geometry-css.ts";
 import { nounUses, wordingReport } from "./noun-uses.ts";
@@ -386,7 +387,9 @@ it.each([
   ["slings", 1082],
 ] as const)("reviews overlapping %s marks and saved labels at %i drawing pixels", async (list, width) => {
   const scale = SCALES[list];
-  const { files, frame } = await weightAssets(weighed(list), list);
+  const models = weighed(list);
+  const builds = models.flatMap((m) => m.builds);
+  const { files, frame } = await weightAssets(models, list);
   const data: WeightChart = JSON.parse(files.get(frame.url.slice(1)) ?? "");
   const bags = records(data.models);
   const height = width === 348 ? 1000 : 1120;
@@ -399,7 +402,8 @@ it.each([
       : result;
     const values = densities.map((k) => (imperial ? GRAMS_PER_POUND / k : k));
     const captions = [...JSON.stringify(drawing.shapes).matchAll(/"(\d+) (?:g\/L|L\/lb)"/g)].map((m) => Number(m[1]));
-    expect(captions).toHaveLength(list === "backpacks" ? 12 : imperial ? 7 : 6);
+    const guides = guidesFor(list, imperial ? "L/lb" : "g/L", builds);
+    expect(captions.toSorted((a, b) => a - b)).toEqual(guides.toSorted((a, b) => a - b));
     const [low, high] = [Math.min(...values), Math.max(...values)];
     // One guide lies past each end. Only the slings' densest may instead pass through the densest mark, at 200 g/L.
     const atEdge = (v: number) => list === "slings" && v === (imperial ? low : high);

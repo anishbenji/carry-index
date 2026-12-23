@@ -1,22 +1,22 @@
 import { expect, test } from "@playwright/test";
-import { exportedListing } from "./drawing-catalogue.ts";
+import type { GuideUnit } from "../apps/web/test/density-guides.ts";
+import { guidesFor } from "../apps/web/test/density-guides.ts";
+import { exportedListing, exportedModels } from "./drawing-catalogue.ts";
 import { gotoReady, listCount, watch } from "./ready.ts";
 
-/** The density guides each list's weights and volumes reach. */
-const GUIDES: Record<string, Record<"g/L" | "L/lb", number[]>> = {
-  "/backpacks": {
-    "g/L": [95, 80, 70, 60, 50, 45, 40, 35, 30, 25, 20, 15],
-    "L/lb": [4, 5, 6, 7, 8, 9, 10, 12, 14, 17, 21, 28],
-  },
-  "/backpacks/uhmwpe": {
-    "g/L": [60, 50, 45, 40, 35, 30, 25, 20, 15],
-    "L/lb": [7, 8, 9, 10, 12, 14, 17, 21, 28],
-  },
-  "/slings": { "g/L": [200, 140, 100, 70, 50, 35], "L/lb": [2, 3, 4, 5, 7, 10, 15] },
-};
-const LISTS = Object.keys(GUIDES);
+const LISTS = ["/backpacks", "/backpacks/uhmwpe", "/slings"];
 
-for (const [path, width] of LISTS.flatMap((path) => [390, 1280].map((width) => [path, width] as const)))
+/** The guides the chart on `path` draws for the versions the exported catalogue lists there. */
+function guides(path: string, unit: GuideUnit): number[] {
+  const slings = path === "/slings";
+  const builds = exportedModels()
+    .filter((m) => (slings ? ["sling", "crossbody"] : ["backpack"]).includes(m.category))
+    .flatMap((m) => m.builds)
+    .filter((b) => path !== "/backpacks/uhmwpe" || [b.fabric, ...(b.alsoFabrics ?? [])].includes("uhmwpe"));
+  return guidesFor(slings ? "slings" : "backpacks", unit, builds);
+}
+
+for (const [path, width] of LISTS.flatMap((path) => [320, 390, 1280].map((width) => [path, width] as const)))
   test(`every bag on ${path} is identifiable by touch and keyboard at ${width}`, async ({
     browser,
     request,
@@ -162,19 +162,24 @@ for (const [path, width] of LISTS.flatMap((path) => [390, 1280].map((width) => [
   });
   test(`every density guide has a caption beyond the full range in both units on ${path} at ${width}`, async ({
     page,
+    request,
   }) => {
     await page.setViewportSize({ width, height: 844 });
     await gotoReady(page, `${path}#map`);
     const svg = page.locator("#vplot svg.chart");
-    for (const [unit, rates] of Object.entries(GUIDES[path] ?? {})) {
+    const total = await listCount(request, path);
+    for (const unit of ["g/L", "L/lb"] as const) {
+      const rates = guides(path, unit);
       if (unit === "L/lb") await page.locator('[data-units-set="imperial"]').click();
       await expect(svg.locator("text").filter({ hasText: unit })).toHaveText(rates.map((v) => `${v} ${unit}`));
       const rays = svg.locator(".ray");
       await expect(rays).toHaveCount(rates.length);
       const colours = await rays.evaluateAll((lines) => lines.map((line) => getComputedStyle(line).stroke));
       expect(new Set(colours).size).toBe(rates.length);
+      await expect(svg.locator("[data-point]")).toHaveCount(total);
       if (path === "/backpacks")
-        await expect(svg.locator("[data-point]:has(text)")).toHaveCount(width === 390 ? 26 : 42);
+        // Counts the bags without a name, so a new bag that has one changes nothing here. Picking or tapping one shows it.
+        await expect(svg.locator("[data-point]:not(:has(text))")).toHaveCount(width === 390 ? 18 : 2);
       else {
         const unnamed = await svg
           .locator("[data-point]:not(:has(text))")
@@ -291,7 +296,8 @@ for (const [path, width] of LISTS.flatMap((path) => [320, 390, 430, 600].map((wi
     await page.setViewportSize({ width, height: 844 });
     await gotoReady(page, `${path}#map`);
     const svg = page.locator("#vplot svg.chart");
-    for (const [unit, rates] of Object.entries(GUIDES[path] ?? {})) {
+    for (const unit of ["g/L", "L/lb"] as const) {
+      const rates = guides(path, unit);
       if (unit === "L/lb") await page.locator('[data-units-set="imperial"]').click();
       await expect(svg.locator("text").filter({ hasText: unit })).toHaveCount(rates.length);
       await expect(svg.locator(".ray")).toHaveCount(rates.length);
