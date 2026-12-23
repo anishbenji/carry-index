@@ -1,3 +1,3 @@
 ### Added
 
-- Cotopaxi Allpa 28L Travel Pack, with its specs, sources and line drawings.
+- Cotopaxi Allpa 28L Travel Pack and Allpa 35L Travel Pack, with their specs, sources and line drawings.

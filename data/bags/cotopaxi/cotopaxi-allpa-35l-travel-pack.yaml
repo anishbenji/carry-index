@@ -1,0 +1,298 @@
+model:
+  id: cotopaxi-allpa-35l-travel-pack
+  brand: cotopaxi
+  label: Allpa 35L Travel Pack
+  family: Allpa
+  category: backpack
+  sub_styles: [travel-pack]
+  carry_modes: [backpack_straps, hand]
+  use: [travel]
+  build_class: structured
+  drawings:
+  - file: drawings/cotopaxi-allpa-35l-travel-pack/sketch/cotopaxi-allpa-35l-travel-pack-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/cotopaxi-allpa-35l-travel-pack/sketch/cotopaxi-allpa-35l-travel-pack-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/cotopaxi-allpa-35l-travel-pack/sketch/cotopaxi-allpa-35l-travel-pack-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/cotopaxi-allpa-35l-travel-pack/sketch/cotopaxi-allpa-35l-travel-pack-sketch-side.svg
+    kind: drawing
+    view: side
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/cotopaxi-allpa-35l-travel-pack/sketch/cotopaxi-allpa-35l-travel-pack-sketch-open.svg
+    kind: drawing
+    view: open
+    label: Main compartment
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews: []
+  pitch:
+    text: A travel backpack that opens like a suitcase with zipped mesh compartments on both sides.
+    basis: ours
+    decided: '2026-12-23'
+    source: cotopaxi-allpa-35l-travel-pack
+variants:
+- id: allpa-35l-travel-pack-del-dia
+  name: Allpa 35L Travel Pack Del Día
+  short_name: Del Día
+  page: cotopaxi-allpa-35l-travel-pack-del-dia
+  link:
+    url: https://www.cotopaxi.com/products/allpa-35l-travel-pack-del-dia-1
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell: [deadstock-nylon, deadstock-polyester]
+    listed_as: [nylon, polyester]
+    shell_as_written: Deadstock nylon + polyester
+  volume_l: 35
+  weight_g: 1100
+  dims_cm:
+    h: 56
+    w: 30
+    d: 25
+  as_written:
+    weight: 1100g on Cotopaxi Japan's Del Día page; 2 lb 7 oz (1.1kg) on the UK Del Día Dark page
+    dims: 22 x 12 x 10 in (56 x 30 x 25 cm)
+    volume: 35L
+    laptop: 15 in padded + fleece-lined laptop sleeve
+  units:
+    weight:
+      metric:
+        g: 1100
+        from: maker
+      imperial:
+        lb: 2.44
+        shown: 2 lb 7 oz
+        from: maker
+    dims:
+      metric:
+        cm: [56, 30, 25]
+        from: maker
+      imperial:
+        in: [22, 12, 10]
+        from: maker
+  laptop:
+    max_in: 15
+    type: padded, fleece-lined sleeve
+  opening: Suitcase-style, full-wrap zip
+  price:
+    amount: 230
+    currency: USD
+    seller: cotopaxi
+  colourways:
+  - name: Del Día
+  - name: Del Día Dark
+    page: cotopaxi-allpa-35l-travel-pack-del-dia-dark
+  warranty: Cotopaxi replaces items with a manufacturing defect for the lifetime of the product.
+  checks:
+  - date: '2026-12-23'
+    source: cotopaxi-allpa-35l-travel-pack-del-dia
+    basis: page
+    method: US product page, Specs + Care and Features; regular price
+    fields: [name, volume_l, dims_cm, fabric.shell, laptop, opening, price, colourways]
+    note: 'The US page prints 2 lb 15 oz (1.33 kg), the standard version''s weight; its product feed prints 2 lb 7 oz.'
+  - date: '2026-12-23'
+    source: cotopaxi-allpa-35l-travel-pack-del-dia-dark
+    basis: page
+    method: US product page; same price, size and materials as Del Día
+    fields: [volume_l, dims_cm, fabric.shell, price, colourways]
+  - date: '2026-12-23'
+    source: cotopaxi-jp-allpa-35l-travel-pack-del-dia
+    basis: page
+    method: Japanese maker page for this version
+    fields: [weight_g]
+    note: 'Cotopaxi Japan''s article of 29 Aug 2024 gives 1480g to 1100g for the redesign.'
+  - date: '2026-12-23'
+    source: cotopaxi-uk-allpa-35l-travel-pack-del-dia-dark
+    basis: page
+    method: UK maker page for the Dark colour
+    fields: [weight_g]
+  - date: '2026-12-23'
+    source: cotopaxi-warranty
+    basis: page
+    method: Maker warranty policy
+    fields: [warranty]
+  card:
+    opens:
+      value: clamshell_flat
+      words: Opens flat like a suitcase
+      basis: page
+      source: cotopaxi-allpa-35l-travel-pack-del-dia
+      read: '2026-12-23'
+      quote: Suitcase-style, full-wrap zipper opening
+    laptop_access:
+      value: own_compartment
+      basis: page
+      source: pack-hacker-cotopaxi-allpa-35l-travel-pack
+      read: '2026-12-23'
+      quote: The first compartment we’ll check out is the rear laptop compartment.
+    laptop_fits: null
+    zips:
+    - words: Lockable YKK zips
+      basis: page
+      source: cotopaxi-allpa-35l-travel-pack-del-dia
+      read: '2026-12-23'
+      quote: Security anti-theft YKK zippers with lockable main compartment
+    max_load: null
+    hip_belt:
+      value: included
+      words: stowable
+      basis: page
+      source: cotopaxi-allpa-35l-travel-pack-del-dia
+      read: '2026-12-23'
+      quote: Tuckable shoulder straps and hip belt for checking the bag
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets:
+      value:
+        count: 1
+        kind: stretch
+      basis: page
+      source: cotopaxi-allpa-35l-travel-pack-del-dia
+      read: '2026-12-23'
+      quote: Stretch mesh water bottle pocket (up to 32 oz)
+    hidden_pocket: null
+    luggage_pass_through:
+      value: true
+      basis: page
+      source: cotopaxi-allpa-35l-travel-pack-del-dia
+      read: '2026-12-23'
+      quote: Pass-through strap slides over a roller bag handle
+- id: allpa-35l-travel-pack-840d
+  name: Allpa 35L Travel Pack
+  short_name: 840D nylon
+  page: cotopaxi-allpa-35l-travel-pack
+  link:
+    url: https://www.cotopaxi.com/products/allpa-35l-travel-pack-4
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell: [nylon-840d-recycled-tpu, nylon-840d-recycled-ballistic-ripstop]
+    shell_as_written: 'Shell 1: 100% recycled 840D TPU-coated nylon; Shell 2: 100% recycled 840D ballistic ripstop nylon with a PFAS-free C0 DWR finish + PU backing (water-resistant)'
+    lining: 100% recycled ripstop polyester
+  volume_l: 35
+  weight_g: 1330
+  dims_cm:
+    h: 56
+    w: 30
+    d: 25
+  as_written:
+    weight: 2 lb 15 oz (1.33 kg)
+    dims: 22 x 12 x 10 in (56 x 30 x 25 cm)
+    volume: 35L
+    laptop: 15 in padded + fleece-lined laptop sleeve
+  units:
+    weight:
+      metric:
+        g: 1330
+        from: maker
+      imperial:
+        lb: 2.94
+        shown: 2 lb 15 oz
+        from: maker
+    dims:
+      metric:
+        cm: [56, 30, 25]
+        from: maker
+      imperial:
+        in: [22, 12, 10]
+        from: maker
+  laptop:
+    max_in: 15
+    type: padded, fleece-lined sleeve
+  opening: Suitcase-style, full-wrap zip
+  price:
+    amount: 230
+    currency: USD
+    seller: cotopaxi
+  colourways:
+  - name: Fatigue
+  - name: Blue Spruce/Abyss
+  - name: Crimson
+  - name: Cotopaxi Black
+  - name: Whiskey
+  - name: Fig
+  warranty: Cotopaxi replaces items with a manufacturing defect for the lifetime of the product.
+  checks:
+  - date: '2026-12-23'
+    source: cotopaxi-allpa-35l-travel-pack
+    basis: page
+    method: US product page, Specs + Care and Features; regular price
+    fields: [name, volume_l, weight_g, dims_cm, fabric.shell, fabric.lining, laptop, opening, price, colourways]
+  - date: '2026-12-23'
+    source: cotopaxi-warranty
+    basis: page
+    method: Maker warranty policy
+    fields: [warranty]
+  card:
+    opens:
+      value: clamshell_flat
+      words: Opens flat like a suitcase
+      basis: page
+      source: cotopaxi-allpa-35l-travel-pack
+      read: '2026-12-23'
+      quote: Suitcase-style, full-wrap zipper opening
+    laptop_access:
+      value: own_compartment
+      basis: page
+      source: pack-hacker-cotopaxi-allpa-35l-travel-pack
+      read: '2026-12-23'
+      quote: The first compartment we’ll check out is the rear laptop compartment.
+    laptop_fits: null
+    zips:
+    - words: Lockable YKK zips
+      basis: page
+      source: cotopaxi-allpa-35l-travel-pack
+      read: '2026-12-23'
+      quote: Security anti-theft YKK zippers with lockable main compartment
+    max_load: null
+    hip_belt:
+      value: included
+      words: stowable
+      basis: page
+      source: cotopaxi-allpa-35l-travel-pack
+      read: '2026-12-23'
+      quote: Tuckable shoulder straps and hip belt for checking the bag
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets:
+      value:
+        count: 1
+        kind: stretch
+      basis: page
+      source: cotopaxi-allpa-35l-travel-pack
+      read: '2026-12-23'
+      quote: Stretch mesh water bottle pocket (up to 32 oz)
+    hidden_pocket: null
+    luggage_pass_through:
+      value: true
+      basis: page
+      source: cotopaxi-allpa-35l-travel-pack
+      read: '2026-12-23'
+      quote: Pass-through strap slides over a roller bag handle
+features:
+- id: cotopaxi-allpa-35l-travel-pack-feature
+  text: A separate outside zip lets you pull out a laptop without opening the suitcase compartment.
+  scope: design
+  status: approved
+  sources: [pack-hacker-cotopaxi-allpa-35l-travel-pack]
+  applies_to:
+  - allpa-35l-travel-pack-del-dia
+  - allpa-35l-travel-pack-840d
+claims: []

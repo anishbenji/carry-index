@@ -1470,6 +1470,40 @@ cordura-500d-nylon:
       basis: page
       method: Public bag maker page
       fields: [name_as_written]
+nylon-840d-recycled-tpu:
+  name: 840D recycled TPU-coated nylon
+  maker: Mill not stated
+  family: nylon
+  fibre: recycled nylon
+  construction: TPU-coated 840D nylon
+  uhmwpe_role: none
+  uhmwpe_content:
+    published: false
+  in_uhmwpe_section:
+    decision: not-applicable
+  checks:
+  - date: '2026-12-23'
+    source: cotopaxi-allpa-35l-travel-pack
+    basis: page
+    method: Shell 1 in the maker's materials list
+    fields: [name, uhmwpe_role]
+nylon-840d-recycled-ballistic-ripstop:
+  name: 840D recycled ballistic ripstop nylon
+  maker: Mill not stated
+  family: nylon
+  fibre: recycled nylon
+  construction: 840D ballistic ripstop with a C0 DWR finish and PU backing
+  uhmwpe_role: none
+  uhmwpe_content:
+    published: false
+  in_uhmwpe_section:
+    decision: not-applicable
+  checks:
+  - date: '2026-12-23'
+    source: cotopaxi-allpa-35l-travel-pack
+    basis: page
+    method: Shell 2 in the maker's materials list
+    fields: [name, uhmwpe_role]
 deadstock-nylon:
   name: Deadstock nylon
   maker: Mill not stated
