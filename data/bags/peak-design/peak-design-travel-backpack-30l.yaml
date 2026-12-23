@@ -1,0 +1,273 @@
+model:
+  id: peak-design-travel-backpack-30l
+  brand: peak-design
+  label: Travel Backpack 30L
+  family: Travel Backpack
+  category: backpack
+  sub_styles: [travel-pack, daypack]
+  carry_modes: [backpack_straps, hand]
+  use: [edc, travel]
+  build_class: structured
+  drawings:
+  - file: drawings/peak-design-travel-backpack-30l/sketch/peak-design-travel-backpack-30l-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/peak-design-travel-backpack-30l/sketch/peak-design-travel-backpack-30l-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/peak-design-travel-backpack-30l/sketch/peak-design-travel-backpack-30l-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/peak-design-travel-backpack-30l/sketch/peak-design-travel-backpack-30l-sketch-side.svg
+    kind: drawing
+    view: side
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/peak-design-travel-backpack-30l/sketch/peak-design-travel-backpack-30l-sketch-open.svg
+    kind: drawing
+    view: open
+    label: Main compartment
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews: []
+  pitch:
+    text: An expandable travel backpack that opens flat through the back panel.
+    basis: ours
+    decided: '2026-12-23'
+    source: peak-design-travel-backpack-30l
+variants:
+- id: travel-backpack-30l-versa-shell-400d
+  name: Travel Backpack 30L
+  short_name: Versa Shell 400D
+  page: peak-design-travel-backpack-30l
+  link:
+    url: https://www.peakdesign.com/global/products/travel-backpack
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell: [peak-design-versa-shell-400d-nylon]
+    shell_as_written: Weatherproof 100% recycled 400D nylon Versa Shell™
+    lining: High-visibility grey nylon
+    other: 900D waterproof bottom liner
+  volume_l: 27
+  weight_g: 1440
+  dims_cm:
+    h: 53
+    w: 33
+    d: 18
+  as_written:
+    weight: 1.44kg (3.17lbs)
+    dims: 'Standard: 53cm x 33cm x 18cm (20.9" x 13" x 7"); Expanded: 53cm x 33cm x 20cm (20.9" x 13" x 7.9")'
+    volume: 'Standard: 27L; Expanded: 33L'
+  units:
+    weight:
+      metric:
+        g: 1440
+        from: maker
+      imperial:
+        lb: 3.17
+        from: maker
+    dims:
+      metric:
+        cm: [53, 33, 18]
+        from: maker
+      imperial:
+        in: [20.9, 13, 7]
+        from: maker
+  laptop:
+    max_in: 16
+  opening: Rear hatch to the main compartment
+  price:
+    amount: 249.95
+    currency: USD
+    seller: peak-design
+  colourways:
+  - name: Black
+  - name: Eclipse
+  - name: Ocean
+  - name: Sage
+  warranty: Peak Design's lifetime guarantee covers manufacturing defects and failures that stop a product working.
+  notes:
+    volume_l: The pack expands to 33 L.
+    dims_cm: Depth increases to 200 mm when expanded.
+  checks:
+  - date: '2026-12-23'
+    source: peak-design-travel-backpack-30l
+    basis: page
+    method: Maker product page, 30L in Black; Specs and Materials; regular price
+    fields: [name, volume_l, weight_g, dims_cm, fabric.shell, fabric.lining, laptop, opening, price, colourways]
+    note: 'Selection read, 30L in Black: https://support.peakdesign.com/products/travel-backpack?Color=Black&Size=30L. The maker confirms a rear hatch to the main compartment; Pack Hacker calls the bag a full clamshell. Both are the basis for "opens flat through the back panel". The bottle pocket count is from Treeline Review of the 30L: it describes the design, not the X-Pac version.'
+  - date: '2026-12-23'
+    source: peak-design-warranty
+    basis: page
+    method: Maker warranty page
+    fields: [warranty]
+  card:
+    opens:
+      value: clamshell
+      words: Clamshell
+      basis: page
+      source: pack-hacker-peak-design-travel-backpack-30l
+      read: '2026-12-23'
+      quote: The full clamshell opening gives you access to the bucket-style main compartment
+    laptop_access: null
+    laptop_fits:
+      value:
+        inches: 16
+        device: laptop
+      basis: page
+      source: peak-design-travel-backpack-30l
+      read: '2026-12-23'
+      quote: Fits a 16" laptop
+    zips:
+    - words: '#10 UltraZip main zip'
+      basis: page
+      source: peak-design-travel-backpack-30l
+      read: '2026-12-23'
+      quote: 'The weatherproof #10 UltraZip can withstand decades of use'
+    max_load: null
+    hip_belt:
+      value: attachment_points
+      words: sold separately
+      basis: page
+      source: peak-design-travel-backpack-30l
+      read: '2026-12-23'
+      quote: Tuck-away shoulder straps and optional hip belt accessory.
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets:
+      value:
+        count: 2
+        kind: external
+      basis: page
+      source: treeline-peak-design-travel-backpack-30l
+      read: '2026-12-23'
+      quote: It has two side pockets that stretch a little (enough for a 32-oz wide-mouth Nalgene bottle to fit).
+    hidden_pocket: null
+    luggage_pass_through: null
+- id: travel-backpack-30l-x-pac-vx21
+  name: Travel Backpack 30L Coyote X-Pac
+  short_name: X-Pac VX21
+  page: peak-design-travel-backpack-30l-x-pac
+  link:
+    url: https://www.peakdesign.com/global/products/travel-backpack
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell: [x-pac-vx21-ocean-edition]
+    shell_as_written: Coyote X-Pac™ VX-21 Ocean Edition
+  volume_l: 27
+  weight_g: 1440
+  dims_cm:
+    h: 53
+    w: 33
+    d: 18
+  as_written:
+    weight: 1.44kg (3.17lbs)
+    dims: 'Standard: 53cm x 33cm x 18cm (20.9" x 13" x 7"); Expanded: 53cm x 33cm x 20cm (20.9" x 13" x 7.9")'
+    volume: 'Standard: 27L; Expanded: 33L'
+  units:
+    weight:
+      metric:
+        g: 1440
+        from: maker
+      imperial:
+        lb: 3.17
+        from: maker
+    dims:
+      metric:
+        cm: [53, 33, 18]
+        from: maker
+      imperial:
+        in: [20.9, 13, 7]
+        from: maker
+  laptop:
+    max_in: 16
+  opening: Rear hatch to the main compartment
+  price:
+    amount: 249.95
+    currency: USD
+    seller: peak-design
+  colourways:
+  - name: Coyote X-Pac
+  warranty: Peak Design's lifetime guarantee covers manufacturing defects and failures that stop a product working.
+  notes:
+    volume_l: The pack expands to 33 L.
+    dims_cm: Depth increases to 200 mm when expanded.
+  checks:
+  - date: '2026-12-23'
+    source: peak-design-travel-backpack-30l-x-pac
+    basis: page
+    method: Maker product page, 30L in Coyote X-Pac; Specs and Materials; regular price
+    fields: [name, volume_l, weight_g, dims_cm, fabric.shell, laptop, opening, price, colourways]
+    note: 'Selection read, 30L in Coyote X-Pac: https://support.peakdesign.com/products/travel-backpack?Color=Coyote+X-Pac%E2%84%A2&Size=30L. The page prints this colour''s own Specs block with the same figures as Black. The maker confirms a rear hatch to the main compartment; Pack Hacker calls the bag a full clamshell. Both are the basis for "opens flat through the back panel". The bottle pocket count is from Treeline Review of the 30L: it describes the design, not the X-Pac version.'
+  - date: '2026-12-23'
+    source: peak-design-warranty
+    basis: page
+    method: Maker warranty page
+    fields: [warranty]
+  card:
+    opens:
+      value: clamshell
+      words: Clamshell
+      basis: page
+      source: pack-hacker-peak-design-travel-backpack-30l
+      read: '2026-12-23'
+      quote: The full clamshell opening gives you access to the bucket-style main compartment
+    laptop_access: null
+    laptop_fits:
+      value:
+        inches: 16
+        device: laptop
+      basis: page
+      source: peak-design-travel-backpack-30l-x-pac
+      read: '2026-12-23'
+      quote: Fits a 16" laptop
+    zips:
+    - words: '#10 UltraZip main zip'
+      basis: page
+      source: peak-design-travel-backpack-30l-x-pac
+      read: '2026-12-23'
+      quote: 'The weatherproof #10 UltraZip can withstand decades of use'
+    max_load: null
+    hip_belt:
+      value: attachment_points
+      words: sold separately
+      basis: page
+      source: peak-design-travel-backpack-30l-x-pac
+      read: '2026-12-23'
+      quote: Tuck-away shoulder straps and optional hip belt accessory.
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets:
+      value:
+        count: 2
+        kind: external
+      basis: page
+      source: treeline-peak-design-travel-backpack-30l
+      read: '2026-12-23'
+      quote: It has two side pockets that stretch a little (enough for a 32-oz wide-mouth Nalgene bottle to fit).
+    hidden_pocket: null
+    luggage_pass_through: null
+features:
+- id: peak-design-travel-backpack-30l-feature
+  text: External straps clip onto the shell so you can lash on a rain jacket or tripod.
+  scope: design
+  status: approved
+  sources: [peak-design-travel-backpack-30l]
+  applies_to:
+  - travel-backpack-30l-versa-shell-400d
+  - travel-backpack-30l-x-pac-vx21
+claims: []
