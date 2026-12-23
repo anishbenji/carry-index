@@ -492,7 +492,12 @@ depth line is as long as the size it states at that same scale, and is centred o
 width it was measured on (13 Dec 2026). Side pockets count as body; handles, straps, buckles, zip pulls, bungee cords
 and hip belts do not, and a side view's body runs from the back panel's padding to the front panel. A front, side or
 back view with no middle, or a drawing of another width, stops the build, so a new or redrawn view must have it
-measured. Where the drawn body is wider or narrower than its stated size, the line shows the difference. On the bag page
+measured. Where the drawn body is wider or narrower than its stated size, the line shows the difference.
+A bag drawn at an angle has its long edge's angle as the fourth number of its `BODY_BOXES` row, in degrees clockwise from
+level. Its top, bottom and middle are then measured with the drawing turned level about the viewBox's middle, so its scale
+comes from the bag's own height. `tiltedLines` in `src/drawing-scale.ts` places the lines: the width line along the bag, the
+height line square to it past its lower end, both at the drawing's scale. A list and a bag page fit the lines' room with
+the view (`viewWidth`). `e2e/true-length-lines.spec.ts` checks both kinds of line. On the bag page
 the bodies are 160 px high, and the second of a pair moves to a row of its own where the two do
 not fit side by side. `e2e/drawings-scale.spec.ts` checks the rendered result: each card and bag page draws exactly the boxed
 views the build gives that model (from the catalogue export, read by the build's own loader), every boxed view's body
