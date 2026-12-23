@@ -149,7 +149,12 @@ variants:
       source: peak-design-travel-backpack-20l
       read: '2026-12-23'
       quote: hidden water bottle and AirTag™ pocket
-    luggage_pass_through: null
+    luggage_pass_through:
+      value: true
+      basis: page
+      source: peak-design-travel-backpack-20l
+      read: '2026-12-23'
+      quote: Vertical luggage pass-thru.
 features:
 - id: peak-design-travel-backpack-20l-feature
   text: External straps clip onto the shell so you can lash on a rain jacket or tripod.

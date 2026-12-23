@@ -209,7 +209,7 @@ variants:
     basis: page
     method: Maker product page, 45L in Coyote X-Pac; Specs and Materials; regular price
     fields: [name, volume_l, weight_g, dims_cm, fabric.shell, laptop, opening, price, colourways]
-    note: 'Selection read, 45L in Coyote X-Pac: https://support.peakdesign.com/products/travel-backpack?Color=Coyote+X-Pac%E2%84%A2&Size=45L. The page prints this colour''s own Specs block with the same figures as Black. The figures are the standard setting. The maker confirms rear access to the main compartment; Pack Hacker calls the 45L''s main compartment a clamshell. Both are the basis for "opens flat through the back panel". The side is drawn at the photo''s depth, not the stated 24 cm.'
+    note: 'Selection read, 45L in Coyote X-Pac: https://support.peakdesign.com/products/travel-backpack?Color=Coyote+X-Pac%E2%84%A2&Size=45L. The page prints this colour''s own Specs block with the same figures as Black. The figures are the standard setting. The maker confirms rear access to the main compartment; Pack Hacker calls the 45L''s main compartment a clamshell, in a review of the standard version, not this one. The maker''s photo of this colour, travel-backpack-45L-coyote-159A1344, shows the back panel folded open. These are the basis for "opens flat through the back panel". The side is drawn at the photo''s depth, not the stated 24 cm.'
   - date: '2026-12-23'
     source: peak-design-warranty
     basis: page

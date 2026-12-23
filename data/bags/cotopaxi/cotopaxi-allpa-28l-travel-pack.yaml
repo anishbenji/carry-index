@@ -100,7 +100,7 @@ variants:
     page: cotopaxi-allpa-28l-travel-pack-del-dia-dark
   warranty: Cotopaxi replaces items with a manufacturing defect for the lifetime of the product.
   notes:
-    laptop_access: '2026-12-23: Cotopaxi''s photo of this version on its US Del Día page (S26UAllpa28LTravelPack-DelDia_A1) shows a laptop in its own zipped compartment at the back, apart from the main zip. The Japanese Del Día page says the version functions the same as the standard Allpa 28L, whose Japanese page lists that pocket.'
+    laptop_access: '2026-12-23: Cotopaxi''s photo of this version on its US Del Día page (S26UAllpa28LTravelPack-DelDia_A1) shows a laptop in its own zipped compartment at the back, apart from the main zip. The same page says the version is identical to the standard Allpa 28L in features and function.'
   checks:
   - date: '2026-12-23'
     source: cotopaxi-allpa-28l-travel-pack-del-dia
@@ -153,9 +153,9 @@ variants:
     laptop_access:
       value: own_compartment
       basis: page
-      source: cotopaxi-jp-allpa-28l-travel-pack-del-dia
+      source: cotopaxi-allpa-28l-travel-pack-del-dia
       read: '2026-12-23'
-      quote: スタンダードなカラー展開のAllpa 28L Travel Packと機能面は同じですが
+      quote: Identical to our standard Allpa 28L Travel Pack in features and function
     laptop_fits: null
     zips:
     - words: Lockable main zip (YKK)
@@ -327,7 +327,7 @@ features:
   text: A separate outside zip lets you pull out a laptop without opening the suitcase compartment.
   scope: design
   status: approved
-  sources: [cotopaxi-jp-allpa-28l-travel-pack-del-dia, cotopaxi-jp-allpa-28l-travel-pack, pack-hacker-cotopaxi-allpa-28l-travel-pack]
+  sources: [cotopaxi-allpa-28l-travel-pack-del-dia, cotopaxi-jp-allpa-28l-travel-pack, pack-hacker-cotopaxi-allpa-28l-travel-pack]
   applies_to:
   - allpa-28l-travel-pack-del-dia
   - allpa-28l-travel-pack-840d

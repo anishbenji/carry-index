@@ -108,7 +108,7 @@ variants:
     basis: page
     method: Maker product page, 30L in Black; Specs and Materials; regular price
     fields: [name, volume_l, weight_g, dims_cm, fabric.shell, fabric.lining, laptop, opening, price, colourways]
-    note: 'Selection read, 30L in Black: https://support.peakdesign.com/products/travel-backpack?Color=Black&Size=30L. The maker confirms a rear hatch to the main compartment; Pack Hacker calls the bag a full clamshell. Both are the basis for "opens flat through the back panel". The bottle pocket count is from Treeline Review of the 30L: it describes the design, not the X-Pac version.'
+    note: 'Selection read, 30L in Black: https://support.peakdesign.com/products/travel-backpack?Color=Black&Size=30L. The maker confirms a rear hatch to the main compartment; Pack Hacker calls the bag a full clamshell. Both are the basis for "opens flat through the back panel". The bottle pocket count is from Treeline Review of this version.'
   - date: '2026-12-23'
     source: peak-design-warranty
     basis: page
@@ -156,7 +156,12 @@ variants:
       read: '2026-12-23'
       quote: It has two side pockets that stretch a little (enough for a 32-oz wide-mouth Nalgene bottle to fit).
     hidden_pocket: null
-    luggage_pass_through: null
+    luggage_pass_through:
+      value: true
+      basis: page
+      source: peak-design-travel-backpack-30l
+      read: '2026-12-23'
+      quote: A luggage pass-through strap allows the bag to attach securely to a roller bag handle
 - id: travel-backpack-30l-x-pac-vx21
   name: Travel Backpack 30L Coyote X-Pac
   short_name: X-Pac VX21
@@ -212,7 +217,7 @@ variants:
     basis: page
     method: Maker product page, 30L in Coyote X-Pac; Specs and Materials; regular price
     fields: [name, volume_l, weight_g, dims_cm, fabric.shell, laptop, opening, price, colourways]
-    note: 'Selection read, 30L in Coyote X-Pac: https://support.peakdesign.com/products/travel-backpack?Color=Coyote+X-Pac%E2%84%A2&Size=30L. The page prints this colour''s own Specs block with the same figures as Black. The maker confirms a rear hatch to the main compartment; Pack Hacker calls the bag a full clamshell. Both are the basis for "opens flat through the back panel". The bottle pocket count is from Treeline Review of the 30L: it describes the design, not the X-Pac version.'
+    note: 'Selection read, 30L in Coyote X-Pac: https://support.peakdesign.com/products/travel-backpack?Color=Coyote+X-Pac%E2%84%A2&Size=30L. The page prints this colour''s own Specs block with the same figures as Black. The maker describes a rear hatch with total access, and its photo Travel-Backpack-30L-Coyote-1318.jpg shows the whole back panel folded open: the basis for the clamshell. Pack Hacker calls the standard version a full clamshell. The bottle pocket count is from the maker''s photos of this colour, one pocket on each side: Travel-Backpack-30L-Coyote-1265.jpg shows one side and Travel-Backpack-30L-coyote-lifestyle-159A1216.jpg the other.'
   - date: '2026-12-23'
     source: peak-design-warranty
     basis: page
@@ -223,9 +228,9 @@ variants:
       value: clamshell
       words: Clamshell
       basis: page
-      source: pack-hacker-peak-design-travel-backpack-30l
+      source: peak-design-travel-backpack-30l-x-pac
       read: '2026-12-23'
-      quote: The full clamshell opening gives you access to the bucket-style main compartment
+      quote: A big, beautiful rear hatch provides total access for easy packing and unpacking.
     laptop_access: null
     laptop_fits:
       value:
@@ -256,11 +261,16 @@ variants:
         count: 2
         kind: external
       basis: page
-      source: treeline-peak-design-travel-backpack-30l
+      source: peak-design-travel-backpack-30l-x-pac
       read: '2026-12-23'
-      quote: It has two side pockets that stretch a little (enough for a 32-oz wide-mouth Nalgene bottle to fit).
+      quote: Expansive side pockets for water bottles, tripods, and more.
     hidden_pocket: null
-    luggage_pass_through: null
+    luggage_pass_through:
+      value: true
+      basis: page
+      source: peak-design-travel-backpack-30l-x-pac
+      read: '2026-12-23'
+      quote: the bag includes a luggage pass-through for roller bag carry
 features:
 - id: peak-design-travel-backpack-30l-feature
   text: External straps clip onto the shell so you can lash on a rain jacket or tripod.
