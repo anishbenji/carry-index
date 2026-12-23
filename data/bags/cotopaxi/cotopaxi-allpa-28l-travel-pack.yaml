@@ -1,0 +1,334 @@
+model:
+  id: cotopaxi-allpa-28l-travel-pack
+  brand: cotopaxi
+  label: Allpa 28L Travel Pack
+  family: Allpa
+  category: backpack
+  sub_styles: [travel-pack]
+  carry_modes: [backpack_straps, hand]
+  use: [travel]
+  build_class: structured
+  drawings:
+  - file: drawings/cotopaxi-allpa-28l-travel-pack/sketch/cotopaxi-allpa-28l-travel-pack-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/cotopaxi-allpa-28l-travel-pack/sketch/cotopaxi-allpa-28l-travel-pack-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/cotopaxi-allpa-28l-travel-pack/sketch/cotopaxi-allpa-28l-travel-pack-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/cotopaxi-allpa-28l-travel-pack/sketch/cotopaxi-allpa-28l-travel-pack-sketch-side.svg
+    kind: drawing
+    view: side
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/cotopaxi-allpa-28l-travel-pack/sketch/cotopaxi-allpa-28l-travel-pack-sketch-open.svg
+    kind: drawing
+    view: open
+    label: Main compartment
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews: []
+  pitch:
+    text: A travel backpack that opens like a suitcase with zipped mesh compartments on both sides.
+    basis: ours
+    decided: '2026-12-23'
+    source: cotopaxi-allpa-28l-travel-pack-del-dia-dark
+variants:
+- id: allpa-28l-travel-pack-del-dia
+  name: Allpa 28L Travel Pack Del Día
+  short_name: Del Día
+  page: cotopaxi-allpa-28l-travel-pack-del-dia
+  link:
+    url: https://www.cotopaxi.com/products/allpa-28l-travel-pack-del-dia
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell: [deadstock-nylon]
+    shell_as_written: Deadstock nylon + polyester
+    lining: Polyester
+  volume_l: 28
+  weight_g: 1020
+  dims_cm:
+    h: 48
+    w: 30
+    d: 23
+  as_written:
+    weight: 1020g on Cotopaxi Japan's Del Día and Del Día Dark pages
+    dims: 19 x 12 x 9 in (48 x 30 x 23 cm)
+    volume: 28L
+    laptop: 15 in padded + fleece-lined laptop sleeve
+  units:
+    weight:
+      metric:
+        g: 1020
+        from: maker
+      imperial:
+        lb: 2.25
+        from: converted
+    dims:
+      metric:
+        cm: [48, 30, 23]
+        from: maker
+      imperial:
+        in: [19, 12, 9]
+        from: maker
+  laptop:
+    max_in: 15
+    type: padded, fleece-lined sleeve
+  opening: Suitcase-style, full-wrap zip
+  price:
+    amount: 205
+    currency: USD
+    seller: cotopaxi
+  colourways:
+  - name: Del Día
+  - name: Del Día Dark
+    page: cotopaxi-allpa-28l-travel-pack-del-dia-dark
+  warranty: Cotopaxi replaces items with a manufacturing defect for the lifetime of the product.
+  notes:
+    laptop_access: '2026-12-23: Cotopaxi''s photo of this version on its US Del Día page (S26UAllpa28LTravelPack-DelDia_A1) shows a laptop in its own zipped compartment at the back, apart from the main zip. The same page lists a 15 in padded, fleece-lined laptop sleeve.'
+  checks:
+  - date: '2026-12-23'
+    source: cotopaxi-allpa-28l-travel-pack-del-dia
+    basis: page
+    method: US product page, Specs + Care and Features; regular price
+    fields: [name, volume_l, dims_cm, fabric.shell, laptop, opening, price, colourways]
+    note: 'The US page''s weight contradicts itself: it prints 2 lb 8 oz (1,134 g) and 1.02 kg for one bag. Its product feed prints 2 lb 4 oz (1,021 g). Neither US figure is used.'
+  - date: '2026-12-23'
+    source: cotopaxi-allpa-28l-travel-pack-del-dia-dark
+    basis: page
+    method: US product page; same price, size and published material categories as Del Día
+    fields: [volume_l, dims_cm, fabric.shell, price, colourways]
+    note: 'Its open photo (S26UAllpa28LTravelPack-DelDiaDark_Butterfly) shows zipped mesh over the compartments on both sides. It supports the description for this version; the standard version''s Japanese page states the same in text.'
+  - date: '2026-12-23'
+    source: cotopaxi-uk-allpa-28l-travel-pack-del-dia
+    basis: page
+    method: UK maker page for this version, specs and Factory Information
+    fields: [weight_g, fabric.shell, fabric.lining]
+    note: 'It says "We used recycled nylon for the shell and recycled polyester for the liner", so the shell is listed as nylon and the lining as polyester. "Recycled" is left out because the maker calls the same cloth deadstock. The US "Deadstock nylon + polyester", the UK "100% deadstock nylon & polyester" and the Japanese "ナイロン、ポリエステル" are lines for the whole bag. Cotopaxi''s EU page (https://eu.cotopaxi.com/en/products/rucksack-allpa-28l-travel-pack-del-dia, read 23 Dec 2026) lists 1000D polyester and 840D ballistic nylon without naming the layer, 49 x 28 x 23 cm and 1190 g. These differ from the figures published here, and the page is not used.'
+  - date: '2026-12-23'
+    source: cotopaxi-jp-allpa-28l-travel-pack-del-dia
+    basis: page
+    method: Japanese maker page for this version
+    fields: [weight_g]
+    note: 'It says the version functions the same as the standard Allpa 28L, and names mesh on the left compartment only.'
+  - date: '2026-12-23'
+    source: cotopaxi-jp-allpa-28l-travel-pack
+    basis: page
+    method: Japanese maker page for the standard version, which the Del Día page says functions the same
+    fields: [laptop, opening]
+    note: 'It lists a zipped mesh compartment on each side and a separate zipped laptop pocket at the back.'
+  - date: '2026-12-23'
+    source: cotopaxi-jp-allpa-28l-travel-pack-del-dia-dark
+    basis: page
+    method: Japanese maker page for the Dark colour
+    fields: [weight_g]
+  - date: '2026-12-23'
+    source: cotopaxi-warranty
+    basis: page
+    method: Maker warranty policy
+    fields: [warranty]
+  card:
+    opens:
+      value: clamshell_flat
+      words: Opens flat like a suitcase
+      basis: page
+      source: cotopaxi-allpa-28l-travel-pack-del-dia
+      read: '2026-12-23'
+      quote: Suitcase-style, full-wrap zipper opening
+    laptop_access:
+      value: own_compartment
+      basis: page
+      source: cotopaxi-allpa-28l-travel-pack-del-dia
+      read: '2026-12-23'
+      quote: 15 in padded + fleece-lined laptop sleeve
+    laptop_fits: null
+    zips:
+    - words: Lockable main zip (YKK)
+      basis: page
+      source: cotopaxi-allpa-28l-travel-pack-del-dia
+      read: '2026-12-23'
+      quote: Security anti-theft YKK zippers with lockable main compartment
+    max_load: null
+    hip_belt:
+      value: included
+      words: stowable
+      basis: page
+      source: cotopaxi-allpa-28l-travel-pack-del-dia
+      read: '2026-12-23'
+      quote: Tuckable waist belt for checking the bag
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets:
+      value:
+        count: 1
+        kind: stretch
+      basis: page
+      source: cotopaxi-allpa-28l-travel-pack-del-dia
+      read: '2026-12-23'
+      quote: Stretch mesh water bottle pocket (up to 32 oz)
+    hidden_pocket: null
+    luggage_pass_through:
+      value: true
+      basis: page
+      source: cotopaxi-allpa-28l-travel-pack-del-dia
+      read: '2026-12-23'
+      quote: Pass-through strap slides over a roller bag handle
+- id: allpa-28l-travel-pack-840d
+  name: Allpa 28L Travel Pack
+  short_name: 840D nylon
+  page: cotopaxi-allpa-28l-travel-pack
+  link:
+    url: https://www.cotopaxi.com/products/allpa-28l-travel-pack-6
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell: [nylon-840d-recycled-tpu, nylon-840d-recycled-ballistic-ripstop]
+    shell_as_written: 'Shell 1: 100% recycled 840D TPU-coated nylon; Shell 2: 100% recycled 840D ballistic ripstop nylon with a PFAS-free C0 DWR finish + PU backing (water-resistant)'
+    lining: 100% recycled ripstop polyester
+  volume_l: 28
+  weight_g: 1134
+  dims_cm:
+    h: 48
+    w: 30
+    d: 23
+  as_written:
+    weight: 2 lb 8 oz
+    dims: 19 x 12 x 9 in (48 x 30 x 23 cm)
+    volume: 28L
+    laptop: 15 in padded + fleece-lined laptop sleeve
+  units:
+    weight:
+      metric:
+        g: 1134
+        from: converted
+      imperial:
+        lb: 2.5
+        shown: 2 lb 8 oz
+        from: maker
+    dims:
+      metric:
+        cm: [48, 30, 23]
+        from: maker
+      imperial:
+        in: [19, 12, 9]
+        from: maker
+  laptop:
+    max_in: 15
+    type: padded, fleece-lined sleeve
+  opening: Suitcase-style, full-wrap zip
+  price:
+    amount: 205
+    currency: USD
+    seller: cotopaxi
+  colourways:
+  - name: Fatigue
+    page: cotopaxi-allpa-28l-travel-pack-other-colours
+  - name: Blue Spruce/Abyss
+    page: cotopaxi-allpa-28l-travel-pack-other-colours
+  - name: Crimson
+    page: cotopaxi-allpa-28l-travel-pack-other-colours
+  - name: Cotopaxi Black
+    page: cotopaxi-allpa-28l-travel-pack-other-colours
+  - name: Whiskey
+  - name: Fig
+    page: cotopaxi-allpa-28l-travel-pack-other-colours
+  warranty: Cotopaxi replaces items with a manufacturing defect for the lifetime of the product.
+  checks:
+  - date: '2026-12-23'
+    source: cotopaxi-allpa-28l-travel-pack
+    basis: page
+    method: US product page, Specs + Care and Features; regular price. The weight is its pounds figure
+    fields: [name, volume_l, weight_g, dims_cm, fabric.shell, fabric.lining, laptop, opening, price, colourways]
+    note: 'The page prints 2 lb 8 oz (1.02 kg), two figures that do not agree: 2 lb 8 oz is 1,134 g. The pounds figure is used (D738).'
+  - date: '2026-12-23'
+    source: cotopaxi-allpa-28l-travel-pack-other-colours
+    basis: page
+    method: US product page for the other five colours; same price, size and materials
+    fields: [volume_l, dims_cm, fabric.shell, fabric.lining, price, colourways]
+  - date: '2026-12-23'
+    source: rei-cotopaxi-allpa-28l-travel-pack
+    basis: page
+    method: Retailer specs for the 840D version, 2 lbs. 8 oz.
+    fields: [volume_l, weight_g, fabric.shell, fabric.lining, laptop, price]
+  - date: '2026-12-23'
+    source: cotopaxi-jp-allpa-28l-travel-pack
+    basis: page
+    method: Japanese maker page for this version
+    fields: [laptop, opening]
+    note: 'It lists a zipped mesh compartment on each side and a separate zipped laptop pocket at the back. Its weight conflicts: https://cotopaxi.jp/products/allpa-28l-travel-pack gives 1020g for this 840D version, read on 23 Dec 2026, the figure it also gives for Del Día. The EU page''s 1,190 g is for the older 1000D version.'
+  - date: '2026-12-23'
+    source: cotopaxi-warranty
+    basis: page
+    method: Maker warranty policy
+    fields: [warranty]
+  card:
+    opens:
+      value: clamshell_flat
+      words: Opens flat like a suitcase
+      basis: page
+      source: cotopaxi-allpa-28l-travel-pack
+      read: '2026-12-23'
+      quote: Suitcase-style, full-wrap zipper opening
+    laptop_access:
+      value: own_compartment
+      basis: page
+      source: pack-hacker-cotopaxi-allpa-28l-travel-pack
+      read: '2026-12-23'
+      quote: At the back is the laptop compartment.
+    laptop_fits: null
+    zips:
+    - words: Lockable main zip (YKK)
+      basis: page
+      source: cotopaxi-allpa-28l-travel-pack
+      read: '2026-12-23'
+      quote: Security anti-theft YKK zippers with lockable main compartment
+    max_load: null
+    hip_belt:
+      value: included
+      words: stowable
+      basis: page
+      source: cotopaxi-allpa-28l-travel-pack
+      read: '2026-12-23'
+      quote: Tuckable waist belt for checking the bag
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets:
+      value:
+        count: 1
+        kind: stretch
+      basis: page
+      source: cotopaxi-allpa-28l-travel-pack
+      read: '2026-12-23'
+      quote: Stretch mesh water bottle pocket (up to 32 oz)
+    hidden_pocket: null
+    luggage_pass_through:
+      value: true
+      basis: page
+      source: cotopaxi-allpa-28l-travel-pack
+      read: '2026-12-23'
+      quote: Pass-through strap slides over a roller bag handle
+features:
+- id: cotopaxi-allpa-28l-travel-pack-feature
+  text: A separate outside zip lets you pull out a laptop without opening the suitcase compartment.
+  scope: design
+  status: approved
+  sources: [cotopaxi-allpa-28l-travel-pack-del-dia, cotopaxi-jp-allpa-28l-travel-pack, pack-hacker-cotopaxi-allpa-28l-travel-pack]
+  applies_to:
+  - allpa-28l-travel-pack-del-dia
+  - allpa-28l-travel-pack-840d
+claims: []
