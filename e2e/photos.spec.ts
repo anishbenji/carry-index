@@ -307,40 +307,54 @@ for (const { widths, third } of LABEL_WIDTHS.flatMap((widths) => THIRDS.map((thi
           );
         }
         if (wide && oneColumn(page)) await page.getByRole("checkbox", { name: /^¾ view/ }).setChecked(false);
-        const back = draw.locator(wide ? ".v-fs > .vw:has(.dh) ~ .vw:has(.dh)" : ".v-bi");
-        expect(await back.locator(".dim:visible").count(), context).toBe(2);
-        expect(rulers.length, context).toBeGreaterThanOrEqual(2);
-        expect(new Set(rulers).size, `${context}: every height line one length`).toBe(1);
-        const result = await back.evaluate((pair, base) => {
-          const images = [...pair.querySelectorAll("img")].map((img) => img.getBoundingClientRect());
-          const labels = [...pair.querySelectorAll(".dim, .vlab")].filter((el) => el.checkVisibility());
-          const own = pair.matches(".vw") ? ":scope" : ".vw:first-child";
-          const ruler = pair.querySelector(`${own} .dh`)?.getBoundingClientRect();
-          const image = images[0];
-          const width = pair.querySelector(`${own} .dw`)?.getBoundingClientRect();
-          if (!ruler || !image || !width) throw Error("Missing back dimensions");
-          const iso = images[1] ?? image;
-          const style = getComputedStyle(pair);
-          const zoom = image.width / Number(pair.querySelector("img")?.getAttribute("width"));
-          const room =
-            pair.getBoundingClientRect().width -
-            image.width -
-            (parseFloat(style.paddingLeft) + parseFloat(style.paddingRight) + parseFloat(style.columnGap)) * zoom;
-          return {
-            target: Math.min(width.bottom - image.top, (room * iso.height) / iso.width),
-            iso: iso.height,
-            right: (pair.closest(".draw")?.getBoundingClientRect().right ?? 0) - iso.right,
-            end: ruler.bottom - (image.top + base * image.height),
-            overlaps: labels
-              .filter((label) => {
-                const r = label.getBoundingClientRect();
-                return images.some((i) => r.left < i.right && r.right > i.left && r.top < i.bottom && r.bottom > i.top);
-              })
-              .map((label) => label.textContent),
-          };
-        }, body[1] / body[2][3]);
-        expect(result.overlaps, context).toEqual([]);
-        expect(Math.abs(result.end), context).toBeLessThanOrEqual(1);
+        // Bounds of a turned line hold more than the line, so true-length-lines.spec.ts measures a tilted bag's.
+        const tilted = BODY_BOXES[code]?.back?.[3] !== undefined;
+        if (tilted) {
+          expect(wide, `${context}: no ¾ view beside the back`).toBe(true);
+          await expect(draw.locator(".tilt-line .dim:visible"), context).toHaveCount(4);
+        } else {
+          const back = draw.locator(wide ? ".v-fs > .vw:has(.dh) ~ .vw:has(.dh)" : ".v-bi");
+          expect(await back.locator(".dim:visible").count(), context).toBe(2);
+          expect(rulers.length, context).toBeGreaterThanOrEqual(2);
+          expect(new Set(rulers).size, `${context}: every height line one length`).toBe(1);
+          const result = await back.evaluate((pair, base) => {
+            const images = [...pair.querySelectorAll("img")].map((img) => img.getBoundingClientRect());
+            const labels = [...pair.querySelectorAll(".dim, .vlab")].filter((el) => el.checkVisibility());
+            const own = pair.matches(".vw") ? ":scope" : ".vw:first-child";
+            const ruler = pair.querySelector(`${own} .dh`)?.getBoundingClientRect();
+            const image = images[0];
+            const width = pair.querySelector(`${own} .dw`)?.getBoundingClientRect();
+            if (!ruler || !image || !width) throw Error("Missing back dimensions");
+            const iso = images[1] ?? image;
+            const style = getComputedStyle(pair);
+            const zoom = image.width / Number(pair.querySelector("img")?.getAttribute("width"));
+            const room =
+              pair.getBoundingClientRect().width -
+              image.width -
+              (parseFloat(style.paddingLeft) + parseFloat(style.paddingRight) + parseFloat(style.columnGap)) * zoom;
+            return {
+              target: Math.min(width.bottom - image.top, (room * iso.height) / iso.width),
+              iso: iso.height,
+              right: (pair.closest(".draw")?.getBoundingClientRect().right ?? 0) - iso.right,
+              end: ruler.bottom - (image.top + base * image.height),
+              overlaps: labels
+                .filter((label) => {
+                  const r = label.getBoundingClientRect();
+                  return images.some(
+                    (i) => r.left < i.right && r.right > i.left && r.top < i.bottom && r.bottom > i.top,
+                  );
+                })
+                .map((label) => label.textContent),
+            };
+          }, body[1] / body[2][3]);
+          expect(result.overlaps, context).toEqual([]);
+          expect(Math.abs(result.end), context).toBeLessThanOrEqual(1);
+          if (!wide) {
+            // The two-row ¾ stands as tall as the back to its width line, or as its share of the row allows.
+            expect(Math.abs(result.iso - result.target), context).toBeLessThanOrEqual(2);
+            if (width < 900) expect(result.right, context).toBeGreaterThanOrEqual(8);
+          }
+        }
         if (oneColumn(page)) {
           expect(heights[1], context).toBe(heights[0]);
           expect(captions[1], context).toBe(captions[0]);
@@ -348,11 +362,6 @@ for (const { widths, third } of LABEL_WIDTHS.flatMap((widths) => THIRDS.map((thi
         expect(scales, context).toHaveLength(noSide ? 3 : 4);
         const measured = scales.slice(0, -1);
         expect(Math.max(...measured) / Math.min(...measured) - 1, context).toBeLessThan(0.015);
-        if (!wide) {
-          // The two-row ¾ stands as tall as the back to its width line, or as its share of the row allows.
-          expect(Math.abs(result.iso - result.target), context).toBeLessThanOrEqual(2);
-          if (width < 900) expect(result.right, context).toBeGreaterThanOrEqual(8);
-        }
       }
     }
   });

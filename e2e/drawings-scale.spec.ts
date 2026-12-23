@@ -196,6 +196,8 @@ async function measure(scope: Locator, code: string): Promise<Measured[]> {
 }
 
 const reference = (code: string) => (BODY_CENTRES[code]?.side === null ? "front" : "side");
+/** A view with its lines along its own axes, which e2e/true-length-lines.spec.ts checks, so it shares no level base. */
+const tilted = (code: string, view: View) => BODY_BOXES[code]?.[view]?.[3] !== undefined;
 const sameRow = (a: Measured, b: Measured) => a.top < b.bottom && b.top < a.bottom;
 
 function check(pair: Measured[], other: Measured[], code: string, where: string): number {
@@ -205,11 +207,13 @@ function check(pair: Measured[], other: Measured[], code: string, where: string)
   for (const m of [...pair, ...other]) {
     if (m === side) continue;
     const label = `${where} ${code} ${m.view}: body base against the side view's`;
-    if (pair.includes(m) && sameRow(m, side)) {
-      expect(m.base, `${label}, on the page`).toBeCloseTo(side.base, 0);
-      placed++;
-    } else {
-      expect(m.lift, label).toBeCloseTo(side.lift, 0);
+    if (!tilted(code, m.view) && !tilted(code, side.view)) {
+      if (pair.includes(m) && sameRow(m, side)) {
+        expect(m.base, `${label}, on the page`).toBeCloseTo(side.base, 0);
+        placed++;
+      } else {
+        expect(m.lift, label).toBeCloseTo(side.lift, 0);
+      }
     }
     if (SCALED_VIEWS[code]?.includes(m.view)) {
       expect(Math.abs(m.body / side.body - 1), `${where} ${code} ${m.view}: body height`).toBeLessThan(0.015);
@@ -238,6 +242,7 @@ async function checkDrawing(draw: Locator, slug: string, code: string, where: st
     }),
   );
   for (const gap of gaps) expect(gap, `${where} ${code} back/3-4 image clears its label`).toBeGreaterThanOrEqual(-0.5);
+  if (tilted(code, "back")) return placed;
   const lift = await draw.locator(wide ? ".v-fs > .vw ~ .vw .im" : ".v-bi .im").evaluate((im) => {
     const line = im.querySelector(".dh");
     if (!line) throw Error("Missing the back's height line");
