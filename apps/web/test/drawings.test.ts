@@ -790,8 +790,9 @@ describe("loadDrawings", () => {
     ({ slug, code }) => {
       const models = catalogue.models.filter((model) => model.slug === slug);
       const extras = models[0]?.drawings.filter((d) => d.view === "packed" || d.view === "open") ?? [];
-      const { sets, files } = loadDrawings(REPO, models);
+      const { sets, files, pictures } = loadDrawings(REPO, models);
       expect(Object.keys(sets)).toEqual([slug]);
+      expect([...pictures.keys()]).toEqual([(sets[slug]?.iso ?? sets[slug]?.front)?.src]);
       const set = sets[slug];
       const address = (view: View) => servedAddress(files, drawingFile(code, view));
       expect(set?.front.src).toBe(address("front"));
@@ -827,8 +828,9 @@ describe("loadDrawings without the extra views", () => {
           writeFileSync(join(repo, drawingFile(code, view)), '<svg viewBox="0 0 10 20"><path d="M0 0"/></svg>');
         }
       }
-      const { sets, files } = loadDrawings(repo, approvals(`${repo}/`), {}, {}, SYNTHETIC_CENTRES);
+      const { sets, files, pictures } = loadDrawings(repo, approvals(`${repo}/`), {}, {}, SYNTHETIC_CENTRES);
       expect(files.size).toBe(Object.keys(DRAWINGS).length * 2);
+      expect([...pictures.keys()]).toEqual(Object.values(sets).map(({ front }) => front.src));
       for (const set of Object.values(sets)) expect([set.back, set.iso]).toEqual([undefined, undefined]);
       const [code] = Object.values(DRAWINGS);
       const approved = approvals(`${repo}/`);
@@ -998,8 +1000,8 @@ describe("loadDrawings reads only the catalogue's approved drawings (35 r8, P1)"
             SYNTHETIC_CENTRES,
           ),
         ).toThrow(/unscaled/);
-        const { sets, files, iso } = load(file);
-        expect(iso).toEqual(without.iso);
+        const { sets, files, pictures } = load(file);
+        expect(pictures).toEqual(without.pictures);
         expect(drawingViews(sets[slug])).toEqual(drawingViews(without.sets[slug]));
         const expected = { src: servedAddress(files, file), width: 10, height: 20 };
         expect(sets[slug]?.[view]).toEqual(view === "open" ? [{ ...expected, label: "Pocket" }] : expected);

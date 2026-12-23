@@ -57,10 +57,11 @@ export interface PlotFrame {
   phoneRays: string;
   wideRays: string;
   short: boolean;
-  /** Whether any bag has marks of two sizes, a bar between them, or a mark moved beside another. */
+  /** Whether any bag has marks of two sizes, a bar between them, a mark moved beside another or one in more than one fabric. */
   sizes: boolean;
   bars: boolean;
   moved: boolean;
+  split: boolean;
 }
 export function BackpacksPage(props: {
   plot?: PlotFrame;
@@ -436,6 +437,7 @@ export function BackpacksPage(props: {
                   </Show>
                   {[
                     classes.length > 1 && `${classes.map((c) => `${MARKS[c]} ${CLASS_NAMES[c]}`).join(" ")}.`,
+                    props.plot.split && "A split mark shows more than one fabric.",
                     props.plot.sizes && "The largest mark shows the lightest version.",
                     props.plot.bars && "Bars join the lightest and heaviest versions.",
                     props.plot.moved && "Marks at the same volume can shift up to 0.4 L either way.",
