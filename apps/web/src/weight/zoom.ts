@@ -148,8 +148,7 @@ export function zoomable(
     const was = { ...view },
       at = point(from),
       { style } = svg;
-    // Stretches the drawing to the view until a finger lifts. Nothing redraws it meanwhile, as that would remove the
-    // marks under the fingers, and the rest of their events with them.
+    // Keep the plot connected so the marks under the fingers keep receiving their events.
     const follow = (e: TouchEvent) => {
       const now = grip(e);
       e.preventDefault();
