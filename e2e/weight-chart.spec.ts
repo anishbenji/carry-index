@@ -355,3 +355,19 @@ test("filtered phone names stay inside the drawing with a wider fallback font", 
   });
   expect(outside).toEqual([]);
 });
+
+test("the fabric key wraps with doubled text on phones", async ({ page }) => {
+  await gotoReady(page, "/backpacks#map");
+  await page.locator("#vplot [data-point]").first().waitFor();
+  await page.evaluate(() => {
+    document.documentElement.style.fontSize = "200%";
+  });
+  for (const width of [320, 390, 410, 430]) {
+    await page.setViewportSize({ width, height: 844 });
+    const keys = page.locator("#vplot small span:visible");
+    const edges = await keys.evaluateAll((items) => items.map((el) => el.getBoundingClientRect().right));
+    expect(edges.length).toBeGreaterThan(1);
+    expect(Math.max(...edges)).toBeLessThanOrEqual(width);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+  }
+});

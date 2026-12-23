@@ -822,69 +822,98 @@ test("a zoomed comparison shows its focus and passes axe", async ({ page }) => {
 
 test.describe("touch axes", () => {
   test.use({ hasTouch: true });
-  test("a pinch and a two-finger pan keep the scale in the margins and aligned with the plot", async ({ page }) => {
-    await page.setViewportSize({ width: 390, height: 844 });
-    const { svg } = await openChart(page);
-    await axes(svg);
-    const frames = await svg.evaluate(async (root) => {
-      const chart = root as SVGSVGElement;
-      const target = chart.querySelector(".build-dot");
-      if (!target) throw Error("no mark");
-      const rect = chart.getBoundingClientRect();
-      const send = (type: string, spread = 0, pan = 0) => {
-        const touches = [-1, 1].map((side) => ({
-          target,
-          clientX: rect.x + 160 + pan + side * spread,
-          clientY: rect.y + 350 + pan,
-        }));
-        target.dispatchEvent(
-          Object.assign(new Event(type, { bubbles: true, cancelable: true }), { touches: spread ? touches : [] }),
-        );
-      };
-      const wrap = chart.closest(".chart-wrap");
-      if (!wrap) throw Error("missing chart");
-      const read = () =>
-        [...wrap.querySelectorAll("svg > g:first-of-type > text")]
-          .filter((t) => t.getClientRects().length)
-          .map((node) => {
-            const text = node as SVGTextElement;
-            const point = new DOMPoint(Number(text.getAttribute("x")), Number(text.getAttribute("y"))).matrixTransform(
-              text.getScreenCTM() ?? undefined,
+  for (const unit of ["metric", "imperial"] as const)
+    for (const end of ["touchend", "touchcancel"] as const)
+      test(`a pinch and a two-finger pan keep the scale in the margins and aligned with the plot (${unit}, ${end})`, async ({
+        page,
+      }) => {
+        await page.setViewportSize({ width: 390, height: 844 });
+        const { svg } = await openChart(page);
+        await page.locator(`[data-units-set="${unit}"]`).click();
+        await expect(svg.locator("g").first().locator("text").first()).toHaveText(unit === "metric" ? "g" : "lb");
+        await axes(svg);
+        const { frames, marks, settled } = await svg.evaluate(async (root, end) => {
+          const chart = root as SVGSVGElement;
+          const target = chart.querySelector(".build-dot");
+          if (!target) throw Error("no mark");
+          const rect = chart.getBoundingClientRect();
+          const send = (type: string, spread = 0, pan = 0) => {
+            const touches = [-1, 1].map((side) => ({
+              target,
+              clientX: rect.x + 160 + pan + side * spread,
+              clientY: rect.y + 350 + pan,
+            }));
+            target.dispatchEvent(
+              Object.assign(new Event(type, { bubbles: true, cancelable: true }), { touches: spread ? touches : [] }),
             );
-            return {
-              label: text.textContent,
-              x: point.x - rect.x,
-              y: point.y - rect.y,
-              weight: text.getAttribute("text-anchor") === "end",
-            };
-          });
-      const frames = [read()];
-      send("touchstart", 50);
-      for (const pan of [0, 40]) {
-        send("touchmove", 100, pan);
-        await new Promise(requestAnimationFrame);
-        frames.push(read());
-      }
-      send("touchend");
-      return frames;
-    });
-    const whole = frames[0] ?? [];
-    for (const [i, frame] of frames.slice(1).entries()) {
-      expect(frame.slice(0, 2)).toEqual(whole.slice(0, 2));
-      for (const weight of [false, true]) {
-        const ticks = (values: typeof whole) => values.slice(2).filter((t) => t.weight === weight);
-        const [a, b] = ticks(whole);
-        if (!a || !b) throw Error("missing ticks");
-        const axis = weight ? "y" : "x",
-          margin = weight ? "x" : "y";
-        const step = (b[axis] - a[axis]) / (Number(b.label) - Number(a.label));
-        expect(ticks(frame).length).toBeGreaterThan(1);
-        for (const tick of ticks(frame)) {
-          expect(tick[margin]).toBeCloseTo(a[margin], 1);
-          const before = a[axis] + (Number(tick.label) - Number(a.label)) * step;
-          expect(tick[axis]).toBeCloseTo(2 * before - (weight ? 354 : 160) + 40 * i, 1);
+          };
+          const wrap = chart.closest(".chart-wrap");
+          if (!wrap) throw Error("missing chart");
+          const read = () =>
+            [...wrap.querySelectorAll("svg > g:first-of-type > text")]
+              .filter((t) => t.getClientRects().length)
+              .map((node) => {
+                const text = node as SVGTextElement;
+                const point = new DOMPoint(
+                  Number(text.getAttribute("x")),
+                  Number(text.getAttribute("y")),
+                ).matrixTransform(text.getScreenCTM() ?? undefined);
+                return {
+                  label: text.textContent,
+                  x: point.x - rect.x,
+                  y: point.y - rect.y,
+                  weight: text.getAttribute("text-anchor") === "end",
+                };
+              });
+          const mark = () => {
+            const box = target.getBoundingClientRect();
+            return { x: box.x + box.width / 2 - rect.x, y: box.y + box.height / 2 - rect.y };
+          };
+          const marks = [mark()];
+          const frames = [read()];
+          send("touchstart", 50);
+          for (const pan of [0, 40]) {
+            send("touchmove", 100, pan);
+            await new Promise(requestAnimationFrame);
+            marks.push(mark());
+            frames.push(read());
+          }
+          send(end);
+          await new Promise(requestAnimationFrame);
+          return { frames, marks, settled: read() };
+        }, end);
+        await axes(svg);
+        await expect(page.locator("#vplot .touch-axes > *")).toHaveCount(0);
+        expect(await svg.evaluate((el) => [el.style.scale, el.style.translate])).toEqual(["", ""]);
+        expect(settled).toEqual(frames.at(-1));
+        const whole = frames[0] ?? [];
+        for (const [i, frame] of frames.slice(1).entries()) {
+          expect(frame.slice(0, 2)).toEqual(whole.slice(0, 2));
+          for (const weight of [false, true]) {
+            const ticks = (values: typeof whole) => values.slice(2).filter((t) => t.weight === weight);
+            const [a, b] = ticks(whole);
+            if (!a || !b) throw Error("missing ticks");
+            const axis = weight ? "y" : "x",
+              margin = weight ? "x" : "y";
+            const step = (b[axis] - a[axis]) / (Number(b.label) - Number(a.label));
+            expect(ticks(frame).length).toBeGreaterThan(1);
+            const original = marks[0],
+              moved = marks[i + 1],
+              first = ticks(frame)[0];
+            if (!original || !moved || !first) throw Error("missing mark or tick");
+            // The weight tick's baseline sits four pixels below its grid line.
+            const offset = weight ? 4 : 0;
+            const distance = original[axis] - (a[axis] - offset);
+            expect(moved[axis] - (first[axis] - offset)).toBeCloseTo(
+              2 * (distance - (Number(first.label) - Number(a.label)) * step),
+              1,
+            );
+            for (const tick of ticks(frame)) {
+              expect(tick[margin]).toBeCloseTo(a[margin], 1);
+              const before = a[axis] + (Number(tick.label) - Number(a.label)) * step;
+              expect(tick[axis]).toBeCloseTo(2 * before - (weight ? 354 : 160) + 40 * i, 1);
+            }
+          }
         }
-      }
-    }
-  });
+      });
 });
