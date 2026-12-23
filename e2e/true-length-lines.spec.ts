@@ -418,7 +418,8 @@ for (const kind of ["bag page", "list card"] as const)
           let live = kind === "bag page" ? `/bags/${slug}` : "";
           for (const list of live ? [] : ["/backpacks", "/slings", "/pouches"])
             for (const part of await cardPages(page.request, list))
-              if ((await (await page.request.get(part)).text()).includes(`id="bag-${slug}"`)) live = part;
+              if ((await (await page.request.get(part)).text()).includes(`<li class="card" id="bag-${slug}"`))
+                live = part;
           expect(live, `${slug} is on a list`).not.toBe("");
           await gotoReady(page, live);
           await checkTiltedPage(page, TILTED, SIZES, views, `${live} ${width}px`);
