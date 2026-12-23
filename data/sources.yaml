@@ -3648,6 +3648,78 @@ makuake-magazine-niid-neo-n2:
   archived: null
   last_ok: '2026-12-21'
   published: '2026-03-31'
+goruck-gr0-x-pac:
+  url: https://www.goruck.com/products/gr0-x-pac
+  kind: maker-page
+  publisher: GORUCK
+  archived: null
+  last_ok: '2026-12-22'
+goruck-gr1-usa:
+  url: https://www.goruck.com/products/gr1-usa
+  kind: maker-page
+  publisher: GORUCK
+  archived: null
+  last_ok: '2026-12-22'
+goruck-gr2:
+  url: https://www.goruck.com/products/gr2
+  kind: maker-page
+  publisher: GORUCK
+  archived: null
+  last_ok: '2026-12-22'
+goruck-gr2-waxed-canvas:
+  url: https://www.goruck.com/products/gr2-waxed-canvas
+  kind: maker-page
+  publisher: GORUCK
+  archived: null
+  last_ok: '2026-12-22'
+goruck-bullet-ruck-classic:
+  url: https://www.goruck.com/products/bullet-ruck-classic
+  kind: maker-page
+  publisher: GORUCK
+  archived: null
+  last_ok: '2026-12-22'
+goruck-bullet-ruck-x-pac:
+  url: https://www.goruck.com/products/bullet-ruck-x-pac
+  kind: maker-page
+  publisher: GORUCK
+  archived: null
+  last_ok: '2026-12-22'
+goruck-bullet-ruck-double-compartment:
+  url: https://www.goruck.com/products/bullet-ruck-double-compartment
+  kind: maker-page
+  publisher: GORUCK
+  archived: null
+  last_ok: '2026-12-22'
+goruck-bullet-ruck-double-compartment-waxed-canvas:
+  url: https://www.goruck.com/products/bullet-ruck-double-compartment-waxed-canvas
+  kind: maker-page
+  publisher: GORUCK
+  archived: null
+  last_ok: '2026-12-22'
+goruck-bullet-ruck-laptop:
+  url: https://www.goruck.com/products/bullet-ruck-laptop
+  kind: maker-page
+  publisher: GORUCK
+  archived: null
+  last_ok: '2026-12-22'
+goruck-bullet-ruck-laptop-ripstop-robic:
+  url: https://www.goruck.com/products/bullet-ruck-laptop-ripstop-robic
+  kind: maker-page
+  publisher: GORUCK
+  archived: null
+  last_ok: '2026-12-22'
+goruck-gym-bag:
+  url: https://www.goruck.com/products/gym-bag
+  kind: maker-page
+  publisher: GORUCK
+  archived: null
+  last_ok: '2026-12-22'
+x-pac-x33-fabric:
+  url: https://www.x-pac.com/product/x33-camouflage/
+  kind: maker-page
+  publisher: Dimension-Polyant
+  archived: null
+  last_ok: '2026-12-22'
 pack-hacker-aer-day-sling-4:
   url: https://www.packhacker.com/travel-gear/aer/day-sling-4/
   kind: review
@@ -3924,6 +3996,54 @@ extremtextil-72681:
   publisher: Extremtextil
   archived: null
   last_ok: '2026-12-22'
+ruck-dot-beer-goruck-bullet-ruck-laptop:
+  url: https://ruck.beer/16l-bullet-ruck-review/
+  kind: review
+  publisher: Ruck Dot Beer
+  archived: null
+  last_ok: '2026-12-23'
+  published: '2022-10-21'
+ruck-dot-beer-goruck-bullet-ruck-double-compartment:
+  url: https://ruck.beer/review-goruck-18l-dual-compartment-bullet-ruck-waxed-canvas/
+  kind: review
+  publisher: Ruck Dot Beer
+  archived: null
+  last_ok: '2026-12-23'
+  published: '2025-05-11'
+everyday-marksman-goruck-gr1:
+  url: https://www.everydaymarksman.co/equipment/goruck-gr1/
+  kind: review
+  publisher: Everyday Marksman
+  archived: null
+  last_ok: '2026-12-23'
+  published: '2018-10-20'
+pack-hacker-goruck-gr1:
+  url: https://www.packhacker.com/travel-gear/goruck/gr1/
+  kind: review
+  publisher: Pack Hacker
+  archived: null
+  last_ok: '2026-12-23'
+  published: '2018-10-04'
+pack-hacker-goruck-gr2:
+  url: https://www.packhacker.com/travel-gear/goruck/gr2/
+  kind: review
+  publisher: Pack Hacker
+  archived: null
+  last_ok: '2026-12-23'
+  published: '2017-06-10'
+the-brooks-review-goruck-gr2-26l:
+  url: https://brooksreview.net/2022/06/goruck-gr2-26l/
+  kind: review
+  publisher: The Brooks Review
+  archived: null
+  last_ok: '2026-12-23'
+ruck-authority-goruck-gr2:
+  url: https://ruckauthority.com/gear/goruck-gr2-review
+  kind: review
+  publisher: Ruck Authority
+  archived: null
+  last_ok: '2026-12-23'
+  published: '2026-09-29'
 peak-design-travel-backpack-20l:
   url: https://www.peakdesign.com/global/products/travel-backpack
   kind: maker-page
