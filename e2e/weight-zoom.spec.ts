@@ -139,6 +139,8 @@ test("a dimmed button changes and announces nothing, and + dims at the closest z
   const press = async (names: string[]) => {
     await axes(svg);
     const seen = await changes(plot);
+    // A scroll that ends late reaches the chart here too, and must not write to it either.
+    await page.evaluate(() => scrollBy(0, 1));
     for (const name of names) {
       await expect(button(name)).toHaveAttribute("aria-disabled", "true");
       await button(name).click({ force: true });
@@ -364,6 +366,8 @@ for (const list of LISTS)
     }
     await button("Reset zoom").tap();
     await expect.poll(() => axes(svg)).toEqual(whole);
+    // The swipes above leave the page a varying way down, which can take the chart's middle off the screen.
+    await place();
     const spot = await emptySpot(svg);
     const tap: Place = [spot.x, spot.y];
     // Sent together: on a busy machine a second `tap` can come too late to be a double tap.

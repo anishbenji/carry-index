@@ -12,6 +12,73 @@ when that release's production deploy step finished. A release that changes noth
 Changes merged since the last release are described in [docs/changes/](docs/changes/), one file per change, until
 the release that deploys them lists them here.
 
+## [2026.12.23.8] - 2026-12-23
+
+Deployed 05:58 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/51207349310/attempts/1)).
+
+When a page is slow to respond in the live speed check, the log now says what kept the browser
+busy.
+
+A browser test of the chart's double tap now scrolls the chart back into view before it taps.
+
+### Fixed
+
+- On the weight charts, a tap on a phone now picks the bag nearest the finger where two bags sit close together.
+- Each weight-per-litre label on the weight charts stays beside its own line, zoomed in or not, even when
+  one bag is much larger than the rest.
+
+## [2026.12.23.7] - 2026-12-23
+
+Deployed 04:40 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/51193684042/attempts/1)).
+
+The weight chart tests take their guide lines from the catalogue, so adding a bag no longer means editing them.
+
+The changelog gains releases 2026.12.23.4 to 2026.12.23.6.
+
+### Added
+
+- Added 3 bags with sizes, weights and sources: the Db Weigh Lighter Backpack 25L, the Db Weigh Lighter Sling 10L and the DSPTCH Unit Shoulder Bag.
+
+## [2026.12.23.6] - 2026-12-23
+
+Deployed 03:33 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/51180543754/attempts/1)).
+
+No change to the site. A bag version sold in two fabrics can now be listed, filtered and charted under both.
+
+## [2026.12.23.5] - 2026-12-23
+
+Deployed 02:56 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/51172945490/attempts/1)).
+
+### Added
+
+- Pages for nylon, X-Pac, canvas and ECOPAK backpacks. Each lists only the versions in that fabric, with their weights,
+  volumes and prices, a weight chart, a comparison table and a short introduction to the fabric.
+
+### Changed
+
+- The backpacks page links to all five fabric pages, and its notes on nylon, X-Pac, canvas and ECOPAK are rewritten.
+- The nylon, X-Pac, canvas, ECOPAK and UHMWPE fabric notes link to backpacks and to every bag in that fabric.
+- The "Page not found" page links to all backpacks, and the About page links to the comparison of every backpack.
+
+### Fixed
+
+- The slings page has notes on polyester and ALPAKA Ultradyne, and the pouches page on ALPAKA Ultradyne, among the
+  fabrics in their bags.
+- ECOPAK is spelled the maker's way in filters, charts and tables.
+- "X-Pac" no longer splits across two lines in the page introductions, the fabric cards and the comparison tables.
+
+## [2026.12.23.4] - 2026-12-23
+
+Deployed 02:38 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/51169388356/attempts/1)).
+
+No change to the site. The browser test that checks every bag's drawing labels at each width now runs in three parts, so
+it stays well inside its time limit as bags are added.
+
+The changelog gains releases 2026.12.22.6 to 2026.12.23.3.
+
+The slings and pouches weight charts can now draw a 10 g/L (45 L/lb) line, for bags lighter than
+15 g/L.
+
 ## [2026.12.23.3] - 2026-12-23
 
 Deployed 01:17 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/51152107656/attempts/1)).
@@ -3090,7 +3157,12 @@ Deployed 15:46 IST. The first deployment, with no pages yet.
   data and only allowed files go out. A release is a build whose production deploy succeeded.
 - Security headers on every response.
 
-[Unreleased]: https://github.com/anishbenji/carry-index/compare/191b163...main
+[Unreleased]: https://github.com/anishbenji/carry-index/compare/bab6fae...main
+[2026.12.23.8]: https://github.com/anishbenji/carry-index/compare/fe87f37...bab6fae
+[2026.12.23.7]: https://github.com/anishbenji/carry-index/compare/fdab6f8...fe87f37
+[2026.12.23.6]: https://github.com/anishbenji/carry-index/compare/730d930...fdab6f8
+[2026.12.23.5]: https://github.com/anishbenji/carry-index/compare/8cca8fa...730d930
+[2026.12.23.4]: https://github.com/anishbenji/carry-index/compare/191b163...8cca8fa
 [2026.12.23.3]: https://github.com/anishbenji/carry-index/compare/c64acd4...191b163
 [2026.12.23.2]: https://github.com/anishbenji/carry-index/compare/1b75175...c64acd4
 [2026.12.23.1]: https://github.com/anishbenji/carry-index/compare/db45ad5...1b75175

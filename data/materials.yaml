@@ -1422,3 +1422,51 @@ aer-cordura-recor-840d:
     method: Maker product specifications and US variant metadata
     fields:
     - name_as_written
+ultra-100x:
+  name: ULTRA 100X
+  maker: Challenge Sailcloth
+  family: ULTRA X
+  fibre: UHMWPE
+  construction: 100d UHMWPE and high-tenacity polyester woven face, Ultra cross-ply, 0.75 mil PET film
+  uhmwpe_role: face
+  uhmwpe_content:
+    published: false
+    statement: Challenge gives 3.6 oz/yd² and no share. Retailer Extremtextil gives 122 g/m² and a 67/33 UHMWPE and polyester
+      face.
+    source: https://www.challenge-outdoor.com/ultra-weave
+  in_uhmwpe_section:
+    decision: undecided
+  checks:
+    - date: '2026-12-22'
+      source: challenge-outdoor-ultra-weave
+      basis: page
+      method: Maker UltraWeave page, which redirects to challengesailcloth.com
+      fields: [name_as_written, uhmwpe_role]
+    - date: '2026-12-22'
+      source: extremtextil-72681
+      basis: page
+      method: Retailer fabric page
+      fields: [uhmwpe_content]
+    - date: '2026-12-22'
+      source: dsptch-unit-shoulder-bag-ultra
+      basis: page
+      method: Public bag maker page
+      fields: [name_as_written]
+cordura-500d-nylon:
+  name: 500D CORDURA nylon
+  maker: CORDURA
+  family: nylon
+  fibre: nylon
+  uhmwpe_role: none
+  uhmwpe_content:
+    published: false
+    statement: Not sold as a UHMWPE fabric.
+  in_uhmwpe_section:
+    decision: not-applicable
+    reasons: Nylon shell.
+  checks:
+    - date: '2026-12-22'
+      source: dsptch-unit-shoulder-bag-badlands-camo
+      basis: page
+      method: Public bag maker page
+      fields: [name_as_written]

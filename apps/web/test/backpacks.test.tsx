@@ -12,6 +12,7 @@ import { applyUnits } from "../src/scripts/controls-dom.ts";
 import { initDirectory } from "../src/scripts/directory-dom.ts";
 import { initListing } from "../src/scripts/listing-dom.ts";
 import { CATALOGUE } from "./fixtures.ts";
+import { switchTo } from "./switch-to.ts";
 
 const base = CATALOGUE.models[0] as PublicModel;
 const build = base.builds[0] as PublicBuild;
@@ -417,7 +418,7 @@ describe("backpack listing", () => {
     expect(first()).toBe("bag-other");
     initListing(document);
     expect(row?.querySelector(".price-cell")?.textContent).toContain("$300");
-    const preview = document.querySelector<HTMLInputElement>("[data-version=roomy] input");
+    const preview = switchTo(document, "mixed", "roomy")?.querySelector("input");
     preview?.click();
     const sort = document.querySelector<HTMLSelectElement>("#cj-sort");
     if (!sort) throw Error("No sort");
@@ -459,7 +460,7 @@ describe("backpack listing", () => {
     const pills = [...document.querySelectorAll<HTMLButtonElement>("#cj-filter-fabric button:not([hidden])")];
     expect(pills.map((p) => p.textContent)).toEqual(["Nylon (1)", "UHMWPE (1)"]);
     pills[0]?.click();
-    expect(document.querySelector("[data-version=roomy] input:checked")).not.toBeNull();
+    expect(switchTo(document, "mixed", "roomy")?.querySelector("input:checked")).not.toBeNull();
     pills[0]?.click();
     initListing(document);
     expect(document.querySelector("tr[data-model=mixed] th")?.textContent).not.toContain("1 of");
@@ -502,9 +503,9 @@ describe("backpack listing", () => {
     expect(picked?.querySelector("td:nth-child(3)")?.textContent).toContain("24.5");
     expect(picked?.querySelector("td:nth-child(4)")?.textContent).toContain("700");
     expect(picked?.querySelector("td:nth-child(4)")?.textContent).not.toContain("400");
-    expect(document.querySelector("#bag-mixed [data-version=roomy]")?.textContent).toContain("Roomy");
-    expect(document.querySelector("#bag-mixed [data-version=light]")?.hasAttribute("hidden")).toBe(true);
-    expect(document.querySelector("#bag-mixed [data-version=roomy]")?.hasAttribute("hidden")).toBe(false);
+    expect(switchTo(document, "mixed", "roomy")?.textContent).toContain("Roomy");
+    expect(switchTo(document, "mixed", "light")?.hasAttribute("hidden")).toBe(true);
+    expect(switchTo(document, "mixed", "roomy")?.hasAttribute("hidden")).toBe(false);
     expect(
       [...document.querySelectorAll<HTMLAnchorElement>(".dir-count a:not([hidden])")].map((a) => a.pathname),
     ).toContain("/bags/other");

@@ -521,6 +521,12 @@ setup on a reused connection. A scheduled check of an already-live build has no 
 The live server-response rule reads `cacheStatus` (and prints `edgeLocation` on slow-response warnings); diagnostics
 have no effect on build verification or pull-request and `main` verdicts, and collection adds no page requests.
 
+When a load's total blocking time is 50 ms or more, the job also prints what that load's report says kept the main
+thread busy, and the same for one faster load of the page, if there is one: the benchmark index (Lighthouse's measure of
+the machine's speed, taken just before the page loads), main-thread work by kind, the time from first contentful paint
+to the end of the last long task, and up to ten long tasks with their start, length and source. Durations are at 4x CPU
+and starts are on Lighthouse's simulated timeline. A field the report lacks prints as "not available".
+
 | Measure | Budget | Source |
 |---|---|---|
 | Accessibility, Best Practices, SEO | 100 | architecture doc, "Quality gates" |

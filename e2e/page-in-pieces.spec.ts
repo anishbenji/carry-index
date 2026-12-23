@@ -190,14 +190,15 @@ test("the backpack introduction and first specs stay still as the HTML arrives",
     await frames();
     const shifts = await observeShifts(page);
     const cells = page.locator(".card-specs").first().locator(".specs:first-child > div");
-    sendThrough("<div><dt>Weight</dt><dd>");
+    // The page leaves out the end tags HTML makes optional, here `</dt>` and `</dd>`.
+    sendThrough("<div><dt>Weight<dd>");
     await expect(link).toBeVisible();
     await expect(link).toHaveText("UHMWPE");
     await expect(cells).toHaveCount(2);
     await frames();
     expect.soft(await shifts.jsonValue(), "the introduction link").toEqual([]);
     // The first row grows from two cells to four before the checklist changes its columns.
-    sendThrough("<div><dt>H × W × D</dt>");
+    sendThrough("<div><dt>H × W × D");
     await expect(cells).toHaveCount(4);
     await frames();
     // The space after the height can move to another line as the width and depth arrive.
@@ -208,7 +209,7 @@ test("the backpack introduction and first specs stay still as the HTML arrives",
     sendThrough(" ×</span> ");
     await expect(dimensions).toHaveText(/×.*× $/);
     await frames();
-    sendThrough("</dd></div>");
+    sendThrough("</div>");
     await expect(dimensions).toHaveText(/×.*× \S/);
     await frames();
     res.end(html.slice(at));

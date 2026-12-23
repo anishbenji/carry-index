@@ -5,45 +5,49 @@
    place: moved, it costs the ULTRA note's compressed size). The condition is one every browser passes; it marks each
    block for the build, which strips it from the bag pages' and the listing's sheets and takes the mark off for every
    other page (`withoutNotes` and `unmarkNotes` in build/site.ts; the build fails a bag or listing page that would
-   match a rule in it). A rule those pages use does not belong in either block. */
+   match a rule in it). A rule those pages use does not belong in either block. Inside them, `--note-article` marks what
+   only an article draws (`.article`: a fabric note, the hub, the glossary), and the build leaves it out of the other
+   pages (`optionalNotes`), such as sources, about and the journal. */
 @supports (--notes: 1) {
   /* The sheet nav: the fabric notes' own pages, one quiet row under the header, one scrolling line on a phone. It
      scrolls sideways when it is too long: no scrollbar, and its last 1.25rem fades out, so a link cut by the edge reads
      as "more this way"; once scrolled (`data-scrolled`, set by the controls script) its first 1.25rem fades too. The
      row's own end padding keeps the last link clear of the fade, and the script scrolls the current page's link into
      view. */
-  .sheet-nav,
-  .toc {
-    display: flex;
-    gap: 0 1.125rem;
-    font-size: 0.8125rem;
-  }
-  .sheet-nav {
-    padding-block: 0.5rem;
-    border-bottom: 1px solid var(--f);
-    overflow-x: auto;
-    scrollbar-width: none;
-    white-space: nowrap;
-    padding-right: 1.25rem;
-    mask-image: linear-gradient(90deg, #000 calc(100% - 1.25rem), #0000);
-  }
-  .sheet-nav[data-scrolled] {
-    mask-image: linear-gradient(90deg, #0000, #000 1.25rem, #000 calc(100% - 1.25rem), #0000);
-  }
-  /* Each link at least 24 px high (WCAG 2.2 target size). */
-  .sheet-nav a,
-  .toc a {
-    padding: 0.25rem 0;
-  }
-  .sheet-nav a {
-    color: var(--dim);
-    text-decoration: none;
-    /* A link scrolled into view by focus stops short of the fade at the row's end. */
-    scroll-margin-right: 1.25rem;
-  }
-  .sheet-nav a[aria-current] {
-    color: var(--in);
-    font-weight: 700;
+  @supports (--note-article: 1) {
+    .sheet-nav,
+    .toc {
+      display: flex;
+      gap: 0 1.125rem;
+      font-size: 0.8125rem;
+    }
+    .sheet-nav {
+      padding-block: 0.5rem;
+      border-bottom: 1px solid var(--f);
+      overflow-x: auto;
+      scrollbar-width: none;
+      white-space: nowrap;
+      padding-right: 1.25rem;
+      mask-image: linear-gradient(90deg, #000 calc(100% - 1.25rem), #0000);
+    }
+    .sheet-nav[data-scrolled] {
+      mask-image: linear-gradient(90deg, #0000, #000 1.25rem, #000 calc(100% - 1.25rem), #0000);
+    }
+    /* Each link at least 24 px high (WCAG 2.2 target size). */
+    .sheet-nav a,
+    .toc a {
+      padding: 0.25rem 0;
+    }
+    .sheet-nav a {
+      color: var(--dim);
+      text-decoration: none;
+      /* A link scrolled into view by focus stops short of the fade at the row's end. */
+      scroll-margin-right: 1.25rem;
+    }
+    .sheet-nav a[aria-current] {
+      color: var(--in);
+      font-weight: 700;
+    }
   }
   /* Source references: the notes' only superscripts (MarkdownView.tsx writes them without a class, to save bytes). */
   .notes sup {
@@ -119,30 +123,34 @@
     max-width: 40rem;
   }
 
-  .toc::before,
-  .pager span {
-    font-size: 0.6875rem;
-    font-weight: 700;
-    letter-spacing: 0.09em;
-    text-transform: uppercase;
-    color: var(--dim);
-  }
-  .toc {
-    flex-wrap: wrap;
-    align-items: baseline;
-    margin-top: 1.5rem;
+  @supports (--note-article: 1) {
+    .toc::before,
+    .pager span {
+      font-size: 0.6875rem;
+      font-weight: 700;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: var(--dim);
+    }
+    .toc {
+      flex-wrap: wrap;
+      align-items: baseline;
+      margin-top: 1.5rem;
+    }
   }
   .notes .hero {
     padding-bottom: 0;
   }
-  .toc::before {
-    content: "On this page";
-  }
-  .article .table-wrap {
-    margin: 1.25rem 0;
-  }
-  .article .long {
-    min-width: 10rem;
+  @supports (--note-article: 1) {
+    .toc::before {
+      content: "On this page";
+    }
+    .article .table-wrap {
+      margin: 1.25rem 0;
+    }
+    .article .long {
+      min-width: 10rem;
+    }
   }
 }
 @supports (--multi-build: 1) {
@@ -156,30 +164,32 @@
     margin-top: 2rem;
     font-size: 0.8125rem;
   }
-  .pager {
-    display: flex;
-    /* At 200% text in the sheet's narrower column, "Next" wraps under "Previous" rather than widening the page. */
-    flex-wrap: wrap;
-    justify-content: space-between;
-    gap: 1rem;
-    margin-top: 2rem;
-    padding-top: 1.25rem;
-    border-top: 1px solid var(--l);
-    font-weight: 700;
-  }
-  .pager a {
-    text-decoration: none;
-  }
-  .pager a:hover,
-  .sheet-nav a:hover {
-    text-decoration: underline;
-  }
-  .pager span {
-    display: block;
-  }
-  .pager .next {
-    margin-left: auto;
-    text-align: right;
+  @supports (--note-article: 1) {
+    .pager {
+      display: flex;
+      /* At 200% text in the sheet's narrower column, "Next" wraps under "Previous" rather than widening the page. */
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-top: 2rem;
+      padding-top: 1.25rem;
+      border-top: 1px solid var(--l);
+      font-weight: 700;
+    }
+    .pager a {
+      text-decoration: none;
+    }
+    .pager a:hover,
+    .sheet-nav a:hover {
+      text-decoration: underline;
+    }
+    .pager span {
+      display: block;
+    }
+    .pager .next {
+      margin-left: auto;
+      text-align: right;
+    }
   }
   /* The reset zeroes margins; the notes' prose blocks get their spacing back. */
   .notes :is(p, ul, ol, table) {
@@ -218,19 +228,21 @@
      and the next heading's wider top margin spaces the two, as before. The gutter is as wide as the source list's
      and for the same reason: paint containment clips at the padding edge. The negative margins take it back, so no
      box moves. `overflow: hidden` is the same clip in a form axe reads. */
-  .part {
-    content-visibility: auto;
-    contain-intrinsic-block-size: auto 940px;
-    overflow: hidden;
-    margin: 0 -0.375rem -0.375rem;
-    padding: 0 0.375rem 0.375rem;
-  }
-  .part > :last-child {
-    margin-bottom: 0;
-  }
-  @media (min-width: 700px) {
+  @supports (--note-article: 1) {
     .part {
-      contain-intrinsic-block-size: auto 640px;
+      content-visibility: auto;
+      contain-intrinsic-block-size: auto 940px;
+      overflow: hidden;
+      margin: 0 -0.375rem -0.375rem;
+      padding: 0 0.375rem 0.375rem;
+    }
+    .part > :last-child {
+      margin-bottom: 0;
+    }
+    @media (min-width: 700px) {
+      .part {
+        contain-intrinsic-block-size: auto 640px;
+      }
     }
   }
   @media print {

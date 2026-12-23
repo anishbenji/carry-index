@@ -37,7 +37,7 @@ describe("the rendered pages", () => {
     const listing = site.files.get("backpacks.html") ?? "";
     for (const [file, html] of site.files) expect(html, file).not.toContain("<!--");
     expect(listing).toMatch(
-      /<p class="lede"> Ultralight packs sit at <span[^>]*>[^<]*<\/span>\. Structured packs sit at <span[^>]*>[^<]*<\/span>\. Frames, padding and heavier zips add weight\.<\/p>/,
+      /<p class="lede"> Ultralight packs sit at <span[^>]*>[^<]*<\/span>\. Structured packs sit at <span[^>]*>[^<]*<\/span>\. Frames, padding and heavier zips add weight\.(?:<\/p>)?</,
     );
   });
 });

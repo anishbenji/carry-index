@@ -7,6 +7,7 @@ import { BackpacksPage } from "../src/BackpacksPage.tsx";
 import { FABRIC_PAGES } from "../src/routes.ts";
 import { initDirectory } from "../src/scripts/directory-dom.ts";
 import { CATALOGUE } from "./fixtures.ts";
+import { switchTo } from "./switch-to.ts";
 
 const base = CATALOGUE.models[0] as PublicModel;
 const version = (slug: string, fabric: PublicBuild["fabric"], weightGrams: number): PublicBuild => ({
@@ -33,9 +34,14 @@ it("lists the bags and versions that /backpacks?fabric=uhmwpe leaves showing", (
   const dispose = render(() => <BackpacksPage models={[mixed, plain, nylon]} drawings={{}} />, document.body);
   initDirectory(document);
   document.querySelector<HTMLButtonElement>("[data-facets-apply]")?.click();
-  const shown = [...document.querySelectorAll<HTMLElement>("[data-version]")]
+  // Each version left showing: its pane's link, and with several its switch.
+  const shown = [...document.querySelectorAll(".card .bp:not([hidden]) > .more a")]
     .filter((el) => !el.closest("[hidden]"))
-    .map((el) => el.dataset.version);
+    .map((el) => el.getAttribute("href")?.split("#v-")[1]);
+  const switches = [...document.querySelectorAll("#bag-mixed .bsw label:not([hidden]) input")];
+  expect(switches.map((el) => el.getAttribute("value"))).toEqual([
+    document.querySelector("#bag-mixed .bp:not([hidden])")?.getAttribute("data-bp"),
+  ]);
   dispose();
   expect(shown).toEqual(["mixed-ultra", "plain-ultra"]);
   const listed = fabricLists([mixed, plain, nylon, { ...plain, slug: "tote", category: "tote" }])[0]?.models ?? [];
@@ -85,8 +91,8 @@ it("keeps catalogue fit indices after fabric selection and weight ordering", () 
     ])[0]?.models ?? [];
   const dispose = render(() => <BackpacksPage models={models} drawings={{}} fabric={FABRIC_PAGES[0]} />, document.body);
   expect(document.querySelector("#bag-one .af")?.getAttribute("data-fit")).toBe("1");
-  expect(document.querySelector('#bag-two [data-version="heavy"] input')?.getAttribute("data-fit")).toBe("1");
-  expect(document.querySelector('#bag-two [data-version="light"] input')?.getAttribute("data-fit")).toBe("2");
+  expect(switchTo(document, "two", "heavy")?.querySelector("input")?.getAttribute("data-fit")).toBe("1");
+  expect(switchTo(document, "two", "light")?.querySelector("input")?.getAttribute("data-fit")).toBe("2");
   dispose();
 });
 

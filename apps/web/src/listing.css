@@ -1000,7 +1000,7 @@ main > section {
     }
   }
 
-  [data-facet-list] :is([data-vol], [data-version])[hidden] {
+  [data-facet-list] [data-vol][hidden] {
     display: none;
   }
   [data-facet-list] [data-bp][hidden] {

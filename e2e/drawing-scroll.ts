@@ -10,7 +10,14 @@ export async function backpackCards(page: Page, path = "/backpacks") {
       const src = (view: string) => card.querySelector(`.view-${view} img`)?.getAttribute("src");
       return {
         id: card.id,
-        litres: Math.floor(Number(card.getAttribute("data-capacity-l") ?? card.getAttribute("data-vol"))),
+        // The smallest version's: on the card itself, or on each version's own label.
+        litres: Math.floor(
+          Math.min(
+            ...[card, ...card.querySelectorAll("[data-vol]")]
+              .filter((el) => el.hasAttribute("data-vol"))
+              .map((el) => Number(el.getAttribute("data-vol"))),
+          ),
+        ),
         back: src("back"),
         iso: src("iso"),
         front: src("front"),

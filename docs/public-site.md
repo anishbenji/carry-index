@@ -280,7 +280,8 @@ fabric family notes) is in `src/pages.tsx`.
 - `src/weight/draw.ts` draws the same axes and marks for the still and live views. Shape identifies
   the class and colour identifies the fabric. The largest mark shows the lightest build.
   Builds of one bag at the same volume and weight share a mark, split into equal slices of their fabric colours.
-  Dashed guides run from red at the heavy end to green at the light end. Each has a caption.
+  Dashed guides run from red at the heavy end to green at the light end. Each has a caption nearest its
+  own line; a guide with no clear place for one is left out.
   `/backpacks` has twelve: in metric, 15 to 50 g/L in steps of 5, then 60, 70, 80 and 95; in imperial, 4, 5, 6, 7,
   8, 9, 10, 12, 14, 17, 21 and 28 L/lb, spaced by slope.
   `/slings` sets `scale` in `TYPE_GROUPS`, which picks its entry in `SCALES`: gridlines every 100 g or 0.25 lb and the
@@ -290,7 +291,8 @@ fabric family notes) is in `src/pages.tsx`.
   a mark or point anywhere clear on its range. The two saved layouts use tenths of a pixel.
   The browser places names again after a filter or resize and remembers the unfiltered positions.
   Filtering fades the bags outside the selection and leaves the axes in place. The picker lists all
-  matches, including unnamed marks. Hover or tap for details, or tap again to cycle through neighbours.
+  matches, including unnamed marks. Hover or tap for details, or tap again to cycle through neighbours. A tap
+  counts from where the finger lifts, as phone browsers move its click onto a mark nearby.
   On a fabric page the details name each version instead of its fabric. The key and notes cover only the marks drawn.
 - `src/weight/zoom.ts` zooms and pans that chart. A view is the part shown: its left and top edges as shares of the
   whole, and a zoom each way, from 1 to 16. `draw` narrows its axes to the view, so the whole chart comes out exactly as
@@ -337,8 +339,8 @@ fabric family notes) is in `src/pages.tsx`.
   chart (gridlines, tick labels and the density lines) is a round number in the unit shown. A value is never
   converted from the other unit and printed with its decimals. Each unit gets its own round set. Metric: multiples
   of 5 g/L. Imperial: whole numbers of L/lb, spaced so the lines sit about as evenly as the metric ones. The slings
-  and pouches charts take theirs from one fixed list (`COMPACT_LINES`): 15 to 1,000 g/L, about 1.4 times apart, and 1 to
-  30 L/lb, whose first step stays wide. They draw from just past the densest mark to just past the lightest, where the
+  and pouches charts take theirs from one fixed list (`COMPACT_LINES`): 10 to 1,000 g/L, about 1.4 times apart, and 1 to
+  45 L/lb, whose first step stays wide. They draw from just past the densest mark to just past the lightest, where the
   list reaches that far, and leave out a line whose caption has no clear place. The pound
   ticks fall every 0.25 lb on the pouches chart and every 0.5 lb elsewhere, each at its weight in grams. `chartReferenceLabelFindings` in
   `packages/checks/src/chart-labels.ts` checks a built page for it, and CI runs it over every page the web app
