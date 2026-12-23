@@ -56,7 +56,7 @@ import {
   formatWeightDifference,
 } from "./scripts/units.ts";
 import type { BagRank, Range } from "./view.ts";
-import { allVersions, modelSummary, statusText, valuesOf, versionName } from "./view.ts";
+import { allVersions, buildStatus, modelSummary, statusScope, valuesOf, versionName } from "./view.ts";
 
 /**
  * One card per model, on the listing and on the bag's own page (v29's card anatomy, items 1 to 7): the header with the
@@ -1395,8 +1395,13 @@ function CardHead(props: { model: PublicModel; bag?: boolean }) {
         {(build, i) => (
           <Show when={build.listPrice || build.productUrl || build.discontinued || build.limited}>
             <div class="buy" data-bp={pane(multi, i())}>
-              <Show when={statusText(build.limited, build.discontinued !== undefined)}>
-                {(status) => <span>{status()}</span>}
+              <Show when={buildStatus(build)}>
+                {(status) => (
+                  <span>
+                    {multi ? "" : statusScope(model, [build], (b) => buildStatus(b) === status())}
+                    {status()}
+                  </span>
+                )}
               </Show>
               <Show when={build.discontinued}>
                 {(offer) => (
@@ -1687,7 +1692,9 @@ function CardContents(props: CardProps & { pxPerMm?: number }) {
                       build={build}
                       subject={subjectOf(build)}
                       bag={bag}
-                      perLitre={bag && perLitre[0] !== perLitre[1] ? perLitre : undefined}
+                      perLitre={
+                        bag && summary.current.includes(build) && perLitre[0] !== perLitre[1] ? perLitre : undefined
+                      }
                     />
                     <Show when={rows.length > 0}>
                       <Checklist rows={rows} subject={subjectOf(build)} bag={bag} />
@@ -1701,7 +1708,14 @@ function CardContents(props: CardProps & { pxPerMm?: number }) {
                       </a>
                     </p>
                   </Show>
-                  <Glance build={build} rank={build.weightGrams === props.rank?.weightGrams ? props.rank : undefined} />
+                  <Glance
+                    build={build}
+                    rank={
+                      summary.current.includes(build) && build.weightGrams === props.rank?.weightGrams
+                        ? props.rank
+                        : undefined
+                    }
+                  />
                 </div>
               );
             }}
