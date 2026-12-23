@@ -458,7 +458,7 @@ describe("evaluateLiveSizes", () => {
   });
 
   it("keeps the set number of requests in flight and reports in row order, whatever order replies come in", async () => {
-    const names = ["a", "b", "c", "d", "e", "f", "g", "h", "i", "j"];
+    const names = [..."abcdefghijklmnop"];
     const many = {
       "size-limit": names.map((name) => ({ path: `apps/web/dist/client/${name}.html`, brotli: true, limit: "14 kB" })),
     };
@@ -475,7 +475,7 @@ describe("evaluateLiveSizes", () => {
       });
     const heard: string[] = [];
     const run = evaluateLiveSizes(many, built, ORIGIN, fetch, (line) => heard.push(line), fakeClock());
-    expect(LIVE_CONCURRENCY).toBe(16);
+    expect(LIVE_CONCURRENCY).toBe(28);
     expect(open).toHaveLength(LIVE_CONCURRENCY);
     while (open.length > 0) {
       open.pop()?.();

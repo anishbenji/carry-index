@@ -7,7 +7,13 @@ import { BODY_BOXES, BODY_CENTRES, DRAWINGS, SCALED_VIEWS } from "../apps/web/sr
 import { formatCm } from "../apps/web/src/listing-view.ts";
 import { modelSummary } from "../apps/web/src/view.ts";
 import type { PublicModel } from "../packages/schema/src/public.ts";
-import { exportedDrawingSets, exportedListing, exportedModels, listingFitIsoShare } from "./drawing-catalogue.ts";
+import {
+  exportedDrawingSets,
+  exportedListing,
+  exportedModels,
+  listingFitIsoShare,
+  recordedViews,
+} from "./drawing-catalogue.ts";
 import { backpackCards } from "./drawing-scroll.ts";
 import { cardPages } from "./ready.ts";
 
@@ -238,6 +244,7 @@ async function checkDrawing(draw: Locator, slug: string, code: string, where: st
     }),
   );
   for (const gap of gaps) expect(gap, `${where} ${code} back/3-4 image clears its label`).toBeGreaterThanOrEqual(-0.5);
+  if (!recordedViews(slug).includes("back")) return placed;
   const lift = await draw.locator(wide ? ".v-fs > .vw ~ .vw .im" : ".v-bi .im").evaluate((im) => {
     const line = im.querySelector(".dh");
     if (!line) throw Error("Missing the back's height line");
@@ -505,68 +512,80 @@ for (const path of ["/backpacks", LISTING]) {
         }
         for (const strip of await page.locator("li.card .drawing-strip").all()) {
           // A numbered page already has full cards while the first drawing still holds the later images back.
-          const code = DRAWINGS[await strip.evaluate((el) => el.closest("li")?.dataset.model ?? "")] ?? "";
+          const slug = await strip.evaluate((el) => el.closest("li")?.dataset.model ?? "");
+          const code = DRAWINGS[slug] ?? "";
           const ref = reference(code);
+          const recorded = recordedViews(slug);
+          const hasIso = recorded.includes("iso");
+          // The last view drawn to scale: the back, or the side of a bag without one.
+          const last = recorded.includes("back") ? "back" : "side";
+          // Each pair's first view has the height line.
+          const ruled = ref === "side" && last === "back" ? "back" : "front";
           await expect(strip.locator(`.view-${ref} img`)).toBeVisible();
-          const geometry = await strip.evaluate((strip, ref) => {
-            const slug = strip.closest("li")?.getAttribute("data-model");
-            const rect = (selector: string) => {
-              const el = strip.querySelector(selector);
-              if (!el) throw Error(`${slug}: missing ${selector}`);
-              return el.getBoundingClientRect();
-            };
-            const images = [...strip.querySelectorAll("img")].map((img) => img.getBoundingClientRect());
-            const lines = [...strip.querySelectorAll(".dim")].filter((line) =>
-              line.checkVisibility({ visibilityProperty: true }),
-            );
-            const widths = lines.filter((line) => line.matches(".dw"));
-            const side = rect(`.view-${ref} img`);
-            const count = ref === "side" ? 3 : 2;
-            const ruler = rect(ref === "side" ? ".view-back .dh" : ".view-front .dh");
-            return {
-              slug,
-              widths: widths.map((line) => line.parentElement?.querySelector(".vlab")?.textContent),
-              row: widths.map((line) => line.getBoundingClientRect().top),
-              heights: lines
-                .filter((line) => line.matches(".dh"))
-                .map((line) => line.closest(".vw")?.querySelector(".vlab")?.textContent),
-              lift: rect(ref === "side" ? ".view-back .im" : ".view-front .im").bottom - ruler.bottom,
-              length: ruler.height,
-              room:
-                Math.min(...lines.map((line) => line.getBoundingClientRect().left)) -
-                strip.getBoundingClientRect().left,
-              clearance: rect(".view-back .dw").top - rect(".view-back img").bottom,
-              overlaps: lines
-                .filter((line) => {
-                  const box = line.getBoundingClientRect();
-                  return images.some(
-                    (img) =>
-                      box.left < img.right && box.right > img.left && box.top < img.bottom && box.bottom > img.top,
-                  );
-                })
-                .map((line) => line.textContent),
-              iso: rect(".view-iso img").height,
-              footprint: rect(`.view-${ref} .dw`).bottom - side.top,
-              mean: images.slice(0, count).reduce((sum, image) => sum + image.height, 0) / count,
-            };
-          }, ref);
+          const geometry = await strip.evaluate(
+            (strip, { ref, count, last, ruled, hasIso }) => {
+              const slug = strip.closest("li")?.getAttribute("data-model");
+              const rect = (selector: string) => {
+                const el = strip.querySelector(selector);
+                if (!el) throw Error(`${slug}: missing ${selector}`);
+                return el.getBoundingClientRect();
+              };
+              const images = [...strip.querySelectorAll("img")].map((img) => img.getBoundingClientRect());
+              const lines = [...strip.querySelectorAll(".dim")].filter((line) =>
+                line.checkVisibility({ visibilityProperty: true }),
+              );
+              const widths = lines.filter((line) => line.matches(".dw"));
+              const side = rect(`.view-${ref} img`);
+              const ruler = rect(`.view-${ruled} .dh`);
+              return {
+                slug,
+                widths: widths.map((line) => line.parentElement?.querySelector(".vlab")?.textContent),
+                row: widths.map((line) => line.getBoundingClientRect().top),
+                heights: lines
+                  .filter((line) => line.matches(".dh"))
+                  .map((line) => line.closest(".vw")?.querySelector(".vlab")?.textContent),
+                lift: rect(`.view-${ruled} .im`).bottom - ruler.bottom,
+                length: ruler.height,
+                room:
+                  Math.min(...lines.map((line) => line.getBoundingClientRect().left)) -
+                  strip.getBoundingClientRect().left,
+                clearance: rect(`.view-${last} .dw`).top - rect(`.view-${last} img`).bottom,
+                overlaps: lines
+                  .filter((line) => {
+                    const box = line.getBoundingClientRect();
+                    return images.some(
+                      (img) =>
+                        box.left < img.right && box.right > img.left && box.top < img.bottom && box.bottom > img.top,
+                    );
+                  })
+                  .map((line) => line.textContent),
+                iso: hasIso ? rect(".view-iso img").height : undefined,
+                footprint: rect(`.view-${ref} .dw`).bottom - side.top,
+                mean: images.slice(0, count).reduce((sum, image) => sum + image.height, 0) / count,
+              };
+            },
+            { ref, count: recorded.length - (hasIso ? 1 : 0), last, ruled, hasIso },
+          );
           const label = `${address} ${geometry.slug}`;
           const fit = listingFitIsoShare(geometry.slug ?? "");
-          expect(geometry.widths, label).toEqual(ref === "side" ? ["Front", "Side", "Back"] : ["Front", "Back"]);
-          expect(geometry.heights, label).toEqual(phone || ref === "front" ? ["Front"] : ["Front", "Back"]);
+          expect(geometry.widths, label).toEqual(
+            ["Front", "Side", "Back"].filter((view) => recorded.includes(view.toLowerCase())),
+          );
+          expect(geometry.heights, label).toEqual(phone || ruled === "front" ? ["Front"] : ["Front", "Back"]);
           expect.soft(geometry.overlaps, label).toEqual([]);
           expect(geometry.clearance, label).toBeGreaterThanOrEqual(0);
           expect(geometry.room, `${label}: every line starts inside the strip`).toBeGreaterThanOrEqual(0);
           if (phone) {
             expect(spread(geometry.row), label).toBeLessThanOrEqual(1);
             const iso = fit === undefined ? geometry.footprint : geometry.mean * fit;
-            expect(Math.abs(geometry.iso - iso), label).toBeLessThanOrEqual(1);
+            if (geometry.iso !== undefined) expect(Math.abs(geometry.iso - iso), label).toBeLessThanOrEqual(1);
           } else {
             const side = (await measure(strip, code)).find((m) => m.view === ref);
             if (!side) throw Error(`${label}: no side body box`);
             expect.soft(Math.abs(geometry.lift - side.lift), label).toBeLessThanOrEqual(1);
             expect(Math.abs(geometry.length - side.body), label).toBeLessThanOrEqual(1);
-            expect(Math.abs(geometry.iso - geometry.mean * (fit ?? 1)), label).toBeLessThanOrEqual(1);
+            if (geometry.iso !== undefined)
+              expect(Math.abs(geometry.iso - geometry.mean * (fit ?? 1)), label).toBeLessThanOrEqual(1);
           }
         }
       }
@@ -607,7 +626,7 @@ for (const path of ["/backpacks", LISTING]) {
       expect(cards.length).toBeGreaterThan(0);
       for (const card of cards) {
         if (!card) throw Error("missing printed card");
-        expect(card.inside, card.slug).toBe(reference(DRAWINGS[card.slug] ?? "") === "side" ? 4 : 3);
+        expect(card.inside, card.slug).toBe(recordedViews(card.slug).length);
       }
     };
     const boxes = await printed();

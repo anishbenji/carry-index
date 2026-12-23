@@ -197,7 +197,7 @@ The workflow has five jobs.
      applying) or in another encoding, never serves the built file, or cannot be fetched. A timed-out request is
      treated as a stale page: asked again while the 90 seconds allow another round, then failed as `not the deployed
      build after 90 s`. A request that fails any other way, with no complete reply, fails at once.
-   - **Time.** Sixteen requests run at once (`LIVE_CONCURRENCY`), each with 6 seconds to finish
+   - **Time.** Twenty-eight requests run at once (`LIVE_CONCURRENCY`), each with 6 seconds to finish
      (`LIVE_REQUEST_TIMEOUT_MS`), and lines print in row order. The step stops after 4 minutes.
 
    It does not roll back: a red run is the signal, and the build stays live. `bun run size` measures the built files at
