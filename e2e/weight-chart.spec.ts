@@ -194,7 +194,8 @@ for (const [path, width] of LISTS.flatMap((path) => [390, 1280].map((width) => [
                 ?.textContent?.trim(),
             ),
           );
-        // The owner accepted these five without a name on a phone. Picking or tapping one still shows it.
+        // The owner accepted these five without a name on a phone, the NIID NEO N1L in D713. Picking or tapping one still
+        // shows it.
         expect(unnamed.sort()).toEqual(
           path === "/slings" && width === 390
             ? [

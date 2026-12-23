@@ -804,6 +804,7 @@ export const SCALED_VIEWS: Readonly<Record<string, readonly View[]>> = {
   "db-weigh-lighter-sling-10l": ["front", "back"], // +8.2 % and -3.6 %: the straps stand above the front's body.
   // "scaling changes are fine - this should be the standard going forward got side, back & front views" (owner, 17 Dec 2026, D424)
   "dsptch-unit-shoulder-bag": ["back"], // +34.8 %: the strap stands above the back's body.
+  // "ok for all 3" (owner, 23 Dec 2026, D713)
   "dsptch-unit-sling-bag": ["back"], // -1.1 %.
   // "scaling changes are fine - this should be the standard going forward got side, back & front views" (owner, 17 Dec 2026, D424)
   "goruck-gr0-x-pac-16l": ["front"], // -1.2 %.
@@ -829,7 +830,8 @@ export const LISTING_FIT: Readonly<Record<string, ListingFit>> = {
   levo36: { views: 0.914, iso: 1.08 },
   // "yes to the Unit Shoulder 92% scale" (owner, 23 Dec 2026, D692): the back and ¾ fill the 307 px pair.
   "dsptch-unit-shoulder-bag": { views: 0.92, iso: 1.63 },
-  // The back and its lines fill the 307 px column; the ¾ keeps the mean of the front's and back's drawn heights.
+  // "ok for all 3" (owner, 23 Dec 2026, D713): the back and its lines fill the 307 px column; the ¾ keeps the mean of
+  // the front's and back's drawn heights.
   "dsptch-unit-sling-bag": { views: 0.92, iso: 2.14 },
 };
 
