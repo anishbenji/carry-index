@@ -2330,6 +2330,7 @@ const approved: Record<string, { versions: string[]; comparison?: string }> = {
     comparison: "hugger-backpack-30l-oatmilk",
   },
   "db-journey/db-weigh-lighter-sling-10l": { versions: ["weigh-lighter-sling-10l-graflyte"] },
+  "db-journey/db-weigh-lighter-split-duffel-70l": { versions: ["weigh-lighter-split-duffel-70l-graflyte"] },
   "dsptch/dsptch-daypack": { versions: ["dsptch-daypack-x-pac-x10", "dsptch-daypack-x-pac-x50-tactical"] },
   "dsptch/dsptch-unit-shoulder-bag": {
     versions: [

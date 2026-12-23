@@ -32,7 +32,7 @@ model:
   photos: []
   reviews: []
   pitch:
-    text: A shoulder bag for a 14-inch laptop with a separate strap for your jacket.
+    text: A shoulder bag for a 14-inch laptop with a built-in strap for your jacket.
     basis: ours
     decided: '2026-12-23'
     source: dsptch-unit-shoulder-bag-epx200

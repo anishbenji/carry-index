@@ -84,6 +84,7 @@ export const DRAWINGS: Readonly<Record<string, string>> = {
   "aer-go-pack-2": "aer-go-pack-2",
   "db-weigh-lighter-backpack-25l": "db-weigh-lighter-backpack-25l",
   "db-weigh-lighter-sling-10l": "db-weigh-lighter-sling-10l",
+  "db-weigh-lighter-split-duffel-70l": "db-weigh-lighter-split-duffel-70l",
   "dsptch-unit-shoulder-bag": "dsptch-unit-shoulder-bag",
 };
 
@@ -523,6 +524,10 @@ export const BODY_BOXES: Readonly<Record<string, Partial<Record<View, BodyBox>>>
     back: [287, 2418, [0, 0, 4199, 2500]],
     side: [200, 2254, [0, 0, 1736, 2500]],
   },
+  "db-weigh-lighter-split-duffel-70l": {
+    front: [95.5, 2462.5, [0, 0, 1621, 2500]],
+    back: [101, 2466.5, [0, 0, 1608, 2500]],
+  },
   "dsptch-unit-shoulder-bag": {
     front: [652.5, 2454.5, [0, 0, 2906, 2500]],
     back: [1131.5, 2468, [0, 0, 1994, 2500]],
@@ -621,6 +626,7 @@ export const BODY_CENTRES: Readonly<
   "aer-go-pack-2": { front: [896, 1792], side: [922, 1534], back: [1036.5, 2086] },
   "db-weigh-lighter-backpack-25l": { front: [650.5, 1290], side: [515.5, 1121], back: [783, 1580] },
   "db-weigh-lighter-sling-10l": { front: [2017.5, 3851], side: [822, 1736], back: [2062.5, 4199] },
+  "db-weigh-lighter-split-duffel-70l": { front: [810.5, 1621], side: null, back: [804, 1608] },
   "dsptch-unit-shoulder-bag": { front: [1479.5, 2906], side: null, back: [982.5, 1994] },
 };
 
