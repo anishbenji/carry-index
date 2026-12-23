@@ -548,7 +548,9 @@ function ComparisonTable(props: {
         data-class={props.backpacks ? undefined : keys.buildClass}
       >
         <th scope="row" class="sticky" data-sort-value={count || s.count > 1 ? model.name : undefined}>
-          <a href={bagPath(model.slug)}>{model.name}</a>
+          <a href={bagPath(model.slug)} class={/\p{L}{11}/u.test(model.name) ? "long-word" : undefined}>
+            {model.name}
+          </a>
           {count && (
             <span class="version-count">
               {" "}
