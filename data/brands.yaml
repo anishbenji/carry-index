@@ -144,6 +144,9 @@ moment:
 niid:
   name: NIID
   site: https://niid.com
+cotopaxi:
+  name: Cotopaxi
+  site: https://www.cotopaxi.com
 goruck:
   name: GORUCK
   site: https://www.goruck.com

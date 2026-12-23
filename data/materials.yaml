@@ -1608,3 +1608,79 @@ peak-design-versa-shell-600d-nylon:
     basis: page
     method: Maker product page, 80L in Black, Materials. The same text as the 35L, solution-dyeing included.
     fields: [name_as_written]
+nylon-840d-recycled-tpu:
+  name: 840D recycled TPU-coated nylon
+  maker: Mill not stated
+  family: nylon
+  fibre: recycled nylon
+  construction: 840D nylon from 100% recycled fibre, with a TPU coating
+  uhmwpe_role: none
+  uhmwpe_content:
+    published: false
+  in_uhmwpe_section:
+    decision: not-applicable
+  checks:
+  - date: '2026-12-23'
+    source: cotopaxi-allpa-35l-travel-pack
+    basis: page
+    method: Shell 1 in the maker's materials list
+    fields: [name, uhmwpe_role]
+  - date: '2026-12-23'
+    source: cotopaxi-eu-allpa-35l-travel-pack
+    basis: page
+    method: Shell 1 in the EU page's specs
+    fields: [name]
+nylon-840d-recycled-ballistic-ripstop:
+  name: 840D recycled ballistic ripstop nylon
+  maker: Mill not stated
+  family: nylon
+  fibre: recycled nylon
+  construction: 840D ballistic ripstop nylon from 100% recycled fibre, with a PFAS-free C0 water-repellent finish and PU backing
+  uhmwpe_role: none
+  uhmwpe_content:
+    published: false
+  in_uhmwpe_section:
+    decision: not-applicable
+  checks:
+  - date: '2026-12-23'
+    source: cotopaxi-allpa-35l-travel-pack
+    basis: page
+    method: Shell 2 in the maker's materials list
+    fields: [name, uhmwpe_role]
+  - date: '2026-12-23'
+    source: cotopaxi-eu-allpa-35l-travel-pack
+    basis: page
+    method: Shell 2 in the EU page's specs; no finish or backing given
+    fields: [name]
+deadstock-nylon:
+  name: Deadstock nylon
+  maker: Mill not stated
+  family: nylon
+  fibre: nylon
+  uhmwpe_role: none
+  uhmwpe_content:
+    published: false
+  in_uhmwpe_section:
+    decision: not-applicable
+  note: Cotopaxi uses leftover nylon in its Allpa Del Día range. The cloth can vary between packs.
+  checks:
+  - date: '2026-12-23'
+    source: cotopaxi-allpa-28l-travel-pack-del-dia
+    basis: page
+    method: Maker's materials list; no denier or coating given
+    fields: [name, uhmwpe_role]
+  - date: '2026-12-23'
+    source: cotopaxi-uk-allpa-28l-travel-pack-del-dia
+    basis: page
+    method: Factory Information names recycled nylon for the shell
+    fields: [name]
+  - date: '2026-12-23'
+    source: cotopaxi-uk-allpa-35l-travel-pack-del-dia
+    basis: page
+    method: Factory Information names recycled nylon for the shell
+    fields: [name]
+  - date: '2026-12-23'
+    source: cotopaxi-help-allpa-del-dia
+    basis: page
+    method: Help article gives the Del Día front panel as a single nylon layer
+    fields: [name]

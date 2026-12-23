@@ -85,6 +85,8 @@ export const DRAWINGS: Readonly<Record<string, string>> = {
   "db-weigh-lighter-backpack-25l": "db-weigh-lighter-backpack-25l",
   "db-weigh-lighter-sling-10l": "db-weigh-lighter-sling-10l",
   "dsptch-unit-shoulder-bag": "dsptch-unit-shoulder-bag",
+  "cotopaxi-allpa-28l-travel-pack": "cotopaxi-allpa-28l-travel-pack",
+  "cotopaxi-allpa-35l-travel-pack": "cotopaxi-allpa-35l-travel-pack",
   "goruck-bullet-ruck-classic-15l": "goruck-bullet-ruck-classic-15l",
   "goruck-bullet-ruck-double-compartment-18l": "goruck-bullet-ruck-double-compartment-18l",
   "goruck-bullet-ruck-laptop-16l": "goruck-bullet-ruck-laptop-16l",
@@ -545,6 +547,16 @@ export const BODY_BOXES: Readonly<Record<string, Partial<Record<View, BodyBox>>>
     front: [652.5, 2454.5, [0, 0, 2906, 2500]],
     back: [1131.5, 2468, [0, 0, 1994, 2500]],
   },
+  "cotopaxi-allpa-28l-travel-pack": {
+    front: [332.5, 2281.5, [0, 0, 1388, 2500]],
+    back: [184, 2147.5, [0, 0, 1601, 2500]],
+    side: [249, 2201.5, [0, 0, 1980, 2500]],
+  },
+  "cotopaxi-allpa-35l-travel-pack": {
+    front: [277.5, 2228.5, [0, 0, 1464, 2500]],
+    back: [150, 2095.5, [0, 0, 1623, 2500]],
+    side: [277.5, 2223, [0, 0, 1677, 2500]],
+  },
   "goruck-bullet-ruck-classic-15l": {
     front: [76, 2470, [0, 0, 1689, 2500]],
     side: [96, 2476, [0, 0, 1307, 2500]],
@@ -713,6 +725,8 @@ export const BODY_CENTRES: Readonly<
   "db-weigh-lighter-backpack-25l": { front: [650.5, 1290], side: [515.5, 1121], back: [783, 1580] },
   "db-weigh-lighter-sling-10l": { front: [2017.5, 3851], side: [822, 1736], back: [2062.5, 4199] },
   "dsptch-unit-shoulder-bag": { front: [1479.5, 2906], side: null, back: [982.5, 1994] },
+  "cotopaxi-allpa-28l-travel-pack": { front: [733, 1388], side: [545.5, 1980], back: [812, 1601] },
+  "cotopaxi-allpa-35l-travel-pack": { front: [759.5, 1464], side: [626.5, 1677], back: [800.5, 1623] },
   "goruck-bullet-ruck-classic-15l": { front: [754, 1689], side: [773, 1307] },
   "goruck-bullet-ruck-double-compartment-18l": { front: [782, 1656], side: [988, 1631] },
   "goruck-bullet-ruck-laptop-16l": { front: [784, 1649], side: [892, 1417] },
@@ -851,6 +865,9 @@ export const LISTING_FIT: Readonly<Record<string, ListingFit>> = {
   levo36: { views: 0.914, iso: 1.08 },
   // "yes to the Unit Shoulder 92% scale" (owner, 23 Dec 2026, D692): the back and ¾ fill the 307 px pair.
   "dsptch-unit-shoulder-bag": { views: 0.92, iso: 1.63 },
+  // The middle of three sizes shown (owner, 23 Dec 2026): the back and ¾ fill the 307 px pair, and the front, side and back
+  // stay larger than the Allpa 28L's.
+  "cotopaxi-allpa-35l-travel-pack": { views: 0.925, iso: 1.118 },
 };
 
 /**

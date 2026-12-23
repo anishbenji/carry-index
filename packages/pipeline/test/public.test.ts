@@ -2282,6 +2282,12 @@ const approved: Record<string, { versions: string[]; comparison?: string }> = {
   "scarters/scarters-terminal-backpack-t2": { versions: ["scarters-terminal-backpack-t2-nylon"] },
   "scarters/scarters-terminal-backpack-v1": { versions: ["scarters-terminal-backpack-v1-nylon-1680d"] },
   "bellroy/carryology-essentials-sling": { versions: ["carryology-essentials-sling-baida-nylon"] },
+  "cotopaxi/cotopaxi-allpa-28l-travel-pack": {
+    versions: ["allpa-28l-travel-pack-840d", "allpa-28l-travel-pack-del-dia"],
+  },
+  "cotopaxi/cotopaxi-allpa-35l-travel-pack": {
+    versions: ["allpa-35l-travel-pack-840d", "allpa-35l-travel-pack-del-dia"],
+  },
   "ctactical/ctactical-ct15-lite": {
     versions: [
       "ct15-lite-cordura-nylon-1000d",
