@@ -1,23 +1,16 @@
-// The real export with synthetic two-version backpacks added after /backpacks' full cards, however many real ones it has.
-import { spawnSync } from "node:child_process";
-import { readFileSync, writeFileSync } from "node:fs";
-import { fileURLToPath } from "node:url";
-import type { PublicCatalogue } from "@cj/schema";
+// The made-up catalogue of fixtures.ts with two-version backpacks added, enough to reach past /backpacks' full cards.
+import { writeFileSync } from "node:fs";
 import { CARDS_IN_HTML } from "../build/later-cards.ts";
+import { CATALOGUE } from "./fixtures.ts";
 
-const root = fileURLToPath(new URL("../../../", import.meta.url));
-const args = process.argv.slice(2);
-const exported = spawnSync("bun", [`${root}packages/pipeline/src/cli/export.ts`, ...args], {
-  stdio: ["ignore", "ignore", "inherit"],
-});
-if (exported.status !== 0) process.exit(1);
-const [out = ""] = args;
-const catalogue = JSON.parse(readFileSync(out, "utf8")) as PublicCatalogue;
+const [out = "", inputs = ""] = process.argv.slice(2);
+if (inputs) writeFileSync(inputs, "[]");
+const catalogue = structuredClone(CATALOGUE);
 const backpacks = catalogue.models.filter(({ category, builds }) => category === "backpack" && builds.length > 0);
 const from = backpacks[0];
 const first = from?.builds[0];
-if (!from || !first) throw new Error("no published backpack to copy");
-// Heavier than every real bag, so they come last in a listing, lightest first, and after its full cards.
+if (!from || !first) throw new Error("no made-up backpack to copy");
+// Heavier than every bag above, so they come last in a listing, lightest first, and after its full cards.
 const heaviest = Math.max(...catalogue.models.flatMap(({ builds }) => builds.map(({ weightGrams }) => weightGrams)));
 // At least a few, and enough to reach past the full cards.
 const added = Math.max(3, CARDS_IN_HTML + 2 - backpacks.length);
