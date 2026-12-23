@@ -196,6 +196,8 @@ export async function draw(
   const far = scale.x0 + scale.dx + skip;
   for (const [index, k] of slopes.entries()) {
     const limit = skip && start > L && Y(a * k) < B ? Math.min(edge, a) : edge;
+    // A line crossing the view only inside the strip has nothing to label.
+    if (skip && limit > a && (edge <= b || Y(b * k) < T)) continue;
     const x = Math.min(R, X((low + dy) / k), skip ? X(limit) : R),
       y = Math.max(T, Y(limit * k));
     if (x < L || y > B) continue;

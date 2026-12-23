@@ -1,6 +1,7 @@
 import type { WeightChart } from "@cj/schema";
 import { expect, it } from "vitest";
 import { chartScale } from "../build/weight-scale.ts";
+import { GRAMS_PER_POUND } from "../src/scripts/units.ts";
 import type { Shape } from "../src/weight/draw.ts";
 import { draw, records } from "../src/weight/draw.ts";
 
@@ -188,3 +189,38 @@ it("leaves a gap just under 20 L at the same scale as the rest of the chart", as
   expect((c - b) / (b - a)).toBeCloseTo(1.99, 7);
   expect(result.seen).not.toContain("omitted");
 });
+
+it.each([false, true])(
+  "shows a zoomed caption only when its guide reaches the visible plot outside the strip, imperial %s",
+  async (imperial) => {
+    const bags = records([
+        ...models,
+        ["small", "Small", "Small", 0, [[15, 270, 0, "0.6 lb"]]],
+        ["heavy", "Heavy", "Heavy", 0, [[40, 2450, 0, "5.4 lb"]]],
+      ]),
+      scale = chartScale(bags);
+    const { from, skip } = scale;
+    expect(skip).toBeGreaterThan(0);
+    let captions = 0;
+    for (const k of [2.25, 4, 8])
+      for (let x = 0.32; x <= 1 - 1 / k; x += 0.025)
+        for (let y = 0; y <= 1 - 1 / k; y += 0.025) {
+          const view = { x, y, kx: k, ky: k };
+          const result = await draw(bags, 348, 1000, null, imperial, false, async () => {}, [], scale, view);
+          const low = scale.low + (1 - y - 1 / k) * scale.dy;
+          const high = low + scale.dy / k;
+          const start = scale.x0 + x * scale.dx,
+            end = start + scale.dx / k;
+          for (const [, , label] of all(result.shapes)) {
+            if (typeof label !== "string" || !/(g\/L|L\/lb)$/.test(label)) continue;
+            captions++;
+            const value = Number.parseInt(label, 10);
+            const slope = imperial ? GRAMS_PER_POUND / value : value;
+            const left = Math.max(start, low / slope) < Math.min(end, from, high / slope);
+            const right = Math.max(start + skip, from + skip + 2, low / slope) < Math.min(end + skip, high / slope);
+            expect(left || right, `${label} at ${k}× (${x}, ${y})`).toBe(true);
+          }
+        }
+    expect(captions).toBeGreaterThan(0);
+  },
+);
