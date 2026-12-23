@@ -25,7 +25,7 @@ function Row(props: { model: PublicModel; mixed: boolean; brief: boolean }) {
   const only = s.count === 1 ? versionTokens(s.versions[0]) : undefined;
   // The bag's line gives a status only when every version has it; otherwise each version that has it says it.
   const allLimited = s.versions.every((b) => b.limited);
-  const allDiscontinued = s.current[0].discontinued !== undefined;
+  const allDiscontinued = !s.onSale;
   const status = statusText(allLimited, allDiscontinued);
   return (
     <li

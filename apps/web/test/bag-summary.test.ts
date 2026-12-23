@@ -158,7 +158,7 @@ it("ranks 2,000 bags with heavy ties faster than the one-pass reference", () => 
   expect(sorted).toBeLessThan(reference);
 });
 
-it("counts discontinued versions in weight ranks without a price range", () => {
+it("gives a discontinued bag no weight rank and no price range", () => {
   const builds = model.builds.map((build) => ({
     ...build,
     productUrl: null,
@@ -171,7 +171,10 @@ it("counts discontinued versions in weight ranks without a price range", () => {
   }));
   const former = { ...model, builds };
   expect(modelSummary(former)).toMatchObject({ count: builds.length, priced: 0, prices: [] });
-  expect(listingRanks([former, ...CATALOGUE.models.slice(1)]).get(model.slug)).toEqual(
-    listingRanks(CATALOGUE.models).get(model.slug),
+  const others = CATALOGUE.models.slice(1);
+  const ranks = listingRanks([former, ...others]);
+  expect(ranks.get(model.slug)).toBeUndefined();
+  expect([...ranks].map(([slug, { line }]) => [slug, line])).toEqual(
+    [...listingRanks(others)].map(([slug, { line }]) => [slug, line]),
   );
 });

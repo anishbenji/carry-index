@@ -81,8 +81,8 @@ export function modelSummary(model: PublicModel): BagSummary {
   const [first, ...other] = orderedVersions(model);
   if (!first) throw new Error(`${model.slug} has no version`);
   const versions = [first, ...other] as const;
-  const [onSale, ...others] = versions.filter((b) => !b.discontinued);
-  const current = onSale ? ([onSale, ...others] as const) : versions;
+  const [available, ...others] = versions.filter((b) => !b.discontinued);
+  const current = available ? ([available, ...others] as const) : versions;
   const prices = groupFigures(current, (build) => build.listPrice?.currency).flatMap((group) => {
     if (group.value === undefined) return [];
     return [
@@ -93,6 +93,7 @@ export function modelSummary(model: PublicModel): BagSummary {
   const summary = {
     versions,
     current,
+    onSale: available !== undefined,
     count: versions.length,
     weight: ends(orderedFigures(current, (b) => b.weightGrams)),
     pounds: ends(poundValues),
@@ -157,7 +158,7 @@ interface RankedBag {
 }
 
 /** A bag shares its position with other bags whose lightest versions match its own. */
-export function rankBags(bags: readonly RankedBag[], noun = "bag"): Map<string, BagRank> {
+export function rankBags(bags: readonly RankedBag[], noun = "bag", listed = bags.length): Map<string, BagRank> {
   if (!bags.every(({ low, high }) => Number.isFinite(low) && Number.isFinite(high))) {
     throw new Error("a bag’s weight range needs finite figures");
   }
@@ -178,9 +179,9 @@ export function rankBags(bags: readonly RankedBag[], noun = "bag"): Map<string, 
       const phrase = joint ? `Joint ${order}` : order.charAt(0).toUpperCase() + order.slice(1);
       ranks.set(bag.slug, {
         position,
-        of: bags.length,
+        of: listed,
         weightGrams: bag.low,
-        line: `${bags.length === 1 ? "The only" : phrase} ${noun} listed`,
+        line: `${listed === 1 ? "The only" : phrase} ${noun} listed`,
         ...(joint && pounds.size > 1 ? { decidingGrams: bag.low } : {}),
       });
     }
@@ -191,22 +192,25 @@ export function rankBags(bags: readonly RankedBag[], noun = "bag"): Map<string, 
 
 const ranks = new WeakMap<readonly PublicModel[], { noun: string; ranked: Map<string, BagRank> }>();
 
+/** Ranks the bags on sale among themselves; a bag with nothing on sale has no rank. */
 export function listingRanks(models: readonly PublicModel[], noun = "backpack"): ReadonlyMap<string, BagRank> {
   const cached = ranks.get(models);
   if (cached?.noun === noun) return cached.ranked;
+  const listed = models.filter((model) => model.builds.length > 0);
   const ranked = rankBags(
-    models
-      .filter((model) => model.builds.length > 0)
-      .map((model) => {
-        const [low, high] = modelSummary(model).weight;
-        return {
-          slug: model.slug,
-          low: low.value,
-          high: high.value,
-          poundsAtLow: low.versions.map((b) => b.imperialWeight.pounds),
-        };
-      }),
+    listed.flatMap((model) => {
+      const { onSale, weight } = modelSummary(model);
+      if (!onSale) return [];
+      const [low, high] = weight;
+      return {
+        slug: model.slug,
+        low: low.value,
+        high: high.value,
+        poundsAtLow: low.versions.map((b) => b.imperialWeight.pounds),
+      };
+    }),
     noun,
+    listed.length,
   );
   ranks.set(models, { noun, ranked });
   return ranked;

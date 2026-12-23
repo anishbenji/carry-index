@@ -457,8 +457,12 @@ function laptopRange(figures: readonly { value: number | null }[]): [number, num
 
 export function comparisonData(models: readonly PublicModel[]) {
   const rows = models.map((model) => ({ model, figures: comparisonRow(modelSummary(model)) }));
-  return { rows, stats: comparisonExtrema(rows.map(({ figures }) => figures)) };
+  const marked = rows.filter(({ model }) => modelSummary(model).onSale);
+  return { rows, stats: comparisonExtrema(marked.map(({ figures }) => figures)) };
 }
+
+/** For a row with nothing on sale: no figure of its own is an end of the table's ranges. */
+const NO_MARKS = comparisonExtrema([]);
 
 function ComparisonTable(props: {
   data: ReturnType<typeof comparisonData>;
@@ -513,6 +517,7 @@ function ComparisonTable(props: {
   const row = ({ model, figures, count, named }: (typeof rows)[number] & { count?: number; named?: boolean }) => {
     const [weights, rate, prices] = figures;
     const s = modelSummary(model);
+    const range = s.onSale ? stats : NO_MARKS;
     const keys = cardKeys(model, mixed);
     const maker = makerLine(model);
     const labels = s.openings.map(({ value, versions }) => {
@@ -542,7 +547,7 @@ function ComparisonTable(props: {
       <tr
         data-model={model.slug}
         data-version={count ? s.versions[0].slug : undefined}
-        data-c={compareData}
+        data-c={s.onSale ? compareData : "[]"}
         data-maker={props.backpacks ? undefined : keys.maker}
         data-collab={props.backpacks ? undefined : keys.collab}
         data-class={props.backpacks ? undefined : keys.buildClass}
@@ -568,14 +573,14 @@ function ComparisonTable(props: {
           {compact ? capText : <VolumeSpread range={keys.capacity} />}
         </td>
         <td class="num" {...(compact ? {} : sortRange(keys.weight))}>
-          <WeightFigures weights={weights} global={stats} possibleTies={possibleTies} />
+          <WeightFigures weights={weights} global={range} possibleTies={possibleTies} />
         </td>
         <td class="num" {...(compact ? {} : sortRange(keys.gramsPerLitre))}>
-          <RateFigures range={rate} global={stats.rate} />
+          <RateFigures range={rate} global={range.rate} />
         </td>
         <td class="num price-cell" {...sortRange(keys.price)}>
           <Show
-            when={s.current[0].discontinued}
+            when={!s.onSale}
             fallback={<PriceFigures prices={prices} priced={s.priced} count={s.current.length} global={stats.price} />}
           >
             {statusScope(model, s.versions, (b) => b.discontinued !== undefined)}Discontinued

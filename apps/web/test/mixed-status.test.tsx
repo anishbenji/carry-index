@@ -7,6 +7,7 @@ import { filterModels } from "../src/directory.ts";
 import { landingLineup } from "../src/landing.ts";
 import { cardKeys, figuresText } from "../src/listing-view.ts";
 import { BagPage } from "../src/pages.tsx";
+import { updateComparisonMarks } from "../src/scripts/comparison-marks-dom.ts";
 import { bagValue, directoryValue } from "../src/scripts/version-selection.ts";
 import { listingRanks, listingStats, modelSummary, versionName } from "../src/view.ts";
 import { CATALOGUE } from "./fixtures.ts";
@@ -218,5 +219,53 @@ describe("a bag whose versions are all discontinued", () => {
     document.body.replaceChildren();
     const page = show(() => <BagPage model={retired} drawing={undefined} references={CATALOGUE.references} />);
     expect([...page.querySelectorAll(".builds-sec tbody tr td:last-child")].map(text)).toEqual(["–", "–"]);
+  });
+});
+
+describe("marks, ranks and the word lightest", () => {
+  const one = (slug: string, weightGrams: number, more: Partial<PublicBuild> = usd(200)) =>
+    bag([version(slug, weightGrams, 20, more)], { slug, name: slug, brand: slug, category: "backpack" });
+  const gone = (slug: string, weightGrams: number) => one(slug, weightGrams, FORMER);
+  const table = (models: PublicModel[]) =>
+    show(() => <BackpacksPage models={models} drawings={{}} references={CATALOGUE.references} />);
+  /** Which rows hold a mark for weight and for g/L, as `slug best weakest`. */
+  const holders = (body: HTMLElement) =>
+    [...body.querySelectorAll<HTMLElement>("#table > .table-scroll tbody tr[data-model]")].map((row) => {
+      const cells = [...row.children].slice(3, 5);
+      return [row.dataset.model, ...cells.map((cell) => [...new Set(text(cell).match(/best|weakest/g))].join())].join(" ");
+    });
+
+  it.each([
+    [
+      "the ends on sale, past a lighter and a heavier discontinued bag",
+      [gone("a", 400), one("b", 500), gone("c", 600), one("d", 700), gone("e", 800)],
+      ["a  ", "b best best", "c  ", "d weakest weakest", "e  "],
+    ],
+    ["neither of two at one weight, when one is discontinued", [gone("a", 500), one("b", 500)], ["a  ", "b  "]],
+    ["nothing, when nothing is on sale", [gone("a", 400), gone("b", 500)], ["a  ", "b  "]],
+  ])("marks %s, and says the same after a filter", (_, models, expected) => {
+    const body = table(models);
+    expect(holders(body)).toEqual(expected);
+    updateComparisonMarks(body.querySelector("#table table") as HTMLTableElement);
+    expect(holders(body)).toEqual(expected);
+  });
+
+  it("moves a mark in the browser to the next version on sale, never to a discontinued one", () => {
+    const body = table([gone("a", 400), one("b", 500), one("c", 600), one("d", 700)]);
+    (body.querySelector('#table tr[data-model="b"]') as HTMLElement).hidden = true;
+    updateComparisonMarks(body.querySelector("#table table") as HTMLTableElement);
+    expect(holders(body).filter((row) => !row.startsWith("b"))).toEqual(["a  ", "c best best", "d weakest weakest"]);
+  });
+
+  it("ranks only the bags on sale, and numbers them without a gap", () => {
+    const models = [gone("a", 400), one("b", 500), gone("c", 600), one("d", 700), gone("e", 800), one("f", 900)];
+    const lines = [...listingRanks(models)].map(([slug, { line }]) => `${slug} ${line}`);
+    expect(lines).toEqual([
+      "b Lightest backpack listed",
+      "d 2nd lightest backpack listed",
+      "f Heaviest backpack listed",
+    ]);
+    expect(listingRanks([gone("a", 500), one("b", 500)]).get("b")?.line).toBe("Lightest backpack listed");
+    expect(listingRanks([gone("a", 400), gone("b", 500)]).size).toBe(0);
   });
 });
