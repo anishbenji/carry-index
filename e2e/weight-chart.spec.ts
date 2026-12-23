@@ -284,7 +284,7 @@ for (const path of LISTS) {
     await page.setViewportSize({ width: 720, height: 1050 });
     const overflow = await page.locator("#vplot svg.chart").evaluate((svg) => {
       const r = svg.getBoundingClientRect();
-      const bottom = svg.parentElement?.nextElementSibling?.getBoundingClientRect().top ?? 0;
+      const bottom = svg.closest(".chart-wrap")?.nextElementSibling?.getBoundingClientRect().top ?? 0;
       return [...svg.querySelectorAll("text,.build-dot,.range-bar")].filter((e) => {
         const b = e.getBoundingClientRect();
         return b.left < r.left || b.right > r.right || b.top < r.top || b.bottom > Math.min(bottom, r.bottom) + 1;

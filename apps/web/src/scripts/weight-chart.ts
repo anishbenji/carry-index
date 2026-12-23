@@ -53,7 +53,8 @@ async function load(root: Plot) {
     scale = SCALES[(root.dataset.scale ?? "backpacks") as ScaleName];
   const ui = root.querySelector<HTMLElement>(".plot-controls");
   const svg = root.querySelector<SVGSVGElement>("svg.chart");
-  if (!svg || !ui) return;
+  const axes = root.querySelector(".touch-axes");
+  if (!svg || !ui || !axes) return;
   const [title, clear, , pick, held, out, tip, said] = ui.children as unknown as [
     HTMLElement,
     HTMLButtonElement,
@@ -201,13 +202,14 @@ async function load(root: Plot) {
       pinch,
     );
     if (n !== serial) return;
-    // Keep the touch targets connected until the fingers lift.
-    if (pinch) return svg.querySelector("g")?.replaceWith(...result.shapes.map(makeShape));
+    const shapes = result.shapes.map(makeShape);
+    if (pinch) return axes.replaceChildren(...shapes);
+    axes.replaceChildren();
     screen = result.screen;
     labels = result.packed;
     if (key && !moving) cache.set(key, labels);
     svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
-    svg.replaceChildren(...result.shapes.map(makeShape));
+    svg.replaceChildren(...shapes);
     if (moving) {
       highlight(hover);
       timer = window.setTimeout(render, PAUSE);

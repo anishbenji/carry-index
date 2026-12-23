@@ -841,9 +841,11 @@ test.describe("touch axes", () => {
           Object.assign(new Event(type, { bubbles: true, cancelable: true }), { touches: spread ? touches : [] }),
         );
       };
+      const wrap = chart.closest(".chart-wrap");
+      if (!wrap) throw Error("missing chart");
       const read = () =>
-        [...chart.querySelectorAll("g:first-of-type > text")]
-          .filter((t) => t.parentElement?.parentElement === root)
+        [...wrap.querySelectorAll("svg > g:first-of-type > text")]
+          .filter((t) => t.getClientRects().length)
           .map((node) => {
             const text = node as SVGTextElement;
             const point = new DOMPoint(Number(text.getAttribute("x")), Number(text.getAttribute("y"))).matrixTransform(
