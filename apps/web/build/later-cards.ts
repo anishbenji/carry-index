@@ -99,6 +99,8 @@ const within = ([, , ...children]: CardNode): CardNode[] =>
 const paneVersion = (node: CardNode): string | undefined =>
   attribute(node, "class") === "bp"
     ? within(node)
+        .filter((inner) => attribute(inner, "class") === "more")
+        .flatMap(within)
         .map((inner) => attribute(inner, "href").split("#v-")[1])
         .find(Boolean)
     : undefined;
