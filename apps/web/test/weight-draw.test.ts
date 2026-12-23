@@ -35,7 +35,7 @@ it.each([false, true])("keeps every guide on phones beside a 70 L bag, imperial 
       false,
       async () => {},
       [],
-      chartScale(bags),
+      chartScale(bags, "backpacks", true),
     );
     expect(unplaced, `${width}px`).toEqual([]);
     const labels = all(shapes).flatMap(([, , text]) =>
@@ -52,7 +52,17 @@ it.each([false, true])(
   async (imperial) => {
     const bags = records(models);
     for (let width = 278; width <= 1100; width += 3) {
-      const { shapes } = await draw(bags, width, 1000, null, imperial, false, async () => {}, [], chartScale(bags));
+      const { shapes } = await draw(
+        bags,
+        width,
+        1000,
+        null,
+        imperial,
+        false,
+        async () => {},
+        [],
+        chartScale(bags, "backpacks", true),
+      );
       const drawn = all(shapes);
       const lines = drawn
         .filter(([, { class: name }]) => name === "ray")
@@ -123,7 +133,7 @@ it.each([false, true])("keeps distinct guides with both a 70 L and a 103 g/L bag
         dark,
         async () => {},
         [],
-        chartScale(bags),
+        chartScale(bags, "backpacks", true),
       );
       const drawn = all(shapes);
       const labels = drawn.flatMap(([, , text]) =>
@@ -145,7 +155,7 @@ it.each([
 ] as const)("skips only the last empty stretch in %j", async (litres, from, to) => {
   const bags = records(litres.map((l, i) => [`bag-${i}`, "Bag", "Bag", 0, [[l, 500 + 20 * l, 0, "2 lb"]]]));
   const render = (active: Set<string> | null) =>
-    draw(bags, 1082, 1120, active, false, false, async () => {}, [], chartScale(bags));
+    draw(bags, 1082, 1120, active, false, false, async () => {}, [], chartScale(bags, "backpacks", true));
   const full = await render(null);
   const filtered = await render(new Set(["bag-0"]));
   expect(filtered.screen.map((s) => s.dots)).toEqual(full.screen.map((s) => s.dots));
@@ -184,7 +194,17 @@ it.each([
 
 it("leaves a gap just under 20 L at the same scale as the rest of the chart", async () => {
   const bags = records([10, 20, 39.9].map((l, i) => [`bag-${i}`, "Bag", "Bag", 0, [[l, 900, 0, "2 lb"]]]));
-  const result = await draw(bags, 1082, 1120, null, false, false, async () => {}, [], chartScale(bags));
+  const result = await draw(
+    bags,
+    1082,
+    1120,
+    null,
+    false,
+    false,
+    async () => {},
+    [],
+    chartScale(bags, "backpacks", true),
+  );
   const [a = 0, b = 0, c = 0] = result.screen.map((s) => s.x);
   expect((c - b) / (b - a)).toBeCloseTo(1.99, 7);
   expect(result.seen).not.toContain("omitted");
@@ -198,7 +218,7 @@ it.each([false, true])(
         ["small", "Small", "Small", 0, [[15, 270, 0, "0.6 lb"]]],
         ["heavy", "Heavy", "Heavy", 0, [[40, 2450, 0, "5.4 lb"]]],
       ]),
-      scale = chartScale(bags);
+      scale = chartScale(bags, "backpacks", true);
     const { from, skip } = scale;
     expect(skip).toBeGreaterThan(0);
     let captions = 0;
@@ -224,3 +244,10 @@ it.each([false, true])(
     expect(captions).toBeGreaterThan(0);
   },
 );
+
+it("can leave the volume scale continuous even with a distant bag", () => {
+  const bags = records(models);
+  const chart = chartScale(bags, "backpacks", false);
+  expect([chart.from, chart.skip]).toEqual([0, 0]);
+  expect(chart.x0 + chart.dx).toBe(73);
+});

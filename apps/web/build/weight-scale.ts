@@ -33,16 +33,18 @@ const SCALES = {
     imperial: COMPACT_LINES.flatMap(([, rate]) => rate ?? []),
   },
 } satisfies Record<string, Scale>;
+// Set to false if the owner chooses a continuous scale as the catalogue fills in.
+const SHOW_VOLUME_BREAK = true;
 const STEPS = [0.02, 0.05, 0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 50];
 export type ScaleName = keyof typeof SCALES;
 
 /** The litres and grams the whole chart covers: where each starts, and how far it runs. */
-function extent(bags: readonly BagRecord[], scale: Scale) {
+function extent(bags: readonly BagRecord[], scale: Scale, showBreak: boolean) {
   const x0 = Math.max(0, Math.floor(Math.min(...bags.map((b) => b.minL))) - scale.pad),
     low = Math.max(0, Math.floor(Math.min(...bags.map((b) => b.minG)) / 100) * 100 - 50);
   // Keep two litres above and five below the neighbours, then compress the rest to a two-litre strip.
   const sizes = bags.flatMap((b) => b.builds.map((d) => d.litres)).sort((a, b) => a - b);
-  const gap = sizes.findLastIndex((v, i) => v - (sizes[i - 1] ?? v) >= 20);
+  const gap = showBreak ? sizes.findLastIndex((v, i) => v - (sizes[i - 1] ?? v) >= 20) : -1;
   const from = gap < 0 ? 0 : Math.ceil(sizes[gap - 1] ?? 0) + 2;
   const skip = gap < 0 ? 0 : Math.floor(sizes[gap] ?? 0) - 5 - from - 2;
   return {
@@ -56,7 +58,7 @@ function extent(bags: readonly BagRecord[], scale: Scale) {
 }
 
 /** Fixed for the full list so a filter never shifts marks or removes a guide. */
-export function chartScale(bags: readonly BagRecord[], name: ScaleName = "backpacks") {
+export function chartScale(bags: readonly BagRecord[], name: ScaleName = "backpacks", showBreak = SHOW_VOLUME_BREAK) {
   const scale = SCALES[name];
   const densities = bags.flatMap((b) => b.builds.map((d) => d.grams / d.litres));
   const guides = (imperial: boolean) => {
@@ -106,7 +108,7 @@ export function chartScale(bags: readonly BagRecord[], name: ScaleName = "backpa
     return { rates, day: colours(false), night: colours(true) };
   };
   return {
-    ...extent(bags, scale),
+    ...extent(bags, scale, showBreak),
     fabrics,
     light,
     night,

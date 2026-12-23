@@ -18,7 +18,7 @@ import { checkHeaders } from "../../../packages/deploy/src/headers.ts";
 import { listingGeometryCss, loadDrawings } from "../build/drawings.ts";
 import { CARDS_IN_HTML, laterPath } from "../build/later-cards.ts";
 import { SECURITY_TXT_EXPIRES } from "../build/notes.ts";
-import { edgeBytes, usesUnits } from "../build/site.ts";
+import { edgeBytes, sitePages, usesUnits } from "../build/site.ts";
 import { bootSnippetsOverBudget, staticSite } from "../build/static-site.ts";
 import { weightAssets } from "../build/weight-chart.ts";
 import { chartScale, light, night } from "../build/weight-scale.ts";
@@ -397,6 +397,28 @@ function weighed(list: "backpacks" | "slings") {
     ? catalogue.models.filter((m) => ["sling", "crossbody"].includes(m.category) && m.builds.length > 0)
     : backpacksIn(catalogue);
 }
+it("pins the owner's volume breaks on the real catalogue", async () => {
+  const breaks: Record<string, [number, number] | null> = {};
+  for (const { file, page } of sitePages(realCatalogue())) {
+    if (page.kind !== "backpacks" || !page.models.length || page.fallback || (page.group && !page.group.scale))
+      continue;
+    const { files, frame } = await weightAssets(page.models, page.group?.scale, page.fabric?.id);
+    const {
+      scale: { from, skip },
+    }: WeightChart = JSON.parse(files.get(frame.url.slice(1)) ?? "");
+    breaks[file] = skip ? [from, from + skip + 2] : null;
+  }
+  expect(breaks, "Changing a volume break needs the owner's decision. Keep the smaller gap or remove it?").toEqual({
+    "backpacks.html": null,
+    "backpacks/canvas.html": null,
+    "backpacks/ecopak.html": null,
+    "backpacks/nylon.html": null,
+    "backpacks/uhmwpe.html": null,
+    "backpacks/x-pac.html": null,
+    "slings.html": null,
+  });
+});
+
 it.each([
   ["backpacks", 348],
   ["backpacks", 1082],
