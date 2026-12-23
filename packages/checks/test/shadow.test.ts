@@ -49,6 +49,7 @@ describe("shadow collector helpers", () => {
         calBlinkMs: 24.5,
         calJsMs: 16.5,
         calSamples: [{ blinkMs: 24.5, jsMs: 16.5 }],
+        loads: [],
         pages: [],
         replacedLoads: [{ path: "/backpacks/uhmwpe", round: 1 }],
         recoveredLoads: [{ path: "/learn", round: 2, from: "load event" }],

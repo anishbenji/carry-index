@@ -17,6 +17,7 @@ import {
   MissingLcpError,
   measureWithSingleLcpRetry,
   resolveSelectedPages,
+  resultLines,
   runSpeedCheck,
   SPEED_CHECK_CONSTANTS,
 } from "../src/speed-check.ts";
@@ -222,6 +223,201 @@ describe("speed-check trace analysis and evaluation", () => {
       expect(read(noPageLoad, 80)).toThrow(MissingLcpError);
       expect(read([...missedMark, loadEvent(1090, "page")], 80)).toThrow(/start mark/);
       expect(read(missedMark, 0)).toThrow(/start mark/);
+    });
+  });
+
+  describe("the figures saved for each load", () => {
+    const CONTROLS = "http://127.0.0.1:8828/assets/listing-controls-abc12345.js";
+    /** The first byte is at 2 ms and the first commit ends at 45 ms; times below are the trace's own. */
+    const load = (controlsMs: number | null, paintMs: number): TraceEvent[] =>
+      [
+        ev("navigationStart", "R", 0, undefined, undefined, { documentLoaderURL: URL }),
+        ev("ResourceSendRequest", "I", 1, undefined, undefined, { requestId: "1", url: URL }),
+        ev("ResourceReceiveResponse", "I", 2, undefined, undefined, { requestId: "1" }),
+        ev("RunTask", "X", 5, 20, 16),
+        ev("EvaluateScript", "X", 10, 4, 3, { url: URL }),
+        ev("RunTask", "X", 40, 5, 5),
+        ev("Commit", "X", 40, 5, 5),
+        ...(controlsMs === null
+          ? []
+          : [
+              ev("RunTask", "X", controlsMs - 1, 9, 8),
+              ev("v8.evaluateModule", "X", controlsMs, 6, 5, { url: CONTROLS }),
+            ]),
+        ev("RunTask", "X", 60, 8, 8),
+        ev("FunctionCall", "X", 62, 2, 2, { url: URL }),
+        ev("firstContentfulPaint", "R", 70),
+        ev("largestContentfulPaint::Candidate", "R", paintMs),
+      ].sort((a, b) => a.ts - b.ts);
+    const page = { name: "backpacks", path: "/backpacks", lead: "text" as const, listing: true };
+    const dom = { blockingCount: 0, preloadFonts: 0, fontBlockRules: 0 };
+    // Readings and verdicts recorded from the check as it was before it saved any figures.
+    const cases = [
+      [
+        "the paint 35 ms after the commit: counting stops at the controls",
+        load(48, 80),
+        {
+          idle: 36,
+          blink: 18.889,
+          js: 3,
+          tasks: [
+            [2.111, 5],
+            [6, 2],
+          ],
+          scaledLcpMs: 66.6,
+          scaledTbtMs: 0,
+          failures: [],
+        },
+      ],
+      [
+        "the paint just over 35 ms after the commit",
+        load(48, 80.001),
+        {
+          idle: 36.001,
+          blink: 27,
+          js: 10,
+          tasks: [
+            [2.111, 5],
+            [6, 2],
+          ],
+          scaledLcpMs: 87.8,
+          scaledTbtMs: 0,
+          failures: ["scaled LCP-TTFB=87.8 ms (limit <85 ms)"],
+        },
+      ],
+      [
+        "the controls before the commit ended",
+        load(30, 80),
+        {
+          idle: 36,
+          blink: 27,
+          js: 10,
+          tasks: [
+            [2.111, 5],
+            [5, 0],
+            [6, 2],
+          ],
+          scaledLcpMs: 87.8,
+          scaledTbtMs: 0,
+          failures: ["scaled LCP-TTFB=87.8 ms (limit <85 ms)"],
+        },
+      ],
+      [
+        "the controls as the commit ended",
+        load(45, 80),
+        { idle: 45, blink: 18, js: 3, tasks: [[6, 2]], scaledLcpMs: 74.4, scaledTbtMs: 0, failures: [] },
+      ],
+      [
+        "the controls after the paint",
+        load(90, 75),
+        { idle: 40, blink: 24, js: 5, tasks: [[3, 5]], scaledLcpMs: 80.6, scaledTbtMs: 0, failures: [] },
+      ],
+      [
+        "no controls script",
+        load(null, 80),
+        {
+          idle: 45,
+          blink: 24,
+          js: 5,
+          tasks: [],
+          scaledLcpMs: 85.6,
+          scaledTbtMs: 0,
+          failures: [
+            "scaled LCP-TTFB=85.6 ms (limit <85 ms)",
+            "controls script did not match filename pattern (matched 0/1 loads)",
+          ],
+        },
+      ],
+    ] as const;
+
+    it.each(cases)("leaves the reading and the verdict as they were: %s", (_name, trace, before) => {
+      const r = analyzeTrace(trace, URL);
+      const { scaledLcpMs, scaledTbtMs, failures } = evaluateSpeedPage(
+        page,
+        [{ ...r, ...dom }],
+        SPEED_CHECK_CONSTANTS.refBlinkMs / 1.4,
+        SPEED_CHECK_CONSTANTS.refJsMs / 1.4,
+      );
+      const round = (ms: number) => Number(ms.toFixed(3));
+      expect({
+        idle: round(r.idleWaitMs),
+        blink: round(r.preLcpBlinkMs),
+        js: round(r.preLcpJsMs),
+        tasks: r.postFcpTasks.map((t) => [round(t.blinkMs), round(t.jsMs)]),
+        scaledLcpMs,
+        scaledTbtMs,
+        failures,
+      }).toEqual(before);
+    });
+
+    it.each([
+      ["cut", load(48, 80)],
+      ["paint-late", load(48, 80.001)],
+      ["controls-before-commit", load(30, 80)],
+      ["cut", load(45, 80)],
+      ["controls-after-paint", load(90, 75)],
+      ["no-controls", load(null, 80)],
+      ["paint-late", load(30, 80.001)],
+    ] as const)("names how the counting ended: %s", (counting, trace) => {
+      expect(analyzeTrace(trace, URL).figures.counting).toBe(counting);
+    });
+
+    it("gives the times from the first byte and the work with and without the cut", () => {
+      const cut = analyzeTrace(load(48, 80), URL);
+      expect(cut.figures).toEqual({
+        commitMs: 43,
+        controlsMs: 46,
+        firstPaintMs: 68,
+        paintMs: 78,
+        counting: "cut",
+        blinkToPaintMs: 27,
+        jsToPaintMs: 10,
+        blinkFromControlsMs: expect.closeTo(8.111, 3),
+        jsFromControlsMs: 7,
+        controlsOwnJsMs: 5,
+      });
+      const full = analyzeTrace(load(48, 80.001), URL);
+      expect([full.preLcpBlinkMs, full.preLcpJsMs]).toEqual([full.figures.blinkToPaintMs, full.figures.jsToPaintMs]);
+      expect(analyzeTrace(load(null, 80), URL).figures).toMatchObject({
+        controlsMs: null,
+        blinkFromControlsMs: 0,
+        jsFromControlsMs: 0,
+        controlsOwnJsMs: 0,
+      });
+      expect(analyzeTrace(load(90, 75), URL).figures).toMatchObject({
+        controlsMs: 88,
+        blinkFromControlsMs: 0,
+        jsFromControlsMs: 0,
+        controlsOwnJsMs: 0,
+      });
+    });
+
+    it("prints one line a page, before the verdicts, when a page fails", () => {
+      const cal = [SPEED_CHECK_CONSTANTS.refBlinkMs / 1.4, SPEED_CHECK_CONSTANTS.refJsMs / 1.4] as const;
+      const readings = [load(48, 80), load(48, 80.001), load(30, 80)].map((t, i) => ({
+        ...analyzeTrace(t, URL),
+        ...dom,
+        order: i * 14 + 1,
+      }));
+      const verdict = evaluateSpeedPage(page, readings, ...cal);
+      expect(verdict.failures).toHaveLength(1);
+      const lines = resultLines({
+        ok: false,
+        cloud: "AWS",
+        calBlinkMs: cal[0],
+        calJsMs: cal[1],
+        calSamples: [{ blinkMs: 17.15, jsMs: 11.94 }],
+        pages: [verdict],
+        loads: [{ path: page.path, readings }],
+        replacedLoads: [],
+        recoveredLoads: [],
+      });
+      expect(lines).toEqual([
+        "speed-check: calibration samples, layout and script ms: [[17.15,11.94]]",
+        "speed-check: figures of each load, ms from the first byte: order,counting,score,commit,controls,firstPaint,paint,idle,timer,layout,script,layoutToPaint,scriptToPaint,layoutFromControls,scriptFromControls,controlsOwn",
+        'speed-check: loads /backpacks [[1,"cut",66.64,43,46,68,78,36,0,18.89,3,27,10,8.11,7,5],[15,"paint-late",87.8,43,46,68,78,36,0,27,10,27,10,8.11,7,5],[29,"controls-before-commit",87.8,43,28,68,78,36,0,27,10,27,10,13.11,7,5]]',
+        "  /backpacks                           scaledLcp=87.8ms/<85ms scaledTbt=0ms wall=78ms idle=36ms controls=3/3 FAIL (scaled LCP-TTFB=87.8 ms (limit <85 ms))",
+      ]);
     });
   });
 
