@@ -1336,7 +1336,7 @@ function CardHead(props: { model: PublicModel; bag?: boolean }) {
             <div class="buy" data-bp={pane(multi, i())}>
               <Show when={buildStatus(build)}>
                 {(status) => (
-                  <span data-status>
+                  <span>
                     {multi ? "" : statusScope(model, [build], (b) => buildStatus(b) === status())}
                     {status()}
                   </span>

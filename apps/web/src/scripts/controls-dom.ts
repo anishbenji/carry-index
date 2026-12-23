@@ -97,7 +97,9 @@ export function sayBuild(input: HTMLInputElement): void {
   };
   const name = input.closest("label")?.textContent?.trim() ?? "";
   const weight = fig(`.bp[data-bp="${input.value}"] [data-g]`);
-  const label = card.querySelector(`.buy[data-bp="${input.value}"] [data-status]`)?.textContent;
+  // A version's label, when it has one, comes before its price.
+  const first = card.querySelector(`.buy[data-bp="${input.value}"] > span:first-child`);
+  const label = first?.querySelector(".price") ? "" : first?.textContent;
   const price = fig(`.buy[data-bp="${input.value}"] .price`);
   status.textContent = [
     name && (weight ? `${name} weighs ${weight}.` : `${name}.`),
