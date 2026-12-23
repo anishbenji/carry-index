@@ -86,6 +86,8 @@ ULA sells most of its packs in both fabrics. A commenter on ULA's post gives the
 - **EVERGOODS:** an 840D nylon 6 in a balanced ballistic weave with a PU back, for CIVIC shells, duffels and slings; a 420D high-tenacity nylon 6,6 for travel and mountain shells and CIVIC linings; and a 210D nylon 6,6 for cubes, linings and the shell of the nylon Mountain Panel Loader 22L [^46][^61]. The CIVIC Access Pouches also have 420D shells: nylon 6 in Solution Dyed Black, and nylon 6,6 in the other colours [^62][^63][^64]. In 2019 Carryology reported that EVERGOODS uses INVISTA's nylon 6,6 without the CORDURA label [^9].
 - **ALPAKA Axoflux:** a recycled, PFAS-free fabric family. The 210D and 400D versions are recycled ripstop nylon. The 300D and 600D are polyester [^47][^48][^49][^50]. Some Flight Slings are lined with a nylon version, Axoflux X-Grid 210D [^65].
 - **GORUCK GR1 USA:** 1000D CORDURA [^51].
+- **Cotopaxi Allpa 35L:** the standard pack pairs TPU-coated 840D nylon with 840D ballistic ripstop nylon, both recycled *(maker claim)* [^70]. The Del Día version uses [deadstock](/glossary#g-deadstock) nylon *(maker claim)* [^71].
+- **Peak Design Versa Shell:** a recycled nylon canvas used in [solution-dyed](/glossary#g-sd) 330D on the Travel Backpack 20L, 400D on the Travel Backpack 30L, and solution-dyed 600D on the 35L and 80L Travel Duffels *(maker claim)* [^72][^73]. Coyote versions of the 30L backpack and 35L duffel use X-Pac VX21 Ocean Edition instead [^72][^73].
 
 ## Living with it {#living}
 
