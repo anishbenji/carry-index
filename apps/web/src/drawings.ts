@@ -473,6 +473,7 @@ export const BODY_BOXES: Readonly<Record<string, Partial<Record<View, BodyBox>>>
   "niid-neo-n2": {
     front: [135, 2368, [0, 0, 4239, 2500]],
     back: [128.5, 2359, [0, 0, 4164, 2500]],
+    side: [135, 2368.5, [0, 0, 2088, 2500]],
   },
   "alpaka-flight-satchel": {
     front: [170, 2429.5, [0, 0, 3680, 2500]],
@@ -609,7 +610,7 @@ export const BODY_CENTRES: Readonly<
   "alpaka-flight-tote-l": { front: [879, 1758], side: null, back: [888, 1777] },
   "alpaka-flight-tote-m": { front: [878, 1755], side: null, back: [852.5, 1706] },
   "niid-neo-n1l": { front: [2548, 5021], side: null, back: [2398, 4928] },
-  "niid-neo-n2": { front: [2126.5, 4239], side: null, back: [2067, 4164] },
+  "niid-neo-n2": { front: [2126.5, 4239], side: [1044, 2088], back: [2067, 4164] },
   "alpaka-flight-satchel": { front: [1840, 3680], side: null, back: [2082.5, 4054] },
   "alpaka-flight-sling-pro-2-5l": { front: [1998.5, 3877], side: null, back: [1872, 3938] },
   "aer-day-sling-4": { front: [1890.5, 3861], side: [1422, 2101], back: [2647.5, 5410] },
