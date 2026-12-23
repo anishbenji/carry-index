@@ -87,6 +87,7 @@ export const DRAWINGS: Readonly<Record<string, string>> = {
   "dsptch-unit-shoulder-bag": "dsptch-unit-shoulder-bag",
   "cotopaxi-allpa-28l-travel-pack": "cotopaxi-allpa-28l-travel-pack",
   "cotopaxi-allpa-35l-travel-pack": "cotopaxi-allpa-35l-travel-pack",
+  "cotopaxi-allpa-42l-travel-pack": "cotopaxi-allpa-42l-travel-pack",
   "goruck-bullet-ruck-classic-15l": "goruck-bullet-ruck-classic-15l",
   "goruck-bullet-ruck-double-compartment-18l": "goruck-bullet-ruck-double-compartment-18l",
   "goruck-bullet-ruck-laptop-16l": "goruck-bullet-ruck-laptop-16l",
@@ -550,6 +551,10 @@ export const BODY_BOXES: Readonly<Record<string, Partial<Record<View, BodyBox>>>
     back: [150, 2095.5, [0, 0, 1623, 2500]],
     side: [277.5, 2223, [0, 0, 1677, 2500]],
   },
+  "cotopaxi-allpa-42l-travel-pack": {
+    front: [279.5, 2232.5, [0, 0, 1592, 2500]],
+    back: [203, 2107, [0, 0, 1636, 2500]],
+  },
   "goruck-bullet-ruck-classic-15l": {
     front: [76, 2470, [0, 0, 1689, 2500]],
     side: [96, 2476, [0, 0, 1307, 2500]],
@@ -687,6 +692,7 @@ export const BODY_CENTRES: Readonly<
   "dsptch-unit-shoulder-bag": { front: [1479.5, 2906], side: null, back: [982.5, 1994] },
   "cotopaxi-allpa-28l-travel-pack": { front: [733, 1388], side: [545.5, 1980], back: [812, 1601] },
   "cotopaxi-allpa-35l-travel-pack": { front: [759.5, 1464], side: [626.5, 1677], back: [800.5, 1623] },
+  "cotopaxi-allpa-42l-travel-pack": { front: [856, 1592], side: null, back: [820, 1636] },
   "goruck-bullet-ruck-classic-15l": { front: [754, 1689], side: [773, 1307] },
   "goruck-bullet-ruck-double-compartment-18l": { front: [782, 1656], side: [988, 1631] },
   "goruck-bullet-ruck-laptop-16l": { front: [784, 1649], side: [892, 1417] },
@@ -798,6 +804,7 @@ export const SCALED_VIEWS: Readonly<Record<string, readonly View[]>> = {
   "goruck-gr0-x-pac-16l": ["front"], // -1.2 %.
   // "scaling changes are fine - this should be the standard going forward got side, back & front views" (owner, 17 Dec 2026, D424)
   "goruck-gym-bag-38l": ["front"], // +15.2 %: the handles stand above the front's body.
+  "cotopaxi-allpa-42l-travel-pack": ["back"], // 2.5 % against the front, as it has no side view.
 };
 
 /** A listing fit: the share of its band's scale its views are drawn at, and its ¾'s height over theirs. */
