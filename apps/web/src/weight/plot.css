@@ -231,7 +231,7 @@
 #vplot small span:nth-child(6) {
   --ink: #697414;
 }
-#vplot .plot-zoom[inert] {
+#vplot [inert] {
   visibility: hidden;
 }
 @media (scripting: none) {

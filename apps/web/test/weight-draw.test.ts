@@ -21,6 +21,20 @@ const models: WeightChart["models"] = [
 const all = (shapes: readonly Shape[]): Shape[] =>
   shapes.flatMap((s) => [s, ...(typeof s[2] === "object" ? all(s[2]) : [])]);
 
+it.each([false, true])("keeps every guide on phones beside a 70 L bag, imperial %s", async (imperial) => {
+  const bags = records(models);
+  for (let width = 278; width <= 390; width++) {
+    const { unplaced, shapes } = await draw(bags, width, 1000, null, imperial, false, async () => {}, []);
+    expect(unplaced, `${width}px`).toEqual([]);
+    const labels = all(shapes).flatMap(([, , text]) =>
+      typeof text === "string" && /(g\/L|L\/lb)$/.test(text) ? [Number.parseInt(text, 10)] : [],
+    );
+    expect(labels).toEqual(
+      imperial ? [5, 6, 7, 8, 9, 10, 12, 14, 17, 21, 28] : [95, 80, 70, 60, 50, 45, 40, 35, 30, 25, 20, 15],
+    );
+  }
+});
+
 it.each([false, true])(
   "puts each guide's label nearest its own line beside a far larger bag, imperial %s",
   async (imperial) => {
@@ -71,4 +85,21 @@ it("keeps every guide two slings show when zoomed to them on a chart 500 px wide
   const { shapes } = await draw(bags, 500, 1000, null, true, false, async () => {}, [], SCALES.slings, view);
   const labels = all(shapes).flatMap(([, , text]) => (typeof text === "string" && text.endsWith("L/lb") ? [text] : []));
   expect(labels).toEqual(["2 L/lb", "3 L/lb", "4 L/lb", "5 L/lb", "7 L/lb", "10 L/lb", "15 L/lb"]);
+});
+
+it.each([false, true])("keeps distinct guides with both a 70 L and a 103 g/L bag, dark %s", async (dark) => {
+  const bags = records([...models, ["dense", "Dense bag", "Dense bag", 0, [[18, 1860, 0, "4.1 lb"]]]]);
+  for (const imperial of [false, true]) {
+    for (const width of [278, 348, 1082]) {
+      const { shapes } = await draw(bags, width, width < 500 ? 1000 : 1120, null, imperial, dark, async () => {}, []);
+      const drawn = all(shapes);
+      const labels = drawn.flatMap(([, , text]) =>
+        typeof text === "string" && /(g\/L|L\/lb)$/.test(text) ? [text] : [],
+      );
+      expect(labels).toHaveLength(imperial ? 12 : 13);
+      expect(labels[0]).toBe(imperial ? "4 L/lb" : "110 g/L");
+      const colours = drawn.flatMap(([, attrs]) => (attrs.class === "ray" ? [attrs.color] : []));
+      expect(new Set(colours).size).toBe(imperial ? 12 : 13);
+    }
+  }
 });
