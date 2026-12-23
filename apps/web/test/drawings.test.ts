@@ -688,10 +688,19 @@ describe("gridDrawing", () => {
   const committed = Object.values(DRAWINGS).flatMap((code) =>
     expectedViews(code).map((view) => ({ code, view, file: drawingFile(code, view) })),
   );
+  // Two tests read every committed drawing; redrawing them all twice nears the test time limit as bags are added.
+  const forms = new Map<string, { before: string; after: string; ungridded: string }>();
+  const formsOf = (file: string) => {
+    let form = forms.get(file);
+    if (!form) {
+      const before = cleanDrawing(readFileSync(`${REPO}${file}`, "utf8"));
+      form = { before, after: servedDrawing(before), ungridded: compactDrawing(before) };
+      forms.set(file, form);
+    }
+    return form;
+  };
   it.each(committed)("keeps the shape of $code $view as served: every point within 1/3 of a unit", ({ file }) => {
-    const before = cleanDrawing(readFileSync(`${REPO}${file}`, "utf8"));
-    const after = servedDrawing(before);
-    const ungridded = compactDrawing(before);
+    const { before, after, ungridded } = formsOf(file);
     if (after === ungridded) {
       expect(after).toBe(ungridded);
       return;
@@ -756,8 +765,8 @@ describe("gridDrawing", () => {
     const needed = Math.floor(committed.length / 2) + 1;
     let redrawn = 0;
     for (const { file } of committed) {
-      const before = cleanDrawing(readFileSync(`${REPO}${file}`, "utf8"));
-      if (servedDrawing(before) !== compactDrawing(before) && ++redrawn >= needed) break;
+      const { after, ungridded } = formsOf(file);
+      if (after !== ungridded && ++redrawn >= needed) break;
     }
     expect(redrawn).toBeGreaterThan(committed.length / 2);
   });

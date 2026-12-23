@@ -73,6 +73,33 @@ export interface RawTraceReading {
   postFcpTasks: PostFcpTask[];
   /** What the page's start was worked out from when the trace had no start mark for it; null when it had one. */
   startRecoveredFrom: StartAnchor | null;
+  figures: LoadFigures;
+}
+
+/**
+ * How the counting of work before the paint ended. Only `cut` stops it, at the controls script's start; every other
+ * case counts up to the paint.
+ */
+export type Counting = "cut" | "paint-late" | "controls-before-commit" | "controls-after-paint" | "no-controls";
+
+/**
+ * What a load's score does not show, saved so that another way of counting can be tried on real loads. No verdict
+ * reads it. Times are from the first byte.
+ */
+export interface LoadFigures {
+  commitMs: number;
+  controlsMs: number | null;
+  firstPaintMs: number;
+  paintMs: number;
+  counting: Counting;
+  /** Work up to the paint, with no cut. */
+  blinkToPaintMs: number;
+  jsToPaintMs: number;
+  /** The part of that from the controls script's start on, whoever did it. */
+  blinkFromControlsMs: number;
+  jsFromControlsMs: number;
+  /** The part of that script time spent in the controls script itself. */
+  controlsOwnJsMs: number;
 }
 
 export type StartAnchor = "load event" | "first paint";
@@ -132,6 +159,13 @@ export interface SpeedCheckResult {
   replacedLoads: ReplacedLoad[];
   /** Loads kept although the trace had no start mark for the page; calibration loads are listed as `/__cal__`. */
   recoveredLoads: RecoveredLoad[];
+  loads: PageLoads[];
+}
+
+/** A page's loads as measured; `order` is a load's place among all the run's page loads. */
+export interface PageLoads {
+  path: string;
+  readings: readonly (RawTraceReading & { order: number })[];
 }
 
 export function detectRunnerCloud(dmiText?: string): RunnerCloud {
@@ -364,13 +398,18 @@ export function analyzeTrace(
       .sort((a, b) => a.ts - b.ts || (b.dur ?? 0) - (a.dur ?? 0)),
   );
 
-  function splitTask(t: TraceEvent, clipStart: number, clipEnd: number): { blinkUs: number; jsUs: number } {
+  function splitTask(
+    t: TraceEvent,
+    clipStart: number,
+    clipEnd: number,
+    jsSpans: readonly TraceEvent[] = topJsSpans,
+  ): { blinkUs: number; jsUs: number } {
     const dur = t.dur ?? 0;
     const tdur = t.tdur ?? dur;
     if (dur <= 0 || clipEnd <= clipStart) return { blinkUs: 0, jsUs: 0 };
     const winTdur = tdur * ((clipEnd - clipStart) / dur);
     let jsUs = 0;
-    for (const s of topJsSpans) {
+    for (const s of jsSpans) {
       const sDur = s.dur ?? 0;
       const sEnd = s.ts + sDur;
       if (sEnd <= clipStart) continue;
@@ -456,6 +495,29 @@ export function analyzeTrace(
     }
   }
 
+  const workBeforePaint = (fromTs: number, jsSpans?: readonly TraceEvent[]) => {
+    let blinkUs = 0;
+    let jsUs = 0;
+    for (const t of topTasks) {
+      const work = splitTask(t, Math.max(t.ts, ttfbTs, fromTs), Math.min(t.ts + (t.dur ?? 0), effectiveLcpTs), jsSpans);
+      blinkUs += work.blinkUs;
+      jsUs += work.jsUs;
+    }
+    return { blinkMs: blinkUs / 1000, jsMs: jsUs / 1000 };
+  };
+  const counting = (): Counting => {
+    if (cpuWindowEndTs !== effectiveLcpTs) return "cut";
+    if (controlsEvalTs === Number.POSITIVE_INFINITY) return "no-controls";
+    if (controlsEvalTs >= effectiveLcpTs) return "controls-after-paint";
+    return lcpWasDelayed ? "paint-late" : "controls-before-commit";
+  };
+  const fromFirstByteMs = (ts: number) => (ts - ttfbTs) / 1000;
+  const toPaint = workBeforePaint(ttfbTs);
+  const fromControls = workBeforePaint(controlsEvalTs);
+  const controlsSpans = topJsSpans.filter((s) =>
+    CONTROLS_SCRIPT_RE.test(String((s.args?.data as Record<string, unknown> | undefined)?.url ?? "")),
+  );
+
   const wallLcpAfterTtfbMs = Math.max(0, (effectiveLcpTs - ttfbTs) / 1000);
   const idleWaitMs = Math.max(0, wallLcpAfterTtfbMs - preLcpBusyWallUs / 1000);
 
@@ -471,12 +533,32 @@ export function analyzeTrace(
     controlsMatched: controlsEvalTs < Number.POSITIVE_INFINITY,
     postFcpTasks,
     startRecoveredFrom: recovered?.from ?? null,
+    figures: {
+      commitMs: fromFirstByteMs(firstCommitEndTs),
+      controlsMs: controlsEvalTs === Number.POSITIVE_INFINITY ? null : fromFirstByteMs(controlsEvalTs),
+      firstPaintMs: fromFirstByteMs(effectiveFcpTs),
+      paintMs: fromFirstByteMs(effectiveLcpTs),
+      counting: counting(),
+      blinkToPaintMs: toPaint.blinkMs,
+      jsToPaintMs: toPaint.jsMs,
+      blinkFromControlsMs: fromControls.blinkMs,
+      jsFromControlsMs: fromControls.jsMs,
+      controlsOwnJsMs: workBeforePaint(controlsEvalTs, controlsSpans).jsMs,
+    },
   };
+}
+
+function scaledLoadMs(
+  r: Pick<RawTraceReading, "idleWaitMs" | "preLcpBlinkMs" | "preLcpJsMs" | "maxTimerWaitMs">,
+  scaleBlink: number,
+  scaleJs: number,
+): number {
+  return Math.max(r.idleWaitMs + r.preLcpBlinkMs * scaleBlink + r.preLcpJsMs * scaleJs, r.maxTimerWaitMs);
 }
 
 export function evaluateSpeedPage(
   page: LighthousePage,
-  runs: readonly (Omit<RawTraceReading, "startRecoveredFrom"> & {
+  runs: readonly (Omit<RawTraceReading, "startRecoveredFrom" | "figures"> & {
     blockingCount: number;
     preloadFonts: number;
     fontBlockRules: number;
@@ -490,9 +572,7 @@ export function evaluateSpeedPage(
   const lcpLimitMs =
     page.lead === "image" ? SPEED_CHECK_CONSTANTS.imageLcpLimitMs : SPEED_CHECK_CONSTANTS.textLcpLimitMs;
 
-  const scaledLcps = runs.map((r) =>
-    Math.max(r.idleWaitMs + r.preLcpBlinkMs * scaleBlink + r.preLcpJsMs * scaleJs, r.maxTimerWaitMs),
-  );
+  const scaledLcps = runs.map((r) => scaledLoadMs(r, scaleBlink, scaleJs));
   const scaledTbts = runs.map((r) =>
     r.postFcpTasks.reduce(
       (sum, t) =>
@@ -544,6 +624,49 @@ export function evaluateSpeedPage(
     totalLoads: runs.length,
     failures,
   };
+}
+
+const LOAD_COLUMNS =
+  "order,counting,score,commit,controls,firstPaint,paint,idle,timer,layout,script,layoutToPaint,scriptToPaint,layoutFromControls,scriptFromControls,controlsOwn";
+
+/** The lines a finished run prints: every load's figures first, then each page's verdict. */
+export function resultLines(result: SpeedCheckResult): string[] {
+  const scaleBlink = SPEED_CHECK_CONSTANTS.refBlinkMs / result.calBlinkMs;
+  const scaleJs = SPEED_CHECK_CONSTANTS.refJsMs / result.calJsMs;
+  const ms = (value: number | null) => (value === null ? null : Number(value.toFixed(2)));
+  const figures = result.loads.map(({ path, readings }) => {
+    const rows = readings.map(({ order, figures: f, ...r }) => [
+      order,
+      f.counting,
+      ...[
+        scaledLoadMs(r, scaleBlink, scaleJs),
+        f.commitMs,
+        f.controlsMs,
+        f.firstPaintMs,
+        f.paintMs,
+        r.idleWaitMs,
+        r.maxTimerWaitMs,
+        r.preLcpBlinkMs,
+        r.preLcpJsMs,
+        f.blinkToPaintMs,
+        f.jsToPaintMs,
+        f.blinkFromControlsMs,
+        f.jsFromControlsMs,
+        f.controlsOwnJsMs,
+      ].map(ms),
+    ]);
+    return `speed-check: loads ${path} ${JSON.stringify(rows)}`;
+  });
+  const verdicts = result.pages.map((r) => {
+    const status = r.failures.length === 0 ? "PASS" : `FAIL (${r.failures.join("; ")})`;
+    return `  ${r.page.path.padEnd(36)} scaledLcp=${r.scaledLcpMs}ms/<${r.lcpLimitMs}ms scaledTbt=${r.scaledTbtMs}ms wall=${r.wallLcpMs}ms idle=${r.idleWaitMs}ms controls=${r.controlsMatchedLoads}/${r.totalLoads} ${status}`;
+  });
+  return [
+    `speed-check: calibration samples, layout and script ms: ${JSON.stringify(result.calSamples.map((c) => [c.blinkMs, c.jsMs]))}`,
+    `speed-check: figures of each load, ms from the first byte: ${LOAD_COLUMNS}`,
+    ...figures,
+    ...verdicts,
+  ];
 }
 
 async function measureOne(browser: Browser, url: string, isCal: boolean) {
@@ -716,7 +839,8 @@ export async function runSpeedCheck(opts: {
     await sampleCal(0);
     await sampleCal(0);
 
-    const perPage = new Map<string, Array<Awaited<ReturnType<typeof measureOne>>>>();
+    const perPage = new Map<string, Array<Awaited<ReturnType<typeof measureOne>> & { order: number }>>();
+    let order = 0;
     for (const p of pages) perPage.set(p.path, []);
     for (let r = 0; r < runsPerPage; r++) {
       for (const p of pages) {
@@ -732,7 +856,7 @@ export async function runSpeedCheck(opts: {
           recoveredLoads.push({ path: p.path, round: r + 1, from: reading.startRecoveredFrom });
           reportProgress();
         }
-        perPage.get(p.path)?.push(reading);
+        perPage.get(p.path)?.push({ ...reading, order: ++order });
       }
       await sampleCal(r + 1);
     }
@@ -752,6 +876,7 @@ export async function runSpeedCheck(opts: {
       pages: results,
       replacedLoads,
       recoveredLoads,
+      loads: pages.map((p) => ({ path: p.path, readings: perPage.get(p.path) ?? [] })),
     };
   } finally {
     await browser?.close();

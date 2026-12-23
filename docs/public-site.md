@@ -184,7 +184,7 @@ lightest version, with the deciding grams in imperial when tied bags’ pound fi
    port, no fragment, and no
    query parameter unless it is
    allow-listed for its host (`PUBLIC_QUERY_PARAMS`: YouTube's `v`, four sites' WordPress `p` and, for a shop whose one page sells several
-   versions, Shopify's `variant`, which the sources on file use; YouTube's bare and mobile hosts share its entry; hosts compare without regard to case, parameter names
+   versions, Shopify's `variant` or Peak Design's `Size`, which the sources on file use; YouTube's bare and mobile hosts share its entry; hosts compare without regard to case, parameter names
    in their exact case, so `?V=` is refused). The export
    drops a fragment (and a bare `?`) silently and stops, naming the file and field, on any other query parameter or
    an empty pair such as `?&v=…&` (`publicUrl`): dropping one could send the link to another page. The schema's URL check refuses anything that does not follow
