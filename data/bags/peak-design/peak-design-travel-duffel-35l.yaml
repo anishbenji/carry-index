@@ -138,7 +138,7 @@ variants:
     kind: product-page
     affiliate_url: null
   fabric:
-    shell: [x-pac-vx21]
+    shell: [x-pac-vx21-ocean-edition]
     shell_as_written: Coyote X-Pac™ VX-21 Ocean Edition
   volume_l: 35
   weight_g: 900

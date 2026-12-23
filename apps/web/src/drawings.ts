@@ -597,8 +597,8 @@ export const BODY_BOXES: Readonly<Record<string, Partial<Record<View, BodyBox>>>
     side: [512, 2130, [0, 0, 2277, 2500]],
   },
   "peak-design-travel-duffel-80l": {
-    front: [871, 2399, [0, 0, 3324, 2500]],
-    side: [869, 2389, [0, 0, 1756, 2500]],
+    front: [875, 2395, [0, 0, 3324, 2500]],
+    side: [872, 2385, [0, 0, 1756, 2500]],
   },
 };
 

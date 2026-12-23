@@ -2176,6 +2176,12 @@ x-pac-vx21:
   publisher: Dimension-Polyant
   archived: null
   last_ok: '2026-12-16'
+x-pac-vx21-ocean-edition:
+  url: https://www.x-pac.com/product/vx21-ocean-edition/
+  kind: maker-page
+  publisher: Dimension-Polyant
+  archived: null
+  last_ok: '2026-12-23'
 mission-workshop-meridian-ls-options:
   url: https://missionworkshop.com/products/meridian-ls.js
   kind: maker-other
