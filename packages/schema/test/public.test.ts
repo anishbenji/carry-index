@@ -699,6 +699,7 @@ describe("the public URL rule (35 r9, P1)", () => {
       "www.ula-equipment.com": { p: "[0-9]{1,12}" },
       "nomadsnation.com": { p: "[0-9]{1,12}" },
       "reworkgear.com": { variant: "[0-9]{1,16}" },
+      "www.peakdesign.com": { Size: "[0-9]{2}L" },
     });
   });
 
@@ -710,6 +711,7 @@ describe("the public URL rule (35 r9, P1)", () => {
         "https://www.youtube.com/watch?v=Y4BG-XaDKCo",
         "https://nomadsnation.com/?p=104640",
         "https://reworkgear.com/products/toshi-pack-20l-v2?variant=55773160177956",
+        "https://www.peakdesign.com/global/products/travel-backpack?Size=45L",
       ]) {
         expect(publicUrl(url)).toBe(url);
       }
@@ -732,6 +734,11 @@ describe("the public URL rule (35 r9, P1)", () => {
         "https://reworkgear.com/products/pack?variant=55773160177956x",
         "https://reworkgear.com/products/pack?variant=",
         "https://reworkgear.com/products/pack?preview_key=1",
+        "https://maker.example/products/pack?Size=45L",
+        "https://www.peakdesign.com/global/products/travel-backpack?Size=45L&Color=Black",
+        "https://www.peakdesign.com/global/products/travel-backpack?Size=45L&Size=30L",
+        "https://www.peakdesign.com/global/products/travel-backpack?Size=45",
+        "https://www.peakdesign.com/global/products/travel-backpack?size=45L",
       ]) {
         expect(() => publicUrl(url), url).toThrow(/^a published URL may keep only its host's listed query parameter$/);
       }

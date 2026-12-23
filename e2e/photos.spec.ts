@@ -8,6 +8,7 @@ import { approvedViews, exportedDrawingSets, exportedModels, recordedViews } fro
 import { drawingPaint, paintedPixel } from "./drawing-paint.ts";
 import { PHOTO_PAGE, syntheticGallery } from "./photos-fixture.ts";
 import { gotoReady, oneColumn, watch } from "./ready.ts";
+import { sizesOf, TILTED, tiltedLines } from "./tilted-lines.ts";
 
 const KEY_BREAKPOINTS = new Set([320, 390, 1280]);
 
@@ -335,6 +336,17 @@ for (const { widths, third } of LABEL_WIDTHS.flatMap((widths) => THIRDS.map((thi
           const front = await draw.locator(".v-fs img").first().boundingBox();
           const target = (front?.height ?? 0) + 28 * (scales[0] ?? 0);
           expect(Math.abs(iso.height - target), `${context}: ¾ beside the front`).toBeLessThanOrEqual(2);
+          continue;
+        }
+        // Bounds of a turned line hold more than the line, so true-length-lines.spec.ts measures a tilted bag's.
+        if (BODY_BOXES[code]?.back?.[3] !== undefined) {
+          expect(wide, `${context}: no ¾ view beside the back`).toBe(true);
+          await expect(draw.locator(".tilt-line .dim:visible"), context).toHaveCount(4);
+          const turned = await page.evaluate(tiltedLines, { bodies: TILTED, sizes: sizesOf([model]) });
+          expect(
+            turned.map(({ view, inked, touching }) => ({ view, inked, touching })),
+            `${context}: size labels clear of the bag`,
+          ).toEqual(["front", "back"].map((view) => ({ view, inked: 0, touching: 0 })));
           continue;
         }
         const back = draw.locator(wide ? ".v-fs > .vw:has(.dh) ~ .vw:has(.dh)" : ".v-bi");

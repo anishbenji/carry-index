@@ -2282,6 +2282,12 @@ const approved: Record<string, { versions: string[]; comparison?: string }> = {
   "scarters/scarters-terminal-backpack-t2": { versions: ["scarters-terminal-backpack-t2-nylon"] },
   "scarters/scarters-terminal-backpack-v1": { versions: ["scarters-terminal-backpack-v1-nylon-1680d"] },
   "bellroy/carryology-essentials-sling": { versions: ["carryology-essentials-sling-baida-nylon"] },
+  "cotopaxi/cotopaxi-allpa-28l-travel-pack": {
+    versions: ["allpa-28l-travel-pack-840d", "allpa-28l-travel-pack-del-dia"],
+  },
+  "cotopaxi/cotopaxi-allpa-35l-travel-pack": {
+    versions: ["allpa-35l-travel-pack-840d", "allpa-35l-travel-pack-del-dia"],
+  },
   "ctactical/ctactical-ct15-lite": {
     versions: [
       "ct15-lite-cordura-nylon-1000d",
@@ -2404,6 +2410,21 @@ const approved: Record<string, { versions: string[]; comparison?: string }> = {
   "goruck/goruck-gr2-34l": { versions: ["gr2-34l", "gr2-34l-waxed-canvas"] },
   "goruck/goruck-gr2-40l": { versions: ["gr2-40l"] },
   "goruck/goruck-gym-bag-38l": { versions: ["gym-bag-38l"] },
+  "peak-design/peak-design-travel-backpack-20l": { versions: ["travel-backpack-20l-versa-shell-330d"] },
+  "peak-design/peak-design-travel-backpack-30l": {
+    versions: ["travel-backpack-30l-versa-shell-400d", "travel-backpack-30l-x-pac-vx21"],
+  },
+  "peak-design/peak-design-travel-backpack-45l": {
+    versions: ["travel-backpack-45l-versa-shell-400d", "travel-backpack-45l-x-pac-vx21"],
+  },
+  "peak-design/peak-design-travel-duffel-35l": {
+    versions: ["travel-duffel-35l-versa-shell-600d", "travel-duffel-35l-x-pac-vx21"],
+  },
+  "peak-design/peak-design-travel-duffel-50l": {
+    versions: ["travel-duffel-50l-versa-shell-600d", "travel-duffel-50l-x-pac-vx21"],
+  },
+  "peak-design/peak-design-travel-duffel-65l": { versions: ["travel-duffel-65l-versa-shell-600d"] },
+  "peak-design/peak-design-travel-duffel-80l": { versions: ["travel-duffel-80l-versa-shell-600d"] },
   "pioneer-carry/pioneer-carry-panda-pack": { versions: ["pioneer-carry-panda-pack-mandarin-840"] },
   "boundary-supply/boundary-supply-errant-pro-x-pac-30l": {
     versions: ["boundary-supply-errant-pro-x-pac-30l-x-pac-vx07-ripstop"],

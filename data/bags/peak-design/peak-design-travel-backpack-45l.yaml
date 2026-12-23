@@ -1,0 +1,267 @@
+model:
+  id: peak-design-travel-backpack-45l
+  brand: peak-design
+  label: Travel Backpack 45L
+  family: Travel Backpack
+  category: backpack
+  sub_styles: [travel-pack]
+  carry_modes: [backpack_straps, hand]
+  use: [travel]
+  build_class: structured
+  drawings:
+  - file: drawings/peak-design-travel-backpack-45l/sketch/peak-design-travel-backpack-45l-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/peak-design-travel-backpack-45l/sketch/peak-design-travel-backpack-45l-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/peak-design-travel-backpack-45l/sketch/peak-design-travel-backpack-45l-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/peak-design-travel-backpack-45l/sketch/peak-design-travel-backpack-45l-sketch-side.svg
+    kind: drawing
+    view: side
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/peak-design-travel-backpack-45l/sketch/peak-design-travel-backpack-45l-sketch-open.svg
+    kind: drawing
+    view: open
+    label: Main compartment
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews: []
+  pitch:
+    text: An expandable travel backpack that opens flat through the back panel.
+    basis: ours
+    decided: '2026-12-23'
+    source: peak-design-travel-backpack-45l
+variants:
+- id: travel-backpack-45l-versa-shell-400d
+  name: Travel Backpack 45L
+  short_name: Versa Shell 400D
+  page: peak-design-travel-backpack-45l
+  link:
+    url: https://www.peakdesign.com/global/products/travel-backpack
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell: [peak-design-versa-shell-400d-nylon]
+    shell_as_written: Weatherproof 100% recycled 400D nylon Versa Shell™
+    lining: High-visibility grey nylon
+    other: 900D waterproof bottom liner
+  volume_l: 35
+  weight_g: 2050
+  dims_cm:
+    h: 56
+    w: 33
+    d: 24
+  as_written:
+    weight: 2.05 kg (4.5 lb)
+    dims: 'Standard: 56cm x 33cm x 24cm (22" x 13" x 9.5"); Compressed: 56cm x 33cm x 24cm (22" x 13" x 9.5"); Expanded: 56cm x 33cm x 29cm (22" x 13" x 11")'
+    volume: 'Standard (max carry-on): 35L; Compressed: 30L; Expanded: 45L'
+  units:
+    weight:
+      metric:
+        g: 2050
+        from: maker
+      imperial:
+        lb: 4.5
+        from: maker
+    dims:
+      metric:
+        cm: [56, 33, 24]
+        from: maker
+      imperial:
+        in: [22, 13, 9.5]
+        from: maker
+  laptop:
+    max_in: 16
+  opening: Rear, side, top and front zips
+  price:
+    amount: 299.95
+    currency: USD
+    seller: peak-design
+  colourways:
+  - name: Black
+  - name: Eclipse
+  - name: Ocean
+  - name: Sage
+  warranty: Peak Design's lifetime guarantee covers manufacturing defects and failures that stop a product working.
+  notes:
+    volume_l: The pack compresses to 30 L and expands to 45 L.
+    dims_cm: Depth increases to 290 mm when expanded.
+  checks:
+  - date: '2026-12-23'
+    source: peak-design-travel-backpack-45l
+    basis: page
+    method: Maker product page, 45L in Black; Specs and Materials; regular price
+    fields: [name, volume_l, weight_g, dims_cm, fabric.shell, fabric.lining, laptop, opening, price, colourways]
+    note: 'Selection read, 45L in Black: https://support.peakdesign.com/products/travel-backpack?Color=Black&Size=45L. The figures are the standard setting. The maker confirms rear access to the main compartment; Pack Hacker calls the 45L''s main compartment a clamshell. Both are the basis for "opens flat through the back panel". The side is drawn at the photo''s depth, not the stated 24 cm.'
+  - date: '2026-12-23'
+    source: peak-design-warranty
+    basis: page
+    method: Maker warranty page
+    fields: [warranty]
+  card:
+    opens:
+      value: clamshell
+      words: Clamshell
+      basis: page
+      source: pack-hacker-peak-design-travel-backpack-45l
+      read: '2026-12-23'
+      quote: clamshell main compartment access is pretty slow and clunky in tight spaces
+    laptop_access: null
+    laptop_fits:
+      value:
+        inches: 16
+        device: laptop
+      basis: page
+      source: peak-design-travel-backpack-45l
+      read: '2026-12-23'
+      quote: Fits a 16" laptop
+    zips:
+    - words: '#10 UltraZip main zip'
+      basis: page
+      source: peak-design-travel-backpack-45l
+      read: '2026-12-23'
+      quote: 'rear access via a burly #10 UltraZip'
+    max_load: null
+    hip_belt:
+      value: included
+      basis: page
+      source: peak-design-travel-backpack-45l
+      read: '2026-12-23'
+      quote: Tuck-away shoulder straps and hip belt.
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets: null
+    hidden_pocket: null
+    luggage_pass_through:
+      value: true
+      basis: page
+      source: peak-design-travel-backpack-45l
+      read: '2026-12-23'
+      quote: the bag includes a luggage pass-through for roller bag carry
+- id: travel-backpack-45l-x-pac-vx21
+  name: Travel Backpack 45L Coyote X-Pac
+  short_name: X-Pac VX21
+  page: peak-design-travel-backpack-45l-x-pac
+  link:
+    url: https://www.peakdesign.com/global/products/travel-backpack
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell: [x-pac-vx21-ocean-edition]
+    shell_as_written: Coyote X-Pac™ VX-21 Ocean Edition
+  volume_l: 35
+  weight_g: 2050
+  dims_cm:
+    h: 56
+    w: 33
+    d: 24
+  as_written:
+    weight: 2.05 kg (4.5 lb)
+    dims: 'Standard: 56cm x 33cm x 24cm (22" x 13" x 9.5"); Compressed: 56cm x 33cm x 24cm (22" x 13" x 9.5"); Expanded: 56cm x 33cm x 29cm (22" x 13" x 11")'
+    volume: 'Standard (max carry-on): 35L; Compressed: 30L; Expanded: 45L'
+  units:
+    weight:
+      metric:
+        g: 2050
+        from: maker
+      imperial:
+        lb: 4.5
+        from: maker
+    dims:
+      metric:
+        cm: [56, 33, 24]
+        from: maker
+      imperial:
+        in: [22, 13, 9.5]
+        from: maker
+  laptop:
+    max_in: 16
+  opening: Rear, side, top and front zips
+  price:
+    amount: 299.95
+    currency: USD
+    seller: peak-design
+  colourways:
+  - name: Coyote X-Pac
+  warranty: Peak Design's lifetime guarantee covers manufacturing defects and failures that stop a product working.
+  notes:
+    volume_l: The pack compresses to 30 L and expands to 45 L.
+    dims_cm: Depth increases to 290 mm when expanded.
+  checks:
+  - date: '2026-12-23'
+    source: peak-design-travel-backpack-45l-x-pac
+    basis: page
+    method: Maker product page, 45L in Coyote X-Pac; Specs and Materials; regular price
+    fields: [name, volume_l, weight_g, dims_cm, fabric.shell, laptop, opening, price, colourways]
+    note: 'Selection read, 45L in Coyote X-Pac: https://support.peakdesign.com/products/travel-backpack?Color=Coyote+X-Pac%E2%84%A2&Size=45L. The page prints this colour''s own Specs block with the same figures as Black. The figures are the standard setting. The maker confirms rear access to the main compartment; Pack Hacker calls the 45L''s main compartment a clamshell, in a review of the standard version, not this one. The maker''s photo of this colour, travel-backpack-45L-coyote-159A1344, shows the back panel folded open. These are the basis for "opens flat through the back panel". The side is drawn at the photo''s depth, not the stated 24 cm.'
+  - date: '2026-12-23'
+    source: peak-design-warranty
+    basis: page
+    method: Maker warranty page
+    fields: [warranty]
+  card:
+    opens:
+      value: clamshell
+      words: Clamshell
+      basis: page
+      source: pack-hacker-peak-design-travel-backpack-45l
+      read: '2026-12-23'
+      quote: clamshell main compartment access is pretty slow and clunky in tight spaces
+    laptop_access: null
+    laptop_fits:
+      value:
+        inches: 16
+        device: laptop
+      basis: page
+      source: peak-design-travel-backpack-45l-x-pac
+      read: '2026-12-23'
+      quote: Fits a 16" laptop
+    zips:
+    - words: '#10 UltraZip main zip'
+      basis: page
+      source: peak-design-travel-backpack-45l-x-pac
+      read: '2026-12-23'
+      quote: 'rear access via a burly #10 UltraZip'
+    max_load: null
+    hip_belt:
+      value: included
+      basis: page
+      source: peak-design-travel-backpack-45l-x-pac
+      read: '2026-12-23'
+      quote: Tuck-away shoulder straps and hip belt.
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets: null
+    hidden_pocket: null
+    luggage_pass_through:
+      value: true
+      basis: page
+      source: peak-design-travel-backpack-45l-x-pac
+      read: '2026-12-23'
+      quote: the bag includes a luggage pass-through for roller bag carry
+features:
+- id: peak-design-travel-backpack-45l-feature
+  text: External straps clip onto the shell so you can lash on a rain jacket or tripod.
+  scope: design
+  status: approved
+  sources: [peak-design-travel-backpack-45l]
+  applies_to:
+  - travel-backpack-45l-versa-shell-400d
+  - travel-backpack-45l-x-pac-vx21
+claims: []
