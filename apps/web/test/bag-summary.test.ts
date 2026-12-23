@@ -171,10 +171,7 @@ it("gives a discontinued bag no weight rank and no price range", () => {
   }));
   const former = { ...model, builds };
   expect(modelSummary(former)).toMatchObject({ count: builds.length, priced: 0, prices: [] });
-  const others = CATALOGUE.models.slice(1);
-  const ranks = listingRanks([former, ...others]);
-  expect(ranks.get(model.slug)).toBeUndefined();
-  expect([...ranks].map(([slug, { line }]) => [slug, line])).toEqual(
-    [...listingRanks(others)].map(([slug, { line }]) => [slug, line]),
-  );
+  // The other bag is not "The only backpack listed": the discontinued one is listed too.
+  const ranks = [...listingRanks([former, ...CATALOGUE.models.slice(1)])];
+  expect(ranks.map(([slug, { line }]) => [slug, line])).toEqual([["test-bag-20l", "Lightest backpack listed"]]);
 });
