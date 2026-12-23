@@ -920,6 +920,7 @@ export function assembleSite(options: {
     for (const [flag, keep] of [
       ["note-overview", ["note-links", "sources-count", "makers"].some((name) => classes.has(name))],
       ["note-plain", !classes.has("article")],
+      ["note-article", classes.has("article")],
       ["source-list", classes.has("srclist")],
       ["note-code", /<code[\s>]/.test(body)],
       ["page-actions", classes.has("learn") || classes.has("nf")],
