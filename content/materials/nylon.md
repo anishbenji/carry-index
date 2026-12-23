@@ -25,7 +25,7 @@ An independent fact-check on 23 Oct 2026 compared every number and claim on this
 - Axoflux 600D fibre.
 - Independent like-for-like nylon vs polyester tests.
 
-## Sources (75, numbered as on the page)
+## Sources (73, numbered as on the page)
 
 1. [Britannica — Nylon](https://www.britannica.com/science/nylon)
 2. [Swicofil — Fibre density chart](https://www.swicofil.com/commerce/basic-information/yarn-manual/density-chart)
@@ -96,9 +96,7 @@ An independent fact-check on 23 Oct 2026 compared every number and claim on this
 67. [Aer — Pro Sling](https://web.archive.org/web/20261127070748/https://aersf.com/products/pro-sling)
 68. [Aer — Go Sling 2](https://aersf.com/products/go-sling-2)
 69. [Aer — Go Pack 2](https://aersf.com/products/go-pack-2)
-70. [Cotopaxi — Allpa 35L Travel Pack](https://eu.cotopaxi.com/en/products/rucksack-allpa-35l-travel-pack-4?variant=49632896647434)
+70. [Cotopaxi — Allpa 35L Travel Pack](https://eu.cotopaxi.com/en/products/rucksack-allpa-35l-travel-pack-4)
 71. [Cotopaxi — Allpa 35L Travel Pack Del Día](https://uk.cotopaxi.com/products/allpa-35l-travel-pack-del-dia-redesign)
-72. [Peak Design — Travel Backpack 20L](https://support.peakdesign.com/products/travel-backpack?Color=Black&Size=20L)
-73. [Peak Design — Travel Backpack 30L](https://support.peakdesign.com/products/travel-backpack?Color=Black&Size=30L)
-74. [Peak Design — Travel Duffel 35L](https://support.peakdesign.com/products/travel-duffel?Color=Black&Size=35L)
-75. [Peak Design — Travel Duffel 80L](https://support.peakdesign.com/products/travel-duffel?Color=Black&Size=80L)
+72. [Peak Design — Travel Backpack](https://support.peakdesign.com/products/travel-backpack) — fabric shown for the chosen size and colour
+73. [Peak Design — Travel Duffel](https://support.peakdesign.com/products/travel-duffel) — fabric shown for the chosen size and colour
