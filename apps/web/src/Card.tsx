@@ -734,6 +734,7 @@ function DrawingPanel(props: {
     </figure>
   );
   if (!extras.length) return views;
+  // Drawn to fit its own box: the stated size is of the closed bag, so an open or packed view has no scale to share.
   const figures = extras.map((extra) => (
     <figure class={strip ? "unscaled-panel" : undefined}>
       <div class="vw">
