@@ -62,7 +62,7 @@ export const SCALES = {
     grams: 200,
     pounds: 0.5,
     // Whole L/lb values spaced by slope, with smaller angular gaps towards the light end.
-    metric: [95, 80, 70, 60, 50, 45, 40, 35, 30, 25, 20, 15],
+    metric: [110, 95, 80, 70, 60, 50, 45, 40, 35, 30, 25, 20, 15],
     imperial: [4, 5, 6, 7, 8, 9, 10, 12, 14, 17, 21, 28],
   },
   slings: {
@@ -193,6 +193,7 @@ export async function draw(
         "#2e8a70",
         "#1b8378",
       ];
+  if (rates.length > inks.length) inks.unshift(dark ? "#dc6194" : "#872448");
   const slopes = rates.map(slope);
   const unplaced: number[] = [];
   function caption(x: number, y: number, k: number) {

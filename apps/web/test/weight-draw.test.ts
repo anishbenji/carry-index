@@ -86,3 +86,28 @@ it("keeps every guide two slings show when zoomed to them on a chart 500 px wide
   const labels = all(shapes).flatMap(([, , text]) => (typeof text === "string" && text.endsWith("L/lb") ? [text] : []));
   expect(labels).toEqual(["2 L/lb", "3 L/lb", "4 L/lb", "5 L/lb", "7 L/lb", "10 L/lb", "15 L/lb"]);
 });
+
+it("extends the guides past a 103 g/L bag without giving two lines the same colour", async () => {
+  const bags = records([...models, ["dense", "Dense bag", "Dense bag", 0, [[18, 1860, 0, "4.1 lb"]]]]);
+  for (const imperial of [false, true]) {
+    for (const width of [348, 1082]) {
+      const { shapes } = await draw(
+        bags,
+        width,
+        width === 348 ? 1000 : 1120,
+        null,
+        imperial,
+        false,
+        async () => {},
+        [],
+      );
+      const drawn = all(shapes);
+      const labels = drawn.flatMap(([, , text]) =>
+        typeof text === "string" && /(g\/L|L\/lb)$/.test(text) ? [text] : [],
+      );
+      expect(labels[0]).toBe(imperial ? "4 L/lb" : "110 g/L");
+      const colours = drawn.flatMap(([, attrs]) => (attrs.class === "ray" ? [attrs.color] : []));
+      expect(new Set(colours).size).toBe(imperial ? 12 : 13);
+    }
+  }
+});
