@@ -4,8 +4,10 @@ import { chartName } from "../src/chart.ts";
 import { buildFabrics, fabricNames, formatFabric } from "../src/format.ts";
 import { formatPounds } from "../src/scripts/units.ts";
 import { allVersions, versionName } from "../src/view.ts";
-import type { ScaleName, Shape } from "../src/weight/draw.ts";
-import { draw, fabrics, records, SCALES } from "../src/weight/draw.ts";
+import type { Shape } from "../src/weight/draw.ts";
+import { draw, records } from "../src/weight/draw.ts";
+import type { ScaleName } from "./weight-scale.ts";
+import { chartScale, fabrics } from "./weight-scale.ts";
 
 function serialize([tag, attrs, children]: Shape): string {
   const content =
@@ -51,13 +53,14 @@ export async function weightAssets(source: readonly PublicModel[], scale: ScaleN
         return (oneFabric ? [oneFabric] : buildFabrics(b)).map((fabric): WeightChart["models"][number][4][number] => [
           b.capacityLitres,
           b.weightGrams,
-          fabrics.indexOf(formatFabric(fabric)),
+          (fabrics as readonly string[]).indexOf(formatFabric(fabric)),
           formatPounds(b.imperialWeight),
           ...(name === undefined ? ([] as const) : ([name] as const)),
         ]);
       }),
   ]);
   const bags = records(models);
+  const dimensions = chartScale(bags, scale);
   const files = new Map<string, string>();
   function asset(kind: string, ext: string, text: string) {
     const hash = createHash("sha256").update(text).digest();
@@ -75,7 +78,7 @@ export async function weightAssets(source: readonly PublicModel[], scale: ScaleN
       false,
       async () => {},
       undefined,
-      SCALES[scale],
+      dimensions,
     );
     const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" font-family="Arial,sans-serif" font-size="12" font-weight="bold" color="#182739"><rect width="100%" height="100%" fill="#fafbfa"/><style>text{paint-order:stroke;stroke:#fafbfa;stroke-width:3.5px;stroke-linejoin:round}</style>${shapes.map(serialize).join("")}</svg>`;
     return {
@@ -88,7 +91,7 @@ export async function weightAssets(source: readonly PublicModel[], scale: ScaleN
   }
   const phone = await picture(348, short ? 560 : 1000),
     wide = await picture(1082, short ? 560 : 1120);
-  const data: WeightChart = { models, phone: phone.packed, wide: wide.packed };
+  const data: WeightChart = { models, phone: phone.packed, wide: wide.packed, scale: dimensions };
   return {
     files,
     frame: {

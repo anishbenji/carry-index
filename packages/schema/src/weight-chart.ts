@@ -27,7 +27,41 @@ const label = z.tuple([
   z.boolean(),
   z.tuple([z.int(), z.int(), z.int(), z.int()]).nullable(),
 ]);
+const colour = z.string().regex(/^#[0-9a-f]{6}$/);
+const inks = z
+  .array(z.union([colour, z.literal("currentColor")]))
+  .min(1)
+  .max(16);
+const guides = z
+  .strictObject({
+    rates: z.array(z.int().positive()).min(1).max(16),
+    day: inks,
+    night: inks,
+  })
+  .refine(
+    ({ rates, day, night }) => rates.length === day.length && rates.length === night.length,
+    "Each guide needs both colours",
+  );
+const scale = z.strictObject({
+  x0: index,
+  dx: z.int().positive(),
+  low: index,
+  dy: z.int().positive(),
+  advances: z.array(z.int().positive()).length(95),
+  fabrics: z.array(z.enum(["Nylon", "X-Pac", "UHMWPE", "ECOPAK", "Canvas", "Polyester"])).length(6),
+  light: z.array(colour).length(6),
+  night: z.array(colour).length(6),
+  steps: z
+    .array(z.number().min(0.02))
+    .length(11)
+    .refine((values) => values.every((v, i) => v > (values[i - 1] ?? 0))),
+  grams: z.int().min(100),
+  pounds: z.number().min(0.25),
+  metric: guides,
+  imperial: guides,
+});
 export const weightChartSchema = z.strictObject({
+  scale,
   models: z.array(model).min(1),
   phone: z.array(label),
   wide: z.array(label),

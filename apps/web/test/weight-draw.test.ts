@@ -1,7 +1,8 @@
 import type { WeightChart } from "@cj/schema";
 import { expect, it } from "vitest";
+import { chartScale } from "../build/weight-scale.ts";
 import type { Shape } from "../src/weight/draw.ts";
-import { draw, extent, records, SCALES } from "../src/weight/draw.ts";
+import { draw, records } from "../src/weight/draw.ts";
 
 /** Forty bags of 15 to 36 L at 20 to 90 g/L, and one of 70 L. */
 const models: WeightChart["models"] = [
@@ -24,7 +25,17 @@ const all = (shapes: readonly Shape[]): Shape[] =>
 it.each([false, true])("keeps every guide on phones beside a 70 L bag, imperial %s", async (imperial) => {
   const bags = records(models);
   for (let width = 278; width <= 390; width++) {
-    const { unplaced, shapes } = await draw(bags, width, 1000, null, imperial, false, async () => {}, []);
+    const { unplaced, shapes } = await draw(
+      bags,
+      width,
+      1000,
+      null,
+      imperial,
+      false,
+      async () => {},
+      [],
+      chartScale(bags),
+    );
     expect(unplaced, `${width}px`).toEqual([]);
     const labels = all(shapes).flatMap(([, , text]) =>
       typeof text === "string" && /(g\/L|L\/lb)$/.test(text) ? [Number.parseInt(text, 10)] : [],
@@ -40,7 +51,7 @@ it.each([false, true])(
   async (imperial) => {
     const bags = records(models);
     for (let width = 278; width <= 1100; width += 3) {
-      const { shapes } = await draw(bags, width, 1000, null, imperial, false, async () => {}, []);
+      const { shapes } = await draw(bags, width, 1000, null, imperial, false, async () => {}, [], chartScale(bags));
       const drawn = all(shapes);
       const lines = drawn
         .filter(([, { class: name }]) => name === "ray")
@@ -79,10 +90,21 @@ it("keeps every guide two slings show when zoomed to them on a chart 500 px wide
       [[litres, grams, 0, "1 lb"]],
     ]),
   );
-  const { dx, dy, x0, low } = extent(bags, SCALES.slings);
+  const { dx, dy, x0, low } = chartScale(bags, "slings");
   const kx = 0.55 / (9 / dx);
   const view = { kx, ky: 8, x: (9 - x0) / dx - 0.5 / kx, y: 1 - (570 - low) / dy - 1 / 16 };
-  const { shapes } = await draw(bags, 500, 1000, null, true, false, async () => {}, [], SCALES.slings, view);
+  const { shapes } = await draw(
+    bags,
+    500,
+    1000,
+    null,
+    true,
+    false,
+    async () => {},
+    [],
+    chartScale(bags, "slings"),
+    view,
+  );
   const labels = all(shapes).flatMap(([, , text]) => (typeof text === "string" && text.endsWith("L/lb") ? [text] : []));
   expect(labels).toEqual(["2 L/lb", "3 L/lb", "4 L/lb", "5 L/lb", "7 L/lb", "10 L/lb", "15 L/lb"]);
 });
@@ -91,7 +113,17 @@ it.each([false, true])("keeps distinct guides with both a 70 L and a 103 g/L bag
   const bags = records([...models, ["dense", "Dense bag", "Dense bag", 0, [[18, 1860, 0, "4.1 lb"]]]]);
   for (const imperial of [false, true]) {
     for (const width of [278, 348, 1082]) {
-      const { shapes } = await draw(bags, width, width < 500 ? 1000 : 1120, null, imperial, dark, async () => {}, []);
+      const { shapes } = await draw(
+        bags,
+        width,
+        width < 500 ? 1000 : 1120,
+        null,
+        imperial,
+        dark,
+        async () => {},
+        [],
+        chartScale(bags),
+      );
       const drawn = all(shapes);
       const labels = drawn.flatMap(([, , text]) =>
         typeof text === "string" && /(g\/L|L\/lb)$/.test(text) ? [text] : [],

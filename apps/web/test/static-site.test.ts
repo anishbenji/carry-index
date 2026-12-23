@@ -21,6 +21,7 @@ import { SECURITY_TXT_EXPIRES } from "../build/notes.ts";
 import { edgeBytes, usesUnits } from "../build/site.ts";
 import { bootSnippetsOverBudget, staticSite } from "../build/static-site.ts";
 import { weightAssets } from "../build/weight-chart.ts";
+import { chartScale, light, night } from "../build/weight-scale.ts";
 import { bagStylesheet, buildSwitchCss, hasScopedSources, maxBuilds } from "../src/build-switch.ts";
 import { cardHrefs } from "../src/Card.tsx";
 import type { Segment } from "../src/chart.ts";
@@ -55,7 +56,7 @@ import { BOOT_SCRIPT_MAX_BYTES, bootScript, footerBootScript } from "../src/scri
 import { applyUnits } from "../src/scripts/controls-dom.ts";
 import { initListing } from "../src/scripts/listing-dom.ts";
 import type { Shape } from "../src/weight/draw.ts";
-import { draw, light, night, records, SCALES } from "../src/weight/draw.ts";
+import { draw, records } from "../src/weight/draw.ts";
 import { guidesFor } from "./density-guides.ts";
 import { CATALOGUE } from "./fixtures.ts";
 import { readGeometry } from "./geometry-css.ts";
@@ -398,12 +399,13 @@ it.each([
   ["slings", 348],
   ["slings", 1082],
 ] as const)("reviews overlapping %s marks and saved labels at %i drawing pixels", async (list, width) => {
-  const scale = SCALES[list];
   const models = weighed(list);
   const builds = models.flatMap((m) => m.builds);
   const { files, frame } = await weightAssets(models, list);
   const data: WeightChart = JSON.parse(files.get(frame.url.slice(1)) ?? "");
   const bags = records(data.models);
+  const scale = data.scale;
+  expect(scale).toEqual(chartScale(bags, list));
   const height = width === 348 ? 1000 : 1120;
   const result = await draw(bags, width, height, null, false, false, async () => {}, undefined, scale);
   expect(result.packed).toEqual(width === 348 ? data.phone : data.wide);
@@ -473,7 +475,18 @@ it.each(["backpacks", "slings"] as const)("tells the two ends of the closest vie
   for (const imperial of [false, true])
     for (let edge = 0; edge < 16; edge++) {
       const view = { x: edge / 16, y: edge / 16, kx: 16, ky: 16 };
-      const { seen } = await draw(bags, 348, 1000, null, imperial, false, async () => {}, [], SCALES[list], view);
+      const { seen } = await draw(
+        bags,
+        348,
+        1000,
+        null,
+        imperial,
+        false,
+        async () => {},
+        [],
+        chartScale(bags, list),
+        view,
+      );
       const ends = [...seen.matchAll(/([\d.]+) to ([\d.]+) (?:L|g|lb)/g)].map((m) => m.slice(1).map(Number));
       expect(ends, seen).toHaveLength(2);
       for (const [low = 0, high = 0] of ends) expect(low, seen).toBeLessThan(high);
@@ -493,7 +506,9 @@ it.each([
           ["bag", "Bag", "Bag", kind, builds.map(([grams, fabric]) => [10, grams, fabric, "1 lb"])],
           ["other", "Other", "Other", 0, [[20, 900, 4, "2 lb"]]],
         ]);
-        const text = JSON.stringify((await draw(bags, 348, 1000, null, false, dark, async () => {})).shapes);
+        const text = JSON.stringify(
+          (await draw(bags, 348, 1000, null, false, dark, async () => {}, undefined, chartScale(bags))).shapes,
+        );
         const all: Shape[] = [];
         const walk = (shape: Shape) => {
           all.push(shape);

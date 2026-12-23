@@ -1,6 +1,9 @@
 import type { WeightChart } from "@cj/schema";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
+import { chartScale } from "../build/weight-scale.ts";
+import { records } from "../src/weight/draw.ts";
+
 let svg: SVGSVGElement;
 
 beforeEach(async () => {
@@ -10,7 +13,7 @@ beforeEach(async () => {
     ["beside", "Beside bag", "Beside bag", 0, [[28, 1440, 0, "3.2 lb"]]],
     ["far", "Far bag", "Far bag", 0, [[70, 1300, 0, "2.9 lb"]]],
   ];
-  const data: WeightChart = { models, phone: [], wide: [] };
+  const data: WeightChart = { models, phone: [], wide: [], scale: chartScale(records(models)) };
   vi.stubGlobal("fetch", async () => new Response(JSON.stringify(data)));
   vi.stubGlobal("Option", function option(text: string, value: string) {
     return Object.assign(document.createElement("option"), { text, value });

@@ -1,7 +1,7 @@
 import type { WeightChart } from "@cj/schema";
 import { comparison } from "../weight/compare.ts";
-import type { Labels, ScaleName, Shape } from "../weight/draw.ts";
-import { clamp, draw, extent, fabrics, light, measureName, night, records, SCALES } from "../weight/draw.ts";
+import type { Labels, Shape } from "../weight/draw.ts";
+import { clamp, draw, measureName, records } from "../weight/draw.ts";
 import type { BagRecord, ScreenBag } from "../weight/place.ts";
 import type { Bar } from "../weight/zoom.ts";
 import { apart, zoomable } from "../weight/zoom.ts";
@@ -50,7 +50,8 @@ async function load(root: Plot) {
   // The seal validates the schema. Integrity binds the response to those exact bytes.
   const data: WeightChart = JSON.parse(await verifiedText({ url, integrity }, AbortSignal.timeout(12000)));
   const bags = records(data.models),
-    scale = SCALES[(root.dataset.scale ?? "backpacks") as ScaleName];
+    { scale } = data,
+    { fabrics, light, night } = scale;
   const ui = root.querySelector<HTMLElement>(".plot-controls");
   const svg = root.querySelector<SVGSVGElement>("svg.chart");
   const axes = root.querySelector(".touch-axes");
@@ -221,7 +222,7 @@ async function load(root: Plot) {
     // overflowing runs to their reserved width, reading all metrics before writing.
     const overflowing: [SVGTextElement, number][] = [];
     for (const label of svg.querySelectorAll("text")) {
-      const max = label.closest("[data-point]") ? measureName(label.textContent ?? "") : 36;
+      const max = label.closest("[data-point]") ? measureName(label.textContent ?? "", scale.advances) : 36;
       if (label.getComputedTextLength() > max) overflowing.push([label, max]);
     }
     for (const [label, max] of overflowing) {
@@ -238,7 +239,7 @@ async function load(root: Plot) {
     if (timer) said.textContent = result.seen;
     timer = 0;
   };
-  const zoom = zoomable(svg, bar, extent(bags, scale), render);
+  const zoom = zoomable(svg, bar, scale, render);
   const [, , , fit, compare] = bar.children as unknown as Bar;
   ui.inert = bar.inert = false;
   /** The bags "Zoom to these" shows: the compared ones, or what the filters leave, or the chosen one. */

@@ -1,4 +1,5 @@
-import type { extent, View } from "./draw.ts";
+import type { WeightChart } from "@cj/schema";
+import type { View } from "./draw.ts";
 import { clamp } from "./draw.ts";
 import type { BagRecord } from "./place.ts";
 
@@ -29,7 +30,7 @@ export type Bar = readonly [
 export function zoomable(
   svg: SVGSVGElement,
   bar: HTMLElement,
-  { x0, dx, low, dy }: ReturnType<typeof extent>,
+  { x0, dx, low, dy }: WeightChart["scale"],
   draw: (moving: true) => Promise<void>,
 ) {
   const view: View = { x: 0, y: 0, kx: 1, ky: 1 };

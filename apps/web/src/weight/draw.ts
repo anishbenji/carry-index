@@ -1,25 +1,13 @@
 import type { WeightChart } from "@cj/schema";
-import { COMPACT_LINES } from "../compact-lines.ts";
 import { GRAMS_PER_POUND } from "../scripts/units.ts";
 import type { BagRecord, Box, ScreenBag } from "./place.ts";
 import { boxesHit, layoutScreenBags, placeLabels, wrapTwoLines } from "./place.ts";
 
-// Rounded up to tenths of a pixel, measured in Archivo 700 at 12px, starting at space.
-// The external still image can fall back to the device sans-serif.
-const advances = [
-  24, 37, 55, 72, 67, 117, 92, 31, 44, 44, 49, 77, 37, 40, 37, 36, 72, 72, 72, 72, 72, 72, 72, 72, 72, 72, 41, 41, 77,
-  77, 77, 74, 121, 87, 87, 89, 89, 82, 75, 97, 91, 37, 73, 88, 71, 105, 91, 96, 82, 96, 88, 82, 77, 90, 84, 116, 85, 84,
-  79, 42, 36, 42, 77, 63, 28, 70, 73, 69, 73, 71, 39, 73, 73, 32, 32, 69, 32, 107, 73, 74, 73, 73, 46, 67, 42, 73, 66,
-  96, 69, 66, 63, 48, 31, 48, 77,
-];
-export const measureName = (name: string) =>
+export const measureName = (name: string, advances: readonly number[]) =>
   [...name].reduce((w, c) => w + (advances[c.charCodeAt(0) - 32] ?? 120), 0) / 10;
 
 export type Shape = [string, Record<string, string | number>, (Shape[] | string)?];
 export const clamp = (x: number, a: number, b: number) => Math.min(b, Math.max(a, x));
-export const fabrics = ["Nylon", "X-Pac", "UHMWPE", "ECOPAK", "Canvas", "Polyester"];
-export const light = ["#163877", "#b7490b", "#007763", "#932182", "#734f08", "#697414"];
-export const night = ["#73baff", "#ff9758", "#46d6bd", "#c8a1ff", "#ff82ab", "#c2d366"];
 export function records(models: WeightChart["models"]): BagRecord[] {
   return models.map(([slug, fullName, shortName, classIdx, pts], idx) => {
     const builds = pts.map(([litres, grams, fabricIdx, imperial, name]) => ({
@@ -47,35 +35,6 @@ export function records(models: WeightChart["models"]): BagRecord[] {
 }
 export type Labels = WeightChart["phone"];
 
-interface Scale {
-  /** Litres left clear at each side. */
-  pad: number;
-  grams: number;
-  pounds: number;
-  /** The density guides, densest first. */
-  metric: readonly number[];
-  imperial: readonly number[];
-}
-export const SCALES = {
-  backpacks: {
-    pad: 3,
-    grams: 200,
-    pounds: 0.5,
-    // Whole L/lb values spaced by slope, with smaller angular gaps towards the light end.
-    metric: [110, 95, 80, 70, 60, 50, 45, 40, 35, 30, 25, 20, 15],
-    imperial: [4, 5, 6, 7, 8, 9, 10, 12, 14, 17, 21, 28],
-  },
-  slings: {
-    pad: 1,
-    grams: 100,
-    pounds: 0.25,
-    metric: COMPACT_LINES.flatMap(([rate]) => rate ?? []),
-    imperial: COMPACT_LINES.flatMap(([, rate]) => rate ?? []),
-  },
-} satisfies Record<string, Scale>;
-const STEPS = [0.02, 0.05, 0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 50];
-export type ScaleName = keyof typeof SCALES;
-
 /** The part of the chart in view: its left and top edges as shares of the whole, and the zoom each way. */
 export interface View {
   x: number;
@@ -84,18 +43,6 @@ export interface View {
   ky: number;
 }
 const WHOLE: View = { x: 0, y: 0, kx: 1, ky: 1 };
-
-/** The litres and grams the whole chart covers: where each starts, and how far it runs. */
-export function extent(bags: readonly BagRecord[], scale: Scale) {
-  const x0 = Math.max(0, Math.floor(Math.min(...bags.map((b) => b.minL))) - scale.pad),
-    low = Math.max(0, Math.floor(Math.min(...bags.map((b) => b.minG)) / 100) * 100 - 50);
-  return {
-    x0,
-    dx: Math.ceil(Math.max(...bags.map((b) => b.maxL))) + scale.pad - x0,
-    low,
-    dy: Math.ceil(Math.max(...bags.map((b) => b.maxG)) / 100) * 100 + 80 - low,
-  };
-}
 
 const txt = (x: number, y: number, s: string | number, a = "middle"): Shape => [
   "text",
@@ -111,21 +58,20 @@ export async function draw(
   imperial: boolean,
   dark: boolean,
   pause: () => Promise<void>,
-  saved?: Labels,
-  scale: Scale = SCALES.backpacks,
+  saved: Labels | undefined,
+  scale: WeightChart["scale"],
   view = WHOLE,
   /** The only bags to name, by index. */
   named?: ReadonlySet<number>,
   axesOnly = false,
 ) {
   const paper = dark ? "#15202b" : "#fff",
-    palette = dark ? night : light;
+    palette = dark ? scale.night : scale.light;
   const zoomed = view.kx * view.ky > 1;
-  const all = extent(bags, scale),
-    dx = all.dx / view.kx,
-    dy = all.dy / view.ky,
-    x0 = all.x0 + view.x * all.dx,
-    low = all.low + (1 - view.y - 1 / view.ky) * all.dy;
+  const dx = scale.dx / view.kx,
+    dy = scale.dy / view.ky,
+    x0 = scale.x0 + view.x * scale.dx,
+    low = scale.low + (1 - view.y - 1 / view.ky) * scale.dy;
   const L = 43,
     T = 25,
     R = W - 17,
@@ -137,7 +83,7 @@ export async function draw(
   const plot = { left: L, top: T, right: R, bottom: B, width: w, height: h };
   let grid = "";
   const axes: Shape[] = [];
-  const step = (n: number) => STEPS.find((k) => k >= n) ?? 100,
+  const step = (n: number) => scale.steps.find((k) => k >= n) ?? 100,
     sx = step((dx * (w > 500 ? 64 : 37)) / w),
     u = imperial ? GRAMS_PER_POUND : 1,
     sy = view.ky > 1 ? step((dy * 60) / h / u) : imperial ? scale.pounds : scale.grams;
@@ -171,44 +117,10 @@ export async function draw(
   const caps: Box[] = [],
     guides: Shape[] = [],
     ticks: Shape[] = [];
-  const slope = (v: number) => (imperial ? u / v : v),
-    densities = bags.flatMap((b) => b.builds.map((d) => d.grams / d.litres)),
-    listed = imperial ? scale.imperial : scale.metric;
-  // From the guide at or just past the densest mark to the one just past the lightest.
-  const from = listed.findLastIndex((v) => slope(v) >= Math.max(...densities)),
-    to = listed.findIndex((v) => slope(v) < Math.min(...densities));
-  const rates = listed.slice(Math.max(0, from), to < 0 ? undefined : to + 1);
-  const inks = dark
-    ? [
-        "#e66680",
-        "#e76b6e",
-        "#e8705c",
-        "#ec8160",
-        "#ee9466",
-        "#e8a863",
-        "#d9bc63",
-        "#a9c66f",
-        "#86c27f",
-        "#67bc8c",
-        "#52b79a",
-        "#45b0a4",
-      ]
-    : [
-        "#962434",
-        "#a52e2e",
-        "#b23a28",
-        "#bc5030",
-        "#c46c37",
-        "#c1853c",
-        "#a48e3b",
-        "#7c9c4d",
-        "#5c945a",
-        "#3f8f63",
-        "#2e8a70",
-        "#1b8378",
-      ];
-  if (rates.length > inks.length) inks.unshift(dark ? "#dc6194" : "#872448");
-  const slopes = rates.map(slope);
+  const guidesForUnit = imperial ? scale.imperial : scale.metric;
+  const { rates } = guidesForUnit;
+  const inks = dark ? guidesForUnit.night : guidesForUnit.day;
+  const slopes = rates.map((v) => (imperial ? u / v : v));
   const unplaced: number[] = [];
   function caption(x: number, y: number, k: number) {
     // Keep horizontal placements first. Where the fan narrows, turn the caption about the
@@ -268,7 +180,7 @@ export async function draw(
       {
         class: "ray",
         d: `M${X(0)} ${Y(0)}L${x} ${y}`,
-        color: inks[Math.round((index * (inks.length - 1)) / (rates.length - 1))] ?? "currentColor",
+        color: inks[index] ?? "currentColor",
         stroke: "currentColor",
         "stroke-dasharray": "5 5",
         opacity: ".55",
@@ -290,7 +202,7 @@ export async function draw(
         named?.size ? screen.filter((s) => named.has(s.bag.idx)) : screen,
         plot,
         caps,
-        measureName,
+        (name) => measureName(name, scale.advances),
         pause,
         zoomed,
       )
