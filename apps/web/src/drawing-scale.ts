@@ -247,16 +247,17 @@ export interface BagLayout {
 
 /**
  * A bag page's drawing layout. A bag whose front and side fit side by side at `BAG_DRAWING_HEIGHT` keeps two rows at
- * that height, its ¾ as tall as the back's painted body plus the strap clearance, width line and label (28 px) and the
- * room left under the back for what hangs below it (`hangRoom`), or as tall as the bag where no size is given; the ¾ then yields any space the back leaves short (bag.css). A wider bag gets
- * three rows, at the greatest height to 160 at which its front, and its side and back, fit their rows, so no view is
- * narrowed; its ¾ is sized so that `isoPresence` comes to its set's presence, as far as its row allows.
+ * that height, its ¾ as tall as the back's painted body (the front's in a set without a back) plus the strap clearance,
+ * width line and label (28 px) and the room left under the back for what hangs below it (`hangRoom`), or as tall as the
+ * bag where no size is given; the ¾ then yields any space the back leaves short (bag.css). A wider bag gets three rows,
+ * at the greatest height to 160 at which its front, and its side and back, fit their rows, so no view is narrowed; its
+ * ¾ is sized so that `isoPresence` comes to its set's presence, as far as its row allows.
  */
 export function bagLayout(set: DrawingSet | undefined, dims: boolean): BagLayout {
   const width = (drawing: Drawing | undefined, height: number) => (drawing ? viewWidth(drawing, height) : 0);
   let height = BAG_DRAWING_HEIGHT;
   if (!set || (set.side && width(set.front, height) + width(set.side, height) <= PAIR_ROOM)) {
-    const back = set?.back;
+    const back = set?.back ?? set?.front;
     const isoHeight =
       back && dims
         ? Math.round(viewSize(back, height).height * (1 - (back.drop ?? 0))) +

@@ -645,7 +645,7 @@ function DrawingPanel(props: {
     </div>
   );
   // A wide bag's back joins its side, so its second pair is the ¾ alone (D395).
-  const second = (drawing: DrawingSet) => (layout.wide ? drawing.iso : drawing.back && drawing.iso);
+  const second = layout.wide || !props.drawing?.back ? "¾ view" : "Back & ¾ views";
   const extras = props.drawing?.open ?? (props.drawing?.packed ? [{ ...props.drawing.packed, label: "Packed" }] : []);
   const strip = !!props.model.photos?.length;
   const panel = `draw${layout.wide ? " wide-bag" : ""}${props.model.photos?.length ? "" : " solo"}`;
@@ -688,7 +688,7 @@ function DrawingPanel(props: {
               </Show>
               <Show when={layout.wide && drawing().back}>{(back) => backView(drawing(), back())}</Show>
             </div>
-            <Show when={second(drawing())}>
+            <Show when={drawing().iso}>
               <div class="dviews v-bi">
                 <Show when={!layout.wide && drawing().back}>{(back) => backView(drawing(), back())}</Show>
                 <div class="vw">
@@ -711,11 +711,11 @@ function DrawingPanel(props: {
       <figcaption class="fig-cap">
         {/* What the drawing is, in three words; the fabric is in the Fabric tile, once. */}
         <span>{props.drawing ? (dims ? "Sketch · to scale" : "Sketch") : "Drawing to follow"}</span>
-        <Show when={props.drawing && second(props.drawing)}>
-          <label class="pill vsw" title={layout.wide ? "¾ view" : "Back & ¾ views"}>
+        <Show when={props.drawing?.iso}>
+          <label class="pill vsw" title={second}>
             <input type="checkbox" />
             <span class="sr-only">
-              {layout.wide ? "¾ view" : "Back & ¾ views"} of the {props.model.name}
+              {second} of the {props.model.name}
             </span>
             <svg
               width="16"
