@@ -268,6 +268,10 @@ Polyethylene terephthalate: bag polyester, bottle plastic and laminate film [^50
 
 Recycled PET, mostly from bottles. "Recycled" doesn't say how much [^51].
 
+### Deadstock {#g-deadstock}
+
+Cloth left over from other production runs [^73].
+
 ### Solution-dyed {#g-sd}
 
 Yarn coloured as the fibre is made rather than dyed afterwards, used for better UV and colour fastness [^10].
