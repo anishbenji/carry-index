@@ -1,0 +1,113 @@
+model:
+  id: goruck-gym-bag-38l
+  brand: goruck
+  label: Gym Bag 38L
+  family: Gym Bag
+  category: duffel
+  carry_modes: [hand, shoulder]
+  use: [edc, travel]
+  build_class: structured
+  drawings:
+  - file: drawings/goruck-gym-bag-38l/sketch/goruck-gym-bag-38l-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/goruck-gym-bag-38l/sketch/goruck-gym-bag-38l-sketch-side.svg
+    kind: drawing
+    view: side
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/goruck-gym-bag-38l/sketch/goruck-gym-bag-38l-sketch-open.svg
+    kind: drawing
+    view: open
+    label: Main compartment
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews: []
+  pitch:
+    text: A rugged, wide-opening gym holdall built with an uncluttered main cavity for bulky training kit or weekend travel.
+    basis: ours
+    decided: '2026-12-23'
+    source: goruck-gym-bag
+variants:
+- id: gym-bag-38l
+  name: Gym Bag
+  page: goruck-gym-bag
+  link:
+    url: https://www.goruck.com/products/gym-bag
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell: [cordura-1000d-nylon]
+    shell_as_written: '1000D CORDURA'
+  volume_l: 38
+  weight_g: 862
+  dims_cm:
+    h: 30.5
+    w: 61
+    d: 25.4
+  as_written:
+    weight: 'Weight: 1.9 lbs'
+    dims: 'Dimensions: 24"W x 12"H x 10"D'
+    volume: 'Capacity: 38L'
+  opening: Opens wide
+  price:
+    amount: 135
+    currency: USD
+    seller: goruck
+  colourways:
+  - name: Ranger Green
+  - name: Black
+  warranty: Scars Lifetime Guarantee
+  made_in: Vietnam
+  units:
+    weight:
+      metric:
+        g: 862
+        from: converted
+      imperial:
+        lb: 1.9
+        from: maker
+    dims:
+      metric:
+        cm: [30.5, 61, 25.4]
+        from: converted
+      imperial:
+        in: [12, 24, 10]
+        from: maker
+  checks:
+  - date: '2026-12-22'
+    source: goruck-gym-bag
+    basis: page
+    method: Maker product page, US store; regular price
+    fields: [name, volume_l, weight_g, dims_cm, fabric.shell, opening, price, colourways, warranty, made_in]
+  card:
+    opens: null
+    laptop_access: null
+    laptop_fits: null
+    zips:
+    - words: 'YKK zips'
+      basis: page
+      source: goruck-gym-bag
+      read: '2026-12-22'
+      quote: 'YKK zippers with silent, glove-friendly 550 cord zipper pulls'
+    max_load: null
+    hip_belt: null
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets: null
+    hidden_pocket: null
+    luggage_pass_through: null
+features:
+- id: goruck-gym-bag-38l-feature
+  text: The zips have quiet cord pulls you can grip in gloves.
+  scope: design
+  status: approved
+  sources: [goruck-gym-bag]
+  applies_to: [gym-bag-38l]
+claims: []
