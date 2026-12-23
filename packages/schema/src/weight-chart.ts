@@ -49,7 +49,6 @@ const scale = z.strictObject({
   dx: z.int().positive(),
   low: index,
   dy: z.int().positive(),
-  advances: z.array(z.int().positive()).length(95),
   fabrics: z.array(z.enum(["Nylon", "X-Pac", "UHMWPE", "ECOPAK", "Canvas", "Polyester"])).length(6),
   light: z.array(colour).length(6),
   night: z.array(colour).length(6),

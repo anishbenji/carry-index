@@ -3,15 +3,6 @@ import { COMPACT_LINES } from "../src/compact-lines.ts";
 import { GRAMS_PER_POUND } from "../src/scripts/units.ts";
 import type { BagRecord } from "../src/weight/place.ts";
 
-// Rounded up to tenths of a pixel, measured in Archivo 700 at 12px, starting at space.
-// The external still image can fall back to the device sans-serif.
-const advances = [
-  24, 37, 55, 72, 67, 117, 92, 31, 44, 44, 49, 77, 37, 40, 37, 36, 72, 72, 72, 72, 72, 72, 72, 72, 72, 72, 41, 41, 77,
-  77, 77, 74, 121, 87, 87, 89, 89, 82, 75, 97, 91, 37, 73, 88, 71, 105, 91, 96, 82, 96, 88, 82, 77, 90, 84, 116, 85, 84,
-  79, 42, 36, 42, 77, 63, 28, 70, 73, 69, 73, 71, 39, 73, 73, 32, 32, 69, 32, 107, 73, 74, 73, 73, 46, 67, 42, 73, 66,
-  96, 69, 66, 63, 48, 31, 48, 77,
-];
-
 export const fabrics: WeightChart["scale"]["fabrics"] = ["Nylon", "X-Pac", "UHMWPE", "ECOPAK", "Canvas", "Polyester"];
 export const light = ["#163877", "#b7490b", "#007763", "#932182", "#734f08", "#697414"];
 export const night = ["#73baff", "#ff9758", "#46d6bd", "#c8a1ff", "#ff82ab", "#c2d366"];
@@ -116,7 +107,6 @@ export function chartScale(bags: readonly BagRecord[], name: ScaleName = "backpa
   };
   return {
     ...extent(bags, scale),
-    advances,
     fabrics,
     light,
     night,

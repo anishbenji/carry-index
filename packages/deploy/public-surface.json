@@ -596,7 +596,6 @@
   "weightChartSchema.phone[][5][1]: integer",
   "weightChartSchema.phone[][5][2]: integer",
   "weightChartSchema.phone[][5][3]: integer",
-  "weightChartSchema.scale.advances[]: integer",
   "weightChartSchema.scale.dx: integer",
   "weightChartSchema.scale.dy: integer",
   "weightChartSchema.scale.fabrics[]: string",

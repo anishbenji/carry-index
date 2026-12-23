@@ -13,7 +13,6 @@ it("accepts only known fabrics and shapes and integer tenths for saved chart pos
     dx: 6,
     low: 650,
     dy: 230,
-    advances: Array(95).fill(60),
     fabrics: ["Nylon", "X-Pac", "UHMWPE", "ECOPAK", "Canvas", "Polyester"],
     light,
     night: light,

@@ -222,7 +222,7 @@ async function load(root: Plot) {
     // overflowing runs to their reserved width, reading all metrics before writing.
     const overflowing: [SVGTextElement, number][] = [];
     for (const label of svg.querySelectorAll("text")) {
-      const max = label.closest("[data-point],[transform]") ? measureName(label.textContent ?? "", scale.advances) : 36;
+      const max = label.closest("[data-point],[transform]") ? measureName(label.textContent ?? "") : 36;
       if (label.getComputedTextLength() > max) overflowing.push([label, max]);
     }
     for (const [label, max] of overflowing) {
