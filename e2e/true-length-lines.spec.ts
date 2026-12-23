@@ -152,15 +152,16 @@ test(
       // A wide bag's side and back share its first pair, so all three lines show at once (D395).
       const wide = await page.locator("div.card .draw").evaluate((el) => el.classList.contains("wide-bag"));
       const lined = linedViews(slug);
+      // The second pair of a bag without a back is its ¾ alone, which has no lines.
       const states =
-        oneColumn(page) && !wide && lined.includes("back")
+        oneColumn(page) && !wide && recordedViews(slug).includes("iso")
           ? ([
               [false, ["front", "side"]],
-              [true, ["back"]],
+              [true, lined.filter((view) => view === "back")],
             ] as const)
           : ([[null, lined]] as const);
       for (const [back, views] of states) {
-        if (back !== null) await page.getByRole("checkbox", { name: /Back & ¾ views/ }).setChecked(back);
+        if (back !== null) await page.getByRole("checkbox", { name: /¾ view/ }).setChecked(back);
         const found = await page.evaluate(lines, { centres: CENTRES, sizes: SIZES });
         expect(found.map((line) => line.view)).toEqual(views);
         check(found, "bag page", SIZES);

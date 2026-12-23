@@ -278,6 +278,7 @@ for (const { widths, third } of LABEL_WIDTHS.flatMap((widths) => THIRDS.map((thi
         const switched = oneColumn(page) && second > 0;
         const first = switched ? scaled - second : scaled;
         const context = `${slug} ${width}`;
+        await expect(page.locator("div.card .vsw:visible"), context).toHaveCount(switched ? 1 : 0);
         const scales: number[] = [];
         const heights: number[] = [];
         const rulers: number[] = [];
@@ -316,7 +317,26 @@ for (const { widths, third } of LABEL_WIDTHS.flatMap((widths) => THIRDS.map((thi
         expect(scales, context).toHaveLength(scaled);
         const measured = recorded.includes("iso") ? scales.slice(0, -1) : scales;
         expect(Math.max(...measured) / Math.min(...measured) - 1, context).toBeLessThan(0.015);
-        if (!recorded.includes("back")) continue;
+        if (!recorded.includes("back")) {
+          expect(rulers, `${context}: one height line`).toHaveLength(1);
+          if (!recorded.includes("iso")) continue;
+          const iso = await draw.locator(".v-bi").evaluate((pair) => {
+            const image = pair.querySelector("img")?.getBoundingClientRect();
+            const label = pair.querySelector(".vlab")?.getBoundingClientRect();
+            const panel = pair.closest(".draw")?.getBoundingClientRect();
+            if (!image || !label || !panel) throw Error("Missing ¾ view");
+            return { height: image.height, gap: label.top - image.bottom, right: panel.right - image.right };
+          });
+          expect(iso.gap, `${context}: ¾ label clear of its drawing`).toBeGreaterThanOrEqual(0);
+          if (wide) continue;
+          if (width < 900) expect(iso.right, context).toBeGreaterThanOrEqual(8);
+          // As tall as the front with a back row's strap clearance, width line and label under it: 28 px.
+          if (switched) await page.getByRole("checkbox", { name: /^¾ view/ }).setChecked(false);
+          const front = await draw.locator(".v-fs img").first().boundingBox();
+          const target = (front?.height ?? 0) + 28 * (scales[0] ?? 0);
+          expect(Math.abs(iso.height - target), `${context}: ¾ beside the front`).toBeLessThanOrEqual(2);
+          continue;
+        }
         const back = draw.locator(wide ? ".v-fs > .vw:has(.dh) ~ .vw:has(.dh)" : ".v-bi");
         expect(await back.locator(".dim:visible").count(), context).toBe(2);
         expect(rulers.length, context).toBeGreaterThanOrEqual(2);
@@ -481,7 +501,8 @@ test("every live bag captions drawings by view without repeating its name", { ta
     await opening.click();
     await page.getByRole("dialog").waitFor();
     const captions = await page.locator(".viewer figcaption").allTextContents();
-    const expected = approvedViews(slug).length === 3 ? ["Front", "Back", "¾"] : ["Front", "Side", "Back", "¾"];
+    const names: Record<string, string> = { front: "Front", side: "Side", back: "Back", iso: "¾" };
+    const expected = recordedViews(slug).map((view) => names[view] ?? view);
     if (model?.drawings.some((d) => d.view === "packed")) expected.push("Packed");
     for (const drawing of model?.drawings ?? []) {
       if (drawing.view === "open" && drawing.label) expected.push(drawing.label);

@@ -66,6 +66,25 @@ export function exportedListing(): readonly PublicModel[] {
   return cachedListing;
 }
 
+/**
+ * The card ids `/backpacks`, or its page for a fabric `family`, lists in order: by each bag's lightest version there, or
+ * by its heaviest with the heaviest first. Bags of one weight go by their lightest version of any fabric, then by name.
+ */
+export function backpacksByWeight(family?: string, heaviestFirst = false): string[] {
+  const bags = exportedModels()
+    .filter(isBackpack)
+    .map(({ slug, name, builds }) => {
+      const listed = builds.filter((build) => !family || build.shellFabrics.some((fabric) => fabric.family === family));
+      const grams = listed.map((build) => build.weightGrams);
+      const lightest = Math.min(...builds.map((build) => build.weightGrams));
+      return { id: `bag-${slug}`, name, lightest, low: Math.min(...grams), high: Math.max(...grams) };
+    })
+    .filter(({ low }) => Number.isFinite(low))
+    .sort((a, b) => a.low - b.low || a.lightest - b.lightest || (a.name < b.name ? -1 : 1));
+  if (heaviestFirst) bags.sort((a, b) => b.high - a.high);
+  return bags.map(({ id }) => id);
+}
+
 /** The file paths of a bag's approved front, side, back and ¾ drawings: the views every listing card shows. */
 export function approvedViews(slug: string): string[] {
   const model = exportedModels().find((each) => each.slug === slug);
