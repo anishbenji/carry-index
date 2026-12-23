@@ -786,11 +786,13 @@ still matches. A mistyped address that ends in one of those extensions gets the 
 A bag page has no drawing, or its drawings are narrow or wide, upright or at an angle, with photos or without. Each of
 those has a sheet for one version, for several, and for several whose references switch too. That is
 `3 × (1 + 2 × 2 × 2)`, 27 kinds of bag sheet, however many bags there are. The number of versions, the crops and
-the panes add none: their rules are written for the largest count and match nothing on a page that has fewer.
+the panes add none: their rules are written for the largest count and change nothing on a page that has fewer.
 
 On 24 Dec 2026 the `/*` line is 1,165 characters (14 stylesheets, 3 scripts), so 15 more hashes fit. The `/bags/*` line
 is 787 (7 bag stylesheets, the 404 page's, 2 scripts), so 22 more fit; all 27 kinds would bring it to 1,867. A test site
-of 500 backpacks gives the same two lines. `bun run size` prints each line's length and hash counts.
+of 500 backpacks gives the same two lines. `bun run size` prints each line's length and hash counts, and fails when one reaches 1,800
+characters, so a pull request hears before a release is refused: 11 more hashes fit on the `/*` line before that, and
+18 on the `/bags/*` line.
 `build/site.ts` fails the build if any page has an inline style or script whose hash is not in that set, if the set
 holds a hash no page uses, or if a page on a smaller sheet (shared, then bag) has every class, attribute and id of a
 selector in a rule only a larger sheet has (it would lose that rule; the check found `.table-wrap`'s overflow rule,

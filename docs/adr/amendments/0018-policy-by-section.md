@@ -8,7 +8,7 @@
 ## Context
 
 Every page and file is sent one Content-Security-Policy that names each distinct inline stylesheet and script on the
-site. On 23 Dec 2026 that line is 1,919 characters, 13 of its 27 stylesheets being bag pages'. Cloudflare allows 2,000
+site. On 23 Dec 2026 that line is 1,921 characters, 13 of its 27 stylesheets being bag pages'. Cloudflare allows 2,000
 in a line and each stylesheet costs 54, so the second new kind of bag page would stop the deploy.
 
 The line also changes whenever any stylesheet does, for files that have none. After two deploys, a Cloudflare location
@@ -17,7 +17,7 @@ briefly served an unchanged file with a policy other than the new release's, and
 ## Options
 
 1. **Fewer distinct stylesheets only.** Bag pages need fewer kinds than they have, and this branch removes the ones that
-   differ only in rules that match nothing. It is not enough alone: every kind the templates can make, with the other
+   differ only in rules that change nothing. It is not enough alone: every kind the templates can make, with the other
    pages' stylesheets, still passes 2,000 characters.
 2. **A policy for each page.** Each page would allow only its own, but Cloudflare allows 100 rules and there are more
    pages than that.
@@ -41,8 +41,10 @@ briefly served an unchanged file with a policy other than the new release's, and
 - Files keep one policy from release to release.
 - A mistyped address that ends in a file extension, such as `/drawings/none.svg`, gets the 404 page without its styles
   or script. Its text and links still work.
-- Room, measured on 24 Dec 2026: the `/*` line falls from 1,919 characters to 1,165, so 15 more stylesheets or scripts
+- Room, measured on 24 Dec 2026: the `/*` line falls from 1,921 characters to 1,165, so 15 more stylesheets or scripts
   fit, and the `/bags/*` line is 787, so 22 more fit. All 27 kinds of bag stylesheet the templates can make would bring
   it to 1,867. A test site of 500 backpacks gives the same two lines. The file has 15 rules of the 100 allowed.
+- `bun run size` fails a pull request when a built line reaches 1,800 characters, after 11 more hashes on `/*` or 18 on
+  `/bags/*`, so all 27 kinds would trip that early warning while still within Cloudflare's 2,000.
 - The largest bag page is unchanged at 15,332 bytes, and the second largest grows by 146 to 15,225; the limit stays
   16,000.
