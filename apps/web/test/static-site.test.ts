@@ -1187,7 +1187,11 @@ describe("staticSite", () => {
     ]) {
       const doc = parse(`fabrics/${id}.html`);
       const name = pages[id];
-      const listsBags = id === "graflyte" || id === "ultra" || name !== undefined;
+      const listsBags =
+        id === "graflyte" ||
+        id === "ultra" ||
+        (id === "dcf" && inFabric(/\bDyneema Composite Fabric\b/i).length > 0) ||
+        name !== undefined;
       expect(doc.querySelector("h2#fabric-bags") !== null, id).toBe(listsBags);
       expect(doc.querySelector('nav.toc a[href="#fabric-bags"]') !== null, id).toBe(listsBags);
       const said = [...doc.querySelectorAll("h2#fabric-bags + p")].filter(
