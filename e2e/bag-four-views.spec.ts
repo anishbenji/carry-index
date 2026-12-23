@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
-import { BODY_CENTRES, DRAWINGS } from "../apps/web/src/drawings.ts";
-import { exportedDrawingSets, exportedModels } from "./drawing-catalogue.ts";
+import { DRAWINGS } from "../apps/web/src/drawings.ts";
+import { exportedDrawingSets, exportedModels, recordedViews } from "./drawing-catalogue.ts";
 import { gotoReady } from "./ready.ts";
 
 test("every desktop bag page stacks its declared drawings with no switch, and the panel ends at its bar", {
@@ -10,7 +10,7 @@ test("every desktop bag page stacks its declared drawings with no switch, and th
   const sets = exportedDrawingSets();
   for (const width of [900, 1280]) {
     await page.setViewportSize({ width, height: 900 });
-    for (const [slug, code] of Object.entries(DRAWINGS)) {
+    for (const slug of Object.keys(DRAWINGS)) {
       const where = `${slug} at ${width} px`;
       await gotoReady(page, `/bags/${slug}`);
       const draw = page.locator("div.card .draw");
@@ -19,7 +19,7 @@ test("every desktop bag page stacks its declared drawings with no switch, and th
         exportedModels()
           .find((m) => m.slug === slug)
           ?.drawings.filter((d) => d.view === "open" || d.view === "packed") ?? [];
-      const count = BODY_CENTRES[code]?.side === null ? 3 : 4;
+      const count = recordedViews(slug).length;
       await expect(drawings, where).toHaveCount(count + extras.length);
       for (const [i, extra] of extras.entries()) {
         const image = drawings.nth(count + i);

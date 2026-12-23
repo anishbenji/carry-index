@@ -735,6 +735,10 @@ main > section {
     .table-scroll .sticky {
       width: 6.4rem;
     }
+    /* The column holds a word of ten letters whole; a longer one is set smaller to fit. */
+    .sticky .long-word {
+      font-size: 0.85em;
+    }
     /* A figure's note goes in plain letters: spaced capitals are wider than the column. */
     .table-scroll .cv,
     .table-scroll .unv {

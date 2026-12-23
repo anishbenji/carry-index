@@ -12,6 +12,7 @@ import type { DrawingSet } from "../apps/web/src/drawings.ts";
 import { FABRIC_PAGES } from "../apps/web/src/routes.ts";
 import { CATALOGUE } from "../apps/web/test/fixtures.ts";
 import { inlineTableSheet } from "./comparison-fixture.ts";
+import { recordedViews } from "./drawing-catalogue.ts";
 import { cardPages, gotoReady } from "./ready.ts";
 
 const REPO = fileURLToPath(new URL("../", import.meta.url));
@@ -450,7 +451,10 @@ for (const path of ["/backpacks", "/backpacks/uhmwpe"]) {
       for (const card of all) {
         await card.evaluate((el) => el.scrollIntoView({ block: "start", behavior: "instant" }));
         const strip = card.locator(".drawing-strip");
-        if (scrolls) await expect(strip).toHaveAttribute("tabindex", "0");
+        // Three views or more always pass a phone's width; two can fit.
+        const pair = recordedViews((await card.getAttribute("data-model")) ?? "").length === 2;
+        if (scrolls && !(pair && (await strip.evaluate((el) => el.scrollWidth <= el.clientWidth))))
+          await expect(strip).toHaveAttribute("tabindex", "0");
         else await expect(strip).not.toHaveAttribute("tabindex");
       }
     };
