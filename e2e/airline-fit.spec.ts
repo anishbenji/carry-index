@@ -258,8 +258,13 @@ test("airline counts follow the selected version and the version left by a fabri
   const fit = card.locator(".af");
   await fit.scrollIntoViewIfNeeded();
   await expect(fit).toContainText("Carry-on weight");
-  const ultra = card.locator('[data-version="city-pack-2-ultra"] input');
-  const cordura = card.locator('.bsw [data-version="city-pack-2"]');
+  // Each version's switch, by the number of the pane that links to it.
+  const switchTo = async (version: string) => {
+    const pane = card.locator(".bp", { has: page.locator(`> .more a[href$="#v-${version}"]`) });
+    return card.locator(".bsw label", { has: page.locator(`input[value="${await pane.getAttribute("data-bp")}"]`) });
+  };
+  const ultra = (await switchTo("city-pack-2-ultra")).locator("input");
+  const cordura = await switchTo("city-pack-2");
   await expect(ultra).toBeChecked();
   const original = (await fit.textContent()) ?? "";
   await cordura.click();

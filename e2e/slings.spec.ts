@@ -4,6 +4,7 @@ import { expect, test } from "@playwright/test";
 import { drawingMinHeight } from "../apps/web/src/drawing-scale.ts";
 import { CARDS_IN_HTML } from "../apps/web/src/routes.ts";
 import { modelsByLightest } from "../apps/web/src/view.ts";
+import { cardFigures } from "./card-figures.ts";
 import { exportedModels } from "./drawing-catalogue.ts";
 import { cardPages, comparisonOf, watch } from "./ready.ts";
 
@@ -53,10 +54,8 @@ test("Type applies the whole shared selection, including on reload and Back", as
   const cards = page.locator(cardsVisible);
   await expectModels(cards, sacoches);
   for (const model of sacoches) {
-    await expect(page.locator(`${cardsVisible}[data-model="${model.slug}"]`)).toHaveAttribute(
-      "data-weight-g",
-      String(Math.min(...weights(model))),
-    );
+    const [figures] = await cardFigures(page.locator(`${cardsVisible}[data-model="${model.slug}"]`));
+    expect(figures?.grams.toSorted((a, b) => a - b)).toEqual(weights(model).toSorted((a, b) => a - b));
   }
   await expect(page.locator("[data-count]")).toContainText(`${sacoches.length} of ${bags.length} bags`);
   await page.locator("#vplot").scrollIntoViewIfNeeded();
@@ -115,18 +114,18 @@ test("sort alone waits for Apply and the two six-litre labels stay separate", as
   expect(Math.min(...allWeights)).toBeLessThan(Math.max(...allWeights));
   // A numbered list applies a shared sort at once, because each of its pages has an address.
   if (!numbered) {
-    await expect(first).toHaveAttribute("data-weight-g", String(Math.min(...allWeights)));
+    expect(Math.min(...((await cardFigures(first))[0]?.grams ?? []))).toBe(Math.min(...allWeights));
     await page.getByRole("button", { name: "Apply shared filters and sort" }).click();
   }
-  // Descending order uses the heavy end of the range, while data-weight-g always holds the light end.
+  // Descending order uses the heavy end of the range.
   await expect
-    .poll(() => first.evaluate((el) => el.getAttribute("data-weight-max") ?? el.getAttribute("data-weight-g")))
-    .toBe(String(Math.max(...allWeights)));
+    .poll(async () => Math.max(...((await cardFigures(first))[0]?.grams ?? [])))
+    .toBe(Math.max(...allWeights));
   const firstSlug = await first.getAttribute("data-model");
   const heaviest = bags.find((m) => m.slug === firstSlug);
   if (!heaviest) throw new Error(`Unknown first bag: ${firstSlug}`);
   expect(Math.max(...weights(heaviest))).toBe(Math.max(...allWeights));
-  await expect(first).toHaveAttribute("data-weight-g", String(Math.min(...weights(heaviest))));
+  expect(Math.min(...((await cardFigures(first))[0]?.grams ?? []))).toBe(Math.min(...weights(heaviest)));
   await page.emulateMedia({ forcedColors: "active" });
   await page.locator("#vplot").scrollIntoViewIfNeeded();
   const names = ["aer-day-sling-4-max", "rework-toshi-sling-6l-v2"].map((slug) =>

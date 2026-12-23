@@ -4,6 +4,7 @@ import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import { compressed } from "../../packages/checks/src/route-budgets.ts";
+import { cardFigures } from "../card-figures.ts";
 import type { LargeSite } from "../large-list-site.ts";
 import { buildLargeSite } from "../large-list-site.ts";
 
@@ -16,12 +17,7 @@ const ids = (page: Page) => page.locator(cards).evaluateAll((all) => all.map((el
 const ready = (page: Page) => expect(page.locator("[data-facets][data-ready]")).toBeVisible();
 const sorted = (all: Iterable<string>) => [...all].sort((a, b) => a.localeCompare(b));
 /** The heavy end of each shown card, which "heaviest first" orders by. */
-const heaviest = (page: Page) =>
-  page
-    .locator(cards)
-    .evaluateAll((all) =>
-      all.map((el) => Number(el.getAttribute("data-weight-max") ?? el.getAttribute("data-weight-g"))),
-    );
+const heaviest = async (page: Page) => (await cardFigures(page.locator(cards))).map(({ grams }) => Math.max(...grams));
 
 const sites = new Map<number, LargeSite>();
 const site = (count: 23 | 40): LargeSite => {

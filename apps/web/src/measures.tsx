@@ -11,9 +11,12 @@ import { formatGramsPerLitre } from "./view.ts";
  * the metric figure at build time. Volume stays in litres in both systems (rule 5), so it needs no alternate text.
  */
 
-/** A weight in grams; `imperial` is its imperial text when the maker's own figure gives it. */
-export const Weight = (props: { g: number; imperial?: string | undefined }) => (
-  <span data-g="1" data-i={props.imperial ?? formatImperial("g", props.g)}>
+/**
+ * A weight in grams; `imperial` is its imperial text when the maker's own figure gives it. `data-g` marks a weight the
+ * scripts look for; a `repeat` of one, in the lines that compare versions, goes without.
+ */
+export const Weight = (props: { g: number; imperial?: string | undefined; repeat?: boolean }) => (
+  <span data-g={props.repeat ? undefined : "1"} data-i={props.imperial ?? formatImperial("g", props.g)}>
     {formatGrams(props.g)}
   </span>
 );

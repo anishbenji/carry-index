@@ -26,6 +26,7 @@ import {
   cardKeys,
   externalHref,
   fabricNotePath,
+  figuresText,
   formatCm,
   formatDate,
   formatLaptop,
@@ -36,7 +37,6 @@ import {
   makerLine,
   priceSourceLinkName,
   productLinkName,
-  sortPrice,
   sourceCreditName,
   sourceLinkName,
   sourcePageNumbers,
@@ -54,7 +54,6 @@ import {
   formatPounds,
   formatWeightDifference,
 } from "./scripts/units.ts";
-import type { Figures } from "./scripts/version-selection.ts";
 import type { BagRank, Range } from "./view.ts";
 import { allVersions, modelSummary, statusText, valuesOf, versionName } from "./view.ts";
 
@@ -1085,7 +1084,8 @@ function Glance(props: { build: PublicBuild; rank?: BagRank | undefined }) {
     <div class="ataglance">
       <h4>At a glance</h4>
       <p class="gl-line">
-        <Litres l={b.capacityLitres} /> · <Weight g={b.weightGrams} imperial={formatCardWeight(b.imperialWeight)} />
+        <Litres l={b.capacityLitres} /> ·{" "}
+        <Weight repeat g={b.weightGrams} imperial={formatCardWeight(b.imperialWeight)} />
         <Unverified when={b.weightSource === null} /> · <PerLitre v={b.gramsPerLitre} />
         <Show when={b.listPrice}>
           {(price) => (
@@ -1133,7 +1133,7 @@ function Glance(props: { build: PublicBuild; rank?: BagRank | undefined }) {
                     {/* The verdict comes from the grams (rule 3), so it reads the same in both unit systems. */}
                     {aboutM ? "About the same weight as" : "Same weight as"} {name} (
                     {/* The maker's ounces beside our pounds, as on the card. */}
-                    <Weight g={other.weightGrams} imperial={formatCardWeight(other.imperialWeight)} />
+                    <Weight repeat g={other.weightGrams} imperial={formatCardWeight(other.imperialWeight)} />
                     <ByUnits metric={noteM} imperial={noteI} />
                     {/* The same grams with different pounds, or different printed ounces: the deciding figure, as on a
                         joint rank. */}
@@ -1146,13 +1146,14 @@ function Glance(props: { build: PublicBuild; rank?: BagRank | undefined }) {
                   <>
                     <ByUnits metric={aboutM ? "About " : ""} imperial={aboutI ? "About " : ""} />
                     <Weight
+                      repeat
                       g={Math.abs(other.differenceGrams)}
                       imperial={formatWeightDifference(b.imperialWeight, other.imperialWeight, other.differenceGrams)}
                     />{" "}
                     {other.differenceGrams < 0 ? "lighter" : "heavier"} than {name} (
                     {/* The maker's ounces beside our pounds, as on the card, so the difference adds up on screen. */}
-                    <Weight g={b.weightGrams} imperial={formatCardWeight(b.imperialWeight)} /> against{" "}
-                    <Weight g={other.weightGrams} imperial={formatCardWeight(other.imperialWeight)} />
+                    <Weight repeat g={b.weightGrams} imperial={formatCardWeight(b.imperialWeight)} /> against{" "}
+                    <Weight repeat g={other.weightGrams} imperial={formatCardWeight(other.imperialWeight)} />
                     <ByUnits metric={noteM} imperial={noteI} />)
                   </>
                 )}
@@ -1168,41 +1169,28 @@ function Glance(props: { build: PublicBuild; rank?: BagRank | undefined }) {
 /** The card's data attributes carry the sort keys its listing script reads (filtered lists use `data-t` instead of fabric/class/collab). */
 function cardAttributes(model: PublicModel, mixed = false, filtered?: boolean) {
   const keys = cardKeys(model, mixed);
+  const figures =
+    filtered && model.builds.length > 1
+      ? figuresText(model, (b) => fabricGrade(b) || formatFabric(b.fabric), mixed)
+      : undefined;
   return {
     "data-model": model.slug,
-    "data-figures":
-      filtered && model.builds.length > 1
-        ? JSON.stringify(
-            modelSummary(model).versions.map(
-              (b): Figures => [
-                b.slug,
-                b.weightGrams,
-                b.capacityLitres,
-                sortPrice(b.listPrice, mixed) ?? "",
-                b.gramsPerLitre,
-                fabricGrade(b) || formatFabric(b.fabric),
-              ],
-            ),
-          )
-        : undefined,
-    "data-weight-g": keys.weight[0],
-    "data-weight-max": keys.weight[0] === keys.weight[1] ? undefined : keys.weight[1],
-    "data-capacity-l":
-      filtered && model.builds.length === 1 && typeof model.builds[0]?.capacityLitres === "number"
-        ? undefined
-        : keys.capacity[0],
-    "data-capacity-max": keys.capacity[0] === keys.capacity[1] ? undefined : keys.capacity[1],
-    "data-maker": filtered ? undefined : keys.maker,
-    ...(filtered
-      ? { "data-fabric-sort": keys.fabricSort }
+    "data-figures": figures,
+    // With several versions the script works each of these out from the figures (`bagValue`).
+    ...(figures
+      ? {}
       : {
-          "data-collab": keys.collab,
-          "data-fabric": keys.fabric,
+          "data-weight-g": keys.weight[0],
+          "data-capacity-l":
+            filtered && model.builds.length === 1 && typeof model.builds[0]?.capacityLitres === "number"
+              ? undefined
+              : keys.capacity[0],
           "data-fabric-sort": keys.fabricSort,
-          "data-class": keys.buildClass,
+          "data-price": keys.price?.[0],
+          "data-gpl": keys.gramsPerLitre[0],
         }),
-    "data-price": keys.price?.[0],
-    "data-gpl": keys.gramsPerLitre[0],
+    "data-maker": filtered ? undefined : keys.maker,
+    ...(filtered ? {} : { "data-collab": keys.collab, "data-fabric": keys.fabric, "data-class": keys.buildClass }),
   };
 }
 
@@ -1233,7 +1221,6 @@ export function Card(props: CardProps & { pxPerMm: number; mixed?: boolean }) {
           : undefined
       }
       data-vol={props.filtered ? tokens?.vol : undefined}
-      data-version={props.filtered ? only?.slug : undefined}
     >
       <CardContents {...props} />
     </li>
@@ -1513,7 +1500,7 @@ function CardContents(props: CardProps & { pxPerMm?: number }) {
             {(build, i) => {
               const data = props.filtered ? versionTokens(build) : undefined;
               return (
-                <label class="pill" data-t={data?.t} data-vol={data?.vol} data-version={data ? build.slug : undefined}>
+                <label class="pill" data-t={data?.t} data-vol={data?.vol}>
                   <input
                     type="radio"
                     name={`b-${model.slug}`}

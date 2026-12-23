@@ -60,6 +60,7 @@ import { guidesFor } from "./density-guides.ts";
 import { CATALOGUE } from "./fixtures.ts";
 import { readGeometry } from "./geometry-css.ts";
 import { nounUses, wordingReport } from "./noun-uses.ts";
+import { paneOf } from "./switch-to.ts";
 
 // Placing every name on a full chart is slow work, and these tests check where names land, not how fast. On a busy
 // machine the usual 5 s limit fails them for no fault in the chart.
@@ -199,8 +200,9 @@ function realCatalogue(): PublicCatalogue {
 function shownFor(card: Element, version: string, selector: string) {
   const all = [...card.querySelectorAll(selector)];
   if (!card.querySelector(".bsw")) return all;
-  const pane = card.querySelector(`.bsw label[data-version="${version}"] input`)?.getAttribute("value");
-  if (!pane) throw new Error(`${card.id} has no switch for ${version}`);
+  const pane = paneOf(card, version);
+  if (!pane || !card.querySelector(`.bsw input[value="${pane}"]`))
+    throw new Error(`${card.id} has no switch for ${version}`);
   const shown = (el: Element | null): boolean =>
     !el || (el.getAttribute("data-bp")?.split(" ").includes(pane) !== false && shown(el.parentElement));
   return all.filter(shown);

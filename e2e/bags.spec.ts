@@ -472,3 +472,27 @@ test("the directory loads home-controls (not bag-controls) while theme, units an
   await expect(page.locator(".facets")).toBeVisible();
   expect(problems).toEqual([]);
 });
+
+test("sorting draws every bag's figures again as they were built", async ({ browser, page }) => {
+  const figures = (list: Page) =>
+    list
+      .locator(".dir [data-model]")
+      .evaluateAll((bags) =>
+        Object.fromEntries(
+          bags.map((bag) => [
+            bag.id,
+            [".litres", ".u-m", ".u-i"].map((selector) => bag.querySelector(selector)?.textContent),
+          ]),
+        ),
+      );
+  // Without scripts, so the figures are the built ones.
+  const plain = await browser.newPage({ javaScriptEnabled: false });
+  await plain.goto("/bags");
+  const built = await figures(plain);
+  await plain.close();
+  await gotoReady(page, "/bags?sort=weight-asc");
+  const [first] = await rows(page).evaluateAll((bags) => bags.map(({ id }) => id));
+  await apply(page).click();
+  await expect(rows(page).first()).not.toHaveId(first ?? "");
+  expect(await figures(page)).toEqual(built);
+});
