@@ -86,6 +86,8 @@ export const DRAWINGS: Readonly<Record<string, string>> = {
   "db-weigh-lighter-sling-10l": "db-weigh-lighter-sling-10l",
   "dsptch-unit-sling-bag": "dsptch-unit-sling-bag",
   "dsptch-unit-shoulder-bag": "dsptch-unit-shoulder-bag",
+  "cotopaxi-allpa-28l-travel-pack": "cotopaxi-allpa-28l-travel-pack",
+  "cotopaxi-allpa-35l-travel-pack": "cotopaxi-allpa-35l-travel-pack",
   "goruck-bullet-ruck-classic-15l": "goruck-bullet-ruck-classic-15l",
   "goruck-bullet-ruck-double-compartment-18l": "goruck-bullet-ruck-double-compartment-18l",
   "goruck-bullet-ruck-laptop-16l": "goruck-bullet-ruck-laptop-16l",
@@ -96,6 +98,13 @@ export const DRAWINGS: Readonly<Record<string, string>> = {
   "goruck-gr2-34l": "goruck-gr2-34l",
   "goruck-gr2-40l": "goruck-gr2-40l",
   "goruck-gym-bag-38l": "goruck-gym-bag-38l",
+  "peak-design-travel-backpack-20l": "peak-design-travel-backpack-20l",
+  "peak-design-travel-backpack-30l": "peak-design-travel-backpack-30l",
+  "peak-design-travel-backpack-45l": "peak-design-travel-backpack-45l",
+  "peak-design-travel-duffel-35l": "peak-design-travel-duffel-35l",
+  "peak-design-travel-duffel-50l": "peak-design-travel-duffel-50l",
+  "peak-design-travel-duffel-65l": "peak-design-travel-duffel-65l",
+  "peak-design-travel-duffel-80l": "peak-design-travel-duffel-80l",
 };
 
 /** Required unless BODY_CENTRES explicitly declares side: null. */
@@ -503,6 +512,7 @@ export const BODY_BOXES: Readonly<Record<string, BodyBoxes>> = {
   "niid-neo-n2": {
     front: [135, 2368, [0, 0, 4239, 2500]],
     back: [128.5, 2359, [0, 0, 4164, 2500]],
+    side: [135, 2368.5, [0, 0, 2088, 2500]],
   },
   "alpaka-flight-satchel": {
     front: [170, 2429.5, [0, 0, 3680, 2500]],
@@ -561,6 +571,16 @@ export const BODY_BOXES: Readonly<Record<string, BodyBoxes>> = {
     front: [652.5, 2454.5, [0, 0, 2906, 2500]],
     back: [1131.5, 2468, [0, 0, 1994, 2500]],
   },
+  "cotopaxi-allpa-28l-travel-pack": {
+    front: [228.5, 2177.5, [0, 104, 1388, 2292]],
+    back: [80, 2043.5, [0, 104, 1601, 2292]],
+    side: [145, 2097.5, [0, 104, 1980, 2292]],
+  },
+  "cotopaxi-allpa-35l-travel-pack": {
+    front: [169.5, 2120.5, [0, 108, 1464, 2284]],
+    back: [42, 1987.5, [0, 108, 1623, 2284]],
+    side: [169.5, 2115, [0, 108, 1677, 2284]],
+  },
   "goruck-bullet-ruck-classic-15l": {
     front: [76, 2470, [0, 0, 1689, 2500]],
     side: [96, 2476, [0, 0, 1307, 2500]],
@@ -600,6 +620,39 @@ export const BODY_BOXES: Readonly<Record<string, BodyBoxes>> = {
   "goruck-gym-bag-38l": {
     front: [308, 2368, [0, 0, 4680, 2500]],
     side: [68, 2442, [0, 0, 2542, 2500]],
+  },
+  "peak-design-travel-backpack-20l": {
+    front: [186, 2410, [0, 0, 1823, 2500]],
+    back: [192, 2417, [0, 0, 1839, 2500]],
+    side: [174, 2394, [0, 0, 1500, 2500]],
+  },
+  "peak-design-travel-backpack-30l": {
+    front: [138, 2362, [0, 0, 1637, 2500]],
+    back: [138, 2362, [0, 0, 1678, 2500]],
+    side: [135, 2365, [0, 0, 1769, 2500]],
+  },
+  "peak-design-travel-backpack-45l": {
+    front: [131, 2357, [0, 0, 1621, 2500]],
+    back: [156, 2384, [0, 0, 1647, 2500]],
+    side: [159, 2381, [0, 0, 1233, 2500]],
+  },
+  "peak-design-travel-duffel-35l": {
+    front: [728, 2351, [0, 0, 3670, 2500]],
+    back: [461, 2089, [0, 0, 3340, 2500]],
+    side: [512, 2130, [0, 0, 2277, 2500]],
+  },
+  "peak-design-travel-duffel-50l": {
+    front: [911, 2397, [-162, 0, 3594, 2500]],
+    side: [864, 2353, [0, 0, 1831, 2500]],
+  },
+  "peak-design-travel-duffel-65l": {
+    front: [781, 2367, [0, 0, 3482, 2500]],
+    back: [495, 2089, [0, 0, 3291, 2500]],
+    side: [471, 2068, [0, 0, 1996, 2500]],
+  },
+  "peak-design-travel-duffel-80l": {
+    front: [875, 2395, [0, 0, 3324, 2500]],
+    side: [872, 2385, [0, 0, 1756, 2500]],
   },
 };
 
@@ -683,7 +736,7 @@ export const BODY_CENTRES: Readonly<
   "alpaka-flight-tote-l": { front: [879, 1758], side: null, back: [888, 1777] },
   "alpaka-flight-tote-m": { front: [878, 1755], side: null, back: [852.5, 1706] },
   "niid-neo-n1l": { front: [2548, 5021], side: null, back: [2398, 4928] },
-  "niid-neo-n2": { front: [2126.5, 4239], side: null, back: [2067, 4164] },
+  "niid-neo-n2": { front: [2126.5, 4239], side: [1044, 2088], back: [2067, 4164] },
   "alpaka-flight-satchel": { front: [1840, 3680], side: null, back: [2082.5, 4054] },
   "alpaka-flight-sling-pro-2-5l": { front: [1998.5, 3877], side: null, back: [1872, 3938] },
   "aer-day-sling-4": { front: [1890.5, 3861], side: [1422, 2101], back: [2647.5, 5410] },
@@ -697,6 +750,8 @@ export const BODY_CENTRES: Readonly<
   "db-weigh-lighter-sling-10l": { front: [2017.5, 3851], side: [822, 1736], back: [2062.5, 4199] },
   "dsptch-unit-sling-bag": { front: [1021, 2009], side: null, back: [1097, 2230] },
   "dsptch-unit-shoulder-bag": { front: [1479.5, 2906], side: null, back: [982.5, 1994] },
+  "cotopaxi-allpa-28l-travel-pack": { front: [733, 1388], side: [545.5, 1980], back: [812, 1601] },
+  "cotopaxi-allpa-35l-travel-pack": { front: [759.5, 1464], side: [626.5, 1677], back: [800.5, 1623] },
   "goruck-bullet-ruck-classic-15l": { front: [754, 1689], side: [773, 1307] },
   "goruck-bullet-ruck-double-compartment-18l": { front: [782, 1656], side: [988, 1631] },
   "goruck-bullet-ruck-laptop-16l": { front: [784, 1649], side: [892, 1417] },
@@ -707,6 +762,13 @@ export const BODY_CENTRES: Readonly<
   "goruck-gr2-34l": { front: [824, 1656], side: [984, 1709] },
   "goruck-gr2-40l": { front: [773, 1548], side: [796, 1469] },
   "goruck-gym-bag-38l": { front: [2350, 4680], side: [1277, 2542] },
+  "peak-design-travel-backpack-20l": { front: [979, 1823], side: [504.5, 1500], back: [860.5, 1839] },
+  "peak-design-travel-backpack-30l": { front: [818.5, 1637], side: [1117, 1769], back: [858.5, 1678] },
+  "peak-design-travel-backpack-45l": { front: [807.5, 1621], side: [627.5, 1233], back: [853, 1647] },
+  "peak-design-travel-duffel-35l": { front: [1797, 3670], side: [1165.5, 2277], back: [1668.5, 3340] },
+  "peak-design-travel-duffel-50l": { front: [1817.5, 3594], side: [905.5, 1831] },
+  "peak-design-travel-duffel-65l": { front: [1786.5, 3482], side: [1008.5, 1996], back: [1637.5, 3291] },
+  "peak-design-travel-duffel-80l": { front: [1659, 3324], side: [876.5, 1756] },
 };
 
 /**
@@ -833,6 +895,9 @@ export const LISTING_FIT: Readonly<Record<string, ListingFit>> = {
   // "ok for all 3" (owner, 23 Dec 2026, D713): the back and its lines fill the 307 px column; the ¾ keeps the mean of
   // the front's and back's drawn heights.
   "dsptch-unit-sling-bag": { views: 0.92, iso: 2.14 },
+  // The middle of three sizes shown (owner, 23 Dec 2026): the back and ¾ fill the 307 px pair, and the front, side and back
+  // stay larger than the Allpa 28L's.
+  "cotopaxi-allpa-35l-travel-pack": { views: 0.925, iso: 1.188 },
 };
 
 /**
@@ -986,7 +1051,9 @@ export function bagAlignCss(): string {
 
 /**
  * The last rule is for a phone strip too narrow for the view. A level height line hangs in the padding before its view,
- * but a tilted view holds its own lines, so there it rests that much nearer the strip's edge.
+ * but a tilted view holds its own lines, so there it rests that much nearer the strip's edge. Two views' labels can face
+ * each other, so a view has 8 px more beside it. Larger text widens the labels but not the drawings, so that room, and
+ * the room under a view, grows faster than the text.
  */
 const TILTED_CSS =
   ".tilted{position:relative;display:flex;align-items:flex-start;margin-bottom:.4rem}" +
@@ -994,7 +1061,8 @@ const TILTED_CSS =
   ".tilt-line{position:absolute;inset:0 auto auto 0;display:flex;align-items:flex-end;pointer-events:none}" +
   ".tilt-line>span{width:0;height:0;rotate:calc((var(--ga,0)*10 + var(--gb,0) + var(--gc,0)/10 + var(--gd,0)/100)*var(--gm,1)*1deg)}" +
   ".tilt-line .dw{margin:0}" +
-  "@container (width < 20rem){.listing-draw .vw:has(.tilted){scroll-margin-inline-start:-1.2rem}}";
+  "@container (width < 20rem){.listing-draw .vw:has(.tilted){scroll-margin-inline-start:-1.2rem;margin-inline-end:max(0px,2.5rem - 32px)}" +
+  ".listing-draw .tilted{margin-bottom:max(.4rem,1.4rem - 16px)}}";
 
 /**
  * The rules for a tilted bag's lines, for a sheet whose page draws one of these sets; "" for every other. Their turn is

@@ -1,5 +1,6 @@
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
+import { subscribe, unsubscribe } from "node:diagnostics_channel";
 import { EventEmitter, once } from "node:events";
 import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import type { ClientRequest, IncomingMessage, ServerResponse } from "node:http";
@@ -72,9 +73,10 @@ import lighthouseConfig, {
   ROBOTS_TXT_MAX_BYTES,
   WITHOUT_WORKERS,
 } from "../src/lighthouse-config.ts";
-import type { LiveEncoding, RawResponse } from "../src/live-size.ts";
+import type { LiveEncoding, RawFetch, RawResponse } from "../src/live-size.ts";
 import {
   IncompleteResponseError,
+  LIVE_CONCURRENCY,
   LIVE_FRESH_WINDOW_MS,
   LIVE_REQUEST_TIMEOUT_MS,
   LIVE_RETRY_DELAY_MS,
@@ -1885,7 +1887,7 @@ describe("liveBuildProblems", () => {
     }
     const drawings = (asked: string[]): number => asked.filter((url) => url.endsWith(DRAWING)).length;
 
-    it("passes once an edge that served the old drawing serves the new one, asking again for that file only", async () => {
+    it("passes once an edge that served the old drawing serves the new one, asking for every file again", async () => {
       const dir = builtSiteWithDrawing();
       const asked: string[] = [];
       const start = performance.now();
@@ -1895,7 +1897,7 @@ describe("liveBuildProblems", () => {
       expect(await result).toEqual([]);
       expect(performance.now() - start).toBe(2 * LIVE_RETRY_DELAY_MS);
       expect(drawings(asked)).toBe(3);
-      expect(asked).toHaveLength(LIGHTHOUSE_PAGES.length + 3);
+      expect(asked).toHaveLength(3 * (LIGHTHOUSE_PAGES.length + 1));
     });
 
     it("reports only the final timeout when a stale file stops responding", async () => {
@@ -1903,7 +1905,8 @@ describe("liveBuildProblems", () => {
       const stale = servedFrom(dir, { [DRAWING]: STALE });
       let attempts = 0;
       const fetch = async (url: string, encoding: LiveEncoding): Promise<RawResponse> => {
-        if (url.endsWith(DRAWING)) attempts += 1;
+        if (!url.endsWith(DRAWING)) return stale(url, encoding);
+        attempts += 1;
         if (attempts < 2) return stale(url, encoding);
         await new Promise((resolve) => setTimeout(resolve, LIVE_REQUEST_TIMEOUT_MS));
         throw new Error(`no complete reply within ${LIVE_REQUEST_TIMEOUT_MS} ms`);
@@ -1931,26 +1934,24 @@ describe("liveBuildProblems", () => {
       expect(await result).toEqual([]);
     });
 
-    it("fails with the same line when the old drawing is served to the end of the window", async () => {
+    it("says a drawing never matched when the old one is served to the end of the window", async () => {
       const dir = builtSiteWithDrawing();
       const asked: string[] = [];
       const start = performance.now();
       const fetch = staleUntil(dir, Number.POSITIVE_INFINITY, asked);
       const result = liveBuildProblems(dir, LIVE, fetch, [], undefined, liveClock);
       await vi.runAllTimersAsync();
-      expect(await result).toEqual([notBuilt]);
+      expect(await result).toEqual([`${notBuilt}: never matched within 90 s`]);
       expect(performance.now() - start).toBe(LIVE_FRESH_WINDOW_MS - LIVE_RETRY_DELAY_MS);
       expect(drawings(asked)).toBe(LIVE_FRESH_WINDOW_MS / LIVE_RETRY_DELAY_MS);
     });
 
-    async function allStale(
-      replyMs: number | ((probe: number) => number),
-    ): Promise<{ asked: string[]; problems: string[]; spent: number }> {
+    async function allStale(replyMs: number): Promise<{ asked: string[]; problems: string[]; spent: number }> {
       const asked: string[] = [];
       const start = performance.now();
       const old = async (url: string, encoding: LiveEncoding): Promise<RawResponse> => {
         asked.push(url);
-        await new Promise((done) => setTimeout(done, typeof replyMs === "number" ? replyMs : replyMs(asked.length)));
+        await new Promise((done) => setTimeout(done, replyMs));
         return { status: 200, contentEncoding: encoding, bytes: 3, sha256: hash("old") };
       };
       const result = liveBuildProblems(builtSiteWithDrawing(), LIVE, old, [], undefined, liveClock);
@@ -1970,8 +1971,7 @@ describe("liveBuildProblems", () => {
 
     it("adds nothing to a first round that already took the whole window", async () => {
       const files = LIGHTHOUSE_PAGES.length + 1;
-      const endOfProbe = (probe: number) => Math.floor((probe * LIVE_FRESH_WINDOW_MS) / files);
-      const { asked, problems, spent } = await allStale((probe) => endOfProbe(probe) - endOfProbe(probe - 1));
+      const { asked, problems, spent } = await allStale(LIVE_FRESH_WINDOW_MS);
       expect(asked).toHaveLength(files);
       expect(problems).toHaveLength(files);
       expect(spent).toBe(LIVE_FRESH_WINDOW_MS);
@@ -2037,6 +2037,403 @@ describe("liveBuildProblems", () => {
       await rejected;
       expect(vi.getTimerCount()).toBe(0);
       expect(drawings(asked)).toBe(1);
+    });
+  });
+
+  describe("the pages and their files, with their headers, before the runs", () => {
+    const CSP = "default-src 'none'; script-src 'self' 'sha256-new='";
+    const OLD_CSP = "default-src 'none'; script-src 'self' 'sha256-old='";
+    const NOINDEX = "noindex, nofollow";
+    const FONT_PATH = "/assets/archivo-latin-abc123.woff2";
+    const SCRIPT_PATH = "/assets/large-list-abc123.js";
+    const measured: LighthousePage[] = [{ name: "a page", path: "/backpacks", lead: "text", listing: true }];
+    const files: Record<string, string> = {
+      "/favicon.svg": "<svg/>",
+      "/apple-touch-icon.png": "touch icon",
+      "/site.css": "p{margin:0}",
+      [FONT_PATH]: "font",
+      [SCRIPT_PATH]: "export{}",
+      [DRAWING]: drawingBody,
+    };
+    const versioned = `${DRAWING}?v=${hash(drawingBody).slice(0, 6)}`;
+    const listed = [
+      "/backpacks",
+      "/favicon.svg",
+      "/apple-touch-icon.png",
+      "/site.css",
+      SCRIPT_PATH,
+      versioned,
+      FONT_PATH,
+    ];
+
+    function siteWithHeaders(
+      headers = `/*\n  Content-Security-Policy: ${CSP}\n/backpacks\n  X-Robots-Tag: ${NOINDEX}\n`,
+    ) {
+      const dir = folder();
+      const html = [
+        "<!doctype html>",
+        `<link rel="canonical" href="/canonical"><link href="/alternate" rel="alternate"><link rel="icon" href="/favicon.svg">`,
+        `<link rel="apple-touch-icon" href="/apple-touch-icon.png"><link href="/site.css" rel="stylesheet">`,
+        `<link rel="modulepreload" href="${SCRIPT_PATH}"><style>@font-face{src:url(${FONT_PATH})format("woff2")}</style>`,
+        `<p style="filter:url(#ink)">url(/not-css.svg)</p><img src="${versioned}">`,
+      ].join("");
+      for (const [path, body] of Object.entries({ ...files, "/backpacks.html": html, "/_headers": headers })) {
+        mkdirSync(join(dir, path, ".."), { recursive: true });
+        writeFileSync(join(dir, path), body);
+      }
+      return dir;
+    }
+
+    /**
+     * Time that moves only once every request in flight is waiting for it, and then straight to the next timer, so
+     * nothing here waits or depends on how fast the machine answers.
+     */
+    function fakeTime() {
+      let now = 0;
+      const timers = new Set<{ at: number; fire: () => void }>();
+      const flights = new Map<string, { moving: boolean }>();
+      const setTimer = (fire: () => void, ms: number) => {
+        const timer = { at: now + ms, fire };
+        timers.add(timer);
+        return () => timers.delete(timer);
+      };
+      // Later than the promises a reply settles, which may start the next request.
+      const maybeMove = () =>
+        setImmediate(() => {
+          if (timers.size === 0 || [...flights.values()].some((flight) => flight.moving)) return;
+          now = Math.min(...[...timers].map(({ at }) => at));
+          for (const timer of [...timers].filter(({ at }) => at <= now)) {
+            timers.delete(timer);
+            timer.fire();
+          }
+          maybeMove();
+        });
+      return {
+        now: () => now,
+        setTimer,
+        sleep: (ms: number) =>
+          new Promise<void>((resolve) => {
+            setTimer(resolve, ms);
+            maybeMove();
+          }),
+        /** Counts one request as on its way until `done` settles, but for the times it is parked. */
+        async fly<T>(path: string, done: () => Promise<T>): Promise<T> {
+          flights.set(path, { moving: true });
+          try {
+            return await done();
+          } finally {
+            flights.delete(path);
+            maybeMove();
+          }
+        },
+        /** The request for `path` now waits for time to pass; `then` runs after `ms`, unless it was given up. */
+        park(path: string, ms?: number, then?: () => void) {
+          const flight = flights.get(path);
+          if (flight === undefined) return;
+          flight.moving = false;
+          if (ms !== undefined) {
+            setTimer(() => {
+              if (flights.get(path) !== flight) return;
+              flight.moving = true;
+              then?.();
+            }, ms);
+          }
+          maybeMove();
+        },
+      };
+    }
+
+    interface Reply {
+      body?: string;
+      csp?: string | null;
+      robots?: string[];
+      takesMs?: number;
+      /** Never answers, or stops after its headers and the first byte. */
+      hangs?: "silent" | "mid-body";
+    }
+    let close: (() => void) | undefined;
+    afterEach(() => {
+      close?.();
+      close = undefined;
+    });
+
+    /** Checks a local server's site before the runs; `reply` changes the answer to a path's nth request (from 1). */
+    async function check(reply: (path: string, probe: number) => Reply = () => ({}), dir = siteWithHeaders()) {
+      const time = fakeTime();
+      const asked: string[] = [];
+      const stalled = new Set<string>();
+      const server = createServer((req, res) => {
+        const path = String(req.url);
+        asked.push(path);
+        const bare = path.replace(/\?.*$/, "");
+        const answer = reply(bare, asked.filter((seen) => seen === path).length);
+        if (answer.hangs === "silent") {
+          time.park(path);
+          return;
+        }
+        const csp = answer.csp === undefined ? CSP : answer.csp;
+        const sent = [
+          ...(csp === null ? [] : ["content-security-policy", csp]),
+          ...(bare === "/backpacks" ? (answer.robots ?? [NOINDEX]) : []).flatMap((value) => ["X-Robots-Tag", value]),
+        ];
+        const send = (): void => {
+          res.writeHead(200, sent);
+          if (answer.hangs === undefined) {
+            res.end(answer.body ?? readFileSync(join(dir, bare === "/backpacks" ? "backpacks.html" : bare)));
+            return;
+          }
+          stalled.add(path);
+          res.write("<");
+        };
+        if (answer.takesMs === undefined) send();
+        else time.park(path, answer.takesMs, send);
+      });
+      server.listen(0, "127.0.0.1");
+      await once(server, "listening");
+      // A reply that stops mid-body waits for time only once its headers have reached the client.
+      const headersArrived = (message: unknown): void => {
+        const { path } = (message as { request: { path: string } }).request;
+        if (stalled.delete(path)) time.park(path);
+      };
+      subscribe("http.client.response.finish", headersArrived);
+      close = () => {
+        unsubscribe("http.client.response.finish", headersArrived);
+        server.closeAllConnections();
+        server.close();
+      };
+      const base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+      const raw = rawFetch(LIVE_REQUEST_TIMEOUT_MS, time.setTimer);
+      const fetch: RawFetch = (url, ...rest) => time.fly(url.slice(base.length), () => raw(url, ...rest));
+      const result = await checkLiveBuild(dir, base, fetch, [], undefined, time, [], measured);
+      return { asked, base, spent: time.now(), ...result };
+    }
+
+    /** The site with `count` more drawings on its page. */
+    function siteWithMore(count: number) {
+      const dir = siteWithHeaders();
+      const more = Array.from({ length: count }, (_, i) => `/drawings/more-${i}.svg`);
+      const html = readFileSync(join(dir, "backpacks.html"), "utf8");
+      writeFileSync(join(dir, "backpacks.html"), html + more.map((path) => `<img src="${path}">`).join(""));
+      for (const path of more) writeFileSync(join(dir, path), "<svg/>");
+      return { dir, more };
+    }
+
+    const policyHash = (value: string): string => hash(value).slice(0, 12);
+    const wrongPolicy = (base: string, path: string, value = OLD_CSP): string =>
+      `lighthouse: ${base}${path} came with a Content-Security-Policy value other than the built _headers sends (received policy ${policyHash(value)}, built ${policyHash(CSP)})`;
+
+    it("asks once for the page and each file it names, versions kept, when all are right at once", async () => {
+      const { asked, spent, problems } = await check();
+      expect(problems).toEqual([]);
+      expect(asked).toHaveLength(listed.length);
+      expect(new Set(asked)).toEqual(new Set(listed));
+      expect(spent).toBe(0);
+    });
+
+    it.each(listed.map((path) => [path.replace(/\?.*$/, "")]))(
+      "waits while %s has its built bytes but an old policy, then asks for the whole list again",
+      async (stale) => {
+        const { asked, spent, problems } = await check((path, probe) =>
+          path === stale && probe < 3 ? { csp: OLD_CSP } : {},
+        );
+        expect(problems).toEqual([]);
+        expect(asked).toHaveLength(3 * listed.length);
+        expect(spent).toBe(2 * LIVE_RETRY_DELAY_MS);
+      },
+    );
+
+    it("waits while a file has the built headers but old bytes", async () => {
+      const { spent, problems } = await check((path, probe) =>
+        path === FONT_PATH && probe === 1 ? { body: "old font" } : {},
+      );
+      expect(problems).toEqual([]);
+      expect(spent).toBe(LIVE_RETRY_DELAY_MS);
+    });
+
+    it("fails a file that is never right, printing the policies' hashes and never a value", async () => {
+      const { base, spent, problems, summary } = await check((path) => (path === FONT_PATH ? { csp: OLD_CSP } : {}));
+      expect(problems).toEqual([`${wrongPolicy(base, FONT_PATH)}: never matched within 90 s`]);
+      expect(summary).toBe("response headers differ from the build");
+      expect(problems.join()).not.toMatch(/default-src|sha256-/);
+      expect(spent).toBe(LIVE_FRESH_WINDOW_MS - LIVE_RETRY_DELAY_MS);
+    });
+
+    it("fails a file without its policy, giving only the built one's hash", async () => {
+      const { base, problems } = await check((path) => (path === FONT_PATH ? { csp: null } : {}));
+      expect(problems).toEqual([
+        `lighthouse: ${base}${FONT_PATH} came without the Content-Security-Policy header the built _headers sends (built policy ${policyHash(CSP)}): never matched within 90 s`,
+      ]);
+    });
+
+    it("fails when no whole pass is clean, saying how often each file matched", async () => {
+      const { base, problems } = await check((path, probe) =>
+        path === (probe % 2 === 0 ? FONT_PATH : "/favicon.svg") ? { csp: OLD_CSP } : {},
+      );
+      expect(problems).toEqual([
+        `${wrongPolicy(base, "/favicon.svg")}: matched on 9 of 18 probes`,
+        `${wrongPolicy(base, FONT_PATH)}: matched on 9 of 18 probes`,
+      ]);
+    });
+
+    it("fails at once on a request that hangs for its whole 6 s", async () => {
+      const { asked, base, spent, problems } = await check((path) => (path === FONT_PATH ? { hangs: "silent" } : {}));
+      expect(problems).toEqual([
+        `lighthouse: ${base}${FONT_PATH} could not be fetched: no complete reply within 6000 ms`,
+      ]);
+      expect(spent).toBe(LIVE_REQUEST_TIMEOUT_MS);
+      expect(asked).toHaveLength(listed.length);
+    });
+
+    it("asks for a pass's files side by side, a bounded number at once, and reports them in list order", async () => {
+      const { dir, more } = siteWithMore(2 * LIVE_CONCURRENCY - listed.length);
+      const healthy = await check(() => ({ takesMs: 1000 }), dir);
+      expect(healthy.problems).toEqual([]);
+      expect(healthy.spent).toBe(2 * 1000);
+      close?.();
+      const stale = [more[0], more[1], more[2]].map(String);
+      const { base, problems } = await check(
+        (path) => (stale.includes(path) ? { csp: OLD_CSP, takesMs: 1000 * (3 - stale.indexOf(path)) } : {}),
+        dir,
+      );
+      expect(problems).toEqual(stale.map((path) => `${wrongPolicy(base, path)}: never matched within 90 s`));
+    });
+
+    // The font takes 3 s, so with the page stale the passes start every 8 s: the 12th at 88 s.
+    const LAST_PASS = 12;
+
+    it("cuts off every request in flight at 90 s and starts none after it", async () => {
+      const { dir, more } = siteWithMore(40);
+      const { asked, base, spent, problems, summary } = await check((path, probe) => {
+        if (path === "/backpacks" && probe < LAST_PASS) return { csp: OLD_CSP };
+        return path === FONT_PATH || probe === LAST_PASS ? { takesMs: 3000 } : {};
+      }, dir);
+      const all = listed.length + more.length;
+      expect(asked).toHaveLength((LAST_PASS - 1) * all + LIVE_CONCURRENCY);
+      expect(spent).toBe(LIVE_FRESH_WINDOW_MS);
+      expect(problems).toHaveLength(all);
+      expect(problems[0]).toBe(`${wrongPolicy(base, "/backpacks")}: never matched within 90 s`);
+      expect(problems.slice(1).every((line) => line.endsWith(" was not checked before the 90 s limit"))).toBe(true);
+      expect(summary).toBe("response headers differ from the build; a file could not be verified");
+    });
+
+    it("reads a body cut off at 90 s as not checked, and still says how often a stale file matched", async () => {
+      const { base, spent, problems } = await check((path, probe) => {
+        if (path === "/backpacks") return { csp: OLD_CSP };
+        if (path !== FONT_PATH) return {};
+        return probe === LAST_PASS ? { hangs: "mid-body" } : { takesMs: 3000 };
+      });
+      expect(spent).toBe(LIVE_FRESH_WINDOW_MS);
+      expect(problems).toEqual([
+        `${wrongPolicy(base, "/backpacks")}: never matched within 90 s`,
+        `lighthouse: ${base}${FONT_PATH} was not checked before the 90 s limit`,
+      ]);
+    });
+
+    it("fails at once on a body that stalls for its whole 6 s with time to spare", async () => {
+      const { base, spent, problems } = await check((path) => (path === FONT_PATH ? { hangs: "mid-body" } : {}));
+      expect(spent).toBe(LIVE_REQUEST_TIMEOUT_MS);
+      expect(problems).toEqual([
+        `lighthouse: ${base}${FONT_PATH} answered HTTP 200 but the body was incomplete: no complete reply within 6000 ms`,
+      ]);
+    });
+
+    it("reads a request cut off at 90 s as not checked when it had exactly its 6 s left", async () => {
+      // 5.5 s a pass and 5 s between them: the 9th starts at 84 s.
+      const { base, spent, problems } = await check((path, probe) => {
+        if (path === "/backpacks") return { csp: OLD_CSP };
+        if (path !== FONT_PATH) return {};
+        return probe === 9 ? { hangs: "silent" } : { takesMs: 5500 };
+      });
+      expect(spent).toBe(LIVE_FRESH_WINDOW_MS);
+      expect(problems.at(-1)).toBe(`lighthouse: ${base}${FONT_PATH} was not checked before the 90 s limit`);
+    });
+
+    it("does not count a reply that finishes after 90 s", async () => {
+      const dir = siteWithHeaders("");
+      let now = 0;
+      const own = servedFrom(dir);
+      const late = async (url: string, encoding: LiveEncoding) => {
+        const reply = await own(url, encoding);
+        if (url.endsWith(FONT_PATH)) now = LIVE_FRESH_WINDOW_MS + 1;
+        return reply;
+      };
+      const clock = { now: () => now, sleep: async () => {} };
+      const { problems } = await checkLiveBuild(dir, LIVE, late, [], undefined, clock, [], measured);
+      expect(problems).toContain(`lighthouse: ${LIVE}${FONT_PATH} was not checked before the 90 s limit`);
+    });
+
+    it("fails the files the first pass did not reach within 90 s", async () => {
+      const rounds = LIVE_FRESH_WINDOW_MS / 5000;
+      const { dir } = siteWithMore((rounds + 1) * LIVE_CONCURRENCY - listed.length);
+      const { asked, spent, problems } = await check(() => ({ takesMs: 5000 }), dir);
+      expect(asked).toHaveLength(rounds * LIVE_CONCURRENCY);
+      expect(spent).toBe(LIVE_FRESH_WINDOW_MS);
+      // The round started at 85 s is cut off, and the one after it never starts.
+      expect(problems).toHaveLength(2 * LIVE_CONCURRENCY);
+      expect(problems.every((line) => line.endsWith(" was not checked before the 90 s limit"))).toBe(true);
+    });
+
+    it("asks for nothing when a header rule is one the gate does not record: it names it and fails", async () => {
+      const headers = `/*\n  Content-Security-Policy: ${CSP}\n  X-Unknown: 1\n`;
+      const { asked, problems } = await check(() => ({ robots: [] }), siteWithHeaders(headers));
+      expect(problems).toEqual([
+        "lighthouse: the built _headers sets X-Unknown, which the gate does not record, so no run can show it arrived",
+      ]);
+      expect(asked).toEqual([]);
+    });
+
+    it("compares X-Robots-Tag line by line, as Lighthouse reads it", async () => {
+      expect((await check(() => ({ robots: ["noindex,nofollow"] }))).problems).toEqual([]);
+      close?.();
+      const { base, problems } = await check(() => ({ robots: ["noindex", "nofollow"] }));
+      expect(problems).toEqual([
+        `lighthouse: ${base}/backpacks came with an X-Robots-Tag value other than the built _headers sends: never matched within 90 s`,
+      ]);
+    });
+
+    it("holds a listed photo to the photo Worker's headers, not the page build's", async () => {
+      const dir = siteWithHeaders();
+      const path = "/photos/example-1-640.webp";
+      const html = readFileSync(join(dir, "backpacks.html"), "utf8");
+      writeFileSync(join(dir, "backpacks.html"), `${html}<img src="${path}">`);
+      const photo = { path, sha256: hash("photo"), maxBytes: 100 } as Parameters<typeof checkLiveBuild>[6] extends
+        | readonly (infer P)[]
+        | undefined
+        ? P
+        : never;
+      const own = servedFrom(dir);
+      const answer = (photoCsp: string) => async (url: string, encoding: LiveEncoding) => {
+        const isPhoto = url.endsWith(path);
+        const reply = isPhoto
+          ? { status: 200, contentEncoding: undefined, bytes: 5, sha256: hash("photo") }
+          : await own(url, encoding);
+        const headers = {
+          "Content-Security-Policy": isPhoto ? photoCsp : CSP,
+          "Strict-Transport-Security": "max-age=31536000; includeSubDomains",
+          "X-Content-Type-Options": "nosniff",
+          "Referrer-Policy": "strict-origin-when-cross-origin",
+          "Cross-Origin-Opener-Policy": "same-origin",
+          "Cross-Origin-Resource-Policy": "same-origin",
+          ...(url.endsWith("/backpacks") ? { "X-Robots-Tag": NOINDEX } : {}),
+        };
+        return { ...reply, rawHeaders: Object.entries(headers).flat() };
+      };
+      const run = (photoCsp: string) =>
+        checkLiveBuild(dir, LIVE, answer(photoCsp), [], undefined, fakeTime(), [photo], measured);
+      const worker = "default-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; sandbox";
+      expect((await run(worker)).problems).toEqual([]);
+      expect((await run(CSP)).problems).toEqual([
+        `lighthouse: ${LIVE}${path} came with a Content-Security-Policy value other than the photo Worker sends (received policy ${policyHash(CSP)}, built ${policyHash(worker)}): never matched within 90 s`,
+      ]);
+    });
+
+    it("leaves the check after the runs as it was: no headers, no icons or fonts, no waiting", async () => {
+      const dir = siteWithHeaders();
+      const asked: string[] = [];
+      expect(
+        await checkLiveBuild(dir, LIVE, servedFrom(dir, {}, asked), [], undefined, undefined, [], measured),
+      ).toEqual({ problems: [], summary: "" });
+      expect(asked).toEqual([`${LIVE}/backpacks`, `${LIVE}${versioned}`]);
     });
   });
 });
