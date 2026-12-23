@@ -3,13 +3,14 @@ import { render } from "@solidjs/web";
 import { afterEach, describe, expect, it } from "vitest";
 import { BackpacksPage } from "../src/BackpacksPage.tsx";
 import { BagsPage } from "../src/BagsPage.tsx";
-import { filterModels } from "../src/directory.ts";
+import { chartLayout } from "../src/chart.ts";
+import { directoryTotal, filterModels, volumePills } from "../src/directory.ts";
 import { landingLineup } from "../src/landing.ts";
 import { cardKeys, figuresText } from "../src/listing-view.ts";
 import { BagPage } from "../src/pages.tsx";
 import { updateComparisonMarks } from "../src/scripts/comparison-marks-dom.ts";
 import { bagValue, directoryValue } from "../src/scripts/version-selection.ts";
-import { listingRanks, listingStats, modelSummary, versionName } from "../src/view.ts";
+import { listingRanks, listingStats, modelSummary, modelsByLightest, versionName } from "../src/view.ts";
 import { CATALOGUE } from "./fixtures.ts";
 import { PHOTO } from "./photo-fixture.ts";
 
@@ -232,7 +233,9 @@ describe("marks, ranks and the word lightest", () => {
   const holders = (body: HTMLElement) =>
     [...body.querySelectorAll<HTMLElement>("#table > .table-scroll tbody tr[data-model]")].map((row) => {
       const cells = [...row.children].slice(3, 5);
-      return [row.dataset.model, ...cells.map((cell) => [...new Set(text(cell).match(/best|weakest/g))].join())].join(" ");
+      return [row.dataset.model, ...cells.map((cell) => [...new Set(text(cell).match(/best|weakest/g))].join())].join(
+        " ",
+      );
     });
 
   it.each([
@@ -240,6 +243,11 @@ describe("marks, ranks and the word lightest", () => {
       "the ends on sale, past a lighter and a heavier discontinued bag",
       [gone("a", 400), one("b", 500), gone("c", 600), one("d", 700), gone("e", 800)],
       ["a  ", "b best best", "c  ", "d weakest weakest", "e  "],
+    ],
+    [
+      "only the bag on sale, of two that share an end",
+      [gone("a", 500), one("b", 500), one("c", 700)],
+      ["a  ", "b best best", "c weakest weakest"],
     ],
     ["neither of two at one weight, when one is discontinued", [gone("a", 500), one("b", 500)], ["a  ", "b  "]],
     ["nothing, when nothing is on sale", [gone("a", 400), gone("b", 500)], ["a  ", "b  "]],
@@ -267,5 +275,33 @@ describe("marks, ranks and the word lightest", () => {
     ]);
     expect(listingRanks([gone("a", 500), one("b", 500)]).get("b")?.line).toBe("Lightest backpack listed");
     expect(listingRanks([gone("a", 400), gone("b", 500)]).size).toBe(0);
+  });
+
+  it("keeps a discontinued bag in the lists, filters, counts, chart and home line-up it would be in on sale", () => {
+    const { fabric, shellFabrics } = FORMER;
+    const others = [one("b", 300), one("c", 500)];
+    const places = (listed: PublicModel) => {
+      const models = [listed, ...others];
+      const slugsOf = (found: readonly PublicModel[]) => found.map(({ slug }) => slug);
+      return {
+        order: slugsOf(modelsByLightest(models)),
+        filters: ["fabric=x-pac", "volume=20-24", "maker=a", "build=structured"].map((query) =>
+          slugsOf(filterModels(models, `?${query}`)),
+        ),
+        counts: [directoryTotal(models), volumePills(models)],
+        chart: chartLayout(models).dots,
+        home: landingLineup(models, () => true).groups.map(({ shown }) => shown.map(({ model }) => model.slug)),
+      };
+    };
+    const discontinued = places(gone("a", 400));
+    expect(discontinued).toEqual(places(one("a", 400, { ...usd(200), fabric, shellFabrics })));
+    expect(discontinued).toMatchObject({ order: ["b", "a", "c"], home: [["b", "a", "c"]] });
+    expect(discontinued.filters.slice(0, 3)).toEqual([["a"], ["a", "b", "c"], ["a"]]);
+    expect(discontinued.chart.map(({ model }) => model)).toContain("a");
+
+    const body = table([gone("a", 400), ...others]);
+    expect(body.querySelectorAll("#bag-a, #table .table-scroll tbody tr[data-model='a']")).toHaveLength(2);
+    expect(body.querySelector("#bag-a .gl-rank")).toBeNull();
+    expect(text(body.querySelector("#bag-a .buy"))).toMatch(/Discontinued/);
   });
 });

@@ -27,13 +27,16 @@ a discontinued bag would rank lightest or heaviest.
 4. **A bag's weight, volume, grams-per-litre and price ranges cover its versions on sale.** A bag with none on sale uses
    all its versions, and has no price.
 5. **Discontinued versions still count** in the number of versions, the fabric column, filters and the weight charts.
-6. **The home line-up shows only versions on sale.**
+6. **The home line-up shows only versions on sale** of a bag that has any.
+7. **A bag with nothing on sale loses only its ranks and marks.** It stays wherever it would be if it were on sale: lists,
+   sort order, filters, counts, tables, charts, the home line-up and its own page.
 
-The owner accepted decisions 4 to 6 as recommended ("ok").
+The owner accepted decisions 4 to 6 as recommended ("ok"), and decision 7 in these words: "Fully discontinued will also
+show up in filters etc. Only rank & best mark are removed - everything else stays".
 
 ## Consequences
 
-- One fact in a bag's summary, whether it has a version on sale, decides the marks, the ranks and the home line-up. The
-  browser gets it with each table row, so a filter follows the same rule.
+- One fact in a bag's summary, whether it has a version on sale, decides both the marks and the ranks. The browser
+  gets it with each table row, so a filter follows the same rule.
 - `tools/validate.py` accepts a bag that mixes current and discontinued versions. Each version still meets the rules
   for its own status.
