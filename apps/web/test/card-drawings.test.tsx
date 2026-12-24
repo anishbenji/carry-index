@@ -135,6 +135,30 @@ it("shows the ¾ alone in a bag page's second row when a bag has no back view", 
   dispose();
 });
 
+it("shows the back alone in a bag page's second row, with its lines and its own switch, when a bag has no ¾ view", () => {
+  const { iso: _, ...set } = drawing;
+  const root = document.createElement("div");
+  const dispose = render(() => <BagCard model={model} drawing={set} />, root);
+  expect([...root.querySelectorAll(".v-bi .vlab")].map((el) => el.textContent)).toEqual(["Back"]);
+  expect([...root.querySelectorAll<HTMLImageElement>(".v-bi img")].map((img) => [img.src, img.alt])).toEqual([
+    [new URL(set.back.src, location.href).href, `Line-art sketch of the ${model.name}, back view`],
+  ]);
+  expect(root.querySelectorAll(".v-bi .dh, .v-bi .dw")).toHaveLength(2);
+  expect(root.querySelector(".vsw")?.textContent).toBe(`Back view of the ${model.name}`);
+  expect(root.querySelector<HTMLElement>(".vsw")?.title).toBe("Back view");
+  dispose();
+});
+
+it("shows a wide bag's back beside its side, with no second row or switch, when the bag has no ¾ view", () => {
+  const { iso: _, ...rest } = drawing;
+  const set = { ...rest, front: { ...drawing.front, width: 170 } };
+  const root = document.createElement("div");
+  const dispose = render(() => <BagCard model={model} drawing={set} />, root);
+  expect([...root.querySelectorAll(".v-fs .vlab")].map((el) => el.textContent)).toEqual(["Front", "Side", "Back"]);
+  expect(root.querySelectorAll(".v-bi, .vsw")).toHaveLength(0);
+  dispose();
+});
+
 describe.each([
   { category: "sling", size: { height: 180, width: 300, depth: 90 } },
   { category: "tote", size: { height: 400, width: 520, depth: 160 } },

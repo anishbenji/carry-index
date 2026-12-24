@@ -171,14 +171,14 @@ test(
       const lined = linedViews(slug);
       // The second pair of a bag without a back is its ¾ alone, which has no lines.
       const states =
-        oneColumn(page) && !wide && recordedViews(slug).includes("iso")
+        oneColumn(page) && !wide && recordedViews(slug).some((view) => view === "back" || view === "iso")
           ? ([
               [false, ["front", "side"]],
               [true, lined.filter((view) => view === "back")],
             ] as const)
           : ([[null, lined]] as const);
       for (const [back, views] of states) {
-        if (back !== null) await page.getByRole("checkbox", { name: /¾ view/ }).setChecked(back);
+        if (back !== null) await page.getByRole("checkbox", { name: /^(¾|Back|Back & ¾) views? of/ }).setChecked(back);
         const found = await page.evaluate(lines, { centres: CENTRES, sizes: SIZES });
         expect(found.map((line) => line.view)).toEqual(views);
         check(found, "bag page", SIZES);

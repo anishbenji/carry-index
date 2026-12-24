@@ -50,6 +50,77 @@ model:
     shows_variant: null
     credit: Carry Journal
     permission: own
+  photos:
+  - file: "carry-journal/niid-neo-n2-front"
+    caption: "Front"
+    versions: ["niid-neo-n2-neo-shield"]
+    alt: "Front of the grey sling, with a slanted front pocket and a small metal badge"
+    credit_text: "Carry Journal, edited"
+    view: "front"
+    edits: "Background removed, a small edge retouched and colours corrected"
+    widths: [640,1600]
+    trim: {"left":13,"right":13}
+    sha256: {"avif":"d407caac26535b0b69806dbb5eb1bb55e3e56b3836b2bf6b2f31c8abd73ef8bf","webp":"218f60a10c7367700bf228f70aba84363e2b0bf915a33a11180aa4e269edfc91","avif_large":"186dbe53e87fd3893b9a7f78aaaf0d071202084dedb0eb85ccbf9e18304a879e","webp_large":"0ac221a5200aa6fe9f68fc96ccba887497ec295b4f68cfae74d3e2303f07af6d"}
+  - file: "carry-journal/niid-neo-n2-three-quarter"
+    caption: "Three-quarter"
+    versions: ["niid-neo-n2-neo-shield"]
+    alt: "Sling at an angle, showing the front pocket and the main zip across the top"
+    credit_text: "Carry Journal, edited"
+    view: "three-quarter"
+    edits: "Background removed and colours corrected"
+    widths: [640,1600]
+    trim: {"left":12,"right":12}
+    sha256: {"avif":"8f40e8d7355e0052f9359a378e6db6f652bc30dd510e45fe6e5f9adce25617f5","webp":"865b3500bdac8ae6641859f974ef5c8804e213b927be566a1d30a23c66592ef8","avif_large":"c4d05c6aa2f9dfec369c34bc49bf5d4324b20b6a83e0a8cec888e8ffa6b9592e","webp_large":"396f1a3a35f6ec0d9fdcf418a5dbf9cbfe9cadb1135c6c09388a234cf0fd80fd"}
+  - file: "carry-journal/niid-neo-n2-side"
+    caption: "Side"
+    versions: ["niid-neo-n2-neo-shield"]
+    alt: "Side of the sling, with the main zip coming over the top and the black strap hanging behind"
+    credit_text: "Carry Journal, edited"
+    view: "side"
+    edits: "Background removed, a small edge retouched and colours corrected"
+    widths: [640,1600]
+    trim: {"left":76,"right":76}
+    sha256: {"avif":"80c1a796958f5b27546c2e33375af2557b861ac118341b4063898fbdda506e05","webp":"2c394dd95fcf6e71c58ba813745fba39ee829505c5a28bfab8a15f6ef517a258","avif_large":"84a6e66000cb79953a8015bba8f8aecf671eb53d60b7cf35551facc410fe9441","webp_large":"d7865a09ef00c0d14b6e156d1a9a255123d74a892c331cb969c13149bb45bef3"}
+  - file: "carry-journal/niid-neo-n2-back"
+    caption: "Back"
+    versions: ["niid-neo-n2-neo-shield"]
+    alt: "Back of the sling, with a full-width slip pocket and the strap clipped to both top corners"
+    credit_text: "Carry Journal, edited"
+    view: "back"
+    edits: "Background removed and colours corrected"
+    widths: [640,1600]
+    trim: {"left":12,"right":12}
+    sha256: {"avif":"ccb0ee63a9c6090c682cba23b17d1ba54d5b8a52d67466a289a1caa1d14e0306","webp":"9fd66d5c5d9aa773471b5a6e3f6a4f4b7fe2de0fdab664b69b0a9b40806c4872","avif_large":"b3ee4c1e57ea96afbee8d69f4024e73e5406da73f6ddd5fd4ff7acc80720c709","webp_large":"2d8ea18d86f97f14a8d792f850b25009ffe3a228b763d564001b442c4dba2bc9"}
+  - file: "carry-journal/niid-neo-n2-main-open"
+    caption: "Main compartment"
+    versions: ["niid-neo-n2-neo-shield"]
+    alt: "Main compartment unzipped from above, with a light grey lining and two zipped pockets side by side"
+    credit_text: "Carry Journal, edited"
+    view: "detail"
+    edits: "Background removed and colours corrected"
+    widths: [640,1600]
+    trim: {"left":11,"right":11}
+    sha256: {"avif":"3d917ef583e95b2c821738716dd63e7604e2dda1b9a691433c1a1be75b0f7bce","webp":"eca023cd43aaabcdb124c02d8dc7fce811f4e5946e052962c594fea1ac5686af","avif_large":"9d81fd718d7fcea1a528dc5f6d757dd527bdfabcbc84eec941c68e0c876f997b","webp_large":"5633f0f281f53f50177d00bb102746e2cc59e36765f37b3bdf637535162e5828"}
+  - file: "carry-journal/niid-neo-n2-underside-open"
+    caption: "Underside compartment"
+    versions: ["niid-neo-n2-neo-shield"]
+    alt: "Compartment along the base unzipped, showing its black lining"
+    credit_text: "Carry Journal, edited"
+    view: "detail"
+    edits: "Background removed and colours corrected"
+    widths: [640,1600]
+    trim: {"left":0,"right":11}
+    sha256: {"avif":"88ec9f5f2983e40dbaabf929e920f7450a5c5be87430689f2408dafe1796afd0","webp":"6da1bedc994ea6c818b8f75286500d2d5910b6cad065076f884607801b50d13f","avif_large":"25a9c74658da145815cd8e5674a0065d9437c931c4503d28269a1f399916ec39","webp_large":"dc7db9dbffcd95e835cc12197488ce0dd1b9462d37c221a76b64423b5b752a4c"}
+  - file: "carry-journal/niid-neo-n2-detail-zips"
+    caption: "Fabric and zip pulls"
+    versions: ["niid-neo-n2-neo-shield"]
+    alt: "Close-up of the grey grid-pattern fabric, with two cord zip pulls on a dark zip"
+    credit_text: "Carry Journal, edited"
+    view: "detail"
+    edits: "Cropped and colours corrected"
+    widths: [640,1120]
+    trim: {"left":0,"right":0}
+    sha256: {"avif":"8031d7db163f3e48407af6d89510a1a66b3a17398ce4cf13e3207e7c834a43cb","webp":"077be78a3b976e91e8a03d1a05d662c30cd16b65158911e14d4a3b640fefe6fd","avif_large":"2463edb1fab2107b68eaeb57da5ceb5b18227fd1c6d7734490e0c30756cb4571","webp_large":"38cbf52b38afc3f62b4e30d9d962beefc676c73e4819a87f039f4a15c9ba9de2"}
   reviews:
   - source: makuake-magazine-niid-neo-n2
     covers: Affiliated launch coverage of the N2. The concealed wing pocket holds a bottle or umbrella without taking
