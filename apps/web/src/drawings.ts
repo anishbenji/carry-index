@@ -597,12 +597,10 @@ export const BODY_BOXES: Readonly<Record<string, BodyBoxes>> = {
   "goruck-bullet-ruck-laptop-16l": {
     front: [74, 2460, [0, 0, 1649, 2500]],
     side: [70, 2472, [0, 0, 1417, 2500]],
-    back: [74, 2460, [0, 0, 1650, 2500]],
   },
   "goruck-gr0-x-pac-16l": {
     front: [138, 2456, [0, 0, 1930, 2500]],
     side: [154, 2444, [0, 0, 1281, 2500]],
-    back: [138, 2456, [0, 0, 2026, 2530]],
   },
   "goruck-gr1-21l": {
     front: [60, 2468, [0, 0, 1730, 2500]],
@@ -766,8 +764,8 @@ export const BODY_CENTRES: Readonly<
   "cotopaxi-allpa-35l-travel-pack": { front: [759.5, 1464], side: [626.5, 1677], back: [800.5, 1623] },
   "goruck-bullet-ruck-classic-15l": { front: [754, 1689], side: [773, 1307], back: [954, 1734] },
   "goruck-bullet-ruck-double-compartment-18l": { front: [782, 1656], side: [988, 1631], back: [890.5, 1803] },
-  "goruck-bullet-ruck-laptop-16l": { front: [784, 1649], side: [892, 1417], back: [848, 1650] },
-  "goruck-gr0-x-pac-16l": { front: [951, 1930], side: [763, 1281], back: [985, 2026] },
+  "goruck-bullet-ruck-laptop-16l": { front: [784, 1649], side: [892, 1417] },
+  "goruck-gr0-x-pac-16l": { front: [951, 1930], side: [763, 1281] },
   "goruck-gr1-21l": { front: [868, 1730], side: [795, 1379], back: [1000.5, 1933] },
   "goruck-gr1-26l": { front: [837, 1675], side: [750, 1332], back: [963, 1930] },
   "goruck-gr2-26l": { front: [917, 1842], side: [1299, 2015], back: [1005.5, 1998] },
