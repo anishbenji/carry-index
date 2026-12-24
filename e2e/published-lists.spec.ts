@@ -323,13 +323,13 @@ test("the scale note follows the drawings on numbered pages", async ({ page }) =
     ({ slug, drawings }) =>
       listed.has(`bag-${slug}`) && drawings.length > 0 && !drawings.some(({ view }) => view === "side"),
   );
-  const note = page.getByText(
-    sideless
-      ? "The front drawings share one height scale across all cards. Each card lists height, width and depth."
-      : "The front and side drawings share one height scale across all cards; read the dimension labels for width and depth.",
-    { exact: true },
-  );
+  const text = sideless
+    ? "The front drawings share one height scale across all cards. Each card lists height, width and depth."
+    : "The front and side drawings share one height scale across all cards; read the dimension labels for width and depth.";
+  // Found by its place, so a note in other words on the LEVO's page still fails.
+  const note = page.locator("#packsH + p");
   await expect(note).toBeVisible();
+  await expect(note).toHaveText(text);
   await pageLink(page, own).click();
   await expect(page.locator(`#${levo}.card`)).toBeVisible();
   await expect(note).toBeHidden();
@@ -337,6 +337,7 @@ test("the scale note follows the drawings on numbered pages", async ({ page }) =
   await expect(note).toBeHidden();
   await pageLink(page, other).click();
   await expect(note).toBeVisible();
+  await expect(note).toHaveText(text);
 });
 
 test.describe("the chart of a numbered list", () => {
