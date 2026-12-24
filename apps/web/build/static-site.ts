@@ -8,9 +8,11 @@ import type { Plugin } from "vite";
 import { createRunnableDevEnvironment, resolveConfig, version as viteVersion } from "vite";
 import { listingStylesheet, maxBuilds } from "../src/build-switch.ts";
 import { chartLayout, chartSlotCss } from "../src/chart.ts";
+import { pagePath } from "../src/content-routes.ts";
 import { combinedListings, shortAddressRules, TYPE_SECTIONS } from "../src/directory.ts";
 import { DRAWING_BANDS, DRAWING_OVERRIDES, drawingScaleCss, drawingScales } from "../src/drawing-scale.ts";
 import type { renderBody } from "../src/render.tsx";
+import { NOT_FOUND_FILE } from "../src/routes.ts";
 import { BOOT_SCRIPT_MAX_BYTES, bootScript, footerBootScript } from "../src/scripts/boot.ts";
 import { listingGeometryCss } from "./drawings.ts";
 import { fitAssets } from "./fit.ts";
@@ -627,6 +629,18 @@ export function staticSite(options: StaticSiteOptions): Plugin {
           : {}),
         ...(font ? { fontHref: `/${font}` } : {}),
       });
+      // A public address is a promise that needs the owner's OK, so a new one never ships unnoticed.
+      if (siteData.real) {
+        const unlisted = [...site.files.keys()]
+          .filter((file) => file.endsWith(".html") && file !== NOT_FOUND_FILE)
+          .map(pagePath)
+          .filter((address) => !published.includes(address));
+        if (unlisted.length > 0) {
+          this.error(
+            `cj-static-site: the build writes pages data/published-addresses.json does not list: ${unlisted.join(", ")}. A new public address needs the owner's OK before it is added there`,
+          );
+        }
+      }
       // Each sheet as pages are given it, beside the output folder (never served), for the size check's rows. Only the
       // known generated sheets are written or removed, so unrelated files beside a custom `--outDir` are untouched.
       mkdirSync(servedSheets, { recursive: true });
