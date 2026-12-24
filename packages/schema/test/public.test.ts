@@ -698,7 +698,7 @@ describe("the public URL rule (35 r9, P1)", () => {
       "www.ula-equipment.com": { p: "[0-9]{1,12}" },
       "nomadsnation.com": { p: "[0-9]{1,12}" },
       "reworkgear.com": { variant: "[0-9]{1,16}" },
-      "www.peakdesign.com": { Size: "(?:20|30|35|45|50|65|80)L", Color: "Black|Coyote\\+X-Pac%E2%84%A2" },
+      "www.peakdesign.com": { Size: "(?:15|20|22|30|35|45|50|65|80)L", Color: "Black|Coyote\\+X-Pac%E2%84%A2" },
       "bellroy.com": { size: "2\\.5l|4l|26l|30l|38l|40l|55l|14in|16in" },
     });
   });
@@ -708,6 +708,8 @@ describe("the public URL rule (35 r9, P1)", () => {
     const coyote = "Coyote+X-Pac%E2%84%A2";
 
     it.each([
+      `${shop}/city-backpack?Size=15L&Color=Black`,
+      `${shop}/city-backpack?Size=22L&Color=Black`,
       `${shop}/travel-backpack?Size=20L&Color=Black`,
       `${shop}/travel-backpack?Size=30L&Color=Black`,
       `${shop}/travel-backpack?Size=30L&Color=${coyote}`,
@@ -743,6 +745,11 @@ describe("the public URL rule (35 r9, P1)", () => {
       ["an empty colour", `${page}?Size=45L&Color=`],
       ["an unlisted size", `${page}?Size=40L&Color=Black`],
       ["a size without its unit", `${page}?Size=45&Color=Black`],
+      ["the 15L with its unit in lower case", `${shop}/city-backpack?Size=15l&Color=Black`],
+      ["a size between the 15L and the 22L", `${shop}/city-backpack?Size=18L&Color=Black`],
+      ["the 22L with a digit after it", `${shop}/city-backpack?Size=220L&Color=Black`],
+      ["the 22L alone, which opens the 15L", `${shop}/city-backpack?Size=22L`],
+      ["the only size of a page that sells one", `${shop}/travel-weekender?Size=25L&Color=Black`],
       ["the names in another case", `${page}?size=45L&color=Black`],
       ["the shop's bare host", "https://peakdesign.com/global/products/travel-backpack?Size=45L&Color=Black"],
       ["the maker's support host", "https://support.peakdesign.com/products/travel-backpack?Size=45L&Color=Black"],

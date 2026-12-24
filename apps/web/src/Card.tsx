@@ -3,7 +3,7 @@ import type { JSX } from "@solidjs/web";
 import { For, Show } from "solid-js";
 import { applies, hasScopedClaims, paneList } from "./build-switch.ts";
 import type { ChecklistRow } from "./card-facts.ts";
-import { checklistRows, specFacts } from "./card-facts.ts";
+import { checklistRows, laptopFacts, specFacts } from "./card-facts.ts";
 import { entryTokens, versionTokens } from "./directory.ts";
 import {
   BACK_ROW_CLEARANCE,
@@ -30,7 +30,6 @@ import {
   figuresText,
   formatCm,
   formatDate,
-  formatLaptop,
   formatPrice,
   groupSources,
   hostOf,
@@ -845,6 +844,7 @@ function WeightConversion(props: { build: PublicBuild }) {
 function Specs(props: { build: PublicBuild; subject: string; bag: boolean; perLitre: Range | undefined }) {
   const b = props.build;
   const facts = specFacts(b);
+  const laptops = laptopFacts(b);
   const styles = shownFabrics(b);
   const grades = props.bag && styles.length === 0 ? [formatFabric(b.fabric)] : styles;
   const base = props.bag ? shownBase(b) : undefined;
@@ -1001,31 +1001,25 @@ function Specs(props: { build: PublicBuild; subject: string; bag: boolean; perLi
           </div>
         )}
       </Show>
-      <Show when={b.laptopInches || facts.laptopFits || facts.laptopAccess}>
+      <Show when={laptops.length > 0 || facts.laptopAccess}>
         <div>
           <dt>Laptop</dt>
           <dd>
-            <Show when={b.laptopInches}>
-              {(inches) => (
+            <For each={laptops}>
+              {(laptop, index) => (
                 <>
-                  {formatLaptop(inches())}
-                  <Per source={b.laptopSource} what="laptop size" build={props.subject} credit={props.bag} />
+                  {index() > 0 ? " · " : ""}
+                  {laptop.text}
+                  <For each={laptop.credits}>
+                    {({ source, what }) => <Per source={source} what={what} build={props.subject} credit={props.bag} />}
+                  </For>
                 </>
               )}
-            </Show>
-            <Show when={facts.laptopFits}>
-              {(laptop) => (
-                <>
-                  {b.laptopInches ? " · " : ""}
-                  {formatLaptop(laptop().value.inches)} {laptop().value.device}
-                  <Per source={laptop().source} what="laptop fit" build={props.subject} credit={props.bag} />
-                </>
-              )}
-            </Show>
+            </For>
             <Show when={facts.laptopAccess}>
               {(access) => (
                 <>
-                  {b.laptopInches || facts.laptopFits ? " · " : ""}
+                  {laptops.length > 0 ? " · " : ""}
                   {access().text}
                   <Per source={access().source} what="laptop access" build={props.subject} credit={props.bag} />
                 </>
