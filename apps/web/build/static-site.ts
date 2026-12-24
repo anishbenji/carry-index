@@ -12,6 +12,7 @@ import { combinedListings, shortAddressRules, TYPE_SECTIONS } from "../src/direc
 import { DRAWING_BANDS, DRAWING_OVERRIDES, drawingScaleCss, drawingScales } from "../src/drawing-scale.ts";
 import type { renderBody } from "../src/render.tsx";
 import { BOOT_SCRIPT_MAX_BYTES, bootScript, footerBootScript } from "../src/scripts/boot.ts";
+import { backpacksPageChecks } from "./backpack-size.ts";
 import { listingGeometryCss } from "./drawings.ts";
 import { fitAssets } from "./fit.ts";
 import { CARDS_IN_HTML, fabricLists, isBackpack, LATER_CSS } from "./later-cards.ts";
@@ -589,7 +590,9 @@ export function staticSite(options: StaticSiteOptions): Plugin {
       const sections = pages.flatMap(({ page }) =>
         page.kind === "backpacks" && page.group && !page.fallback ? [TYPE_SECTIONS[page.group.types[0]]] : [],
       );
+      const lists = backpacksPageChecks();
       const site = assembleSite({
+        checkList: lists.check,
         combinedCss,
         pages,
         ...(sharing ? { images: sharing.images } : {}),
@@ -642,6 +645,8 @@ export function staticSite(options: StaticSiteOptions): Plugin {
       );
       for (const [fileName, source] of [...site.files, ...(fit?.files ?? []), ...crawler, ...(sharing?.assets ?? [])])
         this.emitFile({ type: "asset", fileName, source });
+      // Rollup waits for this before it writes a file.
+      return lists.finish();
     },
   };
 }

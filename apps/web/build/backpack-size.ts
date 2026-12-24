@@ -1,4 +1,5 @@
-import { brotliCompressSync, constants, gzipSync } from "node:zlib";
+import { promisify } from "node:util";
+import { brotliCompress, brotliCompressSync, constants, gzip, gzipSync } from "node:zlib";
 import { CARDS_IN_HTML } from "./later-cards.ts";
 
 const MAX_HTML = 39_999;
@@ -8,6 +9,17 @@ export function backpackHtmlSizes(html: string): readonly [gzip: number, brotli:
   const brotli = (quality: number) =>
     brotliCompressSync(html, { params: { [constants.BROTLI_PARAM_QUALITY]: quality } }).length;
   return [Math.max(gzip(8), gzip(9)), Math.max(brotli(4), brotli(11))];
+}
+
+/** `backpackHtmlSizes`, on Node's compression threads. */
+async function backpackHtmlSizesAside(html: string): Promise<readonly [gzip: number, brotli: number]> {
+  const gzips = [8, 9].map((level) => promisify(gzip)(html, { level }));
+  const brotlis = [4, 11].map((quality) =>
+    promisify(brotliCompress)(html, { params: { [constants.BROTLI_PARAM_QUALITY]: quality } }),
+  );
+  const largest = async (files: Promise<Buffer>[]) =>
+    Math.max(...(await Promise.all(files)).map((file) => file.length));
+  return [await largest(gzips), await largest(brotlis)];
 }
 
 /**
@@ -26,4 +38,26 @@ export function checkBackpacksPage(
   const sizes = measure(html);
   if (sizes.some((size) => size > MAX_HTML))
     throw new Error(`${file}: the HTML is ${sizes[0]} B gzip and ${sizes[1]} B Brotli, limit ${MAX_HTML} B`);
+}
+
+/**
+ * `checkBackpacksPage` for a whole build: each page's sizes are measured at once, beside the build's other work, and
+ * `finish` rejects, as the check throws, for the first page that cannot ship. A build must wait for it before it writes.
+ */
+export function backpacksPageChecks() {
+  const checks: (() => Promise<void>)[] = [];
+  return {
+    check(count: number, html: string, { file }: { file: string }): void {
+      const measured = backpackHtmlSizesAside(html);
+      // Held until `finish`, so a build that stops earlier for another reason leaves no unhandled rejection.
+      measured.catch(() => {});
+      checks.push(async () => {
+        const sizes = await measured;
+        checkBackpacksPage(count, html, { file, measure: () => sizes });
+      });
+    },
+    async finish(): Promise<void> {
+      for (const check of checks) await check();
+    },
+  };
 }

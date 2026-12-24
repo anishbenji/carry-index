@@ -73,10 +73,21 @@ export function validVersionRows(body: string): boolean {
   return !/<template\b/i.test(rest);
 }
 
+const edgeBrotli = (bytes: Buffer): number =>
+  brotliCompressSync(bytes, { params: { [constants.BROTLI_PARAM_QUALITY]: 4 } }).length;
+const edgeGzip = (bytes: Buffer): number => gzipSync(bytes, { level: 8 }).length;
+
 /** The larger of a text's Brotli 4 and gzip 8 sizes: what the edge may send. */
 export function edgeBytes(text: string): number {
-  const brotli = brotliCompressSync(text, { params: { [constants.BROTLI_PARAM_QUALITY]: 4 } }).length;
-  return Math.max(brotli, gzipSync(text, { level: 8 }).length);
+  const bytes = Buffer.from(text);
+  return Math.max(edgeBrotli(bytes), edgeGzip(bytes));
+}
+
+/** Whether `edgeBytes(a) < edgeBytes(b)`; the gzip of `b`, the slowest part, is left out when its Brotli settles it. */
+export function lighterAtEdge(a: string, b: string): boolean {
+  const most = edgeBytes(a);
+  const bytes = Buffer.from(b);
+  return most < edgeBrotli(bytes) || most < edgeGzip(bytes);
 }
 
 /** Over this size at the edge, the directory's rows drop their weights. */
@@ -651,6 +662,8 @@ export function assembleSite(options: {
    * sheet stops otherwise, since its pages would draw classes (`BAG_BLOCKS`) no rule of theirs serves.
    */
   testWithoutBagSheet?: true;
+  /** Checks each backpack list page; the build gives one that measures them side by side. */
+  checkList?: (count: number, html: string, page: { file: string }) => void;
 }): { files: Map<string, string>; policy: string; served: Map<string, string> } {
   if (options.fontHref !== undefined && !ALLOWED_FONT_HREF.test(options.fontHref)) {
     throw new Error(`fontHref ${JSON.stringify(options.fontHref)} must be a hashed /assets/*.woff2 path`);
@@ -1046,7 +1059,7 @@ export function assembleSite(options: {
         count = body.match(/<li class="card"/g)?.length ?? 0;
         if (count !== expected) throw new Error(`${spec.file}: expected ${expected} full cards, got ${count}`);
       }
-      checkBackpacksPage(count, html, { file: spec.file });
+      (options.checkList ?? checkBackpacksPage)(count, html, { file: spec.file });
     }
     if (page.kind === "bags" && edgeBytes(html) > DIRECTORY_BRIEF_BYTES) {
       body = options.renderBody({ ...page, brief: true }) + late;

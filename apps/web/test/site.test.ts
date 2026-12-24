@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { brotliCompressSync, constants } from "node:zlib";
+import { brotliCompressSync, constants, gzipSync } from "node:zlib";
 import type { PublicModel } from "@cj/schema";
 import { render as mount } from "@solidjs/web";
 import { describe, expect, it } from "vitest";
@@ -16,6 +16,7 @@ import {
   documentHtml,
   edgeBytes,
   largerOnlySelectors,
+  lighterAtEdge,
   needsNoteExtras,
   PAGE_COLOURS,
   sitePages,
@@ -38,6 +39,24 @@ import { PHOTO } from "./photo-fixture.ts";
 const hash = (text: string) => `'sha256-${createHash("sha256").update(text, "utf8").digest("base64")}'`;
 const HEADERS = "# source\n/*\n  Content-Security-Policy: default-src 'none'\n  X-Content-Type-Options: nosniff\n";
 const fakeRender = (page: StaticPage) => `<main>${page.kind}</main>`;
+
+describe("lighterAtEdge", () => {
+  let seed = 7;
+  const letters = Array.from({ length: 3000 }, () => {
+    seed = (seed * 1103515245 + 12345) % 2 ** 31;
+    return "abcdefghijklmnop"[seed % 16];
+  }).join("");
+  const markup = "<p>One</p><p>Two</p>".repeat(9);
+  const texts = ["", "a", markup, letters.slice(0, 2990), letters, `${letters}${markup}`];
+
+  it("answers as the two sizes compared, whichever compression decides", () => {
+    const brotliDecides = (text: string) => edgeBytes(text) > gzipSync(text, { level: 8 }).length;
+    expect(brotliDecides(letters)).toBe(true);
+    expect(brotliDecides(markup)).toBe(false);
+    for (const a of texts)
+      for (const b of texts) expect(lighterAtEdge(a, b), `${a.length} ${b.length}`).toBe(edgeBytes(a) < edgeBytes(b));
+  });
+});
 
 describe("sitePages", () => {
   it("lists the home, listing, one page per model, directory and 404 page, each with its own title and description", () => {
