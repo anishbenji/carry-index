@@ -125,7 +125,7 @@ export const DRAWINGS: Readonly<Record<string, string>> = {
   "bellroy-lite-travel-pack-38l": "bellroy-lite-travel-pack-38l",
 };
 
-/** Required unless BODY_CENTRES explicitly declares side: null. */
+/** Required unless `BODY_CENTRES` declares one absent (`absentViews`). */
 export const VIEWS = ["front", "side"] as const;
 /** Additional views, all shown on listing cards; bag pages put them behind their view switch (`iso` is ¾). */
 export const EXTRA_VIEWS = ["back", "iso"] as const;
@@ -759,10 +759,16 @@ export type BodyCentre = readonly [centre: number, width: number];
 /**
  * The middle of the bag's body in each front, side and back view, measured on 13 Dec 2026 halfway between the body's
  * widest left and right edges. Side pockets count as body. Grab handles, shoulder straps, buckles, zip pulls, bungee
- * cords and hip belts do not. Set side to null only for a signed-off front, back and ¾ set. Its front anchors scale and alignment.
+ * cords and hip belts do not. Set side to null only for a signed-off front, back and ¾ set, and back to null as well only
+ * for a signed-off front and ¾ set. The front of either anchors scale and alignment.
  */
 export const BODY_CENTRES: Readonly<
-  Record<string, Readonly<{ front: BodyCentre; side: BodyCentre | null; back?: BodyCentre }>>
+  Record<
+    string,
+    Readonly<
+      { front: BodyCentre } & ({ side: BodyCentre; back?: BodyCentre } | { side: null; back: BodyCentre | null })
+    >
+  >
 > = {
   "carryology-essentials-sling": { front: [800, 1552], side: [334.5, 864], back: [753, 1514] },
   "pioneer-carry-a4u-sling-2-0": { front: [533.5, 1042], side: [141, 244], back: [506, 983] },
@@ -884,6 +890,10 @@ export const BODY_CENTRES: Readonly<
   "bellroy-lite-travel-pack-30l": { front: [864.5, 1763], side: [709, 1757], back: [930, 1771] },
   "bellroy-lite-travel-pack-38l": { front: [882.5, 1789], side: [620.5, 1353], back: [968.5, 1896] },
 };
+
+/** The views a set's `BODY_CENTRES` row declares it does not have. */
+export const absentViews = (centres: (typeof BODY_CENTRES)[string] | undefined): View[] =>
+  (["side", "back"] as const).filter((view) => centres?.[view] === null);
 
 /**
  * Throws unless the set has a middle for this `view`, measured on a drawing of this width and inside it. The ¾ view has
@@ -1149,7 +1159,7 @@ export function bodyTilt(
 
 export type DrawingSet = { front: Drawing; packed?: Drawing; open?: (Drawing & { label: string })[] } & (
   | { side: Drawing; back?: Drawing; iso?: Drawing }
-  | { side?: never; back: Drawing; iso: Drawing }
+  | { side?: never; back?: Drawing; iso: Drawing }
 );
 
 /** In percent of the drawn height: a smaller shift moves a sketch by less than half a pixel, and every page pays for it. */
