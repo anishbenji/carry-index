@@ -46,7 +46,7 @@ variants:
   short_name: Versa Shell 600D
   page: peak-design-travel-duffel-50l
   link:
-    url: https://www.peakdesign.com/global/products/travel-duffel
+    url: https://www.peakdesign.com/global/products/travel-duffel?Size=50L&Color=Black
     kind: product-page
     affiliate_url: null
   fabric:
@@ -128,7 +128,7 @@ variants:
   short_name: X-Pac VX21
   page: peak-design-travel-duffel-50l-x-pac
   link:
-    url: https://www.peakdesign.com/global/products/travel-duffel
+    url: https://www.peakdesign.com/global/products/travel-duffel?Size=50L&Color=Coyote+X-Pac%E2%84%A2
     kind: product-page
     affiliate_url: null
   fabric:
