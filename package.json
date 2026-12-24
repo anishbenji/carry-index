@@ -107,18 +107,6 @@
       "limit": "11 kB"
     },
     {
-      "name": "apps/web backpack weight chart data, gzip (deferred, ADR-0017)",
-      "path": "apps/web/dist/client/assets/weight-chart-*.json",
-      "gzip": true,
-      "limit": "14 kB"
-    },
-    {
-      "name": "apps/web backpack weight chart data, Brotli (deferred, ADR-0017)",
-      "path": "apps/web/dist/client/assets/weight-chart-*.json",
-      "brotli": true,
-      "limit": "14 kB"
-    },
-    {
       "name": "apps/web listing sort/filter island, gzip (lazy island, under 7 KB so listing total stays under 15 KB, ADR-0017)",
       "path": "apps/web/dist/client/assets/listing-*.js",
       "gzip": true,
