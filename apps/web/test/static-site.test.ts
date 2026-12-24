@@ -2315,6 +2315,16 @@ describe("staticSite", () => {
     );
   }, 30_000);
 
+  it("gives a list page the chart's stylesheet without its comments", async () => {
+    const scripts = ["bags", "large-list", "large-combined", "weight-chart"];
+    const chunks = scripts.map((name) => [`assets/${name}-AbCdEfGh.js`, { type: "chunk" as const, code: "go();\n" }]);
+    const { sources, generate } = await started(["bags"], MADE_UP);
+    await generate({ ...WITH_LISTING, ...Object.fromEntries(chunks) });
+    const css = /<style>([\s\S]*?)<\/style>/.exec(sources.get("backpacks.html") ?? "")?.[1] ?? "";
+    expect(css).toContain("#vplot");
+    expect(css).not.toContain("/*");
+  }, 30_000);
+
   it("reads a version only the UHMWPE list draws at its height, when that list takes the backpacks' sheet", async () => {
     const exporter = `${app}test/restricted-height-export.ts`;
     const { sources, generate } = await started(undefined, { exporter, content: "drawings" });
