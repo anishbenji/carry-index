@@ -448,10 +448,7 @@ export function BackpacksPage(props: {
                   <svg class="touch-axes" font-weight="650" aria-hidden="true" />
                 </div>
                 <small>
-                  <Show when={props.plot.fabrics.length > 0}>
-                    <For each={props.plot.fabrics}>{(name) => <span hidden={!name}>{name}</span>}</For>
-                    <br />
-                  </Show>
+                  <For each={props.plot.fabrics}>{(name) => <span hidden={!name}>{name}</span>}</For>
                   {[
                     classes.length > 1 && `${classes.map((c) => `${MARKS[c]} ${CLASS_NAMES[c]}`).join(" ")}.`,
                     props.plot.split && "A split mark shows more than one fabric.",

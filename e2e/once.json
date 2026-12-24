@@ -2793,6 +2793,13 @@
     "proof": "Run 24 Dec 2026: loading the chart at once, fetching another chart's file with the data, and fetching one on a units or theme change each failed desktop-light on this page; untagged, the first two failed all four setups."
   },
   {
+    "file": "weight-chart.spec.ts",
+    "title": "a filter that hides fabric colours moves nothing below the chart's key",
+    "tag": "once",
+    "reason": "Sets 568 and 320 px widths itself; dark changes colour only.",
+    "proof": "Run 25 Dec 2026: before the fix, 320 px gave 125.25 px under the drawing with the filter on and 146.125 px without it -> failed desktop-light."
+  },
+  {
     "file": "weight-zoom.spec.ts",
     "title": "buttons, keys, Ctrl or Cmd with the wheel and a double click zoom, and Reset or 0 shows the whole chart",
     "tag": "once",
