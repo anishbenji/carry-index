@@ -1,7 +1,7 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { MAX_DRAWING_BYTES } from "../../apps/web/build/drawings.ts";
-import { BODY_CENTRES, EXTRA_VIEWS, OPEN_VIEWS, VIEWS } from "../../apps/web/src/drawings.ts";
+import { absentViews, BODY_CENTRES, EXTRA_VIEWS, OPEN_VIEWS, VIEWS } from "../../apps/web/src/drawings.ts";
 import type { Fit } from "./optimise.ts";
 import { fitDrawing, TOLERANCES } from "./optimise.ts";
 
@@ -37,13 +37,13 @@ export function sketchViews(set: string, folder: string, out: string, approved: 
     for (const view of OPEN_VIEWS.slice(0, extras.length)) {
       if (!extras.includes(view)) throw new Error(`${sketchName(set, view)}: not in ${folder}`);
     }
-  if (BODY_CENTRES[set]?.side === null) {
-    const name = sketchName(set, "side");
+  const absent = absentViews(BODY_CENTRES[set]);
+  for (const view of absent) {
+    const name = sketchName(set, view);
     if (existsSync(join(folder, name)) || existsSync(join(out, name)))
-      throw new Error(`${name}: conflicts with side: null in BODY_CENTRES`);
-    return ["front", ...EXTRA_VIEWS, ...extras] as const;
+      throw new Error(`${name}: conflicts with ${view}: null in BODY_CENTRES`);
   }
-  return [...SERVED_VIEWS, ...extras];
+  return [...SERVED_VIEWS.filter((view) => !absent.includes(view)), ...extras];
 }
 
 /** The file's text, or undefined when there is none. Throws, before reading, on a file larger than the build takes. */
