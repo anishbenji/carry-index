@@ -967,6 +967,42 @@ describe("loadDrawings reads only the catalogue's approved drawings (35 r8, P1)"
     }
   });
 
+  it("accepts a front and ¾ alone only for a set that declares both its side and its back absent", async () => {
+    const { repo, done } = await fullRepo();
+    try {
+      const { rmSync } = await import("node:fs");
+      const row = (back: readonly [number, number] | null) =>
+        ({ ...SYNTHETIC_CENTRES, [code]: { front: [5, 10], side: null, back } }) as const;
+      const boxes = { [code]: { front: [2, 18, [0, 0, 10, 20]] } } as const;
+      const views = (...names: View[]) => [
+        { slug, drawings: names.map((view) => ({ view: CATALOGUE_VIEW[view], file: drawingFile(code, view) })) },
+      ];
+      const pair = views("front", "iso");
+      rmSync(repo + drawingFile(code, "side"));
+      expect(() => loadDrawings(repo, views("front", "back", "iso"), boxes, {}, row(null))).toThrow(
+        /back view conflicts/,
+      );
+      rmSync(repo + drawingFile(code, "back"));
+      expect(() => loadDrawings(repo, pair, boxes, {}, row([5, 10]))).toThrow(/sketch-back/);
+      expect(() => loadDrawings(repo, pair, boxes, {}, SYNTHETIC_CENTRES)).toThrow(/sketch-side/);
+      const { sets, files, pictures } = loadDrawings(repo, pair, boxes, {}, row(null));
+      const [front, iso] = [drawingFile(code, "front"), drawingFile(code, "iso")];
+      expect(new Set(files.keys())).toEqual(new Set([front, iso]));
+      // The body is 16 of the frame's 20 units, so the front is drawn 20 / 16 of the published height.
+      expect(sets[slug]).toEqual({
+        front: { src: servedAddress(files, front), width: 10, height: 20, scale: 1.25 },
+        iso: { src: servedAddress(files, iso), width: 10, height: 20 },
+      });
+      expect([...pictures.keys()]).toEqual([servedAddress(files, iso)]);
+      rmSync(repo + iso);
+      expect(() => loadDrawings(repo, views("front"), boxes, {}, row(null))).toThrow(/sketch-iso/);
+      rmSync(repo + front);
+      expect(() => loadDrawings(repo, views(), boxes, {}, row(null))).toThrow(/sketch-front/);
+    } finally {
+      done();
+    }
+  });
+
   it("gives a tilted front and back their lines' place and scale, and a level one none", async () => {
     const { repo, done } = await fullRepo();
     try {

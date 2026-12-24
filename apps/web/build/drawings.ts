@@ -6,6 +6,7 @@ import type { DrawingScales } from "../src/drawing-scale.ts";
 import { bagPxPerMm, listingDrawHeight, listingSet } from "../src/drawing-scale.ts";
 import type { BodyBoxes, DrawingSet, View, ViewBox } from "../src/drawings.ts";
 import {
+  absentViews,
   BODY_BOXES,
   BODY_CENTRES,
   baseDrop,
@@ -901,11 +902,13 @@ export function loadDrawings(
     const listed = approved.get(slug) ?? [];
     const isApproved = (view: keyof typeof catalogueView) =>
       listed.some((d) => d.view === catalogueView[view] && d.file === drawingFile(code, view));
-    const noSide = bodyCentres[code]?.side === null;
-    if (noSide && (listed.some((d) => d.view === "side") || bodyBoxes[code]?.side))
-      throw new Error(`${code}: side view conflicts with side: null in BODY_CENTRES`);
+    const absent = absentViews(bodyCentres[code]);
+    const noSide = absent.includes("side");
+    for (const view of absent)
+      if (listed.some((d) => d.view === view) || bodyBoxes[code]?.[view])
+        throw new Error(`${code}: ${view} view conflicts with ${view}: null in BODY_CENTRES`);
     // The export drops missing files. Distinguish that from an unapproved view without reading its contents.
-    const required = noSide ? (["front", ...EXTRA_VIEWS] as const) : VIEWS;
+    const required = noSide ? [...VIEWS, ...EXTRA_VIEWS].filter((view) => !absent.includes(view)) : VIEWS;
     if (approved.has(slug)) {
       for (const view of required) {
         if (
@@ -994,7 +997,7 @@ export function loadDrawings(
           ...(perspective && { iso: perspective }),
           ...extra,
         };
-      else if (back && perspective) sets[slug] = { front, back, iso: perspective, ...extra };
+      else if (perspective) sets[slug] = { front, ...(back && { back }), iso: perspective, ...extra };
     }
   }
   return { sets, files, sources: [...sources], pictures };
