@@ -25,7 +25,7 @@ An independent fact-check on 23 Oct 2026 compared every number and claim on this
 - Axoflux 600D fibre.
 - Independent like-for-like nylon vs polyester tests.
 
-## Sources (75, numbered as on the page)
+## Sources (79, numbered as on the page)
 
 1. [Britannica — Nylon](https://www.britannica.com/science/nylon)
 2. [Swicofil — Fibre density chart](https://www.swicofil.com/commerce/basic-information/yarn-manual/density-chart)
