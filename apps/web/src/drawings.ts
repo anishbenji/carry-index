@@ -111,6 +111,7 @@ export const DRAWINGS: Readonly<Record<string, string>> = {
   "bellroy-venture-sling-9l": "bellroy-venture-sling-9l",
   "bellroy-venture-sling-6l": "bellroy-venture-sling-6l",
   "bellroy-venture-hip-pack-1-5l": "bellroy-venture-hip-pack-1-5l",
+  "bellroy-venture-ready-sling-2-5l": "bellroy-venture-ready-sling-2-5l",
 };
 
 /** Required unless BODY_CENTRES explicitly declares side: null. */
@@ -684,6 +685,10 @@ export const BODY_BOXES: Readonly<Record<string, BodyBoxes>> = {
     front: [35, 2542, [0, 0, 6596, 2577]],
     back: [35, 2540, [0, 0, 5653, 2596]],
   },
+  "bellroy-venture-ready-sling-2-5l": {
+    front: [35, 2066, [0, 0, 6596, 2101]],
+    back: [126, 2564, [0, 0, 4933, 2600]],
+  },
 };
 
 /** Where a view's width or depth line is centred: `[centre, width]`, the body's middle and the viewBox's width it was
@@ -805,6 +810,7 @@ export const BODY_CENTRES: Readonly<
   "bellroy-venture-sling-9l": { front: [3116.5, 6239], side: null, back: [2604, 5946] },
   "bellroy-venture-sling-6l": { front: [3149.5, 6339], side: null, back: [2702, 5379] },
   "bellroy-venture-hip-pack-1-5l": { front: [3329.5, 6596], side: null, back: [2858.5, 5653] },
+  "bellroy-venture-ready-sling-2-5l": { front: [3355.5, 6596], side: null, back: [2365, 4933] },
 };
 
 /**
@@ -910,6 +916,7 @@ export const SCALED_VIEWS: Readonly<Record<string, readonly View[]>> = {
   "goruck-gym-bag-38l": ["front"], // +15.2 %: the handles stand above the front's body.
   // Approved with its listing size (owner, 24 Dec 2026).
   "cotopaxi-allpa-42l-travel-pack": ["back"], // +2.5 % against the front, as it has no side view.
+  "bellroy-venture-ready-sling-2-5l": ["back"], // +3.1 % against the front, as it has no side view.
 };
 
 /** A listing fit: the share of its band's scale its views are drawn at, and its ¾'s height over theirs. */

@@ -4411,3 +4411,15 @@ pack-hacker-bellroy-venture-hip-pack:
   publisher: Pack Hacker
   archived: null
   last_ok: '2026-12-24'
+bellroy-venture-ready-sling-2-5l:
+  url: https://bellroy.com/products/venture-ready-sling?size=2.5l
+  kind: maker-page
+  publisher: Bellroy
+  archived: null
+  last_ok: '2026-12-24'
+pack-hacker-bellroy-venture-ready-sling-2-5l:
+  url: https://www.packhacker.com/travel-gear/bellroy/venture-ready-sling-2-5l/
+  kind: review
+  publisher: Pack Hacker
+  archived: null
+  last_ok: '2026-12-24'
