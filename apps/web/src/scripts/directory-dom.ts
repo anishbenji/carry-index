@@ -380,22 +380,22 @@ export function initDirectory(doc: Document): void {
     used: Element | null = panel.contains(doc.activeElement) ? doc.activeElement : null,
   ) => {
     const packs = LARGE && doc.getElementById("packs");
+    let above = false;
     if (later && packs && !later.pages.wanted.push && !later.pages.wanted.id) {
       const bottomOf = (el: Element) => el.getBoundingClientRect().bottom;
-      if (bottomOf(packs) <= 1) {
-        used = [...doc.querySelectorAll("#packs ~ section")].find((el) => bottomOf(el) > 1) ?? null;
-        // Chromium counts a card that moves above the window as a layout shift when its old place in the page is where
-        // the window now is. It counts nothing transparent, so the list is, for one frame.
-        packs.style.opacity = "0";
-        view.requestAnimationFrame(() =>
-          view.requestAnimationFrame(() => {
-            packs.style.opacity = "";
-          }),
-        );
-      } else if (anchor?.matches("section")) used ??= anchor;
+      above = bottomOf(packs) <= 1;
+      if (above) used = [...doc.querySelectorAll("#packs ~ section")].find((el) => bottomOf(el) > 1) ?? null;
+      else if (anchor?.matches("section")) used ??= anchor;
     }
     const { top, bottom } = used?.getBoundingClientRect() ?? { top: 0, bottom: 0 };
     redraw();
+    if (packs && above) {
+      // Chromium counts a card that moves above the window as a layout shift when its old place in the page is where the
+      // window now is. A list laid out afresh has no old place. Nothing is painted in between: this is one task.
+      packs.style.display = "none";
+      packs.getBoundingClientRect();
+      packs.style.display = "";
+    }
     if (bottom > 0 && top < view.innerHeight && used?.getClientRects().length)
       view.scrollBy({ top: used.getBoundingClientRect().top - top, behavior: "instant" });
   };

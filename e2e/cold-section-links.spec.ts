@@ -202,11 +202,26 @@ for (const width of [320, 1280]) {
         });
       const before = await place();
       expect(Math.abs(before.top)).toBeLessThanOrEqual(1);
+      // A reader can scroll up into the list at any moment, so no frame may leave it out.
+      await page.evaluate(() => {
+        const seen = new Set<string>();
+        const sample = () => {
+          for (const el of document.querySelectorAll("#packs, #packs .cards")) {
+            const { opacity, visibility, display } = getComputedStyle(el);
+            seen.add(`${el.tagName} opacity ${opacity}, ${visibility}${display === "none" ? ", not displayed" : ""}`);
+          }
+          requestAnimationFrame(sample);
+        };
+        sample();
+        Object.assign(window, { listLooks: () => [...seen].sort((a, b) => a.localeCompare(b)) });
+      });
       gate.resolve();
       await expect(page.locator("[data-count]")).toContainText(/^\d+ of \d+ /);
       const after = await place();
       expect.soft(Math.abs(after.top - before.top)).toBeLessThanOrEqual(1);
       expect(after.shifts).toEqual(before.shifts);
+      const looks = await page.evaluate(() => (window as unknown as { listLooks: () => string[] }).listLooks());
+      expect(looks).toEqual(["OL opacity 1, visible", "SECTION opacity 1, visible"]);
     });
   }
 

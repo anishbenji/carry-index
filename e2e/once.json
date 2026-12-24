@@ -480,7 +480,7 @@
     "title": "/slings?type=crossbody#map stays in place at 320 px when its filters apply after paint",
     "tag": "phone-light",
     "reason": "Sets a 320x900 window itself; dark changes colour only.",
-    "proof": "Run 24 Dec 2026: with the list not transparent for a frame Chromium reported a layout shift; failed phone-light."
+    "proof": "Run 24 Dec 2026: without the fresh layout Chromium reported a layout shift; failed phone-light."
   },
   {
     "file": "cold-section-links.spec.ts",
@@ -501,7 +501,7 @@
     "title": "/slings?type=crossbody#map stays in place at 1280 px when its filters apply after paint",
     "tag": "once",
     "reason": "Sets a 1280x900 window itself; dark changes colour only.",
-    "proof": "Run 24 Dec 2026: with the list not transparent for a frame Chromium reported a layout shift; failed desktop-light."
+    "proof": "Run 24 Dec 2026: without the fresh layout Chromium reported a layout shift; failed desktop-light."
   },
   {
     "file": "cold-section-links.spec.ts",
