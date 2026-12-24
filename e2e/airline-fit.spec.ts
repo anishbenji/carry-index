@@ -243,6 +243,29 @@ test("list cards share one summary and keep the airline panel off the list", asy
   expect(problems).toEqual([]);
 });
 
+test("At a glance keeps its space above airline fit on a bag without points, on its page and its card", {
+  tag: "@once",
+}, async ({ page }) => {
+  for (const at of [path, "/backpacks"])
+    for (const width of [320, 390, 768, 1280]) {
+      await page.setViewportSize({ width, height: 900 });
+      await gotoReady(page, at);
+      const card = page.locator("div.card:has(.reviews), .cards > .card:has(.reviews)").first();
+      await card.scrollIntoViewIfNeeded();
+      const gaps = await card.evaluate((el) => {
+        const shown = (selector: string) => [...el.querySelectorAll(selector)].find((each) => each.checkVisibility());
+        const gapTo = (selector: string) =>
+          (shown(selector)?.getBoundingClientRect().top ?? Number.NaN) -
+          (shown(".ataglance")?.getBoundingClientRect().bottom ?? Number.NaN);
+        const points = gapTo(".reviews > *");
+        el.querySelector(".reviews")?.remove();
+        return { points, fit: gapTo(".af") };
+      });
+      expect(gaps.points, `${at} ${width}`).toBeGreaterThan(0);
+      expect(gaps.fit, `${at} ${width}`).toBeCloseTo(gaps.points, 1);
+    }
+});
+
 test.describe("list cards without JavaScript", () => {
   test.use({ javaScriptEnabled: false });
   test("leave no blank chart space and link to the bag", async ({ page }) => {

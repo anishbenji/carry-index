@@ -12,6 +12,100 @@ when that release's production deploy step finished. A release that changes noth
 Changes merged since the last release are described in [docs/changes/](docs/changes/), one file per change, until
 the release that deploys them lists them here.
 
+## [2026.12.25.6] - 2026-12-25
+
+Deployed 03:59 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/51677853703/attempts/1)).
+
+A browser test now expects "Page 1" in the backpacks heading when a filter leaves more than 20 bags,
+as the site shows it.
+
+### Changed
+
+- When a link opens a filtered backpack or sling list at its weight chart, "Clear filters" there answers sooner on a
+  phone.
+
+## [2026.12.25.5] - 2026-12-25
+
+Deployed 02:59 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/51669527906/attempts/1)).
+
+### Fixed
+
+- On a bag with no listed points, "At a glance" no longer touches the line above "Airline fit", on the bag's page and in the lists.
+- On a bag's page, when the Zips or Laptop cell has more than one entry, the next one's line no longer starts with a stray dot.
+
+## [2026.12.25.4] - 2026-12-25
+
+Deployed 02:47 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/51667446955/attempts/1)).
+
+This adds releases 2026.12.25.1 to 2026.12.25.3 to the changelog.
+
+### Added
+
+- Added back drawings of the GORUCK GR0 X-PAC 16L and Bullet Ruck Laptop 16L.
+
+## [2026.12.25.3] - 2026-12-25
+
+Deployed 01:03 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/51652728923/attempts/1)).
+
+### Added
+
+- Cotopaxi Allpa 30L Gear Hauler Tote and Allpa 60L Gear Hauler Tote, each in the standard and Del Día versions, with their specs, sources and line drawings.
+
+## [2026.12.25.2] - 2026-12-25
+
+Deployed 00:26 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/51647302483/attempts/1)).
+
+### Added
+
+- Added back drawings of 7 GORUCK bags: the Bullet Ruck Classic 15L and Double Compartment 18L, GR1 21L and 26L, and GR2 26L, 34L and 40L.
+- Added drawings of the open main compartment for 29 bags:
+  - Able Carry Core Sling Plus, Daybreaker 2 and Max EDC
+  - Aer City Pack 2 and Day Sling 4 Max
+  - Almond Oak Travel Backpack V1 25L
+  - ALPAKA Momentum Backpack
+  - Boundary Supply Errant Pro X-Pac 30L
+  - Ctactical CT15 Lite, CT15 Plus, CT21 Lite and CT21 Plus
+  - EVERGOODS Civic Half Zip 22L, Civic Panel Loader 16L and 24L, Civic Travel Bag 20L and 35L, and Mountain Panel Loader 22L
+  - Fyro Citta Sling 3L and Levo 36L
+  - Matador 18L Personal Item Travel Pack
+  - Moment Everything Sling 4L
+  - Pioneer Carry A4U Sling 2.0 and Panda Pack
+  - Rework Toshi Pack 20L V2 and Toshi Sling 6L V2
+  - Tortuga Superlite Daily
+  - ULA Cicada 22L and Dragonfly 30L
+
+## [2026.12.25.1] - 2026-12-25
+
+Deployed 00:09 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/51644711102/attempts/1)).
+
+This adds releases 2026.12.24.12 to 2026.12.24.13 to the changelog.
+
+### Added
+
+- Bellroy Venture Ready Duffel 40L, with its specs, sources and line drawings.
+- Bellroy Venture Ready Duffel 55L, with its specs, sources and line drawings.
+
+## [2026.12.24.13] - 2026-12-24
+
+Deployed 23:29 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/51638580127/attempts/1)).
+
+### Fixed
+
+- On a filtered backpack list, clearing the filters from the weight chart keeps the page at the chart. In Safari it used
+  to throw the page far up the list.
+- A link to the chart of a filtered backpack list, such as `/backpacks?volume=20-24#map`, opens at the chart instead of
+  past it.
+
+## [2026.12.24.12] - 2026-12-24
+
+Deployed 23:10 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/51635546856/attempts/1)).
+
+No change to the site. This adds releases 2026.12.24.9 to 2026.12.24.11 to the changelog.
+
+A browser test of the bag page now expects one caption for each open view a bag has.
+
+A bag page can now show the back drawing of a bag that has no ¾ drawing; no bag on the site needs it yet.
+
 ## [2026.12.24.11] - 2026-12-24
 
 Deployed 21:25 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/51618511727/attempts/1)).
@@ -3465,7 +3559,15 @@ Deployed 15:46 IST. The first deployment, with no pages yet.
   data and only allowed files go out. A release is a build whose production deploy succeeded.
 - Security headers on every response.
 
-[Unreleased]: https://github.com/anishbenji/carry-index/compare/9ed4b1e...main
+[Unreleased]: https://github.com/anishbenji/carry-index/compare/6a339ec...main
+[2026.12.25.6]: https://github.com/anishbenji/carry-index/compare/1131050...6a339ec
+[2026.12.25.5]: https://github.com/anishbenji/carry-index/compare/69eb96b...1131050
+[2026.12.25.4]: https://github.com/anishbenji/carry-index/compare/4899da6...69eb96b
+[2026.12.25.3]: https://github.com/anishbenji/carry-index/compare/f759a17...4899da6
+[2026.12.25.2]: https://github.com/anishbenji/carry-index/compare/b8b19ea...f759a17
+[2026.12.25.1]: https://github.com/anishbenji/carry-index/compare/45d0ee8...b8b19ea
+[2026.12.24.13]: https://github.com/anishbenji/carry-index/compare/f895e5c...45d0ee8
+[2026.12.24.12]: https://github.com/anishbenji/carry-index/compare/9ed4b1e...f895e5c
 [2026.12.24.11]: https://github.com/anishbenji/carry-index/compare/864d735...9ed4b1e
 [2026.12.24.10]: https://github.com/anishbenji/carry-index/compare/604ee78...864d735
 [2026.12.24.9]: https://github.com/anishbenji/carry-index/compare/21455c3...604ee78

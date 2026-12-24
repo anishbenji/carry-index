@@ -148,10 +148,10 @@ test("every approved listing view loads in order on scroll and bag drawings load
     }
   }
 
-  // The back waits behind the switch only where it pairs with the ¾; a wide bag's stands beside its side (D395).
+  // A back waits behind the switch, here with a ¾; a wide bag's stands beside its side (D395).
   const [slug, code] =
     Object.entries(DRAWINGS).find(
-      ([slug, set]) => SCALED_VIEWS[set]?.includes("back") && !bagLayout(SETS[slug], true).wide,
+      ([slug, set]) => SCALED_VIEWS[set]?.includes("back") && SETS[slug]?.iso && !bagLayout(SETS[slug], true).wide,
     ) ?? [];
   if (!slug || !code) throw new Error("Expected a bag with a dimensioned back drawing");
   await page.goto(`/bags/${slug}`);
