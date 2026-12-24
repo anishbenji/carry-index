@@ -263,7 +263,11 @@ test("photo-free desktop sketches stay at the top of their column", { tag: "@onc
   const panel = await draw.boundingBox();
   const views = await draw.locator(".v-fs").boundingBox();
   const back = await draw.locator(".v-bi").boundingBox();
-  const caption = await draw.locator(".fig-cap").boundingBox();
+  // The four views share the first caption; each open view, or else the packed one, has its own below them.
+  const count = (view: string) => bag.drawings.filter((drawing) => drawing.view === view).length;
+  const captions = draw.locator(".fig-cap");
+  await expect(captions, `${bag.slug}'s captions`).toHaveCount(1 + (count("open") || count("packed")));
+  const caption = await captions.first().boundingBox();
   expect(views?.y).toBeLessThanOrEqual((panel?.y ?? 0) + 2);
   expect(back?.y).toBeLessThanOrEqual((panel?.y ?? 0) + 300);
   expect(caption?.y).toBeLessThanOrEqual((back?.y ?? 0) + 300);
@@ -305,7 +309,9 @@ for (const { widths, third } of LABEL_WIDTHS.flatMap((widths) => THIRDS.map((thi
       const unscaled = model.drawings.length - scaled;
       const { wide } = bagLayout(exportedDrawingSets()[slug], true);
       // A wide bag's back stands beside its side, so its second pair is the ¾ alone (D395), as for a bag without a back.
-      const second = recorded.filter((view) => view === "iso" || (view === "back" && !wide)).length;
+      const behind = recorded.filter((view) => view === "iso" || (view === "back" && !wide));
+      const second = behind.length;
+      const switchName = second > 1 ? /^Back & ¾ views/ : behind[0] === "back" ? /^Back view/ : /^¾ view/;
       for (const width of widths) {
         await openAtWidth(page, `/bags/${slug}`, width);
         const draw = page.locator("div.card .draw");
@@ -318,8 +324,7 @@ for (const { widths, third } of LABEL_WIDTHS.flatMap((widths) => THIRDS.map((thi
         const rulers: number[] = [];
         const captions: number[] = [];
         for (const checked of switched ? [false, true] : [false]) {
-          if (switched)
-            await page.getByRole("checkbox", { name: second === 1 ? /^¾ view/ : /Back & ¾ views/ }).setChecked(checked);
+          if (switched) await page.getByRole("checkbox", { name: switchName }).setChecked(checked);
           const images = draw.locator(".dviews img:visible");
           await expect(page.locator("div.card :is(.draw,.unscaled-panel) img:visible"), context).toHaveCount(
             (checked ? second : first) + unscaled,
@@ -418,7 +423,7 @@ for (const { widths, third } of LABEL_WIDTHS.flatMap((widths) => THIRDS.map((thi
         expect(Math.abs(result.end), context).toBeLessThanOrEqual(1);
         if (!wide) {
           // The two-row ¾ stands as tall as the back to its width line, or as its share of the row allows.
-          expect(Math.abs(result.iso - result.target), context).toBeLessThanOrEqual(2);
+          if (recorded.includes("iso")) expect(Math.abs(result.iso - result.target), context).toBeLessThanOrEqual(2);
           if (width < 900) expect(result.right, context).toBeGreaterThanOrEqual(8);
         }
       }
