@@ -49,7 +49,7 @@ model:
     text: "A weekend backpack that opens like a suitcase and loads from the top on the move."
     basis: ours
     decided: '2026-12-23'
-    source: bellroy-venture-travel-pack-26l
+    source: pack-hacker-bellroy-venture-travel-pack-26l
 variants:
 - id: bellroy-venture-travel-pack-26l-element-coated-nylon
   name: Venture Travel Pack 26L
