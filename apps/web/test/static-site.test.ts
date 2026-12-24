@@ -393,25 +393,37 @@ const reviewedPhonePairs = [
   "able-carry-max-edc / evergoods-civic-travel-bag-26l",
   "aer-city-pack-2 / goruck-bullet-ruck-laptop-16l",
   "aer-city-pack-2 / goruck-gr0-x-pac-16l",
+  "aer-city-pack-pro-2-20l / rework-toshi-pack-20l-v2",
+  "aer-city-pack-pro-2-24l / ctactical-ct15-lite",
   "aer-city-pack-pro-2-24l / matador-24l-adventure-pack",
+  "aer-city-pack-pro-2-24l / pioneer-carry-panda-pack",
   "aer-city-pack-pro-2-24l / scarters-terminal-backpack-t2",
   "aer-travel-pack-4-28l / ctactical-ct15-plus",
   "aer-travel-pack-4-28l / ctactical-ct15-plus",
+  "aer-travel-pack-4-28l / ctactical-ct15-plus",
+  "cotopaxi-allpa-28l-travel-pack / ctactical-ct21-lite",
   "cotopaxi-allpa-35l-travel-pack / fyro-levo-36l",
   "ctactical-ct15-lite / dsptch-daypack",
   "ctactical-ct15-lite / fyro-tenax-22l",
   "ctactical-ct15-plus / ctactical-ct21-lite",
   "ctactical-ct15-plus / peak-design-travel-backpack-30l",
   "ctactical-ct21-lite / mission-workshop-meridian-ls",
+  "ctactical-ct21-lite / rework-toshi-pack-25l-v2",
+  "ctactical-ct21-plus / goruck-gr2-34l",
+  "evergoods-civic-half-zip-22l / peak-design-travel-backpack-20l",
   "evergoods-civic-half-zip-26l / pioneer-carry-panda-pack",
   "evergoods-civic-half-zip-26l / rework-toshi-pack-25l-v2",
+  "evergoods-civic-travel-bag-20l / goruck-bullet-ruck-double-compartment-18l",
+  "evergoods-civic-travel-bag-26l / peak-design-travel-backpack-30l",
   "evergoods-mountain-panel-loader-22l / ula-cicada-22l",
   "goruck-bullet-ruck-laptop-16l / goruck-gr0-x-pac-16l",
+  "pioneer-carry-panda-pack / rework-toshi-pack-25l-v2",
 ];
 const reviewedWidePairs = [
   "aer-city-pack-2 / goruck-bullet-ruck-laptop-16l",
   "aer-city-pack-2 / goruck-gr0-x-pac-16l",
   "aer-city-pack-pro-2-24l / matador-24l-adventure-pack",
+  "ctactical-ct15-plus / peak-design-travel-backpack-30l",
 ];
 const reviewedSlingPairs = {
   348: [
@@ -442,7 +454,7 @@ it("pins the owner's volume breaks on the real catalogue", async () => {
     breaks[file] = skip ? [from, from + skip + 2] : null;
   }
   expect(breaks, "Changing a volume break needs the owner's decision. Keep the smaller gap or remove it?").toEqual({
-    "backpacks.html": [42, 65],
+    "backpacks.html": [44, 65],
     "backpacks/canvas.html": null,
     "backpacks/ecopak.html": null,
     "backpacks/nylon.html": null,

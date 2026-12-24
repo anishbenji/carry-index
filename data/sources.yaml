@@ -4176,6 +4176,24 @@ cotopaxi-eu-allpa-35l-travel-pack:
   publisher: Cotopaxi
   archived: null
   last_ok: '2026-12-23'
+cotopaxi-allpa-42l-travel-pack:
+  url: https://www.cotopaxi.com/products/allpa-42l-travel-pack-3
+  kind: maker-page
+  publisher: Cotopaxi
+  archived: null
+  last_ok: '2026-12-23'
+cotopaxi-allpa-42l-travel-pack-whiskey:
+  url: https://www.cotopaxi.com/products/allpa-42l-travel-pack-7
+  kind: maker-page
+  publisher: Cotopaxi
+  archived: null
+  last_ok: '2026-12-23'
+cotopaxi-jp-allpa-42l-travel-pack:
+  url: https://cotopaxi.jp/products/allpa-42l-travel-pack
+  kind: maker-page
+  publisher: Cotopaxi
+  archived: null
+  last_ok: '2026-12-23'
 cotopaxi-help-allpa-del-dia:
   url: https://help.cotopaxi.com/what-is-the-difference-between-the-classic-allpa-and-the-del-dia-allpa-HyVBFgOo_
   kind: maker-page

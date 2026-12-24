@@ -2289,6 +2289,9 @@ const approved: Record<string, { versions: string[]; comparison?: string }> = {
   "cotopaxi/cotopaxi-allpa-35l-travel-pack": {
     versions: ["allpa-35l-travel-pack-840d", "allpa-35l-travel-pack-del-dia"],
   },
+  "cotopaxi/cotopaxi-allpa-42l-travel-pack": {
+    versions: ["allpa-42l-travel-pack-840d"],
+  },
   "ctactical/ctactical-ct15-lite": {
     versions: [
       "ct15-lite-cordura-nylon-1000d",
