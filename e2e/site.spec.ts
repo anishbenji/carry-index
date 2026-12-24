@@ -3,6 +3,7 @@ import AxeBuilder from "@axe-core/playwright";
 import type { CDPSession, Page, Request } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import { drawingViews } from "../apps/web/src/drawing-scale.ts";
+import type { DrawingSet } from "../apps/web/src/drawings.ts";
 import { readPhotos } from "../packages/pipeline/src/catalogue.ts";
 import { approvedViews, exportedDrawingSets, exportedModels } from "./drawing-catalogue.ts";
 import { MENU } from "./journal.ts";
@@ -269,9 +270,34 @@ test("nothing but the page, the font and the page's own images starts before the
       };
     }, controlsFor(path).source);
   const origin = new URL(page.url()).origin;
-  const drawingAddresses = Object.values(exportedDrawingSets()).flatMap((views) =>
-    drawingViews(views).map(([, drawing]) => drawing.src),
-  );
+  const sets = exportedDrawingSets();
+  const drawingSources = (bag: DrawingSet | undefined) =>
+    [
+      ...drawingViews(bag).map(([, drawing]) => drawing),
+      ...(bag?.open ?? []),
+      ...(bag?.packed ? [bag.packed] : []),
+    ].map((drawing) => drawing.src);
+  const drawingAddresses = Object.values(sets).flatMap(drawingSources);
+  // The browser starts a lazy drawing near the screen early, so a bag page may load its own before the largest paint.
+  const ownLazyDrawings = (path: string) =>
+    page.evaluate(
+      (own) => {
+        const views = [...document.querySelectorAll("main .draw .v-fs img")];
+        return [...document.querySelectorAll<HTMLImageElement>("main figure img")]
+          .filter(
+            (img) => own.includes(img.getAttribute("src") ?? "") && img.loading === "lazy" && img.checkVisibility(),
+          )
+          .filter((img) => views.every((view) => view.compareDocumentPosition(img) & Node.DOCUMENT_POSITION_FOLLOWING))
+          .map((img) => img.src);
+      },
+      path.startsWith("/bags/") ? drawingSources(sets[path.slice("/bags/".length)]) : [],
+    );
+  const refused = (address: string, allowed: string[]) => {
+    const url = new URL(address);
+    const known = url.search === "" || drawingAddresses.includes(url.pathname + url.search);
+    if (url.origin !== origin || !known) return true;
+    return !FONT_FILE.test(url.pathname) && !allowed.includes(address);
+  };
   for (const { path, images } of pages) {
     await page.goto(path);
     await expect(page.locator('[data-controls="prefs"]').first()).toBeVisible();
@@ -301,6 +327,37 @@ test("nothing but the page, the font and the page's own images starts before the
       expect(() => expectAllowed(path, images, after), `${path}: a sketch is no note figure`).toThrow();
     } else {
       expect(after, path).toEqual(before);
+      const isOther = (slug: string) => `/bags/${slug}` !== path;
+      const otherDrawing = Object.entries(sets).find(([slug, bag]) => isOther(slug) && bag.open)?.[1].open?.[0]?.src;
+      const otherPhoto = photos.find((photo) => isOther(photo.bag))?.path;
+      if (!otherDrawing || !otherPhoto) throw new Error("no other bag with an open drawing and a photo");
+      const planted = await page.evaluate(
+        (sources) => {
+          const figure = document.createElement("figure");
+          const lazy = sources.map((src) => {
+            const img = document.createElement("img");
+            img.loading = "lazy";
+            img.width = 10;
+            img.height = 10;
+            img.alt = "";
+            img.src = src;
+            return img;
+          });
+          // A preload, since the site's Trusted Types policy lets no test set a script's address.
+          const script = document.createElement("link");
+          script.rel = "modulepreload";
+          script.href = "/assets/zz.js";
+          figure.append(...lazy, script);
+          document.querySelector("main")?.append(figure);
+          return [...lazy.map((img) => img.src), script.href];
+        },
+        [otherDrawing, otherPhoto],
+      );
+      const allowed = [...(await allowedImages(images)), ...(await ownLazyDrawings(path))];
+      expect(
+        planted.filter((url) => !refused(url, allowed)),
+        `${path}: another bag's drawing, its photo and a script are refused`,
+      ).toEqual([]);
     }
   }
   const cdp = await page.context().newCDPSession(page);
@@ -367,6 +424,7 @@ test("nothing but the page, the font and the page's own images starts before the
           expect(view.afterViews, view.url).toBe(true);
           if (view.shown) allowed.push(view.url);
         }
+        allowed.push(...(await ownLazyDrawings(path)));
         for (const photo of gallery) {
           expect(photo.loading, photo.url).toBe("lazy");
           expect(photo.afterViews, photo.url).toBe(true);
@@ -376,12 +434,7 @@ test("nothing but the page, the font and the page's own images starts before the
       }
       const early = resources.filter((entry) => entry.start < slow.lcp);
       const unexpected = early
-        .filter((entry) => {
-          const url = new URL(entry.url);
-          const known = url.search === "" || drawingAddresses.includes(url.pathname + url.search);
-          if (url.origin !== origin || !known) return true;
-          return !FONT_FILE.test(url.pathname) && !allowed.includes(entry.url);
-        })
+        .filter((entry) => refused(entry.url, allowed))
         .map((entry) => `${entry.url} at ${Math.round(entry.start)} ms, LCP ${Math.round(slow.lcp)} ms`);
       expect(unexpected, `${path}: started before LCP`).toEqual([]);
       expect(early.filter((entry) => FONT_FILE.test(new URL(entry.url).pathname)).length, path).toBeLessThanOrEqual(1);
