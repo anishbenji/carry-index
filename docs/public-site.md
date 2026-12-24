@@ -315,8 +315,9 @@ fabric family notes) is in `src/pages.tsx`.
   script wires them, so their line or lines are held open at any width and text size. They stay at the top of the screen
   for as long as the chart is there, and a dimmed one does nothing.
   The chart itself is not a tab stop, as the buttons do all its keys do. "Zoom to these" fits the compared bags, or what
-  the filters leave, or the chosen bag. Several bags take no more of the chart than shows at once, and the page scrolls
-  back if the highest of them landed above the window or under the buttons. Nothing animates. A name's place is kept from its bag's first mark, so names
+  the filters leave, or the chosen bag. Several bags take no more of the chart than shows at once, unless
+  they are too far apart for it. The page then scrolls by the least that puts them between the buttons and the foot of
+  the window, or the details over it; if they cannot all fit, the highest shows. Nothing animates. A name's place is kept from its bag's first mark, so names
   travel with their bags while the chart moves; when it stops (`aria-busy` turns `false`) they are placed again and a
   live region says how many bags are in view, and between which volumes and weights.
 - `src/weight/compare.ts` holds up to five bags. They stay highlighted whatever the filters leave, wherever the zoomed
