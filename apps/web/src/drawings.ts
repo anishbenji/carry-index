@@ -114,6 +114,8 @@ export const DRAWINGS: Readonly<Record<string, string>> = {
   "peak-design-travel-duffel-80l": "peak-design-travel-duffel-80l",
   "peak-design-travel-duffelpack-65l": "peak-design-travel-duffelpack-65l",
   "peak-design-travel-weekender-25l": "peak-design-travel-weekender-25l",
+  "bellroy-venture-ready-duffel-40l": "bellroy-venture-ready-duffel-40l",
+  "bellroy-venture-ready-duffel-55l": "bellroy-venture-ready-duffel-55l",
 };
 
 /** Required unless `BODY_CENTRES` declares one absent (`absentViews`). */
@@ -706,6 +708,14 @@ export const BODY_BOXES: Readonly<Record<string, BodyBoxes>> = {
     back: [624, 2393, [0, -35, 2851, 2536]],
     side: [615, 2359, [0, 0, 2171, 2500]],
   },
+  "bellroy-venture-ready-duffel-40l": {
+    front: [1385, 2527.5, [0, 0, 2127, 2565]],
+    back: [1416, 2534, [0, 0, 2140, 2565]],
+  },
+  "bellroy-venture-ready-duffel-55l": {
+    front: [1389.5, 2529, [0, 0, 2138, 2565]],
+    back: [1375, 2528.5, [0, 0, 2365, 2567]],
+  },
 };
 
 /** Where a view's width or depth line is centred: `[centre, width]`, the body's middle and the viewBox's width it was
@@ -836,6 +846,8 @@ export const BODY_CENTRES: Readonly<
   "peak-design-travel-duffel-80l": { front: [1659, 3324], side: [876.5, 1756] },
   "peak-design-travel-duffelpack-65l": { front: [800, 1600], side: [578.9, 1158], back: [1034, 2079] },
   "peak-design-travel-weekender-25l": { front: [1323, 2822], side: [1409, 2171], back: [1518, 2851] },
+  "bellroy-venture-ready-duffel-40l": { front: [1065, 2127], side: null, back: [1070, 2140] },
+  "bellroy-venture-ready-duffel-55l": { front: [1071.5, 2138], side: null, back: [1165.5, 2365] },
 };
 
 /** The views a set's `BODY_CENTRES` row declares it does not have. */
@@ -945,6 +957,7 @@ export const SCALED_VIEWS: Readonly<Record<string, readonly View[]>> = {
   "goruck-gym-bag-38l": ["front"], // +15.2 %: the handles stand above the front's body.
   // Approved with its listing size (owner, 24 Dec 2026).
   "cotopaxi-allpa-42l-travel-pack": ["back"], // +2.5 % against the front, as it has no side view.
+  "bellroy-venture-ready-duffel-40l": ["back"], // 2.2 % against the front, as it has no side view.
 };
 
 /** A listing fit: the share of its band's scale its views are drawn at, and its ¾'s height over theirs. */
