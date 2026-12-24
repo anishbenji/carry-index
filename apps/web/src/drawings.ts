@@ -962,7 +962,7 @@ export const SCALED_VIEWS: Readonly<Record<string, readonly View[]>> = {
   "aer-day-sling-4": ["front", "back"], // -1.5 % and +3.4 %.
   "aer-pro-sling": ["back"], // +11.8 %.
   "aer-city-sling-3": ["back"], // +3.5 %.
-  "aer-street-sling": ["back"], // -1.5 %.
+  "aer-street-sling": ["back"],
   "aer-go-sling-2": ["back"], // +9.4 %.
   // "scaling changes are fine - this should be the standard going forward got side, back & front views" (owner, 17 Dec 2026, D424)
   "db-weigh-lighter-backpack-25l": ["front", "back"], // -2.6 % and +4.0 %: the hip belt hangs below the back's body.
