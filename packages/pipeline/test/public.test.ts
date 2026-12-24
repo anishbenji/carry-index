@@ -2287,7 +2287,9 @@ const approved: Record<string, { versions: string[]; comparison?: string }> = {
   "bellroy/bellroy-venture-sling-6l": { versions: ["bellroy-venture-sling-6l-baida-nylon"] },
   "bellroy/bellroy-venture-hip-pack-1-5l": { versions: ["bellroy-venture-hip-pack-1-5l-baida-nylon"] },
   "bellroy/bellroy-venture-ready-sling-2-5l": { versions: ["bellroy-venture-ready-sling-2-5l-baida-nylon"] },
-  "bellroy/bellroy-venture-travel-crossbody-3l": { versions: ["bellroy-venture-travel-crossbody-3l-element-coated-nylon"] },
+  "bellroy/bellroy-venture-travel-crossbody-3l": {
+    versions: ["bellroy-venture-travel-crossbody-3l-element-coated-nylon"],
+  },
   "bellroy/bellroy-venture-messenger-16l": { versions: ["bellroy-venture-messenger-16l-baida-nylon"] },
   "bellroy/bellroy-venture-messenger-22l": { versions: ["bellroy-venture-messenger-22l-baida-nylon"] },
   "bellroy/carryology-essentials-sling": { versions: ["carryology-essentials-sling-baida-nylon"] },

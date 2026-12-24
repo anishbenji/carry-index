@@ -88,6 +88,7 @@ ULA sells most of its packs in both fabrics. A commenter on ULA's post gives the
 - **GORUCK GR1 USA:** 1000D CORDURA [^51].
 - **Cotopaxi Allpa 35L:** the standard pack pairs TPU-coated 840D nylon with 840D ballistic ripstop nylon, both recycled *(maker claim)* [^70]. The Del Día version uses [deadstock](/glossary#g-deadstock) nylon *(maker claim)* [^71].
 - **Peak Design Versa Shell:** a recycled nylon canvas used in [solution-dyed](/glossary#g-sd) 330D on the Travel Backpack 20L, 400D on the Travel Backpack 30L, and solution-dyed 600D on the 35L and 80L Travel Duffels *(maker claim)* [^72][^73]. Coyote versions of the 30L backpack and 35L duffel use X-Pac VX21 Ocean Edition instead [^72][^73].
+- **Bellroy Element Coated Nylon:** a weave finished with a water-based wax resin and polyurethane coating, used on the Venture Travel Crossbody 3L *(maker claim)* [^74][^75].
 
 ## Living with it {#living}
 
