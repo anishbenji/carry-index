@@ -25,7 +25,7 @@ An independent fact-check on 23 Oct 2026 compared every number and claim on this
 - Axoflux 600D fibre.
 - Independent like-for-like nylon vs polyester tests.
 
-## Sources (75, numbered as on the page)
+## Sources (79, numbered as on the page)
 
 1. [Britannica — Nylon](https://www.britannica.com/science/nylon)
 2. [Swicofil — Fibre density chart](https://www.swicofil.com/commerce/basic-information/yarn-manual/density-chart)
@@ -102,3 +102,7 @@ An independent fact-check on 23 Oct 2026 compared every number and claim on this
 73. [Peak Design — Travel Duffel](https://support.peakdesign.com/products/travel-duffel) — fabric shown for the chosen size and colour
 74. [Bellroy — Our Materials](https://bellroy.com/our-materials)
 75. [Bellroy — Venture Travel Crossbody](https://bellroy.com/products/venture-travel-crossbody)
+76. [Bellroy — Venture Travel Pack](https://bellroy.com/products/venture-travel-pack)
+77. [Bellroy — Venture Grab Pack](https://bellroy.com/products/venture-grab-pack)
+78. [Bellroy — Venture Hauler Pack](https://bellroy.com/products/venture-hauler-pack)
+79. [Bellroy — Lite Travel Pack](https://bellroy.com/products/lite-travel-pack)
