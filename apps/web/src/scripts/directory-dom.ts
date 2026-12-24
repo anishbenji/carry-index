@@ -389,7 +389,8 @@ export function initDirectory(doc: Document): void {
     }
     const { top, bottom } = used?.getBoundingClientRect() ?? { top: 0, bottom: 0 };
     redraw();
-    if (packs && above) {
+    // A link in the list can keep the keyboard focus while it is above the window, and losing its box could drop that.
+    if (packs && above && !packs.contains(doc.activeElement)) {
       // Chromium counts a card that moves above the window as a layout shift when its old place in the page is where the
       // window now is. A list laid out afresh has no old place. Nothing is painted in between: this is one task.
       packs.style.display = "none";
