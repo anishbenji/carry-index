@@ -260,6 +260,22 @@ describe("optimiseSet", () => {
     }
   });
 
+  it("imports a front and ¾ alone only for an explicitly absent side and back", () => {
+    const [side, back] = [sketchName("abc", "side"), sketchName("abc", "back")];
+    for (const name of [side, back]) for (const at of [folder, out]) rmSync(join(at, name));
+    Object.assign(BODY_CENTRES, { abc: { front: [50, 100], side: null, back: [50, 100] } });
+    try {
+      expect(() => optimiseSet("abc", folder, out, () => 10000)).toThrow(/sketch-back/);
+      Object.assign(BODY_CENTRES, { abc: { front: [50, 100], side: null, back: null } });
+      expect(optimiseSet("abc", folder, out, () => 10000).fits).toBe(true);
+      expect(new Set(readdirSync(out))).toEqual(new Set(["front", "iso"].map((view) => sketchName("abc", view))));
+      writeFileSync(join(folder, back), view);
+      expect(() => optimiseSet("abc", folder, out, () => 10000)).toThrow(/sketch-back.*conflicts/);
+    } finally {
+      Reflect.deleteProperty(BODY_CENTRES, "abc");
+    }
+  });
+
   it("imports numbered interiors together and refuses gaps and a fourth drawing", () => {
     const add = (suffix: string) => writeFileSync(join(folder, sketchName("abc", suffix)), view);
     add("open");

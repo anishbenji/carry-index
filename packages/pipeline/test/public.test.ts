@@ -459,6 +459,19 @@ it("exports a fifth packed drawing only with ownership and a matching file", () 
   expect(() => views(model)).toThrow(`example-pack-30l: missing packed drawing ${file}`);
 });
 
+it("stops on a missing approved back when the record has no side of its own", () => {
+  const back = "drawings/example/sketch/example-sketch-back.svg";
+  const approved = MODEL.replace("    permission: none", "    permission: own");
+  const sideless = approved.replace("view: side\n    permission: own", "view: side\n    permission: none");
+  const files = new Set([...DRAWINGS, "drawings/example/sketch/example-sketch-side.svg"]);
+  const views = (text: string) =>
+    exported(input({ drawings: files }, [text])).models[0]?.drawings.map(({ view }) => view);
+  expect(views(sideless)).toEqual(["front", "three-quarter", "back"]);
+  files.delete(back);
+  expect(() => views(sideless)).toThrow(`example-pack-30l: missing back drawing ${back}`);
+  expect(views(approved)).toEqual(["front", "three-quarter", "side"]);
+});
+
 it("publishes owned, labelled open drawings in record order", () => {
   const file = "drawings/example/sketch/example-sketch-open.svg";
   const row = `  - file: ${file}

@@ -423,7 +423,12 @@ and optionally up to three labelled open drawings. To add the side later, replac
 body box, check the scale corrections against the side, and import and approve its file. For the three-view set,
 measure front and back in `BODY_BOXES`, use the front as the height and base reference, and list the back in
 `SCALED_VIEWS` if it needs correction. The bag page gives each its own row, with the ¾ on the view switch on phones.
-Depth remains in H × W × D. A missing required file stops the build even if the export dropped it. Every file the build and the catalogue pipeline read
+Depth remains in H × W × D. For a signed-off set with neither a side nor a back, write `side: null, back: null` before
+running the drawing tools, import and approve front and three-quarter, and measure the front alone in `BODY_BOXES`.
+`back: null` is only for a set with `side: null`, and every row with `side: null` states its back, measured or null. A
+view declared null that is approved, boxed or in the import folder stops the build or the tools. A missing required file
+stops the build even if the export dropped it, and the export itself stops on an approved back whose file is missing when
+the record approves no side. Every file the build and the catalogue pipeline read
 from `data/`, `content/` and `drawings/` goes through one guarded reader (`packages/deploy/src/repo-read.ts`): a
 regular file only, inside its approved folder (checked against the folder's real path; a folder that is not a plain
 relative path inside the root is refused when the reader is made), with no link anywhere in its path below the
