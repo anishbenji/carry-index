@@ -114,6 +114,7 @@ export const DRAWINGS: Readonly<Record<string, string>> = {
   "bellroy-venture-ready-sling-2-5l": "bellroy-venture-ready-sling-2-5l",
   "bellroy-venture-travel-crossbody-3l": "bellroy-venture-travel-crossbody-3l",
   "bellroy-venture-messenger-16l": "bellroy-venture-messenger-16l",
+  "bellroy-venture-messenger-22l": "bellroy-venture-messenger-22l",
 };
 
 /** Required unless BODY_CENTRES explicitly declares side: null. */
@@ -699,6 +700,10 @@ export const BODY_BOXES: Readonly<Record<string, BodyBoxes>> = {
     front: [968, 2542, [0, 0, 2776, 2571]],
     back: [1005, 2540, [0, 0, 2658, 2570]],
   },
+  "bellroy-venture-messenger-22l": {
+    front: [954, 2542, [0, 0, 2797, 2571]],
+    back: [918, 2541, [0, 0, 2815, 2571]],
+  },
 };
 
 /** Where a view's width or depth line is centred: `[centre, width]`, the body's middle and the viewBox's width it was
@@ -823,6 +828,7 @@ export const BODY_CENTRES: Readonly<
   "bellroy-venture-ready-sling-2-5l": { front: [3355.5, 6596], side: null, back: [2365, 4933] },
   "bellroy-venture-travel-crossbody-3l": { front: [1678, 3371], side: null, back: [1605, 3382] },
   "bellroy-venture-messenger-16l": { front: [1391, 2776], side: null, back: [1328, 2658] },
+  "bellroy-venture-messenger-22l": { front: [1399.5, 2797], side: null, back: [1407, 2815] },
 };
 
 /**
@@ -931,6 +937,7 @@ export const SCALED_VIEWS: Readonly<Record<string, readonly View[]>> = {
   "bellroy-venture-ready-sling-2-5l": ["back"], // +3.1 % against the front, as it has no side view.
   "bellroy-venture-travel-crossbody-3l": ["back"], // -18.6 %: the strap hangs below the front's body.
   "bellroy-venture-messenger-16l": ["back"], // +2.5 % against the front, as it has no side view.
+  "bellroy-venture-messenger-22l": ["back"], // -2.2 % against the front, as it has no side view.
 };
 
 /** A listing fit: the share of its band's scale its views are drawn at, and its ¾'s height over theirs. */
