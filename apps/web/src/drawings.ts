@@ -694,7 +694,8 @@ export const BODY_BOXES: Readonly<Record<string, BodyBoxes>> = {
   },
   "bellroy-venture-travel-crossbody-3l": {
     front: [260, 1920, [0, 0, 3371, 2576]],
-    back: [501, 2546, [0, 0, 3382, 2583]],
+    // Blank below, as deep as the strap that hangs under the front, or the stacked back view rises into the front's label.
+    back: [501, 2546, [0, 0, 3382, 3354]],
   },
   "bellroy-venture-messenger-16l": {
     front: [968, 2542, [0, 0, 2776, 2571]],
@@ -935,7 +936,7 @@ export const SCALED_VIEWS: Readonly<Record<string, readonly View[]>> = {
   // Approved with its listing size (owner, 24 Dec 2026).
   "cotopaxi-allpa-42l-travel-pack": ["back"], // +2.5 % against the front, as it has no side view.
   "bellroy-venture-ready-sling-2-5l": ["back"], // +3.1 % against the front, as it has no side view.
-  "bellroy-venture-travel-crossbody-3l": ["back"], // -18.6 %: the strap hangs below the front's body.
+  "bellroy-venture-travel-crossbody-3l": ["back"], // 5.7 %, with the blank space under its body.
   "bellroy-venture-messenger-16l": ["back"], // +2.5 % against the front, as it has no side view.
   "bellroy-venture-messenger-22l": ["back"], // -2.2 % against the front, as it has no side view.
 };
