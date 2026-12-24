@@ -321,12 +321,18 @@ for (const [path, width] of LISTS.flatMap((path) => [320, 390, 430, 600].map((wi
           const { x, y, width, height } = label.getBBox();
           return paths.flatMap((path, j) => {
             if (i === j) return [];
-            const start = path.getPointAtLength(0),
-              end = path.getPointAtLength(path.getTotalLength());
-            const at = (px: number) => start.y + ((end.y - start.y) * (px - start.x)) / (end.x - start.x);
-            return x < end.x && at(x) > y && at(Math.min(x + width, end.x)) < y + height
-              ? [`${label.textContent} crossed by ${labels[j]?.textContent}`]
-              : [];
+            return (path.getAttribute("d") ?? "")
+              .split(" M")
+              .map((part) => part.replace(/^M/, ""))
+              .flatMap((part) => {
+                const [x1, y1, x2, y2] = part.split(/[ L]/).map(Number);
+                if (x1 === undefined || y1 === undefined || x2 === undefined || y2 === undefined)
+                  throw Error("missing guide");
+                const at = (px: number) => y1 + ((y2 - y1) * (px - x1)) / (x2 - x1);
+                return x < x2 && x + width > x1 && at(Math.max(x, x1)) > y && at(Math.min(x + width, x2)) < y + height
+                  ? [`${label.textContent} crossed by ${labels[j]?.textContent}`]
+                  : [];
+              });
           });
         });
       }, unit);
