@@ -368,7 +368,7 @@ export function staticSite(options: StaticSiteOptions): Plugin {
         }
       }
     },
-    generateBundle(_output, bundle) {
+    async generateBundle(_output, bundle) {
       if (!siteData || !render) this.error("cj-static-site: buildStart did not load the catalogue and renderer");
       const { catalogue, drawings, notes, journal, pages } = siteData;
       if (options.notes !== undefined && !notes) this.error("cj-static-site: buildStart did not load the notes");
@@ -644,6 +644,9 @@ export function staticSite(options: StaticSiteOptions): Plugin {
           );
         }
       }
+      // Before a page is emitted or a sheet written, so a list page that cannot ship leaves nothing behind. Rolldown
+      // writes the bundle only once this hook has settled.
+      await lists.finish();
       // Each sheet as pages are given it, beside the output folder (never served), for the size check's rows. Only the
       // known generated sheets are written or removed, so unrelated files beside a custom `--outDir` are untouched.
       mkdirSync(servedSheets, { recursive: true });
@@ -659,8 +662,6 @@ export function staticSite(options: StaticSiteOptions): Plugin {
       );
       for (const [fileName, source] of [...site.files, ...(fit?.files ?? []), ...crawler, ...(sharing?.assets ?? [])])
         this.emitFile({ type: "asset", fileName, source });
-      // Rollup waits for this before it writes a file.
-      return lists.finish();
     },
   };
 }

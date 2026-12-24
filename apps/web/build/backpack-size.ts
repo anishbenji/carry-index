@@ -13,13 +13,17 @@ export function backpackHtmlSizes(html: string): readonly [gzip: number, brotli:
 
 /** `backpackHtmlSizes`, on Node's compression threads. */
 async function backpackHtmlSizesAside(html: string): Promise<readonly [gzip: number, brotli: number]> {
-  const gzips = [8, 9].map((level) => promisify(gzip)(html, { level }));
-  const brotlis = [4, 11].map((quality) =>
-    promisify(brotliCompress)(html, { params: { [constants.BROTLI_PARAM_QUALITY]: quality } }),
-  );
-  const largest = async (files: Promise<Buffer>[]) =>
-    Math.max(...(await Promise.all(files)).map((file) => file.length));
-  return [await largest(gzips), await largest(brotlis)];
+  const brotli = (quality: number) =>
+    promisify(brotliCompress)(html, { params: { [constants.BROTLI_PARAM_QUALITY]: quality } });
+  // Awaited together, so one that fails never leaves another's rejection unhandled.
+  const files = await Promise.all([
+    promisify(gzip)(html, { level: 8 }),
+    promisify(gzip)(html, { level: 9 }),
+    brotli(4),
+    brotli(11),
+  ]);
+  const [gzip8, gzip9, brotli4, brotli11] = files.map((file) => file.length) as [number, number, number, number];
+  return [Math.max(gzip8, gzip9), Math.max(brotli4, brotli11)];
 }
 
 /**

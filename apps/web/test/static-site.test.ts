@@ -92,7 +92,7 @@ type Emitted = { fileName: string; source?: string };
 type Started = {
   atStart: readonly Emitted[];
   configure: (out: string) => void;
-  generate: (context: unknown, bundle: Bundle) => unknown;
+  generate: (context: unknown, bundle: Bundle) => Promise<unknown>;
 };
 const startedPlugins = new Map<string, Promise<Started>>();
 
@@ -135,7 +135,8 @@ async function buildStarted(
     void (plugin.configResolved as Hook).call(context, { root: app, build: { outDir: join(out, "client") } });
   configure(outFolder());
   await (plugin.buildStart as Hook).call(context);
-  return { atStart, configure, generate: (own, bundle) => (plugin.generateBundle as Hook).call(own, {}, bundle) };
+  const generate: Started["generate"] = async (own, bundle) => (plugin.generateBundle as Hook).call(own, {}, bundle);
+  return { atStart, configure, generate };
 }
 
 async function started(allowedScripts?: readonly string[], options: StartOptions = {}) {
@@ -193,7 +194,7 @@ async function siteOf(bundle: Bundle = PLAIN, allowedScripts?: readonly string[]
   const build = async () => {
     const { emitted, sources, generate } = await started(allowedScripts);
     const own = structuredClone(bundle);
-    generate(own);
+    await generate(own);
     return { emitted, sources, kept: Object.keys(own) };
   };
   const ready = sites.get(key) ?? build();
@@ -880,14 +881,14 @@ describe("staticSite", () => {
   it("refuses a bundle with any script chunk: the site ships no script (N2 JavaScript budgets)", async () => {
     const { emitted, generate } = await started(undefined, MADE_UP);
     const bundle: Bundle = { [sheet.fileName]: sheet, "assets/main-AbCdEfGh.js": { type: "chunk", code: "go();\n" } };
-    expect(() => generate(bundle)).toThrow(/ships no script/);
+    await expect(generate(bundle)).rejects.toThrow(/ships no script/);
     expect(emitted).toEqual([]);
   }, 30_000);
 
   it("stops a production build whose bundle has no bag sheet while it has bag pages", async () => {
     const { emitted, generate } = await started(undefined, { ...MADE_UP, production: true });
     const bundle: Bundle = { [sheet.fileName]: sheet, "assets/styles-AbCdEfGh.js": { type: "chunk", code: "" } };
-    expect(() => generate(bundle)).toThrow(/bag pages but no bag stylesheet/);
+    await expect(generate(bundle)).rejects.toThrow(/bag pages but no bag stylesheet/);
     expect(emitted.filter((file) => file.startsWith("bags/"))).toEqual([]);
   }, 30_000);
 
@@ -910,10 +911,42 @@ describe("staticSite", () => {
           throw new Error(message);
         },
       };
-      expect(() => generate(context, { [sheet.fileName]: sheet })).toThrow(
+      await expect(generate(context, { [sheet.fileName]: sheet })).rejects.toThrow(
         /published-addresses\.json does not list: \/backpacks\/page\/99, \/example-page\. /,
       );
       expect(emitted).not.toContain("index.html");
+    } finally {
+      spy.mockRestore();
+    }
+  }, 30_000);
+
+  it("stops at a list page too heavy to ship before it emits a page or writes a sheet", async () => {
+    const original = inputs.loadSite;
+    const spy = vi.spyOn(inputs, "loadSite").mockImplementation((...args) => {
+      const site = original(...args);
+      const list = site.pages.find(({ file }) => file === "backpacks.html");
+      if (!list) throw new Error("the site has no backpack list");
+      list.description = Array.from({ length: 1500 }, (_, i) =>
+        createHash("sha256").update(`${i}`).digest("base64"),
+      ).join("");
+      return site;
+    });
+    try {
+      const { atStart, configure, generate } = await buildStarted(undefined, MADE_UP);
+      const out = outFolder();
+      configure(out);
+      const emitted = atStart.map((file) => file.fileName);
+      const context = {
+        emitFile: (file: Emitted) => void emitted.push(file.fileName),
+        error(message: string): never {
+          throw new Error(message);
+        },
+      };
+      await expect(generate(context, { [sheet.fileName]: sheet })).rejects.toThrow(
+        /^backpacks\.html: the HTML is \d+ B gzip and \d+ B Brotli, limit 39999 B$/,
+      );
+      expect(emitted).toEqual([]);
+      expect(readdirSync(out)).toEqual([]);
     } finally {
       spy.mockRestore();
     }
@@ -966,7 +999,7 @@ describe("staticSite", () => {
   it("puts every version's pane on each later bag's deferred and numbered-page card", async () => {
     const exporter = `${app}test/later-export.ts`;
     const { sources, generate } = await started(undefined, { ...MADE_UP, exporter });
-    generate({ ...PLAIN });
+    await generate({ ...PLAIN });
     const catFile = join(outFolder(), "later.catalogue.json");
     execFileSync("bun", [exporter, catFile], { cwd: repo });
     const catalogue = JSON.parse(readFileSync(catFile, "utf8")) as PublicCatalogue;
@@ -1626,15 +1659,15 @@ describe("staticSite", () => {
     const fonts = ["assets/a-AbCdEfGh.woff2", "assets/b-AbCdEfGh.woff2"];
     const bundle: Bundle = { [sheet.fileName]: sheet };
     for (const font of fonts) bundle[font] = { type: "asset", fileName: font, source: "wOF2" };
-    expect(() => two.generate(bundle)).toThrow(/one font file/);
+    await expect(two.generate(bundle)).rejects.toThrow(/one font file/);
     expect(two.emitted).toEqual([]);
   }, 60_000);
 
   /** Runs a build as if on a day this many days before security.txt expires. */
-  function daysBeforeExpiry(days: number, build: () => unknown) {
+  async function daysBeforeExpiry(days: number, build: () => Promise<unknown>) {
     vi.useFakeTimers({ toFake: ["Date"], now: Date.parse(SECURITY_TXT_EXPIRES) - days * 86_400_000 });
     try {
-      build();
+      await build();
     } finally {
       vi.useRealTimers();
     }
@@ -1645,7 +1678,7 @@ describe("staticSite", () => {
     async (days) => {
       const { sources: today } = await siteOf();
       const { sources, generate } = await started();
-      daysBeforeExpiry(days, () => generate({ ...PLAIN }));
+      await daysBeforeExpiry(days, () => generate({ ...PLAIN }));
       expect(sources.get("sitemap.xml")).toBe(today.get("sitemap.xml"));
       expect(sources).toEqual(today);
     },
@@ -1655,8 +1688,8 @@ describe("staticSite", () => {
   it("stops the build when security.txt has under 60 days left", async () => {
     const { generate } = await started(undefined, MADE_UP);
     const build = () => generate({ ...PLAIN });
-    expect(() => daysBeforeExpiry(60, build)).not.toThrow();
-    expect(() => daysBeforeExpiry(60 - 1 / 86_400_000, build)).toThrow(/security\.txt.*SECURITY_TXT_EXPIRES/);
+    await expect(daysBeforeExpiry(60, build)).resolves.toBeUndefined();
+    await expect(daysBeforeExpiry(60 - 1 / 86_400_000, build)).rejects.toThrow(/security\.txt.*SECURITY_TXT_EXPIRES/);
   }, 30_000);
 
   it("shows every Updated date as <time>, and gives the sitemap those data dates", async () => {
@@ -1691,7 +1724,7 @@ describe("staticSite", () => {
 
   it("fails when the controls script is allowed but was not built", async () => {
     const { generate } = await started(["controls"], MADE_UP);
-    expect(() => generate({ [sheet.fileName]: sheet })).toThrow(/controls script was not built/);
+    await expect(generate({ [sheet.fileName]: sheet })).rejects.toThrow(/controls script was not built/);
   }, 30_000);
 
   it("inlines the listing sheet into the listing and bag pages and the shared sheet into the others", async () => {
@@ -1837,7 +1870,7 @@ describe("staticSite", () => {
       source: `${plainBag}@supports (--bag-photos: 1){${photoBlock}}`,
       names: ["styles-bag.css"],
     };
-    generate({ [sheet.fileName]: sheet, [bagSheet.fileName]: bagSheet, [listingSheet.fileName]: listingSheet });
+    await generate({ [sheet.fileName]: sheet, [bagSheet.fileName]: bagSheet, [listingSheet.fileName]: listingSheet });
     const { sets, files } = loadDrawings(repo, realCatalogue().models);
     expect(new Set(emitted.filter((file) => /^drawings\/.+-sketch-/.test(file)))).toEqual(new Set(files.keys()));
     const bagPages = [...sources].filter(([file]) => file.startsWith("bags/")).map(([, html]) => html);
@@ -2074,7 +2107,7 @@ describe("staticSite", () => {
     mkdirSync(dir, { recursive: true });
     writeFileSync(join(dir, "unrelated.txt"), "keep me", "utf8");
     writeFileSync(join(dir, "bag.css"), "stale{}", "utf8");
-    generate({ [sheet.fileName]: sheet });
+    await generate({ [sheet.fileName]: sheet });
     expect(readdirSync(dir).sort()).toEqual(["home.css", "notes.css", "shared.css", "unrelated.txt"]);
     expect(readFileSync(join(dir, "unrelated.txt"), "utf8")).toBe("keep me");
   }, 30_000);
@@ -2091,7 +2124,7 @@ describe("staticSite", () => {
       "assets/listing-controls-AbCdEf12.js": { type: "chunk", code: 'import("./listing-12345678.js");' },
       "assets/listing-12345678.js": { type: "chunk", code: "console.log(3);" },
     };
-    generate(goodBundle);
+    await generate(goodBundle);
     expect(Object.keys(goodBundle).sort((a, b) => (a < b ? -1 : a > b ? 1 : 0))).toEqual([
       "assets/bag-controls-AbCdEf12.js",
       "assets/controls-AbCdEf12.js",
@@ -2099,50 +2132,50 @@ describe("staticSite", () => {
       "assets/listing-controls-AbCdEf12.js",
     ]);
 
-    expect(() =>
+    await expect(
       generate({
         ...goodBundle,
         [sheet.fileName]: sheet,
         "assets/controls-AbCdEf12.js": { type: "chunk", code: "import(`./listing-12345678.js`)" },
       }),
-    ).toThrow(/the controls script, which non-listing pages load/);
-    expect(() =>
+    ).rejects.toThrow(/the controls script, which non-listing pages load/);
+    await expect(
       generate({
         ...goodBundle,
         [sheet.fileName]: sheet,
         "assets/bag-controls-AbCdEf12.js": { type: "chunk", code: "import(`./listing-12345678.js`)" },
       }),
-    ).toThrow(/the bag-controls script, which non-listing pages load/);
-    expect(() =>
+    ).rejects.toThrow(/the bag-controls script, which non-listing pages load/);
+    await expect(
       generate({
         [sheet.fileName]: sheet,
         "assets/controls-AbCdEf12.js": { type: "chunk", code: "go();" },
         "assets/bag-controls-AbCdEf12.js": { type: "chunk", code: "bag();" },
         "assets/listing-controls-AbCdEf12.js": { type: "chunk", code: "list();" },
       }),
-    ).toThrow(/the listing script was not built/);
-    expect(() =>
+    ).rejects.toThrow(/the listing script was not built/);
+    await expect(
       generate({
         [sheet.fileName]: sheet,
         "assets/controls-AbCdEf12.js": { type: "chunk", code: "go();" },
         "assets/listing-controls-AbCdEf12.js": { type: "chunk", code: "list();" },
         "assets/listing-12345678.js": { type: "chunk", code: "island();" },
       }),
-    ).toThrow(/the bag-controls script was not built/);
-    expect(() =>
+    ).rejects.toThrow(/the bag-controls script was not built/);
+    await expect(
       generate({
         [sheet.fileName]: sheet,
         "assets/controls-AbCdEf12.js": { type: "chunk", code: "go();" },
         "assets/bag-controls-AbCdEf12.js": { type: "chunk", code: "bag();" },
         "assets/listing-12345678.js": { type: "chunk", code: "island();" },
       }),
-    ).toThrow(/the listing-controls script was not built/);
+    ).rejects.toThrow(/the listing-controls script was not built/);
 
     const badBundle: Bundle = {
       [sheet.fileName]: sheet,
       "assets/unknown-AbCdEf12.js": { type: "chunk", code: "bad();" },
     };
-    expect(() => generate(badBundle)).toThrow(/ships no script/);
+    await expect(generate(badBundle)).rejects.toThrow(/ships no script/);
   }, 30_000);
 
   it("shows no page's reader the noun build or builds (docs/writing.md, S-10)", async () => {
@@ -2269,7 +2302,7 @@ describe("staticSite", () => {
   it("reads a version only the UHMWPE list draws at its height, when that list takes the backpacks' sheet", async () => {
     const exporter = `${app}test/restricted-height-export.ts`;
     const { sources, generate } = await started(undefined, { exporter, content: "drawings" });
-    generate({ ...WITH_LISTING });
+    await generate({ ...WITH_LISTING });
     const seen = cardHeights(sources);
     expect(seen).toEqual(expect.arrayContaining(["backpacks in cards", "backpacks/uhmwpe in cards"]));
   }, 30_000);
