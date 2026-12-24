@@ -139,7 +139,7 @@ lightest version, with the deciding grams in imperial when tied bags’ pound fi
    it wherever it is cited: it must be a Wayback Machine snapshot of that same page
    (`https://web.archive.org/web/<14-digit timestamp>/<the source's URL>`), or the export stops. The page's address in
    it is unescaped and follows the published URL rule itself (`https://`, a public host, no credentials or port, only
-   its host's listed query parameter; a fragment is dropped), which the schema checks too. Pages show the copy as a
+   its host's listed query parameters, all of them, in order; a fragment is dropped), which the schema checks too. Pages show the copy as a
    second link, `archived copy`, right after the source's own, and never say why it is there. On a card or in the
    comparison table the copy is named "archived copy of" and the source link's name (`aria-label`); in a reference
    list it is named by its own text and the source link's (`aria-labelledby`, ids unique on the page), so the quoted
@@ -182,9 +182,10 @@ lightest version, with the deciding grams in imperial when tied bags’ pound fi
    visitor-preview link carries its token in the host name) and no private or local host (`localhost`, `.local`,
    `.internal`, `.home.arpa` or `.invalid`, as the site's own link check refuses them; all four stop the export), no
    port, no fragment, and no
-   query parameter unless it is
+   query unless it is exactly what is
    allow-listed for its host (`PUBLIC_QUERY_PARAMS`: YouTube's `v`, four sites' WordPress `p` and, for a shop whose one page sells several
-   versions, Shopify's `variant` or Peak Design's `Size`, which the sources on file use; YouTube's bare and mobile hosts share its entry; hosts compare without regard to case, parameter names
+   versions, Shopify's `variant` or, on `www.peakdesign.com`, `Size` then `Color`: both, once each, in that order, with a
+   listed size and Black or Coyote X-Pac, since the backpack's page opens the 20L on a size alone; YouTube's bare and mobile hosts share its entry; hosts compare without regard to case, parameter names
    in their exact case, so `?V=` is refused). The export
    drops a fragment (and a bare `?`) silently and stops, naming the file and field, on any other query parameter or
    an empty pair such as `?&v=…&` (`publicUrl`): dropping one could send the link to another page. The schema's URL check refuses anything that does not follow
