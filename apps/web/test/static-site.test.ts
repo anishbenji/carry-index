@@ -390,11 +390,12 @@ it("keeps the original split-mark geometry for the inline chart", () => {
 
 // Record after inspecting the two stills. Each pair is one intersection of painted outlines.
 const reviewedPhonePairs = [
+  "able-carry-daily-plus-21l / aer-city-pack-pro-2-20l",
+  "able-carry-daily-plus-21l / goruck-gr1-21l",
   "able-carry-max-edc / evergoods-civic-travel-bag-26l",
   "aer-city-pack-2 / goruck-bullet-ruck-laptop-16l",
   "aer-city-pack-2 / goruck-gr0-x-pac-16l",
   "aer-city-pack-pro-2-20l / rework-toshi-pack-20l-v2",
-  "aer-city-pack-pro-2-24l / ctactical-ct15-lite",
   "aer-city-pack-pro-2-24l / matador-24l-adventure-pack",
   "aer-city-pack-pro-2-24l / pioneer-carry-panda-pack",
   "aer-city-pack-pro-2-24l / scarters-terminal-backpack-t2",
@@ -406,6 +407,7 @@ const reviewedPhonePairs = [
   "ctactical-ct15-lite / dsptch-daypack",
   "ctactical-ct15-lite / fyro-tenax-22l",
   "ctactical-ct15-plus / ctactical-ct21-lite",
+  "ctactical-ct15-plus / evergoods-civic-travel-bag-26l",
   "ctactical-ct15-plus / peak-design-travel-backpack-30l",
   "ctactical-ct21-lite / mission-workshop-meridian-ls",
   "ctactical-ct21-lite / rework-toshi-pack-25l-v2",
@@ -417,6 +419,7 @@ const reviewedPhonePairs = [
   "evergoods-civic-travel-bag-26l / peak-design-travel-backpack-30l",
   "evergoods-mountain-panel-loader-22l / ula-cicada-22l",
   "goruck-bullet-ruck-laptop-16l / goruck-gr0-x-pac-16l",
+  "matador-24l-adventure-pack / rework-toshi-pack-25l-v2",
   "pioneer-carry-panda-pack / rework-toshi-pack-25l-v2",
 ];
 const reviewedWidePairs = [
