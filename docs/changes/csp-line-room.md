@@ -1,2 +1,9 @@
-No change to the site. Bag pages and the other pages each have their own list of allowed styles and scripts, and
-drawings, icons and other files have a fixed one, so more kinds of bag page fit within Cloudflare's header limit.
+### Changed
+
+- An unknown address that ends in a file extension, such as `/drawings/none.svg`, shows the "not found" page without its
+  styling. Its text and links still work.
+
+### Security
+
+- Bag pages and the other pages each have their own list of allowed styles and scripts, and drawings, icons and other
+  files may load nothing.

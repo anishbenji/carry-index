@@ -94,3 +94,26 @@ export function withCsp(headers: string, policy: string, sections: ReadonlyMap<s
     ...[...sections].flatMap(([pattern, own]) => [pattern, REMOVES_CSP, `  Content-Security-Policy: ${own}`, ""]),
   ].join("\n");
 }
+
+/**
+ * Throws unless `served`, the policies an address gets, is exactly `expected`, the one built for it, and that policy
+ * allows each inline script and style of `html` in the directive that governs it.
+ */
+export function checkServedPolicy(address: string, html: string, served: readonly string[], expected: string): void {
+  if (served.length !== 1 || served[0] !== expected) {
+    throw new Error(`${address} would not be served exactly the one policy built for it`);
+  }
+  const { scripts, styles } = inlineHashes(html);
+  for (const [name, hashes] of [
+    ["script-src", scripts],
+    ["style-src", styles],
+  ] as const) {
+    const allowed = expected
+      .split("; ")
+      .find((directive) => directive.startsWith(`${name} `))
+      ?.split(" ");
+    const refused = hashes.filter((hash) => !allowed?.includes(hash));
+    if (refused.length > 0)
+      throw new Error(`${address}: ${name} does not allow inline code it holds: ${refused.join(" ")}`);
+  }
+}

@@ -30,7 +30,15 @@ import {
 } from "../src/routes.ts";
 import { listingRanks, listingStats, modelsByLightest } from "../src/view.ts";
 import { checkBackpacksPage } from "./backpack-size.ts";
-import { cspPolicy, hasExternalScripts, inlineHashes, POLICY_SECTIONS, sha256, withCsp } from "./csp.ts";
+import {
+  checkServedPolicy,
+  cspPolicy,
+  hasExternalScripts,
+  inlineHashes,
+  POLICY_SECTIONS,
+  sha256,
+  withCsp,
+} from "./csp.ts";
 import { omitEndTags } from "./end-tags.ts";
 import { CARDS_IN_HTML, fabricLists, isBackpack, laterFiles } from "./later-cards.ts";
 
@@ -1178,13 +1186,18 @@ export function assembleSite(options: {
   }
   const headers = withCsp(options.headers, policy, sections);
   for (const { file } of options.pages) {
-    const address = `${SITE_ORIGIN}/${file.replace(/\.html$/, "")}`;
-    const [allowed = "", ...more] = headerValues(headers, address, "content-security-policy");
-    const { scripts, styles } = inlineHashes(files.get(file) as string);
-    if (more.length > 0) throw new Error(`${file} would be served with more than one policy`);
-    const refused = [...scripts, ...styles].filter((h) => !allowed.includes(h));
-    if (refused.length > 0)
-      throw new Error(`${file}: its policy does not allow inline code it holds: ${refused.join(" ")}`);
+    // The host serves the 404 page at every unknown address, so it has a policy in each section.
+    const paths =
+      file === NOT_FOUND_FILE ? ["", ...POLICY_SECTIONS].map((at) => `/${at}no-such-page`) : [pagePath(file)];
+    for (const path of paths) {
+      const section = POLICY_SECTIONS.find((at) => path.startsWith(`/${at}`));
+      checkServedPolicy(
+        path,
+        files.get(file) as string,
+        headerValues(headers, `${SITE_ORIGIN}${path}`, "content-security-policy"),
+        (section && sections.get(`/${section}*`)) ?? policy,
+      );
+    }
   }
   files.set("_headers", headers);
   files.set("_redirects", options.redirects ?? "");

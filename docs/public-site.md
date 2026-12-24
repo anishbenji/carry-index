@@ -785,11 +785,14 @@ Cloudflare allows 2,000 characters in a `_headers` line and 100 rules, and the d
 [Cloudflare applies every matching rule](https://developers.cloudflare.com/workers/static-assets/headers/), in byte
 order of their patterns, and joins the values. Two policies joined would both have to pass, so each narrower rule first
 removes the inherited one with `! Content-Security-Policy` and then sets its own. The deploy gate accepts that line only
-in a rule that sets a policy no looser than `/*`'s, apart from its own hashes, and that sorts and stands after `/*`. The
-build fails if a page is served with no policy, with two, or with one that misses a hash of its own.
+in the rules above, in that order, with the files' fixed policy and with the bag pages' equal to `/*`'s apart from its
+script and style hashes (`replacesCspAsBuilt` in `packages/deploy/src/headers.ts`); a new section or file type needs a
+change there too. The build fails unless each page's address, and an unknown one in each section, is served exactly the
+policy built for it, with the page's inline code allowed in the right directive.
 
 The files' policy stays the same from release to release, so an answer cached at one Cloudflare location before a deploy
-still matches. A mistyped address that ends in one of those extensions gets the 404 page without its styles or script.
+still matches. Outside `/bags/`, a mistyped address that ends in one of those extensions gets the 404 page with its styles and script
+blocked. A file under `/bags/` would get the bag pages' policy; there are none.
 
 A bag page has no drawing, or its drawings are narrow or wide, upright or at an angle, with photos or without. Each of
 those has a sheet for one version, for several, and for several whose references switch too. That is

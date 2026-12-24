@@ -6,7 +6,7 @@ import { brotliCompressSync, constants } from "node:zlib";
 import type { PublicModel } from "@cj/schema";
 import { render as mount } from "@solidjs/web";
 import { describe, expect, it } from "vitest";
-import { inlineHashes } from "../build/csp.ts";
+import { cspPolicy, inlineHashes } from "../build/csp.ts";
 import { journalPages, postOf } from "../build/journal.ts";
 import { contentPages, loadContent } from "../build/notes.ts";
 import { sharingCards, sharingImages } from "../build/sharing.ts";
@@ -1103,7 +1103,7 @@ describe("assembleSite, the bag pages' sheet", () => {
     expect(html).toContain('body:has(.bsw input[value="2"]:checked)');
   });
 
-  it("fits every kind of bag page in the bag pages' policy, at every version count", () => {
+  it("fits every kind of bag page in the bag pages' line, at every version count, and keeps room on the site's", () => {
     const base = CATALOGUE.models[0];
     const build = base?.builds[0];
     const claim = base?.claims.for[0];
@@ -1169,20 +1169,21 @@ describe("assembleSite, the bag pages' sheet", () => {
         listingCss: listing,
         headers: HEADERS,
       });
-      const styles = new Set(
-        models.flatMap(({ slug }) => inlineHashes(site.files.get(`bags/${slug}.html`) ?? "").styles),
-      );
-      return { styles, policy: site.sections.get("/bags/*") ?? "" };
+      return new Set(models.flatMap(({ slug }) => inlineHashes(site.files.get(`bags/${slug}.html`) ?? "").styles));
     };
     const sample = sheets([1, 3, 20]);
     const full = sheets(Array.from({ length: 20 }, (_, i) => i + 1));
-    expect(full.styles).toEqual(sample.styles);
+    expect(full).toEqual(sample);
     // No drawing, or narrow or wide, upright or at an angle, with photos or without: each for one version, several, and
     // several whose references switch too.
-    expect(full.styles.size).toBe(3 * (1 + 2 * 2 * 2));
-    // The built site's policy also names two scripts, 'self' for them, and the font.
-    const built = "'self' ; font-src 'self'".length + 2 * (hash("").length + 1);
-    expect(`Content-Security-Policy: ${full.policy}`.length + built).toBeLessThanOrEqual(2000);
+    expect(full.size).toBe(3 * (1 + 2 * 2 * 2));
+    const other = Array.from({ length: 20 }, (_, i) => hash(String(i)));
+    const line = (styles: string[], scripts: string[]) =>
+      `  Content-Security-Policy: ${cspPolicy({ styles, scripts, selfScripts: true, selfFonts: true })}`.length;
+    // Bag pages' line also names the 404 page's style and two scripts.
+    expect(line([...full, hash("404")], other.slice(0, 2))).toBeLessThanOrEqual(2000);
+    // The site's line has room for the twenty styles and four scripts it was held to when it was the only one.
+    expect(line(other, other.slice(0, 4))).toBeLessThan(1800);
   });
 
   it("shares one bag sheet across trims, credits, photo counts and panes, and one more where references switch", () => {

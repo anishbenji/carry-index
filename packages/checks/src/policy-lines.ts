@@ -3,14 +3,14 @@ const REFUSED_OVER = 2000;
 /** Fails sooner, so that a pull request hears of a filling line before a release is refused: a hash costs 54. */
 const FAILS_FROM = 1800;
 
-/** The length of each Content-Security-Policy line of a built `_headers`, and whether every one has room left. */
+/** The whole length, spaces included, of each Content-Security-Policy line of a built `_headers`, and whether every one has room left. */
 export function evaluatePolicyLines(headers: string): { ok: boolean; lines: string[] } {
   const reports: string[] = [];
   const problems: string[] = [];
   let rule = "";
-  for (const line of headers.split("\n").map((text) => text.trimEnd())) {
-    if (/^[^\s#]/.test(line)) rule = line;
-    if (!line.trimStart().startsWith("Content-Security-Policy:")) continue;
+  for (const line of headers.split("\n")) {
+    if (/^[^\s#]/.test(line)) rule = line.trim();
+    if (!/^\s*content-security-policy\s*:/i.test(line)) continue;
     const hashes = (directive: string) =>
       line
         .split(directive)[1]

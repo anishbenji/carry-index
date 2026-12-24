@@ -27,25 +27,27 @@ briefly served an unchanged file with a policy other than the new release's, and
 
 1. `/*` names the hashes of every page outside `/bags/`. `/bags/*` removes that policy and sets one naming the hashes of
    bag pages and of the 404 page, which answers unknown addresses there.
-2. Files that are not pages get a fixed policy by extension, written in `apps/web/public/_headers`, that allows nothing.
+2. Files that are not pages get a fixed policy, written in `apps/web/public/_headers`, that allows nothing. It goes by the
+   nine extensions the site has today, outside `/bags/`: a file added under `/bags/` would get the bag pages' policy.
 3. Bag stylesheets carry the photo and drawing rules in one form for each kind of page, not one for each combination a
    bag happens to have.
-4. The deploy gate accepts `! Content-Security-Policy` only in a rule that sets a policy no looser than `/*`'s, apart from
-   its own style and script hashes, and that both sorts and stands after `/*`. The build fails unless every page is
-   served with exactly one policy that names all its inline code.
+4. The deploy gate accepts `! Content-Security-Policy` only in these ten rules, in the order Cloudflare applies them: the
+   nine for files with that fixed policy, and `/bags/*` with the `/*` policy apart from its style and script hashes. The
+   build fails unless every page, and the 404 page in each section, is served exactly the one policy built for it, with
+   its inline code allowed in the right directive.
 
 ## Consequences
 
 - No page may run or load anything it could not before, and each may run less: a bag stylesheet is refused on every
   other page, and a list's on a bag page.
-- Files keep one policy from release to release.
-- A mistyped address that ends in a file extension, such as `/drawings/none.svg`, gets the 404 page without its styles
-  or script. Its text and links still work.
+- Files outside `/bags/`, which is all of them today, keep one policy from release to release.
+- Outside `/bags/`, a mistyped address that ends in one of the nine extensions, such as `/drawings/none.svg`, gets the
+  404 page with its styles and script blocked. Its text and links still work.
 - Room, measured on 24 Dec 2026: the `/*` line falls from 1,921 characters to 1,165, so 15 more stylesheets or scripts
   fit, and the `/bags/*` line is 841, so 21 more fit. All 27 kinds of bag stylesheet the templates can make would bring
   it to 1,867. A test site of 500 backpacks had the same two lines as the real site of that
   day. The file has 15 rules of the 100 allowed.
 - `bun run size` fails a pull request when a built line reaches 1,800 characters, after 11 more hashes on `/*` or 17 on
   `/bags/*`, so all 27 kinds would trip that early warning while still within Cloudflare's 2,000.
-- The largest bag page is unchanged at 15,332 bytes. The second largest, which this grows by 146, is 15,232. The limit
-  stays 16,000.
+- The largest bag page is unchanged at 15,332 bytes after gzip. The second largest, which this grows by 146, is 15,232.
+  The limit stays 16,000.

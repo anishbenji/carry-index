@@ -1,6 +1,8 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { afterAll, describe, expect, test } from "vitest";
 import { checkHeaders, headerValues } from "../src/headers.ts";
-import { MINIMAL_HEADERS, tempDir, writeTree } from "./helpers.ts";
+import { tempDir, writeTree } from "./helpers.ts";
 
 const temps: { cleanup: () => void }[] = [];
 afterAll(() => {
@@ -18,57 +20,95 @@ const OTHER = "'sha256-BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB='";
 const LOCKED = "base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
 const TYPES = "require-trusted-types-for 'script'; trusted-types 'none'";
 const ROOT = `default-src 'none'; script-src 'self' ${HASH}; style-src ${HASH}; img-src 'self'; ${LOCKED}; ${TYPES}`;
-const ROOT_LINE = MINIMAL_HEADERS.split("\n").find((line) => line.includes("Content-Security-Policy:")) ?? "";
-const BASE = MINIMAL_HEADERS.replace(ROOT_LINE, `  Content-Security-Policy: ${ROOT}`);
+const BAGS = ROOT.replaceAll(HASH, `${OTHER} ${HASH}`);
+const FILES = `default-src 'none'; ${LOCKED}; ${TYPES}`;
 const replacing = (policy: string, pattern = "/bags/*") =>
   `${pattern}\n  ! Content-Security-Policy\n  Content-Security-Policy: ${policy}\n`;
-const FILES = `default-src 'none'; ${LOCKED}; ${TYPES}`;
-const SECTION = ROOT.replaceAll(HASH, OTHER);
+/** The site's own source file, so the nine file rules here are the ones it ships. */
+const SOURCE = readFileSync(join(import.meta.dirname, "../../../apps/web/public/_headers"), "utf8");
+const withRoot = (policy: string) =>
+  SOURCE.replace(/ {2}Content-Security-Policy: .*/, `  Content-Security-Policy: ${policy}`);
+const BASE = withRoot(ROOT);
+const site = (bags: string) => `${BASE}\n${replacing(bags)}`;
 const WEAK = [{ path: "_headers", rule: "headers-weak" }];
 
-describe("a rule that replaces the site's policy for its own addresses", () => {
-  test("passes with its own hashes, or with no source at all, and gives one policy", () => {
-    const text = `${BASE}\n${replacing(FILES, "/*.svg")}\n${replacing(SECTION)}`;
+describe("the rules that replace the site's policy", () => {
+  test("pass in the site's source, before the build adds the bag rule", () => {
+    expect(headersIn(SOURCE)).toEqual([]);
+  });
+
+  test("pass in the forms the site uses, and give each address one policy", () => {
+    const text = site(BAGS);
     expect(headersIn(text)).toEqual([]);
     const policies = (path: string) => headerValues(text, `https://example.com${path}`, "content-security-policy");
     expect(policies("/about")).toEqual([ROOT]);
     expect(policies("/drawings/a/b.svg")).toEqual([FILES]);
-    expect(policies("/bags/a")).toEqual([SECTION]);
+    expect(policies("/bags/a")).toEqual([BAGS]);
     expect(policies("/bags")).toEqual([ROOT]);
   });
 
   test.each([
-    ["removes the policy and sets none", `/bags/*\n  ! Content-Security-Policy\n`],
-    ["removes the policy and sets another header", `/bags/*\n  ! Content-Security-Policy\n  X-Extra: a\n`],
-    ["drops default-src", replacing(SECTION.replace("default-src 'none'; ", ""))],
-    ["drops frame-ancestors", replacing(SECTION.replace("; frame-ancestors 'none'", ""))],
-    ["drops base-uri", replacing(SECTION.replace("base-uri 'none'; ", ""))],
-    ["drops Trusted Types", replacing(SECTION.replace(`; ${TYPES}`, ""))],
-    ["loosens form-action", replacing(SECTION.replace("form-action 'none'", "form-action 'self'"))],
-    [
-      "allows a source the site's policy does not",
-      replacing(SECTION.replace("default-src 'none'", "default-src 'self'")),
-    ],
-    ["allows images from another site", replacing(SECTION.replace("img-src 'self'", "img-src https://example.com"))],
-    ["names a directive the site's policy does not", replacing(`${SECTION}; font-src 'self'`)],
-    ["allows a hash outside scripts and styles", replacing(SECTION.replace("img-src 'self'", `img-src ${HASH}`))],
-    ["allows inline styles", replacing(SECTION.replace(`style-src ${OTHER}`, "style-src 'unsafe-inline'"))],
-    ["is on a host's address, which Cloudflare applies last", replacing(SECTION, "https://example.com/bags/*")],
-  ])("is headers-weak when it %s", (_name, rule) => {
-    expect(headersIn(`${BASE}\n${rule}`)).toEqual(WEAK);
+    ["drops default-src", BAGS.replace("default-src 'none'; ", "")],
+    ["drops frame-ancestors", BAGS.replace("; frame-ancestors 'none'", "")],
+    ["drops base-uri", BAGS.replace("base-uri 'none'; ", "")],
+    ["drops Trusted Types", BAGS.replace(`; ${TYPES}`, "")],
+    ["loosens form-action", BAGS.replace("form-action 'none'", "form-action 'self'")],
+    ["allows a source the site's does not", BAGS.replace("default-src 'none'", "default-src 'self'")],
+    ["allows images from another site", BAGS.replace("img-src 'self'", "img-src https://example.com")],
+    ["names a directive the site's does not", `${BAGS}; font-src 'self'`],
+    ["allows a hash outside scripts and styles", BAGS.replace("img-src 'self'", `img-src 'self' ${HASH}`)],
+    ["allows inline styles", BAGS.replace(`style-src ${OTHER}`, "style-src 'unsafe-inline'")],
+    ["is only tighter than the site's", BAGS.replace("img-src 'self'", "img-src 'none'")],
+  ])("are headers-weak when the bag pages' policy %s", (_name, bags) => {
+    expect(headersIn(site(bags))).toEqual(WEAK);
   });
 
-  test("is headers-weak before the rule it replaces: the site's policy would then join it", () => {
-    expect(headersIn(`${replacing(SECTION)}\n${BASE}`)).toEqual(WEAK);
+  test("are headers-weak when the bag pages' policy drops worker-src, which child-src would then stand in for", () => {
+    const root = ROOT.replace("img-src", "worker-src 'none'; child-src 'self'; img-src");
+    const bags = root.replace("worker-src 'none'; ", "");
+    expect(headersIn(`${withRoot(root)}\n${replacing(root)}`)).toEqual([]);
+    expect(headersIn(`${withRoot(root)}\n${replacing(bags)}`)).toEqual(WEAK);
   });
 
-  test("is headers-invalid with its policy set twice", () => {
-    const twice = `${replacing(SECTION)}  Content-Security-Policy: ${SECTION}\n`;
-    expect(headersIn(`${BASE}\n${twice}`)).toContainEqual({ path: "_headers", rule: "headers-invalid" });
+  test("are headers-weak when the bag rule would drop the policy another matching rule adds", () => {
+    const stricter = `/bags*\n  Content-Security-Policy: default-src 'none'; ${LOCKED}\n`;
+    expect(headersIn(`${BASE}\n${stricter}`)).toEqual(WEAK);
+    expect(headersIn(`${BASE}\n${stricter}\n${replacing(BAGS)}`)).toEqual(WEAK);
+  });
+
+  const svg = replacing(FILES, "/*.svg");
+  test.each([
+    ["a file rule has another policy", site(BAGS).replace(svg, replacing(ROOT, "/*.svg"))],
+    ["a file rule is missing", site(BAGS).replace(svg, "")],
+    ["a file rule comes after the bag rule", `${site(BAGS).replace(svg, "")}\n${svg}`],
+    ["the bag rule comes before the site's", `${replacing(BAGS)}\n${BASE}`],
+    ["the bag rule only removes the policy", `${BASE}\n/bags/*\n  ! Content-Security-Policy\n`],
+    ["the bag rule sets another header instead", `${BASE}\n/bags/*\n  ! Content-Security-Policy\n  X-Extra: a\n`],
+    ["the bag rule does not remove the site's", `${BASE}\n/bags/*\n  Content-Security-Policy: ${BAGS}\n`],
+    ["the bag rule is on a host's address", `${BASE}\n${replacing(BAGS, "https://example.com/bags/*")}`],
+    ["another address has a rule too", `${site(BAGS)}\n${replacing(BAGS, "/fabrics/*")}`],
+    ["the site's own rule removes the policy", site(BAGS).replace("/*\n", "/*\n  ! Content-Security-Policy\n")],
+  ])("are headers-weak when %s", (_name, text) => {
+    expect(text).not.toBe(site(BAGS));
+    expect(headersIn(text)).toEqual(WEAK);
+  });
+
+  test("are headers-invalid with the bag pages' policy set twice", () => {
+    const twice = `${site(BAGS)}  Content-Security-Policy: ${BAGS}\n`;
+    expect(headersIn(twice)).toContainEqual({ path: "_headers", rule: "headers-invalid" });
   });
 
   test("may remove no other required header", () => {
-    const rule = `/bags/*\n  ! X-Content-Type-Options\n  X-Extra: a\n`;
-    expect(headersIn(`${BASE}\n${rule}`)).toEqual(WEAK);
+    expect(headersIn(`${site(BAGS)}\n/about\n  ! X-Content-Type-Options\n  X-Extra: a\n`)).toEqual(WEAK);
   });
+});
+
+test("a line's length counts its spaces, as Cloudflare's limit does", () => {
+  const line = `  X-Extra: ${"a".repeat(1989)}`;
+  expect(line).toHaveLength(2000);
+  const over = [{ path: "_headers", rule: "headers-over-limit" }];
+  const rule = `${site(BAGS)}\n/about\n  X-Other: a\n`;
+  expect(headersIn(`${rule}${line}\n`)).toEqual([]);
+  expect(headersIn(`${rule} ${line}\n`)).toEqual(over);
+  expect(headersIn(`${rule}${line} \n`)).toEqual(over);
 });

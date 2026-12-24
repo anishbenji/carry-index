@@ -695,12 +695,16 @@ test("a page address with a trailing slash redirects to the one without", { tag:
 });
 
 test("every page sends the security headers, with a hash-only CSP", { tag: "@once" }, async ({ page }) => {
-  const policies = new Map<string, { allowed: Set<string>; used: Set<string> }>();
+  const site = { csp: "", scriptHashes: 3, used: new Set<string>() };
+  const bags = { csp: "", scriptHashes: 2, used: new Set<string>() };
   const paths = ["/", "/learn", LISTING, "/fabrics/ultra", "/no-such-page", ONE_BUILD_BAG, "/bags/no-such-bag"];
   for (const path of paths) {
     const response = await page.request.get(path);
     const headers = response.headers();
     const csp = headers["content-security-policy"] ?? "";
+    const policy = path.startsWith("/bags/") ? bags : site;
+    policy.csp ||= csp;
+    expect(csp, `${path} has the policy of its section`).toBe(policy.csp);
     const directives = new Map(
       csp.split(";").map((part) => {
         const [name = "", ...sources] = part.trim().split(/\s+/);
@@ -714,11 +718,10 @@ test("every page sends the security headers, with a hash-only CSP", { tag: "@onc
     expect(directives.get("require-trusted-types-for")).toEqual(["'script'"]);
     expect(directives.get("trusted-types")).toEqual(["'none'"]);
     const scriptSources = directives.get("script-src") ?? [];
+    expect(scriptSources, "script-src").toHaveLength(1 + policy.scriptHashes);
     expect(scriptSources[0], "script-src").toBe("'self'");
     for (const source of scriptSources.slice(1))
       expect(source, "script-src").toMatch(/^'sha256-[A-Za-z0-9+/]+={0,2}'$/);
-    const policy = policies.get(csp) ?? { allowed: new Set(scriptSources.slice(1)), used: new Set<string>() };
-    policies.set(csp, policy);
     const inline: string[] = [];
     const body = await response.text();
     for (let at = body.indexOf("<script>"); at >= 0; at = body.indexOf("<script>", at + 1)) {
@@ -730,11 +733,12 @@ test("every page sends the security headers, with a hash-only CSP", { tag: "@onc
     const own = `'sha256-${createHash("sha256")
       .update(inline[0] ?? "", "utf8")
       .digest("base64")}'`;
-    expect([...policy.allowed], path).toContain(own);
+    expect(scriptSources.slice(1), path).toContain(own);
     policy.used.add(own);
     for (const name of ["style-src"]) {
       const sources = directives.get(name) ?? [];
       expect(sources.length, name).toBeGreaterThan(0);
+      expect(new Set(sources).size, `${name} names no source twice`).toBe(sources.length);
       for (const source of sources) expect(source, name).toMatch(/^(?:'none'|'sha256-[A-Za-z0-9+/]+={0,2}')$/);
     }
     expect(csp).not.toMatch(/unsafe|\*|https?:/);
@@ -745,8 +749,9 @@ test("every page sends the security headers, with a hash-only CSP", { tag: "@onc
     expect(headers["cross-origin-resource-policy"]).toBe("same-origin");
     expect(headers["permissions-policy"]).toContain("camera=()");
   }
-  expect(policies.size, "one policy for bag pages and one for the rest").toBe(2);
-  for (const { allowed, used } of policies.values()) expect(allowed).toEqual(used);
+  expect(bags.csp).not.toBe(site.csp);
+  // As many different scripts seen as the policy names, so it names none twice and none that no page has.
+  for (const { scriptHashes, used } of [site, bags]) expect(used.size).toBe(scriptHashes);
 });
 
 test("the icons are served with their content types and the security headers, and each page links all three", {

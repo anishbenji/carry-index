@@ -6,7 +6,7 @@
 # policy, with 'self' for the hashed /assets scripts and the hashes of the pages' inline stylesheets and boot snippets,
 # plus font-src 'self' for the one self-hosted font file (ADR-0050). It adds a /bags/* rule that replaces that policy
 # with one holding the bag pages' hashes; the build fails if a page has an inline style or script its own policy does
-# not allow, or if a policy holds a hash no page uses. The line below is that policy as built with the font and with no hashes (cspPolicy with
+# not allow, or if a policy holds a hash no page uses. The deploy gate accepts these rules in this form and order only. The line below is that policy as built with the font and with no hashes (cspPolicy with
 # selfFonts and empty hash lists), Trusted Types required with no policy allowed. Never 'unsafe-inline'. Never
 # auto-merged: the owner merges.
 

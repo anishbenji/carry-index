@@ -20,6 +20,8 @@ describe("evaluatePolicyLines", () => {
   it.each([
     ["the site's", headers(policy(1800), policy(700)), "/*"],
     ["the bag pages'", headers(policy(700), policy(1800)), "/bags/*"],
+    ["one that ends in a space", headers(`${policy(1799)} `, policy(700)), "/*"],
+    ["one in lower case", headers(policy(1800).toLowerCase(), policy(700)), "/*"],
     ["one without a hash", headers(policy(700), policy(1800, "default-src 'none'")), "/bags/*"],
   ])("fails when %s line reaches 1,800, naming its rule", (_what, text, rule) => {
     const { ok, lines } = evaluatePolicyLines(text);
