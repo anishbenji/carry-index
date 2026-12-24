@@ -235,6 +235,15 @@ export interface RunMetrics {
   /** Where the page's own files were answered from, for `policyDiagnosticLines`. */
   fileEdges?: FileEdge[];
   mainThread?: MainThreadDetail;
+  /** The rows of Lighthouse's `layout-shifts` table, for the log only; empty when it has none that can be read. */
+  layoutShifts?: LayoutShift[];
+}
+
+/** One layout shift: its score, and what Lighthouse says moved most and why, each as text the log can print. */
+interface LayoutShift {
+  score: number;
+  element: string;
+  causes: string[];
 }
 
 /** What a report says kept the main thread busy, for the log only; a field it lacks, or has in another shape, is left out. */
@@ -506,6 +515,7 @@ export function readRun(lhr: unknown, oneRun = false): RunMetrics {
     ...(navigationDiagnostics === undefined ? {} : { navigationDiagnostics }),
     fileEdges: readFileEdges(received.fileEdges),
     mainThread: readMainThread(root),
+    layoutShifts: readLayoutShifts(root),
   };
 }
 
@@ -594,6 +604,60 @@ function readMainThread(root: Json): MainThreadDetail {
         }
       : {}),
   };
+}
+
+const PAGE_TEXT_CHARS = 100;
+
+/** Text a report took from the page: on one line, its URLs cut down (`redactUrls`), at most `PAGE_TEXT_CHARS` long. */
+function pageText(value: unknown): string {
+  if (typeof value !== "string") return "";
+  const chars = [...redactUrls(value).replace(/\s+/g, " ").trim()];
+  return chars.length > PAGE_TEXT_CHARS ? `${chars.slice(0, PAGE_TEXT_CHARS).join("")}…` : chars.join("");
+}
+
+/** Reads the `layout-shifts` table without ever throwing: a report odd here must still be judged. */
+function readLayoutShifts(root: Json): LayoutShift[] {
+  const rows = field(field(field(root.audits, "layout-shifts"), "details"), "items");
+  if (!Array.isArray(rows)) return [];
+  return rows.flatMap((row: unknown) => {
+    const score = field(row, "score");
+    if (!isTime(score)) return [];
+    const node = field(row, "node");
+    const label = pageText(field(node, "nodeLabel"));
+    const causes = field(field(row, "subItems"), "items");
+    return [
+      {
+        score,
+        element: [pageText(field(node, "selector")), label && `"${label}"`].filter(Boolean).join(" "),
+        causes: (Array.isArray(causes) ? causes : [])
+          .map((item: unknown) => pageText(field(item, "cause")))
+          .filter(Boolean)
+          .slice(0, 3),
+      },
+    ];
+  });
+}
+
+/** Never "0" for a value above it: the budget is 0, so a failure must show what it failed on. */
+const asShift = (value: number): string => String(Number(value.toPrecision(3)));
+
+const SHIFTS_PRINTED = 5;
+
+/** What moved in each load that shifted at all, judged or not, in at most `SHIFTS_PRINTED` + 1 lines a load. */
+function layoutShiftLines(runs: readonly RunMetrics[]): string[] {
+  return runs.flatMap((run, i) => {
+    if (run.cls === 0) return [];
+    const shifts = run.layoutShifts ?? [];
+    const details = shifts
+      .slice(0, SHIFTS_PRINTED)
+      .map(
+        ({ score, element, causes }) =>
+          `${element || "no element given"}, score ${asShift(score)}, ${causes.length > 0 ? `cause: ${causes.join("; ")}` : "no cause given"}`,
+      );
+    if (shifts.length === 0) details.push("no detail");
+    if (shifts.length > SHIFTS_PRINTED) details.push(`${shifts.length - SHIFTS_PRINTED} more`);
+    return details.map((detail) => `  run ${i + 1} shifted ${asShift(run.cls)}: ${detail}`);
+  });
 }
 
 /** Preserve report identity when an optional diagnostic field is added, removed or edited. */
@@ -806,7 +870,7 @@ export function checksFor(page: LighthousePage, live = false, oneRun = false): C
       budget: "0",
       value: (run) => run.cls,
       pass: (value) => value === 0,
-      format: (value) => String(Number(value.toFixed(4))),
+      format: asShift,
     },
     {
       metric: "total blocking time",
@@ -1005,6 +1069,7 @@ function evaluatePageDetailed(
       hardFailures.push(failure);
     }
   }
+  lines.push(...layoutShiftLines(runs));
   runs.forEach((run, i) => {
     const list = (requests: Request[]): string =>
       requests.map((request) => `${request.resourceType} ${safeUrl(request.url, siteDir)}`).join(", ") || "none";
@@ -2230,6 +2295,34 @@ const COLLECT_ERROR_PATTERNS: readonly (readonly [RegExp, string])[] = [
   [/Lighthouse failed with exit code null\b/, "Lighthouse killed by signal"],
 ];
 
+/** Why a Lighthouse run failed, matched in what it printed: always one of the fixed texts above, or `unrecognised`. */
+function failureReason(text: string): string {
+  const lookup = (re: RegExp): string | undefined => LIGHTHOUSE_ERROR_CODES.get(re.exec(text)?.[1] ?? "");
+  return (
+    lookup(/"runtimeError"\s*:\s*\{\s*"code"\s*:\s*"([A-Z_]{1,40})"/) ??
+    lookup(/\bLighthouseError:\s*([A-Z_]{1,40})\b/) ??
+    lookup(/^Runtime error encountered:[^\r\n]{0,300}\(([A-Z_]{1,40})\)[ \t]*$/m) ??
+    COLLECT_ERROR_PATTERNS.find(([re]) => re.test(text))?.[1] ??
+    "unrecognised"
+  );
+}
+
+/** The file `lhci-attempts.ts` writes in Lighthouse CI's working folder. */
+export const ATTEMPTS_FILE = "attempts.json";
+
+/**
+ * The reason each attempt at a crashed load failed, from `ATTEMPTS_FILE`'s text (undefined when there is none): only
+ * `failureReason`'s fixed texts are printed, never the attempts' own output.
+ */
+export function attemptsLine(raw: string | undefined): string {
+  let attempts: unknown;
+  try {
+    attempts = JSON.parse(raw ?? "");
+  } catch {}
+  const reasons = Array.isArray(attempts) ? attempts.map((text, i) => `${i + 1} ${failureReason(String(text))}`) : [];
+  return `lighthouse: that load's attempts: ${reasons.join(", ") || "no detail"}`;
+}
+
 /** Classifies a failed `lhci collect` using only fixed constants, measured pages and finished-load count. */
 export function diagnoseCollectFailure(log: string, pages: readonly LighthousePage[] = LIGHTHOUSE_PAGES): string {
   const text = log.length > 524_288 ? `${log.slice(0, 65_536)}\n${log.slice(-458_752)}` : log;
@@ -2250,14 +2343,13 @@ export function diagnoseCollectFailure(log: string, pages: readonly LighthousePa
     !url.password
       ? pages.find((p) => p.path === url.pathname)
       : undefined;
-  const lookup = (re: RegExp): string | undefined => LIGHTHOUSE_ERROR_CODES.get(re.exec(text)?.[1] ?? "");
-  const reason =
-    lookup(/"runtimeError"\s*:\s*\{\s*"code"\s*:\s*"([A-Z_]{1,40})"/) ??
-    lookup(/\bLighthouseError:\s*([A-Z_]{1,40})\b/) ??
-    lookup(/^Runtime error encountered:[^\r\n]{0,300}\(([A-Z_]{1,40})\)[ \t]*$/m) ??
-    COLLECT_ERROR_PATTERNS.find(([re]) => re.test(text))?.[1] ??
-    "unrecognised";
-  return `${reason}${page ? ` on ${page.name} (${page.path})` : ""} (${done} load(s) finished)`;
+  return `${failureReason(text)}${page ? ` on ${page.name} (${page.path})` : ""} (${done} load(s) finished)`;
+}
+
+/** The command that runs Lighthouse CI with `args`, keeping what each attempt at a load printed (`lhci-attempts.ts`). */
+export function lhciCommand(repoRoot: string, args: readonly string[]): { command: string; args: string[] } {
+  const watch = new URL("./lhci-attempts.ts", import.meta.url).href;
+  return { command: "node", args: ["--import", watch, join(repoRoot, "node_modules", ".bin", "lhci"), ...args] };
 }
 
 /** The Lighthouse config every run uses (`lighthouse-config.ts`). */

@@ -686,6 +686,101 @@ describe("runsByPage", () => {
     }
   });
 
+  describe("what a layout shift prints", () => {
+    const PATH = "/fabrics/ultra";
+    const row = (label: string, score: number, cause?: string) => ({
+      node: { type: "node", selector: "header > nav.topnav > a", nodeLabel: label, snippet: "<a>" },
+      score,
+      ...(cause === undefined ? {} : { subItems: { type: "subitems", items: [{ cause }] } }),
+    });
+    /** Three loads with these shifts; load 1 is the representative one unless `judged` says otherwise. */
+    const evaluate = (cls: number[], table?: unknown, judged = 0) => {
+      const target = LIGHTHOUSE_PAGES.find((p) => p.path === PATH) as LighthousePage;
+      const runs = cls.map((value, i) => {
+        const report = lhr(PATH, { cls: value, fcp: i === judged ? 900 : 900 + (i + 1) * 50 * (i % 2 ? 1 : -1) }) as {
+          audits: Record<string, unknown>;
+        };
+        if (table !== undefined) report.audits["layout-shifts"] = table;
+        return readRun(JSON.parse(JSON.stringify(report)));
+      });
+      const { ok, lines, failures } = evaluatePage(target, runs);
+      return {
+        ok,
+        failures,
+        cls: lines.find((l) => l.includes("cumulative")),
+        shifts: lines.filter((l) => l.includes(" shifted ")),
+      };
+    };
+    const rows = (...items: unknown[]) => ({ details: { type: "table", items } });
+
+    it("fails a shift too small for four decimals, with its value, element, score and cause", () => {
+      const result = evaluate([0.0000476061, 0, 0], rows(row("About", 0.0000476061, "Web font loaded")));
+      expect(result.ok).toBe(false);
+      expect(result.failures).toEqual([
+        "lighthouse: FAIL fabric note (/fabrics/ultra) cumulative layout shift: 0.0000476 on representative run 1, budget 0 (runs 0.0000476, 0, 0)",
+      ]);
+      expect(result.shifts).toEqual([
+        '  run 1 shifted 0.0000476: header > nav.topnav > a "About", score 0.0000476, cause: Web font loaded',
+      ]);
+    });
+
+    it("never prints a value above 0 as 0, however small", () => {
+      expect(evaluate([1e-9, 0, 0]).cls).toBe("  FAIL cumulative layout shift: 1e-9 (budget 0; runs 1e-9, 0, 0)");
+    });
+
+    it("prints a shift on a load that is not judged, and still passes", () => {
+      const result = evaluate([0, 0.0003, 0], rows(row("Journal", 0.0002), row("About", 0.0001)));
+      expect(result.ok).toBe(true);
+      expect(result.cls).toBe("  pass cumulative layout shift: 0 (budget 0; runs 0, 0.0003, 0)");
+      expect(result.shifts).toEqual([
+        '  run 2 shifted 0.0003: header > nav.topnav > a "Journal", score 0.0002, no cause given',
+        '  run 2 shifted 0.0003: header > nav.topnav > a "About", score 0.0001, no cause given',
+      ]);
+    });
+
+    it("prints nothing more for a page that never shifts, whatever its table holds", () => {
+      expect(evaluate([0, 0, 0], rows(row("About", 0.1))).shifts).toEqual([]);
+    });
+
+    it("says no detail for a missing or malformed table, and judges the page the same", () => {
+      const odd = [
+        undefined,
+        null,
+        7,
+        {},
+        { details: null },
+        { details: { items: "x" } },
+        rows(),
+        rows(null, 7, {}),
+        rows({ score: "1" }),
+      ];
+      for (const table of odd) {
+        const result = evaluate([0.00002, 0, 0], table);
+        expect(result.failures).toHaveLength(1);
+        expect(result.shifts).toEqual(["  run 1 shifted 0.00002: no detail"]);
+        expect(evaluate([0, 0, 0], table).ok).toBe(true);
+      }
+      expect(
+        evaluate([0.00002, 0, 0], rows({ score: 0.00002, node: 7, subItems: { items: [null, { cause: 7 }] } })).shifts,
+      ).toEqual(["  run 1 shifted 0.00002: no element given, score 0.00002, no cause given"]);
+    });
+
+    it("keeps the page's text on one line, cut short, with no URL or workflow command in it", () => {
+      const label = `a\n::error::forged ##[error] https://user:pass@example.com/s3cr3t?token=leak123 ${"y".repeat(5000)}`;
+      const [line, ...more] = evaluate([0.1, 0, 0], rows(row(label, 0.1, `x\r\n${"z".repeat(5000)}`))).shifts;
+      expect(more).toEqual([]);
+      expect(line?.length).toBeLessThan(500);
+      expect(line).toContain("…");
+      for (const bad of ["\n", "\r", "::error", "##[", "s3cr3t", "leak123", "pass@"]) expect(line).not.toContain(bad);
+    });
+
+    it("prints at most five elements of a load, and how many it left out", () => {
+      const { shifts } = evaluate([0.5, 0, 0], rows(...Array.from({ length: 8 }, (_, i) => row(`link ${i}`, 0.05))));
+      expect(shifts).toHaveLength(6);
+      expect(shifts[5]).toBe("  run 1 shifted 0.5: 3 more");
+    });
+  });
+
   describe("what kept a slow load's main thread busy", () => {
     const PATH = "/fabrics/ultra";
     const task = (startTime: number, duration: number, url: string) => ({ startTime, duration, url });
