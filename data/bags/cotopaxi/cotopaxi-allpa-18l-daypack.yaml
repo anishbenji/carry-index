@@ -1,0 +1,359 @@
+model:
+  id: cotopaxi-allpa-18l-daypack
+  brand: cotopaxi
+  label: Allpa 18L Daypack
+  family: Allpa
+  category: backpack
+  sub_styles:
+  - daypack
+  carry_modes:
+  - backpack_straps
+  - hand
+  use:
+  - edc
+  - travel
+  build_class: structured
+  drawings:
+  - file: drawings/cotopaxi-allpa-18l-daypack/sketch/cotopaxi-allpa-18l-daypack-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/cotopaxi-allpa-18l-daypack/sketch/cotopaxi-allpa-18l-daypack-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/cotopaxi-allpa-18l-daypack/sketch/cotopaxi-allpa-18l-daypack-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/cotopaxi-allpa-18l-daypack/sketch/cotopaxi-allpa-18l-daypack-sketch-side.svg
+    kind: drawing
+    view: side
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/cotopaxi-allpa-18l-daypack/sketch/cotopaxi-allpa-18l-daypack-sketch-open.svg
+    kind: drawing
+    view: open
+    label: Main compartment
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews:
+  - source: pack-hacker-cotopaxi-allpa-18l-daypack
+    covers: The straps and back panel are comfortable and the top pocket is well organised. Full front pockets press into the main compartment.
+    used_for: []
+  pitch:
+    text: A daypack that opens from the front for work and short trips.
+    basis: ours
+    decided: '2026-12-23'
+    source: cotopaxi-allpa-18l-daypack
+variants:
+- id: allpa-18l-daypack-450d-840d
+  name: Allpa 18L Daypack
+  short_name: 840D nylon
+  page: cotopaxi-allpa-18l-daypack
+  link:
+    url: https://www.cotopaxi.com/products/allpa-18l-daypack
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell:
+    - nylon-840d-recycled-ballistic-ripstop
+    shell_as_written: 'Front panel: 100% recycled 450D polyester TPU; Main body: 100% recycled 840D ballistic ripstop nylon with a PFAS-free C0 DWR finish + PU backing (water-resistant)'
+    lining: 100% recycled polyester
+    secondary:
+    - polyester-450d-recycled-tpu
+  volume_l: 18
+  weight_g: 624
+  dims_cm:
+    h: 43
+    w: 28
+    d: 20
+  as_written:
+    weight: 1 lb. 6 oz. on REI's page
+    dims: 17 x 11 x 8 in (43 x 28 x 20 cm)
+    volume: 18L
+    laptop: 15" padded laptop sleeve
+  units:
+    weight:
+      metric:
+        g: 624
+        from: converted
+      imperial:
+        lb: 1.38
+        shown: 1 lb 6 oz
+        from: maker
+    dims:
+      metric:
+        cm:
+        - 43
+        - 28
+        - 20
+        from: maker
+      imperial:
+        in:
+        - 17
+        - 11
+        - 8
+        from: maker
+  laptop:
+    max_in: 15
+    type: padded sleeve
+  price:
+    amount: 130
+    currency: USD
+    seller: cotopaxi
+  colourways:
+  - name: Fatigue
+  - name: Aster
+  - name: Mineral
+  - name: Cotopaxi Black
+  - name: Spicy
+    page: cotopaxi-allpa-18l-daypack-other-colours
+  - name: Whiskey
+    page: cotopaxi-allpa-18l-daypack-other-colours
+  warranty: Cotopaxi replaces items with a manufacturing defect for the lifetime of the product.
+  checks:
+  - date: '2026-12-24'
+    source: cotopaxi-allpa-18l-daypack
+    basis: page
+    method: US product page, Specs + Care and Features; regular price
+    fields:
+    - name
+    - volume_l
+    - dims_cm
+    - fabric.shell
+    - fabric.secondary
+    - fabric.lining
+    - laptop
+    - price
+    - colourways
+    note: The US page prints no weight.
+  - date: '2026-12-24'
+    source: cotopaxi-allpa-18l-daypack-other-colours
+    basis: page
+    method: US product page for Spicy and Whiskey; same size and materials
+    fields:
+    - volume_l
+    - dims_cm
+    - fabric.shell
+    - fabric.secondary
+    - fabric.lining
+    - colourways
+    note: Both colours were on sale at $91, from $130.
+  - date: '2026-12-24'
+    source: rei-cotopaxi-allpa-18l-daypack
+    basis: page
+    method: Retailer specs for this version, 1 lb. 6 oz.
+    fields:
+    - weight_g
+    - volume_l
+    - dims_cm
+    - fabric.shell
+    - fabric.secondary
+    - fabric.lining
+    - laptop
+    note: Cotopaxi's own US product feed carries 624 g for every colour, which is 1 lb 6 oz.
+  - date: '2026-12-24'
+    source: cotopaxi-warranty
+    basis: page
+    method: Maker product page and warranty policy
+    fields:
+    - warranty
+  card:
+    opens:
+      value: front_panel
+      words: Opens from the front
+      basis: page
+      source: cotopaxi-allpa-18l-daypack
+      read: '2026-12-24'
+      quote: This traditional panel-loader pack
+    laptop_access:
+      value: inside_main
+      basis: page
+      source: pack-hacker-cotopaxi-allpa-18l-daypack
+      read: '2026-12-24'
+      quote: The back panel features a padded sleeve for a laptop up to 15 inches
+    laptop_fits: null
+    zips:
+    - words: YKK zips
+      basis: page
+      source: pack-hacker-cotopaxi-allpa-18l-daypack
+      read: '2026-12-24'
+      quote: Cotopaxi uses YKK zippers with webbing pulls
+    max_load: null
+    hip_belt:
+      value: none
+      basis: page
+      source: pack-hacker-cotopaxi-allpa-18l-daypack
+      read: '2026-12-24'
+      quote: There’s a sternum strap on a sliding rail that fastens with a Nifco buckle, and that’s it for extra support.
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets:
+      value:
+        count: 2
+        kind: stretch
+      basis: page
+      source: cotopaxi-allpa-18l-daypack
+      read: '2026-12-24'
+      quote: mesh exterior water bottle pockets
+    hidden_pocket: null
+    luggage_pass_through:
+      value: true
+      basis: page
+      source: cotopaxi-allpa-18l-daypack
+      read: '2026-12-24'
+      quote: the pass-through luggage strap on the back lets this pack sit upright on a roller
+- id: allpa-18l-daypack-del-dia
+  name: Allpa 18L Daypack Del Día
+  short_name: Del Día
+  page: cotopaxi-allpa-18l-daypack-del-dia
+  link:
+    url: https://www.cotopaxi.com/products/allpa-18l-daypack-del-dia
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell:
+    - deadstock-nylon
+    shell_as_written: 100% deadstock nylon & polyester
+  volume_l: 18
+  weight_g: 623
+  dims_cm:
+    h: 43
+    w: 28
+    d: 20
+  as_written:
+    weight: 623g on Cotopaxi Japan's page
+    dims: 17 x 11 x 8 in (43 x 28 x 20 cm)
+    volume: 18L
+    laptop: 15" padded laptop sleeve
+  units:
+    weight:
+      metric:
+        g: 623
+        from: maker
+      imperial:
+        lb: 1.37
+        from: converted
+    dims:
+      metric:
+        cm:
+        - 43
+        - 28
+        - 20
+        from: maker
+      imperial:
+        in:
+        - 17
+        - 11
+        - 8
+        from: maker
+  laptop:
+    max_in: 15
+    type: padded sleeve
+  price:
+    amount: 130
+    currency: USD
+    seller: cotopaxi
+  colourways:
+  - name: Del Día
+  - name: Del Día Light
+    page: cotopaxi-allpa-18l-daypack-del-dia-light
+  warranty: Cotopaxi replaces items with a manufacturing defect for the lifetime of the product.
+  checks:
+  - date: '2026-12-24'
+    source: cotopaxi-allpa-18l-daypack-del-dia
+    basis: page
+    method: US product page; regular price
+    fields:
+    - name
+    - volume_l
+    - dims_cm
+    - fabric.shell
+    - laptop
+    - price
+    - colourways
+    note: Its description says the version uses high-quality deadstock fabrics and is identical to the standard pack in features and function. Its materials list repeats the standard version's 450D polyester and 840D nylon. The deadstock wording is used, as on the UK, EU and Japanese pages.
+  - date: '2026-12-24'
+    source: cotopaxi-allpa-18l-daypack-del-dia-light
+    basis: page
+    method: US product page for the Light colour; same price and size
+    fields:
+    - volume_l
+    - dims_cm
+    - price
+    - colourways
+    note: The page names no fabric. It calls the colour limited edition.
+  - date: '2026-12-24'
+    source: cotopaxi-uk-allpa-18l-daypack-del-dia
+    basis: page
+    method: UK maker page, specs
+    fields:
+    - fabric.shell
+    - dims_cm
+    - laptop
+  - date: '2026-12-24'
+    source: cotopaxi-jp-allpa-18l-daypack-del-dia
+    basis: page
+    method: Japanese maker page for this version
+    fields:
+    - weight_g
+    - dims_cm
+    - fabric.shell
+  - date: '2026-12-24'
+    source: cotopaxi-warranty
+    basis: page
+    method: Maker product page and warranty policy
+    fields:
+    - warranty
+  card:
+    opens:
+      value: front_panel
+      words: Opens from the front
+      basis: page
+      source: cotopaxi-allpa-18l-daypack-del-dia
+      read: '2026-12-24'
+      quote: This traditional panel-loader pack
+    laptop_access: null
+    laptop_fits: null
+    zips: []
+    max_load: null
+    hip_belt: null
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets:
+      value:
+        count: 2
+        kind: stretch
+      basis: page
+      source: cotopaxi-allpa-18l-daypack-del-dia
+      read: '2026-12-24'
+      quote: mesh exterior water bottle pockets
+    hidden_pocket: null
+    luggage_pass_through:
+      value: true
+      basis: page
+      source: cotopaxi-allpa-18l-daypack-del-dia
+      read: '2026-12-24'
+      quote: the pass-through luggage strap on the back lets this pack sit upright on a roller
+features:
+- id: cotopaxi-allpa-18l-daypack-feature
+  text: A strap on the back keeps the pack upright on your suitcase as you wheel it.
+  scope: design
+  status: approved
+  sources:
+  - cotopaxi-allpa-18l-daypack
+  - cotopaxi-allpa-18l-daypack-del-dia
+  applies_to:
+  - allpa-18l-daypack-450d-840d
+  - allpa-18l-daypack-del-dia
+claims: []

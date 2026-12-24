@@ -1742,3 +1742,53 @@ deadstock-nylon:
     basis: page
     method: Help article gives the Del Día front panel as a single nylon layer
     fields: [name]
+polyester-450d-recycled-tpu:
+  name: 450D recycled polyester TPU
+  maker: Mill not stated
+  family: polyester
+  fibre: recycled polyester
+  construction: 450D polyester from 100% recycled fibre, with a TPU coating
+  uhmwpe_role: none
+  uhmwpe_content:
+    published: false
+  in_uhmwpe_section:
+    decision: not-applicable
+  checks:
+  - date: '2026-12-24'
+    source: cotopaxi-allpa-18l-daypack
+    basis: page
+    method: Front panel in the maker's materials list; the feature list calls the shell TPU-coated
+    fields: [name, uhmwpe_role]
+  - date: '2026-12-24'
+    source: cotopaxi-allpa-26l-daypack
+    basis: page
+    method: Main body in the maker's materials list; the feature list calls the shell TPU-coated
+    fields: [name, uhmwpe_role]
+troubadour-fortiweave:
+  name: FortiWeave
+  maker: Troubadour; mill not stated
+  family: polyester
+  fibre: recycled plastic bottles
+  construction: Fabric spun from recycled plastic bottles
+  uhmwpe_role: none
+  uhmwpe_content:
+    published: false
+  in_uhmwpe_section:
+    decision: not-applicable
+  checks:
+  - date: '2026-12-24'
+    source: troubadour-apex-backpack-4-0-22l
+    basis: page
+    method: Maker's Weatherproof and Built to last lines. No denier or polymer given; listed as polyester because drink bottles are PET.
+    fields: [name, uhmwpe_role]
+    note: This page also states a fluorocarbon-free waterproof finish. Pack Hacker calls the shell recycled nylon on the 22L and the 16L, and recycled polyester on the 33L.
+  - date: '2026-12-24'
+    source: troubadour-apex-slim-backpack-16l
+    basis: page
+    method: Maker product page, fabric line beside the colour
+    fields: [name]
+  - date: '2026-12-24'
+    source: troubadour-apex-travel-backpack-33l
+    basis: page
+    method: Fabric line in the maker's page data; the visible text says water-resistant fabric
+    fields: [name]

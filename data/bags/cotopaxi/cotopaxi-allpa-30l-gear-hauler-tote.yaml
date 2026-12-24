@@ -1,0 +1,239 @@
+model:
+  id: cotopaxi-allpa-30l-gear-hauler-tote
+  brand: cotopaxi
+  label: Allpa 30L Gear Hauler Tote
+  family: Allpa
+  category: tote
+  sub_styles:
+  - gear-tote
+  carry_modes:
+  - hand
+  - shoulder
+  use:
+  - edc
+  - travel
+  build_class: structured
+  drawings:
+  - file: drawings/cotopaxi-allpa-30l-gear-hauler-tote/sketch/cotopaxi-allpa-30l-gear-hauler-tote-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/cotopaxi-allpa-30l-gear-hauler-tote/sketch/cotopaxi-allpa-30l-gear-hauler-tote-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/cotopaxi-allpa-30l-gear-hauler-tote/sketch/cotopaxi-allpa-30l-gear-hauler-tote-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/cotopaxi-allpa-30l-gear-hauler-tote/sketch/cotopaxi-allpa-30l-gear-hauler-tote-sketch-side.svg
+    kind: drawing
+    view: side
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/cotopaxi-allpa-30l-gear-hauler-tote/sketch/cotopaxi-allpa-30l-gear-hauler-tote-sketch-open.svg
+    kind: drawing
+    view: open
+    label: Main compartment
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews: []
+  pitch:
+    text: An open-top gear tote that holds its shape while you load bulky kit.
+    basis: ours
+    decided: '2026-12-23'
+    source: cotopaxi-allpa-30l-gear-hauler-tote
+variants:
+- id: allpa-30l-gear-hauler-tote-840d
+  name: Allpa 30L Gear Hauler Tote
+  short_name: 840D nylon
+  page: cotopaxi-allpa-30l-gear-hauler-tote
+  link:
+    url: https://www.cotopaxi.com/products/allpa-30l-gear-hauler-tote
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell:
+    - nylon-840d-recycled-tpu
+    - nylon-840d-recycled-ballistic-ripstop
+    shell_as_written: 'Shell 1: 100% recycled 840D TPU-coated nylon; Shell 2: 100% recycled 840D ballistic ripstop nylon with a PFAS-free C0 DWR finish + PU backing (water-resistant)'
+    lining: 100% recycled ripstop polyester
+  volume_l: 30
+  weight_g: 480
+  dims_cm:
+    h: 30
+    w: 37
+    d: 30
+  as_written:
+    weight: 1 lb 1 oz (480 g)
+    dims: 15 x 12 x 12 in (37 x 30 x 30 cm)
+    volume: 30L
+  units:
+    weight:
+      metric:
+        g: 480
+        from: maker
+      imperial:
+        lb: 1.06
+        shown: 1 lb 1 oz
+        from: maker
+    dims:
+      metric:
+        cm:
+        - 30
+        - 37
+        - 30
+        from: maker
+      imperial:
+        in:
+        - 12
+        - 15
+        - 12
+        from: maker
+  price:
+    amount: 85
+    currency: USD
+    seller: cotopaxi
+  colourways:
+  - name: Crimson
+  - name: Cotopaxi Black
+  - name: Tide Pool
+  - name: Blue Spruce/Abyss
+  - name: Moonbeam
+  - name: Fatigue
+  warranty: Cotopaxi replaces items with a manufacturing defect for the lifetime of the product.
+  checks:
+  - date: '2026-12-24'
+    source: cotopaxi-allpa-30l-gear-hauler-tote
+    basis: page
+    method: US product page, Specs + Care and Features; regular price
+    fields:
+    - name
+    - volume_l
+    - weight_g
+    - dims_cm
+    - fabric.shell
+    - fabric.lining
+    - price
+    - colourways
+    note: The page does not label its dimensions. The first figure is read as the width, which matches the maker's photos; height and depth are the same. Tide Pool was on sale at $59, from $85.
+  - date: '2026-12-24'
+    source: cotopaxi-warranty
+    basis: page
+    method: Maker product page and warranty policy
+    fields:
+    - warranty
+  card:
+    opens: null
+    laptop_access: null
+    laptop_fits: null
+    zips: []
+    max_load: null
+    hip_belt: null
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets: null
+    hidden_pocket: null
+    luggage_pass_through: null
+- id: allpa-30l-gear-hauler-tote-del-dia
+  name: Allpa 30L Gear Hauler Tote Del Día
+  short_name: Del Día
+  page: cotopaxi-allpa-30l-gear-hauler-tote-del-dia
+  link:
+    url: https://www.cotopaxi.com/products/allpa-30l-gear-hauler-tote-del-dia-pt
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell:
+    - deadstock-nylon
+    shell_as_written: Deadstock nylon + polyester
+  volume_l: 30
+  weight_g: 480
+  dims_cm:
+    h: 30
+    w: 37
+    d: 30
+  as_written:
+    weight: 1 lb 1 oz (480 g)
+    dims: 15 x 12 x 12 in (37 x 30 x 30 cm)
+    volume: 30L
+  units:
+    weight:
+      metric:
+        g: 480
+        from: maker
+      imperial:
+        lb: 1.06
+        shown: 1 lb 1 oz
+        from: maker
+    dims:
+      metric:
+        cm:
+        - 30
+        - 37
+        - 30
+        from: maker
+      imperial:
+        in:
+        - 12
+        - 15
+        - 12
+        from: maker
+  price:
+    amount: 85
+    currency: USD
+    seller: cotopaxi
+  colourways:
+  - name: Del Día
+  warranty: Cotopaxi replaces items with a manufacturing defect for the lifetime of the product.
+  checks:
+  - date: '2026-12-24'
+    source: cotopaxi-allpa-30l-gear-hauler-tote-del-dia
+    basis: page
+    method: US product page, Specs + Care; regular price
+    fields:
+    - name
+    - volume_l
+    - weight_g
+    - dims_cm
+    - fabric.shell
+    - price
+    - colourways
+    note: The page does not label its dimensions. The first figure is read as the width, which matches the maker's photos; height and depth are the same. The page says the version is identical to the standard tote in features and function.
+  - date: '2026-12-24'
+    source: cotopaxi-uk-allpa-30l-gear-hauler-tote-del-dia
+    basis: page
+    method: UK maker page, specs
+    fields:
+    - weight_g
+    - dims_cm
+    - fabric.shell
+  - date: '2026-12-24'
+    source: cotopaxi-warranty
+    basis: page
+    method: Maker product page and warranty policy
+    fields:
+    - warranty
+  card:
+    opens: null
+    laptop_access: null
+    laptop_fits: null
+    zips: []
+    max_load: null
+    hip_belt: null
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets: null
+    hidden_pocket: null
+    luggage_pass_through: null
+features: []
+claims: []

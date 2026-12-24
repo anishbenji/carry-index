@@ -40,6 +40,8 @@ In its 2024 article, nylon maker Ascend put nylon 6,6 at about 40,000 rubs again
 - **CORDURA HP.** Sold as 1000D but actually a 915 × 1220 denier polyester, at 10.3 oz/yd² (about 349 g/m²) with a PU back [^13][^14]. Not all CORDURA is nylon.
 - **CORDURA re/cor™ RPET.** 300D filament from post-consumer bottles and packaging [^15].
 - **ALPAKA Axoflux 300D.** Recycled polyester, used in ALPAKA's small goods [^16].
+- **Cotopaxi's 450D polyester.** Recycled and TPU-coated. It's the front panel of the standard Allpa 18L Daypack and the main body of the standard Allpa 26L Daypack *(maker claim)* [^37][^38].
+- **Troubadour FortiWeave.** A recycled fabric used on the Apex Backpack 4.0 22L, Apex Slim Backpack 16L and Apex Travel Backpack 33L *(maker claim)* [^39][^40][^41]. For the 22L, Troubadour says it's spun from recycled plastic bottles and has a fluorocarbon-free waterproof finish *(maker claim)* [^39]. Drink bottles are PET [^1]. On 24 Dec 2026, that page gave neither the polymer nor the denier.
 - **Polyester laminates.** X-Pac's RX line and ECOPAK put recycled polyester faces on laminates. See [X-Pac](/fabrics/x-pac#families) and [ECOPAK](/fabrics/ecopak).
 
 ## Recycled polyester {#recycled}
