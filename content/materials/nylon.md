@@ -100,5 +100,9 @@ An independent fact-check on 23 Oct 2026 compared every number and claim on this
 71. [Cotopaxi — Allpa 35L Travel Pack Del Día](https://uk.cotopaxi.com/products/allpa-35l-travel-pack-del-dia-redesign)
 72. [Peak Design — Travel Backpack](https://support.peakdesign.com/products/travel-backpack) — fabric shown for the chosen size and colour
 73. [Peak Design — Travel Duffel](https://support.peakdesign.com/products/travel-duffel) — fabric shown for the chosen size and colour
-74. [Bellroy — Our Materials](https://bellroy.com/our-materials)
-75. [Bellroy — Venture Travel Crossbody](https://bellroy.com/products/venture-travel-crossbody)
+74. [Peak Design — Travel Backpack 2-in-1](https://www.peakdesign.com/global/products/travel-backpack-2-in-1)
+75. [Peak Design — Travel Weekender](https://www.peakdesign.com/global/products/travel-weekender)
+76. [Peak Design — Travel Duffelpack](https://www.peakdesign.com/global/products/travel-duffelpack)
+77. [Peak Design — City Backpack](https://www.peakdesign.com/global/products/city-backpack)
+78. [Bellroy — Our Materials](https://bellroy.com/our-materials)
+79. [Bellroy — Venture Travel Crossbody](https://bellroy.com/products/venture-travel-crossbody)

@@ -145,7 +145,7 @@ const COMPACTED_TODAY = new Set([
 ]);
 
 // Independent of the build's converter, so the two cannot share a mistake.
-function absolutePoints(d: string): Array<{ cmd: string; pts: number[] }> {
+function absolutePoints(d: string, add = (a: number, b: number) => a + b): Array<{ cmd: string; pts: number[] }> {
   const tokens = d.match(/[MLQZmlqz]|[-+]?(?:\d+\.?\d*|\.\d+)/g) ?? [];
   const out: Array<{ cmd: string; pts: number[] }> = [];
   let x = 0;
@@ -171,7 +171,7 @@ function absolutePoints(d: string): Array<{ cmd: string; pts: number[] }> {
     const count = cmd.toUpperCase() === "Q" ? 4 : 2;
     const args = tokens.slice(i, i + count).map(Number);
     i += count;
-    const pts = args.map((v, k) => (rel ? v + (k % 2 === 0 ? x : y) : v));
+    const pts = args.map((v, k) => (rel ? add(k % 2 === 0 ? x : y, v) : v));
     out.push({ cmd: cmd.toUpperCase(), pts });
     x = pts[count - 2] ?? x;
     y = pts[count - 1] ?? y;
@@ -590,6 +590,32 @@ describe("compactDrawing", () => {
     expect(fractional).toEqual([]);
   });
 
+  it("keeps a stroked path where the source draws it when a browser adds its steps up in 32-bit floats", () => {
+    const { fround } = Math;
+    const points = Array.from(
+      { length: 400 },
+      (_, i) => `${(1500.1 + i * 0.7).toFixed(1)} ${(1900.3 - i * 1.3).toFixed(1)}`,
+    );
+    const lines = `M${points.join(" ")}ZM1200.7 1300.9 1210.2 1290.4`;
+    const curves = `M${points[0]}${points
+      .slice(1, 399)
+      .map((p, i) => (i % 2 === 0 ? `Q${p}` : ` ${p}`))
+      .join("")}`;
+    const strays = (d: string, attributes: string): number => {
+      const served =
+        pathData(compactDrawing(`<svg viewBox="0 0 2500 2500"><path ${attributes} d="${d}"/></svg>`))[0] ?? "";
+      expect(served.length).toBeLessThan(d.length);
+      const drawn = absolutePoints(served, (a, b) => fround(fround(a) + fround(b))).flatMap((c) => c.pts);
+      const want = absolutePoints(d).flatMap((c) => c.pts);
+      expect(drawn.length).toBe(want.length);
+      return Math.max(...want.map((v, i) => Math.abs(fround(v) - fround(drawn[i] ?? NaN))));
+    };
+    for (const d of [lines, curves]) {
+      expect(strays(d, 'fill="#111"')).toBeGreaterThan(0.001);
+      expect(strays(d, 'fill="none" stroke="#111"')).toBeLessThanOrEqual(0.0001);
+    }
+  });
+
   it("rewrites only the d attribute of the path elements the tokenizer finds, never text elsewhere", () => {
     const d = "M1.0,1.0 2.0,2.0Z";
     expect(compactDrawing(`<svg viewBox="0 0 1 1"><title>d="${d}"</title><path d="${d}"/></svg>`)).toBe(
@@ -996,6 +1022,42 @@ describe("loadDrawings reads only the catalogue's approved drawings (35 r8, P1)"
           centres,
         ),
       ).toThrow(/sketch-iso/);
+    } finally {
+      done();
+    }
+  });
+
+  it("accepts a front and ¾ alone only for a set that declares both its side and its back absent", async () => {
+    const { repo, done } = await fullRepo();
+    try {
+      const { rmSync } = await import("node:fs");
+      const row = (back: readonly [number, number] | null) =>
+        ({ ...SYNTHETIC_CENTRES, [code]: { front: [5, 10], side: null, back } }) as const;
+      const boxes = { [code]: { front: [2, 18, [0, 0, 10, 20]] } } as const;
+      const views = (...names: View[]) => [
+        { slug, drawings: names.map((view) => ({ view: CATALOGUE_VIEW[view], file: drawingFile(code, view) })) },
+      ];
+      const pair = views("front", "iso");
+      rmSync(repo + drawingFile(code, "side"));
+      expect(() => loadDrawings(repo, views("front", "back", "iso"), boxes, {}, row(null))).toThrow(
+        /back view conflicts/,
+      );
+      rmSync(repo + drawingFile(code, "back"));
+      expect(() => loadDrawings(repo, pair, boxes, {}, row([5, 10]))).toThrow(/sketch-back/);
+      expect(() => loadDrawings(repo, pair, boxes, {}, SYNTHETIC_CENTRES)).toThrow(/sketch-side/);
+      const { sets, files, pictures } = loadDrawings(repo, pair, boxes, {}, row(null));
+      const [front, iso] = [drawingFile(code, "front"), drawingFile(code, "iso")];
+      expect(new Set(files.keys())).toEqual(new Set([front, iso]));
+      // The body is 16 of the frame's 20 units, so the front is drawn 20 / 16 of the published height.
+      expect(sets[slug]).toEqual({
+        front: { src: servedAddress(files, front), width: 10, height: 20, scale: 1.25 },
+        iso: { src: servedAddress(files, iso), width: 10, height: 20 },
+      });
+      expect([...pictures.keys()]).toEqual([servedAddress(files, iso)]);
+      rmSync(repo + iso);
+      expect(() => loadDrawings(repo, views("front"), boxes, {}, row(null))).toThrow(/sketch-iso/);
+      rmSync(repo + front);
+      expect(() => loadDrawings(repo, views(), boxes, {}, row(null))).toThrow(/sketch-front/);
     } finally {
       done();
     }
@@ -1682,7 +1744,9 @@ describe("bodyScale: one body height across a bag's views", () => {
     for (const [code, boxes] of Object.entries(BODY_BOXES)) {
       expect(codes.has(code), code).toBe(true);
       expect(boxes[referenceFor(code)], code).toBeDefined();
-      expect(Object.keys(boxes).length, code).toBeGreaterThan(1);
+      const { side, back } = BODY_CENTRES[code] ?? {};
+      if (side === null && back === null) expect(Object.keys(boxes), code).toEqual(["front"]);
+      else expect(Object.keys(boxes).length, code).toBeGreaterThan(1);
     }
   });
 });

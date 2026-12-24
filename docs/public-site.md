@@ -423,7 +423,12 @@ and optionally up to three labelled open drawings. To add the side later, replac
 body box, check the scale corrections against the side, and import and approve its file. For the three-view set,
 measure front and back in `BODY_BOXES`, use the front as the height and base reference, and list the back in
 `SCALED_VIEWS` if it needs correction. The bag page gives each its own row, with the ¾ on the view switch on phones.
-Depth remains in H × W × D. A missing required file stops the build even if the export dropped it. Every file the build and the catalogue pipeline read
+Depth remains in H × W × D. For a signed-off set with neither a side nor a back, write `side: null, back: null` before
+running the drawing tools, import and approve front and three-quarter, and measure the front alone in `BODY_BOXES`.
+`back: null` is only for a set with `side: null`, and every row with `side: null` states its back, measured or null. A
+view declared null that is approved, boxed or in the import folder stops the build or the tools. A missing required file
+stops the build even if the export dropped it, and the export itself stops on an approved back whose file is missing when
+the record approves no side. Every file the build and the catalogue pipeline read
 from `data/`, `content/` and `drawings/` goes through one guarded reader (`packages/deploy/src/repo-read.ts`): a
 regular file only, inside its approved folder (checked against the folder's real path; a folder that is not a plain
 relative path inside the root is refused when the reader is made), with no link anywhere in its path below the
@@ -454,7 +459,8 @@ relative form, which takes about a fifth off the files together. The committed f
 Last, the build rewrites the `d` value of each `path` element the tokenizer found
 in relative commands (`m`, `l`, `q`, `z`) at the same precision, which halves the files; path data using any
 other command, finer numbers, a misplaced comma or a separator other than SVG path whitespace, or that the relative
-form would not shorten, ships unchanged. Signed-off drawings come at 0.01 precision, so they are optimised before
+form would not shorten, ships unchanged. Browsers add relative steps up in 32-bit floats, so in a drawing with a stroke, where the
+tip of a sharp corner can jump by most of a pixel, a point that would drift by more than 0.0001 of a unit is written absolute. Signed-off drawings come at 0.01 precision, so they are optimised before
 they are committed (`tools/drawings/optimise-cli.ts`): rounded to tenths and simplified by the smallest tolerance from
 0.3 to 0.6 viewBox units that meets the per-file limits `bun run size` applies. `apps/web/test/drawings.test.ts` recovers every absolute point from the
 relative form (exact in decimal) and checks that every point of a drawing lies within 1/3 of a unit of its served
