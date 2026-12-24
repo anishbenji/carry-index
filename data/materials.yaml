@@ -1119,6 +1119,22 @@ recor-210d-ripstop:
     basis: page
     method: Maker's product page
     fields: [name_as_written]
+recor-1000d-nylon:
+  name: re/cor 1000D nylon
+  maker: CORDURA
+  family: nylon
+  fibre: nylon
+  uhmwpe_role: none
+  uhmwpe_content:
+    published: false
+  in_uhmwpe_section:
+    decision: not-applicable
+  checks:
+  - date: '2026-12-24'
+    source: able-carry-daily-plus-cordura-black
+    basis: page
+    method: Maker's product page
+    fields: [name_as_written]
 nylon-840d:
   name: 840D nylon
   maker: Mill not stated

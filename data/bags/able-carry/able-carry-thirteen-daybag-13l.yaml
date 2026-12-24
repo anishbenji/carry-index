@@ -1,0 +1,314 @@
+model:
+  id: able-carry-thirteen-daybag-13l
+  brand: able-carry
+  label: Thirteen Daybag 13L
+  family: Thirteen Daybag
+  category: backpack
+  sub_styles: [daypack]
+  carry_modes: [backpack_straps, hand]
+  use: [edc]
+  build_class: structured
+  drawings:
+  - file: drawings/able-carry-thirteen-daybag-13l/sketch/able-carry-thirteen-daybag-13l-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/able-carry-thirteen-daybag-13l/sketch/able-carry-thirteen-daybag-13l-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/able-carry-thirteen-daybag-13l/sketch/able-carry-thirteen-daybag-13l-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/able-carry-thirteen-daybag-13l/sketch/able-carry-thirteen-daybag-13l-sketch-side.svg
+    kind: drawing
+    view: side
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/able-carry-thirteen-daybag-13l/sketch/able-carry-thirteen-daybag-13l-sketch-open.svg
+    kind: drawing
+    view: open
+    label: Main compartment
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews: []
+  pitch:
+    text: A compact commuter backpack for a 14-inch laptop with a stowable magnetic chest strap.
+    basis: ours
+    decided: '2026-12-23'
+    source: able-carry-thirteen-daybag-ripstop-black
+variants:
+- id: thirteen-daybag-recor-210d-ripstop
+  name: Thirteen Daybag Ripstop
+  short_name: Ripstop
+  page: able-carry-thirteen-daybag-ripstop-black
+  link:
+    url: https://ablecarry.com/products/thirteen-daybag-ripstop-black
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell: [recor-210d-ripstop]
+    shell_as_written: 're/cor 210D Ripstop Nylon'
+    lining: 'Ripstop nylon: 420-denier in Black, Olive and Tan, 210-denier in Midnight Blue'
+  volume_l: 13
+  weight_g: 650
+  dims_cm:
+    h: 45
+    w: 27
+    d: 17
+  as_written:
+    weight: '0.65 kg / 1.4 lb'
+    dims: 'Height: 45 cm / 17.7” Width: 27cm / 10.6” Depth: 17cm / 6.7”'
+    volume: '13 L'
+  units:
+    weight:
+      metric:
+        g: 650
+        from: maker
+      imperial:
+        lb: 1.4
+        from: maker
+    dims:
+      metric:
+        cm: [45, 27, 17]
+        from: maker
+      imperial:
+        in: [17.7, 10.6, 6.7]
+        from: maker
+  laptop:
+    max_in: 14
+  price:
+    amount: 158
+    currency: USD
+    seller: able-carry
+  colourways:
+  - name: Ripstop Black
+    shell: recor-210d-ripstop
+    page: able-carry-thirteen-daybag-ripstop-black
+  - name: Ripstop Olive
+    shell: recor-210d-ripstop
+    page: able-carry-thirteen-daybag-ripstop-olive
+  - name: Ripstop Tan
+    shell: recor-210d-ripstop
+    page: able-carry-thirteen-daybag-ripstop-tan
+  - name: Midnight Blue
+    shell: recor-210d-ripstop
+    page: able-carry-thirteen-daybag-midnight-blue
+  warranty: Able Carry offers a lifetime guarantee.
+  checks:
+  - date: '2026-12-24'
+    source: able-carry-thirteen-daybag-ripstop-black
+    basis: page
+    method: 'Specifications and price on the US listing for this colour; no compare-at price'
+    fields: [name, volume_l, weight_g, dims_cm, fabric.shell, fabric.lining, laptop, price, colourways, warranty]
+  - date: '2026-12-24'
+    source: able-carry-thirteen-daybag-ripstop-olive
+    basis: page
+    method: 'Specifications and price on the US listing for this colour; no compare-at price'
+    fields: [name, volume_l, weight_g, dims_cm, fabric.shell, fabric.lining, laptop, price, colourways, warranty]
+  - date: '2026-12-24'
+    source: able-carry-thirteen-daybag-ripstop-tan
+    basis: page
+    method: 'Specifications and price on the US listing for this colour; no compare-at price'
+    fields: [name, volume_l, weight_g, dims_cm, fabric.shell, fabric.lining, laptop, price, colourways, warranty]
+  - date: '2026-12-24'
+    source: able-carry-thirteen-daybag-midnight-blue
+    basis: page
+    method: 'Specifications and price on the US listing for this colour; no compare-at price'
+    fields: [name, volume_l, weight_g, dims_cm, fabric.shell, fabric.lining, laptop, price, colourways, warranty]
+    note: 'Interior Fabric reads "Ripstop Nylon 210D (Caramel)"; the other three colours read 420D.'
+  card:
+    opens: null
+    laptop_access: null
+    laptop_fits:
+      value:
+        inches: 14
+        device: laptop
+      basis: page
+      source: able-carry-thirteen-daybag-ripstop-black
+      read: '2026-12-24'
+      quote: 'Up to 14” Laptops'
+    zips: []
+    max_load: null
+    hip_belt: null
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets: null
+    hidden_pocket: null
+    luggage_pass_through: null
+- id: thirteen-daybag-x-pac-vx21
+  name: Thirteen Daybag X-Pac VX21
+  short_name: X-Pac VX21
+  page: able-carry-thirteen-daybag-x-pac-black
+  link:
+    url: https://ablecarry.com/products/thirteen-daybag-x-pac-black
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell: [x-pac-vx21]
+    shell_as_written: 'X-Pac VX21'
+    lining: '420-denier ripstop nylon'
+  volume_l: 13
+  weight_g: 690
+  dims_cm:
+    h: 45
+    w: 27
+    d: 17
+  as_written:
+    weight: '0.69 kg / 1.5 lb'
+    dims: 'Height: 45 cm / 17.7” Width: 27cm / 10.6” Depth: 17cm / 6.7”'
+    volume: '13 L'
+  units:
+    weight:
+      metric:
+        g: 690
+        from: maker
+      imperial:
+        lb: 1.5
+        from: maker
+    dims:
+      metric:
+        cm: [45, 27, 17]
+        from: maker
+      imperial:
+        in: [17.7, 10.6, 6.7]
+        from: maker
+  laptop:
+    max_in: 14
+  price:
+    amount: 198
+    currency: USD
+    seller: able-carry
+  colourways:
+  - name: X-Pac Black
+    shell: x-pac-vx21
+    page: able-carry-thirteen-daybag-x-pac-black
+  - name: X-Pac Navy
+    shell: x-pac-vx21
+    page: able-carry-thirteen-daybag-x-pac-navy
+  warranty: Able Carry offers a lifetime guarantee.
+  checks:
+  - date: '2026-12-24'
+    source: able-carry-thirteen-daybag-x-pac-black
+    basis: page
+    method: 'Specifications and price on the US listing for this colour; no compare-at price'
+    fields: [name, volume_l, weight_g, dims_cm, fabric.shell, fabric.lining, laptop, price, colourways, warranty]
+  - date: '2026-12-24'
+    source: able-carry-thirteen-daybag-x-pac-navy
+    basis: page
+    method: 'Specifications and price on the US listing for this colour; no compare-at price'
+    fields: [name, volume_l, weight_g, dims_cm, fabric.shell, fabric.lining, laptop, price, colourways, warranty]
+    note: 'A second live listing, /products/thirteen-daybag-x-pac-navy-blue, shows the same figures and price but is not in the colour picker.'
+  card:
+    opens: null
+    laptop_access: null
+    laptop_fits:
+      value:
+        inches: 14
+        device: laptop
+      basis: page
+      source: able-carry-thirteen-daybag-x-pac-black
+      read: '2026-12-24'
+      quote: 'Up to 14” Laptops'
+    zips: []
+    max_load: null
+    hip_belt: null
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets: null
+    hidden_pocket: null
+    luggage_pass_through: null
+- id: thirteen-daybag-x-pac-x42
+  name: Thirteen Daybag X-Pac X42
+  short_name: X-Pac X42
+  page: able-carry-thirteen-daybag-x-pac-olive
+  link:
+    url: https://ablecarry.com/products/thirteen-daybag-x-pac-olive
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell: [x-pac-x42]
+    shell_as_written: 'X-Pac X42'
+    lining: '420-denier ripstop nylon'
+  volume_l: 13
+  weight_g: 690
+  dims_cm:
+    h: 45
+    w: 27
+    d: 17
+  as_written:
+    weight: '0.69 kg / 1.5 lb'
+    dims: 'Height: 45 cm / 17.7” Width: 27cm / 10.6” Depth: 17cm / 6.7”'
+    volume: '13 L'
+  units:
+    weight:
+      metric:
+        g: 690
+        from: maker
+      imperial:
+        lb: 1.5
+        from: maker
+    dims:
+      metric:
+        cm: [45, 27, 17]
+        from: maker
+      imperial:
+        in: [17.7, 10.6, 6.7]
+        from: maker
+  laptop:
+    max_in: 14
+  price:
+    amount: 198
+    currency: USD
+    seller: able-carry
+  colourways:
+  - name: X-Pac Olive Green
+    shell: x-pac-x42
+    page: able-carry-thirteen-daybag-x-pac-olive
+  warranty: Able Carry offers a lifetime guarantee.
+  checks:
+  - date: '2026-12-24'
+    source: able-carry-thirteen-daybag-x-pac-olive
+    basis: page
+    method: 'Specifications and price on the US listing for this colour; no compare-at price'
+    fields: [name, volume_l, weight_g, dims_cm, fabric.shell, fabric.lining, laptop, price, colourways, warranty]
+  card:
+    opens: null
+    laptop_access: null
+    laptop_fits:
+      value:
+        inches: 14
+        device: laptop
+      basis: page
+      source: able-carry-thirteen-daybag-x-pac-olive
+      read: '2026-12-24'
+      quote: 'Up to 14” Laptops'
+    zips: []
+    max_load: null
+    hip_belt: null
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets: null
+    hidden_pocket: null
+    luggage_pass_through: null
+features:
+- id: able-carry-thirteen-daybag-13l-feature
+  text: You can slip a travel card into either shoulder strap.
+  scope: design
+  status: approved
+  sources: [able-carry-thirteen-daybag-ripstop-black, able-carry-thirteen-daybag-x-pac-black]
+  applies_to:
+  - thirteen-daybag-recor-210d-ripstop
+  - thirteen-daybag-x-pac-vx21
+  - thirteen-daybag-x-pac-x42
+claims: []
