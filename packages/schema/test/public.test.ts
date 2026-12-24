@@ -699,6 +699,7 @@ describe("the public URL rule (35 r9, P1)", () => {
       "nomadsnation.com": { p: "[0-9]{1,12}" },
       "reworkgear.com": { variant: "[0-9]{1,16}" },
       "www.peakdesign.com": { Size: "(?:20|30|35|45|50|65|80)L", Color: "Black|Coyote\\+X-Pac%E2%84%A2" },
+      "bellroy.com": { size: "2\\.5l|4l|14in|16in" },
     });
   });
 
@@ -766,6 +767,48 @@ describe("the public URL rule (35 r9, P1)", () => {
       expect(PUBLIC_URL_PATTERN.test(port)).toBe(false);
       expect(PUBLIC_URL_PATTERN.test(`${page}?${query}#reviews`)).toBe(false);
       expect(publicUrl(`${page}?${query}#reviews`)).toBe(`${page}?${query}`);
+    });
+  });
+
+  describe("Bellroy's size links", () => {
+    const sling = "https://bellroy.com/products/venture-ready-sling";
+    const messenger = "https://bellroy.com/products/venture-messenger";
+
+    it.each([`${sling}?size=2.5l`, `${sling}?size=4l`, `${messenger}?size=14in`, `${messenger}?size=16in`])(
+      "publishes %s as written",
+      (url) => {
+        expect(publicUrl(url)).toBe(url);
+        expect(publicUrl(`${url}#slide-0`)).toBe(url);
+        expect(parse(withBuild({ productUrl: url })).success).toBe(true);
+      },
+    );
+
+    it.each([
+      ["the colour and material the shop adds", `${sling}?color=black&material=baida_nylon&size=4l`],
+      ["another parameter alone", `${sling}?color=black`],
+      ["a parameter after the size", `${sling}?size=4l&ref=x`],
+      ["a parameter before the size", `${sling}?ref=x&size=4l`],
+      ["a repeated size", `${sling}?size=4l&size=4l`],
+      ["an empty pair", `${sling}?size=4l&`],
+      ["an empty size", `${sling}?size=`],
+      ["an unlisted size", `${sling}?size=9l`],
+      ["a listed size with more after it", `${sling}?size=4lx`],
+      ["another character for the point", `${sling}?size=2x5l`],
+      ["the size in another case", `${sling}?size=4L`],
+      ["the name in another case", `${sling}?Size=4l`],
+      ["the home page", "https://bellroy.com?size=4l"],
+      ["a page that is not a product", "https://bellroy.com/our-materials?size=4l"],
+      ["the product list", "https://bellroy.com/products/?size=4l"],
+      ["a path below a product", `${sling}/reviews?size=4l`],
+      ["a path that climbs out of the products", "https://bellroy.com/products/../account?size=4l"],
+      ["a product path further down", "https://bellroy.com/x/products/venture-ready-sling?size=4l"],
+      ["the www host", "https://www.bellroy.com/products/venture-ready-sling?size=4l"],
+      ["another maker's host", "https://maker.example.com/products/pack?size=4l"],
+      ["a host that starts like the shop's", "https://bellroy.com.example.com/products/pack?size=4l"],
+      ["a port", "https://bellroy.com:8443/products/venture-ready-sling?size=4l"],
+    ])("refuses %s", (_name, url) => {
+      expect(() => publicUrl(url)).toThrow(/^a published URL may keep only its host's listed query parameter$/);
+      expect(parse(withBuild({ productUrl: url })).success).toBe(false);
     });
   });
 
