@@ -1103,7 +1103,7 @@ describe("assembleSite, the bag pages' sheet", () => {
     expect(html).toContain('body:has(.bsw input[value="2"]:checked)');
   });
 
-  it("fits every kind of bag page in the bag pages' policy, with room to double, at every version count", () => {
+  it("fits every kind of bag page in the bag pages' policy, at every version count", () => {
     const base = CATALOGUE.models[0];
     const build = base?.builds[0];
     const claim = base?.claims.for[0];
@@ -1111,12 +1111,14 @@ describe("assembleSite, the bag pages' sheet", () => {
     const view = { src: "/drawings/sample.svg", width: 1, height: 2 };
     const wide = { ...view, height: 1 };
     const normal = { front: view, side: view };
-    const shapes = [
+    const tilt = { angle: 5, base: 0.5, middle: 0, span: 0.5 };
+    const upright = [
       normal,
       { front: wide, side: wide },
       { ...normal, packed: view },
       { front: wide, side: wide, packed: view },
     ];
+    const shapes = [...upright, ...upright.map((set) => ({ ...set, front: { ...set.front, tilt } }))];
     const sheets = (counts: number[]) => {
       const models: PublicModel[] = [];
       const drawings: Record<string, (typeof shapes)[number]> = {};
@@ -1139,9 +1141,8 @@ describe("assembleSite, the bag pages' sheet", () => {
         };
         for (const scoped of n > 1 ? [false, true] : [false]) {
           for (const drawing of [undefined, ...shapes]) add(drawing, undefined, scoped);
-          for (const drawing of [normal, shapes[1]]) add(drawing, more, scoped);
+          for (const drawing of shapes) add(drawing, more, scoped);
         }
-        if (n === 1) add({ ...normal, packed: view }, more);
         if (n > 1) {
           const first = { ...PHOTO, versions: versions.slice(0, 1) };
           const subset = { ...PHOTO, versions: versions.slice(0, -1) };
@@ -1176,15 +1177,12 @@ describe("assembleSite, the bag pages' sheet", () => {
     const sample = sheets([1, 3, 20]);
     const full = sheets(Array.from({ length: 20 }, (_, i) => i + 1));
     expect(full.styles).toEqual(sample.styles);
-    // No drawing, narrow or wide, and narrow or wide with photos; each for one version, several, and several whose
-    // references switch too.
-    expect(full.styles.size).toBe(15);
+    // No drawing, or narrow or wide, upright or at an angle, with photos or without: each for one version, several, and
+    // several whose references switch too.
+    expect(full.styles.size).toBe(3 * (1 + 2 * 2 * 2));
     // The built site's policy also names two scripts, 'self' for them, and the font.
     const built = "'self' ; font-src 'self'".length + 2 * (hash("").length + 1);
-    // Rules that some drawn bags need and others do not would double the 12 kinds with a drawing.
-    const doubled = 12 * (hash("").length + 1);
-    const line = `Content-Security-Policy: ${full.policy}`.length;
-    expect(line + built + doubled).toBeLessThanOrEqual(2000);
+    expect(`Content-Security-Policy: ${full.policy}`.length + built).toBeLessThanOrEqual(2000);
   });
 
   it("shares one bag sheet across trims, credits, photo counts and panes, and one more where references switch", () => {
