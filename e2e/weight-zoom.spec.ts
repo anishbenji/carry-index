@@ -832,6 +832,7 @@ test.describe("touch axes", () => {
         await page.locator(`[data-units-set="${unit}"]`).click();
         await expect(svg.locator("g").first().locator("text").first()).toHaveText(unit === "metric" ? "g" : "lb");
         await axes(svg);
+        const omitted = (await svg.textContent())?.match(/(\d+)–(\d+) L omitted/);
         const { frames, marks, settled } = await svg.evaluate(async (root, end) => {
           const chart = root as SVGSVGElement;
           const target = chart.querySelector(".build-dot");
@@ -895,7 +896,14 @@ test.describe("touch axes", () => {
             if (!a || !b) throw Error("missing ticks");
             const axis = weight ? "y" : "x",
               margin = weight ? "x" : "y";
-            const step = (b[axis] - a[axis]) / (Number(b.label) - Number(a.label));
+            const position = (t: (typeof whole)[number]) => {
+              const value = Number(t.label);
+              if (weight || !omitted || value <= Number(omitted[1])) return value;
+              expect(value).toBeGreaterThanOrEqual(Number(omitted[2]));
+              return value - Number(omitted[2]) + Number(omitted[1]) + 2;
+            };
+            const step = (b[axis] - a[axis]) / (position(b) - position(a));
+
             expect(ticks(frame).length).toBeGreaterThan(1);
             const original = marks[0],
               moved = marks[i + 1],
@@ -905,12 +913,12 @@ test.describe("touch axes", () => {
             const offset = weight ? 4 : 0;
             const distance = original[axis] - (a[axis] - offset);
             expect(moved[axis] - (first[axis] - offset)).toBeCloseTo(
-              2 * (distance - (Number(first.label) - Number(a.label)) * step),
+              2 * (distance - (position(first) - position(a)) * step),
               1,
             );
             for (const tick of ticks(frame)) {
               expect(tick[margin]).toBeCloseTo(a[margin], 1);
-              const before = a[axis] + (Number(tick.label) - Number(a.label)) * step;
+              const before = a[axis] + (position(tick) - position(a)) * step;
               expect(tick[axis]).toBeCloseTo(2 * before - (weight ? 354 : 160) + 40 * i, 1);
             }
           }

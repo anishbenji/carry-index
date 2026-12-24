@@ -1,5 +1,6 @@
-import type { extent, View } from "./draw.ts";
-import { clamp } from "./draw.ts";
+import type { WeightChart } from "@cj/schema";
+import type { View } from "./draw.ts";
+import { clamp, fold } from "./draw.ts";
 import type { BagRecord } from "./place.ts";
 
 const MAX = 16;
@@ -29,9 +30,10 @@ export type Bar = readonly [
 export function zoomable(
   svg: SVGSVGElement,
   bar: HTMLElement,
-  { x0, dx, low, dy }: ReturnType<typeof extent>,
+  scale: WeightChart["scale"],
   draw: (moving: true) => Promise<void>,
 ) {
+  const { x0, dx, low, dy } = scale;
   const view: View = { x: 0, y: 0, kx: 1, ky: 1 };
   let grab: PointerEvent | undefined,
     dragged = false;
@@ -64,8 +66,8 @@ export function zoomable(
   const show = (list: BagRecord[], keep?: true) => {
     if (!list.length) return;
     const middle = (from: "minL" | "minG", to: "maxL" | "maxG", start: number, length: number) => {
-      const a = (Math.min(...list.map((b) => b[from])) - start) / length,
-        b = (Math.max(...list.map((b) => b[to])) - start) / length;
+      const a = (Math.min(...list.map((b) => (from === "minL" ? fold(b[from], scale) : b[from]))) - start) / length,
+        b = (Math.max(...list.map((b) => (to === "maxL" ? fold(b[to], scale) : b[to]))) - start) / length;
       return [(a + b) / 2, b - a] as const;
     };
     const [x, w] = middle("minL", "maxL", x0, dx),
