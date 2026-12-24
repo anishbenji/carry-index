@@ -1,12 +1,12 @@
 import type { WeightChart } from "@cj/schema";
 import { comparison } from "../weight/compare.ts";
-import type { Labels, ScaleName, Shape } from "../weight/draw.ts";
-import { clamp, draw, extent, fabrics, light, measureName, night, records, SCALES } from "../weight/draw.ts";
+import type { Labels, Shape } from "../weight/draw.ts";
+import { clamp, draw, measureName, records } from "../weight/draw.ts";
 import type { BagRecord, ScreenBag } from "../weight/place.ts";
 import type { Bar } from "../weight/zoom.ts";
 import { apart, zoomable } from "../weight/zoom.ts";
 import type { GROUP_KEYS } from "./listing-rules.ts";
-import { add, verifiedText } from "./verified-asset.ts";
+import { verifiedText } from "./verified-asset.ts";
 
 /** How long after the last movement names are placed again. */
 const PAUSE = 110;
@@ -50,22 +50,24 @@ async function load(root: Plot) {
   // The seal validates the schema. Integrity binds the response to those exact bytes.
   const data: WeightChart = JSON.parse(await verifiedText({ url, integrity }, AbortSignal.timeout(12000)));
   const bags = records(data.models),
-    scale = SCALES[(root.dataset.scale ?? "backpacks") as ScaleName];
+    { scale } = data,
+    { fabrics, light, night } = scale;
   const ui = root.querySelector<HTMLElement>(".plot-controls");
   const svg = root.querySelector<SVGSVGElement>("svg.chart");
-  if (!svg || !ui) return;
-  const title = add(ui, "b"),
-    clear = add(ui, "button", "Clear filters");
-  add(ui, "br");
-  const pick = add(ui, "select"),
-    held = add(ui, "div", "", "held"),
-    out = add(ui, "output"),
-    tip = add(ui, "strong"),
-    said = add(ui, "span", "", "sr-only"),
-    // Beside the chart, not in the controls above it, so it can stay on screen for the chart's whole height.
-    bar = ui.nextElementSibling as HTMLElement;
-  pick.ariaLabel = "Find a bag";
-  out.ariaLive = said.ariaLive = "polite";
+  const axes = root.querySelector(".touch-axes");
+  if (!svg || !ui || !axes) return;
+  const [title, clear, , pick, held, out, tip, said] = ui.children as unknown as [
+    HTMLElement,
+    HTMLButtonElement,
+    HTMLBRElement,
+    HTMLSelectElement,
+    HTMLElement,
+    HTMLOutputElement,
+    HTMLElement,
+    HTMLElement,
+  ];
+  const hint = out.textContent;
+  const bar = ui.nextElementSibling as HTMLElement;
   const picture = root.querySelector("picture");
 
   let chosen = -1,
@@ -89,21 +91,25 @@ async function load(root: Plot) {
     const bottom = Math.min(s.bottom - 35, innerWidth <= 760 ? out.getBoundingClientRect().top : innerHeight);
     const top = Math.max(s.top + 25, 0),
       x = r.x + r.width / 2;
+    const overChart = (y: number) => document.elementFromPoint(x, y)?.closest("svg") === svg;
     if (
       r.top < top ||
       r.bottom > bottom ||
       x < s.left + 43 ||
       x > s.right - 17 ||
-      [r.top + 1, r.bottom - 1].some((y) => document.elementFromPoint(x, y)?.closest("svg") !== svg)
+      !overChart(r.top + 1) ||
+      !overChart(r.bottom - 1)
     )
       return;
     tip.hidden = false;
     tip.style.left = `${clamp(r.x + 16, s.left, Math.min(innerWidth, s.right) - tip.offsetWidth - 4)}px`;
     let y = r.top - tip.offsetHeight - 4;
-    if (y < top || document.elementFromPoint(x, y)?.closest("svg") !== svg) y = r.bottom + 4;
+    if (y < top || !overChart(y)) y = r.bottom + 4;
     tip.style.top = `${clamp(y, top, bottom - tip.offsetHeight)}px`;
   };
-  const imperial = () => document.documentElement.dataset.units === "imperial";
+  const settings = document.documentElement.dataset;
+  const systemDark = matchMedia("(prefers-color-scheme: dark)");
+  const imperial = () => settings.units === "imperial";
   const about = (i: number) => {
     const b = bags[i];
     return b
@@ -136,11 +142,7 @@ async function load(root: Plot) {
     }
     tip.textContent = bags[id]?.shortName ?? "";
     out.classList.toggle("pinned", id >= 0);
-    const text =
-      about(id) ||
-      (picks.size
-        ? ""
-        : `Choose a bag to see its ${bags.some((b) => b.builds[0]?.name === undefined) ? "fabrics" : "versions"} and weights. Tap again to cycle through nearby bags.`);
+    const text = about(id) || (picks.size ? "" : hint);
     // New text here makes the browser restyle the whole page, even when it says the same.
     if (out.textContent !== text) out.textContent = text;
     compare.ariaDisabled = String(chosen < 0);
@@ -182,11 +184,8 @@ async function load(root: Plot) {
     if (w <= 60 || !h || matchMedia("print").matches) return;
     clearTimeout(timer);
     svg.ariaBusy = "true";
-    // A pinch stretches the drawing, and has it redrawn when it ends.
-    if (svg.style.scale) return;
-    const dark =
-      document.documentElement.dataset.theme === "dark" ||
-      (document.documentElement.dataset.theme !== "light" && matchMedia("(prefers-color-scheme: dark)").matches);
+    const pinch = !!svg.style.scale;
+    const dark = settings.theme === "dark" || (settings.theme !== "light" && systemDark.matches);
     const [active] = matched(root);
     // A held bag stays on the chart whatever the filters leave.
     if (active) for (const i of picks) active.add(bags[i]?.slug ?? "");
@@ -203,13 +202,17 @@ async function load(root: Plot) {
       scale,
       zoom.view,
       picks,
+      pinch,
     );
     if (n !== serial) return;
+    const shapes = result.shapes.map(makeShape);
+    if (pinch) return axes.replaceChildren(...shapes);
+    axes.replaceChildren();
     screen = result.screen;
     labels = result.packed;
     if (key && !moving) cache.set(key, labels);
     svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
-    svg.replaceChildren(...result.shapes.map(makeShape));
+    svg.replaceChildren(...shapes);
     if (moving) {
       highlight(hover);
       timer = window.setTimeout(render, PAUSE);
@@ -217,15 +220,15 @@ async function load(root: Plot) {
     }
     // Optional Archivo can leave a wider system face on the first visit. Fit only
     // overflowing runs to their reserved width, reading all metrics before writing.
-    const widths = [...svg.querySelectorAll("text")].map((label) => {
-      const max = label.closest("[data-point]") ? measureName(label.textContent ?? "") : 36;
-      return { label, max, width: label.getComputedTextLength() };
-    });
-    for (const { label, max, width } of widths)
-      if (width > max) {
-        label.setAttribute("lengthAdjust", "spacingAndGlyphs");
-        label.setAttribute("textLength", String(max));
-      }
+    const overflowing: [SVGTextElement, number][] = [];
+    for (const label of svg.querySelectorAll("text")) {
+      const max = label.closest("[data-point],[transform]") ? measureName(label.textContent ?? "") : 36;
+      if (label.getComputedTextLength() > max) overflowing.push([label, max]);
+    }
+    for (const [label, max] of overflowing) {
+      label.setAttribute("lengthAdjust", "spacingAndGlyphs");
+      label.setAttribute("textLength", String(max));
+    }
     picture?.remove();
     root.querySelectorAll<HTMLElement>("small span").forEach((e, i) => {
       e.hidden = !bags.some((b) => (!active || active.has(b.slug)) && b.builds.some((d) => d.fabricIdx === i));
@@ -236,9 +239,9 @@ async function load(root: Plot) {
     if (timer) said.textContent = result.seen;
     timer = 0;
   };
-  const zoom = zoomable(svg, bar, extent(bags, scale), render);
+  const zoom = zoomable(svg, bar, scale, render);
   const [, , , fit, compare] = bar.children as unknown as Bar;
-  bar.inert = false;
+  ui.inert = bar.inert = false;
   /** The bags "Zoom to these" shows: the compared ones, or what the filters leave, or the chosen one. */
   const these = () =>
     picks.size
@@ -325,7 +328,7 @@ async function load(root: Plot) {
     attributes: true,
     attributeFilter: ["data-theme", "data-units"],
   });
-  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", redraw);
+  systemDark.addEventListener("change", redraw);
 }
 const root = document.querySelector<Plot>("#vplot");
 if (root)

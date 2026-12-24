@@ -56,7 +56,7 @@ import { compareSortValues } from "./scripts/sort-filter.ts";
 import { formatPounds } from "./scripts/units.ts";
 import type { VerifiedAsset } from "./scripts/verified-asset.ts";
 import type { BagRank } from "./view.ts";
-import { modelSummary, poundsOf, valuesOf, versionName } from "./view.ts";
+import { allVersions, buildStatus, modelSummary, poundsOf, statusScope, valuesOf, versionName } from "./view.ts";
 
 /**
  * The public pages of the static-first build (ADR-0015, spike PR 8), laid out as the approved v29 mock: a drawing
@@ -457,8 +457,12 @@ function laptopRange(figures: readonly { value: number | null }[]): [number, num
 
 export function comparisonData(models: readonly PublicModel[]) {
   const rows = models.map((model) => ({ model, figures: comparisonRow(modelSummary(model)) }));
-  return { rows, stats: comparisonExtrema(rows.map(({ figures }) => figures)) };
+  const marked = rows.filter(({ model }) => modelSummary(model).onSale);
+  return { rows, stats: comparisonExtrema(marked.map(({ figures }) => figures)) };
 }
+
+/** For a row with nothing on sale: no figure of its own is an end of the table's ranges. */
+const NO_MARKS = comparisonExtrema([]);
 
 function ComparisonTable(props: {
   data: ReturnType<typeof comparisonData>;
@@ -484,7 +488,11 @@ function ComparisonTable(props: {
   const variants = props.inline
     ? rows.flatMap(({ model }) => {
         if (model.builds.length < 2) return [];
-        const versions = model.builds.map((build) => ({ ...model, builds: [build] }));
+        const versions = model.builds.map((build) => ({
+          ...model,
+          builds: [build],
+          catalogueBuilds: allVersions(model),
+        }));
         const columns = versions.map((v) => {
           const b = modelSummary(v).versions[0];
           return JSON.stringify([
@@ -509,8 +517,17 @@ function ComparisonTable(props: {
   const row = ({ model, figures, count, named }: (typeof rows)[number] & { count?: number; named?: boolean }) => {
     const [weights, rate, prices] = figures;
     const s = modelSummary(model);
+    const range = s.onSale ? stats : NO_MARKS;
     const keys = cardKeys(model, mixed);
     const maker = makerLine(model);
+    const versions = count
+      ? `1 of ${count} versions${named ? ` · ${versionName(s.versions[0])}` : ""}`
+      : s.count > 1
+        ? `${s.count} versions`
+        : "";
+    // "1 of 3 versions" already says the label is that version's alone.
+    const scope = count ? "" : statusScope(model, s.versions, (b) => b.discontinued !== undefined);
+    const former = s.onSale ? "" : `${scope}Discontinued`;
     const labels = s.openings.map(({ value, versions }) => {
       const facts = versions.map(openingFact);
       return {
@@ -538,22 +555,23 @@ function ComparisonTable(props: {
       <tr
         data-model={model.slug}
         data-version={count ? s.versions[0].slug : undefined}
-        data-c={compareData}
+        data-c={s.onSale ? compareData : "[]"}
         data-maker={props.backpacks ? undefined : keys.maker}
         data-collab={props.backpacks ? undefined : keys.collab}
         data-class={props.backpacks ? undefined : keys.buildClass}
       >
-        <th scope="row" class="sticky" data-sort-value={count || s.count > 1 ? model.name : undefined}>
-          <a href={bagPath(model.slug)}>{model.name}</a>
-          {count && (
+        <th scope="row" class="sticky" data-sort-value={versions || former ? model.name : undefined}>
+          <a href={bagPath(model.slug)} class={/\p{L}{11}/u.test(model.name) ? "long-word" : undefined}>
+            {model.name}
+          </a>
+          {(versions || former) && (
             <span class="version-count">
               {" "}
-              1 of {count} versions{named ? ` · ${versionName(s.versions[0])}` : ""}
+              {versions}
+              {/* On a line of its own: a phone shows this column without scrolling. */}
+              {versions && former ? <span class="version-count"> {former}</span> : former}
             </span>
           )}
-          <Show when={s.count > 1}>
-            <span class="version-count"> {s.count} versions</span>
-          </Show>
         </th>
         <td>
           <Unbroken text={keys.fabricSort} />
@@ -562,18 +580,18 @@ function ComparisonTable(props: {
           {compact ? capText : <VolumeSpread range={keys.capacity} />}
         </td>
         <td class="num" {...(compact ? {} : sortRange(keys.weight))}>
-          <WeightFigures weights={weights} global={stats} possibleTies={possibleTies} />
+          <WeightFigures weights={weights} global={range} possibleTies={possibleTies} />
         </td>
         <td class="num" {...(compact ? {} : sortRange(keys.gramsPerLitre))}>
-          <RateFigures range={rate} global={stats.rate} />
+          <RateFigures range={rate} global={range.rate} />
         </td>
         <td class="num price-cell" {...sortRange(keys.price)}>
-          <Show
-            when={s.versions[0]?.discontinued}
-            fallback={<PriceFigures prices={prices} priced={s.priced} count={s.count} global={stats.price} />}
-          >
-            Discontinued
-          </Show>
+          <PriceFigures
+            prices={prices}
+            priced={s.priced}
+            count={s.onSale ? s.current.length : 0}
+            global={stats.price}
+          />
         </td>
         <td data-sort-value={keys.maker === maker ? undefined : keys.maker}>{maker}</td>
         <td>{CLASS_NAMES[model.buildClass]}</td>
@@ -924,6 +942,9 @@ export function BagPage(props: {
                           }
                         >
                           <span class="version-alias"> Sold as {build.name}</span>
+                        </Show>
+                        <Show when={buildStatus(build)}>
+                          {(status) => <span class="version-alias"> {status()}</span>}
                         </Show>
                       </th>
                       <td class="num">

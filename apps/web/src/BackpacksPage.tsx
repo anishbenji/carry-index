@@ -373,7 +373,21 @@ export function BackpacksPage(props: {
                 data-scale={props.group?.scale}
                 class={props.plot.short ? "short" : undefined}
               >
-                <div class="plot-controls"></div>
+                <div class="plot-controls" inert>
+                  <b></b>
+                  <button type="button" hidden>
+                    Clear filters
+                  </button>
+                  <br />
+                  <select aria-label="Find a bag"></select>
+                  <div class="held"></div>
+                  <output aria-live="polite">
+                    Choose a bag to see its {props.plot.fabrics.length ? "fabrics" : "versions"} and weights. Tap again
+                    to cycle through nearby bags.
+                  </output>
+                  <strong hidden></strong>
+                  <span class="sr-only" aria-live="polite"></span>
+                </div>
                 {/* In the page from the start, so its lines are held open at any width and in any font. */}
                 <div class="plot-zoom" inert>
                   <button type="button" aria-label="Zoom out">
@@ -413,22 +427,25 @@ export function BackpacksPage(props: {
                       alt={`${props.group ? "Bag" : "Backpack"} weights in grams against volume in litres. The comparison table lists every ${noun}.`}
                     />
                   </picture>
-                  <svg
-                    class="chart"
-                    role="img"
-                    aria-label={`Weight against volume. The comparison table lists every ${noun}.`}
-                    font-size="12"
-                    font-weight="650"
-                  >
-                    <g class="contrast-guides">
-                      <svg aria-hidden="true" viewBox={`0 0 348 ${props.plot.short ? 560 : 1000}`}>
-                        <path class="ray" d={props.plot.phoneRays} />
-                      </svg>
-                      <svg aria-hidden="true" viewBox={`0 0 1082 ${props.plot.short ? 560 : 1120}`}>
-                        <path class="ray" d={props.plot.wideRays} />
-                      </svg>
-                    </g>
-                  </svg>
+                  <div>
+                    <svg
+                      class="chart"
+                      role="img"
+                      aria-label={`Weight against volume. The comparison table lists every ${noun}.`}
+                      font-size="12"
+                      font-weight="650"
+                    >
+                      <g class="contrast-guides">
+                        <svg aria-hidden="true" viewBox={`0 0 348 ${props.plot.short ? 560 : 1000}`}>
+                          <path class="ray" d={props.plot.phoneRays} />
+                        </svg>
+                        <svg aria-hidden="true" viewBox={`0 0 1082 ${props.plot.short ? 560 : 1120}`}>
+                          <path class="ray" d={props.plot.wideRays} />
+                        </svg>
+                      </g>
+                    </svg>
+                  </div>
+                  <svg class="touch-axes" font-weight="650" aria-hidden="true" />
                 </div>
                 <small>
                   <Show when={props.plot.fabrics.length > 0}>

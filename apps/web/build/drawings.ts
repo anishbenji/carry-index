@@ -4,12 +4,13 @@ import type { InputReader } from "../../../packages/deploy/src/repo-read.ts";
 import { inputReader, RepoInputError } from "../../../packages/deploy/src/repo-read.ts";
 import type { DrawingScales } from "../src/drawing-scale.ts";
 import { bagPxPerMm, listingDrawHeight, listingSet } from "../src/drawing-scale.ts";
-import type { BodyBox, DrawingSet, View, ViewBox } from "../src/drawings.ts";
+import type { BodyBoxes, DrawingSet, View, ViewBox } from "../src/drawings.ts";
 import {
   BODY_BOXES,
   BODY_CENTRES,
   baseDrop,
   bodyScale,
+  bodyTilt,
   checkBodyBox,
   checkBodyCentre,
   DRAWINGS,
@@ -19,6 +20,7 @@ import {
   LISTING_FIT,
   OPEN_VIEWS,
   SCALED_VIEWS,
+  tiltedCss,
   VIEWS,
 } from "../src/drawings.ts";
 import { geometryCodeCss, listingGeometry } from "../src/listing-geometry.ts";
@@ -815,8 +817,12 @@ export function readSvgFile(
  */
 export function loadDrawings(
   repo: string,
-  models: readonly { slug: string; drawings: readonly { view: string; file: string; label?: string | undefined }[] }[],
-  bodyBoxes: Readonly<Record<string, Partial<Record<View, BodyBox>>>> = BODY_BOXES,
+  models: readonly {
+    slug: string;
+    drawings: readonly { view: string; file: string; label?: string | undefined }[];
+    builds?: readonly { dimensionsMm: { height: number; width: number } | null }[];
+  }[],
+  bodyBoxes: Readonly<Record<string, BodyBoxes>> = BODY_BOXES,
   scaledViews: Readonly<Record<string, readonly View[]>> = SCALED_VIEWS,
   bodyCentres: typeof BODY_CENTRES = BODY_CENTRES,
   isoPresence: typeof ISO_PRESENCE = ISO_PRESENCE,
@@ -825,8 +831,8 @@ export function loadDrawings(
   sets: Record<string, DrawingSet>;
   files: Map<string, string>;
   sources: string[];
-  /** Approved three-quarter views before the download grid rounds their paths. */
-  iso: Map<string, string>;
+  /** Each bag's sharing drawing, its three-quarter view or else its front, before the download grid rounds its paths. */
+  pictures: Map<string, string>;
 } {
   // Every code in the body tables must be a mapped drawing set, so no entry is silently never applied.
   const codes = new Set(Object.values(DRAWINGS));
@@ -859,7 +865,7 @@ export function loadDrawings(
     }
   }
   const sets: Record<string, DrawingSet> = {};
-  const iso = new Map<string, string>();
+  const pictures = new Map<string, string>();
   const files = new Map<string, string>();
   // Every drawing is read through the repository's guarded reader (35 r9); `sources` is what it read.
   const drawings = inputReader(repo, "drawings");
@@ -882,6 +888,7 @@ export function loadDrawings(
     }
   }
   const approved = new Map(models.map((model) => [model.slug, model.drawings]));
+  const sizes = new Map(models.map(({ slug, builds = [] }) => [slug, builds.map((build) => build.dimensionsMm)]));
   // The catalogue's name for each view (`publicModel.drawings[].view`); the build's `iso` is the three-quarter view.
   const catalogueView = {
     front: "front",
@@ -938,7 +945,7 @@ export function loadDrawings(
           set[view] = drawing;
           const presence = isoPresence[code];
           if (view === "iso" && presence !== undefined) set[view].presence = presence;
-          if (view === "iso") iso.set(src, cleaned);
+          if (view === (isApproved("iso") ? "iso" : "front")) pictures.set(src, cleaned);
         }
       } catch (error) {
         // The file and the reason only: no cause chain in a public build log (35 r9).
@@ -970,6 +977,9 @@ export function loadDrawings(
           const drop = Math.round(baseDrop(boxes, view, viewBox, referenceBox, scale, reference) * 1e4) / 1e4;
           if (view !== "iso" && scale * frame !== 1) drawing.scale = scale * frame;
           if (drop !== 0) drawing.drop = drop;
+          const measured = view === "front" || view === "back";
+          const tilt = measured && bodyTilt(boxes?.[view], bodyCentres[code]?.[view], sizes.get(slug) ?? []);
+          if (tilt) drawing.tilt = tilt;
         } catch (error) {
           // The file and the reason only, as for a read error above: no cause chain in a public build log.
           throw new Error(`${drawingFile(code, view)}: ${error instanceof Error ? error.message : String(error)}`);
@@ -987,7 +997,7 @@ export function loadDrawings(
       else if (back && perspective) sets[slug] = { front, back, iso: perspective, ...extra };
     }
   }
-  return { sets, files, sources: [...sources], iso };
+  return { sets, files, sources: [...sources], pictures };
 }
 
 /**
@@ -1007,8 +1017,12 @@ export function listingGeometryCss(
     const height = listingDrawHeight(set, mm, bagPxPerMm(scales, model));
     return [{ slug: model.slug, geometry: listingGeometry(model, set, height) }];
   });
-  if (inCards) return geometryCodeCss(drawn.map(({ geometry }) => geometry));
-  return drawn
+  const tilted = tiltedCss(
+    models.map((model) => sets[model.slug]),
+    true,
+  );
+  if (inCards) return geometryCodeCss(drawn.map(({ geometry }) => geometry)) + tilted;
+  const rulesOfBags = drawn
     .map(({ slug, geometry }) => {
       const { ht, foot, lead, fs, bs, hang, fh, backFoot, isoHeight, frontHangs } = geometry;
       const prefix = `[data-model="${slug}"] .draw`;
@@ -1028,4 +1042,5 @@ export function listingGeometryCss(
       return rules;
     })
     .join("");
+  return rulesOfBags + tilted;
 }

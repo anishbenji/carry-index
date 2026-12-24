@@ -8,7 +8,7 @@ import { fileURLToPath } from "node:url";
 import type { PublicCatalogue, PublicModel, WeightChart } from "@cj/schema";
 import type { Element } from "happy-dom";
 import { Window } from "happy-dom";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { chartReferenceLabelFindings } from "../../../packages/checks/src/chart-labels.ts";
 import { inCi } from "../../../packages/checks/src/ci-log.ts";
 import type { CardNode } from "../../../packages/deploy/src/card-tree.ts";
@@ -18,9 +18,10 @@ import { checkHeaders } from "../../../packages/deploy/src/headers.ts";
 import { listingGeometryCss, loadDrawings } from "../build/drawings.ts";
 import { CARDS_IN_HTML, laterPath } from "../build/later-cards.ts";
 import { SECURITY_TXT_EXPIRES } from "../build/notes.ts";
-import { edgeBytes, usesUnits } from "../build/site.ts";
+import { edgeBytes, sitePages, usesUnits } from "../build/site.ts";
 import { bootSnippetsOverBudget, staticSite } from "../build/static-site.ts";
 import { weightAssets } from "../build/weight-chart.ts";
+import { chartScale, light, night } from "../build/weight-scale.ts";
 import { bagStylesheet, buildSwitchCss, hasScopedSources, maxBuilds } from "../src/build-switch.ts";
 import { cardHrefs } from "../src/Card.tsx";
 import type { Segment } from "../src/chart.ts";
@@ -38,7 +39,7 @@ import {
 import { pagePath } from "../src/content-routes.ts";
 import { combinedListings, TYPE_SECTIONS, typeIsLive } from "../src/directory.ts";
 import { drawingScaleCss, drawingScales } from "../src/drawing-scale.ts";
-import { bagAlignCss, DRAWINGS, drawingFile } from "../src/drawings.ts";
+import { bagAlignCss, DRAWINGS, tiltedCss } from "../src/drawings.ts";
 import { approvals, approvedDrawing } from "../src/HomePage.tsx";
 import {
   bagReferences,
@@ -55,11 +56,12 @@ import { BOOT_SCRIPT_MAX_BYTES, bootScript, footerBootScript } from "../src/scri
 import { applyUnits } from "../src/scripts/controls-dom.ts";
 import { initListing } from "../src/scripts/listing-dom.ts";
 import type { Shape } from "../src/weight/draw.ts";
-import { draw, light, night, records, SCALES } from "../src/weight/draw.ts";
+import { draw, records } from "../src/weight/draw.ts";
 import { guidesFor } from "./density-guides.ts";
 import { CATALOGUE } from "./fixtures.ts";
 import { readGeometry } from "./geometry-css.ts";
 import { nounUses, wordingReport } from "./noun-uses.ts";
+import { shareDrawings } from "./share-drawings.ts";
 import { paneOf } from "./switch-to.ts";
 
 // Placing every name on a full chart is slow work, and these tests check where names land, not how fast. On a busy
@@ -69,6 +71,11 @@ vi.setConfig({ testTimeout: 20_000 });
 const app = fileURLToPath(new URL("../", import.meta.url));
 const repo = fileURLToPath(new URL("../../../", import.meta.url));
 const REAL_EXPORT = `${repo}packages/pipeline/src/cli/export.ts`;
+const sharedDrawings = shareDrawings();
+// Most tests below read this one build of the real site. Its export, drawings and pages together get the 30 s that a
+// test which builds the site itself has, so it runs before any test can do part of that work.
+beforeAll(async () => void (await siteOf()), 30_000);
+afterAll(() => sharedDrawings.mockRestore());
 const dirs: string[] = [];
 afterEach(() => {
   for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true });
@@ -94,19 +101,22 @@ function outFolder(): string {
   return out;
 }
 
-type StartOptions = { production?: boolean; exporter?: string };
+/** `content` is what a build reads besides its catalogue; the notes link to real bags, so other catalogues leave them out. */
+type StartOptions = { production?: boolean; exporter?: string; content?: "all" | "drawings" | "none" };
+/** A few made-up bags: for tests of what the build refuses or writes whatever the catalogue holds. */
+const MADE_UP: StartOptions = { exporter: `${app}test/made-up-export.ts`, content: "none" };
 
 async function buildStarted(
   allowedScripts?: readonly string[],
-  { production = false, exporter = REAL_EXPORT }: StartOptions = {},
+  { production = false, exporter = REAL_EXPORT, content = "all" }: StartOptions = {},
 ): Promise<Started> {
   const plugin = staticSite({
     root: app,
     exporter,
     headers: `${app}public/_headers`,
-    repo,
     ...(allowedScripts ? { allowedScripts } : {}),
-    notes: `${repo}content/materials`,
+    ...(content === "none" ? {} : { repo }),
+    ...(content === "all" ? { notes: `${repo}content/materials` } : {}),
     // Most of these builds give no bag sheet (a stylesheet-only bundle); the production build never may.
     ...(production ? {} : { testWithoutBagSheet: true as const }),
   });
@@ -127,12 +137,9 @@ async function buildStarted(
   return { atStart, configure, generate: (own, bundle) => (plugin.generateBundle as Hook).call(own, {}, bundle) };
 }
 
-async function started(
-  allowedScripts?: readonly string[],
-  { production = false, exporter = REAL_EXPORT }: StartOptions = {},
-) {
-  const key = JSON.stringify([allowedScripts ?? null, production, exporter]);
-  const ready = startedPlugins.get(key) ?? buildStarted(allowedScripts, { production, exporter });
+async function started(allowedScripts?: readonly string[], options: StartOptions = {}) {
+  const key = JSON.stringify([allowedScripts ?? null, options]);
+  const ready = startedPlugins.get(key) ?? buildStarted(allowedScripts, options);
   startedPlugins.set(key, ready);
   const plugin = await ready;
   const out = outFolder();
@@ -158,6 +165,40 @@ async function started(
 const sha = (text: string) => `'sha256-${createHash("sha256").update(text, "utf8").digest("base64")}'`;
 
 const sheet = { type: "asset" as const, fileName: "assets/styles-AbCdEfGh.css", source: "p{margin:0}" };
+const listingSheet = {
+  type: "asset" as const,
+  fileName: "assets/styles-listing-AbCdEfGh.css",
+  source: "p{margin:0}.card{margin:1px}.chart{margin:2px}",
+  names: ["styles-listing.css"],
+};
+const PLAIN: Bundle = { [sheet.fileName]: sheet, "assets/styles-AbCdEfGh.js": { type: "chunk", code: "" } };
+const WITH_SCRIPTS: Bundle = {
+  [sheet.fileName]: sheet,
+  "assets/controls-AbCdEfGh.js": { type: "chunk", code: "go();\n" },
+  "assets/bag-controls-AbCdEfGh.js": { type: "chunk", code: "bag();\n" },
+  "assets/listing-controls-AbCdEfGh.js": { type: "chunk", code: 'import("./listing-AbCdEfGh.js");\n' },
+  "assets/listing-AbCdEfGh.js": { type: "chunk", code: "list();\n" },
+};
+const WITH_LISTING: Bundle = { [sheet.fileName]: sheet, [listingSheet.fileName]: listingSheet };
+
+type Site = { emitted: string[]; sources: Map<string, string>; kept: string[] };
+const sites = new Map<string, Promise<Site>>();
+/**
+ * The finished site of a bundle, and the bundle's files the build kept. Tests that give the same input share one build,
+ * and each gets a copy, so none can change another's.
+ */
+async function siteOf(bundle: Bundle = PLAIN, allowedScripts?: readonly string[]): Promise<Site> {
+  const key = JSON.stringify([bundle, allowedScripts ?? null]);
+  const build = async () => {
+    const { emitted, sources, generate } = await started(allowedScripts);
+    const own = structuredClone(bundle);
+    generate(own);
+    return { emitted, sources, kept: Object.keys(own) };
+  };
+  const ready = sites.get(key) ?? build();
+  sites.set(key, ready);
+  return structuredClone(await ready);
+}
 
 /** The most versions of one listed backpack, which the version rules in either backpack list's sheet cover. */
 const backpackBuilds = () => Math.max(1, ...backpacksIn(realCatalogue()).map((m) => m.builds.length));
@@ -173,17 +214,6 @@ const switchBuilds = (html: string): number =>
 function chartViewBox(html: string): string {
   const [, width, height] = html.match(/<svg viewBox="0 0 (\d+) (\d+)"[^>]*class="chart bc"/) ?? [];
   return `${width}/${height}`;
-}
-
-function emittedDrawingSets(emitted: readonly string[]): ReturnType<typeof loadDrawings>["sets"] {
-  const view = { front: "front", side: "side", back: "back", iso: "three-quarter" } as const;
-  const approved = Object.entries(DRAWINGS).map(([slug, code]) => ({
-    slug,
-    drawings: (["front", "side", "back", "iso"] as const)
-      .filter((v) => emitted.includes(drawingFile(code, v)))
-      .map((v) => ({ view: view[v], file: drawingFile(code, v) })),
-  }));
-  return loadDrawings(repo, approved).sets;
 }
 
 let exported: string | undefined;
@@ -279,6 +309,13 @@ function overlap(a: ChartDot, b: ChartDot) {
       : Math.hypot(dx, dy) < ea + eb - 1e-6;
 }
 
+let laidOut: ReturnType<typeof chartLayout> | undefined;
+/** The chart of every real backpack, laid out once for the tests that only read it. */
+function backpackChart() {
+  laidOut ??= chartLayout(backpacksIn(realCatalogue()));
+  return laidOut;
+}
+
 /** Pairs whose painted outlines overlap, regardless of catalogue order. */
 function overlappingPairs(models: PublicModel[], preset?: "compact") {
   const { dots } = chartLayout(models, preset);
@@ -295,8 +332,7 @@ function expectMarksApart(models: PublicModel[], preset?: "compact") {
   expect(overlappingPairs(models, preset)).toEqual([]);
 }
 
-function checkSplits(models: PublicModel[]) {
-  const { dots, geometry } = chartLayout(models);
+function checkSplits(models: PublicModel[], { dots, geometry } = chartLayout(models)) {
   const marks = dots.map((dot) => {
     const model = models.find((m) => m.slug === dot.model);
     const build = model?.builds.find((b) => dot.v.split(" ").includes(b.slug));
@@ -349,19 +385,33 @@ it("checks split marks even when the catalogue has no split pair", () => {
 });
 
 it("keeps the original split-mark geometry for the inline chart", () => {
-  checkSplits(backpacksIn(realCatalogue()));
+  checkSplits(backpacksIn(realCatalogue()), backpackChart());
 });
 
 // Record after inspecting the two stills. Each pair is one intersection of painted outlines.
 const reviewedPhonePairs = [
   "able-carry-max-edc / evergoods-civic-travel-bag-26l",
+  "aer-city-pack-2 / goruck-bullet-ruck-laptop-16l",
+  "aer-city-pack-2 / goruck-gr0-x-pac-16l",
   "aer-city-pack-pro-2-24l / matador-24l-adventure-pack",
   "aer-city-pack-pro-2-24l / scarters-terminal-backpack-t2",
+  "aer-travel-pack-4-28l / ctactical-ct15-plus",
+  "aer-travel-pack-4-28l / ctactical-ct15-plus",
+  "cotopaxi-allpa-35l-travel-pack / fyro-levo-36l",
+  "ctactical-ct15-lite / dsptch-daypack",
+  "ctactical-ct15-lite / fyro-tenax-22l",
   "ctactical-ct15-plus / ctactical-ct21-lite",
+  "ctactical-ct15-plus / peak-design-travel-backpack-30l",
   "ctactical-ct21-lite / mission-workshop-meridian-ls",
   "evergoods-civic-half-zip-26l / pioneer-carry-panda-pack",
   "evergoods-civic-half-zip-26l / rework-toshi-pack-25l-v2",
   "evergoods-mountain-panel-loader-22l / ula-cicada-22l",
+  "goruck-bullet-ruck-laptop-16l / goruck-gr0-x-pac-16l",
+];
+const reviewedWidePairs = [
+  "aer-city-pack-2 / goruck-bullet-ruck-laptop-16l",
+  "aer-city-pack-2 / goruck-gr0-x-pac-16l",
+  "aer-city-pack-pro-2-24l / matador-24l-adventure-pack",
 ];
 const reviewedSlingPairs = {
   348: [
@@ -380,18 +430,41 @@ function weighed(list: "backpacks" | "slings") {
     ? catalogue.models.filter((m) => ["sling", "crossbody"].includes(m.category) && m.builds.length > 0)
     : backpacksIn(catalogue);
 }
+it("pins the owner's volume breaks on the real catalogue", async () => {
+  const breaks: Record<string, [number, number] | null> = {};
+  for (const { file, page } of sitePages(realCatalogue())) {
+    if (page.kind !== "backpacks" || !page.models.length || page.fallback || (page.group && !page.group.scale))
+      continue;
+    const { files, frame } = await weightAssets(page.models, page.group?.scale, page.fabric?.id);
+    const {
+      scale: { from, skip },
+    }: WeightChart = JSON.parse(files.get(frame.url.slice(1)) ?? "");
+    breaks[file] = skip ? [from, from + skip + 2] : null;
+  }
+  expect(breaks, "Changing a volume break needs the owner's decision. Keep the smaller gap or remove it?").toEqual({
+    "backpacks.html": null,
+    "backpacks/canvas.html": null,
+    "backpacks/ecopak.html": null,
+    "backpacks/nylon.html": null,
+    "backpacks/uhmwpe.html": null,
+    "backpacks/x-pac.html": null,
+    "slings.html": null,
+  });
+});
+
 it.each([
   ["backpacks", 348],
   ["backpacks", 1082],
   ["slings", 348],
   ["slings", 1082],
 ] as const)("reviews overlapping %s marks and saved labels at %i drawing pixels", async (list, width) => {
-  const scale = SCALES[list];
   const models = weighed(list);
   const builds = models.flatMap((m) => m.builds);
   const { files, frame } = await weightAssets(models, list);
   const data: WeightChart = JSON.parse(files.get(frame.url.slice(1)) ?? "");
   const bags = records(data.models);
+  const scale = data.scale;
+  expect(scale).toEqual(chartScale(bags, list));
   const height = width === 348 ? 1000 : 1120;
   const result = await draw(bags, width, height, null, false, false, async () => {}, undefined, scale);
   expect(result.packed).toEqual(width === 348 ? data.phone : data.wide);
@@ -443,7 +516,8 @@ it.each([
       )
         pairs.push(`${a.model} / ${b.model}`);
     }
-  const reviewed = list === "slings" ? reviewedSlingPairs[width] : width === 348 ? reviewedPhonePairs : [];
+  const reviewed =
+    list === "slings" ? reviewedSlingPairs[width] : width === 348 ? reviewedPhonePairs : reviewedWidePairs;
   expect(pairs.sort((a, b) => a.localeCompare(b))).toEqual(reviewed);
   const active = new Set(bags.slice(0, 12).map((b) => b.slug));
   const filtered = await draw(bags, width, height, active, false, false, async () => {}, undefined, scale);
@@ -460,7 +534,18 @@ it.each(["backpacks", "slings"] as const)("tells the two ends of the closest vie
   for (const imperial of [false, true])
     for (let edge = 0; edge < 16; edge++) {
       const view = { x: edge / 16, y: edge / 16, kx: 16, ky: 16 };
-      const { seen } = await draw(bags, 348, 1000, null, imperial, false, async () => {}, [], SCALES[list], view);
+      const { seen } = await draw(
+        bags,
+        348,
+        1000,
+        null,
+        imperial,
+        false,
+        async () => {},
+        [],
+        chartScale(bags, list),
+        view,
+      );
       const ends = [...seen.matchAll(/([\d.]+) to ([\d.]+) (?:L|g|lb)/g)].map((m) => m.slice(1).map(Number));
       expect(ends, seen).toHaveLength(2);
       for (const [low = 0, high = 0] of ends) expect(low, seen).toBeLessThan(high);
@@ -480,7 +565,9 @@ it.each([
           ["bag", "Bag", "Bag", kind, builds.map(([grams, fabric]) => [10, grams, fabric, "1 lb"])],
           ["other", "Other", "Other", 0, [[20, 900, 4, "2 lb"]]],
         ]);
-        const text = JSON.stringify((await draw(bags, 348, 1000, null, false, dark, async () => {})).shapes);
+        const text = JSON.stringify(
+          (await draw(bags, 348, 1000, null, false, dark, async () => {}, undefined, chartScale(bags))).shapes,
+        );
         const all: Shape[] = [];
         const walk = (shape: Shape) => {
           all.push(shape);
@@ -539,7 +626,7 @@ it("shortens ReFraction Pro on the chart alone", () => {
   const backpacks = backpacksIn(realCatalogue());
   const slug = "matador-x-pack-hacker-refraction-pro-packable-backpack";
   expect(backpacks.find((m) => m.slug === slug)?.name).toBe("ReFraction Pro Packable Backpack");
-  expect(chartLayout(backpacks).labels.find((l) => l.model === slug)?.text).toBe("ReFraction Pro");
+  expect(backpackChart().labels.find((l) => l.model === slug)?.text).toBe("ReFraction Pro");
 });
 
 it.each(["V1", "V2"])(
@@ -548,7 +635,7 @@ it.each(["V1", "V2"])(
     const backpacks = backpacksIn(realCatalogue());
     const slug = `almond-oak-25l-${v.toLowerCase()}`;
     expect(backpacks.find((m) => m.slug === slug)?.name).toBe(`Travel Backpack ${v} 25L`);
-    const label = chartLayout(backpacks).labels.find((l) => l.model === slug);
+    const label = backpackChart().labels.find((l) => l.model === slug);
     expect(label?.text).toBe(`Almond Oak Travel Backpack ${v}`);
   },
 );
@@ -793,24 +880,22 @@ function checkListings(
 
 describe("staticSite", () => {
   it("refuses a bundle with any script chunk: the site ships no script (N2 JavaScript budgets)", async () => {
-    const { emitted, generate } = await started();
+    const { emitted, generate } = await started(undefined, MADE_UP);
     const bundle: Bundle = { [sheet.fileName]: sheet, "assets/main-AbCdEfGh.js": { type: "chunk", code: "go();\n" } };
     expect(() => generate(bundle)).toThrow(/ships no script/);
     expect(emitted).toEqual([]);
   }, 30_000);
 
   it("stops a production build whose bundle has no bag sheet while it has bag pages", async () => {
-    const { emitted, generate } = await started(undefined, { production: true });
+    const { emitted, generate } = await started(undefined, { ...MADE_UP, production: true });
     const bundle: Bundle = { [sheet.fileName]: sheet, "assets/styles-AbCdEfGh.js": { type: "chunk", code: "" } };
     expect(() => generate(bundle)).toThrow(/bag pages but no bag stylesheet/);
     expect(emitted.filter((file) => file.startsWith("bags/"))).toEqual([]);
   }, 30_000);
 
   it("emits the pages, _headers and _redirects for a stylesheet-only bundle (positive control)", async () => {
-    const { emitted, sources, generate } = await started();
-    const bundle: Bundle = { [sheet.fileName]: sheet, "assets/styles-AbCdEfGh.js": { type: "chunk", code: "" } };
-    generate(bundle);
-    expect(Object.keys(bundle)).toEqual([]);
+    const { emitted, sources, kept } = await siteOf();
+    expect(kept).toEqual([]);
     expect(emitted).toContain("index.html");
     expect(emitted).toContain("backpacks/uhmwpe.html");
     expect(emitted).toContain("404.html");
@@ -829,8 +914,7 @@ describe("staticSite", () => {
   }, 30_000);
 
   it("emits one page per exported bag, a card and table row per backpack, with its versions", async () => {
-    const { emitted, sources, generate } = await started();
-    generate({ [sheet.fileName]: sheet });
+    const { emitted, sources } = await siteOf();
     const { models } = realCatalogue();
     const byName = (a: string, b: string) => a.localeCompare(b);
     const slugs = models.map((m) => m.slug).sort(byName);
@@ -855,21 +939,21 @@ describe("staticSite", () => {
 
   it("puts every version's pane on each later bag's deferred and numbered-page card", async () => {
     const exporter = `${app}test/later-export.ts`;
-    const { sources, generate } = await started(undefined, { exporter });
-    generate({ [sheet.fileName]: sheet });
+    const { sources, generate } = await started(undefined, { ...MADE_UP, exporter });
+    generate({ ...PLAIN });
     const catFile = join(outFolder(), "later.catalogue.json");
     execFileSync("bun", [exporter, catFile], { cwd: repo });
     const catalogue = JSON.parse(readFileSync(catFile, "utf8")) as PublicCatalogue;
     const win = new Window();
     try {
       const parse = (file: string) => new win.DOMParser().parseFromString(sources.get(file) ?? "", "text/html");
-      // The real export and a few synthetic two-version bags, heavier than every real one, so they are later cards.
+      // The made-up catalogue and enough two-version bags, heavier than its own, for some to be later cards.
       const backpack = (model: PublicModel) => model.category === "backpack" && model.builds.length > 0;
-      const real = realCatalogue().models.filter(backpack).length;
-      const expected = Math.max(3, CARDS_IN_HTML + 2 - real);
+      const own = CATALOGUE.models.filter(backpack).length;
+      const expected = Math.max(3, CARDS_IN_HTML + 2 - own);
       const added = catalogue.models.filter((model) => model.slug.startsWith("synthetic-later-")).length;
       expect(added, "synthetic bags").toBe(expected);
-      const total = real + expected;
+      const total = own + expected;
       expect(total, "backpacks").toBeGreaterThan(CARDS_IN_HTML);
       expect(checkListings(parse, sources, catalogue), "later cards with more than one version").toBeGreaterThanOrEqual(
         Math.max(1, Math.min(expected, total - CARDS_IN_HTML)),
@@ -880,8 +964,7 @@ describe("staticSite", () => {
   }, 60_000);
 
   it("renders every exported bag's claims, pitch and fact sources in the right version pane", async () => {
-    const { sources, generate } = await started();
-    generate({ [sheet.fileName]: sheet });
+    const { sources } = await siteOf();
     const catalogue = realCatalogue();
     const normUrl = (u: string) => new URL(u).href;
     const normText = (t: string) => t.replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/\s+/g, " ").trim();
@@ -1057,8 +1140,7 @@ describe("staticSite", () => {
   }, 30_000);
 
   it("builds every page from the real data and notes without research or selection narration (copy-voice)", async () => {
-    const { sources, generate } = await started();
-    generate({ [sheet.fileName]: sheet, "assets/styles-AbCdEfGh.js": { type: "chunk", code: "" } });
+    const { sources } = await siteOf();
     const pages = [...sources.keys()].filter((file) => file.endsWith(".html"));
     for (const page of ["backpacks/uhmwpe.html", "about.html", "fabrics/graflyte.html", "fabrics/x-pac.html"]) {
       expect(pages).toContain(page);
@@ -1083,8 +1165,7 @@ describe("staticSite", () => {
   });
 
   it("links the live slings at /slings from the home page and every footer, and links only the Slings heading of the pair on /bags", async () => {
-    const { sources, generate } = await started();
-    generate({ [sheet.fileName]: sheet, "assets/styles-AbCdEfGh.js": { type: "chunk", code: "" } });
+    const { sources } = await siteOf();
     const parse = (file: string) => new new Window().DOMParser().parseFromString(sources.get(file) ?? "", "text/html");
     expect(typeIsLive(realCatalogue().models, TYPE_SECTIONS.sling)).toBe(true);
     const pouches = typeIsLive(realCatalogue().models, TYPE_SECTIONS.pouch);
@@ -1108,8 +1189,7 @@ describe("staticSite", () => {
   }, 30_000);
 
   it("shows on the home page the very totals its linked list pages show beside their filters", async () => {
-    const { sources, generate } = await started();
-    generate({ [sheet.fileName]: sheet, "assets/styles-AbCdEfGh.js": { type: "chunk", code: "" } });
+    const { sources } = await siteOf();
     const parse = (file: string) => new new Window().DOMParser().parseFromString(sources.get(file) ?? "", "text/html");
     const links = [...parse("index.html").querySelectorAll(".counts a")];
     const pouches = typeIsLive(realCatalogue().models, TYPE_SECTIONS.pouch);
@@ -1131,8 +1211,7 @@ describe("staticSite", () => {
   }, 30_000);
 
   it("lists the live Graflyte bags on the Graflyte note, and points each fabric page's note to its backpacks and every bag in it (D115)", async () => {
-    const { sources, generate } = await started();
-    generate({ [sheet.fileName]: sheet, "assets/styles-AbCdEfGh.js": { type: "chunk", code: "" } });
+    const { sources } = await siteOf();
     const parse = (file: string) => new new Window().DOMParser().parseFromString(sources.get(file) ?? "", "text/html");
     const graflyte = parse("fabrics/graflyte.html").querySelector("h2#fabric-bags");
     expect(graflyte?.textContent).toBe("Bags in Graflyte");
@@ -1187,7 +1266,11 @@ describe("staticSite", () => {
     ]) {
       const doc = parse(`fabrics/${id}.html`);
       const name = pages[id];
-      const listsBags = id === "graflyte" || id === "ultra" || name !== undefined;
+      const listsBags =
+        id === "graflyte" ||
+        id === "ultra" ||
+        (id === "dcf" && inFabric(/\bDyneema Composite Fabric\b/i).length > 0) ||
+        name !== undefined;
       expect(doc.querySelector("h2#fabric-bags") !== null, id).toBe(listsBags);
       expect(doc.querySelector('nav.toc a[href="#fabric-bags"]') !== null, id).toBe(listsBags);
       const said = [...doc.querySelectorAll("h2#fabric-bags + p")].filter(
@@ -1201,8 +1284,7 @@ describe("staticSite", () => {
   }, 30_000);
 
   it("puts data-quoted only on table cells, the one place the renderer marks a maker's own words (F11)", async () => {
-    const { sources, generate } = await started();
-    generate({ [sheet.fileName]: sheet, "assets/styles-AbCdEfGh.js": { type: "chunk", code: "" } });
+    const { sources } = await siteOf();
     const html = [...sources.entries()].filter(([file]) => file.endsWith(".html")).map(([, page]) => page);
     // Assert counts with fixed messages so failures never print page text to public CI logs.
     const marks = html.reduce((n, page) => n + (page.match(/\sdata-quoted\b/g) ?? []).length, 0);
@@ -1212,8 +1294,7 @@ describe("staticSite", () => {
   }, 30_000);
 
   it("keeps the other sourced classes on the one element each is made for, and renders no quotation element (G8)", async () => {
-    const { sources, generate } = await started();
-    generate({ [sheet.fileName]: sheet, "assets/styles-AbCdEfGh.js": { type: "chunk", code: "" } });
+    const { sources } = await siteOf();
     const html = [...sources.entries()].filter(([file]) => file.endsWith(".html")).map(([, page]) => page);
     // Assert counts/booleans with fixed messages so failures never print page text to public CI logs.
     const tagsWithClass = (token: string): string[] =>
@@ -1241,8 +1322,7 @@ describe("staticSite", () => {
   }, 30_000);
 
   it("opens a part at every section heading of every article (the fabric notes, hub and glossary), which the notes' sheet lays out late (#85)", async () => {
-    const { sources, generate } = await started();
-    generate({ [sheet.fileName]: sheet, "assets/styles-AbCdEfGh.js": { type: "chunk", code: "" } });
+    const { sources } = await siteOf();
     const notes = [...sources].filter(([name, html]) => name.endsWith(".html") && html.includes('<nav class="toc"'));
     expect(notes.map(([name]) => name)).toEqual(
       expect.arrayContaining(["fabrics.html", "fabrics/ultra.html", "glossary.html"]),
@@ -1268,8 +1348,7 @@ describe("staticSite", () => {
   });
 
   it("puts every fabric grade a listing card links to a fabric note in one of the listing's family cards (D-12)", async () => {
-    const { sources, generate } = await started();
-    generate({ [sheet.fileName]: sheet, "assets/styles-AbCdEfGh.js": { type: "chunk", code: "" } });
+    const { sources } = await siteOf();
     const linked = new Set(fabricLinks(sources.get("backpacks/uhmwpe.html") ?? ""));
     expect(linked.size).toBeGreaterThan(0);
     const covered = new Set<string>(FAMILIES.flatMap((f) => f.styles));
@@ -1309,8 +1388,7 @@ describe("staticSite", () => {
   }, 30_000);
 
   it("marks only quoted citation titles with data-cite, the copy-voice exemption (security review r4 + security-sol P2)", async () => {
-    const { sources, generate } = await started();
-    generate({ [sheet.fileName]: sheet, "assets/styles-AbCdEfGh.js": { type: "chunk", code: "" } });
+    const { sources } = await siteOf();
     const links = (html: string) => [...html.matchAll(/<a\b[^>]*>/g)].map((m) => m[0]);
     const within = (html: string, open: string, close: string) => {
       const start = html.indexOf(open);
@@ -1349,8 +1427,7 @@ describe("staticSite", () => {
   }, 30_000);
 
   it("lists the exported makers in order, each model under every maker it has, and counts no makers or brands (F-8)", async () => {
-    const { emitted, sources, generate } = await started();
-    generate({ [sheet.fileName]: sheet, "assets/styles-AbCdEfGh.js": { type: "chunk", code: "" } });
+    const { emitted, sources } = await siteOf();
     const listing = sources.get("backpacks/uhmwpe.html") ?? "";
     const makersList = /<h3>Makers<\/h3>\s*<ul[^>]*>(.*?)<\/ul>/s.exec(listing)?.[1] ?? "";
     const makers = [...makersList.matchAll(/<a\b[^>]*href="([^"]+)"[^>]*>([^<]+)<\/a>/g)].map((m) => [m[2], m[1]]);
@@ -1411,24 +1488,14 @@ describe("staticSite", () => {
   }, 60_000);
 
   it("puts the boot snippet, which loads each page family's controls module after the first paint, on every page when the controls script is built", async () => {
-    const { sources, generate } = await started(["controls", "listing"]);
     const controls = "assets/controls-AbCdEfGh.js";
     const bagControls = "assets/bag-controls-AbCdEfGh.js";
     const listingControls = "assets/listing-controls-AbCdEfGh.js";
     const full = bootScript(`/${bagControls}`);
     const theme = footerBootScript(`/${controls}`);
     const listing = bootScript(`/${listingControls}`);
-    const bundle: Bundle = {
-      [sheet.fileName]: sheet,
-      [controls]: { type: "chunk", code: "go();\n" },
-      [bagControls]: { type: "chunk", code: "bag();\n" },
-      [listingControls]: { type: "chunk", code: 'import("./listing-AbCdEfGh.js");\n' },
-      "assets/listing-AbCdEfGh.js": { type: "chunk", code: "list();\n" },
-    };
-    generate(bundle);
-    expect(new Set(Object.keys(bundle))).toEqual(
-      new Set([controls, bagControls, listingControls, "assets/listing-AbCdEfGh.js"]),
-    );
+    const { sources, kept } = await siteOf(WITH_SCRIPTS, ["controls", "listing"]);
+    expect(new Set(kept)).toEqual(new Set([controls, bagControls, listingControls, "assets/listing-AbCdEfGh.js"]));
     for (const [page, expected] of [
       ["backpacks/uhmwpe.html", listing],
       ["index.html", full],
@@ -1450,20 +1517,13 @@ describe("staticSite", () => {
   }, 30_000);
 
   it("loads interactive units on measured pages and reads footer units on content pages", async () => {
-    const { sources, generate } = await started(["controls", "listing"]);
     const controls = "assets/controls-AbCdEfGh.js";
     const bagControls = "assets/bag-controls-AbCdEfGh.js";
     const listingControls = "assets/listing-controls-AbCdEfGh.js";
     const full = bootScript(`/${bagControls}`);
     const theme = footerBootScript(`/${controls}`);
     const listing = bootScript(`/${listingControls}`);
-    generate({
-      [sheet.fileName]: sheet,
-      [controls]: { type: "chunk", code: "go();\n" },
-      [bagControls]: { type: "chunk", code: "bag();\n" },
-      [listingControls]: { type: "chunk", code: 'import("./listing-AbCdEfGh.js");\n' },
-      "assets/listing-AbCdEfGh.js": { type: "chunk", code: "list();\n" },
-    });
+    const { sources } = await siteOf(WITH_SCRIPTS, ["controls", "listing"]);
     const snippet = (html: string): string | undefined => {
       const start = html.indexOf("<script>");
       const end = start < 0 ? -1 : html.indexOf("</script>", start);
@@ -1518,11 +1578,12 @@ describe("staticSite", () => {
   }, 30_000);
 
   it("keeps the one hashed font file, preloads it on no page and allows same-origin fonts (ADR-0050 amendment)", async () => {
-    const { sources, generate } = await started();
     const font = "assets/archivo-latin-AbCd_9-z.woff2";
-    const bundle: Bundle = { [sheet.fileName]: sheet, [font]: { type: "asset", fileName: font, source: "wOF2" } };
-    generate(bundle);
-    expect(Object.keys(bundle)).toEqual([font]);
+    const { sources, kept } = await siteOf({
+      [sheet.fileName]: sheet,
+      [font]: { type: "asset", fileName: font, source: "wOF2" },
+    });
+    expect(kept).toEqual([font]);
     for (const page of ["backpacks/uhmwpe.html", "fabrics/ultra.html", "404.html"]) {
       expect(sources.get(page), page).toContain("<style>");
       expect(sources.get(page), page).not.toContain("preload");
@@ -1531,12 +1592,11 @@ describe("staticSite", () => {
   }, 30_000);
 
   it("ships no font and no font-src without a font file, and refuses a second font file", async () => {
-    const none = await started();
-    none.generate({ [sheet.fileName]: sheet });
+    const none = await siteOf();
     expect(none.sources.get("_headers")).not.toContain("font-src");
     expect(none.sources.get("404.html")).not.toContain("preload");
 
-    const two = await started();
+    const two = await started(undefined, MADE_UP);
     const fonts = ["assets/a-AbCdEfGh.woff2", "assets/b-AbCdEfGh.woff2"];
     const bundle: Bundle = { [sheet.fileName]: sheet };
     for (const font of fonts) bundle[font] = { type: "asset", fileName: font, source: "wOF2" };
@@ -1544,25 +1604,37 @@ describe("staticSite", () => {
     expect(two.emitted).toEqual([]);
   }, 60_000);
 
-  it("shows every Updated date as <time>, and gives the sitemap those data dates, whatever the day", async () => {
-    const { sources, generate } = await started();
-    const build = (day: Date) => {
-      vi.useFakeTimers({ toFake: ["Date"], now: day });
-      try {
-        generate({ [sheet.fileName]: { ...sheet } });
-        return new Map(sources);
-      } finally {
-        vi.useRealTimers();
-      }
-    };
-    const expires = Date.parse(SECURITY_TXT_EXPIRES);
-    const day = 86_400_000;
-    const first = build(new Date(expires - 365 * day));
-    const later = build(new Date(expires - 61 * day + 12 * 3_600_000));
-    expect(later.get("sitemap.xml")).toBe(first.get("sitemap.xml"));
-    expect(later).toEqual(first);
-    expect(() => build(new Date(expires - 60 * day + 1))).toThrow(/security\.txt.*SECURITY_TXT_EXPIRES/);
+  /** Runs a build as if on a day this many days before security.txt expires. */
+  function daysBeforeExpiry(days: number, build: () => unknown) {
+    vi.useFakeTimers({ toFake: ["Date"], now: Date.parse(SECURITY_TXT_EXPIRES) - days * 86_400_000 });
+    try {
+      build();
+    } finally {
+      vi.useRealTimers();
+    }
+  }
 
+  it.each([365, 60.5])(
+    "builds the same files %d days before security.txt expires as today",
+    async (days) => {
+      const { sources: today } = await siteOf();
+      const { sources, generate } = await started();
+      daysBeforeExpiry(days, () => generate({ ...PLAIN }));
+      expect(sources.get("sitemap.xml")).toBe(today.get("sitemap.xml"));
+      expect(sources).toEqual(today);
+    },
+    30_000,
+  );
+
+  it("stops the build when security.txt has under 60 days left", async () => {
+    const { generate } = await started(undefined, MADE_UP);
+    const build = () => generate({ ...PLAIN });
+    expect(() => daysBeforeExpiry(60, build)).not.toThrow();
+    expect(() => daysBeforeExpiry(60 - 1 / 86_400_000, build)).toThrow(/security\.txt.*SECURITY_TXT_EXPIRES/);
+  }, 30_000);
+
+  it("shows every Updated date as <time>, and gives the sitemap those data dates", async () => {
+    const { sources: first } = await siteOf();
     const shown = new Map<string, string>();
     for (const [file, html] of first) {
       if (!file.endsWith(".html")) continue;
@@ -1592,19 +1664,12 @@ describe("staticSite", () => {
   }, 30_000);
 
   it("fails when the controls script is allowed but was not built", async () => {
-    const { generate } = await started(["controls"]);
+    const { generate } = await started(["controls"], MADE_UP);
     expect(() => generate({ [sheet.fileName]: sheet })).toThrow(/controls script was not built/);
   }, 30_000);
 
   it("inlines the listing sheet into the listing and bag pages and the shared sheet into the others", async () => {
-    const { sources, generate } = await started();
-    const listingSheet = {
-      type: "asset" as const,
-      fileName: "assets/styles-listing-AbCdEfGh.css",
-      source: "p{margin:0}.card{margin:1px}",
-      names: ["styles-listing.css"],
-    };
-    generate({ [sheet.fileName]: sheet, [listingSheet.fileName]: listingSheet });
+    const { sources } = await siteOf(WITH_LISTING);
     const listingHtml = sources.get("backpacks/uhmwpe.html") ?? "";
     const styleStart = listingHtml.indexOf("<style>") + "<style>".length;
     const inlined = listingHtml.slice(styleStart, listingHtml.indexOf("</style>", styleStart));
@@ -1626,8 +1691,7 @@ describe("staticSite", () => {
   }, 30_000);
 
   it("draws every built chart with round reference values (site audit 0.18, F-3)", async () => {
-    const { sources, generate } = await started();
-    generate({ [sheet.fileName]: sheet, "assets/styles-AbCdEfGh.js": { type: "chunk", code: "" } });
+    const { sources } = await siteOf();
     const pages = [...sources].filter(([file]) => file.endsWith(".html"));
     expect(pages.length).toBeGreaterThan(5);
     // Assert counts/booleans with fixed messages so failures never print page text to public CI logs.
@@ -1641,14 +1705,7 @@ describe("staticSite", () => {
   }, 30_000);
 
   it("gives each chart line slot the angles of the chart the listing page draws", async () => {
-    const { sources, generate } = await started();
-    const listingSheet = {
-      type: "asset" as const,
-      fileName: "assets/styles-listing-AbCdEfGh.css",
-      source: "p{margin:0}",
-      names: ["styles-listing.css"],
-    };
-    generate({ [sheet.fileName]: sheet, [listingSheet.fileName]: listingSheet });
+    const { sources } = await siteOf(WITH_LISTING);
     const html = sources.get("slings.html") ?? "";
     const svgStart = html.indexOf('class="chart bc"');
     expect(svgStart).toBeGreaterThan(-1);
@@ -1701,16 +1758,9 @@ describe("staticSite", () => {
   }, 30_000);
 
   it("ships the drawings' cache rule, keeps every security header as it was, and passes the deploy gate's header check", async () => {
-    const { sources, generate } = await started(["controls", "listing"]);
     const font = "assets/archivo-latin-AbCd_9-z.woff2";
-    generate({
-      [sheet.fileName]: sheet,
-      "assets/controls-AbCdEfGh.js": { type: "chunk", code: "go();\n" },
-      "assets/bag-controls-AbCdEfGh.js": { type: "chunk", code: "bag();\n" },
-      "assets/listing-controls-AbCdEfGh.js": { type: "chunk", code: 'import("./listing-AbCdEfGh.js");\n' },
-      "assets/listing-AbCdEfGh.js": { type: "chunk", code: "list();\n" },
-      [font]: { type: "asset", fileName: font, source: "wOF2" },
-    });
+    const bundle: Bundle = { ...WITH_SCRIPTS, [font]: { type: "asset", fileName: font, source: "wOF2" } };
+    const { sources } = await siteOf(bundle, ["controls", "listing"]);
     const built = sources.get("_headers") ?? "";
     expect(built).toContain("\n/drawings/*\n  Cache-Control: public, max-age=86400, stale-while-revalidate=604800\n");
     expect(built).toContain("\n/assets/*\n  Cache-Control: public, max-age=31536000, immutable\n");
@@ -1737,8 +1787,7 @@ describe("staticSite", () => {
   }, 30_000);
 
   it("gives every drawing address in the built site the hash of the file it points to", async () => {
-    const { sources, generate } = await started();
-    generate({ [sheet.fileName]: sheet });
+    const { sources } = await siteOf();
     const addresses = new Set<string>();
     for (const [name, text] of sources) {
       if (name === "_headers" || name.endsWith(".svg")) continue;
@@ -1762,14 +1811,9 @@ describe("staticSite", () => {
       source: `${plainBag}@supports (--bag-photos: 1){${photoBlock}}`,
       names: ["styles-bag.css"],
     };
-    const listingSheet = {
-      type: "asset" as const,
-      fileName: "assets/styles-listing-AbCdEfGh.css",
-      source: "p{margin:0}.card{margin:1px}.chart{margin:2px}",
-      names: ["styles-listing.css"],
-    };
     generate({ [sheet.fileName]: sheet, [bagSheet.fileName]: bagSheet, [listingSheet.fileName]: listingSheet });
-    const sets = emittedDrawingSets(emitted);
+    const { sets, files } = loadDrawings(repo, realCatalogue().models);
+    expect(new Set(emitted.filter((file) => /^drawings\/.+-sketch-/.test(file)))).toEqual(new Set(files.keys()));
     const bagPages = [...sources].filter(([file]) => file.startsWith("bags/")).map(([, html]) => html);
     const bagBuilds = Math.max(...bagPages.map(switchBuilds));
     expect(bagBuilds).toBeGreaterThanOrEqual(2);
@@ -1804,7 +1848,8 @@ describe("staticSite", () => {
       const count =
         model.builds.length === 1 ? 1 : maxBuilds(models.filter((other) => hasScopedSources(other) === scoped));
       const sheet = bagStylesheet(model.photos?.length ? plainBag + photoBlock : plainBag, count, scoped);
-      const servedBag = sheet + drawingRules + photoRules([model], count);
+      const tiltRules = tiltedCss([sets[model.slug]]);
+      const servedBag = sheet + drawingRules + tiltRules + photoRules([model], count);
       const styles = [...html.matchAll(/<style>([\s\S]*?)<\/style>/g)].map((match) => match[1]);
       expect(styles, model.slug).toEqual([servedBag]);
       expect(html.includes("--a-m:")).toBe(false);
@@ -1813,6 +1858,7 @@ describe("staticSite", () => {
       else {
         const key = [
           model.drawings.length > 0,
+          tiltRules !== "",
           count,
           scoped,
           model.drawings.filter((d) => d.view === "open").length > 1,
@@ -1870,8 +1916,7 @@ describe("staticSite", () => {
   }, 30_000);
 
   it("moves review and launch lists off the listing and lists every one on a bag page, archived copies included", async () => {
-    const { sources, generate } = await started();
-    generate({ [sheet.fileName]: sheet });
+    const { sources } = await siteOf();
     const raw = realCatalogue();
     const LAUNCH_TITLE = "Launch coverage behind “Maker says” lines";
     const groups = (html: string) => {
@@ -1953,8 +1998,7 @@ describe("staticSite", () => {
   }, 30_000);
 
   it("caps listing-card points at three per side with a bag-page link on overflow and no inline source links", async () => {
-    const { sources, generate } = await started();
-    generate({ [sheet.fileName]: sheet });
+    const { sources } = await siteOf();
     const html = sources.get("backpacks/uhmwpe.html") ?? "";
     const { listing, models } = realCatalogue();
     const win = new Window();
@@ -1999,7 +2043,7 @@ describe("staticSite", () => {
   }, 30_000);
 
   it("replaces only known sheet files in <outDir>.sheets and leaves pre-existing unrelated files untouched", async () => {
-    const { generate, out } = await started();
+    const { generate, out } = await started(undefined, MADE_UP);
     const dir = join(out, "client.sheets");
     mkdirSync(dir, { recursive: true });
     writeFileSync(join(dir, "unrelated.txt"), "keep me", "utf8");
@@ -2010,7 +2054,7 @@ describe("staticSite", () => {
   }, 30_000);
 
   it("keeps allow-listed hashed script chunks and refuses unexpected chunks", async () => {
-    const { generate } = await started(["controls", "listing"]);
+    const { generate } = await started(["controls", "listing"], MADE_UP);
 
     const sheet = { type: "asset" as const, fileName: "assets/styles-AbCdEf12.css", source: "p{margin:0}" };
     const goodBundle: Bundle = {
@@ -2076,8 +2120,7 @@ describe("staticSite", () => {
   }, 30_000);
 
   it("shows no page's reader the noun build or builds (docs/writing.md, S-10)", async () => {
-    const { sources, generate } = await started();
-    generate({ [sheet.fileName]: sheet, "assets/styles-AbCdEfGh.js": { type: "chunk", code: "" } });
+    const { sources } = await siteOf();
     const pages = [...sources].filter(([file]) => file.endsWith(".html"));
     expect(pages.some(([file]) => file.startsWith("bags/"))).toBe(true);
     for (const file of ["backpacks/uhmwpe.html", "about.html", "fabrics/ultra.html"])
@@ -2089,8 +2132,7 @@ describe("staticSite", () => {
   }, 30_000);
 
   it("sorts and marks converted single-weight rows (Tortuga Superlite Daily) accurately on built /backpacks markup", async () => {
-    const { sources, generate } = await started();
-    generate({ [sheet.fileName]: sheet, "assets/styles-AbCdEfGh.js": { type: "chunk", code: "" } });
+    const { sources } = await siteOf();
     // Past CARDS_IN_HTML bags the table has a page of its own.
     const html =
       ["backpacks.html", "backpacks/compare.html"]
@@ -2152,14 +2194,7 @@ describe("staticSite", () => {
   }, 30_000);
 
   it("keeps full drawing shift precision including sub-0.2% corrections (Db back -0.15%)", async () => {
-    const { sources, generate } = await started();
-    const listingSheet = {
-      type: "asset" as const,
-      fileName: "assets/styles-listing-AbCdEfGh.css",
-      source: "p{margin:0}.card{margin:1px}.chart{margin:2px}",
-      names: ["styles-listing.css"],
-    };
-    generate({ [sheet.fileName]: sheet, [listingSheet.fileName]: listingSheet });
+    const { sources } = await siteOf(WITH_LISTING);
     const pages = [...sources].filter(([file]) => /^backpacks(\/page\/\d+)?\.html$/.test(file)).map(([, html]) => html);
     const html = pages.find((page) => page.includes('id="bag-db-weigh-lighter-hugger-30l"')) ?? "";
     const style = html.slice(html.indexOf("<style>") + 7, html.indexOf("</style>"));
@@ -2169,16 +2204,8 @@ describe("staticSite", () => {
     expect(readGeometry(style, card?.getAttribute("data-geo") ?? "")["--bs"]).toBe(-0.15);
   }, 30_000);
 
-  /** Builds the lists and checks each drawn card's height against its image's; the pages checked, and how each read it. */
-  async function cardHeights(options?: StartOptions): Promise<string[]> {
-    const { sources, generate } = await started(undefined, options);
-    const listingSheet = {
-      type: "asset" as const,
-      fileName: "assets/styles-listing-AbCdEfGh.css",
-      source: "p{margin:0}.card{margin:1px}.chart{margin:2px}",
-      names: ["styles-listing.css"],
-    };
-    generate({ [sheet.fileName]: sheet, [listingSheet.fileName]: listingSheet });
+  /** Checks each drawn card's height on the lists against its image's; the pages checked, and how each read it. */
+  function cardHeights(sources: ReadonlyMap<string, string>): string[] {
     const seen = new Set<string>();
     for (const [file, html] of sources) {
       if (!/^(backpacks(\/(uhmwpe|nylon|x-pac|canvas|ecopak))?|slings|pouches)(\/page\/\d+)?\.html$/.test(file))
@@ -2204,7 +2231,7 @@ describe("staticSite", () => {
   }
 
   it("gives every drawn listing card its geometry: a rule in its page's sheet, or data-geo and the rules that read it", async () => {
-    const seen = await cardHeights();
+    const seen = cardHeights((await siteOf(WITH_LISTING)).sources);
     expect(new Set(seen.map((each) => each.replace(/^\S+ /, "")))).toEqual(new Set(["in cards", "in rules"]));
     expect(seen).toEqual(
       expect.arrayContaining(
@@ -2214,7 +2241,10 @@ describe("staticSite", () => {
   }, 30_000);
 
   it("reads a version only the UHMWPE list draws at its height, when that list takes the backpacks' sheet", async () => {
-    const seen = await cardHeights({ exporter: `${app}test/restricted-height-export.ts` });
+    const exporter = `${app}test/restricted-height-export.ts`;
+    const { sources, generate } = await started(undefined, { exporter, content: "drawings" });
+    generate({ ...WITH_LISTING });
+    const seen = cardHeights(sources);
     expect(seen).toEqual(expect.arrayContaining(["backpacks in cards", "backpacks/uhmwpe in cards"]));
   }, 30_000);
 });

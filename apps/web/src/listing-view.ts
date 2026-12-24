@@ -324,7 +324,7 @@ export function singleCurrency(models: readonly PublicModel[]): string | null {
 /** Both sort surfaces read the same range ends and text keys. */
 export function cardKeys(model: PublicModel, mixed = false) {
   const summary = modelSummary(model);
-  const prices = summary.versions.flatMap((b) => sortPrice(b.listPrice, mixed) ?? []);
+  const prices = summary.current.flatMap((b) => sortPrice(b.listPrice, mixed) ?? []);
   return {
     weight: valuesOf(summary.weight),
     capacity: valuesOf(summary.capacity),
@@ -341,14 +341,17 @@ export function cardKeys(model: PublicModel, mixed = false) {
 /**
  * `data-figures`, for a bag of several versions: what the scripts sort and pick by, a version after each `;` and its
  * figures between `|`, in `modelSummary` order. The litres are left out, as each version's element holds them
- * (`data-vol`). `detail` is the text the page's script needs beside the figures (`Figures`).
+ * (`data-vol`). `detail` is the text the page's script needs beside the figures (`Figures`). A version the bag's
+ * ranges leave out does have its litres here, which tells the script to leave it out too.
  */
 export function figuresText(model: PublicModel, detail: (build: PublicBuild) => string, mixed = false): string {
-  return modelSummary(model)
-    .versions.map((b) => {
+  const { versions, current } = modelSummary(model);
+  return versions
+    .map((b) => {
       const text = detail(b);
       if (/[;|]/.test(text)) throw new Error(`${b.slug}: a figure's text holds ; or |: ${text}`);
-      return [b.slug, b.weightGrams, sortPrice(b.listPrice, mixed) ?? "", b.gramsPerLitre, text].join("|");
+      const figures = [b.slug, b.weightGrams, sortPrice(b.listPrice, mixed) ?? "", b.gramsPerLitre, text];
+      return [...figures, ...(current.includes(b) ? [] : [b.capacityLitres])].join("|");
     })
     .join(";");
 }
@@ -416,6 +419,14 @@ export const FAMILIES: readonly {
     families: ["Ultradyne"],
   },
   {
+    name: "DCF",
+    ...noteLink("dcf", "#build"),
+    text: "Dyneema Composite Fabric (DCF) has straight UHMWPE fibres laid at right angles to each other and bonded to polyester film. Hybrid grades add a woven nylon or polyester face on one side.",
+    fabric: "uhmwpe",
+    styles: ["5.0 oz Dyneema Composite Fabric"],
+    families: ["Dyneema Composite"],
+  },
+  {
     name: "X-Pac",
     ...noteLink("x-pac", "#build"),
     text: FABRIC_TEXTS["x-pac"],
@@ -470,7 +481,7 @@ export function fabricCardUsage(
   graflyte: readonly PublicModel[] = [],
 ) {
   const bags = fabricModels(models, card.styles, card.families);
-  // Only the Graflyte note lists individual bags without scripts. It can include other bag types.
+  // The Graflyte card links to its note's list, which can include other bag types.
   const exact =
     card.id === "graflyte" &&
     bags.length === graflyte.length &&

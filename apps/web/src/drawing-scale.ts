@@ -66,6 +66,63 @@ export function viewSize(drawing: Drawing, heightPx: number): { width: number; h
   return { width: Math.ceil((height * drawing.width) / drawing.height - 1e-9), height };
 }
 
+/** One of a tilted view's lines: its middle, in px from the image's top left, and its label's turn in degrees. */
+export interface TiltedLine {
+  x: number;
+  y: number;
+  turn: number;
+}
+
+/**
+ * Where a tilted view's lines run, at the height a level view's height line has at `heightPx`: the width line under the
+ * bag along its long edge, the height line square to it past the bag's lower end, each label outside its line. `room` is
+ * how far the lines pass the image. Undefined for a level view.
+ */
+export function tiltedLines(
+  drawing: Drawing,
+  heightPx: number,
+): { width: TiltedLine; height: TiltedLine; room: { left: number; right: number; bottom: number } } | undefined {
+  const { tilt } = drawing;
+  if (!tilt) return undefined;
+  const image = viewSize(drawing, heightPx);
+  const cos = Math.cos((tilt.angle * Math.PI) / 180);
+  const sin = Math.sin((tilt.angle * Math.PI) / 180);
+  // From a point seen level, px from the image's middle, back to the image as drawn.
+  const drawn = (along: number, down: number) => ({
+    x: image.width / 2 + along * cos - down * sin,
+    y: image.height / 2 + along * sin + down * cos,
+  });
+  const lower = Math.sign(tilt.angle);
+  const middle = tilt.middle * image.height;
+  const base = tilt.base * image.height;
+  const reach = (tilt.span * heightPx) / 2;
+  // In shares of the bag's height, so a small drawing keeps its proportions. A sling's strap ends pass its stated width.
+  const under = base + 0.1 * heightPx;
+  const beside = middle + lower * (reach + 0.2 * heightPx);
+  const ends = [
+    drawn(middle - reach, under),
+    drawn(middle + reach, under),
+    drawn(beside, base - heightPx),
+    drawn(beside, base),
+  ];
+  const past = (by: readonly number[]) => Math.ceil(Math.max(0, ...by));
+  return {
+    width: { ...drawn(middle, under), turn: tilt.angle },
+    height: { ...drawn(beside, base - heightPx / 2), turn: tilt.angle - lower * 90 },
+    room: {
+      left: past(ends.map(({ x }) => -x)),
+      right: past(ends.map(({ x }) => x - image.width)),
+      bottom: past(ends.map(({ y }) => y - image.height)),
+    },
+  };
+}
+
+/** The width a view takes in its row: its image's, and what a tilted view's lines add beside it. */
+export function viewWidth(drawing: Drawing, heightPx: number): number {
+  const room = tiltedLines(drawing, heightPx)?.room;
+  return viewSize(drawing, heightPx).width + (room ? room.left + room.right : 0);
+}
+
 /**
  * The desktop ¾ view's painted height as a multiple of the to-scale views' mean painted height. Owner, 12 Dec 2026:
  * 1 until the owner says otherwise. The phone strip sizes its ¾ to the side view's footprint in CSS (listing.css).
@@ -109,7 +166,7 @@ export const stackedViews = (model: PublicModel, groups = TYPE_GROUPS) =>
   groups.some((group) => group.drawingScale === "common" && group.types.includes(model.category));
 
 function widestPair(views: readonly [string, Drawing][], height: number, stacked = false): number {
-  const width = (key: string, view: Drawing) => viewSize(view, listingHeight(views, key, height)).width;
+  const width = (key: string, view: Drawing) => viewWidth(view, listingHeight(views, key, height));
   if (stacked) return Math.max(0, ...views.map(([key, view]) => width(key, view)));
   let max = 0;
   for (let i = 0; i < views.length; i += 2)
@@ -131,7 +188,9 @@ const LINE_OVERHANG = 9.25;
  * they already do, else what the widest pair's line lacks, in rem, rounded up to a tenth.
  */
 export function pairLead(set: DrawingSet, height: number, stacked = false): number {
-  const spare = DRAWING_PAIR_WIDTH - widestPair(drawingViews(set), height, stacked);
+  // A tilted view's lines are inside its own width.
+  const views = drawingViews(set).filter(([, view]) => !view.tilt);
+  const spare = DRAWING_PAIR_WIDTH - widestPair(views, height, stacked);
   return Math.max(0, Math.ceil(((LINE_OVERHANG - spare / 2) / 16) * 10) / 10);
 }
 
@@ -188,16 +247,17 @@ export interface BagLayout {
 
 /**
  * A bag page's drawing layout. A bag whose front and side fit side by side at `BAG_DRAWING_HEIGHT` keeps two rows at
- * that height, its ¾ as tall as the back's painted body plus the strap clearance, width line and label (28 px) and the
- * room left under the back for what hangs below it (`hangRoom`), or as tall as the bag where no size is given; the ¾ then yields any space the back leaves short (bag.css). A wider bag gets
- * three rows, at the greatest height to 160 at which its front, and its side and back, fit their rows, so no view is
- * narrowed; its ¾ is sized so that `isoPresence` comes to its set's presence, as far as its row allows.
+ * that height, its ¾ as tall as the back's painted body (the front's in a set without a back) plus the strap clearance,
+ * width line and label (28 px) and the room left under the back for what hangs below it (`hangRoom`), or as tall as the
+ * bag where no size is given; the ¾ then yields any space the back leaves short (bag.css). A wider bag gets three rows,
+ * at the greatest height to 160 at which its front, and its side and back, fit their rows, so no view is narrowed; its
+ * ¾ is sized so that `isoPresence` comes to its set's presence, as far as its row allows.
  */
 export function bagLayout(set: DrawingSet | undefined, dims: boolean): BagLayout {
-  const width = (drawing: Drawing | undefined, height: number) => (drawing ? viewSize(drawing, height).width : 0);
+  const width = (drawing: Drawing | undefined, height: number) => (drawing ? viewWidth(drawing, height) : 0);
   let height = BAG_DRAWING_HEIGHT;
   if (!set || (set.side && width(set.front, height) + width(set.side, height) <= PAIR_ROOM)) {
-    const back = set?.back;
+    const back = set?.back ?? set?.front;
     const isoHeight =
       back && dims
         ? Math.round(viewSize(back, height).height * (1 - (back.drop ?? 0))) +

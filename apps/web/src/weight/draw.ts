@@ -1,8 +1,7 @@
 import type { WeightChart } from "@cj/schema";
-import { COMPACT_LINES } from "../compact-lines.ts";
 import { GRAMS_PER_POUND } from "../scripts/units.ts";
 import type { BagRecord, Box, ScreenBag } from "./place.ts";
-import { layoutScreenBags, placeLabels, wrapTwoLines } from "./place.ts";
+import { boxesHit, layoutScreenBags, placeLabels, wrapTwoLines } from "./place.ts";
 
 // Rounded up to tenths of a pixel, measured in Archivo 700 at 12px, starting at space.
 // The external still image can fall back to the device sans-serif.
@@ -12,14 +11,15 @@ const advances = [
   79, 42, 36, 42, 77, 63, 28, 70, 73, 69, 73, 71, 39, 73, 73, 32, 32, 69, 32, 107, 73, 74, 73, 73, 46, 67, 42, 73, 66,
   96, 69, 66, 63, 48, 31, 48, 77,
 ];
+
 export const measureName = (name: string) =>
   [...name].reduce((w, c) => w + (advances[c.charCodeAt(0) - 32] ?? 120), 0) / 10;
 
 export type Shape = [string, Record<string, string | number>, (Shape[] | string)?];
 export const clamp = (x: number, a: number, b: number) => Math.min(b, Math.max(a, x));
-export const fabrics = ["Nylon", "X-Pac", "UHMWPE", "ECOPAK", "Canvas", "Polyester"];
-export const light = ["#163877", "#b7490b", "#007763", "#932182", "#734f08", "#697414"];
-export const night = ["#73baff", "#ff9758", "#46d6bd", "#c8a1ff", "#ff82ab", "#c2d366"];
+/** Positions inside the strip interpolate only for the moving viewport edges. */
+export const fold = (v: number, { from, skip }: WeightChart["scale"]) =>
+  v - skip * clamp((v - from) / (skip + 2), 0, 1);
 export function records(models: WeightChart["models"]): BagRecord[] {
   return models.map(([slug, fullName, shortName, classIdx, pts], idx) => {
     const builds = pts.map(([litres, grams, fabricIdx, imperial, name]) => ({
@@ -47,35 +47,6 @@ export function records(models: WeightChart["models"]): BagRecord[] {
 }
 export type Labels = WeightChart["phone"];
 
-interface Scale {
-  /** Litres left clear at each side. */
-  pad: number;
-  grams: number;
-  pounds: number;
-  /** The density guides, densest first. */
-  metric: readonly number[];
-  imperial: readonly number[];
-}
-export const SCALES = {
-  backpacks: {
-    pad: 3,
-    grams: 200,
-    pounds: 0.5,
-    // Whole L/lb values spaced by slope, with smaller angular gaps towards the light end.
-    metric: [95, 80, 70, 60, 50, 45, 40, 35, 30, 25, 20, 15],
-    imperial: [4, 5, 6, 7, 8, 9, 10, 12, 14, 17, 21, 28],
-  },
-  slings: {
-    pad: 1,
-    grams: 100,
-    pounds: 0.25,
-    metric: COMPACT_LINES.flatMap(([rate]) => rate ?? []),
-    imperial: COMPACT_LINES.flatMap(([, rate]) => rate ?? []),
-  },
-} satisfies Record<string, Scale>;
-const STEPS = [0.02, 0.05, 0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 50];
-export type ScaleName = keyof typeof SCALES;
-
 /** The part of the chart in view: its left and top edges as shares of the whole, and the zoom each way. */
 export interface View {
   x: number;
@@ -85,17 +56,11 @@ export interface View {
 }
 const WHOLE: View = { x: 0, y: 0, kx: 1, ky: 1 };
 
-/** The litres and grams the whole chart covers: where each starts, and how far it runs. */
-export function extent(bags: readonly BagRecord[], scale: Scale) {
-  const x0 = Math.max(0, Math.floor(Math.min(...bags.map((b) => b.minL))) - scale.pad),
-    low = Math.max(0, Math.floor(Math.min(...bags.map((b) => b.minG)) / 100) * 100 - 50);
-  return {
-    x0,
-    dx: Math.ceil(Math.max(...bags.map((b) => b.maxL))) + scale.pad - x0,
-    low,
-    dy: Math.ceil(Math.max(...bags.map((b) => b.maxG)) / 100) * 100 + 80 - low,
-  };
-}
+const txt = (x: number, y: number, s: string | number, a = "middle"): Shape => [
+  "text",
+  { x, y, "text-anchor": a },
+  String(s),
+];
 
 export async function draw(
   bags: BagRecord[],
@@ -105,47 +70,48 @@ export async function draw(
   imperial: boolean,
   dark: boolean,
   pause: () => Promise<void>,
-  saved?: Labels,
-  scale: Scale = SCALES.backpacks,
+  saved: Labels | undefined,
+  scale: WeightChart["scale"],
   view = WHOLE,
   /** The only bags to name, by index. */
   named?: ReadonlySet<number>,
+  axesOnly = false,
 ) {
   const paper = dark ? "#15202b" : "#fff",
-    palette = dark ? night : light;
-  const zoomed = view.kx * view.ky > 1,
-    all = extent(bags, scale),
-    dx = all.dx / view.kx,
-    dy = all.dy / view.ky,
-    x0 = all.x0 + view.x * all.dx,
-    low = all.low + (1 - view.y - 1 / view.ky) * all.dy;
+    palette = dark ? scale.night : scale.light;
+  const zoomed = view.kx * view.ky > 1;
+  const dx = scale.dx / view.kx,
+    dy = scale.dy / view.ky,
+    x0 = scale.x0 + view.x * scale.dx,
+    low = scale.low + (1 - view.y - 1 / view.ky) * scale.dy;
   const L = 43,
     T = 25,
     R = W - 17,
     B = H - 35,
     w = R - L,
     h = B - T;
-  const X = (l: number) => L + (w * (l - x0)) / dx,
+  const X = (l: number) => L + (w * (fold(l, scale) - x0)) / dx,
     Y = (g: number) => T + h * (1 - (g - low) / dy);
   const plot = { left: L, top: T, right: R, bottom: B, width: w, height: h };
-  const screen = layoutScreenBags(bags, active, X, Y, w < 500).filter(
-    (s) => s.yBot > T && s.yTop < B && s.dots.some((d) => d.x > L && d.x < R),
-  );
   let grid = "";
-  const caps: Box[] = [],
-    axes: Shape[] = [],
-    guides: Shape[] = [],
-    ticks: Shape[] = [];
-  const txt = (x: number, y: number, s: string | number, a = "middle"): Shape => [
-    "text",
-    { x, y, "text-anchor": a },
-    String(s),
-  ];
-  const step = (n: number) => STEPS.find((k) => k >= n) ?? 100,
+  const axes: Shape[] = [];
+  const step = (n: number) => scale.steps.find((k) => k >= n) ?? 100,
     sx = step((dx * (w > 500 ? 64 : 37)) / w),
     u = imperial ? GRAMS_PER_POUND : 1,
     sy = view.ky > 1 ? step((dy * 60) / h / u) : imperial ? scale.pounds : scale.grams;
-  for (let l = 0; l <= x0 + dx; l += sx) {
+  const { from: a, skip } = scale,
+    b = a + skip + 2;
+  const real = (v: number) => v + skip * clamp((v - a) / 2, 0, 1);
+  const edge = real(x0 + dx),
+    start = X(a),
+    end = X(b),
+    mid = (start + end) / 2;
+  const strip = skip && start < R && end > L;
+  const notice = `${a}–${b} L omitted`;
+  if (strip && mid > L && mid < R)
+    axes.push(["path", { d: `M${mid - 5} ${B + 17}l5 -12m0 12l5 -12`, stroke: "currentColor", "stroke-width": 2 }]);
+  for (let l = 0; l <= edge; l += sx) {
+    if (skip && ((l > a && l < b) || Math.abs(X(l) - mid) < 17)) continue;
     const x = X(l);
     if (x < L || x > R) continue;
     grid += `M${x} ${T}V${B}`;
@@ -154,100 +120,132 @@ export async function draw(
   for (let g = 0; g <= (dy + low) / u; g += sy) {
     const y = Y(g * u);
     if (y < T || y > B) continue;
-    grid += `M${L} ${y}H${R}`;
+    grid += strip ? `M${L} ${y}H${Math.max(L, start)}M${Math.min(R, end)} ${y}H${R}` : `M${L} ${y}H${R}`;
     axes.push(txt(L - 7, y + 4, Number(g.toFixed(2)), "end"));
   }
-  const slope = (v: number) => (imperial ? u / v : v),
-    densities = bags.flatMap((b) => b.builds.map((d) => d.grams / d.litres)),
-    listed = imperial ? scale.imperial : scale.metric;
-  // From the guide at or just past the densest mark to the one just past the lightest.
-  const from = listed.findLastIndex((v) => slope(v) >= Math.max(...densities)),
-    to = listed.findIndex((v) => slope(v) < Math.min(...densities));
-  const rates = listed.slice(Math.max(0, from), to < 0 ? undefined : to + 1);
-  const inks = dark
-    ? [
-        "#e66680",
-        "#e76b6e",
-        "#e8705c",
-        "#ec8160",
-        "#ee9466",
-        "#e8a863",
-        "#d9bc63",
-        "#a9c66f",
-        "#86c27f",
-        "#67bc8c",
-        "#52b79a",
-        "#45b0a4",
-      ]
-    : [
-        "#962434",
-        "#a52e2e",
-        "#b23a28",
-        "#bc5030",
-        "#c46c37",
-        "#c1853c",
-        "#a48e3b",
-        "#7c9c4d",
-        "#5c945a",
-        "#3f8f63",
-        "#2e8a70",
-        "#1b8378",
-      ];
-  const slopes = rates.map(slope);
+
+  const axis: Shape = [
+    "g",
+    { fill: "currentColor", "font-size": 11 },
+    [
+      txt(L - 7, 14, imperial ? "lb" : "g", "end"),
+      txt(R, H - 3, "L"),
+      ...axes,
+      ["path", { d: grid, stroke: "currentColor", opacity: 0.1 }],
+    ],
+  ];
+  if (axesOnly) return { shapes: [axis], plot, screen: [], packed: [], unplaced: [], seen: "" };
+  const screen = layoutScreenBags(bags, active, X, Y, w < 500).filter(
+    (s) => s.yBot > T && s.yTop < B && s.dots.some((d) => d.x > L && d.x < R),
+  );
+  const caps: Box[] = [],
+    guides: Shape[] = [],
+    ticks: Shape[] = [];
+  if (strip) caps.push({ x: start, y: T, w: end - start, h });
+  const guidesForUnit = imperial ? scale.imperial : scale.metric;
+  const { rates } = guidesForUnit;
+  const inks = dark ? guidesForUnit.night : guidesForUnit.day;
+  const slopes = rates.map((v) => (imperial ? u / v : v));
   const unplaced: number[] = [];
   function caption(x: number, y: number, k: number) {
-    // Preserve the edge placements first. If blocked, slide the caption across its own guide. Last, on a wide chart, let
-    // another guide cross it.
-    for (const shift of [0, 4, 8, 12, 16, 20, 24, 28, 32, -1]) {
-      for (let offset = 0; offset < h; offset += shift ? 10 : 21) {
-        const ay = y + 14 + offset;
-        const at = x - 3 - (offset * w * dy) / (h * dx * k);
-        if (ay > B - 4 || at < L - 3) break;
-        const ax = clamp(at + shift, L + 48, R - 3);
-        /** How far right of the caption's end the guide `s` is, `down` from its baseline. */
-        const right = (s: number, down: number) => X((low + (dy * (B - ay - down)) / h) / s) - ax,
-          off = (s: number) => Math.abs(right(s, -4) + 18);
-        // The caption is nearest its own guide. All slopes rise to the right, so a crossing must enter between these
-        // opposite corners.
-        if (
-          slopes.some(
-            (s) => s !== k && (off(s) < off(k) || ((shift >= 0 || W < 500) && right(s, -12) > -38 && right(s, 4) < 0)),
+    // Keep horizontal placements first. Where the fan narrows, turn the caption about the
+    // same centre (18 left and 4 up from its anchor) and try either side of its line.
+    for (const vertical of [false, true]) {
+      for (const shift of vertical ? [0, 2, -2, 4, -4] : [0, 4, 8, 12, 16, 20, 24, 28, 32, -1]) {
+        for (let offset = vertical ? 22 : 0; offset < h; offset += vertical || shift ? 10 : 21) {
+          const ay = y + (vertical ? 4 : 14) + offset;
+          const at = x - 3 - (offset * w * dy) / (h * dx * k);
+          const ax = clamp(at + shift + (vertical ? 21 : 0), L + (vertical ? 26 : 48), R - 3);
+          const box = vertical ? { x: ax - 26, y: ay - 24, w: 16, h: 40 } : { x: ax - 48, y: ay - 12, w: 48, h: 16 };
+          if (box.y + box.h > B || at < L - 3) break;
+          /** How far right of the anchor the guide is at this height. */
+          const right = (s: number, atY: number) => X((low + (dy * (B - atY)) / h) / s) - ax,
+            off = (s: number) => Math.abs(right(s, ay - 4) + 18);
+          // The caption is nearest its own guide. All slopes rise to the right, so a crossing must enter between these
+          // opposite corners.
+          if (
+            slopes.some(
+              (s) =>
+                s !== k &&
+                (off(s) < off(k) ||
+                  ((vertical || shift >= 0 || W < 500) &&
+                    right(s, box.y) > (vertical ? -26 : -38) &&
+                    right(s, box.y + box.h) < (vertical ? -10 : 0))),
+            )
           )
-        )
-          continue;
-        if (caps.some((c) => Math.abs(c.x - ax + 48) < 52 && Math.abs(c.y - ay + 12) < 20)) continue;
-        const half = shift ? 20 : 24;
-        if (screen.some((b) => Math.abs(b.x - ax + half) < (shift ? 28 : 34) && b.yTop < ay + 9 && b.yBot > ay - 19))
-          continue;
-        return { ax, ay };
+            continue;
+          if (caps.some((c) => boxesHit(c, box, vertical ? 0 : 4))) continue;
+          const half = vertical ? 18 : shift ? 20 : 24;
+          if (
+            screen.some(
+              (b) =>
+                Math.abs(b.x - ax + half) < (vertical ? 16 : shift ? 28 : 34) &&
+                b.yTop < box.y + box.h + 5 &&
+                b.yBot > box.y - 7,
+            )
+          )
+            continue;
+          return { ax, ay, box, vertical };
+        }
       }
     }
-    // A guide with no clear place for its caption is left out.
+    // Beyond a break another visible portion of the same guide may still be useful.
     unplaced.push(k);
     return null;
   }
+  const far = scale.x0 + scale.dx + skip;
   for (const [index, k] of slopes.entries()) {
-    const x = Math.min(R, X((low + dy) / k)),
-      y = Math.max(T, Y((x0 + dx) * k));
+    const limit = skip && start > L && Y(a * k) < B ? Math.min(edge, a) : edge;
+    // A line crossing the view only inside the strip has nothing to label.
+    if (skip && limit > a && (edge <= b || Y(b * k) < T)) continue;
+    const x = Math.min(R, X((low + dy) / k), skip ? X(limit) : R),
+      y = Math.max(T, Y(limit * k));
     if (x < L || y > B) continue;
     const at = caption(x, y, k);
-    if (!at) continue;
-    const { ax, ay } = at;
+    if (!at && !skip) continue;
     guides.push([
       "path",
       {
         class: "ray",
-        d: `M${X(0)} ${Y(0)}L${x} ${y}`,
-        color: inks[Math.round((index * (inks.length - 1)) / (rates.length - 1))] ?? "currentColor",
+        d: skip
+          ? `M${X(0)} ${Y(0)}L${start} ${Y(a * k)} M${end} ${Y(b * k)}L${X(far)} ${Y(far * k)}`
+          : `M${X(0)} ${Y(0)}L${x} ${y}`,
+        color: inks[index] ?? "currentColor",
         stroke: "currentColor",
         "stroke-dasharray": "5 5",
         opacity: ".55",
       },
     ]);
-    ticks.push(txt(ax, ay, rates[index] + (imperial ? " L/lb" : " g/L"), "end"));
-    caps.push({ x: ax - 48, y: ay - 12, w: 48, h: 16 });
+    if (!at) continue;
+    const { ax, ay, box, vertical } = at;
+    const tick = txt(ax, ay, rates[index] + (imperial ? " L/lb" : " g/L"), vertical ? "middle" : "end");
+    if (vertical) Object.assign(tick[1], { "writing-mode": "vertical-rl", dx: -18, dy: -4 });
+    ticks.push(tick);
+    caps.push(box);
   }
 
+  if (strip) {
+    guides.push(
+      ["rect", { x: start, y: T, width: end - start, height: h, fill: "currentColor", opacity: 0.05 }],
+      [
+        "g",
+        { "font-size": 10 },
+        [
+          [
+            "text",
+            { x: mid, y: T + 68, "text-anchor": "middle", transform: `rotate(-90 ${mid} ${T + 68})`, dy: 3 },
+            notice,
+          ],
+        ],
+      ],
+      [
+        "path",
+        { d: `M${start} ${T}v${h}M${end} ${T}v${h}`, stroke: "currentColor", opacity: 0.48, "stroke-dasharray": "3 3" },
+      ],
+    );
+  }
+  // On narrow plots a long name can span the strip below its caption.
+  if (strip && w < 500) caps[0] = { x: start, y: T, w: end - start, h: 124 };
   const tenths = (x = 0) => Math.round(10 * x);
   // A name's place is kept from its bag's first mark, so a saved one moves with its bag.
   const mark = (s?: ScreenBag) => [tenths(s?.dots[0]?.x), tenths(s?.dots[0]?.y)] as const;
@@ -259,7 +257,6 @@ export async function draw(
         plot,
         caps,
         measureName,
-        12,
         pause,
         zoomed,
       )
@@ -348,24 +345,15 @@ export async function draw(
       {},
       [["clipPath", { id: "chartPlot" }, [["rect", { x: L, y: T, width: w, height: h }]]], ...splits.values()],
     ],
-    [
-      "g",
-      { fill: "currentColor", "font-size": 11 },
-      [txt(L - 7, 14, imperial ? "lb" : "g", "end"), txt(R, H - 3, "L"), ...axes],
-    ],
+    axis,
     [
       "g",
       { "clip-path": "url(#chartPlot)", fill: "currentColor" },
-      [
-        ["path", { d: grid, stroke: "currentColor", opacity: 0.1 }],
-        ...guides,
-        ["g", { "font-size": 11 }, ticks],
-        ...content,
-      ],
+      [...guides, ["g", { "font-size": 11 }, ticks], ...content],
     ],
   ];
   // Three figures tell the two ends apart at the closest zoom.
   const range = (...ends: number[]) => ends.map((n) => +n.toPrecision(3)).join(" to ");
-  const seen = `Bags in view: ${screen.filter((s) => s.active).length}, ${range(x0, x0 + dx)} L, ${range(low / u, (low + dy) / u)} ${imperial ? "lb" : "g"}`;
+  const seen = `Bags in view: ${screen.filter((s) => s.active).length}, ${range(real(x0), edge)} L${strip ? `, ${notice}` : ""}, ${range(low / u, (low + dy) / u)} ${imperial ? "lb" : "g"}`;
   return { shapes, screen, packed, plot, unplaced, seen };
 }

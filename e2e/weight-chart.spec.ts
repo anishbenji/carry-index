@@ -117,6 +117,8 @@ for (const kind of ["script", "data"])
     await gotoReady(page, "/backpacks#map");
     await page.locator("#vplot").scrollIntoViewIfNeeded();
     await expect.poll(() => tries).toBe(2);
+    await expect(page.locator("#vplot select")).toBeHidden();
+    await expect(page.locator("#vplot .plot-controls")).toHaveAttribute("inert", "");
     await expect
       .poll(() => page.locator("#vplot img").evaluate((el) => (el as HTMLImageElement).naturalWidth))
       .toBeGreaterThan(0);
@@ -179,7 +181,9 @@ for (const [path, width] of LISTS.flatMap((path) => [390, 1280].map((width) => [
       await expect(svg.locator("[data-point]")).toHaveCount(total);
       if (path === "/backpacks")
         // Counts the bags without a name, so a new bag that has one changes nothing here. Picking or tapping one shows it.
-        await expect(svg.locator("[data-point]:not(:has(text))")).toHaveCount(width === 390 ? 18 : 2);
+        await expect(svg.locator("[data-point]:not(:has(text))")).toHaveCount(
+          width === 390 ? { "g/L": 39, "L/lb": 39 }[unit] : 6,
+        );
       else {
         const unnamed = await svg
           .locator("[data-point]:not(:has(text))")
@@ -250,6 +254,7 @@ for (const path of LISTS) {
     for (const colorScheme of ["light", "dark"] as const) {
       const page = await browser.newPage({ ...(baseURL && { baseURL }), javaScriptEnabled: false, colorScheme });
       await page.goto(`${path}#map`);
+      await expect(page.locator("#vplot select")).toBeHidden();
       const picture = page.locator("#vplot img");
       const filter = await picture.evaluate((img) => getComputedStyle(img).filter);
       expect(filter === "none").toBe(colorScheme === "light");
@@ -281,7 +286,7 @@ for (const path of LISTS) {
     await page.setViewportSize({ width: 720, height: 1050 });
     const overflow = await page.locator("#vplot svg.chart").evaluate((svg) => {
       const r = svg.getBoundingClientRect();
-      const bottom = svg.parentElement?.nextElementSibling?.getBoundingClientRect().top ?? 0;
+      const bottom = svg.closest(".chart-wrap")?.nextElementSibling?.getBoundingClientRect().top ?? 0;
       return [...svg.querySelectorAll("text,.build-dot,.range-bar")].filter((e) => {
         const b = e.getBoundingClientRect();
         return b.left < r.left || b.right > r.right || b.top < r.top || b.bottom > Math.min(bottom, r.bottom) + 1;
@@ -301,6 +306,7 @@ for (const [path, width] of LISTS.flatMap((path) => [320, 390, 430, 600].map((wi
       if (unit === "L/lb") await page.locator('[data-units-set="imperial"]').click();
       await expect(svg.locator("text").filter({ hasText: unit })).toHaveCount(rates.length);
       await expect(svg.locator(".ray")).toHaveCount(rates.length);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
       const collisions = await svg.evaluate((root, unit) => {
         const labels = [...root.querySelectorAll("text")].filter((t) => t.textContent?.includes(unit));
         const paths = [...root.querySelectorAll<SVGPathElement>(".ray")];
@@ -308,12 +314,18 @@ for (const [path, width] of LISTS.flatMap((path) => [320, 390, 430, 600].map((wi
           const { x, y, width, height } = label.getBBox();
           return paths.flatMap((path, j) => {
             if (i === j) return [];
-            const start = path.getPointAtLength(0),
-              end = path.getPointAtLength(path.getTotalLength());
-            const at = (px: number) => start.y + ((end.y - start.y) * (px - start.x)) / (end.x - start.x);
-            return x < end.x && at(x) > y && at(Math.min(x + width, end.x)) < y + height
-              ? [`${label.textContent} crossed by ${labels[j]?.textContent}`]
-              : [];
+            return (path.getAttribute("d") ?? "")
+              .split(" M")
+              .map((part) => part.replace(/^M/, ""))
+              .flatMap((part) => {
+                const [x1, y1, x2, y2] = part.split(/[ L]/).map(Number);
+                if (x1 === undefined || y1 === undefined || x2 === undefined || y2 === undefined)
+                  throw Error("missing guide");
+                const at = (px: number) => y1 + ((y2 - y1) * (px - x1)) / (x2 - x1);
+                return x < x2 && x + width > x1 && at(Math.max(x, x1)) > y && at(Math.min(x + width, x2)) < y + height
+                  ? [`${label.textContent} crossed by ${labels[j]?.textContent}`]
+                  : [];
+              });
           });
         });
       }, unit);
@@ -334,9 +346,9 @@ test("filtered phone names stay inside the drawing with a wider fallback font", 
     el.style.letterSpacing = "1px";
   });
   await page.locator('[data-units-set="imperial"]').click();
-  await expect(svg.locator("text").filter({ hasText: "L/lb" })).toHaveCount(12);
+  await expect(svg.locator("text").filter({ hasText: "L/lb" })).toHaveCount(guides("/backpacks", "L/lb").length);
   await page.locator('[data-units-set="metric"]').click();
-  await expect(svg.locator("text").filter({ hasText: "g/L" })).toHaveCount(12);
+  await expect(svg.locator("text").filter({ hasText: "g/L" })).toHaveCount(guides("/backpacks", "g/L").length);
   const outside = await svg.evaluate((el) => {
     const plot = el.querySelector<SVGRectElement>("clipPath rect")?.getBBox();
     if (!plot) throw Error("missing plot");
@@ -348,4 +360,20 @@ test("filtered phone names stay inside the drawing with a wider fallback font", 
       .map((t) => t.textContent);
   });
   expect(outside).toEqual([]);
+});
+
+test("the fabric key wraps with doubled text on phones", async ({ page }) => {
+  await gotoReady(page, "/backpacks#map");
+  await page.locator("#vplot [data-point]").first().waitFor();
+  await page.evaluate(() => {
+    document.documentElement.style.fontSize = "200%";
+  });
+  for (const width of [320, 390, 410, 430]) {
+    await page.setViewportSize({ width, height: 844 });
+    const keys = page.locator("#vplot small span:visible");
+    const edges = await keys.evaluateAll((items) => items.map((el) => el.getBoundingClientRect().right));
+    expect(edges.length).toBeGreaterThan(1);
+    expect(Math.max(...edges)).toBeLessThanOrEqual(width);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+  }
 });

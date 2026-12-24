@@ -1,24 +1,40 @@
 import type { WeightChart } from "@cj/schema";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
+import { chartScale } from "../build/weight-scale.ts";
+import { records } from "../src/weight/draw.ts";
+
 let svg: SVGSVGElement;
 
 beforeEach(async () => {
-  // A far larger bag leaves the first two a few pixels apart.
+  // Keep a continuous scale with two marks only a few pixels apart.
   const models: WeightChart["models"] = [
     ["near", "Near bag", "Near bag", 0, [[27, 1440, 0, "3.2 lb"]]],
     ["beside", "Beside bag", "Beside bag", 0, [[28, 1440, 0, "3.2 lb"]]],
     ["far", "Far bag", "Far bag", 0, [[70, 1300, 0, "2.9 lb"]]],
+    [
+      "middle",
+      "Middle bag",
+      "Middle bag",
+      0,
+      [
+        [42, 1200, 0, "2.6 lb"],
+        [56, 1500, 0, "3.3 lb"],
+      ],
+    ],
   ];
-  const data: WeightChart = { models, phone: [], wide: [] };
+  const data: WeightChart = { models, phone: [], wide: [], scale: chartScale(records(models)) };
   vi.stubGlobal("fetch", async () => new Response(JSON.stringify(data)));
   vi.stubGlobal("Option", function option(text: string, value: string) {
     return Object.assign(document.createElement("option"), { text, value });
   });
   document.body.innerHTML = `<div id="vplot" data-json="/chart.json" data-integrity="sha256-x">
-    <div class="plot-controls"></div>
+    <div class="plot-controls" inert>
+      <b></b><button hidden>Clear filters</button><br><select></select>
+      <div class="held"></div><output></output><strong hidden></strong><span></span>
+    </div>
     <div>${"<button></button>".repeat(5)}<div>${"<button></button>".repeat(4)}</div></div>
-    <div><svg class="chart"></svg></div></div>`;
+    <div class="chart-wrap"><div><svg class="chart"></svg></div><svg class="touch-axes"></svg></div></div>`;
   svg = document.querySelector("svg") as SVGSVGElement;
   Object.defineProperties(svg, { clientWidth: { value: 348 }, clientHeight: { value: 1000 } });
   Element.prototype.getBoundingClientRect = () => new DOMRect(0, 0, 348, 1000);

@@ -1,7 +1,9 @@
 import type { WeightChart } from "@cj/schema";
 import { expect, it } from "vitest";
+import { chartScale } from "../build/weight-scale.ts";
+import { GRAMS_PER_POUND } from "../src/scripts/units.ts";
 import type { Shape } from "../src/weight/draw.ts";
-import { draw, extent, records, SCALES } from "../src/weight/draw.ts";
+import { draw, records } from "../src/weight/draw.ts";
 
 /** Forty bags of 15 to 36 L at 20 to 90 g/L, and one of 70 L. */
 const models: WeightChart["models"] = [
@@ -21,12 +23,46 @@ const models: WeightChart["models"] = [
 const all = (shapes: readonly Shape[]): Shape[] =>
   shapes.flatMap((s) => [s, ...(typeof s[2] === "object" ? all(s[2]) : [])]);
 
+it.each([false, true])("keeps every guide on phones beside a 70 L bag, imperial %s", async (imperial) => {
+  const bags = records(models);
+  for (let width = 278; width <= 390; width++) {
+    const { unplaced, shapes } = await draw(
+      bags,
+      width,
+      1000,
+      null,
+      imperial,
+      false,
+      async () => {},
+      [],
+      chartScale(bags, "backpacks", true),
+    );
+    expect(unplaced, `${width}px`).toEqual([]);
+    const labels = all(shapes).flatMap(([, , text]) =>
+      typeof text === "string" && /(g\/L|L\/lb)$/.test(text) ? [Number.parseInt(text, 10)] : [],
+    );
+    expect(labels).toEqual(
+      imperial ? [5, 6, 7, 8, 9, 10, 12, 14, 17, 21, 28] : [95, 80, 70, 60, 50, 45, 40, 35, 30, 25, 20, 15],
+    );
+  }
+});
+
 it.each([false, true])(
   "puts each guide's label nearest its own line beside a far larger bag, imperial %s",
   async (imperial) => {
     const bags = records(models);
     for (let width = 278; width <= 1100; width += 3) {
-      const { shapes } = await draw(bags, width, 1000, null, imperial, false, async () => {}, []);
+      const { shapes } = await draw(
+        bags,
+        width,
+        1000,
+        null,
+        imperial,
+        false,
+        async () => {},
+        [],
+        chartScale(bags, "backpacks", true),
+      );
       const drawn = all(shapes);
       const lines = drawn
         .filter(([, { class: name }]) => name === "ray")
@@ -65,10 +101,153 @@ it("keeps every guide two slings show when zoomed to them on a chart 500 px wide
       [[litres, grams, 0, "1 lb"]],
     ]),
   );
-  const { dx, dy, x0, low } = extent(bags, SCALES.slings);
+  const { dx, dy, x0, low } = chartScale(bags, "slings");
   const kx = 0.55 / (9 / dx);
   const view = { kx, ky: 8, x: (9 - x0) / dx - 0.5 / kx, y: 1 - (570 - low) / dy - 1 / 16 };
-  const { shapes } = await draw(bags, 500, 1000, null, true, false, async () => {}, [], SCALES.slings, view);
+  const { shapes } = await draw(
+    bags,
+    500,
+    1000,
+    null,
+    true,
+    false,
+    async () => {},
+    [],
+    chartScale(bags, "slings"),
+    view,
+  );
   const labels = all(shapes).flatMap(([, , text]) => (typeof text === "string" && text.endsWith("L/lb") ? [text] : []));
   expect(labels).toEqual(["2 L/lb", "3 L/lb", "4 L/lb", "5 L/lb", "7 L/lb", "10 L/lb", "15 L/lb"]);
+});
+
+it.each([false, true])("keeps distinct guides with both a 70 L and a 103 g/L bag, dark %s", async (dark) => {
+  const bags = records([...models, ["dense", "Dense bag", "Dense bag", 0, [[18, 1860, 0, "4.1 lb"]]]]);
+  for (const imperial of [false, true]) {
+    for (const width of [278, 348, 1082]) {
+      const { shapes } = await draw(
+        bags,
+        width,
+        width < 500 ? 1000 : 1120,
+        null,
+        imperial,
+        dark,
+        async () => {},
+        [],
+        chartScale(bags, "backpacks", true),
+      );
+      const drawn = all(shapes);
+      const labels = drawn.flatMap(([, , text]) =>
+        typeof text === "string" && /(g\/L|L\/lb)$/.test(text) ? [text] : [],
+      );
+      expect(labels).toHaveLength(imperial ? 12 : 13);
+      expect(labels[0]).toBe(imperial ? "4 L/lb" : "110 g/L");
+      const colours = drawn.flatMap(([, attrs]) => (attrs.class === "ray" ? [attrs.color] : []));
+      expect(new Set(colours).size).toBe(imperial ? 12 : 13);
+    }
+  }
+});
+
+it.each([
+  [[15, 30, 40, 70], 42, 65],
+  [[15, 30, 40, 42, 70], 44, 65],
+  [[15, 30, 40, 42, 65, 70, 80], 44, 60],
+  [[15, 35, 55, 65], 37, 50],
+] as const)("skips only the last empty stretch in %j", async (litres, from, to) => {
+  const bags = records(litres.map((l, i) => [`bag-${i}`, "Bag", "Bag", 0, [[l, 500 + 20 * l, 0, "2 lb"]]]));
+  const render = (active: Set<string> | null) =>
+    draw(bags, 1082, 1120, active, false, false, async () => {}, [], chartScale(bags, "backpacks", true));
+  const full = await render(null);
+  const filtered = await render(new Set(["bag-0"]));
+  expect(filtered.screen.map((s) => s.dots)).toEqual(full.screen.map((s) => s.dots));
+  expect(full.seen).toContain(`${from}–${to} L omitted`);
+  const shapes = all(full.shapes);
+  expect(shapes.some((s) => s[2] === `${from}–${to} L omitted`)).toBe(true);
+  const ticks = shapes.flatMap(([tag, attrs, text]) =>
+    tag === "text" && attrs.y === full.plot.bottom + 18 ? [Number(text)] : [],
+  );
+  expect(ticks.some((v) => v <= from)).toBe(true);
+  expect(ticks.some((v) => v >= to)).toBe(true);
+  expect(ticks.every((v) => v <= from || v >= to)).toBe(true);
+  const lines = shapes.filter((s) => s[1].class === "ray");
+  expect(lines.length).toBeGreaterThan(0);
+  for (const [, attrs] of lines) {
+    const [x, y, left, yl, right, yr, end, top] = String(attrs.d)
+      .slice(1)
+      .split(/[ LM]+/)
+      .map(Number);
+    if (
+      x === undefined ||
+      y === undefined ||
+      left === undefined ||
+      yl === undefined ||
+      right === undefined ||
+      yr === undefined ||
+      end === undefined ||
+      top === undefined
+    )
+      throw Error("missing guide segment");
+    expect(right).toBeGreaterThan(left);
+    expect((yl - y) / from).toBeCloseTo((yr - y) / to, 7);
+    expect((yl - y) / (left - x)).toBeCloseTo((top - yr) / (end - right), 7);
+  }
+});
+
+it("leaves a gap just under 20 L at the same scale as the rest of the chart", async () => {
+  const bags = records([10, 20, 39.9].map((l, i) => [`bag-${i}`, "Bag", "Bag", 0, [[l, 900, 0, "2 lb"]]]));
+  const result = await draw(
+    bags,
+    1082,
+    1120,
+    null,
+    false,
+    false,
+    async () => {},
+    [],
+    chartScale(bags, "backpacks", true),
+  );
+  const [a = 0, b = 0, c = 0] = result.screen.map((s) => s.x);
+  expect((c - b) / (b - a)).toBeCloseTo(1.99, 7);
+  expect(result.seen).not.toContain("omitted");
+});
+
+it.each([false, true])(
+  "shows a zoomed caption only when its guide reaches the visible plot outside the strip, imperial %s",
+  async (imperial) => {
+    const bags = records([
+        ...models,
+        ["small", "Small", "Small", 0, [[15, 270, 0, "0.6 lb"]]],
+        ["heavy", "Heavy", "Heavy", 0, [[40, 2450, 0, "5.4 lb"]]],
+      ]),
+      scale = chartScale(bags, "backpacks", true);
+    const { from, skip } = scale;
+    expect(skip).toBeGreaterThan(0);
+    let captions = 0;
+    for (const k of [2.25, 4, 8])
+      for (let x = 0.32; x <= 1 - 1 / k; x += 0.025)
+        for (let y = 0; y <= 1 - 1 / k; y += 0.025) {
+          const view = { x, y, kx: k, ky: k };
+          const result = await draw(bags, 348, 1000, null, imperial, false, async () => {}, [], scale, view);
+          const low = scale.low + (1 - y - 1 / k) * scale.dy;
+          const high = low + scale.dy / k;
+          const start = scale.x0 + x * scale.dx,
+            end = start + scale.dx / k;
+          for (const [, , label] of all(result.shapes)) {
+            if (typeof label !== "string" || !/(g\/L|L\/lb)$/.test(label)) continue;
+            captions++;
+            const value = Number.parseInt(label, 10);
+            const slope = imperial ? GRAMS_PER_POUND / value : value;
+            const left = Math.max(start, low / slope) < Math.min(end, from, high / slope);
+            const right = Math.max(start + skip, from + skip + 2, low / slope) < Math.min(end + skip, high / slope);
+            expect(left || right, `${label} at ${k}× (${x}, ${y})`).toBe(true);
+          }
+        }
+    expect(captions).toBeGreaterThan(0);
+  },
+);
+
+it("can leave the volume scale continuous even with a distant bag", () => {
+  const bags = records(models);
+  const chart = chartScale(bags, "backpacks", false);
+  expect([chart.from, chart.skip]).toEqual([0, 0]);
+  expect(chart.x0 + chart.dx).toBe(73);
 });

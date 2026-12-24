@@ -497,7 +497,7 @@ function makers(models: readonly PublicModel[]): Maker[] {
 
 function fabricBags(article: Article, models: readonly PublicModel[]): Pick<Article, "bags" | "makerNames"> {
   const id = article.sheet.id;
-  if (id !== "graflyte" && id !== "ultra") return {};
+  if (id !== "graflyte" && id !== "ultra" && id !== "dcf") return {};
   const bags = makers(filterModels(models, `?fabric=${id}`));
   if (!bags.length) return {};
   return id === "ultra" ? { makerNames: joinAnd(bags.map((maker) => maker.brand)) } : { bags };

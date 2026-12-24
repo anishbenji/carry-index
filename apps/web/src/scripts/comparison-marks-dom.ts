@@ -13,7 +13,8 @@ export const metricNums = (el: Element): string[] => {
 
 /** Only the marks and their dependent notes change. The server renders every measurement. */
 export function updateComparisonMarks(table: HTMLTableElement): void {
-  const rows = [...table.querySelectorAll<HTMLTableRowElement>("tbody tr[data-c]:not([hidden])")];
+  // A row with nothing on sale has an empty list, `[]`: it sets no end of a range and takes no mark.
+  const rows = [...table.querySelectorAll<HTMLTableRowElement>('tbody tr[data-c^="[["]:not([hidden])')];
   const inputs = rows.map((row) => JSON.parse(row.dataset.c as string) as ComparisonInputs);
   const extrema = comparisonExtrema(inputs);
   const ranges = [extrema.weight, extrema.rate, extrema.price] as const;

@@ -122,6 +122,17 @@ it.each([true, false])("uses exact drawing captions with measurements=%s on card
   }
 });
 
+it("shows the ¾ alone in a bag page's second row when a bag has no back view", () => {
+  const { back: _, ...set } = { ...drawing, front: { ...drawing.front, scale: 1 } };
+  const root = document.createElement("div");
+  const dispose = render(() => <BagCard model={model} drawing={set} />, root);
+  expect([...root.querySelectorAll(".v-bi .vlab")].map((el) => el.textContent)).toEqual(["¾"]);
+  // The front's 160 px stands in for the back's, plus the 28 px of its width line and label.
+  expect(root.querySelector<HTMLImageElement>(".v-bi img")?.height).toBe(188);
+  expect(root.querySelector(".vsw")?.textContent).toBe(`¾ view of the ${model.name}`);
+  dispose();
+});
+
 it("keeps a named drawing group and focuses it only while it overflows", () => {
   const strip = document.createElement("div");
   strip.className = "drawing-strip";

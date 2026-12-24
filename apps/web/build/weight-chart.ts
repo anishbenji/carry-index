@@ -1,11 +1,13 @@
 import { createHash } from "node:crypto";
-import type { Fabric, PublicModel, WeightChart } from "@cj/schema";
+import type { Fabric, PublicBuild, PublicModel, WeightChart } from "@cj/schema";
 import { chartName } from "../src/chart.ts";
 import { buildFabrics, fabricNames, formatFabric } from "../src/format.ts";
 import { formatPounds } from "../src/scripts/units.ts";
-import { allVersions, versionName } from "../src/view.ts";
-import type { ScaleName, Shape } from "../src/weight/draw.ts";
-import { draw, fabrics, records, SCALES } from "../src/weight/draw.ts";
+import { allVersions, modelSummary, versionName } from "../src/view.ts";
+import type { Shape } from "../src/weight/draw.ts";
+import { draw, records } from "../src/weight/draw.ts";
+import type { ScaleName } from "./weight-scale.ts";
+import { chartScale, fabrics } from "./weight-scale.ts";
 
 function serialize([tag, attrs, children]: Shape): string {
   const content =
@@ -17,14 +19,20 @@ function serialize([tag, attrs, children]: Shape): string {
     .join("")}>${content}</${tag}>`;
 }
 /** The guides' lines inside the plot, for the copy a page in forced colours draws over the still picture. */
-function rays(shapes: readonly Shape[], { left, bottom }: { left: number; bottom: number }): string {
+function rays(
+  shapes: readonly Shape[],
+  { left, bottom, top: ceiling }: { left: number; bottom: number; top: number },
+): string {
   return shapes
     .flatMap(([, , children]) => (typeof children === "object" ? children : []))
     .filter(([, { class: name }]) => name === "ray")
-    .map(([, { d }]) => {
-      const [x = 0, y = 0, right = 0, top = 0] = String(d).slice(1).split(/[ L]/).map(Number);
+    .flatMap(([, { d }]) => String(d).slice(1).split(" M"))
+    .map((segment) => {
+      const [x = 0, y = 0, right = 0, top = 0] = segment.split(/[ L]/).map(Number);
       const from = Math.max(0, (left - x) / (right - x), (y - bottom) / (y - top));
-      return `M${[x + from * (right - x), y - from * (y - top)].map((n) => n.toFixed(1)).join(" ")}L${right.toFixed(1)} ${top.toFixed(1)}`;
+      const to = Math.min(1, (y - ceiling) / (y - top));
+      const point = (v: number) => [x + v * (right - x), y - v * (y - top)].map((n) => n.toFixed(1)).join(" ");
+      return from < to ? `M${point(from)}L${point(to)}` : "";
     })
     .join("");
 }
@@ -38,26 +46,29 @@ const SHORT_CHART = 12;
  */
 export async function weightAssets(source: readonly PublicModel[], scale: ScaleName = "backpacks", oneFabric?: Fabric) {
   const short = source.length <= SHORT_CHART;
+  // The first point gets the largest mark: the lightest version on sale.
+  const last = (m: PublicModel, b: PublicBuild) => Number(!modelSummary(m).current.includes(b));
   const models: WeightChart["models"] = source.map((m) => [
     m.slug,
     `${m.brand} ${m.name}`,
     chartName(m),
     ["structured", "ultralight", "packable"].indexOf(m.buildClass),
     m.builds
-      .toSorted((a, b) => a.weightGrams - b.weightGrams)
+      .toSorted((a, b) => last(m, a) - last(m, b) || a.weightGrams - b.weightGrams)
       .flatMap((b) => {
         const ownName = allVersions(m).length > 1 ? versionName(b) : "";
         const name = oneFabric ? ownName : b.alsoFabrics && fabricNames(b);
         return (oneFabric ? [oneFabric] : buildFabrics(b)).map((fabric): WeightChart["models"][number][4][number] => [
           b.capacityLitres,
           b.weightGrams,
-          fabrics.indexOf(formatFabric(fabric)),
+          (fabrics as readonly string[]).indexOf(formatFabric(fabric)),
           formatPounds(b.imperialWeight),
           ...(name === undefined ? ([] as const) : ([name] as const)),
         ]);
       }),
   ]);
   const bags = records(models);
+  const dimensions = chartScale(bags, scale);
   const files = new Map<string, string>();
   function asset(kind: string, ext: string, text: string) {
     const hash = createHash("sha256").update(text).digest();
@@ -75,7 +86,7 @@ export async function weightAssets(source: readonly PublicModel[], scale: ScaleN
       false,
       async () => {},
       undefined,
-      SCALES[scale],
+      dimensions,
     );
     const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" font-family="Arial,sans-serif" font-size="12" font-weight="bold" color="#182739"><rect width="100%" height="100%" fill="#fafbfa"/><style>text{paint-order:stroke;stroke:#fafbfa;stroke-width:3.5px;stroke-linejoin:round}</style>${shapes.map(serialize).join("")}</svg>`;
     return {
@@ -88,7 +99,7 @@ export async function weightAssets(source: readonly PublicModel[], scale: ScaleN
   }
   const phone = await picture(348, short ? 560 : 1000),
     wide = await picture(1082, short ? 560 : 1120);
-  const data: WeightChart = { models, phone: phone.packed, wide: wide.packed };
+  const data: WeightChart = { models, phone: phone.packed, wide: wide.packed, scale: dimensions };
   return {
     files,
     frame: {

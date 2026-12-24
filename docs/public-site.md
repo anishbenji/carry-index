@@ -80,7 +80,7 @@ Each also has an absolute `og:image` with width, height and alt text, and sets `
 When shipping a content change, run `bun apps/web/build/make-sharing.ts` from the repository root and commit the
 changes under `apps/web/build/sharing/`. The script uses the installed Playwright Chromium offline. It draws missing
 1200 × 630 PNGs, checks that the text fits and removes obsolete cards. Bag cards use the approved three-quarter
-drawing, maker, model, litres and weight in both units. A journal post's card uses the same drawing of the first bag the
+drawing (the front one until a bag has it), maker, model, litres and weight in both units. A journal post's card uses the same drawing of the first bag the
 post links to. Other cards, and posts that link to no bag, use `apps/web/build/bag-site-paper.svg`.
 A picture whose compressed bytes spell an email address by chance is compressed again with the same pixels.
 
@@ -139,7 +139,7 @@ lightest version, with the deciding grams in imperial when tied bags’ pound fi
    it wherever it is cited: it must be a Wayback Machine snapshot of that same page
    (`https://web.archive.org/web/<14-digit timestamp>/<the source's URL>`), or the export stops. The page's address in
    it is unescaped and follows the published URL rule itself (`https://`, a public host, no credentials or port, only
-   its host's listed query parameter; a fragment is dropped), which the schema checks too. Pages show the copy as a
+   its host's listed query parameters, all of them, in order; a fragment is dropped), which the schema checks too. Pages show the copy as a
    second link, `archived copy`, right after the source's own, and never say why it is there. On a card or in the
    comparison table the copy is named "archived copy of" and the source link's name (`aria-label`); in a reference
    list it is named by its own text and the source link's (`aria-labelledby`, ids unique on the page), so the quoted
@@ -182,9 +182,10 @@ lightest version, with the deciding grams in imperial when tied bags’ pound fi
    visitor-preview link carries its token in the host name) and no private or local host (`localhost`, `.local`,
    `.internal`, `.home.arpa` or `.invalid`, as the site's own link check refuses them; all four stop the export), no
    port, no fragment, and no
-   query parameter unless it is
+   query unless it is exactly what is
    allow-listed for its host (`PUBLIC_QUERY_PARAMS`: YouTube's `v`, four sites' WordPress `p` and, for a shop whose one page sells several
-   versions, Shopify's `variant`, which the sources on file use; YouTube's bare and mobile hosts share its entry; hosts compare without regard to case, parameter names
+   versions, Shopify's `variant` or, on `www.peakdesign.com`, `Size` then `Color`: both, once each, in that order, with a
+   listed size and Black or Coyote X-Pac, since the backpack's page opens the 20L on a size alone; YouTube's bare and mobile hosts share its entry; hosts compare without regard to case, parameter names
    in their exact case, so `?V=` is refused). The export
    drops a fragment (and a bare `?`) silently and stops, naming the file and field, on any other query parameter or
    an empty pair such as `?&v=…&` (`publicUrl`): dropping one could send the link to another page. The schema's URL check refuses anything that does not follow
@@ -262,7 +263,7 @@ fabric family notes) is in `src/pages.tsx`.
   such ("About …, converted from the maker's pounds"). A null field renders no row. A shown figure no check covers
   (its weight, price, size, opening or laptop source is null) is marked "unverified" in words wherever it shows: the
   spec grid, the card's price, "At a glance" and the table.
-- A card's build switch (multi-build models) and a bag page's "Back & ¾ views" switch are native radio and checkbox inputs;
+- A card's build switch (multi-build models) and a bag page's "Back & ¾ views" switch ("¾ view" where the ¾ stands alone) are native radio and checkbox inputs;
   CSS (`:has()`) shows the chosen build's price, maker link, dimension labels, spec grid and "At a glance"
   (`data-bp`) and, on bag pages narrower than 900 px, the chosen pair of drawings; from 900 px, where the card has two
   columns, all available drawings show and the views switch is hidden. They need no script; where `:has()` is missing, every build and view
@@ -280,11 +281,18 @@ fabric family notes) is in `src/pages.tsx`.
 - `src/weight/draw.ts` draws the same axes and marks for the still and live views. Shape identifies
   the class and colour identifies the fabric. The largest mark shows the lightest build.
   Builds of one bag at the same volume and weight share a mark, split into equal slices of their fabric colours.
-  Dashed guides run from red at the heavy end to green at the light end. Each has a caption nearest its
-  own line; a guide with no clear place for one is left out.
-  `/backpacks` has twelve: in metric, 15 to 50 g/L in steps of 5, then 60, 70, 80 and 95; in imperial, 4, 5, 6, 7,
-  8, 9, 10, 12, 14, 17, 21 and 28 L/lb, spaced by slope.
-  `/slings` sets `scale` in `TYPE_GROUPS`, which picks its entry in `SCALES`: gridlines every 100 g or 0.25 lb and the
+  Dashed guides run from red at the heavy end to green at the light end. Each caption sits nearest its
+  own line and can turn sideways when the lines are close together. On a continuous scale a guide with no clear
+  place for a caption is left out. A chart with a break keeps the visible parts of that guide without a caption.
+  `build/weight-scale.ts` sets the bounds and guides from the full list. If two neighbouring volumes differ by
+  at least 20 L, the last such gap gets a break. The strip starts 2 L above the smaller volume rounded up and
+  ends 5 L below the larger volume rounded down. It takes the space of 2 L. Grid lines and guides stop at its
+  edges. Both sides keep the same spacing per litre. Filtering keeps the break in place, and the live region
+  announces the omitted interval when the strip is in view.
+  `/backpacks` draws the guides needed to bracket the bags. Metric guides run from 15 to 50 g/L in steps of 5,
+  then 60, 70, 80 and 95, with 110 for bags above 95 g/L. Imperial guides are 4, 5, 6, 7, 8, 9, 10, 12, 14, 17,
+  21 and 28 L/lb, spaced by slope.
+  `/slings` sets `scale` in `TYPE_GROUPS`, which picks its entry in `SCALES` in `build/weight-scale.ts`: gridlines every 100 g or 0.25 lb and the
   `COMPACT_LINES` guides, from the one at or just past the densest bag to the one just past the lightest.
   The page reserves space for the controls before the script arrives. Print scales the whole drawing to fit.
   Equal volumes can shift by up to 0.4 L, short of halfway to the next volume. A name can sit beside
@@ -299,9 +307,10 @@ fabric family notes) is in `src/pages.tsx`.
   the still picture does. Zoom with a pinch, two taps or clicks on empty space, the buttons, + and −, or the wheel with
   Ctrl or Cmd. Pan with two fingers, a mouse drag, the arrow buttons shown while zoomed, or the arrow keys. Reset or 0
   shows the whole chart. A plain wheel and a single finger always scroll the page, zoomed or not
-  (`touch-action: pan-x pan-y`). A pinch counts only fingers that came down on the chart. It stretches the drawing to
-  the new view, kept within the same limits, and redraws it when a finger lifts: a phone stops sending a finger's moves
-  once the mark it started on has gone. The buttons are in the page from the start, hidden until the
+  (`touch-action: pan-x pan-y`). A pinch counts only fingers that came down on the chart. The marks stay connected to their touch targets while
+  the plot stretches and moves inside its frame. A second SVG redraws the axes in the margins and the grid over the
+  moving plot. When a finger lifts or the browser cancels the gesture, the chart redraws at the final view and
+  clears the temporary axes. The buttons are in the page from the start, hidden until the
   script wires them, so their line or lines are held open at any width and text size. They stay at the top of the screen
   for as long as the chart is there, and a dimmed one does nothing.
   The chart itself is not a tab stop, as the buttons do all its keys do. "Zoom to these" fits the compared bags, or what
@@ -491,7 +500,12 @@ depth line is as long as the size it states at that same scale, and is centred o
 width it was measured on (13 Dec 2026). Side pockets count as body; handles, straps, buckles, zip pulls, bungee cords
 and hip belts do not, and a side view's body runs from the back panel's padding to the front panel. A front, side or
 back view with no middle, or a drawing of another width, stops the build, so a new or redrawn view must have it
-measured. Where the drawn body is wider or narrower than its stated size, the line shows the difference. On the bag page
+measured. Where the drawn body is wider or narrower than its stated size, the line shows the difference.
+A bag drawn at an angle has its long edge's angle as the fourth number of its `BODY_BOXES` row, in degrees clockwise from
+level. Its top, bottom and middle are then measured with the drawing turned level about the viewBox's middle, so its scale
+comes from the bag's own height. `tiltedLines` in `src/drawing-scale.ts` places the lines: the width line along the bag, the
+height line square to it past its lower end, both at the drawing's scale. A list and a bag page fit the lines' room with
+the view (`viewWidth`). `e2e/true-length-lines.spec.ts` checks both kinds of line. On the bag page
 the bodies are 160 px high, and the second of a pair moves to a row of its own where the two do
 not fit side by side. `e2e/drawings-scale.spec.ts` checks the rendered result: each card and bag page draws exactly the boxed
 views the build gives that model (from the catalogue export, read by the build's own loader), every boxed view's body

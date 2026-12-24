@@ -1,5 +1,3 @@
-import { add } from "../scripts/verified-asset.ts";
-
 const MOST = 5;
 
 /** Up to five bags held on the chart, each listed in `list` as a button that lets it go. `changed` hears every change. */
@@ -17,8 +15,11 @@ export function comparison(list: HTMLElement, pick: HTMLElement, about: (bag: nu
   const write = () => {
     list.replaceChildren();
     for (const bag of picks) {
-      const button = add(list, "button", `× ${about(bag)}`);
-      button.ariaLabel = `Remove ${about(bag)}`;
+      const button = document.createElement("button");
+      const name = about(bag);
+      button.textContent = `× ${name}`;
+      button.ariaLabel = `Remove ${name}`;
+      list.append(button);
       button.onclick = () => {
         toggle(bag);
         // The pressed button is gone, so focus goes to the next one, or back to the picker after the last.

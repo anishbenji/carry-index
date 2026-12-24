@@ -674,9 +674,8 @@ describe("the public URL rule (35 r9, P1)", () => {
 
   it("holds each listed value form whole, so an alternation in one cannot escape its anchors (35 r18, P3)", () => {
     for (const params of Object.values(PUBLIC_QUERY_PARAMS)) {
-      for (const [name, form] of Object.entries(params)) {
-        expect(PUBLIC_URL_PATTERN.source).toContain(`\\?${name}=(?:${form})`);
-      }
+      const forms = Object.entries(params).map(([name, form]) => `${name}=(?:${form})`);
+      expect(PUBLIC_URL_PATTERN.source).toContain(`\\?${forms.join("&")}`);
     }
     const table = PUBLIC_QUERY_PARAMS as Record<string, Record<string, string>>;
     table["alternation.example"] = { id: "[0-9]{2}|x" };
@@ -699,6 +698,74 @@ describe("the public URL rule (35 r9, P1)", () => {
       "www.ula-equipment.com": { p: "[0-9]{1,12}" },
       "nomadsnation.com": { p: "[0-9]{1,12}" },
       "reworkgear.com": { variant: "[0-9]{1,16}" },
+      "www.peakdesign.com": { Size: "(?:20|30|35|45|50|65|80)L", Color: "Black|Coyote\\+X-Pac%E2%84%A2" },
+    });
+  });
+
+  describe("Peak Design's size and colour links", () => {
+    const shop = "https://www.peakdesign.com/global/products";
+    const coyote = "Coyote+X-Pac%E2%84%A2";
+
+    it.each([
+      `${shop}/travel-backpack?Size=20L&Color=Black`,
+      `${shop}/travel-backpack?Size=30L&Color=Black`,
+      `${shop}/travel-backpack?Size=30L&Color=${coyote}`,
+      `${shop}/travel-backpack?Size=45L&Color=Black`,
+      `${shop}/travel-backpack?Size=45L&Color=${coyote}`,
+      `${shop}/travel-duffel?Size=35L&Color=Black`,
+      `${shop}/travel-duffel?Size=35L&Color=${coyote}`,
+      `${shop}/travel-duffel?Size=50L&Color=Black`,
+      `${shop}/travel-duffel?Size=50L&Color=${coyote}`,
+      `${shop}/travel-duffel?Size=65L&Color=Black`,
+      `${shop}/travel-duffel?Size=80L&Color=Black`,
+    ])("publishes %s as written", (url) => {
+      expect(publicUrl(url)).toBe(url);
+      expect(parse(withBuild({ productUrl: url })).success).toBe(true);
+    });
+
+    const page = `${shop}/travel-backpack`;
+    it.each([
+      ["a size alone, which opens the 20L", `${page}?Size=45L`],
+      ["a colour alone", `${page}?Color=Black`],
+      ["the colour before the size", `${page}?Color=Black&Size=45L`],
+      ["a third parameter", `${page}?Size=45L&Color=Black&ref=x`],
+      ["a parameter before the two", `${page}?ref=x&Size=45L&Color=Black`],
+      ["a repeated size", `${page}?Size=45L&Size=30L`],
+      ["a repeated size before the colour", `${page}?Size=45L&Size=30L&Color=Black`],
+      ["a repeated colour", `${page}?Size=45L&Color=Black&Color=Black`],
+      ["an empty pair at the end", `${page}?Size=45L&Color=Black&`],
+      ["an empty pair between the two", `${page}?Size=45L&&Color=Black`],
+      ["another colour", `${page}?Size=45L&Color=Sage`],
+      ["a listed colour with more after it", `${page}?Size=45L&Color=Blackout`],
+      ["the second colour cut short", `${page}?Size=45L&Color=Coyote+X-Pac`],
+      ["the second colour with its sign unencoded", `${page}?Size=45L&Color=Coyote+X-Pac\u2122`],
+      ["an empty colour", `${page}?Size=45L&Color=`],
+      ["an unlisted size", `${page}?Size=40L&Color=Black`],
+      ["a size without its unit", `${page}?Size=45&Color=Black`],
+      ["the names in another case", `${page}?size=45L&color=Black`],
+      ["the shop's bare host", "https://peakdesign.com/global/products/travel-backpack?Size=45L&Color=Black"],
+      ["the maker's support host", "https://support.peakdesign.com/products/travel-backpack?Size=45L&Color=Black"],
+      ["another maker's host", "https://maker.example.com/products/pack?Size=45L&Color=Black"],
+      ["a host that starts like the shop's", "https://www.peakdesign.com.example.com/p?Size=45L&Color=Black"],
+      ["a host that ends like the shop's", "https://www-peakdesign.example.com/p?Size=45L&Color=Black"],
+    ])("refuses %s", (_name, url) => {
+      expect(() => publicUrl(url)).toThrow(/^a published URL may keep only its host's listed query parameter$/);
+      expect(parse(withBuild({ productUrl: url })).success).toBe(false);
+    });
+
+    it("refuses credentials and a port, and publishes a link only without its fragment", () => {
+      const query = "Size=45L&Color=Black";
+      const [host, path] = ["www.peakdesign.com", "/global/products/travel-backpack"];
+      for (const user of ["user:secret", "user"]) {
+        const url = `https://${user}@${host}${path}?${query}`;
+        expect(() => publicUrl(url), url).toThrow(/^a published URL may not carry credentials$/);
+        expect(PUBLIC_URL_PATTERN.test(url), url).toBe(false);
+      }
+      const port = `https://${host}:8443${path}?${query}`;
+      expect(() => publicUrl(port)).toThrow(/^a published URL may keep only its host's listed query parameter$/);
+      expect(PUBLIC_URL_PATTERN.test(port)).toBe(false);
+      expect(PUBLIC_URL_PATTERN.test(`${page}?${query}#reviews`)).toBe(false);
+      expect(publicUrl(`${page}?${query}#reviews`)).toBe(`${page}?${query}`);
     });
   });
 

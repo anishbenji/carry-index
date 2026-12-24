@@ -7,6 +7,7 @@ import { publicCatalogueSchema } from "@cj/schema";
 import { describe, expect, it } from "vitest";
 import { parse as parseYaml } from "yaml";
 import { RepoInputError } from "../../deploy/src/repo-read.ts";
+import { PUBLIC_URL_PATTERN } from "../../schema/src/public-url.ts";
 import { byCodeUnit } from "../src/catalogue.ts";
 import type { PublicInput, Withheld } from "../src/public.ts";
 import {
@@ -2282,6 +2283,12 @@ const approved: Record<string, { versions: string[]; comparison?: string }> = {
   "scarters/scarters-terminal-backpack-t2": { versions: ["scarters-terminal-backpack-t2-nylon"] },
   "scarters/scarters-terminal-backpack-v1": { versions: ["scarters-terminal-backpack-v1-nylon-1680d"] },
   "bellroy/carryology-essentials-sling": { versions: ["carryology-essentials-sling-baida-nylon"] },
+  "cotopaxi/cotopaxi-allpa-28l-travel-pack": {
+    versions: ["allpa-28l-travel-pack-840d", "allpa-28l-travel-pack-del-dia"],
+  },
+  "cotopaxi/cotopaxi-allpa-35l-travel-pack": {
+    versions: ["allpa-35l-travel-pack-840d", "allpa-35l-travel-pack-del-dia"],
+  },
   "ctactical/ctactical-ct15-lite": {
     versions: [
       "ct15-lite-cordura-nylon-1000d",
@@ -2391,6 +2398,35 @@ const approved: Record<string, { versions: string[]; comparison?: string }> = {
   "fyro/fyro-levo-36l": { versions: ["fyro-levo-36l-carbonlite-330d-kodra"] },
   "fyro/fyro-citta-sling-1l": { versions: ["fyro-citta-sling-1l-carbonlite-330d"] },
   "fyro/fyro-citta-sling-3l": { versions: ["fyro-citta-sling-3l-carbonlite-330d"] },
+  "goruck/goruck-bullet-ruck-classic-15l": { versions: ["bullet-ruck-classic-15l", "bullet-ruck-x-pac-15l"] },
+  "goruck/goruck-bullet-ruck-double-compartment-18l": {
+    versions: ["bullet-ruck-double-compartment-18l", "bullet-ruck-double-compartment-18l-waxed-canvas"],
+  },
+  "goruck/goruck-bullet-ruck-laptop-16l": {
+    versions: ["bullet-ruck-laptop-16l", "bullet-ruck-laptop-16l-ripstop-robic"],
+  },
+  "goruck/goruck-gr0-x-pac-16l": { versions: ["gr0-x-pac-16l"] },
+  "goruck/goruck-gr1-21l": { versions: ["gr1-21l"] },
+  "goruck/goruck-gr1-26l": { versions: ["gr1-26l"] },
+  "goruck/goruck-gr2-26l": { versions: ["gr2-26l", "gr2-26l-waxed-canvas"] },
+  "goruck/goruck-gr2-34l": { versions: ["gr2-34l", "gr2-34l-waxed-canvas"] },
+  "goruck/goruck-gr2-40l": { versions: ["gr2-40l"] },
+  "goruck/goruck-gym-bag-38l": { versions: ["gym-bag-38l"] },
+  "peak-design/peak-design-travel-backpack-20l": { versions: ["travel-backpack-20l-versa-shell-330d"] },
+  "peak-design/peak-design-travel-backpack-30l": {
+    versions: ["travel-backpack-30l-versa-shell-400d", "travel-backpack-30l-x-pac-vx21"],
+  },
+  "peak-design/peak-design-travel-backpack-45l": {
+    versions: ["travel-backpack-45l-versa-shell-400d", "travel-backpack-45l-x-pac-vx21"],
+  },
+  "peak-design/peak-design-travel-duffel-35l": {
+    versions: ["travel-duffel-35l-versa-shell-600d", "travel-duffel-35l-x-pac-vx21"],
+  },
+  "peak-design/peak-design-travel-duffel-50l": {
+    versions: ["travel-duffel-50l-versa-shell-600d", "travel-duffel-50l-x-pac-vx21"],
+  },
+  "peak-design/peak-design-travel-duffel-65l": { versions: ["travel-duffel-65l-versa-shell-600d"] },
+  "peak-design/peak-design-travel-duffel-80l": { versions: ["travel-duffel-80l-versa-shell-600d"] },
   "pioneer-carry/pioneer-carry-panda-pack": { versions: ["pioneer-carry-panda-pack-mandarin-840"] },
   "boundary-supply/boundary-supply-errant-pro-x-pac-30l": {
     versions: ["boundary-supply-errant-pro-x-pac-30l-x-pac-vx07-ripstop"],
@@ -2598,6 +2634,21 @@ describe("every published URL follows the public URL rule (35 r9, P1)", () => {
     expect(errorOf(() => publicExportFrom(input({ brands })))).toBe(
       `data/brands.yaml: (a key of 13 characters).site: ${DROP}`,
     );
+  });
+
+  it("exports a product page that names its size and colour byte for byte, and stops on the size alone", () => {
+    const at = (url: string) =>
+      publicExportFrom(
+        input({}, [
+          MODEL.replace("    url: https://maker.example/products/pack-30l-light\n", `    url: ${url}\n`),
+          SECOND,
+        ]),
+      );
+    const size = "https://www.peakdesign.com/global/products/travel-backpack?Size=45L";
+    const both = `${size}&Color=Coyote+X-Pac%E2%84%A2`;
+    const builds = at(both).models.flatMap((model) => model.builds);
+    expect(builds.find((build) => build.slug === "example-pack-30l-light")?.productUrl).toBe(both);
+    expect(errorOf(() => at(size))).toBe(`data/bags/x/model-0.yaml: build example-pack-30l-light: link.url: ${DROP}`);
   });
 
   it("stops the export on a Shopify visitor-preview host, whose name holds the preview token (35 r15, P1)", () => {
@@ -3089,6 +3140,12 @@ describe("publicExportFrom: an archived copy of a source (F-8)", () => {
     expect(fileRule.test(`${COPY}#reviews`)).toBe(true);
     expect(fileRule.test(`${COPY}#a b`)).toBe(false);
     expect(new RegExp(outputRule).test(`${COPY}#reviews`)).toBe(false);
+  });
+
+  it("keeps the JSON schema's photo address to the public URL rule", () => {
+    const file = new URL("../../../schema/carry-journal.schema.json", import.meta.url);
+    const json = JSON.parse(readFileSync(file, "utf8")) as { $defs: { photoUrl: { pattern: string } } };
+    expect(json.$defs.photoUrl.pattern).toBe(PUBLIC_URL_PATTERN.source);
   });
 
   it("stops the export on a copy whose page has a dot segment, even when the source's own address has it too", () => {
