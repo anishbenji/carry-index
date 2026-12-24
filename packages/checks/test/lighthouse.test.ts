@@ -47,6 +47,7 @@ import {
   pagesToMeasure,
   pageUnchangedFromBase,
   parseLighthouseArgs,
+  policyDiagnosticLines,
   printable,
   readRun,
   receivedBodyFailure,
@@ -278,14 +279,17 @@ const DIAGNOSTICS = {
   contentEncoding: "br",
 };
 
-function withNavigationDiagnostics(report: unknown, diagnostics: unknown): unknown {
+const withNavigationDiagnostics = (report: unknown, navigationDiagnostics: unknown): unknown =>
+  withResponseDetails(report, { navigationDiagnostics });
+
+function withResponseDetails(report: unknown, fields: object): unknown {
   const result = report as { audits: Record<string, { details: object }> };
   const audit = result.audits[RESPONSE_BODIES_AUDIT] as { details: object };
   return {
     ...result,
     audits: {
       ...result.audits,
-      [RESPONSE_BODIES_AUDIT]: { ...audit, details: { ...audit.details, navigationDiagnostics: diagnostics } },
+      [RESPONSE_BODIES_AUDIT]: { ...audit, details: { ...audit.details, ...fields } },
     },
   };
 }
@@ -797,6 +801,8 @@ describe("runsByPage", () => {
   it("still refuses a copied report with different diagnostic fields", () => {
     const copy = { name: "lhr-z.json", lhr: withNavigationDiagnostics(second.lhr, DIAGNOSTICS) };
     expect(() => runsByPage([first, second, copy])).toThrow("lhr-z.json is a copy of lhr-2000.json");
+    const located = { name: "lhr-z.json", lhr: withResponseDetails(second.lhr, { fileEdges: [] }) };
+    expect(() => runsByPage([first, second, located])).toThrow("lhr-z.json is a copy of lhr-2000.json");
   });
 });
 
@@ -2604,6 +2610,55 @@ describe("liveBuildProblems on what the runs loaded", () => {
   });
 });
 
+describe("policyDiagnosticLines", () => {
+  const dir = mkdtempSync(join(tmpdir(), "carry-lighthouse-policies-"));
+  afterAll(() => rmSync(dir, { recursive: true, force: true }));
+  const policyHash = (value: string): string => createHash("sha256").update(value).digest("hex").slice(0, 12);
+  const [built, old] = ["default-src 'none'", "default-src 'self'"];
+  const measured = page("fabric note");
+  const url = `${ORIGIN}${measured.path}`;
+  const icon = `${ORIGIN}/favicon.svg`;
+  writeFileSync(join(dir, "_headers"), `/*\n  Content-Security-Policy: ${built}\n`);
+  mkdirSync(join(dir, "fabrics"));
+  writeFileSync(join(dir, pageFile(measured.path)), "page");
+  writeFileSync(join(dir, "favicon.svg"), "icon");
+  function load(policies: { page?: string; icon?: string }, fileEdges?: unknown) {
+    const headers = (policy = built) => ({ "content-security-policy": [policy] });
+    const report = lhr(measured.path, {
+      bodies: [
+        { url, sha256: EMPTY_SHA256, headers: headers(policies.page) },
+        { url: icon, sha256: EMPTY_SHA256, headers: headers(policies.icon) },
+      ],
+      documents: [{ url, headers: headers(policies.page) }],
+    });
+    return readRun(withResponseDetails(report, { navigationDiagnostics: DIAGNOSTICS, fileEdges }));
+  }
+
+  it("names the page, load, address, both policies and the Cloudflare answer of each wrong policy, once", () => {
+    const runs = [
+      load({}),
+      load({ icon: old }, [{ url: icon, cacheStatus: "HIT", edgeLocation: "BOM" }]),
+      load({ page: old }),
+    ];
+    expect(policyDiagnosticLines(measured, runs, dir)).toEqual([
+      `lighthouse: wrong policy ${measured.name} (${measured.path}) run 2 ${icon} received=${policyHash(old)} built=${policyHash(built)} edgeLocation=BOM cacheStatus=HIT`,
+      `lighthouse: wrong policy ${measured.name} (${measured.path}) run 3 ${url} received=${policyHash(old)} built=${policyHash(built)} edgeLocation=MAA cacheStatus=HIT`,
+    ]);
+  });
+
+  it("prints unavailable for an answer that was not recorded or is malformed, never its text", () => {
+    for (const fileEdges of [
+      undefined,
+      "fixture-marker",
+      [{ url: icon, cacheStatus: "fixture-marker", edgeLocation: "fixture-marker" }],
+    ]) {
+      const lines = policyDiagnosticLines(measured, [load({ icon: old }, fileEdges)], dir);
+      expect(lines).toHaveLength(1);
+      expect(lines[0]).toContain("edgeLocation=unavailable cacheStatus=unavailable");
+    }
+  });
+});
+
 describe("receivedBodyProblems", () => {
   const folders: string[] = [];
   afterAll(() => {
@@ -3634,6 +3689,19 @@ describe("the response bodies gatherer", () => {
     ]) {
       expect((await navigationAudit(gathered, wrong)).details.navigationDiagnostics).toBeUndefined();
     }
+  });
+
+  it("keeps the cache status and location of the page's own files, and of no document, frame or worker", async () => {
+    const { emit, artifact } = await gathering();
+    document(emit);
+    document(emit, { frameId: "iframe", headers: { "CF-Ray": "0123456789abcdef-JFK" } });
+    document(emit, { session: WORKER, type: "Image", headers: { "CF-Ray": "0123456789abcdef-SIN" } });
+    document(emit, { requestId: "icon", url: `${ORIGIN}/favicon.svg`, type: "Other" });
+    const report = await navigationAudit(await artifact(), topDocument);
+    expect(report.details).toMatchObject({
+      fileEdges: [{ url: `${ORIGIN}/favicon.svg`, cacheStatus: "HIT", edgeLocation: "MAA" }],
+    });
+    expect(JSON.stringify(report)).not.toMatch(/0123456789abcdef|JFK|SIN/);
   });
 
   it("does not pair a response with a request start from another URL", async () => {

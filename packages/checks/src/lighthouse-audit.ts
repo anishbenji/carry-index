@@ -34,7 +34,7 @@ export const RECORDED_HEADERS = [
   "cache-control",
 ] as const;
 
-/** The measured main document's diagnostic headers. Only normalized values go into the report. */
+/** The diagnostic headers of the measured page and its files. Only normalized values go into the report. */
 export const DIAGNOSTIC_HEADERS = ["cf-cache-status", "cf-ray", "content-encoding"] as const;
 
 export interface NavigationDiagnostics {
@@ -47,6 +47,11 @@ export interface NavigationDiagnostics {
   cacheStatus: string | null;
   edgeLocation: string | null;
   contentEncoding: string | null;
+}
+
+/** Where one of the page's own files was answered from: its cache status and Cloudflare location, null when unknown. */
+export interface FileEdge extends Pick<NavigationDiagnostics, "cacheStatus" | "edgeLocation"> {
+  url: string;
 }
 
 /** Accept the canonical UTC format emitted by the deploy CLI and by the gatherer. */
@@ -93,6 +98,17 @@ export function readNavigationDiagnostics(value: unknown): NavigationDiagnostics
       typeof fields.edgeLocation === "string" && /^[A-Z]{3}$/.test(fields.edgeLocation) ? fields.edgeLocation : null,
     contentEncoding: knownValue(fields.contentEncoding, ["br", "gzip", "deflate", "zstd", "compress", "identity"]),
   };
+}
+
+/** Like the navigation's diagnostics, optional and unable to fail a report: an entry without a URL is left out. */
+export function readFileEdges(value: unknown): FileEdge[] {
+  return (Array.isArray(value) ? value : []).flatMap((item: unknown) => {
+    const url = (item as { url?: unknown } | null)?.url;
+    const known = readNavigationDiagnostics(item);
+    return typeof url === "string" && known !== undefined
+      ? [{ url, cacheStatus: known.cacheStatus, edgeLocation: known.edgeLocation }]
+      : [];
+  });
 }
 
 /**

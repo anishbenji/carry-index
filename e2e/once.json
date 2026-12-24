@@ -2051,6 +2051,48 @@
     "proof": "Expected: ignore US timezone default imperial or overwrite saved metric -> fails desktop-light."
   },
   {
+    "file": "section-policy.spec.ts",
+    "title": "every kind of page runs with its styles and scripts and no policy violation",
+    "tag": "desktop",
+    "reason": "No layout read: loads one page per inlined stylesheet and script and reads policy reports; no width changes what is inlined.",
+    "proof": "Expected: drop one hash from either policy -> fails desktop-light and desktop-dark."
+  },
+  {
+    "file": "section-policy.spec.ts",
+    "title": "each kind of file that is not a page is served with the fixed policy that allows nothing",
+    "tag": "once",
+    "reason": "Reads response headers only; no viewport/theme rule.",
+    "proof": "Expected: remove an extension's rule from public/_headers -> fails desktop-light."
+  },
+  {
+    "file": "section-policy.spec.ts",
+    "title": "a changed stylesheet on a bag page is blocked",
+    "tag": "once",
+    "reason": "Reads whether the browser refused the inline sheet; no viewport/theme rule.",
+    "proof": "Expected: serve the page without its policy, or with that sheet's hash -> fails desktop-light."
+  },
+  {
+    "file": "section-policy.spec.ts",
+    "title": "a changed stylesheet on another page is blocked",
+    "tag": "once",
+    "reason": "Reads whether the browser refused the inline sheet; no viewport/theme rule.",
+    "proof": "Expected: serve the page without its policy, or with that sheet's hash -> fails desktop-light."
+  },
+  {
+    "file": "section-policy.spec.ts",
+    "title": "a bag page's stylesheet on another page is blocked",
+    "tag": "once",
+    "reason": "Reads whether the browser refused the inline sheet; no viewport/theme rule.",
+    "proof": "Expected: serve the page without its policy, or with that sheet's hash -> fails desktop-light."
+  },
+  {
+    "file": "section-policy.spec.ts",
+    "title": "a list's stylesheet on a bag page is blocked",
+    "tag": "once",
+    "reason": "Reads whether the browser refused the inline sheet; no viewport/theme rule.",
+    "proof": "Expected: serve the page without its policy, or with that sheet's hash -> fails desktop-light."
+  },
+  {
     "file": "site.spec.ts",
     "title": "the listing and every bag page load with only their boot and control scripts, one h1, headings in order and no console problem",
     "tag": "once",
@@ -2651,6 +2693,55 @@
     "tag": "phone-light",
     "reason": "Sets 390 x 844 itself, the width the fault was reported at; dark changes colour only.",
     "proof": "Redraw the panel without holding the pressed control while the later cards load, or hold it when it is off screen -> fails phone-light."
+  },
+  {
+    "file": "weight-chart.spec.ts",
+    "title": "the chart on /backpacks loads its own data file and no other, only as it comes near",
+    "tag": "once",
+    "reason": "Which data files load, and when, was the same in all four setups; width and theme change only how the chart is drawn.",
+    "proof": "Run 24 Dec 2026: loading the chart at once, fetching another chart's file with the data, and fetching one on a units or theme change each failed desktop-light on this page; untagged, the first two failed all four setups."
+  },
+  {
+    "file": "weight-chart.spec.ts",
+    "title": "the chart on /slings loads its own data file and no other, only as it comes near",
+    "tag": "once",
+    "reason": "Which data files load, and when, was the same in all four setups; width and theme change only how the chart is drawn.",
+    "proof": "Run 24 Dec 2026: loading the chart at once, fetching another chart's file with the data, and fetching one on a units or theme change each failed desktop-light on this page; untagged, the first two failed all four setups."
+  },
+  {
+    "file": "weight-chart.spec.ts",
+    "title": "the chart on /backpacks/uhmwpe loads its own data file and no other, only as it comes near",
+    "tag": "once",
+    "reason": "Which data files load, and when, was the same in all four setups; width and theme change only how the chart is drawn.",
+    "proof": "Run 24 Dec 2026: loading the chart at once, fetching another chart's file with the data, and fetching one on a units or theme change each failed desktop-light on this page; untagged, the first two failed all four setups."
+  },
+  {
+    "file": "weight-chart.spec.ts",
+    "title": "the chart on /backpacks/nylon loads its own data file and no other, only as it comes near",
+    "tag": "once",
+    "reason": "Which data files load, and when, was the same in all four setups; width and theme change only how the chart is drawn.",
+    "proof": "Run 24 Dec 2026: loading the chart at once, fetching another chart's file with the data, and fetching one on a units or theme change each failed desktop-light on this page; untagged, the first two failed all four setups."
+  },
+  {
+    "file": "weight-chart.spec.ts",
+    "title": "the chart on /backpacks/x-pac loads its own data file and no other, only as it comes near",
+    "tag": "once",
+    "reason": "Which data files load, and when, was the same in all four setups; width and theme change only how the chart is drawn.",
+    "proof": "Run 24 Dec 2026: loading the chart at once, fetching another chart's file with the data, and fetching one on a units or theme change each failed desktop-light on this page; untagged, the first two failed all four setups."
+  },
+  {
+    "file": "weight-chart.spec.ts",
+    "title": "the chart on /backpacks/canvas loads its own data file and no other, only as it comes near",
+    "tag": "once",
+    "reason": "Which data files load, and when, was the same in all four setups; width and theme change only how the chart is drawn.",
+    "proof": "Run 24 Dec 2026: loading the chart at once, fetching another chart's file with the data, and fetching one on a units or theme change each failed desktop-light on this page; untagged, the first two failed all four setups."
+  },
+  {
+    "file": "weight-chart.spec.ts",
+    "title": "the chart on /backpacks/ecopak loads its own data file and no other, only as it comes near",
+    "tag": "once",
+    "reason": "Which data files load, and when, was the same in all four setups; width and theme change only how the chart is drawn.",
+    "proof": "Run 24 Dec 2026: loading the chart at once, fetching another chart's file with the data, and fetching one on a units or theme change each failed desktop-light on this page; untagged, the first two failed all four setups."
   },
   {
     "file": "weight-zoom.spec.ts",

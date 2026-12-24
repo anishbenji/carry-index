@@ -2,9 +2,11 @@ import type { WeightChart } from "@cj/schema";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
 import { chartScale } from "../build/weight-scale.ts";
+import type { Plot } from "../src/scripts/weight-chart.ts";
 import { records } from "../src/weight/draw.ts";
 
 let svg: SVGSVGElement;
+let fetched: string[];
 
 beforeEach(async () => {
   // Keep a continuous scale with two marks only a few pixels apart.
@@ -24,7 +26,11 @@ beforeEach(async () => {
     ],
   ];
   const data: WeightChart = { models, phone: [], wide: [], scale: chartScale(records(models)) };
-  vi.stubGlobal("fetch", async () => new Response(JSON.stringify(data)));
+  fetched = [];
+  vi.stubGlobal("fetch", async (input: RequestInfo | URL) => {
+    fetched.push(input instanceof Request ? input.url : String(input));
+    return new Response(JSON.stringify(data));
+  });
   vi.stubGlobal("Option", function option(text: string, value: string) {
     return Object.assign(document.createElement("option"), { text, value });
   });
@@ -60,6 +66,20 @@ const tap = (finger: number, clicked = finger) => {
 /** A click with no pointer, as from voice control or a screen reader. */
 const activate = (i: number) => mark(i).dispatchEvent(new MouseEvent("click", { bubbles: true }));
 const picked = () => document.querySelector("select")?.value;
+
+it("fetches the data file its frame names and nothing else, whatever the reader does", async () => {
+  expect(fetched).toEqual(["/chart.json"]);
+  const { dataset } = document.documentElement;
+  dataset.units = "imperial";
+  dataset.theme = "dark";
+  (document.querySelector("#vplot") as Plot).refresh?.();
+  tap(0);
+  await vi.waitFor(() => expect(document.querySelector("output")?.textContent).toContain("lb"));
+  await vi.waitFor(() => expect(svg.ariaBusy).toBe("false"));
+  delete dataset.units;
+  delete dataset.theme;
+  expect(fetched).toEqual(["/chart.json"]);
+});
 
 it("picks the bag under the finger when the browser moves the tap's click onto a close neighbour", () => {
   expect(spot(1).clientX - spot(0).clientX).toBeLessThan(11);

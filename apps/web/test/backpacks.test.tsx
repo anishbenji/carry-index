@@ -79,6 +79,15 @@ describe("backpack listing", () => {
     dispose();
   });
 
+  it("explains the shared height scale when a backpack has no side drawing", () => {
+    const drawings = { mixed: { front, side }, other: { front, back: front, iso: front } };
+    const dispose = render(() => <BackpacksPage models={models} drawings={drawings} />, document.body);
+    expect(document.querySelector("#packsH + p")?.textContent).toBe(
+      "The front drawings share one height scale across all cards. Each card lists height, width and depth.",
+    );
+    dispose();
+  });
+
   it.each([true, false])("explains the scale for pouches with a side on the second card (%s)", (withSide) => {
     const pouches = models.map((model) => ({ ...model, category: "pouch" as const }));
     const group = combinedListings(pouches).find((group) => group.path === "/pouches");

@@ -450,7 +450,21 @@ for (const route of [LISTING, "/backpacks", "/backpacks/uhmwpe", "/slings"]) {
             Math.hypot(Math.max(r.left - x, x - r.right, 0), Math.max(r.top - y, y - r.bottom, 0));
           const overlap = (a: DOMRect, b: DOMRect) =>
             a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
-          const box = (el: SVGGraphicsElement) => DOMRect.fromRect(el.getBBox());
+          // getBBox leaves out the element's own transform, and the omitted stretch's label is turned on its side.
+          const box = (el: SVGGraphicsElement) => {
+            const { left, right, top, bottom } = DOMRect.fromRect(el.getBBox());
+            let turn = new DOMMatrix();
+            for (const { matrix } of el.transform.baseVal) turn = turn.multiply(DOMMatrix.fromMatrix(matrix));
+            const corners = [
+              [left, top],
+              [right, top],
+              [left, bottom],
+              [right, bottom],
+            ].map(([x, y]) => new DOMPoint(x, y).matrixTransform(turn));
+            const [xs, ys] = [corners.map((c) => c.x), corners.map((c) => c.y)];
+            const [x, y] = [Math.min(...xs), Math.min(...ys)];
+            return new DOMRect(x, y, Math.max(...xs) - x, Math.max(...ys) - y);
+          };
           for (const g of groups) {
             const lines = [...g.querySelectorAll("text")];
             const slug = g.dataset.m;
