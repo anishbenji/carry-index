@@ -139,7 +139,7 @@ lightest version, with the deciding grams in imperial when tied bags’ pound fi
    it wherever it is cited: it must be a Wayback Machine snapshot of that same page
    (`https://web.archive.org/web/<14-digit timestamp>/<the source's URL>`), or the export stops. The page's address in
    it is unescaped and follows the published URL rule itself (`https://`, a public host, no credentials or port, only
-   its host's listed query parameter; a fragment is dropped), which the schema checks too. Pages show the copy as a
+   its host's listed query parameters, all of them, in order; a fragment is dropped), which the schema checks too. Pages show the copy as a
    second link, `archived copy`, right after the source's own, and never say why it is there. On a card or in the
    comparison table the copy is named "archived copy of" and the source link's name (`aria-label`); in a reference
    list it is named by its own text and the source link's (`aria-labelledby`, ids unique on the page), so the quoted
@@ -182,9 +182,10 @@ lightest version, with the deciding grams in imperial when tied bags’ pound fi
    visitor-preview link carries its token in the host name) and no private or local host (`localhost`, `.local`,
    `.internal`, `.home.arpa` or `.invalid`, as the site's own link check refuses them; all four stop the export), no
    port, no fragment, and no
-   query parameter unless it is
+   query unless it is exactly what is
    allow-listed for its host (`PUBLIC_QUERY_PARAMS`: YouTube's `v`, four sites' WordPress `p` and, for a shop whose one page sells several
-   versions, Shopify's `variant` or Peak Design's `Size`, which the sources on file use; YouTube's bare and mobile hosts share its entry; hosts compare without regard to case, parameter names
+   versions, Shopify's `variant` or, on `www.peakdesign.com`, `Size` then `Color`: both, once each, in that order, with a
+   listed size and Black or Coyote X-Pac, since the backpack's page opens the 20L on a size alone; YouTube's bare and mobile hosts share its entry; hosts compare without regard to case, parameter names
    in their exact case, so `?V=` is refused). The export
    drops a fragment (and a bare `?`) silently and stops, naming the file and field, on any other query parameter or
    an empty pair such as `?&v=…&` (`publicUrl`): dropping one could send the link to another page. The schema's URL check refuses anything that does not follow
@@ -281,11 +282,17 @@ fabric family notes) is in `src/pages.tsx`.
   the class and colour identifies the fabric. The largest mark shows the lightest build.
   Builds of one bag at the same volume and weight share a mark, split into equal slices of their fabric colours.
   Dashed guides run from red at the heavy end to green at the light end. Each caption sits nearest its
-  own line and can turn sideways when the lines are close together. A guide with no clear place for a caption is left out.
+  own line and can turn sideways when the lines are close together. On a continuous scale a guide with no clear
+  place for a caption is left out. A chart with a break keeps the visible parts of that guide without a caption.
+  `build/weight-scale.ts` sets the bounds and guides from the full list. If two neighbouring volumes differ by
+  at least 20 L, the last such gap gets a break. The strip starts 2 L above the smaller volume rounded up and
+  ends 5 L below the larger volume rounded down. It takes the space of 2 L. Grid lines and guides stop at its
+  edges. Both sides keep the same spacing per litre. Filtering keeps the break in place, and the live region
+  announces the omitted interval when the strip is in view.
   `/backpacks` draws the guides needed to bracket the bags. Metric guides run from 15 to 50 g/L in steps of 5,
   then 60, 70, 80 and 95, with 110 for bags above 95 g/L. Imperial guides are 4, 5, 6, 7, 8, 9, 10, 12, 14, 17,
   21 and 28 L/lb, spaced by slope.
-  `/slings` sets `scale` in `TYPE_GROUPS`, which picks its entry in `SCALES`: gridlines every 100 g or 0.25 lb and the
+  `/slings` sets `scale` in `TYPE_GROUPS`, which picks its entry in `SCALES` in `build/weight-scale.ts`: gridlines every 100 g or 0.25 lb and the
   `COMPACT_LINES` guides, from the one at or just past the densest bag to the one just past the lightest.
   The page reserves space for the controls before the script arrives. Print scales the whole drawing to fit.
   Equal volumes can shift by up to 0.4 L, short of halfway to the next volume. A name can sit beside

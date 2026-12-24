@@ -7,6 +7,7 @@ import { publicCatalogueSchema } from "@cj/schema";
 import { describe, expect, it } from "vitest";
 import { parse as parseYaml } from "yaml";
 import { RepoInputError } from "../../deploy/src/repo-read.ts";
+import { PUBLIC_URL_PATTERN } from "../../schema/src/public-url.ts";
 import { byCodeUnit } from "../src/catalogue.ts";
 import type { PublicInput, Withheld } from "../src/public.ts";
 import {
@@ -2634,6 +2635,21 @@ describe("every published URL follows the public URL rule (35 r9, P1)", () => {
     );
   });
 
+  it("exports a product page that names its size and colour byte for byte, and stops on the size alone", () => {
+    const at = (url: string) =>
+      publicExportFrom(
+        input({}, [
+          MODEL.replace("    url: https://maker.example/products/pack-30l-light\n", `    url: ${url}\n`),
+          SECOND,
+        ]),
+      );
+    const size = "https://www.peakdesign.com/global/products/travel-backpack?Size=45L";
+    const both = `${size}&Color=Coyote+X-Pac%E2%84%A2`;
+    const builds = at(both).models.flatMap((model) => model.builds);
+    expect(builds.find((build) => build.slug === "example-pack-30l-light")?.productUrl).toBe(both);
+    expect(errorOf(() => at(size))).toBe(`data/bags/x/model-0.yaml: build example-pack-30l-light: link.url: ${DROP}`);
+  });
+
   it("stops the export on a Shopify visitor-preview host, whose name holds the preview token (35 r15, P1)", () => {
     for (const url of [
       "https://shopifypreview.com/x",
@@ -3123,6 +3139,12 @@ describe("publicExportFrom: an archived copy of a source (F-8)", () => {
     expect(fileRule.test(`${COPY}#reviews`)).toBe(true);
     expect(fileRule.test(`${COPY}#a b`)).toBe(false);
     expect(new RegExp(outputRule).test(`${COPY}#reviews`)).toBe(false);
+  });
+
+  it("keeps the JSON schema's photo address to the public URL rule", () => {
+    const file = new URL("../../../schema/carry-journal.schema.json", import.meta.url);
+    const json = JSON.parse(readFileSync(file, "utf8")) as { $defs: { photoUrl: { pattern: string } } };
+    expect(json.$defs.photoUrl.pattern).toBe(PUBLIC_URL_PATTERN.source);
   });
 
   it("stops the export on a copy whose page has a dot segment, even when the source's own address has it too", () => {

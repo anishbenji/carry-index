@@ -136,7 +136,9 @@ test("a discontinued model keeps its comparison row with no sortable price", asy
   const rows = page.locator("#table tbody tr[data-model]");
   await expect(rows).toHaveCount(2);
   const price = page.locator(`#table tr[data-model="${old.slug}"] .price-cell`);
-  await expect(price).toHaveText("Discontinued");
+  const label = page.locator(`#table tr[data-model="${old.slug}"] th > .version-count`);
+  await expect(price).toHaveText("–");
+  await expect(label).toHaveText("Discontinued");
   expect(await price.getAttribute("data-sort-value")).toBeFalsy();
   const sort = page.locator('#table th[data-sort-key="price"] button');
   for (const direction of ["ascending", "descending"]) {
@@ -147,5 +149,6 @@ test("a discontinued model keeps its comparison row with no sortable price", asy
   await page.locator("[data-facets-open]").click();
   await page.getByRole("button", { name: /^Structured \(/ }).click();
   await expect(page.locator("#table tbody tr[data-model]:not([hidden])")).toHaveCount(1);
-  await expect(price).toHaveText("Discontinued");
+  await expect(price).toHaveText("–");
+  await expect(label).toHaveText("Discontinued");
 });

@@ -30,7 +30,7 @@ export function comparisonRow(summary: BagSummary): ComparisonRow {
       (build.imperialWeight.converted ? IMPERIAL_CONVERTED : 0) |
       (build.weightSource === null ? WEIGHT_UNVERIFIED : 0),
   ];
-  const priced = summary.versions.flatMap(({ listPrice, priceSource }) =>
+  const priced = summary.current.flatMap(({ listPrice, priceSource }) =>
     listPrice
       ? [{ dollars: dollarAmount(listPrice), unverified: priceSource === null, converted: Boolean(listPrice.rate) }]
       : [],
@@ -42,7 +42,7 @@ export function comparisonRow(summary: BagSummary): ComparisonRow {
     return [end, same.some((price) => price.unverified), same.some((price) => price.converted)] as const;
   });
   return [
-    [weight(summary.versions[0]), ...summary.versions.slice(1).map(weight)],
+    [weight(summary.current[0]), ...summary.current.slice(1).map(weight)],
     [summary.gramsPerLitre[0].value, summary.gramsPerLitre[1].value],
     prices,
   ];
