@@ -1,0 +1,149 @@
+model:
+  id: peak-design-travel-weekender-25l
+  brand: peak-design
+  label: Travel Weekender 25L
+  family: Travel Weekender
+  category: weekender
+  carry_modes: [hand, shoulder]
+  use: [travel]
+  build_class: structured
+  drawings:
+  - file: drawings/peak-design-travel-weekender-25l/sketch/peak-design-travel-weekender-25l-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/peak-design-travel-weekender-25l/sketch/peak-design-travel-weekender-25l-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/peak-design-travel-weekender-25l/sketch/peak-design-travel-weekender-25l-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/peak-design-travel-weekender-25l/sketch/peak-design-travel-weekender-25l-sketch-side.svg
+    kind: drawing
+    view: side
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/peak-design-travel-weekender-25l/sketch/peak-design-travel-weekender-25l-sketch-open.svg
+    kind: drawing
+    view: open
+    label: Main compartment
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews: []
+  pitch:
+    text: An overnight holdall that stands upright when packed and folds flat when empty.
+    basis: ours
+    decided: '2026-12-23'
+    source: peak-design-travel-weekender-25l
+variants:
+- id: travel-weekender-25l-versa-shell-330d
+  name: Travel Weekender 25L
+  short_name: Versa Shell 330D
+  page: peak-design-travel-weekender-25l
+  link:
+    url: https://www.peakdesign.com/global/products/travel-weekender
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell: [peak-design-versa-shell-330d-nylon]
+    shell_as_written: 'Weatherproof 100% recycled 330D nylon Versa Shell external fabric'
+    lining: 'High-visibility 140D recycled nylon'
+    other: 'Weatherproof 900D bottom liner'
+  volume_l: 25
+  weight_g: 1250
+  dims_cm:
+    h: 32
+    w: 47
+    d: 22.5
+  as_written:
+    weight: '1250g (2.75 lbs)'
+    dims: '32cm x 47cm x 22.5cm (12.5” x 18.5” x 8.8”)'
+    volume: '25L'
+  units:
+    weight:
+      metric:
+        g: 1250
+        from: maker
+      imperial:
+        lb: 2.75
+        from: maker
+    dims:
+      metric:
+        cm: [32, 47, 22.5]
+        from: maker
+      imperial:
+        in: [12.5, 18.5, 8.8]
+        from: maker
+  laptop:
+    max_in: 16
+  price:
+    amount: 199.95
+    currency: USD
+    seller: peak-design
+  colourways:
+  - name: Black
+  - name: Sage
+  - name: Stone
+  warranty: Peak Design's lifetime guarantee covers manufacturing defects and failures that stop a product working.
+  checks:
+  - date: '2026-12-24'
+    source: peak-design-travel-weekender-25l
+    basis: page
+    method: 'Maker product page; Specs, Materials and listed USD price'
+    fields: [name, volume_l, weight_g, dims_cm, fabric.shell, fabric.lining, price, colourways, laptop]
+    note: 'Every colour of this size was selected on the page; the specs were identical and no compare-at price was shown.'
+  - date: '2026-12-23'
+    source: peak-design-warranty
+    basis: page
+    method: 'Maker warranty page'
+    fields: [warranty]
+  card:
+    opens:
+      value: clamshell
+      words: 'Clamshell'
+      basis: page
+      source: pack-hacker-peak-design-travel-weekender-25l
+      read: '2026-12-24'
+      quote: 'The full clamshell opening dramatically changes how you interact with the main compartment.'
+    laptop_access: null
+    laptop_fits:
+      value:
+        inches: 16
+        device: laptop
+      basis: page
+      source: peak-design-travel-weekender-25l
+      read: '2026-12-24'
+      quote: 'fits up to 16” MacBook Pro'
+    zips: []
+    max_load: null
+    hip_belt: null
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets: null
+    hidden_pocket: null
+    luggage_pass_through:
+      value: true
+      basis: page
+      source: pack-hacker-peak-design-travel-weekender-25l
+      read: '2026-12-24'
+      quote: 'There’s a luggage pass-through in case you need it.'
+features:
+- id: peak-design-travel-weekender-25l-feature
+  text: The main zip opens wide so you can pack through the front.
+  scope: design
+  status: approved
+  sources: [peak-design-travel-weekender-25l, pack-hacker-peak-design-travel-weekender-25l]
+  applies_to:
+  - travel-weekender-25l-versa-shell-330d
+claims: []

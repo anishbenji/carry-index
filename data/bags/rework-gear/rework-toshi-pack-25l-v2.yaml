@@ -74,6 +74,56 @@ model:
     widths: [640,1600]
     trim: {"left":105,"right":105}
     sha256: {"avif":"9059c0d9c1a0906ac1dda0bf0c9974ace2bb7493bc6bc2eb1b39cb8ab5914987","webp":"26f517f8b35c24771f8c4aa7ccae76e27dc39578c220f1777f82a75092a6dc11","avif_large":"74fb9cea257ce3d70b936ce3f66c28586f26b77d91ff2e0acaf0131053af420a","webp_large":"b08e266680ff693aa8b08a3aafc1684b69f93bc9d12dc1179d1b7909f7efcd59"}
+  - file: "carry-journal/rework-toshi-pack-25l-v2-x-pac-main-open"
+    caption: "Main compartment"
+    versions: ["rework-toshi-pack-25l-v2-x-pac-x21"]
+    alt: "Main compartment opened flat, showing the tan lining, a slip pocket and zipped mesh pockets"
+    credit_text: "Carry Journal, edited"
+    view: "detail"
+    edits: "Background removed, a small edge retouched and colours corrected"
+    widths: [640,1600]
+    trim: {"left":236,"right":236}
+    sha256: {"avif":"8eb3afbf1b97f62b11a23e65fecf928894c01923c3899cad5451941a99f2559b","webp":"7daca2144c6a99a58bef5e88c6b5cdf9b80c865a29388ed72d1c685302cbf7e7","avif_large":"56059a7bb0560e90d396b65507ace63e1344ed8787632e6b0ef8cdeb33d92491","webp_large":"d9cff8598e7763e22490e223f5956e5fa92d2b354d4d3b3aecc2212de4804739"}
+  - file: "carry-journal/rework-toshi-pack-25l-v2-x-pac-front-pocket-open"
+    caption: "Front pocket"
+    versions: ["rework-toshi-pack-25l-v2-x-pac-x21"]
+    alt: "Front pocket unzipped and folded down, with a zipped pocket above two mesh pockets on the tan lining"
+    credit_text: "Carry Journal, edited"
+    view: "detail"
+    edits: "Background removed and colours corrected"
+    widths: [640,1600]
+    trim: {"left":42,"right":41}
+    sha256: {"avif":"abf2a4246530806e662db1a94d54ae2e23798db41cd47c037d62930fc2c3d1bf","webp":"275195c93c80a481cee83c2332ae20669c1a3f99aecddb0d995c1c27cb385b64","avif_large":"9d484996a095156dee16b775bb43a587195f889896dc87ba07a0fc0c7976f7d6","webp_large":"9a6b83164eedb33ceb8c11fa97545466737619fb558182b954e6e096e73489b2"}
+  - file: "carry-journal/rework-toshi-pack-25l-v2-x-pac-harness"
+    caption: "Back and shoulder straps"
+    versions: ["rework-toshi-pack-25l-v2-x-pac-x21"]
+    alt: "Back of the backpack at an angle, with padded shoulder straps, a top handle and a sternum strap"
+    credit_text: "Carry Journal, edited"
+    view: "back"
+    edits: "Background removed, perspective straightened and colours corrected"
+    widths: [640,1600]
+    trim: {"left":115,"right":115}
+    sha256: {"avif":"de6916ad6166d963d4575ebf5e2b8b67c291a31077aa62f848843becbffa4573","webp":"862080d6e09bcdaecbaf2d4a7f95656da6485e97583011631a4a5f8ebeefa504","avif_large":"2fb439167c6ddaaf7b76ad39db239e41810175bd4a75aa0a3df86d16cdb172b3","webp_large":"da9fe6d608133c4689c53161cdb5260af9b18889a081f53a7e28b5935f43fcdb"}
+  - file: "carry-journal/rework-toshi-pack-25l-v2-x-pac-laptop-compartment"
+    caption: "Laptop compartment"
+    versions: ["rework-toshi-pack-25l-v2-x-pac-x21"]
+    alt: "Laptop compartment unzipped from above, with a closed silver laptop in a tan sleeve"
+    credit_text: "Carry Journal, edited"
+    view: "detail"
+    edits: "Cropped, turned and colours corrected"
+    widths: [640,1600]
+    trim: {"left":0,"right":0}
+    sha256: {"avif":"7449fcda2123ab64a8a6b1c5057b853ebe07ed9030d9200e72abcaed1f5da2f0","webp":"712629fac7b54d95c91b1bff138780a27a64bbe07c96d99755e027548fc74a7a","avif_large":"b9dc9f3af4be63b0e4b1e076323320b429d2604c25ec78dc15df7bd69a3d4750","webp_large":"9d32db832ff85bd7534fe3384535b415bf50af570c780861bdb9e1b78f746d4e"}
+  - file: "carry-journal/rework-toshi-pack-25l-v2-x-pac-detail-zips"
+    caption: "Fabric and zip pulls"
+    versions: ["rework-toshi-pack-25l-v2-x-pac-x21"]
+    alt: "Close-up of the black fabric, with a faint diamond pattern, two zips and three webbing zip pulls"
+    credit_text: "Carry Journal, edited"
+    view: "detail"
+    edits: "Cropped, turned and colours corrected"
+    widths: [640,1200]
+    trim: {"left":0,"right":0}
+    sha256: {"avif":"472f8adbc7e4fa2742806d27d7ba576e1e71e0ab4c35ad25b6d284dddb423213","webp":"e041bd6bfb03aaf32e61736132419e6c2f9e9242a9c371347d112358e6773652","avif_large":"c3892111895c3874b77ba0906a37329bac1a33d42a57bb1df4b5ccc5ebb41081","webp_large":"cbfd01f70aed52dcaad8e438768eff07b9d10fc0dd84f15c6bce05fcf65d254b"}
   reviews: []
   pitch:
     text: A city pack that opens flat like a suitcase for packing and loads from the top on the go.

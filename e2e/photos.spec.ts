@@ -263,7 +263,11 @@ test("photo-free desktop sketches stay at the top of their column", { tag: "@onc
   const panel = await draw.boundingBox();
   const views = await draw.locator(".v-fs").boundingBox();
   const back = await draw.locator(".v-bi").boundingBox();
-  const caption = await draw.locator(".fig-cap").boundingBox();
+  // The four views share the first caption; each open view, or else the packed one, has its own below them.
+  const count = (view: string) => bag.drawings.filter((drawing) => drawing.view === view).length;
+  const captions = draw.locator(".fig-cap");
+  await expect(captions, `${bag.slug}'s captions`).toHaveCount(1 + (count("open") || count("packed")));
+  const caption = await captions.first().boundingBox();
   expect(views?.y).toBeLessThanOrEqual((panel?.y ?? 0) + 2);
   expect(back?.y).toBeLessThanOrEqual((panel?.y ?? 0) + 300);
   expect(caption?.y).toBeLessThanOrEqual((back?.y ?? 0) + 300);
