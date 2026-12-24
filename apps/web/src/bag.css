@@ -214,16 +214,18 @@ h2.display {
   }
 }
 @media print, (min-width: 900px) {
-  /* The padding, 0.4375rem more on each side than the row above, holds the ¾ of a wide pair back so that it and the
-     back's height label stay 8 px inside the panel, whose own border is the eighth pixel on the right. */
   .draw .v-bi {
-    padding-inline: 1.6875rem 0.4375rem;
     border-top: 1px solid var(--l);
   }
   /* The pair is left out until the bar after it arrives, as the front and side pair is (card.css). */
   .vsw,
   .draw .v-bi:not(:has(+ *)) {
     display: none;
+  }
+  /* The padding, 0.4375rem more on each side than the row above, holds the ¾ of a wide pair back so that it and the
+     back's height label stay 8 px inside the panel, whose own border is the eighth pixel on the right. */
+  .draw:not(.wide-bag) .v-bi {
+    padding-inline: 1.6875rem 0.4375rem;
   }
 }
 /* A page that arrives in pieces paints what it has, so parts placed by what comes after them wait for it, as on the

@@ -434,16 +434,21 @@ for (const { widths, third } of LABEL_WIDTHS.flatMap((widths) => THIRDS.map((thi
 test("a ¾ too wide for its desktop row yields, so the back's labels stay inside the drawing area", {
   tag: "@once",
 }, async ({ page }) => {
+  const sized = new Set(
+    exportedModels().flatMap(({ slug, builds }) => (builds.every((build) => build.dimensionsMm) ? slug : [])),
+  );
   const slug = Object.entries(exportedDrawingSets()).find(
-    ([, set]) => set.back && !set.back.tilt && set.iso && !bagLayout(set, true).wide,
+    ([slug, set]) => sized.has(slug) && set.back && !set.back.tilt && set.iso && !bagLayout(set, true).wide,
   )?.[0];
-  if (!slug) throw new Error("No two-row bag has a back and a ¾");
+  if (!slug) throw new Error("No two-row bag with published dimensions has a back and a ¾");
   await openAtWidth(page, `/bags/${slug}`, 1280);
   const draw = page.locator("div.card .draw");
-  await draw.locator(".v-bi .vw:last-child img").evaluate((img: HTMLImageElement) => {
+  const right = await draw.locator(".v-bi .vw:last-child img").evaluate((img: HTMLImageElement) => {
     img.width *= 2;
     img.height *= 2;
+    return (img.closest(".draw")?.getBoundingClientRect().right ?? 0) - img.getBoundingClientRect().right;
   });
+  expect(right, slug).toBeGreaterThanOrEqual(8);
   await checkLabelClearance(draw, slug, slug);
 });
 
