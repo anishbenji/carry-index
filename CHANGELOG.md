@@ -12,6 +12,59 @@ when that release's production deploy step finished. A release that changes noth
 Changes merged since the last release are described in [docs/changes/](docs/changes/), one file per change, until
 the release that deploys them lists them here.
 
+## [2026.12.24.4] - 2026-12-24
+
+Deployed 07:07 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/51483048914/attempts/1)).
+
+A check now measures each width and depth line on a bag's drawing, not only its label, and fails
+if the line runs past the edge of the card.
+
+The tests of the built site share one build where they read the same pages, and use a small
+made-up catalogue where they check a rule of the build itself, so they no longer slow down as fast as bags are added.
+
+### Added
+
+- The DSPTCH Unit Sling Bag joins the slings. Its width and height lines run along the bag as it is drawn, at an angle.
+- The X-Pac version of the EVERGOODS CIVIC Access Pouch 0.5L, marked as limited edition and discontinued, with the archived maker page.
+
+### Changed
+
+- Shop links for Peak Design's Travel Backpack and Travel Duffel open the size and colour the page describes.
+
+## [2026.12.24.3] - 2026-12-24
+
+Deployed 06:05 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/51473621229/attempts/1)).
+
+No change to the site. A bag's link to Peak Design's shop can now name its size and colour together, so it opens on that version.
+
+The weight chart can now mark a break in the volume scale when neighbouring bags differ by at least 20 L.
+
+## [2026.12.24.2] - 2026-12-24
+
+Deployed 05:02 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/51463187845/attempts/1)).
+
+### Changed
+
+- The CIVIC Travel Bag 26L on the UHMWPE backpacks page now reads "ULTRA · Limited edition", because only its ULTRA version is limited.
+- Weight ranks and the best marks in the comparison tables count only bags on sale, so the bags below a discontinued one move up. The lightest X-Pac backpack listed is now the GORUCK Bullet Ruck Classic 15L, not the discontinued Matador × Carryology EDX.
+- The Versions table on a bag's page names each version that is a limited edition or discontinued.
+- The comparison tables say "Discontinued" under the bag's name, where a phone shows it without scrolling, instead of in the Price column.
+- Choosing a limited or discontinued version on a card now tells screen readers so, as well as its weight and price.
+
+## [2026.12.24.1] - 2026-12-24
+
+Deployed 00:12 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/51408606347/attempts/1)).
+
+A bag drawn at an angle can now have its width and height lines along the bag itself, true to
+length.
+
+This adds releases 2026.12.23.21 to 2026.12.23.23 to the changelog.
+
+### Fixed
+
+- The weight chart keeps its scales in the margins and updates the numbers as you zoom or move the chart with two fingers.
+- The fabric key below the weight chart wraps to fit even with enlarged text on phones.
+
 ## [2026.12.23.23] - 2026-12-23
 
 Deployed 22:33 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/51388170222/attempts/1)).
@@ -3296,7 +3349,11 @@ Deployed 15:46 IST. The first deployment, with no pages yet.
   data and only allowed files go out. A release is a build whose production deploy succeeded.
 - Security headers on every response.
 
-[Unreleased]: https://github.com/anishbenji/carry-index/compare/f984d5d...main
+[Unreleased]: https://github.com/anishbenji/carry-index/compare/654cba9...main
+[2026.12.24.4]: https://github.com/anishbenji/carry-index/compare/771ac88...654cba9
+[2026.12.24.3]: https://github.com/anishbenji/carry-index/compare/0830f72...771ac88
+[2026.12.24.2]: https://github.com/anishbenji/carry-index/compare/7cd8ffb...0830f72
+[2026.12.24.1]: https://github.com/anishbenji/carry-index/compare/f984d5d...7cd8ffb
 [2026.12.23.23]: https://github.com/anishbenji/carry-index/compare/c0558af...f984d5d
 [2026.12.23.22]: https://github.com/anishbenji/carry-index/compare/2b5cbba...c0558af
 [2026.12.23.21]: https://github.com/anishbenji/carry-index/compare/bd22c5b...2b5cbba
