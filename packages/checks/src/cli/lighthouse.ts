@@ -26,6 +26,7 @@ import {
   navigationDiagnosticLines,
   pagesToMeasure,
   parseLighthouseArgs,
+  policyDiagnosticLines,
   printable,
   receivedBodyFailure,
   receivedBodyProblems,
@@ -364,6 +365,7 @@ try {
           confirmedAt,
           live === undefined ? LOCAL_BUILT : parsed.built,
         );
+        lines.push(...policyDiagnosticLines(page, pageRuns, live === undefined ? LOCAL_BUILT : parsed.built, photos));
         for (const line of lines) console.log(printable(line));
       }
     } catch (error) {
