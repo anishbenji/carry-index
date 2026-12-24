@@ -108,6 +108,7 @@ export const DRAWINGS: Readonly<Record<string, string>> = {
   "peak-design-travel-duffel-65l": "peak-design-travel-duffel-65l",
   "peak-design-travel-duffel-80l": "peak-design-travel-duffel-80l",
   "bellroy-venture-sling-10l": "bellroy-venture-sling-10l",
+  "bellroy-venture-sling-9l": "bellroy-venture-sling-9l",
 };
 
 /** Required unless BODY_CENTRES explicitly declares side: null. */
@@ -669,6 +670,10 @@ export const BODY_BOXES: Readonly<Record<string, BodyBoxes>> = {
     front: [35, 2408, [0, 0, 6596, 2445]],
     back: [36, 2562, [0, 0, 5746, 2599]],
   },
+  "bellroy-venture-sling-9l": {
+    front: [34, 2558, [0, 0, 6239, 2593]],
+    back: [36, 2564, [0, 0, 5946, 2600]],
+  },
 };
 
 /** Where a view's width or depth line is centred: `[centre, width]`, the body's middle and the viewBox's width it was
@@ -787,6 +792,7 @@ export const BODY_CENTRES: Readonly<
   "peak-design-travel-duffel-65l": { front: [1786.5, 3482], side: [1008.5, 1996], back: [1637.5, 3291] },
   "peak-design-travel-duffel-80l": { front: [1659, 3324], side: [876.5, 1756] },
   "bellroy-venture-sling-10l": { front: [3278.5, 6596], side: null, back: [2915, 5746] },
+  "bellroy-venture-sling-9l": { front: [3116.5, 6239], side: null, back: [2604, 5946] },
 };
 
 /**
@@ -923,6 +929,7 @@ export const LISTING_FIT: Readonly<Record<string, ListingFit>> = {
   "cotopaxi-allpa-42l-travel-pack": { views: 0.925, iso: 1.118 },
   // The front, straps and all, fills the 307 px column; the ¾ keeps the mean of the front's and back's drawn heights.
   "bellroy-venture-sling-10l": { views: 0.805, iso: 1.03 },
+  "bellroy-venture-sling-9l": { views: 0.83, iso: 1.027 },
 };
 
 /**
