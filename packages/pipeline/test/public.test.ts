@@ -2289,6 +2289,9 @@ const approved: Record<string, { versions: string[]; comparison?: string }> = {
   "cotopaxi/cotopaxi-allpa-35l-travel-pack": {
     versions: ["allpa-35l-travel-pack-840d", "allpa-35l-travel-pack-del-dia"],
   },
+  "cotopaxi/cotopaxi-allpa-42l-travel-pack": {
+    versions: ["allpa-42l-travel-pack-840d"],
+  },
   "ctactical/ctactical-ct15-lite": {
     versions: [
       "ct15-lite-cordura-nylon-1000d",
@@ -2337,6 +2340,7 @@ const approved: Record<string, { versions: string[]; comparison?: string }> = {
     comparison: "hugger-backpack-30l-oatmilk",
   },
   "db-journey/db-weigh-lighter-sling-10l": { versions: ["weigh-lighter-sling-10l-graflyte"] },
+  "db-journey/db-weigh-lighter-split-duffel-70l": { versions: ["weigh-lighter-split-duffel-70l-graflyte"] },
   "dsptch/dsptch-daypack": { versions: ["dsptch-daypack-x-pac-x10", "dsptch-daypack-x-pac-x50-tactical"] },
   "dsptch/dsptch-unit-shoulder-bag": {
     versions: [
