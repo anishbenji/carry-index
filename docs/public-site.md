@@ -459,7 +459,8 @@ relative form, which takes about a fifth off the files together. The committed f
 Last, the build rewrites the `d` value of each `path` element the tokenizer found
 in relative commands (`m`, `l`, `q`, `z`) at the same precision, which halves the files; path data using any
 other command, finer numbers, a misplaced comma or a separator other than SVG path whitespace, or that the relative
-form would not shorten, ships unchanged. Signed-off drawings come at 0.01 precision, so they are optimised before
+form would not shorten, ships unchanged. Browsers add relative steps up in 32-bit floats, so in a drawing with a stroke, where the
+tip of a sharp corner can jump by most of a pixel, a point that would drift by more than 0.0001 of a unit is written absolute. Signed-off drawings come at 0.01 precision, so they are optimised before
 they are committed (`tools/drawings/optimise-cli.ts`): rounded to tenths and simplified by the smallest tolerance from
 0.3 to 0.6 viewBox units that meets the per-file limits `bun run size` applies. `apps/web/test/drawings.test.ts` recovers every absolute point from the
 relative form (exact in decimal) and checks that every point of a drawing lies within 1/3 of a unit of its served
