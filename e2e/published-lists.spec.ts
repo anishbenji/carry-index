@@ -318,7 +318,17 @@ test("the scale note follows the drawings on numbered pages", async ({ page }) =
   const own = Math.floor(at / CARDS_IN_HTML) + 1;
   const other = own === 1 ? 2 : 1;
   await page.goto(other === 1 ? "/backpacks" : `/backpacks/page/${other}`);
-  const note = page.getByText("The front and side drawings share one height scale", { exact: false });
+  const listed = new Set(backpacksByWeight());
+  const sideless = exportedModels().some(
+    ({ slug, drawings }) =>
+      listed.has(`bag-${slug}`) && drawings.length > 0 && !drawings.some(({ view }) => view === "side"),
+  );
+  const note = page.getByText(
+    sideless
+      ? "The front drawings share one height scale across all cards. Each card lists height, width and depth."
+      : "The front and side drawings share one height scale across all cards; read the dimension labels for width and depth.",
+    { exact: true },
+  );
   await expect(note).toBeVisible();
   await pageLink(page, own).click();
   await expect(page.locator(`#${levo}.card`)).toBeVisible();
