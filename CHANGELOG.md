@@ -12,6 +12,27 @@ when that release's production deploy step finished. A release that changes noth
 Changes merged since the last release are described in [docs/changes/](docs/changes/), one file per change, until
 the release that deploys them lists them here.
 
+## [2026.12.24.13] - 2026-12-24
+
+Deployed 23:29 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/51638580127/attempts/1)).
+
+### Fixed
+
+- On a filtered backpack list, clearing the filters from the weight chart keeps the page at the chart. In Safari it used
+  to throw the page far up the list.
+- A link to the chart of a filtered backpack list, such as `/backpacks?volume=20-24#map`, opens at the chart instead of
+  past it.
+
+## [2026.12.24.12] - 2026-12-24
+
+Deployed 23:10 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/51635546856/attempts/1)).
+
+No change to the site. This adds releases 2026.12.24.9 to 2026.12.24.11 to the changelog.
+
+A browser test of the bag page now expects one caption for each open view a bag has.
+
+A bag page can now show the back drawing of a bag that has no ¾ drawing; no bag on the site needs it yet.
+
 ## [2026.12.24.11] - 2026-12-24
 
 Deployed 21:25 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/51618511727/attempts/1)).
@@ -3465,7 +3486,9 @@ Deployed 15:46 IST. The first deployment, with no pages yet.
   data and only allowed files go out. A release is a build whose production deploy succeeded.
 - Security headers on every response.
 
-[Unreleased]: https://github.com/anishbenji/carry-index/compare/9ed4b1e...main
+[Unreleased]: https://github.com/anishbenji/carry-index/compare/45d0ee8...main
+[2026.12.24.13]: https://github.com/anishbenji/carry-index/compare/f895e5c...45d0ee8
+[2026.12.24.12]: https://github.com/anishbenji/carry-index/compare/9ed4b1e...f895e5c
 [2026.12.24.11]: https://github.com/anishbenji/carry-index/compare/864d735...9ed4b1e
 [2026.12.24.10]: https://github.com/anishbenji/carry-index/compare/604ee78...864d735
 [2026.12.24.9]: https://github.com/anishbenji/carry-index/compare/21455c3...604ee78
