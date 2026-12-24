@@ -33,6 +33,13 @@ model:
     shows_variant: rework-toshi-sling-6l-v2-x-pac-x21
     credit: Carry Journal
     permission: own
+  - file: drawings/rework-toshi-sling-6l-v2/sketch/rework-toshi-sling-6l-v2-sketch-open.svg
+    kind: drawing
+    view: open
+    label: Main compartment
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
   photos: []
   reviews: []
   pitch:

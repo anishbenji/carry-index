@@ -96,7 +96,8 @@ export function openingFact(build: PublicBuild): { text: string | null; sources:
 
 const sameCredit = (a: CardCredit, b: CardCredit) => a.url === b.url && a.archived === b.archived;
 
-interface LaptopFact {
+/** One entry of a cell, with what its sources are credited for. */
+export interface CreditedText {
   text: string;
   credits: { source: CardCredit | null; what: string }[];
 }
@@ -105,7 +106,7 @@ interface LaptopFact {
  * The laptop size and the laptop the maker says fits, as one fact when they agree. A laptop named by a source of its own
  * stays apart, so the size's source is never credited with it.
  */
-export function laptopFacts(build: PublicBuild): LaptopFact[] {
+export function laptopFacts(build: PublicBuild): CreditedText[] {
   const { laptopInches: inches, laptopSource } = build;
   const fits = specFacts(build).laptopFits;
   const size = inches
