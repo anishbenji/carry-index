@@ -305,7 +305,9 @@ for (const { widths, third } of LABEL_WIDTHS.flatMap((widths) => THIRDS.map((thi
       const unscaled = model.drawings.length - scaled;
       const { wide } = bagLayout(exportedDrawingSets()[slug], true);
       // A wide bag's back stands beside its side, so its second pair is the ¾ alone (D395), as for a bag without a back.
-      const second = recorded.filter((view) => view === "iso" || (view === "back" && !wide)).length;
+      const behind = recorded.filter((view) => view === "iso" || (view === "back" && !wide));
+      const second = behind.length;
+      const switchName = second > 1 ? /^Back & ¾ views/ : behind[0] === "back" ? /^Back view/ : /^¾ view/;
       for (const width of widths) {
         await openAtWidth(page, `/bags/${slug}`, width);
         const draw = page.locator("div.card .draw");
@@ -318,8 +320,7 @@ for (const { widths, third } of LABEL_WIDTHS.flatMap((widths) => THIRDS.map((thi
         const rulers: number[] = [];
         const captions: number[] = [];
         for (const checked of switched ? [false, true] : [false]) {
-          if (switched)
-            await page.getByRole("checkbox", { name: second === 1 ? /^¾ view/ : /Back & ¾ views/ }).setChecked(checked);
+          if (switched) await page.getByRole("checkbox", { name: switchName }).setChecked(checked);
           const images = draw.locator(".dviews img:visible");
           await expect(page.locator("div.card :is(.draw,.unscaled-panel) img:visible"), context).toHaveCount(
             (checked ? second : first) + unscaled,
@@ -418,7 +419,7 @@ for (const { widths, third } of LABEL_WIDTHS.flatMap((widths) => THIRDS.map((thi
         expect(Math.abs(result.end), context).toBeLessThanOrEqual(1);
         if (!wide) {
           // The two-row ¾ stands as tall as the back to its width line, or as its share of the row allows.
-          expect(Math.abs(result.iso - result.target), context).toBeLessThanOrEqual(2);
+          if (recorded.includes("iso")) expect(Math.abs(result.iso - result.target), context).toBeLessThanOrEqual(2);
           if (width < 900) expect(result.right, context).toBeGreaterThanOrEqual(8);
         }
       }
