@@ -49,6 +49,13 @@ model:
     shows_variant: null
     credit: Carry Journal
     permission: own
+  - file: drawings/dfly/sketch/dfly-sketch-open.svg
+    kind: drawing
+    view: open
+    label: Main compartment
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
   photos:
   - file: "ula-equipment/u-30ldpt-6"
     caption: "Front of the Dragonfly Pass-Thru with crossed elastic cord over the mesh pocket"

@@ -114,6 +114,8 @@ export const DRAWINGS: Readonly<Record<string, string>> = {
   "peak-design-travel-duffel-80l": "peak-design-travel-duffel-80l",
   "peak-design-travel-duffelpack-65l": "peak-design-travel-duffelpack-65l",
   "peak-design-travel-weekender-25l": "peak-design-travel-weekender-25l",
+  "bellroy-venture-ready-duffel-40l": "bellroy-venture-ready-duffel-40l",
+  "bellroy-venture-ready-duffel-55l": "bellroy-venture-ready-duffel-55l",
 };
 
 /** Required unless `BODY_CENTRES` declares one absent (`absentViews`). */
@@ -611,10 +613,12 @@ export const BODY_BOXES: Readonly<Record<string, BodyBoxes>> = {
   "goruck-bullet-ruck-classic-15l": {
     front: [76, 2470, [0, 0, 1689, 2500]],
     side: [96, 2476, [0, 0, 1307, 2500]],
+    back: [122, 2516, [0, 0, 1734, 2564]],
   },
   "goruck-bullet-ruck-double-compartment-18l": {
     front: [94, 2474, [0, 0, 1656, 2500]],
     side: [104, 2480, [0, 0, 1631, 2500]],
+    back: [98, 2478, [0, 0, 1803, 2530]],
   },
   "goruck-bullet-ruck-laptop-16l": {
     front: [74, 2460, [0, 0, 1649, 2500]],
@@ -629,22 +633,27 @@ export const BODY_BOXES: Readonly<Record<string, BodyBoxes>> = {
   "goruck-gr1-21l": {
     front: [60, 2468, [0, 0, 1730, 2500]],
     side: [68, 2480, [0, 0, 1379, 2500]],
+    back: [90, 2498, [0, 0, 1933, 2538]],
   },
   "goruck-gr1-26l": {
     front: [80, 2454, [0, 0, 1675, 2500]],
     side: [106, 2464, [0, 0, 1332, 2500]],
+    back: [101, 2475, [0, 0, 1930, 2521]],
   },
   "goruck-gr2-26l": {
     front: [82, 2484, [0, 0, 1842, 2500]],
     side: [74, 2480, [0, 0, 2015, 2500]],
+    back: [106, 2508, [0, 0, 1998, 2575]],
   },
   "goruck-gr2-34l": {
     front: [80, 2474, [0, 0, 1656, 2500]],
     side: [84, 2480, [0, 0, 1709, 2500]],
+    back: [104, 2498, [0, 0, 1942, 2574]],
   },
   "goruck-gr2-40l": {
     front: [85, 2470, [0, 0, 1548, 2500]],
     side: [74, 2468, [0, 0, 1469, 2500]],
+    back: [85, 2470, [0, 0, 1580, 2500]],
   },
   "goruck-gym-bag-38l": {
     front: [308, 2368, [0, 0, 4680, 2500]],
@@ -707,6 +716,14 @@ export const BODY_BOXES: Readonly<Record<string, BodyBoxes>> = {
     front: [604, 2355, [0, 0, 2822, 2500]],
     back: [624, 2393, [0, -35, 2851, 2536]],
     side: [615, 2359, [0, 0, 2171, 2500]],
+  },
+  "bellroy-venture-ready-duffel-40l": {
+    front: [1385, 2527.5, [0, 0, 2127, 2565]],
+    back: [1416, 2534, [0, 0, 2140, 2565]],
+  },
+  "bellroy-venture-ready-duffel-55l": {
+    front: [1389.5, 2529, [0, 0, 2138, 2565]],
+    back: [1375, 2528.5, [0, 0, 2365, 2567]],
   },
 };
 
@@ -816,15 +833,15 @@ export const BODY_CENTRES: Readonly<
   "cotopaxi-allpa-28l-travel-pack": { front: [733, 1388], side: [545.5, 1980], back: [812, 1601] },
   "cotopaxi-allpa-35l-travel-pack": { front: [759.5, 1464], side: [626.5, 1677], back: [800.5, 1623] },
   "cotopaxi-allpa-42l-travel-pack": { front: [856, 1592], side: null, back: [820, 1636] },
-  "goruck-bullet-ruck-classic-15l": { front: [754, 1689], side: [773, 1307] },
-  "goruck-bullet-ruck-double-compartment-18l": { front: [782, 1656], side: [988, 1631] },
+  "goruck-bullet-ruck-classic-15l": { front: [754, 1689], side: [773, 1307], back: [954, 1734] },
+  "goruck-bullet-ruck-double-compartment-18l": { front: [782, 1656], side: [988, 1631], back: [890.5, 1803] },
   "goruck-bullet-ruck-laptop-16l": { front: [784, 1649], side: [892, 1417], back: [848, 1650] },
   "goruck-gr0-x-pac-16l": { front: [951, 1930], side: [763, 1281], back: [985, 2026] },
-  "goruck-gr1-21l": { front: [868, 1730], side: [795, 1379] },
-  "goruck-gr1-26l": { front: [837, 1675], side: [750, 1332] },
-  "goruck-gr2-26l": { front: [917, 1842], side: [1299, 2015] },
-  "goruck-gr2-34l": { front: [824, 1656], side: [984, 1709] },
-  "goruck-gr2-40l": { front: [773, 1548], side: [796, 1469] },
+  "goruck-gr1-21l": { front: [868, 1730], side: [795, 1379], back: [1000.5, 1933] },
+  "goruck-gr1-26l": { front: [837, 1675], side: [750, 1332], back: [963, 1930] },
+  "goruck-gr2-26l": { front: [917, 1842], side: [1299, 2015], back: [1005.5, 1998] },
+  "goruck-gr2-34l": { front: [824, 1656], side: [984, 1709], back: [948, 1942] },
+  "goruck-gr2-40l": { front: [773, 1548], side: [796, 1469], back: [788, 1580] },
   "goruck-gym-bag-38l": { front: [2350, 4680], side: [1277, 2542] },
   "peak-design-city-backpack-15l": { front: [842, 1624], side: [1071, 1575], back: [935, 1897] },
   "peak-design-city-backpack-22l": { front: [783, 1542], side: [555, 1333], back: [826, 1686] },
@@ -838,6 +855,8 @@ export const BODY_CENTRES: Readonly<
   "peak-design-travel-duffel-80l": { front: [1659, 3324], side: [876.5, 1756] },
   "peak-design-travel-duffelpack-65l": { front: [800, 1600], side: [578.9, 1158], back: [1034, 2079] },
   "peak-design-travel-weekender-25l": { front: [1323, 2822], side: [1409, 2171], back: [1518, 2851] },
+  "bellroy-venture-ready-duffel-40l": { front: [1065, 2127], side: null, back: [1070, 2140] },
+  "bellroy-venture-ready-duffel-55l": { front: [1071.5, 2138], side: null, back: [1165.5, 2365] },
 };
 
 /** The views a set's `BODY_CENTRES` row declares it does not have. */
@@ -945,8 +964,15 @@ export const SCALED_VIEWS: Readonly<Record<string, readonly View[]>> = {
   "goruck-gr0-x-pac-16l": ["front"], // -1.2 %.
   // "scaling changes are fine - this should be the standard going forward got side, back & front views" (owner, 17 Dec 2026, D424)
   "goruck-gym-bag-38l": ["front"], // +15.2 %: the handles stand above the front's body.
+  // "scaling changes are fine - this should be the standard going forward got side, back & front views" (owner, 17 Dec 2026, D424)
+  "goruck-bullet-ruck-classic-15l": ["back"], // +2.0 %.
+  "goruck-bullet-ruck-double-compartment-18l": ["back"], // +1.0 %.
+  "goruck-gr1-21l": ["back"], // +1.7 %.
+  "goruck-gr2-26l": ["back"], // +3.2 %.
+  "goruck-gr2-34l": ["back"], // +3.0 %.
   // Approved with its listing size (owner, 24 Dec 2026).
   "cotopaxi-allpa-42l-travel-pack": ["back"], // +2.5 % against the front, as it has no side view.
+  "bellroy-venture-ready-duffel-40l": ["back"], // 2.2 % against the front, as it has no side view.
 };
 
 /** A listing fit: the share of its band's scale its views are drawn at, and its ¾'s height over theirs. */
@@ -973,6 +999,9 @@ export const LISTING_FIT: Readonly<Record<string, ListingFit>> = {
   // The middle of three sizes shown (owner, 23 Dec 2026): the back and ¾ fill the 307 px pair, and the front, side and back
   // stay larger than the Allpa 28L's.
   "cotopaxi-allpa-35l-travel-pack": { views: 0.925, iso: 1.188 },
+  // Approved by the owner (24 Dec 2026): the largest that keeps every other bag at its size. The back and ¾ fill the
+  // 307 px pair, and the ¾ keeps the mean of the views' drawn heights.
+  "goruck-gr2-34l": { views: 0.98, iso: 1.056 },
   // The middle of three sizes shown (owner, 24 Dec 2026): the Allpa 35L is as tall a bag, so both are drawn at one scale with
   // their ¾ equally tall. Unscaled, the front and back are wider than the 307 px pair.
   "cotopaxi-allpa-42l-travel-pack": { views: 0.925, iso: 1.118 },
