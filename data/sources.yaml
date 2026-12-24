@@ -4423,3 +4423,21 @@ pack-hacker-bellroy-venture-ready-sling-2-5l:
   publisher: Pack Hacker
   archived: null
   last_ok: '2026-12-24'
+bellroy-venture-travel-crossbody-3l:
+  url: https://bellroy.com/products/venture-travel-crossbody
+  kind: maker-page
+  publisher: Bellroy
+  archived: null
+  last_ok: '2026-12-24'
+pack-hacker-bellroy-venture-travel-crossbody:
+  url: https://www.packhacker.com/travel-gear/bellroy/venture-travel-crossbody/
+  kind: review
+  publisher: Pack Hacker
+  archived: null
+  last_ok: '2026-12-24'
+bellroy-our-materials:
+  url: https://bellroy.com/our-materials
+  kind: maker-page
+  publisher: Bellroy
+  archived: null
+  last_ok: '2026-12-24'

@@ -5,3 +5,4 @@
 - Bellroy Venture Sling 6L, with its specs, sources and line drawings.
 - Bellroy Venture Hip Pack 1.5L, with its specs, sources and line drawings.
 - Bellroy Venture Ready Sling 2.5L, with its specs, sources and line drawings.
+- Bellroy Venture Travel Crossbody 3L in Element Coated Nylon, with its specs, sources and line drawings.
