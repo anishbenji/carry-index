@@ -14,6 +14,12 @@ model:
     shows_variant: null
     credit: Carry Journal
     permission: own
+  - file: drawings/goruck-gr0-x-pac-16l/sketch/goruck-gr0-x-pac-16l-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
   - file: drawings/goruck-gr0-x-pac-16l/sketch/goruck-gr0-x-pac-16l-sketch-side.svg
     kind: drawing
     view: side

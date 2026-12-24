@@ -1,0 +1,135 @@
+model:
+  id: bellroy-venture-ready-duffel-40l
+  brand: bellroy
+  label: Venture Ready Duffel 40L
+  family: Venture Ready Duffel
+  category: duffel
+  carry_modes: [hand, shoulder]
+  use: [travel, outdoor]
+  build_class: structured
+  drawings:
+  - file: drawings/bellroy-venture-ready-duffel-40l/sketch/bellroy-venture-ready-duffel-40l-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: bellroy-venture-ready-duffel-40l-baida-nylon
+    credit: Carry Journal
+    permission: own
+  - file: drawings/bellroy-venture-ready-duffel-40l/sketch/bellroy-venture-ready-duffel-40l-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: bellroy-venture-ready-duffel-40l-baida-nylon
+    credit: Carry Journal
+    permission: own
+  - file: drawings/bellroy-venture-ready-duffel-40l/sketch/bellroy-venture-ready-duffel-40l-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: bellroy-venture-ready-duffel-40l-baida-nylon
+    credit: Carry Journal
+    permission: own
+  - file: drawings/bellroy-venture-ready-duffel-40l/sketch/bellroy-venture-ready-duffel-40l-sketch-open.svg
+    kind: drawing
+    view: open
+    label: Main compartment
+    shows_variant: bellroy-venture-ready-duffel-40l-baida-nylon
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews: []
+  pitch:
+    text: "A weekend holdall with a wide-opening main zip."
+    basis: ours
+    decided: '2026-12-23'
+    source: bellroy-venture-ready-duffel-40l
+variants:
+- id: bellroy-venture-ready-duffel-40l-baida-nylon
+  name: Venture Ready Duffel 40L
+  page: bellroy-venture-ready-duffel-40l
+  link:
+    url: https://bellroy.com/products/venture-ready-duffel?size=40l
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell:
+    - baida-nylon
+    shell_as_written: Baida Nylon
+  volume_l: 40
+  weight_g: 576
+  dims_cm:
+    h: 34
+    w: 50
+    d: 27
+  as_written:
+    weight: 20.3oz
+    volume: 40L
+    dims: "External Dimensions 13.4 × 19.7 × 10.6in"
+  shoulder_strap:
+    cm: [77, 120]
+    in: [30.3, 47.2]
+  units:
+    weight:
+      metric: { g: 576, from: maker }
+      imperial: { lb: 1.27, shown: 20.3 oz, from: maker }
+    dims:
+      metric: { cm: [34, 50, 27], from: maker }
+      imperial: { in: [13.4, 19.7, 10.6], from: maker }
+  price:
+    amount: 169
+    currency: USD
+    seller: bellroy
+  warranty: Bellroy covers faults in materials and workmanship for 6 years.
+  colourways:
+  - name: Black
+    shell: baida-nylon
+  - name: Chestnut
+    shell: baida-nylon
+  - name: Deep Ocean
+    shell: baida-nylon
+  - name: Woodlands
+    shell: baida-nylon
+  checks:
+  - date: '2026-12-24'
+    source: bellroy-venture-ready-duffel-40l
+    basis: page
+    method: Maker page for this size in the US view (oz, inches, USD), and the catalogue record behind that page for style BVDB (g, cm). Unlabelled dimensions read as H × W × D.
+    fields:
+    - name
+    - fabric.shell
+    - volume_l
+    - weight_g
+    - dims_cm
+    - price
+    - warranty
+    - colourways
+    - shoulder_strap
+  card:
+    opens: null
+    laptop_access: null
+    laptop_fits: null
+    zips:
+    - words: "Water-resistant coated zips"
+      basis: page
+      source: bellroy-venture-ready-duffel-40l
+      read: '2026-12-24'
+      quote: "Water-resistant coated zippers"
+    - words: "Lockable main zip"
+      basis: page
+      source: bellroy-venture-ready-duffel-40l
+      read: '2026-12-24'
+      quote: "Lockable main zipper with easy-grab pull cords"
+    max_load: null
+    hip_belt: null
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets: null
+    hidden_pocket: null
+    luggage_pass_through: null
+features:
+- id: bellroy-venture-ready-duffel-40l-feature
+  text: "Mesh zip pockets sit high inside for small items."
+  scope: design
+  status: approved
+  sources:
+  - bellroy-venture-ready-duffel-40l
+  applies_to:
+  - bellroy-venture-ready-duffel-40l-baida-nylon
+claims: []
