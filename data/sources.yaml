@@ -4587,3 +4587,21 @@ cotopaxi-jp-allpa-60l-gear-hauler-tote-del-dia:
   publisher: Cotopaxi
   archived: null
   last_ok: '2026-12-24'
+cotopaxi-allpa-30l-gear-hauler-tote:
+  url: https://www.cotopaxi.com/products/allpa-30l-gear-hauler-tote
+  kind: maker-page
+  publisher: Cotopaxi
+  archived: null
+  last_ok: '2026-12-24'
+cotopaxi-allpa-30l-gear-hauler-tote-del-dia:
+  url: https://www.cotopaxi.com/products/allpa-30l-gear-hauler-tote-del-dia-pt
+  kind: maker-page
+  publisher: Cotopaxi
+  archived: null
+  last_ok: '2026-12-24'
+cotopaxi-uk-allpa-30l-gear-hauler-tote-del-dia:
+  url: https://uk.cotopaxi.com/products/allpa-30l-gear-hauler-tote-del-dia
+  kind: maker-page
+  publisher: Cotopaxi
+  archived: null
+  last_ok: '2026-12-24'

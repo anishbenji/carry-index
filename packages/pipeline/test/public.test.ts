@@ -2317,6 +2317,9 @@ const approved: Record<string, { versions: string[]; comparison?: string }> = {
   "cotopaxi/cotopaxi-allpa-42l-travel-pack": {
     versions: ["allpa-42l-travel-pack-840d"],
   },
+  "cotopaxi/cotopaxi-allpa-30l-gear-hauler-tote": {
+    versions: ["allpa-30l-gear-hauler-tote-840d", "allpa-30l-gear-hauler-tote-del-dia"],
+  },
   "cotopaxi/cotopaxi-allpa-60l-gear-hauler-tote": {
     versions: ["allpa-60l-gear-hauler-tote-840d", "allpa-60l-gear-hauler-tote-del-dia"],
   },

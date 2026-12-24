@@ -92,6 +92,7 @@ export const DRAWINGS: Readonly<Record<string, string>> = {
   "cotopaxi-allpa-28l-travel-pack": "cotopaxi-allpa-28l-travel-pack",
   "cotopaxi-allpa-35l-travel-pack": "cotopaxi-allpa-35l-travel-pack",
   "cotopaxi-allpa-42l-travel-pack": "cotopaxi-allpa-42l-travel-pack",
+  "cotopaxi-allpa-30l-gear-hauler-tote": "cotopaxi-allpa-30l-gear-hauler-tote",
   "cotopaxi-allpa-60l-gear-hauler-tote": "cotopaxi-allpa-60l-gear-hauler-tote",
   "goruck-bullet-ruck-classic-15l": "goruck-bullet-ruck-classic-15l",
   "goruck-bullet-ruck-double-compartment-18l": "goruck-bullet-ruck-double-compartment-18l",
@@ -609,6 +610,10 @@ export const BODY_BOXES: Readonly<Record<string, BodyBoxes>> = {
     front: [100.5, 2053.5, [0, 179, 1592, 2140]],
     back: [24, 1928, [0, 179, 1636, 2140]],
   },
+  "cotopaxi-allpa-30l-gear-hauler-tote": {
+    front: [1079.7, 2454.7, [0, 0, 2014, 2500]],
+    back: [128.7, 1503.7, [0, 951, 1927, 1549]],
+  },
   "cotopaxi-allpa-60l-gear-hauler-tote": {
     front: [919.7, 2419.7, [0, 0, 2249, 2500]],
   },
@@ -818,6 +823,7 @@ export const BODY_CENTRES: Readonly<
   "cotopaxi-allpa-28l-travel-pack": { front: [733, 1388], side: [545.5, 1980], back: [812, 1601] },
   "cotopaxi-allpa-35l-travel-pack": { front: [759.5, 1464], side: [626.5, 1677], back: [800.5, 1623] },
   "cotopaxi-allpa-42l-travel-pack": { front: [856, 1592], side: null, back: [820, 1636] },
+  "cotopaxi-allpa-30l-gear-hauler-tote": { front: [1009.5, 2014], side: null, back: [958.7, 1927] },
   "cotopaxi-allpa-60l-gear-hauler-tote": { front: [1134.1, 2249], side: null, back: null },
   "goruck-bullet-ruck-classic-15l": { front: [754, 1689], side: [773, 1307] },
   "goruck-bullet-ruck-double-compartment-18l": { front: [782, 1656], side: [988, 1631] },
@@ -950,6 +956,7 @@ export const SCALED_VIEWS: Readonly<Record<string, readonly View[]>> = {
   "goruck-gym-bag-38l": ["front"], // +15.2 %: the handles stand above the front's body.
   // Approved with its listing size (owner, 24 Dec 2026).
   "cotopaxi-allpa-42l-travel-pack": ["back"], // +2.5 % against the front, as it has no side view.
+  "cotopaxi-allpa-30l-gear-hauler-tote": ["back"], // 38.0 %: the front view has the handles up.
 };
 
 /** A listing fit: the share of its band's scale its views are drawn at, and its ¾'s height over theirs. */

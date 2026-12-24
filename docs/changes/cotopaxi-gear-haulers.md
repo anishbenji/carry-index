@@ -1,3 +1,3 @@
 ### Added
 
-- Cotopaxi Allpa 60L Gear Hauler Tote in the standard and Del Día versions, with its specs, sources and line drawings.
+- Cotopaxi Allpa 30L Gear Hauler Tote and Allpa 60L Gear Hauler Tote, each in the standard and Del Día versions, with their specs, sources and line drawings.
