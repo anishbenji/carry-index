@@ -840,7 +840,8 @@ export function readSvgFile(
  * approval for all its required views gets no set and no files (35 r8). Each view gets its body correction (`bodyScale`, for
  * the views `scaledViews` lists) and its base alignment (`baseDrop`) from `bodyBoxes` where it has them (`BODY_BOXES`
  * and `SCALED_VIEWS` unless a test passes others). Throws, naming the file, on an approved drawing that is missing or
- * unusable, or whose body box does not fit it.
+ * unusable, or whose body box does not fit it. `serve` makes the text to emit from a cleaned drawing; nothing else in a
+ * set depends on it but the hash in each address, so a test of the figures alone may skip that slow step.
  */
 export function loadDrawings(
   repo: string,
@@ -854,6 +855,7 @@ export function loadDrawings(
   bodyCentres: typeof BODY_CENTRES = BODY_CENTRES,
   isoPresence: typeof ISO_PRESENCE = ISO_PRESENCE,
   listingFit: typeof LISTING_FIT = LISTING_FIT,
+  serve: (cleaned: string) => string = servedDrawing,
 ): {
   sets: Record<string, DrawingSet>;
   files: Map<string, string>;
@@ -957,7 +959,7 @@ export function loadDrawings(
       let text: string;
       try {
         const cleaned = cleanDrawing(readSvgFile(drawings, file.slice("drawings/".length), "drawing"));
-        text = servedDrawing(cleaned);
+        text = serve(cleaned);
         // The committed drawing's, not the served grid's: the body boxes are measured on it, and only the shape of the
         // `<img>` size matters to the page.
         const viewBox = viewBoxOf(cleaned);

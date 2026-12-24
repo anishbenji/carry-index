@@ -44,6 +44,7 @@ import {
   dropPercent,
   EXTRA_VIEWS,
   ISO_PRESENCE,
+  LISTING_FIT,
   SCALED_VIEWS,
   shiftClass,
   tiltedCss,
@@ -111,11 +112,21 @@ function servedAddress(files: ReadonlyMap<string, string>, file: string): string
 const only = (code: string, all = approvals(REPO)) => all.filter(({ slug }) => DRAWINGS[slug] === code);
 
 let committed: ReturnType<typeof loadDrawings>["sets"] | undefined;
+/** Every committed set with its figures. Its drawings are read and checked but not served, so its addresses are not the site's. */
 const committedSets = () => {
-  committed ??= loadDrawings(REPO, approvals(REPO)).sets;
+  committed ??= loadDrawings(
+    REPO,
+    approvals(REPO),
+    BODY_BOXES,
+    SCALED_VIEWS,
+    BODY_CENTRES,
+    ISO_PRESENCE,
+    LISTING_FIT,
+    (text) => text,
+  ).sets;
   return committed;
 };
-// Four tests read these sets; no one of them should pay for serving every drawing inside its own time limit.
+// Four tests read these sets; no one of them should pay for reading every drawing inside its own time limit.
 beforeAll(() => void committedSets());
 
 const COMPACTED_TODAY = new Set([
