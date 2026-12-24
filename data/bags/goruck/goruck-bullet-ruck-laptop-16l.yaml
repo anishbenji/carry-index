@@ -15,6 +15,12 @@ model:
     shows_variant: null
     credit: Carry Journal
     permission: own
+  - file: drawings/goruck-bullet-ruck-laptop-16l/sketch/goruck-bullet-ruck-laptop-16l-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
   - file: drawings/goruck-bullet-ruck-laptop-16l/sketch/goruck-bullet-ruck-laptop-16l-sketch-side.svg
     kind: drawing
     view: side
