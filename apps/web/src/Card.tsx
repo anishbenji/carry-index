@@ -43,7 +43,7 @@ import {
   sourceVersion,
 } from "./listing-view.ts";
 import { curlyQuotes } from "./markdown.ts";
-import { ByUnits, Length, Litres, PerLitre, PerLitreRange, Weight } from "./measures.tsx";
+import { ByUnits, ExpandsTo, Length, Litres, PerLitre, PerLitreRange, Weight } from "./measures.tsx";
 import { photoClass, photoGroups, photoSizes } from "./photos.ts";
 import { bagPath, versionId, versionPath } from "./routes.ts";
 import {
@@ -150,6 +150,7 @@ export function cardHrefs(model: PublicModel): string[] {
     const facts = specFacts(b);
     const shown = [b.weightSource, b.dimensionsMm && b.dimensionsSource, ...facts.opening.sources];
     const extras = [
+      b.expandsTo?.source,
       b.packedSize?.source,
       b.packedWeight?.source,
       b.shoulderStrap?.source,
@@ -860,6 +861,14 @@ function Specs(props: { build: PublicBuild; subject: string; bag: boolean; perLi
         <dt>Volume</dt>
         <dd>
           <Litres l={b.capacityLitres} />
+          <Show when={b.expandsTo}>
+            {(larger) => (
+              <>
+                <ExpandsTo l={larger().litres} />
+                <Per source={larger().source} what="expanded volume" build={props.subject} credit={props.bag} />
+              </>
+            )}
+          </Show>
         </dd>
       </div>
       <div>

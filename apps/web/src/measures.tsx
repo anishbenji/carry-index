@@ -21,6 +21,22 @@ export const Weight = (props: { g: number; imperial?: string | undefined; repeat
   </span>
 );
 export const Litres = (props: { l: number }) => <span class="litres">{formatCapacity(props.l)}</span>;
+/**
+ * The larger size of a version that expands, on a line of its own under its volume. The comparison's column has room
+ * for `short` alone on a phone: "to 65 L", still read out as "expands to 65 L".
+ */
+export const ExpandsTo = (props: { l: number | undefined; short?: boolean }) => (
+  <Show when={props.l}>
+    {(litres) => (
+      <>
+        {" "}
+        <span class="sub">
+          {props.short ? <span class="sr-only">expands </span> : "expands "}to {formatCapacity(litres())}
+        </span>
+      </>
+    )}
+  </Show>
+);
 export const PerLitre = (props: { v: number }) => (
   <span data-i={formatImperial("gpl", props.v)}>{formatGramsPerLitre(props.v)}</span>
 );

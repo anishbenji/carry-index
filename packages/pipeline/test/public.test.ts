@@ -1603,6 +1603,43 @@ describe("packed figures", () => {
   });
 });
 
+describe("expands_to_l", () => {
+  const record = (litres: string, field = "expands_to_l") =>
+    withChecks(
+      `  - date: '2026-12-15'\n    source: example-campaign\n    basis: page\n    fields: [${field}]\n`,
+    ).replace("  weight_g: 812", `  expands_to_l: ${litres}\n  weight_g: 812`);
+
+  it("exports the larger size with its own source and changes no other figure", () => {
+    expect(lightOf(record("40.5"))).toEqual({
+      ...lightOf(MODEL),
+      expandsTo: {
+        litres: 40.5,
+        source: { name: "Example Maker", checked: "2026-12-15", url: "https://maker.example.com/campaign" },
+      },
+    });
+  });
+
+  it("is withheld and reported when no public check covers it", () => {
+    const withheld: Withheld[] = [];
+    const build = publicExportFrom(one(record("40", "weight_g")), (w) => withheld.push(w)).models[0]?.builds[0];
+    expect(build).not.toHaveProperty("expandsTo");
+    expect(withheld).toContainEqual({
+      file: "data/bags/x/model-0.yaml",
+      field: "variants[example-pack-30l-light].expands_to_l",
+      reason: "no-source",
+    });
+  });
+
+  it.each(["30", "29.9"])("is refused when it is not larger than volume_l (%s), checked or not", (litres) => {
+    for (const field of ["expands_to_l", "weight_g"])
+      expect(() => lightOf(record(litres, field))).toThrow(/expands_to_l must be larger than volume_l/);
+  });
+
+  it.each(["0", "-40", "'40'"])("is refused when it is not a positive number (%s)", (litres) => {
+    expect(() => lightOf(record(litres))).toThrow(/expands_to_l/);
+  });
+});
+
 describe("publicExportFrom: which check a source comes from (round 2, I1)", () => {
   it("takes the spec source from the latest-dated check covering weight_g, not the first in the file", () => {
     const text = withChecks(

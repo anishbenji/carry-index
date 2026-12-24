@@ -12,7 +12,7 @@ from jsonschema import Draft202012Validator
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
 DATA = os.path.join(ROOT, 'data')
-EXTRA_FIGURES = ['packed.dims_cm', 'packed.weight_with_cord_g', 'shoulder_strap']
+EXTRA_FIGURES = ['expands_to_l', 'packed.dims_cm', 'packed.weight_with_cord_g', 'shoulder_strap']
 TRACKED = ['name', 'price', 'release', 'volume_l', 'weight_g', 'dims_cm', 'laptop', 'opening', 'fabric.shell',
            'fabric.secondary', 'fabric.lining', 'fabric.base', 'made_in', 'warranty', 'colourways'] + EXTRA_FIGURES
 LAUNCH_CRITICAL = ['name', 'price', 'volume_l', 'weight_g', 'dims_cm']
@@ -102,6 +102,11 @@ def sides_agree(cm, inches):
     return apart <= cm * 10 * 0.04 or (cm == int(cm) and apart < 10)
 
 
+def check_expansion(variant, where, errors):
+    if 'expands_to_l' in variant and variant['expands_to_l'] <= variant.get('volume_l', float('inf')):
+        errors.append(f'{where}: expands_to_l must be larger than volume_l')
+
+
 def check_lengths(variant, where, errors):
     def check_pair(cm, inches, field):
         # The same 4% the publish export allows between two figures the maker printed (docs/units.md).
@@ -164,6 +169,8 @@ def check_as_written(variant, where, errors):
             ours = printed_figures(entry.get('shown', f'{entry["lb"]} lb'), units)
         else:
             ours = entry.get('cm') or entry.get('in') or [entry.get('g', variant.get('volume_l'))]
+            if field == 'volume':
+                ours += [variant['expands_to_l']] if 'expands_to_l' in variant else []
         readable = bool(printed) and len(printed) >= len(set(ours))
         counts[not readable] += 1
         if readable and (not ours or not set(ours) <= printed):
@@ -375,6 +382,7 @@ def main():
             errors.append(f'{label}: made_in differs between listed versions')
         model_tokens[m['id']] = [m['label']] + [v['name'] for v in b['variants']]
         for v in b['variants']:
+            check_expansion(v, f'{label}: {v["id"]}', errors)
             check_lengths(v, f'{label}: {v["id"]}', errors)
             compared, not_compared = check_as_written(v, f'{label}: {v["id"]}', errors)
             n_compared += compared
