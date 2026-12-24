@@ -96,7 +96,8 @@ function parse(text: string): Parsed {
   for (const raw of text.split("\n")) {
     const line = raw.trim();
     if (line.length === 0 || line.startsWith("#")) continue;
-    if (line.length > MAX_HEADER_LINE_LENGTH) {
+    // The whole line: Cloudflare's limit counts its spaces.
+    if (raw.length > MAX_HEADER_LINE_LENGTH) {
       overLimit = true;
       continue;
     }
@@ -259,6 +260,45 @@ function cspWeak(value: string, isRoot: boolean): boolean {
   return isRoot && !(names.has("default-src") && names.has("frame-ancestors"));
 }
 
+const CSP = "content-security-policy";
+/** The one policy accepted for files that are not pages: it allows nothing. */
+const FILE_POLICY =
+  "default-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; " +
+  "require-trusted-types-for 'script'; trusted-types 'none'";
+const FILE_RULES = ["css", "ico", "js", "json", "png", "svg", "txt", "woff2", "xml"].map((type) => `/*.${type}`);
+/** The rules a `_headers` that replaces the CSP must set it in, in byte order: Cloudflare applies them in this order, `wrangler dev` in the file's. */
+const CSP_RULES = ["/*", ...FILE_RULES, "/bags/*"];
+
+/** `policy` without the hashes of inline scripts and styles, the one part in which the bag pages' may differ. */
+const withoutInlineHashes = (policy: string): string =>
+  policy.replace(/(?<=^|; )(?:script|style)-src [^;]*/g, (directive) =>
+    directive.replace(/ 'sha256-[A-Za-z0-9+/]{43}='/g, ""),
+  );
+
+/**
+ * Whether the rules that touch the CSP are exactly the accepted ones: `CSP_RULES` in that order, each after the first
+ * replacing the policy with the fixed one for files or, for bag pages, the site's with other hashes. The last, which
+ * the build adds, may be missing: bag pages then have the site's. A removal drops the policy of every rule applied
+ * before it, so any other rule or form is refused, not compared.
+ */
+function replacesCsp(blocks: readonly Block[]): boolean {
+  const rules = blocks
+    .map(({ pattern, headers, removed }) => ({
+      pattern,
+      policies: headers.filter(({ name }) => name === CSP).map(({ value }) => value),
+      removes: removed.includes(CSP),
+    }))
+    .filter(({ policies, removes }) => policies.length > 0 || removes);
+  const site = withoutInlineHashes(rules[0]?.policies[0] ?? "");
+  return (
+    rules.length >= CSP_RULES.length - 1 &&
+    rules.every(({ pattern, policies: [policy = "", ...more], removes }, i) => {
+      if (pattern !== CSP_RULES[i] || more.length > 0 || removes !== i > 0) return false;
+      return FILE_RULES.includes(pattern) ? policy === FILE_POLICY : withoutInlineHashes(policy) === site;
+    })
+  );
+}
+
 /** An RFC 7230 quoted string. */
 const QUOTED_STRING = /^"(?:[^"\\]|\\.)*"$/;
 
@@ -331,7 +371,8 @@ export interface HeaderCheckOptions {
  * `REQUIRED_HEADERS` entry (`headers-missing`), and no block may weaken one: a CSP source `'unsafe-inline'`,
  * `'unsafe-eval'`, `'unsafe-hashes'` or any `*`, a root CSP without `default-src` and `frame-ancestors`, HSTS under a
  * year, `X-Content-Type-Options` other than `nosniff`, a leaky `Referrer-Policy`, a `*` in `Permissions-Policy`,
- * COOP or CORP looser than same-origin, a `! Name` line removing a required header, or a required header other
+ * COOP or CORP looser than same-origin, a `! Name` line removing a required header (but the CSP, in the exact rules
+ * `replacesCsp` accepts), or a required header other
  * than the CSP set more than once anywhere in the file (`headers-weak`; HSTS is parsed in full: one valid `max-age`,
  * no directive twice). The file is read as Wrangler reads it: any line Wrangler would warn about and skip is
  * `headers-invalid`, and so is a CSP value holding a comma (a policy list), a CSP set twice in one rule, or a required
@@ -352,19 +393,20 @@ export function checkHeaders(siteDir: string, options: HeaderCheckOptions = {}):
   // (several policies are all enforced) the joined value is invalid and browsers drop it. So each is set once.
   const counts = new Map<string, number>();
   for (const h of blocks.flatMap((b) => b.headers)) counts.set(h.name, (counts.get(h.name) ?? 0) + 1);
-  const repeated = REQUIRED_HEADERS.some((name) => name !== "content-security-policy" && (counts.get(name) ?? 0) > 1);
+  const repeated = REQUIRED_HEADERS.some((name) => name !== CSP && (counts.get(name) ?? 0) > 1);
   const weak =
     repeated ||
+    (blocks.some((b) => b.removed.includes(CSP)) && !replacesCsp(blocks)) ||
     blocks.some(
       (b) =>
-        b.removed.some((name) => required.has(name)) ||
+        b.removed.some((name) => required.has(name) && name !== CSP) ||
         b.headers.some((h) => valueWeak(h.name, h.value, b.pattern === "/*")),
     );
   // A browser splits a CSP value on commas into separate policies before it parses any (CSP3, "parse a serialized
   // CSP list"), so a comma would hide a policy from the checks above; and Cloudflare joins a header set twice in one
   // rule with a comma (security-sol r2, S2-6).
   const cspList = blocks.some((b) => {
-    const csp = b.headers.filter((h) => h.name === "content-security-policy");
+    const csp = b.headers.filter((h) => h.name === CSP);
     return csp.length > 1 || csp.some((h) => h.value.includes(",") || cspRepeatsDirective(h.value));
   });
   // A browser splits directives on ASCII whitespace only, so a Unicode space hides a directive name the checks above

@@ -87,19 +87,24 @@ test("buttons, keys, Ctrl or Cmd with the wheel and a double click zoom, and Res
   const whole = await axes(svg);
   const drawing = await svg.innerHTML();
   await expect(reset).toHaveAttribute("aria-disabled", "true");
-  const { x, y } = await emptySpot(svg);
+  // Found again for each use: pressing a key on the chart scrolls it into view, which can put a mark under an old spot.
   const wheel = async (key: string) => {
+    const { x, y } = await emptySpot(svg);
     await page.mouse.move(x, y);
     await page.keyboard.down(key);
     await page.mouse.wheel(0, -100);
     await page.keyboard.up(key);
+  };
+  const doubleClick = async () => {
+    const { x, y } = await emptySpot(svg);
+    await page.mouse.dblclick(x, y);
   };
   const ways: [name: string, zoom: () => Promise<void>, back: () => Promise<void>][] = [
     ["button", () => plot.getByRole("button", { name: "Zoom in" }).click(), () => reset.click()],
     ["key", () => svg.press("+"), () => svg.press("0")],
     ["Ctrl and wheel", () => wheel("Control"), () => reset.click()],
     ["Cmd and wheel", () => wheel("Meta"), () => plot.getByRole("button", { name: "Zoom out" }).click()],
-    ["double click", () => page.mouse.dblclick(x, y), () => svg.press("0")],
+    ["double click", doubleClick, () => svg.press("0")],
   ];
   for (const [name, zoom, back] of ways)
     await test.step(name, async () => {

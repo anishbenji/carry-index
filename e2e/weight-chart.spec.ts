@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 import type { GuideUnit } from "../apps/web/test/density-guides.ts";
 import { guidesFor } from "../apps/web/test/density-guides.ts";
+import { FABRIC_PAGES } from "../packages/deploy/src/fabric-pages.ts";
 import { exportedListing, exportedModels } from "./drawing-catalogue.ts";
 import { gotoReady, listCount, watch } from "./ready.ts";
 
@@ -62,22 +63,23 @@ for (const [path, width] of LISTS.flatMap((path) => [320, 390, 1280].map((width)
 test("the chart retries its module and data, follows the list and keeps the selection across units", async ({
   page,
 }) => {
-  let scripts = 0,
-    data = 0;
+  let scripts = 0;
+  const data: string[] = [];
   // The live deploy check refuses any query string but a drawing's own version, so a retry must not add one.
   const queries: string[] = [];
   await page.route("**/assets/weight-chart-*", (route) => {
     const url = new URL(route.request().url());
     if (url.search) queries.push(url.search);
     const script = url.pathname.endsWith(".js");
-    return (script ? ++scripts : ++data) === 1 ? route.abort() : route.continue();
+    return (script ? ++scripts : data.push(url.pathname)) === 1 ? route.abort() : route.continue();
   });
   await gotoReady(page, "/backpacks?volume=20-24");
-  expect([scripts, data]).toEqual([0, 0]);
+  expect([scripts, data]).toEqual([0, []]);
   const frame = page.locator("#vplot");
+  const own = await frame.getAttribute("data-json");
   await frame.scrollIntoViewIfNeeded();
   await expect(frame.locator("[data-dim]").first()).toBeAttached();
-  expect([scripts, data]).toEqual([2, 2]);
+  expect([scripts, data]).toEqual([2, [own, own]]);
   expect(queries).toEqual([]);
   const select = frame.locator("select");
   await select.selectOption({ index: 1 });
@@ -89,6 +91,49 @@ test("the chart retries its module and data, follows the list and keeps the sele
   await expect(frame.locator("[data-dim]")).toHaveCount(0);
   await expect(page).not.toHaveURL(/volume=/);
 });
+
+// The size check holds each page's own file to its limit (ADR-0017), so a page may load no other, and none early.
+for (const path of ["/backpacks", "/slings", ...FABRIC_PAGES.map(({ id }) => `/backpacks/${id}`)])
+  test(`the chart on ${path} loads its own data file and no other, only as it comes near`, { tag: "@once" }, async ({
+    page,
+  }) => {
+    const loaded: string[] = [];
+    page.on("request", (request) => {
+      const { pathname } = new URL(request.url());
+      // A list's later cards and its airline summary and rules are not the chart's.
+      if (pathname.endsWith(".json") && !/\/(?:later-(?:index|data)|summary|rules)-/.test(pathname))
+        loaded.push(pathname);
+    });
+    await gotoReady(page, path);
+    await page.waitForLoadState("networkidle");
+    const frame = page.locator("#vplot");
+    // The chart loads within 500 px of the screen, so the wait above says something only while it is further away.
+    expect(await frame.evaluate((el) => el.getBoundingClientRect().top - innerHeight)).toBeGreaterThan(500);
+    expect(loaded).toEqual([]);
+
+    const own = await frame.getAttribute("data-json");
+    const svg = frame.locator("svg.chart");
+    await frame.scrollIntoViewIfNeeded();
+    await expect(svg).toHaveAttribute("aria-busy", "false");
+    expect(loaded).toEqual([own]);
+
+    await page.locator('[data-units-set="imperial"]').click();
+    const theme = page.locator("[data-theme-cycle]");
+    await theme.click();
+    await theme.click();
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+    await frame.locator("select").selectOption({ index: 1 });
+    await expect(frame.locator("output")).toContainText("lb");
+    await frame.getByRole("button", { name: "Zoom in" }).click();
+    await page.locator("[data-facets-open]").click();
+    await page.locator("[data-volume]").first().click();
+    await expect(page).toHaveURL(/volume=/);
+    await frame.scrollIntoViewIfNeeded();
+    await expect(frame.getByRole("button", { name: "Clear filters" })).toBeVisible();
+    await expect(svg).toHaveAttribute("aria-busy", "false");
+    await page.waitForLoadState("networkidle");
+    expect(loaded).toEqual([own]);
+  });
 
 test("the slings chart names the Type it follows, and Clear filters resets the list", async ({ page, request }) => {
   const total = await listCount(request, "/slings");

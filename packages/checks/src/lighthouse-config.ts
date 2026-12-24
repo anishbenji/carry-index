@@ -3,6 +3,7 @@ import { createRequire } from "node:module";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import type {
+  FileEdge,
   NavigationDiagnostics,
   ReceivedBody,
   ReceivedDocument,
@@ -109,6 +110,7 @@ interface ReceivedLoad {
   bodies: ReceivedBody[];
   documents: ReceivedDocument[];
   navigationCandidates?: NavigationCandidate[];
+  fileEdges?: FileEdge[];
 }
 
 interface DocumentRequest {
@@ -174,9 +176,18 @@ function duration(start: number | undefined, end: number | undefined): number | 
   return start !== undefined && end !== undefined && start >= 0 && end >= start ? end - start : null;
 }
 
+function edgeOf(raw: Record<string, string>): Pick<NavigationDiagnostics, "cacheStatus" | "edgeLocation"> {
+  const headers = diagnosticHeaders(raw);
+  const ray = /^[\da-f]{16}-([a-z]{3})$/i.exec(headers.get("cf-ray") ?? "");
+  const known = readNavigationDiagnostics({
+    cacheStatus: headers.get("cf-cache-status")?.toUpperCase(),
+    edgeLocation: ray?.[1]?.toUpperCase(),
+  });
+  return { cacheStatus: known?.cacheStatus ?? null, edgeLocation: known?.edgeLocation ?? null };
+}
+
 function documentDiagnostics(response: ResponseEvent["response"], wallTime: number): NavigationDiagnostics | undefined {
   const headers = diagnosticHeaders(response.headers ?? {});
-  const ray = /^[\da-f]{16}-([a-z]{3})$/i.exec(headers.get("cf-ray") ?? "");
   const timing = response.timing;
   const start = new Date(wallTime * 1000);
   return readNavigationDiagnostics({
@@ -186,8 +197,7 @@ function documentDiagnostics(response: ResponseEvent["response"], wallTime: numb
     connectMs: duration(timing?.connectStart, timing?.connectEnd),
     tlsMs: duration(timing?.sslStart, timing?.sslEnd),
     requestWaitMs: duration(timing?.sendEnd, timing?.receiveHeadersStart ?? timing?.receiveHeadersEnd),
-    cacheStatus: headers.get("cf-cache-status")?.toUpperCase(),
-    edgeLocation: ray?.[1]?.toUpperCase(),
+    ...edgeOf(response.headers ?? {}),
     contentEncoding: headers.get("content-encoding")?.toLowerCase(),
   });
 }
@@ -250,6 +260,7 @@ class ResponseBodies {
   #topFrame: string | undefined;
   #documentStarts = new Map<string, { url: string; wallTime: number }>();
   #navigationCandidates = new Map<string, NavigationCandidate>();
+  #fileEdges = new Map<string, FileEdge>();
   #onEvent = ({ method, params, sessionId }: ProtocolEvent): void => {
     if (method === "Network.responseReceived") this.#onResponse(sessionId, params as never);
     else if (method === "Network.requestWillBeSent") this.#onRequest(sessionId, params as never);
@@ -285,6 +296,12 @@ class ResponseBodies {
     const headers = recordedHeaders(event.response.headers ?? {});
     this.#responses.set(requestKey(sessionId, requestId), { url, headers, sessionId, requestId });
     if (event.type === "Document") this.#documents.push({ url, headers });
+    else if (sessionId === this.#pageSessionId && !this.#documentStarts.has(requestId)) {
+      const { cacheStatus, edgeLocation } = edgeOf(event.response.headers ?? {});
+      if (cacheStatus !== null || edgeLocation !== null) {
+        this.#fileEdges.set(requestId, { url, cacheStatus, edgeLocation });
+      }
+    }
     const frame = this.#topFrame;
     if (frame === undefined || !this.#isTopDocument(sessionId, event)) return;
     const start = this.#documentStarts.get(requestId);
@@ -367,6 +384,7 @@ class ResponseBodies {
       ...(this.#navigationCandidates.size > 0
         ? { navigationCandidates: [...this.#navigationCandidates.values()] }
         : {}),
+      ...(this.#fileEdges.size > 0 ? { fileEdges: [...this.#fileEdges.values()] } : {}),
     };
   }
 }
@@ -482,11 +500,11 @@ const ResponseBodiesAudit = {
       status,
       sha256: content === null ? null : createHash("sha256").update(content).digest("hex"),
     };
-    const { bodies, documents } = artifacts[ARTIFACT];
+    const { bodies, documents, fileEdges } = artifacts[ARTIFACT];
     const navigationDiagnostics = await measuredDocumentDiagnostics(artifacts, context);
     return {
       score: null,
-      details: { type: "debugdata", items: bodies, documents, robotsTxt, navigationDiagnostics },
+      details: { type: "debugdata", items: bodies, documents, robotsTxt, navigationDiagnostics, fileEdges },
     };
   },
 };

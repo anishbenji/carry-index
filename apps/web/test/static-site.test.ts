@@ -1784,10 +1784,12 @@ describe("staticSite", () => {
     ]);
     expect(built.match(/^[^\s#].*$/gm)).toEqual([
       "/*",
+      ...["css", "ico", "js", "json", "png", "svg", "txt", "woff2", "xml"].map((extension) => `/*.${extension}`),
       "https://:version.:subdomain.workers.dev/*",
       "https://:subdomain.workers.dev/*",
       "/assets/*",
       "/drawings/*",
+      "/bags/*",
     ]);
     const site = mkdtempSync(join(tmpdir(), "cj-static-site-headers-"));
     dirs.push(site);
@@ -1858,20 +1860,14 @@ describe("staticSite", () => {
         model.builds.length === 1 ? 1 : maxBuilds(models.filter((other) => hasScopedSources(other) === scoped));
       const sheet = bagStylesheet(model.photos?.length ? plainBag + photoBlock : plainBag, count, scoped);
       const tiltRules = tiltedCss([sets[model.slug]]);
-      const servedBag = sheet + drawingRules + tiltRules + photoRules([model], count);
+      const servedBag = sheet + (drawingRules && drawingRules + tiltRules + photoRules([model], count));
       const styles = [...html.matchAll(/<style>([\s\S]*?)<\/style>/g)].map((match) => match[1]);
       expect(styles, model.slug).toEqual([servedBag]);
       expect(html.includes("--a-m:")).toBe(false);
       for (const { slug } of models) expect(servedBag).not.toContain(slug);
       if (model.photos?.length) photoSheets.push(servedBag);
       else {
-        const key = [
-          model.drawings.length > 0,
-          tiltRules !== "",
-          count,
-          scoped,
-          model.drawings.filter((d) => d.view === "open").length > 1,
-        ].join("/");
+        const key = [model.drawings.length > 0, tiltRules !== "", count, scoped].join("/");
         if (plainSheets.has(key)) expect(servedBag, model.slug).toBe(plainSheets.get(key));
         plainSheets.set(key, servedBag);
       }

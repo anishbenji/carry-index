@@ -297,6 +297,53 @@ function withoutAirlineSummary(
   return { html: rest, problems };
 }
 
+/** The most the one data file of a page's weight chart may be in each encoding, in bytes (ADR-0017 chart amendments). */
+const CHART_DATA_LIMIT = 14_000;
+const CHART_FRAME =
+  /<div id="vplot" data-src="\/(assets\/weight-chart-[\w-]{8}\.js)" data-json="\/(assets\/weight-chart-[a-f0-9]{8}\.json)"/;
+const mayHaveChart = (page: string): boolean =>
+  page === "backpacks.html" || page === "slings.html" || FABRIC_FILE.test(page);
+
+/**
+ * Holds each page's chart to one data file, so `CHART_DATA_LIMIT` covers all the chart data a page loads: a page with a
+ * chart names one, once, in the chart's frame, and every one in the build belongs to such a page. A second file would
+ * otherwise pass when it is small, or when only a script knows its address.
+ */
+export function evaluateChartData(siteDir: string): RouteResult {
+  const lines: string[] = [];
+  const owned = new Set<string>();
+  for (const page of listFiles(siteDir, ".", (name) => name.endsWith(".html"))) {
+    const html = readFileSync(join(siteDir, page), "utf8");
+    const charts = html.match(/\bid=["']?vplot\b/g)?.length ?? 0;
+    const named = html.match(/\bweight-chart-[^\s"'`<>()?#]*\.json/g)?.length ?? 0;
+    if (charts === 0 && named === 0) continue;
+    const file = CHART_FRAME.exec(html)?.[2];
+    if (!mayHaveChart(page)) {
+      lines.push(`chart data: ${page}: only /backpacks, /slings and the fabric pages may have a chart: FAIL`);
+      continue;
+    }
+    if (file !== undefined) owned.add(file);
+    if (charts !== 1 || named !== 1 || file === undefined)
+      lines.push(
+        `chart data: ${page}: ${charts} chart(s) naming ${named} data file(s), not one naming one in its frame: FAIL`,
+      );
+  }
+  const files = listFiles(siteDir, ".", (name) => /^weight-chart-.*\.json$/.test(name));
+  for (const file of files) if (!owned.has(file)) lines.push(`chart data: /${file} belongs to no chart: FAIL`);
+  const ok = lines.length === 0;
+  if (files.length > 0) {
+    const sizes = files.map((file) => {
+      const { gzip, brotli } = compressed(readFileSync(join(siteDir, file)));
+      return Math.max(gzip, brotli);
+    });
+    lines.push(
+      `chart data: ${files.length} file(s), largest ${Math.max(...sizes)} B, limit ${CHART_DATA_LIMIT} B a page, ` +
+        `together ${sizes.reduce((sum, size) => sum + size, 0)} B`,
+    );
+  }
+  return { ok, lines };
+}
+
 /**
  * The JavaScript the page at `page` (relative to the site) loads, compressed: each inline script and each script file
  * on its own, summed per encoding. Files are the ones the page names (a `src`, a script preload, a root-relative path in
@@ -322,11 +369,7 @@ export function pageScripts(
   }
   // Only the two deferred URLs in the chart frame qualify. A preload, script tag or other
   // reference to the same file still goes through the ordinary queue.
-  const frame =
-    (page === "backpacks.html" || page === "slings.html" || FABRIC_FILE.test(page)) &&
-    /<div id="vplot" data-src="\/(assets\/weight-chart-[\w-]{8}\.js)" data-json="\/(assets\/weight-chart-[a-f0-9]{8}\.json)"/.exec(
-      html,
-    );
+  const frame = mayHaveChart(page) && CHART_FRAME.exec(html);
   if (frame) {
     const template = `<template data-plot><script type="module" src="/${frame[1]}"></script><script type="module" src="/${frame[1]}#retry"></script></template>`;
     html = html.replace(template, "");
@@ -363,7 +406,7 @@ export function pageScripts(
   if (frame) {
     for (const [file, limit] of [
       [frame[1], 11000],
-      [frame[2], 14000],
+      [frame[2], CHART_DATA_LIMIT],
     ] as const) {
       if (!file || !existsSync(join(siteDir, file))) {
         problems.push(`missing weight chart asset ${file}`);
@@ -631,5 +674,6 @@ export function evaluateRouteBudgets(root: string): RouteResult {
       `file size: ${label}: ${matched.length} file(s), largest ${largest.file} ${largest.size} B, limit ${cap.limit} B each`,
     );
   }
-  return { ok, lines: [...lines, ...forecasts] };
+  const charts = evaluateChartData(siteDir);
+  return { ok: ok && charts.ok, lines: [...lines, ...charts.lines, ...forecasts] };
 }
