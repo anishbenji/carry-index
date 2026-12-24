@@ -47,6 +47,13 @@ model:
     shows_variant: null
     credit: Carry Journal
     permission: own
+  - file: drawings/ct21p/sketch/ct21p-sketch-open.svg
+    kind: drawing
+    view: open
+    label: Main compartment
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
   photos:
   - file: img/maker/2b7b430e-CT21PlusUltra400XBlack_1.jpg
     role: card main

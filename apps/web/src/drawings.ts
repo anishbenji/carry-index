@@ -539,14 +539,17 @@ export const BODY_BOXES: Readonly<Record<string, BodyBoxes>> = {
   "aer-travel-sling-2": {
     front: [174, 2440.5, [0, 0, 3993, 2500]],
     back: [191, 2455, [0, 0, 3685, 2500]],
+    side: [201.9, 2468.4, [0, 0, 2282, 2532]],
   },
   "aer-street-sling": {
     front: [256, 2428, [0, 0, 1904, 2500]],
     back: [265, 2469.5, [0, 0, 1907, 2500]],
+    side: [289.7, 2461.7, [0, 0, 1397, 2500]],
   },
   "aer-go-sling-2": {
     front: [262, 2469.5, [0, 0, 4228, 2500]],
     back: [184, 2201, [0, 0, 6168, 2500]],
+    side: [209.3, 2416.8, [0, 0, 1982, 2500]],
   },
   "aer-go-pack-2": {
     front: [94, 2469, [0, 0, 1792, 2500]],
@@ -584,38 +587,47 @@ export const BODY_BOXES: Readonly<Record<string, BodyBoxes>> = {
   "goruck-bullet-ruck-classic-15l": {
     front: [76, 2470, [0, 0, 1689, 2500]],
     side: [96, 2476, [0, 0, 1307, 2500]],
+    back: [122, 2516, [0, 0, 1734, 2564]],
   },
   "goruck-bullet-ruck-double-compartment-18l": {
     front: [94, 2474, [0, 0, 1656, 2500]],
     side: [104, 2480, [0, 0, 1631, 2500]],
+    back: [98, 2478, [0, 0, 1803, 2530]],
   },
   "goruck-bullet-ruck-laptop-16l": {
     front: [74, 2460, [0, 0, 1649, 2500]],
     side: [70, 2472, [0, 0, 1417, 2500]],
+    back: [74, 2460, [0, 0, 1650, 2500]],
   },
   "goruck-gr0-x-pac-16l": {
     front: [138, 2456, [0, 0, 1930, 2500]],
     side: [154, 2444, [0, 0, 1281, 2500]],
+    back: [138, 2456, [0, 0, 2026, 2530]],
   },
   "goruck-gr1-21l": {
     front: [60, 2468, [0, 0, 1730, 2500]],
     side: [68, 2480, [0, 0, 1379, 2500]],
+    back: [90, 2498, [0, 0, 1933, 2538]],
   },
   "goruck-gr1-26l": {
     front: [80, 2454, [0, 0, 1675, 2500]],
     side: [106, 2464, [0, 0, 1332, 2500]],
+    back: [101, 2475, [0, 0, 1930, 2521]],
   },
   "goruck-gr2-26l": {
     front: [82, 2484, [0, 0, 1842, 2500]],
     side: [74, 2480, [0, 0, 2015, 2500]],
+    back: [106, 2508, [0, 0, 1998, 2575]],
   },
   "goruck-gr2-34l": {
     front: [80, 2474, [0, 0, 1656, 2500]],
     side: [84, 2480, [0, 0, 1709, 2500]],
+    back: [104, 2498, [0, 0, 1942, 2574]],
   },
   "goruck-gr2-40l": {
     front: [85, 2470, [0, 0, 1548, 2500]],
     side: [74, 2468, [0, 0, 1469, 2500]],
+    back: [85, 2470, [0, 0, 1580, 2500]],
   },
   "goruck-gym-bag-38l": {
     front: [308, 2368, [0, 0, 4680, 2500]],
@@ -742,9 +754,9 @@ export const BODY_CENTRES: Readonly<
   "aer-day-sling-4": { front: [1890.5, 3861], side: [1422, 2101], back: [2647.5, 5410] },
   "aer-pro-sling": { front: [2030.5, 3840], side: [750.5, 2693], back: [1577, 3387] },
   "aer-city-sling-3": { front: [3468, 6726], side: null, back: [3448, 7155] },
-  "aer-travel-sling-2": { front: [1976.5, 3993], side: null, back: [1808, 3685] },
-  "aer-street-sling": { front: [1004.5, 1904], side: null, back: [889, 1907] },
-  "aer-go-sling-2": { front: [2153.5, 4228], side: null, back: [2960, 6168] },
+  "aer-travel-sling-2": { front: [1976.5, 3993], side: [753, 2282], back: [1808, 3685] },
+  "aer-street-sling": { front: [1004.5, 1904], side: [804.6, 1397], back: [889, 1907] },
+  "aer-go-sling-2": { front: [2153.5, 4228], side: [1301, 1982], back: [2960, 6168] },
   "aer-go-pack-2": { front: [896, 1792], side: [922, 1534], back: [1036.5, 2086] },
   "db-weigh-lighter-backpack-25l": { front: [650.5, 1290], side: [515.5, 1121], back: [783, 1580] },
   "db-weigh-lighter-sling-10l": { front: [2017.5, 3851], side: [822, 1736], back: [2062.5, 4199] },
@@ -752,15 +764,15 @@ export const BODY_CENTRES: Readonly<
   "dsptch-unit-shoulder-bag": { front: [1479.5, 2906], side: null, back: [982.5, 1994] },
   "cotopaxi-allpa-28l-travel-pack": { front: [733, 1388], side: [545.5, 1980], back: [812, 1601] },
   "cotopaxi-allpa-35l-travel-pack": { front: [759.5, 1464], side: [626.5, 1677], back: [800.5, 1623] },
-  "goruck-bullet-ruck-classic-15l": { front: [754, 1689], side: [773, 1307] },
-  "goruck-bullet-ruck-double-compartment-18l": { front: [782, 1656], side: [988, 1631] },
-  "goruck-bullet-ruck-laptop-16l": { front: [784, 1649], side: [892, 1417] },
-  "goruck-gr0-x-pac-16l": { front: [951, 1930], side: [763, 1281] },
-  "goruck-gr1-21l": { front: [868, 1730], side: [795, 1379] },
-  "goruck-gr1-26l": { front: [837, 1675], side: [750, 1332] },
-  "goruck-gr2-26l": { front: [917, 1842], side: [1299, 2015] },
-  "goruck-gr2-34l": { front: [824, 1656], side: [984, 1709] },
-  "goruck-gr2-40l": { front: [773, 1548], side: [796, 1469] },
+  "goruck-bullet-ruck-classic-15l": { front: [754, 1689], side: [773, 1307], back: [954, 1734] },
+  "goruck-bullet-ruck-double-compartment-18l": { front: [782, 1656], side: [988, 1631], back: [890.5, 1803] },
+  "goruck-bullet-ruck-laptop-16l": { front: [784, 1649], side: [892, 1417], back: [848, 1650] },
+  "goruck-gr0-x-pac-16l": { front: [951, 1930], side: [763, 1281], back: [985, 2026] },
+  "goruck-gr1-21l": { front: [868, 1730], side: [795, 1379], back: [1000.5, 1933] },
+  "goruck-gr1-26l": { front: [837, 1675], side: [750, 1332], back: [963, 1930] },
+  "goruck-gr2-26l": { front: [917, 1842], side: [1299, 2015], back: [1005.5, 1998] },
+  "goruck-gr2-34l": { front: [824, 1656], side: [984, 1709], back: [948, 1942] },
+  "goruck-gr2-40l": { front: [773, 1548], side: [796, 1469], back: [788, 1580] },
   "goruck-gym-bag-38l": { front: [2350, 4680], side: [1277, 2542] },
   "peak-design-travel-backpack-20l": { front: [979, 1823], side: [504.5, 1500], back: [860.5, 1839] },
   "peak-design-travel-backpack-30l": { front: [818.5, 1637], side: [1117, 1769], back: [858.5, 1678] },
@@ -872,6 +884,13 @@ export const SCALED_VIEWS: Readonly<Record<string, readonly View[]>> = {
   "goruck-gr0-x-pac-16l": ["front"], // -1.2 %.
   // "scaling changes are fine - this should be the standard going forward got side, back & front views" (owner, 17 Dec 2026, D424)
   "goruck-gym-bag-38l": ["front"], // +15.2 %: the handles stand above the front's body.
+  // "scaling changes are fine - this should be the standard going forward got side, back & front views" (owner, 17 Dec 2026, D424)
+  "aer-travel-sling-2": ["front", "back"], // -1.3 % and -1.2 %.
+  "goruck-bullet-ruck-classic-15l": ["back"], // +2.0 %.
+  "goruck-bullet-ruck-double-compartment-18l": ["back"], // +1.0 %.
+  "goruck-gr1-21l": ["back"], // +1.7 %.
+  "goruck-gr2-26l": ["back"], // +3.2 %.
+  "goruck-gr2-34l": ["back"], // +3.0 %.
 };
 
 /** A listing fit: the share of its band's scale its views are drawn at, and its ¾'s height over theirs. */
