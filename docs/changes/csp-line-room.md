@@ -1,7 +1,7 @@
 ### Changed
 
-- An unknown address that ends in a file extension, such as `/drawings/none.svg`, shows the "not found" page without its
-  styling. Its text and links still work.
+- An unknown address outside `/bags/` that ends like one of the site's own files, such as `/drawings/none.svg`, shows the
+  "not found" page without its styling. Its text and links still work.
 
 ### Security
 
