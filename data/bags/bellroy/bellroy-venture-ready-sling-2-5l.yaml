@@ -134,5 +134,13 @@ variants:
       read: '2026-12-24'
       quote: "Hidden rear pocket"
     luggage_pass_through: null
-features: []
+features:
+- id: bellroy-venture-ready-sling-2-5l-feature
+  text: "A divider keeps small items apart in the front pocket."
+  scope: design
+  status: approved
+  sources:
+  - bellroy-venture-ready-sling-2-5l
+  applies_to:
+  - bellroy-venture-ready-sling-2-5l-baida-nylon
 claims: []
