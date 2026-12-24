@@ -85,6 +85,17 @@ export function backpacksByWeight(family?: string, heaviestFirst = false): strin
   return bags.map(({ id }) => id);
 }
 
+/** The note above a list whose cards share one height scale: a listed bag drawn without a side has its own wording. */
+export function heightScaleNote(cardIds: readonly string[]): string {
+  const sideless = exportedModels().some(
+    ({ slug, drawings }) =>
+      cardIds.includes(`bag-${slug}`) && drawings.length > 0 && !drawings.some(({ view }) => view === "side"),
+  );
+  return sideless
+    ? "The front drawings share one height scale across all cards. Each card lists height, width and depth."
+    : "The front and side drawings share one height scale across all cards; read the dimension labels for width and depth.";
+}
+
 /** The file paths of a bag's approved front, side, back and ¾ drawings: the views every listing card shows. */
 export function approvedViews(slug: string): string[] {
   const model = exportedModels().find((each) => each.slug === slug);

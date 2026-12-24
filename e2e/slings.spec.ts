@@ -22,6 +22,28 @@ const cardsVisible = ".cards .card:visible";
 // Past CARDS_IN_HTML bags the list is split into numbered pages, with its comparison on a page of its own.
 const numbered = bags.length > CARDS_IN_HTML;
 
+test("fabric cards hold their longest names at 320 px with 200% text, and the page never scrolls sideways", {
+  tag: "@phone-light",
+}, async ({ page, browserName }) => {
+  test.skip(browserName !== "chromium", "the browser's text size is set through the Chromium DevTools protocol");
+  await page.setViewportSize({ width: 320, height: 640 });
+  await (await page.context().newCDPSession(page)).send("Page.setFontSizes", { fontSizes: { standard: 32 } });
+  for (const path of ["/slings", "/pouches"]) {
+    await page.goto(path);
+    await page.evaluate(() => document.fonts.load("800 36px Archivo"));
+    // The font is optional: a first visit can keep the fallback, the next one has it.
+    await page.reload();
+    const { over, width } = await page.locator(".fabric-grid").evaluate((grid) => ({
+      over: [...grid.children]
+        .filter((card) => card.getBoundingClientRect().right > grid.getBoundingClientRect().right + 0.5)
+        .map((card) => card.querySelector("h3")?.textContent),
+      width: document.documentElement.scrollWidth,
+    }));
+    expect(over, path).toEqual([]);
+    expect(width, path).toBeLessThanOrEqual(320);
+  }
+});
+
 async function expectModels(items: Locator, models: typeof bags, attribute = "data-model") {
   expect(models.length).toBeGreaterThan(0);
   // Waits for the bags, not their number: a filtered list can hold as many cards as the page it replaces.
