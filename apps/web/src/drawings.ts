@@ -719,7 +719,6 @@ export const BODY_BOXES: Readonly<Record<string, BodyBoxes>> = {
   },
   "bellroy-venture-grab-pack-27l": {
     front: [270.5, 2535.5, [0, 0, 1560, 2573]],
-    side: [31, 2511.5, [0, 0, 1165, 2573]],
     back: [280, 2536.5, [0, 0, 1565, 2573]],
   },
   "bellroy-venture-hauler-pack-57l": {
@@ -882,7 +881,7 @@ export const BODY_CENTRES: Readonly<
   "bellroy-venture-travel-crossbody-3l": { front: [1678, 3371], side: null, back: [1605, 3382] },
   "bellroy-venture-messenger-16l": { front: [1391, 2776], side: null, back: [1328, 2658] },
   "bellroy-venture-messenger-22l": { front: [1399.5, 2797], side: null, back: [1407, 2815] },
-  "bellroy-venture-grab-pack-27l": { front: [781.5, 1560], side: [692.5, 1165], back: [809.5, 1565] },
+  "bellroy-venture-grab-pack-27l": { front: [781.5, 1560], side: null, back: [809.5, 1565] },
   "bellroy-venture-hauler-pack-57l": { front: [698.5, 1406], side: [605.5, 1140], back: [774, 1491] },
   "bellroy-venture-ready-duffel-40l": { front: [1065, 2127], side: null, back: [1070, 2140] },
   "bellroy-venture-ready-duffel-55l": { front: [1071.5, 2138], side: null, back: [1165.5, 2365] },
@@ -1002,7 +1001,6 @@ export const SCALED_VIEWS: Readonly<Record<string, readonly View[]>> = {
   "bellroy-venture-travel-crossbody-3l": ["back"], // +5.7 %, with the blank space under its body.
   "bellroy-venture-messenger-16l": ["back"], // +2.5 % against the front, as it has no side view.
   "bellroy-venture-messenger-22l": ["back"], // -2.2 % against the front, as it has no side view.
-  "bellroy-venture-grab-pack-27l": ["front", "back"], // +9.5 % and +9.9 %.
   "bellroy-venture-ready-duffel-40l": ["back"], // +2.2 % against the front, as it has no side view.
   "bellroy-venture-ready-duffel-55l": ["back"], // -1.1 % against the front, as it has no side view.
   "bellroy-venture-travel-pack-26l": ["front", "back"], // +5.7 % and +6.7 %.
