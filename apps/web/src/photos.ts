@@ -47,13 +47,10 @@ export function photoClass(trim: Trim): string {
 const PHOTO_PRINT_CSS =
   "@media print{.media li{break-inside:avoid}.media ul{grid-template-columns:repeat(3,1fr);background:none}.media-col{border:0}.morep{display:none}}";
 
-/** Gallery rules for photo crops, version panes and additional interiors. */
+/** Gallery rules for photo crops and version panes, or for a second interior drawing on a bag without photos. */
 export function photoRules(models: readonly PublicModel[], switchSize = 1): string {
-  const multiple = models.some((model) => model.drawings.filter((d) => d.view === "open").length > 1);
   if (!models.some((model) => model.photos?.length))
-    return multiple
-      ? ".unscaled-panel>figure+figure .vw{margin:1rem auto}.unscaled-panel>figure+figure{break-inside:avoid}"
-      : "";
+    return ".unscaled-panel>figure+figure .vw{margin:1rem auto}.unscaled-panel>figure+figure{break-inside:avoid}";
   return PHOTO_DIGIT_CSS + photoPaneRules(models, switchSize) + PHOTO_PRINT_CSS;
 }
 
@@ -126,35 +123,26 @@ export function photoGroups(model: PublicModel, builds: readonly { slug: string 
 
 /** Radios own selection; these rules also work before scripts or without them. */
 function photoPaneRules(models: readonly PublicModel[], switchSize: number): string {
-  const galleries = models.filter((model) => model.photos?.length).map((model) => photoGroups(model, model.builds));
   const max = Math.max(switchSize, ...models.map((model) => model.builds.length));
   const chosen = (n: number) =>
     n === 1 ? '.card:not(:has(.bsw input:not([value="1"]):checked))' : `.card:has(.bsw input[value="${n}"]:checked)`;
   const indices = Array.from({ length: max }, (_, i) => i + 1);
-  // A shared photo can fall inside the first four for one version and outside them for another.
-  const variableOverflow = galleries.some(
-    ({ tiles, credits }) =>
-      tiles.some((t) => t.overflow && t.overflow !== t.versions) ||
-      credits.some(
-        (c) =>
-          (c.overflow.length && c.overflow.length !== c.versions.size) ||
-          (c.afterOverflow.length && c.afterOverflow.length !== c.after.length),
-      ),
-  );
   // The drawings need the phone panel's full height, so a photo without a caption grows into its caption's row there.
   let out =
     ".media li{display:grid}.photo-label,.photo-caption:not(:has(.photo-note)){display:none}.photo-note{display:inline}.media li:not(:has(.photo-note)){--ph:calc(min(78cqw,22rem) + 2.0625rem)}";
-  if (max > 1 && galleries.some((g) => g.empty)) {
+  // Every bag with photos and versions takes both sets of rules, needed or not: each combination left out would be
+  // another stylesheet, and another hash in the bag pages' policy (build/csp.ts).
+  if (max > 1) {
     out +=
       indices.map((n) => `${chosen(n)} .media-col[data-empty~="${n}"]`).join(",") +
       "{--md:block;--mh:0px;--photos:none;--credit:none;--dh:17.75rem}";
   }
-  if (galleries.some((g) => g.more)) {
-    out += variableOverflow
+  // A shared photo can fall inside the first four for one version and outside them for another.
+  out +=
+    max > 1
       ? `@media screen and (min-width:900px){${indices
           .map((n) => `${chosen(n)} .media-col:not(:has(.morep input:checked)) [data-o~="${n}"]`)
           .join(",")}{display:none}}`
       : "@media screen and (min-width:900px){.media-col:not(:has(.morep input:checked)) [data-o]{display:none}}";
-  }
   return `@supports selector(:has(*)){${out}}`;
 }
