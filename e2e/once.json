@@ -2653,6 +2653,13 @@
     "proof": "Redraw the panel without holding the pressed control while the later cards load, or hold it when it is off screen -> fails phone-light."
   },
   {
+    "file": "slings.spec.ts",
+    "title": "fabric cards hold their longest names at 320 px with 200% text, and the page never scrolls sideways",
+    "tag": "phone-light",
+    "reason": "Sets a 320x640 window at 200% text size; dark changes colour only.",
+    "proof": "Run 24 Dec 2026: with the cards' side padding growing with the text (1.375rem) the eight slings cards ran past their column and failed phone-light."
+  },
+  {
     "file": "weight-zoom.spec.ts",
     "title": "buttons, keys, Ctrl or Cmd with the wheel and a double click zoom, and Reset or 0 shows the whole chart",
     "tag": "once",
