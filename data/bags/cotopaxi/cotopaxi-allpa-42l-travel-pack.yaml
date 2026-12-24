@@ -1,0 +1,175 @@
+model:
+  id: cotopaxi-allpa-42l-travel-pack
+  brand: cotopaxi
+  label: Allpa 42L Travel Pack
+  family: Allpa
+  category: backpack
+  sub_styles: [travel-pack]
+  carry_modes: [backpack_straps, hand]
+  use: [travel]
+  build_class: structured
+  drawings:
+  - file: drawings/cotopaxi-allpa-42l-travel-pack/sketch/cotopaxi-allpa-42l-travel-pack-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/cotopaxi-allpa-42l-travel-pack/sketch/cotopaxi-allpa-42l-travel-pack-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/cotopaxi-allpa-42l-travel-pack/sketch/cotopaxi-allpa-42l-travel-pack-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/cotopaxi-allpa-42l-travel-pack/sketch/cotopaxi-allpa-42l-travel-pack-sketch-open.svg
+    kind: drawing
+    view: open
+    label: Main compartment
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews: []
+  pitch:
+    text: A travel backpack that opens like a suitcase with zipped mesh compartments on both sides.
+    basis: ours
+    decided: '2026-12-23'
+    source: cotopaxi-jp-allpa-42l-travel-pack
+variants:
+- id: allpa-42l-travel-pack-840d
+  name: Allpa 42L Travel Pack
+  short_name: 840D nylon
+  page: cotopaxi-allpa-42l-travel-pack
+  link:
+    url: https://www.cotopaxi.com/products/allpa-42l-travel-pack-3
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell: [nylon-840d-recycled-tpu, nylon-840d-recycled-ballistic-ripstop]
+    shell_as_written: 'Shell 1: 100% recycled 840D TPU-coated nylon; Shell 2: 100% recycled 840D ballistic ripstop nylon with a PFAS-free C0 DWR finish + PU backing (water-resistant)'
+    lining: 100% recycled ripstop polyester
+  volume_l: 42
+  weight_g: 1410
+  dims_cm:
+    h: 56
+    w: 36
+    d: 27
+  as_written:
+    weight: 3 lb 2 oz (1.41 kg)
+    dims: 22 x 14 x 11 in (56 x 36 x 27 cm)
+    volume: 42L
+    laptop: 15 in padded + fleece-lined laptop sleeve
+  units:
+    weight:
+      metric:
+        g: 1410
+        from: maker
+      imperial:
+        lb: 3.13
+        shown: 3 lb 2 oz
+        from: maker
+    dims:
+      metric:
+        cm: [56, 36, 27]
+        from: maker
+      imperial:
+        in: [22, 14, 11]
+        from: maker
+  laptop:
+    max_in: 15
+    type: padded, fleece-lined sleeve
+  opening: Suitcase-style, full-wrap zip
+  price:
+    amount: 255
+    currency: USD
+    seller: cotopaxi
+  colourways:
+  - name: Cotopaxi Black
+  - name: Blue Spruce/Abyss
+  - name: Fatigue
+  - name: Whiskey
+    page: cotopaxi-allpa-42l-travel-pack-whiskey
+  warranty: Cotopaxi replaces items with a manufacturing defect for the lifetime of the product.
+  checks:
+  - date: '2026-12-23'
+    source: cotopaxi-allpa-42l-travel-pack
+    basis: page
+    method: US product page, Specs + Care and Features; regular price
+    fields: [name, volume_l, weight_g, dims_cm, fabric.shell, fabric.lining, laptop, opening, price, colourways]
+  - date: '2026-12-23'
+    source: cotopaxi-allpa-42l-travel-pack-whiskey
+    basis: page
+    method: US product page for the Whiskey colour; same size, weight and materials; regular price
+    fields: [volume_l, weight_g, dims_cm, fabric.shell, fabric.lining, price, colourways]
+  - date: '2026-12-23'
+    source: cotopaxi-jp-allpa-42l-travel-pack
+    basis: page
+    method: Japanese maker page for this version
+    fields: [weight_g, laptop, opening]
+    note: 'It gives 1410g and 56x36x27cm, and lists a zipped mesh compartment on each side and a separate zipped laptop pocket at the back.'
+  - date: '2026-12-23'
+    source: cotopaxi-warranty
+    basis: page
+    method: Maker warranty policy
+    fields: [warranty]
+  card:
+    opens:
+      value: clamshell_flat
+      words: Opens flat like a suitcase
+      basis: page
+      source: cotopaxi-allpa-42l-travel-pack
+      read: '2026-12-23'
+      quote: Suitcase-style, full-wrap zipper opening
+    laptop_access:
+      value: own_compartment
+      basis: page
+      source: cotopaxi-jp-allpa-42l-travel-pack
+      read: '2026-12-23'
+      quote: 背面に裏地がフリース素材のラップトップ(最大15)用のパッド付きジッパーポケット
+    laptop_fits: null
+    zips:
+    - words: Lockable main zip (YKK)
+      basis: page
+      source: cotopaxi-allpa-42l-travel-pack
+      read: '2026-12-23'
+      quote: Security anti-theft YKK zippers with lockable main compartment
+    max_load: null
+    hip_belt:
+      value: included
+      words: stowable
+      basis: page
+      source: cotopaxi-allpa-42l-travel-pack
+      read: '2026-12-23'
+      quote: Tuckable shoulder straps and hip belt for checking the bag
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets:
+      value:
+        count: 1
+        kind: stretch
+      basis: page
+      source: cotopaxi-allpa-42l-travel-pack
+      read: '2026-12-23'
+      quote: Stretch mesh water bottle pocket (up to 32 oz)
+    hidden_pocket: null
+    luggage_pass_through:
+      value: true
+      basis: page
+      source: cotopaxi-allpa-42l-travel-pack
+      read: '2026-12-23'
+      quote: Pass-through strap slides over a roller bag handle
+features:
+- id: cotopaxi-allpa-42l-travel-pack-feature
+  text: A separate outside zip lets you pull out a laptop without opening the suitcase compartment.
+  scope: design
+  status: approved
+  sources: [cotopaxi-jp-allpa-42l-travel-pack]
+  applies_to:
+  - allpa-42l-travel-pack-840d
+claims: []
