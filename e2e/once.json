@@ -2658,6 +2658,55 @@
     "tag": "phone-light",
     "reason": "Sets a 320x640 window at 200% text size; dark changes colour only.",
     "proof": "Run 24 Dec 2026: with the cards' side padding growing with the text (1.375rem) the eight slings cards ran past their column and failed phone-light."
+    },
+    {
+    "file": "weight-chart.spec.ts",
+    "title": "the chart on /backpacks loads its own data file and no other, only as it comes near",
+    "tag": "once",
+    "reason": "Which data files load, and when, was the same in all four setups; width and theme change only how the chart is drawn.",
+    "proof": "Run 24 Dec 2026: loading the chart at once, fetching another chart's file with the data, and fetching one on a units or theme change each failed desktop-light on this page; untagged, the first two failed all four setups."
+  },
+  {
+    "file": "weight-chart.spec.ts",
+    "title": "the chart on /slings loads its own data file and no other, only as it comes near",
+    "tag": "once",
+    "reason": "Which data files load, and when, was the same in all four setups; width and theme change only how the chart is drawn.",
+    "proof": "Run 24 Dec 2026: loading the chart at once, fetching another chart's file with the data, and fetching one on a units or theme change each failed desktop-light on this page; untagged, the first two failed all four setups."
+  },
+  {
+    "file": "weight-chart.spec.ts",
+    "title": "the chart on /backpacks/uhmwpe loads its own data file and no other, only as it comes near",
+    "tag": "once",
+    "reason": "Which data files load, and when, was the same in all four setups; width and theme change only how the chart is drawn.",
+    "proof": "Run 24 Dec 2026: loading the chart at once, fetching another chart's file with the data, and fetching one on a units or theme change each failed desktop-light on this page; untagged, the first two failed all four setups."
+  },
+  {
+    "file": "weight-chart.spec.ts",
+    "title": "the chart on /backpacks/nylon loads its own data file and no other, only as it comes near",
+    "tag": "once",
+    "reason": "Which data files load, and when, was the same in all four setups; width and theme change only how the chart is drawn.",
+    "proof": "Run 24 Dec 2026: loading the chart at once, fetching another chart's file with the data, and fetching one on a units or theme change each failed desktop-light on this page; untagged, the first two failed all four setups."
+  },
+  {
+    "file": "weight-chart.spec.ts",
+    "title": "the chart on /backpacks/x-pac loads its own data file and no other, only as it comes near",
+    "tag": "once",
+    "reason": "Which data files load, and when, was the same in all four setups; width and theme change only how the chart is drawn.",
+    "proof": "Run 24 Dec 2026: loading the chart at once, fetching another chart's file with the data, and fetching one on a units or theme change each failed desktop-light on this page; untagged, the first two failed all four setups."
+  },
+  {
+    "file": "weight-chart.spec.ts",
+    "title": "the chart on /backpacks/canvas loads its own data file and no other, only as it comes near",
+    "tag": "once",
+    "reason": "Which data files load, and when, was the same in all four setups; width and theme change only how the chart is drawn.",
+    "proof": "Run 24 Dec 2026: loading the chart at once, fetching another chart's file with the data, and fetching one on a units or theme change each failed desktop-light on this page; untagged, the first two failed all four setups."
+  },
+  {
+    "file": "weight-chart.spec.ts",
+    "title": "the chart on /backpacks/ecopak loads its own data file and no other, only as it comes near",
+    "tag": "once",
+    "reason": "Which data files load, and when, was the same in all four setups; width and theme change only how the chart is drawn.",
+    "proof": "Run 24 Dec 2026: loading the chart at once, fetching another chart's file with the data, and fetching one on a units or theme change each failed desktop-light on this page; untagged, the first two failed all four setups."
   },
   {
     "file": "weight-zoom.spec.ts",

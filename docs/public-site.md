@@ -278,7 +278,8 @@ fabric family notes) is in `src/pages.tsx`.
   phone gets the narrow picture, and a list of 12 bags or fewer a chart half as tall. As the chart approaches the screen the directory loads the chart script,
   which requests the data with an integrity check. A failed download gets one retry. The picture
   stays until the interactive drawing is ready. In dark themes the page's `--sf` filter recolours it and its
-  key alike. The seal checks the data against `weightChartSchema`.
+  key alike. The seal checks the data against `weightChartSchema`. `bun run size` holds each page to one data file of at
+  most 14,000 B and fails on a chart data file no page owns (`docs/adr/amendments/0017-chart-data-per-page.md`).
 - `src/weight/draw.ts` draws the same axes and marks for the still and live views. Shape identifies
   the class and colour identifies the fabric. The largest mark shows the lightest build.
   Builds of one bag at the same volume and weight share a mark, split into equal slices of their fabric colours.
