@@ -205,6 +205,7 @@ test("a backpack filter updates card and comparison rows together from the keybo
   const cards = page.locator(".cards .card:not([hidden])");
   const comparison = page.locator("tbody tr:not([hidden])");
   const all = split ? await listCount(page.request, "/backpacks") : await cards.count();
+  expect(all).toBe(backpacks.length);
   if (!split) await expect(comparison).toHaveCount(all);
   await expect(page.locator("#bag-matador-edx")).toBeInViewport();
   if (split) {
