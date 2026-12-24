@@ -1,0 +1,75 @@
+name: warm-up probe (scratch)
+
+# Throwaway, never merged. Question: does one load of a page from a local copy cure the slow first live Lighthouse load
+# on a fresh runner? It starts only on a push to this exact branch. No secrets, no environment, no deploy, no artifact:
+# the figures are the PROBE lines in the logs.
+#
+# How the result is read, written before the run. One run decides; it is not repeated.
+#   Slow: total blocking time of 50 ms or more on a machine's first live load of /backpacks/x-pac.
+#   MERGE the warm-up only if at most 1 of the 8 `local` machines is slow and at least 4 of the 8 `none` machines are.
+#   DROP it on anything else: `local` slow on 2 or more, or fewer than 4 `none` slow (not shown).
+#   A machine with no result counts against the warm-up: as slow in `local`, as not slow in `none`.
+#   The 4 `neutral` machines (https://example.com first) never change that verdict. They are read for the cause only when
+#   at least 4 `none` machines are slow:
+#     local at most 1 slow, neutral at most 1: any first use of this Chrome is enough to cure it.
+#     local at most 1 slow, neutral 3 or 4:    Chrome must have drawn a page like ours first.
+#     local 2 or more slow, neutral at most 1: it is the machine's first load from the internet.
+#     local 2 or more slow, neutral 2 or more: neither first use nor the internet alone explains it.
+#     anything else:                           not told apart.
+on:
+  push:
+    branches: [scratch/lighthouse-warmup-probe]
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    name: ${{ matrix.arm }} ${{ matrix.machine }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    strategy:
+      fail-fast: false
+      max-parallel: 8
+      matrix:
+        include:
+            - { arm: local, machine: 1 }
+            - { arm: none, machine: 1 }
+            - { arm: local, machine: 2 }
+            - { arm: none, machine: 2 }
+            - { arm: neutral, machine: 1 }
+            - { arm: local, machine: 3 }
+            - { arm: none, machine: 3 }
+            - { arm: local, machine: 4 }
+            - { arm: none, machine: 4 }
+            - { arm: neutral, machine: 2 }
+            - { arm: local, machine: 5 }
+            - { arm: none, machine: 5 }
+            - { arm: local, machine: 6 }
+            - { arm: none, machine: 6 }
+            - { arm: neutral, machine: 3 }
+            - { arm: local, machine: 7 }
+            - { arm: none, machine: 7 }
+            - { arm: local, machine: 8 }
+            - { arm: none, machine: 8 }
+            - { arm: neutral, machine: 4 }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+          package-manager-cache: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: 1.4.2
+          no-cache: true
+      - name: Install (frozen lockfile, no package scripts)
+        run: bun install --frozen-lockfile --ignore-scripts
+      - name: Load the pages and print the figures
+        run: bun packages/checks/src/cli/warmup-probe.ts "$ARM" "$MACHINE"
+        env:
+          ARM: ${{ matrix.arm }}
+          MACHINE: ${{ matrix.machine }}
+          CHROME_PATH: /usr/bin/google-chrome
