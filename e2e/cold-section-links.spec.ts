@@ -178,3 +178,57 @@ test("a visit to #table whose page is cut off in the table still shows the rows 
   await expect(box).toHaveCSS("visibility", "visible");
   await expect(box.locator("tbody tr").first()).toBeVisible();
 });
+
+// The slings address is one where no section moves, yet Chromium counts cards that move above the window.
+for (const width of [320, 1280]) {
+  for (const path of ["/backpacks/x-pac?build=structured", "/slings?type=crossbody"]) {
+    test(`${path}#map stays in place at ${width} px when its filters apply after paint`, {
+      tag: width < 700 ? "@phone-light" : "@once",
+    }, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await watchShifts(page);
+      const gate = Promise.withResolvers<void>();
+      await page.route("**/listing-controls-*.js", async (route) => {
+        await gate.promise;
+        await route.continue();
+      });
+      await page.goto(`${path}#map`, { waitUntil: "domcontentloaded" });
+      const place = () =>
+        page.locator("#map").evaluate(async (section) => {
+          await document.fonts.ready;
+          await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+          const { shiftsSoFar } = window as unknown as { shiftsSoFar: () => Shifts };
+          return { top: section.getBoundingClientRect().top, shifts: structuredClone(shiftsSoFar()) };
+        });
+      const before = await place();
+      expect(Math.abs(before.top)).toBeLessThanOrEqual(1);
+      gate.resolve();
+      await expect(page.locator("[data-count]")).toContainText(/^\d+ of \d+ /);
+      const after = await place();
+      expect.soft(Math.abs(after.top - before.top)).toBeLessThanOrEqual(1);
+      expect(after.shifts).toEqual(before.shifts);
+    });
+  }
+
+  test(`a filtered list's chart stays in place when it clears the filters at ${width} px`, {
+    tag: width < 700 ? "@phone-light" : "@once",
+  }, async ({ page }) => {
+    const top = () => page.locator("#map").evaluate((section) => section.getBoundingClientRect().top);
+    const count = page.locator("[data-count]");
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/backpacks?volume=20-24");
+    await expect(count).toContainText(/^\d+ of \d+ /);
+    await page.locator('.bhero .jump a[href="#map"]').click();
+    await expect.poll(async () => Math.abs(await top())).toBeLessThanOrEqual(1);
+    // WebKit does not hold the page still when what is above it changes height, so neither does Chromium here.
+    await page.evaluate(() => {
+      document.documentElement.style.overflowAnchor = "none";
+      scrollBy({ top: -200, behavior: "instant" });
+    });
+    const before = await top();
+    expect(before).toBeGreaterThan(100);
+    await page.locator("#map").getByRole("button", { name: "Clear filters" }).click();
+    await expect(count).toContainText(/^\d+ backpacks/);
+    expect(Math.abs((await top()) - before)).toBeLessThanOrEqual(1);
+  });
+}
