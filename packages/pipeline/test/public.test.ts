@@ -2424,6 +2424,9 @@ const approved: Record<string, { versions: string[]; comparison?: string }> = {
   "goruck/goruck-gr2-34l": { versions: ["gr2-34l", "gr2-34l-waxed-canvas"] },
   "goruck/goruck-gr2-40l": { versions: ["gr2-40l"] },
   "goruck/goruck-gym-bag-38l": { versions: ["gym-bag-38l"] },
+  "peak-design/peak-design-city-backpack-15l": { versions: ["city-backpack-15l-mono-shell-660d"] },
+  "peak-design/peak-design-city-backpack-22l": { versions: ["city-backpack-22l-mono-shell-660d"] },
+  "peak-design/peak-design-travel-backpack-2-in-1-40l": { versions: ["travel-backpack-2-in-1-40l-versa-shell-330d"] },
   "peak-design/peak-design-travel-backpack-20l": { versions: ["travel-backpack-20l-versa-shell-330d"] },
   "peak-design/peak-design-travel-backpack-30l": {
     versions: ["travel-backpack-30l-versa-shell-400d", "travel-backpack-30l-x-pac-vx21"],
@@ -2439,6 +2442,8 @@ const approved: Record<string, { versions: string[]; comparison?: string }> = {
   },
   "peak-design/peak-design-travel-duffel-65l": { versions: ["travel-duffel-65l-versa-shell-600d"] },
   "peak-design/peak-design-travel-duffel-80l": { versions: ["travel-duffel-80l-versa-shell-600d"] },
+  "peak-design/peak-design-travel-duffelpack-65l": { versions: ["travel-duffelpack-65l-versa-shell-600d"] },
+  "peak-design/peak-design-travel-weekender-25l": { versions: ["travel-weekender-25l-versa-shell-330d"] },
   "pioneer-carry/pioneer-carry-panda-pack": { versions: ["pioneer-carry-panda-pack-mandarin-840"] },
   "boundary-supply/boundary-supply-errant-pro-x-pac-30l": {
     versions: ["boundary-supply-errant-pro-x-pac-30l-x-pac-vx07-ripstop"],

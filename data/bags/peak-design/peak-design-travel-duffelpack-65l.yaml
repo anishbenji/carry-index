@@ -1,0 +1,128 @@
+model:
+  id: peak-design-travel-duffelpack-65l
+  brand: peak-design
+  label: Travel Duffelpack 65L
+  family: Travel Duffelpack
+  category: duffel
+  sub_styles: [convertible-duffel]
+  carry_modes: [hand, backpack_straps]
+  use: [travel]
+  build_class: structured
+  drawings:
+  - file: drawings/peak-design-travel-duffelpack-65l/sketch/peak-design-travel-duffelpack-65l-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/peak-design-travel-duffelpack-65l/sketch/peak-design-travel-duffelpack-65l-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/peak-design-travel-duffelpack-65l/sketch/peak-design-travel-duffelpack-65l-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/peak-design-travel-duffelpack-65l/sketch/peak-design-travel-duffelpack-65l-sketch-open.svg
+    kind: drawing
+    view: open
+    label: Main compartment
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews: []
+  pitch:
+    text: An expandable duffel with padded shoulder straps and a hip belt for heavy kit.
+    basis: ours
+    decided: '2026-12-23'
+    source: peak-design-travel-duffelpack-65l
+variants:
+- id: travel-duffelpack-65l-versa-shell-600d
+  name: Travel Duffelpack 65L
+  short_name: Versa Shell 600D
+  page: peak-design-travel-duffelpack-65l
+  link:
+    url: https://www.peakdesign.com/global/products/travel-duffelpack
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell: [peak-design-versa-shell-600d-nylon]
+    shell_as_written: 'Weatherproof 100% recycled 600D nylon Versa Shell™ external fabric'
+    lining: 'High-visibility grey nylon'
+    other: '900D waterproof bottom liner'
+  volume_l: 45
+  weight_g: 1770
+  dims_cm:
+    h: 66
+    w: 38
+    d: 30
+  as_written:
+    weight: '1.77 kg (3.9 lb)'
+    dims: 'Standard: 66cm x 38 cm x 30cm (26" x 15" x 12"); Expanded: 66cm x 42 cm x 34cm (26" x 17" x 13")'
+    volume: '45L min, 65L max'
+  units:
+    weight:
+      metric:
+        g: 1770
+        from: maker
+      imperial:
+        lb: 3.9
+        from: maker
+    dims:
+      metric:
+        cm: [66, 38, 30]
+        from: maker
+      imperial:
+        in: [26, 15, 12]
+        from: maker
+  price:
+    amount: 239.95
+    currency: USD
+    seller: peak-design
+  colourways:
+  - name: Black
+  - name: Eclipse
+  - name: Ocean
+  - name: Sage
+  warranty: Peak Design's lifetime guarantee covers manufacturing defects and failures that stop a product working.
+  notes:
+    volume_l: 'The bag expands to 65 L.'
+    dims_cm: 'Expanded, it measures 420 mm wide and 340 mm deep.'
+  checks:
+  - date: '2026-12-24'
+    source: peak-design-travel-duffelpack-65l
+    basis: page
+    method: 'Maker product page; Specs, Materials and listed USD price'
+    fields: [name, volume_l, weight_g, dims_cm, fabric.shell, fabric.lining, price, colourways]
+    note: 'Every colour of this size was selected on the page; the specs were identical and no compare-at price was shown. The maker gives no axis labels. The bag is drawn upright, so the longest side is taken as height, the middle one as width and the shortest as depth. Volume and dimensions are the standard state, as on the Travel Backpack 30L. Black and Sage were out of stock on 24 Dec 2026.'
+  - date: '2026-12-23'
+    source: peak-design-warranty
+    basis: page
+    method: 'Maker warranty page'
+    fields: [warranty]
+  card:
+    opens: null
+    laptop_access: null
+    laptop_fits: null
+    zips: []
+    max_load: null
+    hip_belt: null
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets: null
+    hidden_pocket: null
+    luggage_pass_through: null
+features:
+- id: peak-design-travel-duffelpack-65l-feature
+  text: The straps tuck behind magnetic flaps to keep them out of the way in transit.
+  scope: design
+  status: approved
+  sources: [peak-design-travel-duffelpack-65l, outdoors-magic-peak-design-travel-duffelpack-65l]
+  applies_to:
+  - travel-duffelpack-65l-versa-shell-600d
+claims: []
