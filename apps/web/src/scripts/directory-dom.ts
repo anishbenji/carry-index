@@ -372,18 +372,31 @@ export function initDirectory(doc: Document): void {
   };
   let paint: (() => void) | undefined;
   /** Redraws with the control in use held still: the title, the scale note and the jump links above the panel change
-   *  with the list, and so do the panel's own groups. A control scrolled off screen is no longer in use. A numbered
-   *  combined list applies a shared Type late, so there the section the address names is held too, unless a page turns. */
+   *  with the list, and so do the panel's own groups. A control scrolled off screen is no longer in use. A numbered list
+   *  applies a shared address's filters late, so there the section at the top of the window is held once the whole list
+   *  is above it, or else the one the address names, unless a page turns or a bag is to be shown. */
   const hold = (
     redraw: () => void,
-    used: Element | null = panel.contains(doc.activeElement)
-      ? doc.activeElement
-      : COMBINED && anchor?.matches("section") && !later?.pages.wanted.push
-        ? anchor
-        : null,
-  ): void => {
+    used: Element | null = panel.contains(doc.activeElement) ? doc.activeElement : null,
+  ) => {
+    const packs = LARGE && doc.getElementById("packs");
+    let above = false;
+    if (later && packs && !later.pages.wanted.push && !later.pages.wanted.id) {
+      const bottomOf = (el: Element) => el.getBoundingClientRect().bottom;
+      above = bottomOf(packs) <= 1;
+      if (above) used = [...doc.querySelectorAll("#packs ~ section")].find((el) => bottomOf(el) > 1) ?? null;
+      else if (anchor?.matches("section")) used ??= anchor;
+    }
     const { top, bottom } = used?.getBoundingClientRect() ?? { top: 0, bottom: 0 };
     redraw();
+    // A link in the list can keep the keyboard focus while it is above the window, and losing its box could drop that.
+    if (packs && above && !packs.contains(doc.activeElement)) {
+      // Chromium counts a card that moves above the window as a layout shift when its old place in the page is where the
+      // window now is. A list laid out afresh has no old place. Nothing is painted in between: this is one task.
+      packs.style.display = "none";
+      packs.getBoundingClientRect();
+      packs.style.display = "";
+    }
     if (bottom > 0 && top < view.innerHeight && used?.getClientRects().length)
       view.scrollBy({ top: used.getBoundingClientRect().top - top, behavior: "instant" });
   };
@@ -399,11 +412,13 @@ export function initDirectory(doc: Document): void {
   };
 
   if (plot)
-    plot.clear = () => {
-      chosen = empty;
-      clearFields();
-      change();
-    };
+    // The button is in the chart, below the list that grows. WebKit does not make up for that by itself.
+    plot.clear = () =>
+      hold(() => {
+        chosen = empty;
+        clearFields();
+        change();
+      }, doc.getElementById("map"));
   const applyRange = (): void => {
     if (rangeInputs.some((input) => input.validity.badInput || !/^(?:\d{1,3})?$/.test(input.value))) {
       message("Use whole numbers from 0 to 999.");
