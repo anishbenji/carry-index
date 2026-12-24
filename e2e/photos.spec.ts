@@ -130,7 +130,10 @@ test(
   },
 );
 
-async function checkLabelClearance(draw: Locator, context: string) {
+/** The least room a live bag leaves beside a width or depth line: the NIID NEO N1L's has 0.8 px at 380 px. */
+const LINE_ROOM = 0.5;
+
+async function checkLabelClearance(draw: Locator, slug: string, context: string) {
   const clearances = await draw.evaluate((el) => {
     const panel = el.getBoundingClientRect();
     const caption = el.querySelector(".fig-cap");
@@ -156,6 +159,36 @@ async function checkLabelClearance(draw: Locator, context: string) {
       expect(part[edge], `${context} ${part.text} ${edge}`).toBeGreaterThanOrEqual(8);
     }
   }
+  // A width or depth line is drawn to scale and can be wider than its `.dw`; a height line is its `.dh`, checked above.
+  const views = await draw.evaluate((el) => {
+    const panel = el.getBoundingClientRect();
+    const shown = (part: Element) => part.checkVisibility({ opacityProperty: true, visibilityProperty: true });
+    return [...el.querySelectorAll(".dviews .vw")].flatMap((view) => {
+      const image = view.querySelector("img");
+      if (!image || !shown(image)) return [];
+      const lines = [...view.querySelectorAll(".dw span svg")].filter(shown).map((svg) => {
+        const line = svg.getBoundingClientRect();
+        return { width: line.width, left: line.left - panel.left, right: panel.right - line.right };
+      });
+      return [{ name: /-sketch-(\w+)\.svg/.exec(image.src)?.[1], lines }];
+    });
+  });
+  const sized = exportedModels()
+    .find((model) => model.slug === slug)
+    ?.builds.every((build) => build.dimensionsMm);
+  expect(sized, `${context}: a published width and depth`).toBe(true);
+  expect(views.length, context).toBeGreaterThan(0);
+  for (const { name, lines } of views) {
+    // No published length fits the ¾ view, and a tilted bag's height line is drawn like its width line.
+    const expected = name === "iso" ? 0 : name && TILTED[slug]?.[name] ? 2 : 1;
+    expect(lines, `${context} ${name}: lines drawn`).toHaveLength(expected);
+    for (const line of lines) {
+      expect(line.width, `${context} ${name} line`).toBeGreaterThan(0);
+      for (const edge of ["left", "right"] as const) {
+        expect(line[edge], `${context} ${name} line ${edge}`).toBeGreaterThanOrEqual(LINE_ROOM);
+      }
+    }
+  }
 }
 
 for (const slug of ["ula-cicada-22l", "tortuga-superlite-backpack", "ula-dragonfly-30l"]) {
@@ -175,7 +208,7 @@ for (const slug of ["ula-cicada-22l", "tortuga-superlite-backpack", "ula-dragonf
       const initial = await draw.boundingBox();
       for (const checked of [false, true]) {
         await switchViews.setChecked(checked);
-        await checkLabelClearance(draw, `${slug} ${width} ${checked}`);
+        await checkLabelClearance(draw, slug, `${slug} ${width} ${checked}`);
         const bounds = await draw.evaluate((el) => {
           const box = el.getBoundingClientRect();
           return {
@@ -292,7 +325,7 @@ for (const { widths, third } of LABEL_WIDTHS.flatMap((widths) => THIRDS.map((thi
             (checked ? second : first) + unscaled,
           );
           await images.evaluateAll((els) => Promise.all(els.map((el) => (el as HTMLImageElement).decode())));
-          await checkLabelClearance(draw, `${context} ${checked}`);
+          await checkLabelClearance(draw, slug, `${context} ${checked}`);
           rulers.push(
             ...(await draw
               .locator(".dviews .dh:visible")
