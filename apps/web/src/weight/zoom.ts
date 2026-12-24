@@ -25,12 +25,14 @@ export type Bar = readonly [
 ];
 
 /**
- * The zoom buttons, gestures and keys of the drawing in `svg`. `draw` draws a frame of a movement.
+ * The zoom buttons, gestures and keys of the drawing in `svg`. `details` can lie over the foot of the window.
+ * `draw` draws a frame of a movement.
  */
 export function zoomable(
   svg: SVGSVGElement,
   bar: HTMLElement,
   scale: WeightChart["scale"],
+  details: HTMLElement,
   draw: (moving: true) => Promise<void>,
 ) {
   const { x0, dx, low, dy } = scale;
@@ -72,9 +74,23 @@ export function zoomable(
     };
     const [x, w] = middle("minL", "maxL", x0, dx),
       [y, h] = middle("minG", "maxG", low, dy),
+      // The chart is taller than most windows: several bags take no more of it than shows at once.
+      shown = list.length > 1 ? Math.min(1, (innerHeight - bar.offsetHeight) / svg.clientHeight) : 1,
       kx = keep ? view.kx : clamp(0.55 / w, 1, 8),
-      ky = keep ? view.ky : clamp(0.8 / h, 1, 8);
+      ky = keep ? view.ky : clamp((0.8 * shown) / h, 1, 8);
     look(kx, ky, x - 0.5 / kx, 1 - y - 0.5 / ky);
+    if (keep) return;
+    // The page moves by the least that puts the bags between the buttons, held at the top of the window, and its foot or
+    // the details over it, with 28 px for a name above or below its mark. The highest bag wins. Measured only now, as
+    // the zoom can bring out the arrows.
+    const chart = svg.getBoundingClientRect(),
+      buttons = bar.getBoundingClientRect(),
+      at = (share: number) => chart.y + 25 + (share - view.y) * view.ky * (chart.height - 60),
+      top = Math.max(buttons.bottom, pan.getBoundingClientRect().bottom) - buttons.y + 28,
+      foot = (getComputedStyle(details).position === "fixed" ? details.getBoundingClientRect().y : innerHeight) - 28,
+      by = Math.min(Math.max(0, at(1 - y + h / 2) - foot), at(1 - y - h / 2) - top);
+    // Further up than the buttons' own place, they would move with the chart.
+    scrollBy(0, Math.max(by, Math.min(0, chart.y - buttons.height)));
   };
 
   /** The buttons by the key that presses each. */
