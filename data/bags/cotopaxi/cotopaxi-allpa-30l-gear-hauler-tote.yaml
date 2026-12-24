@@ -32,12 +32,6 @@ model:
     shows_variant: null
     credit: Carry Journal
     permission: own
-  - file: drawings/cotopaxi-allpa-30l-gear-hauler-tote/sketch/cotopaxi-allpa-30l-gear-hauler-tote-sketch-side.svg
-    kind: drawing
-    view: side
-    shows_variant: null
-    credit: Carry Journal
-    permission: own
   - file: drawings/cotopaxi-allpa-30l-gear-hauler-tote/sketch/cotopaxi-allpa-30l-gear-hauler-tote-sketch-open.svg
     kind: drawing
     view: open

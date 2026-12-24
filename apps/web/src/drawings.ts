@@ -628,7 +628,6 @@ export const BODY_BOXES: Readonly<Record<string, BodyBoxes>> = {
   "cotopaxi-allpa-30l-gear-hauler-tote": {
     front: [1079.7, 2454.7, [0, 0, 2014, 2500]],
     back: [1079.7, 2454.7, [0, 0, 1927, 2500]],
-    side: [863.5, 2238.5, [0, 0, 1222, 2500]],
   },
   "cotopaxi-allpa-60l-gear-hauler-tote": {
     front: [919.7, 2419.7, [0, 0, 2249, 2500]],
@@ -856,7 +855,7 @@ export const BODY_CENTRES: Readonly<
   "cotopaxi-allpa-42l-travel-pack": { front: [856, 1592], side: null, back: [820, 1636] },
   "cotopaxi-allpa-18l-daypack": { front: [742.8, 1486], side: [449, 1299], back: [781.7, 1571] },
   "cotopaxi-allpa-26l-daypack": { front: [723, 1382], side: [1011.3, 1614], back: [876, 1616] },
-  "cotopaxi-allpa-30l-gear-hauler-tote": { front: [1009.5, 2014], side: [615.8, 1222], back: [958.7, 1927] },
+  "cotopaxi-allpa-30l-gear-hauler-tote": { front: [1009.5, 2014], side: null, back: [958.7, 1927] },
   "cotopaxi-allpa-60l-gear-hauler-tote": { front: [1134.1, 2249], side: null, back: null },
   "goruck-bullet-ruck-classic-15l": { front: [754, 1689], side: [773, 1307] },
   "goruck-bullet-ruck-double-compartment-18l": { front: [782, 1656], side: [988, 1631] },
