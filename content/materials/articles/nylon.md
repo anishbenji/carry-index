@@ -87,7 +87,8 @@ ULA sells most of its packs in both fabrics. A commenter on ULA's post gives the
 - **ALPAKA Axoflux:** a recycled, PFAS-free fabric family. The 210D and 400D versions are recycled ripstop nylon. The 300D and 600D are polyester [^47][^48][^49][^50]. Some Flight Slings are lined with a nylon version, Axoflux X-Grid 210D [^65].
 - **GORUCK GR1 USA:** 1000D CORDURA [^51].
 - **Cotopaxi Allpa 35L:** the standard pack pairs TPU-coated 840D nylon with 840D ballistic ripstop nylon, both recycled *(maker claim)* [^70]. The Del Día version uses [deadstock](/glossary#g-deadstock) nylon *(maker claim)* [^71].
-- **Peak Design Versa Shell:** a recycled nylon canvas used in [solution-dyed](/glossary#g-sd) 330D on the Travel Backpack 20L, 400D on the Travel Backpack 30L, and solution-dyed 600D on the 35L and 80L Travel Duffels *(maker claim)* [^72][^73]. Coyote versions of the 30L backpack and 35L duffel use X-Pac VX21 Ocean Edition instead [^72][^73].
+- **Peak Design Versa Shell:** a nylon shell fabric used on the standard versions of these bags: 330D on the Travel Backpack 20L, Travel Backpack 2-in-1 40L and Travel Weekender 25L [^72][^74][^75], 400D on the Travel Backpacks 30L and 45L [^72], and 600D on the Travel Duffels 35L, 50L, 65L and 80L and the Travel Duffelpack 65L *(maker claim)* [^73][^76].
+- **Peak Design Mono Shell:** a 660D crinkle nylon used on the City Backpacks 15L and 22L, recycled and finished with a PFAS-free water repellent *(maker claim)* [^77].
 
 ## Living with it {#living}
 

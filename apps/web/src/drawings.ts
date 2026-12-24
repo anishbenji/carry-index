@@ -11,6 +11,8 @@ export const DRAWINGS: Readonly<Record<string, string>> = {
   "rework-toshi-sling-6l-v2": "rework-toshi-sling-6l-v2",
   "able-carry-daybreaker-2": "able-carry-daybreaker-2",
   "able-carry-max-edc": "able-carry-max-edc",
+  "able-carry-daily-plus-21l": "able-carry-daily-plus-21l",
+  "able-carry-thirteen-daybag-13l": "able-carry-thirteen-daybag-13l",
   "alpaka-momentum-duffel": "alpaka-momentum-duffel",
   "alpaka-momentum-sling": "alpaka-momentum-sling",
   "alpaka-pivot-backpack-18l": "alpaka-pivot-backpack-18l",
@@ -100,6 +102,9 @@ export const DRAWINGS: Readonly<Record<string, string>> = {
   "goruck-gr2-34l": "goruck-gr2-34l",
   "goruck-gr2-40l": "goruck-gr2-40l",
   "goruck-gym-bag-38l": "goruck-gym-bag-38l",
+  "peak-design-city-backpack-15l": "peak-design-city-backpack-15l",
+  "peak-design-city-backpack-22l": "peak-design-city-backpack-22l",
+  "peak-design-travel-backpack-2-in-1-40l": "peak-design-travel-backpack-2-in-1-40l",
   "peak-design-travel-backpack-20l": "peak-design-travel-backpack-20l",
   "peak-design-travel-backpack-30l": "peak-design-travel-backpack-30l",
   "peak-design-travel-backpack-45l": "peak-design-travel-backpack-45l",
@@ -107,6 +112,8 @@ export const DRAWINGS: Readonly<Record<string, string>> = {
   "peak-design-travel-duffel-50l": "peak-design-travel-duffel-50l",
   "peak-design-travel-duffel-65l": "peak-design-travel-duffel-65l",
   "peak-design-travel-duffel-80l": "peak-design-travel-duffel-80l",
+  "peak-design-travel-duffelpack-65l": "peak-design-travel-duffelpack-65l",
+  "peak-design-travel-weekender-25l": "peak-design-travel-weekender-25l",
 };
 
 /** Required unless `BODY_CENTRES` declares one absent (`absentViews`). */
@@ -215,6 +222,16 @@ export const BODY_BOXES: Readonly<Record<string, BodyBoxes>> = {
     side: [44, 1031, [0, 0, 668, 1046]],
     front: [63, 1070, [0, 0, 716, 1084]],
     back: [12, 1020, [0, 0, 876, 1032]],
+  },
+  "able-carry-daily-plus-21l": {
+    front: [165, 2446, [0, -2, 1628, 2590]],
+    back: [161.5, 2412, [22, 17, 1839, 2555]],
+    side: [158.5, 2360.5, [0, 0, 1542, 2500]],
+  },
+  "able-carry-thirteen-daybag-13l": {
+    front: [214, 2417, [0, -17, 1729, 2621]],
+    back: [121.5, 2133.5, [0, 60, 1743, 2394]],
+    side: [212.5, 2397.5, [0, -70, 2002, 2600]],
   },
   "alpaka-momentum-duffel": {
     front: [35.4, 396.2, [105, 19, 792, 408]],
@@ -631,6 +648,21 @@ export const BODY_BOXES: Readonly<Record<string, BodyBoxes>> = {
     front: [308, 2368, [0, 0, 4680, 2500]],
     side: [68, 2442, [0, 0, 2542, 2500]],
   },
+  "peak-design-city-backpack-15l": {
+    front: [138, 2362, [0, 0, 1624, 2500]],
+    back: [138, 2362, [0, 0, 1897, 2500]],
+    side: [138, 2362, [0, 0, 1575, 2500]],
+  },
+  "peak-design-city-backpack-22l": {
+    front: [138, 2362, [0, 0, 1542, 2500]],
+    back: [138, 2362, [0, 0, 1686, 2500]],
+    side: [138, 2362, [0, 0, 1333, 2500]],
+  },
+  "peak-design-travel-backpack-2-in-1-40l": {
+    front: [162, 2310, [0, 54, 1613, 2464]],
+    back: [161, 2295, [0, 68, 1590, 2448]],
+    side: [164, 2343, [0, 0, 1658, 2500]],
+  },
   "peak-design-travel-backpack-20l": {
     front: [186, 2410, [0, 0, 1823, 2500]],
     back: [192, 2417, [0, 0, 1839, 2500]],
@@ -664,6 +696,16 @@ export const BODY_BOXES: Readonly<Record<string, BodyBoxes>> = {
     front: [875, 2395, [0, 0, 3324, 2500]],
     side: [872, 2385, [0, 0, 1756, 2500]],
   },
+  "peak-design-travel-duffelpack-65l": {
+    front: [179, 2368, [0, 0, 1600, 2500]],
+    back: [175, 2311, [0, -33, 2079, 2439]],
+    side: [182.1, 2410.6, [0, -44, 1158, 2545]],
+  },
+  "peak-design-travel-weekender-25l": {
+    front: [604, 2355, [0, 0, 2822, 2500]],
+    back: [624, 2393, [0, -35, 2851, 2536]],
+    side: [615, 2359, [0, 0, 2171, 2500]],
+  },
 };
 
 /** Where a view's width or depth line is centred: `[centre, width]`, the body's middle and the viewBox's width it was
@@ -691,6 +733,8 @@ export const BODY_CENTRES: Readonly<
   "rework-toshi-sling-6l-v2": { front: [653, 1306], side: [255.5, 512], back: [594, 1262] },
   "able-carry-daybreaker-2": { front: [299, 612], side: [214, 500], back: [417.5, 778] },
   "able-carry-max-edc": { front: [358, 716], side: [373, 668], back: [381.5, 876] },
+  "able-carry-daily-plus-21l": { front: [815, 1628], side: [601, 1542], back: [891, 1839] },
+  "able-carry-thirteen-daybag-13l": { front: [891, 1729], side: [572.5, 2002], back: [883.5, 1743] },
   "alpaka-momentum-duffel": { front: [408.8, 792], side: [208.2, 417], back: [405.5, 816] },
   "alpaka-momentum-sling": { front: [324.4, 638], side: [163.3, 303], back: [319.4, 660] },
   "alpaka-pivot-backpack-18l": { front: [357.5, 718], side: [262, 498], back: [354, 737] },
@@ -780,6 +824,9 @@ export const BODY_CENTRES: Readonly<
   "goruck-gr2-34l": { front: [824, 1656], side: [984, 1709] },
   "goruck-gr2-40l": { front: [773, 1548], side: [796, 1469] },
   "goruck-gym-bag-38l": { front: [2350, 4680], side: [1277, 2542] },
+  "peak-design-city-backpack-15l": { front: [842, 1624], side: [1071, 1575], back: [935, 1897] },
+  "peak-design-city-backpack-22l": { front: [783, 1542], side: [555, 1333], back: [826, 1686] },
+  "peak-design-travel-backpack-2-in-1-40l": { front: [854, 1613], side: [744, 1658], back: [767, 1590] },
   "peak-design-travel-backpack-20l": { front: [979, 1823], side: [504.5, 1500], back: [860.5, 1839] },
   "peak-design-travel-backpack-30l": { front: [818.5, 1637], side: [1117, 1769], back: [858.5, 1678] },
   "peak-design-travel-backpack-45l": { front: [807.5, 1621], side: [627.5, 1233], back: [853, 1647] },
@@ -787,6 +834,8 @@ export const BODY_CENTRES: Readonly<
   "peak-design-travel-duffel-50l": { front: [1817.5, 3594], side: [905.5, 1831] },
   "peak-design-travel-duffel-65l": { front: [1786.5, 3482], side: [1008.5, 1996], back: [1637.5, 3291] },
   "peak-design-travel-duffel-80l": { front: [1659, 3324], side: [876.5, 1756] },
+  "peak-design-travel-duffelpack-65l": { front: [800, 1600], side: [578.9, 1158], back: [1034, 2079] },
+  "peak-design-travel-weekender-25l": { front: [1323, 2822], side: [1409, 2171], back: [1518, 2851] },
 };
 
 /** The views a set's `BODY_CENTRES` row declares it does not have. */

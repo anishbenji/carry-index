@@ -12,6 +12,48 @@ when that release's production deploy step finished. A release that changes noth
 Changes merged since the last release are described in [docs/changes/](docs/changes/), one file per change, until
 the release that deploys them lists them here.
 
+## [2026.12.24.11] - 2026-12-24
+
+Deployed 21:25 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/51618511727/attempts/1)).
+
+### Added
+
+- The Rework Toshi Pack 25L's page now has 5 more photos of the X-Pac version: the main compartment, the front pocket, the back and shoulder straps, the laptop compartment, and the fabric and zip pulls.
+- The NIID NEO N2's page now has 7 photos of the sling in Graphite Gray: front, three-quarter, side, back, the main compartment, the underside compartment, and the fabric and zip pulls.
+
+## [2026.12.24.10] - 2026-12-24
+
+Deployed 21:10 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/51615908840/attempts/1)).
+
+### Added
+
+- The Able Carry Daily Plus 21L, in re/cor 1000D, Cordura 1000D, Ballistic 1680D, X-Pac VX21 and X-Pac X42, with line
+  drawings of the bag closed and open.
+- The Able Carry Thirteen Daybag 13L, in re/cor 210D ripstop, X-Pac VX21 and X-Pac X42, with line drawings of the bag
+  closed and open.
+- Peak Design City Backpack 15L and 22L, with their specs, sources and line drawings.
+- Peak Design Travel Backpack 2-in-1 40L, Travel Weekender 25L and Travel Duffelpack 65L, with their specs, sources and line drawings.
+- A Weekenders section on the bags page, starting with the Travel Weekender 25L.
+- The nylon article adds Peak Design's Mono Shell.
+
+### Changed
+
+- The nylon article lists Peak Design's Versa Shell bags by fabric weight.
+
+## [2026.12.24.9] - 2026-12-24
+
+Deployed 21:00 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/51614279151/attempts/1)).
+
+This adds releases 2026.12.24.5 to 2026.12.24.8 to the changelog.
+
+A bag's drawings can now be a front and a three-quarter view alone, when its record says it has neither a side nor a back drawing.
+
+Two browser tests of the backpacks list now follow a bag or a filter onto a second page.
+
+### Fixed
+
+- Sharp corners in drawings made of strokes keep their drawn shape. This slightly changes the three-quarter view of the Evergoods Civic Panel Loader 16L and the open view of the Civic Access Pouch 2L.
+
 ## [2026.12.24.8] - 2026-12-24
 
 Deployed 18:44 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/51591593665/attempts/1)).
@@ -3423,7 +3465,10 @@ Deployed 15:46 IST. The first deployment, with no pages yet.
   data and only allowed files go out. A release is a build whose production deploy succeeded.
 - Security headers on every response.
 
-[Unreleased]: https://github.com/anishbenji/carry-index/compare/21455c3...main
+[Unreleased]: https://github.com/anishbenji/carry-index/compare/9ed4b1e...main
+[2026.12.24.11]: https://github.com/anishbenji/carry-index/compare/864d735...9ed4b1e
+[2026.12.24.10]: https://github.com/anishbenji/carry-index/compare/604ee78...864d735
+[2026.12.24.9]: https://github.com/anishbenji/carry-index/compare/21455c3...604ee78
 [2026.12.24.8]: https://github.com/anishbenji/carry-index/compare/5e9f257...21455c3
 [2026.12.24.7]: https://github.com/anishbenji/carry-index/compare/fe344cd...5e9f257
 [2026.12.24.6]: https://github.com/anishbenji/carry-index/compare/a8c02f3...fe344cd

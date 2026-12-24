@@ -18,8 +18,10 @@
   "/backpacks/x-pac/page/2",
   "/bags",
   "/bags/able-carry-core-sling-plus",
+  "/bags/able-carry-daily-plus-21l",
   "/bags/able-carry-daybreaker-2",
   "/bags/able-carry-max-edc",
+  "/bags/able-carry-thirteen-daybag-13l",
   "/bags/aer-city-pack-2",
   "/bags/aer-city-pack-pro-2-20l",
   "/bags/aer-city-pack-pro-2-24l",
@@ -100,6 +102,9 @@
   "/bags/moment-everything-sling-4l",
   "/bags/niid-neo-n1l",
   "/bags/niid-neo-n2",
+  "/bags/peak-design-city-backpack-15l",
+  "/bags/peak-design-city-backpack-22l",
+  "/bags/peak-design-travel-backpack-2-in-1-40l",
   "/bags/peak-design-travel-backpack-20l",
   "/bags/peak-design-travel-backpack-30l",
   "/bags/peak-design-travel-backpack-45l",
@@ -107,6 +112,8 @@
   "/bags/peak-design-travel-duffel-50l",
   "/bags/peak-design-travel-duffel-65l",
   "/bags/peak-design-travel-duffel-80l",
+  "/bags/peak-design-travel-duffelpack-65l",
+  "/bags/peak-design-travel-weekender-25l",
   "/bags/pioneer-carry-a4u-sling-2-0",
   "/bags/pioneer-carry-panda-pack",
   "/bags/rework-toshi-pack-20l-v2",
@@ -144,5 +151,6 @@
   "/slings/page/2",
   "/sources",
   "/totes",
-  "/uhmwpe-backpacks"
+  "/uhmwpe-backpacks",
+  "/weekenders"
 ]
