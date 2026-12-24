@@ -1,7 +1,7 @@
 ### Added
 
 - Added back drawings of 7 GORUCK bags: the Bullet Ruck Classic 15L and Double Compartment 18L, GR1 21L and 26L, and GR2 26L, 34L and 40L.
-- Added drawings of the open main compartment for 30 bags:
+- Added drawings of the open main compartment for 29 bags:
   - Able Carry Core Sling Plus, Daybreaker 2 and Max EDC
   - Aer City Pack 2 and Day Sling 4 Max
   - Almond Oak Travel Backpack V1 25L
@@ -14,5 +14,5 @@
   - Moment Everything Sling 4L
   - Pioneer Carry A4U Sling 2.0 and Panda Pack
   - Rework Toshi Pack 20L V2 and Toshi Sling 6L V2
-  - Tortuga Superlite Backpack and Superlite Daily
+  - Tortuga Superlite Daily
   - ULA Cicada 22L and Dragonfly 30L
