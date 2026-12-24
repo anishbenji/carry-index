@@ -25,7 +25,7 @@ import {
 } from "../src/drawings.ts";
 import { geometryCodeCss, listingGeometry } from "../src/listing-geometry.ts";
 import { modelSummary } from "../src/view.ts";
-import { edgeBytes } from "./site.ts";
+import { lighterAtEdge } from "./site.ts";
 
 /** A drawing file larger than this stops the build before it is read (the largest committed sketch is 235 kB). */
 export const MAX_DRAWING_BYTES = 1_000_000;
@@ -492,10 +492,14 @@ export function cleanFigure(svg: string): { text: string; width: number; height:
 
 /** How many numbers each path command this build rewrites takes (M's extra pairs are implicit lines). */
 const ARITY: Readonly<Record<string, number>> = { M: 2, L: 2, Q: 4, Z: 0 };
-/** One command letter or one number, with the separators before it (SVG path whitespace and commas only). */
-const PATH_TOKEN = /([ \t\r\n\f,]*)(?:([A-Za-z])|([-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?))/y;
-/** A number this build can rewrite without rounding: whole, or with one decimal (the drawings' 0.1 precision). */
-const TENTHS = /^-?(?:\d+(?:\.\d)?|\.\d)$/;
+const [SPACE, COMMA, MINUS, POINT, ZERO] = [0x20, 0x2c, 0x2d, 0x2e, 0x30];
+const isDigit = (code: number): boolean => code >= ZERO && code <= 0x39;
+
+/** One command of path data: its letter and its numbers, in whole tenths. */
+interface PathCommand {
+  letter: string;
+  args: number[];
+}
 
 /** A whole number of tenths, written as short as SVG allows: `-.5`, `12`, `3.4`. */
 function tenths(n: number): string {
@@ -510,33 +514,56 @@ function tenths(n: number): string {
  * Path data split into commands, numbers in whole tenths, or undefined if it is malformed or holds anything but
  * absolute M, L, Q and Z. A number finer than a tenth is refused too, or rounded to one when `round` is true.
  */
-function parsePathData(d: string, round = false): Array<{ letter: string; args: number[] }> | undefined {
-  const readable = round ? IS_NUMBER : TENTHS;
-  const commands: Array<{ letter: string; args: number[] }> = [];
-  PATH_TOKEN.lastIndex = 0;
-  let end = 0;
+function parsePathData(d: string, round = false): PathCommand[] | undefined {
+  // Read by character code: a regular expression per number took a third of the time a build spends on its drawings.
+  const commands: PathCommand[] = [];
+  let args: number[] | undefined;
   let afterNumber = false;
-  for (let match = PATH_TOKEN.exec(d); match; match = PATH_TOKEN.exec(d)) {
-    end = PATH_TOKEN.lastIndex;
-    const [, separator = "", letter, number] = match;
+  let at = 0;
+  for (;;) {
+    let commas = 0;
+    let code = d.charCodeAt(at);
+    while (code === SPACE || code === COMMA || (code >= 0x09 && code <= 0x0d && code !== 0x0b)) {
+      if (code === COMMA) commas++;
+      code = d.charCodeAt(++at);
+    }
+    const isNumber = isDigit(code) || code === MINUS || code === POINT;
     // SVG's grammar allows one comma, with any spaces around it, only between two numbers.
-    if (
-      separator.includes(",") &&
-      !(/^[ \t\r\n\f]*,[ \t\r\n\f]*$/.test(separator) && afterNumber && number !== undefined)
-    ) {
-      return undefined;
-    }
-    afterNumber = number !== undefined;
-    if (letter !== undefined) {
+    if (commas > 1 || (commas === 1 && !(afterNumber && isNumber))) return undefined;
+    if (at >= d.length) break;
+    afterNumber = isNumber;
+    if (!isNumber) {
+      const letter = d.charAt(at++);
       if (ARITY[letter] === undefined) return undefined;
-      commands.push({ letter, args: [] });
-    } else {
-      const last = commands.at(-1);
-      if (!last || number === undefined || !readable.test(number)) return undefined;
-      last.args.push(Math.round(Number(number) * 10));
+      args = [];
+      commands.push({ letter, args });
+      continue;
     }
+    // Digits, or a point with digits after it, or both; no exponent, which ends the number and is no command.
+    const start = at;
+    const negative = code === MINUS;
+    if (negative) code = d.charCodeAt(++at);
+    let value = 0;
+    let digits = 0;
+    for (; isDigit(code); digits++) {
+      value = value * 10 + code - ZERO;
+      code = d.charCodeAt(++at);
+    }
+    let decimals = 0;
+    if (code === POINT) {
+      code = d.charCodeAt(++at);
+      for (; isDigit(code); decimals++) {
+        if (decimals === 0) value = value * 10 + code - ZERO;
+        code = d.charCodeAt(++at);
+      }
+      if (decimals === 0) return undefined;
+    } else value *= 10;
+    if (!args || digits + decimals === 0 || (decimals > 1 && !round)) return undefined;
+    // Past 14 digits the sum above is no longer exact, and past one decimal it is not yet rounded.
+    if (digits > 14 || decimals > 1) args.push(Math.round(Number(d.slice(start, at)) * 10));
+    else args.push(negative ? -value : value);
   }
-  if (!/^[ \t\r\n\f]*$/.test(d.slice(end)) || commands[0]?.letter !== "M") return undefined;
+  if (commands[0]?.letter !== "M") return undefined;
   for (const { letter, args } of commands) {
     const arity = ARITY[letter] ?? 0;
     if (arity === 0 ? args.length > 0 : args.length === 0 || args.length % arity !== 0) return undefined;
@@ -732,14 +759,14 @@ const FLATTEN_LIMIT = 60;
  * outlines or as two turns of one, can still close. Throws, as `cleanDrawing` does, on a drawing the allow-list refuses.
  */
 export function gridDrawing(svg: string): string {
-  readDrawing(svg);
   const budget = { remaining: FLATTEN_LIMIT };
   let redrawn: string | undefined;
   try {
     redrawn = rewritePaths(svg, (d) => gridPathData(d, budget), PLAIN);
   } catch (error) {
-    // The drawing passed the allow-list above, so this is only something `PLAIN` does not list.
     if (!(error instanceof DrawingProblem)) throw error;
+    // `PLAIN` is part of the allow-list, so only a drawing it refuses still has to be read against the whole of it.
+    readDrawing(svg);
   }
   if (redrawn === undefined) return svg;
   const viewBox = viewBoxOf(svg);
@@ -759,7 +786,7 @@ export function servedDrawing(cleaned: string): string {
   const onGrid = gridDrawing(cleaned);
   if (onGrid === cleaned) return plain;
   const gridded = compactDrawing(onGrid);
-  return edgeBytes(gridded) < edgeBytes(plain) ? gridded : plain;
+  return lighterAtEdge(gridded, plain) ? gridded : plain;
 }
 
 /**
@@ -813,7 +840,8 @@ export function readSvgFile(
  * approval for all its required views gets no set and no files (35 r8). Each view gets its body correction (`bodyScale`, for
  * the views `scaledViews` lists) and its base alignment (`baseDrop`) from `bodyBoxes` where it has them (`BODY_BOXES`
  * and `SCALED_VIEWS` unless a test passes others). Throws, naming the file, on an approved drawing that is missing or
- * unusable, or whose body box does not fit it.
+ * unusable, or whose body box does not fit it. `serve` makes the text to emit from a cleaned drawing; nothing else in a
+ * set depends on it but the hash in each address, so a test of the figures alone may skip that slow step.
  */
 export function loadDrawings(
   repo: string,
@@ -827,6 +855,7 @@ export function loadDrawings(
   bodyCentres: typeof BODY_CENTRES = BODY_CENTRES,
   isoPresence: typeof ISO_PRESENCE = ISO_PRESENCE,
   listingFit: typeof LISTING_FIT = LISTING_FIT,
+  serve: (cleaned: string) => string = servedDrawing,
 ): {
   sets: Record<string, DrawingSet>;
   files: Map<string, string>;
@@ -930,7 +959,7 @@ export function loadDrawings(
       let text: string;
       try {
         const cleaned = cleanDrawing(readSvgFile(drawings, file.slice("drawings/".length), "drawing"));
-        text = servedDrawing(cleaned);
+        text = serve(cleaned);
         // The committed drawing's, not the served grid's: the body boxes are measured on it, and only the shape of the
         // `<img>` size matters to the page.
         const viewBox = viewBoxOf(cleaned);

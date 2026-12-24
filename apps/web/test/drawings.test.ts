@@ -17,6 +17,7 @@ import {
   drawingAddress,
   gridDrawing,
   isAllowListedName,
+  lineOutlines,
   loadDrawings,
   MAX_DRAWING_BYTES,
   readSvgFile,
@@ -43,6 +44,7 @@ import {
   dropPercent,
   EXTRA_VIEWS,
   ISO_PRESENCE,
+  LISTING_FIT,
   SCALED_VIEWS,
   shiftClass,
   tiltedCss,
@@ -110,11 +112,21 @@ function servedAddress(files: ReadonlyMap<string, string>, file: string): string
 const only = (code: string, all = approvals(REPO)) => all.filter(({ slug }) => DRAWINGS[slug] === code);
 
 let committed: ReturnType<typeof loadDrawings>["sets"] | undefined;
+/** Every committed set with its figures. Its drawings are read and checked but not served, so its addresses are not the site's. */
 const committedSets = () => {
-  committed ??= loadDrawings(REPO, approvals(REPO)).sets;
+  committed ??= loadDrawings(
+    REPO,
+    approvals(REPO),
+    BODY_BOXES,
+    SCALED_VIEWS,
+    BODY_CENTRES,
+    ISO_PRESENCE,
+    LISTING_FIT,
+    (text) => text,
+  ).sets;
   return committed;
 };
-// Four tests read these sets; no one of them should pay for serving every drawing inside its own time limit.
+// Four tests read these sets; no one of them should pay for reading every drawing inside its own time limit.
 beforeAll(() => void committedSets());
 
 const COMPACTED_TODAY = new Set([
@@ -468,6 +480,11 @@ describe("relativePathData", () => {
       "L1,1 2,2",
       "M0,0 1,1 Z3",
       "M0,0 #1,1",
+      "M+1,0 1,1Z",
+      "M1.,0 1,1Z",
+      "M0,0 1,--1Z",
+      "M0,0 1,-Z",
+      "M0,0 1,.Z",
       "",
     ]) {
       expect(relativePathData(d), d).toBe(d);
@@ -501,6 +518,23 @@ describe("relativePathData", () => {
     ]) {
       expect(relativePathData(d), JSON.stringify(d)).toBe(d);
     }
+  });
+
+  it("starts a new number at a second point or a minus sign", () => {
+    expect(relativePathData("M1000.5.5 1001-3Z")).toBe("m1000.5.5.5-3.5z");
+  });
+
+  it("reads a number of any length as JavaScript does, and rounds one finer than a tenth only when asked", () => {
+    const long = "123456789012345678.9";
+    expect(lineOutlines(`M${long},-0 2,2.2`)?.[0]?.points).toEqual([
+      [Math.round(Number(long) * 10), -0],
+      [20, 22],
+    ]);
+    expect(lineOutlines("M1.25,0 -2.25,2")).toBeUndefined();
+    expect(lineOutlines("M1.25,0 -2.25,2", true)?.[0]?.points).toEqual([
+      [13, 0],
+      [-22, 20],
+    ]);
   });
 
   it("accepts one comma, with or without spaces, between two numbers", () => {
