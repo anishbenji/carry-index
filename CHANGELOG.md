@@ -12,6 +12,80 @@ when that release's production deploy step finished. A release that changes noth
 Changes merged since the last release are described in [docs/changes/](docs/changes/), one file per change, until
 the release that deploys them lists them here.
 
+## [2026.12.24.8] - 2026-12-24
+
+Deployed 18:44 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/51591593665/attempts/1)).
+
+### Fixed
+
+- A bag whose laptop size and named laptop are the same shows the size once, with its source once. A bag that read “16″ · 16″ MacBook Pro” now reads “16″ MacBook Pro”.
+
+## [2026.12.24.7] - 2026-12-24
+
+Deployed 18:35 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/51590131047/attempts/1)).
+
+The browser tests of the backpacks lists share one rule for the height-scale note they expect.
+
+The build now stops, naming the addresses, when it would write a page that the list of published addresses does not hold.
+
+The site builds in less time: drawings are read faster and list pages are measured side by side, with the same files and the same checks.
+
+A bag's link to Peak Design's shop can now name two more sizes: 15 and 22 litres.
+
+### Added
+
+- Db Weigh Lighter Split Duffel 70L, with its specs, sources and line drawings.
+- Cotopaxi Allpa 42L Travel Pack in 840D nylon, with its specs, sources and line drawings.
+
+### Changed
+
+- The backpacks list has a fourth page.
+- The weight chart on the backpacks list has a break from 44 to 65 L, and the one on the UHMWPE backpacks list has a
+  break from 38 to 65 L.
+- The DSPTCH Unit Shoulder Bag's description says its jacket strap is built in.
+
+## [2026.12.24.6] - 2026-12-24
+
+Deployed 17:44 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/51581888259/attempts/1)).
+
+### Fixed
+
+- On a small phone with large text, the slings and pouches pages no longer slide sideways: the fabric cards keep to the
+  width of the screen.
+- In the weight chart, "Zoom to these" also moves the page, so the bags it zooms to are on screen where there is room.
+  Before, a bag could end up behind the zoom buttons or off the top or bottom of the screen.
+- In Safari, going back to a filtered list after opening a bag returns to that bag's card, even after a quick scroll down
+  the list.
+
+## [2026.12.24.5] - 2026-12-24
+
+Deployed 16:16 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/51567832509/attempts/1)).
+
+A bag's link to Bellroy's shop can now name its size, so it opens on that version.
+
+This adds releases 2026.12.24.1 to 2026.12.24.4 to the changelog.
+
+The check before each release can now accept a separate list of allowed styles and scripts for
+bag pages, and a fixed policy that allows nothing for files that are not pages.
+
+The size limit for the weight charts' data now applies to each page, no longer to all the charts
+added together, so more bags can be added. New checks hold each chart to one data file of its own.
+
+A bag's link to Bellroy's shop can now name five more sizes: 26, 30, 38, 40 and 55 litres.
+
+A browser test measures the weight chart's turned label where it is drawn, and another expects the
+height-scale note that suits the drawings the backpacks list holds.
+
+### Changed
+
+- An unknown address outside `/bags/` that ends like one of the site's own files, such as `/drawings/none.svg`, shows the
+  "not found" page without its styling. Its text and links still work.
+
+### Security
+
+- Bag pages and the other pages each have their own list of allowed styles and scripts, and drawings, icons and other
+  files may load nothing.
+
 ## [2026.12.24.4] - 2026-12-24
 
 Deployed 07:07 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/51483048914/attempts/1)).
@@ -3349,7 +3423,11 @@ Deployed 15:46 IST. The first deployment, with no pages yet.
   data and only allowed files go out. A release is a build whose production deploy succeeded.
 - Security headers on every response.
 
-[Unreleased]: https://github.com/anishbenji/carry-index/compare/654cba9...main
+[Unreleased]: https://github.com/anishbenji/carry-index/compare/21455c3...main
+[2026.12.24.8]: https://github.com/anishbenji/carry-index/compare/5e9f257...21455c3
+[2026.12.24.7]: https://github.com/anishbenji/carry-index/compare/fe344cd...5e9f257
+[2026.12.24.6]: https://github.com/anishbenji/carry-index/compare/a8c02f3...fe344cd
+[2026.12.24.5]: https://github.com/anishbenji/carry-index/compare/654cba9...a8c02f3
 [2026.12.24.4]: https://github.com/anishbenji/carry-index/compare/771ac88...654cba9
 [2026.12.24.3]: https://github.com/anishbenji/carry-index/compare/0830f72...771ac88
 [2026.12.24.2]: https://github.com/anishbenji/carry-index/compare/7cd8ffb...0830f72
