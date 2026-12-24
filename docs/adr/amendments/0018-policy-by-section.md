@@ -42,9 +42,10 @@ briefly served an unchanged file with a policy other than the new release's, and
 - A mistyped address that ends in a file extension, such as `/drawings/none.svg`, gets the 404 page without its styles
   or script. Its text and links still work.
 - Room, measured on 24 Dec 2026: the `/*` line falls from 1,921 characters to 1,165, so 15 more stylesheets or scripts
-  fit, and the `/bags/*` line is 787, so 22 more fit. All 27 kinds of bag stylesheet the templates can make would bring
-  it to 1,867. A test site of 500 backpacks gives the same two lines. The file has 15 rules of the 100 allowed.
-- `bun run size` fails a pull request when a built line reaches 1,800 characters, after 11 more hashes on `/*` or 18 on
+  fit, and the `/bags/*` line is 841, so 21 more fit. All 27 kinds of bag stylesheet the templates can make would bring
+  it to 1,867. A test site of 500 backpacks had the same two lines as the real site of that
+  day. The file has 15 rules of the 100 allowed.
+- `bun run size` fails a pull request when a built line reaches 1,800 characters, after 11 more hashes on `/*` or 17 on
   `/bags/*`, so all 27 kinds would trip that early warning while still within Cloudflare's 2,000.
-- The largest bag page is unchanged at 15,332 bytes, and the second largest grows by 146 to 15,225; the limit stays
-  16,000.
+- The largest bag page is unchanged at 15,332 bytes. The second largest, which this grows by 146, is 15,232. The limit
+  stays 16,000.
