@@ -145,7 +145,7 @@ const COMPACTED_TODAY = new Set([
 ]);
 
 // Independent of the build's converter, so the two cannot share a mistake.
-function absolutePoints(d: string): Array<{ cmd: string; pts: number[] }> {
+function absolutePoints(d: string, add = (a: number, b: number) => a + b): Array<{ cmd: string; pts: number[] }> {
   const tokens = d.match(/[MLQZmlqz]|[-+]?(?:\d+\.?\d*|\.\d+)/g) ?? [];
   const out: Array<{ cmd: string; pts: number[] }> = [];
   let x = 0;
@@ -171,7 +171,7 @@ function absolutePoints(d: string): Array<{ cmd: string; pts: number[] }> {
     const count = cmd.toUpperCase() === "Q" ? 4 : 2;
     const args = tokens.slice(i, i + count).map(Number);
     i += count;
-    const pts = args.map((v, k) => (rel ? v + (k % 2 === 0 ? x : y) : v));
+    const pts = args.map((v, k) => (rel ? add(k % 2 === 0 ? x : y, v) : v));
     out.push({ cmd: cmd.toUpperCase(), pts });
     x = pts[count - 2] ?? x;
     y = pts[count - 1] ?? y;
@@ -588,6 +588,32 @@ describe("compactDrawing", () => {
       (file) => !viewBoxOf(readFileSync(`${REPO}${file}`, "utf8")).every(Number.isInteger),
     );
     expect(fractional).toEqual([]);
+  });
+
+  it("keeps a stroked path where the source draws it when a browser adds its steps up in 32-bit floats", () => {
+    const { fround } = Math;
+    const points = Array.from(
+      { length: 400 },
+      (_, i) => `${(1500.1 + i * 0.7).toFixed(1)} ${(1900.3 - i * 1.3).toFixed(1)}`,
+    );
+    const lines = `M${points.join(" ")}ZM1200.7 1300.9 1210.2 1290.4`;
+    const curves = `M${points[0]}${points
+      .slice(1, 399)
+      .map((p, i) => (i % 2 === 0 ? `Q${p}` : ` ${p}`))
+      .join("")}`;
+    const strays = (d: string, attributes: string): number => {
+      const served =
+        pathData(compactDrawing(`<svg viewBox="0 0 2500 2500"><path ${attributes} d="${d}"/></svg>`))[0] ?? "";
+      expect(served.length).toBeLessThan(d.length);
+      const drawn = absolutePoints(served, (a, b) => fround(fround(a) + fround(b))).flatMap((c) => c.pts);
+      const want = absolutePoints(d).flatMap((c) => c.pts);
+      expect(drawn.length).toBe(want.length);
+      return Math.max(...want.map((v, i) => Math.abs(fround(v) - fround(drawn[i] ?? NaN))));
+    };
+    for (const d of [lines, curves]) {
+      expect(strays(d, 'fill="#111"')).toBeGreaterThan(0.001);
+      expect(strays(d, 'fill="none" stroke="#111"')).toBeLessThanOrEqual(0.0001);
+    }
   });
 
   it("rewrites only the d attribute of the path elements the tokenizer finds, never text elsewhere", () => {
