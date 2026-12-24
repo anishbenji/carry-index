@@ -501,6 +501,22 @@ instead: the command applies those rules only when given `--warn-speed-budgets l
 [live blocking-time amendment](adr/amendments/0017-live-blocking-middle.md)). Every call, local and pull request
 included, refuses a run whose report is a copy of another, also when its keys are written in another order.
 
+**The local warm-up.** Before it asks the live site for anything, the live check serves the `--built` folder on
+127.0.0.1:8828 (`e2e/serve.ts`) and loads each of the shard's pages from there once, in the same Chrome with the same
+Lighthouse settings. The runner image's own Chrome is slow the first time it draws a page like ours, whatever the page:
+in 54 live checks to 24 December 2026, the first load on a runner had a blocking time of 50 ms or more in 298 of 426
+shards, against 9 of 852 for the two loads after it. That left the middle of three as, in effect, the worse of two.
+
+A probe on 24 December 2026 (run 51637660966, `/backpacks/x-pac`, 20 fresh runners) tested the cure. The first live load
+was slow on 0 of 8 runners that had loaded a local copy first, on 8 of 8 that went straight to the live site, and on 3 of
+4 that had loaded `https://example.com` first. The local copy's own load was slow on all 8, so the internet is not
+needed for it, and a simple page does not cure it.
+
+The warm-up's Chrome can reach only 127.0.0.1, so it cannot fill Cloudflare's cache, and the judged loads are still the
+first three Lighthouse loads of the live page: none is dropped. Its blocking time is printed as "not judged" and counts
+for nothing. If the warm-up fails or passes 2 minutes, the log says so and the judged loads go ahead: a cold Chrome can
+only make their readings worse. Runs of a locally served build, pull requests included, have no warm-up.
+
 On pull requests and pushes to `main`, CI's `lighthouse` job passes `--one-run`: each page runs once, every budget
 below is judged on that run except LCP minus TTFB and total blocking time, and those two are printed as "not judged
 here" because the `speed check` job judges load and blocking time instead

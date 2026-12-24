@@ -3394,6 +3394,127 @@ describe("collectArgs", () => {
   });
 });
 
+// Each test starts the real command in its own Bun: CI's limit per test, not the 5 s default, on a busy machine.
+describe("the live command's local warm-up", { timeout: 15_000 }, () => {
+  /** The live rules apply to this origin only; every request to it is faked and logged. */
+  const LIVE = "https://carryjournal.com";
+  const CLI = fileURLToPath(new URL("../src/cli/lighthouse.ts", import.meta.url));
+  const PRELOAD = fileURLToPath(new URL("./fake-lighthouse-run.ts", import.meta.url));
+  const folders: string[] = [];
+  afterAll(() => {
+    for (const dir of folders) rmSync(dir, { recursive: true, force: true });
+  });
+  const sha256 = (text: string): string => createHash("sha256").update(text).digest("hex");
+  const LISTING = page("backpacks");
+  const HTML = "<!doctype html><title>Backpacks</title>";
+
+  interface Event {
+    what: "serve" | "stop" | "local" | "live" | "collect";
+    args?: string[];
+    url?: string;
+  }
+  /** Runs the real command on one live page, with only its processes and network faked (`fake-lighthouse-run.ts`). */
+  function check(tbts: { warmUp: number | "fails"; live: number[] }) {
+    const dir = mkdtempSync(join(tmpdir(), "carry-lighthouse-warm-up-"));
+    folders.push(dir);
+    const built = join(dir, "built");
+    mkdirSync(join(built, "backpacks"), { recursive: true });
+    writeFileSync(join(built, "robots.txt"), ROBOTS_TXT);
+    writeFileSync(join(built, "_headers"), HEADERS);
+    const pages = pagesToMeasure(true, readPhotos(REPO_ROOT), undefined, built);
+    for (const { path } of pages) {
+      const file = join(built, pageFile(path));
+      mkdirSync(join(file, ".."), { recursive: true });
+      writeFileSync(file, HTML);
+    }
+    const report = (origin: string, tbt: number, second: number, bad = false): unknown => {
+      const url = `${ORIGIN}${LISTING.path}`;
+      const result = lhr(LISTING.path, {
+        tbt,
+        ...(bad
+          ? { serverResponse: 987, cls: 0.5, performance: 0.1, accessibility: 0.5, seo: 0.5, afterTtfb: [987] }
+          : {}),
+        requests: [{ url, resourceType: "Document", networkRequestTime: 0, resourceSize: HTML.length }],
+        bodies: [{ url, sha256: sha256(HTML) }],
+      });
+      const timed = {
+        ...(withNavigationDiagnostics(result, bad ? { ...DIAGNOSTICS, cacheStatus: "MISS" } : DIAGNOSTICS) as object),
+        fetchTime: new Date(Date.UTC(2026, 11, 23, 10, 0, second)).toISOString(),
+      };
+      return JSON.parse(JSON.stringify(timed).replaceAll(ORIGIN, origin));
+    };
+    const plan = {
+      built,
+      live: LIVE,
+      events: join(dir, "events.jsonl"),
+      warmUp: tbts.warmUp === "fails" ? null : [report(ORIGIN, tbts.warmUp, 0, tbts.warmUp > 0)],
+      judged: tbts.live.map((tbt, i) => report(LIVE, tbt, i + 1)),
+    };
+    writeFileSync(plan.events, "");
+    writeFileSync(join(dir, "plan.json"), JSON.stringify(plan));
+    const shard = `${pages.findIndex((p) => p.path === LISTING.path) + 1}/${pages.length}`;
+    const args = ["--warn-speed-budgets", "live", "--base-url", LIVE, "--built", built, `--shard=${shard}`];
+    const run = spawnSync("bun", ["--preload", PRELOAD, CLI, ...args], {
+      encoding: "utf8",
+      env: { ...process.env, TMPDIR: dir, CHROME_PATH: "/fake/chrome", FAKE_LIGHTHOUSE_PLAN: join(dir, "plan.json") },
+    });
+    const lines = readFileSync(plan.events, "utf8").trim().split("\n");
+    return {
+      ...run,
+      output: `${run.stdout}${run.stderr}`,
+      built,
+      events: lines.map((line) => JSON.parse(line) as Event),
+    };
+  }
+
+  it("loads the built page once from this machine first, sending nothing to the live host, then judges three live loads", () => {
+    const { status, output, built, events } = check({ warmUp: 5000, live: [5, 91, 0] });
+    expect(status, output).toBe(0);
+    expect(output).toContain("not judged: backpacks (/backpacks) total blocking time 5000 ms");
+    expect(output).not.toMatch(/FAIL|WARN|MISS|987 ms/);
+    expect(output).toContain("pass total blocking time: 5 ms (budget under 50 ms; runs 5 ms, 91 ms, 0 ms)");
+
+    const stopped = events.findIndex((event) => event.what === "stop");
+    const before = events.slice(0, stopped);
+    expect(before.map((event) => event.what)).toEqual(["serve", "local", "collect"]);
+    expect(before[0]?.args?.slice(-2)).toEqual(["8828", built]);
+    expect(before[2]?.args).toContain("--numberOfRuns=1");
+    expect(before[2]?.args?.filter((arg) => arg.startsWith("--url="))).toEqual([`--url=${ORIGIN}/backpacks`]);
+    expect(before[2]?.args?.join(" ")).toContain("MAP * ~NOTFOUND, EXCLUDE 127.0.0.1");
+    expect(JSON.stringify(before)).not.toContain("carryjournal.com");
+
+    const collects = events.slice(stopped).filter((event) => event.what === "collect");
+    expect(collects).toHaveLength(1);
+    expect(collects[0]?.args).toContain("--numberOfRuns=3");
+    expect(collects[0]?.args?.filter((arg) => arg.startsWith("--url="))).toEqual([`--url=${LIVE}/backpacks`]);
+    expect(events[stopped + 1]?.what).toBe("live");
+  });
+
+  it("still fails a page slow in the live loads after a fast warm-up", () => {
+    const { status, output } = check({ warmUp: 0, live: [80, 90, 0] });
+    expect(status, output).toBe(1);
+    expect(output).toContain("total blocking time: 80 ms on the middle of 3 runs");
+  });
+
+  it("never lets the warm-up's report stand in for a missing live load", () => {
+    const { status, output } = check({ warmUp: 0, live: [0, 0] });
+    expect(status, output).toBe(1);
+    expect(output).toContain("expected 3 runs, got 2");
+  });
+
+  it("reports a failed warm-up and still passes a page quick in the live loads", () => {
+    const quick = check({ warmUp: "fails", live: [135, 0, 0] });
+    expect(quick.status, quick.output).toBe(0);
+    expect(quick.output).toContain("the judged runs go ahead without it");
+    expect(quick.events.map((event) => event.what)).toContain("stop");
+  });
+
+  it("still fails a page slow in the live loads when the warm-up failed", () => {
+    const slow = check({ warmUp: "fails", live: [135, 80, 0] });
+    expect(slow.status, slow.output).toBe(1);
+  });
+});
+
 describe("lhciEnv", () => {
   const inherited = {
     PATH: "/usr/bin:/bin",
