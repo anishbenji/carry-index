@@ -13,6 +13,7 @@ function listing(
     touched?: boolean;
     wheeled?: boolean;
     later?: boolean;
+    search?: string;
   } = {},
 ) {
   const doc = new DOMParser().parseFromString(
@@ -50,6 +51,7 @@ function listing(
     scrollBy: vi.fn(),
     navigator: { userActivation: { hasBeenActive: options.pressed ?? false } },
     matchMedia: () => new EventTarget(),
+    location: { search: options.search ?? "" },
     requestAnimationFrame: (cb: FrameRequestCallback) => frames.push(cb),
   });
   Object.defineProperty(doc, "defaultView", { value: view });
@@ -118,6 +120,17 @@ describe("the reader's place is kept in the history entry", () => {
     change(false);
     doc.dispatchEvent(new Event("scrollend"));
     expect(history.state).toBe("#place;bag-b;100.00;500.00;");
+  });
+
+  it.each([
+    { search: "?fabric=uhmwpe", state: "#place;bag-b;100.00;500.00;" },
+    { search: "", state: null },
+  ])("on a numbered list, needs no card above drawn once it is filtered: $search", ({ search, state }) => {
+    const { doc, history } = listing({ scrollY: 500, later: true, search });
+    const inside = doc.querySelector<HTMLElement>("#bag-a a");
+    if (inside) inside.checkVisibility = () => false;
+    doc.dispatchEvent(new Event("scrollend"));
+    expect(history.state).toBe(state);
   });
 
   it.each(["click", "change", "resize", "scrollend"])("follows what a %s moves, a fifth of a second later", (type) => {

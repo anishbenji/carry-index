@@ -2695,6 +2695,13 @@
     "proof": "Redraw the panel without holding the pressed control while the later cards load, or hold it when it is off screen -> fails phone-light."
   },
   {
+    "file": "slings.spec.ts",
+    "title": "fabric cards hold their longest names at 320 px with 200% text, and the page never scrolls sideways",
+    "tag": "phone-light",
+    "reason": "Sets a 320x640 window at 200% text size; dark changes colour only.",
+    "proof": "Run 24 Dec 2026: with the cards' side padding growing with the text (1.375rem) the eight slings cards ran past their column and failed phone-light."
+  },
+  {
     "file": "weight-chart.spec.ts",
     "title": "the chart on /backpacks loads its own data file and no other, only as it comes near",
     "tag": "once",
@@ -2889,5 +2896,33 @@
     "tag": "once",
     "reason": "The test sets its own widths; dark changes colour only.",
     "proof": "Observed: hold one 45 px line open for the buttons -> fails desktop-light."
+  },
+  {
+    "file": "weight-zoom.spec.ts",
+    "title": "Zoom to these on a phone 0 px into the chart shows one bag whole, and then leaves the page alone",
+    "tag": "phone-light",
+    "reason": "Sets a 390x780 window, where the zoom buttons hang over the chart; dark changes colour only.",
+    "proof": "Run 24 Dec 2026: with no scroll the bag ended 11 px under the details; scrolling when the bag was already in view moved the page 119 px. Both failed phone-light."
+  },
+  {
+    "file": "weight-zoom.spec.ts",
+    "title": "Zoom to these on a phone 300 px into the chart shows one bag whole, and then leaves the page alone",
+    "tag": "phone-light",
+    "reason": "Sets a 390x780 window, where the zoom buttons hang over the chart; dark changes colour only.",
+    "proof": "Run 24 Dec 2026: with no scroll the bag's top was 33 px under the buttons; scrolling when the bag was already in view moved the page 119 px. Both failed phone-light."
+  },
+  {
+    "file": "weight-zoom.spec.ts",
+    "title": "Zoom to these on a phone 0 px into the chart shows two bags whole, and then leaves the page alone",
+    "tag": "phone-light",
+    "reason": "Sets a 390x780 window, where the zoom buttons hang over the chart; dark changes colour only.",
+    "proof": "Run 24 Dec 2026: with no scroll the lower bag ended 44 px below the window; scrolling when both were already in view moved the page 57 px. Both failed phone-light."
+  },
+  {
+    "file": "weight-zoom.spec.ts",
+    "title": "Zoom to these on a phone 300 px into the chart shows two bags whole, and then leaves the page alone",
+    "tag": "phone-light",
+    "reason": "Sets a 390x780 window, where the zoom buttons hang over the chart; dark changes colour only.",
+    "proof": "Run 24 Dec 2026: with no scroll the upper bag's top was 123 px under the buttons; scrolling when both were already in view moved the page 57 px. Both failed phone-light."
   }
 ]
