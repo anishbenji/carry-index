@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { exportedListing, heightScaleNote } from "./drawing-catalogue.ts";
+import { exportedModels, heightScaleNote } from "./drawing-catalogue.ts";
 
 const UHMWPE = "/backpacks/uhmwpe";
 
@@ -34,7 +34,11 @@ test.describe("without JavaScript", () => {
 
 test("the scale note hides with no matching backpacks and returns with the full list", async ({ page }) => {
   await page.goto(`${UHMWPE}?volume=998-999`);
-  const text = heightScaleNote(exportedListing().map(({ slug }) => `bag-${slug}`));
+  const listed = exportedModels().filter(
+    ({ category, builds }) =>
+      category === "backpack" && builds.some((b) => [b.fabric, ...(b.alsoFabrics ?? [])].includes("uhmwpe")),
+  );
+  const text = heightScaleNote(listed.map(({ slug }) => `bag-${slug}`));
   const note = page.locator("#packsH + p");
   const cards = page.locator("#packs .card:visible");
   await expect(note).toBeVisible();
