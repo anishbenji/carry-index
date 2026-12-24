@@ -80,7 +80,7 @@ model:
     alt: "Main compartment opened flat, showing the tan lining, a slip pocket and zipped mesh pockets"
     credit_text: "Carry Journal, edited"
     view: "detail"
-    edits: "Background removed and colours corrected"
+    edits: "Background removed, a small edge retouched and colours corrected"
     widths: [640,1600]
     trim: {"left":236,"right":236}
     sha256: {"avif":"8eb3afbf1b97f62b11a23e65fecf928894c01923c3899cad5451941a99f2559b","webp":"7daca2144c6a99a58bef5e88c6b5cdf9b80c865a29388ed72d1c685302cbf7e7","avif_large":"56059a7bb0560e90d396b65507ace63e1344ed8787632e6b0ef8cdeb33d92491","webp_large":"d9cff8598e7763e22490e223f5956e5fa92d2b354d4d3b3aecc2212de4804739"}
@@ -100,7 +100,7 @@ model:
     alt: "Back of the backpack at an angle, with padded shoulder straps, a top handle and a sternum strap"
     credit_text: "Carry Journal, edited"
     view: "back"
-    edits: "Background removed and colours corrected"
+    edits: "Background removed, perspective straightened and colours corrected"
     widths: [640,1600]
     trim: {"left":115,"right":115}
     sha256: {"avif":"de6916ad6166d963d4575ebf5e2b8b67c291a31077aa62f848843becbffa4573","webp":"862080d6e09bcdaecbaf2d4a7f95656da6485e97583011631a4a5f8ebeefa504","avif_large":"2fb439167c6ddaaf7b76ad39db239e41810175bd4a75aa0a3df86d16cdb172b3","webp_large":"da9fe6d608133c4689c53161cdb5260af9b18889a081f53a7e28b5935f43fcdb"}
