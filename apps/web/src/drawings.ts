@@ -562,6 +562,7 @@ export const BODY_BOXES: Readonly<Record<string, BodyBoxes>> = {
   "aer-street-sling": {
     front: [256, 2428, [0, 0, 1904, 2500]],
     back: [265, 2469.5, [0, 0, 1907, 2500]],
+    side: [289.7, 2461.7, [0, 0, 1397, 2472]],
   },
   "aer-go-sling-2": {
     front: [262, 2469.5, [0, 0, 4228, 2500]],
@@ -803,7 +804,7 @@ export const BODY_CENTRES: Readonly<
   "aer-pro-sling": { front: [2030.5, 3840], side: [750.5, 2693], back: [1577, 3387] },
   "aer-city-sling-3": { front: [3468, 6726], side: null, back: [3448, 7155] },
   "aer-travel-sling-2": { front: [1976.5, 3993], side: null, back: [1808, 3685] },
-  "aer-street-sling": { front: [1004.5, 1904], side: null, back: [889, 1907] },
+  "aer-street-sling": { front: [1004.5, 1904], side: [804.6, 1397], back: [889, 1907] },
   "aer-go-sling-2": { front: [2153.5, 4228], side: null, back: [2960, 6168] },
   "aer-go-pack-2": { front: [896, 1792], side: [922, 1534], back: [1036.5, 2086] },
   "db-weigh-lighter-backpack-25l": { front: [650.5, 1290], side: [515.5, 1121], back: [783, 1580] },
