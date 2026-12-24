@@ -601,8 +601,12 @@ export function lineOutlines(d: string, round = false): Outline[] | undefined {
  * output describes is exactly the input's. Handles absolute M (with implicit lines), L, Q and Z with whole or
  * one-decimal numbers, which is all the committed drawings use; any other path data, malformed path data, or a
  * path the relative form would not shorten comes back unchanged.
+ *
+ * A browser adds the steps up in 32-bit floats, so rounding builds up along a path. Where that would put a point
+ * more than `drift` units from where its absolute coordinates do, the command is written absolute, which starts the
+ * sum afresh.
  */
-export function relativePathData(d: string): string {
+export function relativePathData(d: string, drift = Number.POSITIVE_INFINITY): string {
   const commands = parsePathData(d);
   if (!commands) return d;
   let out = "";
@@ -619,25 +623,31 @@ export function relativePathData(d: string): string {
       out += joined ? text : ` ${text}`;
       previous = text;
     }
-    implicit = letter === "m" ? "l" : letter === "z" ? "" : letter;
+    implicit = letter === "m" ? "l" : letter === "M" ? "L" : letter === "z" ? "" : letter;
   };
   let [x, y, startX, startY] = [0, 0, 0, 0];
+  const float = (n: number): number => Math.fround(n / 10);
+  let [drawnX, drawnY, drawnStartX, drawnStartY] = [0, 0, 0, 0];
   for (const { letter, args } of commands) {
     if (letter === "Z") {
       write("z", []);
-      [x, y] = [startX, startY];
+      [x, y, drawnX, drawnY] = [startX, startY, drawnStartX, drawnStartY];
       continue;
     }
     const arity = ARITY[letter] ?? 2;
     for (let i = 0; i < args.length; i += arity) {
       const moveto = letter === "M" && i === 0;
-      write(
-        moveto ? "m" : letter === "Q" ? "q" : "l",
-        args.slice(i, i + arity).map((v, k) => v - (k % 2 === 0 ? x : y)),
-      );
-      x = args[i + arity - 2] ?? x;
-      y = args[i + arity - 1] ?? y;
-      if (moveto) [startX, startY] = [x, y];
+      const command = moveto ? "M" : letter === "Q" ? "Q" : "L";
+      const points = args.slice(i, i + arity);
+      const steps = points.map((v, k) => v - (k % 2 === 0 ? x : y));
+      let drawn = steps.map((v, k) => Math.fround((k % 2 === 0 ? drawnX : drawnY) + float(v)));
+      if (drawn.some((v, k) => Math.abs(v - float(points[k] ?? 0)) > drift)) {
+        write(command, points);
+        drawn = points.map(float);
+      } else write(command.toLowerCase(), steps);
+      [x, y] = [points.at(-2) ?? x, points.at(-1) ?? y];
+      [drawnX, drawnY] = [drawn.at(-2) ?? drawnX, drawn.at(-1) ?? drawnY];
+      if (moveto) [startX, startY, drawnStartX, drawnStartY] = [x, y, drawnX, drawnY];
     }
   }
   return out.length < d.length ? out : d;
@@ -664,9 +674,17 @@ export function rewritePaths(
   return from === 0 ? undefined : out + svg.slice(from);
 }
 
+/**
+ * How far, in viewBox units, a stroked path's points may drift. The tip inside a stroke's sharp corner can jump by
+ * most of a pixel for a move of two thousandths, where a filled edge only changes shade. A 32-bit float holds
+ * coordinates of 1,024 to 2,048 to about this precision, so a smaller limit would gain next to nothing.
+ */
+const STROKE_DRIFT = 0.0001;
+
 /** The drawing with each path rewritten by `relativePathData`; a drawing the allow-list refuses throws. */
 export function compactDrawing(svg: string): string {
-  return rewritePaths(svg, relativePathData) ?? svg;
+  const drift = /\sstroke="/.test(svg) ? STROKE_DRIFT : undefined;
+  return rewritePaths(svg, (d) => relativePathData(d, drift)) ?? svg;
 }
 
 /** How many steps of the served drawings' grid one viewBox unit of the committed drawing is divided into. */
