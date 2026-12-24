@@ -1,23 +1,11 @@
-import {
-  closeSync,
-  existsSync,
-  mkdirSync,
-  mkdtempSync,
-  openSync,
-  readdirSync,
-  readFileSync,
-  rmSync,
-  statSync,
-} from "node:fs";
+import { closeSync, mkdirSync, mkdtempSync, openSync, readdirSync, readFileSync, rmSync, statSync } from "node:fs";
 import { createServer } from "node:net";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { readPhotos } from "../../../pipeline/src/catalogue.ts";
 import type { LighthousePage, RunMetrics } from "../lighthouse.ts";
 import {
-  ATTEMPTS_FILE,
   answersOk,
-  attemptsLine,
   builtPageExists,
   COMPARE_BASE_PORT,
   COMPARE_DEADLINE_MS,
@@ -31,7 +19,6 @@ import {
   evaluatePage,
   journalPost,
   LIGHTHOUSE_RUNS,
-  lhciCommand,
   lhciEnv,
   liveServerResponseRuleApplies,
   loadBaseSite,
@@ -323,8 +310,7 @@ async function runCollect(
   let proc: GroupProcess;
   try {
     // Not spawnSync: the signal handlers above must be able to run, and stop it, while it works.
-    const lhci = lhciCommand(REPO_ROOT, args);
-    proc = spawnGroup(lhci.command, lhci.args, {
+    proc = spawnGroup(join(REPO_ROOT, "node_modules", ".bin", "lhci"), args, {
       cwd: dir,
       env: lhciEnv(process.env, chrome),
       stdio: ["ignore", log, log],
@@ -354,8 +340,6 @@ async function runCollect(
   if (timedOut) throw new Error(timeoutMessage);
   if (collected !== 0) {
     for (const line of collectFailureLines(readFileSync(logPath, "utf8"), process.env, pages)) console.error(line);
-    const attempts = join(dir, ATTEMPTS_FILE);
-    console.error(attemptsLine(existsSync(attempts) ? readFileSync(attempts, "utf8") : undefined));
     throw new Error(`lhci collect exited with ${collected}`);
   }
 }

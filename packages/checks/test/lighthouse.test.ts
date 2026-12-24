@@ -774,10 +774,14 @@ describe("runsByPage", () => {
       for (const bad of ["\n", "\r", "::error", "##[", "s3cr3t", "leak123", "pass@"]) expect(line).not.toContain(bad);
     });
 
-    it("prints at most five elements of a load, and how many it left out", () => {
-      const { shifts } = evaluate([0.5, 0, 0], rows(...Array.from({ length: 8 }, (_, i) => row(`link ${i}`, 0.05))));
-      expect(shifts).toHaveLength(6);
-      expect(shifts[5]).toBe("  run 1 shifted 0.5: 3 more");
+    it("reads only the first five rows and three causes of a load", () => {
+      const causes = ["one", "two", "three", "four"].map((cause) => ({ cause }));
+      const items = Array.from({ length: 8 }, (_, i) => ({ ...row(`link ${i}`, 0.05), subItems: { items: causes } }));
+      const { shifts } = evaluate([0.5, 0, 0], rows(...items));
+      expect(shifts).toHaveLength(5);
+      expect(shifts[4]).toBe(
+        '  run 1 shifted 0.5: header > nav.topnav > a "link 4", score 0.05, cause: one; two; three',
+      );
     });
   });
 
