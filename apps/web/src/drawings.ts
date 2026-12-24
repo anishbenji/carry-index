@@ -627,7 +627,7 @@ export const BODY_BOXES: Readonly<Record<string, BodyBoxes>> = {
   },
   "cotopaxi-allpa-30l-gear-hauler-tote": {
     front: [1079.7, 2454.7, [0, 0, 2014, 2500]],
-    back: [1079.7, 2454.7, [0, 0, 1927, 2500]],
+    back: [128.7, 1503.7, [0, 951, 1927, 1549]],
   },
   "cotopaxi-allpa-60l-gear-hauler-tote": {
     front: [919.7, 2419.7, [0, 0, 2249, 2500]],
@@ -991,6 +991,7 @@ export const SCALED_VIEWS: Readonly<Record<string, readonly View[]>> = {
   "goruck-gym-bag-38l": ["front"], // +15.2 %: the handles stand above the front's body.
   // Approved with its listing size (owner, 24 Dec 2026).
   "cotopaxi-allpa-42l-travel-pack": ["back"], // +2.5 % against the front, as it has no side view.
+  "cotopaxi-allpa-30l-gear-hauler-tote": ["back"], // 38.0 %: the front view has the handles up.
 };
 
 /** A listing fit: the share of its band's scale its views are drawn at, and its ¾'s height over theirs. */
