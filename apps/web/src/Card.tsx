@@ -2,7 +2,7 @@ import type { ClaimSourceRef, PublicBuild, PublicClaim, PublicModel, SourceRef }
 import type { JSX } from "@solidjs/web";
 import { For, Show } from "solid-js";
 import { applies, hasScopedClaims, paneList } from "./build-switch.ts";
-import type { ChecklistRow } from "./card-facts.ts";
+import type { ChecklistRow, CreditedText } from "./card-facts.ts";
 import { checklistRows, laptopFacts, specFacts } from "./card-facts.ts";
 import { entryTokens, versionTokens } from "./directory.ts";
 import {
@@ -804,6 +804,27 @@ function Per(props: { source: PublicBuild["weightSource"]; what: string; build: 
   );
 }
 
+/** A cell's value of one or more entries: on a bag page (`credit`) each on its own line with its sources, else in a row. */
+function Entries(props: { entries: readonly CreditedText[]; build: string; credit: boolean }) {
+  // A source credit is a block, so on a bag page it has already ended the line before.
+  const between = props.credit ? " " : " · ";
+  return (
+    <dd>
+      <For each={props.entries}>
+        {(entry, i) => (
+          <>
+            {i() > 0 ? between : ""}
+            {entry.text}
+            <For each={entry.credits}>
+              {({ source, what }) => <Per source={source} what={what} build={props.build} credit={props.credit} />}
+            </For>
+          </>
+        )}
+      </For>
+    </dd>
+  );
+}
+
 function Checklist(props: { rows: readonly ChecklistRow[]; subject: string; bag: boolean }) {
   return (
     <dl class="specs card-checklist">
@@ -852,6 +873,9 @@ function Specs(props: { build: PublicBuild; subject: string; bag: boolean; perLi
   const b = props.build;
   const facts = specFacts(b);
   const laptops = laptopFacts(b);
+  const access = facts.laptopAccess;
+  if (access) laptops.push({ text: access.text, credits: [{ source: access.source, what: "laptop access" }] });
+  const zips = facts.zips.map(({ words, source }) => ({ text: words, credits: [{ source, what: "zips" }] }));
   const styles = shownFabrics(b);
   const grades = props.bag && styles.length === 0 ? [formatFabric(b.fabric)] : styles;
   const base = props.bag ? shownBase(b) : undefined;
@@ -1016,47 +1040,16 @@ function Specs(props: { build: PublicBuild; subject: string; bag: boolean; perLi
           </div>
         )}
       </Show>
-      <Show when={laptops.length > 0 || facts.laptopAccess}>
+      <Show when={laptops.length > 0}>
         <div>
           <dt>Laptop</dt>
-          <dd>
-            <For each={laptops}>
-              {(laptop, index) => (
-                <>
-                  {index() > 0 ? " · " : ""}
-                  {laptop.text}
-                  <For each={laptop.credits}>
-                    {({ source, what }) => <Per source={source} what={what} build={props.subject} credit={props.bag} />}
-                  </For>
-                </>
-              )}
-            </For>
-            <Show when={facts.laptopAccess}>
-              {(access) => (
-                <>
-                  {laptops.length > 0 ? " · " : ""}
-                  {access().text}
-                  <Per source={access().source} what="laptop access" build={props.subject} credit={props.bag} />
-                </>
-              )}
-            </Show>
-          </dd>
+          <Entries entries={laptops} build={props.subject} credit={props.bag} />
         </div>
       </Show>
-      <Show when={facts.zips.length > 0}>
+      <Show when={zips.length > 0}>
         <div class="wide">
           <dt>Zips</dt>
-          <dd>
-            <For each={facts.zips}>
-              {(zip, index) => (
-                <>
-                  {index() > 0 ? " · " : ""}
-                  {zip.words}
-                  <Per source={zip.source} what="zips" build={props.subject} credit={props.bag} />
-                </>
-              )}
-            </For>
-          </dd>
+          <Entries entries={zips} build={props.subject} credit={props.bag} />
         </div>
       </Show>
       <Show when={facts.maxLoad}>
