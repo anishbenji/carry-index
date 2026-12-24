@@ -85,6 +85,7 @@ export const DRAWINGS: Readonly<Record<string, string>> = {
   "db-weigh-lighter-backpack-25l": "db-weigh-lighter-backpack-25l",
   "db-weigh-lighter-sling-10l": "db-weigh-lighter-sling-10l",
   "db-weigh-lighter-split-duffel-70l": "db-weigh-lighter-split-duffel-70l",
+  "dsptch-unit-sling-bag": "dsptch-unit-sling-bag",
   "dsptch-unit-shoulder-bag": "dsptch-unit-shoulder-bag",
   "cotopaxi-allpa-28l-travel-pack": "cotopaxi-allpa-28l-travel-pack",
   "cotopaxi-allpa-35l-travel-pack": "cotopaxi-allpa-35l-travel-pack",
@@ -567,6 +568,10 @@ export const BODY_BOXES: Readonly<Record<string, BodyBoxes>> = {
     front: [95.5, 2462.5, [0, 0, 1621, 2500]],
     back: [101, 2466.5, [0, 0, 1608, 2500]],
   },
+  "dsptch-unit-sling-bag": {
+    front: [1159, 2320, [0, 0, 2009, 2500], 53],
+    back: [1254, 2428.5, [0, 0, 2230, 2500], -54],
+  },
   "dsptch-unit-shoulder-bag": {
     front: [652.5, 2454.5, [0, 0, 2906, 2500]],
     back: [1131.5, 2468, [0, 0, 1994, 2500]],
@@ -749,6 +754,7 @@ export const BODY_CENTRES: Readonly<
   "db-weigh-lighter-backpack-25l": { front: [650.5, 1290], side: [515.5, 1121], back: [783, 1580] },
   "db-weigh-lighter-sling-10l": { front: [2017.5, 3851], side: [822, 1736], back: [2062.5, 4199] },
   "db-weigh-lighter-split-duffel-70l": { front: [810.5, 1621], side: null, back: [804, 1608] },
+  "dsptch-unit-sling-bag": { front: [1021, 2009], side: null, back: [1097, 2230] },
   "dsptch-unit-shoulder-bag": { front: [1479.5, 2906], side: null, back: [982.5, 1994] },
   "cotopaxi-allpa-28l-travel-pack": { front: [733, 1388], side: [545.5, 1980], back: [812, 1601] },
   "cotopaxi-allpa-35l-travel-pack": { front: [759.5, 1464], side: [626.5, 1677], back: [800.5, 1623] },
@@ -866,6 +872,8 @@ export const SCALED_VIEWS: Readonly<Record<string, readonly View[]>> = {
   "db-weigh-lighter-sling-10l": ["front", "back"], // +8.2 % and -3.6 %: the straps stand above the front's body.
   // "scaling changes are fine - this should be the standard going forward got side, back & front views" (owner, 17 Dec 2026, D424)
   "dsptch-unit-shoulder-bag": ["back"], // +34.8 %: the strap stands above the back's body.
+  // "ok for all 3" (owner, 23 Dec 2026, D713)
+  "dsptch-unit-sling-bag": ["back"], // -1.1 %.
   // "scaling changes are fine - this should be the standard going forward got side, back & front views" (owner, 17 Dec 2026, D424)
   "goruck-gr0-x-pac-16l": ["front"], // -1.2 %.
   // "scaling changes are fine - this should be the standard going forward got side, back & front views" (owner, 17 Dec 2026, D424)
@@ -890,6 +898,9 @@ export const LISTING_FIT: Readonly<Record<string, ListingFit>> = {
   levo36: { views: 0.914, iso: 1.08 },
   // "yes to the Unit Shoulder 92% scale" (owner, 23 Dec 2026, D692): the back and ¾ fill the 307 px pair.
   "dsptch-unit-shoulder-bag": { views: 0.92, iso: 1.63 },
+  // "ok for all 3" (owner, 23 Dec 2026, D713): the back and its lines fill the 307 px column; the ¾ keeps the mean of
+  // the front's and back's drawn heights.
+  "dsptch-unit-sling-bag": { views: 0.92, iso: 2.14 },
   // The middle of three sizes shown (owner, 23 Dec 2026): the back and ¾ fill the 307 px pair, and the front, side and back
   // stay larger than the Allpa 28L's.
   "cotopaxi-allpa-35l-travel-pack": { views: 0.925, iso: 1.188 },

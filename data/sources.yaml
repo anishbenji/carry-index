@@ -3418,6 +3418,12 @@ evergoods-civic-access-pouch-0-5l:
   publisher: EVERGOODS
   archived: null
   last_ok: '2026-12-21'
+evergoods-civic-access-pouch-0-5l-x-pac:
+  url: https://web.archive.org/web/20260319170636/https://evergoods.us/products/civic-access-pouch-0-5l-x-pac
+  kind: maker-page
+  publisher: EVERGOODS
+  archived: null
+  last_ok: '2026-12-23'
 evergoods-civic-access-pouch-0-5l-waxed-canvas:
   url: https://evergoods.us/products/civic-access-pouch-0-5l-waxed-canvas
   kind: maker-page
@@ -3442,6 +3448,12 @@ evergoods-civic-access-pouch-1l-x-pac:
   publisher: EVERGOODS
   archived: null
   last_ok: '2026-12-21'
+evergoods-x-pac-capsule-2025:
+  url: https://web.archive.org/web/20250629230957/https://evergoods.us/blogs/evergoods-road-to-launch/coming-soon-the-2025-x-pac-capsule
+  kind: maker-other
+  publisher: EVERGOODS
+  archived: null
+  last_ok: '2026-12-23'
 evergoods-x-pac-capsule-2026:
   url: https://evergoods.us/blogs/evergoods-road-to-launch/coming-soon-the-2026-x-pac-capsule
   kind: maker-other
@@ -4022,6 +4034,42 @@ dsptch-unit-shoulder-bag-badlands-camo:
   last_ok: '2026-12-22'
 dsptch-unit-shoulder-bag-tiger-camo:
   url: https://www.dsptch.com/products/unit-shoulder-bag-rnd-edition-tiger-camo
+  kind: maker-page
+  publisher: DSPTCH
+  archived: null
+  last_ok: '2026-12-22'
+dsptch-unit-sling-bag-epx200:
+  url: https://www.dsptch.com/products/unit-sling-bag-rnd-edition-coyote
+  kind: maker-page
+  publisher: DSPTCH
+  archived: null
+  last_ok: '2026-12-22'
+dsptch-unit-sling-bag-ultra:
+  url: https://www.dsptch.com/products/unit-sling-bag-rnd-edition-ultra-greyscale
+  kind: maker-page
+  publisher: DSPTCH
+  archived: null
+  last_ok: '2026-12-22'
+dsptch-unit-sling-bag-epx400:
+  url: https://www.dsptch.com/products/unit-sling-bag-rnd-edition-epx400-black-grid
+  kind: maker-page
+  publisher: DSPTCH
+  archived: null
+  last_ok: '2026-12-22'
+dsptch-unit-sling-bag-x50:
+  url: https://www.dsptch.com/products/unit-sling-bag-rnd-edition-x-pac-x50-light-army
+  kind: maker-page
+  publisher: DSPTCH
+  archived: null
+  last_ok: '2026-12-22'
+dsptch-unit-sling-bag-badlands-camo:
+  url: https://www.dsptch.com/products/unit-sling-bag-rnd-edition-badlands-camo
+  kind: maker-page
+  publisher: DSPTCH
+  archived: null
+  last_ok: '2026-12-22'
+dsptch-unit-sling-bag-tiger-camo:
+  url: https://www.dsptch.com/products/unit-sling-bag-rnd-edition-tiger-camo
   kind: maker-page
   publisher: DSPTCH
   archived: null
