@@ -379,8 +379,10 @@
     color: var(--t);
   }
 }
+/* The bottom margin is the points' own top margin (1.5rem, below), which it collapses into: a version without points
+   keeps the same space above its airline fit. */
 .ataglance {
-  margin-top: 1.25rem;
+  margin: 1.25rem 0 1.5rem;
   padding: 0.125rem 0 0.125rem 1rem;
   border-left: 3px solid var(--a);
 }
