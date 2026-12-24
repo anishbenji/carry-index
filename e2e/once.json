@@ -1758,6 +1758,13 @@
   },
   {
     "file": "photos.spec.ts",
+    "title": "a ¾ too wide for its desktop row yields, so the back's labels stay inside the drawing area",
+    "tag": "once",
+    "reason": "Sets 1280 px itself, and only the desktop row has this padding; dark changes colour only.",
+    "proof": "PROOF"
+  },
+  {
+    "file": "photos.spec.ts",
     "title": "320–430 px drawing pairs and their dimension lines fit, with no switch height change",
     "tag": "phone-light",
     "reason": "Sets phone width 320-430/412 px only.",

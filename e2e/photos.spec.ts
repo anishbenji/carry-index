@@ -431,6 +431,22 @@ for (const { widths, third } of LABEL_WIDTHS.flatMap((widths) => THIRDS.map((thi
   });
 }
 
+test("a ¾ too wide for its desktop row yields, so the back's labels stay inside the drawing area", {
+  tag: "@once",
+}, async ({ page }) => {
+  const slug = Object.entries(exportedDrawingSets()).find(
+    ([, set]) => set.back && !set.back.tilt && set.iso && !bagLayout(set, true).wide,
+  )?.[0];
+  if (!slug) throw new Error("No two-row bag has a back and a ¾");
+  await openAtWidth(page, `/bags/${slug}`, 1280);
+  const draw = page.locator("div.card .draw");
+  await draw.locator(".v-bi .vw:last-child img").evaluate((img: HTMLImageElement) => {
+    img.width *= 2;
+    img.height *= 2;
+  });
+  await checkLabelClearance(draw, slug, slug);
+});
+
 test("maximum captions reflow at 200 percent text with reachable credits", async ({ page, context }) => {
   await syntheticGallery(page);
   await page.setViewportSize({ width: 320, height: 640 });
