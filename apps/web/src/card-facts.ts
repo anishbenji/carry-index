@@ -120,7 +120,11 @@ export function laptopFacts(build: PublicBuild): LaptopFact[] {
   if (!size) return [fit];
   if (!laptopSource || inches !== fits.value.inches) return [size, fit];
   const plain = device === "laptop";
-  if (sameCredit(laptopSource, fits.source)) return [plain ? size : { ...size, text: fit.text }];
+  if (sameCredit(laptopSource, fits.source)) {
+    // The earlier date, so neither fact is credited with a later check than its own.
+    const source = fits.source.checked < laptopSource.checked ? fits.source : laptopSource;
+    return [{ text: plain ? size.text : fit.text, credits: [{ source, what: "laptop size" }] }];
+  }
   return plain ? [{ ...size, credits: [...size.credits, ...fit.credits] }] : [size, fit];
 }
 

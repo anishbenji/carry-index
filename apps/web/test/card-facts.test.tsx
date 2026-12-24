@@ -2,7 +2,7 @@ import type { PublicModel } from "@cj/schema";
 import { render } from "@solidjs/web";
 import { expect, it } from "vitest";
 import { BagCard, Card, cardHrefs } from "../src/Card.tsx";
-import { checklistRows, openingFact, specFacts } from "../src/card-facts.ts";
+import { checklistRows, laptopFacts, openingFact, specFacts } from "../src/card-facts.ts";
 import { CATALOGUE } from "./fixtures.ts";
 
 const source = {
@@ -625,4 +625,36 @@ it.each([
   expect([...(laptop()?.querySelectorAll("a") ?? [])].map((a) => a.getAttribute("href"))).toEqual(links);
   for (const href of links) expect(cardHrefs(model)).toContain(href);
   disposeBag();
+});
+
+it.each([
+  { name: "fit", size: "2026-12-16", fits: "2026-12-10" },
+  { name: "size", size: "2026-12-10", fits: "2026-12-16" },
+])("dates a laptop size and fit from one page by the earlier check, here the $name's", ({ size, fits }) => {
+  const base = CATALOGUE.models[1];
+  const b = base?.builds[0];
+  if (!base || !b) throw new Error("No single-build fixture");
+  for (const device of ["laptop", "Test Book Pro"]) {
+    const facts = laptopFacts({
+      ...b,
+      laptopInches: 16,
+      laptopSource: { ...makerPage, checked: size },
+      card: {
+        opens: null,
+        laptopAccess: null,
+        laptopFits: { value: { inches: 16, device }, source: { ...makerPage, checked: fits } },
+        zips: [],
+        maxLoad: null,
+        hipBelt: null,
+        loadLifters: null,
+        frameSheet: null,
+        bottlePockets: null,
+        hiddenPocket: null,
+        luggagePassThrough: null,
+      },
+    });
+    expect(facts.map(({ credits }) => credits.map(({ source }) => source))).toEqual([
+      [{ ...makerPage, checked: "2026-12-10" }],
+    ]);
+  }
 });
