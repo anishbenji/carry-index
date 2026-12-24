@@ -786,7 +786,7 @@ Cloudflare allows 2,000 characters in a `_headers` line and 100 rules, and the d
 order of their patterns, and joins the values. Two policies joined would both have to pass, so each narrower rule first
 removes the inherited one with `! Content-Security-Policy` and then sets its own. The deploy gate accepts that line only
 in the rules above, in that order, with the files' fixed policy and with the bag pages' equal to `/*`'s apart from its
-script and style hashes (`replacesCspAsBuilt` in `packages/deploy/src/headers.ts`); a new section or file type needs a
+script and style hashes (`replacesCsp` in `packages/deploy/src/headers.ts`); a new section or file type needs a
 change there too. The build fails unless each page's address, and an unknown one in each section, is served exactly the
 policy built for it, with the page's inline code allowed in the right directive.
 
