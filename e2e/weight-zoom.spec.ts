@@ -675,19 +675,20 @@ test("Zoom to these fits the filtered bags, and the zoom outlives a filter or un
 });
 
 /** The room above and below the held bags, between the buttons and the foot of the window or the details over it. */
-async function spare(plot: Locator, svg: Locator) {
+async function spare(plot: Locator, svg: Locator, bags: number) {
   await axes(svg);
-  return plot.evaluate((el) => {
+  return plot.evaluate((el, bags) => {
     const rects = (selector: string) =>
       [...el.querySelectorAll(selector)].filter((n) => n.checkVisibility()).map((n) => n.getBoundingClientRect());
     const held = rects("svg.chart .hot");
-    if (!held.length) throw Error("no bag is held");
+    const shown = new Set([...el.querySelectorAll("svg.chart .hot")].map((n) => n.getAttribute("data-point")));
+    if (shown.size !== bags) throw Error(`${shown.size} of ${bags} bags are on the chart`);
     const details = el.querySelector("output.pinned")?.getBoundingClientRect().top ?? innerHeight;
     return {
       above: Math.min(...held.map((r) => r.top)) - Math.max(...rects(".plot-zoom button").map((r) => r.bottom)),
       below: Math.min(details, innerHeight) - Math.max(...held.map((r) => r.bottom)),
     };
-  });
+  }, bags);
 }
 
 for (const [bags, indexes] of [
@@ -710,7 +711,7 @@ for (const [bags, indexes] of [
       }, start);
       const fit = plot.getByRole("button", { name: "Zoom to these" });
       await fit.tap();
-      const room = await spare(plot, svg);
+      const room = await spare(plot, svg, indexes.length);
       expect(room.above).toBeGreaterThanOrEqual(0);
       expect(room.below).toBeGreaterThanOrEqual(0);
 
@@ -718,7 +719,7 @@ for (const [bags, indexes] of [
       await page.evaluate((by) => scrollBy(0, by), (room.below - room.above) / -2);
       const y = await page.evaluate(() => scrollY);
       await fit.tap();
-      const after = await spare(plot, svg);
+      const after = await spare(plot, svg, indexes.length);
       expect(after.above).toBeGreaterThan(0);
       expect(after.below).toBeGreaterThan(0);
       expect(await page.evaluate(() => scrollY)).toBe(y);

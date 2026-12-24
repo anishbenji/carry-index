@@ -408,8 +408,8 @@ function keepPlace(doc: Document, view: Window): void {
       const above = [...doc.querySelectorAll("main > section[id], #packs .card:not([hidden])")]
         .map((found) => [found, found.getBoundingClientRect().top] as const)
         .filter(([, top]) => top <= view.innerHeight / 2);
-      // On a return, a filtered numbered list is hidden from when its cards are in until this place is restored
-      // (`pending`), so none need be drawn here. WebKit leaves out cards that a fast scroll passes.
+      // A return to a filtered numbered list restores this place once all its cards are in (`pending`), so none need be
+      // drawn here. WebKit leaves out cards that a fast scroll passes.
       const filtered = doc.querySelector("[data-later]") && view.location.search;
       if (filtered || above.every(([found]) => !found.matches(".card") || drawn.has(found))) {
         const last = above.at(-1);
