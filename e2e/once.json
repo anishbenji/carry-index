@@ -2805,5 +2805,12 @@
     "tag": "once",
     "reason": "The test sets its own widths; dark changes colour only.",
     "proof": "Observed: hold one 45 px line open for the buttons -> fails desktop-light."
+  },
+  {
+    "file": "weight-zoom.spec.ts",
+    "title": "Zoom to these on a phone scrolled into the chart shows every compared bag clear of the buttons",
+    "tag": "phone-light",
+    "reason": "Sets a 390x780 window, where the zoom buttons hang over the chart; dark changes colour only.",
+    "proof": "Run 24 Dec 2026: without the shorter fit and the scroll back, the highest bag's top was at -184 px against 84 px for the buttons' foot and failed phone-light."
   }
 ]

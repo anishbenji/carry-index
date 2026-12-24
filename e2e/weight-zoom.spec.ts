@@ -674,6 +674,27 @@ test("Zoom to these fits the filtered bags, and the zoom outlives a filter or un
   expect(Math.max(...found.litres)).toBeGreaterThan(36);
 });
 
+test("Zoom to these on a phone scrolled into the chart shows every compared bag clear of the buttons", {
+  tag: "@phone-light",
+}, async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 780 });
+  const { plot, svg, pick } = await openChart(page);
+  for (const index of [4, 30]) {
+    await pick.selectOption({ index });
+    await plot.getByRole("button", { name: "Compare" }).tap();
+  }
+  await svg.evaluate((el) => scrollBy(0, el.getBoundingClientRect().top + 300));
+  await plot.getByRole("button", { name: "Zoom to these" }).tap();
+  await axes(svg);
+  const held = await svg.locator(".hot").evaluateAll((marks) => marks.map((g) => g.getBoundingClientRect().toJSON()));
+  expect(held).toHaveLength(2);
+  const buttons = await plot
+    .locator(".plot-zoom button:visible")
+    .evaluateAll((all) => Math.max(...all.map((b) => b.getBoundingClientRect().bottom)));
+  expect(Math.min(...held.map(({ top }) => top))).toBeGreaterThanOrEqual(buttons);
+  expect(Math.max(...held.map(({ bottom }) => bottom))).toBeLessThanOrEqual(780);
+});
+
 test("zooming in names bags the whole chart has no room to name on a phone", { tag: "@phone-light" }, async ({
   page,
 }) => {

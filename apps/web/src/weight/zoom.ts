@@ -72,9 +72,18 @@ export function zoomable(
     };
     const [x, w] = middle("minL", "maxL", x0, dx),
       [y, h] = middle("minG", "maxG", low, dy),
+      box = svg.getBoundingClientRect(),
+      several = !keep && list.length > 1,
+      // The chart is taller than most windows: several bags take no more of it than shows at once.
+      shown = several ? Math.min(1, (innerHeight - bar.offsetHeight) / box.height) : 1,
       kx = keep ? view.kx : clamp(0.55 / w, 1, 8),
-      ky = keep ? view.ky : clamp(0.8 / h, 1, 8);
+      ky = keep ? view.ky : clamp((0.8 * shown) / h, 1, 8);
     look(kx, ky, x - 0.5 / kx, 1 - y - 0.5 / ky);
+    if (!several) return;
+    // Scrolls back to the highest bag when it lands above the window or under the buttons.
+    const highest = box.y + 25 + (1 - y - h / 2 - view.y) * view.ky * (box.height - 60),
+      clear = Math.max(...[bar, pan].map((el) => el.getBoundingClientRect().bottom)) + 16;
+    if (highest < clear) scrollBy(0, highest - clear);
   };
 
   /** The buttons by the key that presses each. */
