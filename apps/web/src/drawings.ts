@@ -917,6 +917,9 @@ export const LISTING_FIT: Readonly<Record<string, ListingFit>> = {
   // The middle of three sizes shown (owner, 23 Dec 2026): the back and ¾ fill the 307 px pair, and the front, side and back
   // stay larger than the Allpa 28L's.
   "cotopaxi-allpa-35l-travel-pack": { views: 0.925, iso: 1.188 },
+  // The largest that keeps every other bag at its size: the back and ¾ fill the 307 px pair, and the ¾ keeps the mean
+  // of the views' drawn heights.
+  "goruck-gr2-34l": { views: 0.98, iso: 1.056 },
 };
 
 /**
