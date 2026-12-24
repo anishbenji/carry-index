@@ -188,7 +188,8 @@ tbody tr[hidden] {
   }
   .fab-card {
     border: 1px solid #2c3542;
-    padding: 1.25rem 1.375rem 1.375rem;
+    /* The sides do not grow with the text, so at 200% "Ultradyne" still fits a 320 px screen. */
+    padding: 1.25rem min(1.375rem, 22px, 6vw) 1.375rem;
     background: #171c24;
   }
   .fab-card h3 {

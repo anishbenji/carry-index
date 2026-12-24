@@ -128,11 +128,12 @@ export function parseSiteSnapshot(raw: string): { ok: true; snapshot: SiteSnapsh
 
 /**
  * `_headers` with the `'sha256-…'` sources taken out of `script-src` and `style-src` in the policy of the
- * `/*` rule, the one CSP all pages share (a NUL marks a directive that had any). Every other byte stays.
+ * `/*` rule and of the `/bags/*` rule, the two the pages' CSPs come from (a NUL marks a directive that had any).
+ * Every other byte stays.
  */
 export const normalizeHeaders = (text: string): string =>
   text.replace(
-    /^(\/\*\n(?:[ \t][^\n]*\n)*?[ \t]+content-security-policy:)([^\n,]*)$/im,
+    /^(\/(?:bags\/)?\*\n(?:[ \t][^\n]*\n)*?[ \t]+content-security-policy:)([^\n,]*)$/gim,
     (_, prefix: string, value: string) => {
       const parts = value.split(";").map((part) => {
         if (!/^[ \t]*(script|style)-src[ \t]/i.test(part)) return part;

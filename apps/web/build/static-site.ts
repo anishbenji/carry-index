@@ -83,7 +83,7 @@ const HASHED_FONT = /^assets\/[a-z0-9_-]+-[A-Za-z0-9_-]{8}\.woff2$/;
  *   `src/listing.css` for the listing) and the controls script. `generateBundle` takes Vite's processed CSS out of the
  *   bundle, renders every page with its stylesheet inlined (ADR-0018) and an inline boot snippet (the full one on pages
  *   with unit labels, the footer one on the rest), and emits the pages, `_redirects`, `sitemap.xml`,
- *   `robots.txt`, and `_headers` with the site's one CSP hash set. The only script chunks kept are the allow-listed
+ *   `robots.txt`, and `_headers` with the pages' CSP hash sets. The only script chunks kept are the allow-listed
  *   `controls` and `listing` ones; any other chunk with code fails the build. The one hashed font file the stylesheets
  *   name (ADR-0050) stays in the bundle, and no page preloads it; a second font file fails the build.
  */

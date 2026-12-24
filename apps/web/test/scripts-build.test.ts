@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { createHash } from "node:crypto";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
@@ -14,17 +14,7 @@ import { CATALOGUE } from "./fixtures.ts";
 
 const hash = (text: string) => `'sha256-${createHash("sha256").update(text, "utf8").digest("base64")}'`;
 const fakeRender = (page: StaticPage) => `<main>${page.kind}</main>`;
-const HEADERS = [
-  "/*",
-  "  Content-Security-Policy: default-src 'none'",
-  "  Strict-Transport-Security: max-age=31536000; includeSubDomains",
-  "  X-Content-Type-Options: nosniff",
-  "  Referrer-Policy: strict-origin-when-cross-origin",
-  "  Permissions-Policy: camera=()",
-  "  Cross-Origin-Opener-Policy: same-origin",
-  "  Cross-Origin-Resource-Policy: same-origin",
-  "",
-].join("\n");
+const HEADERS = readFileSync(join(import.meta.dirname, "../public/_headers"), "utf8");
 
 const dirs: string[] = [];
 afterEach(() => {
