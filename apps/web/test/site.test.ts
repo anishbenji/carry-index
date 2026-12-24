@@ -893,7 +893,7 @@ describe("assembleSite with two stylesheets", () => {
   const render = (page: StaticPage) =>
     `<main class="${page.kind === "notFound" || page.kind === "home" ? "hero" : "card"}">${page.kind}</main>`;
 
-  it("lists exactly the emitted stylesheets' hashes, one policy for every page", () => {
+  it("inlines each page's stylesheet, and the policy outside bag pages lists exactly the hashes those pages use", () => {
     const site = assembleSite({
       testWithoutBagSheet: true,
       pages,
