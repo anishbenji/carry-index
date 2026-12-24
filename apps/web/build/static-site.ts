@@ -629,7 +629,7 @@ export function staticSite(options: StaticSiteOptions): Plugin {
           : {}),
         ...(font ? { fontHref: `/${font}` } : {}),
       });
-      // A public address is a promise that needs the owner's OK, so a new one never ships unnoticed.
+      // A public address is a promise, so a new one never ships unnoticed.
       if (siteData.real) {
         const unlisted = [...site.files.keys()]
           .filter((file) => file.endsWith(".html") && file !== NOT_FOUND_FILE)
@@ -637,7 +637,7 @@ export function staticSite(options: StaticSiteOptions): Plugin {
           .filter((address) => !published.includes(address));
         if (unlisted.length > 0) {
           this.error(
-            `cj-static-site: the build writes pages data/published-addresses.json does not list: ${unlisted.join(", ")}. A new public address needs the owner's OK before it is added there`,
+            `cj-static-site: the build writes pages data/published-addresses.json does not list: ${unlisted.join(", ")}. Add each one there once it is approved; AGENTS.md says which a content pull request may add`,
           );
         }
       }

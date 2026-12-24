@@ -1113,7 +1113,8 @@ does not release later drawings on the departing page. Without scripts there is 
 `/backpacks` and the fabric pages are each split into numbered pages of 20 full cards from the 21st bag, each page with its
 own canonical address and sharing the list's image. A filtered list is split the same way. The whole table is at `/compare`
 under the list's address, which stays its canonical address. The build refuses a 21st bag on a list without those
-pages. As with any new page, their addresses need the owner's OK and a line each in `data/published-addresses.json` when a list first needs them: a build of
+pages. As with any new page, add their addresses to `data/published-addresses.json` when a list first needs them (approved for later pages and `/compare` by
+the [ADR-0060 amendment](adr/amendments/0060-numbered-pages.md)): a build of
 the real catalogue fails, naming every page it writes that the file does not list (404 aside). Leave them there if the list shrinks: the
 build then sends each back to its own list with a 302 until the page returns.
 
