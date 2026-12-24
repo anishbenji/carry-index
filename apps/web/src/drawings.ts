@@ -699,8 +699,8 @@ export const BODY_BOXES: Readonly<Record<string, BodyBoxes>> = {
   },
   "bellroy-venture-travel-crossbody-3l": {
     front: [260, 1920, [0, 0, 3371, 2576]],
-    // Blank below, or the stacked back view rises into the front's label. Any more would make the ¾ too wide for the list.
-    back: [501, 2546, [0, 0, 3382, 2888]],
+    // Blank below, as deep as the strap that hangs under the front, so the back's straps stay clear of the front's label.
+    back: [501, 2546, [0, 0, 3382, 3354]],
   },
   "bellroy-venture-messenger-16l": {
     front: [968, 2542, [0, 0, 2776, 2571]],
@@ -942,7 +942,7 @@ export const SCALED_VIEWS: Readonly<Record<string, readonly View[]>> = {
   // Approved with its listing size (owner, 24 Dec 2026).
   "cotopaxi-allpa-42l-travel-pack": ["back"], // +2.5 % against the front, as it has no side view.
   "bellroy-venture-ready-sling-2-5l": ["back"], // +3.1 % against the front, as it has no side view.
-  "bellroy-venture-travel-crossbody-3l": ["back"], // -9.0 %, with the blank space under its body: the strap hangs below the front's.
+  "bellroy-venture-travel-crossbody-3l": ["back"], // +5.7 %, with the blank space under its body.
   "bellroy-venture-messenger-16l": ["back"], // +2.5 % against the front, as it has no side view.
   "bellroy-venture-messenger-22l": ["back"], // -2.2 % against the front, as it has no side view.
 };
@@ -975,10 +975,13 @@ export const LISTING_FIT: Readonly<Record<string, ListingFit>> = {
   // their ¾ equally tall. Unscaled, the front and back are wider than the 307 px pair.
   "cotopaxi-allpa-42l-travel-pack": { views: 0.925, iso: 1.118 },
   // The front, straps and all, fills the 307 px column; the ¾ keeps the mean of the front's and back's drawn heights.
+  // The 9L shares the 10L's scale, so the two keep their true proportion.
   "bellroy-venture-sling-10l": { views: 0.805, iso: 1.03 },
-  "bellroy-venture-sling-9l": { views: 0.83, iso: 1.027 },
+  "bellroy-venture-sling-9l": { views: 0.805, iso: 1.027 },
   "bellroy-venture-sling-6l": { views: 0.89, iso: 1.028 },
   "bellroy-venture-ready-sling-4l": { views: 0.955, iso: 1.09 },
+  // The ¾ with its body as tall as the front's.
+  "bellroy-venture-travel-crossbody-3l": { views: 1, iso: 1.16 },
 };
 
 /**
