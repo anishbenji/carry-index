@@ -643,8 +643,10 @@ function DrawingPanel(props: {
       </span>
     </div>
   );
-  // A wide bag's back joins its side, so its second pair is the ¾ alone (D395).
-  const second = layout.wide || !props.drawing?.back ? "¾ view" : "Back & ¾ views";
+  // A wide bag's back joins its side, so its second row is the ¾ alone (D395).
+  const rowBack = layout.wide ? undefined : props.drawing?.back;
+  const iso = props.drawing?.iso;
+  const second = rowBack ? (iso ? "Back & ¾ views" : "Back view") : iso && "¾ view";
   const extras = props.drawing?.open ?? (props.drawing?.packed ? [{ ...props.drawing.packed, label: "Packed" }] : []);
   const strip = !!props.model.photos?.length;
   const panel = `draw${layout.wide ? " wide-bag" : ""}${props.model.photos?.length ? "" : " solo"}`;
@@ -687,21 +689,25 @@ function DrawingPanel(props: {
               </Show>
               <Show when={layout.wide && drawing().back}>{(back) => backView(drawing(), back())}</Show>
             </div>
-            <Show when={drawing().iso}>
+            <Show when={second}>
               <div class="dviews v-bi">
-                <Show when={!layout.wide && drawing().back}>{(back) => backView(drawing(), back())}</Show>
-                <div class="vw">
-                  <View
-                    drawing={drawing().iso as Drawing}
-                    cls={shiftClass(dropPercent(drawing().iso))}
-                    caption="¾"
-                    heightPx={layout.isoHeight}
-                    alt={`Line-art sketch of the ${props.model.name}, three-quarter view`}
-                  />
-                  <span class="vlab" aria-hidden="true">
-                    ¾
-                  </span>
-                </div>
+                <Show when={rowBack}>{(back) => backView(drawing(), back())}</Show>
+                <Show when={iso}>
+                  {(iso) => (
+                    <div class="vw">
+                      <View
+                        drawing={iso()}
+                        cls={shiftClass(dropPercent(iso()))}
+                        caption="¾"
+                        heightPx={layout.isoHeight}
+                        alt={`Line-art sketch of the ${props.model.name}, three-quarter view`}
+                      />
+                      <span class="vlab" aria-hidden="true">
+                        ¾
+                      </span>
+                    </div>
+                  )}
+                </Show>
               </div>
             </Show>
           </>
@@ -710,7 +716,7 @@ function DrawingPanel(props: {
       <figcaption class="fig-cap">
         {/* What the drawing is, in three words; the fabric is in the Fabric tile, once. */}
         <span>{props.drawing ? (dims ? "Sketch · to scale" : "Sketch") : "Drawing to follow"}</span>
-        <Show when={props.drawing?.iso}>
+        <Show when={second}>
           <label class="pill vsw" title={second}>
             <input type="checkbox" />
             <span class="sr-only">

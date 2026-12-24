@@ -134,10 +134,10 @@ h2.display {
 .v-bi .vw:first-child {
   flex: none;
 }
-.v-bi .vw:last-child a {
+.v-bi .vw > a {
   max-width: 100%;
 }
-.spec-sheet .draw:not(.wide-bag) .v-bi .vw:last-child img {
+.spec-sheet .draw:not(.wide-bag) .v-bi .vw > a img {
   height: auto;
 }
 
