@@ -2319,6 +2319,8 @@ const approved: Record<string, { versions: string[]; comparison?: string }> = {
   "bellroy/bellroy-venture-messenger-16l": { versions: ["bellroy-venture-messenger-16l-baida-nylon"] },
   "bellroy/bellroy-venture-messenger-22l": { versions: ["bellroy-venture-messenger-22l-baida-nylon"] },
   "bellroy/carryology-essentials-sling": { versions: ["carryology-essentials-sling-baida-nylon"] },
+  "bellroy/bellroy-venture-ready-duffel-40l": { versions: ["bellroy-venture-ready-duffel-40l-baida-nylon"] },
+  "bellroy/bellroy-venture-ready-duffel-55l": { versions: ["bellroy-venture-ready-duffel-55l-baida-nylon"] },
   "cotopaxi/cotopaxi-allpa-28l-travel-pack": {
     versions: ["allpa-28l-travel-pack-840d", "allpa-28l-travel-pack-del-dia"],
   },
@@ -2327,6 +2329,12 @@ const approved: Record<string, { versions: string[]; comparison?: string }> = {
   },
   "cotopaxi/cotopaxi-allpa-42l-travel-pack": {
     versions: ["allpa-42l-travel-pack-840d"],
+  },
+  "cotopaxi/cotopaxi-allpa-30l-gear-hauler-tote": {
+    versions: ["allpa-30l-gear-hauler-tote-840d", "allpa-30l-gear-hauler-tote-del-dia"],
+  },
+  "cotopaxi/cotopaxi-allpa-60l-gear-hauler-tote": {
+    versions: ["allpa-60l-gear-hauler-tote-840d", "allpa-60l-gear-hauler-tote-del-dia"],
   },
   "ctactical/ctactical-ct15-lite": {
     versions: [
