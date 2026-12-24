@@ -110,6 +110,7 @@ export const DRAWINGS: Readonly<Record<string, string>> = {
   "bellroy-venture-sling-10l": "bellroy-venture-sling-10l",
   "bellroy-venture-sling-9l": "bellroy-venture-sling-9l",
   "bellroy-venture-sling-6l": "bellroy-venture-sling-6l",
+  "bellroy-venture-hip-pack-1-5l": "bellroy-venture-hip-pack-1-5l",
 };
 
 /** Required unless BODY_CENTRES explicitly declares side: null. */
@@ -679,6 +680,10 @@ export const BODY_BOXES: Readonly<Record<string, BodyBoxes>> = {
     front: [35, 2558, [0, 0, 6339, 2594]],
     back: [37, 2566, [0, 0, 5379, 2604]],
   },
+  "bellroy-venture-hip-pack-1-5l": {
+    front: [35, 2542, [0, 0, 6596, 2577]],
+    back: [35, 2540, [0, 0, 5653, 2596]],
+  },
 };
 
 /** Where a view's width or depth line is centred: `[centre, width]`, the body's middle and the viewBox's width it was
@@ -799,6 +804,7 @@ export const BODY_CENTRES: Readonly<
   "bellroy-venture-sling-10l": { front: [3278.5, 6596], side: null, back: [2915, 5746] },
   "bellroy-venture-sling-9l": { front: [3116.5, 6239], side: null, back: [2604, 5946] },
   "bellroy-venture-sling-6l": { front: [3149.5, 6339], side: null, back: [2702, 5379] },
+  "bellroy-venture-hip-pack-1-5l": { front: [3329.5, 6596], side: null, back: [2858.5, 5653] },
 };
 
 /**

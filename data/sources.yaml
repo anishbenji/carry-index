@@ -4399,3 +4399,15 @@ pack-hacker-bellroy-venture-sling-6l:
   publisher: Pack Hacker
   archived: null
   last_ok: '2026-12-24'
+bellroy-venture-hip-pack-1-5l:
+  url: https://bellroy.com/products/venture-hip-pack
+  kind: maker-page
+  publisher: Bellroy
+  archived: null
+  last_ok: '2026-12-24'
+pack-hacker-bellroy-venture-hip-pack:
+  url: https://www.packhacker.com/travel-gear/bellroy/venture-hip-pack/
+  kind: review
+  publisher: Pack Hacker
+  archived: null
+  last_ok: '2026-12-24'
