@@ -130,9 +130,9 @@ variants:
       value: included
       words: 'removable'
       basis: page
-      source: peak-design-travel-backpack-2-in-1-40l
+      source: pack-hacker-peak-design-travel-backpack-2-in-1-40l
       read: '2026-12-24'
-      quote: '(1) Hip Belt for Base Pack'
+      quote: 'The Travel Hip Belt is beefy, adjustable, and removable.'
     load_lifters: null
     frame_sheet: null
     bottle_pockets:

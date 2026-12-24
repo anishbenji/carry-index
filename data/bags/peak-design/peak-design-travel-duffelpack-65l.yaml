@@ -117,7 +117,13 @@ variants:
     laptop_fits: null
     zips: []
     max_load: null
-    hip_belt: null
+    hip_belt:
+      value: included
+      words: 'stowable'
+      basis: page
+      source: peak-design-support-travel-duffelpack-65l
+      read: '2026-12-24'
+      quote: 'Best-in-class shoulder and waist straps offer comfort and support even with the heaviest payloads. These straps, along with an adjustable, stowable sternum strap, can instantly stow away beneath magnetically sealed flaps for convenience.'
     load_lifters: null
     frame_sheet: null
     bottle_pockets: null
