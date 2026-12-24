@@ -2458,6 +2458,13 @@
   },
   {
     "file": "true-length-lines.spec.ts",
+    "title": "a made-up bag drawn at an angle has true-length lines along its own axes on a bag page in the system font",
+    "tag": "light",
+    "reason": "The same widths, print and text sizes as in the web font; dark changes no lengths.",
+    "proof": "Run 24 Dec 2026: each view's caption moved 1rem up, nearer the lines' labels, failed desktop-light and phone-light at 200% text."
+  },
+  {
+    "file": "true-length-lines.spec.ts",
     "title": "a made-up bag drawn at an angle has true-length lines along its own axes on a list card",
     "tag": "light",
     "reason": "Sets 320, 390 and 1280 px, print and 200% text itself; dark changes no lengths.",

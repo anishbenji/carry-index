@@ -101,7 +101,9 @@ export async function tiltedLines({ bodies, sizes }: { bodies: typeof TILTED; si
         const off = (turn: number) => toX * Math.cos(turn / degrees) + toY * Math.sin(turn / degrees);
         const turn = Math.abs(off(slope)) < Math.abs(off(-slope)) ? slope : -slope;
         const length = Math.hypot(ends.width, ends.height);
-        const text = turned(words, label.offsetWidth, label.offsetHeight, turn);
+        // `offsetWidth` leaves out the zoom a phone's drawings are painted at; every other figure here is as painted.
+        const [wide, high] = [label.offsetWidth * label.currentCSSZoom, label.offsetHeight * label.currentCSSZoom];
+        const text = turned(words, wide, high, turn);
         return {
           text: label.textContent,
           length,
@@ -113,7 +115,7 @@ export async function tiltedLines({ bodies, sizes }: { bodies: typeof TILTED; si
           line: turned(at, length, 1, turn),
           words: text,
           // A label's size differs by a fraction of a pixel between machines, so it needs more room than none.
-          roomy: turned(words, label.offsetWidth + 8, label.offsetHeight + 8, turn),
+          roomy: turned(words, wide + 8, high + 8, turn),
         };
       });
     const [width, side] = drawn;

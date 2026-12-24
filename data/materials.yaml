@@ -1543,6 +1543,11 @@ cordura-500d-nylon:
       method: Public bag maker page
       fields: [name_as_written]
     - date: '2026-12-22'
+      source: dsptch-unit-sling-bag-badlands-camo
+      basis: page
+      method: Public bag maker page
+      fields: [name_as_written]
+    - date: '2026-12-22'
       source: goruck-bullet-ruck-classic
       basis: page
       method: Public bag maker page

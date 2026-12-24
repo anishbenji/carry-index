@@ -2347,8 +2347,17 @@ const approved: Record<string, { versions: string[]; comparison?: string }> = {
       "dsptch-unit-shoulder-bag-x50",
     ],
   },
+  "dsptch/dsptch-unit-sling-bag": {
+    versions: [
+      "dsptch-unit-sling-bag-cordura-500d",
+      "dsptch-unit-sling-bag-epx200",
+      "dsptch-unit-sling-bag-epx400",
+      "dsptch-unit-sling-bag-ultra",
+      "dsptch-unit-sling-bag-x50",
+    ],
+  },
   "evergoods/evergoods-civic-access-pouch-0-5l": {
-    versions: ["civic-access-pouch-0-5l", "civic-access-pouch-0-5l-waxed-canvas"],
+    versions: ["civic-access-pouch-0-5l", "civic-access-pouch-0-5l-waxed-canvas", "civic-access-pouch-0-5l-x-pac"],
   },
   "evergoods/evergoods-civic-access-pouch-1l": {
     versions: ["civic-access-pouch-1l", "civic-access-pouch-1l-waxed-canvas", "civic-access-pouch-1l-x-pac"],
