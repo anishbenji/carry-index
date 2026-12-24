@@ -3414,7 +3414,7 @@ describe("the live command's local warm-up", { timeout: 15_000 }, () => {
     url?: string;
   }
   /** Runs the real command on one live page, with only its processes and network faked (`fake-lighthouse-run.ts`). */
-  function check(tbts: { warmUp: number | "fails"; live: number[] }) {
+  function check(tbts: { warmUp: number | "fails"; live: number[]; hangs?: "start" | "load" | "stop" }) {
     const dir = mkdtempSync(join(tmpdir(), "carry-lighthouse-warm-up-"));
     folders.push(dir);
     const built = join(dir, "built");
@@ -3449,6 +3449,7 @@ describe("the live command's local warm-up", { timeout: 15_000 }, () => {
       events: join(dir, "events.jsonl"),
       warmUp: tbts.warmUp === "fails" ? null : [report(ORIGIN, tbts.warmUp, 0, tbts.warmUp > 0)],
       judged: tbts.live.map((tbt, i) => report(LIVE, tbt, i + 1)),
+      hangs: tbts.hangs,
     };
     writeFileSync(plan.events, "");
     writeFileSync(join(dir, "plan.json"), JSON.stringify(plan));
@@ -3456,6 +3457,8 @@ describe("the live command's local warm-up", { timeout: 15_000 }, () => {
     const args = ["--warn-speed-budgets", "live", "--base-url", LIVE, "--built", built, `--shard=${shard}`];
     const run = spawnSync("bun", ["--preload", PRELOAD, CLI, ...args], {
       encoding: "utf8",
+      timeout: 12_000,
+      killSignal: "SIGKILL",
       env: { ...process.env, TMPDIR: dir, CHROME_PATH: "/fake/chrome", FAKE_LIGHTHOUSE_PLAN: join(dir, "plan.json") },
     });
     const lines = readFileSync(plan.events, "utf8").trim().split("\n");
@@ -3507,6 +3510,13 @@ describe("the live command's local warm-up", { timeout: 15_000 }, () => {
     expect(quick.status, quick.output).toBe(0);
     expect(quick.output).toContain("the judged runs go ahead without it");
     expect(quick.events.map((event) => event.what)).toContain("stop");
+  });
+
+  it.each(["start", "load", "stop"] as const)("goes on to the live loads when the warm-up hangs at its %s", (hangs) => {
+    const { status, output, events } = check({ warmUp: 0, live: [5, 0, 0], hangs });
+    expect(status, output).toBe(0);
+    expect(events.filter((event) => event.what === "collect").at(-1)?.args).toContain("--numberOfRuns=3");
+    expect(output.includes("the judged runs go ahead without it")).toBe(hangs !== "stop");
   });
 
   it("still fails a page slow in the live loads when the warm-up failed", () => {

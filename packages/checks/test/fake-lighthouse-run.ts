@@ -12,18 +12,60 @@ const plan = JSON.parse(readFileSync(process.env.FAKE_LIGHTHOUSE_PLAN ?? "", "ut
   events: string;
   warmUp: unknown[] | null;
   judged: unknown[];
+  /** What hangs, if anything: the server never answers, the warm-up load never ends, or only the stop never ends. */
+  hangs?: "start" | "load" | "stop";
 };
+
+/** With a hang, a second takes a millisecond until the warm-up server is told to stop, so no test waits out a limit. */
+const real = { setTimeout: globalThis.setTimeout, now: Date.now };
+function restoreClock(): void {
+  Object.assign(globalThis, { setTimeout: real.setTimeout });
+  Date.now = real.now;
+}
+if (plan.hangs !== undefined) {
+  const began = real.now();
+  const fast = (run: () => void, ms = 0) => real.setTimeout(run, ms / 1000);
+  Object.assign(globalThis, { setTimeout: fast });
+  Date.now = () => began + (real.now() - began) * 1000;
+  Bun.sleep = ((ms: number) => new Promise<void>((resolve) => fast(resolve, ms))) as typeof Bun.sleep;
+}
 const log = (event: object): void => appendFileSync(plan.events, `${JSON.stringify(event)}\n`);
 
-function spawnGroup(_command: string, args: string[], options: { cwd: string }) {
+function spawnGroup(command: string, args: string[], options: { cwd: string }) {
+  if (command === "bun") return serve(args);
   log({ what: "collect", args });
-  const reports = args.some((arg) => arg.startsWith(`--url=${plan.live}`)) ? plan.judged : plan.warmUp;
+  const live = args.some((arg) => arg.startsWith(`--url=${plan.live}`));
+  const reports = live ? plan.judged : plan.warmUp;
   const results = join(options.cwd, ".lighthouseci");
   mkdirSync(results, { recursive: true });
   for (const [i, report] of (reports ?? []).entries()) {
     writeFileSync(join(results, `lhr-${i}.json`), JSON.stringify(report));
   }
-  return { stdout: null, exited: Promise.resolve(reports === null ? 1 : 0), interrupt() {}, settle: async () => true };
+  let exit = (_code: number): void => {};
+  const exited = new Promise<number>((resolve) => {
+    exit = resolve;
+  });
+  if (live || plan.hangs !== "load") exit(reports === null ? 1 : 0);
+  // The real `settle` kills what outlives its grace period (`process-group.test.ts`).
+  const settle = async () => {
+    exit(1);
+    return false;
+  };
+  return { stdout: null, exited, interrupt() {}, settle };
+}
+
+function serve(args: string[]) {
+  log({ what: "serve", args });
+  let exit = (_code: number): void => {};
+  const exited = new Promise<number>((resolve) => {
+    exit = resolve;
+  });
+  const interrupt = (): void => {
+    log({ what: "stop" });
+    restoreClock();
+    if (plan.hangs === undefined) exit(0);
+  };
+  return { stdout: null, exited, interrupt, settle: async () => plan.hangs === undefined };
 }
 
 async function liveFetch(url: string, encoding: string) {
@@ -44,21 +86,8 @@ Object.assign(globalThis, { fakes });
 
 globalThis.fetch = (async (url: string) => {
   log({ what: "local", url });
-  return new Response("ok");
+  return new Response("", { status: plan.hangs === "start" ? 503 : 200 });
 }) as unknown as typeof fetch;
-
-Bun.spawn = ((command: string[]) => {
-  log({ what: "serve", args: command });
-  let exit = (_code: number): void => {};
-  const exited = new Promise<number>((resolve) => {
-    exit = resolve;
-  });
-  const kill = (): void => {
-    log({ what: "stop" });
-    exit(0);
-  };
-  return { exited, exitCode: null, signalCode: null, kill };
-}) as unknown as typeof Bun.spawn;
 
 /** Swaps one line of a source file for a fake; throws when the line is gone, so a fake never silently stops applying. */
 const swap = (file: RegExp, from: string, to: string) => ({ file, from, to });

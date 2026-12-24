@@ -110,6 +110,8 @@ const LOCAL_PORT = 8828;
 const LOCAL_BUILT = join(REPO_ROOT, "apps", "web", "dist", "client");
 /** How long an interrupted Lighthouse CI has to close its Chromium before what is left of it is killed. */
 const COLLECT_GRACE_MS = 10_000;
+/** How long a local server has to stop before what is left of its process group is killed. */
+const STOP_GRACE_MS = 10_000;
 /** How long the warm-up loads may take; a shard has at most a few pages, of about 12 s each. */
 const WARM_UP_TIMEOUT_MS = 120_000;
 
@@ -123,40 +125,45 @@ function portIsFree(port: number): Promise<boolean> {
 }
 
 interface LocalServer {
-  readonly gone: Promise<number>;
-  exitCode(): number | undefined;
+  readonly gone: Promise<unknown>;
+  exitCode(): number | NodeJS.Signals | undefined;
   died(): string | undefined;
   kill(): void;
-  stop(): Promise<void>;
+  stop(): Promise<unknown>;
 }
 
 /**
  * Starts `repoRoot`'s `e2e/serve.ts` on `port`, serving `built` or else that repo's own build, and tracks its exit so
- * a dead server fails waits and runs at once.
+ * a dead server fails waits and runs at once. It has its own process group, so `stop` also ends a Wrangler that hangs:
+ * what is left of the group after `STOP_GRACE_MS` is killed.
  */
 function startLocalServer(repoRoot: string, port: number, built?: string): LocalServer {
-  const proc = Bun.spawn(["bun", join(repoRoot, "e2e", "serve.ts"), String(port), ...(built ? [resolve(built)] : [])], {
-    cwd: repoRoot,
-    stdio: ["ignore", "ignore", "inherit"],
-  });
-  let exitedCode: number | undefined;
-  void proc.exited.then((code) => {
-    exitedCode = code;
-  });
-  let stopping: Promise<void> | undefined;
-  return {
-    gone: proc.exited,
-    exitCode: () => exitedCode,
-    died: () =>
-      proc.exitCode !== null || proc.signalCode !== null ? String(proc.exitCode ?? proc.signalCode) : undefined,
-    kill() {
-      proc.kill();
+  const proc = spawnGroup(
+    "bun",
+    [join(repoRoot, "e2e", "serve.ts"), String(port), ...(built ? [resolve(built)] : [])],
+    {
+      cwd: repoRoot,
+      stdio: ["ignore", "ignore", "inherit"],
     },
+  );
+  let exitedCode: number | NodeJS.Signals | undefined;
+  const gone = proc.exited.then(
+    (code) => {
+      exitedCode = code;
+    },
+    () => {
+      exitedCode = 127;
+    },
+  );
+  let stopping: Promise<unknown> | undefined;
+  return {
+    gone,
+    exitCode: () => exitedCode,
+    died: () => (exitedCode === undefined ? undefined : String(exitedCode)),
+    kill: proc.interrupt,
     stop() {
-      stopping ??= (async () => {
-        proc.kill();
-        await proc.exited;
-      })();
+      proc.interrupt();
+      stopping ??= proc.settle(STOP_GRACE_MS);
       return stopping;
     },
   };
@@ -339,8 +346,8 @@ async function runCollect(
 
 /**
  * Loads each measured page once from `built`, served on this machine, so the judged live runs are not the first loads
- * on this machine. Never judged. A failure only leaves the machine cold, which can make the judged readings
- * worse, never better, so it is reported and the check goes on.
+ * on this machine. Never judged. A failure is reported and the check goes on, as it did before there was a warm-up; every
+ * wait here has a limit, so a hang cannot use up the time the judged runs need.
  */
 async function warmUp(built: string, chrome: string): Promise<void> {
   const origin = `http://127.0.0.1:${LOCAL_PORT}`;
