@@ -2658,8 +2658,8 @@
     "tag": "phone-light",
     "reason": "Sets a 320x640 window at 200% text size; dark changes colour only.",
     "proof": "Run 24 Dec 2026: with the cards' side padding growing with the text (1.375rem) the eight slings cards ran past their column and failed phone-light."
-    },
-    {
+  },
+  {
     "file": "weight-chart.spec.ts",
     "title": "the chart on /backpacks loads its own data file and no other, only as it comes near",
     "tag": "once",
