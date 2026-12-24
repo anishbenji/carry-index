@@ -17,6 +17,7 @@ import { FABRIC_PAGES } from "../../../packages/deploy/src/fabric-pages.ts";
 import { checkHeaders } from "../../../packages/deploy/src/headers.ts";
 import { listingGeometryCss, loadDrawings } from "../build/drawings.ts";
 import { CARDS_IN_HTML, laterPath } from "../build/later-cards.ts";
+import * as inputs from "../build/load-site.ts";
 import { SECURITY_TXT_EXPIRES } from "../build/notes.ts";
 import { edgeBytes, sitePages, usesUnits } from "../build/site.ts";
 import { bootSnippetsOverBudget, staticSite } from "../build/static-site.ts";
@@ -888,6 +889,34 @@ describe("staticSite", () => {
     const bundle: Bundle = { [sheet.fileName]: sheet, "assets/styles-AbCdEfGh.js": { type: "chunk", code: "" } };
     expect(() => generate(bundle)).toThrow(/bag pages but no bag stylesheet/);
     expect(emitted.filter((file) => file.startsWith("bags/"))).toEqual([]);
+  }, 30_000);
+
+  it("stops a build of the real catalogue that writes a page at an unpublished address, and names each one", async () => {
+    const original = inputs.loadSite;
+    const spy = vi.spyOn(inputs, "loadSite").mockImplementation((...args) => {
+      const site = original(...args);
+      const about = site.pages.find(({ file }) => file === "about.html");
+      if (!about) throw new Error("the site has no about page");
+      site.pages.push({ ...about, file: "backpacks/page/99.html" }, { ...about, file: "example-page.html" });
+      return site;
+    });
+    try {
+      const { atStart, configure, generate } = await buildStarted();
+      configure(outFolder());
+      const emitted = atStart.map((file) => file.fileName);
+      const context = {
+        emitFile: (file: Emitted) => void emitted.push(file.fileName),
+        error(message: string): never {
+          throw new Error(message);
+        },
+      };
+      expect(() => generate(context, { [sheet.fileName]: sheet })).toThrow(
+        /published-addresses\.json does not list: \/backpacks\/page\/99, \/example-page\. /,
+      );
+      expect(emitted).not.toContain("index.html");
+    } finally {
+      spy.mockRestore();
+    }
   }, 30_000);
 
   it("emits the pages, _headers and _redirects for a stylesheet-only bundle (positive control)", async () => {
