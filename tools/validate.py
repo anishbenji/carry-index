@@ -169,8 +169,12 @@ def check_as_written(variant, where, errors):
             ours = printed_figures(entry.get('shown', f'{entry["lb"]} lb'), units)
         else:
             ours = entry.get('cm') or entry.get('in') or [entry.get('g', variant.get('volume_l'))]
-            if field == 'volume':
-                ours += [variant['expands_to_l']] if 'expands_to_l' in variant else []
+            if field == 'volume' and 'expands_to_l' in variant and 'volume_l' in variant:
+                # A text with one figure still has to hold the volume; the larger figure is then not compared.
+                if len(printed) > 1:
+                    ours.append(variant['expands_to_l'])
+                else:
+                    counts[1] += 1
         readable = bool(printed) and len(printed) >= len(set(ours))
         counts[not readable] += 1
         if readable and (not ours or not set(ours) <= printed):

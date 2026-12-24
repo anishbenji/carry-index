@@ -990,9 +990,6 @@ function buildOf(
     throw new InputError(`${where}: missing exchange rate for ${price.currency}`);
   const measured = sourced("dims_cm", dims !== undefined);
   const expanded = variant.expands_to_l;
-  if (expanded !== undefined && expanded <= bag.capacityLitres) {
-    throw new InputError(`${where}: expands_to_l must be larger than volume_l`);
-  }
   const expandedSource = checked(sourced("expands_to_l", expanded !== undefined));
   const { dims_cm: cm, dims_in: inches, weight_with_cord_g: grams } = variant.packed ?? {};
   const strap = variant.shoulder_strap;

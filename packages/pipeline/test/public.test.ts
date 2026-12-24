@@ -1638,6 +1638,30 @@ describe("expands_to_l", () => {
   it.each(["0", "-40", "'40'"])("is refused when it is not a positive number (%s)", (litres) => {
     expect(() => lightOf(record(litres))).toThrow(/expands_to_l/);
   });
+
+  it.each([
+    ["equal to volume_l", "  volume_l: 30\n  expands_to_l: 30\n"],
+    ["smaller than volume_l", "  volume_l: 30\n  expands_to_l: 29\n"],
+    ["without volume_l", "  expands_to_l: 40\n"],
+    ["with an empty volume_l", "  volume_l:\n  expands_to_l: 40\n"],
+  ])("is refused on a comparison-only record when it is %s", (_, figures) => {
+    const text = MODEL.replace("  volume_l: 30\n  weight_g: 1500\n", `${figures}  weight_g: 1500\n`);
+    expect(text).not.toBe(MODEL);
+    expect(() => lightOf(text)).toThrow(
+      "data/bags/x/model-0.yaml: build example-pack-30l-nylon: expands_to_l must be larger than volume_l",
+    );
+  });
+
+  it("is accepted on a comparison-only record when it is larger, and changes nothing public", () => {
+    const text = MODEL.replace("  weight_g: 1500\n", "  expands_to_l: 40\n  weight_g: 1500\n");
+    expect(text).not.toBe(MODEL);
+    expect(publicExportFrom(one(text))).toEqual(publicExportFrom(one(MODEL)));
+  });
+
+  it("is refused on a listed build without volume_l", () => {
+    const text = record("40").replace("  volume_l: 30\n", "");
+    expect(() => lightOf(text)).toThrow("build example-pack-30l-light: expands_to_l must be larger than volume_l");
+  });
 });
 
 describe("publicExportFrom: which check a source comes from (round 2, I1)", () => {
