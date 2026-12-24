@@ -2,6 +2,7 @@
 
 - Peak Design City Backpack 15L and 22L, with their specs, sources and line drawings.
 - Peak Design Travel Backpack 2-in-1 40L, Travel Weekender 25L and Travel Duffelpack 65L, with their specs, sources and line drawings.
+- A page for weekenders, starting with the Travel Weekender 25L.
 - The nylon article adds Peak Design's Mono Shell.
 
 ### Changed
