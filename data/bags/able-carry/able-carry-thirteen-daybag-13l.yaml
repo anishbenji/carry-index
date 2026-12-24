@@ -43,10 +43,10 @@ model:
   photos: []
   reviews: []
   pitch:
-    text: A compact commuter backpack for a 14-inch laptop with a magnetic chest strap that tucks into its own pocket.
+    text: A compact commuter backpack for a 14-inch laptop with a stowable magnetic chest strap.
     basis: ours
     decided: '2026-12-23'
-    source: able-carry-thirteen-daybag-setup-guide
+    source: able-carry-thirteen-daybag-ripstop-black
 variants:
 - id: thirteen-daybag-recor-210d-ripstop
   name: Thirteen Daybag Ripstop

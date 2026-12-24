@@ -105,7 +105,7 @@ variants:
     basis: page
     method: 'Specifications and price on the US listing for this colour; no compare-at price'
     fields: [name, volume_l, weight_g, dims_cm, fabric.shell, fabric.lining, laptop, price, colourways, warranty]
-    note: 'The Face Fabric field reads "re/cor Nylon 1000D"; the overview on the same page reads "Made with 1000D Cordura Nylon Fabric". Frame sheet: Pack Hacker reviewed an X-Pac Olive sample. The setup guide for the whole model calls the removable support behind the laptop sleeve a foam insert, not a frame sheet.'
+    note: 'The Face Fabric field reads "re/cor Nylon 1000D"; the overview on the same page reads "Made with 1000D Cordura Nylon Fabric".'
   - date: '2026-12-24'
     source: able-carry-daily-plus-midnight-blue
     basis: page
@@ -127,12 +127,7 @@ variants:
     max_load: null
     hip_belt: null
     load_lifters: null
-    frame_sheet:
-      value: true
-      basis: page
-      source: pack-hacker-able-carry-daily-plus
-      read: '2026-12-24'
-      quote: 'The frame sheet gives the back some structure, though you can remove it if it’s too much for you.'
+    frame_sheet: null
     bottle_pockets:
       value:
         count: 1
@@ -205,7 +200,7 @@ variants:
     basis: page
     method: 'Specifications and price on the US listing for this colour; no compare-at price'
     fields: [name, volume_l, weight_g, dims_cm, fabric.shell, fabric.lining, laptop, price, colourways, warranty]
-    note: 'The Face Fabric field reads "1000D Cordura Slate Green"; the overview reads "Made with 1000D Cordura Nylon". Frame sheet: Pack Hacker reviewed an X-Pac Olive sample. The setup guide for the whole model calls the removable support behind the laptop sleeve a foam insert, not a frame sheet.'
+    note: 'The Face Fabric field reads "1000D Cordura Slate Green"; the overview reads "Made with 1000D Cordura Nylon".'
   - date: '2026-12-24'
     source: able-carry-daily-plus-cordura-tan
     basis: page
@@ -226,12 +221,7 @@ variants:
     max_load: null
     hip_belt: null
     load_lifters: null
-    frame_sheet:
-      value: true
-      basis: page
-      source: pack-hacker-able-carry-daily-plus
-      read: '2026-12-24'
-      quote: 'The frame sheet gives the back some structure, though you can remove it if it’s too much for you.'
+    frame_sheet: null
     bottle_pockets:
       value:
         count: 1
@@ -301,7 +291,7 @@ variants:
     basis: page
     method: 'Specifications and price on the US listing for this colour; no compare-at price'
     fields: [name, volume_l, weight_g, dims_cm, fabric.shell, fabric.lining, laptop, price, colourways, warranty]
-    note: 'The Face Fabric field reads "1680D Ballistic Nylon", without naming CORDURA. Frame sheet: Pack Hacker reviewed an X-Pac Olive sample. The setup guide for the whole model calls the removable support behind the laptop sleeve a foam insert, not a frame sheet.'
+    note: 'The Face Fabric field reads "1680D Ballistic Nylon", without naming CORDURA.'
   - date: '2026-12-24'
     source: able-carry-video-daily-plus-ballistic-black
     basis: page
@@ -323,12 +313,7 @@ variants:
     max_load: null
     hip_belt: null
     load_lifters: null
-    frame_sheet:
-      value: true
-      basis: page
-      source: pack-hacker-able-carry-daily-plus
-      read: '2026-12-24'
-      quote: 'The frame sheet gives the back some structure, though you can remove it if it’s too much for you.'
+    frame_sheet: null
     bottle_pockets:
       value:
         count: 1
@@ -514,7 +499,7 @@ variants:
     basis: page
     method: 'Specifications and price on the US listing for this colour; no compare-at price'
     fields: [name, volume_l, weight_g, dims_cm, fabric.shell, fabric.lining, laptop, price, colourways, warranty]
-    note: 'The page lists this colour as out of stock on 24 Dec 2026, at its regular price. It is the only colour in X42. Frame sheet: Pack Hacker reviewed an X-Pac Olive sample. The setup guide for the whole model calls the removable support behind the laptop sleeve a foam insert, not a frame sheet.'
+    note: 'The page lists this colour as out of stock on 24 Dec 2026, at its regular price. It is the only colour in X42.'
   card:
     opens: null
     laptop_access: null
@@ -530,12 +515,7 @@ variants:
     max_load: null
     hip_belt: null
     load_lifters: null
-    frame_sheet:
-      value: true
-      basis: page
-      source: pack-hacker-able-carry-daily-plus
-      read: '2026-12-24'
-      quote: 'The frame sheet gives the back some structure, though you can remove it if it’s too much for you.'
+    frame_sheet: null
     bottle_pockets:
       value:
         count: 1
