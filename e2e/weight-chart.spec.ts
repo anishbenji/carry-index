@@ -63,22 +63,23 @@ for (const [path, width] of LISTS.flatMap((path) => [320, 390, 1280].map((width)
 test("the chart retries its module and data, follows the list and keeps the selection across units", async ({
   page,
 }) => {
-  let scripts = 0,
-    data = 0;
+  let scripts = 0;
+  const data: string[] = [];
   // The live deploy check refuses any query string but a drawing's own version, so a retry must not add one.
   const queries: string[] = [];
   await page.route("**/assets/weight-chart-*", (route) => {
     const url = new URL(route.request().url());
     if (url.search) queries.push(url.search);
     const script = url.pathname.endsWith(".js");
-    return (script ? ++scripts : ++data) === 1 ? route.abort() : route.continue();
+    return (script ? ++scripts : data.push(url.pathname)) === 1 ? route.abort() : route.continue();
   });
   await gotoReady(page, "/backpacks?volume=20-24");
-  expect([scripts, data]).toEqual([0, 0]);
+  expect([scripts, data]).toEqual([0, []]);
   const frame = page.locator("#vplot");
+  const own = await frame.getAttribute("data-json");
   await frame.scrollIntoViewIfNeeded();
   await expect(frame.locator("[data-dim]").first()).toBeAttached();
-  expect([scripts, data]).toEqual([2, 2]);
+  expect([scripts, data]).toEqual([2, [own, own]]);
   expect(queries).toEqual([]);
   const select = frame.locator("select");
   await select.selectOption({ index: 1 });
