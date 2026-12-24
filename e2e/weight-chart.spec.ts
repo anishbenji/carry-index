@@ -93,7 +93,9 @@ test("the chart retries its module and data, follows the list and keeps the sele
 
 // The size check holds each page's own file to its limit (ADR-0017), so a page may load no other, and none early.
 for (const path of ["/backpacks", "/slings", ...FABRIC_PAGES.map(({ id }) => `/backpacks/${id}`)])
-  test(`the chart on ${path} loads its own data file and no other, only as it comes near`, async ({ page }) => {
+  test(`the chart on ${path} loads its own data file and no other, only as it comes near`, { tag: "@once" }, async ({
+    page,
+  }) => {
     const loaded: string[] = [];
     page.on("request", (request) => {
       const { pathname } = new URL(request.url());
@@ -115,7 +117,10 @@ for (const path of ["/backpacks", "/slings", ...FABRIC_PAGES.map(({ id }) => `/b
     expect(loaded).toEqual([own]);
 
     await page.locator('[data-units-set="imperial"]').click();
-    await page.locator('[data-theme-set="dark"]').click();
+    const theme = page.locator("[data-theme-cycle]");
+    await theme.click();
+    await theme.click();
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
     await frame.locator("select").selectOption({ index: 1 });
     await expect(frame.locator("output")).toContainText("lb");
     await frame.getByRole("button", { name: "Zoom in" }).click();
