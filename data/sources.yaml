@@ -3978,6 +3978,30 @@ db-weigh-lighter-backpack-25l-weigh-darker-uk:
   publisher: Db Journey
   archived: null
   last_ok: '2026-12-22'
+db-weigh-lighter-split-duffel-70l-weigh-darker:
+  url: https://dbjourney.com/en-us/products/weigh-lighter-split-duffel-70l-weigh-darker
+  kind: maker-page
+  publisher: Db Journey
+  archived: null
+  last_ok: '2026-12-22'
+db-weigh-lighter-split-duffel-70l-monochrome:
+  url: https://dbjourney.com/en-us/products/weigh-lighter-split-duffel-70l-monochrome
+  kind: maker-page
+  publisher: Db Journey
+  archived: null
+  last_ok: '2026-12-22'
+db-weigh-lighter-split-duffel-70l-aurora:
+  url: https://dbjourney.com/en-us/products/weigh-lighter-split-duffel-70l-aurora
+  kind: maker-page
+  publisher: Db Journey
+  archived: null
+  last_ok: '2026-12-22'
+db-weigh-lighter-split-duffel-70l-weigh-darker-uk:
+  url: https://dbjourney.com/en-gb/products/weigh-lighter-split-duffel-70l-weigh-darker
+  kind: maker-page
+  publisher: Db Journey
+  archived: null
+  last_ok: '2026-12-22'
 dsptch-unit-shoulder-bag-ultra:
   url: https://www.dsptch.com/products/unit-shoulder-bag-rnd-edition-black-ultra
   kind: maker-page
@@ -4148,6 +4172,24 @@ cotopaxi-uk-allpa-35l-travel-pack-del-dia:
   last_ok: '2026-12-23'
 cotopaxi-eu-allpa-35l-travel-pack:
   url: https://eu.cotopaxi.com/en/products/rucksack-allpa-35l-travel-pack-4
+  kind: maker-page
+  publisher: Cotopaxi
+  archived: null
+  last_ok: '2026-12-23'
+cotopaxi-allpa-42l-travel-pack:
+  url: https://www.cotopaxi.com/products/allpa-42l-travel-pack-3
+  kind: maker-page
+  publisher: Cotopaxi
+  archived: null
+  last_ok: '2026-12-23'
+cotopaxi-allpa-42l-travel-pack-whiskey:
+  url: https://www.cotopaxi.com/products/allpa-42l-travel-pack-7
+  kind: maker-page
+  publisher: Cotopaxi
+  archived: null
+  last_ok: '2026-12-23'
+cotopaxi-jp-allpa-42l-travel-pack:
+  url: https://cotopaxi.jp/products/allpa-42l-travel-pack
   kind: maker-page
   publisher: Cotopaxi
   archived: null
