@@ -975,10 +975,10 @@ export const LISTING_FIT: Readonly<Record<string, ListingFit>> = {
   // their ¾ equally tall. Unscaled, the front and back are wider than the 307 px pair.
   "cotopaxi-allpa-42l-travel-pack": { views: 0.925, iso: 1.118 },
   // The front, straps and all, fills the 307 px column; the ¾ keeps the mean of the front's and back's drawn heights.
-  // The 9L shares the 10L's scale, so the two keep their true proportion.
+  // The 9L and 6L share the 10L's scale, so the three keep their true proportion.
   "bellroy-venture-sling-10l": { views: 0.805, iso: 1.03 },
   "bellroy-venture-sling-9l": { views: 0.805, iso: 1.027 },
-  "bellroy-venture-sling-6l": { views: 0.89, iso: 1.028 },
+  "bellroy-venture-sling-6l": { views: 0.805, iso: 1.028 },
   "bellroy-venture-ready-sling-4l": { views: 0.955, iso: 1.09 },
   // The ¾ with its body as tall as the front's.
   "bellroy-venture-travel-crossbody-3l": { views: 1, iso: 1.16 },
