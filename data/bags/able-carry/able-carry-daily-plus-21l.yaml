@@ -105,7 +105,7 @@ variants:
     basis: page
     method: 'Specifications and price on the US listing for this colour; no compare-at price'
     fields: [name, volume_l, weight_g, dims_cm, fabric.shell, fabric.lining, laptop, price, colourways, warranty]
-    note: 'The Face Fabric field reads "re/cor Nylon 1000D"; the overview on the same page reads "Made with 1000D Cordura Nylon Fabric".'
+    note: 'The Face Fabric field reads "re/cor Nylon 1000D"; the overview on the same page reads "Made with 1000D Cordura Nylon Fabric". Frame sheet: Pack Hacker reviewed an X-Pac Olive sample. The setup guide for the whole model calls the removable support behind the laptop sleeve a foam insert, not a frame sheet.'
   - date: '2026-12-24'
     source: able-carry-daily-plus-midnight-blue
     basis: page
@@ -144,9 +144,9 @@ variants:
     hidden_pocket:
       value: true
       basis: page
-      source: pack-hacker-able-carry-daily-plus
+      source: able-carry-daily-plus-setup-guide
       read: '2026-12-24'
-      quote: 'a hidden pocket secured by hook-and-loop fastener'
+      quote: 'The secret pocket is great for storing emergency cash, keys or a bluetooth tracker. You can access this pocket via the hidden zippered compartment behind the laptop sleeve.'
     luggage_pass_through: null
 - id: daily-plus-cordura-1000d
   name: Daily Plus Cordura 1000D
@@ -205,7 +205,7 @@ variants:
     basis: page
     method: 'Specifications and price on the US listing for this colour; no compare-at price'
     fields: [name, volume_l, weight_g, dims_cm, fabric.shell, fabric.lining, laptop, price, colourways, warranty]
-    note: 'The Face Fabric field reads "1000D Cordura Slate Green"; the overview reads "Made with 1000D Cordura Nylon".'
+    note: 'The Face Fabric field reads "1000D Cordura Slate Green"; the overview reads "Made with 1000D Cordura Nylon". Frame sheet: Pack Hacker reviewed an X-Pac Olive sample. The setup guide for the whole model calls the removable support behind the laptop sleeve a foam insert, not a frame sheet.'
   - date: '2026-12-24'
     source: able-carry-daily-plus-cordura-tan
     basis: page
@@ -243,9 +243,9 @@ variants:
     hidden_pocket:
       value: true
       basis: page
-      source: pack-hacker-able-carry-daily-plus
+      source: able-carry-daily-plus-setup-guide
       read: '2026-12-24'
-      quote: 'a hidden pocket secured by hook-and-loop fastener'
+      quote: 'The secret pocket is great for storing emergency cash, keys or a bluetooth tracker. You can access this pocket via the hidden zippered compartment behind the laptop sleeve.'
     luggage_pass_through: null
 - id: daily-plus-ballistic-1680d
   name: Daily Plus Ballistic 1680D
@@ -256,7 +256,7 @@ variants:
     kind: product-page
     affiliate_url: null
   fabric:
-    shell: [nylon-1680d]
+    shell: [cordura-1680d-ballistic-nylon]
     shell_as_written: '1680D Ballistic Nylon'
     lining: '420-denier ripstop nylon'
   volume_l: 21
@@ -292,7 +292,7 @@ variants:
     seller: able-carry
   colourways:
   - name: Ballistic Black
-    shell: nylon-1680d
+    shell: cordura-1680d-ballistic-nylon
     page: able-carry-daily-plus-ballistic-black
   warranty: Able Carry offers a lifetime guarantee.
   checks:
@@ -301,7 +301,13 @@ variants:
     basis: page
     method: 'Specifications and price on the US listing for this colour; no compare-at price'
     fields: [name, volume_l, weight_g, dims_cm, fabric.shell, fabric.lining, laptop, price, colourways, warranty]
-    note: 'The maker page does not name CORDURA for this fabric, so it maps to the plain 1680D nylon entry. Stranded Variable calls it 1680D Cordura ballistic nylon.'
+    note: 'The Face Fabric field reads "1680D Ballistic Nylon", without naming CORDURA. Frame sheet: Pack Hacker reviewed an X-Pac Olive sample. The setup guide for the whole model calls the removable support behind the laptop sleeve a foam insert, not a frame sheet.'
+  - date: '2026-12-24'
+    source: able-carry-video-daily-plus-ballistic-black
+    basis: page
+    method: "Description of Able Carry's launch video for this colour"
+    fields: [fabric.shell, colourways]
+    note: 'It reads "Made with Basketwoven 1680D recycled Cordura threads". Stranded Variable also calls the fabric 1680D Cordura ballistic nylon.'
   card:
     opens: null
     laptop_access: null
@@ -334,9 +340,9 @@ variants:
     hidden_pocket:
       value: true
       basis: page
-      source: pack-hacker-able-carry-daily-plus
+      source: able-carry-daily-plus-setup-guide
       read: '2026-12-24'
-      quote: 'a hidden pocket secured by hook-and-loop fastener'
+      quote: 'The secret pocket is great for storing emergency cash, keys or a bluetooth tracker. You can access this pocket via the hidden zippered compartment behind the laptop sleeve.'
     luggage_pass_through: null
 - id: daily-plus-x-pac-vx21
   name: Daily Plus X-Pac VX21
@@ -401,7 +407,7 @@ variants:
     basis: page
     method: 'Specifications and price on the US listing for this colour; no compare-at price'
     fields: [name, volume_l, weight_g, dims_cm, fabric.shell, fabric.lining, laptop, price, colourways, warranty]
-    note: 'A second live listing, /products/daily-plus-x-pac-black (SKU A05011XBK0), shows the same figures and price but is not in the colour picker. This one is SKU A05011XBK0V.'
+    note: 'A second live listing, /products/daily-plus-x-pac-black (SKU A05011XBK0), shows the same figures and price but is not in the colour picker. This one is SKU A05011XBK0V. Frame sheet: Pack Hacker reviewed an X-Pac Olive sample. The setup guide for the whole model calls the removable support behind the laptop sleeve a foam insert, not a frame sheet.'
   - date: '2026-12-24'
     source: able-carry-daily-plus-x-pac-coyote-brown
     basis: page
@@ -450,9 +456,9 @@ variants:
     hidden_pocket:
       value: true
       basis: page
-      source: pack-hacker-able-carry-daily-plus
+      source: able-carry-daily-plus-setup-guide
       read: '2026-12-24'
-      quote: 'a hidden pocket secured by hook-and-loop fastener'
+      quote: 'The secret pocket is great for storing emergency cash, keys or a bluetooth tracker. You can access this pocket via the hidden zippered compartment behind the laptop sleeve.'
     luggage_pass_through: null
 - id: daily-plus-x-pac-x42
   name: Daily Plus X-Pac X42
@@ -508,7 +514,7 @@ variants:
     basis: page
     method: 'Specifications and price on the US listing for this colour; no compare-at price'
     fields: [name, volume_l, weight_g, dims_cm, fabric.shell, fabric.lining, laptop, price, colourways, warranty]
-    note: 'The page lists this colour as out of stock on 24 Dec 2026, at its regular price. It is the only colour in X42.'
+    note: 'The page lists this colour as out of stock on 24 Dec 2026, at its regular price. It is the only colour in X42. Frame sheet: Pack Hacker reviewed an X-Pac Olive sample. The setup guide for the whole model calls the removable support behind the laptop sleeve a foam insert, not a frame sheet.'
   card:
     opens: null
     laptop_access: null
@@ -541,9 +547,9 @@ variants:
     hidden_pocket:
       value: true
       basis: page
-      source: pack-hacker-able-carry-daily-plus
+      source: able-carry-daily-plus-setup-guide
       read: '2026-12-24'
-      quote: 'a hidden pocket secured by hook-and-loop fastener'
+      quote: 'The secret pocket is great for storing emergency cash, keys or a bluetooth tracker. You can access this pocket via the hidden zippered compartment behind the laptop sleeve.'
     luggage_pass_through: null
 features:
 - id: able-carry-daily-plus-21l-feature

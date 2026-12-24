@@ -3292,10 +3292,30 @@ able-carry-daily-plus-x-pac-olive-green:
   publisher: Able Carry
   archived: null
   last_ok: '2026-12-24'
+able-carry-video-daily-plus-ballistic-black:
+  url: https://www.youtube.com/watch?v=6FoVJLQ9Hok
+  kind: video
+  publisher: Able Carry
+  title: Daily Plus | Ballistic Nylon 1680D Black
+  published: '2026-03-03'
+  archived: null
+  last_ok: '2026-12-24'
+able-carry-daily-plus-setup-guide:
+  url: https://ablecarry.com/pages/setup-guide-daily-plus
+  kind: maker-other
+  publisher: Able Carry
+  archived: null
+  last_ok: '2026-12-24'
 pack-hacker-able-carry-daily-plus:
   url: https://www.packhacker.com/travel-gear/able-carry/daily-plus/
   kind: review
   publisher: Pack Hacker
+  archived: null
+  last_ok: '2026-12-24'
+able-carry-thirteen-daybag-setup-guide:
+  url: https://ablecarry.com/pages/setup-guide-thirteen-daybag
+  kind: maker-other
+  publisher: Able Carry
   archived: null
   last_ok: '2026-12-24'
 able-carry-thirteen-daybag-ripstop-black:

@@ -46,7 +46,7 @@ model:
     text: A compact commuter backpack for a 14-inch laptop with a magnetic chest strap that tucks into its own pocket.
     basis: ours
     decided: '2026-12-23'
-    source: able-carry-thirteen-daybag-ripstop-black
+    source: able-carry-thirteen-daybag-setup-guide
 variants:
 - id: thirteen-daybag-recor-210d-ripstop
   name: Thirteen Daybag Ripstop
@@ -272,7 +272,7 @@ variants:
     currency: USD
     seller: able-carry
   colourways:
-  - name: X-Pac Olive
+  - name: X-Pac Olive Green
     shell: x-pac-x42
     page: able-carry-thirteen-daybag-x-pac-olive
   warranty: Able Carry offers a lifetime guarantee.
