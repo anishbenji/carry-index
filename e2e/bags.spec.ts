@@ -1,11 +1,18 @@
 import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
+import { isBackpack } from "../apps/web/build/later-cards.ts";
+import { CARDS_IN_HTML } from "../apps/web/src/routes.ts";
 import { approvedViews, exportedModels } from "./drawing-catalogue.ts";
 import { comparisonOf, gotoReady, listCount, paged, watch } from "./ready.ts";
 
 const AXE_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22a", "wcag22aa", "best-practice"];
 const SHARED = "/bags?volume=10-19,20-24&sort=weight-asc";
+
+const backpacks = exportedModels().filter(isBackpack);
+/** The status line of a backpacks list filtered to this many bags, on its first page. */
+const filteredStatus = (matches: number, all: number) =>
+  `${matches} of ${all} backpacks · Weight: lightest first${matches > CARDS_IN_HTML ? ` · Page 1 of ${Math.ceil(matches / CARDS_IN_HTML)}` : ""}`;
 
 const rows = (page: Page) => page.locator(".dir [data-model]:visible");
 const apply = (page: Page) => page.getByRole("button", { name: "Apply shared filters and sort" });
@@ -169,6 +176,7 @@ test("the backpack address serves its own listing and keeps shared filters", { t
   request,
 }) => {
   const split = await paged(request, "/backpacks");
+  const travelPacks = backpacks.filter((m) => m.subStyles?.includes("travel-pack")).length;
   const response = await request.get("/backpacks?style=travel-pack", { maxRedirects: 0 });
   expect(response.status()).toBe(200);
   expect(response.headers().location).toBeUndefined();
@@ -182,7 +190,7 @@ test("the backpack address serves its own listing and keeps shared filters", { t
     const url = new URL(page.url());
     expect(url.pathname + url.search, alias).toBe("/backpacks?style=travel-pack");
     await expect(page.getByRole("heading", { name: "Backpacks", exact: true })).toBeVisible();
-    if (split) await expect(page.locator("[data-count]")).toHaveText(/^\d+ of \d+ backpacks · Weight: lightest first$/);
+    if (split) await expect(page.locator("[data-count]")).toHaveText(filteredStatus(travelPacks, backpacks.length));
     else await expect(apply(page)).toBeVisible();
   }
 });
@@ -232,7 +240,9 @@ test("a backpack filter updates card and comparison rows together from the keybo
   );
   expect(volumes.length).toBeGreaterThanOrEqual(shown);
   expect(volumes.every((volume) => volume >= 20 && volume < 25)).toBe(true);
-  await expect(page.locator("[data-count]")).toHaveText(`${shown} of ${all} backpacks · Weight: lightest first`);
+  const matches = backpacks.filter((m) => m.builds.some((b) => b.capacityLitres >= 20 && b.capacityLitres < 25)).length;
+  expect(shown).toBe(Math.min(matches, CARDS_IN_HTML));
+  await expect(page.locator("[data-count]")).toHaveText(filteredStatus(matches, all));
   expect(problems).toEqual([]);
 });
 
