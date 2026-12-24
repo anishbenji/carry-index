@@ -22,7 +22,7 @@ export const PUBLIC_QUERY_PARAMS: Readonly<Record<string, Readonly<Record<string
   "nomadsnation.com": { p: "[0-9]{1,12}" },
   "reworkgear.com": { variant: "[0-9]{1,16}" },
   "www.peakdesign.com": { Size: "(?:20|30|35|45|50|65|80)L", Color: "Black|Coyote\\+X-Pac%E2%84%A2" },
-  "bellroy.com": { size: "2\\.5l|4l|14in|16in" },
+  "bellroy.com": { size: "2\\.5l|4l|26l|30l|38l|40l|55l|14in|16in" },
 };
 
 /** The only paths (a regular-expression source) a listed host's query may follow; a host not listed here takes any. */
