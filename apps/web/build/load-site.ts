@@ -63,5 +63,7 @@ export function loadSite(
     );
   const pages = [...base, ...(notes ? contentPages(notes, catalogue) : []), ...journalPages(journal.posts)];
   const files = [...(notes?.files ?? []), ...journal.files, ...drawings.sources, ...dataFiles];
-  return { catalogue, drawings, journal, notes, pages, files };
+  // A made-up catalogue (tests) comes from an exporter of its own, and may have pages the site has never published.
+  const real = options.repo !== undefined && options.exporter === siteInputs(options.repo).exporter;
+  return { catalogue, drawings, journal, notes, pages, files, real };
 }
