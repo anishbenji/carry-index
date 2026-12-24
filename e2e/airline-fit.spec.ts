@@ -1,5 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
+import { CARDS_IN_HTML } from "../apps/web/src/routes.ts";
+import { backpacksByWeight } from "./drawing-catalogue.ts";
 import { gotoReady, paged, watch } from "./ready.ts";
 
 const path = "/bags/ctactical-ct21-plus";
@@ -253,8 +255,10 @@ test.describe("list cards without JavaScript", () => {
 });
 
 test("airline counts follow the selected version and the version left by a fabric filter", async ({ page }) => {
-  await gotoReady(page, "/backpacks");
-  const card = page.locator("#bag-aer-city-pack-2");
+  const id = "bag-aer-city-pack-2";
+  const part = Math.floor(backpacksByWeight().indexOf(id) / CARDS_IN_HTML) + 1;
+  await gotoReady(page, part > 1 ? `/backpacks/page/${part}` : "/backpacks");
+  const card = page.locator(`#${id}`);
   const fit = card.locator(".af");
   await fit.scrollIntoViewIfNeeded();
   await expect(fit).toContainText("Carry-on weight");
