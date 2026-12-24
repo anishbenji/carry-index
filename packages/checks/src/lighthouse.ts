@@ -6,6 +6,7 @@ import { FABRIC_PAGES } from "../../deploy/src/fabric-pages.ts";
 import { headerNames, headerValues } from "../../deploy/src/headers.ts";
 import type { Photo } from "../../pipeline/src/photos.ts";
 import type {
+  FileEdge,
   NavigationDiagnostics,
   ReceivedBody,
   ReceivedDocument,
@@ -16,6 +17,7 @@ import {
   GATE_CATEGORIES,
   RECORDED_HEADERS,
   RESPONSE_BODIES_AUDIT,
+  readFileEdges,
   readNavigationDiagnostics,
   utcTimestamp,
 } from "./lighthouse-audit.ts";
@@ -230,6 +232,8 @@ export interface RunMetrics {
   /** The robots.txt Lighthouse fetched and the SEO category scored. */
   robotsTxt: ReceivedRobotsTxt;
   navigationDiagnostics?: NavigationDiagnostics;
+  /** Where the page's own files were answered from, for `policyDiagnosticLines`. */
+  fileEdges?: FileEdge[];
   mainThread?: MainThreadDetail;
 }
 
@@ -500,6 +504,7 @@ export function readRun(lhr: unknown, oneRun = false): RunMetrics {
     documents,
     robotsTxt,
     ...(navigationDiagnostics === undefined ? {} : { navigationDiagnostics }),
+    fileEdges: readFileEdges(received.fileEdges),
     mainThread: readMainThread(root),
   };
 }
@@ -592,12 +597,12 @@ function readMainThread(root: Json): MainThreadDetail {
 }
 
 /** Preserve report identity when an optional diagnostic field is added, removed or edited. */
-function withoutNavigationDiagnostics(root: Json): Json {
+function withoutDiagnostics(root: Json): Json {
   const audits = root.audits as Json | undefined;
   const responseAudit = audits?.[RESPONSE_BODIES_AUDIT] as Json | undefined;
   const responseDetails = responseAudit?.details as Json | undefined;
-  if (responseDetails?.navigationDiagnostics === undefined) return root;
-  const { navigationDiagnostics: _, ...details } = responseDetails;
+  if (responseDetails === undefined) return root;
+  const { navigationDiagnostics: _, fileEdges: __, ...details } = responseDetails;
   return { ...root, audits: { ...audits, [RESPONSE_BODIES_AUDIT]: { ...responseAudit, details } } };
 }
 
@@ -612,7 +617,7 @@ export function runsByPage(
     const href = typeof root.requestedUrl === "string" ? URL.parse(root.requestedUrl)?.href : undefined;
     if (href === undefined) throw new Error(`lighthouse result: ${name} has no requested URL`);
     const identity = createHash("sha256")
-      .update(JSON.stringify(sortedKeys(withoutNavigationDiagnostics(root))))
+      .update(JSON.stringify(sortedKeys(withoutDiagnostics(root))))
       .digest("hex");
     return { lhr, href, fetchTime, name, identity };
   });
@@ -1679,7 +1684,12 @@ export async function checkLiveBuild(
       if (clock === undefined) return undefined;
       const received = recordedHeaders(reply.rawHeaders ?? []);
       const wrong = [
-        ...headerProblems(headers, built.photo, url, received).map(({ line, policies }) => line + policies),
+        ...headerProblems(headers, built.photo, url, received).map(({ line, policy }) => {
+          if (policy === undefined) return line;
+          return policy.received === undefined
+            ? `${line} (built policy ${policy.built})`
+            : `${line} (received policy ${policy.received}, built ${policy.built})`;
+        }),
         ...(page ? robotsTagProblem(headers, url, received) : []),
       ];
       if (wrong.length === 0) return undefined;
@@ -1906,6 +1916,40 @@ export function receivedBodyProblems(
   return [...found].map(printable);
 }
 
+/**
+ * One line per response of a page's runs that came with another Content-Security-Policy than its build sends: the page,
+ * the run, the address, a short hash of both policies (never their text), and the Cloudflare location and cache status
+ * that answered. `receivedBodyProblems` fails the check; these lines show which release's policy came, and from where.
+ */
+export function policyDiagnosticLines(
+  page: LighthousePage,
+  runs: readonly RunMetrics[],
+  siteDir: string,
+  photos: readonly Photo[] = [],
+): string[] {
+  const headers = builtHeaders(siteDir);
+  return runs.flatMap((run, i) => {
+    const lines = [...run.documents, ...run.bodies].flatMap(({ url, headers: received }) => {
+      const path = URL.parse(url)?.pathname;
+      const photo = photos.some((listed) => listed.path === path);
+      const wrong = headerProblems(headers, photo, url, received).find(({ policy }) => policy !== undefined)?.policy;
+      if (wrong === undefined) return [];
+      const edge =
+        url === run.mainDocument ? run.navigationDiagnostics : run.fileEdges?.find((file) => file.url === url);
+      return [
+        [
+          `lighthouse: wrong policy ${page.name} (${page.path}) run ${i + 1} ${safeUrl(url, siteDir)}`,
+          `received=${wrong.received ?? "none"}`,
+          `built=${wrong.built}`,
+          `edgeLocation=${edge?.edgeLocation ?? "unavailable"}`,
+          `cacheStatus=${edge?.cacheStatus ?? "unavailable"}`,
+        ].join(" "),
+      ];
+    });
+    return [...new Set(lines)];
+  });
+}
+
 /** The built `_headers`; no file is no rules, and the asset server then sends no X-Robots-Tag. */
 function builtHeaders(siteDir: string): string {
   const file = join(siteDir, "_headers");
@@ -1934,15 +1978,15 @@ function recordedHeaders(rawHeaders: readonly string[]): ReceivedHeaders {
 
 /**
  * How the headers received for `url` differ from those its build sends, or for a photo the photo Worker, X-Robots-Tag
- * apart (`robotsTagProblem`). `policies` is empty but for a Content-Security-Policy: then it gives a short hash of the
- * received and the built one, so that a received policy can be told from another build's without printing it.
+ * apart (`robotsTagProblem`). `policy` is only on a Content-Security-Policy's: a short hash of the received one, if any,
+ * and of the built one, so that a received policy can be told from another build's without printing it.
  */
 function headerProblems(
   headers: string,
   photo: boolean,
   url: string,
   received: ReceivedHeaders,
-): { line: string; policies: string }[] {
+): { line: string; policy?: { received?: string; built: string } }[] {
   const rules = photo ? PHOTO_HEADERS : headers;
   return headerNames(rules)
     .filter((name) => name !== "x-robots-tag" && RECORDED.has(name))
@@ -1953,13 +1997,9 @@ function headerProblems(
       const got = values.map(withoutOws).join(", ");
       if (expected === "" || got === expected) return [];
       const line = headerMismatch(headerName(name), values, sent, photo ? "the photo Worker" : undefined);
-      if (name !== "content-security-policy") return [{ line, policies: "" }];
+      if (name !== "content-security-policy") return [{ line }];
       const short = (policy: string): string => createHash("sha256").update(policy).digest("hex").slice(0, 12);
-      const policies =
-        values.length === 0
-          ? ` (built policy ${short(expected)})`
-          : ` (received policy ${short(got)}, built ${short(expected)})`;
-      return [{ line, policies }];
+      return [{ line, policy: { ...(values.length === 0 ? {} : { received: short(got) }), built: short(expected) } }];
     });
 }
 

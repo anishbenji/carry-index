@@ -2,7 +2,7 @@
 
 `apps/web` builds Carry Journal as static HTML that is complete without script, enhanced by three small scripts (ADR-0015, static first), using the approach spike
 PR 8 measured (`docs/spike/static-csp.md` on branch `spike/08-static-csp`): a plain Vite build plus a prerender
-step, no Solid start mode, the stylesheet inlined (ADR-0018), one CSP hash set for every page (four stylesheets, see
+step, no Solid start mode, the stylesheet inlined (ADR-0018), one CSP hash set for bag pages and one for every other page (see
 "Stylesheets" below).
 
 ## Pages
@@ -756,8 +756,8 @@ their 14 kB budget (12 Dec 2026, `bun run size` with the footer boot snippet: `/
 `/fabrics/ultra` 13,865 B at the larger edge level), so a rule only the listing and bag pages use belongs in `card.css`
 or `listing.css`. `vite.config.ts` turns off Lightning CSS's `light-dark()` fallback (`css.lightningcss`, `exclude`),
 which otherwise wrote two unused variables beside every `color-scheme` declaration and one more media rule, about 300
-bytes on every page. The site keeps one CSP hash set, written into `_headers` for every page: `style-src` lists
-exactly the hashes of the sheets pages are given.
+bytes on every page. `_headers` carries one CSP for bag pages and one for every other page (see "Where each policy applies" below), and
+each one's `style-src` lists exactly the hashes of the sheets its pages are given.
 The shared sheet comes in two forms: the rules only some fabric notes use (the at-a-glance box, figures, code, notes)
 sit in one block marked `@supports (--note-extras: 1)` in `src/notes.css`, and `build/site.ts` strips that block
 (`withoutNoteExtras`) from the sheet of every page that uses none of them (`needsNoteExtras`): the fabric notes hub,
@@ -772,20 +772,39 @@ alignment rules. A gallery adds crop and pane rules. Multi-version bags use the 
 have separate maxima. Each extra selector requires a checked radio absent from that page.
 A switch also covers references outside the card when a source belongs to only some versions.
 
-The ceiling for the current bag templates is 37 distinct sheets. Without photos there are three cases (no drawing,
-ordinary drawing, wide drawing). With photos there are two widths and either two single-version gallery cases
-(with or without overflow) or six multi-version cases (empty panes or none, times no overflow, uniform overflow
-or overflow varying by version). Multi-version sheets also vary by whether references switch. That gives
-`3 + 2 × 2 + 2 × (3 + 2 × 6)`. With eleven other sheets and four scripts, 17 bag sheets fit. An 18th, for example
-from combining wide galleries with scoped references and new overflow cases, brings the line to 2,029 characters.
-Each additional hash costs 54 characters. `bun run size` reports the line length and hash counts. The deploy gate
-refuses lines over 2,000 characters.
+#### Where each policy applies
 
-Before reaching that limit, separate the policy for `/bags/*`. [Cloudflare’s header rules](https://developers.cloudflare.com/workers/static-assets/headers/)
-apply `/*` first in byte order, so the narrower rule can detach the inherited policy with `! Content-Security-Policy`
-and then set its replacement. Simply adding another policy requires both to pass. That change needs deploy-gate
-validation of the replacement and coverage for the 404 served on unknown bag paths. A separate policy also has a
-finite capacity, so check its count before adding more gallery cases.
+Cloudflare allows 2,000 characters in a `_headers` line and 100 rules, and the deploy gate refuses more. A policy costs
+54 characters for each distinct inline stylesheet or script, so the pages have two, and files have a third:
+
+| Addresses | Rule | Policy |
+|---|---|---|
+| Every page outside `/bags/` | `/*` | The hashes those pages use |
+| Bag pages, and the 404 page at an unknown `/bags/` address | `/bags/*` | The hashes bag pages and the 404 page use |
+| Files that are not pages, by extension | `/*.svg`, `/*.js` and seven more | Fixed in `public/_headers`: allows nothing, names no hash |
+
+[Cloudflare applies every matching rule](https://developers.cloudflare.com/workers/static-assets/headers/), in byte
+order of their patterns, and joins the values. Two policies joined would both have to pass, so each narrower rule first
+removes the inherited one with `! Content-Security-Policy` and then sets its own. The deploy gate accepts that line only
+in the rules above, in that order, with the files' fixed policy and with the bag pages' equal to `/*`'s apart from its
+script and style hashes (`replacesCsp` in `packages/deploy/src/headers.ts`); a new section or file type needs a
+change there too. The build fails unless each page's address, and an unknown one in each section, is served exactly the
+policy built for it, with the page's inline code allowed in the right directive.
+
+The files' policy stays the same from release to release, so an answer cached at one Cloudflare location before a deploy
+still matches. Outside `/bags/`, a mistyped address that ends in one of those extensions gets the 404 page with its styles and script
+blocked. A file under `/bags/` would get the bag pages' policy; there are none.
+
+A bag page has no drawing, or its drawings are narrow or wide, upright or at an angle, with photos or without. Each of
+those has a sheet for one version, for several, and for several whose references switch too. That is
+`3 × (1 + 2 × 2 × 2)`, 27 kinds of bag sheet, however many bags there are. The number of versions, the crops and
+the panes add none: their rules are written for the largest count and change nothing on a page that has fewer.
+
+On 24 Dec 2026 the `/*` line is 1,165 characters (14 stylesheets, 3 scripts), so 15 more hashes fit. The `/bags/*` line
+is 841 (8 bag stylesheets, the 404 page's, 2 scripts), so 21 more fit; all 27 kinds would bring it to 1,867. More bags
+add nothing by themselves: a test site of 500 backpacks had the same two lines as the real site of that day. `bun run size`
+prints each line's length and hash counts, and fails when one reaches 1,800 characters, so a pull request hears before a
+release is refused: 11 more hashes fit on the `/*` line before that, and 17 on the `/bags/*` line.
 `build/site.ts` fails the build if any page has an inline style or script whose hash is not in that set, if the set
 holds a hash no page uses, or if a page on a smaller sheet (shared, then bag) has every class, attribute and id of a
 selector in a rule only a larger sheet has (it would lose that rule; the check found `.table-wrap`'s overflow rule,
@@ -872,7 +891,7 @@ the gutter keeps focus rings inside the paint containment, and `overflow: hidden
 containment can place a line of text one device pixel higher or lower than before where the section's top falls
 between pixels.
 
-The policy (the four boot snippets' hashes, the hashed same-origin scripts by `'self'`, the hash of every stylesheet pages are given,
+Each page policy (the hashes of the boot snippets and stylesheets its pages are given, the hashed same-origin scripts by `'self'`,
 same-origin fonts for the one font file, and Trusted Types with no policy). The unused-hash rule covers the scripts
 too: the build fails unless each of the four snippets is carried by some page.
 
