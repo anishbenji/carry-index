@@ -1803,7 +1803,7 @@
     "title": "a ¾ too wide for its desktop row yields, so the back's labels stay inside the drawing area",
     "tag": "once",
     "reason": "Sets 1280 px itself, and only the desktop row has this padding; dark changes colour only.",
-    "proof": "PROOF"
+    "proof": "Run 25 Dec 2026: without the second row's extra padding it failed desktop-light, the back's height label 3.9 px from the edge where 8 is needed."
   },
   {
     "file": "photos.spec.ts",

@@ -214,10 +214,10 @@ h2.display {
   }
 }
 @media print, (min-width: 900px) {
-  /* The padding, 0.375rem more on each side than the row above, holds the ¾ of a wide pair back so the back's height
-     label stays 8 px inside the panel. */
+  /* The padding, 0.4375rem more on each side than the row above, holds the ¾ of a wide pair back so that it and the
+     back's height label stay 8 px inside the panel, whose own border is the eighth pixel on the right. */
   .draw .v-bi {
-    padding-inline: 1.625rem 0.375rem;
+    padding-inline: 1.6875rem 0.4375rem;
     border-top: 1px solid var(--l);
   }
   /* The pair is left out until the bar after it arrives, as the front and side pair is (card.css). */
