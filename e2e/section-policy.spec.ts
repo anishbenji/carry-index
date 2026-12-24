@@ -17,6 +17,7 @@ const files = () =>
     .map((entry) => join(entry.parentPath, entry.name).slice(CLIENT.length))
     .sort();
 const inlineStyle = (html: string) => /<style>([\s\S]*?)<\/style>/.exec(html)?.[1] ?? "";
+const inlineScript = (html: string) => /<script>([\s\S]*?)<\/script(?=[\s/>])[^>]*>/i.exec(html)?.[1];
 
 /** One address for each stylesheet and script the build inlines, by the policy it is served under. */
 function pageKinds(): string[] {
@@ -24,9 +25,7 @@ function pageKinds(): string[] {
   for (const file of files()) {
     if (extname(file) !== ".html" || file === "404.html") continue;
     const html = readFileSync(join(CLIENT, file), "utf8");
-    const key = [file.startsWith("bags/"), inlineStyle(html), /<script>([\s\S]*?)<\/script>/.exec(html)?.[1]].join(
-      "\0",
-    );
+    const key = [file.startsWith("bags/"), inlineStyle(html), inlineScript(html)].join("\0");
     if (!kinds.has(key)) kinds.set(key, `/${file.replace(/(?:^index)?\.html$/, "")}`);
   }
   return [...kinds.values(), "/no-such-page", "/bags/no-such-bag"];
