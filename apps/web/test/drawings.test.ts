@@ -1684,7 +1684,9 @@ describe("bodyScale: one body height across a bag's views", () => {
     for (const [code, boxes] of Object.entries(BODY_BOXES)) {
       expect(codes.has(code), code).toBe(true);
       expect(boxes[referenceFor(code)], code).toBeDefined();
-      expect(Object.keys(boxes).length, code).toBeGreaterThan(1);
+      const { side, back } = BODY_CENTRES[code] ?? {};
+      if (side === null && back === null) expect(Object.keys(boxes), code).toEqual(["front"]);
+      else expect(Object.keys(boxes).length, code).toBeGreaterThan(1);
     }
   });
 });
