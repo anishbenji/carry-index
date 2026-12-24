@@ -32,7 +32,6 @@ for (const [path, width] of LISTS.flatMap((path) => [320, 390, 1280].map((width)
     const total = await listCount(request, path);
     await expect(pick.locator("option")).toHaveCount(total + 1);
     await pick.focus();
-    await pick.press("Home");
     for (let n = 1; n <= total; n++) {
       await pick.press("ArrowDown");
       const option = pick.locator("option").nth(n);
@@ -43,7 +42,8 @@ for (const [path, width] of LISTS.flatMap((path) => [320, 390, 1280].map((width)
       const builds = (await output.textContent())?.split(" · ").pop()?.split(" / ") ?? [];
       expect(new Set(builds).size).toBe(builds.length);
     }
-    await pick.press("Home");
+    // No Home key in this test: on a Mac it scrolls the page, which can still be moving at the first tap.
+    await pick.selectOption("-1");
     for (let i = 0; i < total; i++) {
       const mark = page.locator(`#vplot [data-point="${i}"] .build-dot`).last();
       await mark.evaluate((e) => e.scrollIntoView({ block: "center" }));
