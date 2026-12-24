@@ -566,7 +566,7 @@ export const BODY_BOXES: Readonly<Record<string, BodyBoxes>> = {
   "aer-street-sling": {
     front: [256, 2428, [0, 0, 1904, 2500]],
     back: [265, 2469.5, [0, 0, 1907, 2500]],
-    side: [289.7, 2461.7, [0, 0, 1397, 2472]],
+    side: [281, 2471, [0, 0, 1397, 2500]],
   },
   "aer-go-sling-2": {
     front: [262, 2469.5, [0, 0, 4228, 2500]],
@@ -962,7 +962,6 @@ export const SCALED_VIEWS: Readonly<Record<string, readonly View[]>> = {
   "aer-day-sling-4": ["front", "back"], // -1.5 % and +3.4 %.
   "aer-pro-sling": ["back"], // +11.8 %.
   "aer-city-sling-3": ["back"], // +3.5 %.
-  "aer-street-sling": ["back"],
   "aer-go-sling-2": ["back"], // +9.4 %.
   // "scaling changes are fine - this should be the standard going forward got side, back & front views" (owner, 17 Dec 2026, D424)
   "db-weigh-lighter-backpack-25l": ["front", "back"], // -2.6 % and +4.0 %: the hip belt hangs below the back's body.
