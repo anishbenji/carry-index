@@ -107,6 +107,7 @@ export const DRAWINGS: Readonly<Record<string, string>> = {
   "peak-design-travel-duffel-50l": "peak-design-travel-duffel-50l",
   "peak-design-travel-duffel-65l": "peak-design-travel-duffel-65l",
   "peak-design-travel-duffel-80l": "peak-design-travel-duffel-80l",
+  "bellroy-venture-sling-10l": "bellroy-venture-sling-10l",
 };
 
 /** Required unless BODY_CENTRES explicitly declares side: null. */
@@ -664,6 +665,10 @@ export const BODY_BOXES: Readonly<Record<string, BodyBoxes>> = {
     front: [875, 2395, [0, 0, 3324, 2500]],
     side: [872, 2385, [0, 0, 1756, 2500]],
   },
+  "bellroy-venture-sling-10l": {
+    front: [35, 2408, [0, 0, 6596, 2445]],
+    back: [36, 2562, [0, 0, 5746, 2599]],
+  },
 };
 
 /** Where a view's width or depth line is centred: `[centre, width]`, the body's middle and the viewBox's width it was
@@ -781,6 +786,7 @@ export const BODY_CENTRES: Readonly<
   "peak-design-travel-duffel-50l": { front: [1817.5, 3594], side: [905.5, 1831] },
   "peak-design-travel-duffel-65l": { front: [1786.5, 3482], side: [1008.5, 1996], back: [1637.5, 3291] },
   "peak-design-travel-duffel-80l": { front: [1659, 3324], side: [876.5, 1756] },
+  "bellroy-venture-sling-10l": { front: [3278.5, 6596], side: null, back: [2915, 5746] },
 };
 
 /**
@@ -915,6 +921,8 @@ export const LISTING_FIT: Readonly<Record<string, ListingFit>> = {
   // The middle of three sizes shown (owner, 24 Dec 2026): the Allpa 35L is as tall a bag, so both are drawn at one scale with
   // their ¾ equally tall. Unscaled, the front and back are wider than the 307 px pair.
   "cotopaxi-allpa-42l-travel-pack": { views: 0.925, iso: 1.118 },
+  // The front, straps and all, fills the 307 px column; the ¾ keeps the mean of the front's and back's drawn heights.
+  "bellroy-venture-sling-10l": { views: 0.805, iso: 1.03 },
 };
 
 /**
