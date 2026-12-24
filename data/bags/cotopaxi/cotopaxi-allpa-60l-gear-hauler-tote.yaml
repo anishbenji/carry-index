@@ -1,0 +1,269 @@
+model:
+  id: cotopaxi-allpa-60l-gear-hauler-tote
+  brand: cotopaxi
+  label: Allpa 60L Gear Hauler Tote
+  family: Allpa
+  category: tote
+  sub_styles:
+  - gear-tote
+  carry_modes:
+  - hand
+  - shoulder
+  use:
+  - travel
+  build_class: structured
+  drawings:
+  - file: drawings/cotopaxi-allpa-60l-gear-hauler-tote/sketch/cotopaxi-allpa-60l-gear-hauler-tote-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/cotopaxi-allpa-60l-gear-hauler-tote/sketch/cotopaxi-allpa-60l-gear-hauler-tote-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/cotopaxi-allpa-60l-gear-hauler-tote/sketch/cotopaxi-allpa-60l-gear-hauler-tote-sketch-open.svg
+    kind: drawing
+    view: open
+    label: Main compartment
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews: []
+  pitch:
+    text: An open-top gear tote that holds its shape while you load bulky kit.
+    basis: ours
+    decided: '2026-12-23'
+    source: cotopaxi-allpa-60l-gear-hauler-tote
+variants:
+- id: allpa-60l-gear-hauler-tote-840d
+  name: Allpa 60L Gear Hauler Tote
+  short_name: 840D nylon
+  page: cotopaxi-allpa-60l-gear-hauler-tote
+  link:
+    url: https://www.cotopaxi.com/products/allpa-60l-gear-hauler-tote
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell:
+    - nylon-840d-recycled-tpu
+    - nylon-840d-recycled-ballistic-ripstop
+    shell_as_written: 'Shell 1: 100% recycled 840D TPU-coated nylon; Shell 2: 100% recycled 840D ballistic ripstop nylon with a PFAS-free C0 DWR finish + PU backing (water-resistant)'
+    lining: 100% recycled ripstop polyester
+  volume_l: 60
+  weight_g: 765
+  dims_cm:
+    h: 36
+    w: 51
+    d: 36
+  as_written:
+    weight: 1 lb 11 oz
+    dims: 20 x 14 x 14 in (51 x 36 x 36 cm)
+    volume: 60L
+  units:
+    weight:
+      metric:
+        g: 765
+        from: converted
+      imperial:
+        lb: 1.69
+        shown: 1 lb 11 oz
+        from: maker
+    dims:
+      metric:
+        cm:
+        - 36
+        - 51
+        - 36
+        from: maker
+      imperial:
+        in:
+        - 14
+        - 20
+        - 14
+        from: maker
+  price:
+    amount: 125
+    currency: USD
+    seller: cotopaxi
+  colourways:
+  - name: Crimson
+  - name: Cotopaxi Black
+  - name: Blue Spruce/Abyss
+  - name: Fatigue
+  - name: Moonbeam
+    page: cotopaxi-allpa-60l-gear-hauler-tote-other-colours
+  - name: Tide Pool
+    page: cotopaxi-allpa-60l-gear-hauler-tote-other-colours
+  warranty: Cotopaxi replaces items with a manufacturing defect for the lifetime of the product.
+  checks:
+  - date: '2026-12-24'
+    source: cotopaxi-allpa-60l-gear-hauler-tote
+    basis: page
+    method: US product page, Specs + Care and Features; regular price. The weight is its pounds figure
+    fields:
+    - name
+    - volume_l
+    - weight_g
+    - dims_cm
+    - fabric.shell
+    - fabric.lining
+    - price
+    - colourways
+    note: 'The page does not label its dimensions. The first figure is read as the width, which matches the maker''s photos; height and depth are the same. The page prints 1 lb 11 oz (0.68 kg), two figures that do not agree: 1 lb 11 oz is 765 g. The pounds figure is used (D738). The product feed''s text prints 2 lb.'
+  - date: '2026-12-24'
+    source: cotopaxi-allpa-60l-gear-hauler-tote-other-colours
+    basis: page
+    method: US product page for Moonbeam and Tide Pool; same size, weight and materials
+    fields:
+    - volume_l
+    - weight_g
+    - dims_cm
+    - fabric.shell
+    - fabric.lining
+    - colourways
+    note: Both colours were on sale at $87, from $125.
+  - date: '2026-12-24'
+    source: cotopaxi-warranty
+    basis: page
+    method: Maker product page and warranty policy
+    fields:
+    - warranty
+  card:
+    opens: null
+    laptop_access: null
+    laptop_fits: null
+    zips: []
+    max_load: null
+    hip_belt: null
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets: null
+    hidden_pocket: null
+    luggage_pass_through: null
+- id: allpa-60l-gear-hauler-tote-del-dia
+  name: Allpa 60L Gear Hauler Tote Del Día
+  short_name: Del Día
+  page: cotopaxi-allpa-60l-gear-hauler-tote-del-dia
+  link:
+    url: https://www.cotopaxi.com/products/allpa-60l-gear-hauler-tote-del-dia
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell:
+    - deadstock-nylon
+    shell_as_written: 100% deadstock nylon and polyester
+  volume_l: 60
+  weight_g: 680
+  dims_cm:
+    h: 36
+    w: 51
+    d: 36
+  as_written:
+    weight: 1 lb 8 oz (.68 kg) on Cotopaxi UK's page
+    dims: 20 x 14 x 14 in (51 x 36 x 36 cm)
+    volume: 60L
+  units:
+    weight:
+      metric:
+        g: 680
+        from: maker
+      imperial:
+        lb: 1.5
+        shown: 1 lb 8 oz
+        from: maker
+    dims:
+      metric:
+        cm:
+        - 36
+        - 51
+        - 36
+        from: maker
+      imperial:
+        in:
+        - 14
+        - 20
+        - 14
+        from: maker
+  price:
+    amount: 125
+    currency: USD
+    seller: cotopaxi
+  colourways:
+  - name: Del Día
+  - name: Del Día Dark
+    page: cotopaxi-allpa-60l-gear-hauler-tote-del-dia-dark
+  warranty: Cotopaxi replaces items with a manufacturing defect for the lifetime of the product.
+  checks:
+  - date: '2026-12-24'
+    source: cotopaxi-allpa-60l-gear-hauler-tote-del-dia
+    basis: page
+    method: US product page; regular price
+    fields:
+    - name
+    - volume_l
+    - dims_cm
+    - price
+    - colourways
+    note: The page does not label its dimensions. The first figure is read as the width, which matches the maker's photos; height and depth are the same. The US page prints 1 lb 11 oz (0.68 kg), two figures that do not agree, and lists the standard version's 840D nylons. Neither is used. Its product feed prints 1 lb 8 oz.
+  - date: '2026-12-24'
+    source: cotopaxi-allpa-60l-gear-hauler-tote-del-dia-dark
+    basis: page
+    method: US product page for the Dark colour, Specs + Care
+    fields:
+    - volume_l
+    - dims_cm
+    - fabric.shell
+    - price
+    - colourways
+    note: It lists deadstock nylon and polyester, and the same 1 lb 11 oz (0.68 kg).
+  - date: '2026-12-24'
+    source: cotopaxi-uk-allpa-60l-gear-hauler-tote-del-dia
+    basis: page
+    method: UK maker page, specs
+    fields:
+    - weight_g
+    - dims_cm
+    - fabric.shell
+  - date: '2026-12-24'
+    source: cotopaxi-jp-allpa-60l-gear-hauler-tote-del-dia
+    basis: page
+    method: Japanese maker page for this version, 680g
+    fields:
+    - weight_g
+    - fabric.shell
+    note: It prints the depth as 30 cm; the US and UK pages print 36 cm.
+  - date: '2026-12-24'
+    source: cotopaxi-warranty
+    basis: page
+    method: Maker product page and warranty policy
+    fields:
+    - warranty
+  card:
+    opens: null
+    laptop_access: null
+    laptop_fits: null
+    zips: []
+    max_load: null
+    hip_belt: null
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets: null
+    hidden_pocket: null
+    luggage_pass_through: null
+features:
+- id: cotopaxi-allpa-60l-gear-hauler-tote-feature
+  text: You can tighten the straps across the top to hold bulky kit in place.
+  scope: design
+  status: approved
+  sources:
+  - cotopaxi-allpa-60l-gear-hauler-tote
+  - cotopaxi-allpa-60l-gear-hauler-tote-del-dia
+  applies_to:
+  - allpa-60l-gear-hauler-tote-840d
+  - allpa-60l-gear-hauler-tote-del-dia
+claims: []

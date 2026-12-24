@@ -2322,6 +2322,9 @@ const approved: Record<string, { versions: string[]; comparison?: string }> = {
   "cotopaxi/cotopaxi-allpa-30l-gear-hauler-tote": {
     versions: ["allpa-30l-gear-hauler-tote-840d", "allpa-30l-gear-hauler-tote-del-dia"],
   },
+  "cotopaxi/cotopaxi-allpa-60l-gear-hauler-tote": {
+    versions: ["allpa-60l-gear-hauler-tote-840d", "allpa-60l-gear-hauler-tote-del-dia"],
+  },
   "ctactical/ctactical-ct15-lite": {
     versions: [
       "ct15-lite-cordura-nylon-1000d",
