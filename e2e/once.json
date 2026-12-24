@@ -2803,8 +2803,8 @@
     "file": "weight-chart.spec.ts",
     "title": "a filter that hides fabric colours moves nothing below the chart's key",
     "tag": "once",
-    "reason": "Sets 568 and 320 px widths itself; dark changes colour only.",
-    "proof": "Run 25 Dec 2026: before the fix, 320 px gave 125.25 px under the drawing with the filter on and 146.125 px without it -> failed desktop-light."
+    "reason": "Sets 568 and 320 px widths and the text size itself; dark changes colour only.",
+    "proof": "Run 25 Dec 2026: main's key, one line shorter at 320 px with the filter on -> failed desktop-light."
   },
   {
     "file": "weight-zoom.spec.ts",

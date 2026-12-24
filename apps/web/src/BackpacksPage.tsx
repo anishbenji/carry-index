@@ -448,7 +448,14 @@ export function BackpacksPage(props: {
                   <svg class="touch-axes" font-weight="650" aria-hidden="true" />
                 </div>
                 <small>
-                  <For each={props.plot.fabrics}>{(name) => <span hidden={!name}>{name}</span>}</For>
+                  <Show when={props.plot.fabrics.length > 0}>
+                    <bdi>
+                      <For each={props.plot.fabrics.filter(Boolean)}>{(name) => <bdi>{name}</bdi>}</For>
+                    </bdi>
+                    <bdi>
+                      <For each={props.plot.fabrics}>{(name) => <span hidden={!name}>{name}</span>}</For>
+                    </bdi>
+                  </Show>
                   {[
                     classes.length > 1 && `${classes.map((c) => `${MARKS[c]} ${CLASS_NAMES[c]}`).join(" ")}.`,
                     props.plot.split && "A split mark shows more than one fabric.",

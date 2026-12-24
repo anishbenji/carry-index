@@ -62,31 +62,25 @@
 #vplot [aria-disabled="true"] {
   opacity: 0.45;
 }
-/* A colour the filters hide moves to the end and still takes its room, so nothing below the key moves. */
+/* The first list is every colour, unseen, under the ones shown: the key keeps its height when the filters hide some. */
 #vplot small {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
   line-height: 1.74;
 }
-#vplot small span {
-  display: block;
-  order: -2;
+#vplot small > bdi {
+  grid-area: 1 / 1;
+}
+#vplot small > bdi:first-child {
+  visibility: hidden;
+}
+#vplot bdi > * {
   white-space: nowrap;
   margin-right: 0.8em;
 }
-#vplot small span[hidden] {
-  order: -1;
-  visibility: hidden;
+#vplot bdi > :not([hidden]) {
+  display: inline-block;
 }
-#vplot small span:empty {
-  display: none;
-}
-/* Starts the notes on a new line. */
-#vplot small::before {
-  content: "";
-  width: 100%;
-}
-#vplot small span::before {
+#vplot bdi > ::before {
   content: "● ";
   color: var(--ink);
 }
