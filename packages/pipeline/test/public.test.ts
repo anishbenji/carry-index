@@ -2193,10 +2193,22 @@ const approved: Record<string, { versions: string[]; comparison?: string }> = {
       "able-carry-core-sling-plus-x-pac-vx21",
     ],
   },
+  "able-carry/able-carry-daily-plus-21l": {
+    versions: [
+      "daily-plus-ballistic-1680d",
+      "daily-plus-cordura-1000d",
+      "daily-plus-recor-1000d",
+      "daily-plus-x-pac-vx21",
+      "daily-plus-x-pac-x42",
+    ],
+  },
   "able-carry/able-carry-daybreaker-2": {
     versions: ["able-carry-daybreaker-2-x-pac-vx21", "able-carry-daybreaker-2-x-pac-x42"],
   },
   "able-carry/able-carry-max-edc": { versions: ["able-carry-max-edc-ripstop-210d", "able-carry-max-edc-x-pac-vx21"] },
+  "able-carry/able-carry-thirteen-daybag-13l": {
+    versions: ["thirteen-daybag-recor-210d-ripstop", "thirteen-daybag-x-pac-vx21", "thirteen-daybag-x-pac-x42"],
+  },
   "aer/aer-city-pack-2": { versions: ["city-pack-2", "city-pack-2-ultra", "city-pack-2-x-pac"] },
   "aer/aer-city-pack-pro-2-20l": {
     versions: ["city-pack-pro-2-20l", "city-pack-pro-2-ultra-20l", "city-pack-pro-2-x-pac-20l"],
