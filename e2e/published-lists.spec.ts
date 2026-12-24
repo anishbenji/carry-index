@@ -3,7 +3,7 @@ import type { APIRequestContext, Locator, Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import { combinedListings } from "../apps/web/src/directory.ts";
 import { CARDS_IN_HTML, FABRIC_PAGES, listPath } from "../apps/web/src/routes.ts";
-import { backpacksByWeight, exportedModels } from "./drawing-catalogue.ts";
+import { backpacksByWeight, exportedModels, heightScaleNote } from "./drawing-catalogue.ts";
 import { watch } from "./ready.ts";
 
 // The published lists, as the real site builds them: past CARDS_IN_HTML bags each numbered page holds that many full
@@ -318,8 +318,11 @@ test("the scale note follows the drawings on numbered pages", async ({ page }) =
   const own = Math.floor(at / CARDS_IN_HTML) + 1;
   const other = own === 1 ? 2 : 1;
   await page.goto(other === 1 ? "/backpacks" : `/backpacks/page/${other}`);
-  const note = page.getByText("The front and side drawings share one height scale", { exact: false });
+  const text = heightScaleNote(backpacksByWeight());
+  // Found by its place, so a note in other words on the LEVO's page still fails.
+  const note = page.locator("#packsH + p");
   await expect(note).toBeVisible();
+  await expect(note).toHaveText(text);
   await pageLink(page, own).click();
   await expect(page.locator(`#${levo}.card`)).toBeVisible();
   await expect(note).toBeHidden();
@@ -327,6 +330,7 @@ test("the scale note follows the drawings on numbered pages", async ({ page }) =
   await expect(note).toBeHidden();
   await pageLink(page, other).click();
   await expect(note).toBeVisible();
+  await expect(note).toHaveText(text);
 });
 
 test.describe("the chart of a numbered list", () => {

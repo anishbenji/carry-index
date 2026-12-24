@@ -699,7 +699,7 @@ describe("the public URL rule (35 r9, P1)", () => {
       "nomadsnation.com": { p: "[0-9]{1,12}" },
       "reworkgear.com": { variant: "[0-9]{1,16}" },
       "www.peakdesign.com": { Size: "(?:20|30|35|45|50|65|80)L", Color: "Black|Coyote\\+X-Pac%E2%84%A2" },
-      "bellroy.com": { size: "2\\.5l|4l|14in|16in" },
+      "bellroy.com": { size: "2\\.5l|4l|26l|30l|38l|40l|55l|14in|16in" },
     });
   });
 
@@ -773,15 +773,25 @@ describe("the public URL rule (35 r9, P1)", () => {
   describe("Bellroy's size links", () => {
     const sling = "https://bellroy.com/products/venture-ready-sling";
     const messenger = "https://bellroy.com/products/venture-messenger";
+    const duffel = "https://bellroy.com/products/venture-ready-duffel";
+    const pack = "https://bellroy.com/products/venture-ready-pack";
+    const travel = "https://bellroy.com/products/lite-travel-pack";
 
-    it.each([`${sling}?size=2.5l`, `${sling}?size=4l`, `${messenger}?size=14in`, `${messenger}?size=16in`])(
-      "publishes %s as written",
-      (url) => {
-        expect(publicUrl(url)).toBe(url);
-        expect(publicUrl(`${url}#slide-0`)).toBe(url);
-        expect(parse(withBuild({ productUrl: url })).success).toBe(true);
-      },
-    );
+    it.each([
+      `${sling}?size=2.5l`,
+      `${sling}?size=4l`,
+      `${messenger}?size=14in`,
+      `${messenger}?size=16in`,
+      `${pack}?size=26l`,
+      `${travel}?size=30l`,
+      `${travel}?size=38l`,
+      `${duffel}?size=40l`,
+      `${duffel}?size=55l`,
+    ])("publishes %s as written", (url) => {
+      expect(publicUrl(url)).toBe(url);
+      expect(publicUrl(`${url}#slide-0`)).toBe(url);
+      expect(parse(withBuild({ productUrl: url })).success).toBe(true);
+    });
 
     it.each([
       ["the colour and material the shop adds", `${sling}?color=black&material=baida_nylon&size=4l`],

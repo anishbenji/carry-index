@@ -87,19 +87,24 @@ test("buttons, keys, Ctrl or Cmd with the wheel and a double click zoom, and Res
   const whole = await axes(svg);
   const drawing = await svg.innerHTML();
   await expect(reset).toHaveAttribute("aria-disabled", "true");
-  const { x, y } = await emptySpot(svg);
+  // Found again for each use: pressing a key on the chart scrolls it into view, which can put a mark under an old spot.
   const wheel = async (key: string) => {
+    const { x, y } = await emptySpot(svg);
     await page.mouse.move(x, y);
     await page.keyboard.down(key);
     await page.mouse.wheel(0, -100);
     await page.keyboard.up(key);
+  };
+  const doubleClick = async () => {
+    const { x, y } = await emptySpot(svg);
+    await page.mouse.dblclick(x, y);
   };
   const ways: [name: string, zoom: () => Promise<void>, back: () => Promise<void>][] = [
     ["button", () => plot.getByRole("button", { name: "Zoom in" }).click(), () => reset.click()],
     ["key", () => svg.press("+"), () => svg.press("0")],
     ["Ctrl and wheel", () => wheel("Control"), () => reset.click()],
     ["Cmd and wheel", () => wheel("Meta"), () => plot.getByRole("button", { name: "Zoom out" }).click()],
-    ["double click", () => page.mouse.dblclick(x, y), () => svg.press("0")],
+    ["double click", doubleClick, () => svg.press("0")],
   ];
   for (const [name, zoom, back] of ways)
     await test.step(name, async () => {
@@ -673,6 +678,57 @@ test("Zoom to these fits the filtered bags, and the zoom outlives a filter or un
   expect(Math.min(...found.litres)).toBeLessThan(36);
   expect(Math.max(...found.litres)).toBeGreaterThan(36);
 });
+
+/** The room above and below the held bags, between the buttons and the foot of the window or the details over it. */
+async function spare(plot: Locator, svg: Locator, bags: number) {
+  await axes(svg);
+  return plot.evaluate((el, bags) => {
+    const rects = (selector: string) =>
+      [...el.querySelectorAll(selector)].filter((n) => n.checkVisibility()).map((n) => n.getBoundingClientRect());
+    const held = rects("svg.chart .hot");
+    const shown = new Set([...el.querySelectorAll("svg.chart .hot")].map((n) => n.getAttribute("data-point")));
+    if (shown.size !== bags) throw Error(`${shown.size} of ${bags} bags are on the chart`);
+    const details = el.querySelector("output.pinned")?.getBoundingClientRect().top ?? innerHeight;
+    return {
+      above: Math.min(...held.map((r) => r.top)) - Math.max(...rects(".plot-zoom button").map((r) => r.bottom)),
+      below: Math.min(details, innerHeight) - Math.max(...held.map((r) => r.bottom)),
+    };
+  }, bags);
+}
+
+for (const [bags, indexes] of [
+  ["one bag", [4]],
+  ["two bags", [4, 30]],
+] as const)
+  for (const start of [0, 300])
+    test(`Zoom to these on a phone ${start} px into the chart shows ${bags} whole, and then leaves the page alone`, {
+      tag: "@phone-light",
+    }, async ({ page }) => {
+      await page.setViewportSize({ width: 390, height: 780 });
+      const { plot, svg, pick } = await openChart(page);
+      for (const index of indexes) {
+        await pick.selectOption({ index });
+        if (indexes.length > 1) await plot.getByRole("button", { name: "Compare" }).tap();
+      }
+      await svg.evaluate((el, start) => {
+        const bar = document.querySelector<HTMLElement>("#vplot .plot-zoom")?.offsetHeight ?? 0;
+        scrollBy(0, el.getBoundingClientRect().top - bar + start);
+      }, start);
+      const fit = plot.getByRole("button", { name: "Zoom to these" });
+      await fit.tap();
+      const room = await spare(plot, svg, indexes.length);
+      expect(room.above).toBeGreaterThanOrEqual(0);
+      expect(room.below).toBeGreaterThanOrEqual(0);
+
+      // Bags already in view, with room to spare on both sides.
+      await page.evaluate((by) => scrollBy(0, by), (room.below - room.above) / -2);
+      const y = await page.evaluate(() => scrollY);
+      await fit.tap();
+      const after = await spare(plot, svg, indexes.length);
+      expect(after.above).toBeGreaterThan(0);
+      expect(after.below).toBeGreaterThan(0);
+      expect(await page.evaluate(() => scrollY)).toBe(y);
+    });
 
 test("zooming in names bags the whole chart has no room to name on a phone", { tag: "@phone-light" }, async ({
   page,

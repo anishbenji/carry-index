@@ -239,7 +239,7 @@ async function load(root: Plot) {
     if (timer) said.textContent = result.seen;
     timer = 0;
   };
-  const zoom = zoomable(svg, bar, scale, render);
+  const zoom = zoomable(svg, bar, scale, out, render);
   const [, , , fit, compare] = bar.children as unknown as Bar;
   ui.inert = bar.inert = false;
   /** The bags "Zoom to these" shows: the compared ones, or what the filters leave, or the chosen one. */
