@@ -189,9 +189,11 @@ test("the backpack address serves its own listing and keeps shared filters", { t
     expect(landing?.status(), alias).toBe(200);
     const url = new URL(page.url());
     expect(url.pathname + url.search, alias).toBe("/backpacks?style=travel-pack");
-    await expect(page.getByRole("heading", { name: "Backpacks", exact: true })).toBeVisible();
     if (split) await expect(page.locator("[data-count]")).toHaveText(filteredStatus(travelPacks, backpacks.length));
     else await expect(apply(page)).toBeVisible();
+    // Read after the count: the unfiltered list's heading has a page number too.
+    const heading = `Backpacks${travelPacks > CARDS_IN_HTML ? " · Page 1" : ""}`;
+    await expect(page.getByRole("heading", { name: heading, exact: true })).toBeVisible();
   }
 });
 
