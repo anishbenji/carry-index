@@ -12,6 +12,37 @@ when that release's production deploy step finished. A release that changes noth
 Changes merged since the last release are described in [docs/changes/](docs/changes/), one file per change, until
 the release that deploys them lists them here.
 
+## [2026.12.25.6] - 2026-12-25
+
+Deployed 03:59 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/51677853703/attempts/1)).
+
+A browser test now expects "Page 1" in the backpacks heading when a filter leaves more than 20 bags,
+as the site shows it.
+
+### Changed
+
+- When a link opens a filtered backpack or sling list at its weight chart, "Clear filters" there answers sooner on a
+  phone.
+
+## [2026.12.25.5] - 2026-12-25
+
+Deployed 02:59 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/51669527906/attempts/1)).
+
+### Fixed
+
+- On a bag with no listed points, "At a glance" no longer touches the line above "Airline fit", on the bag's page and in the lists.
+- On a bag's page, when the Zips or Laptop cell has more than one entry, the next one's line no longer starts with a stray dot.
+
+## [2026.12.25.4] - 2026-12-25
+
+Deployed 02:47 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/51667446955/attempts/1)).
+
+This adds releases 2026.12.25.1 to 2026.12.25.3 to the changelog.
+
+### Added
+
+- Added back drawings of the GORUCK GR0 X-PAC 16L and Bullet Ruck Laptop 16L.
+
 ## [2026.12.25.3] - 2026-12-25
 
 Deployed 01:03 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/51652728923/attempts/1)).
@@ -3528,7 +3559,10 @@ Deployed 15:46 IST. The first deployment, with no pages yet.
   data and only allowed files go out. A release is a build whose production deploy succeeded.
 - Security headers on every response.
 
-[Unreleased]: https://github.com/anishbenji/carry-index/compare/4899da6...main
+[Unreleased]: https://github.com/anishbenji/carry-index/compare/6a339ec...main
+[2026.12.25.6]: https://github.com/anishbenji/carry-index/compare/1131050...6a339ec
+[2026.12.25.5]: https://github.com/anishbenji/carry-index/compare/69eb96b...1131050
+[2026.12.25.4]: https://github.com/anishbenji/carry-index/compare/4899da6...69eb96b
 [2026.12.25.3]: https://github.com/anishbenji/carry-index/compare/f759a17...4899da6
 [2026.12.25.2]: https://github.com/anishbenji/carry-index/compare/b8b19ea...f759a17
 [2026.12.25.1]: https://github.com/anishbenji/carry-index/compare/45d0ee8...b8b19ea
