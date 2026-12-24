@@ -1027,6 +1027,7 @@ export const LISTING_FIT: Readonly<Record<string, ListingFit>> = {
   // The middle of three sizes shown (owner, 24 Dec 2026): the Allpa 35L is as tall a bag, so both are drawn at one scale with
   // their ¾ equally tall. Unscaled, the front and back are wider than the 307 px pair.
   "cotopaxi-allpa-42l-travel-pack": { views: 0.925, iso: 1.118 },
+  // The Bellroy sizes are approved (owner, 24 Dec 2026).
   // The front, straps and all, fills the 307 px column; the ¾ keeps the mean of the front's and back's drawn heights.
   // The 9L and 6L share the 10L's scale, so the three keep their true proportion.
   "bellroy-venture-sling-10l": { views: 0.805, iso: 1.03 },
