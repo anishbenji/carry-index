@@ -371,6 +371,7 @@ export function initDirectory(doc: Document): void {
     message();
   };
   let paint: (() => void) | undefined;
+  let above = false;
   /** Redraws with the control in use held still: the title, the scale note and the jump links above the panel change
    *  with the list, and so do the panel's own groups. A control scrolled off screen is no longer in use. A numbered list
    *  applies a shared address's filters late, so there the section at the top of the window is held once the whole list
@@ -380,7 +381,7 @@ export function initDirectory(doc: Document): void {
     used: Element | null = panel.contains(doc.activeElement) ? doc.activeElement : null,
   ) => {
     const packs = LARGE && doc.getElementById("packs");
-    let above = false;
+    if (LARGE) above = false;
     if (later && packs && !later.pages.wanted.push && !later.pages.wanted.id) {
       const bottomOf = (el: Element) => el.getBoundingClientRect().bottom;
       above = bottomOf(packs) <= 1;
@@ -396,6 +397,8 @@ export function initDirectory(doc: Document): void {
       packs.style.display = "none";
       packs.getBoundingClientRect();
       packs.style.display = "";
+      // "Clear filters" calls `hold` inside `hold`: the outer one need not lay the list out again.
+      above = false;
     }
     if (bottom > 0 && top < view.innerHeight && used?.getClientRects().length)
       view.scrollBy({ top: used.getBoundingClientRect().top - top, behavior: "instant" });
