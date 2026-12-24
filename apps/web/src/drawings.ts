@@ -541,17 +541,14 @@ export const BODY_BOXES: Readonly<Record<string, BodyBoxes>> = {
   "aer-travel-sling-2": {
     front: [174, 2440.5, [0, 0, 3993, 2500]],
     back: [191, 2455, [0, 0, 3685, 2500]],
-    side: [201.9, 2468.4, [0, 0, 2282, 2532]],
   },
   "aer-street-sling": {
     front: [256, 2428, [0, 0, 1904, 2500]],
     back: [265, 2469.5, [0, 0, 1907, 2500]],
-    side: [289.7, 2461.7, [0, 0, 1397, 2500]],
   },
   "aer-go-sling-2": {
     front: [262, 2469.5, [0, 0, 4228, 2500]],
     back: [184, 2201, [0, 0, 6168, 2500]],
-    side: [209.3, 2416.8, [0, 0, 1982, 2500]],
   },
   "aer-go-pack-2": {
     front: [94, 2469, [0, 0, 1792, 2500]],
@@ -768,9 +765,9 @@ export const BODY_CENTRES: Readonly<
   "aer-day-sling-4": { front: [1890.5, 3861], side: [1422, 2101], back: [2647.5, 5410] },
   "aer-pro-sling": { front: [2030.5, 3840], side: [750.5, 2693], back: [1577, 3387] },
   "aer-city-sling-3": { front: [3468, 6726], side: null, back: [3448, 7155] },
-  "aer-travel-sling-2": { front: [1976.5, 3993], side: [753, 2282], back: [1808, 3685] },
-  "aer-street-sling": { front: [1004.5, 1904], side: [804.6, 1397], back: [889, 1907] },
-  "aer-go-sling-2": { front: [2153.5, 4228], side: [1301, 1982], back: [2960, 6168] },
+  "aer-travel-sling-2": { front: [1976.5, 3993], side: null, back: [1808, 3685] },
+  "aer-street-sling": { front: [1004.5, 1904], side: null, back: [889, 1907] },
+  "aer-go-sling-2": { front: [2153.5, 4228], side: null, back: [2960, 6168] },
   "aer-go-pack-2": { front: [896, 1792], side: [922, 1534], back: [1036.5, 2086] },
   "db-weigh-lighter-backpack-25l": { front: [650.5, 1290], side: [515.5, 1121], back: [783, 1580] },
   "db-weigh-lighter-sling-10l": { front: [2017.5, 3851], side: [822, 1736], back: [2062.5, 4199] },
@@ -905,7 +902,6 @@ export const SCALED_VIEWS: Readonly<Record<string, readonly View[]>> = {
   // "scaling changes are fine - this should be the standard going forward got side, back & front views" (owner, 17 Dec 2026, D424)
   "goruck-gym-bag-38l": ["front"], // +15.2 %: the handles stand above the front's body.
   // "scaling changes are fine - this should be the standard going forward got side, back & front views" (owner, 17 Dec 2026, D424)
-  "aer-travel-sling-2": ["front", "back"], // -1.3 % and -1.2 %.
   "goruck-bullet-ruck-classic-15l": ["back"], // +2.0 %.
   "goruck-bullet-ruck-double-compartment-18l": ["back"], // +1.0 %.
   "goruck-gr1-21l": ["back"], // +1.7 %.

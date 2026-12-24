@@ -1,6 +1,5 @@
 ### Added
 
-- Added side drawings of 3 Aer slings: the Go Sling 2, Street Sling and Travel Sling 2.
 - Added back drawings of 7 GORUCK bags: the Bullet Ruck Classic 15L and Double Compartment 18L, GR1 21L and 26L, and GR2 26L, 34L and 40L.
 - Added drawings of the open main compartment for 30 bags:
   - Able Carry Core Sling Plus, Daybreaker 2 and Max EDC
