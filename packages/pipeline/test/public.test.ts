@@ -1644,6 +1644,7 @@ describe("expands_to_l", () => {
     ["smaller than volume_l", "  volume_l: 30\n  expands_to_l: 29\n"],
     ["without volume_l", "  expands_to_l: 40\n"],
     ["with an empty volume_l", "  volume_l:\n  expands_to_l: 40\n"],
+    ["with a negative volume_l", "  volume_l: -1\n  expands_to_l: 40\n"],
   ])("is refused on a comparison-only record when it is %s", (_, figures) => {
     const text = MODEL.replace("  volume_l: 30\n  weight_g: 1500\n", `${figures}  weight_g: 1500\n`);
     expect(text).not.toBe(MODEL);

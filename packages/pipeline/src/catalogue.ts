@@ -193,7 +193,7 @@ function parseModels(input: CatalogueInput, rule?: { category: string }): Parsed
     uniqueBuildIds(path, file.variants);
     // Every row, comparison rows included: `tools/validate.py` refuses the same ones.
     for (const { id, volume_l: volume, expands_to_l: larger } of file.variants) {
-      if (larger !== undefined && !(volume && larger > volume))
+      if (larger !== undefined && !(volume && volume > 0 && larger > volume))
         throw new InputError(`${path}: build ${id}: expands_to_l must be larger than volume_l`);
     }
     const { id: slug, label: name } = file.model;
