@@ -241,6 +241,7 @@ async function checkTiltedPage(
 // `font-display: optional` keeps the system font, whose labels can be wider, on a page where the web font came late.
 for (const [kind, font] of [
   ["bag page", "web"],
+  ["bag page", "system"],
   ["list card", "web"],
   ["list card", "system"],
 ] as const)
@@ -248,7 +249,16 @@ for (const [kind, font] of [
     `a made-up bag drawn at an angle has true-length lines along its own axes on a ${kind}${font === "web" ? "" : " in the system font"}`,
     { tag: "@light" },
     async ({ page }, info) => {
-      if (font === "system") await page.route("**/*.woff2", (route) => route.abort());
+      if (font === "system") {
+        await page.route("**/*.woff2", (route) => route.abort());
+        // Linux's fallback is about as wide as Verdana, so a machine with a narrower one checks that width too.
+        await page.addInitScript(() =>
+          document.addEventListener("DOMContentLoaded", () => {
+            for (const draw of document.querySelectorAll<HTMLElement>(".draw"))
+              draw.style.fontFamily = "Verdana, system-ui";
+          }),
+        );
+      }
       for (const width of info.project.name.startsWith("phone") ? [320, 390] : [1280]) {
         await page.setViewportSize({ width, height: 900 });
         const { path, model, bodies } = await tiltedPage(page, kind);
