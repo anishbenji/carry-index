@@ -469,6 +469,48 @@
     "proof": "Expected: remove .table-scroll visibility fallback animation -> fails desktop-light and phone-light."
   },
   {
+    "file": "cold-section-links.spec.ts",
+    "title": "/backpacks/x-pac?build=structured#map stays in place at 320 px when its filters apply after paint",
+    "tag": "phone-light",
+    "reason": "Sets a 320x900 window itself; dark changes colour only.",
+    "proof": "Run 24 Dec 2026: without the hold on numbered lists Chromium reported a layout shift; failed phone-light."
+  },
+  {
+    "file": "cold-section-links.spec.ts",
+    "title": "/slings?type=crossbody#map stays in place at 320 px when its filters apply after paint",
+    "tag": "phone-light",
+    "reason": "Sets a 320x900 window itself; dark changes colour only.",
+    "proof": "Run 24 Dec 2026: without the fresh layout Chromium reported a layout shift; failed phone-light."
+  },
+  {
+    "file": "cold-section-links.spec.ts",
+    "title": "a filtered list's chart stays in place when it clears the filters at 320 px",
+    "tag": "phone-light",
+    "reason": "Sets a 320x900 window itself; dark changes colour only.",
+    "proof": "Run 24 Dec 2026: without the hold on numbered lists clearing the filters moved #map 23,045 px; failed phone-light."
+  },
+  {
+    "file": "cold-section-links.spec.ts",
+    "title": "/backpacks/x-pac?build=structured#map stays in place at 1280 px when its filters apply after paint",
+    "tag": "once",
+    "reason": "Sets a 1280x900 window itself; dark changes colour only.",
+    "proof": "Run 24 Dec 2026: without the hold on numbered lists #map moved 640 px; failed desktop-light."
+  },
+  {
+    "file": "cold-section-links.spec.ts",
+    "title": "/slings?type=crossbody#map stays in place at 1280 px when its filters apply after paint",
+    "tag": "once",
+    "reason": "Sets a 1280x900 window itself; dark changes colour only.",
+    "proof": "Run 24 Dec 2026: without the fresh layout Chromium reported a layout shift; failed desktop-light."
+  },
+  {
+    "file": "cold-section-links.spec.ts",
+    "title": "a filtered list's chart stays in place when it clears the filters at 1280 px",
+    "tag": "once",
+    "reason": "Sets a 1280x900 window itself; dark changes colour only.",
+    "proof": "Run 24 Dec 2026: without the hold on numbered lists clearing the filters moved #map 12,681 px; failed desktop-light."
+  },
+  {
     "file": "comparison-phone.spec.ts",
     "title": "/backpacks/uhmwpe comparison keeps its phone columns readable at 320 px",
     "tag": "phone-light",
