@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { exportedListing, heightScaleNote } from "./drawing-catalogue.ts";
 
 const UHMWPE = "/backpacks/uhmwpe";
 
@@ -33,9 +34,11 @@ test.describe("without JavaScript", () => {
 
 test("the scale note hides with no matching backpacks and returns with the full list", async ({ page }) => {
   await page.goto(`${UHMWPE}?volume=998-999`);
-  const note = page.getByText("The front and side drawings share one height scale", { exact: false });
+  const text = heightScaleNote(exportedListing().map(({ slug }) => `bag-${slug}`));
+  const note = page.locator("#packsH + p");
   const cards = page.locator("#packs .card:visible");
   await expect(note).toBeVisible();
+  await expect(note).toHaveText(text);
   const total = await cards.count();
   expect(total).toBeGreaterThan(1);
   await page.getByRole("button", { name: "Apply shared filters and sort" }).click();
@@ -44,4 +47,5 @@ test("the scale note hides with no matching backpacks and returns with the full 
   await page.getByRole("button", { name: "Reset filters" }).click();
   await expect(cards).toHaveCount(total);
   await expect(note).toBeVisible();
+  await expect(note).toHaveText(text);
 });
