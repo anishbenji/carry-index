@@ -1,4 +1,5 @@
 import type { PublicBuild } from "@cj/schema";
+import { formatLaptop } from "./listing-view.ts";
 
 export type CardCredit = NonNullable<PublicBuild["weightSource"]>;
 
@@ -87,9 +88,40 @@ export function openingFact(build: PublicBuild): { text: string | null; sources:
   if (!before.includes(after)) {
     text = after.includes(before) ? incoming.words : `${old} · ${incoming.words}`;
   }
-  const sameCredit =
-    build.openingSource.url === incoming.source.url && build.openingSource.archived === incoming.source.archived;
-  return { text, sources: sameCredit ? [build.openingSource] : [build.openingSource, incoming.source] };
+  const sources = sameCredit(build.openingSource, incoming.source)
+    ? [build.openingSource]
+    : [build.openingSource, incoming.source];
+  return { text, sources };
+}
+
+const sameCredit = (a: CardCredit, b: CardCredit) => a.url === b.url && a.archived === b.archived;
+
+interface LaptopFact {
+  text: string;
+  credits: { source: CardCredit | null; what: string }[];
+}
+
+/**
+ * The laptop size and the laptop the maker says fits, as one fact when they agree. A laptop named by a source of its own
+ * stays apart, so the size's source is never credited with it.
+ */
+export function laptopFacts(build: PublicBuild): LaptopFact[] {
+  const { laptopInches: inches, laptopSource } = build;
+  const fits = specFacts(build).laptopFits;
+  const size = inches
+    ? { text: formatLaptop(inches), credits: [{ source: laptopSource, what: "laptop size" }] }
+    : undefined;
+  if (!fits?.source) return size ? [size] : [];
+  const { device } = fits.value;
+  const fit = {
+    text: `${formatLaptop(fits.value.inches)} ${device}`,
+    credits: [{ source: fits.source, what: "laptop fit" }],
+  };
+  if (!size) return [fit];
+  if (!laptopSource || inches !== fits.value.inches) return [size, fit];
+  const plain = device === "laptop";
+  if (sameCredit(laptopSource, fits.source)) return [plain ? size : { ...size, text: fit.text }];
+  return plain ? [{ ...size, credits: [...size.credits, ...fit.credits] }] : [size, fit];
 }
 
 export function specFacts(build: PublicBuild) {
