@@ -1,8 +1,6 @@
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
 import { afterAll, describe, expect, test } from "vitest";
 import { checkHeaders, headerValues } from "../src/headers.ts";
-import { tempDir, writeTree } from "./helpers.ts";
+import { MINIMAL_HEADERS, tempDir, writeTree } from "./helpers.ts";
 
 const temps: { cleanup: () => void }[] = [];
 afterAll(() => {
@@ -24,20 +22,23 @@ const BAGS = ROOT.replaceAll(HASH, `${OTHER} ${HASH}`);
 const FILES = `default-src 'none'; ${LOCKED}; ${TYPES}`;
 const replacing = (policy: string, pattern = "/bags/*") =>
   `${pattern}\n  ! Content-Security-Policy\n  Content-Security-Policy: ${policy}\n`;
-/** The site's own source file, so the nine file rules here are the ones it ships. */
-const SOURCE = readFileSync(join(import.meta.dirname, "../../../apps/web/public/_headers"), "utf8");
+const FILE_RULES = ["css", "ico", "js", "json", "png", "svg", "txt", "woff2", "xml"].map((type) =>
+  replacing(FILES, `/*.${type}`),
+);
+const ROOT_LINE = MINIMAL_HEADERS.split("\n").find((line) => line.includes("Content-Security-Policy:")) ?? "";
+/** The site's rules and the nine for files, before the build adds the one for bag pages. */
 const withRoot = (policy: string) =>
-  SOURCE.replace(/ {2}Content-Security-Policy: .*/, `  Content-Security-Policy: ${policy}`);
+  [MINIMAL_HEADERS.replace(ROOT_LINE, `  Content-Security-Policy: ${policy}`), ...FILE_RULES].join("\n");
 const BASE = withRoot(ROOT);
 const site = (bags: string) => `${BASE}\n${replacing(bags)}`;
 const WEAK = [{ path: "_headers", rule: "headers-weak" }];
 
 describe("the rules that replace the site's policy", () => {
-  test("pass in the site's source, before the build adds the bag rule", () => {
-    expect(headersIn(SOURCE)).toEqual([]);
+  test("pass before the build adds the bag rule", () => {
+    expect(headersIn(BASE)).toEqual([]);
   });
 
-  test("pass in the forms the site uses, and give each address one policy", () => {
+  test("pass in the accepted forms, and give each address one policy", () => {
     const text = site(BAGS);
     expect(headersIn(text)).toEqual([]);
     const policies = (path: string) => headerValues(text, `https://example.com${path}`, "content-security-policy");

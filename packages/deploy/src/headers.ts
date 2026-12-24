@@ -261,12 +261,12 @@ function cspWeak(value: string, isRoot: boolean): boolean {
 }
 
 const CSP = "content-security-policy";
-/** The policy of files that are not pages (`apps/web/public/_headers`): it allows nothing. */
+/** The one policy accepted for files that are not pages: it allows nothing. */
 const FILE_POLICY =
   "default-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; " +
   "require-trusted-types-for 'script'; trusted-types 'none'";
 const FILE_RULES = ["css", "ico", "js", "json", "png", "svg", "txt", "woff2", "xml"].map((type) => `/*.${type}`);
-/** Every rule that sets a CSP, in byte order: Cloudflare applies them in this order, `wrangler dev` in the file's. */
+/** The rules a `_headers` that replaces the CSP must set it in, in byte order: Cloudflare applies them in this order, `wrangler dev` in the file's. */
 const CSP_RULES = ["/*", ...FILE_RULES, "/bags/*"];
 
 /** `policy` without the hashes of inline scripts and styles, the one part in which the bag pages' may differ. */
@@ -276,12 +276,12 @@ const withoutInlineHashes = (policy: string): string =>
   );
 
 /**
- * Whether the rules that touch the CSP are exactly the site's own: `CSP_RULES` in that order, each after the first
+ * Whether the rules that touch the CSP are exactly the accepted ones: `CSP_RULES` in that order, each after the first
  * replacing the policy with the fixed one for files or, for bag pages, the site's with other hashes. The last, which
  * the build adds, may be missing: bag pages then have the site's. A removal drops the policy of every rule applied
  * before it, so any other rule or form is refused, not compared.
  */
-function replacesCspAsBuilt(blocks: readonly Block[]): boolean {
+function replacesCsp(blocks: readonly Block[]): boolean {
   const rules = blocks
     .map(({ pattern, headers, removed }) => ({
       pattern,
@@ -372,7 +372,7 @@ export interface HeaderCheckOptions {
  * `'unsafe-eval'`, `'unsafe-hashes'` or any `*`, a root CSP without `default-src` and `frame-ancestors`, HSTS under a
  * year, `X-Content-Type-Options` other than `nosniff`, a leaky `Referrer-Policy`, a `*` in `Permissions-Policy`,
  * COOP or CORP looser than same-origin, a `! Name` line removing a required header (but the CSP, in the exact rules
- * the site is built with: `replacesCspAsBuilt`), or a required header other
+ * `replacesCsp` accepts), or a required header other
  * than the CSP set more than once anywhere in the file (`headers-weak`; HSTS is parsed in full: one valid `max-age`,
  * no directive twice). The file is read as Wrangler reads it: any line Wrangler would warn about and skip is
  * `headers-invalid`, and so is a CSP value holding a comma (a policy list), a CSP set twice in one rule, or a required
@@ -396,7 +396,7 @@ export function checkHeaders(siteDir: string, options: HeaderCheckOptions = {}):
   const repeated = REQUIRED_HEADERS.some((name) => name !== CSP && (counts.get(name) ?? 0) > 1);
   const weak =
     repeated ||
-    (blocks.some((b) => b.removed.includes(CSP)) && !replacesCspAsBuilt(blocks)) ||
+    (blocks.some((b) => b.removed.includes(CSP)) && !replacesCsp(blocks)) ||
     blocks.some(
       (b) =>
         b.removed.some((name) => required.has(name) && name !== CSP) ||
