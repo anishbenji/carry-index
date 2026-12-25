@@ -245,9 +245,9 @@ Conversion factors are exact: 1 lb = 453.59237 g, 1 oz = 1/16 lb, 1 in = 25.4 mm
 - The export: `packages/pipeline/test/public.test.ts` ("carries the maker's own pounds, ounces and inches as printed")
   and `packages/schema/test/public.test.ts`.
 - End to end, on the built site: `e2e/drawings-units.spec.ts` (the unit switch and rule 5 on the listing and a bag page),
-  `e2e/scripts.spec.ts` (the switch, and rule 7 in a United States time zone), `e2e/chart.spec.ts` (the build-time
+  `e2e/scripts.spec.ts` (the switch, and rule 7 in a United States time zone), `e2e/chart.spec.ts` (the
   `/pouches` chart's metric and imperial line labels, at 4.5:1 contrast in the light and dark themes, and a units
-  switch turning each line to its round rate in the other unit) and `e2e/weight-chart.spec.ts` (the interactive charts
-  on `/backpacks`, `/backpacks/uhmwpe`, `/slings`, `/totes` and `/duffels`, including their round metric and imperial guide captions). The
+  switch drawing each line at its round rate in the other unit) and `e2e/weight-chart.spec.ts` (the interactive charts
+  on `/backpacks`, `/backpacks/uhmwpe`, `/slings`, `/pouches`, `/totes` and `/duffels`, including their round metric and imperial guide captions). The
   suite runs in the Europe/London
   time zone (`playwright.config.ts`), so its default is metric wherever it runs.

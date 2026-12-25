@@ -13,7 +13,10 @@ const LINES = {
 };
 export type GuideUnit = "g/L" | "L/lb";
 
-/** The lines a chart of `builds` draws: from the one at or just past the densest version to the one past the lightest. */
+/**
+ * The lines a chart of `builds` draws: from the one at or just past the densest version to the one past the lightest. No
+ * whole number of litres per pound lies past 1, so a version over 454 g/L is past the first line.
+ */
 export function guidesFor(
   list: keyof typeof LINES,
   unit: GuideUnit,
@@ -23,7 +26,8 @@ export function guidesFor(
   const densities = builds.map((b) => b.weightGrams / b.capacityLitres);
   const gramsPerLitre = (line: number) => (unit === "g/L" ? line : 453.59237 / line);
   const lines = LINES[list][unit];
-  const from = lines.findLastIndex((line) => gramsPerLitre(line) >= Math.max(...densities));
+  const past = lines.findLastIndex((line) => gramsPerLitre(line) >= Math.max(...densities));
+  const from = past < 0 && unit === "L/lb" && lines[0] === 1 ? 0 : past;
   const to = lines.findIndex((line) => gramsPerLitre(line) < Math.min(...densities));
   if (from < 0 || to < 0) throw new Error(`the ${list} chart has no ${unit} line past one end of its bags`);
   return lines.slice(from, to + 1);

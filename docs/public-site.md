@@ -280,7 +280,7 @@ fabric family notes) is in `src/pages.tsx`.
   drawn by its published height (times a view's body correction, see Drawings), with height, width and depth lines
   from the card's builds. When only some of a card's builds have a size, each of those has its own lines, marked
   with its pane, so a chosen build with no size shows none.
-- On `/backpacks`, the fabric pages, `/slings`, `/totes` and `/duffels`, `build/weight-chart.ts` draws two still SVGs in grams and litres. A
+- On `/backpacks`, the fabric pages, `/slings`, `/pouches`, `/totes` and `/duffels`, `build/weight-chart.ts` draws two still SVGs in grams and litres. A
   phone gets the narrow picture, and a list of 12 bags or fewer a chart half as tall. As the chart approaches the screen the directory loads the chart script,
   which requests the data with an integrity check. A failed download gets one retry. The picture
   stays until the interactive drawing is ready. In dark themes the page's `--sf` filter recolours it and its
@@ -300,8 +300,9 @@ fabric family notes) is in `src/pages.tsx`.
   `/backpacks` draws the guides needed to bracket the bags. Metric guides run from 15 to 50 g/L in steps of 5,
   then 60, 70, 80 and 95, with 110 for bags above 95 g/L. Imperial guides are 4, 5, 6, 7, 8, 9, 10, 12, 14, 17,
   21 and 28 L/lb, spaced by slope.
-  `/slings`, `/totes` and `/duffels` set `scale` in `TYPE_GROUPS`, which picks an entry in `SCALES` in `build/weight-scale.ts`: gridlines every 100 g or 0.25 lb and the
-  `COMPACT_LINES` guides, from the one at or just past the densest bag to the one just past the lightest.
+  `/slings`, `/pouches`, `/totes` and `/duffels` set `scale` in `TYPE_GROUPS`, which picks an entry in `SCALES` in `build/weight-scale.ts`: gridlines every 100 g or 0.25 lb and the
+  `COMPACT_LINES` guides, from the one at or just past the densest bag to the one just past the lightest. The list
+  starts at 1 L/lb, so a denser pouch is past every imperial guide.
   The page reserves space for the controls before the script arrives. Print scales the whole drawing to fit.
   Equal volumes can shift by up to 0.4 L, short of halfway to the next volume. A name can sit beside
   a mark or point anywhere clear on its range. The two saved layouts use tenths of a pixel.

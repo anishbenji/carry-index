@@ -443,10 +443,10 @@ const reviewedSlingPairs = {
   1082: ["aer-day-sling-4-max / rework-toshi-sling-6l-v2", "aer-street-sling / pioneer-carry-a4u-sling-2-0"],
 };
 /** The bags on a list's weight chart. */
-function weighed(list: "backpacks" | "slings" | "totes" | "duffels") {
+function weighed(list: "backpacks" | "slings" | "pouches" | "totes" | "duffels") {
   const catalogue = realCatalogue();
-  if (list === "totes" || list === "duffels")
-    return catalogue.models.filter((m) => m.category === list.slice(0, -1) && m.builds.length > 0);
+  const type = { pouches: "pouch", totes: "tote", duffels: "duffel" }[list as string];
+  if (type) return catalogue.models.filter((m) => m.category === type && m.builds.length > 0);
   return list === "slings"
     ? catalogue.models.filter((m) => ["sling", "crossbody"].includes(m.category) && m.builds.length > 0)
     : backpacksIn(catalogue);
@@ -470,6 +470,7 @@ it("pins the owner's volume breaks on the real catalogue", async () => {
     "backpacks/uhmwpe.html": [38, 65],
     "backpacks/x-pac.html": null,
     "duffels.html": null,
+    "pouches.html": null,
     "slings.html": null,
     "totes.html": [32, 55],
   });
@@ -480,6 +481,8 @@ it.each([
   ["backpacks", 1082],
   ["slings", 348],
   ["slings", 1082],
+  ["pouches", 348],
+  ["pouches", 1082],
   ["totes", 348],
   ["totes", 1082],
   ["duffels", 348],
@@ -487,7 +490,7 @@ it.each([
 ] as const)("reviews overlapping %s marks and saved labels at %i drawing pixels", async (list, width) => {
   const models = weighed(list);
   const builds = models.flatMap((m) => m.builds);
-  // Totes and duffels share the slings' axes and guides.
+  // Pouches, totes and duffels share the slings' axes and guides.
   const axes = list === "backpacks" ? list : "slings";
   const { files, frame } = await weightAssets(models, axes);
   const data: WeightChart = JSON.parse(files.get(frame.url.slice(1)) ?? "");
@@ -509,7 +512,9 @@ it.each([
     const [low, high] = [Math.min(...values), Math.max(...values)];
     // One guide lies past each end. Only the slings' densest may instead pass through the densest mark, at 200 g/L.
     const atEdge = (v: number) => list === "slings" && v === (imperial ? low : high);
-    expect(captions.filter((v) => atEdge(v) || (imperial ? v < low : v > high))).toHaveLength(1);
+    // The densest pouch holds under a litre per pound, and no whole number of litres per pound lies past 1.
+    const first = list === "pouches" && imperial ? 0 : 1;
+    expect(captions.filter((v) => atEdge(v) || (imperial ? v < low : v > high))).toHaveLength(first);
     expect(captions.filter((v) => (imperial ? v > high : v < low))).toHaveLength(1);
   }
   if (width === 348) {
@@ -546,15 +551,15 @@ it.each([
         pairs.push(`${a.model} / ${b.model}`);
     }
   const reviewed =
-    list === "totes" || list === "duffels"
-      ? []
-      : list === "slings"
-        ? reviewedSlingPairs[width]
+    list === "slings"
+      ? reviewedSlingPairs[width]
+      : list !== "backpacks"
+        ? []
         : width === 348
           ? reviewedPhonePairs
           : reviewedWidePairs;
   expect(pairs.sort((a, b) => a.localeCompare(b))).toEqual(reviewed);
-  if (list === "totes" || list === "duffels")
+  if (list !== "backpacks" && list !== "slings")
     expect(new Set(result.packed.map(([i]) => bags[i]?.slug))).toEqual(new Set(models.map((m) => m.slug)));
   const active = new Set(bags.slice(0, 12).map((b) => b.slug));
   const filtered = await draw(bags, width, height, active, false, false, async () => {}, undefined, scale);
@@ -565,29 +570,33 @@ it.each([
     expect(new Set(dots.flatMap((d) => d.fabrics)), bag.slug).toEqual(new Set(bag.builds.map((b) => b.fabricIdx)));
 });
 
-it.each(["backpacks", "slings"] as const)("tells the two ends of the closest views of %s apart", async (list) => {
-  const { files, frame } = await weightAssets(weighed(list), list);
-  const bags = records((JSON.parse(files.get(frame.url.slice(1)) ?? "") as WeightChart).models);
-  for (const imperial of [false, true])
-    for (let edge = 0; edge < 16; edge++) {
-      const view = { x: edge / 16, y: edge / 16, kx: 16, ky: 16 };
-      const { seen } = await draw(
-        bags,
-        348,
-        1000,
-        null,
-        imperial,
-        false,
-        async () => {},
-        [],
-        chartScale(bags, list),
-        view,
-      );
-      const ends = [...seen.matchAll(/([\d.]+) to ([\d.]+) (?:L|g|lb)/g)].map((m) => m.slice(1).map(Number));
-      expect(ends, seen).toHaveLength(2);
-      for (const [low = 0, high = 0] of ends) expect(low, seen).toBeLessThan(high);
-    }
-});
+it.each(["backpacks", "slings", "pouches"] as const)(
+  "tells the two ends of the closest views of %s apart",
+  async (list) => {
+    const axes = list === "backpacks" ? list : "slings";
+    const { files, frame } = await weightAssets(weighed(list), axes);
+    const bags = records((JSON.parse(files.get(frame.url.slice(1)) ?? "") as WeightChart).models);
+    for (const imperial of [false, true])
+      for (let edge = 0; edge < 16; edge++) {
+        const view = { x: edge / 16, y: edge / 16, kx: 16, ky: 16 };
+        const { seen } = await draw(
+          bags,
+          348,
+          1000,
+          null,
+          imperial,
+          false,
+          async () => {},
+          [],
+          chartScale(bags, axes),
+          view,
+        );
+        const ends = [...seen.matchAll(/([\d.]+) to ([\d.]+) (?:L|g|lb)/g)].map((m) => m.slice(1).map(Number));
+        expect(ends, seen).toHaveLength(2);
+        for (const [low = 0, high = 0] of ends) expect(low, seen).toBeLessThan(high);
+      }
+  },
+);
 
 it.each([
   ["a filled dot", 0, "fill"],

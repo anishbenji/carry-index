@@ -121,78 +121,36 @@ test("forced colours paint drawing lines in the contrast theme despite either sa
   }
 });
 
-test("forced colours keep the chart's marks and legend visible on the contrast theme", { tag: "@desktop" }, async ({
+test("forced colours keep the chart's marks and key visible on the contrast theme", { tag: "@desktop" }, async ({
   page,
 }) => {
   await page.emulateMedia({ forcedColors: "active" });
-  // The chart uses content-visibility: auto; scroll it into view and wait a frame before awaiting transitions.
-  const settle = async () => {
-    await page.locator("#map").scrollIntoViewIfNeeded();
-    await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
-    // Checked on every frame: `finished` settles only when Chromium draws one, and a page at rest may never do so.
-    await page.waitForFunction(() => document.getAnimations().every((a) => a.playState === "finished"));
-  };
   for (const theme of SITE_THEMES) {
     await open(page, "/pouches", theme);
     const canvas = await style(page.locator("body"), "background-color");
     const canvasText = await systemColour(page, "CanvasText");
-    for (const unit of ["metric", "imperial"] as const) {
-      if (unit === "imperial") {
-        await page.locator('[data-units-set="imperial"]').click();
-        await settle();
-      }
-      const hidden = unit === "metric" ? "u-i" : "u-m";
-      const ray = `.chart > g:not(.${unit === "metric" ? "no-m" : "no-i"}) .ray`;
-      const grid = `.chart .grid:not(.${hidden})`;
-      const painted: [string, string][] = [
-        [".chart .ax", "stroke"],
-        [ray, "stroke"],
-        [grid, "stroke"],
-        [".chart .lbl", "fill"],
-        [`.chart .tick:not(.${hidden})`, "fill"],
-        [`.chart .ray-l:not(.${hidden})`, "fill"],
-        [".chart .vbar.c-structured", "stroke"],
-        [".chart .dot.c-structured", "fill"],
-      ];
-      const text = new Set([".chart .lbl", `.chart .tick:not(.${hidden})`, `.chart .ray-l:not(.${hidden})`]);
-      for (const [selector, property] of painted) {
-        const what = `${theme}, ${unit}: ${selector}`;
-        const marks = await page.locator(selector).evaluateAll(
-          (els, name) =>
-            els.map((el) => {
-              const s = getComputedStyle(el);
-              const po = name === "stroke" ? s.strokeOpacity : name === "fill" ? s.fillOpacity : "1";
-              return { paint: s.getPropertyValue(name), fill: s.fill, opacity: s.opacity, po, dash: s.strokeDasharray };
-            }),
-          property,
-        );
-        expect(marks.length, `${what} drawn`).toBeGreaterThan(0);
-        for (const [i, mark] of marks.entries()) {
-          if (selector.includes(".vbar")) expect(mark.fill, `${what} #${i} fill`).toBe("none");
-          if (selector === grid) {
-            expect(mark.paint, `${what} grid colour`).toBe(canvasText);
-            expect(mark.dash, `${what} grid dash`).not.toBe("none");
-          }
-          if (selector === ray) {
-            expect(Number.parseFloat(mark.opacity), `${what} ray opacity`).toBe(1);
-            expect(mark.paint, `${what} ray colour`).toBe(canvasText);
-          }
-          const [r, g, b, a] = channels(mark.paint);
-          const alpha = a * Number.parseFloat(mark.po) * Number.parseFloat(mark.opacity);
-          const colour = over(`rgba(${r}, ${g}, ${b}, ${alpha})`, canvas);
-          expect(contrast(colour, canvas), `${what} #${i} ${property}`).toBeGreaterThanOrEqual(
-            text.has(selector) ? 4.5 : 3,
-          );
-        }
+    const svg = page.locator("#vplot svg.chart");
+    await page.locator("#vplot").scrollIntoViewIfNeeded();
+    for (const [unit, name] of [
+      ["metric", "g"],
+      ["imperial", "lb"],
+    ] as const) {
+      await page.locator(`[data-units-set="${unit}"]`).click();
+      await expect(svg.locator("text").first()).toHaveText(name);
+      await expect(svg).toHaveAttribute("aria-busy", "false");
+      const painted = await svg.evaluate((root) => {
+        const all = (selector: string, paint: "fill" | "stroke") =>
+          [...root.querySelectorAll(selector)].map((el) => getComputedStyle(el)[paint]);
+        return { text: all("text", "fill"), rays: all(".ray", "stroke"), bars: all(".range-bar", "stroke") };
+      });
+      for (const [what, paints] of Object.entries(painted)) {
+        expect(paints.length, `${theme}, ${unit}: ${what} drawn`).toBeGreaterThan(0);
+        for (const paint of paints) expect(paint, `${theme}, ${unit}: ${what}`).toBe(canvasText);
       }
     }
     await page.locator('[data-units-set="metric"]').click();
-    await settle();
-    const swatch = await style(page.locator(".legend .lg.c-structured"), "background-color", "::before");
-    expect(channels(swatch)[3], `${theme}: structured swatch is filled`).toBe(1);
-    expect(contrast(swatch, canvas), `${theme}: structured swatch`).toBeGreaterThanOrEqual(3);
     // These lists load their chart, over lines the page draws, each with a stylesheet of its own.
-    for (const path of ["/backpacks", LISTING]) {
+    for (const path of ["/backpacks", "/pouches", LISTING]) {
       await open(page, path, theme);
       const rays = await page
         .locator(".chart > g:not(.no-m) .ray")

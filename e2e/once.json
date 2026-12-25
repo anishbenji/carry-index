@@ -323,9 +323,9 @@
   },
   {
     "file": "chart.spec.ts",
-    "title": "the chart's rays take their colour tokens, its text reads at 4.5:1 and its axes are ink, in the system scheme",
+    "title": "the chart's lines and marks take their colours and its text reads at 4.5:1, in the system scheme",
     "tag": "desktop",
-    "reason": "Non-layout colour check: reads computed SVG ray/text/axis colour tokens & 4.5:1 contrast; no width media query.",
+    "reason": "Colour check: reads the drawing's line, mark and text colours and their contrast; no width media query.",
     "proof": "Expected: lower dark/light ray or text token contrast below 4.5:1 -> fails desktop-light/dark."
   },
   {
@@ -337,31 +337,24 @@
   },
   {
     "file": "chart.spec.ts",
-    "title": "the chart has a variant bar behind the dots and no inline style",
+    "title": "the chart has each range bar behind its bag's dots and no inline style",
     "tag": "once",
-    "reason": "Non-layout SVG DOM check: checks .vbar before .dot child order & zero style attrs; no viewport/theme rule.",
-    "proof": "Expected: move .vbar after .dot or add inline style attribute -> fails desktop-light."
+    "reason": "SVG DOM check: each bag's bar comes before its dots and no element has a style attribute; no viewport or theme rule.",
+    "proof": "Expected: draw .range-bar after .build-dot or add an inline style attribute -> fails desktop-light."
   },
   {
     "file": "chart.spec.ts",
-    "title": "the chart draws one dot per point of each model: no small dot over another dot of its model",
+    "title": "the chart draws one dot per point of each bag: no small dot over another dot of its bag",
     "tag": "once",
-    "reason": "Non-layout SVG DOM check: checks unique (cx,cy) per data-m attribute; no viewport/theme rule.",
-    "proof": "Expected: emit duplicate dot at same (cx,cy) for one model -> fails desktop-light."
+    "reason": "SVG DOM check: each bag's dots have centres of their own; no theme rule.",
+    "proof": "Expected: draw a second dot at the same centre for one bag -> fails desktop-light."
   },
   {
     "file": "chart.spec.ts",
-    "title": "pressing Imperial turns each line to its round L/lb rate and Metric turns it back (F-3, F-4)",
+    "title": "pressing Imperial draws each line at its round L/lb rate and Metric draws it back (F-3, F-4)",
     "tag": "light",
-    "reason": "No own width; unit switch sits above chart on phone (chart.spec.ts:284); dark adds no geometry.",
-    "proof": "Expected: break L/lb ray angle or label on Imperial toggle -> fails desktop-light and phone-light."
-  },
-  {
-    "file": "chart.spec.ts",
-    "title": "halfway through the switch each line sits between its two rates",
-    "tag": "light",
-    "reason": "No own width; reads ray bounding boxes mid-transition across desktop and phone.",
-    "proof": "Expected: remove transition interpolation between metric and imperial rays -> fails desktop-light and phone-light."
+    "reason": "No own width; reads the drawing's lines and labels on desktop and phone; dark adds no geometry.",
+    "proof": "Expected: draw a line off its L/lb rate, or label it with a converted value -> fails desktop-light and phone-light."
   },
   {
     "file": "chart.spec.ts",
@@ -372,10 +365,10 @@
   },
   {
     "file": "chart.spec.ts",
-    "title": "a page loaded in imperial draws the lines in place, with no transition",
+    "title": "a page loaded in imperial draws its chart in imperial",
     "tag": "light",
-    "reason": "No own width; reads initial imperial ray geometry across desktop and phone.",
-    "proof": "Expected: animate rays on initial imperial page load -> fails desktop-light and phone-light."
+    "reason": "No own width; reads the drawing's lines and labels on desktop and phone; dark adds no geometry.",
+    "proof": "Expected: draw the chart in metric on an imperial page load -> fails desktop-light and phone-light."
   },
   {
     "file": "cold-section-links.spec.ts",
@@ -1177,7 +1170,7 @@
   },
   {
     "file": "forced-colors.spec.ts",
-    "title": "forced colours keep the chart's marks and legend visible on the contrast theme",
+    "title": "forced colours keep the chart's marks and key visible on the contrast theme",
     "tag": "desktop",
     "reason": "Non-layout colour check: forced-colors chart mark/legend contrast across light/dark; SVG rules have no width query.",
     "proof": "Expected: lose chart mark/legend stroke in forced-colors -> fails desktop-light/dark."
@@ -1374,6 +1367,13 @@
   {
     "file": "chart-phone-controls.spec.ts",
     "title": "on a phone the arrows cover none of the plot of /slings, and nothing moves as they come",
+    "tag": "once",
+    "reason": "Sets 320, 360, 390 and 412 px itself; dark changes colour only.",
+    "proof": "Run 25 Dec 2026: without the margin under .plot-zoom it failed desktop-light at 320 px, the arrows 19.7 px into the plot."
+  },
+  {
+    "file": "chart-phone-controls.spec.ts",
+    "title": "on a phone the arrows cover none of the plot of /pouches, and nothing moves as they come",
     "tag": "once",
     "reason": "Sets 320, 360, 390 and 412 px itself; dark changes colour only.",
     "proof": "Run 25 Dec 2026: without the margin under .plot-zoom it failed desktop-light at 320 px, the arrows 19.7 px into the plot."
@@ -2479,10 +2479,10 @@
   },
   {
     "file": "site.spec.ts",
-    "title": "on a phone the chart draws its text at full size and scrolls sideways",
+    "title": "on a phone the chart draws its text at full size and fits the screen",
     "tag": "phone-light",
     "reason": "Sets phone width <=510 px only.",
-    "proof": "Expected: shrink chart font instead of scrolling horizontally at 375 px -> fails phone-light."
+    "proof": "Expected: shrink the chart's text, or keep a drawing wider than the screen, at 375 px -> fails phone-light."
   },
   {
     "file": "site.spec.ts",
@@ -2532,13 +2532,6 @@
     "tag": "once",
     "reason": "Sets every header test width explicitly from phone to desktop; dark changes colour only.",
     "proof": "Expected: make the header nav overflow horizontally or wrap unnecessarily -> fails desktop-light"
-  },
-  {
-    "file": "site.spec.ts",
-    "title": "printed, the chart fits the page instead of keeping its screen minimum width",
-    "tag": "light",
-    "reason": "No own width; checks svg.chart min-width in print (0px) vs screen (860px) on desktop and phone.",
-    "proof": "Expected: keep chart screen min-width in @media print -> fails desktop-light and phone-light."
   },
   {
     "file": "site.spec.ts",
@@ -3001,6 +2994,13 @@
     "tag": "once",
     "reason": "Which data files load, and when, was the same in all four setups; width and theme change only how the chart is drawn.",
     "proof": "Run 24 Dec 2026: loading the chart at once, fetching another chart's file with the data, and fetching one on a units or theme change each failed desktop-light on this page; untagged, the first two failed all four setups."
+  },
+  {
+    "file": "weight-chart.spec.ts",
+    "title": "the chart on /pouches loads its own data file and no other, only as it comes near",
+    "tag": "once",
+    "reason": "Which data files load, and when, was the same in all four setups; width and theme change only how the chart is drawn.",
+    "proof": "Run 25 Dec 2026: loading the chart as the page opens failed desktop-light on this page, its data file fetched before the chart was near."
   },
   {
     "file": "weight-chart.spec.ts",
