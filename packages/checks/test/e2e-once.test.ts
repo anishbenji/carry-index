@@ -20,16 +20,9 @@ function list(config: string): Listing {
   return JSON.parse(result.stdout) as Listing;
 }
 
-// Both tests below read this listing, which takes seconds to make, so it is made once.
-let mainListing: Listing | undefined;
-const listMain = (): Listing => {
-  mainListing ??= list(join(ROOT, "playwright.config.ts"));
-  return mainListing;
-};
-
 describe("the end-to-end suite", () => {
   it("lists the synthetic specs only in the evidence suite", () => {
-    const main = listMain();
+    const main = list(join(ROOT, "playwright.config.ts"));
     expect(main.suites.map((suite) => suite.file)).not.toContainEqual(expect.stringMatching(/^evidence\//));
     const evidence = list(join(ROOT, "e2e/evidence/playwright.config.ts"));
     expect(evidence.suites.map((suite) => suite.file).sort((a, b) => a.localeCompare(b))).toEqual([
@@ -52,7 +45,7 @@ export default { ...open(config), testIgnore: ["**/evidence/**"], testDir: ${JSO
 `,
       );
       const approved = JSON.parse(readFileSync(join(ROOT, "e2e/once.json"), "utf8")) as OnceEntry[];
-      expect(onceProblems(list(unfiltered), listMain(), approved)).toEqual([]);
+      expect(onceProblems(list(unfiltered), list(join(ROOT, "playwright.config.ts")), approved)).toEqual([]);
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
