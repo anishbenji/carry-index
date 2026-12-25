@@ -23,6 +23,7 @@ import { BODY_CENTRES, bodyFoot, DRAWINGS, dropPercent, shiftClass } from "./dra
 import { fabricGrade, formatFabric, formatGrams, shownBase, shownFabrics } from "./format.ts";
 import { geometryCodes, listingGeometry } from "./listing-geometry.ts";
 import {
+  bagFabricPath,
   CLASS_NAMES,
   cardKeys,
   externalHref,
@@ -879,6 +880,8 @@ function Specs(props: { build: PublicBuild; subject: string; bag: boolean; perLi
   const styles = shownFabrics(b);
   const grades = props.bag && styles.length === 0 ? [formatFabric(b.fabric)] : styles;
   const base = props.bag ? shownBase(b) : undefined;
+  // Only a bag page links a fabric by its family: the lists keep to their size limits.
+  const notePath = (style: string) => (props.bag ? bagFabricPath(style, b) : fabricNotePath(style));
   return (
     <dl class="specs">
       <div>
@@ -1002,7 +1005,7 @@ function Specs(props: { build: PublicBuild; subject: string; bag: boolean; perLi
               {(grade, i) => (
                 <>
                   {i() > 0 ? " · " : ""}
-                  <Show when={fabricNotePath(grade)} fallback={grade}>
+                  <Show when={notePath(grade)} fallback={grade}>
                     {(href) => <a href={href()}>{grade}</a>}
                   </Show>
                 </>
@@ -1012,7 +1015,7 @@ function Specs(props: { build: PublicBuild; subject: string; bag: boolean; perLi
               {(style) => (
                 <>
                   {" · "}
-                  <Show when={fabricNotePath(style())} fallback={style()}>
+                  <Show when={notePath(style())} fallback={style()}>
                     {(href) => <a href={href()}>{style()}</a>}
                   </Show>
                   {" base"}
@@ -1174,7 +1177,11 @@ function Glance(props: { build: PublicBuild; rank?: BagRank | undefined }) {
         )}
       </Show>
       <Show when={b.otherBuilds.length > 0}>
-        <p class="gl-k">Compared with the rest of its versions</p>
+        <p class="gl-k">
+          {b.otherBuilds.some((other) => other.comparisonOnly)
+            ? "Weight comparison"
+            : "Compared with the rest of its versions"}
+        </p>
         <For each={b.otherBuilds}>
           {(other) => {
             // "About" before a difference and the conversion note follow the figures on screen: in metric whether

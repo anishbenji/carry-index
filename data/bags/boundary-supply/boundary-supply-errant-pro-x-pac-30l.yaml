@@ -193,4 +193,17 @@ features:
       - boundary-supply-errant-pro-x-pac-30l-x-pac-vx07-ripstop
     status: approved
     checked: Boundary specifies a Quick Rip zip on the divider (17 Dec 2026).
-claims: []
+claims:
+  - id: boundary-supply-errant-pro-x-pac-30l-note-volume
+    kind: note
+    text: Boundary Supply uses 30L in the name and lists the volume as 31 L.
+    support: Boundary Supply's product page
+    scope: general
+    basis: unstated
+    about: volume
+    sources:
+      - boundary-supply-errant-pro-x-pac-30l
+    observed_on:
+      - boundary-supply-errant-pro-x-pac-30l-x-pac-vx07-ripstop
+    status: approved
+    wording_note: The owner approved this wording on 25 Dec 2026.

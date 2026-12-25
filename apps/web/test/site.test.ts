@@ -970,7 +970,36 @@ describe("assembleSite with two stylesheets", () => {
   });
 });
 
-it.each(["note-overview", "note-article", "source-list", "note-code"])(
+describe("the figure and boxed-note rules, which few fabric notes use", () => {
+  const FIGURE_RULES = ".notes figure,.figs{margin:1rem 0}.notes figcaption span{font-weight:400}";
+  const NOTE_RULES = ".note{padding:0}";
+  const css =
+    `@supports (--notes: 1) {.toc{gap:0}}@supports (--note-extras: 1) {.glance{display:grid}` +
+    `@supports (--note-box: 1) {${NOTE_RULES}}@supports (--note-figures: 1) {${FIGURE_RULES}}}`;
+  const styleWith = (extra: string) => {
+    const site = assembleSite({
+      testWithoutBagSheet: true,
+      pages: sitePages(CATALOGUE),
+      renderBody: (page) =>
+        page.kind === "notFound"
+          ? `<main class="notes article"><dl class="glance"></dl>${extra}</main>`
+          : fakeRender(page),
+      css,
+      headers: HEADERS,
+    });
+    return /<style>([\s\S]*?)<\/style>/.exec(site.files.get("404.html") ?? "")?.[1];
+  };
+
+  it.each([
+    ["neither", "", ""],
+    ["a figure", '<figure><img src="/f.svg" alt="Weave"></figure>', FIGURE_RULES],
+    ["a boxed note", '<p class="note">Wet</p>', NOTE_RULES],
+  ])("gives a page with %s only the rules it uses", (_, extra, rules) => {
+    expect(styleWith(extra)).toBe(`.toc{gap:0}@supports (--note-extras: 1) {.glance{display:grid}${rules}}`);
+  });
+});
+
+it.each(["note-overview", "note-article", "source-list", "note-code", "note-figures", "note-box"])(
   "refuses to strip a matched rule in %s",
   (flag) => {
     expect(() =>

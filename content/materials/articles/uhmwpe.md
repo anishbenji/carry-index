@@ -55,7 +55,7 @@ Read more: [ULTRA](/fabrics/ultra), [X-Pac UVX40](/fabrics/x-pac#ultra-pe).
 
 ### Pure UHMWPE face, laminated
 
-A 100% UHMWPE weave over a cross-ply or fibre core, with a film. X-Pac's hyperTEC, ULTRA 80 X and TEN X, and Dyneema Woven Composite [^15][^21][^22][^23].
+A 100% UHMWPE weave over a cross-ply or fibre core, with a film. X-Pac's hyperTEC, ULTRA 80X and TEN X, and Dyneema Woven Composite [^15][^21][^22][^23].
 
 Read more: [hyperTEC](/fabrics/x-pac#ultra-pe), [ULTRA TEN X](/fabrics/ultra#family), [Woven Composite](/fabrics/dcf#woven).
 

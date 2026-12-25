@@ -31,7 +31,7 @@ Challenge describes ULTRA as waterproof to 200 psi, which is about 13.8 bar, wit
 
 TX is the X fabric with a fourth layer added inside:
 
-!figure ultra-2 | Exploded view of a Challenge ULTRA TX laminate | ULTRA TX · four layers | Not to scale
+!figure ultra-2 | Exploded view of a Challenge ULTRA TX laminate | ULTRA TX · 4 layers | Not to scale
 
 1. **Face fabric** The same UHMWPE and polyester weave as the X version. [^3]
 2. **CrossPly** Black Ultra-PE at 45°. [^3][^5]
@@ -86,7 +86,7 @@ On 23 Oct 2026, Challenge said UHMWPE had 15 times the tensile strength of steel
 
 ### ULTRA 400X abrasion claim
 
-On 23 Oct 2026, Challenge called ULTRA 400X about 20% lighter and 4 times as abrasion-resistant as "other 400d U-PE fabrics" *(maker claim)* [^4]. It gave no comparison fabric, weights or test [^4]. That day, ULA Equipment's fabrics page made the same claim without naming Challenge *(maker claim)* [^12].
+On 23 Oct 2026, Challenge called ULTRA 400X about 20% lighter and 4 times as abrasion-resistant as "other 400d U-PE fabrics" *(maker claim)* [^4]. It gave no comparison fabric, weights or test [^4]. That day, ULA's fabrics page made the same claim without naming Challenge *(maker claim)* [^12].
 
 ### "Double the tear strength of 500d CORDURA"
 
@@ -102,7 +102,7 @@ Backpacker and Carryology reported in 2022 that Walcoff's own tests put ULTRA at
 - **UltraGrid™.** Recycled 210-denier nylon with a double grid of 200-denier Ultra yarn every 5 mm, a PU back and a fluorocarbon-free DWR. 146 g/m² by Challenge's figure; Rockywoods says 132 [^26][^27]. It's the lining in Ctactical's packs [^28][^29].
 - **UltraStretch™.** Nylon 6,6, Lycra® and Ultra-PE in a stretch fabric, 186 g/m². Its numbers come from different tests than the rest of the family: Elmendorf tear, grab tensile and Martindale abrasion [^30].
 - **UltraTNT™.** Weighs 32 g/m², with Ultra yarns at 0° and ±45° between 2 PET films, each 0.25 mil thick. It's closer to DCF than to a woven fabric, and it's also sold as seam and repair tape [^31][^32].
-- **ULTRA 80 X and ULTRA TEN X.** Both have pure-UHMWPE faces, as does [Graflyte](/fabrics/graflyte). They add a ±55° cross-ply, weigh 84 and 99 g/m², and are rated to a 20,000 mm water column. On 23 Oct 2026, Extremtextil listed both styles without tear or abrasion figures. On 23 Oct 2026, Challenge's site listed neither style [^33][^34]. Zpacks makes packs in "Ultra TenX" [^35].
+- **ULTRA 80X and ULTRA TEN X.** Both have pure-UHMWPE faces, as does [Graflyte](/fabrics/graflyte). They add a ±55° cross-ply, weigh 84 and 99 g/m², and are rated to a 20,000 mm water column. On 23 Oct 2026, Extremtextil listed both styles without tear or abrasion figures. On 23 Oct 2026, Challenge's site listed neither style [^33][^34]. Zpacks makes packs in "Ultra TenX" [^35].
 
 ## Where it came from {#history}
 
@@ -156,6 +156,6 @@ Challenge sells ULTRA 100 PSA for patches and seam tape, and UltraTNT™ tape fo
 
 ## Buying it by the metre {#myog}
 
-Extremtextil sells ULTRA 100X, ULTRA 200X, ULTRA 400X, ULTRA 800X, ULTRA 100X PSA, ULTRA 80X and ULTRA TEN X by the metre [^6][^8][^17][^18][^33][^34][^48]. Ripstop by the Roll sells ULTRA 200X and ULTRA 400 by the half yard [^19][^20].
+Extremtextil sells ULTRA 100X, ULTRA 200X, ULTRA 400X, ULTRA 800X, ULTRA 100X PSA, ULTRA 80X and ULTRA TEN X by the metre [^6][^8][^17][^18][^33][^34][^47]. Ripstop by the Roll sells ULTRA 200X and ULTRA 400 by the half yard [^19][^20].
 
 Buyers' sewing tips: scissors struggle, so they used a snap-off knife or a rotary cutter, and one found a rotary blade dulled after a few cuts; seal edges with a hot knife; one sewer used a #16 needle with Mara 40 thread *(owner report)* [^19][^20]. Back up strap anchors and daisy chains with an extra layer [^13][^34]. ULTRA can't be welded: Challenge's FAQ counts it among the ECOPAK lines, none of which can be welded because there's no TPU film [^2].
