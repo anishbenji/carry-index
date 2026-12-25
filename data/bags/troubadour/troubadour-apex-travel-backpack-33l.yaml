@@ -67,6 +67,7 @@ variants:
     - troubadour-fortiweave
     shell_as_written: Recycled FortiWeave fabric
   volume_l: 33
+  expands_to_l: 42
   weight_g: 1380
   dims_cm:
     h: 55.9
@@ -125,7 +126,15 @@ variants:
     - laptop
     - price
     - colourways
-    note: On sale at $165, from $329. The page's comparison block shows 42L beside the unexpanded 15.9 cm depth. Pack Hacker fits up to a 16.5 in laptop.
+    note: On sale at $165, from $329. The page's comparison block shows 42L beside the unexpanded 15.9 cm depth. Pack Hacker gives both 17 in, as the laptop compartment size in its table, and up to a 16.5 in computer in its text. The maker's 17 in is used.
+  - date: '2026-12-25'
+    source: troubadour-apex-travel-backpack-33l
+    basis: page
+    method: US product page, description and Features
+    fields:
+    - volume_l
+    - expands_to_l
+    note: 'It says "With 33L of everyday capacity, it expands by 9 cm / 3.5 inches in depth to 42L when you need more".'
   - date: '2026-12-24'
     source: troubadour-guarantee
     basis: page
