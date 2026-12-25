@@ -24,11 +24,13 @@ function judge(): { ok: boolean; lines: string[] } {
 }
 
 const gate = evaluateSizeGate(REPO_ROOT);
-const sizes = gate.kind === "run" ? await measuredTogether(judge) : undefined;
+// Settled, not thrown: a check that fails to run must not hide the gate's lines and size-limit's rows, printed first.
+const [sizes] = await Promise.allSettled(gate.kind === "run" ? [measuredTogether(judge)] : []);
 finishGate(gate, () => {
+  if (sizes?.status !== "fulfilled") throw sizes?.reason;
   // Units rule 5 (ADR-0052): no built page names cubic inches. It reads the same pages, so it runs with the budgets.
   // In CI it prints counts only: the log is public and the deploy gate has not yet checked the pages' words.
   const volume = checkBuiltPagesForCubicInches(REPO_ROOT, { ci: inCi(process.env) });
-  for (const line of [...(sizes?.lines ?? []), ...volume.lines]) console.log(line);
-  return sizes?.ok === true && volume.ok;
+  for (const line of [...sizes.value.lines, ...volume.lines]) console.log(line);
+  return sizes.value.ok && volume.ok;
 });
