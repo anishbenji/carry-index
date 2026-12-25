@@ -89,7 +89,14 @@ async function open(page: Page, width: number, height = width < 700 ? 780 : 900,
     new MutationObserver((_, observer) => {
       if (!document.querySelector('[data-controls="prefs"]:not([hidden])')) return;
       observer.disconnect();
-      window.listingFrames("controlsRun (6 frames)", 6).then(() => console.log("controls ran", scrollY), report);
+      const placed = async () => {
+        while (document.documentElement.dataset.js?.includes("#place;")) await window.listingFrames("place kept", 1);
+      };
+      window
+        .listingFrames("controlsRun (6 frames)", 6)
+        .then(() => console.log("controls ran", scrollY))
+        .then(placed)
+        .then(() => console.log("place settled"), report);
     }).observe(document, { subtree: true, attributes: true, attributeFilter: ["hidden"] });
   }, new URL(path, page.url()).pathname);
   const ran = controlsRun(page);
@@ -101,6 +108,13 @@ const controlsRun = async (page: Page): Promise<number> => {
   const message = await page.waitForEvent("console", (found) => /^(controls ran|controlsRun )/.test(found.text()));
   if (message.type() === "error") throw new Error(message.text());
   return Number(message.text().split(" ").at(-1));
+};
+
+// A filtered list in numbered pages puts the reader back only once its other cards are in. Heard from the page, as
+// Playwright's own calls into it count as the reader's touch, after which the controls leave the page where it is.
+const placeSettled = async (page: Page): Promise<void> => {
+  const message = await page.waitForEvent("console", (found) => /^(place settled|place kept )/.test(found.text()));
+  if (message.type() === "error") throw new Error(message.text());
 };
 
 const readTo = (page: Page, nth: number) =>
@@ -122,8 +136,11 @@ const readTo = (page: Page, nth: number) =>
 
 async function leaveAndReturn(page: Page, how: "Back" | "reload"): Promise<number> {
   if (how === "Back") await page.goto(ABOUT);
-  const ran = controlsRun(page);
-  await (how === "Back" ? page.goBack() : page.reload());
+  const [ran] = await Promise.all([
+    controlsRun(page),
+    placeSettled(page),
+    how === "Back" ? page.goBack() : page.reload(),
+  ]);
   return ran;
 }
 
@@ -164,9 +181,7 @@ test("Back from a backpack keeps the reader's place in a shared volume range", a
   expect(left.id).toMatch(/^bag-/);
   await page.locator(`#${left.id} a.card-link`).evaluate((link: HTMLElement) => link.click());
   await page.waitForURL("**/bags/**");
-  const ran = controlsRun(page);
-  await page.goBack();
-  await ran;
+  await Promise.all([controlsRun(page), placeSettled(page), page.goBack()]);
   await expect(count).toHaveText(/^\d+ of \d+ backpacks/);
   await expectBackAt(page, left);
   await expect(page.locator("#volume-from")).toHaveValue("20");
@@ -288,7 +303,7 @@ const returns = (split: boolean) => {
       await leaveAndReturn(page, "Back");
       await expectBackAt(page, after);
       await page.goto(ABOUT);
-      const ran = controlsRun(page);
+      const ran = Promise.all([controlsRun(page), placeSettled(page)]);
       // Defer history.go(-2) in setTimeout so navigation does not abort the evaluate call.
       await page.evaluate(() => void setTimeout(() => history.go(-2)));
       await ran;

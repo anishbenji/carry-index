@@ -1057,6 +1057,8 @@ for (const [path, width] of [
 
 async function expectKeyboardWalk(page: Page, path: string): Promise<string[]> {
   await gotoReady(page, path);
+  // A split list links the bags of its other pages until its script runs, which would hide a link the walk is on.
+  if (await page.locator("[data-other]").count()) await expect(page.locator("[data-facets][data-ready]")).toBeVisible();
   // The chart adds its bag picker as it comes near. Load it first, or a fast walk passes the place before it exists.
   const plot = page.locator("#vplot");
   if (await plot.count()) {
@@ -1619,7 +1621,8 @@ test("pages are complete with scripts off", { tag: "@once" }, async ({ browser, 
       page.locator("main").evaluate((main, isSplit) => {
         const copy = main.cloneNode(true) as Element;
         if (isSplit)
-          for (const button of copy.querySelectorAll("button[hidden], [hidden] > .controls > button")) button.remove();
+          for (const button of copy.querySelectorAll("button[hidden], [hidden] > .controls > button"))
+            if (/^(?:Try again|Load \d+ more cards?)$/.test(button.textContent)) button.remove();
         return copy.textContent;
       }, split.includes(path));
     for (const path of [ONE_PAGE_LIST, ...split, ONE_BUILD_BAG]) {
