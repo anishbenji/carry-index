@@ -12,6 +12,43 @@ when that release's production deploy step finished. A release that changes noth
 Changes merged since the last release are described in [docs/changes/](docs/changes/), one file per change, until
 the release that deploys them lists them here.
 
+## [2026.12.25.31] - 2026-12-25
+
+Deployed 20:06 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/51799744622/attempts/1)).
+
+Packages that nothing uses are no longer installed, and every page and script is built exactly as before.
+
+### Fixed
+
+- On a phone, the arrow buttons that appear when you zoom a weight chart no longer cover its top right corner. There is
+  a little more space between the buttons and the chart.
+- With JavaScript off, the weight charts no longer leave an empty space where their controls would be.
+- When a zoomed backpacks chart ends inside the part of the volume scale it leaves out, screen readers now hear the
+  last volume the chart shows.
+
+## [2026.12.25.30] - 2026-12-25
+
+Deployed 19:47 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/51797391033/attempts/1)).
+
+### Fixed
+
+- The Able Carry Daybreaker 2 no longer lists a place for a laptop. Its main compartment has a thin divider and no laptop sleeve.
+
+## [2026.12.25.29] - 2026-12-25
+
+Deployed 19:36 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/51795861078/attempts/1)).
+
+A bag whose front is its only signed-off outside view can now be drawn from that view alone.
+
+Three browser tests now watch for the end of an animation on every frame instead of waiting for a signal a still page may never send, and the drawing test finishes sooner with the same drawings, views and pages.
+
+This adds releases 2026.12.25.17 to 2026.12.25.28 to the changelog.
+
+### Changed
+
+- The list of all bags sends about 70% less styling with the page: it no longer carries the rules for cards, charts and
+  comparison tables, which it does not show. The page looks the same.
+
 ## [2026.12.25.28] - 2026-12-25
 
 Deployed 18:20 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/51787020368/attempts/1)).
@@ -3851,7 +3888,10 @@ Deployed 15:46 IST. The first deployment, with no pages yet.
   data and only allowed files go out. A release is a build whose production deploy succeeded.
 - Security headers on every response.
 
-[Unreleased]: https://github.com/anishbenji/carry-index/compare/b212499...main
+[Unreleased]: https://github.com/anishbenji/carry-index/compare/7db0107...main
+[2026.12.25.31]: https://github.com/anishbenji/carry-index/compare/4d9ed67...7db0107
+[2026.12.25.30]: https://github.com/anishbenji/carry-index/compare/bbcfa91...4d9ed67
+[2026.12.25.29]: https://github.com/anishbenji/carry-index/compare/b212499...bbcfa91
 [2026.12.25.28]: https://github.com/anishbenji/carry-index/compare/7140947...b212499
 [2026.12.25.27]: https://github.com/anishbenji/carry-index/compare/e1c1b1d...7140947
 [2026.12.25.26]: https://github.com/anishbenji/carry-index/compare/6033f7a...e1c1b1d
