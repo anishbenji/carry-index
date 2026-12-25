@@ -1226,7 +1226,7 @@ export const LISTING_FIT: Readonly<Record<string, ListingFit>> = {
  * stops on a row that changes nothing, moves the band's phone zoom floor or makes the ¾ too wide (`drawingScales`).
  */
 export const LISTING_ISO: Readonly<Record<string, number>> = {
-  "alpaka-momentum-duffel": 2.313,
+  "alpaka-momentum-duffel": 2.09, // Its body at 0.90, as raised handles make it look larger.
   "alpaka-pivot-duffel-28l": 2.479,
   "bellroy-venture-ready-duffel-40l": 1.5,
   "bellroy-venture-ready-duffel-55l": 1.51,
@@ -1234,7 +1234,7 @@ export const LISTING_ISO: Readonly<Record<string, number>> = {
   "peak-design-travel-duffel-50l": 1.25, // Its body at 1.30: a duffel's smallest height, 75 px.
   "peak-design-travel-duffel-65l": 1.361,
   "peak-design-travel-duffel-80l": 1.205,
-  "thule-aion-duffel-35l": 2.038,
+  "thule-aion-duffel-35l": 1.846, // As the Momentum.
 };
 
 /**
