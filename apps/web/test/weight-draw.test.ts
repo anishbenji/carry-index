@@ -3,7 +3,7 @@ import { expect, it } from "vitest";
 import { chartScale } from "../build/weight-scale.ts";
 import { GRAMS_PER_POUND } from "../src/scripts/units.ts";
 import type { Shape } from "../src/weight/draw.ts";
-import { draw, records } from "../src/weight/draw.ts";
+import { draw, measureName, records } from "../src/weight/draw.ts";
 
 /** Forty bags of 15 to 36 L at 20 to 90 g/L, and one of 70 L. */
 const models: WeightChart["models"] = [
@@ -361,5 +361,112 @@ it.each([348, 1082])(
         true,
       ]);
     }
+  },
+);
+
+/**
+ * Sixty bags of all three kinds in 3 to 9 L, some with several versions at one volume, some at the plot's edges: too many
+ * to name them all.
+ */
+const crowd: WeightChart["models"] = Array.from({ length: 60 }, (_, i): WeightChart["models"][number] => {
+  const litres = 3 + ((i * 7) % 13) / 2;
+  const grams = 180 + ((i * 53) % 640);
+  const name = ["Sling", "Crossbody Pouch", "Everyday Tech Pouch", "Kit"][i % 4];
+  return [
+    `bag-${i}`,
+    `${name} ${i}`,
+    `${name} ${i}`,
+    i % 3,
+    (i % 4 ? [0] : [0, 60, 140]).map((more) => [litres, grams + more, i % 6, "1 lb"]),
+  ];
+});
+
+interface Rect {
+  left: number;
+  right: number;
+  top: number;
+  bottom: number;
+}
+const crosses = (a: Rect, b: Rect) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+
+it.each([
+  [348, false],
+  [348, true],
+  [1082, false],
+  [1082, true],
+])(
+  "draws no name or pointer over another bag's mark or name in a crowd, at %i px, imperial %s",
+  async (width, imperial) => {
+    const bags = records(crowd);
+    const scale = chartScale(bags, "slings");
+    const { shapes, plot } = await draw(
+      bags,
+      width,
+      width < 500 ? 1000 : 1120,
+      null,
+      imperial,
+      false,
+      async () => {},
+      undefined,
+      scale,
+    );
+    const drawn = all(shapes)
+      .filter(([, attrs]) => attrs["data-m"])
+      .map(([, attrs, inside]) => {
+        const n = (shape: Shape, key: string) => Number(shape[1][key] ?? 0);
+        const parts = inside as Shape[];
+        // Each mark's painted outline, its stroke included.
+        const marks = parts
+          .filter(([tag]) => tag === "circle" || tag === "rect")
+          .map((s): Rect => {
+            const edge = (n(s, "stroke-width") || 1) / 2;
+            const [x, y, w, h] =
+              s[0] === "circle"
+                ? [n(s, "cx") - n(s, "r"), n(s, "cy") - n(s, "r"), 2 * n(s, "r"), 2 * n(s, "r")]
+                : [n(s, "x"), n(s, "y"), n(s, "width"), n(s, "height")];
+            return { left: x - edge, right: x + w + edge, top: y - edge, bottom: y + h + edge };
+          });
+        // Letters 12 px tall reach about 9 px over their baseline and 3 px under it.
+        const names = parts
+          .filter(([tag]) => tag === "text")
+          .map((s): Rect => {
+            const wide = measureName(String(s[2]));
+            const left = n(s, "x") - { start: 0, middle: wide / 2, end: wide }[s[1]["text-anchor"] as "start"];
+            return { left, right: left + wide, top: n(s, "y") - 9, bottom: n(s, "y") + 3 };
+          });
+        const [x1 = 0, y1 = 0, x2 = 0, y2 = 0] = String(parts.find(([, a]) => a.class === "leader")?.[1].d ?? "")
+          .slice(1)
+          .split(/[ L]/)
+          .map(Number);
+        const steps = Math.ceil(2 * Math.hypot(x2 - x1, y2 - y1));
+        const pointer = Array.from({ length: steps }, (_, i): Rect => {
+          const [x, y] = [x1 + ((x2 - x1) * i) / steps, y1 + ((y2 - y1) * i) / steps];
+          return { left: x - 0.5, right: x + 0.5, top: y - 0.5, bottom: y + 0.5 };
+        });
+        return { slug: String(attrs["data-m"]), marks, names, pointer };
+      });
+    expect(drawn).toHaveLength(crowd.length);
+    const named = drawn.filter(({ names }) => names.length);
+    expect(named.length).toBeGreaterThan(5);
+    // Where the plot is full the chart leaves a name out rather than cross something.
+    expect(named.length).toBeLessThan(crowd.length);
+    expect(named.some(({ pointer }) => pointer.length)).toBe(true);
+    const problems: string[] = [];
+    for (const bag of named) {
+      for (const { left, right, top, bottom } of bag.names)
+        if (left < plot.left || right > plot.right || top < plot.top || bottom > plot.bottom)
+          problems.push(`${bag.slug} runs off the plot`);
+      if (bag.names.some((name) => bag.marks.some((mark) => crosses(name, mark))))
+        problems.push(`${bag.slug} covers its own mark`);
+      for (const other of drawn) {
+        if (other === bag) continue;
+        const taken = [...other.marks, ...other.names];
+        if (bag.names.some((name) => taken.some((box) => crosses(name, box))))
+          problems.push(`${bag.slug}'s name crosses ${other.slug}`);
+        if (bag.pointer.some((point) => taken.some((box) => crosses(point, box))))
+          problems.push(`${bag.slug}'s pointer crosses ${other.slug}`);
+      }
+    }
+    expect(problems).toEqual([]);
   },
 );

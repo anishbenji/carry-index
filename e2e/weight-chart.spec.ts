@@ -345,6 +345,80 @@ for (const [path, types, fabric, label] of [
     expect(wrong).toEqual([]);
   });
 
+for (const matches of [0, 1])
+  test(`a filter that leaves ${matches} of the pouches drops the chosen bag, and clearing it brings every bag back`, async ({
+    page,
+  }) => {
+    const pouches = exportedModels()
+      .filter((m) => m.category === "pouch")
+      .map(({ slug, brand, builds }) => ({
+        slug,
+        maker: makerId(brand),
+        fabrics: builds.flatMap((b) => [b.fabric, ...(b.alsoFabrics ?? [])]),
+      }));
+    const pairs = pouches.flatMap(({ maker }) =>
+      pouches.flatMap(({ fabrics }) =>
+        fabrics.map((fabric) => ({
+          query: `maker=${maker}&fabric=${fabric}`,
+          left: pouches.filter((p) => p.maker === maker && p.fabrics.includes(fabric)).map((p) => p.slug),
+        })),
+      ),
+    );
+    const filter = pairs.find(({ left }) => left.length === matches);
+    if (!filter) throw new Error(`no maker and fabric leave ${matches} of the pouches`);
+    const other = pouches.find(({ slug }) => !filter.left.includes(slug))?.slug;
+
+    await gotoReady(page, `/pouches?${filter.query}#map`);
+    const plot = page.locator("#vplot");
+    await plot.scrollIntoViewIfNeeded();
+    const svg = plot.locator("svg.chart");
+    const pick = plot.locator("select");
+    const lit = plot.locator("[data-point]:not([data-dim])");
+    const slugs = () => lit.evaluateAll((all) => all.map((el) => (el as SVGElement).dataset.m).sort());
+    const hint = await plot.locator("output").textContent();
+    await expect(lit).toHaveCount(pouches.length);
+    const chosen = (await plot.locator(`[data-m="${other}"]`).getAttribute("data-point")) ?? "";
+    await pick.selectOption(chosen);
+    await expect(plot.locator(".hot")).toHaveAttribute("data-point", chosen);
+
+    await page.getByRole("button", { name: "Apply shared filters and sort" }).click();
+    await expect(plot.locator(".plot-controls > b")).toHaveText(new RegExp(` · ${matches} of ${pouches.length}$`));
+    await expect(svg).toHaveAttribute("aria-busy", "false");
+    await expect(pick.locator("option")).toHaveCount(matches + 1);
+    await expect(pick).toHaveValue("-1");
+    await expect(plot.locator(".hot")).toHaveCount(0);
+    await expect(svg).not.toHaveClass(/active/);
+    await expect(plot.locator("output")).toHaveText(hint ?? "");
+    expect(await slugs()).toEqual(filter.left);
+    await expect(plot.locator("[data-dim] text")).toHaveCount(0);
+    await expect(lit.filter({ has: page.locator("text") })).toHaveCount(matches);
+    await expect(plot.getByRole("button", { name: "Zoom to these" })).toHaveAttribute(
+      "aria-disabled",
+      String(!matches),
+    );
+    // A dimmed mark takes no click.
+    const mark = plot.locator(`[data-m="${other}"] .build-dot`).last();
+    await mark.evaluate((el) => el.scrollIntoView({ block: "center" }));
+    const box = await mark.boundingBox();
+    if (!box) throw new Error("missing mark");
+    await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+    await expect(pick).toHaveValue("-1");
+    if (matches) {
+      await pick.selectOption({ index: 1 });
+      await expect(plot.locator(".hot")).toHaveAttribute("data-m", filter.left[0] ?? "");
+    }
+
+    await plot.getByRole("button", { name: "Clear filters" }).click();
+    await expect(page).not.toHaveURL(/maker=|fabric=/);
+    await expect(plot.locator("[data-dim]")).toHaveCount(0);
+    await expect(svg).toHaveAttribute("aria-busy", "false");
+    await expect(pick.locator("option")).toHaveCount(pouches.length + 1);
+    expect(await slugs()).toEqual(pouches.map(({ slug }) => slug).sort());
+    await expect(lit.filter({ has: page.locator("text") })).toHaveCount(pouches.length);
+    await pick.selectOption(chosen);
+    await expect(plot.locator(".hot")).toHaveAttribute("data-m", other ?? "");
+  });
+
 /** A maker whose backpacks are all in one fabric other than nylon, so its filter leaves one colour in the chart's key and
  *  hides nylon, the first. */
 function oneFabricMaker(): string {

@@ -126,39 +126,56 @@ test("forced colours keep the chart's marks and key visible on the contrast them
 }) => {
   await page.emulateMedia({ forcedColors: "active" });
   for (const theme of SITE_THEMES) {
-    await open(page, "/pouches", theme);
-    const canvas = await style(page.locator("body"), "background-color");
-    const canvasText = await systemColour(page, "CanvasText");
-    const svg = page.locator("#vplot svg.chart");
-    await page.locator("#vplot").scrollIntoViewIfNeeded();
-    for (const [unit, name] of [
-      ["metric", "g"],
-      ["imperial", "lb"],
-    ] as const) {
-      await page.locator(`[data-units-set="${unit}"]`).click();
-      await expect(svg.locator("text").first()).toHaveText(name);
-      await expect(svg).toHaveAttribute("aria-busy", "false");
-      const painted = await svg.evaluate((root) => {
-        const all = (selector: string, paint: "fill" | "stroke") =>
-          [...root.querySelectorAll(selector)].map((el) => {
-            const s = getComputedStyle(el);
-            return { colour: s[paint], alpha: Number(s.opacity) * Number(s[`${paint}Opacity`]) };
-          });
-        return { text: all("text", "fill"), rays: all(".ray", "stroke"), bars: all(".range-bar", "stroke") };
-      });
-      for (const [what, paints] of Object.entries(painted)) {
-        expect(paints.length, `${theme}, ${unit}: ${what} drawn`).toBeGreaterThan(0);
-        for (const { colour, alpha } of paints) {
-          expect(colour, `${theme}, ${unit}: ${what}`).toBe(canvasText);
-          const [r, g, b] = channels(colour);
-          expect(
-            contrast(over(`rgba(${r}, ${g}, ${b}, ${alpha})`, canvas), canvas),
-            `${theme}, ${unit}: ${what} as painted`,
-          ).toBeGreaterThanOrEqual(what === "text" ? 4.5 : 3);
+    for (const path of ["/pouches", "/backpacks"]) {
+      await open(page, path, theme);
+      const canvas = await style(page.locator("body"), "background-color");
+      const canvasText = await systemColour(page, "CanvasText");
+      const svg = page.locator("#vplot svg.chart");
+      await page.locator("#vplot").scrollIntoViewIfNeeded();
+      for (const [unit, name] of [
+        ["metric", "g"],
+        ["imperial", "lb"],
+      ] as const) {
+        await page.locator(`[data-units-set="${unit}"]`).click();
+        await expect(svg.locator("text").first()).toHaveText(name);
+        await expect(svg).toHaveAttribute("aria-busy", "false");
+        const painted = await svg.evaluate((root) => {
+          const all = (selector: string, paint: "fill" | "stroke") =>
+            [...root.querySelectorAll(selector)].map((el) => {
+              const s = getComputedStyle(el);
+              return {
+                colour: s[paint],
+                alpha: Number(s.opacity) * Number(s[`${paint}Opacity`]),
+                dash: s.strokeDasharray,
+              };
+            });
+          return {
+            text: all("text", "fill"),
+            grid: all(":scope > g:first-of-type > path:last-child", "stroke"),
+            rays: all(".ray", "stroke"),
+            bars: all(".range-bar", "stroke"),
+            leaders: all(".leader", "stroke"),
+          };
+        });
+        for (const [what, paints] of Object.entries(painted)) {
+          const where = `${theme}, ${path}, ${unit}: ${what}`;
+          // With room beside every mark, no pouch's name needs a leader.
+          if (what !== "leaders" || path === "/backpacks") expect(paints.length, `${where} drawn`).toBeGreaterThan(0);
+          for (const { colour, alpha, dash } of paints) {
+            expect(colour, where).toBe(canvasText);
+            const [r, g, b] = channels(colour);
+            expect
+              .soft(contrast(over(`rgba(${r}, ${g}, ${b}, ${alpha})`, canvas), canvas), `${where} as painted`)
+              .toBeGreaterThanOrEqual(what === "text" ? 4.5 : 3);
+            // At full strength, dashes tell the grid from the marks and bars.
+            if (what === "grid") expect.soft(dash, `${where} dash`).not.toBe("none");
+          }
         }
       }
+      await page.locator('[data-units-set="metric"]').click();
     }
-    await page.locator('[data-units-set="metric"]').click();
+    const canvas = await style(page.locator("body"), "background-color");
+    const canvasText = await systemColour(page, "CanvasText");
     // These lists load their chart, over lines the page draws, each with a stylesheet of its own.
     for (const path of ["/backpacks", "/pouches", LISTING]) {
       await open(page, path, theme);
