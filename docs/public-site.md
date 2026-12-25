@@ -690,7 +690,8 @@ contract shared with the v29 page templates:
     `initThemeControls` — reveals `[data-controls="prefs"]`, wires theme switching (`[data-theme-cycle]`,
     `[data-theme-set]`, `[data-theme-select]`), holds `:root.theme-switching` for two animation frames on theme change,
     follows the fabric notes' `.sheet-nav` strip, and keeps scroll boxes (`.table-scroll`, `.table-wrap`, `.chart-wrap`)
-    in the tab order only while they scroll (`ResizeObserver`).
+    in the tab order only while they scroll (`ResizeObserver`). `keepSourceNumber` notes in the history entry which
+    source number (`sup a`) a keyboard reader followed, and focuses it again on Back.
   - `controls-bag.ts` → `assets/bag-controls-<hash8>.js` (bag pages and `/bags`): runs `initBagControls` — theme
     switching, units switching (`[data-units-set]`, `[data-units-select]`, `pageshow` bfcache sync), build-switch
     announcements (`[data-bsw-status]`), scroll-box tab stops, and `<template>` activation for `/bags`'s directory

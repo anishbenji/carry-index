@@ -2464,6 +2464,20 @@
     "proof": "Expected: obscure focused nav link on Shift+Tab at 390 px (WCAG 2.4.11) -> fails phone-light."
   },
   {
+    "file": "source-numbers.spec.ts",
+    "title": "Back from the sources returns the keyboard to the number it followed, without moving the page",
+    "tag": "light",
+    "reason": "No own width, so both layouts are scrolled; dark changes colour only.",
+    "proof": "Run 25 Dec 2026: without keepSourceNumber in controls-dom.ts it failed desktop-light and phone-light."
+  },
+  {
+    "file": "source-numbers.spec.ts",
+    "title": "Back takes no focus after a click, a link to a section, a page load or another page",
+    "tag": "light",
+    "reason": "Focus after Back can differ with a phone's layout; dark changes colour only.",
+    "proof": "Run 25 Dec 2026: noting numbers followed by a click as well failed desktop-light and phone-light."
+  },
+  {
     "file": "table-marks.spec.ts",
     "title": "backpack comparison marks follow the volume filter and return when it is cleared",
     "tag": "once",
