@@ -284,9 +284,9 @@ test("nothing but the page, the font and the page's own images starts before the
       (own) => {
         const views = [...document.querySelectorAll("main .draw .v-fs img")];
         return [...document.querySelectorAll<HTMLImageElement>("main figure img")]
-          .filter(
-            (img) => own.includes(img.getAttribute("src") ?? "") && img.loading === "lazy" && img.checkVisibility(),
-          )
+          .filter((img) => own.includes(img.getAttribute("src") ?? ""))
+          .filter((img) => img.loading === "lazy")
+          .filter((img) => img.checkVisibility({ visibilityProperty: true, opacityProperty: true }))
           .filter((img) => views.every((view) => view.compareDocumentPosition(img) & Node.DOCUMENT_POSITION_FOLLOWING))
           .map((img) => img.src);
       },
@@ -356,8 +356,41 @@ test("nothing but the page, the font and the page's own images starts before the
       const allowed = [...(await allowedImages(images)), ...(await ownLazyDrawings(path))];
       expect(
         planted.filter((url) => !refused(url, allowed)),
-        `${path}: another bag's drawing, its photo and a script are refused`,
+        `${path}: another bag's drawing, a photo and a script are refused`,
       ).toEqual([]);
+    }
+    if (images === "sketches") {
+      const [src = ""] = drawingSources(sets[path.slice("/bags/".length)]);
+      const cases: { name: string; loading?: "eager"; css?: Record<string, string>; before?: string }[] = [
+        { name: "meets every condition" },
+        { name: "not lazy", loading: "eager" },
+        { name: "display none", css: { display: "none" } },
+        { name: "visibility hidden", css: { visibility: "hidden" } },
+        { name: "opacity 0", css: { opacity: "0" } },
+        { name: "before the front view", before: "main .draw .v-fs" },
+        { name: "before the side view", before: "main .draw .v-fs .vw:nth-child(2)" },
+      ];
+      const own = (await ownLazyDrawings(path)).length;
+      const accepted: string[] = [];
+      for (const { name, ...planted } of cases) {
+        await page.evaluate(
+          ({ src, loading = "lazy", css = {}, before }) => {
+            document.querySelector("#planted")?.remove();
+            const img = document.createElement("img");
+            Object.assign(img, { id: "planted", loading, width: 10, height: 10, alt: "" });
+            Object.assign(img.style, css);
+            img.setAttribute("src", src);
+            if (before) document.querySelector(before)?.before(img);
+            else document.querySelector("main > figure:last-child")?.append(img);
+            if (!img.isConnected) throw new Error(`nowhere to plant before ${before}`);
+          },
+          { src, ...planted },
+        );
+        if ((await ownLazyDrawings(path)).length > own) accepted.push(name);
+      }
+      expect(accepted, `${path}: the bag's own drawing, one condition broken at a time`).toEqual([
+        "meets every condition",
+      ]);
     }
   }
   const cdp = await page.context().newCDPSession(page);
