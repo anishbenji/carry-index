@@ -40,7 +40,7 @@ In its 2024 article, nylon maker Ascend put nylon 6,6 at about 40,000 rubs again
 - **CORDURA HP.** Sold as 1000D but actually a 915 × 1220 denier polyester, at 10.3 oz/yd² (about 349 g/m²) with a PU back [^13][^14]. Not all CORDURA is nylon.
 - **CORDURA re/cor™ RPET.** 300D filament from post-consumer bottles and packaging [^15].
 - **ALPAKA Axoflux 300D.** Recycled polyester, used in ALPAKA's small goods [^16].
-- **Thule waxed P600.** The shell of the Aion 28L is a 600-denier recycled polyester canvas with a wax finish *(reviewer)* [^37]. See [canvas](/fabrics/canvas#thule) for the other Aion bags.
+- **Thule waxed P600.** The shell of the Aion 28L is a 600D recycled polyester canvas with a wax finish *(reviewer)* [^37]. See [canvas](/fabrics/canvas#thule) for the other Aion bags.
 - **Polyester laminates.** X-Pac's RX line and ECOPAK put recycled polyester faces on laminates. See [X-Pac](/fabrics/x-pac#families) and [ECOPAK](/fabrics/ecopak).
 
 ## Recycled polyester {#recycled}

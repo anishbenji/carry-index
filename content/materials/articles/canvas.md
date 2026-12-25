@@ -1,6 +1,6 @@
 # Canvas and waxed canvas
 
-Cotton duck, wax finishes and the two P400 shells
+Cotton duck, wax finishes, two P400 shells and a polyester canvas
 
 A pale crease in waxed canvas can tell you where the bag folds. Wax darkens the cotton. As the cloth bends and rubs against itself, some of the wax comes off and the lighter colour underneath shows through. You can work fresh wax into those folds [^1].
 
