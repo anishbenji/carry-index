@@ -742,6 +742,7 @@ Every page carries `<PrefsControls />` in its header. The theme button appears e
 directory, bag pages and the listing also carry the units switch. The inline boot snippet (full on pages with
 measurements, footer elsewhere) loads the page's controls module after the first paint. The directory and backpack lists
 render `<FacetControls />` above the results. Opening Filter and sort builds the panel from the list data.
+Escape inside the panel closes it and returns to its button.
 Backpack filters match `data-t` tokens on cards and versions, including either maker of a collaboration and
 the kind of pack. Buttons use `aria-pressed`. Reset filters hides itself, so it moves focus to Filter and sort without
 scrolling. The sort includes price, grams per litre

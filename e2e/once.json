@@ -1813,6 +1813,13 @@
     "proof": "Run 15 Dec 2026 on the build without the home and bag partial-page rules: the wordmark, the introduction's link, a hero link, the drawings beside the photos and the pitch's source link move, failing phone-light. Hiding the drawings beside the photos until their caption arrives fails the check that the largest image paints at the pause."
   },
   {
+    "file": "panel-escape.spec.ts",
+    "title": "Escape inside the open Filter and sort panel closes it and returns to its button, and does nothing elsewhere",
+    "tag": "light",
+    "reason": "No own width, as the button can be off screen above a phone's panel; dark changes colour only.",
+    "proof": "Run 25 Dec 2026: without the panel's Escape handler it failed desktop-light and phone-light."
+  },
+  {
     "file": "photos.spec.ts",
     "title": "a ¾ too wide for its desktop row yields, so the back's labels stay inside the drawing area",
     "tag": "once",

@@ -608,6 +608,11 @@ export function initDirectory(doc: Document): void {
     openButton.setAttribute("aria-expanded", String(open));
   };
   openButton.addEventListener("click", () => setOpen(panel.hidden !== false));
+  panel.addEventListener("keydown", ({ key }) => {
+    if (key !== "Escape") return;
+    setOpen(false);
+    openButton.focus();
+  });
 
   const onScreen = (el: Element): boolean => {
     const { top, bottom } = el.getBoundingClientRect();
