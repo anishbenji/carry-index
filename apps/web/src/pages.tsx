@@ -619,7 +619,10 @@ function ComparisonTable(props: {
             {({ value, versions }, i) => (
               <>
                 {i() === 0 ? "" : " / "}
-                {value?.text ?? "–"}
+                <Show when={value?.words} fallback={value?.text ?? "–"}>
+                  <span aria-hidden="true">{value?.text}</span>
+                  <span class="sr-only">{value?.words}</span>
+                </Show>
                 <Show when={value?.per}>{(name) => <span class="sub"> per {name()}</span>}</Show>
                 <Unverified when={versions.some((v) => v.laptopInches !== null && v.laptopSource === null)} />
               </>

@@ -260,40 +260,55 @@ const noFacts: Card = {
   hiddenPocket: null,
   luggagePassThrough: null,
 };
-const place: Card = { ...noFacts, laptopAccess: { value: "own_compartment", source: page } };
+const pocket: Card = { ...noFacts, laptopAccess: { value: "own_compartment", source: page } };
 const fits = (inches: number, device: string, source = page): Card => ({
-  ...place,
+  ...pocket,
   laptopFits: { value: { inches, device }, source },
 });
 const unsized = (slug: string, card: Card) => version(slug, 800, 1.8, { laptopInches: null, laptopSource: null, card });
 
 it.each([
-  { name: "the maker's largest laptop", card: fits(17, "and larger laptops"), shown: "17″ and larger laptops" },
+  { name: "the maker's named laptop", card: fits(16, "Test Book Pro"), shown: "16″ Test Book Pro" },
+  {
+    name: "a short form of an open-ended size, read out in full",
+    card: fits(17, "and larger laptops"),
+    shown: "17″+",
+    read: "17″ and larger laptops",
+  },
   {
     name: "a reviewer's laptop, credited to the reviewer",
     card: fits(16, "Test Book Pro", reviewer),
     shown: "16″ Test Book Pro per Example Reviews",
   },
-  { name: "a place for a laptop with no size", card: place, shown: "No size published" },
+  { name: "a laptop pocket with no size", card: pocket, shown: "Yes", read: "Has a laptop pocket" },
+  {
+    name: "a laptop that goes in the main compartment, which may have no pocket, as not known",
+    card: { ...noFacts, laptopAccess: { value: "inside_main" as const, source: page } },
+    shown: "–",
+  },
   { name: "no fact about a laptop", card: noFacts, shown: "–" },
-])("shows $name in the laptop column", ({ card, shown }) => {
+])("shows $name in the laptop column", ({ card, shown, read = shown }) => {
   listing([{ ...base, builds: [unsized("a", card)] }], (doc) => {
-    expect(text(doc.querySelector("#table tbody tr")?.children[8])).toBe(shown);
+    const cell = doc.querySelector("#table tbody tr")?.children[8]?.cloneNode(true) as Element;
+    const heard = cell.cloneNode(true) as Element;
+    for (const el of cell.querySelectorAll(".sr-only")) el.remove();
+    for (const el of heard.querySelectorAll("[aria-hidden]")) el.remove();
+    expect([text(cell), text(heard)]).toEqual([shown, read]);
   });
 });
 
-it("lists a bag's laptop sizes first, then no published size, then an unknown one", () => {
+it("lists a bag's laptop sizes first, then a pocket with no size, then an unknown one", () => {
   const builds = [
     unsized("a", noFacts),
-    unsized("b", place),
+    unsized("b", pocket),
     unsized("c", fits(16, "Test Book Pro", reviewer)),
     unsized("d", fits(16, "Test Book Pro")),
-    unsized("e", place),
+    unsized("e", pocket),
     version("f", 900, 1.99, { laptopInches: 14 }),
   ];
   listing([{ ...base, builds }], (doc) => {
     expect(text(doc.querySelector("#table tbody tr")?.children[8])).toBe(
-      "14″ / 16″ Test Book Pro per Example Reviews / 16″ Test Book Pro / No size published / –",
+      "14″ / 16″ Test Book Pro per Example Reviews / 16″ Test Book Pro / YesHas a laptop pocket / –",
     );
   });
 });
@@ -302,7 +317,7 @@ it("sorts the Laptop column by size, with both kinds of missing size last in eit
   const bag = (slug: string, card: Card) => ({ ...single, slug, builds: [unsized(slug, card)] });
   const models = [
     bag("unknown", noFacts),
-    bag("unpublished", place),
+    bag("unsized", pocket),
     bag("larger", fits(17, "and larger laptops")),
     // Digits in a device or a reviewer's name are not a size.
     bag("smaller", fits(14, "Test Book 99", { ...reviewer, name: "Reviews 360" })),

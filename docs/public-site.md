@@ -223,9 +223,10 @@ fabric family notes) is in `src/pages.tsx`.
   column names its chart group. Its columns have set widths (`listing.css`), so a sort, a filter or a late row moves none;
   Fabric takes the width the others leave. The Laptop column reads the bag card's facts (`laptopFigure` in
   `src/card-facts.ts`): the size, else the laptop named as fitting ("16″ MacBook Pro"), with "per <source>" when
-  someone other than the maker says so. A version with a place for a laptop (`card.laptop_access`) and no size reads
-  "No size published". A dash means the data does not say; it never means there is no sleeve. Neither has a size, so both
-  sort last in either direction. The table fits its box from a 1280 px window up and scrolls sideways below that.
+  someone other than the maker says so. "17″+" is short for "17″ and larger laptops", and "Yes" for "Has a laptop pocket"
+  (`card.laptop_access` is `own_compartment` or `side_zip`, with no size on record); screen readers get the full words. A
+  dash means the data does not say; it never means there is no sleeve. `inside_main` alone gets the dash, as the place
+  can be a bare divider. "Yes" and the dash have no size, so both sort last in either direction. The table fits its box from a 1280 px window up and scrolls sideways below that.
   The bag page gives each version’s own weight, volume, fabric, rate and price.
   Weight comparisons with comparison-only versions stay on the cards, named by their fabric.
 - Typography of values, in both unit systems: a narrow no-break space (U+202F) between a number and its unit and between

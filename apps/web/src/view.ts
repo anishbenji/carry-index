@@ -69,7 +69,7 @@ function orderedFigures(versions: readonly PublicBuild[], read: (build: PublicBu
   return groupFigures(versions, read).sort((a, b) => a.value - b.value);
 }
 
-/** Sizes in order, then no published size, then not known. */
+/** Sizes in order, then a pocket with no size, then not known. */
 const laptopOrder = (figure: LaptopFigure | null) => (figure ? (figure.inches ?? 1000) : 1001);
 
 function ends(figures: readonly BagEndpoint<number>[]): BagRange {

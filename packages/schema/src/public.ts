@@ -480,11 +480,13 @@ export interface BagEndpoint<T> {
 }
 
 /**
- * One version's laptop entry in the comparison table. `inches` is null where a laptop has a place but no size is
- * published; `per` names the source when the laptop is one that someone other than the maker says fits.
+ * One version's laptop entry in the comparison table, `words` its full form for screen readers when `text` is short.
+ * `inches` is null for a laptop pocket with no size on record; `per` names the source when the laptop is one that
+ * someone other than the maker says fits.
  */
 export interface LaptopFigure {
   text: string;
+  words?: string;
   inches: number | null;
   per?: string;
 }
