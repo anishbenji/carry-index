@@ -686,24 +686,24 @@ contract shared with the v29 page templates:
   When there is no saved unit choice, the controls apply the time-zone default after first paint.
   `build/site.ts` gives it to pages with only footer units (`usesUnits` finds no `data-i` span, `.u-m` or `.u-i`
   text, or units control). This includes the fabric pages, glossary, Learn, About, Sources and 404. The footer
-  snippet loads `controls`. The bag directory and bag pages use the full snippet with `bag-controls`,
-  home uses its own full snippet with `home-controls`,
+  snippet loads `controls`. Bag pages use the full snippet with `bag-controls`,
+  home and the bag directory use it with `home-controls`,
   and the listing uses the full snippet with `listing-controls` via `hasListingSurface`. The CSP lists a hash
   for each of the four snippets.
 - **Controls scripts (four self-contained entries from `apps/web/src/scripts/controls-dom.ts`, zero shared chunks)**:
   - `controls.ts` → `assets/controls-<hash8>.js` (fabric notes, glossary, about, sources, 404): runs
     `initThemeControls` — reveals `[data-controls="prefs"]`, wires theme switching (`[data-theme-cycle]`,
-    `[data-theme-set]`, `[data-theme-select]`), holds `:root.theme-switching` for two animation frames on theme change,
+    `[data-theme-set]`), holds `:root.theme-switching` for two animation frames on theme change,
     follows the fabric notes' `.sheet-nav` strip, and keeps scroll boxes (`.table-scroll`, `.table-wrap`, `.chart-wrap`)
     in the tab order only while they scroll (`ResizeObserver`). `keepSourceNumber` notes in the history entry which
     source number (`sup a`) a keyboard reader followed, and focuses it again on Back.
-  - `controls-bag.ts` → `assets/bag-controls-<hash8>.js` (bag pages and `/bags`): runs `initBagControls` — theme
-    switching, units switching (`[data-units-set]`, `[data-units-select]`, `pageshow` bfcache sync), build-switch
-    announcements (`[data-bsw-status]`), scroll-box tab stops, and `<template>` activation for `/bags`'s directory
-    script. Carries no fabric-note nav, no return-to-bag state and no listing code.
-  - `controls-home.ts` → `assets/home-controls-<hash8>.js` (home): theme and units switching, with no gallery, photo
-    viewer or airline fit code.
-  - `controls-listing.ts` → `assets/listing-controls-<hash8>.js` (the listing): runs `initListingControls` — bag-page
+  - `controls-bag.ts` → `assets/bag-controls-<hash8>.js` (bag pages): runs `initBootedBagControls` — theme
+    switching, units switching (`[data-units-set]`, `pageshow` bfcache sync), build-switch
+    announcements (`[data-bsw-status]`) and scroll-box tab stops — then the gallery, photo viewer and airline fit.
+    Carries no fabric-note nav, no return-to-bag state and no listing code.
+  - `controls-home.ts` → `assets/home-controls-<hash8>.js` (home and `/bags`): runs `initBootedBagControls`
+    and activates the `<template>` holding `/bags`'s directory script, with no gallery, photo viewer or airline fit code.
+  - `controls-listing.ts` → `assets/listing-controls-<hash8>.js` (the listing): runs `initBootedListingControls` — bag-page
     controls plus return-to-your-bag scroll restoration (`keepPlace`) and the first-interaction loader that dynamically
     imports the listing island.
 - **Listing island (`apps/web/src/scripts/listing.ts` → `assets/listing-<hash8>.js`)** loads on first interaction

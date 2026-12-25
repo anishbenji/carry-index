@@ -1,16 +1,18 @@
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
   applyTheme,
   applyUnits,
-  followSheetNav,
-  initBagControls,
+  initBootedBagControls,
+  initBootedListingControls,
   initThemeControls,
-  syncPrefControls,
   syncScrollBoxes,
 } from "../src/scripts/controls-dom.ts";
 import type { StorageLike } from "../src/scripts/prefs.ts";
+import { THEME_KEY, UNITS_KEY } from "../src/scripts/prefs.ts";
 
 const emptyStorage = (): StorageLike => ({ getItem: () => null, setItem: () => {}, removeItem: () => {} });
+
+beforeEach(() => localStorage.clear());
 
 const makeDoc = (html: string): Document => new DOMParser().parseFromString(html, "text/html");
 
@@ -29,51 +31,37 @@ const PREFS = `<div data-controls="prefs" hidden>
   <button type="button" data-theme-cycle>Theme: <span data-theme-label>Auto</span></button>
   <button type="button" data-theme-set="system" aria-pressed="true">Auto</button>
   <button type="button" data-theme-set="dark" aria-pressed="false">Dark</button>
-  <select data-theme-select><option value="system" selected>Auto</option><option value="dark">Dark</option></select>
-  <select data-units-select><option value="metric" selected>Metric</option><option value="imperial">Imperial</option></select>
 </div>`;
 
 const LABELS = `<span id="w" data-unit="g" data-i="12.0 oz">340 g</span>
   <span id="h" data-unit="mm" data-i="18.9 in">48 cm</span>
   <p data-bsw-status>Light weighs 340 g.</p>`;
 
-function countValueWrites(select: HTMLSelectElement): () => number {
-  let writes = 0;
-  const proto = Object.getPrototypeOf(select) as object;
-  const desc =
-    Object.getOwnPropertyDescriptor(proto, "value") ??
-    Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, "value");
-  Object.defineProperty(select, "value", {
-    configurable: true,
-    get: () => desc?.get?.call(select),
-    set: (v: string) => {
-      writes++;
-      desc?.set?.call(select, v);
-    },
-  });
-  return () => writes;
-}
-
 describe("a default load rewrites nothing the page already shows", () => {
-  it("syncPrefControls leaves the built Auto and Metric controls untouched, and writes only what a change moves", () => {
+  it("a return to the page leaves the built Auto and Metric controls untouched, and writes only what a change moves", () => {
     const doc = makeDoc(`<!DOCTYPE html><html><body>${PREFS}</body></html>`);
-    const selects = [...doc.querySelectorAll<HTMLSelectElement>("select")].map(countValueWrites);
-    expect(mutations(doc, () => syncPrefControls(doc, "system", "metric"))).toEqual([]);
-    expect(selects.map((writes) => writes())).toEqual([0, 0]);
+    const view = Object.assign(new EventTarget(), {
+      matchMedia: () => new EventTarget(),
+      requestAnimationFrame: () => 0,
+    });
+    Object.defineProperty(doc, "defaultView", { value: view });
+    const comeBack = () => view.dispatchEvent(Object.assign(new Event("pageshow"), { persisted: true }));
+    initBootedListingControls(doc, "Europe/London");
+    expect(mutations(doc, comeBack)).toEqual([]);
 
-    const changed = mutations(doc, () => syncPrefControls(doc, "dark", "imperial"));
-    expect(changed.filter((r) => r.type === "attributes").map((r) => (r.target as Element).textContent)).toEqual([
+    localStorage.setItem(THEME_KEY, "dark");
+    localStorage.setItem(UNITS_KEY, "imperial");
+    const changed = mutations(doc, comeBack);
+    const controls = changed.filter((r) => r.target !== doc.documentElement);
+    expect(controls.filter((r) => r.type === "attributes").map((r) => (r.target as Element).textContent)).toEqual([
       "Auto",
       "Dark",
       "Metric",
       "Imperial",
     ]);
     expect(doc.querySelector("[data-theme-label]")?.textContent).toBe("Dark");
-    expect(selects.map((writes) => writes())).toEqual([1, 1]);
-    expect([...doc.querySelectorAll("select")].map((s) => s.value)).toEqual(["dark", "imperial"]);
 
-    expect(mutations(doc, () => syncPrefControls(doc, "dark", "imperial"))).toEqual([]);
-    expect(selects.map((writes) => writes())).toEqual([1, 1]);
+    expect(mutations(doc, comeBack)).toEqual([]);
   });
 
   it("applyTheme and applyUnits write nothing on a metric, Auto page, and still switch to imperial and back", () => {
@@ -108,11 +96,11 @@ describe("a default load rewrites nothing the page already shows", () => {
     expect(root.dataset.theme).toBeUndefined();
   });
 
-  it("a default load of initBagControls changes only the preference controls' hidden attribute", () => {
+  it("a default load of the bag controls changes only the preference controls' hidden attribute", () => {
     const doc = makeDoc(
       `<!DOCTYPE html><html><body>${PREFS}<main>${LABELS}<section class="table-wrap"><table></table></section></main></body></html>`,
     );
-    const records = mutations(doc, () => initBagControls(doc, { storage: emptyStorage(), timeZone: "Europe/London" }));
+    const records = mutations(doc, () => initBootedBagControls(doc));
     expect(records.map((r) => `${(r.target as Element).tagName}[${r.attributeName}]`)).toEqual(["DIV[hidden]"]);
   });
 });
@@ -366,7 +354,7 @@ describe("the notes' row once fonts settle", () => {
   it("are not measured again when the fonts had already loaded", async () => {
     const then = vi.fn();
     const { doc, measured } = rowWithFonts({ status: "loaded", ready: { then } });
-    followSheetNav(doc);
+    initThemeControls(doc);
     expect(measured()).toBe(1);
     await Promise.resolve();
     await nextFrame(doc);
@@ -380,7 +368,7 @@ describe("the notes' row once fonts settle", () => {
       settle = resolve;
     });
     const { doc, measured } = rowWithFonts({ status: "loading", ready });
-    followSheetNav(doc);
+    initThemeControls(doc);
     expect(measured()).toBe(1);
     settle();
     await ready;

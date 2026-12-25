@@ -265,12 +265,9 @@ async function showChart(page: Page): Promise<void> {
 
 const settle = async (page: Page) => {
   await showChart(page);
-  // `finished` rejects when a redraw cancels the animation, so wait again for whatever replaced it.
-  await page.evaluate(async () => {
-    const moving = () => document.getAnimations().filter((animation) => animation.playState === "running");
-    for (let now = moving(); now.length > 0; now = moving())
-      await Promise.allSettled(now.map((animation) => animation.finished));
-  });
+  // Checked on every frame, not through `finished`: Chromium settles that promise only when it draws a frame, and a
+  // page at rest may never draw one.
+  await page.waitForFunction(() => document.getAnimations().every((animation) => animation.playState !== "running"));
 };
 
 const unitTextVisibility = (page: Page) =>

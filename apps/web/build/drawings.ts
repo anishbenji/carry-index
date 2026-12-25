@@ -986,7 +986,7 @@ export function loadDrawings(
     const absent = absentViews(bodyCentres[code]);
     const noSide = absent.includes("side");
     for (const view of absent)
-      if (listed.some((d) => d.view === view) || bodyBoxes[code]?.[view])
+      if (listed.some((d) => d.view === catalogueView[view]) || bodyBoxes[code]?.[view])
         throw new Error(`${code}: ${view} view conflicts with ${view}: null in BODY_CENTRES`);
     // The export drops missing files. Distinguish that from an unapproved view without reading its contents.
     const required = noSide ? [...VIEWS, ...EXTRA_VIEWS].filter((view) => !absent.includes(view)) : VIEWS;
@@ -1081,6 +1081,7 @@ export function loadDrawings(
           ...extra,
         };
       else if (perspective) sets[slug] = { front, ...(back && { back }), iso: perspective, ...extra };
+      else sets[slug] = { front, ...extra };
     }
   }
   return { sets, files, sources: [...sources], pictures };
