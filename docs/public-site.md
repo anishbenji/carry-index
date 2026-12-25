@@ -13,12 +13,14 @@ step, no Solid start mode, the stylesheet inlined (ADR-0018), one CSP hash set f
 | `/bags` | `bags.html` | Every bag by type then maker, each with its volume, weight and versions (`src/BagsPage.tsx`, ADR-0056). Past 30,000 B its rows drop the weight. While it lists the same versions as `/backpacks/uhmwpe`, its canonical link names that page and the sitemap leaves it out |
 | `/backpacks` | `backpacks.html` | All backpack models and versions, with ranges, filters, cards, a weight and volume chart, fabric families, a comparison table and links to their makers |
 | `/backpacks/<fabric>` | `backpacks/<fabric>.html` | A fabric page (ADR-0056), one for each row of `FABRIC_PAGES` (`packages/deploy/src/fabric-pages.ts`): `uhmwpe`, `nylon`, `x-pac`, `canvas` and `ecopak`. `/backpacks` with only the bags and versions its `?fabric=<fabric>` link shows (`filterModels` in `src/directory.ts`), and a paragraph about the fabric (`FABRIC_TEXTS` in `src/listing-view.ts`; UHMWPE has an introduction and three grade cards). The main address in search of every listing that shows the same bags and versions (`mainListings`): the others name it as canonical and stay out of the sitemap |
+| `/slings`, `/pouches`, `/totes`, `/duffels` | `slings.html`, `pouches.html`, `totes.html`, `duffels.html` | The lists of `TYPE_GROUPS` (`src/routes.ts`), each built while its first type has a live bag: ranges, filters, cards, a chart, fabric families and a comparison table. `everyPage` puts a list's number on the home page and its link in every footer; `/totes` and `/duffels` are reached from their headings on `/bags`. The Crossbodies heading there leads to `/slings#type=crossbody`, as `/crossbodies` does |
 | Other types' short addresses | `_redirects`: `302` to `/bags#<type>` | Made by the build for each type with a bag (`src/directory.ts`); a type in `data/published-addresses.json` with no bag left goes to `/bags`, and a page of the same name replaces the rule |
 | `/bags/<slug>` | `bags/<slug>.html` | One bag: maker, name, a summary line (builds, weight, volume; no count where the one build listed is compared with others), its spec sheet, for a model with more than one build a Versions table with each version’s short name, weight, volume, fabric style, g/L (L/lb in imperial), and price, "Reviews and sources", and a "Suggest a correction" link, an email to the public contact alias with the bag named in the subject (ADR-0033, amended). A version’s row adds a “Sold as” line, on the first row with that name, when the maker’s product name differs from both the bag’s name and the short name. The spec sheet is the full card (`CardContents` in `src/Card.tsx`, shared by `Card` and `BagCard`): price and maker link, drawings with both switches, each build’s specs with their sources, "At a glance", and every For, Against, Notes and "Maker says" point with its source links (under `#reviews`). It differs from the listing’s card in six ways: the pitch includes its source attribution and archived copy; its heading has no maker and no link to the page itself; its drawings’ bodies are 160 px high, not to the listing’s scale; a build that lists no fabric style names its fabric class; where builds differ in grams per litre, the range across them follows each build’s own figure; and its For, Against, Notes and "Maker says" lists show every point with its source links instead of capping For and Against at three and linking here. A one-build page has no table (F-6, 2 Dec 2026): the card’s heading gives the model name and class, the hero gives the maker’s product name in a “Sold as” line only when it differs from the bag’s name, and Weight says when it is converted (units rule 2). "Reviews and sources" lists the catalogue references that the bag’s own points cite (`bagReferences`), in the reference groups, with titles and archived copies; a maker page the card already links is left out, and so is the section when it is empty |
 | `/drawings/<code>/sketch/<code>-sketch-{front,side,back,iso}.svg` | same path | The committed line drawings the cards show (front, side, back and ¾), cleaned and compacted by the build |
 | `/drawings/<code>/sketch/<code>-sketch-{open,open-2,open-3,packed}.svg` | same path | Unscaled drawings on bag pages only. Use one packed view or up to three consecutive open files in the [record format](../README-data.md). |
 | `/fabrics` | `fabrics.html` | The fabric notes hub, "How to read a fabric" (`content/materials/articles/index.md`); its sources are listed on `/sources` |
-| `/fabrics/<id>` | `fabrics/<id>.html` | One fabric (`nylon`, `polyester`, `x-pac`, `ecopak`, `uhmwpe`, `ultra`, `graflyte`, `dcf`) from `content/materials/articles/<id>.md`, with its sources |
+| `/fabrics/<id>` | `fabrics/<id>.html` | One fabric (`nylon`, `polyester`, `x-pac`, `ecopak`, `uhmwpe`, `ultra`, `graflyte`, `dcf`, `canvas`) from `content/materials/articles/<id>.md`, with its sources |
+| `/fabrics/nylon-makers` | `fabrics/nylon-makers.html` | "Nylon by maker": each maker's nylons, their sources and links to the bags (`articles/nylon-makers.md`). It belongs to the nylon note, which links to each maker's section |
 | `/fabrics/figures/<name>.svg` | same path | The fabric notes' diagrams, from `content/materials/figures/`, cleaned by the build; only the ones an article places ship |
 | `/fabrics/compare` | `fabrics/compare.html` | Every fabric class side by side (`articles/compare.md`) |
 | `/glossary` | `glossary.html` | The glossary (`articles/glossary.md`), one anchored entry per term |
@@ -221,7 +223,12 @@ fabric family notes) is in `src/pages.tsx`.
   the figures they describe, with a glyph, colour and screen-reader words. The Model cell carries the version count
   for a bag with several versions. The Maker column names the maker (with "×" and the collaborator when there is one), and the Class
   column names its chart group. Its columns have set widths (`listing.css`), so a sort, a filter or a late row moves none;
-  Fabric takes the width the others leave. It fits its box from a 1280 px window up and scrolls sideways below that.
+  Fabric takes the width the others leave. The Laptop column reads the bag card's facts (`laptopFigure` in
+  `src/card-facts.ts`): the size, else the laptop named as fitting ("16″ MacBook Pro"), with "per <source>" when
+  someone other than the maker says so. "17″+" is short for "17″ and larger laptops", and "Yes" for "Has a laptop pocket"
+  (`card.laptop_access` is recorded, with no size); screen readers get the full words. A dash means the data does not
+  say; it never means there is no sleeve. "Yes" and the dash have no size, so both sort last in either direction. The
+  table fits its box from a 1280 px window up and scrolls sideways below that.
   The bag page gives each version’s own weight, volume, fabric, rate and price.
   Weight comparisons with comparison-only versions stay on the cards, named by their fabric.
 - Typography of values, in both unit systems: a narrow no-break space (U+202F) between a number and its unit and between
@@ -274,7 +281,7 @@ fabric family notes) is in `src/pages.tsx`.
   drawn by its published height (times a view's body correction, see Drawings), with height, width and depth lines
   from the card's builds. When only some of a card's builds have a size, each of those has its own lines, marked
   with its pane, so a chosen build with no size shows none.
-- On `/backpacks`, the fabric pages and `/slings`, `build/weight-chart.ts` draws two still SVGs in grams and litres. A
+- On `/backpacks`, the fabric pages, `/slings`, `/totes` and `/duffels`, `build/weight-chart.ts` draws two still SVGs in grams and litres. A
   phone gets the narrow picture, and a list of 12 bags or fewer a chart half as tall. As the chart approaches the screen the directory loads the chart script,
   which requests the data with an integrity check. A failed download gets one retry. The picture
   stays until the interactive drawing is ready. In dark themes the page's `--sf` filter recolours it and its
@@ -294,7 +301,7 @@ fabric family notes) is in `src/pages.tsx`.
   `/backpacks` draws the guides needed to bracket the bags. Metric guides run from 15 to 50 g/L in steps of 5,
   then 60, 70, 80 and 95, with 110 for bags above 95 g/L. Imperial guides are 4, 5, 6, 7, 8, 9, 10, 12, 14, 17,
   21 and 28 L/lb, spaced by slope.
-  `/slings` sets `scale` in `TYPE_GROUPS`, which picks its entry in `SCALES` in `build/weight-scale.ts`: gridlines every 100 g or 0.25 lb and the
+  `/slings`, `/totes` and `/duffels` set `scale` in `TYPE_GROUPS`, which picks an entry in `SCALES` in `build/weight-scale.ts`: gridlines every 100 g or 0.25 lb and the
   `COMPACT_LINES` guides, from the one at or just past the densest bag to the one just past the lightest.
   The page reserves space for the controls before the script arrives. Print scales the whole drawing to fit.
   Equal volumes can shift by up to 0.4 L, short of halfway to the next volume. A name can sit beside
@@ -309,10 +316,11 @@ fabric family notes) is in `src/pages.tsx`.
   the still picture does. Zoom with a pinch, two taps or clicks on empty space, the buttons, + and −, or the wheel with
   Ctrl or Cmd. Pan with two fingers, a mouse drag, the arrow buttons shown while zoomed, or the arrow keys. Reset or 0
   shows the whole chart. A plain wheel and a single finger always scroll the page, zoomed or not
-  (`touch-action: pan-x pan-y`). A pinch counts only fingers that came down on the chart. The marks stay connected to their touch targets while
-  the plot stretches and moves inside its frame. A second SVG redraws the axes in the margins and the grid over the
-  moving plot. When a finger lifts or the browser cancels the gesture, the chart redraws at the final view and
-  clears the temporary axes. The buttons are in the page from the start, hidden until the
+  (`touch-action: pan-x pan-y`). A pinch counts only fingers that came down on the chart. The marks stay connected
+  to their touch targets while the plot stretches and moves inside its frame: removing the element a touch started
+  on would stop the chart receiving that touch's moves. A second SVG redraws the axes in the margins and the grid
+  over the moving plot. When a finger lifts or the browser cancels the gesture, the chart redraws at the final view
+  and clears the temporary axes. The buttons are in the page from the start, hidden until the
   script wires them, so their line or lines are held open at any width and text size. They stay at the top of the screen
   for as long as the chart is there, and a dimmed one does nothing.
   The chart itself is not a tab stop, as the buttons do all its keys do. "Zoom to these" fits the compared bags, or what
@@ -383,6 +391,13 @@ fabric family notes) is in `src/pages.tsx`.
   sheet, where the figure has its own source link, and in the Versions table. Where one line gives a bag's volume for
   all its versions (the comparison table's row, which shows "to 65 L" and is read out in full, the bag page's summary line), it says so only when every version on sale
   has the same volume and the same larger size (`bagExpandsTo` in `src/view.ts`).
+- A bag has one drawing set, unless rows of `drawings` name a `version` (a set true of that one only) or are `expanded`
+  (the bag at the size it expands to). `DRAWINGS` lists such a set as `<slug>#<version>` or `<slug>#expanded`
+  (`src/drawing-sets.ts`), and the build stops when one of a bag's several sets loses a drawing. The bag page draws each
+  set, named in its caption: the version switch and the full-size viewer show the chosen version's, both sizes of an
+  expanding bag always show, at one scale (`panelLayouts`), and the airline check asks which size. A card and the
+  sharing image draw the set of the version the bag opens on, at its smaller size. A card keeps that drawing, its
+  caption and the sizes of a version it is true of when a version with a set of its own is chosen.
 - Every page, the fabric notes, glossary, about and sources pages included, has the one v29 header: the wordmark, a
   divider and the site nav (Bags, Learn, Journal, About; Sources is in the footer), then the controls: the units switch (a two-part
   segmented control, on the home page, `/bags`, `/backpacks`, the listing and bag pages only) and one theme button that cycles Auto, Light and Dark
@@ -521,7 +536,11 @@ comes from the bag's own height. `tiltedLines` in `src/drawing-scale.ts` places 
 height line square to it past its lower end, both at the drawing's scale. A list and a bag page fit the lines' room with
 the view (`viewWidth`). `e2e/true-length-lines.spec.ts` checks both kinds of line. On the bag page
 the bodies are 160 px high, and the second of a pair moves to a row of its own where the two do
-not fit side by side. `e2e/drawings-scale.spec.ts` checks the rendered result: each card and bag page draws exactly the boxed
+not fit side by side. A bag too wide for that is drawn smaller, until its views fit their rows and the right end of its
+front and back width lines is at least 4 px inside the narrowest panel, about 3 px on a phone that shrinks the panel
+beside photos (`bagLayout`). That rule does not count a line's left end or a side view's depth line.
+`e2e/photos.spec.ts` covers those: it fails when a live bag's page leaves under 3 px beside either end of any width or
+depth line. `e2e/drawings-scale.spec.ts` checks the rendered result: each card and bag page draws exactly the boxed
 views the build gives that model (from the catalogue export, read by the build's own loader), every boxed view's body
 base on the side view's base line within half a pixel, and each scaled view's body within 1.5 % of the side view's
 height.
@@ -543,6 +562,16 @@ a heading of its own; the caption names the table's scroll region. Every page ma
 A table header cell that ends ` {quoted}` marks its column as another publisher's words as written (the ULTRA note's
 "Style (as Challenge writes it)" column): the mark is dropped from the header and the column's body cells (its row
 headers included) carry `data-quoted`, which both `copy-check`'s AI idiom group and its claim-tag check skip.
+
+A sheet with a `parent` in `SHEETS` belongs to that note. It is not in the fabric notes nav or on `/learn`, its nav marks
+the note it belongs to, its one pager link leads back there, and it needs no series credit, which the note carries.
+
+A bag page links a nylon the maker calls its own to the maker's section of `/fabrics/nylon-makers` (`MAKER_NYLONS` in
+`src/listing-view.ts`), and every other nylon to `/fabrics/nylon`.
+
+A source on `/fabrics/nylon` keeps the `#src-` id it had when that page listed 82 sources, whatever its number now
+(`keepNylonSourceIds`). The 28 that moved to `/fabrics/nylon-makers` leave their ids unused, so an old link to one opens
+the top of the article. A source added since gets an id above 82, so no old link opens a different source.
 The build stops on any other construct; on a link that breaks the public URL rule; on a reference past the last
 source; and on a same-site link with a query or to a page or anchor the site does not build, in an article's prose,
 its sources or its credit. Each link is resolved against the URL of the page it shows on first, as the browser
@@ -661,12 +690,12 @@ contract shared with the v29 page templates:
   image or font), the snippet waits for the next frame and then, after that frame has painted, loads it with
   `import()`, once, so the module is not requested before the first paint (on Slow 4G, after the largest paint; on a
   hidden page, which runs no frames, it is loaded at once; ADR-0051: the listing makes 2 requests before LCP, the page
-  and the font; the measured Evergoods bag page is text-led too, with the page and font counted). It uses `import()`,
+  and the font; the measured EVERGOODS bag page is text-led too, with the page and font counted). It uses `import()`,
   not an appended
   `<script type="module">` as ADR-0051 describes, because a script element's `src` is a Trusted Types sink the policy
   refuses (see the policy under "Stylesheets" below); the timing is the same
   ([amendment to ADR-0051](adr/amendments/0051-controls-import.md), proposed, pending the owner). The
-  listing's snippet, the longest, is 907 bytes with its script's path (`Buffer.byteLength`, 11 Dec 2026); its last units pass
+  home snippet, which `/bags` shares and the longest, is 991 bytes with its script's path (`Buffer.byteLength`, 25 Dec 2026); its last units pass
   shares the controls loader's ready-state handler, and is the last: it disarms the pass, so the change to "complete"
   (or a frame still queued) never swaps a label again and cannot undo a switch to metric made by the controls in the
   meantime. The build stops if any snippet it ships, with its controls path, is not under 1000 bytes
@@ -676,23 +705,24 @@ contract shared with the v29 page templates:
   When there is no saved unit choice, the controls apply the time-zone default after first paint.
   `build/site.ts` gives it to pages with only footer units (`usesUnits` finds no `data-i` span, `.u-m` or `.u-i`
   text, or units control). This includes the fabric pages, glossary, Learn, About, Sources and 404. The footer
-  snippet loads `controls`. The bag directory and bag pages use the full snippet with `bag-controls`,
-  home uses its own full snippet with `home-controls`,
+  snippet loads `controls`. Bag pages use the full snippet with `bag-controls`,
+  home and the bag directory use it with `home-controls`,
   and the listing uses the full snippet with `listing-controls` via `hasListingSurface`. The CSP lists a hash
   for each of the four snippets.
 - **Controls scripts (four self-contained entries from `apps/web/src/scripts/controls-dom.ts`, zero shared chunks)**:
   - `controls.ts` → `assets/controls-<hash8>.js` (fabric notes, glossary, about, sources, 404): runs
     `initThemeControls` — reveals `[data-controls="prefs"]`, wires theme switching (`[data-theme-cycle]`,
-    `[data-theme-set]`, `[data-theme-select]`), holds `:root.theme-switching` for two animation frames on theme change,
+    `[data-theme-set]`), holds `:root.theme-switching` for two animation frames on theme change,
     follows the fabric notes' `.sheet-nav` strip, and keeps scroll boxes (`.table-scroll`, `.table-wrap`, `.chart-wrap`)
-    in the tab order only while they scroll (`ResizeObserver`).
-  - `controls-bag.ts` → `assets/bag-controls-<hash8>.js` (bag pages and `/bags`): runs `initBagControls` — theme
-    switching, units switching (`[data-units-set]`, `[data-units-select]`, `pageshow` bfcache sync), build-switch
-    announcements (`[data-bsw-status]`), scroll-box tab stops, and `<template>` activation for `/bags`'s directory
-    script. Carries no fabric-note nav, no return-to-bag state and no listing code.
-  - `controls-home.ts` → `assets/home-controls-<hash8>.js` (home): theme and units switching, with no gallery, photo
-    viewer or airline fit code.
-  - `controls-listing.ts` → `assets/listing-controls-<hash8>.js` (the listing): runs `initListingControls` — bag-page
+    in the tab order only while they scroll (`ResizeObserver`). `keepSourceNumber` notes in the history entry which
+    source number (`sup a`) a keyboard reader followed, and focuses it again on Back.
+  - `controls-bag.ts` → `assets/bag-controls-<hash8>.js` (bag pages): runs `initBootedBagControls` — theme
+    switching, units switching (`[data-units-set]`, `pageshow` bfcache sync), build-switch
+    announcements (`[data-bsw-status]`) and scroll-box tab stops — then the gallery, photo viewer and airline fit.
+    Carries no fabric-note nav, no return-to-bag state and no listing code.
+  - `controls-home.ts` → `assets/home-controls-<hash8>.js` (home and `/bags`): runs `initBootedBagControls`
+    and activates the `<template>` holding `/bags`'s directory script, with no gallery, photo viewer or airline fit code.
+  - `controls-listing.ts` → `assets/listing-controls-<hash8>.js` (the listing): runs `initBootedListingControls` — bag-page
     controls plus return-to-your-bag scroll restoration (`keepPlace`) and the first-interaction loader that dynamically
     imports the listing island.
 - **Listing island (`apps/web/src/scripts/listing.ts` → `assets/listing-<hash8>.js`)** loads on first interaction
@@ -718,6 +748,10 @@ contract shared with the v29 page templates:
   `?style=…&carry=…&fabric=…&volume=20-24&sort=weight-asc`, a comma between a key's values. `volume` is whole litres,
   both ends included and fractions kept with the litre they start in (`20-24` is 20 up to but not 25; `50-` has no upper
   end). `src/scripts/listing-rules.ts` holds the parsing, matching and sorting. Short lists offer Apply shared filters and sort.
+  `/bags` applies the address as it opens ([amendment to ADR-0056](adr/amendments/0056-bags-filter-on-open.md)): the boot
+  snippet marks an address with a filter or a sort (`data-q`), `listing.css` keeps everything below the title out of
+  sight, and `filtered-open.ts` in the home controls script presses the button once it works and removes the mark. After
+  five seconds without that the whole list shows, and scripts that come later leave the button to the reader.
   Numbered backpack lists apply shared choices on arrival. The Volume group has From and To number fields in litres in
   both unit systems: whole numbers from 0 to 999, blank From meaning 0 and blank To open-ended. Change or Enter
   applies the range; invalid bounds leave the last applied list and address intact, with a message described by both
@@ -736,8 +770,10 @@ Every page carries `<PrefsControls />` in its header. The theme button appears e
 directory, bag pages and the listing also carry the units switch. The inline boot snippet (full on pages with
 measurements, footer elsewhere) loads the page's controls module after the first paint. The directory and backpack lists
 render `<FacetControls />` above the results. Opening Filter and sort builds the panel from the list data.
+Escape inside the panel closes it and returns to its button.
 Backpack filters match `data-t` tokens on cards and versions, including either maker of a collaboration and
-the kind of pack. Buttons use `aria-pressed`. The sort includes price, grams per litre
+the kind of pack. Buttons use `aria-pressed`. Reset filters hides itself, so it moves focus to Filter and sort without
+scrolling. The sort includes price, grams per litre
 and fabric when fabric labels differ. Lists in one currency sort by exact price. Mixed lists sort by exact USD
 prices and the displayed dollar estimates for other currencies, even after filtering. A list's price range, the
 comparison table's Price column and its marks use dollars throughout, with the rounded estimate for a price in another
@@ -760,7 +796,12 @@ builds table and its bold row headers scoped to `.builds-sec tbody th`, the back
 The gallery and full-screen viewer rules are absent from every other page.
 `src/listing.css` imports `styles.css` and `card.css` and adds the listing's own rules (its tokens, hero facts, page scope, fabric band,
 chart, the list of cards, listing controls, comparison table and its bold row headers scoped to
-`.table-scroll tbody th`, about section, title block) and is inlined into the listing, with the build switch rules after it. The bag
+`.table-scroll tbody th`, about section, title block) and is inlined into the listing, with the build switch rules after it.
+The directory (`/bags`) draws no card, chart or table: its sheet (`bags.css`) is `src/listing.css` without the blocks
+marked `--card` (all of `card.css`, marked where it is imported), `--catalogue`, `--comparison` and `--old-chart`, or the
+rules added for each list's cards. It keeps the blocks marked `--facets` (the jump links, filters and count, which the
+lists take too) and `--dir` (its own). The section titles and mark colours all of them share are in `src/titles.css`. The build
+fails if `/bags` matches a rule left out. The bag
 sheet carries only what bag pages use (site audit P-8, 30 Nov 2026: a bag page had the whole listing sheet, 199 of its
 283 rules matching nothing there). Because listing rules follow the shared card rules, a rule both use lives in `card.css`,
 and a listing rule that must override a bag rule of the same specificity stays below it. The fabric notes are close to
@@ -828,7 +869,7 @@ misplaced in the notes block fails the listing's build. Fabric pages of up to 20
 (`fabric-list.css`), and longer ones share `/backpacks`' numbered sheet (`large-list.css`). A combined list such as
 `/slings` takes a sheet of its own. Other pages are checked against those sheets too. The CSS budget applies to each
 sheet; the listing sheet holds every rule but those only such a list's own sheet needs. (ADR-0018 amendment, "Changed 2026-11-28".) The build also writes each
-sheet as pages get it to `dist/client.sheets/` (`listing.css`, `bag.css` with the longest drawing and photo rules a bag page has, `notes.css`, `home.css`, `fabric-list.css`, `large-list.css`, a combined list's own sheet such as `slings.css`, and `shared.css`, the hub,
+sheet as pages get it to `dist/client.sheets/` (`listing.css`, `bags.css`, `bag.css` with the longest drawing and photo rules a bag page has, `notes.css`, `home.css`, `fabric-list.css`, `large-list.css`, a combined list's own sheet such as `slings.css`, and `shared.css`, the hub,
 about, sources and 404 pages' sheet), beside the site and never served, where `bun run size` measures each against the
 10 kB whole-site CSS budget, gzip and Brotli, and again at Cloudflare's edge levels.
 
@@ -892,16 +933,20 @@ At the top of the page nothing is laid out early. Nor is it after a drag of the 
 drawn: those keep no place, so the return is the browser's own. Until the controls load, a return after a unit switch or
 a resize can show another part of the list.
 
-The fabric notes, the hub and the glossary do the same with their sections (#85, 4 Dec 2026): each level-2 heading
-and the blocks up to the next one sit in a `<section class="part">` (`MarkdownView.tsx`) that takes
-`content-visibility: auto`, sized meanwhile by the median section's height across the fabric notes (940 px under
-700 px wide, 640 px from there up), and so does the source list at the end of a note. Before, the first paint of the
-ULTRA note waited on two layouts of all 1,084 of its boxes, once as parsed and again when Archivo arrived. A part
-gives up its last block's bottom margin, which no longer collapses through it, and takes a 6 px gutter its negative
-margins take back, so every box sits where it did (checked on every note at 320, 412, 768 and 1350 px in both themes);
-the gutter keeps focus rings inside the paint containment, and `overflow: hidden` gives axe the same clip. Paint
-containment can place a line of text one device pixel higher or lower than before where the section's top falls
-between pixels.
+The fabric notes, the hub, the glossary and the source lists are laid out whole from the start. From 4 to 25 Dec 2026
+their sections (`<section class="part">`, `MarkdownView.tsx`) and source lists took `content-visibility: auto` too
+(#85, #52), with one guessed height for all. Sections differ in height by thousands of pixels, so a contents or
+source-number link landed up to 2,939 px from its target. Turning the setting off only while the page has a `:target`,
+as the listing does, lands every link but loses the reader's place on Back (up to 1,609 px), as the skipped sections
+take their guessed heights again. Laying everything out costs first paint time, within budget. Medians with the range,
+390 px, headless Chromium 159 on a cloud machine, 25 Dec 2026:
+
+| `/fabrics/ultra` | Before | Now | Limit |
+|---|---:|---:|---:|
+| Layout before first paint, 4x CPU, ms | 29 (25–50) | 57 (49–69) | |
+| First paint, 4x CPU, ms | 75 (70–120) | 141 (126–164) | |
+| LCP minus TTFB, unthrottled, ms | 35 (31–42) | 47 (43–51) | 100 |
+| `bun run speed-check` load score, ms | 34 | 44 to 64 | 85 |
 
 Each page policy (the hashes of the boot snippets and stylesheets its pages are given, the hashed same-origin scripts by `'self'`,
 same-origin fonts for the one font file, and Trusted Types with no policy). The unused-hash rule covers the scripts
@@ -1156,8 +1201,8 @@ The chart is on the first page only. Later pages keep the `#map` section and its
 a document without the chart. `src/scripts/numbered.ts` then answers a plain click on the link with a reload and marks the
 history entry; the new page clears the mark, moves the focus to the chart's heading and scrolls to it.
 
-**Combined lists with more than 20 bags** ([ADR-0060 amendment](adr/amendments/0060-numbered-pages.md)). `/slings` and
-`/pouches` stay on one page up to 20 bags. From the 21st they use the numbered pages above: 20 full cards a page at
+**Combined lists with more than 20 bags** ([ADR-0060 amendment](adr/amendments/0060-numbered-pages.md)). `/slings`,
+`/pouches`, `/totes` and `/duffels` stay on one page up to 20 bags. From the 21st they use the numbered pages above: 20 full cards a page at
 `/slings/page/N`, the chart on the first page, and the whole table at `/slings/compare`. The Type filter, the other filters and the sort work over every page, and the old `#type=` and `#bag-` addresses
 open the page they name. `BACKPACK_FALLBACK_FILE` in `packages/deploy/src/fabric-pages.ts` names each list for the deploy
 gate and the routes, so a new group needs an entry there. These lists load `large-combined.ts`, the numbered script with Type kept
@@ -1191,7 +1236,7 @@ empty today; a slug can join a named band in its type or use an explicit pixels-
 The full catalogue supplies one factor per type and band to both listings. That factor fits the widest pair of its
 largest drawing at the reference column width; front, side and back keep their body corrections and rulers. At each
 layout width every drawing in the band receives the same zoom. In the phone strip, which can scroll, a shared zoom floor keeps every image at least 122 px
-high, 90 px for a sling or 60 px for a pouch (`drawingMinHeight`): today's smallest backpack side view was 163 px at the old listing scale, 122.25 px at 320 px, rounded down.
+high, 90 px for a sling, 75 px for a duffel or 60 px for a pouch (`drawingMinHeight`): today's smallest backpack side view was 163 px at the old listing scale, 122.25 px at 320 px, rounded down.
 From 900 px the drawings always fit their column, even at a very small text size. If a
 single factor cannot satisfy both the column width and that floor, the build stops so the owner can assign a band or
 override. No per-image clamp breaks the shared scale. Engines without CSS typed arithmetic retain the reference

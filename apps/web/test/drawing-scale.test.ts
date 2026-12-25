@@ -1,6 +1,7 @@
 import type { PublicModel } from "@cj/schema";
 import { describe, expect, it } from "vitest";
 import { listingGeometryCss } from "../build/drawings.ts";
+import { TYPE_SECTIONS } from "../src/directory.ts";
 import {
   BACK_ROW_CLEARANCE,
   bagLayout,
@@ -95,11 +96,15 @@ it("uses the measured 122px minimum without breaking the shared factor", () => {
   expect(minimumNominal * scale.minimumZoom).toBeGreaterThanOrEqual(122);
 });
 
-it("gives slings a 90px minimum, pouches 60px and every other category the backpacks' 122px", () => {
-  expect(drawingMinHeight("sling")).toBe(90);
-  expect(drawingMinHeight("pouch")).toBe(60);
-  for (const category of ["backpack", "crossbody", "duffel", "tote"] as const)
-    expect(drawingMinHeight(category), category).toBe(122);
+it("gives slings a 90px minimum, duffels 75px, pouches and wash bags 60px and every other type the backpacks' 122px", () => {
+  const own: Readonly<Partial<Record<PublicModel["category"], number>>> = {
+    sling: 90,
+    duffel: 75,
+    pouch: 60,
+    "dopp-kit": 60,
+  };
+  for (const category of Object.keys(TYPE_SECTIONS) as PublicModel["category"][])
+    expect(drawingMinHeight(category), category).toBe(own[category] ?? 122);
 });
 
 it("fits a 60 mm pouch at the scale of a wide 146 mm one", () => {
@@ -359,6 +364,18 @@ describe("a wide bag's page (D395)", () => {
     expect(bagLayout({ ...wide, iso: { src: "/iso.svg", width: 5000, height: 1000 } }, true).isoHeight).toBe(57);
   });
 
+  it("draws the views smaller until a width line longer than its view ends 4 px inside its row's right padding", () => {
+    // Alone in its row the front (2h) could be 142 px high. A line ending 1.21h right of its middle passes 142 + 12 - 4
+    // px from h = 124 (150.04).
+    const reaching = (view: Drawing): Drawing => ({ ...view, reach: 1.21 });
+    const alone: DrawingSet = { front: wide.front, back: wide.front, iso: wide.iso as Drawing };
+    expect(bagLayout(alone, true).height).toBe(142);
+    expect(bagLayout({ ...alone, front: reaching(wide.front) }, true).height).toBe(123);
+    expect(bagLayout({ ...alone, back: reaching(wide.front) }, true).height).toBe(123);
+    // The side and back row stops the front at 102 px, where the same line has room.
+    expect(bagLayout({ ...wide, front: reaching(wide.front) }, true).height).toBe(102);
+  });
+
   it("uses a set's own presence where it has one", () => {
     // 0.4 × 20,808 = 8,323.2: 91² = 8,281.
     expect(bagLayout({ ...wide, iso: { ...(wide.iso as Drawing), presence: 0.4 } }, true).isoHeight).toBe(91);
@@ -391,10 +408,15 @@ it("shares the fitted scale and phone floor across all sling bands and the cross
 });
 
 it("stacks views for a second common-scale group only while it shares a scale", () => {
-  const tote = model("canvas", "tote", 240, 15);
-  const second = { types: ["tote", "duffel"], title: "Travel", chart: "standard", drawingScale: "common" } as const;
-  expect(stackedViews(tote, [...TYPE_GROUPS, second])).toBe(true);
-  expect(stackedViews(tote, [...TYPE_GROUPS, { ...second, drawingScale: "bands" }])).toBe(false);
+  const garment = model("canvas", "garment-bag", 240, 15);
+  const second = {
+    types: ["garment-bag", "roller"],
+    title: "Travel",
+    chart: "standard",
+    drawingScale: "common",
+  } as const;
+  expect(stackedViews(garment, [...TYPE_GROUPS, second])).toBe(true);
+  expect(stackedViews(garment, [...TYPE_GROUPS, { ...second, drawingScale: "bands" }])).toBe(false);
 });
 
 describe("the lines of a bag drawn at an angle (tiltedLines)", () => {

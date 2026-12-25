@@ -281,3 +281,58 @@ it.each(["Escape", "version change"])("does not follow a failed viewer link afte
   await Promise.resolve();
   expect(assign).not.toHaveBeenCalled();
 });
+
+it("shows the chosen version's drawings only, and turns that set's own view switch on closing", () => {
+  Object.defineProperty(HTMLElement.prototype, "onscrollend", { value: null, configurable: true });
+  const view = (name: string, set: string) =>
+    `<a data-viewer data-caption="${set} · ${name}" href="/${set}-${name}.svg"><img alt="${name}" src="/${set}.svg"></a>`;
+  const panels = (set: string, bp: string) =>
+    `<figure class="draw" data-bp="${bp}">${view("Front", set)}${view("Back", set)}<label class="vsw"><input type="checkbox"></label></figure>` +
+    `<figure class="unscaled-panel" data-bp="${bp}">${view("Inside", set)}</figure>`;
+  document.body.innerHTML =
+    '<h1>Example</h1><div class="card"><fieldset class="bsw"><input type="radio" name="v" value="1" checked><input type="radio" name="v" value="2"></fieldset>' +
+    `<section class="media" aria-label="Drawings">${panels("Black", "1 3")}${panels("White", "2")}</section></div>`;
+  vi.spyOn(window.CSS, "supports").mockReturnValue(true);
+  vi.spyOn(HTMLDialogElement.prototype, "showModal").mockImplementation(function (this: HTMLDialogElement) {
+    this.open = true;
+  });
+  vi.spyOn(HTMLElement.prototype, "scrollIntoView").mockImplementation(() => {});
+  vi.spyOn(window, "scrollTo").mockImplementation(() => {});
+  vi.spyOn(window.history, "back").mockImplementation(() => {});
+  vi.spyOn(window, "requestAnimationFrame").mockImplementation((run) => {
+    run(0);
+    return 0;
+  });
+  const link = (caption: string) => document.querySelector(`section [data-caption="${caption}"]`) as HTMLAnchorElement;
+  const switches = [...document.querySelectorAll<HTMLInputElement>(".vsw input")];
+  // As on a phone: a set's back view shows only after its own switch.
+  vi.spyOn(HTMLElement.prototype, "checkVisibility").mockImplementation(function (this: HTMLElement) {
+    const back = this.dataset.caption?.endsWith("Back");
+    return !back || !!this.closest(".draw")?.querySelector<HTMLInputElement>(".vsw input")?.checked;
+  });
+  initViewer(document);
+  const captions = () => [...document.querySelectorAll("dialog figcaption")].map((el) => el.textContent);
+  link("Black · Front").click();
+  expect(captions()).toEqual(["Black · Front", "Black · Back", "Black · Inside"]);
+  const dialog = () => document.querySelector("dialog") as HTMLDialogElement;
+  expect(dialog().getAttribute("aria-label")).toBe("Drawings: Example");
+  expect(dialog().querySelector("ul")?.getAttribute("aria-label")).toBe("Drawings");
+  const close = () => {
+    dialog().close();
+    window.dispatchEvent(new PopStateEvent("popstate"));
+  };
+  close();
+  (document.querySelectorAll<HTMLInputElement>(".bsw input")[1] as HTMLInputElement).checked = true;
+  link("White · Front").click();
+  expect(captions()).toEqual(["White · Front", "White · Back", "White · Inside"]);
+  Object.defineProperty(dialog().querySelector("ul"), "clientWidth", { value: 100 });
+  dialog().dispatchEvent(new KeyboardEvent("keydown", { key: "End", bubbles: true, cancelable: true }));
+  dialog().dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowLeft", bubbles: true, cancelable: true }));
+  const strip = dialog().querySelector("ul") as HTMLUListElement;
+  strip.scrollLeft = 100;
+  strip.dispatchEvent(new Event("scrollend"));
+  expect(dialog().querySelector(".viewer-count")?.textContent).toBe("2 of 3");
+  close();
+  expect(switches.map((box) => box.checked)).toEqual([false, true]);
+  expect(document.activeElement).toBe(link("White · Back"));
+});

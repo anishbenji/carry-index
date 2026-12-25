@@ -4,11 +4,12 @@ import { expect, it } from "vitest";
 import { validVersionRows } from "../build/site.ts";
 import { BackpacksPage } from "../src/BackpacksPage.tsx";
 import { FABRIC_PAGES } from "../src/routes.ts";
-import { applyUnits, initBagControls } from "../src/scripts/controls-dom.ts";
+import { applyUnits, initBootedListingControls } from "../src/scripts/controls-dom.ts";
 import type { ComparisonTable } from "../src/scripts/listing-dom.ts";
 import { initListing } from "../src/scripts/listing-dom.ts";
 import { CATALOGUE } from "./fixtures.ts";
 import { openPanel } from "./pack-panel.ts";
+import { blockStorage, stubListingScript } from "./shipped-controls.ts";
 
 const [base, single] = CATALOGUE.models as [PublicModel, PublicModel];
 const build = base.builds[0] as PublicBuild;
@@ -92,7 +93,7 @@ it("names Price in the comparison key when a dollar estimate differs from the on
     (doc) => {
       const check = () =>
         expect(text(doc.querySelector("#table > p.lede"))).toBe(
-          "In the Weight, g/LL/lb and Price columns, ● marks the best figure and ○ the weakest.",
+          "In the Weight, g/LL/lb and Price columns, ● marks the best figure and ○ the weakest among versions still sold.",
         );
       check();
       initListing(doc);
@@ -199,7 +200,7 @@ it("prints equal ends once, gives one dollar range across currencies and shows e
     expect(text(row?.children[5])).toBe("●$222 (best) – ○$280* converted (weakest)");
     expect(doc.querySelector('th[data-sort-key="price"]')).not.toBeNull();
     expect(text(doc.querySelector("#table > p.lede"))).toBe(
-      "In the Weight, g/LL/lb and Price columns, ● marks the best figure and ○ the weakest.",
+      "In the Weight, g/LL/lb and Price columns, ● marks the best figure and ○ the weakest among versions still sold.",
     );
     expect(text(row?.children[8])).toBe("15.5″ / 16″ unverified");
     expect(text(row?.children[9])).toBe("Clamshell / Roll top unverified");
@@ -240,6 +241,96 @@ it("lists laptop sizes from smallest to largest, with an unknown size last", () 
   listing([{ ...base, builds: [a, b, c] }], (doc) => {
     const row = doc.querySelector("#table tbody tr");
     expect(text(row?.children[8])).toBe("15.5″ / 16″ / –");
+  });
+});
+
+const page = { name: base.brand, url: "https://example.org/maker", checked: "2026-12-25" };
+const reviewer = { ...page, name: "Example Reviews", url: "https://example.org/review" };
+type Card = NonNullable<PublicBuild["card"]>;
+const noFacts: Card = {
+  opens: null,
+  laptopAccess: null,
+  laptopFits: null,
+  zips: [],
+  maxLoad: null,
+  hipBelt: null,
+  loadLifters: null,
+  frameSheet: null,
+  bottlePockets: null,
+  hiddenPocket: null,
+  luggagePassThrough: null,
+};
+const pocket: Card = { ...noFacts, laptopAccess: { value: "own_compartment", source: page } };
+const fits = (inches: number, device: string, source = page): Card => ({
+  ...pocket,
+  laptopFits: { value: { inches, device }, source },
+});
+const unsized = (slug: string, card: Card) => version(slug, 800, 1.8, { laptopInches: null, laptopSource: null, card });
+
+it.each([
+  { name: "the maker's named laptop", card: fits(16, "Test Book Pro"), shown: "16″ Test Book Pro" },
+  {
+    name: "a short form of an open-ended size, read out in full",
+    card: fits(17, "and larger laptops"),
+    shown: "17″+",
+    read: "17″ and larger laptops",
+  },
+  {
+    name: "a reviewer's laptop, credited to the reviewer",
+    card: fits(16, "Test Book Pro", reviewer),
+    shown: "16″ Test Book Pro per Example Reviews",
+  },
+  { name: "a laptop pocket with no size", card: pocket, shown: "Yes", read: "Has a laptop pocket" },
+  {
+    name: "a laptop pocket inside the main compartment with no size",
+    card: { ...noFacts, laptopAccess: { value: "inside_main" as const, source: page } },
+    shown: "Yes",
+    read: "Has a laptop pocket",
+  },
+  { name: "no fact about a laptop", card: noFacts, shown: "–" },
+])("shows $name in the laptop column", ({ card, shown, read = shown }) => {
+  listing([{ ...base, builds: [unsized("a", card)] }], (doc) => {
+    const cell = doc.querySelector("#table tbody tr")?.children[8]?.cloneNode(true) as Element;
+    const heard = cell.cloneNode(true) as Element;
+    for (const el of cell.querySelectorAll(".sr-only")) el.remove();
+    for (const el of heard.querySelectorAll("[aria-hidden]")) el.remove();
+    expect([text(cell), text(heard)]).toEqual([shown, read]);
+  });
+});
+
+it("lists a bag's laptop sizes first, then a pocket with no size, then an unknown one", () => {
+  const builds = [
+    unsized("a", noFacts),
+    unsized("b", pocket),
+    unsized("c", fits(16, "Test Book Pro", reviewer)),
+    unsized("d", fits(16, "Test Book Pro")),
+    unsized("e", pocket),
+    version("f", 900, 1.99, { laptopInches: 14 }),
+  ];
+  listing([{ ...base, builds }], (doc) => {
+    expect(text(doc.querySelector("#table tbody tr")?.children[8])).toBe(
+      "14″ / 16″ Test Book Pro per Example Reviews / 16″ Test Book Pro / YesHas a laptop pocket / –",
+    );
+  });
+});
+
+it("sorts the Laptop column by size, with both kinds of missing size last in either direction", () => {
+  const bag = (slug: string, card: Card) => ({ ...single, slug, builds: [unsized(slug, card)] });
+  const models = [
+    bag("unknown", noFacts),
+    bag("unsized", pocket),
+    bag("larger", fits(17, "and larger laptops")),
+    // Digits in a device or a reviewer's name are not a size.
+    bag("smaller", fits(14, "Test Book 99", { ...reviewer, name: "Reviews 360" })),
+  ];
+  listing(models, (doc) => {
+    initListing(doc);
+    const button = doc.querySelector('th[data-sort-key="laptop"] button') as HTMLButtonElement;
+    const slugs = () => [...doc.querySelectorAll("#table tbody tr")].map((row) => row.getAttribute("data-model"));
+    button.click();
+    expect(slugs().slice(0, 2)).toEqual(["smaller", "larger"]);
+    button.click();
+    expect(slugs().slice(0, 2)).toEqual(["larger", "smaller"]);
   });
 });
 
@@ -344,7 +435,10 @@ it.each(["imperial", "metric"] as const)(
   (initial) => {
     const builds = ["one", "two"].map((slug) => version(slug, 720, 1.59, { capacityLitres: 25, gramsPerLitre: 28.8 }));
     listing([{ ...base, name: "Daybreaker 2", builds }], (doc) => {
-      initBagControls(doc, { storage: null });
+      blockStorage("localStorage", "sessionStorage");
+      // The test mounts the listing script itself, at a set point; the page's own request for it never answers.
+      stubListingScript(() => new Promise(() => {}));
+      initBootedListingControls(doc);
       expect(doc.querySelectorAll("#table table")).toHaveLength(1);
       const table = doc.querySelector("#table table") as ComparisonTable;
       const pick = () => {

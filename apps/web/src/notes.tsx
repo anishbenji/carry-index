@@ -27,6 +27,8 @@ export interface Sheet {
   path: string;
   /** Its label in the fabric notes nav. */
   label: string;
+  /** The article this page belongs to; a page with one is not in the fabric notes nav. */
+  parent?: string;
 }
 
 export interface Article {
@@ -42,10 +44,12 @@ export interface Article {
   blocks: Block[];
   /** The numbered sources, from the sheet's research note: item N is `#src-N` on `sourcesPath`. */
   sources: Inline[][];
+  /** The `#src-` id of each source, where it is not the source's number. */
+  sourceIds?: number[];
   /** The page the numbered sources are listed on: this sheet's own, or the sources page for the hub (N2). */
   sourcesPath: string;
   /** The research note's credit for the series that guided the topics. */
-  credit: Inline[];
+  credit?: Inline[] | undefined;
   /** The day the research note was written. */
   updated: string;
   prev?: Sheet | undefined;
@@ -86,12 +90,12 @@ export type ContentPage =
       thanks: Inline[];
     };
 
-function SourceList(props: { sources: readonly Inline[][] }) {
+function SourceList(props: { sources: readonly Inline[][]; ids?: readonly number[] | undefined }) {
   return (
     <ol class="srclist">
       <For each={props.sources}>
         {(source, index) => (
-          <li id={`src-${index() + 1}`}>
+          <li id={`src-${props.ids?.[index()] ?? index() + 1}`}>
             <InlineContent content={source} />
           </li>
         )}
@@ -126,13 +130,18 @@ function MakerList(props: { makers: readonly Maker[] }) {
 function ArticleView(props: { article: Article; sheets: Sheet[] }) {
   const article = props.article;
   const ownSources = article.sourcesPath === article.sheet.path;
-  const fabric = FABRIC_PAGES.find(({ id }) => fabricPath(id) === article.sheet.path);
+  const fabric = FABRIC_PAGES.find(({ id }) => fabricPath(id) === (article.sheet.parent ?? article.sheet.path));
   return (
     <div class="notes article">
       <nav class="sheet-nav" aria-label="Fabric notes">
         <For each={props.sheets}>
           {(sheet) => (
-            <a href={sheet.path} aria-current={sheet.path === article.sheet.path ? "page" : undefined}>
+            <a
+              href={sheet.path}
+              aria-current={
+                sheet.path === article.sheet.path ? "page" : sheet.path === article.sheet.parent ? "true" : undefined
+              }
+            >
               {sheet.label}
             </a>
           )}
@@ -204,12 +213,18 @@ function ArticleView(props: { article: Article; sheets: Sheet[] }) {
           </p>
         }
       >
-        <p>Every figure on this page links to one of these. Dates are the page's own where it shows one.</p>
-        <SourceList sources={article.sources} />
+        <p>
+          {curlyQuotes("Every figure on this page links to one of these. Dates are the page's own where it shows one.")}
+        </p>
+        <SourceList sources={article.sources} ids={article.sourceIds} />
       </Show>
-      <p class="credit">
-        <InlineContent content={article.credit} />
-      </p>
+      <Show when={article.credit}>
+        {(credit) => (
+          <p class="credit">
+            <InlineContent content={credit()} />
+          </p>
+        )}
+      </Show>
       <nav class="pager" aria-label="Previous and next">
         <Show when={article.prev}>
           {(prev) => (

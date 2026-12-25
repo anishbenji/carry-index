@@ -6,20 +6,24 @@ import { FABRIC_PAGES } from "../packages/deploy/src/fabric-pages.ts";
 import { exportedListing, exportedModels } from "./drawing-catalogue.ts";
 import { gotoReady, listCount, watch } from "./ready.ts";
 
-const LISTS = ["/backpacks", "/backpacks/uhmwpe", "/slings"];
+const LISTS = ["/backpacks", "/backpacks/uhmwpe", "/slings", "/totes", "/duffels"];
 
 /** The guides the chart on `path` draws for the versions the exported catalogue lists there. */
 function guides(path: string, unit: GuideUnit): number[] {
-  const slings = path === "/slings";
+  const types = { "/slings": ["sling", "crossbody"], "/totes": ["tote"], "/duffels": ["duffel"] }[path];
   const builds = exportedModels()
-    .filter((m) => (slings ? ["sling", "crossbody"] : ["backpack"]).includes(m.category))
+    .filter((m) => (types ?? ["backpack"]).includes(m.category))
     .flatMap((m) => m.builds)
     .filter((b) => path !== "/backpacks/uhmwpe" || [b.fabric, ...(b.alsoFabrics ?? [])].includes("uhmwpe"));
-  return guidesFor(slings ? "slings" : "backpacks", unit, builds);
+  return guidesFor(types ? "slings" : "backpacks", unit, builds);
 }
 
-for (const [path, width] of LISTS.flatMap((path) => [320, 390, 1280].map((width) => [path, width] as const)))
-  test(`every bag on ${path} is identifiable by touch and keyboard at ${width}`, async ({
+/** How many tests share a list's bags, so a new bag makes one of them one bag longer. */
+const bagParts = (path: string) => (path === "/backpacks" ? 4 : 2);
+for (const { path, width, part } of LISTS.flatMap((path) =>
+  [320, 390, 1280].flatMap((width) => Array.from({ length: bagParts(path) }, (_, i) => ({ path, width, part: i + 1 }))),
+))
+  test(`every bag on ${path} is identifiable by touch and keyboard at ${width} (part ${part} of ${bagParts(path)})`, async ({
     browser,
     request,
     baseURL,
@@ -31,20 +35,40 @@ for (const [path, width] of LISTS.flatMap((path) => [320, 390, 1280].map((width)
     const pick = page.locator("#vplot select");
     const total = await listCount(request, path);
     await expect(pick.locator("option")).toHaveCount(total + 1);
+    const from = Math.floor((total * (part - 1)) / bagParts(path));
+    const to = Math.floor((total * part) / bagParts(path));
+    expect(to).toBeGreaterThan(from);
+    const options = await pick
+      .locator("option")
+      .evaluateAll((all) => all.map((o) => ({ id: (o as HTMLOptionElement).value, name: o.textContent })));
+    const names = new Map(options.map(({ id, name }) => [id, name]));
+    // Each bag picked is drawn over the rest, so a part first picks the other parts' bags, for the same chart as one
+    // walk through them all.
+    const choose = (ids: string[]) =>
+      pick.evaluate((select: HTMLSelectElement, ids) => {
+        for (const id of ids) {
+          select.value = id;
+          select.dispatchEvent(new Event("change"));
+        }
+      }, ids);
+    const output = page.locator("#vplot output");
+    const ids = options.slice(1).map(({ id }) => id);
+    await choose(ids.slice(0, from));
     await pick.focus();
-    await pick.press("Home");
-    for (let n = 1; n <= total; n++) {
+    for (const id of ids.slice(from, to)) {
       await pick.press("ArrowDown");
-      const option = pick.locator("option").nth(n);
-      const id = await option.getAttribute("value");
-      await expect(page.locator("#vplot .hot")).toHaveAttribute("data-point", id ?? "");
-      const output = page.locator("#vplot output");
-      await expect(output).toContainText((await option.textContent()) ?? "missing option");
+      await expect(page.locator("#vplot .hot")).toHaveAttribute("data-point", id);
+      await expect(output).toContainText(names.get(id) ?? "missing option");
       const builds = (await output.textContent())?.split(" · ").pop()?.split(" / ") ?? [];
       expect(new Set(builds).size).toBe(builds.length);
     }
-    await pick.press("Home");
-    for (let i = 0; i < total; i++) {
+    await choose(ids.slice(to));
+    // No Home key in this test: on a Mac it scrolls the page, which can still be moving at the first tap.
+    await pick.selectOption("-1");
+    // A tap within 3 px of the last one picks the next bag there, so a part's taps start on the bag before its own.
+    const start = Math.max(from - 1, 0);
+    await choose(Array.from({ length: start }, (_, i) => String(i)));
+    for (let i = start; i < to; i++) {
       const mark = page.locator(`#vplot [data-point="${i}"] .build-dot`).last();
       await mark.evaluate((e) => e.scrollIntoView({ block: "center" }));
       const box = await mark.boundingBox();
@@ -53,9 +77,7 @@ for (const [path, width] of LISTS.flatMap((path) => [320, 390, 1280].map((width)
       if (!(await page.locator(`#vplot [data-point="${i}"] text`).count()))
         await expect(page.locator("#vplot strong")).toBeVisible();
       await expect(pick).toHaveValue(String(i));
-      await expect(page.locator("#vplot output")).toContainText(
-        (await pick.locator(`option[value="${i}"]`).textContent()) ?? "missing option",
-      );
+      await expect(output).toContainText(names.get(String(i)) ?? "missing option");
     }
     expect(errors).toEqual([]);
     await page.close();
@@ -94,7 +116,7 @@ test("the chart retries its module and data, follows the list and keeps the sele
 });
 
 // The size check holds each page's own file to its limit (ADR-0017), so a page may load no other, and none early.
-for (const path of ["/backpacks", "/slings", ...FABRIC_PAGES.map(({ id }) => `/backpacks/${id}`)])
+for (const path of ["/backpacks", "/slings", "/totes", "/duffels", ...FABRIC_PAGES.map(({ id }) => `/backpacks/${id}`)])
   test(`the chart on ${path} loads its own data file and no other, only as it comes near`, { tag: "@once" }, async ({
     page,
   }) => {
@@ -228,7 +250,7 @@ for (const [path, width] of LISTS.flatMap((path) => [390, 1280].map((width) => [
       if (path === "/backpacks")
         // Counts the bags without a name, so a new bag that has one changes nothing here. Picking or tapping one shows it.
         await expect(svg.locator("[data-point]:not(:has(text))")).toHaveCount(
-          width === 390 ? { "g/L": 46, "L/lb": 44 }[unit] : 12,
+          width === 390 ? { "g/L": 54, "L/lb": 54 }[unit] : 18,
         );
       else {
         const unnamed = await svg
@@ -240,19 +262,25 @@ for (const [path, width] of LISTS.flatMap((path) => [390, 1280].map((width) => [
                 ?.textContent?.trim(),
             ),
           );
-        // The owner accepted these five without a name on a phone, the NIID NEO N1L in D713. Picking or tapping one still
-        // shows it.
-        expect(unnamed.sort()).toEqual(
-          path === "/slings" && width === 390
+        // The owner accepted these without a name (24 Dec 2026). Picking or tapping one still shows it.
+        const accepted =
+          width === 390
             ? [
+                "ALPAKA Flight Sling (2L)",
                 "ALPAKA Flight Sling Pro (2.5L)",
                 "ALPAKA Momentum Sling",
                 "Aer Day Sling 4",
+                "Aer Street Sling",
                 "Bellroy Essentials Sling",
-                "NIID NEO N1L",
+                "Bellroy Venture Ready Sling 2.5L",
+                "Moment Everything Sling 4L",
+                "Pioneer Carry A4U Sling 2.0",
+                // Imperial captions leave its name room.
+                ...(unit === "g/L" ? ["Rework Gear Toshi Sling 6L V2"] : []),
+                "tomtoc Explorer-T21 Sling Bag S",
               ]
-            : [],
-        );
+            : ["ALPAKA Flight Sling (1L)"];
+        expect(unnamed.sort()).toEqual(path === "/slings" ? accepted : []);
       }
     }
   });
@@ -385,7 +413,8 @@ for (const path of LISTS) {
       );
       // A list of one fabric has no fabric colours to explain.
       if (path === "/backpacks/uhmwpe") expect(keys).toEqual([]);
-      else expect(keys.length).toBeGreaterThan(1);
+      // The totes may all be in one fabric, which the key still names.
+      else expect(keys.length).toBeGreaterThan(path === "/totes" ? 0 : 1);
       for (const key of keys) {
         expect(key.filter).toBe(filter);
         expect(still).toContain(key.colour);

@@ -19,6 +19,7 @@ import { listingGeometryCss } from "./drawings.ts";
 import { fitAssets } from "./fit.ts";
 import { CARDS_IN_HTML, fabricLists, isBackpack, LATER_CSS } from "./later-cards.ts";
 import { loadSite } from "./load-site.ts";
+import { minifyCss } from "./minify-css.ts";
 import { crawlerFiles, pageDates } from "./notes.ts";
 import { sharingCards, sharingImages } from "./sharing.ts";
 import {
@@ -545,7 +546,8 @@ export function staticSite(options: StaticSiteOptions): Plugin {
         const long = onFabrics.filter((models) => models.length > CARDS_IN_HTML).flat();
         const { sets } = drawings;
         const scales = drawingScales(onBackpacks, sets, DRAWING_BANDS, DRAWING_OVERRIDES, onFabrics.flat());
-        const plotCss = plots.size ? readFileSync(resolve(options.root, "src/weight/plot.css"), "utf8") : "";
+        const plotFile = resolve(options.root, "src/weight/plot.css");
+        const plotCss = plots.size ? minifyCss(plotFile, readFileSync(plotFile)) : "";
         for (const { file, page } of pages) {
           if (page.kind !== "backpacks" || !page.group || page.fallback || !page.drawingScales) continue;
           const scale = page.drawingScales;
@@ -590,7 +592,9 @@ export function staticSite(options: StaticSiteOptions): Plugin {
         }
       const renderPage = render;
       const sections = pages.flatMap(({ page }) =>
-        page.kind === "backpacks" && page.group && !page.fallback ? [TYPE_SECTIONS[page.group.types[0]]] : [],
+        page.kind === "backpacks" && page.group?.everyPage && !page.fallback
+          ? [TYPE_SECTIONS[page.group.types[0]]]
+          : [],
       );
       const lists = backpacksPageChecks();
       const site = assembleSite({

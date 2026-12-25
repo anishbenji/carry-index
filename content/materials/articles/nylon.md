@@ -7,7 +7,7 @@ Nylon is the default bag fabric. CORDURA, ballistic, ripstop and packcloth are u
 - **Polymer:** Nylon 6 or nylon 6,6 [^1]
 - **Density:** 1.14 g/cm³ [^2]
 - **Water uptake:** About 4–4.5% in normal air [^3]
-- **Coated 500D:** 220–271 g/m² [^4][^5]
+- **Coated 500D:** 237–271 g/m² [^22][^5]
 
 ## 6 or 6,6 {#polymer}
 
@@ -57,7 +57,7 @@ Fabric weights are in g/m². One oz/yd² equals about 33.9 g/m². On 23 Oct 2026
 
 CORDURA supplies yarn to certified mills, which weave the fabrics. Fabrics that meet its standards can carry the hangtag. On 23 Oct 2026, CORDURA said more than 500 brands used its fabrics and that a product could contain CORDURA fabric without carrying the hangtag *(maker claim)* [^30][^31]. So "1000D CORDURA" narrows the field without naming one fabric [^9]. The ranges include Classic (AJT), Ballistic, Lite, and the recycled re/cor™ line, which has a polyester version [^16][^18][^19][^32]. Some CORDURA is polyester; see the [polyester page](/fabrics/polyester#types).
 
-CORDURA's re/cor range includes recycled nylon 6 and recycled nylon 6,6 [^66]. Aer used 840D re/cor recycled nylon for the shell of its Pro Sling [^67]. Aer uses 210D CORDURA crinkle nylon for the shells of the Go Sling 2 and Go Pack 2 [^68][^69].
+CORDURA's re/cor range includes recycled nylon 6 and recycled nylon 6,6 [^51].
 
 ### 1929 or 1967?
 
@@ -81,14 +81,9 @@ You'll find it in lightweight packs. ULA Equipment (ULA) uses a 400-denier Robic
 
 ULA sells most of its packs in both fabrics. A commenter on ULA's post gives the 36 L Dragonfly as 802 g in Robic and 879 g in ULTRA 400TX, and ULA's reply agrees the 400TX is slightly heavier. In a 5 Mar 2025 article, ULA said Robic was easier to repair and less UV-resistant than ULTRA *(maker claim)* [^42].
 
-## Makers' own nylons {#house}
+## Nylon by maker {#house}
 
-- **EVERGOODS:** an 840D nylon 6 in a balanced ballistic weave with a PU back, for CIVIC shells, duffels and slings; a 420D high-tenacity nylon 6,6 for travel and mountain shells and CIVIC linings; and a 210D nylon 6,6 for cubes, linings and the shell of the nylon Mountain Panel Loader 22L [^46][^61]. The CIVIC Access Pouches also have 420D shells: nylon 6 in Solution Dyed Black, and nylon 6,6 in the other colours [^62][^63][^64]. In 2019 Carryology reported that EVERGOODS uses INVISTA's nylon 6,6 without the CORDURA label [^9].
-- **ALPAKA Axoflux:** a recycled, PFAS-free fabric family. The 210D and 400D versions are recycled ripstop nylon. The 300D and 600D are polyester [^47][^48][^49][^50]. Some Flight Slings are lined with a nylon version, Axoflux X-Grid 210D [^65].
-- **GORUCK GR1 USA:** 1000D CORDURA [^51].
-- **Cotopaxi Allpa 35L:** the standard pack pairs TPU-coated 840D nylon with 840D ballistic ripstop nylon, both recycled *(maker claim)* [^70]. The Del Día version uses [deadstock](/glossary#g-deadstock) nylon *(maker claim)* [^71].
-- **Peak Design Versa Shell:** a nylon shell fabric used on the standard versions of these bags: 330D on the Travel Backpack 20L, Travel Backpack 2-in-1 40L and Travel Weekender 25L [^72][^74][^75], 400D on the Travel Backpacks 30L and 45L [^72], and 600D on the Travel Duffels 35L, 50L, 65L and 80L and the Travel Duffelpack 65L *(maker claim)* [^73][^76].
-- **Peak Design Mono Shell:** a 660D crinkle nylon used on the City Backpacks 15L and 22L, recycled and finished with a PFAS-free water repellent *(maker claim)* [^77].
+What each maker uses, and on which bags: [Aer](/fabrics/nylon-makers#aer), [ALPAKA](/fabrics/nylon-makers#alpaka), [Bellroy](/fabrics/nylon-makers#bellroy), [Cotopaxi](/fabrics/nylon-makers#cotopaxi), [EVERGOODS](/fabrics/nylon-makers#evergoods), [GORUCK](/fabrics/nylon-makers#goruck), [Peak Design](/fabrics/nylon-makers#peak-design) and [ULA Equipment](/fabrics/nylon-makers#ula).
 
 ## Living with it {#living}
 
@@ -102,16 +97,16 @@ A PU-coated nylon stays heavy after rain, because the uncoated face soaks up wat
 
 ### Age
 
-The coating usually fails before the nylon does. PU goes sticky and can flake off as it breaks down [^55]. On one forum an owner's pack cover had become "a horrible sticky mess", and others report tents going sticky *(owner report)* [^56]. The [how-to-read page](/fabrics#coatings) covers why, and what helps.
+The coating usually fails before the nylon does. PU goes sticky and can flake off as it breaks down [^4]. On one forum an owner's pack cover had become "a horrible sticky mess", and others report tents going sticky *(owner report)* [^46]. The [how-to-read page](/fabrics#coatings) covers why, and what helps.
 
 ### Cleaning
 
-On 23 Oct 2026, CORDURA advised following the bag maker's care instructions because they cover the whole bag *(maker claim)* [^30]. Red Oxx's advice is typical: mild soap, cold water, a soft brush, air dry, no high heat [^57].
+On 23 Oct 2026, CORDURA advised following the bag maker's care instructions because they cover the whole bag *(maker claim)* [^30]. Red Oxx's advice is typical: mild soap, cold water, a soft brush, air dry, no high heat [^47].
 
 ### Repair
 
-Easy, by comparison with laminates. Tenacious Tape covers small rips [^58]. GEAR AID suggests sending bigger damage to the bag maker or a repair shop [^59]. A hot knife seals cut edges [^54].
+Easy, by comparison with laminates. Tenacious Tape covers small rips [^48]. GEAR AID suggests sending bigger damage to the bag maker or a repair shop [^49]. A hot knife seals cut edges [^54].
 
 ## Buying it by the metre {#myog}
 
-Ripstop by the Roll sells 500D CORDURA MultiCam and Robic ripstop in 100D, 210D and 420D [^24][^39]. Extremtextil sells coated CORDURA 500 and Robic [^23][^40]. Rockywoods carries 500D and 1000D CORDURA and 1050D and 1680D ballistic [^22][^26][^27][^28], and Sailrite has 500D including mil-spec [^5][^60].
+Ripstop by the Roll sells 500D CORDURA MultiCam and Robic ripstop in 100D, 210D and 420D [^24][^39]. Extremtextil sells coated CORDURA 500 and Robic [^23][^40]. Rockywoods carries 500D and 1000D CORDURA and 1050D and 1680D ballistic [^22][^26][^27][^28], and Sailrite has 500D including mil-spec [^5][^50].

@@ -517,6 +517,114 @@ it("publishes owned, labelled open drawings in record order", () => {
     expect(() => views(bad)).toThrow();
 });
 
+/** What both sizes of an expanding bag must have. */
+const EVERY_VIEW = ["front", "side", "back", "three-quarter", "open"];
+/** A second drawing set, every row with `mark` on it. */
+const drawingSet = (code: string, mark: string, views = ["front", "side", "three-quarter"]) =>
+  views
+    .map((view) => {
+      const file = `drawings/${code}/sketch/${code}-sketch-${view === "three-quarter" ? "iso" : view}.svg`;
+      const label = view === "open" ? "    kind: drawing\n    label: Inside\n" : "";
+      return `  - file: ${file}\n    view: ${view}\n    permission: own\n${label}    ${mark}\n`;
+    })
+    .join("");
+const SET_FILES = new Set([
+  ...DRAWINGS,
+  ...["example", "heavy", "large"].flatMap((code) =>
+    ["front", "side", "back", "iso", "open"].map((view) => `drawings/${code}/sketch/${code}-sketch-${view}.svg`),
+  ),
+]);
+
+it("exports drawings that are true of some versions only", () => {
+  // The example's refused back view, approved: with a second set, every drawing of the bag must be.
+  const approved = MODEL.replace("    permission: none", "    permission: own");
+  const drawings = (rows: string, model = approved) =>
+    exported(input({ drawings: SET_FILES }, [model.replace("  photos:", `${rows}  photos:`)])).models[0]?.drawings;
+  const heavy = "version: example-pack-30l-heavy";
+  const shown = drawings(drawingSet("heavy", heavy));
+  expect(shown?.map(({ version }) => version)).toEqual([
+    ...Array.from({ length: 4 }, () => undefined),
+    ...Array.from({ length: 3 }, () => "example-pack-30l-heavy"),
+  ]);
+  for (const [rows, reason] of [
+    [drawingSet("heavy", "version: example-pack-30l-nylon"), /unknown build/],
+    [drawingSet("heavy", heavy) + drawingSet("large", "version: example-pack-30l-light"), /at least one version/],
+    [drawingSet("heavy", `${heavy}\n    expanded: true`), /not both/],
+    [drawingSet("large", "expanded: true"), /given together/],
+    [drawingSet("missing", heavy), /owned and on file/],
+    [drawingSet("heavy", heavy).replace("permission: own", "permission: none"), /owned and on file/],
+  ] as const)
+    expect(() => drawings(rows)).toThrow(reason);
+  expect(() => drawings(drawingSet("heavy", heavy), MODEL)).toThrow(/sketch-back\.svg must be owned and on file/);
+});
+
+it("exports the size a bag expands to only whole: its size, its check and its drawings, on a bag of one version", () => {
+  const heavyFrom = MODEL.indexOf("- id: example-pack-30l-heavy");
+  const nylonFrom = MODEL.indexOf("- id: example-pack-30l-nylon");
+  const one = (MODEL.slice(0, heavyFrom) + MODEL.slice(nylonFrom)).replace(/^features:[\s\S]*/m, "");
+  const own = (views = EVERY_VIEW) => drawingSet("example", "credit: own", views);
+  const large = (views = EVERY_VIEW) => drawingSet("large", "expanded: true", views);
+  const size = "  expands_to_l: 45\n  expands_to_dims_cm: {h: 60, w: 27.9, d: 20.5}\n";
+  const check =
+    "  - date: '2026-11-15'\n    source: maker-pack-30l-light\n    basis: page\n    fields: [expands_to_l, expands_to_dims_cm]\n";
+  const model = (parts: { size?: string; check?: string; own?: string; rows?: string; text?: string }) => {
+    const { text = one } = parts;
+    const [head, tail] = [text.slice(0, text.indexOf("variants:")), text.slice(text.indexOf("variants:"))];
+    return exported(
+      input({ drawings: SET_FILES }, [
+        head.replace(
+          /^ {2}drawings:[\s\S]*(?=^ {2}photos:)/m,
+          `  drawings:\n${parts.own ?? own()}${parts.rows ?? large()}`,
+        ) +
+          tail
+            .replace("  volume_l: 30\n", `  volume_l: 30\n${parts.size ?? size}`)
+            .replace("  checks:\n", `  checks:\n${parts.check ?? check}`),
+      ]),
+    ).models[0];
+  };
+  const source = expect.objectContaining({ checked: "2026-11-15" });
+  expect(model({})?.builds[0]).toMatchObject({
+    capacityLitres: 30,
+    gramsPerLitre: 27.1,
+    dimensionsMm: { height: 457, width: 279, depth: 127 },
+    expandsTo: {
+      litres: 45,
+      source,
+      size: {
+        mm: { height: 600, width: 279, depth: 205 },
+        inches: { height: 23.6, width: 11, depth: 8.1, converted: true },
+        source,
+      },
+    },
+  });
+  expect(model({})?.drawings.filter(({ expanded }) => expanded)).toHaveLength(5);
+  const printed = `${size}  expands_to_dims_in: {h: 23.5, w: 11, d: 8}\n`;
+  expect(model({ size: printed })?.builds[0]?.expandsTo?.size?.inches).toEqual({
+    height: 23.5,
+    width: 11,
+    depth: 8,
+    converted: false,
+  });
+  for (const [parts, reason] of [
+    [{ rows: "" }, /given together/],
+    [{ size: "  expands_to_l: 45\n" }, /given together/],
+    [{ check: "" }, /a check of its own/],
+    [{ size: size.replace("  expands_to_l: 45\n", "") }, /needs dims_cm, expands_to_l/],
+    [{ size: printed.replace("23.5", "33.5") }, /far from/],
+    [{ rows: large(["front", "side"]) }, /same views/],
+    [{ text: MODEL }, /one version/],
+  ] as const)
+    expect(() => model(parts)).toThrow(reason);
+  for (const lost of EVERY_VIEW) {
+    const rest = EVERY_VIEW.filter((view) => view !== lost);
+    // The same view missing from both sizes, then from one of them.
+    for (const parts of [{ own: own(rest), rows: large(rest) }, { own: own(rest) }, { rows: large(rest) }])
+      expect(() => model(parts), lost).toThrow(
+        /needs the same views|needs its (front|side|back|three-quarter|open) view/,
+      );
+  }
+});
+
 const errorOf = (run: () => unknown): string => {
   try {
     run();
@@ -1526,8 +1634,9 @@ describe("packed figures", () => {
     dims_in: {h: 6.5, w: 8.9, d: 2.6}
     weight_with_cord_g: 470
   shoulder_strap: {cm: [74, 140], in: [29.1, 55.1]}
+  waist_fit: {cm: [68, 105], in: [27, 41.5]}
 `;
-  const fields = ["packed.dims_cm", "packed.weight_with_cord_g", "shoulder_strap"];
+  const fields = ["packed.dims_cm", "packed.weight_with_cord_g", "shoulder_strap", "waist_fit"];
   const record = (values: string, checked = fields) =>
     withChecks(`  - date: '2026-12-15'
     source: example-campaign
@@ -1547,6 +1656,7 @@ describe("packed figures", () => {
       },
       packedWeight: { grams: 470, pounds: 1.04, converted: true, source },
       shoulderStrap: { minMm: 740, maxMm: 1400, minInches: 29.1, maxInches: 55.1, source },
+      waistFit: { minMm: 680, maxMm: 1050, minInches: 27, maxInches: 41.5, source },
     });
   });
 
@@ -1570,6 +1680,7 @@ describe("packed figures", () => {
     ["packed.dims_cm", "packedSize"],
     ["packed.weight_with_cord_g", "packedWeight"],
     ["shoulder_strap", "shoulderStrap"],
+    ["waist_fit", "waistFit"],
   ])("withholds and reports only %s when its only check is private", (field, key) => {
     const text = record(
       figures,
@@ -1598,8 +1709,11 @@ describe("packed figures", () => {
     [", in: [29.1, 55.1]", ""],
     ["55.1", "52.1"],
     ["cm: [74, 140], in: [29.1, 55.1]", "cm: [140, 74], in: [55.1, 29.1]"],
+    [", in: [27, 41.5]", ""],
+    ["41.5", "45.5"],
+    ["cm: [68, 105], in: [27, 41.5]", "cm: [105, 68], in: [41.5, 27]"],
   ])("rejects bad packed figures even without a public check (%s)", (from, to) => {
-    expect(() => lightOf(record(figures.replace(from, to), ["weight_g"]))).toThrow(/packed|shoulder_strap/);
+    expect(() => lightOf(record(figures.replace(from, to), ["weight_g"]))).toThrow(/packed|shoulder_strap|waist_fit/);
   });
 });
 
@@ -2369,9 +2483,26 @@ const approved: Record<string, { versions: string[]; comparison?: string }> = {
   "niid/niid-neo-n2": { versions: ["niid-neo-n2-neo-shield"] },
   "scarters/scarters-terminal-backpack-t2": { versions: ["scarters-terminal-backpack-t2-nylon"] },
   "scarters/scarters-terminal-backpack-v1": { versions: ["scarters-terminal-backpack-v1-nylon-1680d"] },
+  "bellroy/bellroy-venture-sling-10l": { versions: ["bellroy-venture-sling-10l-baida-nylon"] },
+  "bellroy/bellroy-venture-sling-9l": { versions: ["bellroy-venture-sling-9l-baida-nylon"] },
+  "bellroy/bellroy-venture-sling-6l": { versions: ["bellroy-venture-sling-6l-baida-nylon"] },
+  "bellroy/bellroy-venture-hip-pack-1-5l": { versions: ["bellroy-venture-hip-pack-1-5l-baida-nylon"] },
+  "bellroy/bellroy-venture-ready-sling-4l": { versions: ["bellroy-venture-ready-sling-4l-baida-nylon"] },
+  "bellroy/bellroy-venture-ready-sling-2-5l": { versions: ["bellroy-venture-ready-sling-2-5l-baida-nylon"] },
+  "bellroy/bellroy-venture-travel-crossbody-3l": {
+    versions: ["bellroy-venture-travel-crossbody-3l-element-coated-nylon"],
+  },
+  "bellroy/bellroy-venture-messenger-16l": { versions: ["bellroy-venture-messenger-16l-baida-nylon"] },
+  "bellroy/bellroy-venture-messenger-22l": { versions: ["bellroy-venture-messenger-22l-baida-nylon"] },
   "bellroy/carryology-essentials-sling": { versions: ["carryology-essentials-sling-baida-nylon"] },
   "bellroy/bellroy-venture-ready-duffel-40l": { versions: ["bellroy-venture-ready-duffel-40l-baida-nylon"] },
   "bellroy/bellroy-venture-ready-duffel-55l": { versions: ["bellroy-venture-ready-duffel-55l-baida-nylon"] },
+  "bellroy/bellroy-venture-grab-pack-27l": { versions: ["bellroy-venture-grab-pack-27l-coated-baida-ripstop"] },
+  "bellroy/bellroy-venture-hauler-pack-57l": { versions: ["bellroy-venture-hauler-pack-57l-coated-baida-ripstop"] },
+  "bellroy/bellroy-venture-travel-pack-26l": { versions: ["bellroy-venture-travel-pack-26l-element-coated-nylon"] },
+  "bellroy/bellroy-lite-travel-pack-30l": { versions: ["bellroy-lite-travel-pack-30l-dura-lite-nylon"] },
+  "bellroy/bellroy-lite-travel-pack-38l": { versions: ["bellroy-lite-travel-pack-38l-dura-lite-nylon"] },
+  "bellroy/bellroy-venture-ready-pack-26l": { versions: ["bellroy-venture-ready-pack-26l-baida-nylon"] },
   "cotopaxi/cotopaxi-allpa-28l-travel-pack": {
     versions: ["allpa-28l-travel-pack-840d", "allpa-28l-travel-pack-del-dia"],
   },
@@ -2565,6 +2696,14 @@ const approved: Record<string, { versions: string[]; comparison?: string }> = {
   },
   "tortuga/tortuga-superlite-backpack": { versions: ["superlite-backpack"] },
   "tortuga/tortuga-superlite-daily": { versions: ["superlite-daily"] },
+  "orbitkey/orbitkey-daily-tote-16l": { versions: ["orbitkey-daily-tote-16l"] },
+  "orbitkey/orbitkey-daily-tote-21l": { versions: ["orbitkey-daily-tote-21l"] },
+  "thule/thule-aion-sling-2l": { versions: ["thule-aion-sling-2l-waxed-p600-canvas"] },
+  "thule/thule-aion-duffel-35l": { versions: ["thule-aion-duffel-35l-waxed-p600-canvas"] },
+  "thule/thule-aion-travel-backpack-28l": { versions: ["thule-aion-travel-backpack-28l-waxed-p600-canvas"] },
+  "thule/thule-aion-travel-backpack-40l": { versions: ["thule-aion-travel-backpack-40l-waxed-p600-canvas"] },
+  "tortuga/tortuga-travel-backpack-34l": { versions: ["tortuga-travel-backpack-34l"] },
+  "tortuga/tortuga-travel-backpack-40l": { versions: ["tortuga-travel-backpack-40l"] },
   "troubadour/troubadour-apex-backpack-4-0-22l": { versions: ["apex-backpack-4-0-22l-fortiweave"] },
   "troubadour/troubadour-apex-slim-backpack-16l": { versions: ["apex-slim-backpack-16l-fortiweave"] },
   "troubadour/troubadour-apex-travel-backpack-33l": { versions: ["apex-travel-backpack-33l-fortiweave"] },

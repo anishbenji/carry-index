@@ -45,6 +45,7 @@ import {
   EXTRA_VIEWS,
   ISO_PRESENCE,
   LISTING_FIT,
+  lineReach,
   SCALED_VIEWS,
   shiftClass,
   tiltedCss,
@@ -1063,6 +1064,25 @@ describe("loadDrawings reads only the catalogue's approved drawings (35 r8, P1)"
     }
   });
 
+  it("accepts a front alone only for a set that declares its side, back and ¾ absent", async () => {
+    const { repo, done } = await fullRepo();
+    try {
+      const row = { ...SYNTHETIC_CENTRES, [code]: { front: [5, 10], side: null, back: null, iso: null } } as const;
+      const boxes = { [code]: { front: [2, 18, [0, 0, 10, 20]] } } as const;
+      const views = (...names: View[]) => [
+        { slug, drawings: names.map((view) => ({ view: CATALOGUE_VIEW[view], file: drawingFile(code, view) })) },
+      ];
+      expect(() => loadDrawings(repo, views("front", "iso"), boxes, {}, row)).toThrow(/iso view conflicts/);
+      const front = drawingFile(code, "front");
+      const { sets, files, pictures } = loadDrawings(repo, views("front"), boxes, {}, row);
+      expect([...files.keys()]).toEqual([front]);
+      expect(sets[slug]).toEqual({ front: { src: servedAddress(files, front), width: 10, height: 20, scale: 1.25 } });
+      expect([...pictures.keys()]).toEqual([servedAddress(files, front)]);
+    } finally {
+      done();
+    }
+  });
+
   it("gives a tilted front and back their lines' place and scale, and a level one none", async () => {
     const { repo, done } = await fullRepo();
     try {
@@ -1079,6 +1099,9 @@ describe("loadDrawings reads only the catalogue's approved drawings (35 r8, P1)"
       expect(set?.back).toMatchObject({ scale: 2 });
       expect(set?.back?.tilt).toBeUndefined();
       expect(set?.back?.drop).toBeUndefined();
+      // Its 200 mm line is twice the 100 mm height and the view only as wide as that height, so half the line passes it.
+      expect(set?.back?.reach).toBe(1);
+      expect(set?.front.reach).toBeUndefined();
     } finally {
       done();
     }
@@ -1857,6 +1880,22 @@ describe("baseDrop: every view's body base on the side view's", () => {
     for (const [code, views] of Object.entries(SCALED_VIEWS)) {
       for (const view of views) expect(BODY_BOXES[code]?.[view], `${code} ${view}`).toBeDefined();
     }
+  });
+});
+
+describe("lineReach: where a width line longer than its view ends", () => {
+  const drawing = { src: "/a.svg", width: 200, height: 100, scale: 1.25 };
+
+  it("is half the longest published width right of the body's middle, over the height", () => {
+    // The view is 2.5 heights wide and the body's middle a hundredth of that right of its own; the line is 3 heights long.
+    const sizes = [{ height: 100, width: 200 }, null, { height: 100, width: 300 }];
+    expect(lineReach(drawing, [102, 200], sizes)).toBeCloseTo(1.525, 10);
+  });
+
+  it("is absent for a line that ends inside its view, and without a middle or a size", () => {
+    expect(lineReach(drawing, [100, 200], [{ height: 100, width: 250 }])).toBeUndefined();
+    expect(lineReach(drawing, null, [{ height: 100, width: 300 }])).toBeUndefined();
+    expect(lineReach(drawing, [100, 200], [null])).toBeUndefined();
   });
 });
 

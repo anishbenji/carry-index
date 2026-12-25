@@ -30,19 +30,17 @@
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
     "@biomejs/biome": "2.6.10",
-    "@cloudflare/workers-types": "5.20261207.1",
-    "@lhci/cli": "0.16.1",
-    "@playwright/test": "1.65.2",
+    "@cloudflare/workers-types": "5.20261211.1",
+    "@lhci/cli": "0.17.0",
+    "@playwright/test": "1.66.1",
     "@size-limit/file": "14.3.0",
     "@types/bun": "1.4.2",
-    "browserslist": "4.29.6",
     "size-limit": "14.3.0",
     "typescript": "7.0.2",
     "vitest": "5.1.2",
     "wrangler": "4.168.0"
   },
   "overrides": {
-    "chrome-launcher": "1.2.3",
     "ws": "8.23.0"
   },
   "size-limit": [
@@ -267,7 +265,7 @@
   "size-limit-each-file": [
     {
       "name": "apps/web each type listing sheet and the fabric lists' one (ADR-0017 and ADR-0060)",
-      "path": "apps/web/dist/client.sheets/{slings,pouches,fabric-list}.css",
+      "path": "apps/web/dist/client.sheets/{slings,pouches,totes,duffels,fabric-list,bags}.css",
       "limit": "10 kB"
     },
     {

@@ -12,7 +12,8 @@ from jsonschema import Draft202012Validator
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
 DATA = os.path.join(ROOT, 'data')
-EXTRA_FIGURES = ['expands_to_l', 'packed.dims_cm', 'packed.weight_with_cord_g', 'shoulder_strap']
+EXTRA_FIGURES = ['expands_to_l', 'expands_to_dims_cm', 'packed.dims_cm', 'packed.weight_with_cord_g', 'shoulder_strap',
+                 'waist_fit']
 TRACKED = ['name', 'price', 'release', 'volume_l', 'weight_g', 'dims_cm', 'laptop', 'opening', 'fabric.shell',
            'fabric.secondary', 'fabric.lining', 'fabric.base', 'made_in', 'warranty', 'colourways'] + EXTRA_FIGURES
 LAUNCH_CRITICAL = ['name', 'price', 'volume_l', 'weight_g', 'dims_cm']
@@ -27,34 +28,64 @@ def today_in_india(now=None):
     return (now or datetime.datetime.now(IST)).astimezone(IST).date()
 
 
-def load(path):
+# The reader written in C: the same data as SafeLoader, many times faster. There is no fall-back, so a slow or different
+# reader can never be used without anyone noticing.
+if not hasattr(yaml, 'CSafeLoader'):
+    raise SystemExit('validate: this PyYAML has no fast reader (CSafeLoader); install a PyYAML built with libyaml')
+
+
+def read(path, loader):
+    """The file's data. A tab stops the run: the fast reader takes tabs that the site's reader refuses."""
     with open(path, encoding='utf-8') as f:
-        return yaml.safe_load(f)
+        for number, line in enumerate(f, 1):
+            if '\t' in line:
+                raise SystemExit(f'validate: {os.path.relpath(path, ROOT)}: line {number} has a tab character; use spaces')
+        f.seek(0)
+        return yaml.load(f, Loader=loader)
+
+
+def load(path):
+    return read(path, yaml.CSafeLoader)
 
 
 class RepeatedKey(yaml.MarkedYAMLError):
     """A mapping in a bag file that gives one key twice."""
 
 
-class BagLoader(yaml.SafeLoader):
+def refuse_repeats(node, done):
+    """Raises RepeatedKey for the first mapping under node, innermost first, that gives one key twice."""
+    if id(node) in done:  # an alias is the same node again, and may point at a node that holds it
+        return
+    done.add(id(node))
+    if isinstance(node, yaml.SequenceNode):
+        for item in node.value:
+            refuse_repeats(item, done)
+    if not isinstance(node, yaml.MappingNode):
+        return
+    seen = set()
+    for key, value in node.value:
+        refuse_repeats(key, done)
+        refuse_repeats(value, done)
+    for key, _ in node.value:
+        if not isinstance(key, yaml.ScalarNode):
+            continue
+        if (key.tag, key.value) in seen:
+            raise RepeatedKey(problem='repeated key', problem_mark=key.start_mark)
+        seen.add((key.tag, key.value))
+
+
+class BagLoader(yaml.CSafeLoader):
     """The safe loader, refusing a repeated key as the export's YAML reader does. PyYAML keeps the last value without a
     word, so the check runs on the composed nodes, before any value can overwrite another."""
 
-    def compose_mapping_node(self, anchor):
-        node = super().compose_mapping_node(anchor)
-        seen = set()
-        for key, _ in node.value:
-            if not isinstance(key, yaml.ScalarNode):
-                continue
-            if (key.tag, key.value) in seen:
-                raise RepeatedKey(problem='repeated key', problem_mark=key.start_mark)
-            seen.add((key.tag, key.value))
+    def get_single_node(self):
+        node = super().get_single_node()
+        refuse_repeats(node, set())
         return node
 
 
 def load_bag(path):
-    with open(path, encoding='utf-8') as f:
-        return yaml.load(f, Loader=BagLoader)
+    return read(path, BagLoader)
 
 
 def get(v, field):
@@ -79,8 +110,38 @@ def resolve(variant):
     return out
 
 
-def check_drawings(model, label, errors):
-    drawings = model.get('drawings', [])
+EXPANDED = object()  # The key of the expanded bag's drawings, which no version's id can equal.
+EXPANDED_VIEWS = {'front', 'side', 'back', 'three-quarter', 'open'}  # What a bag drawn at two sizes needs at both.
+
+
+def check_drawings(model, label, errors, variants=()):
+    """Each set of drawings: the bag's own, one true of one version only, or the bag at the size it expands to."""
+    sets, ids = {}, {v['id'] for v in variants if v.get('record') != 'comparison'}
+    for d in model.get('drawings', []):
+        if 'version' in d and 'expanded' in d:
+            errors.append(f'{label}: a drawing is of one version or of the expanded bag, not both')
+        sets.setdefault(EXPANDED if 'expanded' in d else d.get('version'), []).append(d)
+    for drawings in sets.values():
+        check_drawing_set(drawings, label, errors)
+    drawn = set(sets) - {None, EXPANDED}
+    if drawn - ids:
+        errors.append(f'{label}: a drawing\'s version must be a build of this bag')
+    if set(sets) - {None} and (None not in sets or drawn >= ids):
+        errors.append(f'{label}: the bag\'s own drawings must be true of at least one version')
+    grown = any('expands_to_dims_cm' in v for v in variants)
+    if grown != (EXPANDED in sets):
+        errors.append(f'{label}: an expanded size and the drawings of it must be given together')
+    elif grown and len(ids) > 1:
+        errors.append(f'{label}: an expanded size is for a bag with one version')
+    elif grown:
+        small, large = (sorted(d.get('view', '') for d in sets.get(key, [])) for key in (None, EXPANDED))
+        if small != large:
+            errors.append(f'{label}: the expanded bag needs the same views as the bag at its smaller size')
+        elif EXPANDED_VIEWS - set(large):
+            errors.append(f'{label}: a bag drawn at two sizes needs its {min(EXPANDED_VIEWS - set(large))} view at both')
+
+
+def check_drawing_set(drawings, label, errors):
     opened = [d for d in drawings if d.get('view') == 'open']
     packed = sum(d.get('view') == 'packed' for d in drawings)
     if packed and packed + len(opened) > 1:
@@ -105,6 +166,12 @@ def sides_agree(cm, inches):
 def check_expansion(variant, where, errors):
     if 'expands_to_l' in variant and variant['expands_to_l'] <= variant.get('volume_l', float('inf')):
         errors.append(f'{where}: expands_to_l must be larger than volume_l')
+    if 'expands_to_dims_in' in variant and 'expands_to_dims_cm' not in variant:
+        errors.append(f'{where}: expands_to_dims_in needs expands_to_dims_cm')
+    if 'expands_to_dims_cm' in variant and not ('expands_to_l' in variant and variant.get('dims_cm')
+                                                and any('expands_to_dims_cm' in c['fields'] and c['basis'] != 'own'
+                                                        for c in variant.get('checks', []))):
+        errors.append(f'{where}: expands_to_dims_cm needs dims_cm, expands_to_l and a check of its own')
 
 
 def check_lengths(variant, where, errors):
@@ -118,12 +185,17 @@ def check_lengths(variant, where, errors):
     if 'dims_cm' in packed:
         for axis in 'hwd':
             check_pair(packed['dims_cm'][axis], packed['dims_in'][axis], f'packed.{axis}')
-    strap = variant.get('shoulder_strap')
-    if strap:
-        if any(ends[0] >= ends[1] for ends in strap.values()):
-            errors.append(f'{where}: shoulder_strap ends must increase')
-        for cm, inches in zip(strap['cm'], strap['in']):
-            check_pair(cm, inches, 'shoulder_strap')
+    if 'expands_to_dims_in' in variant and 'expands_to_dims_cm' in variant:
+        for axis in 'hwd':
+            check_pair(variant['expands_to_dims_cm'][axis], variant['expands_to_dims_in'][axis], f'expands_to.{axis}')
+    for field in ('shoulder_strap', 'waist_fit'):
+        if field not in variant:
+            continue
+        lengths = variant[field]
+        if any(ends[0] >= ends[1] for ends in lengths.values()):
+            errors.append(f'{where}: {field} ends must increase')
+        for cm, inches in zip(lengths['cm'], lengths['in']):
+            check_pair(cm, inches, field)
 
 
 NUMBER = r'(?<![\d.,])(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?'
@@ -342,7 +414,7 @@ def main():
         if m['id'] in model_ids:
             errors.append(f'{label}: duplicate model id {m["id"]}')
         model_ids.add(m['id'])
-        check_drawings(m, label, errors)
+        check_drawings(m, label, errors, b['variants'])
         for key in ('brand', 'collab'):
             if key in m and m[key] not in brands:
                 errors.append(f'{label}: model.{key} "{m[key]}" is not in brands.yaml')

@@ -1,4 +1,4 @@
-import type { PublicCatalogue, PublicModel } from "@cj/schema";
+import type { BagSummary, PublicCatalogue, PublicModel } from "@cj/schema";
 import type { JSX } from "@solidjs/web";
 import { createMemo, For, Show } from "solid-js";
 import { applies, hasScopedSources, paneList } from "./build-switch.ts";
@@ -12,7 +12,7 @@ import {
   WeightFigures,
 } from "./ComparisonFigures.tsx";
 import { PrefsControls } from "./Controls.tsx";
-import { openingFact } from "./card-facts.ts";
+import { laptopFigure, openingFact } from "./card-facts.ts";
 import { CHART_SIZE, chartLayout, chartName } from "./chart.ts";
 import type { Figure } from "./comparison-marks.ts";
 import { comparisonExtrema, IMPERIAL_CONVERTED, METRIC_CONVERTED, weightFigures } from "./comparison-marks.ts";
@@ -28,6 +28,7 @@ import {
 } from "./content-routes.ts";
 import type { TypeSection } from "./directory.ts";
 import { TYPE_SECTIONS, typePath } from "./directory.ts";
+import type { DrawingPanelSet } from "./drawing-sets.ts";
 import type { DrawingSet } from "./drawings.ts";
 
 import { formatCapacity, formatFabric, formatRange, shownBase, shownFabrics } from "./format.ts";
@@ -459,8 +460,8 @@ function sortRange<T extends number | string>(range: readonly [T, T] | null) {
   };
 }
 
-function laptopRange(figures: readonly { value: number | null }[]): [number, number] | null {
-  const sizes = figures.flatMap(({ value }) => value ?? []);
+function laptopRange(figures: BagSummary["laptops"]): [number, number] | null {
+  const sizes = figures.flatMap(({ value }) => value?.inches ?? []);
   return sizes.length ? [Math.min(...sizes), Math.max(...sizes)] : null;
 }
 
@@ -512,7 +513,7 @@ function ComparisonTable(props: {
             b.imperialWeight.pounds,
             b.gramsPerLitre,
             b.listPrice && dollarAmount(b.listPrice),
-            b.laptopInches,
+            laptopFigure(b),
             openingFact(b).text,
           ]);
         });
@@ -608,13 +609,23 @@ function ComparisonTable(props: {
         </td>
         <td data-sort-value={keys.maker === maker ? undefined : keys.maker}>{maker}</td>
         <td>{CLASS_NAMES[model.buildClass]}</td>
-        <td class="num" {...(compact ? {} : sortRange(laptopRange(s.laptops)))}>
+        {/* Without a sort value the script sorts by the numbers in the cell, and a laptop's or a source's name may hold one. */}
+        <td
+          class="num"
+          {...(compact && s.laptops.every(({ value }) => !value?.inches || value.text === formatLaptop(value.inches))
+            ? {}
+            : sortRange(laptopRange(s.laptops)))}
+        >
           <For each={s.laptops}>
             {({ value, versions }, i) => (
               <>
                 {i() === 0 ? "" : " / "}
-                {value === null ? "–" : formatLaptop(value)}
-                <Unverified when={value !== null && versions.some((v) => v.laptopSource === null)} />
+                <Show when={value?.words} fallback={value?.text ?? "–"}>
+                  <span aria-hidden="true">{value?.text}</span>
+                  <span class="sr-only">{value?.words}</span>
+                </Show>
+                <Show when={value?.per}>{(name) => <span class="sub"> per {name()}</span>}</Show>
+                <Unverified when={versions.some((v) => v.laptopInches !== null && v.laptopSource === null)} />
               </>
             )}
           </For>
@@ -696,7 +707,7 @@ export function ComparisonKey(props: { priced: boolean }) {
         <span class="u-i">L/lb</span>
         <span>{props.priced ? " and Price" : ""}</span>
       </span>{" "}
-      columns, ● marks the best figure and ○ the weakest.
+      columns, ● marks the best figure and ○ the weakest among versions still sold.
     </p>
   );
 }
@@ -878,6 +889,7 @@ export function RefList(props: {
 export function BagPage(props: {
   model: PublicModel;
   drawing: DrawingSet | undefined;
+  panels?: readonly DrawingPanelSet[] | undefined;
   references: PublicCatalogue["references"];
   rank?: BagRank | undefined;
 }) {
@@ -916,7 +928,7 @@ export function BagPage(props: {
         <h2 class="display" id="specH">
           Spec sheet
         </h2>
-        <BagCard model={props.model} drawing={props.drawing} rank={props.rank} />
+        <BagCard model={props.model} drawing={props.drawing} panels={props.panels} rank={props.rank} />
       </section>
       <Show when={n > 1}>
         <div class="builds-sec">

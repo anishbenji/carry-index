@@ -2,6 +2,7 @@ import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import { isBackpack } from "../apps/web/build/later-cards.ts";
 import { DRAWING_PAIR_WIDTH, drawingScales } from "../apps/web/src/drawing-scale.ts";
+import { openingKey } from "../apps/web/src/drawing-sets.ts";
 import type { View } from "../apps/web/src/drawings.ts";
 import { BODY_BOXES, BODY_CENTRES, DRAWINGS, SCALED_VIEWS } from "../apps/web/src/drawings.ts";
 import { formatCm } from "../apps/web/src/listing-view.ts";
@@ -19,14 +20,25 @@ import { cardPages } from "./ready.ts";
 
 const LISTING = "/backpacks/uhmwpe";
 const MODELS = exportedModels();
-const SETS = exportedDrawingSets();
+let SETS: ReturnType<typeof exportedDrawingSets>;
 const scaledCount = (slug: string) =>
   Object.keys(SETS[slug] ?? {}).filter((view) => view !== "packed" && view !== "open").length;
 const LISTED_MODELS = exportedListing();
 const LISTED = LISTED_MODELS.map((model) => model.slug);
+const listedModel = (slug: string): PublicModel => {
+  const model = LISTED_MODELS.find((m) => m.slug === slug);
+  if (!model) throw new Error(`Missing model ${slug}`);
+  return model;
+};
 // The listings show backpacks only, and the build works their scale out over them alone (site.ts, static-site.ts).
 const BACKPACKS = MODELS.filter(isBackpack);
-const BAND_SCALE = drawingScales(BACKPACKS, SETS)["backpack:0"];
+let BAND_SCALE: ReturnType<typeof drawingScales>[string] | undefined;
+// Loaded here, not with the file: Playwright loads every file just to list the tests.
+test.beforeAll(() => {
+  test.setTimeout(120_000);
+  SETS = exportedDrawingSets();
+  BAND_SCALE = drawingScales(BACKPACKS, SETS)["backpack:0"];
+});
 const openingHeight = (models: readonly PublicModel[], slug: string): number => {
   const model = models.find((m) => m.slug === slug);
   const height = model && modelSummary(model).versions[0].dimensionsMm?.height;
@@ -291,15 +303,19 @@ test("each illustrated listing card draws its side view beside the front, to the
   let placed = 0;
   const scaled: [px: number, mm: number, slug: string][] = [];
   for (const slug of await cards(page)) {
-    const code = DRAWINGS[slug];
+    // This listing holds only a bag's UHMWPE versions, so the card opens on the first of those, and draws its set.
+    const model = listedModel(slug);
+    const key = openingKey(model);
+    const code = DRAWINGS[key];
     if (!code) continue;
-    expect(SETS[slug], `${slug}: a drawing code with no drawing set`).toBeTruthy();
+    const set = SETS[key];
+    expect(set, `${key}: a drawing code with no drawing set`).toBeTruthy();
     const draw = page.locator(`#bag-${slug} .draw`);
     const images = draw.locator("img");
-    await expect(images).toHaveCount(scaledCount(slug));
+    await expect(images).toHaveCount(scaledCount(key));
     const pair = draw.locator(".v-fs img");
-    await expect(pair.first()).toHaveAttribute("src", SETS[slug]?.front.src ?? "");
-    await expect(pair.nth(1)).toHaveAttribute("src", (SETS[slug]?.side ?? SETS[slug]?.back)?.src ?? "");
+    await expect(pair.first()).toHaveAttribute("src", set?.front.src ?? "");
+    await expect(pair.nth(1)).toHaveAttribute("src", (set?.side ?? set?.back)?.src ?? "");
     for (const image of await images.all()) {
       await expect(image).toHaveAttribute("alt", "");
       await expect(image).toHaveAttribute("width", /^[1-9]\d*$/);
@@ -307,11 +323,11 @@ test("each illustrated listing card draws its side view beside the front, to the
     }
     const frontSide = await measure(draw.locator(".v-fs"), code);
     expect(drawn(frontSide), `card ${code}: the boxed front and side views drawn`).toEqual(
-      boxedViews(slug, reference(code) === "side" ? ["front", "side"] : ["front", "back"]),
+      boxedViews(key, reference(code) === "side" ? ["front", "side"] : ["front", "back"]),
     );
     const back = (await measure(draw.locator(".v-bi"), code)).filter((view) => view.view === "back");
     expect(drawn(back), `card ${code}: the boxed back view drawn`).toEqual(
-      boxedViews(slug, reference(code) === "side" ? ["back"] : []),
+      boxedViews(key, reference(code) === "side" ? ["back"] : []),
     );
     placed += check(frontSide, back, code, "card");
     const sideBody = frontSide.find((view) => view.view === reference(code))?.body ?? 0;
@@ -321,13 +337,14 @@ test("each illustrated listing card draws its side view beside the front, to the
       expect(Math.abs(rulerHeight - sideBody), `${slug}: height ruler is the side's body`).toBeLessThanOrEqual(1);
     }
     expect(await beside(draw, `card ${code}`)).toBe(1);
-    if ((await draw.locator(".fig-cap > span").first().textContent()) === "Sketch · to scale") {
-      // This listing holds only a bag's UHMWPE versions, so the card opens on the first of those.
-      const model = LISTED_MODELS.find((m) => m.slug === slug);
-      if (!model) throw new Error(`Missing model ${slug}`);
-      const build = modelSummary(model).versions[0];
-      const mm = build.dimensionsMm?.height;
-      if (!mm) throw new Error(`Missing height for ${slug}`);
+    const build = modelSummary(model).versions[0];
+    const mm = build.dimensionsMm?.height;
+    // A bag with several sets names the one drawn in place of "Sketch".
+    const several = model.drawings.some(({ version, expanded }) => version || expanded);
+    await expect(draw.locator(".fig-cap > span").first(), slug).toHaveText(
+      new RegExp(`^${several ? "(?!Sketch\\b).+" : "Sketch"}${mm ? " · to scale" : ""}$`),
+    );
+    if (mm) {
       await expect(draw.locator('.dh [data-i$="in"]').first()).toHaveText(formatCm(mm, build.converted.dimensions));
       const drawn = await pair
         .nth(1)
@@ -349,9 +366,10 @@ for (const width of [320, 359, 375, 390, 393, 430]) {
     await page.setViewportSize({ width, height: 800 });
     const factors = new Map<string, number>();
     for (const slug of await cards(page)) {
-      const code = DRAWINGS[slug];
+      const key = openingKey(listedModel(slug));
+      const code = DRAWINGS[key];
       if (!code) continue;
-      expect(SETS[slug], `${slug}: a drawing code with no drawing set`).toBeTruthy();
+      expect(SETS[key], `${key}: a drawing code with no drawing set`).toBeTruthy();
       const draw = page.locator(`#bag-${slug} .draw`);
       check(await measure(draw.locator(".v-fs"), code), [], code, `${width} px card`);
       const clearance = await draw.locator(".drawing-strip").evaluate((strip) => {
@@ -477,13 +495,16 @@ async function narrowedViews(page: Page, widths: readonly number[], slugs = Obje
 
 // 380 px is where the Aer City Pack Pro 2 24L's 3/4 lifted under the old CSS; 320 and 390 the Matador 18L Personal Item Travel Pack's.
 const DRAWN_WIDTHS = [320, 380, 390];
-// One test a width, so none nears its time limit as bags are added.
 for (const width of DRAWN_WIDTHS) {
-  test(`at ${width} px a bag page's drawing paints its box to the bottom`, { tag: "@phone-light" }, async ({
-    page,
-  }) => {
-    await narrowedViews(page, [width]);
-  });
+  for (let part = 1; part <= PAGE_PARTS; part++) {
+    test(`at ${width} px a bag page's drawing paints its box to the bottom (part ${part} of ${PAGE_PARTS})`, {
+      tag: "@phone-light",
+    }, async ({ page }) => {
+      const slugs = Object.keys(DRAWINGS).filter((_, i) => i % PAGE_PARTS === part - 1);
+      expect(slugs.filter((slug) => SETS[slug]).length).toBeGreaterThan(0);
+      await narrowedViews(page, [width], slugs);
+    });
+  }
 }
 
 test("at a phone width some bag page's column narrows a view, so the checks above cover one", {

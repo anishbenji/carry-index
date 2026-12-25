@@ -153,6 +153,12 @@ goruck:
 peak-design:
   name: Peak Design
   site: https://www.peakdesign.com
+orbitkey:
+  name: Orbitkey
+  site: https://www.orbitkey.com
+thule:
+  name: Thule
+  site: https://www.thule.com
 troubadour:
   name: Troubadour
   site: https://www.troubadourgoods.com

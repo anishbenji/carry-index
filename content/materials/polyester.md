@@ -21,7 +21,7 @@ An independent fact-check on 23 Oct 2026 compared every number and claim on this
 
 - A reputable source on bottle-to-fibre vs textile-to-textile rPET, and on rPET vs virgin yarn quality.
 
-## Sources (41, numbered as on the page)
+## Sources (42, numbered as on the page)
 
 1. [Britannica — Polyethylene terephthalate](https://www.britannica.com/science/polyethylene-terephthalate)
 2. [Swicofil — Fibre density chart](https://www.swicofil.com/commerce/basic-information/yarn-manual/density-chart)
@@ -59,8 +59,9 @@ An independent fact-check on 23 Oct 2026 compared every number and claim on this
 34. [ALPAKA — Flight Pouch Pro](https://alpakagear.com/products/flight-pouch-pro)
 35. [ALPAKA — Flight Tote M](https://alpakagear.com/products/flight-tote-m)
 36. [ALPAKA — Flight Tote L](https://alpakagear.com/products/flight-tote-l)
-37. [Cotopaxi — Allpa 18L Daypack](https://www.cotopaxi.com/products/allpa-18l-daypack)
-38. [Cotopaxi — Allpa 26L Daypack](https://www.cotopaxi.com/products/allpa-26l-daypack)
-39. [Troubadour — Apex Backpack 4.0](https://www.troubadourgoods.com/products/apex-backpack)
-40. [Troubadour — Apex Slim Backpack](https://www.troubadourgoods.com/products/apex-slim-backpack)
-41. [Troubadour — Apex Travel Backpack](https://www.troubadourgoods.com/products/apex-travel-backpack)
+37. [Pack Hacker — Thule Aion 28L Backpack](https://packhacker.com/travel-gear/thule/aion-28l/)
+38. [Cotopaxi — Allpa 18L Daypack](https://www.cotopaxi.com/products/allpa-18l-daypack)
+39. [Cotopaxi — Allpa 26L Daypack](https://www.cotopaxi.com/products/allpa-26l-daypack)
+40. [Troubadour — Apex Backpack 4.0](https://www.troubadourgoods.com/products/apex-backpack)
+41. [Troubadour — Apex Slim Backpack](https://www.troubadourgoods.com/products/apex-slim-backpack)
+42. [Troubadour — Apex Travel Backpack](https://www.troubadourgoods.com/products/apex-travel-backpack)

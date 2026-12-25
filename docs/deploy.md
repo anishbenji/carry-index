@@ -363,10 +363,13 @@ read it. Only approve public material. This workflow starts after it lands on `m
    run's `preview-site` by the summarized artifact ID into runner temp. Immediately before the gate, it
    checks the PR is still open against main at the approved head. The site and graph are inputs. Main's
    `bin.ts preview` seals and scans the site, emits its own `wrangler.jsonc`, checks the graph and requires
-   exactly one `X-Robots-Tag: noindex` for each of the six preview URLs before starting Wrangler.
+   exactly one `X-Robots-Tag: noindex` for each previewed page in `builtPages` (`/`, `/bags`, `/backpacks`,
+   the fabric backpack pages, `/bags/aer-city-pack-2`, `/fabrics/ultra`, any built combined listing, and every
+   numbered or comparison fallback page) before starting Wrangler.
    Both Workers use the same dry run, upload, verification, promotion and rollback checks.
-5. The credential-free smoke step compares six pages byte for byte and checks all seven security headers,
-   exact `X-Robots-Tag: noindex`, every redirect with a query, `/bags#backpacks` and a past-end 404.
+5. The credential-free smoke step compares every page in `builtPages` byte for byte and checks all seven security
+   headers, exact `X-Robots-Tag: noindex`, every redirect with a query, `/bags#backpacks` and a past-end 404 on
+   `/backpacks` and each built combined listing.
    Every short-address rule from main must still be present. The summary says when main has none.
    A PR that deliberately changes a short-address redirect fails the preview smoke check until main carries the change.
    A separate runner collects one Lighthouse run on `/backpacks`, prints scores in the summary and keeps
@@ -687,11 +690,10 @@ Dependabot does not update these pins; change them by hand, in their own pull re
 | uv (`version: 0.13.6`) | `ci.yml`, `data` job, `astral-sh/setup-uv` | |
 | `pyyaml==6.0.4`, `jsonschema==4.26.0` | `tools/validate-requirements.txt` | T10, "the validator requirements lock pins every package and supplies SHA-256 hashes" and "validation and unittest discovery use a shared hash-checked virtual environment" |
 | `GITLEAKS_VERSION` and `GITLEAKS_SHA256` | `ci.yml`, `secret-scan` job; change both together, the hash from the release's checksums file | the job's `sha256sum --check --strict` |
-| `wrangler` (`4.168.0`) | root and `apps/web` `package.json`, the same version in both. It is the tool that deploys the site, so it moves on its own, with the steps in "Moving Wrangler" below. Move it for an advisory or a feature the site needs | T6, the version it expects; T10, the `ignore` rules |
+| `wrangler` (`4.168.0`) | root `package.json`. It is the tool that deploys the site, so it moves on its own, with the steps in "Moving Wrangler" below. Move it for an advisory or a feature the site needs | T6, the version it expects; T10, the `ignore` rules |
 | `vite` (`8.3.8`) | `apps/web` and `apps/kit` `package.json`, the same version in both. It builds the site, and 8.4.0 changes the bundler and adds a package. Move it for an advisory or a feature the site needs, and compare the built site before and after | T10, the `ignore` rules |
 | `@types/bun` (`1.4.2`) | root `package.json`. The types describe the Bun that CI runs, so they match `bun-version`. Move them with a new Bun, in the same pull request | T10, the `ignore` rules |
 | `overrides.ws` | root `package.json` | `bun.lock` (`bun install --frozen-lockfile`) |
-| `overrides.chrome-launcher` (`1.2.3`) | root `package.json`. `@lhci/cli` 0.16.1 asks for `^0.13.4`, whose `rimraf` 3 locks a `glob` 7 with advisory GHSA-c6wh-w8c3-cv3g; Lighthouse CI's main branch made the same move with no code change (GoogleChrome/lighthouse-ci#1214). Remove it once a `@lhci/cli` release asks for 1.x | T10, "the chrome-launcher override lasts only while @lhci/cli still asks for 0.13" |
 | Node | `.node-version` (every `actions/setup-node` step reads it) | T10, "Node comes from .node-version wherever it is set up" |
 | Playwright for the airline checker | `tools/airline-checker/package.json`, outside the workspace; it runs daily from the main checkout (ADR-0032), so update it there by hand | |
 

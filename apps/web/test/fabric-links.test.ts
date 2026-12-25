@@ -6,6 +6,7 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { inputReader, RepoInputError } from "../../../packages/deploy/src/repo-read.ts";
 import { checkLinks, contentPages, loadContent, SHEETS } from "../build/notes.ts";
+import { FAMILY_NOTES, fabricNotePath, MAKER_NYLONS } from "../src/listing-view.ts";
 import { inlineText } from "../src/markdown.ts";
 import { FAMILIES } from "../src/pages.tsx";
 
@@ -16,19 +17,35 @@ const repo = fileURLToPath(new URL("../../../", import.meta.url));
 const articles = () => loadContent(`${repo}content/materials`, repo).articles;
 const count = (text: string, pattern: RegExp) => (text.match(pattern) ?? []).length;
 
+/** How many of the addresses name no fabric note the build makes, or a section their note does not have. */
+function brokenNotes(hrefs: readonly string[]): number {
+  const sections = new Map(
+    articles().map((a) => [
+      a.sheet.path,
+      new Set(a.blocks.flatMap((b) => (b.kind === "heading" && b.id ? [b.id] : []))),
+    ]),
+  );
+  return hrefs.filter((href) => {
+    const [path = "", anchor] = href.split("#");
+    return !sections.has(path) || (anchor !== undefined && !sections.get(path)?.has(anchor));
+  }).length;
+}
+
 describe("the listing's fabric family cards", () => {
   it("each link to a fabric note the build makes, at a section it has", () => {
-    const sections = new Map(
-      articles().map((a) => [
-        a.sheet.path,
-        new Set(a.blocks.flatMap((b) => (b.kind === "heading" && b.id ? [b.id] : []))),
-      ]),
-    );
-    const broken = FAMILIES.filter((family) => {
-      const [path = "", anchor] = family.href.split("#");
-      return !sections.has(path) || (anchor !== undefined && !sections.get(path)?.has(anchor));
-    }).length;
-    expect(broken, "family cards linking to a missing note or section").toBe(0);
+    expect(brokenNotes(FAMILIES.map((f) => f.href)), "family cards linking to a missing note or section").toBe(0);
+  });
+});
+
+describe("a bag page's fabric names", () => {
+  it("only ever link to a fabric note the build makes, at a section it has", () => {
+    const grades = ["ULTRA 200X", "ALUULA Graflyte", "DCF"].map((style) => fabricNotePath(style) ?? "");
+    const makers = [...MAKER_NYLONS.values()].map((id) => `/fabrics/nylon-makers#${id}`);
+    expect(
+      brokenNotes([...FAMILY_NOTES.values(), ...grades, ...makers]),
+      "fabric names linking to a missing note",
+    ).toBe(0);
+    expect(brokenNotes(["/fabrics/nowhere", "/fabrics/uhmwpe#nowhere"]), "the check finds a missing note").toBe(2);
   });
 });
 
@@ -38,7 +55,8 @@ describe("the Learn page", () => {
     const loaded = content.articles;
     const learn = contentPages(content, { models: [], listing: [] }).find((p) => p.file === "learn.html")?.page;
     const fabrics = learn?.kind === "learn" ? learn.fabrics : [];
-    const notes = loaded.filter((a) => /^\/fabrics\/(?!compare$)[a-z0-9-]+$/.test(a.sheet.path));
+    const own = loaded.filter((a) => /^\/fabrics\/(?!compare$)[a-z0-9-]+$/.test(a.sheet.path));
+    const notes = own.filter((a) => a.sheet.parent === undefined);
     const same =
       fabrics.length === notes.length &&
       notes.every((a, i) => fabrics[i]?.path === a.sheet.path && fabrics[i]?.title === a.title);
@@ -47,6 +65,13 @@ describe("the Learn page", () => {
       fabrics.some((f) => f.path === "/fabrics/canvas"),
       "Learn links the canvas note",
     ).toBe(true);
+    const parts = own.filter((a) => a.sheet.parent !== undefined);
+    expect(parts.length, "pages that belong to a fabric note").toBe(1);
+    for (const { sheet } of parts) {
+      const article = loaded.find((a) => a.sheet.path === sheet.parent);
+      const linked = JSON.stringify(article?.blocks ?? []).includes(`"${sheet.path}#`);
+      expect(linked, "the article a page belongs to links to it").toBe(true);
+    }
   });
 });
 
@@ -70,11 +95,12 @@ describe("the committed fabric notes (35 r12, P1)", () => {
     ).toBe(false);
   });
 
-  it("carry a series credit with three links on every note", () => {
-    const loaded = articles();
-    const emptyCredit = loaded.filter((a) => inlineText(a.credit).trim().length === 0).length;
+  it("carry a series credit with three links on every note, except a page that belongs to one", () => {
+    const loaded = articles().filter((a) => a.sheet.parent === undefined);
+    expect(loaded.length === SHEETS.length - 1, "one page belongs to a note").toBe(true);
+    const emptyCredit = loaded.filter((a) => inlineText(a.credit ?? []).trim().length === 0).length;
     expect(emptyCredit, "fabric notes missing credit text").toBe(0);
-    const wrongLinks = loaded.filter((a) => a.credit.filter((node) => node.kind === "link").length !== 3).length;
+    const wrongLinks = loaded.filter((a) => a.credit?.filter((node) => node.kind === "link").length !== 3).length;
     expect(wrongLinks, "fabric notes whose credit does not carry three links").toBe(0);
   });
 });

@@ -133,6 +133,55 @@ export function fabricNotePath(style: string): string | undefined {
 }
 
 /**
+ * The note a bag page links each fabric family's names to, where the grade has none of its own (`fabricNotePath`). A
+ * family not here stays plain text. ALPAKA's own two are a section of the UHMWPE note.
+ */
+export const FAMILY_NOTES: ReadonlyMap<string, string> = new Map([
+  ["X-Pac", fabricPath("x-pac")],
+  ["ECOPAK", fabricPath("ecopak")],
+  ["nylon", fabricPath("nylon")],
+  ["canvas", fabricPath("canvas")],
+  ["polyester", fabricPath("polyester")],
+  ["Axodyne", `${fabricPath("uhmwpe")}#house`],
+  ["Ultradyne", `${fabricPath("uhmwpe")}#house`],
+]);
+
+/**
+ * The start of the name of each nylon a maker calls its own, and the maker's section on "Nylon by maker". Other nylons,
+ * CORDURA and Robic among them, link to the nylon note, which covers them.
+ */
+export const MAKER_NYLONS: ReadonlyMap<string, string> = new Map([
+  ["Axoflux", "alpaka"],
+  ["Element Coated Nylon", "bellroy"],
+  ["Coated Baida Ripstop", "bellroy"],
+  ["Dura Lite Nylon", "bellroy"],
+  ["840d ballistic nylon 6", "evergoods"],
+  ["420d High Tenacity Nylon", "evergoods"],
+  ["210d HT nylon 6,6", "evergoods"],
+  ["Versa Shell", "peak-design"],
+  ["Mono Shell", "peak-design"],
+]);
+
+function familyNote({ style, family }: PublicBuild["shellFabrics"][number]): string | undefined {
+  const [, maker] = (family === "nylon" && [...MAKER_NYLONS].find(([name]) => style.startsWith(name))) || [];
+  return maker ? `${fabricPath("nylon-makers")}#${maker}` : FAMILY_NOTES.get(family);
+}
+
+/**
+ * The note a fabric named on a bag page links to. One name sold in two fabrics is shown with both ("NEO Shield 210D
+ * (Polyester / Nylon)"), so it matches no listed style and has no link.
+ */
+export function bagFabricPath(
+  style: string,
+  build: Pick<PublicBuild, "shellFabrics" | "secondaryFabrics" | "baseFabric">,
+): string | undefined {
+  const { shellFabrics, secondaryFabrics = [], baseFabric } = build;
+  const named = [...shellFabrics, ...secondaryFabrics, baseFabric].filter((fabric) => fabric?.style === style);
+  const [note, ...others] = new Set(named.map((fabric) => fabric && familyNote(fabric)));
+  return fabricNotePath(style) ?? (others.length ? undefined : note);
+}
+
+/**
  * The tag after one of a claim's sources when it covered another version of the bag (" – first EDX", an en dash
  * the owner chose on 1 Dec 2026), else empty. It follows that source only, so no other source reads as covering
  * another version (voice review, rule 2). The build note stays in the export; the card states the sources, never how
@@ -253,20 +302,11 @@ export function classRanges(models: readonly PublicModel[]): Partial<Record<Buil
 }
 
 /**
- * The fabric strip's "Used by" line for a fabric card covering `styles`: the listed models with a build in one of
- * them, grouped by maker line (`makerLine`) in listing order ("Aer City Pack Pro 2 24L and Travel Pack 4 28L; Ctactical
- * CT21 Lite"), so a model made with a second maker is listed under both ("Matador × Carryology"), apart from its
- * brand's own models. Models are not followed by their style: the fabric notes give it (owner, 9 Dec 2026). Empty
- * when no listed build uses them.
+ * The fabric strip's "Used by" line for a fabric card's models, grouped by maker line (`makerLine`) in listing order
+ * ("Aer City Pack Pro 2 24L and Travel Pack 4 28L; Ctactical CT21 Lite"), so a model made with a second maker is listed
+ * under both ("Matador × Carryology"), apart from its brand's own models. Models are not followed by their style: the
+ * fabric notes give it (owner, 9 Dec 2026). Empty when there are none.
  */
-export function usedBy(
-  models: readonly PublicModel[],
-  styles: readonly string[],
-  families: readonly string[] = [],
-): string {
-  return makerNames(fabricModels(models, styles, families));
-}
-
 function makerNames(models: readonly PublicModel[]): string {
   return byMakerLine(models)
     .map(([maker, group]) => `${maker} ${joinAnd(group.map((model) => model.name))}`)
@@ -366,7 +406,7 @@ export const FABRIC_TEXTS: Readonly<Record<Exclude<FabricPage["id"], "uhmwpe">, 
   "x-pac":
     "Standard X-Pac grades from Dimension-Polyant are a woven face, diagonal X-PLY yarns and a waterproof film pressed into one sheet. VX grades add a polyester taffeta backer, which X-Pac says helps hold stitches.",
   canvas:
-    "Waxed canvas is cotton canvas dressed with wax, which helps rain bead and run off. The wax darkens the cloth and wears pale where the bag folds, and fresh wax renews it.",
+    "Waxed canvas is a cotton or polyester canvas dressed with wax, which helps rain bead and run off. On cotton, the wax darkens the cloth and wears pale where the bag folds, and fresh wax renews it.",
   ecopak:
     "ECOPAK is Challenge Outdoor’s line of laminated pack fabrics. Standard grades have a woven recycled-polyester face, diagonal CrossPly yarns and a film bonded into one sheet. EPX grades add a ripstop backer on the inside, and EPLX grades leave the film bare. Hybrid grades such as EPLX600 MultiCam are not 100% recycled.",
 };
