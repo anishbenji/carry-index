@@ -1,22 +1,14 @@
-import { describe, expect, it } from "vitest";
-import { initListingControls } from "../src/scripts/controls-dom.ts";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { initBootedListingControls } from "../src/scripts/controls-dom.ts";
 import { initListing } from "../src/scripts/listing-dom.ts";
-import type { StorageLike } from "../src/scripts/prefs.ts";
 import { facetFixture } from "./facet-fixture.ts";
 import { choices, openPanel } from "./pack-panel.ts";
+import { stubListingScript } from "./shipped-controls.ts";
 
-function memoryStorage(): StorageLike {
-  const data = new Map<string, string>();
-  return {
-    getItem: (k) => data.get(k) ?? null,
-    setItem: (k, v) => {
-      data.set(k, v);
-    },
-    removeItem: (k) => {
-      data.delete(k);
-    },
-  };
-}
+beforeEach(() => {
+  localStorage.clear();
+  sessionStorage.clear();
+});
 
 const LISTING_HTML = `<!DOCTYPE html><html><body>
   ${facetFixture([], 2)}
@@ -42,7 +34,6 @@ const kind = (doc: Document, name: string) => {
   if (!button) throw Error(name);
   return button;
 };
-const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
 
 function deferred<T>() {
   let resolve!: (value: T) => void;
@@ -59,17 +50,14 @@ describe("a build-class chip clicked while the table loads", () => {
   it("toggles the chip and filters the listing on that first click", async () => {
     const doc = makeDoc();
     const pending = deferred<{ initListing: typeof initListing }>();
-    initListingControls(doc, {
-      storage: memoryStorage(),
-      session: memoryStorage(),
-      loadListing: () => pending.promise,
-    });
+    stubListingScript(() => pending.promise);
+    initBootedListingControls(doc);
     doc.querySelector(".table-scroll")?.dispatchEvent(new FocusEvent("focusin", { bubbles: true }));
     const chip = kind(doc, "Structured");
     chip.dispatchEvent(new Event("pointerdown", { bubbles: true }));
     chip.dispatchEvent(new MouseEvent("click", { bubbles: true }));
     pending.resolve({ initListing });
-    await flush();
+    await vi.dynamicImportSettled();
     expect(chip.getAttribute("aria-pressed")).toBe("true");
     expect(doc.querySelector<HTMLElement>('[data-model="a"]')?.hidden).toBe(true);
     expect(doc.querySelector<HTMLElement>('[data-model="b"]')?.hidden).toBe(false);
@@ -83,11 +71,8 @@ describe("every click while the island loads counts, not only the last (r19, P3)
   const start = () => {
     const doc = makeDoc();
     const pending = deferred<{ initListing: typeof initListing }>();
-    initListingControls(doc, {
-      storage: memoryStorage(),
-      session: memoryStorage(),
-      loadListing: () => pending.promise,
-    });
+    stubListingScript(() => pending.promise);
+    initBootedListingControls(doc);
     const click = (el: Element) => {
       el.dispatchEvent(new Event("pointerdown", { bubbles: true }));
       el.dispatchEvent(new MouseEvent("click", { bubbles: true }));
@@ -97,7 +82,7 @@ describe("every click while the island loads counts, not only the last (r19, P3)
     const shown = () => [...doc.querySelectorAll<HTMLElement>("[data-model]")].filter((li) => !li.hidden).length;
     const mount = async () => {
       pending.resolve({ initListing });
-      await flush();
+      await vi.dynamicImportSettled();
     };
     return { doc, click, chip, shown, mount };
   };
@@ -179,18 +164,14 @@ describe("a sortable header once the island has mounted", () => {
 describe("tabbing into the comparison table's scroll area", () => {
   it("starts loading the island, so the header buttons exist before the next Tab", async () => {
     const doc = makeDoc();
-    let loads = 0;
-    initListingControls(doc, {
-      storage: memoryStorage(),
-      session: memoryStorage(),
-      loadListing: async () => {
-        loads += 1;
-        return { initListing };
-      },
-    });
+    const mounts = vi.fn(initListing);
+    const requested = stubListingScript(async () => ({ initListing: mounts }));
+    initBootedListingControls(doc);
+    expect(requested).not.toHaveBeenCalled();
     doc.querySelector(".table-scroll")?.dispatchEvent(new FocusEvent("focusin", { bubbles: true }));
-    await flush();
-    expect(loads).toBe(1);
+    await vi.dynamicImportSettled();
+    expect(requested).toHaveBeenCalledTimes(1);
+    expect(mounts).toHaveBeenCalledTimes(1);
     expect(doc.querySelector("th[data-sort-key] button")).not.toBeNull();
   });
 });

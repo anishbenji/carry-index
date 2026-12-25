@@ -201,10 +201,10 @@ describe("backpack listing", () => {
     button("Reset filters")?.click();
     expect([from.value, from.hasAttribute("aria-invalid"), location.search]).toEqual(["", false, "?sort=gpl-asc"]);
     expect(shown()).toEqual(["other", "mixed"]);
-    expect(document.activeElement).toBe(button("Able Carry"));
+    expect(document.activeElement).toBe(document.querySelector("[data-facets-open]"));
     dispose();
   });
-  it("resets a range matching every bag and focuses Sort when Maker is redundant", () => {
+  it("resets a range matching every bag and focuses Filter and sort", () => {
     history.replaceState(null, "", "/backpacks?volume=0-99");
     const dispose = render(() => <BackpacksPage models={models} drawings={{}} />, document.body);
     initDirectory(document);
@@ -214,7 +214,7 @@ describe("backpack listing", () => {
     );
     expect(reset?.hidden).toBe(false);
     reset?.click();
-    expect(document.activeElement?.id).toBe("cj-sort");
+    expect(document.activeElement).toBe(document.querySelector("[data-facets-open]"));
     expect(location.search).toBe("");
     dispose();
   });

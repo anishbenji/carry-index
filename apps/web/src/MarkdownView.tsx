@@ -14,8 +14,8 @@ import { inlineText } from "./markdown.ts";
  * body cells carry `data-quoted`, which `copy-check`'s AI idiom and claim-tag groups skip (process voice still
  * reads them). A figure is an `<img>` of a file the site serves (never inlined: the page budget),
  * sized so it shifts nothing as it loads, with its caption; a row of figures sits in one `.figs` box. Each section,
- * a level-2 heading and the blocks up to the next one, sits in its own `<section class="part">`, which the notes'
- * stylesheet lays out only as it nears the viewport; blocks before the first such heading stay loose.
+ * a level-2 heading and the blocks up to the next one, sits in its own `<section class="part">`; blocks before the
+ * first such heading stay loose.
  */
 export function Markdown(props: { blocks: readonly Block[] }) {
   let heading: string | undefined;

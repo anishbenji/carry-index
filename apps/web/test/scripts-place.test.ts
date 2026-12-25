@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { bootScript } from "../src/scripts/boot.ts";
-import { initListingControls } from "../src/scripts/controls-dom.ts";
+import { initBootedListingControls } from "../src/scripts/controls-dom.ts";
+import { blockStorage } from "./shipped-controls.ts";
 
 function listing(
   options: {
@@ -55,7 +56,8 @@ function listing(
     requestAnimationFrame: (cb: FrameRequestCallback) => frames.push(cb),
   });
   Object.defineProperty(doc, "defaultView", { value: view });
-  initListingControls(doc, { storage: null, session: null });
+  blockStorage("localStorage", "sessionStorage");
+  initBootedListingControls(doc);
   const runFrames = () => {
     for (let i = 0; i < 2; i++) {
       const now = frames;

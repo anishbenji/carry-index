@@ -1064,6 +1064,25 @@ describe("loadDrawings reads only the catalogue's approved drawings (35 r8, P1)"
     }
   });
 
+  it("accepts a front alone only for a set that declares its side, back and ¾ absent", async () => {
+    const { repo, done } = await fullRepo();
+    try {
+      const row = { ...SYNTHETIC_CENTRES, [code]: { front: [5, 10], side: null, back: null, iso: null } } as const;
+      const boxes = { [code]: { front: [2, 18, [0, 0, 10, 20]] } } as const;
+      const views = (...names: View[]) => [
+        { slug, drawings: names.map((view) => ({ view: CATALOGUE_VIEW[view], file: drawingFile(code, view) })) },
+      ];
+      expect(() => loadDrawings(repo, views("front", "iso"), boxes, {}, row)).toThrow(/iso view conflicts/);
+      const front = drawingFile(code, "front");
+      const { sets, files, pictures } = loadDrawings(repo, views("front"), boxes, {}, row);
+      expect([...files.keys()]).toEqual([front]);
+      expect(sets[slug]).toEqual({ front: { src: servedAddress(files, front), width: 10, height: 20, scale: 1.25 } });
+      expect([...pictures.keys()]).toEqual([servedAddress(files, front)]);
+    } finally {
+      done();
+    }
+  });
+
   it("gives a tilted front and back their lines' place and scale, and a level one none", async () => {
     const { repo, done } = await fullRepo();
     try {

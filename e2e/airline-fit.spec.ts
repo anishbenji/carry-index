@@ -358,7 +358,9 @@ test.describe("list cards without JavaScript", () => {
 
 test("airline counts follow the selected version and the version left by a fabric filter", async ({ page }) => {
   const id = "bag-aer-city-pack-2";
-  const part = Math.floor(backpacksByWeight().indexOf(id) / CARDS_IN_HTML) + 1;
+  const at = backpacksByWeight().indexOf(id);
+  expect(at, `${id} is on the backpacks list`).toBeGreaterThanOrEqual(0);
+  const part = Math.floor(at / CARDS_IN_HTML) + 1;
   await gotoReady(page, part > 1 ? `/backpacks/page/${part}` : "/backpacks");
   const card = page.locator(`#${id}`);
   const fit = card.locator(".af");
