@@ -1,0 +1,148 @@
+model:
+  id: pioneer-carry-duration-pack
+  brand: pioneer-carry
+  label: Duration Pack 2.0
+  family: Duration Pack
+  category: backpack
+  carry_modes: [backpack_straps, hand]
+  use: [travel, edc]
+  build_class: structured
+  drawings:
+  - file: drawings/pioneer-carry-duration-pack/sketch/pioneer-carry-duration-pack-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: pioneer-carry-duration-pack-mandarin-840
+    credit: Carry Journal
+    permission: own
+  - file: drawings/pioneer-carry-duration-pack/sketch/pioneer-carry-duration-pack-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: pioneer-carry-duration-pack-mandarin-840
+    credit: Carry Journal
+    permission: own
+  - file: drawings/pioneer-carry-duration-pack/sketch/pioneer-carry-duration-pack-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: pioneer-carry-duration-pack-mandarin-840
+    credit: Carry Journal
+    permission: own
+  - file: drawings/pioneer-carry-duration-pack/sketch/pioneer-carry-duration-pack-sketch-side.svg
+    kind: drawing
+    view: side
+    shows_variant: pioneer-carry-duration-pack-mandarin-840
+    credit: Carry Journal
+    permission: own
+  - file: drawings/pioneer-carry-duration-pack/sketch/pioneer-carry-duration-pack-sketch-open.svg
+    kind: drawing
+    view: open
+    label: Main compartment
+    shows_variant: pioneer-carry-duration-pack-mandarin-840
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews:
+  - source: brooks-review-pioneer-duration-pack-2
+    covers: "Reviews version 2.0. Near perfectly sized: about as large as would go at your feet on a plane, and not overly large around town."
+    used_for: []
+  pitch:
+    text: "A work backpack with a suspended sleeve for a large laptop."
+    basis: ours
+    decided: '2026-12-25'
+    source: pioneer-carry-duration-pack
+variants:
+- id: pioneer-carry-duration-pack-mandarin-840
+  name: Duration Pack 2.0
+  page: pioneer-carry-duration-pack
+  link:
+    url: https://pioneercarry.com/products/duration-pack
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell:
+    - mandarin-840
+    shell_as_written: "MANDARIN 840™"
+    lining: "3XD nylon ripstop"
+  volume_l: 22
+  weight_g: 970
+  dims_cm: { h: 43.2, w: 27.9, d: 20.3 }
+  as_written:
+    weight: "2.1 lbs / .97 kg"
+    volume: "22L capacity"
+    dims: "H:17\" W:11\" D:8\""
+  laptop:
+    max_in: 17
+  units:
+    weight:
+      metric: { g: 970, from: maker }
+      imperial: { lb: 2.1, from: maker }
+    dims:
+      metric: { cm: [43.2, 27.9, 20.3], from: converted }
+      imperial: { in: [17, 11, 8], from: maker }
+  price:
+    amount: 349
+    currency: USD
+    seller: pioneer-carry
+  warranty: Pioneer Carry covers defects in materials and workmanship for the life of the pack.
+  colourways:
+  - name: Forest
+    shell: mandarin-840
+  - name: Black
+    shell: mandarin-840
+  - name: Navy
+    shell: mandarin-840
+  checks:
+  - date: '2026-12-25'
+    source: pioneer-carry-duration-pack
+    basis: page
+    method: Maker product page, read live.
+    fields: [name, fabric.shell, volume_l, weight_g, dims_cm, price, colourways, laptop, warranty]
+  - date: '2026-12-25'
+    source: pioneer-compare-backpacks
+    basis: page
+    method: Lining row of the maker comparison.
+    fields: [fabric.lining]
+  card:
+    opens:
+      value: clamshell
+      words: Full-open main compartment
+      basis: page
+      source: pioneer-carry-duration-pack
+      read: '2026-12-25'
+      quote: "Full-open main compartment"
+    laptop_access: null
+    laptop_fits:
+      value:
+        inches: 17
+        device: laptop
+      basis: page
+      source: pioneer-carry-duration-pack
+      read: '2026-12-25'
+      quote: "Fits most 17” laptops"
+    zips:
+    - words: "YKK VISLON® zips"
+      basis: page
+      source: pioneer-carry-duration-pack
+      read: '2026-12-25'
+      quote: "Large YKK Vizlon™ zippers"
+    max_load: null
+    hip_belt: null
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets: null
+    hidden_pocket: null
+    luggage_pass_through:
+      value: true
+      basis: page
+      source: pioneer-carry-duration-pack
+      read: '2026-12-25'
+      quote: "Heavy duty luggage strap on back panel"
+features:
+- id: pioneer-carry-duration-pack-feature
+  text: "The lower front pocket fits over-ear headphones."
+  scope: design
+  status: approved
+  sources:
+  - pioneer-compare-backpacks
+  applies_to:
+  - pioneer-carry-duration-pack-mandarin-840
+claims: []

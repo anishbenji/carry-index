@@ -1,0 +1,125 @@
+model:
+  id: alpaka-elements-tech-case-max
+  brand: alpaka
+  label: Elements Tech Case Max
+  family: Elements Tech Case
+  category: pouch
+  sub_styles: [tech-pouch]
+  carry_modes: [hand, shoulder]
+  use: [edc, travel]
+  build_class: structured
+  drawings:
+  - file: drawings/alpaka-elements-tech-case-max/sketch/alpaka-elements-tech-case-max-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: alpaka-elements-tech-case-max
+    credit: Carry Journal
+    permission: own
+  - file: drawings/alpaka-elements-tech-case-max/sketch/alpaka-elements-tech-case-max-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: alpaka-elements-tech-case-max
+    credit: Carry Journal
+    permission: own
+  - file: drawings/alpaka-elements-tech-case-max/sketch/alpaka-elements-tech-case-max-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: alpaka-elements-tech-case-max
+    credit: Carry Journal
+    permission: own
+  - file: drawings/alpaka-elements-tech-case-max/sketch/alpaka-elements-tech-case-max-sketch-open.svg
+    kind: drawing
+    view: open
+    label: Main compartment
+    shows_variant: alpaka-elements-tech-case-max
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews: []
+  pitch:
+    text: "A tech organiser you can wear as a sling with the supplied strap."
+    basis: ours
+    decided: '2026-12-25'
+    source: alpaka-elements-tech-case-max
+variants:
+- id: alpaka-elements-tech-case-max
+  name: Elements Tech Case Max
+  page: alpaka-elements-tech-case-max
+  link:
+    url: https://alpakagear.com/products/elements-tech-case-max
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell:
+    - alpaka-ultradyne-400d
+    shell_as_written: "ULTRADYNE 400D; 840D ballistic nylon back panel"
+  volume_l: 2.8
+  weight_g: 428
+  dims_cm: { h: 15.5, w: 24, d: 9.5 }
+  as_written:
+    weight: "Weight (Ultradyne): 428g (0.9lbs)"
+    volume: "2.8L"
+    dims: "Height: 15.5cm (6.1\") Width: 24cm (9.5”) Depth: 9.5cm (3.7\")"
+  shoulder_strap: { cm: [80, 140], in: [31.5, 55.1] }
+  units:
+    weight:
+      metric: { g: 428, from: maker }
+      imperial: { lb: 0.94, from: converted }
+    dims:
+      metric: { cm: [15.5, 24, 9.5], from: maker }
+      imperial: { in: [6.1, 9.5, 3.7], from: maker }
+  price:
+    amount: 92
+    currency: USD
+    seller: alpaka
+  warranty: Lifetime warranty against manufacturing defects; repair first, else store credit or a replacement of the same value
+  made_in: China
+  colourways:
+  - name: Black
+    shell: alpaka-ultradyne-400d
+  - name: Gray
+    shell: alpaka-ultradyne-400d
+  checks:
+  - date: '2026-12-25'
+    source: alpaka-elements-tech-case-max
+    basis: page
+    method: Maker product page, read live.
+    fields: [name, fabric.shell, volume_l, weight_g, dims_cm, price, colourways, shoulder_strap]
+    note: "The printed 0.9 lb is a rounding 4.6% under 428 g, so the pounds are converted from the grams. The page's lining text (150D polyester, gray) disagrees with ALPAKA's photos (orange), so no lining is recorded."
+  - date: '2026-12-25'
+    source: alpaka-warranty
+    basis: page
+    method: Brand-wide warranty page.
+    fields: [warranty]
+  - date: '2026-12-25'
+    source: alpaka-our-quality
+    basis: page
+    method: Brand-wide production page.
+    fields: [made_in]
+  card:
+    opens: null
+    laptop_access: null
+    laptop_fits: null
+    zips:
+    - words: "YKK AquaGuard zips"
+      basis: page
+      source: alpaka-elements-tech-case-max
+      read: '2026-12-25'
+      quote: "YKK AquaGuard zippers with nylon zipper pulls"
+    max_load: null
+    hip_belt: null
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets: null
+    hidden_pocket: null
+    luggage_pass_through: null
+features:
+- id: alpaka-elements-tech-case-max-feature
+  text: "You can feed a cable through a dedicated opening in the case."
+  scope: design
+  status: approved
+  sources:
+  - alpaka-elements-tech-case-max
+  applies_to:
+  - alpaka-elements-tech-case-max
+claims: []
