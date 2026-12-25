@@ -264,17 +264,13 @@ export function initDirectory(doc: Document): void {
           active.focus({ preventScroll: true });
       }
     }
-    const visibleModels = new Set<string>();
-    const visibleVersions = new Set<string>();
     rows.forEach((row, i) => {
       const hidden = p.hide[i] === true;
       row.el.hidden = hidden;
-      if (!hidden && row.el.dataset.model) visibleModels.add(row.el.dataset.model);
       if (!LARGE && row.jump) row.jump.hidden = hidden;
       if (row.table) row.table.hidden = hidden;
       row.versions.forEach((version, j) => {
         const vhide = p.vhide[i]?.[j] === true;
-        if (!hidden && !vhide && version.slug) visibleVersions.add(`${row.el.dataset.model}/${version.slug}`);
         if (version.el !== row.el) version.el.hidden = vhide;
       });
       for (const pane of row.panes) pane.hidden = p.vhide[i]?.[Number(pane.dataset.bp) - 1] === true;
@@ -296,14 +292,6 @@ export function initDirectory(doc: Document): void {
     if (plot && changed) {
       plot.match = [rows, chosen, label, makers];
       plot.refresh?.();
-    }
-    for (const mark of doc.querySelectorAll<SVGElement>(".chart [data-m]")) {
-      // A dot needs one matching version. A bar needs one at each end, with endpoints separated by |.
-      const groups = mark.dataset.v?.split("|");
-      const dim = groups
-        ? groups.some((group) => !group.split(" ").some((v) => visibleVersions.has(`${mark.dataset.m}/${v}`)))
-        : !visibleModels.has(mark.dataset.m ?? "");
-      mark.classList.toggle("dimmed", dim);
     }
     if (backpacks && changed) {
       markedFilter = filter;

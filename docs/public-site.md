@@ -331,52 +331,15 @@ fabric family notes) is in `src/pages.tsx`.
   live region says how many bags are in view, and between which volumes and weights.
 - `src/weight/compare.ts` holds up to five bags. They stay highlighted whatever the filters leave, wherever the zoomed
   part shows them, only they are named, and each is listed with its fabrics and weights on a button that removes it.
-- The chart on `/pouches` marks each build class by shape as well as colour (WCAG 1.4.1): structured an ink dot, ultralight a
-  signal-coloured square on the dot's centre and size, packable a purple ring; the legend's swatches match. A model's
-  other builds take the smaller size (`dot-2`) in the same shape, and its range bar takes its class colour
-  (`vbar c-<class>`).
-- `src/chart.ts` lays out that chart at build time. The axes round out to 5 L and 200 g steps.
-  Longer model names get space first, with ties broken by model slug. Each full name stays inside the plot
-  and clear of other names, dots, weight ranges and the density captions for both unit systems. Grid and
-  density lines run on behind a name, whose halo in the sheet's colour keeps them off its letters. A short leader points toward a displaced name.
-  If a dense catalogue runs out of room, the build doubles the height and recalculates the geometry,
-  label positions and CSS angles together. Filtering dims a weight range when either end has no matching version.
-  Each density slot holds the corresponding line in whichever unit is showing, ten in
-  metric (60 down to 15 g/L in fives) and nine in imperial (7, 8, 9, 10, 11, 12, 15, 20 and 30 L/lb; in imperial the
-  tenth slot sits on the last line, unseen). Each slot is a group of class `r<metric rate> s<i>` that takes its
-  colour token in both units (`--y` in `src/listing.css`, red for heavy to teal for light, with dark values,
-  each line at 3:1 or more against the page as painted), and a unit with no line for it adds `no-m` or `no-i`. Every
-  density line passes through the data origin, so each slot is drawn as one long line from the origin, clipped to the
-  plot (`#chartPlot`), and the stylesheet turns it to the slot's angle for the unit showing: `--a-m` or `--ai`,
-  worked out at build time (`chartSlotCss`) and appended to the listing stylesheet, because the Content Security
-  Policy allows no inline `style` attribute. Pressing Metric or Imperial turns each line about the origin to its new
-  rate over 520 ms (ease-in-out; a slot with no line in the new unit fades out on `stroke-opacity`, so a theme
-  switch, which changes only `opacity`, does not animate the lines), fades its outgoing label over the first half and the incoming one over the second,
-  and crossfades the weight ticks over 0.45 s, as v29 does, with no script (once its fade ends, the
-  unit not showing is `visibility: hidden` as well as transparent; `visibility` transitions with the same timing as
-  `opacity`, so a fading element stays visible until its fade ends); under
-  `prefers-reduced-motion: reduce` the switch is instant, and a page loaded in imperial draws in place (a transition
-  never runs on the first style). The reference values follow one rule: every reference value a reader sees on a
-  chart (gridlines, tick labels and the density lines) is a round number in the unit shown. A value is never
-  converted from the other unit and printed with its decimals. Each unit gets its own round set. Metric: multiples
-  of 5 g/L. Imperial: whole numbers of L/lb, spaced so the lines sit about as evenly as the metric ones. The slings
-  and pouches charts take theirs from one fixed list (`COMPACT_LINES`): 10 to 1,000 g/L, about 1.4 times apart, and 1 to
-  45 L/lb, whose first step stays wide. They draw from just past the densest mark to just past the lightest, where the
-  list reaches that far, and leave out a line whose caption has no clear place. The pound
-  ticks fall every 0.25 lb on the pouches chart and every 0.5 lb elsewhere, each at its weight in grams. `chartReferenceLabelFindings` in
-  `packages/checks/src/chart-labels.ts` checks a built page for it, and CI runs it over every page the web app
-  builds from the real catalogue (`apps/web/test/static-site.test.ts`; it is not part of the deploy gate): a `<text>`
-  in an inline SVG (other than a model label, `lbl`) showing a decimal number with a unit (a whole word, so "2.2 lbs"
+- Every reference value a reader sees on a chart (gridlines, tick labels and the density lines) is a round number in the
+  unit shown. A value is never converted from the other unit and printed with its decimals. Each unit gets its own round
+  set. The guides of `/slings`, `/pouches`, `/totes` and `/duffels` come from one fixed list (`COMPACT_LINES`): 10 to
+  1,000 g/L, about 1.4 times apart, and 1 to 45 L/lb, whose first step stays wide. `chartReferenceLabelFindings` in
+  `packages/checks/src/chart-labels.ts` finds a chart that breaks this, and CI runs it over every page the web app builds
+  and the still picture of each list's chart (`apps/web/test/static-site.test.ts`; it is not part of the deploy gate): a
+  `<text>` in an SVG (other than a bag's name) showing a decimal number with a unit (a whole word, so "2.2 lbs"
   counts and "1.5 gsm" does not) fails, except an exact quarter-pound tick on the pouches page or an exact half-pound tick elsewhere.
-  The chart has the left and bottom axes in the ink colour
-  and no frame; a short leader from a dot to a label placed above or below it; and, where a model has builds of different weights at one volume, a faint rounded bar from its
-  lightest to its heaviest build behind the dots; a build at the same volume and weight as one already drawn for its
-  model adds no dot, so it shows as one plain dot (each dot names its model's slug in `data-m`; two models may
-  share a point). The rate-line labels stay in the readable text colour: the
-  `fill` of `.chart .ray-l` in `src/listing.css` is the one switch to colour them by line instead
-  (`fill: var(--y)`), which six of the light colours would fail at 4.5:1.
-- On a narrow screen the pouches chart keeps a minimum width of 860 px (its viewBox width), so its text is never drawn
-  below its stated size; it scrolls sideways inside its box (labelled "Weight against volume chart"). On paper it fits the page. On a phone (under 700 px) the
+- On a phone (under 700 px) the
   comparison table keeps its sticky model column narrow enough for Weight to show alongside it; it scrolls inside a box at most 75 % of the screen tall, with its header
   row and model column kept in view; a link focused there has a scroll margin that keeps it clear of the header row.
   The box is named by its caption ("UHMWPE backpacks side by side").
@@ -781,7 +744,7 @@ The gallery and full-screen viewer rules are absent from every other page.
 chart, the list of cards, listing controls, comparison table and its bold row headers scoped to
 `.table-scroll tbody th`, about section, title block) and is inlined into the listing, with the build switch rules after it.
 The directory (`/bags`) draws no card, chart or table: its sheet (`bags.css`) is `src/listing.css` without the blocks
-marked `--card` (all of `card.css`, marked where it is imported), `--catalogue`, `--comparison` and `--old-chart`, or the
+marked `--card` (all of `card.css`, marked where it is imported), `--catalogue` and `--comparison`, or the
 rules added for each list's cards. It keeps the blocks marked `--facets` (the jump links, filters and count, which the
 lists take too) and `--dir` (its own). The section titles and mark colours all of them share are in `src/titles.css`. The build
 fails if `/bags` matches a rule left out. The bag
@@ -798,9 +761,6 @@ The shared sheet comes in two forms: the rules only some fabric notes use (the a
 sit in one block marked `@supports (--note-extras: 1)` in `src/notes.css`, and `build/site.ts` strips that block
 (`withoutNoteExtras`) from the sheet of every page that uses none of them (`needsNoteExtras`): the fabric notes hub,
 about, sources and 404 pages, and the bag and listing sheets, so the hub stays under its 14 kB budget.
-The rules only the older chart uses sit in blocks marked `@supports (--old-chart: 1)` in `src/listing.css`. A combined
-backpack-type list whose chart is not loaded separately (`/pouches`) keeps them; every other sheet drops them. The rules both
-charts use (line weights, print, forced colours, skipped rendering off screen) stay outside those blocks.
 Bag pages share the rules for unscaled panels, solo drawings, missing drawings and unverified figures. Only wide
 layouts, photo galleries and multiple versions need the larger optional blocks. Drawings or photos add the fixed
 alignment rules. A gallery adds crop and pane rules. Multi-version bags use the largest version count for their switch type

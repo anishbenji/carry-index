@@ -21,7 +21,6 @@ import {
 } from "./listing-view.ts";
 import { VolumeSpread, WeightSpread } from "./measures.tsx";
 import {
-  Chart,
   ClassRange,
   Comparison,
   ComparisonKey,
@@ -364,7 +363,7 @@ export function BackpacksPage(props: {
                 <ClassRange label={packableLabel(models)} range={ranges.packable} one={packableBuilds(models) === 1} />
               </p>
             )}
-            {props.plot ? (
+            {props.plot && (
               <div
                 id="vplot"
                 data-src={props.plot.script}
@@ -467,15 +466,6 @@ export function BackpacksPage(props: {
                     .join(" ")}
                 </small>
               </div>
-            ) : (
-              props.group && (
-                <>
-                  <Chart preset={props.group.chart} models={models} backpacks />
-                  <p class="legend">
-                    <For each={classes}>{(c) => <span class={`lg c-${c}`}>{CLASS_NAMES[c]}</span>}</For>
-                  </p>
-                </>
-              )
             )}
           </Show>
         </section>

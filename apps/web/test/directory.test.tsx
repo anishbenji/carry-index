@@ -7,6 +7,7 @@ import { allowListRow } from "../../../packages/deploy/src/allow-list.ts";
 import { crawlerFiles } from "../build/notes.ts";
 import { sharingCards } from "../build/sharing.ts";
 import { assembleSite, DIRECTORY_BRIEF_BYTES, edgeBytes, sitePages } from "../build/site.ts";
+import { weightAssets } from "../build/weight-chart.ts";
 import { BackpacksPage } from "../src/BackpacksPage.tsx";
 import { BagsPage } from "../src/BagsPage.tsx";
 import { pagePath } from "../src/content-routes.ts";
@@ -89,7 +90,7 @@ describe("the pouches listing", () => {
     expect(combinedListings([{ ...SMALL, category: "pouch", builds: [] }])).toEqual([]);
   });
 
-  it("lists a half-litre pouch with drawings, a chart and a directory link but no airline fit", () => {
+  it("lists a half-litre pouch with drawings, a chart and a directory link but no airline fit", async () => {
     const pouch = smallBag(
       { category: "pouch", name: "Zip", subStyles: ["travel-pouch"], carryModes: [] },
       0.5,
@@ -108,17 +109,20 @@ describe("the pouches listing", () => {
     expect(shortAddressRules([pouch], [], files)).toBe("");
     const page = pages.find(({ file }) => file === "pouches.html")?.page;
     if (page?.kind !== "backpacks") throw new Error("missing pouch listing");
-    expect(page.group).toMatchObject({ title: "Pouches", path: "/pouches", chart: "compact", drawingScale: "common" });
+    expect(page.group).toMatchObject({ title: "Pouches", path: "/pouches", drawingScale: "common", scale: "slings" });
+    const { files: made, frame } = await weightAssets(page.models, page.group?.scale);
+    const plot = { ...frame, script: "/assets/weight-chart-12345678.js" };
     const root = document.createElement("div");
-    const dispose = render(() => <BackpacksPage {...page} />, root);
+    const dispose = render(() => <BackpacksPage {...page} plot={plot} />, root);
     try {
       expect(root.querySelector("h1")?.textContent?.trim()).toBe("Pouches");
       expect(root.querySelectorAll(".cards .card")).toHaveLength(1);
       expect(root.querySelector(".cards .card")?.textContent).toContain("0.5");
       expect(root.querySelector(".listing-draw img")).toBeTruthy();
-      expect(root.querySelector('svg.chart .dot[data-m="zip"]')).toBeTruthy();
-      expect(root.querySelector("svg.chart")?.textContent).toContain("0.25\u202flb");
-      expect(chartReferenceLabelFindings(root.innerHTML, page.group?.file)).toEqual([]);
+      const still = made.get(root.querySelector("#vplot img")?.getAttribute("src")?.slice(1) ?? "") ?? "";
+      expect(still).toContain('data-m="zip"');
+      expect(still).toContain(">Zip</text>");
+      expect(chartReferenceLabelFindings(still, page.group?.file)).toEqual([]);
       expect(root.querySelector(".af, [data-fit]")).toBeNull();
       expect(root.innerHTML).not.toMatch(/NaN|Infinity/);
     } finally {
@@ -1199,8 +1203,8 @@ it("keeps combined addresses disjoint and numbers a list from its 21st bag", () 
   const sling = bag("small", 3, { category: "sling" });
   const tote = bag("canvas", 8, { category: "tote" });
   const groups = [
-    { types: ["sling", "crossbody"], title: "Small", chart: "compact", drawingScale: "common" },
-    { types: ["tote", "duffel"], title: "Large", chart: "standard", drawingScale: "bands" },
+    { types: ["sling", "crossbody"], title: "Small", drawingScale: "common", scale: "slings" },
+    { types: ["tote", "duffel"], title: "Large", drawingScale: "bands", scale: "slings" },
   ] as const;
   expect(combinedListings([sling, tote], groups).map((g) => g.path)).toEqual(["/slings", "/totes"]);
   expect(() => combinedListings([], [...groups, groups[0]])).toThrow(/claim sling/);
