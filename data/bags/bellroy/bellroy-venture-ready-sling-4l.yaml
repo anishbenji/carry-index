@@ -1,0 +1,144 @@
+model:
+  id: bellroy-venture-ready-sling-4l
+  brand: bellroy
+  label: Venture Ready Sling 4L
+  family: Venture Ready Sling
+  category: sling
+  sub_styles: [edc-sling]
+  carry_modes: [shoulder]
+  use: [edc, travel]
+  build_class: structured
+  drawings:
+  - file: drawings/bellroy-venture-ready-sling-4l/sketch/bellroy-venture-ready-sling-4l-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: bellroy-venture-ready-sling-4l-baida-nylon
+    credit: Carry Journal
+    permission: own
+  - file: drawings/bellroy-venture-ready-sling-4l/sketch/bellroy-venture-ready-sling-4l-sketch-side.svg
+    kind: drawing
+    view: side
+    shows_variant: bellroy-venture-ready-sling-4l-baida-nylon
+    credit: Carry Journal
+    permission: own
+  - file: drawings/bellroy-venture-ready-sling-4l/sketch/bellroy-venture-ready-sling-4l-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: bellroy-venture-ready-sling-4l-baida-nylon
+    credit: Carry Journal
+    permission: own
+  - file: drawings/bellroy-venture-ready-sling-4l/sketch/bellroy-venture-ready-sling-4l-sketch-open.svg
+    kind: drawing
+    view: open
+    label: Main compartment
+    shows_variant: bellroy-venture-ready-sling-4l-baida-nylon
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews:
+  - source: nomads-nation-bellroy-venture-ready-sling-4l
+    covers: "The strap is comfortable and the main compartment opens from either end. The coated zips can feel sticky, the strap does not come off and the space feels smaller than 4 L."
+    used_for: []
+  pitch:
+    text: "A small travel sling that keeps your passport zipped against your body."
+    basis: ours
+    decided: '2026-12-23'
+    source: bellroy-venture-ready-sling-4l
+variants:
+- id: bellroy-venture-ready-sling-4l-baida-nylon
+  name: Venture Ready Sling 4L
+  page: bellroy-venture-ready-sling-4l
+  link:
+    url: https://bellroy.com/products/venture-ready-sling?size=4l
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell:
+    - baida-nylon
+    shell_as_written: Baida Nylon
+  volume_l: 4
+  weight_g: 235
+  dims_cm:
+    h: 16
+    w: 30
+    d: 11
+  as_written:
+    weight: 8.3oz
+    volume: 4L
+    dims: "External Dimensions 6.3 × 11.8 × 4.3in"
+  shoulder_strap:
+    cm: [64, 118]
+    in: [25.2, 46.5]
+  units:
+    weight:
+      metric: { g: 235, from: maker }
+      imperial: { lb: 0.52, shown: 8.3 oz, from: maker }
+    dims:
+      metric: { cm: [16, 30, 11], from: maker }
+      imperial: { in: [6.3, 11.8, 4.3], from: maker }
+  price:
+    amount: 99
+    currency: USD
+    seller: bellroy
+  warranty: Bellroy covers faults in materials and workmanship for 6 years.
+  colourways:
+  - name: Black
+    shell: baida-nylon
+  - name: Chestnut
+    shell: baida-nylon
+  - name: Canyon
+    shell: baida-nylon
+  - name: Deep Ocean
+    shell: baida-nylon
+  - name: Fog
+    shell: baida-nylon
+  - name: Woodlands
+    shell: baida-nylon
+  checks:
+  - date: '2026-12-24'
+    source: bellroy-venture-ready-sling-4l
+    basis: page
+    method: Maker page for this size in the US view (oz, inches, USD), and the catalogue record behind that page for style BIVB (g, cm). Unlabelled dimensions read as H × W × D.
+    fields:
+    - name
+    - fabric.shell
+    - volume_l
+    - weight_g
+    - dims_cm
+    - price
+    - warranty
+    - colourways
+    - shoulder_strap
+  card:
+    opens: null
+    laptop_access: null
+    laptop_fits: null
+    zips:
+    - words: Water-resistant zips
+      basis: page
+      source: bellroy-venture-ready-sling-4l
+      read: '2026-12-24'
+      quote: "Water-resistant coated zippers"
+    max_load: null
+    hip_belt: null
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets: null
+    hidden_pocket:
+      value: true
+      words: at the back
+      basis: page
+      source: bellroy-venture-ready-sling-4l
+      read: '2026-12-24'
+      quote: "Hidden rear pocket"
+    luggage_pass_through: null
+features:
+- id: bellroy-venture-ready-sling-4l-feature
+  text: "A divider keeps small items apart in the front pocket even when the sling sits at an angle."
+  scope: design
+  status: approved
+  sources:
+  - bellroy-venture-ready-sling-4l
+  applies_to:
+  - bellroy-venture-ready-sling-4l-baida-nylon
+claims: []
