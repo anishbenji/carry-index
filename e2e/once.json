@@ -50,21 +50,49 @@
   },
   {
     "file": "bags.spec.ts",
-    "title": "a shared link waits for its button, pressed by click",
+    "title": "an address's filters and sort apply before the list is first painted",
     "tag": "light",
-    "reason": "No own width; checks Apply button & filtered card visibility across desktop and phone.",
-    "proof": "Expected: auto-apply shared filter on load or hide Apply button -> fails desktop-light and phone-light."
+    "reason": "No own width; counts the bags each frame shows on desktop and phone; dark changes colour only.",
+    "proof": "Run 25 Dec 2026: on the build before the change, which waits for the button, it failed desktop-light and phone-light."
   },
   {
     "file": "bags.spec.ts",
-    "title": "a shared link's button works from the keyboard and keeps the reader's place",
+    "title": "an address with no valid filter shows every bag",
+    "tag": "once",
+    "reason": "Non-layout check: counts rows and reads the address; no viewport/theme rule.",
+    "proof": "Run 25 Dec 2026: pressing the button also when it was not offered rewrote the address and failed desktop-light."
+  },
+  {
+    "file": "bags.spec.ts",
+    "title": "a section an address names stays in place, and one with no bag left gives way to the count",
+    "tag": "light",
+    "reason": "No own width; reads scroll places on desktop and phone; dark changes no layout.",
+    "proof": "Run 25 Dec 2026: without the return to the count for an emptied section it failed desktop-light and phone-light."
+  },
+  {
+    "file": "bags.spec.ts",
+    "title": "going back to a filtered address returns to the same place",
+    "tag": "light",
+    "reason": "No own width; compares scroll places on desktop and phone; dark changes no layout.",
+    "proof": "Run 25 Dec 2026: holding the named section in place on Back too failed desktop-light and phone-light, 744 and 1,136 px off."
+  },
+  {
+    "file": "bags.spec.ts",
+    "title": "a shared link whose script comes late waits for its button, pressed by click",
+    "tag": "light",
+    "reason": "No own width; checks Apply button & filtered card visibility across desktop and phone.",
+    "proof": "Expected: apply a late script's filters on load or hide Apply button -> fails desktop-light and phone-light."
+  },
+  {
+    "file": "bags.spec.ts",
+    "title": "a late shared link's button works from the keyboard and keeps the reader's place",
     "tag": "light",
     "reason": "Checks scroll place after keyboard button press without setViewportSize.",
     "proof": "Expected: drop focus/place retention on shared-link button -> fails desktop-light and phone-light."
   },
   {
     "file": "bags.spec.ts",
-    "title": "applying shared filters keeps an on-screen bag in view",
+    "title": "applying late shared filters keeps an on-screen bag in view",
     "tag": "light",
     "reason": "Reads viewportSize() to keep on-screen bag in view across desktop and phone.",
     "proof": "Expected: drop scroll-anchor compensation on filter apply -> fails desktop-light and phone-light."
@@ -88,7 +116,7 @@
     "title": "the list stands alone when its script fails or scripts are off",
     "tag": "light",
     "reason": "No own width; checks visible /bags list fallback when scripts fail or are off.",
-    "proof": "Expected: hide /bags list items until bags-*.js runs -> fails desktop-light and phone-light."
+    "proof": "Expected: hide /bags list items until bags-*.js runs, with no end to the wait -> fails desktop-light and phone-light."
   },
   {
     "file": "bags.spec.ts",

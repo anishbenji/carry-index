@@ -469,6 +469,18 @@ main > section {
   }
 }
 @supports (--dir: 1) {
+  /* An address with filters or a sort: everything below the title keeps its room but is not painted until the address has
+     been applied and `data-q` removed (`boot.ts`, `filtered-open.ts`), so no reader sees the list shorten. The jump links
+     change with it, and the footer comes up to it. If the scripts have not come after five seconds, everything shows, but
+     for controls still waiting for their script (`hidden`). */
+  @media screen {
+    :root[data-q] main nav,
+    :root[data-q] main > :not(header):not([hidden]),
+    :root[data-q] footer {
+      visibility: hidden;
+      animation: show 0s 5s forwards;
+    }
+  }
   .dir ul {
     list-style: none;
     padding: 0;

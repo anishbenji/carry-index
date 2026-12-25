@@ -19,6 +19,22 @@ const apply = (page: Page) => page.getByRole("button", { name: "Apply shared fil
 const toggle = (page: Page) => page.getByRole("button", { name: "Filter and sort", exact: true });
 const overflow = (page: Page) =>
   page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+/** Opens an address with filters while its script is held back until the wait has run out and the whole list shows. */
+async function gotoLate(page: Page, path: string): Promise<void> {
+  let release = () => {};
+  const held = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await page.route(/\/assets\/bags-/, async (route) => {
+    await held;
+    await route.continue();
+  });
+  // The held script also holds the load event.
+  await page.goto(path, { waitUntil: "commit" });
+  await expect(rows(page).first()).toBeVisible({ timeout: 8_000 });
+  release();
+  await expect(page.locator("[data-facets][data-ready]")).toBeVisible();
+}
 const litres = (page: Page) =>
   rows(page).evaluateAll((found) =>
     found
@@ -49,7 +65,7 @@ for (const [name, path] of [
 }
 
 test("nothing moves as the page loads, with or without a shared link", { tag: "@light" }, async ({ page }) => {
-  for (const path of ["/bags", SHARED]) {
+  for (const path of ["/bags", SHARED, "/bags?fabric=ultra", "/bags?fabric=nylon#slings", "/bags?fabric=none"]) {
     await page.goto(path);
     await expect(page.locator("[data-facets][data-ready]")).toBeVisible();
     const moved = await page.evaluate(
@@ -66,8 +82,95 @@ test("nothing moves as the page loads, with or without a shared link", { tag: "@
   }
 });
 
-test("a shared link waits for its button, pressed by click", { tag: "@light" }, async ({ page }) => {
-  await gotoReady(page, SHARED);
+test("an address's filters and sort apply before the list is first painted", { tag: "@light" }, async ({ page }) => {
+  // How many bags each frame shows, from the first.
+  await page.addInitScript(() => {
+    const seen = new Set<number>();
+    Object.assign(window, { seen });
+    const look = () => {
+      const shown = [...document.querySelectorAll<HTMLElement>(".dir [data-model]")].filter(
+        (row) => row.offsetParent && getComputedStyle(row).visibility === "visible",
+      );
+      if (shown.length > 0) seen.add(shown.length);
+      requestAnimationFrame(look);
+    };
+    requestAnimationFrame(look);
+  });
+  await gotoReady(page, "/bags?fabric=ultra&volume=10-19,20-24&sort=weight-asc");
+  const all = await page.locator(".dir [data-model]").count();
+  const shown = await rows(page).count();
+  expect(shown).toBeGreaterThan(0);
+  expect(shown).toBeLessThan(all);
+  await page.waitForTimeout(300);
+  expect(await page.evaluate(() => [...(window as unknown as { seen: Set<number> }).seen])).toEqual([shown]);
+  await expect(page.locator("[data-count]")).toHaveText(`${shown} of ${all} bags · Weight: lightest first`);
+  await expect(page.locator(".dir-count").getByRole("link", { name: "Show all" })).toBeVisible();
+  await expect(apply(page)).toBeHidden();
+  await expect(page.locator("body")).toBeFocused();
+  // Sections and jump links with no bag left are gone; the others stay.
+  const sections = await page.locator(".dir section:visible").evaluateAll((found) => found.map(({ id }) => `#${id}`));
+  expect(sections.length).toBeLessThan(await page.locator(".dir section").count());
+  expect(
+    await page.locator(".jump a:visible").evaluateAll((links) => links.map((link) => link.getAttribute("href"))),
+  ).toEqual(sections);
+  await toggle(page).click();
+  await expect(page.getByRole("button", { name: /^ULTRA \(\d+\)$/ })).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator('[data-volume-group] [aria-pressed="true"]')).toHaveCount(2);
+  await expect(page.getByLabel("Sort", { exact: true })).toHaveValue("weight-asc");
+});
+
+test("an address with no valid filter shows every bag", { tag: "@once" }, async ({ page }) => {
+  for (const path of ["/bags?fabric=ULTRA!&sort=none", "/bags?volume=30-10"]) {
+    await gotoReady(page, path);
+    await expect(rows(page)).toHaveCount(await page.locator(".dir [data-model]").count());
+    await expect(apply(page)).toBeHidden();
+    await expect(page).toHaveURL(path);
+  }
+});
+
+test("a section an address names stays in place, and one with no bag left gives way to the count", {
+  tag: "@light",
+}, async ({ page }) => {
+  await gotoReady(page, "/bags?fabric=nylon&sort=weight-asc#slings");
+  const top = () => page.locator("#slings").evaluate((section) => Math.abs(section.getBoundingClientRect().top));
+  await expect.poll(top).toBeLessThanOrEqual(1);
+  await gotoReady(page, "/bags?fabric=ultra#totes");
+  await expect(page.locator("#totes")).toBeHidden();
+  await expect(page.locator("[data-count]")).toBeInViewport();
+  expect(await page.evaluate(() => scrollY)).toBe(0);
+});
+
+test("going back to a filtered address returns to the same place", { tag: "@light" }, async ({ page }) => {
+  for (const path of ["/bags?fabric=nylon&sort=weight-asc", "/bags?fabric=nylon#slings"]) {
+    await gotoReady(page, path);
+    // Far enough down that the section the address names, taller before the filter, is on the screen again on return.
+    const row = page.locator("#slings [data-model]:visible").nth(20);
+    await row.evaluate((el) => el.scrollIntoView({ block: "center", behavior: "instant" }));
+    // The browser records the place with the next frames.
+    await page.waitForTimeout(200);
+    const place = await page.evaluate(() => scrollY);
+    await row.locator("a").first().click();
+    await expect(page).toHaveURL(/\/bags\/[a-z0-9-]+$/);
+    const bag = page.url();
+    await page.goBack();
+    await expect(page.locator("[data-facets][data-ready]")).toBeVisible();
+    // The page has loaded again: Playwright's browser keeps none for Back.
+    expect(
+      await page.evaluate(() => performance.getEntriesByType("navigation").map((e) => Reflect.get(e, "type"))),
+    ).toEqual(["back_forward"]);
+    await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(0);
+    await page.waitForTimeout(300);
+    expect(Math.abs((await page.evaluate(() => scrollY)) - place)).toBeLessThanOrEqual(1);
+    await expect(row).toBeInViewport();
+    await page.goForward();
+    await expect(page).toHaveURL(bag);
+  }
+});
+
+test("a shared link whose script comes late waits for its button, pressed by click", { tag: "@light" }, async ({
+  page,
+}) => {
+  await gotoLate(page, SHARED);
   const all = await rows(page).count();
   await expect(toggle(page)).toBeHidden();
   await apply(page).click();
@@ -80,10 +183,10 @@ test("a shared link waits for its button, pressed by click", { tag: "@light" }, 
   expect(new URL(page.url()).search).toBe("?volume=10-19,20-24&sort=weight-asc");
 });
 
-test("a shared link's button works from the keyboard and keeps the reader's place", { tag: "@light" }, async ({
+test("a late shared link's button works from the keyboard and keeps the reader's place", { tag: "@light" }, async ({
   page,
 }) => {
-  await gotoReady(page, "/bags?style=travel-pack#bag-ula-dragonfly-36l");
+  await gotoLate(page, "/bags?style=travel-pack#bag-ula-dragonfly-36l");
   const row = page.locator("#bag-ula-dragonfly-36l");
   await expect(row).toBeInViewport();
   await apply(page).focus();
@@ -94,8 +197,8 @@ test("a shared link's button works from the keyboard and keeps the reader's plac
   await expect(row).toBeVisible();
 });
 
-test("applying shared filters keeps an on-screen bag in view", { tag: "@light" }, async ({ page }) => {
-  await gotoReady(page, "/bags?sort=weight-desc#bag-aer-city-pack-2");
+test("applying late shared filters keeps an on-screen bag in view", { tag: "@light" }, async ({ page }) => {
+  await gotoLate(page, "/bags?sort=weight-desc#bag-aer-city-pack-2");
   const row = page.locator("#bag-aer-city-pack-2");
   const button = apply(page);
   await button.focus();
@@ -111,8 +214,8 @@ test("applying shared filters keeps an on-screen bag in view", { tag: "@light" }
 
 test("links the bag an address names when the filters leave it out", { tag: "@once" }, async ({ page }) => {
   await gotoReady(page, "/bags?volume=0-19#bag-ula-dragonfly-36l");
-  await apply(page).click();
   const link = page.locator(".dir-count").getByRole("link", { name: /Dragonfly/ });
+  await expect(link).toBeInViewport();
   await expect(link).toHaveAttribute("href", /\/bags\/ula-dragonfly-36l$/);
   await page.getByRole("link", { name: "Show all" }).click();
   await expect(page).toHaveURL(/\/bags$/);
@@ -134,7 +237,6 @@ test("filters by key, says how many show, and the address brings the choice back
   expect(shown).toBeLessThan(all);
   await expect(page.locator("[data-count]")).toHaveText(`${shown} of ${all} bags`);
   await page.reload();
-  await apply(page).click();
   await expect(rows(page)).toHaveCount(shown);
 });
 
@@ -147,7 +249,8 @@ test("the list stands alone when its script fails or scripts are off", { tag: "@
   const failed = page.waitForEvent("requestfailed", (request) => /\/assets\/bags-/.test(request.url()));
   await page.goto(SHARED);
   await failed;
-  await expect(rows(page).first()).toBeVisible();
+  // The wait for the script runs out after five seconds.
+  await expect(rows(page).first()).toBeVisible({ timeout: 8_000 });
   await expect(page.locator("[data-facets]")).toBeHidden();
   const context = await browser.newContext({ javaScriptEnabled: false, ...(baseURL ? { baseURL } : {}) });
   const plain = await context.newPage();
@@ -357,14 +460,13 @@ test("single old and custom shared volume links fill fields; multiple ranges kee
 }, async ({ page }) => {
   for (const range of ["18-26", "18-", "35-39", "50-"]) {
     await gotoReady(page, `/bags?volume=${range}`);
-    await apply(page).click();
     const [from = "", to = ""] = range.split("-");
     await expect(page.getByLabel("From", { exact: true })).toHaveValue(from);
     await expect(page.getByLabel("To", { exact: true })).toHaveValue(to);
     expect(new URL(page.url()).search).toBe(`?volume=${range}`);
   }
   await gotoReady(page, "/bags?volume=10-19,25-29");
-  await apply(page).click();
+  await toggle(page).click();
   await expect(page.getByLabel("From", { exact: true })).toHaveValue("");
   await expect(page.getByLabel("To", { exact: true })).toHaveValue("");
   await expect(page.locator('[data-volume-group] [aria-pressed="true"]')).toHaveCount(2);
@@ -419,7 +521,7 @@ test("reload clears invalid fields, and sort and blank Enter preserve zero-count
   await expect(page.locator("#volume-error")).toBeVisible();
   await expect(page.locator("#volume-error")).toHaveText("");
   await gotoReady(page, "/bags?volume=900-910,950-960");
-  await apply(page).click();
+  await toggle(page).click();
   await page.getByLabel("Sort", { exact: true }).selectOption("weight-asc");
   await from.press("Enter");
   await expect(rows(page)).toHaveCount(0);
@@ -455,7 +557,7 @@ test("the ULTRA note and both listings agree on the bags in each fabric", async 
       expect(expected.length).toBeGreaterThan(0);
       const link = `${path}?fabric=${id}`;
       if (link !== "/bags?fabric=ultra") await page.goto(link);
-      if (!split) {
+      if (!split && path !== "/bags") {
         expect(await names()).toEqual(all);
         await apply(page).click();
       }
@@ -504,9 +606,7 @@ test("sorting draws every bag's figures again as they were built", async ({ brow
   const built = await figures(plain);
   await plain.close();
   await gotoReady(page, "/bags?sort=weight-asc");
-  const [first] = await rows(page).evaluateAll((bags) => bags.map(({ id }) => id));
-  await apply(page).click();
-  await expect(rows(page).first()).not.toHaveId(first ?? "");
+  await expect(rows(page).first()).not.toHaveId(Object.keys(built)[0] ?? "");
   expect(await figures(page)).toEqual(built);
 });
 

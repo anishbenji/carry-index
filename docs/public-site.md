@@ -671,7 +671,7 @@ contract shared with the v29 page templates:
   `<script type="module">` as ADR-0051 describes, because a script element's `src` is a Trusted Types sink the policy
   refuses (see the policy under "Stylesheets" below); the timing is the same
   ([amendment to ADR-0051](adr/amendments/0051-controls-import.md), proposed, pending the owner). The
-  listing's snippet, the longest, is 907 bytes with its script's path (`Buffer.byteLength`, 11 Dec 2026); its last units pass
+  home snippet, which `/bags` shares and the longest, is 991 bytes with its script's path (`Buffer.byteLength`, 25 Dec 2026); its last units pass
   shares the controls loader's ready-state handler, and is the last: it disarms the pass, so the change to "complete"
   (or a frame still queued) never swaps a label again and cannot undo a switch to metric made by the controls in the
   meantime. The build stops if any snippet it ships, with its controls path, is not under 1000 bytes
@@ -724,6 +724,10 @@ contract shared with the v29 page templates:
   `?style=…&carry=…&fabric=…&volume=20-24&sort=weight-asc`, a comma between a key's values. `volume` is whole litres,
   both ends included and fractions kept with the litre they start in (`20-24` is 20 up to but not 25; `50-` has no upper
   end). `src/scripts/listing-rules.ts` holds the parsing, matching and sorting. Short lists offer Apply shared filters and sort.
+  `/bags` applies the address as it opens ([amendment to ADR-0056](adr/amendments/0056-bags-filter-on-open.md)): the boot
+  snippet marks an address with a filter or a sort (`data-q`), `listing.css` keeps everything below the title out of
+  sight, and `filtered-open.ts` in the home controls script presses the button once it works and removes the mark. After
+  five seconds without that the whole list shows, and scripts that come later leave the button to the reader.
   Numbered backpack lists apply shared choices on arrival. The Volume group has From and To number fields in litres in
   both unit systems: whole numbers from 0 to 999, blank From meaning 0 and blank To open-ended. Change or Enter
   applies the range; invalid bounds leave the last applied list and address intact, with a message described by both
