@@ -802,7 +802,7 @@ export const BODY_BOXES: Readonly<Record<string, BodyBoxes>> = {
   },
   "bellroy-venture-travel-pack-26l": {
     front: [174.5, 2534.5, [0, 0, 1544, 2573]],
-    side: [39, 2534.5, [0, 0, 1293, 2573]],
+    side: [39, 2534.5, [0, 0, 1319, 2573]],
     back: [195.5, 2534.5, [0, 0, 1598, 2573]],
   },
   "bellroy-lite-travel-pack-30l": {
@@ -960,7 +960,7 @@ export const BODY_CENTRES: Readonly<
   "bellroy-venture-ready-duffel-55l": { front: [1071.5, 2138], side: null, back: [1165.5, 2365] },
   "bellroy-venture-grab-pack-27l": { front: [781.5, 1560], side: null, back: [809.5, 1565] },
   "bellroy-venture-hauler-pack-57l": { front: [698.5, 1406], side: [605.5, 1140], back: [774, 1491] },
-  "bellroy-venture-travel-pack-26l": { front: [772.5, 1544], side: [767, 1293], back: [799.5, 1598] },
+  "bellroy-venture-travel-pack-26l": { front: [772.5, 1544], side: [796, 1319], back: [799.5, 1598] },
   "bellroy-lite-travel-pack-30l": { front: [864.5, 1763], side: [709, 1757], back: [930, 1771] },
   "bellroy-lite-travel-pack-38l": { front: [882.5, 1789], side: [620.5, 1353], back: [968.5, 1896] },
 };
