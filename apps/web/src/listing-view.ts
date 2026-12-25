@@ -136,15 +136,15 @@ export function fabricNotePath(style: string): string | undefined {
  * The note a bag page links each fabric family's names to, where the grade has none of its own (`fabricNotePath`). A
  * family not here stays plain text. ALPAKA's own two are a section of the UHMWPE note.
  */
-export const FAMILY_NOTES: Readonly<Record<string, string>> = {
-  "X-Pac": fabricPath("x-pac"),
-  ECOPAK: fabricPath("ecopak"),
-  nylon: fabricPath("nylon"),
-  canvas: fabricPath("canvas"),
-  polyester: fabricPath("polyester"),
-  Axodyne: `${fabricPath("uhmwpe")}#house`,
-  Ultradyne: `${fabricPath("uhmwpe")}#house`,
-};
+export const FAMILY_NOTES: ReadonlyMap<string, string> = new Map([
+  ["X-Pac", fabricPath("x-pac")],
+  ["ECOPAK", fabricPath("ecopak")],
+  ["nylon", fabricPath("nylon")],
+  ["canvas", fabricPath("canvas")],
+  ["polyester", fabricPath("polyester")],
+  ["Axodyne", `${fabricPath("uhmwpe")}#house`],
+  ["Ultradyne", `${fabricPath("uhmwpe")}#house`],
+]);
 
 /**
  * The note a fabric named on a bag page links to. One name sold in two fabrics is shown with both ("NEO Shield 210D
@@ -156,7 +156,7 @@ export function bagFabricPath(
 ): string | undefined {
   const { shellFabrics, secondaryFabrics = [], baseFabric } = build;
   const named = [...shellFabrics, ...secondaryFabrics, baseFabric].filter((fabric) => fabric?.style === style);
-  const [note, ...others] = new Set(named.map((fabric) => (fabric ? FAMILY_NOTES[fabric.family] : undefined)));
+  const [note, ...others] = new Set(named.map((fabric) => FAMILY_NOTES.get(fabric?.family ?? "")));
   return fabricNotePath(style) ?? (others.length ? undefined : note);
 }
 

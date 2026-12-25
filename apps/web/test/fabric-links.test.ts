@@ -40,7 +40,7 @@ describe("the listing's fabric family cards", () => {
 describe("a bag page's fabric names", () => {
   it("only ever link to a fabric note the build makes, at a section it has", () => {
     const grades = ["ULTRA 200X", "ALUULA Graflyte", "DCF"].map((style) => fabricNotePath(style) ?? "");
-    expect(brokenNotes([...Object.values(FAMILY_NOTES), ...grades]), "fabric names linking to a missing note").toBe(0);
+    expect(brokenNotes([...FAMILY_NOTES.values(), ...grades]), "fabric names linking to a missing note").toBe(0);
     expect(brokenNotes(["/fabrics/nowhere", "/fabrics/uhmwpe#nowhere"]), "the check finds a missing note").toBe(2);
   });
 });
