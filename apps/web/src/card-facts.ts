@@ -137,14 +137,12 @@ export function laptopFacts(build: PublicBuild): CreditedText[] {
 
 /**
  * The same facts cut to one entry for the comparison table: the size, else the laptop named as fitting, else that there
- * is a pocket. Null means not known, never "no sleeve": `inside_main` says only that a laptop goes in the main
- * compartment, which can be a bare divider.
+ * is a pocket. Null means not known, never "no sleeve".
  */
 export function laptopFigure(build: PublicBuild): LaptopFigure | null {
   const { laptopInches: inches, brand } = build;
   if (inches) return { text: formatLaptop(inches), inches };
-  const { laptopFits: fits } = specFacts(build);
-  const laptopAccess = build.card?.laptopAccess;
+  const { laptopFits: fits, laptopAccess } = specFacts(build);
   if (fits?.source) {
     const { name } = fits.source;
     const words = fitText(fits.value);
@@ -154,9 +152,7 @@ export function laptopFigure(build: PublicBuild): LaptopFigure | null {
         : { text: words };
     return { ...label, inches: fits.value.inches, ...(name !== brand && { per: name }) };
   }
-  return laptopAccess?.source && laptopAccess.value !== "inside_main"
-    ? { text: "Yes", words: "Has a laptop pocket", inches: null }
-    : null;
+  return laptopAccess ? { text: "Yes", words: "Has a laptop pocket", inches: null } : null;
 }
 
 export function specFacts(build: PublicBuild) {

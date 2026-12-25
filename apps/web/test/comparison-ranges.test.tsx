@@ -282,9 +282,10 @@ it.each([
   },
   { name: "a laptop pocket with no size", card: pocket, shown: "Yes", read: "Has a laptop pocket" },
   {
-    name: "a laptop that goes in the main compartment, which may have no pocket, as not known",
+    name: "a laptop pocket inside the main compartment with no size",
     card: { ...noFacts, laptopAccess: { value: "inside_main" as const, source: page } },
-    shown: "–",
+    shown: "Yes",
+    read: "Has a laptop pocket",
   },
   { name: "no fact about a laptop", card: noFacts, shown: "–" },
 ])("shows $name in the laptop column", ({ card, shown, read = shown }) => {
