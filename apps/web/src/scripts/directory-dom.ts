@@ -19,6 +19,7 @@ import {
   sharedScale,
   volumeLabel,
 } from "./listing-rules.ts";
+import { add } from "./verified-asset.ts";
 import { bagValue, directoryValue, selectedValue, selection } from "./version-selection.ts";
 
 // The panel's order. Volume leads: it is in the page from the start and never hides, while the other groups arrive with
@@ -520,10 +521,8 @@ export function initDirectory(doc: Document): void {
 
     const field = doc.createElement("div");
     field.className = "control-field";
-    const name = doc.createElement("label");
-    name.htmlFor = "cj-sort";
-    name.textContent = "Sort";
-    const select = doc.createElement("select");
+    add(field, "label", "Sort").htmlFor = "cj-sort";
+    const select = add(field, "select");
     select.id = "cj-sort";
     for (const [value, text] of sorts) {
       if (value === "fabric-asc" && (!backpacks || !panel.hasAttribute("data-fabrics"))) continue;
@@ -533,16 +532,12 @@ export function initDirectory(doc: Document): void {
         !(packControls && (value === "gpl-asc" || panel.hasAttribute("data-priced")))
       )
         continue;
-      const option = doc.createElement("option");
-      option.value = sortValue(value);
-      option.textContent = text;
-      select.append(option);
+      add(select, "option", text).value = sortValue(value);
     }
     select.addEventListener("change", () => {
       sort = select.value;
       change();
     });
-    field.append(name, select);
     const reset = doc.createElement("button");
     reset.type = "button";
     reset.textContent = "Reset filters";

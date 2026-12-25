@@ -5,6 +5,7 @@ import { applies, hasScopedClaims, paneList } from "./build-switch.ts";
 import type { ChecklistRow, CreditedText } from "./card-facts.ts";
 import { checklistRows, laptopFacts, specFacts } from "./card-facts.ts";
 import { entryTokens, versionTokens } from "./directory.ts";
+import type { BagLayout } from "./drawing-scale.ts";
 import {
   BACK_ROW_CLEARANCE,
   bagLayout,
@@ -14,13 +15,16 @@ import {
   listingDrawHeight,
   listingViewBox,
   listingViewHeight,
+  panelLayouts,
   stackedViews,
   tiltedLines,
   viewSize,
 } from "./drawing-scale.ts";
+import type { DrawingPanelSet } from "./drawing-sets.ts";
+import { drawingPanels, openingKey } from "./drawing-sets.ts";
 import type { Drawing, DrawingSet } from "./drawings.ts";
 import { BODY_CENTRES, bodyFoot, DRAWINGS, dropPercent, shiftClass } from "./drawings.ts";
-import { ESTIMATE, fabricGrade, formatFabric, formatGrams, shownBase, shownFabrics } from "./format.ts";
+import { ESTIMATE, fabricGrade, formatCapacity, formatFabric, formatGrams, shownBase, shownFabrics } from "./format.ts";
 import { geometryCodes, listingGeometry } from "./listing-geometry.ts";
 import {
   bagFabricPath,
@@ -56,7 +60,7 @@ import {
   formatWeightDifference,
 } from "./scripts/units.ts";
 import type { BagRank, Range } from "./view.ts";
-import { allVersions, buildStatus, modelSummary, statusScope, valuesOf, versionName } from "./view.ts";
+import { allVersions, buildStatus, litresOf, modelSummary, statusScope, valuesOf, versionName } from "./view.ts";
 
 /**
  * One card per model, on the listing and on the bag's own page (v29's card anatomy, items 1 to 7): the header with the
@@ -113,24 +117,32 @@ export function ArchivedCopy(
       {(href) => (
         <>
           {" "}
-          (
-          <ExtLink
-            href={href()}
-            name={"name" in props ? `archived copy of ${props.name}` : undefined}
-            id={"id" in props ? props.id : undefined}
-            labelledBy={"labelledBy" in props ? props.labelledBy : undefined}
-          >
-            archived copy
-          </ExtLink>
-          )
+          {/* The link's arrow is an inline block, which a line may break beside: only the `<wbr>` lets this one break. */}
+          <span class="nb">
+            (
+            <ExtLink
+              href={href()}
+              name={"name" in props ? `archived copy of ${props.name}` : undefined}
+              id={"id" in props ? props.id : undefined}
+              labelledBy={"labelledBy" in props ? props.labelledBy : undefined}
+            >
+              archived <wbr />
+              copy
+            </ExtLink>
+            )
+          </span>
         </>
       )}
     </Show>
   );
 }
 
+/** Whether a card has several builds, or the panes each of those it is given shows in when that is not all of them. */
+type Panes = boolean | readonly string[];
+
 /** Each pane of a multi-build card is marked with its build's place in the switch, 1 first; a one-build card none. */
-const pane = (multi: boolean, index: number): string | undefined => (multi ? String(index + 1) : undefined);
+const pane = (multi: Panes, index: number): string | undefined =>
+  multi ? (multi === true ? String(index + 1) : multi[index]) : undefined;
 
 /** The saved copy of the page at `url`, from any citation of it in the line that has one: it follows the page's link. */
 function archivedCopyOf(sources: readonly (SourceRef | ClaimSourceRef)[], url: string): string | undefined {
@@ -153,6 +165,7 @@ export function cardHrefs(model: PublicModel): string[] {
     const extras = [
       b.capacitySource,
       b.expandsTo?.source,
+      b.expandsTo?.size?.source,
       b.packedSize?.source,
       b.packedWeight?.source,
       b.shoulderStrap?.source,
@@ -278,6 +291,21 @@ function claimSection(claims: PublicClaim[], builds: readonly PublicBuild[], lim
   return { lines, counts, bp: paneList(builds, (_, i) => Boolean(counts[i])) };
 }
 
+/** A claim tag ending a point (`docs/writing.md`, "Claim tags"), set in italics as the fabric notes set theirs. */
+const CLAIM_TAG = /(\((?:maker claim|retailer|reviewer|owner report|my calculation|my view)\))$/;
+
+function ClaimText(props: { text: string }) {
+  const [words, tag] = curlyQuotes(props.text).split(CLAIM_TAG);
+  return (
+    <>
+      {words}
+      <Show when={tag}>
+        <em>{tag}</em>
+      </Show>
+    </>
+  );
+}
+
 function Claims(props: {
   claims: ReturnType<typeof claimSection>["lines"];
   subject: string;
@@ -290,7 +318,7 @@ function Claims(props: {
       <For each={props.claims}>
         {({ claim, bp }) => (
           <li data-bp={bp}>
-            {curlyQuotes(claim.text)}
+            <ClaimText text={claim.text} />
             <Show when={props.sources} fallback={pointVersion(claim)}>
               <span class="sup">
                 <Sources sources={claim.sources} subject={props.subject} pages={props.pages} />
@@ -357,7 +385,7 @@ function inchesOf(build: PublicBuild, dim: "height" | "width" | "depth"): string
 /** A dimension's value for each build that has one, one label when every build agrees. */
 function DimLabel(props: {
   builds: readonly PublicBuild[];
-  multi: boolean;
+  multi: Panes;
   dim: "height" | "width" | "depth";
   line?: BodyLine | undefined;
 }) {
@@ -405,13 +433,13 @@ interface BodyLine {
 }
 
 function bodyLine(
-  slug: string,
+  key: string,
   view: string,
   drawing: Drawing,
   heightPx: number,
   heightMm: number | undefined,
 ): BodyLine | undefined {
-  const [centre, width] = BODY_CENTRES[DRAWINGS[slug] ?? ""]?.[view as "front" | "side" | "back"] ?? [1, 2];
+  const [centre, width] = BODY_CENTRES[DRAWINGS[key] ?? ""]?.[view as "front" | "side" | "back"] ?? [1, 2];
   if (!heightMm) return undefined;
   return {
     pxPerMm: heightPx / heightMm,
@@ -470,7 +498,7 @@ function RuleBody(props: { strutPx: number | undefined; children: JSX.Element })
  */
 function DimRule(props: {
   builds: readonly PublicBuild[];
-  multi: boolean;
+  multi: Panes;
   dim: "height" | "width" | "depth";
   kind: "dh" | "dw";
   line?: BodyLine | undefined;
@@ -514,7 +542,7 @@ function DimRule(props: {
  */
 function TiltedView(props: {
   builds: readonly PublicBuild[];
-  multi: boolean;
+  multi: Panes;
   drawing: Drawing;
   heightPx: number;
   children: JSX.Element;
@@ -555,6 +583,10 @@ function TiltedView(props: {
   );
 }
 
+/** What a panel's drawing is, in three words, or whose it is when the bag has several sets. */
+const sketchCaption = (drawing: DrawingSet | undefined, dims: boolean, name = "Sketch"): string =>
+  drawing ? (dims ? `${name} · to scale` : name) : "Drawing to follow";
+
 const VIEW_NAMES: Readonly<Record<string, string>> = { front: "Front", side: "Side", back: "Back", iso: "¾" };
 
 /** A listing view's image and the space that keeps its place before it loads. */
@@ -581,8 +613,15 @@ function ListingImage(props: { set: DrawingSet | undefined; view: string; drawin
 function DrawingPanel(props: {
   model: PublicModel;
   builds: readonly PublicBuild[];
-  multi: boolean;
+  multi: Panes;
   drawing: DrawingSet | undefined;
+  /** One of a bag's several sets, which its captions name; `later` when it is not the one the page opens on. */
+  panel?: DrawingPanelSet | undefined;
+  /** The panel's, where it is not its set's own (`panelLayouts`). */
+  layout?: BagLayout | undefined;
+  later?: boolean;
+  /** The panes the switch shows it in; both sizes of an expanding bag always show. */
+  shownFor?: string | undefined;
   /** The listing's type-and-band scale; a bag page, which shows one bag, has none. */
   pxPerMm: number | undefined;
   geometry: boolean | undefined;
@@ -591,14 +630,16 @@ function DrawingPanel(props: {
   // Within each listing band, published heights remain comparable across bags.
   const bag = props.pxPerMm === undefined;
   const dims = first.dimensionsMm !== null;
-  const layout = bagLayout(props.drawing, dims);
+  const layout = props.layout ?? bagLayout(props.drawing, dims);
+  const key = props.panel?.key ?? openingKey(props.model);
+  const named = props.panel ? `${props.panel.name} · ` : "";
+  const subject = props.panel ? `${props.model.name}, ${props.panel.name}` : props.model.name;
   const heightPx = bag
     ? layout.height
     : listingDrawHeight(props.drawing, first.dimensionsMm?.height ?? 0, props.pxPerMm ?? 0);
   const eager = (drawing: DrawingSet, view: "front" | "side") =>
-    bag ? (largestView(drawing) === view ? "first" : "next") : undefined;
-  const line = (view: string, drawing: Drawing) =>
-    bodyLine(props.model.slug, view, drawing, heightPx, first.dimensionsMm?.height);
+    bag && !props.later ? (largestView(drawing) === view ? "first" : "next") : undefined;
+  const line = (view: string, drawing: Drawing) => bodyLine(key, view, drawing, heightPx, first.dimensionsMm?.height);
   if (!bag) return <ListingDrawingPanel {...props} heightPx={heightPx} />;
   // The back's row keeps 0.625rem above its width line already (bag.css); the front's keeps none.
   const frontRoom = (drawing: DrawingSet) =>
@@ -611,9 +652,9 @@ function DrawingPanel(props: {
       <View
         drawing={drawing}
         cls={shiftClass(dropPercent(drawing))}
-        caption={VIEW_NAMES[view] as string}
+        caption={named + VIEW_NAMES[view]}
         heightPx={heightPx}
-        alt={`Line-art sketch of the ${props.model.name}, ${view} view`}
+        alt={`Line-art sketch of the ${subject}, ${view} view`}
         eager={view === "front" ? eager(set, view) : undefined}
       />
     );
@@ -630,7 +671,7 @@ function DrawingPanel(props: {
             dim="height"
             kind="dh"
             strutPx={heightPx}
-            cls={shiftClass(bodyFoot(props.model.slug, set, view))}
+            cls={shiftClass(bodyFoot(key, set, view))}
           />
           {image()}
         </div>
@@ -652,10 +693,10 @@ function DrawingPanel(props: {
   const iso = props.drawing?.iso;
   const second = rowBack ? (iso ? "Back & ¾ views" : "Back view") : iso && "¾ view";
   const extras = props.drawing?.open ?? (props.drawing?.packed ? [{ ...props.drawing.packed, label: "Packed" }] : []);
-  const strip = !!props.model.photos?.length;
-  const panel = `draw${layout.wide ? " wide-bag" : ""}${props.model.photos?.length ? "" : " solo"}`;
+  const strip = !!props.model.photos?.length || props.panel !== undefined;
+  const panel = `draw${layout.wide ? " wide-bag" : ""}${strip ? "" : " solo"}`;
   const views = (
-    <figure class={extras.length && !strip ? undefined : panel}>
+    <figure class={extras.length && !strip ? undefined : panel} data-bp={props.shownFor}>
       <Show when={props.drawing} fallback={<p class="no-draw">No drawing yet.</p>}>
         {(drawing) => (
           <>
@@ -672,9 +713,9 @@ function DrawingPanel(props: {
                     <View
                       drawing={side()}
                       cls={shiftClass(dropPercent(side()))}
-                      caption="Side"
+                      caption={`${named}Side`}
                       heightPx={heightPx}
-                      alt={bag ? `Line-art sketch of the ${props.model.name}, side view` : ""}
+                      alt={bag ? `Line-art sketch of the ${subject}, side view` : ""}
                       eager={eager(drawing(), "side")}
                     />
                     <HangRoom px={layout.wide ? backRoom(drawing()) : frontRoom(drawing())} />
@@ -702,9 +743,9 @@ function DrawingPanel(props: {
                       <View
                         drawing={iso()}
                         cls={shiftClass(dropPercent(iso()))}
-                        caption="¾"
+                        caption={`${named}¾`}
                         heightPx={layout.isoHeight}
-                        alt={`Line-art sketch of the ${props.model.name}, three-quarter view`}
+                        alt={`Line-art sketch of the ${subject}, three-quarter view`}
                       />
                       <span class="vlab" aria-hidden="true">
                         ¾
@@ -719,12 +760,12 @@ function DrawingPanel(props: {
       </Show>
       <figcaption class="fig-cap">
         {/* What the drawing is, in three words; the fabric is in the Fabric tile, once. */}
-        <span>{props.drawing ? (dims ? "Sketch · to scale" : "Sketch") : "Drawing to follow"}</span>
+        <span>{sketchCaption(props.drawing, dims, props.panel?.name)}</span>
         <Show when={second}>
           <label class="pill vsw" title={second}>
             <input type="checkbox" />
             <span class="sr-only">
-              {second} of the {props.model.name}
+              {second} of the {subject}
             </span>
             <svg
               width="16"
@@ -745,17 +786,17 @@ function DrawingPanel(props: {
   if (!extras.length) return views;
   // Drawn to fit its own box: the stated size is of the closed bag, so an open or packed view has no scale to share.
   const figures = extras.map((extra) => (
-    <figure class={strip ? "unscaled-panel" : undefined}>
+    <figure class={strip ? "unscaled-panel" : undefined} data-bp={props.shownFor}>
       <div class="vw">
         <View
           drawing={extra}
           heightPx={Math.min(240, Math.floor((240 * extra.height) / extra.width))}
-          alt={`Line-art sketch of the ${props.model.name}, ${props.drawing?.packed ? "packed view" : extra.label}`}
-          caption={extra.label}
+          alt={`Line-art sketch of the ${subject}, ${props.drawing?.packed ? "packed view" : extra.label}`}
+          caption={named + extra.label}
         />
       </div>
       <figcaption class="fig-cap">
-        <span>{extra.label}</span>
+        <span>{named + extra.label}</span>
       </figcaption>
     </figure>
   ));
@@ -975,6 +1016,24 @@ function Specs(props: { build: PublicBuild; subject: string; bag: boolean; perLi
           </div>
         )}
       </Show>
+      <Show when={props.bag && b.expandsTo?.size}>
+        {(size) => (
+          <div class="wide">
+            <dt>H × W × D at {formatCapacity(b.expandsTo?.litres ?? 0)}</dt>
+            <dd>
+              <ByUnits
+                metric={`${size().mm.height / 10} × ${size().mm.width / 10} × ${formatCm(size().mm.depth, false)}`}
+                imperial={`${size().inches.height} × ${size().inches.width} × ${formatInches(size().inches.depth, false)}`}
+              />
+              <Per source={size().source} what="expanded size" build={props.subject} credit />
+              <Show when={size().inches.converted}>
+                {" "}
+                <span class="sub u-i">converted from the maker’s centimetres</span>
+              </Show>
+            </dd>
+          </div>
+        )}
+      </Show>
       <Show when={props.bag && b.packedSize}>
         {(size) => (
           <div class="wide">
@@ -1044,17 +1103,24 @@ function Specs(props: { build: PublicBuild; subject: string; bag: boolean; perLi
         {(opening) => (
           <div class="w2">
             <dt>Opening</dt>
-            <dd>
-              {opening()}
-              <Show
-                when={facts.opening.sources.length > 0}
-                fallback={facts.opening.ours ? <span class="sub"> our assessment</span> : <Unverified when />}
-              >
-                <For each={facts.opening.sources}>
-                  {(source) => <Per source={source} what="opening" build={props.subject} credit={props.bag} />}
-                </For>
-              </Show>
-            </dd>
+            <Show
+              when={facts.opening.apart}
+              fallback={
+                <dd>
+                  {opening()}
+                  <Show
+                    when={facts.opening.sources.length > 0}
+                    fallback={facts.opening.ours ? <span class="sub"> our assessment</span> : <Unverified when />}
+                  >
+                    <For each={facts.opening.sources}>
+                      {(source) => <Per source={source} what="opening" build={props.subject} credit={props.bag} />}
+                    </For>
+                  </Show>
+                </dd>
+              }
+            >
+              {(entries) => <Entries entries={entries()} build={props.subject} credit={props.bag} />}
+            </Show>
           </div>
         )}
       </Show>
@@ -1294,6 +1360,8 @@ function cardAttributes(model: PublicModel, mixed = false, filtered?: boolean) {
 interface CardProps {
   model: PublicModel;
   drawing: DrawingSet | undefined;
+  /** Every set of a bag that has several (`drawingPanels`), for its own page. */
+  panels?: readonly DrawingPanelSet[] | undefined;
   rank?: BagRank | undefined;
   /** On a list with the version filters: the card carries what they match on, and links each version. */
   filtered?: boolean;
@@ -1328,7 +1396,8 @@ export function Card(props: CardProps & { pxPerMm: number; mixed?: boolean }) {
 function ListingDrawingPanel(props: {
   model: PublicModel;
   builds: readonly PublicBuild[];
-  multi: boolean;
+  multi: Panes;
+  panel?: DrawingPanelSet | undefined;
   drawing: DrawingSet | undefined;
   heightPx: number;
   geometry: boolean | undefined;
@@ -1385,7 +1454,7 @@ function ListingDrawingPanel(props: {
                               dim={key === "side" ? "depth" : "width"}
                               kind="dw"
                               line={bodyLine(
-                                props.model.slug,
+                                openingKey(props.model),
                                 key,
                                 drawing,
                                 props.heightPx,
@@ -1407,9 +1476,7 @@ function ListingDrawingPanel(props: {
         </section>
       </Show>
       <figcaption class="fig-cap">
-        <span>
-          {props.drawing ? (props.builds[0]?.dimensionsMm ? "Sketch · to scale" : "Sketch") : "Drawing to follow"}
-        </span>
+        <span>{sketchCaption(props.drawing, props.builds[0]?.dimensionsMm != null, props.panel?.name)}</span>
       </figcaption>
     </figure>
   );
@@ -1527,6 +1594,38 @@ function statementSections(statements: PublicModel["makerSays"], builds: readonl
 export const showsFit = (model: PublicModel): boolean =>
   !["pouch", "dopp-kit", "packing-cube", "laptop-sleeve"].includes(model.category);
 
+/**
+ * The size an expanding bag's airline check reads: one bag, so its two volumes, not versions. The bag's controls take any
+ * `.bsw` choice and its `data-fit`, the size's row in the airline data (`buildFit`); both values are the one version's
+ * place, "1", as the photos are the same bag's. Hidden without scripts, as the check is (`.bands`, bag.css), and when the
+ * airline list does not load (`panelRules`). The controls script says a choice in the status line, as for a version, from
+ * its label's whole text; the hidden words there keep out of the choice's own name, which the legend already gives.
+ */
+function FitSizes(props: { model: PublicModel }) {
+  const { builds, slug } = props.model;
+  return (
+    <Show when={builds[0]?.expandsTo?.size && builds[0]}>
+      {(build) => (
+        <>
+          <span class="sr-only" role="status" data-bsw-status />
+          <fieldset class="bsw bands">
+            <legend>Airline fit at</legend>
+            <For each={[litresOf(build()), build().expandsTo?.litres ?? 0]}>
+              {(litres, i) => (
+                <label class="pill">
+                  <input type="radio" name={`fit-${slug}`} value="1" data-fit={i()} checked={i() === 0} />{" "}
+                  <span hidden>Airline fit at </span>
+                  {formatCapacity(litres)}
+                </label>
+              )}
+            </For>
+          </fieldset>
+        </>
+      )}
+    </Show>
+  );
+}
+
 /** What both cards hold. `pxPerMm`, the listing's drawing scale, is given on the listing only. */
 function CardContents(props: CardProps & { pxPerMm?: number }) {
   const bag = props.pxPerMm === undefined;
@@ -1538,6 +1637,15 @@ function CardContents(props: CardProps & { pxPerMm?: number }) {
   const catalogueBuilds = allVersions(model);
   const showFit = showsFit(model);
   const gallery = photoGroups(model, builds);
+  // A list card draws one set, with the sizes of the versions it is true of; the bag's page has them all.
+  const panels = bag ? (props.panels ?? []) : drawingPanels(model).slice(0, 1);
+  const layouts = panelLayouts(model, bag ? panels : []);
+  // A card keeps this one set whichever version is chosen, and its caption names the versions it is true of. So for the
+  // others the sizes on it stay those of the first of these: never another version's, and never blank.
+  const undrawn = bag ? [] : builds.flatMap((_, i) => (panels[0]?.places.includes(i + 1) ? [] : [i + 1]));
+  const panesOf = ({ builds: drawn, places }: DrawingPanelSet): Panes =>
+    multi && drawn.length > 1 && places.map((place, i) => (i ? [place] : [place, ...undrawn]).join(" "));
+  const photos = model.photos?.length ?? 0;
   const claims = model.claims;
   const makerSections = statementSections(model.makerSays, builds);
   const lines = pointLines(model);
@@ -1621,98 +1729,125 @@ function CardContents(props: CardProps & { pxPerMm?: number }) {
       </Show>
       <div class="card-body">
         <Show
-          when={bag && (model.photos?.length ?? 0) > 0}
+          when={bag && photos + panels.length > 0}
           fallback={
             <DrawingPanel
               model={model}
-              builds={builds}
-              multi={multi}
+              builds={panels[0]?.builds ?? builds}
+              multi={panels[0] ? panesOf(panels[0]) : multi}
+              panel={panels[0]}
               drawing={props.drawing}
               pxPerMm={props.pxPerMm}
               geometry={props.geometry}
             />
           }
         >
-          <div class="media-col" data-empty={gallery.empty || undefined}>
+          <div class="media-col" data-empty={(photos > 0 && gallery.empty) || undefined}>
             {/* biome-ignore lint/a11y/noNoninteractiveTabindex: Keyboard users need to scroll the gallery on narrow screens even without JavaScript. */}
-            <section class="media" tabindex="0" aria-label="Drawings and photos">
-              <DrawingPanel
-                model={model}
-                builds={builds}
-                multi={multi}
-                drawing={props.drawing}
-                pxPerMm={props.pxPerMm}
-                geometry={props.geometry}
-              />
-              {/* biome-ignore lint/a11y/noRedundantRoles: Safari drops the list role from a list styled with list-style: none (G4). */}
-              <ul class="photos" role="list">
-                <For each={gallery.tiles}>
-                  {({ photo, alt, caption, versions, overflow, note }) => (
-                    <li class={photoClass(photo.trim) || undefined} data-bp={versions} data-o={overflow || undefined}>
-                      <a href={photo.paths.webp_large} data-viewer="" data-caption={caption}>
-                        <picture>
-                          <source
-                            type="image/avif"
-                            srcset={`${photo.paths.avif} 640w, ${photo.paths.avif_large} ${photo.widths[1]}w`}
-                            sizes={photoSizes()}
-                          />
-                          <img
-                            src={photo.paths.webp}
-                            srcset={`${photo.paths.webp} 640w, ${photo.paths.webp_large} ${photo.widths[1]}w`}
-                            sizes={photoSizes()}
-                            width="640"
-                            height="640"
-                            loading="lazy"
-                            decoding="async"
-                            alt={alt}
-                          />
-                        </picture>
-                        {photo.tile_label ? (
-                          <span class="photo-caption">
-                            <span class="photo-label">{curlyQuotes(photo.tile_label)}</span>
-                            {note ? <span class="photo-note">{note}</span> : ""}
-                          </span>
-                        ) : (
-                          ""
-                        )}
-                      </a>
-                      <span data-photo-credit="" hidden>
-                        {photo.credit_url ? (
-                          <ExtLink href={photo.credit_url}>{curlyQuotes(photo.credit_text)}</ExtLink>
-                        ) : (
-                          curlyQuotes(photo.credit_text)
-                        )}
-                      </span>
-                    </li>
+            <section class="media" tabindex="0" aria-label={photos > 0 ? "Drawings and photos" : "Drawings"}>
+              <Show
+                when={panels.length > 0}
+                fallback={
+                  <DrawingPanel
+                    model={model}
+                    builds={builds}
+                    multi={multi}
+                    drawing={props.drawing}
+                    pxPerMm={props.pxPerMm}
+                    geometry={props.geometry}
+                  />
+                }
+              >
+                <For each={panels}>
+                  {(panel, i) => (
+                    <DrawingPanel
+                      model={model}
+                      builds={panel.builds}
+                      multi={panesOf(panel)}
+                      panel={panel}
+                      layout={layouts[i()]}
+                      later={i() > 0}
+                      shownFor={multi ? panel.places.join(" ") : undefined}
+                      drawing={panel.set}
+                      pxPerMm={undefined}
+                      geometry={undefined}
+                    />
                   )}
                 </For>
-              </ul>
-            </section>
-            <Show when={gallery.more}>
-              <label class="pill morep" data-bp={gallery.more}>
-                <input type="checkbox" />
-                All photos
-              </label>
-            </Show>
-            <p class="gallery-credit">
-              Photos:{" "}
-              <For each={gallery.credits}>
-                {({ photo, versions, overflow, after, afterOverflow }, i) => (
-                  <span data-bp={[...versions].join(" ")} data-o={overflow.join(" ") || undefined}>
-                    {photo.credit_url ? (
-                      <ExtLink href={photo.credit_url}>{curlyQuotes(photo.credit_text)}</ExtLink>
-                    ) : (
-                      curlyQuotes(photo.credit_text)
+              </Show>
+              <Show when={photos > 0}>
+                {/* biome-ignore lint/a11y/noRedundantRoles: Safari drops the list role from a list styled with list-style: none (G4). */}
+                <ul class="photos" role="list">
+                  <For each={gallery.tiles}>
+                    {({ photo, alt, caption, versions, overflow, note }) => (
+                      <li class={photoClass(photo.trim) || undefined} data-bp={versions} data-o={overflow || undefined}>
+                        <a href={photo.paths.webp_large} data-viewer="" data-caption={caption}>
+                          <picture>
+                            <source
+                              type="image/avif"
+                              srcset={`${photo.paths.avif} 640w, ${photo.paths.avif_large} ${photo.widths[1]}w`}
+                              sizes={photoSizes()}
+                            />
+                            <img
+                              src={photo.paths.webp}
+                              srcset={`${photo.paths.webp} 640w, ${photo.paths.webp_large} ${photo.widths[1]}w`}
+                              sizes={photoSizes()}
+                              width="640"
+                              height="640"
+                              loading="lazy"
+                              decoding="async"
+                              alt={alt}
+                            />
+                          </picture>
+                          {photo.tile_label ? (
+                            <span class="photo-caption">
+                              <span class="photo-label">{curlyQuotes(photo.tile_label)}</span>
+                              {note ? <span class="photo-note">{note}</span> : ""}
+                            </span>
+                          ) : (
+                            ""
+                          )}
+                        </a>
+                        <span data-photo-credit="" hidden>
+                          {photo.credit_url ? (
+                            <ExtLink href={photo.credit_url}>{curlyQuotes(photo.credit_text)}</ExtLink>
+                          ) : (
+                            curlyQuotes(photo.credit_text)
+                          )}
+                        </span>
+                      </li>
                     )}
-                    <Show when={i() < gallery.credits.length - 1}>
-                      <span data-bp={after.join(" ")} data-o={afterOverflow.join(" ") || undefined}>
-                        {"; "}
-                      </span>
-                    </Show>
-                  </span>
-                )}
-              </For>
-            </p>
+                  </For>
+                </ul>
+              </Show>
+            </section>
+            <Show when={photos > 0}>
+              <Show when={gallery.more}>
+                <label class="pill morep" data-bp={gallery.more}>
+                  <input type="checkbox" />
+                  All photos
+                </label>
+              </Show>
+              <p class="gallery-credit">
+                Photos:{" "}
+                <For each={gallery.credits}>
+                  {({ photo, versions, overflow, after, afterOverflow }, i) => (
+                    <span data-bp={[...versions].join(" ")} data-o={overflow.join(" ") || undefined}>
+                      {photo.credit_url ? (
+                        <ExtLink href={photo.credit_url}>{curlyQuotes(photo.credit_text)}</ExtLink>
+                      ) : (
+                        curlyQuotes(photo.credit_text)
+                      )}
+                      <Show when={i() < gallery.credits.length - 1}>
+                        <span data-bp={after.join(" ")} data-o={afterOverflow.join(" ") || undefined}>
+                          {"; "}
+                        </span>
+                      </Show>
+                    </span>
+                  )}
+                </For>
+              </p>
+            </Show>
           </div>
         </Show>
         <div class={bag ? "card-info" : "card-info listing-info"}>
@@ -1847,6 +1982,7 @@ function CardContents(props: CardProps & { pxPerMm?: number }) {
             <div class="af" data-fit={multi ? undefined : catalogueBuilds.indexOf(builds[0])}></div>
           </Show>
           <Show when={bag}>
+            <FitSizes model={model} />
             <div class="af" data-slug={model.slug} data-err="The airline list didn’t load. Reopen to retry."></div>
             <details class="bands">
               <summary tabindex="0">Size and weight bands</summary>

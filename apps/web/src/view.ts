@@ -84,7 +84,7 @@ export function estimateOf(model: PublicModel): string | undefined {
 }
 
 export function litresOf(build: PublicBuild): number {
-  if (!isSized(build)) throw new Error(`${build.slug} has no volume to plot`);
+  if (!isSized(build)) throw new Error(`${build.slug} has no volume`);
   return build.capacityLitres;
 }
 

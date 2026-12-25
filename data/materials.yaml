@@ -1810,3 +1810,65 @@ dura-lite-nylon:
     method: Maker's materials page
     fields: [name, uhmwpe_role]
     note: Gives the broken ripstop weave and its contrast yarn. No denier, coating or mill.
+
+daily-tote-polyester:
+  name: Recycled polyester
+  maker: Not stated
+  family: polyester
+  fibre: recycled polyester
+  uhmwpe_role: none
+  uhmwpe_content:
+    published: false
+    statement: Orbitkey lists the exterior as recycled polyester.
+    source: orbitkey-daily-tote
+  in_uhmwpe_section:
+    decision: not-applicable
+    reasons: Not a UHMWPE fabric.
+  checks:
+  - date: '2026-12-25'
+    source: orbitkey-daily-tote
+    basis: page
+    method: Maker's product page
+    fields: [name]
+    note: The page names recycled polyester for the exterior of the 16L and 21L, with no recycled percentage or denier.
+
+thule-waxed-p600-canvas:
+  name: Waxed P600 polyester canvas
+  maker: Mill not stated
+  family: canvas
+  fibre: recycled polyester
+  construction: 600-denier polyester canvas with a wax finish
+  uhmwpe_role: none
+  uhmwpe_content:
+    published: false
+    statement: Thule specifies a waxed polyester canvas.
+    source: thule-aion-sling-2l
+  in_uhmwpe_section:
+    decision: not-applicable
+    reasons: Not a UHMWPE fabric.
+  checks:
+  - date: '2026-12-25'
+    source: thule-aion-sling-2l
+    basis: page
+    method: Maker's product page
+    fields: [name]
+  - date: '2026-12-25'
+    source: thule-aion-duffel-35l
+    basis: page
+    method: Maker's product page
+    fields: [name]
+  - date: '2026-12-25'
+    source: thule-aion-travel-backpack-28l
+    basis: page
+    method: Maker's product page
+    fields: [name]
+  - date: '2026-12-25'
+    source: thule-aion-travel-backpack-40l
+    basis: page
+    method: Maker's product page
+    fields: [name]
+  - date: '2026-12-25'
+    source: pack-hacker-thule-aion-28l
+    basis: page
+    method: 'Review of the 28L: 600-denier waxed canvas, 100% recycled'
+    fields: [name]

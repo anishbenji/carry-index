@@ -54,6 +54,7 @@
               "release",
               "volume_l",
               "expands_to_l",
+              "expands_to_dims_cm",
               "weight_g",
               "dims_cm",
               "packed.dims_cm",
@@ -115,6 +116,14 @@
           "$ref": "#/$defs/cardWords",
           "maxLength": 24,
           "pattern": "\\S"
+        },
+        "version": {
+          "type": "string",
+          "description": "A drawing of this variant only. Without it, a drawing is true of every variant that has none of its own."
+        },
+        "expanded": {
+          "const": true,
+          "description": "A drawing of the bag at expands_to_dims_cm."
         },
         "shows_variant": {
           "type": [
@@ -1279,6 +1288,14 @@
           "type": "number",
           "exclusiveMinimum": 0,
           "description": "The maker's volume for this version when expanded, larger than volume_l. Shown beside volume_l; ranking, weight per litre, filters and the chart use volume_l only."
+        },
+        "expands_to_dims_cm": {
+          "$ref": "#/$defs/packedDimensions",
+          "description": "The outside of the bag at expands_to_l. Needs drawings marked expanded; only a bag with one version can have it."
+        },
+        "expands_to_dims_in": {
+          "$ref": "#/$defs/packedDimensions",
+          "description": "The same size in inches, where the maker prints it."
         },
         "weight_g": {
           "type": "integer",

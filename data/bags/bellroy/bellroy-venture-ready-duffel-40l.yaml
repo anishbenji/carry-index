@@ -6,7 +6,7 @@ model:
   category: duffel
   carry_modes: [hand, shoulder]
   use: [travel, outdoor]
-  build_class: structured
+  build_class: ultralight
   drawings:
   - file: drawings/bellroy-venture-ready-duffel-40l/sketch/bellroy-venture-ready-duffel-40l-sketch-front.svg
     kind: drawing

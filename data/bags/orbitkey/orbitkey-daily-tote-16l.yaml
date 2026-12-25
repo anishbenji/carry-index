@@ -1,0 +1,166 @@
+model:
+  id: orbitkey-daily-tote-16l
+  brand: orbitkey
+  label: Daily Tote 16L
+  family: Daily Tote
+  category: tote
+  sub_styles: [work-tote]
+  carry_modes: [hand, shoulder]
+  use: [edc]
+  build_class: structured
+  drawings:
+  - file: drawings/daily-tote-16l/sketch/daily-tote-16l-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: orbitkey-daily-tote-16l
+    credit: Carry Journal
+    permission: own
+  - file: drawings/daily-tote-16l/sketch/daily-tote-16l-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: orbitkey-daily-tote-16l
+    credit: Carry Journal
+    permission: own
+  - file: drawings/daily-tote-16l/sketch/daily-tote-16l-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: orbitkey-daily-tote-16l
+    credit: Carry Journal
+    permission: own
+  - file: drawings/daily-tote-16l/sketch/daily-tote-16l-sketch-open.svg
+    kind: drawing
+    view: open
+    label: Main compartment
+    shows_variant: orbitkey-daily-tote-16l
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews:
+  - source: pack-hacker-orbitkey-daily-tote-16l
+    covers: "\"Compact enough to stay manageable\" with a laptop, bottle and essentials inside."
+    used_for: []
+  - source: gadgeteer-orbitkey-daily-tote
+    covers: "Free sample. \"I had no problems fitting everything into the 16L\"."
+    used_for: []
+  - source: nomads-nation-orbitkey-daily-tote
+    covers: "Boxy structure \"adds noticeable carrying bulk\"."
+    used_for: []
+  pitch:
+    text: "A work tote with a magnetic pocket for things you reach for often."
+    basis: ours
+    decided: '2026-12-25'
+    source: orbitkey-daily-tote
+variants:
+- id: orbitkey-daily-tote-16l
+  name: Daily Tote 16L
+  page: orbitkey-daily-tote
+  link:
+    url: https://www.orbitkey.com/products/daily-tote
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell:
+    - daily-tote-polyester
+    shell_as_written: Recycled Polyester
+  volume_l: 16
+  weight_g: 790
+  dims_cm:
+    h: 29
+    w: 38
+    d: 14
+  as_written:
+    weight: "16L: 790 g (1.74 lbs)"
+    volume: "16L"
+    dims: "16L | 380 x 140 x 290 mm; 16L: 15.0” (L) x 5.5” (W) x 11.4” (H)"
+  laptop:
+    max_in: 14
+  units:
+    weight:
+      metric: { g: 790, from: maker }
+      imperial: { lb: 1.74, from: maker }
+    dims:
+      metric: { cm: [29, 38, 14], from: maker }
+      imperial: { in: [11.4, 15.0, 5.5], from: maker }
+  price:
+    amount: 105
+    currency: USD
+    seller: orbitkey
+  warranty: "Two-year limited warranty against manufacturing defects in materials and workmanship"
+  colourways:
+  - name: Black
+    shell: daily-tote-polyester
+  - name: Stone
+    shell: daily-tote-polyester
+  - name: Lilac
+    shell: daily-tote-polyester
+  - name: Olive
+    shell: daily-tote-polyester
+  checks:
+  - date: '2026-12-25'
+    source: orbitkey-daily-tote
+    basis: page
+    method: "Maker product page read live, with its size picture for the millimetre sizes and its compatibility table for the laptop"
+    fields: [name, fabric.shell, volume_l, weight_g, dims_cm, laptop, price, colourways, warranty]
+    note: "The page's own text gives the weight and inches used here. Its size picture prints 750 g and 14.96 × 5.51 × 11.42 in (L × W × H). Nomads Nation lists 0.72 kg (1.6 lb)."
+  card:
+    opens:
+      value: top
+      words: "Top zip"
+      basis: page
+      source: pack-hacker-orbitkey-daily-tote-16l
+      read: '2026-12-25'
+      quote: "You access the main compartment through a unique zipper setup that allows the top to open widely, without collapsing into a triangular shape."
+    laptop_access:
+      value: own_compartment
+      basis: page
+      source: orbitkey-daily-tote
+      read: '2026-12-25'
+      quote: "Dedicated padded compartment accessible without opening the main bag."
+    laptop_fits:
+      value:
+        inches: 14
+        device: MacBook Pro
+      basis: page
+      source: orbitkey-daily-tote
+      read: '2026-12-25'
+      quote: "Macbook Pro 14\""
+    zips:
+    - words: "SBS zips"
+      basis: page
+      source: pack-hacker-orbitkey-daily-tote-16l
+      read: '2026-12-25'
+      quote: "Recycled Polyester, Nylon, SBS Zippers"
+    max_load: null
+    hip_belt: null
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets:
+      value:
+        count: 1
+        kind: internal
+      basis: page
+      source: nomads-nation-orbitkey-daily-tote
+      read: '2026-12-25'
+      quote: "Dedicated internal water bottle pocket holds a 24oz (700ml) bottle upright, keeping liquids secure and preventing spills."
+    hidden_pocket:
+      value: true
+      basis: page
+      source: pack-hacker-orbitkey-daily-tote-16l
+      read: '2026-12-25'
+      quote: "Around the back, the tote includes a luggage pass-through that doubles as a discreet zippered pocket."
+    luggage_pass_through:
+      value: true
+      basis: page
+      source: orbitkey-daily-tote
+      read: '2026-12-25'
+      quote: "Luggage Passthrough"
+features:
+- id: orbitkey-daily-tote-16l-feature
+  text: "The sleeve that slips over a suitcase handle doubles as a hidden zipped pocket."
+  scope: design
+  status: approved
+  sources:
+  - pack-hacker-orbitkey-daily-tote-16l
+  applies_to:
+  - orbitkey-daily-tote-16l
+claims: []

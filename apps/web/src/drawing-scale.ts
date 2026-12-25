@@ -1,4 +1,6 @@
 import type { PublicModel } from "@cj/schema";
+import type { DrawingPanelSet } from "./drawing-sets.ts";
+import { openingKey, setKey } from "./drawing-sets.ts";
 import type { Drawing, DrawingSet, ListingFit } from "./drawings.ts";
 import { DRAWINGS, LISTING_FIT } from "./drawings.ts";
 import { TYPE_GROUPS } from "./routes.ts";
@@ -15,10 +17,11 @@ export const DRAWING_OVERRIDES: Readonly<Partial<Record<string, string | number>
 
 /** Smallest current backpack side view: 163px at the old reference scale, 122.25px at 320px (rounded down). */
 export const DRAWING_MIN_HEIGHT = 122;
-/** Slings', pouches' and wash bags' own minimums, so the short ones fit the scale their type shares (owner decisions,
- *  19, 21 and 22 Dec 2026; wash bags take the pouches'). */
+/** Slings', duffels', pouches' and wash bags' own minimums, so the short ones fit the scale their type shares (owner
+ *  decisions, 19, 21, 22 and 25 Dec 2026; wash bags take the pouches'). */
 const CATEGORY_MIN_HEIGHT: Readonly<Partial<Record<PublicModel["category"], number>>> = {
   sling: 90,
+  duffel: 75,
   pouch: 60,
   "dopp-kit": 60,
 };
@@ -273,11 +276,12 @@ const lineFits = (last: Drawing | undefined, heightPx: number, spare: number): b
  * at the greatest height to 160 at which its front, and its side and back, fit their rows, so no view is narrowed, and
  * at which the right end of the front's and back's width lines keeps its room (`lineFits`). A line's left end and a
  * side's depth line are not counted: e2e/photos.spec.ts refuses a live bag with under 3 px beside either end of any
- * line. Its ¾ is sized so that `isoPresence` comes to its set's presence, as far as its row allows.
+ * line. Its ¾ is sized so that `isoPresence` comes to its set's presence, as far as its row allows. `most` takes the place
+ * of `BAG_DRAWING_HEIGHT` for a set drawn to another's scale (`panelLayouts`).
  */
-export function bagLayout(set: DrawingSet | undefined, dims: boolean): BagLayout {
+export function bagLayout(set: DrawingSet | undefined, dims: boolean, most = BAG_DRAWING_HEIGHT): BagLayout {
   const width = (drawing: Drawing | undefined, height: number) => (drawing ? viewWidth(drawing, height) : 0);
-  let height = BAG_DRAWING_HEIGHT;
+  let height = most;
   if (!set || (set.side && width(set.front, height) + width(set.side, height) <= PAIR_ROOM)) {
     const back = set?.back ?? set?.front;
     const isoHeight =
@@ -305,6 +309,30 @@ export function bagLayout(set: DrawingSet | undefined, dims: boolean): BagLayout
       isoHeight = next;
   }
   return { wide: true, height, isoHeight };
+}
+
+/** What a 390 px phone shows a bag page's drawings at (gallery.css): 92% of the 346 px panel over the 328 px they need. */
+const PHONE_ZOOM = 0.97;
+
+/**
+ * The layout of each of a bag's panels (`drawingPanels`). Versions' sets each have their own, as one bag's page does. The
+ * two sizes of an expanding bag share one scale, so that the growth shows: the taller at `BAG_DRAWING_HEIGHT`, or taller
+ * where the smaller would otherwise be under its type's least height (`drawingMinHeight`) on a 390 px phone, and both
+ * lower where a row has no room. Throws when no scale does both.
+ */
+export function panelLayouts(model: PublicModel, panels: readonly DrawingPanelSet[]): readonly BagLayout[] {
+  const heights = panels.map(({ builds }) => builds[0]?.dimensionsMm?.height ?? 0);
+  if (!panels.some(({ key }) => key === setKey(model.slug, { expanded: true })))
+    return panels.map(({ set }, i) => bagLayout(set, !!heights[i]));
+  const [small, tall] = [Math.min(...heights), Math.max(...heights)];
+  const least = Math.ceil(drawingMinHeight(model.category) / PHONE_ZOOM);
+  for (let px = Math.max(BAG_DRAWING_HEIGHT, Math.ceil((least * tall) / small)); ; px--) {
+    const drawn = heights.map((mm) => Math.round((mm * px) / tall));
+    if (Math.min(...drawn) < least)
+      throw new Error(`${model.slug}: its two sizes do not fit one scale with the smaller at least ${least} px tall`);
+    const layouts = panels.map(({ set }, i) => bagLayout(set, true, drawn[i]));
+    if (layouts.every(({ height }, i) => height === drawn[i])) return layouts;
+  }
 }
 
 /** What the back's row keeps above its width line already, bag.css's 0.625rem at 16px text (`hangRoom`). */
@@ -348,18 +376,18 @@ export function drawingScales(
   filtered: readonly PublicModel[] = [],
   scale: import("./routes.ts").TypeGroup["drawingScale"] = "bands",
 ): DrawingScales {
-  const listed = [...models, ...filtered].filter((model) => sets[model.slug]);
+  const listed = [...models, ...filtered].filter((model) => sets[openingKey(model)]);
   for (const model of listed) {
     const heights = new Set(model.builds.map((build) => build.dimensionsMm?.height ?? 0));
     if (listingFit(model) && (heights.size !== 1 || heights.has(0)))
       throw new Error(
-        `The LISTING_FIT row for ${DRAWINGS[model.slug]} can't apply to ${model.slug}: a row needs every version of ` +
+        `The LISTING_FIT row for ${DRAWINGS[openingKey(model)]} can't apply to ${model.slug}: a row needs every version of ` +
           "its bag measured and drawn at one height",
       );
   }
   const groups = new Map<string, { model: PublicModel; set: DrawingSet; fit: ListingFit | undefined }[]>();
   for (const model of models) {
-    const set = sets[model.slug];
+    const set = sets[openingKey(model)];
     if (!set) continue;
     if (scale === "common" && overrides[model.slug] !== undefined)
       throw new Error(`Drawing override for ${model.slug} conflicts with a common scale`);
@@ -387,7 +415,7 @@ export function drawingScales(
     const chosen = overrides[entries[0]?.model.slug ?? ""];
     const fitted = entries.filter((entry) => entry.fit);
     const plain = entries.filter((entry) => !entry.fit);
-    const codes = fitted.map((entry) => DRAWINGS[entry.model.slug]).join(", ");
+    const codes = fitted.map((entry) => DRAWINGS[openingKey(entry.model)]).join(", ");
     // A row keeps the scale and zoom floor the measured bags without rows set, so it needs a band that has them.
     if (fitted.length && typeof chosen === "number")
       throw new Error(
@@ -419,7 +447,7 @@ export function drawingScales(
       const mm = firstHeight(entry.model);
       if (widestPair(drawingViews(entry.set), listingDrawHeight(entry.set, mm, factor)) <= DRAWING_PAIR_WIDTH)
         throw new Error(
-          `The LISTING_FIT row for ${DRAWINGS[entry.model.slug]} changes nothing: ${entry.model.slug} fits ${key}'s ` +
+          `The LISTING_FIT row for ${DRAWINGS[openingKey(entry.model)]} changes nothing: ${entry.model.slug} fits ${key}'s ` +
             "scale without it; remove the row",
         );
     }
@@ -454,7 +482,7 @@ export function drawingScales(
     const band = drawingBand(model, bands, overrides);
     const factor = result[band]?.pxPerMm;
     if (factor === undefined) continue;
-    const width = listingPairWidth(model, sets[model.slug], fittedPxPerMm(factor, model));
+    const width = listingPairWidth(model, sets[openingKey(model)], fittedPxPerMm(factor, model));
     const mm = firstHeight(model);
     if (width > DRAWING_PAIR_WIDTH)
       throw new Error(
@@ -477,7 +505,7 @@ const fittedPxPerMm = (factor: number, model: PublicModel): number => factor * (
 
 const firstHeight = (model: PublicModel): number => modelSummary(model).versions[0]?.dimensionsMm?.height ?? 0;
 
-const listingFit = (model: PublicModel): ListingFit | undefined => LISTING_FIT[DRAWINGS[model.slug] ?? ""];
+const listingFit = (model: PublicModel): ListingFit | undefined => LISTING_FIT[DRAWINGS[openingKey(model)] ?? ""];
 
 /** The px/mm a listing card draws a bag's views and their dimension lines at: its band's, times its listing fit's share. */
 export function bagPxPerMm(scales: DrawingScales, model: PublicModel): number {

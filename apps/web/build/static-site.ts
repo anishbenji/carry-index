@@ -597,7 +597,9 @@ export function staticSite(options: StaticSiteOptions): Plugin {
         }
       const renderPage = render;
       const sections = pages.flatMap(({ page }) =>
-        page.kind === "backpacks" && page.group && !page.fallback ? [TYPE_SECTIONS[page.group.types[0]]] : [],
+        page.kind === "backpacks" && page.group?.everyPage && !page.fallback
+          ? [TYPE_SECTIONS[page.group.types[0]]]
+          : [],
       );
       const lists = backpacksPageChecks();
       const site = assembleSite({

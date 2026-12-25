@@ -227,6 +227,8 @@ const variantShape = z.object({
     )
     .optional(),
   expands_to_l: buildSchema.shape.expandsTo.unwrap().shape.litres.optional(),
+  expands_to_dims_cm: z.strictObject({ h: centimetres, w: centimetres, d: centimetres }).optional(),
+  expands_to_dims_in: z.strictObject({ h: printedInches, w: printedInches, d: printedInches }).optional(),
   packed: packedShape.optional(),
   shoulder_strap: lengthRangeShape.optional(),
   waist_fit: lengthRangeShape.optional(),
@@ -260,6 +262,8 @@ const modelFile = z.object({
             view: z.string(),
             permission: z.string(),
             label: z.string().optional(),
+            version: idSchema.optional(),
+            expanded: z.literal(true).optional(),
           })
           .refine((row) => row.view !== "open" || row.kind === "drawing"),
       )
@@ -947,6 +951,30 @@ function pitchOf(ctx: Context, { path, data }: { path: string; data: ModelFile }
   return { text: pitch.text, source: publicRef(ref) };
 }
 
+/** The bag's outside at `expands_to_l`, in the maker's inches where it prints them, else ours to one decimal. */
+function expandedSizeOf(variant: Variant, source: PublicBuild["dimensionsSource"], where: string) {
+  const { dims_cm: closed, expands_to_l: litres, expands_to_dims_cm: cm, expands_to_dims_in: printed } = variant;
+  if (!cm) {
+    if (printed) throw new InputError(`${where}: expands_to_dims_in needs expands_to_dims_cm`);
+    return undefined;
+  }
+  // Shown beside the smaller size, so it never stands alone or uncredited.
+  if (!closed || litres === undefined || !source)
+    throw new InputError(`${where}: expands_to_dims_cm needs dims_cm, expands_to_l and a check of its own`);
+  if (printed && (["h", "w", "d"] as const).some((axis) => !printedPair(cm[axis], printed[axis])))
+    throw new InputError(`${where}: expands_to_dims_in is far from expands_to_dims_cm`);
+  const side = (axis: "h" | "w" | "d") => printed?.[axis] ?? round((cm[axis] * 10) / MM_PER_INCH, 1);
+  return {
+    mm: {
+      height: millimetres(cm.h, `${where}: expands_to_dims_cm.h`),
+      width: millimetres(cm.w, `${where}: expands_to_dims_cm.w`),
+      depth: millimetres(cm.d, `${where}: expands_to_dims_cm.d`),
+    },
+    inches: { height: side("h"), width: side("w"), depth: side("d"), converted: !printed },
+    source,
+  };
+}
+
 function buildOf(
   ctx: Context,
   file: { path: string; data: ModelFile },
@@ -1020,6 +1048,11 @@ function buildOf(
   const measured = sourced("dims_cm", dims !== undefined);
   const expanded = variant.expands_to_l;
   const expandedSource = checked(sourced("expands_to_l", expanded !== undefined));
+  const expandedSize = expandedSizeOf(
+    variant,
+    checked(sourced("expands_to_dims_cm", variant.expands_to_dims_cm !== undefined)),
+    where,
+  );
   const { dims_cm: cm, dims_in: inches, weight_with_cord_g: grams } = variant.packed ?? {};
   const lengthRange = (field: "shoulder_strap" | "waist_fit") => {
     const range = variant[field];
@@ -1062,7 +1095,10 @@ function buildOf(
           }
         : null,
     dimensionsMm,
-    ...(expanded !== undefined && expandedSource && { expandsTo: { litres: expanded, source: expandedSource } }),
+    ...(expanded !== undefined &&
+      expandedSource && {
+        expandsTo: { litres: expanded, source: expandedSource, ...(expandedSize && { size: expandedSize }) },
+      }),
     ...(cm &&
       inches &&
       sizeSource && {
@@ -1235,45 +1271,7 @@ function modelOf(
     for (const source of sources) if (source.kind === "launch-coverage") ctx.cited.set(source.url, source);
     makerSays.push({ text, appliesTo, sources: sources.map(publicRef) });
   }
-  const declared = data.model.drawings ?? [];
-  const open = declared.filter((d) => d.view === "open");
-  const packed = declared.filter((d) => d.view === "packed");
-  if (packed.length && packed.length + open.length > 1)
-    throw new InputError(`${base.slug}: packed must be the only unscaled drawing`);
-  if (open.length > 3) throw new InputError(`${base.slug}: at most three open drawings`);
-  if (new Set(open.map((d) => d.file)).size !== open.length)
-    throw new InputError(`${base.slug}: duplicate open drawing file`);
-  const labels = new Set<string>();
-  const owned = (view: string) => declared.some((d) => d.view === view && d.permission === "own");
-  for (const d of declared) {
-    if ((d.view === "open") !== (d.label !== undefined))
-      throw new InputError(`${base.slug}: only open drawings require a label`);
-    if (d.view === "open") {
-      if (d.permission !== "own") throw new InputError(`${base.slug}: open drawing must be owned`);
-      const label = d.label?.trim().toLowerCase();
-      if (!label) throw new InputError(`${base.slug}: open drawing requires a label`);
-      if (labels.has(label)) throw new InputError(`${base.slug}: duplicate open drawing label`);
-      labels.add(label);
-    }
-    // The site takes a set without a side or a back only when neither is recorded, so a lost back must not look like one.
-    const needed = d.view === "packed" || d.view === "open" || (d.view === "back" && !owned("side"));
-    if (needed && d.permission === "own" && !drawingFiles.has(d.file))
-      throw new InputError(`${base.slug}: missing ${d.view} drawing ${d.file}`);
-  }
-  for (let n = 1; n <= open.length; n++) {
-    const suffix = n === 1 ? "-sketch-open.svg" : `-sketch-open-${n}.svg`;
-    if (!open.some((d) => d.file.endsWith(suffix)))
-      throw new InputError(`${base.slug}: expected a file ending in ${suffix}`);
-  }
-  const views = new Set<string>();
-  const drawings = declared
-    .filter(
-      (d) =>
-        d.permission === "own" &&
-        drawingFiles.has(d.file) &&
-        (d.view === "open" || (!views.has(d.view) && views.add(d.view))),
-    )
-    .map((d) => ({ view: d.view, file: d.file, ...(d.label === undefined ? {} : { label: d.label }) }));
+  const drawings = drawingsOf(base.slug, data.model.drawings ?? [], builds, drawingFiles);
   const pitch = pitchOf(ctx, file);
   const photos = galleryOf(
     path,
@@ -1298,6 +1296,99 @@ function modelOf(
   if (!result.success) throw new InputError(`${path}: ${issues(result.error, modelSchema)}`);
   assertPublicText(result.data, path);
   return result.data;
+}
+
+type DrawingRow = NonNullable<ModelFile["model"]["drawings"]>[number];
+type ShownDrawing = Pick<DrawingRow, "view" | "file" | "label" | "version" | "expanded">;
+
+/** The rows of one drawing set that the site may show, after checking its open and packed views. */
+function setDrawings(slug: string, declared: readonly DrawingRow[], drawingFiles: ReadonlySet<string>): ShownDrawing[] {
+  const open = declared.filter((d) => d.view === "open");
+  const packed = declared.filter((d) => d.view === "packed");
+  if (packed.length && packed.length + open.length > 1)
+    throw new InputError(`${slug}: packed must be the only unscaled drawing`);
+  if (open.length > 3) throw new InputError(`${slug}: at most three open drawings`);
+  if (new Set(open.map((d) => d.file)).size !== open.length)
+    throw new InputError(`${slug}: duplicate open drawing file`);
+  const labels = new Set<string>();
+  const owned = (view: string) => declared.some((d) => d.view === view && d.permission === "own");
+  for (const d of declared) {
+    if ((d.view === "open") !== (d.label !== undefined))
+      throw new InputError(`${slug}: only open drawings require a label`);
+    if (d.view === "open") {
+      if (d.permission !== "own") throw new InputError(`${slug}: open drawing must be owned`);
+      const label = d.label?.trim().toLowerCase();
+      if (!label) throw new InputError(`${slug}: open drawing requires a label`);
+      if (labels.has(label)) throw new InputError(`${slug}: duplicate open drawing label`);
+      labels.add(label);
+    }
+    // The site takes a set without a side or a back only when neither is recorded, so a lost back must not look like one.
+    const needed = d.view === "packed" || d.view === "open" || (d.view === "back" && !owned("side"));
+    if (needed && d.permission === "own" && !drawingFiles.has(d.file))
+      throw new InputError(`${slug}: missing ${d.view} drawing ${d.file}`);
+  }
+  for (let n = 1; n <= open.length; n++) {
+    const suffix = n === 1 ? "-sketch-open.svg" : `-sketch-open-${n}.svg`;
+    if (!open.some((d) => d.file.endsWith(suffix)))
+      throw new InputError(`${slug}: expected a file ending in ${suffix}`);
+  }
+  const views = new Set<string>();
+  return declared
+    .filter(
+      (d) =>
+        d.permission === "own" &&
+        drawingFiles.has(d.file) &&
+        (d.view === "open" || (!views.has(d.view) && views.add(d.view))),
+    )
+    .map((d) => ({ view: d.view, file: d.file, ...(d.label === undefined ? {} : { label: d.label }) }));
+}
+
+/** The views a bag drawn at two sizes needs at both. */
+const EXPANDED_VIEWS = ["front", "side", "back", "three-quarter", "open"] as const;
+
+/**
+ * A bag's drawings: its own set, then any set true of one version only (`version`) and the bag at the size it expands to
+ * (`expanded`). Sets are shown beside each other, so with a second one every drawing of the bag must be owned and on file. The bag's two sizes come
+ * together or not at all: an outside size needs its drawings, the drawings need the size, and both sizes need the same
+ * views, every one of `EXPANDED_VIEWS` among them.
+ */
+function drawingsOf(
+  slug: string,
+  declared: readonly DrawingRow[],
+  builds: readonly PublicBuild[],
+  drawingFiles: ReadonlySet<string>,
+): ShownDrawing[] {
+  const own = declared.filter((d) => !d.version && !d.expanded);
+  const setOf = (d: DrawingRow) => (d.expanded ? "expanded" : d.version);
+  const others = declared.filter((d) => !own.includes(d));
+  const sets = new Set(others.map(setOf));
+  const lost = sets.size && declared.find((d) => d.permission !== "own" || !drawingFiles.has(d.file));
+  if (lost) throw new InputError(`${slug}: ${lost.file} must be owned and on file`);
+  const shown = setDrawings(slug, own, drawingFiles);
+  for (const name of sets) {
+    const rows = others.filter((d) => setOf(d) === name);
+    const [{ version, expanded }] = rows as [DrawingRow];
+    if (expanded && rows.some((d) => d.version))
+      throw new InputError(`${slug}: a drawing is of one version or of the expanded bag, not both`);
+    if (version && !builds.some((b) => b.slug === version))
+      throw new InputError(`${slug}: a drawing names unknown build ${version}`);
+    const set = setDrawings(slug, rows, drawingFiles);
+    shown.push(...set.map((d) => ({ ...d, ...(version && { version }), ...(expanded && { expanded }) })));
+  }
+  if (sets.size && (!own.length || builds.every((b) => sets.has(b.slug))))
+    throw new InputError(`${slug}: the bag's own drawings must be true of at least one version`);
+  const grown = builds.some((b) => b.expandsTo?.size);
+  if (grown !== sets.has("expanded"))
+    throw new InputError(`${slug}: an expanded size and the drawings of it must be given together`);
+  // The airline check takes one choice from the page: the version, or the size of a bag with one version.
+  if (grown && builds.length > 1) throw new InputError(`${slug}: an expanded size is for a bag with one version`);
+  const views = (expanded: true | undefined) => shown.flatMap((d) => (d.expanded === expanded ? [d.view] : [])).sort();
+  if (grown && views(true).join() !== views(undefined).join())
+    throw new InputError(`${slug}: the expanded bag needs the same views as the bag at its smaller size`);
+  // The two sizes now have the same views, so one of them is enough to check.
+  const missing = grown && EXPANDED_VIEWS.find((view) => !views(true).includes(view));
+  if (missing) throw new InputError(`${slug}: a bag drawn at two sizes needs its ${missing} view at both`);
+  return shown;
 }
 
 /**

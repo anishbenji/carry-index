@@ -517,6 +517,114 @@ it("publishes owned, labelled open drawings in record order", () => {
     expect(() => views(bad)).toThrow();
 });
 
+/** What both sizes of an expanding bag must have. */
+const EVERY_VIEW = ["front", "side", "back", "three-quarter", "open"];
+/** A second drawing set, every row with `mark` on it. */
+const drawingSet = (code: string, mark: string, views = ["front", "side", "three-quarter"]) =>
+  views
+    .map((view) => {
+      const file = `drawings/${code}/sketch/${code}-sketch-${view === "three-quarter" ? "iso" : view}.svg`;
+      const label = view === "open" ? "    kind: drawing\n    label: Inside\n" : "";
+      return `  - file: ${file}\n    view: ${view}\n    permission: own\n${label}    ${mark}\n`;
+    })
+    .join("");
+const SET_FILES = new Set([
+  ...DRAWINGS,
+  ...["example", "heavy", "large"].flatMap((code) =>
+    ["front", "side", "back", "iso", "open"].map((view) => `drawings/${code}/sketch/${code}-sketch-${view}.svg`),
+  ),
+]);
+
+it("exports drawings that are true of some versions only", () => {
+  // The example's refused back view, approved: with a second set, every drawing of the bag must be.
+  const approved = MODEL.replace("    permission: none", "    permission: own");
+  const drawings = (rows: string, model = approved) =>
+    exported(input({ drawings: SET_FILES }, [model.replace("  photos:", `${rows}  photos:`)])).models[0]?.drawings;
+  const heavy = "version: example-pack-30l-heavy";
+  const shown = drawings(drawingSet("heavy", heavy));
+  expect(shown?.map(({ version }) => version)).toEqual([
+    ...Array.from({ length: 4 }, () => undefined),
+    ...Array.from({ length: 3 }, () => "example-pack-30l-heavy"),
+  ]);
+  for (const [rows, reason] of [
+    [drawingSet("heavy", "version: example-pack-30l-nylon"), /unknown build/],
+    [drawingSet("heavy", heavy) + drawingSet("large", "version: example-pack-30l-light"), /at least one version/],
+    [drawingSet("heavy", `${heavy}\n    expanded: true`), /not both/],
+    [drawingSet("large", "expanded: true"), /given together/],
+    [drawingSet("missing", heavy), /owned and on file/],
+    [drawingSet("heavy", heavy).replace("permission: own", "permission: none"), /owned and on file/],
+  ] as const)
+    expect(() => drawings(rows)).toThrow(reason);
+  expect(() => drawings(drawingSet("heavy", heavy), MODEL)).toThrow(/sketch-back\.svg must be owned and on file/);
+});
+
+it("exports the size a bag expands to only whole: its size, its check and its drawings, on a bag of one version", () => {
+  const heavyFrom = MODEL.indexOf("- id: example-pack-30l-heavy");
+  const nylonFrom = MODEL.indexOf("- id: example-pack-30l-nylon");
+  const one = (MODEL.slice(0, heavyFrom) + MODEL.slice(nylonFrom)).replace(/^features:[\s\S]*/m, "");
+  const own = (views = EVERY_VIEW) => drawingSet("example", "credit: own", views);
+  const large = (views = EVERY_VIEW) => drawingSet("large", "expanded: true", views);
+  const size = "  expands_to_l: 45\n  expands_to_dims_cm: {h: 60, w: 27.9, d: 20.5}\n";
+  const check =
+    "  - date: '2026-11-15'\n    source: maker-pack-30l-light\n    basis: page\n    fields: [expands_to_l, expands_to_dims_cm]\n";
+  const model = (parts: { size?: string; check?: string; own?: string; rows?: string; text?: string }) => {
+    const { text = one } = parts;
+    const [head, tail] = [text.slice(0, text.indexOf("variants:")), text.slice(text.indexOf("variants:"))];
+    return exported(
+      input({ drawings: SET_FILES }, [
+        head.replace(
+          /^ {2}drawings:[\s\S]*(?=^ {2}photos:)/m,
+          `  drawings:\n${parts.own ?? own()}${parts.rows ?? large()}`,
+        ) +
+          tail
+            .replace("  volume_l: 30\n", `  volume_l: 30\n${parts.size ?? size}`)
+            .replace("  checks:\n", `  checks:\n${parts.check ?? check}`),
+      ]),
+    ).models[0];
+  };
+  const source = expect.objectContaining({ checked: "2026-11-15" });
+  expect(model({})?.builds[0]).toMatchObject({
+    capacityLitres: 30,
+    gramsPerLitre: 27.1,
+    dimensionsMm: { height: 457, width: 279, depth: 127 },
+    expandsTo: {
+      litres: 45,
+      source,
+      size: {
+        mm: { height: 600, width: 279, depth: 205 },
+        inches: { height: 23.6, width: 11, depth: 8.1, converted: true },
+        source,
+      },
+    },
+  });
+  expect(model({})?.drawings.filter(({ expanded }) => expanded)).toHaveLength(5);
+  const printed = `${size}  expands_to_dims_in: {h: 23.5, w: 11, d: 8}\n`;
+  expect(model({ size: printed })?.builds[0]?.expandsTo?.size?.inches).toEqual({
+    height: 23.5,
+    width: 11,
+    depth: 8,
+    converted: false,
+  });
+  for (const [parts, reason] of [
+    [{ rows: "" }, /given together/],
+    [{ size: "  expands_to_l: 45\n" }, /given together/],
+    [{ check: "" }, /a check of its own/],
+    [{ size: size.replace("  expands_to_l: 45\n", "") }, /needs dims_cm, expands_to_l/],
+    [{ size: printed.replace("23.5", "33.5") }, /far from/],
+    [{ rows: large(["front", "side"]) }, /same views/],
+    [{ text: MODEL }, /one version/],
+  ] as const)
+    expect(() => model(parts)).toThrow(reason);
+  for (const lost of EVERY_VIEW) {
+    const rest = EVERY_VIEW.filter((view) => view !== lost);
+    // The same view missing from both sizes, then from one of them.
+    for (const parts of [{ own: own(rest), rows: large(rest) }, { own: own(rest) }, { rows: large(rest) }])
+      expect(() => model(parts), lost).toThrow(
+        /needs the same views|needs its (front|side|back|three-quarter|open) view/,
+      );
+  }
+});
+
 const errorOf = (run: () => unknown): string => {
   try {
     run();
@@ -2700,6 +2808,14 @@ const approved: Record<string, { versions: string[]; comparison?: string }> = {
   },
   "tortuga/tortuga-superlite-backpack": { versions: ["superlite-backpack"] },
   "tortuga/tortuga-superlite-daily": { versions: ["superlite-daily"] },
+  "orbitkey/orbitkey-daily-tote-16l": { versions: ["orbitkey-daily-tote-16l"] },
+  "orbitkey/orbitkey-daily-tote-21l": { versions: ["orbitkey-daily-tote-21l"] },
+  "thule/thule-aion-sling-2l": { versions: ["thule-aion-sling-2l-waxed-p600-canvas"] },
+  "thule/thule-aion-duffel-35l": { versions: ["thule-aion-duffel-35l-waxed-p600-canvas"] },
+  "thule/thule-aion-travel-backpack-28l": { versions: ["thule-aion-travel-backpack-28l-waxed-p600-canvas"] },
+  "thule/thule-aion-travel-backpack-40l": { versions: ["thule-aion-travel-backpack-40l-waxed-p600-canvas"] },
+  "tortuga/tortuga-travel-backpack-34l": { versions: ["tortuga-travel-backpack-34l"] },
+  "tortuga/tortuga-travel-backpack-40l": { versions: ["tortuga-travel-backpack-40l"] },
   "ula-equipment/ula-cicada-22l": {
     versions: ["ultra-cicada", "ultra-cicada-ewp", "ultra-muse-cicada-ewp", "x50-cicada"],
   },
