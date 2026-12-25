@@ -133,6 +133,32 @@ export function fabricNotePath(style: string): string | undefined {
 }
 
 /**
+ * The note a bag page links each fabric family's names to, where the grade has none of its own (`fabricNotePath`). A
+ * family not here stays plain text, polyester among them. ALPAKA's own two are a section of the UHMWPE note.
+ */
+export const FAMILY_NOTES: Readonly<Record<string, string>> = {
+  "X-Pac": fabricPath("x-pac"),
+  ECOPAK: fabricPath("ecopak"),
+  nylon: fabricPath("nylon"),
+  canvas: fabricPath("canvas"),
+  Axodyne: `${fabricPath("uhmwpe")}#house`,
+  Ultradyne: `${fabricPath("uhmwpe")}#house`,
+};
+
+/**
+ * The note a fabric named on a bag page links to. One name sold in two fabrics is shown with both ("NEO Shield 210D
+ * (Polyester / Nylon)"), so it matches no listed style and has no link.
+ */
+export function bagFabricPath(
+  style: string,
+  build: Pick<PublicBuild, "shellFabrics" | "secondaryFabrics" | "baseFabric">,
+): string | undefined {
+  const { shellFabrics, secondaryFabrics = [], baseFabric } = build;
+  const listed = [...shellFabrics, ...secondaryFabrics, baseFabric].find((fabric) => fabric?.style === style);
+  return fabricNotePath(style) ?? (listed && FAMILY_NOTES[listed.family]);
+}
+
+/**
  * The tag after one of a claim's sources when it covered another version of the bag (" – first EDX", an en dash
  * the owner chose on 1 Dec 2026), else empty. It follows that source only, so no other source reads as covering
  * another version (voice review, rule 2). The build note stays in the export; the card states the sources, never how
