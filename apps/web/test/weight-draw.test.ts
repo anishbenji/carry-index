@@ -395,7 +395,7 @@ it.each([
   [1082, false],
   [1082, true],
 ])(
-  "draws no name or pointer over another bag's mark or name in a crowd, at %i px, imperial %s",
+  "draws no name or pointer over another bag's mark, name or pointer in a crowd, at %i px, imperial %s",
   async (width, imperial) => {
     const bags = records(crowd);
     const scale = chartScale(bags, "slings");
@@ -463,7 +463,7 @@ it.each([
         const taken = [...other.marks, ...other.names];
         if (bag.names.some((name) => taken.some((box) => crosses(name, box))))
           problems.push(`${bag.slug}'s name crosses ${other.slug}`);
-        if (bag.pointer.some((point) => taken.some((box) => crosses(point, box))))
+        if (bag.pointer.some((point) => [...taken, ...other.pointer].some((box) => crosses(point, box))))
           problems.push(`${bag.slug}'s pointer crosses ${other.slug}`);
       }
     }

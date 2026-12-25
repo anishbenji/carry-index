@@ -6,4 +6,4 @@
 
 ### Fixed
 
-- The grid lines of every list's weight chart are easy to see in a high-contrast theme.
+- With JavaScript on, the grid lines of every list's weight chart are easy to see in a high-contrast theme.
