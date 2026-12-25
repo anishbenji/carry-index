@@ -15,6 +15,7 @@ import {
   hangRoom,
   isoPresence,
   listingViewHeight,
+  loneBackCut,
   pairLead,
   stackedViews,
   tiltedLines,
@@ -22,7 +23,7 @@ import {
   viewWidth,
 } from "../src/drawing-scale.ts";
 import type { Drawing, DrawingSet } from "../src/drawings.ts";
-import { BODY_BOXES, DRAWINGS } from "../src/drawings.ts";
+import { BODY_BOXES, DRAWINGS, inkShare } from "../src/drawings.ts";
 import { TYPE_GROUPS } from "../src/routes.ts";
 import { CATALOGUE } from "./fixtures.ts";
 
@@ -461,4 +462,16 @@ describe("the lines of a bag drawn at an angle (tiltedLines)", () => {
     expect(viewWidth(tilted, height)).toBeLessThanOrEqual(284);
     expect(viewWidth(tilted, height + 1)).toBeGreaterThan(284);
   });
+});
+
+it("cuts a lone back 5 px below its ink, and draws one without a recorded ink whole", () => {
+  const back: Drawing = { src: "/back.svg", width: 200, height: 200 };
+  expect(loneBackCut(back, 200)).toBeUndefined();
+  expect(loneBackCut({ ...back, ink: 0.75 }, 200)).toBe(155);
+});
+
+it("refuses a back's ink measured on another drawing or outside its frame", () => {
+  expect(inkShare([150, 200], 200)).toBe(0.75);
+  expect(() => inkShare([150, 200], 210)).toThrow(/remeasure/);
+  expect(() => inkShare([200, 200], 200)).toThrow(/within 0-200/);
 });

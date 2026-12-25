@@ -7,6 +7,7 @@ import { bagPxPerMm, listingDrawHeight, listingSet } from "../src/drawing-scale.
 import type { BodyBoxes, DrawingSet, View, ViewBox } from "../src/drawings.ts";
 import {
   absentViews,
+  BACK_INK,
   BODY_BOXES,
   BODY_CENTRES,
   baseDrop,
@@ -18,6 +19,7 @@ import {
   drawingFile,
   EXTRA_VIEWS,
   ISO_PRESENCE,
+  inkShare,
   LISTING_FIT,
   lineReach,
   OPEN_VIEWS,
@@ -891,6 +893,7 @@ export function loadDrawings(
     ["BODY_CENTRES", bodyCentres],
     ["ISO_PRESENCE", isoPresence],
     ["LISTING_FIT", listingFit],
+    ["BACK_INK", BACK_INK],
   ] as const) {
     for (const code of Object.keys(table)) {
       if (!codes.has(code)) throw new Error(`${name} lists "${code}", which is not a drawing set in DRAWINGS`);
@@ -1033,6 +1036,8 @@ export function loadDrawings(
           if (tilt) drawing.tilt = tilt;
           const reach = measured && !tilt && lineReach(drawing, bodyCentres[code]?.[view], sizes.get(slug) ?? []);
           if (reach) drawing.reach = reach;
+          const ink = view === "back" && noSide && BACK_INK[code];
+          if (ink) drawing.ink = inkShare(ink, viewBox[3]);
         } catch (error) {
           // The file and the reason only, as for a read error above: no cause chain in a public build log.
           throw new Error(`${drawingFile(code, view)}: ${error instanceof Error ? error.message : String(error)}`);

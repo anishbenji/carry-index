@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 import { isBackpack } from "../apps/web/build/later-cards.ts";
 import { DRAWING_PAIR_WIDTH, drawingScales } from "../apps/web/src/drawing-scale.ts";
 import type { View } from "../apps/web/src/drawings.ts";
-import { BODY_BOXES, BODY_CENTRES, DRAWINGS, SCALED_VIEWS } from "../apps/web/src/drawings.ts";
+import { BACK_INK, BODY_BOXES, BODY_CENTRES, DRAWINGS, SCALED_VIEWS } from "../apps/web/src/drawings.ts";
 import { formatCm } from "../apps/web/src/listing-view.ts";
 import { modelSummary } from "../apps/web/src/view.ts";
 import type { PublicModel } from "../packages/schema/src/public.ts";
@@ -180,16 +180,18 @@ async function measure(scope: Locator, code: string): Promise<Measured[]> {
       if (view !== "front" && view !== "side" && view !== "back" && view !== "iso") continue;
       const box = boxes[view];
       if (!box) continue;
-      const [top, bottom, [, , , height]] = box;
+      const [top, bottom, [, , units, height]] = box;
       const drawn = el.getBoundingClientRect();
+      // A cut back's box holds only its drawing's top part, at the scale of its width.
+      const full = getComputedStyle(el).objectFit === "cover" ? (drawn.width * height) / units : drawn.height;
       const shift = el.style.translate;
       el.style.translate = "none";
       const layout = el.getBoundingClientRect();
       el.style.translate = shift;
-      const base = drawn.top + (bottom / height) * drawn.height;
+      const base = drawn.top + (bottom / height) * full;
       out.push({
         view,
-        body: ((bottom - top) / height) * drawn.height,
+        body: ((bottom - top) / height) * full,
         lift: layout.bottom - base,
         base: base + scrollY,
         top: layout.top + scrollY,
@@ -206,7 +208,8 @@ const reference = (code: string) => (BODY_CENTRES[code]?.side === null ? "front"
 const tilted = (code: string, view: View) => BODY_BOXES[code]?.[view]?.[3] !== undefined;
 const sameRow = (a: Measured, b: Measured) => a.top < b.bottom && b.top < a.bottom;
 
-function check(pair: Measured[], other: Measured[], code: string, where: string): number {
+/** `lone`: the back has its row to itself, so its base is checked by `checkLoneBack`, not against the front's. */
+function check(pair: Measured[], other: Measured[], code: string, where: string, lone = false): number {
   const side = pair.find((m) => m.view === reference(code));
   if (!side) return 0;
   let placed = 0;
@@ -217,7 +220,7 @@ function check(pair: Measured[], other: Measured[], code: string, where: string)
       if (pair.includes(m) && sameRow(m, side)) {
         expect(m.base, `${label}, on the page`).toBeCloseTo(side.base, 0);
         placed++;
-      } else {
+      } else if (!lone) {
         expect(m.lift, label).toBeCloseTo(side.lift, 0);
       }
     }
@@ -226,6 +229,50 @@ function check(pair: Measured[], other: Measured[], code: string, where: string)
     }
   }
   return placed;
+}
+
+/**
+ * A back alone in its row shares no line with the front, so its lines are checked against its own bag: the height line
+ * stands on its body, and the width line sits close under its ink with room beside both ends. The px are the panel's own,
+ * before its zoom, but for the 3 px beside the ends, which are the screen's.
+ */
+async function checkLoneBack(draw: Locator, frontSide: Measured[], code: string, where: string): Promise<void> {
+  const body = frontSide.find((m) => m.view === "back");
+  if (!body) throw Error(`${where}: no back body box`);
+  const view = draw.locator(".v-fs > .vw ~ .vw");
+  const src = await view.locator("img").getAttribute("src");
+  if (!src) throw Error(`${where}: no back drawing`);
+  // Measured on a blank page: the site's own policy blocks parsing a file into its page.
+  const sheet = await draw.page().context().newPage();
+  await sheet.setContent(await (await draw.page().request.get(src)).text());
+  const ink = await sheet.locator("svg").evaluate((el) => {
+    const svg = el as unknown as SVGSVGElement;
+    const { y, height } = svg.getBBox();
+    const frame = svg.viewBox.baseVal;
+    return (y + height - frame.y) / frame.width;
+  });
+  await sheet.close();
+  const back = await view.evaluate((vw, ink) => {
+    const [img, height, width] = ["img", ".dh", ".dw span svg"].map((selector) => vw.querySelector(selector));
+    const panel = vw.closest(".draw")?.getBoundingClientRect();
+    if (!img || !height || !width || !panel) throw Error("Missing the back or its lines");
+    const box = img.getBoundingClientRect();
+    const line = width.getBoundingClientRect();
+    return {
+      base: height.getBoundingClientRect().bottom + scrollY,
+      gap: (line.top - box.top - ink * box.width) / img.currentCSSZoom,
+      shown: (box.height - ink * box.width) / img.currentCSSZoom,
+      beside: Math.min(line.left - panel.left, panel.right - line.right),
+    };
+  }, ink);
+  expect(back.shown, `${where}: the back's box holds the whole bag`).toBeGreaterThanOrEqual(0);
+  expect(Math.abs(back.base - body.base), `${where}: the back's height line on its body's base`).toBeLessThanOrEqual(1);
+  // A cut back's line is 10 px under the bag. Under a drawing framed to its ink it keeps the row's strap clearance and the
+  // line's gap, 14.8 px, less what a strap hanging there takes (`hangRoom`).
+  const [least, most] = BACK_INK[code] ? [8, 12] : [0, 25];
+  expect(back.gap, `${where}: the width line clears the bag`).toBeGreaterThanOrEqual(least);
+  expect(back.gap, `${where}: the width line close under the bag`).toBeLessThanOrEqual(most);
+  expect(back.beside, `${where}: room beside the width line's ends`).toBeGreaterThanOrEqual(3);
 }
 
 async function checkDrawing(draw: Locator, slug: string, code: string, where: string): Promise<number> {
@@ -239,7 +286,8 @@ async function checkDrawing(draw: Locator, slug: string, code: string, where: st
   if (!wide && (await toggle.isVisible())) await toggle.check();
   const back = wide ? [] : (await measure(draw.locator(".v-bi"), code)).filter((m) => m.view === "back");
   if (!wide) expect(drawn(back), `${where} ${code}: the boxed back view drawn`).toEqual(boxedViews(slug, ["back"]));
-  const placed = check(frontSide, back, code, where);
+  const lone = wide && !SETS[slug]?.side;
+  const placed = check(frontSide, back, code, where, lone);
   const gaps = await draw.locator(".v-bi .vw").evaluateAll((views) =>
     views.map((view) => {
       const img = view.querySelector("img");
@@ -249,6 +297,10 @@ async function checkDrawing(draw: Locator, slug: string, code: string, where: st
   );
   for (const gap of gaps) expect(gap, `${where} ${code} back/3-4 image clears its label`).toBeGreaterThanOrEqual(-0.5);
   if (tilted(code, "back") || !recordedViews(slug).includes("back")) return placed;
+  if (lone) {
+    await checkLoneBack(draw, frontSide, code, `${where} ${code}`);
+    return placed;
+  }
   const lift = await draw.locator(wide ? ".v-fs > .vw ~ .vw .im" : ".v-bi .im").evaluate((im) => {
     const line = im.querySelector(".dh");
     if (!line) throw Error("Missing the back's height line");
