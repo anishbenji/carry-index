@@ -70,7 +70,7 @@ describe("noteFromMarkdown", () => {
       { kind: "link", href: "https://a.example/1", content: [{ kind: "text", text: "Source one" }] },
       { kind: "text", text: " — undated" },
     ]);
-    expect(note.credit[0]).toEqual({
+    expect(note.credit?.[0]).toEqual({
       kind: "text",
       text: "Thanks to u/strandedvariable for the r/ManyBaggers series (",
     });
@@ -85,7 +85,7 @@ describe("noteFromMarkdown", () => {
         "Thanks to a synthetic tester for the photos.\n\nThanks to u/strandedvariable",
       ),
     );
-    expect(note.credit[0]).toEqual({
+    expect(note.credit?.[0]).toEqual({
       kind: "text",
       text: "Thanks to u/strandedvariable for the r/ManyBaggers series (",
     });
@@ -143,7 +143,7 @@ describe("noteFromMarkdown", () => {
         "Thanks to u/strandedvariable-helper for the photos.\n\nThanks to u/strandedvariable for the photos.\n\nThanks to u/strandedvariable",
       ),
     );
-    expect(displaced.credit[0]).toEqual({
+    expect(displaced.credit?.[0]).toEqual({
       kind: "text",
       text: "Thanks to u/strandedvariable for the r/ManyBaggers series (",
     });
@@ -646,6 +646,7 @@ describe("contentPages", () => {
       "fabrics/graflyte.html",
       "fabrics/dcf.html",
       "fabrics/canvas.html",
+      "fabrics/nylon-makers.html",
       "fabrics/compare.html",
       "glossary.html",
       "learn.html",
@@ -662,11 +663,13 @@ describe("contentPages", () => {
       p.page.kind === "content" &&
       p.page.content.kind === "article" &&
       /^fabrics\/[a-z0-9-]+\.html$/.test(p.file) &&
-      p.file !== "fabrics/compare.html"
+      p.file !== "fabrics/compare.html" &&
+      p.page.content.article.sheet.parent === undefined
         ? [{ title: p.page.content.article.title, path: pagePath(p.file) }]
         : [],
     );
     expect(notes).toContainEqual({ title: "Synthetic canvas", path: "/fabrics/canvas" });
+    expect(notes).toHaveLength(9);
     expect(learn?.kind === "learn" && learn.fabrics).toEqual(notes);
   });
 
