@@ -406,13 +406,14 @@ export type SheetName = (typeof SHEETS)[number];
 export const SERVED_SHEET_NAMES = [
   "notes",
   "home",
+  "bags",
   ...SHEETS,
   "large-list",
   "fabric-list",
   ...TYPE_GROUPS.map((group) => TYPE_SECTIONS[group.types[0]].id),
 ] as const;
 
-/** Which inline stylesheet a page takes: the listing and the directory the listing's, a bag page the bag sheet, every other the shared one. */
+/** Which inline stylesheet a page takes: the listing and the directory (without its cards, `assembleSite`) the listing's, a bag page the bag sheet, every other the shared one. */
 export const sheetFor = (page: StaticPage): SheetName =>
   page.kind === "bags" || page.kind === "backpacks" ? "listing" : page.kind === "bag" ? "bag" : "shared";
 
@@ -763,12 +764,12 @@ export function assembleSite(options: {
   if (options.bagCss !== undefined) whole.bag = options.bagCss + (bagExtraRules[0] ?? "");
   // The full listing keeps every rule. Remove only the build markers before measuring it.
   if (options.listingCss !== undefined)
-    whole.listing = ["catalogue", "comparison", "other-lists", "old-chart"].reduce(
+    whole.listing = ["card", "facets", "catalogue", "comparison", "other-lists", "old-chart"].reduce(
       (css, flag) => withoutFlagBlocks(css, flag, flag, true),
       options.listingCss,
     );
   // A fabric page never draws the old chart: `plot.css` replaces the rules of it that the new one's classes match.
-  const fabricRules = ["catalogue", "comparison", "other-lists"].reduce(
+  const fabricRules = ["card", "facets", "catalogue", "comparison", "other-lists"].reduce(
     (css, flag) => withoutFlagBlocks(css, flag, flag, true),
     withoutFlagBlocks(options.listingCss ?? "", "old-chart", "old-chart"),
   );
@@ -833,6 +834,8 @@ export function assembleSite(options: {
       undefined,
       [
         ["dir", false],
+        ["card", true],
+        ["facets", mode !== "compare"],
         ["catalogue", mode !== "compare"],
         ["comparison", mode !== "numbered"],
         ["other-lists", mode === "full"],
@@ -908,6 +911,25 @@ export function assembleSite(options: {
           : ofPage(whole[name] as string, name !== "bag", { wide: false }, name === "bag" ? [] : listingFlags),
     );
   }
+  // The directory (`/bags`) draws no card, chart or table, so it takes the listing's sheet without their blocks, and,
+  // from `compareCss`, without the rules added for each list's cards. A rule it lost and matches fails the build below.
+  if (options.listingCss !== undefined && options.pages.some(({ page }) => page.kind === "bags"))
+    served.set(
+      "bags",
+      ofPage(
+        options.compareCss ?? options.listingCss,
+        false,
+        undefined,
+        [
+          ["dir", true],
+          ["facets", true],
+          ...(["card", "catalogue", "comparison", "other-lists", "old-chart"] as const).map(
+            (flag) => [flag, false] as const,
+          ),
+        ],
+        CARD_BLOCKS.map(({ flag }) => [flag, false] as const),
+      ),
+    );
   /** The sheet a page gets: its own, else the next larger one given, else the shared one. */
   const sheetOf = (page: StaticPage): SheetName =>
     ladder.find((name) => SHEETS.indexOf(name) >= SHEETS.indexOf(sheetFor(page))) ?? "shared";
@@ -971,7 +993,8 @@ export function assembleSite(options: {
     styles: [
       ...new Set(
         [...served]
-          .filter(([name]) => name !== "notes" && name !== "shared")
+          // With a directory, no page need take the whole listing sheet: the directory's own must be used.
+          .filter(([name]) => name !== "notes" && name !== "shared" && !(name === "listing" && served.has("bags")))
           .flatMap(([name, css]) => (name === "bag" && bagSheets.length > 0 ? bagSheets : [css]))
           .map(sha256),
       ),
@@ -1026,7 +1049,7 @@ export function assembleSite(options: {
                 : sheet === "bag" && spec.page.kind === "bag"
                   ? bagSheetOf(spec.page)
                   : sheet !== "shared"
-                    ? (served.get(sheet) as string)
+                    ? (served.get(spec.page.kind === "bags" && served.has("bags") ? "bags" : sheet) as string)
                     : needsNoteExtras(body)
                       ? optionalNotes(notes, body)
                       : optionalNotes(lite, body))),
@@ -1085,7 +1108,8 @@ export function assembleSite(options: {
       body = options.renderBody({ ...page, brief: true }) + late;
       ({ html, css } = documentOf(body));
     }
-    if (sheet === "shared" || (fallback === "compare" && compareCss !== undefined)) actualStyles.add(sha256(css));
+    if (sheet === "shared" || css === served.get("listing") || (fallback === "compare" && compareCss !== undefined))
+      actualStyles.add(sha256(css));
     files.set(spec.file, html);
     const hashes = inlineHashes(html);
     for (const [kind, list, allowed] of [
@@ -1133,6 +1157,9 @@ export function assembleSite(options: {
             ...(lacks.get(sheet) ?? []).filter(
               ({ larger }) => larger !== "fabric-list" || !(ownSheet || shortFabricCss !== undefined),
             ),
+            ...(spec.page.kind === "bags" && whole.listing !== undefined
+              ? largerOnlySelectors(css, whole.listing).map((entry) => ({ ...entry, larger: "listing" }))
+              : []),
             ...(shortFabricCss !== undefined
               ? largerOnlySelectors(css, fabricRules).map((entry) => ({ ...entry, larger: "listing" }))
               : []),
