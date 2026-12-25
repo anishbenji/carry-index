@@ -32,7 +32,7 @@ EPLX drops the backer and leaves the film bare on the inside:
 2. **CrossPly** The same 45° CrossPly: blue on most styles, black on the re/cor™ one. [^4]
 3. **Film** 0.5 mil RUV™ matte film, left bare on the inside. [^4]
 
-You'll see EPX called a four-layer laminate. Challenge doesn't use that phrase. It calls EPX "multi-ply" with a woven backing [^8]. Extremtextil lists the face, the CrossPly, the ripstop lining and a "membrane", without saying where the membrane sits [^9]. The layer order in the list above is my reading.
+You'll see EPX called a four-layer laminate. Challenge doesn't use that phrase. It calls EPX "multi-ply" with a woven backing [^8]. Extremtextil lists the face, the CrossPly, the ripstop lining and a "membrane", without saying where the membrane sits [^9]. I read the EPX layers from outside in as face, CrossPly, film and backer.
 
 Challenge calls the EPLX film "RUV™" and says the matte finish resists abrasion better and wrinkles less than shiny-film laminates *(maker claim)* [^6]. On 23 Oct 2026, Challenge's EPLX pages did not say what RUV stands for. Leaving out the backer saves weight [^3][^4].
 
@@ -87,7 +87,7 @@ In 2021, a pack maker on the Backpacking Light forum proposed a reading that fit
 
 On 23 Oct 2026, Challenge's undated collection pages listed EPX200 tear strength at 33.1 / 34.6 lb [^3]. Extremtextil listed 26.7 / 24.8 lb [^9].
 
-### What the table says
+### Abrasion and tear
 
 **Abrasion doesn't rise neatly with denier.** EPX400 and EPLX400 both score 3,000 cycles, while their 600-denier siblings score 2,000. The ballistic weaves are the outliers: 4,400 cycles for EPLX840 and 10,200 for EPLX1680. EPX400HH, with its part-nylon heather face, tops the page at 15,000 [^3][^4][^10].
 
@@ -95,7 +95,7 @@ On 23 Oct 2026, Challenge's undated collection pages listed EPX200 tear strength
 
 ## Next to X-Pac {#vs-xpac}
 
-ECOPAK EPX200 weighs 216 g/m² and has a 200D face. X-Pac VX21 weighs 210 g/m² and has a 210D face. Like EPX200, it uses a diagonal scrim, film and a woven backer. Challenge Outdoor and Dimension-Polyant (DP) each list 500 Taber cycles for these fabrics. Challenge lists EPX200 tear at 147 / 154 N under ASTM D2261. DP lists VX21 at 108.5 / 76.5 N and gave no tear method on 23 Oct 2026 [^3][^19].
+ECOPAK EPX200 weighs 216 g/m² and has a 200D face. X-Pac VX21 weighs 210 g/m² and has a 210D face. Like EPX200, it uses a diagonal scrim, film and a woven backer. Challenge and DP each list 500 Taber cycles for these fabrics. Challenge lists EPX200 tear at 147 / 154 N under ASTM D2261. DP lists VX21 at 108.5 / 76.5 N and gave no tear method on 23 Oct 2026 [^3][^19].
 
 On 23 Oct 2026, neither maker gave the Taber wheel or load. When a thru-hiking pack maker switched in 2021, it called EPX200 "essentially equal" to X-Pac in performance *(maker claim)* [^12]. VX21 has a nylon face, while EPX200 has a recycled-polyester face. EPLX also uses recycled polyester and leaves its matte film exposed. On 23 Oct 2026, Challenge gave no fibre for the CORDURA re/cor™ face option [^4][^6][^19].
 
@@ -119,7 +119,7 @@ Challenge describes its RUV film as "97% UV resistant" and says it lasts five ti
 
 ### Delamination
 
-ECOPAK is a glued laminate, so the same risk applies as for X-Pac and ULTRA. The [how-to-read page](/fabrics#delamination) covers delamination for all laminates.
+In ECOPAK, as in X-Pac and ULTRA, the [bonded layers can come apart](/fabrics#delamination).
 
 ## Buying it by the metre {#myog}
 

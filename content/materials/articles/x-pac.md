@@ -42,10 +42,10 @@ X-Pac dates its 4-layer collection to the mid-2000s [^10]. On 23 Oct 2026, the X
 
 - **X3.** Three layers. X21, X42, X50, X51, X33, the cotton-duck X11 and others [^3].
 - **X4.** Four layers with a taffeta backer: VX21, VX42, VX07 Ripstop, RVX25, UVX40 [^4]. VX21 Ocean Edition has a recycled nylon face made from discarded fishing nets, and its X-PLY and 50D taffeta backer are recycled polyester *(maker claim)* [^55][^56].
-- **RX.** Faces of 100% post-consumer polyester from US bottles, announced in November 2021 as RX15, RX30 and RX36 [^18]. DP's own X-Pac page dates the launch to 2022 [^19].
+- **RX.** Faces of 100% post-consumer polyester from US bottles, announced in Nov 2021 as RX15, RX30 and RX36 [^18]. DP's own X-Pac page dates the launch to 2022 [^19].
 - **LS (LiteSkin).** A non-woven polyester face over a 0.5 mil film, with a woven nylon backer. The number names the backer: LS21 has a 210D nylon back. The pages date from 2021 [^20][^21].
-- **hyperTEC.** [Ultra-PE (UHMWPE) faces](#ultra-pe), launched in March 2026.
-- **X-Pac Tactical.** A separate site, launched in September 2024 with 5 fabrics, many of them Berry-compliant [^2]. It now includes MANTA, a 500D CORDURA fabric with an Ultra-PE core [^22][^23][^24].
+- **hyperTEC.** [Ultra-PE (UHMWPE) faces](#ultra-pe), launched in Mar 2026.
+- **X-Pac Tactical.** A separate site, launched in Sep 2024 with 5 fabrics, many of them Berry-compliant [^2]. It now includes MANTA, a 500D CORDURA fabric with an Ultra-PE core [^22][^23][^24].
 
 ## Reading the names {#names}
 
@@ -95,7 +95,7 @@ DP specifications by style.
 
 Tear in newtons as DP prints it (DP gives pounds too). Weights as DP prints them. Where DP's sources disagree, the product page comes first and the other figure sits underneath.
 
-### What the table says
+### Abrasion and tear
 
 DP's figures put VX21 19% heavier than X21, with tear figures 52% higher in the warp and 43% higher in the fill *(my calculation)*. VX42 weighs 14% more than X42, with tear figures 71% higher in the warp and 60% higher in the fill *(my calculation)*.
 

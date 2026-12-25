@@ -36,9 +36,9 @@ model:
   photos: []
   reviews: []
   pitch:
-    text: An expandable 25–30 L backpack for one-bag travel.
+    text: An expandable backpack for one-bag travel.
     basis: ours
-    decided: '2026-12-16'
+    decided: '2026-12-25'
     source: almond-oak-25l-v2
 variants:
   - id: almond-oak-25l-v2-nylon-420d-recycled
