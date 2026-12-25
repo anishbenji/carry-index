@@ -235,6 +235,15 @@ export interface RunMetrics {
   /** Where the page's own files were answered from, for `policyDiagnosticLines`. */
   fileEdges?: FileEdge[];
   mainThread?: MainThreadDetail;
+  /** With a shift above 0 only: the first readable rows of Lighthouse's `layout-shifts` table, for the log only. */
+  layoutShifts?: LayoutShift[];
+}
+
+/** One layout shift: its score, and what Lighthouse says moved most and why, each as text the log can print. */
+interface LayoutShift {
+  score: number;
+  element: string;
+  causes: string[];
 }
 
 /** What a report says kept the main thread busy, for the log only; a field it lacks, or has in another shape, is left out. */
@@ -478,6 +487,7 @@ export function readRun(lhr: unknown, oneRun = false): RunMetrics {
     sha256: robots.sha256 === null ? null : string(robots.sha256, `${RESPONSE_BODIES_AUDIT} robotsTxt sha256`),
   };
   const navigationDiagnostics = readNavigationDiagnostics(received.navigationDiagnostics);
+  const cls = number(audit(audits, "cumulative-layout-shift").numericValue, "cumulative-layout-shift");
   const strip = ({ url, resourceType }: Request): Request => ({ url, resourceType });
   return {
     performance: score(categories, "performance"),
@@ -485,7 +495,8 @@ export function readRun(lhr: unknown, oneRun = false): RunMetrics {
     accessibility: score(categories, "accessibility"),
     bestPractices: score(categories, "best-practices"),
     seo: score(categories, "seo"),
-    cls: number(audit(audits, "cumulative-layout-shift").numericValue, "cumulative-layout-shift"),
+    cls,
+    ...(cls > 0 ? { layoutShifts: readLayoutShifts(root) } : {}),
     tbt: number(audit(audits, "total-blocking-time").numericValue, "total-blocking-time"),
     lcpAfterTtfb: subparts.filter((s) => s.name !== "timeToFirstByte").reduce((sum, s) => sum + s.ms, 0),
     serverResponse: number(audit(audits, "server-response-time").numericValue, "server-response-time"),
@@ -594,6 +605,55 @@ function readMainThread(root: Json): MainThreadDetail {
         }
       : {}),
   };
+}
+
+const SHIFTS_READ = 5;
+const SHIFT_CAUSES_READ = 3;
+const PAGE_TEXT_CHARS = 100;
+
+/** The start of a text a report took from the page: at most `PAGE_TEXT_CHARS` of it, on one line, its URLs cut down. */
+function pageText(value: unknown): string {
+  if (typeof value !== "string") return "";
+  const cut = value.length > PAGE_TEXT_CHARS ? `${value.slice(0, PAGE_TEXT_CHARS)}…` : value;
+  return redactUrls(cut).replace(/\s+/g, " ").trim();
+}
+
+/** The first rows of the `layout-shifts` table, largest first, read without ever throwing: an odd report must still be judged. */
+function readLayoutShifts(root: Json): LayoutShift[] {
+  const first = (list: unknown, count: number): unknown[] => (Array.isArray(list) ? list.slice(0, count) : []);
+  const rows = field(field(field(root.audits, "layout-shifts"), "details"), "items");
+  return first(rows, SHIFTS_READ).flatMap((row) => {
+    const score = field(row, "score");
+    if (!isTime(score)) return [];
+    const node = field(row, "node");
+    const label = pageText(field(node, "nodeLabel"));
+    return [
+      {
+        score,
+        element: [pageText(field(node, "selector")), label && `"${label}"`].filter(Boolean).join(" "),
+        causes: first(field(field(row, "subItems"), "items"), SHIFT_CAUSES_READ)
+          .map((item) => pageText(field(item, "cause")))
+          .filter(Boolean),
+      },
+    ];
+  });
+}
+
+/** Never "0" for a value above it: the budget is 0, so a failure must show what it failed on. */
+const asShift = (value: number): string => String(Number(value.toPrecision(3)));
+
+/** What moved in each load that shifted at all, judged or not. */
+function layoutShiftLines(runs: readonly RunMetrics[]): string[] {
+  return runs.flatMap((run, i) => {
+    if (run.cls === 0) return [];
+    const details = (run.layoutShifts ?? []).map(
+      ({ score, element, causes }) =>
+        `${element || "no element given"}, score ${asShift(score)}, ${causes.length > 0 ? `cause: ${causes.join("; ")}` : "no cause given"}`,
+    );
+    return (details.length > 0 ? details : ["no detail"]).map(
+      (detail) => `  run ${i + 1} shifted ${asShift(run.cls)}: ${detail}`,
+    );
+  });
 }
 
 /** Preserve report identity when an optional diagnostic field is added, removed or edited. */
@@ -806,7 +866,7 @@ export function checksFor(page: LighthousePage, live = false, oneRun = false): C
       budget: "0",
       value: (run) => run.cls,
       pass: (value) => value === 0,
-      format: (value) => String(Number(value.toFixed(4))),
+      format: asShift,
     },
     {
       metric: "total blocking time",
@@ -1005,6 +1065,7 @@ function evaluatePageDetailed(
       hardFailures.push(failure);
     }
   }
+  lines.push(...layoutShiftLines(runs));
   runs.forEach((run, i) => {
     const list = (requests: Request[]): string =>
       requests.map((request) => `${request.resourceType} ${safeUrl(request.url, siteDir)}`).join(", ") || "none";
