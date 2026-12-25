@@ -475,10 +475,6 @@ main > section {
   }
 }
 @supports (--dir: 1) {
-  /* As on a card, whose rules this page does without: a range stays on one line. */
-  .rng {
-    white-space: nowrap;
-  }
   .dir ul {
     list-style: none;
     padding: 0;
@@ -511,6 +507,10 @@ main > section {
   .dir a {
     display: inline-block;
     padding: 0.125rem 0;
+  }
+  /* As on a card, whose rules this page does without: a range stays on one line. */
+  .rng {
+    white-space: nowrap;
   }
 }
 @supports (--comparison: 1) {
