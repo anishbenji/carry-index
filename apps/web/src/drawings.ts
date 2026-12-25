@@ -132,6 +132,7 @@ export const DRAWINGS: Readonly<Record<string, string>> = {
   "bellroy-venture-travel-pack-26l": "bellroy-venture-travel-pack-26l",
   "bellroy-lite-travel-pack-30l": "bellroy-lite-travel-pack-30l",
   "bellroy-lite-travel-pack-38l": "bellroy-lite-travel-pack-38l",
+  "bellroy-venture-ready-pack-26l": "bellroy-venture-ready-pack-26l",
 };
 
 /** Required unless `BODY_CENTRES` declares one absent (`absentViews`). */
@@ -793,6 +794,7 @@ export const BODY_BOXES: Readonly<Record<string, BodyBoxes>> = {
   },
   "bellroy-venture-grab-pack-27l": {
     front: [270.5, 2535.5, [0, 0, 1560, 2573]],
+    side: [270.5, 2535.5, [0, 0, 1759, 2573]],
     back: [280, 2536.5, [0, 0, 1565, 2573]],
   },
   "bellroy-venture-hauler-pack-57l": {
@@ -814,6 +816,10 @@ export const BODY_BOXES: Readonly<Record<string, BodyBoxes>> = {
     side: [50, 2536.5, [0, 0, 1353, 2573]],
     back: [141.5, 2534.5, [0, 0, 1896, 2573]],
   },
+  "bellroy-venture-ready-pack-26l": {
+    front: [179, 2535.5, [0, 0, 1505, 2573]],
+    back: [174.5, 2539, [0, 0, 1570, 2573]],
+  },
 };
 
 /** Where a view's width or depth line is centred: `[centre, width]`, the body's middle and the viewBox's width it was
@@ -823,14 +829,19 @@ export type BodyCentre = readonly [centre: number, width: number];
 /**
  * The middle of the bag's body in each front, side and back view, measured on 13 Dec 2026 halfway between the body's
  * widest left and right edges. Side pockets count as body. Grab handles, shoulder straps, buckles, zip pulls, bungee
- * cords and hip belts do not. Set side to null only for a signed-off front, back and ¾ set, and back to null as well only
- * for a signed-off front and ¾ set. The front of either anchors scale and alignment.
+ * cords and hip belts do not. Set side to null only for a signed-off front, back and ¾ set, back to null as well only
+ * for a signed-off front and ¾ set, and iso (the ¾) to null as well only where the front alone is signed off. The front
+ * then anchors scale and alignment.
  */
 export const BODY_CENTRES: Readonly<
   Record<
     string,
     Readonly<
-      { front: BodyCentre } & ({ side: BodyCentre; back?: BodyCentre } | { side: null; back: BodyCentre | null })
+      { front: BodyCentre } & (
+        | { side: BodyCentre; back?: BodyCentre; iso?: never }
+        | { side: null; back: BodyCentre | null; iso?: never }
+        | { side: null; back: null; iso: null }
+      )
     >
   >
 > = {
@@ -957,16 +968,17 @@ export const BODY_CENTRES: Readonly<
   "peak-design-travel-weekender-25l": { front: [1323, 2822], side: [1409, 2171], back: [1518, 2851] },
   "bellroy-venture-ready-duffel-40l": { front: [1065, 2127], side: null, back: [1070, 2140] },
   "bellroy-venture-ready-duffel-55l": { front: [1071.5, 2138], side: null, back: [1165.5, 2365] },
-  "bellroy-venture-grab-pack-27l": { front: [781.5, 1560], side: null, back: [809.5, 1565] },
+  "bellroy-venture-grab-pack-27l": { front: [781.5, 1560], side: [1196.5, 1759], back: [809.5, 1565] },
   "bellroy-venture-hauler-pack-57l": { front: [698.5, 1406], side: [605.5, 1140], back: [774, 1491] },
   "bellroy-venture-travel-pack-26l": { front: [772.5, 1544], side: [796, 1319], back: [799.5, 1598] },
   "bellroy-lite-travel-pack-30l": { front: [864.5, 1763], side: null, back: [930, 1771] },
   "bellroy-lite-travel-pack-38l": { front: [882.5, 1789], side: [620.5, 1353], back: [968.5, 1896] },
+  "bellroy-venture-ready-pack-26l": { front: [752.5, 1505], side: null, back: [776, 1570] },
 };
 
 /** The views a set's `BODY_CENTRES` row declares it does not have. */
 export const absentViews = (centres: (typeof BODY_CENTRES)[string] | undefined): View[] =>
-  (["side", "back"] as const).filter((view) => centres?.[view] === null);
+  (["side", "back", "iso"] as const).filter((view) => centres?.[view] === null);
 
 /**
  * Throws unless the set has a middle for this `view`, measured on a drawing of this width and inside it. The ¾ view has
@@ -1256,6 +1268,7 @@ export function lineReach(
 export type DrawingSet = { front: Drawing; packed?: Drawing; open?: (Drawing & { label: string })[] } & (
   | { side: Drawing; back?: Drawing; iso?: Drawing }
   | { side?: never; back?: Drawing; iso: Drawing }
+  | { side?: never; back?: never; iso?: never }
 );
 
 /** In percent of the drawn height: a smaller shift moves a sketch by less than half a pixel, and every page pays for it. */
