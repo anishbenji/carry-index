@@ -110,6 +110,23 @@ export function checkedDate(date: string) {
   return `Checked ${new Date(date).toUTCString().slice(5, 16).replace(/^0/, "")}`;
 }
 
+/**
+ * Lets a screen reader hear the airline count, then the airlines on offer, once the reader pauses: call what it returns
+ * at each change. The count itself changes at every key, so it stays silent and a hidden copy speaks.
+ */
+export function speaker(panel: HTMLElement, count: HTMLElement, offers: HTMLElement) {
+  const spoken = add(panel, "div", "", "sr-only");
+  let timer: number | undefined;
+  count.ariaLive = "off";
+  spoken.ariaLive = "polite";
+  return () => {
+    clearTimeout(timer);
+    timer = window.setTimeout(() => {
+      spoken.textContent = [count, ...offers.children].map((e) => e.textContent).join(", ");
+    }, 700);
+  };
+}
+
 export function initFit(): () => void {
   const box = document.querySelector<HTMLElement>(".af");
   if (!box) return () => {};
@@ -155,7 +172,7 @@ export function initFit(): () => void {
       if (fit.open) {
         const [module, data] = await Promise.all([import("./airlines.ts"), load(rules)]);
         adoptStyle(document, data.css);
-        reset = module.default(panel, unpack(data), slug, version, add, draw, checkedDate);
+        reset = module.default(panel, unpack(data), slug, version, add, draw, checkedDate, speaker);
         return;
       }
     } catch {

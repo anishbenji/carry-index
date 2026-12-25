@@ -2,10 +2,11 @@ import { createHash } from "node:crypto";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { expect, it } from "vitest";
+import { expect, it, vi } from "vitest";
 import { fitAssets, pack } from "../build/fit.ts";
+import type { Piece, Row } from "../src/scripts/airlines.ts";
 import airlines, { compare } from "../src/scripts/airlines.ts";
-import { add, checkedDate, unpack } from "../src/scripts/fit.ts";
+import { add, checkedDate, speaker, unpack } from "../src/scripts/fit.ts";
 
 it("builds pinned summary and rules descriptors whose hex paths and SRI digests match emitted bytes", () => {
   const base = mkdtempSync(join(tmpdir(), "cj-fit-assets-"));
@@ -114,6 +115,7 @@ it("keeps a strict total at equality Close and counts undated airlines like date
       bars = counts;
     },
     checkedDate,
+    speaker,
   );
   expect(panel.textContent).toContain("Checked 19 Dec 2026");
   expect(bars).toEqual([
@@ -130,6 +132,58 @@ it("keeps a strict total at equality Close and counts undated airlines like date
   expect(text("tbody tr:nth-child(3) td b")).toEqual(["No", "Medium 15%", "No personal item"]);
   [...panel.querySelectorAll("button")].find((b) => b.textContent === "Checked only")?.click();
   expect(text("tbody th a")).toEqual(["A"]);
+});
+
+it("shows the count at every key but has a screen reader hear it once, after a pause", () => {
+  vi.useFakeTimers();
+  try {
+    const panel = document.createElement("div");
+    const date = "2026-12-19";
+    const none: Piece = [5, "", 0, 0, 0, 0];
+    const row = (name: string): Row => [name, "https://example.org", date, ["Europe"], none, none];
+    const drawn = vi.fn();
+    airlines(
+      panel,
+      {
+        help: "",
+        bags: { sample: [[[5000, 4000, 2500], 1500, date, date]] },
+        rows: ["Bird Air", "Birdsong", "Finch"].map(row),
+      },
+      "sample",
+      () => 0,
+      add,
+      drawn,
+      checkedDate,
+      speaker,
+    );
+    vi.runAllTimers();
+    const live = () => [...panel.querySelectorAll("*")].filter((e) => e.ariaLive === "polite");
+    const heard = () => live().map((e) => e.textContent);
+    const status = panel.querySelector("output") as HTMLOutputElement;
+    const search = panel.querySelector("input") as HTMLInputElement;
+    expect(live()).not.toContain(status);
+    const before = heard();
+    expect(before.join()).toContain("3 of 3 airlines");
+    for (const [text, matches] of [
+      ["b", 2],
+      ["bi", 2],
+      ["bird", 2],
+      ["bird a", 1],
+    ] as const) {
+      search.value = text;
+      search.oninput?.(new InputEvent("input"));
+      vi.advanceTimersByTime(0);
+      expect(status.textContent).toBe(`${matches} of ${matches} airlines`);
+      vi.advanceTimersByTime(300);
+      expect(heard()).toEqual(before);
+    }
+    vi.advanceTimersByTime(1000);
+    expect(heard()).toEqual(["1 of 1 airlines, Bird Air"]);
+    // The bars keep to the airlines chosen, so nothing above the box changes at a key.
+    expect(drawn).toHaveBeenCalledTimes(1);
+  } finally {
+    vi.useRealTimers();
+  }
 });
 
 it("packs the rules download smaller and unpacks it to exactly what the pipeline wrote", () => {
