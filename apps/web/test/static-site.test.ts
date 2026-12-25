@@ -399,6 +399,7 @@ const reviewedPhonePairs = [
   "aer-travel-pack-4-28l / ctactical-ct15-plus",
   "aer-travel-pack-4-28l / ctactical-ct15-plus",
   "aer-travel-pack-4-28l / ctactical-ct15-plus",
+  "almond-oak-25l-v2 / bellroy-venture-ready-pack-26l",
   "cotopaxi-allpa-28l-travel-pack / ctactical-ct21-lite",
   "cotopaxi-allpa-35l-travel-pack / fyro-levo-36l",
   "ctactical-ct15-lite / dsptch-daypack",
@@ -1786,7 +1787,8 @@ describe("staticSite", () => {
   }, 30_000);
 
   it("inlines the listing sheet into the listing and bag pages and the shared sheet into the others", async () => {
-    const { sources } = await siteOf(WITH_LISTING);
+    const { sources, generate, out } = await started();
+    await generate(structuredClone(WITH_LISTING));
     const listingHtml = sources.get("backpacks/uhmwpe.html") ?? "";
     const styleStart = listingHtml.indexOf("<style>") + "<style>".length;
     const inlined = listingHtml.slice(styleStart, listingHtml.indexOf("</style>", styleStart));
@@ -1796,9 +1798,11 @@ describe("staticSite", () => {
     expectFabricListHead(inlined, listingSheet.source, builds);
     expect(inlined).toContain(`.card:has(.bsw input[value="${builds}"]:checked) [data-bp]:not([data-bp~="${builds}"])`);
     expect(inlined).not.toContain(`[value="${builds + 1}"]`);
-    // The fabric lists share a sheet of their own; /bags takes the listing sheet.
-    const shared = /<style>([\s\S]*?)<\/style>/.exec(sources.get("bags.html") ?? "")?.[1] ?? "";
+    // The fabric lists share a sheet of their own; /bags takes the listing sheet without the rules added for its cards.
+    expect(sources.get("bags.html")).toContain(`<style>${listingSheet.source}</style>`);
+    const shared = readFileSync(join(out, "client.sheets/listing.css"), "utf8");
     expect(shared).toContain(listingSheet.source);
+    expect(shared).toContain(".card:has(.bsw input");
     for (const [file, html] of sources) {
       if (file.startsWith("bags/")) expect(html.includes(`<style>${shared}</style>`), file).toBe(true);
     }
@@ -1989,6 +1993,7 @@ describe("staticSite", () => {
     const inlinedIn = (file: string) => /<style>([\s\S]*?)<\/style>/.exec(sources.get(file) ?? "")?.[1];
     expect(readdirSync(dir).sort()).toEqual([
       "bag.css",
+      "bags.css",
       "fabric-list.css",
       "home.css",
       "large-list.css",
@@ -2023,7 +2028,7 @@ describe("staticSite", () => {
     expect(readFileSync(join(dir, "bag.css"), "utf8")).toBe(
       bagSheets.toSorted((a, b) => edgeBytes(b) - edgeBytes(a))[0],
     );
-    expect(readFileSync(join(dir, "listing.css"), "utf8")).toBe(inlinedIn("bags.html"));
+    expect(readFileSync(join(dir, "bags.css"), "utf8")).toBe(inlinedIn("bags.html"));
     expect(readFileSync(join(dir, "fabric-list.css"), "utf8")).toBe(listingInlined);
     expect([...sources.keys()].filter((file) => file.endsWith(".css"))).toEqual([]);
   }, 30_000);
