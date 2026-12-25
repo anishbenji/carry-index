@@ -690,7 +690,8 @@ contract shared with the v29 page templates:
     `initThemeControls` — reveals `[data-controls="prefs"]`, wires theme switching (`[data-theme-cycle]`,
     `[data-theme-set]`, `[data-theme-select]`), holds `:root.theme-switching` for two animation frames on theme change,
     follows the fabric notes' `.sheet-nav` strip, and keeps scroll boxes (`.table-scroll`, `.table-wrap`, `.chart-wrap`)
-    in the tab order only while they scroll (`ResizeObserver`).
+    in the tab order only while they scroll (`ResizeObserver`). `keepSourceNumber` notes in the history entry which
+    source number (`sup a`) a keyboard reader followed, and focuses it again on Back.
   - `controls-bag.ts` → `assets/bag-controls-<hash8>.js` (bag pages and `/bags`): runs `initBagControls` — theme
     switching, units switching (`[data-units-set]`, `[data-units-select]`, `pageshow` bfcache sync), build-switch
     announcements (`[data-bsw-status]`), scroll-box tab stops, and `<template>` activation for `/bags`'s directory
@@ -741,8 +742,10 @@ Every page carries `<PrefsControls />` in its header. The theme button appears e
 directory, bag pages and the listing also carry the units switch. The inline boot snippet (full on pages with
 measurements, footer elsewhere) loads the page's controls module after the first paint. The directory and backpack lists
 render `<FacetControls />` above the results. Opening Filter and sort builds the panel from the list data.
+Escape inside the panel closes it and returns to its button.
 Backpack filters match `data-t` tokens on cards and versions, including either maker of a collaboration and
-the kind of pack. Buttons use `aria-pressed`. The sort includes price, grams per litre
+the kind of pack. Buttons use `aria-pressed`. Reset filters hides itself, so it moves focus to Filter and sort without
+scrolling. The sort includes price, grams per litre
 and fabric when fabric labels differ. Lists in one currency sort by exact price. Mixed lists sort by exact USD
 prices and the displayed dollar estimates for other currencies, even after filtering. A list's price range, the
 comparison table's Price column and its marks use dollars throughout, with the rounded estimate for a price in another

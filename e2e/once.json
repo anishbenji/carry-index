@@ -147,6 +147,13 @@
     "proof": "Expected: persist invalid volume input across reload or drop zero-count shared range -> fails desktop-light and phone-light."
   },
   {
+    "file": "bags.spec.ts",
+    "title": "Reset filters moves the keyboard to Filter and sort without scrolling, and a second Enter filters nothing",
+    "tag": "light",
+    "reason": "No own width, as the phone's taller panel is where the page moved; dark changes colour only.",
+    "proof": "Run 25 Dec 2026: with focus on the first maker's button after a reset it failed desktop-light and phone-light."
+  },
+  {
     "file": "card-drawings.spec.ts",
     "title": "a sketch without dimensions has four unobstructed views and no rules on /backpacks",
     "tag": "light",
@@ -1806,6 +1813,13 @@
     "proof": "Run 15 Dec 2026 on the build without the home and bag partial-page rules: the wordmark, the introduction's link, a hero link, the drawings beside the photos and the pitch's source link move, failing phone-light. Hiding the drawings beside the photos until their caption arrives fails the check that the largest image paints at the pause."
   },
   {
+    "file": "panel-escape.spec.ts",
+    "title": "Escape inside the open Filter and sort panel closes it and returns to its button, and does nothing elsewhere",
+    "tag": "light",
+    "reason": "No own width, as the button can be off screen above a phone's panel; dark changes colour only.",
+    "proof": "Run 25 Dec 2026: without the panel's Escape handler it failed desktop-light and phone-light."
+  },
+  {
     "file": "photos.spec.ts",
     "title": "a ¾ too wide for its desktop row yields, so the back's labels stay inside the drawing area",
     "tag": "once",
@@ -2483,6 +2497,20 @@
     "tag": "phone-light",
     "reason": "Sets phone width <=510 px only.",
     "proof": "Expected: obscure focused nav link on Shift+Tab at 390 px (WCAG 2.4.11) -> fails phone-light."
+  },
+  {
+    "file": "source-numbers.spec.ts",
+    "title": "Back from the sources returns the keyboard to the number it followed, without moving the page",
+    "tag": "light",
+    "reason": "No own width, so both layouts are scrolled; dark changes colour only.",
+    "proof": "Run 25 Dec 2026: without keepSourceNumber in controls-dom.ts it failed desktop-light and phone-light."
+  },
+  {
+    "file": "source-numbers.spec.ts",
+    "title": "Back takes no focus after a click, a link to a section, a page load or another page",
+    "tag": "light",
+    "reason": "Focus after Back can differ with a phone's layout; dark changes colour only.",
+    "proof": "Run 25 Dec 2026: noting numbers followed by a click as well failed desktop-light and phone-light."
   },
   {
     "file": "table-marks.spec.ts",
