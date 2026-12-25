@@ -1,5 +1,5 @@
-"""Behaviour of the YAML readers in tools/validate.py: the fast reader gives the data PyYAML's own reader gives, a bag
-file that repeats a key is refused wherever the key is, and a PyYAML without the fast reader stops the run.
+"""Behaviour of the YAML readers in tools/validate.py: the fast reader gives the data PyYAML's own reader gives, a tab is
+refused, a bag file that repeats a key is refused wherever the key is, and a PyYAML without the fast reader stops the run.
 
 Run: uv run --no-project --python 3.12 --with-requirements tools/validate-requirements.txt python -m unittest tools/test_validate_reader.py
 """
@@ -45,12 +45,26 @@ class ReaderTest(unittest.TestCase):
 
     def test_malformed_text_is_refused(self):
         cases = {'open list': 'a: [1, 2\n', 'open quote': 'a: "x\n', 'bad indent': 'a: 1\n  b: 2\n',
-                 'tab indent': 'a:\n\tb: 1\n', 'colon in text': 'a: b: c\n', 'unknown alias': 'a: *nope\n',
+                 'colon in text': 'a: b: c\n', 'unknown alias': 'a: *nope\n',
                  'unknown tag': 'a: !thing 1\n', 'two documents': 'a: 1\n---\nb: 2\n', 'control character': 'a: \x07\n'}
         for name, text in cases.items():
             for function in (validate.load, validate.load_bag):
                 with self.subTest(name, function=function.__name__), self.assertRaises(yaml.YAMLError):
                     self.read(function, text)
+
+    def test_a_tab_is_refused_with_its_line(self):
+        cases = {
+            # The fast reader takes this one; the plain reader and the site's reader do not.
+            'inside a list over two lines': ('model:\n  sub_styles: [daypack\t# note\n  ,travel-pack]\n', 2),
+            'indent': ('a:\n\tb: 1\n', 2),
+            'after a colon': ('a:\t1\n', 1),
+            'in a comment': ('a: 1\nb: 2 #\tnote\n', 2),
+        }
+        for name, (text, line) in cases.items():
+            for function in (validate.load, validate.load_bag):
+                with self.subTest(name, function=function.__name__), self.assertRaises(SystemExit) as caught:
+                    self.read(function, text)
+                self.assertIn(f'file.yaml: line {line} has a tab character; use spaces', str(caught.exception))
 
     def test_a_repeated_key_is_refused_with_its_place(self):
         cases = {

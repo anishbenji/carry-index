@@ -33,9 +33,18 @@ if not hasattr(yaml, 'CSafeLoader'):
     raise SystemExit('validate: this PyYAML has no fast reader (CSafeLoader); install a PyYAML built with libyaml')
 
 
-def load(path):
+def read(path, loader):
+    """The file's data. A tab stops the run: the fast reader takes tabs that the site's reader refuses."""
     with open(path, encoding='utf-8') as f:
-        return yaml.load(f, Loader=yaml.CSafeLoader)
+        for number, line in enumerate(f, 1):
+            if '\t' in line:
+                raise SystemExit(f'validate: {os.path.relpath(path, ROOT)}: line {number} has a tab character; use spaces')
+        f.seek(0)
+        return yaml.load(f, Loader=loader)
+
+
+def load(path):
+    return read(path, yaml.CSafeLoader)
 
 
 class RepeatedKey(yaml.MarkedYAMLError):
@@ -75,8 +84,7 @@ class BagLoader(yaml.CSafeLoader):
 
 
 def load_bag(path):
-    with open(path, encoding='utf-8') as f:
-        return yaml.load(f, Loader=BagLoader)
+    return read(path, BagLoader)
 
 
 def get(v, field):
