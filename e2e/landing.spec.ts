@@ -115,12 +115,13 @@ test("the home weights start still, come to rest in place and stay put for reduc
     }, ms);
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
+  await page.evaluate(() => document.fonts.ready);
   const rest = await tops(0);
   expect(rest).toHaveLength(9);
   expect(await tops(300)).toEqual(rest);
 
+  // Starts the weights on a loaded page, so none can finish before it is read.
   await page.emulateMedia({ reducedMotion: "no-preference" });
-  await page.reload();
   const start = await tops(0);
   start.forEach((top, i) => {
     expect(top).toBeLessThan(rest[i] ?? 0);
