@@ -1,7 +1,14 @@
 import type { PublicModel } from "@cj/schema";
 import { For, Show } from "solid-js";
 import { FacetControls } from "./Controls.tsx";
-import { directorySections, directoryTotal, entryTokens, typePath, versionTokens, volumePills } from "./directory.ts";
+import {
+  directorySections,
+  directoryTotal,
+  entryTokens,
+  headingLink,
+  versionTokens,
+  volumePills,
+} from "./directory.ts";
 import { NNBSP } from "./format.ts";
 import { cardKeys, figuresText, makerLine, singleCurrency } from "./listing-view.ts";
 import { VolumeSpread, WeightSpread } from "./measures.tsx";
@@ -78,8 +85,8 @@ function Row(props: { model: PublicModel; mixed: boolean; brief: boolean }) {
 
 /**
  * `/bags`: every bag in text, a section per type, by maker then model (ADR-0056). `brief` drops the weights. A section's
- * heading links to its type's page only when `typePages` names it: a type without a page has `/bags#<id>` as its short
- * address, so a link there would only come back.
+ * heading links to the page that lists its type only when `typePages` names that page: a type without one has
+ * `/bags#<id>` as its short address, so a link there would only come back.
  */
 export function BagsPage(props: {
   models: readonly PublicModel[];
@@ -120,7 +127,13 @@ export function BagsPage(props: {
           {(section) => (
             <section id={section.id} aria-labelledby={`${section.id}-h`} data-group>
               <h2 class="display" id={`${section.id}-h`}>
-                {props.typePages?.includes(section.id) ? <a href={typePath(section)}>{section.name}</a> : section.name}
+                <Show when={headingLink(section, props.typePages)} fallback={section.name}>
+                  {(link) => (
+                    <a href={link().href} aria-label={link().label}>
+                      {section.name}
+                    </a>
+                  )}
+                </Show>
               </h2>
               {/* biome-ignore lint/a11y/noRedundantRoles: Safari drops the list role from a list styled with list-style: none (G4). */}
               <ul role="list">

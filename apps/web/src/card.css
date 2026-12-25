@@ -333,6 +333,11 @@
   overflow-wrap: anywhere;
   box-shadow: 0 0 0 1px var(--l);
 }
+/* A checklist cell is never narrower than its longest source name, so the cell takes its own row before the name breaks. */
+.card-checklist > div {
+  min-width: auto;
+  max-width: 100%;
+}
 /* A size breaks after a "×", never inside "32 cm". */
 .nb {
   white-space: nowrap;
@@ -343,6 +348,7 @@
 }
 .sub {
   display: block;
+  overflow-wrap: break-word;
   font-size: 0.75rem;
   font-weight: 500;
   color: var(--dim);

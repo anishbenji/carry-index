@@ -160,9 +160,9 @@ it("shows a wide bag's back beside its side, with no second row or switch, when 
 });
 
 describe.each([
-  { category: "sling", size: { height: 180, width: 300, depth: 90 } },
-  { category: "tote", size: { height: 400, width: 520, depth: 160 } },
-] as const)("a made-up $category with a front and ¾ alone", ({ category, size }) => {
+  { category: "sling", size: { height: 180, width: 300, depth: 90 }, pxPerMm: 0.5 },
+  { category: "tote", size: { height: 400, width: 520, depth: 160 }, pxPerMm: 0.4 },
+] as const)("a made-up $category with a front and ¾ alone", ({ category, size, pxPerMm }) => {
   const bag: PublicModel = {
     ...base,
     slug: `made-up-${category}`,
@@ -209,12 +209,9 @@ describe.each([
     );
   });
 
-  // No list has totes, so only the sling has a list card and a row on a comparison page.
-  if (category === "tote") return;
-
   it("draws only those views on its list card", () => {
     shown(
-      () => <Card model={bag} drawing={set} pxPerMm={0.5} geometry />,
+      () => <Card model={bag} drawing={set} pxPerMm={pxPerMm} geometry />,
       (root) => {
         expect(labels(root, ".drawing-strip .vlab")).toEqual(["Front", "¾"]);
         const images = [...root.querySelectorAll<HTMLImageElement>(".draw img")];
@@ -222,8 +219,8 @@ describe.each([
           [set.front.src, ""],
           [set.iso.src, ""],
         ]);
-        // Both are drawn at the front's height, half a px for each mm, in a box kept for each before it loads.
-        expect(images.map((img) => img.height)).toEqual([size.height / 2, size.height / 2]);
+        // Both are drawn at the front's height, to the scale given, in a box kept for each before it loads.
+        expect(images.map((img) => img.height)).toEqual([size.height * pxPerMm, size.height * pxPerMm]);
         expect(root.querySelectorAll(".drawing-space")).toHaveLength(2);
         expect([root.querySelectorAll(".draw .dh").length, root.querySelectorAll(".draw .dw").length]).toEqual([1, 1]);
       },

@@ -1,0 +1,170 @@
+model:
+  id: thule-aion-travel-backpack-40l
+  brand: thule
+  label: Aion Travel Backpack 40L
+  family: Aion
+  category: backpack
+  sub_styles: [travel-pack]
+  carry_modes: [backpack_straps, hand]
+  use: [travel]
+  build_class: structured
+  drawings:
+  - file: drawings/thule-aion-travel-backpack-40l/sketch/thule-aion-travel-backpack-40l-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: thule-aion-travel-backpack-40l-waxed-p600-canvas
+    credit: Carry Journal
+    permission: own
+  - file: drawings/thule-aion-travel-backpack-40l/sketch/thule-aion-travel-backpack-40l-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: thule-aion-travel-backpack-40l-waxed-p600-canvas
+    credit: Carry Journal
+    permission: own
+  - file: drawings/thule-aion-travel-backpack-40l/sketch/thule-aion-travel-backpack-40l-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: thule-aion-travel-backpack-40l-waxed-p600-canvas
+    credit: Carry Journal
+    permission: own
+  - file: drawings/thule-aion-travel-backpack-40l/sketch/thule-aion-travel-backpack-40l-sketch-open.svg
+    kind: drawing
+    view: open
+    label: Main compartment
+    shows_variant: thule-aion-travel-backpack-40l-waxed-p600-canvas
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews:
+  - source: better-trail-thule-aion-40l
+    covers: "Bulky on the back when full, and the laptop compartment takes packing space. Listed at 3 lb 3.2 oz."
+    used_for: []
+  - source: cleverhiker-thule-aion-40l
+    covers: "Sleek and trim, a little snug for over-packers, and uncomfortable when heavy."
+    used_for: []
+  - source: traveltomtom-thule-aion-40l
+    covers: "Received for review; the backpack and a suitcase held everything for an extended weekend in London."
+    used_for: []
+  pitch:
+    text: "A travel backpack with a removable rolltop bag for dirty laundry."
+    basis: ours
+    decided: '2026-12-25'
+    source: traveltomtom-thule-aion-40l
+variants:
+- id: thule-aion-travel-backpack-40l-waxed-p600-canvas
+  name: Aion Travel Backpack 40L
+  page: thule-aion-travel-backpack-40l
+  link:
+    url: https://www.thule.com/en-us/backpacks/backpacking-travel-backpacks/thule-aion-travel-backpack-40l-_-3204723
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell:
+    - thule-waxed-p600-canvas
+    shell_as_written: Waxed P600 polyester canvas
+  volume_l: 40
+  weight_g: 1500
+  dims_cm:
+    h: 52
+    w: 33
+    d: 23
+  as_written:
+    weight: "1.5 kg; 3.2 lb"
+    volume: "40 L"
+    dims: "Dimensions (LxWxH) 33 x 23 x 52 cm; 13 x 9.1 x 20.5 in"
+  laptop:
+    max_in: 16
+  units:
+    weight:
+      metric: { g: 1500, from: maker }
+      imperial: { lb: 3.2, from: maker }
+    dims:
+      metric: { cm: [52, 33, 23], from: maker }
+      imperial: { in: [20.5, 13, 9.1], from: maker }
+  price:
+    amount: 209.95
+    currency: USD
+    seller: thule
+  colourways:
+  - name: Black
+    shell: thule-waxed-p600-canvas
+  - name: Nutria brown
+    shell: thule-waxed-p600-canvas
+  - name: Dark slate
+    shell: thule-waxed-p600-canvas
+  checks:
+  - date: '2026-12-25'
+    source: thule-aion-travel-backpack-40l
+    basis: page
+    method: "Maker pages for every colour of this size; US page for lb, inches and USD, UK page for kg and cm. L × W × H reordered to height, width, depth."
+    fields: [name, fabric.shell, volume_l, weight_g, dims_cm, price, colourways]
+    note: "Thule gives up to a 17-inch laptop here; Travel Style gives a 15.6-inch PC or 16-inch MacBook for this size, CleverHiker up to a 16-inch computer and WARDOW up to 15-inch devices, so the laptop figure is Travel Style's."
+  - date: '2026-12-25'
+    source: travel-style-thule-aion-40l
+    basis: page
+    method: "Retailer page for this size read live; it gives the largest laptop"
+    fields: [laptop]
+  card:
+    opens:
+      value: clamshell
+      words: "Full clamshell"
+      basis: page
+      source: cleverhiker-thule-aion-40l
+      read: '2026-12-25'
+      quote: "The Thule Aion Travel Pack has a full clam shell opening for easy access."
+    laptop_access:
+      value: side_zip
+      basis: page
+      source: cleverhiker-thule-aion-40l
+      read: '2026-12-25'
+      quote: "The padded laptop compartment, accessible from the side, offers quick access and solid protection for electronics and is one of the biggest laptop compartments we’ve seen."
+    laptop_fits:
+      value:
+        inches: 16
+        device: MacBook
+      basis: page
+      source: travel-style-thule-aion-40l
+      read: '2026-12-25'
+      quote: "Padded storage protects a 15.6\" PC/16\" MacBook and 12.9\" tablet"
+    zips:
+    - words: "Main zip pulls lock together"
+      basis: page
+      source: cleverhiker-thule-aion-40l
+      read: '2026-12-25'
+      quote: "The exterior zipper sliders can be locked together for added security and the entire bag is quickly opened thanks to its clamshell design."
+    max_load: null
+    hip_belt:
+      value: attachment_points
+      words: "Aion Sling Bag, sold separately"
+      basis: page
+      source: cleverhiker-thule-aion-40l
+      read: '2026-12-25'
+      quote: "The Thule Aion Sling Bag (sold separately) can be added to serve as a supportive hip belt and provides further storage."
+    load_lifters:
+      value: false
+      basis: page
+      source: cleverhiker-thule-aion-40l
+      read: '2026-12-25'
+      quote: "However, with only a thin shoulder strap and lacking any load tensioners or waistbelt, it quickly becomes uncomfortable when weighted."
+    frame_sheet: null
+    bottle_pockets:
+      value:
+        count: 1
+        kind: external
+      basis: page
+      source: cleverhiker-thule-aion-40l
+      read: '2026-12-25'
+      quote: "Even though the Aion is simple and sleek on the outside, we were happy that it came equipped with an external water bottle sleeve – a must-have for long travel days."
+    hidden_pocket: null
+    luggage_pass_through: null
+features:
+- id: thule-aion-travel-backpack-40l-feature
+  text: "The Aion sling doubles as the hip belt. It’s sold separately."
+  scope: design
+  status: approved
+  sources:
+  - thule-aion-travel-backpack-40l
+  - cleverhiker-thule-aion-40l
+  applies_to:
+  - thule-aion-travel-backpack-40l-waxed-p600-canvas
+claims: []

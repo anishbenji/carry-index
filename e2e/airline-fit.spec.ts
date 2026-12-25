@@ -1,4 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
+import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import { CARDS_IN_HTML } from "../apps/web/src/routes.ts";
 import { backpacksByWeight } from "./drawing-catalogue.ts";
@@ -61,6 +62,102 @@ for (const width of [320, 390, 1440]) {
     expect(problems).toEqual([]);
   });
 }
+
+/** Opens the airline list. `named` gives the names a text should find, best match first, from the file the page loads. */
+async function openAirlines(page: Page) {
+  await gotoReady(page, path);
+  const response = page.waitForResponse(/\/assets\/rules-.*\.json$/);
+  await page.locator("#fit summary").click();
+  const { rows }: { rows: [string, string, string | null][] } = await (await response).json();
+  await expect(page.locator("#fit tbody tr")).toHaveCount(10);
+  const place = (name: string, text: string) =>
+    name === text ? 0 : name.startsWith(text) ? 1 : name.split(" ").some((word) => word.startsWith(text)) ? 2 : 3;
+  const named = (text: string, dated = false) =>
+    rows
+      .filter(([n, , date]) => n.toLowerCase().includes(text) && (!dated || date))
+      .map(([n]) => n)
+      .sort((a, b) => place(a.toLowerCase(), text) - place(b.toLowerCase(), text));
+  return {
+    named,
+    search: page.getByRole("searchbox", { name: "Find an airline" }),
+    shown: page.locator("#fit tbody th a"),
+    count: page.locator("#fit output"),
+    button: (name: string) => page.locator("#panel").getByRole("button", { name, exact: true }),
+  };
+}
+
+test("the airline rows follow the text as it is typed, and clearing it brings back what was shown", async ({
+  page,
+}) => {
+  const { named, search, shown, count, button } = await openAirlines(page);
+  await button("Show 10 more").click();
+  await expect(shown).toHaveCount(20);
+  await search.click();
+  const top = () => search.evaluate((e) => e.getBoundingClientRect().top);
+  const before = await top();
+  for (const text of ["r", "ry", "rya", "ryanair"]) {
+    await search.pressSequentially(text.slice((await search.inputValue()).length));
+    await expect(shown).toHaveText(named(text).slice(0, 10));
+    await expect(count).toContainText(` of ${named(text).length} airlines`);
+    await expect(search).toBeFocused();
+    expect(await top()).toBe(before);
+  }
+  await expect(button("Ryanair")).toBeVisible();
+  // Phone keyboards add a space after a suggested word.
+  await search.press("Space");
+  await expect(shown).toHaveText(named("ryanair"));
+  await search.fill("no-such-airline-123");
+  await expect(shown).toHaveCount(0);
+  await expect(page.locator("#panel").getByText("No airlines match.").filter({ visible: true }).first()).toBeVisible();
+  await search.fill("");
+  await expect(shown).toHaveText(named("").slice(0, 20));
+  await expect(count).toContainText(`20 of ${named("").length} airlines`);
+  await expect(search).toBeFocused();
+});
+
+test("typing keeps the chosen airlines on show and works with Checked only and Show 10 more", async ({ page }) => {
+  const { named, search, shown, count, button } = await openAirlines(page);
+  await search.fill("lufthansa");
+  await search.press("Enter");
+  const chosen = await shown.allTextContents();
+  expect(chosen).toEqual(named("lufthansa").slice(0, 1));
+  const chip = button(`Remove ${chosen[0]}`);
+  await search.pressSequentially("ryanair");
+  await expect(shown).toHaveText(named("ryanair"));
+  await expect(chip).toBeVisible();
+  await search.fill("");
+  await expect(shown).toHaveText(chosen);
+  await search.fill("ryanair");
+  await search.press("Enter");
+  await expect(search).toHaveValue("");
+  await expect(shown).toHaveText([...chosen, ...named("ryanair")]);
+  // An airline already chosen is still found.
+  await search.fill("ryanair");
+  await expect(shown).toHaveText(named("ryanair"));
+  await expect(page.getByText("No airlines match.")).toHaveCount(0);
+  await search.fill("air");
+  await button("Checked only").click();
+  const dated = named("air", true);
+  await expect(shown).toHaveText(dated.slice(0, 10));
+  await button("Show 10 more").click();
+  await expect(shown).toHaveText(dated.slice(0, 20));
+  await expect(count).toContainText(`20 of ${dated.length} airlines`);
+  await expect(shown.nth(10)).toBeFocused();
+  await expect(search).toHaveValue("air");
+});
+
+test("Enter chooses the airline whose name was typed, and a screen reader hears which", async ({ page }) => {
+  const { search, shown } = await openAirlines(page);
+  const chosen: string[] = [];
+  for (const name of ["ANA", "LOT"]) {
+    await search.pressSequentially(name.toLowerCase());
+    await expect(shown.first()).toHaveText(name);
+    await search.press("Enter");
+    chosen.push(name);
+    await expect(shown).toHaveText(chosen);
+    await expect(page.locator("#panel [aria-live=polite]")).toHaveText(new RegExp(`^${name}, .*airlines$`));
+  }
+});
 
 test("the open airline list reads the latest version, theme and units after delayed rules", async ({ page }) => {
   const problems = await watch(page);
