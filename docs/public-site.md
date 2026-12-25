@@ -20,6 +20,7 @@ step, no Solid start mode, the stylesheet inlined (ADR-0018), one CSP hash set f
 | `/drawings/<code>/sketch/<code>-sketch-{open,open-2,open-3,packed}.svg` | same path | Unscaled drawings on bag pages only. Use one packed view or up to three consecutive open files in the [record format](../README-data.md). |
 | `/fabrics` | `fabrics.html` | The fabric notes hub, "How to read a fabric" (`content/materials/articles/index.md`); its sources are listed on `/sources` |
 | `/fabrics/<id>` | `fabrics/<id>.html` | One fabric (`nylon`, `polyester`, `x-pac`, `ecopak`, `uhmwpe`, `ultra`, `graflyte`, `dcf`, `canvas`) from `content/materials/articles/<id>.md`, with its sources |
+| `/fabrics/nylon-makers` | `fabrics/nylon-makers.html` | "Nylon by maker": each maker's nylons, their sources and links to the bags (`articles/nylon-makers.md`). It belongs to the nylon note, which links to each maker's section |
 | `/fabrics/figures/<name>.svg` | same path | The fabric notes' diagrams, from `content/materials/figures/`, cleaned by the build; only the ones an article places ship |
 | `/fabrics/compare` | `fabrics/compare.html` | Every fabric class side by side (`articles/compare.md`) |
 | `/glossary` | `glossary.html` | The glossary (`articles/glossary.md`), one anchored entry per term |
@@ -391,6 +392,13 @@ fabric family notes) is in `src/pages.tsx`.
   sheet, where the figure has its own source link, and in the Versions table. Where one line gives a bag's volume for
   all its versions (the comparison table's row, which shows "to 65 L" and is read out in full, the bag page's summary line), it says so only when every version on sale
   has the same volume and the same larger size (`bagExpandsTo` in `src/view.ts`).
+- A bag has one drawing set, unless rows of `drawings` name a `version` (a set true of that one only) or are `expanded`
+  (the bag at the size it expands to). `DRAWINGS` lists such a set as `<slug>#<version>` or `<slug>#expanded`
+  (`src/drawing-sets.ts`), and the build stops when one of a bag's several sets loses a drawing. The bag page draws each
+  set, named in its caption: the version switch and the full-size viewer show the chosen version's, both sizes of an
+  expanding bag always show, at one scale (`panelLayouts`), and the airline check asks which size. A card and the
+  sharing image draw the set of the version the bag opens on, at its smaller size. A card keeps that drawing, its
+  caption and the sizes of a version it is true of when a version with a set of its own is chosen.
 - Every page, the fabric notes, glossary, about and sources pages included, has the one v29 header: the wordmark, a
   divider and the site nav (Bags, Learn, Journal, About; Sources is in the footer), then the controls: the units switch (a two-part
   segmented control, on the home page, `/bags`, `/backpacks`, the listing and bag pages only) and one theme button that cycles Auto, Light and Dark
@@ -555,6 +563,16 @@ a heading of its own; the caption names the table's scroll region. Every page ma
 A table header cell that ends ` {quoted}` marks its column as another publisher's words as written (the ULTRA note's
 "Style (as Challenge writes it)" column): the mark is dropped from the header and the column's body cells (its row
 headers included) carry `data-quoted`, which both `copy-check`'s AI idiom group and its claim-tag check skip.
+
+A sheet with a `parent` in `SHEETS` belongs to that note. It is not in the fabric notes nav or on `/learn`, its nav marks
+the note it belongs to, its one pager link leads back there, and it needs no series credit, which the note carries.
+
+A bag page links a nylon the maker calls its own to the maker's section of `/fabrics/nylon-makers` (`MAKER_NYLONS` in
+`src/listing-view.ts`), and every other nylon to `/fabrics/nylon`.
+
+A source on `/fabrics/nylon` keeps the `#src-` id it had when that page listed 82 sources, whatever its number now
+(`keepNylonSourceIds`). The 28 that moved to `/fabrics/nylon-makers` leave their ids unused, so an old link to one opens
+the top of the article. A source added since gets an id above 82, so no old link opens a different source.
 The build stops on any other construct; on a link that breaks the public URL rule; on a reference past the last
 source; and on a same-site link with a query or to a page or anchor the site does not build, in an article's prose,
 its sources or its credit. Each link is resolved against the URL of the page it shows on first, as the browser

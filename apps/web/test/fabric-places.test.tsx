@@ -11,12 +11,16 @@ import { blockInlines, contentPages, inlines, loadContent } from "../build/notes
 import { BagsPage } from "../src/BagsPage.tsx";
 import { fabricPath } from "../src/content-routes.ts";
 import { HomePage } from "../src/HomePage.tsx";
+import { MAKER_NYLONS } from "../src/listing-view.ts";
 import type { Block } from "../src/markdown.ts";
 import { BagPage } from "../src/pages.tsx";
 import { initDirectory } from "../src/scripts/directory-dom.ts";
 
 const repo = join(import.meta.dirname, "../../..");
-const NOT_FABRICS = ["index", "compare", "glossary"];
+const NOT_FABRICS = ["index", "compare", "glossary", "nylon-makers"];
+
+/** Whether a maker calls the nylon its own, so that it links to the maker's section and not to the nylon note. */
+const makersOwn = (style: string) => [...MAKER_NYLONS.keys()].some((name) => style.startsWith(name));
 
 /** A grade with a note of its own is listed as UHMWPE. This is how a bag names it, for the made-up bag that tests it. */
 const GRADES: Readonly<Record<string, string>> = {
@@ -117,7 +121,7 @@ it("has every fabric in the data in each place it should be", () => {
     const grade = GRADES[id];
     const shell = grade
       ? { style: grade, family: grade }
-      : builds.flatMap((b) => b.shellFabrics).find(({ family }) => family.toLowerCase() === id);
+      : builds.flatMap((b) => b.shellFabrics).find((f) => f.family.toLowerCase() === id && !makersOwn(f.style));
     return shell ? [madeUp(base, id, shell)] : [];
   });
 
