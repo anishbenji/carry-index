@@ -267,7 +267,7 @@ def schema_error(e):
     if e.validator == 'type':
         expected = e.validator_value if isinstance(e.validator_value, list) else [e.validator_value]
         text += f' (expects {" or ".join(map(str, expected))})'
-    elif e.validator == 'not' and 'required' in e.validator_value:
+    elif e.validator == 'not' and len(e.validator_value.get('required', [])) > 1:
         text += f' ({" with ".join(e.validator_value["required"])} is not allowed here)'
     elif e.validator == 'required' and isinstance(e.instance, dict):
         text += f' (missing {", ".join(k for k in e.validator_value if k not in e.instance)})'
