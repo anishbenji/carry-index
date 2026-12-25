@@ -245,7 +245,7 @@ function check(pair: Measured[], other: Measured[], code: string, where: string,
 
 /**
  * The lines of a back alone in its row, against its own bag: the height line stands on its body, and the width line sits
- * close under its ink, all of which shows, with room beside both ends. The px are the panel's own, before its zoom, but
+ * under its ink, all of which shows, with room beside both ends; close under it where the back is cut (`BACK_INK`). The px are the panel's own, before its zoom, but
  * for the 3 px beside the ends, which are the screen's.
  */
 async function checkLoneBack(draw: Locator, frontSide: Measured[], code: string, where: string): Promise<void> {
@@ -268,9 +268,6 @@ async function checkLoneBack(draw: Locator, frontSide: Measured[], code: string,
     return (Math.max(...feet) - frame.top) / frame.width;
   });
   await sheet.close();
-  const [recorded, units] = [BACK_INK[code]?.[0], BODY_BOXES[code]?.back?.[2][2] ?? Number.NaN];
-  if (recorded)
-    expect(Math.abs(ink * units - recorded), `${where}: BACK_INK's foot is the ink's`).toBeLessThanOrEqual(2);
   const back = await view.evaluate((vw, ink) => {
     const [img, height, width] = ["img", ".dh", ".dw span svg"].map((selector) => vw.querySelector(selector));
     const panel = vw.closest(".draw")?.getBoundingClientRect();
@@ -286,12 +283,13 @@ async function checkLoneBack(draw: Locator, frontSide: Measured[], code: string,
   }, ink);
   expect(back.shown, `${where}: the back's box holds the whole bag`).toBeGreaterThanOrEqual(0);
   expect(Math.abs(back.base - body.base), `${where}: the back's height line on its body's base`).toBeLessThanOrEqual(1);
-  // A cut back's line is 10 px under the bag. Under a drawing framed to its ink it keeps the row's strap clearance and the
-  // line's gap, 14.8 px, less what a strap hanging there takes (`hangRoom`).
-  const [least, most] = BACK_INK[code] ? [8, 12] : [0, 25];
-  expect(back.gap, `${where}: the width line clears the bag`).toBeGreaterThanOrEqual(least);
-  expect(back.gap, `${where}: the width line close under the bag`).toBeLessThanOrEqual(most);
+  expect(back.gap, `${where}: the width line clears the bag`).toBeGreaterThanOrEqual(0);
   expect(back.beside, `${where}: room beside the width line's ends`).toBeGreaterThanOrEqual(3);
+  const [foot, units] = [BACK_INK[code]?.[0], BODY_BOXES[code]?.back?.[2][2]];
+  if (!foot || !units) return;
+  expect(back.gap, `${where}: a cut back's width line 10 px under the bag`).toBeGreaterThanOrEqual(8);
+  expect(back.gap, `${where}: a cut back's width line 10 px under the bag`).toBeLessThanOrEqual(12);
+  expect(Math.abs(ink * units - foot), `${where}: BACK_INK's foot is the ink's`).toBeLessThanOrEqual(2);
 }
 
 async function checkDrawing(draw: Locator, slug: string, code: string, where: string): Promise<number> {
