@@ -132,6 +132,7 @@ export const DRAWINGS: Readonly<Record<string, string>> = {
   "bellroy-venture-travel-pack-26l": "bellroy-venture-travel-pack-26l",
   "bellroy-lite-travel-pack-30l": "bellroy-lite-travel-pack-30l",
   "bellroy-lite-travel-pack-38l": "bellroy-lite-travel-pack-38l",
+  "bellroy-venture-ready-pack-26l": "bellroy-venture-ready-pack-26l",
 };
 
 /** Required unless `BODY_CENTRES` declares one absent (`absentViews`). */
@@ -793,6 +794,7 @@ export const BODY_BOXES: Readonly<Record<string, BodyBoxes>> = {
   },
   "bellroy-venture-grab-pack-27l": {
     front: [270.5, 2535.5, [0, 0, 1560, 2573]],
+    side: [270.5, 2535.5, [0, 0, 1759, 2573]],
     back: [280, 2536.5, [0, 0, 1565, 2573]],
   },
   "bellroy-venture-hauler-pack-57l": {
@@ -813,6 +815,10 @@ export const BODY_BOXES: Readonly<Record<string, BodyBoxes>> = {
     front: [230.5, 2535.5, [0, 0, 1789, 2573]],
     side: [50, 2536.5, [0, 0, 1353, 2573]],
     back: [141.5, 2534.5, [0, 0, 1896, 2573]],
+  },
+  "bellroy-venture-ready-pack-26l": {
+    front: [179, 2535.5, [0, 0, 1505, 2573]],
+    back: [174.5, 2539, [0, 0, 1570, 2573]],
   },
 };
 
@@ -962,11 +968,12 @@ export const BODY_CENTRES: Readonly<
   "peak-design-travel-weekender-25l": { front: [1323, 2822], side: [1409, 2171], back: [1518, 2851] },
   "bellroy-venture-ready-duffel-40l": { front: [1065, 2127], side: null, back: [1070, 2140] },
   "bellroy-venture-ready-duffel-55l": { front: [1071.5, 2138], side: null, back: [1165.5, 2365] },
-  "bellroy-venture-grab-pack-27l": { front: [781.5, 1560], side: null, back: [809.5, 1565] },
+  "bellroy-venture-grab-pack-27l": { front: [781.5, 1560], side: [1196.5, 1759], back: [809.5, 1565] },
   "bellroy-venture-hauler-pack-57l": { front: [698.5, 1406], side: [605.5, 1140], back: [774, 1491] },
   "bellroy-venture-travel-pack-26l": { front: [772.5, 1544], side: [796, 1319], back: [799.5, 1598] },
   "bellroy-lite-travel-pack-30l": { front: [864.5, 1763], side: null, back: [930, 1771] },
   "bellroy-lite-travel-pack-38l": { front: [882.5, 1789], side: [620.5, 1353], back: [968.5, 1896] },
+  "bellroy-venture-ready-pack-26l": { front: [752.5, 1505], side: null, back: [776, 1570] },
 };
 
 /** The views a set's `BODY_CENTRES` row declares it does not have. */
