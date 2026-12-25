@@ -696,7 +696,7 @@ export function ComparisonKey(props: { priced: boolean }) {
         <span class="u-i">L/lb</span>
         <span>{props.priced ? " and Price" : ""}</span>
       </span>{" "}
-      columns, ● marks the best figure and ○ the weakest.
+      columns, ● marks the best figure and ○ the weakest among versions still sold.
     </p>
   );
 }
