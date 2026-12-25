@@ -18,7 +18,7 @@ const pages = [
   "/fabrics/ultra",
 ];
 const built = (dir: string, path: string) => existsSync(join(dir, `${path.slice(1)}.html`));
-const combinedLists = (dir: string) => ["/slings", "/pouches", "/totes"].filter((path) => built(dir, path));
+const combinedLists = (dir: string) => ["/slings", "/pouches", "/totes", "/duffels"].filter((path) => built(dir, path));
 /** The numbered and comparison pages this build has, for every list. */
 const fallbackPages = (dir: string) =>
   readdirSync(dir, { recursive: true, encoding: "utf8" })

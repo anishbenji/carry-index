@@ -441,9 +441,10 @@ const reviewedSlingPairs = {
   1082: ["aer-day-sling-4-max / rework-toshi-sling-6l-v2", "aer-street-sling / pioneer-carry-a4u-sling-2-0"],
 };
 /** The bags on a list's weight chart. */
-function weighed(list: "backpacks" | "slings" | "totes") {
+function weighed(list: "backpacks" | "slings" | "totes" | "duffels") {
   const catalogue = realCatalogue();
-  if (list === "totes") return catalogue.models.filter((m) => m.category === "tote" && m.builds.length > 0);
+  if (list === "totes" || list === "duffels")
+    return catalogue.models.filter((m) => m.category === list.slice(0, -1) && m.builds.length > 0);
   return list === "slings"
     ? catalogue.models.filter((m) => ["sling", "crossbody"].includes(m.category) && m.builds.length > 0)
     : backpacksIn(catalogue);
@@ -466,6 +467,7 @@ it("pins the owner's volume breaks on the real catalogue", async () => {
     "backpacks/nylon.html": null,
     "backpacks/uhmwpe.html": [38, 65],
     "backpacks/x-pac.html": null,
+    "duffels.html": null,
     "slings.html": null,
     "totes.html": [32, 55],
   });
@@ -478,11 +480,13 @@ it.each([
   ["slings", 1082],
   ["totes", 348],
   ["totes", 1082],
+  ["duffels", 348],
+  ["duffels", 1082],
 ] as const)("reviews overlapping %s marks and saved labels at %i drawing pixels", async (list, width) => {
   const models = weighed(list);
   const builds = models.flatMap((m) => m.builds);
-  // Totes share the slings' axes and guides.
-  const axes = list === "totes" ? "slings" : list;
+  // Totes and duffels share the slings' axes and guides.
+  const axes = list === "backpacks" ? list : "slings";
   const { files, frame } = await weightAssets(models, axes);
   const data: WeightChart = JSON.parse(files.get(frame.url.slice(1)) ?? "");
   const bags = records(data.models);
@@ -540,7 +544,7 @@ it.each([
         pairs.push(`${a.model} / ${b.model}`);
     }
   const reviewed =
-    list === "totes"
+    list === "totes" || list === "duffels"
       ? []
       : list === "slings"
         ? reviewedSlingPairs[width]
@@ -548,7 +552,7 @@ it.each([
           ? reviewedPhonePairs
           : reviewedWidePairs;
   expect(pairs.sort((a, b) => a.localeCompare(b))).toEqual(reviewed);
-  if (list === "totes")
+  if (list === "totes" || list === "duffels")
     expect(new Set(result.packed.map(([i]) => bags[i]?.slug))).toEqual(new Set(models.map((m) => m.slug)));
   const active = new Set(bags.slice(0, 12).map((b) => b.slug));
   const filtered = await draw(bags, width, height, active, false, false, async () => {}, undefined, scale);
@@ -1322,32 +1326,41 @@ describe("staticSite", () => {
     expect(crossbodies?.textContent).toBe("Crossbodies");
     expect(crossbodies?.getAttribute("aria-label")).toBe("Crossbodies, on the Slings and crossbodies page");
     expect(bags.querySelector("#totes-h")?.innerHTML).toBe('<a href="/totes">Totes</a>');
-    for (const type of ["hip-packs", "messengers", "briefcases", "duffels", "weekenders"]) {
+    expect(bags.querySelector("#duffels-h")?.innerHTML).toBe('<a href="/duffels">Duffels</a>');
+    for (const type of ["hip-packs", "messengers", "briefcases", "weekenders"]) {
       expect(bags.querySelector(`#${type}-h`), type).not.toBeNull();
       expect(bags.querySelector(`#${type}-h a`), type).toBeNull();
     }
   }, 30_000);
 
-  it("lists exactly the live totes at /totes, reached from /bags and the sitemap but not the home page or a footer", async () => {
-    const { sources } = await siteOf();
-    const parse = (file: string) => new new Window().DOMParser().parseFromString(sources.get(file) ?? "", "text/html");
-    const live = realCatalogue().models.filter((m) => m.category === "tote" && m.builds.length > 0);
-    expect(live.length).toBeGreaterThan(0);
-    const list = parse("totes.html");
-    const slugs = live.map(({ slug }) => slug).sort((a, b) => a.localeCompare(b));
-    const shown = (selector: string) =>
-      [...list.querySelectorAll(selector)]
-        .map((el) => el.getAttribute("data-model") ?? "")
-        .sort((a, b) => a.localeCompare(b));
-    expect(shown(".cards > .card")).toEqual(slugs);
-    expect(shown("#table tbody tr[data-model]")).toEqual(slugs);
-    expect(list.querySelector("h1")?.textContent?.trim()).toBe("Totes");
-    expect(list.querySelector("link[rel=canonical]")?.getAttribute("href")).toBe("https://carryjournal.com/totes");
-    expect(sources.get("sitemap.xml")).toContain("<loc>https://carryjournal.com/totes</loc>");
-    expect(sources.get("_redirects")).not.toMatch(/^\/totes/m);
-    for (const file of ["index.html", "bags.html", "slings.html", "totes.html"])
-      expect(parse(file).querySelector('.counts a[href="/totes"], footer a[href="/totes"]'), file).toBeNull();
-  }, 30_000);
+  it.each([
+    ["tote", "totes", "Totes"],
+    ["duffel", "duffels", "Duffels"],
+  ])(
+    "lists exactly the live bags of type %s at /%s, reached from /bags and the sitemap but not the home page or a footer",
+    async (type, list, title) => {
+      const { sources } = await siteOf();
+      const parse = (file: string) =>
+        new new Window().DOMParser().parseFromString(sources.get(file) ?? "", "text/html");
+      const live = realCatalogue().models.filter((m) => m.category === type && m.builds.length > 0);
+      expect(live.length).toBeGreaterThan(0);
+      const page = parse(`${list}.html`);
+      const slugs = live.map(({ slug }) => slug).sort((a, b) => a.localeCompare(b));
+      const shown = (selector: string) =>
+        [...page.querySelectorAll(selector)]
+          .map((el) => el.getAttribute("data-model") ?? "")
+          .sort((a, b) => a.localeCompare(b));
+      expect(shown(".cards > .card")).toEqual(slugs);
+      expect(shown("#table tbody tr[data-model]")).toEqual(slugs);
+      expect(page.querySelector("h1")?.textContent?.trim()).toBe(title);
+      expect(page.querySelector("link[rel=canonical]")?.getAttribute("href")).toBe(`https://carryjournal.com/${list}`);
+      expect(sources.get("sitemap.xml")).toContain(`<loc>https://carryjournal.com/${list}</loc>`);
+      expect(sources.get("_redirects")).not.toMatch(new RegExp(`^/${list}`, "m"));
+      for (const file of ["index.html", "bags.html", "slings.html", "totes.html", "duffels.html"])
+        expect(parse(file).querySelector(`.counts a[href="/${list}"], footer a[href="/${list}"]`), file).toBeNull();
+    },
+    30_000,
+  );
 
   it("shows on the home page the very totals its linked list pages show beside their filters", async () => {
     const { sources } = await siteOf();
@@ -1524,7 +1537,7 @@ describe("staticSite", () => {
       ["/backpacks", backpacksIn(catalogue)],
       ...combinedListings(catalogue.models).map(({ path, models }) => [path, models] as const),
     ] as const;
-    expect(lists.map(([path]) => path)).toEqual(["/backpacks", "/slings", "/pouches", "/totes"]);
+    expect(lists.map(([path]) => path)).toEqual(["/backpacks", "/slings", "/pouches", "/totes", "/duffels"]);
     const missing = lists.flatMap(([path, models]) => {
       const builds = models.flatMap((model) => model.builds);
       expect(builds.length, path).toBeGreaterThan(0);
@@ -1710,6 +1723,7 @@ describe("staticSite", () => {
           "slings.html",
           "pouches.html",
           "totes.html",
+          "duffels.html",
         ].includes(file) ||
           fallback?.[2] === "compare" ||
           (fallback !== null && numbered(fallback[1] ?? ""))
@@ -2038,6 +2052,7 @@ describe("staticSite", () => {
     expect(readdirSync(dir).sort()).toEqual([
       "bag.css",
       "bags.css",
+      "duffels.css",
       "fabric-list.css",
       "home.css",
       "large-list.css",
@@ -2371,7 +2386,11 @@ describe("staticSite", () => {
   function cardHeights(sources: ReadonlyMap<string, string>): string[] {
     const seen = new Set<string>();
     for (const [file, html] of sources) {
-      if (!/^(backpacks(\/(uhmwpe|nylon|x-pac|canvas|ecopak))?|slings|pouches|totes)(\/page\/\d+)?\.html$/.test(file))
+      if (
+        !/^(backpacks(\/(uhmwpe|nylon|x-pac|canvas|ecopak))?|slings|pouches|totes|duffels)(\/page\/\d+)?\.html$/.test(
+          file,
+        )
+      )
         continue;
       const doc = new new Window().DOMParser().parseFromString(html, "text/html");
       const css = [...doc.querySelectorAll("style")].map((el) => el.textContent).join("");

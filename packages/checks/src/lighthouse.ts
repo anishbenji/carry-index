@@ -120,7 +120,7 @@ export function pagesToMeasure(
     post === undefined
       ? [...LIGHTHOUSE_PAGES]
       : [...LIGHTHOUSE_PAGES, { name: "journal post", path: post, lead: "text", listing: false }];
-  for (const name of ["slings", "pouches", "totes"])
+  for (const name of ["slings", "pouches", "totes", "duffels"])
     if (siteDir && existsSync(join(siteDir, `${name}.html`)))
       fixed.push({ name, path: `/${name}`, lead: "text", listing: true });
   const path = `/bags/${photos[0]?.bag}`;

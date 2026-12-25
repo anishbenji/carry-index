@@ -23,6 +23,7 @@
         "slings.html",
         "pouches.html",
         "totes.html",
+        "duffels.html",
         "backpacks.html",
         "backpacks/uhmwpe.html",
         "backpacks/nylon.html",
@@ -37,7 +38,8 @@
         "backpacks/ecopak/page/*.html",
         "slings/page/*.html",
         "pouches/page/*.html",
-        "totes/page/*.html"
+        "totes/page/*.html",
+        "duffels/page/*.html"
       ],
       "html": "39999 B",
       "failAt": 1,
@@ -56,7 +58,8 @@
         "backpacks/ecopak/compare.html",
         "slings/compare.html",
         "pouches/compare.html",
-        "totes/compare.html"
+        "totes/compare.html",
+        "duffels/compare.html"
       ],
       "html": "39999 B",
       "failAt": 1,

@@ -1,6 +1,7 @@
 import type { PublicModel } from "@cj/schema";
 import { describe, expect, it } from "vitest";
 import { listingGeometryCss } from "../build/drawings.ts";
+import { TYPE_SECTIONS } from "../src/directory.ts";
 import {
   BACK_ROW_CLEARANCE,
   bagLayout,
@@ -95,12 +96,15 @@ it("uses the measured 122px minimum without breaking the shared factor", () => {
   expect(minimumNominal * scale.minimumZoom).toBeGreaterThanOrEqual(122);
 });
 
-it("gives slings a 90px minimum, pouches and wash bags 60px and every other category the backpacks' 122px", () => {
-  expect(drawingMinHeight("sling")).toBe(90);
-  expect(drawingMinHeight("pouch")).toBe(60);
-  expect(drawingMinHeight("dopp-kit")).toBe(60);
-  for (const category of ["backpack", "crossbody", "duffel", "tote"] as const)
-    expect(drawingMinHeight(category), category).toBe(122);
+it("gives slings a 90px minimum, duffels 75px, pouches and wash bags 60px and every other type the backpacks' 122px", () => {
+  const own: Readonly<Partial<Record<PublicModel["category"], number>>> = {
+    sling: 90,
+    duffel: 75,
+    pouch: 60,
+    "dopp-kit": 60,
+  };
+  for (const category of Object.keys(TYPE_SECTIONS) as PublicModel["category"][])
+    expect(drawingMinHeight(category), category).toBe(own[category] ?? 122);
 });
 
 it("fits a 60 mm pouch at the scale of a wide 146 mm one", () => {

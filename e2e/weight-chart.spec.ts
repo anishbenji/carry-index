@@ -6,11 +6,11 @@ import { FABRIC_PAGES } from "../packages/deploy/src/fabric-pages.ts";
 import { exportedListing, exportedModels } from "./drawing-catalogue.ts";
 import { gotoReady, listCount, watch } from "./ready.ts";
 
-const LISTS = ["/backpacks", "/backpacks/uhmwpe", "/slings", "/totes"];
+const LISTS = ["/backpacks", "/backpacks/uhmwpe", "/slings", "/totes", "/duffels"];
 
 /** The guides the chart on `path` draws for the versions the exported catalogue lists there. */
 function guides(path: string, unit: GuideUnit): number[] {
-  const types = { "/slings": ["sling", "crossbody"], "/totes": ["tote"] }[path];
+  const types = { "/slings": ["sling", "crossbody"], "/totes": ["tote"], "/duffels": ["duffel"] }[path];
   const builds = exportedModels()
     .filter((m) => (types ?? ["backpack"]).includes(m.category))
     .flatMap((m) => m.builds)
@@ -116,7 +116,7 @@ test("the chart retries its module and data, follows the list and keeps the sele
 });
 
 // The size check holds each page's own file to its limit (ADR-0017), so a page may load no other, and none early.
-for (const path of ["/backpacks", "/slings", "/totes", ...FABRIC_PAGES.map(({ id }) => `/backpacks/${id}`)])
+for (const path of ["/backpacks", "/slings", "/totes", "/duffels", ...FABRIC_PAGES.map(({ id }) => `/backpacks/${id}`)])
   test(`the chart on ${path} loads its own data file and no other, only as it comes near`, { tag: "@once" }, async ({
     page,
   }) => {

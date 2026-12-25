@@ -266,7 +266,7 @@
   "size-limit-each-file": [
     {
       "name": "apps/web each type listing sheet and the fabric lists' one (ADR-0017 and ADR-0060)",
-      "path": "apps/web/dist/client.sheets/{slings,pouches,totes,fabric-list,bags}.css",
+      "path": "apps/web/dist/client.sheets/{slings,pouches,totes,duffels,fabric-list,bags}.css",
       "limit": "10 kB"
     },
     {

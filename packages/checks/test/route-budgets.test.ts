@@ -533,8 +533,11 @@ describe("matchRouteTypes", () => {
       "pouches/page/2.html",
       "pouches/compare.html",
       "totes.html",
+      "duffels.html",
       "totes/page/2.html",
+      "duffels/page/2.html",
       "totes/compare.html",
+      "duffels/compare.html",
       "slings.html",
       "backpacks.html",
       "backpacks/uhmwpe.html",
@@ -565,8 +568,11 @@ describe("matchRouteTypes", () => {
       "pouches/page/2.html": "backpacks",
       "pouches/compare.html": "backpack-comparison",
       "totes.html": "backpacks",
+      "duffels.html": "backpacks",
       "totes/page/2.html": "backpacks",
+      "duffels/page/2.html": "backpacks",
       "totes/compare.html": "backpack-comparison",
+      "duffels/compare.html": "backpack-comparison",
       "backpacks/compare.html": "backpack-comparison",
       "backpacks/uhmwpe/page/2.html": "backpacks",
       "backpacks/uhmwpe/compare.html": "backpack-comparison",
@@ -765,6 +771,7 @@ it("separates only the lazy weight chart pair on /backpacks, a fabric's page and
   expect(measure(`${frame}<script src="/${js}"></script>`).files).toContain(js);
   expect(measure(frame, "slings.html").files).toEqual([]);
   expect(measure(frame, "totes.html").files).toEqual([]);
+  expect(measure(frame, "duffels.html").files).toEqual([]);
   expect(measure(frame, "backpacks/uhmwpe.html").files).toEqual([]);
   for (const route of ["bags.html", "backpacks/polyester.html"])
     expect(measure(frame, route).files, route).toEqual([js, data]);
@@ -919,6 +926,7 @@ describe("the airline summary's address on <main>", () => {
       "slings/page/2.html",
       "pouches.html",
       "totes.html",
+      "duffels.html",
     ];
     const others = ["index.html", "about.html", "404.html", "bags.html", "fabrics/x.html", "backpacks/compare.html"];
     const { types } = matchRouteTypes([...reading, ...others], parsed.budgets);

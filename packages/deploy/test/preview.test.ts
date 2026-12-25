@@ -139,11 +139,12 @@ test.each(["pass", "header", "noindex", "stale", "fragment", "query", "location"
   },
 );
 
-const PASSES = ["pass", "numbered", "shrunk", "totes"];
+const PASSES = ["pass", "numbered", "shrunk", "totes", "duffels"];
 test.each([
   ...PASSES,
   "missing",
   "totes-missing",
+  "duffels-missing",
   "alias",
   "query",
   "unrelated",
@@ -159,9 +160,9 @@ test.each([
   "shrunk-past-end",
 ])("combined listing transition %s", async (fault) => {
   const aliases = ["/crossbodies", "/crossbodies/"];
-  // Main still sends /totes to its section; a build with the page has no such rule.
-  const totes = fault.startsWith("totes");
-  const baseline = ["slings", "crossbodies", ...(totes ? ["totes"] : [])]
+  // Main still sends /totes and /duffels to their sections; a build with the page has no such rule.
+  const own = /^(totes|duffels)/.exec(fault)?.slice(1) ?? [];
+  const baseline = ["slings", "crossbodies", ...own]
     .flatMap((name) => ["", "/"].map((slash) => `/${name}${slash} /bags#${name} 302\n`))
     .join("");
   const shrunk = fault.startsWith("shrunk");
@@ -192,7 +193,7 @@ test.each([
       "bags/aer-city-pack-2",
       "fabrics/ultra",
       ...(fault === "missing" ? [] : ["slings"]),
-      ...(fault === "totes" ? ["totes"] : []),
+      ...(fault.endsWith("-missing") ? [] : own),
       ...(numbered ? ["slings/page/2", "slings/compare"] : []),
     ])
       writeTree(site.root, { [`${path}.html`]: body });
