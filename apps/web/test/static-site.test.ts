@@ -38,7 +38,7 @@ import {
   segmentHits,
 } from "../src/chart.ts";
 import { pagePath } from "../src/content-routes.ts";
-import { combinedListings, TYPE_SECTIONS, typeIsLive } from "../src/directory.ts";
+import { combinedListings, directorySections, TYPE_SECTIONS } from "../src/directory.ts";
 import { drawingScaleCss, drawingScales } from "../src/drawing-scale.ts";
 import { bagAlignCss, DRAWINGS, tiltedCss } from "../src/drawings.ts";
 import { approvals, approvedDrawing } from "../src/HomePage.tsx";
@@ -1284,8 +1284,9 @@ describe("staticSite", () => {
   it("links the live slings at /slings from the home page and every footer, and links only the Slings heading of the pair on /bags", async () => {
     const { sources } = await siteOf();
     const parse = (file: string) => new new Window().DOMParser().parseFromString(sources.get(file) ?? "", "text/html");
-    expect(typeIsLive(realCatalogue().models, TYPE_SECTIONS.sling)).toBe(true);
-    const pouches = typeIsLive(realCatalogue().models, TYPE_SECTIONS.pouch);
+    const live = directorySections(realCatalogue().models).map(({ id }) => id);
+    expect(live).toContain(TYPE_SECTIONS.sling.id);
+    const pouches = live.includes(TYPE_SECTIONS.pouch.id);
     expect(sources.has("pouches.html")).toBe(pouches);
     expect(sources.get("sitemap.xml")?.includes("/pouches</loc>")).toBe(pouches);
     const home = parse("index.html");
@@ -1309,7 +1310,7 @@ describe("staticSite", () => {
     const { sources } = await siteOf();
     const parse = (file: string) => new new Window().DOMParser().parseFromString(sources.get(file) ?? "", "text/html");
     const links = [...parse("index.html").querySelectorAll(".counts a")];
-    const pouches = typeIsLive(realCatalogue().models, TYPE_SECTIONS.pouch);
+    const pouches = directorySections(realCatalogue().models).some(({ id }) => id === TYPE_SECTIONS.pouch.id);
     expect(links.map((a) => [a.getAttribute("href"), a.querySelector("span")?.textContent])).toEqual([
       ["/backpacks", "Backpacks"],
       ["/slings", "Slings"],

@@ -1,15 +1,13 @@
 import type { JSX } from "@solidjs/web";
 import { render } from "@solidjs/web";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { BackpacksPage } from "../src/BackpacksPage.tsx";
 import { PrefsControls } from "../src/Controls.tsx";
 import { FABRIC_PAGES } from "../src/routes.ts";
+import { BOOT_SCRIPT } from "../src/scripts/boot.ts";
 import {
-  followSheetNav,
-  initBagControls,
   initBootedBagControls,
   initBootedListingControls,
-  initListingControls,
   initThemeControls,
   THEME_LABELS,
 } from "../src/scripts/controls-dom.ts";
@@ -19,6 +17,7 @@ import { THEME_KEY, UNITS_KEY } from "../src/scripts/prefs.ts";
 import { facetFixture } from "./facet-fixture.ts";
 import { CATALOGUE } from "./fixtures.ts";
 import { choices, openPanel } from "./pack-panel.ts";
+import { stubListingScript } from "./shipped-controls.ts";
 
 function memoryStorage(initial: Record<string, string> = {}): StorageLike & { data: Map<string, string> } {
   const data = new Map<string, string>(Object.entries(initial));
@@ -88,6 +87,16 @@ describe("Solid control components", () => {
 });
 
 describe("controls DOM layer", () => {
+  beforeEach(() => {
+    localStorage.clear();
+    sessionStorage.clear();
+  });
+  afterEach(() => {
+    vi.restoreAllMocks();
+    vi.unstubAllGlobals();
+    localStorage.clear();
+  });
+
   const CONTENT_HTML = `<!DOCTYPE html><html lang="en"><body>
     <div data-controls="prefs" hidden>
       <button type="button" data-theme-set="system" aria-pressed="true">System</button>
@@ -101,15 +110,19 @@ describe("controls DOM layer", () => {
       <span id="w-large" data-unit="g" data-i="2.72\u202flb">1 234 g</span>
       <span id="cap" class="litres">30 L</span>
       <span id="dim" data-unit="mm" data-i="18.9\u202fin">48 cm</span>
+      <section class="table-scroll"><table></table></section>
     </main>
   </body></html>`;
 
-  it("reveals prefs controls, toggles theme and units, persists to storage, and skips listing island on content pages", () => {
+  it("reveals prefs controls, toggles theme and units, persists to storage, and skips listing island on content pages", async () => {
     const doc = makeDoc(CONTENT_HTML);
-    const store = memoryStorage({ [THEME_KEY]: "dark", [UNITS_KEY]: "imperial" });
-    const loadListing = vi.fn(async () => ({ initListing }));
+    localStorage.setItem(THEME_KEY, "dark");
+    localStorage.setItem(UNITS_KEY, "imperial");
+    const requested = stubListingScript(async () => ({ initListing }));
 
-    initListingControls(doc, { storage: store, loadListing, scheduleIdle: (cb) => cb() });
+    initBootedListingControls(doc);
+    doc.querySelector(".table-scroll")?.dispatchEvent(new FocusEvent("focusin", { bubbles: true }));
+    await vi.dynamicImportSettled();
 
     expect(doc.querySelector<HTMLElement>('[data-controls="prefs"]')?.hidden).toBe(false);
     expect(doc.documentElement.dataset.theme).toBe("dark");
@@ -120,15 +133,15 @@ describe("controls DOM layer", () => {
     expect(doc.getElementById("w-large")?.textContent).toBe("2.72\u202flb");
     expect(doc.getElementById("cap")?.textContent).toBe("30 L");
     expect(doc.getElementById("dim")?.textContent).toBe("18.9\u202fin");
-    expect(loadListing).not.toHaveBeenCalled();
+    expect(requested).not.toHaveBeenCalled();
 
     doc.querySelector<HTMLButtonElement>('[data-theme-set="system"]')?.click();
     doc.querySelector<HTMLButtonElement>('[data-units-set="metric"]')?.click();
 
     expect(doc.documentElement.dataset.theme).toBeUndefined();
     expect(doc.documentElement.dataset.units).toBeUndefined();
-    expect(store.data.has(THEME_KEY)).toBe(false);
-    expect(store.data.get(UNITS_KEY)).toBe("metric");
+    expect(localStorage.getItem(THEME_KEY)).toBeNull();
+    expect(localStorage.getItem(UNITS_KEY)).toBe("metric");
     expect(doc.getElementById("w-small")?.textContent).toBe("340 g");
     expect(doc.getElementById("w-large")?.textContent).toBe("1 234 g");
     expect(doc.getElementById("cap")?.textContent).toBe("30 L");
@@ -138,8 +151,13 @@ describe("controls DOM layer", () => {
   it("shows imperial by default in a United States time zone, and the reader's saved choice over it (units rule 7)", () => {
     const units = (timeZone: string, saved?: string) => {
       const doc = makeDoc(CONTENT_HTML);
-      const store = memoryStorage(saved ? { [UNITS_KEY]: saved } : {});
-      initBagControls(doc, { storage: store, timeZone, loadListing: vi.fn(), scheduleIdle: () => {} });
+      Object.defineProperty(doc, "readyState", { value: "interactive" });
+      localStorage.clear();
+      if (saved) localStorage.setItem(UNITS_KEY, saved);
+      vi.stubGlobal("Temporal", { Now: { timeZoneId: () => timeZone } });
+      // The page's inline snippet picks the units, and the controls that load after it keep them.
+      new Function("document", BOOT_SCRIPT)(doc);
+      initBootedBagControls(doc);
       return [doc.documentElement.dataset.units ?? "metric", doc.getElementById("w-large")?.textContent];
     };
     expect(units("America/Chicago")).toEqual(["imperial", "2.72\u202flb"]);
@@ -203,26 +221,24 @@ describe("controls DOM layer", () => {
     });
   });
 
-  it("lazily loads the listing island on idle or first interaction", async () => {
+  it("lazily loads the listing island on first interaction", async () => {
     const doc = makeDoc(`<!DOCTYPE html><html><body>
       <table data-sortable><thead><tr><th data-sort-key="weight"><button data-controls="listing" hidden>Weight</button></th></tr></thead></table>
     </body></html>`);
-    let idleCallback: (() => void) | undefined;
-    const loadListing = vi.fn(async () => ({ initListing }));
+    const mounts = vi.fn();
+    const requested = stubListingScript(async () => ({ initListing: mounts }));
 
-    initListingControls(doc, {
-      storage: memoryStorage(),
-      loadListing,
-      scheduleIdle: (cb) => {
-        idleCallback = cb;
-      },
-    });
+    initBootedListingControls(doc);
+    await vi.dynamicImportSettled();
 
-    expect(loadListing).not.toHaveBeenCalled();
+    expect(requested).not.toHaveBeenCalled();
     expect(doc.querySelector<HTMLElement>('[data-controls="listing"]')?.hidden).toBe(false);
-    idleCallback?.();
-    await Promise.resolve();
-    expect(loadListing).toHaveBeenCalledTimes(1);
+    const button = doc.querySelector("button");
+    button?.dispatchEvent(new Event("pointerdown", { bubbles: true }));
+    button?.dispatchEvent(new FocusEvent("focusin", { bubbles: true }));
+    await vi.dynamicImportSettled();
+    expect(requested).toHaveBeenCalledTimes(1);
+    expect(mounts).toHaveBeenCalledTimes(1);
   });
 });
 
@@ -400,10 +416,13 @@ describe("theme changes run no colour transition", () => {
 });
 
 describe("the fabric notes row", () => {
+  beforeEach(() => localStorage.clear());
+
   function row(left: number, right: number): HTMLElement {
-    document.body.innerHTML =
-      '<nav class="sheet-nav" style="padding-right: 20px"><a href="/a">A</a><a href="/b" aria-current="page">B</a></nav>';
-    const nav = document.querySelector<HTMLElement>(".sheet-nav") as HTMLElement;
+    const doc = makeDoc(
+      '<!DOCTYPE html><html><body><nav class="sheet-nav" style="padding-right: 20px"><a href="/a">A</a><a href="/b" aria-current="page">B</a></nav></body></html>',
+    );
+    const nav = doc.querySelector<HTMLElement>(".sheet-nav") as HTMLElement;
     const box = (l: number, r: number) => () => ({ left: l, right: r }) as DOMRect;
     nav.getBoundingClientRect = box(0, 300);
     (nav.querySelector("[aria-current]") as HTMLElement).getBoundingClientRect = box(left, right);
@@ -412,10 +431,8 @@ describe("the fabric notes row", () => {
 
   const scrolled = (left: number, right: number): number => {
     const nav = row(left, right);
-    followSheetNav(document);
-    const by = nav.scrollLeft;
-    nav.remove();
-    return by;
+    initThemeControls(nav.ownerDocument);
+    return nav.scrollLeft;
   };
 
   it("scrolls an off-screen current link into view, clear of the fade", () => {
@@ -425,7 +442,7 @@ describe("the fabric notes row", () => {
 
   it("scrolls a focused link cut off at either end fully into view", () => {
     const nav = row(100, 160);
-    followSheetNav(document);
+    initThemeControls(nav.ownerDocument);
     const link = nav.querySelector("a") as HTMLElement;
     const focus = (left: number, right: number): number => {
       nav.scrollLeft = 100;
@@ -438,12 +455,11 @@ describe("the fabric notes row", () => {
     expect(focus(270, 330)).toBe(50);
     expect(focus(0, 60)).toBe(-20);
     expect(focus(20, 80)).toBe(0);
-    nav.remove();
   });
 
   it("marks the row while it is scrolled from its start, so the stylesheet fades that end", () => {
     const nav = row(400, 460);
-    followSheetNav(document);
+    initThemeControls(nav.ownerDocument);
     expect(nav.hasAttribute("data-scrolled")).toBe(true);
     nav.scrollLeft = 0;
     nav.dispatchEvent(new Event("scroll"));
@@ -451,14 +467,12 @@ describe("the fabric notes row", () => {
     nav.scrollLeft = 12;
     nav.dispatchEvent(new Event("scroll"));
     expect(nav.hasAttribute("data-scrolled")).toBe(true);
-    nav.remove();
   });
 
   it("does not mark a row that opens at its start", () => {
     const nav = row(100, 160);
-    followSheetNav(document);
+    initThemeControls(nav.ownerDocument);
     expect(nav.hasAttribute("data-scrolled")).toBe(false);
-    nav.remove();
   });
 
   it("leaves the row alone when the current link is already clear of the fade", () => {
@@ -470,45 +484,45 @@ describe("the fabric notes row", () => {
     const first = nav.querySelector("a") as HTMLElement;
     first.getBoundingClientRect = () => ({ left: 0, right: 56 }) as DOMRect;
     first.focus();
-    followSheetNav(document);
+    initThemeControls(nav.ownerDocument);
     expect(nav.scrollLeft).toBe(0);
-    nav.remove();
   });
 
   it("does not scroll a fabric link out from under a pointer press", () => {
     const nav = row(100, 160);
-    followSheetNav(document);
+    initThemeControls(nav.ownerDocument);
     const link = nav.querySelector("a") as HTMLElement;
     nav.scrollLeft = 0;
     link.getBoundingClientRect = () => ({ left: 260 - nav.scrollLeft, right: 320 - nav.scrollLeft }) as DOMRect;
-    document.dispatchEvent(new Event("pointerdown"));
+    nav.ownerDocument.dispatchEvent(new Event("pointerdown"));
     link.dispatchEvent(new FocusEvent("focusin", { bubbles: true }));
     expect(nav.scrollLeft).toBe(0);
-    document.dispatchEvent(new Event("pointerup"));
-    document.dispatchEvent(new Event("keydown"));
+    nav.ownerDocument.dispatchEvent(new Event("pointerup"));
+    nav.ownerDocument.dispatchEvent(new Event("keydown"));
     link.dispatchEvent(new FocusEvent("focusin", { bubbles: true }));
     expect(nav.scrollLeft).toBe(40);
-    nav.remove();
   });
 
   it("leaves a pointer-focused link in place if pressed before startup", () => {
-    const doc = makeDoc(
-      '<!DOCTYPE html><html><body><nav class="sheet-nav" style="padding-right: 20px"><a href="/a">A</a><a href="/b" aria-current="page">B</a></nav></body></html>',
-    );
-    const nav = doc.querySelector<HTMLElement>(".sheet-nav") as HTMLElement;
-    const first = nav.querySelector("a") as HTMLElement;
-    const current = nav.querySelector<HTMLElement>("[aria-current]") as HTMLElement;
-    nav.getBoundingClientRect = () => ({ left: 0, right: 300 }) as DOMRect;
-    first.getBoundingClientRect = () => ({ left: 260 - nav.scrollLeft, right: 320 - nav.scrollLeft }) as DOMRect;
-    current.getBoundingClientRect = () => ({ left: 640 - nav.scrollLeft, right: 692 - nav.scrollLeft }) as DOMRect;
-    const origMatches = first.matches.bind(first);
-    first.matches = ((sel: string) => (sel === ":focus-visible" ? false : origMatches(sel))) as typeof first.matches;
-    Object.defineProperty(doc, "activeElement", { configurable: true, value: first });
-    followSheetNav(doc);
-    expect(nav.scrollLeft).toBe(0);
-    first.matches = ((sel: string) => (sel === ":focus-visible" ? true : origMatches(sel))) as typeof first.matches;
-    followSheetNav(doc);
-    expect(nav.scrollLeft).toBe(40);
+    const opensAt = (focusVisible: boolean): number => {
+      const doc = makeDoc(
+        '<!DOCTYPE html><html><body><nav class="sheet-nav" style="padding-right: 20px"><a href="/a">A</a><a href="/b" aria-current="page">B</a></nav></body></html>',
+      );
+      const nav = doc.querySelector<HTMLElement>(".sheet-nav") as HTMLElement;
+      const first = nav.querySelector("a") as HTMLElement;
+      const current = nav.querySelector<HTMLElement>("[aria-current]") as HTMLElement;
+      nav.getBoundingClientRect = () => ({ left: 0, right: 300 }) as DOMRect;
+      first.getBoundingClientRect = () => ({ left: 260 - nav.scrollLeft, right: 320 - nav.scrollLeft }) as DOMRect;
+      current.getBoundingClientRect = () => ({ left: 640 - nav.scrollLeft, right: 692 - nav.scrollLeft }) as DOMRect;
+      const origMatches = first.matches.bind(first);
+      first.matches = ((sel: string) =>
+        sel === ":focus-visible" ? focusVisible : origMatches(sel)) as typeof first.matches;
+      Object.defineProperty(doc, "activeElement", { configurable: true, value: first });
+      initThemeControls(doc);
+      return nav.scrollLeft;
+    };
+    expect(opensAt(false)).toBe(0);
+    expect(opensAt(true)).toBe(40);
   });
 
   it("re-checks the initial reveal after fonts settle unless the visitor already scrolled", async () => {
@@ -526,7 +540,7 @@ describe("the fabric notes row", () => {
     nav.getBoundingClientRect = () => ({ left: 0, right: 300 }) as DOMRect;
     current.getBoundingClientRect = () =>
       ({ left: right - 60 - nav.scrollLeft, right: right - nav.scrollLeft }) as DOMRect;
-    followSheetNav(doc);
+    initThemeControls(doc);
     expect(nav.scrollLeft).toBe(0);
     right = 310;
     settle();
@@ -551,7 +565,7 @@ describe("the fabric notes row", () => {
     nav.getBoundingClientRect = () => ({ left: 0, right: 300 }) as DOMRect;
     current.getBoundingClientRect = () =>
       ({ left: right - 60 - nav.scrollLeft, right: right - nav.scrollLeft }) as DOMRect;
-    followSheetNav(doc);
+    initThemeControls(doc);
     nav.scrollLeft = 50;
     nav.dispatchEvent(new Event("scroll"));
     right = 310;
