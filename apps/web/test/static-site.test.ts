@@ -443,8 +443,10 @@ const reviewedSlingPairs = {
   1082: ["aer-day-sling-4-max / rework-toshi-sling-6l-v2", "aer-street-sling / pioneer-carry-a4u-sling-2-0"],
 };
 /** The bags on a list's weight chart. */
-function weighed(list: "backpacks" | "slings") {
+function weighed(list: "backpacks" | "slings" | "totes" | "duffels") {
   const catalogue = realCatalogue();
+  if (list === "totes" || list === "duffels")
+    return catalogue.models.filter((m) => m.category === list.slice(0, -1) && m.builds.length > 0);
   return list === "slings"
     ? catalogue.models.filter((m) => ["sling", "crossbody"].includes(m.category) && m.builds.length > 0)
     : backpacksIn(catalogue);
@@ -467,7 +469,9 @@ it("pins the owner's volume breaks on the real catalogue", async () => {
     "backpacks/nylon.html": null,
     "backpacks/uhmwpe.html": [38, 65],
     "backpacks/x-pac.html": null,
+    "duffels.html": null,
     "slings.html": null,
+    "totes.html": [32, 55],
   });
 });
 
@@ -476,15 +480,21 @@ it.each([
   ["backpacks", 1082],
   ["slings", 348],
   ["slings", 1082],
+  ["totes", 348],
+  ["totes", 1082],
+  ["duffels", 348],
+  ["duffels", 1082],
 ] as const)("reviews overlapping %s marks and saved labels at %i drawing pixels", async (list, width) => {
   const models = weighed(list);
   const builds = models.flatMap((m) => m.builds);
-  const { files, frame } = await weightAssets(models, list);
+  // Totes and duffels share the slings' axes and guides.
+  const axes = list === "backpacks" ? list : "slings";
+  const { files, frame } = await weightAssets(models, axes);
   const data: WeightChart = JSON.parse(files.get(frame.url.slice(1)) ?? "");
   const bags = records(data.models);
   const scale = data.scale;
-  expect(scale).toEqual(chartScale(bags, list));
-  const height = width === 348 ? 1000 : 1120;
+  expect(scale).toEqual(chartScale(bags, axes));
+  const height = frame.short ? 560 : width === 348 ? 1000 : 1120;
   const result = await draw(bags, width, height, null, false, false, async () => {}, undefined, scale);
   expect(result.packed).toEqual(width === 348 ? data.phone : data.wide);
   const densities = bags.flatMap((b) => b.builds.map((d) => d.grams / d.litres));
@@ -494,7 +504,7 @@ it.each([
       : result;
     const values = densities.map((k) => (imperial ? GRAMS_PER_POUND / k : k));
     const captions = [...JSON.stringify(drawing.shapes).matchAll(/"(\d+) (?:g\/L|L\/lb)"/g)].map((m) => Number(m[1]));
-    const guides = guidesFor(list, imperial ? "L/lb" : "g/L", builds);
+    const guides = guidesFor(axes, imperial ? "L/lb" : "g/L", builds);
     expect(captions.toSorted((a, b) => a - b)).toEqual(guides.toSorted((a, b) => a - b));
     const [low, high] = [Math.min(...values), Math.max(...values)];
     // One guide lies past each end. Only the slings' densest may instead pass through the densest mark, at 200 g/L.
@@ -506,7 +516,7 @@ it.each([
     // Caption placement is independent of names. Skip name layout for the width sweep.
     for (let w = 278; w <= 558; w++)
       for (const imperial of [false, true]) {
-        const { unplaced } = await draw(bags, w, 1000, null, imperial, false, async () => {}, [], scale);
+        const { unplaced } = await draw(bags, w, height, null, imperial, false, async () => {}, [], scale);
         expect(unplaced, `${w}px ${imperial ? "imperial" : "metric"}`).toEqual([]);
       }
   }
@@ -536,8 +546,16 @@ it.each([
         pairs.push(`${a.model} / ${b.model}`);
     }
   const reviewed =
-    list === "slings" ? reviewedSlingPairs[width] : width === 348 ? reviewedPhonePairs : reviewedWidePairs;
+    list === "totes" || list === "duffels"
+      ? []
+      : list === "slings"
+        ? reviewedSlingPairs[width]
+        : width === 348
+          ? reviewedPhonePairs
+          : reviewedWidePairs;
   expect(pairs.sort((a, b) => a.localeCompare(b))).toEqual(reviewed);
+  if (list === "totes" || list === "duffels")
+    expect(new Set(result.packed.map(([i]) => bags[i]?.slug))).toEqual(new Set(models.map((m) => m.slug)));
   const active = new Set(bags.slice(0, 12).map((b) => b.slug));
   const filtered = await draw(bags, width, height, active, false, false, async () => {}, undefined, scale);
   expect(filtered.screen.map((s) => s.dots)).toEqual(result.screen.map((s) => s.dots));
@@ -1283,7 +1301,7 @@ describe("staticSite", () => {
     expect(unmatched).toEqual([]);
   });
 
-  it("links the live slings at /slings from the home page and every footer, and links only the Slings heading of the pair on /bags", async () => {
+  it("links the live slings at /slings from the home page and every footer, and each type's heading on /bags to its list", async () => {
     const { sources } = await siteOf();
     const parse = (file: string) => new new Window().DOMParser().parseFromString(sources.get(file) ?? "", "text/html");
     const live = directorySections(realCatalogue().models).map(({ id }) => id);
@@ -1305,8 +1323,46 @@ describe("staticSite", () => {
     expect(bags.querySelector("#backpacks-h a")?.getAttribute("href")).toBe("/backpacks");
     expect(bags.querySelector("#slings-h")?.textContent).toBe("Slings");
     expect(bags.querySelector("#slings-h a")?.getAttribute("href")).toBe("/slings");
-    expect(bags.querySelector("#crossbodies-h a")).toBeNull();
+    const crossbodies = bags.querySelector("#crossbodies-h a");
+    expect(crossbodies?.getAttribute("href")).toBe("/slings#type=crossbody");
+    expect(crossbodies?.textContent).toBe("Crossbodies");
+    expect(crossbodies?.getAttribute("aria-label")).toBe("Crossbodies, on the Slings and crossbodies page");
+    expect(bags.querySelector("#totes-h")?.innerHTML).toBe('<a href="/totes">Totes</a>');
+    expect(bags.querySelector("#duffels-h")?.innerHTML).toBe('<a href="/duffels">Duffels</a>');
+    for (const type of ["hip-packs", "messengers", "briefcases", "weekenders"]) {
+      expect(bags.querySelector(`#${type}-h`), type).not.toBeNull();
+      expect(bags.querySelector(`#${type}-h a`), type).toBeNull();
+    }
   }, 30_000);
+
+  it.each([
+    ["tote", "totes", "Totes"],
+    ["duffel", "duffels", "Duffels"],
+  ])(
+    "lists exactly the live bags of type %s at /%s, reached from /bags and the sitemap but not the home page or a footer",
+    async (type, list, title) => {
+      const { sources } = await siteOf();
+      const parse = (file: string) =>
+        new new Window().DOMParser().parseFromString(sources.get(file) ?? "", "text/html");
+      const live = realCatalogue().models.filter((m) => m.category === type && m.builds.length > 0);
+      expect(live.length).toBeGreaterThan(0);
+      const page = parse(`${list}.html`);
+      const slugs = live.map(({ slug }) => slug).sort((a, b) => a.localeCompare(b));
+      const shown = (selector: string) =>
+        [...page.querySelectorAll(selector)]
+          .map((el) => el.getAttribute("data-model") ?? "")
+          .sort((a, b) => a.localeCompare(b));
+      expect(shown(".cards > .card")).toEqual(slugs);
+      expect(shown("#table tbody tr[data-model]")).toEqual(slugs);
+      expect(page.querySelector("h1")?.textContent?.trim()).toBe(title);
+      expect(page.querySelector("link[rel=canonical]")?.getAttribute("href")).toBe(`https://carryjournal.com/${list}`);
+      expect(sources.get("sitemap.xml")).toContain(`<loc>https://carryjournal.com/${list}</loc>`);
+      expect(sources.get("_redirects")).not.toMatch(new RegExp(`^/${list}`, "m"));
+      for (const file of ["index.html", "bags.html", "slings.html", "totes.html", "duffels.html"])
+        expect(parse(file).querySelector(`.counts a[href="/${list}"], footer a[href="/${list}"]`), file).toBeNull();
+    },
+    30_000,
+  );
 
   it("shows on the home page the very totals its linked list pages show beside their filters", async () => {
     const { sources } = await siteOf();
@@ -1483,7 +1539,7 @@ describe("staticSite", () => {
       ["/backpacks", backpacksIn(catalogue)],
       ...combinedListings(catalogue.models).map(({ path, models }) => [path, models] as const),
     ] as const;
-    expect(lists.map(([path]) => path)).toEqual(["/backpacks", "/slings", "/pouches"]);
+    expect(lists.map(([path]) => path)).toEqual(["/backpacks", "/slings", "/pouches", "/totes", "/duffels"]);
     const missing = lists.flatMap(([path, models]) => {
       const builds = models.flatMap((model) => model.builds);
       expect(builds.length, path).toBeGreaterThan(0);
@@ -1668,6 +1724,8 @@ describe("staticSite", () => {
           "backpacks/ecopak.html",
           "slings.html",
           "pouches.html",
+          "totes.html",
+          "duffels.html",
         ].includes(file) ||
           fallback?.[2] === "compare" ||
           (fallback !== null && numbered(fallback[1] ?? ""))
@@ -1996,6 +2054,7 @@ describe("staticSite", () => {
     expect(readdirSync(dir).sort()).toEqual([
       "bag.css",
       "bags.css",
+      "duffels.css",
       "fabric-list.css",
       "home.css",
       "large-list.css",
@@ -2004,6 +2063,7 @@ describe("staticSite", () => {
       ...(models.some((m) => m.category === "pouch" && m.builds.length) ? ["pouches.css"] : []),
       "shared.css",
       "slings.css",
+      "totes.css",
     ]);
     const slings = sources.get("slings.html") ?? "";
     expect(slings).toContain('<link rel="canonical" href="https://carryjournal.com/slings">');
@@ -2328,7 +2388,11 @@ describe("staticSite", () => {
   function cardHeights(sources: ReadonlyMap<string, string>): string[] {
     const seen = new Set<string>();
     for (const [file, html] of sources) {
-      if (!/^(backpacks(\/(uhmwpe|nylon|x-pac|canvas|ecopak))?|slings|pouches)(\/page\/\d+)?\.html$/.test(file))
+      if (
+        !/^(backpacks(\/(uhmwpe|nylon|x-pac|canvas|ecopak))?|slings|pouches|totes|duffels)(\/page\/\d+)?\.html$/.test(
+          file,
+        )
+      )
         continue;
       const doc = new new Window().DOMParser().parseFromString(html, "text/html");
       const css = [...doc.querySelectorAll("style")].map((el) => el.textContent).join("");
