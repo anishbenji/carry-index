@@ -106,3 +106,7 @@ An independent fact-check on 23 Oct 2026 compared every number and claim on this
 77. [Peak Design — City Backpack](https://www.peakdesign.com/global/products/city-backpack)
 78. [Bellroy — Our Materials](https://bellroy.com/our-materials)
 79. [Bellroy — Venture Travel Crossbody](https://bellroy.com/products/venture-travel-crossbody)
+80. [Bellroy — Venture Travel Pack](https://bellroy.com/products/venture-travel-pack)
+81. [Bellroy — Venture Grab Pack](https://bellroy.com/products/venture-grab-pack)
+82. [Bellroy — Venture Hauler Pack](https://bellroy.com/products/venture-hauler-pack)
+83. [Bellroy — Lite Travel Pack](https://bellroy.com/products/lite-travel-pack)
