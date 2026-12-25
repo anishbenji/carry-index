@@ -1,0 +1,154 @@
+model:
+  id: bellroy-lite-travel-pack-38l
+  brand: bellroy
+  label: Lite Travel Pack 38L
+  family: Lite Travel Pack
+  category: backpack
+  sub_styles: [travel-pack]
+  carry_modes: [backpack_straps, hand]
+  use: [travel]
+  build_class: structured
+  drawings:
+  - file: drawings/bellroy-lite-travel-pack-38l/sketch/bellroy-lite-travel-pack-38l-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: bellroy-lite-travel-pack-38l-dura-lite-nylon
+    credit: Carry Journal
+    permission: own
+  - file: drawings/bellroy-lite-travel-pack-38l/sketch/bellroy-lite-travel-pack-38l-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: bellroy-lite-travel-pack-38l-dura-lite-nylon
+    credit: Carry Journal
+    permission: own
+  - file: drawings/bellroy-lite-travel-pack-38l/sketch/bellroy-lite-travel-pack-38l-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: bellroy-lite-travel-pack-38l-dura-lite-nylon
+    credit: Carry Journal
+    permission: own
+  - file: drawings/bellroy-lite-travel-pack-38l/sketch/bellroy-lite-travel-pack-38l-sketch-side.svg
+    kind: drawing
+    view: side
+    shows_variant: bellroy-lite-travel-pack-38l-dura-lite-nylon
+    credit: Carry Journal
+    permission: own
+  - file: drawings/bellroy-lite-travel-pack-38l/sketch/bellroy-lite-travel-pack-38l-sketch-open.svg
+    kind: drawing
+    view: open
+    label: Main compartment
+    shows_variant: bellroy-lite-travel-pack-38l-dura-lite-nylon
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews:
+  - source: the-gadgeteer-bellroy-lite-travel-pack-38l
+    covers: "Comfortable with about 10 kg packed for weekend trips, despite the simple harness. The flexible fabric lets you pack it very full."
+    used_for: []
+  pitch:
+    text: "A travel backpack that opens flat like a suitcase with packing compartments built in."
+    basis: ours
+    decided: '2026-12-23'
+    source: bellroy-lite-travel-pack-38l
+variants:
+- id: bellroy-lite-travel-pack-38l-dura-lite-nylon
+  name: Lite Travel Pack 38L
+  page: bellroy-lite-travel-pack-38l
+  link:
+    url: https://bellroy.com/products/lite-travel-pack?size=38l
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell:
+    - dura-lite-nylon
+    shell_as_written: Dura Lite Nylon
+  volume_l: 38
+  weight_g: 1000
+  dims_cm:
+    h: 52
+    w: 37
+    d: 17
+  as_written:
+    weight: 35.3oz
+    volume: 38L
+    dims: "External Dimensions 20.5 × 14.6 × 6.7in"
+  shoulder_strap:
+    cm: [47, 78]
+    in: [18.5, 30.7]
+  laptop:
+    max_in: 16
+  units:
+    weight:
+      metric: { g: 1000, from: maker }
+      imperial: { lb: 2.21, shown: 35.3 oz, from: maker }
+    dims:
+      metric: { cm: [52, 37, 17], from: maker }
+      imperial: { in: [20.5, 14.6, 6.7], from: maker }
+  price:
+    amount: 229
+    currency: USD
+    seller: bellroy
+  warranty: Bellroy covers faults in materials and workmanship for 6 years.
+  colourways:
+  - name: Ash
+    shell: dura-lite-nylon
+  - name: Black
+    shell: dura-lite-nylon
+  - name: Clay
+    shell: dura-lite-nylon
+  - name: River Rock
+    shell: dura-lite-nylon
+  checks:
+  - date: '2026-12-24'
+    source: bellroy-lite-travel-pack-38l
+    basis: page
+    method: Maker page for this size in the US view (oz, inches, USD), and the catalogue record behind that page for style BLPB (g, cm). Unlabelled dimensions read as H × W × D.
+    fields:
+    - name
+    - fabric.shell
+    - volume_l
+    - weight_g
+    - dims_cm
+    - price
+    - warranty
+    - colourways
+    - shoulder_strap
+    - laptop
+  card:
+    opens:
+      value: clamshell_flat
+      words: "Clamshell, opens flat"
+      basis: page
+      source: bellroy-lite-travel-pack-38l
+      read: '2026-12-24'
+      quote: "The suitcase-style opening unzips the bag completely flat, giving you full access to pack and unpack easily."
+    laptop_access:
+      value: own_compartment
+      basis: page
+      source: bellroy-lite-travel-pack-38l
+      read: '2026-12-24'
+      quote: "Rear zip-up laptop pocket fits 16” laptops"
+    laptop_fits: null
+    zips: []
+    max_load: null
+    hip_belt: null
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets: null
+    hidden_pocket: null
+    luggage_pass_through:
+      value: true
+      basis: page
+      source: bellroy-lite-travel-pack-38l
+      read: '2026-12-24'
+      quote: "Luggage pass-through"
+features:
+- id: bellroy-lite-travel-pack-38l-feature
+  text: "An opaque compartment keeps underwear out of sight when you open the pack."
+  scope: design
+  status: approved
+  sources:
+  - bellroy-lite-travel-pack-38l
+  applies_to:
+  - bellroy-lite-travel-pack-38l-dura-lite-nylon
+claims: []

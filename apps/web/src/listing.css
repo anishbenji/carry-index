@@ -770,9 +770,10 @@ main > section {
     .table-scroll thead .sticky {
       z-index: 2;
     }
-    /* Fabric takes what Model, Volume and Weight leave of the screen, less a sliver of the next column. */
+    /* Fabric takes what Model, Volume and Weight leave of the screen, less a sliver of the next column, and never less than
+       its longest words need: large text leaves no room, and the table scrolls sideways. */
     .table-scroll th:nth-child(2) {
-      width: min(100vw - 19.2rem, 12rem);
+      width: clamp(5.75rem, 100vw - 19.2rem, 12rem);
     }
     .table-scroll th:nth-child(3) {
       width: 6.5em;
@@ -799,7 +800,7 @@ main > section {
       letter-spacing: 0;
     }
     .table-scroll th:nth-child(2) {
-      width: calc(100vw - 17.5rem);
+      width: max(5rem, 100vw - 17.5rem);
     }
     .table-scroll th:nth-child(3) {
       width: 6em;

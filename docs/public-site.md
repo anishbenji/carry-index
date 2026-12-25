@@ -901,16 +901,20 @@ At the top of the page nothing is laid out early. Nor is it after a drag of the 
 drawn: those keep no place, so the return is the browser's own. Until the controls load, a return after a unit switch or
 a resize can show another part of the list.
 
-The fabric notes, the hub and the glossary do the same with their sections (#85, 4 Dec 2026): each level-2 heading
-and the blocks up to the next one sit in a `<section class="part">` (`MarkdownView.tsx`) that takes
-`content-visibility: auto`, sized meanwhile by the median section's height across the fabric notes (940 px under
-700 px wide, 640 px from there up), and so does the source list at the end of a note. Before, the first paint of the
-ULTRA note waited on two layouts of all 1,084 of its boxes, once as parsed and again when Archivo arrived. A part
-gives up its last block's bottom margin, which no longer collapses through it, and takes a 6 px gutter its negative
-margins take back, so every box sits where it did (checked on every note at 320, 412, 768 and 1350 px in both themes);
-the gutter keeps focus rings inside the paint containment, and `overflow: hidden` gives axe the same clip. Paint
-containment can place a line of text one device pixel higher or lower than before where the section's top falls
-between pixels.
+The fabric notes, the hub, the glossary and the source lists are laid out whole from the start. From 4 to 25 Dec 2026
+their sections (`<section class="part">`, `MarkdownView.tsx`) and source lists took `content-visibility: auto` too
+(#85, #52), with one guessed height for all. Sections differ in height by thousands of pixels, so a contents or
+source-number link landed up to 2,939 px from its target. Turning the setting off only while the page has a `:target`,
+as the listing does, lands every link but loses the reader's place on Back (up to 1,609 px), as the skipped sections
+take their guessed heights again. Laying everything out costs first paint time, within budget. Medians with the range,
+390 px, headless Chromium 159 on a cloud machine, 25 Dec 2026:
+
+| `/fabrics/ultra` | Before | Now | Limit |
+|---|---:|---:|---:|
+| Layout before first paint, 4x CPU, ms | 29 (25–50) | 57 (49–69) | |
+| First paint, 4x CPU, ms | 75 (70–120) | 141 (126–164) | |
+| LCP minus TTFB, unthrottled, ms | 35 (31–42) | 47 (43–51) | 100 |
+| `bun run speed-check` load score, ms | 34 | 44 to 64 | 85 |
 
 Each page policy (the hashes of the boot snippets and stylesheets its pages are given, the hashed same-origin scripts by `'self'`,
 same-origin fonts for the one font file, and Trusted Types with no policy). The unused-hash rule covers the scripts
