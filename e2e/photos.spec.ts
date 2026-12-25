@@ -2,7 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import { bagLayout } from "../apps/web/src/drawing-scale.ts";
-import { BODY_BOXES, BODY_CENTRES, DRAWINGS } from "../apps/web/src/drawings.ts";
+import { BACK_INK, BODY_BOXES, BODY_CENTRES, DRAWINGS } from "../apps/web/src/drawings.ts";
 import { curlyQuotes } from "../apps/web/src/markdown.ts";
 import { approvedViews, exportedDrawingSets, exportedModels, recordedViews } from "./drawing-catalogue.ts";
 import { drawingPaint, paintedPixel } from "./drawing-paint.ts";
@@ -331,6 +331,16 @@ for (const { widths, third } of LABEL_WIDTHS.flatMap((widths) => THIRDS.map((thi
           );
           await images.evaluateAll((els) => Promise.all(els.map((el) => (el as HTMLImageElement).decode())));
           await checkLabelClearance(draw, slug, `${context} ${checked}`);
+          const cropped = await images.evaluateAll((els) =>
+            els.flatMap((img) =>
+              getComputedStyle(img).objectFit === "contain"
+                ? []
+                : /-sketch-(\w+)\.svg/.exec((img as HTMLImageElement).src)?.[1],
+            ),
+          );
+          expect(cropped, `${context}: only a back in BACK_INK is cut`).toEqual(
+            code in BACK_INK && !checked ? ["back"] : [],
+          );
           rulers.push(
             ...(await draw
               .locator(".dviews .dh:visible")
@@ -392,15 +402,12 @@ for (const { widths, third } of LABEL_WIDTHS.flatMap((widths) => THIRDS.map((thi
         expect(rulers.length, context).toBeGreaterThanOrEqual(2);
         expect(new Set(rulers).size, `${context}: every height line one length`).toBe(1);
         const result = await back.evaluate(
-          (pair, [base, tall]) => {
+          (pair, { base, tall }) => {
             const images = [...pair.querySelectorAll("img")].map((img) => img.getBoundingClientRect());
             const labels = [...pair.querySelectorAll(".dim, .vlab")].filter((el) => el.checkVisibility());
             const own = pair.matches(".vw") ? ":scope" : ".vw:first-child";
             const ruler = pair.querySelector(`${own} .dh`)?.getBoundingClientRect();
             const image = images[0];
-            const drawing = pair.querySelector("img");
-            // A cut back's box holds only its drawing's top part, at the scale of its width.
-            const cut = drawing && getComputedStyle(drawing).objectFit === "cover";
             const width = pair.querySelector(`${own} .dw`)?.getBoundingClientRect();
             if (!ruler || !image || !width) throw Error("Missing back dimensions");
             const iso = images[1] ?? image;
@@ -414,7 +421,7 @@ for (const { widths, third } of LABEL_WIDTHS.flatMap((widths) => THIRDS.map((thi
               target: Math.min(width.bottom - image.top, (room * iso.height) / iso.width),
               iso: iso.height,
               right: (pair.closest(".draw")?.getBoundingClientRect().right ?? 0) - iso.right,
-              end: ruler.bottom - (image.top + base * (cut ? image.width * tall : image.height)),
+              end: ruler.bottom - (image.top + base * (tall ? image.width * tall : image.height)),
               overlaps: labels
                 .filter((label) => {
                   const r = label.getBoundingClientRect();
@@ -425,7 +432,8 @@ for (const { widths, third } of LABEL_WIDTHS.flatMap((widths) => THIRDS.map((thi
                 .map((label) => label.textContent),
             };
           },
-          [body[1] / body[2][3], body[2][3] / body[2][2]] as const,
+          // A cut back's box holds only its drawing's top part, so its full height comes from its width.
+          { base: body[1] / body[2][3], tall: code in BACK_INK ? body[2][3] / body[2][2] : undefined },
         );
         expect(result.overlaps, context).toEqual([]);
         expect(Math.abs(result.end), context).toBeLessThanOrEqual(1);
