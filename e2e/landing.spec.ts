@@ -101,21 +101,21 @@ test.describe("home with scripts off", () => {
 });
 
 test("the home weights start still, come to rest in place and stay put for reduced motion", async ({ page }) => {
-  // How far every weight hangs below the top of its bag's link at a moment of the page's animations.
+  // How far every weight hangs below its bag at a moment of the page's animations. Read from the box it hangs in, since
+  // the captions above can change height between two readings.
   const tops = (ms: number) =>
     page.evaluate((at) => {
       for (const animation of document.getAnimations()) {
         animation.pause();
         animation.currentTime = at;
       }
-      return [...document.querySelectorAll(".line li > a")].map(
-        (link) =>
-          (link.querySelector(".tag")?.getBoundingClientRect().top ?? Number.NaN) - link.getBoundingClientRect().top,
+      return [...document.querySelectorAll(".line .dn")].map(
+        (box) =>
+          (box.querySelector(".tag")?.getBoundingClientRect().top ?? Number.NaN) - box.getBoundingClientRect().top,
       );
     }, ms);
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
-  await page.evaluate(() => document.fonts.ready);
   const rest = await tops(0);
   expect(rest).toHaveLength(9);
   expect(await tops(300)).toEqual(rest);
