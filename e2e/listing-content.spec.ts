@@ -10,12 +10,6 @@ import { exportedDrawingSets, exportedModels } from "./drawing-catalogue.ts";
 import { cardPages, oneColumn, watch } from "./ready.ts";
 
 const LISTING = "/backpacks/uhmwpe";
-// Loaded here, not with the file: Playwright loads every file just to list the tests.
-let SETS: ReturnType<typeof exportedDrawingSets>;
-test.beforeAll(() => {
-  test.setTimeout(120_000);
-  SETS = exportedDrawingSets();
-});
 
 const focused = (page: Page) =>
   page.evaluate(() => {
@@ -127,6 +121,9 @@ test("loading the listing island shifts no layout", { tag: "@light" }, async ({ 
 test("every approved listing view loads in order on scroll and bag drawings load when selected", {
   tag: "@light",
 }, async ({ page }) => {
+  // Room for a busy machine to load the drawings, which happened outside the time limit when the file did it.
+  test.setTimeout(60_000);
+  const sets = exportedDrawingSets();
   const fetched = new Set<string>();
   page.on("request", (request) => {
     const { pathname, search } = new URL(request.url());
@@ -139,7 +136,7 @@ test("every approved listing view loads in order on scroll and bag drawings load
     for (const card of await cards.all()) {
       const slug = await card.getAttribute("data-model");
       if (!slug) throw new Error("Card without model");
-      const expected = drawingViews(SETS[slug]).map(([, drawing]) => drawing.src);
+      const expected = drawingViews(sets[slug]).map(([, drawing]) => drawing.src);
       const images = card.locator(".draw img");
       expect(
         await images.evaluateAll((images) => images.map((image) => image.getAttribute("src"))),
@@ -156,11 +153,11 @@ test("every approved listing view loads in order on scroll and bag drawings load
   // A back waits behind the switch, here with a ¾; a wide bag's stands beside its side (D395).
   const [slug, code] =
     Object.entries(DRAWINGS).find(
-      ([slug, set]) => SCALED_VIEWS[set]?.includes("back") && SETS[slug]?.iso && !bagLayout(SETS[slug], true).wide,
+      ([slug, set]) => SCALED_VIEWS[set]?.includes("back") && sets[slug]?.iso && !bagLayout(sets[slug], true).wide,
     ) ?? [];
   if (!slug || !code) throw new Error("Expected a bag with a dimensioned back drawing");
   await page.goto(`/bags/${slug}`);
-  const sideSrc = SETS[slug]?.side?.src ?? "";
+  const sideSrc = sets[slug]?.side?.src ?? "";
   const side = page.locator(`img[src="${sideSrc}"]`);
   await side.scrollIntoViewIfNeeded();
   await expect.poll(() => fetched.has(sideSrc)).toBe(true);

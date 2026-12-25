@@ -14,7 +14,7 @@ let file = "";
 let oldAddress = "";
 
 // Own HTTP server needed because Playwright's page.route disables the browser HTTP cache.
-let server: Server;
+let server: Server | undefined;
 let origin = "";
 let redrawn = false;
 const drawingRequests: string[] = [];
@@ -26,7 +26,7 @@ test.beforeAll(async ({ baseURL }) => {
   if (!address) throw new Error(`${BAG} has no drawing`);
   file = address.split("?")[0] ?? "";
   oldAddress = drawingAddress(file.slice(1), OLD);
-  server = createServer(async (request, response) => {
+  const started = createServer(async (request, response) => {
     const reply = await fetch(`${baseURL}${request.url}`);
     let body = Buffer.from(await reply.arrayBuffer());
     if (request.url?.startsWith(file)) {
@@ -41,13 +41,14 @@ test.beforeAll(async ({ baseURL }) => {
     }
     response.writeHead(reply.status).end(body);
   });
-  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
-  origin = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+  server = started;
+  await new Promise<void>((resolve) => started.listen(0, "127.0.0.1", resolve));
+  origin = `http://127.0.0.1:${(started.address() as AddressInfo).port}`;
 });
 
 test.afterAll(() => {
-  server.closeAllConnections();
-  server.close();
+  server?.closeAllConnections();
+  server?.close();
 });
 
 test("a reader with the old drawing in cache sees the new one on the next visit after a redraw", async ({ page }) => {
