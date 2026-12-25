@@ -1346,6 +1346,27 @@ describe("chartGeometry, lines past the listed ones", () => {
     ]);
   });
 
+  it("gives wash bags the pouches' quarter-pound axis, and slings the half-pound one", () => {
+    const bag = CATALOGUE.models[1];
+    if (!bag) throw new Error("missing single-build fixture");
+    const pounds = (category: "dopp-kit" | "sling") => {
+      const models = [
+        [1.5, 160],
+        [3, 240],
+        [4, 380],
+      ].map(([capacityLitres = 0, weightGrams = 0], index) => ({
+        ...bag,
+        category,
+        slug: `fold-${index}`,
+        name: `Fold ${index}`,
+        builds: bag.builds.map((build) => ({ ...build, capacityLitres, weightGrams })),
+      }));
+      return chartLayout(models, "compact").geometry.yTicksLb.map((t) => t.label);
+    };
+    expect(pounds("dopp-kit")).toEqual(["0.25\u202flb", "0.50\u202flb", "0.75\u202flb", "1.00\u202flb"]);
+    expect(pounds("sling")).toEqual(["0.5\u202flb", "1.0\u202flb"]);
+  });
+
   it("draws a line lighter than a 13.8 g/L sling in both units", () => {
     const g = chartGeometry(
       [
