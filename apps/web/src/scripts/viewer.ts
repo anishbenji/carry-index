@@ -47,8 +47,11 @@ export function initViewer(doc: Document, loadStyle?: (signal: AbortSignal) => P
   const giveBack = () => {
     window.scrollTo(0, openedAt);
     const last = links[at] ?? opener;
-    // The view switch or "All photos" may hide the photo.
-    if (!visible(last)) doc.querySelector<HTMLElement>(`${last.closest(".draw") ? ".vsw" : ".morep"} input`)?.click();
+    // The view switch of the drawing's own panel or "All photos" may hide the photo.
+    if (!visible(last)) {
+      const own = last.closest(".draw")?.querySelector<HTMLElement>(".vsw input");
+      (own ?? doc.querySelector<HTMLElement>(".morep input"))?.click();
+    }
     const focus = [last, opener].find(visible) ?? doc.querySelector<HTMLInputElement>(".bsw input:checked");
     focus?.focus({ preventScroll: true });
     if (focus === last && last !== opener)
@@ -66,7 +69,8 @@ export function initViewer(doc: Document, loadStyle?: (signal: AbortSignal) => P
   const build = () => {
     dialog = add(doc.body, "dialog", "", "viewer");
     dialog.onkeydown = navigate;
-    dialog.setAttribute("aria-label", `Drawings and photos: ${doc.querySelector("h1")?.textContent ?? "Bag"}`);
+    const label = doc.querySelector(".media")?.ariaLabel ?? "Drawings";
+    dialog.setAttribute("aria-label", `${label}: ${doc.querySelector("h1")?.textContent ?? "Bag"}`);
     const bar = add(dialog, "div");
     const button = (text: string, name: string, run: () => void) => {
       const b = add(bar, "button", text);
@@ -82,7 +86,7 @@ export function initViewer(doc: Document, loadStyle?: (signal: AbortSignal) => P
     button("✕", "Close", () => dialog?.close());
     strip = add(dialog, "ul");
     strip.setAttribute("role", "list");
-    strip.setAttribute("aria-label", "Drawings and photos");
+    strip.setAttribute("aria-label", label);
     strip.tabIndex = 0;
     strip.autofocus = true;
     for (const link of links) {
@@ -153,11 +157,11 @@ export function initViewer(doc: Document, loadStyle?: (signal: AbortSignal) => P
         dialog = undefined;
       }
       selection = version;
+      // A photo or drawing with no versions marked is true of them all.
       links = allLinks.filter(
         (item) =>
-          item.closest(".draw,.unscaled-panel") ||
           version === "all" ||
-          item.closest<HTMLElement>("li")?.dataset.bp?.split(" ").includes(version),
+          (item.closest<HTMLElement>("[data-bp]")?.dataset.bp ?? version).split(" ").includes(version),
       );
       target = links.indexOf(link);
       if (loadStyle) {

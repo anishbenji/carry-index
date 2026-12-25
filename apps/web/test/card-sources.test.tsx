@@ -40,6 +40,26 @@ function withBagCard(run: (lists: HTMLElement[]) => void) {
 
 const links = (list: Element | undefined) => [...(list?.querySelectorAll("a") ?? [])];
 
+it("sets a point's claim tag in italics, as the fabric notes do, and leaves other brackets alone", () => {
+  const point = (text: string) => ({ ...claim([ONE]), text });
+  const model: PublicModel = {
+    ...MODEL,
+    claims: { for: [], against: [], notes: [point("A divider splits it. (reviewer)"), point("Two sizes (S and M).")] },
+    makerSays: [],
+  };
+  const root = document.createElement("div");
+  const dispose = render(() => <BagCard model={model} drawing={undefined} />, root);
+  try {
+    const [tagged, plain] = root.querySelectorAll(".claims li");
+    expect([...(tagged?.querySelectorAll("em") ?? [])].map((em) => em.textContent)).toEqual(["(reviewer)"]);
+    expect(tagged?.textContent).toMatch(/^A divider splits it\. \(reviewer\)/);
+    expect(plain?.querySelector("em")).toBeNull();
+    expect(plain?.textContent).toMatch(/^Two sizes \(S and M\)\./);
+  } finally {
+    dispose();
+  }
+});
+
 describe("a bag-page card's source list", () => {
   it("switches the whole maker section when only one version has statements", () => {
     const model = {
