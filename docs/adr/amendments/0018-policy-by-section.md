@@ -1,6 +1,6 @@
 # Amendment to ADR-0018: one policy for bag pages, one for the other pages, a fixed one for files
 
-- **Status:** Accepted (owner, D778)
+- **Status:** Accepted (owner, 2026-12-24)
 - **Amends:** the accepted [ADR-0018 amendment](0018-spike-results.md), point 2 ("One hash set for the whole site").
   Point 1 (stylesheets are inlined and named by hash) and "no `'unsafe-inline'`" are unchanged.
 - **Source:** branch `fix/csp-line-room`
