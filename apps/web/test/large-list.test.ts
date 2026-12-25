@@ -298,6 +298,23 @@ describe("when the other pages' cards cannot be had", () => {
   });
 });
 
+it("keeps a section's address after its link is followed, before and after the other pages' cards are in", async () => {
+  start();
+  const follow = (hash: string) => {
+    history.pushState(null, "", hash);
+    window.dispatchEvent(new PopStateEvent("popstate"));
+  };
+  follow("#about");
+  await vi.advanceTimersByTimeAsync(5_000);
+  await settle();
+  expect(location.pathname + location.hash).toBe("/backpacks#about");
+  follow("#packs");
+  await settle();
+  expect(location.pathname + location.hash).toBe("/backpacks#packs");
+  turnTo(2);
+  expect(location.pathname + location.hash).toBe("/backpacks/page/2");
+});
+
 it("restores a pending range on Back and keeps previews across numbered pages until a filter changes", async () => {
   const { render } = await loadRenderer(`${resolve(import.meta.dirname, "..")}/`);
   const models = largeList(32);
