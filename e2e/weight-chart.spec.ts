@@ -296,7 +296,7 @@ for (const [path, width] of LISTS.flatMap((path) => [390, 1280].map((width) => [
                 ...(unit === "g/L" ? ["Rework Gear Toshi Sling 6L V2"] : []),
                 "tomtoc Explorer-T21 Sling Bag S",
               ]
-            : ["ALPAKA Flight Sling (1L)"];
+            : [];
         expect(unnamed.sort()).toEqual(path === "/slings" ? accepted : []);
       }
     }

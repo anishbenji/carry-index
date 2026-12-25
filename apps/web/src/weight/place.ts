@@ -381,8 +381,8 @@ export async function placeLabels(
 
   // Placed structures (indexed by Y strip for fast collision queries)
   let placed: PlacedLabel[] = [];
-  let labelStrips = strips<Box>();
-  let leaderStrips = strips<Line>();
+  let labelStrips: Box[][];
+  let leaderStrips: Line[][];
   /** The height a pointer crosses, with room for its stroke. */
   const span = ({ y1, y2 }: Line) => [Math.min(y1, y2) - 4, Math.max(y1, y2) + 4] as const;
 
@@ -509,14 +509,16 @@ export async function placeLabels(
   }
 
   let first = placed;
-  const unnamed = new Set<(typeof spots)[number]>();
   // An early name can take the only place a later bag has. Where one or two bags miss out, try once more with them
   // first, and keep that only if no other bag loses its name. With more left out, a second try never helped.
   for (const again of [false, true]) {
+    first = placed;
+    placed = [];
+    labelStrips = strips();
+    leaderStrips = strips();
     // On wide plots prioritise the busiest columns. On phones the outer names fit more often.
     spots.sort(
       (a, b) =>
-        +unnamed.has(b) - +unnamed.has(a) ||
         (again || plot.width > 500 ? b.crowd - a.crowd : a.crowd - b.crowd) ||
         a.anchors.length - b.anchors.length ||
         (a.sb.bag.slug < b.sb.bag.slug ? -1 : 1),
@@ -528,14 +530,11 @@ export async function placeLabels(
       }
       const res = findSlotForBag(spot);
       if (res) addPlaced({ bagIdx: spot.sb.bag.idx, ...res }, res.box);
-      else if (!again) unnamed.add(spot);
-      else if (!unnamed.has(spot)) return first;
+      else if (again && spot.crowd < 1e4) return first;
+      else spot.crowd += 1e4;
     }
-    if (again || !unnamed.size || unnamed.size > 2) break;
-    first = placed;
-    placed = [];
-    labelStrips = strips();
-    leaderStrips = strips();
+    const unnamed = spots.length - placed.length;
+    if (!unnamed || unnamed > 2) break;
   }
 
   return placed.length > first.length ? placed : first;
