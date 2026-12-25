@@ -536,12 +536,14 @@ const SET_FILES = new Set([
 ]);
 
 it("exports drawings that are true of some versions only", () => {
-  const drawings = (rows: string, files = SET_FILES) =>
-    exported(input({ drawings: files }, [MODEL.replace("  photos:", `${rows}  photos:`)])).models[0]?.drawings;
+  // The example's refused back view, approved: with a second set, every drawing of the bag must be.
+  const approved = MODEL.replace("    permission: none", "    permission: own");
+  const drawings = (rows: string, model = approved) =>
+    exported(input({ drawings: SET_FILES }, [model.replace("  photos:", `${rows}  photos:`)])).models[0]?.drawings;
   const heavy = "version: example-pack-30l-heavy";
   const shown = drawings(drawingSet("heavy", heavy));
   expect(shown?.map(({ version }) => version)).toEqual([
-    ...[undefined, undefined, undefined],
+    ...Array.from({ length: 4 }, () => undefined),
     ...Array.from({ length: 3 }, () => "example-pack-30l-heavy"),
   ]);
   for (const [rows, reason] of [
@@ -553,6 +555,7 @@ it("exports drawings that are true of some versions only", () => {
     [drawingSet("heavy", heavy).replace("permission: own", "permission: none"), /owned and on file/],
   ] as const)
     expect(() => drawings(rows)).toThrow(reason);
+  expect(() => drawings(drawingSet("heavy", heavy), MODEL)).toThrow(/sketch-back\.svg must be owned and on file/);
 });
 
 it("exports the size a bag expands to only whole: its size, its check and its drawings, on a bag of one version", () => {

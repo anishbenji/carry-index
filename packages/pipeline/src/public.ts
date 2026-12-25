@@ -1312,7 +1312,7 @@ const EXPANDED_VIEWS = ["front", "side", "back", "three-quarter", "open"] as con
 
 /**
  * A bag's drawings: its own set, then any set true of one version only (`version`) and the bag at the size it expands to
- * (`expanded`). A second set is shown beside the first, so it must be whole, owned and on file. The bag's two sizes come
+ * (`expanded`). Sets are shown beside each other, so with a second one every drawing of the bag must be owned and on file. The bag's two sizes come
  * together or not at all: an outside size needs its drawings, the drawings need the size, and both sizes need the same
  * views, every one of `EXPANDED_VIEWS` among them.
  */
@@ -1326,6 +1326,8 @@ function drawingsOf(
   const setOf = (d: DrawingRow) => (d.expanded ? "expanded" : d.version);
   const others = declared.filter((d) => !own.includes(d));
   const sets = new Set(others.map(setOf));
+  const lost = sets.size && declared.find((d) => d.permission !== "own" || !drawingFiles.has(d.file));
+  if (lost) throw new InputError(`${slug}: ${lost.file} must be owned and on file`);
   const shown = setDrawings(slug, own, drawingFiles);
   for (const name of sets) {
     const rows = others.filter((d) => setOf(d) === name);
@@ -1334,8 +1336,6 @@ function drawingsOf(
       throw new InputError(`${slug}: a drawing is of one version or of the expanded bag, not both`);
     if (version && !builds.some((b) => b.slug === version))
       throw new InputError(`${slug}: a drawing names unknown build ${version}`);
-    const lost = rows.find((d) => d.permission !== "own" || !drawingFiles.has(d.file));
-    if (lost) throw new InputError(`${slug}: ${lost.file} must be owned and on file`);
     const set = setDrawings(slug, rows, drawingFiles);
     shown.push(...set.map((d) => ({ ...d, ...(version && { version }), ...(expanded && { expanded }) })));
   }
