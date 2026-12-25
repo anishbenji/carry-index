@@ -143,14 +143,7 @@ variants:
       source: daybreaker-2-veganderlust
       read: '2026-12-25'
       quote: just a thin separator inside the main compartment
-    laptop_fits:
-      value:
-        inches: 16
-        device: MacBook Pro
-      basis: page
-      source: pack-hacker-able-carry-daybreaker-2
-      read: '2026-12-25'
-      quote: The laptop pocket at the back can fit up to a 16-inch MacBook Pro.
+    laptop_fits: null
     zips: []
     max_load: null
     hip_belt: null
@@ -248,20 +241,8 @@ variants:
     - colourways
   card:
     opens: null
-    laptop_access:
-      value: inside_main
-      basis: page
-      source: daybreaker-2-veganderlust
-      read: '2026-12-25'
-      quote: just a thin separator inside the main compartment
-    laptop_fits:
-      value:
-        inches: 16
-        device: MacBook Pro
-      basis: page
-      source: pack-hacker-able-carry-daybreaker-2
-      read: '2026-12-25'
-      quote: The laptop pocket at the back can fit up to a 16-inch MacBook Pro.
+    laptop_access: null
+    laptop_fits: null
     zips: []
     max_load: null
     hip_belt: null

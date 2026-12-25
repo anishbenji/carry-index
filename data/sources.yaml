@@ -2212,7 +2212,7 @@ carryology-essentials-sling:
   kind: maker-page
   publisher: Bellroy
   archived: null
-  last_ok: '2026-12-25'
+  last_ok: '2026-12-22'
 carryology-essentials-article:
   url: https://www.carryology.com/projects/carry-collaborations/bellroy-x-carryology-essentials-sling/
   kind: maker-other
@@ -4725,12 +4725,6 @@ cotopaxi-uk-allpa-30l-gear-hauler-tote-del-dia:
   publisher: Cotopaxi
   archived: null
   last_ok: '2026-12-24'
-pack-hacker-able-carry-daybreaker-2:
-  url: https://packhacker.com/travel-gear/able-carry/daybreaker-2
-  kind: review
-  publisher: Pack Hacker
-  archived: null
-  last_ok: '2026-12-25'
 nomads-nation-goruck-gr2-26l:
   url: https://nomadsnation.com/goruck-gr2-26l-review/
   kind: review
