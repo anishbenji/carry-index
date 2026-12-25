@@ -98,7 +98,7 @@ function unitsPart(hasPath: boolean): string {
 const TAIL = "}catch{}}";
 
 /** Marks an address that asks `/bags` for a filter or a sort. A marked address with no valid value only waits. */
-const SHARED = "/(fabric|style|carry|volume|sort)=/.test(D.URL)&&(S.q=1);";
+const SHARED = "/[?&](fabric|style|carry|volume|sort)=/.test(D.URL)&&(S.q=1);";
 
 function composeBoot(mode: "measurements" | "footer", controlsPath?: string): string {
   const swapsText = mode === "measurements";

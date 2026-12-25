@@ -13,13 +13,13 @@ within its speed limits (ADR-0017).
 
 ## Decision
 
-1. **The unfiltered list is never painted.** When the address names `fabric`, `style`, `carry`, `volume` or `sort`, the
+1. **The unfiltered list is not painted first, with the one exception in point 3.** When the address names `fabric`, `style`, `carry`, `volume` or `sort`, the
    boot snippet sets `data-q` before the first paint. The stylesheet then keeps everything below the title out of sight, in
    its place. The controls script presses the directory's own "Apply shared filters and sort" button as soon as it works,
    closes the panel that opens with it and removes the mark, all before the next paint (`filtered-open.ts`).
 2. **On those addresses the controls and the filters' script are requested together** after the first frame painted once the
    page is parsed, without waiting for the load event. Both still start after the first paint.
-3. **If that has not happened within five seconds, the whole list shows.** Scripts that come later than that leave the
+3. **The exception: if that has not happened within five seconds, the whole list shows**, unfiltered. Scripts that come later than that leave the
    button to the reader, so nothing moves under them.
 4. **An address without filters is unchanged**, and so is the page without JavaScript: every bag.
 5. **The filters' script is unchanged.** It is shared with the shorter lists and had no bytes left under its 7,000 limit.
