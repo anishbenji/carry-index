@@ -1,0 +1,134 @@
+model:
+  id: bellroy-venture-hip-pack-1-5l
+  brand: bellroy
+  label: Venture Hip Pack 1.5L
+  family: Venture Hip Pack
+  category: hip-pack
+  sub_styles: [waist-pack]
+  carry_modes: [waist]
+  use: [edc, travel]
+  build_class: structured
+  drawings:
+  - file: drawings/bellroy-venture-hip-pack-1-5l/sketch/bellroy-venture-hip-pack-1-5l-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: bellroy-venture-hip-pack-1-5l-baida-nylon
+    credit: Carry Journal
+    permission: own
+  - file: drawings/bellroy-venture-hip-pack-1-5l/sketch/bellroy-venture-hip-pack-1-5l-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: bellroy-venture-hip-pack-1-5l-baida-nylon
+    credit: Carry Journal
+    permission: own
+  - file: drawings/bellroy-venture-hip-pack-1-5l/sketch/bellroy-venture-hip-pack-1-5l-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: bellroy-venture-hip-pack-1-5l-baida-nylon
+    credit: Carry Journal
+    permission: own
+  - file: drawings/bellroy-venture-hip-pack-1-5l/sketch/bellroy-venture-hip-pack-1-5l-sketch-open.svg
+    kind: drawing
+    view: open
+    label: Main compartment
+    shows_variant: bellroy-venture-hip-pack-1-5l-baida-nylon
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews:
+  - source: pack-hacker-bellroy-venture-hip-pack
+    covers: "The organisation is easy to use and the fabric is durable. You can feel the contents through the back panel, and there is little room for larger items."
+    used_for: []
+  pitch:
+    text: "A slim hip pack for pocket essentials, with water-resistant coated zips."
+    basis: ours
+    decided: '2026-12-23'
+    source: bellroy-venture-hip-pack-1-5l
+variants:
+- id: bellroy-venture-hip-pack-1-5l-baida-nylon
+  name: Venture Hip Pack 1.5L
+  page: bellroy-venture-hip-pack-1-5l
+  link:
+    url: https://bellroy.com/products/venture-hip-pack
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell:
+    - baida-nylon
+    shell_as_written: Baida Nylon
+  volume_l: 1.5
+  weight_g: 173
+  dims_cm:
+    h: 15
+    w: 22
+    d: 4
+  as_written:
+    weight: 6.1oz
+    volume: 1.5L
+    dims: "External Dimensions 5.9 × 8.7 × 1.6in"
+  units:
+    weight:
+      metric: { g: 173, from: maker }
+      imperial: { lb: 0.38, shown: 6.1 oz, from: maker }
+    dims:
+      metric: { cm: [15, 22, 4], from: maker }
+      imperial: { in: [5.9, 8.7, 1.6], from: maker }
+  price:
+    amount: 79
+    currency: USD
+    seller: bellroy
+  warranty: Bellroy covers faults in materials and workmanship for 6 years.
+  colourways:
+  - name: Black
+    shell: baida-nylon
+  - name: Chestnut
+    shell: baida-nylon
+  - name: Canyon
+    shell: baida-nylon
+  - name: Deep Ocean
+    shell: baida-nylon
+  - name: Fog
+    shell: baida-nylon
+  - name: Woodlands
+    shell: baida-nylon
+  checks:
+  - date: '2026-12-24'
+    source: bellroy-venture-hip-pack-1-5l
+    basis: page
+    method: Maker page for this size in the US view (oz, inches, USD), and the catalogue record behind that page for style BHPA (g, cm). Unlabelled dimensions read as H × W × D.
+    fields:
+    - name
+    - fabric.shell
+    - volume_l
+    - weight_g
+    - dims_cm
+    - price
+    - warranty
+    - colourways
+  card:
+    opens: null
+    laptop_access: null
+    laptop_fits: null
+    zips:
+    - words: Water-resistant zips
+      basis: page
+      source: bellroy-venture-hip-pack-1-5l
+      read: '2026-12-24'
+      quote: "Water-resistant coated zippers"
+    max_load: null
+    hip_belt: null
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets: null
+    hidden_pocket: null
+    luggage_pass_through: null
+features:
+- id: bellroy-venture-hip-pack-1-5l-feature
+  text: "You can fasten the magnetic waist buckle with one hand."
+  scope: design
+  status: approved
+  sources:
+  - bellroy-venture-hip-pack-1-5l
+  applies_to:
+  - bellroy-venture-hip-pack-1-5l-baida-nylon
+claims: []
