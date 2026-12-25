@@ -261,7 +261,10 @@ for (const [path, width] of LISTS.flatMap((path) => [390, 1280].map((width) => [
       await expect(svg.locator("text").filter({ hasText: unit })).toHaveText(rates.map((v) => `${v} ${unit}`));
       const rays = svg.locator(".ray");
       await expect(rays).toHaveCount(rates.length);
-      const colours = await rays.evaluateAll((lines) => lines.map((line) => getComputedStyle(line).stroke));
+      // Read in one step: the chart can draw again as it loads, and a line it has replaced has no colour.
+      const colours = await svg.evaluate((chart) =>
+        [...chart.querySelectorAll(".ray")].map((line) => getComputedStyle(line).stroke),
+      );
       expect(new Set(colours).size).toBe(rates.length);
       await expect(svg.locator("[data-point]")).toHaveCount(total);
       if (path === "/backpacks")
