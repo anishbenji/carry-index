@@ -1526,8 +1526,9 @@ describe("packed figures", () => {
     dims_in: {h: 6.5, w: 8.9, d: 2.6}
     weight_with_cord_g: 470
   shoulder_strap: {cm: [74, 140], in: [29.1, 55.1]}
+  waist_fit: {cm: [68, 105], in: [27, 41.5]}
 `;
-  const fields = ["packed.dims_cm", "packed.weight_with_cord_g", "shoulder_strap"];
+  const fields = ["packed.dims_cm", "packed.weight_with_cord_g", "shoulder_strap", "waist_fit"];
   const record = (values: string, checked = fields) =>
     withChecks(`  - date: '2026-12-15'
     source: example-campaign
@@ -1547,6 +1548,7 @@ describe("packed figures", () => {
       },
       packedWeight: { grams: 470, pounds: 1.04, converted: true, source },
       shoulderStrap: { minMm: 740, maxMm: 1400, minInches: 29.1, maxInches: 55.1, source },
+      waistFit: { minMm: 680, maxMm: 1050, minInches: 27, maxInches: 41.5, source },
     });
   });
 
@@ -1570,6 +1572,7 @@ describe("packed figures", () => {
     ["packed.dims_cm", "packedSize"],
     ["packed.weight_with_cord_g", "packedWeight"],
     ["shoulder_strap", "shoulderStrap"],
+    ["waist_fit", "waistFit"],
   ])("withholds and reports only %s when its only check is private", (field, key) => {
     const text = record(
       figures,
@@ -1598,8 +1601,11 @@ describe("packed figures", () => {
     [", in: [29.1, 55.1]", ""],
     ["55.1", "52.1"],
     ["cm: [74, 140], in: [29.1, 55.1]", "cm: [140, 74], in: [55.1, 29.1]"],
+    [", in: [27, 41.5]", ""],
+    ["41.5", "45.5"],
+    ["cm: [68, 105], in: [27, 41.5]", "cm: [105, 68], in: [41.5, 27]"],
   ])("rejects bad packed figures even without a public check (%s)", (from, to) => {
-    expect(() => lightOf(record(figures.replace(from, to), ["weight_g"]))).toThrow(/packed|shoulder_strap/);
+    expect(() => lightOf(record(figures.replace(from, to), ["weight_g"]))).toThrow(/packed|shoulder_strap|waist_fit/);
   });
 });
 
@@ -2580,6 +2586,14 @@ const approved: Record<string, { versions: string[]; comparison?: string }> = {
   },
   "tortuga/tortuga-superlite-backpack": { versions: ["superlite-backpack"] },
   "tortuga/tortuga-superlite-daily": { versions: ["superlite-daily"] },
+  "orbitkey/orbitkey-daily-tote-16l": { versions: ["orbitkey-daily-tote-16l"] },
+  "orbitkey/orbitkey-daily-tote-21l": { versions: ["orbitkey-daily-tote-21l"] },
+  "thule/thule-aion-sling-2l": { versions: ["thule-aion-sling-2l-waxed-p600-canvas"] },
+  "thule/thule-aion-duffel-35l": { versions: ["thule-aion-duffel-35l-waxed-p600-canvas"] },
+  "thule/thule-aion-travel-backpack-28l": { versions: ["thule-aion-travel-backpack-28l-waxed-p600-canvas"] },
+  "thule/thule-aion-travel-backpack-40l": { versions: ["thule-aion-travel-backpack-40l-waxed-p600-canvas"] },
+  "tortuga/tortuga-travel-backpack-34l": { versions: ["tortuga-travel-backpack-34l"] },
+  "tortuga/tortuga-travel-backpack-40l": { versions: ["tortuga-travel-backpack-40l"] },
   "ula-equipment/ula-cicada-22l": {
     versions: ["ultra-cicada", "ultra-cicada-ewp", "ultra-muse-cicada-ewp", "x50-cicada"],
   },

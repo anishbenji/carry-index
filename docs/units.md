@@ -113,10 +113,10 @@ as_written:
 The larger figure must be more than `volume_l`, and its check names `expands_to_l`. It reads "expands to 65 L" beside
 the volume in both unit systems. Weight per litre, ranks, sorting, filters and charts use `volume_l` only.
 
-### Packed size, weight and strap length
+### Packed size, weight, strap length and waist
 
-A build can give any of these three figures. The bag page shows each one with its own source. This example
-includes all three.
+A build can give any of these four figures. The bag page shows each one with its own source. This example
+includes all four.
 
 ```yaml
 packed:
@@ -126,17 +126,23 @@ packed:
 shoulder_strap:
   cm: [74, 140]
   in: [29.1, 55.1]
+waist_fit:
+  cm: [68, 105]
+  in: [27, 41.5]
 ```
 
-Packed dimensions and strap lengths need both sets of positive figures as printed. Centimetres must give whole
-millimetres. Each inch figure must agree with the centimetres within the 4% limit for printed pairs. Both strap ranges run from the shorter length to the longer one.
+`waist_fit` is the range of waists the maker says a hip pack fits, shown as "Waist". It is not the strap's length,
+which leaves out the bag itself; a waist strap's length is not recorded.
+
+Packed dimensions, strap lengths and waists need both sets of positive figures as printed. Centimetres must give whole
+millimetres. Each inch figure must agree with the centimetres within the 4% limit for printed pairs. Each range runs from the shorter length to the longer one.
 
 The packed weight includes the cord. Record whole grams only, from 3 g (the smallest weight that rounds to a
 positive number of pounds) to 100,000 g. The export converts grams to pounds to two decimal places. The switch
 changes “470 g with the cord” to “1.04 lb with the cord”, marked “converted from the maker’s grams”.
 
-The public checks name `packed.dims_cm` (both sizes), `packed.weight_with_cord_g` and `shoulder_strap` (both
-ranges) independently. These figures appear only on the bag page. Weight per litre, airline fit, sorting, filters,
+The public checks name `packed.dims_cm` (both sizes), `packed.weight_with_cord_g`, `shoulder_strap` and `waist_fit`
+(both ranges of each) independently. These figures appear only on the bag page. Weight per litre, airline fit, sorting, filters,
 charts and drawing scale still use the ordinary figures.
 
 ## Airlines
@@ -175,7 +181,7 @@ and CSS shows one.
 | Dimensions (H × W × D) | centimetres: as the maker prints them (`48.2 cm`, `46 cm`), to the whole centimetre when converted from the maker's inches (`47 cm`) | the maker's own inches as printed (`19.25 in`, `18 in`); ours, from millimetres, to 1 decimal (`20.5 in`) | Yes |
 | Laptop size | inches as the maker gives it: `16″`, `15.5″` | the same | **No** (rule 5) |
 | Price | on a bag's card and page, the maker's currency, with a rough USD figure for other currencies, e.g. `₹5,999 (about $60)`; everywhere else (a list's price range, the comparison table), that dollar figure alone: `$60` | the same | **No** (rule 5) |
-| Chart | volume across in litres, weight up in grams every 100 g on the slings and pouches charts and every 200 g elsewhere by default (zoomed interactive charts pick another step), lines at whole grams per litre (110 to 15 on backpacks and fabric pages, `COMPACT_LINES` from 1,000 to 10 on slings and pouches) | volume across in litres, weight up in pounds every quarter pound on the slings and pouches charts and every half pound elsewhere by default (zoomed interactive charts pick another step), lines at whole litres per pound (4 to 28 on backpacks and fabric pages, `COMPACT_LINES` from 1 to 45 on slings and pouches, F-3) | Weight axis and line labels |
+| Chart | volume across in litres, weight up in grams every 100 g on the slings, totes, duffels and pouches charts and every 200 g elsewhere by default (zoomed interactive charts pick another step), lines at whole grams per litre (110 to 15 on backpacks and fabric pages, `COMPACT_LINES` from 1,000 to 10 on slings, totes, duffels and pouches) | volume across in litres, weight up in pounds every quarter pound on the slings, totes, duffels and pouches charts and every half pound elsewhere by default (zoomed interactive charts pick another step), lines at whole litres per pound (4 to 28 on backpacks and fabric pages, `COMPACT_LINES` from 1 to 45 on slings, totes, duffels and pouches, F-3) | Weight axis and line labels |
 | Title block | `litres · grams` | `litres · pounds` | Weight only |
 
 - **Marked converted (rule 2).** A card says "converted from the maker's pounds" or "converted from the maker's inches"
@@ -242,6 +248,6 @@ Conversion factors are exact: 1 lb = 453.59237 g, 1 oz = 1/16 lb, 1 in = 25.4 mm
   `e2e/scripts.spec.ts` (the switch, and rule 7 in a United States time zone), `e2e/chart.spec.ts` (the build-time
   `/pouches` chart's metric and imperial line labels, at 4.5:1 contrast in the light and dark themes, and a units
   switch turning each line to its round rate in the other unit) and `e2e/weight-chart.spec.ts` (the interactive charts
-  on `/backpacks`, `/backpacks/uhmwpe` and `/slings`, including their round metric and imperial guide captions). The
+  on `/backpacks`, `/backpacks/uhmwpe`, `/slings`, `/totes` and `/duffels`, including their round metric and imperial guide captions). The
   suite runs in the Europe/London
   time zone (`playwright.config.ts`), so its default is metric wherever it runs.
