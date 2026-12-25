@@ -72,3 +72,4 @@ An independent fact-check on 23 Oct 2026 compared every number and claim on this
 44. [ALPAKA — Flight Pouch Pro, Ultradyne](https://alpakagear.com/products/flight-pouch-pro-ultradyne)
 45. [ALPAKA — Flight Sling 1L, Ultradyne](https://alpakagear.com/products/flight-sling-1l-ultradyne)
 46. [ALPAKA — Flight Sling 2L, Ultradyne](https://alpakagear.com/products/flight-sling-2l-ultradyne)
+47. [ALPAKA — Elements Tech Case Max](https://alpakagear.com/products/elements-tech-case-max)
