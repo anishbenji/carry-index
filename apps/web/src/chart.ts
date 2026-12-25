@@ -258,7 +258,7 @@ export interface ChartGeometry {
   y: (grams: number) => number;
   xTicks: Tick[];
   yTicks: Tick[];
-  /** Pound ticks for the imperial view, every quarter pound for pouches and half pound otherwise. */
+  /** Pound ticks for the imperial view, every quarter pound for pouches and wash bags, half pound otherwise. */
   yTicksLb: Tick[];
   /** Where 0 L and 0 g would sit on screen: below and left of the plot unless the axes start at zero. */
   origin: { x: number; y: number };
@@ -1104,7 +1104,8 @@ function atHeight(
   const points = chartPoints(models);
   const { top, bottom } = CHART_SIZE;
   const initialHeight = Math.max(CHART_SIZE.height, top + bottom + spacing * models.length);
-  const pouches = preset === "compact" && models.every((m) => m.category === "pouch");
+  const pouches =
+    preset === "compact" && models.every(({ category }) => category === "pouch" || category === "dopp-kit");
   const g = chartGeometry(points, initialHeight, pouches ? "pouches" : preset);
   // Each model's lightest build gets the full dot; its other builds a smaller, lighter one, one per point (v29).
   // Dots and range bars carry the model's build class (`c-<class>`), which the stylesheet colours.

@@ -137,7 +137,12 @@ variants:
     - colourways
   card:
     opens: null
-    laptop_access: null
+    laptop_access:
+      value: inside_main
+      basis: page
+      source: daybreaker-2-veganderlust
+      read: '2026-12-25'
+      quote: just a thin separator inside the main compartment
     laptop_fits: null
     zips: []
     max_load: null
