@@ -114,6 +114,15 @@ export const DRAWINGS: Readonly<Record<string, string>> = {
   "peak-design-travel-duffel-50l": "peak-design-travel-duffel-50l",
   "peak-design-travel-duffel-65l": "peak-design-travel-duffel-65l",
   "peak-design-travel-duffel-80l": "peak-design-travel-duffel-80l",
+  "bellroy-venture-sling-10l": "bellroy-venture-sling-10l",
+  "bellroy-venture-sling-9l": "bellroy-venture-sling-9l",
+  "bellroy-venture-sling-6l": "bellroy-venture-sling-6l",
+  "bellroy-venture-hip-pack-1-5l": "bellroy-venture-hip-pack-1-5l",
+  "bellroy-venture-ready-sling-4l": "bellroy-venture-ready-sling-4l",
+  "bellroy-venture-ready-sling-2-5l": "bellroy-venture-ready-sling-2-5l",
+  "bellroy-venture-travel-crossbody-3l": "bellroy-venture-travel-crossbody-3l",
+  "bellroy-venture-messenger-16l": "bellroy-venture-messenger-16l",
+  "bellroy-venture-messenger-22l": "bellroy-venture-messenger-22l",
   "peak-design-travel-duffelpack-65l": "peak-design-travel-duffelpack-65l",
   "peak-design-travel-weekender-25l": "peak-design-travel-weekender-25l",
   "bellroy-venture-ready-duffel-40l": "bellroy-venture-ready-duffel-40l",
@@ -146,6 +155,11 @@ export interface Drawing {
    * base lands on the side view's (negative: up). Absent for a view left where it stands.
    */
   drop?: number;
+  /**
+   * How far right of the view's middle its width line ends (`lineReach`), as a multiple of the published height. Absent
+   * for a line that ends inside the view.
+   */
+  reach?: number;
   /** A ¾ view's own presence, from `ISO_PRESENCE`, in place of `WIDE_ISO_PRESENCE`. */
   presence?: number;
   /** A listing ¾'s height as a multiple of the views' (`LISTING_FIT`, through `listingSet`), in place of their mean. */
@@ -717,6 +731,43 @@ export const BODY_BOXES: Readonly<Record<string, BodyBoxes>> = {
     front: [875, 2395, [0, 0, 3324, 2500]],
     side: [872, 2385, [0, 0, 1756, 2500]],
   },
+  "bellroy-venture-sling-10l": {
+    front: [35, 2408, [0, 0, 6596, 2445]],
+    back: [36, 2562, [0, 0, 5746, 2599]],
+  },
+  "bellroy-venture-sling-9l": {
+    front: [34, 2558, [0, 0, 6239, 2593]],
+    back: [36, 2564, [0, 0, 5946, 2600]],
+  },
+  "bellroy-venture-sling-6l": {
+    front: [35, 2558, [0, 0, 6339, 2594]],
+    back: [37, 2566, [0, 0, 5379, 2604]],
+  },
+  "bellroy-venture-hip-pack-1-5l": {
+    front: [35, 2542, [0, 0, 6596, 2577]],
+    back: [35, 2540, [0, 0, 5653, 2596]],
+  },
+  "bellroy-venture-ready-sling-4l": {
+    front: [166, 2224, [0, -131, 6596, 2242]],
+    side: [166, 2220, [0, 0, 1650, 2238]],
+  },
+  "bellroy-venture-ready-sling-2-5l": {
+    front: [35, 2066, [0, 0, 6596, 2101]],
+    back: [126, 2564, [0, 0, 4933, 2600]],
+  },
+  "bellroy-venture-travel-crossbody-3l": {
+    front: [260, 1920, [0, 0, 3371, 2576]],
+    // Blank below, as deep as the strap that hangs under the front, so the back's straps stay clear of the front's label.
+    back: [501, 2546, [0, 0, 3382, 3354]],
+  },
+  "bellroy-venture-messenger-16l": {
+    front: [968, 2542, [0, 0, 2776, 2571]],
+    back: [1005, 2540, [0, 0, 2658, 2570]],
+  },
+  "bellroy-venture-messenger-22l": {
+    front: [954, 2542, [0, 0, 2797, 2571]],
+    back: [918, 2541, [0, 0, 2815, 2571]],
+  },
   "peak-design-travel-duffelpack-65l": {
     front: [179, 2368, [0, 0, 1600, 2500]],
     back: [175, 2311, [0, -33, 2079, 2439]],
@@ -865,6 +916,15 @@ export const BODY_CENTRES: Readonly<
   "peak-design-travel-duffel-50l": { front: [1817.5, 3594], side: [905.5, 1831] },
   "peak-design-travel-duffel-65l": { front: [1786.5, 3482], side: [1008.5, 1996], back: [1637.5, 3291] },
   "peak-design-travel-duffel-80l": { front: [1659, 3324], side: [876.5, 1756] },
+  "bellroy-venture-sling-10l": { front: [3278.5, 6596], side: null, back: [2915, 5746] },
+  "bellroy-venture-sling-9l": { front: [3116.5, 6239], side: null, back: [2604, 5946] },
+  "bellroy-venture-sling-6l": { front: [3149.5, 6339], side: null, back: [2702, 5379] },
+  "bellroy-venture-hip-pack-1-5l": { front: [3329.5, 6596], side: null, back: [2858.5, 5653] },
+  "bellroy-venture-ready-sling-4l": { front: [3236, 6596], side: [797.8, 1650] },
+  "bellroy-venture-ready-sling-2-5l": { front: [3355.5, 6596], side: null, back: [2365, 4933] },
+  "bellroy-venture-travel-crossbody-3l": { front: [1678, 3371], side: null, back: [1605, 3382] },
+  "bellroy-venture-messenger-16l": { front: [1391, 2776], side: null, back: [1328, 2658] },
+  "bellroy-venture-messenger-22l": { front: [1399.5, 2797], side: null, back: [1407, 2815] },
   "peak-design-travel-duffelpack-65l": { front: [800, 1600], side: [578.9, 1158], back: [1034, 2079] },
   "peak-design-travel-weekender-25l": { front: [1323, 2822], side: [1409, 2171], back: [1518, 2851] },
   "bellroy-venture-ready-duffel-40l": { front: [1065, 2127], side: null, back: [1070, 2140] },
@@ -903,8 +963,8 @@ export const ISO_PRESENCE: Readonly<Record<string, number>> = {};
 
 /**
  * The views drawn taller or shorter by their body factor (`bodyScale`): every boxed view whose body differs from its
- * side view's by 1 % or more, so that the height line beside it covers its body (D325). The others keep the side's,
- * but for the Civic Travel Bag's back, which stays listed at 0.3 %.
+ * reference view's (side, or front when there is no side) by 1 % or more, so that the height line beside it covers its
+ * body (D325). The others keep the reference's, but for the Civic Travel Bag's back, which stays listed at 0.3 %.
  * The City Pack Pro 2's front and back left the list with their redraw of Dec 2026 (0.8 % and 0.4 %).
  * A view listed here must have a box in `BODY_BOXES`, or the build stops.
  */
@@ -983,6 +1043,10 @@ export const SCALED_VIEWS: Readonly<Record<string, readonly View[]>> = {
   "goruck-gr2-34l": ["back"], // +3.0 %.
   // Approved with its listing size (owner, 24 Dec 2026).
   "cotopaxi-allpa-42l-travel-pack": ["back"], // +2.5 % against the front, as it has no side view.
+  "bellroy-venture-ready-sling-2-5l": ["back"], // +3.1 % against the front, as it has no side view.
+  "bellroy-venture-travel-crossbody-3l": ["back"], // +5.7 %, with the blank space under its body.
+  "bellroy-venture-messenger-16l": ["back"], // +2.5 % against the front, as it has no side view.
+  "bellroy-venture-messenger-22l": ["back"], // -2.2 % against the front, as it has no side view.
   "cotopaxi-allpa-30l-gear-hauler-tote": ["back"], // 38.0 %: the front view has the handles up.
   "bellroy-venture-ready-duffel-40l": ["back"], // 2.2 % against the front, as it has no side view.
 };
@@ -1017,6 +1081,16 @@ export const LISTING_FIT: Readonly<Record<string, ListingFit>> = {
   // The middle of three sizes shown (owner, 24 Dec 2026): the Allpa 35L is as tall a bag, so both are drawn at one scale with
   // their ¾ equally tall. Unscaled, the front and back are wider than the 307 px pair.
   "cotopaxi-allpa-42l-travel-pack": { views: 0.925, iso: 1.118 },
+  // The Bellroy sizes are approved (owner, 24 Dec 2026).
+  // The front, straps and all, fills the 307 px column; the ¾ has its body as long as the front's.
+  // The 9L and 6L share the 10L's scale, so the three keep their true proportion.
+  "bellroy-venture-sling-10l": { views: 0.805, iso: 2.136 },
+  "bellroy-venture-sling-9l": { views: 0.805, iso: 2.442 },
+  "bellroy-venture-sling-6l": { views: 0.805, iso: 2.509 },
+  "bellroy-venture-ready-sling-4l": { views: 0.955, iso: 2.663 },
+  "bellroy-venture-ready-sling-2-5l": { views: 1, iso: 2.484 },
+  // The ¾ with its body as tall as the front's.
+  "bellroy-venture-travel-crossbody-3l": { views: 1, iso: 1.16 },
 };
 
 /**
@@ -1071,11 +1145,9 @@ function boxesFor(
 }
 
 /**
- * The factor a view's drawn height is multiplied by so that its body takes the same share of the drawn height as the
- * side view's body: (side body / side viewBox height) / (view body / view viewBox height). 1 for the side view and for
- * any view without a box. Throws, naming the view, on a box upside down or outside its viewBox, on a box measured on
- * another viewBox (any of its four numbers differs: the drawing has changed), on a box for a ¾ view, or with no side
- * box to compare with.
+ * The factor a view's drawn height is multiplied by so its body takes the same share of drawn height as `reference`'s.
+ * Returns 1 for `reference` or a view without a box; throws on a box upside down or outside its viewBox, measured on
+ * another viewBox, for a ¾ view, or with no `reference` box.
  */
 export function bodyScale(
   boxes: Partial<Record<View, BodyBox>> | undefined,
@@ -1091,11 +1163,9 @@ export function bodyScale(
 }
 
 /**
- * How far a view must move down, as a share of its own drawn height, for its body base to land on the side view's
- * when both stand on one line (their image bottoms): the gap below its base, (viewBox height - bottom) / height, less
- * the side view's gap divided by the view's `scale` (the side view is drawn at the shared height, this view at `scale`
- * times it). Negative when the view's base sits lower than the side view's. 0 for the side view, a view without a
- * box and a tilted bag, which has no level base; throws as `bodyScale` does.
+ * How far a view moves down, as a share of its own drawn height, for its body base to land on `reference`'s when both
+ * stand on one line (negative moves up). Returns 0 for `reference`, a view without a box, or a tilted bag (which has no
+ * level base); throws as `bodyScale` does.
  */
 export function baseDrop(
   boxes: Partial<Record<View, BodyBox>> | undefined,
@@ -1126,6 +1196,25 @@ export function bodyTilt(
     middle: (centre[0] - width / 2) / height,
     span: Math.max(...measured.map((size) => size.width)) / Math.min(...measured.map((size) => size.height)),
   };
+}
+
+/**
+ * A level view's `reach`: a width line is as long as the size it states, so where the body is drawn narrower than that
+ * the line can pass the view, on a bag page by more than its row has room for (`bagLayout`). The longest published width
+ * counts, as for `bodyTilt`.
+ */
+export function lineReach(
+  drawing: Drawing,
+  centre: BodyCentre | null | undefined,
+  sizes: readonly ({ height: number; width: number } | null)[],
+): number | undefined {
+  const measured = sizes.filter((size) => size !== null);
+  if (!centre || !measured.length) return undefined;
+  const width = ((drawing.scale ?? 1) * drawing.width) / drawing.height;
+  // At least as long as any build's line, which the page draws at the first build's height.
+  const line = Math.max(...measured.map((size) => size.width)) / Math.min(...measured.map((size) => size.height));
+  const reach = width * (centre[0] / centre[1] - 0.5) + line / 2;
+  return reach > width / 2 ? reach : undefined;
 }
 
 export type DrawingSet = { front: Drawing; packed?: Drawing; open?: (Drawing & { label: string })[] } & (

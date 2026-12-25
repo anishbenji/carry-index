@@ -309,10 +309,11 @@ fabric family notes) is in `src/pages.tsx`.
   the still picture does. Zoom with a pinch, two taps or clicks on empty space, the buttons, + and −, or the wheel with
   Ctrl or Cmd. Pan with two fingers, a mouse drag, the arrow buttons shown while zoomed, or the arrow keys. Reset or 0
   shows the whole chart. A plain wheel and a single finger always scroll the page, zoomed or not
-  (`touch-action: pan-x pan-y`). A pinch counts only fingers that came down on the chart. The marks stay connected to their touch targets while
-  the plot stretches and moves inside its frame. A second SVG redraws the axes in the margins and the grid over the
-  moving plot. When a finger lifts or the browser cancels the gesture, the chart redraws at the final view and
-  clears the temporary axes. The buttons are in the page from the start, hidden until the
+  (`touch-action: pan-x pan-y`). A pinch counts only fingers that came down on the chart. The marks stay connected
+  to their touch targets while the plot stretches and moves inside its frame: removing the element a touch started
+  on would stop the chart receiving that touch's moves. A second SVG redraws the axes in the margins and the grid
+  over the moving plot. When a finger lifts or the browser cancels the gesture, the chart redraws at the final view
+  and clears the temporary axes. The buttons are in the page from the start, hidden until the
   script wires them, so their line or lines are held open at any width and text size. They stay at the top of the screen
   for as long as the chart is there, and a dimmed one does nothing.
   The chart itself is not a tab stop, as the buttons do all its keys do. "Zoom to these" fits the compared bags, or what
@@ -521,7 +522,11 @@ comes from the bag's own height. `tiltedLines` in `src/drawing-scale.ts` places 
 height line square to it past its lower end, both at the drawing's scale. A list and a bag page fit the lines' room with
 the view (`viewWidth`). `e2e/true-length-lines.spec.ts` checks both kinds of line. On the bag page
 the bodies are 160 px high, and the second of a pair moves to a row of its own where the two do
-not fit side by side. `e2e/drawings-scale.spec.ts` checks the rendered result: each card and bag page draws exactly the boxed
+not fit side by side. A bag too wide for that is drawn smaller, until its views fit their rows and the right end of its
+front and back width lines is at least 4 px inside the narrowest panel, about 3 px on a phone that shrinks the panel
+beside photos (`bagLayout`). That rule does not count a line's left end or a side view's depth line.
+`e2e/photos.spec.ts` covers those: it fails when a live bag's page leaves under 3 px beside either end of any width or
+depth line. `e2e/drawings-scale.spec.ts` checks the rendered result: each card and bag page draws exactly the boxed
 views the build gives that model (from the catalogue export, read by the build's own loader), every boxed view's body
 base on the side view's base line within half a pixel, and each scaled view's body within 1.5 % of the side view's
 height.
@@ -661,7 +666,7 @@ contract shared with the v29 page templates:
   image or font), the snippet waits for the next frame and then, after that frame has painted, loads it with
   `import()`, once, so the module is not requested before the first paint (on Slow 4G, after the largest paint; on a
   hidden page, which runs no frames, it is loaded at once; ADR-0051: the listing makes 2 requests before LCP, the page
-  and the font; the measured Evergoods bag page is text-led too, with the page and font counted). It uses `import()`,
+  and the font; the measured EVERGOODS bag page is text-led too, with the page and font counted). It uses `import()`,
   not an appended
   `<script type="module">` as ADR-0051 describes, because a script element's `src` is a Trusted Types sink the policy
   refuses (see the policy under "Stylesheets" below); the timing is the same
