@@ -15,11 +15,11 @@ import type { renderBody } from "../src/render.tsx";
 import { NOT_FOUND_FILE } from "../src/routes.ts";
 import { BOOT_SCRIPT_MAX_BYTES, bootScript, footerBootScript } from "../src/scripts/boot.ts";
 import { backpacksPageChecks } from "./backpack-size.ts";
-import { compactCss } from "./compact-css.ts";
 import { listingGeometryCss } from "./drawings.ts";
 import { fitAssets } from "./fit.ts";
 import { CARDS_IN_HTML, fabricLists, isBackpack, LATER_CSS } from "./later-cards.ts";
 import { loadSite } from "./load-site.ts";
+import { minifyCss } from "./minify-css.ts";
 import { crawlerFiles, pageDates } from "./notes.ts";
 import { sharingCards, sharingImages } from "./sharing.ts";
 import {
@@ -546,9 +546,8 @@ export function staticSite(options: StaticSiteOptions): Plugin {
         const long = onFabrics.filter((models) => models.length > CARDS_IN_HTML).flat();
         const { sets } = drawings;
         const scales = drawingScales(onBackpacks, sets, DRAWING_BANDS, DRAWING_OVERRIDES, onFabrics.flat());
-        const plotCss = plots.size
-          ? compactCss(readFileSync(resolve(options.root, "src/weight/plot.css"), "utf8"))
-          : "";
+        const plotFile = resolve(options.root, "src/weight/plot.css");
+        const plotCss = plots.size ? minifyCss(plotFile, readFileSync(plotFile)) : "";
         for (const { file, page } of pages) {
           if (page.kind !== "backpacks" || !page.group || page.fallback || !page.drawingScales) continue;
           const scale = page.drawingScales;
