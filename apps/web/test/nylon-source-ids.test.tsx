@@ -7,14 +7,14 @@ import { ContentPageView } from "../src/notes.tsx";
 const SHEET = { id: "nylon", path: "/fabrics/nylon", label: "Nylon" };
 const NEW = "https://example.com/new";
 
-it("keeps the id of each nylon source on file, and never gives one of those ids to another source", () => {
+it("keeps the id of each nylon source on file, and never gives one of those ids to another source or a repeat", () => {
   const kept = [NYLON_SOURCE_IDS[50] ?? "", NYLON_SOURCE_IDS[3] ?? ""];
   const note = noteFromMarkdown(
     SHEET.path,
     [
       "Page: `/fabrics/nylon` · written 1 Jan 2000.",
       "## Sources",
-      [NEW, ...kept].map((url, i) => `${i + 1}. [Source](${url})`).join("\n"),
+      [NEW, ...kept, kept[0]].map((url, i) => `${i + 1}. [Source](${url})`).join("\n"),
     ].join("\n\n"),
     false,
   );
@@ -24,7 +24,7 @@ it("keeps the id of each nylon source on file, and never gives one of those ids 
     "The lede.",
     "- **Fibre:** Nylon [^1]",
     "## Part {#part}",
-    "Text [^1][^2][^3].",
+    "Text [^1][^2][^3][^4].",
   ];
   const [article] = keepNylonSourceIds([articleFromMarkdown(SHEET, text.join("\n\n"), note)]);
   if (!article) throw new Error("no article");
@@ -39,5 +39,6 @@ it("keeps the id of each nylon source on file, and never gives one of those ids 
     ["1", "src-83", NEW],
     ["2", "src-51", kept[0]],
     ["3", "src-4", kept[1]],
+    ["4", "src-86", kept[0]],
   ]);
 });

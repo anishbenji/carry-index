@@ -316,16 +316,18 @@ function withRefs(article: Article, change: (refs: Refs) => Refs): Article {
 
 /**
  * The articles, with the nylon article's sources under the `#src-` ids they had before some moved to "Nylon by maker",
- * whatever their numbers now. Any other source takes an id past those, so an old link never opens a different source.
+ * whatever their numbers now. Any other source, or a second one with the same address,
+ * takes an id past those, so an old link never opens a different source.
  */
 export function keepNylonSourceIds(articles: readonly Article[]): Article[] {
   return articles.map((article) => {
     if (article.sheet.id !== "nylon") return article;
-    const sourceIds = article.sources.map((source, i) => {
+    const sourceIds: number[] = [];
+    for (const [i, source] of article.sources.entries()) {
       const link = [...inlines(source)].find((inline) => inline.kind === "link");
-      const old = NYLON_SOURCE_IDS.indexOf(link?.href ?? "");
-      return old < 0 ? NYLON_SOURCE_IDS.length + i + 1 : old + 1;
-    });
+      const old = NYLON_SOURCE_IDS.indexOf(link?.href ?? "") + 1;
+      sourceIds.push(old === 0 || sourceIds.includes(old) ? NYLON_SOURCE_IDS.length + i + 1 : old);
+    }
     const ids = (refs: Refs): Refs => ({ ...refs, ids: refs.numbers.map((n) => sourceIds[n - 1] ?? n) });
     return { ...withRefs(article, ids), sourceIds };
   });
