@@ -353,11 +353,15 @@
 .card-checklist {
   margin-block-start: 0.5rem;
 }
-/* A cell is never narrower than its longest source name, so the name moves to its own row before it breaks. */
 :where(.bp) .specs > div {
-  max-width: 100%;
+  min-width: 0;
   overflow-wrap: anywhere;
   box-shadow: 0 0 0 1px var(--l);
+}
+/* A checklist cell is never narrower than its longest source name, so the cell takes its own row before the name breaks. */
+.card-checklist > div {
+  min-width: auto;
+  max-width: 100%;
 }
 /* A size breaks after a "×", never inside "32 cm". */
 .nb {
