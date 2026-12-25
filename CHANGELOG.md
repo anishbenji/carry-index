@@ -12,6 +12,73 @@ when that release's production deploy step finished. A release that changes noth
 Changes merged since the last release are described in [docs/changes/](docs/changes/), one file per change, until
 the release that deploys them lists them here.
 
+## [2026.12.25.16] - 2026-12-25
+
+Deployed 13:47 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/51753061270/attempts/1)).
+
+The check of the data files reads them with a faster YAML reader and reports the same results.
+
+The build and check tools from #435 are updated: the Cloudflare types and Vite plugin, Lighthouse CI, and Playwright, which now tests in Chromium 161.
+
+### Added
+
+- Seven bags now show the larger size they expand to beside their volume: the Almond Oak 25L V1 and V2, the Fyro Tenax
+  22L, and Peak Design's Travel Backpack 20L, 30L and 45L and Travel Duffelpack 65L.
+
+### Changed
+
+- Ten bags state how they open once, instead of twice in different words: the Cotopaxi Allpa 28L, 35L and 42L, the
+  Matador 24L Adventure Pack, the Alpaka Momentum Backpack, and Evergoods' Civic Travel Bag 26L and 35L, Civic Panel
+  Loader 16L and 24L and Mountain Panel Loader 22L. So do two versions of the Civic Travel Bag 20L.
+- The Boundary Supply ERRANT PRO X-Pac 30L page says that the maker uses 30L in the name and lists the volume as 31 L.
+- The Almond Oak 25L V2 and Fyro Tenax 22L have shorter lines about expanding, since their larger size now stands beside
+  the volume.
+- The ECOPAK and X-Pac fabric notes have a clearer heading over their abrasion and tear results, and the ECOPAK note
+  explains its layer order and delamination in plainer words.
+- The fabric notes shorten dates and maker names and standardise the spelling of ULTRA 80X.
+
+### Fixed
+
+- The ECOPAK, ULTRA and X-Pac fabric notes no longer list six sources that nothing on them cites.
+- The fabric comparison page gives coated 500D CORDURA as 237–271 g/m², the same range as the nylon guide.
+- The Able Carry Daily Plus 21L and Thirteen Daybag 13L pages show one source link, not two, beside the laptop size.
+
+## [2026.12.25.15] - 2026-12-25
+
+Deployed 11:54 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/51738323320/attempts/1)).
+
+### Changed
+
+- The bottle pockets on five bags no longer say "stretch" twice: "2 · stretch · stretch mesh" is now
+  "2 · stretch mesh".
+- On the Db Weigh Lighter Hugger and the ULA Dragonfly 30L, the weights beside a version the site does not list now sit
+  under "Weight comparison".
+
+## [2026.12.25.14] - 2026-12-25
+
+Deployed 11:40 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/51736220905/attempts/1)).
+
+An old size test built from 30 made-up bags is gone. The size limits are still checked on every real
+page.
+
+This adds releases 2026.12.25.7 to 2026.12.25.13 to the changelog.
+
+### Added
+
+- Bellroy Venture Sling 10L Camera Edition, with its specs, sources and line drawings.
+- Bellroy Venture Sling 9L, with its specs, sources and line drawings.
+- Bellroy Venture Sling 6L, with its specs, sources and line drawings.
+- Bellroy Venture Hip Pack 1.5L, with its specs, sources and line drawings.
+- Bellroy Venture Ready Sling 4L, with its specs, sources and line drawings.
+- Bellroy Venture Ready Sling 2.5L, with its specs, sources and line drawings.
+- Bellroy Venture Travel Crossbody 3L in Element Coated Nylon, with its specs, sources and line drawings.
+- Bellroy Venture Messenger 14″ 16L, with its specs, sources and line drawings.
+- Bellroy Venture Messenger 16″ 22L, with its specs, sources and line drawings.
+
+### Changed
+
+- The nylon article adds Bellroy's Element Coated Nylon.
+
 ## [2026.12.25.13] - 2026-12-25
 
 Deployed 10:35 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/51728349566/attempts/1)).
@@ -3639,7 +3706,10 @@ Deployed 15:46 IST. The first deployment, with no pages yet.
   data and only allowed files go out. A release is a build whose production deploy succeeded.
 - Security headers on every response.
 
-[Unreleased]: https://github.com/anishbenji/carry-index/compare/3566e46...main
+[Unreleased]: https://github.com/anishbenji/carry-index/compare/b1150fd...main
+[2026.12.25.16]: https://github.com/anishbenji/carry-index/compare/b694057...b1150fd
+[2026.12.25.15]: https://github.com/anishbenji/carry-index/compare/0d59890...b694057
+[2026.12.25.14]: https://github.com/anishbenji/carry-index/compare/3566e46...0d59890
 [2026.12.25.13]: https://github.com/anishbenji/carry-index/compare/6e6a062...3566e46
 [2026.12.25.12]: https://github.com/anishbenji/carry-index/compare/04d4a8f...6e6a062
 [2026.12.25.11]: https://github.com/anishbenji/carry-index/compare/c33f539...04d4a8f
