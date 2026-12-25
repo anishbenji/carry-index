@@ -63,7 +63,7 @@ it("gives a fabric page's own section that fabric's heading, paragraph and two l
   );
   expect(words(section?.querySelector("h2"))).toBe("Canvas");
   expect(words(section?.querySelector(".lede"))).toMatch(
-    /^Waxed canvas is cotton canvas .+ See canvas construction and care and compare backpack fabrics\.$/,
+    /^Waxed canvas is a cotton or polyester canvas dressed with wax, .+ See canvas construction and care and compare backpack fabrics\.$/,
   );
   expect([...(section?.querySelectorAll("a") ?? [])].map((a) => a.getAttribute("href"))).toEqual([
     "/fabrics/canvas",
