@@ -120,8 +120,8 @@ variants:
         inches: 16
         device: laptop
       basis: page
-      source: able-carry-daily-plus-cordura-black
-      read: '2026-12-24'
+      source: able-carry-daily-plus-midnight-blue
+      read: '2026-12-25'
       quote: 'Laptop Sleeve fits up to 16” devices'
     zips: []
     max_load: null
@@ -214,8 +214,8 @@ variants:
         inches: 16
         device: laptop
       basis: page
-      source: able-carry-daily-plus-cordura-slate-green
-      read: '2026-12-24'
+      source: able-carry-daily-plus-cordura-tan
+      read: '2026-12-25'
       quote: 'Laptop Sleeve fits up to 16” devices'
     zips: []
     max_load: null
@@ -417,8 +417,8 @@ variants:
         inches: 16
         device: laptop
       basis: page
-      source: able-carry-daily-plus-xpac-black
-      read: '2026-12-24'
+      source: able-carry-daily-plus-x-pac-navy
+      read: '2026-12-25'
       quote: 'Laptop Sleeve fits up to 16” devices'
     zips: []
     max_load: null
