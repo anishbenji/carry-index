@@ -147,6 +147,27 @@ export const FAMILY_NOTES: ReadonlyMap<string, string> = new Map([
 ]);
 
 /**
+ * The start of the name of each nylon a maker calls its own, and the maker's section on "Nylon by maker". Other nylons,
+ * CORDURA and Robic among them, link to the nylon note, which covers them.
+ */
+export const MAKER_NYLONS: ReadonlyMap<string, string> = new Map([
+  ["Axoflux", "alpaka"],
+  ["Element Coated Nylon", "bellroy"],
+  ["Coated Baida Ripstop", "bellroy"],
+  ["Dura Lite Nylon", "bellroy"],
+  ["840d ballistic nylon 6", "evergoods"],
+  ["420d High Tenacity Nylon", "evergoods"],
+  ["210d HT nylon 6,6", "evergoods"],
+  ["Versa Shell", "peak-design"],
+  ["Mono Shell", "peak-design"],
+]);
+
+function familyNote({ style, family }: PublicBuild["shellFabrics"][number]): string | undefined {
+  const [, maker] = (family === "nylon" && [...MAKER_NYLONS].find(([name]) => style.startsWith(name))) || [];
+  return maker ? `${fabricPath("nylon-makers")}#${maker}` : FAMILY_NOTES.get(family);
+}
+
+/**
  * The note a fabric named on a bag page links to. One name sold in two fabrics is shown with both ("NEO Shield 210D
  * (Polyester / Nylon)"), so it matches no listed style and has no link.
  */
@@ -156,7 +177,7 @@ export function bagFabricPath(
 ): string | undefined {
   const { shellFabrics, secondaryFabrics = [], baseFabric } = build;
   const named = [...shellFabrics, ...secondaryFabrics, baseFabric].filter((fabric) => fabric?.style === style);
-  const [note, ...others] = new Set(named.map((fabric) => FAMILY_NOTES.get(fabric?.family ?? "")));
+  const [note, ...others] = new Set(named.map((fabric) => fabric && familyNote(fabric)));
   return fabricNotePath(style) ?? (others.length ? undefined : note);
 }
 
