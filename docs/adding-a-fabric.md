@@ -58,7 +58,7 @@ with its reason in `LEFT_OUT` there, and a grade with its own note needs a line 
 | Filter buttons (`NAMES` in `apps/web/src/scripts/directory-dom.ts`) | Add the name, unless it is the id with a capital first letter | `fabric-places` (`bag filter`) |
 | Chart (*listed*): `fabrics`, `light` and `night` in `apps/web/build/weight-scale.ts` | Add the name and a colour for each theme | The deploy gate refuses the chart's data |
 | Chart schema (*listed*): `packages/schema/src/weight-chart.ts` | Add the name to the list, raise its three counts and the highest index (`index.max`) | Type check for the name; the deploy gate for the rest |
-| Chart key (*listed*): `apps/web/src/weight/plot.css` | Add a `#vplot small span:nth-child(n)` rule with the light colour, for the key shown before the chart loads | By hand |
+| Chart key (*listed*): `apps/web/src/weight/plot.css` | Add a `#vplot small span:nth-child(n)` rule with the light colour, for the key shown before the chart loads | `bun run test:e2e e2e/weight-chart.spec.ts`, once a listed bag uses it |
 
 ## A backpack page (`/backpacks/<id>`)
 
