@@ -67,7 +67,7 @@ The diameters come from a fibre maker's formula, d = 11.89 × √(denier ÷ dens
 
 Warp yarns run along the roll; weft (or fill) yarns run across it [^25].
 
-- **Plain:** over one, under one. It has the most crossings, so it's stable and resists snagging, but it's stiffer [^26]. Cotton duck is one example [^109].
+- **Plain:** over one, under one. It has the most crossings, so it's stable and resists snagging, but it's stiffer [^26]. Cotton duck is one example [^44].
 - **Basket:** yarns travel in pairs or groups, which makes it less stable than plain weave [^25][^26]. "Oxford" is usually described as a 2×1 basket, sometimes 2×2, and in bags the word is used loosely [^26][^27].
 - **Ripstop:** a plain weave with a grid of stronger yarns, typically every 5–8 mm. Sometimes the grid is two or three fine yarns woven together instead of one thick one [^28]. Grids can be tighter: Ripstop by the Roll's 210D Robic uses 3 mm [^29]. The raised grid is the first thing to scuff [^30].
 - **Twill:** floats offset from row to row, making diagonal lines [^26].
@@ -88,7 +88,7 @@ Weaves with long floats and fewer crossings wear faster. In one lab study, plain
 
 Fabric weight is grams per square metre (g/m², or gsm). US sheets use oz/yd²; one oz/yd² is 33.9 g/m² [^40].
 
-Duck is sold by weight or by number. In numbered duck, No. 8 is heavier than No. 10 [^109].
+Duck is sold by weight or by number. In numbered duck, No. 8 is heavier than No. 10 [^44].
 
 For plain weave, a textile lecturer gives this formula for estimating weight, here in denier [^41]:
 
@@ -105,7 +105,7 @@ The US Army's specification for 500D textured nylon duck asks for at least 48 by
 | Yarn only, no crimp | 182 | (18.9 + 13.8) × 500 ÷ 90 *(my calculation)* [^41][^42] |
 | + 10% crimp | 200 | an assumption, not a measured figure *(my calculation)* |
 | + PU back coat | 225–234 | 0.75–1.0 oz/yd² of PU, about 25–34 g/m² *(my calculation)* [^43] |
-| Coated 500D as sold | 220–271 | Army coated class: 237–271 [^42]. Shops: 220–271 [^44][^45][^46][^47] |
+| Coated 500D as sold | 237–271 | Army coated class: 237–271 [^42]. Shops: 237–271 [^43][^45][^46][^47] |
 
 On 23 Oct 2026, a shop listed 500D CORDURA at 240 g/m² with PU making up 4% of the weight, or about 10 g/m² *(my calculation)* [^48].
 
@@ -136,7 +136,7 @@ Waxed cotton can be rewaxed. See [canvas](/fabrics/canvas).
 
 DWR, durable water repellent, is a finish on the face that helps water bead up and roll off [^55]. The waterproofing, if there is any, comes from the coating or film behind it. The fluorinated finishes are being phased out: Mammut dropped long-chain C8 in 2015 and started moving off shorter-chain C6 in 2016, aiming to be PFC-free by 2025 [^56]. Fabric makers label the fluorine-free finish "C0" [^57]. Mammut says PFC-free DWR doesn't stand up to washing and wear as well, so it needs refreshing [^56].
 
-California's AB 1817 explicitly covers backpacks. Since 1 Jan 2025 it has banned regulated PFAS at 100 ppm total organic fluorine, falling to 50 ppm from 1 Jan 2027 [^58][^59]. The EU's PFHxA restriction applies from 10 Oct 2026 for consumer clothing, accessories and footwear, and from October 2027 for other textiles [^59].
+California's AB 1817 explicitly covers backpacks. Since 1 Jan 2025 it has banned regulated PFAS at 100 ppm total organic fluorine, falling to 50 ppm from 1 Jan 2027 [^58][^59]. The EU's PFHxA restriction applies from 10 Oct 2026 for consumer clothing, accessories and footwear, and from Oct 2027 for other textiles [^59].
 
 ## Laminates {#laminates}
 

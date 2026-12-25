@@ -145,7 +145,7 @@ variants:
   card:
     opens:
       value: clamshell_flat
-      words: Opens flat like a suitcase
+      words: Suitcase-style, full-wrap zip
       basis: page
       source: cotopaxi-allpa-28l-travel-pack-del-dia
       read: '2026-12-23'
@@ -279,7 +279,7 @@ variants:
   card:
     opens:
       value: clamshell_flat
-      words: Opens flat like a suitcase
+      words: Suitcase-style, full-wrap zip
       basis: page
       source: cotopaxi-allpa-28l-travel-pack
       read: '2026-12-23'

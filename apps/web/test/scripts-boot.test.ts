@@ -23,6 +23,35 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
+describe("the home snippet, on /bags", () => {
+  const HOME = bootScript("/assets/home-controls-AbCd1234.js");
+  afterEach(() => {
+    history.replaceState(null, "", "/");
+    delete document.documentElement.dataset.q;
+    document.onreadystatechange = null;
+    window.onload = null;
+  });
+  const marked = (address: string, snippet = HOME) => {
+    delete document.documentElement.dataset.q;
+    history.replaceState(null, "", address);
+    new Function(snippet)();
+    return document.documentElement.dataset.q;
+  };
+
+  it("marks an address with a filter or a sort, and no other", () => {
+    for (const key of ["fabric", "style", "carry", "volume", "sort"])
+      expect(marked(`/bags?a=1&${key}=x`), key).toBe("1");
+    for (const address of ["/bags", "/bags#totes", "/bags?utm_source=x&fbclid=y", "/bags?resort=latest"])
+      expect(marked(address), address).toBeUndefined();
+  });
+
+  it("is the only snippet that marks one, and stays under 1 KB", () => {
+    for (const name of ["bag-controls", "listing-controls"])
+      expect(marked("/bags?fabric=ultra", bootScript(`/assets/${name}-AbCd1234.js`)), name).toBeUndefined();
+    expect(Buffer.byteLength(HOME)).toBeLessThan(BOOT_SCRIPT_MAX_BYTES);
+  });
+});
+
 describe("BOOT_SCRIPT", () => {
   it("stays under 1 KB raw and brotli (ADR-0015 / ADR-0017) and contains no </script or eval", () => {
     const raw = Buffer.byteLength(BOOT_SCRIPT, "utf8");

@@ -2205,7 +2205,7 @@ landspeeder-meridian-ls:
   kind: maker-page
   publisher: LandSpeeder
   archived: null
-  last_ok: '2026-12-16'
+  last_ok: '2026-12-25'
 
 carryology-essentials-sling:
   url: https://bellroy.com/products/carryology-essentials-sling
@@ -2487,7 +2487,7 @@ fyro-t22-features:
   kind: maker-other
   publisher: Fyro
   archived: null
-  last_ok: '2026-12-16'
+  last_ok: '2026-12-25'
 fyro-fyro-t22:
   url: https://fyro.co/products/fyro-t22
   kind: maker-page
@@ -2496,10 +2496,10 @@ fyro-fyro-t22:
   last_ok: '2026-12-16'
 tenax-nomads-nation:
   url: https://nomadsnation.com/fyro-tenax-22l-backpack-review/
-  kind: maker-other
+  kind: review
   publisher: Nomads Nation
   archived: null
-  last_ok: '2026-12-17'
+  last_ok: '2026-12-25'
 able-carry-daybreaker-2-options:
   url: https://ablecarry.com/products/daybreaker-2.js
   kind: maker-page
@@ -2538,7 +2538,7 @@ daybreaker-2-veganderlust:
   published: '2024-08-18'
   relays_maker_info: false
   archived: null
-  last_ok: '2026-12-17'
+  last_ok: '2026-12-25'
   opened_by: Page opened through Firecrawl on 17 Dec 2026; the reviewer received the X-Pac VX21 pack free
 able-carry-max-edc-options:
   url: https://ablecarry.com/products/max-edc.js
@@ -3408,6 +3408,12 @@ almond-oak-25l-v1-shop-2025:
   publisher: Almond Oak
   archived: null
   last_ok: '2026-12-20'
+almond-oak-25l-v1-shop-2026:
+  url: https://web.archive.org/web/20260703072102/https://almondoak.com/products/travelbag
+  kind: maker-page
+  publisher: Almond Oak
+  archived: null
+  last_ok: '2026-12-25'
 moment-everything-sling-4l:
   url: https://www.shopmoment.com/products/moment-everything-sling-4l
   kind: maker-page
@@ -4719,3 +4725,76 @@ cotopaxi-uk-allpa-30l-gear-hauler-tote-del-dia:
   publisher: Cotopaxi
   archived: null
   last_ok: '2026-12-24'
+nomads-nation-goruck-gr2-26l:
+  url: https://nomadsnation.com/goruck-gr2-26l-review/
+  kind: review
+  publisher: Nomads Nation
+  published: '2025-10-09'
+  archived: null
+  last_ok: '2026-12-25'
+bellroy-venture-grab-pack-27l:
+  url: https://bellroy.com/products/venture-grab-pack
+  kind: maker-page
+  publisher: Bellroy
+  archived: null
+  last_ok: '2026-12-24'
+pack-hacker-bellroy-venture-grab-pack:
+  url: https://www.packhacker.com/travel-gear/bellroy/venture-grab-pack/
+  kind: review
+  publisher: Pack Hacker
+  archived: null
+  last_ok: '2026-12-24'
+bellroy-venture-hauler-pack-57l:
+  url: https://bellroy.com/products/venture-hauler-pack
+  kind: maker-page
+  publisher: Bellroy
+  archived: null
+  last_ok: '2026-12-24'
+bellroy-venture-travel-pack-26l:
+  url: https://bellroy.com/products/venture-travel-pack
+  kind: maker-page
+  publisher: Bellroy
+  archived: null
+  last_ok: '2026-12-24'
+pack-hacker-bellroy-venture-travel-pack-26l:
+  url: https://www.packhacker.com/travel-gear/bellroy/venture-travel-pack-26l/
+  kind: review
+  publisher: Pack Hacker
+  archived: null
+  last_ok: '2026-12-24'
+bellroy-lite-travel-pack-30l:
+  url: https://bellroy.com/products/lite-travel-pack?size=30l
+  kind: maker-page
+  publisher: Bellroy
+  archived: null
+  last_ok: '2026-12-24'
+pack-hacker-bellroy-lite-travel-pack-30l:
+  url: https://www.packhacker.com/travel-gear/bellroy/lite-travel-pack-30l/
+  kind: review
+  publisher: Pack Hacker
+  archived: null
+  last_ok: '2026-12-24'
+bellroy-lite-travel-pack-38l:
+  url: https://bellroy.com/products/lite-travel-pack?size=38l
+  kind: maker-page
+  publisher: Bellroy
+  archived: null
+  last_ok: '2026-12-24'
+the-gadgeteer-bellroy-lite-travel-pack-38l:
+  url: https://the-gadgeteer.com/2025/04/11/bellroy-lite-38l-travel-pack-review-light-lite-is-right/
+  kind: review
+  publisher: The Gadgeteer
+  archived: null
+  last_ok: '2026-12-24'
+bellroy-venture-ready-pack-26l:
+  url: https://bellroy.com/products/venture-ready-pack?size=26l
+  kind: maker-page
+  publisher: Bellroy
+  archived: null
+  last_ok: '2026-12-25'
+pack-hacker-bellroy-venture-ready-pack-26l:
+  url: https://www.packhacker.com/travel-gear/bellroy/venture-ready-pack-26l/
+  kind: review
+  publisher: Pack Hacker
+  archived: null
+  last_ok: '2026-12-25'

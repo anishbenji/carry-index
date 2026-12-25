@@ -135,8 +135,8 @@ variants:
         inches: 14
         device: laptop
       basis: page
-      source: able-carry-thirteen-daybag-ripstop-black
-      read: '2026-12-24'
+      source: able-carry-thirteen-daybag-midnight-blue
+      read: '2026-12-25'
       quote: 'Up to 14” Laptops'
     zips: []
     max_load: null
@@ -217,8 +217,8 @@ variants:
         inches: 14
         device: laptop
       basis: page
-      source: able-carry-thirteen-daybag-x-pac-black
-      read: '2026-12-24'
+      source: able-carry-thirteen-daybag-x-pac-navy
+      read: '2026-12-25'
       quote: 'Up to 14” Laptops'
     zips: []
     max_load: null

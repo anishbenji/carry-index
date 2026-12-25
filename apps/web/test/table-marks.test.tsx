@@ -9,7 +9,7 @@ import { CATALOGUE } from "./fixtures.ts";
 
 const APP = resolve(import.meta.dirname, "..");
 const listingCss = readFileSync(resolve(APP, "src/listing.css"), "utf8");
-const bagCss = readFileSync(resolve(APP, "src/card.css"), "utf8");
+const bagCss = ["src/titles.css", "src/card.css"].map((file) => readFileSync(resolve(APP, file), "utf8")).join("\n");
 const sharedCss = readFileSync(resolve(APP, "src/styles.css"), "utf8");
 
 function withListing(check: (root: HTMLElement) => void): void {

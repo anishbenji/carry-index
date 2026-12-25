@@ -19,14 +19,20 @@ import { cardPages } from "./ready.ts";
 
 const LISTING = "/backpacks/uhmwpe";
 const MODELS = exportedModels();
-const SETS = exportedDrawingSets();
+let SETS: ReturnType<typeof exportedDrawingSets>;
 const scaledCount = (slug: string) =>
   Object.keys(SETS[slug] ?? {}).filter((view) => view !== "packed" && view !== "open").length;
 const LISTED_MODELS = exportedListing();
 const LISTED = LISTED_MODELS.map((model) => model.slug);
 // The listings show backpacks only, and the build works their scale out over them alone (site.ts, static-site.ts).
 const BACKPACKS = MODELS.filter(isBackpack);
-const BAND_SCALE = drawingScales(BACKPACKS, SETS)["backpack:0"];
+let BAND_SCALE: ReturnType<typeof drawingScales>[string] | undefined;
+// Loaded here, not with the file: Playwright loads every file just to list the tests.
+test.beforeAll(() => {
+  test.setTimeout(120_000);
+  SETS = exportedDrawingSets();
+  BAND_SCALE = drawingScales(BACKPACKS, SETS)["backpack:0"];
+});
 const openingHeight = (models: readonly PublicModel[], slug: string): number => {
   const model = models.find((m) => m.slug === slug);
   const height = model && modelSummary(model).versions[0].dimensionsMm?.height;

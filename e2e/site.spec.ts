@@ -7,6 +7,7 @@ import type { DrawingSet } from "../apps/web/src/drawings.ts";
 import { readPhotos } from "../packages/pipeline/src/catalogue.ts";
 import { approvedViews, exportedDrawingSets, exportedModels } from "./drawing-catalogue.ts";
 import { MENU } from "./journal.ts";
+import { KEEP_DRAWING } from "./launch.ts";
 import { gotoReady, oneColumn, watch } from "./ready.ts";
 
 const LISTING = "/backpacks/uhmwpe";
@@ -295,6 +296,17 @@ async function checkEarlyRequests(page: Page, checked: EarlyPage): Promise<void>
       },
       path.startsWith("/bags/") ? drawingSources(sets[path.slice("/bags/".length)]) : [],
     );
+  /** The bag's back and ¾ drawings: which are lazy, which a reader sees and which follow the front and side. */
+  const rowDrawings = () =>
+    page.evaluate(() => {
+      const views = [...document.querySelectorAll("main .draw .v-fs img")];
+      return [...document.querySelectorAll<HTMLImageElement>("main .draw .v-bi img")].map((img) => ({
+        url: img.src,
+        loading: img.loading,
+        shown: img.checkVisibility({ visibilityProperty: true, opacityProperty: true }),
+        afterViews: views.every((view) => view.compareDocumentPosition(img) & Node.DOCUMENT_POSITION_FOLLOWING),
+      }));
+    });
   const refused = (address: string, allowed: string[]) => {
     const url = new URL(address);
     const known = url.search === "" || drawingAddresses.includes(url.pathname + url.search);
@@ -394,6 +406,17 @@ async function checkEarlyRequests(page: Page, checked: EarlyPage): Promise<void>
       expect(accepted, `${path}: the bag's own drawing, one condition broken at a time`).toEqual([
         "meets every condition",
       ]);
+      const rowShown = async (css: Record<string, string>) => {
+        const row = page.locator("main .draw .v-bi");
+        await row.evaluate((el: HTMLElement, css) => Object.assign(el.style, css), css);
+        const shown = (await rowDrawings()).map((view) => view.shown);
+        await row.evaluate((el: HTMLElement) => el.removeAttribute("style"));
+        return shown;
+      };
+      const inView = !oneColumn(page);
+      expect(await rowShown({}), `${path}: its back and ¾`).toEqual([inView, inView]);
+      for (const css of [{ visibility: "hidden" }, { opacity: "0" }])
+        expect(await rowShown(css), `${path}: its back and ¾ with ${JSON.stringify(css)}`).toEqual([false, false]);
     }
   }
   const cdp = await page.context().newCDPSession(page);
@@ -445,15 +468,7 @@ async function checkEarlyRequests(page: Page, checked: EarlyPage): Promise<void>
           }));
         });
         const own = photos.filter((photo) => `/bags/${photo.bag}` === path).map((photo) => photo.path);
-        const lazyViews = await page.evaluate(() => {
-          const views = [...document.querySelectorAll("main .draw .v-fs img")];
-          return [...document.querySelectorAll<HTMLImageElement>("main .draw .v-bi img")].map((img) => ({
-            url: img.src,
-            loading: img.loading,
-            shown: img.checkVisibility(),
-            afterViews: views.every((view) => view.compareDocumentPosition(img) & Node.DOCUMENT_POSITION_FOLLOWING),
-          }));
-        });
+        const lazyViews = await rowDrawings();
         expect(lazyViews, path).toHaveLength(2);
         for (const view of lazyViews) {
           expect(view.loading, view.url).toBe("lazy");
@@ -702,6 +717,80 @@ test("a bag page's version switch changes the price, maker link and specs, and s
   tag: "@light",
 }, async ({ page }) => {
   await expectSwitch(page, true);
+});
+
+/** The note each fabric family's names link to on a bag page, written out; a family not here has no link. */
+const FABRIC_NOTES: Readonly<Record<string, string>> = {
+  ULTRA: "/fabrics/ultra",
+  "ULTRA X": "/fabrics/ultra",
+  "ULTRA TX": "/fabrics/ultra",
+  ALUULA: "/fabrics/graflyte",
+  "X-Pac": "/fabrics/x-pac",
+  ECOPAK: "/fabrics/ecopak",
+  nylon: "/fabrics/nylon",
+  canvas: "/fabrics/canvas",
+  polyester: "/fabrics/polyester",
+  Axodyne: "/fabrics/uhmwpe#house",
+  Ultradyne: "/fabrics/uhmwpe#house",
+};
+
+/** The one shell fabric of a version made in one, and the note it links to. */
+function soleFabric({ shellFabrics, secondaryFabrics, baseFabric }: Build) {
+  const [fabric, second] = shellFabrics;
+  if (!fabric || second || secondaryFabrics || baseFabric) return;
+  return { style: fabric.style, note: FABRIC_NOTES[fabric.family] };
+}
+
+for (const javaScriptEnabled of [true, false]) {
+  test(`a bag page's fabric links to its own note as the version changes, with scripts=${javaScriptEnabled}`, {
+    tag: "@light",
+  }, async ({ browser, baseURL, viewport }) => {
+    // The bags whose versions differ most in where their fabric links, one of them to nowhere if there is such a bag.
+    const bags = exportedModels().filter(({ builds }) => builds.length > 1 && builds.every(soleFabric));
+    const notes = (bag: Model) => new Set(bag.builds.map((build) => soleFabric(build)?.note));
+    const [most] = bags.toSorted((a, b) => notes(b).size - notes(a).size);
+    if (!most || notes(most).size < 2) throw new Error("No bag has versions whose fabrics have different notes");
+    const unlinked = bags.find((bag) => notes(bag).size > 1 && notes(bag).has(undefined));
+    const context = await browser.newContext({ javaScriptEnabled, viewport, ...(baseURL ? { baseURL } : {}) });
+    try {
+      const page = await context.newPage();
+      for (const bag of new Set([most, unlinked ?? most])) {
+        await page.goto(`/bags/${bag.slug}`);
+        // Back to the first version at the end, so a name with no link is also followed by one that has it.
+        for (const build of [...bag.builds, ...bag.builds.slice(0, 1)]) {
+          await choose(page, build);
+          const { style, note } = soleFabric(build) ?? {};
+          const cell = page
+            .locator(".specs > div:visible", { has: page.locator("dt", { hasText: /^Fabric$/ }) })
+            .locator("dd");
+          await expect(cell).toHaveText(style ?? "");
+          await expect(cell.locator("a")).toHaveCount(note ? 1 : 0);
+          if (note) await expect(cell.locator("a")).toHaveAttribute("href", note);
+        }
+      }
+    } finally {
+      await context.close();
+    }
+  });
+}
+
+test("every fabric name linked on a bag page goes to a note the site has, at a section it has", {
+  tag: "@once",
+}, async ({ page, request }) => {
+  const hrefs = new Set<string>();
+  for (const { slug } of exportedModels()) {
+    const html = await (await request.get(`/bags/${slug}`)).text();
+    const cells = [...html.matchAll(/<dt>Fabric<\/dt><dd>(.*?)<\/dd>/g)].map(([cell]) => cell);
+    expect(cells.length, slug).toBeGreaterThan(0);
+    for (const [, href = ""] of cells.join("").matchAll(/<a href="([^"]*)"/g)) hrefs.add(href);
+  }
+  expect(hrefs.size).toBeGreaterThan(0);
+  for (const href of hrefs) {
+    const response = await page.goto(href);
+    expect(response?.status(), href).toBe(200);
+    const { hash } = new URL(page.url());
+    if (hash) await expect(page.locator(hash), href).toHaveCount(1);
+  }
 });
 
 /** The headings and the number of points a bag page's reviews show for a version. */
@@ -1386,6 +1475,7 @@ test(
     // Launch full headless Chromium without --disable-back-forward-cache; Playwright's default disables bfcache.
     const browser = await playwright.chromium.launch({
       channel: "chromium",
+      args: [KEEP_DRAWING],
       ignoreDefaultArgs: ["--disable-back-forward-cache"],
     });
     try {

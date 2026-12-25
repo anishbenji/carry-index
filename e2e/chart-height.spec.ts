@@ -1,8 +1,9 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
+import { KEEP_DRAWING } from "./launch.ts";
 
 // Headless Chromium hides scroll bars; without that flag a page can take a classic one, whose gutter narrows the page.
-test.use({ launchOptions: { ignoreDefaultArgs: ["--hide-scrollbars"] } });
+test.use({ launchOptions: { ignoreDefaultArgs: ["--hide-scrollbars"], args: [KEEP_DRAWING] } });
 
 const PAGES = ["/backpacks", "/backpacks/uhmwpe", "/pouches"] as const;
 const WIDTHS = [320, 390, 1036, 1440] as const;

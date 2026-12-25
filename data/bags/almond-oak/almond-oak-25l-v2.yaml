@@ -36,9 +36,9 @@ model:
   photos: []
   reviews: []
   pitch:
-    text: An expandable 25–30 L backpack for one-bag travel.
+    text: An expandable backpack for one-bag travel.
     basis: ours
-    decided: '2026-12-16'
+    decided: '2026-12-25'
     source: almond-oak-25l-v2
 variants:
   - id: almond-oak-25l-v2-nylon-420d-recycled
@@ -54,6 +54,7 @@ variants:
       shell_as_written: 420D recycled nylon
       lining: 228T recycled nylon
     volume_l: 25
+    expands_to_l: 30
     weight_g: 975
     dims_cm:
       h: 43
@@ -97,6 +98,12 @@ variants:
       volume_l: The pack expands to 30 L.
       dims_cm: Depth increases to about 230 mm when expanded.
     checks:
+      - date: '2026-12-25'
+        source: almond-oak-25l-v2
+        basis: page
+        method: Maker product page, Capacity
+        fields: [expands_to_l]
+        note: 'The page prints Capacity as 25L, expandable to 30L.'
       - date: '2026-12-16'
         source: almond-oak-25l-v2
         basis: page
