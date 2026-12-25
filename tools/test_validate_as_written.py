@@ -5,7 +5,7 @@ Run: uv run --no-project --python 3.12 --with-requirements tools/validate-requir
 
 import unittest
 
-from validate import check_as_written
+from validate import check_as_written, check_expansion
 from validator_fixture import ValidatorCase, catalogue
 
 PASS, SLIP, UNREAD = ([1, 0], 0), ([1, 0], 1), ([0, 1], 0)
@@ -123,6 +123,16 @@ class AsWrittenTest(ValidatorCase):
         version['volume_l'] = {'estimate': 0}
         self.assert_refused(data, 'variants/0/volume_l: fails the "anyOf" rule')
 
+    def test_a_larger_volume_needs_a_volume_in_litres(self):
+        for litres, refused in ((25, 0), (30, 1), ('not_stated', 1), ({'estimate': 25}, 1), (None, 1)):
+            with self.subTest(litres=litres):
+                errors = []
+                check_expansion(expanding(litres, 30), 'sample', errors)
+                self.assertEqual(errors, ['sample: expands_to_l must be larger than volume_l'] * refused)
+                errors = []
+                check_as_written({**expanding(litres, 30), 'as_written': {'volume': '25 L, expands to 30 L'}}, 'sample', errors)
+                self.assertEqual(len(errors), litres not in (25, 30), errors)
+
     def test_a_volume_the_maker_does_not_state_is_said_and_checked(self):
         data = catalogue(listed=1)
         version = data['bag']['variants'][0]
@@ -132,7 +142,7 @@ class AsWrittenTest(ValidatorCase):
         self.assert_refused(data, "metric volume ['not_stated'] is not in the maker's text")
         del version['as_written']
         version['expands_to_l'] = 30
-        self.assert_refused(data, 'variants/0: fails the "not" rule')
+        self.assert_refused(data, 'variants/0: fails the "not" rule (volume_l with expands_to_l is not allowed here)')
         del version['expands_to_l']
         version['checks'][0]['fields'].remove('volume_l')
         self.assert_refused(data, 'launch-critical field volume_l has no check')
