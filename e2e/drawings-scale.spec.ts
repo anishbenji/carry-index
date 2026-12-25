@@ -245,8 +245,8 @@ function check(pair: Measured[], other: Measured[], code: string, where: string,
 
 /**
  * The lines of a back alone in its row, against its own bag: the height line stands on its body, and the width line sits
- * under its ink, all of which shows, with room beside both ends; close under it where the back is cut (`BACK_INK`). The px are the panel's own, before its zoom, but
- * for the 3 px beside the ends, which are the screen's.
+ * under its ink, all of which shows, with room beside both ends. Where the back is cut (`BACK_INK`), the line sits close
+ * under it. The px are the panel's own, before its zoom, but for the 3 px beside the ends, which are the screen's.
  */
 async function checkLoneBack(draw: Locator, frontSide: Measured[], code: string, where: string): Promise<void> {
   const body = frontSide.find((m) => m.view === "back");
