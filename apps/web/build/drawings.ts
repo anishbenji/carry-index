@@ -20,6 +20,7 @@ import {
   EXTRA_VIEWS,
   ISO_PRESENCE,
   LISTING_FIT,
+  LISTING_ISO,
   lineReach,
   OPEN_VIEWS,
   SCALED_VIEWS,
@@ -930,6 +931,7 @@ export function loadDrawings(
   isoPresence: typeof ISO_PRESENCE = ISO_PRESENCE,
   listingFit: typeof LISTING_FIT = LISTING_FIT,
   serve: (cleaned: string) => string = servedDrawing,
+  listingIso: typeof LISTING_ISO = LISTING_ISO,
 ): {
   sets: Record<string, DrawingSet>;
   files: Map<string, string>;
@@ -946,6 +948,7 @@ export function loadDrawings(
     ["BODY_CENTRES", bodyCentres],
     ["ISO_PRESENCE", isoPresence],
     ["LISTING_FIT", listingFit],
+    ["LISTING_ISO", listingIso],
   ] as const) {
     for (const code of Object.keys(table)) {
       if (!codes.has(code)) throw new Error(`${name} lists "${code}", which is not a drawing set in DRAWINGS`);
@@ -956,6 +959,10 @@ export function loadDrawings(
       throw new Error(
         `the LISTING_FIT row for ${code} must draw its views at a share of the scale (0 to 1) and its ¾ above 0`,
       );
+  }
+  for (const [code, iso] of Object.entries(listingIso)) {
+    if (!(iso > 0 && Number.isFinite(iso))) throw new Error(`the LISTING_ISO row for ${code} must draw its ¾ above 0`);
+    if (listingFit[code]) throw new Error(`the drawing set "${code}" is in both LISTING_FIT and LISTING_ISO`);
   }
   // Without its middles a set's width and depth lines would sit under the sketch, straps and all.
   for (const code of codes) if (!bodyCentres[code]) throw new Error(`the drawing set "${code}" is not in BODY_CENTRES`);

@@ -16,6 +16,7 @@ import {
   viewSize,
 } from "../src/drawing-scale.ts";
 import type { Drawing, DrawingSet } from "../src/drawings.ts";
+import { listingGeometry } from "../src/listing-geometry.ts";
 import { FABRIC_PAGES } from "../src/routes.ts";
 
 import { CATALOGUE } from "./fixtures.ts";
@@ -35,7 +36,12 @@ vi.mock("../src/drawings.ts", async (original) => {
       twin: "wide-set",
       edge: "edge-set",
       low: "low-set",
+      huge: "huge-set",
+      same: "same-set",
+      tiny: "tiny-set",
+      broad: "broad-set",
     },
+    LISTING_ISO: { "huge-set": 0.95, "same-set": 1, "tiny-set": 0.2, "broad-set": 1.5 },
     LISTING_FIT: {
       "tall-set": { views: 0.9, iso: 1.02 },
       "fits-set": { views: 0.9, iso: 0.7 },
@@ -212,5 +218,52 @@ describe("a drawing set's listing fit (LISTING_FIT)", () => {
     // The phone strip draws the ¾ at the row's height too, and every other bag's ¾ as before.
     expect(css).toContain(`[data-model="tall"] .draw .view-iso .im>:is(img,.drawing-space){height:${iso}px}`);
     expect(css).not.toMatch(/data-model="(short|mid)"\] \.draw \.view-iso/);
+  });
+});
+
+describe("a drawing set's own ¾ height (LISTING_ISO)", () => {
+  // Its ¾ is by far the widest, so without the row it sets the scale for every bag.
+  const huge: DrawingSet = { front: view(70), side: view(50), back: view(70), iso: view(120) };
+  const bags = [...others, model("huge", [500])];
+  const all = { ...sets, huge };
+  // The same drawings on a bag with no row.
+  const plain = [...others, model("plain", [500])];
+  const before = drawingScales(plain, { ...sets, plain: huge })["backpack:0"];
+
+  it("keeps the scale and zoom floor the bag's ¾ sets without the row, and every front, side and back", () => {
+    const scales = drawingScales(bags, all);
+    expect(before?.pxPerMm).toBeLessThan(shared?.pxPerMm ?? 0);
+    expect(scales["backpack:0"]).toEqual(before);
+    const bag = model("huge", [500]);
+    const listed = listingSet(bag, huge);
+    expect(bagPxPerMm(scales, bag)).toBe(before?.pxPerMm);
+    expect({ ...listed, iso: undefined }).toEqual({ ...huge, iso: undefined });
+  });
+
+  it("draws the ¾ at its share of the views' height, on the desktop and the phone strip", () => {
+    const scales = drawingScales(bags, all);
+    const bag = model("huge", [500]);
+    const at = height(scales, bag, 500);
+    const listed = listingSet(bag, huge);
+    expect(viewSize(listed.iso as Drawing, listingViewHeight(listed, "iso", at)).height).toBe(Math.round(at * 0.95));
+    expect(listingGeometry(bag, listed, at).isoHeight).toBe(Math.round(at * 0.95));
+  });
+
+  it("stops the build for a row that draws the ¾ as it was", () => {
+    expect(() => drawingScales([...others, model("same", [500])], { ...sets, same: narrow })).toThrow(
+      /LISTING_ISO row for same-set changes nothing/,
+    );
+  });
+
+  it("stops the build for a row that would change the band's phone zoom floor", () => {
+    expect(() => drawingScales([...others, model("tiny", [500])], { ...sets, tiny: narrow })).toThrow(
+      /LISTING_ISO rows change backpack:0's minimum zoom/,
+    );
+  });
+
+  it("stops the build for a ¾ its row makes too wide for the column", () => {
+    expect(() => drawingScales([...others, model("broad", [500])], { ...sets, broad: wideBack })).toThrow(
+      /drawings of broad are \d+ px wide .* wider than the 307 px column/,
+    );
   });
 });
