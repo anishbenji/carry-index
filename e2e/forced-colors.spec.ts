@@ -2,6 +2,7 @@ import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import { drawingPaint } from "./drawing-paint.ts";
 import { ONE_PAGE_LIST } from "./one-page.ts";
+import { onlySplit } from "./ready.ts";
 
 const LISTING = "/backpacks/uhmwpe";
 const BAG = "/bags/aer-travel-pack-4-28l";
@@ -243,88 +244,95 @@ const systemColour = (page: Page, keyword: string) =>
     return colour;
   }, keyword);
 
-test("forced colours mark pressed toggles and checked pills by shape when Highlight matches the page", {
-  tag: "@desktop",
-}, async ({ page }) => {
-  await page.emulateMedia({ forcedColors: "active", reducedMotion: "reduce" });
-  const viewport = page.viewportSize();
-  for (const theme of SITE_THEMES) {
-    if (viewport) await page.setViewportSize(viewport);
-    await open(page, ONE_PAGE_LIST, theme);
-    await page.locator("[data-facets-open]").click();
-    const chips = page
-      .getByRole("group", { name: "Kind of pack" })
-      .getByRole("button", { name: /^(Structured|Ultralight)/ });
-    await chips.first().click();
-    await expect(page.locator(".card").filter({ visible: false }).first()).toBeAttached();
-    const shown = await page.locator(".card:visible:has(.bsw)").evaluateAll((els) => els.map((el) => el.id));
-    const builds = page.locator(`#${shown[0]} .bsw .pill`);
-    await page.mouse.move(0, 0);
-    const pairs: [Locator, Locator, "ButtonText" | "CanvasText", string][] = [
-      [
-        page.locator('[data-units-set="metric"]'),
-        page.locator('[data-units-set="imperial"]'),
-        "ButtonText",
-        "units switch",
-      ],
-      [chips.first(), chips.nth(1), "ButtonText", "class chip"],
-      [builds.first(), builds.nth(1), "CanvasText", "build pill"],
-    ];
-    for (const [on, off, keyword, what] of pairs) {
-      const ring = await insetRing(on);
-      expect(ring, `${theme}: ${what} ring`).toBe(await systemColour(page, keyword));
-      expect(ring, `${theme}: ${what} ring is not Highlight`).not.toBe(await systemColour(page, "Highlight"));
-      expect(await insetRing(off), `${theme}: ${what} unchosen has no ring`).toBeNull();
+for (const [path, where] of [
+  [ONE_PAGE_LIST, ""],
+  [LISTING, " on the published list's numbered pages"],
+] as const) {
+  test(`forced colours mark pressed toggles and checked pills by shape when Highlight matches the page${where}`, {
+    tag: "@desktop",
+  }, async ({ page, request }) => {
+    if (path === LISTING) await onlySplit(request, LISTING);
+    await page.emulateMedia({ forcedColors: "active", reducedMotion: "reduce" });
+    const viewport = page.viewportSize();
+    for (const theme of SITE_THEMES) {
+      if (viewport) await page.setViewportSize(viewport);
+      await open(page, path, theme);
+      await page.locator("[data-facets-open]").click();
+      const chips = page
+        .getByRole("group", { name: "Kind of pack" })
+        .getByRole("button", { name: /^(Structured|Ultralight)/ });
+      await chips.first().click();
+      if (path === LISTING) await expect(page.locator("[data-count]")).toHaveText(/^\d+ of \d+ /);
+      else await expect(page.locator(".card").filter({ visible: false }).first()).toBeAttached();
+      const shown = await page.locator(".card:visible:has(.bsw)").evaluateAll((els) => els.map((el) => el.id));
+      const builds = page.locator(`#${shown[0]} .bsw .pill`);
+      await page.mouse.move(0, 0);
+      const pairs: [Locator, Locator, "ButtonText" | "CanvasText", string][] = [
+        [
+          page.locator('[data-units-set="metric"]'),
+          page.locator('[data-units-set="imperial"]'),
+          "ButtonText",
+          "units switch",
+        ],
+        [chips.first(), chips.nth(1), "ButtonText", "class chip"],
+        [builds.first(), builds.nth(1), "CanvasText", "build pill"],
+      ];
+      for (const [on, off, keyword, what] of pairs) {
+        const ring = await insetRing(on);
+        expect(ring, `${theme}: ${what} ring`).toBe(await systemColour(page, keyword));
+        expect(ring, `${theme}: ${what} ring is not Highlight`).not.toBe(await systemColour(page, "Highlight"));
+        expect(await insetRing(off), `${theme}: ${what} unchosen has no ring`).toBeNull();
+        const highlightText = await systemColour(page, "HighlightText");
+        expect((await insetBands(on))?.edge, `${theme}: ${what} edge band`).toBe(highlightText);
+        expect(
+          contrast(highlightText, await systemColour(page, "Highlight")),
+          `${theme}: ${what} edge band on Highlight`,
+        ).toBeGreaterThanOrEqual(3);
+        // Playwright cannot customize forced-colors palettes; substitute Canvas/ButtonFace for Highlight to test low-contrast themes.
+        for (const match of ["Canvas", "ButtonFace"]) {
+          await on.evaluate((el: HTMLElement, value) => {
+            el.style.setProperty("background-color", value, "important");
+            el.style.setProperty("border-color", value, "important");
+          }, match);
+          const fill = await style(on, "background-color");
+          expect(fill, `${theme}: ${what} fill replaced by ${match}`).toBe(await systemColour(page, match));
+          const kept = await insetRing(on);
+          expect(kept, `${theme}: ${what} ring with Highlight = ${match}`).not.toBeNull();
+          expect(
+            contrast(kept as string, over(fill, await style(page.locator("body"), "background-color"))),
+            `${theme}: ${what} ring on ${match}`,
+          ).toBeGreaterThanOrEqual(3);
+        }
+      }
+      await chips.first().click();
+      await page.setViewportSize({ width: 390, height: 844 });
+      await open(page, BAG, theme);
+      const views = page.locator(".vsw");
+      const toggle = views.locator("input");
+      await toggle.uncheck();
+      expect(await insetRing(views)).toBeNull();
+      await toggle.check();
+      await page.mouse.move(0, 0);
+      expect(await insetRing(views)).toBe(await systemColour(page, "CanvasText"));
       const highlightText = await systemColour(page, "HighlightText");
-      expect((await insetBands(on))?.edge, `${theme}: ${what} edge band`).toBe(highlightText);
-      expect(
-        contrast(highlightText, await systemColour(page, "Highlight")),
-        `${theme}: ${what} edge band on Highlight`,
-      ).toBeGreaterThanOrEqual(3);
-      // Playwright cannot customize forced-colors palettes; substitute Canvas/ButtonFace for Highlight to test low-contrast themes.
+      expect((await insetBands(views))?.edge).toBe(highlightText);
+      expect(contrast(highlightText, await systemColour(page, "Highlight"))).toBeGreaterThanOrEqual(3);
       for (const match of ["Canvas", "ButtonFace"]) {
-        await on.evaluate((el: HTMLElement, value) => {
+        await views.evaluate((el: HTMLElement, value) => {
           el.style.setProperty("background-color", value, "important");
           el.style.setProperty("border-color", value, "important");
         }, match);
-        const fill = await style(on, "background-color");
-        expect(fill, `${theme}: ${what} fill replaced by ${match}`).toBe(await systemColour(page, match));
-        const kept = await insetRing(on);
-        expect(kept, `${theme}: ${what} ring with Highlight = ${match}`).not.toBeNull();
+        const fill = await style(views, "background-color");
+        expect(fill).toBe(await systemColour(page, match));
+        const ring = await insetRing(views);
+        expect(ring).not.toBeNull();
         expect(
-          contrast(kept as string, over(fill, await style(page.locator("body"), "background-color"))),
-          `${theme}: ${what} ring on ${match}`,
+          contrast(ring as string, over(fill, await style(page.locator("body"), "background-color"))),
         ).toBeGreaterThanOrEqual(3);
       }
     }
-    await chips.first().click();
-    await page.setViewportSize({ width: 390, height: 844 });
-    await open(page, BAG, theme);
-    const views = page.locator(".vsw");
-    const toggle = views.locator("input");
-    await toggle.uncheck();
-    expect(await insetRing(views)).toBeNull();
-    await toggle.check();
-    await page.mouse.move(0, 0);
-    expect(await insetRing(views)).toBe(await systemColour(page, "CanvasText"));
-    const highlightText = await systemColour(page, "HighlightText");
-    expect((await insetBands(views))?.edge).toBe(highlightText);
-    expect(contrast(highlightText, await systemColour(page, "Highlight"))).toBeGreaterThanOrEqual(3);
-    for (const match of ["Canvas", "ButtonFace"]) {
-      await views.evaluate((el: HTMLElement, value) => {
-        el.style.setProperty("background-color", value, "important");
-        el.style.setProperty("border-color", value, "important");
-      }, match);
-      const fill = await style(views, "background-color");
-      expect(fill).toBe(await systemColour(page, match));
-      const ring = await insetRing(views);
-      expect(ring).not.toBeNull();
-      expect(
-        contrast(ring as string, over(fill, await style(page.locator("body"), "background-color"))),
-      ).toBeGreaterThanOrEqual(3);
-    }
-  }
-});
+  });
+}
 
 test("a pressed toggle keeps its label at AA contrast against its fill under the pointer", { tag: "@desktop" }, async ({
   page,

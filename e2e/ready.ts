@@ -1,5 +1,5 @@
 import type { APIRequestContext, Page, Response } from "@playwright/test";
-import { expect } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 import { BAGS_PATH, backpackFallbacks, CARDS_IN_HTML } from "../apps/web/src/routes.ts";
 
 export async function gotoReady(page: Page, path: string): Promise<Response | null> {
@@ -52,6 +52,20 @@ export async function cardPages(request: APIRequestContext, path: string): Promi
   if (count <= CARDS_IN_HTML) return [path];
   return [path, ...backpackFallbacks(count).flatMap((part) => (part.startsWith("page/") ? [`${path}/${part}`] : []))];
 }
+
+/**
+ * Skips a check of a published list's numbered pages while the list still fits on one page. The same check then runs on
+ * the sample (`one-page.ts`), whose page is the same (`split-list.spec.ts`).
+ */
+export const onlySplit = async (request: APIRequestContext, path: string): Promise<void> =>
+  test.skip(!(await paged(request, path)), `${path} fits on one page`);
+
+/**
+ * The published list's own pages that together hold what the one-page sample holds: its numbered pages of cards, then its
+ * comparison. None while the list fits on one page, as the sample is then that page.
+ */
+export const splitPages = async (request: APIRequestContext, path: string): Promise<string[]> =>
+  (await paged(request, path)) ? [...(await cardPages(request, path)), `${path}/compare`] : [];
 
 /** The page holding a list's comparison table. */
 export const comparisonOf = async (request: APIRequestContext, path: string): Promise<string> =>

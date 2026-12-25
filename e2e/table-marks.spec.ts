@@ -183,6 +183,14 @@ test("the comparison table marks best and weakest with a visible glyph, and weak
   page,
 }) => {
   await page.goto(ONE_PAGE_LIST);
+  await expectMarks(page);
+  if (await paged(page.request, LISTING)) {
+    await page.goto(`${LISTING}/compare`);
+    await expectMarks(page);
+  }
+});
+
+async function expectMarks(page: Page): Promise<void> {
   const table = page.locator("#table table");
   for (const [kind, glyph] of [
     ["best", "●"],
@@ -202,7 +210,7 @@ test("the comparison table marks best and weakest with a visible glyph, and weak
       .evaluate((el) => getComputedStyle(el).color);
   const gap = hueGap(rgb(await colourOf("td .figure.worst:visible")), rgb(await colourOf("th a")));
   expect(gap, "hue gap between weakest and link colour, degrees").toBeGreaterThanOrEqual(25);
-});
+}
 
 function rgb(css: string): [number, number, number] {
   const m = css.match(/rgba?\(\s*(\d+)[ ,]+(\d+)[ ,]+(\d+)/);

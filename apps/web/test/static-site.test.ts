@@ -1871,7 +1871,13 @@ describe("staticSite", () => {
     expectFabricListHead(inlined, listingSheet.source, builds);
     expect(inlined).toContain(`.card:has(.bsw input[value="${builds}"]:checked) [data-bp]:not([data-bp~="${builds}"])`);
     expect(inlined).not.toContain(`[value="${builds + 1}"]`);
-    // The fabric lists share a sheet of their own; /bags takes the listing sheet without the rules added for its cards.
+    // The fabric lists on one page share a sheet of their own, and those split into numbered pages take /backpacks'.
+    const sheetOf = (file: string) => /<style>([\s\S]*?)<\/style>/.exec(sources.get(file) ?? "")?.[1];
+    for (const { id } of FABRIC_PAGES) {
+      const split = fabricIn(realCatalogue(), id).length > CARDS_IN_HTML;
+      expect(sheetOf(`backpacks/${id}.html`), id).toBe(split ? sheetOf("backpacks.html") : inlined);
+    }
+    // /bags takes the listing sheet without the rules added for its cards.
     expect(sources.get("bags.html")).toContain(`<style>${listingSheet.source}</style>`);
     const shared = readFileSync(join(out, "client.sheets/listing.css"), "utf8");
     expect(shared).toContain(listingSheet.source);
