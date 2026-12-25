@@ -399,6 +399,7 @@ const reviewedPhonePairs = [
   "aer-travel-pack-4-28l / ctactical-ct15-plus",
   "aer-travel-pack-4-28l / ctactical-ct15-plus",
   "aer-travel-pack-4-28l / ctactical-ct15-plus",
+  "almond-oak-25l-v2 / bellroy-venture-ready-pack-26l",
   "cotopaxi-allpa-28l-travel-pack / ctactical-ct21-lite",
   "cotopaxi-allpa-35l-travel-pack / fyro-levo-36l",
   "ctactical-ct15-lite / dsptch-daypack",
