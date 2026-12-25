@@ -1,0 +1,340 @@
+model:
+  id: cotopaxi-allpa-26l-daypack
+  brand: cotopaxi
+  label: Allpa 26L Daypack
+  family: Allpa
+  category: backpack
+  sub_styles:
+  - daypack
+  carry_modes:
+  - backpack_straps
+  - hand
+  use:
+  - edc
+  - travel
+  build_class: structured
+  drawings:
+  - file: drawings/cotopaxi-allpa-26l-daypack/sketch/cotopaxi-allpa-26l-daypack-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/cotopaxi-allpa-26l-daypack/sketch/cotopaxi-allpa-26l-daypack-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/cotopaxi-allpa-26l-daypack/sketch/cotopaxi-allpa-26l-daypack-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/cotopaxi-allpa-26l-daypack/sketch/cotopaxi-allpa-26l-daypack-sketch-side.svg
+    kind: drawing
+    view: side
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/cotopaxi-allpa-26l-daypack/sketch/cotopaxi-allpa-26l-daypack-sketch-open.svg
+    kind: drawing
+    view: open
+    label: Main compartment
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews:
+  - source: pack-hacker-cotopaxi-allpa-26l-daypack
+    covers: The straps are supportive and each compartment keeps its own space. The inner pockets are hard to reach when the pack is full.
+    used_for: []
+  pitch:
+    text: A daypack that opens from the front for work and short trips.
+    basis: ours
+    decided: '2026-12-23'
+    source: cotopaxi-allpa-26l-daypack
+variants:
+- id: allpa-26l-daypack-450d-840d
+  name: Allpa 26L Daypack
+  short_name: 450D polyester
+  page: cotopaxi-allpa-26l-daypack
+  link:
+    url: https://www.cotopaxi.com/products/allpa-26l-daypack
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell:
+    - polyester-450d-recycled-tpu
+    shell_as_written: 'Main body: 100% recycled polyester 450D TPU; Side + bottom panels: 100% recycled 840D ballistic ripstop nylon with a PFAS-free C0 DWR finish + PU backing (water-resistant)'
+    lining: 100% recycled polyester 135D
+    secondary:
+    - nylon-840d-recycled-ballistic-ripstop
+  volume_l: 26
+  weight_g: 850
+  dims_cm:
+    h: 52
+    w: 33
+    d: 23
+  as_written:
+    weight: 1 lb 14 oz (850 g)
+    dims: 20.5 x 13 x 9 in (52 x 33 x 23 cm)
+    volume: 26L
+    laptop: 16" laptop pocket
+  units:
+    weight:
+      metric:
+        g: 850
+        from: maker
+      imperial:
+        lb: 1.88
+        shown: 1 lb 14 oz
+        from: maker
+    dims:
+      metric:
+        cm:
+        - 52
+        - 33
+        - 23
+        from: maker
+      imperial:
+        in:
+        - 20.5
+        - 13
+        - 9
+        from: maker
+  laptop:
+    max_in: 16
+    type: zipped laptop compartment
+  price:
+    amount: 150
+    currency: USD
+    seller: cotopaxi
+  colourways:
+  - name: Fig
+  - name: Blue Spruce/Abyss
+  - name: Fatigue
+  - name: Cotopaxi Black
+  - name: Spicy
+    page: cotopaxi-allpa-26l-daypack-other-colours
+  - name: Whiskey
+    page: cotopaxi-allpa-26l-daypack-other-colours
+  warranty: Cotopaxi replaces items with a manufacturing defect for the lifetime of the product.
+  checks:
+  - date: '2026-12-24'
+    source: cotopaxi-allpa-26l-daypack
+    basis: page
+    method: US product page, Specs + Care and Features; regular price
+    fields:
+    - name
+    - volume_l
+    - weight_g
+    - dims_cm
+    - fabric.shell
+    - fabric.secondary
+    - fabric.lining
+    - laptop
+    - price
+    - colourways
+  - date: '2026-12-24'
+    source: cotopaxi-allpa-26l-daypack-other-colours
+    basis: page
+    method: US product page for Spicy and Whiskey; same size, weight and materials
+    fields:
+    - volume_l
+    - weight_g
+    - dims_cm
+    - fabric.shell
+    - fabric.secondary
+    - fabric.lining
+    - colourways
+    note: Both colours were on sale at $105, from $150.
+  - date: '2026-12-24'
+    source: cotopaxi-warranty
+    basis: page
+    method: Maker product page and warranty policy
+    fields:
+    - warranty
+  card:
+    opens:
+      value: front_panel
+      words: Opens from the front
+      basis: page
+      source: cotopaxi-allpa-26l-daypack
+      read: '2026-12-24'
+      quote: This traditional panel-loader pack
+    laptop_access:
+      value: own_compartment
+      basis: page
+      source: cotopaxi-allpa-26l-daypack
+      read: '2026-12-24'
+      quote: This traditional panel-loader pack features a separate zippered laptop panel
+    laptop_fits: null
+    zips: []
+    max_load: null
+    hip_belt: null
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets:
+      value:
+        count: 2
+        kind: stretch
+      basis: page
+      source: cotopaxi-allpa-26l-daypack
+      read: '2026-12-24'
+      quote: Stretch water bottle pockets (up to 32oz)
+    hidden_pocket: null
+    luggage_pass_through:
+      value: true
+      basis: page
+      source: cotopaxi-allpa-26l-daypack
+      read: '2026-12-24'
+      quote: the pass-through luggage strap on the back lets this pack sit upright on a roller
+- id: allpa-26l-daypack-del-dia
+  name: Allpa 26L Daypack Del Día
+  short_name: Del Día
+  page: cotopaxi-allpa-26l-daypack-del-dia
+  link:
+    url: https://www.cotopaxi.com/products/allpa-26l-daypack-del-dia
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell:
+    - deadstock-nylon
+    shell_as_written: high-quality deadstock fabrics
+  volume_l: 26
+  weight_g: 850
+  dims_cm:
+    h: 52
+    w: 33
+    d: 23
+  as_written:
+    weight: 1 lb 14 oz (850 g)
+    dims: 20.5 x 13 x 9 in (52 x 33 x 23 cm)
+    volume: 26L
+    laptop: 16" laptop pocket
+  units:
+    weight:
+      metric:
+        g: 850
+        from: maker
+      imperial:
+        lb: 1.88
+        shown: 1 lb 14 oz
+        from: maker
+    dims:
+      metric:
+        cm:
+        - 52
+        - 33
+        - 23
+        from: maker
+      imperial:
+        in:
+        - 20.5
+        - 13
+        - 9
+        from: maker
+  laptop:
+    max_in: 16
+    type: zipped laptop compartment
+  price:
+    amount: 150
+    currency: USD
+    seller: cotopaxi
+  colourways:
+  - name: Del Día
+  warranty: Cotopaxi replaces items with a manufacturing defect for the lifetime of the product.
+  checks:
+  - date: '2026-12-24'
+    source: cotopaxi-allpa-26l-daypack-del-dia
+    basis: page
+    method: US product page; regular price
+    fields:
+    - name
+    - volume_l
+    - weight_g
+    - dims_cm
+    - fabric.shell
+    - laptop
+    - price
+    - colourways
+    note: Its description says the version uses high-quality deadstock fabrics and is identical to the standard pack in features and function. Its materials list repeats the standard version's 450D polyester and 840D nylon. The deadstock wording is used.
+  - date: '2026-12-24'
+    source: cotopaxi-jp-allpa-26l-daypack-del-dia
+    basis: page
+    method: Japanese maker page for this version
+    fields:
+    - weight_g
+    - fabric.shell
+    note: It lists deadstock nylon and polyester. It prints the height as 55 cm; the US page prints 52 cm, which is 20.5 in.
+  - date: '2026-12-24'
+    source: pack-hacker-cotopaxi-allpa-26l-daypack
+    basis: page
+    method: Review of this version
+    fields:
+    - laptop
+  - date: '2026-12-24'
+    source: cotopaxi-warranty
+    basis: page
+    method: Maker product page and warranty policy
+    fields:
+    - warranty
+  card:
+    opens:
+      value: front_panel
+      words: Opens from the front
+      basis: page
+      source: cotopaxi-allpa-26l-daypack-del-dia
+      read: '2026-12-24'
+      quote: This traditional panel-loader pack
+    laptop_access:
+      value: own_compartment
+      basis: page
+      source: cotopaxi-allpa-26l-daypack-del-dia
+      read: '2026-12-24'
+      quote: This traditional panel-loader pack features a separate zippered laptop panel
+    laptop_fits: null
+    zips:
+    - words: YKK zips
+      basis: page
+      source: pack-hacker-cotopaxi-allpa-26l-daypack
+      read: '2026-12-24'
+      quote: YKK zippers are used throughout the pack
+    max_load: null
+    hip_belt:
+      value: none
+      basis: page
+      source: pack-hacker-cotopaxi-allpa-26l-daypack
+      read: '2026-12-24'
+      quote: Notably absent is a hip belt.
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets:
+      value:
+        count: 2
+        kind: stretch
+      basis: page
+      source: cotopaxi-allpa-26l-daypack-del-dia
+      read: '2026-12-24'
+      quote: mesh exterior water bottle pockets
+    hidden_pocket: null
+    luggage_pass_through:
+      value: true
+      basis: page
+      source: cotopaxi-allpa-26l-daypack-del-dia
+      read: '2026-12-24'
+      quote: the pass-through luggage strap on the back lets this pack sit upright on a roller
+features:
+- id: cotopaxi-allpa-26l-daypack-feature
+  text: A strap on the back keeps the pack upright on your suitcase as you wheel it.
+  scope: design
+  status: approved
+  sources:
+  - cotopaxi-allpa-26l-daypack
+  - cotopaxi-allpa-26l-daypack-del-dia
+  applies_to:
+  - allpa-26l-daypack-450d-840d
+  - allpa-26l-daypack-del-dia
+claims: []

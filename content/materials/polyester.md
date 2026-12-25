@@ -21,7 +21,7 @@ An independent fact-check on 23 Oct 2026 compared every number and claim on this
 
 - A reputable source on bottle-to-fibre vs textile-to-textile rPET, and on rPET vs virgin yarn quality.
 
-## Sources (41, numbered as on the page)
+## Sources (46, numbered as on the page)
 
 1. [Britannica — Polyethylene terephthalate](https://www.britannica.com/science/polyethylene-terephthalate)
 2. [Swicofil — Fibre density chart](https://www.swicofil.com/commerce/basic-information/yarn-manual/density-chart)
@@ -64,3 +64,8 @@ An independent fact-check on 23 Oct 2026 compared every number and claim on this
 39. [NIID — NEO N2 and N1L on Kickstarter](https://www.kickstarter.com/projects/485414743/neo-n2-and-n1l-evolve-your-everyday-carry)
 40. [Orbitkey — Daily Tote](https://www.orbitkey.com/products/daily-tote)
 41. [Db — Hugger Backpack 30L](https://dbjourney.com/en-us/products/hugger-backpack-30l-black-out)
+42. [Cotopaxi — Allpa 18L Daypack](https://www.cotopaxi.com/products/allpa-18l-daypack)
+43. [Cotopaxi — Allpa 26L Daypack](https://www.cotopaxi.com/products/allpa-26l-daypack)
+44. [Troubadour — Apex Backpack 4.0](https://www.troubadourgoods.com/products/apex-backpack)
+45. [Troubadour — Apex Slim Backpack](https://www.troubadourgoods.com/products/apex-slim-backpack)
+46. [Troubadour — Apex Travel Backpack](https://www.troubadourgoods.com/products/apex-travel-backpack)

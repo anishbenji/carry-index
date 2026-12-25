@@ -2512,6 +2512,8 @@ const approved: Record<string, { versions: string[]; comparison?: string }> = {
   "cotopaxi/cotopaxi-allpa-42l-travel-pack": {
     versions: ["allpa-42l-travel-pack-840d"],
   },
+  "cotopaxi/cotopaxi-allpa-18l-daypack": { versions: ["allpa-18l-daypack-450d-840d", "allpa-18l-daypack-del-dia"] },
+  "cotopaxi/cotopaxi-allpa-26l-daypack": { versions: ["allpa-26l-daypack-450d-840d", "allpa-26l-daypack-del-dia"] },
   "cotopaxi/cotopaxi-allpa-30l-gear-hauler-tote": {
     versions: ["allpa-30l-gear-hauler-tote-840d", "allpa-30l-gear-hauler-tote-del-dia"],
   },
@@ -2713,6 +2715,9 @@ const approved: Record<string, { versions: string[]; comparison?: string }> = {
   "pioneer-carry/pioneer-carry-threshold-pack": { versions: ["pioneer-carry-threshold-pack-mandarin-840"] },
   "pioneer-carry/pioneer-carry-duration-pack": { versions: ["pioneer-carry-duration-pack-mandarin-840"] },
   "pioneer-carry/pioneer-carry-savant-pack": { versions: ["pioneer-carry-savant-pack-mandarin-840"] },
+  "troubadour/troubadour-apex-backpack-4-0-22l": { versions: ["apex-backpack-4-0-22l-fortiweave"] },
+  "troubadour/troubadour-apex-slim-backpack-16l": { versions: ["apex-slim-backpack-16l-fortiweave"] },
+  "troubadour/troubadour-apex-travel-backpack-33l": { versions: ["apex-travel-backpack-33l-fortiweave"] },
   "ula-equipment/ula-cicada-22l": {
     versions: ["ultra-cicada", "ultra-cicada-ewp", "ultra-muse-cicada-ewp", "x50-cicada"],
   },
