@@ -109,7 +109,12 @@ variants:
       source: pioneer-carry-duration-pack
       read: '2026-12-25'
       quote: "Full-open main compartment"
-    laptop_access: null
+    laptop_access:
+      value: own_compartment
+      basis: page
+      source: brooks-review-pioneer-duration-pack-2
+      read: '2026-12-26'
+      quote: "The layout is simple: laptop compartment, main compartment, two front pockets."
     laptop_fits:
       value:
         inches: 17
