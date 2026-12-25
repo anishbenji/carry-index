@@ -10,7 +10,6 @@ import { BackpacksPage } from "../src/BackpacksPage.tsx";
 import { BagsPage } from "../src/BagsPage.tsx";
 import { chartLayout } from "../src/chart.ts";
 import { filterModels } from "../src/directory.ts";
-import { ESTIMATE } from "../src/format.ts";
 import { BagPage } from "../src/pages.tsx";
 import { initDirectory } from "../src/scripts/directory-dom.ts";
 import { initListing } from "../src/scripts/listing-dom.ts";
@@ -39,7 +38,7 @@ const small = bag("small", [{ ...only, capacityLitres: 1 }]);
 const large = bag("large", [{ ...only, capacityLitres: 4 }]);
 const all = [guess, two, small, large];
 /** What a reader sees or hears for the figure, whatever the owner settles the words on. */
-const MARKED = `${ESTIMATE.before}1.7 L${ESTIMATE.after}`;
+const MARKED = "about 1.7 L";
 
 const text = (el: Element | null | undefined) => el?.textContent?.replace(/\s+/g, " ").trim() ?? "";
 let dispose = () => {};
@@ -71,7 +70,7 @@ it.each([
 ])("marks the volume everywhere on the page of a bag of %s, and says it is ours", (_, model) => {
   const doc = mount(() => <BagPage model={model} drawing={undefined} references={CATALOGUE.references} />);
   expect(text(doc.querySelector(".lede"))).toContain(MARKED);
-  expect(volumeOf(doc)).toBe(`${MARKED} ${ESTIMATE.source}`);
+  expect(volumeOf(doc)).toBe("about 1.7 L our estimate");
   expect(bare(doc.body)).toBe(false);
   // The Versions table keeps the column's heading, with a dash under it.
   expect(text(doc.body)).not.toMatch(/\d\s*(?:g\/L|L\/lb)/);
@@ -152,5 +151,5 @@ it("marks it in the sharing picture, and in a list's range only where an estimat
     return words;
   };
   expect(chip(all)).toBe("1–4 L");
-  expect(chip([guess, large])).toBe(`${ESTIMATE.before}1.7–4 L${ESTIMATE.after}`);
+  expect(chip([guess, large])).toBe("about 1.7–4 L");
 });

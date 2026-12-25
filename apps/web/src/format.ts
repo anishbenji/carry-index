@@ -8,12 +8,12 @@ export function groupThousands(value: number): string {
   return String(value).replace(/\B(?=(\d{3})+$)/g, NNBSP);
 }
 
-/** The only words that mark a volume as our own estimate: round the figure, and as the bag page's source line. */
-export const ESTIMATE = { before: "about ", after: "", source: "our estimate" };
+/** The words that mark a volume as our own estimate: before the figure, and as the bag page's source line. */
+export const ESTIMATE = { before: "about ", source: "our estimate" };
 
 /** A shown volume, marked when it is our estimate. */
 export const markEstimate = (volume: string, estimated: boolean | undefined) =>
-  estimated ? `${ESTIMATE.before}${volume}${ESTIMATE.after}` : volume;
+  estimated ? `${ESTIMATE.before}${volume}` : volume;
 
 /** A capacity in litres, as published. */
 export function formatCapacity(litres: number): string {

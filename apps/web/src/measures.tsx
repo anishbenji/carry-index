@@ -27,7 +27,6 @@ const Volume = (props: { text: string; estimated?: boolean | undefined; range?: 
     <>
       {ESTIMATE.before}
       {figure()}
-      {ESTIMATE.after}
     </>
   ) : (
     figure()
