@@ -550,7 +550,7 @@ export function initDirectory(doc: Document): void {
       chosen = empty;
       clearFields();
       change(true);
-      (groups.find((group) => group.key === "maker")?.pills.find(({ pill }) => !pill.hidden)?.pill ?? select).focus();
+      openButton.focus({ preventScroll: true });
     });
     panel.append(...groups.map(({ box }) => box), field);
     if (packControls) field.append(reset);

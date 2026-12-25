@@ -147,6 +147,13 @@
     "proof": "Expected: persist invalid volume input across reload or drop zero-count shared range -> fails desktop-light and phone-light."
   },
   {
+    "file": "bags.spec.ts",
+    "title": "Reset filters moves the keyboard to Filter and sort without scrolling, and a second Enter filters nothing",
+    "tag": "light",
+    "reason": "No own width, as the phone's taller panel is where the page moved; dark changes colour only.",
+    "proof": "Run 25 Dec 2026: with focus on the first maker's button after a reset it failed desktop-light and phone-light."
+  },
+  {
     "file": "card-drawings.spec.ts",
     "title": "a sketch without dimensions has four unobstructed views and no rules on /backpacks",
     "tag": "light",
