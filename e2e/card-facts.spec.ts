@@ -158,3 +158,61 @@ test("a discontinued pack links both cards to the offer and credits its earlier 
   }
   await expect(page.locator(".pitch-by a")).toHaveAttribute("href", earlier);
 });
+
+test("a long source name in a spec cell stays whole where the sheet has room for it, and never widens the page", {
+  tag: "@once",
+}, async ({ page }) => {
+  await page.goto("/bags/almond-oak-25l-v2");
+  const link = page.locator(".card-checklist .sub a").first();
+  const lines = (name: string) =>
+    link.evaluate((a, name) => {
+      a.textContent = name;
+      const word = document.createRange();
+      word.selectNodeContents(a);
+      return new Set([...word.getClientRects()].map((box) => Math.round(box.top))).size;
+    }, name);
+  const past = () =>
+    page.evaluate(() => {
+      const grid = document.querySelector(".card-checklist") as HTMLElement;
+      return [document.documentElement.scrollWidth - innerWidth, grid.scrollWidth - grid.clientWidth];
+    });
+  for (const width of [320, 1100, 1280]) {
+    await page.setViewportSize({ width, height: 900 });
+    expect(await lines("FilmPhotography.eu"), `lines at ${width} px`).toBe(1);
+    expect(await past(), `overflow at ${width} px`).toEqual([0, 0]);
+    expect(await lines("FilmPhotography".repeat(6)), `lines of an overlong name at ${width} px`).toBeGreaterThan(1);
+    expect(await past(), `overflow of an overlong name at ${width} px`).toEqual([0, 0]);
+  }
+});
+
+test("the bracket after an archived copy link stays beside its arrow at every phone width, and never widens the page", {
+  tag: "@once",
+}, async ({ page }) => {
+  await page.goto("/bags/tortuga-travel-backpack-40l");
+  const dropped: string[] = [];
+  for (let width = 320; width <= 480; width += 5) {
+    await page.setViewportSize({ width, height: 900 });
+    const seen = await page.evaluate(() => {
+      const copies = [...document.querySelectorAll("main a")].filter(
+        (a) => a.textContent === "archived copy" && a.checkVisibility(),
+      );
+      const apart = copies.filter((a) => {
+        const text = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+        text.currentNode = a.lastChild as Node;
+        let next = text.nextNode();
+        while (next && !next.textContent?.includes(")")) next = text.nextNode();
+        if (!next) return true;
+        const bracket = document.createRange();
+        bracket.setStart(next, next.textContent?.indexOf(")") ?? 0);
+        bracket.setEnd(next, bracket.startOffset + 1);
+        const link = [...a.getClientRects()].at(-1);
+        return !link || bracket.getBoundingClientRect().top >= link.bottom - 4;
+      }).length;
+      return { copies: copies.length, apart, past: document.documentElement.scrollWidth - innerWidth };
+    });
+    expect(seen.copies, "archived copy links").toBeGreaterThan(0);
+    if (seen.apart > 0 || seen.past > 0)
+      dropped.push(`${width} px: ${seen.apart} apart, ${seen.past} px past the screen`);
+  }
+  expect(dropped).toEqual([]);
+});

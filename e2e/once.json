@@ -2912,6 +2912,13 @@
     "proof": "Expected: drop the --solo-draw zoom rules from gallery.css -> fails desktop-light at 32 px text."
   },
   {
+    "file": "bag-print.spec.ts",
+    "title": "the space held for the airline bars is not printed, on a bag page and a list card",
+    "tag": "once",
+    "reason": "Measures the print layout, which has no phone form; dark changes colour only.",
+    "proof": "Run 25 Dec 2026: on the styles before the fix it failed desktop-light, a height of 254 px in print where at most 2 was expected; without the body rule in listing.css it failed on /slings with 40 px of padding."
+  },
+  {
     "file": "bag-wide-layout.spec.ts",
     "title": "a strap that hangs below the back's body stays clear of the width line, its body level with the side's",
     "tag": "once",
@@ -2938,6 +2945,20 @@
     "tag": "once",
     "reason": "Sets the 1280 and 390 px widths itself to cross the 900 px switch; dark changes colour only.",
     "proof": "Expected: let viewer.ts count a visibility-hidden opener as shown -> fails desktop-light (focus stays in the closed dialog)."
+  },
+  {
+    "file": "card-facts.spec.ts",
+    "title": "a long source name in a spec cell stays whole where the sheet has room for it, and never widens the page",
+    "tag": "once",
+    "reason": "Sets 320, 1100 and 1280 px itself; dark changes colour only.",
+    "proof": "Run 25 Dec 2026: on the styles before the fix it failed desktop-light, 2 lines where 1 was expected, at 320 px."
+  },
+  {
+    "file": "card-facts.spec.ts",
+    "title": "the bracket after an archived copy link stays beside its arrow at every phone width, and never widens the page",
+    "tag": "once",
+    "reason": "Sets every fifth width from 320 to 480 px itself; dark changes colour only.",
+    "proof": "Run 25 Dec 2026: on the link before the fix it failed desktop-light, 1 bracket apart at 390 px."
   },
   {
     "file": "controls-steady.spec.ts",

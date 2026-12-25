@@ -721,6 +721,10 @@ main > section {
   }
 }
 @media print {
+  /* As in bag.css: no blank last page. */
+  body {
+    padding: 0;
+  }
   .chart,
   #packs .card,
   .table-scroll {
@@ -986,7 +990,7 @@ main > section {
     container-type: inline-size;
     border-top: 1px solid var(--l);
   }
-  @media (scripting: enabled) {
+  @media screen and (scripting: enabled) {
     /* Mean drawn heights in Archivo, including fit. See docs/public-site.md. */
     #packs {
       --card-320: 2354px;
