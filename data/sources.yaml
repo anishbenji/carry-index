@@ -4653,6 +4653,72 @@ bellroy-venture-messenger-22l:
   publisher: Bellroy
   archived: null
   last_ok: '2026-12-24'
+bellroy-venture-ready-duffel-40l:
+  url: https://bellroy.com/products/venture-ready-duffel?size=40l
+  kind: maker-page
+  publisher: Bellroy
+  archived: null
+  last_ok: '2026-12-24'
+bellroy-venture-ready-duffel-55l:
+  url: https://bellroy.com/products/venture-ready-duffel?size=55l
+  kind: maker-page
+  publisher: Bellroy
+  archived: null
+  last_ok: '2026-12-24'
+cotopaxi-allpa-60l-gear-hauler-tote:
+  url: https://www.cotopaxi.com/products/allpa-60l-gear-hauler-tote
+  kind: maker-page
+  publisher: Cotopaxi
+  archived: null
+  last_ok: '2026-12-24'
+cotopaxi-allpa-60l-gear-hauler-tote-other-colours:
+  url: https://www.cotopaxi.com/products/allpa-60l-gear-hauler-tote-6
+  kind: maker-page
+  publisher: Cotopaxi
+  archived: null
+  last_ok: '2026-12-24'
+cotopaxi-allpa-60l-gear-hauler-tote-del-dia:
+  url: https://www.cotopaxi.com/products/allpa-60l-gear-hauler-tote-del-dia
+  kind: maker-page
+  publisher: Cotopaxi
+  archived: null
+  last_ok: '2026-12-24'
+cotopaxi-allpa-60l-gear-hauler-tote-del-dia-dark:
+  url: https://www.cotopaxi.com/products/allpa-60l-gear-hauler-tote-del-dia-dark
+  kind: maker-page
+  publisher: Cotopaxi
+  archived: null
+  last_ok: '2026-12-24'
+cotopaxi-uk-allpa-60l-gear-hauler-tote-del-dia:
+  url: https://uk.cotopaxi.com/products/allpa-60l-gear-hauler-tote-del-dia-pt
+  kind: maker-page
+  publisher: Cotopaxi
+  archived: null
+  last_ok: '2026-12-24'
+cotopaxi-jp-allpa-60l-gear-hauler-tote-del-dia:
+  url: https://cotopaxi.jp/products/allpa-60l-gear-hauler-tote-del-dia
+  kind: maker-page
+  publisher: Cotopaxi
+  archived: null
+  last_ok: '2026-12-24'
+cotopaxi-allpa-30l-gear-hauler-tote:
+  url: https://www.cotopaxi.com/products/allpa-30l-gear-hauler-tote
+  kind: maker-page
+  publisher: Cotopaxi
+  archived: null
+  last_ok: '2026-12-24'
+cotopaxi-allpa-30l-gear-hauler-tote-del-dia:
+  url: https://www.cotopaxi.com/products/allpa-30l-gear-hauler-tote-del-dia-pt
+  kind: maker-page
+  publisher: Cotopaxi
+  archived: null
+  last_ok: '2026-12-24'
+cotopaxi-uk-allpa-30l-gear-hauler-tote-del-dia:
+  url: https://uk.cotopaxi.com/products/allpa-30l-gear-hauler-tote-del-dia
+  kind: maker-page
+  publisher: Cotopaxi
+  archived: null
+  last_ok: '2026-12-24'
 bellroy-venture-grab-pack-27l:
   url: https://bellroy.com/products/venture-grab-pack
   kind: maker-page
@@ -4667,18 +4733,6 @@ pack-hacker-bellroy-venture-grab-pack:
   last_ok: '2026-12-24'
 bellroy-venture-hauler-pack-57l:
   url: https://bellroy.com/products/venture-hauler-pack
-  kind: maker-page
-  publisher: Bellroy
-  archived: null
-  last_ok: '2026-12-24'
-bellroy-venture-ready-duffel-40l:
-  url: https://bellroy.com/products/venture-ready-duffel?size=40l
-  kind: maker-page
-  publisher: Bellroy
-  archived: null
-  last_ok: '2026-12-24'
-bellroy-venture-ready-duffel-55l:
-  url: https://bellroy.com/products/venture-ready-duffel?size=55l
   kind: maker-page
   publisher: Bellroy
   archived: null

@@ -130,8 +130,8 @@ test(
   },
 );
 
-/** The least room a live bag leaves beside a width or depth line: the NIID NEO N1L's has 0.8 px at 380 px. */
-const LINE_ROOM = 0.5;
+/** The least room a live bag may leave beside either end of a width or depth line (`bagLayout` counts some). */
+const LINE_ROOM = 3;
 
 async function checkLabelClearance(draw: Locator, slug: string, context: string) {
   const clearances = await draw.evaluate((el) => {
@@ -263,7 +263,11 @@ test("photo-free desktop sketches stay at the top of their column", { tag: "@onc
   const panel = await draw.boundingBox();
   const views = await draw.locator(".v-fs").boundingBox();
   const back = await draw.locator(".v-bi").boundingBox();
-  const caption = await draw.locator(".fig-cap").boundingBox();
+  // The four views share the first caption; each open view, or else the packed one, has its own below them.
+  const count = (view: string) => bag.drawings.filter((drawing) => drawing.view === view).length;
+  const captions = draw.locator(".fig-cap");
+  await expect(captions, `${bag.slug}'s captions`).toHaveCount(1 + (count("open") || count("packed")));
+  const caption = await captions.first().boundingBox();
   expect(views?.y).toBeLessThanOrEqual((panel?.y ?? 0) + 2);
   expect(back?.y).toBeLessThanOrEqual((panel?.y ?? 0) + 300);
   expect(caption?.y).toBeLessThanOrEqual((back?.y ?? 0) + 300);
@@ -305,7 +309,9 @@ for (const { widths, third } of LABEL_WIDTHS.flatMap((widths) => THIRDS.map((thi
       const unscaled = model.drawings.length - scaled;
       const { wide } = bagLayout(exportedDrawingSets()[slug], true);
       // A wide bag's back stands beside its side, so its second pair is the ¾ alone (D395), as for a bag without a back.
-      const second = recorded.filter((view) => view === "iso" || (view === "back" && !wide)).length;
+      const behind = recorded.filter((view) => view === "iso" || (view === "back" && !wide));
+      const second = behind.length;
+      const switchName = second > 1 ? /^Back & ¾ views/ : behind[0] === "back" ? /^Back view/ : /^¾ view/;
       for (const width of widths) {
         await openAtWidth(page, `/bags/${slug}`, width);
         const draw = page.locator("div.card .draw");
@@ -318,8 +324,7 @@ for (const { widths, third } of LABEL_WIDTHS.flatMap((widths) => THIRDS.map((thi
         const rulers: number[] = [];
         const captions: number[] = [];
         for (const checked of switched ? [false, true] : [false]) {
-          if (switched)
-            await page.getByRole("checkbox", { name: second === 1 ? /^¾ view/ : /Back & ¾ views/ }).setChecked(checked);
+          if (switched) await page.getByRole("checkbox", { name: switchName }).setChecked(checked);
           const images = draw.locator(".dviews img:visible");
           await expect(page.locator("div.card :is(.draw,.unscaled-panel) img:visible"), context).toHaveCount(
             (checked ? second : first) + unscaled,
@@ -418,13 +423,34 @@ for (const { widths, third } of LABEL_WIDTHS.flatMap((widths) => THIRDS.map((thi
         expect(Math.abs(result.end), context).toBeLessThanOrEqual(1);
         if (!wide) {
           // The two-row ¾ stands as tall as the back to its width line, or as its share of the row allows.
-          expect(Math.abs(result.iso - result.target), context).toBeLessThanOrEqual(2);
+          if (recorded.includes("iso")) expect(Math.abs(result.iso - result.target), context).toBeLessThanOrEqual(2);
           if (width < 900) expect(result.right, context).toBeGreaterThanOrEqual(8);
         }
       }
     }
   });
 }
+
+test("a ¾ too wide for its desktop row yields, so the back's labels stay inside the drawing area", {
+  tag: "@once",
+}, async ({ page }) => {
+  const sized = new Set(
+    exportedModels().flatMap(({ slug, builds }) => (builds.every((build) => build.dimensionsMm) ? slug : [])),
+  );
+  const slug = Object.entries(exportedDrawingSets()).find(
+    ([slug, set]) => sized.has(slug) && set.back && !set.back.tilt && set.iso && !bagLayout(set, true).wide,
+  )?.[0];
+  if (!slug) throw new Error("No two-row bag with published dimensions has a back and a ¾");
+  await openAtWidth(page, `/bags/${slug}`, 1280);
+  const draw = page.locator("div.card .draw");
+  const right = await draw.locator(".v-bi .vw:last-child img").evaluate((img: HTMLImageElement) => {
+    img.width *= 2;
+    img.height *= 2;
+    return (img.closest(".draw")?.getBoundingClientRect().right ?? 0) - img.getBoundingClientRect().right;
+  });
+  expect(right, slug).toBeGreaterThanOrEqual(8);
+  await checkLabelClearance(draw, slug, slug);
+});
 
 test("maximum captions reflow at 200 percent text with reachable credits", async ({ page, context }) => {
   await syntheticGallery(page);
@@ -513,53 +539,60 @@ test("viewer drawings ignore page alignment nudges", { tag: "@light" }, async ({
   expect(await image.evaluate((el) => getComputedStyle(el).translate)).toBe("none");
 });
 
-test("every live bag captions drawings by view without repeating its name", { tag: "@once" }, async ({ page }) => {
-  for (const slug of Object.keys(DRAWINGS)) {
-    await gotoReady(page, `/bags/${slug}`);
-    const name = (await page.locator("h1").textContent())?.trim();
-    if (!name) throw new Error("Missing bag name");
-    const opening = page.locator(".draw a[data-viewer]").first();
-    await expect(opening.locator("img")).toHaveAttribute(
-      "alt",
-      new RegExp(name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")),
-    );
-    const selected = page.locator(".bsw input:checked");
-    const version = (await selected.count()) ? await selected.inputValue() : "1";
-    const model = exportedModels().find((model) => model.slug === slug);
-    const catalogue = model?.photos ?? [];
-    const tiles = await page.locator(`.photos li[data-bp~="${version}"]`).evaluateAll((tiles) =>
-      tiles.map((tile) => ({
-        path: tile.querySelector("a")?.getAttribute("href"),
-        caption: tile.querySelector("a")?.getAttribute("data-caption"),
-        alt: tile.querySelector("img")?.alt,
-        credit: tile.querySelector("[data-photo-credit]")?.textContent,
-      })),
-    );
-    const photos = tiles.map((tile) => {
-      const photo = catalogue.find((p) => p.paths.webp_large === tile.path);
-      if (!photo || !tile.credit) throw new Error("Missing photo or credit");
-      const caption = curlyQuotes(photo.viewer_caption);
-      expect(tile.alt).toBe(curlyQuotes(photo.alt));
-      expect(tile.caption).toBe(caption === tile.alt ? null : caption);
-      return `${caption} · ${tile.credit}`;
-    });
-    await opening.click();
-    await page.getByRole("dialog").waitFor();
-    const captions = await page.locator(".viewer figcaption").allTextContents();
-    const names: Record<string, string> = { front: "Front", side: "Side", back: "Back", iso: "¾" };
-    const expected = recordedViews(slug).map((view) => names[view] ?? view);
-    if (model?.drawings.some((d) => d.view === "packed")) expected.push("Packed");
-    for (const drawing of model?.drawings ?? []) {
-      if (drawing.view === "open" && drawing.label) expected.push(drawing.label);
+const CAPTION_PARTS = 4;
+for (let part = 1; part <= CAPTION_PARTS; part++) {
+  test(`every live bag captions drawings by view without repeating its name (part ${part} of ${CAPTION_PARTS})`, {
+    tag: "@once",
+  }, async ({ page }) => {
+    const bags = DRAWN.filter((_, index) => index % CAPTION_PARTS === part - 1);
+    expect(bags.length).toBeGreaterThan(0);
+    for (const [slug] of bags) {
+      await gotoReady(page, `/bags/${slug}`);
+      const name = (await page.locator("h1").textContent())?.trim();
+      if (!name) throw new Error("Missing bag name");
+      const opening = page.locator(".draw a[data-viewer]").first();
+      await expect(opening.locator("img")).toHaveAttribute(
+        "alt",
+        new RegExp(name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")),
+      );
+      const selected = page.locator(".bsw input:checked");
+      const version = (await selected.count()) ? await selected.inputValue() : "1";
+      const model = exportedModels().find((model) => model.slug === slug);
+      const catalogue = model?.photos ?? [];
+      const tiles = await page.locator(`.photos li[data-bp~="${version}"]`).evaluateAll((tiles) =>
+        tiles.map((tile) => ({
+          path: tile.querySelector("a")?.getAttribute("href"),
+          caption: tile.querySelector("a")?.getAttribute("data-caption"),
+          alt: tile.querySelector("img")?.alt,
+          credit: tile.querySelector("[data-photo-credit]")?.textContent,
+        })),
+      );
+      const photos = tiles.map((tile) => {
+        const photo = catalogue.find((p) => p.paths.webp_large === tile.path);
+        if (!photo || !tile.credit) throw new Error("Missing photo or credit");
+        const caption = curlyQuotes(photo.viewer_caption);
+        expect(tile.alt).toBe(curlyQuotes(photo.alt));
+        expect(tile.caption).toBe(caption === tile.alt ? null : caption);
+        return `${caption} · ${tile.credit}`;
+      });
+      await opening.click();
+      await page.getByRole("dialog").waitFor();
+      const captions = await page.locator(".viewer figcaption").allTextContents();
+      const names: Record<string, string> = { front: "Front", side: "Side", back: "Back", iso: "¾" };
+      const expected = recordedViews(slug).map((view) => names[view] ?? view);
+      if (model?.drawings.some((d) => d.view === "packed")) expected.push("Packed");
+      for (const drawing of model?.drawings ?? []) {
+        if (drawing.view === "open" && drawing.label) expected.push(drawing.label);
+      }
+      expect(captions, slug).toHaveLength(expected.length + photos.length);
+      const drawings = captions.slice(0, expected.length);
+      expect(drawings, slug).toEqual(expected);
+      for (const caption of drawings) expect(caption, slug).not.toContain(name);
+      expect(captions.slice(expected.length), slug).toEqual(photos);
+      await expect(page.locator(".viewer [role=status]")).toHaveText(`1 of ${expected.length + photos.length}: Front`);
     }
-    expect(captions, slug).toHaveLength(expected.length + photos.length);
-    const drawings = captions.slice(0, expected.length);
-    expect(drawings, slug).toEqual(expected);
-    for (const caption of drawings) expect(caption, slug).not.toContain(name);
-    expect(captions.slice(expected.length), slug).toEqual(photos);
-    await expect(page.locator(".viewer [role=status]")).toHaveText(`1 of ${expected.length + photos.length}: Front`);
-  }
-});
+  });
+}
 
 test("phone strip has no vertical scroll and contains its 44px drawing switch", { tag: "@phone-light" }, async ({
   page,

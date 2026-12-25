@@ -118,6 +118,17 @@ export function modelSummary(model: PublicModel): BagSummary {
   return summary;
 }
 
+/**
+ * The size a bag expands to, for the lines that give one volume for all its versions: undefined unless each of them has
+ * that volume and that larger size, so a version that does not expand never seems to.
+ */
+export function bagExpandsTo(model: PublicModel): number | undefined {
+  const { capacity, current } = modelSummary(model);
+  const litres = current[0].expandsTo?.litres;
+  const shared = capacity[0].value === capacity[1].value && current.every((b) => b.expandsTo?.litres === litres);
+  return shared ? litres : undefined;
+}
+
 /** Bags of one weight go by name, or with `keepTies` stay in the order given. */
 export function modelsByLightest(models: readonly PublicModel[], keepTies = false): PublicModel[] {
   return models

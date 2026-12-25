@@ -1603,6 +1603,68 @@ describe("packed figures", () => {
   });
 });
 
+describe("expands_to_l", () => {
+  const record = (litres: string, field = "expands_to_l") =>
+    withChecks(
+      `  - date: '2026-12-15'\n    source: example-campaign\n    basis: page\n    fields: [${field}]\n`,
+    ).replace("  weight_g: 812", `  expands_to_l: ${litres}\n  weight_g: 812`);
+
+  it("exports the larger size with its own source and changes no other figure", () => {
+    expect(lightOf(record("40.5"))).toEqual({
+      ...lightOf(MODEL),
+      expandsTo: {
+        litres: 40.5,
+        source: { name: "Example Maker", checked: "2026-12-15", url: "https://maker.example.com/campaign" },
+      },
+    });
+  });
+
+  it("is withheld and reported when no public check covers it", () => {
+    const withheld: Withheld[] = [];
+    const build = publicExportFrom(one(record("40", "weight_g")), (w) => withheld.push(w)).models[0]?.builds[0];
+    expect(build).not.toHaveProperty("expandsTo");
+    expect(withheld).toContainEqual({
+      file: "data/bags/x/model-0.yaml",
+      field: "variants[example-pack-30l-light].expands_to_l",
+      reason: "no-source",
+    });
+  });
+
+  it.each(["30", "29.9"])("is refused when it is not larger than volume_l (%s), checked or not", (litres) => {
+    for (const field of ["expands_to_l", "weight_g"])
+      expect(() => lightOf(record(litres, field))).toThrow(/expands_to_l must be larger than volume_l/);
+  });
+
+  it.each(["0", "-40", "'40'"])("is refused when it is not a positive number (%s)", (litres) => {
+    expect(() => lightOf(record(litres))).toThrow(/expands_to_l/);
+  });
+
+  it.each([
+    ["equal to volume_l", "  volume_l: 30\n  expands_to_l: 30\n"],
+    ["smaller than volume_l", "  volume_l: 30\n  expands_to_l: 29\n"],
+    ["without volume_l", "  expands_to_l: 40\n"],
+    ["with an empty volume_l", "  volume_l:\n  expands_to_l: 40\n"],
+    ["with a negative volume_l", "  volume_l: -1\n  expands_to_l: 40\n"],
+  ])("is refused on a comparison-only record when it is %s", (_, figures) => {
+    const text = MODEL.replace("  volume_l: 30\n  weight_g: 1500\n", `${figures}  weight_g: 1500\n`);
+    expect(text).not.toBe(MODEL);
+    expect(() => lightOf(text)).toThrow(
+      "data/bags/x/model-0.yaml: build example-pack-30l-nylon: expands_to_l must be larger than volume_l",
+    );
+  });
+
+  it("is accepted on a comparison-only record when it is larger, and changes nothing public", () => {
+    const text = MODEL.replace("  weight_g: 1500\n", "  expands_to_l: 40\n  weight_g: 1500\n");
+    expect(text).not.toBe(MODEL);
+    expect(publicExportFrom(one(text))).toEqual(publicExportFrom(one(MODEL)));
+  });
+
+  it("is refused on a listed build without volume_l", () => {
+    const text = record("40").replace("  volume_l: 30\n", "");
+    expect(() => lightOf(text)).toThrow("build example-pack-30l-light: expands_to_l must be larger than volume_l");
+  });
+});
+
 describe("publicExportFrom: which check a source comes from (round 2, I1)", () => {
   it("takes the spec source from the latest-dated check covering weight_g, not the first in the file", () => {
     const text = withChecks(
@@ -2318,14 +2380,14 @@ const approved: Record<string, { versions: string[]; comparison?: string }> = {
   },
   "bellroy/bellroy-venture-messenger-16l": { versions: ["bellroy-venture-messenger-16l-baida-nylon"] },
   "bellroy/bellroy-venture-messenger-22l": { versions: ["bellroy-venture-messenger-22l-baida-nylon"] },
-  "bellroy/bellroy-venture-grab-pack-27l": { versions: ["bellroy-venture-grab-pack-27l-coated-baida-ripstop"] },
-  "bellroy/bellroy-venture-hauler-pack-57l": { versions: ["bellroy-venture-hauler-pack-57l-coated-baida-ripstop"] },
+  "bellroy/carryology-essentials-sling": { versions: ["carryology-essentials-sling-baida-nylon"] },
   "bellroy/bellroy-venture-ready-duffel-40l": { versions: ["bellroy-venture-ready-duffel-40l-baida-nylon"] },
   "bellroy/bellroy-venture-ready-duffel-55l": { versions: ["bellroy-venture-ready-duffel-55l-baida-nylon"] },
+  "bellroy/bellroy-venture-grab-pack-27l": { versions: ["bellroy-venture-grab-pack-27l-coated-baida-ripstop"] },
+  "bellroy/bellroy-venture-hauler-pack-57l": { versions: ["bellroy-venture-hauler-pack-57l-coated-baida-ripstop"] },
   "bellroy/bellroy-venture-travel-pack-26l": { versions: ["bellroy-venture-travel-pack-26l-element-coated-nylon"] },
   "bellroy/bellroy-lite-travel-pack-30l": { versions: ["bellroy-lite-travel-pack-30l-dura-lite-nylon"] },
   "bellroy/bellroy-lite-travel-pack-38l": { versions: ["bellroy-lite-travel-pack-38l-dura-lite-nylon"] },
-  "bellroy/carryology-essentials-sling": { versions: ["carryology-essentials-sling-baida-nylon"] },
   "cotopaxi/cotopaxi-allpa-28l-travel-pack": {
     versions: ["allpa-28l-travel-pack-840d", "allpa-28l-travel-pack-del-dia"],
   },
@@ -2334,6 +2396,12 @@ const approved: Record<string, { versions: string[]; comparison?: string }> = {
   },
   "cotopaxi/cotopaxi-allpa-42l-travel-pack": {
     versions: ["allpa-42l-travel-pack-840d"],
+  },
+  "cotopaxi/cotopaxi-allpa-30l-gear-hauler-tote": {
+    versions: ["allpa-30l-gear-hauler-tote-840d", "allpa-30l-gear-hauler-tote-del-dia"],
+  },
+  "cotopaxi/cotopaxi-allpa-60l-gear-hauler-tote": {
+    versions: ["allpa-60l-gear-hauler-tote-840d", "allpa-60l-gear-hauler-tote-del-dia"],
   },
   "ctactical/ctactical-ct15-lite": {
     versions: [

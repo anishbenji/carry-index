@@ -36,6 +36,13 @@ model:
     shows_variant: null
     credit: Carry Journal
     permission: own
+  - file: drawings/mmtm/sketch/mmtm-sketch-open.svg
+    kind: drawing
+    view: open
+    label: Main compartment
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
   photos: []
   reviews:
   - source: pack-hacker-alpaka-momentum-backpack

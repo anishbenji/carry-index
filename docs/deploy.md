@@ -363,10 +363,13 @@ read it. Only approve public material. This workflow starts after it lands on `m
    run's `preview-site` by the summarized artifact ID into runner temp. Immediately before the gate, it
    checks the PR is still open against main at the approved head. The site and graph are inputs. Main's
    `bin.ts preview` seals and scans the site, emits its own `wrangler.jsonc`, checks the graph and requires
-   exactly one `X-Robots-Tag: noindex` for each of the six preview URLs before starting Wrangler.
+   exactly one `X-Robots-Tag: noindex` for each previewed page in `builtPages` (`/`, `/bags`, `/backpacks`,
+   the fabric backpack pages, `/bags/aer-city-pack-2`, `/fabrics/ultra`, any built combined listing, and every
+   numbered or comparison fallback page) before starting Wrangler.
    Both Workers use the same dry run, upload, verification, promotion and rollback checks.
-5. The credential-free smoke step compares six pages byte for byte and checks all seven security headers,
-   exact `X-Robots-Tag: noindex`, every redirect with a query, `/bags#backpacks` and a past-end 404.
+5. The credential-free smoke step compares every page in `builtPages` byte for byte and checks all seven security
+   headers, exact `X-Robots-Tag: noindex`, every redirect with a query, `/bags#backpacks` and a past-end 404 on
+   `/backpacks` and each built combined listing.
    Every short-address rule from main must still be present. The summary says when main has none.
    A PR that deliberately changes a short-address redirect fails the preview smoke check until main carries the change.
    A separate runner collects one Lighthouse run on `/backpacks`, prints scores in the summary and keeps
@@ -500,6 +503,26 @@ instead: the command applies those rules only when given `--warn-speed-budgets l
 ([live server-response amendment](adr/amendments/0017-live-server-response-stalls.md),
 [live blocking-time amendment](adr/amendments/0017-live-blocking-middle.md)). Every call, local and pull request
 included, refuses a run whose report is a copy of another, also when its keys are written in another order.
+
+**The local warm-up.** Before it asks the live site for anything, the live check serves the `--built` folder on
+127.0.0.1:8828 (`e2e/serve.ts`) and loads each of the shard's pages from there once, in the same Chrome with the same
+Lighthouse settings. So the live loads are judged on a runner that has already drawn the page. In 54 live checks to
+24 December 2026, the first load on a runner had a blocking time of 50 ms or more in 298 of 426 shards, against 9 of 852
+for the two loads after it, which left the middle of three as, in effect, the worse of two.
+
+A probe on 24 December 2026 (run 51637660966) tried the idea on 20 fresh runners of one image, with a stand-in script and
+one page, `/backpacks/x-pac`. The first live load was slow on 0 of 8 runners that had loaded a local copy first, on 8 of 8
+that went straight to the live site, and on 3 of 4 that had loaded `https://example.com` first. The local copy's own load
+was slow on all 8. It did not try other pages, and how slow a first load is differs by kind of page.
+
+What this gives up: a first live load can now be faster than a reader's first visit in a browser they have just started,
+in load time as well as blocking time. All three live loads are still judged, under the same limits.
+
+The warm-up's Chrome can reach only 127.0.0.1, so it cannot fill Cloudflare's cache. Its blocking time is printed as "not
+judged" and counts for nothing. If the warm-up fails, the log says so and the judged loads go ahead, on a runner that may
+be cold, or warmed by some of its pages. Each stage has a limit: 60 s for the server to answer, 2 minutes and 10 s for the
+loads and ending them, and 10 s for the server to stop before its process group is killed. Runs of a locally served build,
+pull requests included, have no warm-up.
 
 On pull requests and pushes to `main`, CI's `lighthouse` job passes `--one-run`: each page runs once, every budget
 below is judged on that run except LCP minus TTFB and total blocking time, and those two are printed as "not judged

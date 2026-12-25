@@ -1,5 +1,12 @@
 [
   {
+    "file": "airline-fit.spec.ts",
+    "title": "At a glance keeps its space above airline fit on a bag without points, on its page and its card",
+    "tag": "once",
+    "reason": "Sets 320, 390, 768 and 1280 px itself; dark changes colour only.",
+    "proof": "Run 25 Dec 2026: without the bottom margin on .ataglance it failed desktop-light, a gap of 0 where 24 was expected, at 320 px on the bag page."
+  },
+  {
     "file": "bag-four-views.spec.ts",
     "title": "every desktop bag page stacks its declared drawings with no switch, and the panel ends at its bar",
     "tag": "once",
@@ -467,6 +474,48 @@
     "tag": "light",
     "reason": "No own width; checks .table-scroll visibility & visible tbody rows on truncated HTML across desktop and phone.",
     "proof": "Expected: remove .table-scroll visibility fallback animation -> fails desktop-light and phone-light."
+  },
+  {
+    "file": "cold-section-links.spec.ts",
+    "title": "/backpacks/x-pac?build=structured#map stays in place at 320 px when its filters apply after paint",
+    "tag": "phone-light",
+    "reason": "Sets a 320x900 window itself; dark changes colour only.",
+    "proof": "Run 24 Dec 2026: without the hold on numbered lists Chromium reported a layout shift; failed phone-light."
+  },
+  {
+    "file": "cold-section-links.spec.ts",
+    "title": "/slings?type=crossbody#map stays in place at 320 px when its filters apply after paint",
+    "tag": "phone-light",
+    "reason": "Sets a 320x900 window itself; dark changes colour only.",
+    "proof": "Run 24 Dec 2026: without the fresh layout Chromium reported a layout shift; failed phone-light."
+  },
+  {
+    "file": "cold-section-links.spec.ts",
+    "title": "a filtered list's chart stays in place when it clears the filters at 320 px",
+    "tag": "phone-light",
+    "reason": "Sets a 320x900 window itself; dark changes colour only.",
+    "proof": "Run 24 Dec 2026: without the hold on numbered lists clearing the filters moved #map 23,045 px; failed phone-light."
+  },
+  {
+    "file": "cold-section-links.spec.ts",
+    "title": "/backpacks/x-pac?build=structured#map stays in place at 1280 px when its filters apply after paint",
+    "tag": "once",
+    "reason": "Sets a 1280x900 window itself; dark changes colour only.",
+    "proof": "Run 24 Dec 2026: without the hold on numbered lists #map moved 640 px; failed desktop-light."
+  },
+  {
+    "file": "cold-section-links.spec.ts",
+    "title": "/slings?type=crossbody#map stays in place at 1280 px when its filters apply after paint",
+    "tag": "once",
+    "reason": "Sets a 1280x900 window itself; dark changes colour only.",
+    "proof": "Run 24 Dec 2026: without the fresh layout Chromium reported a layout shift; failed desktop-light."
+  },
+  {
+    "file": "cold-section-links.spec.ts",
+    "title": "a filtered list's chart stays in place when it clears the filters at 1280 px",
+    "tag": "once",
+    "reason": "Sets a 1280x900 window itself; dark changes colour only.",
+    "proof": "Run 24 Dec 2026: without the hold on numbered lists clearing the filters moved #map 12,681 px; failed desktop-light."
   },
   {
     "file": "comparison-phone.spec.ts",
@@ -1758,6 +1807,13 @@
   },
   {
     "file": "photos.spec.ts",
+    "title": "a ¾ too wide for its desktop row yields, so the back's labels stay inside the drawing area",
+    "tag": "once",
+    "reason": "Sets 1280 px itself, and only the desktop row has this padding; dark changes colour only.",
+    "proof": "Run 25 Dec 2026: without the second row's extra padding it failed desktop-light, the back's height label 3.9 px from the edge where 8 is needed."
+  },
+  {
+    "file": "photos.spec.ts",
     "title": "320–430 px drawing pairs and their dimension lines fit, with no switch height change",
     "tag": "phone-light",
     "reason": "Sets phone width 320-430/412 px only.",
@@ -1898,7 +1954,28 @@
   },
   {
     "file": "photos.spec.ts",
-    "title": "every live bag captions drawings by view without repeating its name",
+    "title": "every live bag captions drawings by view without repeating its name (part 1 of 4)",
+    "tag": "once",
+    "reason": "Non-layout HTML text check: checks drawing caption text on every live bag page; no viewport/theme rule.",
+    "proof": "Expected: repeat bag name in drawing caption -> fails desktop-light."
+  },
+  {
+    "file": "photos.spec.ts",
+    "title": "every live bag captions drawings by view without repeating its name (part 2 of 4)",
+    "tag": "once",
+    "reason": "Non-layout HTML text check: checks drawing caption text on every live bag page; no viewport/theme rule.",
+    "proof": "Expected: repeat bag name in drawing caption -> fails desktop-light."
+  },
+  {
+    "file": "photos.spec.ts",
+    "title": "every live bag captions drawings by view without repeating its name (part 3 of 4)",
+    "tag": "once",
+    "reason": "Non-layout HTML text check: checks drawing caption text on every live bag page; no viewport/theme rule.",
+    "proof": "Expected: repeat bag name in drawing caption -> fails desktop-light."
+  },
+  {
+    "file": "photos.spec.ts",
+    "title": "every live bag captions drawings by view without repeating its name (part 4 of 4)",
     "tag": "once",
     "reason": "Non-layout HTML text check: checks drawing caption text on every live bag page; no viewport/theme rule.",
     "proof": "Expected: repeat bag name in drawing caption -> fails desktop-light."
@@ -2101,7 +2178,35 @@
   },
   {
     "file": "site.spec.ts",
-    "title": "nothing but the page, the font and the page's own images starts before the largest paint on Slow 4G, and the controls module comes after it and after the load event (ADR-0051)",
+    "title": "nothing but the page, the font and the page's own images starts before the largest paint on Slow 4G, and the controls module comes after it and after the load event (ADR-0051), on /backpacks/uhmwpe",
+    "tag": "light",
+    "reason": "Uses project viewport (Slow 4G LCP or keyboard focus/scroll order); dark adds no branch.",
+    "proof": "Expected: load controls before LCP/load on Slow 4G (ADR-0051) -> fails desktop-light and phone-light."
+  },
+  {
+    "file": "site.spec.ts",
+    "title": "nothing but the page, the font and the page's own images starts before the largest paint on Slow 4G, and the controls module comes after it and after the load event (ADR-0051), on /backpacks",
+    "tag": "light",
+    "reason": "Uses project viewport (Slow 4G LCP or keyboard focus/scroll order); dark adds no branch.",
+    "proof": "Expected: load controls before LCP/load on Slow 4G (ADR-0051) -> fails desktop-light and phone-light."
+  },
+  {
+    "file": "site.spec.ts",
+    "title": "nothing but the page, the font and the page's own images starts before the largest paint on Slow 4G, and the controls module comes after it and after the load event (ADR-0051), on /bags",
+    "tag": "light",
+    "reason": "Uses project viewport (Slow 4G LCP or keyboard focus/scroll order); dark adds no branch.",
+    "proof": "Expected: load controls before LCP/load on Slow 4G (ADR-0051) -> fails desktop-light and phone-light."
+  },
+  {
+    "file": "site.spec.ts",
+    "title": "nothing but the page, the font and the page's own images starts before the largest paint on Slow 4G, and the controls module comes after it and after the load event (ADR-0051), on /bags/tortuga-superlite-backpack",
+    "tag": "light",
+    "reason": "Uses project viewport (Slow 4G LCP or keyboard focus/scroll order); dark adds no branch.",
+    "proof": "Expected: load controls before LCP/load on Slow 4G (ADR-0051) -> fails desktop-light and phone-light."
+  },
+  {
+    "file": "site.spec.ts",
+    "title": "nothing but the page, the font and the page's own images starts before the largest paint on Slow 4G, and the controls module comes after it and after the load event (ADR-0051), on /fabrics/ultra",
     "tag": "light",
     "reason": "Uses project viewport (Slow 4G LCP or keyboard focus/scroll order); dark adds no branch.",
     "proof": "Expected: load controls before LCP/load on Slow 4G (ADR-0051) -> fails desktop-light and phone-light."
@@ -2542,24 +2647,87 @@
   },
   {
     "file": "drawings-scale.spec.ts",
-    "title": "at 320 px a bag page's drawing paints its box to the bottom",
+    "title": "at 320 px a bag page's drawing paints its box to the bottom (part 1 of 4)",
     "tag": "phone-light",
     "reason": "Sets a 320 px phone width explicitly; dark changes colour only.",
-    "proof": "Proved: drop the bag-page 3/4 height:auto rule in bag.css -> fails phone-light at 320 px (Matador 18L Personal Item Travel Pack 3/4 foot 2.9 px above its box)."
+    "proof": "Proved: drop the bag-page 3/4 height:auto rule in bag.css -> fails phone-light at 320 px (able-carry-thirteen-daybag-13l 3/4 foot 3.1 px above its box)."
   },
   {
     "file": "drawings-scale.spec.ts",
-    "title": "at 380 px a bag page's drawing paints its box to the bottom",
+    "title": "at 320 px a bag page's drawing paints its box to the bottom (part 2 of 4)",
+    "tag": "phone-light",
+    "reason": "Sets a 320 px phone width explicitly; dark changes colour only.",
+    "proof": "Proved: drop the bag-page 3/4 height:auto rule in bag.css -> fails phone-light at 320 px (scarters-terminal-backpack-t2 3/4 foot 5.0 px above its box)."
+  },
+  {
+    "file": "drawings-scale.spec.ts",
+    "title": "at 320 px a bag page's drawing paints its box to the bottom (part 3 of 4)",
+    "tag": "phone-light",
+    "reason": "Sets a 320 px phone width explicitly; dark changes colour only.",
+    "proof": "Proved: drop the bag-page 3/4 height:auto rule in bag.css -> fails phone-light at 320 px (scarters-terminal-backpack-v1 3/4 foot 1.5 px above its box)."
+  },
+  {
+    "file": "drawings-scale.spec.ts",
+    "title": "at 320 px a bag page's drawing paints its box to the bottom (part 4 of 4)",
+    "tag": "phone-light",
+    "reason": "Sets a 320 px phone width explicitly; dark changes colour only.",
+    "proof": "Proved: drop the bag-page 3/4 height:auto rule in bag.css -> fails phone-light at 320 px (matador-18l-personal-item-travel-pack 3/4 foot 2.9 px above its box)."
+  },
+  {
+    "file": "drawings-scale.spec.ts",
+    "title": "at 380 px a bag page's drawing paints its box to the bottom (part 1 of 4)",
     "tag": "phone-light",
     "reason": "Sets a 380 px phone width explicitly; dark changes colour only.",
-    "proof": "Proved: drop the bag-page 3/4 height:auto rule in bag.css -> fails phone-light at 380 px (Aer City Pack Pro 2 24L 3/4 foot 6.1 px above its box)."
+    "proof": "Proved: drop the bag-page 3/4 height:auto rule in bag.css -> fails phone-light at 380 px (able-carry-thirteen-daybag-13l 3/4 foot 14.6 px above its box)."
   },
   {
     "file": "drawings-scale.spec.ts",
-    "title": "at 390 px a bag page's drawing paints its box to the bottom",
+    "title": "at 380 px a bag page's drawing paints its box to the bottom (part 2 of 4)",
+    "tag": "phone-light",
+    "reason": "Sets a 380 px phone width explicitly; dark changes colour only.",
+    "proof": "Proved: drop the bag-page 3/4 height:auto rule in bag.css -> fails phone-light at 380 px (fyro-levo-36l 3/4 foot 7.2 px above its box)."
+  },
+  {
+    "file": "drawings-scale.spec.ts",
+    "title": "at 380 px a bag page's drawing paints its box to the bottom (part 3 of 4)",
+    "tag": "phone-light",
+    "reason": "Sets a 380 px phone width explicitly; dark changes colour only.",
+    "proof": "Proved: drop the bag-page 3/4 height:auto rule in bag.css -> fails phone-light at 380 px (pioneer-carry-panda-pack 3/4 foot 7.2 px above its box)."
+  },
+  {
+    "file": "drawings-scale.spec.ts",
+    "title": "at 380 px a bag page's drawing paints its box to the bottom (part 4 of 4)",
+    "tag": "phone-light",
+    "reason": "Sets a 380 px phone width explicitly; dark changes colour only.",
+    "proof": "Proved: drop the bag-page 3/4 height:auto rule in bag.css -> fails phone-light at 380 px (able-carry-daily-plus-21l 3/4 foot 8.1 px above its box)."
+  },
+  {
+    "file": "drawings-scale.spec.ts",
+    "title": "at 390 px a bag page's drawing paints its box to the bottom (part 1 of 4)",
     "tag": "phone-light",
     "reason": "Sets a 390 px phone width explicitly; dark changes colour only.",
-    "proof": "Proved: drop the bag-page 3/4 height:auto rule in bag.css -> fails phone-light at 390 px (Matador 18L Personal Item Travel Pack 3/4 foot 8.6 px above its box)."
+    "proof": "Proved: drop the bag-page 3/4 height:auto rule in bag.css -> fails phone-light at 390 px (able-carry-thirteen-daybag-13l 3/4 foot 8.6 px above its box)."
+  },
+  {
+    "file": "drawings-scale.spec.ts",
+    "title": "at 390 px a bag page's drawing paints its box to the bottom (part 2 of 4)",
+    "tag": "phone-light",
+    "reason": "Sets a 390 px phone width explicitly; dark changes colour only.",
+    "proof": "Proved: drop the bag-page 3/4 height:auto rule in bag.css -> fails phone-light at 390 px (fyro-levo-36l 3/4 foot 1.0 px above its box)."
+  },
+  {
+    "file": "drawings-scale.spec.ts",
+    "title": "at 390 px a bag page's drawing paints its box to the bottom (part 3 of 4)",
+    "tag": "phone-light",
+    "reason": "Sets a 390 px phone width explicitly; dark changes colour only.",
+    "proof": "Proved: drop the bag-page 3/4 height:auto rule in bag.css -> fails phone-light at 390 px (pioneer-carry-panda-pack 3/4 foot 0.7 px above its box)."
+  },
+  {
+    "file": "drawings-scale.spec.ts",
+    "title": "at 390 px a bag page's drawing paints its box to the bottom (part 4 of 4)",
+    "tag": "phone-light",
+    "reason": "Sets a 390 px phone width explicitly; dark changes colour only.",
+    "proof": "Proved: drop the bag-page 3/4 height:auto rule in bag.css -> fails phone-light at 390 px (able-carry-daily-plus-21l 3/4 foot 2.1 px above its box)."
   },
   {
     "file": "drawings-scale.spec.ts",
@@ -2749,6 +2917,13 @@
     "tag": "once",
     "reason": "Which data files load, and when, was the same in all four setups; width and theme change only how the chart is drawn.",
     "proof": "Run 24 Dec 2026: loading the chart at once, fetching another chart's file with the data, and fetching one on a units or theme change each failed desktop-light on this page; untagged, the first two failed all four setups."
+  },
+  {
+    "file": "weight-chart.spec.ts",
+    "title": "a filter that hides fabric colours moves nothing below the chart's key",
+    "tag": "once",
+    "reason": "Sets 568 and 320 px widths and the text size itself; dark changes colour only.",
+    "proof": "Run 25 Dec 2026: main's key, one line shorter at 320 px with the filter on -> failed desktop-light."
   },
   {
     "file": "weight-zoom.spec.ts",

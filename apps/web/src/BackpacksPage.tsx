@@ -449,8 +449,12 @@ export function BackpacksPage(props: {
                 </div>
                 <small>
                   <Show when={props.plot.fabrics.length > 0}>
-                    <For each={props.plot.fabrics}>{(name) => <span hidden={!name}>{name}</span>}</For>
-                    <br />
+                    <bdi>
+                      <For each={props.plot.fabrics.filter(Boolean)}>{(name) => <bdi>{name}</bdi>}</For>
+                    </bdi>
+                    <bdi>
+                      <For each={props.plot.fabrics}>{(name) => <span hidden={!name}>{name}</span>}</For>
+                    </bdi>
                   </Show>
                   {[
                     classes.length > 1 && `${classes.map((c) => `${MARKS[c]} ${CLASS_NAMES[c]}`).join(" ")}.`,
