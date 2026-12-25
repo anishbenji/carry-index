@@ -490,3 +490,23 @@ test.describe("on the published list's numbered pages", () => {
   test.beforeEach(({ request }) => onlySplit(request, LISTING));
   returns(true);
 });
+
+for (const path of ["/backpacks", "/slings"]) {
+  test(`Back from page 2 of ${path} returns to the page link used, with the focus and on screen`, {
+    tag: "@once",
+  }, async ({ page }) => {
+    await page.goto(path);
+    await expect(page.locator("[data-facets][data-ready]")).toBeVisible();
+    const link = page.locator("[data-pages]").getByText("Page 2", { exact: true });
+    await link.focus();
+    await page.keyboard.press("Enter");
+    await expect(page.locator("#packsH")).toBeFocused();
+    await expect(page.locator("[data-count]")).toContainText("Page 2 of");
+    await page.goBack();
+    await expect(page).toHaveURL(path);
+    await expect(link).toBeFocused();
+    // The cards above it can still settle.
+    await page.waitForTimeout(500);
+    await expect(link).toBeInViewport();
+  });
+}
