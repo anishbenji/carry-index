@@ -15,3 +15,4 @@
 ### Changed
 
 - The UHMWPE article adds the 400D version of ALPAKA's Ultradyne.
+- "Nylon by maker" adds eight of these bags: the three Aer bags, the Elements Tech Case Mini and the four Pioneer Carry backpacks.
