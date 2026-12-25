@@ -272,7 +272,7 @@ describe("the first wash bag", () => {
     ]);
     const home = pages.find(({ file }) => file === "index.html")?.page;
     if (home?.kind !== "home") throw new Error("missing home page");
-    expect(home.counts.find(({ path }) => path === "/pouches")?.total).toBe(1);
+    expect(home.counts?.find(({ path }) => path === "/pouches")?.total).toBe(1);
   });
 
   it("links its own page back to All wash bags", () => {
