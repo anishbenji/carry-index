@@ -41,8 +41,9 @@ export function comparisonModels(): typeof CATALOGUE.models {
 }
 
 // Synthetic short lists include an inline table even when their host has numbered cards and no table.
+// They take the short fabric lists' sheet: the page's policy allows only a sheet some page is served.
 export function inlineTableSheet(): string {
-  return readFileSync(new URL("../apps/web/dist/client.sheets/listing.css", import.meta.url), "utf8");
+  return readFileSync(new URL("../apps/web/dist/client.sheets/fabric-list.css", import.meta.url), "utf8");
 }
 
 export async function comparisonFixture(
