@@ -807,7 +807,6 @@ export const BODY_BOXES: Readonly<Record<string, BodyBoxes>> = {
   },
   "bellroy-lite-travel-pack-30l": {
     front: [272.5, 2532, [0, 0, 1763, 2573]],
-    side: [117, 2536, [0, 0, 1757, 2573]],
     back: [182.5, 2534, [0, 0, 1771, 2573]],
   },
   "bellroy-lite-travel-pack-38l": {
@@ -961,7 +960,7 @@ export const BODY_CENTRES: Readonly<
   "bellroy-venture-grab-pack-27l": { front: [781.5, 1560], side: null, back: [809.5, 1565] },
   "bellroy-venture-hauler-pack-57l": { front: [698.5, 1406], side: [605.5, 1140], back: [774, 1491] },
   "bellroy-venture-travel-pack-26l": { front: [772.5, 1544], side: [796, 1319], back: [799.5, 1598] },
-  "bellroy-lite-travel-pack-30l": { front: [864.5, 1763], side: [709, 1757], back: [930, 1771] },
+  "bellroy-lite-travel-pack-30l": { front: [864.5, 1763], side: null, back: [930, 1771] },
   "bellroy-lite-travel-pack-38l": { front: [882.5, 1789], side: [620.5, 1353], back: [968.5, 1896] },
 };
 
@@ -1084,7 +1083,7 @@ export const SCALED_VIEWS: Readonly<Record<string, readonly View[]>> = {
   "cotopaxi-allpa-30l-gear-hauler-tote": ["back"], // 38.0 %: the front view has the handles up.
   "bellroy-venture-ready-duffel-40l": ["back"], // 2.2 % against the front, as it has no side view.
   "bellroy-venture-travel-pack-26l": ["front", "back"], // +5.7 % and +6.7 %.
-  "bellroy-lite-travel-pack-30l": ["front", "back"], // +7.1 % and +2.9 %.
+  "bellroy-lite-travel-pack-30l": ["back"], // -3.9 % against the front, as it has no side view.
   "bellroy-lite-travel-pack-38l": ["front", "back"], // +7.9 % and +3.9 %.
 };
 

@@ -27,12 +27,6 @@ model:
     shows_variant: bellroy-lite-travel-pack-30l-dura-lite-nylon
     credit: Carry Journal
     permission: own
-  - file: drawings/bellroy-lite-travel-pack-30l/sketch/bellroy-lite-travel-pack-30l-sketch-side.svg
-    kind: drawing
-    view: side
-    shows_variant: bellroy-lite-travel-pack-30l-dura-lite-nylon
-    credit: Carry Journal
-    permission: own
   - file: drawings/bellroy-lite-travel-pack-30l/sketch/bellroy-lite-travel-pack-30l-sketch-open.svg
     kind: drawing
     view: open
