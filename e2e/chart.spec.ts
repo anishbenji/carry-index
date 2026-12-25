@@ -137,7 +137,7 @@ const axes = (page: Page) =>
 
 async function expectChartIn(page: Page, scheme: ColorScheme): Promise<void> {
   const drawn = await rays(page);
-  expect(drawn.map((r) => r.rate)).toEqual([65, 60, 55, 50, 45, 40, 35, 35]);
+  expect(drawn.map((r) => r.rate)).toEqual([65, 60, 55, 50, 45, 40, 35, 35, 30]);
   for (const ray of drawn) {
     expect(ray, `${ray.rate} g/L`).toEqual({
       rate: ray.rate,
@@ -151,7 +151,7 @@ async function expectChartIn(page: Page, scheme: ColorScheme): Promise<void> {
     expect(contrast(painted, channels(ray.background)), `${ray.rate} g/L as painted`).toBeGreaterThanOrEqual(3);
   }
   const contrasts = await textContrasts(page);
-  expect(contrasts.filter((t) => t.ray)).toHaveLength(12);
+  expect(contrasts.filter((t) => t.ray)).toHaveLength(13);
   for (const t of contrasts) expect(t.ratio, `"${t.text}" against the chart background`).toBeGreaterThanOrEqual(4.5);
   const models = contrasts.filter((t) => t.model);
   expect(models.length).toBeGreaterThan(0);
@@ -257,10 +257,14 @@ const visibleRayLabels = (page: Page) =>
       texts.filter((t) => getComputedStyle(t).opacity === "1").map((t) => t.textContent?.trim() ?? ""),
     );
 
-// The chart uses content-visibility: auto; scroll it into view and wait a frame so transitions start.
+// The chart uses content-visibility: auto; scroll it into view and wait a frame so transitions start. The cards above it
+// change height when they are first laid out, which can carry the chart back out of view, so scroll until it stays.
 async function showChart(page: Page): Promise<void> {
-  await page.locator("#map").scrollIntoViewIfNeeded();
-  await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+  await expect(async () => {
+    await page.locator("#map").scrollIntoViewIfNeeded();
+    await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+    await expect(page.locator(".chart")).toBeInViewport({ timeout: 500 });
+  }).toPass();
 }
 
 const settle = async (page: Page) => {
@@ -323,6 +327,7 @@ test("pressing Imperial turns each line to its round L/lb rate and Metric turns 
     "200\u202fg/L",
     "140\u202fg/L",
     "100\u202fg/L",
+    "70\u202fg/L",
   ]);
   await page.locator('[data-units-set="imperial"]').click();
   await settle(page);
