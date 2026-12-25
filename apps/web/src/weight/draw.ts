@@ -92,7 +92,7 @@ export async function draw(
     h = B - T;
   const X = (l: number) => L + (w * (fold(l, scale) - x0)) / dx,
     Y = (g: number) => T + h * (1 - (g - low) / dy);
-  const plot = { left: L, top: T, right: R, bottom: B, width: w, height: h };
+  const plot = { left: L, top: T, right: R, bottom: B, width: w };
   let grid = "";
   const axes: Shape[] = [];
   const step = (n: number) => scale.steps.find((k) => k >= n) ?? 100,
