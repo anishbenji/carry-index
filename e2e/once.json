@@ -2951,7 +2951,7 @@
     "title": "the bracket after an archived copy link stays beside its arrow at every phone width, and never widens the page",
     "tag": "once",
     "reason": "Sets every fifth width from 320 to 480 px itself; dark changes colour only.",
-    "proof": "PROOF"
+    "proof": "Run 25 Dec 2026: on the link before the fix it failed desktop-light, 1 bracket apart at 390 px."
   },
   {
     "file": "controls-steady.spec.ts",
