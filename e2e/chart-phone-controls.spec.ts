@@ -2,7 +2,7 @@ import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import { gotoReady } from "./ready.ts";
 
-const LISTS = ["/backpacks", "/backpacks/uhmwpe", "/slings"];
+const LISTS = ["/backpacks", "/backpacks/uhmwpe", "/slings", "/totes", "/duffels"];
 
 async function openChart(page: Page, path: string) {
   await gotoReady(page, path);

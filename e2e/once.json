@@ -1380,6 +1380,20 @@
   },
   {
     "file": "chart-phone-controls.spec.ts",
+    "title": "on a phone the arrows cover none of the plot of /totes, and nothing moves as they come",
+    "tag": "once",
+    "reason": "Sets 320, 360, 390 and 412 px itself; dark changes colour only.",
+    "proof": "Run 25 Dec 2026: without the margin under .plot-zoom it failed desktop-light at 320 px, the arrows 19.7 px into the plot."
+  },
+  {
+    "file": "chart-phone-controls.spec.ts",
+    "title": "on a phone the arrows cover none of the plot of /duffels, and nothing moves as they come",
+    "tag": "once",
+    "reason": "Sets 320, 360, 390 and 412 px itself; dark changes colour only.",
+    "proof": "Run 25 Dec 2026: without the margin under .plot-zoom it failed desktop-light at 320 px, the arrows 19.7 px into the plot."
+  },
+  {
+    "file": "chart-phone-controls.spec.ts",
     "title": "without scripts › the chart holds no room for its controls",
     "tag": "once",
     "reason": "The rule reads only whether scripts run; width and theme play no part.",
