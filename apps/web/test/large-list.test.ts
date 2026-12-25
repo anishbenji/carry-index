@@ -186,6 +186,16 @@ describe("the cards of a numbered list's other pages", () => {
     expect(status()).toBe("30 backpacks · Page 1 of 2");
   });
 
+  it("are offered as one card on a list of 21 with data saver on", async () => {
+    saveData = true;
+    history.replaceState(null, "", "/backpacks");
+    document.body.innerHTML = body;
+    for (const later of [...document.querySelectorAll("[data-other] li")].slice(1)) later.remove();
+    initDirectory(document);
+    await settle();
+    expect(button("Load 1 more card")).toBeDefined();
+  });
+
   it("say nothing when the background download fails, and offer to load them", async () => {
     net.answer.data = "down";
     start();
