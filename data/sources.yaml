@@ -4918,6 +4918,14 @@ igeeksblog-orbitkey:
   publisher: iGeeksBlog
   archived: null
   last_ok: '2026-12-25'
+bh-thule-aion-duffel-35l:
+  url: https://www.bhphotovideo.com/c/product/1908553-REG/thule_3205238_aion_duffel_bag_35l.html
+  kind: retailer
+  publisher: B&H
+  relays_maker_info: true
+  archived: null
+  last_ok: null
+  opened_by: Quoted by two reviewers on 25 Dec 2026; the page answered a plain fetch with 403 the same day
 strolleria-thule-aion-28l:
   url: https://strolleria.com/products/thule-aion-travel-backpack-28l
   kind: retailer

@@ -91,7 +91,7 @@ variants:
     basis: page
     method: "Maker pages for every colour of this size; US page for lb, inches and USD, UK page for kg and cm. L × W × H reordered to height, width, depth."
     fields: [name, fabric.shell, volume_l, weight_g, dims_cm, price, colourways]
-    note: "Thule rounds the weight to 0.4 lb, too coarse to match its 0.2 kg, so the pounds here are converted. Pack Hacker lists the same size and weight, and the three colours."
+    note: "Thule rounds the weight to 0.4 lb, too coarse to match its 0.2 kg, so the pounds here are converted. Pack Hacker lists the same size and weight, and the three colours. The pitch rests on its review: \"It can even transition from one to the other while wearing it.\""
   card:
     opens: null
     laptop_access: null

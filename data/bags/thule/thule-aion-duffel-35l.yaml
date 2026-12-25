@@ -92,7 +92,7 @@ variants:
     basis: page
     method: "Maker pages for every colour of this size; US page for lb, inches and USD, UK page for kg and cm. L × W × H reordered to height, width, depth."
     fields: [name, fabric.shell, volume_l, weight_g, dims_cm, laptop, price, colourways]
-    note: "Thule gives a 15.6-inch PC or a 16-inch MacBook as the largest laptop."
+    note: "Thule gives a 15.6-inch PC or a 16-inch MacBook as the largest laptop. The lining is TPU on the Thule and B&H pages for this model. OutdoorGearLab says \"TPU-lined laundry compartment\" in its summary but \"its PVC lining keeps smelly laundry contained\" in its text."
   card:
     opens:
       value: clamshell
@@ -136,6 +136,7 @@ features:
   sources:
   - thule-aion-duffel-35l
   - outdoorgearlab-thule-aion-duffel
+  - bh-thule-aion-duffel-35l
   applies_to:
   - thule-aion-duffel-35l-waxed-p600-canvas
 claims: []

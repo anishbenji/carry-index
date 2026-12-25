@@ -12,7 +12,7 @@ A pale crease in waxed canvas can tell you where the bag folds. Wax darkens the 
 
 In a plain weave, each yarn crosses over one yarn and under the next [^16]. Numbered cotton duck is woven this way, to set specifications for the yarns and the weight of the cloth [^2].
 
-The word canvas alone tells you little about the fibre. XM Textiles' Canvas-320 has the same over-one, under-one weave, but polyester makes up 65% of the fabric and cotton the other 35% [^3]. Thule's waxed canvas has no cotton in it.
+The word canvas alone tells you little about the fibre. XM Textiles' Canvas-320 has the same over-one, under-one weave, but polyester makes up 65% of the fabric and cotton the other 35% [^3].
 
 Waxed canvas has a wax dressing, and the recipe varies. British Millerain uses a petroleum-based wax for its traditional waxed cotton. Even within its Chera range, the finished cotton cloth runs from 190 to 500 g/m² [^6].
 
@@ -30,7 +30,7 @@ EVERGOODS describes the wax as harder and more crystalline than the wax usually 
 
 ## Thule's polyester canvas {#thule}
 
-The Thule Aion sling, duffel and travel backpacks use a waxed P600 polyester canvas *(maker claim)* [^22]. Pack Hacker lists the shell as 600-denier and says its polyester is all recycled [^21][^23]. It found that the canvas marks easily, though the marks are subtle [^21].
+Thule's Aion Sling Bag 2L, Duffel 35L and Travel Backpacks 28L and 40L use a waxed P600 polyester canvas *(maker claim)* [^24][^25][^22][^26]. Pack Hacker lists the 28L's shell as 600-denier *(reviewer)* [^21] and says the shells of the 28L and the sling are all recycled *(reviewer)* [^21][^23]. It found that the 28L's canvas marks easily, though the marks are subtle *(reviewer)* [^21].
 
 ## Rain {#rain}
 
