@@ -17,7 +17,6 @@ import {
   mainListings,
   shortAddressRules,
   TYPE_SECTIONS,
-  typeIsLive,
 } from "../src/directory.ts";
 import { fabricGrade, formatFabric } from "../src/format.ts";
 import { HomePage } from "../src/HomePage.tsx";
@@ -269,9 +268,11 @@ describe("the slings links", () => {
   const [ARC] = smallBags as [PublicModel];
 
   it("count slings as live only while one has a version to show", () => {
-    expect(typeIsLive([PACK, ARC], TYPE_SECTIONS.sling)).toBe(true);
-    expect(typeIsLive([PACK, { ...ARC, builds: [] }], TYPE_SECTIONS.sling)).toBe(false);
-    expect(typeIsLive([PACK], TYPE_SECTIONS.sling)).toBe(false);
+    const live = (models: readonly PublicModel[]) =>
+      directorySections(models).some(({ id }) => id === TYPE_SECTIONS.sling.id);
+    expect(live([PACK, ARC])).toBe(true);
+    expect(live([PACK, { ...ARC, builds: [] }])).toBe(false);
+    expect(live([PACK])).toBe(false);
   });
 
   it("link a section heading to its type's page only for a type the site gives a page", () => {
