@@ -7,7 +7,6 @@ export type Bag = [number[], number, string, string];
 export function compare(rule: Piece[0], cm: number[]) {
   let rank = 3,
     gap = -Infinity,
-    side = 0,
     pair: Test | undefined;
   if (Array.isArray(rule)) {
     rank = -1;
@@ -20,12 +19,11 @@ export function compare(rule: Piece[0], cm: number[]) {
       if (r > rank || (r === rank && d > gap)) {
         rank = r;
         gap = d;
-        side = i;
         pair = test;
       }
     }
   } else if (!rule) rank = 0;
-  return { rank, gap, side, pair };
+  return { rank, gap, pair };
 }
 export default function airlines(
   panel: HTMLElement,
@@ -35,32 +33,39 @@ export default function airlines(
   add: typeof import("./fit.ts").add,
   draw: (counts: number[][]) => void,
   checkedDate: (date: string) => string,
+  speaker: typeof import("./fit.ts").speaker,
+  matching: typeof import("./fit.ts").matching,
 ) {
   let bag: Bag;
-  let matches: [
-      string,
-      string,
-      string | null,
-      string[],
-      (row: HTMLTableRowElement) => void,
-      (row: HTMLTableRowElement) => void,
-    ][],
-    index = 0;
+  /** A piece's verdict, its weight band and what writes its cell. */
+  type Result = [number, number, (row: HTMLTableRowElement) => void];
+  type Match = [...Result, ...Result, Row];
+  let matches: Match[],
+    chosen: Match[],
+    view: (from: Row[]) => Match[],
+    index = 0,
+    // The airlines the text typed matches, "" while the box is empty, and how many rows clearing it shows.
+    found: Row[] | "",
+    kept: number,
+    // The airline just chosen, for a screen reader to hear.
+    picked: string;
   const choices = new Set<string>(),
-    regions = new Set([...new Set(rows.flatMap((r) => r[3]))].sort((a, b) => a.localeCompare(b)));
+    regions = new Set(rows.flatMap((r) => r[3]).sort());
   let checked = false;
-  const fold = (s: string) => s.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "").replaceAll("ø", "o");
   panel.replaceChildren();
   const nav = add(panel, "div"),
     q = add(panel, "input"),
     results = add(panel, "div"),
     chips = add(panel, "div");
   function pick(n: string) {
-    choices.has(n) ? choices.delete(n) : choices.add(n);
-    q.value = "";
-    results.replaceChildren();
-    reset();
+    choices.delete(n) || choices.add(n);
+    found = q.value = "";
+    reset(choices.has(n) && !regions.has(n) ? n : "");
   }
+  const choose = (n: string) => () => {
+    pick(n);
+    q.focus();
+  };
   for (const n of [...regions, "Checked only"]) {
     add(nav, "button", n).onclick = () => {
       if (regions.has(n)) return pick(n);
@@ -70,34 +75,43 @@ export default function airlines(
   }
   q.type = "search";
   q.ariaLabel = q.placeholder = "Find an airline";
-  const empty = "No airlines match.";
-  results.ariaLive = "polite";
   q.oninput = () => {
-    results.replaceChildren();
-    if (q.value) {
-      const needle = fold(q.value);
-      for (const [n] of rows.filter(([n]) => !choices.has(n) && fold(n).includes(needle)).slice(0, 8))
-        add(results, "button", n).onclick = () => {
-          pick(n);
-          q.focus();
-        };
-      if (!results.firstChild) results.textContent = empty;
-    }
+    if (!found) kept = index;
+    found = matching(rows, q.value);
+    picked = "";
+    offer();
+    // The key and the buttons show first, so typing stays smooth on a slow phone; the rows follow at once.
+    setTimeout(show);
   };
   q.onkeydown = (e) => {
-    if (e.key === "Enter") (results.firstElementChild as HTMLElement | null)?.click();
-    if (e.key === "Escape") results.replaceChildren();
+    if (e.key === "Enter") results.querySelector("button")?.click();
+    if (e.key === "Escape") {
+      results.replaceChildren();
+      say(picked);
+    }
   };
   add(panel, "p", help);
   const status = add(panel, "output"),
     table = add(panel, "table"),
     head = table.createTHead().insertRow(),
     list = table.createTBody(),
-    more = add(panel, "button", "Show 10 more");
+    more = add(panel, "button", "Show 10 more"),
+    say = speaker(panel, status, results);
   for (const n of ["Airline", "Carry-on", "Personal item"]) add(head, "th", n).scope = "col";
-  status.ariaLive = "polite";
   const old = (date: string, days: number) => Date.now() - Date.parse(date) >= days * 86400000;
-  function reset() {
+  const listed = (r: Row) => !checked || r[2];
+  /** A button for each of the first airlines that match and the rows can show. */
+  function offer() {
+    results.replaceChildren();
+    for (const [n] of (found || [])
+      .filter(listed)
+      .filter(([n]) => !choices.has(n))
+      .slice(0, 8))
+      add(results, "button", n).onclick = choose(n);
+  }
+  function reset(chosenNow = "") {
+    picked = chosenNow;
+    offer();
     for (const b of nav.children) {
       const label = b.textContent ?? "";
       (b as HTMLElement).ariaPressed = String(regions.has(label) ? choices.has(label) : checked);
@@ -107,15 +121,13 @@ export default function airlines(
       if (!regions.has(n)) {
         const button = add(chips, "button", `${n} ×`);
         button.ariaLabel = `Remove ${n}`;
-        button.onclick = () => {
-          pick(n);
-          q.focus();
-        };
+        button.onclick = choose(n);
       }
     if (choices.size || checked)
       add(chips, "button", "Clear").onclick = () => {
         checked = false;
         choices.clear();
+        found = q.value = "";
         reset();
         q.focus();
       };
@@ -124,20 +136,19 @@ export default function airlines(
     const [sides, g] = bag;
     const cm = [...sides, sides.reduce((a, b) => a + b)];
     const j = document.documentElement.dataset.units ? 1 : 0,
-      suffix = j ? " in" : " cm",
-      counts = [0, 1, 2, 3].map(() => [0, 0, 0, 0]);
-    function result([rule, words, w, strict, limits, weights]: Piece, k: number) {
-      const { rank, gap, side, pair } = compare(rule, cm);
-      const label =
-        rank === 3 ? ["No published size", "No personal item"][Number(rule) - 4] : ["Fits", "Close", "No"][rank];
+      suffix = j ? " in" : " cm";
+    function result([rule, words, w, strict, limits, weights]: Piece): Result {
+      const { rank, gap, pair } = compare(rule, cm);
+      const label = ["Fits", "Close", "No", "", "No published size", "No personal item"][
+        rank < 3 ? rank : Number(rule)
+      ];
       const pct = typeof w === "number" && w ? g / (10 * w) : 0,
         h = !w ? 3 : pct < 15 ? 0 : pct <= 25 ? 1 : 2;
-      (counts[k] as number[])[rank] = ((counts[k] as number[])[rank] as number) + 1;
-      (counts[k + 1] as number[])[h] = ((counts[k + 1] as number[])[h] as number) + 1;
-      return (row: HTMLTableRowElement) => {
+      const write = (row: HTMLTableRowElement) => {
         const box = row.insertCell();
         add(box, "b", label, `c${rank}`);
         if (pair) {
+          const [side] = pair;
           const d = (Math.abs(gap) / (j ? 254 : 100)).toFixed(1),
             v = cm[side] as number;
           add(
@@ -168,19 +179,23 @@ export default function airlines(
           );
         if (weights) add(box, "span", weights[j]);
       };
+      return [rank, h, write];
     }
-    matches = rows
-      .filter(
-        ([n, , date, rs]) => (!checked || date) && (!choices.size || choices.has(n) || rs.some((r) => choices.has(r))),
-      )
-      .map(([n, url, date, rs, a, b]) => [n, url, date, rs, result(a, 0), result(b, 2)]);
-    draw(counts);
+    view = (from) => from.filter(listed).map((r) => [...result(r[4]), ...result(r[5]), r]);
+    chosen = view(rows.filter(([n, , , rs]) => !choices.size || choices.has(n) || rs.some((r) => choices.has(r))));
+    draw([0, 1, 3, 4].map((k) => [0, 1, 2, 3].map((v) => chosen.filter((m) => m[k] === v).length)));
+    kept = 10;
+    show();
+  }
+  /** The rows for the text typed, or for the airlines chosen when there is none. */
+  function show() {
+    matches = found ? view(found) : chosen;
     list.replaceChildren();
     index = 0;
-    append();
+    append(found ? 10 : kept);
   }
-  function append() {
-    for (const [n, url, date, rs, a, b] of matches.slice(index, index + 10)) {
+  function append(count = 10) {
+    for (const [, , a, , , b, [n, url, date, rs]] of matches.slice(index, index + count)) {
       const row = list.insertRow(),
         cell = add(row, "th"),
         link = add(cell, "a", n);
@@ -195,7 +210,8 @@ export default function airlines(
     }
     status.textContent = matches.length
       ? `${old(bag[2], 180) || old(bag[3], 180) ? "Old bag check · " : ""}${index} of ${matches.length} airlines`
-      : empty;
+      : "No airlines match.";
+    say(picked);
     more.hidden = index === matches.length;
   }
   more.onclick = () => {
