@@ -123,10 +123,10 @@ expands_to_dims_cm: {h: 62, w: 31, d: 21}
 It needs a drawing set of the expanded bag, each row marked `expanded: true`. Both sizes need the same views, with the
 front, side, back, three-quarter and open ones among them; the export and `tools/validate.py` refuse the bag otherwise.
 
-### Packed size, weight and strap length
+### Packed size, weight, strap length and waist
 
-A build can give any of these three figures. The bag page shows each one with its own source. This example
-includes all three.
+A build can give any of these four figures. The bag page shows each one with its own source. This example
+includes all four.
 
 ```yaml
 packed:
@@ -136,17 +136,23 @@ packed:
 shoulder_strap:
   cm: [74, 140]
   in: [29.1, 55.1]
+waist_fit:
+  cm: [68, 105]
+  in: [27, 41.5]
 ```
 
-Packed dimensions and strap lengths need both sets of positive figures as printed. Centimetres must give whole
-millimetres. Each inch figure must agree with the centimetres within the 4% limit for printed pairs. Both strap ranges run from the shorter length to the longer one.
+`waist_fit` is the range of waists the maker says a hip pack fits, shown as "Waist". It is not the strap's length,
+which leaves out the bag itself; a waist strap's length is not recorded.
+
+Packed dimensions, strap lengths and waists need both sets of positive figures as printed. Centimetres must give whole
+millimetres. Each inch figure must agree with the centimetres within the 4% limit for printed pairs. Each range runs from the shorter length to the longer one.
 
 The packed weight includes the cord. Record whole grams only, from 3 g (the smallest weight that rounds to a
 positive number of pounds) to 100,000 g. The export converts grams to pounds to two decimal places. The switch
 changes “470 g with the cord” to “1.04 lb with the cord”, marked “converted from the maker’s grams”.
 
-The public checks name `packed.dims_cm` (both sizes), `packed.weight_with_cord_g` and `shoulder_strap` (both
-ranges) independently. These figures appear only on the bag page. Weight per litre, airline fit, sorting, filters,
+The public checks name `packed.dims_cm` (both sizes), `packed.weight_with_cord_g`, `shoulder_strap` and `waist_fit`
+(both ranges of each) independently. These figures appear only on the bag page. Weight per litre, airline fit, sorting, filters,
 charts and drawing scale still use the ordinary figures.
 
 ## Airlines

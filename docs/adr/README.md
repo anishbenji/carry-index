@@ -128,6 +128,7 @@ in [`docs/spike/results.md`](../spike/results.md). Each amendment now applies to
 | [Amends 0051](amendments/0051-lazy-drawings.md) | A bag's own lazy back and ¾ drawings, placed after the front and side ones, may start before the largest paint | Accepted (owner, 2026-12-14) |
 | [Amends 0049](amendments/0049-no-empty-deploys.md) | A push or daily run whose build already is the live site deploys nothing; the public deploy token also reaches one read-only compare step of the gate | Proposed (owner approved the plan, 2026-12-07; accepted when the owner merges it) |
 | [Amends 0047](amendments/0047-package-versions.md) | Vitest 5.1.2; one installed Wrangler, 4.168.0; `wrangler`, `vite` and `@types/bun` moved by hand | Proposed; accepted when the owner merges the pull request that carries it |
+| [Amends 0047](amendments/0047-unused-packages.md) | Nine package entries nothing uses are removed; `wrangler` is declared once, at the root | Proposed; accepted when the owner merges the pull request that carries it |
 
 ## Recorded from the owner's earlier decisions
 
@@ -144,6 +145,7 @@ in [`docs/spike/results.md`](../spike/results.md). Each amendment now applies to
 | [Amends 0054](amendments/0054-coverage-levels.md) | A short description at every depth of record; drawings stand in where a maker does not permit photos | Proposed |
 | [Amends 0054](amendments/0054-mixed-status.md) | A limited or discontinued status belongs to the version it is true of; ranges, weight ranks and best marks cover the versions on sale | Accepted (owner, 2026-12-23) |
 | [Amends 0054](amendments/0054-home-line-up.md) | The home page shows nine bags on sale from nine makers; the EDX leaves it | Accepted (owner, 2026-12-25) |
+| [Amends 0054](amendments/0054-drawings-per-version.md) | A version that looks different, or the larger size of an expanding bag, may have its own drawings; both sizes at one scale | Accepted (owner, 2026-12-25) |
 | [Amends 0017](amendments/0017-route-type-budgets.md) | Size budgets by route type, judged per page; combined rows retired; per-file drawing cap; table in `packages/deploy/route-budgets.json` | Accepted (owner, R7 a, 2026-12-04); its addresses amended by [0056](0056-addresses.md); bag detail HTML amended by [bag-page-limit](amendments/0017-bag-page-limit.md); listing HTML amended by [list-page-limit](amendments/0017-list-page-limit.md) |
 | [Amends 0017](amendments/0017-chart-data-per-page.md) | Weight chart data is limited to 14,000 bytes for each page, no longer added up across charts; each chart page has one data file, checked | Accepted (owner, 2026-12-24) |
 | [Amends 0017](amendments/0017-bag-page-limit.md) | Bag detail pages (`/bags/<slug>`) move to their own `bag` route type with a 16,000-byte compressed HTML limit; every other route keeps its limit | Accepted (owner, 2026-12-20) |

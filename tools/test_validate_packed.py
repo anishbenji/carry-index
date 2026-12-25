@@ -14,18 +14,20 @@ DEFS = json.loads((Path(validate.ROOT) / 'schema/carry-journal.schema.json').rea
 VARIANT = Draft202012Validator({'$defs': DEFS, '$ref': '#/$defs/variant'})
 SIZE = {'dims_cm': {'h': 16.5, 'w': 22.5, 'd': 6.5}, 'dims_in': {'h': 6.5, 'w': 8.9, 'd': 2.6}}
 STRAP = {'cm': [74, 140], 'in': [29.1, 55.1]}
+WAIST = {'cm': [68, 105], 'in': [27, 41.5]}
 CHECK = {'date': '2026-12-15', 'source': 'example-campaign', 'basis': 'page',
-         'fields': ['packed.dims_cm', 'shoulder_strap']}
+         'fields': ['packed.dims_cm', 'shoulder_strap', 'waist_fit']}
 BUILD = {'id': 'example-pack', 'name': 'Example pack', 'page': 'example-campaign',
          'fabric': {'shell': ['example-nylon']}, 'checks': [CHECK]}
 
 
 class PackedFiguresTest(unittest.TestCase):
     def test_independent_checks(self):
-        build = dict(BUILD, packed=dict(SIZE, weight_with_cord_g=470), shoulder_strap=STRAP)
+        build = dict(BUILD, packed=dict(SIZE, weight_with_cord_g=470), shoulder_strap=STRAP, waist_fit=WAIST)
         VARIANT.validate(build)
         self.assertEqual(validate.resolve(build), {'name': None, 'fabric.shell': None, 'packed.dims_cm': CHECK,
-                                                   'packed.weight_with_cord_g': None, 'shoulder_strap': CHECK})
+                                                   'packed.weight_with_cord_g': None, 'shoulder_strap': CHECK,
+                                                   'waist_fit': CHECK})
         errors = []
         validate.check_lengths(build, 'example-pack', errors)
         self.assertEqual(errors, [])
@@ -94,7 +96,8 @@ class PackedFiguresTest(unittest.TestCase):
     def test_incomplete_or_nonpositive(self):
         for fields in [{'packed': {'dims_in': SIZE['dims_in']}}, {'packed': {'weight_with_cord_g': 0}},
                        {'packed': dict(SIZE, dims_cm={'h': 15, 'w': 0, 'd': 6})},
-                       {'shoulder_strap': {'cm': [74, 140]}}, {'shoulder_strap': dict(STRAP, cm=[0, 140])}]:
+                       {'shoulder_strap': {'cm': [74, 140]}}, {'shoulder_strap': dict(STRAP, cm=[0, 140])},
+                       {'waist_fit': {'cm': [68, 105]}}]:
             with self.subTest(fields=fields):
                 self.assertFalse(VARIANT.is_valid(dict(BUILD, **fields)))
 
@@ -117,7 +120,9 @@ class PackedFiguresTest(unittest.TestCase):
     def test_disagreement_and_reversed_range(self):
         for fields in [{'packed': dict(SIZE, dims_in={'h': 6.5, 'w': 8.9, 'd': 2.8})},
                        {'shoulder_strap': {'cm': [74, 140], 'in': [29.1, 52.1]}},
-                       {'shoulder_strap': {'cm': [140, 74], 'in': [55.1, 29.1]}}]:
+                       {'shoulder_strap': {'cm': [140, 74], 'in': [55.1, 29.1]}},
+                       {'waist_fit': {'cm': [68, 105], 'in': [27, 45.5]}},
+                       {'waist_fit': {'cm': [105, 68], 'in': [41.5, 27]}}]:
             with self.subTest(fields=fields):
                 errors = []
                 validate.check_lengths(dict(BUILD, **fields), 'example-pack', errors)

@@ -12,7 +12,8 @@ from jsonschema import Draft202012Validator
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
 DATA = os.path.join(ROOT, 'data')
-EXTRA_FIGURES = ['expands_to_l', 'expands_to_dims_cm', 'packed.dims_cm', 'packed.weight_with_cord_g', 'shoulder_strap']
+EXTRA_FIGURES = ['expands_to_l', 'expands_to_dims_cm', 'packed.dims_cm', 'packed.weight_with_cord_g', 'shoulder_strap',
+                 'waist_fit']
 TRACKED = ['name', 'price', 'release', 'volume_l', 'weight_g', 'dims_cm', 'laptop', 'opening', 'fabric.shell',
            'fabric.secondary', 'fabric.lining', 'fabric.base', 'made_in', 'warranty', 'colourways'] + EXTRA_FIGURES
 LAUNCH_CRITICAL = ['name', 'price', 'volume_l', 'weight_g', 'dims_cm']
@@ -187,12 +188,14 @@ def check_lengths(variant, where, errors):
     if 'expands_to_dims_in' in variant and 'expands_to_dims_cm' in variant:
         for axis in 'hwd':
             check_pair(variant['expands_to_dims_cm'][axis], variant['expands_to_dims_in'][axis], f'expands_to.{axis}')
-    strap = variant.get('shoulder_strap')
-    if strap:
-        if any(ends[0] >= ends[1] for ends in strap.values()):
-            errors.append(f'{where}: shoulder_strap ends must increase')
-        for cm, inches in zip(strap['cm'], strap['in']):
-            check_pair(cm, inches, 'shoulder_strap')
+    for field in ('shoulder_strap', 'waist_fit'):
+        if field not in variant:
+            continue
+        lengths = variant[field]
+        if any(ends[0] >= ends[1] for ends in lengths.values()):
+            errors.append(f'{where}: {field} ends must increase')
+        for cm, inches in zip(lengths['cm'], lengths['in']):
+            check_pair(cm, inches, field)
 
 
 NUMBER = r'(?<![\d.,])(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?'
