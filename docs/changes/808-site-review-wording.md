@@ -8,4 +8,4 @@
   the volume.
 - The ECOPAK and X-Pac fabric notes have a clearer heading over their abrasion and tear results, and the ECOPAK note
   explains its layer order and delamination in plainer words.
-- The fabric notes write dates, ULTRA style names, maker names and layer counts the same way throughout.
+- The fabric notes shorten dates and maker names and standardise the spelling of ULTRA 80X.
