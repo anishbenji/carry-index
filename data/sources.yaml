@@ -4719,3 +4719,15 @@ the-gadgeteer-bellroy-lite-travel-pack-38l:
   publisher: The Gadgeteer
   archived: null
   last_ok: '2026-12-24'
+bellroy-venture-ready-pack-26l:
+  url: https://bellroy.com/products/venture-ready-pack?size=26l
+  kind: maker-page
+  publisher: Bellroy
+  archived: null
+  last_ok: '2026-12-25'
+pack-hacker-bellroy-venture-ready-pack-26l:
+  url: https://www.packhacker.com/travel-gear/bellroy/venture-ready-pack-26l/
+  kind: review
+  publisher: Pack Hacker
+  archived: null
+  last_ok: '2026-12-25'

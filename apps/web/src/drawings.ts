@@ -130,6 +130,7 @@ export const DRAWINGS: Readonly<Record<string, string>> = {
   "bellroy-venture-travel-pack-26l": "bellroy-venture-travel-pack-26l",
   "bellroy-lite-travel-pack-30l": "bellroy-lite-travel-pack-30l",
   "bellroy-lite-travel-pack-38l": "bellroy-lite-travel-pack-38l",
+  "bellroy-venture-ready-pack-26l": "bellroy-venture-ready-pack-26l",
 };
 
 /** Required unless `BODY_CENTRES` declares one absent (`absentViews`). */
@@ -791,6 +792,10 @@ export const BODY_BOXES: Readonly<Record<string, BodyBoxes>> = {
     side: [50, 2536.5, [0, 0, 1353, 2573]],
     back: [141.5, 2534.5, [0, 0, 1896, 2573]],
   },
+  "bellroy-venture-ready-pack-26l": {
+    front: [179, 2535.5, [0, 0, 1505, 2573]],
+    back: [174.5, 2539, [0, 0, 1570, 2573]],
+  },
 };
 
 /** Where a view's width or depth line is centred: `[centre, width]`, the body's middle and the viewBox's width it was
@@ -937,6 +942,7 @@ export const BODY_CENTRES: Readonly<
   "bellroy-venture-travel-pack-26l": { front: [772.5, 1544], side: [767, 1293], back: [799.5, 1598] },
   "bellroy-lite-travel-pack-30l": { front: [864.5, 1763], side: [709, 1757], back: [930, 1771] },
   "bellroy-lite-travel-pack-38l": { front: [882.5, 1789], side: [620.5, 1353], back: [968.5, 1896] },
+  "bellroy-venture-ready-pack-26l": { front: [752.5, 1505], side: null, back: [776, 1570] },
 };
 
 /** The views a set's `BODY_CENTRES` row declares it does not have. */
