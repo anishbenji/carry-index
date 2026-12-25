@@ -214,21 +214,24 @@ test.describe("the Slow 4G check's request list", () => {
   });
 });
 
-test("nothing but the page, the font and the page's own images starts before the largest paint on Slow 4G, and the controls module comes after it and after the load event (ADR-0051)", {
-  tag: "@light",
-}, async ({ page }) => {
+type EarlyPage = { path: string; images: "none" | "sketches" | "figures" };
+const EARLY_PAGES: readonly EarlyPage[] = [
+  { path: LISTING, images: "none" },
+  { path: "/backpacks", images: "none" },
+  { path: "/bags", images: "none" },
+  { path: ONE_BUILD_BAG, images: "sketches" },
+  { path: "/fabrics/ultra", images: "figures" },
+];
+
+async function checkEarlyRequests(page: Page, checked: EarlyPage): Promise<void> {
   await page.goto(LISTING);
   const photos = readPhotos(process.cwd());
   const photoBag = photos.some((photo) => `/bags/${photo.bag}` === ONE_BUILD_BAG) ? undefined : photos[0]?.bag;
-  const pages = [
-    { path: LISTING, images: "none" },
-    { path: "/backpacks", images: "none" },
-    { path: "/bags", images: "none" },
-    { path: ONE_BUILD_BAG, images: "sketches" },
-    ...(photoBag ? [{ path: `/bags/${photoBag}`, images: "sketches" } as const] : []),
-    { path: "/fabrics/ultra", images: "figures" },
-  ] as const;
-  const allowedImages = (kind: (typeof pages)[number]["images"]) =>
+  const pages: EarlyPage[] = [
+    checked,
+    ...(checked.path === ONE_BUILD_BAG && photoBag ? [{ path: `/bags/${photoBag}`, images: checked.images }] : []),
+  ];
+  const allowedImages = (kind: EarlyPage["images"]) =>
     page.evaluate((kind) => {
       const selector = { none: "", sketches: "main .draw .v-fs img", figures: "main figure > img" }[kind];
       if (selector === "") return [];
@@ -236,7 +239,7 @@ test("nothing but the page, the font and the page's own images starts before the
         .filter((img) => kind === "figures" || img.loading !== "lazy")
         .map((img) => img.src);
     }, kind);
-  const expectAllowed = (path: string, kind: (typeof pages)[number]["images"], urls: string[]) => {
+  const expectAllowed = (path: string, kind: EarlyPage["images"], urls: string[]) => {
     const paths = urls.map((url) => new URL(url).pathname);
     if (kind === "none") expect(paths, path).toEqual([]);
     if (kind === "sketches") {
@@ -476,7 +479,16 @@ test("nothing but the page, the font and the page's own images starts before the
     await cdp.send("Emulation.setCPUThrottlingRate", { rate: 1 });
     await cdp.detach();
   }
-});
+}
+
+// One test a page, so a busy machine does not push the slow loads past one time limit together.
+for (const checked of EARLY_PAGES) {
+  test(`nothing but the page, the font and the page's own images starts before the largest paint on Slow 4G, and the controls module comes after it and after the load event (ADR-0051), on ${checked.path}`, {
+    tag: "@light",
+  }, async ({ page }) => {
+    await checkEarlyRequests(page, checked);
+  });
+}
 
 test("the Slow 4G check reads the final largest paint: a lazy image that paints after the controls replaces the text", async ({
   page,
