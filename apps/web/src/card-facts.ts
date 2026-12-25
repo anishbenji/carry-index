@@ -47,7 +47,11 @@ export function checklistRows(build: PublicBuild): ChecklistRow[] {
   add("Bottle pockets", card.bottlePockets, (pockets) => {
     if (pockets.count === 0) return "None";
     if (pockets.kind === "external_and_internal") return "1 external, 1 internal";
-    return [pockets.count, POCKET[pockets.kind], pockets.form && FORM[pockets.form]].filter(Boolean).join(" · ");
+    // "stretch mesh" after it already says "stretch".
+    const kind = /^stretch\b/i.test(card.bottlePockets?.words ?? "")
+      ? POCKET[pockets.kind].replace(/ ?stretch$/, "")
+      : POCKET[pockets.kind];
+    return [pockets.count, kind, pockets.form && FORM[pockets.form]].filter(Boolean).join(" · ");
   });
   add("Hidden pocket", card.hiddenPocket, yesNo);
   add("Luggage pass-through", card.luggagePassThrough, yesNo);
