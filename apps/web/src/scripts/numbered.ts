@@ -55,8 +55,8 @@ export function numberedPages(doc: Document, list: HTMLElement) {
   const title = doc.querySelector("h1");
   const name = title?.textContent?.split(" · ")[0];
   const named = () => (view.location.hash.startsWith("#bag-") ? view.location.hash.slice(1) : "");
-  /** The page links used, the latest first. Back from each page returns to its link. */
-  const turns: { from: number; link: HTMLElement }[] = [];
+  /** The page link just used, for Back to return to. Any later draw of the list forgets it. */
+  let turn: { from: number; link: HTMLElement | undefined } | undefined;
   const reset = () => ({ n: 1, push: false, id: "", cleared: false, status: "Loading…" });
   const pager = {
     entries,
@@ -78,21 +78,18 @@ export function numberedPages(doc: Document, list: HTMLElement) {
         link.addEventListener("click", (event) => {
           if (!plain(event)) return;
           event.preventDefault();
-          turns.unshift({ from: page(), link });
           pager.wanted = { ...reset(), n: i + 1, push: true };
           change();
         });
       });
       const follow = () => {
-        const from = pager.wanted.n;
+        // Read before the draw, which forgets the turn and can rewrite the address.
+        const link = turn?.from === page() && !named() ? turn.link : undefined;
         pager.wanted = { ...reset(), n: page(), id: named() };
         restore();
-        const [last] = turns;
-        if (last?.from !== page() || from === last.from) return;
-        turns.shift();
         // The browser scrolls back only after this event, to a position that no longer fits the cards drawn afresh. A
         // frame later, the focus brings the link into view.
-        view.requestAnimationFrame(() => last.link.focus());
+        if (link) view.requestAnimationFrame(() => link.focus());
       };
       view.addEventListener("popstate", follow);
       if (
@@ -151,6 +148,7 @@ export function numberedPages(doc: Document, list: HTMLElement) {
       const hash = COMBINED && !push && !/^#(?:type=|bag-)/.test(view.location.hash) ? view.location.hash : "";
       const url = address(n) + query + (index >= 0 ? `#${id}` : hash);
       const { history } = view;
+      turn = push && n !== page() ? { from: page(), link: links[n - 1] } : undefined;
       if (push) history.pushState(null, "", url);
       else history.replaceState(history.state, "", url);
       if (index >= 0) doc.getElementById(id)?.scrollIntoView();

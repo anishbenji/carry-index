@@ -271,27 +271,79 @@ describe("a reader on a numbered combined list", () => {
     expect(one<HTMLSelectElement>("#cj-type").value).toBe("crossbody");
   });
 
-  it("on Back, returns to the page link used, and on nothing else", async () => {
-    await open("/slings");
-    const link = one<HTMLAnchorElement>("[data-pages] a:nth-of-type(2)");
-    const turn = async () => {
-      link.click();
+  describe("the page link used", () => {
+    const link = (n: number) => one<HTMLAnchorElement>(`[data-pages] a:nth-of-type(${n})`);
+    const turn = async (n: number) => {
+      link(n).click();
       await settle();
-      expect(document.activeElement?.id).toBe("packsH");
     };
-    await turn();
-    await back("/slings");
-    expect(document.activeElement).toBe(link);
-    await turn();
-    const other = one("[data-facets-open]");
-    other.focus();
-    await back("/slings/page/2#map");
-    expect(document.activeElement).toBe(other);
-    await back("/slings");
-    expect(document.activeElement).toBe(link);
-    other.focus();
-    await back("/slings/page/2");
-    expect(document.activeElement, "Forward").toBe(other);
+    /** Moves the focus elsewhere, then goes to the address: Back, Forward, or a link to a bag or a section. */
+    const stays = async (to: string) => {
+      const other = one("[data-facets-open]");
+      other.focus();
+      await back(to);
+      expect(document.activeElement, to).toBe(other);
+    };
+
+    it("takes the focus on Back, once", async () => {
+      await open("/slings");
+      for (const _ of [1, 2]) {
+        await turn(2);
+        expect(document.activeElement?.id).toBe("packsH");
+        await back("/slings");
+        expect(document.activeElement).toBe(link(2));
+      }
+      await stays("/slings/page/2");
+      await stays("/slings");
+    });
+
+    it("leaves a bag the address names in view", async () => {
+      await open("/slings");
+      await turn(2);
+      await stays(`/slings/page/2#${id(3)}`);
+      expect(address()).toBe(`/slings#${id(3)}`);
+      await turn(2);
+      await stays(`/slings#${id(3)}`);
+    });
+
+    it("is not mistaken for another on Forward", async () => {
+      await open("/slings");
+      await turn(2);
+      await turn(1);
+      await back("/slings/page/2");
+      expect(document.activeElement).toBe(link(1));
+      await stays("/slings");
+    });
+
+    it("is forgotten after a sort", async () => {
+      await open("/slings");
+      await turn(2);
+      await press("Filter and sort");
+      await choose("#cj-sort", "weight-desc");
+      await stays(`/slings?sort=weight-desc#${id(1)}`);
+      expect(address()).toBe(`/slings/page/2?sort=weight-desc#${id(1)}`);
+      await stays("/slings?sort=weight-desc");
+    });
+
+    it("is forgotten after a press on the current page", async () => {
+      await open("/slings/page/2");
+      await turn(1);
+      await turn(1);
+      await stays("/slings");
+      await stays("/slings/page/2");
+      await stays("/slings");
+    });
+
+    it("is not kept when the page's cards don't load", async () => {
+      down = true;
+      await open("/slings");
+      await turn(2);
+      expect(status()).toBe("3 bags didn’t load.");
+      down = false;
+      await stays(`/slings#${id(22)}`);
+      expect(address()).toBe(`/slings/page/2#${id(22)}`);
+      await stays("/slings");
+    });
   });
 
   it("splits 21 matches at 20 and shows 20 or fewer on one page", async () => {
