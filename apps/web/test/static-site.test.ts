@@ -38,7 +38,7 @@ import {
   segmentHits,
 } from "../src/chart.ts";
 import { pagePath } from "../src/content-routes.ts";
-import { combinedListings, TYPE_SECTIONS, typeIsLive } from "../src/directory.ts";
+import { combinedListings, directorySections, TYPE_SECTIONS } from "../src/directory.ts";
 import { drawingScaleCss, drawingScales } from "../src/drawing-scale.ts";
 import { bagAlignCss, DRAWINGS, tiltedCss } from "../src/drawings.ts";
 import { approvals, approvedDrawing } from "../src/HomePage.tsx";
@@ -399,6 +399,7 @@ const reviewedPhonePairs = [
   "aer-travel-pack-4-28l / ctactical-ct15-plus",
   "aer-travel-pack-4-28l / ctactical-ct15-plus",
   "aer-travel-pack-4-28l / ctactical-ct15-plus",
+  "almond-oak-25l-v2 / bellroy-venture-ready-pack-26l",
   "cotopaxi-allpa-28l-travel-pack / ctactical-ct21-lite",
   "cotopaxi-allpa-35l-travel-pack / fyro-levo-36l",
   "ctactical-ct15-lite / dsptch-daypack",
@@ -1283,8 +1284,9 @@ describe("staticSite", () => {
   it("links the live slings at /slings from the home page and every footer, and links only the Slings heading of the pair on /bags", async () => {
     const { sources } = await siteOf();
     const parse = (file: string) => new new Window().DOMParser().parseFromString(sources.get(file) ?? "", "text/html");
-    expect(typeIsLive(realCatalogue().models, TYPE_SECTIONS.sling)).toBe(true);
-    const pouches = typeIsLive(realCatalogue().models, TYPE_SECTIONS.pouch);
+    const live = directorySections(realCatalogue().models).map(({ id }) => id);
+    expect(live).toContain(TYPE_SECTIONS.sling.id);
+    const pouches = live.includes(TYPE_SECTIONS.pouch.id);
     expect(sources.has("pouches.html")).toBe(pouches);
     expect(sources.get("sitemap.xml")?.includes("/pouches</loc>")).toBe(pouches);
     const home = parse("index.html");
@@ -1308,7 +1310,7 @@ describe("staticSite", () => {
     const { sources } = await siteOf();
     const parse = (file: string) => new new Window().DOMParser().parseFromString(sources.get(file) ?? "", "text/html");
     const links = [...parse("index.html").querySelectorAll(".counts a")];
-    const pouches = typeIsLive(realCatalogue().models, TYPE_SECTIONS.pouch);
+    const pouches = directorySections(realCatalogue().models).some(({ id }) => id === TYPE_SECTIONS.pouch.id);
     expect(links.map((a) => [a.getAttribute("href"), a.querySelector("span")?.textContent])).toEqual([
       ["/backpacks", "Backpacks"],
       ["/slings", "Slings"],
@@ -1385,7 +1387,7 @@ describe("staticSite", () => {
       const listsBags =
         id === "graflyte" ||
         id === "ultra" ||
-        (id === "dcf" && inFabric(/\bDyneema Composite Fabric\b/i).length > 0) ||
+        (id === "dcf" && inFabric(/\b(?:DCF|Dyneema Composite Fabric)\b/i).length > 0) ||
         name !== undefined;
       expect(doc.querySelector("h2#fabric-bags") !== null, id).toBe(listsBags);
       expect(doc.querySelector('nav.toc a[href="#fabric-bags"]') !== null, id).toBe(listsBags);
@@ -1437,7 +1439,7 @@ describe("staticSite", () => {
     expect(quotations === 0, "a built page renders a blockquote or q element").toBe(true);
   }, 30_000);
 
-  it("opens a part at every section heading of every article (the fabric notes, hub and glossary), which the notes' sheet lays out late (#85)", async () => {
+  it("opens a part at every section heading of every article (the fabric notes, hub and glossary)", async () => {
     const { sources } = await siteOf();
     const notes = [...sources].filter(([name, html]) => name.endsWith(".html") && html.includes('<nav class="toc"'));
     expect(notes.map(([name]) => name)).toEqual(

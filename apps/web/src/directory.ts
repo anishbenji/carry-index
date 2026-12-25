@@ -26,7 +26,7 @@ export const TYPE_SECTIONS: Readonly<Record<PublicModel["category"], TypeSection
   "garment-bag": { id: "garment-bags", name: "Garment bags" },
   roller: { id: "rollers", name: "Rollers" },
   pouch: { id: "pouches", name: "Pouches" },
-  "dopp-kit": { id: "dopp-kits", name: "Dopp kits" },
+  "dopp-kit": { id: "wash-bags", name: "Wash bags" },
   "packing-cube": { id: "packing-cubes", name: "Packing cubes" },
   "laptop-sleeve": { id: "laptop-sleeves", name: "Laptop sleeves" },
 };
@@ -70,10 +70,6 @@ export function directorySections(
 /** The number of bags `/bags` shows beside its filters; the home page shows the same one. */
 export const directoryTotal = (models: readonly PublicModel[]): number =>
   directorySections(models).reduce((sum, section) => sum + section.models.length, 0);
-
-/** Whether `/bags` has a section for the type, so a link to its short address never lands on nothing. */
-export const typeIsLive = (models: readonly PublicModel[], section: TypeSection): boolean =>
-  directorySections(models).some(({ id }) => id === section.id);
 
 const makersOf = (model: PublicModel) => (model.collab === undefined ? [model.brand] : [model.brand, model.collab]);
 
