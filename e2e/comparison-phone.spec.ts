@@ -109,7 +109,7 @@ test("a compact card shows only the current unit system’s conversion note", as
   ]) {
     await page.locator(`[data-units-set="${units}"]`).click();
     await expect(key).toHaveText(
-      `In the Weight, ${ratio} and Price columns, ● marks the best figure and ○ the weakest.`,
+      `In the Weight, ${ratio} and Price columns, ● marks the best figure and ○ the weakest among versions still sold.`,
       {
         useInnerText: true,
       },

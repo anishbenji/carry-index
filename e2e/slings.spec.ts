@@ -2,6 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import { drawingMinHeight } from "../apps/web/src/drawing-scale.ts";
+import { BODY_BOXES, DRAWINGS } from "../apps/web/src/drawings.ts";
 import { CARDS_IN_HTML } from "../apps/web/src/routes.ts";
 import { modelsByLightest } from "../apps/web/src/view.ts";
 import { cardFigures } from "./card-figures.ts";
@@ -20,6 +21,28 @@ const allWeights = bags.flatMap(weights);
 const cardsVisible = ".cards .card:visible";
 // Past CARDS_IN_HTML bags the list is split into numbered pages, with its comparison on a page of its own.
 const numbered = bags.length > CARDS_IN_HTML;
+
+test("fabric cards hold their longest names at 320 px with 200% text, and the page never scrolls sideways", {
+  tag: "@phone-light",
+}, async ({ page, browserName }) => {
+  test.skip(browserName !== "chromium", "the browser's text size is set through the Chromium DevTools protocol");
+  await page.setViewportSize({ width: 320, height: 640 });
+  await (await page.context().newCDPSession(page)).send("Page.setFontSizes", { fontSizes: { standard: 32 } });
+  for (const path of ["/slings", "/pouches"]) {
+    await page.goto(path);
+    await page.evaluate(() => document.fonts.load("800 36px Archivo"));
+    // The font is optional: a first visit can keep the fallback, the next one has it.
+    await page.reload();
+    const { over, width } = await page.locator(".fabric-grid").evaluate((grid) => ({
+      over: [...grid.children]
+        .filter((card) => card.getBoundingClientRect().right > grid.getBoundingClientRect().right + 0.5)
+        .map((card) => card.querySelector("h3")?.textContent),
+      width: document.documentElement.scrollWidth,
+    }));
+    expect(over, path).toEqual([]);
+    expect(width, path).toBeLessThanOrEqual(320);
+  }
+});
 
 async function expectModels(items: Locator, models: typeof bags, attribute = "data-model") {
   expect(models.length).toBeGreaterThan(0);
@@ -197,9 +220,15 @@ test("each card paints its listing views with rulers and a reachable final view"
       const expected = drawn.find(({ model }) => model.slug === slug)?.views ?? [];
       const strip = page.locator(`.card[data-model="${slug}"] .drawing-strip`);
       await strip.scrollIntoViewIfNeeded();
-      if (expected.some((d) => d.view === "front" || d.view === "back"))
-        await expect(strip.locator(".dh:visible").first()).toBeVisible();
-      await expect(strip.locator(".dw")).toHaveCount(expected.filter((d) => d.view !== "three-quarter").length);
+      const boxes = BODY_BOXES[DRAWINGS[slug ?? ""] ?? ""];
+      const measured = expected.filter((d) => d.view === "front" || d.view === "back");
+      // A view drawn at an angle has both its lines turned; every other has one height line beside the row.
+      const tilted = measured.filter((d) => boxes?.[d.view as "front" | "back"]?.[3] !== undefined).length;
+      if (measured.length > tilted) await expect(strip.locator(".dh:visible").first()).toBeVisible();
+      await expect(strip.locator(".tilt-line .dw:visible")).toHaveCount(2 * tilted);
+      await expect(strip.locator(".dw:not(.tilt-line *)")).toHaveCount(
+        expected.filter((d) => d.view !== "three-quarter").length - tilted,
+      );
       const views = strip.locator("img");
       await expect(views).toHaveCount(expected.length);
       for (const image of await views.all()) {

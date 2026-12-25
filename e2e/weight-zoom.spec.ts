@@ -87,19 +87,24 @@ test("buttons, keys, Ctrl or Cmd with the wheel and a double click zoom, and Res
   const whole = await axes(svg);
   const drawing = await svg.innerHTML();
   await expect(reset).toHaveAttribute("aria-disabled", "true");
-  const { x, y } = await emptySpot(svg);
+  // Found again for each use: pressing a key on the chart scrolls it into view, which can put a mark under an old spot.
   const wheel = async (key: string) => {
+    const { x, y } = await emptySpot(svg);
     await page.mouse.move(x, y);
     await page.keyboard.down(key);
     await page.mouse.wheel(0, -100);
     await page.keyboard.up(key);
+  };
+  const doubleClick = async () => {
+    const { x, y } = await emptySpot(svg);
+    await page.mouse.dblclick(x, y);
   };
   const ways: [name: string, zoom: () => Promise<void>, back: () => Promise<void>][] = [
     ["button", () => plot.getByRole("button", { name: "Zoom in" }).click(), () => reset.click()],
     ["key", () => svg.press("+"), () => svg.press("0")],
     ["Ctrl and wheel", () => wheel("Control"), () => reset.click()],
     ["Cmd and wheel", () => wheel("Meta"), () => plot.getByRole("button", { name: "Zoom out" }).click()],
-    ["double click", () => page.mouse.dblclick(x, y), () => svg.press("0")],
+    ["double click", doubleClick, () => svg.press("0")],
   ];
   for (const [name, zoom, back] of ways)
     await test.step(name, async () => {
@@ -674,6 +679,57 @@ test("Zoom to these fits the filtered bags, and the zoom outlives a filter or un
   expect(Math.max(...found.litres)).toBeGreaterThan(36);
 });
 
+/** The room above and below the held bags, between the buttons and the foot of the window or the details over it. */
+async function spare(plot: Locator, svg: Locator, bags: number) {
+  await axes(svg);
+  return plot.evaluate((el, bags) => {
+    const rects = (selector: string) =>
+      [...el.querySelectorAll(selector)].filter((n) => n.checkVisibility()).map((n) => n.getBoundingClientRect());
+    const held = rects("svg.chart .hot");
+    const shown = new Set([...el.querySelectorAll("svg.chart .hot")].map((n) => n.getAttribute("data-point")));
+    if (shown.size !== bags) throw Error(`${shown.size} of ${bags} bags are on the chart`);
+    const details = el.querySelector("output.pinned")?.getBoundingClientRect().top ?? innerHeight;
+    return {
+      above: Math.min(...held.map((r) => r.top)) - Math.max(...rects(".plot-zoom button").map((r) => r.bottom)),
+      below: Math.min(details, innerHeight) - Math.max(...held.map((r) => r.bottom)),
+    };
+  }, bags);
+}
+
+for (const [bags, indexes] of [
+  ["one bag", [4]],
+  ["two bags", [4, 30]],
+] as const)
+  for (const start of [0, 300])
+    test(`Zoom to these on a phone ${start} px into the chart shows ${bags} whole, and then leaves the page alone`, {
+      tag: "@phone-light",
+    }, async ({ page }) => {
+      await page.setViewportSize({ width: 390, height: 780 });
+      const { plot, svg, pick } = await openChart(page);
+      for (const index of indexes) {
+        await pick.selectOption({ index });
+        if (indexes.length > 1) await plot.getByRole("button", { name: "Compare" }).tap();
+      }
+      await svg.evaluate((el, start) => {
+        const bar = document.querySelector<HTMLElement>("#vplot .plot-zoom")?.offsetHeight ?? 0;
+        scrollBy(0, el.getBoundingClientRect().top - bar + start);
+      }, start);
+      const fit = plot.getByRole("button", { name: "Zoom to these" });
+      await fit.tap();
+      const room = await spare(plot, svg, indexes.length);
+      expect(room.above).toBeGreaterThanOrEqual(0);
+      expect(room.below).toBeGreaterThanOrEqual(0);
+
+      // Bags already in view, with room to spare on both sides.
+      await page.evaluate((by) => scrollBy(0, by), (room.below - room.above) / -2);
+      const y = await page.evaluate(() => scrollY);
+      await fit.tap();
+      const after = await spare(plot, svg, indexes.length);
+      expect(after.above).toBeGreaterThan(0);
+      expect(after.below).toBeGreaterThan(0);
+      expect(await page.evaluate(() => scrollY)).toBe(y);
+    });
+
 test("zooming in names bags the whole chart has no room to name on a phone", { tag: "@phone-light" }, async ({
   page,
 }) => {
@@ -818,4 +874,110 @@ test("a zoomed comparison shows its focus and passes axe", async ({ page }) => {
   await expect(plot.locator(":focus")).toHaveCount(0);
   const { violations } = await new AxeBuilder({ page }).include("#vplot").analyze();
   expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(", ")}`)).toEqual([]);
+});
+
+test.describe("touch axes", () => {
+  test.use({ hasTouch: true });
+  for (const unit of ["metric", "imperial"] as const)
+    for (const end of ["touchend", "touchcancel"] as const)
+      test(`a pinch and a two-finger pan keep the scale in the margins and aligned with the plot (${unit}, ${end})`, async ({
+        page,
+      }) => {
+        await page.setViewportSize({ width: 390, height: 844 });
+        const { svg } = await openChart(page);
+        await page.locator(`[data-units-set="${unit}"]`).click();
+        await expect(svg.locator("g").first().locator("text").first()).toHaveText(unit === "metric" ? "g" : "lb");
+        await axes(svg);
+        const omitted = (await svg.textContent())?.match(/(\d+)–(\d+) L omitted/);
+        const { frames, marks, settled } = await svg.evaluate(async (root, end) => {
+          const chart = root as SVGSVGElement;
+          const target = chart.querySelector(".build-dot");
+          if (!target) throw Error("no mark");
+          const rect = chart.getBoundingClientRect();
+          const send = (type: string, spread = 0, pan = 0) => {
+            const touches = [-1, 1].map((side) => ({
+              target,
+              clientX: rect.x + 160 + pan + side * spread,
+              clientY: rect.y + 350 + pan,
+            }));
+            target.dispatchEvent(
+              Object.assign(new Event(type, { bubbles: true, cancelable: true }), { touches: spread ? touches : [] }),
+            );
+          };
+          const wrap = chart.closest(".chart-wrap");
+          if (!wrap) throw Error("missing chart");
+          const read = () =>
+            [...wrap.querySelectorAll("svg > g:first-of-type > text")]
+              .filter((t) => t.getClientRects().length)
+              .map((node) => {
+                const text = node as SVGTextElement;
+                const point = new DOMPoint(
+                  Number(text.getAttribute("x")),
+                  Number(text.getAttribute("y")),
+                ).matrixTransform(text.getScreenCTM() ?? undefined);
+                return {
+                  label: text.textContent,
+                  x: point.x - rect.x,
+                  y: point.y - rect.y,
+                  weight: text.getAttribute("text-anchor") === "end",
+                };
+              });
+          const mark = () => {
+            const box = target.getBoundingClientRect();
+            return { x: box.x + box.width / 2 - rect.x, y: box.y + box.height / 2 - rect.y };
+          };
+          const marks = [mark()];
+          const frames = [read()];
+          send("touchstart", 50);
+          for (const pan of [0, 40]) {
+            send("touchmove", 100, pan);
+            await new Promise(requestAnimationFrame);
+            marks.push(mark());
+            frames.push(read());
+          }
+          send(end);
+          await new Promise(requestAnimationFrame);
+          return { frames, marks, settled: read() };
+        }, end);
+        await axes(svg);
+        await expect(page.locator("#vplot .touch-axes > *")).toHaveCount(0);
+        expect(await svg.evaluate((el) => [el.style.scale, el.style.translate])).toEqual(["", ""]);
+        expect(settled).toEqual(frames.at(-1));
+        const whole = frames[0] ?? [];
+        for (const [i, frame] of frames.slice(1).entries()) {
+          expect(frame.slice(0, 2)).toEqual(whole.slice(0, 2));
+          for (const weight of [false, true]) {
+            const ticks = (values: typeof whole) => values.slice(2).filter((t) => t.weight === weight);
+            const [a, b] = ticks(whole);
+            if (!a || !b) throw Error("missing ticks");
+            const axis = weight ? "y" : "x",
+              margin = weight ? "x" : "y";
+            const position = (t: (typeof whole)[number]) => {
+              const value = Number(t.label);
+              if (weight || !omitted || value <= Number(omitted[1])) return value;
+              expect(value).toBeGreaterThanOrEqual(Number(omitted[2]));
+              return value - Number(omitted[2]) + Number(omitted[1]) + 2;
+            };
+            const step = (b[axis] - a[axis]) / (position(b) - position(a));
+
+            expect(ticks(frame).length).toBeGreaterThan(1);
+            const original = marks[0],
+              moved = marks[i + 1],
+              first = ticks(frame)[0];
+            if (!original || !moved || !first) throw Error("missing mark or tick");
+            // The weight tick's baseline sits four pixels below its grid line.
+            const offset = weight ? 4 : 0;
+            const distance = original[axis] - (a[axis] - offset);
+            expect(moved[axis] - (first[axis] - offset)).toBeCloseTo(
+              2 * (distance - (position(first) - position(a)) * step),
+              1,
+            );
+            for (const tick of ticks(frame)) {
+              expect(tick[margin]).toBeCloseTo(a[margin], 1);
+              const before = a[axis] + (position(tick) - position(a)) * step;
+              expect(tick[axis]).toBeCloseTo(2 * before - (weight ? 354 : 160) + 40 * i, 1);
+            }
+          }
+        }
+      });
 });

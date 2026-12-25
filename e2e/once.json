@@ -1,5 +1,12 @@
 [
   {
+    "file": "airline-fit.spec.ts",
+    "title": "At a glance keeps its space above airline fit on a bag without points, on its page and its card",
+    "tag": "once",
+    "reason": "Sets 320, 390, 768 and 1280 px itself; dark changes colour only.",
+    "proof": "Run 25 Dec 2026: without the bottom margin on .ataglance it failed desktop-light, a gap of 0 where 24 was expected, at 320 px on the bag page."
+  },
+  {
     "file": "bag-four-views.spec.ts",
     "title": "every desktop bag page stacks its declared drawings with no switch, and the panel ends at its bar",
     "tag": "once",
@@ -467,6 +474,48 @@
     "tag": "light",
     "reason": "No own width; checks .table-scroll visibility & visible tbody rows on truncated HTML across desktop and phone.",
     "proof": "Expected: remove .table-scroll visibility fallback animation -> fails desktop-light and phone-light."
+  },
+  {
+    "file": "cold-section-links.spec.ts",
+    "title": "/backpacks/x-pac?build=structured#map stays in place at 320 px when its filters apply after paint",
+    "tag": "phone-light",
+    "reason": "Sets a 320x900 window itself; dark changes colour only.",
+    "proof": "Run 24 Dec 2026: without the hold on numbered lists Chromium reported a layout shift; failed phone-light."
+  },
+  {
+    "file": "cold-section-links.spec.ts",
+    "title": "/slings?type=crossbody#map stays in place at 320 px when its filters apply after paint",
+    "tag": "phone-light",
+    "reason": "Sets a 320x900 window itself; dark changes colour only.",
+    "proof": "Run 24 Dec 2026: without the fresh layout Chromium reported a layout shift; failed phone-light."
+  },
+  {
+    "file": "cold-section-links.spec.ts",
+    "title": "a filtered list's chart stays in place when it clears the filters at 320 px",
+    "tag": "phone-light",
+    "reason": "Sets a 320x900 window itself; dark changes colour only.",
+    "proof": "Run 24 Dec 2026: without the hold on numbered lists clearing the filters moved #map 23,045 px; failed phone-light."
+  },
+  {
+    "file": "cold-section-links.spec.ts",
+    "title": "/backpacks/x-pac?build=structured#map stays in place at 1280 px when its filters apply after paint",
+    "tag": "once",
+    "reason": "Sets a 1280x900 window itself; dark changes colour only.",
+    "proof": "Run 24 Dec 2026: without the hold on numbered lists #map moved 640 px; failed desktop-light."
+  },
+  {
+    "file": "cold-section-links.spec.ts",
+    "title": "/slings?type=crossbody#map stays in place at 1280 px when its filters apply after paint",
+    "tag": "once",
+    "reason": "Sets a 1280x900 window itself; dark changes colour only.",
+    "proof": "Run 24 Dec 2026: without the fresh layout Chromium reported a layout shift; failed desktop-light."
+  },
+  {
+    "file": "cold-section-links.spec.ts",
+    "title": "a filtered list's chart stays in place when it clears the filters at 1280 px",
+    "tag": "once",
+    "reason": "Sets a 1280x900 window itself; dark changes colour only.",
+    "proof": "Run 24 Dec 2026: without the hold on numbered lists clearing the filters moved #map 12,681 px; failed desktop-light."
   },
   {
     "file": "comparison-phone.spec.ts",
@@ -1758,6 +1807,13 @@
   },
   {
     "file": "photos.spec.ts",
+    "title": "a ¾ too wide for its desktop row yields, so the back's labels stay inside the drawing area",
+    "tag": "once",
+    "reason": "Sets 1280 px itself, and only the desktop row has this padding; dark changes colour only.",
+    "proof": "Run 25 Dec 2026: without the second row's extra padding it failed desktop-light, the back's height label 3.9 px from the edge where 8 is needed."
+  },
+  {
+    "file": "photos.spec.ts",
     "title": "320–430 px drawing pairs and their dimension lines fit, with no switch height change",
     "tag": "phone-light",
     "reason": "Sets phone width 320-430/412 px only.",
@@ -2049,6 +2105,48 @@
     "tag": "once",
     "reason": "Non-layout timezone/text check: checks US timezone default imperial text & saved metric; no viewport/theme rule.",
     "proof": "Expected: ignore US timezone default imperial or overwrite saved metric -> fails desktop-light."
+  },
+  {
+    "file": "section-policy.spec.ts",
+    "title": "every kind of page runs with its styles and scripts and no policy violation",
+    "tag": "desktop",
+    "reason": "No layout read: loads one page per inlined stylesheet and script and reads policy reports; no width changes what is inlined.",
+    "proof": "Expected: drop one hash from either policy -> fails desktop-light and desktop-dark."
+  },
+  {
+    "file": "section-policy.spec.ts",
+    "title": "each kind of file that is not a page is served with the fixed policy that allows nothing",
+    "tag": "once",
+    "reason": "Reads response headers only; no viewport/theme rule.",
+    "proof": "Expected: remove an extension's rule from public/_headers -> fails desktop-light."
+  },
+  {
+    "file": "section-policy.spec.ts",
+    "title": "a changed stylesheet on a bag page is blocked",
+    "tag": "once",
+    "reason": "Reads whether the browser refused the inline sheet; no viewport/theme rule.",
+    "proof": "Expected: serve the page without its policy, or with that sheet's hash -> fails desktop-light."
+  },
+  {
+    "file": "section-policy.spec.ts",
+    "title": "a changed stylesheet on another page is blocked",
+    "tag": "once",
+    "reason": "Reads whether the browser refused the inline sheet; no viewport/theme rule.",
+    "proof": "Expected: serve the page without its policy, or with that sheet's hash -> fails desktop-light."
+  },
+  {
+    "file": "section-policy.spec.ts",
+    "title": "a bag page's stylesheet on another page is blocked",
+    "tag": "once",
+    "reason": "Reads whether the browser refused the inline sheet; no viewport/theme rule.",
+    "proof": "Expected: serve the page without its policy, or with that sheet's hash -> fails desktop-light."
+  },
+  {
+    "file": "section-policy.spec.ts",
+    "title": "a list's stylesheet on a bag page is blocked",
+    "tag": "once",
+    "reason": "Reads whether the browser refused the inline sheet; no viewport/theme rule.",
+    "proof": "Expected: serve the page without its policy, or with that sheet's hash -> fails desktop-light."
   },
   {
     "file": "site.spec.ts",
@@ -2450,6 +2548,34 @@
     "proof": "Expected: misscale width/depth ruler or misplace under body -> fails desktop-light and phone-light."
   },
   {
+    "file": "true-length-lines.spec.ts",
+    "title": "a made-up bag drawn at an angle has true-length lines along its own axes on a bag page",
+    "tag": "light",
+    "reason": "Sets 320, 390 and 1280 px, print and 200% text itself; dark changes no lengths.",
+    "proof": "Run 23 Dec 2026: lines 3% long, a turn 1 degree off, the height line moved onto the strap end and the width line moved 3 px each failed desktop-light and phone-light."
+  },
+  {
+    "file": "true-length-lines.spec.ts",
+    "title": "a made-up bag drawn at an angle has true-length lines along its own axes on a bag page in the system font",
+    "tag": "light",
+    "reason": "The same widths, print and text sizes as in the web font; dark changes no lengths.",
+    "proof": "Run 24 Dec 2026: each view's caption moved 1rem up, nearer the lines' labels, failed desktop-light and phone-light at 200% text."
+  },
+  {
+    "file": "true-length-lines.spec.ts",
+    "title": "a made-up bag drawn at an angle has true-length lines along its own axes on a list card",
+    "tag": "light",
+    "reason": "Sets 320, 390 and 1280 px, print and 200% text itself; dark changes no lengths.",
+    "proof": "Run 23 Dec 2026: lines 3% long, a turn 1 degree off, the height line moved onto the strap end and the width line moved 3 px each failed desktop-light and phone-light."
+  },
+  {
+    "file": "true-length-lines.spec.ts",
+    "title": "a made-up bag drawn at an angle has true-length lines along its own axes on a list card in the system font",
+    "tag": "light",
+    "reason": "The same widths, print and text sizes as in the web font; dark changes no lengths.",
+    "proof": "Run 23 Dec 2026: the room beside and under a tilted view taken out of a narrow strip failed the list card on phone-light."
+  },
+  {
     "file": "fabric-pages.spec.ts",
     "title": "each fabric page lists what its filter link shows, with and without scripts",
     "tag": "once",
@@ -2625,6 +2751,69 @@
     "proof": "Redraw the panel without holding the pressed control while the later cards load, or hold it when it is off screen -> fails phone-light."
   },
   {
+    "file": "slings.spec.ts",
+    "title": "fabric cards hold their longest names at 320 px with 200% text, and the page never scrolls sideways",
+    "tag": "phone-light",
+    "reason": "Sets a 320x640 window at 200% text size; dark changes colour only.",
+    "proof": "Run 24 Dec 2026: with the cards' side padding growing with the text (1.375rem) the eight slings cards ran past their column and failed phone-light."
+  },
+  {
+    "file": "weight-chart.spec.ts",
+    "title": "the chart on /backpacks loads its own data file and no other, only as it comes near",
+    "tag": "once",
+    "reason": "Which data files load, and when, was the same in all four setups; width and theme change only how the chart is drawn.",
+    "proof": "Run 24 Dec 2026: loading the chart at once, fetching another chart's file with the data, and fetching one on a units or theme change each failed desktop-light on this page; untagged, the first two failed all four setups."
+  },
+  {
+    "file": "weight-chart.spec.ts",
+    "title": "the chart on /slings loads its own data file and no other, only as it comes near",
+    "tag": "once",
+    "reason": "Which data files load, and when, was the same in all four setups; width and theme change only how the chart is drawn.",
+    "proof": "Run 24 Dec 2026: loading the chart at once, fetching another chart's file with the data, and fetching one on a units or theme change each failed desktop-light on this page; untagged, the first two failed all four setups."
+  },
+  {
+    "file": "weight-chart.spec.ts",
+    "title": "the chart on /backpacks/uhmwpe loads its own data file and no other, only as it comes near",
+    "tag": "once",
+    "reason": "Which data files load, and when, was the same in all four setups; width and theme change only how the chart is drawn.",
+    "proof": "Run 24 Dec 2026: loading the chart at once, fetching another chart's file with the data, and fetching one on a units or theme change each failed desktop-light on this page; untagged, the first two failed all four setups."
+  },
+  {
+    "file": "weight-chart.spec.ts",
+    "title": "the chart on /backpacks/nylon loads its own data file and no other, only as it comes near",
+    "tag": "once",
+    "reason": "Which data files load, and when, was the same in all four setups; width and theme change only how the chart is drawn.",
+    "proof": "Run 24 Dec 2026: loading the chart at once, fetching another chart's file with the data, and fetching one on a units or theme change each failed desktop-light on this page; untagged, the first two failed all four setups."
+  },
+  {
+    "file": "weight-chart.spec.ts",
+    "title": "the chart on /backpacks/x-pac loads its own data file and no other, only as it comes near",
+    "tag": "once",
+    "reason": "Which data files load, and when, was the same in all four setups; width and theme change only how the chart is drawn.",
+    "proof": "Run 24 Dec 2026: loading the chart at once, fetching another chart's file with the data, and fetching one on a units or theme change each failed desktop-light on this page; untagged, the first two failed all four setups."
+  },
+  {
+    "file": "weight-chart.spec.ts",
+    "title": "the chart on /backpacks/canvas loads its own data file and no other, only as it comes near",
+    "tag": "once",
+    "reason": "Which data files load, and when, was the same in all four setups; width and theme change only how the chart is drawn.",
+    "proof": "Run 24 Dec 2026: loading the chart at once, fetching another chart's file with the data, and fetching one on a units or theme change each failed desktop-light on this page; untagged, the first two failed all four setups."
+  },
+  {
+    "file": "weight-chart.spec.ts",
+    "title": "the chart on /backpacks/ecopak loads its own data file and no other, only as it comes near",
+    "tag": "once",
+    "reason": "Which data files load, and when, was the same in all four setups; width and theme change only how the chart is drawn.",
+    "proof": "Run 24 Dec 2026: loading the chart at once, fetching another chart's file with the data, and fetching one on a units or theme change each failed desktop-light on this page; untagged, the first two failed all four setups."
+  },
+  {
+    "file": "weight-chart.spec.ts",
+    "title": "a filter that hides fabric colours moves nothing below the chart's key",
+    "tag": "once",
+    "reason": "Sets 568 and 320 px widths and the text size itself; dark changes colour only.",
+    "proof": "Run 25 Dec 2026: main's key, one line shorter at 320 px with the filter on -> failed desktop-light."
+  },
+  {
     "file": "weight-zoom.spec.ts",
     "title": "buttons, keys, Ctrl or Cmd with the wheel and a double click zoom, and Reset or 0 shows the whole chart",
     "tag": "once",
@@ -2770,5 +2959,33 @@
     "tag": "once",
     "reason": "The test sets its own widths; dark changes colour only.",
     "proof": "Observed: hold one 45 px line open for the buttons -> fails desktop-light."
+  },
+  {
+    "file": "weight-zoom.spec.ts",
+    "title": "Zoom to these on a phone 0 px into the chart shows one bag whole, and then leaves the page alone",
+    "tag": "phone-light",
+    "reason": "Sets a 390x780 window, where the zoom buttons hang over the chart; dark changes colour only.",
+    "proof": "Run 24 Dec 2026: with no scroll the bag ended 11 px under the details; scrolling when the bag was already in view moved the page 119 px. Both failed phone-light."
+  },
+  {
+    "file": "weight-zoom.spec.ts",
+    "title": "Zoom to these on a phone 300 px into the chart shows one bag whole, and then leaves the page alone",
+    "tag": "phone-light",
+    "reason": "Sets a 390x780 window, where the zoom buttons hang over the chart; dark changes colour only.",
+    "proof": "Run 24 Dec 2026: with no scroll the bag's top was 33 px under the buttons; scrolling when the bag was already in view moved the page 119 px. Both failed phone-light."
+  },
+  {
+    "file": "weight-zoom.spec.ts",
+    "title": "Zoom to these on a phone 0 px into the chart shows two bags whole, and then leaves the page alone",
+    "tag": "phone-light",
+    "reason": "Sets a 390x780 window, where the zoom buttons hang over the chart; dark changes colour only.",
+    "proof": "Run 24 Dec 2026: with no scroll the lower bag ended 44 px below the window; scrolling when both were already in view moved the page 57 px. Both failed phone-light."
+  },
+  {
+    "file": "weight-zoom.spec.ts",
+    "title": "Zoom to these on a phone 300 px into the chart shows two bags whole, and then leaves the page alone",
+    "tag": "phone-light",
+    "reason": "Sets a 390x780 window, where the zoom buttons hang over the chart; dark changes colour only.",
+    "proof": "Run 24 Dec 2026: with no scroll the upper bag's top was 123 px under the buttons; scrolling when both were already in view moved the page 57 px. Both failed phone-light."
   }
 ]

@@ -1,17 +1,36 @@
 import type { WeightChart } from "@cj/schema";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
+import { chartScale } from "../build/weight-scale.ts";
+import type { Plot } from "../src/scripts/weight-chart.ts";
+import { records } from "../src/weight/draw.ts";
+
 let svg: SVGSVGElement;
+let fetched: string[];
 
 beforeEach(async () => {
-  // A far larger bag leaves the first two a few pixels apart.
+  // Keep a continuous scale with two marks only a few pixels apart.
   const models: WeightChart["models"] = [
     ["near", "Near bag", "Near bag", 0, [[27, 1440, 0, "3.2 lb"]]],
     ["beside", "Beside bag", "Beside bag", 0, [[28, 1440, 0, "3.2 lb"]]],
     ["far", "Far bag", "Far bag", 0, [[70, 1300, 0, "2.9 lb"]]],
+    [
+      "middle",
+      "Middle bag",
+      "Middle bag",
+      0,
+      [
+        [42, 1200, 0, "2.6 lb"],
+        [56, 1500, 0, "3.3 lb"],
+      ],
+    ],
   ];
-  const data: WeightChart = { models, phone: [], wide: [] };
-  vi.stubGlobal("fetch", async () => new Response(JSON.stringify(data)));
+  const data: WeightChart = { models, phone: [], wide: [], scale: chartScale(records(models)) };
+  fetched = [];
+  vi.stubGlobal("fetch", async (input: RequestInfo | URL) => {
+    fetched.push(input instanceof Request ? input.url : String(input));
+    return new Response(JSON.stringify(data));
+  });
   vi.stubGlobal("Option", function option(text: string, value: string) {
     return Object.assign(document.createElement("option"), { text, value });
   });
@@ -21,7 +40,7 @@ beforeEach(async () => {
       <div class="held"></div><output></output><strong hidden></strong><span></span>
     </div>
     <div>${"<button></button>".repeat(5)}<div>${"<button></button>".repeat(4)}</div></div>
-    <div><svg class="chart"></svg></div></div>`;
+    <div class="chart-wrap"><div><svg class="chart"></svg></div><svg class="touch-axes"></svg></div></div>`;
   svg = document.querySelector("svg") as SVGSVGElement;
   Object.defineProperties(svg, { clientWidth: { value: 348 }, clientHeight: { value: 1000 } });
   Element.prototype.getBoundingClientRect = () => new DOMRect(0, 0, 348, 1000);
@@ -47,6 +66,20 @@ const tap = (finger: number, clicked = finger) => {
 /** A click with no pointer, as from voice control or a screen reader. */
 const activate = (i: number) => mark(i).dispatchEvent(new MouseEvent("click", { bubbles: true }));
 const picked = () => document.querySelector("select")?.value;
+
+it("fetches the data file its frame names and nothing else, whatever the reader does", async () => {
+  expect(fetched).toEqual(["/chart.json"]);
+  const { dataset } = document.documentElement;
+  dataset.units = "imperial";
+  dataset.theme = "dark";
+  (document.querySelector("#vplot") as Plot).refresh?.();
+  tap(0);
+  await vi.waitFor(() => expect(document.querySelector("output")?.textContent).toContain("lb"));
+  await vi.waitFor(() => expect(svg.ariaBusy).toBe("false"));
+  delete dataset.units;
+  delete dataset.theme;
+  expect(fetched).toEqual(["/chart.json"]);
+});
 
 it("picks the bag under the finger when the browser moves the tap's click onto a close neighbour", () => {
   expect(spot(1).clientX - spot(0).clientX).toBeLessThan(11);

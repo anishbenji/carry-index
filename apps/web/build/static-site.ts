@@ -8,10 +8,13 @@ import type { Plugin } from "vite";
 import { createRunnableDevEnvironment, resolveConfig, version as viteVersion } from "vite";
 import { listingStylesheet, maxBuilds } from "../src/build-switch.ts";
 import { chartLayout, chartSlotCss } from "../src/chart.ts";
+import { pagePath } from "../src/content-routes.ts";
 import { combinedListings, shortAddressRules, TYPE_SECTIONS } from "../src/directory.ts";
 import { DRAWING_BANDS, DRAWING_OVERRIDES, drawingScaleCss, drawingScales } from "../src/drawing-scale.ts";
 import type { renderBody } from "../src/render.tsx";
+import { NOT_FOUND_FILE } from "../src/routes.ts";
 import { BOOT_SCRIPT_MAX_BYTES, bootScript, footerBootScript } from "../src/scripts/boot.ts";
+import { backpacksPageChecks } from "./backpack-size.ts";
 import { listingGeometryCss } from "./drawings.ts";
 import { fitAssets } from "./fit.ts";
 import { CARDS_IN_HTML, fabricLists, isBackpack, LATER_CSS } from "./later-cards.ts";
@@ -83,7 +86,7 @@ const HASHED_FONT = /^assets\/[a-z0-9_-]+-[A-Za-z0-9_-]{8}\.woff2$/;
  *   `src/listing.css` for the listing) and the controls script. `generateBundle` takes Vite's processed CSS out of the
  *   bundle, renders every page with its stylesheet inlined (ADR-0018) and an inline boot snippet (the full one on pages
  *   with unit labels, the footer one on the rest), and emits the pages, `_redirects`, `sitemap.xml`,
- *   `robots.txt`, and `_headers` with the site's one CSP hash set. The only script chunks kept are the allow-listed
+ *   `robots.txt`, and `_headers` with the pages' CSP hash sets. The only script chunks kept are the allow-listed
  *   `controls` and `listing` ones; any other chunk with code fails the build. The one hashed font file the stylesheets
  *   name (ADR-0050) stays in the bundle, and no page preloads it; a second font file fails the build.
  */
@@ -365,7 +368,7 @@ export function staticSite(options: StaticSiteOptions): Plugin {
         }
       }
     },
-    generateBundle(_output, bundle) {
+    async generateBundle(_output, bundle) {
       if (!siteData || !render) this.error("cj-static-site: buildStart did not load the catalogue and renderer");
       const { catalogue, drawings, notes, journal, pages } = siteData;
       if (options.notes !== undefined && !notes) this.error("cj-static-site: buildStart did not load the notes");
@@ -589,7 +592,9 @@ export function staticSite(options: StaticSiteOptions): Plugin {
       const sections = pages.flatMap(({ page }) =>
         page.kind === "backpacks" && page.group && !page.fallback ? [TYPE_SECTIONS[page.group.types[0]]] : [],
       );
+      const lists = backpacksPageChecks();
       const site = assembleSite({
+        checkList: lists.check,
         combinedCss,
         pages,
         ...(sharing ? { images: sharing.images } : {}),
@@ -627,6 +632,21 @@ export function staticSite(options: StaticSiteOptions): Plugin {
           : {}),
         ...(font ? { fontHref: `/${font}` } : {}),
       });
+      // A public address is a promise, so a new one never ships unnoticed.
+      if (siteData.real) {
+        const unlisted = [...site.files.keys()]
+          .filter((file) => file.endsWith(".html") && file !== NOT_FOUND_FILE)
+          .map(pagePath)
+          .filter((address) => !published.includes(address));
+        if (unlisted.length > 0) {
+          this.error(
+            `cj-static-site: the build writes pages data/published-addresses.json does not list: ${unlisted.join(", ")}. Add each one there once it is approved; AGENTS.md says which a content pull request may add`,
+          );
+        }
+      }
+      // Before a page is emitted or a sheet written, so a list page that cannot ship leaves nothing behind. Rolldown
+      // writes the bundle only once this hook has settled.
+      await lists.finish();
       // Each sheet as pages are given it, beside the output folder (never served), for the size check's rows. Only the
       // known generated sheets are written or removed, so unrelated files beside a custom `--outDir` are untouched.
       mkdirSync(servedSheets, { recursive: true });

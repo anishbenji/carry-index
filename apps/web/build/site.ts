@@ -1,12 +1,13 @@
 import { basename } from "node:path";
 import { brotliCompressSync, constants, gzipSync } from "node:zlib";
 import type { PublicCatalogue, PublicModel } from "@cj/schema";
+import { headerValues } from "../../../packages/deploy/src/headers.ts";
 import { bagStylesheet, hasScopedSources, maxBuilds } from "../src/build-switch.ts";
 import { pagePath, SITE_ORIGIN } from "../src/content-routes.ts";
 import { combinedListings, directoryTotal, filterModels, mainListings, TYPE_SECTIONS } from "../src/directory.ts";
 import { bagLayout, DRAWING_BANDS, DRAWING_OVERRIDES, drawingScales } from "../src/drawing-scale.ts";
 import type { DrawingSet } from "../src/drawings.ts";
-import { bagAlignCss } from "../src/drawings.ts";
+import { bagAlignCss, tiltedCss } from "../src/drawings.ts";
 import { formatCapacity } from "../src/format.ts";
 import { LANDING_DESCRIPTION } from "../src/landing.ts";
 import { cardsHoldGeometry } from "../src/listing-geometry.ts";
@@ -29,7 +30,15 @@ import {
 } from "../src/routes.ts";
 import { listingRanks, listingStats, modelsByLightest } from "../src/view.ts";
 import { checkBackpacksPage } from "./backpack-size.ts";
-import { cspPolicy, hasExternalScripts, inlineHashes, sha256, withCsp } from "./csp.ts";
+import {
+  checkServedPolicy,
+  cspPolicy,
+  hasExternalScripts,
+  inlineHashes,
+  POLICY_SECTIONS,
+  sha256,
+  withCsp,
+} from "./csp.ts";
 import { omitEndTags } from "./end-tags.ts";
 import { CARDS_IN_HTML, fabricLists, isBackpack, laterFiles } from "./later-cards.ts";
 
@@ -73,10 +82,21 @@ export function validVersionRows(body: string): boolean {
   return !/<template\b/i.test(rest);
 }
 
+const edgeBrotli = (bytes: Buffer): number =>
+  brotliCompressSync(bytes, { params: { [constants.BROTLI_PARAM_QUALITY]: 4 } }).length;
+const edgeGzip = (bytes: Buffer): number => gzipSync(bytes, { level: 8 }).length;
+
 /** The larger of a text's Brotli 4 and gzip 8 sizes: what the edge may send. */
 export function edgeBytes(text: string): number {
-  const brotli = brotliCompressSync(text, { params: { [constants.BROTLI_PARAM_QUALITY]: 4 } }).length;
-  return Math.max(brotli, gzipSync(text, { level: 8 }).length);
+  const bytes = Buffer.from(text);
+  return Math.max(edgeBrotli(bytes), edgeGzip(bytes));
+}
+
+/** Whether `edgeBytes(a) < edgeBytes(b)`; the gzip of `b`, the slowest part, is left out when its Brotli settles it. */
+export function lighterAtEdge(a: string, b: string): boolean {
+  const most = edgeBytes(a);
+  const bytes = Buffer.from(b);
+  return most < edgeBrotli(bytes) || most < edgeGzip(bytes);
 }
 
 /** Over this size at the edge, the directory's rows drop their weights. */
@@ -586,14 +606,14 @@ const byCodeUnit = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0
 /**
  * Renders every page into its document with its stylesheet (`sheetFor`): the shared one (`css`), the bag pages'
  * `bagCss` with the bag's own drawing and photo rules after it, and the listing's `listingCss` when given (a page whose sheet is not
- * given takes the next larger one that is, or else the shared one). `_headers` cannot give a page its own policy, and the 404 page is served for every
- * unknown path, so the site has one CSP hash set: the hashes of the emitted stylesheets and of the inline boot
- * snippets. A page that renders a unit label (`usesUnits`) takes `inlineScript`, the full boot snippet; with
+ * given takes the next larger one that is, or else the shared one). The bag pages' CSP holds the hashes of their own
+ * inline styles and scripts and every other page's holds the rest (`POLICY_SECTIONS`); the 404 page is served for
+ * every unknown path, so both hold its hashes. A page that renders a unit label (`usesUnits`) takes `inlineScript`, the full boot snippet; with
  * `themeScript` given, every other page takes that instead (ADR-0015 amendment, 2026-11-30), and with `listingScript`
  * given, a page with a listing on it (`hasListingSurface`) takes that. The build fails if a page
- * has an inline style or script whose hash is not in that set, if the set holds a hash no page uses, or if a page on a
+ * has an inline style or script its own policy does not allow, if a sheet given is one no page uses, or if a page on a
  * smaller sheet has every class of a selector in a rule only a larger sheet has (it would lose that rule). Writes
- * `_headers` with that policy and `_redirects` with the short-address rules. Fails if a stylesheet is over the CSS budget
+ * `_headers` with those policies and `_redirects` with the short-address rules. Fails if a stylesheet is over the CSS budget
  * (the listing sheet holds every rule, so it is the whole site's CSS). Returns the sheets as pages are given them, by
  * name, so the size check can measure them; `bag` is the one with the longest drawing and photo rules. The two shared sheets bound
  * their per-page variants with optional note rules still present.
@@ -651,7 +671,16 @@ export function assembleSite(options: {
    * sheet stops otherwise, since its pages would draw classes (`BAG_BLOCKS`) no rule of theirs serves.
    */
   testWithoutBagSheet?: true;
-}): { files: Map<string, string>; policy: string; served: Map<string, string> } {
+  /** Checks each backpack list page; the build gives one that measures them side by side. */
+  checkList?: (count: number, html: string, page: { file: string }) => void;
+}): {
+  files: Map<string, string>;
+  /** The site's policy, for every page outside `sections`. */
+  policy: string;
+  /** The policy of each section with pages, by address pattern. */
+  sections: Map<string, string>;
+  served: Map<string, string>;
+} {
   if (options.fontHref !== undefined && !ALLOWED_FONT_HREF.test(options.fontHref)) {
     throw new Error(`fontHref ${JSON.stringify(options.fontHref)} must be a hashed /assets/*.woff2 path`);
   }
@@ -720,8 +749,9 @@ export function assembleSite(options: {
     const count = page.model.builds.length === 1 ? 1 : scoped ? referenceMax : bagMax;
     return (
       (options.perBagSwitch ? bagStylesheet("", count, scoped) : "") +
-      (page.drawing || page.model.photos?.length ? bagAlignCss() : "") +
-      photoRules([page.model], count)
+      (page.drawing || page.model.photos?.length
+        ? bagAlignCss() + tiltedCss([page.drawing]) + photoRules([page.model], count)
+        : "")
     );
   };
   // Distinct bag-page rule suffixes, longest first: fixed digit rules plus version-pane rules ("" when a bag has neither).
@@ -1045,7 +1075,7 @@ export function assembleSite(options: {
         count = body.match(/<li class="card"/g)?.length ?? 0;
         if (count !== expected) throw new Error(`${spec.file}: expected ${expected} full cards, got ${count}`);
       }
-      checkBackpacksPage(count, html, { file: spec.file });
+      (options.checkList ?? checkBackpacksPage)(count, html, { file: spec.file });
     }
     if (page.kind === "bags" && edgeBytes(html) > DIRECTORY_BRIEF_BYTES) {
       body = options.renderBody({ ...page, brief: true }) + late;
@@ -1145,17 +1175,44 @@ export function assembleSite(options: {
   }
   const stray = [...site.styles, ...site.scripts].filter((h) => !used.has(h));
   if (stray.length > 0) throw new Error(`the site's CSP set holds hashes no page uses: ${stray.join(" ")}`);
-  const hashes = { scripts: site.scripts, styles: [...new Set([...site.styles, ...actualStyles])].sort(byCodeUnit) };
   for (const [file, text] of options.assets ?? []) {
     if (files.has(file)) throw new Error(`two files write ${file}`);
     files.set(file, text);
   }
-  const policy = cspPolicy({
-    ...hashes,
-    ...(usesSelfScripts ? { selfScripts: true } : {}),
-    ...(options.fontHref !== undefined ? { selfFonts: true } : {}),
-  });
-  files.set("_headers", withCsp(options.headers, policy));
+  const policyOf = (htmls: readonly string[]) => {
+    const found = htmls.map(inlineHashes);
+    const all = (kind: "scripts" | "styles") => [...new Set(found.flatMap((hashes) => hashes[kind]))].sort(byCodeUnit);
+    return cspPolicy({
+      scripts: all("scripts"),
+      styles: all("styles"),
+      ...(usesSelfScripts ? { selfScripts: true } : {}),
+      ...(options.fontHref !== undefined ? { selfFonts: true } : {}),
+    });
+  };
+  const htmlOf = (inSection: (file: string) => boolean) =>
+    options.pages.filter(({ file }) => inSection(file)).map(({ file }) => files.get(file) as string);
+  const policy = policyOf(htmlOf((file) => !POLICY_SECTIONS.some((section) => file.startsWith(section))));
+  const sections = new Map<string, string>();
+  for (const section of POLICY_SECTIONS) {
+    const own = htmlOf((file) => file.startsWith(section));
+    if (own.length > 0) sections.set(`/${section}*`, policyOf([...own, ...htmlOf((file) => file === NOT_FOUND_FILE)]));
+  }
+  const headers = withCsp(options.headers, policy, sections);
+  for (const { file } of options.pages) {
+    // The host serves the 404 page at every unknown address, so it has a policy in each section.
+    const paths =
+      file === NOT_FOUND_FILE ? ["", ...POLICY_SECTIONS].map((at) => `/${at}no-such-page`) : [pagePath(file)];
+    for (const path of paths) {
+      const section = POLICY_SECTIONS.find((at) => path.startsWith(`/${at}`));
+      checkServedPolicy(
+        path,
+        files.get(file) as string,
+        headerValues(headers, `${SITE_ORIGIN}${path}`, "content-security-policy"),
+        (section && sections.get(`/${section}*`)) ?? policy,
+      );
+    }
+  }
+  files.set("_headers", headers);
   files.set("_redirects", options.redirects ?? "");
-  return { files, policy, served };
+  return { files, policy, sections, served };
 }

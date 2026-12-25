@@ -3,6 +3,7 @@ import AxeBuilder from "@axe-core/playwright";
 import type { CDPSession, Page, Request } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import { drawingViews } from "../apps/web/src/drawing-scale.ts";
+import type { DrawingSet } from "../apps/web/src/drawings.ts";
 import { readPhotos } from "../packages/pipeline/src/catalogue.ts";
 import { approvedViews, exportedDrawingSets, exportedModels } from "./drawing-catalogue.ts";
 import { MENU } from "./journal.ts";
@@ -269,9 +270,34 @@ test("nothing but the page, the font and the page's own images starts before the
       };
     }, controlsFor(path).source);
   const origin = new URL(page.url()).origin;
-  const drawingAddresses = Object.values(exportedDrawingSets()).flatMap((views) =>
-    drawingViews(views).map(([, drawing]) => drawing.src),
-  );
+  const sets = exportedDrawingSets();
+  const drawingSources = (bag: DrawingSet | undefined) =>
+    [
+      ...drawingViews(bag).map(([, drawing]) => drawing),
+      ...(bag?.open ?? []),
+      ...(bag?.packed ? [bag.packed] : []),
+    ].map((drawing) => drawing.src);
+  const drawingAddresses = Object.values(sets).flatMap(drawingSources);
+  // The browser starts a lazy drawing near the screen early, so a bag page may load its own before the largest paint.
+  const ownLazyDrawings = (path: string) =>
+    page.evaluate(
+      (own) => {
+        const views = [...document.querySelectorAll("main .draw .v-fs img")];
+        return [...document.querySelectorAll<HTMLImageElement>("main figure img")]
+          .filter((img) => own.includes(img.getAttribute("src") ?? ""))
+          .filter((img) => img.loading === "lazy")
+          .filter((img) => img.checkVisibility({ visibilityProperty: true, opacityProperty: true }))
+          .filter((img) => views.every((view) => view.compareDocumentPosition(img) & Node.DOCUMENT_POSITION_FOLLOWING))
+          .map((img) => img.src);
+      },
+      path.startsWith("/bags/") ? drawingSources(sets[path.slice("/bags/".length)]) : [],
+    );
+  const refused = (address: string, allowed: string[]) => {
+    const url = new URL(address);
+    const known = url.search === "" || drawingAddresses.includes(url.pathname + url.search);
+    if (url.origin !== origin || !known) return true;
+    return !FONT_FILE.test(url.pathname) && !allowed.includes(address);
+  };
   for (const { path, images } of pages) {
     await page.goto(path);
     await expect(page.locator('[data-controls="prefs"]').first()).toBeVisible();
@@ -301,6 +327,70 @@ test("nothing but the page, the font and the page's own images starts before the
       expect(() => expectAllowed(path, images, after), `${path}: a sketch is no note figure`).toThrow();
     } else {
       expect(after, path).toEqual(before);
+      const isOther = (slug: string) => `/bags/${slug}` !== path;
+      const otherDrawing = Object.entries(sets).find(([slug, bag]) => isOther(slug) && bag.open)?.[1].open?.[0]?.src;
+      const otherPhoto = photos.find((photo) => isOther(photo.bag))?.path;
+      if (!otherDrawing || !otherPhoto) throw new Error("no other bag with an open drawing and a photo");
+      const planted = await page.evaluate(
+        (sources) => {
+          const figure = document.createElement("figure");
+          const lazy = sources.map((src) => {
+            const img = document.createElement("img");
+            img.loading = "lazy";
+            img.width = 10;
+            img.height = 10;
+            img.alt = "";
+            img.src = src;
+            return img;
+          });
+          // A preload, since the site's Trusted Types policy lets no test set a script's address.
+          const script = document.createElement("link");
+          script.rel = "modulepreload";
+          script.href = "/assets/zz.js";
+          figure.append(...lazy, script);
+          document.querySelector("main")?.append(figure);
+          return [...lazy.map((img) => img.src), script.href];
+        },
+        [otherDrawing, otherPhoto],
+      );
+      const allowed = [...(await allowedImages(images)), ...(await ownLazyDrawings(path))];
+      expect(
+        planted.filter((url) => !refused(url, allowed)),
+        `${path}: another bag's drawing, a photo and a script are refused`,
+      ).toEqual([]);
+    }
+    if (images === "sketches") {
+      const [src = ""] = drawingSources(sets[path.slice("/bags/".length)]);
+      const cases: { name: string; loading?: "eager"; css?: Record<string, string>; before?: string }[] = [
+        { name: "meets every condition" },
+        { name: "not lazy", loading: "eager" },
+        { name: "display none", css: { display: "none" } },
+        { name: "visibility hidden", css: { visibility: "hidden" } },
+        { name: "opacity 0", css: { opacity: "0" } },
+        { name: "before the front view", before: "main .draw .v-fs" },
+        { name: "before the side view", before: "main .draw .v-fs .vw:nth-child(2)" },
+      ];
+      const own = (await ownLazyDrawings(path)).length;
+      const accepted: string[] = [];
+      for (const { name, ...planted } of cases) {
+        await page.evaluate(
+          ({ src, loading = "lazy", css = {}, before }) => {
+            document.querySelector("#planted")?.remove();
+            const img = document.createElement("img");
+            Object.assign(img, { id: "planted", loading, width: 10, height: 10, alt: "" });
+            Object.assign(img.style, css);
+            img.setAttribute("src", src);
+            if (before) document.querySelector(before)?.before(img);
+            else document.querySelector("main > figure:last-child")?.append(img);
+            if (!img.isConnected) throw new Error(`nowhere to plant before ${before}`);
+          },
+          { src, ...planted },
+        );
+        if ((await ownLazyDrawings(path)).length > own) accepted.push(name);
+      }
+      expect(accepted, `${path}: the bag's own drawing, one condition broken at a time`).toEqual([
+        "meets every condition",
+      ]);
     }
   }
   const cdp = await page.context().newCDPSession(page);
@@ -367,6 +457,7 @@ test("nothing but the page, the font and the page's own images starts before the
           expect(view.afterViews, view.url).toBe(true);
           if (view.shown) allowed.push(view.url);
         }
+        allowed.push(...(await ownLazyDrawings(path)));
         for (const photo of gallery) {
           expect(photo.loading, photo.url).toBe("lazy");
           expect(photo.afterViews, photo.url).toBe(true);
@@ -376,12 +467,7 @@ test("nothing but the page, the font and the page's own images starts before the
       }
       const early = resources.filter((entry) => entry.start < slow.lcp);
       const unexpected = early
-        .filter((entry) => {
-          const url = new URL(entry.url);
-          const known = url.search === "" || drawingAddresses.includes(url.pathname + url.search);
-          if (url.origin !== origin || !known) return true;
-          return !FONT_FILE.test(url.pathname) && !allowed.includes(entry.url);
-        })
+        .filter((entry) => refused(entry.url, allowed))
         .map((entry) => `${entry.url} at ${Math.round(entry.start)} ms, LCP ${Math.round(slow.lcp)} ms`);
       expect(unexpected, `${path}: started before LCP`).toEqual([]);
       expect(early.filter((entry) => FONT_FILE.test(new URL(entry.url).pathname)).length, path).toBeLessThanOrEqual(1);
@@ -695,12 +781,16 @@ test("a page address with a trailing slash redirects to the one without", { tag:
 });
 
 test("every page sends the security headers, with a hash-only CSP", { tag: "@once" }, async ({ page }) => {
-  const used = new Set<string>();
-  let scriptHashes: string[] = [];
-  for (const path of ["/", "/learn", LISTING, ONE_BUILD_BAG, "/fabrics/ultra", "/no-such-page"]) {
+  const site = { csp: "", scriptHashes: 3, used: new Set<string>() };
+  const bags = { csp: "", scriptHashes: 2, used: new Set<string>() };
+  const paths = ["/", "/learn", LISTING, "/fabrics/ultra", "/no-such-page", ONE_BUILD_BAG, "/bags/no-such-bag"];
+  for (const path of paths) {
     const response = await page.request.get(path);
     const headers = response.headers();
     const csp = headers["content-security-policy"] ?? "";
+    const policy = path.startsWith("/bags/") ? bags : site;
+    policy.csp ||= csp;
+    expect(csp, `${path} has the policy of its section`).toBe(policy.csp);
     const directives = new Map(
       csp.split(";").map((part) => {
         const [name = "", ...sources] = part.trim().split(/\s+/);
@@ -714,11 +804,10 @@ test("every page sends the security headers, with a hash-only CSP", { tag: "@onc
     expect(directives.get("require-trusted-types-for")).toEqual(["'script'"]);
     expect(directives.get("trusted-types")).toEqual(["'none'"]);
     const scriptSources = directives.get("script-src") ?? [];
-    expect(scriptSources, "script-src").toHaveLength(5);
+    expect(scriptSources, "script-src").toHaveLength(1 + policy.scriptHashes);
     expect(scriptSources[0], "script-src").toBe("'self'");
     for (const source of scriptSources.slice(1))
       expect(source, "script-src").toMatch(/^'sha256-[A-Za-z0-9+/]+={0,2}'$/);
-    scriptHashes = scriptSources.slice(1);
     const inline: string[] = [];
     const body = await response.text();
     for (let at = body.indexOf("<script>"); at >= 0; at = body.indexOf("<script>", at + 1)) {
@@ -730,11 +819,12 @@ test("every page sends the security headers, with a hash-only CSP", { tag: "@onc
     const own = `'sha256-${createHash("sha256")
       .update(inline[0] ?? "", "utf8")
       .digest("base64")}'`;
-    expect(scriptHashes, path).toContain(own);
-    used.add(own);
+    expect(scriptSources.slice(1), path).toContain(own);
+    policy.used.add(own);
     for (const name of ["style-src"]) {
       const sources = directives.get(name) ?? [];
       expect(sources.length, name).toBeGreaterThan(0);
+      expect(new Set(sources).size, `${name} names no source twice`).toBe(sources.length);
       for (const source of sources) expect(source, name).toMatch(/^(?:'none'|'sha256-[A-Za-z0-9+/]+={0,2}')$/);
     }
     expect(csp).not.toMatch(/unsafe|\*|https?:/);
@@ -745,7 +835,9 @@ test("every page sends the security headers, with a hash-only CSP", { tag: "@onc
     expect(headers["cross-origin-resource-policy"]).toBe("same-origin");
     expect(headers["permissions-policy"]).toContain("camera=()");
   }
-  expect(new Set(scriptHashes)).toEqual(used);
+  expect(bags.csp).not.toBe(site.csp);
+  // As many different scripts seen as the policy names, so it names none twice and none that no page has.
+  for (const { scriptHashes, used } of [site, bags]) expect(used.size).toBe(scriptHashes);
 });
 
 test("the icons are served with their content types and the security headers, and each page links all three", {

@@ -2,7 +2,7 @@
 
 `apps/web` builds Carry Journal as static HTML that is complete without script, enhanced by three small scripts (ADR-0015, static first), using the approach spike
 PR 8 measured (`docs/spike/static-csp.md` on branch `spike/08-static-csp`): a plain Vite build plus a prerender
-step, no Solid start mode, the stylesheet inlined (ADR-0018), one CSP hash set for every page (four stylesheets, see
+step, no Solid start mode, the stylesheet inlined (ADR-0018), one CSP hash set for bag pages and one for every other page (see
 "Stylesheets" below).
 
 ## Pages
@@ -139,7 +139,7 @@ lightest version, with the deciding grams in imperial when tied bags’ pound fi
    it wherever it is cited: it must be a Wayback Machine snapshot of that same page
    (`https://web.archive.org/web/<14-digit timestamp>/<the source's URL>`), or the export stops. The page's address in
    it is unescaped and follows the published URL rule itself (`https://`, a public host, no credentials or port, only
-   its host's listed query parameter; a fragment is dropped), which the schema checks too. Pages show the copy as a
+   its host's listed query parameters, all of them, in order; a fragment is dropped), which the schema checks too. Pages show the copy as a
    second link, `archived copy`, right after the source's own, and never say why it is there. On a card or in the
    comparison table the copy is named "archived copy of" and the source link's name (`aria-label`); in a reference
    list it is named by its own text and the source link's (`aria-labelledby`, ids unique on the page), so the quoted
@@ -182,9 +182,11 @@ lightest version, with the deciding grams in imperial when tied bags’ pound fi
    visitor-preview link carries its token in the host name) and no private or local host (`localhost`, `.local`,
    `.internal`, `.home.arpa` or `.invalid`, as the site's own link check refuses them; all four stop the export), no
    port, no fragment, and no
-   query parameter unless it is
+   query unless it is exactly what is
    allow-listed for its host (`PUBLIC_QUERY_PARAMS`: YouTube's `v`, four sites' WordPress `p` and, for a shop whose one page sells several
-   versions, Shopify's `variant`, which the sources on file use; YouTube's bare and mobile hosts share its entry; hosts compare without regard to case, parameter names
+   versions, Shopify's `variant` or, on `www.peakdesign.com`, `Size` then `Color`: both, once each, in that order, with a
+   listed size and Black or Coyote X-Pac, since the backpack's page opens the 20L on a size alone, or, on `bellroy.com`, `size` once with a listed value, on a
+   `/products/<name>` page only; YouTube's bare and mobile hosts share its entry; hosts compare without regard to case, parameter names
    in their exact case, so `?V=` is refused). The export
    drops a fragment (and a bare `?`) silently and stops, naming the file and field, on any other query parameter or
    an empty pair such as `?&v=…&` (`publicUrl`): dropping one could send the link to another page. The schema's URL check refuses anything that does not follow
@@ -262,7 +264,7 @@ fabric family notes) is in `src/pages.tsx`.
   such ("About …, converted from the maker's pounds"). A null field renders no row. A shown figure no check covers
   (its weight, price, size, opening or laptop source is null) is marked "unverified" in words wherever it shows: the
   spec grid, the card's price, "At a glance" and the table.
-- A card's build switch (multi-build models) and a bag page's "Back & ¾ views" switch are native radio and checkbox inputs;
+- A card's build switch (multi-build models) and a bag page's "Back & ¾ views" switch ("¾ view" where the ¾ stands alone) are native radio and checkbox inputs;
   CSS (`:has()`) shows the chosen build's price, maker link, dimension labels, spec grid and "At a glance"
   (`data-bp`) and, on bag pages narrower than 900 px, the chosen pair of drawings; from 900 px, where the card has two
   columns, all available drawings show and the views switch is hidden. They need no script; where `:has()` is missing, every build and view
@@ -276,16 +278,23 @@ fabric family notes) is in `src/pages.tsx`.
   phone gets the narrow picture, and a list of 12 bags or fewer a chart half as tall. As the chart approaches the screen the directory loads the chart script,
   which requests the data with an integrity check. A failed download gets one retry. The picture
   stays until the interactive drawing is ready. In dark themes the page's `--sf` filter recolours it and its
-  key alike. The seal checks the data against `weightChartSchema`.
+  key alike. The seal checks the data against `weightChartSchema`. `bun run size` holds each page to one data file of at
+  most 14,000 B and fails on a chart data file no page owns (`docs/adr/amendments/0017-chart-data-per-page.md`).
 - `src/weight/draw.ts` draws the same axes and marks for the still and live views. Shape identifies
   the class and colour identifies the fabric. The largest mark shows the lightest build.
   Builds of one bag at the same volume and weight share a mark, split into equal slices of their fabric colours.
   Dashed guides run from red at the heavy end to green at the light end. Each caption sits nearest its
-  own line and can turn sideways when the lines are close together. A guide with no clear place for a caption is left out.
+  own line and can turn sideways when the lines are close together. On a continuous scale a guide with no clear
+  place for a caption is left out. A chart with a break keeps the visible parts of that guide without a caption.
+  `build/weight-scale.ts` sets the bounds and guides from the full list. If two neighbouring volumes differ by
+  at least 20 L, the last such gap gets a break. The strip starts 2 L above the smaller volume rounded up and
+  ends 5 L below the larger volume rounded down. It takes the space of 2 L. Grid lines and guides stop at its
+  edges. Both sides keep the same spacing per litre. Filtering keeps the break in place, and the live region
+  announces the omitted interval when the strip is in view.
   `/backpacks` draws the guides needed to bracket the bags. Metric guides run from 15 to 50 g/L in steps of 5,
   then 60, 70, 80 and 95, with 110 for bags above 95 g/L. Imperial guides are 4, 5, 6, 7, 8, 9, 10, 12, 14, 17,
   21 and 28 L/lb, spaced by slope.
-  `/slings` sets `scale` in `TYPE_GROUPS`, which picks its entry in `SCALES`: gridlines every 100 g or 0.25 lb and the
+  `/slings` sets `scale` in `TYPE_GROUPS`, which picks its entry in `SCALES` in `build/weight-scale.ts`: gridlines every 100 g or 0.25 lb and the
   `COMPACT_LINES` guides, from the one at or just past the densest bag to the one just past the lightest.
   The page reserves space for the controls before the script arrives. Print scales the whole drawing to fit.
   Equal volumes can shift by up to 0.4 L, short of halfway to the next volume. A name can sit beside
@@ -300,13 +309,16 @@ fabric family notes) is in `src/pages.tsx`.
   the still picture does. Zoom with a pinch, two taps or clicks on empty space, the buttons, + and −, or the wheel with
   Ctrl or Cmd. Pan with two fingers, a mouse drag, the arrow buttons shown while zoomed, or the arrow keys. Reset or 0
   shows the whole chart. A plain wheel and a single finger always scroll the page, zoomed or not
-  (`touch-action: pan-x pan-y`). A pinch counts only fingers that came down on the chart. It stretches the drawing to
-  the new view, kept within the same limits, and redraws it when a finger lifts: a phone stops sending a finger's moves
-  once the mark it started on has gone. The buttons are in the page from the start, hidden until the
+  (`touch-action: pan-x pan-y`). A pinch counts only fingers that came down on the chart. The marks stay connected to their touch targets while
+  the plot stretches and moves inside its frame. A second SVG redraws the axes in the margins and the grid over the
+  moving plot. When a finger lifts or the browser cancels the gesture, the chart redraws at the final view and
+  clears the temporary axes. The buttons are in the page from the start, hidden until the
   script wires them, so their line or lines are held open at any width and text size. They stay at the top of the screen
   for as long as the chart is there, and a dimmed one does nothing.
   The chart itself is not a tab stop, as the buttons do all its keys do. "Zoom to these" fits the compared bags, or what
-  the filters leave, or the chosen bag. Nothing animates. A name's place is kept from its bag's first mark, so names
+  the filters leave, or the chosen bag. Several bags take no more of the chart than shows at once, unless
+  they are too far apart for it. The page then scrolls by the least that puts them between the buttons and the foot of
+  the window, or the details over it; if they cannot all fit, the highest shows. Nothing animates. A name's place is kept from its bag's first mark, so names
   travel with their bags while the chart moves; when it stops (`aria-busy` turns `false`) they are placed again and a
   live region says how many bags are in view, and between which volumes and weights.
 - `src/weight/compare.ts` holds up to five bags. They stay highlighted whatever the filters leave, wherever the zoomed
@@ -367,6 +379,10 @@ fabric family notes) is in `src/pages.tsx`.
   carries `data-sort-value` only when the sort key differs from its text and `data-sort-max` only when the range
   ends differ. An imperial L/lb ascending sort uses the high g/L end and reverses the metric direction. The stylesheet
   follows the system theme and honours `:root[data-theme="light"|"dark"]`.
+- A version that expands says "expands to 65 L" (`expandsTo`) under its volume, on its card, in its bag page's spec
+  sheet, where the figure has its own source link, and in the Versions table. Where one line gives a bag's volume for
+  all its versions (the comparison table's row, which shows "to 65 L" and is read out in full, the bag page's summary line), it says so only when every version on sale
+  has the same volume and the same larger size (`bagExpandsTo` in `src/view.ts`).
 - Every page, the fabric notes, glossary, about and sources pages included, has the one v29 header: the wordmark, a
   divider and the site nav (Bags, Learn, Journal, About; Sources is in the footer), then the controls: the units switch (a two-part
   segmented control, on the home page, `/bags`, `/backpacks`, the listing and bag pages only) and one theme button that cycles Auto, Light and Dark
@@ -411,7 +427,12 @@ and optionally up to three labelled open drawings. To add the side later, replac
 body box, check the scale corrections against the side, and import and approve its file. For the three-view set,
 measure front and back in `BODY_BOXES`, use the front as the height and base reference, and list the back in
 `SCALED_VIEWS` if it needs correction. The bag page gives each its own row, with the ¾ on the view switch on phones.
-Depth remains in H × W × D. A missing required file stops the build even if the export dropped it. Every file the build and the catalogue pipeline read
+Depth remains in H × W × D. For a signed-off set with neither a side nor a back, write `side: null, back: null` before
+running the drawing tools, import and approve front and three-quarter, and measure the front alone in `BODY_BOXES`.
+`back: null` is only for a set with `side: null`, and every row with `side: null` states its back, measured or null. A
+view declared null that is approved, boxed or in the import folder stops the build or the tools. A missing required file
+stops the build even if the export dropped it, and the export itself stops on an approved back whose file is missing when
+the record approves no side. Every file the build and the catalogue pipeline read
 from `data/`, `content/` and `drawings/` goes through one guarded reader (`packages/deploy/src/repo-read.ts`): a
 regular file only, inside its approved folder (checked against the folder's real path; a folder that is not a plain
 relative path inside the root is refused when the reader is made), with no link anywhere in its path below the
@@ -442,7 +463,8 @@ relative form, which takes about a fifth off the files together. The committed f
 Last, the build rewrites the `d` value of each `path` element the tokenizer found
 in relative commands (`m`, `l`, `q`, `z`) at the same precision, which halves the files; path data using any
 other command, finer numbers, a misplaced comma or a separator other than SVG path whitespace, or that the relative
-form would not shorten, ships unchanged. Signed-off drawings come at 0.01 precision, so they are optimised before
+form would not shorten, ships unchanged. Browsers add relative steps up in 32-bit floats, so in a drawing with a stroke, where the
+tip of a sharp corner can jump by most of a pixel, a point that would drift by more than 0.0001 of a unit is written absolute. Signed-off drawings come at 0.01 precision, so they are optimised before
 they are committed (`tools/drawings/optimise-cli.ts`): rounded to tenths and simplified by the smallest tolerance from
 0.3 to 0.6 viewBox units that meets the per-file limits `bun run size` applies. `apps/web/test/drawings.test.ts` recovers every absolute point from the
 relative form (exact in decimal) and checks that every point of a drawing lies within 1/3 of a unit of its served
@@ -492,9 +514,18 @@ depth line is as long as the size it states at that same scale, and is centred o
 width it was measured on (13 Dec 2026). Side pockets count as body; handles, straps, buckles, zip pulls, bungee cords
 and hip belts do not, and a side view's body runs from the back panel's padding to the front panel. A front, side or
 back view with no middle, or a drawing of another width, stops the build, so a new or redrawn view must have it
-measured. Where the drawn body is wider or narrower than its stated size, the line shows the difference. On the bag page
+measured. Where the drawn body is wider or narrower than its stated size, the line shows the difference.
+A bag drawn at an angle has its long edge's angle as the fourth number of its `BODY_BOXES` row, in degrees clockwise from
+level. Its top, bottom and middle are then measured with the drawing turned level about the viewBox's middle, so its scale
+comes from the bag's own height. `tiltedLines` in `src/drawing-scale.ts` places the lines: the width line along the bag, the
+height line square to it past its lower end, both at the drawing's scale. A list and a bag page fit the lines' room with
+the view (`viewWidth`). `e2e/true-length-lines.spec.ts` checks both kinds of line. On the bag page
 the bodies are 160 px high, and the second of a pair moves to a row of its own where the two do
-not fit side by side. `e2e/drawings-scale.spec.ts` checks the rendered result: each card and bag page draws exactly the boxed
+not fit side by side. A bag too wide for that is drawn smaller, until its views fit their rows and the right end of its
+front and back width lines is at least 4 px inside the narrowest panel, about 3 px on a phone that shrinks the panel
+beside photos (`bagLayout`). That rule does not count a line's left end or a side view's depth line.
+`e2e/photos.spec.ts` covers those: it fails when a live bag's page leaves under 3 px beside either end of any width or
+depth line. `e2e/drawings-scale.spec.ts` checks the rendered result: each card and bag page draws exactly the boxed
 views the build gives that model (from the catalogue export, read by the build's own loader), every boxed view's body
 base on the side view's base line within half a pixel, and each scaled view's body within 1.5 % of the side view's
 height.
@@ -741,8 +772,8 @@ their 14 kB budget (12 Dec 2026, `bun run size` with the footer boot snippet: `/
 `/fabrics/ultra` 13,865 B at the larger edge level), so a rule only the listing and bag pages use belongs in `card.css`
 or `listing.css`. `vite.config.ts` turns off Lightning CSS's `light-dark()` fallback (`css.lightningcss`, `exclude`),
 which otherwise wrote two unused variables beside every `color-scheme` declaration and one more media rule, about 300
-bytes on every page. The site keeps one CSP hash set, written into `_headers` for every page: `style-src` lists
-exactly the hashes of the sheets pages are given.
+bytes on every page. `_headers` carries one CSP for bag pages and one for every other page (see "Where each policy applies" below), and
+each one's `style-src` lists exactly the hashes of the sheets its pages are given.
 The shared sheet comes in two forms: the rules only some fabric notes use (the at-a-glance box, figures, code, notes)
 sit in one block marked `@supports (--note-extras: 1)` in `src/notes.css`, and `build/site.ts` strips that block
 (`withoutNoteExtras`) from the sheet of every page that uses none of them (`needsNoteExtras`): the fabric notes hub,
@@ -757,20 +788,39 @@ alignment rules. A gallery adds crop and pane rules. Multi-version bags use the 
 have separate maxima. Each extra selector requires a checked radio absent from that page.
 A switch also covers references outside the card when a source belongs to only some versions.
 
-The ceiling for the current bag templates is 37 distinct sheets. Without photos there are three cases (no drawing,
-ordinary drawing, wide drawing). With photos there are two widths and either two single-version gallery cases
-(with or without overflow) or six multi-version cases (empty panes or none, times no overflow, uniform overflow
-or overflow varying by version). Multi-version sheets also vary by whether references switch. That gives
-`3 + 2 × 2 + 2 × (3 + 2 × 6)`. With eleven other sheets and four scripts, 17 bag sheets fit. An 18th, for example
-from combining wide galleries with scoped references and new overflow cases, brings the line to 2,029 characters.
-Each additional hash costs 54 characters. `bun run size` reports the line length and hash counts. The deploy gate
-refuses lines over 2,000 characters.
+#### Where each policy applies
 
-Before reaching that limit, separate the policy for `/bags/*`. [Cloudflare’s header rules](https://developers.cloudflare.com/workers/static-assets/headers/)
-apply `/*` first in byte order, so the narrower rule can detach the inherited policy with `! Content-Security-Policy`
-and then set its replacement. Simply adding another policy requires both to pass. That change needs deploy-gate
-validation of the replacement and coverage for the 404 served on unknown bag paths. A separate policy also has a
-finite capacity, so check its count before adding more gallery cases.
+Cloudflare allows 2,000 characters in a `_headers` line and 100 rules, and the deploy gate refuses more. A policy costs
+54 characters for each distinct inline stylesheet or script, so the pages have two, and files have a third:
+
+| Addresses | Rule | Policy |
+|---|---|---|
+| Every page outside `/bags/` | `/*` | The hashes those pages use |
+| Bag pages, and the 404 page at an unknown `/bags/` address | `/bags/*` | The hashes bag pages and the 404 page use |
+| Files that are not pages, by extension | `/*.svg`, `/*.js` and seven more | Fixed in `public/_headers`: allows nothing, names no hash |
+
+[Cloudflare applies every matching rule](https://developers.cloudflare.com/workers/static-assets/headers/), in byte
+order of their patterns, and joins the values. Two policies joined would both have to pass, so each narrower rule first
+removes the inherited one with `! Content-Security-Policy` and then sets its own. The deploy gate accepts that line only
+in the rules above, in that order, with the files' fixed policy and with the bag pages' equal to `/*`'s apart from its
+script and style hashes (`replacesCsp` in `packages/deploy/src/headers.ts`); a new section or file type needs a
+change there too. The build fails unless each page's address, and an unknown one in each section, is served exactly the
+policy built for it, with the page's inline code allowed in the right directive.
+
+The files' policy stays the same from release to release, so an answer cached at one Cloudflare location before a deploy
+still matches. Outside `/bags/`, a mistyped address that ends in one of those extensions gets the 404 page with its styles and script
+blocked. A file under `/bags/` would get the bag pages' policy; there are none.
+
+A bag page has no drawing, or its drawings are narrow or wide, upright or at an angle, with photos or without. Each of
+those has a sheet for one version, for several, and for several whose references switch too. That is
+`3 × (1 + 2 × 2 × 2)`, 27 kinds of bag sheet, however many bags there are. The number of versions, the crops and
+the panes add none: their rules are written for the largest count and change nothing on a page that has fewer.
+
+On 24 Dec 2026 the `/*` line is 1,165 characters (14 stylesheets, 3 scripts), so 15 more hashes fit. The `/bags/*` line
+is 841 (8 bag stylesheets, the 404 page's, 2 scripts), so 21 more fit; all 27 kinds would bring it to 1,867. More bags
+add nothing by themselves: a test site of 500 backpacks had the same two lines as the real site of that day. `bun run size`
+prints each line's length and hash counts, and fails when one reaches 1,800 characters, so a pull request hears before a
+release is refused: 11 more hashes fit on the `/*` line before that, and 17 on the `/bags/*` line.
 `build/site.ts` fails the build if any page has an inline style or script whose hash is not in that set, if the set
 holds a hash no page uses, or if a page on a smaller sheet (shared, then bag) has every class, attribute and id of a
 selector in a rule only a larger sheet has (it would lose that rule; the check found `.table-wrap`'s overflow rule,
@@ -857,7 +907,7 @@ the gutter keeps focus rings inside the paint containment, and `overflow: hidden
 containment can place a line of text one device pixel higher or lower than before where the section's top falls
 between pixels.
 
-The policy (the four boot snippets' hashes, the hashed same-origin scripts by `'self'`, the hash of every stylesheet pages are given,
+Each page policy (the hashes of the boot snippets and stylesheets its pages are given, the hashed same-origin scripts by `'self'`,
 same-origin fonts for the one font file, and Trusted Types with no policy). The unused-hash rule covers the scripts
 too: the build fails unless each of the four snippets is carried by some page.
 
@@ -946,6 +996,8 @@ renders every page and fails on the noun, allowing only the verb phrases it list
   more, server response under 100 ms, CLS 0, the blocking-time and LCP minus TTFB budgets, and
   2 or fewer requests before LCP on text-led pages, 3 or fewer on image-led ones. With no argument it serves the
   sealed build on 127.0.0.1:8828 (run `bun run build` first) and fails on every budget.
+  The live check first loads each page once from a local copy of the build, never judged (docs/deploy.md, "The local
+  warm-up").
   Apart from the live server-response warnings above, including a single stall, `--warn-speed-budgets main|live`
   or `--base-site <file> [--base-root <dir>]` downgrades only text-led LCP minus TTFB (under 100 ms) and content-page total blocking time (under 50 ms) to warnings with GitHub annotations (`docs/adr/amendments/0017-two-speed-budgets-warn.md`; per page from what Chromium actually loaded with `--base-site`, `docs/adr/amendments/0017-speed-budgets-page-by-page.md`; and with `--base-root`, a changed page that fails either budget runs five alternating paired rounds against base on 127.0.0.1:8829 and fails only when its median misses the budget and is more than 20 ms above base, `docs/adr/amendments/0017-speed-budgets-compare-base.md`), while every other check keeps failing. With `--base-url https://<host> --built <folder>` it
   measures that origin, and fails unless the measured pages, the files they name in a `src` and, after the runs, every same-origin file the runs loaded are that built folder's files before and after the runs. CI runs it on the sealed build with `--one-run` (one run of each page, every budget but LCP minus TTFB and total blocking time, which `bun run speed-check` judges in CI's `speed check` job, `docs/adr/amendments/0017-speed-check.md`), and `deploy-public.yml` on
@@ -1099,7 +1151,9 @@ does not release later drawings on the departing page. Without scripts there is 
 `/backpacks` and the fabric pages are each split into numbered pages of 20 full cards from the 21st bag, each page with its
 own canonical address and sharing the list's image. A filtered list is split the same way. The whole table is at `/compare`
 under the list's address, which stays its canonical address. The build refuses a 21st bag on a list without those
-pages. As with any new page, add their addresses to `data/published-addresses.json` when a list first needs them, and leave them there if it shrinks: the
+pages. As with any new page, add their addresses to `data/published-addresses.json` when a list first needs them (that amendment approves
+later pages and `/compare`): a build of
+the real catalogue fails, naming every page it writes that the file does not list (404 aside). Leave them there if the list shrinks: the
 build then sends each back to its own list with a 302 until the page returns.
 
 The chart is on the first page only. Later pages keep the `#map` section and its heading, with the link "Chart on page 1". Pages change in place, so a reader who opened page 2 can be at `/backpacks` in

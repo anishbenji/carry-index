@@ -10,6 +10,7 @@ import {
   adr0017Problems,
   airlineSummaryLimit,
   compressed,
+  evaluateChartData,
   evaluateRouteBudgets,
   forecastLine,
   largestPassingSize,
@@ -774,6 +775,84 @@ it.each(["js", "json"])("caps chart %s on its own", (ext) => {
       "before-widget-opens",
     ).problems,
   ).toEqual([expect.stringContaining(`${ext} exceeds`)]);
+});
+
+describe("one chart data file a page", () => {
+  const own = "assets/weight-chart-aaaaaaaa.json",
+    other = "assets/weight-chart-bbbbbbbb.json";
+  const chart = (data = own, rest = "") =>
+    `<div id="vplot" data-src="/assets/weight-chart-12345678.js" data-json="/${data}" data-integrity="x"${rest}></div>`;
+  const evaluate = (files: Record<string, string>) => evaluateChartData(join(site(files), SITE));
+  const sound = { "backpacks.html": chart(), "slings.html": chart(other), [own]: "[]", [other]: "[1]" };
+  const belongs = (file: string) => `chart data: /${file} belongs to no chart: FAIL`;
+
+  it("passes pages that each name their own, and two pages with the same one", () => {
+    expect(evaluate(sound).ok).toBe(true);
+    expect(evaluate({ "backpacks/nylon.html": chart(), "backpacks/x-pac.html": chart(), [own]: "[]" }).ok).toBe(true);
+    expect(evaluate({ "about.html": "<p>No chart</p>" })).toEqual({ ok: true, lines: [] });
+  });
+
+  it("reports the largest file and all of them together", () => {
+    const sizes = ["[]", "[1]"].map((text) => Math.max(...Object.values(compressed(text))));
+    expect(evaluate(sound).lines).toEqual([
+      `chart data: 2 file(s), largest ${Math.max(...sizes)} B, limit 14000 B a page, together ${sizes.reduce((sum, size) => sum + size, 0)} B`,
+    ]);
+  });
+
+  it.each([
+    ["in another attribute", chart(own, ` data-more="/${other}"`)],
+    ["in a second chart", chart() + chart(other)],
+    ["in a preload", `<link rel="preload" as="fetch" href="/${other}">${chart()}`],
+    ["in an inline script", `${chart()}<script>fetch("https://example.com/${other}")</script>`],
+  ])("fails a page naming a second file %s, even one another page owns", (_, html) => {
+    const { ok, lines } = evaluate({ ...sound, "backpacks.html": html });
+    expect(ok).toBe(false);
+    expect(lines[0]).toMatch(/^chart data: backpacks\.html: \d chart\(s\) naming 2 data file\(s\)/);
+  });
+
+  it("fails an early load of the page's own file", () => {
+    expect(evaluate({ ...sound, "slings.html": `<link rel="prefetch" href="/${other}">${chart(other)}` }).ok).toBe(
+      false,
+    );
+  });
+
+  it("fails a chart with no data file in its frame", () => {
+    for (const html of ['<div id="vplot"></div>', `<div id="vplot"></div><p data-json="/${own}">`])
+      expect(evaluate({ ...sound, "backpacks.html": html }).ok, html).toBe(false);
+  });
+
+  it("fails a chart on any other page", () => {
+    for (const page of ["bags.html", "backpacks/page/2.html", "backpacks/polyester.html"])
+      expect(evaluate({ ...sound, [page]: chart() }).lines, page).toContainEqual(
+        expect.stringMatching(/may have a chart: FAIL$/),
+      );
+  });
+
+  it("fails a file only a script could know", () => {
+    const extra = "assets/weight-chart-cccccccc.json";
+    expect(evaluate({ ...sound, [extra]: "[]" }).lines).toContain(belongs(extra));
+  });
+
+  it("fails the size gate on two 8 kB files for one page, named or not", () => {
+    const large = JSON.stringify(Array.from({ length: 1000 }, (_, i) => Math.sin(i)));
+    const bytes = Math.max(...Object.values(compressed(large)));
+    expect(bytes).toBeGreaterThan(8000);
+    expect(bytes).toBeLessThan(14_000);
+    const gate = (html: string, files: Record<string, string>) =>
+      evaluateRouteBudgets(
+        site(
+          { "backpacks.html": html, "assets/weight-chart-12345678.js": "", [own]: large, ...files },
+          budgetsWith({ html: "40 kB", javascript: { limit: "15 kB", counts: "before-widget-opens" } }),
+        ),
+      );
+    expect(gate(chart(), {}).ok).toBe(true);
+    const hidden = gate(chart(), { [other]: large });
+    expect(hidden.ok).toBe(false);
+    expect(hidden.lines.filter((line) => line.endsWith("FAIL"))).toEqual([belongs(other)]);
+    expect(gate(chart(own, ` data-more="/${other}"`), { [other]: large }).lines).toContainEqual(
+      expect.stringContaining("naming 2 data file(s)"),
+    );
+  });
 });
 
 describe("the airline summary's address on <main>", () => {

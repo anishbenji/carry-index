@@ -17,6 +17,7 @@ import {
   drawingAddress,
   gridDrawing,
   isAllowListedName,
+  lineOutlines,
   loadDrawings,
   MAX_DRAWING_BYTES,
   readSvgFile,
@@ -27,7 +28,7 @@ import {
 } from "../build/drawings.ts";
 import { edgeBytes } from "../build/site.ts";
 import { drawingViews } from "../src/drawing-scale.ts";
-import type { BodyBox, View, ViewBox } from "../src/drawings.ts";
+import type { BodyBox, BodyBoxes, View, ViewBox } from "../src/drawings.ts";
 import {
   BODY_BOXES,
   BODY_CENTRES,
@@ -35,14 +36,19 @@ import {
   baseDrop,
   bodyFoot,
   bodyScale,
+  bodyTilt,
+  checkBodyBox,
   checkBodyCentre,
   DRAWINGS,
   drawingFile,
   dropPercent,
   EXTRA_VIEWS,
   ISO_PRESENCE,
+  LISTING_FIT,
+  lineReach,
   SCALED_VIEWS,
   shiftClass,
+  tiltedCss,
   VIEWS,
 } from "../src/drawings.ts";
 
@@ -56,7 +62,7 @@ function committedViewBox(code: string, view: View): ViewBox {
   return box;
 }
 
-function committedBox(code: string, view: View): BodyBox {
+function committedBox<V extends View>(code: string, view: V): NonNullable<BodyBoxes[V]> {
   const box = BODY_BOXES[code]?.[view];
   if (!box) throw new Error(`${code} has no ${view} body box`);
   return box;
@@ -103,14 +109,25 @@ function servedAddress(files: ReadonlyMap<string, string>, file: string): string
   return `/${file}?v=${createHash("sha256").update(served).digest("hex").slice(0, 6)}`;
 }
 
-const ct21pOnly = (all: ReturnType<typeof approvals>) => all.filter(({ slug }) => slug === "ctactical-ct21-plus");
+/** The approvals of one drawing set, so a test of one set does not serve every other. */
+const only = (code: string, all = approvals(REPO)) => all.filter(({ slug }) => DRAWINGS[slug] === code);
 
 let committed: ReturnType<typeof loadDrawings>["sets"] | undefined;
+/** Every committed set with its figures. Its drawings are read and checked but not served, so its addresses are not the site's. */
 const committedSets = () => {
-  committed ??= loadDrawings(REPO, approvals(REPO)).sets;
+  committed ??= loadDrawings(
+    REPO,
+    approvals(REPO),
+    BODY_BOXES,
+    SCALED_VIEWS,
+    BODY_CENTRES,
+    ISO_PRESENCE,
+    LISTING_FIT,
+    (text) => text,
+  ).sets;
   return committed;
 };
-// Four tests read these sets; no one of them should pay for serving every drawing inside its own time limit.
+// Four tests read these sets; no one of them should pay for reading every drawing inside its own time limit.
 beforeAll(() => void committedSets());
 
 const COMPACTED_TODAY = new Set([
@@ -129,7 +146,7 @@ const COMPACTED_TODAY = new Set([
 ]);
 
 // Independent of the build's converter, so the two cannot share a mistake.
-function absolutePoints(d: string): Array<{ cmd: string; pts: number[] }> {
+function absolutePoints(d: string, add = (a: number, b: number) => a + b): Array<{ cmd: string; pts: number[] }> {
   const tokens = d.match(/[MLQZmlqz]|[-+]?(?:\d+\.?\d*|\.\d+)/g) ?? [];
   const out: Array<{ cmd: string; pts: number[] }> = [];
   let x = 0;
@@ -155,7 +172,7 @@ function absolutePoints(d: string): Array<{ cmd: string; pts: number[] }> {
     const count = cmd.toUpperCase() === "Q" ? 4 : 2;
     const args = tokens.slice(i, i + count).map(Number);
     i += count;
-    const pts = args.map((v, k) => (rel ? v + (k % 2 === 0 ? x : y) : v));
+    const pts = args.map((v, k) => (rel ? add(k % 2 === 0 ? x : y, v) : v));
     out.push({ cmd: cmd.toUpperCase(), pts });
     x = pts[count - 2] ?? x;
     y = pts[count - 1] ?? y;
@@ -166,6 +183,18 @@ function absolutePoints(d: string): Array<{ cmd: string; pts: number[] }> {
   }
   return out;
 }
+
+// Four tests read the forms of every committed drawing, so each drawing is redrawn once for all of them.
+const forms = new Map<string, { before: string; after: string; ungridded: string }>();
+const formsOf = (file: string) => {
+  let form = forms.get(file);
+  if (!form) {
+    const before = cleanDrawing(readFileSync(`${REPO}${file}`, "utf8"));
+    form = { before, after: servedDrawing(before), ungridded: compactDrawing(before) };
+    forms.set(file, form);
+  }
+  return form;
+};
 
 const pathData = (svg: string): string[] => [...svg.matchAll(/<path\b[^>]*\sd="([^"]*)"/g)].map((m) => m[1] ?? "");
 
@@ -452,6 +481,11 @@ describe("relativePathData", () => {
       "L1,1 2,2",
       "M0,0 1,1 Z3",
       "M0,0 #1,1",
+      "M+1,0 1,1Z",
+      "M1.,0 1,1Z",
+      "M0,0 1,--1Z",
+      "M0,0 1,-Z",
+      "M0,0 1,.Z",
       "",
     ]) {
       expect(relativePathData(d), d).toBe(d);
@@ -487,6 +521,23 @@ describe("relativePathData", () => {
     }
   });
 
+  it("starts a new number at a second point or a minus sign", () => {
+    expect(relativePathData("M1000.5.5 1001-3Z")).toBe("m1000.5.5.5-3.5z");
+  });
+
+  it("reads a number of any length as JavaScript does, and rounds one finer than a tenth only when asked", () => {
+    const long = "123456789012345678.9";
+    expect(lineOutlines(`M${long},-0 2,2.2`)?.[0]?.points).toEqual([
+      [Math.round(Number(long) * 10), -0],
+      [20, 22],
+    ]);
+    expect(lineOutlines("M1.25,0 -2.25,2")).toBeUndefined();
+    expect(lineOutlines("M1.25,0 -2.25,2", true)?.[0]?.points).toEqual([
+      [13, 0],
+      [-22, 20],
+    ]);
+  });
+
   it("accepts one comma, with or without spaces, between two numbers", () => {
     expect(relativePathData("M0 , 0 1,1 2 ,2Z")).toBe("m0 0 1 1 1 1z");
   });
@@ -504,8 +555,7 @@ describe("compactDrawing", () => {
   it.each(committed)(
     "changes only the path data of the committed drawing $code $view, recovering each absolute point within 0.05",
     ({ code, file }) => {
-      const before = cleanDrawing(readFileSync(`${REPO}${file}`, "utf8"));
-      const after = compactDrawing(before);
+      const { before, ungridded: after } = formsOf(file);
       const strip = (svg: string) => svg.replace(/(<path\b[^>]*\sd=")[^"]*"/g, '$1"');
       expect(strip(after), file).toBe(strip(before));
       const [inputs, outputs] = [pathData(before), pathData(after)];
@@ -539,6 +589,32 @@ describe("compactDrawing", () => {
       (file) => !viewBoxOf(readFileSync(`${REPO}${file}`, "utf8")).every(Number.isInteger),
     );
     expect(fractional).toEqual([]);
+  });
+
+  it("keeps a stroked path where the source draws it when a browser adds its steps up in 32-bit floats", () => {
+    const { fround } = Math;
+    const points = Array.from(
+      { length: 400 },
+      (_, i) => `${(1500.1 + i * 0.7).toFixed(1)} ${(1900.3 - i * 1.3).toFixed(1)}`,
+    );
+    const lines = `M${points.join(" ")}ZM1200.7 1300.9 1210.2 1290.4`;
+    const curves = `M${points[0]}${points
+      .slice(1, 399)
+      .map((p, i) => (i % 2 === 0 ? `Q${p}` : ` ${p}`))
+      .join("")}`;
+    const strays = (d: string, attributes: string): number => {
+      const served =
+        pathData(compactDrawing(`<svg viewBox="0 0 2500 2500"><path ${attributes} d="${d}"/></svg>`))[0] ?? "";
+      expect(served.length).toBeLessThan(d.length);
+      const drawn = absolutePoints(served, (a, b) => fround(fround(a) + fround(b))).flatMap((c) => c.pts);
+      const want = absolutePoints(d).flatMap((c) => c.pts);
+      expect(drawn.length).toBe(want.length);
+      return Math.max(...want.map((v, i) => Math.abs(fround(v) - fround(drawn[i] ?? NaN))));
+    };
+    for (const d of [lines, curves]) {
+      expect(strays(d, 'fill="#111"')).toBeGreaterThan(0.001);
+      expect(strays(d, 'fill="none" stroke="#111"')).toBeLessThanOrEqual(0.0001);
+    }
   });
 
   it("rewrites only the d attribute of the path elements the tokenizer finds, never text elsewhere", () => {
@@ -686,9 +762,7 @@ describe("gridDrawing", () => {
     expectedViews(code).map((view) => ({ code, view, file: drawingFile(code, view) })),
   );
   it.each(committed)("keeps the shape of $code $view as served: every point within 1/3 of a unit", ({ file }) => {
-    const before = cleanDrawing(readFileSync(`${REPO}${file}`, "utf8"));
-    const after = servedDrawing(before);
-    const ungridded = compactDrawing(before);
+    const { before, after, ungridded } = formsOf(file);
     if (after === ungridded) {
       expect(after).toBe(ungridded);
       return;
@@ -753,8 +827,8 @@ describe("gridDrawing", () => {
     const needed = Math.floor(committed.length / 2) + 1;
     let redrawn = 0;
     for (const { file } of committed) {
-      const before = cleanDrawing(readFileSync(`${REPO}${file}`, "utf8"));
-      if (servedDrawing(before) !== compactDrawing(before) && ++redrawn >= needed) break;
+      const { after, ungridded } = formsOf(file);
+      if (after !== ungridded && ++redrawn >= needed) break;
     }
     expect(redrawn).toBeGreaterThan(committed.length / 2);
   });
@@ -829,7 +903,7 @@ describe("loadDrawings", () => {
         expect(name).toMatch(/^drawings\/[a-z0-9-]+\/sketch\/[a-z0-9-]+\.svg$/);
         expect(text.startsWith("<svg")).toBe(true);
         expect(text).not.toMatch(/<metadata|c2pa/);
-        expect(text, name).toBe(servedDrawing(cleanDrawing(readFileSync(`${REPO}${name}`, "utf8"))));
+        expect(text, name).toBe(formsOf(name).after);
       }
     },
   );
@@ -949,6 +1023,66 @@ describe("loadDrawings reads only the catalogue's approved drawings (35 r8, P1)"
           centres,
         ),
       ).toThrow(/sketch-iso/);
+    } finally {
+      done();
+    }
+  });
+
+  it("accepts a front and ¾ alone only for a set that declares both its side and its back absent", async () => {
+    const { repo, done } = await fullRepo();
+    try {
+      const { rmSync } = await import("node:fs");
+      const row = (back: readonly [number, number] | null) =>
+        ({ ...SYNTHETIC_CENTRES, [code]: { front: [5, 10], side: null, back } }) as const;
+      const boxes = { [code]: { front: [2, 18, [0, 0, 10, 20]] } } as const;
+      const views = (...names: View[]) => [
+        { slug, drawings: names.map((view) => ({ view: CATALOGUE_VIEW[view], file: drawingFile(code, view) })) },
+      ];
+      const pair = views("front", "iso");
+      rmSync(repo + drawingFile(code, "side"));
+      expect(() => loadDrawings(repo, views("front", "back", "iso"), boxes, {}, row(null))).toThrow(
+        /back view conflicts/,
+      );
+      rmSync(repo + drawingFile(code, "back"));
+      expect(() => loadDrawings(repo, pair, boxes, {}, row([5, 10]))).toThrow(/sketch-back/);
+      expect(() => loadDrawings(repo, pair, boxes, {}, SYNTHETIC_CENTRES)).toThrow(/sketch-side/);
+      const { sets, files, pictures } = loadDrawings(repo, pair, boxes, {}, row(null));
+      const [front, iso] = [drawingFile(code, "front"), drawingFile(code, "iso")];
+      expect(new Set(files.keys())).toEqual(new Set([front, iso]));
+      // The body is 16 of the frame's 20 units, so the front is drawn 20 / 16 of the published height.
+      expect(sets[slug]).toEqual({
+        front: { src: servedAddress(files, front), width: 10, height: 20, scale: 1.25 },
+        iso: { src: servedAddress(files, iso), width: 10, height: 20 },
+      });
+      expect([...pictures.keys()]).toEqual([servedAddress(files, iso)]);
+      rmSync(repo + iso);
+      expect(() => loadDrawings(repo, views("front"), boxes, {}, row(null))).toThrow(/sketch-iso/);
+      rmSync(repo + front);
+      expect(() => loadDrawings(repo, views(), boxes, {}, row(null))).toThrow(/sketch-front/);
+    } finally {
+      done();
+    }
+  });
+
+  it("gives a tilted front and back their lines' place and scale, and a level one none", async () => {
+    const { repo, done } = await fullRepo();
+    try {
+      const { rmSync } = await import("node:fs");
+      rmSync(repo + drawingFile(code, "side"));
+      const models = approvals(repo)
+        .filter((m) => m.slug === slug)
+        .map((m) => ({ ...m, builds: [{ dimensionsMm: { height: 100, width: 200 } }] }));
+      const centres = { ...SYNTHETIC_CENTRES, [code]: { front: [6, 10], side: null, back: [5, 10] } } as const;
+      const boxes = { [code]: { front: [8, 12, [0, 0, 10, 20], 45], back: [4, 14, [0, 0, 10, 20]] } } as const;
+      const set = loadDrawings(repo, models, boxes, { [code]: ["back"] }, centres).sets[slug];
+      expect(set?.front.tilt).toEqual({ angle: 45, base: expect.closeTo(0.1, 10), middle: 0.05, span: 2 });
+      expect(set?.front.scale).toBe(5);
+      expect(set?.back).toMatchObject({ scale: 2 });
+      expect(set?.back?.tilt).toBeUndefined();
+      expect(set?.back?.drop).toBeUndefined();
+      // Its 200 mm line is twice the 100 mm height and the view only as wide as that height, so half the line passes it.
+      expect(set?.back?.reach).toBe(1);
+      expect(set?.front.reach).toBeUndefined();
     } finally {
       done();
     }
@@ -1614,7 +1748,9 @@ describe("bodyScale: one body height across a bag's views", () => {
     for (const [code, boxes] of Object.entries(BODY_BOXES)) {
       expect(codes.has(code), code).toBe(true);
       expect(boxes[referenceFor(code)], code).toBeDefined();
-      expect(Object.keys(boxes).length, code).toBeGreaterThan(1);
+      const { side, back } = BODY_CENTRES[code] ?? {};
+      if (side === null && back === null) expect(Object.keys(boxes), code).toEqual(["front"]);
+      else expect(Object.keys(boxes).length, code).toBeGreaterThan(1);
     }
   });
 });
@@ -1625,7 +1761,7 @@ describe("loadDrawings: body corrections", () => {
     const committed = committedBox("ct21p", "front");
     const [minX, minY, width, height] = committed[2];
     const front = [committed[0], committed[1], [minX, minY, width, height - 1]] as const;
-    expect(() => loadDrawings(REPO, approvals(REPO), { ct21p: { side, front } }, {})).toThrow(
+    expect(() => loadDrawings(REPO, only("ct21p"), { ct21p: { side, front } }, {})).toThrow(
       /ct21p-sketch-front\.svg: .*remeasure this body box/,
     );
   });
@@ -1634,7 +1770,7 @@ describe("loadDrawings: body corrections", () => {
     const front = committedBox("ct21l", "front");
     const [minX, minY, width, height] = front[2];
     const moved = { ...BODY_BOXES.ct21l, front: [front[0], front[1], [minX, minY - 10, width, height]] as const };
-    expect(() => loadDrawings(REPO, approvals(REPO), { ...BODY_BOXES, ct21l: moved }, SCALED_VIEWS)).toThrow(
+    expect(() => loadDrawings(REPO, only("ct21l"), { ...BODY_BOXES, ct21l: moved }, SCALED_VIEWS)).toThrow(
       /ct21l-sketch-front\.svg: the front view's body box was measured on the viewBox .*: remeasure this body box/,
     );
   });
@@ -1649,19 +1785,14 @@ describe("loadDrawings: body corrections", () => {
 
   it("checks a side box when its drawing loads, though no other approved view has a box (36 r2, P3)", () => {
     const side = committedBox("ct21p", "side");
-    expect(() =>
-      loadDrawings(REPO, ct21pOnly(approvals(REPO)), { ct21p: { side: [-5, side[1], side[2]] } }, {}),
-    ).toThrow(/ct21p-sketch-side\.svg: the side view's body box/);
+    expect(() => loadDrawings(REPO, only("ct21p"), { ct21p: { side: [-5, side[1], side[2]] } }, {})).toThrow(
+      /ct21p-sketch-side\.svg: the side view's body box/,
+    );
     const [minX, minY, width] = side[2];
     expect(() =>
-      loadDrawings(
-        REPO,
-        ct21pOnly(approvals(REPO)),
-        { ct21p: { side: [side[0], side[1], [minX, minY, width, 900]] } },
-        {},
-      ),
+      loadDrawings(REPO, only("ct21p"), { ct21p: { side: [side[0], side[1], [minX, minY, width, 900]] } }, {}),
     ).toThrow(/ct21p-sketch-side\.svg: .*remeasure this body box/);
-    const ct21p = loadDrawings(REPO, ct21pOnly(approvals(REPO)), { ct21p: { side } }, {}).sets["ctactical-ct21-plus"];
+    const ct21p = loadDrawings(REPO, only("ct21p"), { ct21p: { side } }, {}).sets["ctactical-ct21-plus"];
     if (!ct21p) throw new Error("the CT21 Plus has no drawing set");
     if (!ct21p.side) throw new Error("the CT21 Plus has no side drawing");
     expect([ct21p.front.scale, ct21p.front.drop, ct21p.side.drop]).toEqual([ct21p.side.scale, undefined, undefined]);
@@ -1733,6 +1864,52 @@ describe("baseDrop: every view's body base on the side view's", () => {
   });
 });
 
+describe("lineReach: where a width line longer than its view ends", () => {
+  const drawing = { src: "/a.svg", width: 200, height: 100, scale: 1.25 };
+
+  it("is half the longest published width right of the body's middle, over the height", () => {
+    // The view is 2.5 heights wide and the body's middle a hundredth of that right of its own; the line is 3 heights long.
+    const sizes = [{ height: 100, width: 200 }, null, { height: 100, width: 300 }];
+    expect(lineReach(drawing, [102, 200], sizes)).toBeCloseTo(1.525, 10);
+  });
+
+  it("is absent for a line that ends inside its view, and without a middle or a size", () => {
+    expect(lineReach(drawing, [100, 200], [{ height: 100, width: 250 }])).toBeUndefined();
+    expect(lineReach(drawing, null, [{ height: 100, width: 300 }])).toBeUndefined();
+    expect(lineReach(drawing, [100, 200], [null])).toBeUndefined();
+  });
+});
+
+describe("a bag drawn at an angle", () => {
+  const box: BodyBox = [40, 60, vb(100), 40];
+
+  it("keeps its body's place and turn, with the longest published width over the height", () => {
+    const sizes = [{ height: 200, width: 300 }, null, { height: 200, width: 500 }];
+    const tilt = bodyTilt(box, [55, 100], sizes);
+    expect(tilt).toEqual({ angle: 40, base: expect.closeTo(0.1, 10), middle: 0.05, span: 2.5 });
+    expect(bodyTilt([40, 60, vb(100)], [55, 100], sizes)).toBeUndefined();
+    expect(bodyTilt(box, [55, 100], [null])).toBeUndefined();
+  });
+
+  it("takes its scale from its own height and has no level base to line up", () => {
+    const boxes = { front: box, back: [30, 70, vb(100), -40] } as const;
+    expect(bodyScale(boxes, "back", vb(100), vb(100), "front")).toBeCloseTo(0.5, 10);
+    expect(baseDrop(boxes, "back", vb(100), vb(100), 0.5, "front")).toBe(0);
+  });
+
+  it.each([0, 90, -120, Number.NaN])("refuses %d degrees", (angle) => {
+    expect(() => checkBodyBox({ front: [40, 60, vb(100), angle] }, "front", vb(100))).toThrow(/degrees/);
+  });
+
+  it("adds the lines' rules only to a sheet that draws one", () => {
+    const level = { src: "/a.svg", width: 10, height: 10 };
+    const tilt = bodyTilt(box, [55, 100], [{ height: 200, width: 300 }]);
+    if (!tilt) throw new Error("not tilted");
+    expect(tiltedCss([undefined, { front: level, side: level }])).toBe("");
+    expect(tiltedCss([{ front: level, back: { ...level, tilt }, iso: level }])).toContain(".tilt-line");
+  });
+});
+
 describe("checkBodyCentre", () => {
   it("has a middle for every front, side and back view, measured on the committed drawing", () => {
     for (const code of Object.values(DRAWINGS)) {
@@ -1759,7 +1936,7 @@ describe("loadDrawings: the body tables must match the drawings", () => {
   });
 
   it("stops on a scaled view without a box even when the catalogue refuses that view, and draws nothing of it", () => {
-    const refused = ct21pOnly(approvals(REPO, new Set(["ctactical-ct21-plus back"])));
+    const refused = only("ct21p", approvals(REPO, new Set(["ctactical-ct21-plus back"])));
     expect(() =>
       loadDrawings(
         REPO,
@@ -1787,7 +1964,7 @@ describe("loadDrawings: the body tables must match the drawings", () => {
   });
 
   it("stops on a listing fit for a set that is not mapped, or with sizes that are not shares", () => {
-    const mmtmOnly = approvals(REPO).filter(({ slug }) => DRAWINGS[slug] === "mmtm");
+    const mmtmOnly = only("mmtm");
     expect(mmtmOnly).toHaveLength(1);
     const load = (fit: Record<string, { views: number; iso: number }>) => () =>
       loadDrawings(REPO, mmtmOnly, BODY_BOXES, SCALED_VIEWS, BODY_CENTRES, ISO_PRESENCE, fit);
@@ -1811,7 +1988,7 @@ describe("loadDrawings: the body tables must match the drawings", () => {
     const { mmtm, ...rest } = BODY_CENTRES;
     if (!mmtm) throw new Error("the Momentum has no body middles");
     const wrong = { ...rest, mmtm: { ...mmtm, front: [mmtm.front[0], mmtm.front[1] + 1] as const } };
-    expect(() => loadDrawings(REPO, approvals(REPO), {}, {}, wrong)).toThrow(/mmtm-sketch-front\.svg/);
+    expect(() => loadDrawings(REPO, only("mmtm"), {}, {}, wrong)).toThrow(/mmtm-sketch-front\.svg/);
   });
 });
 

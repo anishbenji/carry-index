@@ -86,6 +86,9 @@ ULA sells most of its packs in both fabrics. A commenter on ULA's post gives the
 - **EVERGOODS:** an 840D nylon 6 in a balanced ballistic weave with a PU back, for CIVIC shells, duffels and slings; a 420D high-tenacity nylon 6,6 for travel and mountain shells and CIVIC linings; and a 210D nylon 6,6 for cubes, linings and the shell of the nylon Mountain Panel Loader 22L [^46][^61]. The CIVIC Access Pouches also have 420D shells: nylon 6 in Solution Dyed Black, and nylon 6,6 in the other colours [^62][^63][^64]. In 2019 Carryology reported that EVERGOODS uses INVISTA's nylon 6,6 without the CORDURA label [^9].
 - **ALPAKA Axoflux:** a recycled, PFAS-free fabric family. The 210D and 400D versions are recycled ripstop nylon. The 300D and 600D are polyester [^47][^48][^49][^50]. Some Flight Slings are lined with a nylon version, Axoflux X-Grid 210D [^65].
 - **GORUCK GR1 USA:** 1000D CORDURA [^51].
+- **Cotopaxi Allpa 35L:** the standard pack pairs TPU-coated 840D nylon with 840D ballistic ripstop nylon, both recycled *(maker claim)* [^70]. The Del Día version uses [deadstock](/glossary#g-deadstock) nylon *(maker claim)* [^71].
+- **Peak Design Versa Shell:** a nylon shell fabric used on the standard versions of these bags: 330D on the Travel Backpack 20L, Travel Backpack 2-in-1 40L and Travel Weekender 25L [^72][^74][^75], 400D on the Travel Backpacks 30L and 45L [^72], and 600D on the Travel Duffels 35L, 50L, 65L and 80L and the Travel Duffelpack 65L *(maker claim)* [^73][^76].
+- **Peak Design Mono Shell:** a 660D crinkle nylon used on the City Backpacks 15L and 22L, recycled and finished with a PFAS-free water repellent *(maker claim)* [^77].
 
 ## Living with it {#living}
 

@@ -216,6 +216,7 @@ const variantShape = z.object({
       }),
     )
     .optional(),
+  expands_to_l: buildSchema.shape.expandsTo.unwrap().shape.litres.optional(),
   packed: packedShape.optional(),
   shoulder_strap: strapShape.optional(),
   units: unitsShape.optional(),
@@ -988,6 +989,8 @@ function buildOf(
   if (price && price.currency !== "USD" && !rate)
     throw new InputError(`${where}: missing exchange rate for ${price.currency}`);
   const measured = sourced("dims_cm", dims !== undefined);
+  const expanded = variant.expands_to_l;
+  const expandedSource = checked(sourced("expands_to_l", expanded !== undefined));
   const { dims_cm: cm, dims_in: inches, weight_with_cord_g: grams } = variant.packed ?? {};
   const strap = variant.shoulder_strap;
   const sizeSource = checked(sourced("packed.dims_cm", cm !== undefined));
@@ -1018,6 +1021,7 @@ function buildOf(
           }
         : null,
     dimensionsMm,
+    ...(expanded !== undefined && expandedSource && { expandsTo: { litres: expanded, source: expandedSource } }),
     ...(cm &&
       inches &&
       sizeSource && {
@@ -1204,6 +1208,7 @@ function modelOf(
   if (new Set(open.map((d) => d.file)).size !== open.length)
     throw new InputError(`${base.slug}: duplicate open drawing file`);
   const labels = new Set<string>();
+  const owned = (view: string) => declared.some((d) => d.view === view && d.permission === "own");
   for (const d of declared) {
     if ((d.view === "open") !== (d.label !== undefined))
       throw new InputError(`${base.slug}: only open drawings require a label`);
@@ -1214,7 +1219,9 @@ function modelOf(
       if (labels.has(label)) throw new InputError(`${base.slug}: duplicate open drawing label`);
       labels.add(label);
     }
-    if ((d.view === "packed" || d.view === "open") && d.permission === "own" && !drawingFiles.has(d.file))
+    // The site takes a set without a side or a back only when neither is recorded, so a lost back must not look like one.
+    const needed = d.view === "packed" || d.view === "open" || (d.view === "back" && !owned("side"));
+    if (needed && d.permission === "own" && !drawingFiles.has(d.file))
       throw new InputError(`${base.slug}: missing ${d.view} drawing ${d.file}`);
   }
   for (let n = 1; n <= open.length; n++) {

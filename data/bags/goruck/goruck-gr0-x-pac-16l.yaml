@@ -1,0 +1,154 @@
+model:
+  id: goruck-gr0-x-pac-16l
+  brand: goruck
+  label: GR0 X-Pac 16L
+  family: GR0
+  category: backpack
+  carry_modes: [backpack_straps, hand]
+  use: [edc]
+  build_class: structured
+  drawings:
+  - file: drawings/goruck-gr0-x-pac-16l/sketch/goruck-gr0-x-pac-16l-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/goruck-gr0-x-pac-16l/sketch/goruck-gr0-x-pac-16l-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/goruck-gr0-x-pac-16l/sketch/goruck-gr0-x-pac-16l-sketch-side.svg
+    kind: drawing
+    view: side
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/goruck-gr0-x-pac-16l/sketch/goruck-gr0-x-pac-16l-sketch-open.svg
+    kind: drawing
+    view: open
+    label: Main compartment
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews: []
+  pitch:
+    text: A backpack cut for smaller frames with room for a laptop up to 13 inches.
+    basis: ours
+    decided: '2026-12-23'
+    source: goruck-gr0-x-pac
+variants:
+- id: gr0-x-pac-16l
+  name: GR0® - X-PAC
+  page: goruck-gr0-x-pac
+  link:
+    url: https://www.goruck.com/products/gr0-x-pac
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell: [x-pac-x33]
+    shell_as_written: 'X-PAC VX21 (Multicam: X-PAC X33)'
+    lining: '400D pack cloth'
+  volume_l: 16
+  weight_g: 953
+  dims_cm:
+    h: 41.9
+    w: 29.2
+    d: 10.8
+  as_written:
+    weight: 'Weight: 2.1 lbs'
+    dims: '11.5"W x 16.5"H x 4.25"D'
+    volume: 'Capacity: 16L'
+    laptop: 'Laptop: up to 13"'
+  laptop:
+    max_in: 13
+    type: separate compartment next to the back
+  opening: Opens flat
+  price:
+    amount: 295
+    currency: USD
+    seller: goruck
+  colourways:
+  - name: Multicam
+  warranty: Scars Lifetime Guarantee
+  made_in: Vietnam
+  units:
+    weight:
+      metric:
+        g: 953
+        from: converted
+      imperial:
+        lb: 2.1
+        from: maker
+    dims:
+      metric:
+        cm: [41.9, 29.2, 10.8]
+        from: converted
+      imperial:
+        in: [16.5, 11.5, 4.25]
+        from: maker
+  checks:
+  - date: '2026-12-22'
+    source: goruck-gr0-x-pac
+    basis: page
+    method: Maker product page, US store; regular price
+    fields: [name, volume_l, weight_g, dims_cm, fabric.shell, fabric.lining, laptop, opening, price, colourways, warranty, made_in]
+    note: 'The weight is the product page figure, printed once for VX21 and X33 together. It is not a measurement of X33. Multicam, the colour on sale, is X33.'
+  card:
+    opens:
+      value: clamshell_flat
+      words: 'Opens flat'
+      basis: page
+      source: goruck-gr0-x-pac
+      read: '2026-12-22'
+      quote: 'Opens flat, making it easier to pack and organize'
+    laptop_access:
+      value: own_compartment
+      basis: page
+      source: goruck-gr0-x-pac
+      read: '2026-12-22'
+      quote: 'Bombproof laptop compartment next to your back, extra reinforced'
+    laptop_fits:
+      value:
+        inches: 13
+        device: laptop
+      basis: page
+      source: goruck-gr0-x-pac
+      read: '2026-12-22'
+      quote: 'Laptop: up to 13"'
+    zips:
+    - words: 'YKK AquaGuard zips'
+      basis: page
+      source: goruck-gr0-x-pac
+      read: '2026-12-22'
+      quote: 'YKK AquaGuard zippers keep out rain, dirt, and sand'
+    max_load: null
+    hip_belt:
+      value: none
+      basis: ours
+      decided: '2026-12-22'
+      looked_at:
+        - goruck-gr0-x-pac
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets:
+      value:
+        count: 0
+        kind: none
+      basis: ours
+      decided: '2026-12-22'
+      looked_at:
+        - goruck-gr0-x-pac
+    hidden_pocket: null
+    luggage_pass_through: null
+features:
+- id: goruck-gr0-x-pac-16l-feature
+  text: A raised floor keeps your laptop clear of the base when you set the pack down.
+  scope: design
+  status: approved
+  sources: [goruck-gr0-x-pac]
+  applies_to: [gr0-x-pac-16l]
+claims: []

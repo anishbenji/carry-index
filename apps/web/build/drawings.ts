@@ -4,12 +4,14 @@ import type { InputReader } from "../../../packages/deploy/src/repo-read.ts";
 import { inputReader, RepoInputError } from "../../../packages/deploy/src/repo-read.ts";
 import type { DrawingScales } from "../src/drawing-scale.ts";
 import { bagPxPerMm, listingDrawHeight, listingSet } from "../src/drawing-scale.ts";
-import type { BodyBox, DrawingSet, View, ViewBox } from "../src/drawings.ts";
+import type { BodyBoxes, DrawingSet, View, ViewBox } from "../src/drawings.ts";
 import {
+  absentViews,
   BODY_BOXES,
   BODY_CENTRES,
   baseDrop,
   bodyScale,
+  bodyTilt,
   checkBodyBox,
   checkBodyCentre,
   DRAWINGS,
@@ -17,13 +19,15 @@ import {
   EXTRA_VIEWS,
   ISO_PRESENCE,
   LISTING_FIT,
+  lineReach,
   OPEN_VIEWS,
   SCALED_VIEWS,
+  tiltedCss,
   VIEWS,
 } from "../src/drawings.ts";
 import { geometryCodeCss, listingGeometry } from "../src/listing-geometry.ts";
 import { modelSummary } from "../src/view.ts";
-import { edgeBytes } from "./site.ts";
+import { lighterAtEdge } from "./site.ts";
 
 /** A drawing file larger than this stops the build before it is read (the largest committed sketch is 235 kB). */
 export const MAX_DRAWING_BYTES = 1_000_000;
@@ -490,10 +494,14 @@ export function cleanFigure(svg: string): { text: string; width: number; height:
 
 /** How many numbers each path command this build rewrites takes (M's extra pairs are implicit lines). */
 const ARITY: Readonly<Record<string, number>> = { M: 2, L: 2, Q: 4, Z: 0 };
-/** One command letter or one number, with the separators before it (SVG path whitespace and commas only). */
-const PATH_TOKEN = /([ \t\r\n\f,]*)(?:([A-Za-z])|([-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?))/y;
-/** A number this build can rewrite without rounding: whole, or with one decimal (the drawings' 0.1 precision). */
-const TENTHS = /^-?(?:\d+(?:\.\d)?|\.\d)$/;
+const [SPACE, COMMA, MINUS, POINT, ZERO] = [0x20, 0x2c, 0x2d, 0x2e, 0x30];
+const isDigit = (code: number): boolean => code >= ZERO && code <= 0x39;
+
+/** One command of path data: its letter and its numbers, in whole tenths. */
+interface PathCommand {
+  letter: string;
+  args: number[];
+}
 
 /** A whole number of tenths, written as short as SVG allows: `-.5`, `12`, `3.4`. */
 function tenths(n: number): string {
@@ -508,33 +516,56 @@ function tenths(n: number): string {
  * Path data split into commands, numbers in whole tenths, or undefined if it is malformed or holds anything but
  * absolute M, L, Q and Z. A number finer than a tenth is refused too, or rounded to one when `round` is true.
  */
-function parsePathData(d: string, round = false): Array<{ letter: string; args: number[] }> | undefined {
-  const readable = round ? IS_NUMBER : TENTHS;
-  const commands: Array<{ letter: string; args: number[] }> = [];
-  PATH_TOKEN.lastIndex = 0;
-  let end = 0;
+function parsePathData(d: string, round = false): PathCommand[] | undefined {
+  // Read by character code: a regular expression per number took a third of the time a build spends on its drawings.
+  const commands: PathCommand[] = [];
+  let args: number[] | undefined;
   let afterNumber = false;
-  for (let match = PATH_TOKEN.exec(d); match; match = PATH_TOKEN.exec(d)) {
-    end = PATH_TOKEN.lastIndex;
-    const [, separator = "", letter, number] = match;
+  let at = 0;
+  for (;;) {
+    let commas = 0;
+    let code = d.charCodeAt(at);
+    while (code === SPACE || code === COMMA || (code >= 0x09 && code <= 0x0d && code !== 0x0b)) {
+      if (code === COMMA) commas++;
+      code = d.charCodeAt(++at);
+    }
+    const isNumber = isDigit(code) || code === MINUS || code === POINT;
     // SVG's grammar allows one comma, with any spaces around it, only between two numbers.
-    if (
-      separator.includes(",") &&
-      !(/^[ \t\r\n\f]*,[ \t\r\n\f]*$/.test(separator) && afterNumber && number !== undefined)
-    ) {
-      return undefined;
-    }
-    afterNumber = number !== undefined;
-    if (letter !== undefined) {
+    if (commas > 1 || (commas === 1 && !(afterNumber && isNumber))) return undefined;
+    if (at >= d.length) break;
+    afterNumber = isNumber;
+    if (!isNumber) {
+      const letter = d.charAt(at++);
       if (ARITY[letter] === undefined) return undefined;
-      commands.push({ letter, args: [] });
-    } else {
-      const last = commands.at(-1);
-      if (!last || number === undefined || !readable.test(number)) return undefined;
-      last.args.push(Math.round(Number(number) * 10));
+      args = [];
+      commands.push({ letter, args });
+      continue;
     }
+    // Digits, or a point with digits after it, or both; no exponent, which ends the number and is no command.
+    const start = at;
+    const negative = code === MINUS;
+    if (negative) code = d.charCodeAt(++at);
+    let value = 0;
+    let digits = 0;
+    for (; isDigit(code); digits++) {
+      value = value * 10 + code - ZERO;
+      code = d.charCodeAt(++at);
+    }
+    let decimals = 0;
+    if (code === POINT) {
+      code = d.charCodeAt(++at);
+      for (; isDigit(code); decimals++) {
+        if (decimals === 0) value = value * 10 + code - ZERO;
+        code = d.charCodeAt(++at);
+      }
+      if (decimals === 0) return undefined;
+    } else value *= 10;
+    if (!args || digits + decimals === 0 || (decimals > 1 && !round)) return undefined;
+    // Past 14 digits the sum above is no longer exact, and past one decimal it is not yet rounded.
+    if (digits > 14 || decimals > 1) args.push(Math.round(Number(d.slice(start, at)) * 10));
+    else args.push(negative ? -value : value);
   }
-  if (!/^[ \t\r\n\f]*$/.test(d.slice(end)) || commands[0]?.letter !== "M") return undefined;
+  if (commands[0]?.letter !== "M") return undefined;
   for (const { letter, args } of commands) {
     const arity = ARITY[letter] ?? 0;
     if (arity === 0 ? args.length > 0 : args.length === 0 || args.length % arity !== 0) return undefined;
@@ -571,8 +602,12 @@ export function lineOutlines(d: string, round = false): Outline[] | undefined {
  * output describes is exactly the input's. Handles absolute M (with implicit lines), L, Q and Z with whole or
  * one-decimal numbers, which is all the committed drawings use; any other path data, malformed path data, or a
  * path the relative form would not shorten comes back unchanged.
+ *
+ * A browser adds the steps up in 32-bit floats, so rounding builds up along a path. Where that would put a point
+ * more than `drift` units from where its absolute coordinates do, the command is written absolute, which starts the
+ * sum afresh.
  */
-export function relativePathData(d: string): string {
+export function relativePathData(d: string, drift = Number.POSITIVE_INFINITY): string {
   const commands = parsePathData(d);
   if (!commands) return d;
   let out = "";
@@ -589,25 +624,31 @@ export function relativePathData(d: string): string {
       out += joined ? text : ` ${text}`;
       previous = text;
     }
-    implicit = letter === "m" ? "l" : letter === "z" ? "" : letter;
+    implicit = letter === "m" ? "l" : letter === "M" ? "L" : letter === "z" ? "" : letter;
   };
   let [x, y, startX, startY] = [0, 0, 0, 0];
+  const float = (n: number): number => Math.fround(n / 10);
+  let [drawnX, drawnY, drawnStartX, drawnStartY] = [0, 0, 0, 0];
   for (const { letter, args } of commands) {
     if (letter === "Z") {
       write("z", []);
-      [x, y] = [startX, startY];
+      [x, y, drawnX, drawnY] = [startX, startY, drawnStartX, drawnStartY];
       continue;
     }
     const arity = ARITY[letter] ?? 2;
     for (let i = 0; i < args.length; i += arity) {
       const moveto = letter === "M" && i === 0;
-      write(
-        moveto ? "m" : letter === "Q" ? "q" : "l",
-        args.slice(i, i + arity).map((v, k) => v - (k % 2 === 0 ? x : y)),
-      );
-      x = args[i + arity - 2] ?? x;
-      y = args[i + arity - 1] ?? y;
-      if (moveto) [startX, startY] = [x, y];
+      const command = moveto ? "M" : letter === "Q" ? "Q" : "L";
+      const points = args.slice(i, i + arity);
+      const steps = points.map((v, k) => v - (k % 2 === 0 ? x : y));
+      let drawn = steps.map((v, k) => Math.fround((k % 2 === 0 ? drawnX : drawnY) + float(v)));
+      if (drawn.some((v, k) => Math.abs(v - float(points[k] ?? 0)) > drift)) {
+        write(command, points);
+        drawn = points.map(float);
+      } else write(command.toLowerCase(), steps);
+      [x, y] = [points.at(-2) ?? x, points.at(-1) ?? y];
+      [drawnX, drawnY] = [drawn.at(-2) ?? drawnX, drawn.at(-1) ?? drawnY];
+      if (moveto) [startX, startY, drawnStartX, drawnStartY] = [x, y, drawnX, drawnY];
     }
   }
   return out.length < d.length ? out : d;
@@ -634,9 +675,17 @@ export function rewritePaths(
   return from === 0 ? undefined : out + svg.slice(from);
 }
 
+/**
+ * How far, in viewBox units, a stroked path's points may drift. The tip inside a stroke's sharp corner can jump by
+ * most of a pixel for a move of two thousandths, where a filled edge only changes shade. A 32-bit float holds
+ * coordinates of 1,024 to 2,048 to about this precision, so a smaller limit would gain next to nothing.
+ */
+const STROKE_DRIFT = 0.0001;
+
 /** The drawing with each path rewritten by `relativePathData`; a drawing the allow-list refuses throws. */
 export function compactDrawing(svg: string): string {
-  return rewritePaths(svg, relativePathData) ?? svg;
+  const drift = /\sstroke="/.test(svg) ? STROKE_DRIFT : undefined;
+  return rewritePaths(svg, (d) => relativePathData(d, drift)) ?? svg;
 }
 
 /** How many steps of the served drawings' grid one viewBox unit of the committed drawing is divided into. */
@@ -730,14 +779,14 @@ const FLATTEN_LIMIT = 60;
  * outlines or as two turns of one, can still close. Throws, as `cleanDrawing` does, on a drawing the allow-list refuses.
  */
 export function gridDrawing(svg: string): string {
-  readDrawing(svg);
   const budget = { remaining: FLATTEN_LIMIT };
   let redrawn: string | undefined;
   try {
     redrawn = rewritePaths(svg, (d) => gridPathData(d, budget), PLAIN);
   } catch (error) {
-    // The drawing passed the allow-list above, so this is only something `PLAIN` does not list.
     if (!(error instanceof DrawingProblem)) throw error;
+    // `PLAIN` is part of the allow-list, so only a drawing it refuses still has to be read against the whole of it.
+    readDrawing(svg);
   }
   if (redrawn === undefined) return svg;
   const viewBox = viewBoxOf(svg);
@@ -757,7 +806,7 @@ export function servedDrawing(cleaned: string): string {
   const onGrid = gridDrawing(cleaned);
   if (onGrid === cleaned) return plain;
   const gridded = compactDrawing(onGrid);
-  return edgeBytes(gridded) < edgeBytes(plain) ? gridded : plain;
+  return lighterAtEdge(gridded, plain) ? gridded : plain;
 }
 
 /**
@@ -811,16 +860,22 @@ export function readSvgFile(
  * approval for all its required views gets no set and no files (35 r8). Each view gets its body correction (`bodyScale`, for
  * the views `scaledViews` lists) and its base alignment (`baseDrop`) from `bodyBoxes` where it has them (`BODY_BOXES`
  * and `SCALED_VIEWS` unless a test passes others). Throws, naming the file, on an approved drawing that is missing or
- * unusable, or whose body box does not fit it.
+ * unusable, or whose body box does not fit it. `serve` makes the text to emit from a cleaned drawing; nothing else in a
+ * set depends on it but the hash in each address, so a test of the figures alone may skip that slow step.
  */
 export function loadDrawings(
   repo: string,
-  models: readonly { slug: string; drawings: readonly { view: string; file: string; label?: string | undefined }[] }[],
-  bodyBoxes: Readonly<Record<string, Partial<Record<View, BodyBox>>>> = BODY_BOXES,
+  models: readonly {
+    slug: string;
+    drawings: readonly { view: string; file: string; label?: string | undefined }[];
+    builds?: readonly { dimensionsMm: { height: number; width: number } | null }[];
+  }[],
+  bodyBoxes: Readonly<Record<string, BodyBoxes>> = BODY_BOXES,
   scaledViews: Readonly<Record<string, readonly View[]>> = SCALED_VIEWS,
   bodyCentres: typeof BODY_CENTRES = BODY_CENTRES,
   isoPresence: typeof ISO_PRESENCE = ISO_PRESENCE,
   listingFit: typeof LISTING_FIT = LISTING_FIT,
+  serve: (cleaned: string) => string = servedDrawing,
 ): {
   sets: Record<string, DrawingSet>;
   files: Map<string, string>;
@@ -882,6 +937,7 @@ export function loadDrawings(
     }
   }
   const approved = new Map(models.map((model) => [model.slug, model.drawings]));
+  const sizes = new Map(models.map(({ slug, builds = [] }) => [slug, builds.map((build) => build.dimensionsMm)]));
   // The catalogue's name for each view (`publicModel.drawings[].view`); the build's `iso` is the three-quarter view.
   const catalogueView = {
     front: "front",
@@ -894,11 +950,13 @@ export function loadDrawings(
     const listed = approved.get(slug) ?? [];
     const isApproved = (view: keyof typeof catalogueView) =>
       listed.some((d) => d.view === catalogueView[view] && d.file === drawingFile(code, view));
-    const noSide = bodyCentres[code]?.side === null;
-    if (noSide && (listed.some((d) => d.view === "side") || bodyBoxes[code]?.side))
-      throw new Error(`${code}: side view conflicts with side: null in BODY_CENTRES`);
+    const absent = absentViews(bodyCentres[code]);
+    const noSide = absent.includes("side");
+    for (const view of absent)
+      if (listed.some((d) => d.view === view) || bodyBoxes[code]?.[view])
+        throw new Error(`${code}: ${view} view conflicts with ${view}: null in BODY_CENTRES`);
     // The export drops missing files. Distinguish that from an unapproved view without reading its contents.
-    const required = noSide ? (["front", ...EXTRA_VIEWS] as const) : VIEWS;
+    const required = noSide ? [...VIEWS, ...EXTRA_VIEWS].filter((view) => !absent.includes(view)) : VIEWS;
     if (approved.has(slug)) {
       for (const view of required) {
         if (
@@ -923,7 +981,7 @@ export function loadDrawings(
       let text: string;
       try {
         const cleaned = cleanDrawing(readSvgFile(drawings, file.slice("drawings/".length), "drawing"));
-        text = servedDrawing(cleaned);
+        text = serve(cleaned);
         // The committed drawing's, not the served grid's: the body boxes are measured on it, and only the shape of the
         // `<img>` size matters to the page.
         const viewBox = viewBoxOf(cleaned);
@@ -970,6 +1028,11 @@ export function loadDrawings(
           const drop = Math.round(baseDrop(boxes, view, viewBox, referenceBox, scale, reference) * 1e4) / 1e4;
           if (view !== "iso" && scale * frame !== 1) drawing.scale = scale * frame;
           if (drop !== 0) drawing.drop = drop;
+          const measured = view === "front" || view === "back";
+          const tilt = measured && bodyTilt(boxes?.[view], bodyCentres[code]?.[view], sizes.get(slug) ?? []);
+          if (tilt) drawing.tilt = tilt;
+          const reach = measured && !tilt && lineReach(drawing, bodyCentres[code]?.[view], sizes.get(slug) ?? []);
+          if (reach) drawing.reach = reach;
         } catch (error) {
           // The file and the reason only, as for a read error above: no cause chain in a public build log.
           throw new Error(`${drawingFile(code, view)}: ${error instanceof Error ? error.message : String(error)}`);
@@ -984,7 +1047,7 @@ export function loadDrawings(
           ...(perspective && { iso: perspective }),
           ...extra,
         };
-      else if (back && perspective) sets[slug] = { front, back, iso: perspective, ...extra };
+      else if (perspective) sets[slug] = { front, ...(back && { back }), iso: perspective, ...extra };
     }
   }
   return { sets, files, sources: [...sources], pictures };
@@ -1007,8 +1070,12 @@ export function listingGeometryCss(
     const height = listingDrawHeight(set, mm, bagPxPerMm(scales, model));
     return [{ slug: model.slug, geometry: listingGeometry(model, set, height) }];
   });
-  if (inCards) return geometryCodeCss(drawn.map(({ geometry }) => geometry));
-  return drawn
+  const tilted = tiltedCss(
+    models.map((model) => sets[model.slug]),
+    true,
+  );
+  if (inCards) return geometryCodeCss(drawn.map(({ geometry }) => geometry)) + tilted;
+  const rulesOfBags = drawn
     .map(({ slug, geometry }) => {
       const { ht, foot, lead, fs, bs, hang, fh, backFoot, isoHeight, frontHangs } = geometry;
       const prefix = `[data-model="${slug}"] .draw`;
@@ -1028,4 +1095,5 @@ export function listingGeometryCss(
       return rules;
     })
     .join("");
+  return rulesOfBags + tilted;
 }

@@ -18,6 +18,16 @@ export const allVersions = (model: PublicModel & { catalogueBuilds?: PublicModel
 export const statusText = (limited: boolean | undefined, discontinued: boolean): string =>
   [limited && "Limited edition", discontinued && "Discontinued"].filter(Boolean).join(" · ");
 
+export const buildStatus = (build: PublicBuild) => statusText(build.limited, build.discontinued !== undefined);
+
+/**
+ * What goes before a status shown for `builds` alone, as on a fabric's list: their names, unless `has` is true of every
+ * version of the bag. Without them the status would read as the whole bag's.
+ */
+export function statusScope(model: PublicModel, builds: readonly PublicBuild[], has: (b: PublicBuild) => boolean) {
+  return allVersions(model).every(has) ? "" : `${builds.map(versionName).join(", ")} · `;
+}
+
 function byVersion(a: PublicBuild, b: PublicBuild): number {
   return (
     a.weightGrams - b.weightGrams ||
@@ -27,12 +37,16 @@ function byVersion(a: PublicBuild, b: PublicBuild): number {
   );
 }
 
-/** By weight, after the version the bag opens on: its lightest with a photo, or its lightest when none has one. */
+/**
+ * The version the bag opens on, whatever its status: its lightest with a photo, or its lightest when none has one. Then
+ * those on sale by weight, then the discontinued ones, so a filter that leaves both opens the card on one on sale.
+ */
 function orderedVersions(model: PublicModel): PublicBuild[] {
   const versions = [...model.builds].sort(byVersion);
   const pictured = new Set(model.photos?.flatMap((photo) => photo.versions.map(({ slug }) => slug)));
-  const opening = versions.find(({ slug }) => pictured.has(slug));
-  return opening ? [opening, ...versions.filter((version) => version !== opening)] : versions;
+  const opening = versions.find(({ slug }) => pictured.has(slug)) ?? versions[0];
+  const rank = (b: PublicBuild) => (b === opening ? 0 : b.discontinued ? 2 : 1);
+  return versions.sort((a, b) => rank(a) - rank(b));
 }
 
 function groupFigures<T>(versions: readonly PublicBuild[], read: (build: PublicBuild) => T): BagEndpoint<T>[] {
@@ -73,23 +87,27 @@ export function modelSummary(model: PublicModel): BagSummary {
   const [first, ...other] = orderedVersions(model);
   if (!first) throw new Error(`${model.slug} has no version`);
   const versions = [first, ...other] as const;
-  const prices = groupFigures(versions, (build) => build.listPrice?.currency).flatMap((group) => {
+  const [available, ...others] = versions.filter((b) => !b.discontinued);
+  const current = available ? ([available, ...others] as const) : versions;
+  const prices = groupFigures(current, (build) => build.listPrice?.currency).flatMap((group) => {
     if (group.value === undefined) return [];
     return [
       { currency: group.value, range: ends(orderedFigures(group.versions, (build) => build.listPrice?.amount ?? 0)) },
     ];
   });
-  const poundValues = orderedFigures(versions, (b) => b.imperialWeight.pounds);
+  const poundValues = orderedFigures(current, (b) => b.imperialWeight.pounds);
   const summary = {
     versions,
+    current,
+    onSale: available !== undefined,
     count: versions.length,
-    weight: ends(orderedFigures(versions, (b) => b.weightGrams)),
+    weight: ends(orderedFigures(current, (b) => b.weightGrams)),
     pounds: ends(poundValues),
     poundValues,
-    capacity: ends(orderedFigures(versions, (b) => b.capacityLitres)),
-    gramsPerLitre: ends(orderedFigures(versions, (b) => b.gramsPerLitre)),
+    capacity: ends(orderedFigures(current, (b) => b.capacityLitres)),
+    gramsPerLitre: ends(orderedFigures(current, (b) => b.gramsPerLitre)),
     prices,
-    priced: versions.filter((b) => b.listPrice !== null).length,
+    priced: current.filter((b) => b.listPrice !== null).length,
     fabrics: groupFigures(versions, (b) => fabricGrade(b) || formatFabric(b.fabric)),
     laptops: groupFigures(versions, (b) => b.laptopInches).sort(
       (a, b) => (a.value ?? Number.POSITIVE_INFINITY) - (b.value ?? Number.POSITIVE_INFINITY),
@@ -98,6 +116,17 @@ export function modelSummary(model: PublicModel): BagSummary {
   };
   summaries.set(model, summary);
   return summary;
+}
+
+/**
+ * The size a bag expands to, for the lines that give one volume for all its versions: undefined unless each of them has
+ * that volume and that larger size, so a version that does not expand never seems to.
+ */
+export function bagExpandsTo(model: PublicModel): number | undefined {
+  const { capacity, current } = modelSummary(model);
+  const litres = current[0].expandsTo?.litres;
+  const shared = capacity[0].value === capacity[1].value && current.every((b) => b.expandsTo?.litres === litres);
+  return shared ? litres : undefined;
 }
 
 /** Bags of one weight go by name, or with `keepTies` stay in the order given. */
@@ -145,8 +174,11 @@ interface RankedBag {
   poundsAtLow?: readonly number[];
 }
 
-/** A bag shares its position with other bags whose lightest versions match its own. */
-export function rankBags(bags: readonly RankedBag[], noun = "bag"): Map<string, BagRank> {
+/**
+ * A bag shares its position with other bags whose lightest versions match its own. `listed` counts the bags beside them
+ * that have no rank too: a bag is "the only" one only in a list of one.
+ */
+export function rankBags(bags: readonly RankedBag[], noun = "bag", listed = bags.length): Map<string, BagRank> {
   if (!bags.every(({ low, high }) => Number.isFinite(low) && Number.isFinite(high))) {
     throw new Error("a bag’s weight range needs finite figures");
   }
@@ -169,7 +201,7 @@ export function rankBags(bags: readonly RankedBag[], noun = "bag"): Map<string, 
         position,
         of: bags.length,
         weightGrams: bag.low,
-        line: `${bags.length === 1 ? "The only" : phrase} ${noun} listed`,
+        line: `${listed === 1 ? "The only" : phrase} ${noun} listed`,
         ...(joint && pounds.size > 1 ? { decidingGrams: bag.low } : {}),
       });
     }
@@ -180,22 +212,25 @@ export function rankBags(bags: readonly RankedBag[], noun = "bag"): Map<string, 
 
 const ranks = new WeakMap<readonly PublicModel[], { noun: string; ranked: Map<string, BagRank> }>();
 
+/** Ranks the bags on sale among themselves; a bag with nothing on sale has no rank. */
 export function listingRanks(models: readonly PublicModel[], noun = "backpack"): ReadonlyMap<string, BagRank> {
   const cached = ranks.get(models);
   if (cached?.noun === noun) return cached.ranked;
+  const listed = models.filter((model) => model.builds.length > 0);
   const ranked = rankBags(
-    models
-      .filter((model) => model.builds.length > 0)
-      .map((model) => {
-        const [low, high] = modelSummary(model).weight;
-        return {
-          slug: model.slug,
-          low: low.value,
-          high: high.value,
-          poundsAtLow: low.versions.map((b) => b.imperialWeight.pounds),
-        };
-      }),
+    listed.flatMap((model) => {
+      const { onSale, weight } = modelSummary(model);
+      if (!onSale) return [];
+      const [low, high] = weight;
+      return {
+        slug: model.slug,
+        low: low.value,
+        high: high.value,
+        poundsAtLow: low.versions.map((b) => b.imperialWeight.pounds),
+      };
+    }),
     noun,
+    listed.length,
   );
   ranks.set(models, { noun, ranked });
   return ranked;

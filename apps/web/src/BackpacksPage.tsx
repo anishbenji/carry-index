@@ -427,27 +427,34 @@ export function BackpacksPage(props: {
                       alt={`${props.group ? "Bag" : "Backpack"} weights in grams against volume in litres. The comparison table lists every ${noun}.`}
                     />
                   </picture>
-                  <svg
-                    class="chart"
-                    role="img"
-                    aria-label={`Weight against volume. The comparison table lists every ${noun}.`}
-                    font-size="12"
-                    font-weight="650"
-                  >
-                    <g class="contrast-guides">
-                      <svg aria-hidden="true" viewBox={`0 0 348 ${props.plot.short ? 560 : 1000}`}>
-                        <path class="ray" d={props.plot.phoneRays} />
-                      </svg>
-                      <svg aria-hidden="true" viewBox={`0 0 1082 ${props.plot.short ? 560 : 1120}`}>
-                        <path class="ray" d={props.plot.wideRays} />
-                      </svg>
-                    </g>
-                  </svg>
+                  <div>
+                    <svg
+                      class="chart"
+                      role="img"
+                      aria-label={`Weight against volume. The comparison table lists every ${noun}.`}
+                      font-size="12"
+                      font-weight="650"
+                    >
+                      <g class="contrast-guides">
+                        <svg aria-hidden="true" viewBox={`0 0 348 ${props.plot.short ? 560 : 1000}`}>
+                          <path class="ray" d={props.plot.phoneRays} />
+                        </svg>
+                        <svg aria-hidden="true" viewBox={`0 0 1082 ${props.plot.short ? 560 : 1120}`}>
+                          <path class="ray" d={props.plot.wideRays} />
+                        </svg>
+                      </g>
+                    </svg>
+                  </div>
+                  <svg class="touch-axes" font-weight="650" aria-hidden="true" />
                 </div>
                 <small>
                   <Show when={props.plot.fabrics.length > 0}>
-                    <For each={props.plot.fabrics}>{(name) => <span hidden={!name}>{name}</span>}</For>
-                    <br />
+                    <bdi>
+                      <For each={props.plot.fabrics.filter(Boolean)}>{(name) => <bdi>{name}</bdi>}</For>
+                    </bdi>
+                    <bdi>
+                      <For each={props.plot.fabrics}>{(name) => <span hidden={!name}>{name}</span>}</For>
+                    </bdi>
                   </Show>
                   {[
                     classes.length > 1 && `${classes.map((c) => `${MARKS[c]} ${CLASS_NAMES[c]}`).join(" ")}.`,

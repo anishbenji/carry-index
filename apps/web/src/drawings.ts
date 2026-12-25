@@ -11,6 +11,8 @@ export const DRAWINGS: Readonly<Record<string, string>> = {
   "rework-toshi-sling-6l-v2": "rework-toshi-sling-6l-v2",
   "able-carry-daybreaker-2": "able-carry-daybreaker-2",
   "able-carry-max-edc": "able-carry-max-edc",
+  "able-carry-daily-plus-21l": "able-carry-daily-plus-21l",
+  "able-carry-thirteen-daybag-13l": "able-carry-thirteen-daybag-13l",
   "alpaka-momentum-duffel": "alpaka-momentum-duffel",
   "alpaka-momentum-sling": "alpaka-momentum-sling",
   "alpaka-pivot-backpack-18l": "alpaka-pivot-backpack-18l",
@@ -84,10 +86,41 @@ export const DRAWINGS: Readonly<Record<string, string>> = {
   "aer-go-pack-2": "aer-go-pack-2",
   "db-weigh-lighter-backpack-25l": "db-weigh-lighter-backpack-25l",
   "db-weigh-lighter-sling-10l": "db-weigh-lighter-sling-10l",
+  "db-weigh-lighter-split-duffel-70l": "db-weigh-lighter-split-duffel-70l",
+  "dsptch-unit-sling-bag": "dsptch-unit-sling-bag",
   "dsptch-unit-shoulder-bag": "dsptch-unit-shoulder-bag",
+  "cotopaxi-allpa-28l-travel-pack": "cotopaxi-allpa-28l-travel-pack",
+  "cotopaxi-allpa-35l-travel-pack": "cotopaxi-allpa-35l-travel-pack",
+  "cotopaxi-allpa-42l-travel-pack": "cotopaxi-allpa-42l-travel-pack",
+  "cotopaxi-allpa-30l-gear-hauler-tote": "cotopaxi-allpa-30l-gear-hauler-tote",
+  "cotopaxi-allpa-60l-gear-hauler-tote": "cotopaxi-allpa-60l-gear-hauler-tote",
+  "goruck-bullet-ruck-classic-15l": "goruck-bullet-ruck-classic-15l",
+  "goruck-bullet-ruck-double-compartment-18l": "goruck-bullet-ruck-double-compartment-18l",
+  "goruck-bullet-ruck-laptop-16l": "goruck-bullet-ruck-laptop-16l",
+  "goruck-gr0-x-pac-16l": "goruck-gr0-x-pac-16l",
+  "goruck-gr1-21l": "goruck-gr1-21l",
+  "goruck-gr1-26l": "goruck-gr1-26l",
+  "goruck-gr2-26l": "goruck-gr2-26l",
+  "goruck-gr2-34l": "goruck-gr2-34l",
+  "goruck-gr2-40l": "goruck-gr2-40l",
+  "goruck-gym-bag-38l": "goruck-gym-bag-38l",
+  "peak-design-city-backpack-15l": "peak-design-city-backpack-15l",
+  "peak-design-city-backpack-22l": "peak-design-city-backpack-22l",
+  "peak-design-travel-backpack-2-in-1-40l": "peak-design-travel-backpack-2-in-1-40l",
+  "peak-design-travel-backpack-20l": "peak-design-travel-backpack-20l",
+  "peak-design-travel-backpack-30l": "peak-design-travel-backpack-30l",
+  "peak-design-travel-backpack-45l": "peak-design-travel-backpack-45l",
+  "peak-design-travel-duffel-35l": "peak-design-travel-duffel-35l",
+  "peak-design-travel-duffel-50l": "peak-design-travel-duffel-50l",
+  "peak-design-travel-duffel-65l": "peak-design-travel-duffel-65l",
+  "peak-design-travel-duffel-80l": "peak-design-travel-duffel-80l",
+  "peak-design-travel-duffelpack-65l": "peak-design-travel-duffelpack-65l",
+  "peak-design-travel-weekender-25l": "peak-design-travel-weekender-25l",
+  "bellroy-venture-ready-duffel-40l": "bellroy-venture-ready-duffel-40l",
+  "bellroy-venture-ready-duffel-55l": "bellroy-venture-ready-duffel-55l",
 };
 
-/** Required unless BODY_CENTRES explicitly declares side: null. */
+/** Required unless `BODY_CENTRES` declares one absent (`absentViews`). */
 export const VIEWS = ["front", "side"] as const;
 /** Additional views, all shown on listing cards; bag pages put them behind their view switch (`iso` is ¾). */
 export const EXTRA_VIEWS = ["back", "iso"] as const;
@@ -113,10 +146,28 @@ export interface Drawing {
    * base lands on the side view's (negative: up). Absent for a view left where it stands.
    */
   drop?: number;
+  /**
+   * How far right of the view's middle its width line ends (`lineReach`), as a multiple of the published height. Absent
+   * for a line that ends inside the view.
+   */
+  reach?: number;
   /** A ¾ view's own presence, from `ISO_PRESENCE`, in place of `WIDE_ISO_PRESENCE`. */
   presence?: number;
   /** A listing ¾'s height as a multiple of the views' (`LISTING_FIT`, through `listingSet`), in place of their mean. */
   isoHeight?: number;
+  /** A view of a bag drawn at an angle, whose lines run along the bag's own axes. Absent for a level or unmeasured bag. */
+  tilt?: Tilt;
+}
+
+/**
+ * Where a tilted bag's body sits, seen level with its long edge: `base` its lower edge and `middle` its middle, each from
+ * the image's middle as a share of the image's height. `span` is its longest published width over its height.
+ */
+export interface Tilt {
+  readonly angle: number;
+  readonly base: number;
+  readonly middle: number;
+  readonly span: number;
 }
 
 /** A drawing's viewBox, its four numbers as its root `<svg>` gives them. */
@@ -126,8 +177,14 @@ export type ViewBox = readonly [minX: number, minY: number, width: number, heigh
  * A bag's body in one view: `[top, bottom, viewBox]`, the top and bottom in units down from the top of that view's
  * viewBox, and the whole viewBox they were measured on. A redraw that changes any of its four numbers (a taller frame,
  * or artwork moved inside it, which shifts the origin) must be measured again.
+ *
+ * A bag drawn at an angle also gives the `angle` of its long edge, in degrees clockwise from level (-90 to 90). Its top,
+ * its bottom and its `BODY_CENTRES` middle are then measured with the drawing turned level about the viewBox's middle.
  */
-export type BodyBox = readonly [top: number, bottom: number, viewBox: ViewBox];
+export type BodyBox = readonly [top: number, bottom: number, viewBox: ViewBox, angle?: number];
+type LevelBox = readonly [top: number, bottom: number, viewBox: ViewBox];
+/** A bag's boxes: only its front and back can be drawn at an angle. */
+export type BodyBoxes = { front?: BodyBox; side?: LevelBox; back?: BodyBox; iso?: LevelBox };
 
 /**
  * Where the main body of the bag sits in each front, side and back view, measured on 29 Nov 2026 (brief 36) from 2x
@@ -139,7 +196,7 @@ export type BodyBox = readonly [top: number, bottom: number, viewBox: ViewBox];
  * and the build stops when a drawing's viewBox no longer matches. The drawings themselves are the owner's and are not
  * edited.
  */
-export const BODY_BOXES: Readonly<Record<string, Partial<Record<View, BodyBox>>>> = {
+export const BODY_BOXES: Readonly<Record<string, BodyBoxes>> = {
   "carryology-essentials-sling": {
     front: [14.5, 763.5, [0, 0, 1552, 776]],
     side: [13.5, 1137, [0, 0, 864, 1152]],
@@ -174,6 +231,16 @@ export const BODY_BOXES: Readonly<Record<string, Partial<Record<View, BodyBox>>>
     side: [44, 1031, [0, 0, 668, 1046]],
     front: [63, 1070, [0, 0, 716, 1084]],
     back: [12, 1020, [0, 0, 876, 1032]],
+  },
+  "able-carry-daily-plus-21l": {
+    front: [165, 2446, [0, -2, 1628, 2590]],
+    back: [161.5, 2412, [22, 17, 1839, 2555]],
+    side: [158.5, 2360.5, [0, 0, 1542, 2500]],
+  },
+  "able-carry-thirteen-daybag-13l": {
+    front: [214, 2417, [0, -17, 1729, 2621]],
+    back: [121.5, 2133.5, [0, 60, 1743, 2394]],
+    side: [212.5, 2397.5, [0, -70, 2002, 2600]],
   },
   "alpaka-momentum-duffel": {
     front: [35.4, 396.2, [105, 19, 792, 408]],
@@ -473,6 +540,7 @@ export const BODY_BOXES: Readonly<Record<string, Partial<Record<View, BodyBox>>>
   "niid-neo-n2": {
     front: [135, 2368, [0, 0, 4239, 2500]],
     back: [128.5, 2359, [0, 0, 4164, 2500]],
+    side: [135, 2368.5, [0, 0, 2088, 2500]],
   },
   "alpaka-flight-satchel": {
     front: [170, 2429.5, [0, 0, 3680, 2500]],
@@ -503,6 +571,7 @@ export const BODY_BOXES: Readonly<Record<string, Partial<Record<View, BodyBox>>>
   "aer-street-sling": {
     front: [256, 2428, [0, 0, 1904, 2500]],
     back: [265, 2469.5, [0, 0, 1907, 2500]],
+    side: [281, 2471, [0, 0, 1397, 2500]],
   },
   "aer-go-sling-2": {
     front: [262, 2469.5, [0, 0, 4228, 2500]],
@@ -523,9 +592,153 @@ export const BODY_BOXES: Readonly<Record<string, Partial<Record<View, BodyBox>>>
     back: [287, 2418, [0, 0, 4199, 2500]],
     side: [200, 2254, [0, 0, 1736, 2500]],
   },
+  "db-weigh-lighter-split-duffel-70l": {
+    front: [95.5, 2462.5, [0, 0, 1621, 2500]],
+    back: [101, 2466.5, [0, 0, 1608, 2500]],
+  },
+  "dsptch-unit-sling-bag": {
+    front: [1159, 2320, [0, 0, 2009, 2500], 53],
+    back: [1254, 2428.5, [0, 0, 2230, 2500], -54],
+  },
   "dsptch-unit-shoulder-bag": {
     front: [652.5, 2454.5, [0, 0, 2906, 2500]],
     back: [1131.5, 2468, [0, 0, 1994, 2500]],
+  },
+  "cotopaxi-allpa-28l-travel-pack": {
+    front: [228.5, 2177.5, [0, 104, 1388, 2292]],
+    back: [80, 2043.5, [0, 104, 1601, 2292]],
+    side: [145, 2097.5, [0, 104, 1980, 2292]],
+  },
+  "cotopaxi-allpa-35l-travel-pack": {
+    front: [169.5, 2120.5, [0, 108, 1464, 2284]],
+    back: [42, 1987.5, [0, 108, 1623, 2284]],
+    side: [169.5, 2115, [0, 108, 1677, 2284]],
+  },
+  "cotopaxi-allpa-42l-travel-pack": {
+    front: [100.5, 2053.5, [0, 179, 1592, 2140]],
+    back: [24, 1928, [0, 179, 1636, 2140]],
+  },
+  "cotopaxi-allpa-30l-gear-hauler-tote": {
+    front: [1079.7, 2454.7, [0, 0, 2014, 2500]],
+    back: [128.7, 1503.7, [0, 951, 1927, 1549]],
+  },
+  "cotopaxi-allpa-60l-gear-hauler-tote": {
+    front: [919.7, 2419.7, [0, 0, 2249, 2500]],
+  },
+  "goruck-bullet-ruck-classic-15l": {
+    front: [76, 2470, [0, 0, 1689, 2500]],
+    side: [96, 2476, [0, 0, 1307, 2500]],
+    back: [122, 2516, [0, 0, 1734, 2564]],
+  },
+  "goruck-bullet-ruck-double-compartment-18l": {
+    front: [94, 2474, [0, 0, 1656, 2500]],
+    side: [104, 2480, [0, 0, 1631, 2500]],
+    back: [98, 2478, [0, 0, 1803, 2530]],
+  },
+  "goruck-bullet-ruck-laptop-16l": {
+    front: [74, 2460, [0, 0, 1649, 2500]],
+    side: [70, 2472, [0, 0, 1417, 2500]],
+    back: [74, 2460, [0, 0, 1650, 2500]],
+  },
+  "goruck-gr0-x-pac-16l": {
+    front: [138, 2456, [0, 0, 1930, 2500]],
+    side: [154, 2444, [0, 0, 1281, 2500]],
+    back: [138, 2456, [0, 0, 2026, 2530]],
+  },
+  "goruck-gr1-21l": {
+    front: [60, 2468, [0, 0, 1730, 2500]],
+    side: [68, 2480, [0, 0, 1379, 2500]],
+    back: [90, 2498, [0, 0, 1933, 2538]],
+  },
+  "goruck-gr1-26l": {
+    front: [80, 2454, [0, 0, 1675, 2500]],
+    side: [106, 2464, [0, 0, 1332, 2500]],
+    back: [101, 2475, [0, 0, 1930, 2521]],
+  },
+  "goruck-gr2-26l": {
+    front: [82, 2484, [0, 0, 1842, 2500]],
+    side: [74, 2480, [0, 0, 2015, 2500]],
+    back: [106, 2508, [0, 0, 1998, 2575]],
+  },
+  "goruck-gr2-34l": {
+    front: [80, 2474, [0, 0, 1656, 2500]],
+    side: [84, 2480, [0, 0, 1709, 2500]],
+    back: [104, 2498, [0, 0, 1942, 2574]],
+  },
+  "goruck-gr2-40l": {
+    front: [85, 2470, [0, 0, 1548, 2500]],
+    side: [74, 2468, [0, 0, 1469, 2500]],
+    back: [85, 2470, [0, 0, 1580, 2500]],
+  },
+  "goruck-gym-bag-38l": {
+    front: [308, 2368, [0, 0, 4680, 2500]],
+    side: [68, 2442, [0, 0, 2542, 2500]],
+  },
+  "peak-design-city-backpack-15l": {
+    front: [138, 2362, [0, 0, 1624, 2500]],
+    back: [138, 2362, [0, 0, 1897, 2500]],
+    side: [138, 2362, [0, 0, 1575, 2500]],
+  },
+  "peak-design-city-backpack-22l": {
+    front: [138, 2362, [0, 0, 1542, 2500]],
+    back: [138, 2362, [0, 0, 1686, 2500]],
+    side: [138, 2362, [0, 0, 1333, 2500]],
+  },
+  "peak-design-travel-backpack-2-in-1-40l": {
+    front: [162, 2310, [0, 54, 1613, 2464]],
+    back: [161, 2295, [0, 68, 1590, 2448]],
+    side: [164, 2343, [0, 0, 1658, 2500]],
+  },
+  "peak-design-travel-backpack-20l": {
+    front: [186, 2410, [0, 0, 1823, 2500]],
+    back: [192, 2417, [0, 0, 1839, 2500]],
+    side: [174, 2394, [0, 0, 1500, 2500]],
+  },
+  "peak-design-travel-backpack-30l": {
+    front: [138, 2362, [0, 0, 1637, 2500]],
+    back: [138, 2362, [0, 0, 1678, 2500]],
+    side: [135, 2365, [0, 0, 1769, 2500]],
+  },
+  "peak-design-travel-backpack-45l": {
+    front: [131, 2357, [0, 0, 1621, 2500]],
+    back: [156, 2384, [0, 0, 1647, 2500]],
+    side: [159, 2381, [0, 0, 1233, 2500]],
+  },
+  "peak-design-travel-duffel-35l": {
+    front: [728, 2351, [0, 0, 3670, 2500]],
+    back: [461, 2089, [0, 0, 3340, 2500]],
+    side: [512, 2130, [0, 0, 2277, 2500]],
+  },
+  "peak-design-travel-duffel-50l": {
+    front: [911, 2397, [-162, 0, 3594, 2500]],
+    side: [864, 2353, [0, 0, 1831, 2500]],
+  },
+  "peak-design-travel-duffel-65l": {
+    front: [781, 2367, [0, 0, 3482, 2500]],
+    back: [495, 2089, [0, 0, 3291, 2500]],
+    side: [471, 2068, [0, 0, 1996, 2500]],
+  },
+  "peak-design-travel-duffel-80l": {
+    front: [875, 2395, [0, 0, 3324, 2500]],
+    side: [872, 2385, [0, 0, 1756, 2500]],
+  },
+  "peak-design-travel-duffelpack-65l": {
+    front: [179, 2368, [0, 0, 1600, 2500]],
+    back: [175, 2311, [0, -33, 2079, 2439]],
+    side: [182.1, 2410.6, [0, -44, 1158, 2545]],
+  },
+  "peak-design-travel-weekender-25l": {
+    front: [604, 2355, [0, 0, 2822, 2500]],
+    back: [624, 2393, [0, -35, 2851, 2536]],
+    side: [615, 2359, [0, 0, 2171, 2500]],
+  },
+  "bellroy-venture-ready-duffel-40l": {
+    front: [1385, 2527.5, [0, 0, 2127, 2565]],
+    back: [1416, 2534, [0, 0, 2140, 2565]],
+  },
+  "bellroy-venture-ready-duffel-55l": {
+    front: [1389.5, 2529, [0, 0, 2138, 2565]],
+    back: [1375, 2528.5, [0, 0, 2365, 2567]],
   },
 };
 
@@ -536,10 +749,16 @@ export type BodyCentre = readonly [centre: number, width: number];
 /**
  * The middle of the bag's body in each front, side and back view, measured on 13 Dec 2026 halfway between the body's
  * widest left and right edges. Side pockets count as body. Grab handles, shoulder straps, buckles, zip pulls, bungee
- * cords and hip belts do not. Set side to null only for a signed-off front, back and ¾ set. Its front anchors scale and alignment.
+ * cords and hip belts do not. Set side to null only for a signed-off front, back and ¾ set, and back to null as well only
+ * for a signed-off front and ¾ set. The front of either anchors scale and alignment.
  */
 export const BODY_CENTRES: Readonly<
-  Record<string, Readonly<{ front: BodyCentre; side: BodyCentre | null; back?: BodyCentre }>>
+  Record<
+    string,
+    Readonly<
+      { front: BodyCentre } & ({ side: BodyCentre; back?: BodyCentre } | { side: null; back: BodyCentre | null })
+    >
+  >
 > = {
   "carryology-essentials-sling": { front: [800, 1552], side: [334.5, 864], back: [753, 1514] },
   "pioneer-carry-a4u-sling-2-0": { front: [533.5, 1042], side: [141, 244], back: [506, 983] },
@@ -548,6 +767,8 @@ export const BODY_CENTRES: Readonly<
   "rework-toshi-sling-6l-v2": { front: [653, 1306], side: [255.5, 512], back: [594, 1262] },
   "able-carry-daybreaker-2": { front: [299, 612], side: [214, 500], back: [417.5, 778] },
   "able-carry-max-edc": { front: [358, 716], side: [373, 668], back: [381.5, 876] },
+  "able-carry-daily-plus-21l": { front: [815, 1628], side: [601, 1542], back: [891, 1839] },
+  "able-carry-thirteen-daybag-13l": { front: [891, 1729], side: [572.5, 2002], back: [883.5, 1743] },
   "alpaka-momentum-duffel": { front: [408.8, 792], side: [208.2, 417], back: [405.5, 816] },
   "alpaka-momentum-sling": { front: [324.4, 638], side: [163.3, 303], back: [319.4, 660] },
   "alpaka-pivot-backpack-18l": { front: [357.5, 718], side: [262, 498], back: [354, 737] },
@@ -609,20 +830,55 @@ export const BODY_CENTRES: Readonly<
   "alpaka-flight-tote-l": { front: [879, 1758], side: null, back: [888, 1777] },
   "alpaka-flight-tote-m": { front: [878, 1755], side: null, back: [852.5, 1706] },
   "niid-neo-n1l": { front: [2548, 5021], side: null, back: [2398, 4928] },
-  "niid-neo-n2": { front: [2126.5, 4239], side: null, back: [2067, 4164] },
+  "niid-neo-n2": { front: [2126.5, 4239], side: [1044, 2088], back: [2067, 4164] },
   "alpaka-flight-satchel": { front: [1840, 3680], side: null, back: [2082.5, 4054] },
   "alpaka-flight-sling-pro-2-5l": { front: [1998.5, 3877], side: null, back: [1872, 3938] },
   "aer-day-sling-4": { front: [1890.5, 3861], side: [1422, 2101], back: [2647.5, 5410] },
   "aer-pro-sling": { front: [2030.5, 3840], side: [750.5, 2693], back: [1577, 3387] },
   "aer-city-sling-3": { front: [3468, 6726], side: null, back: [3448, 7155] },
   "aer-travel-sling-2": { front: [1976.5, 3993], side: null, back: [1808, 3685] },
-  "aer-street-sling": { front: [1004.5, 1904], side: null, back: [889, 1907] },
+  "aer-street-sling": { front: [1004.5, 1904], side: [804.6, 1397], back: [889, 1907] },
   "aer-go-sling-2": { front: [2153.5, 4228], side: null, back: [2960, 6168] },
   "aer-go-pack-2": { front: [896, 1792], side: [922, 1534], back: [1036.5, 2086] },
   "db-weigh-lighter-backpack-25l": { front: [650.5, 1290], side: [515.5, 1121], back: [783, 1580] },
   "db-weigh-lighter-sling-10l": { front: [2017.5, 3851], side: [822, 1736], back: [2062.5, 4199] },
+  "db-weigh-lighter-split-duffel-70l": { front: [810.5, 1621], side: null, back: [804, 1608] },
+  "dsptch-unit-sling-bag": { front: [1021, 2009], side: null, back: [1097, 2230] },
   "dsptch-unit-shoulder-bag": { front: [1479.5, 2906], side: null, back: [982.5, 1994] },
+  "cotopaxi-allpa-28l-travel-pack": { front: [733, 1388], side: [545.5, 1980], back: [812, 1601] },
+  "cotopaxi-allpa-35l-travel-pack": { front: [759.5, 1464], side: [626.5, 1677], back: [800.5, 1623] },
+  "cotopaxi-allpa-42l-travel-pack": { front: [856, 1592], side: null, back: [820, 1636] },
+  "cotopaxi-allpa-30l-gear-hauler-tote": { front: [1009.5, 2014], side: null, back: [958.7, 1927] },
+  "cotopaxi-allpa-60l-gear-hauler-tote": { front: [1134.1, 2249], side: null, back: null },
+  "goruck-bullet-ruck-classic-15l": { front: [754, 1689], side: [773, 1307], back: [954, 1734] },
+  "goruck-bullet-ruck-double-compartment-18l": { front: [782, 1656], side: [988, 1631], back: [890.5, 1803] },
+  "goruck-bullet-ruck-laptop-16l": { front: [784, 1649], side: [892, 1417], back: [848, 1650] },
+  "goruck-gr0-x-pac-16l": { front: [951, 1930], side: [763, 1281], back: [985, 2026] },
+  "goruck-gr1-21l": { front: [868, 1730], side: [795, 1379], back: [1000.5, 1933] },
+  "goruck-gr1-26l": { front: [837, 1675], side: [750, 1332], back: [963, 1930] },
+  "goruck-gr2-26l": { front: [917, 1842], side: [1299, 2015], back: [1005.5, 1998] },
+  "goruck-gr2-34l": { front: [824, 1656], side: [984, 1709], back: [948, 1942] },
+  "goruck-gr2-40l": { front: [773, 1548], side: [796, 1469], back: [788, 1580] },
+  "goruck-gym-bag-38l": { front: [2350, 4680], side: [1277, 2542] },
+  "peak-design-city-backpack-15l": { front: [842, 1624], side: [1071, 1575], back: [935, 1897] },
+  "peak-design-city-backpack-22l": { front: [783, 1542], side: [555, 1333], back: [826, 1686] },
+  "peak-design-travel-backpack-2-in-1-40l": { front: [854, 1613], side: [744, 1658], back: [767, 1590] },
+  "peak-design-travel-backpack-20l": { front: [979, 1823], side: [504.5, 1500], back: [860.5, 1839] },
+  "peak-design-travel-backpack-30l": { front: [818.5, 1637], side: [1117, 1769], back: [858.5, 1678] },
+  "peak-design-travel-backpack-45l": { front: [807.5, 1621], side: [627.5, 1233], back: [853, 1647] },
+  "peak-design-travel-duffel-35l": { front: [1797, 3670], side: [1165.5, 2277], back: [1668.5, 3340] },
+  "peak-design-travel-duffel-50l": { front: [1817.5, 3594], side: [905.5, 1831] },
+  "peak-design-travel-duffel-65l": { front: [1786.5, 3482], side: [1008.5, 1996], back: [1637.5, 3291] },
+  "peak-design-travel-duffel-80l": { front: [1659, 3324], side: [876.5, 1756] },
+  "peak-design-travel-duffelpack-65l": { front: [800, 1600], side: [578.9, 1158], back: [1034, 2079] },
+  "peak-design-travel-weekender-25l": { front: [1323, 2822], side: [1409, 2171], back: [1518, 2851] },
+  "bellroy-venture-ready-duffel-40l": { front: [1065, 2127], side: null, back: [1070, 2140] },
+  "bellroy-venture-ready-duffel-55l": { front: [1071.5, 2138], side: null, back: [1165.5, 2365] },
 };
+
+/** The views a set's `BODY_CENTRES` row declares it does not have. */
+export const absentViews = (centres: (typeof BODY_CENTRES)[string] | undefined): View[] =>
+  (["side", "back"] as const).filter((view) => centres?.[view] === null);
 
 /**
  * Throws unless the set has a middle for this `view`, measured on a drawing of this width and inside it. The ¾ view has
@@ -711,7 +967,6 @@ export const SCALED_VIEWS: Readonly<Record<string, readonly View[]>> = {
   "aer-day-sling-4": ["front", "back"], // -1.5 % and +3.4 %.
   "aer-pro-sling": ["back"], // +11.8 %.
   "aer-city-sling-3": ["back"], // +3.5 %.
-  "aer-street-sling": ["back"], // -1.5 %.
   "aer-go-sling-2": ["back"], // +9.4 %.
   // "scaling changes are fine - this should be the standard going forward got side, back & front views" (owner, 17 Dec 2026, D424)
   "db-weigh-lighter-backpack-25l": ["front", "back"], // -2.6 % and +4.0 %: the hip belt hangs below the back's body.
@@ -719,6 +974,22 @@ export const SCALED_VIEWS: Readonly<Record<string, readonly View[]>> = {
   "db-weigh-lighter-sling-10l": ["front", "back"], // +8.2 % and -3.6 %: the straps stand above the front's body.
   // "scaling changes are fine - this should be the standard going forward got side, back & front views" (owner, 17 Dec 2026, D424)
   "dsptch-unit-shoulder-bag": ["back"], // +34.8 %: the strap stands above the back's body.
+  // "ok for all 3" (owner, 23 Dec 2026, D713)
+  "dsptch-unit-sling-bag": ["back"], // -1.1 %.
+  // "scaling changes are fine - this should be the standard going forward got side, back & front views" (owner, 17 Dec 2026, D424)
+  "goruck-gr0-x-pac-16l": ["front"], // -1.2 %.
+  // "scaling changes are fine - this should be the standard going forward got side, back & front views" (owner, 17 Dec 2026, D424)
+  "goruck-gym-bag-38l": ["front"], // +15.2 %: the handles stand above the front's body.
+  // "scaling changes are fine - this should be the standard going forward got side, back & front views" (owner, 17 Dec 2026, D424)
+  "goruck-bullet-ruck-classic-15l": ["back"], // +2.0 %.
+  "goruck-bullet-ruck-double-compartment-18l": ["back"], // +1.0 %.
+  "goruck-gr1-21l": ["back"], // +1.7 %.
+  "goruck-gr2-26l": ["back"], // +3.2 %.
+  "goruck-gr2-34l": ["back"], // +3.0 %.
+  // Approved with its listing size (owner, 24 Dec 2026).
+  "cotopaxi-allpa-42l-travel-pack": ["back"], // +2.5 % against the front, as it has no side view.
+  "cotopaxi-allpa-30l-gear-hauler-tote": ["back"], // 38.0 %: the front view has the handles up.
+  "bellroy-venture-ready-duffel-40l": ["back"], // 2.2 % against the front, as it has no side view.
 };
 
 /** A listing fit: the share of its band's scale its views are drawn at, and its ¾'s height over theirs. */
@@ -739,6 +1010,18 @@ export const LISTING_FIT: Readonly<Record<string, ListingFit>> = {
   levo36: { views: 0.914, iso: 1.08 },
   // "yes to the Unit Shoulder 92% scale" (owner, 23 Dec 2026, D692): the back and ¾ fill the 307 px pair.
   "dsptch-unit-shoulder-bag": { views: 0.92, iso: 1.63 },
+  // "ok for all 3" (owner, 23 Dec 2026, D713): the back and its lines fill the 307 px column; the ¾ keeps the mean of
+  // the front's and back's drawn heights.
+  "dsptch-unit-sling-bag": { views: 0.92, iso: 2.14 },
+  // The middle of three sizes shown (owner, 23 Dec 2026): the back and ¾ fill the 307 px pair, and the front, side and back
+  // stay larger than the Allpa 28L's.
+  "cotopaxi-allpa-35l-travel-pack": { views: 0.925, iso: 1.188 },
+  // Approved by the owner (24 Dec 2026): the largest that keeps every other bag at its size. The back and ¾ fill the
+  // 307 px pair, and the ¾ keeps the mean of the views' drawn heights.
+  "goruck-gr2-34l": { views: 0.98, iso: 1.056 },
+  // The middle of three sizes shown (owner, 24 Dec 2026): the Allpa 35L is as tall a bag, so both are drawn at one scale with
+  // their ¾ equally tall. Unscaled, the front and back are wider than the 307 px pair.
+  "cotopaxi-allpa-42l-travel-pack": { views: 0.925, iso: 1.118 },
 };
 
 /**
@@ -747,7 +1030,7 @@ export const LISTING_FIT: Readonly<Record<string, ListingFit>> = {
  */
 function checkedBox(name: View, b: BodyBox | undefined, viewBox: ViewBox): BodyBox {
   if (!b) throw new Error(`the ${name} view has no body box to compare with`);
-  const [top, bottom, measuredOn] = b;
+  const [top, bottom, measuredOn, angle] = b;
   if (measuredOn.length !== 4 || measuredOn.some((n, i) => n !== viewBox[i])) {
     throw new Error(
       `the ${name} view's body box was measured on the viewBox ${measuredOn.join(" ")}, not ${viewBox.join(" ")}: ` +
@@ -757,6 +1040,11 @@ function checkedBox(name: View, b: BodyBox | undefined, viewBox: ViewBox): BodyB
   const height = viewBox[3];
   if (!(top >= 0 && top < bottom && bottom <= height)) {
     throw new Error(`the ${name} view's body box [${top}, ${bottom}] must lie within 0-${height}, top first`);
+  }
+  if (angle !== undefined && !(Math.abs(angle) > 0 && Math.abs(angle) < 90)) {
+    throw new Error(
+      `the ${name} view's body box is at ${angle} degrees, not between -90 and 90; a level bag has no angle`,
+    );
   }
   return b;
 }
@@ -811,8 +1099,8 @@ export function bodyScale(
  * How far a view must move down, as a share of its own drawn height, for its body base to land on the side view's
  * when both stand on one line (their image bottoms): the gap below its base, (viewBox height - bottom) / height, less
  * the side view's gap divided by the view's `scale` (the side view is drawn at the shared height, this view at `scale`
- * times it). Negative when the view's base sits lower than the side view's. 0 for the side view and a view without a
- * box; throws as `bodyScale` does.
+ * times it). Negative when the view's base sits lower than the side view's. 0 for the side view, a view without a
+ * box and a tilted bag, which has no level base; throws as `bodyScale` does.
  */
 export function baseDrop(
   boxes: Partial<Record<View, BodyBox>> | undefined,
@@ -823,14 +1111,50 @@ export function baseDrop(
   reference: "side" | "front" = "side",
 ): number {
   const found = boxesFor(boxes, view, viewBox, referenceBox, reference);
-  if (!found) return 0;
+  if (!found || found.box[3] !== undefined || found.reference[3] !== undefined) return 0;
   const gap = ([, bottom, [, , , height]]: BodyBox) => (height - bottom) / height;
   return gap(found.box) - gap(found.reference) / scale;
 }
 
+/** A view's `tilt`, from its checked box and body middle; undefined for a level bag or one with no published size. */
+export function bodyTilt(
+  box: BodyBox | undefined,
+  centre: BodyCentre | null | undefined,
+  sizes: readonly ({ height: number; width: number } | null)[],
+): Tilt | undefined {
+  const measured = sizes.filter((size) => size !== null);
+  if (box?.[3] === undefined || !centre || !measured.length) return undefined;
+  const [, bottom, [, , width, height], angle] = box;
+  return {
+    angle,
+    base: bottom / height - 0.5,
+    middle: (centre[0] - width / 2) / height,
+    span: Math.max(...measured.map((size) => size.width)) / Math.min(...measured.map((size) => size.height)),
+  };
+}
+
+/**
+ * A level view's `reach`: a width line is as long as the size it states, so where the body is drawn narrower than that
+ * the line can pass the view, on a bag page by more than its row has room for (`bagLayout`). The longest published width
+ * counts, as for `bodyTilt`.
+ */
+export function lineReach(
+  drawing: Drawing,
+  centre: BodyCentre | null | undefined,
+  sizes: readonly ({ height: number; width: number } | null)[],
+): number | undefined {
+  const measured = sizes.filter((size) => size !== null);
+  if (!centre || !measured.length) return undefined;
+  const width = ((drawing.scale ?? 1) * drawing.width) / drawing.height;
+  // At least as long as any build's line, which the page draws at the first build's height.
+  const line = Math.max(...measured.map((size) => size.width)) / Math.min(...measured.map((size) => size.height));
+  const reach = width * (centre[0] / centre[1] - 0.5) + line / 2;
+  return reach > width / 2 ? reach : undefined;
+}
+
 export type DrawingSet = { front: Drawing; packed?: Drawing; open?: (Drawing & { label: string })[] } & (
   | { side: Drawing; back?: Drawing; iso?: Drawing }
-  | { side?: never; back: Drawing; iso: Drawing }
+  | { side?: never; back?: Drawing; iso: Drawing }
 );
 
 /** In percent of the drawn height: a smaller shift moves a sketch by less than half a pixel, and every page pays for it. */
@@ -851,11 +1175,13 @@ const DRAW_DIGIT_CSS = [..."abcd"]
   .flatMap((place) => Array.from({ length: 9 }, (_, i) => `.g${place}${i + 1}{--g${place}:${i + 1}}`))
   .join("");
 
+const MINUS_CSS = ".gm{--gm:-1}";
+
 const FIXED_BAG_ALIGN_CSS =
   ".dh,.dviews img[class]{--v:calc((var(--ga,0)*10 + var(--gb,0) + var(--gc,0)/10 + var(--gd,0)/100)*var(--gm,1)*1%)}" +
   ".dh{bottom:var(--v)}.dviews img[class]{translate:0 var(--v)}" +
   DRAW_DIGIT_CSS +
-  ".gm{--gm:-1}";
+  MINUS_CSS;
 
 /**
  * Fixed digit-class rules for a bag page's drawing base alignment, height-line lift and photo crops (`.ga*`/`.gb*`
@@ -864,6 +1190,30 @@ const FIXED_BAG_ALIGN_CSS =
  */
 export function bagAlignCss(): string {
   return FIXED_BAG_ALIGN_CSS;
+}
+
+/**
+ * The last rule is for a phone strip too narrow for the view. A level height line hangs in the padding before its view,
+ * but a tilted view holds its own lines, so there it rests that much nearer the strip's edge. Two views' labels can face
+ * each other, so a view has 8 px more beside it. Larger text widens the labels but not the drawings, so that room, and
+ * the room under a view, grows faster than the text.
+ */
+const TILTED_CSS =
+  ".tilted{position:relative;display:flex;align-items:flex-start;margin-bottom:.4rem}" +
+  ".tilted svg{flex:none;zoom:var(--z,1)}" +
+  ".tilt-line{position:absolute;inset:0 auto auto 0;display:flex;align-items:flex-end;pointer-events:none}" +
+  ".tilt-line>span{width:0;height:0;rotate:calc((var(--ga,0)*10 + var(--gb,0) + var(--gc,0)/10 + var(--gd,0)/100)*var(--gm,1)*1deg)}" +
+  ".tilt-line .dw{margin:0}" +
+  "@container (width < 20rem){.listing-draw .vw:has(.tilted){scroll-margin-inline-start:-1.2rem;margin-inline-end:max(0px,2.5rem - 32px)}" +
+  ".listing-draw .tilted{margin-bottom:max(.4rem,1.4rem - 16px)}}";
+
+/**
+ * The rules for a tilted bag's lines, for a sheet whose page draws one of these sets; "" for every other. Their turn is
+ * in `shiftClass`'s digits, which a bag sheet has already (`bagAlignCss`) and a listing's gets here (`digits`).
+ */
+export function tiltedCss(sets: readonly (DrawingSet | undefined)[], digits = false): string {
+  const tilted = sets.some((set) => set?.front.tilt || set?.back?.tilt);
+  return tilted ? TILTED_CSS + (digits ? DRAW_DIGIT_CSS + MINUS_CSS : "") : "";
 }
 
 /** A view's vertical base drop in percent of its drawn height, rounded to 0.01%. */

@@ -94,6 +94,8 @@ describe("links", () => {
     expect(hostOf("https://www.example.com/a")).toBe("example.com");
     expect(hostOf("https://shop.example.org")).toBe("shop.example.org");
     expect(externalHref("https://example.com/a?b=1")).toBe("https://example.com/a?b=1");
+    const version = "https://www.peakdesign.com/global/products/travel-backpack?Size=45L&Color=Coyote+X-Pac%E2%84%A2";
+    expect(externalHref(version)).toBe(version);
     for (const bad of ["http://example.com/", "javascript:alert(1)", "data:text/html,x", "/relative"]) {
       expect(() => externalHref(bad), bad).toThrow();
     }

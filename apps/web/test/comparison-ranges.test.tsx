@@ -39,6 +39,17 @@ function version(slug: string, grams: number, pounds: number, over: Partial<Publ
   };
 }
 
+it("marks a model name with a word too long for the phone table's first column", () => {
+  const names = ["Compartment Pack", "Daybreaker 2"];
+  listing(
+    names.map((name, i) => ({ ...base, slug: `bag-${i}`, name })),
+    (doc) => {
+      const long = [...doc.querySelectorAll("#table tbody .long-word")].map((el) => el.textContent);
+      expect(long).toEqual(["Compartment Pack"]);
+    },
+  );
+});
+
 it("keeps flags with the displayed endpoint, including when a metric mark belongs to a different imperial end", () => {
   const a = version("a", 800, 1.8, { gramsPerLitre: 26.7, listPrice: { amount: 250, currency: "USD" } });
   const b = version("b", 805, 1.77, { gramsPerLitre: 26.8, listPrice: { amount: 220, currency: "USD" } });
@@ -81,7 +92,7 @@ it("names Price in the comparison key when a dollar estimate differs from the on
     (doc) => {
       const check = () =>
         expect(text(doc.querySelector("#table > p.lede"))).toBe(
-          "In the Weight, g/LL/lb and Price columns, ● marks the best figure and ○ the weakest.",
+          "In the Weight, g/LL/lb and Price columns, ● marks the best figure and ○ the weakest among versions still sold.",
         );
       check();
       initListing(doc);
@@ -188,7 +199,7 @@ it("prints equal ends once, gives one dollar range across currencies and shows e
     expect(text(row?.children[5])).toBe("●$222 (best) – ○$280* converted (weakest)");
     expect(doc.querySelector('th[data-sort-key="price"]')).not.toBeNull();
     expect(text(doc.querySelector("#table > p.lede"))).toBe(
-      "In the Weight, g/LL/lb and Price columns, ● marks the best figure and ○ the weakest.",
+      "In the Weight, g/LL/lb and Price columns, ● marks the best figure and ○ the weakest among versions still sold.",
     );
     expect(text(row?.children[8])).toBe("15.5″ / 16″ unverified");
     expect(text(row?.children[9])).toBe("Clamshell / Roll top unverified");

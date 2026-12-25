@@ -7,6 +7,7 @@ import { publicCatalogueSchema } from "@cj/schema";
 import { describe, expect, it } from "vitest";
 import { parse as parseYaml } from "yaml";
 import { RepoInputError } from "../../deploy/src/repo-read.ts";
+import { PUBLIC_URL_PATTERN } from "../../schema/src/public-url.ts";
 import { byCodeUnit } from "../src/catalogue.ts";
 import type { PublicInput, Withheld } from "../src/public.ts";
 import {
@@ -456,6 +457,19 @@ it("exports a fifth packed drawing only with ownership and a matching file", () 
   );
   drawings.delete(file);
   expect(() => views(model)).toThrow(`example-pack-30l: missing packed drawing ${file}`);
+});
+
+it("stops on a missing approved back when the record has no side of its own", () => {
+  const back = "drawings/example/sketch/example-sketch-back.svg";
+  const approved = MODEL.replace("    permission: none", "    permission: own");
+  const sideless = approved.replace("view: side\n    permission: own", "view: side\n    permission: none");
+  const files = new Set([...DRAWINGS, "drawings/example/sketch/example-sketch-side.svg"]);
+  const views = (text: string) =>
+    exported(input({ drawings: files }, [text])).models[0]?.drawings.map(({ view }) => view);
+  expect(views(sideless)).toEqual(["front", "three-quarter", "back"]);
+  files.delete(back);
+  expect(() => views(sideless)).toThrow(`example-pack-30l: missing back drawing ${back}`);
+  expect(views(approved)).toEqual(["front", "three-quarter", "side"]);
 });
 
 it("publishes owned, labelled open drawings in record order", () => {
@@ -1589,6 +1603,68 @@ describe("packed figures", () => {
   });
 });
 
+describe("expands_to_l", () => {
+  const record = (litres: string, field = "expands_to_l") =>
+    withChecks(
+      `  - date: '2026-12-15'\n    source: example-campaign\n    basis: page\n    fields: [${field}]\n`,
+    ).replace("  weight_g: 812", `  expands_to_l: ${litres}\n  weight_g: 812`);
+
+  it("exports the larger size with its own source and changes no other figure", () => {
+    expect(lightOf(record("40.5"))).toEqual({
+      ...lightOf(MODEL),
+      expandsTo: {
+        litres: 40.5,
+        source: { name: "Example Maker", checked: "2026-12-15", url: "https://maker.example.com/campaign" },
+      },
+    });
+  });
+
+  it("is withheld and reported when no public check covers it", () => {
+    const withheld: Withheld[] = [];
+    const build = publicExportFrom(one(record("40", "weight_g")), (w) => withheld.push(w)).models[0]?.builds[0];
+    expect(build).not.toHaveProperty("expandsTo");
+    expect(withheld).toContainEqual({
+      file: "data/bags/x/model-0.yaml",
+      field: "variants[example-pack-30l-light].expands_to_l",
+      reason: "no-source",
+    });
+  });
+
+  it.each(["30", "29.9"])("is refused when it is not larger than volume_l (%s), checked or not", (litres) => {
+    for (const field of ["expands_to_l", "weight_g"])
+      expect(() => lightOf(record(litres, field))).toThrow(/expands_to_l must be larger than volume_l/);
+  });
+
+  it.each(["0", "-40", "'40'"])("is refused when it is not a positive number (%s)", (litres) => {
+    expect(() => lightOf(record(litres))).toThrow(/expands_to_l/);
+  });
+
+  it.each([
+    ["equal to volume_l", "  volume_l: 30\n  expands_to_l: 30\n"],
+    ["smaller than volume_l", "  volume_l: 30\n  expands_to_l: 29\n"],
+    ["without volume_l", "  expands_to_l: 40\n"],
+    ["with an empty volume_l", "  volume_l:\n  expands_to_l: 40\n"],
+    ["with a negative volume_l", "  volume_l: -1\n  expands_to_l: 40\n"],
+  ])("is refused on a comparison-only record when it is %s", (_, figures) => {
+    const text = MODEL.replace("  volume_l: 30\n  weight_g: 1500\n", `${figures}  weight_g: 1500\n`);
+    expect(text).not.toBe(MODEL);
+    expect(() => lightOf(text)).toThrow(
+      "data/bags/x/model-0.yaml: build example-pack-30l-nylon: expands_to_l must be larger than volume_l",
+    );
+  });
+
+  it("is accepted on a comparison-only record when it is larger, and changes nothing public", () => {
+    const text = MODEL.replace("  weight_g: 1500\n", "  expands_to_l: 40\n  weight_g: 1500\n");
+    expect(text).not.toBe(MODEL);
+    expect(publicExportFrom(one(text))).toEqual(publicExportFrom(one(MODEL)));
+  });
+
+  it("is refused on a listed build without volume_l", () => {
+    const text = record("40").replace("  volume_l: 30\n", "");
+    expect(() => lightOf(text)).toThrow("build example-pack-30l-light: expands_to_l must be larger than volume_l");
+  });
+});
+
 describe("publicExportFrom: which check a source comes from (round 2, I1)", () => {
   it("takes the spec source from the latest-dated check covering weight_g, not the first in the file", () => {
     const text = withChecks(
@@ -2192,10 +2268,22 @@ const approved: Record<string, { versions: string[]; comparison?: string }> = {
       "able-carry-core-sling-plus-x-pac-vx21",
     ],
   },
+  "able-carry/able-carry-daily-plus-21l": {
+    versions: [
+      "daily-plus-ballistic-1680d",
+      "daily-plus-cordura-1000d",
+      "daily-plus-recor-1000d",
+      "daily-plus-x-pac-vx21",
+      "daily-plus-x-pac-x42",
+    ],
+  },
   "able-carry/able-carry-daybreaker-2": {
     versions: ["able-carry-daybreaker-2-x-pac-vx21", "able-carry-daybreaker-2-x-pac-x42"],
   },
   "able-carry/able-carry-max-edc": { versions: ["able-carry-max-edc-ripstop-210d", "able-carry-max-edc-x-pac-vx21"] },
+  "able-carry/able-carry-thirteen-daybag-13l": {
+    versions: ["thirteen-daybag-recor-210d-ripstop", "thirteen-daybag-x-pac-vx21", "thirteen-daybag-x-pac-x42"],
+  },
   "aer/aer-city-pack-2": { versions: ["city-pack-2", "city-pack-2-ultra", "city-pack-2-x-pac"] },
   "aer/aer-city-pack-pro-2-20l": {
     versions: ["city-pack-pro-2-20l", "city-pack-pro-2-ultra-20l", "city-pack-pro-2-x-pac-20l"],
@@ -2282,6 +2370,23 @@ const approved: Record<string, { versions: string[]; comparison?: string }> = {
   "scarters/scarters-terminal-backpack-t2": { versions: ["scarters-terminal-backpack-t2-nylon"] },
   "scarters/scarters-terminal-backpack-v1": { versions: ["scarters-terminal-backpack-v1-nylon-1680d"] },
   "bellroy/carryology-essentials-sling": { versions: ["carryology-essentials-sling-baida-nylon"] },
+  "bellroy/bellroy-venture-ready-duffel-40l": { versions: ["bellroy-venture-ready-duffel-40l-baida-nylon"] },
+  "bellroy/bellroy-venture-ready-duffel-55l": { versions: ["bellroy-venture-ready-duffel-55l-baida-nylon"] },
+  "cotopaxi/cotopaxi-allpa-28l-travel-pack": {
+    versions: ["allpa-28l-travel-pack-840d", "allpa-28l-travel-pack-del-dia"],
+  },
+  "cotopaxi/cotopaxi-allpa-35l-travel-pack": {
+    versions: ["allpa-35l-travel-pack-840d", "allpa-35l-travel-pack-del-dia"],
+  },
+  "cotopaxi/cotopaxi-allpa-42l-travel-pack": {
+    versions: ["allpa-42l-travel-pack-840d"],
+  },
+  "cotopaxi/cotopaxi-allpa-30l-gear-hauler-tote": {
+    versions: ["allpa-30l-gear-hauler-tote-840d", "allpa-30l-gear-hauler-tote-del-dia"],
+  },
+  "cotopaxi/cotopaxi-allpa-60l-gear-hauler-tote": {
+    versions: ["allpa-60l-gear-hauler-tote-840d", "allpa-60l-gear-hauler-tote-del-dia"],
+  },
   "ctactical/ctactical-ct15-lite": {
     versions: [
       "ct15-lite-cordura-nylon-1000d",
@@ -2330,6 +2435,7 @@ const approved: Record<string, { versions: string[]; comparison?: string }> = {
     comparison: "hugger-backpack-30l-oatmilk",
   },
   "db-journey/db-weigh-lighter-sling-10l": { versions: ["weigh-lighter-sling-10l-graflyte"] },
+  "db-journey/db-weigh-lighter-split-duffel-70l": { versions: ["weigh-lighter-split-duffel-70l-graflyte"] },
   "dsptch/dsptch-daypack": { versions: ["dsptch-daypack-x-pac-x10", "dsptch-daypack-x-pac-x50-tactical"] },
   "dsptch/dsptch-unit-shoulder-bag": {
     versions: [
@@ -2340,8 +2446,17 @@ const approved: Record<string, { versions: string[]; comparison?: string }> = {
       "dsptch-unit-shoulder-bag-x50",
     ],
   },
+  "dsptch/dsptch-unit-sling-bag": {
+    versions: [
+      "dsptch-unit-sling-bag-cordura-500d",
+      "dsptch-unit-sling-bag-epx200",
+      "dsptch-unit-sling-bag-epx400",
+      "dsptch-unit-sling-bag-ultra",
+      "dsptch-unit-sling-bag-x50",
+    ],
+  },
   "evergoods/evergoods-civic-access-pouch-0-5l": {
-    versions: ["civic-access-pouch-0-5l", "civic-access-pouch-0-5l-waxed-canvas"],
+    versions: ["civic-access-pouch-0-5l", "civic-access-pouch-0-5l-waxed-canvas", "civic-access-pouch-0-5l-x-pac"],
   },
   "evergoods/evergoods-civic-access-pouch-1l": {
     versions: ["civic-access-pouch-1l", "civic-access-pouch-1l-waxed-canvas", "civic-access-pouch-1l-x-pac"],
@@ -2390,6 +2505,40 @@ const approved: Record<string, { versions: string[]; comparison?: string }> = {
   "fyro/fyro-levo-36l": { versions: ["fyro-levo-36l-carbonlite-330d-kodra"] },
   "fyro/fyro-citta-sling-1l": { versions: ["fyro-citta-sling-1l-carbonlite-330d"] },
   "fyro/fyro-citta-sling-3l": { versions: ["fyro-citta-sling-3l-carbonlite-330d"] },
+  "goruck/goruck-bullet-ruck-classic-15l": { versions: ["bullet-ruck-classic-15l", "bullet-ruck-x-pac-15l"] },
+  "goruck/goruck-bullet-ruck-double-compartment-18l": {
+    versions: ["bullet-ruck-double-compartment-18l", "bullet-ruck-double-compartment-18l-waxed-canvas"],
+  },
+  "goruck/goruck-bullet-ruck-laptop-16l": {
+    versions: ["bullet-ruck-laptop-16l", "bullet-ruck-laptop-16l-ripstop-robic"],
+  },
+  "goruck/goruck-gr0-x-pac-16l": { versions: ["gr0-x-pac-16l"] },
+  "goruck/goruck-gr1-21l": { versions: ["gr1-21l"] },
+  "goruck/goruck-gr1-26l": { versions: ["gr1-26l"] },
+  "goruck/goruck-gr2-26l": { versions: ["gr2-26l", "gr2-26l-waxed-canvas"] },
+  "goruck/goruck-gr2-34l": { versions: ["gr2-34l", "gr2-34l-waxed-canvas"] },
+  "goruck/goruck-gr2-40l": { versions: ["gr2-40l"] },
+  "goruck/goruck-gym-bag-38l": { versions: ["gym-bag-38l"] },
+  "peak-design/peak-design-city-backpack-15l": { versions: ["city-backpack-15l-mono-shell-660d"] },
+  "peak-design/peak-design-city-backpack-22l": { versions: ["city-backpack-22l-mono-shell-660d"] },
+  "peak-design/peak-design-travel-backpack-2-in-1-40l": { versions: ["travel-backpack-2-in-1-40l-versa-shell-330d"] },
+  "peak-design/peak-design-travel-backpack-20l": { versions: ["travel-backpack-20l-versa-shell-330d"] },
+  "peak-design/peak-design-travel-backpack-30l": {
+    versions: ["travel-backpack-30l-versa-shell-400d", "travel-backpack-30l-x-pac-vx21"],
+  },
+  "peak-design/peak-design-travel-backpack-45l": {
+    versions: ["travel-backpack-45l-versa-shell-400d", "travel-backpack-45l-x-pac-vx21"],
+  },
+  "peak-design/peak-design-travel-duffel-35l": {
+    versions: ["travel-duffel-35l-versa-shell-600d", "travel-duffel-35l-x-pac-vx21"],
+  },
+  "peak-design/peak-design-travel-duffel-50l": {
+    versions: ["travel-duffel-50l-versa-shell-600d", "travel-duffel-50l-x-pac-vx21"],
+  },
+  "peak-design/peak-design-travel-duffel-65l": { versions: ["travel-duffel-65l-versa-shell-600d"] },
+  "peak-design/peak-design-travel-duffel-80l": { versions: ["travel-duffel-80l-versa-shell-600d"] },
+  "peak-design/peak-design-travel-duffelpack-65l": { versions: ["travel-duffelpack-65l-versa-shell-600d"] },
+  "peak-design/peak-design-travel-weekender-25l": { versions: ["travel-weekender-25l-versa-shell-330d"] },
   "pioneer-carry/pioneer-carry-panda-pack": { versions: ["pioneer-carry-panda-pack-mandarin-840"] },
   "boundary-supply/boundary-supply-errant-pro-x-pac-30l": {
     versions: ["boundary-supply-errant-pro-x-pac-30l-x-pac-vx07-ripstop"],
@@ -2597,6 +2746,21 @@ describe("every published URL follows the public URL rule (35 r9, P1)", () => {
     expect(errorOf(() => publicExportFrom(input({ brands })))).toBe(
       `data/brands.yaml: (a key of 13 characters).site: ${DROP}`,
     );
+  });
+
+  it("exports a product page that names its size and colour byte for byte, and stops on the size alone", () => {
+    const at = (url: string) =>
+      publicExportFrom(
+        input({}, [
+          MODEL.replace("    url: https://maker.example/products/pack-30l-light\n", `    url: ${url}\n`),
+          SECOND,
+        ]),
+      );
+    const size = "https://www.peakdesign.com/global/products/travel-backpack?Size=45L";
+    const both = `${size}&Color=Coyote+X-Pac%E2%84%A2`;
+    const builds = at(both).models.flatMap((model) => model.builds);
+    expect(builds.find((build) => build.slug === "example-pack-30l-light")?.productUrl).toBe(both);
+    expect(errorOf(() => at(size))).toBe(`data/bags/x/model-0.yaml: build example-pack-30l-light: link.url: ${DROP}`);
   });
 
   it("stops the export on a Shopify visitor-preview host, whose name holds the preview token (35 r15, P1)", () => {
@@ -3088,6 +3252,12 @@ describe("publicExportFrom: an archived copy of a source (F-8)", () => {
     expect(fileRule.test(`${COPY}#reviews`)).toBe(true);
     expect(fileRule.test(`${COPY}#a b`)).toBe(false);
     expect(new RegExp(outputRule).test(`${COPY}#reviews`)).toBe(false);
+  });
+
+  it("keeps the JSON schema's photo address to the public URL rule", () => {
+    const file = new URL("../../../schema/carry-journal.schema.json", import.meta.url);
+    const json = JSON.parse(readFileSync(file, "utf8")) as { $defs: { photoUrl: { pattern: string } } };
+    expect(json.$defs.photoUrl.pattern).toBe(PUBLIC_URL_PATTERN.source);
   });
 
   it("stops the export on a copy whose page has a dot segment, even when the source's own address has it too", () => {

@@ -82,9 +82,9 @@ export function applyUnits(doc: Document, choice: UnitsChoice): void {
 }
 
 /**
- * Says a card's chosen version in its status line under the build switch, when the switch changes the weight and list
- * price around it: "<version> weighs <weight>. List price <price>." (with " unverified" when `.unv` sits beside a
- * figure, and the price sentence omitted when none is available), in the units shown.
+ * Says a card's chosen version in its status line under the build switch, when the switch changes the weight, label and
+ * list price around it: "<version> weighs <weight>. <label>. List price <price>." (with " unverified" when `.unv` sits
+ * beside a figure, and the label or price sentence omitted when there is none), in the units shown.
  */
 export function sayBuild(input: HTMLInputElement): void {
   const card = input.closest(".card");
@@ -97,8 +97,15 @@ export function sayBuild(input: HTMLInputElement): void {
   };
   const name = input.closest("label")?.textContent?.trim() ?? "";
   const weight = fig(`.bp[data-bp="${input.value}"] [data-g]`);
+  // A version's label, when it has one, comes before its price.
+  const first = card.querySelector(`.buy[data-bp="${input.value}"] > span:first-child`);
+  const label = first?.querySelector(".price") ? "" : first?.textContent;
   const price = fig(`.buy[data-bp="${input.value}"] .price`);
-  status.textContent = [name && (weight ? `${name} weighs ${weight}.` : `${name}.`), price && `List price ${price}.`]
+  status.textContent = [
+    name && (weight ? `${name} weighs ${weight}.` : `${name}.`),
+    label && `${label}.`,
+    price && `List price ${price}.`,
+  ]
     .filter(Boolean)
     .join(" ");
 }
@@ -401,7 +408,10 @@ function keepPlace(doc: Document, view: Window): void {
       const above = [...doc.querySelectorAll("main > section[id], #packs .card:not([hidden])")]
         .map((found) => [found, found.getBoundingClientRect().top] as const)
         .filter(([, top]) => top <= view.innerHeight / 2);
-      if (above.every(([found]) => !found.matches(".card") || drawn.has(found))) {
+      // A return to a filtered numbered list restores this place once all its cards are in (`pending`), so none need be
+      // drawn here. WebKit leaves out cards that a fast scroll passes.
+      const filtered = doc.querySelector("[data-later]") && view.location.search;
+      if (filtered || above.every(([found]) => !found.matches(".card") || drawn.has(found))) {
         const last = above.at(-1);
         if (last) [el, elTop] = last;
       }

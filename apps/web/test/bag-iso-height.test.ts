@@ -45,3 +45,8 @@ it("lets a two-row bag's ¾ shrink whole when its row is short", () => {
   const img = isoImage("draw", { width: 120, height: 100 });
   expect(getComputedStyle(img).height).toBe("auto");
 });
+
+it("keeps a back without a ¾ beside it at its intended height, to scale with the front", () => {
+  document.body.innerHTML = `<div class="spec-sheet"><figure class="draw"><div class="dviews v-bi"><div class="vw"><div class="im"><a><img width="97" height="160" alt=""></a></div></div></div></figure></div>`;
+  expect(getComputedStyle(document.querySelector("img") as HTMLImageElement).height).not.toBe("auto");
+});

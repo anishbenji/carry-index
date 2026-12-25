@@ -188,7 +188,8 @@ tbody tr[hidden] {
   }
   .fab-card {
     border: 1px solid #2c3542;
-    padding: 1.25rem 1.375rem 1.375rem;
+    /* The sides do not grow with the text, so at 200% "Ultradyne" still fits a 320 px screen. */
+    padding: 1.25rem min(1.375rem, 22px, 6vw) 1.375rem;
     background: #171c24;
   }
   .fab-card h3 {
@@ -734,6 +735,10 @@ main > section {
     }
     .table-scroll .sticky {
       width: 6.4rem;
+    }
+    /* The column holds a word of ten letters whole; a longer one is set smaller to fit. */
+    .sticky .long-word {
+      font-size: 0.85em;
     }
     /* A figure's note goes in plain letters: spaced capitals are wider than the column. */
     .table-scroll .cv,

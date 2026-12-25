@@ -1,0 +1,241 @@
+model:
+  id: goruck-bullet-ruck-classic-15l
+  brand: goruck
+  label: Bullet Ruck Classic 15L
+  family: Bullet Ruck
+  category: backpack
+  sub_styles: [daypack]
+  carry_modes: [backpack_straps, hand]
+  use: [edc, outdoor]
+  build_class: structured
+  drawings:
+  - file: drawings/goruck-bullet-ruck-classic-15l/sketch/goruck-bullet-ruck-classic-15l-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/goruck-bullet-ruck-classic-15l/sketch/goruck-bullet-ruck-classic-15l-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/goruck-bullet-ruck-classic-15l/sketch/goruck-bullet-ruck-classic-15l-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/goruck-bullet-ruck-classic-15l/sketch/goruck-bullet-ruck-classic-15l-sketch-side.svg
+    kind: drawing
+    view: side
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/goruck-bullet-ruck-classic-15l/sketch/goruck-bullet-ruck-classic-15l-sketch-open.svg
+    kind: drawing
+    view: open
+    label: Main compartment
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews: []
+  pitch:
+    text: A narrow daypack for carrying a jacket and snacks on the trail.
+    basis: ours
+    decided: '2026-12-23'
+    source: goruck-bullet-ruck-classic
+variants:
+- id: bullet-ruck-classic-15l
+  name: Bullet Ruck™ - Classic
+  short_name: CORDURA
+  page: goruck-bullet-ruck-classic
+  link:
+    url: https://www.goruck.com/products/bullet-ruck-classic
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell: [cordura-500d-nylon]
+    shell_as_written: '500D CORDURA with 210D back panel and straps'
+  volume_l: 15
+  weight_g: 735
+  dims_cm:
+    h: 47
+    w: 27.3
+    d: 14
+  as_written:
+    weight: 'Weight: 1.62 lbs'
+    dims: 'Dimensions: 10.75"W x 18.5"H x 5.5"D'
+    volume: 'The 15L Bullet is a grab-and-go daypack.'
+  opening: Opens flat
+  price:
+    amount: 160
+    currency: USD
+    seller: goruck
+  colourways:
+  - name: Frogskin Camo
+  - name: American Tiger Stripe
+  - name: Black Multicam
+  - name: Java
+  - name: Baton Rouge
+  warranty: Scars Lifetime Guarantee
+  made_in: Vietnam
+  units:
+    weight:
+      metric:
+        g: 735
+        from: converted
+      imperial:
+        lb: 1.62
+        from: maker
+    dims:
+      metric:
+        cm: [47, 27.3, 14]
+        from: converted
+      imperial:
+        in: [18.5, 10.75, 5.5]
+        from: maker
+  checks:
+  - date: '2026-12-22'
+    source: goruck-bullet-ruck-classic
+    basis: page
+    method: Maker product page, US store; regular price
+    fields: [name, volume_l, weight_g, dims_cm, fabric.shell, opening, price, colourways, warranty, made_in]
+  card:
+    opens:
+      value: clamshell_flat
+      words: 'Opens flat'
+      basis: page
+      source: goruck-bullet-ruck-classic
+      read: '2026-12-22'
+      quote: 'Opens flat so it''s easy to pack and organize'
+    laptop_access: null
+    laptop_fits: null
+    zips:
+    - words: 'YKK zips'
+      basis: page
+      source: goruck-bullet-ruck-classic
+      read: '2026-12-22'
+      quote: 'YKK zippers with silent, glove-friendly 550 cord zipper pulls'
+    max_load: null
+    hip_belt:
+      value: none
+      basis: ours
+      decided: '2026-12-22'
+      looked_at:
+        - goruck-bullet-ruck-classic
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets:
+      value:
+        count: 0
+        kind: none
+      basis: ours
+      decided: '2026-12-22'
+      looked_at:
+        - goruck-bullet-ruck-classic
+    hidden_pocket: null
+    luggage_pass_through: null
+- id: bullet-ruck-x-pac-15l
+  name: Bullet Ruck™ - X-Pac
+  short_name: X-Pac
+  page: goruck-bullet-ruck-x-pac
+  link:
+    url: https://www.goruck.com/products/bullet-ruck-x-pac
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell: [x-pac-x33]
+    shell_as_written: 'Multicam: X-PAC X33'
+    lining: '400D pack cloth'
+  volume_l: 15
+  weight_g: 590
+  dims_cm:
+    h: 47
+    w: 27.3
+    d: 14
+  as_written:
+    weight: 'Weight: 1.3 lbs'
+    dims: 'Dimensions: 10.75"W x 18.5"H x 5.5"D'
+    volume: 'The 15L Bullet is a grab-and-go daypack.'
+  opening: Opens flat
+  price:
+    amount: 195
+    currency: USD
+    seller: goruck
+  colourways:
+  - name: Multicam
+  warranty: Scars Lifetime Guarantee
+  made_in: Vietnam
+  units:
+    weight:
+      metric:
+        g: 590
+        from: converted
+      imperial:
+        lb: 1.3
+        from: maker
+    dims:
+      metric:
+        cm: [47, 27.3, 14]
+        from: converted
+      imperial:
+        in: [18.5, 10.75, 5.5]
+        from: maker
+  checks:
+  - date: '2026-12-22'
+    source: goruck-bullet-ruck-x-pac
+    basis: page
+    method: Maker product page, US store; regular price
+    fields: [name, volume_l, weight_g, dims_cm, fabric.shell, fabric.lining, opening, price, colourways, warranty, made_in]
+    note: 'The weight is the product page figure, printed once for VX21 and X33 together. It is not a measurement of X33. Multicam, the colour on sale, is X33.'
+  card:
+    opens:
+      value: clamshell_flat
+      words: 'Opens flat'
+      basis: page
+      source: goruck-bullet-ruck-x-pac
+      read: '2026-12-22'
+      quote: 'Opens flat, making it easier to pack and organize'
+    laptop_access:
+      value: inside_main
+      basis: page
+      source: goruck-bullet-ruck-x-pac
+      read: '2026-12-22'
+      quote: 'a sleeve against the back for documents or a laptop'
+    laptop_fits: null
+    zips:
+    - words: 'YKK AquaGuard zips'
+      basis: page
+      source: goruck-bullet-ruck-x-pac
+      read: '2026-12-22'
+      quote: 'YKK AquaGuard zippers'
+    max_load: null
+    hip_belt:
+      value: none
+      basis: ours
+      decided: '2026-12-22'
+      looked_at:
+        - goruck-bullet-ruck-x-pac
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets:
+      value:
+        count: 0
+        kind: none
+      basis: ours
+      decided: '2026-12-22'
+      looked_at:
+        - goruck-bullet-ruck-x-pac
+    hidden_pocket: null
+    luggage_pass_through: null
+features:
+- id: goruck-bullet-ruck-classic-15l-feature
+  text: The main compartment opens flat so you can see right to the bottom.
+  scope: design
+  status: approved
+  sources: [goruck-bullet-ruck-classic, goruck-bullet-ruck-x-pac]
+  applies_to: [bullet-ruck-classic-15l, bullet-ruck-x-pac-15l]
+claims: []

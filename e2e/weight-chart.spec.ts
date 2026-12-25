@@ -1,6 +1,8 @@
 import { expect, test } from "@playwright/test";
+import { makerId } from "../apps/web/src/scripts/listing-rules.ts";
 import type { GuideUnit } from "../apps/web/test/density-guides.ts";
 import { guidesFor } from "../apps/web/test/density-guides.ts";
+import { FABRIC_PAGES } from "../packages/deploy/src/fabric-pages.ts";
 import { exportedListing, exportedModels } from "./drawing-catalogue.ts";
 import { gotoReady, listCount, watch } from "./ready.ts";
 
@@ -30,7 +32,6 @@ for (const [path, width] of LISTS.flatMap((path) => [320, 390, 1280].map((width)
     const total = await listCount(request, path);
     await expect(pick.locator("option")).toHaveCount(total + 1);
     await pick.focus();
-    await pick.press("Home");
     for (let n = 1; n <= total; n++) {
       await pick.press("ArrowDown");
       const option = pick.locator("option").nth(n);
@@ -41,7 +42,8 @@ for (const [path, width] of LISTS.flatMap((path) => [320, 390, 1280].map((width)
       const builds = (await output.textContent())?.split(" · ").pop()?.split(" / ") ?? [];
       expect(new Set(builds).size).toBe(builds.length);
     }
-    await pick.press("Home");
+    // No Home key in this test: on a Mac it scrolls the page, which can still be moving at the first tap.
+    await pick.selectOption("-1");
     for (let i = 0; i < total; i++) {
       const mark = page.locator(`#vplot [data-point="${i}"] .build-dot`).last();
       await mark.evaluate((e) => e.scrollIntoView({ block: "center" }));
@@ -62,22 +64,23 @@ for (const [path, width] of LISTS.flatMap((path) => [320, 390, 1280].map((width)
 test("the chart retries its module and data, follows the list and keeps the selection across units", async ({
   page,
 }) => {
-  let scripts = 0,
-    data = 0;
+  let scripts = 0;
+  const data: string[] = [];
   // The live deploy check refuses any query string but a drawing's own version, so a retry must not add one.
   const queries: string[] = [];
   await page.route("**/assets/weight-chart-*", (route) => {
     const url = new URL(route.request().url());
     if (url.search) queries.push(url.search);
     const script = url.pathname.endsWith(".js");
-    return (script ? ++scripts : ++data) === 1 ? route.abort() : route.continue();
+    return (script ? ++scripts : data.push(url.pathname)) === 1 ? route.abort() : route.continue();
   });
   await gotoReady(page, "/backpacks?volume=20-24");
-  expect([scripts, data]).toEqual([0, 0]);
+  expect([scripts, data]).toEqual([0, []]);
   const frame = page.locator("#vplot");
+  const own = await frame.getAttribute("data-json");
   await frame.scrollIntoViewIfNeeded();
   await expect(frame.locator("[data-dim]").first()).toBeAttached();
-  expect([scripts, data]).toEqual([2, 2]);
+  expect([scripts, data]).toEqual([2, [own, own]]);
   expect(queries).toEqual([]);
   const select = frame.locator("select");
   await select.selectOption({ index: 1 });
@@ -89,6 +92,49 @@ test("the chart retries its module and data, follows the list and keeps the sele
   await expect(frame.locator("[data-dim]")).toHaveCount(0);
   await expect(page).not.toHaveURL(/volume=/);
 });
+
+// The size check holds each page's own file to its limit (ADR-0017), so a page may load no other, and none early.
+for (const path of ["/backpacks", "/slings", ...FABRIC_PAGES.map(({ id }) => `/backpacks/${id}`)])
+  test(`the chart on ${path} loads its own data file and no other, only as it comes near`, { tag: "@once" }, async ({
+    page,
+  }) => {
+    const loaded: string[] = [];
+    page.on("request", (request) => {
+      const { pathname } = new URL(request.url());
+      // A list's later cards and its airline summary and rules are not the chart's.
+      if (pathname.endsWith(".json") && !/\/(?:later-(?:index|data)|summary|rules)-/.test(pathname))
+        loaded.push(pathname);
+    });
+    await gotoReady(page, path);
+    await page.waitForLoadState("networkidle");
+    const frame = page.locator("#vplot");
+    // The chart loads within 500 px of the screen, so the wait above says something only while it is further away.
+    expect(await frame.evaluate((el) => el.getBoundingClientRect().top - innerHeight)).toBeGreaterThan(500);
+    expect(loaded).toEqual([]);
+
+    const own = await frame.getAttribute("data-json");
+    const svg = frame.locator("svg.chart");
+    await frame.scrollIntoViewIfNeeded();
+    await expect(svg).toHaveAttribute("aria-busy", "false");
+    expect(loaded).toEqual([own]);
+
+    await page.locator('[data-units-set="imperial"]').click();
+    const theme = page.locator("[data-theme-cycle]");
+    await theme.click();
+    await theme.click();
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+    await frame.locator("select").selectOption({ index: 1 });
+    await expect(frame.locator("output")).toContainText("lb");
+    await frame.getByRole("button", { name: "Zoom in" }).click();
+    await page.locator("[data-facets-open]").click();
+    await page.locator("[data-volume]").first().click();
+    await expect(page).toHaveURL(/volume=/);
+    await frame.scrollIntoViewIfNeeded();
+    await expect(frame.getByRole("button", { name: "Clear filters" })).toBeVisible();
+    await expect(svg).toHaveAttribute("aria-busy", "false");
+    await page.waitForLoadState("networkidle");
+    expect(loaded).toEqual([own]);
+  });
 
 test("the slings chart names the Type it follows, and Clear filters resets the list", async ({ page, request }) => {
   const total = await listCount(request, "/slings");
@@ -181,7 +227,9 @@ for (const [path, width] of LISTS.flatMap((path) => [390, 1280].map((width) => [
       await expect(svg.locator("[data-point]")).toHaveCount(total);
       if (path === "/backpacks")
         // Counts the bags without a name, so a new bag that has one changes nothing here. Picking or tapping one shows it.
-        await expect(svg.locator("[data-point]:not(:has(text))")).toHaveCount(width === 390 ? 18 : 2);
+        await expect(svg.locator("[data-point]:not(:has(text))")).toHaveCount(
+          width === 390 ? { "g/L": 46, "L/lb": 44 }[unit] : 12,
+        );
       else {
         const unnamed = await svg
           .locator("[data-point]:not(:has(text))")
@@ -192,10 +240,17 @@ for (const [path, width] of LISTS.flatMap((path) => [390, 1280].map((width) => [
                 ?.textContent?.trim(),
             ),
           );
-        // The owner accepted these four without a name on a phone. Picking or tapping one still shows it.
+        // The owner accepted these five without a name on a phone, the NIID NEO N1L in D713. Picking or tapping one still
+        // shows it.
         expect(unnamed.sort()).toEqual(
           path === "/slings" && width === 390
-            ? ["ALPAKA Flight Sling Pro (2.5L)", "ALPAKA Momentum Sling", "Aer Day Sling 4", "Bellroy Essentials Sling"]
+            ? [
+                "ALPAKA Flight Sling Pro (2.5L)",
+                "ALPAKA Momentum Sling",
+                "Aer Day Sling 4",
+                "Bellroy Essentials Sling",
+                "NIID NEO N1L",
+              ]
             : [],
         );
       }
@@ -230,6 +285,69 @@ for (const path of ["/backpacks", "/slings"])
     expect(bags).toBeGreaterThan(0);
     expect(wrong).toEqual([]);
   });
+
+/** A maker whose backpacks are all in one fabric other than nylon, so its filter leaves one colour in the chart's key and
+ *  hides nylon, the first. */
+function oneFabricMaker(): string {
+  const fabrics = new Map<string, Set<string>>();
+  for (const { brand, category, builds } of exportedModels()) {
+    if (category !== "backpack") continue;
+    const seen = fabrics.get(brand) ?? new Set();
+    for (const b of builds) for (const fabric of [b.fabric, ...(b.alsoFabrics ?? [])]) seen.add(fabric);
+    fabrics.set(brand, seen);
+  }
+  const [maker] = [...fabrics].find(([, seen]) => seen.size === 1 && !seen.has("nylon")) ?? [];
+  if (!maker) throw new Error("no maker's backpacks are all in one fabric other than nylon");
+  return makerId(maker);
+}
+
+test("a filter that hides fabric colours moves nothing below the chart's key", { tag: "@once" }, async ({ page }) => {
+  const plot = page.locator("#vplot");
+  const colours = plot.locator("small span:visible");
+  const lines = () =>
+    colours.evaluateAll((spans) => new Set(spans.map((span) => span.getBoundingClientRect().top)).size);
+  const left = () => colours.first().evaluate((span) => span.getBoundingClientRect().left);
+  /** The height under the drawing on a small phone, held sideways, then upright with larger text and with its own. */
+  const depths = async () => {
+    const found: number[] = [];
+    for (const [width, height, text] of [
+      [568, 320, "100%"],
+      [320, 568, "150%"],
+      [320, 568, "100%"],
+    ] as const) {
+      await page.setViewportSize({ width, height });
+      await page.evaluate((size) => {
+        document.documentElement.style.fontSize = size;
+      }, text);
+      found.push(
+        await plot.evaluate(
+          (el) =>
+            el.getBoundingClientRect().bottom - (el.querySelector(".chart-wrap")?.getBoundingClientRect().bottom ?? 0),
+        ),
+      );
+    }
+    return found;
+  };
+  await gotoReady(page, "/backpacks#map");
+  await plot.scrollIntoViewIfNeeded();
+  await plot.locator("[data-point]").first().waitFor();
+  const before = await depths();
+  const all = await colours.allTextContents();
+  const start = await left();
+  expect(await lines(), "the key wraps before the filter").toBeGreaterThan(1);
+
+  await gotoReady(page, `/backpacks?maker=${oneFabricMaker()}#map`);
+  await plot.scrollIntoViewIfNeeded();
+  await plot.locator("[data-dim]").first().waitFor();
+  await expect(colours).toHaveCount(1);
+  await expect(colours).not.toHaveText(all[0] ?? "");
+  expect(await depths()).toEqual(before);
+  expect(await left()).toBe(start);
+
+  await plot.getByRole("button", { name: "Clear filters" }).click();
+  await expect(colours).toHaveText(all);
+  expect(await depths()).toEqual(before);
+});
 
 test("on a list of one fabric the chart names each version it gives a weight for", async ({ page }) => {
   const model = exportedListing().find((m) => new Set(m.builds.map((b) => b.weightGrams)).size > 1);
@@ -284,7 +402,7 @@ for (const path of LISTS) {
     await page.setViewportSize({ width: 720, height: 1050 });
     const overflow = await page.locator("#vplot svg.chart").evaluate((svg) => {
       const r = svg.getBoundingClientRect();
-      const bottom = svg.parentElement?.nextElementSibling?.getBoundingClientRect().top ?? 0;
+      const bottom = svg.closest(".chart-wrap")?.nextElementSibling?.getBoundingClientRect().top ?? 0;
       return [...svg.querySelectorAll("text,.build-dot,.range-bar")].filter((e) => {
         const b = e.getBoundingClientRect();
         return b.left < r.left || b.right > r.right || b.top < r.top || b.bottom > Math.min(bottom, r.bottom) + 1;
@@ -304,6 +422,7 @@ for (const [path, width] of LISTS.flatMap((path) => [320, 390, 430, 600].map((wi
       if (unit === "L/lb") await page.locator('[data-units-set="imperial"]').click();
       await expect(svg.locator("text").filter({ hasText: unit })).toHaveCount(rates.length);
       await expect(svg.locator(".ray")).toHaveCount(rates.length);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
       const collisions = await svg.evaluate((root, unit) => {
         const labels = [...root.querySelectorAll("text")].filter((t) => t.textContent?.includes(unit));
         const paths = [...root.querySelectorAll<SVGPathElement>(".ray")];
@@ -311,12 +430,18 @@ for (const [path, width] of LISTS.flatMap((path) => [320, 390, 430, 600].map((wi
           const { x, y, width, height } = label.getBBox();
           return paths.flatMap((path, j) => {
             if (i === j) return [];
-            const start = path.getPointAtLength(0),
-              end = path.getPointAtLength(path.getTotalLength());
-            const at = (px: number) => start.y + ((end.y - start.y) * (px - start.x)) / (end.x - start.x);
-            return x < end.x && at(x) > y && at(Math.min(x + width, end.x)) < y + height
-              ? [`${label.textContent} crossed by ${labels[j]?.textContent}`]
-              : [];
+            return (path.getAttribute("d") ?? "")
+              .split(" M")
+              .map((part) => part.replace(/^M/, ""))
+              .flatMap((part) => {
+                const [x1, y1, x2, y2] = part.split(/[ L]/).map(Number);
+                if (x1 === undefined || y1 === undefined || x2 === undefined || y2 === undefined)
+                  throw Error("missing guide");
+                const at = (px: number) => y1 + ((y2 - y1) * (px - x1)) / (x2 - x1);
+                return x < x2 && x + width > x1 && at(Math.max(x, x1)) > y && at(Math.min(x + width, x2)) < y + height
+                  ? [`${label.textContent} crossed by ${labels[j]?.textContent}`]
+                  : [];
+              });
           });
         });
       }, unit);
@@ -337,9 +462,9 @@ test("filtered phone names stay inside the drawing with a wider fallback font", 
     el.style.letterSpacing = "1px";
   });
   await page.locator('[data-units-set="imperial"]').click();
-  await expect(svg.locator("text").filter({ hasText: "L/lb" })).toHaveCount(12);
+  await expect(svg.locator("text").filter({ hasText: "L/lb" })).toHaveCount(guides("/backpacks", "L/lb").length);
   await page.locator('[data-units-set="metric"]').click();
-  await expect(svg.locator("text").filter({ hasText: "g/L" })).toHaveCount(12);
+  await expect(svg.locator("text").filter({ hasText: "g/L" })).toHaveCount(guides("/backpacks", "g/L").length);
   const outside = await svg.evaluate((el) => {
     const plot = el.querySelector<SVGRectElement>("clipPath rect")?.getBBox();
     if (!plot) throw Error("missing plot");
@@ -351,4 +476,20 @@ test("filtered phone names stay inside the drawing with a wider fallback font", 
       .map((t) => t.textContent);
   });
   expect(outside).toEqual([]);
+});
+
+test("the fabric key wraps with doubled text on phones", async ({ page }) => {
+  await gotoReady(page, "/backpacks#map");
+  await page.locator("#vplot [data-point]").first().waitFor();
+  await page.evaluate(() => {
+    document.documentElement.style.fontSize = "200%";
+  });
+  for (const width of [320, 390, 410, 430]) {
+    await page.setViewportSize({ width, height: 844 });
+    const keys = page.locator("#vplot small span:visible");
+    const edges = await keys.evaluateAll((items) => items.map((el) => el.getBoundingClientRect().right));
+    expect(edges.length).toBeGreaterThan(1);
+    expect(Math.max(...edges)).toBeLessThanOrEqual(width);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+  }
 });

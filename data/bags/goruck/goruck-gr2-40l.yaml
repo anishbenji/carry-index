@@ -1,0 +1,156 @@
+model:
+  id: goruck-gr2-40l
+  brand: goruck
+  label: GR2 40L
+  family: GR2
+  category: backpack
+  sub_styles: [travel-pack]
+  carry_modes: [backpack_straps, hand]
+  use: [travel]
+  build_class: structured
+  drawings:
+  - file: drawings/goruck-gr2-40l/sketch/goruck-gr2-40l-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/goruck-gr2-40l/sketch/goruck-gr2-40l-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/goruck-gr2-40l/sketch/goruck-gr2-40l-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/goruck-gr2-40l/sketch/goruck-gr2-40l-sketch-side.svg
+    kind: drawing
+    view: side
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/goruck-gr2-40l/sketch/goruck-gr2-40l-sketch-open.svg
+    kind: drawing
+    view: open
+    label: Main compartment
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/goruck-gr2-40l/sketch/goruck-gr2-40l-sketch-open-2.svg
+    kind: drawing
+    view: open
+    label: Outer compartment
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews: []
+  pitch:
+    text: A backpack for travelling without a suitcase, with a separate laptop compartment against your back.
+    basis: ours
+    decided: '2026-12-23'
+    source: goruck-gr2
+variants:
+- id: gr2-40l
+  name: GR2®
+  page: goruck-gr2
+  link:
+    url: https://www.goruck.com/products/gr2
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell: [cordura-1000d-nylon]
+    shell_as_written: '1000D CORDURA; back panel 1000D CORDURA'
+  volume_l: 40
+  weight_g: 2041
+  dims_cm:
+    h: 55.9
+    w: 31.8
+    d: 22.9
+  as_written:
+    weight: 'Weight: 26L 3.9 lbs / 34L 4.1 lbs / 40L 4.5 lbs'
+    dims: '40L 12.5"W x 22"H x 9"D'
+    volume: 'Capacity: 26L, 34L, or 40L'
+  opening: Opens flat
+  price:
+    amount: 545
+    currency: USD
+    seller: goruck
+  colourways:
+  - name: Black
+  warranty: Scars Lifetime Guarantee
+  made_in: USA
+  units:
+    weight:
+      metric:
+        g: 2041
+        from: converted
+      imperial:
+        lb: 4.5
+        from: maker
+    dims:
+      metric:
+        cm: [55.9, 31.8, 22.9]
+        from: converted
+      imperial:
+        in: [22, 12.5, 9]
+        from: maker
+  checks:
+  - date: '2026-12-22'
+    source: goruck-gr2
+    basis: page
+    method: Maker product page, US store; regular price
+    fields: [name, volume_l, weight_g, dims_cm, fabric.shell, opening, price, colourways, warranty, made_in]
+  card:
+    opens:
+      value: clamshell_flat
+      words: 'Opens flat'
+      basis: page
+      source: goruck-gr2
+      read: '2026-12-22'
+      quote: 'Makes it easier to pack, organize, and find something when on the go.'
+    laptop_access:
+      value: own_compartment
+      basis: page
+      source: goruck-gr2
+      read: '2026-12-22'
+      quote: 'The separate compartment next to your back is extra reinforced to securely take a laptop into combat.'
+    laptop_fits: null
+    zips:
+    - words: 'YKK zips'
+      basis: page
+      source: goruck-gr2
+      read: '2026-12-22'
+      quote: 'YKK zippers with silent, glove-friendly 550 cord zipper pulls'
+    max_load: null
+    hip_belt: null
+    load_lifters: null
+    frame_sheet:
+      value: true
+      words: 'Removable hard plastic'
+      basis: page
+      source: goruck-gr2
+      read: '2026-12-22'
+      quote: 'Removable, hard plastic frame sheet stabilizes the laptop compartment'
+    bottle_pockets:
+      value:
+        count: 0
+        kind: none
+      basis: ours
+      decided: '2026-12-22'
+      looked_at:
+        - goruck-gr2
+    hidden_pocket: null
+    luggage_pass_through: null
+features:
+- id: goruck-gr2-40l-feature
+  text: Webbing rows both inside the main compartment and across the outside let you clip on modular pouches or a bottle holder to customise the layout.
+  scope: design
+  status: approved
+  sources: [goruck-gr2, ruck-authority-goruck-gr2, pack-hacker-goruck-gr2]
+  applies_to: [gr2-40l]
+claims: []

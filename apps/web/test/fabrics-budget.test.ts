@@ -20,6 +20,7 @@ import { CSS_BUDGET_BYTES } from "../build/site.ts";
 import { DRAWING_BANDS, DRAWING_OVERRIDES, drawingScales } from "../src/drawing-scale.ts";
 import { backpackFallbacks } from "../src/routes.ts";
 import config from "../vite.config.ts";
+import { shareDrawings } from "./share-drawings.ts";
 
 // Cloudflare's edge Brotli output varies by ~80 B; keep at least 150 B under the 14,000 B learn budget.
 const EDGE_MARGIN_LIMIT = 13_850;
@@ -29,6 +30,8 @@ let dir = "";
 let outDir = "";
 let spy: ReturnType<typeof vi.spyOn> | undefined;
 let real: ReturnType<typeof inputs.loadSite> | undefined;
+// Every build here has the same bags, so the same drawings.
+const drawings = shareDrawings();
 
 beforeAll(async () => {
   dir = mkdtempSync(join(tmpdir(), "fabrics-budget-"));
@@ -56,6 +59,7 @@ beforeAll(async () => {
 
 afterAll(() => {
   spy?.mockRestore();
+  drawings.mockRestore();
   if (dir) rmSync(dir, { recursive: true, force: true });
 });
 

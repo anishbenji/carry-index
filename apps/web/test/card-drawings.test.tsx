@@ -1,8 +1,10 @@
 import type { PublicModel } from "@cj/schema";
+import type { JSX } from "@solidjs/web";
 import { render } from "@solidjs/web";
-import { expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import { BackpacksPage } from "../src/BackpacksPage.tsx";
 import { BagCard, Card } from "../src/Card.tsx";
-import type { DrawingSet } from "../src/drawings.ts";
+import type { Drawing, DrawingSet } from "../src/drawings.ts";
 import { syncScrollBoxes } from "../src/scripts/controls-dom.ts";
 import { CATALOGUE } from "./fixtures.ts";
 
@@ -120,6 +122,123 @@ it.each([true, false])("uses exact drawing captions with measurements=%s on card
     expect(root.querySelector(".v-bi .vw:last-child")?.textContent).toBe("¾");
     dispose();
   }
+});
+
+it("shows the ¾ alone in a bag page's second row when a bag has no back view", () => {
+  const { back: _, ...set } = { ...drawing, front: { ...drawing.front, scale: 1 } };
+  const root = document.createElement("div");
+  const dispose = render(() => <BagCard model={model} drawing={set} />, root);
+  expect([...root.querySelectorAll(".v-bi .vlab")].map((el) => el.textContent)).toEqual(["¾"]);
+  // The front's 160 px stands in for the back's, plus the 28 px of its width line and label.
+  expect(root.querySelector<HTMLImageElement>(".v-bi img")?.height).toBe(188);
+  expect(root.querySelector(".vsw")?.textContent).toBe(`¾ view of the ${model.name}`);
+  dispose();
+});
+
+it("shows the back alone in a bag page's second row, with its lines and its own switch, when a bag has no ¾ view", () => {
+  const { iso: _, ...set } = drawing;
+  const root = document.createElement("div");
+  const dispose = render(() => <BagCard model={model} drawing={set} />, root);
+  expect([...root.querySelectorAll(".v-bi .vlab")].map((el) => el.textContent)).toEqual(["Back"]);
+  expect([...root.querySelectorAll<HTMLImageElement>(".v-bi img")].map((img) => [img.src, img.alt])).toEqual([
+    [new URL(set.back.src, location.href).href, `Line-art sketch of the ${model.name}, back view`],
+  ]);
+  expect(root.querySelectorAll(".v-bi .dh, .v-bi .dw")).toHaveLength(2);
+  expect(root.querySelector(".vsw")?.textContent).toBe(`Back view of the ${model.name}`);
+  expect(root.querySelector<HTMLElement>(".vsw")?.title).toBe("Back view");
+  dispose();
+});
+
+it("shows a wide bag's back beside its side, with no second row or switch, when the bag has no ¾ view", () => {
+  const { iso: _, ...rest } = drawing;
+  const set = { ...rest, front: { ...drawing.front, width: 170 } };
+  const root = document.createElement("div");
+  const dispose = render(() => <BagCard model={model} drawing={set} />, root);
+  expect([...root.querySelectorAll(".v-fs .vlab")].map((el) => el.textContent)).toEqual(["Front", "Side", "Back"]);
+  expect(root.querySelectorAll(".v-bi, .vsw")).toHaveLength(0);
+  dispose();
+});
+
+describe.each([
+  { category: "sling", size: { height: 180, width: 300, depth: 90 } },
+  { category: "tote", size: { height: 400, width: 520, depth: 160 } },
+] as const)("a made-up $category with a front and ¾ alone", ({ category, size }) => {
+  const bag: PublicModel = {
+    ...base,
+    slug: `made-up-${category}`,
+    name: `Made-up ${category}`,
+    category,
+    drawings: [],
+    photos: [],
+    builds: base.builds.map((build) => ({ ...build, dimensionsMm: size })),
+  };
+  const set = {
+    front: { src: "/made-up/front.svg", width: 150, height: 100 },
+    iso: { src: "/made-up/iso.svg", width: 160, height: 100 },
+  } satisfies DrawingSet;
+  const open = [{ src: "/made-up/open.svg", width: 150, height: 100, label: "Main pocket" }];
+  const shown = (view: () => JSX.Element, check: (root: HTMLElement) => void) => {
+    const root = document.createElement("div");
+    const dispose = render(view, root);
+    check(root);
+    dispose();
+  };
+  const labels = (root: HTMLElement, selector: string) =>
+    [...root.querySelectorAll(selector)].map((el) => el.textContent);
+
+  it.each([
+    { extra: {}, inside: [] },
+    { extra: { open }, inside: ["Main pocket"] },
+    { extra: { packed: { ...open[0] } as Drawing }, inside: ["Packed"] },
+  ])("draws only those views on its page, with $inside", ({ extra, inside }) => {
+    shown(
+      () => <BagCard model={bag} drawing={{ ...set, ...extra }} />,
+      (root) => {
+        expect(labels(root, ".draw .vlab")).toEqual(["Front", "¾"]);
+        expect(labels(root, ".draw .vw:not(:has(img))")).toEqual([]);
+        const images = [...root.querySelectorAll<HTMLImageElement>(".v-fs img, .v-bi img")];
+        expect(images.map((img) => [img.getAttribute("src"), img.alt, img.getAttribute("fetchpriority")])).toEqual([
+          [set.front.src, `Line-art sketch of the Made-up ${category}, front view`, "high"],
+          [set.iso.src, `Line-art sketch of the Made-up ${category}, three-quarter view`, null],
+        ]);
+        expect(root.querySelectorAll(".draw img")).toHaveLength(2 + inside.length);
+        expect(labels(root, "figcaption").slice(1)).toEqual(inside);
+        expect(root.querySelector(".vsw")?.textContent).toBe(`¾ view of the Made-up ${category}`);
+        expect([root.querySelectorAll(".draw .dh").length, root.querySelectorAll(".draw .dw").length]).toEqual([1, 1]);
+      },
+    );
+  });
+
+  // No list has totes, so only the sling has a list card and a row on a comparison page.
+  if (category === "tote") return;
+
+  it("draws only those views on its list card", () => {
+    shown(
+      () => <Card model={bag} drawing={set} pxPerMm={0.5} geometry />,
+      (root) => {
+        expect(labels(root, ".drawing-strip .vlab")).toEqual(["Front", "¾"]);
+        const images = [...root.querySelectorAll<HTMLImageElement>(".draw img")];
+        expect(images.map((img) => [img.getAttribute("src"), img.alt])).toEqual([
+          [set.front.src, ""],
+          [set.iso.src, ""],
+        ]);
+        // Both are drawn at the front's height, half a px for each mm, in a box kept for each before it loads.
+        expect(images.map((img) => img.height)).toEqual([size.height / 2, size.height / 2]);
+        expect(root.querySelectorAll(".drawing-space")).toHaveLength(2);
+        expect([root.querySelectorAll(".draw .dh").length, root.querySelectorAll(".draw .dw").length]).toEqual([1, 1]);
+      },
+    );
+  });
+
+  it("is compared by its figures, with no drawing", () => {
+    shown(
+      () => <BackpacksPage models={[bag]} drawings={{ [bag.slug]: set }} fallback="compare" />,
+      (root) => {
+        expect(root.querySelectorAll(`[data-model="${bag.slug}"]`).length).toBeGreaterThan(0);
+        expect(root.querySelectorAll("img, .draw, .no-draw")).toHaveLength(0);
+      },
+    );
+  });
 });
 
 it("keeps a named drawing group and focuses it only while it overflows", () => {

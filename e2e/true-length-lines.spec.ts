@@ -1,13 +1,16 @@
+import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import { isBackpack } from "../apps/web/build/later-cards.ts";
 import { BODY_CENTRES, DRAWINGS } from "../apps/web/src/drawings.ts";
 import { formatCm } from "../apps/web/src/listing-view.ts";
 import { modelSummary } from "../apps/web/src/view.ts";
-import type { PublicModel } from "../packages/schema/src/public.ts";
-import { exportedListing, exportedModels } from "./drawing-catalogue.ts";
+import { exportedListing, exportedModels, recordedViews } from "./drawing-catalogue.ts";
 import { cardPages, gotoReady, oneColumn } from "./ready.ts";
+import { tiltedPage } from "./tilted-fixture.ts";
+import { sizesOf, TILTED, tiltedLines } from "./tilted-lines.ts";
 
-const noSide = (slug: string) => BODY_CENTRES[DRAWINGS[slug] ?? ""]?.side === null;
+/** A bag's views with a level width or depth line: all but the ¾ and those drawn at an angle. */
+const linedViews = (slug: string) => recordedViews(slug).filter((view) => view !== "iso" && !TILTED[slug]?.[view]);
 const CENTRES = Object.fromEntries(
   Object.entries(DRAWINGS).map(([slug, code]) => [
     slug,
@@ -19,20 +22,12 @@ const CENTRES = Object.fromEntries(
   ]),
 );
 
-// A converted label can round to a whole centimetre. The line still uses the exact millimetres.
-const sizesOf = (models: readonly PublicModel[]) =>
-  Object.fromEntries(
-    models.map((model) => {
-      const build = modelSummary(model).versions[0];
-      return [model.slug, { mm: build.dimensionsMm, converted: build.converted.dimensions }];
-    }),
-  );
 const SIZES = sizesOf(exportedModels());
 // The UHMWPE listing holds only a bag's UHMWPE versions, so its card can open on another version, of another size.
 const LISTED_SIZES = sizesOf(exportedListing());
 
 function lines({ centres, sizes }: { centres: typeof CENTRES; sizes: typeof SIZES }) {
-  return [...document.querySelectorAll(".draw .dw")]
+  return [...document.querySelectorAll(".draw .dw:not(.tilt-line *)")]
     .filter((rule) => rule.checkVisibility())
     .map((rule) => {
       const draw = rule.closest(".draw");
@@ -93,6 +88,29 @@ function lines({ centres, sizes }: { centres: typeof CENTRES; sizes: typeof SIZE
     });
 }
 
+function checkTilted(found: Awaited<ReturnType<typeof tiltedLines>>, context: string, sizes: typeof SIZES) {
+  for (const line of found) {
+    const at = `${context} ${line.slug} ${line.view}`;
+    const size = sizes[line.slug];
+    if (!size?.mm) throw Error(`Missing dimensions for ${at}`);
+    expect.soft(line.texts, at).toEqual([size.mm.height, size.mm.width].map((mm) => formatCm(mm, size.converted)));
+    expect.soft(Math.abs(line.heightLength), `${at}: height line as long as the body is high`).toBeLessThanOrEqual(1);
+    expect.soft(Math.abs(line.widthLength), `${at}: width line at the same scale`).toBeLessThanOrEqual(1);
+    expect.soft(Math.abs(line.widthTurn), `${at}: width line along the bag`).toBeLessThanOrEqual(0.5);
+    expect.soft(Math.abs(line.heightTurn), `${at}: height line square to it`).toBeLessThanOrEqual(0.5);
+    expect.soft(Math.abs(line.middle), `${at}: width line under the body`).toBeLessThanOrEqual(1);
+    expect.soft(Math.abs(line.beside), `${at}: height line beside the body`).toBeLessThanOrEqual(1);
+    expect.soft(line.under, `${at}: width line clear of the body`).toBeGreaterThan(0);
+    expect.soft(line.past, `${at}: height line past the width line's end`).toBeGreaterThan(0);
+    for (const label of line.labels)
+      expect.soft(Math.abs(label), `${at}: label at its line's middle`).toBeLessThanOrEqual(1);
+    expect.soft(line.outside, `${at}: labels outside their lines`).toBeGreaterThan(0);
+    expect.soft(line.rows, `${at}: label on one row`).toBeLessThan(1.5);
+    expect.soft(line.touching, `${at}: labels 4 px clear of their neighbours, lines clear`).toBe(0);
+    expect.soft(line.inked, `${at}: lines and labels clear of the drawing's ink`).toBe(0);
+  }
+}
+
 type Line = ReturnType<typeof lines>[number];
 
 function check(found: readonly Line[], context: string, sizes: typeof SIZES) {
@@ -139,7 +157,7 @@ test(
           const found = await page.evaluate(lines, { centres: CENTRES, sizes });
           const bags = new Set(found.map((line) => line.slug));
           for (const slug of bags) shown[media].add(slug);
-          expect(found).toHaveLength([...bags].reduce((total, slug) => total + (noSide(slug) ? 2 : 3), 0));
+          expect(found).toHaveLength([...bags].reduce((total, slug) => total + linedViews(slug).length, 0));
           check(found, `${path} ${media}`, sizes);
         }
         await page.emulateMedia({ media: "screen" });
@@ -150,19 +168,121 @@ test(
       await gotoReady(page, `/bags/${slug}`);
       // A wide bag's side and back share its first pair, so all three lines show at once (D395).
       const wide = await page.locator("div.card .draw").evaluate((el) => el.classList.contains("wide-bag"));
+      const lined = linedViews(slug);
+      // The second pair of a bag without a back is its ¾ alone, which has no lines.
       const states =
-        oneColumn(page) && !wide
+        oneColumn(page) && !wide && recordedViews(slug).some((view) => view === "back" || view === "iso")
           ? ([
               [false, ["front", "side"]],
-              [true, ["back"]],
+              [true, lined.filter((view) => view === "back")],
             ] as const)
-          : ([[null, ["front", "side", "back"]]] as const);
+          : ([[null, lined]] as const);
       for (const [back, views] of states) {
-        if (back !== null) await page.getByRole("checkbox", { name: /Back & ¾ views/ }).setChecked(back);
+        if (back !== null) await page.getByRole("checkbox", { name: /^(¾|Back|Back & ¾) views? of/ }).setChecked(back);
         const found = await page.evaluate(lines, { centres: CENTRES, sizes: SIZES });
-        expect(found.map((line) => line.view)).toEqual(noSide(slug) ? ["front", "back"] : views);
+        expect(found.map((line) => line.view)).toEqual(views);
         check(found, "bag page", SIZES);
       }
     }
   },
 );
+
+/** Checks the tilted views in `expected` on screen and in print, in larger text and beside a page that never scrolls sideways. */
+async function checkTiltedPage(
+  page: Page,
+  bodies: typeof TILTED,
+  sizes: typeof SIZES,
+  expected: readonly string[],
+  context: string,
+) {
+  // The drawings are lazy, and a card off screen has no layout (`content-visibility`): the checks need both.
+  await page.locator(".draw .tilted img").evaluateAll((images) => {
+    for (const image of images as HTMLImageElement[]) {
+      image.loading = "eager";
+      for (let el = image.parentElement; el; el = el.parentElement) el.style.contentVisibility = "visible";
+    }
+  });
+  // A list shows its other cards' drawings once the first card's have loaded (`data-hold`).
+  await expect(page.locator(".draw .tilted img:visible")).toHaveCount(expected.length);
+  for (const [media, text] of [
+    ["screen", "100%"],
+    ["screen", "200%"],
+    ["print", "100%"],
+  ] as const) {
+    await page.emulateMedia({ media });
+    await page.evaluate((size) => {
+      document.documentElement.style.fontSize = size;
+    }, text);
+    const found = await page.evaluate(tiltedLines, { bodies, sizes });
+    expect(found.map((line) => line.view)).toEqual(expected);
+    checkTilted(found, `${context} ${media} ${text}`, sizes);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+    if (media === "print") continue;
+    for (const view of await page.locator(".draw .vw:has(.tilted)").all()) {
+      const rest = await view.evaluate((el) => {
+        el.scrollIntoView({ behavior: "instant", block: "nearest", inline: "start" });
+        const strip = el.closest(".drawing-strip") ?? (el.closest(".draw") as Element);
+        const [box, own] = [strip.getBoundingClientRect(), el.getBoundingClientRect()];
+        const rem = Number.parseFloat(getComputedStyle(document.documentElement).fontSize);
+        return { start: (own.left - box.left) / rem, over: own.right - box.right };
+      });
+      const at = `${context} ${media} ${text}: at rest`;
+      expect.soft(rest.start, `${at}, starts inside its strip`).toBeGreaterThanOrEqual(0);
+      // In large text a phone's strip can be narrower than the view, which then takes all the strip there is.
+      if (rest.over > 1) expect.soft(rest.start, `${at}, starts at the strip's edge`).toBeLessThan(0.5);
+    }
+  }
+  await page.emulateMedia({ media: "screen" });
+  await page.evaluate(() => {
+    document.documentElement.style.fontSize = "";
+  });
+}
+
+// `font-display: optional` keeps the system font, whose labels can be wider, on a page where the web font came late.
+for (const [kind, font] of [
+  ["bag page", "web"],
+  ["bag page", "system"],
+  ["list card", "web"],
+  ["list card", "system"],
+] as const)
+  test(
+    `a made-up bag drawn at an angle has true-length lines along its own axes on a ${kind}${font === "web" ? "" : " in the system font"}`,
+    { tag: "@light" },
+    async ({ page }, info) => {
+      if (font === "system") {
+        await page.route("**/*.woff2", (route) => route.abort());
+        // Linux's fallback is about as wide as Verdana, so a machine with a narrower one checks that width too.
+        await page.addInitScript(() =>
+          document.addEventListener("DOMContentLoaded", () => {
+            for (const draw of document.querySelectorAll<HTMLElement>(".draw"))
+              draw.style.fontFamily = "Verdana, system-ui";
+          }),
+        );
+      }
+      for (const width of info.project.name.startsWith("phone") ? [320, 390] : [1280]) {
+        await page.setViewportSize({ width, height: 900 });
+        const { path, model, bodies } = await tiltedPage(page, kind);
+        await gotoReady(page, path);
+        const sizes = (version: number): typeof SIZES => {
+          const build = modelSummary(model).versions[version];
+          if (!build) throw Error("Missing version");
+          return { [model.slug]: { mm: build.dimensionsMm, converted: build.converted.dimensions } };
+        };
+        await checkTiltedPage(page, bodies, sizes(0), ["front", "back"], `${kind} ${width}px`);
+        // The other version has another width, so a line of another length at the same scale.
+        await page.locator(".bsw input").nth(1).check();
+        await checkTiltedPage(page, bodies, sizes(1), ["front", "back"], `${kind} ${width}px, second version`);
+        for (const slug of Object.keys(TILTED)) {
+          const views = Object.keys(TILTED[slug] ?? {});
+          let live = kind === "bag page" ? `/bags/${slug}` : "";
+          for (const list of live ? [] : ["/backpacks", "/slings", "/pouches"])
+            for (const part of await cardPages(page.request, list))
+              if ((await (await page.request.get(part)).text()).includes(`<li class="card" id="bag-${slug}"`))
+                live = part;
+          expect(live, `${slug} is on a list`).not.toBe("");
+          await gotoReady(page, live);
+          await checkTiltedPage(page, TILTED, SIZES, views, `${live} ${width}px`);
+        }
+      }
+    },
+  );

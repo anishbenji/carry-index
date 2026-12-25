@@ -1,8 +1,9 @@
+import { createHash } from "node:crypto";
 import type { PublicBuild, PublicModel } from "@cj/schema";
 import { render } from "@solidjs/web";
 import { Window } from "happy-dom";
 import { afterEach, describe, expect, it } from "vitest";
-import { checkBackpacksPage } from "../build/backpack-size.ts";
+import { backpackHtmlSizes, backpacksPageChecks, checkBackpacksPage } from "../build/backpack-size.ts";
 import { BackpacksPage } from "../src/BackpacksPage.tsx";
 import { GRAMS_PER_POUND } from "../src/chart.ts";
 import { combinedListings, filterModels, makerLabels } from "../src/directory.ts";
@@ -74,6 +75,15 @@ describe("backpack listing", () => {
     );
     expect(document.querySelector("#packsH + p")?.textContent).toBe(
       "The front and side drawings share one height scale across all cards; read the dimension labels for width and depth.",
+    );
+    dispose();
+  });
+
+  it("explains the shared height scale when a backpack has no side drawing", () => {
+    const drawings = { mixed: { front, side }, other: { front, back: front, iso: front } };
+    const dispose = render(() => <BackpacksPage models={models} drawings={drawings} />, document.body);
+    expect(document.querySelector("#packsH + p")?.textContent).toBe(
+      "The front drawings share one height scale across all cards. Each card lists height, width and depth.",
     );
     dispose();
   });
@@ -760,6 +770,27 @@ describe("what stops a backpack page from shipping", () => {
     expect(() => checkBackpacksPage(21, "", sized(1, 1))).toThrow(
       /without scripts need page 2 and the comparison page/,
     );
+  });
+
+  it("stops a whole build for the first such page, with the sizes the check itself measures", async () => {
+    const file = "backpacks.html";
+    const hashes = Array.from({ length: 1500 }, (_, i) => createHash("sha256").update(`${i}`).digest("base64"));
+    const noise = hashes.join("");
+    const [gzip, brotli] = backpackHtmlSizes(noise);
+    expect(Math.min(gzip, brotli)).toBeGreaterThan(39_999);
+    const good = backpacksPageChecks();
+    good.check(20, "<p>Bags</p>", { file });
+    await expect(good.finish()).resolves.toBeUndefined();
+    const heavy = backpacksPageChecks();
+    heavy.check(20, "<p>Bags</p>", { file });
+    heavy.check(20, noise, { file });
+    heavy.check(21, "", { file: "later.html" });
+    await expect(heavy.finish()).rejects.toThrow(
+      `${file}: the HTML is ${gzip} B gzip and ${brotli} B Brotli, limit 39999 B`,
+    );
+    const long = backpacksPageChecks();
+    long.check(21, "", { file });
+    await expect(long.finish()).rejects.toThrow(/without scripts need page 2 and the comparison page/);
   });
 });
 

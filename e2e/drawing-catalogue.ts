@@ -66,6 +66,36 @@ export function exportedListing(): readonly PublicModel[] {
   return cachedListing;
 }
 
+/**
+ * The card ids `/backpacks`, or its page for a fabric `family`, lists in order: by each bag's lightest version there, or
+ * by its heaviest with the heaviest first. Bags of one weight go by their lightest version of any fabric, then by name.
+ */
+export function backpacksByWeight(family?: string, heaviestFirst = false): string[] {
+  const bags = exportedModels()
+    .filter(isBackpack)
+    .map(({ slug, name, builds }) => {
+      const listed = builds.filter((build) => !family || build.shellFabrics.some((fabric) => fabric.family === family));
+      const grams = listed.map((build) => build.weightGrams);
+      const lightest = Math.min(...builds.map((build) => build.weightGrams));
+      return { id: `bag-${slug}`, name, lightest, low: Math.min(...grams), high: Math.max(...grams) };
+    })
+    .filter(({ low }) => Number.isFinite(low))
+    .sort((a, b) => a.low - b.low || a.lightest - b.lightest || (a.name < b.name ? -1 : 1));
+  if (heaviestFirst) bags.sort((a, b) => b.high - a.high);
+  return bags.map(({ id }) => id);
+}
+
+/** The note above a list whose cards share one height scale: a listed bag drawn without a side has its own wording. */
+export function heightScaleNote(cardIds: readonly string[]): string {
+  const sideless = exportedModels().some(
+    ({ slug, drawings }) =>
+      cardIds.includes(`bag-${slug}`) && drawings.length > 0 && !drawings.some(({ view }) => view === "side"),
+  );
+  return sideless
+    ? "The front drawings share one height scale across all cards. Each card lists height, width and depth."
+    : "The front and side drawings share one height scale across all cards; read the dimension labels for width and depth.";
+}
+
 /** The file paths of a bag's approved front, side, back and ¾ drawings: the views every listing card shows. */
 export function approvedViews(slug: string): string[] {
   const model = exportedModels().find((each) => each.slug === slug);
@@ -74,6 +104,10 @@ export function approvedViews(slug: string): string[] {
     model.drawings.filter((drawing) => drawing.view === view).map((drawing) => `/${drawing.file}`),
   );
 }
+
+/** Which of the front, side, back and ¾ a bag's record approves, by their sketch files' names. */
+export const recordedViews = (slug: string): string[] =>
+  approvedViews(slug).map((file) => /-sketch-(\w+)\.svg$/.exec(file)?.[1] ?? file);
 
 export function exportedDrawingSets() {
   const models = exportedModels();

@@ -2176,6 +2176,12 @@ x-pac-vx21:
   publisher: Dimension-Polyant
   archived: null
   last_ok: '2026-12-16'
+x-pac-vx21-ocean-edition:
+  url: https://www.x-pac.com/product/vx21-ocean-edition/
+  kind: maker-page
+  publisher: Dimension-Polyant
+  archived: null
+  last_ok: '2026-12-23'
 mission-workshop-meridian-ls-options:
   url: https://missionworkshop.com/products/meridian-ls.js
   kind: maker-other
@@ -3226,6 +3232,128 @@ able-carry-max-edc-ripstop-olive:
   publisher: Able Carry
   archived: null
   last_ok: '2026-12-20'
+able-carry-daily-plus-cordura-black:
+  url: https://ablecarry.com/products/daily-plus-cordura-black
+  kind: maker-page
+  publisher: Able Carry
+  archived: null
+  last_ok: '2026-12-24'
+able-carry-daily-plus-midnight-blue:
+  url: https://ablecarry.com/products/daily-plus-midnight-blue
+  kind: maker-page
+  publisher: Able Carry
+  archived: null
+  last_ok: '2026-12-24'
+able-carry-daily-plus-cordura-slate-green:
+  url: https://ablecarry.com/products/daily-plus-cordura-slate-green
+  kind: maker-page
+  publisher: Able Carry
+  archived: null
+  last_ok: '2026-12-24'
+able-carry-daily-plus-cordura-tan:
+  url: https://ablecarry.com/products/daily-plus-cordura-tan
+  kind: maker-page
+  publisher: Able Carry
+  archived: null
+  last_ok: '2026-12-24'
+able-carry-daily-plus-ballistic-black:
+  url: https://ablecarry.com/products/daily-plus-ballistic-black
+  kind: maker-page
+  publisher: Able Carry
+  archived: null
+  last_ok: '2026-12-24'
+able-carry-daily-plus-xpac-black:
+  url: https://ablecarry.com/products/daily-plus-xpac-black
+  kind: maker-page
+  publisher: Able Carry
+  archived: null
+  last_ok: '2026-12-24'
+able-carry-daily-plus-x-pac-coyote-brown:
+  url: https://ablecarry.com/products/daily-plus-x-pac-coyote-brown
+  kind: maker-page
+  publisher: Able Carry
+  archived: null
+  last_ok: '2026-12-24'
+able-carry-daily-plus-xpac-olive:
+  url: https://ablecarry.com/products/daily-plus-xpac-olive
+  kind: maker-page
+  publisher: Able Carry
+  archived: null
+  last_ok: '2026-12-24'
+able-carry-daily-plus-x-pac-navy:
+  url: https://ablecarry.com/products/daily-plus-x-pac-navy
+  kind: maker-page
+  publisher: Able Carry
+  archived: null
+  last_ok: '2026-12-24'
+able-carry-daily-plus-x-pac-olive-green:
+  url: https://ablecarry.com/products/daily-plus-x-pac-olive-green
+  kind: maker-page
+  publisher: Able Carry
+  archived: null
+  last_ok: '2026-12-24'
+able-carry-video-daily-plus-ballistic-black:
+  url: https://www.youtube.com/watch?v=6FoVJLQ9Hok
+  kind: video
+  publisher: Able Carry
+  title: Daily Plus | Ballistic Nylon 1680D Black
+  published: '2026-03-03'
+  archived: null
+  last_ok: '2026-12-24'
+able-carry-daily-plus-setup-guide:
+  url: https://ablecarry.com/pages/setup-guide-daily-plus
+  kind: maker-other
+  publisher: Able Carry
+  archived: null
+  last_ok: '2026-12-24'
+pack-hacker-able-carry-daily-plus:
+  url: https://www.packhacker.com/travel-gear/able-carry/daily-plus/
+  kind: review
+  publisher: Pack Hacker
+  archived: null
+  last_ok: '2026-12-24'
+able-carry-thirteen-daybag-ripstop-black:
+  url: https://ablecarry.com/products/thirteen-daybag-ripstop-black
+  kind: maker-page
+  publisher: Able Carry
+  archived: null
+  last_ok: '2026-12-24'
+able-carry-thirteen-daybag-ripstop-olive:
+  url: https://ablecarry.com/products/thirteen-daybag-ripstop-olive
+  kind: maker-page
+  publisher: Able Carry
+  archived: null
+  last_ok: '2026-12-24'
+able-carry-thirteen-daybag-ripstop-tan:
+  url: https://ablecarry.com/products/thirteen-daybag-ripstop-tan
+  kind: maker-page
+  publisher: Able Carry
+  archived: null
+  last_ok: '2026-12-24'
+able-carry-thirteen-daybag-midnight-blue:
+  url: https://ablecarry.com/products/thirteen-daybag-midnight-blue
+  kind: maker-page
+  publisher: Able Carry
+  archived: null
+  last_ok: '2026-12-24'
+able-carry-thirteen-daybag-x-pac-black:
+  url: https://ablecarry.com/products/thirteen-daybag-x-pac-black
+  kind: maker-page
+  publisher: Able Carry
+  archived: null
+  last_ok: '2026-12-24'
+able-carry-thirteen-daybag-x-pac-navy:
+  url: https://ablecarry.com/products/thirteen-daybag-x-pac-navy
+  kind: maker-page
+  publisher: Able Carry
+  archived: null
+  last_ok: '2026-12-24'
+able-carry-thirteen-daybag-x-pac-olive:
+  url: https://ablecarry.com/products/thirteen-daybag-x-pac-olive
+  kind: maker-page
+  publisher: Able Carry
+  archived: null
+  last_ok: '2026-12-24'
 rework-gear-toshi-pack-20l-v2-840d-black:
   url: https://reworkgear.com/products/toshi-pack-20l-v2?variant=55773160177956
   kind: maker-page
@@ -3412,6 +3540,12 @@ evergoods-civic-access-pouch-0-5l:
   publisher: EVERGOODS
   archived: null
   last_ok: '2026-12-21'
+evergoods-civic-access-pouch-0-5l-x-pac:
+  url: https://web.archive.org/web/20260319170636/https://evergoods.us/products/civic-access-pouch-0-5l-x-pac
+  kind: maker-page
+  publisher: EVERGOODS
+  archived: null
+  last_ok: '2026-12-23'
 evergoods-civic-access-pouch-0-5l-waxed-canvas:
   url: https://evergoods.us/products/civic-access-pouch-0-5l-waxed-canvas
   kind: maker-page
@@ -3436,6 +3570,18 @@ evergoods-civic-access-pouch-1l-x-pac:
   publisher: EVERGOODS
   archived: null
   last_ok: '2026-12-21'
+evergoods-x-pac-capsule-2025:
+  url: https://web.archive.org/web/20250629230957/https://evergoods.us/blogs/evergoods-road-to-launch/coming-soon-the-2025-x-pac-capsule
+  kind: maker-other
+  publisher: EVERGOODS
+  archived: null
+  last_ok: '2026-12-23'
+evergoods-x-pac-capsule-2026:
+  url: https://evergoods.us/blogs/evergoods-road-to-launch/coming-soon-the-2026-x-pac-capsule
+  kind: maker-other
+  publisher: EVERGOODS
+  archived: https://web.archive.org/web/20260809060710/https://evergoods.us/blogs/evergoods-road-to-launch/coming-soon-the-2026-x-pac-capsule
+  last_ok: '2026-12-23'
 evergoods-civic-access-pouch-1l-waxed-canvas:
   url: https://evergoods.us/products/civic-access-pouch-1l-waxed-canvas
   kind: maker-page
@@ -3648,6 +3794,78 @@ makuake-magazine-niid-neo-n2:
   archived: null
   last_ok: '2026-12-21'
   published: '2026-03-31'
+goruck-gr0-x-pac:
+  url: https://www.goruck.com/products/gr0-x-pac
+  kind: maker-page
+  publisher: GORUCK
+  archived: null
+  last_ok: '2026-12-22'
+goruck-gr1-usa:
+  url: https://www.goruck.com/products/gr1-usa
+  kind: maker-page
+  publisher: GORUCK
+  archived: null
+  last_ok: '2026-12-22'
+goruck-gr2:
+  url: https://www.goruck.com/products/gr2
+  kind: maker-page
+  publisher: GORUCK
+  archived: null
+  last_ok: '2026-12-22'
+goruck-gr2-waxed-canvas:
+  url: https://www.goruck.com/products/gr2-waxed-canvas
+  kind: maker-page
+  publisher: GORUCK
+  archived: null
+  last_ok: '2026-12-22'
+goruck-bullet-ruck-classic:
+  url: https://www.goruck.com/products/bullet-ruck-classic
+  kind: maker-page
+  publisher: GORUCK
+  archived: null
+  last_ok: '2026-12-22'
+goruck-bullet-ruck-x-pac:
+  url: https://www.goruck.com/products/bullet-ruck-x-pac
+  kind: maker-page
+  publisher: GORUCK
+  archived: null
+  last_ok: '2026-12-22'
+goruck-bullet-ruck-double-compartment:
+  url: https://www.goruck.com/products/bullet-ruck-double-compartment
+  kind: maker-page
+  publisher: GORUCK
+  archived: null
+  last_ok: '2026-12-22'
+goruck-bullet-ruck-double-compartment-waxed-canvas:
+  url: https://www.goruck.com/products/bullet-ruck-double-compartment-waxed-canvas
+  kind: maker-page
+  publisher: GORUCK
+  archived: null
+  last_ok: '2026-12-22'
+goruck-bullet-ruck-laptop:
+  url: https://www.goruck.com/products/bullet-ruck-laptop
+  kind: maker-page
+  publisher: GORUCK
+  archived: null
+  last_ok: '2026-12-22'
+goruck-bullet-ruck-laptop-ripstop-robic:
+  url: https://www.goruck.com/products/bullet-ruck-laptop-ripstop-robic
+  kind: maker-page
+  publisher: GORUCK
+  archived: null
+  last_ok: '2026-12-22'
+goruck-gym-bag:
+  url: https://www.goruck.com/products/gym-bag
+  kind: maker-page
+  publisher: GORUCK
+  archived: null
+  last_ok: '2026-12-22'
+x-pac-x33-fabric:
+  url: https://www.x-pac.com/product/x33-camouflage/
+  kind: maker-page
+  publisher: Dimension-Polyant
+  archived: null
+  last_ok: '2026-12-22'
 pack-hacker-aer-day-sling-4:
   url: https://www.packhacker.com/travel-gear/aer/day-sling-4/
   kind: review
@@ -3882,6 +4100,30 @@ db-weigh-lighter-backpack-25l-weigh-darker-uk:
   publisher: Db Journey
   archived: null
   last_ok: '2026-12-22'
+db-weigh-lighter-split-duffel-70l-weigh-darker:
+  url: https://dbjourney.com/en-us/products/weigh-lighter-split-duffel-70l-weigh-darker
+  kind: maker-page
+  publisher: Db Journey
+  archived: null
+  last_ok: '2026-12-22'
+db-weigh-lighter-split-duffel-70l-monochrome:
+  url: https://dbjourney.com/en-us/products/weigh-lighter-split-duffel-70l-monochrome
+  kind: maker-page
+  publisher: Db Journey
+  archived: null
+  last_ok: '2026-12-22'
+db-weigh-lighter-split-duffel-70l-aurora:
+  url: https://dbjourney.com/en-us/products/weigh-lighter-split-duffel-70l-aurora
+  kind: maker-page
+  publisher: Db Journey
+  archived: null
+  last_ok: '2026-12-22'
+db-weigh-lighter-split-duffel-70l-weigh-darker-uk:
+  url: https://dbjourney.com/en-gb/products/weigh-lighter-split-duffel-70l-weigh-darker
+  kind: maker-page
+  publisher: Db Journey
+  archived: null
+  last_ok: '2026-12-22'
 dsptch-unit-shoulder-bag-ultra:
   url: https://www.dsptch.com/products/unit-shoulder-bag-rnd-edition-black-ultra
   kind: maker-page
@@ -3918,9 +4160,460 @@ dsptch-unit-shoulder-bag-tiger-camo:
   publisher: DSPTCH
   archived: null
   last_ok: '2026-12-22'
+dsptch-unit-sling-bag-epx200:
+  url: https://www.dsptch.com/products/unit-sling-bag-rnd-edition-coyote
+  kind: maker-page
+  publisher: DSPTCH
+  archived: null
+  last_ok: '2026-12-22'
+dsptch-unit-sling-bag-ultra:
+  url: https://www.dsptch.com/products/unit-sling-bag-rnd-edition-ultra-greyscale
+  kind: maker-page
+  publisher: DSPTCH
+  archived: null
+  last_ok: '2026-12-22'
+dsptch-unit-sling-bag-epx400:
+  url: https://www.dsptch.com/products/unit-sling-bag-rnd-edition-epx400-black-grid
+  kind: maker-page
+  publisher: DSPTCH
+  archived: null
+  last_ok: '2026-12-22'
+dsptch-unit-sling-bag-x50:
+  url: https://www.dsptch.com/products/unit-sling-bag-rnd-edition-x-pac-x50-light-army
+  kind: maker-page
+  publisher: DSPTCH
+  archived: null
+  last_ok: '2026-12-22'
+dsptch-unit-sling-bag-badlands-camo:
+  url: https://www.dsptch.com/products/unit-sling-bag-rnd-edition-badlands-camo
+  kind: maker-page
+  publisher: DSPTCH
+  archived: null
+  last_ok: '2026-12-22'
+dsptch-unit-sling-bag-tiger-camo:
+  url: https://www.dsptch.com/products/unit-sling-bag-rnd-edition-tiger-camo
+  kind: maker-page
+  publisher: DSPTCH
+  archived: null
+  last_ok: '2026-12-22'
 extremtextil-72681:
   url: https://www.extremtextil.de/en/ultra-100-x-backpack-laminate-with-uhmwpe-122g-sqm/72681
   kind: retailer
   publisher: Extremtextil
   archived: null
   last_ok: '2026-12-22'
+cotopaxi-allpa-28l-travel-pack:
+  url: https://www.cotopaxi.com/products/allpa-28l-travel-pack-6
+  kind: maker-page
+  publisher: Cotopaxi
+  archived: null
+  last_ok: '2026-12-23'
+cotopaxi-allpa-28l-travel-pack-other-colours:
+  url: https://www.cotopaxi.com/products/allpa-28l-travel-pack-2
+  kind: maker-page
+  publisher: Cotopaxi
+  archived: null
+  last_ok: '2026-12-23'
+rei-cotopaxi-allpa-28l-travel-pack:
+  url: https://www.rei.com/product/236945/cotopaxi-allpa-28-l-travel-pack
+  kind: retailer
+  publisher: REI
+  archived: null
+  last_ok: '2026-12-23'
+cotopaxi-allpa-28l-travel-pack-del-dia:
+  url: https://www.cotopaxi.com/products/allpa-28l-travel-pack-del-dia
+  kind: maker-page
+  publisher: Cotopaxi
+  archived: null
+  last_ok: '2026-12-23'
+cotopaxi-allpa-28l-travel-pack-del-dia-dark:
+  url: https://www.cotopaxi.com/products/allpa-28l-travel-pack-del-dia-dark
+  kind: maker-page
+  publisher: Cotopaxi
+  archived: null
+  last_ok: '2026-12-23'
+cotopaxi-jp-allpa-28l-travel-pack:
+  url: https://cotopaxi.jp/products/allpa-28l-travel-pack
+  kind: maker-page
+  publisher: Cotopaxi
+  archived: null
+  last_ok: '2026-12-23'
+cotopaxi-jp-allpa-28l-travel-pack-del-dia:
+  url: https://cotopaxi.jp/products/allpa-28l-travel-pack-del-dia
+  kind: maker-page
+  publisher: Cotopaxi
+  archived: null
+  last_ok: '2026-12-23'
+cotopaxi-jp-allpa-28l-travel-pack-del-dia-dark:
+  url: https://cotopaxi.jp/products/allpa-28l-travel-pack-del-dia-dark
+  kind: maker-page
+  publisher: Cotopaxi
+  archived: null
+  last_ok: '2026-12-23'
+cotopaxi-allpa-35l-travel-pack:
+  url: https://www.cotopaxi.com/products/allpa-35l-travel-pack-4
+  kind: maker-page
+  publisher: Cotopaxi
+  archived: null
+  last_ok: '2026-12-23'
+cotopaxi-allpa-35l-travel-pack-del-dia:
+  url: https://www.cotopaxi.com/products/allpa-35l-travel-pack-del-dia-1
+  kind: maker-page
+  publisher: Cotopaxi
+  archived: null
+  last_ok: '2026-12-23'
+cotopaxi-allpa-35l-travel-pack-del-dia-dark:
+  url: https://www.cotopaxi.com/products/allpa-35l-travel-pack-del-dia-dark-pt
+  kind: maker-page
+  publisher: Cotopaxi
+  archived: null
+  last_ok: '2026-12-23'
+cotopaxi-jp-allpa-35l-travel-pack:
+  url: https://cotopaxi.jp/products/allpa-35l-travel-pack
+  kind: maker-page
+  publisher: Cotopaxi
+  archived: null
+  last_ok: '2026-12-23'
+cotopaxi-jp-allpa-35l-travel-pack-del-dia:
+  url: https://cotopaxi.jp/products/allpa-35l-travel-pack-del-dia
+  kind: maker-page
+  publisher: Cotopaxi
+  archived: null
+  last_ok: '2026-12-23'
+cotopaxi-uk-allpa-28l-travel-pack-del-dia:
+  url: https://uk.cotopaxi.com/products/cotopaxi-allpa-28l-travel-pack-del-dia
+  kind: maker-page
+  publisher: Cotopaxi
+  archived: null
+  last_ok: '2026-12-23'
+cotopaxi-uk-allpa-35l-travel-pack-del-dia:
+  url: https://uk.cotopaxi.com/products/allpa-35l-travel-pack-del-dia-redesign
+  kind: maker-page
+  publisher: Cotopaxi
+  archived: null
+  last_ok: '2026-12-23'
+cotopaxi-eu-allpa-35l-travel-pack:
+  url: https://eu.cotopaxi.com/en/products/rucksack-allpa-35l-travel-pack-4
+  kind: maker-page
+  publisher: Cotopaxi
+  archived: null
+  last_ok: '2026-12-23'
+cotopaxi-allpa-42l-travel-pack:
+  url: https://www.cotopaxi.com/products/allpa-42l-travel-pack-3
+  kind: maker-page
+  publisher: Cotopaxi
+  archived: null
+  last_ok: '2026-12-23'
+cotopaxi-allpa-42l-travel-pack-whiskey:
+  url: https://www.cotopaxi.com/products/allpa-42l-travel-pack-7
+  kind: maker-page
+  publisher: Cotopaxi
+  archived: null
+  last_ok: '2026-12-23'
+cotopaxi-jp-allpa-42l-travel-pack:
+  url: https://cotopaxi.jp/products/allpa-42l-travel-pack
+  kind: maker-page
+  publisher: Cotopaxi
+  archived: null
+  last_ok: '2026-12-23'
+cotopaxi-help-allpa-del-dia:
+  url: https://help.cotopaxi.com/what-is-the-difference-between-the-classic-allpa-and-the-del-dia-allpa-HyVBFgOo_
+  kind: maker-page
+  publisher: Cotopaxi
+  archived: null
+  last_ok: '2026-12-23'
+cotopaxi-uk-allpa-35l-travel-pack-del-dia-dark:
+  url: https://uk.cotopaxi.com/products/allpa-35l-travel-pack-del-dia-dark
+  kind: maker-page
+  publisher: Cotopaxi
+  archived: null
+  last_ok: '2026-12-23'
+cotopaxi-warranty:
+  url: https://help.cotopaxi.com/our-warranty-policy-SkhapT9Nn
+  kind: maker-page
+  publisher: Cotopaxi
+  archived: null
+  last_ok: '2026-12-23'
+pack-hacker-cotopaxi-allpa-28l-travel-pack:
+  url: https://www.packhacker.com/travel-gear/cotopaxi/allpa-28l-travel-pack/
+  kind: review
+  publisher: Pack Hacker
+  archived: null
+  last_ok: '2026-12-23'
+pack-hacker-cotopaxi-allpa-35l-travel-pack:
+  url: https://www.packhacker.com/travel-gear/cotopaxi/allpa-35l-travel-pack/
+  kind: review
+  publisher: Pack Hacker
+  archived: null
+  last_ok: '2026-12-23'
+ruck-dot-beer-goruck-bullet-ruck-laptop:
+  url: https://ruck.beer/16l-bullet-ruck-review/
+  kind: review
+  publisher: Ruck Dot Beer
+  archived: null
+  last_ok: '2026-12-23'
+  published: '2022-10-21'
+ruck-dot-beer-goruck-bullet-ruck-double-compartment:
+  url: https://ruck.beer/review-goruck-18l-dual-compartment-bullet-ruck-waxed-canvas/
+  kind: review
+  publisher: Ruck Dot Beer
+  archived: null
+  last_ok: '2026-12-23'
+  published: '2025-05-11'
+everyday-marksman-goruck-gr1:
+  url: https://www.everydaymarksman.co/equipment/goruck-gr1/
+  kind: review
+  publisher: Everyday Marksman
+  archived: null
+  last_ok: '2026-12-23'
+  published: '2018-10-20'
+pack-hacker-goruck-gr1:
+  url: https://www.packhacker.com/travel-gear/goruck/gr1/
+  kind: review
+  publisher: Pack Hacker
+  archived: null
+  last_ok: '2026-12-23'
+  published: '2018-10-04'
+pack-hacker-goruck-gr2:
+  url: https://www.packhacker.com/travel-gear/goruck/gr2/
+  kind: review
+  publisher: Pack Hacker
+  archived: null
+  last_ok: '2026-12-23'
+  published: '2017-06-10'
+the-brooks-review-goruck-gr2-26l:
+  url: https://brooksreview.net/2022/06/goruck-gr2-26l/
+  kind: review
+  publisher: The Brooks Review
+  archived: null
+  last_ok: '2026-12-23'
+ruck-authority-goruck-gr2:
+  url: https://ruckauthority.com/gear/goruck-gr2-review
+  kind: review
+  publisher: Ruck Authority
+  archived: null
+  last_ok: '2026-12-23'
+  published: '2026-09-29'
+peak-design-travel-backpack-20l:
+  url: https://www.peakdesign.com/global/products/travel-backpack
+  kind: maker-page
+  publisher: Peak Design
+  archived: null
+  last_ok: '2026-12-23'
+peak-design-travel-backpack-30l:
+  url: https://www.peakdesign.com/global/products/travel-backpack
+  kind: maker-page
+  publisher: Peak Design
+  archived: null
+  last_ok: '2026-12-23'
+peak-design-travel-backpack-30l-x-pac:
+  url: https://www.peakdesign.com/global/products/travel-backpack
+  kind: maker-page
+  publisher: Peak Design
+  archived: null
+  last_ok: '2026-12-23'
+peak-design-travel-duffel-35l:
+  url: https://www.peakdesign.com/global/products/travel-duffel
+  kind: maker-page
+  publisher: Peak Design
+  archived: null
+  last_ok: '2026-12-23'
+peak-design-travel-duffel-35l-x-pac:
+  url: https://www.peakdesign.com/global/products/travel-duffel
+  kind: maker-page
+  publisher: Peak Design
+  archived: null
+  last_ok: '2026-12-23'
+peak-design-travel-duffel-50l:
+  url: https://www.peakdesign.com/global/products/travel-duffel
+  kind: maker-page
+  publisher: Peak Design
+  archived: null
+  last_ok: '2026-12-23'
+peak-design-travel-duffel-50l-x-pac:
+  url: https://www.peakdesign.com/global/products/travel-duffel
+  kind: maker-page
+  publisher: Peak Design
+  archived: null
+  last_ok: '2026-12-23'
+peak-design-travel-duffel-65l:
+  url: https://www.peakdesign.com/global/products/travel-duffel
+  kind: maker-page
+  publisher: Peak Design
+  archived: null
+  last_ok: '2026-12-23'
+peak-design-travel-duffel-80l:
+  url: https://www.peakdesign.com/global/products/travel-duffel
+  kind: maker-page
+  publisher: Peak Design
+  archived: null
+  last_ok: '2026-12-23'
+peak-design-warranty:
+  url: https://www.peakdesign.com/pages/warranty
+  kind: maker-page
+  publisher: Peak Design
+  archived: null
+  last_ok: '2026-12-23'
+pack-hacker-peak-design-travel-backpack-30l:
+  url: https://www.packhacker.com/travel-gear/peak-design/travel-backpack-30l/
+  kind: review
+  publisher: Pack Hacker
+  archived: null
+  last_ok: '2026-12-23'
+treeline-peak-design-travel-backpack-30l:
+  url: https://www.treelinereview.com/gearreviews/peak-design-travel-backpack-review
+  kind: review
+  publisher: Treeline Review
+  archived: null
+  last_ok: '2026-12-23'
+  published: '2025-07-11'
+peak-design-travel-backpack-45l:
+  url: https://www.peakdesign.com/global/products/travel-backpack
+  kind: maker-page
+  publisher: Peak Design
+  archived: null
+  last_ok: '2026-12-23'
+peak-design-travel-backpack-45l-x-pac:
+  url: https://www.peakdesign.com/global/products/travel-backpack
+  kind: maker-page
+  publisher: Peak Design
+  archived: null
+  last_ok: '2026-12-23'
+pack-hacker-peak-design-travel-backpack-45l:
+  url: https://www.packhacker.com/travel-gear/peak-design/travel-backpack/
+  kind: review
+  publisher: Pack Hacker
+  archived: null
+  last_ok: '2026-12-23'
+peak-design-city-backpack-15l:
+  url: https://www.peakdesign.com/global/products/city-backpack
+  kind: maker-page
+  publisher: Peak Design
+  archived: null
+  last_ok: '2026-12-24'
+pack-hacker-peak-design-city-backpack-15l:
+  url: https://www.packhacker.com/travel-gear/peak-design/city-backpack-15l/
+  kind: review
+  publisher: Pack Hacker
+  archived: null
+  last_ok: '2026-12-24'
+peak-design-city-backpack-22l:
+  url: https://www.peakdesign.com/global/products/city-backpack
+  kind: maker-page
+  publisher: Peak Design
+  archived: null
+  last_ok: '2026-12-24'
+pack-hacker-peak-design-city-backpack-22l:
+  url: https://www.packhacker.com/travel-gear/peak-design/city-backpack-22l/
+  kind: review
+  publisher: Pack Hacker
+  archived: null
+  last_ok: '2026-12-24'
+peak-design-travel-backpack-2-in-1-40l:
+  url: https://www.peakdesign.com/global/products/travel-backpack-2-in-1
+  kind: maker-page
+  publisher: Peak Design
+  archived: null
+  last_ok: '2026-12-24'
+pack-hacker-peak-design-travel-backpack-2-in-1-40l:
+  url: https://www.packhacker.com/travel-gear/peak-design/travel-2-in-1-backpack/
+  kind: review
+  publisher: Pack Hacker
+  archived: null
+  last_ok: '2026-12-24'
+peak-design-travel-duffelpack-65l:
+  url: https://www.peakdesign.com/global/products/travel-duffelpack
+  kind: maker-page
+  publisher: Peak Design
+  archived: null
+  last_ok: '2026-12-24'
+peak-design-support-travel-duffelpack-65l:
+  url: https://support.peakdesign.com/eu/products/travel-duffelpack
+  kind: maker-page
+  publisher: Peak Design
+  archived: null
+  last_ok: '2026-12-24'
+outdoors-magic-peak-design-travel-duffelpack-65l:
+  url: https://outdoorsmagic.com/article/peak-design-travel-duffelpack-65-review/
+  kind: review
+  publisher: Outdoors Magic
+  archived: null
+  last_ok: '2026-12-24'
+peak-design-travel-weekender-25l:
+  url: https://www.peakdesign.com/global/products/travel-weekender
+  kind: maker-page
+  publisher: Peak Design
+  archived: null
+  last_ok: '2026-12-24'
+pack-hacker-peak-design-travel-weekender-25l:
+  url: https://www.packhacker.com/travel-gear/peak-design/travel-weekender-25l/
+  kind: review
+  publisher: Pack Hacker
+  archived: null
+  last_ok: '2026-12-24'
+bellroy-venture-ready-duffel-40l:
+  url: https://bellroy.com/products/venture-ready-duffel?size=40l
+  kind: maker-page
+  publisher: Bellroy
+  archived: null
+  last_ok: '2026-12-24'
+bellroy-venture-ready-duffel-55l:
+  url: https://bellroy.com/products/venture-ready-duffel?size=55l
+  kind: maker-page
+  publisher: Bellroy
+  archived: null
+  last_ok: '2026-12-24'
+cotopaxi-allpa-60l-gear-hauler-tote:
+  url: https://www.cotopaxi.com/products/allpa-60l-gear-hauler-tote
+  kind: maker-page
+  publisher: Cotopaxi
+  archived: null
+  last_ok: '2026-12-24'
+cotopaxi-allpa-60l-gear-hauler-tote-other-colours:
+  url: https://www.cotopaxi.com/products/allpa-60l-gear-hauler-tote-6
+  kind: maker-page
+  publisher: Cotopaxi
+  archived: null
+  last_ok: '2026-12-24'
+cotopaxi-allpa-60l-gear-hauler-tote-del-dia:
+  url: https://www.cotopaxi.com/products/allpa-60l-gear-hauler-tote-del-dia
+  kind: maker-page
+  publisher: Cotopaxi
+  archived: null
+  last_ok: '2026-12-24'
+cotopaxi-allpa-60l-gear-hauler-tote-del-dia-dark:
+  url: https://www.cotopaxi.com/products/allpa-60l-gear-hauler-tote-del-dia-dark
+  kind: maker-page
+  publisher: Cotopaxi
+  archived: null
+  last_ok: '2026-12-24'
+cotopaxi-uk-allpa-60l-gear-hauler-tote-del-dia:
+  url: https://uk.cotopaxi.com/products/allpa-60l-gear-hauler-tote-del-dia-pt
+  kind: maker-page
+  publisher: Cotopaxi
+  archived: null
+  last_ok: '2026-12-24'
+cotopaxi-jp-allpa-60l-gear-hauler-tote-del-dia:
+  url: https://cotopaxi.jp/products/allpa-60l-gear-hauler-tote-del-dia
+  kind: maker-page
+  publisher: Cotopaxi
+  archived: null
+  last_ok: '2026-12-24'
+cotopaxi-allpa-30l-gear-hauler-tote:
+  url: https://www.cotopaxi.com/products/allpa-30l-gear-hauler-tote
+  kind: maker-page
+  publisher: Cotopaxi
+  archived: null
+  last_ok: '2026-12-24'
+cotopaxi-allpa-30l-gear-hauler-tote-del-dia:
+  url: https://www.cotopaxi.com/products/allpa-30l-gear-hauler-tote-del-dia-pt
+  kind: maker-page
+  publisher: Cotopaxi
+  archived: null
+  last_ok: '2026-12-24'
+cotopaxi-uk-allpa-30l-gear-hauler-tote-del-dia:
+  url: https://uk.cotopaxi.com/products/allpa-30l-gear-hauler-tote-del-dia
+  kind: maker-page
+  publisher: Cotopaxi
+  archived: null
+  last_ok: '2026-12-24'

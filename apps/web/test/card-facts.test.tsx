@@ -2,7 +2,7 @@ import type { PublicModel } from "@cj/schema";
 import { render } from "@solidjs/web";
 import { expect, it } from "vitest";
 import { BagCard, Card, cardHrefs } from "../src/Card.tsx";
-import { checklistRows, openingFact, specFacts } from "../src/card-facts.ts";
+import { checklistRows, laptopFacts, openingFact, specFacts } from "../src/card-facts.ts";
 import { CATALOGUE } from "./fixtures.ts";
 
 const source = {
@@ -223,11 +223,15 @@ it.each([
       if (note) expect(row(surface, "Laptop")?.textContent).not.toContain("Test laptop");
       else expect(row(surface, "Laptop")?.textContent).toContain("16″ Test laptop");
       expect(row(surface, "Zips")?.textContent).toContain("YKK RC coated zips");
-      const zipText = row(surface, "Zips")?.querySelector("dd")?.cloneNode(true) as Element | undefined;
-      for (const sub of zipText?.querySelectorAll(".sub") ?? []) sub.remove();
-      expect(zipText?.textContent?.replace(/\s+/g, " ").trim()).toBe(
-        "YKK RC · YKK RC coated zips · Zips with cord pulls",
-      );
+      // A source credit is a block, so on the bag page it ends its entry's line; a list card's entries share one.
+      const shown = (...entries: string[]) => (surface === bag ? entries : [entries.join(" · ")]);
+      const lines = (label: string) => {
+        const cell = row(surface, label)?.querySelector("dd")?.cloneNode(true) as Element;
+        for (const end of cell.querySelectorAll(".sub")) end.replaceWith("\n");
+        return cell.textContent?.split("\n").flatMap((line) => line.trim() || []);
+      };
+      expect(lines("Zips")).toEqual(shown("YKK RC", "YKK RC coated zips", "Zips with cord pulls"));
+      expect(lines("Laptop")).toEqual(shown("14″", ...(note ? [] : ["16″ Test laptop"]), "Side zip"));
     }
     expect(listing.querySelectorAll(".specs a.ext")).toHaveLength(0);
     const linksIn = (label: string) =>
@@ -262,7 +266,7 @@ it.each([
     for (const node of row(bag, "Zips")?.querySelector("dd")?.childNodes ?? []) {
       if (node.nodeType === node.ELEMENT_NODE && (node as Element).matches(".sub")) {
         zipEntries.push({
-          text: words.replace(/\s+/g, " ").trim().replace(/^· /, ""),
+          text: words.replace(/\s+/g, " ").trim(),
           links: [...(node as Element).querySelectorAll("a")].map((a) => [
             a.getAttribute("href"),
             a.getAttribute("aria-label"),
@@ -529,5 +533,132 @@ it("shows packed figures and their credits only on the bag, with pounds marked c
   } finally {
     disposeBag();
     disposeListing();
+  }
+});
+
+const makerPage = { ...source, name: "Maker page", url: "https://example.org/maker", archived: undefined };
+const makerPageArchived = { ...makerPage, archived: "https://archive.example.org/maker" };
+const fitGuide = { ...source, name: "Fit guide", url: "https://example.org/fit", archived: undefined };
+
+it.each([
+  {
+    name: "the same size from the same source",
+    size: [16, makerPage],
+    fits: [16, "laptop", makerPage],
+    listing: "16″",
+    bag: "16″ per Maker page",
+    links: [makerPage.url],
+  },
+  {
+    name: "the same size from the same source with an archived copy",
+    size: [16, makerPageArchived],
+    fits: [16, "laptop", makerPageArchived],
+    listing: "16″",
+    bag: "16″ per Maker page (archived copy)",
+    links: [makerPageArchived.url, makerPageArchived.archived],
+  },
+  {
+    name: "the same size from two sources",
+    size: [16, makerPage],
+    fits: [16, "laptop", fitGuide],
+    listing: "16″",
+    bag: "16″ per Maker page per Fit guide",
+    links: [makerPage.url, fitGuide.url],
+  },
+  {
+    name: "two sizes from one source",
+    size: [15, makerPage],
+    fits: [16, "laptop", makerPage],
+    listing: "15″ · 16″ laptop",
+    bag: "15″ per Maker page 16″ laptop per Maker page",
+    links: [makerPage.url, makerPage.url],
+  },
+  {
+    name: "the same size and source with a named laptop",
+    size: [16, makerPage],
+    fits: [16, "Test Book Pro", makerPage],
+    listing: "16″ Test Book Pro",
+    bag: "16″ Test Book Pro per Maker page",
+    links: [makerPage.url],
+  },
+  {
+    name: "the same size with a laptop only the second source names",
+    size: [16, makerPage],
+    fits: [16, "Test Book Pro", fitGuide],
+    listing: "16″ · 16″ Test Book Pro",
+    bag: "16″ per Maker page 16″ Test Book Pro per Fit guide",
+    links: [makerPage.url, fitGuide.url],
+  },
+] as const)("prints a laptop size once unless its facts differ: $name", ({ size, fits, listing, bag, links }) => {
+  const base = CATALOGUE.models[1];
+  const b = base?.builds[0];
+  if (!base || !b) throw new Error("No single-build fixture");
+  const model: PublicModel = {
+    ...base,
+    builds: [
+      {
+        ...b,
+        laptopInches: size[0],
+        laptopSource: size[1],
+        card: {
+          opens: null,
+          laptopAccess: null,
+          laptopFits: { value: { inches: fits[0], device: fits[1] }, source: fits[2] },
+          zips: [],
+          maxLoad: null,
+          hipBelt: null,
+          loadLifters: null,
+          frameSheet: null,
+          bottlePockets: null,
+          hiddenPocket: null,
+          luggagePassThrough: null,
+        },
+      },
+    ],
+  };
+  const root = document.createElement("div");
+  const laptop = () =>
+    [...root.querySelectorAll(".specs > div")].find((row) => row.querySelector("dt")?.textContent === "Laptop");
+  const text = () => laptop()?.querySelector("dd")?.textContent?.replace(/\s+/g, " ").trim();
+  const disposeListing = render(() => <Card model={model} drawing={undefined} pxPerMm={0.4} />, root);
+  expect(text()).toBe(listing);
+  disposeListing();
+  root.replaceChildren();
+  const disposeBag = render(() => <BagCard model={model} drawing={undefined} />, root);
+  expect(text()).toBe(bag);
+  expect([...(laptop()?.querySelectorAll("a") ?? [])].map((a) => a.getAttribute("href"))).toEqual(links);
+  for (const href of links) expect(cardHrefs(model)).toContain(href);
+  disposeBag();
+});
+
+it.each([
+  { name: "fit", size: "2026-12-16", fits: "2026-12-10" },
+  { name: "size", size: "2026-12-10", fits: "2026-12-16" },
+])("dates a laptop size and fit from one page by the earlier check, here the $name's", ({ size, fits }) => {
+  const base = CATALOGUE.models[1];
+  const b = base?.builds[0];
+  if (!base || !b) throw new Error("No single-build fixture");
+  for (const device of ["laptop", "Test Book Pro"]) {
+    const facts = laptopFacts({
+      ...b,
+      laptopInches: 16,
+      laptopSource: { ...makerPage, checked: size },
+      card: {
+        opens: null,
+        laptopAccess: null,
+        laptopFits: { value: { inches: 16, device }, source: { ...makerPage, checked: fits } },
+        zips: [],
+        maxLoad: null,
+        hipBelt: null,
+        loadLifters: null,
+        frameSheet: null,
+        bottlePockets: null,
+        hiddenPocket: null,
+        luggagePassThrough: null,
+      },
+    });
+    expect(facts.map(({ credits }) => credits.map(({ source }) => source))).toEqual([
+      [{ ...makerPage, checked: "2026-12-10" }],
+    ]);
   }
 });

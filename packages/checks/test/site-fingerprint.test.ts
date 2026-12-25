@@ -234,6 +234,13 @@ describe("siteSnapshot, serialization, parsing and header normalization", () => 
     expect(performance.now() - started).toBeLessThan(1_000);
   });
 
+  it("normalizeHeaders ignores hash changes in the bag pages' own policy too", () => {
+    const withBags = (hash: string) =>
+      `${CSP_HEADERS}/bags/*\n  ! Content-Security-Policy\n  Content-Security-Policy: style-src 'sha256-${hash}='\n`;
+    expect(normalizeHeaders(withBags("A"))).toBe(normalizeHeaders(withBags("B")));
+    expect(normalizeHeaders(withBags("A"))).not.toBe(normalizeHeaders(CSP_HEADERS));
+  });
+
   it("normalizeHeaders keeps the hashes of a policy on any other rule, and spacing", () => {
     const withRule = (hash: string) =>
       `${CSP_HEADERS}/fabrics/*\n  Content-Security-Policy: style-src 'sha256-${hash}='\n`;

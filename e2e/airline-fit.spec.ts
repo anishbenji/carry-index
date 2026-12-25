@@ -1,5 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
+import { CARDS_IN_HTML } from "../apps/web/src/routes.ts";
+import { backpacksByWeight } from "./drawing-catalogue.ts";
 import { gotoReady, paged, watch } from "./ready.ts";
 
 const path = "/bags/ctactical-ct21-plus";
@@ -241,6 +243,29 @@ test("list cards share one summary and keep the airline panel off the list", asy
   expect(problems).toEqual([]);
 });
 
+test("At a glance keeps its space above airline fit on a bag without points, on its page and its card", {
+  tag: "@once",
+}, async ({ page }) => {
+  for (const at of [path, "/backpacks"])
+    for (const width of [320, 390, 768, 1280]) {
+      await page.setViewportSize({ width, height: 900 });
+      await gotoReady(page, at);
+      const card = page.locator("div.card:has(.reviews), .cards > .card:has(.reviews)").first();
+      await card.scrollIntoViewIfNeeded();
+      const gaps = await card.evaluate((el) => {
+        const shown = (selector: string) => [...el.querySelectorAll(selector)].find((each) => each.checkVisibility());
+        const gapTo = (selector: string) =>
+          (shown(selector)?.getBoundingClientRect().top ?? Number.NaN) -
+          (shown(".ataglance")?.getBoundingClientRect().bottom ?? Number.NaN);
+        const points = gapTo(".reviews > *");
+        el.querySelector(".reviews")?.remove();
+        return { points, fit: gapTo(".af") };
+      });
+      expect(gaps.points, `${at} ${width}`).toBeGreaterThan(0);
+      expect(gaps.fit, `${at} ${width}`).toBeCloseTo(gaps.points, 1);
+    }
+});
+
 test.describe("list cards without JavaScript", () => {
   test.use({ javaScriptEnabled: false });
   test("leave no blank chart space and link to the bag", async ({ page }) => {
@@ -253,8 +278,10 @@ test.describe("list cards without JavaScript", () => {
 });
 
 test("airline counts follow the selected version and the version left by a fabric filter", async ({ page }) => {
-  await gotoReady(page, "/backpacks");
-  const card = page.locator("#bag-aer-city-pack-2");
+  const id = "bag-aer-city-pack-2";
+  const part = Math.floor(backpacksByWeight().indexOf(id) / CARDS_IN_HTML) + 1;
+  await gotoReady(page, part > 1 ? `/backpacks/page/${part}` : "/backpacks");
+  const card = page.locator(`#${id}`);
   const fit = card.locator(".af");
   await fit.scrollIntoViewIfNeeded();
   await expect(fit).toContainText("Carry-on weight");

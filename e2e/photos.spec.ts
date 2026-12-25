@@ -4,10 +4,11 @@ import { expect, test } from "@playwright/test";
 import { bagLayout } from "../apps/web/src/drawing-scale.ts";
 import { BODY_BOXES, BODY_CENTRES, DRAWINGS } from "../apps/web/src/drawings.ts";
 import { curlyQuotes } from "../apps/web/src/markdown.ts";
-import { approvedViews, exportedDrawingSets, exportedModels } from "./drawing-catalogue.ts";
+import { approvedViews, exportedDrawingSets, exportedModels, recordedViews } from "./drawing-catalogue.ts";
 import { drawingPaint, paintedPixel } from "./drawing-paint.ts";
 import { PHOTO_PAGE, syntheticGallery } from "./photos-fixture.ts";
 import { gotoReady, oneColumn, watch } from "./ready.ts";
+import { sizesOf, TILTED, tiltedLines } from "./tilted-lines.ts";
 
 const KEY_BREAKPOINTS = new Set([320, 390, 1280]);
 
@@ -129,7 +130,10 @@ test(
   },
 );
 
-async function checkLabelClearance(draw: Locator, context: string) {
+/** The least room a live bag may leave beside either end of a width or depth line (`bagLayout` counts some). */
+const LINE_ROOM = 3;
+
+async function checkLabelClearance(draw: Locator, slug: string, context: string) {
   const clearances = await draw.evaluate((el) => {
     const panel = el.getBoundingClientRect();
     const caption = el.querySelector(".fig-cap");
@@ -155,6 +159,36 @@ async function checkLabelClearance(draw: Locator, context: string) {
       expect(part[edge], `${context} ${part.text} ${edge}`).toBeGreaterThanOrEqual(8);
     }
   }
+  // A width or depth line is drawn to scale and can be wider than its `.dw`; a height line is its `.dh`, checked above.
+  const views = await draw.evaluate((el) => {
+    const panel = el.getBoundingClientRect();
+    const shown = (part: Element) => part.checkVisibility({ opacityProperty: true, visibilityProperty: true });
+    return [...el.querySelectorAll(".dviews .vw")].flatMap((view) => {
+      const image = view.querySelector("img");
+      if (!image || !shown(image)) return [];
+      const lines = [...view.querySelectorAll(".dw span svg")].filter(shown).map((svg) => {
+        const line = svg.getBoundingClientRect();
+        return { width: line.width, left: line.left - panel.left, right: panel.right - line.right };
+      });
+      return [{ name: /-sketch-(\w+)\.svg/.exec(image.src)?.[1], lines }];
+    });
+  });
+  const sized = exportedModels()
+    .find((model) => model.slug === slug)
+    ?.builds.every((build) => build.dimensionsMm);
+  expect(sized, `${context}: a published width and depth`).toBe(true);
+  expect(views.length, context).toBeGreaterThan(0);
+  for (const { name, lines } of views) {
+    // No published length fits the ¾ view, and a tilted bag's height line is drawn like its width line.
+    const expected = name === "iso" ? 0 : name && TILTED[slug]?.[name] ? 2 : 1;
+    expect(lines, `${context} ${name}: lines drawn`).toHaveLength(expected);
+    for (const line of lines) {
+      expect(line.width, `${context} ${name} line`).toBeGreaterThan(0);
+      for (const edge of ["left", "right"] as const) {
+        expect(line[edge], `${context} ${name} line ${edge}`).toBeGreaterThanOrEqual(LINE_ROOM);
+      }
+    }
+  }
 }
 
 for (const slug of ["ula-cicada-22l", "tortuga-superlite-backpack", "ula-dragonfly-30l"]) {
@@ -174,7 +208,7 @@ for (const slug of ["ula-cicada-22l", "tortuga-superlite-backpack", "ula-dragonf
       const initial = await draw.boundingBox();
       for (const checked of [false, true]) {
         await switchViews.setChecked(checked);
-        await checkLabelClearance(draw, `${slug} ${width} ${checked}`);
+        await checkLabelClearance(draw, slug, `${slug} ${width} ${checked}`);
         const bounds = await draw.evaluate((el) => {
           const box = el.getBoundingClientRect();
           return {
@@ -229,7 +263,11 @@ test("photo-free desktop sketches stay at the top of their column", { tag: "@onc
   const panel = await draw.boundingBox();
   const views = await draw.locator(".v-fs").boundingBox();
   const back = await draw.locator(".v-bi").boundingBox();
-  const caption = await draw.locator(".fig-cap").boundingBox();
+  // The four views share the first caption; each open view, or else the packed one, has its own below them.
+  const count = (view: string) => bag.drawings.filter((drawing) => drawing.view === view).length;
+  const captions = draw.locator(".fig-cap");
+  await expect(captions, `${bag.slug}'s captions`).toHaveCount(1 + (count("open") || count("packed")));
+  const caption = await captions.first().boundingBox();
   expect(views?.y).toBeLessThanOrEqual((panel?.y ?? 0) + 2);
   expect(back?.y).toBeLessThanOrEqual((panel?.y ?? 0) + 300);
   expect(caption?.y).toBeLessThanOrEqual((back?.y ?? 0) + 300);
@@ -266,29 +304,33 @@ for (const { widths, third } of LABEL_WIDTHS.flatMap((widths) => THIRDS.map((thi
       if (!body) throw Error(`${slug}: no body box`);
       const model = models.find((model) => model.slug === slug);
       if (!model) throw Error(`${slug}: no catalogue record`);
-      const scaled = approvedViews(slug).length;
+      const recorded = recordedViews(slug);
+      const scaled = recorded.length;
       const unscaled = model.drawings.length - scaled;
       const { wide } = bagLayout(exportedDrawingSets()[slug], true);
-      const second = wide ? 1 : 2;
+      // A wide bag's back stands beside its side, so its second pair is the ¾ alone (D395), as for a bag without a back.
+      const behind = recorded.filter((view) => view === "iso" || (view === "back" && !wide));
+      const second = behind.length;
+      const switchName = second > 1 ? /^Back & ¾ views/ : behind[0] === "back" ? /^Back view/ : /^¾ view/;
       for (const width of widths) {
         await openAtWidth(page, `/bags/${slug}`, width);
         const draw = page.locator("div.card .draw");
-        // A wide bag's back stands beside its side, and its second pair is the ¾ alone (D395).
-        const first = oneColumn(page) ? scaled - second : scaled;
+        const switched = oneColumn(page) && second > 0;
+        const first = switched ? scaled - second : scaled;
         const context = `${slug} ${width}`;
+        await expect(page.locator("div.card .vsw:visible"), context).toHaveCount(switched ? 1 : 0);
         const scales: number[] = [];
         const heights: number[] = [];
         const rulers: number[] = [];
         const captions: number[] = [];
-        for (const checked of oneColumn(page) ? [false, true] : [false]) {
-          if (oneColumn(page))
-            await page.getByRole("checkbox", { name: wide ? /^¾ view/ : /Back & ¾ views/ }).setChecked(checked);
+        for (const checked of switched ? [false, true] : [false]) {
+          if (switched) await page.getByRole("checkbox", { name: switchName }).setChecked(checked);
           const images = draw.locator(".dviews img:visible");
           await expect(page.locator("div.card :is(.draw,.unscaled-panel) img:visible"), context).toHaveCount(
             (checked ? second : first) + unscaled,
           );
           await images.evaluateAll((els) => Promise.all(els.map((el) => (el as HTMLImageElement).decode())));
-          await checkLabelClearance(draw, `${context} ${checked}`);
+          await checkLabelClearance(draw, slug, `${context} ${checked}`);
           rulers.push(
             ...(await draw
               .locator(".dviews .dh:visible")
@@ -306,7 +348,45 @@ for (const { widths, third } of LABEL_WIDTHS.flatMap((widths) => THIRDS.map((thi
             )),
           );
         }
-        if (wide && oneColumn(page)) await page.getByRole("checkbox", { name: /^¾ view/ }).setChecked(false);
+        if (wide && switched) await page.getByRole("checkbox", { name: /^¾ view/ }).setChecked(false);
+        if (switched) {
+          expect(heights[1], context).toBe(heights[0]);
+          expect(captions[1], context).toBe(captions[0]);
+        }
+        expect(scales, context).toHaveLength(scaled);
+        const measured = recorded.includes("iso") ? scales.slice(0, -1) : scales;
+        expect(Math.max(...measured) / Math.min(...measured) - 1, context).toBeLessThan(0.015);
+        if (!recorded.includes("back")) {
+          expect(rulers, `${context}: one height line`).toHaveLength(1);
+          if (!recorded.includes("iso")) continue;
+          const iso = await draw.locator(".v-bi").evaluate((pair) => {
+            const image = pair.querySelector("img")?.getBoundingClientRect();
+            const label = pair.querySelector(".vlab")?.getBoundingClientRect();
+            const panel = pair.closest(".draw")?.getBoundingClientRect();
+            if (!image || !label || !panel) throw Error("Missing ¾ view");
+            return { height: image.height, gap: label.top - image.bottom, right: panel.right - image.right };
+          });
+          expect(iso.gap, `${context}: ¾ label clear of its drawing`).toBeGreaterThanOrEqual(0);
+          if (wide) continue;
+          if (width < 900) expect(iso.right, context).toBeGreaterThanOrEqual(8);
+          // As tall as the front with a back row's strap clearance, width line and label under it: 28 px.
+          if (switched) await page.getByRole("checkbox", { name: /^¾ view/ }).setChecked(false);
+          const front = await draw.locator(".v-fs img").first().boundingBox();
+          const target = (front?.height ?? 0) + 28 * (scales[0] ?? 0);
+          expect(Math.abs(iso.height - target), `${context}: ¾ beside the front`).toBeLessThanOrEqual(2);
+          continue;
+        }
+        // Bounds of a turned line hold more than the line, so true-length-lines.spec.ts measures a tilted bag's.
+        if (BODY_BOXES[code]?.back?.[3] !== undefined) {
+          expect(wide, `${context}: no ¾ view beside the back`).toBe(true);
+          await expect(draw.locator(".tilt-line .dim:visible"), context).toHaveCount(4);
+          const turned = await page.evaluate(tiltedLines, { bodies: TILTED, sizes: sizesOf([model]) });
+          expect(
+            turned.map(({ view, inked, touching }) => ({ view, inked, touching })),
+            `${context}: size labels clear of the bag`,
+          ).toEqual(["front", "back"].map((view) => ({ view, inked: 0, touching: 0 })));
+          continue;
+        }
         const back = draw.locator(wide ? ".v-fs > .vw:has(.dh) ~ .vw:has(.dh)" : ".v-bi");
         expect(await back.locator(".dim:visible").count(), context).toBe(2);
         expect(rulers.length, context).toBeGreaterThanOrEqual(2);
@@ -341,22 +421,36 @@ for (const { widths, third } of LABEL_WIDTHS.flatMap((widths) => THIRDS.map((thi
         }, body[1] / body[2][3]);
         expect(result.overlaps, context).toEqual([]);
         expect(Math.abs(result.end), context).toBeLessThanOrEqual(1);
-        if (oneColumn(page)) {
-          expect(heights[1], context).toBe(heights[0]);
-          expect(captions[1], context).toBe(captions[0]);
-        }
-        expect(scales, context).toHaveLength(noSide ? 3 : 4);
-        const measured = scales.slice(0, -1);
-        expect(Math.max(...measured) / Math.min(...measured) - 1, context).toBeLessThan(0.015);
         if (!wide) {
           // The two-row ¾ stands as tall as the back to its width line, or as its share of the row allows.
-          expect(Math.abs(result.iso - result.target), context).toBeLessThanOrEqual(2);
+          if (recorded.includes("iso")) expect(Math.abs(result.iso - result.target), context).toBeLessThanOrEqual(2);
           if (width < 900) expect(result.right, context).toBeGreaterThanOrEqual(8);
         }
       }
     }
   });
 }
+
+test("a ¾ too wide for its desktop row yields, so the back's labels stay inside the drawing area", {
+  tag: "@once",
+}, async ({ page }) => {
+  const sized = new Set(
+    exportedModels().flatMap(({ slug, builds }) => (builds.every((build) => build.dimensionsMm) ? slug : [])),
+  );
+  const slug = Object.entries(exportedDrawingSets()).find(
+    ([slug, set]) => sized.has(slug) && set.back && !set.back.tilt && set.iso && !bagLayout(set, true).wide,
+  )?.[0];
+  if (!slug) throw new Error("No two-row bag with published dimensions has a back and a ¾");
+  await openAtWidth(page, `/bags/${slug}`, 1280);
+  const draw = page.locator("div.card .draw");
+  const right = await draw.locator(".v-bi .vw:last-child img").evaluate((img: HTMLImageElement) => {
+    img.width *= 2;
+    img.height *= 2;
+    return (img.closest(".draw")?.getBoundingClientRect().right ?? 0) - img.getBoundingClientRect().right;
+  });
+  expect(right, slug).toBeGreaterThanOrEqual(8);
+  await checkLabelClearance(draw, slug, slug);
+});
 
 test("maximum captions reflow at 200 percent text with reachable credits", async ({ page, context }) => {
   await syntheticGallery(page);
@@ -478,7 +572,8 @@ test("every live bag captions drawings by view without repeating its name", { ta
     await opening.click();
     await page.getByRole("dialog").waitFor();
     const captions = await page.locator(".viewer figcaption").allTextContents();
-    const expected = approvedViews(slug).length === 3 ? ["Front", "Back", "¾"] : ["Front", "Side", "Back", "¾"];
+    const names: Record<string, string> = { front: "Front", side: "Side", back: "Back", iso: "¾" };
+    const expected = recordedViews(slug).map((view) => names[view] ?? view);
     if (model?.drawings.some((d) => d.view === "packed")) expected.push("Packed");
     for (const drawing of model?.drawings ?? []) {
       if (drawing.view === "open" && drawing.label) expected.push(drawing.label);

@@ -62,11 +62,25 @@
 #vplot [aria-disabled="true"] {
   opacity: 0.45;
 }
-#vplot small span {
+/* The first list is every colour, unseen, under the ones shown: the key keeps its height when the filters hide some. */
+#vplot small {
+  display: grid;
+  line-height: 1.74;
+}
+#vplot small > bdi {
+  grid-area: 1 / 1;
+}
+#vplot small > bdi:first-child {
+  visibility: hidden;
+}
+#vplot bdi > * {
   white-space: nowrap;
   margin-right: 0.8em;
 }
-#vplot small span::before {
+#vplot bdi > :not([hidden]) {
+  display: inline-block;
+}
+#vplot bdi > ::before {
   content: "● ";
   color: var(--ink);
 }
@@ -117,8 +131,21 @@
 /* One finger always scrolls the page, zoomed or not. Two move and pinch the chart. */
 #vplot svg[aria-busy] {
   touch-action: pan-x pan-y;
-  /* The plot's corner, inside the margins `draw` leaves for the axes. */
   transform-origin: 43px 25px;
+}
+/* Keep the plot on its own layer while the scale changes. The clip stays in the margins. */
+#vplot .touch-axes {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+#vplot .chart-wrap > div:has(+ .touch-axes:not(:empty)) {
+  clip-path: inset(25px 17px 35px 43px);
+}
+#vplot .chart-wrap > div:has(+ .touch-axes:not(:empty)) svg.chart > g:first-of-type {
+  display: none;
 }
 #vplot [data-point] {
   cursor: pointer;
