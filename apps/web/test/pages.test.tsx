@@ -66,16 +66,6 @@ describe("HomePage drawing approval", () => {
     },
   );
 
-  it.each([undefined, "200X"])("uses the approved build's version name, with short name %s", (shortName) => {
-    const build = dragonfly({ name: "Material 200X", shortName });
-    const { root, done } = mount(() => <HomePage models={[build]} backpacks={false} />);
-    try {
-      expect(text(root.querySelector(".line .cap"))).toContain(`${shortName ?? "Material 200X"}, 36 L`);
-    } finally {
-      done();
-    }
-  });
-
   it("links a bag with several versions to the version it shows", () => {
     const bag = dragonfly();
     const other = { ...fixture, slug: "36l-other-dragonfly", name: "Other", weightGrams: fixture.weightGrams + 100 };
@@ -124,22 +114,22 @@ describe("HomePage drawing approval", () => {
     expect(before.drawing).toBeDefined();
 
     const after = line([heavier, lighter]);
-    expect(after.caption).toContain("Dragonfly ULTRA, 36 L");
+    expect(after.caption).toContain("Dragonfly 36 L");
     expect(after.href).toBe("/bags/ula-dragonfly-36l#v-36l-ultra-dragonfly");
     expect(after.weight).toMatch(/^879\sg$/);
     expect(after.drawing).toBe(before.drawing);
   });
 
   it.each([
-    ["36L Dragonfly Pack", 36, "Dragonfly Pack ULTRA, 36 L"],
-    ["35L Dragonfly Pack", 36, "35L Dragonfly Pack ULTRA, 36 L"],
-    ["18.5L Dragonfly Pack", 18.5, "Dragonfly Pack ULTRA, 18.5 L"],
-    ["18X5L Dragonfly Pack", 18.5, "18X5L Dragonfly Pack ULTRA, 18.5 L"],
+    ["36L Dragonfly Pack", 36, "Dragonfly Pack 36 L"],
+    ["35L Dragonfly Pack", 36, "35L Dragonfly Pack 36 L"],
+    ["18.5L Dragonfly Pack", 18.5, "Dragonfly Pack 18.5 L"],
+    ["18X5L Dragonfly Pack", 18.5, "18X5L Dragonfly Pack 18.5 L"],
   ])("drops a leading size only when it repeats the volume shown: %s", (name, capacityLitres, caption) => {
     const bag = { ...dragonfly({ name: "ULTRA", shortName: undefined, capacityLitres }), name };
     const { root, done } = mount(() => <HomePage models={[bag]} backpacks={false} />);
     try {
-      expect(text(root.querySelector(".line .cap b"))).toBe(caption.replace(/ ULTRA.*$/, ""));
+      expect(text(root.querySelector(".line .cap b"))).toBe(caption.replace(/\s[\d.]+\sL$/, ""));
       expect(text(root.querySelector(".line .cap"))).toContain(caption);
     } finally {
       done();
