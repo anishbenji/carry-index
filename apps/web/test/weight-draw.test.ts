@@ -207,7 +207,7 @@ it.each([false, true])(
       ["far", "Far", "Far", 0, [[70, 1700, 0, "4 lb"]]],
     ]);
     const scale = chartScale(bags, "backpacks", true);
-    /** The bags named over the band, once each such name is checked to be clear of the band's caption and its own dot. */
+    /** The bags named over the band, once each such name is checked to be clear of the band's caption. */
     const over = async (active: Set<string> | null) => {
       const { shapes, plot } = await draw(bags, 640, 1120, active, imperial, false, async () => {}, undefined, scale);
       const drawn = all(shapes);
