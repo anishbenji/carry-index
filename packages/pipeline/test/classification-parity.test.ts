@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
+import { FABRICS } from "../../schema/src/bag.ts";
 import { BAG_TYPES, CARRY_MODES, NO_CARRY_TYPES } from "../../schema/src/bag-types.ts";
 import { CATEGORY_REASON_PATTERN, modelFields } from "../src/catalogue.ts";
 
@@ -27,7 +28,10 @@ describe("the classification vocabulary is the same everywhere it is written", (
     allOf: Condition[];
   }
   const json = JSON.parse(repoFile("schema/carry-journal.schema.json")) as {
-    $defs: { bagFile: { properties: { model: JsonModel } } };
+    $defs: {
+      bagFile: { properties: { model: JsonModel } };
+      variant: { properties: { fabric: { properties: { listed_as: { items: { enum: string[] } } } } } };
+    };
   };
   const model = json.$defs.bagFile.properties.model;
   const guide = repoFile("docs/bag-types.md");
@@ -53,6 +57,10 @@ describe("the classification vocabulary is the same everywhere it is written", (
       then.properties?.carry_modes?.minItems === 1 ? (when.properties.category.enum ?? []) : [],
     );
     expect(needModes).toEqual(types.filter((type) => !(NO_CARRY_TYPES as readonly string[]).includes(type)));
+  });
+
+  it("names every listed fabric in the JSON schema", () => {
+    expect(json.$defs.variant.properties.fabric.properties.listed_as.items.enum).toEqual([...FABRICS]);
   });
 
   it("keeps the model's keys in the JSON schema and the export's reader equal", () => {
