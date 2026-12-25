@@ -2598,24 +2598,87 @@
   },
   {
     "file": "drawings-scale.spec.ts",
-    "title": "at 320 px a bag page's drawing paints its box to the bottom",
+    "title": "at 320 px a bag page's drawing paints its box to the bottom (part 1 of 4)",
     "tag": "phone-light",
     "reason": "Sets a 320 px phone width explicitly; dark changes colour only.",
-    "proof": "Proved: drop the bag-page 3/4 height:auto rule in bag.css -> fails phone-light at 320 px (Matador 18L Personal Item Travel Pack 3/4 foot 2.9 px above its box)."
+    "proof": "Proved: drop the bag-page 3/4 height:auto rule in bag.css -> fails phone-light at 320 px (able-carry-thirteen-daybag-13l 3/4 foot 3.1 px above its box)."
   },
   {
     "file": "drawings-scale.spec.ts",
-    "title": "at 380 px a bag page's drawing paints its box to the bottom",
+    "title": "at 320 px a bag page's drawing paints its box to the bottom (part 2 of 4)",
+    "tag": "phone-light",
+    "reason": "Sets a 320 px phone width explicitly; dark changes colour only.",
+    "proof": "Proved: drop the bag-page 3/4 height:auto rule in bag.css -> fails phone-light at 320 px (scarters-terminal-backpack-t2 3/4 foot 5.0 px above its box)."
+  },
+  {
+    "file": "drawings-scale.spec.ts",
+    "title": "at 320 px a bag page's drawing paints its box to the bottom (part 3 of 4)",
+    "tag": "phone-light",
+    "reason": "Sets a 320 px phone width explicitly; dark changes colour only.",
+    "proof": "Proved: drop the bag-page 3/4 height:auto rule in bag.css -> fails phone-light at 320 px (scarters-terminal-backpack-v1 3/4 foot 1.5 px above its box)."
+  },
+  {
+    "file": "drawings-scale.spec.ts",
+    "title": "at 320 px a bag page's drawing paints its box to the bottom (part 4 of 4)",
+    "tag": "phone-light",
+    "reason": "Sets a 320 px phone width explicitly; dark changes colour only.",
+    "proof": "Proved: drop the bag-page 3/4 height:auto rule in bag.css -> fails phone-light at 320 px (matador-18l-personal-item-travel-pack 3/4 foot 2.9 px above its box)."
+  },
+  {
+    "file": "drawings-scale.spec.ts",
+    "title": "at 380 px a bag page's drawing paints its box to the bottom (part 1 of 4)",
     "tag": "phone-light",
     "reason": "Sets a 380 px phone width explicitly; dark changes colour only.",
-    "proof": "Proved: drop the bag-page 3/4 height:auto rule in bag.css -> fails phone-light at 380 px (Aer City Pack Pro 2 24L 3/4 foot 6.1 px above its box)."
+    "proof": "Proved: drop the bag-page 3/4 height:auto rule in bag.css -> fails phone-light at 380 px (able-carry-thirteen-daybag-13l 3/4 foot 14.6 px above its box)."
   },
   {
     "file": "drawings-scale.spec.ts",
-    "title": "at 390 px a bag page's drawing paints its box to the bottom",
+    "title": "at 380 px a bag page's drawing paints its box to the bottom (part 2 of 4)",
+    "tag": "phone-light",
+    "reason": "Sets a 380 px phone width explicitly; dark changes colour only.",
+    "proof": "Proved: drop the bag-page 3/4 height:auto rule in bag.css -> fails phone-light at 380 px (fyro-levo-36l 3/4 foot 7.2 px above its box)."
+  },
+  {
+    "file": "drawings-scale.spec.ts",
+    "title": "at 380 px a bag page's drawing paints its box to the bottom (part 3 of 4)",
+    "tag": "phone-light",
+    "reason": "Sets a 380 px phone width explicitly; dark changes colour only.",
+    "proof": "Proved: drop the bag-page 3/4 height:auto rule in bag.css -> fails phone-light at 380 px (pioneer-carry-panda-pack 3/4 foot 7.2 px above its box)."
+  },
+  {
+    "file": "drawings-scale.spec.ts",
+    "title": "at 380 px a bag page's drawing paints its box to the bottom (part 4 of 4)",
+    "tag": "phone-light",
+    "reason": "Sets a 380 px phone width explicitly; dark changes colour only.",
+    "proof": "Proved: drop the bag-page 3/4 height:auto rule in bag.css -> fails phone-light at 380 px (able-carry-daily-plus-21l 3/4 foot 8.1 px above its box)."
+  },
+  {
+    "file": "drawings-scale.spec.ts",
+    "title": "at 390 px a bag page's drawing paints its box to the bottom (part 1 of 4)",
     "tag": "phone-light",
     "reason": "Sets a 390 px phone width explicitly; dark changes colour only.",
-    "proof": "Proved: drop the bag-page 3/4 height:auto rule in bag.css -> fails phone-light at 390 px (Matador 18L Personal Item Travel Pack 3/4 foot 8.6 px above its box)."
+    "proof": "Proved: drop the bag-page 3/4 height:auto rule in bag.css -> fails phone-light at 390 px (able-carry-thirteen-daybag-13l 3/4 foot 8.6 px above its box)."
+  },
+  {
+    "file": "drawings-scale.spec.ts",
+    "title": "at 390 px a bag page's drawing paints its box to the bottom (part 2 of 4)",
+    "tag": "phone-light",
+    "reason": "Sets a 390 px phone width explicitly; dark changes colour only.",
+    "proof": "Proved: drop the bag-page 3/4 height:auto rule in bag.css -> fails phone-light at 390 px (fyro-levo-36l 3/4 foot 1.0 px above its box)."
+  },
+  {
+    "file": "drawings-scale.spec.ts",
+    "title": "at 390 px a bag page's drawing paints its box to the bottom (part 3 of 4)",
+    "tag": "phone-light",
+    "reason": "Sets a 390 px phone width explicitly; dark changes colour only.",
+    "proof": "Proved: drop the bag-page 3/4 height:auto rule in bag.css -> fails phone-light at 390 px (pioneer-carry-panda-pack 3/4 foot 0.7 px above its box)."
+  },
+  {
+    "file": "drawings-scale.spec.ts",
+    "title": "at 390 px a bag page's drawing paints its box to the bottom (part 4 of 4)",
+    "tag": "phone-light",
+    "reason": "Sets a 390 px phone width explicitly; dark changes colour only.",
+    "proof": "Proved: drop the bag-page 3/4 height:auto rule in bag.css -> fails phone-light at 390 px (able-carry-daily-plus-21l 3/4 foot 2.1 px above its box)."
   },
   {
     "file": "drawings-scale.spec.ts",

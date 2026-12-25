@@ -477,13 +477,15 @@ async function narrowedViews(page: Page, widths: readonly number[], slugs = Obje
 
 // 380 px is where the Aer City Pack Pro 2 24L's 3/4 lifted under the old CSS; 320 and 390 the Matador 18L Personal Item Travel Pack's.
 const DRAWN_WIDTHS = [320, 380, 390];
-// One test a width, so none nears its time limit as bags are added.
 for (const width of DRAWN_WIDTHS) {
-  test(`at ${width} px a bag page's drawing paints its box to the bottom`, { tag: "@phone-light" }, async ({
-    page,
-  }) => {
-    await narrowedViews(page, [width]);
-  });
+  for (let part = 1; part <= PAGE_PARTS; part++) {
+    test(`at ${width} px a bag page's drawing paints its box to the bottom (part ${part} of ${PAGE_PARTS})`, {
+      tag: "@phone-light",
+    }, async ({ page }) => {
+      const slugs = Object.keys(DRAWINGS).filter((_, i) => i % PAGE_PARTS === part - 1);
+      await narrowedViews(page, [width], slugs);
+    });
+  }
 }
 
 test("at a phone width some bag page's column narrows a view, so the checks above cover one", {
