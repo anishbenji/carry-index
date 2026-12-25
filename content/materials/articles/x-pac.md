@@ -41,11 +41,11 @@ A few styles break the pattern. The "Soft" versions of VX21 and VX07 list no fil
 X-Pac dates its 4-layer collection to the mid-2000s [^10]. On 23 Oct 2026, the X-Pac range included X3, X4, RX, LiteSkin, hyperTEC and X-Pac Tactical [^17].
 
 - **X3.** Three layers. X21, X42, X50, X51, X33, the cotton-duck X11 and others [^3].
-- **X4.** Four layers with a taffeta backer: VX21, VX42, VX07 Ripstop, RVX25, UVX40 [^4]. VX21 Ocean Edition has a recycled nylon face made from discarded fishing nets, and its X-PLY and 50D taffeta backer are recycled polyester *(maker claim)* [^56][^57].
-- **RX.** Faces of 100% post-consumer polyester from US bottles, announced in November 2021 as RX15, RX30 and RX36 [^18]. DP's own X-Pac page dates the launch to 2022 [^19].
+- **X4.** Four layers with a taffeta backer: VX21, VX42, VX07 Ripstop, RVX25, UVX40 [^4]. VX21 Ocean Edition has a recycled nylon face made from discarded fishing nets, and its X-PLY and 50D taffeta backer are recycled polyester *(maker claim)* [^55][^56].
+- **RX.** Faces of 100% post-consumer polyester from US bottles, announced in Nov 2021 as RX15, RX30 and RX36 [^18]. DP's own X-Pac page dates the launch to 2022 [^19].
 - **LS (LiteSkin).** A non-woven polyester face over a 0.5 mil film, with a woven nylon backer. The number names the backer: LS21 has a 210D nylon back. The pages date from 2021 [^20][^21].
-- **hyperTEC.** [Ultra-PE (UHMWPE) faces](#ultra-pe), launched in March 2026.
-- **X-Pac Tactical.** A separate site, launched in September 2024 with 5 fabrics, many of them Berry-compliant [^2]. It now includes MANTA, a 500D CORDURA fabric with an Ultra-PE core [^22][^23][^24].
+- **hyperTEC.** [Ultra-PE (UHMWPE) faces](#ultra-pe), launched in Mar 2026.
+- **X-Pac Tactical.** A separate site, launched in Sep 2024 with 5 fabrics, many of them Berry-compliant [^2]. It now includes MANTA, a 500D CORDURA fabric with an Ultra-PE core [^22][^23][^24].
 
 ## Reading the names {#names}
 
@@ -75,7 +75,7 @@ DP specifications by style.
 | **Nylon faces** | | | | | | |
 | X21 | 3 | 210D nylon | 177 | 71.2 / 53.4 | 900 | [^7] |
 | VX21 | 4 | 210D nylon | 210 | 108.5 / 76.5 | 500 | [^11] |
-| VX21 Ocean Edition | 4 | 210D recycled nylon | 210 | 109.4 / 86.7 | 500 | [^56] |
+| VX21 Ocean Edition | 4 | 210D recycled nylon | 210 | 109.4 / 86.7 | 500 | [^55] |
 | VX21 Ciré | 4 | 210D nylon, ciré finish | 203.4 | 108.5 / 76.5 | 2,000 | [^11] |
 | VX07 Ripstop | 4 | 70D ripstop nylon | 167 | 56.5 / 49.8 | 500 | [^15] |
 | X42 | 3 | 420D nylon | 260 | 139.7 / 105.4 | 1,700 | [^8] |
@@ -95,7 +95,7 @@ DP specifications by style.
 
 Tear in newtons as DP prints it (DP gives pounds too). Weights as DP prints them. Where DP's sources disagree, the product page comes first and the other figure sits underneath.
 
-### What the table says
+### Abrasion and tear
 
 DP's figures put VX21 19% heavier than X21, with tear figures 52% higher in the warp and 43% higher in the fill *(my calculation)*. VX42 weighs 14% more than X42, with tear figures 71% higher in the warp and 60% higher in the fill *(my calculation)*.
 
@@ -147,7 +147,7 @@ Spot clean with mild soap and water. No washing machine and no dryer [^14]. Bag 
 
 ### DWR
 
-DP's product pages for VX21 and VX21 Ocean Edition list only "DWR" [^11][^56]. In an article dated 8 Oct 2025, DP specifies a non-fluorinated DWR for VX21 Ocean Edition *(maker claim)* [^57]. Ripstop by the Roll lists a C6 DWR on X42 *(retailer)* [^9].
+DP's product pages for VX21 and VX21 Ocean Edition list only "DWR" [^11][^55]. In an article dated 8 Oct 2025, DP specifies a non-fluorinated DWR for VX21 Ocean Edition *(maker claim)* [^56]. Ripstop by the Roll lists a C6 DWR on X42 *(retailer)* [^9].
 
 ### Heat, sun and delamination
 
