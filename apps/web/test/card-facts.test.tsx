@@ -391,6 +391,44 @@ it.each([
   expect(result).toEqual({ text: expected, sources: [oldSource, source] });
 });
 
+it("puts each opening's source straight after its own words on a bag page, and shares one line on a list card", () => {
+  const base = CATALOGUE.models[1];
+  const b = base?.builds[0];
+  if (!base || !b) throw new Error("No single-build fixture");
+  const maker = { ...source, name: "Example Maker", url: "https://example.org/maker", archived: undefined };
+  const review = { ...source, name: "Example Review", url: "https://example.org/review", archived: undefined };
+  const card = {
+    opens: { value: "clamshell", words: "Clamshell", source: review },
+    laptopAccess: null,
+    laptopFits: null,
+    zips: [],
+    maxLoad: null,
+    hipBelt: null,
+    loadLifters: null,
+    frameSheet: null,
+    bottlePockets: null,
+    hiddenPocket: null,
+    luggagePassThrough: null,
+  } satisfies PublicModel["builds"][number]["card"];
+  const build = { ...b, opening: "Rear hatch", openingSource: maker, card };
+  expect(openingFact(build).text).toBe("Rear hatch · Clamshell");
+  const model: PublicModel = { ...base, builds: [build] };
+  const roots = [document.createElement("div"), document.createElement("div")] as const;
+  const disposeListing = render(() => <Card model={model} drawing={undefined} pxPerMm={0.4} />, roots[0]);
+  const disposeBag = render(() => <BagCard model={model} drawing={undefined} />, roots[1]);
+  try {
+    const [listing, bag] = roots.map(
+      (root) => [...root.querySelectorAll("dt")].find((dt) => dt.textContent === "Opening")?.nextElementSibling,
+    );
+    expect(listing?.textContent).toBe("Rear hatch · Clamshell");
+    expect(bag?.textContent).toBe("Rear hatch per Example Maker Clamshell per Example Review");
+    expect([...(bag?.querySelectorAll("a") ?? [])].map((a) => a.getAttribute("href"))).toEqual([maker.url, review.url]);
+  } finally {
+    disposeBag();
+    disposeListing();
+  }
+});
+
 it("marks our own opening as our assessment, and keeps a credited one ahead of it", () => {
   const base = CATALOGUE.models[1];
   const b = base?.builds[0];

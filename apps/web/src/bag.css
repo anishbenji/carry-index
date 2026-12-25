@@ -269,6 +269,10 @@ h2.display {
 }
 
 @media print {
+  /* The room under the sheet would otherwise print as a blank last page when the footer ends a page. */
+  body {
+    padding: 0;
+  }
   /* Chromium prints a grid's next row over one that a page break has pushed down. */
   .draw,
   .unscaled-panel > figure {
@@ -313,7 +317,7 @@ h2.display {
     display: none;
   }
 }
-@media (scripting: enabled) {
+@media screen and (scripting: enabled) {
   .card-info {
     container-type: inline-size;
   }

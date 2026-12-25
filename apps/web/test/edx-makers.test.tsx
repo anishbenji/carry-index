@@ -157,7 +157,8 @@ describe("an archived copy of a source (F-8)", () => {
     const copies = [...root.querySelectorAll("a")].filter((a) => text(a) === "archived copy");
     expect(copies.length).toBeGreaterThan(0);
     for (const copy of copies) {
-      const own = copy.previousElementSibling;
+      // The copy and its brackets share a wrapper that holds them on one line.
+      const own = copy.parentElement?.previousElementSibling;
       expect(own?.tagName).toBe("A");
       expect(own?.getAttribute("href")).toBe(copy.getAttribute("href")?.slice(SNAPSHOT.length));
       expect(copy.getAttribute("rel")).toBe("noopener");
