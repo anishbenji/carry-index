@@ -1,7 +1,7 @@
 ### Added
 
-- The Able Carry Daybreaker 2 and the CORDURA GORUCK GR2 26L show the largest laptop a reviewer fitted, a 16-inch
-  MacBook Pro in each. The Daybreaker 2 and the Mission Workshop Meridian LS show where the laptop goes.
+- The Able Carry Daybreaker 2 and the CORDURA GORUCK GR2 26L show the largest laptop a reviewer says fits, a
+  16-inch MacBook Pro in each. The Daybreaker 2 and the Mission Workshop Meridian LS show where the laptop goes.
 - The Bellroy Carryology Essentials Sling shows its strap length, 75–125 cm.
 
 ### Fixed
