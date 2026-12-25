@@ -1,7 +1,7 @@
 import type { PublicModel } from "@cj/schema";
 import { COMPACT_LINES } from "./compact-lines.ts";
 import { formatCapacity, formatGrams, groupThousands, NNBSP } from "./format.ts";
-import { modelSummary } from "./view.ts";
+import { litresOf, modelSummary, sizedModels } from "./view.ts";
 
 /**
  * The "Weight against volume" chart's geometry, worked out at build time so the page draws it as plain SVG with no
@@ -429,7 +429,7 @@ export function chartSlotCss(geometry: Pick<ChartGeometry, "slots" | "height">, 
 /** The chart's points: every build of every listed model, litres across and grams up. */
 export function chartPoints(models: readonly PublicModel[]): Point[] {
   return models.flatMap((model) =>
-    modelSummary(model).versions.map((build) => ({ x: build.capacityLitres, y: build.weightGrams })),
+    modelSummary(model).versions.map((build) => ({ x: litresOf(build), y: build.weightGrams })),
   );
 }
 
@@ -1075,7 +1075,8 @@ export function chartLayout(
   return layout;
 }
 
-function layOut(models: readonly PublicModel[], preset: Preset | undefined, sides: readonly PairSide[]) {
+function layOut(listed: readonly PublicModel[], preset: Preset | undefined, sides: readonly PairSide[]) {
+  const models = sizedModels(listed);
   const first = atHeight(models, preset, sides, 18);
   if (first.labels.length) return first;
   // A taller plot separates weight rows without changing volumes.
@@ -1100,7 +1101,7 @@ function atHeight(
   spacing: number,
   passes = 16,
 ) {
-  const point = (build: PublicModel["builds"][number]) => ({ x: build.capacityLitres, y: build.weightGrams });
+  const point = (build: PublicModel["builds"][number]) => ({ x: litresOf(build), y: build.weightGrams });
   const points = chartPoints(models);
   const { top, bottom } = CHART_SIZE;
   const initialHeight = Math.max(CHART_SIZE.height, top + bottom + spacing * models.length);
@@ -1113,7 +1114,7 @@ function atHeight(
     const lightest = weight[0].versions[0];
     const other = versions.filter((version) => version !== lightest);
     return modelDots(point(lightest), other.map(point), g).map((dot) => {
-      const here = versions.filter((b) => g.x(b.capacityLitres) === dot.x && g.y(b.weightGrams) === dot.y);
+      const here = versions.filter((b) => g.x(litresOf(b)) === dot.x && g.y(b.weightGrams) === dot.y);
       const v = here.map((b) => b.slug).join(" ");
       const mm = here.find((b) => b.dimensionsMm)?.dimensionsMm;
       const size = mm ? mm.height * mm.width * mm.depth : undefined;

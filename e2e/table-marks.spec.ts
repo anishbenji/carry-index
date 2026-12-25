@@ -114,7 +114,7 @@ test("an empty comparison leaves Price out of the key in both units", { tag: "@o
   await page.unrouteAll();
   // Above every bag's volume, so no list has a row for it.
   const litres =
-    Math.floor(Math.max(...exportedModels().flatMap((bag) => bag.builds.map((b) => b.capacityLitres)))) + 1;
+    Math.floor(Math.max(...exportedModels().flatMap((bag) => bag.builds.flatMap((b) => b.capacityLitres ?? [])))) + 1;
   let live = 0;
   for (const path of ["/backpacks", "/backpacks/uhmwpe"]) {
     if (await paged(page.request, path)) continue;

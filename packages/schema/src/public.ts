@@ -200,7 +200,7 @@ const publicBuild = bagSchema.extend({
     .nullable(),
   dimensionsMm: z.strictObject({ height: wholeMm, width: wholeMm, depth: wholeMm }).nullable(),
   /** The volume the version expands to, larger than `capacityLitres`. Shown only: nothing ranks, filters or plots it. */
-  expandsTo: z.strictObject({ litres: bagSchema.shape.capacityLitres, source: checkedSource }).optional(),
+  expandsTo: z.strictObject({ litres: bagSchema.shape.capacityLitres.unwrap(), source: checkedSource }).optional(),
   /** Bag-page figures have independent checks and never enter comparisons. */
   packedSize: z
     .strictObject({
@@ -265,8 +265,8 @@ const publicBuild = bagSchema.extend({
    * ours to one decimal (`converted`). Null where the size is not on file.
    */
   dimensionsInches: z.strictObject({ height: inches, width: inches, depth: inches, converted: z.boolean() }).nullable(),
-  /** Weight over capacity, to one decimal. */
-  gramsPerLitre: z.number().positive().max(100_000),
+  /** Weight over capacity, to one decimal; null where the capacity is. */
+  gramsPerLitre: z.number().positive().max(100_000).nullable(),
   rank: z.strictObject({ weight: rank, gramsPerLitre: rank }).nullable(),
   /**
    * The model's other builds with a published weight: `differenceGrams` is this build's weight minus theirs (negative:
@@ -488,8 +488,9 @@ export interface BagSummary {
   weight: BagRange;
   pounds: BagRange;
   poundValues: readonly BagEndpoint<number>[];
-  capacity: BagRange;
-  gramsPerLitre: BagRange;
+  /** Over the versions whose maker gives a volume; null when none does. */
+  capacity: BagRange | null;
+  gramsPerLitre: BagRange | null;
   prices: readonly { currency: string; range: BagRange }[];
   priced: number;
   fabrics: readonly BagEndpoint<string>[];

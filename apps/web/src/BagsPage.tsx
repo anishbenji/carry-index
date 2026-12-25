@@ -6,15 +6,16 @@ import { NNBSP } from "./format.ts";
 import { cardKeys, figuresText, makerLine, singleCurrency } from "./listing-view.ts";
 import { VolumeSpread, WeightSpread } from "./measures.tsx";
 import { bagPath, versionPath } from "./routes.ts";
+import { NO_VOLUME } from "./scripts/listing-rules.ts";
 import { formatPounds } from "./scripts/units.ts";
 import { modelSummary, poundsOf, statusText, versionName } from "./view.ts";
 
 /** What the sort reads on a bag of one version. With several, the script works it out from `data-figures` (`bagValue`). */
 const sortValues = (keys: ReturnType<typeof cardKeys>) => ({
   "data-weight-g": keys.weight[0],
-  "data-capacity-l": keys.capacity[0],
+  "data-capacity-l": keys.capacity?.[0],
   "data-price": keys.price?.[0],
-  "data-gpl": keys.gramsPerLitre[0],
+  "data-gpl": keys.gramsPerLitre?.[0],
 });
 
 /** One bag of the directory. Its data attributes are what links and the facets filter and sort by. */
@@ -46,7 +47,7 @@ function Row(props: { model: PublicModel; mixed: boolean; brief: boolean }) {
       </a>
       <span class="dir-facts">
         <Show when={status}>{status} · </Show>
-        <VolumeSpread range={keys.capacity} />
+        {keys.capacity ? <VolumeSpread range={keys.capacity} /> : <span class="litres">{NO_VOLUME}</span>}
         <Show when={!props.brief}>
           {" · "}
           <WeightSpread grams={keys.weight} pounds={poundsOf(s.pounds)} />
@@ -66,6 +67,7 @@ function Row(props: { model: PublicModel; mixed: boolean; brief: boolean }) {
                 <li data-t={data.t} data-vol={data.vol}>
                   <a href={versionPath(model.slug, build.slug)}>{versionName(build)}</a>
                   <Show when={own}> · {own}</Show>
+                  {keys.capacity && build.capacityLitres === null && ` · ${NO_VOLUME}`}
                 </li>
               );
             }}

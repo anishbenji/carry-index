@@ -36,7 +36,7 @@ import {
 import type { BackpackFallback, FabricPage } from "./routes.ts";
 import { BACKPACKS_PATH, bagPath, CARDS_IN_HTML, FABRIC_PAGES, fabricTitle, listPath, pageNumber } from "./routes.ts";
 import { sharedScale } from "./scripts/listing-rules.ts";
-import { listingRanks, listingStats, modelSummary, modelsByLightest } from "./view.ts";
+import { listingRanks, listingStats, modelSummary, modelsByLightest, sizedModels } from "./view.ts";
 
 /** The bags on a list's other pages, whose cards the browser builds from the files named `build`; this one shows `after`. */
 export interface LaterBags {
@@ -190,9 +190,11 @@ export function BackpacksPage(props: {
   const gridCards = props.fabric && props.fabric.id !== "uhmwpe" ? [] : fabricCards;
   const fabrics = fabricGrid(gridCards.length);
 
+  // A list where no bag has a volume has nothing to plot.
+  const charted = sizedModels(models).length > 0;
   const sectionLinks = [
     { label: "Specs and reviews", href: "#packs" },
-    { label: "Chart", href: "#map" },
+    ...(charted ? [{ label: "Chart", href: "#map" }] : []),
     ...(fabricCards.length > 0 ? [{ label: "Fabrics", href: "#fabric" }] : []),
     { label: "Comparison table", href: numbered ? `${base}/compare` : "#table" },
     { label: "References", href: "#about" },
@@ -235,9 +237,11 @@ export function BackpacksPage(props: {
         </p>
         {stats && (
           <p class="hero-facts">
-            <span class="chip">
-              <VolumeSpread range={stats.capacity} />
-            </span>
+            {stats.capacity && (
+              <span class="chip">
+                <VolumeSpread range={stats.capacity} />
+              </span>
+            )}
             <span class="chip">
               <WeightSpread grams={stats.weight} pounds={stats.pounds} />
             </span>
@@ -337,7 +341,7 @@ export function BackpacksPage(props: {
           </ul>
         </Show>
       </section>
-      <Show when={models.length > 0}>
+      <Show when={charted}>
         <section id="map" aria-labelledby="mapH">
           <p class="kicker">Where each {props.group ? "bag" : "pack"} sits</p>
           <h2 class="display" id="mapH">

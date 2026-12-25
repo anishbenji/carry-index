@@ -5,7 +5,15 @@ import { inputReader } from "../../deploy/src/repo-read.ts";
 import { claimVersionsSchema } from "../../schema/src/claim-versions.ts";
 import { publicUrl } from "../../schema/src/public-url.ts";
 import type { CatalogueInput } from "./catalogue.ts";
-import { byCodeUnit, dataReader, exportFrom, readInput, SECTION_PATH, uniqueBuildIds } from "./catalogue.ts";
+import {
+  byCodeUnit,
+  dataReader,
+  exportFrom,
+  NOT_STATED,
+  readInput,
+  SECTION_PATH,
+  uniqueBuildIds,
+} from "./catalogue.ts";
 import { entryOf, InputError, idSchema, keyByLength, readYaml, zodProblems } from "./input-errors.ts";
 import { brandIdSchema, galleryOf } from "./photos.ts";
 
@@ -708,15 +716,21 @@ class Context {
    * an amount from the owner's bag, a review or a sibling build never shows as a list price (fails closed).
    */
   listPriceCheck(variant: Variant, where: string): { date: string; ref: SourceRef } | undefined {
-    let newest: NonNullable<Variant["checks"]>[number] | undefined;
-    for (const check of variant.checks ?? []) {
-      if (check.fields.includes("price") && (newest === undefined || check.date >= newest.date)) newest = check;
-    }
+    const newest = newestCheck(variant, "price");
     if (newest?.basis !== "page") return undefined;
     const kind = entryOf(this.sources, newest.source)?.kind;
     if (kind !== "maker-page" && kind !== "retailer") return undefined;
     return { date: newest.date, ref: this.ref(newest.source, where) };
   }
+}
+
+/** The newest check covering `field`, of any source; on one date the later entry wins. */
+function newestCheck(variant: Variant, field: string) {
+  let newest: NonNullable<Variant["checks"]>[number] | undefined;
+  for (const check of variant.checks ?? []) {
+    if (check.fields.includes(field) && (newest === undefined || check.date >= newest.date)) newest = check;
+  }
+  return newest;
 }
 
 /** A source's archived copy as a field to spread in: nothing when it has none. */
@@ -977,6 +991,11 @@ function buildOf(
   const checked = (c: { date: string; ref: SourceRef } | undefined) =>
     c ? { name: c.ref.name, url: c.ref.url, checked: c.date, ...copyOf(c.ref.archived) } : null;
   const weight = sourced("weight_g", true);
+  if (bag.capacityLitres === null) {
+    const check = newestCheck(variant, "volume_l");
+    if (check?.basis !== "page" || entryOf(ctx.sources, check.source)?.kind !== "maker-page")
+      throw new InputError(`${where}: volume_l: ${NOT_STATED} needs a check of the maker's page as its newest`);
+  }
   // Only a limited release is shown, and only with a public source for it; regular and pre-launch are not exported.
   const limited = sourced("release", variant.release === "limited") !== undefined;
   // The price alone fails closed: only the newest price check, and only a maker's or retailer's page (see
@@ -1073,7 +1092,7 @@ function buildOf(
     },
     imperialWeight: imperialWeightOf(variant, bag.weightGrams, where),
     dimensionsInches: dimensionsInchesOf(variant, dimensionsMm, where),
-    gramsPerLitre: gramsPerLitre(bag.weightGrams, bag.capacityLitres),
+    gramsPerLitre: bag.capacityLitres === null ? null : gramsPerLitre(bag.weightGrams, bag.capacityLitres),
     rank: null,
     otherBuilds: file.data.variants
       .filter((other) => other.id !== variant.id && typeof other.weight_g === "number")

@@ -14,6 +14,7 @@ import { DRAWING_BANDS, DRAWING_OVERRIDES, drawingScaleCss, drawingScales } from
 import type { renderBody } from "../src/render.tsx";
 import { NOT_FOUND_FILE } from "../src/routes.ts";
 import { BOOT_SCRIPT_MAX_BYTES, bootScript, footerBootScript } from "../src/scripts/boot.ts";
+import { sizedModels } from "../src/view.ts";
 import { backpacksPageChecks } from "./backpack-size.ts";
 import { listingGeometryCss } from "./drawings.ts";
 import { fitAssets } from "./fit.ts";
@@ -347,7 +348,7 @@ export function staticSite(options: StaticSiteOptions): Plugin {
         for (const { file, page } of siteData.pages)
           if (
             page.kind === "backpacks" &&
-            page.models.length > 0 &&
+            sizedModels(page.models).length > 0 &&
             !page.fallback &&
             (!page.group || page.group.scale)
           )
@@ -558,7 +559,11 @@ export function staticSite(options: StaticSiteOptions): Plugin {
               drawingScaleCss(scale) +
                 listingGeometryCss(page.models, sets, scale, page.cardGeometry) +
                 (page.models.length > CARDS_IN_HTML ? LATER_CSS : ""),
-              plots.has(file) ? plotCss : chartSlotCss(chartLayout(page.models, page.group.chart).geometry),
+              plots.has(file)
+                ? plotCss
+                : sizedModels(page.models).length > 0
+                  ? chartSlotCss(chartLayout(page.models, page.group.chart).geometry)
+                  : "",
               maxBuilds(page.models),
             ),
           );

@@ -1174,6 +1174,10 @@
         "checks"
       ],
       "additionalProperties": false,
+      "not": {
+        "required": ["volume_l", "expands_to_l"],
+        "properties": { "volume_l": { "const": "not_stated" } }
+      },
       "properties": {
         "id": {
           "$ref": "#/$defs/id"
@@ -1244,8 +1248,16 @@
           }
         },
         "volume_l": {
-          "type": "number",
-          "exclusiveMinimum": 0
+          "description": "Litres as the maker publishes them, or not_stated where the maker publishes none. Leaving it out is an error on a listed version. not_stated needs a check of the maker's page that names volume_l.",
+          "anyOf": [
+            {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            {
+              "const": "not_stated"
+            }
+          ]
         },
         "expands_to_l": {
           "type": "number",

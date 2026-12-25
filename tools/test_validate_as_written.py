@@ -109,6 +109,24 @@ class AsWrittenTest(ValidatorCase):
         version['volume_l'] = 21
         self.assert_refused(data, "metric volume [21] is not in the maker's text")
 
+    def test_a_volume_the_maker_does_not_state_is_said_and_checked(self):
+        data = catalogue(listed=1)
+        version = data['bag']['variants'][0]
+        version['volume_l'] = 'not_stated'
+        self.assert_accepted(data)
+        version['as_written'] = {'volume': '20 L'}
+        self.assert_refused(data, "metric volume ['not_stated'] is not in the maker's text")
+        del version['as_written']
+        version['expands_to_l'] = 30
+        self.assert_refused(data, 'variants/0: fails the "not" rule')
+        del version['expands_to_l']
+        version['checks'][0]['fields'].remove('volume_l')
+        self.assert_refused(data, 'launch-critical field volume_l has no check')
+        del version['volume_l']
+        self.assert_refused(data, 'missing launch-critical field volume_l')
+        version['volume_l'] = 'unknown'
+        self.assert_refused(data, 'variants/0/volume_l: fails the "anyOf" rule')
+
 
 if __name__ == '__main__':
     unittest.main()

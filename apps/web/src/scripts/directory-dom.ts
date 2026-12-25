@@ -215,7 +215,7 @@ export function initDirectory(doc: Document): void {
         const o =
           makers && order === "maker-asc"
             ? makers[row.versions[0]?.tokens[0]?.slice(1) ?? ""]
-            : (bagValue(row, order) ?? (SORT[order] ?? []).map((name) => row.el.dataset[name]).find(Boolean));
+            : (bagValue(row, order) ?? SORT[order]?.map((name) => row.el.dataset[name]).find(Boolean));
         if (!LARGE && !backpacks) return { m, o: directoryValue(row, m, st, o) };
         const pick = selection(row, m, st)?.[0];
         if (pick && row.table) picks.set(row.el.dataset.model ?? "", pick[0]);

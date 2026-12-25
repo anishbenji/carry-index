@@ -99,6 +99,24 @@ above says (pounds to two decimals, grams to the whole gram, inches and centimet
 maker's own figure, its ounces where it prints them, so 27.4 oz is 777 g, never 776 g from its 1.71 lb), when the
 maker's ounces are not its pounds, when both systems are marked converted, or when a build has `units.dims` but no `dims_cm`.
 
+### Volume not stated
+
+When the maker publishes no volume, the version says so. The figure is never worked out from the dimensions.
+
+```yaml
+volume_l: not_stated
+checks:
+  - fields: [volume_l]
+    source: example-pouch-page
+    date: 2026-12-25
+    basis: page
+```
+
+The newest check that names `volume_l` must be a reading of the maker's page, and its date says when that page gave no
+volume. A field left out or empty, a zero or any other word stops the build. The bag page reads "Volume: Not stated".
+The version has no weight per litre, is in no volume filter, size group or chart, and sorts last by either figure. It
+cannot carry `expands_to_l`.
+
 ### Expanded volume
 
 A build that expands can give the maker's larger figure beside its volume. Both are in litres, as printed.
