@@ -1,9 +1,9 @@
 import { createHash } from "node:crypto";
 import type { Fabric, PublicBuild, PublicModel, WeightChart } from "@cj/schema";
-import { chartName } from "../src/chart.ts";
+import { chartLabel } from "../src/chart.ts";
 import { buildFabrics, fabricNames, formatFabric } from "../src/format.ts";
 import { formatPounds } from "../src/scripts/units.ts";
-import { allVersions, isSized, modelSummary, sizedModels, versionName } from "../src/view.ts";
+import { allVersions, estimateOf, isSized, modelSummary, sizedModels, versionName } from "../src/view.ts";
 import type { Shape } from "../src/weight/draw.ts";
 import { draw, records } from "../src/weight/draw.ts";
 import type { ScaleName } from "./weight-scale.ts";
@@ -37,6 +37,11 @@ function rays(
     .join("");
 }
 
+const volumeWords = (model: PublicModel): [] | [string] => {
+  const words = estimateOf(model);
+  return words ? [words] : [];
+};
+
 /** The most bags a half-height chart holds. */
 const SHORT_CHART = 12;
 
@@ -52,7 +57,7 @@ export async function weightAssets(models: readonly PublicModel[], scale: ScaleN
   const points: WeightChart["models"] = source.map((m) => [
     m.slug,
     `${m.brand} ${m.name}`,
-    chartName(m),
+    chartLabel(m),
     ["structured", "ultralight", "packable"].indexOf(m.buildClass),
     m.builds
       .filter(isSized)
@@ -68,6 +73,7 @@ export async function weightAssets(models: readonly PublicModel[], scale: ScaleN
           ...(name === undefined ? ([] as const) : ([name] as const)),
         ]);
       }),
+    ...volumeWords(m),
   ]);
   const bags = records(points);
   const dimensions = chartScale(bags, scale);

@@ -1,5 +1,5 @@
 import { Show } from "solid-js";
-import { formatCapacity, formatGrams, formatRange } from "./format.ts";
+import { ESTIMATE, formatCapacity, formatGrams, formatRange } from "./format.ts";
 import { formatCm } from "./listing-view.ts";
 import { formatImperial } from "./scripts/units.ts";
 import type { Range } from "./view.ts";
@@ -20,7 +20,22 @@ export const Weight = (props: { g: number; imperial?: string | undefined; repeat
     {formatGrams(props.g)}
   </span>
 );
-export const Litres = (props: { l: number }) => <span class="litres">{formatCapacity(props.l)}</span>;
+/** The words of an estimate stand outside `.litres`, whose text the script of `/bags` rewrites. */
+const Volume = (props: { text: string; estimated?: boolean | undefined; range?: boolean }) => {
+  const figure = () => <span class={props.range ? "litres rng" : "litres"}>{props.text}</span>;
+  return props.estimated ? (
+    <>
+      {ESTIMATE.before}
+      {figure()}
+      {ESTIMATE.after}
+    </>
+  ) : (
+    figure()
+  );
+};
+export const Litres = (props: { l: number; estimated?: boolean | undefined }) => (
+  <Volume text={formatCapacity(props.l)} estimated={props.estimated} />
+);
 /** A table cell with no figure: a dash on screen, read out in words. */
 export const NoFigure = () => (
   <>
@@ -76,11 +91,15 @@ export function WeightSpread(props: { grams: Range; pounds: readonly [string, st
   );
 }
 
-export function VolumeSpread(props: { range: Range }) {
+export function VolumeSpread(props: { range: Range; estimated?: boolean | undefined }) {
   return props.range[0] === props.range[1] ? (
-    <Litres l={props.range[0]} />
+    <Litres l={props.range[0]} estimated={props.estimated} />
   ) : (
-    <span class="litres rng">{formatRange(formatCapacity(props.range[0]), formatCapacity(props.range[1]))}</span>
+    <Volume
+      range
+      text={formatRange(formatCapacity(props.range[0]), formatCapacity(props.range[1]))}
+      estimated={props.estimated}
+    />
   );
 }
 

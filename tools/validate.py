@@ -198,7 +198,10 @@ def check_as_written(variant, where, errors):
         if 'lb' in entry:
             ours = printed_figures(entry.get('shown', f'{entry["lb"]} lb'), units)
         else:
-            ours = entry.get('cm') or entry.get('in') or [entry.get('g', variant.get('volume_l'))]
+            volume = variant.get('volume_l')
+            # An estimate is ours, so no maker's text can hold it.
+            ours = entry.get('cm') or entry.get('in') or [
+                entry.get('g', 'estimate' if isinstance(volume, dict) else volume)]
             if field == 'volume' and 'expands_to_l' in variant and 'volume_l' in variant:
                 # A text with one figure still has to hold the volume; the larger figure is then not compared.
                 if len(printed) > 1:

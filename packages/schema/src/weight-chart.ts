@@ -16,6 +16,8 @@ const model = z.tuple([
   z.string().min(1),
   index.max(2),
   z.array(point).min(1),
+  // The volume in words, for a bag whose volume is our estimate.
+  z.string().min(1).optional(),
 ]);
 // Positions are integer tenths of an SVG unit, from the bag's first mark. The optional segment runs from the bag to the
 // name.

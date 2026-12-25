@@ -239,7 +239,7 @@ export function BackpacksPage(props: {
           <p class="hero-facts">
             {stats.capacity && (
               <span class="chip">
-                <VolumeSpread range={stats.capacity} />
+                <VolumeSpread range={stats.capacity} estimated={stats.capacityEstimated} />
               </span>
             )}
             <span class="chip">

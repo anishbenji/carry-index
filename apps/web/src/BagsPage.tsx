@@ -8,7 +8,7 @@ import { VolumeSpread, WeightSpread } from "./measures.tsx";
 import { bagPath, versionPath } from "./routes.ts";
 import { NO_VOLUME } from "./scripts/listing-rules.ts";
 import { formatPounds } from "./scripts/units.ts";
-import { modelSummary, poundsOf, statusText, versionName } from "./view.ts";
+import { isEstimated, modelSummary, poundsOf, statusText, versionName } from "./view.ts";
 
 /** What the sort reads on a bag of one version. With several, the script works it out from `data-figures` (`bagValue`). */
 const sortValues = (keys: ReturnType<typeof cardKeys>) => ({
@@ -47,7 +47,11 @@ function Row(props: { model: PublicModel; mixed: boolean; brief: boolean }) {
       </a>
       <span class="dir-facts">
         <Show when={status}>{status} · </Show>
-        {keys.capacity ? <VolumeSpread range={keys.capacity} /> : <span class="litres">{NO_VOLUME}</span>}
+        {keys.capacity ? (
+          <VolumeSpread range={keys.capacity} estimated={isEstimated(model)} />
+        ) : (
+          <span class="litres">{NO_VOLUME}</span>
+        )}
         <Show when={!props.brief}>
           {" · "}
           <WeightSpread grams={keys.weight} pounds={poundsOf(s.pounds)} />

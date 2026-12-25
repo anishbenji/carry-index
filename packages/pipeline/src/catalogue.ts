@@ -38,6 +38,17 @@ const sectionFile = z.object({
  * never read as an unpublished one.
  */
 export const NOT_STATED = "not_stated";
+/** The forms `volume_l` can take. */
+export const volumeShape = z.union([z.number(), z.literal(NOT_STATED), z.strictObject({ estimate: z.number() })]);
+type Volume = z.infer<typeof volumeShape>;
+/** Our own estimate of a volume the maker does not publish. It is in the value, so a later check cannot drop the mark. */
+export const isEstimate = (volume: Volume | null | undefined): volume is { estimate: number } =>
+  typeof volume === "object" && volume !== null;
+/** The litres `volume_l` holds: null where none is stated, undefined where the field was forgotten. */
+const litresIn = (volume: Volume | null | undefined) => {
+  if (volume === NOT_STATED) return null;
+  return isEstimate(volume) ? volume.estimate : (volume ?? undefined);
+};
 export const SECTION_PATH = "data/sections/uhmwpe-backpacks.yaml";
 /**
  * Why a model's type departs from its maker's wording, as `schema/carry-journal.schema.json` has it: one line of text
@@ -82,10 +93,7 @@ const modelFile = z.object({
         fabric: z
           .object({ shell: z.array(idSchema), listed_as: z.array(z.enum(FABRICS)).min(2).optional() })
           .optional(),
-        volume_l: z
-          .union([z.number(), z.literal(NOT_STATED)])
-          .nullable()
-          .optional(),
+        volume_l: volumeShape.nullable().optional(),
         expands_to_l: bagSchema.shape.capacityLitres.unwrap().optional(),
         weight_g: z.number().nullable().optional(),
       }),
@@ -204,6 +212,10 @@ function parseModels(input: CatalogueInput, rule?: { category: string }): Parsed
       if (larger !== undefined && !(typeof volume === "number" && volume > 0 && larger > volume))
         throw new InputError(`${path}: build ${id}: expands_to_l must be larger than volume_l`);
     }
+    // One bag shows one range, which could not say which of its ends is the estimate.
+    const volumes = file.variants.flatMap(({ volume_l: volume }) => volume ?? []);
+    if (volumes.some(isEstimate) && !volumes.every(isEstimate))
+      throw new InputError(`${path}: volume_l: estimate every version or none`);
     const { id: slug, label: name } = file.model;
     if (seen.has(slug)) throw new InputError(`${path}: model ${slug} appears twice`);
     seen.add(slug);
@@ -237,7 +249,7 @@ function parseModels(input: CatalogueInput, rule?: { category: string }): Parsed
           name: variant.name,
           brand,
           weightGrams: variant.weight_g,
-          capacityLitres: variant.volume_l === NOT_STATED ? null : (variant.volume_l ?? undefined),
+          capacityLitres: litresIn(variant.volume_l),
           fabric,
           ...(alsoFabrics.length > 0 && { alsoFabrics }),
         });

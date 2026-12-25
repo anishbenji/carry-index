@@ -30,7 +30,7 @@ import type { TypeSection } from "./directory.ts";
 import { TYPE_SECTIONS, typePath } from "./directory.ts";
 import type { DrawingSet } from "./drawings.ts";
 
-import { formatCapacity, formatFabric, formatRange, shownBase, shownFabrics } from "./format.ts";
+import { formatCapacity, formatFabric, formatRange, markEstimate, shownBase, shownFabrics } from "./format.ts";
 import {
   bagReferences,
   CLASS_NAMES,
@@ -69,6 +69,7 @@ import {
   allVersions,
   bagExpandsTo,
   buildStatus,
+  isEstimated,
   litresOf,
   modelSummary,
   poundsOf,
@@ -388,7 +389,7 @@ export function Chart(props: {
                   <tr>
                     <th scope="row">{chartName(model)}</th>
                     <td>
-                      <Litres l={litresOf(build)} />
+                      <Litres l={litresOf(build)} estimated={build.capacityEstimated} />
                     </td>
                     <td>
                       <Weight g={build.weightGrams} imperial={formatPounds(build.imperialWeight)} />
@@ -575,8 +576,8 @@ function ComparisonTable(props: {
     const { capacity } = keys;
     const volume = () => {
       if (!capacity) return <NoFigure />;
-      if (!compact) return <VolumeSpread range={capacity} />;
-      return formatRange(formatCapacity(capacity[0]), formatCapacity(capacity[1]));
+      if (!compact) return <VolumeSpread range={capacity} estimated={isEstimated(model)} />;
+      return markEstimate(formatRange(formatCapacity(capacity[0]), formatCapacity(capacity[1])), isEstimated(model));
     };
     return (
       <tr
@@ -931,7 +932,7 @@ export function BagPage(props: {
             {(range) => (
               <>
                 {" "}
-                · <VolumeSpread range={range()} />
+                · <VolumeSpread range={range()} estimated={isEstimated(props.model)} />
               </>
             )}
           </Show>
@@ -994,7 +995,11 @@ export function BagPage(props: {
                         <Unverified when={build.weightSource === null} />
                       </td>
                       <td class="num">
-                        {build.capacityLitres === null ? "Not stated" : <Litres l={build.capacityLitres} />}
+                        {build.capacityLitres === null ? (
+                          "Not stated"
+                        ) : (
+                          <Litres l={build.capacityLitres} estimated={build.capacityEstimated} />
+                        )}
                         <ExpandsTo l={build.expandsTo?.litres} />
                       </td>
                       <td>{buildFabric(build)}</td>

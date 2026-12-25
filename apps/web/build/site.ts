@@ -8,7 +8,7 @@ import { combinedListings, directoryTotal, filterModels, mainListings, TYPE_SECT
 import { bagLayout, DRAWING_BANDS, DRAWING_OVERRIDES, drawingScales } from "../src/drawing-scale.ts";
 import type { DrawingSet } from "../src/drawings.ts";
 import { bagAlignCss, tiltedCss } from "../src/drawings.ts";
-import { formatCapacity } from "../src/format.ts";
+import { formatCapacity, markEstimate } from "../src/format.ts";
 import { LANDING_DESCRIPTION } from "../src/landing.ts";
 import { cardsHoldGeometry } from "../src/listing-geometry.ts";
 import { joinAnd, makerLine } from "../src/listing-view.ts";
@@ -138,8 +138,9 @@ export interface PageSpec {
 }
 
 function listDescription(models: readonly PublicModel[], what: string): string {
-  const { capacity } = listingStats(models);
-  const sizes = capacity ? ` from ${capacity[0]} to ${formatCapacity(capacity[1])},` : "";
+  const { capacity, capacityEstimated } = listingStats(models);
+  const range = capacity && markEstimate(`${capacity[0]} to ${formatCapacity(capacity[1])}`, capacityEstimated);
+  const sizes = range ? ` from ${range},` : "";
   return `${models.length} ${what},${sizes} compared by weight, volume and price.`;
 }
 

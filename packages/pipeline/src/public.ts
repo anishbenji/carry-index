@@ -9,10 +9,12 @@ import {
   byCodeUnit,
   dataReader,
   exportFrom,
+  isEstimate,
   NOT_STATED,
   readInput,
   SECTION_PATH,
   uniqueBuildIds,
+  volumeShape,
 } from "./catalogue.ts";
 import { entryOf, InputError, idSchema, keyByLength, readYaml, zodProblems } from "./input-errors.ts";
 import { brandIdSchema, galleryOf } from "./photos.ts";
@@ -228,6 +230,7 @@ const variantShape = z.object({
   packed: packedShape.optional(),
   shoulder_strap: strapShape.optional(),
   units: unitsShape.optional(),
+  volume_l: volumeShape.nullable().optional(),
   weight_g: z.number().nullable().optional(),
 });
 type Variant = z.infer<typeof variantShape>;
@@ -991,12 +994,16 @@ function buildOf(
   const checked = (c: { date: string; ref: SourceRef } | undefined) =>
     c ? { name: c.ref.name, url: c.ref.url, checked: c.date, ...copyOf(c.ref.archived) } : null;
   const weight = sourced("weight_g", true);
-  if (bag.capacityLitres === null) {
+  const estimated = isEstimate(variant.volume_l);
+  const unpublished = estimated || bag.capacityLitres === null;
+  if (unpublished) {
     const check = newestCheck(variant, "volume_l");
     if (check?.basis !== "page" || entryOf(ctx.sources, check.source)?.kind !== "maker-page")
-      throw new InputError(`${where}: volume_l: ${NOT_STATED} needs a check of the maker's page as its newest`);
+      throw new InputError(
+        `${where}: volume_l: ${estimated ? "an estimate" : NOT_STATED} needs a check of the maker's page as its newest`,
+      );
   }
-  const sized = bag.capacityLitres === null ? undefined : ctx.checkFor(variant, "volume_l", where);
+  const sized = unpublished ? undefined : ctx.checkFor(variant, "volume_l", where);
   const capacitySource = sized && !sized.ref.kind.startsWith("maker-") ? checked(sized) : null;
   // Only a limited release is shown, and only with a public source for it; regular and pre-launch are not exported.
   const limited = sourced("release", variant.release === "limited") !== undefined;
@@ -1083,6 +1090,7 @@ function buildOf(
     madeIn:
       variant.made_in && made ? { country: variant.made_in, source: publicRef(made.ref), checked: made.date } : null,
     ...(capacitySource && { capacitySource }),
+    ...(estimated && { capacityEstimated: true as const }),
     weightSource: checked(weight),
     priceSource: checked(priced),
     dimensionsSource: checked(measured),
@@ -1095,7 +1103,8 @@ function buildOf(
     },
     imperialWeight: imperialWeightOf(variant, bag.weightGrams, where),
     dimensionsInches: dimensionsInchesOf(variant, dimensionsMm, where),
-    gramsPerLitre: bag.capacityLitres === null ? null : gramsPerLitre(bag.weightGrams, bag.capacityLitres),
+    // A rate worked out from an estimate would read as precise and could rank first, so there is none.
+    gramsPerLitre: bag.capacityLitres === null || estimated ? null : gramsPerLitre(bag.weightGrams, bag.capacityLitres),
     rank: null,
     otherBuilds: file.data.variants
       .filter((other) => other.id !== variant.id && typeof other.weight_g === "number")

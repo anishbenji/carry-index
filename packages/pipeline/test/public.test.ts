@@ -1646,6 +1646,60 @@ describe("a volume the maker does not state", () => {
   });
 });
 
+describe("a volume that is our estimate", () => {
+  const FIGURE = /^ {2}volume_l: 30$/gm;
+  // Every version reads the maker's page for its volume; the shared record checks only one of them for it.
+  const estimated = (text = MODEL) =>
+    text
+      .replace(FIGURE, "  volume_l: {estimate: 1.7}")
+      .replace("    fields: [weight_g]\n", "    fields: [volume_l, weight_g]\n");
+  const builds = (text: string) => exported(one(text)).models[0]?.builds ?? [];
+
+  it("is exported as an estimate, credited to nobody and with no weight per litre", () => {
+    expect(builds(estimated()).length).toBeGreaterThan(1);
+    for (const build of builds(estimated())) {
+      expect(build).toMatchObject({ capacityLitres: 1.7, capacityEstimated: true, gramsPerLitre: null });
+      expect(build).not.toHaveProperty("capacitySource");
+    }
+    for (const build of builds(MODEL)) expect(build).not.toHaveProperty("capacityEstimated");
+  });
+
+  it("stays an estimate, still uncredited, after a later check of the maker's page", () => {
+    const extra = "  - date: '2026-12-20'\n    source: example-pack\n    basis: page\n    fields: [volume_l]\n";
+    const source = /source: (\S+)/.exec(MODEL.slice(MODEL.indexOf("checks:")))?.[1] ?? "";
+    const light = builds(estimated(withChecks(extra.replace("example-pack", source))))[0];
+    expect(light).toMatchObject({ capacityEstimated: true });
+    expect(light).not.toHaveProperty("capacitySource");
+  });
+
+  it.each([
+    [
+      "one version of two",
+      (text: string) => text.replace(/^ {2}volume_l: 30$/m, "  volume_l: {estimate: 1.7}"),
+      "estimate every version or none",
+    ],
+    ["a bare word", (text: string) => text.replace(FIGURE, "  volume_l: estimate"), "volume_l"],
+    ["no litres", (text: string) => text.replace(FIGURE, "  volume_l: {estimate: 0}"), "capacityLitres"],
+    ["another key", (text: string) => text.replace(FIGURE, "  volume_l: {estimate: 1.7, from: maker}"), "volume_l"],
+    [
+      "no check",
+      (text: string) => estimated(text).replace("price, volume_l, weight_g", "price, weight_g"),
+      "build example-pack-30l-light: volume_l: an estimate needs a check of the maker's page",
+    ],
+    [
+      "a review as its check",
+      (text: string) =>
+        estimated(text).replace(
+          FIRST_CHECK,
+          `${FIRST_CHECK}  - date: '2026-12-15'\n    source: unused-review\n    basis: page\n    fields: [volume_l]\n`,
+        ),
+      "build example-pack-30l-light: volume_l: an estimate needs a check of the maker's page",
+    ],
+  ])("stops the export with %s", (_, change, message) => {
+    expect(() => exported(one(change(MODEL)))).toThrow(message);
+  });
+});
+
 describe("a volume from someone other than the maker", () => {
   const checkedAt = (source: string, date: string) =>
     lightOf(withChecks(`  - date: '${date}'\n    source: ${source}\n    basis: page\n    fields: [volume_l]\n`));

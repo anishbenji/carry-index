@@ -21,7 +21,7 @@ export const clamp = (x: number, a: number, b: number) => Math.min(b, Math.max(a
 export const fold = (v: number, { from, skip }: WeightChart["scale"]) =>
   v - skip * clamp((v - from) / (skip + 2), 0, 1);
 export function records(models: WeightChart["models"]): BagRecord[] {
-  return models.map(([slug, fullName, shortName, classIdx, pts], idx) => {
+  return models.map(([slug, fullName, shortName, classIdx, pts, volume], idx) => {
     const builds = pts.map(([litres, grams, fabricIdx, imperial, name]) => ({
         litres,
         grams,
@@ -38,6 +38,7 @@ export function records(models: WeightChart["models"]): BagRecord[] {
       shortName,
       classIdx,
       builds,
+      volume,
       minG: Math.min(...gs),
       maxG: Math.max(...gs),
       minL: Math.min(...ls),

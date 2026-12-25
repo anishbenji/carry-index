@@ -1,7 +1,7 @@
 import type { PublicModel } from "@cj/schema";
 import { COMPACT_LINES } from "./compact-lines.ts";
 import { formatCapacity, formatGrams, groupThousands, NNBSP } from "./format.ts";
-import { litresOf, modelSummary, sizedModels } from "./view.ts";
+import { estimateOf, litresOf, modelSummary, sizedModels } from "./view.ts";
 
 /**
  * The "Weight against volume" chart's geometry, worked out at build time so the page draws it as plain SVG with no
@@ -33,6 +33,12 @@ export const CHART_NAMES: ReadonlyMap<string, string> = new Map([
 
 export const chartName = (model: Pick<PublicModel, "slug" | "name">): string =>
   CHART_NAMES.get(model.slug) ?? model.name;
+
+/** A bag's name beside its mark, with its volume when that is our estimate. */
+export function chartLabel(model: PublicModel, name = chartName(model)): string {
+  const volume = estimateOf(model);
+  return volume ? `${name}, ${volume}` : name;
+}
 
 /*
  * The density lines' reference values. Every reference value a reader sees on a chart (gridlines, tick labels and the
@@ -1145,7 +1151,7 @@ function atHeight(
       const text = chartName(model);
       return {
         model: model.slug,
-        text: !useChartWidths && text.length < model.name.length ? model.name : text,
+        text: chartLabel(model, !useChartWidths && text.length < model.name.length ? model.name : text),
         dot: { x, y, r },
       };
     });

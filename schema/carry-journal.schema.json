@@ -1176,7 +1176,7 @@
       "additionalProperties": false,
       "not": {
         "required": ["volume_l", "expands_to_l"],
-        "properties": { "volume_l": { "const": "not_stated" } }
+        "properties": { "volume_l": { "not": { "type": "number" } } }
       },
       "properties": {
         "id": {
@@ -1248,7 +1248,7 @@
           }
         },
         "volume_l": {
-          "description": "Litres as the maker publishes them, or not_stated where the maker publishes none. Leaving it out is an error on a listed version. not_stated needs a check of the maker's page that names volume_l.",
+          "description": "Litres as the maker publishes them, or not_stated where the maker publishes none. Leaving it out is an error on a listed version. Our own estimate is {estimate: litres}, shown as an estimate everywhere. Either needs a check of the maker's page that names volume_l.",
           "anyOf": [
             {
               "type": "number",
@@ -1256,6 +1256,12 @@
             },
             {
               "const": "not_stated"
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["estimate"],
+              "properties": { "estimate": { "type": "number", "exclusiveMinimum": 0 } }
             }
           ]
         },

@@ -1,7 +1,7 @@
 import type { BagEndpoint, BagRange, BagSummary, PublicBuild, PublicModel } from "@cj/schema";
 import { openingFact } from "./card-facts.ts";
 import type { Range } from "./comparison-marks.ts";
-import { fabricGrade, formatFabric } from "./format.ts";
+import { fabricGrade, formatCapacity, formatFabric, formatRange, markEstimate } from "./format.ts";
 import { formatPounds } from "./scripts/units.ts";
 
 export { formatGramsPerLitre, type Range, rangeMark } from "./comparison-marks.ts";
@@ -67,6 +67,16 @@ function orderedFigures(versions: readonly PublicBuild[], read: (build: PublicBu
 /** A version whose maker publishes its volume: what the charts and the size groups are made of. */
 export type SizedBuild = PublicBuild & { capacityLitres: number };
 export const isSized = (build: PublicBuild): build is SizedBuild => build.capacityLitres !== null;
+
+/** Whether a bag's volumes are our estimates; the catalogue refuses a bag that mixes them with published ones. */
+export const isEstimated = (model: PublicModel) => model.builds.some((build) => build.capacityEstimated);
+
+/** The volume to put with a bag's name in a chart when it is an estimate, whose mark alone would read as measured. */
+export function estimateOf(model: PublicModel): string | undefined {
+  const range = valuesOf(modelSummary(model).capacity);
+  if (!range || !isEstimated(model)) return;
+  return markEstimate(formatRange(formatCapacity(range[0]), formatCapacity(range[1])), true);
+}
 
 export function litresOf(build: PublicBuild): number {
   if (!isSized(build)) throw new Error(`${build.slug} has no volume to plot`);
@@ -183,10 +193,14 @@ const rangeOf = (values: readonly number[]): Range => [Math.min(...values), Math
 export function listingStats(models: readonly PublicModel[]) {
   const summaries = models.map(modelSummary);
   const volumes = summaries.flatMap((s) => valuesOf(s.capacity) ?? []);
+  const capacity = volumes.length > 0 ? rangeOf(volumes) : null;
+  const published = summaries.flatMap((s) => (s.current[0].capacityEstimated ? [] : (valuesOf(s.capacity) ?? [])));
   return {
     weight: rangeOf(summaries.flatMap((s) => valuesOf(s.weight))),
     pounds: poundsOf(ends(summaries.flatMap((s) => s.pounds).sort((a, b) => a.value - b.value))),
-    capacity: volumes.length > 0 ? rangeOf(volumes) : null,
+    capacity,
+    /** An end of the range that only an estimate gives. */
+    capacityEstimated: capacity?.some((end) => !published.includes(end)),
     gramsPerLitre: rangeOf(summaries.flatMap((s) => valuesOf(s.gramsPerLitre) ?? [])),
     price: rangeOf(summaries.flatMap((s) => s.prices.flatMap((p) => valuesOf(p.range)))),
   };

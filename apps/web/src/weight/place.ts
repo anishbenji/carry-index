@@ -14,6 +14,7 @@ export interface BagRecord {
   shortName: string;
   classIdx: number; // 0 structured, 1 ultralight, 2 packable
   builds: BuildPt[];
+  volume?: string | undefined; // in words, where it is our estimate
   minL: number;
   maxL: number;
   minG: number;

@@ -109,6 +109,20 @@ class AsWrittenTest(ValidatorCase):
         version['volume_l'] = 21
         self.assert_refused(data, "metric volume [21] is not in the maker's text")
 
+    def test_an_estimated_volume_is_never_the_makers(self):
+        data = catalogue(listed=1)
+        version = data['bag']['variants'][0]
+        version['volume_l'] = {'estimate': 1.7}
+        self.assert_accepted(data)
+        version['as_written'] = {'volume': '1.7 L'}
+        self.assert_refused(data, "metric volume ['estimate'] is not in the maker's text")
+        del version['as_written']
+        version['expands_to_l'] = 30
+        self.assert_refused(data, 'variants/0: fails the "not" rule')
+        del version['expands_to_l']
+        version['volume_l'] = {'estimate': 0}
+        self.assert_refused(data, 'variants/0/volume_l: fails the "anyOf" rule')
+
     def test_a_volume_the_maker_does_not_state_is_said_and_checked(self):
         data = catalogue(listed=1)
         version = data['bag']['variants'][0]
