@@ -204,7 +204,9 @@ function ArticleView(props: { article: Article; sheets: Sheet[] }) {
           </p>
         }
       >
-        <p>Every figure on this page links to one of these. Dates are the page's own where it shows one.</p>
+        <p>
+          {curlyQuotes("Every figure on this page links to one of these. Dates are the page's own where it shows one.")}
+        </p>
         <SourceList sources={article.sources} />
       </Show>
       <p class="credit">
