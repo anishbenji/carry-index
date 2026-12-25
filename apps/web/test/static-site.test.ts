@@ -311,13 +311,6 @@ function overlap(a: ChartDot, b: ChartDot) {
       : Math.hypot(dx, dy) < ea + eb - 1e-6;
 }
 
-let laidOut: ReturnType<typeof chartLayout> | undefined;
-/** The chart of every real backpack, laid out once for the tests that only read it. */
-function backpackChart() {
-  laidOut ??= chartLayout(backpacksIn(realCatalogue()));
-  return laidOut;
-}
-
 /** Pairs whose painted outlines overlap, regardless of catalogue order. */
 function overlappingPairs(models: PublicModel[], preset?: "compact") {
   const { dots } = chartLayout(models, preset);
@@ -334,7 +327,8 @@ function expectMarksApart(models: PublicModel[], preset?: "compact") {
   expect(overlappingPairs(models, preset)).toEqual([]);
 }
 
-function checkSplits(models: PublicModel[], { dots, geometry } = chartLayout(models)) {
+function checkSplits(models: PublicModel[]) {
+  const { dots, geometry } = chartLayout(models);
   const marks = dots.map((dot) => {
     const model = models.find((m) => m.slug === dot.model);
     const build = model?.builds.find((b) => dot.v.split(" ").includes(b.slug));
@@ -387,7 +381,7 @@ it("checks split marks even when the catalogue has no split pair", () => {
 });
 
 it("keeps the original split-mark geometry for the inline chart", () => {
-  checkSplits(backpacksIn(realCatalogue()), backpackChart());
+  expect(checkSplits(crowded().crowd)).toBe(2);
 });
 
 // Record after inspecting the two stills. Each pair is one intersection of painted outlines.
@@ -641,71 +635,114 @@ it("keeps full chart names on the published sling and UHMWPE listings", () => {
   expectMarksApart(uhmwpe);
 });
 
-it("shortens ReFraction Pro on the chart alone", () => {
-  const backpacks = backpacksIn(realCatalogue());
-  const slug = "matador-x-pack-hacker-refraction-pro-packable-backpack";
-  expect(backpacks.find((m) => m.slug === slug)?.name).toBe("ReFraction Pro Packable Backpack");
-  expect(backpackChart().labels.find((l) => l.model === slug)?.text).toBe("ReFraction Pro");
+/**
+ * A real backpack's own name, and the pictures of its list's weight chart with that bag alone: a full list names only
+ * the bags with room, so whether it names this one changes as bags are added.
+ */
+async function chartedAlone(slug: string) {
+  const model = backpacksIn(realCatalogue()).find((m) => m.slug === slug);
+  if (!model) throw new Error(`Missing backpack ${slug}`);
+  const { files, frame } = await weightAssets([model]);
+  return { name: model.name, pictures: [frame.phone, frame.wide].map((url) => files.get(url.slice(1))) };
+}
+
+it("shortens ReFraction Pro on the chart alone", async () => {
+  const { name, pictures } = await chartedAlone("matador-x-pack-hacker-refraction-pro-packable-backpack");
+  expect(name).toBe("ReFraction Pro Packable Backpack");
+  for (const picture of pictures) expect(picture).toContain(">ReFraction Pro</text>");
 });
 
 it.each(["V1", "V2"])(
   "charts the real Almond Oak Travel Backpack %s under its maker's name and keeps its own name elsewhere",
-  (v) => {
-    const backpacks = backpacksIn(realCatalogue());
-    const slug = `almond-oak-25l-${v.toLowerCase()}`;
-    expect(backpacks.find((m) => m.slug === slug)?.name).toBe(`Travel Backpack ${v} 25L`);
-    const label = backpackChart().labels.find((l) => l.model === slug);
-    expect(label?.text).toBe(`Almond Oak Travel Backpack ${v}`);
+  async (v) => {
+    const { name, pictures } = await chartedAlone(`almond-oak-25l-${v.toLowerCase()}`);
+    expect(name).toBe(`Travel Backpack ${v} 25L`);
+    for (const picture of pictures) expect(picture).toContain(`>Almond Oak Travel Backpack ${v}</text>`);
   },
 );
 
-it("keeps every backpack name when one more bag joins the crowded middle of the chart", () => {
-  const backpacks = backpacksIn(realCatalogue());
-  const [base] = backpacks;
-  const build = base?.builds[0];
-  if (!base || !build) throw new Error("Missing backpack fixture");
-  const added = { ...build, slug: "example-version", capacityLitres: 26.6, weightGrams: 1300 };
-  checkChartLabels([...backpacks, { ...base, slug: "example-pack", name: "Example Carry Bag", builds: [added] }]);
-});
+/**
+ * A fixed crowd for the still chart, which must name every bag or none: the volumes and weights of the 66 backpacks
+ * listed on 24 December 2026, under made-up names of the same width letter by letter. It stays as it is when bags are
+ * added: the real list has the newer chart. Each bag is its name, litres, then each version's grams.
+ */
+const CROWD = `
+  mamaaaam 22/700, Blaaa Baaaaaaa BBB 18/335, Balla Blaa BBB 21/1230+1280+1380, Baaaaaaaaa B 25/720,
+  maa BBB 26/1470+1550, Balaaaaa Baaaaa BBB 13/650+690, Blaa Baaa B 16/960+1000+1100,
+  Blaa Baaa Baa B BBB 20/1120+1190+1240, Blaa Baaa Baa B BBB 24/1170+1230+1240+1300, Ba Baaa B 20/590,
+  Baaaal Baaa B BBB 28/1480+1560+1600, Baaaal Baaa B BBB 35/1610+1700+1770,
+  Blmaaa Baa Baaaal Baaaaaaa BB 25/780, Blmaaa Baa Baaaal Baaaaaaa BB 25/975, BBBBBB BBB 31/1940,
+  Bllaa BBB Baaaal Baaa 28/1020+1134, Bllaa BBB Baaaal Baaa 35/1100+1330, Bllaa BBB Baaaal Baaa 42/1410,
+  BBBB Blaa 22/1180+1230+1240+1320+1440, BBBB Blaa 28/1440+1470+1500+1560+1580+1750,
+  BBBB Blaa 27/1150+1190+1240+1270+1330+1500, BBBB Blaa 33/1390+1440+1500+1550+1560+1620+1760+1870,
+  Baaaaaa 22/1332+1503, malaa Blaaaaa Baaaaaaa BBB 25/470, malaa Blaaaaa Baaaaa 30/520,
+  malaa Blaaaaa Balla Baaaal BBB 70/1300, BlBlB Bala Bla BBB 22/1134, BlBlB Bala Bla BBB 26/1219,
+  BlBlB Baaal Baaaaa BBB 16/1332+1346+1474, BlBlB Baaal Baaaaa BBB 24/1406+1417+1587,
+  BlBlB Baaaal Baa BBB 20/1474+1502+1765, BlBlB Baaaal Baa BBB 26/1459+1587+1900, BlBlB Baaaal Baa BBB 35/1815,
+  mBBBBBlB Baaal Baaaaa BBB 22/809+890, Baaa BBB 36/1100, Baaaa 22/1200, Ballaa Baaa Blaaala BBB 15/590+735,
+  Ballaa Baaa Baaala 18/1474+1860, Ballaa Baaa Baaaaa BBB 16/953+1179, BBB BaBaa BBB 16/953, BBB BBB 21/1270,
+  BBB BBB 26/1406, BBB BBB 26/1769+2041, BBB BBB 34/1860+2404, BBB BBB 40/2041, BBB Baaaaaal laam 18/823,
+  BBB Baaaaaaaa Baaa 24/1163, BBB 22/371+425+520, BaBaaaalaa Baa 16/283, maalalaa BB 28/1240,
+  Blaa Baaaaaaa BBB 15/750, Blaa Baaaaaaa BBB 22/890, Baaaal Baaaaaaa BalaaB BBB 40/2450,
+  Baaaal Baaaaaaa BBB 20/1150, Baaaal Baaaaaaa BBB 27/1440, Baaaal Baaaaaaa BBB 35/2050, Baaaa Baaa 25/1220,
+  Baaal Baaa BBB BB 20/1050+1100, Baaal Baaa BBB BB 25/1140+1200, Baamlaal Baaaaaaa 26.6/1300,
+  Baamlaal BB Baaaaaaa 24/1300, Baaaallaa Baaaaaaa 34/1000, Baaaallaa Balla 20/680, Blaaaa 22/800+870,
+  Baaaaaala BBB 30/745+777+880, Baaaaaala BBB 36/802+879+936+956
+`;
 
-it("keeps both new names and the catalogue when two backpacks join the same weight row", () => {
-  const backpacks = backpacksIn(realCatalogue());
-  const [base] = backpacks;
+/** The crowd, and a function that makes one more bag of the same kind from its points in litres and grams. */
+function crowded() {
+  const [, base] = CATALOGUE.models;
   const build = base?.builds[0];
-  if (!base || !build) throw new Error("Missing backpack fixture");
-  const pack = (slug: string, name: string, capacityLitres: number) => ({
+  if (!base || !build) throw new Error("Missing sample bag");
+  const pack = (slug: string, name: string, points: [litres: number, grams: number][]): PublicModel => ({
     ...base,
     slug,
     name,
-    builds: [{ ...build, slug: `${slug}-version`, capacityLitres, weightGrams: 1300 }],
+    buildClass: "structured",
+    builds: points.map(([capacityLitres, weightGrams]) => ({
+      ...build,
+      slug: `${slug}-${weightGrams}`,
+      capacityLitres,
+      weightGrams,
+      dimensionsMm: null,
+    })),
   });
+  const crowd = CROWD.split(",").map((bag, i) => {
+    const [, name = "", litres, grams = ""] = /^(.+) ([\d.]+)\/([\d+]+)$/.exec(bag.trim()) ?? [];
+    return pack(
+      `sample-${i}`,
+      name,
+      grams.split("+").map((g) => [Number(litres), Number(g)]),
+    );
+  });
+  return { crowd, pack };
+}
+
+it("keeps every backpack name when one more bag joins the crowded middle of the chart", () => {
+  const { crowd, pack } = crowded();
+  checkChartLabels([...crowd, pack("example-pack", "Example Carry Bag", [[26.6, 1300]])]);
+});
+
+it("keeps both new names and the rest when two backpacks join the same weight row", () => {
+  const { crowd, pack } = crowded();
   checkChartLabels([
-    ...backpacks,
-    pack("sample-pack", "Sample City Backpack", 24),
-    pack("example-pack", "Example Carry Bag", 26.6),
+    ...crowd,
+    pack("sample-pack", "Sample City Backpack", [[24, 1300]]),
+    pack("example-pack", "Example Carry Bag", [[26.6, 1300]]),
   ]);
 });
 
 it("keeps all names when a range of weights joins a crowded row", () => {
-  const backpacks = backpacksIn(realCatalogue());
-  const [base] = backpacks;
-  const build = base?.builds[0];
-  if (!base || !build) throw new Error("Missing backpack fixture");
-  const builds = [1300, 1350, 1420].map((weightGrams) => ({
-    ...build,
-    slug: `sample-${weightGrams}`,
-    capacityLitres: 22,
-    weightGrams,
-  }));
+  const { crowd, pack } = crowded();
   checkChartLabels([
-    ...backpacks,
-    { ...base, slug: "sample-pack", name: "Sample City Backpack", builds },
-    {
-      ...base,
-      slug: "example-pack",
-      name: "Example Carry Bag",
-      builds: [{ ...build, slug: "example-version", capacityLitres: 26.6, weightGrams: 1300 }],
-    },
+    ...crowd,
+    pack("sample-pack", "Sample City Backpack", [
+      [22, 1300],
+      [22, 1350],
+      [22, 1420],
+    ]),
+    pack("example-pack", "Example Carry Bag", [[26.6, 1300]]),
   ]);
 });
 

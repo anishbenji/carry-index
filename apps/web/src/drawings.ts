@@ -146,6 +146,11 @@ export interface Drawing {
    * base lands on the side view's (negative: up). Absent for a view left where it stands.
    */
   drop?: number;
+  /**
+   * How far right of the view's middle its width line ends (`lineReach`), as a multiple of the published height. Absent
+   * for a line that ends inside the view.
+   */
+  reach?: number;
   /** A ¾ view's own presence, from `ISO_PRESENCE`, in place of `WIDE_ISO_PRESENCE`. */
   presence?: number;
   /** A listing ¾'s height as a multiple of the views' (`LISTING_FIT`, through `listingSet`), in place of their mean. */
@@ -1126,6 +1131,25 @@ export function bodyTilt(
     middle: (centre[0] - width / 2) / height,
     span: Math.max(...measured.map((size) => size.width)) / Math.min(...measured.map((size) => size.height)),
   };
+}
+
+/**
+ * A level view's `reach`: a width line is as long as the size it states, so where the body is drawn narrower than that
+ * the line can pass the view, on a bag page by more than its row has room for (`bagLayout`). The longest published width
+ * counts, as for `bodyTilt`.
+ */
+export function lineReach(
+  drawing: Drawing,
+  centre: BodyCentre | null | undefined,
+  sizes: readonly ({ height: number; width: number } | null)[],
+): number | undefined {
+  const measured = sizes.filter((size) => size !== null);
+  if (!centre || !measured.length) return undefined;
+  const width = ((drawing.scale ?? 1) * drawing.width) / drawing.height;
+  // At least as long as any build's line, which the page draws at the first build's height.
+  const line = Math.max(...measured.map((size) => size.width)) / Math.min(...measured.map((size) => size.height));
+  const reach = width * (centre[0] / centre[1] - 0.5) + line / 2;
+  return reach > width / 2 ? reach : undefined;
 }
 
 export type DrawingSet = { front: Drawing; packed?: Drawing; open?: (Drawing & { label: string })[] } & (
