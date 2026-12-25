@@ -111,18 +111,33 @@ export function checkedDate(date: string) {
 }
 
 /**
- * Lets a screen reader hear the airline count, then the airlines on offer, once the reader pauses: call what it returns
- * at each change. The count itself changes at every key, so it stays silent and a hidden copy speaks.
+ * The rows whose airline name holds the text, or "" for a blank text: the name typed first, then names that start with
+ * the text, names with a word that does, and the rest, each group in the order given. Case and accents don't count.
+ */
+export function matching(rows: Row[], text: string): Row[] | "" {
+  const fold = (s: string) => s.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "").replaceAll("ø", "o");
+  const needle = fold(text.trim());
+  // Bars mark where a name starts and ends. The set keeps each row at the first, and so best, form it holds.
+  const names = rows.map(([name]) => `|${fold(name)}|`);
+  const forms = [`|${needle}|`, `|${needle}`, ` ${needle}`, needle];
+  return needle && [...new Set(forms.flatMap((form) => rows.filter((_, i) => names[i]?.includes(form))))];
+}
+
+/**
+ * Lets a screen reader hear the airline just chosen, if any, the airline count, then the airlines on offer, once the
+ * reader pauses: call what it returns at each change. The count itself changes at every key, so it stays silent and a
+ * hidden copy speaks.
  */
 export function speaker(panel: HTMLElement, count: HTMLElement, offers: HTMLElement) {
   const spoken = add(panel, "div", "", "sr-only");
   let timer: number | undefined;
   count.ariaLive = "off";
   spoken.ariaLive = "polite";
-  return () => {
+  return (chosen: string) => {
     clearTimeout(timer);
     timer = window.setTimeout(() => {
-      spoken.textContent = [count, ...offers.children].map((e) => e.textContent).join(", ");
+      const names = [...offers.children].map((e) => e.textContent);
+      spoken.textContent = [chosen, count.textContent, ...names].filter(Boolean).join(", ");
     }, 700);
   };
 }
@@ -172,7 +187,7 @@ export function initFit(): () => void {
       if (fit.open) {
         const [module, data] = await Promise.all([import("./airlines.ts"), load(rules)]);
         adoptStyle(document, data.css);
-        reset = module.default(panel, unpack(data), slug, version, add, draw, checkedDate, speaker);
+        reset = module.default(panel, unpack(data), slug, version, add, draw, checkedDate, speaker, matching);
         return;
       }
     } catch {

@@ -63,15 +63,20 @@ for (const width of [320, 390, 1440]) {
   });
 }
 
-/** Opens the airline list and gives its names in order, from the file the page itself loads, with whether each is dated. */
+/** Opens the airline list. `named` gives the names a text should find, best match first, from the file the page loads. */
 async function openAirlines(page: Page) {
   await gotoReady(page, path);
   const response = page.waitForResponse(/\/assets\/rules-.*\.json$/);
   await page.locator("#fit summary").click();
   const { rows }: { rows: [string, string, string | null][] } = await (await response).json();
   await expect(page.locator("#fit tbody tr")).toHaveCount(10);
+  const place = (name: string, text: string) =>
+    name === text ? 0 : name.startsWith(text) ? 1 : name.split(" ").some((word) => word.startsWith(text)) ? 2 : 3;
   const named = (text: string, dated = false) =>
-    rows.filter(([n, , date]) => n.toLowerCase().includes(text) && (!dated || date)).map(([n]) => n);
+    rows
+      .filter(([n, , date]) => n.toLowerCase().includes(text) && (!dated || date))
+      .map(([n]) => n)
+      .sort((a, b) => place(a.toLowerCase(), text) - place(b.toLowerCase(), text));
   return {
     named,
     search: page.getByRole("searchbox", { name: "Find an airline" }),
@@ -139,6 +144,19 @@ test("typing keeps the chosen airlines on show and works with Checked only and S
   await expect(count).toContainText(`20 of ${dated.length} airlines`);
   await expect(shown.nth(10)).toBeFocused();
   await expect(search).toHaveValue("air");
+});
+
+test("Enter chooses the airline whose name was typed, and a screen reader hears which", async ({ page }) => {
+  const { search, shown } = await openAirlines(page);
+  const chosen: string[] = [];
+  for (const name of ["ANA", "LOT"]) {
+    await search.pressSequentially(name.toLowerCase());
+    await expect(shown.first()).toHaveText(name);
+    await search.press("Enter");
+    chosen.push(name);
+    await expect(shown).toHaveText(chosen);
+    await expect(page.locator("#panel [aria-live=polite]")).toHaveText(new RegExp(`^${name}, .*airlines$`));
+  }
 });
 
 test("the open airline list reads the latest version, theme and units after delayed rules", async ({ page }) => {
