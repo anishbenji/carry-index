@@ -24,16 +24,15 @@ const drawings = import.meta.glob<string>("./landing-drawings/*.svg", {
 export const approvals: Readonly<
   Record<string, readonly [heightMm: number, caption: string | typeof versionName | null]>
 > = {
-  "travel-pack-4-ultra-28l": [490, "Ultra"],
   "momentum-backpack": [480, null],
-  "ct21-lite-ultra200x": [475, versionName],
+  "city-backpack-15l-mono-shell-660d": [450, null],
+  "matador-18l-personal-item-travel-pack-nylon-420d-recycled": [400, null],
+  "able-carry-daybreaker-2-x-pac-vx21": [500, versionName],
+  "bellroy-venture-grab-pack-27l-coated-baida-ripstop": [510, null],
+  "almond-oak-25l-v2-nylon-420d-recycled": [430, null],
   "weigh-lighter-hugger-backpack-30l-weigh-darker": [520, null],
-  "civic-travel-bag-26l-ultra": [482, "ULTRA"],
-  "matador-x-carryology-edx-lite-backpack": [454, "Lite"],
-  "matador-x-carryology-edx-ultra-backpack": [450, null],
+  "36l-ultra-dragonfly": [508, versionName],
   "superlite-backpack": [530, null],
-  "superlite-daily": [450, null],
-  "30l-ultra-dragonfly": [470, versionName],
 };
 
 export function approvedDrawing(slug: string, build: PublicBuild) {
@@ -74,6 +73,7 @@ function Lineup(props: { models: readonly PublicModel[] }) {
                               <b>
                                 {model.name
                                   .replace(/\s+\d+(?:\.\d+)?L$/i, "")
+                                  .replace(new RegExp(`^${build.capacityLitres}L\\s+`), "")
                                   .replace(/^Momentum Backpack$/, "Momentum")}
                               </b>{" "}
                               {version ? `${version}, ` : ""}
