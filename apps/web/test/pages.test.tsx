@@ -131,10 +131,12 @@ describe("HomePage drawing approval", () => {
   });
 
   it.each([
-    ["36L Dragonfly Pack", "Dragonfly Pack ULTRA, 36 L"],
-    ["35L Dragonfly Pack", "35L Dragonfly Pack ULTRA, 36 L"],
-  ])("drops a leading size only when it repeats the volume shown: %s", (name, caption) => {
-    const bag = { ...dragonfly({ name: "ULTRA", shortName: undefined }), name };
+    ["36L Dragonfly Pack", 36, "Dragonfly Pack ULTRA, 36 L"],
+    ["35L Dragonfly Pack", 36, "35L Dragonfly Pack ULTRA, 36 L"],
+    ["18.5L Dragonfly Pack", 18.5, "Dragonfly Pack ULTRA, 18.5 L"],
+    ["18X5L Dragonfly Pack", 18.5, "18X5L Dragonfly Pack ULTRA, 18.5 L"],
+  ])("drops a leading size only when it repeats the volume shown: %s", (name, capacityLitres, caption) => {
+    const bag = { ...dragonfly({ name: "ULTRA", shortName: undefined, capacityLitres }), name };
     const { root, done } = mount(() => <HomePage models={[bag]} backpacks={false} />);
     try {
       expect(text(root.querySelector(".line .cap b"))).toBe(caption.replace(/ ULTRA.*$/, ""));

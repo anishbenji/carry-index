@@ -73,7 +73,9 @@ function Lineup(props: { models: readonly PublicModel[] }) {
                               <b>
                                 {model.name
                                   .replace(/\s+\d+(?:\.\d+)?L$/i, "")
-                                  .replace(new RegExp(`^${build.capacityLitres}L\\s+`), "")
+                                  .replace(/^(\d+(?:\.\d+)?)L\s+/, (size, litres) =>
+                                    Number(litres) === build.capacityLitres ? "" : size,
+                                  )
                                   .replace(/^Momentum Backpack$/, "Momentum")}
                               </b>{" "}
                               {version ? `${version}, ` : ""}
