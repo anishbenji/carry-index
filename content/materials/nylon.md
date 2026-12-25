@@ -25,12 +25,12 @@ An independent fact-check on 23 Oct 2026 compared every number and claim on this
 - Axoflux 600D fibre.
 - Independent like-for-like nylon vs polyester tests.
 
-## Sources (79, numbered as on the page)
+## Sources (78, numbered as on the page)
 
 1. [Britannica — Nylon](https://www.britannica.com/science/nylon)
 2. [Swicofil — Fibre density chart](https://www.swicofil.com/commerce/basic-information/yarn-manual/density-chart)
 3. [Wikipedia — Yarn conditioning (regain table from Kadolph, 1998)](https://en.wikipedia.org/wiki/Yarn_conditioning)
-4. [Rockywoods — mil-spec 500 denier coated nylon](https://rockywoods.com/products/mil-spec-500-denier-coated-nylon-fabric-woodland-camo)
+4. [Bellroy — Venture Travel Crossbody](https://bellroy.com/products/venture-travel-crossbody)
 5. [Sailrite — CORDURA 500D MultiCam](https://www.sailrite.com/Cordura-500D-MultiCam-Original-60-Fabric)
 6. [DuPont — Zytel 101L nylon 6,6 data sheet (hosted by Protolabs)](https://Protolabs.com/media/tcebrq5j/zytel-101l.pdf) — created 3 May 2018
 7. [BASF — Ultramid B3S HP R01 nylon 6 data sheet](https://download.basf.com/p1/8a80825f8ec1f32b018ee0f5a5bf6e14/en/Ultramid%25C2%25AE_B3S_HP_R01_UNCOLORED)
@@ -105,4 +105,3 @@ An independent fact-check on 23 Oct 2026 compared every number and claim on this
 76. [Peak Design — Travel Duffelpack](https://www.peakdesign.com/global/products/travel-duffelpack)
 77. [Peak Design — City Backpack](https://www.peakdesign.com/global/products/city-backpack)
 78. [Bellroy — Our Materials](https://bellroy.com/our-materials)
-79. [Bellroy — Venture Travel Crossbody](https://bellroy.com/products/venture-travel-crossbody)

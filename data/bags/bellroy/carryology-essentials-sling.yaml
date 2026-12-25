@@ -62,6 +62,9 @@ variants:
     as_written:
       weight: 12.7oz | 360g
       dims: "External Dimensions 200 × 300 × 100mm | External Dimensions 7.9 × 11.8 × 3.9 in"
+    shoulder_strap:
+      cm: [75, 125]
+      in: [29.5, 49.2]
     units:
       weight:
         metric:
@@ -127,6 +130,12 @@ variants:
         fields:
           - weight_g
           - dims_cm
+      - date: '2026-12-25'
+        source: carryology-essentials-sling
+        basis: page
+        method: Catalogue record behind the maker page for style BVXA (mm).
+        fields:
+          - shoulder_strap
     card:
       opens: null
       laptop_access: null
