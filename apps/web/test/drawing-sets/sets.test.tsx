@@ -6,9 +6,11 @@ import { sitePages } from "../../build/site.ts";
 import { BackpacksPage } from "../../src/BackpacksPage.tsx";
 import { cardHrefs } from "../../src/Card.tsx";
 import { combinedListings } from "../../src/directory.ts";
+import { bagLayout, DRAWING_MIN_HEIGHT, panelLayouts } from "../../src/drawing-scale.ts";
 import { drawingPanels, openingKey } from "../../src/drawing-sets.ts";
 import type { DrawingSet } from "../../src/drawings.ts";
 import { BagPage } from "../../src/pages.tsx";
+import { sayBuild } from "../../src/scripts/controls-dom.ts";
 import { CATALOGUE } from "../fixtures.ts";
 import { ONE_SET_BAGS, SET_BAGS, SETS } from "./bags.ts";
 
@@ -140,4 +142,94 @@ it("leaves a bag with one set as it was", () => {
     expect(drawingPanels(model, sets)).toEqual([]);
     expect(openingKey(model)).toBe(model.slug);
   }
+});
+
+/** A model with its panels, each set's front as many mm wide as given, else its bag's. */
+const layoutsOf = (model: PublicModel, wide = 0) => {
+  const drawn = Object.fromEntries(
+    Object.entries(sets).map(([key, set]) => [key, wide ? { ...set, front: { ...set.front, width: wide } } : set]),
+  );
+  return panelLayouts(model, drawingPanels(model, drawn));
+};
+
+it("draws both sizes of an expanding bag to one scale, the smaller tall enough to read on a phone", () => {
+  const [closed, open] = layoutsOf(pack);
+  expect(closed?.height).toBeGreaterThanOrEqual(DRAWING_MIN_HEIGHT);
+  expect(open?.height).toBe(Math.round(((closed?.height ?? 0) * 620) / 440));
+  mount(bagPage(pack), (doc) => {
+    const heights = [...doc.querySelectorAll('.media .v-fs img[src*="front"]')].map((img) =>
+      Number(img.getAttribute("height")),
+    );
+    expect(heights).toEqual([closed?.height, open?.height]);
+  });
+  // Only one version's set shows at a time, so each keeps the layout it would have alone.
+  expect(layoutsOf(pouch)).toEqual(drawingPanels(pouch, sets).map(({ set }) => bagLayout(set, true)));
+  // Fronts too wide for the page at that scale would leave the smaller unreadable.
+  expect(() => layoutsOf(pack, 1500)).toThrow(/example-roll-pack: .*one scale/);
+});
+
+it("keeps a card's drawing and its sizes true of the versions its caption names, whichever is chosen", () => {
+  const [group] = combinedListings([pouch]);
+  mount(
+    () => <BackpacksPage {...(group && { group })} models={[pouch]} drawings={sets} />,
+    (doc) => {
+      const card = doc.querySelector(".card");
+      expect(text(card?.querySelector("figcaption"))).toBe("Black, Olive · to scale");
+      const panes = [...(card?.querySelectorAll(".draw [data-bp]") ?? [])];
+      // The white edition (2) has drawings of its own, on its page: the card keeps the black one's, with its depth.
+      expect(panes.map((el) => [el.getAttribute("data-bp"), text(el)])).toEqual([
+        ["1 2", expect.stringMatching(/^5.cm deep$/)],
+        ["3", expect.stringMatching(/^6.cm deep$/)],
+      ]);
+    },
+  );
+});
+
+it("says how a list's drawings are scaled from the set each card draws", () => {
+  const own = sets["example-edition-pouch"] as DrawingSet;
+  const white = "example-edition-pouch#example-edition-pouch-white";
+  const alone = { ...sets, [white]: { front: own.front } };
+  const lighter = {
+    ...pouch,
+    builds: pouch.builds.map((b) => (b.limited ? { ...b, weightGrams: 100 } : b)) as PublicModel["builds"],
+  };
+  const [group] = combinedListings([lighter]);
+  const note = (model: PublicModel) =>
+    mount(
+      () => <BackpacksPage {...(group && { group })} models={[model]} drawings={alone} />,
+      (doc) => ({
+        text: text(doc.querySelector("[data-scales]")) || doc.querySelector("[data-note]")?.getAttribute("data-note"),
+        images: doc.querySelectorAll(".card img").length,
+      }),
+    );
+  expect(note(lighter)).toEqual({ text: expect.stringMatching(/^The front drawings share/), images: 1 });
+  expect(note(pouch)).toEqual({ text: expect.stringMatching(/^The front and side drawings share/), images: 4 });
+  // The front-only edition beside the whole set, on the bag's page.
+  mount(
+    () => (
+      <BagPage model={pouch} drawing={own} panels={drawingPanels(pouch, alone)} references={CATALOGUE.references} />
+    ),
+    (doc) => {
+      const [, front] = [...doc.querySelectorAll(".media > figure")];
+      expect(front?.querySelectorAll("img")).toHaveLength(1);
+      expect(front?.querySelector(".vsw")).toBeNull();
+      expect(text(front?.querySelector("figcaption"))).toBe("White edition · to scale");
+    },
+  );
+});
+
+it("names a gallery for what it holds, and says which size the airline check now reads", () => {
+  const [, plain] = SET_BAGS as [PublicModel, PublicModel];
+  const label = (model: PublicModel) =>
+    mount(bagPage(model), (doc) => doc.querySelector(".media")?.getAttribute("aria-label"));
+  expect([label(pack), label(plain)]).toEqual(["Drawings and photos", "Drawings"]);
+  mount(bagPage(pack), (doc) => {
+    document.body.replaceChildren(...doc.body.childNodes);
+    const status = document.querySelector(".card [data-bsw-status]");
+    expect(document.querySelectorAll("[data-bsw-status][role=status]")).toHaveLength(1);
+    const [, open] = document.querySelectorAll<HTMLInputElement>("[data-fit]");
+    sayBuild(open as HTMLInputElement);
+    expect(text(status)).toMatch(/^Airline fit at 40.L\.$/);
+    document.body.replaceChildren();
+  });
 });

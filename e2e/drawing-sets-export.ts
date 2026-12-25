@@ -9,7 +9,12 @@ import { publicCatalogueSchema } from "../packages/schema/src/public.ts";
 
 const [out = "", inputs = ""] = process.argv.slice(2);
 const references = { ...CATALOGUE.references, reviews: [], launchCoverage: [] };
-const catalogue: PublicCatalogue = publicCatalogueSchema.parse({ ...CATALOGUE, models: SET_BAGS, listing: [], references });
+const catalogue: PublicCatalogue = publicCatalogueSchema.parse({
+  ...CATALOGUE,
+  models: SET_BAGS,
+  listing: [],
+  references,
+});
 writeFileSync(out, JSON.stringify(catalogue));
 if (inputs) writeFileSync(inputs, "[]");
 buildFit(fileURLToPath(new URL("../", import.meta.url)), out, catalogue);

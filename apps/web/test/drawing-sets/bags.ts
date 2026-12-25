@@ -3,12 +3,13 @@ import { CATALOGUE } from "../fixtures.ts";
 import { PHOTO } from "../photo-fixture.ts";
 
 /*
- * Made-up bags for the two cases one drawing set cannot show: a limited version with a mark of its own (the pouch), and
- * one version that rolls open to a larger size (the pack). No real bag, figure or drawing is copied.
+ * Made-up bags for the two cases one drawing set cannot show: a limited version with a mark of its own (the pouches, one
+ * without photos whose limited version is drawn by its front alone), and one version that rolls open to a larger size
+ * (the packs). No real bag, figure or drawing is copied.
  */
 
 type Size = readonly [height: number, width: number, depth: number];
-const VIEWS = ["front", "side", "back", "three-quarter", "open"] as const;
+export const VIEWS = ["front", "side", "back", "three-quarter", "open"] as const;
 const source = { name: "Example Maker", url: "https://www.example.com/products/sets", checked: "2026-12-20" };
 const oneDecimal = (mm: number) => Math.round((mm / 25.4) * 10) / 10;
 const millimetres = ([height, width, depth]: Size) => ({ height, width, depth });
@@ -21,10 +22,16 @@ const inches = ([height, width, depth]: Size) => ({
 const [, single] = CATALOGUE.models as [PublicModel, PublicModel];
 const [plain] = single.builds as [PublicBuild];
 
-/** Each drawing set, by its key in `DRAWINGS`: its folder and the size it is drawn at. */
-export const SETS: Readonly<Record<string, { code: string; size: Size }>> = {
+/** Each drawing set, by its key in `DRAWINGS`: its folder, the size it is drawn at and, when not all, its views. */
+export const SETS: Readonly<Record<string, { code: string; size: Size; views?: readonly (typeof VIEWS)[number][] }>> = {
   "example-edition-pouch": { code: "example-pouch", size: [150, 220, 50] },
   "example-edition-pouch#example-edition-pouch-white": { code: "example-pouch-white", size: [150, 220, 50] },
+  "example-front-pouch": { code: "example-pouch", size: [150, 220, 50] },
+  "example-front-pouch#example-front-pouch-white": {
+    code: "example-pouch-front",
+    size: [150, 220, 50],
+    views: ["front"],
+  },
   "example-roll-pack": { code: "example-roll", size: [440, 310, 130] },
   "example-roll-pack#expanded": { code: "example-roll-open", size: [620, 310, 210] },
   "example-roll-pack-plain": { code: "example-roll", size: [440, 310, 130] },
@@ -32,7 +39,7 @@ export const SETS: Readonly<Record<string, { code: string; size: Size }>> = {
 };
 
 const rows = (key: string, only: Pick<PublicModel["drawings"][number], "version" | "expanded"> = {}) =>
-  VIEWS.map((view) => {
+  (SETS[key]?.views ?? VIEWS).map((view) => {
     const { code = "" } = SETS[key] ?? {};
     const file = `drawings/${code}/sketch/${code}-sketch-${view === "three-quarter" ? "iso" : view}.svg`;
     return { view, file, ...(view === "open" && { label: "Inside" }), ...only };
@@ -108,6 +115,23 @@ const pouch: PublicModel = {
   photos: [photo(1, [black, olive]), photo(2, [white]), photo(3, [white])],
 };
 
+const [frontBlack, frontWhite] = [black, white].map((build) => ({
+  ...build,
+  slug: build.slug.replace("edition", "front"),
+  name: build.name.replace("Edition", "Front"),
+})) as [PublicBuild, PublicBuild];
+const { photos: _, ...unphotographed } = pouch;
+const frontPouch: PublicModel = {
+  ...unphotographed,
+  slug: "example-front-pouch",
+  name: "Example Front Pouch",
+  builds: [frontBlack, frontWhite],
+  drawings: [
+    ...rows("example-front-pouch"),
+    ...rows("example-front-pouch#example-front-pouch-white", { version: frontWhite.slug }),
+  ],
+};
+
 const closed: Size = [440, 310, 130];
 const opened: Size = [620, 310, 210];
 function roll(slug: string, name: string): PublicModel {
@@ -135,6 +159,7 @@ export const SET_BAGS: readonly PublicModel[] = [
   packWithPhotos,
   roll("example-roll-pack-plain", "Example Roll Pack Plain"),
   pouch,
+  frontPouch,
 ];
 
 /** The same bags as the site can hold them today: one set each, and the larger volume without its size. */

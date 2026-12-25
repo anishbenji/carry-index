@@ -386,9 +386,11 @@ fabric family notes) is in `src/pages.tsx`.
   has the same volume and the same larger size (`bagExpandsTo` in `src/view.ts`).
 - A bag has one drawing set, unless rows of `drawings` name a `version` (a set true of that one only) or are `expanded`
   (the bag at the size it expands to). `DRAWINGS` lists such a set as `<slug>#<version>` or `<slug>#expanded`
-  (`src/drawing-sets.ts`). The bag page draws each set, named in its caption: the version switch shows the chosen
-  version's, both sizes of an expanding bag always show, and the airline check asks which size. A card and the sharing
-  image draw the set of the version the bag opens on, at its smaller size.
+  (`src/drawing-sets.ts`), and the build stops when one of a bag's several sets loses a drawing. The bag page draws each
+  set, named in its caption: the version switch and the full-size viewer show the chosen version's, both sizes of an
+  expanding bag always show, at one scale (`panelLayouts`), and the airline check asks which size. A card and the
+  sharing image draw the set of the version the bag opens on, at its smaller size. A card keeps that drawing, its
+  caption and the sizes of a version it is true of when a version with a set of its own is chosen.
 - Every page, the fabric notes, glossary, about and sources pages included, has the one v29 header: the wordmark, a
   divider and the site nav (Bags, Learn, Journal, About; Sources is in the footer), then the controls: the units switch (a two-part
   segmented control, on the home page, `/bags`, `/backpacks`, the listing and bag pages only) and one theme button that cycles Auto, Light and Dark

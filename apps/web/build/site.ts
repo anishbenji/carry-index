@@ -5,7 +5,7 @@ import { headerValues } from "../../../packages/deploy/src/headers.ts";
 import { bagStylesheet, hasScopedSources, maxBuilds } from "../src/build-switch.ts";
 import { pagePath, SITE_ORIGIN } from "../src/content-routes.ts";
 import { combinedListings, directoryTotal, filterModels, mainListings, TYPE_SECTIONS } from "../src/directory.ts";
-import { bagLayout, DRAWING_BANDS, DRAWING_OVERRIDES, drawingScales } from "../src/drawing-scale.ts";
+import { bagLayout, DRAWING_BANDS, DRAWING_OVERRIDES, drawingScales, panelLayouts } from "../src/drawing-scale.ts";
 import { drawingPanels, openingKey } from "../src/drawing-sets.ts";
 import type { DrawingSet } from "../src/drawings.ts";
 import { bagAlignCss, tiltedCss } from "../src/drawings.ts";
@@ -13,7 +13,7 @@ import { formatCapacity } from "../src/format.ts";
 import { LANDING_DESCRIPTION } from "../src/landing.ts";
 import { cardsHoldGeometry } from "../src/listing-geometry.ts";
 import { joinAnd, makerLine } from "../src/listing-view.ts";
-import { photoRules } from "../src/photos.ts";
+import { panelRules, photoRules } from "../src/photos.ts";
 import type { StaticPage } from "../src/render.tsx";
 import {
   BACKPACKS_FILE,
@@ -758,7 +758,8 @@ export function assembleSite(options: {
       (options.perBagSwitch ? bagStylesheet("", count, scoped) : "") +
       (page.drawing || page.model.photos?.length
         ? bagAlignCss() + tiltedCss(setsOf(page)) + photoRules([page.model], count)
-        : "")
+        : "") +
+      (page.panels ? panelRules(page.model) : "")
     );
   };
   // Distinct bag-page rule suffixes, longest first: fixed digit rules plus version-pane rules ("" when a bag has neither).
@@ -888,7 +889,9 @@ export function assembleSite(options: {
     const classes = classesUsed(bagBodies.get(page) ?? "");
     const flags = cardFlags(page.model.builds.length > 1 || classes.has("bsw"));
     const blocks = {
-      wide: setsOf(page).some((set) => bagLayout(set, true).wide),
+      wide: page.panels
+        ? panelLayouts(page.model, page.panels).some((layout) => layout.wide)
+        : bagLayout(page.drawing, true).wide,
       unscaled: true,
       photos: !!page.model.photos?.length || classes.has("media-col"),
     };

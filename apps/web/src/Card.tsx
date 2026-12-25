@@ -5,6 +5,7 @@ import { applies, hasScopedClaims, paneList } from "./build-switch.ts";
 import type { ChecklistRow, CreditedText } from "./card-facts.ts";
 import { checklistRows, laptopFacts, specFacts } from "./card-facts.ts";
 import { entryTokens, versionTokens } from "./directory.ts";
+import type { BagLayout } from "./drawing-scale.ts";
 import {
   BACK_ROW_CLEARANCE,
   bagLayout,
@@ -14,6 +15,7 @@ import {
   listingDrawHeight,
   listingViewBox,
   listingViewHeight,
+  panelLayouts,
   stackedViews,
   tiltedLines,
   viewSize,
@@ -131,12 +133,12 @@ export function ArchivedCopy(
   );
 }
 
-/** Whether a card has several builds, or the places in the switch of those it is given when that is not all of them. */
-type Panes = boolean | readonly number[];
+/** Whether a card has several builds, or the panes each of those it is given shows in when that is not all of them. */
+type Panes = boolean | readonly string[];
 
 /** Each pane of a multi-build card is marked with its build's place in the switch, 1 first; a one-build card none. */
 const pane = (multi: Panes, index: number): string | undefined =>
-  multi ? String(multi === true ? index + 1 : multi[index]) : undefined;
+  multi ? (multi === true ? String(index + 1) : multi[index]) : undefined;
 
 /** The saved copy of the page at `url`, from any citation of it in the line that has one: it follows the page's link. */
 function archivedCopyOf(sources: readonly (SourceRef | ClaimSourceRef)[], url: string): string | undefined {
@@ -594,6 +596,8 @@ function DrawingPanel(props: {
   drawing: DrawingSet | undefined;
   /** One of a bag's several sets, which its captions name; `later` when it is not the one the page opens on. */
   panel?: DrawingPanelSet | undefined;
+  /** The panel's, where it is not its set's own (`panelLayouts`). */
+  layout?: BagLayout | undefined;
   later?: boolean;
   /** The panes the switch shows it in; both sizes of an expanding bag always show. */
   shownFor?: string | undefined;
@@ -605,7 +609,7 @@ function DrawingPanel(props: {
   // Within each listing band, published heights remain comparable across bags.
   const bag = props.pxPerMm === undefined;
   const dims = first.dimensionsMm !== null;
-  const layout = bagLayout(props.drawing, dims);
+  const layout = props.layout ?? bagLayout(props.drawing, dims);
   const key = props.panel?.key ?? openingKey(props.model);
   const named = props.panel ? `${props.panel.name} · ` : "";
   const subject = props.panel ? `${props.model.name}, ${props.panel.name}` : props.model.name;
@@ -1542,24 +1546,30 @@ export const showsFit = (model: PublicModel): boolean =>
 /**
  * The size an expanding bag's airline check reads: one bag, so its two volumes, not versions. The bag's controls take any
  * `.bsw` choice and its `data-fit`, the size's row in the airline data (`buildFit`); both values are the one version's
- * place, "1", as the photos are the same bag's. Hidden without scripts, as the check is (`.bands`, bag.css).
+ * place, "1", as the photos are the same bag's. Hidden without scripts, as the check is (`.bands`, bag.css), and when the
+ * airline list does not load (`panelRules`). The controls script says a choice in the status line, as for a version, from
+ * its label's whole text; the hidden words there keep out of the choice's own name, which the legend already gives.
  */
 function FitSizes(props: { model: PublicModel }) {
   const { builds, slug } = props.model;
   return (
     <Show when={builds[0]?.expandsTo?.size && builds[0]}>
       {(build) => (
-        <fieldset class="bsw bands">
-          <legend>Airline fit at</legend>
-          <For each={[build().capacityLitres, build().expandsTo?.litres ?? 0]}>
-            {(litres, i) => (
-              <label class="pill">
-                <input type="radio" name={`fit-${slug}`} value="1" data-fit={i()} checked={i() === 0} />{" "}
-                {formatCapacity(litres)}
-              </label>
-            )}
-          </For>
-        </fieldset>
+        <>
+          <span class="sr-only" role="status" data-bsw-status />
+          <fieldset class="bsw bands">
+            <legend>Airline fit at</legend>
+            <For each={[build().capacityLitres, build().expandsTo?.litres ?? 0]}>
+              {(litres, i) => (
+                <label class="pill">
+                  <input type="radio" name={`fit-${slug}`} value="1" data-fit={i()} checked={i() === 0} />{" "}
+                  <span hidden>Airline fit at </span>
+                  {formatCapacity(litres)}
+                </label>
+              )}
+            </For>
+          </fieldset>
+        </>
       )}
     </Show>
   );
@@ -1578,7 +1588,12 @@ function CardContents(props: CardProps & { pxPerMm?: number }) {
   const gallery = photoGroups(model, builds);
   // A list card draws one set, with the sizes of the versions it is true of; the bag's page has them all.
   const panels = bag ? (props.panels ?? []) : drawingPanels(model).slice(0, 1);
-  const panesOf = ({ builds: drawn, places }: DrawingPanelSet): Panes => multi && (drawn.length > 1 ? places : false);
+  const layouts = panelLayouts(model, bag ? panels : []);
+  // A card keeps this one set whichever version is chosen, and its caption names the versions it is true of. So for the
+  // others the sizes on it stay those of the first of these: never another version's, and never blank.
+  const undrawn = bag ? [] : builds.flatMap((_, i) => (panels[0]?.places.includes(i + 1) ? [] : [i + 1]));
+  const panesOf = ({ builds: drawn, places }: DrawingPanelSet): Panes =>
+    multi && drawn.length > 1 && places.map((place, i) => (i ? [place] : [place, ...undrawn]).join(" "));
   const photos = model.photos?.length ?? 0;
   const claims = model.claims;
   const makerSections = statementSections(model.makerSays, builds);
@@ -1678,7 +1693,7 @@ function CardContents(props: CardProps & { pxPerMm?: number }) {
         >
           <div class="media-col" data-empty={(photos > 0 && gallery.empty) || undefined}>
             {/* biome-ignore lint/a11y/noNoninteractiveTabindex: Keyboard users need to scroll the gallery on narrow screens even without JavaScript. */}
-            <section class="media" tabindex="0" aria-label="Drawings and photos">
+            <section class="media" tabindex="0" aria-label={photos > 0 ? "Drawings and photos" : "Drawings"}>
               <Show
                 when={panels.length > 0}
                 fallback={
@@ -1699,6 +1714,7 @@ function CardContents(props: CardProps & { pxPerMm?: number }) {
                       builds={panel.builds}
                       multi={panesOf(panel)}
                       panel={panel}
+                      layout={layouts[i()]}
                       later={i() > 0}
                       shownFor={multi ? panel.places.join(" ") : undefined}
                       drawing={panel.set}

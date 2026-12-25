@@ -55,6 +55,20 @@ export function photoRules(models: readonly PublicModel[], switchSize = 1): stri
 }
 
 /**
+ * Rules for a bag with several drawing sets. Without photos the drawing panels are alone in the phone's strip, and a
+ * version with one panel gives it the whole width. The choice of size for the airline check goes when the list it reads
+ * did not load, as the bands under the list do (bag.css).
+ */
+export function panelRules(model: PublicModel): string {
+  return (
+    (model.photos?.length ? "" : ".media>figure{flex-grow:1}") +
+    (model.builds.some((build) => build.expandsTo?.size)
+      ? ".bands:has(+.af:not(:empty)):not(:has(+.af canvas)){display:none}"
+      : "")
+  );
+}
+
+/**
  * Phone crops still paint the square source at the full tile height. A photo without a caption is a caption row taller,
  * too little to change which file a browser picks.
  */

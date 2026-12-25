@@ -616,7 +616,9 @@ it("exports the size a bag expands to only whole: its size, its check and its dr
     const rest = EVERY_VIEW.filter((view) => view !== lost);
     // The same view missing from both sizes, then from one of them.
     for (const parts of [{ own: own(rest), rows: large(rest) }, { own: own(rest) }, { rows: large(rest) }])
-      expect(() => model(parts), lost).toThrow(/needs the same views|needs its (front|side|back|three-quarter|open) view/);
+      expect(() => model(parts), lost).toThrow(
+        /needs the same views|needs its (front|side|back|three-quarter|open) view/,
+      );
   }
 });
 

@@ -12,6 +12,8 @@ import { gotoReady, watch } from "./ready.ts";
 const ROLL = "/bags/example-roll-pack";
 const PLAIN = "/bags/example-roll-pack-plain";
 const POUCH = "/bags/example-edition-pouch";
+/** A pouch without photos, whose limited version is drawn by its front alone. */
+const FRONT = "/bags/example-front-pouch";
 const TYPES: Readonly<Record<string, string>> = {
   ".css": "text/css",
   ".html": "text/html; charset=utf-8",
@@ -31,14 +33,17 @@ test.beforeAll(() => {
 });
 test.afterAll(() => rmSync(dir, { recursive: true, force: true }));
 
-/** Serves the made-up site with the policy its build wrote for bag pages; returns the drawings asked for. */
+/** Serves the made-up site with the policies its build wrote; returns the drawings asked for. */
 async function serve(page: Page): Promise<Set<string>> {
   const client = join(dir, "client");
-  const section = readFileSync(join(client, "_headers"), "utf8")
-    .split("\n\n")
-    .find((block) => block.startsWith("/bags/*\n"));
-  const policy = /^ {2}Content-Security-Policy: (.*)$/m.exec(section ?? "")?.[1];
-  if (!policy) throw new Error("no policy for bag pages");
+  const sections = readFileSync(join(client, "_headers"), "utf8").split(/^(?=\/)/m);
+  const policyOf = (pages: string) => {
+    const section = sections.find((block) => block.startsWith(`${pages}\n`));
+    const policy = /^ {2}Content-Security-Policy: (.*)$/m.exec(section ?? "")?.[1];
+    if (!policy) throw new Error(`no policy for ${pages}`);
+    return policy;
+  };
+  const [bags, others] = [policyOf("/bags/*"), policyOf("/*")];
   const drawings = new Set<string>();
   await page.route("**/*", (route) => {
     const path = decodeURIComponent(new URL(route.request().url()).pathname);
@@ -47,7 +52,7 @@ async function serve(page: Page): Promise<Set<string>> {
     const file = join(client, path.slice(1) + (extname(path) ? "" : ".html"));
     if (!existsSync(file)) return route.fulfill({ status: 404, body: "" });
     const headers = { "content-type": TYPES[extname(file)] ?? "application/octet-stream" };
-    const html = file.endsWith(".html") && { "content-security-policy": policy };
+    const html = file.endsWith(".html") && { "content-security-policy": path.startsWith("/bags/") ? bags : others };
     return route.fulfill({ headers: { ...headers, ...html }, body: readFileSync(file) });
   });
   return drawings;
@@ -83,6 +88,44 @@ for (const scripts of [true, false]) {
       expect(await sideways(page)).toBe(0);
     });
 
+    test(`a version drawn by its front alone gives it the whole panel, scripts=${scripts}`, async ({ page }) => {
+      await serve(page);
+      await page.goto(FRONT);
+      expect(await captions(page)).toEqual(["Black · to scale", "Black · Inside"]);
+      await page.getByRole("radio", { name: "White edition" }).check();
+      expect(await captions(page)).toEqual(["White edition · to scale"]);
+      const [panel, media] = await page.evaluate(() => {
+        const shown = [...document.querySelectorAll(".media > figure")].find((figure) => figure.checkVisibility());
+        return [shown?.getBoundingClientRect().width ?? 0, document.querySelector(".media")?.clientWidth ?? -1];
+      });
+      expect(panel).toBeCloseTo(media ?? -1, 0);
+      expect(await sideways(page)).toBe(0);
+    });
+
+    test(`a card keeps the drawing its caption names whichever version is chosen, scripts=${scripts}`, async ({
+      page,
+    }) => {
+      await serve(page);
+      await page.goto("/pouches");
+      const card = page.locator('[data-model="example-edition-pouch"]');
+      const drawing = async () => ({
+        caption: await card.locator("figcaption").textContent(),
+        images: await card
+          .locator(".draw img")
+          .evaluateAll((all) => all.map((img) => img.getAttribute("src")?.split("/")[2])),
+        // As shown, so a label the switch hides reads as nothing.
+        sizes: (await card.locator(".draw .dim").allInnerTexts()).map((size) => size.replace(/\s+/g, " ").trim()),
+      });
+      const opened = await drawing();
+      expect(opened.caption).toBe("Black, Olive · to scale");
+      expect(new Set(opened.images)).toEqual(new Set(["example-pouch"]));
+      expect(opened.sizes.filter((size) => size === "5 cm deep")).toHaveLength(1);
+      await card.getByRole("radio", { name: "White edition" }).check();
+      expect(await drawing()).toEqual(opened);
+      await card.getByRole("radio", { name: "Olive" }).check();
+      expect((await drawing()).sizes).toEqual(opened.sizes.map((size) => size.replace("5 cm deep", "6 cm deep")));
+    });
+
     test(`an expanding bag shows both sizes, scripts=${scripts}`, async ({ page }) => {
       await serve(page);
       for (const path of [ROLL, PLAIN]) {
@@ -91,10 +134,65 @@ for (const scripts of [true, false]) {
         // The check itself needs scripts, so its choice of size shows only with them.
         await expect(page.getByRole("group", { name: "Airline fit at" })).toBeVisible({ visible: scripts });
         expect(await sideways(page)).toBe(0);
+        // One scale: each front is as many times taller as the bag is, and a 390 px phone still shows 122 px of the smaller.
+        const [closed = 0, open = 0] = await page
+          .locator('.media .v-fs img[src*="-front.svg"]')
+          .evaluateAll((images) => images.map((image) => image.getBoundingClientRect().height));
+        expect(Math.abs(open / closed - 620 / 440)).toBeLessThan(0.01);
+        if (await page.evaluate(() => innerWidth >= 390)) expect(closed).toBeGreaterThanOrEqual(122);
       }
     });
   });
 }
+
+test("the full-size viewer holds the chosen version's drawings, named, and gives focus back to the one last seen", async ({
+  page,
+}) => {
+  await serve(page);
+  await gotoReady(page, POUCH);
+  const names = () =>
+    page
+      .locator("dialog figcaption")
+      .evaluateAll((all) => all.map((el) => el.textContent?.split(" · ").slice(0, 2).join(" · ")));
+  const views = ["Front", "Side", "Back", "¾", "Inside"];
+  const drawn = (set: string) => views.map((view) => `${set} · ${view}`);
+  const open = async (set: string) => {
+    await page.locator(`.media a[data-caption="${set} · Front"]`).click();
+    await expect(page.locator("dialog")).toBeVisible();
+    expect((await names()).slice(0, 5)).toEqual(drawn(set));
+  };
+  await open("Black, Olive");
+  expect((await names()).join()).not.toContain("White edition");
+  await page.keyboard.press("Escape");
+  await expect(page.locator(`.media a[data-caption="Black, Olive · Front"]`)).toBeFocused();
+  await page.getByRole("radio", { name: "White edition" }).check();
+  await open("White edition");
+  expect((await names()).join()).not.toContain("Black, Olive ·");
+  // The back is behind this set's own view switch on a phone.
+  await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("ArrowRight");
+  await expect(page.locator(".viewer-count")).toHaveText(/^3 of/);
+  await page.keyboard.press("Escape");
+  await expect(page.locator(`.media a[data-caption="White edition · Back"]`)).toBeFocused();
+  // Both sizes of an expanding bag, whichever was opened.
+  await gotoReady(page, PLAIN);
+  await page.locator(".media a[data-viewer]").first().click();
+  await expect(page.getByRole("dialog", { name: "Drawings: Example Roll Pack Plain" })).toBeVisible();
+  expect((await names()).map((name) => name?.replace(/\s/g, " "))).toEqual([...drawn("18 L"), ...drawn("40 L")]);
+});
+
+test("a choice of size is said, and goes when the airline list does not load", async ({ page }) => {
+  await serve(page);
+  await gotoReady(page, ROLL);
+  const choice = page.getByRole("group", { name: "Airline fit at" });
+  await choice.getByRole("radio", { name: "40 L", exact: true }).check();
+  await expect(page.locator(".card [role=status]")).toHaveText(/^Airline fit at 40.L\.$/);
+  await page.route(/\/assets\/[^/]*summary[^/]*\.json/, (route) => route.abort());
+  await gotoReady(page, ROLL);
+  await page.locator(".af").scrollIntoViewIfNeeded();
+  await expect(page.locator(".af")).toHaveText(/didn’t load/);
+  await expect(choice).toBeHidden();
+});
 
 test("each size of an expanding bag has its own airline results", async ({ page }) => {
   const problems = await watch(page);
@@ -120,7 +218,7 @@ test("each size of an expanding bag has its own airline results", async ({ page 
 
 test("pages with several drawing sets have no accessibility problems", async ({ page }) => {
   await serve(page);
-  for (const path of [ROLL, PLAIN, POUCH]) {
+  for (const path of [ROLL, PLAIN, POUCH, FRONT, "/backpacks", "/pouches"]) {
     await gotoReady(page, path);
     expect((await new AxeBuilder({ page }).analyze()).violations, path).toEqual([]);
   }

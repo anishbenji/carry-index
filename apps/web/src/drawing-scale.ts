@@ -1,5 +1,6 @@
 import type { PublicModel } from "@cj/schema";
-import { openingKey } from "./drawing-sets.ts";
+import type { DrawingPanelSet } from "./drawing-sets.ts";
+import { openingKey, setKey } from "./drawing-sets.ts";
 import type { Drawing, DrawingSet, ListingFit } from "./drawings.ts";
 import { DRAWINGS, LISTING_FIT } from "./drawings.ts";
 import { TYPE_GROUPS } from "./routes.ts";
@@ -271,11 +272,12 @@ const lineFits = (last: Drawing | undefined, heightPx: number, spare: number): b
  * at the greatest height to 160 at which its front, and its side and back, fit their rows, so no view is narrowed, and
  * at which the right end of the front's and back's width lines keeps its room (`lineFits`). A line's left end and a
  * side's depth line are not counted: e2e/photos.spec.ts refuses a live bag with under 3 px beside either end of any
- * line. Its ¾ is sized so that `isoPresence` comes to its set's presence, as far as its row allows.
+ * line. Its ¾ is sized so that `isoPresence` comes to its set's presence, as far as its row allows. `most` takes the place
+ * of `BAG_DRAWING_HEIGHT` for a set drawn to another's scale (`panelLayouts`).
  */
-export function bagLayout(set: DrawingSet | undefined, dims: boolean): BagLayout {
+export function bagLayout(set: DrawingSet | undefined, dims: boolean, most = BAG_DRAWING_HEIGHT): BagLayout {
   const width = (drawing: Drawing | undefined, height: number) => (drawing ? viewWidth(drawing, height) : 0);
-  let height = BAG_DRAWING_HEIGHT;
+  let height = most;
   if (!set || (set.side && width(set.front, height) + width(set.side, height) <= PAIR_ROOM)) {
     const back = set?.back ?? set?.front;
     const isoHeight =
@@ -303,6 +305,30 @@ export function bagLayout(set: DrawingSet | undefined, dims: boolean): BagLayout
       isoHeight = next;
   }
   return { wide: true, height, isoHeight };
+}
+
+/** What a 390 px phone shows a bag page's drawings at (gallery.css): 92% of the 346 px panel over the 328 px they need. */
+const PHONE_ZOOM = 0.97;
+
+/**
+ * The layout of each of a bag's panels (`drawingPanels`). Versions' sets each have their own, as one bag's page does. The
+ * two sizes of an expanding bag share one scale, so that the growth shows: the taller at `BAG_DRAWING_HEIGHT`, or taller
+ * where the smaller would otherwise be under its type's least height (`drawingMinHeight`) on a 390 px phone, and both
+ * lower where a row has no room. Throws when no scale does both.
+ */
+export function panelLayouts(model: PublicModel, panels: readonly DrawingPanelSet[]): readonly BagLayout[] {
+  const heights = panels.map(({ builds }) => builds[0]?.dimensionsMm?.height ?? 0);
+  if (!panels.some(({ key }) => key === setKey(model.slug, { expanded: true })))
+    return panels.map(({ set }, i) => bagLayout(set, !!heights[i]));
+  const [small, tall] = [Math.min(...heights), Math.max(...heights)];
+  const least = Math.ceil(drawingMinHeight(model.category) / PHONE_ZOOM);
+  for (let px = Math.max(BAG_DRAWING_HEIGHT, Math.ceil((least * tall) / small)); ; px--) {
+    const drawn = heights.map((mm) => Math.round((mm * px) / tall));
+    if (Math.min(...drawn) < least)
+      throw new Error(`${model.slug}: its two sizes do not fit one scale with the smaller at least ${least} px tall`);
+    const layouts = panels.map(({ set }, i) => bagLayout(set, true, drawn[i]));
+    if (layouts.every(({ height }, i) => height === drawn[i])) return layouts;
+  }
 }
 
 /** What the back's row keeps above its width line already, bag.css's 0.625rem at 16px text (`hangRoom`). */
