@@ -46,6 +46,7 @@ const build = {
     inches: { height: 6.5, width: 8.9, depth: 2.6 },
     source: campaign,
   },
+  expandsTo: { litres: 45, source: campaign },
   packedWeight: { grams: 470, pounds: 1.04, converted: true, source: campaign },
   shoulderStrap: { minMm: 740, maxMm: 1400, minInches: 29.1, maxInches: 55.1, source: campaign },
   fabricAsNamed: "TEST 400A",

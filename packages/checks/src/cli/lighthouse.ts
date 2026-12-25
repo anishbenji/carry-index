@@ -1,7 +1,7 @@
 import { closeSync, mkdirSync, mkdtempSync, openSync, readdirSync, readFileSync, rmSync, statSync } from "node:fs";
 import { createServer } from "node:net";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
 import { readPhotos } from "../../../pipeline/src/catalogue.ts";
 import type { LighthousePage, RunMetrics } from "../lighthouse.ts";
 import {
@@ -64,6 +64,11 @@ import { REPO_ROOT } from "./root.ts";
  *   `loadedRequests`), or the command fails: the result belongs to that build only. Those fetches are the live site's
  *   readiness check, each bounded by `LIVE_REQUEST_TIMEOUT_MS`; before the runs only, a file an edge still serves from
  *   the previous release is asked for again within `LIVE_FRESH_WINDOW_MS`.
+ *   Before anything is asked of the live site, each of the pages is loaded once from `<folder>`, served on
+ *   127.0.0.1:8828 as above, in the same Chromium with the same Lighthouse settings (`warmUp`), because the first
+ *   live load on a runner reads high on blocking time (docs/deploy.md, "The local warm-up"). That
+ *   Chromium can reach only 127.0.0.1, its reports stay in a folder of their own and are never judged, and a warm-up
+ *   that fails is reported and the judged runs go ahead without it.
  * - `--one-run`: the sealed build served locally, one run of each page, judged on every budget but LCP minus TTFB and
  *   total blocking time, which the trace-based speed check judges instead (ci.yml, on pull requests and pushes to
  *   `main`; docs/adr/amendments/0017-speed-check.md). Taken alone, with at most `--shard`.
@@ -105,6 +110,10 @@ const LOCAL_PORT = 8828;
 const LOCAL_BUILT = join(REPO_ROOT, "apps", "web", "dist", "client");
 /** How long an interrupted Lighthouse CI has to close its Chromium before what is left of it is killed. */
 const COLLECT_GRACE_MS = 10_000;
+/** How long a local server has to stop before what is left of its process group is killed. */
+const STOP_GRACE_MS = 10_000;
+/** How long the warm-up loads may take; a shard has at most a few pages, of about 12 s each. */
+const WARM_UP_TIMEOUT_MS = 120_000;
 
 /** Whether `port` on 127.0.0.1 can be bound now, tried by binding it and letting it go. */
 function portIsFree(port: number): Promise<boolean> {
@@ -116,37 +125,45 @@ function portIsFree(port: number): Promise<boolean> {
 }
 
 interface LocalServer {
-  readonly gone: Promise<number>;
-  exitCode(): number | undefined;
+  readonly gone: Promise<unknown>;
+  exitCode(): number | NodeJS.Signals | undefined;
   died(): string | undefined;
   kill(): void;
-  stop(): Promise<void>;
+  stop(): Promise<unknown>;
 }
 
-/** Starts `repoRoot`'s `e2e/serve.ts` on `port` and tracks its exit so a dead server fails waits and runs at once. */
-function startLocalServer(repoRoot: string, port: number): LocalServer {
-  const proc = Bun.spawn(["bun", join(repoRoot, "e2e", "serve.ts"), String(port)], {
-    cwd: repoRoot,
-    stdio: ["ignore", "ignore", "inherit"],
-  });
-  let exitedCode: number | undefined;
-  void proc.exited.then((code) => {
-    exitedCode = code;
-  });
-  let stopping: Promise<void> | undefined;
-  return {
-    gone: proc.exited,
-    exitCode: () => exitedCode,
-    died: () =>
-      proc.exitCode !== null || proc.signalCode !== null ? String(proc.exitCode ?? proc.signalCode) : undefined,
-    kill() {
-      proc.kill();
+/**
+ * Starts `repoRoot`'s `e2e/serve.ts` on `port`, serving `built` or else that repo's own build, and tracks its exit so
+ * a dead server fails waits and runs at once. It has its own process group, so `stop` also ends a Wrangler that hangs:
+ * what is left of the group after `STOP_GRACE_MS` is killed.
+ */
+function startLocalServer(repoRoot: string, port: number, built?: string): LocalServer {
+  const proc = spawnGroup(
+    "bun",
+    [join(repoRoot, "e2e", "serve.ts"), String(port), ...(built ? [resolve(built)] : [])],
+    {
+      cwd: repoRoot,
+      stdio: ["ignore", "ignore", "inherit"],
     },
+  );
+  let exitedCode: number | NodeJS.Signals | undefined;
+  const gone = proc.exited.then(
+    (code) => {
+      exitedCode = code;
+    },
+    () => {
+      exitedCode = 127;
+    },
+  );
+  let stopping: Promise<unknown> | undefined;
+  return {
+    gone,
+    exitCode: () => exitedCode,
+    died: () => (exitedCode === undefined ? undefined : String(exitedCode)),
+    kill: proc.interrupt,
     stop() {
-      stopping ??= (async () => {
-        proc.kill();
-        await proc.exited;
-      })();
+      proc.interrupt();
+      stopping ??= proc.settle(STOP_GRACE_MS);
       return stopping;
     },
   };
@@ -206,6 +223,7 @@ const started = Date.now();
 const base = live ?? `http://127.0.0.1:${LOCAL_PORT}`;
 const server = live === undefined ? startLocalServer(REPO_ROOT, LOCAL_PORT) : undefined;
 let baseServer: LocalServer | undefined;
+let warmUpServer: LocalServer | undefined;
 
 let collect: GroupProcess | undefined;
 let compareCollect: GroupProcess | undefined;
@@ -220,6 +238,7 @@ for (const signal of ["SIGINT", "SIGTERM"] as const) {
     compareCollect?.interrupt();
     server?.kill();
     baseServer?.kill();
+    warmUpServer?.kill();
   });
 }
 
@@ -280,10 +299,11 @@ async function runCollect(
   chrome: string,
   setActive: (proc: GroupProcess) => void,
   timeoutMs?: number,
+  timeoutMessage = "comparison timed out after 15 minutes",
 ): Promise<void> {
   if (interrupted !== undefined) throw new Error(`stopped by ${interrupted}`);
   if (timeoutMs !== undefined && timeoutMs <= 0) {
-    throw new Error("comparison timed out after 15 minutes");
+    throw new Error(timeoutMessage);
   }
   const logPath = join(dir, "lhci.log");
   const log = openSync(logPath, "w");
@@ -317,10 +337,59 @@ async function runCollect(
     if (settleOnTimeout !== undefined) await settleOnTimeout;
   }
   if (interrupted !== undefined) throw new Error(`stopped by ${interrupted}`);
-  if (timedOut) throw new Error("comparison timed out after 15 minutes");
+  if (timedOut) throw new Error(timeoutMessage);
   if (collected !== 0) {
     for (const line of collectFailureLines(readFileSync(logPath, "utf8"), process.env, pages)) console.error(line);
     throw new Error(`lhci collect exited with ${collected}`);
+  }
+}
+
+/**
+ * Loads each measured page once from `built`, served on this machine, so the judged live runs are not the first loads
+ * on this machine. Never judged. A failure is reported and the check goes on, as it did before there was a warm-up; every
+ * wait here has a limit, so a hang cannot use up the time the judged runs need.
+ */
+async function warmUp(built: string, chrome: string): Promise<void> {
+  const origin = `http://127.0.0.1:${LOCAL_PORT}`;
+  try {
+    if (!(await portIsFree(LOCAL_PORT))) throw new Error(`127.0.0.1:${LOCAL_PORT} is already in use`);
+    warmUpServer = startLocalServer(REPO_ROOT, LOCAL_PORT, built);
+    if (!(await waitForServer(`${origin}${pages[0]?.path ?? "/"}`, 60, warmUpServer, "warm-up"))) {
+      throw new Error("the warm-up server did not answer within 60 s");
+    }
+    const dir = join(work, "warm-up");
+    mkdirSync(dir);
+    await runCollect(
+      dir,
+      collectArgs(origin, chromeFlags(process.platform, process.env, origin), pages, 1),
+      chrome,
+      (proc) => {
+        collect = proc;
+      },
+      WARM_UP_TIMEOUT_MS,
+      `timed out after ${WARM_UP_TIMEOUT_MS / 1000} s`,
+    );
+    const loads = readReports(dir);
+    for (const page of pages) {
+      const tbt = loads.get(new URL(page.path, origin).href)?.[0]?.tbt;
+      const reading = tbt === undefined ? "no reading" : `${Math.round(tbt)} ms`;
+      console.log(
+        printable(
+          `lighthouse: warm-up on a local copy, not judged: ${page.name} (${page.path}) total blocking time ${reading}`,
+        ),
+      );
+    }
+  } catch (error) {
+    if (interrupted !== undefined) throw error;
+    const reason = error instanceof Error ? error.message : String(error);
+    console.log(
+      printable(
+        redactUrls(`lighthouse: warm-up on a local copy failed (${reason}); the judged runs go ahead without it`),
+      ),
+    );
+  } finally {
+    await warmUpServer?.stop();
+    warmUpServer = undefined;
   }
 }
 
@@ -337,12 +406,13 @@ try {
   console.log(
     `lighthouse: ${live === undefined ? "the sealed build, served locally" : "the live site"} at ${base}${parsed.shard ? ` (shard ${parsed.shard.index}/${parsed.shard.total})` : ""}`,
   );
+  // Imported only here: loading Playwright is slow on a cold runner, and a bad argument must exit before it.
+  const chrome = process.env.CHROME_PATH?.trim() || (await import("@playwright/test")).chromium.executablePath();
+  if (parsed.live !== undefined) await warmUp(parsed.built, chrome);
   await requireLiveBuild("before the runs", [], liveClock);
   const flags = chromeFlags(process.platform, process.env, base);
   if (interrupted !== undefined) throw new Error(`stopped by ${interrupted}`);
   console.log("lighthouse: running Lighthouse CI; its output goes to lhci.log in the reports folder");
-  // Imported only here: loading Playwright is slow on a cold runner, and a bad argument must exit before it.
-  const chrome = process.env.CHROME_PATH?.trim() || (await import("@playwright/test")).chromium.executablePath();
   await runCollect(work, collectArgs(base, flags, pages, oneRun ? 1 : LIGHTHOUSE_RUNS), chrome, (proc) => {
     collect = proc;
   });
