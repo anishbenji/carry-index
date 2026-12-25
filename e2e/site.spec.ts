@@ -734,11 +734,20 @@ const FABRIC_NOTES: Readonly<Record<string, string>> = {
   Ultradyne: "/fabrics/uhmwpe#house",
 };
 
+/** Each nylon a maker calls its own, by how its name starts, and the maker's section it links to. */
+const MAKER_NYLONS: readonly (readonly [RegExp, string])[] = [
+  [/^Axoflux/, "/fabrics/nylon-makers#alpaka"],
+  [/^(?:Element Coated|Coated Baida|Dura Lite)/, "/fabrics/nylon-makers#bellroy"],
+  [/^(?:840d ballistic nylon 6|420d High Tenacity Nylon|210d HT nylon 6,6)/, "/fabrics/nylon-makers#evergoods"],
+  [/^(?:Versa|Mono) Shell/, "/fabrics/nylon-makers#peak-design"],
+];
+
 /** The one shell fabric of a version made in one, and the note it links to. */
 function soleFabric({ shellFabrics, secondaryFabrics, baseFabric }: Build) {
   const [fabric, second] = shellFabrics;
   if (!fabric || second || secondaryFabrics || baseFabric) return;
-  return { style: fabric.style, note: FABRIC_NOTES[fabric.family] };
+  const own = fabric.family === "nylon" ? MAKER_NYLONS.find(([name]) => name.test(fabric.style)) : undefined;
+  return { style: fabric.style, note: own?.[1] ?? FABRIC_NOTES[fabric.family] };
 }
 
 for (const javaScriptEnabled of [true, false]) {
