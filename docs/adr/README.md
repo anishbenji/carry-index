@@ -171,4 +171,5 @@ in [`docs/spike/results.md`](../spike/results.md). Each amendment now applies to
 | [Amends 0056](amendments/0056-wash-bags.md) | The wash bags' short address is `/wash-bags`, in place of `/dopp-kits` | Accepted when the owner merges the pull request that carries it |
 | [Amends 0060](amendments/0060-totes-duffels.md) | `/totes` lists totes and `/duffels` duffels, each with a weight chart; duffel drawings may be 75 px high; the Crossbodies heading on `/bags` leads to `/slings` | Accepted when the owner merges the pull request that carries it |
 | [Amends 0060](amendments/0060-home-counts.md) | The home page counts totes and duffels too; the footer stays as it is | Accepted when the owner merges the pull request that carries it |
+| [Amends 0060](amendments/0060-hip-packs.md) | Hip packs are listed on `/slings` with a Type choice; their drawings may be 90 px high | Accepted when the owner merges the pull request that carries it |
 | [Amends 0046](amendments/0046-undated-airlines.md) | Airlines with no check date get the same verdicts and counts as dated ones | Accepted (owner, 2026-12-21) |

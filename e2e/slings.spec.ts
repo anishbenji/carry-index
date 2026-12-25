@@ -12,7 +12,7 @@ import { cardPages, comparisonOf, watch } from "./ready.ts";
 const shared = "/slings?type=sling&style=sacoche&sort=weight-desc#type=crossbody";
 const normalized = "/slings?type=crossbody&style=sacoche&sort=weight-desc";
 
-const bags = exportedModels().filter((m) => m.category === "sling" || m.category === "crossbody");
+const bags = exportedModels().filter((m) => ["sling", "crossbody", "hip-pack"].includes(m.category));
 const slings = bags.filter((m) => m.category === "sling");
 const crossbodies = bags.filter((m) => m.category === "crossbody");
 const sacoches = crossbodies.filter((m) => m.subStyles?.includes("sacoche"));
@@ -168,16 +168,21 @@ test("sort alone waits for Apply and the two six-litre labels stay separate", as
   }
 });
 
-test("both aliases carry the query through a temporary redirect", async ({ page, request }) => {
+test("the aliases carry the query through a temporary redirect", async ({ page, request }) => {
   const slash = await request.get("/slings/?sort=weight-desc", { maxRedirects: 0 });
   expect(slash.status()).toBe(307);
   expect(slash.headers().location).toMatch(/\/slings\?sort=weight-desc$/);
-  for (const path of ["/crossbodies", "/crossbodies/"]) {
+  for (const [path, type] of [
+    ["/crossbodies", "crossbody"],
+    ["/crossbodies/", "crossbody"],
+    ["/hip-packs", "hip-pack"],
+    ["/hip-packs/", "hip-pack"],
+  ]) {
     const response = await request.get(`${path}?sort=weight-desc`, { maxRedirects: 0 });
     expect(response.status()).toBe(302);
-    expect(response.headers().location).toMatch(/\/slings\?sort=weight-desc#type=crossbody$/);
+    expect(response.headers().location).toMatch(new RegExp(`/slings\\?sort=weight-desc#type=${type}$`));
     await page.goto(`${path}?sort=weight-desc`);
-    await expect(page).toHaveURL("/slings?type=crossbody&sort=weight-desc");
+    await expect(page).toHaveURL(`/slings?type=${type}&sort=weight-desc`);
   }
 });
 

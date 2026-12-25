@@ -10,7 +10,7 @@ const LISTS = ["/backpacks", "/backpacks/uhmwpe", "/slings", "/totes", "/duffels
 
 /** The guides the chart on `path` draws for the versions the exported catalogue lists there. */
 function guides(path: string, unit: GuideUnit): number[] {
-  const types = { "/slings": ["sling", "crossbody"], "/totes": ["tote"], "/duffels": ["duffel"] }[path];
+  const types = { "/slings": ["sling", "crossbody", "hip-pack"], "/totes": ["tote"], "/duffels": ["duffel"] }[path];
   const builds = exportedModels()
     .filter((m) => (types ?? ["backpack"]).includes(m.category))
     .flatMap((m) => m.builds)

@@ -360,10 +360,24 @@ describe("the slings links", () => {
         .querySelector("#crossbodies-h a");
     expect(link(["backpacks", "slings"])?.getAttribute("href")).toBe("/slings#type=crossbody");
     expect(link(["backpacks", "slings"])?.getAttribute("aria-label")).toBe(
-      "Crossbodies, on the Slings and crossbodies page",
+      "Crossbodies, on the Slings, crossbodies and hip packs page",
     );
     expect(link(["backpacks"])).toBeNull();
     expect(link()).toBeNull();
+  });
+
+  it("list a hip pack on the Slings page, count it there, and link Hip packs to that page's filter", () => {
+    const hip = bag("hip", 2, { category: "hip-pack" });
+    const [group] = combinedListings([ARC, hip]);
+    expect([group?.path, group?.models.map(({ slug }) => slug)]).toEqual(["/slings", ["arc", "hip"]]);
+    const heading = (typePages?: readonly string[]) =>
+      new DOMParser().parseFromString(markup([PACK, ARC, hip], typePages), "text/html").querySelector("#hip-packs-h a");
+    expect(heading(["backpacks", "slings"])?.getAttribute("href")).toBe("/slings#type=hip-pack");
+    expect(heading(["backpacks", "slings"])?.getAttribute("aria-label")).toBe(
+      "Hip packs, on the Slings, crossbodies and hip packs page",
+    );
+    expect(heading(["backpacks"])).toBeNull();
+    expect(shortAddressRules([ARC, hip], [], ["slings.html"])).toContain("/hip-packs /slings#type=hip-pack 302\n");
   });
 });
 
@@ -1220,6 +1234,7 @@ it("keeps combined addresses disjoint and numbers a list from its 21st bag", () 
       expect(allowListRow(`${path.slice(1)}/${page}.html`)).toBeDefined();
     }
   expect(shortAddressRules([sling], [], ["slings.html"])).toBe(
-    "/crossbodies /slings#type=crossbody 302\n/crossbodies/ /slings#type=crossbody 302\n",
+    "/crossbodies /slings#type=crossbody 302\n/crossbodies/ /slings#type=crossbody 302\n" +
+      "/hip-packs /slings#type=hip-pack 302\n/hip-packs/ /slings#type=hip-pack 302\n",
   );
 });
