@@ -1,6 +1,6 @@
 # Amendment to ADR-0018: one policy for bag pages, one for the other pages, a fixed one for files
 
-- **Status:** Proposed (2026-12-23, pending the owner)
+- **Status:** Accepted (owner, D778)
 - **Amends:** the accepted [ADR-0018 amendment](0018-spike-results.md), point 2 ("One hash set for the whole site").
   Point 1 (stylesheets are inlined and named by hash) and "no `'unsafe-inline'`" are unchanged.
 - **Source:** branch `fix/csp-line-room`
@@ -23,7 +23,7 @@ briefly served an unchanged file with a policy other than the new release's, and
    pages than that.
 3. **A policy for each section that needs one, with fewer stylesheets.** Recommended.
 
-## Decision proposed
+## Decision
 
 1. `/*` names the hashes of every page outside `/bags/`. `/bags/*` removes that policy and sets one naming the hashes of
    bag pages and of the 404 page, which answers unknown addresses there.

@@ -903,8 +903,8 @@ export const ISO_PRESENCE: Readonly<Record<string, number>> = {};
 
 /**
  * The views drawn taller or shorter by their body factor (`bodyScale`): every boxed view whose body differs from its
- * side view's by 1 % or more, so that the height line beside it covers its body (D325). The others keep the side's,
- * but for the Civic Travel Bag's back, which stays listed at 0.3 %.
+ * reference view's (side, or front when there is no side) by 1 % or more, so that the height line beside it covers its
+ * body (D325). The others keep the reference's, but for the Civic Travel Bag's back, which stays listed at 0.3 %.
  * The City Pack Pro 2's front and back left the list with their redraw of Dec 2026 (0.8 % and 0.4 %).
  * A view listed here must have a box in `BODY_BOXES`, or the build stops.
  */
@@ -1071,11 +1071,7 @@ function boxesFor(
 }
 
 /**
- * The factor a view's drawn height is multiplied by so that its body takes the same share of the drawn height as the
- * side view's body: (side body / side viewBox height) / (view body / view viewBox height). 1 for the side view and for
- * any view without a box. Throws, naming the view, on a box upside down or outside its viewBox, on a box measured on
- * another viewBox (any of its four numbers differs: the drawing has changed), on a box for a ¾ view, or with no side
- * box to compare with.
+ * The factor a view's drawn height is multiplied by so its body takes the same share of drawn height as `reference`'s.
  */
 export function bodyScale(
   boxes: Partial<Record<View, BodyBox>> | undefined,
@@ -1091,11 +1087,8 @@ export function bodyScale(
 }
 
 /**
- * How far a view must move down, as a share of its own drawn height, for its body base to land on the side view's
- * when both stand on one line (their image bottoms): the gap below its base, (viewBox height - bottom) / height, less
- * the side view's gap divided by the view's `scale` (the side view is drawn at the shared height, this view at `scale`
- * times it). Negative when the view's base sits lower than the side view's. 0 for the side view, a view without a
- * box and a tilted bag, which has no level base; throws as `bodyScale` does.
+ * How far a view moves down, as a share of its own drawn height, for its body base to land on `reference`'s when both
+ * stand on one line (negative moves up; 0 for a tilted bag, which has no level base).
  */
 export function baseDrop(
   boxes: Partial<Record<View, BodyBox>> | undefined,
