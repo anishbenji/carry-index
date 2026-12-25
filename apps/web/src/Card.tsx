@@ -1174,7 +1174,11 @@ function Glance(props: { build: PublicBuild; rank?: BagRank | undefined }) {
         )}
       </Show>
       <Show when={b.otherBuilds.length > 0}>
-        <p class="gl-k">Compared with the rest of its versions</p>
+        <p class="gl-k">
+          {b.otherBuilds.some((other) => other.comparisonOnly)
+            ? "Weight comparison"
+            : "Compared with the rest of its versions"}
+        </p>
         <For each={b.otherBuilds}>
           {(other) => {
             // "About" before a difference and the conversion note follow the figures on screen: in metric whether

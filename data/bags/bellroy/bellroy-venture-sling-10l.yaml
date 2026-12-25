@@ -1,0 +1,138 @@
+model:
+  id: bellroy-venture-sling-10l
+  brand: bellroy
+  label: Venture Sling 10L Camera Edition
+  family: Venture Sling
+  category: sling
+  sub_styles: [camera-sling]
+  carry_modes: [shoulder]
+  use: [edc, travel]
+  build_class: structured
+  drawings:
+  - file: drawings/bellroy-venture-sling-10l/sketch/bellroy-venture-sling-10l-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: bellroy-venture-sling-10l-baida-nylon
+    credit: Carry Journal
+    permission: own
+  - file: drawings/bellroy-venture-sling-10l/sketch/bellroy-venture-sling-10l-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: bellroy-venture-sling-10l-baida-nylon
+    credit: Carry Journal
+    permission: own
+  - file: drawings/bellroy-venture-sling-10l/sketch/bellroy-venture-sling-10l-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: bellroy-venture-sling-10l-baida-nylon
+    credit: Carry Journal
+    permission: own
+  - file: drawings/bellroy-venture-sling-10l/sketch/bellroy-venture-sling-10l-sketch-open.svg
+    kind: drawing
+    view: open
+    label: Main compartment
+    shows_variant: bellroy-venture-sling-10l-baida-nylon
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews:
+  - source: digital-camera-world-bellroy-venture-sling-10l
+    covers: "It is very comfortable, looks discreet and feels well made. The dividers are sewn in, so the layout cannot change much, and there is no laptop or tablet pocket."
+    used_for: []
+  pitch:
+    text: "A sling with gussets that expand around your kit and draw in around a smaller load."
+    basis: ours
+    decided: '2026-12-23'
+    source: bellroy-venture-sling-10l
+variants:
+- id: bellroy-venture-sling-10l-baida-nylon
+  name: Venture Sling 10L Camera Edition
+  page: bellroy-venture-sling-10l
+  link:
+    url: https://bellroy.com/products/venture-sling-10l
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell:
+    - baida-nylon
+    shell_as_written: Baida Nylon
+  volume_l: 10
+  weight_g: 500
+  dims_cm:
+    h: 22
+    w: 36
+    d: 12
+  as_written:
+    weight: 17.6oz
+    volume: 10L
+    dims: "External Dimensions 8.7 × 14.2 × 4.7in"
+  shoulder_strap:
+    cm: [80, 113]
+    in: [31.5, 44.5]
+  units:
+    weight:
+      metric: { g: 500, from: maker }
+      imperial: { lb: 1.1, shown: 17.6 oz, from: maker }
+    dims:
+      metric: { cm: [22, 36, 12], from: maker }
+      imperial: { in: [8.7, 14.2, 4.7], from: maker }
+  price:
+    amount: 189
+    currency: USD
+    seller: bellroy
+  warranty: Bellroy covers faults in materials and workmanship for 6 years.
+  colourways:
+  - name: Black
+    shell: baida-nylon
+  - name: Chestnut
+    shell: baida-nylon
+  - name: Canyon
+    shell: baida-nylon
+  - name: Deep Ocean
+    shell: baida-nylon
+  - name: Safari
+    shell: baida-nylon
+  - name: Woodlands
+    shell: baida-nylon
+  checks:
+  - date: '2026-12-24'
+    source: bellroy-venture-sling-10l
+    basis: page
+    method: Maker page for this size in the US view (oz, inches, USD), and the catalogue record behind that page for style BVCA (g, cm). Unlabelled dimensions read as H × W × D.
+    fields:
+    - name
+    - fabric.shell
+    - volume_l
+    - weight_g
+    - dims_cm
+    - price
+    - warranty
+    - colourways
+    - shoulder_strap
+  card:
+    opens: null
+    laptop_access: null
+    laptop_fits: null
+    zips:
+    - words: Water-resistant zips
+      basis: page
+      source: bellroy-venture-sling-10l
+      read: '2026-12-24'
+      quote: "Water-resistant zippers"
+    max_load: null
+    hip_belt: null
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets: null
+    hidden_pocket: null
+    luggage_pass_through: null
+features:
+- id: bellroy-venture-sling-10l-feature
+  text: "The zip opens from either end so you can reach in with the sling on either shoulder."
+  scope: design
+  status: approved
+  sources:
+  - bellroy-venture-sling-10l
+  applies_to:
+  - bellroy-venture-sling-10l-baida-nylon
+claims: []

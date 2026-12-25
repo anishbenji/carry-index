@@ -19,6 +19,7 @@ import {
   EXTRA_VIEWS,
   ISO_PRESENCE,
   LISTING_FIT,
+  lineReach,
   OPEN_VIEWS,
   SCALED_VIEWS,
   tiltedCss,
@@ -1030,6 +1031,8 @@ export function loadDrawings(
           const measured = view === "front" || view === "back";
           const tilt = measured && bodyTilt(boxes?.[view], bodyCentres[code]?.[view], sizes.get(slug) ?? []);
           if (tilt) drawing.tilt = tilt;
+          const reach = measured && !tilt && lineReach(drawing, bodyCentres[code]?.[view], sizes.get(slug) ?? []);
+          if (reach) drawing.reach = reach;
         } catch (error) {
           // The file and the reason only, as for a read error above: no cause chain in a public build log.
           throw new Error(`${drawingFile(code, view)}: ${error instanceof Error ? error.message : String(error)}`);
