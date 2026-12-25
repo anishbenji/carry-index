@@ -1,10 +1,10 @@
 import { createHash } from "node:crypto";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join, matchesGlob, posix } from "node:path";
-import { brotliCompressSync, constants, gzipSync } from "node:zlib";
 import { FABRIC_FILE } from "../../deploy/src/fabric-pages.ts";
 import type { RouteBudgets, RouteType } from "../../deploy/src/route-budgets.ts";
 import { parseRouteBudgets, ROUTE_BUDGETS_FILE } from "../../deploy/src/route-budgets.ts";
+import { brotliSize, gzipSize } from "./compressed-sizes.ts";
 import { BROTLI_EDGE_MARGIN_BYTES } from "./edge.ts";
 import { listFiles } from "./files.ts";
 
@@ -34,10 +34,9 @@ export interface RouteResult {
  * are taken.
  */
 export function compressed(bytes: Uint8Array | string): Compressed {
-  const brotli = (quality: number) =>
-    brotliCompressSync(bytes, { params: { [constants.BROTLI_PARAM_QUALITY]: quality } }).length;
+  const brotli = (quality: number) => brotliSize(bytes, quality);
   return {
-    gzip: Math.max(gzipSync(bytes, { level: 9 }).length, gzipSync(bytes, { level: 8 }).length),
+    gzip: Math.max(gzipSize(bytes, 9), gzipSize(bytes, 8)),
     // Cloudflare serves Brotli 30-92 B larger than local node:zlib quality-4 output; see BROTLI_EDGE_MARGIN_BYTES.
     brotli: Math.max(brotli(11), brotli(4)) + BROTLI_EDGE_MARGIN_BYTES,
   };
