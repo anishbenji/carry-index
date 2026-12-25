@@ -11,6 +11,7 @@ import { blockInlines, contentPages, inlines, loadContent } from "../build/notes
 import { BagsPage } from "../src/BagsPage.tsx";
 import { fabricPath } from "../src/content-routes.ts";
 import { HomePage } from "../src/HomePage.tsx";
+import { FAMILY_NOTES, fabricNotePath } from "../src/listing-view.ts";
 import type { Block } from "../src/markdown.ts";
 import { initDirectory } from "../src/scripts/directory-dom.ts";
 
@@ -128,6 +129,7 @@ it("has every fabric in the data in each place it should be", () => {
   const comparison = linked(section(blocks("compare"), "tradeoffs"));
   const glossary = linked(blocks("glossary"));
   const filters = filterNames(bags);
+  const named = new Set([...FAMILY_NOTES.values()].map((href) => href.replace(/#.*/, "")));
   const pages = new Set<string>(FABRIC_PAGES.map(({ id }) => id));
 
   const places: Record<string, (id: string) => boolean> = {
@@ -137,6 +139,7 @@ it("has every fabric in the data in each place it should be", () => {
     comparison: (id) => comparison.has(fabricPath(id)),
     glossary: (id) => glossary.has(fabricPath(id)),
     "bag filter": (id) => filters.has(label(id)),
+    "bag page link": (id) => named.has(fabricPath(id)) || fabricNotePath(GRADES[id] ?? "") === fabricPath(id),
     "note's bags": (id) => {
       const article = articles.get(id);
       return pages.has(id) || article?.bags !== undefined || article?.makerNames !== undefined;
