@@ -1,0 +1,125 @@
+model:
+  id: bellroy-venture-travel-crossbody-3l
+  brand: bellroy
+  label: Venture Travel Crossbody 3L
+  family: Venture Travel Crossbody
+  category: crossbody
+  sub_styles: [sacoche]
+  carry_modes: [shoulder]
+  use: [travel, edc]
+  build_class: structured
+  drawings:
+  - file: drawings/bellroy-venture-travel-crossbody-3l/sketch/bellroy-venture-travel-crossbody-3l-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: bellroy-venture-travel-crossbody-3l-element-coated-nylon
+    credit: Carry Journal
+    permission: own
+  - file: drawings/bellroy-venture-travel-crossbody-3l/sketch/bellroy-venture-travel-crossbody-3l-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: bellroy-venture-travel-crossbody-3l-element-coated-nylon
+    credit: Carry Journal
+    permission: own
+  - file: drawings/bellroy-venture-travel-crossbody-3l/sketch/bellroy-venture-travel-crossbody-3l-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: bellroy-venture-travel-crossbody-3l-element-coated-nylon
+    credit: Carry Journal
+    permission: own
+  - file: drawings/bellroy-venture-travel-crossbody-3l/sketch/bellroy-venture-travel-crossbody-3l-sketch-open.svg
+    kind: drawing
+    view: open
+    label: Main compartment
+    shows_variant: bellroy-venture-travel-crossbody-3l-element-coated-nylon
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews:
+  - source: pack-hacker-bellroy-venture-travel-crossbody
+    covers: "It is comfortable across the body or on one shoulder, and wipes clean easily. The organisation takes up much of the space, and the back pocket is hard to reach into."
+    used_for: []
+  pitch:
+    text: "A crossbody that doubles as a pouch for your in-flight essentials."
+    basis: ours
+    decided: '2026-12-23'
+    source: bellroy-venture-travel-crossbody-3l
+variants:
+- id: bellroy-venture-travel-crossbody-3l-element-coated-nylon
+  name: Venture Travel Crossbody 3L
+  page: bellroy-venture-travel-crossbody-3l
+  link:
+    url: https://bellroy.com/products/venture-travel-crossbody
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell:
+    - element-coated-nylon
+    shell_as_written: Element Coated Nylon
+  volume_l: 3
+  weight_g: 245
+  dims_cm:
+    h: 18
+    w: 26
+    d: 5
+  as_written:
+    weight: 8.6oz
+    volume: 3L
+    dims: "External Dimensions 7.1 × 10.2 × 2in"
+  shoulder_strap:
+    cm: [70, 135]
+    in: [27.6, 53.1]
+  units:
+    weight:
+      metric: { g: 245, from: maker }
+      imperial: { lb: 0.54, shown: 8.6 oz, from: maker }
+    dims:
+      metric: { cm: [18, 26, 5], from: maker }
+      imperial: { in: [7.1, 10.2, 2.0], from: maker }
+  price:
+    amount: 135
+    currency: USD
+    seller: bellroy
+  warranty: Bellroy covers faults in materials and workmanship for 6 years.
+  colourways:
+  - name: Deep Ocean
+    shell: element-coated-nylon
+  - name: Jet Black
+    shell: element-coated-nylon
+  checks:
+  - date: '2026-12-24'
+    source: bellroy-venture-travel-crossbody-3l
+    basis: page
+    method: Maker page for this size in the US view (oz, inches, USD), and the catalogue record behind that page for style BVSA (g, cm). Unlabelled dimensions read as H × W × D.
+    fields:
+    - name
+    - fabric.shell
+    - volume_l
+    - weight_g
+    - dims_cm
+    - price
+    - warranty
+    - colourways
+    - shoulder_strap
+  card:
+    opens: null
+    laptop_access: null
+    laptop_fits: null
+    zips: []
+    max_load: null
+    hip_belt: null
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets: null
+    hidden_pocket: null
+    luggage_pass_through: null
+features:
+- id: bellroy-venture-travel-crossbody-3l-feature
+  text: "The RFID-blocking passport pocket in the centre divider closes with a magnet."
+  scope: design
+  status: approved
+  sources:
+  - bellroy-venture-travel-crossbody-3l
+  applies_to:
+  - bellroy-venture-travel-crossbody-3l-element-coated-nylon
+claims: []

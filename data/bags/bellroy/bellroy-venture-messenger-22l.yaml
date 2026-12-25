@@ -1,0 +1,148 @@
+model:
+  id: bellroy-venture-messenger-22l
+  brand: bellroy
+  label: Venture Messenger 16″ 22L
+  family: Venture Messenger
+  category: messenger
+  sub_styles: [tech-messenger]
+  carry_modes: [shoulder, hand]
+  use: [edc, travel]
+  build_class: structured
+  drawings:
+  - file: drawings/bellroy-venture-messenger-22l/sketch/bellroy-venture-messenger-22l-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: bellroy-venture-messenger-22l-baida-nylon
+    credit: Carry Journal
+    permission: own
+  - file: drawings/bellroy-venture-messenger-22l/sketch/bellroy-venture-messenger-22l-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: bellroy-venture-messenger-22l-baida-nylon
+    credit: Carry Journal
+    permission: own
+  - file: drawings/bellroy-venture-messenger-22l/sketch/bellroy-venture-messenger-22l-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: bellroy-venture-messenger-22l-baida-nylon
+    credit: Carry Journal
+    permission: own
+  - file: drawings/bellroy-venture-messenger-22l/sketch/bellroy-venture-messenger-22l-sketch-open.svg
+    kind: drawing
+    view: open
+    label: Main compartment
+    shows_variant: bellroy-venture-messenger-22l-baida-nylon
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews: []
+  pitch:
+    text: "A laptop messenger with a stabilising strap you can use to keep it in place as you cycle."
+    basis: ours
+    decided: '2026-12-23'
+    source: bellroy-venture-messenger-22l
+variants:
+- id: bellroy-venture-messenger-22l-baida-nylon
+  name: Venture Messenger 16″ 22L
+  page: bellroy-venture-messenger-22l
+  link:
+    url: https://bellroy.com/products/venture-messenger?size=16in
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell:
+    - baida-nylon
+    shell_as_written: Baida Nylon
+  volume_l: 22
+  weight_g: 920
+  dims_cm:
+    h: 32
+    w: 52
+    d: 17
+  as_written:
+    weight: 32.5oz
+    volume: 22L
+    dims: "External Dimensions 12.6 × 20.5 × 6.7in"
+  shoulder_strap:
+    cm: [50, 90]
+    in: [19.7, 35.4]
+  laptop:
+    max_in: 16
+  units:
+    weight:
+      metric: { g: 920, from: maker }
+      imperial: { lb: 2.03, shown: 32.5 oz, from: maker }
+    dims:
+      metric: { cm: [32, 52, 17], from: maker }
+      imperial: { in: [12.6, 20.5, 6.7], from: maker }
+  price:
+    amount: 249
+    currency: USD
+    seller: bellroy
+  warranty: Bellroy covers faults in materials and workmanship for 6 years.
+  colourways:
+  - name: Black
+    shell: baida-nylon
+  - name: Chestnut
+    shell: baida-nylon
+  - name: Canyon
+    shell: baida-nylon
+  - name: Deep Ocean
+    shell: baida-nylon
+  - name: Fog
+    shell: baida-nylon
+  - name: Woodlands
+    shell: baida-nylon
+  checks:
+  - date: '2026-12-24'
+    source: bellroy-venture-messenger-22l
+    basis: page
+    method: Maker page for this size in the US view (oz, inches, USD), and the catalogue record behind that page for style BVYB (g, cm). Unlabelled dimensions read as H × W × D.
+    fields:
+    - name
+    - fabric.shell
+    - volume_l
+    - weight_g
+    - dims_cm
+    - price
+    - warranty
+    - colourways
+    - shoulder_strap
+    - laptop
+  card:
+    opens: null
+    laptop_access:
+      value: inside_main
+      basis: page
+      source: bellroy-venture-messenger-22l
+      read: '2026-12-24'
+      quote: "Smart internal pocketing including a zipped 16” laptop section"
+    laptop_fits: null
+    zips:
+    - words: Water-resistant YKK front zip
+      basis: page
+      source: bellroy-venture-messenger-22l
+      read: '2026-12-24'
+      quote: "Water-resistant coated YKK zipper on the front pocket"
+    max_load: null
+    hip_belt: null
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets: null
+    hidden_pocket: null
+    luggage_pass_through:
+      value: true
+      basis: page
+      source: bellroy-venture-messenger-22l
+      read: '2026-12-24'
+      quote: "Top grab handle that doubles as luggage pass-through"
+features:
+- id: bellroy-venture-messenger-22l-feature
+  text: "The zip pulls meet in the middle of the front pocket, which has a sleeve for your phone."
+  scope: design
+  status: approved
+  sources:
+  - bellroy-venture-messenger-22l
+  applies_to:
+  - bellroy-venture-messenger-22l-baida-nylon
+claims: []

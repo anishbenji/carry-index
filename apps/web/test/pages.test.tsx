@@ -1296,11 +1296,14 @@ describe("BagPage with one build", () => {
     const build = single.builds[0] as (typeof single.builds)[number];
     const other = CATALOGUE.models.flatMap((m) => m.builds).flatMap((b) => b.otherBuilds)[0];
     if (!other) throw new Error("fixture has a build compared with another");
-    const compared = { ...single, builds: [{ ...build, otherBuilds: [{ ...other, slug: "not-listed" }] }] };
+    const compared = {
+      ...single,
+      builds: [{ ...build, otherBuilds: [{ ...other, slug: "not-listed", comparisonOnly: true }] }],
+    };
     const { root, done } = mount(() => <BagPage model={compared} drawing={undefined} {...FROM_CATALOGUE} />);
     try {
       expect(text(root.querySelector(".hero .lede"))).toBe("950 g · 20.5 L");
-      expect(text(root.querySelector(".gl-k"))).toBe("Compared with the rest of its versions");
+      expect(text(root.querySelector(".gl-k"))).toBe("Weight comparison");
     } finally {
       done();
     }

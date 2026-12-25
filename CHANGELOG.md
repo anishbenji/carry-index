@@ -12,6 +12,86 @@ when that release's production deploy step finished. A release that changes noth
 Changes merged since the last release are described in [docs/changes/](docs/changes/), one file per change, until
 the release that deploys them lists them here.
 
+## [2026.12.25.13] - 2026-12-25
+
+Deployed 10:35 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/51728349566/attempts/1)).
+
+When a page moves while it loads, the speed check now prints how far, however small, and which
+part moved. The limit is the same.
+
+The tests of the older still chart use a fixed set of bags in place of the full backpack list, which
+has the newer chart, and the tests of three bag names the chart changes now check the newer chart. A browser test of the
+weight charts no longer presses the Home key, which scrolls the page on a Mac, so its first tap does not land while the page
+is moving. The slow-connection test lets a bag page start that bag's own further drawings, such as the open view, before its
+largest paint.
+
+Browser tests that loaded many pages one after another now run as shorter tests, each with its
+own time limit, so a busy machine or new bags do not push them past it: the drawing captions, the phone check that a
+drawing reaches down to its size line, and the slow-connection check. They cover the same pages and checks as before.
+
+### Changed
+
+- The sling, backpack and fabric list pages carry fewer bytes of styling. They look the same.
+
+## [2026.12.25.12] - 2026-12-25
+
+Deployed 09:41 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/51721445037/attempts/1)).
+
+### Fixed
+
+- The key above the comparison table now says its best and weakest marks compare versions still sold, so a discontinued
+  bag with a better figure and no mark makes sense.
+- The Sources line on the fabric notes uses a curly apostrophe, like the rest of the site.
+
+## [2026.12.25.11] - 2026-12-25
+
+Deployed 09:27 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/51719995629/attempts/1)).
+
+### Changed
+
+- The lines in 24 drawings of 14 bags are now closer in weight to the other drawings of the same bag. Faint lines are darker on the Aer Pro Sling and Go Sling 2, tomtoc Explorer-T21 Sling Bag S, ALPAKA Momentum Sling, Pivot Backpack 18L, Pivot Tote 28L and Pivot Duffel 28L, and Peak Design Travel Duffel 80L. Heavy lines are lighter on the Fyro Citta Sling 1L, Rework Gear Toshi Pack 20L V2 and 25L V2, Scarters Terminal Backpack, DSPTCH Daypack and Matador 24L Adventure Pack. Each drawing still shows the same bag, view and size.
+
+## [2026.12.25.10] - 2026-12-25
+
+Deployed 09:16 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/51718586336/attempts/1)).
+
+Before the speed check loads the live site, it opens each page once from a copy of the build on
+the test machine, so the live loads it judges are made on a machine that has already drawn the page. It still judges three
+live loads, with the same limits.
+
+A bag that expands can now show its larger size beside its volume, such as "expands to 65 L", on
+its card, on its page and in the comparison table.
+
+### Fixed
+
+- On a phone, the width lines on the pages of the NIID NEO N1L and the Peak Design Travel Duffel 50L, 65L and 80L keep
+  clear of the panel's edge. The four bags are drawn a little smaller to make room.
+
+## [2026.12.25.9] - 2026-12-25
+
+Deployed 05:20 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/51688399870/attempts/1)).
+
+### Added
+
+- Added a side drawing of the Aer Street Sling.
+
+## [2026.12.25.8] - 2026-12-25
+
+Deployed 04:57 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/51685369451/attempts/1)).
+
+### Fixed
+
+- On a phone, choosing a filter that leaves fewer fabric colours in the weight chart's key no longer moves the page
+  below it.
+
+## [2026.12.25.7] - 2026-12-25
+
+Deployed 04:39 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/51683000364/attempts/1)).
+
+No change to the site. This adds releases 2026.12.25.4 to 2026.12.25.6 to the changelog.
+
+On a wide screen, a bag's angled drawing now gives way when it and the back drawing would fill their row, so the back's height label keeps its space from the edge.
+
 ## [2026.12.25.6] - 2026-12-25
 
 Deployed 03:59 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/51677853703/attempts/1)).
@@ -3559,7 +3639,14 @@ Deployed 15:46 IST. The first deployment, with no pages yet.
   data and only allowed files go out. A release is a build whose production deploy succeeded.
 - Security headers on every response.
 
-[Unreleased]: https://github.com/anishbenji/carry-index/compare/6a339ec...main
+[Unreleased]: https://github.com/anishbenji/carry-index/compare/3566e46...main
+[2026.12.25.13]: https://github.com/anishbenji/carry-index/compare/6e6a062...3566e46
+[2026.12.25.12]: https://github.com/anishbenji/carry-index/compare/04d4a8f...6e6a062
+[2026.12.25.11]: https://github.com/anishbenji/carry-index/compare/c33f539...04d4a8f
+[2026.12.25.10]: https://github.com/anishbenji/carry-index/compare/d3d8237...c33f539
+[2026.12.25.9]: https://github.com/anishbenji/carry-index/compare/141df48...d3d8237
+[2026.12.25.8]: https://github.com/anishbenji/carry-index/compare/551bf23...141df48
+[2026.12.25.7]: https://github.com/anishbenji/carry-index/compare/6a339ec...551bf23
 [2026.12.25.6]: https://github.com/anishbenji/carry-index/compare/1131050...6a339ec
 [2026.12.25.5]: https://github.com/anishbenji/carry-index/compare/69eb96b...1131050
 [2026.12.25.4]: https://github.com/anishbenji/carry-index/compare/4899da6...69eb96b
