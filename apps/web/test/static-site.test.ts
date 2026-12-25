@@ -817,6 +817,40 @@ function fabricLinks(html: string): string[] {
     .flatMap((dt) => [...(dt.nextElementSibling?.querySelectorAll("a") ?? [])].map((a) => a.textContent.trim()));
 }
 
+/** The versions whose shop link names a size, but not that version's own page, size and colour together. */
+const wrongSizeLinks = (models: readonly PublicModel[]): string[] =>
+  models
+    .flatMap((model) => model.builds)
+    .filter(({ name, productUrl, shellFabrics }) => {
+      const link = productUrl ? new URL(productUrl) : undefined;
+      const size = link?.searchParams.get("Size") ?? link?.searchParams.get("size");
+      if (!link || !size) return false;
+      const page = link.pathname.split("/").at(-1)?.replaceAll("-", " ");
+      const named = `${page} ${size.replace(/in$/, "″")} `.toLowerCase();
+      const colour = link.searchParams.get("Color");
+      const own = shellFabrics.some((fabric) => /\bX-Pac\b/i.test(fabric.style)) ? "Coyote X-Pac™" : "Black";
+      return !`${name} `.toLowerCase().startsWith(named) || (colour !== null && colour !== own);
+    })
+    .map((build) => build.slug);
+
+it("links each version to its own page, size and colour in the shop, not to a mix the link rule allows part by part", () => {
+  const { models } = realCatalogue();
+  expect(wrongSizeLinks(models)).toEqual([]);
+  const build = models
+    .flatMap((model) => model.builds)
+    .find((each) => /\/travel-backpack\?Size=45L&Color=Coyote/.test(each.productUrl ?? ""));
+  if (!build?.productUrl) throw new Error("No version links to a page, a size and a colour");
+  const right = build.productUrl;
+  for (const [from, to] of [
+    ["travel-backpack", "travel-duffel"],
+    ["Size=45L", "Size=30L"],
+    [/Color=.*/, "Color=Black"],
+  ] as const) {
+    build.productUrl = right.replace(from, to);
+    expect(wrongSizeLinks(models), build.productUrl).toEqual([build.slug]);
+  }
+}, 30_000);
+
 describe("bootSnippetsOverBudget", () => {
   it("passes both snippets as the build makes them, and anything strictly under the budget", () => {
     const controls = "/assets/controls-AbCdEfGh.js";
@@ -1385,7 +1419,7 @@ describe("staticSite", () => {
       const listsBags =
         id === "graflyte" ||
         id === "ultra" ||
-        (id === "dcf" && inFabric(/\bDyneema Composite Fabric\b/i).length > 0) ||
+        (id === "dcf" && inFabric(/\b(?:DCF|Dyneema Composite Fabric)\b/i).length > 0) ||
         name !== undefined;
       expect(doc.querySelector("h2#fabric-bags") !== null, id).toBe(listsBags);
       expect(doc.querySelector('nav.toc a[href="#fabric-bags"]') !== null, id).toBe(listsBags);

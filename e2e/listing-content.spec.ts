@@ -10,7 +10,12 @@ import { exportedDrawingSets, exportedModels } from "./drawing-catalogue.ts";
 import { cardPages, oneColumn, watch } from "./ready.ts";
 
 const LISTING = "/backpacks/uhmwpe";
-const SETS = exportedDrawingSets();
+// Loaded here, not with the file: Playwright loads every file just to list the tests.
+let SETS: ReturnType<typeof exportedDrawingSets>;
+test.beforeAll(() => {
+  test.setTimeout(120_000);
+  SETS = exportedDrawingSets();
+});
 
 const focused = (page: Page) =>
   page.evaluate(() => {
