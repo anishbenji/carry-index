@@ -4,7 +4,7 @@ Cotton duck, wax finishes and the two P400 shells
 
 A pale crease in waxed canvas can tell you where the bag folds. Wax darkens the cotton. As the cloth bends and rubs against itself, some of the wax comes off and the lighter colour underneath shows through. You can work fresh wax into those folds [^1].
 
-- **Cloth:** Numbered cotton duck is a plain weave. Canvas can also be a blend [^2][^3].
+- **Cloth:** Numbered cotton duck is a plain weave. Canvas can also be a blend or all polyester [^2][^3][^21].
 - **Finish:** P400 Alchemy's dressing blends C4X wax with softer waxes [^4][^5].
 - **Weight:** P400 Alchemy weighs 530 g/m² [^4][^5].
 
@@ -12,7 +12,7 @@ A pale crease in waxed canvas can tell you where the bag folds. Wax darkens the 
 
 In a plain weave, each yarn crosses over one yarn and under the next [^16]. Numbered cotton duck is woven this way, to set specifications for the yarns and the weight of the cloth [^2].
 
-The word canvas alone tells you little about the fibre. XM Textiles' Canvas-320 has the same over-one, under-one weave, but polyester makes up 65% of the fabric and cotton the other 35% [^3].
+The word canvas alone tells you little about the fibre. XM Textiles' Canvas-320 has the same over-one, under-one weave, but polyester makes up 65% of the fabric and cotton the other 35% [^3]. Thule's waxed canvas has no cotton in it.
 
 Waxed canvas has a wax dressing, and the recipe varies. British Millerain uses a petroleum-based wax for its traditional waxed cotton. Even within its Chera range, the finished cotton cloth runs from 190 to 500 g/m² [^6].
 
@@ -27,6 +27,10 @@ The waxed canvas versions of the CT15 Lite, CT15 Plus, CT21 Lite and CT21 Plus u
 EVERGOODS worked with the same Scottish mill on P400 Wax C4X for the CIVIC Travel Bag. The 26 L pack uses it in Waxed Tan, Waxed Olive and the Griffin II edition [^10][^11][^12]. Waxed Tan versions of the CIVIC Travel Bag 20L and CIVIC Panel Loader 16L and 24L also use it [^10][^17]. The waxed canvas versions of the CIVIC Access Pouch 0.5L, 1L and 2L use it too [^18][^19][^20].
 
 EVERGOODS describes the wax as harder and more crystalline than the wax usually used on clothing, and says the weave resisted tearing better than the other waxed canvases it tried *(maker claim)* [^10].
+
+## Thule's polyester canvas {#thule}
+
+The Thule Aion sling, duffel and travel backpacks use a waxed P600 polyester canvas *(maker claim)* [^22]. Pack Hacker lists the shell as 600-denier and says its polyester is all recycled [^21][^23]. It found that the canvas marks easily, though the marks are subtle [^21].
 
 ## Rain {#rain}
 

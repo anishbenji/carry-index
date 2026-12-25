@@ -19,7 +19,7 @@ Thanks to u/strandedvariable for the r/ManyBaggers series on [Nylon](https://www
 
 - See `research/canvas.md` for the dry weight, C4X specifications, test results and ageing questions.
 
-## Sources (16, numbered as on the page)
+## Sources (23, numbered as on the page)
 
 1. [Halley Stevensons, waxed cotton care](https://halleystevensons.co.uk/how-to-care-for-waxed-cotto/)
 2. [National Bureau of Standards, numbered cotton duck specification](https://nvlpubs.nist.gov/nistpubs/Legacy/circ/nbscircular136.pdf)
@@ -41,3 +41,6 @@ Thanks to u/strandedvariable for the r/ManyBaggers series on [Nylon](https://www
 18. [EVERGOODS — CIVIC Access Pouch 0.5L, Waxed Canvas](https://evergoods.us/products/civic-access-pouch-0-5l-waxed-canvas)
 19. [EVERGOODS — CIVIC Access Pouch 1L, Waxed Canvas](https://evergoods.us/products/civic-access-pouch-1l-waxed-canvas)
 20. [EVERGOODS — CIVIC Access Pouch 2L, Waxed Canvas](https://evergoods.us/products/civic-access-pouch-2l-waxed-canvas)
+21. [Pack Hacker — Thule Aion 28L Backpack](https://packhacker.com/travel-gear/thule/aion-28l/)
+22. [Thule — Aion Travel Backpack 28L](https://www.thule.com/en-us/backpacks/backpacking-travel-backpacks/thule-aion-travel-backpack-28l-_-3204721)
+23. [Pack Hacker — Thule Aion Sling Bag](https://packhacker.com/travel-gear/thule/aion-sling-bag)

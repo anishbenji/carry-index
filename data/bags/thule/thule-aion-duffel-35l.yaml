@@ -1,0 +1,141 @@
+model:
+  id: thule-aion-duffel-35l
+  brand: thule
+  label: Aion Duffel 35L
+  family: Aion
+  category: duffel
+  sub_styles: [gym-duffel]
+  carry_modes: [hand, shoulder]
+  use: [travel]
+  build_class: structured
+  drawings:
+  - file: drawings/thule-aion-duffel-35l/sketch/thule-aion-duffel-35l-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: thule-aion-duffel-35l-waxed-p600-canvas
+    credit: Carry Journal
+    permission: own
+  - file: drawings/thule-aion-duffel-35l/sketch/thule-aion-duffel-35l-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: thule-aion-duffel-35l-waxed-p600-canvas
+    credit: Carry Journal
+    permission: own
+  - file: drawings/thule-aion-duffel-35l/sketch/thule-aion-duffel-35l-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: thule-aion-duffel-35l-waxed-p600-canvas
+    credit: Carry Journal
+    permission: own
+  - file: drawings/thule-aion-duffel-35l/sketch/thule-aion-duffel-35l-sketch-open.svg
+    kind: drawing
+    view: open
+    label: Main compartment
+    shows_variant: thule-aion-duffel-35l-waxed-p600-canvas
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews:
+  - source: outdoorgearlab-thule-aion-duffel
+    covers: "Bought by the reviewer. A good carry-on size; it has one strap and does not pack down small. Measured at 1.07 kg (2.35 lb)."
+    used_for: []
+  pitch:
+    text: "A travel duffel with a separate section for your laptop, cables and power bank."
+    basis: ours
+    decided: '2026-12-25'
+    source: outdoorgearlab-thule-aion-duffel
+variants:
+- id: thule-aion-duffel-35l-waxed-p600-canvas
+  name: Aion Duffel 35L
+  page: thule-aion-duffel-35l
+  link:
+    url: https://www.thule.com/en-us/luggage/travel-duffel-bags/thule-aion-duffel-35l-_-3205238
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell:
+    - thule-waxed-p600-canvas
+    shell_as_written: Waxed P600 polyester canvas
+  volume_l: 35
+  weight_g: 1100
+  dims_cm:
+    h: 30
+    w: 52
+    d: 32
+  as_written:
+    weight: "1.1 kg; 2.4 lb"
+    volume: "35 L"
+    dims: "Dimensions (LxWxH) 52 x 32 x 30 cm; 20.5 x 12.6 x 11.8 in"
+  laptop:
+    max_in: 16
+  units:
+    weight:
+      metric: { g: 1100, from: maker }
+      imperial: { lb: 2.4, from: maker }
+    dims:
+      metric: { cm: [30, 52, 32], from: maker }
+      imperial: { in: [11.8, 20.5, 12.6], from: maker }
+  price:
+    amount: 219.95
+    currency: USD
+    seller: thule
+  colourways:
+  - name: Black
+    shell: thule-waxed-p600-canvas
+  - name: Nutria brown
+    shell: thule-waxed-p600-canvas
+  - name: Dark slate
+    shell: thule-waxed-p600-canvas
+  checks:
+  - date: '2026-12-25'
+    source: thule-aion-duffel-35l
+    basis: page
+    method: "Maker pages for every colour of this size; US page for lb, inches and USD, UK page for kg and cm. L × W × H reordered to height, width, depth."
+    fields: [name, fabric.shell, volume_l, weight_g, dims_cm, laptop, price, colourways]
+    note: "Thule gives a 15.6-inch PC or a 16-inch MacBook as the largest laptop."
+  card:
+    opens:
+      value: clamshell
+      words: "Clamshell"
+      basis: page
+      source: outdoorgearlab-thule-aion-duffel
+      read: '2026-12-25'
+      quote: "Even with a large laptop, the clamshell opening makes it easy to cram both sides of the Aion."
+    laptop_access:
+      value: own_compartment
+      basis: page
+      source: outdoorgearlab-thule-aion-duffel
+      read: '2026-12-25'
+      quote: "In addition to the clothing compartment, this duffel offers an easy-to-organize tech section for a laptop, charging cables, and battery banks."
+    laptop_fits:
+      value:
+        inches: 16
+        device: MacBook
+      basis: page
+      source: thule-aion-duffel-35l
+      read: '2026-12-25'
+      quote: "15.6\" PC/16\" MacBook and 12.9\" tablet"
+    zips: []
+    max_load: null
+    hip_belt: null
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets: null
+    hidden_pocket: null
+    luggage_pass_through:
+      value: true
+      basis: page
+      source: traveltomtom-thule-aion-40l
+      read: '2026-12-25'
+      quote: "The attachment strap securely attaches the duffel to a trolley."
+features:
+- id: thule-aion-duffel-35l-feature
+  text: "A TPU lining keeps damp gym kit separate from dry clothes."
+  scope: design
+  status: approved
+  sources:
+  - thule-aion-duffel-35l
+  - outdoorgearlab-thule-aion-duffel
+  applies_to:
+  - thule-aion-duffel-35l-waxed-p600-canvas
+claims: []
