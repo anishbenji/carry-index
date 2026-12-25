@@ -704,6 +704,80 @@ test("a bag page's version switch changes the price, maker link and specs, and s
   await expectSwitch(page, true);
 });
 
+/** The note each fabric family's names link to on a bag page, written out; a family not here has no link. */
+const FABRIC_NOTES: Readonly<Record<string, string>> = {
+  ULTRA: "/fabrics/ultra",
+  "ULTRA X": "/fabrics/ultra",
+  "ULTRA TX": "/fabrics/ultra",
+  ALUULA: "/fabrics/graflyte",
+  "X-Pac": "/fabrics/x-pac",
+  ECOPAK: "/fabrics/ecopak",
+  nylon: "/fabrics/nylon",
+  canvas: "/fabrics/canvas",
+  polyester: "/fabrics/polyester",
+  Axodyne: "/fabrics/uhmwpe#house",
+  Ultradyne: "/fabrics/uhmwpe#house",
+};
+
+/** The one shell fabric of a version made in one, and the note it links to. */
+function soleFabric({ shellFabrics, secondaryFabrics, baseFabric }: Build) {
+  const [fabric, second] = shellFabrics;
+  if (!fabric || second || secondaryFabrics || baseFabric) return;
+  return { style: fabric.style, note: FABRIC_NOTES[fabric.family] };
+}
+
+for (const javaScriptEnabled of [true, false]) {
+  test(`a bag page's fabric links to its own note as the version changes, with scripts=${javaScriptEnabled}`, {
+    tag: "@light",
+  }, async ({ browser, baseURL, viewport }) => {
+    // The bags whose versions differ most in where their fabric links, one of them to nowhere if there is such a bag.
+    const bags = exportedModels().filter(({ builds }) => builds.length > 1 && builds.every(soleFabric));
+    const notes = (bag: Model) => new Set(bag.builds.map((build) => soleFabric(build)?.note));
+    const [most] = bags.toSorted((a, b) => notes(b).size - notes(a).size);
+    if (!most || notes(most).size < 2) throw new Error("No bag has versions whose fabrics have different notes");
+    const unlinked = bags.find((bag) => notes(bag).size > 1 && notes(bag).has(undefined));
+    const context = await browser.newContext({ javaScriptEnabled, viewport, ...(baseURL ? { baseURL } : {}) });
+    try {
+      const page = await context.newPage();
+      for (const bag of new Set([most, unlinked ?? most])) {
+        await page.goto(`/bags/${bag.slug}`);
+        // Back to the first version at the end, so a name with no link is also followed by one that has it.
+        for (const build of [...bag.builds, ...bag.builds.slice(0, 1)]) {
+          await choose(page, build);
+          const { style, note } = soleFabric(build) ?? {};
+          const cell = page
+            .locator(".specs > div:visible", { has: page.locator("dt", { hasText: /^Fabric$/ }) })
+            .locator("dd");
+          await expect(cell).toHaveText(style ?? "");
+          await expect(cell.locator("a")).toHaveCount(note ? 1 : 0);
+          if (note) await expect(cell.locator("a")).toHaveAttribute("href", note);
+        }
+      }
+    } finally {
+      await context.close();
+    }
+  });
+}
+
+test("every fabric name linked on a bag page goes to a note the site has, at a section it has", {
+  tag: "@once",
+}, async ({ page, request }) => {
+  const hrefs = new Set<string>();
+  for (const { slug } of exportedModels()) {
+    const html = await (await request.get(`/bags/${slug}`)).text();
+    const cells = [...html.matchAll(/<dt>Fabric<\/dt><dd>(.*?)<\/dd>/g)].map(([cell]) => cell);
+    expect(cells.length, slug).toBeGreaterThan(0);
+    for (const [, href = ""] of cells.join("").matchAll(/<a href="([^"]*)"/g)) hrefs.add(href);
+  }
+  expect(hrefs.size).toBeGreaterThan(0);
+  for (const href of hrefs) {
+    const response = await page.goto(href);
+    expect(response?.status(), href).toBe(200);
+    const { hash } = new URL(page.url());
+    if (hash) await expect(page.locator(hash), href).toHaveCount(1);
+  }
+});
+
 /** The headings and the number of points a bag page's reviews show for a version. */
 function pointsOf({ claims, makerSays }: Model, build: Build) {
   const count = (lines: readonly { appliesTo?: string[] | undefined }[]) =>

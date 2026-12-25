@@ -43,7 +43,7 @@ An independent fact-check on 23 Oct 2026 compared every number and claim on this
 19. [Dyneema — Composite Hybrid 5.1 (CT9HK.18/wov6)](https://www.dyneema.com/fabric-finder/dyneema-composite-hybrid-51/ct9hk18wov6)
 20. [Durston Gear — Wapta 30 (incl. FAQ)](https://durstongear.com/products/wapta-30)
 21. [Arc'teryx — Alpha SL 30 Backpack](https://arcteryx.com/be/en/shop/alpha-sl-30-backpack-9660)
-22. [Rockywoods — mil-spec 500 denier coated nylon](https://rockywoods.com/products/mil-spec-500-denier-coated-nylon-fabric-woodland-camo)
+22. [Rockywoods — 500 denier coated CORDURA](https://rockywoods.com/products/500-denier-coated-cordura-nylon-fabric)
 23. [Sailrite — CORDURA 500D MultiCam](https://www.sailrite.com/Cordura-500D-MultiCam-Original-60-Fabric)
 24. [Ennis Fabrics — Cordura 1000](https://ennisfabrics.com/products/cordura-1000)
 25. [Rockywoods — What is 500D Cordura](https://rockywoods.com/blogs/guides/what-is-500d-cordura-and-why-is-it-so-popular)

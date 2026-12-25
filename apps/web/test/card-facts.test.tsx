@@ -130,6 +130,17 @@ it("renders sourced checklist values in both cards and credits in the bag's vers
       ["Bottle pockets", expected],
     ]);
   }
+  for (const [kind, words, expected] of [
+    ["stretch", "stretch mesh", "2 · stretch mesh"],
+    ["internal_stretch", "stretch mesh", "2 · internal · stretch mesh"],
+    ["stretch", "stretch woven", "2 · stretch woven"],
+    ["stretch", "mesh", "2 · stretch · mesh"],
+    ["external", "stretch mesh", "2 · external · stretch mesh"],
+  ] as const) {
+    expect(format({ bottlePockets: { value: { count: 2, kind }, words, source: bottlePockets } })).toEqual([
+      ["Bottle pockets", expected],
+    ]);
+  }
 });
 
 it.each([

@@ -135,7 +135,7 @@ variants:
   card:
     opens:
       value: clamshell
-      words: Top-loading and clamshell
+      words: Top and clamshell access
       basis: page
       source: matador-adventure-juniper
       read: '2026-12-03'

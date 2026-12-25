@@ -49,7 +49,3 @@ An independent fact-check on 23 Oct 2026 compared every number and claim on this
 20. [Rockywoods — EPLX400](https://rockywoods.com/products/eplx400)
 21. [Ripstop by the Roll — Challenge ECOPAK EPX200](https://ripstopbytheroll.com/collections/challenge-sailcoth/products/challenge-ecopak-epx200) — incl. buyer reviews
 22. [Rockywoods — EPLX840](https://rockywoods.com/products/eplx840)
-23. [Ctactical — CT15 Lite - ULTRA200X](https://ctactical.com/products/ct15-lite-ultra200x)
-24. [Ctactical — CT15 Plus - ULTRA200X](https://ctactical.com/products/ct15-plus-ultra200x)
-25. [Ctactical — CT21 Lite - ULTRA200X](https://ctactical.com/products/ct21-lite-ultra200x)
-26. [Ctactical — CT21 Plus - ULTRA400X](https://ctactical.com/products/ct21-plus-ultra400x)
