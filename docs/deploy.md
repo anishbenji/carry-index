@@ -690,7 +690,7 @@ Dependabot does not update these pins; change them by hand, in their own pull re
 | uv (`version: 0.13.6`) | `ci.yml`, `data` job, `astral-sh/setup-uv` | |
 | `pyyaml==6.0.4`, `jsonschema==4.26.0` | `tools/validate-requirements.txt` | T10, "the validator requirements lock pins every package and supplies SHA-256 hashes" and "validation and unittest discovery use a shared hash-checked virtual environment" |
 | `GITLEAKS_VERSION` and `GITLEAKS_SHA256` | `ci.yml`, `secret-scan` job; change both together, the hash from the release's checksums file | the job's `sha256sum --check --strict` |
-| `wrangler` (`4.168.0`) | root and `apps/web` `package.json`, the same version in both. It is the tool that deploys the site, so it moves on its own, with the steps in "Moving Wrangler" below. Move it for an advisory or a feature the site needs | T6, the version it expects; T10, the `ignore` rules |
+| `wrangler` (`4.168.0`) | root `package.json`. It is the tool that deploys the site, so it moves on its own, with the steps in "Moving Wrangler" below. Move it for an advisory or a feature the site needs | T6, the version it expects; T10, the `ignore` rules |
 | `vite` (`8.3.8`) | `apps/web` and `apps/kit` `package.json`, the same version in both. It builds the site, and 8.4.0 changes the bundler and adds a package. Move it for an advisory or a feature the site needs, and compare the built site before and after | T10, the `ignore` rules |
 | `@types/bun` (`1.4.2`) | root `package.json`. The types describe the Bun that CI runs, so they match `bun-version`. Move them with a new Bun, in the same pull request | T10, the `ignore` rules |
 | `overrides.ws` | root `package.json` | `bun.lock` (`bun install --frozen-lockfile`) |

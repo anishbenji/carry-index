@@ -128,6 +128,7 @@ in [`docs/spike/results.md`](../spike/results.md). Each amendment now applies to
 | [Amends 0051](amendments/0051-lazy-drawings.md) | A bag's own lazy back and ¾ drawings, placed after the front and side ones, may start before the largest paint | Accepted (owner, 2026-12-14) |
 | [Amends 0049](amendments/0049-no-empty-deploys.md) | A push or daily run whose build already is the live site deploys nothing; the public deploy token also reaches one read-only compare step of the gate | Proposed (owner approved the plan, 2026-12-07; accepted when the owner merges it) |
 | [Amends 0047](amendments/0047-package-versions.md) | Vitest 5.1.2; one installed Wrangler, 4.168.0; `wrangler`, `vite` and `@types/bun` moved by hand | Proposed; accepted when the owner merges the pull request that carries it |
+| [Amends 0047](amendments/0047-unused-packages.md) | Nine package entries nothing uses are removed; `wrangler` is declared once, at the root | Proposed; accepted when the owner merges the pull request that carries it |
 
 ## Recorded from the owner's earlier decisions
 
