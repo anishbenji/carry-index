@@ -2,13 +2,19 @@ import { expect, test } from "@playwright/test";
 import { drawingViews } from "../apps/web/src/drawing-scale.ts";
 import { exportedDrawingSets } from "./drawing-catalogue.ts";
 import { measureDrawingLoads, slowDrawingConnection, trackDrawingRequests } from "./drawing-scroll.ts";
+import { KEEP_DRAWING } from "./launch.ts";
 import { gotoReady } from "./ready.ts";
 
 // The scroll waits a fixed number of frames per step and arrival times are worked out from steps, not the wall clock, so
 // waiting for a 60 Hz screen only adds time.
-test.use({ launchOptions: { args: ["--disable-frame-rate-limit", "--disable-gpu-vsync"] } });
+test.use({ launchOptions: { args: ["--disable-frame-rate-limit", "--disable-gpu-vsync", KEEP_DRAWING] } });
 
-const sets = exportedDrawingSets();
+// Loaded here, not with the file: Playwright loads every file just to list the tests.
+let sets: ReturnType<typeof exportedDrawingSets>;
+test.beforeAll(() => {
+  test.setTimeout(120_000);
+  sets = exportedDrawingSets();
+});
 // Measured full-scroll drawing payload plus 5%; update only with a fresh comparison.
 const DRAWING_BYTE_CEILING = { decoded: 3_415_822, transferred: 931_267 };
 

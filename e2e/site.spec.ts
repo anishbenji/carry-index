@@ -7,6 +7,7 @@ import type { DrawingSet } from "../apps/web/src/drawings.ts";
 import { readPhotos } from "../packages/pipeline/src/catalogue.ts";
 import { approvedViews, exportedDrawingSets, exportedModels } from "./drawing-catalogue.ts";
 import { MENU } from "./journal.ts";
+import { KEEP_DRAWING } from "./launch.ts";
 import { gotoReady, oneColumn, watch } from "./ready.ts";
 
 const LISTING = "/backpacks/uhmwpe";
@@ -295,6 +296,17 @@ async function checkEarlyRequests(page: Page, checked: EarlyPage): Promise<void>
       },
       path.startsWith("/bags/") ? drawingSources(sets[path.slice("/bags/".length)]) : [],
     );
+  /** The bag's back and ¾ drawings: which are lazy, which a reader sees and which follow the front and side. */
+  const rowDrawings = () =>
+    page.evaluate(() => {
+      const views = [...document.querySelectorAll("main .draw .v-fs img")];
+      return [...document.querySelectorAll<HTMLImageElement>("main .draw .v-bi img")].map((img) => ({
+        url: img.src,
+        loading: img.loading,
+        shown: img.checkVisibility({ visibilityProperty: true, opacityProperty: true }),
+        afterViews: views.every((view) => view.compareDocumentPosition(img) & Node.DOCUMENT_POSITION_FOLLOWING),
+      }));
+    });
   const refused = (address: string, allowed: string[]) => {
     const url = new URL(address);
     const known = url.search === "" || drawingAddresses.includes(url.pathname + url.search);
@@ -394,6 +406,17 @@ async function checkEarlyRequests(page: Page, checked: EarlyPage): Promise<void>
       expect(accepted, `${path}: the bag's own drawing, one condition broken at a time`).toEqual([
         "meets every condition",
       ]);
+      const rowShown = async (css: Record<string, string>) => {
+        const row = page.locator("main .draw .v-bi");
+        await row.evaluate((el: HTMLElement, css) => Object.assign(el.style, css), css);
+        const shown = (await rowDrawings()).map((view) => view.shown);
+        await row.evaluate((el: HTMLElement) => el.removeAttribute("style"));
+        return shown;
+      };
+      const inView = !oneColumn(page);
+      expect(await rowShown({}), `${path}: its back and ¾`).toEqual([inView, inView]);
+      for (const css of [{ visibility: "hidden" }, { opacity: "0" }])
+        expect(await rowShown(css), `${path}: its back and ¾ with ${JSON.stringify(css)}`).toEqual([false, false]);
     }
   }
   const cdp = await page.context().newCDPSession(page);
@@ -445,15 +468,7 @@ async function checkEarlyRequests(page: Page, checked: EarlyPage): Promise<void>
           }));
         });
         const own = photos.filter((photo) => `/bags/${photo.bag}` === path).map((photo) => photo.path);
-        const lazyViews = await page.evaluate(() => {
-          const views = [...document.querySelectorAll("main .draw .v-fs img")];
-          return [...document.querySelectorAll<HTMLImageElement>("main .draw .v-bi img")].map((img) => ({
-            url: img.src,
-            loading: img.loading,
-            shown: img.checkVisibility(),
-            afterViews: views.every((view) => view.compareDocumentPosition(img) & Node.DOCUMENT_POSITION_FOLLOWING),
-          }));
-        });
+        const lazyViews = await rowDrawings();
         expect(lazyViews, path).toHaveLength(2);
         for (const view of lazyViews) {
           expect(view.loading, view.url).toBe("lazy");
@@ -719,11 +734,20 @@ const FABRIC_NOTES: Readonly<Record<string, string>> = {
   Ultradyne: "/fabrics/uhmwpe#house",
 };
 
+/** Each nylon a maker calls its own, by how its name starts, and the maker's section it links to. */
+const MAKER_NYLONS: readonly (readonly [RegExp, string])[] = [
+  [/^Axoflux/, "/fabrics/nylon-makers#alpaka"],
+  [/^(?:Element Coated|Coated Baida|Dura Lite)/, "/fabrics/nylon-makers#bellroy"],
+  [/^(?:840d ballistic nylon 6|420d High Tenacity Nylon|210d HT nylon 6,6)/, "/fabrics/nylon-makers#evergoods"],
+  [/^(?:Versa|Mono) Shell/, "/fabrics/nylon-makers#peak-design"],
+];
+
 /** The one shell fabric of a version made in one, and the note it links to. */
 function soleFabric({ shellFabrics, secondaryFabrics, baseFabric }: Build) {
   const [fabric, second] = shellFabrics;
   if (!fabric || second || secondaryFabrics || baseFabric) return;
-  return { style: fabric.style, note: FABRIC_NOTES[fabric.family] };
+  const own = fabric.family === "nylon" ? MAKER_NYLONS.find(([name]) => name.test(fabric.style)) : undefined;
+  return { style: fabric.style, note: own?.[1] ?? FABRIC_NOTES[fabric.family] };
 }
 
 for (const javaScriptEnabled of [true, false]) {
@@ -1460,6 +1484,7 @@ test(
     // Launch full headless Chromium without --disable-back-forward-cache; Playwright's default disables bfcache.
     const browser = await playwright.chromium.launch({
       channel: "chromium",
+      args: [KEEP_DRAWING],
       ignoreDefaultArgs: ["--disable-back-forward-cache"],
     });
     try {

@@ -75,13 +75,15 @@
     border: 0;
   }
 }
-@media (width < 600px) and (width < 16em) {
-  .counts.four {
-    grid-template-columns: 1fr;
-  }
-  .counts.four > * {
-    padding-left: 0;
-    border: 0;
+@media (width < 600px) {
+  @container home (width < 13rem) {
+    .counts.four {
+      grid-template-columns: 1fr;
+    }
+    .counts.four > * {
+      padding-left: 0;
+      border: 0;
+    }
   }
 }
 .me a {

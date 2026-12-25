@@ -9,7 +9,15 @@ const FIGURES: Readonly<Record<string, readonly string[]>> = {
   "/fabrics/ultra": ["ultra-1", "ultra-2"],
   "/fabrics/dcf": ["dcf-1", "dcf-2", "dcf-3"],
 };
-const WITHOUT = ["/fabrics", "/fabrics/nylon", "/fabrics/polyester", "/fabrics/graflyte", "/fabrics/compare"];
+const WITHOUT = [
+  "/fabrics",
+  "/fabrics/nylon",
+  "/fabrics/nylon-makers",
+  "/fabrics/polyester",
+  "/fabrics/canvas",
+  "/fabrics/graflyte",
+  "/fabrics/compare",
+];
 
 function watchConsole(page: Page): string[] {
   const problems: string[] = [];

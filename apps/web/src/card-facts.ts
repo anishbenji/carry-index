@@ -1,4 +1,4 @@
-import type { PublicBuild } from "@cj/schema";
+import type { LaptopFigure, PublicBuild } from "@cj/schema";
 import { formatLaptop } from "./listing-view.ts";
 
 export type CardCredit = NonNullable<PublicBuild["weightSource"]>;
@@ -73,8 +73,16 @@ const OPENING_KIND = {
   roll_top: ["Roll top", /roll/i],
 } as const;
 
-/** How the build opens; `ours` when that is our own assessment, which the page then says. */
-export function openingFact(build: PublicBuild): { text: string | null; sources: CardCredit[]; ours?: true } {
+/**
+ * How the build opens; `ours` when that is our own assessment, which the page then says. `apart` holds each source with
+ * its own words when `text` joins the words of two.
+ */
+export function openingFact(build: PublicBuild): {
+  text: string | null;
+  sources: CardCredit[];
+  ours?: true;
+  apart?: CreditedText[];
+} {
   const old = build.opening;
   const incoming = build.card?.opens;
   if (!incoming || (old && !incoming.source)) {
@@ -92,10 +100,15 @@ export function openingFact(build: PublicBuild): { text: string | null; sources:
   if (!before.includes(after)) {
     text = after.includes(before) ? incoming.words : `${old} · ${incoming.words}`;
   }
-  const sources = sameCredit(build.openingSource, incoming.source)
-    ? [build.openingSource]
-    : [build.openingSource, incoming.source];
-  return { text, sources };
+  if (sameCredit(build.openingSource, incoming.source)) return { text, sources: [build.openingSource] };
+  const sources = [build.openingSource, incoming.source];
+  if (text === old || text === incoming.words) return { text, sources };
+  const entry = (words: string, source: CardCredit) => ({ text: words, credits: [{ source, what: "opening" }] });
+  return {
+    text,
+    sources,
+    apart: [entry(old, build.openingSource), entry(incoming.words, incoming.source)],
+  };
 }
 
 const sameCredit = (a: CardCredit, b: CardCredit) => a.url === b.url && a.archived === b.archived;
@@ -105,6 +118,8 @@ export interface CreditedText {
   text: string;
   credits: { source: CardCredit | null; what: string }[];
 }
+
+const fitText = ({ inches, device }: { inches: number; device: string }) => `${formatLaptop(inches)} ${device}`;
 
 /**
  * The laptop size and the laptop the maker says fits, as one fact when they agree. A laptop named by a source of its own
@@ -119,7 +134,7 @@ export function laptopFacts(build: PublicBuild): CreditedText[] {
   if (!fits?.source) return size ? [size] : [];
   const { device } = fits.value;
   const fit = {
-    text: `${formatLaptop(fits.value.inches)} ${device}`,
+    text: fitText(fits.value),
     credits: [{ source: fits.source, what: "laptop fit" }],
   };
   if (!size) return [fit];
@@ -131,6 +146,26 @@ export function laptopFacts(build: PublicBuild): CreditedText[] {
     return [{ text: plain ? size.text : fit.text, credits: [{ source, what: "laptop size" }] }];
   }
   return plain ? [{ ...size, credits: [...size.credits, ...fit.credits] }] : [size, fit];
+}
+
+/**
+ * The same facts cut to one entry for the comparison table: the size, else the laptop named as fitting, else that there
+ * is a pocket. Null means not known, never "no sleeve".
+ */
+export function laptopFigure(build: PublicBuild): LaptopFigure | null {
+  const { laptopInches: inches, brand } = build;
+  if (inches) return { text: formatLaptop(inches), inches };
+  const { laptopFits: fits, laptopAccess } = specFacts(build);
+  if (fits?.source) {
+    const { name } = fits.source;
+    const words = fitText(fits.value);
+    const label =
+      fits.value.device === "and larger laptops"
+        ? { text: `${formatLaptop(fits.value.inches)}+`, words }
+        : { text: words };
+    return { ...label, inches: fits.value.inches, ...(name !== brand && { per: name }) };
+  }
+  return laptopAccess ? { text: "Yes", words: "Has a laptop pocket", inches: null } : null;
 }
 
 export function specFacts(build: PublicBuild) {

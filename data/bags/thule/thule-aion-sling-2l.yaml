@@ -1,0 +1,126 @@
+model:
+  id: thule-aion-sling-2l
+  brand: thule
+  label: Aion Sling Bag 2L
+  family: Aion
+  category: hip-pack
+  category_reason: "Thule names it a sling; its wings run straight off both ends to wrap the waist."
+  sub_styles: [waist-pack]
+  carry_modes: [waist, shoulder]
+  use: [edc, travel]
+  build_class: structured
+  drawings:
+  - file: drawings/thule-aion-sling-2l/sketch/thule-aion-sling-2l-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: thule-aion-sling-2l-waxed-p600-canvas
+    credit: Carry Journal
+    permission: own
+  - file: drawings/thule-aion-sling-2l/sketch/thule-aion-sling-2l-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: thule-aion-sling-2l-waxed-p600-canvas
+    credit: Carry Journal
+    permission: own
+  - file: drawings/thule-aion-sling-2l/sketch/thule-aion-sling-2l-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: thule-aion-sling-2l-waxed-p600-canvas
+    credit: Carry Journal
+    permission: own
+  - file: drawings/thule-aion-sling-2l/sketch/thule-aion-sling-2l-sketch-open.svg
+    kind: drawing
+    view: open
+    label: Main compartment
+    shows_variant: thule-aion-sling-2l-waxed-p600-canvas
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews:
+  - source: pack-hacker-thule-aion-sling
+    covers: "Squashes flat or fills out as needed; the short strap makes it sit high. One padded slip pocket snaps into two."
+    used_for: []
+  pitch:
+    text: "A waist pack you can switch to crossbody carry without taking it off."
+    basis: ours
+    decided: '2026-12-25'
+    source: pack-hacker-thule-aion-sling
+variants:
+- id: thule-aion-sling-2l-waxed-p600-canvas
+  name: Aion Sling Bag 2L
+  page: thule-aion-sling-2l
+  link:
+    url: https://www.thule.com/en-us/backpacks/totes-sling-and-crossbodies/thule-aion-sling-bag-_-3204727
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell:
+    - thule-waxed-p600-canvas
+    shell_as_written: Waxed P600 polyester canvas
+  volume_l: 2
+  weight_g: 200
+  dims_cm:
+    h: 11
+    w: 25
+    d: 8
+  as_written:
+    weight: "0.2 kg; 0.4 lb"
+    volume: "2 L"
+    dims: "Dimensions (LxWxH) 25 x 8 x 11 cm; 9.8 x 3.1 x 4.3 in"
+  units:
+    weight:
+      metric: { g: 200, from: maker }
+      imperial: { lb: 0.44, from: converted }
+    dims:
+      metric: { cm: [11, 25, 8], from: maker }
+      imperial: { in: [4.3, 9.8, 3.1], from: maker }
+  price:
+    amount: 54.95
+    currency: USD
+    seller: thule
+  colourways:
+  - name: Black
+    shell: thule-waxed-p600-canvas
+  - name: Nutria brown
+    shell: thule-waxed-p600-canvas
+  - name: Dark slate
+    shell: thule-waxed-p600-canvas
+  checks:
+  - date: '2026-12-25'
+    source: thule-aion-sling-2l
+    basis: page
+    method: "Maker pages for every colour of this size; US page for lb, inches and USD, UK page for kg and cm. L × W × H reordered to height, width, depth."
+    fields: [name, fabric.shell, volume_l, weight_g, dims_cm, price, colourways]
+    note: "Thule rounds the weight to 0.4 lb, too coarse to match its 0.2 kg, so the pounds here are converted. Pack Hacker lists the same size and weight, and the three colours. The pitch rests on its review: \"It can even transition from one to the other while wearing it.\""
+  card:
+    opens: null
+    laptop_access: null
+    laptop_fits: null
+    zips:
+    - words: "AquaGuard-coated main zips"
+      basis: page
+      source: pack-hacker-thule-aion-sling
+      read: '2026-12-25'
+      quote: "This sling’s main compartment uses dual zippers with a protective AquaGuard® coating for extra resistance to the weather."
+    max_load: null
+    hip_belt: null
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets: null
+    hidden_pocket:
+      value: true
+      basis: page
+      source: pack-hacker-thule-aion-sling
+      read: '2026-12-25'
+      quote: "The Thule Aion Sling Bag features a zippered hidden rear pocket, perfect for securely and discreetly storing essentials like passports, cash, or a wallet."
+    luggage_pass_through: null
+features:
+- id: thule-aion-sling-2l-feature
+  text: "It doubles as a hip belt for Aion backpacks."
+  scope: design
+  status: approved
+  sources:
+  - pack-hacker-thule-aion-sling
+  applies_to:
+  - thule-aion-sling-2l-waxed-p600-canvas
+claims: []

@@ -19,10 +19,13 @@ import { US_TIME_ZONE } from "./prefs.ts";
  * - Both set `:root[data-js]` to "1" and the address's fragment, so "1" on a bare address and "1#about" on a section
  *   link, which `listing.css` lays out in full from the first frame (a section the browser meets only after it has
  *   painted would otherwise move the page).
- * - Outside bag controls, the history state follows the fragment. On return to a listing, "#place;…" keeps
+ * - Outside bag and home controls, the history state follows the fragment. On return to a listing, "#place;…" keeps
  *   the page laid out in full until keepPlace restores the reader's position and removes the marker.
- *   Snippets with a controls path also set :root[data-t] on touch so keepPlace never moves the page under
+ *   Those snippets with a controls path also set :root[data-t] on touch so keepPlace never moves the page under
  *   a finger. The listing sets :root[data-w] on wheel input, which does not count as user activation.
+ * - The home snippet, which `/bags` shares, sets `:root[data-q]` when the address names a filter or a sort.
+ *   `listing.css` then keeps the directory out of sight until `filtered-open.ts` has applied it, so there both scripts
+ *   are requested together, after the first frame painted once the page is parsed, without waiting for the load event.
  * - Both set `:root[data-theme="light"|"dark"]` synchronously if saved; they omit the theme
  *   attribute otherwise so `prefers-color-scheme` wins.
  * - The full snippet also picks the units (docs/units.md, rule 7): the saved choice, or with none, imperial when the
@@ -94,11 +97,15 @@ function unitsPart(hasPath: boolean): string {
 
 const TAIL = "}catch{}}";
 
+/** Marks an address that asks `/bags` for a filter or a sort. A marked address with no valid value only waits. */
+const SHARED = "/[?&](fabric|style|carry|volume|sort)=/.test(D.URL)&&(S.q=1);";
+
 function composeBoot(mode: "measurements" | "footer", controlsPath?: string): string {
   const swapsText = mode === "measurements";
   const hasPath = controlsPath !== undefined;
   const bag = swapsText && controlsPath?.includes("/bag-controls-");
   const listing = controlsPath?.includes("/listing-controls-");
+  const home = controlsPath?.includes("/home-controls-");
   if (hasPath && !SCRIPT_PATH.test(controlsPath)) {
     throw new Error(`the controls path ${JSON.stringify(controlsPath)} must be a hashed /assets/*.js file`);
   }
@@ -113,7 +120,7 @@ function composeBoot(mode: "measurements" | "footer", controlsPath?: string): st
       ? [
           "T=setTimeout",
           "s",
-          `g=()=>s||=${listing ? "(S.drawings=1," : ""}import("${controlsPath}")${listing ? ")" : ""}`,
+          `g=()=>s||=${listing ? "(S.drawings=1," : home ? "(S.q&&(t=D.querySelector('template'))?.after(t.content)," : ""}import("${controlsPath}")${listing || home ? ")" : ""}`,
           "h=onload=()=>D.hidden?g():A(()=>T(g))",
         ]
       : []),
@@ -122,11 +129,12 @@ function composeBoot(mode: "measurements" | "footer", controlsPath?: string): st
     "t",
     ...(bag ? ["b"] : []),
   ];
-  const marks = `${listing ? "onwheel=e=>S.w=1;" : ""}${hasPath && !bag ? "ontouchstart=e=>S.t=1;" : ""}`;
+  const marks = `${listing ? "onwheel=e=>S.w=1;" : ""}${hasPath && !bag && !home ? "ontouchstart=e=>S.t=1;" : ""}`;
   // A block, not a function: `let` keeps the names off `window` in fewer bytes.
-  const head = `{let ${vars.join(",")};S.js=1+location.hash${bag ? "" : "+[history.state]"};${marks}`;
+  const head = `{let ${vars.join(",")};S.js=1+location.hash${bag || home ? "" : "+[history.state]"};${home ? SHARED : ""}${marks}`;
   // With units and a path, the one ready state handler also runs the last units pass (`f`, set only when imperial).
-  const load = hasPath ? `D.onreadystatechange=()=>${swapsText ? `T(h,${LOAD_CAP},f&&f())` : `T(h,${LOAD_CAP})`};` : "";
+  const wait = home ? `S.q?0:${LOAD_CAP}` : LOAD_CAP;
+  const load = hasPath ? `D.onreadystatechange=()=>${swapsText ? `T(h,${wait},f&&f())` : `T(h,${wait})`};` : "";
   const units = swapsText ? unitsPart(hasPath) : 't=l["cj-units"];if(t=="metric"|t=="imperial")S.units=t';
   // Radio ids match the hash; the existing prepaint marker starts with "1" plus that hash.
   // Only version links need a parsing-frame poll, within the unchanged 1KB boot budget.

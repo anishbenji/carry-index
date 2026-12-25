@@ -1,29 +1,4 @@
-/* Card rules shared by bag pages and listings, after the shared site stylesheet. */
-@import "./measured.css";
-/* For and Against, and the comparison table's best and weakest marks. */
-:root {
-  --g: #1f7a4d;
-  --b: #a4243b;
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --g: #5bc48c;
-    --b: #f48ca0;
-  }
-}
-:root[data-theme="dark"] {
-  --g: #5bc48c;
-  --b: #f48ca0;
-}
-/* Titles of the page's sections, in the display face (styles.css sets it for h1). */
-.display {
-  font-stretch: 125%;
-  font-weight: 850;
-  letter-spacing: -0.015em;
-  line-height: 0.96;
-  overflow-wrap: anywhere;
-  text-wrap: balance;
-}
+/* Card rules shared by bag pages and listings, after `titles.css`. */
 @media (prefers-reduced-motion: no-preference) {
   .pill {
     transition:
@@ -358,6 +333,11 @@
   overflow-wrap: anywhere;
   box-shadow: 0 0 0 1px var(--l);
 }
+/* A checklist cell is never narrower than its longest source name, so the cell takes its own row before the name breaks. */
+.card-checklist > div {
+  min-width: auto;
+  max-width: 100%;
+}
 /* A size breaks after a "×", never inside "32 cm". */
 .nb {
   white-space: nowrap;
@@ -368,6 +348,7 @@
 }
 .sub {
   display: block;
+  overflow-wrap: break-word;
   font-size: 0.75rem;
   font-weight: 500;
   color: var(--dim);

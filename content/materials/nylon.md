@@ -25,12 +25,12 @@ An independent fact-check on 23 Oct 2026 compared every number and claim on this
 - Axoflux 600D fibre.
 - Independent like-for-like nylon vs polyester tests.
 
-## Sources (79, numbered as on the page)
+## Sources (54, numbered as on the page)
 
 1. [Britannica — Nylon](https://www.britannica.com/science/nylon)
 2. [Swicofil — Fibre density chart](https://www.swicofil.com/commerce/basic-information/yarn-manual/density-chart)
 3. [Wikipedia — Yarn conditioning (regain table from Kadolph, 1998)](https://en.wikipedia.org/wiki/Yarn_conditioning)
-4. [Rockywoods — mil-spec 500 denier coated nylon](https://rockywoods.com/products/mil-spec-500-denier-coated-nylon-fabric-woodland-camo)
+4. [SylvanSport — When your tent becomes sticky or the coating flakes off](https://support.sylvansport.com/when-your-tent-becomes-sticky-or-the-coating-flakes-off-the-urethane-coating-is-starting-to-break-down)
 5. [Sailrite — CORDURA 500D MultiCam](https://www.sailrite.com/Cordura-500D-MultiCam-Original-60-Fabric)
 6. [DuPont — Zytel 101L nylon 6,6 data sheet (hosted by Protolabs)](https://Protolabs.com/media/tcebrq5j/zytel-101l.pdf) — created 3 May 2018
 7. [BASF — Ultramid B3S HP R01 nylon 6 data sheet](https://download.basf.com/p1/8a80825f8ec1f32b018ee0f5a5bf6e14/en/Ultramid%25C2%25AE_B3S_HP_R01_UNCOLORED)
@@ -72,37 +72,12 @@ An independent fact-check on 23 Oct 2026 compared every number and claim on this
 43. [OutdoorGearLab — Granite Gear Blaze 60 review](https://www.outdoorgearlab.com/reviews/camping-and-hiking/backpacks-backpacking/granite-gear-blaze-60) — 13 May 2026
 44. [Innovation in Textiles — Osprey and Hyosung collaborate](https://www.innovationintextiles.com/osprey-and-hyosung-collaborate-on-high-performance-backpack-collection) — 5 Aug 2020
 45. [Osprey — Talon 26](https://www.osprey.com/eu/osprey-talon-26-s25)
-46. [EVERGOODS — Materials overview](https://evergoods.us/blogs/evergoods-road-to-launch/materials-overview)
-47. [ALPAKA — Materials](https://alpakagear.com/pages/materials)
-48. [ALPAKA — Flight Sling Pro](https://alpakagear.com/en-de/products/flight-sling-pro-2-5l)
-49. [ALPAKA — Elements Tote](https://alpakagear.com/en-de/products/elements-tote)
-50. [ALPAKA — Ark Bifold Cash Wallet](https://alpakagear.com/products/ark-bifold-cash-wallet)
-51. [GORUCK — GR1 USA](https://www.goruck.com/products/gr1-usa)
+46. [Backpacking Light forum — Why do tent makers keep using PU coatings?](https://backpackinglight.com/forums/topic/why-do-tent-manufacturers-continue-to-use-pu-coatings/) — May 2024, owner reports
+47. [Red Oxx — What is Cordura brand nylon](https://www.redoxx.com/blogs/news/what-is-cordura-brand-nylon-how-is-it-different-from-canvas) — 17 Sep 2025
+48. [GEAR AID — Tenacious Tape](https://www.gearaid.com/products/tenacious-tape-repair-tape)
+49. [GEAR AID — FAQs](https://www.gearaid.com/pages/faqs)
+50. [Sailrite — CORDURA 500D Mil-Spec](https://www.sailrite.com/Cordura-500D-Mil-Spec-Ranger-Green-60-Fabric)
+51. [CORDURA — re/cor](https://cordura.com/RECOR)
 52. [SectionHiker — Ultra fabrics for ultralight backpacking gear](https://sectionhiker.com/ultra-fabrics-for-ultralight-backpacking-gear-tents-packs-and-stuff-sacks/) — 2025, updated Jun 2026
 53. [Not Your Average American — GORUCK X-Pac review](https://notyouraverageamerican.com/goruck-x-pac-review-better-for-travel-than-cordura/) — May 2026
 54. [Bushwalk FAQ — Silicone vs PU vs acrylic proofing](https://faq.bushwalk.com/FAQ_SiliconeVsPU.htm)
-55. [SylvanSport — When your tent becomes sticky or the coating flakes off](https://support.sylvansport.com/when-your-tent-becomes-sticky-or-the-coating-flakes-off-the-urethane-coating-is-starting-to-break-down)
-56. [Backpacking Light forum — Why do tent makers keep using PU coatings?](https://backpackinglight.com/forums/topic/why-do-tent-manufacturers-continue-to-use-pu-coatings/) — May 2024, owner reports
-57. [Red Oxx — What is Cordura brand nylon](https://www.redoxx.com/blogs/news/what-is-cordura-brand-nylon-how-is-it-different-from-canvas) — 17 Sep 2025
-58. [GEAR AID — Tenacious Tape](https://www.gearaid.com/products/tenacious-tape-repair-tape)
-59. [GEAR AID — FAQs](https://www.gearaid.com/pages/faqs)
-60. [Sailrite — CORDURA 500D Mil-Spec](https://www.sailrite.com/Cordura-500D-Mil-Spec-Ranger-Green-60-Fabric)
-61. [EVERGOODS — Mountain Panel Loader 22L](https://evergoods.us/products/mountain-panel-loader-22l)
-62. [EVERGOODS — CIVIC Access Pouch 0.5L](https://evergoods.us/products/civic-access-pouch-0-5l)
-63. [EVERGOODS — CIVIC Access Pouch 1L](https://evergoods.us/products/civic-access-pouch-1l)
-64. [EVERGOODS — CIVIC Access Pouch 2L](https://evergoods.us/products/civic-access-pouch-2l)
-65. [ALPAKA — Flight Sling 1L](https://alpakagear.com/products/flight-sling-1l)
-66. [CORDURA — re/cor](https://cordura.com/RECOR)
-67. [Aer — Pro Sling](https://web.archive.org/web/20261127070748/https://aersf.com/products/pro-sling)
-68. [Aer — Go Sling 2](https://aersf.com/products/go-sling-2)
-69. [Aer — Go Pack 2](https://aersf.com/products/go-pack-2)
-70. [Cotopaxi — Allpa 35L Travel Pack](https://eu.cotopaxi.com/en/products/rucksack-allpa-35l-travel-pack-4)
-71. [Cotopaxi — Allpa 35L Travel Pack Del Día](https://uk.cotopaxi.com/products/allpa-35l-travel-pack-del-dia-redesign)
-72. [Peak Design — Travel Backpack](https://support.peakdesign.com/products/travel-backpack) — fabric shown for the chosen size and colour
-73. [Peak Design — Travel Duffel](https://support.peakdesign.com/products/travel-duffel) — fabric shown for the chosen size and colour
-74. [Peak Design — Travel Backpack 2-in-1](https://www.peakdesign.com/global/products/travel-backpack-2-in-1)
-75. [Peak Design — Travel Weekender](https://www.peakdesign.com/global/products/travel-weekender)
-76. [Peak Design — Travel Duffelpack](https://www.peakdesign.com/global/products/travel-duffelpack)
-77. [Peak Design — City Backpack](https://www.peakdesign.com/global/products/city-backpack)
-78. [Bellroy — Our Materials](https://bellroy.com/our-materials)
-79. [Bellroy — Venture Travel Crossbody](https://bellroy.com/products/venture-travel-crossbody)

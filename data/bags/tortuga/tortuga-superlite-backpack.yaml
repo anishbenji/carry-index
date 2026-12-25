@@ -47,6 +47,13 @@ model:
     shows_variant: null
     credit: Carry Journal
     permission: own
+  - file: drawings/slite/sketch/slite-sketch-open.svg
+    kind: drawing
+    view: open
+    label: Main compartment
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
   photos:
   - file: "tortuga/t-sb-1"
     caption: "Black Superlite Backpack at an angle, with the side pocket and top handle visible"

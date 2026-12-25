@@ -1,8 +1,9 @@
 import type { Page, Route } from "@playwright/test";
 import { expect, test } from "@playwright/test";
+import { KEEP_DRAWING } from "./launch.ts";
 
 // Disable font hinting so Linux headless Chromium wraps text at subpixel widths like macOS/phones.
-test.use({ launchOptions: { args: ["--font-render-hinting=none"] } });
+test.use({ launchOptions: { args: ["--font-render-hinting=none", KEEP_DRAWING] } });
 
 const LISTING = "/backpacks/uhmwpe";
 const ABOUT = "/about";
