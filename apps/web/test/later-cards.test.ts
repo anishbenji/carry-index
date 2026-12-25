@@ -92,6 +92,20 @@ describe("cards as data", () => {
       });
   });
 
+  it("builds a later card with the size its bag expands to, and gives the filters the smaller one", () => {
+    const list = page(21);
+    const last = list.models.at(-1);
+    const build = last?.builds[0];
+    if (!last || !build) throw new Error("No later bag");
+    const source = { name: "Example Maker", url: "https://www.example.com/products/light", checked: "2026-12-24" };
+    list.models.splice(-1, 1, { ...last, builds: [{ ...build, expandsTo: { litres: 65, source } }] });
+    const { build: name, files } = laterFiles(render(list));
+    const read = (kind: "index" | "data") => JSON.parse(files.get(laterPath(kind, name)) ?? "");
+    const [card] = buildCards(document, read("data").cards);
+    expect(card?.querySelector(".specs dd")?.textContent?.replace(/\s+/g, " ")).toBe("40 L expands to 65 L");
+    expect(read("index").rows[0][2].map((version: string[]) => version[2])).toEqual(["40"]);
+  });
+
   it("names the files by what they hold, so a changed card has a new name", () => {
     const html = render(page(21));
     expect(laterFiles(html).build).toBe(laterFiles(html).build);

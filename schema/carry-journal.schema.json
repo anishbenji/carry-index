@@ -53,6 +53,7 @@
               "price",
               "release",
               "volume_l",
+              "expands_to_l",
               "weight_g",
               "dims_cm",
               "packed.dims_cm",
@@ -1245,6 +1246,11 @@
         "volume_l": {
           "type": "number",
           "exclusiveMinimum": 0
+        },
+        "expands_to_l": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "The maker's volume for this version when expanded, larger than volume_l. Shown beside volume_l; ranking, weight per litre, filters and the chart use volume_l only."
         },
         "weight_g": {
           "type": "integer",

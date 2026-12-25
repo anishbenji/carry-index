@@ -155,6 +155,11 @@ export interface Drawing {
    * base lands on the side view's (negative: up). Absent for a view left where it stands.
    */
   drop?: number;
+  /**
+   * How far right of the view's middle its width line ends (`lineReach`), as a multiple of the published height. Absent
+   * for a line that ends inside the view.
+   */
+  reach?: number;
   /** A ¾ view's own presence, from `ISO_PRESENCE`, in place of `WIDE_ISO_PRESENCE`. */
   presence?: number;
   /** A listing ¾'s height as a multiple of the views' (`LISTING_FIT`, through `listingSet`), in place of their mean. */
@@ -958,8 +963,8 @@ export const ISO_PRESENCE: Readonly<Record<string, number>> = {};
 
 /**
  * The views drawn taller or shorter by their body factor (`bodyScale`): every boxed view whose body differs from its
- * side view's by 1 % or more, so that the height line beside it covers its body (D325). The others keep the side's,
- * but for the Civic Travel Bag's back, which stays listed at 0.3 %.
+ * reference view's (side, or front when there is no side) by 1 % or more, so that the height line beside it covers its
+ * body (D325). The others keep the reference's, but for the Civic Travel Bag's back, which stays listed at 0.3 %.
  * The City Pack Pro 2's front and back left the list with their redraw of Dec 2026 (0.8 % and 0.4 %).
  * A view listed here must have a box in `BODY_BOXES`, or the build stops.
  */
@@ -1140,11 +1145,9 @@ function boxesFor(
 }
 
 /**
- * The factor a view's drawn height is multiplied by so that its body takes the same share of the drawn height as the
- * side view's body: (side body / side viewBox height) / (view body / view viewBox height). 1 for the side view and for
- * any view without a box. Throws, naming the view, on a box upside down or outside its viewBox, on a box measured on
- * another viewBox (any of its four numbers differs: the drawing has changed), on a box for a ¾ view, or with no side
- * box to compare with.
+ * The factor a view's drawn height is multiplied by so its body takes the same share of drawn height as `reference`'s.
+ * Returns 1 for `reference` or a view without a box; throws on a box upside down or outside its viewBox, measured on
+ * another viewBox, for a ¾ view, or with no `reference` box.
  */
 export function bodyScale(
   boxes: Partial<Record<View, BodyBox>> | undefined,
@@ -1160,11 +1163,9 @@ export function bodyScale(
 }
 
 /**
- * How far a view must move down, as a share of its own drawn height, for its body base to land on the side view's
- * when both stand on one line (their image bottoms): the gap below its base, (viewBox height - bottom) / height, less
- * the side view's gap divided by the view's `scale` (the side view is drawn at the shared height, this view at `scale`
- * times it). Negative when the view's base sits lower than the side view's. 0 for the side view, a view without a
- * box and a tilted bag, which has no level base; throws as `bodyScale` does.
+ * How far a view moves down, as a share of its own drawn height, for its body base to land on `reference`'s when both
+ * stand on one line (negative moves up). Returns 0 for `reference`, a view without a box, or a tilted bag (which has no
+ * level base); throws as `bodyScale` does.
  */
 export function baseDrop(
   boxes: Partial<Record<View, BodyBox>> | undefined,
@@ -1195,6 +1196,25 @@ export function bodyTilt(
     middle: (centre[0] - width / 2) / height,
     span: Math.max(...measured.map((size) => size.width)) / Math.min(...measured.map((size) => size.height)),
   };
+}
+
+/**
+ * A level view's `reach`: a width line is as long as the size it states, so where the body is drawn narrower than that
+ * the line can pass the view, on a bag page by more than its row has room for (`bagLayout`). The longest published width
+ * counts, as for `bodyTilt`.
+ */
+export function lineReach(
+  drawing: Drawing,
+  centre: BodyCentre | null | undefined,
+  sizes: readonly ({ height: number; width: number } | null)[],
+): number | undefined {
+  const measured = sizes.filter((size) => size !== null);
+  if (!centre || !measured.length) return undefined;
+  const width = ((drawing.scale ?? 1) * drawing.width) / drawing.height;
+  // At least as long as any build's line, which the page draws at the first build's height.
+  const line = Math.max(...measured.map((size) => size.width)) / Math.min(...measured.map((size) => size.height));
+  const reach = width * (centre[0] / centre[1] - 0.5) + line / 2;
+  return reach > width / 2 ? reach : undefined;
 }
 
 export type DrawingSet = { front: Drawing; packed?: Drawing; open?: (Drawing & { label: string })[] } & (
