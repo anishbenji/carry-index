@@ -19,6 +19,7 @@ export const DRAWING_MIN_HEIGHT = 122;
  *  19, 21 and 22 Dec 2026; wash bags take the pouches'). */
 const CATEGORY_MIN_HEIGHT: Readonly<Partial<Record<PublicModel["category"], number>>> = {
   sling: 90,
+  duffel: 75,
   pouch: 60,
   "dopp-kit": 60,
 };
