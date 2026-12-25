@@ -2,10 +2,11 @@ import { createHash } from "node:crypto";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { fitAssets, pack } from "../build/fit.ts";
+import type { Piece, Row } from "../src/scripts/airlines.ts";
 import airlines, { compare } from "../src/scripts/airlines.ts";
-import { add, checkedDate, unpack } from "../src/scripts/fit.ts";
+import { add, checkedDate, matching, speaker, unpack } from "../src/scripts/fit.ts";
 
 it("builds pinned summary and rules descriptors whose hex paths and SRI digests match emitted bytes", () => {
   const base = mkdtempSync(join(tmpdir(), "cj-fit-assets-"));
@@ -114,6 +115,8 @@ it("keeps a strict total at equality Close and counts undated airlines like date
       bars = counts;
     },
     checkedDate,
+    speaker,
+    matching,
   );
   expect(panel.textContent).toContain("Checked 19 Dec 2026");
   expect(bars).toEqual([
@@ -130,6 +133,172 @@ it("keeps a strict total at equality Close and counts undated airlines like date
   expect(text("tbody tr:nth-child(3) td b")).toEqual(["No", "Medium 15%", "No personal item"]);
   [...panel.querySelectorAll("button")].find((b) => b.textContent === "Checked only")?.click();
   expect(text("tbody th a")).toEqual(["A"]);
+});
+
+it("shows the count at every key but has a screen reader hear it once, after a pause", () => {
+  vi.useFakeTimers();
+  try {
+    const panel = document.createElement("div");
+    const date = "2026-12-19";
+    const none: Piece = [5, "", 0, 0, 0, 0];
+    const row = (name: string): Row => [name, "https://example.org", date, ["Europe"], none, none];
+    const drawn = vi.fn();
+    airlines(
+      panel,
+      {
+        help: "",
+        bags: { sample: [[[5000, 4000, 2500], 1500, date, date]] },
+        rows: ["Bird Air", "Birdsong", "Finch"].map(row),
+      },
+      "sample",
+      () => 0,
+      add,
+      drawn,
+      checkedDate,
+      speaker,
+      matching,
+    );
+    vi.runAllTimers();
+    const live = () => [...panel.querySelectorAll("*")].filter((e) => e.ariaLive === "polite");
+    const heard = () => live().map((e) => e.textContent);
+    const status = panel.querySelector("output") as HTMLOutputElement;
+    const search = panel.querySelector("input") as HTMLInputElement;
+    expect(live()).not.toContain(status);
+    const before = heard();
+    expect(before.join()).toContain("3 of 3 airlines");
+    for (const [text, matches] of [
+      ["b", 2],
+      ["bi", 2],
+      ["bird", 2],
+      ["bird a", 1],
+    ] as const) {
+      search.value = text;
+      search.oninput?.(new InputEvent("input"));
+      vi.advanceTimersByTime(0);
+      expect(status.textContent).toBe(`${matches} of ${matches} airlines`);
+      vi.advanceTimersByTime(300);
+      expect(heard()).toEqual(before);
+    }
+    vi.advanceTimersByTime(1000);
+    expect(heard()).toEqual(["1 of 1 airlines, Bird Air"]);
+    // The bars keep to the airlines chosen, so nothing above the box changes at a key.
+    expect(drawn).toHaveBeenCalledTimes(1);
+  } finally {
+    vi.useRealTimers();
+  }
+});
+
+/** The airline list for these names, dated or not, as a reader and a screen reader meet it. Needs fake timers. */
+function openAirlines(names: Record<string, string | null>) {
+  const panel = document.createElement("div");
+  const none: Piece = [5, "", 0, 0, 0, 0];
+  airlines(
+    panel,
+    {
+      help: "",
+      bags: { sample: [[[5000, 4000, 2500], 1500, "2026-12-19", "2026-12-19"]] },
+      rows: Object.entries(names).map(([name, date]) => [name, "https://example.org", date, ["Europe"], none, none]),
+    },
+    "sample",
+    () => 0,
+    add,
+    () => {},
+    checkedDate,
+    speaker,
+    matching,
+  );
+  const search = panel.querySelector("input") as HTMLInputElement;
+  const offers = search.nextElementSibling as HTMLElement;
+  const texts = (from: ParentNode, selector: string) => [...from.querySelectorAll(selector)].map((e) => e.textContent);
+  return {
+    type(text: string) {
+      search.value = text;
+      search.oninput?.(new InputEvent("input"));
+      vi.advanceTimersByTime(0);
+    },
+    typed: () => search.value,
+    press: (key: string) => search.onkeydown?.(new KeyboardEvent("keydown", { key })),
+    click: (label: string) =>
+      [...panel.querySelectorAll("button")].find((b) => label === (b.ariaLabel || b.textContent))?.click(),
+    offered: () => texts(offers, "button"),
+    shown: () => texts(panel, "tbody th a"),
+    count: () => panel.querySelector("output")?.textContent,
+    heard() {
+      vi.advanceTimersByTime(1000);
+      return [...panel.querySelectorAll("*")].find((e) => e.ariaLive === "polite")?.textContent;
+    },
+  };
+}
+
+describe("finding an airline by name", () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it("offers only airlines the rows can show while Checked only is on", () => {
+    const { type, press, click, offered, shown, count } = openAirlines({ "Bird Air": null, Birdsong: "2026-12-19" });
+    type("bird");
+    expect(offered()).toEqual(["Bird Air", "Birdsong"]);
+    click("Checked only");
+    expect(offered()).toEqual(["Birdsong"]);
+    type("bird air");
+    expect(count()).toBe("No airlines match.");
+    expect(offered()).toEqual([]);
+    press("Enter");
+    expect(count()).toBe("No airlines match.");
+    click("Checked only");
+    expect(offered()).toEqual(["Bird Air"]);
+    expect(shown()).toEqual(["Bird Air"]);
+  });
+
+  it("empties the text with Clear, so every airline shows again", () => {
+    const { type, typed, press, click, offered, shown } = openAirlines({ "Bird Air": null, Finch: null });
+    type("finch");
+    press("Enter");
+    type("bird");
+    click("Clear");
+    expect(typed()).toBe("");
+    expect(offered()).toEqual([]);
+    expect(shown()).toEqual(["Bird Air", "Finch"]);
+  });
+
+  it("puts the name typed first, then names and words that start with the text, then the rest", () => {
+    const { type, press, offered, shown } = openAirlines({
+      "Air Anadolu": null,
+      "Air Astana": null,
+      "Ana Wings": null,
+      ANA: null,
+      Ánatolia: null,
+      Loganair: null,
+    });
+    const order = ["ANA", "Ana Wings", "Ánatolia", "Air Anadolu", "Air Astana", "Loganair"];
+    type("ana ");
+    expect(offered()).toEqual(order);
+    expect(shown()).toEqual(order);
+    press("Enter");
+    expect(shown()).toEqual(["ANA"]);
+  });
+
+  it("has a screen reader hear the airline chosen, and no suggestion that Escape took away", () => {
+    const { type, press, click, offered, heard } = openAirlines({ "Bird Air": null, Birdsong: null, Finch: null });
+    type("bird");
+    expect(heard()).toBe("2 of 2 airlines, Bird Air, Birdsong");
+    press("Escape");
+    expect(offered()).toEqual([]);
+    expect(heard()).toBe("2 of 2 airlines");
+    type("birds");
+    press("Enter");
+    expect(heard()).toBe("Birdsong, 1 of 1 airlines");
+    type("fin");
+    expect(heard()).toBe("1 of 1 airlines, Finch");
+    click("Finch");
+    expect(heard()).toBe("Finch, 2 of 2 airlines");
+    click("Remove Finch");
+    expect(heard()).toBe("1 of 1 airlines");
+  });
 });
 
 it("packs the rules download smaller and unpacks it to exactly what the pipeline wrote", () => {

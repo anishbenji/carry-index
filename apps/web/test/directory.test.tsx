@@ -352,6 +352,20 @@ describe("the slings links", () => {
       ["Slings", null],
     ]);
   });
+
+  it("link Crossbodies to the Slings page with its filter on, only while that page is built", () => {
+    const cross = bag("cross", 4, { category: "crossbody" });
+    const link = (typePages?: readonly string[]) =>
+      new DOMParser()
+        .parseFromString(markup([PACK, ARC, cross], typePages), "text/html")
+        .querySelector("#crossbodies-h a");
+    expect(link(["backpacks", "slings"])?.getAttribute("href")).toBe("/slings#type=crossbody");
+    expect(link(["backpacks", "slings"])?.getAttribute("aria-label")).toBe(
+      "Crossbodies, on the Slings and crossbodies page",
+    );
+    expect(link(["backpacks"])).toBeNull();
+    expect(link()).toBeNull();
+  });
 });
 
 describe("the short addresses", () => {
