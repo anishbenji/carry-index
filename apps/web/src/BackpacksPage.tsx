@@ -6,6 +6,7 @@ import { COMPARE_FABRICS_PATH, FABRICS_PATH } from "./content-routes.ts";
 import { filterModels, makerLabels, TYPE_SECTIONS, volumePills } from "./directory.ts";
 import type { DrawingScales } from "./drawing-scale.ts";
 import { bagPxPerMm, drawingScales, listingSet } from "./drawing-scale.ts";
+import { openingKey } from "./drawing-sets.ts";
 import type { DrawingSet } from "./drawings.ts";
 import { fabricGrid } from "./fabric-grid.ts";
 import {
@@ -95,14 +96,19 @@ export function BackpacksPage(props: {
 
   // Use the actual card factor, including individual fit adjustments. Zero means no measured drawing.
   const factors = models.map((model) =>
-    props.drawings[model.slug] && modelSummary(model).versions[0]?.dimensionsMm?.height ? bagPxPerMm(scales, model) : 0,
+    props.drawings[openingKey(model)] && modelSummary(model).versions[0]?.dimensionsMm?.height
+      ? bagPxPerMm(scales, model)
+      : 0,
   );
   const distinct = [...new Set([0, ...factors])];
   const groups = factors.map((factor) => distinct.indexOf(factor));
   const scaleNote = (page: number[], interactive = false) => {
     const shared = sharedScale(page);
     if (!shared && !interactive) return null;
-    const text = models.some(({ slug }) => props.drawings[slug] && !props.drawings[slug]?.side)
+    const text = models.some((model) => {
+      const set = props.drawings[openingKey(model)];
+      return set && !set.side;
+    })
       ? "The front drawings share one height scale across all cards. Each card lists height, width and depth."
       : "The front and side drawings share one height scale across all cards; read the dimension labels for width and depth.";
     return (
@@ -128,7 +134,7 @@ export function BackpacksPage(props: {
     <Card
       mixed={mixed}
       model={model}
-      drawing={listingSet(model, props.drawings[model.slug])}
+      drawing={listingSet(model, props.drawings[openingKey(model)])}
       pxPerMm={bagPxPerMm(scales, model)}
       rank={ranks?.get(model.slug)}
       combined={!!props.group}

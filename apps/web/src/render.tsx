@@ -6,6 +6,7 @@ import { BagsPage } from "./BagsPage.tsx";
 import { showsFit } from "./Card.tsx";
 import { ABOUT_PATH, JOURNAL_PATH, LEARN_PATH, SOURCES_PATH } from "./content-routes.ts";
 import type { DrawingScales } from "./drawing-scale.ts";
+import type { DrawingPanelSet } from "./drawing-sets.ts";
 import type { DrawingSet } from "./drawings.ts";
 import type { FabricNoteLink, HomeCount } from "./HomePage.tsx";
 import { HomePage, LearnPage } from "./HomePage.tsx";
@@ -39,6 +40,7 @@ export type StaticPage =
       kind: "bag";
       model: PublicModel;
       drawing: DrawingSet | undefined;
+      panels?: readonly DrawingPanelSet[];
       references: PublicCatalogue["references"];
       rank?: BagRank | undefined;
     }
@@ -104,7 +106,13 @@ export function renderBody(
         ) : page.kind === "bags" ? (
           <BagsPage models={page.models} brief={page.brief} typePages={page.typePages} />
         ) : page.kind === "bag" ? (
-          <BagPage model={page.model} drawing={page.drawing} references={page.references} rank={page.rank} />
+          <BagPage
+            model={page.model}
+            drawing={page.drawing}
+            panels={page.panels}
+            references={page.references}
+            rank={page.rank}
+          />
         ) : page.kind === "home" ? (
           <HomePage models={page.models} backpacks={page.backpacks} counts={page.counts} latest={latest} />
         ) : page.kind === "learn" ? (

@@ -2,8 +2,9 @@ import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import { isBackpack } from "../apps/web/build/later-cards.ts";
 import { DRAWING_PAIR_WIDTH, drawingScales } from "../apps/web/src/drawing-scale.ts";
+import { openingKey } from "../apps/web/src/drawing-sets.ts";
 import type { View } from "../apps/web/src/drawings.ts";
-import { BODY_BOXES, BODY_CENTRES, DRAWINGS, SCALED_VIEWS } from "../apps/web/src/drawings.ts";
+import { BACK_INK, BODY_BOXES, BODY_CENTRES, DRAWINGS, SCALED_VIEWS } from "../apps/web/src/drawings.ts";
 import { formatCm } from "../apps/web/src/listing-view.ts";
 import { modelSummary } from "../apps/web/src/view.ts";
 import type { PublicModel } from "../packages/schema/src/public.ts";
@@ -24,6 +25,11 @@ const scaledCount = (slug: string) =>
   Object.keys(SETS[slug] ?? {}).filter((view) => view !== "packed" && view !== "open").length;
 const LISTED_MODELS = exportedListing();
 const LISTED = LISTED_MODELS.map((model) => model.slug);
+const listedModel = (slug: string): PublicModel => {
+  const model = LISTED_MODELS.find((m) => m.slug === slug);
+  if (!model) throw new Error(`Missing model ${slug}`);
+  return model;
+};
 // The listings show backpacks only, and the build works their scale out over them alone (site.ts, static-site.ts).
 const BACKPACKS = MODELS.filter(isBackpack);
 let BAND_SCALE: ReturnType<typeof drawingScales>[string] | undefined;
@@ -178,32 +184,40 @@ async function measure(scope: Locator, code: string): Promise<Measured[]> {
     await Promise.all(imgs.map((img) => img.decode().catch(() => undefined)));
     await document.fonts.ready;
   });
-  const read = await scope.locator("img").evaluateAll((els, boxes) => {
-    const out = [];
-    for (const el of els as HTMLImageElement[]) {
-      if (!el.checkVisibility()) continue;
-      const view = /-sketch-(front|side|back|iso)\.svg\?v=[0-9a-f]{6}$/.exec(el.getAttribute("src") ?? "")?.[1];
-      if (view !== "front" && view !== "side" && view !== "back" && view !== "iso") continue;
-      const box = boxes[view];
-      if (!box) continue;
-      const [top, bottom, [, , , height]] = box;
-      const drawn = el.getBoundingClientRect();
-      const shift = el.style.translate;
-      el.style.translate = "none";
-      const layout = el.getBoundingClientRect();
-      el.style.translate = shift;
-      const base = drawn.top + (bottom / height) * drawn.height;
-      out.push({
-        view,
-        body: ((bottom - top) / height) * drawn.height,
-        lift: layout.bottom - base,
-        base: base + scrollY,
-        top: layout.top + scrollY,
-        bottom: layout.bottom + scrollY,
-      });
-    }
-    return out;
-  }, BODY_BOXES[code] ?? {});
+  const read = await scope.locator("img").evaluateAll(
+    (els, { boxes, cut }) => {
+      const out = [];
+      for (const el of els as HTMLImageElement[]) {
+        if (!el.checkVisibility()) continue;
+        const view = /-sketch-(front|side|back|iso)\.svg\?v=[0-9a-f]{6}$/.exec(el.getAttribute("src") ?? "")?.[1];
+        if (view !== "front" && view !== "side" && view !== "back" && view !== "iso") continue;
+        const box = boxes[view];
+        if (!box) continue;
+        const [top, bottom, [, , units, height]] = box;
+        const drawn = el.getBoundingClientRect();
+        // A cut back's box holds only its drawing's top part, at the scale of its width.
+        const full =
+          cut && view === "back" && getComputedStyle(el).objectFit === "cover"
+            ? (drawn.width * height) / units
+            : drawn.height;
+        const shift = el.style.translate;
+        el.style.translate = "none";
+        const layout = el.getBoundingClientRect();
+        el.style.translate = shift;
+        const base = drawn.top + (bottom / height) * full;
+        out.push({
+          view,
+          body: ((bottom - top) / height) * full,
+          lift: layout.bottom - base,
+          base: base + scrollY,
+          top: layout.top + scrollY,
+          bottom: layout.bottom + scrollY,
+        });
+      }
+      return out;
+    },
+    { boxes: BODY_BOXES[code] ?? {}, cut: code in BACK_INK },
+  );
   return read as Measured[];
 }
 
@@ -212,7 +226,8 @@ const reference = (code: string) => (BODY_CENTRES[code]?.side === null ? "front"
 const tilted = (code: string, view: View) => BODY_BOXES[code]?.[view]?.[3] !== undefined;
 const sameRow = (a: Measured, b: Measured) => a.top < b.bottom && b.top < a.bottom;
 
-function check(pair: Measured[], other: Measured[], code: string, where: string): number {
+/** `cut`: the back has its row to itself and is cut (`BACK_INK`), so `checkLoneBack` checks its base, not the front's. */
+function check(pair: Measured[], other: Measured[], code: string, where: string, cut = false): number {
   const side = pair.find((m) => m.view === reference(code));
   if (!side) return 0;
   let placed = 0;
@@ -223,7 +238,7 @@ function check(pair: Measured[], other: Measured[], code: string, where: string)
       if (pair.includes(m) && sameRow(m, side)) {
         expect(m.base, `${label}, on the page`).toBeCloseTo(side.base, 0);
         placed++;
-      } else {
+      } else if (!cut || m.view !== "back") {
         expect(m.lift, label).toBeCloseTo(side.lift, 0);
       }
     }
@@ -232,6 +247,55 @@ function check(pair: Measured[], other: Measured[], code: string, where: string)
     }
   }
   return placed;
+}
+
+/**
+ * The lines of a back alone in its row, against its own bag: the height line stands on its body, and the width line sits
+ * under its ink, all of which shows, with room beside both ends. Where the back is cut (`BACK_INK`), the line sits close
+ * under it. The px are the panel's own, before its zoom, but for the 3 px beside the ends, which are the screen's.
+ */
+async function checkLoneBack(draw: Locator, frontSide: Measured[], code: string, where: string): Promise<void> {
+  const body = frontSide.find((m) => m.view === "back");
+  if (!body) throw Error(`${where}: no back body box`);
+  const view = draw.locator(".v-fs > .vw ~ .vw");
+  const src = await view.locator("img").getAttribute("src");
+  if (!src) throw Error(`${where}: no back drawing`);
+  // Measured on a blank page: the site's own policy blocks parsing a file into its page.
+  const sheet = await draw.page().context().newPage();
+  await sheet.setContent(await (await draw.page().request.get(src)).text());
+  const ink = await sheet.locator("svg").evaluate((el) => {
+    const frame = el.getBoundingClientRect();
+    const px = frame.width / (el as unknown as SVGSVGElement).viewBox.baseVal.width;
+    // A shape's box leaves its stroke out, half of which is outside it.
+    const feet = [...el.querySelectorAll("path, line, rect, circle, ellipse, polyline, polygon")].map((shape) => {
+      const { stroke, strokeWidth } = getComputedStyle(shape);
+      return shape.getBoundingClientRect().bottom + (stroke === "none" ? 0 : (Number.parseFloat(strokeWidth) / 2) * px);
+    });
+    return (Math.max(...feet) - frame.top) / frame.width;
+  });
+  await sheet.close();
+  const back = await view.evaluate((vw, ink) => {
+    const [img, height, width] = ["img", ".dh", ".dw span svg"].map((selector) => vw.querySelector(selector));
+    const panel = vw.closest(".draw")?.getBoundingClientRect();
+    if (!img || !height || !width || !panel) throw Error("Missing the back or its lines");
+    const box = img.getBoundingClientRect();
+    const line = width.getBoundingClientRect();
+    return {
+      base: height.getBoundingClientRect().bottom + scrollY,
+      gap: (line.top - box.top - ink * box.width) / img.currentCSSZoom,
+      shown: (box.height - ink * box.width) / img.currentCSSZoom,
+      beside: Math.min(line.left - panel.left, panel.right - line.right),
+    };
+  }, ink);
+  expect(back.shown, `${where}: the back's box holds the whole bag`).toBeGreaterThanOrEqual(0);
+  expect(Math.abs(back.base - body.base), `${where}: the back's height line on its body's base`).toBeLessThanOrEqual(1);
+  expect(back.gap, `${where}: the width line clears the bag`).toBeGreaterThanOrEqual(0);
+  expect(back.beside, `${where}: room beside the width line's ends`).toBeGreaterThanOrEqual(3);
+  const [foot, units] = [BACK_INK[code]?.[0], BODY_BOXES[code]?.back?.[2][2]];
+  if (!foot || !units) return;
+  expect(back.gap, `${where}: a cut back's width line 10 px under the bag`).toBeGreaterThanOrEqual(8);
+  expect(back.gap, `${where}: a cut back's width line 10 px under the bag`).toBeLessThanOrEqual(12);
+  expect(Math.abs(ink * units - foot), `${where}: BACK_INK's foot is the ink's`).toBeLessThanOrEqual(2);
 }
 
 async function checkDrawing(draw: Locator, slug: string, code: string, where: string): Promise<number> {
@@ -245,7 +309,9 @@ async function checkDrawing(draw: Locator, slug: string, code: string, where: st
   if (!wide && (await toggle.isVisible())) await toggle.check();
   const back = wide ? [] : (await measure(draw.locator(".v-bi"), code)).filter((m) => m.view === "back");
   if (!wide) expect(drawn(back), `${where} ${code}: the boxed back view drawn`).toEqual(boxedViews(slug, ["back"]));
-  const placed = check(frontSide, back, code, where);
+  const lone = wide && !SETS[slug]?.side;
+  const cut = lone && code in BACK_INK;
+  const placed = check(frontSide, back, code, where, cut);
   const gaps = await draw.locator(".v-bi .vw").evaluateAll((views) =>
     views.map((view) => {
       const img = view.querySelector("img");
@@ -255,6 +321,8 @@ async function checkDrawing(draw: Locator, slug: string, code: string, where: st
   );
   for (const gap of gaps) expect(gap, `${where} ${code} back/3-4 image clears its label`).toBeGreaterThanOrEqual(-0.5);
   if (tilted(code, "back") || !recordedViews(slug).includes("back")) return placed;
+  if (lone) await checkLoneBack(draw, frontSide, code, `${where} ${code}`);
+  if (cut) return placed;
   const lift = await draw.locator(wide ? ".v-fs > .vw ~ .vw .im" : ".v-bi .im").evaluate((im) => {
     const line = im.querySelector(".dh");
     if (!line) throw Error("Missing the back's height line");
@@ -297,15 +365,19 @@ test("each illustrated listing card draws its side view beside the front, to the
   let placed = 0;
   const scaled: [px: number, mm: number, slug: string][] = [];
   for (const slug of await cards(page)) {
-    const code = DRAWINGS[slug];
+    // This listing holds only a bag's UHMWPE versions, so the card opens on the first of those, and draws its set.
+    const model = listedModel(slug);
+    const key = openingKey(model);
+    const code = DRAWINGS[key];
     if (!code) continue;
-    expect(SETS[slug], `${slug}: a drawing code with no drawing set`).toBeTruthy();
+    const set = SETS[key];
+    expect(set, `${key}: a drawing code with no drawing set`).toBeTruthy();
     const draw = page.locator(`#bag-${slug} .draw`);
     const images = draw.locator("img");
-    await expect(images).toHaveCount(scaledCount(slug));
+    await expect(images).toHaveCount(scaledCount(key));
     const pair = draw.locator(".v-fs img");
-    await expect(pair.first()).toHaveAttribute("src", SETS[slug]?.front.src ?? "");
-    await expect(pair.nth(1)).toHaveAttribute("src", (SETS[slug]?.side ?? SETS[slug]?.back)?.src ?? "");
+    await expect(pair.first()).toHaveAttribute("src", set?.front.src ?? "");
+    await expect(pair.nth(1)).toHaveAttribute("src", (set?.side ?? set?.back)?.src ?? "");
     for (const image of await images.all()) {
       await expect(image).toHaveAttribute("alt", "");
       await expect(image).toHaveAttribute("width", /^[1-9]\d*$/);
@@ -313,11 +385,11 @@ test("each illustrated listing card draws its side view beside the front, to the
     }
     const frontSide = await measure(draw.locator(".v-fs"), code);
     expect(drawn(frontSide), `card ${code}: the boxed front and side views drawn`).toEqual(
-      boxedViews(slug, reference(code) === "side" ? ["front", "side"] : ["front", "back"]),
+      boxedViews(key, reference(code) === "side" ? ["front", "side"] : ["front", "back"]),
     );
     const back = (await measure(draw.locator(".v-bi"), code)).filter((view) => view.view === "back");
     expect(drawn(back), `card ${code}: the boxed back view drawn`).toEqual(
-      boxedViews(slug, reference(code) === "side" ? ["back"] : []),
+      boxedViews(key, reference(code) === "side" ? ["back"] : []),
     );
     placed += check(frontSide, back, code, "card");
     const sideBody = frontSide.find((view) => view.view === reference(code))?.body ?? 0;
@@ -327,13 +399,14 @@ test("each illustrated listing card draws its side view beside the front, to the
       expect(Math.abs(rulerHeight - sideBody), `${slug}: height ruler is the side's body`).toBeLessThanOrEqual(1);
     }
     expect(await beside(draw, `card ${code}`)).toBe(1);
-    if ((await draw.locator(".fig-cap > span").first().textContent()) === "Sketch · to scale") {
-      // This listing holds only a bag's UHMWPE versions, so the card opens on the first of those.
-      const model = LISTED_MODELS.find((m) => m.slug === slug);
-      if (!model) throw new Error(`Missing model ${slug}`);
-      const build = modelSummary(model).versions[0];
-      const mm = build.dimensionsMm?.height;
-      if (!mm) throw new Error(`Missing height for ${slug}`);
+    const build = modelSummary(model).versions[0];
+    const mm = build.dimensionsMm?.height;
+    // A bag with several sets names the one drawn in place of "Sketch".
+    const several = model.drawings.some(({ version, expanded }) => version || expanded);
+    await expect(draw.locator(".fig-cap > span").first(), slug).toHaveText(
+      new RegExp(`^${several ? "(?!Sketch\\b).+" : "Sketch"}${mm ? " · to scale" : ""}$`),
+    );
+    if (mm) {
       await expect(draw.locator('.dh [data-i$="in"]').first()).toHaveText(formatCm(mm, build.converted.dimensions));
       const drawn = await pair
         .nth(1)
@@ -355,9 +428,10 @@ for (const width of [320, 359, 375, 390, 393, 430]) {
     await page.setViewportSize({ width, height: 800 });
     const factors = new Map<string, number>();
     for (const slug of await cards(page)) {
-      const code = DRAWINGS[slug];
+      const key = openingKey(listedModel(slug));
+      const code = DRAWINGS[key];
       if (!code) continue;
-      expect(SETS[slug], `${slug}: a drawing code with no drawing set`).toBeTruthy();
+      expect(SETS[key], `${key}: a drawing code with no drawing set`).toBeTruthy();
       const draw = page.locator(`#bag-${slug} .draw`);
       check(await measure(draw.locator(".v-fs"), code), [], code, `${width} px card`);
       const clearance = await draw.locator(".drawing-strip").evaluate((strip) => {

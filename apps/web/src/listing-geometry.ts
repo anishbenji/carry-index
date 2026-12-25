@@ -1,5 +1,6 @@
 import type { PublicModel } from "@cj/schema";
 import { hangRoom, listingViewBox, pairLead, stackedViews, viewSize } from "./drawing-scale.ts";
+import { openingKey } from "./drawing-sets.ts";
 import type { DrawingSet, View } from "./drawings.ts";
 import { BODY_BOXES, baseDrop, bodyFoot, DRAWINGS } from "./drawings.ts";
 
@@ -27,7 +28,8 @@ export interface ListingGeometry {
 
 /** `set` is the card's own (`listingSet`), drawn at `height` (`listingDrawHeight`). */
 export function listingGeometry(model: PublicModel, set: DrawingSet, height: number): ListingGeometry {
-  const boxes = BODY_BOXES[DRAWINGS[model.slug] ?? ""];
+  const key = openingKey(model);
+  const boxes = BODY_BOXES[DRAWINGS[key] ?? ""];
   const paintedHeight = (view: DrawingSet["front"]) => viewSize(view, height).height;
   const reference = set.side ? "side" : "front";
   const referenceBox = boxes?.[reference];
@@ -44,8 +46,8 @@ export function listingGeometry(model: PublicModel, set: DrawingSet, height: num
   const back = dropOf("back");
   // A back view lowered onto the side's base line hangs below its box; its width line clears the overhang.
   const hang = set.back ? Math.max(0, Math.round(back * paintedHeight(set.back))) : 0;
-  const foot = bodyFoot(model.slug, set);
-  const backFoot = set.back ? bodyFoot(model.slug, set, "back") : foot;
+  const foot = bodyFoot(key, set);
+  const backFoot = set.back ? bodyFoot(key, set, "back") : foot;
   return {
     ht,
     foot,

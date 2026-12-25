@@ -1799,6 +1799,20 @@
     "proof": "Expected: lay out or restore cards below the fold when returning to the top of the listing -> fails phone-light."
   },
   {
+    "file": "listing-return.spec.ts",
+    "title": "Back from page 2 of /backpacks returns to the page link used, with the focus and on screen",
+    "tag": "once",
+    "reason": "Focus and scroll position; colour changes neither.",
+    "proof": "Seen: without the link's focus on popstate -> fails desktop-light."
+  },
+  {
+    "file": "listing-return.spec.ts",
+    "title": "Back from page 2 of /slings returns to the page link used, with the focus and on screen",
+    "tag": "once",
+    "reason": "Focus and scroll position; colour changes neither.",
+    "proof": "Seen: without the link's focus on popstate -> fails desktop-light."
+  },
+  {
     "file": "page-in-pieces.spec.ts",
     "title": "at 412 px nothing on a bag page moves when its HTML arrives in two pieces",
     "tag": "phone-light",

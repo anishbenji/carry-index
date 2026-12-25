@@ -209,7 +209,20 @@ const publicBuild = bagSchema.extend({
     .nullable(),
   dimensionsMm: z.strictObject({ height: wholeMm, width: wholeMm, depth: wholeMm }).nullable(),
   /** The volume the version expands to, larger than `capacityLitres`. Shown only: nothing ranks, filters or plots it. */
-  expandsTo: z.strictObject({ litres: bagSchema.shape.capacityLitres, source: checkedSource }).optional(),
+  expandsTo: z
+    .strictObject({
+      litres: bagSchema.shape.capacityLitres,
+      source: checkedSource,
+      /** The bag's outside at that volume, where the maker gives it: its page then draws the bag at both sizes. */
+      size: z
+        .strictObject({
+          mm: z.strictObject({ height: wholeMm, width: wholeMm, depth: wholeMm }),
+          inches: z.strictObject({ height: inches, width: inches, depth: inches, converted: z.boolean() }),
+          source: checkedSource,
+        })
+        .optional(),
+    })
+    .optional(),
   /** Bag-page figures have independent checks and never enter comparisons. */
   packedSize: z
     .strictObject({
@@ -397,7 +410,11 @@ const publicModel = z.strictObject({
   /** Each way of carrying it the maker documents, needing nothing beyond what comes with the bag. */
   carryModes: z.array(z.enum(CARRY_MODES)).max(CARRY_MODES.length),
   buildClass: z.enum(["structured", "ultralight", "packable"]),
-  /** The site's own line drawings (`permission: own`) that exist, including up to three labelled interiors. */
+  /**
+   * The site's own line drawings (`permission: own`) that exist, including up to three labelled interiors a set. A bag
+   * has one set, true of every version. `version` marks the rows of a second set, true of that version only, and
+   * `expanded` the rows of the bag at the size it expands to.
+   */
   drawings: z
     .array(
       z.strictObject({
@@ -408,9 +425,12 @@ const publicModel = z.strictObject({
           .string()
           .max(200)
           .regex(/^drawings\/[a-z0-9]+(?:-[a-z0-9]+)*\/sketch\/[a-z0-9]+(?:-[a-z0-9]+)*\.svg$/),
+        version: slug.optional(),
+        expanded: z.literal(true).optional(),
       }),
     )
-    .max(7),
+    // Two sets of seven.
+    .max(14),
   claims: z.strictObject({
     for: z.array(claim).max(30),
     against: z.array(claim).max(30),

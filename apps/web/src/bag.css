@@ -175,6 +175,14 @@ h2.display {
     padding-left: 0.0625rem;
     margin-right: 0.125rem;
   }
+  /* A lone back whose drawing is blank below the bag (`loneBackCut`): its box shows the drawing's top part. */
+  .wide-bag .v-fs > .vw + .vw > .cut {
+    margin-bottom: 0;
+  }
+  .cut img {
+    object-fit: cover;
+    object-position: top;
+  }
   /* The ¾ alone is much shorter than the other rows, so the pair not shown keeps its room and the panel its height.
      Without :has() no switch shows, and every row is shown (card.css). */
   @supports selector(:has(*)) {

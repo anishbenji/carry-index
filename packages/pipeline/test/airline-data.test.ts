@@ -1,6 +1,11 @@
+import { mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { expect, it, vi } from "vitest";
 import { airlinesSchema, commentsSchema } from "../../schema/src/airlines.ts";
-import { bind, evidence } from "../src/airline-data.ts";
+import type { PublicCatalogue } from "../../schema/src/public.ts";
+import { bind, buildFit, evidence } from "../src/airline-data.ts";
 
 const [a] = airlinesSchema.parse([
   {
@@ -127,5 +132,44 @@ it("warns once on the expiry date and still builds both pieces", () => {
     expect(warn).toHaveBeenCalledExactlyOnceWith(expect.stringMatching(/Sample Air.*2027-02-02/));
   } finally {
     warn.mockRestore();
+  }
+});
+
+it("gives the size a bag expands to its own airline row, after the versions", () => {
+  const source = (checked: string) => ({ name: "Example", url: "https://example.org/bag", checked });
+  const size = (height: number, width: number, depth: number) => ({ height, width, depth });
+  const build = {
+    weightGrams: 1200,
+    weightSource: source("2026-12-01"),
+    dimensionsMm: size(440, 310, 130),
+    dimensionsSource: source("2026-12-02"),
+  };
+  const larger = { litres: 40, size: { mm: size(620, 310, 210), source: source("2026-12-03") } };
+  const models = [
+    { slug: "fixed", builds: [build, build] },
+    { slug: "volume-only", builds: [{ ...build, expandsTo: { litres: 40 } }] },
+    { slug: "rolls", builds: [{ ...build, expandsTo: larger }] },
+  ];
+  const dir = mkdtempSync(join(tmpdir(), "cj-fit-"));
+  try {
+    const out = join(dir, "catalogue.json");
+    buildFit(fileURLToPath(new URL("../../../", import.meta.url)), out, { models } as unknown as PublicCatalogue);
+    const read = (kind: string) => {
+      const [file = ""] = readdirSync(`${out}.fit`).filter((name) => name.startsWith(kind));
+      return JSON.parse(readFileSync(join(`${out}.fit`, file), "utf8"));
+    };
+    const { bags } = read("rules");
+    expect(bags.fixed).toHaveLength(2);
+    expect(bags["volume-only"]).toHaveLength(1);
+    expect(bags.rolls).toEqual([
+      [[4400, 3100, 1300], 1200, "2026-12-02", "2026-12-01"],
+      [[6200, 3100, 2100], 1200, "2026-12-03", "2026-12-01"],
+    ]);
+    const summary = read("summary").rolls;
+    expect(summary).toHaveLength(2);
+    expect(summary[0][0]).not.toEqual(summary[1][0]);
+    expect(summary[0][1]).toEqual(summary[1][1]);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
   }
 });

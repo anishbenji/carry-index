@@ -12,6 +12,149 @@ when that release's production deploy step finished. A release that changes noth
 Changes merged since the last release are described in [docs/changes/](docs/changes/), one file per change, until
 the release that deploys them lists them here.
 
+## [2026.12.26.2] - 2026-12-26
+
+Deployed 02:08 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/51843816944/attempts/1)).
+
+### Fixed
+
+- Going back from page 2 of a long list, such as the backpacks or the slings, returns to the page link you used. On
+  slings it used to land thousands of pixels up the list, and with a keyboard the next Tab started again from the top.
+
+## [2026.12.26.1] - 2026-12-26
+
+Deployed 00:03 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/51828903133/attempts/1)).
+
+The browser test of the weight chart's arrows waits until the page has settled after a change of
+width or text size.
+
+### Fixed
+
+- On the Bellroy Venture Travel Crossbody 3L's page, the width line under the back view now sits close below the bag.
+
+## [2026.12.25.40] - 2026-12-25
+
+Deployed 23:15 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/51823087019/attempts/1)).
+
+### Added
+
+- "Nylon by maker", at `/fabrics/nylon-makers`, says which nylon each maker uses and links to the bags made in it.
+
+### Changed
+
+- The nylon page links to each maker on the new page, where the makers' own nylons and their sources now are.
+- On a bag page, a nylon the maker calls its own, such as Versa Shell, links straight to that maker on the new page.
+
+## [2026.12.25.39] - 2026-12-25
+
+Deployed 23:01 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/51821333667/attempts/1)).
+
+### Changed
+
+- The Bellroy Venture Ready Duffel 40L and 55L are now classed as Ultralight. At 576 g and 608 g they are light for their volume.
+
+## [2026.12.25.38] - 2026-12-25
+
+Deployed 22:44 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/51818777313/attempts/1)).
+
+A bag can now hold separate drawings for one of its versions, or for the larger size it expands to with that size's own dimensions and airline results. No published bag uses either yet.
+
+### Fixed
+
+- On a bag page without photos, screen readers now hear the full-size viewer named "Drawings", not "Drawings and photos".
+
+## [2026.12.25.37] - 2026-12-25
+
+Deployed 22:26 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/51816920547/attempts/1)).
+
+### Changed
+
+- Where a bag's Opening comes from two sources, each source link now follows the words it supports.
+- Tags such as "(reviewer)" at the end of a bag's points are in italics, as they are in the fabric notes.
+
+### Fixed
+
+- Printed bag pages and lists no longer leave a blank block where the airline bars had not loaded, or a blank last page.
+- A long source name in a spec cell, such as "FilmPhotography.eu", no longer breaks in the middle of the word.
+- The closing bracket after an "archived copy" link no longer drops onto a line of its own.
+
+## [2026.12.25.36] - 2026-12-25
+
+Deployed 22:05 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/51814493655/attempts/1)).
+
+### Fixed
+
+- On a bag page, "Check by airline" now shows the airlines that match as you type. Before, the list changed only after
+  you pressed an airline's button or Enter.
+- "Find an airline" puts the best match first, so typing "ana" and pressing Enter chooses ANA rather than Air Astana.
+- With "Checked only" on, "Find an airline" offers only airlines the list can show.
+- "Clear" now empties "Find an airline" too, so every airline shows again.
+- Screen readers now say the name of the airline you choose, and no longer read out suggestions you closed.
+
+## [2026.12.25.35] - 2026-12-25
+
+Deployed 21:54 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/51813182545/attempts/1)).
+
+A guide lists every place a new fabric has to appear, and a test names any fabric missing from
+one.
+
+### Added
+
+- Totes have a page of their own at `/totes` and duffels have one at `/duffels`. Each has drawings to one scale,
+  filters, a chart of weight against volume and a comparison table.
+
+### Changed
+
+- On the list of all bags, the Totes and Duffels headings link to those pages, and the Crossbodies heading opens the
+  slings page showing crossbodies only.
+
+## [2026.12.25.34] - 2026-12-25
+
+Deployed 21:32 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/51810592652/attempts/1)).
+
+### Added
+
+- Orbitkey Daily Tote 16L in recycled polyester, with its specs, sources and line drawings.
+- Orbitkey Daily Tote 21L in recycled polyester, with its specs, sources and line drawings.
+- Thule Aion Sling Bag 2L in waxed P600 polyester canvas, with its specs, sources and line drawings.
+- Thule Aion Duffel 35L in waxed P600 polyester canvas, with its specs, sources and line drawings.
+- Thule Aion Travel Backpack 28L in waxed P600 polyester canvas, with its specs, sources and line drawings.
+- Thule Aion Travel Backpack 40L in waxed P600 polyester canvas, with its specs, sources and line drawings.
+- Tortuga Travel Backpack Pro 34L in ECOPAK EPX200, with its specs, sources and line drawings.
+- Tortuga Travel Backpack Pro 40L in ECOPAK EPX200, with its specs, sources and line drawings.
+
+### Changed
+
+- The canvas and polyester articles add Thule's waxed P600 polyester canvas, and the glossary says canvas can be all
+  polyester.
+
+## [2026.12.25.33] - 2026-12-25
+
+Deployed 21:23 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/51807247195/attempts/2)).
+
+### Changed
+
+- The canvas card says waxed canvas can be cotton or polyester, and that the darkening and fold marks are on cotton.
+
+## [2026.12.25.32] - 2026-12-25
+
+Deployed 20:56 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/51804727557/attempts/2)).
+
+The browser tests start Chromium with a switch that avoids a fault in Chromium itself, where a
+page on a machine without a graphics card can stop drawing and a test then waits until its time limit.
+The check of the browser test list also makes that list once instead of twice.
+
+This adds releases 2026.12.25.29 to 2026.12.25.31 to the changelog.
+
+A bag page can now show a "Waist" row with the range of waists a hip pack fits, in centimetres
+or inches. No bag has the figure yet.
+
+### Fixed
+
+- The backpack comparison tables now show the laptop size already given on a bag's card for every version, with the
+  reviewer named where the size is a reviewer's. "17″+" means 17-inch and larger laptops. A backpack with a laptop
+  pocket but no size on record reads "Yes" instead of a dash.
+
 ## [2026.12.25.31] - 2026-12-25
 
 Deployed 20:06 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/51799744622/attempts/1)).
@@ -3888,7 +4031,18 @@ Deployed 15:46 IST. The first deployment, with no pages yet.
   data and only allowed files go out. A release is a build whose production deploy succeeded.
 - Security headers on every response.
 
-[Unreleased]: https://github.com/anishbenji/carry-index/compare/7db0107...main
+[Unreleased]: https://github.com/anishbenji/carry-index/compare/bea6a2c...main
+[2026.12.26.2]: https://github.com/anishbenji/carry-index/compare/6e5629f...bea6a2c
+[2026.12.26.1]: https://github.com/anishbenji/carry-index/compare/8243fd3...6e5629f
+[2026.12.25.40]: https://github.com/anishbenji/carry-index/compare/b2019fd...8243fd3
+[2026.12.25.39]: https://github.com/anishbenji/carry-index/compare/dad9aa1...b2019fd
+[2026.12.25.38]: https://github.com/anishbenji/carry-index/compare/5456bcd...dad9aa1
+[2026.12.25.37]: https://github.com/anishbenji/carry-index/compare/2e45610...5456bcd
+[2026.12.25.36]: https://github.com/anishbenji/carry-index/compare/b98f69f...2e45610
+[2026.12.25.35]: https://github.com/anishbenji/carry-index/compare/2085deb...b98f69f
+[2026.12.25.34]: https://github.com/anishbenji/carry-index/compare/652e612...2085deb
+[2026.12.25.33]: https://github.com/anishbenji/carry-index/compare/018f6ef...652e612
+[2026.12.25.32]: https://github.com/anishbenji/carry-index/compare/7db0107...018f6ef
 [2026.12.25.31]: https://github.com/anishbenji/carry-index/compare/4d9ed67...7db0107
 [2026.12.25.30]: https://github.com/anishbenji/carry-index/compare/bbcfa91...4d9ed67
 [2026.12.25.29]: https://github.com/anishbenji/carry-index/compare/b212499...bbcfa91
