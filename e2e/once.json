@@ -2241,6 +2241,27 @@
   },
   {
     "file": "site.spec.ts",
+    "title": "a bag page's fabric links to its own note as the version changes, with scripts=true",
+    "tag": "light",
+    "reason": "Checks the text and address of the Fabric cell shown; dark changes colour only.",
+    "proof": "Run 25 Dec 2026: with the nylon family linked to a note that does not exist it failed desktop-light and phone-light."
+  },
+  {
+    "file": "site.spec.ts",
+    "title": "a bag page's fabric links to its own note as the version changes, with scripts=false",
+    "tag": "light",
+    "reason": "Checks the text and address of the Fabric cell shown; dark changes colour only.",
+    "proof": "Run 25 Dec 2026: with the nylon family linked to a note that does not exist it failed desktop-light and phone-light."
+  },
+  {
+    "file": "site.spec.ts",
+    "title": "every fabric name linked on a bag page goes to a note the site has, at a section it has",
+    "tag": "once",
+    "reason": "Reads the served HTML and the notes it links to; width and colour change neither.",
+    "proof": "Run 25 Dec 2026: with the nylon family linked to a note that does not exist it failed desktop-light, a 404 where 200 was expected."
+  },
+  {
+    "file": "site.spec.ts",
     "title": "a bag page's switches, points and sources work without scripts",
     "tag": "light",
     "reason": "Branches on oneColumn(page) for no-JS drawing switch; dark adds no branch.",

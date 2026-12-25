@@ -1059,6 +1059,32 @@ describe("BagPage", () => {
     }
   });
 
+  it("links each version's fabric to its own note, or to none, on the bag page only", () => {
+    const model = CATALOGUE.models[0];
+    if (!model) throw new Error("fixture has no model");
+    const fabrics = [
+      { style: "Example Microfibre", family: "microfibre" },
+      { style: "Example VX21", family: "X-Pac" },
+    ];
+    const mixed = {
+      ...model,
+      builds: model.builds.map((b, i) => ({ ...b, shellFabrics: fabrics.slice(i, i + 1) })),
+    };
+    const bag = mount(() => <BagPage model={mixed} drawing={undefined} {...FROM_CATALOGUE} />);
+    const listing = mount(() => <BackpacksPage models={[mixed]} references={CATALOGUE.references} drawings={{}} />);
+    const links = (root: HTMLElement) =>
+      specCells(root, "Fabric").map((cell) => cell.querySelector("a")?.getAttribute("href"));
+    try {
+      expect(specValues(bag.root, "Fabric")).toEqual(["Example VX21", "Example Microfibre"]);
+      expect(links(bag.root)).toEqual(["/fabrics/x-pac", undefined]);
+      expect(specValues(listing.root, "Fabric")).toEqual(["Example VX21", "Example Microfibre"]);
+      expect(links(listing.root)).toEqual([undefined, undefined]);
+    } finally {
+      bag.done();
+      listing.done();
+    }
+  });
+
   it("names a base fabric last, labelled base and linked to its note, on the bag page only, and filters on the shell alone", () => {
     const model = CATALOGUE.models[0];
     if (!model) throw new Error("fixture has no model");

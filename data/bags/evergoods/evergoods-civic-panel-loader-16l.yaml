@@ -72,7 +72,7 @@ variants:
   laptop:
     max_in: 16
     type: padded, suspended compartment
-  opening: Panel-load clamshell
+  opening: Full clamshell opening
   price:
     amount: 250
     currency: USD
@@ -186,7 +186,7 @@ variants:
   laptop:
     max_in: 16
     type: padded, suspended compartment
-  opening: Panel-load clamshell
+  opening: Full clamshell opening
   price:
     amount: 315
     currency: USD
@@ -219,7 +219,7 @@ variants:
   card:
     opens:
       value: clamshell
-      words: 'Full panel opening'
+      words: 'Full clamshell opening'
       basis: page
       source: evergoods-civic-panel-loader-x-pac
       read: '2026-12-21'
@@ -293,7 +293,7 @@ variants:
   laptop:
     max_in: 16
     type: padded, suspended compartment
-  opening: Panel-load clamshell
+  opening: Full clamshell opening
   price:
     amount: 329
     currency: USD
@@ -326,7 +326,7 @@ variants:
   card:
     opens:
       value: clamshell
-      words: 'Full panel opening'
+      words: 'Full clamshell opening'
       basis: page
       source: evergoods-civic-panel-loader-waxed-canvas
       read: '2026-12-21'
