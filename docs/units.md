@@ -120,7 +120,8 @@ Where the maker also gives the outside at that volume, a bag with one version ca
 expands_to_dims_cm: {h: 62, w: 31, d: 21}
 ```
 
-It needs a drawing set of the expanded bag, with the same views as the smaller size, each row marked `expanded: true`.
+It needs a drawing set of the expanded bag, each row marked `expanded: true`. Both sizes need the same views, with the
+front, side, back, three-quarter and open ones among them; the export and `tools/validate.py` refuse the bag otherwise.
 
 ### Packed size, weight and strap length
 

@@ -409,7 +409,7 @@ const publicModel = z.strictObject({
   buildClass: z.enum(["structured", "ultralight", "packable"]),
   /**
    * The site's own line drawings (`permission: own`) that exist, including up to three labelled interiors a set. A bag
-   * has one set, true of every version. `versions` marks the rows of a second set, true of those versions only, and
+   * has one set, true of every version. `version` marks the rows of a second set, true of that version only, and
    * `expanded` the rows of the bag at the size it expands to.
    */
   drawings: z
@@ -422,7 +422,7 @@ const publicModel = z.strictObject({
           .string()
           .max(200)
           .regex(/^drawings\/[a-z0-9]+(?:-[a-z0-9]+)*\/sketch\/[a-z0-9]+(?:-[a-z0-9]+)*\.svg$/),
-        versions: z.array(slug).min(1).max(19).optional(),
+        version: slug.optional(),
         expanded: z.literal(true).optional(),
       }),
     )

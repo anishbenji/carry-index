@@ -177,7 +177,7 @@ const model = {
   drawings: [
     { view: "front", file: "drawings/example/sketch/example-sketch-front.svg" },
     { view: "open", file: "drawings/example/sketch/example-sketch-open.svg", label: "Pocket" },
-    { view: "front", file: "drawings/example-b/sketch/example-b-sketch-front.svg", versions: ["example-pack-30l"] },
+    { view: "front", file: "drawings/example-b/sketch/example-b-sketch-front.svg", version: "example-pack-30l" },
     { view: "front", file: "drawings/example-c/sketch/example-c-sketch-front.svg", expanded: true },
   ],
   claims: { for: [scopedClaim], against: [scopedClaim], notes: [scopedClaim] },

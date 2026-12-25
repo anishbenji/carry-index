@@ -384,8 +384,8 @@ fabric family notes) is in `src/pages.tsx`.
   sheet, where the figure has its own source link, and in the Versions table. Where one line gives a bag's volume for
   all its versions (the comparison table's row, which shows "to 65 L" and is read out in full, the bag page's summary line), it says so only when every version on sale
   has the same volume and the same larger size (`bagExpandsTo` in `src/view.ts`).
-- A bag has one drawing set, unless rows of `drawings` name `versions` (a set true of those only) or are `expanded` (the
-  bag at the size it expands to). `DRAWINGS` lists such a set as `<slug>#<first version>` or `<slug>#expanded`
+- A bag has one drawing set, unless rows of `drawings` name a `version` (a set true of that one only) or are `expanded`
+  (the bag at the size it expands to). `DRAWINGS` lists such a set as `<slug>#<version>` or `<slug>#expanded`
   (`src/drawing-sets.ts`). The bag page draws each set, named in its caption: the version switch shows the chosen
   version's, both sizes of an expanding bag always show, and the airline check asks which size. A card and the sharing
   image draw the set of the version the bag opens on, at its smaller size.

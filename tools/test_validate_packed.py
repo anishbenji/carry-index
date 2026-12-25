@@ -69,21 +69,24 @@ class PackedFiguresTest(unittest.TestCase):
         ids = [{'id': 'a'}, {'id': 'b'}, {'id': 'old', 'record': 'comparison'}]
         grown = [{'id': 'a', 'expands_to_dims_cm': {'h': 62, 'w': 31, 'd': 21}}]
 
+        every = 'front side back three-quarter open'
+
         def rows(views='front side', **mark):
-            out = [dict(file='x.svg', kind='drawing', view=v, credit='own', permission='own', **mark) for v in views.split()]
+            out = [dict(file='x-sketch-open.svg', kind='drawing', view=v, credit='own', permission='own', **mark,
+                        **({'label': 'Inside'} if v == 'open' else {})) for v in views.split()]
             for row in out:
                 media.validate(row)
             return out
 
         for drawings, variants, refused in [
-                (rows(), ids, 0), ([], ids, 0), (rows() + rows(versions=['b']), ids, 0),
-                (rows() + rows(expanded=True), grown, 0),
-                (rows(versions=['b']), ids, 1), (rows() + rows(versions=['a', 'b']), ids, 1),
-                (rows() + rows(versions=['old']), ids, 1),
-                (rows() + rows(versions=['b']) + rows(versions=['b', 'c']), ids + [{'id': 'c'}], 1),
+                (rows(), ids, 0), ([], ids, 0), (rows() + rows(version='b'), ids, 0),
+                (rows(every) + rows(every, expanded=True), grown, 0),
+                (rows(version='b'), ids, 1), (rows() + rows(version='a') + rows(version='b'), ids, 1),
+                (rows() + rows(version='old'), ids, 1),
                 (rows(), grown, 1), (rows() + rows(expanded=True), ids, 1),
-                (rows() + rows('front', expanded=True), grown, 1),
-                (rows() + rows(expanded=True), grown + ids[1:], 1)]:
+                (rows(every) + rows('front', expanded=True), grown, 1), (rows() + rows(expanded=True), grown, 1),
+                *[(rows(v) + rows(v, expanded=True), grown, 1) for v in (every.replace(lost, '') for lost in every.split())],
+                (rows(every) + rows(every, expanded=True), grown + ids[1:], 1)]:
             errors = []
             validate.check_drawings({'drawings': drawings}, 'x', errors, variants)
             self.assertEqual(len(errors), refused, errors)

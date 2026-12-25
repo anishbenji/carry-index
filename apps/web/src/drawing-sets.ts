@@ -3,22 +3,21 @@ import type { DrawingSet } from "./drawings.ts";
 import { formatCapacity } from "./format.ts";
 import { modelSummary, versionName } from "./view.ts";
 
-type Row = Pick<PublicModel["drawings"][number], "versions" | "expanded">;
+type Row = Pick<PublicModel["drawings"][number], "version" | "expanded">;
 
 /**
  * The name of a drawing row's set in `DRAWINGS` and among the loaded sets: the bag's slug for its own set,
- * `<slug>#<version>` for one true of some versions only (the first it names) and `<slug>#expanded` for the bag at the
- * size it expands to.
+ * `<slug>#<version>` for one true of that version only and `<slug>#expanded` for the bag at the size it expands to.
  */
-export const setKey = (slug: string, { versions, expanded }: Row): string =>
-  expanded ? `${slug}#expanded` : versions ? `${slug}#${versions[0]}` : slug;
+export const setKey = (slug: string, { version, expanded }: Row): string =>
+  expanded ? `${slug}#expanded` : version ? `${slug}#${version}` : slug;
 
 const versionKey = (model: PublicModel, build: PublicBuild | undefined): string =>
-  setKey(model.slug, model.drawings.find(({ versions }) => build && versions?.includes(build.slug)) ?? {});
+  setKey(model.slug, model.drawings.find(({ version }) => version && version === build?.slug) ?? {});
 
 /** The set drawn wherever a bag has one drawing (a card, its sharing picture): that of the version the bag opens on. */
 export const openingKey = (model: PublicModel): string =>
-  model.drawings.some(({ versions }) => versions) ? versionKey(model, modelSummary(model).versions[0]) : model.slug;
+  model.drawings.some(({ version }) => version) ? versionKey(model, modelSummary(model).versions[0]) : model.slug;
 
 /** One set of a bag that has several: what it shows, and the versions, by their place in the switch, it is true of. */
 export interface DrawingPanelSet {
@@ -50,7 +49,7 @@ export function drawingPanels(
   model: PublicModel,
   sets: Readonly<Record<string, DrawingSet>> = {},
 ): readonly DrawingPanelSet[] {
-  if (!model.drawings.some(({ versions, expanded }) => versions || expanded)) return [];
+  if (!model.drawings.some(({ version, expanded }) => version || expanded)) return [];
   const { versions } = modelSummary(model);
   const keys = versions.map((build) => versionKey(model, build));
   const panels = [...new Set(keys)].map((key): DrawingPanelSet => {

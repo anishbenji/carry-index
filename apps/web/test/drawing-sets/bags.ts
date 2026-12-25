@@ -31,7 +31,7 @@ export const SETS: Readonly<Record<string, { code: string; size: Size }>> = {
   "example-roll-pack-plain#expanded": { code: "example-roll-open", size: [620, 310, 210] },
 };
 
-const rows = (key: string, only: Pick<PublicModel["drawings"][number], "versions" | "expanded"> = {}) =>
+const rows = (key: string, only: Pick<PublicModel["drawings"][number], "version" | "expanded"> = {}) =>
   VIEWS.map((view) => {
     const { code = "" } = SETS[key] ?? {};
     const file = `drawings/${code}/sketch/${code}-sketch-${view === "three-quarter" ? "iso" : view}.svg`;
@@ -103,7 +103,7 @@ const pouch: PublicModel = {
   builds: [black, white, olive],
   drawings: [
     ...rows("example-edition-pouch"),
-    ...rows("example-edition-pouch#example-edition-pouch-white", { versions: [white.slug] }),
+    ...rows("example-edition-pouch#example-edition-pouch-white", { version: white.slug }),
   ],
   photos: [photo(1, [black, olive]), photo(2, [white]), photo(3, [white])],
 };
@@ -140,7 +140,7 @@ export const SET_BAGS: readonly PublicModel[] = [
 /** The same bags as the site can hold them today: one set each, and the larger volume without its size. */
 export const ONE_SET_BAGS: readonly PublicModel[] = SET_BAGS.map((model) => ({
   ...model,
-  drawings: model.drawings.filter(({ versions, expanded }) => !versions && !expanded),
+  drawings: model.drawings.filter(({ version, expanded }) => !version && !expanded),
   builds: model.builds.map(({ expandsTo, ...build }) => ({
     ...build,
     ...(expandsTo && { expandsTo: { litres: expandsTo.litres, source: expandsTo.source } }),

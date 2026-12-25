@@ -853,13 +853,23 @@ export function readSvgFile(
   }
 }
 
+/** The catalogue's name for each view (`publicModel.drawings[].view`); the build's `iso` is the three-quarter view. */
+const CATALOGUE_VIEW = {
+  front: "front",
+  side: "side",
+  back: "back",
+  iso: "three-quarter",
+  packed: "packed",
+} as const;
+type CatalogueView = keyof typeof CATALOGUE_VIEW;
+
 type DrawnModel = {
   slug: string;
   drawings: readonly {
     view: string;
     file: string;
     label?: string | undefined;
-    versions?: string[] | undefined;
+    version?: string | undefined;
     expanded?: true | undefined;
   }[];
   builds?: readonly {
@@ -869,21 +879,33 @@ type DrawnModel = {
   }[];
 };
 
-/** Each set a bag has as a model of its own, under its key in `DRAWINGS` (`setKey`), with the sizes it is drawn for. */
-function drawnSets(model: DrawnModel): DrawnModel[] {
+/**
+ * Each set a bag has as a model of its own, under its key in `DRAWINGS` (`setKey`), with the sizes it is drawn for. A bag
+ * with several shows them together, so each is `whole`: a row that is not a file of its own set stops the build.
+ */
+function drawnSets(model: DrawnModel): (DrawnModel & { whole?: true })[] {
   const { slug, drawings, builds = [] } = model;
-  if (!drawings.some(({ versions, expanded }) => versions || expanded)) return [model];
-  const claimed = new Set(drawings.flatMap(({ versions = [] }) => versions));
+  if (!drawings.some(({ version, expanded }) => version || expanded)) return [model];
+  const claimed = new Set(drawings.map(({ version }) => version));
   return [...new Set(drawings.map((row) => setKey(slug, row)))].map((key) => {
     const rows = drawings.filter((row) => setKey(slug, row) === key);
-    if (key !== slug && !DRAWINGS[key]) throw new Error(`${slug}: no drawing set for ${rows[0]?.file}`);
-    const { versions, expanded } = rows[0] ?? {};
+    const code = DRAWINGS[key];
+    if (!code) throw new Error(`${slug}: no drawing set for ${rows[0]?.file}`);
+    const files = Object.keys(CATALOGUE_VIEW).map((view) => {
+      const known = view as CatalogueView;
+      return `${CATALOGUE_VIEW[known]} ${drawingFile(code, known)}`;
+    });
+    // The open views are checked with every bag's, in `loadDrawings`.
+    const stray = rows.find(({ view, file }) => view !== "open" && !files.includes(`${view} ${file}`));
+    if (stray) throw new Error(`${key}: ${stray.file} is not the ${stray.view} view of its drawing set, ${code}`);
+    const { version, expanded } = rows[0] ?? {};
     return {
       slug: key,
+      whole: true as const,
       drawings: rows,
       builds: expanded
         ? builds.map(({ expandsTo }) => ({ dimensionsMm: expandsTo?.size?.mm ?? null }))
-        : builds.filter((b) => (versions ? versions.includes(b.slug ?? "") : !claimed.has(b.slug ?? ""))),
+        : builds.filter((b) => (version ? version === b.slug : !claimed.has(b.slug))),
     };
   });
 }
@@ -971,22 +993,15 @@ export function loadDrawings(
   }
   const approved = new Map(models.map((model) => [model.slug, model.drawings]));
   const sizes = new Map(models.map(({ slug, builds = [] }) => [slug, builds.map((build) => build.dimensionsMm)]));
-  // The catalogue's name for each view (`publicModel.drawings[].view`); the build's `iso` is the three-quarter view.
-  const catalogueView = {
-    front: "front",
-    side: "side",
-    back: "back",
-    iso: "three-quarter",
-    packed: "packed",
-  } as const;
+  const whole = new Set(models.flatMap((model) => (model.whole ? [model.slug] : [])));
   for (const [slug, code] of Object.entries(DRAWINGS)) {
     const listed = approved.get(slug) ?? [];
-    const isApproved = (view: keyof typeof catalogueView) =>
-      listed.some((d) => d.view === catalogueView[view] && d.file === drawingFile(code, view));
+    const isApproved = (view: CatalogueView) =>
+      listed.some((d) => d.view === CATALOGUE_VIEW[view] && d.file === drawingFile(code, view));
     const absent = absentViews(bodyCentres[code]);
     const noSide = absent.includes("side");
     for (const view of absent)
-      if (listed.some((d) => d.view === catalogueView[view]) || bodyBoxes[code]?.[view])
+      if (listed.some((d) => d.view === CATALOGUE_VIEW[view]) || bodyBoxes[code]?.[view])
         throw new Error(`${code}: ${view} view conflicts with ${view}: null in BODY_CENTRES`);
     // The export drops missing files. Distinguish that from an unapproved view without reading its contents.
     const required = noSide ? [...VIEWS, ...EXTRA_VIEWS].filter((view) => !absent.includes(view)) : VIEWS;
@@ -1001,7 +1016,10 @@ export function loadDrawings(
           throw new Error(`${drawingFile(code, view)}: missing required drawing`);
       }
     }
-    if (!required.every(isApproved)) continue;
+    const refused = required.find((view) => !isApproved(view));
+    if (refused && whole.has(slug))
+      throw new Error(`${drawingFile(code, refused)}: a bag with several drawing sets needs each of them whole`);
+    if (refused) continue;
     const set: Partial<DrawingSet> = {};
     // Each loaded view's cleaned viewBox, which its body box must have been measured on.
     const viewBoxes: Partial<Record<View, ViewBox>> = {};

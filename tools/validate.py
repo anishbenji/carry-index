@@ -109,28 +109,35 @@ def resolve(variant):
     return out
 
 
+EXPANDED = object()  # The key of the expanded bag's drawings, which no version's id can equal.
+EXPANDED_VIEWS = {'front', 'side', 'back', 'three-quarter', 'open'}  # What a bag drawn at two sizes needs at both.
+
+
 def check_drawings(model, label, errors, variants=()):
-    """Each set of drawings: the bag's own, one true of some versions only, or the bag at the size it expands to."""
-    sets, ids, drawn = {}, {v['id'] for v in variants if v.get('record') != 'comparison'}, []
+    """Each set of drawings: the bag's own, one true of one version only, or the bag at the size it expands to."""
+    sets, ids = {}, {v['id'] for v in variants if v.get('record') != 'comparison'}
     for d in model.get('drawings', []):
-        if 'versions' in d and 'expanded' in d:
-            errors.append(f'{label}: a drawing is of some versions or of the expanded bag, not both')
-        sets.setdefault(('expanded',) if 'expanded' in d else tuple(d.get('versions', ())), []).append(d)
-    for key, drawings in sets.items():
+        if 'version' in d and 'expanded' in d:
+            errors.append(f'{label}: a drawing is of one version or of the expanded bag, not both')
+        sets.setdefault(EXPANDED if 'expanded' in d else d.get('version'), []).append(d)
+    for drawings in sets.values():
         check_drawing_set(drawings, label, errors)
-        if key != ('expanded',):
-            drawn += key
-    if set(drawn) - ids or len(set(drawn)) != len(drawn):
-        errors.append(f'{label}: drawing versions must be builds of this bag, each in one set')
-    if (len(sets) > 1 or drawn) and (() not in sets or set(drawn) >= ids):
+    drawn = set(sets) - {None, EXPANDED}
+    if drawn - ids:
+        errors.append(f'{label}: a drawing\'s version must be a build of this bag')
+    if set(sets) - {None} and (None not in sets or drawn >= ids):
         errors.append(f'{label}: the bag\'s own drawings must be true of at least one version')
     grown = any('expands_to_dims_cm' in v for v in variants)
-    if grown != (('expanded',) in sets):
+    if grown != (EXPANDED in sets):
         errors.append(f'{label}: an expanded size and the drawings of it must be given together')
     elif grown and len(ids) > 1:
         errors.append(f'{label}: an expanded size is for a bag with one version')
-    elif grown and sorted(d.get('view', '') for d in sets[('expanded',)]) != sorted(d.get('view', '') for d in sets.get((), [])):
-        errors.append(f'{label}: the expanded bag needs the same views as the bag at its smaller size')
+    elif grown:
+        small, large = (sorted(d.get('view', '') for d in sets.get(key, [])) for key in (None, EXPANDED))
+        if small != large:
+            errors.append(f'{label}: the expanded bag needs the same views as the bag at its smaller size')
+        elif EXPANDED_VIEWS - set(large):
+            errors.append(f'{label}: a bag drawn at two sizes needs its {min(EXPANDED_VIEWS - set(large))} view at both')
 
 
 def check_drawing_set(drawings, label, errors):
