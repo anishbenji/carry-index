@@ -1146,8 +1146,7 @@ export function lineReach(
   const measured = sizes.filter((size) => size !== null);
   if (!centre || !measured.length) return undefined;
   const width = ((drawing.scale ?? 1) * drawing.width) / drawing.height;
-  // At least as long as any build's line, which the page draws at the first build's height; the page's own rounding moves
-  // a line's end by under half a pixel.
+  // At least as long as any build's line, which the page draws at the first build's height.
   const line = Math.max(...measured.map((size) => size.width)) / Math.min(...measured.map((size) => size.height));
   const reach = width * (centre[0] / centre[1] - 0.5) + line / 2;
   return reach > width / 2 ? reach : undefined;
