@@ -12,6 +12,151 @@ when that release's production deploy step finished. A release that changes noth
 Changes merged since the last release are described in [docs/changes/](docs/changes/), one file per change, until
 the release that deploys them lists them here.
 
+## [2026.12.25.28] - 2026-12-25
+
+Deployed 18:20 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/51787020368/attempts/1)).
+
+### Changed
+
+- The lines in the drawings of 11 bags are now closer in weight to the other bags in their list. Faint lines are darker on the ALPAKA Flight Sling 1L and 2L, Pivot Backpack 18L, Pivot Tote 28L, Pivot Duffel 28L, Flight Tote L and Flight Tote M, Aer Go Pack 2 and Street Sling, and NIID NEO N1L. Heavy lines are lighter on the Aer Sling Bag 3, and its stitching no longer runs into the lines beside it. Each drawing still shows the same bag, view and size.
+
+## [2026.12.25.27] - 2026-12-25
+
+Deployed 18:10 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/51785635166/attempts/1)).
+
+### Added
+
+- Bellroy Venture Ready Pack 26L in Baida Nylon, with its specs, sources and line drawings.
+- Added a side drawing of the Bellroy Venture Grab Pack 27L.
+
+## [2026.12.25.26] - 2026-12-25
+
+Deployed 17:56 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/51784062985/attempts/1)).
+
+No change to the site. An unused second copy of the code that starts the page controls is gone, and its tests now check the copy the pages run.
+
+## [2026.12.25.25] - 2026-12-25
+
+Deployed 17:34 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/51781102110/attempts/1)).
+
+### Changed
+
+- The home page's backpacks show their maker, name, volume and weight. The fabric names under the Daybreaker 2 and
+  Dragonfly are gone; each bag's own page lists its fabrics.
+
+## [2026.12.25.24] - 2026-12-25
+
+Deployed 17:22 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/51779983750/attempts/1)).
+
+Tests now catch a hidden drawing counted as shown and a fabric note that loses its figure styles; listing the browser tests takes a third of the time.
+
+From the first wash bag on, the Bags page has a "Wash bags" section and /wash-bags opens it.
+
+### Added
+
+- The CORDURA GORUCK GR2 26L shows a laptop a reviewer fitted in it, a 16-inch MacBook Pro.
+- The Able Carry Daybreaker 2 in X-Pac VX21 and the Mission Workshop Meridian LS show where the laptop goes.
+
+### Fixed
+
+- The nylon guide and the fabrics page give coated 500D nylon as 237–271 g/m², the same range as the fabric comparison.
+- The Fyro Tenax 22L page credits its magnetic lid to Fyro, and its stretch pockets and expansion zip to the
+  Nomads Nation review.
+
+## [2026.12.25.23] - 2026-12-25
+
+Deployed 16:50 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/51775802790/attempts/1)).
+
+### Changed
+
+- The home page shows nine backpacks from nine makers, all on sale. New there are the Peak Design City Backpack 15L,
+  Matador 18L Personal Item Travel Pack, Able Carry Daybreaker 2, Bellroy Venture Grab Pack 27L, Almond Oak V2 25L and
+  ULA Dragonfly 36L, each with its own line drawing.
+
+### Removed
+
+- The Matador EDX, Tortuga Superlite Daily, Ctactical CT21 Lite, EVERGOODS Civic Travel Bag 26L, Aer Travel Pack 4 28L
+  and ULA Dragonfly 30L are no longer on the home page. Their own pages stay.
+
+## [2026.12.25.22] - 2026-12-25
+
+Deployed 16:38 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/51774628081/attempts/1)).
+
+### Changed
+
+- A link to the list of all bags with filters or a sort in its address, such as "Every bag in ULTRA" in the fabric articles,
+  opens with them applied. The list first appears already filtered, with no button to press.
+
+## [2026.12.25.21] - 2026-12-25
+
+Deployed 16:28 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/51773178876/attempts/1)).
+
+### Fixed
+
+- Pressing Back after following a source number by keyboard in the fabric notes and the glossary returns the keyboard
+  to that number.
+- Reset filters moves the keyboard to Filter and sort and leaves the page where it is, so pressing Enter twice no longer
+  filters by the first maker.
+- Escape closes the Filter and sort panel and returns the keyboard to its button.
+
+## [2026.12.25.20] - 2026-12-25
+
+Deployed 15:59 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/51769964618/attempts/1)).
+
+### Added
+
+- Bellroy Venture Grab Pack 27L in Coated Baida Ripstop, with its specs, sources and line drawings.
+- Bellroy Venture Hauler Pack 57L in Coated Baida Ripstop, with its specs, sources and line drawings.
+- Bellroy Venture Travel Pack 26L in Element Coated Nylon, with its specs, sources and line drawings.
+- Bellroy Lite Travel Pack 30L in Dura Lite Nylon, with its specs, sources and line drawings.
+- Bellroy Lite Travel Pack 38L in Dura Lite Nylon, with its specs, sources and line drawings.
+
+### Changed
+
+- The nylon article adds Bellroy's Coated Baida Ripstop and Dura Lite Nylon, and names the Venture Travel Pack 26L under
+  Element Coated Nylon.
+
+### Fixed
+
+- Contents links and source numbers on the fabric notes, the fabrics page and the glossary land on the heading or source
+  they name. Many stopped up to 2,900 px short of it or past it. The same goes for a link opened in a new tab, and Back
+  returns to the line you left.
+- With large text on a phone, the Fabric column of the comparison tables keeps its words whole instead of breaking them
+  letter by letter.
+- With large text on a phone, the home page's opening text and bag counts stay on the screen.
+
+## [2026.12.25.19] - 2026-12-25
+
+Deployed 15:34 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/51766285170/attempts/1)).
+
+The page-size check compresses files side by side, each different piece once, and holds them to the same limits.
+
+### Added
+
+- Added a drawing of the open main compartment for the Tortuga Superlite Backpack.
+
+## [2026.12.25.18] - 2026-12-25
+
+Deployed 14:55 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/51761926208/attempts/1)).
+
+### Changed
+
+- Fabric notes without a figure or a boxed note carry less styling. They look the same.
+
+## [2026.12.25.17] - 2026-12-25
+
+Deployed 14:38 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/51759505637/attempts/1)).
+
+The browser test that picks every bag on the weight chart, by keyboard and by touch, now runs as
+shorter tests that share the bags, each with its own time limit. They cover the same bags and checks as before.
+
+This adds releases 2026.12.25.14 to 2026.12.25.16 to the changelog.
+
+### Changed
+
+- On a bag's page, the names of X-Pac, ECOPAK, nylon, canvas and polyester fabrics now link to the fabric note that
+  covers them, as ULTRA names already did. ALPAKA's Axodyne and Ultradyne link to their section of the UHMWPE note.
+
 ## [2026.12.25.16] - 2026-12-25
 
 Deployed 13:47 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/51753061270/attempts/1)).
@@ -3706,7 +3851,19 @@ Deployed 15:46 IST. The first deployment, with no pages yet.
   data and only allowed files go out. A release is a build whose production deploy succeeded.
 - Security headers on every response.
 
-[Unreleased]: https://github.com/anishbenji/carry-index/compare/b1150fd...main
+[Unreleased]: https://github.com/anishbenji/carry-index/compare/b212499...main
+[2026.12.25.28]: https://github.com/anishbenji/carry-index/compare/7140947...b212499
+[2026.12.25.27]: https://github.com/anishbenji/carry-index/compare/e1c1b1d...7140947
+[2026.12.25.26]: https://github.com/anishbenji/carry-index/compare/6033f7a...e1c1b1d
+[2026.12.25.25]: https://github.com/anishbenji/carry-index/compare/83301a4...6033f7a
+[2026.12.25.24]: https://github.com/anishbenji/carry-index/compare/2993357...83301a4
+[2026.12.25.23]: https://github.com/anishbenji/carry-index/compare/13046db...2993357
+[2026.12.25.22]: https://github.com/anishbenji/carry-index/compare/bb232e6...13046db
+[2026.12.25.21]: https://github.com/anishbenji/carry-index/compare/73e29bd...bb232e6
+[2026.12.25.20]: https://github.com/anishbenji/carry-index/compare/1885a99...73e29bd
+[2026.12.25.19]: https://github.com/anishbenji/carry-index/compare/60ae61f...1885a99
+[2026.12.25.18]: https://github.com/anishbenji/carry-index/compare/854802b...60ae61f
+[2026.12.25.17]: https://github.com/anishbenji/carry-index/compare/b1150fd...854802b
 [2026.12.25.16]: https://github.com/anishbenji/carry-index/compare/b694057...b1150fd
 [2026.12.25.15]: https://github.com/anishbenji/carry-index/compare/0d59890...b694057
 [2026.12.25.14]: https://github.com/anishbenji/carry-index/compare/3566e46...0d59890
