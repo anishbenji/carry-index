@@ -1,0 +1,147 @@
+model:
+  id: bellroy-venture-hauler-pack-57l
+  brand: bellroy
+  label: Venture Hauler Pack 57L
+  family: Venture Hauler Pack
+  category: duffel
+  category_reason: "Bellroy names it a pack and sells it as a duffel and pack hybrid; the shoulder straps tuck away and it has grab handles on all sides."
+  sub_styles: [convertible-duffel]
+  carry_modes: [hand, backpack_straps]
+  use: [travel, outdoor]
+  build_class: structured
+  drawings:
+  - file: drawings/bellroy-venture-hauler-pack-57l/sketch/bellroy-venture-hauler-pack-57l-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: bellroy-venture-hauler-pack-57l-coated-baida-ripstop
+    credit: Carry Journal
+    permission: own
+  - file: drawings/bellroy-venture-hauler-pack-57l/sketch/bellroy-venture-hauler-pack-57l-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: bellroy-venture-hauler-pack-57l-coated-baida-ripstop
+    credit: Carry Journal
+    permission: own
+  - file: drawings/bellroy-venture-hauler-pack-57l/sketch/bellroy-venture-hauler-pack-57l-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: bellroy-venture-hauler-pack-57l-coated-baida-ripstop
+    credit: Carry Journal
+    permission: own
+  - file: drawings/bellroy-venture-hauler-pack-57l/sketch/bellroy-venture-hauler-pack-57l-sketch-side.svg
+    kind: drawing
+    view: side
+    shows_variant: bellroy-venture-hauler-pack-57l-coated-baida-ripstop
+    credit: Carry Journal
+    permission: own
+  - file: drawings/bellroy-venture-hauler-pack-57l/sketch/bellroy-venture-hauler-pack-57l-sketch-open.svg
+    kind: drawing
+    view: open
+    label: Main compartment
+    shows_variant: bellroy-venture-hauler-pack-57l-coated-baida-ripstop
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews: []
+  pitch:
+    text: "A duffel with a low-mounted harness to help you balance a heavy load on your back."
+    basis: ours
+    decided: '2026-12-23'
+    source: bellroy-venture-hauler-pack-57l
+variants:
+- id: bellroy-venture-hauler-pack-57l-coated-baida-ripstop
+  name: Venture Hauler Pack 57L
+  page: bellroy-venture-hauler-pack-57l
+  link:
+    url: https://bellroy.com/products/venture-hauler-pack
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell:
+    - coated-baida-ripstop
+    shell_as_written: Coated Baida Ripstop
+  volume_l: 57
+  weight_g: 1500
+  dims_cm:
+    h: 70
+    w: 33
+    d: 25
+  as_written:
+    weight: 52.9oz
+    volume: 57L
+    dims: "External Dimensions 27.6 × 13 × 9.8in"
+  shoulder_strap:
+    cm: [46, 80]
+    in: [18.1, 31.5]
+  units:
+    weight:
+      metric: { g: 1500, from: maker }
+      imperial: { lb: 3.31, shown: 52.9 oz, from: maker }
+    dims:
+      metric: { cm: [70, 33, 25], from: maker }
+      imperial: { in: [27.6, 13, 9.8], from: maker }
+  price:
+    amount: 299
+    currency: USD
+    seller: bellroy
+  warranty: Bellroy covers faults in materials and workmanship for 6 years.
+  colourways:
+  - name: Black
+    shell: coated-baida-ripstop
+  - name: Chestnut
+    shell: coated-baida-ripstop
+  - name: Deep Ocean
+    shell: coated-baida-ripstop
+  checks:
+  - date: '2026-12-24'
+    source: bellroy-venture-hauler-pack-57l
+    basis: page
+    method: Maker page for this size in the US view (oz, inches, USD), and the catalogue record behind that page for style BVFA (g, cm). Unlabelled dimensions read as H × W × D.
+    fields:
+    - name
+    - fabric.shell
+    - volume_l
+    - weight_g
+    - dims_cm
+    - price
+    - warranty
+    - colourways
+    - shoulder_strap
+  card:
+    opens:
+      value: clamshell
+      words: "Three-sided clamshell opening"
+      basis: page
+      source: bellroy-venture-hauler-pack-57l
+      read: '2026-12-24'
+      quote: "Three-sided clamshell opening for big access to the main drop-in section"
+    laptop_access: null
+    laptop_fits: null
+    zips:
+    - words: "Lockable, uncoated YKK main zip"
+      basis: page
+      source: bellroy-venture-hauler-pack-57l
+      read: '2026-12-24'
+      quote: "Lockable YKK main zipper, uncoated for smooth operation and under-plane durability"
+    max_load: null
+    hip_belt: null
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets: null
+    hidden_pocket: null
+    luggage_pass_through:
+      value: true
+      basis: page
+      source: bellroy-venture-hauler-pack-57l
+      read: '2026-12-24'
+      quote: "Horizontal luggage pass-through that doubles as a grab handle"
+features:
+- id: bellroy-venture-hauler-pack-57l-feature
+  text: "A seam-sealed upper pocket keeps wet kit separate from the main compartment."
+  scope: design
+  status: approved
+  sources:
+  - bellroy-venture-hauler-pack-57l
+  applies_to:
+  - bellroy-venture-hauler-pack-57l-coated-baida-ripstop
+claims: []

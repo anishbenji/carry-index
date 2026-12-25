@@ -4738,3 +4738,57 @@ nomads-nation-goruck-gr2-26l:
   published: '2025-10-09'
   archived: null
   last_ok: '2026-12-25'
+bellroy-venture-grab-pack-27l:
+  url: https://bellroy.com/products/venture-grab-pack
+  kind: maker-page
+  publisher: Bellroy
+  archived: null
+  last_ok: '2026-12-24'
+pack-hacker-bellroy-venture-grab-pack:
+  url: https://www.packhacker.com/travel-gear/bellroy/venture-grab-pack/
+  kind: review
+  publisher: Pack Hacker
+  archived: null
+  last_ok: '2026-12-24'
+bellroy-venture-hauler-pack-57l:
+  url: https://bellroy.com/products/venture-hauler-pack
+  kind: maker-page
+  publisher: Bellroy
+  archived: null
+  last_ok: '2026-12-24'
+bellroy-venture-travel-pack-26l:
+  url: https://bellroy.com/products/venture-travel-pack
+  kind: maker-page
+  publisher: Bellroy
+  archived: null
+  last_ok: '2026-12-24'
+pack-hacker-bellroy-venture-travel-pack-26l:
+  url: https://www.packhacker.com/travel-gear/bellroy/venture-travel-pack-26l/
+  kind: review
+  publisher: Pack Hacker
+  archived: null
+  last_ok: '2026-12-24'
+bellroy-lite-travel-pack-30l:
+  url: https://bellroy.com/products/lite-travel-pack?size=30l
+  kind: maker-page
+  publisher: Bellroy
+  archived: null
+  last_ok: '2026-12-24'
+pack-hacker-bellroy-lite-travel-pack-30l:
+  url: https://www.packhacker.com/travel-gear/bellroy/lite-travel-pack-30l/
+  kind: review
+  publisher: Pack Hacker
+  archived: null
+  last_ok: '2026-12-24'
+bellroy-lite-travel-pack-38l:
+  url: https://bellroy.com/products/lite-travel-pack?size=38l
+  kind: maker-page
+  publisher: Bellroy
+  archived: null
+  last_ok: '2026-12-24'
+the-gadgeteer-bellroy-lite-travel-pack-38l:
+  url: https://the-gadgeteer.com/2025/04/11/bellroy-lite-38l-travel-pack-review-light-lite-is-right/
+  kind: review
+  publisher: The Gadgeteer
+  archived: null
+  last_ok: '2026-12-24'

@@ -2241,6 +2241,27 @@
   },
   {
     "file": "site.spec.ts",
+    "title": "a bag page's fabric links to its own note as the version changes, with scripts=true",
+    "tag": "light",
+    "reason": "Checks the text and address of the Fabric cell shown; dark changes colour only.",
+    "proof": "Run 25 Dec 2026: with the nylon family linked to a note that does not exist it failed desktop-light and phone-light."
+  },
+  {
+    "file": "site.spec.ts",
+    "title": "a bag page's fabric links to its own note as the version changes, with scripts=false",
+    "tag": "light",
+    "reason": "Checks the text and address of the Fabric cell shown; dark changes colour only.",
+    "proof": "Run 25 Dec 2026: with the nylon family linked to a note that does not exist it failed desktop-light and phone-light."
+  },
+  {
+    "file": "site.spec.ts",
+    "title": "every fabric name linked on a bag page goes to a note the site has, at a section it has",
+    "tag": "once",
+    "reason": "Reads the served HTML and the notes it links to; width and colour change neither.",
+    "proof": "Run 25 Dec 2026: with the nylon family linked to a note that does not exist it failed desktop-light, a 404 where 200 was expected."
+  },
+  {
+    "file": "site.spec.ts",
     "title": "a bag page's switches, points and sources work without scripts",
     "tag": "light",
     "reason": "Branches on oneColumn(page) for no-JS drawing switch; dark adds no branch.",
@@ -3099,5 +3120,89 @@
     "tag": "phone-light",
     "reason": "Sets a 390x780 window, where the zoom buttons hang over the chart; dark changes colour only.",
     "proof": "Run 24 Dec 2026: with no scroll the upper bag's top was 123 px under the buttons; scrolling when both were already in view moved the page 57 px. Both failed phone-light."
+  },
+  {
+    "file": "section-links.spec.ts",
+    "title": "every contents link on /fabrics lands on its heading",
+    "tag": "light",
+    "reason": "Sets 390 px on the phone and 1280 px on the desktop itself; dark changes colour only.",
+    "proof": "Run 25 Dec 2026: with sections and source lists skipped until near the viewport it failed desktop-light and phone-light, #missing landing 1,464 px off at 1280 px."
+  },
+  {
+    "file": "section-links.spec.ts",
+    "title": "every contents link on /fabrics/ultra lands on its heading",
+    "tag": "light",
+    "reason": "Sets 390 px on the phone and 1280 px on the desktop itself; dark changes colour only.",
+    "proof": "Run 25 Dec 2026: with sections and source lists skipped until near the viewport it failed desktop-light and phone-light, #sources landing 811 px off at 1280 px."
+  },
+  {
+    "file": "section-links.spec.ts",
+    "title": "every contents link on /fabrics/x-pac lands on its heading",
+    "tag": "light",
+    "reason": "Sets 390 px on the phone and 1280 px on the desktop itself; dark changes colour only.",
+    "proof": "Run 25 Dec 2026: with sections and source lists skipped until near the viewport it failed desktop-light and phone-light, #living landing 1,293 px off at 1280 px."
+  },
+  {
+    "file": "section-links.spec.ts",
+    "title": "every contents link on /fabrics/nylon lands on its heading",
+    "tag": "light",
+    "reason": "Sets 390 px on the phone and 1280 px on the desktop itself; dark changes colour only.",
+    "proof": "Run 25 Dec 2026: with sections and source lists skipped until near the viewport it failed desktop-light and phone-light, #sources landing 947 px off at 1280 px."
+  },
+  {
+    "file": "section-links.spec.ts",
+    "title": "every contents link on /fabrics/uhmwpe lands on its heading",
+    "tag": "light",
+    "reason": "Sets 390 px on the phone and 1280 px on the desktop itself; dark changes colour only.",
+    "proof": "Run 25 Dec 2026: with sections and source lists skipped until near the viewport it failed desktop-light and phone-light, #house landing 466 px off at 1280 px."
+  },
+  {
+    "file": "section-links.spec.ts",
+    "title": "every contents link on /glossary lands on its heading",
+    "tag": "light",
+    "reason": "Sets 390 px on the phone and 1280 px on the desktop itself; dark changes colour only.",
+    "proof": "Run 25 Dec 2026: with sections and source lists skipped until near the viewport it failed desktop-light and phone-light, #sources landing 1,274 px off at 1280 px."
+  },
+  {
+    "file": "section-links.spec.ts",
+    "title": "contents links land on their headings by keyboard, in the address and without scripts",
+    "tag": "light",
+    "reason": "Sets 390 px on the phone and 1280 px on the desktop itself; dark changes colour only.",
+    "proof": "Run 25 Dec 2026: with sections and source lists skipped until near the viewport it failed desktop-light and phone-light, #living on the X-Pac note landing 1,292 to 1,488 px off each way at 1280 px."
+  },
+  {
+    "file": "section-links.spec.ts",
+    "title": "Back from a source or a section returns to the link that was followed",
+    "tag": "light",
+    "reason": "Sets 390 px on the phone and 1280 px on the desktop itself; dark changes colour only.",
+    "proof": "Run 25 Dec 2026: with sections and source lists skipped until near the viewport it failed desktop-light and phone-light, the link to source 52 on the X-Pac note coming back 1,672 px away at 1280 px."
+  },
+  {
+    "file": "large-text.spec.ts",
+    "title": "the comparison table of /backpacks keeps words whole in its Fabric column with large text on a phone",
+    "tag": "phone-light",
+    "reason": "Sets phone widths itself, the only ones the rule covers; dark changes colour only.",
+    "proof": "Run 25 Dec 2026: without the column's least width it failed phone-light, words breaking over several lines at 390 px with text at 150%."
+  },
+  {
+    "file": "large-text.spec.ts",
+    "title": "the comparison table of /slings keeps words whole in its Fabric column with large text on a phone",
+    "tag": "phone-light",
+    "reason": "Sets phone widths itself, the only ones the rule covers; dark changes colour only.",
+    "proof": "Run 25 Dec 2026: without the column's least width it failed phone-light, words breaking over several lines at 390 px with text at 150%."
+  },
+  {
+    "file": "large-text.spec.ts",
+    "title": "the comparison table of /pouches keeps words whole in its Fabric column with large text on a phone",
+    "tag": "phone-light",
+    "reason": "Sets phone widths itself, the only ones the rule covers; dark changes colour only.",
+    "proof": "Run 25 Dec 2026: without the column's least width it failed phone-light, words breaking over several lines at 390 px with text at 150%."
+  },
+  {
+    "file": "large-text.spec.ts",
+    "title": "the home page's introduction and numbers stay on a phone's screen with large text",
+    "tag": "phone-light",
+    "reason": "Sets phone widths itself, the only ones the rule covers; dark changes colour only.",
+    "proof": "Run 25 Dec 2026: with the one-column rule on the browser's own text size it failed phone-light, the page 322 px wide at 320 px with text at 150%."
   }
 ]
