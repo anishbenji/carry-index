@@ -133,6 +133,14 @@ export const DRAWINGS: Readonly<Record<string, string>> = {
   "bellroy-lite-travel-pack-30l": "bellroy-lite-travel-pack-30l",
   "bellroy-lite-travel-pack-38l": "bellroy-lite-travel-pack-38l",
   "bellroy-venture-ready-pack-26l": "bellroy-venture-ready-pack-26l",
+  "orbitkey-daily-tote-16l": "daily-tote-16l",
+  "orbitkey-daily-tote-21l": "daily-tote-21l",
+  "thule-aion-sling-2l": "thule-aion-sling-2l",
+  "thule-aion-duffel-35l": "thule-aion-duffel-35l",
+  "thule-aion-travel-backpack-28l": "thule-aion-travel-backpack-28l",
+  "thule-aion-travel-backpack-40l": "thule-aion-travel-backpack-40l",
+  "tortuga-travel-backpack-34l": "tortuga-travel-backpack-34l",
+  "tortuga-travel-backpack-40l": "tortuga-travel-backpack-40l",
 };
 
 /** Required unless `BODY_CENTRES` declares one absent (`absentViews`). */
@@ -820,6 +828,39 @@ export const BODY_BOXES: Readonly<Record<string, BodyBoxes>> = {
     front: [179, 2535.5, [0, 0, 1505, 2573]],
     back: [174.5, 2539, [0, 0, 1570, 2573]],
   },
+  "daily-tote-16l": {
+    front: [1102, 2372, [0, 0, 1940, 2500]],
+    back: [1102, 2372, [0, 0, 2102, 2500]],
+  },
+  "daily-tote-21l": {
+    front: [1049, 2372, [0, 0, 2121, 2500]],
+  },
+  "thule-aion-sling-2l": {
+    front: [711, 2366, [0, 0, 4013, 2500]],
+    back: [665, 2226, [0, 0, 4094, 2500]],
+  },
+  "thule-aion-duffel-35l": {
+    front: [840, 2214, [0, 0, 2935, 2500]],
+    back: [862, 2368, [0, 0, 3162, 2500]],
+  },
+  "thule-aion-travel-backpack-28l": {
+    front: [328, 2367, [0, 0, 1661, 2500]],
+    back: [334, 2362, [0, 0, 1652, 2500]],
+  },
+  "thule-aion-travel-backpack-40l": {
+    front: [275, 2367, [0, 0, 1632, 2500]],
+    back: [323, 2351, [0, 0, 1579, 2500]],
+  },
+  "tortuga-travel-backpack-34l": {
+    front: [280, 2372, [0, 0, 1656, 2500]],
+    side: [232, 2372, [0, 0, 1706, 2500]],
+    back: [264, 2372, [0, 0, 1705, 2500]],
+  },
+  "tortuga-travel-backpack-40l": {
+    front: [259, 2372, [0, 0, 1586, 2500]],
+    side: [259, 2372, [0, 0, 2374, 2500]],
+    back: [242, 2372, [0, 0, 1621, 2500]],
+  },
 };
 
 /** Where a view's width or depth line is centred: `[centre, width]`, the body's middle and the viewBox's width it was
@@ -974,6 +1015,14 @@ export const BODY_CENTRES: Readonly<
   "bellroy-lite-travel-pack-30l": { front: [864.5, 1763], side: null, back: [930, 1771] },
   "bellroy-lite-travel-pack-38l": { front: [882.5, 1789], side: [620.5, 1353], back: [968.5, 1896] },
   "bellroy-venture-ready-pack-26l": { front: [752.5, 1505], side: null, back: [776, 1570] },
+  "daily-tote-16l": { front: [968, 1940], side: null, back: [1050, 2102] },
+  "daily-tote-21l": { front: [1059, 2121], side: null, back: null, iso: null },
+  "thule-aion-sling-2l": { front: [1956, 4013], side: null, back: [2079, 4094] },
+  "thule-aion-duffel-35l": { front: [1486, 2935], side: null, back: [1615, 3162] },
+  "thule-aion-travel-backpack-28l": { front: [830, 1661], side: null, back: [845, 1652] },
+  "thule-aion-travel-backpack-40l": { front: [816, 1632], side: null, back: [790, 1579] },
+  "tortuga-travel-backpack-34l": { front: [776, 1656], side: [1098, 1706], back: [910, 1705] },
+  "tortuga-travel-backpack-40l": { front: [795, 1586], side: [1688, 2374], back: [824, 1621] },
 };
 
 /** The views a set's `BODY_CENTRES` row declares it does not have. */
@@ -1097,6 +1146,10 @@ export const SCALED_VIEWS: Readonly<Record<string, readonly View[]>> = {
   "bellroy-venture-travel-pack-26l": ["front", "back"], // +5.7 % and +6.7 %.
   "bellroy-lite-travel-pack-30l": ["back"], // -3.9 % against the front, as it has no side view.
   "bellroy-lite-travel-pack-38l": ["front", "back"], // +7.9 % and +3.9 %.
+  "thule-aion-sling-2l": ["back"], // -5.7 % against the front, as it has no side view.
+  "thule-aion-duffel-35l": ["back"], // +9.6 % against the front, as it has no side view.
+  "thule-aion-travel-backpack-40l": ["back"], // -3.1 % against the front, as it has no side view.
+  "tortuga-travel-backpack-34l": ["front", "back"], // -2.2 % and -1.5 %.
 };
 
 /** A listing fit: the share of its band's scale its views are drawn at, and its ¾'s height over theirs. */
@@ -1139,6 +1192,10 @@ export const LISTING_FIT: Readonly<Record<string, ListingFit>> = {
   "bellroy-venture-ready-sling-2-5l": { views: 1, iso: 2.484 },
   // The ¾ with its body as tall as the front's.
   "bellroy-venture-travel-crossbody-3l": { views: 1, iso: 1.16 },
+  // The 40L's front and side, hip belt included, fill the 307 px pair. The 34L shares its scale, so the two keep their
+  // true proportion. The ¾ keeps the mean of the views' drawn heights.
+  "tortuga-travel-backpack-34l": { views: 0.865, iso: 1.18 },
+  "tortuga-travel-backpack-40l": { views: 0.865, iso: 1.18 },
 };
 
 /**
