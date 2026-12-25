@@ -34,6 +34,13 @@ model:
     shows_variant: aer-day-sling-4-max-ultra-400x
     credit: Carry Journal
     permission: own
+  - file: drawings/aer-day-sling-4-max-ultra/sketch/aer-day-sling-4-max-ultra-sketch-open.svg
+    kind: drawing
+    view: open
+    label: Main compartment
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
   photos: []
   reviews: []
   pitch:

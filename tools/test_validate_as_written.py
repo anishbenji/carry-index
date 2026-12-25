@@ -15,6 +15,10 @@ def volume(litres):
     return {'volume_l': litres}
 
 
+def expanding(litres, larger):
+    return {'volume_l': litres, 'expands_to_l': larger}
+
+
 def grams(figure):
     return {'units': {'weight': {'metric': {'g': figure, 'from': 'maker'}}}}
 
@@ -36,6 +40,22 @@ CASES = [
     ('volume', '25–30 L', volume(25), PASS),
     ('volume', '25L + 5L', volume(25), PASS),
     ('volume', '25L, expandable to 30L', volume(52), SLIP),
+    ('volume', '25L, expandable to 30L', expanding(25, 30), PASS),
+    ('volume', '25L, expandable to 30L', expanding(25, 33), SLIP),
+    ('volume', '25L, expandable to 30L', expanding(24, 30), SLIP),
+    ('volume', '30L expanded, 25L standard', expanding(25, 30), PASS),
+    ('volume', '30L expanded, 25L standard', expanding(24, 30), SLIP),
+    ('volume', '30L expanded, 25L standard', expanding(25, 33), SLIP),
+    ('volume', '45 L / 2,746 cu in, expands to 65 L / 3,967 cu in', expanding(45, 65), PASS),
+    ('volume', '45 L / 2,746 cu in, expands to 65 L / 3,967 cu in', expanding(44, 65), SLIP),
+    # One figure printed: the volume is still compared, and the larger figure counts as not compared.
+    ('volume', '45 L', expanding(45, 65), ([1, 1], 0)),
+    ('volume', '44 L', expanding(45, 65), ([1, 1], 1)),
+    ('volume', '65 L', expanding(45, 65), ([1, 1], 1)),
+    ('volume', '45 L / 2,746 cu in', expanding(45, 65), ([1, 1], 0)),
+    ('volume', '2,746 cu in / 44 L', expanding(45, 65), ([1, 1], 1)),
+    ('volume', '2,746 cu in', expanding(45, 65), ([0, 2], 0)),
+    ('volume', '45L, expands to 65L', {'expands_to_l': 65}, SLIP),
     ('volume', '1,857 cu in (30 L)', volume(30), PASS),
     ('volume', '1,857 cu in', volume(30), UNREAD),
     ('weight', '950–1,000 g', grams(950), PASS),

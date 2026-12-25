@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { makerId } from "../apps/web/src/scripts/listing-rules.ts";
 import type { GuideUnit } from "../apps/web/test/density-guides.ts";
 import { guidesFor } from "../apps/web/test/density-guides.ts";
 import { FABRIC_PAGES } from "../packages/deploy/src/fabric-pages.ts";
@@ -31,7 +32,6 @@ for (const [path, width] of LISTS.flatMap((path) => [320, 390, 1280].map((width)
     const total = await listCount(request, path);
     await expect(pick.locator("option")).toHaveCount(total + 1);
     await pick.focus();
-    await pick.press("Home");
     for (let n = 1; n <= total; n++) {
       await pick.press("ArrowDown");
       const option = pick.locator("option").nth(n);
@@ -42,7 +42,8 @@ for (const [path, width] of LISTS.flatMap((path) => [320, 390, 1280].map((width)
       const builds = (await output.textContent())?.split(" · ").pop()?.split(" / ") ?? [];
       expect(new Set(builds).size).toBe(builds.length);
     }
-    await pick.press("Home");
+    // No Home key in this test: on a Mac it scrolls the page, which can still be moving at the first tap.
+    await pick.selectOption("-1");
     for (let i = 0; i < total; i++) {
       const mark = page.locator(`#vplot [data-point="${i}"] .build-dot`).last();
       await mark.evaluate((e) => e.scrollIntoView({ block: "center" }));
@@ -284,6 +285,69 @@ for (const path of ["/backpacks", "/slings"])
     expect(bags).toBeGreaterThan(0);
     expect(wrong).toEqual([]);
   });
+
+/** A maker whose backpacks are all in one fabric other than nylon, so its filter leaves one colour in the chart's key and
+ *  hides nylon, the first. */
+function oneFabricMaker(): string {
+  const fabrics = new Map<string, Set<string>>();
+  for (const { brand, category, builds } of exportedModels()) {
+    if (category !== "backpack") continue;
+    const seen = fabrics.get(brand) ?? new Set();
+    for (const b of builds) for (const fabric of [b.fabric, ...(b.alsoFabrics ?? [])]) seen.add(fabric);
+    fabrics.set(brand, seen);
+  }
+  const [maker] = [...fabrics].find(([, seen]) => seen.size === 1 && !seen.has("nylon")) ?? [];
+  if (!maker) throw new Error("no maker's backpacks are all in one fabric other than nylon");
+  return makerId(maker);
+}
+
+test("a filter that hides fabric colours moves nothing below the chart's key", { tag: "@once" }, async ({ page }) => {
+  const plot = page.locator("#vplot");
+  const colours = plot.locator("small span:visible");
+  const lines = () =>
+    colours.evaluateAll((spans) => new Set(spans.map((span) => span.getBoundingClientRect().top)).size);
+  const left = () => colours.first().evaluate((span) => span.getBoundingClientRect().left);
+  /** The height under the drawing on a small phone, held sideways, then upright with larger text and with its own. */
+  const depths = async () => {
+    const found: number[] = [];
+    for (const [width, height, text] of [
+      [568, 320, "100%"],
+      [320, 568, "150%"],
+      [320, 568, "100%"],
+    ] as const) {
+      await page.setViewportSize({ width, height });
+      await page.evaluate((size) => {
+        document.documentElement.style.fontSize = size;
+      }, text);
+      found.push(
+        await plot.evaluate(
+          (el) =>
+            el.getBoundingClientRect().bottom - (el.querySelector(".chart-wrap")?.getBoundingClientRect().bottom ?? 0),
+        ),
+      );
+    }
+    return found;
+  };
+  await gotoReady(page, "/backpacks#map");
+  await plot.scrollIntoViewIfNeeded();
+  await plot.locator("[data-point]").first().waitFor();
+  const before = await depths();
+  const all = await colours.allTextContents();
+  const start = await left();
+  expect(await lines(), "the key wraps before the filter").toBeGreaterThan(1);
+
+  await gotoReady(page, `/backpacks?maker=${oneFabricMaker()}#map`);
+  await plot.scrollIntoViewIfNeeded();
+  await plot.locator("[data-dim]").first().waitFor();
+  await expect(colours).toHaveCount(1);
+  await expect(colours).not.toHaveText(all[0] ?? "");
+  expect(await depths()).toEqual(before);
+  expect(await left()).toBe(start);
+
+  await plot.getByRole("button", { name: "Clear filters" }).click();
+  await expect(colours).toHaveText(all);
+  expect(await depths()).toEqual(before);
+});
 
 test("on a list of one fabric the chart names each version it gives a weight for", async ({ page }) => {
   const model = exportedListing().find((m) => new Set(m.builds.map((b) => b.weightGrams)).size > 1);
