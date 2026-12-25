@@ -348,6 +348,18 @@ export function hangRoom(views: readonly (Drawing | undefined)[], heightPx: numb
   return hang > clearance + LINE_GAP ? Math.ceil(hang - clearance) : 0;
 }
 
+/** The px between the ink of a lone back that is cut (`loneBackCut`) and its width line. */
+const LONE_BACK_GAP = 10;
+
+/**
+ * The height in px a bag page cuts a lone back's drawing to, so that its width line sits `LONE_BACK_GAP` under the bag
+ * (`BACK_INK`); undefined for a back drawn whole. The cut row has no strap clearance (bag.css).
+ */
+export function loneBackCut(back: Drawing, heightPx: number): number | undefined {
+  if (back.ink === undefined) return undefined;
+  return Math.round(viewSize(back, heightPx).height * back.ink + LONE_BACK_GAP - LINE_GAP);
+}
+
 /** A drawing without measurements still fits its column. */
 export function unscaledDrawingHeight(set: DrawingSet | undefined): number {
   const views = drawingViews(set);
