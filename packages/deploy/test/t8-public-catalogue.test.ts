@@ -46,7 +46,15 @@ const build = {
     inches: { height: 6.5, width: 8.9, depth: 2.6 },
     source: campaign,
   },
-  expandsTo: { litres: 45, source: campaign },
+  expandsTo: {
+    litres: 45,
+    source: campaign,
+    size: {
+      mm: { height: 620, width: 310, depth: 210 },
+      inches: { height: 24.4, width: 12.2, depth: 8.3, converted: true },
+      source: campaign,
+    },
+  },
   packedWeight: { grams: 470, pounds: 1.04, converted: true, source: campaign },
   shoulderStrap: { minMm: 740, maxMm: 1400, minInches: 29.1, maxInches: 55.1, source: campaign },
   waistFit: { minMm: 680, maxMm: 1050, minInches: 27, maxInches: 41.5, source: campaign },
@@ -171,6 +179,8 @@ const model = {
   drawings: [
     { view: "front", file: "drawings/example/sketch/example-sketch-front.svg" },
     { view: "open", file: "drawings/example/sketch/example-sketch-open.svg", label: "Pocket" },
+    { view: "front", file: "drawings/example-b/sketch/example-b-sketch-front.svg", version: "example-pack-30l" },
+    { view: "front", file: "drawings/example-c/sketch/example-c-sketch-front.svg", expanded: true },
   ],
   claims: { for: [scopedClaim], against: [scopedClaim], notes: [scopedClaim] },
   makerSays: [{ appliesTo: [build.slug], text: "Stands up on its own.", sources: [source] }],

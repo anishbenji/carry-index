@@ -74,7 +74,7 @@ export type SizedBuild = PublicBuild & { capacityLitres: number };
 export const isSized = (build: PublicBuild): build is SizedBuild => build.capacityLitres !== null;
 
 export function litresOf(build: PublicBuild): number {
-  if (!isSized(build)) throw new Error(`${build.slug} has no volume to plot`);
+  if (!isSized(build)) throw new Error(`${build.slug} has no volume`);
   return build.capacityLitres;
 }
 

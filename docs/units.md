@@ -135,6 +135,16 @@ as_written:
 The larger figure must be more than `volume_l`, and its check names `expands_to_l`. It reads "expands to 65 L" beside
 the volume in both unit systems. Weight per litre, ranks, sorting, filters and charts use `volume_l` only.
 
+Where the maker also gives the outside at that volume, a bag with one version can hold it, checked as
+`expands_to_dims_cm`, with the maker's inches where it prints them (`expands_to_dims_in`), else ours to one decimal:
+
+```yaml
+expands_to_dims_cm: {h: 62, w: 31, d: 21}
+```
+
+It needs a drawing set of the expanded bag, each row marked `expanded: true`. Both sizes need the same views, with the
+front, side, back, three-quarter and open ones among them; the export and `tools/validate.py` refuse the bag otherwise.
+
 ### Packed size, weight, strap length and waist
 
 A build can give any of these four figures. The bag page shows each one with its own source. This example

@@ -28,6 +28,7 @@ import {
 } from "./content-routes.ts";
 import type { TypeSection } from "./directory.ts";
 import { TYPE_SECTIONS, typePath } from "./directory.ts";
+import type { DrawingPanelSet } from "./drawing-sets.ts";
 import type { DrawingSet } from "./drawings.ts";
 
 import { formatCapacity, formatFabric, formatRange, shownBase, shownFabrics } from "./format.ts";
@@ -906,6 +907,7 @@ export function RefList(props: {
 export function BagPage(props: {
   model: PublicModel;
   drawing: DrawingSet | undefined;
+  panels?: readonly DrawingPanelSet[] | undefined;
   references: PublicCatalogue["references"];
   rank?: BagRank | undefined;
 }) {
@@ -953,7 +955,7 @@ export function BagPage(props: {
         <h2 class="display" id="specH">
           Spec sheet
         </h2>
-        <BagCard model={props.model} drawing={props.drawing} rank={props.rank} />
+        <BagCard model={props.model} drawing={props.drawing} panels={props.panels} rank={props.rank} />
       </section>
       <Show when={n > 1}>
         <div class="builds-sec">

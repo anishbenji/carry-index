@@ -71,6 +71,25 @@ test("at A4 widths, the print layout of every bag page shows every drawing and p
   }
 });
 
+test("the space held for the airline bars is not printed, on a bag page and a list card", {
+  tag: "@once",
+}, async ({ page }) => {
+  // Never answered, so the bars stay unloaded, as they are for a reader who prints before scrolling to them.
+  await page.route("**/assets/summary-*.json", () => {});
+  for (const path of ["/bags/peak-design-travel-backpack-30l", "/slings"]) {
+    await page.goto(path);
+    const slot = page.locator(".card .af").first();
+    const height = () => slot.evaluate((el) => el.getBoundingClientRect().height);
+    expect(await height(), `${path} on screen`).toBeGreaterThan(150);
+    await page.emulateMedia({ media: "print" });
+    await expect(slot).toBeEmpty();
+    expect(await height(), `${path} in print`).toBeLessThanOrEqual(2);
+    // Room under the sheet would print as a blank last page when the footer ends a page.
+    await expect(page.locator("body"), path).toHaveCSS("padding-bottom", "0px");
+    await page.emulateMedia({ media: null });
+  }
+});
+
 const A4 = { format: "A4", margin: { top: "1cm", right: "1cm", bottom: "1cm", left: "1cm" } };
 
 /** Serves every drawing and photo as a square of its own size, and returns the size given to each path. */

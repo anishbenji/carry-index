@@ -50,6 +50,49 @@ class PackedFiguresTest(unittest.TestCase):
                 self.assertEqual(len(errors), refused)
         self.assertFalse(VARIANT.is_valid(dict(BUILD, expands_to_l=0)))
 
+    def test_expanded_size_needs_its_volume_and_a_public_check(self):
+        size = {'h': 62, 'w': 31, 'd': 21}
+        whole = dict(BUILD, volume_l=18, expands_to_l=40, dims_cm={'h': 44, 'w': 31, 'd': 13}, expands_to_dims_cm=size,
+                     checks=[dict(CHECK, fields=['expands_to_dims_cm'])])
+        VARIANT.validate(whole)
+        without = {k: v for k, v in whole.items() if k != 'expands_to_l'}
+        own = dict(whole, checks=[dict(CHECK, fields=['expands_to_dims_cm'], basis='own')])
+        for build, refused in [(whole, 0), (without, 1), (own, 1), (dict(whole, checks=[]), 1)]:
+            errors = []
+            validate.check_expansion(build, 'example-pack', errors)
+            self.assertEqual(len(errors), refused)
+        for height, refused in [(24.4, 0), (30, 1)]:
+            errors = []
+            validate.check_lengths(dict(whole, expands_to_dims_in={'h': height, 'w': 12.2, 'd': 8.3}), 'x', errors)
+            self.assertEqual(len(errors), refused)
+
+    def test_drawing_sets(self):
+        media = Draft202012Validator({'$defs': DEFS, '$ref': '#/$defs/media'})
+        ids = [{'id': 'a'}, {'id': 'b'}, {'id': 'old', 'record': 'comparison'}]
+        grown = [{'id': 'a', 'expands_to_dims_cm': {'h': 62, 'w': 31, 'd': 21}}]
+
+        every = 'front side back three-quarter open'
+
+        def rows(views='front side', **mark):
+            out = [dict(file='x-sketch-open.svg', kind='drawing', view=v, credit='own', permission='own', **mark,
+                        **({'label': 'Inside'} if v == 'open' else {})) for v in views.split()]
+            for row in out:
+                media.validate(row)
+            return out
+
+        for drawings, variants, refused in [
+                (rows(), ids, 0), ([], ids, 0), (rows() + rows(version='b'), ids, 0),
+                (rows(every) + rows(every, expanded=True), grown, 0),
+                (rows(version='b'), ids, 1), (rows() + rows(version='a') + rows(version='b'), ids, 1),
+                (rows() + rows(version='old'), ids, 1),
+                (rows(), grown, 1), (rows() + rows(expanded=True), ids, 1),
+                (rows(every) + rows('front', expanded=True), grown, 1), (rows() + rows(expanded=True), grown, 1),
+                *[(rows(v) + rows(v, expanded=True), grown, 1) for v in (every.replace(lost, '') for lost in every.split())],
+                (rows(every) + rows(every, expanded=True), grown + ids[1:], 1)]:
+            errors = []
+            validate.check_drawings({'drawings': drawings}, 'x', errors, variants)
+            self.assertEqual(len(errors), refused, errors)
+
     def test_incomplete_or_nonpositive(self):
         for fields in [{'packed': {'dims_in': SIZE['dims_in']}}, {'packed': {'weight_with_cord_g': 0}},
                        {'packed': dict(SIZE, dims_cm={'h': 15, 'w': 0, 'd': 6})},
