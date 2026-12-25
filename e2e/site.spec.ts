@@ -295,6 +295,17 @@ async function checkEarlyRequests(page: Page, checked: EarlyPage): Promise<void>
       },
       path.startsWith("/bags/") ? drawingSources(sets[path.slice("/bags/".length)]) : [],
     );
+  /** The bag's back and ¾ drawings: which are lazy, which a reader sees and which follow the front and side. */
+  const rowDrawings = () =>
+    page.evaluate(() => {
+      const views = [...document.querySelectorAll("main .draw .v-fs img")];
+      return [...document.querySelectorAll<HTMLImageElement>("main .draw .v-bi img")].map((img) => ({
+        url: img.src,
+        loading: img.loading,
+        shown: img.checkVisibility({ visibilityProperty: true, opacityProperty: true }),
+        afterViews: views.every((view) => view.compareDocumentPosition(img) & Node.DOCUMENT_POSITION_FOLLOWING),
+      }));
+    });
   const refused = (address: string, allowed: string[]) => {
     const url = new URL(address);
     const known = url.search === "" || drawingAddresses.includes(url.pathname + url.search);
@@ -394,6 +405,17 @@ async function checkEarlyRequests(page: Page, checked: EarlyPage): Promise<void>
       expect(accepted, `${path}: the bag's own drawing, one condition broken at a time`).toEqual([
         "meets every condition",
       ]);
+      const rowShown = async (css: Record<string, string>) => {
+        const row = page.locator("main .draw .v-bi");
+        await row.evaluate((el: HTMLElement, css) => Object.assign(el.style, css), css);
+        const shown = (await rowDrawings()).map((view) => view.shown);
+        await row.evaluate((el: HTMLElement) => el.removeAttribute("style"));
+        return shown;
+      };
+      const inView = !oneColumn(page);
+      expect(await rowShown({}), `${path}: its back and ¾`).toEqual([inView, inView]);
+      for (const css of [{ visibility: "hidden" }, { opacity: "0" }])
+        expect(await rowShown(css), `${path}: its back and ¾ with ${JSON.stringify(css)}`).toEqual([false, false]);
     }
   }
   const cdp = await page.context().newCDPSession(page);
@@ -445,15 +467,7 @@ async function checkEarlyRequests(page: Page, checked: EarlyPage): Promise<void>
           }));
         });
         const own = photos.filter((photo) => `/bags/${photo.bag}` === path).map((photo) => photo.path);
-        const lazyViews = await page.evaluate(() => {
-          const views = [...document.querySelectorAll("main .draw .v-fs img")];
-          return [...document.querySelectorAll<HTMLImageElement>("main .draw .v-bi img")].map((img) => ({
-            url: img.src,
-            loading: img.loading,
-            shown: img.checkVisibility(),
-            afterViews: views.every((view) => view.compareDocumentPosition(img) & Node.DOCUMENT_POSITION_FOLLOWING),
-          }));
-        });
+        const lazyViews = await rowDrawings();
         expect(lazyViews, path).toHaveLength(2);
         for (const view of lazyViews) {
           expect(view.loading, view.url).toBe("lazy");

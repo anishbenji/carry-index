@@ -6,6 +6,7 @@ test("Escape inside the open Filter and sort panel closes it and returns to its 
 }, async ({ page }) => {
   for (const path of ["/backpacks", "/bags", "/slings"]) {
     await gotoReady(page, path);
+    await expect(page.locator("[data-facets][data-ready]")).toBeVisible();
     const button = page.locator("[data-facets-open]");
     const panel = page.locator("#facets");
     await button.press("Enter");
