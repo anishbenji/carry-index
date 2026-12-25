@@ -11,8 +11,8 @@ import { blockInlines, contentPages, inlines, loadContent } from "../build/notes
 import { BagsPage } from "../src/BagsPage.tsx";
 import { fabricPath } from "../src/content-routes.ts";
 import { HomePage } from "../src/HomePage.tsx";
-import { bagFabricPath } from "../src/listing-view.ts";
 import type { Block } from "../src/markdown.ts";
+import { BagPage } from "../src/pages.tsx";
 import { initDirectory } from "../src/scripts/directory-dom.ts";
 
 const repo = join(import.meta.dirname, "../../..");
@@ -104,19 +104,20 @@ function filterNames(models: readonly PublicModel[]): Set<string> {
 }
 
 it("has every fabric in the data in each place it should be", () => {
-  const { models, listing } = catalogue();
+  const { models, listing, references } = catalogue();
   const builds = models.flatMap((model) => model.builds);
   const listed = new Set<string>(builds.flatMap((b) => [b.fabric, ...(b.alsoFabrics ?? [])]));
   const noted = readdirSync(join(repo, "content/materials/articles")).map((file) => file.replace(/\.md$/, ""));
   const fabrics = [...new Set([...listed, ...noted])].filter((id) => !NOT_FABRICS.includes(id));
   const [base] = models;
   if (!base) throw new Error("the catalogue has no bag");
-  // A fabric that is neither listed nor in GRADES gets no bag, so each place that needs one is reported missing.
+  // A listed fabric's family has its id for a name, whatever other fabrics its bags are in. One that is neither listed
+  // nor in GRADES gets no bag, so each place that needs one is reported missing.
   const bags = fabrics.flatMap((id) => {
     const grade = GRADES[id];
     const shell = grade
       ? { style: grade, family: grade }
-      : builds.find((b) => b.fabric === id && !b.alsoFabrics)?.shellFabrics[0];
+      : builds.flatMap((b) => b.shellFabrics).find(({ family }) => family.toLowerCase() === id);
     return shell ? [madeUp(base, id, shell)] : [];
   });
 
@@ -149,8 +150,11 @@ it("has every fabric in the data in each place it should be", () => {
     glossary: (id) => glossary.has(fabricPath(id)),
     "bag filter": (id) => filters.has(label(id)),
     "bag page link": (id) => {
-      const build = bags.find(({ slug }) => slug === id)?.builds[0];
-      return build?.shellFabrics.some(({ style }) => bagFabricPath(style, build) === fabricPath(id)) ?? false;
+      const bag = bags.find(({ slug }) => slug === id);
+      if (!bag) return false;
+      const page = show(() => <BagPage model={bag} drawing={undefined} references={references} />);
+      const style = bag.builds[0]?.shellFabrics[0]?.style;
+      return [...page.querySelectorAll(`a[href="${fabricPath(id)}"]`)].some((link) => link.textContent === style);
     },
     "note's bags": (id) => {
       const article = articles.get(id);
