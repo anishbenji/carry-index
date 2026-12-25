@@ -624,12 +624,12 @@ it("keeps full chart names on the published sling and UHMWPE listings", () => {
     "aer-day-sling-4-max / rework-toshi-sling-6l-v2",
     "aer-day-sling-4-max / rework-toshi-sling-6l-v2",
     "aer-street-sling / pioneer-carry-a4u-sling-2-0",
+    "alpaka-flight-sling-1l / fyro-citta-sling-1l",
     "fyro-citta-sling-3l / tomtoc-explorer-t21-s",
   ]);
   expect(overlappingPairs(slingsOnly)).toEqual([
     "aer-day-sling-4-max / rework-toshi-sling-6l-v2",
     "aer-day-sling-4-max / rework-toshi-sling-6l-v2",
-    "alpaka-flight-sling-1l / fyro-citta-sling-1l",
     "fyro-citta-sling-3l / tomtoc-explorer-t21-s",
   ]);
   expectMarksApart(uhmwpe);
@@ -2350,6 +2350,16 @@ describe("staticSite", () => {
         ["uhmwpe", "nylon", "nylon/page/2", "x-pac", "canvas", "ecopak"].map((page) => `backpacks/${page} in cards`),
       ),
     );
+  }, 30_000);
+
+  it("gives a list page the chart's stylesheet without its comments", async () => {
+    const scripts = ["bags", "large-list", "large-combined", "weight-chart"];
+    const chunks = scripts.map((name) => [`assets/${name}-AbCdEfGh.js`, { type: "chunk" as const, code: "go();\n" }]);
+    const { sources, generate } = await started(["bags"], MADE_UP);
+    await generate({ ...WITH_LISTING, ...Object.fromEntries(chunks) });
+    const css = /<style>([\s\S]*?)<\/style>/.exec(sources.get("backpacks.html") ?? "")?.[1] ?? "";
+    expect(css).toContain("#vplot");
+    expect(css).not.toContain("/*");
   }, 30_000);
 
   it("reads a version only the UHMWPE list draws at its height, when that list takes the backpacks' sheet", async () => {

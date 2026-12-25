@@ -240,19 +240,25 @@ for (const [path, width] of LISTS.flatMap((path) => [390, 1280].map((width) => [
                 ?.textContent?.trim(),
             ),
           );
-        // The owner accepted these five without a name on a phone, the NIID NEO N1L in D713. Picking or tapping one still
-        // shows it.
-        expect(unnamed.sort()).toEqual(
-          path === "/slings" && width === 390
+        // The owner accepted these without a name (24 Dec 2026). Picking or tapping one still shows it.
+        const accepted =
+          width === 390
             ? [
+                "ALPAKA Flight Sling (2L)",
                 "ALPAKA Flight Sling Pro (2.5L)",
                 "ALPAKA Momentum Sling",
                 "Aer Day Sling 4",
+                "Aer Street Sling",
                 "Bellroy Essentials Sling",
-                "NIID NEO N1L",
+                "Bellroy Venture Ready Sling 2.5L",
+                "Moment Everything Sling 4L",
+                "Pioneer Carry A4U Sling 2.0",
+                // Imperial captions leave its name room.
+                ...(unit === "g/L" ? ["Rework Gear Toshi Sling 6L V2"] : []),
+                "tomtoc Explorer-T21 Sling Bag S",
               ]
-            : [],
-        );
+            : ["ALPAKA Flight Sling (1L)"];
+        expect(unnamed.sort()).toEqual(path === "/slings" ? accepted : []);
       }
     }
   });

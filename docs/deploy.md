@@ -363,10 +363,13 @@ read it. Only approve public material. This workflow starts after it lands on `m
    run's `preview-site` by the summarized artifact ID into runner temp. Immediately before the gate, it
    checks the PR is still open against main at the approved head. The site and graph are inputs. Main's
    `bin.ts preview` seals and scans the site, emits its own `wrangler.jsonc`, checks the graph and requires
-   exactly one `X-Robots-Tag: noindex` for each of the six preview URLs before starting Wrangler.
+   exactly one `X-Robots-Tag: noindex` for each previewed page in `builtPages` (`/`, `/bags`, `/backpacks`,
+   the fabric backpack pages, `/bags/aer-city-pack-2`, `/fabrics/ultra`, any built combined listing, and every
+   numbered or comparison fallback page) before starting Wrangler.
    Both Workers use the same dry run, upload, verification, promotion and rollback checks.
-5. The credential-free smoke step compares six pages byte for byte and checks all seven security headers,
-   exact `X-Robots-Tag: noindex`, every redirect with a query, `/bags#backpacks` and a past-end 404.
+5. The credential-free smoke step compares every page in `builtPages` byte for byte and checks all seven security
+   headers, exact `X-Robots-Tag: noindex`, every redirect with a query, `/bags#backpacks` and a past-end 404 on
+   `/backpacks` and each built combined listing.
    Every short-address rule from main must still be present. The summary says when main has none.
    A PR that deliberately changes a short-address redirect fails the preview smoke check until main carries the change.
    A separate runner collects one Lighthouse run on `/backpacks`, prints scores in the summary and keeps
