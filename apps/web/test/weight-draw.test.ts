@@ -263,3 +263,27 @@ it("can leave the volume scale continuous even with a distant bag", () => {
   expect([chart.from, chart.skip]).toEqual([0, 0]);
   expect(chart.x0 + chart.dx).toBe(73);
 });
+
+it.each([false, true])(
+  "draws a structured bag as a dot, an ultralight one as a square and a packable one as a ring, dark %s",
+  async (dark) => {
+    const bags = records(
+      ["structured", "ultralight", "packable"].map((kind, i) => [kind, kind, kind, i, [[1 + i, 200, 0, "0.44 lb"]]]),
+    );
+    const scale = chartScale(bags, "slings");
+    const { shapes } = await draw(bags, 348, 560, null, false, dark, async () => {}, undefined, scale);
+    const mark = (kind: string) => {
+      const group = all(shapes).find(([, attrs]) => attrs["data-m"] === kind)?.[2] as Shape[];
+      const dots = group.filter(([, attrs]) => attrs.class === "build-dot");
+      expect(dots, kind).toHaveLength(1);
+      return dots[0] as Shape;
+    };
+    const [colour] = dark ? scale.night : scale.light;
+    const [dot, square, ring] = [mark("structured"), mark("ultralight"), mark("packable")];
+    expect([dot, square, ring].map(([tag]) => tag)).toEqual(["circle", "rect", "circle"]);
+    expect([dot, square].map(([, { fill }]) => fill)).toEqual([colour, colour]);
+    expect(square[1].width).toBe(square[1].height);
+    // A ring is hollow: its line takes the fabric's colour and its middle the outline of the filled marks.
+    expect([ring[1].stroke, ring[1].fill]).toEqual([colour, dot[1].stroke]);
+  },
+);

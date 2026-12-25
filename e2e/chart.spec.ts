@@ -21,6 +21,23 @@ const COLOURS: Record<ColorScheme, { rays: string[]; fabrics: string[] }> = {
 const METRIC = [800, 560, 400, 280, 200, 140, 100].map((rate) => `${rate} g/L`);
 const IMPERIAL = [1, 2, 3, 4, 5].map((rate) => `${rate} L/lb`);
 
+const channels = (colour: string): number[] =>
+  colour.startsWith("#")
+    ? [1, 3, 5].map((at) => Number.parseInt(colour.slice(at, at + 2), 16))
+    : (colour.match(/[\d.]+/g) ?? []).map(Number).slice(0, 3);
+
+function contrast(a: string, b: string): number {
+  const luminance = (colour: string) => {
+    const [r = 0, g = 0, b = 0] = channels(colour).map((c) => {
+      const s = c / 255;
+      return s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+    });
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+  const [la, lb] = [luminance(a), luminance(b)];
+  return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
+}
+
 const schemeOf = (projectName: string): ColorScheme => (projectName.endsWith("-dark") ? "dark" : "light");
 const svgOf = (page: Page) => page.locator("#vplot svg.chart");
 
@@ -79,11 +96,22 @@ async function expectChartIn(page: Page, scheme: ColorScheme): Promise<void> {
         .evaluateAll((lines) => lines.map((line) => line.getAttribute("color"))),
     )
     .toEqual(rays);
+  const strokes = await svgOf(page)
+    .locator(".ray")
+    .evaluateAll((lines) =>
+      lines.map((line) => {
+        const { strokeWidth, strokeDasharray } = getComputedStyle(line);
+        return `${strokeWidth} / ${strokeDasharray}`;
+      }),
+    );
+  expect(new Set(strokes)).toEqual(new Set(["1.25px / 6px, 5px"]));
   const marks = await svgOf(page)
     .locator(".build-dot,stop")
     .evaluateAll((all) => all.map((el) => el.getAttribute("stop-color") ?? el.getAttribute("fill") ?? ""));
   expect(new Set(marks.filter((paint) => !paint.startsWith("url(")))).toEqual(new Set(fabrics));
   const contrasts = await textContrasts(page);
+  const ground = contrasts[0]?.background ?? "";
+  for (const fabric of fabrics) expect(contrast(fabric, ground), `${fabric} marks`).toBeGreaterThanOrEqual(3);
   for (const label of METRIC) expect(contrasts.map((t) => t.text)).toContain(label);
   for (const t of contrasts) {
     expect(t.ratio, `"${t.text}" against the chart background`).toBeGreaterThanOrEqual(4.5);

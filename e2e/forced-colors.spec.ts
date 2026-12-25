@@ -140,12 +140,22 @@ test("forced colours keep the chart's marks and key visible on the contrast them
       await expect(svg).toHaveAttribute("aria-busy", "false");
       const painted = await svg.evaluate((root) => {
         const all = (selector: string, paint: "fill" | "stroke") =>
-          [...root.querySelectorAll(selector)].map((el) => getComputedStyle(el)[paint]);
+          [...root.querySelectorAll(selector)].map((el) => {
+            const s = getComputedStyle(el);
+            return { colour: s[paint], alpha: Number(s.opacity) * Number(s[`${paint}Opacity`]) };
+          });
         return { text: all("text", "fill"), rays: all(".ray", "stroke"), bars: all(".range-bar", "stroke") };
       });
       for (const [what, paints] of Object.entries(painted)) {
         expect(paints.length, `${theme}, ${unit}: ${what} drawn`).toBeGreaterThan(0);
-        for (const paint of paints) expect(paint, `${theme}, ${unit}: ${what}`).toBe(canvasText);
+        for (const { colour, alpha } of paints) {
+          expect(colour, `${theme}, ${unit}: ${what}`).toBe(canvasText);
+          const [r, g, b] = channels(colour);
+          expect(
+            contrast(over(`rgba(${r}, ${g}, ${b}, ${alpha})`, canvas), canvas),
+            `${theme}, ${unit}: ${what} as painted`,
+          ).toBeGreaterThanOrEqual(what === "text" ? 4.5 : 3);
+        }
       }
     }
     await page.locator('[data-units-set="metric"]').click();

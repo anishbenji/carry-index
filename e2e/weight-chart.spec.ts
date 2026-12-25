@@ -302,7 +302,11 @@ for (const [path, width] of LISTS.flatMap((path) => [390, 1280].map((width) => [
     }
   });
 }
-for (const path of ["/backpacks", "/slings"])
+for (const [path, types] of [
+  ["/backpacks", ["backpack"]],
+  ["/slings", ["sling", "crossbody"]],
+  ["/pouches", ["pouch"]],
+] as const)
   test(`a fabric filter leaves every bag on ${path} marked in that fabric's colour`, async ({ page }) => {
     await gotoReady(page, `${path}?fabric=x-pac#map`);
     const plot = page.locator("#vplot");
@@ -321,13 +325,20 @@ for (const path of ["/backpacks", "/slings"])
             : [value];
         });
       return {
-        bags: bags.length,
+        bags: bags.map((bag) => bag.dataset.m),
         wrong: bags
           .filter((bag) => ![...bag.querySelectorAll(".build-dot")].flatMap(colours).includes(colour))
           .map((bag) => bag.dataset.m),
       };
     });
-    expect(bags).toBeGreaterThan(0);
+    // The rest are dimmed. A bag stays when any of its versions is in the fabric.
+    const matching = exportedModels().filter(
+      (m) =>
+        types.some((type) => type === m.category) &&
+        m.builds.some((b) => [b.fabric, ...(b.alsoFabrics ?? [])].includes("x-pac")),
+    );
+    expect(bags.length).toBeGreaterThan(0);
+    expect(bags.sort()).toEqual(matching.map(({ slug }) => slug).sort());
     expect(wrong).toEqual([]);
   });
 
