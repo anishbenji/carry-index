@@ -39,25 +39,25 @@ const specValues = (root: Element, label: string) => specCells(root, label).map(
 describe("HomePage drawing approval", () => {
   const model = CATALOGUE.models[0] as PublicModel;
   const fixture = model.builds[0] as PublicBuild;
-  const ct21 = (changes: Partial<PublicBuild> = {}): PublicModel => ({
+  const dragonfly = (changes: Partial<PublicBuild> = {}): PublicModel => ({
     ...model,
-    slug: "ctactical-ct21-lite",
+    slug: "ula-dragonfly-36l",
     category: "backpack",
     builds: [
       {
         ...fixture,
-        slug: "ct21-lite-ultra200x",
-        capacityLitres: 27,
-        dimensionsMm: { height: 475, width: 300, depth: 150 },
+        slug: "36l-ultra-dragonfly",
+        capacityLitres: 36,
+        dimensionsMm: { height: 508, width: 300, depth: 150 },
         ...changes,
       },
     ],
   });
 
-  it.each([{ slug: "replacement" }, { dimensionsMm: { height: 476, width: 300, depth: 150 } }])(
+  it.each([{ slug: "replacement" }, { dimensionsMm: { height: 509, width: 300, depth: 150 } }])(
     "rejects an unsigned build or changed height: %j",
     (changes) => {
-      const { root, done } = mount(() => <HomePage models={[ct21(changes)]} backpacks={false} />);
+      const { root, done } = mount(() => <HomePage models={[dragonfly(changes)]} backpacks={false} />);
       try {
         expect(root.querySelector(".line .up svg")).toBeNull();
       } finally {
@@ -67,43 +67,46 @@ describe("HomePage drawing approval", () => {
   );
 
   it.each([undefined, "200X"])("uses the approved build's version name, with short name %s", (shortName) => {
-    const build = ct21({ name: "Material 200X", shortName });
+    const build = dragonfly({ name: "Material 200X", shortName });
     const { root, done } = mount(() => <HomePage models={[build]} backpacks={false} />);
     try {
-      expect(text(root.querySelector(".line .cap"))).toContain(`${shortName ?? "Material 200X"}, 27 L`);
+      expect(text(root.querySelector(".line .cap"))).toContain(`${shortName ?? "Material 200X"}, 36 L`);
     } finally {
       done();
     }
   });
 
   it("links a bag with several versions to the version it shows", () => {
-    const bag = ct21();
-    const other = { ...fixture, slug: "ct21-lite-other", name: "Other", weightGrams: fixture.weightGrams + 100 };
+    const bag = dragonfly();
+    const other = { ...fixture, slug: "36l-other-dragonfly", name: "Other", weightGrams: fixture.weightGrams + 100 };
     const { root, done } = mount(() => (
       <HomePage models={[{ ...bag, builds: [other, ...bag.builds] }]} backpacks={false} />
     ));
     try {
       expect(root.querySelector('.line a[href^="/bags/"]')?.getAttribute("href")).toBe(
-        "/bags/ctactical-ct21-lite#v-ct21-lite-ultra200x",
+        "/bags/ula-dragonfly-36l#v-36l-ultra-dragonfly",
       );
     } finally {
       done();
     }
   });
 
-  it("shows the EDX as its ULTRA version alone, and as the Lite once that lighter version is listed", () => {
-    const version = (slug: string, weightGrams: number, height: number): PublicBuild => ({
+  it("shows a bag's approved version alone, and its lighter approved version once that is listed", () => {
+    const version = (slug: string, weightGrams: number, height: number, name: string): PublicBuild => ({
       ...fixture,
-      slug: `matador-x-carryology-edx-${slug}`,
+      slug,
+      name,
+      shortName: undefined,
       weightGrams,
-      capacityLitres: 20,
+      capacityLitres: 36,
       dimensionsMm: { height, width: 300, depth: 150 },
     });
-    const ultra = version("ultra-backpack", 520, 450);
-    const lite = version("lite-backpack", 371, 454);
+    // No bag in the line-up has two approved versions, so the heavier one borrows another bag's approval.
+    const heavier = version("superlite-backpack", 1000, 530, "Robic");
+    const lighter = version("36l-ultra-dragonfly", 879, 508, "ULTRA");
     const line = (builds: PublicModel["builds"]) => {
-      const edx: PublicModel = { ...model, slug: "matador-edx", name: "EDX", category: "backpack", builds };
-      const { root, done } = mount(() => <HomePage models={[edx]} backpacks={false} />);
+      const bag: PublicModel = { ...dragonfly(), name: "Dragonfly 36L", builds };
+      const { root, done } = mount(() => <HomePage models={[bag]} backpacks={false} />);
       try {
         return {
           caption: text(root.querySelector(".line .cap")),
@@ -115,16 +118,32 @@ describe("HomePage drawing approval", () => {
         done();
       }
     };
-    const before = line([ultra]);
-    expect(before.caption).toContain("EDX 20 L");
-    expect(before.href).toBe("/bags/matador-edx");
+    const before = line([heavier]);
+    expect(before.caption).toContain("Dragonfly 36 L");
+    expect(before.href).toBe("/bags/ula-dragonfly-36l");
     expect(before.drawing).toBeDefined();
 
-    const after = line([ultra, lite]);
-    expect(after.caption).toContain("EDX Lite, 20 L");
-    expect(after.href).toBe("/bags/matador-edx#v-matador-x-carryology-edx-lite-backpack");
-    expect(after.weight).toMatch(/^371\sg$/);
+    const after = line([heavier, lighter]);
+    expect(after.caption).toContain("Dragonfly ULTRA, 36 L");
+    expect(after.href).toBe("/bags/ula-dragonfly-36l#v-36l-ultra-dragonfly");
+    expect(after.weight).toMatch(/^879\sg$/);
     expect(after.drawing).toBe(before.drawing);
+  });
+
+  it.each([
+    ["36L Dragonfly Pack", 36, "Dragonfly Pack ULTRA, 36 L"],
+    ["35L Dragonfly Pack", 36, "35L Dragonfly Pack ULTRA, 36 L"],
+    ["18.5L Dragonfly Pack", 18.5, "Dragonfly Pack ULTRA, 18.5 L"],
+    ["18X5L Dragonfly Pack", 18.5, "18X5L Dragonfly Pack ULTRA, 18.5 L"],
+  ])("drops a leading size only when it repeats the volume shown: %s", (name, capacityLitres, caption) => {
+    const bag = { ...dragonfly({ name: "ULTRA", shortName: undefined, capacityLitres }), name };
+    const { root, done } = mount(() => <HomePage models={[bag]} backpacks={false} />);
+    try {
+      expect(text(root.querySelector(".line .cap b"))).toBe(caption.replace(/ ULTRA.*$/, ""));
+      expect(text(root.querySelector(".line .cap"))).toContain(caption);
+    } finally {
+      done();
+    }
   });
 });
 
