@@ -435,8 +435,8 @@ for (const tag of ["@once", "@phone-light"] as const) {
       },
     );
     // Images that have arrived are drawn and animations have ended, so only the HTML still to come can move anything.
-    const settled = (page: Page) =>
-      page.evaluate(async () => {
+    const settled = async (page: Page) => {
+      await page.evaluate(async () => {
         // A lazy image loads only once it is laid out near the view; waiting on one that is not would never end.
         const shown = [...document.images].filter((img) => {
           const box = img.getBoundingClientRect();
@@ -444,12 +444,17 @@ for (const tag of ["@once", "@phone-light"] as const) {
           return img.loading !== "lazy" || (img.getClientRects().length > 0 && near);
         });
         await Promise.all(shown.map((img) => img.decode().catch(() => undefined)));
-        const moving = document
-          .getAnimations()
-          .filter((a) => !(a instanceof CSSAnimation && a.animationName === "show"));
-        await Promise.all(moving.map((a) => a.finished));
-        await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(done))));
       });
+      // Checked on every frame: `finished` settles only when Chromium draws one, and a page at rest may never do so.
+      await page.waitForFunction(() =>
+        document
+          .getAnimations()
+          .every((a) => a.playState === "finished" || (a instanceof CSSAnimation && a.animationName === "show")),
+      );
+      await page.evaluate(
+        () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(done)))),
+      );
+    };
     try {
       for (const [only, pagePath, name, after, last, shows, paintedFirst] of PAUSES) {
         if (only !== tag) continue;

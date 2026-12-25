@@ -130,7 +130,8 @@ test("forced colours keep the chart's marks and legend visible on the contrast t
   const settle = async () => {
     await page.locator("#map").scrollIntoViewIfNeeded();
     await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
-    await page.evaluate(() => Promise.all(document.getAnimations().map((a) => a.finished)));
+    // Checked on every frame: `finished` settles only when Chromium draws one, and a page at rest may never do so.
+    await page.waitForFunction(() => document.getAnimations().every((a) => a.playState === "finished"));
   };
   for (const theme of SITE_THEMES) {
     await open(page, "/pouches", theme);

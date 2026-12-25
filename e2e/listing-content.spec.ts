@@ -138,15 +138,34 @@ test("every approved listing view loads in order on scroll and bag drawings load
       const slug = await card.getAttribute("data-model");
       if (!slug) throw new Error("Card without model");
       const expected = drawingViews(sets[slug]).map(([, drawing]) => drawing.src);
-      const images = card.locator(".draw img");
+      // Each drawing in turn is scrolled to and must load while in view. The whole card goes in one call: a call or more
+      // for each of the hundreds of drawings took most of this test's time.
+      const views = await card.locator(".draw img").evaluateAll(async (images) => {
+        const seen: { src: string | null; loading: string | null; loaded: boolean }[] = [];
+        for (const image of images as HTMLImageElement[]) {
+          const until = performance.now() + 5000;
+          let loaded = false;
+          while (!loaded && performance.now() < until) {
+            image.scrollIntoView({ block: "center", inline: "center", behavior: "instant" });
+            await new Promise((frame) => requestAnimationFrame(frame));
+            const box = image.getBoundingClientRect();
+            const across = box.width > 0 && box.right > 0 && box.left < innerWidth;
+            const down = box.height > 0 && box.bottom > 0 && box.top < innerHeight;
+            const shown = across && down && image.checkVisibility({ visibilityProperty: true });
+            loaded = shown && image.complete && image.naturalWidth > 0;
+          }
+          seen.push({ src: image.getAttribute("src"), loading: image.getAttribute("loading"), loaded });
+        }
+        return seen;
+      });
       expect(
-        await images.evaluateAll((images) => images.map((image) => image.getAttribute("src"))),
+        views.map(({ src }) => src),
         `${path}: ${slug} exact views`,
       ).toEqual(expected);
-      for (const [index, image] of (await images.all()).entries()) {
-        if (index >= 2) await expect(image).toHaveAttribute("loading", "lazy");
-        await image.scrollIntoViewIfNeeded();
-        await expect.poll(() => fetched.has(expected[index] ?? "")).toBe(true);
+      for (const [index, { src, loading, loaded }] of views.entries()) {
+        if (index >= 2) expect(loading, `${path}: ${src} is lazy`).toBe("lazy");
+        expect(loaded, `${path}: ${src} loads when scrolled to`).toBe(true);
+        await expect.poll(() => fetched.has(src ?? ""), `${path}: ${src} is requested`).toBe(true);
       }
     }
   }
@@ -360,14 +379,13 @@ async function expectInstantThemeChange(page: Page, colorScheme: string | null |
   const fadeOf = () => imperial.evaluate((el) => getComputedStyle(el).transitionDuration);
   await expect.poll(fadeOf).toBe("0.12s, 0.12s, 0.12s");
   // Let setup fades finish before counting theme-switch transitions.
-  await page.evaluate(async () => {
-    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
-    await Promise.all(
-      [...document.querySelectorAll(".seg, .seg *")].flatMap((el) =>
-        el.getAnimations().map((a) => a.finished.catch(() => {})),
-      ),
-    );
-  });
+  await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+  // Checked on every frame: `finished` settles only when Chromium draws one, and a page at rest may never do so.
+  await page.waitForFunction(() =>
+    [...document.querySelectorAll(".seg, .seg *")].every((el) =>
+      el.getAnimations().every((a) => a.playState === "finished"),
+    ),
+  );
   await page.evaluate(() => {
     const w = window as Window & { cjFades?: number };
     w.cjFades = 0;

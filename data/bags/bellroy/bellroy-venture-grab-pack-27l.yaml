@@ -28,6 +28,12 @@ model:
     shows_variant: bellroy-venture-grab-pack-27l-coated-baida-ripstop
     credit: Carry Journal
     permission: own
+  - file: drawings/bellroy-venture-grab-pack-27l/sketch/bellroy-venture-grab-pack-27l-sketch-side.svg
+    kind: drawing
+    view: side
+    shows_variant: bellroy-venture-grab-pack-27l-coated-baida-ripstop
+    credit: Carry Journal
+    permission: own
   - file: drawings/bellroy-venture-grab-pack-27l/sketch/bellroy-venture-grab-pack-27l-sketch-open.svg
     kind: drawing
     view: open

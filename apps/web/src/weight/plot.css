@@ -228,7 +228,13 @@
   html:has(.pinned):not(:has(.away)) {
     scroll-padding-bottom: 25vh;
   }
-  /* Over the chart, so it stays where it is when they come. */
+  /*
+   * Over this gap and the chart's empty 25 px top margin: they cover none of the plot, and the chart stays where it is
+   * when they come. In rem, as their height past that margin grows with the reader's text.
+   */
+  #vplot .plot-zoom {
+    margin-bottom: 1.25rem;
+  }
   #vplot .plot-zoom div {
     position: absolute;
     top: 100%;
@@ -261,15 +267,12 @@
 #vplot [inert] {
   visibility: hidden;
 }
-@media (scripting: none) {
-  #vplot .plot-zoom {
+@media print, (scripting: none) {
+  #vplot :is(.plot-controls, .plot-zoom) {
     display: none;
   }
 }
 @media print {
-  #vplot :is(.plot-controls, .plot-zoom) {
-    display: none;
-  }
   #vplot svg.chart {
     height: 180mm;
     overflow: hidden;

@@ -681,24 +681,24 @@ contract shared with the v29 page templates:
   When there is no saved unit choice, the controls apply the time-zone default after first paint.
   `build/site.ts` gives it to pages with only footer units (`usesUnits` finds no `data-i` span, `.u-m` or `.u-i`
   text, or units control). This includes the fabric pages, glossary, Learn, About, Sources and 404. The footer
-  snippet loads `controls`. The bag directory and bag pages use the full snippet with `bag-controls`,
-  home uses its own full snippet with `home-controls`,
+  snippet loads `controls`. Bag pages use the full snippet with `bag-controls`,
+  home and the bag directory use it with `home-controls`,
   and the listing uses the full snippet with `listing-controls` via `hasListingSurface`. The CSP lists a hash
   for each of the four snippets.
 - **Controls scripts (four self-contained entries from `apps/web/src/scripts/controls-dom.ts`, zero shared chunks)**:
   - `controls.ts` → `assets/controls-<hash8>.js` (fabric notes, glossary, about, sources, 404): runs
     `initThemeControls` — reveals `[data-controls="prefs"]`, wires theme switching (`[data-theme-cycle]`,
-    `[data-theme-set]`, `[data-theme-select]`), holds `:root.theme-switching` for two animation frames on theme change,
+    `[data-theme-set]`), holds `:root.theme-switching` for two animation frames on theme change,
     follows the fabric notes' `.sheet-nav` strip, and keeps scroll boxes (`.table-scroll`, `.table-wrap`, `.chart-wrap`)
     in the tab order only while they scroll (`ResizeObserver`). `keepSourceNumber` notes in the history entry which
     source number (`sup a`) a keyboard reader followed, and focuses it again on Back.
-  - `controls-bag.ts` → `assets/bag-controls-<hash8>.js` (bag pages and `/bags`): runs `initBagControls` — theme
-    switching, units switching (`[data-units-set]`, `[data-units-select]`, `pageshow` bfcache sync), build-switch
-    announcements (`[data-bsw-status]`), scroll-box tab stops, and `<template>` activation for `/bags`'s directory
-    script. Carries no fabric-note nav, no return-to-bag state and no listing code.
-  - `controls-home.ts` → `assets/home-controls-<hash8>.js` (home): theme and units switching, with no gallery, photo
-    viewer or airline fit code.
-  - `controls-listing.ts` → `assets/listing-controls-<hash8>.js` (the listing): runs `initListingControls` — bag-page
+  - `controls-bag.ts` → `assets/bag-controls-<hash8>.js` (bag pages): runs `initBootedBagControls` — theme
+    switching, units switching (`[data-units-set]`, `pageshow` bfcache sync), build-switch
+    announcements (`[data-bsw-status]`) and scroll-box tab stops — then the gallery, photo viewer and airline fit.
+    Carries no fabric-note nav, no return-to-bag state and no listing code.
+  - `controls-home.ts` → `assets/home-controls-<hash8>.js` (home and `/bags`): runs `initBootedBagControls`
+    and activates the `<template>` holding `/bags`'s directory script, with no gallery, photo viewer or airline fit code.
+  - `controls-listing.ts` → `assets/listing-controls-<hash8>.js` (the listing): runs `initBootedListingControls` — bag-page
     controls plus return-to-your-bag scroll restoration (`keepPlace`) and the first-interaction loader that dynamically
     imports the listing island.
 - **Listing island (`apps/web/src/scripts/listing.ts` → `assets/listing-<hash8>.js`)** loads on first interaction
@@ -772,7 +772,12 @@ builds table and its bold row headers scoped to `.builds-sec tbody th`, the back
 The gallery and full-screen viewer rules are absent from every other page.
 `src/listing.css` imports `styles.css` and `card.css` and adds the listing's own rules (its tokens, hero facts, page scope, fabric band,
 chart, the list of cards, listing controls, comparison table and its bold row headers scoped to
-`.table-scroll tbody th`, about section, title block) and is inlined into the listing, with the build switch rules after it. The bag
+`.table-scroll tbody th`, about section, title block) and is inlined into the listing, with the build switch rules after it.
+The directory (`/bags`) draws no card, chart or table: its sheet (`bags.css`) is `src/listing.css` without the blocks
+marked `--card` (all of `card.css`, marked where it is imported), `--catalogue`, `--comparison` and `--old-chart`, or the
+rules added for each list's cards. It keeps the blocks marked `--facets` (the jump links, filters and count, which the
+lists take too) and `--dir` (its own). The section titles and mark colours all of them share are in `src/titles.css`. The build
+fails if `/bags` matches a rule left out. The bag
 sheet carries only what bag pages use (site audit P-8, 30 Nov 2026: a bag page had the whole listing sheet, 199 of its
 283 rules matching nothing there). Because listing rules follow the shared card rules, a rule both use lives in `card.css`,
 and a listing rule that must override a bag rule of the same specificity stays below it. The fabric notes are close to
@@ -840,7 +845,7 @@ misplaced in the notes block fails the listing's build. Fabric pages of up to 20
 (`fabric-list.css`), and longer ones share `/backpacks`' numbered sheet (`large-list.css`). A combined list such as
 `/slings` takes a sheet of its own. Other pages are checked against those sheets too. The CSS budget applies to each
 sheet; the listing sheet holds every rule but those only such a list's own sheet needs. (ADR-0018 amendment, "Changed 2026-11-28".) The build also writes each
-sheet as pages get it to `dist/client.sheets/` (`listing.css`, `bag.css` with the longest drawing and photo rules a bag page has, `notes.css`, `home.css`, `fabric-list.css`, `large-list.css`, a combined list's own sheet such as `slings.css`, and `shared.css`, the hub,
+sheet as pages get it to `dist/client.sheets/` (`listing.css`, `bags.css`, `bag.css` with the longest drawing and photo rules a bag page has, `notes.css`, `home.css`, `fabric-list.css`, `large-list.css`, a combined list's own sheet such as `slings.css`, and `shared.css`, the hub,
 about, sources and 404 pages' sheet), beside the site and never served, where `bun run size` measures each against the
 10 kB whole-site CSS budget, gzip and Brotli, and again at Cloudflare's edge levels.
 

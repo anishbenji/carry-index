@@ -1,9 +1,10 @@
 import type { Page, Route } from "@playwright/test";
 import { expect, test } from "@playwright/test";
+import { KEEP_DRAWING } from "./launch.ts";
 import { ONE_PAGE_SITE } from "./one-page.ts";
 
 // Disable font hinting so Linux headless Chromium wraps text at subpixel widths like macOS/phones.
-test.use({ baseURL: ONE_PAGE_SITE, launchOptions: { args: ["--font-render-hinting=none"] } });
+test.use({ baseURL: ONE_PAGE_SITE, launchOptions: { args: ["--font-render-hinting=none", KEEP_DRAWING] } });
 
 const LISTING = "/backpacks/uhmwpe";
 const ABOUT = "/about";

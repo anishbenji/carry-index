@@ -29,8 +29,13 @@ export default defineConfig({
   retries: 0,
   reporter: [["list"]],
   // A fixed time zone outside the United States, so the default units are metric wherever the suite runs (units rule
-  // 7); a test that needs a United States one sets its own.
-  use: { baseURL: `http://127.0.0.1:${PORT}`, timezoneId: "Europe/London" },
+  // 7); a test that needs a United States one sets its own. The switch is KEEP_DRAWING in e2e/launch.ts, written out
+  // here because Playwright cannot load one module for both this file and the tests when a config elsewhere imports it.
+  use: {
+    baseURL: `http://127.0.0.1:${PORT}`,
+    timezoneId: "Europe/London",
+    launchOptions: { args: ["--disable-best-effort-tasks"] },
+  },
   projects: COLOR_SCHEMES.flatMap((colorScheme) => [
     {
       name: `desktop-${colorScheme}`,
