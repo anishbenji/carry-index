@@ -12,7 +12,7 @@
 2. Both have the deferred weight chart, with the axes and guides of `/slings` and the same limits as every other list.
    The chart's usual rule leaves out 32 to 55 L on `/totes`, the gap between the 30 L and 60 L totes. The duffels have no
    gap wide enough to leave out.
-3. Duffel drawings on a phone may be as small as 75 px high. All duffels share one scale, set by the widest one, whose
+3. Duffel drawings may be as small as 75 px high. All duffels share one scale, set by the widest one, whose
    drawings must fit in a card. At that scale the lowest duffel is under the usual 122 px. No other type's minimum
    changes.
 4. The Crossbodies heading on `/bags` leads to `/slings#type=crossbody`, where `/crossbodies` already leads.
