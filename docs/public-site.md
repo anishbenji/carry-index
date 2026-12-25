@@ -521,8 +521,11 @@ comes from the bag's own height. `tiltedLines` in `src/drawing-scale.ts` places 
 height line square to it past its lower end, both at the drawing's scale. A list and a bag page fit the lines' room with
 the view (`viewWidth`). `e2e/true-length-lines.spec.ts` checks both kinds of line. On the bag page
 the bodies are 160 px high, and the second of a pair moves to a row of its own where the two do
-not fit side by side. A bag too wide for that is drawn smaller, until its views fit their rows and its width lines end
-inside the narrowest panel (`bagLayout`). `e2e/drawings-scale.spec.ts` checks the rendered result: each card and bag page draws exactly the boxed
+not fit side by side. A bag too wide for that is drawn smaller, until its views fit their rows and the right end
+of its front and back width lines is inside the narrowest panel (`bagLayout`). That rule does not count a line's left end or
+a side view's depth line. `e2e/photos.spec.ts` covers those: it fails when a live bag's page leaves under 3 px beside either
+end of any width or depth line. `e2e/drawings-scale.spec.ts` checks the rendered result: each card and bag page draws
+exactly the boxed
 views the build gives that model (from the catalogue export, read by the build's own loader), every boxed view's body
 base on the side view's base line within half a pixel, and each scaled view's body within 1.5 % of the side view's
 height.

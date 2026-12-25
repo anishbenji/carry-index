@@ -130,7 +130,7 @@ test(
   },
 );
 
-/** The least room a live bag may leave beside a width or depth line, which the page is laid out for (`lineFits`). */
+/** The least room a live bag may leave beside either end of a width or depth line (`bagLayout` counts some). */
 const LINE_ROOM = 3;
 
 async function checkLabelClearance(draw: Locator, slug: string, context: string) {

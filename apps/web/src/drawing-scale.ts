@@ -248,8 +248,8 @@ export interface BagLayout {
 }
 
 /**
- * Whether the width line of a row's last view ends inside the narrowest panel, to the whole pixel, as the views' boxes
- * are: `spare` is what the row's views leave of its room, half of it on each side.
+ * Whether the width line of a row's last view, a front or back, has its right end inside the narrowest panel, to the
+ * whole pixel, as the views' boxes are: `spare` is what the row's views leave of its room, half of it on each side.
  */
 const lineFits = (last: Drawing | undefined, heightPx: number, spare: number): boolean =>
   !last?.reach || Math.round(last.reach * heightPx - (viewSize(last, heightPx).width + spare) / 2) <= ROW_END;
@@ -259,9 +259,10 @@ const lineFits = (last: Drawing | undefined, heightPx: number, spare: number): b
  * that height, its ¾ as tall as the back's painted body (the front's in a set without a back) plus the strap clearance,
  * width line and label (28 px) and the room left under the back for what hangs below it (`hangRoom`), or as tall as the
  * bag where no size is given; the ¾ then yields any space the back leaves short (bag.css). A wider bag gets three rows,
- * at the greatest height to 160 at which its front, and its side and back, fit their rows, so no view is narrowed and
- * no width line passes the panel's edge; its ¾ is sized so that `isoPresence` comes to its set's presence, as far as its
- * row allows.
+ * at the greatest height to 160 at which its front, and its side and back, fit their rows, so no view is narrowed, and
+ * at which the right end of the front's and back's width lines is inside the panel (`lineFits`). A line's left end and a
+ * side's depth line are not counted: e2e/photos.spec.ts refuses a live bag with under 3 px beside either end of any
+ * line. Its ¾ is sized so that `isoPresence` comes to its set's presence, as far as its row allows.
  */
 export function bagLayout(set: DrawingSet | undefined, dims: boolean): BagLayout {
   const width = (drawing: Drawing | undefined, height: number) => (drawing ? viewWidth(drawing, height) : 0);
