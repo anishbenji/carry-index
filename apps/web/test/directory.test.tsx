@@ -1,7 +1,7 @@
 import { join } from "node:path";
 import type { PublicModel } from "@cj/schema";
 import { render } from "@solidjs/web";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { chartReferenceLabelFindings } from "../../../packages/checks/src/chart-labels.ts";
 import { allowListRow } from "../../../packages/deploy/src/allow-list.ts";
 import { crawlerFiles } from "../build/notes.ts";
@@ -25,6 +25,7 @@ import { cardKeys, figuresText } from "../src/listing-view.ts";
 import { BagPage } from "../src/pages.tsx";
 import { BACKPACK_FALLBACK_FILE, backpackFallbacks, TYPE_GROUPS } from "../src/routes.ts";
 import { initDirectory } from "../src/scripts/directory-dom.ts";
+import { openFiltered } from "../src/scripts/filtered-open.ts";
 import { parse, SORT } from "../src/scripts/listing-rules.ts";
 import { bagValue, selectedValue, selection } from "../src/scripts/version-selection.ts";
 import { modelSummary } from "../src/view.ts";
@@ -574,6 +575,66 @@ describe("the filters", () => {
     expect(pill("ULTRA").getAttribute("aria-pressed")).toBe("true");
     pill("UHMWPE").click();
     expect(shown()).toEqual(["mixed", "plain"]);
+  });
+
+  describe("an address with filters, as the page opens", () => {
+    const style = document.createElement("style");
+    style.textContent = ":root[data-q] .dir { visibility: hidden; }";
+    const root = document.documentElement;
+    beforeEach(() => {
+      root.dataset.q = "1";
+      document.head.append(style);
+    });
+    afterEach(() => {
+      delete root.dataset.q;
+      style.remove();
+    });
+    const applied = () => {
+      expect(shown()).toEqual(["a18", "two"]);
+      expect(get("[data-count]").textContent).toBe("2 of 4 bags · Volume: largest first");
+      expect([off(apply()), off(get("[data-facets-open]"))]).toEqual([true, false]);
+      expect(get("#facets").hidden).toBe(true);
+      expect(get("[data-facets-open]").getAttribute("aria-expanded")).toBe("false");
+      expect([input("from").value, input("to").value]).toEqual(["0", "19"]);
+      expect(root.dataset.q).toBeUndefined();
+    };
+
+    it("applies them before showing the list, whichever script comes first", async () => {
+      open("?volume=0-19&sort=capacity-desc");
+      openFiltered(document);
+      applied();
+
+      root.dataset.q = "1";
+      history.replaceState(null, "", "/bags?volume=0-19&sort=capacity-desc");
+      document.body.innerHTML = markup(BAGS);
+      openFiltered(document);
+      expect(shown()).toHaveLength(4);
+      expect(root.dataset.q).toBe("1");
+      initDirectory(document);
+      await Promise.resolve();
+      applied();
+    });
+
+    it("shows every bag when no value is valid, and leaves the address", () => {
+      open("?fabric=ULTRA!&sort=none");
+      openFiltered(document);
+      expect(shown()).toHaveLength(4);
+      expect(off(apply())).toBe(true);
+      expect(get("#facets").hidden).toBe(true);
+      expect(root.dataset.q).toBeUndefined();
+      expect(location.search).toBe("?fabric=ULTRA!&sort=none");
+    });
+
+    it("leaves them to the button once the whole list has been shown", () => {
+      style.remove();
+      open("?volume=0-19");
+      openFiltered(document);
+      expect(shown()).toHaveLength(4);
+      expect(off(apply())).toBe(false);
+      expect(root.dataset.q).toBeUndefined();
+      apply().click();
+      expect(shown()).toEqual(["a18", "two"]);
+    });
   });
 
   it("keeps one empty live message rendered before and after validation", () => {
