@@ -109,6 +109,15 @@ const imperialWeight = z.strictObject({
 /** A size in inches, positive and under 100 in. */
 const inches = z.number().positive().max(100);
 
+/** A length range the maker prints in both systems, with its source. */
+const lengthRange = z.strictObject({
+  minMm: wholeMm,
+  maxMm: wholeMm,
+  minInches: inches,
+  maxInches: inches,
+  source: checkedSource,
+});
+
 /** Kept for consumers of older catalogue exports. The site now ranks bags at render time. */
 const rank = z.strictObject({ position: z.int().positive().max(1000), of: z.int().positive().max(1000), line: label });
 
@@ -218,15 +227,9 @@ const publicBuild = bagSchema.extend({
       source: checkedSource,
     })
     .optional(),
-  shoulderStrap: z
-    .strictObject({
-      minMm: wholeMm,
-      maxMm: wholeMm,
-      minInches: inches,
-      maxInches: inches,
-      source: checkedSource,
-    })
-    .optional(),
+  shoulderStrap: lengthRange.optional(),
+  /** The waists a bag worn on its own waist strap fits. Not the strap's length, which leaves out the bag itself. */
+  waistFit: lengthRange.optional(),
   /** The shell fabric as the maker writes it. */
   fabricAsNamed: text.nullable(),
   /** The shell's listed fabrics (`data/materials.yaml`): the style (`ULTRA 400X`) and its family (`ULTRA X`). */
