@@ -233,7 +233,7 @@ describe("a multi-build card", () => {
         "At a glance",
         "30 L · 812 g · 27.1 g/L · $199",
         "Lightest UHMWPE backpack listed",
-        "Compared with the rest of its versions",
+        "Weight comparison",
         "422 g lighter than Heavy (812 g against 1 234 g)",
         "About the same weight as the nylon version (812 g, converted from the maker’s pounds)",
       ]);

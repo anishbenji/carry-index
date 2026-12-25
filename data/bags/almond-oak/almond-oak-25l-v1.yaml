@@ -58,6 +58,7 @@ variants:
     shell_as_written: 'PU-coated 280D nylon'
     lining: '100D nylon'
   volume_l: 25
+  expands_to_l: 30
   weight_g: 780
   dims_cm:
     h: 43.2
@@ -65,7 +66,7 @@ variants:
     d: 17.8
   as_written:
     weight: '780 g (1.7 lb)'
-    volume: '25L + 5L'
+    volume: '25L + 5L; "25L compact mode" and "Expands to 30L when needed" on the shop page archived on 3 July 2026'
   units:
     weight:
       metric:
@@ -95,6 +96,12 @@ variants:
     volume_l: 'The pack expands to 30 L.'
     dims_cm: 'Depth increases to about 230 mm when expanded.'
   checks:
+  - date: '2026-12-25'
+    source: almond-oak-25l-v1-shop-2026
+    basis: page
+    method: 'Maker shop page for the V1, archived on 3 July 2026; Key benefits'
+    fields: [expands_to_l]
+    note: 'The page is headed V1 Backpack and prints "25L compact mode" and "Expands to 30L when needed"; its product details print "25L + 5L expandable". Its photos and dimensions are those of this version.'
   - date: '2026-12-20'
     source: almond-oak-25l-v1
     basis: page

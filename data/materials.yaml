@@ -1742,3 +1742,25 @@ deadstock-nylon:
     basis: page
     method: Help article gives the Del Día front panel as a single nylon layer
     fields: [name]
+element-coated-nylon:
+  name: Element Coated Nylon
+  maker: Bellroy
+  family: nylon
+  construction: Woven nylon finished with a water-based wax resin and polyurethane coating
+  uhmwpe_role: none
+  uhmwpe_content:
+    published: false
+  in_uhmwpe_section:
+    decision: not-applicable
+  checks:
+  - date: '2026-12-24'
+    source: bellroy-venture-travel-crossbody-3l
+    basis: page
+    method: Main material on the maker's product page
+    fields: [name]
+  - date: '2026-12-24'
+    source: bellroy-our-materials
+    basis: page
+    method: Maker's materials page
+    fields: [name, uhmwpe_role]
+    note: Gives the weave, its two coatings, a matte, rubberlike texture and the colours Jet Black and Deep Ocean. No denier or mill.
