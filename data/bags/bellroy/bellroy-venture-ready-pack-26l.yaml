@@ -132,16 +132,11 @@ variants:
     laptop_access: null
     laptop_fits: null
     zips:
-    - words: "Water-resistant coated zips"
-      basis: page
-      source: bellroy-venture-ready-pack-26l
-      read: '2026-12-24'
-      quote: "Water-resistant coated zippers"
-    - words: "YKK external zips"
+    - words: "Water-resistant coated YKK zips"
       basis: page
       source: bellroy-venture-ready-pack-26l
       read: '2026-12-25'
-      quote: "Coated YKK zippers"
+      quote: "Water-resistant coated zippers / External zippers: Coated YKK zippers"
     max_load: null
     hip_belt: null
     load_lifters: null
