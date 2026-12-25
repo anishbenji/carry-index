@@ -380,9 +380,9 @@ export async function placeLabels(
   });
 
   // Placed structures (indexed by Y strip for fast collision queries)
-  const placed: PlacedLabel[] = [];
-  const labelStrips = strips<Box>();
-  const leaderStrips = strips<Line>();
+  let placed: PlacedLabel[] = [];
+  let labelStrips = strips<Box>();
+  let leaderStrips = strips<Line>();
   /** The height a pointer crosses, with room for its stroke. */
   const span = ({ y1, y2 }: Line) => [Math.min(y1, y2) - 4, Math.max(y1, y2) + 4] as const;
 
@@ -508,22 +508,35 @@ export async function placeLabels(
     return null;
   }
 
-  // On wide plots prioritise the busiest columns. On phones the outer names fit more often.
-  spots.sort(
-    (a, b) =>
-      (plot.width > 500 ? b.crowd - a.crowd : a.crowd - b.crowd) ||
-      a.anchors.length - b.anchors.length ||
-      (a.sb.bag.slug < b.sb.bag.slug ? -1 : 1),
-  );
-
-  for (const spot of spots) {
-    if (performance.now() - started > 12) {
-      await pause();
-      started = performance.now();
+  let first = placed;
+  const unnamed = new Set<(typeof spots)[number]>();
+  // An early name can take the only place a later bag has. Where one or two bags miss out, try once more with them
+  // first, and keep that only if no other bag loses its name. With more left out, a second try never helped.
+  for (const again of [false, true]) {
+    // On wide plots prioritise the busiest columns. On phones the outer names fit more often.
+    spots.sort(
+      (a, b) =>
+        +unnamed.has(b) - +unnamed.has(a) ||
+        (again || plot.width > 500 ? b.crowd - a.crowd : a.crowd - b.crowd) ||
+        a.anchors.length - b.anchors.length ||
+        (a.sb.bag.slug < b.sb.bag.slug ? -1 : 1),
+    );
+    for (const spot of spots) {
+      if (performance.now() - started > 12) {
+        await pause();
+        started = performance.now();
+      }
+      const res = findSlotForBag(spot);
+      if (res) addPlaced({ bagIdx: spot.sb.bag.idx, ...res }, res.box);
+      else if (!again) unnamed.add(spot);
+      else if (!unnamed.has(spot)) return first;
     }
-    const res = findSlotForBag(spot);
-    if (res) addPlaced({ bagIdx: spot.sb.bag.idx, ...res }, res.box);
+    if (again || !unnamed.size || unnamed.size > 2) break;
+    first = placed;
+    placed = [];
+    labelStrips = strips();
+    leaderStrips = strips();
   }
 
-  return placed;
+  return placed.length > first.length ? placed : first;
 }

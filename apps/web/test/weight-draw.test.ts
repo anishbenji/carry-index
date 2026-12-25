@@ -365,10 +365,10 @@ it.each([348, 1082])(
 );
 
 /**
- * Sixty bags of all three kinds in 3 to 9 L, some with several versions at one volume, some at the plot's edges: too many
+ * Eighty bags of all three kinds in 3 to 9 L, some with several versions at one volume, some at the plot's edges: too many
  * to name them all.
  */
-const crowd: WeightChart["models"] = Array.from({ length: 60 }, (_, i): WeightChart["models"][number] => {
+const crowd: WeightChart["models"] = Array.from({ length: 80 }, (_, i): WeightChart["models"][number] => {
   const litres = 3 + ((i * 7) % 13) / 2;
   const grams = 180 + ((i * 53) % 640);
   const name = ["Sling", "Crossbody Pouch", "Everyday Tech Pouch", "Kit"][i % 4];
@@ -470,3 +470,122 @@ it.each([
     expect(problems).toEqual([]);
   },
 );
+
+/** Eight pouches close together in one corner of the plot, by their volumes and weights. */
+const corner: WeightChart["models"] = (
+  [
+    ["Metro Tech Organiser Max", 2.8, 428],
+    ["Metro Tech Organiser Mini", 1.5, 250],
+    ["Metro Pouch", 0.3, 180],
+    ["Metro Pouch Pro", 0.7, 210, 220, 230],
+    ["Thin Pouch 2", 1.5, 150, 163, 168],
+    ["Harbour Field Pouch 0.5L", 0.5, 83, 108, 89],
+    ["Harbour Field Pouch 1L", 1, 147, 166, 194],
+    ["Harbour Field Pouch 2L", 2, 218, 241, 300],
+  ] as const
+).map(([name, litres, ...weights]): WeightChart["models"][number] => [
+  name.toLowerCase().replaceAll(/[ .]/g, "-"),
+  name,
+  name,
+  0,
+  weights.map((grams) => [litres, grams, 0, "1 lb"]),
+]);
+const namesOf = async (models: WeightChart["models"], width: number, imperial: boolean) => {
+  const bags = records(models);
+  const { packed } = await draw(
+    bags,
+    width,
+    560,
+    null,
+    imperial,
+    false,
+    async () => {},
+    undefined,
+    chartScale(bags, "slings"),
+  );
+  return packed;
+};
+
+it.each([false, true])("names every one of eight close pouches on a phone, imperial %s", async (imperial) => {
+  expect(new Set((await namesOf(corner, 348, imperial)).map(([idx]) => corner[idx]?.[2]))).toEqual(
+    new Set(corner.map(([, , name]) => name)),
+  );
+});
+
+it("leaves the names of a fully named chart where the first pass puts them", async () => {
+  expect(await namesOf(corner.slice(0, 7), 348, false)).toMatchInlineSnapshot(`
+    [
+      [
+        0,
+        -129,
+        40,
+        "right",
+        false,
+        null,
+      ],
+      [
+        5,
+        129,
+        40,
+        "left",
+        false,
+        null,
+      ],
+      [
+        1,
+        176,
+        75,
+        "left",
+        false,
+        [
+          0,
+          0,
+          126,
+          35,
+        ],
+      ],
+      [
+        4,
+        129,
+        40,
+        "left",
+        false,
+        null,
+      ],
+      [
+        2,
+        664,
+        -322,
+        "left",
+        false,
+        [
+          0,
+          0,
+          614,
+          -362,
+        ],
+      ],
+      [
+        3,
+        30,
+        -563,
+        "left",
+        false,
+        [
+          0,
+          -173,
+          -20,
+          -603,
+        ],
+      ],
+      [
+        6,
+        114,
+        -365,
+        "left",
+        false,
+        null,
+      ],
+    ]
+  `);
+});
