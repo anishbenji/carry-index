@@ -1,0 +1,1 @@
+No change to the site. Three browser tests now watch for the end of an animation on every frame instead of waiting for a signal a still page may never send, and the drawing test finishes sooner with the same drawings, views and pages.
