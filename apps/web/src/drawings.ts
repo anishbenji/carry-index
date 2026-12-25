@@ -1072,6 +1072,8 @@ function boxesFor(
 
 /**
  * The factor a view's drawn height is multiplied by so its body takes the same share of drawn height as `reference`'s.
+ * Returns 1 for `reference` or a view without a box; throws on a box upside down or outside its viewBox, measured on
+ * another viewBox, for a ¾ view, or with no `reference` box.
  */
 export function bodyScale(
   boxes: Partial<Record<View, BodyBox>> | undefined,
@@ -1088,7 +1090,8 @@ export function bodyScale(
 
 /**
  * How far a view moves down, as a share of its own drawn height, for its body base to land on `reference`'s when both
- * stand on one line (negative moves up; 0 for a tilted bag, which has no level base).
+ * stand on one line (negative moves up). Returns 0 for `reference`, a view without a box, or a tilted bag (which has no
+ * level base); throws as `bodyScale` does.
  */
 export function baseDrop(
   boxes: Partial<Record<View, BodyBox>> | undefined,
