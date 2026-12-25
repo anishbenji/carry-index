@@ -618,17 +618,30 @@ main > section {
     table-layout: fixed;
     min-width: 66rem;
   }
-  .table-scroll th:is(:nth-child(3), :nth-child(8), :nth-child(9)) {
+  .table-scroll th:is(:nth-child(3), :nth-child(8)) {
     width: 7.7em;
+  }
+  .table-scroll th:nth-child(4) {
+    width: 10.1em;
   }
   .table-scroll th:is(:nth-child(5), :nth-child(6), :nth-child(7)) {
     width: 9.4em;
   }
-  .table-scroll th:is(:nth-child(4), :nth-child(10)) {
+  .table-scroll th:nth-child(9) {
+    width: 8.6em;
+  }
+  .table-scroll th:nth-child(10) {
     width: 11em;
   }
   .table-scroll :is(th, td) {
     padding-inline: 0.5rem;
+  }
+  /* "16″ MacBook" fits one line; the column beside it is set left, so the gap stays. */
+  .table-scroll :is(th, td):nth-child(9) {
+    padding-left: 0.0625rem;
+  }
+  .table-scroll td:nth-child(9) .sub {
+    display: inline;
   }
   .table-scroll tr:last-child > * {
     border-bottom: 0;
