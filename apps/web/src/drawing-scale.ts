@@ -207,6 +207,8 @@ const PAIR_ROOM = 278;
 const FRONT_ROOM = 284;
 /** A wide bag's side and back: less the same padding and the 1.75rem gap that holds the back's height line. */
 const SIDE_BACK_ROOM = 256;
+/** The right padding of each of those rows, 0.75rem: a width line longer than its view may end in it (`lineFits`). */
+const ROW_END = 12;
 /** A wide bag's ¾ on its own row: less 1.75rem and 0.75rem padding. */
 const ISO_ROOM = 288;
 
@@ -246,12 +248,20 @@ export interface BagLayout {
 }
 
 /**
+ * Whether the width line of a row's last view ends inside the narrowest panel, to the whole pixel, as the views' boxes
+ * are: `spare` is what the row's views leave of its room, half of it on each side.
+ */
+const lineFits = (last: Drawing | undefined, heightPx: number, spare: number): boolean =>
+  !last?.reach || Math.round(last.reach * heightPx - (viewSize(last, heightPx).width + spare) / 2) <= ROW_END;
+
+/**
  * A bag page's drawing layout. A bag whose front and side fit side by side at `BAG_DRAWING_HEIGHT` keeps two rows at
  * that height, its ¾ as tall as the back's painted body (the front's in a set without a back) plus the strap clearance,
  * width line and label (28 px) and the room left under the back for what hangs below it (`hangRoom`), or as tall as the
  * bag where no size is given; the ¾ then yields any space the back leaves short (bag.css). A wider bag gets three rows,
- * at the greatest height to 160 at which its front, and its side and back, fit their rows, so no view is narrowed; its
- * ¾ is sized so that `isoPresence` comes to its set's presence, as far as its row allows.
+ * at the greatest height to 160 at which its front, and its side and back, fit their rows, so no view is narrowed and
+ * no width line passes the panel's edge; its ¾ is sized so that `isoPresence` comes to its set's presence, as far as its
+ * row allows.
  */
 export function bagLayout(set: DrawingSet | undefined, dims: boolean): BagLayout {
   const width = (drawing: Drawing | undefined, height: number) => (drawing ? viewWidth(drawing, height) : 0);
@@ -266,12 +276,16 @@ export function bagLayout(set: DrawingSet | undefined, dims: boolean): BagLayout
         : height;
     return { wide: false, height, isoHeight };
   }
-  while (
-    height > 1 &&
-    (width(set.front, height) > FRONT_ROOM ||
-      width(set.side, height) + width(set.back, height) > (set.side ? SIDE_BACK_ROOM : FRONT_ROOM))
-  )
-    height--;
+  const rows = [
+    { views: [set.front], room: FRONT_ROOM },
+    { views: [set.side, set.back], room: set.side ? SIDE_BACK_ROOM : FRONT_ROOM },
+  ];
+  const fits = (height: number) =>
+    rows.every(({ views, room }) => {
+      const spare = room - views.reduce((sum, view) => sum + width(view, height), 0);
+      return spare >= 0 && lineFits(views.at(-1), height, spare);
+    });
+  while (height > 1 && !fits(height)) height--;
   let isoHeight = 1;
   if (set.iso) {
     const target = set.iso.presence ?? WIDE_ISO_PRESENCE;

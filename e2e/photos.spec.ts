@@ -130,8 +130,8 @@ test(
   },
 );
 
-/** The least room a live bag leaves beside a width or depth line: the NIID NEO N1L's has 0.8 px at 380 px. */
-const LINE_ROOM = 0.5;
+/** The least room a live bag may leave beside a width or depth line, which the page is laid out for (`lineFits`). */
+const LINE_ROOM = 3;
 
 async function checkLabelClearance(draw: Locator, slug: string, context: string) {
   const clearances = await draw.evaluate((el) => {
