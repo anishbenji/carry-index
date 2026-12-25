@@ -7,22 +7,26 @@ import { drawingViews } from "../apps/web/src/drawing-scale.ts";
 import { exportedDrawingSets } from "./drawing-catalogue.ts";
 
 const BAG = "ula-cicada-22l";
-const SETS = exportedDrawingSets();
-const [[, front] = ["", { src: "" }]] = drawingViews(SETS[BAG]);
-const address = front.src;
-const [file = ""] = address.split("?");
 const OLD =
   '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 7 7" width="7" height="7"><path d="M0 0H7V7Z"/></svg>';
-const oldAddress = drawingAddress(file.slice(1), OLD);
+let address = "";
+let file = "";
+let oldAddress = "";
 
 // Own HTTP server needed because Playwright's page.route disables the browser HTTP cache.
-let server: Server;
+let server: Server | undefined;
 let origin = "";
 let redrawn = false;
 const drawingRequests: string[] = [];
 
 test.beforeAll(async ({ baseURL }) => {
-  server = createServer(async (request, response) => {
+  // Loaded here, not with the file: Playwright loads every file just to list the tests.
+  test.setTimeout(120_000);
+  address = drawingViews(exportedDrawingSets()[BAG])[0]?.[1].src ?? "";
+  if (!address) throw new Error(`${BAG} has no drawing`);
+  file = address.split("?")[0] ?? "";
+  oldAddress = drawingAddress(file.slice(1), OLD);
+  const started = createServer(async (request, response) => {
     const reply = await fetch(`${baseURL}${request.url}`);
     let body = Buffer.from(await reply.arrayBuffer());
     if (request.url?.startsWith(file)) {
@@ -37,13 +41,14 @@ test.beforeAll(async ({ baseURL }) => {
     }
     response.writeHead(reply.status).end(body);
   });
-  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
-  origin = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+  server = started;
+  await new Promise<void>((resolve) => started.listen(0, "127.0.0.1", resolve));
+  origin = `http://127.0.0.1:${(started.address() as AddressInfo).port}`;
 });
 
 test.afterAll(() => {
-  server.closeAllConnections();
-  server.close();
+  server?.closeAllConnections();
+  server?.close();
 });
 
 test("a reader with the old drawing in cache sees the new one on the next visit after a redraw", async ({ page }) => {

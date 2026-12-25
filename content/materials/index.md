@@ -29,7 +29,7 @@ An independent fact-check on 23 Oct 2026 compared every number and claim on this
 - Taber wheel, load and end point for X-Pac, ECOPAK and ULTRA abrasion figures are not published.
 - No source found that measures laminate crinkle or noise.
 
-## Sources (109, numbered as on the page)
+## Sources (108, numbered as on the page)
 
 1. [ASTM D751-26 — coated fabrics (abstract)](https://store.astm.org/d0751-26.html)
 2. [BSI — BS EN ISO 12947-2:2016, Martindale specimen breakdown](https://knowledge.bsigroup.com/products/textiles-determination-of-the-abrasion-resistance-of-fabrics-by-the-martindale-method-determination-of-specimen-breakdown)
@@ -74,7 +74,7 @@ An independent fact-check on 23 Oct 2026 compared every number and claim on this
 41. [Lam, Institute of Textiles & Clothing — Woven fabric calculations](https://studylib.net/doc/5714336/woven-fabric-calculation) — lecture notes
 42. [US Army GL/PD 10-07 — Cloth, duck, textured nylon](https://ciehub.info/spec/PD/GL-PD-10-07_2009-10-26.pdf) — 26 Oct 2009
 43. [Rockywoods — 500 denier coated CORDURA](https://rockywoods.com/products/500-denier-coated-cordura-nylon-fabric)
-44. [Rockywoods — mil-spec 500 denier coated nylon](https://rockywoods.com/products/mil-spec-500-denier-coated-nylon-fabric-woodland-camo)
+44. [US Department of Commerce, CS28-46, §15 and table 2](https://nvlpubs.nist.gov/nistpubs/Legacy/CS/cs28-46.pdf)
 45. [Extremtextil — Cordura 500den coated, archived copy](https://web.archive.org/web/20250126014647/https://www.extremtextil.de/en/cordura-500den-coated.html)
 46. [Ripstop by the Roll — 500D CORDURA MultiCam](https://ripstopbytheroll.com/products/500d-cordura-multicam)
 47. [Sailrite — CORDURA 500D MultiCam](https://www.sailrite.com/Cordura-500D-MultiCam-Original-60-Fabric)
@@ -139,4 +139,3 @@ An independent fact-check on 23 Oct 2026 compared every number and claim on this
 106. [ASTM D4966 — abrasion resistance, Martindale (abstract)](https://store.astm.org/d4966-22.html)
 107. [Backpacking Light — Arc'teryx Alpha SL 30 technical analysis](https://backpackinglight.com/advances-materials-manufacturing-ultralight-backpacks-arcteryx-alpha-sl-30-technical/) — 10 May 2025
 108. [Cotton Incorporated, Textile Yarns](https://cottonworks.com/wp-content/uploads/2017/11/Textile_Yarns.pdf)
-109. [US Department of Commerce, CS28-46, §15 and table 2](https://nvlpubs.nist.gov/nistpubs/Legacy/CS/cs28-46.pdf)
