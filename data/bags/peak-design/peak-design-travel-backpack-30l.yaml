@@ -62,6 +62,7 @@ variants:
     lining: High-visibility grey nylon
     other: 900D waterproof bottom liner
   volume_l: 27
+  expands_to_l: 33
   weight_g: 1440
   dims_cm:
     h: 53
@@ -103,6 +104,12 @@ variants:
     volume_l: The pack expands to 33 L.
     dims_cm: Depth increases to 200 mm when expanded.
   checks:
+  - date: '2026-12-25'
+    source: peak-design-travel-backpack-30l
+    basis: page
+    method: Maker product page, 30L in Black; Specs
+    fields: [expands_to_l]
+    note: 'The page prints Capacity as Standard: 27L, Expanded: 33L.'
   - date: '2026-12-23'
     source: peak-design-travel-backpack-30l
     basis: page
@@ -174,6 +181,7 @@ variants:
     shell: [x-pac-vx21-ocean-edition]
     shell_as_written: Coyote X-Pac™ VX-21 Ocean Edition
   volume_l: 27
+  expands_to_l: 33
   weight_g: 1440
   dims_cm:
     h: 53
@@ -212,6 +220,12 @@ variants:
     volume_l: The pack expands to 33 L.
     dims_cm: Depth increases to 200 mm when expanded.
   checks:
+  - date: '2026-12-25'
+    source: peak-design-travel-backpack-30l-x-pac
+    basis: page
+    method: Maker product page, 30L in Coyote X-Pac; Specs
+    fields: [expands_to_l]
+    note: 'The page prints Capacity as Standard: 27L, Expanded: 33L.'
   - date: '2026-12-23'
     source: peak-design-travel-backpack-30l-x-pac
     basis: page

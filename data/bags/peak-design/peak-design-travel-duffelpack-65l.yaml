@@ -62,6 +62,7 @@ variants:
     lining: 'High-visibility grey nylon'
     other: '900D waterproof bottom liner'
   volume_l: 45
+  expands_to_l: 65
   weight_g: 1770
   dims_cm:
     h: 66
@@ -100,6 +101,12 @@ variants:
     volume_l: 'The bag expands to 65 L.'
     dims_cm: 'Expanded, it measures 420 mm wide and 340 mm deep.'
   checks:
+  - date: '2026-12-25'
+    source: peak-design-travel-duffelpack-65l
+    basis: page
+    method: Maker product page; Specs
+    fields: [expands_to_l]
+    note: 'The page prints Capacity as 45L min, 65L max. Its text calls the change two external expansion zips.'
   - date: '2026-12-24'
     source: peak-design-travel-duffelpack-65l
     basis: page

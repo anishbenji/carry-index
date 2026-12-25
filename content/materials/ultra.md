@@ -77,5 +77,4 @@ An independent fact-check on 23 Oct 2026 compared every number and claim on this
 44. [Backpacking Light forum — Ultra 200 delamination after a PCT thru-hike](https://backpackinglight.com/forums/topic/yet-another-story-of-ultra-200-delamination-after-a-pct-thru) — Jan 2023, owner reports
 45. [ULA Equipment — What's the difference between Ultra and Robic fabrics](https://www.ula-equipment.com/2025/03/05/whats-the-difference-between-ultra-and-robic-fabrics) — 5 Mar 2025
 46. [Backpacking Light forum — Bonding to woven UHMWPE fabric](https://backpackinglight.com/forums/topic/bonding-to-woven-uhmwpe-fabric-aka-a-real-pita/) — Jan 2023
-47. [Challenge Outdoor — Distributors](https://www.challenge-outdoor.com/distributors)
-48. [Extremtextil — ULTRA 100 X PSA](https://www.extremtextil.de/en/ultra-100-x-psa-with-adhesive-backing-with-uhmwpe/72684)
+47. [Extremtextil — ULTRA 100 X PSA](https://www.extremtextil.de/en/ultra-100-x-psa-with-adhesive-backing-with-uhmwpe/72684)

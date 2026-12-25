@@ -154,7 +154,7 @@ variants:
   laptop:
     max_in: 16
     type: padded, suspended pocket
-  opening: Panel-load clamshell
+  opening: Full clamshell opening
   price:
     amount: 425
     currency: USD
@@ -397,7 +397,7 @@ variants:
         - 11.5
         - 8
         from: maker
-  opening: Panel-load clamshell
+  opening: Full clamshell opening
   price:
     amount: 299
     currency: USD
@@ -488,7 +488,7 @@ variants:
   laptop:
     max_in: 16
     type: padded, suspended pocket
-  opening: Panel-load clamshell
+  opening: Full clamshell opening
   price:
     amount: 390
     currency: USD
