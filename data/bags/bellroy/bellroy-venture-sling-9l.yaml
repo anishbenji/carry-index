@@ -1,0 +1,140 @@
+model:
+  id: bellroy-venture-sling-9l
+  brand: bellroy
+  label: Venture Sling 9L
+  family: Venture Sling
+  category: sling
+  sub_styles: [edc-sling]
+  carry_modes: [shoulder]
+  use: [edc, travel]
+  build_class: structured
+  drawings:
+  - file: drawings/bellroy-venture-sling-9l/sketch/bellroy-venture-sling-9l-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: bellroy-venture-sling-9l-baida-nylon
+    credit: Carry Journal
+    permission: own
+  - file: drawings/bellroy-venture-sling-9l/sketch/bellroy-venture-sling-9l-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: bellroy-venture-sling-9l-baida-nylon
+    credit: Carry Journal
+    permission: own
+  - file: drawings/bellroy-venture-sling-9l/sketch/bellroy-venture-sling-9l-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: bellroy-venture-sling-9l-baida-nylon
+    credit: Carry Journal
+    permission: own
+  - file: drawings/bellroy-venture-sling-9l/sketch/bellroy-venture-sling-9l-sketch-open.svg
+    kind: drawing
+    view: open
+    label: Main compartment
+    shows_variant: bellroy-venture-sling-9l-baida-nylon
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews:
+  - source: pack-hacker-bellroy-venture-sling-9l
+    covers: "The main compartment takes bulky items and the gusset draws in to improve carrying comfort. The zips do not fully seal at the edges and the strap could adjust further."
+    used_for: []
+  pitch:
+    text: "A sling with gussets that expand around your kit and draw in around a smaller load."
+    basis: ours
+    decided: '2026-12-23'
+    source: bellroy-venture-sling-9l
+variants:
+- id: bellroy-venture-sling-9l-baida-nylon
+  name: Venture Sling 9L
+  page: bellroy-venture-sling-9l
+  link:
+    url: https://bellroy.com/products/venture-sling
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell:
+    - baida-nylon
+    shell_as_written: Baida Nylon
+  volume_l: 9
+  weight_g: 400
+  dims_cm:
+    h: 24
+    w: 36
+    d: 10
+  as_written:
+    weight: 14.1oz
+    volume: 9L
+    dims: "External Dimensions 9.4 × 14.2 × 3.9in"
+  shoulder_strap:
+    cm: [72, 130]
+    in: [28.3, 51.2]
+  units:
+    weight:
+      metric: { g: 400, from: maker }
+      imperial: { lb: 0.88, shown: 14.1 oz, from: maker }
+    dims:
+      metric: { cm: [24, 36, 10], from: maker }
+      imperial: { in: [9.4, 14.2, 3.9], from: maker }
+  price:
+    amount: 149
+    currency: USD
+    seller: bellroy
+  warranty: Bellroy covers faults in materials and workmanship for 6 years.
+  colourways:
+  - name: Black
+    shell: baida-nylon
+  - name: Chestnut
+    shell: baida-nylon
+  - name: Canyon
+    shell: baida-nylon
+  - name: Deep Ocean
+    shell: baida-nylon
+  - name: Fog
+    shell: baida-nylon
+  - name: Safari
+    shell: baida-nylon
+  - name: Woodlands
+    shell: baida-nylon
+  checks:
+  - date: '2026-12-24'
+    source: bellroy-venture-sling-9l
+    basis: page
+    method: Maker page for this size in the US view (oz, inches, USD), and the catalogue record behind that page for style BSVA (g, cm). Unlabelled dimensions read as H × W × D.
+    fields:
+    - name
+    - fabric.shell
+    - volume_l
+    - weight_g
+    - dims_cm
+    - price
+    - warranty
+    - colourways
+    - shoulder_strap
+  card:
+    opens: null
+    laptop_access: null
+    laptop_fits: null
+    zips:
+    - words: Water-resistant zips
+      basis: page
+      source: bellroy-venture-sling-9l
+      read: '2026-12-24'
+      quote: "Water-resistant zippers protect your things from the elements"
+    max_load: null
+    hip_belt: null
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets: null
+    hidden_pocket: null
+    luggage_pass_through: null
+features:
+- id: bellroy-venture-sling-9l-feature
+  text: "The zip opens from either end so you can reach in with the sling on either shoulder."
+  scope: design
+  status: approved
+  sources:
+  - bellroy-venture-sling-9l
+  applies_to:
+  - bellroy-venture-sling-9l-baida-nylon
+claims: []
