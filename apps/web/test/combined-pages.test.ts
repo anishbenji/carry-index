@@ -34,7 +34,7 @@ const specs = (count: number) => {
 };
 const LISTING =
   "p{}@supports (--comparison: 1){.sticky{position:sticky}}@supports (--catalogue: 1){.chart{display:block}}" +
-  "@supports (--other-lists: 1){.solo{display:block}}";
+  "@supports (--other-lists: 1){.solo{display:block}}@supports (--combined-list: 1){.own{display:block}}";
 const assemble = (count: number, more: Partial<Parameters<typeof assembleSite>[0]> = {}) =>
   assembleSite({
     testWithoutBagSheet: true,
@@ -119,6 +119,7 @@ describe("a combined list's pages", () => {
       const css = root.querySelector("style")?.textContent;
       expect(css).toContain("[data-pages]");
       expect(css).not.toMatch(/\.sticky|\.solo/);
+      expect(css, "its own rules, their marker taken off").toMatch(/^(?!.*--combined-list).*\.own/s);
     });
     expect(all).toEqual(range(1, count));
     const compare = parse(html(count, "slings/compare.html"));
@@ -269,6 +270,29 @@ describe("a reader on a numbered combined list", () => {
     await back("/slings?type=crossbody");
     expect(shown()).toEqual([id(2), id(23)]);
     expect(one<HTMLSelectElement>("#cj-type").value).toBe("crossbody");
+  });
+
+  it("on Back, returns to the page link used, and on nothing else", async () => {
+    await open("/slings");
+    const link = one<HTMLAnchorElement>("[data-pages] a:nth-of-type(2)");
+    const turn = async () => {
+      link.click();
+      await settle();
+      expect(document.activeElement?.id).toBe("packsH");
+    };
+    await turn();
+    await back("/slings");
+    expect(document.activeElement).toBe(link);
+    await turn();
+    const other = one("[data-facets-open]");
+    other.focus();
+    await back("/slings/page/2#map");
+    expect(document.activeElement).toBe(other);
+    await back("/slings");
+    expect(document.activeElement).toBe(link);
+    other.focus();
+    await back("/slings/page/2");
+    expect(document.activeElement, "Forward").toBe(other);
   });
 
   it("splits 21 matches at 20 and shows 20 or fewer on one page", async () => {

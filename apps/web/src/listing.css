@@ -1266,6 +1266,8 @@ main > section {
         --card-1100: 1528px;
         --card-imperial: 1511px;
       }
+    }
+    @supports (--combined-list: 1) {
       #packs[data-list="/slings"] {
         --card-320: 1804px;
         --card-360: 1647px;

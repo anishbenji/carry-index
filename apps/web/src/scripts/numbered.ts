@@ -55,6 +55,8 @@ export function numberedPages(doc: Document, list: HTMLElement) {
   const title = doc.querySelector("h1");
   const name = title?.textContent?.split(" · ")[0];
   const named = () => (view.location.hash.startsWith("#bag-") ? view.location.hash.slice(1) : "");
+  /** The page links used, the latest first. Back from each page returns to its link. */
+  const turns: { from: number; link: HTMLElement }[] = [];
   const reset = () => ({ n: 1, push: false, id: "", cleared: false, status: "Loading…" });
   const pager = {
     entries,
@@ -76,13 +78,21 @@ export function numberedPages(doc: Document, list: HTMLElement) {
         link.addEventListener("click", (event) => {
           if (!plain(event)) return;
           event.preventDefault();
+          turns.unshift({ from: page(), link });
           pager.wanted = { ...reset(), n: i + 1, push: true };
           change();
         });
       });
       const follow = () => {
+        const from = pager.wanted.n;
         pager.wanted = { ...reset(), n: page(), id: named() };
         restore();
+        const [last] = turns;
+        if (last?.from !== page() || from === last.from) return;
+        turns.shift();
+        // The browser scrolls back only after this event, to a position that no longer fits the cards drawn afresh. A
+        // frame later, the focus brings the link into view.
+        view.requestAnimationFrame(() => last.link.focus());
       };
       view.addEventListener("popstate", follow);
       if (

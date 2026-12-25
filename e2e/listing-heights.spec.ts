@@ -311,3 +311,22 @@ for (const width of [390, 700, 1100, 1280]) {
     expect(await laidOut(page, ".table-scroll"), ".table-scroll is laid out by the jump").toBe(true);
   });
 }
+
+for (const width of [390, 1280]) {
+  test(`a sling's card not drawn yet at ${width} px holds about the height the cards have`, {
+    tag: width < 700 ? "@phone-light" : "@once",
+  }, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto("/slings", { waitUntil: "load" });
+    await inArchivo(page);
+    const { held, mean } = await page.evaluate(() => {
+      const cards = [...document.querySelectorAll<HTMLElement>("#packs .card")];
+      const height = (card: HTMLElement) => card.getBoundingClientRect().height;
+      const skipped = cards.find((card) => !card.firstElementChild?.checkVisibility({ contentVisibilityAuto: true }));
+      const held = skipped ? height(skipped) : Number.NaN;
+      for (const card of cards) card.style.contentVisibility = "visible";
+      return { held, mean: cards.reduce((sum, card) => sum + height(card), 0) / cards.length };
+    });
+    expect(Math.abs(held / mean - 1), `${held} px held, ${mean} px drawn`).toBeLessThan(0.15);
+  });
+}

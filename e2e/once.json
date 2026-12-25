@@ -1484,6 +1484,20 @@
     "proof": "Expected: mis-reserve system-font height so #about jump fails to settle (1280 px) -> fails desktop-light."
   },
   {
+    "file": "listing-heights.spec.ts",
+    "title": "a sling's card not drawn yet at 390 px holds about the height the cards have",
+    "tag": "phone-light",
+    "reason": "Sets 390 px width explicitly; colour changes no card height.",
+    "proof": "Seen: without /slings' own reserved heights -> fails phone-light."
+  },
+  {
+    "file": "listing-heights.spec.ts",
+    "title": "a sling's card not drawn yet at 1280 px holds about the height the cards have",
+    "tag": "once",
+    "reason": "Sets 1280 px width explicitly; colour changes no card height.",
+    "proof": "Seen: without /slings' own reserved heights -> fails desktop-light."
+  },
+  {
     "file": "listing-return.spec.ts",
     "title": "Back at 390 px after reading returns to the card left, and shifts nothing",
     "tag": "phone-light",
@@ -1720,6 +1734,20 @@
     "tag": "phone-light",
     "reason": "Sets 390 px phone width only.",
     "proof": "Expected: lay out or restore cards below the fold when returning to the top of the listing -> fails phone-light."
+  },
+  {
+    "file": "listing-return.spec.ts",
+    "title": "Back from page 2 of /backpacks returns to the page link used, with the focus and on screen",
+    "tag": "once",
+    "reason": "Focus and scroll position; colour changes neither.",
+    "proof": "Seen: without the link's focus on popstate -> fails desktop-light."
+  },
+  {
+    "file": "listing-return.spec.ts",
+    "title": "Back from page 2 of /slings returns to the page link used, with the focus and on screen",
+    "tag": "once",
+    "reason": "Focus and scroll position; colour changes neither.",
+    "proof": "Seen: without the link's focus on popstate -> fails desktop-light."
   },
   {
     "file": "page-in-pieces.spec.ts",
