@@ -127,6 +127,11 @@ export const DRAWINGS: Readonly<Record<string, string>> = {
   "peak-design-travel-weekender-25l": "peak-design-travel-weekender-25l",
   "bellroy-venture-ready-duffel-40l": "bellroy-venture-ready-duffel-40l",
   "bellroy-venture-ready-duffel-55l": "bellroy-venture-ready-duffel-55l",
+  "bellroy-venture-grab-pack-27l": "bellroy-venture-grab-pack-27l",
+  "bellroy-venture-hauler-pack-57l": "bellroy-venture-hauler-pack-57l",
+  "bellroy-venture-travel-pack-26l": "bellroy-venture-travel-pack-26l",
+  "bellroy-lite-travel-pack-30l": "bellroy-lite-travel-pack-30l",
+  "bellroy-lite-travel-pack-38l": "bellroy-lite-travel-pack-38l",
 };
 
 /** Required unless `BODY_CENTRES` declares one absent (`absentViews`). */
@@ -786,6 +791,29 @@ export const BODY_BOXES: Readonly<Record<string, BodyBoxes>> = {
     front: [1389.5, 2529, [0, 0, 2138, 2565]],
     back: [1375, 2528.5, [0, 0, 2365, 2567]],
   },
+  "bellroy-venture-grab-pack-27l": {
+    front: [270.5, 2535.5, [0, 0, 1560, 2573]],
+    back: [280, 2536.5, [0, 0, 1565, 2573]],
+  },
+  "bellroy-venture-hauler-pack-57l": {
+    front: [108.5, 2533.5, [0, 0, 1406, 2575]],
+    side: [101, 2537.5, [0, 0, 1140, 2575]],
+    back: [116, 2537.5, [0, 0, 1491, 2575]],
+  },
+  "bellroy-venture-travel-pack-26l": {
+    front: [174.5, 2534.5, [0, 0, 1544, 2573]],
+    side: [39, 2534.5, [0, 0, 1319, 2573]],
+    back: [195.5, 2534.5, [0, 0, 1598, 2573]],
+  },
+  "bellroy-lite-travel-pack-30l": {
+    front: [272.5, 2532, [0, 0, 1763, 2573]],
+    back: [182.5, 2534, [0, 0, 1771, 2573]],
+  },
+  "bellroy-lite-travel-pack-38l": {
+    front: [230.5, 2535.5, [0, 0, 1789, 2573]],
+    side: [50, 2536.5, [0, 0, 1353, 2573]],
+    back: [141.5, 2534.5, [0, 0, 1896, 2573]],
+  },
 };
 
 /** Where a view's width or depth line is centred: `[centre, width]`, the body's middle and the viewBox's width it was
@@ -929,6 +957,11 @@ export const BODY_CENTRES: Readonly<
   "peak-design-travel-weekender-25l": { front: [1323, 2822], side: [1409, 2171], back: [1518, 2851] },
   "bellroy-venture-ready-duffel-40l": { front: [1065, 2127], side: null, back: [1070, 2140] },
   "bellroy-venture-ready-duffel-55l": { front: [1071.5, 2138], side: null, back: [1165.5, 2365] },
+  "bellroy-venture-grab-pack-27l": { front: [781.5, 1560], side: null, back: [809.5, 1565] },
+  "bellroy-venture-hauler-pack-57l": { front: [698.5, 1406], side: [605.5, 1140], back: [774, 1491] },
+  "bellroy-venture-travel-pack-26l": { front: [772.5, 1544], side: [796, 1319], back: [799.5, 1598] },
+  "bellroy-lite-travel-pack-30l": { front: [864.5, 1763], side: null, back: [930, 1771] },
+  "bellroy-lite-travel-pack-38l": { front: [882.5, 1789], side: [620.5, 1353], back: [968.5, 1896] },
 };
 
 /** The views a set's `BODY_CENTRES` row declares it does not have. */
@@ -1049,6 +1082,9 @@ export const SCALED_VIEWS: Readonly<Record<string, readonly View[]>> = {
   "bellroy-venture-messenger-22l": ["back"], // -2.2 % against the front, as it has no side view.
   "cotopaxi-allpa-30l-gear-hauler-tote": ["back"], // 38.0 %: the front view has the handles up.
   "bellroy-venture-ready-duffel-40l": ["back"], // 2.2 % against the front, as it has no side view.
+  "bellroy-venture-travel-pack-26l": ["front", "back"], // +5.7 % and +6.7 %.
+  "bellroy-lite-travel-pack-30l": ["back"], // -3.9 % against the front, as it has no side view.
+  "bellroy-lite-travel-pack-38l": ["front", "back"], // +7.9 % and +3.9 %.
 };
 
 /** A listing fit: the share of its band's scale its views are drawn at, and its ¾'s height over theirs. */

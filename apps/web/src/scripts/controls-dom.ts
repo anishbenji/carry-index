@@ -726,7 +726,22 @@ function mountListingSurface(doc: Document, view: (Window & typeof globalThis) |
 }
 
 /**
- * Theme switching, the footer’s units label, the fabric notes’ horizontal page strip and scroll-box tab stops.
+ * Back from the sources to the number a keyboard reader followed there. No browser returns the focus on a Back within a
+ * page, so the history entry notes which number was followed and Back focuses it. Any other link within the page, or a
+ * press by mouse or touch (`detail` counts its clicks), notes -1, which is no number.
+ */
+function keepSourceNumber(doc: Document, view: Window): void {
+  const numbers = [...doc.querySelectorAll<HTMLElement>("sup a")];
+  doc.addEventListener("click", (event) => {
+    const link = event.target instanceof Element && event.target.closest<HTMLElement>('a[href^="#"]');
+    if (link) view.history.replaceState(event.detail ? -1 : numbers.indexOf(link), "");
+  });
+  view.addEventListener("popstate", ({ state }) => numbers[state]?.focus({ preventScroll: true }));
+}
+
+/**
+ * Theme switching, the footer’s units label, the fabric notes’ horizontal page strip, scroll-box tab stops and the way
+ * back from a source.
  */
 export function initThemeControls(doc: Document, options: ControlsOptions = {}): void {
   if (mountedDocs.has(doc)) return;
@@ -747,6 +762,7 @@ export function initThemeControls(doc: Document, options: ControlsOptions = {}):
   revealPrefs(doc);
   wireThemeEvents(doc, root, setTheme);
   observeScrollBoxes(doc, view);
+  if (view) keepSourceNumber(doc, view);
 
   view?.addEventListener("pageshow", (event) => {
     if ((event as PageTransitionEvent).persisted) syncTheme();

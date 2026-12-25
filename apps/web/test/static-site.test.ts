@@ -1385,7 +1385,7 @@ describe("staticSite", () => {
       const listsBags =
         id === "graflyte" ||
         id === "ultra" ||
-        (id === "dcf" && inFabric(/\bDyneema Composite Fabric\b/i).length > 0) ||
+        (id === "dcf" && inFabric(/\b(?:DCF|Dyneema Composite Fabric)\b/i).length > 0) ||
         name !== undefined;
       expect(doc.querySelector("h2#fabric-bags") !== null, id).toBe(listsBags);
       expect(doc.querySelector('nav.toc a[href="#fabric-bags"]') !== null, id).toBe(listsBags);
@@ -1437,7 +1437,7 @@ describe("staticSite", () => {
     expect(quotations === 0, "a built page renders a blockquote or q element").toBe(true);
   }, 30_000);
 
-  it("opens a part at every section heading of every article (the fabric notes, hub and glossary), which the notes' sheet lays out late (#85)", async () => {
+  it("opens a part at every section heading of every article (the fabric notes, hub and glossary)", async () => {
     const { sources } = await siteOf();
     const notes = [...sources].filter(([name, html]) => name.endsWith(".html") && html.includes('<nav class="toc"'));
     expect(notes.map(([name]) => name)).toEqual(
