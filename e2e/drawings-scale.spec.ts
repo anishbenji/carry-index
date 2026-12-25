@@ -268,6 +268,9 @@ async function checkLoneBack(draw: Locator, frontSide: Measured[], code: string,
     return (Math.max(...feet) - frame.top) / frame.width;
   });
   await sheet.close();
+  const [recorded, units] = [BACK_INK[code]?.[0], BODY_BOXES[code]?.back?.[2][2] ?? Number.NaN];
+  if (recorded)
+    expect(Math.abs(ink * units - recorded), `${where}: BACK_INK's foot is the ink's`).toBeLessThanOrEqual(2);
   const back = await view.evaluate((vw, ink) => {
     const [img, height, width] = ["img", ".dh", ".dw span svg"].map((selector) => vw.querySelector(selector));
     const panel = vw.closest(".draw")?.getBoundingClientRect();

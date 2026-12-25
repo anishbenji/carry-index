@@ -1010,11 +1010,11 @@ export const ISO_PRESENCE: Readonly<Record<string, number>> = {};
 
 /**
  * A back whose drawing is blank far below its ink, to keep it level with its front in a listing's row: `[foot, height]`,
- * the ink's lowest point and the viewBox's height it was measured on, in units from the viewBox's top. On its bag page,
- * where a back without a side has its row to itself, the drawing is cut below the ink (`loneBackCut`).
+ * the ink's lowest point, stroke included, and the viewBox's height it was measured on, in units from the viewBox's top.
+ * On its bag page, where a back without a side has its row to itself, the drawing is cut below the ink (`loneBackCut`).
  */
 export const BACK_INK: Readonly<Record<string, readonly [foot: number, height: number]>> = {
-  "bellroy-venture-travel-crossbody-3l": [2546, 3354],
+  "bellroy-venture-travel-crossbody-3l": [2550, 3354],
 };
 
 /** The share of a back's height its ink takes (`BACK_INK`); throws when it was measured on another drawing. */

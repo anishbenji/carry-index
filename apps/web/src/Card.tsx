@@ -643,7 +643,7 @@ function DrawingPanel(props: {
           />
           {image()}
         </div>
-        <HangRoom px={room} />
+        <HangRoom px={cut ? 0 : room} />
         <DimRule builds={props.builds} multi={props.multi} dim="width" kind="dw" line={line(view, drawing)} />
       </>
     );
