@@ -2962,6 +2962,13 @@
   },
   {
     "file": "weight-chart.spec.ts",
+    "title": "the chart on /totes loads its own data file and no other, only as it comes near",
+    "tag": "once",
+    "reason": "Which data files load, and when, was the same in all four setups; width and theme change only how the chart is drawn.",
+    "proof": "Run 25 Dec 2026: loading the chart as the page opens failed desktop-light on this page, its data file fetched before the chart was near."
+  },
+  {
+    "file": "weight-chart.spec.ts",
     "title": "the chart on /backpacks/uhmwpe loads its own data file and no other, only as it comes near",
     "tag": "once",
     "reason": "Which data files load, and when, was the same in all four setups; width and theme change only how the chart is drawn.",

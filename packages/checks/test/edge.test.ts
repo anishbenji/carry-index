@@ -266,12 +266,12 @@ describe("evaluateAssetCoverage", () => {
     expect(evaluateAssetCoverage(t.root).lines.join("\n")).not.toContain("large-combined");
   });
 
-  it.each([false, true])("covers the listing sheets with pouches built: %s", (pouches) => {
+  it.each([[[]], [["pouches"]], [["pouches", "totes"]]])("covers the listing sheets of slings and %j", (lists) => {
     const t = makeTree({
       "package.json": readFileSync(new URL("../../../package.json", import.meta.url), "utf8"),
       "apps/web/dist/client/assets/weight-chart-12345678.js": "export {};",
       "apps/web/dist/client.sheets/slings.css": "body{}",
-      ...(pouches ? { "apps/web/dist/client.sheets/pouches.css": "h1{}" } : {}),
+      ...Object.fromEntries(lists.map((list) => [`apps/web/dist/client.sheets/${list}.css`, "h1{}"])),
       "apps/web/dist/client/drawings/bag/sketch/bag-front.svg": "<svg/>",
       "apps/web/dist/client/drawings/bag/sketch/bag-back.svg": "<svg/>",
     });

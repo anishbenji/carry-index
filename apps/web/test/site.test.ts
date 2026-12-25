@@ -141,22 +141,22 @@ describe("sitePages", () => {
     const first = CATALOGUE.models[0];
     const build = first?.builds[0];
     if (!first || !build) throw new Error("Missing synthetic build");
-    const tote = {
+    const weekender = {
       ...first,
-      slug: "flat-tote",
-      category: "tote" as const,
-      builds: [{ ...build, slug: "flat-tote-standard", dimensionsMm: { height: 100, width: 900, depth: 60 } }],
+      slug: "flat-weekender",
+      category: "weekender" as const,
+      builds: [{ ...build, slug: "flat-weekender-standard", dimensionsMm: { height: 100, width: 900, depth: 60 } }],
     };
     const flat = { src: "/drawings/x/sketch/x-sketch-front.svg", width: 900, height: 100 };
-    const drawings = { "flat-tote": { front: flat, side: flat } };
-    expect(() => drawingScales([tote], drawings)).toThrow(/minimum height/);
+    const drawings = { "flat-weekender": { front: flat, side: flat } };
+    expect(() => drawingScales([weekender], drawings)).toThrow(/minimum height/);
     expect(() =>
-      sitePages({ ...CATALOGUE, models: [...CATALOGUE.models, { ...tote, category: "sling" }] }, drawings),
+      sitePages({ ...CATALOGUE, models: [...CATALOGUE.models, { ...weekender, category: "sling" }] }, drawings),
     ).toThrow(/minimum height/);
-    const pages = sitePages({ ...CATALOGUE, models: [...CATALOGUE.models, tote] }, drawings);
-    expect(pages.find((p) => p.file === "bags/flat-tote.html")?.page).toMatchObject({
+    const pages = sitePages({ ...CATALOGUE, models: [...CATALOGUE.models, weekender] }, drawings);
+    expect(pages.find((p) => p.file === "bags/flat-weekender.html")?.page).toMatchObject({
       kind: "bag",
-      drawing: drawings["flat-tote"],
+      drawing: drawings["flat-weekender"],
     });
   });
 

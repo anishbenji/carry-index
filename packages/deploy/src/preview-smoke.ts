@@ -18,7 +18,7 @@ const pages = [
   "/fabrics/ultra",
 ];
 const built = (dir: string, path: string) => existsSync(join(dir, `${path.slice(1)}.html`));
-const combinedLists = (dir: string) => ["/slings", "/pouches"].filter((path) => built(dir, path));
+const combinedLists = (dir: string) => ["/slings", "/pouches", "/totes"].filter((path) => built(dir, path));
 /** The numbered and comparison pages this build has, for every list. */
 const fallbackPages = (dir: string) =>
   readdirSync(dir, { recursive: true, encoding: "utf8" })
@@ -83,10 +83,12 @@ export async function smoke(dir: string, origin: string, read: Read, mainRedirec
   const redirects = readFileSync(join(dir, "_redirects"), "utf8");
   const rulesToCheck = redirectRules(redirects);
   const present = new Set(rulesToCheck);
-  const retired = new Set<string>();
+  // A type's page takes the place of the rule that sent its address to its section of /bags.
+  const retired = new Set(
+    combinedLists(dir).flatMap((path) => ["", "/"].map((slash) => `${path}${slash} /bags#${path.slice(1)} 302`)),
+  );
   if (builtPages(dir).includes("/slings")) {
     for (const slash of ["", "/"]) {
-      retired.add(`/slings${slash} /bags#slings 302`);
       retired.add(`/crossbodies${slash} /bags#crossbodies 302`);
       if (
         !present.has(`/crossbodies${slash} /slings#type=crossbody 302`) ||

@@ -1,0 +1,9 @@
+### Added
+
+- Totes have a page of their own at `/totes`, with drawings, filters, a chart of weight against volume and a comparison
+  table.
+
+### Changed
+
+- On the list of all bags, the Totes heading links to the totes page, and the Crossbodies heading opens the slings
+  page showing crossbodies only.

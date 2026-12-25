@@ -12,6 +12,8 @@ export interface TypeGroup {
   drawingScale: "common" | "bands";
   /** The interactive chart's axes and guides (`src/weight/draw.ts`). Without one the list has the still chart. */
   scale?: "slings";
+  /** Counted on the home page and linked in every footer. Any other list is reached from its heading on `/bags`. */
+  everyPage?: true;
 }
 export const TYPE_GROUPS: readonly TypeGroup[] = [
   {
@@ -20,8 +22,10 @@ export const TYPE_GROUPS: readonly TypeGroup[] = [
     chart: "compact",
     drawingScale: "common",
     scale: "slings",
+    everyPage: true,
   },
-  { types: ["pouch"], title: "Pouches", chart: "compact", drawingScale: "common" },
+  { types: ["pouch"], title: "Pouches", chart: "compact", drawingScale: "common", everyPage: true },
+  { types: ["tote"], title: "Totes", chart: "compact", drawingScale: "common", scale: "slings" },
 ];
 
 /**

@@ -194,14 +194,16 @@ export function sitePages(catalogue: PublicCatalogue, drawings: Readonly<Record<
   const listings = combinedListings(catalogue.models);
   // Each number comes from the list its page is built from and is counted as that page counts it, so the two always
   // match (owner, 21 Dec 2026). A listing's number appears exactly when its page is built, and Slings counts the whole
-  // listing, crossbodies included, not one category.
+  // listing, crossbodies included, not one category. A listing without `everyPage` is not on the home page.
   const counts = [
     { name: "Backpacks", path: BACKPACKS_PATH, total: modelsByLightest(backpacks).length },
-    ...listings.map(({ types, path, models }) => ({
-      name: TYPE_SECTIONS[types[0]].name,
-      path,
-      total: modelsByLightest(models).length,
-    })),
+    ...listings
+      .filter(({ everyPage }) => everyPage)
+      .map(({ types, path, models }) => ({
+        name: TYPE_SECTIONS[types[0]].name,
+        path,
+        total: modelsByLightest(models).length,
+      })),
     { name: "All bags", path: BAGS_PATH, total: directoryTotal(catalogue.models) },
   ];
   const pages: PageSpec[] = [

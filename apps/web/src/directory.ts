@@ -50,6 +50,24 @@ export function combinedListings(models: readonly PublicModel[], groups: readonl
 }
 export type CombinedListing = ReturnType<typeof combinedListings>[number];
 
+/** Where a type without a page of its own shows on the list it shares: that page with its Type filter on. */
+const sharedPath = (group: TypeGroup, type: PublicModel["category"]): string =>
+  `${typePath(TYPE_SECTIONS[group.types[0]])}#type=${type}`;
+
+/** The link of a section's heading on `/bags`, if one of `typePages` lists the type; `label` when its name alone is not enough. */
+export function headingLink(
+  section: TypeSection,
+  typePages: readonly string[] = [],
+): { href: string; label?: string } | undefined {
+  if (typePages.includes(section.id)) return { href: typePath(section) };
+  for (const group of TYPE_GROUPS) {
+    const type = group.types.find((type) => TYPE_SECTIONS[type].id === section.id);
+    if (type && typePages.includes(TYPE_SECTIONS[group.types[0]].id))
+      return { href: sharedPath(group, type), label: `${section.name}, on the ${group.title} page` };
+  }
+  return undefined;
+}
+
 const byText = (a: string, b: string): number => {
   const [x, y] = [a.toLowerCase(), b.toLowerCase()];
   return x < y ? -1 : x > y ? 1 : 0;
@@ -149,7 +167,7 @@ export function shortAddressRules(
   const aliases = new Map<string, string>();
   for (const group of combinedListings(models)) {
     if (files.includes(group.file))
-      for (const type of group.types.slice(1)) aliases.set(TYPE_SECTIONS[type].id, `${group.path}#type=${type}`);
+      for (const type of group.types.slice(1)) aliases.set(TYPE_SECTIONS[type].id, sharedPath(group, type));
   }
   const types = Object.values(TYPE_SECTIONS)
     .filter(

@@ -404,10 +404,15 @@ it("shares the fitted scale and phone floor across all sling bands and the cross
 });
 
 it("stacks views for a second common-scale group only while it shares a scale", () => {
-  const tote = model("canvas", "tote", 240, 15);
-  const second = { types: ["tote", "duffel"], title: "Travel", chart: "standard", drawingScale: "common" } as const;
-  expect(stackedViews(tote, [...TYPE_GROUPS, second])).toBe(true);
-  expect(stackedViews(tote, [...TYPE_GROUPS, { ...second, drawingScale: "bands" }])).toBe(false);
+  const garment = model("canvas", "garment-bag", 240, 15);
+  const second = {
+    types: ["garment-bag", "roller"],
+    title: "Travel",
+    chart: "standard",
+    drawingScale: "common",
+  } as const;
+  expect(stackedViews(garment, [...TYPE_GROUPS, second])).toBe(true);
+  expect(stackedViews(garment, [...TYPE_GROUPS, { ...second, drawingScale: "bands" }])).toBe(false);
 });
 
 describe("the lines of a bag drawn at an angle (tiltedLines)", () => {

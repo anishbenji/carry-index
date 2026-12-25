@@ -301,7 +301,7 @@ const CHART_DATA_LIMIT = 14_000;
 const CHART_FRAME =
   /<div id="vplot" data-src="\/(assets\/weight-chart-[\w-]{8}\.js)" data-json="\/(assets\/weight-chart-[a-f0-9]{8}\.json)"/;
 const mayHaveChart = (page: string): boolean =>
-  page === "backpacks.html" || page === "slings.html" || FABRIC_FILE.test(page);
+  ["backpacks.html", "slings.html", "totes.html"].includes(page) || FABRIC_FILE.test(page);
 
 /**
  * Holds each page's chart to one data file, so `CHART_DATA_LIMIT` covers all the chart data a page loads: a page with a
@@ -318,7 +318,7 @@ export function evaluateChartData(siteDir: string): RouteResult {
     if (charts === 0 && named === 0) continue;
     const file = CHART_FRAME.exec(html)?.[2];
     if (!mayHaveChart(page)) {
-      lines.push(`chart data: ${page}: only /backpacks, /slings and the fabric pages may have a chart: FAIL`);
+      lines.push(`chart data: ${page}: only /backpacks, /slings, /totes and the fabric pages may have a chart: FAIL`);
       continue;
     }
     if (file !== undefined) owned.add(file);

@@ -6,16 +6,16 @@ import { FABRIC_PAGES } from "../packages/deploy/src/fabric-pages.ts";
 import { exportedListing, exportedModels } from "./drawing-catalogue.ts";
 import { gotoReady, listCount, watch } from "./ready.ts";
 
-const LISTS = ["/backpacks", "/backpacks/uhmwpe", "/slings"];
+const LISTS = ["/backpacks", "/backpacks/uhmwpe", "/slings", "/totes"];
 
 /** The guides the chart on `path` draws for the versions the exported catalogue lists there. */
 function guides(path: string, unit: GuideUnit): number[] {
-  const slings = path === "/slings";
+  const types = { "/slings": ["sling", "crossbody"], "/totes": ["tote"] }[path];
   const builds = exportedModels()
-    .filter((m) => (slings ? ["sling", "crossbody"] : ["backpack"]).includes(m.category))
+    .filter((m) => (types ?? ["backpack"]).includes(m.category))
     .flatMap((m) => m.builds)
     .filter((b) => path !== "/backpacks/uhmwpe" || [b.fabric, ...(b.alsoFabrics ?? [])].includes("uhmwpe"));
-  return guidesFor(slings ? "slings" : "backpacks", unit, builds);
+  return guidesFor(types ? "slings" : "backpacks", unit, builds);
 }
 
 /** How many tests share a list's bags, so a new bag makes one of them one bag longer. */
@@ -116,7 +116,7 @@ test("the chart retries its module and data, follows the list and keeps the sele
 });
 
 // The size check holds each page's own file to its limit (ADR-0017), so a page may load no other, and none early.
-for (const path of ["/backpacks", "/slings", ...FABRIC_PAGES.map(({ id }) => `/backpacks/${id}`)])
+for (const path of ["/backpacks", "/slings", "/totes", ...FABRIC_PAGES.map(({ id }) => `/backpacks/${id}`)])
   test(`the chart on ${path} loads its own data file and no other, only as it comes near`, { tag: "@once" }, async ({
     page,
   }) => {
@@ -413,7 +413,8 @@ for (const path of LISTS) {
       );
       // A list of one fabric has no fabric colours to explain.
       if (path === "/backpacks/uhmwpe") expect(keys).toEqual([]);
-      else expect(keys.length).toBeGreaterThan(1);
+      // The totes may all be in one fabric, which the key still names.
+      else expect(keys.length).toBeGreaterThan(path === "/totes" ? 0 : 1);
       for (const key of keys) {
         expect(key.filter).toBe(filter);
         expect(still).toContain(key.colour);
