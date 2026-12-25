@@ -823,14 +823,19 @@ export type BodyCentre = readonly [centre: number, width: number];
 /**
  * The middle of the bag's body in each front, side and back view, measured on 13 Dec 2026 halfway between the body's
  * widest left and right edges. Side pockets count as body. Grab handles, shoulder straps, buckles, zip pulls, bungee
- * cords and hip belts do not. Set side to null only for a signed-off front, back and ¾ set, and back to null as well only
- * for a signed-off front and ¾ set. The front of either anchors scale and alignment.
+ * cords and hip belts do not. Set side to null only for a signed-off front, back and ¾ set, back to null as well only
+ * for a signed-off front and ¾ set, and iso (the ¾) to null as well only where the front alone is signed off. The front
+ * then anchors scale and alignment.
  */
 export const BODY_CENTRES: Readonly<
   Record<
     string,
     Readonly<
-      { front: BodyCentre } & ({ side: BodyCentre; back?: BodyCentre } | { side: null; back: BodyCentre | null })
+      { front: BodyCentre } & (
+        | { side: BodyCentre; back?: BodyCentre; iso?: never }
+        | { side: null; back: BodyCentre | null; iso?: never }
+        | { side: null; back: null; iso: null }
+      )
     >
   >
 > = {
@@ -966,7 +971,7 @@ export const BODY_CENTRES: Readonly<
 
 /** The views a set's `BODY_CENTRES` row declares it does not have. */
 export const absentViews = (centres: (typeof BODY_CENTRES)[string] | undefined): View[] =>
-  (["side", "back"] as const).filter((view) => centres?.[view] === null);
+  (["side", "back", "iso"] as const).filter((view) => centres?.[view] === null);
 
 /**
  * Throws unless the set has a middle for this `view`, measured on a drawing of this width and inside it. The ¾ view has
@@ -1256,6 +1261,7 @@ export function lineReach(
 export type DrawingSet = { front: Drawing; packed?: Drawing; open?: (Drawing & { label: string })[] } & (
   | { side: Drawing; back?: Drawing; iso?: Drawing }
   | { side?: never; back?: Drawing; iso: Drawing }
+  | { side?: never; back?: never; iso?: never }
 );
 
 /** In percent of the drawn height: a smaller shift moves a sketch by less than half a pixel, and every page pays for it. */
