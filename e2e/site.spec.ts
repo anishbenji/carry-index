@@ -7,6 +7,7 @@ import type { DrawingSet } from "../apps/web/src/drawings.ts";
 import { readPhotos } from "../packages/pipeline/src/catalogue.ts";
 import { approvedViews, exportedDrawingSets, exportedModels } from "./drawing-catalogue.ts";
 import { MENU } from "./journal.ts";
+import { KEEP_DRAWING } from "./launch.ts";
 import { gotoReady, oneColumn, watch } from "./ready.ts";
 
 const LISTING = "/backpacks/uhmwpe";
@@ -1474,6 +1475,7 @@ test(
     // Launch full headless Chromium without --disable-back-forward-cache; Playwright's default disables bfcache.
     const browser = await playwright.chromium.launch({
       channel: "chromium",
+      args: [KEEP_DRAWING],
       ignoreDefaultArgs: ["--disable-back-forward-cache"],
     });
     try {
