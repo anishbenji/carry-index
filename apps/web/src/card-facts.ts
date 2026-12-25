@@ -47,7 +47,11 @@ export function checklistRows(build: PublicBuild): ChecklistRow[] {
   add("Bottle pockets", card.bottlePockets, (pockets) => {
     if (pockets.count === 0) return "None";
     if (pockets.kind === "external_and_internal") return "1 external, 1 internal";
-    return [pockets.count, POCKET[pockets.kind], pockets.form && FORM[pockets.form]].filter(Boolean).join(" · ");
+    // "stretch mesh" after it already says "stretch".
+    const kind = /^stretch\b/i.test(card.bottlePockets?.words ?? "")
+      ? POCKET[pockets.kind].replace(/ ?stretch$/, "")
+      : POCKET[pockets.kind];
+    return [pockets.count, kind, pockets.form && FORM[pockets.form]].filter(Boolean).join(" · ");
   });
   add("Hidden pocket", card.hiddenPocket, yesNo);
   add("Luggage pass-through", card.luggagePassThrough, yesNo);
@@ -96,7 +100,8 @@ export function openingFact(build: PublicBuild): { text: string | null; sources:
 
 const sameCredit = (a: CardCredit, b: CardCredit) => a.url === b.url && a.archived === b.archived;
 
-interface LaptopFact {
+/** One entry of a cell, with what its sources are credited for. */
+export interface CreditedText {
   text: string;
   credits: { source: CardCredit | null; what: string }[];
 }
@@ -105,7 +110,7 @@ interface LaptopFact {
  * The laptop size and the laptop the maker says fits, as one fact when they agree. A laptop named by a source of its own
  * stays apart, so the size's source is never credited with it.
  */
-export function laptopFacts(build: PublicBuild): LaptopFact[] {
+export function laptopFacts(build: PublicBuild): CreditedText[] {
   const { laptopInches: inches, laptopSource } = build;
   const fits = specFacts(build).laptopFits;
   const size = inches

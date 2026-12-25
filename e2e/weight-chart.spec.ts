@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { makerId } from "../apps/web/src/scripts/listing-rules.ts";
 import type { GuideUnit } from "../apps/web/test/density-guides.ts";
 import { guidesFor } from "../apps/web/test/density-guides.ts";
 import { FABRIC_PAGES } from "../packages/deploy/src/fabric-pages.ts";
@@ -17,8 +18,12 @@ function guides(path: string, unit: GuideUnit): number[] {
   return guidesFor(slings ? "slings" : "backpacks", unit, builds);
 }
 
-for (const [path, width] of LISTS.flatMap((path) => [320, 390, 1280].map((width) => [path, width] as const)))
-  test(`every bag on ${path} is identifiable by touch and keyboard at ${width}`, async ({
+/** How many tests share a list's bags, so a new bag makes one of them one bag longer. */
+const bagParts = (path: string) => (path === "/backpacks" ? 4 : 2);
+for (const { path, width, part } of LISTS.flatMap((path) =>
+  [320, 390, 1280].flatMap((width) => Array.from({ length: bagParts(path) }, (_, i) => ({ path, width, part: i + 1 }))),
+))
+  test(`every bag on ${path} is identifiable by touch and keyboard at ${width} (part ${part} of ${bagParts(path)})`, async ({
     browser,
     request,
     baseURL,
@@ -30,20 +35,40 @@ for (const [path, width] of LISTS.flatMap((path) => [320, 390, 1280].map((width)
     const pick = page.locator("#vplot select");
     const total = await listCount(request, path);
     await expect(pick.locator("option")).toHaveCount(total + 1);
+    const from = Math.floor((total * (part - 1)) / bagParts(path));
+    const to = Math.floor((total * part) / bagParts(path));
+    expect(to).toBeGreaterThan(from);
+    const options = await pick
+      .locator("option")
+      .evaluateAll((all) => all.map((o) => ({ id: (o as HTMLOptionElement).value, name: o.textContent })));
+    const names = new Map(options.map(({ id, name }) => [id, name]));
+    // Each bag picked is drawn over the rest, so a part first picks the other parts' bags, for the same chart as one
+    // walk through them all.
+    const choose = (ids: string[]) =>
+      pick.evaluate((select: HTMLSelectElement, ids) => {
+        for (const id of ids) {
+          select.value = id;
+          select.dispatchEvent(new Event("change"));
+        }
+      }, ids);
+    const output = page.locator("#vplot output");
+    const ids = options.slice(1).map(({ id }) => id);
+    await choose(ids.slice(0, from));
     await pick.focus();
-    await pick.press("Home");
-    for (let n = 1; n <= total; n++) {
+    for (const id of ids.slice(from, to)) {
       await pick.press("ArrowDown");
-      const option = pick.locator("option").nth(n);
-      const id = await option.getAttribute("value");
-      await expect(page.locator("#vplot .hot")).toHaveAttribute("data-point", id ?? "");
-      const output = page.locator("#vplot output");
-      await expect(output).toContainText((await option.textContent()) ?? "missing option");
+      await expect(page.locator("#vplot .hot")).toHaveAttribute("data-point", id);
+      await expect(output).toContainText(names.get(id) ?? "missing option");
       const builds = (await output.textContent())?.split(" · ").pop()?.split(" / ") ?? [];
       expect(new Set(builds).size).toBe(builds.length);
     }
-    await pick.press("Home");
-    for (let i = 0; i < total; i++) {
+    await choose(ids.slice(to));
+    // No Home key in this test: on a Mac it scrolls the page, which can still be moving at the first tap.
+    await pick.selectOption("-1");
+    // A tap within 3 px of the last one picks the next bag there, so a part's taps start on the bag before its own.
+    const start = Math.max(from - 1, 0);
+    await choose(Array.from({ length: start }, (_, i) => String(i)));
+    for (let i = start; i < to; i++) {
       const mark = page.locator(`#vplot [data-point="${i}"] .build-dot`).last();
       await mark.evaluate((e) => e.scrollIntoView({ block: "center" }));
       const box = await mark.boundingBox();
@@ -52,9 +77,7 @@ for (const [path, width] of LISTS.flatMap((path) => [320, 390, 1280].map((width)
       if (!(await page.locator(`#vplot [data-point="${i}"] text`).count()))
         await expect(page.locator("#vplot strong")).toBeVisible();
       await expect(pick).toHaveValue(String(i));
-      await expect(page.locator("#vplot output")).toContainText(
-        (await pick.locator(`option[value="${i}"]`).textContent()) ?? "missing option",
-      );
+      await expect(output).toContainText(names.get(String(i)) ?? "missing option");
     }
     expect(errors).toEqual([]);
     await page.close();
@@ -290,6 +313,69 @@ for (const path of ["/backpacks", "/slings"])
     expect(bags).toBeGreaterThan(0);
     expect(wrong).toEqual([]);
   });
+
+/** A maker whose backpacks are all in one fabric other than nylon, so its filter leaves one colour in the chart's key and
+ *  hides nylon, the first. */
+function oneFabricMaker(): string {
+  const fabrics = new Map<string, Set<string>>();
+  for (const { brand, category, builds } of exportedModels()) {
+    if (category !== "backpack") continue;
+    const seen = fabrics.get(brand) ?? new Set();
+    for (const b of builds) for (const fabric of [b.fabric, ...(b.alsoFabrics ?? [])]) seen.add(fabric);
+    fabrics.set(brand, seen);
+  }
+  const [maker] = [...fabrics].find(([, seen]) => seen.size === 1 && !seen.has("nylon")) ?? [];
+  if (!maker) throw new Error("no maker's backpacks are all in one fabric other than nylon");
+  return makerId(maker);
+}
+
+test("a filter that hides fabric colours moves nothing below the chart's key", { tag: "@once" }, async ({ page }) => {
+  const plot = page.locator("#vplot");
+  const colours = plot.locator("small span:visible");
+  const lines = () =>
+    colours.evaluateAll((spans) => new Set(spans.map((span) => span.getBoundingClientRect().top)).size);
+  const left = () => colours.first().evaluate((span) => span.getBoundingClientRect().left);
+  /** The height under the drawing on a small phone, held sideways, then upright with larger text and with its own. */
+  const depths = async () => {
+    const found: number[] = [];
+    for (const [width, height, text] of [
+      [568, 320, "100%"],
+      [320, 568, "150%"],
+      [320, 568, "100%"],
+    ] as const) {
+      await page.setViewportSize({ width, height });
+      await page.evaluate((size) => {
+        document.documentElement.style.fontSize = size;
+      }, text);
+      found.push(
+        await plot.evaluate(
+          (el) =>
+            el.getBoundingClientRect().bottom - (el.querySelector(".chart-wrap")?.getBoundingClientRect().bottom ?? 0),
+        ),
+      );
+    }
+    return found;
+  };
+  await gotoReady(page, "/backpacks#map");
+  await plot.scrollIntoViewIfNeeded();
+  await plot.locator("[data-point]").first().waitFor();
+  const before = await depths();
+  const all = await colours.allTextContents();
+  const start = await left();
+  expect(await lines(), "the key wraps before the filter").toBeGreaterThan(1);
+
+  await gotoReady(page, `/backpacks?maker=${oneFabricMaker()}#map`);
+  await plot.scrollIntoViewIfNeeded();
+  await plot.locator("[data-dim]").first().waitFor();
+  await expect(colours).toHaveCount(1);
+  await expect(colours).not.toHaveText(all[0] ?? "");
+  expect(await depths()).toEqual(before);
+  expect(await left()).toBe(start);
+
+  await plot.getByRole("button", { name: "Clear filters" }).click();
+  await expect(colours).toHaveText(all);
+  expect(await depths()).toEqual(before);
+});
 
 test("on a list of one fabric the chart names each version it gives a weight for", async ({ page }) => {
   const model = exportedListing().find((m) => new Set(m.builds.map((b) => b.weightGrams)).size > 1);

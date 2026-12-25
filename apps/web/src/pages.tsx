@@ -44,7 +44,7 @@ import {
   referenceName,
   singleCurrency,
 } from "./listing-view.ts";
-import { Litres, PerLitre, PerLitreRange, VolumeSpread, Weight, WeightSpread } from "./measures.tsx";
+import { ExpandsTo, Litres, PerLitre, PerLitreRange, VolumeSpread, Weight, WeightSpread } from "./measures.tsx";
 import { CONTACT_ALIAS } from "./notes.tsx";
 
 export { FAMILIES } from "./listing-view.ts";
@@ -56,7 +56,16 @@ import { compareSortValues } from "./scripts/sort-filter.ts";
 import { formatPounds } from "./scripts/units.ts";
 import type { VerifiedAsset } from "./scripts/verified-asset.ts";
 import type { BagRank } from "./view.ts";
-import { allVersions, buildStatus, modelSummary, poundsOf, statusScope, valuesOf, versionName } from "./view.ts";
+import {
+  allVersions,
+  bagExpandsTo,
+  buildStatus,
+  modelSummary,
+  poundsOf,
+  statusScope,
+  valuesOf,
+  versionName,
+} from "./view.ts";
 
 /**
  * The public pages of the static-first build (ADR-0015, spike PR 8), laid out as the approved v29 mock: a drawing
@@ -498,6 +507,7 @@ function ComparisonTable(props: {
           return JSON.stringify([
             cardKeys(v).fabricSort,
             b.capacityLitres,
+            b.expandsTo?.litres,
             b.weightGrams,
             b.imperialWeight.pounds,
             b.gramsPerLitre,
@@ -547,6 +557,7 @@ function ComparisonTable(props: {
       rate[0] === rate[1] ? [rate[0]] : rate,
       prices.map(([dollars]) => [dollars]),
     ]);
+    const expandsTo = bagExpandsTo(model);
     const capText =
       keys.capacity[0] === keys.capacity[1]
         ? formatCapacity(keys.capacity[0])
@@ -576,8 +587,10 @@ function ComparisonTable(props: {
         <td>
           <Unbroken text={keys.fabricSort} />
         </td>
-        <td class="num" {...(compact ? {} : sortRange(keys.capacity))}>
+        {/* Without a sort value the script sorts by the figures in the cell, and the larger size must not be one. */}
+        <td class="num" {...(compact && !expandsTo ? {} : sortRange(keys.capacity))}>
           {compact ? capText : <VolumeSpread range={keys.capacity} />}
+          <ExpandsTo short l={expandsTo} />
         </td>
         <td class="num" {...(compact ? {} : sortRange(keys.weight))}>
           <WeightFigures weights={weights} global={range} possibleTies={possibleTies} />
@@ -683,7 +696,7 @@ export function ComparisonKey(props: { priced: boolean }) {
         <span class="u-i">L/lb</span>
         <span>{props.priced ? " and Price" : ""}</span>
       </span>{" "}
-      columns, ● marks the best figure and ○ the weakest.
+      columns, ● marks the best figure and ○ the weakest among versions still sold.
     </p>
   );
 }
@@ -896,6 +909,7 @@ export function BagPage(props: {
           <Show when={counted}>{n === 1 ? "1 version" : `${n} versions`} · </Show>
           <WeightSpread grams={valuesOf(s.weight)} pounds={poundsOf(s.pounds)} /> ·{" "}
           <VolumeSpread range={valuesOf(s.capacity)} />
+          <Show when={bagExpandsTo(props.model)}>{(litres) => <>, expands to {formatCapacity(litres())}</>}</Show>
         </p>
       </header>
       <section class="spec-sheet" aria-labelledby="specH">
@@ -954,6 +968,7 @@ export function BagPage(props: {
                       </td>
                       <td class="num">
                         <Litres l={build.capacityLitres} />
+                        <ExpandsTo l={build.expandsTo?.litres} />
                       </td>
                       <td>{buildFabric(build)}</td>
                       <td class="num">

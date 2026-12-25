@@ -121,7 +121,7 @@ variants:
   card:
     opens:
       value: clamshell_flat
-      words: Opens flat like a suitcase
+      words: Suitcase-style, full-wrap zip
       basis: page
       source: cotopaxi-allpa-42l-travel-pack
       read: '2026-12-23'

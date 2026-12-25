@@ -12,7 +12,7 @@ from jsonschema import Draft202012Validator
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
 DATA = os.path.join(ROOT, 'data')
-EXTRA_FIGURES = ['packed.dims_cm', 'packed.weight_with_cord_g', 'shoulder_strap']
+EXTRA_FIGURES = ['expands_to_l', 'packed.dims_cm', 'packed.weight_with_cord_g', 'shoulder_strap']
 TRACKED = ['name', 'price', 'release', 'volume_l', 'weight_g', 'dims_cm', 'laptop', 'opening', 'fabric.shell',
            'fabric.secondary', 'fabric.lining', 'fabric.base', 'made_in', 'warranty', 'colourways'] + EXTRA_FIGURES
 LAUNCH_CRITICAL = ['name', 'price', 'volume_l', 'weight_g', 'dims_cm']
@@ -27,34 +27,64 @@ def today_in_india(now=None):
     return (now or datetime.datetime.now(IST)).astimezone(IST).date()
 
 
-def load(path):
+# The reader written in C: the same data as SafeLoader, many times faster. There is no fall-back, so a slow or different
+# reader can never be used without anyone noticing.
+if not hasattr(yaml, 'CSafeLoader'):
+    raise SystemExit('validate: this PyYAML has no fast reader (CSafeLoader); install a PyYAML built with libyaml')
+
+
+def read(path, loader):
+    """The file's data. A tab stops the run: the fast reader takes tabs that the site's reader refuses."""
     with open(path, encoding='utf-8') as f:
-        return yaml.safe_load(f)
+        for number, line in enumerate(f, 1):
+            if '\t' in line:
+                raise SystemExit(f'validate: {os.path.relpath(path, ROOT)}: line {number} has a tab character; use spaces')
+        f.seek(0)
+        return yaml.load(f, Loader=loader)
+
+
+def load(path):
+    return read(path, yaml.CSafeLoader)
 
 
 class RepeatedKey(yaml.MarkedYAMLError):
     """A mapping in a bag file that gives one key twice."""
 
 
-class BagLoader(yaml.SafeLoader):
+def refuse_repeats(node, done):
+    """Raises RepeatedKey for the first mapping under node, innermost first, that gives one key twice."""
+    if id(node) in done:  # an alias is the same node again, and may point at a node that holds it
+        return
+    done.add(id(node))
+    if isinstance(node, yaml.SequenceNode):
+        for item in node.value:
+            refuse_repeats(item, done)
+    if not isinstance(node, yaml.MappingNode):
+        return
+    seen = set()
+    for key, value in node.value:
+        refuse_repeats(key, done)
+        refuse_repeats(value, done)
+    for key, _ in node.value:
+        if not isinstance(key, yaml.ScalarNode):
+            continue
+        if (key.tag, key.value) in seen:
+            raise RepeatedKey(problem='repeated key', problem_mark=key.start_mark)
+        seen.add((key.tag, key.value))
+
+
+class BagLoader(yaml.CSafeLoader):
     """The safe loader, refusing a repeated key as the export's YAML reader does. PyYAML keeps the last value without a
     word, so the check runs on the composed nodes, before any value can overwrite another."""
 
-    def compose_mapping_node(self, anchor):
-        node = super().compose_mapping_node(anchor)
-        seen = set()
-        for key, _ in node.value:
-            if not isinstance(key, yaml.ScalarNode):
-                continue
-            if (key.tag, key.value) in seen:
-                raise RepeatedKey(problem='repeated key', problem_mark=key.start_mark)
-            seen.add((key.tag, key.value))
+    def get_single_node(self):
+        node = super().get_single_node()
+        refuse_repeats(node, set())
         return node
 
 
 def load_bag(path):
-    with open(path, encoding='utf-8') as f:
-        return yaml.load(f, Loader=BagLoader)
+    return read(path, BagLoader)
 
 
 def get(v, field):
@@ -100,6 +130,11 @@ def sides_agree(cm, inches):
     # The export's rule for one side of a size the maker printed twice (docs/units.md), in its millimetres.
     apart = abs(inches * 25.4 - cm * 10)
     return apart <= cm * 10 * 0.04 or (cm == int(cm) and apart < 10)
+
+
+def check_expansion(variant, where, errors):
+    if 'expands_to_l' in variant and variant['expands_to_l'] <= variant.get('volume_l', float('inf')):
+        errors.append(f'{where}: expands_to_l must be larger than volume_l')
 
 
 def check_lengths(variant, where, errors):
@@ -164,6 +199,12 @@ def check_as_written(variant, where, errors):
             ours = printed_figures(entry.get('shown', f'{entry["lb"]} lb'), units)
         else:
             ours = entry.get('cm') or entry.get('in') or [entry.get('g', variant.get('volume_l'))]
+            if field == 'volume' and 'expands_to_l' in variant and 'volume_l' in variant:
+                # A text with one figure still has to hold the volume; the larger figure is then not compared.
+                if len(printed) > 1:
+                    ours.append(variant['expands_to_l'])
+                else:
+                    counts[1] += 1
         readable = bool(printed) and len(printed) >= len(set(ours))
         counts[not readable] += 1
         if readable and (not ours or not set(ours) <= printed):
@@ -375,6 +416,7 @@ def main():
             errors.append(f'{label}: made_in differs between listed versions')
         model_tokens[m['id']] = [m['label']] + [v['name'] for v in b['variants']]
         for v in b['variants']:
+            check_expansion(v, f'{label}: {v["id"]}', errors)
             check_lengths(v, f'{label}: {v["id"]}', errors)
             compared, not_compared = check_as_written(v, f'{label}: {v["id"]}', errors)
             n_compared += compared

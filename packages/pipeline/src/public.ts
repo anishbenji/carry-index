@@ -216,6 +216,7 @@ const variantShape = z.object({
       }),
     )
     .optional(),
+  expands_to_l: buildSchema.shape.expandsTo.unwrap().shape.litres.optional(),
   packed: packedShape.optional(),
   shoulder_strap: strapShape.optional(),
   units: unitsShape.optional(),
@@ -988,6 +989,8 @@ function buildOf(
   if (price && price.currency !== "USD" && !rate)
     throw new InputError(`${where}: missing exchange rate for ${price.currency}`);
   const measured = sourced("dims_cm", dims !== undefined);
+  const expanded = variant.expands_to_l;
+  const expandedSource = checked(sourced("expands_to_l", expanded !== undefined));
   const { dims_cm: cm, dims_in: inches, weight_with_cord_g: grams } = variant.packed ?? {};
   const strap = variant.shoulder_strap;
   const sizeSource = checked(sourced("packed.dims_cm", cm !== undefined));
@@ -1018,6 +1021,7 @@ function buildOf(
           }
         : null,
     dimensionsMm,
+    ...(expanded !== undefined && expandedSource && { expandsTo: { litres: expanded, source: expandedSource } }),
     ...(cm &&
       inches &&
       sizeSource && {

@@ -130,6 +130,17 @@ it("renders sourced checklist values in both cards and credits in the bag's vers
       ["Bottle pockets", expected],
     ]);
   }
+  for (const [kind, words, expected] of [
+    ["stretch", "stretch mesh", "2 · stretch mesh"],
+    ["internal_stretch", "stretch mesh", "2 · internal · stretch mesh"],
+    ["stretch", "stretch woven", "2 · stretch woven"],
+    ["stretch", "mesh", "2 · stretch · mesh"],
+    ["external", "stretch mesh", "2 · external · stretch mesh"],
+  ] as const) {
+    expect(format({ bottlePockets: { value: { count: 2, kind }, words, source: bottlePockets } })).toEqual([
+      ["Bottle pockets", expected],
+    ]);
+  }
 });
 
 it.each([
@@ -223,11 +234,15 @@ it.each([
       if (note) expect(row(surface, "Laptop")?.textContent).not.toContain("Test laptop");
       else expect(row(surface, "Laptop")?.textContent).toContain("16″ Test laptop");
       expect(row(surface, "Zips")?.textContent).toContain("YKK RC coated zips");
-      const zipText = row(surface, "Zips")?.querySelector("dd")?.cloneNode(true) as Element | undefined;
-      for (const sub of zipText?.querySelectorAll(".sub") ?? []) sub.remove();
-      expect(zipText?.textContent?.replace(/\s+/g, " ").trim()).toBe(
-        "YKK RC · YKK RC coated zips · Zips with cord pulls",
-      );
+      // A source credit is a block, so on the bag page it ends its entry's line; a list card's entries share one.
+      const shown = (...entries: string[]) => (surface === bag ? entries : [entries.join(" · ")]);
+      const lines = (label: string) => {
+        const cell = row(surface, label)?.querySelector("dd")?.cloneNode(true) as Element;
+        for (const end of cell.querySelectorAll(".sub")) end.replaceWith("\n");
+        return cell.textContent?.split("\n").flatMap((line) => line.trim() || []);
+      };
+      expect(lines("Zips")).toEqual(shown("YKK RC", "YKK RC coated zips", "Zips with cord pulls"));
+      expect(lines("Laptop")).toEqual(shown("14″", ...(note ? [] : ["16″ Test laptop"]), "Side zip"));
     }
     expect(listing.querySelectorAll(".specs a.ext")).toHaveLength(0);
     const linksIn = (label: string) =>
@@ -262,7 +277,7 @@ it.each([
     for (const node of row(bag, "Zips")?.querySelector("dd")?.childNodes ?? []) {
       if (node.nodeType === node.ELEMENT_NODE && (node as Element).matches(".sub")) {
         zipEntries.push({
-          text: words.replace(/\s+/g, " ").trim().replace(/^· /, ""),
+          text: words.replace(/\s+/g, " ").trim(),
           links: [...(node as Element).querySelectorAll("a")].map((a) => [
             a.getAttribute("href"),
             a.getAttribute("aria-label"),
@@ -566,7 +581,7 @@ it.each([
     size: [15, makerPage],
     fits: [16, "laptop", makerPage],
     listing: "15″ · 16″ laptop",
-    bag: "15″ per Maker page · 16″ laptop per Maker page",
+    bag: "15″ per Maker page 16″ laptop per Maker page",
     links: [makerPage.url, makerPage.url],
   },
   {
@@ -582,7 +597,7 @@ it.each([
     size: [16, makerPage],
     fits: [16, "Test Book Pro", fitGuide],
     listing: "16″ · 16″ Test Book Pro",
-    bag: "16″ per Maker page · 16″ Test Book Pro per Fit guide",
+    bag: "16″ per Maker page 16″ Test Book Pro per Fit guide",
     links: [makerPage.url, fitGuide.url],
   },
 ] as const)("prints a laptop size once unless its facts differ: $name", ({ size, fits, listing, bag, links }) => {

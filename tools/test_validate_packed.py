@@ -36,6 +36,18 @@ class PackedFiguresTest(unittest.TestCase):
         VARIANT.validate(build)
         self.assertIsNone(validate.resolve(build)['packed.weight_with_cord_g'])
 
+    def test_expanded_volume_is_larger_and_has_its_own_check(self):
+        check = dict(CHECK, fields=['volume_l'])
+        for litres, larger, refused in [(45, 65, 0), (45, 45, 1), (45, 40, 1), (None, 65, 1)]:
+            with self.subTest(litres=litres, larger=larger):
+                build = dict(BUILD, expands_to_l=larger, checks=[check], **({'volume_l': litres} if litres else {}))
+                VARIANT.validate(build)
+                self.assertIsNone(validate.resolve(build)['expands_to_l'])
+                errors = []
+                validate.check_expansion(build, 'example-pack', errors)
+                self.assertEqual(len(errors), refused)
+        self.assertFalse(VARIANT.is_valid(dict(BUILD, expands_to_l=0)))
+
     def test_incomplete_or_nonpositive(self):
         for fields in [{'packed': {'dims_in': SIZE['dims_in']}}, {'packed': {'weight_with_cord_g': 0}},
                        {'packed': dict(SIZE, dims_cm={'h': 15, 'w': 0, 'd': 6})},

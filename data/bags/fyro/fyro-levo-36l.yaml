@@ -33,6 +33,13 @@ model:
     shows_variant: null
     credit: Carry Journal
     permission: own
+  - file: drawings/levo36/sketch/levo36-sketch-open.svg
+    kind: drawing
+    view: open
+    label: Main compartment
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
   photos: []
   reviews: []
   pitch:

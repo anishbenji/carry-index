@@ -309,10 +309,11 @@ fabric family notes) is in `src/pages.tsx`.
   the still picture does. Zoom with a pinch, two taps or clicks on empty space, the buttons, + and −, or the wheel with
   Ctrl or Cmd. Pan with two fingers, a mouse drag, the arrow buttons shown while zoomed, or the arrow keys. Reset or 0
   shows the whole chart. A plain wheel and a single finger always scroll the page, zoomed or not
-  (`touch-action: pan-x pan-y`). A pinch counts only fingers that came down on the chart. The marks stay connected to their touch targets while
-  the plot stretches and moves inside its frame. A second SVG redraws the axes in the margins and the grid over the
-  moving plot. When a finger lifts or the browser cancels the gesture, the chart redraws at the final view and
-  clears the temporary axes. The buttons are in the page from the start, hidden until the
+  (`touch-action: pan-x pan-y`). A pinch counts only fingers that came down on the chart. The marks stay connected
+  to their touch targets while the plot stretches and moves inside its frame: removing the element a touch started
+  on would stop the chart receiving that touch's moves. A second SVG redraws the axes in the margins and the grid
+  over the moving plot. When a finger lifts or the browser cancels the gesture, the chart redraws at the final view
+  and clears the temporary axes. The buttons are in the page from the start, hidden until the
   script wires them, so their line or lines are held open at any width and text size. They stay at the top of the screen
   for as long as the chart is there, and a dimmed one does nothing.
   The chart itself is not a tab stop, as the buttons do all its keys do. "Zoom to these" fits the compared bags, or what
@@ -379,6 +380,10 @@ fabric family notes) is in `src/pages.tsx`.
   carries `data-sort-value` only when the sort key differs from its text and `data-sort-max` only when the range
   ends differ. An imperial L/lb ascending sort uses the high g/L end and reverses the metric direction. The stylesheet
   follows the system theme and honours `:root[data-theme="light"|"dark"]`.
+- A version that expands says "expands to 65 L" (`expandsTo`) under its volume, on its card, in its bag page's spec
+  sheet, where the figure has its own source link, and in the Versions table. Where one line gives a bag's volume for
+  all its versions (the comparison table's row, which shows "to 65 L" and is read out in full, the bag page's summary line), it says so only when every version on sale
+  has the same volume and the same larger size (`bagExpandsTo` in `src/view.ts`).
 - Every page, the fabric notes, glossary, about and sources pages included, has the one v29 header: the wordmark, a
   divider and the site nav (Bags, Learn, Journal, About; Sources is in the footer), then the controls: the units switch (a two-part
   segmented control, on the home page, `/bags`, `/backpacks`, the listing and bag pages only) and one theme button that cycles Auto, Light and Dark
@@ -517,7 +522,11 @@ comes from the bag's own height. `tiltedLines` in `src/drawing-scale.ts` places 
 height line square to it past its lower end, both at the drawing's scale. A list and a bag page fit the lines' room with
 the view (`viewWidth`). `e2e/true-length-lines.spec.ts` checks both kinds of line. On the bag page
 the bodies are 160 px high, and the second of a pair moves to a row of its own where the two do
-not fit side by side. `e2e/drawings-scale.spec.ts` checks the rendered result: each card and bag page draws exactly the boxed
+not fit side by side. A bag too wide for that is drawn smaller, until its views fit their rows and the right end of its
+front and back width lines is at least 4 px inside the narrowest panel, about 3 px on a phone that shrinks the panel
+beside photos (`bagLayout`). That rule does not count a line's left end or a side view's depth line.
+`e2e/photos.spec.ts` covers those: it fails when a live bag's page leaves under 3 px beside either end of any width or
+depth line. `e2e/drawings-scale.spec.ts` checks the rendered result: each card and bag page draws exactly the boxed
 views the build gives that model (from the catalogue export, read by the build's own loader), every boxed view's body
 base on the side view's base line within half a pixel, and each scaled view's body within 1.5 % of the side view's
 height.
@@ -657,7 +666,7 @@ contract shared with the v29 page templates:
   image or font), the snippet waits for the next frame and then, after that frame has painted, loads it with
   `import()`, once, so the module is not requested before the first paint (on Slow 4G, after the largest paint; on a
   hidden page, which runs no frames, it is loaded at once; ADR-0051: the listing makes 2 requests before LCP, the page
-  and the font; the measured Evergoods bag page is text-led too, with the page and font counted). It uses `import()`,
+  and the font; the measured EVERGOODS bag page is text-led too, with the page and font counted). It uses `import()`,
   not an appended
   `<script type="module">` as ADR-0051 describes, because a script element's `src` is a Trusted Types sink the policy
   refuses (see the policy under "Stylesheets" below); the timing is the same
@@ -681,7 +690,8 @@ contract shared with the v29 page templates:
     `initThemeControls` — reveals `[data-controls="prefs"]`, wires theme switching (`[data-theme-cycle]`,
     `[data-theme-set]`, `[data-theme-select]`), holds `:root.theme-switching` for two animation frames on theme change,
     follows the fabric notes' `.sheet-nav` strip, and keeps scroll boxes (`.table-scroll`, `.table-wrap`, `.chart-wrap`)
-    in the tab order only while they scroll (`ResizeObserver`).
+    in the tab order only while they scroll (`ResizeObserver`). `keepSourceNumber` notes in the history entry which
+    source number (`sup a`) a keyboard reader followed, and focuses it again on Back.
   - `controls-bag.ts` → `assets/bag-controls-<hash8>.js` (bag pages and `/bags`): runs `initBagControls` — theme
     switching, units switching (`[data-units-set]`, `[data-units-select]`, `pageshow` bfcache sync), build-switch
     announcements (`[data-bsw-status]`), scroll-box tab stops, and `<template>` activation for `/bags`'s directory
@@ -732,8 +742,10 @@ Every page carries `<PrefsControls />` in its header. The theme button appears e
 directory, bag pages and the listing also carry the units switch. The inline boot snippet (full on pages with
 measurements, footer elsewhere) loads the page's controls module after the first paint. The directory and backpack lists
 render `<FacetControls />` above the results. Opening Filter and sort builds the panel from the list data.
+Escape inside the panel closes it and returns to its button.
 Backpack filters match `data-t` tokens on cards and versions, including either maker of a collaboration and
-the kind of pack. Buttons use `aria-pressed`. The sort includes price, grams per litre
+the kind of pack. Buttons use `aria-pressed`. Reset filters hides itself, so it moves focus to Filter and sort without
+scrolling. The sort includes price, grams per litre
 and fabric when fabric labels differ. Lists in one currency sort by exact price. Mixed lists sort by exact USD
 prices and the displayed dollar estimates for other currencies, even after filtering. A list's price range, the
 comparison table's Price column and its marks use dollars throughout, with the rounded estimate for a price in another
@@ -888,16 +900,20 @@ At the top of the page nothing is laid out early. Nor is it after a drag of the 
 drawn: those keep no place, so the return is the browser's own. Until the controls load, a return after a unit switch or
 a resize can show another part of the list.
 
-The fabric notes, the hub and the glossary do the same with their sections (#85, 4 Dec 2026): each level-2 heading
-and the blocks up to the next one sit in a `<section class="part">` (`MarkdownView.tsx`) that takes
-`content-visibility: auto`, sized meanwhile by the median section's height across the fabric notes (940 px under
-700 px wide, 640 px from there up), and so does the source list at the end of a note. Before, the first paint of the
-ULTRA note waited on two layouts of all 1,084 of its boxes, once as parsed and again when Archivo arrived. A part
-gives up its last block's bottom margin, which no longer collapses through it, and takes a 6 px gutter its negative
-margins take back, so every box sits where it did (checked on every note at 320, 412, 768 and 1350 px in both themes);
-the gutter keeps focus rings inside the paint containment, and `overflow: hidden` gives axe the same clip. Paint
-containment can place a line of text one device pixel higher or lower than before where the section's top falls
-between pixels.
+The fabric notes, the hub, the glossary and the source lists are laid out whole from the start. From 4 to 25 Dec 2026
+their sections (`<section class="part">`, `MarkdownView.tsx`) and source lists took `content-visibility: auto` too
+(#85, #52), with one guessed height for all. Sections differ in height by thousands of pixels, so a contents or
+source-number link landed up to 2,939 px from its target. Turning the setting off only while the page has a `:target`,
+as the listing does, lands every link but loses the reader's place on Back (up to 1,609 px), as the skipped sections
+take their guessed heights again. Laying everything out costs first paint time, within budget. Medians with the range,
+390 px, headless Chromium 159 on a cloud machine, 25 Dec 2026:
+
+| `/fabrics/ultra` | Before | Now | Limit |
+|---|---:|---:|---:|
+| Layout before first paint, 4x CPU, ms | 29 (25–50) | 57 (49–69) | |
+| First paint, 4x CPU, ms | 75 (70–120) | 141 (126–164) | |
+| LCP minus TTFB, unthrottled, ms | 35 (31–42) | 47 (43–51) | 100 |
+| `bun run speed-check` load score, ms | 34 | 44 to 64 | 85 |
 
 Each page policy (the hashes of the boot snippets and stylesheets its pages are given, the hashed same-origin scripts by `'self'`,
 same-origin fonts for the one font file, and Trusted Types with no policy). The unused-hash rule covers the scripts
@@ -988,6 +1004,8 @@ renders every page and fails on the noun, allowing only the verb phrases it list
   more, server response under 100 ms, CLS 0, the blocking-time and LCP minus TTFB budgets, and
   2 or fewer requests before LCP on text-led pages, 3 or fewer on image-led ones. With no argument it serves the
   sealed build on 127.0.0.1:8828 (run `bun run build` first) and fails on every budget.
+  The live check first loads each page once from a local copy of the build, never judged (docs/deploy.md, "The local
+  warm-up").
   Apart from the live server-response warnings above, including a single stall, `--warn-speed-budgets main|live`
   or `--base-site <file> [--base-root <dir>]` downgrades only text-led LCP minus TTFB (under 100 ms) and content-page total blocking time (under 50 ms) to warnings with GitHub annotations (`docs/adr/amendments/0017-two-speed-budgets-warn.md`; per page from what Chromium actually loaded with `--base-site`, `docs/adr/amendments/0017-speed-budgets-page-by-page.md`; and with `--base-root`, a changed page that fails either budget runs five alternating paired rounds against base on 127.0.0.1:8829 and fails only when its median misses the budget and is more than 20 ms above base, `docs/adr/amendments/0017-speed-budgets-compare-base.md`), while every other check keeps failing. With `--base-url https://<host> --built <folder>` it
   measures that origin, and fails unless the measured pages, the files they name in a `src` and, after the runs, every same-origin file the runs loaded are that built folder's files before and after the runs. CI runs it on the sealed build with `--one-run` (one run of each page, every budget but LCP minus TTFB and total blocking time, which `bun run speed-check` judges in CI's `speed check` job, `docs/adr/amendments/0017-speed-check.md`), and `deploy-public.yml` on

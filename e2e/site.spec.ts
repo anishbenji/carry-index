@@ -3,6 +3,7 @@ import AxeBuilder from "@axe-core/playwright";
 import type { CDPSession, Page, Request } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import { drawingViews } from "../apps/web/src/drawing-scale.ts";
+import type { DrawingSet } from "../apps/web/src/drawings.ts";
 import { readPhotos } from "../packages/pipeline/src/catalogue.ts";
 import { approvedViews, exportedDrawingSets, exportedModels } from "./drawing-catalogue.ts";
 import { MENU } from "./journal.ts";
@@ -213,21 +214,24 @@ test.describe("the Slow 4G check's request list", () => {
   });
 });
 
-test("nothing but the page, the font and the page's own images starts before the largest paint on Slow 4G, and the controls module comes after it and after the load event (ADR-0051)", {
-  tag: "@light",
-}, async ({ page }) => {
+type EarlyPage = { path: string; images: "none" | "sketches" | "figures" };
+const EARLY_PAGES: readonly EarlyPage[] = [
+  { path: LISTING, images: "none" },
+  { path: "/backpacks", images: "none" },
+  { path: "/bags", images: "none" },
+  { path: ONE_BUILD_BAG, images: "sketches" },
+  { path: "/fabrics/ultra", images: "figures" },
+];
+
+async function checkEarlyRequests(page: Page, checked: EarlyPage): Promise<void> {
   await page.goto(LISTING);
   const photos = readPhotos(process.cwd());
   const photoBag = photos.some((photo) => `/bags/${photo.bag}` === ONE_BUILD_BAG) ? undefined : photos[0]?.bag;
-  const pages = [
-    { path: LISTING, images: "none" },
-    { path: "/backpacks", images: "none" },
-    { path: "/bags", images: "none" },
-    { path: ONE_BUILD_BAG, images: "sketches" },
-    ...(photoBag ? [{ path: `/bags/${photoBag}`, images: "sketches" } as const] : []),
-    { path: "/fabrics/ultra", images: "figures" },
-  ] as const;
-  const allowedImages = (kind: (typeof pages)[number]["images"]) =>
+  const pages: EarlyPage[] = [
+    checked,
+    ...(checked.path === ONE_BUILD_BAG && photoBag ? [{ path: `/bags/${photoBag}`, images: checked.images }] : []),
+  ];
+  const allowedImages = (kind: EarlyPage["images"]) =>
     page.evaluate((kind) => {
       const selector = { none: "", sketches: "main .draw .v-fs img", figures: "main figure > img" }[kind];
       if (selector === "") return [];
@@ -235,7 +239,7 @@ test("nothing but the page, the font and the page's own images starts before the
         .filter((img) => kind === "figures" || img.loading !== "lazy")
         .map((img) => img.src);
     }, kind);
-  const expectAllowed = (path: string, kind: (typeof pages)[number]["images"], urls: string[]) => {
+  const expectAllowed = (path: string, kind: EarlyPage["images"], urls: string[]) => {
     const paths = urls.map((url) => new URL(url).pathname);
     if (kind === "none") expect(paths, path).toEqual([]);
     if (kind === "sketches") {
@@ -269,9 +273,34 @@ test("nothing but the page, the font and the page's own images starts before the
       };
     }, controlsFor(path).source);
   const origin = new URL(page.url()).origin;
-  const drawingAddresses = Object.values(exportedDrawingSets()).flatMap((views) =>
-    drawingViews(views).map(([, drawing]) => drawing.src),
-  );
+  const sets = exportedDrawingSets();
+  const drawingSources = (bag: DrawingSet | undefined) =>
+    [
+      ...drawingViews(bag).map(([, drawing]) => drawing),
+      ...(bag?.open ?? []),
+      ...(bag?.packed ? [bag.packed] : []),
+    ].map((drawing) => drawing.src);
+  const drawingAddresses = Object.values(sets).flatMap(drawingSources);
+  // The browser starts a lazy drawing near the screen early, so a bag page may load its own before the largest paint.
+  const ownLazyDrawings = (path: string) =>
+    page.evaluate(
+      (own) => {
+        const views = [...document.querySelectorAll("main .draw .v-fs img")];
+        return [...document.querySelectorAll<HTMLImageElement>("main figure img")]
+          .filter((img) => own.includes(img.getAttribute("src") ?? ""))
+          .filter((img) => img.loading === "lazy")
+          .filter((img) => img.checkVisibility({ visibilityProperty: true, opacityProperty: true }))
+          .filter((img) => views.every((view) => view.compareDocumentPosition(img) & Node.DOCUMENT_POSITION_FOLLOWING))
+          .map((img) => img.src);
+      },
+      path.startsWith("/bags/") ? drawingSources(sets[path.slice("/bags/".length)]) : [],
+    );
+  const refused = (address: string, allowed: string[]) => {
+    const url = new URL(address);
+    const known = url.search === "" || drawingAddresses.includes(url.pathname + url.search);
+    if (url.origin !== origin || !known) return true;
+    return !FONT_FILE.test(url.pathname) && !allowed.includes(address);
+  };
   for (const { path, images } of pages) {
     await page.goto(path);
     await expect(page.locator('[data-controls="prefs"]').first()).toBeVisible();
@@ -301,6 +330,70 @@ test("nothing but the page, the font and the page's own images starts before the
       expect(() => expectAllowed(path, images, after), `${path}: a sketch is no note figure`).toThrow();
     } else {
       expect(after, path).toEqual(before);
+      const isOther = (slug: string) => `/bags/${slug}` !== path;
+      const otherDrawing = Object.entries(sets).find(([slug, bag]) => isOther(slug) && bag.open)?.[1].open?.[0]?.src;
+      const otherPhoto = photos.find((photo) => isOther(photo.bag))?.path;
+      if (!otherDrawing || !otherPhoto) throw new Error("no other bag with an open drawing and a photo");
+      const planted = await page.evaluate(
+        (sources) => {
+          const figure = document.createElement("figure");
+          const lazy = sources.map((src) => {
+            const img = document.createElement("img");
+            img.loading = "lazy";
+            img.width = 10;
+            img.height = 10;
+            img.alt = "";
+            img.src = src;
+            return img;
+          });
+          // A preload, since the site's Trusted Types policy lets no test set a script's address.
+          const script = document.createElement("link");
+          script.rel = "modulepreload";
+          script.href = "/assets/zz.js";
+          figure.append(...lazy, script);
+          document.querySelector("main")?.append(figure);
+          return [...lazy.map((img) => img.src), script.href];
+        },
+        [otherDrawing, otherPhoto],
+      );
+      const allowed = [...(await allowedImages(images)), ...(await ownLazyDrawings(path))];
+      expect(
+        planted.filter((url) => !refused(url, allowed)),
+        `${path}: another bag's drawing, a photo and a script are refused`,
+      ).toEqual([]);
+    }
+    if (images === "sketches") {
+      const [src = ""] = drawingSources(sets[path.slice("/bags/".length)]);
+      const cases: { name: string; loading?: "eager"; css?: Record<string, string>; before?: string }[] = [
+        { name: "meets every condition" },
+        { name: "not lazy", loading: "eager" },
+        { name: "display none", css: { display: "none" } },
+        { name: "visibility hidden", css: { visibility: "hidden" } },
+        { name: "opacity 0", css: { opacity: "0" } },
+        { name: "before the front view", before: "main .draw .v-fs" },
+        { name: "before the side view", before: "main .draw .v-fs .vw:nth-child(2)" },
+      ];
+      const own = (await ownLazyDrawings(path)).length;
+      const accepted: string[] = [];
+      for (const { name, ...planted } of cases) {
+        await page.evaluate(
+          ({ src, loading = "lazy", css = {}, before }) => {
+            document.querySelector("#planted")?.remove();
+            const img = document.createElement("img");
+            Object.assign(img, { id: "planted", loading, width: 10, height: 10, alt: "" });
+            Object.assign(img.style, css);
+            img.setAttribute("src", src);
+            if (before) document.querySelector(before)?.before(img);
+            else document.querySelector("main > figure:last-child")?.append(img);
+            if (!img.isConnected) throw new Error(`nowhere to plant before ${before}`);
+          },
+          { src, ...planted },
+        );
+        if ((await ownLazyDrawings(path)).length > own) accepted.push(name);
+      }
+      expect(accepted, `${path}: the bag's own drawing, one condition broken at a time`).toEqual([
+        "meets every condition",
+      ]);
     }
   }
   const cdp = await page.context().newCDPSession(page);
@@ -367,6 +460,7 @@ test("nothing but the page, the font and the page's own images starts before the
           expect(view.afterViews, view.url).toBe(true);
           if (view.shown) allowed.push(view.url);
         }
+        allowed.push(...(await ownLazyDrawings(path)));
         for (const photo of gallery) {
           expect(photo.loading, photo.url).toBe("lazy");
           expect(photo.afterViews, photo.url).toBe(true);
@@ -376,12 +470,7 @@ test("nothing but the page, the font and the page's own images starts before the
       }
       const early = resources.filter((entry) => entry.start < slow.lcp);
       const unexpected = early
-        .filter((entry) => {
-          const url = new URL(entry.url);
-          const known = url.search === "" || drawingAddresses.includes(url.pathname + url.search);
-          if (url.origin !== origin || !known) return true;
-          return !FONT_FILE.test(url.pathname) && !allowed.includes(entry.url);
-        })
+        .filter((entry) => refused(entry.url, allowed))
         .map((entry) => `${entry.url} at ${Math.round(entry.start)} ms, LCP ${Math.round(slow.lcp)} ms`);
       expect(unexpected, `${path}: started before LCP`).toEqual([]);
       expect(early.filter((entry) => FONT_FILE.test(new URL(entry.url).pathname)).length, path).toBeLessThanOrEqual(1);
@@ -390,7 +479,16 @@ test("nothing but the page, the font and the page's own images starts before the
     await cdp.send("Emulation.setCPUThrottlingRate", { rate: 1 });
     await cdp.detach();
   }
-});
+}
+
+// One test a page, so a busy machine does not push the slow loads past one time limit together.
+for (const checked of EARLY_PAGES) {
+  test(`nothing but the page, the font and the page's own images starts before the largest paint on Slow 4G, and the controls module comes after it and after the load event (ADR-0051), on ${checked.path}`, {
+    tag: "@light",
+  }, async ({ page }) => {
+    await checkEarlyRequests(page, checked);
+  });
+}
 
 test("the Slow 4G check reads the final largest paint: a lazy image that paints after the controls replaces the text", async ({
   page,
@@ -604,6 +702,80 @@ test("a bag page's version switch changes the price, maker link and specs, and s
   tag: "@light",
 }, async ({ page }) => {
   await expectSwitch(page, true);
+});
+
+/** The note each fabric family's names link to on a bag page, written out; a family not here has no link. */
+const FABRIC_NOTES: Readonly<Record<string, string>> = {
+  ULTRA: "/fabrics/ultra",
+  "ULTRA X": "/fabrics/ultra",
+  "ULTRA TX": "/fabrics/ultra",
+  ALUULA: "/fabrics/graflyte",
+  "X-Pac": "/fabrics/x-pac",
+  ECOPAK: "/fabrics/ecopak",
+  nylon: "/fabrics/nylon",
+  canvas: "/fabrics/canvas",
+  polyester: "/fabrics/polyester",
+  Axodyne: "/fabrics/uhmwpe#house",
+  Ultradyne: "/fabrics/uhmwpe#house",
+};
+
+/** The one shell fabric of a version made in one, and the note it links to. */
+function soleFabric({ shellFabrics, secondaryFabrics, baseFabric }: Build) {
+  const [fabric, second] = shellFabrics;
+  if (!fabric || second || secondaryFabrics || baseFabric) return;
+  return { style: fabric.style, note: FABRIC_NOTES[fabric.family] };
+}
+
+for (const javaScriptEnabled of [true, false]) {
+  test(`a bag page's fabric links to its own note as the version changes, with scripts=${javaScriptEnabled}`, {
+    tag: "@light",
+  }, async ({ browser, baseURL, viewport }) => {
+    // The bags whose versions differ most in where their fabric links, one of them to nowhere if there is such a bag.
+    const bags = exportedModels().filter(({ builds }) => builds.length > 1 && builds.every(soleFabric));
+    const notes = (bag: Model) => new Set(bag.builds.map((build) => soleFabric(build)?.note));
+    const [most] = bags.toSorted((a, b) => notes(b).size - notes(a).size);
+    if (!most || notes(most).size < 2) throw new Error("No bag has versions whose fabrics have different notes");
+    const unlinked = bags.find((bag) => notes(bag).size > 1 && notes(bag).has(undefined));
+    const context = await browser.newContext({ javaScriptEnabled, viewport, ...(baseURL ? { baseURL } : {}) });
+    try {
+      const page = await context.newPage();
+      for (const bag of new Set([most, unlinked ?? most])) {
+        await page.goto(`/bags/${bag.slug}`);
+        // Back to the first version at the end, so a name with no link is also followed by one that has it.
+        for (const build of [...bag.builds, ...bag.builds.slice(0, 1)]) {
+          await choose(page, build);
+          const { style, note } = soleFabric(build) ?? {};
+          const cell = page
+            .locator(".specs > div:visible", { has: page.locator("dt", { hasText: /^Fabric$/ }) })
+            .locator("dd");
+          await expect(cell).toHaveText(style ?? "");
+          await expect(cell.locator("a")).toHaveCount(note ? 1 : 0);
+          if (note) await expect(cell.locator("a")).toHaveAttribute("href", note);
+        }
+      }
+    } finally {
+      await context.close();
+    }
+  });
+}
+
+test("every fabric name linked on a bag page goes to a note the site has, at a section it has", {
+  tag: "@once",
+}, async ({ page, request }) => {
+  const hrefs = new Set<string>();
+  for (const { slug } of exportedModels()) {
+    const html = await (await request.get(`/bags/${slug}`)).text();
+    const cells = [...html.matchAll(/<dt>Fabric<\/dt><dd>(.*?)<\/dd>/g)].map(([cell]) => cell);
+    expect(cells.length, slug).toBeGreaterThan(0);
+    for (const [, href = ""] of cells.join("").matchAll(/<a href="([^"]*)"/g)) hrefs.add(href);
+  }
+  expect(hrefs.size).toBeGreaterThan(0);
+  for (const href of hrefs) {
+    const response = await page.goto(href);
+    expect(response?.status(), href).toBe(200);
+    const { hash } = new URL(page.url());
+    if (hash) await expect(page.locator(hash), href).toHaveCount(1);
+  }
 });
 
 /** The headings and the number of points a bag page's reviews show for a version. */

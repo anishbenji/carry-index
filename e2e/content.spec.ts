@@ -301,8 +301,8 @@ test("the fabric notes nav links to every sheet in order, and the hub's sources 
   const own = await page.locator("main sup a").evaluateAll((links) => links.map((a) => a.getAttribute("href")));
   expect(own.length).toBeGreaterThan(0);
   for (const href of own) expect(href).toMatch(/^#src-\d+$/);
-  // Read Chromium's native accessibility tree at a phone viewport without scrolling so content-visibility: auto
-  // off-screen citations cannot pass Playwright's AccName fallback while losing their "source " prefix natively.
+  // Read Chromium's native accessibility tree at a phone viewport without scrolling: Playwright's AccName fallback
+  // would pass off-screen citations that lose their "source " prefix natively.
   if (browserName === "chromium") {
     const axBrowser = await chromium.launch({ args: ["--force-renderer-accessibility"] });
     try {

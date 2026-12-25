@@ -33,6 +33,13 @@ model:
     shows_variant: null
     credit: Carry Journal
     permission: own
+  - file: drawings/cpl24/sketch/cpl24-sketch-open.svg
+    kind: drawing
+    view: open
+    label: Main compartment
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
   photos: []
   reviews: []
   pitch:
@@ -65,7 +72,7 @@ variants:
   laptop:
     max_in: 16
     type: padded, suspended compartment
-  opening: Panel-load clamshell
+  opening: Full clamshell opening
   price:
     amount: 285
     currency: USD
@@ -180,7 +187,7 @@ variants:
   laptop:
     max_in: 16
     type: padded, suspended compartment
-  opening: Panel-load clamshell
+  opening: Full clamshell opening
   price:
     amount: 365
     currency: USD
@@ -213,7 +220,7 @@ variants:
   card:
     opens:
       value: clamshell
-      words: 'Full panel opening'
+      words: 'Full clamshell opening'
       basis: page
       source: evergoods-civic-panel-loader-x-pac
       read: '2026-12-21'
@@ -287,7 +294,7 @@ variants:
   laptop:
     max_in: 16
     type: padded, suspended compartment
-  opening: Panel-load clamshell
+  opening: Full clamshell opening
   price:
     amount: 379
     currency: USD
@@ -320,7 +327,7 @@ variants:
   card:
     opens:
       value: clamshell
-      words: 'Full panel opening'
+      words: 'Full clamshell opening'
       basis: page
       source: evergoods-civic-panel-loader-waxed-canvas
       read: '2026-12-21'

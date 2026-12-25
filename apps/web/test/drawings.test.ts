@@ -45,6 +45,7 @@ import {
   EXTRA_VIEWS,
   ISO_PRESENCE,
   LISTING_FIT,
+  lineReach,
   SCALED_VIEWS,
   shiftClass,
   tiltedCss,
@@ -1079,6 +1080,9 @@ describe("loadDrawings reads only the catalogue's approved drawings (35 r8, P1)"
       expect(set?.back).toMatchObject({ scale: 2 });
       expect(set?.back?.tilt).toBeUndefined();
       expect(set?.back?.drop).toBeUndefined();
+      // Its 200 mm line is twice the 100 mm height and the view only as wide as that height, so half the line passes it.
+      expect(set?.back?.reach).toBe(1);
+      expect(set?.front.reach).toBeUndefined();
     } finally {
       done();
     }
@@ -1857,6 +1861,22 @@ describe("baseDrop: every view's body base on the side view's", () => {
     for (const [code, views] of Object.entries(SCALED_VIEWS)) {
       for (const view of views) expect(BODY_BOXES[code]?.[view], `${code} ${view}`).toBeDefined();
     }
+  });
+});
+
+describe("lineReach: where a width line longer than its view ends", () => {
+  const drawing = { src: "/a.svg", width: 200, height: 100, scale: 1.25 };
+
+  it("is half the longest published width right of the body's middle, over the height", () => {
+    // The view is 2.5 heights wide and the body's middle a hundredth of that right of its own; the line is 3 heights long.
+    const sizes = [{ height: 100, width: 200 }, null, { height: 100, width: 300 }];
+    expect(lineReach(drawing, [102, 200], sizes)).toBeCloseTo(1.525, 10);
+  });
+
+  it("is absent for a line that ends inside its view, and without a middle or a size", () => {
+    expect(lineReach(drawing, [100, 200], [{ height: 100, width: 250 }])).toBeUndefined();
+    expect(lineReach(drawing, null, [{ height: 100, width: 300 }])).toBeUndefined();
+    expect(lineReach(drawing, [100, 200], [null])).toBeUndefined();
   });
 });
 

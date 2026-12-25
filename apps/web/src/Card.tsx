@@ -2,7 +2,7 @@ import type { ClaimSourceRef, PublicBuild, PublicClaim, PublicModel, SourceRef }
 import type { JSX } from "@solidjs/web";
 import { For, Show } from "solid-js";
 import { applies, hasScopedClaims, paneList } from "./build-switch.ts";
-import type { ChecklistRow } from "./card-facts.ts";
+import type { ChecklistRow, CreditedText } from "./card-facts.ts";
 import { checklistRows, laptopFacts, specFacts } from "./card-facts.ts";
 import { entryTokens, versionTokens } from "./directory.ts";
 import {
@@ -23,6 +23,7 @@ import { BODY_CENTRES, bodyFoot, DRAWINGS, dropPercent, shiftClass } from "./dra
 import { fabricGrade, formatFabric, formatGrams, shownBase, shownFabrics } from "./format.ts";
 import { geometryCodes, listingGeometry } from "./listing-geometry.ts";
 import {
+  bagFabricPath,
   CLASS_NAMES,
   cardKeys,
   externalHref,
@@ -43,7 +44,7 @@ import {
   sourceVersion,
 } from "./listing-view.ts";
 import { curlyQuotes } from "./markdown.ts";
-import { ByUnits, Length, Litres, PerLitre, PerLitreRange, Weight } from "./measures.tsx";
+import { ByUnits, ExpandsTo, Length, Litres, PerLitre, PerLitreRange, Weight } from "./measures.tsx";
 import { photoClass, photoGroups, photoSizes } from "./photos.ts";
 import { bagPath, versionId, versionPath } from "./routes.ts";
 import {
@@ -150,6 +151,7 @@ export function cardHrefs(model: PublicModel): string[] {
     const facts = specFacts(b);
     const shown = [b.weightSource, b.dimensionsMm && b.dimensionsSource, ...facts.opening.sources];
     const extras = [
+      b.expandsTo?.source,
       b.packedSize?.source,
       b.packedWeight?.source,
       b.shoulderStrap?.source,
@@ -643,8 +645,10 @@ function DrawingPanel(props: {
       </span>
     </div>
   );
-  // A wide bag's back joins its side, so its second pair is the ¾ alone (D395).
-  const second = layout.wide || !props.drawing?.back ? "¾ view" : "Back & ¾ views";
+  // A wide bag's back joins its side, so its second row is the ¾ alone (D395).
+  const rowBack = layout.wide ? undefined : props.drawing?.back;
+  const iso = props.drawing?.iso;
+  const second = rowBack ? (iso ? "Back & ¾ views" : "Back view") : iso && "¾ view";
   const extras = props.drawing?.open ?? (props.drawing?.packed ? [{ ...props.drawing.packed, label: "Packed" }] : []);
   const strip = !!props.model.photos?.length;
   const panel = `draw${layout.wide ? " wide-bag" : ""}${props.model.photos?.length ? "" : " solo"}`;
@@ -687,21 +691,25 @@ function DrawingPanel(props: {
               </Show>
               <Show when={layout.wide && drawing().back}>{(back) => backView(drawing(), back())}</Show>
             </div>
-            <Show when={drawing().iso}>
+            <Show when={second}>
               <div class="dviews v-bi">
-                <Show when={!layout.wide && drawing().back}>{(back) => backView(drawing(), back())}</Show>
-                <div class="vw">
-                  <View
-                    drawing={drawing().iso as Drawing}
-                    cls={shiftClass(dropPercent(drawing().iso))}
-                    caption="¾"
-                    heightPx={layout.isoHeight}
-                    alt={`Line-art sketch of the ${props.model.name}, three-quarter view`}
-                  />
-                  <span class="vlab" aria-hidden="true">
-                    ¾
-                  </span>
-                </div>
+                <Show when={rowBack}>{(back) => backView(drawing(), back())}</Show>
+                <Show when={iso}>
+                  {(iso) => (
+                    <div class="vw">
+                      <View
+                        drawing={iso()}
+                        cls={shiftClass(dropPercent(iso()))}
+                        caption="¾"
+                        heightPx={layout.isoHeight}
+                        alt={`Line-art sketch of the ${props.model.name}, three-quarter view`}
+                      />
+                      <span class="vlab" aria-hidden="true">
+                        ¾
+                      </span>
+                    </div>
+                  )}
+                </Show>
               </div>
             </Show>
           </>
@@ -710,7 +718,7 @@ function DrawingPanel(props: {
       <figcaption class="fig-cap">
         {/* What the drawing is, in three words; the fabric is in the Fabric tile, once. */}
         <span>{props.drawing ? (dims ? "Sketch · to scale" : "Sketch") : "Drawing to follow"}</span>
-        <Show when={props.drawing?.iso}>
+        <Show when={second}>
           <label class="pill vsw" title={second}>
             <input type="checkbox" />
             <span class="sr-only">
@@ -797,6 +805,27 @@ function Per(props: { source: PublicBuild["weightSource"]; what: string; build: 
   );
 }
 
+/** A cell's value of one or more entries: on a bag page (`credit`) each on its own line with its sources, else in a row. */
+function Entries(props: { entries: readonly CreditedText[]; build: string; credit: boolean }) {
+  // A source credit is a block, so on a bag page it has already ended the line before.
+  const between = props.credit ? " " : " · ";
+  return (
+    <dd>
+      <For each={props.entries}>
+        {(entry, i) => (
+          <>
+            {i() > 0 ? between : ""}
+            {entry.text}
+            <For each={entry.credits}>
+              {({ source, what }) => <Per source={source} what={what} build={props.build} credit={props.credit} />}
+            </For>
+          </>
+        )}
+      </For>
+    </dd>
+  );
+}
+
 function Checklist(props: { rows: readonly ChecklistRow[]; subject: string; bag: boolean }) {
   return (
     <dl class="specs card-checklist">
@@ -845,15 +874,28 @@ function Specs(props: { build: PublicBuild; subject: string; bag: boolean; perLi
   const b = props.build;
   const facts = specFacts(b);
   const laptops = laptopFacts(b);
+  const access = facts.laptopAccess;
+  if (access) laptops.push({ text: access.text, credits: [{ source: access.source, what: "laptop access" }] });
+  const zips = facts.zips.map(({ words, source }) => ({ text: words, credits: [{ source, what: "zips" }] }));
   const styles = shownFabrics(b);
   const grades = props.bag && styles.length === 0 ? [formatFabric(b.fabric)] : styles;
   const base = props.bag ? shownBase(b) : undefined;
+  // Only a bag page links a fabric by its family: the lists keep to their size limits.
+  const notePath = (style: string) => (props.bag ? bagFabricPath(style, b) : fabricNotePath(style));
   return (
     <dl class="specs">
       <div>
         <dt>Volume</dt>
         <dd>
           <Litres l={b.capacityLitres} />
+          <Show when={b.expandsTo}>
+            {(larger) => (
+              <>
+                <ExpandsTo l={larger().litres} />
+                <Per source={larger().source} what="expanded volume" build={props.subject} credit={props.bag} />
+              </>
+            )}
+          </Show>
         </dd>
       </div>
       <div>
@@ -963,7 +1005,7 @@ function Specs(props: { build: PublicBuild; subject: string; bag: boolean; perLi
               {(grade, i) => (
                 <>
                   {i() > 0 ? " · " : ""}
-                  <Show when={fabricNotePath(grade)} fallback={grade}>
+                  <Show when={notePath(grade)} fallback={grade}>
                     {(href) => <a href={href()}>{grade}</a>}
                   </Show>
                 </>
@@ -973,7 +1015,7 @@ function Specs(props: { build: PublicBuild; subject: string; bag: boolean; perLi
               {(style) => (
                 <>
                   {" · "}
-                  <Show when={fabricNotePath(style())} fallback={style()}>
+                  <Show when={notePath(style())} fallback={style()}>
                     {(href) => <a href={href()}>{style()}</a>}
                   </Show>
                   {" base"}
@@ -1001,47 +1043,16 @@ function Specs(props: { build: PublicBuild; subject: string; bag: boolean; perLi
           </div>
         )}
       </Show>
-      <Show when={laptops.length > 0 || facts.laptopAccess}>
+      <Show when={laptops.length > 0}>
         <div>
           <dt>Laptop</dt>
-          <dd>
-            <For each={laptops}>
-              {(laptop, index) => (
-                <>
-                  {index() > 0 ? " · " : ""}
-                  {laptop.text}
-                  <For each={laptop.credits}>
-                    {({ source, what }) => <Per source={source} what={what} build={props.subject} credit={props.bag} />}
-                  </For>
-                </>
-              )}
-            </For>
-            <Show when={facts.laptopAccess}>
-              {(access) => (
-                <>
-                  {laptops.length > 0 ? " · " : ""}
-                  {access().text}
-                  <Per source={access().source} what="laptop access" build={props.subject} credit={props.bag} />
-                </>
-              )}
-            </Show>
-          </dd>
+          <Entries entries={laptops} build={props.subject} credit={props.bag} />
         </div>
       </Show>
-      <Show when={facts.zips.length > 0}>
+      <Show when={zips.length > 0}>
         <div class="wide">
           <dt>Zips</dt>
-          <dd>
-            <For each={facts.zips}>
-              {(zip, index) => (
-                <>
-                  {index() > 0 ? " · " : ""}
-                  {zip.words}
-                  <Per source={zip.source} what="zips" build={props.subject} credit={props.bag} />
-                </>
-              )}
-            </For>
-          </dd>
+          <Entries entries={zips} build={props.subject} credit={props.bag} />
         </div>
       </Show>
       <Show when={facts.maxLoad}>
@@ -1166,7 +1177,11 @@ function Glance(props: { build: PublicBuild; rank?: BagRank | undefined }) {
         )}
       </Show>
       <Show when={b.otherBuilds.length > 0}>
-        <p class="gl-k">Compared with the rest of its versions</p>
+        <p class="gl-k">
+          {b.otherBuilds.some((other) => other.comparisonOnly)
+            ? "Weight comparison"
+            : "Compared with the rest of its versions"}
+        </p>
         <For each={b.otherBuilds}>
           {(other) => {
             // "About" before a difference and the conversion note follow the figures on screen: in metric whether

@@ -686,6 +686,105 @@ describe("runsByPage", () => {
     }
   });
 
+  describe("what a layout shift prints", () => {
+    const PATH = "/fabrics/ultra";
+    const row = (label: string, score: number, cause?: string) => ({
+      node: { type: "node", selector: "header > nav.topnav > a", nodeLabel: label, snippet: "<a>" },
+      score,
+      ...(cause === undefined ? {} : { subItems: { type: "subitems", items: [{ cause }] } }),
+    });
+    /** Three loads with these shifts; load 1 is the representative one unless `judged` says otherwise. */
+    const evaluate = (cls: number[], table?: unknown, judged = 0) => {
+      const target = LIGHTHOUSE_PAGES.find((p) => p.path === PATH) as LighthousePage;
+      const runs = cls.map((value, i) => {
+        const report = lhr(PATH, { cls: value, fcp: i === judged ? 900 : 900 + (i + 1) * 50 * (i % 2 ? 1 : -1) }) as {
+          audits: Record<string, unknown>;
+        };
+        if (table !== undefined) report.audits["layout-shifts"] = table;
+        return readRun(JSON.parse(JSON.stringify(report)));
+      });
+      const { ok, lines, failures } = evaluatePage(target, runs);
+      return {
+        ok,
+        failures,
+        cls: lines.find((l) => l.includes("cumulative")),
+        shifts: lines.filter((l) => l.includes(" shifted ")),
+      };
+    };
+    const rows = (...items: unknown[]) => ({ details: { type: "table", items } });
+
+    it("fails a shift too small for four decimals, with its value, element, score and cause", () => {
+      const result = evaluate([0.0000476061, 0, 0], rows(row("About", 0.0000476061, "Web font loaded")));
+      expect(result.ok).toBe(false);
+      expect(result.failures).toEqual([
+        "lighthouse: FAIL fabric note (/fabrics/ultra) cumulative layout shift: 0.0000476 on representative run 1, budget 0 (runs 0.0000476, 0, 0)",
+      ]);
+      expect(result.shifts).toEqual([
+        '  run 1 shifted 0.0000476: header > nav.topnav > a "About", score 0.0000476, cause: Web font loaded',
+      ]);
+    });
+
+    it("never prints a value above 0 as 0, however small", () => {
+      expect(evaluate([1e-9, 0, 0]).cls).toBe("  FAIL cumulative layout shift: 1e-9 (budget 0; runs 1e-9, 0, 0)");
+    });
+
+    it("prints a shift on a load that is not judged, and still passes", () => {
+      const result = evaluate([0, 0.0003, 0], rows(row("Journal", 0.0002), row("About", 0.0001)));
+      expect(result.ok).toBe(true);
+      expect(result.cls).toBe("  pass cumulative layout shift: 0 (budget 0; runs 0, 0.0003, 0)");
+      expect(result.shifts).toEqual([
+        '  run 2 shifted 0.0003: header > nav.topnav > a "Journal", score 0.0002, no cause given',
+        '  run 2 shifted 0.0003: header > nav.topnav > a "About", score 0.0001, no cause given',
+      ]);
+    });
+
+    it("prints nothing more for a page that never shifts, whatever its table holds", () => {
+      expect(evaluate([0, 0, 0], rows(row("About", 0.1))).shifts).toEqual([]);
+    });
+
+    it("says no detail for a missing or malformed table, and judges the page the same", () => {
+      const odd = [
+        undefined,
+        null,
+        7,
+        {},
+        { details: null },
+        { details: { items: "x" } },
+        rows(),
+        rows(null, 7, {}),
+        rows({ score: "1" }),
+      ];
+      for (const table of odd) {
+        const result = evaluate([0.00002, 0, 0], table);
+        expect(result.failures).toHaveLength(1);
+        expect(result.shifts).toEqual(["  run 1 shifted 0.00002: no detail"]);
+        expect(evaluate([0, 0, 0], table).ok).toBe(true);
+      }
+      expect(
+        evaluate([0.00002, 0, 0], rows({ score: 0.00002, node: 7, subItems: { items: [null, { cause: 7 }] } })).shifts,
+      ).toEqual(["  run 1 shifted 0.00002: no element given, score 0.00002, no cause given"]);
+    });
+
+    it("keeps the page's text on one line, cut short, with no URL or workflow command in it", () => {
+      const label = `a\n::error::forged ##[error] https://user:pass@example.com/s3cr3t?token=leak123 ${"y".repeat(5000)}`;
+      const [line, ...more] = evaluate([0.1, 0, 0], rows(row(label, 0.1, `x\r\n${"z".repeat(5000)}`))).shifts;
+      expect(more).toEqual([]);
+      expect(line?.length).toBeLessThan(500);
+      expect(line).toContain("…");
+      for (const bad of ["\n", "\r", "::error", "##[", "s3cr3t", "leak123", "pass@"]) expect(line).not.toContain(bad);
+    });
+
+    it("reads only the first five rows and three causes of a load", () => {
+      const causes = ["one", "two", "three", "four"].map((cause) => ({ cause }));
+      const items = Array.from({ length: 8 }, (_, i) => ({ ...row(`link ${i}`, 0.05), subItems: { items: causes } }));
+      const { shifts } = evaluate([0.5, 0, 0], rows(...items));
+      expect(shifts).toHaveLength(5);
+      expect(shifts[4]).toBe(
+        '  run 1 shifted 0.5: header > nav.topnav > a "link 4", score 0.05, cause: one; two; three',
+      );
+    });
+  });
+
   describe("what kept a slow load's main thread busy", () => {
     const PATH = "/fabrics/ultra";
     const task = (startTime: number, duration: number, url: string) => ({ startTime, duration, url });
@@ -3391,6 +3490,137 @@ describe("collectArgs", () => {
     };
     expect(hasOptedOutOfRcDetection(["node", "lhci", ...collectArgs(ORIGIN, [])], {})).toBe(true);
     expect(hasOptedOutOfRcDetection(["node", "lhci", "collect", `--url=${ORIGIN}/`], {})).toBe(false);
+  });
+});
+
+// Each test starts the real command in its own Bun: CI's limit per test, not the 5 s default, on a busy machine.
+describe("the live command's local warm-up", { timeout: 15_000 }, () => {
+  /** The live rules apply to this origin only; every request to it is faked and logged. */
+  const LIVE = "https://carryjournal.com";
+  const CLI = fileURLToPath(new URL("../src/cli/lighthouse.ts", import.meta.url));
+  const PRELOAD = fileURLToPath(new URL("./fake-lighthouse-run.ts", import.meta.url));
+  const folders: string[] = [];
+  afterAll(() => {
+    for (const dir of folders) rmSync(dir, { recursive: true, force: true });
+  });
+  const sha256 = (text: string): string => createHash("sha256").update(text).digest("hex");
+  const LISTING = page("backpacks");
+  const HTML = "<!doctype html><title>Backpacks</title>";
+
+  interface Event {
+    what: "serve" | "stop" | "local" | "live" | "collect";
+    args?: string[];
+    url?: string;
+  }
+  /** Runs the real command on one live page, with only its processes and network faked (`fake-lighthouse-run.ts`). */
+  function check(tbts: { warmUp: number | "fails"; live: number[]; hangs?: "start" | "load" | "stop" }) {
+    const dir = mkdtempSync(join(tmpdir(), "carry-lighthouse-warm-up-"));
+    folders.push(dir);
+    const built = join(dir, "built");
+    mkdirSync(join(built, "backpacks"), { recursive: true });
+    writeFileSync(join(built, "robots.txt"), ROBOTS_TXT);
+    writeFileSync(join(built, "_headers"), HEADERS);
+    const pages = pagesToMeasure(true, readPhotos(REPO_ROOT), undefined, built);
+    for (const { path } of pages) {
+      const file = join(built, pageFile(path));
+      mkdirSync(join(file, ".."), { recursive: true });
+      writeFileSync(file, HTML);
+    }
+    const report = (origin: string, tbt: number, second: number, bad = false): unknown => {
+      const url = `${ORIGIN}${LISTING.path}`;
+      const result = lhr(LISTING.path, {
+        tbt,
+        ...(bad
+          ? { serverResponse: 987, cls: 0.5, performance: 0.1, accessibility: 0.5, seo: 0.5, afterTtfb: [987] }
+          : {}),
+        requests: [{ url, resourceType: "Document", networkRequestTime: 0, resourceSize: HTML.length }],
+        bodies: [{ url, sha256: sha256(HTML) }],
+      });
+      const timed = {
+        ...(withNavigationDiagnostics(result, bad ? { ...DIAGNOSTICS, cacheStatus: "MISS" } : DIAGNOSTICS) as object),
+        fetchTime: new Date(Date.UTC(2026, 11, 23, 10, 0, second)).toISOString(),
+      };
+      return JSON.parse(JSON.stringify(timed).replaceAll(ORIGIN, origin));
+    };
+    const plan = {
+      built,
+      live: LIVE,
+      events: join(dir, "events.jsonl"),
+      warmUp: tbts.warmUp === "fails" ? null : [report(ORIGIN, tbts.warmUp, 0, tbts.warmUp > 0)],
+      judged: tbts.live.map((tbt, i) => report(LIVE, tbt, i + 1)),
+      hangs: tbts.hangs,
+    };
+    writeFileSync(plan.events, "");
+    writeFileSync(join(dir, "plan.json"), JSON.stringify(plan));
+    const shard = `${pages.findIndex((p) => p.path === LISTING.path) + 1}/${pages.length}`;
+    const args = ["--warn-speed-budgets", "live", "--base-url", LIVE, "--built", built, `--shard=${shard}`];
+    const run = spawnSync("bun", ["--preload", PRELOAD, CLI, ...args], {
+      encoding: "utf8",
+      timeout: 12_000,
+      killSignal: "SIGKILL",
+      env: { ...process.env, TMPDIR: dir, CHROME_PATH: "/fake/chrome", FAKE_LIGHTHOUSE_PLAN: join(dir, "plan.json") },
+    });
+    const lines = readFileSync(plan.events, "utf8").trim().split("\n");
+    return {
+      ...run,
+      output: `${run.stdout}${run.stderr}`,
+      built,
+      events: lines.map((line) => JSON.parse(line) as Event),
+    };
+  }
+
+  it("loads the built page once from this machine first, sending nothing to the live host, then judges three live loads", () => {
+    const { status, output, built, events } = check({ warmUp: 5000, live: [5, 91, 0] });
+    expect(status, output).toBe(0);
+    expect(output).toContain("not judged: backpacks (/backpacks) total blocking time 5000 ms");
+    expect(output).not.toMatch(/FAIL|WARN|MISS|987 ms/);
+    expect(output).toContain("pass total blocking time: 5 ms (budget under 50 ms; runs 5 ms, 91 ms, 0 ms)");
+
+    const stopped = events.findIndex((event) => event.what === "stop");
+    const before = events.slice(0, stopped);
+    expect(before.map((event) => event.what)).toEqual(["serve", "local", "collect"]);
+    expect(before[0]?.args?.slice(-2)).toEqual(["8828", built]);
+    expect(before[2]?.args).toContain("--numberOfRuns=1");
+    expect(before[2]?.args?.filter((arg) => arg.startsWith("--url="))).toEqual([`--url=${ORIGIN}/backpacks`]);
+    expect(before[2]?.args?.join(" ")).toContain("MAP * ~NOTFOUND, EXCLUDE 127.0.0.1");
+    expect(JSON.stringify(before)).not.toContain("carryjournal.com");
+
+    const collects = events.slice(stopped).filter((event) => event.what === "collect");
+    expect(collects).toHaveLength(1);
+    expect(collects[0]?.args).toContain("--numberOfRuns=3");
+    expect(collects[0]?.args?.filter((arg) => arg.startsWith("--url="))).toEqual([`--url=${LIVE}/backpacks`]);
+    expect(events[stopped + 1]?.what).toBe("live");
+  });
+
+  it("still fails a page slow in the live loads after a fast warm-up", () => {
+    const { status, output } = check({ warmUp: 0, live: [80, 90, 0] });
+    expect(status, output).toBe(1);
+    expect(output).toContain("total blocking time: 80 ms on the middle of 3 runs");
+  });
+
+  it("never lets the warm-up's report stand in for a missing live load", () => {
+    const { status, output } = check({ warmUp: 0, live: [0, 0] });
+    expect(status, output).toBe(1);
+    expect(output).toContain("expected 3 runs, got 2");
+  });
+
+  it("reports a failed warm-up and still passes a page quick in the live loads", () => {
+    const quick = check({ warmUp: "fails", live: [135, 0, 0] });
+    expect(quick.status, quick.output).toBe(0);
+    expect(quick.output).toContain("the judged runs go ahead without it");
+    expect(quick.events.map((event) => event.what)).toContain("stop");
+  });
+
+  it.each(["start", "load", "stop"] as const)("goes on to the live loads when the warm-up hangs at its %s", (hangs) => {
+    const { status, output, events } = check({ warmUp: 0, live: [5, 0, 0], hangs });
+    expect(status, output).toBe(0);
+    expect(events.filter((event) => event.what === "collect").at(-1)?.args).toContain("--numberOfRuns=3");
+    expect(output.includes("the judged runs go ahead without it")).toBe(hangs !== "stop");
+  });
+
+  it("still fails a page slow in the live loads when the warm-up failed", () => {
+    const slow = check({ warmUp: "fails", live: [135, 80, 0] });
+    expect(slow.status, slow.output).toBe(1);
   });
 });
 
