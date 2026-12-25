@@ -1,4 +1,4 @@
 ### Fixed
 
-- On a phone, the width lines on the NIID NEO N1L and Peak Design Travel Duffel 80L pages stop short of the panel's edge.
-  Both bags are drawn a little smaller to make room.
+- On a phone, the width lines on the pages of the NIID NEO N1L and the Peak Design Travel Duffel 50L, 65L and 80L keep
+  clear of the panel's edge. The four bags are drawn a little smaller to make room.

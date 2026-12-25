@@ -207,8 +207,12 @@ const PAIR_ROOM = 278;
 const FRONT_ROOM = 284;
 /** A wide bag's side and back: less the same padding and the 1.75rem gap that holds the back's height line. */
 const SIDE_BACK_ROOM = 256;
-/** The right padding of each of those rows, 0.75rem: a width line longer than its view may end in it (`lineFits`). */
-const ROW_END = 12;
+/**
+ * How far into the right padding of each of those rows, 0.75rem, a width line longer than its view may end: all but 4 px.
+ * The page shrinks a panel beside photos, on a phone to 0.77 of its size, so 4 px keeps about 3 px on screen. A line that
+ * still comes out under 3 px is refused by e2e/photos.spec.ts.
+ */
+const ROW_END = 12 - 4;
 /** A wide bag's ¾ on its own row: less 1.75rem and 0.75rem padding. */
 const ISO_ROOM = 288;
 
@@ -248,11 +252,11 @@ export interface BagLayout {
 }
 
 /**
- * Whether the width line of a row's last view, a front or back, has its right end inside the narrowest panel, to the
- * whole pixel, as the views' boxes are: `spare` is what the row's views leave of its room, half of it on each side.
+ * Whether the width line of a row's last view, a front or back, has its right end inside the row's padding, as far as
+ * `ROW_END`: `spare` is what the row's views leave of its room, half of it on each side.
  */
 const lineFits = (last: Drawing | undefined, heightPx: number, spare: number): boolean =>
-  !last?.reach || Math.round(last.reach * heightPx - (viewSize(last, heightPx).width + spare) / 2) <= ROW_END;
+  !last?.reach || last.reach * heightPx - (viewSize(last, heightPx).width + spare) / 2 <= ROW_END;
 
 /**
  * A bag page's drawing layout. A bag whose front and side fit side by side at `BAG_DRAWING_HEIGHT` keeps two rows at
@@ -260,7 +264,7 @@ const lineFits = (last: Drawing | undefined, heightPx: number, spare: number): b
  * width line and label (28 px) and the room left under the back for what hangs below it (`hangRoom`), or as tall as the
  * bag where no size is given; the ¾ then yields any space the back leaves short (bag.css). A wider bag gets three rows,
  * at the greatest height to 160 at which its front, and its side and back, fit their rows, so no view is narrowed, and
- * at which the right end of the front's and back's width lines is inside the panel (`lineFits`). A line's left end and a
+ * at which the right end of the front's and back's width lines keeps its room (`lineFits`). A line's left end and a
  * side's depth line are not counted: e2e/photos.spec.ts refuses a live bag with under 3 px beside either end of any
  * line. Its ¾ is sized so that `isoPresence` comes to its set's presence, as far as its row allows.
  */

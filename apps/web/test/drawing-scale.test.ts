@@ -359,14 +359,14 @@ describe("a wide bag's page (D395)", () => {
     expect(bagLayout({ ...wide, iso: { src: "/iso.svg", width: 5000, height: 1000 } }, true).isoHeight).toBe(57);
   });
 
-  it("draws the views smaller until a width line longer than its view ends within its row's right padding", () => {
-    // Alone in its row the front (2h) could be 142 px high. A line ending 1.2h right of its middle passes 142 + 12 px, to
-    // the whole pixel, from h = 129 (154.8).
-    const reaching = (view: Drawing): Drawing => ({ ...view, reach: 1.2 });
+  it("draws the views smaller until a width line longer than its view ends 4 px inside its row's right padding", () => {
+    // Alone in its row the front (2h) could be 142 px high. A line ending 1.21h right of its middle passes 142 + 12 - 4
+    // px from h = 124 (150.04).
+    const reaching = (view: Drawing): Drawing => ({ ...view, reach: 1.21 });
     const alone: DrawingSet = { front: wide.front, back: wide.front, iso: wide.iso as Drawing };
     expect(bagLayout(alone, true).height).toBe(142);
-    expect(bagLayout({ ...alone, front: reaching(wide.front) }, true).height).toBe(128);
-    expect(bagLayout({ ...alone, back: reaching(wide.front) }, true).height).toBe(128);
+    expect(bagLayout({ ...alone, front: reaching(wide.front) }, true).height).toBe(123);
+    expect(bagLayout({ ...alone, back: reaching(wide.front) }, true).height).toBe(123);
     // The side and back row stops the front at 102 px, where the same line has room.
     expect(bagLayout({ ...wide, front: reaching(wide.front) }, true).height).toBe(102);
   });
