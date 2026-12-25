@@ -24,7 +24,7 @@ The waxed canvas versions of the [CT15 Lite](/bags/ctactical-ct15-lite), [CT15 P
 
 ### EVERGOODS P400 Wax C4X
 
-EVERGOODS worked with the same Scottish mill on P400 Wax C4X for the CIVIC Travel Bag. The [26 L pack](/bags/evergoods-civic-travel-bag-26l) uses it in Waxed Tan, Waxed Olive and the Griffin II edition [^10][^11][^12]. Waxed Tan versions of the [CIVIC Travel Bag 20L](/bags/evergoods-civic-travel-bag-20l) and CIVIC Panel Loader [16L](/bags/evergoods-civic-panel-loader-16l) and [24L](/bags/evergoods-civic-panel-loader-24l) also use it [^10][^17]. The waxed canvas versions of the CIVIC Access Pouch [0.5L](/bags/evergoods-civic-access-pouch-0-5l), [1L](/bags/evergoods-civic-access-pouch-1l) and [2L](/bags/evergoods-civic-access-pouch-2l) use it too [^18][^19][^20].
+EVERGOODS worked with the same Scottish mill on P400 Wax C4X for the CIVIC Travel Bag. The [26L pack](/bags/evergoods-civic-travel-bag-26l) uses it in Waxed Tan, Waxed Olive and the Griffin II edition [^10][^11][^12]. Waxed Tan versions of the [CIVIC Travel Bag 20L](/bags/evergoods-civic-travel-bag-20l) and CIVIC Panel Loader [16L](/bags/evergoods-civic-panel-loader-16l) and [24L](/bags/evergoods-civic-panel-loader-24l) also use it [^10][^17]. The waxed canvas versions of the CIVIC Access Pouch [0.5L](/bags/evergoods-civic-access-pouch-0-5l), [1L](/bags/evergoods-civic-access-pouch-1l) and [2L](/bags/evergoods-civic-access-pouch-2l) use it too [^18][^19][^20].
 
 EVERGOODS describes the wax as harder and more crystalline than the wax usually used on clothing, and says the weave resisted tearing better than the other waxed canvases it tried *(maker claim)* [^10].
 
