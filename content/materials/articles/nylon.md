@@ -7,7 +7,7 @@ Nylon is the default bag fabric. CORDURA, ballistic, ripstop and packcloth are u
 - **Polymer:** Nylon 6 or nylon 6,6 [^1]
 - **Density:** 1.14 g/cm³ [^2]
 - **Water uptake:** About 4–4.5% in normal air [^3]
-- **Coated 500D:** 220–271 g/m² [^4][^5]
+- **Coated 500D:** 237–271 g/m² [^22][^5]
 
 ## 6 or 6,6 {#polymer}
 
@@ -89,6 +89,9 @@ ULA sells most of its packs in both fabrics. A commenter on ULA's post gives the
 - **Cotopaxi Allpa 35L:** the standard pack pairs TPU-coated 840D nylon with 840D ballistic ripstop nylon, both recycled *(maker claim)* [^70]. The Del Día version uses [deadstock](/glossary#g-deadstock) nylon *(maker claim)* [^71].
 - **Peak Design Versa Shell:** a nylon shell fabric used on the standard versions of these bags: 330D on the Travel Backpack 20L, Travel Backpack 2-in-1 40L and Travel Weekender 25L [^72][^74][^75], 400D on the Travel Backpacks 30L and 45L [^72], and 600D on the Travel Duffels 35L, 50L, 65L and 80L and the Travel Duffelpack 65L *(maker claim)* [^73][^76].
 - **Peak Design Mono Shell:** a 660D crinkle nylon used on the City Backpacks 15L and 22L, recycled and finished with a PFAS-free water repellent *(maker claim)* [^77].
+- **Bellroy Element Coated Nylon:** a weave finished with a water-based wax resin and polyurethane coating, used on the Venture Travel Crossbody 3L and Venture Travel Pack 26L *(maker claim)* [^78][^4][^79].
+- **Bellroy Coated Baida Ripstop:** a ripstop with a TPU coating, the main material of the Venture Grab Pack 27L and Venture Hauler Pack 57L *(maker claim)* [^78][^80][^81].
+- **Bellroy Dura Lite Nylon:** a light fabric with a "broken" ripstop weave in contrast yarn, used on the Lite Travel Pack 30L and 38L *(maker claim)* [^78][^82].
 
 ## Living with it {#living}
 

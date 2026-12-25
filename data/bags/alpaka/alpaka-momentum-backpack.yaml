@@ -168,7 +168,7 @@ variants:
   laptop:
     max_in: 16
     type: MacBook Pro
-  opening: Wide-opening main compartment
+  opening: Wide partial clamshell opening
   price:
     amount: 159
     currency: USD
@@ -265,7 +265,7 @@ variants:
   card:
     opens:
       value: clamshell_partial
-      words: Wide rear opening
+      words: Wide partial clamshell opening
       basis: page
       source: pack-hacker-alpaka-momentum-backpack
       read: '2026-12-10'

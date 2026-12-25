@@ -1,6 +1,6 @@
 import { globSync, readFileSync } from "node:fs";
 import { join, sep } from "node:path";
-import { brotliCompressSync, constants, gzipSync } from "node:zlib";
+import { brotliSize, gzipSize } from "./compressed-sizes.ts";
 import { listFiles } from "./files.ts";
 
 /**
@@ -83,8 +83,8 @@ export function evaluateEdgeSizes(root: string): EdgeResult {
     let brotli = 0;
     for (const file of files) {
       const bytes = readFileSync(join(root, file));
-      gzip += gzipSync(bytes, { level: GZIP_LEVEL }).length;
-      brotli += brotliCompressSync(bytes, { params: { [constants.BROTLI_PARAM_QUALITY]: BROTLI_QUALITY } }).length;
+      gzip += gzipSize(bytes, GZIP_LEVEL);
+      brotli += brotliSize(bytes, BROTLI_QUALITY);
     }
     // Each file is served as its own edge response, so each carries up to one edge-Brotli margin.
     const brotliMargin = files.length * BROTLI_EDGE_MARGIN_BYTES;
@@ -134,15 +134,8 @@ export function evaluateEachFileSizes(root: string): EdgeResult {
     let largest = { file: "", size: 0 };
     for (const file of files) {
       const bytes = readFileSync(join(root, file));
-      const brotli = Math.max(
-        brotliCompressSync(bytes, { params: { [constants.BROTLI_PARAM_QUALITY]: 11 } }).length,
-        brotliCompressSync(bytes, { params: { [constants.BROTLI_PARAM_QUALITY]: BROTLI_QUALITY } }).length,
-      );
-      const size = Math.max(
-        gzipSync(bytes, { level: 9 }).length,
-        gzipSync(bytes, { level: GZIP_LEVEL }).length,
-        brotli + BROTLI_EDGE_MARGIN_BYTES,
-      );
+      const brotli = Math.max(brotliSize(bytes, 11), brotliSize(bytes, BROTLI_QUALITY));
+      const size = Math.max(gzipSize(bytes, 9), gzipSize(bytes, GZIP_LEVEL), brotli + BROTLI_EDGE_MARGIN_BYTES);
       if (size > max) {
         ok = false;
         lines.push(`each-file size: ${label}: ${file}: ${size} B, limit ${max} B: FAIL`);
@@ -176,9 +169,8 @@ export function evaluateCombinedScripts(root: string): EdgeResult {
   if (controls.length === 0) return { ok: false, lines: [`${label}: listing-controls matches no file; failing`] };
   const files = [...controls, ...island].map((file) => readFileSync(join(root, file)));
   const total = (size: (bytes: Buffer) => number) => files.reduce((sum, bytes) => sum + size(bytes), 0);
-  const gzip = (level: number) => total((bytes) => gzipSync(bytes, { level }).length);
-  const brotli = (quality: number) =>
-    total((bytes) => brotliCompressSync(bytes, { params: { [constants.BROTLI_PARAM_QUALITY]: quality } }).length);
+  const gzip = (level: number) => total((bytes) => gzipSize(bytes, level));
+  const brotli = (quality: number) => total((bytes) => brotliSize(bytes, quality));
   const largest = Math.max(
     gzip(9),
     gzip(GZIP_LEVEL),

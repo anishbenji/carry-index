@@ -82,6 +82,5 @@ An independent fact-check on 23 Oct 2026 compared every number and claim on this
 52. [Ripstop by the Roll — X-Pac VX42](https://ripstopbytheroll.com/products/x-pac-vx42) — incl. buyer reviews
 53. [Ripstop by the Roll — X-Pac UX20 hyperTEC](https://ripstopbytheroll.com/products/x-pac-ux20-hypertec)
 54. [Extremtextil — X-Pac range](https://www.extremtextil.de/en/x-pac) — prices incl. 19% VAT
-55. [Tom Bihn — Synik 30](https://www.tombihn.com/products/synik-30)
-56. [X-Pac — VX21 Ocean Edition](https://www.x-pac.com/product/vx21-ocean-edition/)
-57. [X-Pac — Designed to perform: Spotlight on VX21 Ocean Edition](https://www.x-pac.com/designed-to-perform-spotlight-on-x-pac-vx21-ocean-edition/)
+55. [X-Pac — VX21 Ocean Edition](https://www.x-pac.com/product/vx21-ocean-edition/)
+56. [X-Pac — Designed to perform: Spotlight on VX21 Ocean Edition](https://www.x-pac.com/designed-to-perform-spotlight-on-x-pac-vx21-ocean-edition/)

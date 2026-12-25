@@ -24,7 +24,7 @@ The brands that use Graflyte describe it in slightly different terms:
 - **Durston:** a 100% UHMWPE woven face heat-welded to its film without glue; calls it delamination proof *(maker claim)* [^8].
 - **Nashville Pack:** a 100% UHMWPE face chemically bonded to its film with no glue [^4][^9].
 - **Arc'teryx:** labels it 100% polyethylene and says it layers polymer films with a patented fusion process [^2].
-- **ALUULA's launch release** (January 2024): no added polyester film, and the fabric can be heat-bonded instead of sewn [^11].
+- **ALUULA's launch release** (Jan 2024): no added polyester film, and the fabric can be heat-bonded instead of sewn [^11].
 - **A retailer's copy** for Db's pack calls it an HDPE mono-material and describes it as translucent *(retailer)* [^12].
 
 Graflyte joins a woven UHMWPE face to polyethylene film without glue or a polyester layer. Nashville Pack describes 2 layers and a polyethylene film [^4][^9]. Arc'teryx describes 3 layers [^10]. Durston specifies a UHMWPE film [^8]. As of 23 Oct 2026, ALUULA had published no Graflyte layup.

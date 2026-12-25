@@ -19,14 +19,20 @@ import { cardPages } from "./ready.ts";
 
 const LISTING = "/backpacks/uhmwpe";
 const MODELS = exportedModels();
-const SETS = exportedDrawingSets();
+let SETS: ReturnType<typeof exportedDrawingSets>;
 const scaledCount = (slug: string) =>
   Object.keys(SETS[slug] ?? {}).filter((view) => view !== "packed" && view !== "open").length;
 const LISTED_MODELS = exportedListing();
 const LISTED = LISTED_MODELS.map((model) => model.slug);
 // The listings show backpacks only, and the build works their scale out over them alone (site.ts, static-site.ts).
 const BACKPACKS = MODELS.filter(isBackpack);
-const BAND_SCALE = drawingScales(BACKPACKS, SETS)["backpack:0"];
+let BAND_SCALE: ReturnType<typeof drawingScales>[string] | undefined;
+// Loaded here, not with the file: Playwright loads every file just to list the tests.
+test.beforeAll(() => {
+  test.setTimeout(120_000);
+  SETS = exportedDrawingSets();
+  BAND_SCALE = drawingScales(BACKPACKS, SETS)["backpack:0"];
+});
 const openingHeight = (models: readonly PublicModel[], slug: string): number => {
   const model = models.find((m) => m.slug === slug);
   const height = model && modelSummary(model).versions[0].dimensionsMm?.height;
@@ -477,13 +483,16 @@ async function narrowedViews(page: Page, widths: readonly number[], slugs = Obje
 
 // 380 px is where the Aer City Pack Pro 2 24L's 3/4 lifted under the old CSS; 320 and 390 the Matador 18L Personal Item Travel Pack's.
 const DRAWN_WIDTHS = [320, 380, 390];
-// One test a width, so none nears its time limit as bags are added.
 for (const width of DRAWN_WIDTHS) {
-  test(`at ${width} px a bag page's drawing paints its box to the bottom`, { tag: "@phone-light" }, async ({
-    page,
-  }) => {
-    await narrowedViews(page, [width]);
-  });
+  for (let part = 1; part <= PAGE_PARTS; part++) {
+    test(`at ${width} px a bag page's drawing paints its box to the bottom (part ${part} of ${PAGE_PARTS})`, {
+      tag: "@phone-light",
+    }, async ({ page }) => {
+      const slugs = Object.keys(DRAWINGS).filter((_, i) => i % PAGE_PARTS === part - 1);
+      expect(slugs.filter((slug) => SETS[slug]).length).toBeGreaterThan(0);
+      await narrowedViews(page, [width], slugs);
+    });
+  }
 }
 
 test("at a phone width some bag page's column narrows a view, so the checks above cover one", {

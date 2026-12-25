@@ -1,6 +1,7 @@
 # Amendment to ADR-0054: bags with current, limited and discontinued versions
 
 - **Status:** Accepted (owner, 23 Dec 2026: D727, D728, D739, D743, D744, D745, D746 and the answers quoted below).
+  Decision 6's place for the EDX is superseded by the [home line-up amendment](0054-home-line-up.md) (25 Dec 2026).
 - **Amends:** [ADR-0054](../0054-category-model.md), decision 4, and its
   [discontinued versions amendment](0054-discontinued.md) (D538). Decision 3 replaces D538's rule that discontinued bags
   remain in weight ranks, and settles its open point: a discontinued bag never ranks lightest or heaviest. The rest of

@@ -27,34 +27,64 @@ def today_in_india(now=None):
     return (now or datetime.datetime.now(IST)).astimezone(IST).date()
 
 
-def load(path):
+# The reader written in C: the same data as SafeLoader, many times faster. There is no fall-back, so a slow or different
+# reader can never be used without anyone noticing.
+if not hasattr(yaml, 'CSafeLoader'):
+    raise SystemExit('validate: this PyYAML has no fast reader (CSafeLoader); install a PyYAML built with libyaml')
+
+
+def read(path, loader):
+    """The file's data. A tab stops the run: the fast reader takes tabs that the site's reader refuses."""
     with open(path, encoding='utf-8') as f:
-        return yaml.safe_load(f)
+        for number, line in enumerate(f, 1):
+            if '\t' in line:
+                raise SystemExit(f'validate: {os.path.relpath(path, ROOT)}: line {number} has a tab character; use spaces')
+        f.seek(0)
+        return yaml.load(f, Loader=loader)
+
+
+def load(path):
+    return read(path, yaml.CSafeLoader)
 
 
 class RepeatedKey(yaml.MarkedYAMLError):
     """A mapping in a bag file that gives one key twice."""
 
 
-class BagLoader(yaml.SafeLoader):
+def refuse_repeats(node, done):
+    """Raises RepeatedKey for the first mapping under node, innermost first, that gives one key twice."""
+    if id(node) in done:  # an alias is the same node again, and may point at a node that holds it
+        return
+    done.add(id(node))
+    if isinstance(node, yaml.SequenceNode):
+        for item in node.value:
+            refuse_repeats(item, done)
+    if not isinstance(node, yaml.MappingNode):
+        return
+    seen = set()
+    for key, value in node.value:
+        refuse_repeats(key, done)
+        refuse_repeats(value, done)
+    for key, _ in node.value:
+        if not isinstance(key, yaml.ScalarNode):
+            continue
+        if (key.tag, key.value) in seen:
+            raise RepeatedKey(problem='repeated key', problem_mark=key.start_mark)
+        seen.add((key.tag, key.value))
+
+
+class BagLoader(yaml.CSafeLoader):
     """The safe loader, refusing a repeated key as the export's YAML reader does. PyYAML keeps the last value without a
     word, so the check runs on the composed nodes, before any value can overwrite another."""
 
-    def compose_mapping_node(self, anchor):
-        node = super().compose_mapping_node(anchor)
-        seen = set()
-        for key, _ in node.value:
-            if not isinstance(key, yaml.ScalarNode):
-                continue
-            if (key.tag, key.value) in seen:
-                raise RepeatedKey(problem='repeated key', problem_mark=key.start_mark)
-            seen.add((key.tag, key.value))
+    def get_single_node(self):
+        node = super().get_single_node()
+        refuse_repeats(node, set())
         return node
 
 
 def load_bag(path):
-    with open(path, encoding='utf-8') as f:
-        return yaml.load(f, Loader=BagLoader)
+    return read(path, BagLoader)
 
 
 def get(v, field):
