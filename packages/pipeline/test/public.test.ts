@@ -1526,8 +1526,9 @@ describe("packed figures", () => {
     dims_in: {h: 6.5, w: 8.9, d: 2.6}
     weight_with_cord_g: 470
   shoulder_strap: {cm: [74, 140], in: [29.1, 55.1]}
+  waist_fit: {cm: [68, 105], in: [27, 41.5]}
 `;
-  const fields = ["packed.dims_cm", "packed.weight_with_cord_g", "shoulder_strap"];
+  const fields = ["packed.dims_cm", "packed.weight_with_cord_g", "shoulder_strap", "waist_fit"];
   const record = (values: string, checked = fields) =>
     withChecks(`  - date: '2026-12-15'
     source: example-campaign
@@ -1547,6 +1548,7 @@ describe("packed figures", () => {
       },
       packedWeight: { grams: 470, pounds: 1.04, converted: true, source },
       shoulderStrap: { minMm: 740, maxMm: 1400, minInches: 29.1, maxInches: 55.1, source },
+      waistFit: { minMm: 680, maxMm: 1050, minInches: 27, maxInches: 41.5, source },
     });
   });
 
@@ -1570,6 +1572,7 @@ describe("packed figures", () => {
     ["packed.dims_cm", "packedSize"],
     ["packed.weight_with_cord_g", "packedWeight"],
     ["shoulder_strap", "shoulderStrap"],
+    ["waist_fit", "waistFit"],
   ])("withholds and reports only %s when its only check is private", (field, key) => {
     const text = record(
       figures,
@@ -1598,8 +1601,11 @@ describe("packed figures", () => {
     [", in: [29.1, 55.1]", ""],
     ["55.1", "52.1"],
     ["cm: [74, 140], in: [29.1, 55.1]", "cm: [140, 74], in: [55.1, 29.1]"],
+    [", in: [27, 41.5]", ""],
+    ["41.5", "45.5"],
+    ["cm: [68, 105], in: [27, 41.5]", "cm: [105, 68], in: [41.5, 27]"],
   ])("rejects bad packed figures even without a public check (%s)", (from, to) => {
-    expect(() => lightOf(record(figures.replace(from, to), ["weight_g"]))).toThrow(/packed|shoulder_strap/);
+    expect(() => lightOf(record(figures.replace(from, to), ["weight_g"]))).toThrow(/packed|shoulder_strap|waist_fit/);
   });
 });
 
@@ -2388,6 +2394,7 @@ const approved: Record<string, { versions: string[]; comparison?: string }> = {
   "bellroy/bellroy-venture-travel-pack-26l": { versions: ["bellroy-venture-travel-pack-26l-element-coated-nylon"] },
   "bellroy/bellroy-lite-travel-pack-30l": { versions: ["bellroy-lite-travel-pack-30l-dura-lite-nylon"] },
   "bellroy/bellroy-lite-travel-pack-38l": { versions: ["bellroy-lite-travel-pack-38l-dura-lite-nylon"] },
+  "bellroy/bellroy-venture-ready-pack-26l": { versions: ["bellroy-venture-ready-pack-26l-baida-nylon"] },
   "cotopaxi/cotopaxi-allpa-28l-travel-pack": {
     versions: ["allpa-28l-travel-pack-840d", "allpa-28l-travel-pack-del-dia"],
   },

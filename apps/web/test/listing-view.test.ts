@@ -6,6 +6,8 @@ import {
   cardKeys,
   classRanges,
   externalHref,
+  FAMILIES,
+  fabricCardUsage,
   fabricModels,
   fabricNotePath,
   formatCm,
@@ -27,7 +29,6 @@ import {
   sourceLinkName,
   sourcePageNumbers,
   sourceVersion,
-  usedBy,
 } from "../src/listing-view.ts";
 import { CATALOGUE } from "./fixtures.ts";
 
@@ -206,6 +207,12 @@ describe("support lines", () => {
 });
 
 describe("chart and fabric figures", () => {
+  const usedBy = (models: Parameters<typeof fabricCardUsage>[0], styles: readonly string[]) => {
+    const [card] = FAMILIES;
+    if (!card) throw new Error("no fabric card");
+    return fabricCardUsage(models, { ...card, styles }).used;
+  };
+
   it("gives each build class's grams-per-litre range across its listed builds", () => {
     expect(classRanges(CATALOGUE.models)).toEqual({ ultralight: [27.1, 41.1], structured: [46.3, 46.3] });
     expect(classRanges([])).toEqual({});

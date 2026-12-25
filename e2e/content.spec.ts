@@ -8,6 +8,7 @@ import { isPlainPng } from "../packages/deploy/src/icons.ts";
 import type { PublicModel } from "../packages/schema/src/public.ts";
 import { exportedModels } from "./drawing-catalogue.ts";
 import { POSTS } from "./journal.ts";
+import { KEEP_DRAWING } from "./launch.ts";
 import { gotoReady, watch } from "./ready.ts";
 
 const CONTENT = [
@@ -304,7 +305,7 @@ test("the fabric notes nav links to every sheet in order, and the hub's sources 
   // Read Chromium's native accessibility tree at a phone viewport without scrolling: Playwright's AccName fallback
   // would pass off-screen citations that lose their "source " prefix natively.
   if (browserName === "chromium") {
-    const axBrowser = await chromium.launch({ args: ["--force-renderer-accessibility"] });
+    const axBrowser = await chromium.launch({ args: ["--force-renderer-accessibility", KEEP_DRAWING] });
     try {
       const axContext = await axBrowser.newContext({ viewport: { width: 390, height: 844 } });
       const axPage = await axContext.newPage();
@@ -335,7 +336,7 @@ test("the fabric notes nav links to every sheet in order, and the hub's sources 
 test("every citation on the fabric notes hub is named 'source N' in Chromium's native accessibility tree", {
   tag: "@once",
 }, async ({ baseURL }) => {
-  const browser = await chromium.launch({ args: ["--force-renderer-accessibility"] });
+  const browser = await chromium.launch({ args: ["--force-renderer-accessibility", KEEP_DRAWING] });
   try {
     const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
     const page = await context.newPage();
