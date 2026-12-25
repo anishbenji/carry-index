@@ -1358,6 +1358,34 @@
     "proof": "Expected: drop the chart's aspect-ratio -> skipped height 0 px -> fails desktop-light."
   },
   {
+    "file": "chart-phone-controls.spec.ts",
+    "title": "on a phone the arrows cover none of the plot of /backpacks, and nothing moves as they come",
+    "tag": "once",
+    "reason": "Sets 320, 360, 390 and 412 px itself; dark changes colour only.",
+    "proof": "Run 25 Dec 2026: without the margin under .plot-zoom it failed desktop-light at 320 px, the arrows 19.7 px into the plot."
+  },
+  {
+    "file": "chart-phone-controls.spec.ts",
+    "title": "on a phone the arrows cover none of the plot of /backpacks/uhmwpe, and nothing moves as they come",
+    "tag": "once",
+    "reason": "Sets 320, 360, 390 and 412 px itself; dark changes colour only.",
+    "proof": "Run 25 Dec 2026: without the margin under .plot-zoom it failed desktop-light at 320 px, the arrows 19.7 px into the plot."
+  },
+  {
+    "file": "chart-phone-controls.spec.ts",
+    "title": "on a phone the arrows cover none of the plot of /slings, and nothing moves as they come",
+    "tag": "once",
+    "reason": "Sets 320, 360, 390 and 412 px itself; dark changes colour only.",
+    "proof": "Run 25 Dec 2026: without the margin under .plot-zoom it failed desktop-light at 320 px, the arrows 19.7 px into the plot."
+  },
+  {
+    "file": "chart-phone-controls.spec.ts",
+    "title": "without scripts › the chart holds no room for its controls",
+    "tag": "once",
+    "reason": "The rule reads only whether scripts run; width and theme play no part.",
+    "proof": "Run 25 Dec 2026: with .plot-controls laid out without scripts it failed desktop-light on /backpacks, the chart 122 px lower."
+  },
+  {
     "file": "listing-heights.spec.ts",
     "title": "a first jump to #table at 320 px (metric) lands on its heading and stays there",
     "tag": "phone-light",

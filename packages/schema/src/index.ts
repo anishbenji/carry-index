@@ -8,6 +8,7 @@ export {
   type BagSummary,
   type ClaimSourceRef,
   exchangeRatesSchema,
+  type LaptopFigure,
   type PublicBuild,
   type PublicCatalogue,
   type PublicClaim,

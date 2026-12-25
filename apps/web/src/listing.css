@@ -6,7 +6,9 @@
    padding block, --ro ray opacity, --sf sketch filter, --pp paper, --g good, --b bad, --y ray, --ai imperial angle. */
 /* The listing's stylesheet adds its own layout, chart, filters and comparison table to the shared card rules. */
 @import "./styles.css";
-@import "./card.css";
+@import "./titles.css";
+/* The build leaves the blocks marked `--card` and `--catalogue` out of the directory's sheet, and keeps `--facets`. */
+@import "./card.css" supports(--card: 1);
 :where([data-group]) h2.display,
 :where(.bhero) ~ section h2.display {
   font-size: clamp(1.5rem, 4.4vw, 2.5rem);
@@ -138,6 +140,8 @@ tbody tr[hidden] {
     font-weight: 600;
     background: var(--s);
   }
+}
+@supports (--facets: 1) {
   .jump ul {
     list-style: none;
     padding: 0;
@@ -159,7 +163,8 @@ tbody tr[hidden] {
     padding: 0.25rem 0;
     color: var(--dim);
   }
-
+}
+@supports (--catalogue: 1) {
   /* The fabric families: a dark band across the sheet. */
   .fabric-strip {
     background: var(--fabric);
@@ -350,7 +355,8 @@ tbody tr[hidden] {
       border: 3px solid var(--u);
     }
   }
-
+}
+@supports (--facets: 1) {
   /* The sort and filter bar: a ruled row of labelled fields, the class chips and the result count. */
   .listing-controls {
     gap: 0.75rem 1.5rem;
@@ -384,7 +390,7 @@ main > section {
   padding: 2.75rem 0;
   border-top: 1px solid var(--l);
 }
-@supports (--catalogue: 1) {
+@supports (--facets: 1) {
   .control-field select,
   .volume-fields input {
     max-width: 100%;
@@ -514,6 +520,10 @@ main > section {
     display: inline-block;
     padding: 0.125rem 0;
   }
+  /* As on a card, whose rules this page does without: a range stays on one line. */
+  .rng {
+    white-space: nowrap;
+  }
 }
 @supports (--comparison: 1) {
   /* A sort button and its plain-text twin take the same room, so revealing the button moves nothing. */
@@ -608,17 +618,30 @@ main > section {
     table-layout: fixed;
     min-width: 66rem;
   }
-  .table-scroll th:is(:nth-child(3), :nth-child(8), :nth-child(9)) {
+  .table-scroll th:is(:nth-child(3), :nth-child(8)) {
     width: 7.7em;
+  }
+  .table-scroll th:nth-child(4) {
+    width: 10.1em;
   }
   .table-scroll th:is(:nth-child(5), :nth-child(6), :nth-child(7)) {
     width: 9.4em;
   }
-  .table-scroll th:is(:nth-child(4), :nth-child(10)) {
+  .table-scroll th:nth-child(9) {
+    width: 8.6em;
+  }
+  .table-scroll th:nth-child(10) {
     width: 11em;
   }
   .table-scroll :is(th, td) {
     padding-inline: 0.5rem;
+  }
+  /* "16″ MacBook" fits one line; the column beside it is set left, so the gap stays. */
+  .table-scroll :is(th, td):nth-child(9) {
+    padding-left: 0.0625rem;
+  }
+  .table-scroll td:nth-child(9) .sub {
+    display: inline;
   }
   .table-scroll tr:last-child > * {
     border-bottom: 0;

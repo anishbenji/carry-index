@@ -155,6 +155,7 @@ export function cardHrefs(model: PublicModel): string[] {
       b.packedSize?.source,
       b.packedWeight?.source,
       b.shoulderStrap?.source,
+      b.waistFit?.source,
       facts.laptopAccess?.source,
       facts.laptopFits?.source,
       ...facts.zips.map(({ source }) => source),
@@ -881,6 +882,21 @@ function WeightConversion(props: { build: PublicBuild }) {
   );
 }
 
+function LengthRange(props: { label: string; range: NonNullable<PublicBuild["waistFit"]>; build: string }) {
+  return (
+    <div>
+      <dt>{props.label}</dt>
+      <dd>
+        <ByUnits
+          metric={`${props.range.minMm / 10}–${formatCm(props.range.maxMm, false)}`}
+          imperial={`${props.range.minInches}–${formatInches(props.range.maxInches, false)}`}
+        />
+        <Per source={props.range.source} what={props.label.toLowerCase()} build={props.build} credit />
+      </dd>
+    </div>
+  );
+}
+
 /**
  * One build's spec grid. On a bag page (`bag`), a build that lists no style names its fabric class instead, and
  * `perLitre`, the range across the model's builds, follows the build's own grams per litre.
@@ -997,18 +1013,10 @@ function Specs(props: { build: PublicBuild; subject: string; bag: boolean; perLi
         )}
       </Show>
       <Show when={props.bag && b.shoulderStrap}>
-        {(strap) => (
-          <div>
-            <dt>Shoulder strap</dt>
-            <dd>
-              <ByUnits
-                metric={`${strap().minMm / 10}–${formatCm(strap().maxMm, false)}`}
-                imperial={`${strap().minInches}–${formatInches(strap().maxInches, false)}`}
-              />
-              <Per source={strap().source} what="shoulder strap" build={props.subject} credit />
-            </dd>
-          </div>
-        )}
+        {(strap) => <LengthRange label="Shoulder strap" range={strap()} build={props.subject} />}
+      </Show>
+      <Show when={props.bag && b.waistFit}>
+        {(waist) => <LengthRange label="Waist" range={waist()} build={props.subject} />}
       </Show>
       {/* The fabric, named once on the card: the build's exact fabric and grade, each linked to its fabric note. The
           maker's own wording stays in the data; the fabric notes say who makes what. */}
