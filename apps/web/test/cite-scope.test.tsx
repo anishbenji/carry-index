@@ -89,6 +89,14 @@ describe("data-cite scope and emphasis (security-sol P2 + gate P2)", () => {
     expectVoiceClean(html);
   });
 
+  it("prints curly apostrophes in the note's own wording around the sources (S-5)", () => {
+    const note = noteFromMarkdown(SHEET.path, noteWithSources(["[Example Reviews](https://reviews.example.com/a)"]));
+    const article = articleFromMarkdown(SHEET, ARTICLE, note);
+    const html = renderHtml(() => <ContentPageView page={{ kind: "article", article, sheets: [SHEET] }} />);
+    expect(html).toContain("Every figure on this page links to one of these.");
+    expect(html).not.toContain("'");
+  });
+
   it("scans an ordinary unquoted commentary link in a numbered Sources list with copy-voice", () => {
     const note = noteFromMarkdown(
       SHEET.path,
