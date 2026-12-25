@@ -119,7 +119,8 @@ lightest version, with the deciding grams in imperial when tied bags’ pound fi
    whether the weight or dimensions were converted from the maker's imperial figures (`units`), and the weight in
    pounds and the size in inches (`imperialWeight`, `dimensionsInches`, also `imperialWeight` for each other build):
    the maker's own figures as printed where it prints them, else ours from the metric ones, marked converted
-   ([`docs/units.md`](units.md), rules 1 and 2). Each source is the
+   ([`docs/units.md`](units.md), rules 1 and 2). A volume has a source (`capacitySource`) only when it was not read on
+   the maker's own pages. Each source is the
    latest-dated check covering that field that is not a reading of the owner's own bag, a tie going to the later
    entry. A check is `basis: own` exactly when its source is of kind `own`; one where the two disagree (a copied maker
    check marked `own`, or an own-bag check with another basis or none) stops the export, naming the file and build.

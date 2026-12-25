@@ -699,7 +699,7 @@ class Context {
    * source's kind), with its source; on the same
    * date the later entry in the file wins, as the newer reading.
    */
-  checkFor(variant: Variant, field: string, where: string): { date: string; ref: SourceRef } | undefined {
+  checkFor(variant: Variant, field: string, where: string): { date: string; ref: ReferenceRef } | undefined {
     let latest: { date: string; source: string } | undefined;
     for (const check of variant.checks ?? []) {
       if (!check.fields.includes(field) || check.basis === "own" || entryOf(this.sources, check.source)?.kind === "own")
@@ -996,6 +996,8 @@ function buildOf(
     if (check?.basis !== "page" || entryOf(ctx.sources, check.source)?.kind !== "maker-page")
       throw new InputError(`${where}: volume_l: ${NOT_STATED} needs a check of the maker's page as its newest`);
   }
+  const sized = bag.capacityLitres === null ? undefined : ctx.checkFor(variant, "volume_l", where);
+  const capacitySource = sized && !sized.ref.kind.startsWith("maker-") ? checked(sized) : null;
   // Only a limited release is shown, and only with a public source for it; regular and pre-launch are not exported.
   const limited = sourced("release", variant.release === "limited") !== undefined;
   // The price alone fails closed: only the newest price check, and only a maker's or retailer's page (see
@@ -1080,6 +1082,7 @@ function buildOf(
     laptopInches: laptop ? (variant.laptop?.max_in ?? null) : null,
     madeIn:
       variant.made_in && made ? { country: variant.made_in, source: publicRef(made.ref), checked: made.date } : null,
+    ...(capacitySource && { capacitySource }),
     weightSource: checked(weight),
     priceSource: checked(priced),
     dimensionsSource: checked(measured),

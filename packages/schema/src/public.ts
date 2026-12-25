@@ -245,6 +245,8 @@ const publicBuild = bagSchema.extend({
   /** The country of manufacture, the page that states it and the date it was checked. */
   madeIn: z.strictObject({ country: label, source: sourceRef, checked: isoDate }).nullable(),
   /** The page the weight was read from and the date it was checked (only the weight: see the next four). */
+  /** Who gives the volume, only when it was not read on a page of the maker's own. */
+  capacitySource: checkedSource.optional(),
   weightSource: checkedSource.nullable(),
   /** The page the list price was read from and the date it was checked. */
   priceSource: checkedSource.nullable(),

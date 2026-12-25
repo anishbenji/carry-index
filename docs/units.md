@@ -117,6 +117,10 @@ volume. A field left out or empty, a zero or any other word stops the build. The
 The version has no weight per litre, is in no volume filter, size group or chart, and sorts last by either figure. It
 cannot carry `expands_to_l`.
 
+A review, a shop or another site may give the volume of that exact version. Then `volume_l` is that figure and its check
+names that source, as for weight, and the bag page credits it: "3 L per Example Reviews". A volume read on the maker's
+own pages has no credit line.
+
 ### Expanded volume
 
 A build that expands can give the maker's larger figure beside its volume. Both are in litres, as printed.

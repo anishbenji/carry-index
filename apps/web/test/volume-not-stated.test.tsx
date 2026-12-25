@@ -8,6 +8,7 @@ import { sitePages } from "../build/site.ts";
 import { weightAssets } from "../build/weight-chart.ts";
 import { BackpacksPage } from "../src/BackpacksPage.tsx";
 import { BagsPage } from "../src/BagsPage.tsx";
+import { cardHrefs } from "../src/Card.tsx";
 import { chartLayout } from "../src/chart.ts";
 import { combinedListings, filterModels, versionTokens, volumePills } from "../src/directory.ts";
 import { drawingBand } from "../src/drawing-scale.ts";
@@ -234,4 +235,19 @@ it("leaves the volume out of page descriptions and the sharing picture", () => {
   for (const listing of pages.filter((p) => p.page.kind !== "bag"))
     expect(listing.description).not.toMatch(/ from |NaN|null/);
   expect(combinedListings([none]).every(({ models }) => models.length === 1)).toBe(true);
+});
+
+it("credits a volume to the reviewer it came from on the bag page, and only there", () => {
+  const source = { name: "Example Reviews", url: "https://reviews.example.com/pouch", checked: "2026-12-25" };
+  const model = bag("reviewed", [{ ...sized(only, 3), capacitySource: source }]);
+  const volume = (doc: Document) =>
+    text([...doc.querySelectorAll(".specs dt")].find((dt) => text(dt) === "Volume")?.nextElementSibling);
+  expect(volume(bagPage(model))).toMatch(/^3 L per Example Reviews/);
+  expect(document.querySelector(`.specs a[href="${source.url}"]`)?.getAttribute("aria-label")).toContain(
+    "volume source",
+  );
+  expect(cardHrefs(model)).toContain(source.url);
+  dispose();
+  document.body.replaceChildren();
+  expect(volume(mount(list([model])))).toBe("3 L");
 });

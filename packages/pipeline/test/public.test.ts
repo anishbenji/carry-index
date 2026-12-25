@@ -1646,6 +1646,23 @@ describe("a volume the maker does not state", () => {
   });
 });
 
+describe("a volume from someone other than the maker", () => {
+  const checkedAt = (source: string, date: string) =>
+    lightOf(withChecks(`  - date: '${date}'\n    source: ${source}\n    basis: page\n    fields: [volume_l]\n`));
+
+  it("names the review it was read in, as the weight does", () => {
+    expect(checkedAt("unused-review", "2026-12-15")).toMatchObject({
+      capacityLitres: 30,
+      capacitySource: { name: "Uncited Reviews", url: "https://reviews.example/not-cited", checked: "2026-12-15" },
+    });
+  });
+
+  it("names nobody when the newest check read the maker's own page", () => {
+    expect(lightOf(MODEL)).not.toHaveProperty("capacitySource");
+    expect(checkedAt("unused-review", "2026-01-01")).not.toHaveProperty("capacitySource");
+  });
+});
+
 describe("expands_to_l", () => {
   const record = (litres: string, field = "expands_to_l") =>
     withChecks(

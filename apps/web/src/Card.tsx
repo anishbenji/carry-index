@@ -150,6 +150,7 @@ export function cardHrefs(model: PublicModel): string[] {
     const facts = specFacts(b);
     const shown = [b.weightSource, b.dimensionsMm && b.dimensionsSource, ...facts.opening.sources];
     const extras = [
+      b.capacitySource,
       b.expandsTo?.source,
       b.packedSize?.source,
       b.packedWeight?.source,
@@ -885,6 +886,9 @@ function Specs(props: { build: PublicBuild; subject: string; bag: boolean; perLi
         <dt>Volume</dt>
         <dd>
           {b.capacityLitres === null ? "Not stated" : <Litres l={b.capacityLitres} />}
+          <Show when={b.capacitySource}>
+            {(source) => <Per source={source()} what="volume" build={props.subject} credit={props.bag} />}
+          </Show>
           <Show when={b.expandsTo}>
             {(larger) => (
               <>
