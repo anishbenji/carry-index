@@ -675,7 +675,7 @@ contract shared with the v29 page templates:
   `<script type="module">` as ADR-0051 describes, because a script element's `src` is a Trusted Types sink the policy
   refuses (see the policy under "Stylesheets" below); the timing is the same
   ([amendment to ADR-0051](adr/amendments/0051-controls-import.md), proposed, pending the owner). The
-  listing's snippet, the longest, is 907 bytes with its script's path (`Buffer.byteLength`, 11 Dec 2026); its last units pass
+  home snippet, which `/bags` shares and the longest, is 991 bytes with its script's path (`Buffer.byteLength`, 25 Dec 2026); its last units pass
   shares the controls loader's ready-state handler, and is the last: it disarms the pass, so the change to "complete"
   (or a frame still queued) never swaps a label again and cannot undo a switch to metric made by the controls in the
   meantime. The build stops if any snippet it ships, with its controls path, is not under 1000 bytes
@@ -685,23 +685,24 @@ contract shared with the v29 page templates:
   When there is no saved unit choice, the controls apply the time-zone default after first paint.
   `build/site.ts` gives it to pages with only footer units (`usesUnits` finds no `data-i` span, `.u-m` or `.u-i`
   text, or units control). This includes the fabric pages, glossary, Learn, About, Sources and 404. The footer
-  snippet loads `controls`. The bag directory and bag pages use the full snippet with `bag-controls`,
-  home uses its own full snippet with `home-controls`,
+  snippet loads `controls`. Bag pages use the full snippet with `bag-controls`,
+  home and the bag directory use it with `home-controls`,
   and the listing uses the full snippet with `listing-controls` via `hasListingSurface`. The CSP lists a hash
   for each of the four snippets.
 - **Controls scripts (four self-contained entries from `apps/web/src/scripts/controls-dom.ts`, zero shared chunks)**:
   - `controls.ts` → `assets/controls-<hash8>.js` (fabric notes, glossary, about, sources, 404): runs
     `initThemeControls` — reveals `[data-controls="prefs"]`, wires theme switching (`[data-theme-cycle]`,
-    `[data-theme-set]`, `[data-theme-select]`), holds `:root.theme-switching` for two animation frames on theme change,
+    `[data-theme-set]`), holds `:root.theme-switching` for two animation frames on theme change,
     follows the fabric notes' `.sheet-nav` strip, and keeps scroll boxes (`.table-scroll`, `.table-wrap`, `.chart-wrap`)
-    in the tab order only while they scroll (`ResizeObserver`).
-  - `controls-bag.ts` → `assets/bag-controls-<hash8>.js` (bag pages and `/bags`): runs `initBagControls` — theme
-    switching, units switching (`[data-units-set]`, `[data-units-select]`, `pageshow` bfcache sync), build-switch
-    announcements (`[data-bsw-status]`), scroll-box tab stops, and `<template>` activation for `/bags`'s directory
-    script. Carries no fabric-note nav, no return-to-bag state and no listing code.
-  - `controls-home.ts` → `assets/home-controls-<hash8>.js` (home): theme and units switching, with no gallery, photo
-    viewer or airline fit code.
-  - `controls-listing.ts` → `assets/listing-controls-<hash8>.js` (the listing): runs `initListingControls` — bag-page
+    in the tab order only while they scroll (`ResizeObserver`). `keepSourceNumber` notes in the history entry which
+    source number (`sup a`) a keyboard reader followed, and focuses it again on Back.
+  - `controls-bag.ts` → `assets/bag-controls-<hash8>.js` (bag pages): runs `initBootedBagControls` — theme
+    switching, units switching (`[data-units-set]`, `pageshow` bfcache sync), build-switch
+    announcements (`[data-bsw-status]`) and scroll-box tab stops — then the gallery, photo viewer and airline fit.
+    Carries no fabric-note nav, no return-to-bag state and no listing code.
+  - `controls-home.ts` → `assets/home-controls-<hash8>.js` (home and `/bags`): runs `initBootedBagControls`
+    and activates the `<template>` holding `/bags`'s directory script, with no gallery, photo viewer or airline fit code.
+  - `controls-listing.ts` → `assets/listing-controls-<hash8>.js` (the listing): runs `initBootedListingControls` — bag-page
     controls plus return-to-your-bag scroll restoration (`keepPlace`) and the first-interaction loader that dynamically
     imports the listing island.
 - **Listing island (`apps/web/src/scripts/listing.ts` → `assets/listing-<hash8>.js`)** loads on first interaction
@@ -727,6 +728,10 @@ contract shared with the v29 page templates:
   `?style=…&carry=…&fabric=…&volume=20-24&sort=weight-asc`, a comma between a key's values. `volume` is whole litres,
   both ends included and fractions kept with the litre they start in (`20-24` is 20 up to but not 25; `50-` has no upper
   end). `src/scripts/listing-rules.ts` holds the parsing, matching and sorting. Short lists offer Apply shared filters and sort.
+  `/bags` applies the address as it opens ([amendment to ADR-0056](adr/amendments/0056-bags-filter-on-open.md)): the boot
+  snippet marks an address with a filter or a sort (`data-q`), `listing.css` keeps everything below the title out of
+  sight, and `filtered-open.ts` in the home controls script presses the button once it works and removes the mark. After
+  five seconds without that the whole list shows, and scripts that come later leave the button to the reader.
   Numbered backpack lists apply shared choices on arrival. The Volume group has From and To number fields in litres in
   both unit systems: whole numbers from 0 to 999, blank From meaning 0 and blank To open-ended. Change or Enter
   applies the range; invalid bounds leave the last applied list and address intact, with a message described by both
@@ -745,8 +750,10 @@ Every page carries `<PrefsControls />` in its header. The theme button appears e
 directory, bag pages and the listing also carry the units switch. The inline boot snippet (full on pages with
 measurements, footer elsewhere) loads the page's controls module after the first paint. The directory and backpack lists
 render `<FacetControls />` above the results. Opening Filter and sort builds the panel from the list data.
+Escape inside the panel closes it and returns to its button.
 Backpack filters match `data-t` tokens on cards and versions, including either maker of a collaboration and
-the kind of pack. Buttons use `aria-pressed`. The sort includes price, grams per litre
+the kind of pack. Buttons use `aria-pressed`. Reset filters hides itself, so it moves focus to Filter and sort without
+scrolling. The sort includes price, grams per litre
 and fabric when fabric labels differ. Lists in one currency sort by exact price. Mixed lists sort by exact USD
 prices and the displayed dollar estimates for other currencies, even after filtering. A list's price range, the
 comparison table's Price column and its marks use dollars throughout, with the rounded estimate for a price in another
@@ -901,16 +908,20 @@ At the top of the page nothing is laid out early. Nor is it after a drag of the 
 drawn: those keep no place, so the return is the browser's own. Until the controls load, a return after a unit switch or
 a resize can show another part of the list.
 
-The fabric notes, the hub and the glossary do the same with their sections (#85, 4 Dec 2026): each level-2 heading
-and the blocks up to the next one sit in a `<section class="part">` (`MarkdownView.tsx`) that takes
-`content-visibility: auto`, sized meanwhile by the median section's height across the fabric notes (940 px under
-700 px wide, 640 px from there up), and so does the source list at the end of a note. Before, the first paint of the
-ULTRA note waited on two layouts of all 1,084 of its boxes, once as parsed and again when Archivo arrived. A part
-gives up its last block's bottom margin, which no longer collapses through it, and takes a 6 px gutter its negative
-margins take back, so every box sits where it did (checked on every note at 320, 412, 768 and 1350 px in both themes);
-the gutter keeps focus rings inside the paint containment, and `overflow: hidden` gives axe the same clip. Paint
-containment can place a line of text one device pixel higher or lower than before where the section's top falls
-between pixels.
+The fabric notes, the hub, the glossary and the source lists are laid out whole from the start. From 4 to 25 Dec 2026
+their sections (`<section class="part">`, `MarkdownView.tsx`) and source lists took `content-visibility: auto` too
+(#85, #52), with one guessed height for all. Sections differ in height by thousands of pixels, so a contents or
+source-number link landed up to 2,939 px from its target. Turning the setting off only while the page has a `:target`,
+as the listing does, lands every link but loses the reader's place on Back (up to 1,609 px), as the skipped sections
+take their guessed heights again. Laying everything out costs first paint time, within budget. Medians with the range,
+390 px, headless Chromium 159 on a cloud machine, 25 Dec 2026:
+
+| `/fabrics/ultra` | Before | Now | Limit |
+|---|---:|---:|---:|
+| Layout before first paint, 4x CPU, ms | 29 (25–50) | 57 (49–69) | |
+| First paint, 4x CPU, ms | 75 (70–120) | 141 (126–164) | |
+| LCP minus TTFB, unthrottled, ms | 35 (31–42) | 47 (43–51) | 100 |
+| `bun run speed-check` load score, ms | 34 | 44 to 64 | 85 |
 
 Each page policy (the hashes of the boot snippets and stylesheets its pages are given, the hashed same-origin scripts by `'self'`,
 same-origin fonts for the one font file, and Trusted Types with no policy). The unused-hash rule covers the scripts

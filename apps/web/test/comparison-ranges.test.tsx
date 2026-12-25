@@ -4,11 +4,12 @@ import { expect, it } from "vitest";
 import { validVersionRows } from "../build/site.ts";
 import { BackpacksPage } from "../src/BackpacksPage.tsx";
 import { FABRIC_PAGES } from "../src/routes.ts";
-import { applyUnits, initBagControls } from "../src/scripts/controls-dom.ts";
+import { applyUnits, initBootedListingControls } from "../src/scripts/controls-dom.ts";
 import type { ComparisonTable } from "../src/scripts/listing-dom.ts";
 import { initListing } from "../src/scripts/listing-dom.ts";
 import { CATALOGUE } from "./fixtures.ts";
 import { openPanel } from "./pack-panel.ts";
+import { blockStorage, stubListingScript } from "./shipped-controls.ts";
 
 const [base, single] = CATALOGUE.models as [PublicModel, PublicModel];
 const build = base.builds[0] as PublicBuild;
@@ -418,7 +419,10 @@ it.each(["imperial", "metric"] as const)(
   (initial) => {
     const builds = ["one", "two"].map((slug) => version(slug, 720, 1.59, { capacityLitres: 25, gramsPerLitre: 28.8 }));
     listing([{ ...base, name: "Daybreaker 2", builds }], (doc) => {
-      initBagControls(doc, { storage: null });
+      blockStorage("localStorage", "sessionStorage");
+      // The test mounts the listing script itself, at a set point; the page's own request for it never answers.
+      stubListingScript(() => new Promise(() => {}));
+      initBootedListingControls(doc);
       expect(doc.querySelectorAll("#table table")).toHaveLength(1);
       const table = doc.querySelector("#table table") as ComparisonTable;
       const pick = () => {

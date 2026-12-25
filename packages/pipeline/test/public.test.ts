@@ -2389,6 +2389,12 @@ const approved: Record<string, { versions: string[]; comparison?: string }> = {
   "bellroy/carryology-essentials-sling": { versions: ["carryology-essentials-sling-baida-nylon"] },
   "bellroy/bellroy-venture-ready-duffel-40l": { versions: ["bellroy-venture-ready-duffel-40l-baida-nylon"] },
   "bellroy/bellroy-venture-ready-duffel-55l": { versions: ["bellroy-venture-ready-duffel-55l-baida-nylon"] },
+  "bellroy/bellroy-venture-grab-pack-27l": { versions: ["bellroy-venture-grab-pack-27l-coated-baida-ripstop"] },
+  "bellroy/bellroy-venture-hauler-pack-57l": { versions: ["bellroy-venture-hauler-pack-57l-coated-baida-ripstop"] },
+  "bellroy/bellroy-venture-travel-pack-26l": { versions: ["bellroy-venture-travel-pack-26l-element-coated-nylon"] },
+  "bellroy/bellroy-lite-travel-pack-30l": { versions: ["bellroy-lite-travel-pack-30l-dura-lite-nylon"] },
+  "bellroy/bellroy-lite-travel-pack-38l": { versions: ["bellroy-lite-travel-pack-38l-dura-lite-nylon"] },
+  "bellroy/bellroy-venture-ready-pack-26l": { versions: ["bellroy-venture-ready-pack-26l-baida-nylon"] },
   "cotopaxi/cotopaxi-allpa-28l-travel-pack": {
     versions: ["allpa-28l-travel-pack-840d", "allpa-28l-travel-pack-del-dia"],
   },

@@ -2,9 +2,12 @@
 import { describe, expect, it } from "vitest";
 import { fabricGrade, fabricGrades } from "../src/format.ts";
 import {
+  bagFabricPath,
   cardKeys,
   classRanges,
   externalHref,
+  FAMILIES,
+  fabricCardUsage,
   fabricModels,
   fabricNotePath,
   formatCm,
@@ -26,7 +29,6 @@ import {
   sourceLinkName,
   sourcePageNumbers,
   sourceVersion,
-  usedBy,
 } from "../src/listing-view.ts";
 import { CATALOGUE } from "./fixtures.ts";
 
@@ -146,6 +148,51 @@ describe("support lines", () => {
     }
   });
 
+  it("links a bag page's fabric by its family where the grade has no note of its own, and leaves the rest unlinked", () => {
+    const linked = (style: string, family: string) =>
+      bagFabricPath(style, {
+        shellFabrics: [
+          { style: "ULTRA 200X", family: "ULTRA X" },
+          { style, family },
+        ],
+      });
+    for (const [style, family, path] of [
+      ["ULTRA 400X", "ULTRA X", "/fabrics/ultra"],
+      ["ALUULA Graflyte", "ALUULA", "/fabrics/graflyte"],
+      ["X-Pac VX21", "X-Pac", "/fabrics/x-pac"],
+      ["ECOPAK EPX200", "ECOPAK", "/fabrics/ecopak"],
+      ["1000D CORDURA nylon", "nylon", "/fabrics/nylon"],
+      ["Example House Weave", "nylon", "/fabrics/nylon"],
+      ["Example Waxed Duck", "canvas", "/fabrics/canvas"],
+      ["Axodyne", "Axodyne", "/fabrics/uhmwpe#house"],
+      ["Ultradyne 100D", "Ultradyne", "/fabrics/uhmwpe#house"],
+      ["840D recycled polyester", "polyester", "/fabrics/polyester"],
+      ["Example Microfibre", "microfibre", undefined],
+    ] as const) {
+      expect(linked(style, family), style).toBe(path);
+    }
+    const nylon = { style: "Example Ripstop", family: "nylon" };
+    const shell = { shellFabrics: [] };
+    expect(bagFabricPath(nylon.style, { ...shell, secondaryFabrics: [nylon] })).toBe("/fabrics/nylon");
+    expect(bagFabricPath(nylon.style, { ...shell, baseFabric: nylon })).toBe("/fabrics/nylon");
+  });
+
+  it("leaves one name sold in two fabrics unlinked, as no one note covers it", () => {
+    const build = {
+      fabric: "polyester" as const,
+      alsoFabrics: ["nylon" as const],
+      shellFabrics: ["polyester", "nylon"].map((family) => ({ style: "Example Shield", family })),
+    };
+    const [name = ""] = fabricGrades(build);
+    expect(name).toBe("Example Shield (Polyester / Nylon)");
+    expect(bagFabricPath(name, build)).toBeUndefined();
+    const house = (family: string) => ({ style: "Example House", family });
+    for (const second of ["nylon", "microfibre"]) {
+      const mixed = { shellFabrics: [house("polyester")], secondaryFabrics: [house(second)] };
+      expect(bagFabricPath("Example House", mixed), second).toBeUndefined();
+    }
+  });
+
   it("tags a source that covered another version with a dash and that version, and any other source with nothing", () => {
     expect(sourceVersion({ version: "first EDX" })).toBe(" – first EDX");
     expect(sourceVersion({ version: null })).toBe("");
@@ -160,6 +207,12 @@ describe("support lines", () => {
 });
 
 describe("chart and fabric figures", () => {
+  const usedBy = (models: Parameters<typeof fabricCardUsage>[0], styles: readonly string[]) => {
+    const [card] = FAMILIES;
+    if (!card) throw new Error("no fabric card");
+    return fabricCardUsage(models, { ...card, styles }).used;
+  };
+
   it("gives each build class's grams-per-litre range across its listed builds", () => {
     expect(classRanges(CATALOGUE.models)).toEqual({ ultralight: [27.1, 41.1], structured: [46.3, 46.3] });
     expect(classRanges([])).toEqual({});

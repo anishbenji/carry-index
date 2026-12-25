@@ -501,6 +501,8 @@ const CARD_BLOCKS = [
   { flag: "unv", selectors: [".unv"] },
 ] as const;
 
+const FIGURE = /<figure[\s>]/;
+
 /**
  * Whether a page's body uses any of the note extras: an element they style (`figure`, `code`) or one of their classes
  * (`glance`, `note`, `figs`). `src/notes.css` lists the same names beside the block.
@@ -953,6 +955,8 @@ export function assembleSite(options: {
       ["note-article", classes.has("article")],
       ["source-list", classes.has("srclist")],
       ["note-code", /<code[\s>]/.test(body)],
+      ["note-figures", FIGURE.test(body)],
+      ["note-box", classes.has("note")],
       ["page-actions", classes.has("learn") || classes.has("nf")],
     ] as const)
       css = withoutFlagBlocks(css, flag, flag, keep);
@@ -1140,6 +1144,7 @@ export function assembleSite(options: {
                     const shape = entry.selector.replace(/[ \t\n\r\f]*([>+~])[ \t\n\r\f]*/g, "$1");
                     return (
                       (shape !== ".notes code" || /<code[\s>]/.test(body)) &&
+                      (!/ fig(?:ure|caption)\b/.test(shape) || FIGURE.test(body)) &&
                       (shape !== ".notes>h1" || !pageClasses.has("article")) &&
                       (shape !== ".notes h1+p:not(.lede)" || !pageClasses.has("article"))
                     );
