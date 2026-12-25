@@ -714,6 +714,7 @@ const FABRIC_NOTES: Readonly<Record<string, string>> = {
   ECOPAK: "/fabrics/ecopak",
   nylon: "/fabrics/nylon",
   canvas: "/fabrics/canvas",
+  polyester: "/fabrics/polyester",
   Axodyne: "/fabrics/uhmwpe#house",
   Ultradyne: "/fabrics/uhmwpe#house",
 };

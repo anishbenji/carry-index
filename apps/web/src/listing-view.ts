@@ -155,8 +155,9 @@ export function bagFabricPath(
   build: Pick<PublicBuild, "shellFabrics" | "secondaryFabrics" | "baseFabric">,
 ): string | undefined {
   const { shellFabrics, secondaryFabrics = [], baseFabric } = build;
-  const listed = [...shellFabrics, ...secondaryFabrics, baseFabric].find((fabric) => fabric?.style === style);
-  return fabricNotePath(style) ?? (listed && FAMILY_NOTES[listed.family]);
+  const named = [...shellFabrics, ...secondaryFabrics, baseFabric].filter((fabric) => fabric?.style === style);
+  const [note, ...others] = new Set(named.map((fabric) => (fabric ? FAMILY_NOTES[fabric.family] : undefined)));
+  return fabricNotePath(style) ?? (others.length ? undefined : note);
 }
 
 /**

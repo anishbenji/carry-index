@@ -185,6 +185,11 @@ describe("support lines", () => {
     const [name = ""] = fabricGrades(build);
     expect(name).toBe("Example Shield (Polyester / Nylon)");
     expect(bagFabricPath(name, build)).toBeUndefined();
+    const house = (family: string) => ({ style: "Example House", family });
+    for (const second of ["nylon", "microfibre"]) {
+      const mixed = { shellFabrics: [house("polyester")], secondaryFabrics: [house(second)] };
+      expect(bagFabricPath("Example House", mixed), second).toBeUndefined();
+    }
   });
 
   it("tags a source that covered another version with a dash and that version, and any other source with nothing", () => {
