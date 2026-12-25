@@ -117,7 +117,12 @@ variants:
       source: mission-workshop-meridian-ls
       read: '2026-12-11'
       quote: A full clamshell opening
-    laptop_access: null
+    laptop_access:
+      value: own_compartment
+      basis: page
+      source: landspeeder-meridian-ls
+      read: '2026-12-25'
+      quote: a top-access, rear-mounted, padded laptop sleeve offers easy access
     laptop_fits: null
     zips: []
     max_load: null

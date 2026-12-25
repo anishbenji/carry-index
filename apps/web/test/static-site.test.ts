@@ -1386,7 +1386,7 @@ describe("staticSite", () => {
       const listsBags =
         id === "graflyte" ||
         id === "ultra" ||
-        (id === "dcf" && inFabric(/\bDyneema Composite Fabric\b/i).length > 0) ||
+        (id === "dcf" && inFabric(/\b(?:DCF|Dyneema Composite Fabric)\b/i).length > 0) ||
         name !== undefined;
       expect(doc.querySelector("h2#fabric-bags") !== null, id).toBe(listsBags);
       expect(doc.querySelector('nav.toc a[href="#fabric-bags"]') !== null, id).toBe(listsBags);

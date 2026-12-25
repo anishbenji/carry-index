@@ -1014,6 +1014,18 @@ it.each(["note-overview", "note-article", "source-list", "note-code", "note-figu
   },
 );
 
+it("refuses to strip the figure rules from a page with one figure", () => {
+  expect(() =>
+    assembleSite({
+      testWithoutBagSheet: true,
+      pages: sitePages(CATALOGUE),
+      renderBody: () => '<main class="notes"><figure><img src="/f.svg" alt="Weave"></figure></main>',
+      css: "@supports (--note-extras: 1) {@supports (--note-code: 1) {.notes figure{margin:0}}}",
+      headers: HEADERS,
+    }),
+  ).toThrow(/\.notes figure/);
+});
+
 describe("largerOnlySelectors", () => {
   it("lists the class sets of every selector in a rule only the listing sheet has, ignoring values", () => {
     const shared =

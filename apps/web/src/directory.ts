@@ -26,7 +26,7 @@ export const TYPE_SECTIONS: Readonly<Record<PublicModel["category"], TypeSection
   "garment-bag": { id: "garment-bags", name: "Garment bags" },
   roller: { id: "rollers", name: "Rollers" },
   pouch: { id: "pouches", name: "Pouches" },
-  "dopp-kit": { id: "dopp-kits", name: "Dopp kits" },
+  "dopp-kit": { id: "wash-bags", name: "Wash bags" },
   "packing-cube": { id: "packing-cubes", name: "Packing cubes" },
   "laptop-sleeve": { id: "laptop-sleeves", name: "Laptop sleeves" },
 };

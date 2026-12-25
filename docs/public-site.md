@@ -671,7 +671,7 @@ contract shared with the v29 page templates:
   `<script type="module">` as ADR-0051 describes, because a script element's `src` is a Trusted Types sink the policy
   refuses (see the policy under "Stylesheets" below); the timing is the same
   ([amendment to ADR-0051](adr/amendments/0051-controls-import.md), proposed, pending the owner). The
-  listing's snippet, the longest, is 907 bytes with its script's path (`Buffer.byteLength`, 11 Dec 2026); its last units pass
+  home snippet, which `/bags` shares and the longest, is 991 bytes with its script's path (`Buffer.byteLength`, 25 Dec 2026); its last units pass
   shares the controls loader's ready-state handler, and is the last: it disarms the pass, so the change to "complete"
   (or a frame still queued) never swaps a label again and cannot undo a switch to metric made by the controls in the
   meantime. The build stops if any snippet it ships, with its controls path, is not under 1000 bytes
@@ -690,7 +690,8 @@ contract shared with the v29 page templates:
     `initThemeControls` — reveals `[data-controls="prefs"]`, wires theme switching (`[data-theme-cycle]`,
     `[data-theme-set]`), holds `:root.theme-switching` for two animation frames on theme change,
     follows the fabric notes' `.sheet-nav` strip, and keeps scroll boxes (`.table-scroll`, `.table-wrap`, `.chart-wrap`)
-    in the tab order only while they scroll (`ResizeObserver`).
+    in the tab order only while they scroll (`ResizeObserver`). `keepSourceNumber` notes in the history entry which
+    source number (`sup a`) a keyboard reader followed, and focuses it again on Back.
   - `controls-bag.ts` → `assets/bag-controls-<hash8>.js` (bag pages): runs `initBootedBagControls` — theme
     switching, units switching (`[data-units-set]`, `pageshow` bfcache sync), build-switch
     announcements (`[data-bsw-status]`) and scroll-box tab stops — then the gallery, photo viewer and airline fit.
@@ -723,6 +724,10 @@ contract shared with the v29 page templates:
   `?style=…&carry=…&fabric=…&volume=20-24&sort=weight-asc`, a comma between a key's values. `volume` is whole litres,
   both ends included and fractions kept with the litre they start in (`20-24` is 20 up to but not 25; `50-` has no upper
   end). `src/scripts/listing-rules.ts` holds the parsing, matching and sorting. Short lists offer Apply shared filters and sort.
+  `/bags` applies the address as it opens ([amendment to ADR-0056](adr/amendments/0056-bags-filter-on-open.md)): the boot
+  snippet marks an address with a filter or a sort (`data-q`), `listing.css` keeps everything below the title out of
+  sight, and `filtered-open.ts` in the home controls script presses the button once it works and removes the mark. After
+  five seconds without that the whole list shows, and scripts that come later leave the button to the reader.
   Numbered backpack lists apply shared choices on arrival. The Volume group has From and To number fields in litres in
   both unit systems: whole numbers from 0 to 999, blank From meaning 0 and blank To open-ended. Change or Enter
   applies the range; invalid bounds leave the last applied list and address intact, with a message described by both
@@ -741,8 +746,10 @@ Every page carries `<PrefsControls />` in its header. The theme button appears e
 directory, bag pages and the listing also carry the units switch. The inline boot snippet (full on pages with
 measurements, footer elsewhere) loads the page's controls module after the first paint. The directory and backpack lists
 render `<FacetControls />` above the results. Opening Filter and sort builds the panel from the list data.
+Escape inside the panel closes it and returns to its button.
 Backpack filters match `data-t` tokens on cards and versions, including either maker of a collaboration and
-the kind of pack. Buttons use `aria-pressed`. The sort includes price, grams per litre
+the kind of pack. Buttons use `aria-pressed`. Reset filters hides itself, so it moves focus to Filter and sort without
+scrolling. The sort includes price, grams per litre
 and fabric when fabric labels differ. Lists in one currency sort by exact price. Mixed lists sort by exact USD
 prices and the displayed dollar estimates for other currencies, even after filtering. A list's price range, the
 comparison table's Price column and its marks use dollars throughout, with the rounded estimate for a price in another
