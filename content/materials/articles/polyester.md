@@ -40,7 +40,10 @@ In its 2024 article, nylon maker Ascend put nylon 6,6 at about 40,000 rubs again
 - **CORDURA HP.** Sold as 1000D but actually a 915 × 1220 denier polyester, at 10.3 oz/yd² (about 349 g/m²) with a PU back [^13][^14]. Not all CORDURA is nylon.
 - **CORDURA re/cor™ RPET.** 300D filament from post-consumer bottles and packaging [^15].
 - **ALPAKA Axoflux 300D.** Recycled polyester, used in ALPAKA's small goods [^16].
-- **Thule waxed P600.** The shell of the Aion 28L is a 600D recycled polyester canvas with a wax finish *(reviewer)* [^37]. See [canvas](/fabrics/canvas#thule) for the other Aion bags.
+- **Thule waxed P600.** The shell of the [Aion 28L](/bags/thule-aion-travel-backpack-28l) is a 600D recycled polyester canvas with a wax finish *(reviewer)* [^37]. See [canvas](/fabrics/canvas#thule) for the other Aion bags.
+- **tomtoc 840D recycled polyester.** The shell of one version of the [Explorer-T21 Sling Bag S](/bags/tomtoc-explorer-t21-s) *(maker claim)* [^38].
+- **NIID NEO Shield 210D.** NIID lists the fabric of the [NEO N1L](/bags/niid-neo-n1l) and [NEO N2](/bags/niid-neo-n2) as "Polyester / Nylon" *(maker claim)* [^39].
+- **Recycled polyester with no denier given.** Orbitkey's Daily Tote [16L](/bags/orbitkey-daily-tote-16l) and [21L](/bags/orbitkey-daily-tote-21l), and Db's standard [Hugger Backpack 30L](/bags/db-weigh-lighter-hugger-30l) *(maker claim)* [^40][^41].
 - **Polyester laminates.** X-Pac's RX line and ECOPAK put recycled polyester faces on laminates. See [X-Pac](/fabrics/x-pac#families) and [ECOPAK](/fabrics/ecopak).
 
 ## Recycled polyester {#recycled}
