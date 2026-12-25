@@ -178,6 +178,8 @@ export interface Drawing {
   presence?: number;
   /** A listing ¾'s height as a multiple of the views' (`LISTING_FIT`, through `listingSet`), in place of their mean. */
   isoHeight?: number;
+  /** Where a back's ink ends, as a share of its height from the top, from `BACK_INK`. Absent for a back framed to its ink. */
+  ink?: number;
   /** A view of a bag drawn at an angle, whose lines run along the bag's own axes. Absent for a level or unmeasured bag. */
   tilt?: Tilt;
 }
@@ -1054,6 +1056,24 @@ export function checkBodyCentre(
  * `WIDE_ISO_PRESENCE`, with why. Only a wide bag's ¾ is sized by presence (`bagLayout`).
  */
 export const ISO_PRESENCE: Readonly<Record<string, number>> = {};
+
+/**
+ * A back whose drawing is blank far below its ink, to keep it level with its front in a listing's row: `[foot, height]`,
+ * the ink's lowest point, stroke included, and the viewBox's height it was measured on, in units from the viewBox's top.
+ * On its bag page, where a back without a side has its row to itself, the drawing is cut below the ink (`loneBackCut`).
+ */
+export const BACK_INK: Readonly<Record<string, readonly [foot: number, height: number]>> = {
+  "bellroy-venture-travel-crossbody-3l": [2550, 3354],
+};
+
+/** The share of a back's height its ink takes (`BACK_INK`); throws when it was measured on another drawing. */
+export function inkShare([foot, measuredOn]: readonly [foot: number, height: number], height: number): number {
+  if (measuredOn !== height) {
+    throw new Error(`the back view's ink was measured at height ${measuredOn}, not ${height}: remeasure it`);
+  }
+  if (!(foot > 0 && foot < height)) throw new Error(`the back view's ink must end within 0-${height}, not at ${foot}`);
+  return foot / height;
+}
 
 /**
  * The views drawn taller or shorter by their body factor (`bodyScale`): every boxed view whose body differs from its
