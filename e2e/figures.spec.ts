@@ -12,6 +12,7 @@ const FIGURES: Readonly<Record<string, readonly string[]>> = {
 const WITHOUT = [
   "/fabrics",
   "/fabrics/nylon",
+  "/fabrics/nylon-makers",
   "/fabrics/polyester",
   "/fabrics/canvas",
   "/fabrics/graflyte",

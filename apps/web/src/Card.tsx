@@ -15,6 +15,7 @@ import {
   listingDrawHeight,
   listingViewBox,
   listingViewHeight,
+  loneBackCut,
   panelLayouts,
   stackedViews,
   tiltedLines,
@@ -354,12 +355,15 @@ function View(props: {
   eager?: "first" | "next" | undefined;
   caption: string;
   cls?: string | undefined;
+  /** The height in px of the part shown from the drawing's top (`loneBackCut`), in place of the whole. */
+  cut?: number | undefined;
 }) {
   const image = (
     <img
       class={props.cls}
       src={props.drawing.src}
-      {...viewSize(props.drawing, props.heightPx)}
+      width={viewSize(props.drawing, props.heightPx).width}
+      height={props.cut ?? viewSize(props.drawing, props.heightPx).height}
       alt={props.alt}
       loading={props.eager ? undefined : "lazy"}
       fetchpriority={props.eager === "first" ? "high" : undefined}
@@ -650,31 +654,37 @@ function DrawingPanel(props: {
     const image = () => (
       <View
         drawing={drawing}
-        cls={shiftClass(dropPercent(drawing))}
+        cls={cut ? undefined : shiftClass(dropPercent(drawing))}
+        cut={cut}
         caption={named + VIEW_NAMES[view]}
         heightPx={heightPx}
         alt={`Line-art sketch of the ${subject}, ${view} view`}
         eager={view === "front" ? eager(set, view) : undefined}
       />
     );
+    const cut = view === "back" ? loneBackCut(drawing, heightPx) : undefined;
+    const foot = bodyFoot(key, set, view);
+    // In a cut view, which is not moved by its drop, the body's base as a share of the part shown.
+    const cutFoot = (cut: number) =>
+      100 - ((100 - foot - dropPercent(drawing)) * viewSize(drawing, heightPx).height) / cut;
     return drawing.tilt ? (
       <TiltedView builds={props.builds} multi={props.multi} drawing={drawing} heightPx={heightPx}>
         {image()}
       </TiltedView>
     ) : (
       <>
-        <div class="im">
+        <div class={cut ? "im cut" : "im"}>
           <DimRule
             builds={props.builds}
             multi={props.multi}
             dim="height"
             kind="dh"
             strutPx={heightPx}
-            cls={shiftClass(bodyFoot(key, set, view))}
+            cls={shiftClass(cut ? cutFoot(cut) : foot)}
           />
           {image()}
         </div>
-        <HangRoom px={room} />
+        <HangRoom px={cut ? 0 : room} />
         <DimRule builds={props.builds} multi={props.multi} dim="width" kind="dw" line={line(view, drawing)} />
       </>
     );
