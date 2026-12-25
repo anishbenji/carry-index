@@ -281,20 +281,11 @@ export function classRanges(models: readonly PublicModel[]): Partial<Record<Buil
 }
 
 /**
- * The fabric strip's "Used by" line for a fabric card covering `styles`: the listed models with a build in one of
- * them, grouped by maker line (`makerLine`) in listing order ("Aer City Pack Pro 2 24L and Travel Pack 4 28L; Ctactical
- * CT21 Lite"), so a model made with a second maker is listed under both ("Matador × Carryology"), apart from its
- * brand's own models. Models are not followed by their style: the fabric notes give it (owner, 9 Dec 2026). Empty
- * when no listed build uses them.
+ * The fabric strip's "Used by" line for a fabric card's models, grouped by maker line (`makerLine`) in listing order
+ * ("Aer City Pack Pro 2 24L and Travel Pack 4 28L; Ctactical CT21 Lite"), so a model made with a second maker is listed
+ * under both ("Matador × Carryology"), apart from its brand's own models. Models are not followed by their style: the
+ * fabric notes give it (owner, 9 Dec 2026). Empty when there are none.
  */
-export function usedBy(
-  models: readonly PublicModel[],
-  styles: readonly string[],
-  families: readonly string[] = [],
-): string {
-  return makerNames(fabricModels(models, styles, families));
-}
-
 function makerNames(models: readonly PublicModel[]): string {
   return byMakerLine(models)
     .map(([maker, group]) => `${maker} ${joinAnd(group.map((model) => model.name))}`)

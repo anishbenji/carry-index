@@ -89,10 +89,6 @@ export function directorySections(
 export const directoryTotal = (models: readonly PublicModel[]): number =>
   directorySections(models).reduce((sum, section) => sum + section.models.length, 0);
 
-/** Whether `/bags` has a section for the type, so a link to its short address never lands on nothing. */
-export const typeIsLive = (models: readonly PublicModel[], section: TypeSection): boolean =>
-  directorySections(models).some(({ id }) => id === section.id);
-
 const makersOf = (model: PublicModel) => (model.collab === undefined ? [model.brand] : [model.brand, model.collab]);
 
 export function makerLabels(models: readonly PublicModel[]) {

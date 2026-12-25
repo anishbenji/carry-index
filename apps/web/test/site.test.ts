@@ -1131,7 +1131,56 @@ describe("assembleSite, the bag pages' sheet", () => {
     expect(site.files.get("backpacks/uhmwpe.html")).toContain(`<style>${listing}</style>`);
     expect(site.files.get("404.html")).toContain(`<style>${shared}</style>`);
     expectStyles(site, [shared, listing], [bag, shared]);
-    expect(Object.fromEntries(site.served)).toEqual({ notes: shared, shared, bag, listing, home: shared });
+    expect(Object.fromEntries(site.served)).toEqual({
+      notes: shared,
+      shared,
+      bag,
+      listing,
+      bags: listing,
+      home: shared,
+    });
+  });
+
+  it("gives the directory its own rules without the lists' labelled blocks, and fails it on a rule it lost", () => {
+    const labelled = (flag: string, rules: string) => `@supports (--${flag}: 1){${rules}}`;
+    const lost = {
+      card: ".card-head{padding:0}",
+      catalogue: ".fab-card{margin:0}",
+      comparison: ".sticky{left:0}",
+      "old-chart": ".chart .dot{fill:red}",
+      "multi-build": ".bsw{border:0}",
+    };
+    const facets = ".facet-bar{display:grid}";
+    const dir = ".dir ul{padding:0}";
+    const source =
+      bag +
+      labelled("facets", facets) +
+      labelled("dir", dir) +
+      Object.entries(lost)
+        .map(([flag, rules]) => labelled(flag, rules))
+        .join("");
+    const assemble = (directory: string) =>
+      assembleSite({
+        pages,
+        renderBody: (page) => (page.kind === "bags" ? directory : render(page)),
+        css: shared,
+        bagCss: bag,
+        listingCss: source,
+        headers: HEADERS,
+      });
+    const site = assemble('<main><div class="facet-bar"></div><div class="dir"></div></main>');
+    expect(site.files.get("bags.html")).toContain(`<style>${bag}${facets}${dir}</style>`);
+    expect(site.served.get("bags")).toBe(bag + facets + dir);
+    for (const [cls, selector] of [
+      ["card-head", ".card-head"],
+      ["fab-card", ".fab-card"],
+      ["sticky", ".sticky"],
+      ["chart dot", ".chart .dot"],
+      ["bsw", ".bsw"],
+    ])
+      expect(() => assemble(`<main><div class="${cls}"></div></main>`)).toThrow(
+        `bags.html is on the listing stylesheet but matches rules only a larger one has: ${selector} (listing)`,
+      );
   });
 
   it("retains listing switch selectors when a bag also switches an exclusive source outside its card", () => {
@@ -1571,7 +1620,7 @@ describe("assembleSite, the bag pages' sheet", () => {
         .trim();
     const realShared = `${readSheet("notes.css")} ${readSheet("styles.css")}`;
     const measured = readSheet("measured.css");
-    const card = readSheet("card.css");
+    const card = `${readSheet("titles.css")} ${readSheet("card.css")}`;
     const realBag = `${realShared} ${measured} ${card} ${readSheet("gallery.css")} ${readSheet("bag.css")}`;
     const realListing = `${realShared} ${measured} ${card} ${readSheet("listing.css")}`;
     return { css: realShared, bagCss: realBag, listingCss: realListing };

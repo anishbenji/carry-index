@@ -1,5 +1,6 @@
 /* Preserve the bag sheet cascade; the listing imports only the shared card rules. */
 @import "./styles.css";
+@import "./titles.css";
 @import "./card.css";
 @import "./gallery.css";
 

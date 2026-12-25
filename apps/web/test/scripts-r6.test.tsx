@@ -1,27 +1,13 @@
 import { render } from "@solidjs/web";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { BackpacksPage } from "../src/BackpacksPage.tsx";
 import { FABRIC_PAGES } from "../src/routes.ts";
 import { metricNums } from "../src/scripts/comparison-marks-dom.ts";
 
-import { applyUnits, ISLAND_RELOAD_KEY, initListingControls } from "../src/scripts/controls-dom.ts";
+import { applyUnits, ISLAND_RELOAD_KEY, initBootedListingControls } from "../src/scripts/controls-dom.ts";
 import { initListing } from "../src/scripts/listing-dom.ts";
-import type { StorageLike } from "../src/scripts/prefs.ts";
 import { CATALOGUE } from "./fixtures.ts";
-
-function memoryStorage(initial: Record<string, string> = {}): StorageLike & { data: Map<string, string> } {
-  const data = new Map<string, string>(Object.entries(initial));
-  return {
-    data,
-    getItem: (k) => data.get(k) ?? null,
-    setItem: (k, v) => {
-      data.set(k, v);
-    },
-    removeItem: (k) => {
-      data.delete(k);
-    },
-  };
-}
+import { blockStorage, stubListingScript } from "./shipped-controls.ts";
 
 const LISTING_HTML = `<!DOCTYPE html><html><body>
   <table data-sortable><thead><tr><th data-sort-key="weight"><button data-controls="listing" hidden>Weight</button></th></tr></thead>
@@ -33,64 +19,62 @@ const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
 
 describe("a listing island chunk that fails to load (a deploy replaced it)", () => {
   const LISTING = makeDoc(LISTING_HTML).documentElement.outerHTML;
+  const chunkGone = () => stubListingScript(() => Promise.reject(new Error("chunk gone")));
+  const stubReload = (doc: Document) => {
+    const reload = vi.fn();
+    const view = Object.assign(new EventTarget(), { matchMedia: () => new EventTarget(), location: { reload } });
+    Object.defineProperty(doc, "defaultView", { value: view });
+    return reload;
+  };
+
+  beforeEach(() => {
+    localStorage.clear();
+    sessionStorage.clear();
+  });
 
   it("reloads the page once, remembering that it did", async () => {
     const doc = makeDoc(LISTING);
-    const session = memoryStorage();
-    const reload = vi.fn();
-    initListingControls(doc, {
-      storage: memoryStorage(),
-      session,
-      reload,
-      loadListing: () => Promise.reject(new Error("chunk gone")),
-    });
+    const reload = stubReload(doc);
+    chunkGone();
+    initBootedListingControls(doc);
     doc.querySelector("button")?.dispatchEvent(new Event("focusin", { bubbles: true }));
-    await flush();
+    await vi.dynamicImportSettled();
     expect(reload).toHaveBeenCalledTimes(1);
-    expect(session.data.get(ISLAND_RELOAD_KEY)).toBe("1");
+    expect(sessionStorage.getItem(ISLAND_RELOAD_KEY)).toBe("1");
   });
 
   it("hides the listing controls instead of reloading again when the reloaded page fails too", async () => {
     const doc = makeDoc(LISTING);
-    const reload = vi.fn();
-    initListingControls(doc, {
-      storage: memoryStorage(),
-      session: memoryStorage({ [ISLAND_RELOAD_KEY]: "1" }),
-      reload,
-      loadListing: () => Promise.reject(new Error("chunk gone")),
-    });
+    const reload = stubReload(doc);
+    sessionStorage.setItem(ISLAND_RELOAD_KEY, "1");
+    chunkGone();
+    initBootedListingControls(doc);
     const controls = doc.querySelector<HTMLElement>('[data-controls="listing"]');
     expect(controls?.hidden).toBe(false);
     doc.querySelector("button")?.dispatchEvent(new Event("focusin", { bubbles: true }));
-    await flush();
+    await vi.dynamicImportSettled();
     expect(reload).not.toHaveBeenCalled();
     expect(controls?.hidden).toBe(true);
   });
 
   it("forgets an earlier reload once the island loads, so a later deploy can reload again", async () => {
     const doc = makeDoc(LISTING);
-    const session = memoryStorage({ [ISLAND_RELOAD_KEY]: "1" });
-    initListingControls(doc, {
-      storage: memoryStorage(),
-      session,
-      loadListing: async () => ({ initListing: vi.fn() }),
-    });
+    sessionStorage.setItem(ISLAND_RELOAD_KEY, "1");
+    stubListingScript(async () => ({ initListing: vi.fn() }));
+    initBootedListingControls(doc);
     doc.querySelector("button")?.dispatchEvent(new Event("focusin", { bubbles: true }));
-    await flush();
-    expect(session.data.has(ISLAND_RELOAD_KEY)).toBe(false);
+    await vi.dynamicImportSettled();
+    expect(sessionStorage.getItem(ISLAND_RELOAD_KEY)).toBeNull();
   });
 
   it("still hides the controls, and never loops, when session storage is unavailable", async () => {
     const doc = makeDoc(LISTING);
-    const reload = vi.fn();
-    initListingControls(doc, {
-      storage: memoryStorage(),
-      session: null,
-      reload,
-      loadListing: () => Promise.reject(new Error("chunk gone")),
-    });
+    const reload = stubReload(doc);
+    blockStorage("sessionStorage");
+    chunkGone();
+    initBootedListingControls(doc);
     doc.querySelector("button")?.dispatchEvent(new Event("focusin", { bubbles: true }));
-    await flush();
+    await vi.dynamicImportSettled();
     expect(reload).not.toHaveBeenCalled();
     expect(doc.querySelector<HTMLElement>('[data-controls="listing"]')?.hidden).toBe(true);
   });

@@ -5,28 +5,16 @@ import {
   parseTheme,
   parseUnits,
   readTheme,
-  readUnits,
   safeLocalStorage,
   saveTheme,
-  saveUnits,
   THEME_KEY,
   UNITS_KEY,
 } from "./prefs.ts";
-
-export interface ListingIsland {
-  initListing: (doc: Document, pendingTrigger?: EventTarget | null) => void;
-}
 
 export interface ControlsOptions {
   storage?: StorageLike | null;
   /** The browser's time zone, which sets the default units (docs/units.md, rule 7); read from `Intl` by default. */
   timeZone?: string | undefined;
-  /** Where the one-time reload after a failed island load is remembered (default: sessionStorage, if usable). */
-  session?: StorageLike | null;
-  /** Reloads the page (default: location.reload). */
-  reload?: () => void;
-  loadListing?: () => Promise<ListingIsland>;
-  scheduleIdle?: (cb: () => void) => void;
 }
 
 /** The sessionStorage key that records the one reload after the listing island failed to load. */
@@ -202,36 +190,6 @@ function syncThemeButtons(doc: Document, theme: ThemeChoice): void {
   }
 }
 
-function syncThemeControls(doc: Document, theme: ThemeChoice): void {
-  syncThemeButtons(doc, theme);
-  for (const select of doc.querySelectorAll<HTMLSelectElement>("[data-theme-select]")) {
-    if (select.value !== theme) select.value = theme;
-  }
-}
-
-function syncUnitsButtons(doc: Document, units: UnitsChoice): void {
-  for (const btn of doc.querySelectorAll<HTMLElement>("[data-units-set]")) {
-    press(btn, parseUnits(btn.dataset.unitsSet) === units);
-  }
-}
-
-function syncUnitsControls(doc: Document, units: UnitsChoice): void {
-  syncUnitsButtons(doc, units);
-  for (const select of doc.querySelectorAll<HTMLSelectElement>("[data-units-select]")) {
-    if (select.value !== units) select.value = units;
-  }
-}
-
-/**
- * Synchronises the theme button's label (`[data-theme-label]`), button `aria-pressed` and `<select>` values with the
- * active theme and units.
- */
-export function syncPrefControls(doc: Document, theme: ThemeChoice, units: UnitsChoice): void {
-  // Each is written only when it differs: the page as built already shows the defaults, so a default load writes none.
-  syncThemeControls(doc, theme);
-  syncUnitsControls(doc, units);
-}
-
 /**
  * Moves the fabric notes' row of pages, never the page, until `link` is wholly in view, clear of the fade at the row's
  * end (as wide as its end padding) and, while the row stays scrolled, of the same fade at its start. A browser leaves a link that is partly in view where it is, cut off.
@@ -271,15 +229,8 @@ function isKeyboardFocused(el: Element): boolean {
 
 /**
  * The row opens with the current page's link in view, keeps each focused link in view (WCAG 2.4.11), and says when it
- * is scrolled from its start.
- */
-export function followSheetNav(doc: Document): void {
-  sheetNavStart(doc)();
-}
-
-/**
- * Measures the opening move `followSheetNav` makes and returns the rest of it (the move, the marks and the listeners),
- * so `initThemeControls` can measure everything it needs before it writes anything.
+ * is scrolled from its start. This measures the opening move and returns the rest (the move, the marks and the
+ * listeners), so `initThemeControls` can measure everything it needs before it writes anything.
  */
 function sheetNavStart(doc: Document): () => void {
   // Keep an already-focused link in view if the visitor tabbed in before controls loaded; leave an in-progress pointer
@@ -513,12 +464,7 @@ function createTransitionHold(root: HTMLElement, view: (Window & typeof globalTh
   };
 }
 
-function setupTheme(
-  doc: Document,
-  storage: StorageLike | null,
-  onChange: (() => void) | undefined,
-  syncControls: (doc: Document, theme: ThemeChoice) => void,
-) {
+function setupTheme(doc: Document, storage: StorageLike | null) {
   const root = doc.documentElement;
   const view = doc.defaultView;
   const holdTransitions = createTransitionHold(root, view);
@@ -526,7 +472,6 @@ function setupTheme(
   view?.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => {
     if (parseTheme(root.dataset.theme) === "system") {
       holdTransitions();
-      onChange?.();
     }
   });
 
@@ -534,16 +479,14 @@ function setupTheme(
     const theme = storage ? readTheme(storage) : parseTheme(root.dataset.theme);
     if (theme !== parseTheme(root.dataset.theme)) holdTransitions();
     applyTheme(root, theme);
-    syncControls(doc, theme);
-    onChange?.();
+    syncThemeButtons(doc, theme);
   };
 
   const setTheme = (choice: ThemeChoice): void => {
     holdTransitions();
     applyTheme(root, choice);
     saveTheme(storage, choice);
-    syncControls(doc, choice);
-    onChange?.();
+    syncThemeButtons(doc, choice);
   };
 
   return { root, view, syncTheme, setTheme };
@@ -586,57 +529,7 @@ function wireThemeButtons(doc: Document, root: HTMLElement, setTheme: (choice: T
   });
 }
 
-function wireThemeEvents(doc: Document, root: HTMLElement, setTheme: (choice: ThemeChoice) => void): void {
-  wireThemeButtons(doc, root, setTheme);
-  doc.addEventListener("change", (event) => {
-    const target = event.target;
-    if (target instanceof HTMLSelectElement && target.hasAttribute("data-theme-select")) {
-      setTheme(parseTheme(target.value));
-    }
-  });
-}
-
-function wireUnitsAndBuilds(
-  doc: Document,
-  storage: StorageLike | null,
-  currentUnits: () => UnitsChoice,
-  syncControls: (doc: Document, units: UnitsChoice) => void,
-  onChange?: () => void,
-  onSelect?: (setUnits: (choice: UnitsChoice) => void) => void,
-): () => void {
-  const syncUnits = (): void => {
-    const units = currentUnits();
-    applyUnits(doc, units);
-    syncControls(doc, units);
-    onChange?.();
-  };
-
-  const setUnits = (choice: UnitsChoice): void => {
-    applyUnits(doc, choice);
-    saveUnits(storage, choice);
-    syncControls(doc, choice);
-    onChange?.();
-  };
-
-  doc.addEventListener("click", (event) => {
-    const target = event.target instanceof Element ? event.target : null;
-    const unitsBtn = target?.closest<HTMLElement>("[data-units-set]");
-    if (unitsBtn) setUnits(parseUnits(unitsBtn.dataset.unitsSet));
-  });
-
-  doc.addEventListener("change", (event) => {
-    const target = event.target;
-    if (target instanceof HTMLInputElement && target.closest(".bsw")) {
-      sayBuild(target);
-      onChange?.();
-    }
-  });
-  onSelect?.(setUnits);
-
-  return syncUnits;
-}
-
-function mountListingSurface(doc: Document, view: (Window & typeof globalThis) | null, options: ControlsOptions): void {
+function mountListingSurface(doc: Document, view: (Window & typeof globalThis) | null): void {
   // Only load the listing island on pages that actually carry listing cards or a sortable table.
   const hasListingSurface = doc.querySelector('[data-facet-list="backpacks"], table[data-sortable]') !== null;
   if (!hasListingSurface) return;
@@ -646,21 +539,13 @@ function mountListingSurface(doc: Document, view: (Window & typeof globalThis) |
     el.hidden = false;
   }
 
-  const loadListing = options.loadListing ?? (() => import("./listing.ts"));
   // The island loads on first interaction with the listing controls or the sortable table (ADR-0017: the listing's
-  // JavaScript before a widget opens is the controls script alone). A caller may also schedule it, as tests do.
+  // JavaScript before a widget opens is the controls script alone).
 
-  const session =
-    options.session !== undefined
-      ? options.session
-      : (() => {
-          try {
-            return typeof sessionStorage === "undefined" ? null : sessionStorage;
-          } catch {
-            return null;
-          }
-        })();
-  const reload = options.reload ?? (() => doc.defaultView?.location.reload());
+  let session: StorageLike | null = null;
+  try {
+    session = sessionStorage;
+  } catch {}
 
   // A deploy can remove the hashed island a page loaded before it (architecture doc, caching): a failed import
   // reloads the page once, remembered in sessionStorage so it cannot loop; if the reloaded page fails too, or the
@@ -677,7 +562,7 @@ function mountListingSurface(doc: Document, view: (Window & typeof globalThis) |
       // Storage is blocked. Leave the static page usable.
     }
     if (retry) {
-      reload();
+      doc.defaultView?.location.reload();
       return;
     }
     for (const el of listingControls()) el.hidden = true;
@@ -691,7 +576,7 @@ function mountListingSurface(doc: Document, view: (Window & typeof globalThis) |
   const triggerLoad = (): void => {
     if (loading) return;
     loading = true;
-    void loadListing()
+    void import("./listing.ts")
       .then((island) => {
         for (const type of INTERACTIONS) doc.removeEventListener(type, onInteract, true);
         try {
@@ -721,7 +606,6 @@ function mountListingSurface(doc: Document, view: (Window & typeof globalThis) |
     },
     true,
   );
-  options.scheduleIdle?.(triggerLoad);
   if (view?.history) keepPlace(doc, view);
 }
 
@@ -748,7 +632,7 @@ export function initThemeControls(doc: Document, options: ControlsOptions = {}):
   mountedDocs.add(doc);
 
   const storage = options.storage !== undefined ? options.storage : safeLocalStorage();
-  const { root, view, syncTheme, setTheme } = setupTheme(doc, storage, undefined, syncThemeControls);
+  const { root, view, syncTheme, setTheme } = setupTheme(doc, storage);
 
   if (root.dataset.units === undefined && doc.querySelector(".site-footer .foot-i")) {
     const timeZone = "timeZone" in options ? options.timeZone : browserTimeZone();
@@ -760,7 +644,7 @@ export function initThemeControls(doc: Document, options: ControlsOptions = {}):
   startNav();
   placeBoxes();
   revealPrefs(doc);
-  wireThemeEvents(doc, root, setTheme);
+  wireThemeButtons(doc, root, setTheme);
   observeScrollBoxes(doc, view);
   if (view) keepSourceNumber(doc, view);
 
@@ -769,66 +653,9 @@ export function initThemeControls(doc: Document, options: ControlsOptions = {}):
   });
 }
 
-function mountControls(
-  doc: Document,
-  storage: StorageLike | null,
-  currentUnits: () => UnitsChoice,
-  syncThemeUi: (doc: Document, theme: ThemeChoice) => void,
-  syncUnitsUi: (doc: Document, units: UnitsChoice) => void,
-  wireTheme: (doc: Document, root: HTMLElement, setTheme: (choice: ThemeChoice) => void) => void,
-  syncBoxes: (doc: Document) => void,
-  observeBoxes: (doc: Document, view: (Window & typeof globalThis) | null) => void,
-  onSelect?: (setUnits: (choice: UnitsChoice) => void) => void,
-  onChange?: () => void,
-): (Window & typeof globalThis) | null {
-  const { root, view, syncTheme, setTheme } = setupTheme(doc, storage, onChange, syncThemeUi);
-  const syncUnits = wireUnitsAndBuilds(doc, storage, currentUnits, syncUnitsUi, onChange, onSelect);
-  const syncFromStorage = (): void => {
-    syncTheme();
-    syncUnits();
-  };
-
-  syncFromStorage();
-  syncBoxes(doc);
-  revealPrefs(doc);
-  wireTheme(doc, root, setTheme);
-  observeBoxes(doc, view);
-
-  view?.addEventListener("pageshow", (event) => {
-    if ((event as PageTransitionEvent).persisted) syncFromStorage();
-  });
-  // The page's own script, if it has one (`assembleSite` in build/site.ts, e.g. `/bags`).
-  for (const late of doc.querySelectorAll("template")) if (!late.attributes.length) late.after(late.content);
-  return view;
-}
-
-function mountBagControls(doc: Document, options: ControlsOptions): (Window & typeof globalThis) | null {
-  const storage = options.storage !== undefined ? options.storage : safeLocalStorage();
-  const timeZone = "timeZone" in options ? options.timeZone : browserTimeZone();
-  return mountControls(
-    doc,
-    storage,
-    () => (storage ? readUnits(storage, timeZone) : parseUnits(doc.documentElement.dataset.units)),
-    syncThemeControls,
-    syncUnitsControls,
-    wireThemeEvents,
-    syncScrollBoxes,
-    observeScrollBoxes,
-    (setUnits) => {
-      doc.addEventListener("change", (event) => {
-        const target = event.target;
-        if (target instanceof HTMLSelectElement && target.hasAttribute("data-units-select")) {
-          setUnits(parseUnits(target.value));
-        }
-      });
-    },
-  );
-}
-
 /**
- * Controls for pages already booted by the full boot snippet, so those entries need not ship `<select>` preference
- * handlers. Listing controls pass `fallbackUnits` so persisted bfcache restores after clearing storage still fall back
- * to the timezone default rather than the unit active at boot.
+ * Controls for pages already booted by the full boot snippet. Listing controls pass `fallbackUnits` so persisted
+ * bfcache restores after clearing storage still fall back to the timezone default rather than the unit active at boot.
  */
 function mountBootedControls(
   doc: Document,
@@ -947,27 +774,7 @@ export function initBootedListingControls(doc: Document, timeZone?: string): voi
     if (btn) setTheme(parseTheme(btn.dataset.themeSet), true);
   });
   for (const late of doc.querySelectorAll("template")) if (!late.attributes.length) late.after(late.content);
-  mountListingSurface(doc, view, {});
+  mountListingSurface(doc, view);
 }
 
 export { syncSimpleScrollBoxes };
-
-/**
- * Controls for bag pages: theme and unit switching, build-switch announcements, and scroll-box tab stops.
- * No fabric-note strip, no listing island loader, and no return-to-bag state.
- */
-export function initBagControls(doc: Document, options: ControlsOptions = {}): void {
-  if (mountedDocs.has(doc)) return;
-  mountedDocs.add(doc);
-  mountBagControls(doc, options);
-}
-
-/**
- * Controls for listing pages: bag-page controls plus the lazy listing island loader and return-to-your-bag state.
- */
-export function initListingControls(doc: Document, options: ControlsOptions = {}): void {
-  if (mountedDocs.has(doc)) return;
-  mountedDocs.add(doc);
-  const view = mountBagControls(doc, options);
-  mountListingSurface(doc, view, options);
-}

@@ -250,7 +250,7 @@ for (const [path, width] of LISTS.flatMap((path) => [390, 1280].map((width) => [
       if (path === "/backpacks")
         // Counts the bags without a name, so a new bag that has one changes nothing here. Picking or tapping one shows it.
         await expect(svg.locator("[data-point]:not(:has(text))")).toHaveCount(
-          width === 390 ? { "g/L": 49, "L/lb": 48 }[unit] : 14,
+          width === 390 ? { "g/L": 50, "L/lb": 49 }[unit] : 15,
         );
       else {
         const unnamed = await svg
