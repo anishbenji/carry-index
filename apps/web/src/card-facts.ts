@@ -73,8 +73,16 @@ const OPENING_KIND = {
   roll_top: ["Roll top", /roll/i],
 } as const;
 
-/** How the build opens; `ours` when that is our own assessment, which the page then says. */
-export function openingFact(build: PublicBuild): { text: string | null; sources: CardCredit[]; ours?: true } {
+/**
+ * How the build opens; `ours` when that is our own assessment, which the page then says. `apart` holds each source with
+ * its own words when `text` joins the words of two.
+ */
+export function openingFact(build: PublicBuild): {
+  text: string | null;
+  sources: CardCredit[];
+  ours?: true;
+  apart?: CreditedText[];
+} {
   const old = build.opening;
   const incoming = build.card?.opens;
   if (!incoming || (old && !incoming.source)) {
@@ -92,10 +100,15 @@ export function openingFact(build: PublicBuild): { text: string | null; sources:
   if (!before.includes(after)) {
     text = after.includes(before) ? incoming.words : `${old} · ${incoming.words}`;
   }
-  const sources = sameCredit(build.openingSource, incoming.source)
-    ? [build.openingSource]
-    : [build.openingSource, incoming.source];
-  return { text, sources };
+  if (sameCredit(build.openingSource, incoming.source)) return { text, sources: [build.openingSource] };
+  const sources = [build.openingSource, incoming.source];
+  if (text === old || text === incoming.words) return { text, sources };
+  const entry = (words: string, source: CardCredit) => ({ text: words, credits: [{ source, what: "opening" }] });
+  return {
+    text,
+    sources,
+    apart: [entry(old, build.openingSource), entry(incoming.words, incoming.source)],
+  };
 }
 
 const sameCredit = (a: CardCredit, b: CardCredit) => a.url === b.url && a.archived === b.archived;

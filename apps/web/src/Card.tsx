@@ -275,6 +275,21 @@ function claimSection(claims: PublicClaim[], builds: readonly PublicBuild[], lim
   return { lines, counts, bp: paneList(builds, (_, i) => Boolean(counts[i])) };
 }
 
+/** A claim tag ending a point (`docs/writing.md`, "Claim tags"), set in italics as the fabric notes set theirs. */
+const CLAIM_TAG = /(\((?:maker claim|retailer|reviewer|owner report|my calculation|my view)\))$/;
+
+function ClaimText(props: { text: string }) {
+  const [words, tag] = curlyQuotes(props.text).split(CLAIM_TAG);
+  return (
+    <>
+      {words}
+      <Show when={tag}>
+        <em>{tag}</em>
+      </Show>
+    </>
+  );
+}
+
 function Claims(props: {
   claims: ReturnType<typeof claimSection>["lines"];
   subject: string;
@@ -287,7 +302,7 @@ function Claims(props: {
       <For each={props.claims}>
         {({ claim, bp }) => (
           <li data-bp={bp}>
-            {curlyQuotes(claim.text)}
+            <ClaimText text={claim.text} />
             <Show when={props.sources} fallback={pointVersion(claim)}>
               <span class="sup">
                 <Sources sources={claim.sources} subject={props.subject} pages={props.pages} />
@@ -1026,17 +1041,24 @@ function Specs(props: { build: PublicBuild; subject: string; bag: boolean; perLi
         {(opening) => (
           <div class="w2">
             <dt>Opening</dt>
-            <dd>
-              {opening()}
-              <Show
-                when={facts.opening.sources.length > 0}
-                fallback={facts.opening.ours ? <span class="sub"> our assessment</span> : <Unverified when />}
-              >
-                <For each={facts.opening.sources}>
-                  {(source) => <Per source={source} what="opening" build={props.subject} credit={props.bag} />}
-                </For>
-              </Show>
-            </dd>
+            <Show
+              when={facts.opening.apart}
+              fallback={
+                <dd>
+                  {opening()}
+                  <Show
+                    when={facts.opening.sources.length > 0}
+                    fallback={facts.opening.ours ? <span class="sub"> our assessment</span> : <Unverified when />}
+                  >
+                    <For each={facts.opening.sources}>
+                      {(source) => <Per source={source} what="opening" build={props.subject} credit={props.bag} />}
+                    </For>
+                  </Show>
+                </dd>
+              }
+            >
+              {(entries) => <Entries entries={entries()} build={props.subject} credit={props.bag} />}
+            </Show>
           </div>
         )}
       </Show>
