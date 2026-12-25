@@ -353,8 +353,9 @@
 .card-checklist {
   margin-block-start: 0.5rem;
 }
+/* A cell is never narrower than its longest source name, so the name moves to its own row before it breaks. */
 :where(.bp) .specs > div {
-  min-width: 0;
+  max-width: 100%;
   overflow-wrap: anywhere;
   box-shadow: 0 0 0 1px var(--l);
 }
@@ -368,6 +369,7 @@
 }
 .sub {
   display: block;
+  overflow-wrap: break-word;
   font-size: 0.75rem;
   font-weight: 500;
   color: var(--dim);

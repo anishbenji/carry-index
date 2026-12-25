@@ -158,3 +158,29 @@ test("a discontinued pack links both cards to the offer and credits its earlier 
   }
   await expect(page.locator(".pitch-by a")).toHaveAttribute("href", earlier);
 });
+
+test("a long source name in a spec cell stays whole where the sheet has room for it, and never widens the page", {
+  tag: "@once",
+}, async ({ page }) => {
+  await page.goto("/bags/almond-oak-25l-v2");
+  const link = page.locator(".card-checklist .sub a").first();
+  const lines = (name: string) =>
+    link.evaluate((a, name) => {
+      a.textContent = name;
+      const word = document.createRange();
+      word.selectNodeContents(a);
+      return new Set([...word.getClientRects()].map((box) => Math.round(box.top))).size;
+    }, name);
+  const past = () =>
+    page.evaluate(() => {
+      const grid = document.querySelector(".card-checklist") as HTMLElement;
+      return [document.documentElement.scrollWidth - innerWidth, grid.scrollWidth - grid.clientWidth];
+    });
+  for (const width of [320, 1100, 1280]) {
+    await page.setViewportSize({ width, height: 900 });
+    expect(await lines("FilmPhotography.eu"), `lines at ${width} px`).toBe(1);
+    expect(await past(), `overflow at ${width} px`).toEqual([0, 0]);
+    expect(await lines("FilmPhotography".repeat(6)), `lines of an overlong name at ${width} px`).toBeGreaterThan(1);
+    expect(await past(), `overflow of an overlong name at ${width} px`).toEqual([0, 0]);
+  }
+});
