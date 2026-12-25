@@ -476,6 +476,16 @@ export interface BagEndpoint<T> {
   versions: readonly [PublicBuild, ...PublicBuild[]];
 }
 
+/**
+ * One version's laptop entry in the comparison table. `inches` is null where a laptop has a place but no size is
+ * published; `per` names the source when the laptop is one that someone other than the maker says fits.
+ */
+export interface LaptopFigure {
+  text: string;
+  inches: number | null;
+  per?: string;
+}
+
 export type BagRange = readonly [BagEndpoint<number>, BagEndpoint<number>];
 
 export interface BagSummary {
@@ -493,6 +503,6 @@ export interface BagSummary {
   prices: readonly { currency: string; range: BagRange }[];
   priced: number;
   fabrics: readonly BagEndpoint<string>[];
-  laptops: readonly BagEndpoint<number | null>[];
+  laptops: readonly BagEndpoint<LaptopFigure | null>[];
   openings: readonly BagEndpoint<string | null>[];
 }

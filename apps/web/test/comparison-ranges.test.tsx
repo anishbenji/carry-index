@@ -243,6 +243,80 @@ it("lists laptop sizes from smallest to largest, with an unknown size last", () 
   });
 });
 
+const page = { name: base.brand, url: "https://example.org/maker", checked: "2026-12-25" };
+const reviewer = { ...page, name: "Example Reviews", url: "https://example.org/review" };
+type Card = NonNullable<PublicBuild["card"]>;
+const noFacts: Card = {
+  opens: null,
+  laptopAccess: null,
+  laptopFits: null,
+  zips: [],
+  maxLoad: null,
+  hipBelt: null,
+  loadLifters: null,
+  frameSheet: null,
+  bottlePockets: null,
+  hiddenPocket: null,
+  luggagePassThrough: null,
+};
+const place: Card = { ...noFacts, laptopAccess: { value: "own_compartment", source: page } };
+const fits = (inches: number, device: string, source = page): Card => ({
+  ...place,
+  laptopFits: { value: { inches, device }, source },
+});
+const unsized = (slug: string, card: Card) => version(slug, 800, 1.8, { laptopInches: null, laptopSource: null, card });
+
+it.each([
+  { name: "the maker's largest laptop", card: fits(17, "and larger laptops"), shown: "17″ and larger laptops" },
+  {
+    name: "a reviewer's laptop, credited to the reviewer",
+    card: fits(16, "Test Book Pro", reviewer),
+    shown: "16″ Test Book Pro per Example Reviews",
+  },
+  { name: "a place for a laptop with no size", card: place, shown: "No size published" },
+  { name: "no fact about a laptop", card: noFacts, shown: "–" },
+])("shows $name in the laptop column", ({ card, shown }) => {
+  listing([{ ...base, builds: [unsized("a", card)] }], (doc) => {
+    expect(text(doc.querySelector("#table tbody tr")?.children[8])).toBe(shown);
+  });
+});
+
+it("lists a bag's laptop sizes first, then no published size, then an unknown one", () => {
+  const builds = [
+    unsized("a", noFacts),
+    unsized("b", place),
+    unsized("c", fits(16, "Test Book Pro", reviewer)),
+    unsized("d", fits(16, "Test Book Pro")),
+    unsized("e", place),
+    version("f", 900, 1.99, { laptopInches: 14 }),
+  ];
+  listing([{ ...base, builds }], (doc) => {
+    expect(text(doc.querySelector("#table tbody tr")?.children[8])).toBe(
+      "14″ / 16″ Test Book Pro per Example Reviews / 16″ Test Book Pro / No size published / –",
+    );
+  });
+});
+
+it("sorts the Laptop column by size, with both kinds of missing size last in either direction", () => {
+  const bag = (slug: string, card: Card) => ({ ...single, slug, builds: [unsized(slug, card)] });
+  const models = [
+    bag("unknown", noFacts),
+    bag("unpublished", place),
+    bag("larger", fits(17, "and larger laptops")),
+    // Digits in a device or a reviewer's name are not a size.
+    bag("smaller", fits(14, "Test Book 99", { ...reviewer, name: "Reviews 360" })),
+  ];
+  listing(models, (doc) => {
+    initListing(doc);
+    const button = doc.querySelector('th[data-sort-key="laptop"] button') as HTMLButtonElement;
+    const slugs = () => [...doc.querySelectorAll("#table tbody tr")].map((row) => row.getAttribute("data-model"));
+    button.click();
+    expect(slugs().slice(0, 2)).toEqual(["smaller", "larger"]);
+    button.click();
+    expect(slugs().slice(0, 2)).toEqual(["larger", "smaller"]);
+  });
+});
+
 it("returns to the starting order on tied fabric keys after a different sort", () => {
   const first = { ...base, builds: [version("a", 800, 1.8)] };
   const other = {

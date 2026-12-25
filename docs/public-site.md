@@ -221,7 +221,11 @@ fabric family notes) is in `src/pages.tsx`.
   the figures they describe, with a glyph, colour and screen-reader words. The Model cell carries the version count
   for a bag with several versions. The Maker column names the maker (with "×" and the collaborator when there is one), and the Class
   column names its chart group. Its columns have set widths (`listing.css`), so a sort, a filter or a late row moves none;
-  Fabric takes the width the others leave. It fits its box from a 1280 px window up and scrolls sideways below that.
+  Fabric takes the width the others leave. The Laptop column reads the bag card's facts (`laptopFigure` in
+  `src/card-facts.ts`): the size, else the laptop named as fitting ("16″ MacBook Pro"), with "per <source>" when
+  someone other than the maker says so. A version with a place for a laptop (`card.laptop_access`) and no size reads
+  "No size published". A dash means the data does not say; it never means there is no sleeve. Neither has a size, so both
+  sort last in either direction. The table fits its box from a 1280 px window up and scrolls sideways below that.
   The bag page gives each version’s own weight, volume, fabric, rate and price.
   Weight comparisons with comparison-only versions stay on the cards, named by their fabric.
 - Typography of values, in both unit systems: a narrow no-break space (U+202F) between a number and its unit and between

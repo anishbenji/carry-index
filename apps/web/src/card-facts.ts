@@ -1,4 +1,4 @@
-import type { PublicBuild } from "@cj/schema";
+import type { LaptopFigure, PublicBuild } from "@cj/schema";
 import { formatLaptop } from "./listing-view.ts";
 
 export type CardCredit = NonNullable<PublicBuild["weightSource"]>;
@@ -106,6 +106,8 @@ export interface CreditedText {
   credits: { source: CardCredit | null; what: string }[];
 }
 
+const fitText = ({ inches, device }: { inches: number; device: string }) => `${formatLaptop(inches)} ${device}`;
+
 /**
  * The laptop size and the laptop the maker says fits, as one fact when they agree. A laptop named by a source of its own
  * stays apart, so the size's source is never credited with it.
@@ -119,7 +121,7 @@ export function laptopFacts(build: PublicBuild): CreditedText[] {
   if (!fits?.source) return size ? [size] : [];
   const { device } = fits.value;
   const fit = {
-    text: `${formatLaptop(fits.value.inches)} ${device}`,
+    text: fitText(fits.value),
     credits: [{ source: fits.source, what: "laptop fit" }],
   };
   if (!size) return [fit];
@@ -131,6 +133,21 @@ export function laptopFacts(build: PublicBuild): CreditedText[] {
     return [{ text: plain ? size.text : fit.text, credits: [{ source, what: "laptop size" }] }];
   }
   return plain ? [{ ...size, credits: [...size.credits, ...fit.credits] }] : [size, fit];
+}
+
+/**
+ * The same facts cut to one entry for the comparison table: the size, else the laptop named as fitting. Null means not
+ * known, never "no sleeve".
+ */
+export function laptopFigure(build: PublicBuild): LaptopFigure | null {
+  const { laptopInches: inches, brand } = build;
+  if (inches) return { text: formatLaptop(inches), inches };
+  const { laptopFits: fits, laptopAccess } = specFacts(build);
+  if (fits?.source) {
+    const { name } = fits.source;
+    return { text: fitText(fits.value), inches: fits.value.inches, ...(name !== brand && { per: name }) };
+  }
+  return laptopAccess ? { text: "No size published", inches: null } : null;
 }
 
 export function specFacts(build: PublicBuild) {
