@@ -28,7 +28,7 @@ export type Inline =
   /** An outbound or same-site link; `cite` marks a quoted citation title parsed from a source list. */
   | { kind: "link"; href: string; content: Inline[]; cite?: true }
   /** Source references; `base` is the page their numbered list is on, when not this one. */
-  | { kind: "refs"; numbers: number[]; base?: string };
+  | { kind: "refs"; numbers: number[]; base?: string; ids?: number[] };
 
 export type Block =
   | { kind: "heading"; level: 1 | 2 | 3 | 4 | 5 | 6; id?: string; content: Inline[] }

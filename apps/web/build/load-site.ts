@@ -5,7 +5,7 @@ import type { PublicCatalogue } from "@cj/schema";
 import { pagePath } from "../src/content-routes.ts";
 import { loadDrawings } from "./drawings.ts";
 import { journalPages, loadJournal } from "./journal.ts";
-import { checkLinks, contentPages, loadContent } from "./notes.ts";
+import { checkLinks, contentPages, keepNylonSourceIds, loadContent } from "./notes.ts";
 import { sitePages } from "./site.ts";
 import type { StaticSiteOptions } from "./static-site.ts";
 
@@ -49,7 +49,8 @@ export function loadSite(
     ? loadDrawings(options.repo, catalogue.models)
     : { sets: {}, files: new Map<string, string>(), sources: [], pictures: new Map<string, string>() };
   // The notes are read through the guarded reader from the repository root down (35 r9).
-  const notes = options.notes === undefined ? undefined : loadContent(options.notes, options.repo ?? options.notes);
+  const loaded = options.notes === undefined ? undefined : loadContent(options.notes, options.repo ?? options.notes);
+  const notes = loaded && { ...loaded, articles: keepNylonSourceIds(loaded.articles) };
   const journal =
     options.journal !== undefined && options.repo !== undefined
       ? loadJournal(options.journal, options.repo)

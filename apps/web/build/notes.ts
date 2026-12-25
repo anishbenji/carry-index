@@ -29,6 +29,7 @@ import { inlineText, parseMarkdown } from "../src/markdown.ts";
 import type { Article, Maker, Post, Sheet } from "../src/notes.tsx";
 import { NOT_FOUND_FILE, UHMWPE_FILE } from "../src/routes.ts";
 import { cleanFigure, readSvgFile, shortLines } from "./drawings.ts";
+import { NYLON_SOURCE_IDS } from "./nylon-source-ids.ts";
 import type { PageSpec } from "./site.ts";
 
 /**
@@ -56,6 +57,7 @@ const FABRIC_IDS: ReadonlySet<string> = new Set(FABRIC_SHEETS.map(([id]) => id))
 export const SHEETS: readonly Sheet[] = [
   { id: "index", path: FABRICS_PATH, label: "Start here" },
   ...FABRIC_SHEETS.map(([id, label]) => ({ id, path: fabricPath(id), label })),
+  { id: "nylon-makers", path: fabricPath("nylon-makers"), label: "Nylon by maker", parent: fabricPath("nylon") },
   { id: "compare", path: COMPARE_FABRICS_PATH, label: "Compare" },
   { id: "glossary", path: GLOSSARY_PATH, label: "Glossary" },
 ];
@@ -75,7 +77,7 @@ const headingText = (block: Block): string | undefined =>
 
 export interface ResearchNote {
   sources: Inline[][];
-  credit: Inline[];
+  credit?: Inline[] | undefined;
   written: string;
 }
 
@@ -145,9 +147,10 @@ const SERIES_CREDIT = /^Thanks to u\/strandedvariable for the r\/ManyBaggers ser
 
 /**
  * The parts of a research note the site shows: its numbered "Sources" list, its series credit paragraph ("Thanks to
- * u/strandedvariable for the r/ManyBaggers series ...") and the date on its `Page:` line. Throws when any is missing.
+ * u/strandedvariable for the r/ManyBaggers series ...") and the date on its `Page:` line. Throws when any is missing;
+ * a page that belongs to an article (`credited` false) needs no credit of its own, as the article carries it.
  */
-export function noteFromMarkdown(path: string, source: string): ResearchNote {
+export function noteFromMarkdown(path: string, source: string, credited = true): ResearchNote {
   const blocks = parseMarkdown(source);
   const at = blocks.findIndex((b) => headingText(b)?.startsWith("Sources") === true);
   const list = blocks[at + 1];
@@ -155,7 +158,7 @@ export function noteFromMarkdown(path: string, source: string): ResearchNote {
     throw new Error(`${path}: no numbered Sources list`);
   }
   const credit = blocks.find((b) => b.kind === "paragraph" && SERIES_CREDIT.test(inlineText(b.content)));
-  if (credit?.kind !== "paragraph") throw new Error(`${path}: the research note has no series credit`);
+  if (credited && credit?.kind !== "paragraph") throw new Error(`${path}: the research note has no series credit`);
   const page = blocks.find((b) => b.kind === "paragraph" && inlineText(b.content).startsWith("Page: "));
   const written = page?.kind === "paragraph" ? DATE.exec(inlineText(page.content))?.[1] : undefined;
   if (!written) throw new Error(`${path}: the research note has no written date`);
@@ -165,7 +168,11 @@ export function noteFromMarkdown(path: string, source: string): ResearchNote {
   } catch {
     throw new Error(`${path}: the research note's written date is not a real day (${written})`);
   }
-  return { sources: list.items.map(markCitedTitles), credit: credit.content, written };
+  return {
+    sources: list.items.map(markCitedTitles),
+    credit: credit?.kind === "paragraph" ? credit.content : undefined,
+    written,
+  };
 }
 
 /** Every inline node in the content, depth first. */
@@ -256,34 +263,36 @@ export function articleFromMarkdown(sheet: Sheet, source: string, note: Research
   return article;
 }
 
-/** The inline content with every source reference pointing at the list on `base`. */
-function rebase(content: readonly Inline[], base: string): Inline[] {
+type Refs = Extract<Inline, { kind: "refs" }>;
+
+/** The inline content with `change` made to every source reference. */
+function rebase(content: readonly Inline[], change: (refs: Refs) => Refs): Inline[] {
   return content.map((inline) =>
     inline.kind === "refs"
-      ? { ...inline, base }
+      ? change(inline)
       : "content" in inline
-        ? { ...inline, content: rebase(inline.content, base) }
+        ? { ...inline, content: rebase(inline.content, change) }
         : inline,
   );
 }
 
-function rebaseBlock(block: Block, base: string): Block {
+function rebaseBlock(block: Block, change: (refs: Refs) => Refs): Block {
   switch (block.kind) {
     case "list":
-      return { ...block, items: block.items.map((item) => rebase(item, base)) };
+      return { ...block, items: block.items.map((item) => rebase(item, change)) };
     case "table":
       return {
         ...block,
-        head: block.head.map((cell) => rebase(cell, base)),
-        rows: block.rows.map((row) => row.map((cell) => rebase(cell, base))),
+        head: block.head.map((cell) => rebase(cell, change)),
+        rows: block.rows.map((row) => row.map((cell) => rebase(cell, change))),
         ...(block.groups
-          ? { groups: block.groups.map((group) => ({ ...group, content: rebase(group.content, base) })) }
+          ? { groups: block.groups.map((group) => ({ ...group, content: rebase(group.content, change) })) }
           : {}),
       };
     case "figures":
       return block;
     default:
-      return { ...block, content: rebase(block.content, base) };
+      return { ...block, content: rebase(block.content, change) };
   }
 }
 
@@ -293,13 +302,33 @@ function rebaseBlock(block: Block, base: string): Block {
  * sources page.
  */
 function withSourcesOn(article: Article, path: string): Article {
+  return { ...withRefs(article, (refs) => ({ ...refs, base: path })), sourcesPath: path };
+}
+
+function withRefs(article: Article, change: (refs: Refs) => Refs): Article {
   return {
     ...article,
-    sourcesPath: path,
-    lede: rebase(article.lede, path),
-    glance: article.glance.map((g) => ({ ...g, value: rebase(g.value, path) })),
-    blocks: article.blocks.map((block) => rebaseBlock(block, path)),
+    lede: rebase(article.lede, change),
+    glance: article.glance.map((g) => ({ ...g, value: rebase(g.value, change) })),
+    blocks: article.blocks.map((block) => rebaseBlock(block, change)),
   };
+}
+
+/**
+ * The articles, with the nylon article's sources under the `#src-` ids they had before some moved to "Nylon by maker",
+ * whatever their numbers now. Any other source takes an id past those, so an old link never opens a different source.
+ */
+export function keepNylonSourceIds(articles: readonly Article[]): Article[] {
+  return articles.map((article) => {
+    if (article.sheet.id !== "nylon") return article;
+    const sourceIds = article.sources.map((source, i) => {
+      const link = [...inlines(source)].find((inline) => inline.kind === "link");
+      const old = NYLON_SOURCE_IDS.indexOf(link?.href ?? "");
+      return old < 0 ? NYLON_SOURCE_IDS.length + i + 1 : old + 1;
+    });
+    const ids = (refs: Refs): Refs => ({ ...refs, ids: refs.numbers.map((n) => sourceIds[n - 1] ?? n) });
+    return { ...withRefs(article, ids), sourceIds };
+  });
 }
 
 /**
@@ -361,12 +390,12 @@ export function loadContent(dir: string, root: string = dir): LoadedContent {
   const figures = new Map<string, string>();
   const sizes = new Map<string, { width: number; height: number }>();
   let figureBytes = 0;
-  const articles = SHEETS.map((sheet, i) => {
+  const articles = SHEETS.map((sheet) => {
     const noteFile = shown(`${sheet.id}.md`);
     const noteText = read(`${sheet.id}.md`);
     let note: ResearchNote;
     try {
-      note = noteFromMarkdown(sheet.path, noteText);
+      note = noteFromMarkdown(sheet.path, noteText, sheet.parent === undefined);
     } catch (error) {
       throw new Error(`${noteFile}: ${error instanceof Error ? error.message : String(error)}`);
     }
@@ -410,7 +439,11 @@ export function loadContent(dir: string, root: string = dir): LoadedContent {
     };
     const resolved = withFigures(article, figure);
     const placed = sheet.id === "index" ? withSourcesOn(resolved, SOURCES_PATH) : resolved;
-    return { ...placed, prev: SHEETS[i - 1], next: SHEETS[i + 1] };
+    const parent = SHEETS.find((s) => s.path === sheet.parent);
+    if (parent) return { ...placed, prev: parent };
+    const nav = SHEETS.filter((s) => s.parent === undefined);
+    const at = nav.indexOf(sheet);
+    return { ...placed, prev: nav[at - 1], next: nav[at + 1] };
   });
   return { articles, files: [...files], figures };
 }
@@ -437,7 +470,7 @@ export function checkLinks(articles: readonly Article[], pages: readonly string[
   for (const article of articles) {
     const listed = anchors.get(article.sourcesPath);
     if (article.sourcesPath === SOURCES_PATH) listed?.add(HUB_SOURCES_ID);
-    for (const [i] of article.sources.entries()) listed?.add(`src-${i + 1}`);
+    for (const [i] of article.sources.entries()) listed?.add(`src-${article.sourceIds?.[i] ?? i + 1}`);
   }
   const parts: [where: string, page: string, contents: Inline[][]][] = posts.map((post) => [
     post.path,
@@ -448,11 +481,15 @@ export function checkLinks(articles: readonly Article[], pages: readonly string[
     parts.push(
       [article.sheet.path, article.sheet.path, articleInlines(article)],
       [`${article.sheet.path} sources`, article.sourcesPath, article.sources],
-      [`${article.sheet.path} credit`, article.sheet.path, [article.credit]],
+      [`${article.sheet.path} credit`, article.sheet.path, article.credit ? [article.credit] : []],
     );
     // The hub's credit also shows on /sources as the thanks, so its links must resolve there as well.
     if (article.sourcesPath === SOURCES_PATH) {
-      parts.push([`${article.sheet.path} credit on ${SOURCES_PATH}`, SOURCES_PATH, [article.credit]]);
+      parts.push([
+        `${article.sheet.path} credit on ${SOURCES_PATH}`,
+        SOURCES_PATH,
+        article.credit ? [article.credit] : [],
+      ]);
     }
   }
   for (const [where, page, contents] of parts) {
@@ -508,7 +545,7 @@ export function contentPages(
   content: LoadedContent,
   catalogue: Pick<PublicCatalogue, "models" | "listing">,
 ): PageSpec[] {
-  const sheets = SHEETS.map((s) => ({ ...s }));
+  const sheets = SHEETS.filter((s) => s.parent === undefined).map((s) => ({ ...s }));
   const hub = content.articles[0];
   if (!hub) throw new Error("no fabric notes hub");
   const makerList = makers(catalogue.models);
@@ -558,7 +595,7 @@ export function contentPages(
           notes: content.articles.map((a) => ({ title: a.title, path: a.sheet.path, sources: a.sources.length })),
           hubTitle: hub.title,
           hubSources: hub.sources,
-          thanks: hub.credit,
+          thanks: hub.credit ?? [],
         },
       },
     },
