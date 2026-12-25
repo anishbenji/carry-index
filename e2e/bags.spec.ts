@@ -509,3 +509,29 @@ test("sorting draws every bag's figures again as they were built", async ({ brow
   await expect(rows(page).first()).not.toHaveId(first ?? "");
   expect(await figures(page)).toEqual(built);
 });
+
+test("Reset filters moves the keyboard to Filter and sort without scrolling, and a second Enter filters nothing", {
+  tag: "@light",
+}, async ({ page }) => {
+  for (const path of ["/backpacks", "/backpacks/uhmwpe"]) {
+    await gotoReady(page, path);
+    await expect(toggle(page)).toBeVisible();
+    const count = page.locator("[data-count]");
+    await toggle(page).press("Enter");
+    const makers = page.getByRole("group", { name: "Maker", exact: true }).locator("button:visible");
+    await makers.nth(3).press("Enter");
+    await expect(count).toContainText(" of ");
+    const reset = page.getByRole("button", { name: "Reset filters" });
+    await reset.focus();
+    const before = await page.evaluate(() => scrollY);
+    await page.keyboard.press("Enter");
+    await expect(reset).toBeHidden();
+    await expect(toggle(page)).toBeFocused();
+    await expect(toggle(page)).toHaveAttribute("aria-expanded", "true");
+    // Chromium may scroll down to keep the text on screen still as the filters above it come back.
+    expect(await page.evaluate(() => scrollY)).toBeGreaterThanOrEqual(before - 1);
+    await page.keyboard.press("Enter");
+    await expect(page.locator("#facets")).toBeHidden();
+    await expect(page).not.toHaveURL(/maker=/);
+  }
+});
