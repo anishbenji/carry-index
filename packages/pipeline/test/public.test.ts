@@ -517,6 +517,101 @@ it("publishes owned, labelled open drawings in record order", () => {
     expect(() => views(bad)).toThrow();
 });
 
+/** A second drawing set, every row with `mark` on it. */
+const drawingSet = (code: string, mark: string, views = ["front", "side", "three-quarter"]) =>
+  views
+    .map((view) => {
+      const file = `drawings/${code}/sketch/${code}-sketch-${view === "three-quarter" ? "iso" : view}.svg`;
+      return `  - file: ${file}\n    view: ${view}\n    permission: own\n    ${mark}\n`;
+    })
+    .join("");
+const SET_FILES = new Set([
+  ...DRAWINGS,
+  "drawings/example/sketch/example-sketch-side.svg",
+  ...["heavy", "large"].flatMap((code) =>
+    ["front", "side", "iso"].map((view) => `drawings/${code}/sketch/${code}-sketch-${view}.svg`),
+  ),
+]);
+
+it("exports drawings that are true of some versions only", () => {
+  const drawings = (rows: string, files = SET_FILES) =>
+    exported(input({ drawings: files }, [MODEL.replace("  photos:", `${rows}  photos:`)])).models[0]?.drawings;
+  const heavy = "versions: [example-pack-30l-heavy]";
+  const shown = drawings(drawingSet("heavy", heavy));
+  expect(shown?.map(({ versions }) => versions)).toEqual([
+    ...[undefined, undefined, undefined],
+    ...Array.from({ length: 3 }, () => ["example-pack-30l-heavy"]),
+  ]);
+  for (const [rows, reason] of [
+    [drawingSet("heavy", "versions: [example-pack-30l-nylon]"), /unknown build/],
+    [drawingSet("heavy", "versions: [example-pack-30l-light, example-pack-30l-heavy]"), /at least one version/],
+    [
+      drawingSet("heavy", heavy) + drawingSet("large", "versions: [example-pack-30l-heavy, example-pack-30l-light]"),
+      /two drawing sets/,
+    ],
+    [drawingSet("heavy", `${heavy}\n    expanded: true`), /not both/],
+    [drawingSet("large", "expanded: true"), /given together/],
+    [drawingSet("missing", heavy), /owned and on file/],
+    [drawingSet("heavy", heavy).replace("permission: own", "permission: none"), /owned and on file/],
+  ] as const)
+    expect(() => drawings(rows)).toThrow(reason);
+});
+
+it("exports the size a bag expands to only whole: its size, its check and its drawings, on a bag of one version", () => {
+  const heavyFrom = MODEL.indexOf("- id: example-pack-30l-heavy");
+  const nylonFrom = MODEL.indexOf("- id: example-pack-30l-nylon");
+  const one = (MODEL.slice(0, heavyFrom) + MODEL.slice(nylonFrom)).replace(/^features:[\s\S]*/m, "");
+  const size = "  expands_to_l: 45\n  expands_to_dims_cm: {h: 60, w: 27.9, d: 20.5}\n";
+  const check =
+    "  - date: '2026-11-15'\n    source: maker-pack-30l-light\n    basis: page\n    fields: [expands_to_l, expands_to_dims_cm]\n";
+  const rows = drawingSet("large", "expanded: true");
+  const model = (parts: { size?: string; check?: string; rows?: string; text?: string }) => {
+    const { text = one } = parts;
+    const [head, tail] = [text.slice(0, text.indexOf("variants:")), text.slice(text.indexOf("variants:"))];
+    return exported(
+      input({ drawings: SET_FILES }, [
+        head.replace("  photos:", `${parts.rows ?? rows}  photos:`) +
+          tail
+            .replace("  volume_l: 30\n", `  volume_l: 30\n${parts.size ?? size}`)
+            .replace("  checks:\n", `  checks:\n${parts.check ?? check}`),
+      ]),
+    ).models[0];
+  };
+  const source = expect.objectContaining({ checked: "2026-11-15" });
+  expect(model({})?.builds[0]).toMatchObject({
+    capacityLitres: 30,
+    gramsPerLitre: 27.1,
+    dimensionsMm: { height: 457, width: 279, depth: 127 },
+    expandsTo: {
+      litres: 45,
+      source,
+      size: {
+        mm: { height: 600, width: 279, depth: 205 },
+        inches: { height: 23.6, width: 11, depth: 8.1, converted: true },
+        source,
+      },
+    },
+  });
+  expect(model({})?.drawings.filter(({ expanded }) => expanded)).toHaveLength(3);
+  const printed = `${size}  expands_to_dims_in: {h: 23.5, w: 11, d: 8}\n`;
+  expect(model({ size: printed })?.builds[0]?.expandsTo?.size?.inches).toEqual({
+    height: 23.5,
+    width: 11,
+    depth: 8,
+    converted: false,
+  });
+  for (const [parts, reason] of [
+    [{ rows: "" }, /given together/],
+    [{ size: "  expands_to_l: 45\n" }, /given together/],
+    [{ check: "" }, /a check of its own/],
+    [{ size: size.replace("  expands_to_l: 45\n", "") }, /needs dims_cm, expands_to_l/],
+    [{ size: printed.replace("23.5", "33.5") }, /far from/],
+    [{ rows: drawingSet("large", "expanded: true", ["front", "side"]) }, /same views/],
+    [{ text: MODEL }, /one version/],
+  ] as const)
+    expect(() => model(parts)).toThrow(reason);
+});
+
 const errorOf = (run: () => unknown): string => {
   try {
     run();

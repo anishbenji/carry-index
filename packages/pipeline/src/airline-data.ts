@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import type { PublicCatalogue } from "@cj/schema";
+import type { PublicBuild, PublicCatalogue } from "@cj/schema";
 import type { z } from "zod";
 import { hasDuplicateKeys } from "../../deploy/src/allow-list.ts";
 import { inputReader } from "../../deploy/src/repo-read.ts";
@@ -117,12 +117,20 @@ export function buildFit(root: string, out: string, data: PublicCatalogue) {
   const bags: Record<string, ([number[], number, string, string] | null)[]> = {};
   const summary: Record<string, (number[][] | null)[]> = {};
   for (const model of data.models) {
-    const versions = model.builds.map((b): [number[], number, string, string] | null => {
-      const d = b.dimensionsMm;
-      if (!d || !b.dimensionsSource || !b.weightSource) return null;
+    const row = (
+      b: PublicBuild,
+      d = b.dimensionsMm,
+      source = b.dimensionsSource,
+    ): [number[], number, string, string] | null => {
+      if (!d || !source || !b.weightSource) return null;
       const sides = [d.height * 10, d.width * 10, d.depth * 10].sort((a, b) => b - a);
-      return [sides, b.weightGrams, b.dimensionsSource.checked, b.weightSource.checked];
-    });
+      return [sides, b.weightGrams, source.checked, b.weightSource.checked];
+    };
+    // The versions in order, then the size a bag expands to: a page asks for a row by its place (`data-fit`).
+    const versions = [
+      ...model.builds.map((b) => row(b)),
+      ...model.builds.flatMap((b) => (b.expandsTo?.size ? [row(b, b.expandsTo.size.mm, b.expandsTo.size.source)] : [])),
+    ];
     bags[model.slug] = versions;
     summary[model.slug] = versions.map((v) => v && counts(airlines, v[0], v[1]));
   }

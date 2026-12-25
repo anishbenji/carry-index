@@ -4,6 +4,7 @@ import type { InputReader } from "../../../packages/deploy/src/repo-read.ts";
 import { inputReader, RepoInputError } from "../../../packages/deploy/src/repo-read.ts";
 import type { DrawingScales } from "../src/drawing-scale.ts";
 import { bagPxPerMm, listingDrawHeight, listingSet } from "../src/drawing-scale.ts";
+import { openingKey, setKey } from "../src/drawing-sets.ts";
 import type { BodyBoxes, DrawingSet, View, ViewBox } from "../src/drawings.ts";
 import {
   absentViews,
@@ -852,6 +853,41 @@ export function readSvgFile(
   }
 }
 
+type DrawnModel = {
+  slug: string;
+  drawings: readonly {
+    view: string;
+    file: string;
+    label?: string | undefined;
+    versions?: string[] | undefined;
+    expanded?: true | undefined;
+  }[];
+  builds?: readonly {
+    slug?: string;
+    dimensionsMm: { height: number; width: number } | null;
+    expandsTo?: { size?: { mm: { height: number; width: number } } | undefined } | undefined;
+  }[];
+};
+
+/** Each set a bag has as a model of its own, under its key in `DRAWINGS` (`setKey`), with the sizes it is drawn for. */
+function drawnSets(model: DrawnModel): DrawnModel[] {
+  const { slug, drawings, builds = [] } = model;
+  if (!drawings.some(({ versions, expanded }) => versions || expanded)) return [model];
+  const claimed = new Set(drawings.flatMap(({ versions = [] }) => versions));
+  return [...new Set(drawings.map((row) => setKey(slug, row)))].map((key) => {
+    const rows = drawings.filter((row) => setKey(slug, row) === key);
+    if (key !== slug && !DRAWINGS[key]) throw new Error(`${slug}: no drawing set for ${rows[0]?.file}`);
+    const { versions, expanded } = rows[0] ?? {};
+    return {
+      slug: key,
+      drawings: rows,
+      builds: expanded
+        ? builds.map(({ expandsTo }) => ({ dimensionsMm: expandsTo?.size?.mm ?? null }))
+        : builds.filter((b) => (versions ? versions.includes(b.slug ?? "") : !claimed.has(b.slug ?? ""))),
+    };
+  });
+}
+
 /**
  * Reads, for every mapped bag, the views the validated catalogue approves for it (`models[].drawings`: the site's
  * own drawings, `permission: own`) from the repository at `repo`, and returns each bag's drawing set (keyed by model
@@ -865,11 +901,7 @@ export function readSvgFile(
  */
 export function loadDrawings(
   repo: string,
-  models: readonly {
-    slug: string;
-    drawings: readonly { view: string; file: string; label?: string | undefined }[];
-    builds?: readonly { dimensionsMm: { height: number; width: number } | null }[];
-  }[],
+  catalogue: readonly DrawnModel[],
   bodyBoxes: Readonly<Record<string, BodyBoxes>> = BODY_BOXES,
   scaledViews: Readonly<Record<string, readonly View[]>> = SCALED_VIEWS,
   bodyCentres: typeof BODY_CENTRES = BODY_CENTRES,
@@ -883,6 +915,7 @@ export function loadDrawings(
   /** Each bag's sharing drawing, its three-quarter view or else its front, before the download grid rounds its paths. */
   pictures: Map<string, string>;
 } {
+  const models = catalogue.flatMap(drawnSets);
   // Every code in the body tables must be a mapped drawing set, so no entry is silently never applied.
   const codes = new Set(Object.values(DRAWINGS));
   for (const [name, table] of [
@@ -1064,14 +1097,14 @@ export function listingGeometryCss(
   inCards = false,
 ): string {
   const drawn = models.flatMap((model) => {
-    const set = listingSet(model, sets[model.slug]);
+    const set = listingSet(model, sets[openingKey(model)]);
     if (!set) return [];
     const mm = modelSummary(model).versions[0]?.dimensionsMm?.height ?? 0;
     const height = listingDrawHeight(set, mm, bagPxPerMm(scales, model));
     return [{ slug: model.slug, geometry: listingGeometry(model, set, height) }];
   });
   const tilted = tiltedCss(
-    models.map((model) => sets[model.slug]),
+    models.map((model) => sets[openingKey(model)]),
     true,
   );
   if (inCards) return geometryCodeCss(drawn.map(({ geometry }) => geometry)) + tilted;

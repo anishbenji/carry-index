@@ -1,0 +1,166 @@
+import type { PublicBuild, PublicModel } from "@cj/schema";
+import { CATALOGUE } from "../fixtures.ts";
+import { PHOTO } from "../photo-fixture.ts";
+
+/*
+ * Made-up bags for the two cases one drawing set cannot show: a limited version with a mark of its own (the pouch), and
+ * one version that rolls open to a larger size (the pack). No real bag, figure or drawing is copied.
+ */
+
+type Size = readonly [height: number, width: number, depth: number];
+const VIEWS = ["front", "side", "back", "three-quarter", "open"] as const;
+const source = { name: "Example Maker", url: "https://www.example.com/products/sets", checked: "2026-12-20" };
+const oneDecimal = (mm: number) => Math.round((mm / 25.4) * 10) / 10;
+const millimetres = ([height, width, depth]: Size) => ({ height, width, depth });
+const inches = ([height, width, depth]: Size) => ({
+  height: oneDecimal(height),
+  width: oneDecimal(width),
+  depth: oneDecimal(depth),
+});
+
+const [, single] = CATALOGUE.models as [PublicModel, PublicModel];
+const [plain] = single.builds as [PublicBuild];
+
+/** Each drawing set, by its key in `DRAWINGS`: its folder and the size it is drawn at. */
+export const SETS: Readonly<Record<string, { code: string; size: Size }>> = {
+  "example-edition-pouch": { code: "example-pouch", size: [150, 220, 50] },
+  "example-edition-pouch#example-edition-pouch-white": { code: "example-pouch-white", size: [150, 220, 50] },
+  "example-roll-pack": { code: "example-roll", size: [440, 310, 130] },
+  "example-roll-pack#expanded": { code: "example-roll-open", size: [620, 310, 210] },
+  "example-roll-pack-plain": { code: "example-roll", size: [440, 310, 130] },
+  "example-roll-pack-plain#expanded": { code: "example-roll-open", size: [620, 310, 210] },
+};
+
+const rows = (key: string, only: Pick<PublicModel["drawings"][number], "versions" | "expanded"> = {}) =>
+  VIEWS.map((view) => {
+    const { code = "" } = SETS[key] ?? {};
+    const file = `drawings/${code}/sketch/${code}-sketch-${view === "three-quarter" ? "iso" : view}.svg`;
+    return { view, file, ...(view === "open" && { label: "Inside" }), ...only };
+  });
+
+function version(
+  slug: string,
+  name: string,
+  shortName: string,
+  grams: number,
+  litres: number,
+  size: Size,
+): PublicBuild {
+  return {
+    ...plain,
+    slug,
+    name,
+    shortName,
+    brand: "Example Maker",
+    weightGrams: grams,
+    capacityLitres: litres,
+    gramsPerLitre: Math.round((grams / litres) * 10) / 10,
+    imperialWeight: { pounds: Math.round(grams / 4.536) / 100, asPrinted: null, converted: true },
+    dimensionsMm: millimetres(size),
+    dimensionsInches: { ...inches(size), converted: true },
+    converted: { weight: false, dimensions: false },
+    weightSource: source,
+    dimensionsSource: source,
+    otherBuilds: [],
+  };
+}
+
+const photo = (n: number, versions: readonly PublicBuild[]): NonNullable<PublicModel["photos"]>[number] => {
+  const path = (width: number, format: string) => `/photos/example-maker/sets-${n}-ba7816bf-${width}.${format}`;
+  const names = versions.map((b) => ({ slug: b.slug, name: b.shortName ?? b.name }));
+  return {
+    ...PHOTO,
+    paths: {
+      avif: path(640, "avif"),
+      webp: path(640, "webp"),
+      avif_large: path(1000, "avif"),
+      webp_large: path(1000, "webp"),
+    },
+    alt: `Synthetic bag, view ${n}`,
+    caption: `Synthetic view ${n}`,
+    viewer_caption: `Synthetic view ${n}`,
+    tile_label: names.map(({ name }) => name).join(", "),
+    versions: names,
+  };
+};
+
+const pouchSize: Size = [150, 220, 50];
+const black = version("example-edition-pouch-black", "Example Edition Pouch Black", "Black", 180, 1.5, pouchSize);
+const white: PublicBuild = {
+  ...version("example-edition-pouch-white", "Example Edition Pouch White", "White edition", 195, 1.5, pouchSize),
+  limited: true,
+};
+// The third version is of the bag's own set but deeper, so its depth label has a place of its own in the switch.
+const olive = version("example-edition-pouch-olive", "Example Edition Pouch Olive", "Olive", 210, 1.5, [150, 220, 60]);
+
+const pouch: PublicModel = {
+  ...single,
+  slug: "example-edition-pouch",
+  name: "Example Edition Pouch",
+  brand: "Example Maker",
+  category: "pouch",
+  carryModes: [],
+  builds: [black, white, olive],
+  drawings: [
+    ...rows("example-edition-pouch"),
+    ...rows("example-edition-pouch#example-edition-pouch-white", { versions: [white.slug] }),
+  ],
+  photos: [photo(1, [black, olive]), photo(2, [white]), photo(3, [white])],
+};
+
+const closed: Size = [440, 310, 130];
+const opened: Size = [620, 310, 210];
+function roll(slug: string, name: string): PublicModel {
+  const build: PublicBuild = {
+    ...version(slug, name, name, 1200, 18, closed),
+    expandsTo: {
+      litres: 40,
+      source,
+      size: { mm: millimetres(opened), inches: { ...inches(opened), converted: true }, source },
+    },
+  };
+  return {
+    ...single,
+    slug,
+    name,
+    brand: "Example Maker",
+    builds: [build],
+    drawings: [...rows(slug), ...rows(`${slug}#expanded`, { expanded: true })],
+  };
+}
+const pack = roll("example-roll-pack", "Example Roll Pack");
+const packWithPhotos = { ...pack, photos: [photo(4, pack.builds), photo(5, pack.builds)] };
+
+export const SET_BAGS: readonly PublicModel[] = [
+  packWithPhotos,
+  roll("example-roll-pack-plain", "Example Roll Pack Plain"),
+  pouch,
+];
+
+/** The same bags as the site can hold them today: one set each, and the larger volume without its size. */
+export const ONE_SET_BAGS: readonly PublicModel[] = SET_BAGS.map((model) => ({
+  ...model,
+  drawings: model.drawings.filter(({ versions, expanded }) => !versions && !expanded),
+  builds: model.builds.map(({ expandsTo, ...build }) => ({
+    ...build,
+    ...(expandsTo && { expandsTo: { litres: expandsTo.litres, source: expandsTo.source } }),
+  })),
+}));
+
+/** A placeholder sketch whose body fills its frame, so it needs no body box: 1 unit is 1 mm. */
+export function sketch(key: string, view: string): string {
+  const { code = "", size: [h, w, d] = [1, 1, 1] } = SETS[key] ?? {};
+  const across = { side: d, iso: Math.round(w + d / 2), open: Math.round(w * 1.2) }[view] ?? w;
+  const line = (d: string) => `<path d="${d}" fill="none" stroke="#111111" stroke-width="3"/>`;
+  const box = (x: number, y: number, r: number, b: number) => `M${x} ${y}L${r} ${y}L${r} ${b}L${x} ${b}Z`;
+  const inset = Math.round(Math.min(across, h) / 6);
+  const mark =
+    code.endsWith("-white") && view !== "side" ? line(`M${inset} ${h - inset}L${across - inset} ${inset}`) : "";
+  const rolls = code.startsWith("example-roll") && view !== "open" ? line(`M2 ${inset}L${across - 2} ${inset}`) : "";
+  return (
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${across} ${h}">` +
+    line(box(2, 2, across - 2, h - 2)) +
+    line(box(inset, Math.round(h / 2), across - inset, h - inset)) +
+    `${mark}${rolls}</svg>`
+  );
+}

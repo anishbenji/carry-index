@@ -1,4 +1,5 @@
 import type { PublicModel } from "@cj/schema";
+import { openingKey } from "./drawing-sets.ts";
 import type { Drawing, DrawingSet, ListingFit } from "./drawings.ts";
 import { DRAWINGS, LISTING_FIT } from "./drawings.ts";
 import { TYPE_GROUPS } from "./routes.ts";
@@ -345,18 +346,18 @@ export function drawingScales(
   filtered: readonly PublicModel[] = [],
   scale: import("./routes.ts").TypeGroup["drawingScale"] = "bands",
 ): DrawingScales {
-  const listed = [...models, ...filtered].filter((model) => sets[model.slug]);
+  const listed = [...models, ...filtered].filter((model) => sets[openingKey(model)]);
   for (const model of listed) {
     const heights = new Set(model.builds.map((build) => build.dimensionsMm?.height ?? 0));
     if (listingFit(model) && (heights.size !== 1 || heights.has(0)))
       throw new Error(
-        `The LISTING_FIT row for ${DRAWINGS[model.slug]} can't apply to ${model.slug}: a row needs every version of ` +
+        `The LISTING_FIT row for ${DRAWINGS[openingKey(model)]} can't apply to ${model.slug}: a row needs every version of ` +
           "its bag measured and drawn at one height",
       );
   }
   const groups = new Map<string, { model: PublicModel; set: DrawingSet; fit: ListingFit | undefined }[]>();
   for (const model of models) {
-    const set = sets[model.slug];
+    const set = sets[openingKey(model)];
     if (!set) continue;
     if (scale === "common" && overrides[model.slug] !== undefined)
       throw new Error(`Drawing override for ${model.slug} conflicts with a common scale`);
@@ -384,7 +385,7 @@ export function drawingScales(
     const chosen = overrides[entries[0]?.model.slug ?? ""];
     const fitted = entries.filter((entry) => entry.fit);
     const plain = entries.filter((entry) => !entry.fit);
-    const codes = fitted.map((entry) => DRAWINGS[entry.model.slug]).join(", ");
+    const codes = fitted.map((entry) => DRAWINGS[openingKey(entry.model)]).join(", ");
     // A row keeps the scale and zoom floor the measured bags without rows set, so it needs a band that has them.
     if (fitted.length && typeof chosen === "number")
       throw new Error(
@@ -416,7 +417,7 @@ export function drawingScales(
       const mm = firstHeight(entry.model);
       if (widestPair(drawingViews(entry.set), listingDrawHeight(entry.set, mm, factor)) <= DRAWING_PAIR_WIDTH)
         throw new Error(
-          `The LISTING_FIT row for ${DRAWINGS[entry.model.slug]} changes nothing: ${entry.model.slug} fits ${key}'s ` +
+          `The LISTING_FIT row for ${DRAWINGS[openingKey(entry.model)]} changes nothing: ${entry.model.slug} fits ${key}'s ` +
             "scale without it; remove the row",
         );
     }
@@ -451,7 +452,7 @@ export function drawingScales(
     const band = drawingBand(model, bands, overrides);
     const factor = result[band]?.pxPerMm;
     if (factor === undefined) continue;
-    const width = listingPairWidth(model, sets[model.slug], fittedPxPerMm(factor, model));
+    const width = listingPairWidth(model, sets[openingKey(model)], fittedPxPerMm(factor, model));
     const mm = firstHeight(model);
     if (width > DRAWING_PAIR_WIDTH)
       throw new Error(
@@ -474,7 +475,7 @@ const fittedPxPerMm = (factor: number, model: PublicModel): number => factor * (
 
 const firstHeight = (model: PublicModel): number => modelSummary(model).versions[0]?.dimensionsMm?.height ?? 0;
 
-const listingFit = (model: PublicModel): ListingFit | undefined => LISTING_FIT[DRAWINGS[model.slug] ?? ""];
+const listingFit = (model: PublicModel): ListingFit | undefined => LISTING_FIT[DRAWINGS[openingKey(model)] ?? ""];
 
 /** The px/mm a listing card draws a bag's views and their dimension lines at: its band's, times its listing fit's share. */
 export function bagPxPerMm(scales: DrawingScales, model: PublicModel): number {

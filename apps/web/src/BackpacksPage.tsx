@@ -6,6 +6,7 @@ import { COMPARE_FABRICS_PATH, FABRICS_PATH } from "./content-routes.ts";
 import { filterModels, makerLabels, TYPE_SECTIONS, volumePills } from "./directory.ts";
 import type { DrawingScales } from "./drawing-scale.ts";
 import { bagPxPerMm, drawingScales, listingSet } from "./drawing-scale.ts";
+import { openingKey } from "./drawing-sets.ts";
 import type { DrawingSet } from "./drawings.ts";
 import { fabricGrid } from "./fabric-grid.ts";
 import {
@@ -95,7 +96,9 @@ export function BackpacksPage(props: {
 
   // Use the actual card factor, including individual fit adjustments. Zero means no measured drawing.
   const factors = models.map((model) =>
-    props.drawings[model.slug] && modelSummary(model).versions[0]?.dimensionsMm?.height ? bagPxPerMm(scales, model) : 0,
+    props.drawings[openingKey(model)] && modelSummary(model).versions[0]?.dimensionsMm?.height
+      ? bagPxPerMm(scales, model)
+      : 0,
   );
   const distinct = [...new Set([0, ...factors])];
   const groups = factors.map((factor) => distinct.indexOf(factor));
@@ -128,7 +131,7 @@ export function BackpacksPage(props: {
     <Card
       mixed={mixed}
       model={model}
-      drawing={listingSet(model, props.drawings[model.slug])}
+      drawing={listingSet(model, props.drawings[openingKey(model)])}
       pxPerMm={bagPxPerMm(scales, model)}
       rank={ranks?.get(model.slug)}
       combined={!!props.group}

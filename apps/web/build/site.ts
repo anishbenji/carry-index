@@ -6,6 +6,7 @@ import { bagStylesheet, hasScopedSources, maxBuilds } from "../src/build-switch.
 import { pagePath, SITE_ORIGIN } from "../src/content-routes.ts";
 import { combinedListings, directoryTotal, filterModels, mainListings, TYPE_SECTIONS } from "../src/directory.ts";
 import { bagLayout, DRAWING_BANDS, DRAWING_OVERRIDES, drawingScales } from "../src/drawing-scale.ts";
+import { drawingPanels, openingKey } from "../src/drawing-sets.ts";
 import type { DrawingSet } from "../src/drawings.ts";
 import { bagAlignCss, tiltedCss } from "../src/drawings.ts";
 import { formatCapacity } from "../src/format.ts";
@@ -158,6 +159,7 @@ export function sitePages(catalogue: PublicCatalogue, drawings: Readonly<Record<
     slugs.add(model.slug);
     // A collaboration names both makers, as the listing's maker line does (F-8).
     const name = `${makerLine(model)} ${model.name}`;
+    const panels = drawingPanels(model, drawings);
     return {
       file: bagFile(model.slug),
       title: `${name} · ${SITE}`,
@@ -165,7 +167,8 @@ export function sitePages(catalogue: PublicCatalogue, drawings: Readonly<Record<
       page: {
         kind: "bag",
         model,
-        drawing: drawings[model.slug],
+        drawing: drawings[openingKey(model)],
+        ...(panels.length > 0 && { panels }),
         references: catalogue.references,
         rank: ranks.get(model.slug),
       },
@@ -746,13 +749,15 @@ export function assembleSite(options: {
   const models = options.pages.flatMap(({ page }) => (page.kind === "bag" ? [page.model] : []));
   const bagMax = maxBuilds(models.filter((model) => !hasScopedSources(model)));
   const referenceMax = maxBuilds(models.filter(hasScopedSources));
+  const setsOf = (page: Extract<StaticPage, { kind: "bag" }>) =>
+    page.panels ? page.panels.map(({ set }) => set) : [page.drawing];
   const bagPageRules = (page: Extract<StaticPage, { kind: "bag" }>): string => {
     const scoped = hasScopedSources(page.model);
     const count = page.model.builds.length === 1 ? 1 : scoped ? referenceMax : bagMax;
     return (
       (options.perBagSwitch ? bagStylesheet("", count, scoped) : "") +
       (page.drawing || page.model.photos?.length
-        ? bagAlignCss() + tiltedCss([page.drawing]) + photoRules([page.model], count)
+        ? bagAlignCss() + tiltedCss(setsOf(page)) + photoRules([page.model], count)
         : "")
     );
   };
@@ -881,9 +886,9 @@ export function assembleSite(options: {
   );
   const bagSheetOf = (page: Extract<StaticPage, { kind: "bag" }>) => {
     const classes = classesUsed(bagBodies.get(page) ?? "");
-    const flags = cardFlags(page.model.builds.length > 1);
+    const flags = cardFlags(page.model.builds.length > 1 || classes.has("bsw"));
     const blocks = {
-      wide: bagLayout(page.drawing, true).wide,
+      wide: setsOf(page).some((set) => bagLayout(set, true).wide),
       unscaled: true,
       photos: !!page.model.photos?.length || classes.has("media-col"),
     };
