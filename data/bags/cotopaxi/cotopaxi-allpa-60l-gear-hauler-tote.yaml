@@ -114,7 +114,7 @@ variants:
     - fabric.lining
     - price
     - colourways
-    note: 'The page does not label its dimensions. The first figure is read as the width, which matches the maker''s photos; height and depth are the same. The page prints 1 lb 11 oz (0.68 kg), two figures that do not agree: 1 lb 11 oz is 765 g. The pounds figure is used (D738). The product feed''s text prints 2 lb.'
+    note: 'The page does not label its dimensions. The first figure is read as the width, which matches the maker''s photos; height and depth are the same. The page prints 1 lb 11 oz (0.68 kg), two figures that do not agree: 1 lb 11 oz is 765 g. 1 lb 11 oz is used because Cotopaxi''s own product feed gives 765 g (1.6875 lb) for Crimson and 767 g for Cotopaxi Black and for Blue Spruce/Abyss, checked 24 Dec 2026; 0.68 kg matches the Del Día version. The product feed''s text prints 2 lb. The feed gives 454 g for Fatigue.'
   - date: '2026-12-24'
     source: cotopaxi-allpa-60l-gear-hauler-tote-other-colours
     basis: page

@@ -4,6 +4,7 @@ import { CARDS_IN_HTML, laterFiles } from "../build/later-cards.ts";
 import { loadRenderer } from "../build/static-site.ts";
 import { initDirectory } from "../src/scripts/directory-dom.ts";
 import { WAIT_MS } from "../src/scripts/later-cards.ts";
+import type { Plot } from "../src/scripts/weight-chart.ts";
 import { CATALOGUE } from "./fixtures.ts";
 import { largeDrawings, largeList } from "./large.ts";
 
@@ -104,9 +105,9 @@ const sort = (value: string) => {
   select.value = value;
   select.dispatchEvent(new Event("change"));
 };
-const start = (address = "/backpacks") => {
+const start = (address = "/backpacks", chart = "") => {
   history.replaceState(null, "", address);
-  document.body.innerHTML = body;
+  document.body.innerHTML = body + chart;
   initDirectory(document);
   one("[data-facets-open]").click();
 };
@@ -340,3 +341,21 @@ it("restores a pending range on Back and keeps previews across numbered pages un
     files = previous;
   }
 }, 30000);
+
+it("a list above the chart is laid out again once when the chart clears the filters", async () => {
+  start("/backpacks", '<section id="map"><div id="vplot" tabindex="-1"></div></section>');
+  await settle();
+  pill("Nylon").click();
+  expect(shown()).toEqual(numbers(21, COUNT));
+  const packs = one("#packs");
+  let times = 0;
+  packs.getBoundingClientRect = () => {
+    if (packs.style.display === "none") times++;
+    return new DOMRect();
+  };
+  const plot = one<HTMLElement & Plot>("#vplot");
+  plot.focus();
+  plot.clear?.();
+  expect(shown()).toEqual(numbers(1, 20));
+  expect(times).toBe(1);
+});
