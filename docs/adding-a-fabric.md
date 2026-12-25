@@ -1,7 +1,7 @@
 # Adding a fabric
 
-A new fabric is checked against every fabric page and list on the site before its page ships, not only its own page
-(D409). Work down the tables. "Check" is what fails when the step is forgotten; "by hand" means nothing does.
+A new fabric is checked against every fabric page and list on the site before its page ships, not only its own page.
+Work down the tables. "Check" is what fails when the step is forgotten; "by hand" means nothing does.
 
 There are three kinds:
 
@@ -14,7 +14,7 @@ Ask the owner before adding a public address: `/fabrics/<id>`, and separately `/
 
 `fabric-places` below is `apps/web/test/fabric-places.test.tsx`. It reads the fabrics from the bags and from
 `content/materials/articles/`, and prints each gap as `<fabric>: <place>`. A fabric left out on purpose needs a line
-with its reason in `LEFT_OUT` there.
+with its reason in `LEFT_OUT` there, and a grade with its own note needs a line in `GRADES`.
 
 ## Data
 
@@ -54,9 +54,11 @@ with its reason in `LEFT_OUT` there.
 | Place | What to do | Check |
 | --- | --- | --- |
 | Fabric cards on `/backpacks`, `/slings` and `/pouches` (`FAMILIES` in `apps/web/src/listing-view.ts`) | Add a card, or the grade to an existing card | `apps/web/test/static-site.test.ts`, "has a family card for every shell fabric"; `fabric-links.test.ts` for the card's link |
-| Links from a grade to its note (`fabricNoteId` in the same file) | Add a rule for the grade's name. It also makes the `?fabric=<id>` filter | `fabric-places` (`bag filter`) |
+| Links from a grade to its note (`fabricNoteId` in the same file; a grade) | Add a rule for the grade's name. It also makes the `?fabric=<id>` filter | `fabric-places` (`bag filter`) |
 | Filter buttons (`NAMES` in `apps/web/src/scripts/directory-dom.ts`) | Add the name, unless it is the id with a capital first letter | `fabric-places` (`bag filter`) |
-| Chart colour and key (*listed*): `fabrics`, `light` and `night` in `apps/web/build/weight-scale.ts` | Add the name and a colour for each theme, and raise the counts in `packages/schema/src/weight-chart.ts` | The deploy gate refuses the chart's data |
+| Chart (*listed*): `fabrics`, `light` and `night` in `apps/web/build/weight-scale.ts` | Add the name and a colour for each theme | The deploy gate refuses the chart's data |
+| Chart schema (*listed*): `packages/schema/src/weight-chart.ts` | Add the name to the list, raise its three counts and the highest index (`index.max`) | Type check for the name; the deploy gate for the rest |
+| Chart key (*listed*): `apps/web/src/weight/plot.css` | Add a `#vplot small span:nth-child(n)` rule with the light colour, for the key shown before the chart loads | By hand |
 
 ## A backpack page (`/backpacks/<id>`)
 
@@ -64,12 +66,14 @@ with its reason in `LEFT_OUT` there.
 | --- | --- | --- |
 | `FABRIC_PAGES` in `packages/deploy/src/fabric-pages.ts` | Add a row. The routes, sitemap, deploy gate, preview check and Lighthouse list read it | `fabric-places` (`backpack page`) |
 | `FABRIC_TEXTS` in `apps/web/src/listing-view.ts` | Add its paragraph | Type check |
-| `APPROVED` in `packages/checks/test/fabric-pages.test.ts` | Add the address | That test |
+| `packages/deploy/route-budgets.json` | Add the page, its numbered pages and its comparison beside the other fabrics' | `bun run size` after a build names a page with no row |
+| Tests that list these pages | Add the page to each | `bun run test`, and `bun run test:e2e e2e/content.spec.ts` for the sitemap |
+| `PAGES` in `e2e/fabric-pages.spec.ts` | Add the page | By hand |
 
 ## Last
 
 - **Sharing images:** run `bun apps/web/build/make-sharing.ts` and commit the new images. The build stops when one is missing.
-- **Browser tests:** add the note to `CONTENT` and to the menu order in `e2e/content.spec.ts`, and to `FIGURES` or `WITHOUT`
-  in `e2e/figures.spec.ts`; add a backpack page to `PAGES` in `e2e/fabric-pages.spec.ts`. Only the menu order fails by itself.
+- **Browser tests for the note:** add it to `CONTENT` in `e2e/content.spec.ts`, and to `FIGURES` or `WITHOUT` in
+  `e2e/figures.spec.ts`. By hand. The menu order in `content.spec.ts` fails by itself.
 - **`docs/public-site.md`:** add the id to the `/fabrics/<id>` and `/backpacks/<fabric>` rows. By hand.
 - **Size limits:** notes, `/fabrics` and the glossary share one limit. If a page goes over, ask; the limit does not move.
