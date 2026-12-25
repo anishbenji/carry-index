@@ -1057,7 +1057,7 @@ for (const [path, width] of [
 
 async function expectKeyboardWalk(page: Page, path: string): Promise<string[]> {
   await gotoReady(page, path);
-  // A split list links the bags of its other pages until its script runs, which would hide a link the walk is on.
+  // A split list's script adds its filter controls. Page 2 can be short enough for a fast walk to pass their place first.
   if (await page.locator("[data-other]").count()) await expect(page.locator("[data-facets][data-ready]")).toBeVisible();
   // The chart adds its bag picker as it comes near. Load it first, or a fast walk passes the place before it exists.
   const plot = page.locator("#vplot");

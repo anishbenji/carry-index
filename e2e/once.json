@@ -2055,182 +2055,182 @@
     "title": "on the published list's numbered pages › Back at 390 px after reading returns to the card left, and shifts nothing",
     "tag": "phone-light",
     "reason": "Sets 390 px phone width only.",
-    "proof": "Run 26 Dec 2026 on a list of 21 bags: failed with a planted fault (the page pushed down 40 px and right 30 px as the controls start)."
+    "proof": "Run 26 Dec 2026 on a list of 21 bags: failed with a planted fault (the return to the last place removed, focus rings removed and the page pushed down 9 px)."
   },
   {
     "file": "listing-return.spec.ts",
     "title": "on the published list's numbered pages › reload at 390 px after reading returns to the card left, and shifts nothing",
     "tag": "phone-light",
     "reason": "Sets 390 px phone width only.",
-    "proof": "Run 26 Dec 2026 on a list of 21 bags: failed with a planted fault (the page pushed down 40 px and right 30 px as the controls start)."
+    "proof": "Run 26 Dec 2026 on a list of 21 bags: failed with a planted fault (the return to the last place removed, focus rings removed and the page pushed down 9 px)."
   },
   {
     "file": "listing-return.spec.ts",
     "title": "on the published list's numbered pages › Back at 390 px after a unit switch returns to the card left, and shifts nothing",
     "tag": "phone-light",
     "reason": "Sets 390 px phone width only.",
-    "proof": "Run 26 Dec 2026 on a list of 21 bags: failed with a planted fault (the page pushed down 40 px and right 30 px as the controls start)."
+    "proof": "Run 26 Dec 2026 on a list of 21 bags: failed with a planted fault (the return to the last place removed, focus rings removed and the page pushed down 9 px)."
   },
   {
     "file": "listing-return.spec.ts",
     "title": "on the published list's numbered pages › reload at 390 px after a unit switch returns to the card left, and shifts nothing",
     "tag": "phone-light",
     "reason": "Sets 390 px phone width only.",
-    "proof": "Run 26 Dec 2026 on a list of 21 bags: failed with a planted fault (the page pushed down 40 px and right 30 px as the controls start)."
+    "proof": "Run 26 Dec 2026 on a list of 21 bags: failed with a planted fault (the return to the last place removed, focus rings removed and the page pushed down 9 px)."
   },
   {
     "file": "listing-return.spec.ts",
     "title": "on the published list's numbered pages › Back at 390 px after a resize returns to the card left, and shifts nothing",
     "tag": "phone-light",
     "reason": "Sets 390 px phone width only.",
-    "proof": "Run 26 Dec 2026 on a list of 21 bags: failed with a planted fault (the page pushed down 40 px and right 30 px as the controls start)."
+    "proof": "Run 26 Dec 2026 on a list of 21 bags: failed with a planted fault (the return to the last place removed, focus rings removed and the page pushed down 9 px)."
   },
   {
     "file": "listing-return.spec.ts",
     "title": "on the published list's numbered pages › reload at 390 px after a resize returns to the card left, and shifts nothing",
     "tag": "phone-light",
     "reason": "Sets 390 px phone width only.",
-    "proof": "Run 26 Dec 2026 on a list of 21 bags: failed with a planted fault (the page pushed down 40 px and right 30 px as the controls start)."
+    "proof": "Run 26 Dec 2026 on a list of 21 bags: failed with a planted fault (the return to the last place removed, focus rings removed and the page pushed down 9 px)."
   },
   {
     "file": "listing-return.spec.ts",
     "title": "on the published list's numbered pages › Back at 390 px after a filter returns to the card left, and shifts nothing",
     "tag": "phone-light",
     "reason": "Sets 390 px phone width only.",
-    "proof": "Run 26 Dec 2026 on a list of 21 bags: failed with a planted fault (the page pushed down 40 px and right 30 px as the controls start)."
+    "proof": "Run 26 Dec 2026 on a list of 21 bags: failed with a planted fault (the return to the last place removed, focus rings removed and the page pushed down 9 px)."
   },
   {
     "file": "listing-return.spec.ts",
     "title": "on the published list's numbered pages › reload at 390 px after a filter returns to the card left, and shifts nothing",
     "tag": "phone-light",
     "reason": "Sets 390 px phone width only.",
-    "proof": "Run 26 Dec 2026 on a list of 21 bags: failed with a planted fault (the page pushed down 40 px and right 30 px as the controls start)."
+    "proof": "Run 26 Dec 2026 on a list of 21 bags: failed with a planted fault (the return to the last place removed, focus rings removed and the page pushed down 9 px)."
   },
   {
     "file": "listing-return.spec.ts",
     "title": "on the published list's numbered pages › Back at 390 px after a sort returns to the card left, and shifts nothing",
     "tag": "phone-light",
     "reason": "Sets 390 px phone width only.",
-    "proof": "Run 26 Dec 2026 on a list of 21 bags: failed with a planted fault (the page pushed down 40 px and right 30 px as the controls start)."
+    "proof": "Run 26 Dec 2026 on a list of 21 bags: failed with a planted fault (the return to the last place removed, focus rings removed and the page pushed down 9 px)."
   },
   {
     "file": "listing-return.spec.ts",
     "title": "on the published list's numbered pages › reload at 390 px after a sort returns to the card left, and shifts nothing",
     "tag": "phone-light",
     "reason": "Sets 390 px phone width only.",
-    "proof": "Run 26 Dec 2026 on a list of 21 bags: failed with a planted fault (the page pushed down 40 px and right 30 px as the controls start)."
+    "proof": "Run 26 Dec 2026 on a list of 21 bags: failed with a planted fault (the return to the last place removed, focus rings removed and the page pushed down 9 px)."
   },
   {
     "file": "listing-return.spec.ts",
     "title": "on the published list's numbered pages › each side of a jump link at 390 px has a place of its own",
     "tag": "phone-light",
     "reason": "Sets 390 px phone width only.",
-    "proof": "Run 26 Dec 2026 on a list of 21 bags: failed with a planted fault (sorted words, the caption name and the sticky header row changed, and page 2 starting one bag late)."
+    "proof": "Run 26 Dec 2026 on a list of 21 bags: failed with a planted fault (the return to the last place removed, focus rings removed and the page pushed down 9 px)."
   },
   {
     "file": "listing-return.spec.ts",
     "title": "on the published list's numbered pages › a press at 390 px before the controls have loaded keeps the page where it is",
     "tag": "phone-light",
     "reason": "Sets 390 px phone width only.",
-    "proof": "Run 26 Dec 2026 on a list of 21 bags: failed with a planted fault (the page pushed down 40 px and right 30 px as the controls start)."
+    "proof": "Run 26 Dec 2026 on a list of 21 bags: failed with a planted fault (the return to the last place removed, focus rings removed and the page pushed down 9 px)."
   },
   {
     "file": "listing-return.spec.ts",
     "title": "on the published list's numbered pages › a Tab at 390 px before the controls have loaded keeps the page where it is",
     "tag": "phone-light",
     "reason": "Sets 390 px phone width only.",
-    "proof": "Run 26 Dec 2026 on a list of 21 bags: failed with a planted fault (main made focusable and the hidden-tab start delayed)."
+    "proof": "Run 26 Dec 2026 on a list of 21 bags: failed with a planted fault (the return to the last place removed, focus rings removed and the page pushed down 9 px)."
   },
   {
     "file": "listing-return.spec.ts",
     "title": "on the published list's numbered pages › Back at 1280 px after reading returns to the card left, and shifts nothing",
     "tag": "once",
     "reason": "Sets 1280/1920 px desktop width explicitly; dark changes no scroll logic.",
-    "proof": "Run 26 Dec 2026 on a list of 21 bags: failed with a planted fault (the page pushed down 40 px and right 30 px as the controls start)."
+    "proof": "Run 26 Dec 2026 on a list of 21 bags: failed with a planted fault (the return to the last place removed, focus rings removed and the page pushed down 9 px)."
   },
   {
     "file": "listing-return.spec.ts",
     "title": "on the published list's numbered pages › reload at 1280 px after reading returns to the card left, and shifts nothing",
     "tag": "once",
     "reason": "Sets 1280/1920 px desktop width explicitly; dark changes no scroll logic.",
-    "proof": "Run 26 Dec 2026 on a list of 21 bags: failed with a planted fault (the page pushed down 40 px and right 30 px as the controls start)."
+    "proof": "Run 26 Dec 2026 on a list of 21 bags: failed with a planted fault (the return to the last place removed, focus rings removed and the page pushed down 9 px)."
   },
   {
     "file": "listing-return.spec.ts",
     "title": "on the published list's numbered pages › Back at 1280 px after a unit switch returns to the card left, and shifts nothing",
     "tag": "once",
     "reason": "Sets 1280/1920 px desktop width explicitly; dark changes no scroll logic.",
-    "proof": "Run 26 Dec 2026 on a list of 21 bags: failed with a planted fault (the page pushed down 40 px and right 30 px as the controls start)."
+    "proof": "Run 26 Dec 2026 on a list of 21 bags: failed with a planted fault (the return to the last place removed, focus rings removed and the page pushed down 9 px)."
   },
   {
     "file": "listing-return.spec.ts",
     "title": "on the published list's numbered pages › reload at 1280 px after a unit switch returns to the card left, and shifts nothing",
     "tag": "once",
     "reason": "Sets 1280/1920 px desktop width explicitly; dark changes no scroll logic.",
-    "proof": "Run 26 Dec 2026 on a list of 21 bags: failed with a planted fault (the page pushed down 40 px and right 30 px as the controls start)."
+    "proof": "Run 26 Dec 2026 on a list of 21 bags: failed with a planted fault (the return to the last place removed, focus rings removed and the page pushed down 9 px)."
   },
   {
     "file": "listing-return.spec.ts",
     "title": "on the published list's numbered pages › Back at 1280 px after a resize returns to the card left, and shifts nothing",
     "tag": "once",
     "reason": "Sets 1280/1920 px desktop width explicitly; dark changes no scroll logic.",
-    "proof": "Run 26 Dec 2026 on a list of 21 bags: failed with a planted fault (the page pushed down 40 px and right 30 px as the controls start)."
+    "proof": "Run 26 Dec 2026 on a list of 21 bags: failed with a planted fault (the return to the last place removed, focus rings removed and the page pushed down 9 px)."
   },
   {
     "file": "listing-return.spec.ts",
     "title": "on the published list's numbered pages › reload at 1280 px after a resize returns to the card left, and shifts nothing",
     "tag": "once",
     "reason": "Sets 1280/1920 px desktop width explicitly; dark changes no scroll logic.",
-    "proof": "Run 26 Dec 2026 on a list of 21 bags: failed with a planted fault (the page pushed down 40 px and right 30 px as the controls start)."
+    "proof": "Run 26 Dec 2026 on a list of 21 bags: failed with a planted fault (the return to the last place removed, focus rings removed and the page pushed down 9 px)."
   },
   {
     "file": "listing-return.spec.ts",
     "title": "on the published list's numbered pages › Back at 1280 px after a filter returns to the card left, and shifts nothing",
     "tag": "once",
     "reason": "Sets 1280/1920 px desktop width explicitly; dark changes no scroll logic.",
-    "proof": "Run 26 Dec 2026 on a list of 21 bags: failed with a planted fault (the jump links shown before the header is complete and maker names replaced)."
+    "proof": "Run 26 Dec 2026 on a list of 21 bags: failed with a planted fault (the return to the last place removed, focus rings removed and the page pushed down 9 px)."
   },
   {
     "file": "listing-return.spec.ts",
     "title": "on the published list's numbered pages › reload at 1280 px after a filter returns to the card left, and shifts nothing",
     "tag": "once",
     "reason": "Sets 1280/1920 px desktop width explicitly; dark changes no scroll logic.",
-    "proof": "Run 26 Dec 2026 on a list of 21 bags: failed with a planted fault (pale jump links)."
+    "proof": "Run 26 Dec 2026 on a list of 21 bags: failed with a planted fault (the return to the last place removed, focus rings removed and the page pushed down 9 px)."
   },
   {
     "file": "listing-return.spec.ts",
     "title": "on the published list's numbered pages › Back at 1280 px after a sort returns to the card left, and shifts nothing",
     "tag": "once",
     "reason": "Sets 1280/1920 px desktop width explicitly; dark changes no scroll logic.",
-    "proof": "Run 26 Dec 2026 on a list of 21 bags: failed with a planted fault (cards always drawn, one column of makers and no fade-in animation)."
+    "proof": "Run 26 Dec 2026 on a list of 21 bags: failed with a planted fault (the return to the last place removed, focus rings removed and the page pushed down 9 px)."
   },
   {
     "file": "listing-return.spec.ts",
     "title": "on the published list's numbered pages › reload at 1280 px after a sort returns to the card left, and shifts nothing",
     "tag": "once",
     "reason": "Sets 1280/1920 px desktop width explicitly; dark changes no scroll logic.",
-    "proof": "Run 26 Dec 2026 on a list of 21 bags: failed with a planted fault (pressed-button rings removed and filters at least 340 px wide)."
+    "proof": "Run 26 Dec 2026 on a list of 21 bags: failed with a planted fault (the return to the last place removed, focus rings removed and the page pushed down 9 px)."
   },
   {
     "file": "listing-return.spec.ts",
     "title": "on the published list's numbered pages › each side of a jump link at 1280 px has a place of its own",
     "tag": "once",
     "reason": "Sets 1280/1920 px desktop width explicitly; dark changes no scroll logic.",
-    "proof": "Run 26 Dec 2026 on a list of 21 bags: failed with a planted fault (sorted words, the caption name and the sticky header row changed, and page 2 starting one bag late)."
+    "proof": "Run 26 Dec 2026 on a list of 21 bags: failed with a planted fault (the return to the last place removed, focus rings removed and the page pushed down 9 px)."
   },
   {
     "file": "listing-return.spec.ts",
     "title": "on the published list's numbered pages › a press at 1280 px before the controls have loaded keeps the page where it is",
     "tag": "once",
     "reason": "Sets 1280/1920 px desktop width explicitly; dark changes no scroll logic.",
-    "proof": "Run 26 Dec 2026 on a list of 21 bags: failed with a planted fault (the page pushed down 40 px and right 30 px as the controls start)."
+    "proof": "Run 26 Dec 2026 on a list of 21 bags: failed with a planted fault (the return to the last place removed, focus rings removed and the page pushed down 9 px)."
   },
   {
     "file": "listing-return.spec.ts",
     "title": "on the published list's numbered pages › a Tab at 1280 px before the controls have loaded keeps the page where it is",
     "tag": "once",
     "reason": "Sets 1280/1920 px desktop width explicitly; dark changes no scroll logic.",
-    "proof": "Run 26 Dec 2026 on a list of 21 bags: failed with a planted fault (the page pushed down 40 px and right 30 px as the controls start)."
+    "proof": "Run 26 Dec 2026 on a list of 21 bags: failed with a planted fault (the return to the last place removed, focus rings removed and the page pushed down 9 px)."
   },
   {
     "file": "listing-return.spec.ts",
@@ -2251,7 +2251,7 @@
     "title": "on the published list's numbered pages › a finger held down as the controls load keeps the page where it is",
     "tag": "phone-light",
     "reason": "Uses hasTouch + 390 px (removes 2 skips & 1 dark dup)",
-    "proof": "Run 26 Dec 2026 on a list of 21 bags: failed with a planted fault (the page pushed down 40 px and right 30 px as the controls start)."
+    "proof": "Run 26 Dec 2026 on a list of 21 bags: failed with a planted fault (the return to the last place removed, focus rings removed and the page pushed down 9 px)."
   },
   {
     "file": "listing-return.spec.ts",
@@ -2265,21 +2265,21 @@
     "title": "on the published list's numbered pages › Back at 390 px after one unbroken scroll from the top returns to the card left",
     "tag": "phone-light",
     "reason": "Sets 390 px phone width only.",
-    "proof": "Run 26 Dec 2026 on a list of 21 bags: failed with a planted fault (the page pushed down 40 px and right 30 px as the controls start)."
+    "proof": "Run 26 Dec 2026 on a list of 21 bags: failed with a planted fault (the return to the last place removed, focus rings removed and the page pushed down 9 px)."
   },
   {
     "file": "listing-return.spec.ts",
     "title": "on the published list's numbered pages › Back at 1920 px after one unbroken scroll from the top returns to the card left",
     "tag": "once",
     "reason": "Sets 1280/1920 px desktop width explicitly; dark changes no scroll logic.",
-    "proof": "Run 26 Dec 2026 on a list of 21 bags: failed with a planted fault (the page pushed down 40 px and right 30 px as the controls start)."
+    "proof": "Run 26 Dec 2026 on a list of 21 bags: failed with a planted fault (the return to the last place removed, focus rings removed and the page pushed down 9 px)."
   },
   {
     "file": "listing-return.spec.ts",
     "title": "on the published list's numbered pages › a browser that scrolls back only after the controls have run still ends at the card left",
     "tag": "phone-light",
     "reason": "Sets 390 px phone width only.",
-    "proof": "Run 26 Dec 2026 on a list of 21 bags: failed with a planted fault (the page pushed down 40 px and right 30 px as the controls start)."
+    "proof": "Run 26 Dec 2026 on a list of 21 bags: failed with a planted fault (the return to the last place removed, focus rings removed and the page pushed down 9 px)."
   },
   {
     "file": "listing-return.spec.ts",
