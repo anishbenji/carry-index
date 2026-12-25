@@ -239,6 +239,60 @@ describe("the first sling and pouch", () => {
   });
 });
 
+describe("the first wash bag", () => {
+  const [, pouch] = smallBags as [PublicModel, PublicModel];
+  const wash = smallBag({ category: "dopp-kit", name: "Fold", subStyles: [], carryModes: ["hand"] }, 3, 240, 0.53);
+  const models = [PACK, pouch, wash];
+  const pages = sitePages({ ...CATALOGUE, models, listing: [] });
+
+  it("adds the Wash bags section to /bags and the /wash-bags address that opens it, and no page", () => {
+    const doc = new DOMParser().parseFromString(markup(models), "text/html");
+    const section = doc.querySelector("section#wash-bags");
+    expect(section?.querySelector("h2")?.textContent).toBe("Wash bags");
+    expect(section?.querySelectorAll(":scope > ul > li")).toHaveLength(1);
+    expect(section?.querySelector('a[href="/bags/fold"]')).toBeTruthy();
+    expect(doc.querySelector('.jump a[href="#wash-bags"]')?.textContent).toBe("Wash bags");
+    expect(doc.querySelector("[data-count]")?.textContent?.trim()).toBe("3 bags");
+    const files = pages.map(({ file }) => file);
+    expect(files.filter((file) => file.includes("wash-bags"))).toEqual([]);
+    expect(shortAddressRules([wash], [], files)).toBe(
+      "/wash-bags /bags#wash-bags 302\n/wash-bags/ /bags#wash-bags 302\n",
+    );
+  });
+
+  it("has neither the section nor the address without a wash bag", () => {
+    const without = [PACK, pouch];
+    expect(markup(without)).not.toMatch(/wash.bags/i);
+    expect(shortAddressRules(without, [], ["bags.html"])).not.toContain("wash-bags");
+  });
+
+  it("stays out of the pouch list and its count", () => {
+    expect(combinedListings(models).map(({ path, models: found }) => [path, found.map((m) => m.slug)])).toEqual([
+      ["/pouches", ["zip"]],
+    ]);
+    const home = pages.find(({ file }) => file === "index.html")?.page;
+    if (home?.kind !== "home") throw new Error("missing home page");
+    expect(home.counts.find(({ path }) => path === "/pouches")?.total).toBe(1);
+  });
+
+  it("links its own page back to All wash bags", () => {
+    const page = pages.find(({ file }) => file === "bags/fold.html")?.page;
+    if (page?.kind !== "bag") throw new Error("missing bag page");
+    const root = document.createElement("div");
+    const dispose = render(
+      () => <BagPage model={page.model} drawing={page.drawing} references={page.references} />,
+      root,
+    );
+    try {
+      expect(root.querySelector(".back a")?.getAttribute("href")).toBe("/wash-bags");
+      expect(root.querySelector(".back a")?.textContent).toBe("All wash bags");
+      expect(root.innerHTML).not.toMatch(/dopp/i);
+    } finally {
+      dispose();
+    }
+  });
+});
+
 function markup(models: readonly PublicModel[], typePages?: readonly string[]): string {
   const root = document.createElement("div");
   const dispose = render(() => <BagsPage models={models} typePages={typePages} />, root);
