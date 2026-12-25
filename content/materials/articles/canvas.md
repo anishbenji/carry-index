@@ -20,17 +20,21 @@ Waxed canvas has a wax dressing, and the recipe varies. British Millerain uses a
 
 ### Ctactical P400 Alchemy
 
-The waxed canvas versions of the CT15 Lite, CT15 Plus, CT21 Lite and CT21 Plus use Halley Stevensons P400 Alchemy [^5][^7][^8][^9]. The mill starts with 100% cotton. Ctactical describes the cloth as slightly firm and warm to the touch *(maker claim)* [^4][^5].
+The waxed canvas versions of the [CT15 Lite](/bags/ctactical-ct15-lite), [CT15 Plus](/bags/ctactical-ct15-plus), [CT21 Lite](/bags/ctactical-ct21-lite) and [CT21 Plus](/bags/ctactical-ct21-plus) use Halley Stevensons P400 Alchemy [^5][^7][^8][^9]. The mill starts with 100% cotton. Ctactical describes the cloth as slightly firm and warm to the touch *(maker claim)* [^4][^5].
 
 ### EVERGOODS P400 Wax C4X
 
-EVERGOODS worked with the same Scottish mill on P400 Wax C4X for the CIVIC Travel Bag. The 26 L pack uses it in Waxed Tan, Waxed Olive and the Griffin II edition [^10][^11][^12]. Waxed Tan versions of the CIVIC Travel Bag 20L and CIVIC Panel Loader 16L and 24L also use it [^10][^17]. The waxed canvas versions of the CIVIC Access Pouch 0.5L, 1L and 2L use it too [^18][^19][^20].
+EVERGOODS worked with the same Scottish mill on P400 Wax C4X for the CIVIC Travel Bag. The [26 L pack](/bags/evergoods-civic-travel-bag-26l) uses it in Waxed Tan, Waxed Olive and the Griffin II edition [^10][^11][^12]. Waxed Tan versions of the [CIVIC Travel Bag 20L](/bags/evergoods-civic-travel-bag-20l) and CIVIC Panel Loader [16L](/bags/evergoods-civic-panel-loader-16l) and [24L](/bags/evergoods-civic-panel-loader-24l) also use it [^10][^17]. The waxed canvas versions of the CIVIC Access Pouch [0.5L](/bags/evergoods-civic-access-pouch-0-5l), [1L](/bags/evergoods-civic-access-pouch-1l) and [2L](/bags/evergoods-civic-access-pouch-2l) use it too [^18][^19][^20].
 
 EVERGOODS describes the wax as harder and more crystalline than the wax usually used on clothing, and says the weave resisted tearing better than the other waxed canvases it tried *(maker claim)* [^10].
 
+## GORUCK's waxed duck {#goruck}
+
+The waxed canvas versions of GORUCK's GR2 [26L](/bags/goruck-gr2-26l) and [34L](/bags/goruck-gr2-34l) are duck canvas with a Martexin wax finish *(maker claim)* [^27]. The waxed canvas [Bullet Ruck Double Compartment 18L](/bags/goruck-bullet-ruck-double-compartment-18l) uses what GORUCK lists as 10.10 oz Army Duck Waxed Canvas *(maker claim)* [^28].
+
 ## Thule's polyester canvas {#thule}
 
-Thule's Aion Sling Bag 2L, Duffel 35L and Travel Backpacks 28L and 40L use a waxed P600 polyester canvas *(maker claim)* [^24][^25][^22][^26]. Pack Hacker lists the 28L's shell as 600-denier *(reviewer)* [^21] and says the shells of the 28L and the sling are all recycled *(reviewer)* [^21][^23]. It found that the 28L's canvas marks easily, though the marks are subtle *(reviewer)* [^21].
+Thule's Aion [Sling Bag 2L](/bags/thule-aion-sling-2l), [Duffel 35L](/bags/thule-aion-duffel-35l) and Travel Backpacks [28L](/bags/thule-aion-travel-backpack-28l) and [40L](/bags/thule-aion-travel-backpack-40l) use a waxed P600 polyester canvas *(maker claim)* [^24][^25][^22][^26]. Pack Hacker lists the 28L's shell as 600-denier *(reviewer)* [^21] and says the shells of the 28L and the sling are all recycled *(reviewer)* [^21][^23]. It found that the 28L's canvas marks easily, though the marks are subtle *(reviewer)* [^21].
 
 ## Rain {#rain}
 
