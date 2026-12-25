@@ -1063,7 +1063,7 @@ describe("BagPage", () => {
     const model = CATALOGUE.models[0];
     if (!model) throw new Error("fixture has no model");
     const fabrics = [
-      { style: "Example 840D", family: "polyester" },
+      { style: "Example Microfibre", family: "microfibre" },
       { style: "Example VX21", family: "X-Pac" },
     ];
     const mixed = {
@@ -1075,9 +1075,9 @@ describe("BagPage", () => {
     const links = (root: HTMLElement) =>
       specCells(root, "Fabric").map((cell) => cell.querySelector("a")?.getAttribute("href"));
     try {
-      expect(specValues(bag.root, "Fabric")).toEqual(["Example VX21", "Example 840D"]);
+      expect(specValues(bag.root, "Fabric")).toEqual(["Example VX21", "Example Microfibre"]);
       expect(links(bag.root)).toEqual(["/fabrics/x-pac", undefined]);
-      expect(specValues(listing.root, "Fabric")).toEqual(["Example VX21", "Example 840D"]);
+      expect(specValues(listing.root, "Fabric")).toEqual(["Example VX21", "Example Microfibre"]);
       expect(links(listing.root)).toEqual([undefined, undefined]);
     } finally {
       bag.done();

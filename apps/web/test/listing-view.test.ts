@@ -165,7 +165,7 @@ describe("support lines", () => {
       ["Example Waxed Duck", "canvas", "/fabrics/canvas"],
       ["Axodyne", "Axodyne", "/fabrics/uhmwpe#house"],
       ["Ultradyne 100D", "Ultradyne", "/fabrics/uhmwpe#house"],
-      ["840D recycled polyester", "polyester", undefined],
+      ["840D recycled polyester", "polyester", "/fabrics/polyester"],
       ["Example Microfibre", "microfibre", undefined],
     ] as const) {
       expect(linked(style, family), style).toBe(path);

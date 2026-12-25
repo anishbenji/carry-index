@@ -134,13 +134,14 @@ export function fabricNotePath(style: string): string | undefined {
 
 /**
  * The note a bag page links each fabric family's names to, where the grade has none of its own (`fabricNotePath`). A
- * family not here stays plain text, polyester among them. ALPAKA's own two are a section of the UHMWPE note.
+ * family not here stays plain text. ALPAKA's own two are a section of the UHMWPE note.
  */
 export const FAMILY_NOTES: Readonly<Record<string, string>> = {
   "X-Pac": fabricPath("x-pac"),
   ECOPAK: fabricPath("ecopak"),
   nylon: fabricPath("nylon"),
   canvas: fabricPath("canvas"),
+  polyester: fabricPath("polyester"),
   Axodyne: `${fabricPath("uhmwpe")}#house`,
   Ultradyne: `${fabricPath("uhmwpe")}#house`,
 };
