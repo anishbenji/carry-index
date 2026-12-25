@@ -539,53 +539,58 @@ test("viewer drawings ignore page alignment nudges", { tag: "@light" }, async ({
   expect(await image.evaluate((el) => getComputedStyle(el).translate)).toBe("none");
 });
 
-test("every live bag captions drawings by view without repeating its name", { tag: "@once" }, async ({ page }) => {
-  for (const slug of Object.keys(DRAWINGS)) {
-    await gotoReady(page, `/bags/${slug}`);
-    const name = (await page.locator("h1").textContent())?.trim();
-    if (!name) throw new Error("Missing bag name");
-    const opening = page.locator(".draw a[data-viewer]").first();
-    await expect(opening.locator("img")).toHaveAttribute(
-      "alt",
-      new RegExp(name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")),
-    );
-    const selected = page.locator(".bsw input:checked");
-    const version = (await selected.count()) ? await selected.inputValue() : "1";
-    const model = exportedModels().find((model) => model.slug === slug);
-    const catalogue = model?.photos ?? [];
-    const tiles = await page.locator(`.photos li[data-bp~="${version}"]`).evaluateAll((tiles) =>
-      tiles.map((tile) => ({
-        path: tile.querySelector("a")?.getAttribute("href"),
-        caption: tile.querySelector("a")?.getAttribute("data-caption"),
-        alt: tile.querySelector("img")?.alt,
-        credit: tile.querySelector("[data-photo-credit]")?.textContent,
-      })),
-    );
-    const photos = tiles.map((tile) => {
-      const photo = catalogue.find((p) => p.paths.webp_large === tile.path);
-      if (!photo || !tile.credit) throw new Error("Missing photo or credit");
-      const caption = curlyQuotes(photo.viewer_caption);
-      expect(tile.alt).toBe(curlyQuotes(photo.alt));
-      expect(tile.caption).toBe(caption === tile.alt ? null : caption);
-      return `${caption} · ${tile.credit}`;
-    });
-    await opening.click();
-    await page.getByRole("dialog").waitFor();
-    const captions = await page.locator(".viewer figcaption").allTextContents();
-    const names: Record<string, string> = { front: "Front", side: "Side", back: "Back", iso: "¾" };
-    const expected = recordedViews(slug).map((view) => names[view] ?? view);
-    if (model?.drawings.some((d) => d.view === "packed")) expected.push("Packed");
-    for (const drawing of model?.drawings ?? []) {
-      if (drawing.view === "open" && drawing.label) expected.push(drawing.label);
+const CAPTION_PARTS = 4;
+for (let part = 1; part <= CAPTION_PARTS; part++) {
+  test(`every live bag captions drawings by view without repeating its name (part ${part} of ${CAPTION_PARTS})`, {
+    tag: "@once",
+  }, async ({ page }) => {
+    for (const [slug] of DRAWN.filter((_, index) => index % CAPTION_PARTS === part - 1)) {
+      await gotoReady(page, `/bags/${slug}`);
+      const name = (await page.locator("h1").textContent())?.trim();
+      if (!name) throw new Error("Missing bag name");
+      const opening = page.locator(".draw a[data-viewer]").first();
+      await expect(opening.locator("img")).toHaveAttribute(
+        "alt",
+        new RegExp(name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")),
+      );
+      const selected = page.locator(".bsw input:checked");
+      const version = (await selected.count()) ? await selected.inputValue() : "1";
+      const model = exportedModels().find((model) => model.slug === slug);
+      const catalogue = model?.photos ?? [];
+      const tiles = await page.locator(`.photos li[data-bp~="${version}"]`).evaluateAll((tiles) =>
+        tiles.map((tile) => ({
+          path: tile.querySelector("a")?.getAttribute("href"),
+          caption: tile.querySelector("a")?.getAttribute("data-caption"),
+          alt: tile.querySelector("img")?.alt,
+          credit: tile.querySelector("[data-photo-credit]")?.textContent,
+        })),
+      );
+      const photos = tiles.map((tile) => {
+        const photo = catalogue.find((p) => p.paths.webp_large === tile.path);
+        if (!photo || !tile.credit) throw new Error("Missing photo or credit");
+        const caption = curlyQuotes(photo.viewer_caption);
+        expect(tile.alt).toBe(curlyQuotes(photo.alt));
+        expect(tile.caption).toBe(caption === tile.alt ? null : caption);
+        return `${caption} · ${tile.credit}`;
+      });
+      await opening.click();
+      await page.getByRole("dialog").waitFor();
+      const captions = await page.locator(".viewer figcaption").allTextContents();
+      const names: Record<string, string> = { front: "Front", side: "Side", back: "Back", iso: "¾" };
+      const expected = recordedViews(slug).map((view) => names[view] ?? view);
+      if (model?.drawings.some((d) => d.view === "packed")) expected.push("Packed");
+      for (const drawing of model?.drawings ?? []) {
+        if (drawing.view === "open" && drawing.label) expected.push(drawing.label);
+      }
+      expect(captions, slug).toHaveLength(expected.length + photos.length);
+      const drawings = captions.slice(0, expected.length);
+      expect(drawings, slug).toEqual(expected);
+      for (const caption of drawings) expect(caption, slug).not.toContain(name);
+      expect(captions.slice(expected.length), slug).toEqual(photos);
+      await expect(page.locator(".viewer [role=status]")).toHaveText(`1 of ${expected.length + photos.length}: Front`);
     }
-    expect(captions, slug).toHaveLength(expected.length + photos.length);
-    const drawings = captions.slice(0, expected.length);
-    expect(drawings, slug).toEqual(expected);
-    for (const caption of drawings) expect(caption, slug).not.toContain(name);
-    expect(captions.slice(expected.length), slug).toEqual(photos);
-    await expect(page.locator(".viewer [role=status]")).toHaveText(`1 of ${expected.length + photos.length}: Front`);
-  }
-});
+  });
+}
 
 test("phone strip has no vertical scroll and contains its 44px drawing switch", { tag: "@phone-light" }, async ({
   page,

@@ -1954,7 +1954,28 @@
   },
   {
     "file": "photos.spec.ts",
-    "title": "every live bag captions drawings by view without repeating its name",
+    "title": "every live bag captions drawings by view without repeating its name (part 1 of 4)",
+    "tag": "once",
+    "reason": "Non-layout HTML text check: checks drawing caption text on every live bag page; no viewport/theme rule.",
+    "proof": "Expected: repeat bag name in drawing caption -> fails desktop-light."
+  },
+  {
+    "file": "photos.spec.ts",
+    "title": "every live bag captions drawings by view without repeating its name (part 2 of 4)",
+    "tag": "once",
+    "reason": "Non-layout HTML text check: checks drawing caption text on every live bag page; no viewport/theme rule.",
+    "proof": "Expected: repeat bag name in drawing caption -> fails desktop-light."
+  },
+  {
+    "file": "photos.spec.ts",
+    "title": "every live bag captions drawings by view without repeating its name (part 3 of 4)",
+    "tag": "once",
+    "reason": "Non-layout HTML text check: checks drawing caption text on every live bag page; no viewport/theme rule.",
+    "proof": "Expected: repeat bag name in drawing caption -> fails desktop-light."
+  },
+  {
+    "file": "photos.spec.ts",
+    "title": "every live bag captions drawings by view without repeating its name (part 4 of 4)",
     "tag": "once",
     "reason": "Non-layout HTML text check: checks drawing caption text on every live bag page; no viewport/theme rule.",
     "proof": "Expected: repeat bag name in drawing caption -> fails desktop-light."
@@ -2157,7 +2178,35 @@
   },
   {
     "file": "site.spec.ts",
-    "title": "nothing but the page, the font and the page's own images starts before the largest paint on Slow 4G, and the controls module comes after it and after the load event (ADR-0051)",
+    "title": "nothing but the page, the font and the page's own images starts before the largest paint on Slow 4G, and the controls module comes after it and after the load event (ADR-0051), on /backpacks/uhmwpe",
+    "tag": "light",
+    "reason": "Uses project viewport (Slow 4G LCP or keyboard focus/scroll order); dark adds no branch.",
+    "proof": "Expected: load controls before LCP/load on Slow 4G (ADR-0051) -> fails desktop-light and phone-light."
+  },
+  {
+    "file": "site.spec.ts",
+    "title": "nothing but the page, the font and the page's own images starts before the largest paint on Slow 4G, and the controls module comes after it and after the load event (ADR-0051), on /backpacks",
+    "tag": "light",
+    "reason": "Uses project viewport (Slow 4G LCP or keyboard focus/scroll order); dark adds no branch.",
+    "proof": "Expected: load controls before LCP/load on Slow 4G (ADR-0051) -> fails desktop-light and phone-light."
+  },
+  {
+    "file": "site.spec.ts",
+    "title": "nothing but the page, the font and the page's own images starts before the largest paint on Slow 4G, and the controls module comes after it and after the load event (ADR-0051), on /bags",
+    "tag": "light",
+    "reason": "Uses project viewport (Slow 4G LCP or keyboard focus/scroll order); dark adds no branch.",
+    "proof": "Expected: load controls before LCP/load on Slow 4G (ADR-0051) -> fails desktop-light and phone-light."
+  },
+  {
+    "file": "site.spec.ts",
+    "title": "nothing but the page, the font and the page's own images starts before the largest paint on Slow 4G, and the controls module comes after it and after the load event (ADR-0051), on /bags/tortuga-superlite-backpack",
+    "tag": "light",
+    "reason": "Uses project viewport (Slow 4G LCP or keyboard focus/scroll order); dark adds no branch.",
+    "proof": "Expected: load controls before LCP/load on Slow 4G (ADR-0051) -> fails desktop-light and phone-light."
+  },
+  {
+    "file": "site.spec.ts",
+    "title": "nothing but the page, the font and the page's own images starts before the largest paint on Slow 4G, and the controls module comes after it and after the load event (ADR-0051), on /fabrics/ultra",
     "tag": "light",
     "reason": "Uses project viewport (Slow 4G LCP or keyboard focus/scroll order); dark adds no branch.",
     "proof": "Expected: load controls before LCP/load on Slow 4G (ADR-0051) -> fails desktop-light and phone-light."
