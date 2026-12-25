@@ -68,7 +68,7 @@ variants:
     volume: "28 L, expands to 32 L"
     dims: "Dimensions (LxWxH) 28 x 23 x 47 cm; 11 x 9.1 x 18.5 in"
   laptop:
-    max_in: 17
+    max_in: 16
   units:
     weight:
       metric: { g: 1200, from: maker }
@@ -92,8 +92,13 @@ variants:
     source: thule-aion-travel-backpack-28l
     basis: page
     method: "Maker pages for every colour of this size; US page for lb, inches and USD, UK page for kg and cm. L × W × H reordered to height, width, depth."
-    fields: [name, fabric.shell, volume_l, weight_g, dims_cm, expands_to_l, laptop, price, colourways]
-    note: "Pack Hacker lists 2.71 lb (1.2 kg) and the same size."
+    fields: [name, fabric.shell, volume_l, weight_g, dims_cm, expands_to_l, price, colourways]
+    note: "Pack Hacker lists 2.71 lb (1.2 kg) and the same size. Thule gives up to a 17-inch laptop here; Strolleria gives a 16-inch PC or MacBook for this size, Pack Hacker describes a 16-inch sleeve and WARDOW gives 15 inches, so the laptop figure is Strolleria's."
+  - date: '2026-12-25'
+    source: strolleria-thule-aion-28l
+    basis: page
+    method: "Retailer page for this size read live; it gives the largest laptop"
+    fields: [laptop]
   card:
     opens:
       value: clamshell
@@ -108,7 +113,14 @@ variants:
       source: pack-hacker-thule-aion-28l
       read: '2026-12-25'
       quote: "From the laptop compartment, access to the main compartment is covered with a TPU (thermoplastic polyurethane) fabric divider."
-    laptop_fits: null
+    laptop_fits:
+      value:
+        inches: 16
+        device: MacBook
+      basis: page
+      source: strolleria-thule-aion-28l
+      read: '2026-12-25'
+      quote: "Padded storage protects a 16\" PC/16\" MacBook and 12.9\" tablet"
     zips:
     - words: "YKK zips"
       basis: page

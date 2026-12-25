@@ -4906,3 +4906,17 @@ igeeksblog-orbitkey:
   publisher: iGeeksBlog
   archived: null
   last_ok: '2026-12-25'
+strolleria-thule-aion-28l:
+  url: https://strolleria.com/products/thule-aion-travel-backpack-28l
+  kind: retailer
+  publisher: Strolleria
+  relays_maker_info: true
+  archived: null
+  last_ok: '2026-12-25'
+travel-style-thule-aion-40l:
+  url: https://travelstyleluggage.com/products/thule-aion-travel-backpack-40l
+  kind: retailer
+  publisher: Travel Style Luggage
+  relays_maker_info: true
+  archived: null
+  last_ok: '2026-12-25'
