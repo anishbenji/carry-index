@@ -483,6 +483,7 @@ for (const width of DRAWN_WIDTHS) {
       tag: "@phone-light",
     }, async ({ page }) => {
       const slugs = Object.keys(DRAWINGS).filter((_, i) => i % PAGE_PARTS === part - 1);
+      expect(slugs.filter((slug) => SETS[slug]).length).toBeGreaterThan(0);
       await narrowedViews(page, [width], slugs);
     });
   }

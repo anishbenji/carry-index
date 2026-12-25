@@ -544,7 +544,9 @@ for (let part = 1; part <= CAPTION_PARTS; part++) {
   test(`every live bag captions drawings by view without repeating its name (part ${part} of ${CAPTION_PARTS})`, {
     tag: "@once",
   }, async ({ page }) => {
-    for (const [slug] of DRAWN.filter((_, index) => index % CAPTION_PARTS === part - 1)) {
+    const bags = DRAWN.filter((_, index) => index % CAPTION_PARTS === part - 1);
+    expect(bags.length).toBeGreaterThan(0);
+    for (const [slug] of bags) {
       await gotoReady(page, `/bags/${slug}`);
       const name = (await page.locator("h1").textContent())?.trim();
       if (!name) throw new Error("Missing bag name");
