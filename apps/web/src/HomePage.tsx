@@ -11,7 +11,6 @@ import { Length, Litres, Weight } from "./measures.tsx";
 import type { Post } from "./notes.tsx";
 import { BACKPACKS_PATH, bagPath, versionPath } from "./routes.ts";
 import { formatPounds } from "./scripts/units.ts";
-import { versionName } from "./view.ts";
 
 // The front views signed off for this line-up. Their viewBoxes share a baseline and one SVG unit is 2 mm.
 const drawings = import.meta.glob<string>("./landing-drawings/*.svg", {
@@ -20,29 +19,23 @@ const drawings = import.meta.glob<string>("./landing-drawings/*.svg", {
   import: "default",
 });
 
-// Keyed by version. An approval covers its scale and the caption the owner reviewed; null means no label is needed.
-export const approvals: Readonly<
-  Record<string, readonly [heightMm: number, caption: string | typeof versionName | null]>
-> = {
-  "travel-pack-4-ultra-28l": [490, "Ultra"],
-  "momentum-backpack": [480, null],
-  "ct21-lite-ultra200x": [475, versionName],
-  "weigh-lighter-hugger-backpack-30l-weigh-darker": [520, null],
-  "civic-travel-bag-26l-ultra": [482, "ULTRA"],
-  "matador-x-carryology-edx-lite-backpack": [454, "Lite"],
-  "matador-x-carryology-edx-ultra-backpack": [450, null],
-  "superlite-backpack": [530, null],
-  "superlite-daily": [450, null],
-  "30l-ultra-dragonfly": [470, versionName],
+// Heights in millimetres, keyed by version: an approval covers the drawing at this height only.
+export const approvals: Readonly<Record<string, number>> = {
+  "momentum-backpack": 480,
+  "city-backpack-15l-mono-shell-660d": 450,
+  "matador-18l-personal-item-travel-pack-nylon-420d-recycled": 400,
+  "able-carry-daybreaker-2-x-pac-vx21": 500,
+  "bellroy-venture-grab-pack-27l-coated-baida-ripstop": 510,
+  "almond-oak-25l-v2-nylon-420d-recycled": 430,
+  "weigh-lighter-hugger-backpack-30l-weigh-darker": 520,
+  "36l-ultra-dragonfly": 508,
+  "superlite-backpack": 530,
 };
 
 export function approvedDrawing(slug: string, build: PublicBuild) {
-  const approval = approvals[build.slug];
   const svg = drawings[`./landing-drawings/${slug}.svg`];
-  if (!approval || !svg) return undefined;
-  const [height, caption] = approval;
-  if (height !== build.dimensionsMm?.height) return undefined;
-  return { svg, caption: typeof caption === "function" ? caption(build) : caption };
+  const height = approvals[build.slug];
+  return height !== undefined && height === build.dimensionsMm?.height ? svg : undefined;
 }
 
 function Lineup(props: { models: readonly PublicModel[] }) {
@@ -62,7 +55,6 @@ function Lineup(props: { models: readonly PublicModel[] }) {
                     {({ model, build }) => {
                       const drawing = approvedDrawing(model.slug, build);
                       if (!drawing) return;
-                      const version = drawing.caption;
                       const height = build.dimensionsMm?.height;
                       const inches = build.dimensionsInches?.height;
                       const drop = build.weightGrams * 0.075 + 24;
@@ -74,9 +66,11 @@ function Lineup(props: { models: readonly PublicModel[] }) {
                               <b>
                                 {model.name
                                   .replace(/\s+\d+(?:\.\d+)?L$/i, "")
+                                  .replace(/^(\d+(?:\.\d+)?)L\s+/, (size, litres) =>
+                                    Number(litres) === build.capacityLitres ? "" : size,
+                                  )
                                   .replace(/^Momentum Backpack$/, "Momentum")}
                               </b>{" "}
-                              {version ? `${version}, ` : ""}
                               <Litres l={build.capacityLitres} estimated={build.capacityEstimated} />
                               <Show when={height}>
                                 {(mm) => (
@@ -93,7 +87,7 @@ function Lineup(props: { models: readonly PublicModel[] }) {
                               </Show>
                             </span>
                             {/* Only the reviewed, bundled SVG files above supply markup. */}
-                            <span class="up" innerHTML={drawing.svg} />
+                            <span class="up" innerHTML={drawing} />
                             <span class="dn">
                               <svg class="hanger" width="12" height={drop + 7} aria-hidden="true">
                                 <path d={`M6 0v${drop}`} stroke="currentColor" stroke-width="2" />

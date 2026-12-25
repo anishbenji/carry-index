@@ -59,6 +59,7 @@
               "packed.dims_cm",
               "packed.weight_with_cord_g",
               "shoulder_strap",
+              "waist_fit",
               "laptop",
               "opening",
               "fabric.shell",
@@ -1158,11 +1159,20 @@
         "d": { "type": "number", "exclusiveMinimum": 0 }
       }
     },
-    "strapRange": {
+    "lengthEnds": {
       "type": "array",
       "minItems": 2,
       "maxItems": 2,
       "items": { "type": "number", "exclusiveMinimum": 0 }
+    },
+    "lengthRange": {
+      "type": "object",
+      "required": ["cm", "in"],
+      "additionalProperties": false,
+      "properties": {
+        "cm": { "$ref": "#/$defs/lengthEnds" },
+        "in": { "$ref": "#/$defs/lengthEnds" }
+      }
     },
     "variant": {
       "type": "object",
@@ -1308,15 +1318,8 @@
             "weight_with_cord_g": { "type": "integer", "minimum": 3, "maximum": 100000 }
           }
         },
-        "shoulder_strap": {
-          "type": "object",
-          "required": ["cm", "in"],
-          "additionalProperties": false,
-          "properties": {
-            "cm": { "$ref": "#/$defs/strapRange" },
-            "in": { "$ref": "#/$defs/strapRange" }
-          }
-        },
+        "shoulder_strap": { "$ref": "#/$defs/lengthRange" },
+        "waist_fit": { "$ref": "#/$defs/lengthRange" },
         "as_written": {
           "type": "object",
           "additionalProperties": false,

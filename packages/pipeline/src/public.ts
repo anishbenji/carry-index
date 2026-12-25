@@ -107,7 +107,7 @@ const packedShape = z
     if (!cm || !inches) return !cm && !inches && grams !== undefined;
     return (["h", "w", "d"] as const).every((axis) => printedPair(cm[axis], inches[axis]));
   }, "packed size needs matching centimetres and inches");
-const strapShape = z
+const lengthRangeShape = z
   .strictObject({
     cm: z.tuple([centimetres, centimetres]),
     in: z.tuple([printedInches, printedInches]),
@@ -115,7 +115,7 @@ const strapShape = z
   .refine(
     ({ cm, in: inches }) =>
       cm[0] < cm[1] && inches[0] < inches[1] && printedPair(cm[0], inches[0]) && printedPair(cm[1], inches[1]),
-    "shoulder_strap needs increasing, matching lengths",
+    "a length range needs increasing, matching lengths",
   );
 
 /**
@@ -228,7 +228,8 @@ const variantShape = z.object({
     .optional(),
   expands_to_l: buildSchema.shape.expandsTo.unwrap().shape.litres.optional(),
   packed: packedShape.optional(),
-  shoulder_strap: strapShape.optional(),
+  shoulder_strap: lengthRangeShape.optional(),
+  waist_fit: lengthRangeShape.optional(),
   units: unitsShape.optional(),
   volume_l: volumeShape.nullable().optional(),
   weight_g: z.number().nullable().optional(),
@@ -1020,10 +1021,22 @@ function buildOf(
   const expanded = variant.expands_to_l;
   const expandedSource = checked(sourced("expands_to_l", expanded !== undefined));
   const { dims_cm: cm, dims_in: inches, weight_with_cord_g: grams } = variant.packed ?? {};
-  const strap = variant.shoulder_strap;
+  const lengthRange = (field: "shoulder_strap" | "waist_fit") => {
+    const range = variant[field];
+    const source = checked(sourced(field, range !== undefined));
+    if (!range || !source) return undefined;
+    return {
+      minMm: millimetres(range.cm[0], `${where}: ${field}.cm[0]`),
+      maxMm: millimetres(range.cm[1], `${where}: ${field}.cm[1]`),
+      minInches: range.in[0],
+      maxInches: range.in[1],
+      source,
+    };
+  };
   const sizeSource = checked(sourced("packed.dims_cm", cm !== undefined));
   const cordSource = checked(sourced("packed.weight_with_cord_g", grams !== undefined));
-  const strapSource = checked(sourced("shoulder_strap", strap !== undefined));
+  const shoulderStrap = lengthRange("shoulder_strap");
+  const waistFit = lengthRange("waist_fit");
   const made = sourced("made_in", Boolean(variant.made_in));
   const opens = sourced("opening", Boolean(variant.opening));
   const laptop = sourced("laptop", variant.laptop?.max_in !== undefined);
@@ -1067,16 +1080,8 @@ function buildOf(
       cordSource && {
         packedWeight: { grams, pounds: round(grams / GRAMS_PER_POUND, 2), converted: true, source: cordSource },
       }),
-    ...(strap &&
-      strapSource && {
-        shoulderStrap: {
-          minMm: millimetres(strap.cm[0], `${where}: shoulder_strap.cm[0]`),
-          maxMm: millimetres(strap.cm[1], `${where}: shoulder_strap.cm[1]`),
-          minInches: strap.in[0],
-          maxInches: strap.in[1],
-          source: strapSource,
-        },
-      }),
+    ...(shoulderStrap && { shoulderStrap }),
+    ...(waistFit && { waistFit }),
     fabricAsNamed: ctx.text(
       variant.fabric?.shell_as_written,
       file.path,

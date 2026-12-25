@@ -192,6 +192,18 @@ it.each([
   }
 });
 
+it("says a zoomed view that ends in the omitted part ends where the marks do", async () => {
+  const bags = records([15, 30, 42, 70].map((l, i) => [`bag-${i}`, "Bag", "Bag", 0, [[l, 500 + 20 * l, 0, "2 lb"]]]));
+  const scale = chartScale(bags, "backpacks", true);
+  const { from, skip, x0, dx } = scale;
+  // The middle of the strip that stands for the omitted part, as a share of the chart's width.
+  const strip = (from + 1 - x0) / dx;
+  const seen = async (x: number) =>
+    (await draw(bags, 348, 1000, null, false, false, async () => {}, [], scale, { x, y: 0, kx: 4, ky: 1 })).seen;
+  expect(await seen(strip - 0.25)).toMatch(new RegExp(` to ${from} L, ${from}–${from + skip + 2} L omitted, `));
+  expect(await seen(strip)).toContain(`, ${from + skip + 2} to `);
+});
+
 it("leaves a gap just under 20 L at the same scale as the rest of the chart", async () => {
   const bags = records([10, 20, 39.9].map((l, i) => [`bag-${i}`, "Bag", "Bag", 0, [[l, 900, 0, "2 lb"]]]));
   const result = await draw(

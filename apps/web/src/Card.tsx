@@ -23,6 +23,7 @@ import { BODY_CENTRES, bodyFoot, DRAWINGS, dropPercent, shiftClass } from "./dra
 import { ESTIMATE, fabricGrade, formatFabric, formatGrams, shownBase, shownFabrics } from "./format.ts";
 import { geometryCodes, listingGeometry } from "./listing-geometry.ts";
 import {
+  bagFabricPath,
   CLASS_NAMES,
   cardKeys,
   externalHref,
@@ -155,6 +156,7 @@ export function cardHrefs(model: PublicModel): string[] {
       b.packedSize?.source,
       b.packedWeight?.source,
       b.shoulderStrap?.source,
+      b.waistFit?.source,
       facts.laptopAccess?.source,
       facts.laptopFits?.source,
       ...facts.zips.map(({ source }) => source),
@@ -866,6 +868,21 @@ function WeightConversion(props: { build: PublicBuild }) {
   );
 }
 
+function LengthRange(props: { label: string; range: NonNullable<PublicBuild["waistFit"]>; build: string }) {
+  return (
+    <div>
+      <dt>{props.label}</dt>
+      <dd>
+        <ByUnits
+          metric={`${props.range.minMm / 10}–${formatCm(props.range.maxMm, false)}`}
+          imperial={`${props.range.minInches}–${formatInches(props.range.maxInches, false)}`}
+        />
+        <Per source={props.range.source} what={props.label.toLowerCase()} build={props.build} credit />
+      </dd>
+    </div>
+  );
+}
+
 /**
  * One build's spec grid. On a bag page (`bag`), a build that lists no style names its fabric class instead, and
  * `perLitre`, the range across the model's builds, follows the build's own grams per litre.
@@ -880,6 +897,8 @@ function Specs(props: { build: PublicBuild; subject: string; bag: boolean; perLi
   const styles = shownFabrics(b);
   const grades = props.bag && styles.length === 0 ? [formatFabric(b.fabric)] : styles;
   const base = props.bag ? shownBase(b) : undefined;
+  // Only a bag page links a fabric by its family: the lists keep to their size limits.
+  const notePath = (style: string) => (props.bag ? bagFabricPath(style, b) : fabricNotePath(style));
   return (
     <dl class="specs">
       <div>
@@ -986,18 +1005,10 @@ function Specs(props: { build: PublicBuild; subject: string; bag: boolean; perLi
         )}
       </Show>
       <Show when={props.bag && b.shoulderStrap}>
-        {(strap) => (
-          <div>
-            <dt>Shoulder strap</dt>
-            <dd>
-              <ByUnits
-                metric={`${strap().minMm / 10}–${formatCm(strap().maxMm, false)}`}
-                imperial={`${strap().minInches}–${formatInches(strap().maxInches, false)}`}
-              />
-              <Per source={strap().source} what="shoulder strap" build={props.subject} credit />
-            </dd>
-          </div>
-        )}
+        {(strap) => <LengthRange label="Shoulder strap" range={strap()} build={props.subject} />}
+      </Show>
+      <Show when={props.bag && b.waistFit}>
+        {(waist) => <LengthRange label="Waist" range={waist()} build={props.subject} />}
       </Show>
       {/* The fabric, named once on the card: the build's exact fabric and grade, each linked to its fabric note. The
           maker's own wording stays in the data; the fabric notes say who makes what. */}
@@ -1009,7 +1020,7 @@ function Specs(props: { build: PublicBuild; subject: string; bag: boolean; perLi
               {(grade, i) => (
                 <>
                   {i() > 0 ? " · " : ""}
-                  <Show when={fabricNotePath(grade)} fallback={grade}>
+                  <Show when={notePath(grade)} fallback={grade}>
                     {(href) => <a href={href()}>{grade}</a>}
                   </Show>
                 </>
@@ -1019,7 +1030,7 @@ function Specs(props: { build: PublicBuild; subject: string; bag: boolean; perLi
               {(style) => (
                 <>
                   {" · "}
-                  <Show when={fabricNotePath(style())} fallback={style()}>
+                  <Show when={notePath(style())} fallback={style()}>
                     {(href) => <a href={href()}>{style()}</a>}
                   </Show>
                   {" base"}
