@@ -11,7 +11,7 @@ import { blockInlines, contentPages, inlines, loadContent } from "../build/notes
 import { BagsPage } from "../src/BagsPage.tsx";
 import { fabricPath } from "../src/content-routes.ts";
 import { HomePage } from "../src/HomePage.tsx";
-import { FAMILY_NOTES, fabricNotePath } from "../src/listing-view.ts";
+import { bagFabricPath } from "../src/listing-view.ts";
 import type { Block } from "../src/markdown.ts";
 import { initDirectory } from "../src/scripts/directory-dom.ts";
 
@@ -31,6 +31,7 @@ const UNDECIDED = ["uhmwpe: comparison"];
 /** Where a fabric is left out on purpose, and why. Remove a line once the fabric is there. */
 const LEFT_OUT: Readonly<Record<string, Readonly<Record<string, string>>>> = {
   home: { uhmwpe: "its fabrics, ULTRA, DCF and Graflyte, are listed instead (D411)" },
+  "bag page link": { uhmwpe: "no fabric is just UHMWPE; ULTRA, DCF, Graflyte and Axodyne each link to their own part" },
   "note's bags": { polyester: "the list links to a backpack page, and polyester has none (D675)" },
   "backpack page": {
     polyester: "no page for now (D675)",
@@ -76,14 +77,17 @@ const linked = (blocks: readonly Block[]): Set<string> =>
       .flatMap((inline) => (inline.kind === "link" ? [inline.href.replace(/#.*/, "")] : [])),
   );
 
-/** A bag in one fabric: a listed one, or a grade by the name bags give it. */
-function madeUp(base: PublicModel, id: string): PublicModel {
+/** A bag in one fabric, named as the catalogue names it. */
+function madeUp(
+  base: PublicModel,
+  id: string,
+  shell: PublicModel["builds"][number]["shellFabrics"][number],
+): PublicModel {
   const [first] = base.builds;
   if (!first) throw new Error("the catalogue's first bag has no version");
-  const { alsoFabrics: _, ...build } = first;
-  const style = GRADES[id] ?? id;
+  const { alsoFabrics: _, secondaryFabrics: _second, baseFabric: _base, ...build } = first;
   const fabric = (id in GRADES ? "uhmwpe" : id) as Fabric;
-  return { ...base, slug: id, builds: [{ ...build, slug: id, fabric, shellFabrics: [{ style, family: style }] }] };
+  return { ...base, slug: id, builds: [{ ...build, slug: id, fabric, shellFabrics: [shell] }] };
 }
 
 /** The names on the visible buttons of the Fabric filter on `/bags`. A button shows only while it finds a bag. */
@@ -107,8 +111,14 @@ it("has every fabric in the data in each place it should be", () => {
   const fabrics = [...new Set([...listed, ...noted])].filter((id) => !NOT_FABRICS.includes(id));
   const [base] = models;
   if (!base) throw new Error("the catalogue has no bag");
-  // A fabric that is neither listed nor in GRADES gets no bag, so the filter and its note's bags are reported missing.
-  const bags = fabrics.filter((id) => listed.has(id) || id in GRADES).map((id) => madeUp(base, id));
+  // A fabric that is neither listed nor in GRADES gets no bag, so each place that needs one is reported missing.
+  const bags = fabrics.flatMap((id) => {
+    const grade = GRADES[id];
+    const shell = grade
+      ? { style: grade, family: grade }
+      : builds.find((b) => b.fabric === id && !b.alsoFabrics)?.shellFabrics[0];
+    return shell ? [madeUp(base, id, shell)] : [];
+  });
 
   const content = loadContent(join(repo, "content/materials"), repo);
   const articles = new Map(
@@ -129,7 +139,6 @@ it("has every fabric in the data in each place it should be", () => {
   const comparison = linked(section(blocks("compare"), "tradeoffs"));
   const glossary = linked(blocks("glossary"));
   const filters = filterNames(bags);
-  const named = new Set([...FAMILY_NOTES.values()].map((href) => href.replace(/#.*/, "")));
   const pages = new Set<string>(FABRIC_PAGES.map(({ id }) => id));
 
   const places: Record<string, (id: string) => boolean> = {
@@ -139,7 +148,10 @@ it("has every fabric in the data in each place it should be", () => {
     comparison: (id) => comparison.has(fabricPath(id)),
     glossary: (id) => glossary.has(fabricPath(id)),
     "bag filter": (id) => filters.has(label(id)),
-    "bag page link": (id) => named.has(fabricPath(id)) || fabricNotePath(GRADES[id] ?? "") === fabricPath(id),
+    "bag page link": (id) => {
+      const build = bags.find(({ slug }) => slug === id)?.builds[0];
+      return build?.shellFabrics.some(({ style }) => bagFabricPath(style, build) === fabricPath(id)) ?? false;
+    },
     "note's bags": (id) => {
       const article = articles.get(id);
       return pages.has(id) || article?.bags !== undefined || article?.makerNames !== undefined;

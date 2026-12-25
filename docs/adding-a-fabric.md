@@ -7,8 +7,8 @@ There are three kinds:
 
 - **A listed fabric** (`nylon`, `canvas`): bags are listed and filtered under it. Do every step.
 - **A grade with its own note** (ULTRA, Graflyte, DCF): its bags are listed as UHMWPE. Skip the steps marked *listed*.
-- **A grade without a note** (Axodyne, Ultradyne): only a row in `data/materials.yaml` and a fabric card, which links to a
-  section of another note.
+- **A grade without a note** (Axodyne, Ultradyne): only a row in `data/materials.yaml`, a fabric card and, where another
+  note has a section on it, the link from a bag page to that section.
 
 Ask the owner before adding a public address: `/fabrics/<id>`, and separately `/backpacks/<id>`.
 
@@ -59,7 +59,7 @@ with its reason in `LEFT_OUT` there, and a grade with its own note needs a line 
 | Filter buttons (`NAMES` in `apps/web/src/scripts/directory-dom.ts`) | Add the name, unless it is the id with a capital first letter | `fabric-places` (`bag filter`) |
 | Chart (*listed*): `fabrics`, `light` and `night` in `apps/web/build/weight-scale.ts` | Add the name and a colour for each theme | The deploy gate refuses the chart's data |
 | Chart schema (*listed*): `packages/schema/src/weight-chart.ts` | Add the name to the list, raise its three counts and the highest index (`index.max`) | Type check for the name; the deploy gate for the rest |
-| Chart key (*listed*): `apps/web/src/weight/plot.css` | Add a `#vplot small span:nth-child(n)` rule with the light colour, for the key shown before the chart loads | `bun run test:e2e e2e/weight-chart.spec.ts`, once a listed bag uses it |
+| Chart key (*listed*): `apps/web/src/weight/plot.css` | Add a `#vplot small span:nth-child(n)` rule with the light colour, for the key shown before the chart loads | `bun run build`, then `bunx playwright test e2e/weight-chart.spec.ts`, once a listed bag uses it. It only proves the colour is somewhere in the chart: look at the swatch too |
 
 ## A backpack page (`/backpacks/<id>`)
 
@@ -67,14 +67,15 @@ with its reason in `LEFT_OUT` there, and a grade with its own note needs a line 
 | --- | --- | --- |
 | `FABRIC_PAGES` in `packages/deploy/src/fabric-pages.ts` | Add a row. The routes, sitemap, deploy gate, preview check and Lighthouse list read it | `fabric-places` (`backpack page`) |
 | `FABRIC_TEXTS` in `apps/web/src/listing-view.ts` | Add its paragraph | Type check |
-| `packages/deploy/route-budgets.json` | Add the page, its numbered pages and its comparison beside the other fabrics' | `bun run size` after a build names a page with no row |
-| Tests that list these pages | Add the page to each | `bun run test`, and `bun run test:e2e e2e/content.spec.ts` for the sitemap |
+| `packages/deploy/route-budgets.json` | Add the page, its numbered pages and its comparison beside the other fabrics' | `bun run build`, then `bun run size`, names a page with no row |
+| Tests that list these pages | Add the page to each | `bun run test`; for the sitemap, `bun run build`, then `bunx playwright test e2e/content.spec.ts` |
 | `PAGES` in `e2e/fabric-pages.spec.ts` | Add the page | By hand |
 
 ## Last
 
 - **Sharing images:** run `bun apps/web/build/make-sharing.ts` and commit the new images. The build stops when one is missing.
 - **Browser tests for the note:** add it to `CONTENT` in `e2e/content.spec.ts`, and to `FIGURES` or `WITHOUT` in
-  `e2e/figures.spec.ts`. By hand. The menu order in `content.spec.ts` fails by itself.
+  `e2e/figures.spec.ts`. By hand. The menu order in `content.spec.ts` fails by itself. So does
+  `FABRIC_NOTES` in `e2e/site.spec.ts`, once a listed bag has a version in this fabric and one in another.
 - **`docs/public-site.md`:** add the id to the `/fabrics/<id>` and `/backpacks/<fabric>` rows. By hand.
 - **Size limits:** notes, `/fabrics` and the glossary share one limit. If a page goes over, ask; the limit does not move.
