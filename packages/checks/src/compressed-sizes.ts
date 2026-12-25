@@ -59,7 +59,7 @@ export async function measuredTogether<T>(judge: () => T): Promise<T> {
   } finally {
     list = undefined;
   }
-  // One piece at a time for each core: started all at once, thousands of compressions hold gigabytes between them.
+  // Two pieces at a time for each core keep every core busy; thousands started at once would hold gigabytes.
   const waiting = [...pieces];
   const compressInTurn = async () => {
     for (let piece = waiting.pop(); piece; piece = waiting.pop()) {
@@ -67,6 +67,6 @@ export async function measuredTogether<T>(judge: () => T): Promise<T> {
       sizes.set(key, (await compress()).length);
     }
   };
-  await Promise.all(Array.from({ length: availableParallelism() }, compressInTurn));
+  await Promise.all(Array.from({ length: availableParallelism() * 2 }, compressInTurn));
   return judge();
 }
