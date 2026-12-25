@@ -113,16 +113,20 @@ export function ArchivedCopy(
       {(href) => (
         <>
           {" "}
-          (
-          <ExtLink
-            href={href()}
-            name={"name" in props ? `archived copy of ${props.name}` : undefined}
-            id={"id" in props ? props.id : undefined}
-            labelledBy={"labelledBy" in props ? props.labelledBy : undefined}
-          >
-            archived copy
-          </ExtLink>
-          )
+          {/* The link's arrow is an inline block, which a line may break beside: only the `<wbr>` lets this one break. */}
+          <span class="nb">
+            (
+            <ExtLink
+              href={href()}
+              name={"name" in props ? `archived copy of ${props.name}` : undefined}
+              id={"id" in props ? props.id : undefined}
+              labelledBy={"labelledBy" in props ? props.labelledBy : undefined}
+            >
+              archived <wbr />
+              copy
+            </ExtLink>
+            )
+          </span>
         </>
       )}
     </Show>

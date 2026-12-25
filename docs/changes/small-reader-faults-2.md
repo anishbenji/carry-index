@@ -7,3 +7,4 @@
 
 - Printed bag pages and lists no longer leave a blank block where the airline bars had not loaded, or a blank last page.
 - A long source name in a spec cell, such as "FilmPhotography.eu", no longer breaks in the middle of the word.
+- The closing bracket after an "archived copy" link no longer drops onto a line of its own.

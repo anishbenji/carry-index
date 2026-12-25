@@ -2947,6 +2947,13 @@
     "proof": "Run 25 Dec 2026: on the styles before the fix it failed desktop-light, 2 lines where 1 was expected, at 320 px."
   },
   {
+    "file": "card-facts.spec.ts",
+    "title": "the bracket after an archived copy link stays beside its arrow at every phone width, and never widens the page",
+    "tag": "once",
+    "reason": "Sets every fifth width from 320 to 480 px itself; dark changes colour only.",
+    "proof": "PROOF"
+  },
+  {
     "file": "controls-steady.spec.ts",
     "title": "the units switch shows a saved choice before its script runs",
     "tag": "once",
