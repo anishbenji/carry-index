@@ -1,0 +1,156 @@
+model:
+  id: bellroy-venture-grab-pack-27l
+  brand: bellroy
+  label: Venture Grab Pack 27L
+  family: Venture Grab Pack
+  category: backpack
+  category_reason: "Bellroy's page title calls it a small duffel bag; its fixed shoulder straps and flat back panel make it a backpack."
+  sub_styles: [haul-pack]
+  carry_modes: [backpack_straps, hand]
+  use: [travel, outdoor]
+  build_class: structured
+  drawings:
+  - file: drawings/bellroy-venture-grab-pack-27l/sketch/bellroy-venture-grab-pack-27l-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: bellroy-venture-grab-pack-27l-coated-baida-ripstop
+    credit: Carry Journal
+    permission: own
+  - file: drawings/bellroy-venture-grab-pack-27l/sketch/bellroy-venture-grab-pack-27l-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: bellroy-venture-grab-pack-27l-coated-baida-ripstop
+    credit: Carry Journal
+    permission: own
+  - file: drawings/bellroy-venture-grab-pack-27l/sketch/bellroy-venture-grab-pack-27l-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: bellroy-venture-grab-pack-27l-coated-baida-ripstop
+    credit: Carry Journal
+    permission: own
+  - file: drawings/bellroy-venture-grab-pack-27l/sketch/bellroy-venture-grab-pack-27l-sketch-side.svg
+    kind: drawing
+    view: side
+    shows_variant: bellroy-venture-grab-pack-27l-coated-baida-ripstop
+    credit: Carry Journal
+    permission: own
+  - file: drawings/bellroy-venture-grab-pack-27l/sketch/bellroy-venture-grab-pack-27l-sketch-open.svg
+    kind: drawing
+    view: open
+    label: Main compartment
+    shows_variant: bellroy-venture-grab-pack-27l-coated-baida-ripstop
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews:
+  - source: pack-hacker-bellroy-venture-grab-pack
+    covers: "The coated front, hardware and harness held up well over two weeks of use."
+    used_for: []
+  pitch:
+    text: "A backpack with an open main compartment for bulky or awkwardly shaped kit."
+    basis: ours
+    decided: '2026-12-23'
+    source: bellroy-venture-grab-pack-27l
+variants:
+- id: bellroy-venture-grab-pack-27l-coated-baida-ripstop
+  name: Venture Grab Pack 27L
+  page: bellroy-venture-grab-pack-27l
+  link:
+    url: https://bellroy.com/products/venture-grab-pack
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell:
+    - coated-baida-ripstop
+    shell_as_written: Coated Baida Ripstop
+  volume_l: 27
+  weight_g: 840
+  dims_cm:
+    h: 51
+    w: 30
+    d: 18
+  as_written:
+    weight: 29.6oz
+    volume: 27L
+    dims: "External Dimensions 20.1 × 11.8 × 7.1in"
+  shoulder_strap:
+    cm: [56, 72]
+    in: [22, 28.3]
+  units:
+    weight:
+      metric: { g: 840, from: maker }
+      imperial: { lb: 1.85, shown: 29.6 oz, from: maker }
+    dims:
+      metric: { cm: [51, 30, 18], from: maker }
+      imperial: { in: [20.1, 11.8, 7.1], from: maker }
+  price:
+    amount: 155
+    currency: USD
+    seller: bellroy
+  warranty: Bellroy covers faults in materials and workmanship for 6 years.
+  colourways:
+  - name: Black
+    shell: coated-baida-ripstop
+  - name: Chestnut
+    shell: coated-baida-ripstop
+  - name: Deep Ocean
+    shell: coated-baida-ripstop
+  - name: Fog
+    shell: coated-baida-ripstop
+  - name: Safari
+    shell: coated-baida-ripstop
+  - name: Woodlands
+    shell: coated-baida-ripstop
+  checks:
+  - date: '2026-12-24'
+    source: bellroy-venture-grab-pack-27l
+    basis: page
+    method: Maker page for this size in the US view (oz, inches, USD), and the catalogue record behind that page for style BVPA (g, cm). Unlabelled dimensions read as H × W × D.
+    fields:
+    - name
+    - fabric.shell
+    - volume_l
+    - weight_g
+    - dims_cm
+    - price
+    - warranty
+    - colourways
+    - shoulder_strap
+  card:
+    opens:
+      value: clamshell
+      words: "Three-sided clamshell opening"
+      basis: page
+      source: bellroy-venture-grab-pack-27l
+      read: '2026-12-24'
+      quote: "Three-sided clamshell opening for big access to main drop-in section"
+    laptop_access: null
+    laptop_fits: null
+    zips:
+    - words: "Uncoated YKK main zip"
+      basis: page
+      source: bellroy-venture-grab-pack-27l
+      read: '2026-12-24'
+      quote: "YKK main zipper, uncoated for a smooth run around the opening"
+    max_load: null
+    hip_belt: null
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets: null
+    hidden_pocket: null
+    luggage_pass_through:
+      value: true
+      basis: page
+      source: bellroy-venture-grab-pack-27l
+      read: '2026-12-24'
+      quote: "Horizontal luggage pass-through that doubles as a grab handle"
+features:
+- id: bellroy-venture-grab-pack-27l-feature
+  text: "Lay the pack on its front and the shoulder pads fall clear of the opening."
+  scope: design
+  status: approved
+  sources:
+  - bellroy-venture-grab-pack-27l
+  applies_to:
+  - bellroy-venture-grab-pack-27l-coated-baida-ripstop
+claims: []

@@ -550,7 +550,7 @@ export function initDirectory(doc: Document): void {
       chosen = empty;
       clearFields();
       change(true);
-      (groups.find((group) => group.key === "maker")?.pills.find(({ pill }) => !pill.hidden)?.pill ?? select).focus();
+      openButton.focus({ preventScroll: true });
     });
     panel.append(...groups.map(({ box }) => box), field);
     if (packControls) field.append(reset);
@@ -608,6 +608,11 @@ export function initDirectory(doc: Document): void {
     openButton.setAttribute("aria-expanded", String(open));
   };
   openButton.addEventListener("click", () => setOpen(panel.hidden !== false));
+  panel.addEventListener("keydown", ({ key }) => {
+    if (key !== "Escape") return;
+    setOpen(false);
+    openButton.focus();
+  });
 
   const onScreen = (el: Element): boolean => {
     const { top, bottom } = el.getBoundingClientRect();

@@ -109,6 +109,15 @@ const imperialWeight = z.strictObject({
 /** A size in inches, positive and under 100 in. */
 const inches = z.number().positive().max(100);
 
+/** A length range the maker prints in both systems, with its source. */
+const lengthRange = z.strictObject({
+  minMm: wholeMm,
+  maxMm: wholeMm,
+  minInches: inches,
+  maxInches: inches,
+  source: checkedSource,
+});
+
 /** Kept for consumers of older catalogue exports. The site now ranks bags at render time. */
 const rank = z.strictObject({ position: z.int().positive().max(1000), of: z.int().positive().max(1000), line: label });
 
@@ -218,15 +227,9 @@ const publicBuild = bagSchema.extend({
       source: checkedSource,
     })
     .optional(),
-  shoulderStrap: z
-    .strictObject({
-      minMm: wholeMm,
-      maxMm: wholeMm,
-      minInches: inches,
-      maxInches: inches,
-      source: checkedSource,
-    })
-    .optional(),
+  shoulderStrap: lengthRange.optional(),
+  /** The waists a bag worn on its own waist strap fits. Not the strap's length, which leaves out the bag itself. */
+  waistFit: lengthRange.optional(),
   /** The shell fabric as the maker writes it. */
   fabricAsNamed: text.nullable(),
   /** The shell's listed fabrics (`data/materials.yaml`): the style (`ULTRA 400X`) and its family (`ULTRA X`). */
@@ -478,6 +481,18 @@ export interface BagEndpoint<T> {
   versions: readonly [PublicBuild, ...PublicBuild[]];
 }
 
+/**
+ * One version's laptop entry in the comparison table, `words` its full form for screen readers when `text` is short.
+ * `inches` is null for a laptop pocket with no size on record; `per` names the source when the laptop is one that
+ * someone other than the maker says fits.
+ */
+export interface LaptopFigure {
+  text: string;
+  words?: string;
+  inches: number | null;
+  per?: string;
+}
+
 export type BagRange = readonly [BagEndpoint<number>, BagEndpoint<number>];
 
 export interface BagSummary {
@@ -496,6 +511,6 @@ export interface BagSummary {
   prices: readonly { currency: string; range: BagRange }[];
   priced: number;
   fabrics: readonly BagEndpoint<string>[];
-  laptops: readonly BagEndpoint<number | null>[];
+  laptops: readonly BagEndpoint<LaptopFigure | null>[];
   openings: readonly BagEndpoint<string | null>[];
 }

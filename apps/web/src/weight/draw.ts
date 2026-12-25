@@ -354,6 +354,8 @@ export async function draw(
   ];
   // Three figures tell the two ends apart at the closest zoom.
   const range = (...ends: number[]) => ends.map((n) => +n.toPrecision(3)).join(" to ");
-  const seen = `Bags in view: ${screen.filter((s) => s.active).length}, ${range(real(x0), edge)} L${strip ? `, ${notice}` : ""}, ${range(low / u, (low + dy) / u)} ${imperial ? "lb" : "g"}`;
+  /** An end of the view inside the omitted part is spoken as `side`, the end of the part that shows. */
+  const shown = (v: number, side: number) => (strip && v > a && v < b ? side : v);
+  const seen = `Bags in view: ${screen.filter((s) => s.active).length}, ${range(shown(real(x0), b), shown(edge, a))} L${strip ? `, ${notice}` : ""}, ${range(low / u, (low + dy) / u)} ${imperial ? "lb" : "g"}`;
   return { shapes, screen, packed, plot, unplaced, seen };
 }

@@ -1,5 +1,5 @@
-import type { BagEndpoint, BagRange, BagSummary, PublicBuild, PublicModel } from "@cj/schema";
-import { openingFact } from "./card-facts.ts";
+import type { BagEndpoint, BagRange, BagSummary, LaptopFigure, PublicBuild, PublicModel } from "@cj/schema";
+import { laptopFigure, openingFact } from "./card-facts.ts";
 import type { Range } from "./comparison-marks.ts";
 import { fabricGrade, formatFabric } from "./format.ts";
 import { formatPounds } from "./scripts/units.ts";
@@ -49,15 +49,20 @@ function orderedVersions(model: PublicModel): PublicBuild[] {
   return versions.sort((a, b) => rank(a) - rank(b));
 }
 
-function groupFigures<T>(versions: readonly PublicBuild[], read: (build: PublicBuild) => T): BagEndpoint<T>[] {
-  const groups = new Map<T, [PublicBuild, ...PublicBuild[]]>();
+function groupFigures<T>(
+  versions: readonly PublicBuild[],
+  read: (build: PublicBuild) => T,
+  keyOf: (value: T) => unknown = (value) => value,
+): BagEndpoint<T>[] {
+  const groups = new Map<unknown, { value: T; versions: [PublicBuild, ...PublicBuild[]] }>();
   for (const version of versions) {
     const value = read(version);
-    const matching = groups.get(value);
-    if (matching) matching.push(version);
-    else groups.set(value, [version]);
+    const key = keyOf(value);
+    const matching = groups.get(key);
+    if (matching) matching.versions.push(version);
+    else groups.set(key, { value, versions: [version] });
   }
-  return [...groups].map(([value, versions]) => ({ value, versions }));
+  return [...groups.values()];
 }
 
 function orderedFigures(versions: readonly PublicBuild[], read: (build: PublicBuild) => number): BagEndpoint<number>[] {
@@ -81,6 +86,9 @@ export function sizedModels(models: readonly PublicModel[]): PublicModel[] {
     return builds.length ? [{ ...model, builds, catalogueBuilds: allVersions(model) }] : [];
   });
 }
+
+/** Sizes in order, then a pocket with no size, then not known. */
+const laptopOrder = (figure: LaptopFigure | null) => (figure ? (figure.inches ?? 1000) : 1001);
 
 function ends(figures: readonly BagEndpoint<number>[]): BagRange {
   const low = figures[0];
@@ -139,8 +147,8 @@ export function modelSummary(model: PublicModel): BagSummary {
     prices,
     priced: current.filter((b) => b.listPrice !== null).length,
     fabrics: groupFigures(versions, (b) => fabricGrade(b) || formatFabric(b.fabric)),
-    laptops: groupFigures(versions, (b) => b.laptopInches).sort(
-      (a, b) => (a.value ?? Number.POSITIVE_INFINITY) - (b.value ?? Number.POSITIVE_INFINITY),
+    laptops: groupFigures(versions, laptopFigure, JSON.stringify).sort(
+      (a, b) => laptopOrder(a.value) - laptopOrder(b.value),
     ),
     openings: groupFigures(versions, (b) => openingFact(b).text),
   };

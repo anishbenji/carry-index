@@ -9,11 +9,12 @@ import type { Block } from "../src/markdown.ts";
 import { parseMarkdown } from "../src/markdown.ts";
 import { BagPage, Chart } from "../src/pages.tsx";
 import { FABRIC_PAGES } from "../src/routes.ts";
-import { applyUnits, initListingControls } from "../src/scripts/controls-dom.ts";
+import { applyUnits, initBootedListingControls } from "../src/scripts/controls-dom.ts";
 import { initDirectory } from "../src/scripts/directory-dom.ts";
 import { initListing } from "../src/scripts/listing-dom.ts";
 import { CATALOGUE, FROM_CATALOGUE } from "./fixtures.ts";
 import { openPanel } from "./pack-panel.ts";
+import { blockStorage } from "./shipped-controls.ts";
 
 // happy-dom gives import.meta.url no file path; Vitest runs from apps/web.
 const css = (name: string) => readFileSync(resolve(process.cwd(), "src", name), "utf8");
@@ -206,7 +207,8 @@ describe("the listing cards (A-8, A-10, A-11, A-12)", () => {
 describe("the build switch's status line (A-8)", () => {
   it("says the chosen version's weight and list price in the units shown, omitting price when unavailable", () => {
     const { root, doc } = listing();
-    initListingControls(doc, { storage: null, session: null });
+    blockStorage("localStorage", "sessionStorage");
+    initBootedListingControls(doc);
     const radio = root.querySelector<HTMLInputElement>('#bag-example-pack-30l .bsw input[value="2"]');
     if (!radio) throw new Error("no second build");
     radio.checked = true;
@@ -238,7 +240,8 @@ describe("the build switch's status line (A-8)", () => {
         drawings={{}}
       />
     ));
-    initListingControls(doc, { storage: null, session: null });
+    blockStorage("localStorage", "sessionStorage");
+    initBootedListingControls(doc);
     const radio = root.querySelector<HTMLInputElement>('#bag-example-pack-30l .bsw input[value="2"]');
     if (!radio) throw new Error("no second build");
     radio.checked = true;
@@ -317,11 +320,12 @@ describe("scroll boxes that do not scroll (A-16)", () => {
     if (!box) throw new Error("no scroll box");
     Object.defineProperty(box, "scrollWidth", { configurable: true, value: 960 });
     Object.defineProperty(box, "clientWidth", { configurable: true, value: 320 });
-    initListingControls(doc, { storage: null, session: null });
+    blockStorage("localStorage", "sessionStorage");
+    initBootedListingControls(doc);
     expect(box.getAttribute("tabindex")).toBe("0");
     dispose?.();
     const still = mount(() => <Chart models={CATALOGUE.models} />);
-    initListingControls(still.doc, { storage: null, session: null });
+    initBootedListingControls(still.doc);
     expect(still.root.querySelector(".chart-wrap")?.hasAttribute("tabindex")).toBe(false);
   });
 
@@ -333,7 +337,8 @@ describe("scroll boxes that do not scroll (A-16)", () => {
     Object.defineProperty(box, "clientWidth", { configurable: true, value: 320 });
     Object.defineProperty(box, "scrollHeight", { configurable: true, value: 800 });
     Object.defineProperty(box, "clientHeight", { configurable: true, value: 400 });
-    initListingControls(doc, { storage: null, session: null });
+    blockStorage("localStorage", "sessionStorage");
+    initBootedListingControls(doc);
     expect(box.getAttribute("tabindex")).toBe("0");
   });
 
@@ -362,7 +367,8 @@ describe("scroll boxes that do not scroll (A-16)", () => {
       ResizeObserver: StubResizeObserver,
     });
     Object.defineProperty(doc, "defaultView", { configurable: true, value: view });
-    initListingControls(doc, { storage: null, session: null });
+    blockStorage("localStorage", "sessionStorage");
+    initBootedListingControls(doc);
 
     expect(observed).toContain(box);
     expect(box.hasAttribute("tabindex")).toBe(false);
