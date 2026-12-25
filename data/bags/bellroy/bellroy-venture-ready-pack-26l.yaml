@@ -163,7 +163,7 @@ variants:
       quote: "New: luggage pass-through on the back"
 features:
 - id: bellroy-venture-ready-pack-26l-feature
-  text: "An angled zip lets you reach into a pocket with the front panel up or down without spilling the contents."
+  text: "An angled zip lets you reach into a pocket with the front panel up or down."
   scope: design
   status: approved
   sources:
