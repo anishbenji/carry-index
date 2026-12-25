@@ -60,7 +60,7 @@ Fabric weight in ounces per square yard. "10 oz duck" can be a nominal weight [^
 
 ### Canvas {#g-canvas}
 
-A plain-weave cloth that can be cotton or a blend such as polyester and cotton [^69][^70]. See [canvas](/fabrics/canvas).
+A plain-weave cloth that can be cotton, polyester or a blend of the two [^69][^70][^74]. See [canvas](/fabrics/canvas).
 
 ### Duck {#g-duck}
 

@@ -21,7 +21,7 @@ An independent fact-check on 23 Oct 2026 compared every number and claim on this
 
 - A reputable source on bottle-to-fibre vs textile-to-textile rPET, and on rPET vs virgin yarn quality.
 
-## Sources (32, numbered as on the page)
+## Sources (37, numbered as on the page)
 
 1. [Britannica — Polyethylene terephthalate](https://www.britannica.com/science/polyethylene-terephthalate)
 2. [Swicofil — Fibre density chart](https://www.swicofil.com/commerce/basic-information/yarn-manual/density-chart)
@@ -59,3 +59,4 @@ An independent fact-check on 23 Oct 2026 compared every number and claim on this
 34. [ALPAKA — Flight Pouch Pro](https://alpakagear.com/products/flight-pouch-pro)
 35. [ALPAKA — Flight Tote M](https://alpakagear.com/products/flight-tote-m)
 36. [ALPAKA — Flight Tote L](https://alpakagear.com/products/flight-tote-l)
+37. [Pack Hacker — Thule Aion 28L Backpack](https://packhacker.com/travel-gear/thule/aion-28l/)

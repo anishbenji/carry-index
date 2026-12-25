@@ -1,0 +1,164 @@
+model:
+  id: thule-aion-travel-backpack-28l
+  brand: thule
+  label: Aion Travel Backpack 28L
+  family: Aion
+  category: backpack
+  sub_styles: [travel-pack, daypack]
+  carry_modes: [backpack_straps, hand]
+  use: [edc, travel]
+  build_class: structured
+  drawings:
+  - file: drawings/thule-aion-travel-backpack-28l/sketch/thule-aion-travel-backpack-28l-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: thule-aion-travel-backpack-28l-waxed-p600-canvas
+    credit: Carry Journal
+    permission: own
+  - file: drawings/thule-aion-travel-backpack-28l/sketch/thule-aion-travel-backpack-28l-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: thule-aion-travel-backpack-28l-waxed-p600-canvas
+    credit: Carry Journal
+    permission: own
+  - file: drawings/thule-aion-travel-backpack-28l/sketch/thule-aion-travel-backpack-28l-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: thule-aion-travel-backpack-28l-waxed-p600-canvas
+    credit: Carry Journal
+    permission: own
+  - file: drawings/thule-aion-travel-backpack-28l/sketch/thule-aion-travel-backpack-28l-sketch-open.svg
+    kind: drawing
+    view: open
+    label: Main compartment
+    shows_variant: thule-aion-travel-backpack-28l-waxed-p600-canvas
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews:
+  - source: pack-hacker-thule-aion-28l
+    covers: "Clean and minimal for its size; expanding it adds depth and pulls the load backwards. Describes a 16-inch laptop sleeve."
+    used_for: []
+  pitch:
+    text: "A daypack that unzips to make room for a change of clothes."
+    basis: ours
+    decided: '2026-12-25'
+    source: pack-hacker-thule-aion-28l
+variants:
+- id: thule-aion-travel-backpack-28l-waxed-p600-canvas
+  name: Aion Travel Backpack 28L
+  page: thule-aion-travel-backpack-28l
+  link:
+    url: https://www.thule.com/en-us/backpacks/backpacking-travel-backpacks/thule-aion-travel-backpack-28l-_-3204721
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell:
+    - thule-waxed-p600-canvas
+    shell_as_written: Waxed P600 polyester canvas
+  volume_l: 28
+  expands_to_l: 32
+  weight_g: 1200
+  dims_cm:
+    h: 47
+    w: 28
+    d: 23
+  as_written:
+    weight: "1.2 kg; 2.7 lb"
+    volume: "28 L, expands to 32 L"
+    dims: "Dimensions (LxWxH) 28 x 23 x 47 cm; 11 x 9.1 x 18.5 in"
+  laptop:
+    max_in: 16
+  units:
+    weight:
+      metric: { g: 1200, from: maker }
+      imperial: { lb: 2.7, from: maker }
+    dims:
+      metric: { cm: [47, 28, 23], from: maker }
+      imperial: { in: [18.5, 11, 9.1], from: maker }
+  price:
+    amount: 199.95
+    currency: USD
+    seller: thule
+  colourways:
+  - name: Black
+    shell: thule-waxed-p600-canvas
+  - name: Nutria brown
+    shell: thule-waxed-p600-canvas
+  - name: Dark slate
+    shell: thule-waxed-p600-canvas
+  checks:
+  - date: '2026-12-25'
+    source: thule-aion-travel-backpack-28l
+    basis: page
+    method: "Maker pages for every colour of this size; US page for lb, inches and USD, UK page for kg and cm. L × W × H reordered to height, width, depth."
+    fields: [name, fabric.shell, volume_l, weight_g, dims_cm, expands_to_l, price, colourways]
+    note: "Pack Hacker lists 2.71 lb (1.2 kg) and the same size. Thule gives up to a 17-inch laptop here; Strolleria gives a 16-inch PC or MacBook for this size, Pack Hacker describes a 16-inch sleeve and WARDOW gives 15 inches, so the laptop figure is Strolleria's."
+  - date: '2026-12-25'
+    source: strolleria-thule-aion-28l
+    basis: page
+    method: "Retailer page for this size read live; it gives the largest laptop"
+    fields: [laptop]
+  card:
+    opens:
+      value: clamshell
+      words: "Horseshoe top zip or back clamshell"
+      basis: page
+      source: pack-hacker-thule-aion-28l
+      read: '2026-12-25'
+      quote: "You can either go from the horseshoe-style opening from the top or through the clamshell opening of the laptop compartment."
+    laptop_access:
+      value: own_compartment
+      basis: page
+      source: pack-hacker-thule-aion-28l
+      read: '2026-12-25'
+      quote: "From the laptop compartment, access to the main compartment is covered with a TPU (thermoplastic polyurethane) fabric divider."
+    laptop_fits:
+      value:
+        inches: 16
+        device: MacBook
+      basis: page
+      source: strolleria-thule-aion-28l
+      read: '2026-12-25'
+      quote: "Padded storage protects a 16\" PC/16\" MacBook and 12.9\" tablet"
+    zips:
+    - words: "YKK zips"
+      basis: page
+      source: pack-hacker-thule-aion-28l
+      read: '2026-12-25'
+      quote: "The zippers are ever-reliable YKK-branded ones, and the hardware (buckles, adjusters, etc.) is courtesy of Duraflex, also a reputable brand."
+    max_load: null
+    hip_belt:
+      value: attachment_points
+      words: "Aion Sling Bag, sold separately"
+      basis: page
+      source: pack-hacker-thule-aion-28l
+      read: '2026-12-25'
+      quote: "To be fair, Thule has thought of this, which is where the Aion Sling Bag comes into play and doubles as a hip belt."
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets:
+      value:
+        count: 1
+        kind: stretch
+      basis: page
+      source: pack-hacker-thule-aion-28l
+      read: '2026-12-25'
+      quote: "The Aion’s water bottle pocket is deep and does stretch (and has a gusset, too!)."
+    hidden_pocket: null
+    luggage_pass_through:
+      value: true
+      basis: page
+      source: pack-hacker-thule-aion-28l
+      read: '2026-12-25'
+      quote: "Also on the back panel is the luggage pass-through."
+features:
+- id: thule-aion-travel-backpack-28l-feature
+  text: "The divider doubles as a pocket for wet kit. You can roll it away at the bottom."
+  scope: design
+  status: approved
+  sources:
+  - pack-hacker-thule-aion-28l
+  applies_to:
+  - thule-aion-travel-backpack-28l-waxed-p600-canvas
+claims: []
