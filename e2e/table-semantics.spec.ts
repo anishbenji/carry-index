@@ -1,6 +1,9 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
+import { ONE_PAGE_SITE } from "./one-page.ts";
 import { gotoReady } from "./ready.ts";
+
+test.use({ baseURL: ONE_PAGE_SITE });
 
 const LISTING = "/backpacks/uhmwpe";
 const COMPARE = "/fabrics/compare";

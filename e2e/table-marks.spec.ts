@@ -3,6 +3,7 @@ import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import { comparisonFixture } from "./comparison-fixture.ts";
 import { exportedModels } from "./drawing-catalogue.ts";
+import { ONE_PAGE_LIST } from "./one-page.ts";
 import { comparisonOf, gotoReady, paged } from "./ready.ts";
 
 const LISTING = "/backpacks/uhmwpe";
@@ -181,7 +182,7 @@ test.describe("without JavaScript", () => {
 test("the comparison table marks best and weakest with a visible glyph, and weakest is not the link colour", async ({
   page,
 }) => {
-  await page.goto(LISTING);
+  await page.goto(ONE_PAGE_LIST);
   const table = page.locator("#table table");
   for (const [kind, glyph] of [
     ["best", "●"],
@@ -222,7 +223,7 @@ function hueGap(a: [number, number, number], b: [number, number, number]): numbe
 }
 
 test("axe finds no WCAG 2.2 AA violation in the comparison table's section", async ({ page }) => {
-  await gotoReady(page, LISTING);
+  await gotoReady(page, ONE_PAGE_LIST);
   const results = await new AxeBuilder({ page })
     .include("#table")
     .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22a", "wcag22aa", "best-practice"])

@@ -3,6 +3,7 @@ import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
 import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
+import { ONE_PAGE_LIST } from "./one-page.ts";
 
 const BAG = "/bags/aer-travel-pack-4-28l";
 
@@ -285,14 +286,12 @@ for (const [name, marker] of [
 
 test("the listing's jump links stay still at 412 px when HTML pauses mid-link", { tag: "@phone-light" }, async ({
   context,
-  baseURL,
 }) => {
-  if (!baseURL) throw new Error("no base URL");
   const cuts: readonly (readonly [link: string, prefix: string, href: string])[] = [
     ["Momentum Backpack 22L", "Mome", "#bag-alpaka-momentum-backpack"],
     ["City Pack Pro 2 20L", "City Pac", "#bag-aer-city-pack-pro-2-20l"],
   ];
-  const response = await context.request.get("/backpacks/uhmwpe");
+  const response = await context.request.get(ONE_PAGE_LIST);
   const html = await response.text();
   const nav = html.indexOf('<nav class="jump"');
   expect(nav, "the listing's jump navigation").toBeGreaterThan(0);
@@ -311,7 +310,7 @@ test("the listing's jump links stay still at 412 px when HTML pauses mid-link", 
     (url) => url.origin === origin && url.pathname !== "/backpacks/uhmwpe",
     async (route) => {
       const { pathname, search } = new URL(route.request().url());
-      await route.fulfill({ response: await route.fetch({ url: new URL(pathname + search, baseURL).href }) });
+      await route.fulfill({ response: await route.fetch({ url: new URL(pathname + search, ONE_PAGE_LIST).href }) });
     },
   );
   const twoFrames = (page: Page) =>

@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { exportedModels, heightScaleNote } from "./drawing-catalogue.ts";
+import { ONE_PAGE_LIST } from "./one-page.ts";
 
 const UHMWPE = "/backpacks/uhmwpe";
 
@@ -33,7 +34,7 @@ test.describe("without JavaScript", () => {
 });
 
 test("the scale note hides with no matching backpacks and returns with the full list", async ({ page }) => {
-  await page.goto(`${UHMWPE}?volume=998-999`);
+  await page.goto(`${ONE_PAGE_LIST}?volume=998-999`);
   const listed = exportedModels().filter(
     ({ category, builds }) =>
       category === "backpack" && builds.some((b) => [b.fabric, ...(b.alsoFabrics ?? [])].includes("uhmwpe")),

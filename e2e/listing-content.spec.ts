@@ -7,6 +7,7 @@ import { CATALOGUE } from "../apps/web/test/fixtures.ts";
 import { cardFigures } from "./card-figures.ts";
 import { bagPageFixture, comparisonFixture } from "./comparison-fixture.ts";
 import { exportedDrawingSets, exportedModels } from "./drawing-catalogue.ts";
+import { ONE_PAGE_LIST } from "./one-page.ts";
 import { cardPages, oneColumn, watch } from "./ready.ts";
 
 const LISTING = "/backpacks/uhmwpe";
@@ -60,7 +61,7 @@ test("the keyboard switches a listing card's version while its front and side dr
 
 test("sort by price and the build-class chips work on the cards and the table", { tag: "@light" }, async ({ page }) => {
   const problems = await watch(page);
-  await page.goto(LISTING);
+  await page.goto(ONE_PAGE_LIST);
   await expect(page.locator("[data-facets]").first()).toBeVisible();
   await page.locator("[data-facets-open]").click();
   const sort = page.locator("#cj-sort");
@@ -108,7 +109,7 @@ test("loading the listing island shifts no layout", { tag: "@light" }, async ({ 
       }
     }).observe({ type: "layout-shift", buffered: true });
   });
-  await page.goto(LISTING, { waitUntil: "load" });
+  await page.goto(ONE_PAGE_LIST, { waitUntil: "load" });
   await expect(page.locator("[data-facets][data-ready]")).toBeVisible();
   const button = page.locator("#table .sort-btn").first();
   await expect(button).toBeVisible();
@@ -514,7 +515,7 @@ test("the table and cards start together and give the same order for each shared
   page,
 }) => {
   await comparisonFixture(page, LISTING);
-  await page.goto(LISTING);
+  await page.goto(ONE_PAGE_LIST);
   await page.locator("[data-facets-open]").click();
   const sort = page.locator("#cj-sort");
   await expect(sort).toBeVisible();

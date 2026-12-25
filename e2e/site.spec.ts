@@ -7,7 +7,8 @@ import type { DrawingSet } from "../apps/web/src/drawings.ts";
 import { readPhotos } from "../packages/pipeline/src/catalogue.ts";
 import { approvedViews, exportedDrawingSets, exportedModels } from "./drawing-catalogue.ts";
 import { MENU } from "./journal.ts";
-import { gotoReady, oneColumn, watch } from "./ready.ts";
+import { ONE_PAGE_LIST } from "./one-page.ts";
+import { comparisonOf, gotoReady, oneColumn, paged, watch } from "./ready.ts";
 
 const LISTING = "/backpacks/uhmwpe";
 
@@ -30,7 +31,7 @@ const controlsPattern = (name: "controls" | "bag-controls" | "home-controls" | "
   new RegExp(`/assets/${name}-[A-Za-z0-9_-]{8}\\.js$`);
 const controlsFor = (path: string) =>
   controlsPattern(
-    path === LISTING || path === "/backpacks"
+    path === LISTING || path === ONE_PAGE_LIST || path === "/backpacks"
       ? "listing-controls"
       : path === "/bags"
         ? "home-controls"
@@ -68,11 +69,16 @@ test("the listing and every bag page load with only their boot and control scrip
   const bags = await bagPaths(page);
   expect(bags.length).toBeGreaterThan(0);
   const titles = new Set<string>();
-  for (const path of [LISTING, ...bags]) {
-    expect(path).toMatch(/^\/(?:backpacks\/uhmwpe|bags\/[a-z0-9]+(?:-[a-z0-9]+)*)$/);
+  const islands: Record<string, string> = {
+    [LISTING]: (await paged(page.request, LISTING)) ? "large-list" : "bags",
+    [ONE_PAGE_LIST]: "bags",
+  };
+  for (const path of [LISTING, ONE_PAGE_LIST, ...bags]) {
+    expect(new URL(path, ONE_PAGE_LIST).pathname).toMatch(/^\/(?:backpacks\/uhmwpe|bags\/[a-z0-9]+(?:-[a-z0-9]+)*)$/);
     const response = await page.goto(path);
     expect(response?.status(), path).toBe(200);
-    const facets = path === LISTING ? [expect.stringMatching(/^\/assets\/bags-[A-Za-z0-9_-]{8}\.js$/)] : [];
+    const island = islands[path];
+    const facets = island ? [expect.stringMatching(new RegExp(`^/assets/${island}-[A-Za-z0-9_-]{8}\\.js$`))] : [];
     await expect
       .poll(() => scriptFilesOf(page), { message: path })
       .toEqual([expect.stringMatching(new RegExp(`^${controlsFor(path).source}`)), ...facets]);
@@ -626,7 +632,7 @@ test("a page opened hidden requests the controls module before it is shown", { t
     };
   });
   const controls = page.waitForRequest(controlsPattern("listing-controls"));
-  await page.goto(LISTING);
+  await page.goto(ONE_PAGE_LIST);
   await controls;
   expect(await page.evaluate(() => document.hidden)).toBe(true);
   await page.evaluate(() => (window as unknown as { cjShow: () => void }).cjShow());
@@ -973,10 +979,10 @@ async function layOutEverything(page: Page): Promise<void> {
   });
 }
 
-for (const path of [LISTING, ONE_BUILD_BAG, MULTI_BUILD_BAG, "/no-such-page"]) {
+for (const path of [ONE_PAGE_LIST, ONE_BUILD_BAG, MULTI_BUILD_BAG, "/no-such-page"]) {
   test(`axe finds no WCAG 2.2 AA or best-practice violation on the ${path} template`, async ({ page }) => {
     // Listing axe run (~3,200 elements) takes 11-17 s under parallel workers; needs slow timeout.
-    if (path === LISTING) test.slow();
+    if (path === ONE_PAGE_LIST) test.slow();
     await gotoReady(page, path);
     await layOutEverything(page);
     const results = await new AxeBuilder({ page }).withTags(AXE_TAGS).analyze();
@@ -988,9 +994,9 @@ for (const path of [LISTING, ONE_BUILD_BAG, MULTI_BUILD_BAG, "/no-such-page"]) {
 }
 
 for (const [path, width] of [
-  [LISTING, "the project's"],
-  [LISTING, 320],
-  [LISTING, 768],
+  [ONE_PAGE_LIST, "the project's"],
+  [ONE_PAGE_LIST, 320],
+  [ONE_PAGE_LIST, 768],
   ["/backpacks", "the project's"],
 ] as const) {
   const name = typeof width === "number" ? `${width}px` : "the project's";
@@ -1072,7 +1078,7 @@ test("the keyboard reaches every link and revealed control in page order on the 
 }, async ({ page }) => {
   // ~555 sequential Tab presses take 18-30 s under heavy load; needs slow timeout.
   test.slow();
-  await expectKeyboardWalk(page, LISTING);
+  await expectKeyboardWalk(page, ONE_PAGE_LIST);
 });
 
 test("the keyboard reaches every link and revealed control in page order on a bag page, with a visible focus ring", {
@@ -1159,7 +1165,7 @@ test("the first Tab shows the skip link, which moves focus and the scroll to the
 test("after a click on text inside main, Tab carries on from there, not from the top of main", {
   tag: "@light",
 }, async ({ page }) => {
-  await gotoReady(page, LISTING);
+  await gotoReady(page, ONE_PAGE_LIST);
   const heading = page.getByRole("heading", { name: "Full comparison table" });
   await heading.click();
   await page.keyboard.press("Tab");
@@ -1173,7 +1179,7 @@ test("after a click on text inside main, Tab carries on from there, not from the
 });
 
 test("the listing's jump nav links to its five sections, and each exists", { tag: "@once" }, async ({ page }) => {
-  await page.goto(LISTING);
+  await page.goto(ONE_PAGE_LIST);
   const nav = page.getByRole("navigation", { name: "Jump to a section or backpack" });
   for (const [name, id] of [
     ["Chart", "map"],
@@ -1192,7 +1198,7 @@ test("the listing island loads only after interaction, and only on the listing",
   page.on("request", (request) => requested.push(new URL(request.url()).pathname));
   await page.goto(ONE_BUILD_BAG);
   await page.locator("main").click({ position: { x: 1, y: 1 } });
-  await page.goto(LISTING);
+  await page.goto(ONE_PAGE_LIST);
   // Time for a wrongly eager request to show.
   await page.waitForTimeout(500);
   expect(requested.filter((p) => /^\/assets\/listing-[A-Za-z0-9_-]{8}\.js$/.test(p))).toEqual([]);
@@ -1209,7 +1215,7 @@ test("no page scrolls sideways at 320 px wide at 100% or 200% text size (N12)", 
   const bags = await bagPaths(page);
   await page.setViewportSize({ width: 320, height: 640 });
   const cdp = await page.context().newCDPSession(page);
-  for (const path of [LISTING, ...bags, "/no-such-page"]) {
+  for (const path of [LISTING, ONE_PAGE_LIST, ...bags, "/no-such-page"]) {
     await cdp.send("Page.setFontSizes", { fontSizes: { standard: 32 } });
     await gotoReady(page, path);
     const enlarged = await page.evaluate(() => ({
@@ -1232,7 +1238,7 @@ test("on a phone the weight column shows beside the model column, and the header
   tag: "@phone-light",
 }, async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 740 });
-  await gotoReady(page, LISTING);
+  await gotoReady(page, ONE_PAGE_LIST);
   const table = page.locator(".table-scroll");
   await table.scrollIntoViewIfNeeded();
   const header = () =>
@@ -1316,7 +1322,7 @@ test("on a narrow phone a weight's note leaves the weight column in view, in bot
   tag: "@phone-light",
 }, async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 });
-  await gotoReady(page, LISTING);
+  await gotoReady(page, ONE_PAGE_LIST);
   const table = page.locator(".table-scroll");
   await table
     .locator("tbody [data-g]")
@@ -1366,7 +1372,7 @@ test("on a narrow phone a weight's note leaves the weight column in view, in bot
 });
 
 test("the maker column shows the maker name", { tag: "@light" }, async ({ page }) => {
-  await page.goto(LISTING);
+  await page.goto(await comparisonOf(page.request, LISTING));
   const maker = page
     .locator('.table-scroll tbody tr[data-model="db-weigh-lighter-hugger-30l"] td:nth-child(7)')
     .first();
@@ -1379,7 +1385,7 @@ test("on a phone, tabbing to a model link under the held header scrolls it clear
   tag: "@phone-light",
 }, async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 740 });
-  await gotoReady(page, LISTING);
+  await gotoReady(page, ONE_PAGE_LIST);
   const table = page.locator(".table-scroll");
   await table.evaluate((box) => box.scrollIntoView({ block: "start" }));
   // Wait for ResizeObserver to restore tabindex once content-visibility: auto lays out the table.
@@ -1459,7 +1465,7 @@ test("each card keeps its labels with their values at phone widths (G1)", { tag:
 });
 
 test("every list keeps its list role where its markers are hidden (G4)", { tag: "@once" }, async ({ page }) => {
-  await page.goto(LISTING);
+  await page.goto(ONE_PAGE_LIST);
   await expect(page.locator("main ol.cards")).toHaveAttribute("role", "list");
   const lists = page.locator("main ol, main ul");
   expect(await lists.count()).toBeGreaterThan(1);
@@ -1520,11 +1526,11 @@ test("pages are complete with scripts off", { tag: "@once" }, async ({ browser, 
   const context = await browser.newContext({ javaScriptEnabled: false });
   try {
     const off = await context.newPage();
-    for (const path of [LISTING, ONE_BUILD_BAG]) {
+    for (const path of [ONE_PAGE_LIST, ONE_BUILD_BAG]) {
       await page.goto(path);
       await off.goto(new URL(path, page.url()).href);
       const plain = await off.locator("main").textContent();
-      if (path === LISTING) {
+      if (path === ONE_PAGE_LIST) {
         await expect(page.locator("[data-facets][data-ready]")).toBeVisible();
         const showAll = page.locator(".dir-count a");
         await expect(showAll).toHaveText("Show all");
@@ -1556,10 +1562,10 @@ test("the listing, a bag page and a fabric note log no error and no CSP violatio
     }
   });
   await cdp.send("Log.enable");
-  for (const path of [LISTING, ONE_BUILD_BAG, "/fabrics/ultra"]) {
+  for (const path of [LISTING, ONE_PAGE_LIST, ONE_BUILD_BAG, "/fabrics/ultra"]) {
     const response = await gotoReady(page, path);
     expect(response?.status(), path).toBe(200);
-    if (path === LISTING) {
+    if (path === ONE_PAGE_LIST) {
       await page.locator("#table .sort-btn").first().focus();
       await expect(page.locator("[data-controls='listing'][data-ready]").first()).toBeAttached();
     }

@@ -2,15 +2,15 @@ import type { APIRequestContext, Page, Response } from "@playwright/test";
 import { expect } from "@playwright/test";
 import { BAGS_PATH, backpackFallbacks, CARDS_IN_HTML } from "../apps/web/src/routes.ts";
 
-const LISTING = "/backpacks/uhmwpe";
-
 export async function gotoReady(page: Page, path: string): Promise<Response | null> {
   const response = await page.goto(path);
   await expect(page.locator('[data-controls="prefs"]').first()).toBeVisible();
   if (path.startsWith("/bags") && !path.startsWith("/bags/")) {
     await expect(page.locator("[data-facets][data-ready]")).toBeVisible();
   }
-  if (path === LISTING) await expect(page.locator('[data-controls="listing"]').first()).toBeVisible();
+  // The comparison table's sort buttons, which a list split into numbered pages has on a page of its own.
+  if (path.endsWith("/backpacks/uhmwpe") && (await page.locator("[data-pages]").count()) === 0)
+    await expect(page.locator('[data-controls="listing"]').first()).toBeVisible();
   return response;
 }
 

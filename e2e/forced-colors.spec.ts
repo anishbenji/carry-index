@@ -1,6 +1,7 @@
 import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import { drawingPaint } from "./drawing-paint.ts";
+import { ONE_PAGE_LIST } from "./one-page.ts";
 
 const LISTING = "/backpacks/uhmwpe";
 const BAG = "/bags/aer-travel-pack-4-28l";
@@ -248,7 +249,7 @@ test("forced colours mark pressed toggles and checked pills by shape when Highli
   const viewport = page.viewportSize();
   for (const theme of SITE_THEMES) {
     if (viewport) await page.setViewportSize(viewport);
-    await open(page, LISTING, theme);
+    await open(page, ONE_PAGE_LIST, theme);
     await page.locator("[data-facets-open]").click();
     const chips = page
       .getByRole("group", { name: "Kind of pack" })

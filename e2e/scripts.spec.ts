@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync } from "node:fs";
+import { readdirSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import AxeBuilder from "@axe-core/playwright";
@@ -8,6 +8,7 @@ import { cspPolicy, inlineHashes } from "../apps/web/build/csp.ts";
 import { bootScript } from "../apps/web/src/scripts/boot.ts";
 import { THEME_KEY, UNITS_KEY } from "../apps/web/src/scripts/prefs.ts";
 import { facetFixture } from "../apps/web/test/facet-fixture.ts";
+import { ONE_PAGE_LIST } from "./one-page.ts";
 
 const REPO = fileURLToPath(new URL("../", import.meta.url));
 const DIST = join(REPO, "apps/web/dist/client");
@@ -25,10 +26,11 @@ interface FixtureServer {
   route: (context: BrowserContext) => Promise<void>;
 }
 
-function builtCss(): string {
-  const html = readFileSync(join(DIST, "backpacks/uhmwpe.html"), "utf8");
+/** A one-page list's sheet, which styles the fixture's table. */
+async function builtCss(): Promise<string> {
+  const html = await (await fetch(ONE_PAGE_LIST)).text();
   const match = /<style>([\s\S]*?)<\/style>/i.exec(html);
-  if (!match?.[1]) throw new Error("could not extract inlined CSS from built backpacks/uhmwpe.html");
+  if (!match?.[1]) throw new Error("could not extract inlined CSS from the one-page list");
   return match[1];
 }
 
@@ -129,8 +131,8 @@ function buildContentFixture(css: string, controlsAsset: string): string {
 </body></html>`;
 }
 
-function buildFixture(): FixtureServer {
-  const css = builtCss();
+async function buildFixture(): Promise<FixtureServer> {
+  const css = await builtCss();
   const bagControlsAsset = findAsset("bag-controls");
   const listingControlsAsset = findAsset("listing-controls");
   const listingAsset = findAsset("listing");
@@ -226,8 +228,8 @@ async function bodyLuminance(page: Page): Promise<number> {
 
 let fixture: FixtureServer;
 
-test.beforeAll(() => {
-  fixture = buildFixture();
+test.beforeAll(async () => {
+  fixture = await buildFixture();
 });
 
 test.beforeEach(async ({ context }) => {

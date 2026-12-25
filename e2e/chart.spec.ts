@@ -267,7 +267,10 @@ const settle = async (page: Page) => {
   await showChart(page);
   // `finished` rejects when a redraw cancels the animation, so wait again for whatever replaced it.
   await page.evaluate(async () => {
-    const moving = () => document.getAnimations().filter((animation) => animation.playState === "running");
+    // An animation in a card the browser skips (`content-visibility: auto`) stands still, so it would never finish.
+    const drawn = ({ effect }: Animation) =>
+      (effect as KeyframeEffect | null)?.target?.checkVisibility({ contentVisibilityAuto: true }) !== false;
+    const moving = () => document.getAnimations().filter((a) => a.playState === "running" && drawn(a));
     for (let now = moving(); now.length > 0; now = moving())
       await Promise.allSettled(now.map((animation) => animation.finished));
   });

@@ -1,6 +1,7 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import { MENU } from "./journal.ts";
+import { ONE_PAGE_LIST } from "./one-page.ts";
 
 const LISTING = "/backpacks/uhmwpe";
 
@@ -47,14 +48,14 @@ for (const width of [412, 1280, 1350]) {
       test.skip(colorScheme === "dark", "the colour scheme changes no layout");
       let target = section;
       if (section === "bag") {
-        const ids = [...(await (await request.get(LISTING)).text()).matchAll(/ id="(bag-[a-z0-9-]+)"/g)];
+        const ids = [...(await (await request.get(ONE_PAGE_LIST)).text()).matchAll(/ id="(bag-[a-z0-9-]+)"/g)];
         target = ids.at(-1)?.[1] ?? "";
         expect(target, "a bag's card on the listing").not.toBe("");
       }
       await page.setViewportSize({ width, height: 900 });
       await watchShifts(page);
       await slow4g(page);
-      await page.goto(`${LISTING}#${target}`, { waitUntil: "load" });
+      await page.goto(`${ONE_PAGE_LIST}#${target}`, { waitUntil: "load" });
       await page.evaluate(() => document.fonts.ready);
       await expect(page.locator('[data-controls="prefs"]').first()).toBeVisible();
       await expect(page.locator('[data-controls="listing"]').first()).toBeVisible();
@@ -169,7 +170,7 @@ test("a visit to #table whose page is cut off in the table still shows the rows 
     expect(cut, "a row of the table").toBeGreaterThan(table);
     await route.fulfill({ response, body: whole.slice(0, cut) });
   });
-  await page.goto(`${LISTING}#table`, { waitUntil: "load" });
+  await page.goto(`${ONE_PAGE_LIST}#table`, { waitUntil: "load" });
   const box = page.locator(".table-scroll");
   await expect(box).toHaveCSS("visibility", "hidden");
   await box.evaluate((el) => {
