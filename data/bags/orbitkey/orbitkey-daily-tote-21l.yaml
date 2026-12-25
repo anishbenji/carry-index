@@ -1,0 +1,149 @@
+model:
+  id: orbitkey-daily-tote-21l
+  brand: orbitkey
+  label: Daily Tote 21L
+  family: Daily Tote
+  category: tote
+  sub_styles: [work-tote]
+  carry_modes: [hand, shoulder]
+  use: [edc]
+  build_class: structured
+  drawings:
+  - file: drawings/daily-tote-21l/sketch/daily-tote-21l-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: orbitkey-daily-tote-21l
+    credit: Carry Journal
+    permission: own
+  - file: drawings/daily-tote-21l/sketch/daily-tote-21l-sketch-open.svg
+    kind: drawing
+    view: open
+    label: Main compartment
+    shows_variant: orbitkey-daily-tote-21l
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews:
+  - source: nomads-nation-orbitkey-daily-tote
+    covers: "Tested both sizes. Boxy structure \"adds noticeable carrying bulk\"; nothing on how 21 L feels against 16 L."
+    used_for: []
+  - source: man-of-many-orbitkey-daily-tote
+    covers: "Supplied by the maker; tested the 21L. Gives inside sizes only, with no comment on how big it feels."
+    used_for: []
+  - source: igeeksblog-orbitkey
+    covers: "\"Plenty of space without making it bulky\", of the 21L."
+    used_for: []
+  pitch:
+    text: "A travel tote that slips over a suitcase handle and keeps a pocket hidden at the back."
+    basis: ours
+    decided: '2026-12-25'
+    source: orbitkey-daily-tote
+variants:
+- id: orbitkey-daily-tote-21l
+  name: Daily Tote 21L
+  page: orbitkey-daily-tote
+  link:
+    url: https://www.orbitkey.com/products/daily-tote
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell:
+    - daily-tote-polyester
+    shell_as_written: Recycled Polyester
+  volume_l: 21
+  weight_g: 850
+  dims_cm:
+    h: 30
+    w: 41
+    d: 17
+  as_written:
+    weight: "21L: 850 g (1.87 lbs)"
+    volume: "21L"
+    dims: "21L | 410 x 170 x 300 mm; 21L: 16.1\" (L) x 6.6\" (W) x 11.8\" (H)"
+  laptop:
+    max_in: 16
+  units:
+    weight:
+      metric: { g: 850, from: maker }
+      imperial: { lb: 1.87, from: maker }
+    dims:
+      metric: { cm: [30, 41, 17], from: maker }
+      imperial: { in: [11.8, 16.1, 6.6], from: maker }
+  price:
+    amount: 120
+    currency: USD
+    seller: orbitkey
+  warranty: "Two-year limited warranty against manufacturing defects in materials and workmanship"
+  colourways:
+  - name: Black
+    shell: daily-tote-polyester
+  - name: Stone
+    shell: daily-tote-polyester
+  - name: Lilac
+    shell: daily-tote-polyester
+  - name: Olive
+    shell: daily-tote-polyester
+  checks:
+  - date: '2026-12-25'
+    source: orbitkey-daily-tote
+    basis: page
+    method: "Maker product page read live, with its size picture for the millimetre sizes and its compatibility table for the laptop"
+    fields: [name, fabric.shell, volume_l, weight_g, dims_cm, laptop, price, colourways, warranty]
+    note: "The page's own text gives the weight and inches used here. Its size picture prints 830 g and 16.14 × 6.69 × 11.81 in (L × W × H). The table names the MacBook Pro 16-inch; the sleeve is 375 × 270 × 25 mm."
+  card:
+    opens:
+      value: top
+      words: "Top zip"
+      basis: page
+      source: man-of-many-orbitkey-daily-tote
+      read: '2026-12-25'
+      quote: "There’s only one con I’ve found so far, and that’s the top double-zipper, which can be a little tricky to use."
+    laptop_access:
+      value: own_compartment
+      basis: page
+      source: orbitkey-daily-tote
+      read: '2026-12-25'
+      quote: "Dedicated padded compartment accessible without opening the main bag."
+    laptop_fits:
+      value:
+        inches: 16
+        device: MacBook Pro
+      basis: page
+      source: orbitkey-daily-tote
+      read: '2026-12-25'
+      quote: "Macbook Pro 16\""
+    zips: []
+    max_load: null
+    hip_belt: null
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets:
+      value:
+        count: 1
+        kind: internal
+      basis: page
+      source: nomads-nation-orbitkey-daily-tote
+      read: '2026-12-25'
+      quote: "Dedicated internal water bottle pocket holds a 24oz (700ml) bottle upright, keeping liquids secure and preventing spills."
+    hidden_pocket:
+      value: true
+      basis: page
+      source: orbitkey-daily-tote
+      read: '2026-12-25'
+      quote: "Secure hidden back pocket"
+    luggage_pass_through:
+      value: true
+      basis: page
+      source: orbitkey-daily-tote
+      read: '2026-12-25'
+      quote: "Luggage Passthrough"
+features:
+- id: orbitkey-daily-tote-21l-feature
+  text: "You can take out your laptop without opening the main bag."
+  scope: design
+  status: approved
+  sources:
+  - orbitkey-daily-tote
+  applies_to:
+  - orbitkey-daily-tote-21l
+claims: []

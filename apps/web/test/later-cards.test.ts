@@ -194,8 +194,8 @@ describe("the page of a large list", () => {
     // Keep /bags distinct so the backpack list is its own canonical page.
     const [original] = CATALOGUE.models;
     if (!original) throw new Error("no fixture");
-    const tote = { ...original, slug: "example-tote", category: "tote" as const };
-    const pages = sitePages({ ...CATALOGUE, models: [...models, tote] }, drawings).filter(
+    const weekender = { ...original, slug: "example-weekender", category: "weekender" as const };
+    const pages = sitePages({ ...CATALOGUE, models: [...models, weekender] }, drawings).filter(
       ({ page }) => page.kind === "backpacks",
     );
     const build = (specs: typeof pages) =>

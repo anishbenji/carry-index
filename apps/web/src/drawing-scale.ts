@@ -15,10 +15,11 @@ export const DRAWING_OVERRIDES: Readonly<Partial<Record<string, string | number>
 
 /** Smallest current backpack side view: 163px at the old reference scale, 122.25px at 320px (rounded down). */
 export const DRAWING_MIN_HEIGHT = 122;
-/** Slings', pouches' and wash bags' own minimums, so the short ones fit the scale their type shares (owner decisions,
- *  19, 21 and 22 Dec 2026; wash bags take the pouches'). */
+/** Slings', duffels', pouches' and wash bags' own minimums, so the short ones fit the scale their type shares (owner
+ *  decisions, 19, 21, 22 and 25 Dec 2026; wash bags take the pouches'). */
 const CATEGORY_MIN_HEIGHT: Readonly<Partial<Record<PublicModel["category"], number>>> = {
   sling: 90,
+  duffel: 75,
   pouch: 60,
   "dopp-kit": 60,
 };
