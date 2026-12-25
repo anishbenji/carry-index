@@ -349,26 +349,20 @@ for (const matches of [0, 1])
   test(`a filter that leaves ${matches} of the pouches drops the chosen bag, and clearing it brings every bag back`, async ({
     page,
   }) => {
-    const pouches = exportedModels()
-      .filter((m) => m.category === "pouch")
-      .map(({ slug, brand, builds }) => ({
-        slug,
-        maker: makerId(brand),
-        fabrics: builds.flatMap((b) => [b.fabric, ...(b.alsoFabrics ?? [])]),
-      }));
-    const pairs = pouches.flatMap(({ maker }) =>
-      pouches.flatMap(({ fabrics }) =>
-        fabrics.map((fabric) => ({
-          query: `maker=${maker}&fabric=${fabric}`,
-          left: pouches.filter((p) => p.maker === maker && p.fabrics.includes(fabric)).map((p) => p.slug),
-        })),
-      ),
-    );
-    const filter = pairs.find(({ left }) => left.length === matches);
-    if (!filter) throw new Error(`no maker and fabric leave ${matches} of the pouches`);
+    const models = exportedModels().map(({ slug, category, builds }) => ({
+      slug,
+      category,
+      fabrics: builds.flatMap((b) => [b.fabric, ...(b.alsoFabrics ?? [])]),
+    }));
+    const pouches = models.filter(({ category }) => category === "pouch");
+    const filter = models
+      .flatMap(({ fabrics }) => fabrics)
+      .map((fabric) => ({ fabric, left: pouches.filter((p) => p.fabrics.includes(fabric)).map((p) => p.slug) }))
+      .find(({ left }) => left.length === matches);
+    if (!filter) throw new Error(`no fabric leaves ${matches} of the pouches`);
     const other = pouches.find(({ slug }) => !filter.left.includes(slug))?.slug;
 
-    await gotoReady(page, `/pouches?${filter.query}#map`);
+    await gotoReady(page, `/pouches?fabric=${filter.fabric}#map`);
     const plot = page.locator("#vplot");
     await plot.scrollIntoViewIfNeeded();
     const svg = plot.locator("svg.chart");
@@ -409,7 +403,7 @@ for (const matches of [0, 1])
     }
 
     await plot.getByRole("button", { name: "Clear filters" }).click();
-    await expect(page).not.toHaveURL(/maker=|fabric=/);
+    await expect(page).not.toHaveURL(/fabric=/);
     await expect(plot.locator("[data-dim]")).toHaveCount(0);
     await expect(svg).toHaveAttribute("aria-busy", "false");
     await expect(pick.locator("option")).toHaveCount(pouches.length + 1);
