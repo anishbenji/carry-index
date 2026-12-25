@@ -54,6 +54,7 @@ variants:
     - carbonlite-330d-kodra
     shell_as_written: CarbonLite ™ Fabric (330D Kodra Poly-Carbonate Nylon)
   volume_l: 22
+  expands_to_l: 26
   weight_g: 1200
   dims_cm:
     h: 46
@@ -95,6 +96,12 @@ variants:
     max_in: 16
   warranty: Fyro gives the original owner lifetime cover for manufacturing defects with proof of purchase.
   checks:
+  - date: '2026-12-25'
+    source: fyro-fyro-t22
+    basis: page
+    method: US listing, Capacity
+    fields: [expands_to_l]
+    note: 'The page prints 22 lts / 26 lts expansion.'
   - date: '2026-12-16'
     source: fyro-fyro-t22
     basis: page
