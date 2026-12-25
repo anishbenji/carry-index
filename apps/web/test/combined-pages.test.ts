@@ -34,7 +34,7 @@ const specs = (count: number) => {
 };
 const LISTING =
   "p{}@supports (--comparison: 1){.sticky{position:sticky}}@supports (--catalogue: 1){.chart{display:block}}" +
-  "@supports (--other-lists: 1){.solo{display:block}}@supports (--combined-list: 1){.own{display:block}}";
+  "@supports (--other-lists: 1){.solo{display:block}}";
 const assemble = (count: number, more: Partial<Parameters<typeof assembleSite>[0]> = {}) =>
   assembleSite({
     testWithoutBagSheet: true,
@@ -119,7 +119,6 @@ describe("a combined list's pages", () => {
       const css = root.querySelector("style")?.textContent;
       expect(css).toContain("[data-pages]");
       expect(css).not.toMatch(/\.sticky|\.solo/);
-      expect(css, "its own rules, their marker taken off").toMatch(/^(?!.*--combined-list).*\.own/s);
     });
     expect(all).toEqual(range(1, count));
     const compare = parse(html(count, "slings/compare.html"));

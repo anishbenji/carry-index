@@ -855,8 +855,7 @@ its place as they are drawn; the tallest card's would push it thousands of pixel
 the system font text wraps differently, so a measurement must wait for the font. The reserves below are in pixels. At 320, 360, 700 and 900 px the reserve
 averages the metric and imperial means. At 1100 px each unit system has its own reserve. With scripts enabled,
 measure the default version of every card with its airline bars drawn, counting both backpack pages together.
-Lists without their own measurement use the backpack values. A combined list's own values sit in the
-`--combined-list` block, which the build keeps on that list however many pages it has.
+Lists without their own measurement use the backpack values.
 
 | Cards | 320 | 360 | 700 | 900 | 1100 metric | 1100 imperial |
 |---|---:|---:|---:|---:|---:|---:|

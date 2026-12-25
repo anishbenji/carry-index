@@ -1484,20 +1484,6 @@
     "proof": "Expected: mis-reserve system-font height so #about jump fails to settle (1280 px) -> fails desktop-light."
   },
   {
-    "file": "listing-heights.spec.ts",
-    "title": "a sling's card not drawn yet at 390 px holds about the height the cards have",
-    "tag": "phone-light",
-    "reason": "Sets 390 px width explicitly; colour changes no card height.",
-    "proof": "Seen: without /slings' own reserved heights -> fails phone-light."
-  },
-  {
-    "file": "listing-heights.spec.ts",
-    "title": "a sling's card not drawn yet at 1280 px holds about the height the cards have",
-    "tag": "once",
-    "reason": "Sets 1280 px width explicitly; colour changes no card height.",
-    "proof": "Seen: without /slings' own reserved heights -> fails desktop-light."
-  },
-  {
     "file": "listing-return.spec.ts",
     "title": "Back at 390 px after reading returns to the card left, and shifts nothing",
     "tag": "phone-light",
