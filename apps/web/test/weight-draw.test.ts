@@ -287,3 +287,79 @@ it.each([false, true])(
     expect([ring[1].stroke, ring[1].fill]).toEqual([colour, dot[1].stroke]);
   },
 );
+
+/** Each bag of a list with the slings' axes: its marks and its range bar, as drawn at `width`. */
+async function drawnBags(points: Record<string, [litres: number, grams: number][]>, width = 348) {
+  const bags = records(
+    Object.entries(points).map(([slug, at]) => [slug, slug, slug, 0, at.map(([l, g]) => [l, g, 0, "1 lb"])]),
+  );
+  const scale = chartScale(bags, "slings");
+  const { shapes, plot } = await draw(bags, width, 560, null, false, false, async () => {}, undefined, scale);
+  const at = (slug: string) => {
+    const group = all(shapes).find(([, attrs]) => attrs["data-m"] === slug)?.[2] as Shape[];
+    const of = (name: string) =>
+      group
+        .filter(([, attrs]) => attrs.class === name)
+        .map(([, attrs]) => Object.fromEntries(Object.entries(attrs).map(([k, v]) => [k, Number(v)])));
+    return { dots: of("build-dot"), bars: of("range-bar") };
+  };
+  return { at, plot, perLitre: plot.width / scale.dx };
+}
+
+it("draws a bar from the lightest to the heaviest version of one volume, and one dot for versions at one point", async () => {
+  const { at } = await drawnBags({
+    range: [
+      [1, 160],
+      [1, 240],
+      [1, 100],
+      [1, 240],
+    ],
+    volumes: [
+      [2, 100],
+      [3, 240],
+    ],
+    twins: [
+      [4, 200],
+      [4, 200],
+    ],
+  });
+  const { dots, bars } = at("range");
+  expect(dots).toHaveLength(3);
+  const heights = dots.map(({ cy = 0 }) => cy);
+  expect(bars).toHaveLength(1);
+  expect(bars[0]?.y).toBeCloseTo(Math.min(...heights), 6);
+  expect((bars[0]?.y ?? 0) + (bars[0]?.height ?? 0)).toBeCloseTo(Math.max(...heights), 6);
+  // The first version, the lightest on sale, has the largest mark. It is drawn last, over the others.
+  const sizes = dots.map(({ r = 0 }) => r);
+  expect(sizes.slice(0, -1).every((r) => r < (sizes.at(-1) ?? 0))).toBe(true);
+  expect([at("volumes").dots.length, at("volumes").bars]).toEqual([2, []]);
+  expect([at("twins").dots.length, at("twins").bars]).toEqual([1, []]);
+});
+
+it.each([348, 1082])("moves two bags at one point apart sideways, never off their weight, at %i px", async (width) => {
+  const alone = await drawnBags({ a: [[1, 200]], c: [[3, 300]] }, width);
+  const { at, perLitre } = await drawnBags({ a: [[1, 200]], b: [[1, 200]], c: [[3, 300]] }, width);
+  const [a, b, own] = [at("a").dots[0], at("b").dots[0], alone.at("a").dots[0]];
+  if (!a || !b || !own) throw new Error("missing mark");
+  expect([a.cy, b.cy]).toEqual([own.cy, own.cy]);
+  const apart = Math.abs((a.cx ?? 0) - (b.cx ?? 0));
+  expect(apart).toBeGreaterThan((a.r ?? 0) + (b.r ?? 0));
+  for (const { cx = 0 } of [a, b]) expect(Math.abs(cx - (own.cx ?? 0))).toBeLessThanOrEqual(0.4 * perLitre);
+});
+
+it.each([348, 1082])(
+  "cuts no mark at the plot's edge when a bag sits on a round volume and weight, at %i px",
+  async (width) => {
+    const { at, plot } = await drawnBags({ small: [[0.5, 100]], mid: [[2, 300]], large: [[5, 400]] }, width);
+    for (const slug of ["small", "mid", "large"]) {
+      const { cx = 0, cy = 0, r = 0 } = at(slug).dots[0] ?? {};
+      expect(r, slug).toBeGreaterThan(0);
+      expect([cx - r > plot.left, cx + r < plot.right, cy - r > plot.top, cy + r < plot.bottom], slug).toEqual([
+        true,
+        true,
+        true,
+        true,
+      ]);
+    }
+  },
+);
