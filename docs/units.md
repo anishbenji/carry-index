@@ -99,6 +99,20 @@ above says (pounds to two decimals, grams to the whole gram, inches and centimet
 maker's own figure, its ounces where it prints them, so 27.4 oz is 777 g, never 776 g from its 1.71 lb), when the
 maker's ounces are not its pounds, when both systems are marked converted, or when a build has `units.dims` but no `dims_cm`.
 
+### Expanded volume
+
+A build that expands can give the maker's larger figure beside its volume. Both are in litres, as printed.
+
+```yaml
+volume_l: 45
+expands_to_l: 65
+as_written:
+  volume: 45L, expands to 65L
+```
+
+The larger figure must be more than `volume_l`, and its check names `expands_to_l`. It reads "expands to 65 L" beside
+the volume in both unit systems. Weight per litre, ranks, sorting, filters and charts use `volume_l` only.
+
 ### Packed size, weight and strap length
 
 A build can give any of these three figures. The bag page shows each one with its own source. This example
