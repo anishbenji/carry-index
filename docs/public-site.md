@@ -379,6 +379,10 @@ fabric family notes) is in `src/pages.tsx`.
   carries `data-sort-value` only when the sort key differs from its text and `data-sort-max` only when the range
   ends differ. An imperial L/lb ascending sort uses the high g/L end and reverses the metric direction. The stylesheet
   follows the system theme and honours `:root[data-theme="light"|"dark"]`.
+- A version that expands says "expands to 65 L" (`expandsTo`) under its volume, on its card, in its bag page's spec
+  sheet, where the figure has its own source link, and in the Versions table. Where one line gives a bag's volume for
+  all its versions (the comparison table's row, which shows "to 65 L" and is read out in full, the bag page's summary line), it says so only when every version on sale
+  has the same volume and the same larger size (`bagExpandsTo` in `src/view.ts`).
 - Every page, the fabric notes, glossary, about and sources pages included, has the one v29 header: the wordmark, a
   divider and the site nav (Bags, Learn, Journal, About; Sources is in the footer), then the controls: the units switch (a two-part
   segmented control, on the home page, `/bags`, `/backpacks`, the listing and bag pages only) and one theme button that cycles Auto, Light and Dark
