@@ -46,7 +46,7 @@ describe("a default load rewrites nothing the page already shows", () => {
     });
     Object.defineProperty(doc, "defaultView", { value: view });
     const comeBack = () => view.dispatchEvent(Object.assign(new Event("pageshow"), { persisted: true }));
-    initBootedListingControls(doc);
+    initBootedListingControls(doc, "Europe/London");
     expect(mutations(doc, comeBack)).toEqual([]);
 
     localStorage.setItem(THEME_KEY, "dark");
