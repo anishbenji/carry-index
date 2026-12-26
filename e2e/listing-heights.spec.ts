@@ -312,3 +312,20 @@ for (const width of [390, 700, 1100, 1280]) {
     expect(await laidOut(page, ".table-scroll"), ".table-scroll is laid out by the jump").toBe(true);
   });
 }
+
+for (const list of ["/slings", "/totes", "/duffels"])
+  test(`the cards of ${list} hold about the room they take once drawn`, { tag: "@once" }, async ({ page }) => {
+    // With another list's heights the cards moved what was on screen by hundreds of pixels each as they were drawn.
+    await page.setViewportSize({ width: 390, height: 800 });
+    await page.goto(list, { waitUntil: "load" });
+    await expect(page.locator("[data-facets][data-ready]")).toBeVisible();
+    await inArchivo(page);
+    const { held, mean } = await page.locator("#packs").evaluate((packs) => {
+      const cards = [...packs.querySelectorAll<HTMLElement>(".card")];
+      const held = Number.parseFloat(getComputedStyle(cards[0] as HTMLElement).containIntrinsicBlockSize.slice(5));
+      for (const card of cards) card.style.contentVisibility = "visible";
+      const drawn = cards.reduce((sum, card) => sum + card.getBoundingClientRect().height, 0);
+      return { held, mean: drawn / cards.length };
+    });
+    expect(Math.abs(held - mean) / mean, `${held} px held, ${mean} px drawn`).toBeLessThan(0.15);
+  });
