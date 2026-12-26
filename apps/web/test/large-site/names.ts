@@ -5,7 +5,7 @@ import { DRAWINGS, LISTING_FIT } from "../../src/drawings.ts";
 export type LargeList = "backpacks" | "slings";
 export const inList = (list: LargeList) => (model: PublicModel) =>
   model.builds.length > 0 &&
-  (list === "slings" ? model.category === "sling" || model.category === "crossbody" : model.category === "backpack");
+  (list === "slings" ? ["sling", "crossbody", "hip-pack"] : ["backpack"]).includes(model.category);
 /** Most published backpacks have one or two versions; copies of the few with more would make pages no real list has. */
 const plain = ({ category, builds }: PublicModel) => category !== "backpack" || builds.length <= 2;
 /** The published bag that synthetic bag `n` copies. A combined listing's last one is a crossbody, which `export.ts` makes the heaviest, so it falls on the last page. */
