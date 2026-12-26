@@ -163,6 +163,8 @@ const NEAR = 60;
 
 const span = ({ x1, y1, x2, y2 }: Line) => length(x2 - x1, y2 - y1);
 
+const reach = ({ leader }: CandResult) => (leader ? span(leader) : 0);
+
 function segHitsBox({ x1, y1, x2, y2 }: Line, b: Box, pad: number): boolean {
   const dx = x2 - x1;
   const dy = y2 - y1;
@@ -319,7 +321,15 @@ export async function placeLabels(
   };
 
   // Build valid anchors for each active bag (lightest dot, heaviest dot, build dots, plus points along range bar!)
-  const spots = activeBags.map((sb) => {
+  interface Spot {
+    sb: ScreenBag;
+    anchors: Anchor[];
+    variants: { lines: string[]; w: number }[];
+    crowd: number;
+    /** Once no place was free for the name: those clear of the marks and captions. */
+    clear?: CandResult[];
+  }
+  const spots = activeBags.map((sb): Spot => {
     const owner = sb.bag.idx;
     const text = sb.bag.shortName;
     const variants = [[text], wrapTwoLines(text)].flatMap((lines) =>
@@ -393,43 +403,14 @@ export async function placeLabels(
       (o) => o.owner !== owner && (o.dot ? segDistPt(l, o.cx, o.dot.y) <= o.dot.r + 2.2 : segHitsBox(l, o, 1.0)),
     );
 
-  // Candidate generator for a single bag
   // Shorter phone pointers need more choices near the mark than at the edge.
   const radii =
     zoomed || plot.width <= 500
       ? [15, 20, 25, 30, 35, 43, 51, 62, 73, 87, 100]
       : Array.from({ length: 28 }, (_, i) => 15 + i * 6);
   // Angles in radians: horizontal first, then shallow diagonals, then steeper, then vertical
-  const baseAnglesRight = [0, -0.24, 0.24, -0.52, 0.52, -0.85, 0.85, -1.25, 1.25, -Math.PI / 2, Math.PI / 2];
-  const baseAnglesLeft = baseAnglesRight.map((angle, i) => (i < 9 ? Math.PI - angle : angle));
+  const slants = [0, -0.24, 0.24, -0.52, 0.52, -0.85, 0.85, -1.25, 1.25, -Math.PI / 2, Math.PI / 2];
   const verticalAngles = [-Math.PI / 2, Math.PI / 2, -1.3, 1.3, -1.84, 1.84];
-
-  function buildCandidate(
-    a: Anchor,
-    lines: string[],
-    w: number,
-    dx: number,
-    dy: number,
-    adjacent: boolean,
-    forceAlign?: "left" | "right" | "center",
-  ): CandResult {
-    const cx = a.x + dx;
-    const cy = a.y + dy;
-    // Text is 12 px, and two lines sit 15 px apart.
-    const h = lines.length === 1 ? 16 : 33;
-    const align = forceAlign ?? (dx >= 0 ? "left" : "right");
-    const [bx, lx] =
-      align === "center" ? [cx - w / 2, cx] : align === "left" ? [cx, cx + 3] : ([cx - w, cx - 3] as const);
-    const by = cy - h / 2;
-    const ly = lines.length === 1 ? cy + 4 : by + 13;
-    const box: Box = { x: bx, y: by, w, h };
-
-    // Target edge on label box
-    const tx = align === "left" ? bx - 2 : align === "right" ? bx + w + 2 : cx;
-    const ty = align === "center" ? (dy < 0 ? by + h + 2 : by - 2) : cy;
-    const beside = adjacent || length(tx - a.x, ty - a.y) <= 6;
-    return { box, x: lx, y: ly, lines, align, leader: beside ? null : { x1: a.x, y1: a.y, x2: tx, y2: ty } };
-  }
 
   // An adjacent name must read as belonging to its own mark.
   const boxCloserToOther = (owner: number, a: Anchor, box: Box, hasLeader: boolean): boolean => {
@@ -445,38 +426,44 @@ export async function placeLabels(
   };
 
   /**
-   * Puts a name in the first clear place with a pointer under `max`: on one line before two, or with `nearest`, by
-   * reach. With `moved`, a single name in the way moves to another place if it can, and so on, each bag's only once.
-   * A name that finds no such place stays where it is.
+   * Puts a name in the first clear place: on one line before two, or with a pointer under `max`, by reach. With `moved`,
+   * a single name in the way moves to another place if it can, and so on, each bag's only once. A name that finds no
+   * such place stays where it is.
    */
-  function place(
-    { sb, anchors, variants }: (typeof spots)[number],
-    max: number,
-    nearest: boolean,
-    moved?: Set<number>,
-  ): boolean {
+  function place(spot: Spot, max: number, moved?: Set<number>): boolean {
+    const { sb, anchors, variants } = spot;
     const owner = sb.bag.idx;
     moved?.add(owner);
     const put = (cand: CandResult): boolean => {
       const { box, leader } = cand;
-      // Leave room for the 3.5 px text halo, half the pointer stroke and coordinate rounding.
-      const [other, more] = placed.filter(
-        (p) =>
-          p.bagIdx !== owner &&
-          (boxesHit(box, p.box, 1.5) ||
+      if (reach(cand) >= max) return false;
+      let other: PlacedLabel | undefined;
+      for (const p of placed) {
+        // Leave room for the 3.5 px text halo, half the pointer stroke and coordinate rounding.
+        if (
+          p.bagIdx === owner ||
+          !(
+            boxesHit(box, p.box, 1.5) ||
             (p.leader && segHitsBox(p.leader, box, 3.5)) ||
-            (leader && (segHitsBox(leader, p.box, 3.5) || (p.leader && segsNear(leader, p.leader, 2.2))))),
-      );
-      if (other && (more || !moved || moved.has(other.bagIdx))) return false;
+            (leader && (segHitsBox(leader, p.box, 3.5) || (p.leader && segsNear(leader, p.leader, 2.2))))
+          )
+        )
+          continue;
+        if (!moved || other || moved.has(p.bagIdx)) return false;
+        other = p;
+      }
       const before = placed;
       placed = [...placed.filter((p) => p !== other && p.bagIdx !== owner), { ...cand, bagIdx: owner }];
-      const done = !other || spots.some((spot) => spot.sb.bag.idx === other.bagIdx && place(spot, NEAR, true, moved));
+      const done = !other || spots.some((next) => next.sb.bag.idx === other?.bagIdx && place(next, NEAR, moved));
       if (!done) placed = before;
       return done;
     };
+    if (spot.clear) return spot.clear.some(put);
+
+    const clear: CandResult[] = [];
     // At 0 the name sits beside its mark.
     const tries = [0, ...radii].flatMap((r) => variants.map((name) => ({ ...name, r })));
-    if (!nearest) tries.sort((a, b) => a.lines.length - b.lines.length);
+    if (max === Infinity) tries.sort((a, b) => a.lines.length - b.lines.length);
 
     for (const { lines, w, r } of tries) {
       // A pointer to two lines, centred, ends 18.5 px short of its reach.
@@ -484,39 +471,54 @@ export async function placeLabels(
       for (const [ai, a] of anchors.entries()) {
         if (r > 120 && ai >= 4) break;
         for (const [side, dir] of a.sides.entries()) {
-          if (!r) {
-            if (!dir) continue;
-            const cand = buildCandidate(a, lines, w, dir * (a.r + 5), 0, true);
-            if (!boxHitsStatic(cand.box) && !boxCloserToOther(owner, a, cand.box, false) && put(cand)) return true;
-            continue;
-          }
           // Start with short pointers and keep them on the open side of a crowded range.
-          const angles = !dir ? verticalAngles : dir > 0 ? baseAnglesRight : baseAnglesLeft;
+          const angles = dir ? slants : verticalAngles;
           // Straight up and down are the same on both sides.
-          for (const [angIdx, ang] of angles.entries()) {
+          for (const [angIdx, ang] of (r ? angles : dir ? [0] : []).entries()) {
             if ((side && angIdx >= 9) || (r > 135 && dir && angIdx > 4)) break;
-            const dx = Math.cos(ang) * r;
+            const dx = (dir || 1) * (r ? Math.cos(ang) * r : a.r + 5);
             const dy = Math.sin(ang) * r;
-            // For vertical/near-vertical leaders, try center, left, and right alignment so the label can extend into open space above/below a neighbour
-            const aligns: Array<"left" | "right" | "center" | undefined> =
-              Math.abs(dx) < 8 ? ["center", "left", "right"] : [undefined];
-            for (const forceAlign of aligns) {
-              const cand = buildCandidate(a, lines, w, dx, dy, false, forceAlign);
+            const cx = a.x + dx;
+            const cy = a.y + dy;
+            // Text is 12 px, and two lines sit 15 px apart.
+            const h = lines[1] ? 33 : 16;
+            const by = cy - h / 2;
+            // Where the name runs from the pointer's end: 1 right, -1 left, 0 centred. A steep pointer can take any.
+            const runs = r && Math.abs(dx) < 8 ? [0, 1, -1] : [dx < 0 ? -1 : 1];
+            for (const to of runs) {
+              const box = { x: cx + ((to - 1) * w) / 2, y: by, w, h };
+              // A pointer ends 2 px from the near edge of the name.
+              const leader = r
+                ? {
+                    x1: a.x,
+                    y1: a.y,
+                    x2: cx - to * 2,
+                    y2: to ? cy : cy - Math.sign(dy) * (h / 2 + 2),
+                  }
+                : null;
               if (
-                !cand.leader ||
-                span(cand.leader) >= max ||
-                boxHitsStatic(cand.box) ||
-                boxCloserToOther(owner, a, cand.box, true)
+                boxHitsStatic(box) ||
+                boxCloserToOther(owner, a, box, !!r) ||
+                (leader && (span(leader) <= 6 || segHitsBox(leader, box, 1) || leaderHitsStatic(owner, leader)))
               )
                 continue;
-              if (segHitsBox(cand.leader, cand.box, 1) || leaderHitsStatic(owner, cand.leader)) continue;
+              const cand: CandResult = {
+                box,
+                x: cx + to * 3,
+                y: lines[1] ? by + 13 : cy + 4,
+                lines,
+                align: to ? (to < 0 ? "right" : "left") : "center",
+                leader,
+              };
               if (put(cand)) return true;
+              clear.push(cand);
             }
           }
         }
       }
     }
-
+    // Only names move, so the next look needs just these, the shortest pointers first.
+    if (max === Infinity) spot.clear = clear.sort((a, b) => reach(a) - reach(b));
     return false;
   }
 
@@ -537,8 +539,8 @@ export async function placeLabels(
         await pause();
         started = performance.now();
       }
-      if (pass > 1) place(spot, NEAR, true, new Set());
-      else place(spot, old?.leader ? span(old.leader) : Infinity, pass > 0);
+      if (pass > 1) place(spot, NEAR, new Set());
+      else place(spot, old ? reach(old) : Infinity);
     }
 
   return placed;

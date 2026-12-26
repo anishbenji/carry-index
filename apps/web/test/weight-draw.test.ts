@@ -630,14 +630,13 @@ it.each([false, true])("names every one of eight close pouches on a phone, imper
 it("moves names aside for the bags left without one", async () => {
   // On a first pass three of these find every place near them taken.
   const cluster: [name: string, litres: number, grams: number][] = [
-    ["Harbour Pack 24L", 30, 1510],
-    ["Quay Travel Pack 26L", 28, 1470],
-    ["Pier Pack Mini", 29, 1490],
-    ["Dock Daypack", 27, 1590],
-    ["Mole Backpack 30L", 29, 1500],
-    ["Jetty Travel Pack 28L", 29, 1560],
-    ["Slip Pack", 25, 1460],
-    ["Wharf Commuter 21L", 28, 1480],
+    ["Harbour Pack 24L", 24, 1390],
+    ["Quay Travel Pack 26L", 27, 1370],
+    ["Pier Pack Mini", 30, 1450],
+    ["Dock Daypack", 29, 1540],
+    ["Mole Backpack 30L", 29, 1410],
+    ["Jetty Travel Pack 28L", 26, 1380],
+    ["Slip Pack", 25, 1400],
     ["Small", 13, 500],
     ["Far", 35, 2100],
   ];
