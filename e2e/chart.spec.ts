@@ -1,7 +1,8 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import { chartName } from "../apps/web/src/chart.ts";
-import { cardPages, gotoReady, listCount, paged } from "./ready.ts";
+import { chartedBags } from "./charted-bags.ts";
+import { cardPages, gotoReady, paged } from "./ready.ts";
 import type { ColorScheme } from "./themes.ts";
 
 /** A list whose chart is short enough to check every line, label and mark on it by value. */
@@ -261,7 +262,7 @@ for (const route of [LISTING, "/backpacks", "/backpacks/uhmwpe", "/slings"]) {
     await page.setViewportSize(isMobile ? { width: 390, height: 844 } : { width: 1280, height: 800 });
     // A list split into pages shows some of its bags on each, takes a shared filter as it loads and charts them all.
     const split = await paged(page.request, route);
-    const total = await listCount(page.request, route);
+    const { length: total } = await chartedBags(page.request, route);
     const filter = route === LISTING ? "?fabric=uhmwpe" : route === "/slings" ? "?type=sling" : "?volume=20-24";
     await gotoReady(page, route + filter);
     // The shared filter replaces cards. Wait for it before reading card names across two browser calls.
