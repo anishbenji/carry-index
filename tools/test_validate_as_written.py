@@ -82,6 +82,8 @@ CASES = [
     ('weight', '2.326 LBS.', pounds(2.34), SLIP),
     ('weight', '2.325 lb', pounds(2.33), PASS),
     ('weight', '2.33 lb', pounds(2.32), SLIP),
+    ('weight', '2.3264 lb', pounds(2.33), SLIP),
+    ('weight', '2.3260 lb', pounds(2.33), SLIP),
     # Ounces are not rounded to pounds: they are stored as printed, in `shown`.
     ('weight', '27.4 oz', pounds(1.71), SLIP),
     ('weight', '27.41 oz', pounds(1.71, shown='27.4 oz'), SLIP),

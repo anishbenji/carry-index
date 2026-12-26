@@ -127,6 +127,7 @@ const build = {
   },
   converted: { weight: false, dimensions: true },
   imperialWeight: { pounds: 1.79, asPrinted: "28.6 oz", converted: false },
+  weightFrom: "other-source",
   dimensionsInches: { height: 18, width: 11, depth: 5, converted: false },
   gramsPerLitre: 27.1,
   rank: {
@@ -142,6 +143,7 @@ const build = {
       differenceGrams: -88,
       converted: true,
       imperialWeight: { pounds: 1.98, asPrinted: "31.7 oz", converted: false },
+      weightFrom: "other-source",
       comparisonOnly: true,
     },
   ],

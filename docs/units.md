@@ -37,8 +37,8 @@ fraction of a gram (ULA prints 799.5 g for one pack; the data holds 800 g).
 **Whole millimetres.** A maker's half millimetre is kept to the nearest whole millimetre, halves up (Moment prints
 15.25 cm for one sling; the data holds 15.3 cm).
 
-**Two decimals of a pound.** A maker's third decimal is rounded, halves up (Osprey prints "2.326 LBS."; the data holds
-2.33 lb). Ounces are kept as printed, in `shown`.
+**Two decimals of a pound.** A maker's pounds with three decimals are rounded to two, halves up (Osprey prints
+"2.326 LBS."; the data holds 2.33 lb). Ounces are kept as printed, in `shown`.
 
 These are the three exceptions to rule 1: the maker's own figure is kept as printed in every other unit and precision.
 
@@ -68,8 +68,8 @@ its unit; text it cannot read is only counted. Which of several printed figures 
 height or width) stays with the reviewer who checks the source.
 
 A figure is `from: maker` (the maker prints it) or `converted` (ours, from the other system). A weight may also be
-`other-source`: neither the maker nor we took it, and the review or shop its weight source names gives it. `as_written`
-then holds that source's wording. One weight never mixes the maker's figure with another source's, and a size is never
+`other-source`: neither the maker nor we took it, and the review or shop its weight source names gives it. That source
+needs a check that lists `weight_g`, and no check of the maker's may list it. `as_written` then holds the source's wording. One weight never mixes the maker's figure with another source's, and a size is never
 `other-source`. The page credits the weight to its source as always, and says "converted from the source's grams" (or
 pounds), not the maker's; a table's note says "the source's own units", or "the maker's or source's" when it has both.
 

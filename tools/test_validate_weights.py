@@ -60,9 +60,10 @@ class ValidatorWholeGramsTest(unittest.TestCase):
             f.write(text)
         return self.run_validator()
 
-    def test_a_weight_from_another_source_passes(self):
+    def test_a_weight_checked_on_the_makers_page_is_not_from_another_source(self):
         result = self.with_weight_from('other-source', 'other-source')
-        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertIn("weight is from another source, so it needs a check of that source and none of the maker's", result.stdout)
 
     def test_one_weight_has_one_source(self):
         result = self.with_weight_from('maker', 'other-source')
