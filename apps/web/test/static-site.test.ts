@@ -47,7 +47,7 @@ import { initListing } from "../src/scripts/listing-dom.ts";
 import { GRAMS_PER_POUND } from "../src/scripts/units.ts";
 import type { Shape } from "../src/weight/draw.ts";
 import { draw, records } from "../src/weight/draw.ts";
-import { guidesFor } from "./density-guides.ts";
+import { crossedCaptions, guidesFor } from "./density-guides.ts";
 import { CATALOGUE } from "./fixtures.ts";
 import { readGeometry } from "./geometry-css.ts";
 import { nounUses, wordingReport } from "./noun-uses.ts";
@@ -398,6 +398,8 @@ it.each([
     // The widths the page gives the drawing at 320 and 390 px.
     expect(await unnamed(278)).toEqual(accepted);
     expect(await unnamed(348)).toEqual([]);
+    const { shapes } = await draw(bags, 348, 560, null, imperial, false, async () => {}, undefined, scale);
+    expect(crossedCaptions(shapes)).toEqual([]);
   },
 );
 
