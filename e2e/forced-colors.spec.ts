@@ -134,6 +134,8 @@ test("forced colours keep the chart's marks and key visible on the contrast them
       const canvasText = await systemColour(page, "CanvasText");
       const svg = page.locator("#vplot svg.chart");
       await page.locator("#vplot").scrollIntoViewIfNeeded();
+      // Pressing the header's units switch scrolls away from a chart that loads only once it is near.
+      await svg.locator("[data-point]").first().waitFor();
       for (const [unit, name] of [
         ["metric", "g"],
         ["imperial", "lb"],

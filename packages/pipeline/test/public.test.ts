@@ -3,6 +3,7 @@ import { tmpdir } from "node:os";
 import { basename, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { isDeepStrictEqual } from "node:util";
+import type { PublicBuild } from "@cj/schema";
 import { publicCatalogueSchema } from "@cj/schema";
 import { describe, expect, it } from "vitest";
 import { parse as parseYaml } from "yaml";
@@ -12,6 +13,7 @@ import { byCodeUnit } from "../src/catalogue.ts";
 import type { PublicInput, Withheld } from "../src/public.ts";
 import {
   approvedUnscaledFiles,
+  checkEstimate,
   EDITORIAL_SENTENCES,
   gramsPerLitre,
   hasEmail,
@@ -1760,6 +1762,91 @@ describe("a volume the maker does not state", () => {
   });
 });
 
+describe("a volume that is our estimate", () => {
+  const FIGURE = /^ {2}volume_l: 30$/gm;
+  // Every version reads the maker's page for its volume; the shared record checks only one of them for it.
+  const estimated = (text = MODEL) =>
+    text
+      .replace(FIGURE, "  volume_l: {estimate: 1.7}")
+      .replace("    fields: [weight_g]\n", "    fields: [volume_l, weight_g]\n");
+  const builds = (text: string) => exported(one(text)).models[0]?.builds ?? [];
+
+  it("is exported as an estimate, credited to nobody and with no weight per litre", () => {
+    expect(builds(estimated()).length).toBeGreaterThan(1);
+    for (const build of builds(estimated())) {
+      expect(build).toMatchObject({ capacityLitres: 1.7, capacityEstimated: true, gramsPerLitre: null });
+      expect(build).not.toHaveProperty("capacitySource");
+    }
+    for (const build of builds(MODEL)) expect(build).not.toHaveProperty("capacityEstimated");
+  });
+
+  it("stays an estimate, still uncredited, after a later check of the maker's page", () => {
+    const extra = "  - date: '2026-12-20'\n    source: example-pack\n    basis: page\n    fields: [volume_l]\n";
+    const source = /source: (\S+)/.exec(MODEL.slice(MODEL.indexOf("checks:")))?.[1] ?? "";
+    const light = builds(estimated(withChecks(extra.replace("example-pack", source))))[0];
+    expect(light).toMatchObject({ capacityEstimated: true });
+    expect(light).not.toHaveProperty("capacitySource");
+  });
+
+  it.each([
+    [
+      "one version of two",
+      (text: string) => text.replace(/^ {2}volume_l: 30$/m, "  volume_l: {estimate: 1.7}"),
+      "estimate every version or none",
+    ],
+    [
+      "two different estimates",
+      (text: string) => estimated(text).replace("{estimate: 1.7}", "{estimate: 1.8}"),
+      "volume_l: every version needs the same estimate",
+    ],
+    ["a bare word", (text: string) => text.replace(FIGURE, "  volume_l: estimate"), "volume_l"],
+    ["no litres", (text: string) => text.replace(FIGURE, "  volume_l: {estimate: 0}"), "volume_l"],
+    [
+      "no litres on a comparison-only row",
+      (text: string) => estimated(text).replace(/(record: comparison[\s\S]*?volume_l: \{estimate: )1\.7/, "$10"),
+      "volume_l",
+    ],
+    ["another key", (text: string) => text.replace(FIGURE, "  volume_l: {estimate: 1.7, from: maker}"), "volume_l"],
+    [
+      "no check",
+      (text: string) => estimated(text).replace("price, volume_l, weight_g", "price, weight_g"),
+      "build example-pack-30l-light: volume_l: an estimate needs a check of the maker's page",
+    ],
+    [
+      "a review as its check",
+      (text: string) =>
+        estimated(text).replace(
+          FIRST_CHECK,
+          `${FIRST_CHECK}  - date: '2026-12-15'\n    source: unused-review\n    basis: page\n    fields: [volume_l]\n`,
+        ),
+      "build example-pack-30l-light: volume_l: an estimate needs a check of the maker's page",
+    ],
+  ])("stops the export with %s", (_, change, message) => {
+    const changed = change(MODEL);
+    expect(changed).not.toBe(MODEL);
+    expect(() => exported(one(changed))).toThrow(message);
+  });
+
+  const rank = { position: 1, of: 2, line: "Lightest" };
+  it.each<[string, Partial<PublicBuild>]>([
+    [
+      "a volume credited to the maker",
+      { capacitySource: { name: "Example Maker", url: "https://maker.example.com/p", checked: "2026-11-13" } },
+    ],
+    ["a weight per litre", { gramsPerLitre: 105.9 }],
+    ["a rank by weight per litre", { rank: { weight: rank, gramsPerLitre: rank } }],
+    ["no volume", { capacityLitres: null }],
+  ])("is refused in the public data with %s", (_, patch) => {
+    const [build] = builds(estimated());
+    if (!build) throw new Error("no build");
+    expect(() => checkEstimate(build)).not.toThrow();
+    const changed = { ...build, ...patch };
+    expect(() => checkEstimate(changed)).toThrow(`build ${build.slug}: capacityEstimated`);
+    const { capacityEstimated: _mark, ...published } = changed;
+    expect(() => checkEstimate(published)).not.toThrow();
+  });
+});
+
 describe("a volume from someone other than the maker", () => {
   const checkedAt = (source: string, date: string) =>
     lightOf(withChecks(`  - date: '${date}'\n    source: ${source}\n    basis: page\n    fields: [volume_l]\n`));
@@ -2764,6 +2851,17 @@ const approved: Record<string, { versions: string[]; comparison?: string }> = {
   "thule/thule-aion-travel-backpack-40l": { versions: ["thule-aion-travel-backpack-40l-waxed-p600-canvas"] },
   "tortuga/tortuga-travel-backpack-34l": { versions: ["tortuga-travel-backpack-34l"] },
   "tortuga/tortuga-travel-backpack-40l": { versions: ["tortuga-travel-backpack-40l"] },
+  "aer/aer-slim-pouch-2": { versions: ["aer-slim-pouch-2-1680d", "aer-slim-pouch-2-ultra", "aer-slim-pouch-2-x-pac"] },
+  "aer/aer-travel-kit-3": { versions: ["aer-travel-kit-3-1680d", "aer-travel-kit-3-ultra", "aer-travel-kit-3-x-pac"] },
+  "aer/aer-travel-kit-3-small": {
+    versions: ["aer-travel-kit-3-small-1680d", "aer-travel-kit-3-small-ultra", "aer-travel-kit-3-small-x-pac"],
+  },
+  "alpaka/alpaka-elements-tech-case-max": { versions: ["alpaka-elements-tech-case-max"] },
+  "alpaka/alpaka-elements-tech-case-mini": { versions: ["alpaka-elements-tech-case-mini"] },
+  "pioneer-carry/pioneer-carry-panda-pack-xl": { versions: ["pioneer-carry-panda-pack-xl-mandarin-840"] },
+  "pioneer-carry/pioneer-carry-threshold-pack": { versions: ["pioneer-carry-threshold-pack-mandarin-840"] },
+  "pioneer-carry/pioneer-carry-duration-pack": { versions: ["pioneer-carry-duration-pack-mandarin-840"] },
+  "pioneer-carry/pioneer-carry-savant-pack": { versions: ["pioneer-carry-savant-pack-mandarin-840"] },
   "troubadour/troubadour-apex-backpack-4-0-22l": { versions: ["apex-backpack-4-0-22l-fortiweave"] },
   "troubadour/troubadour-apex-slim-backpack-16l": { versions: ["apex-slim-backpack-16l-fortiweave"] },
   "troubadour/troubadour-apex-travel-backpack-33l": { versions: ["apex-travel-backpack-33l-fortiweave"] },

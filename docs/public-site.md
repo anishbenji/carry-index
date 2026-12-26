@@ -1125,7 +1125,7 @@ Real Android/iPhone zoom and Back, and assistive technology hand-checks, remain 
 images. They cover plain links, credit backlinks, slide order, keyboard navigation, inactive-slide inertness, focus
 return, DPR 3 image selection, maximum captions at 200% text, and axe with the viewer open. All 18 live bag pages
 keep drawing labels and measurements at least 8 px inside the drawing area at 320, 360, 390 and 430 px in both view
-states; the breakpoint checks also hold switch height constant. `photos.ts` converts validated per-mille trims to width and position digit classes in 1% steps, read by fixed rules: the `.ga`/`.gb` digits from `bagAlignCss` and 19 position rules. Widening after position quantization guarantees neither retained edge moves inward. Caption-fitting minimum widths reserve phone tiles before load without inline style attributes; enlarged text can wrap without ellipsis. Photo rows and maker images are separate
+states; the breakpoint checks also hold switch height constant. `photos.ts` converts validated per-mille trims to width and position digit classes in 1% steps, read by fixed rules: the `.ga`/`.gb` digits and 19 position rules. Widening after position quantization guarantees neither retained edge moves inward. Caption-fitting minimum widths reserve phone tiles before load without inline style attributes; enlarged text can wrap without ellipsis. Photo rows and maker images are separate
 content imports; an empty gallery adds no photo strip.
 
 The live Lighthouse run judges the first bag page with photos by its text: it warns from 100 ms and fails from 300 ms

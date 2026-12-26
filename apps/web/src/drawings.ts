@@ -146,6 +146,15 @@ export const DRAWINGS: Readonly<Record<string, string>> = {
   "thule-aion-travel-backpack-40l": "thule-aion-travel-backpack-40l",
   "tortuga-travel-backpack-34l": "tortuga-travel-backpack-34l",
   "tortuga-travel-backpack-40l": "tortuga-travel-backpack-40l",
+  "aer-slim-pouch-2": "aer-slim-pouch-2",
+  "aer-travel-kit-3": "aer-travel-kit-3",
+  "aer-travel-kit-3-small": "aer-travel-kit-3-small",
+  "alpaka-elements-tech-case-max": "alpaka-elements-tech-case-max",
+  "alpaka-elements-tech-case-mini": "alpaka-elements-tech-case-mini",
+  "pioneer-carry-panda-pack-xl": "pioneer-carry-panda-pack-xl",
+  "pioneer-carry-threshold-pack": "pioneer-carry-threshold-pack",
+  "pioneer-carry-duration-pack": "pioneer-carry-duration-pack",
+  "pioneer-carry-savant-pack": "pioneer-carry-savant-pack",
 };
 
 /** Required unless `BODY_CENTRES` declares one absent (`absentViews`). */
@@ -895,6 +904,49 @@ export const BODY_BOXES: Readonly<Record<string, BodyBoxes>> = {
     side: [259, 2372, [0, 0, 2374, 2500]],
     back: [242, 2372, [0, 0, 1621, 2500]],
   },
+  "aer-slim-pouch-2": {
+    front: [307.9, 2528.2, [0, 0, 4350, 2576]],
+    side: [281.5, 2515.1, [0, 0, 1192, 2576]],
+    back: [267.1, 2533.3, [0, 0, 4401, 2576]],
+  },
+  "aer-travel-kit-3": {
+    front: [37.8, 2532.3, [0, 0, 4143, 2577]],
+    side: [27.8, 2538.6, [0, 0, 1666, 2577]],
+    back: [41.2, 2488.5, [0, 0, 3913, 2576]],
+  },
+  "aer-travel-kit-3-small": {
+    front: [38.8, 2531.4, [0, 0, 4759, 2578]],
+    side: [31, 2533.6, [0, 0, 1887, 2576]],
+    back: [38.7, 2501.3, [0, 0, 4760, 2578]],
+  },
+  "alpaka-elements-tech-case-max": {
+    front: [208.7, 2536, [0, 0, 3820, 2577]],
+    back: [40.7, 2493.8, [0, 0, 4086, 2578]],
+  },
+  "alpaka-elements-tech-case-mini": {
+    front: [38.2, 2513.9, [0, 0, 4430, 2577]],
+    back: [38.4, 2513.7, [0, 0, 4509, 2577]],
+  },
+  "pioneer-carry-panda-pack-xl": {
+    front: [174.3, 2456.4, [0, 0, 1927, 2500]],
+    side: [184.9, 2438.4, [0, 0, 1644, 2500]],
+    back: [169.3, 2456.8, [0, 0, 2092, 2500]],
+  },
+  "pioneer-carry-threshold-pack": {
+    front: [154.9, 2453.2, [0, 0, 1747, 2500]],
+    side: [125, 2391.9, [0, 0, 1439, 2500]],
+    back: [163.1, 2397.2, [0, 0, 1833, 2500]],
+  },
+  "pioneer-carry-duration-pack": {
+    front: [189.1, 2450.7, [0, 0, 1772, 2500]],
+    side: [128.6, 2448.5, [0, 0, 2088, 2500]],
+    back: [139.1, 2447.8, [0, 0, 2178, 2500]],
+  },
+  "pioneer-carry-savant-pack": {
+    front: [176.3, 2453, [0, 0, 1728, 2500]],
+    side: [133.9, 2452.8, [0, 0, 1469, 2500]],
+    back: [141.3, 2447, [0, 0, 2005, 2500]],
+  },
 };
 
 /** Where a view's width or depth line is centred: `[centre, width]`, the body's middle and the viewBox's width it was
@@ -1062,6 +1114,15 @@ export const BODY_CENTRES: Readonly<
   "thule-aion-travel-backpack-40l": { front: [816, 1632], side: null, back: [790, 1579] },
   "tortuga-travel-backpack-34l": { front: [776, 1656], side: [1098, 1706], back: [910, 1705] },
   "tortuga-travel-backpack-40l": { front: [795, 1586], side: [1688, 2374], back: [824, 1621] },
+  "aer-slim-pouch-2": { front: [2332.5, 4350], side: [593.2, 1192], back: [2025.2, 4401] },
+  "aer-travel-kit-3": { front: [2032.8, 4143], side: [836.6, 1666], back: [1937.9, 3913] },
+  "aer-travel-kit-3-small": { front: [2292, 4759], side: [960, 1887], back: [2475.2, 4760] },
+  "alpaka-elements-tech-case-max": { front: [1773.4, 3820], side: null, back: [2158, 4086] },
+  "alpaka-elements-tech-case-mini": { front: [2117.5, 4430], side: null, back: [2361.1, 4509] },
+  "pioneer-carry-panda-pack-xl": { front: [965.1, 1927], side: [996.6, 1644], back: [1079, 2092] },
+  "pioneer-carry-threshold-pack": { front: [868.2, 1747], side: [925.7, 1439], back: [914.9, 1833] },
+  "pioneer-carry-duration-pack": { front: [904.6, 1772], side: [1119.2, 2088], back: [1082.6, 2178] },
+  "pioneer-carry-savant-pack": { front: [901.3, 1728], side: [881.9, 1469], back: [1042.4, 2005] },
 };
 
 /** The views a set's `BODY_CENTRES` row declares it does not have. */
@@ -1189,6 +1250,14 @@ export const SCALED_VIEWS: Readonly<Record<string, readonly View[]>> = {
   "thule-aion-duffel-35l": ["back"], // +9.6 % against the front, as it has no side view.
   "thule-aion-travel-backpack-40l": ["back"], // -3.1 % against the front, as it has no side view.
   "tortuga-travel-backpack-34l": ["front", "back"], // -2.2 % and -1.5 %.
+  "aer-slim-pouch-2": ["back"], // -1.4 %.
+  "aer-travel-kit-3": ["back"], // +2.6 %.
+  "aer-travel-kit-3-small": ["back"], // +1.7 %.
+  "alpaka-elements-tech-case-max": ["back"], // -5.1 % against the front, as it has no side view.
+  "pioneer-carry-panda-pack-xl": ["front", "back"], // -1.3 % and -1.5 %.
+  "pioneer-carry-threshold-pack": ["front", "back"], // -1.4 % and +1.5 %.
+  "pioneer-carry-duration-pack": ["front"], // +2.6 %.
+  "pioneer-carry-savant-pack": ["front"], // +1.9 %.
 };
 
 /** A listing fit: the share of its band's scale its views are drawn at, and its ¾'s height over theirs. */

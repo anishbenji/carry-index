@@ -11,15 +11,15 @@ const LISTING = "/pouches";
 /** The lines of that chart in metric, densest first, and the colours of its fabrics' marks. */
 const COLOURS: Record<ColorScheme, { rays: string[]; fabrics: string[] }> = {
   light: {
-    rays: ["#962434", "#b23a28", "#c46c37", "#a48e3b", "#7c9c4d", "#3f8f63", "#1b8378"],
+    rays: ["#962434", "#b23a28", "#bc5030", "#c1853c", "#a48e3b", "#5c945a", "#3f8f63", "#1b8378"],
     fabrics: ["#163877", "#b7490b", "#007763", "#932182", "#734f08"],
   },
   dark: {
-    rays: ["#e66680", "#e8705c", "#ee9466", "#d9bc63", "#a9c66f", "#67bc8c", "#45b0a4"],
+    rays: ["#e66680", "#e8705c", "#ec8160", "#e8a863", "#d9bc63", "#86c27f", "#67bc8c", "#45b0a4"],
     fabrics: ["#73baff", "#ff9758", "#46d6bd", "#c8a1ff", "#ff82ab"],
   },
 };
-const METRIC = [800, 560, 400, 280, 200, 140, 100].map((rate) => `${rate} g/L`);
+const METRIC = [800, 560, 400, 280, 200, 140, 100, 70].map((rate) => `${rate} g/L`);
 const IMPERIAL = [1, 2, 3, 4, 5].map((rate) => `${rate} L/lb`);
 
 const channels = (colour: string): number[] =>
@@ -178,7 +178,9 @@ test("the chart draws one dot per point of each bag: no small dot over another d
 /** The captions and the weights up the side, each a round number in the unit shown, on lines from the chart's origin. */
 async function expectLinesIn(page: Page, unit: "metric" | "imperial"): Promise<void> {
   const [captions, weights] =
-    unit === "metric" ? [METRIC, ["0", "100", "200", "300"]] : [IMPERIAL, ["0", "0.25", "0.5", "0.75"]];
+    unit === "metric"
+      ? [METRIC, ["0", "100", "200", "300", "400", "500"]]
+      : [IMPERIAL, ["0", "0.25", "0.5", "0.75", "1", "1.25"]];
   const svg = svgOf(page);
   await expect(svg.locator("text").first()).toHaveText(unit === "metric" ? "g" : "lb");
   await expect(svg).toHaveAttribute("aria-busy", "false");

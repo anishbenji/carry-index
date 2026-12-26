@@ -30,7 +30,7 @@ import type { DrawingPanelSet } from "./drawing-sets.ts";
 import { drawingPanels } from "./drawing-sets.ts";
 import type { Drawing, DrawingSet } from "./drawings.ts";
 import { shiftClass } from "./drawings.ts";
-import { fabricGrade, formatCapacity, formatFabric, formatGrams, shownBase, shownFabrics } from "./format.ts";
+import { ESTIMATE, fabricGrade, formatCapacity, formatFabric, formatGrams, shownBase, shownFabrics } from "./format.ts";
 import {
   bagFabricPath,
   CLASS_NAMES,
@@ -1010,7 +1010,8 @@ function Specs(props: { build: PublicBuild; subject: string; bag: boolean; perLi
       <div>
         <dt>Volume</dt>
         <dd>
-          {b.capacityLitres === null ? "Not stated" : <Litres l={b.capacityLitres} />}
+          {b.capacityLitres === null ? "Not stated" : <Litres l={b.capacityLitres} estimated={b.capacityEstimated} />}
+          {b.capacityEstimated && props.bag && <span class="sub"> {ESTIMATE.source}</span>}
           <Show when={b.capacitySource}>
             {(source) => <Per source={source()} what="volume" build={props.subject} credit={props.bag} />}
           </Show>
@@ -1299,7 +1300,7 @@ function Glance(props: { build: PublicBuild; rank?: BagRank | undefined }) {
       <p class="gl-line">
         {b.capacityLitres !== null && (
           <>
-            <Litres l={b.capacityLitres} /> ·{" "}
+            <Litres l={b.capacityLitres} estimated={b.capacityEstimated} /> ·{" "}
           </>
         )}
         <Weight repeat g={b.weightGrams} imperial={formatCardWeight(b.imperialWeight)} />
