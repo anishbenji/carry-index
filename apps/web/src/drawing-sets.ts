@@ -1,7 +1,7 @@
 import type { PublicBuild, PublicModel } from "@cj/schema";
 import type { DrawingSet } from "./drawings.ts";
 import { formatCapacity } from "./format.ts";
-import { modelSummary, versionName } from "./view.ts";
+import { litresOf, modelSummary, versionName } from "./view.ts";
 
 type Row = Pick<PublicModel["drawings"][number], "version" | "expanded">;
 
@@ -66,7 +66,7 @@ export function drawingPanels(
   const larger = expandedBuild(only);
   if (!larger) return panels;
   const key = setKey(model.slug, { expanded: true });
-  const volume = (build: PublicBuild) => formatCapacity(build.capacityLitres);
+  const volume = (build: PublicBuild) => formatCapacity(litresOf(build));
   return [
     ...panels.map((panel) => ({ ...panel, name: volume(only) })),
     { key, set: sets[key], name: volume(larger), builds: [larger], places: [1] },

@@ -1,6 +1,8 @@
 import type { Page, Route } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import { KEEP_DRAWING } from "./launch.ts";
+import { ONE_PAGE_SITE } from "./one-page.ts";
+import { onlySplit, paged } from "./ready.ts";
 
 // Disable font hinting so Linux headless Chromium wraps text at subpixel widths like macOS/phones.
 test.use({ launchOptions: { args: ["--font-render-hinting=none", KEEP_DRAWING] } });
@@ -87,7 +89,14 @@ async function open(page: Page, width: number, height = width < 700 ? 780 : 900,
     new MutationObserver((_, observer) => {
       if (!document.querySelector('[data-controls="prefs"]:not([hidden])')) return;
       observer.disconnect();
-      window.listingFrames("controlsRun (6 frames)", 6).then(() => console.log("controls ran", scrollY), report);
+      const placed = async () => {
+        while (document.documentElement.dataset.js?.includes("#place;")) await window.listingFrames("place kept", 1);
+      };
+      window
+        .listingFrames("controlsRun (6 frames)", 6)
+        .then(() => console.log("controls ran", scrollY))
+        .then(placed)
+        .then(() => console.log("place settled"), report);
     }).observe(document, { subtree: true, attributes: true, attributeFilter: ["hidden"] });
   }, new URL(path, page.url()).pathname);
   const ran = controlsRun(page);
@@ -99,6 +108,13 @@ const controlsRun = async (page: Page): Promise<number> => {
   const message = await page.waitForEvent("console", (found) => /^(controls ran|controlsRun )/.test(found.text()));
   if (message.type() === "error") throw new Error(message.text());
   return Number(message.text().split(" ").at(-1));
+};
+
+// A filtered list in numbered pages puts the reader back only once its other cards are in. Heard from the page, as
+// Playwright's own calls into it count as the reader's touch, after which the controls leave the page where it is.
+const placeSettled = async (page: Page): Promise<void> => {
+  const message = await page.waitForEvent("console", (found) => /^(place settled|place kept )/.test(found.text()));
+  if (message.type() === "error") throw new Error(message.text());
 };
 
 const readTo = (page: Page, nth: number) =>
@@ -120,8 +136,11 @@ const readTo = (page: Page, nth: number) =>
 
 async function leaveAndReturn(page: Page, how: "Back" | "reload"): Promise<number> {
   if (how === "Back") await page.goto(ABOUT);
-  const ran = controlsRun(page);
-  await (how === "Back" ? page.goBack() : page.reload());
+  const [ran] = await Promise.all([
+    controlsRun(page),
+    placeSettled(page),
+    how === "Back" ? page.goBack() : page.reload(),
+  ]);
   return ran;
 }
 
@@ -162,9 +181,7 @@ test("Back from a backpack keeps the reader's place in a shared volume range", a
   expect(left.id).toMatch(/^bag-/);
   await page.locator(`#${left.id} a.card-link`).evaluate((link: HTMLElement) => link.click());
   await page.waitForURL("**/bags/**");
-  const ran = controlsRun(page);
-  await page.goBack();
-  await ran;
+  await Promise.all([controlsRun(page), placeSettled(page), page.goBack()]);
   await expect(count).toHaveText(/^\d+ of \d+ backpacks/);
   await expectBackAt(page, left);
   await expect(page.locator("#volume-from")).toHaveValue("20");
@@ -224,7 +241,10 @@ const ways = {
   "a filter": async (page: Page) => {
     await page.locator("[data-facets-open]").click();
     await page.getByRole("button", { name: /^Ultralight \(/ }).click();
-    await expect(page.locator("#packs .card[hidden]").first()).toBeAttached();
+    await expect(page.locator("[data-count]")).toHaveText(/^\d+ of \d+ backpacks/);
+    if (!(await paged(page.request, LISTING))) {
+      await expect(page.locator("#packs .card[hidden]").first()).toBeAttached();
+    }
     await readTo(page, 3);
   },
   "a sort": async (page: Page) => {
@@ -236,203 +256,257 @@ const ways = {
   },
 };
 
-for (const width of [390, 1280]) {
-  for (const [way, go] of Object.entries(ways)) {
-    for (const how of ["Back", "reload"] as const) {
-      test(`${how} at ${width} px after ${way} returns to the card left, and shifts nothing`, {
+/** The card or section across the middle of the window, and where its top is. */
+const onScreen = (page: Page) =>
+  page.evaluate(() => {
+    const el = [...document.querySelectorAll("main > section[id], #packs .card:not([hidden])")].findLast(
+      (found) => found.getBoundingClientRect().top <= innerHeight / 2,
+    );
+    return { id: el?.id ?? "", top: el?.getBoundingClientRect().top ?? Number.NaN };
+  });
+const topOf = (page: Page, id: string) =>
+  page.evaluate((id) => document.getElementById(id)?.getBoundingClientRect().top ?? Number.NaN, id);
+
+const returns = (split: boolean) => {
+  for (const width of [390, 1280]) {
+    for (const [way, go] of Object.entries(ways)) {
+      for (const how of ["Back", "reload"] as const) {
+        test(`${how} at ${width} px after ${way} returns to the card left, and shifts nothing`, {
+          tag: width < 700 ? "@phone-light" : "@once",
+        }, async ({ page }) => {
+          await open(page, width);
+          await go(page, width);
+          const left = await place(page);
+          expect(left.id).toMatch(/^bag-/);
+          await leaveAndReturn(page, how);
+          await expectBackAt(page, left);
+        });
+      }
+    }
+
+    test(`each side of a jump link at ${width} px has a place of its own`, {
+      tag: width < 700 ? "@phone-light" : "@once",
+    }, async ({ page }) => {
+      await open(page, width);
+      await readTo(page, 12);
+      const before = await place(page);
+      // A split list's comparison is on another page.
+      const target = split ? "#about" : "#table";
+      await page.locator(`.jump a[href="${target}"]`).evaluate((link: HTMLElement) => link.click());
+      await frames(page, `after jump to ${target}`);
+      for (let i = 0; i < 4; i++) {
+        await page.evaluate(() => scrollBy(0, -500));
+        await frames(page, `after jump scroll ${i + 1}`);
+      }
+      const after = await place(page);
+      expect(Math.abs(after.y - before.y)).toBeGreaterThan(500);
+      await leaveAndReturn(page, "Back");
+      await expectBackAt(page, after);
+      await page.goto(ABOUT);
+      const ran = Promise.all([controlsRun(page), placeSettled(page)]);
+      // Defer history.go(-2) in setTimeout so navigation does not abort the evaluate call.
+      await page.evaluate(() => void setTimeout(() => history.go(-2)));
+      await ran;
+      await expect(page).toHaveURL(new RegExp(`${LISTING}$`));
+      await expectBackAt(page, before);
+    });
+
+    for (const act of ["press", "Tab"] as const) {
+      test(`a ${act} at ${width} px before the controls have loaded keeps the page where it is`, {
         tag: width < 700 ? "@phone-light" : "@once",
       }, async ({ page }) => {
         await open(page, width);
-        await go(page, width);
+        await readTo(page, 15);
         const left = await place(page);
-        expect(left.id).toMatch(/^bag-/);
-        await leaveAndReturn(page, how);
-        await expectBackAt(page, left);
+        const release = await holdControls(page);
+        const asked = page.waitForRequest(/\/assets\/(?:controls|listing-controls)-[^/]*\.js$/);
+        const ran = controlsRun(page);
+        await page.reload();
+        await asked;
+        if (act === "press") {
+          await page.mouse.move(width / 2, 300);
+          await page.mouse.down();
+        } else await page.keyboard.press("Tab");
+        const y = act === "press" ? left.y : await page.evaluate(() => scrollY);
+        const held = await onScreen(page);
+        release();
+        const now = await ran;
+        // Cards of a split list take their heights as they are drawn, and the browser moves the page to keep them still.
+        const moved = split && held.id ? (await topOf(page, held.id)) - held.top : now - y;
+        expect(Math.abs(moved)).toBeLessThanOrEqual(1);
+        await expect(page.locator("html")).toHaveAttribute("data-js", "1");
       });
     }
   }
 
-  test(`each side of a jump link at ${width} px has a place of its own`, {
-    tag: width < 700 ? "@phone-light" : "@once",
-  }, async ({ page }) => {
-    await open(page, width);
-    await readTo(page, 12);
-    const before = await place(page);
-    await page.evaluate(() => document.querySelector<HTMLElement>('.jump a[href="#table"]')?.click());
-    await frames(page, "after jump to #table");
-    for (let i = 0; i < 4; i++) {
-      await page.evaluate(() => scrollBy(0, -500));
-      await frames(page, `after jump scroll ${i + 1}`);
-    }
-    const after = await place(page);
-    expect(Math.abs(after.y - before.y)).toBeGreaterThan(500);
-    await leaveAndReturn(page, "Back");
-    await expectBackAt(page, after);
-    await page.goto(ABOUT);
-    const ran = controlsRun(page);
-    // Defer history.go(-2) in setTimeout so navigation does not abort the evaluate call.
-    await page.evaluate(() => void setTimeout(() => history.go(-2)));
-    await ran;
-    await expect(page).toHaveURL(new RegExp(`${LISTING}$`));
-    await expectBackAt(page, before);
-  });
-
-  for (const act of ["press", "Tab"] as const) {
-    test(`a ${act} at ${width} px before the controls have loaded keeps the page where it is`, {
+  for (const width of [390, 1280]) {
+    test(`a drag at ${width} px over cards never drawn keeps no place`, {
       tag: width < 700 ? "@phone-light" : "@once",
     }, async ({ page }) => {
       await open(page, width);
-      await readTo(page, 15);
-      const left = await place(page);
-      const release = await holdControls(page);
-      const asked = page.waitForRequest(/\/assets\/(?:controls|listing-controls)-[^/]*\.js$/);
-      const ran = controlsRun(page);
-      await page.reload();
-      await asked;
-      if (act === "press") {
-        await page.mouse.move(width / 2, 300);
-        await page.mouse.down();
-      } else await page.keyboard.press("Tab");
-      const y = act === "press" ? left.y : await page.evaluate(() => scrollY);
-      release();
-      expect(Math.abs((await ran) - y)).toBeLessThanOrEqual(1);
+      await readTo(page, 2);
+      await place(page);
+      await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight * 0.6));
+      await expect.poll(() => page.evaluate(() => history.state)).toBeNull();
+      await leaveAndReturn(page, "reload");
       await expect(page.locator("html")).toHaveAttribute("data-js", "1");
+      expect(await laidOut(page, 0)).toBe(false);
     });
   }
-}
 
-for (const width of [390, 1280]) {
-  test(`a drag at ${width} px over cards never drawn keeps no place`, {
-    tag: width < 700 ? "@phone-light" : "@once",
+  test("a finger held down as the controls load keeps the page where it is", { tag: "@phone-light" }, async ({
+    page,
+    hasTouch,
+  }) => {
+    test.skip(!hasTouch, "a touch screen only");
+    await open(page, 390);
+    await readTo(page, 15);
+    await ways["a unit switch"](page);
+    const left = await place(page);
+    const release = await holdControls(page);
+    const ran = controlsRun(page);
+    const asked = page.waitForRequest(/\/assets\/(?:controls|listing-controls)-[^/]*\.js$/);
+    await page.reload();
+    await asked;
+    const session = await page.context().newCDPSession(page);
+    await session.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: 100, y: 300 }] });
+    const held = await onScreen(page);
+    release();
+    const now = await ran;
+    if (split) expect(Math.abs((await topOf(page, held.id)) - held.top)).toBeLessThanOrEqual(1);
+    else expect(Math.abs(now - left.y)).toBeLessThanOrEqual(1);
+    await expect(page.locator("html")).toHaveAttribute("data-js", "1");
+  });
+
+  test("a reload in the background returns to the card left once the page is shown", { tag: "@phone-light" }, async ({
+    page,
+  }) => {
+    await open(page, 390);
+    await readTo(page, 15);
+    await ways["a unit switch"](page);
+    const left = await place(page);
+    // Show from a timer because page.evaluate counts as user input for layout-shift.
+    await page.addInitScript(() => {
+      const frame = requestAnimationFrame.bind(window);
+      const waiting: FrameRequestCallback[] = [];
+      let hidden = true;
+      Object.defineProperty(document, "hidden", { get: () => hidden });
+      window.requestAnimationFrame = (cb) => (hidden ? waiting.push(cb) : frame(cb));
+      addEventListener("load", () =>
+        setTimeout(() => {
+          hidden = false;
+          // A really hidden page would not have painted these shifts.
+          (window as unknown as { shifts: number[] }).shifts.length = 0;
+          for (const cb of waiting.splice(0)) frame(cb);
+        }, 1000),
+      );
+    });
+    await leaveAndReturn(page, "reload");
+    await expectBackAt(page, left);
+  });
+
+  for (const [width, height] of [
+    [390, 780],
+    [1920, 1080],
+  ] as const) {
+    test(`Back at ${width} px after one unbroken scroll from the top returns to the card left`, {
+      tag: width < 700 ? "@phone-light" : "@once",
+    }, async ({ page }) => {
+      await open(page, width, height);
+      const release = await holdControls(page);
+      const ran = controlsRun(page);
+      await page.goto(LISTING, { waitUntil: "load" });
+      await frames(page, "before releasing controls");
+      release();
+      await ran;
+      // Wait 400 ms so the 200 ms post-controls place-save timer has already fired.
+      await page.waitForTimeout(400);
+      const top = await page.evaluate(() => {
+        const card = document.querySelectorAll("#packs .card")[10];
+        return Math.round((card?.getBoundingClientRect().top ?? 0) + scrollY);
+      });
+      const session = await page.context().newCDPSession(page);
+      const ends = page.evaluate(() =>
+        window.listingStep(
+          "unbroken scrollend",
+          new Promise<number>((done) => addEventListener("scrollend", () => done(scrollY), { once: true })),
+          document.querySelectorAll("#packs .card")[10],
+          true,
+        ),
+      );
+      const [end] = await Promise.all([
+        ends,
+        session.send("Input.synthesizeScrollGesture", { x: 200, y: 400, yDistance: -top, speed: 8000 }),
+      ]);
+      expect(end, "the first scroll to end is the whole one").toBeGreaterThan(top * 0.9);
+      const left = await place(page);
+      expect(left.id).toMatch(/^bag-/);
+      await leaveAndReturn(page, "Back");
+      await expectBackAt(page, left);
+    });
+  }
+
+  test("a browser that scrolls back only after the controls have run still ends at the card left", {
+    tag: "@phone-light",
   }, async ({ page }) => {
-    await open(page, width);
-    await readTo(page, 2);
-    await place(page);
-    await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight * 0.6));
+    await open(page, 390);
+    await readTo(page, 15);
+    const left = await place(page);
+    await page.addInitScript((y) => {
+      history.scrollRestoration = "manual";
+      addEventListener("load", () => setTimeout(() => scrollTo(0, y), 1000));
+    }, left.y);
+    await leaveAndReturn(page, "reload");
+    await expect.poll(() => page.evaluate(() => scrollY)).toBe(left.y);
+    await expect(page.locator("html")).toHaveAttribute("data-js", "1");
+    const now = await page.evaluate((id) => document.getElementById(id)?.getBoundingClientRect().top, left.id);
+    expect(Math.abs((now ?? Number.NaN) - left.top)).toBeLessThanOrEqual(1);
+  });
+
+  test("a return to the top of the listing leaves the cards below skipped", { tag: "@phone-light" }, async ({
+    page,
+  }) => {
+    await open(page, 390);
+    await readTo(page, 3);
+    await page.evaluate(() => scrollTo(0, 0));
     await expect.poll(() => page.evaluate(() => history.state)).toBeNull();
     await leaveAndReturn(page, "reload");
     await expect(page.locator("html")).toHaveAttribute("data-js", "1");
-    expect(await laidOut(page, 0)).toBe(false);
-  });
-}
-
-test("a finger held down as the controls load keeps the page where it is", { tag: "@phone-light" }, async ({
-  page,
-  hasTouch,
-}) => {
-  test.skip(!hasTouch, "a touch screen only");
-  await open(page, 390);
-  await readTo(page, 15);
-  await ways["a unit switch"](page);
-  const left = await place(page);
-  const release = await holdControls(page);
-  const ran = controlsRun(page);
-  const asked = page.waitForRequest(/\/assets\/(?:controls|listing-controls)-[^/]*\.js$/);
-  await page.reload();
-  await asked;
-  const session = await page.context().newCDPSession(page);
-  await session.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: 100, y: 300 }] });
-  release();
-  expect(Math.abs((await ran) - left.y)).toBeLessThanOrEqual(1);
-  await expect(page.locator("html")).toHaveAttribute("data-js", "1");
-});
-
-test("a reload in the background returns to the card left once the page is shown", { tag: "@phone-light" }, async ({
-  page,
-}) => {
-  await open(page, 390);
-  await readTo(page, 15);
-  await ways["a unit switch"](page);
-  const left = await place(page);
-  // Show from a timer because page.evaluate counts as user input for layout-shift.
-  await page.addInitScript(() => {
-    const frame = requestAnimationFrame.bind(window);
-    const waiting: FrameRequestCallback[] = [];
-    let hidden = true;
-    Object.defineProperty(document, "hidden", { get: () => hidden });
-    window.requestAnimationFrame = (cb) => (hidden ? waiting.push(cb) : frame(cb));
-    addEventListener("load", () =>
-      setTimeout(() => {
-        hidden = false;
-        // A really hidden page would not have painted these shifts.
-        (window as unknown as { shifts: number[] }).shifts.length = 0;
-        for (const cb of waiting.splice(0)) frame(cb);
-      }, 1000),
-    );
-  });
-  await leaveAndReturn(page, "reload");
-  await expectBackAt(page, left);
-});
-
-for (const [width, height] of [
-  [390, 780],
-  [1920, 1080],
-] as const) {
-  test(`Back at ${width} px after one unbroken scroll from the top returns to the card left`, {
-    tag: width < 700 ? "@phone-light" : "@once",
-  }, async ({ page }) => {
-    await open(page, width, height);
-    const release = await holdControls(page);
-    const ran = controlsRun(page);
-    await page.goto(LISTING, { waitUntil: "load" });
-    await frames(page, "before releasing controls");
-    release();
-    await ran;
-    // Wait 400 ms so the 200 ms post-controls place-save timer has already fired.
-    await page.waitForTimeout(400);
-    const top = await page.evaluate(() => {
-      const card = document.querySelectorAll("#packs .card")[10];
-      return Math.round((card?.getBoundingClientRect().top ?? 0) + scrollY);
-    });
-    const session = await page.context().newCDPSession(page);
-    const ends = page.evaluate(() =>
-      window.listingStep(
-        "unbroken scrollend",
-        new Promise<number>((done) => addEventListener("scrollend", () => done(scrollY), { once: true })),
-        document.querySelectorAll("#packs .card")[10],
-        true,
+    const drawn = await page.evaluate(() =>
+      [...document.querySelectorAll("#packs .card")].map((card) =>
+        card.firstElementChild?.checkVisibility({ contentVisibilityAuto: true }),
       ),
     );
-    const [end] = await Promise.all([
-      ends,
-      session.send("Input.synthesizeScrollGesture", { x: 200, y: 400, yDistance: -top, speed: 8000 }),
-    ]);
-    expect(end, "the first scroll to end is the whole one").toBeGreaterThan(top * 0.9);
-    const left = await place(page);
-    expect(left.id).toMatch(/^bag-/);
-    await leaveAndReturn(page, "Back");
-    await expectBackAt(page, left);
+    expect(drawn.slice(5, -1)).not.toContain(true);
+  });
+};
+
+test.describe("on one page", () => {
+  test.use({ baseURL: ONE_PAGE_SITE });
+  returns(false);
+});
+
+test.describe("on the published list's numbered pages", () => {
+  test.beforeEach(({ request }) => onlySplit(request, LISTING));
+  returns(true);
+});
+
+for (const path of ["/backpacks", "/slings"]) {
+  test(`Back from page 2 of ${path} returns to the page link used, with the focus and on screen`, {
+    tag: "@once",
+  }, async ({ page }) => {
+    await page.goto(path);
+    await expect(page.locator("[data-facets][data-ready]")).toBeVisible();
+    const link = page.locator("[data-pages]").getByText("Page 2", { exact: true });
+    await link.focus();
+    await page.keyboard.press("Enter");
+    await expect(page.locator("#packsH")).toBeFocused();
+    await expect(page.locator("[data-count]")).toContainText("Page 2 of");
+    await page.goBack();
+    await expect(page).toHaveURL(path);
+    await expect(link).toBeFocused();
+    // The cards above it can still settle.
+    await page.waitForTimeout(500);
+    await expect(link).toBeInViewport();
   });
 }
-
-test("a browser that scrolls back only after the controls have run still ends at the card left", {
-  tag: "@phone-light",
-}, async ({ page }) => {
-  await open(page, 390);
-  await readTo(page, 15);
-  const left = await place(page);
-  await page.addInitScript((y) => {
-    history.scrollRestoration = "manual";
-    addEventListener("load", () => setTimeout(() => scrollTo(0, y), 1000));
-  }, left.y);
-  await leaveAndReturn(page, "reload");
-  await expect.poll(() => page.evaluate(() => scrollY)).toBe(left.y);
-  await expect(page.locator("html")).toHaveAttribute("data-js", "1");
-  const now = await page.evaluate((id) => document.getElementById(id)?.getBoundingClientRect().top, left.id);
-  expect(Math.abs((now ?? Number.NaN) - left.top)).toBeLessThanOrEqual(1);
-});
-
-test("a return to the top of the listing leaves the cards below skipped", { tag: "@phone-light" }, async ({ page }) => {
-  await open(page, 390);
-  await readTo(page, 3);
-  await page.evaluate(() => scrollTo(0, 0));
-  await expect.poll(() => page.evaluate(() => history.state)).toBeNull();
-  await leaveAndReturn(page, "reload");
-  await expect(page.locator("html")).toHaveAttribute("data-js", "1");
-  const drawn = await page.evaluate(() =>
-    [...document.querySelectorAll("#packs .card")].map((card) =>
-      card.firstElementChild?.checkVisibility({ contentVisibilityAuto: true }),
-    ),
-  );
-  expect(drawn.slice(5, -1)).not.toContain(true);
-});

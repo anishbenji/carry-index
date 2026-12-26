@@ -9,11 +9,11 @@ step, no Solid start mode, the stylesheet inlined (ADR-0018), one CSP hash set f
 
 | Route | File in `apps/web/dist/client` | Shows |
 | --- | --- | --- |
-| `/` | `index.html` | The home page. Under the sub-title, the totals that `/backpacks`, `/slings`, `/pouches` (from the build that first publishes it) and `/bags` show beside their filters, each a link to its page; `build/site.ts` counts each from the list that page is built from, and a test compares the built pages |
+| `/` | `index.html` | The home page. Under the sub-title, the totals that `/backpacks`, every list of `TYPE_GROUPS` that is built, and `/bags` show beside their filters, each a link to its page; `build/site.ts` counts each from the list that page is built from, and a test compares the built pages |
 | `/bags` | `bags.html` | Every bag by type then maker, each with its volume, weight and versions (`src/BagsPage.tsx`, ADR-0056). Past 30,000 B its rows drop the weight. While it lists the same versions as `/backpacks/uhmwpe`, its canonical link names that page and the sitemap leaves it out |
 | `/backpacks` | `backpacks.html` | All backpack models and versions, with ranges, filters, cards, a weight and volume chart, fabric families, a comparison table and links to their makers |
 | `/backpacks/<fabric>` | `backpacks/<fabric>.html` | A fabric page (ADR-0056), one for each row of `FABRIC_PAGES` (`packages/deploy/src/fabric-pages.ts`): `uhmwpe`, `nylon`, `x-pac`, `canvas` and `ecopak`. `/backpacks` with only the bags and versions its `?fabric=<fabric>` link shows (`filterModels` in `src/directory.ts`), and a paragraph about the fabric (`FABRIC_TEXTS` in `src/listing-view.ts`; UHMWPE has an introduction and three grade cards). The main address in search of every listing that shows the same bags and versions (`mainListings`): the others name it as canonical and stay out of the sitemap |
-| `/slings`, `/pouches`, `/totes`, `/duffels` | `slings.html`, `pouches.html`, `totes.html`, `duffels.html` | The lists of `TYPE_GROUPS` (`src/routes.ts`), each built while its first type has a live bag: ranges, filters, cards, a chart, fabric families and a comparison table. `everyPage` puts a list's number on the home page and its link in every footer; `/totes` and `/duffels` are reached from their headings on `/bags`. The Crossbodies heading there leads to `/slings#type=crossbody`, as `/crossbodies` does |
+| `/slings`, `/pouches`, `/totes`, `/duffels` | `slings.html`, `pouches.html`, `totes.html`, `duffels.html` | The lists of `TYPE_GROUPS` (`src/routes.ts`), each built while its first type has a live bag: ranges, filters, cards, a chart, fabric families and a comparison table. `footer` puts a list's link in every footer; `/totes` and `/duffels` are reached from the home page's numbers and their headings on `/bags`. The Crossbodies heading there leads to `/slings#type=crossbody`, as `/crossbodies` does |
 | Other types' short addresses | `_redirects`: `302` to `/bags#<type>` | Made by the build for each type with a bag (`src/directory.ts`); a type in `data/published-addresses.json` with no bag left goes to `/bags`, and a page of the same name replaces the rule |
 | `/bags/<slug>` | `bags/<slug>.html` | One bag: maker, name, a summary line (builds, weight, volume; no count where the one build listed is compared with others), its spec sheet, for a model with more than one build a Versions table with each version’s short name, weight, volume, fabric style, g/L (L/lb in imperial), and price, "Reviews and sources", and a "Suggest a correction" link, an email to the public contact alias with the bag named in the subject (ADR-0033, amended). A version’s row adds a “Sold as” line, on the first row with that name, when the maker’s product name differs from both the bag’s name and the short name. The spec sheet is the full card (`CardContents` in `src/Card.tsx`, shared by `Card` and `BagCard`): price and maker link, drawings with both switches, each build’s specs with their sources, "At a glance", and every For, Against, Notes and "Maker says" point with its source links (under `#reviews`). It differs from the listing’s card in six ways: the pitch includes its source attribution and archived copy; its heading has no maker and no link to the page itself; its drawings’ bodies are 160 px high, not to the listing’s scale; a build that lists no fabric style names its fabric class; where builds differ in grams per litre, the range across them follows each build’s own figure; and its For, Against, Notes and "Maker says" lists show every point with its source links instead of capping For and Against at three and linking here. A one-build page has no table (F-6, 2 Dec 2026): the card’s heading gives the model name and class, the hero gives the maker’s product name in a “Sold as” line only when it differs from the bag’s name, and Weight says when it is converted (units rule 2). "Reviews and sources" lists the catalogue references that the bag’s own points cite (`bagReferences`), in the reference groups, with titles and archived copies; a maker page the card already links is left out, and so is the section when it is empty |
 | `/drawings/<code>/sketch/<code>-sketch-{front,side,back,iso}.svg` | same path | The committed line drawings the cards show (front, side, back and ¾), cleaned and compacted by the build |
@@ -121,7 +121,8 @@ lightest version, with the deciding grams in imperial when tied bags’ pound fi
    whether the weight or dimensions were converted from the maker's imperial figures (`units`), and the weight in
    pounds and the size in inches (`imperialWeight`, `dimensionsInches`, also `imperialWeight` for each other build):
    the maker's own figures as printed where it prints them, else ours from the metric ones, marked converted
-   ([`docs/units.md`](units.md), rules 1 and 2). Each source is the
+   ([`docs/units.md`](units.md), rules 1 and 2). A volume has a source (`capacitySource`) only when it was not read on
+   the maker's own pages. Each source is the
    latest-dated check covering that field that is not a reading of the owner's own bag, a tie going to the later
    entry. A check is `basis: own` exactly when its source is of kind `own`; one where the two disagree (a copied maker
    check marked `own`, or an own-bag check with another basis or none) stops the export, naming the file and build.
@@ -296,7 +297,8 @@ fabric family notes) is in `src/pages.tsx`.
   `build/weight-scale.ts` sets the bounds and guides from the full list. If two neighbouring volumes differ by
   at least 20 L, the last such gap gets a break. The strip starts 2 L above the smaller volume rounded up and
   ends 5 L below the larger volume rounded down. It takes the space of 2 L. Grid lines and guides stop at its
-  edges. Both sides keep the same spacing per litre. Filtering keeps the break in place, and the live region
+  edges. A name may cross the strip below its caption: any name on a plot under 500 px wide, and on a
+  wider one a name with no clear place beside the strip. Both sides keep the same spacing per litre. Filtering keeps the break in place, and the live region
   announces the omitted interval when the strip is in view.
   `/backpacks` draws the guides needed to bracket the bags. Metric guides run from 15 to 50 g/L in steps of 5,
   then 60, 70, 80 and 95, with 110 for bags above 95 g/L. Imperial guides are 4, 5, 6, 7, 8, 9, 10, 12, 14, 17,
@@ -846,6 +848,9 @@ takes a 6 px gutter (`margin-inline: -0.375rem; padding-inline: 0.375rem`) so pa
 ring. On phones, `#map` steps its reserved height at the real text-wrap points (`360–363 px` in metric, then `360`,
 `377` and `421 px`, with 23 px added on `/backpacks` for its longer heading), tested in Archivo in both unit systems at
 360, 375, 384, 390, 393, 402, 412, 414, 428, 430 and 440 px to stay within 3 px of its drawn height. A browser without `content-visibility` draws everything at once (ADR-0027). `#about` is laid out in normal flow.
+In Safari a card also takes `overflow-anchor: none`: Safari 27 holds the page to a card in view, and as each card above was
+drawn it threw a reader scrolling up back down, over and over (`e2e/evidence/scroll-up.spec.ts`). Chromium moves less with
+the hold, so it keeps it.
 A card also takes `overflow: hidden`, the clip paint containment already applies, in a form axe
 reads: a skipped card taller than its reserved height keeps that height while its contents are measured as if laid out, so its
 last links landed on the next card's switches and Lighthouse's axe failed both as overlapping targets (#52). The
@@ -853,7 +858,8 @@ reserved card height is the mean card’s, including its pitch, so the compariso
 its place as they are drawn; the tallest card's would push it thousands of pixels down. The heights are measured in Archivo: in
 the system font text wraps differently, so a measurement must wait for the font. The reserves below are in pixels. At 320, 360, 700 and 900 px the reserve
 averages the metric and imperial means. At 1100 px each unit system has its own reserve. With scripts enabled,
-measure the default version of every card with its airline bars drawn, counting both backpack pages together.
+measure the default version of every card with its airline bars drawn, counting all of a list's numbered pages together.
+A combined list's own heights are in `build/card-heights.ts` and go to that list's pages alone; the others are in `listing.css`.
 Lists without their own measurement use the backpack values.
 
 | Cards | 320 | 360 | 700 | 900 | 1100 metric | 1100 imperial |
@@ -861,7 +867,9 @@ Lists without their own measurement use the backpack values.
 | Without scripts | 2043 | 1947 | 1608 | 1398 | 1150 | 1131 |
 | Backpacks | 2354 | 2165 | 1995 | 1628 | 1333 | 1322 |
 | UHMWPE backpacks | 2695 | 2470 | 2202 | 1878 | 1528 | 1511 |
-| Slings and crossbodies | 1804 | 1647 | 1587 | 1220 | 1129 | 1120 |
+| Slings and crossbodies | 1804 | 1640 | 1599 | 1221 | 1086 | 1076 |
+| Totes | 1871 | 1770 | 1913 | 1332 | 1279 | 1279 |
+| Duffels | 1773 | 1622 | 1566 | 1220 | 1061 | 1061 |
 
 The last card is always laid out, so a
 jump to the table lands on its heading whatever that card's height. In `@media print`, all three revert to `content-visibility:
@@ -1026,6 +1034,9 @@ renders every page and fails on the noun, allowing only the verb phrases it list
   included, range bars as outlines, grid, rays and label leaders in the text colour) and the legend reach 3:1, and all chart text 4.5:1.
 - `bun run test:e2e` (`playwright.config.ts`, `e2e/site.spec.ts`): `e2e/serve.ts` seals the build with the gate's own
   `seal` and `PUBLIC_SITE` config into the system temp folder and serves it with `wrangler dev` on 127.0.0.1:8818.
+  `e2e/one-page-site.ts` builds and serves a second copy on port 8819 with exactly 20 backpacks in UHMWPE
+  (`apps/web/test/one-page-build.ts`): tests of a list that fits on one page use it (`e2e/one-page.ts`), so publishing
+  another bag never turns their page into a numbered one.
   Every test runs in light and dark, at desktop and phone sizes (Chromium), unless it carries a setup tag (`@once`
   for desktop light, `@light` for desktop and phone light, `@desktop` for desktop light and dark, or `@phone-light`
   for phone light) approved with its reason and proof in `e2e/once.json`; axe tests always run in all four. The suite checks that every page loads with exactly the boot snippet and the controls module (added by the snippet after the page has loaded and rendered a frame: after the load event, and on Slow 4G after the first and the largest paint; with a sketch held back, before it arrives; on a hidden page, before it is shown), one `h1` and headings

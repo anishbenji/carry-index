@@ -152,14 +152,21 @@ export const FAMILY_NOTES: ReadonlyMap<string, string> = new Map([
  */
 export const MAKER_NYLONS: ReadonlyMap<string, string> = new Map([
   ["Axoflux", "alpaka"],
+  ["Baida Nylon", "bellroy"],
   ["Element Coated Nylon", "bellroy"],
   ["Coated Baida Ripstop", "bellroy"],
   ["Dura Lite Nylon", "bellroy"],
   ["840d ballistic nylon 6", "evergoods"],
   ["420d High Tenacity Nylon", "evergoods"],
   ["210d HT nylon 6,6", "evergoods"],
+  ["CarbonLite", "fyro"],
+  ["Urban Ripstop", "moment"],
+  ["NEO Shield", "niid"],
   ["Versa Shell", "peak-design"],
   ["Mono Shell", "peak-design"],
+  ["Baby Ballistic", "pioneer-carry"],
+  ["MANDARIN", "pioneer-carry"],
+  ["Everlast Nylon", "scarters"],
 ]);
 
 function familyNote({ style, family }: PublicBuild["shellFabrics"][number]): string | undefined {
@@ -295,7 +302,9 @@ export function classRanges(models: readonly PublicModel[]): Partial<Record<Buil
   const out: Partial<Record<BuildClass, Range>> = {};
   for (const model of models) {
     const current = out[model.buildClass];
-    const [low, high] = valuesOf(modelSummary(model).gramsPerLitre);
+    const own = valuesOf(modelSummary(model).gramsPerLitre);
+    if (!own) continue;
+    const [low, high] = own;
     out[model.buildClass] = current ? [Math.min(current[0], low), Math.max(current[1], high)] : [low, high];
   }
   return out;
@@ -380,7 +389,7 @@ export function cardKeys(model: PublicModel, mixed = false) {
 
 /**
  * `data-figures`, for a bag of several versions: what the scripts sort and pick by, a version after each `;` and its
- * figures between `|`, in `modelSummary` order. The litres are left out, as each version's element holds them
+ * figures between `|`, in `modelSummary` order; one it has no figure for is blank. The litres are left out, as each version's element holds them
  * (`data-vol`). `detail` is the text the page's script needs beside the figures (`Figures`). A version the bag's
  * ranges leave out does have its litres here, which tells the script to leave it out too.
  */
@@ -390,8 +399,8 @@ export function figuresText(model: PublicModel, detail: (build: PublicBuild) => 
     .map((b) => {
       const text = detail(b);
       if (/[;|]/.test(text)) throw new Error(`${b.slug}: a figure's text holds ; or |: ${text}`);
-      const figures = [b.slug, b.weightGrams, sortPrice(b.listPrice, mixed) ?? "", b.gramsPerLitre, text];
-      return [...figures, ...(current.includes(b) ? [] : [b.capacityLitres])].join("|");
+      const figures = [b.slug, b.weightGrams, sortPrice(b.listPrice, mixed) ?? "", b.gramsPerLitre ?? "", text];
+      return [...figures, ...(current.includes(b) ? [] : [b.capacityLitres ?? ""])].join("|");
     })
     .join(";");
 }

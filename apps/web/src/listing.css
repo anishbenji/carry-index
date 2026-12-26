@@ -670,6 +670,13 @@ main > section {
     contain-intrinsic-block-size: auto 2043px;
     overflow: hidden;
   }
+  /* Safari 27 holds the page to a card in view, and throws a reader scrolling up back down each time the card above is
+     drawn. Only Safari reads this font. Other browsers move less with the hold than without. */
+  @supports (font: -apple-system-body) {
+    #packs .card {
+      overflow-anchor: none;
+    }
+  }
   @media (min-width: 360px) {
     #packs .card {
       contain-intrinsic-block-size: auto 1947px;
@@ -1008,14 +1015,6 @@ main > section {
         --card-900: 1878px;
         --card-1100: 1528px;
         --card-imperial: 1511px;
-      }
-      #packs[data-list="/slings"] {
-        --card-320: 1804px;
-        --card-360: 1647px;
-        --card-700: 1587px;
-        --card-900: 1220px;
-        --card-1100: 1129px;
-        --card-imperial: 1120px;
       }
     }
     #packs .card {

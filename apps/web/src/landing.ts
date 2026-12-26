@@ -1,5 +1,6 @@
-import type { PublicBuild, PublicModel } from "@cj/schema";
-import { modelSummary } from "./view.ts";
+import type { PublicModel } from "@cj/schema";
+import type { SizedBuild } from "./view.ts";
+import { isSized, modelSummary } from "./view.ts";
 
 export const LANDING_DESCRIPTION =
   "Bags & kit for EDC and travel, with specs, drawings, fabrics and reviews to help you choose.";
@@ -12,7 +13,7 @@ const SIZE_GROUPS = [
 
 interface Pick {
   model: PublicModel;
-  build: PublicBuild;
+  build: SizedBuild;
 }
 
 function pickMakers(candidates: readonly Pick[]): Pick[] {
@@ -29,13 +30,15 @@ function pickMakers(candidates: readonly Pick[]): Pick[] {
 export function landingLineup(models: readonly PublicModel[], hasDrawing: (pick: Pick) => boolean) {
   const backpacks = models
     .filter((model) => model.category === "backpack" && model.builds.length > 0)
-    .map((model) => {
-      const { current } = modelSummary(model);
-      const opening = current[0].weightGrams;
-      const build = current.reduce((best, next) =>
-        next.weightGrams === opening && next.capacityLitres > best.capacityLitres ? next : best,
+    .flatMap((model) => {
+      const [first, ...others] = modelSummary(model).current.filter(isSized);
+      if (!first) return [];
+      const opening = first.weightGrams;
+      const build = others.reduce(
+        (best, next) => (next.weightGrams === opening && next.capacityLitres > best.capacityLitres ? next : best),
+        first,
       );
-      return { model, build };
+      return [{ model, build }];
     })
     .sort(
       (a, b) =>

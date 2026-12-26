@@ -225,6 +225,8 @@ export async function placeLabels(
   pause: () => Promise<void>,
   /** Zoomed in, short pointers find room for as many names in a third of the time. */
   zoomed: boolean,
+  /** The caption box over a break in the scale, opened below its caption to names with no other clear place. */
+  band?: Box,
 ): Promise<PlacedLabel[]> {
   const activeBags = screenBags.filter((sb) => sb.active);
 
@@ -487,6 +489,7 @@ export async function placeLabels(
     return null;
   }
 
+  const heights = band ? [band.h, 124] : [0];
   let first = placed;
   // An early name can take the only place a later bag has. Where one or two bags miss out, try once more with them
   // first, and keep that only if no other bag loses its name. With more left out, a second try never helped.
@@ -500,18 +503,25 @@ export async function placeLabels(
         a.anchors.length - b.anchors.length ||
         (a.sb.bag.slug < b.sb.bag.slug ? -1 : 1),
     );
-    for (const spot of spots) {
-      if (performance.now() - started > 12) {
-        await pause();
-        started = performance.now();
+    const left = new Set(spots);
+    for (const h of heights) {
+      if (band) band.h = h;
+      for (const spot of left) {
+        if (performance.now() - started > 12) {
+          await pause();
+          started = performance.now();
+        }
+        const res = findSlotForBag(spot);
+        if (!res) continue;
+        placed.push({ bagIdx: spot.sb.bag.idx, ...res });
+        left.delete(spot);
       }
-      const res = findSlotForBag(spot);
-      if (res) placed.push({ bagIdx: spot.sb.bag.idx, ...res });
-      else if (again && spot.crowd < 1e4) return first;
-      else spot.crowd += 1e4;
     }
-    const unnamed = spots.length - placed.length;
-    if (!unnamed || unnamed > 2) break;
+    for (const spot of left) {
+      if (again && spot.crowd < 1e4) return first;
+      spot.crowd += 1e4;
+    }
+    if (!left.size || left.size > 2) break;
   }
 
   return placed.length > first.length ? placed : first;
