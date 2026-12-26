@@ -10,7 +10,7 @@ In the owner's words: "The page has one switch, Metric / Imperial, and everythin
 ## Rules
 
 1. **Keep the source's own figure.** Where a maker or an airline prints a figure in a unit system, that figure is stored as printed and shown as printed.
-2. **Convert only what is missing.** Where the source prints one system only, the other is worked out by us and marked `converted`.
+2. **Convert only what is missing.** Where the source prints one system only, the other is worked out by us and marked `converted`. So are pounds a maker rounds until they differ from its own grams by more than 4% (ALPAKA's 428 g and 0.9 lb): the printed text stays in `as_written`, and the pounds shown are converted from the grams.
 3. **Work things out from metric.** Airline fit, sort orders and weight per litre are always calculated from the metric figures, so the switch can never change a verdict or an order.
 4. **Sourced wording is never converted.** Pros, cons, "Good to know" and "Maker says" lines stay as written.
 5. **Not switched:** volume (litres), laptop size (inches), prices.
