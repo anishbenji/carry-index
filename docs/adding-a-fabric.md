@@ -34,7 +34,20 @@ with its reason in `LEFT_OUT` there, and a grade with its own note needs a line 
 | `content/materials/articles/<id>.md` | Write the note | `fabric-places` (`note`) when bags are listed under a fabric without one |
 | `content/materials/<id>.md` | Its numbered sources, series credit and date | The build, and `apps/web/test/fabric-links.test.ts` |
 | `FABRIC_SHEETS` in `apps/web/build/notes.ts` | Add the id and label. This makes the page, its place in the notes' menu, its line on `/learn` and its sitemap entry | `fabric-places` (`note`) |
-| `fabricBags` in the same file | Nothing: once the id is in `FABRIC_SHEETS`, the note lists every bag with a version whose main fabric it is, by maker. Two notes differ: ULTRA names its makers only (D440), and nylon's bags are written by hand | `fabric-places` (`note's bags`), and the D115 test in `static-site` |
+| `withBags` in the same file | Nothing: once the id is in `FABRIC_SHEETS`, the note lists every bag with a version whose main fabric it is, by maker and exact fabric. Nylon's bags are written by hand | `fabric-places` (`note's bags`), and the D115 test in `static-site` |
+
+### When the bags no longer fit the note
+
+`bun run size` stops a note over its 14,000 B. When the list of bags is what takes it there, give the list a page of its
+own, as X-Pac and ULTRA have. The owner has approved the addresses `/fabrics/<id>-makers` for any fabric that needs one.
+
+1. Add the id to `MAKER_PAGES` in `apps/web/build/notes.ts`. The page, the note's links to it and its sitemap entry follow.
+2. Add `/fabrics/<id>-makers` to `data/published-addresses.json`.
+3. Run `bun apps/web/build/make-sharing.ts` and commit the new image.
+4. Add the page to `CONTENT` in `e2e/content.spec.ts`, `WITHOUT` in `e2e/figures.spec.ts`, `docs/public-site.md` and
+   `docs/adr/amendments/0056-fabrics-by-maker.md`.
+
+Never choose by the measured size at build time: an address must not come and go by itself.
 
 ## The other fabric pages
 

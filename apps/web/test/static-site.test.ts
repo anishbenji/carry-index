@@ -5,7 +5,7 @@ import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSyn
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import type { PublicCatalogue, PublicModel, WeightChart } from "@cj/schema";
+import type { PublicBuild, PublicCatalogue, PublicModel, WeightChart } from "@cj/schema";
 import type { Element } from "happy-dom";
 import { Window } from "happy-dom";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
@@ -1128,8 +1128,6 @@ describe("staticSite", () => {
     const inFabric = (fabric: RegExp) =>
       models.filter((m) => m.builds.some((b) => b.shellFabrics.some((f) => fabric.test(f.style))));
     const aToZ = (a: string, b: string) => a.localeCompare(b, "en", { sensitivity: "base" });
-    const brands = (bags: PublicModel[]) =>
-      [...new Set(bags.flatMap((m) => (m.collab ? [m.brand, m.collab] : [m.brand])))].sort(aToZ);
     // Read off each version's main fabrics, so a mistake in the site's own fabric filter shows here.
     const families: Record<string, RegExp> = {
       canvas: /^canvas$/,
@@ -1138,47 +1136,100 @@ describe("staticSite", () => {
       polyester: /^polyester$/,
       uhmwpe: /^(?:ULTRA T?X|ALUULA|Axodyne|Ultradyne|Dyneema Composite)$/,
       "x-pac": /^X-Pac$/,
+      ultra: /^ULTRA T?X$/,
     };
+    const STATUS = /(?:^|, )(limited edition|discontinued)(?=, |$)/g;
     const listedOn = new Map<string, string[]>();
     for (const [id, family] of Object.entries(families)) {
-      const rows = [...parse(`fabrics/${id}.html`).querySelectorAll("section:has(> h2#fabric-bags) ul.makers li")];
-      const versions = models.flatMap((m) => {
-        const used = m.builds.filter((b) => b.shellFabrics.some((f) => family.test(f.family)));
-        if (!used.length) return [];
-        const names = used.length === m.builds.length ? [] : used.map((b) => b.shortName ?? b.name);
-        const href = `/bags/${m.slug}${names.length === 1 ? `#v-${used[0]?.slug}` : ""}`;
-        return [m.brand, ...(m.collab ? [m.collab] : [])].map((maker) => ({ maker, name: m.name, names, href }));
-      });
-      expect(versions.length, id).toBeGreaterThan(0);
-      const links = rows.flatMap((li) =>
-        [...li.querySelectorAll("a")].map((a) => ({
-          maker: li.textContent?.split(":")[0],
-          text: a.textContent ?? "",
-          href: a.getAttribute("href"),
-        })),
-      );
-      expect(links.map((l) => `${l.maker} ${l.href}`).sort(), id).toEqual(
-        versions.map((v) => `${v.maker} ${v.href}`).sort(),
-      );
-      for (const { name, names, href } of versions) {
-        const text = links.find((link) => link.href === href)?.text ?? "";
-        expect(text.startsWith(name), `${id} ${href}`).toBe(true);
-        // Each version named, whatever statuses follow.
-        expect(
-          names.filter((version) => !text.slice(name.length).includes(version)),
-          `${id} ${href}`,
-        ).toEqual([]);
-        const notes = text.slice(name.length).replace(/^ \(|\)$/g, "");
-        const known = names.reduce((rest, version) => rest.replace(version, ""), notes);
-        expect(known.replace(/limited edition|discontinued|[;, ]/g, ""), `${id} ${href}`).toBe("");
+      // X-Pac's and ULTRA's bags have a page of their own.
+      const own = id === "x-pac" || id === "ultra";
+      const doc = parse(`fabrics/${id}${own ? "-makers" : ""}.html`);
+      const list = [...doc.querySelectorAll(own ? "main h2, main li" : "section:has(> h2#fabric-bags) :is(h3, li)")];
+      const makers: string[] = [];
+      const rows: { row: string; text: string; before: string; after: string }[] = [];
+      for (const el of list) {
+        if (el.id === "fabric-bags") break;
+        if (el.tagName !== "LI") {
+          makers.push(el.textContent ?? "");
+          continue;
+        }
+        const style = el.querySelector("strong")?.textContent?.replace(/:$/, "");
+        for (const a of el.querySelectorAll("a")) {
+          rows.push({
+            row: `${makers.at(-1)} | ${style} | ${a.getAttribute("href")}`,
+            text: a.textContent ?? "",
+            before: el.textContent ?? "",
+            after: a.nextSibling?.textContent ?? "",
+          });
+        }
       }
+      const expected = models.flatMap((m) => {
+        const used = m.builds.filter((b) => b.shellFabrics.some((f) => family.test(f.family)));
+        const styleOf = (b: PublicBuild) => [...new Set(b.shellFabrics.map((f) => f.style))].join(" and ");
+        return [...new Set(used.map(styleOf))].flatMap((style) => {
+          const builds = used.filter((b) => styleOf(b) === style);
+          const href = `${bagHref(m)}${builds.length === 1 && m.builds.length > 1 ? `#v-${builds[0]?.slug}` : ""}`;
+          return [m.brand, ...(m.collab ? [m.collab] : [])].map((maker) => ({
+            maker,
+            row: `${maker} | ${style} | ${href}`,
+            name: m.name,
+            builds,
+          }));
+        });
+      });
+      expect(expected.length, id).toBeGreaterThan(0);
+      expect(rows.map(({ row }) => row).sort(aToZ), id).toEqual(expected.map(({ row }) => row).sort(aToZ));
+      expect(makers, id).toEqual([...new Set(expected.map(({ maker }) => maker))].sort(aToZ));
+      for (const { row, name, builds } of expected) {
+        const shown = rows.find((r) => r.row === row);
+        if (!shown) throw new Error(row);
+        // The whole name, or only its size after the name the sizes share.
+        expect(name.endsWith(shown.text), row).toBe(true);
+        expect(shown.before, row).toContain(name.slice(0, name.length - shown.text.length));
+        // Every status the row gives, on the versions it names or on all of them, is what each version's record says.
+        const parts = (/^ \((.*?)\)(?=, | and |\.$)/.exec(shown.after)?.[1] ?? "").split("; ").filter(Boolean);
+        const named = parts.map((part) => ({
+          names: part
+            .replace(STATUS, "")
+            .split(/, | and /)
+            .filter(Boolean),
+          words: [...part.matchAll(STATUS)].map((match) => match[1]),
+        }));
+        const versions = builds.map((b) => b.shortName ?? b.name);
+        for (const { names, words } of named) {
+          expect(words.length, row).toBeGreaterThan(0);
+          expect(
+            names.filter((version) => !versions.includes(version)),
+            row,
+          ).toEqual([]);
+        }
+        for (const b of builds) {
+          const said = named.filter(({ names }) => !names.length || names.includes(b.shortName ?? b.name));
+          expect(
+            said.flatMap(({ words }) => words),
+            `${row} ${b.slug}`,
+          ).toEqual([...(b.limited ? ["limited edition"] : []), ...(b.discontinued ? ["discontinued"] : [])]);
+        }
+      }
+      for (const { row } of rows) {
+        const [path, anchor] = row.split(" | ")[2]?.split("#") ?? [];
+        if (anchor) expect(parse(`${path?.slice(1)}.html`).getElementById(anchor), row).not.toBeNull();
+      }
+      listedOn.set(id, [...new Set(rows.map(({ row }) => row.split(" | ")[2]?.replace(/#.*/, "") ?? ""))]);
+      if (!own) continue;
+      // The note names each maker, and each name opens that maker on the page.
+      const links = [...parse(`fabrics/${id}.html`).querySelectorAll(`h2#makers + p a`)];
       expect(
-        rows.map((li) => li.textContent?.split(":")[0]),
+        links.map((a) => [a.textContent, a.getAttribute("href")]),
         id,
-      ).toEqual([...new Set(versions.map((v) => v.maker))].sort(aToZ));
-      listedOn.set(id, [...new Set(links.map((link) => link.href?.replace(/#.*/, "") ?? ""))]);
+      ).toEqual(
+        [...doc.querySelectorAll("main h2:not(#fabric-bags)")].map((h2) => [
+          h2.textContent,
+          `/fabrics/${id}-makers#${h2.id}`,
+        ]),
+      );
     }
-    // A bag page's fabric opens a note that lists the bag; ULTRA's, and the nylons', leads to the filtered list instead.
+    // A bag page's fabric opens a note that lists the bag, itself or on its makers page; the nylons' lead to the filtered list.
     for (const m of models) {
       for (const b of m.builds) {
         for (const f of b.shellFabrics) {
@@ -1189,14 +1240,11 @@ describe("staticSite", () => {
         }
       }
     }
-    const ultra = parse("fabrics/ultra.html").querySelector("h2#fabric-bags + p");
-    const makers = brands(inFabric(/^ULTRA\b/i));
-    expect(makers.length).toBeGreaterThan(1);
-    const names = new Intl.ListFormat("en-GB").format(makers);
-    expect(ultra?.textContent).toBe(`${names} make bags in ULTRA. See every bag in ULTRA.`);
-    expect([...(ultra?.querySelectorAll("a") ?? [])].map((link) => link.getAttribute("href"))).toEqual([
-      "/bags?fabric=ultra",
-    ]);
+    for (const id of ["ultra", "ultra-makers"]) {
+      const line = parse(`fabrics/${id}.html`).querySelector("h2#fabric-bags + p");
+      expect(line?.textContent, id).toBe("See every bag in ULTRA.");
+      expect(line?.querySelector("a")?.getAttribute("href"), id).toBe("/bags?fabric=ultra");
+    }
     const pages: Record<string, string> = {
       uhmwpe: "UHMWPE",
       nylon: "nylon",
