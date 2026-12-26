@@ -2,7 +2,7 @@ import type { PublicModel } from "@cj/schema";
 import type { DrawingPanelSet } from "./drawing-sets.ts";
 import { openingKey, setKey } from "./drawing-sets.ts";
 import type { Drawing, DrawingSet, ListingFit } from "./drawings.ts";
-import { DRAWINGS, LISTING_FIT } from "./drawings.ts";
+import { DRAWINGS, LISTING_FIT, LISTING_ISO } from "./drawings.ts";
 import { TYPE_GROUPS } from "./routes.ts";
 import { modelSummary } from "./view.ts";
 
@@ -380,6 +380,8 @@ export function unscaledDrawingHeight(set: DrawingSet | undefined): number {
  * A `LISTING_FIT` row never moves a band's factor or its phone zoom floor: the bags without rows set both, and a row's
  * bag has to fit them. A row applies only to a bag measured at one height in every version, so every listing draws it
  * alike.
+ *
+ * A `LISTING_ISO` row moves neither: its bag sets both as if it had no row.
  */
 export function drawingScales(
   models: readonly PublicModel[],
@@ -410,8 +412,8 @@ export function drawingScales(
   const result: Record<string, { pxPerMm: number; minimumZoom: number }> = {};
   for (const [key, entries] of groups) {
     type Entry = (typeof entries)[number];
-    const width = (entry: Entry, factor: number) =>
-      listingPairWidth(entry.model, entry.set, fittedPxPerMm(factor, entry.model));
+    const width = ({ model, set, fit }: Entry, factor: number) =>
+      pairWidth(model, fit ? listingSet(model, set) : set, fittedPxPerMm(factor, model));
     const fits = (factor: number, among: readonly Entry[]) =>
       among.every((entry) => width(entry, factor) <= DRAWING_PAIR_WIDTH);
     const largest = (among: readonly Entry[]) => {
@@ -464,10 +466,11 @@ export function drawingScales(
             "scale without it; remove the row",
         );
     }
+    const listed = (entry: Entry) => listingSet(entry.model, entry.set);
     // The zoom that brings the view nearest its own minimum down to it; above 1, a view is already below.
-    const zoom = (among: readonly Entry[]) => {
+    const zoom = (among: readonly Entry[], drawn = listed) => {
       const zooms = among.flatMap((entry) => {
-        const set = listingSet(entry.model, entry.set);
+        const set = drawn(entry);
         const mm = firstHeight(entry.model);
         const pxPerMm = fittedPxPerMm(factor, entry.model);
         // A card falls back to the unscaled size for a measured bag a factor draws at 0 px: below any floor.
@@ -479,6 +482,26 @@ export function drawingScales(
       return Math.ceil(Math.max(...zooms) * 1e6) / 1e6;
     };
     const minimumZoom = zoom(entries);
+    const ownIso = entries.filter((entry) => isoRow(entry.model) !== undefined);
+    for (const entry of ownIso) {
+      const height = listingDrawHeight(entry.set, firstHeight(entry.model), fittedPxPerMm(factor, entry.model));
+      const [before, after] = [entry.set, listed(entry)].map(
+        (set) => set.iso && listingViewBox(set, "iso", set.iso, height).height,
+      );
+      if (before === after)
+        throw new Error(
+          `The LISTING_ISO row for ${DRAWINGS[openingKey(entry.model)]} changes nothing: ${entry.model.slug}'s ¾ is ` +
+            "as tall without it; remove the row",
+        );
+    }
+    const unrowed = ownIso.length
+      ? zoom(entries, (entry) => (ownIso.includes(entry) ? entry.set : listed(entry)))
+      : minimumZoom;
+    if (minimumZoom !== unrowed)
+      throw new Error(
+        `The LISTING_ISO rows change ${key}'s minimum zoom from ${unrowed} to ${minimumZoom}: the ¾ of ` +
+          `${ownIso.map((entry) => entry.model.slug).join(", ")} would resize every card on a phone; change their rows`,
+      );
     if (minimumZoom > 1) throw new Error(`Drawing scale cannot fit ${key} above its minimum height`);
     // The phone strip zooms every card in the band to its smallest view, so a row's views may not set that floor.
     const others = fitted.length ? zoom(plain) : minimumZoom;
@@ -509,9 +532,11 @@ export function drawingScales(
 
 /** The widest pair a listing card draws for a bag's first version at `pxPerMm`, in the card's whole pixels. */
 export function listingPairWidth(model: PublicModel, set: DrawingSet | undefined, pxPerMm: number): number {
-  const listed = listingSet(model, set);
-  return widestPair(drawingViews(listed), listingDrawHeight(listed, firstHeight(model), pxPerMm), stackedViews(model));
+  return pairWidth(model, listingSet(model, set), pxPerMm);
 }
+
+const pairWidth = (model: PublicModel, set: DrawingSet | undefined, pxPerMm: number): number =>
+  widestPair(drawingViews(set), listingDrawHeight(set, firstHeight(model), pxPerMm), stackedViews(model));
 
 /** A listing fit's share of the band's factor, as one expression for the cards and the checks. */
 const fittedPxPerMm = (factor: number, model: PublicModel): number => factor * (listingFit(model)?.views ?? 1);
@@ -520,17 +545,19 @@ const firstHeight = (model: PublicModel): number => modelSummary(model).versions
 
 const listingFit = (model: PublicModel): ListingFit | undefined => LISTING_FIT[DRAWINGS[openingKey(model)] ?? ""];
 
+const isoRow = (model: PublicModel): number | undefined => LISTING_ISO[DRAWINGS[openingKey(model)] ?? ""];
+
 /** The px/mm a listing card draws a bag's views and their dimension lines at: its band's, times its listing fit's share. */
 export function bagPxPerMm(scales: DrawingScales, model: PublicModel): number {
   return fittedPxPerMm(scales[drawingBand(model)]?.pxPerMm ?? 0, model);
 }
 
-/** The drawings a listing card draws: for a set in `LISTING_FIT`, its ¾ at the row's share of the views' height. */
+/** The drawings a listing card draws: its ¾ at its `LISTING_FIT` or `LISTING_ISO` row's share of the views' height. */
 export function listingSet(model: PublicModel, set: DrawingSet): DrawingSet;
 export function listingSet(model: PublicModel, set: DrawingSet | undefined): DrawingSet | undefined;
 export function listingSet(model: PublicModel, set: DrawingSet | undefined): DrawingSet | undefined {
-  const fit = listingFit(model);
-  return fit && set?.iso ? { ...set, iso: { ...set.iso, isoHeight: fit.iso } } : set;
+  const isoHeight = listingFit(model)?.iso ?? isoRow(model);
+  return isoHeight !== undefined && set?.iso ? { ...set, iso: { ...set.iso, isoHeight } } : set;
 }
 
 /** A shared zoom floor keeps every bag in a band at one factor, instead of clamping individual views. */

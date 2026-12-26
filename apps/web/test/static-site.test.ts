@@ -206,9 +206,21 @@ async function siteOf(bundle: Bundle = PLAIN, allowedScripts?: readonly string[]
 /** The most versions of one listed backpack, which the version rules in either backpack list's sheet cover. */
 const backpackBuilds = () => Math.max(1, ...backpacksIn(realCatalogue()).map((m) => m.builds.length));
 
-/** The most UHMWPE versions of one listed backpack, which the UHMWPE list's switches show. */
-const uhmwpeBuilds = () =>
-  Math.max(1, ...backpacksIn(realCatalogue()).map((m) => m.builds.filter((b) => b.fabric === "uhmwpe").length));
+/** The longest fabric list on one page, and the most versions of one bag its switches show. */
+function onePageList() {
+  const [longest] = FABRIC_PAGES.map(({ id }) => ({ id, models: fabricIn(realCatalogue(), id) }))
+    .filter(({ models }) => models.length <= CARDS_IN_HTML)
+    .sort((a, b) => b.models.length - a.models.length);
+  if (!longest) throw new Error("no fabric list fits on one page");
+  return { file: `backpacks/${longest.id}.html`, builds: Math.max(1, ...longest.models.map((m) => m.builds.length)) };
+}
+
+/** The UHMWPE list's page, followed by its numbered pages when it is long enough to have them. */
+const uhmwpePages = (sources: Map<string, string>) =>
+  [...sources]
+    .filter(([file]) => file === "backpacks/uhmwpe.html" || file.startsWith("backpacks/uhmwpe/page/"))
+    .map(([, html]) => html)
+    .join("");
 
 const switchBuilds = (html: string): number =>
   Math.max(1, ...[...html.matchAll(/<input[^>]*\bvalue="(\d+)"/g)].map((m) => Number(m[1])));
@@ -1242,9 +1254,9 @@ describe("staticSite", () => {
           }
         }
       }
-      const listing = parse("backpacks/uhmwpe.html");
+      const listing = new win.DOMParser().parseFromString(uhmwpePages(sources), "text/html");
       for (const model of catalogue.listing) {
-        const card = listing.querySelector(`#packs #bag-${model.slug}`);
+        const card = listing.querySelector(`#packs .card[id="bag-${model.slug}"]`);
         if (!card) throw new Error(`Missing listing card for ${model.slug}`);
         if (model.pitch) {
           expect(normText(card.querySelector(".pitch")?.textContent ?? ""), `${model.slug} listing pitch`).toBe(
@@ -1858,16 +1870,23 @@ describe("staticSite", () => {
   it("inlines the listing sheet into the listing and bag pages and the shared sheet into the others", async () => {
     const { sources, generate, out } = await started();
     await generate(structuredClone(WITH_LISTING));
-    const listingHtml = sources.get("backpacks/uhmwpe.html") ?? "";
+    const list = onePageList();
+    const listingHtml = sources.get(list.file) ?? "";
     const styleStart = listingHtml.indexOf("<style>") + "<style>".length;
     const inlined = listingHtml.slice(styleStart, listingHtml.indexOf("</style>", styleStart));
     const builds = backpackBuilds();
-    expect(switchBuilds(listingHtml)).toBe(uhmwpeBuilds());
+    expect(switchBuilds(listingHtml)).toBe(list.builds);
     expect(builds).toBeGreaterThanOrEqual(2);
     expectFabricListHead(inlined, listingSheet.source, builds);
     expect(inlined).toContain(`.card:has(.bsw input[value="${builds}"]:checked) [data-bp]:not([data-bp~="${builds}"])`);
     expect(inlined).not.toContain(`[value="${builds + 1}"]`);
-    // The fabric lists share a sheet of their own; /bags takes the listing sheet without the rules added for its cards.
+    // The fabric lists on one page share a sheet of their own, and those split into numbered pages take /backpacks'.
+    const sheetOf = (file: string) => /<style>([\s\S]*?)<\/style>/.exec(sources.get(file) ?? "")?.[1];
+    for (const { id } of FABRIC_PAGES) {
+      const split = fabricIn(realCatalogue(), id).length > CARDS_IN_HTML;
+      expect(sheetOf(`backpacks/${id}.html`), id).toBe(split ? sheetOf("backpacks.html") : inlined);
+    }
+    // /bags takes the listing sheet without the rules added for its cards.
     expect(sources.get("bags.html")).toContain(`<style>${listingSheet.source}</style>`);
     const shared = readFileSync(join(out, "client.sheets/listing.css"), "utf8");
     expect(shared).toContain(listingSheet.source);
@@ -2015,7 +2034,7 @@ describe("staticSite", () => {
       `.card:has(.bsw input[value="${bagBuilds}"]:checked) [data-bp]:not([data-bp~="${bagBuilds}"])`,
     );
     expect(bagInlined).not.toContain(`[value="${bagBuilds + 1}"]`);
-    const listingHtml = sources.get("backpacks/uhmwpe.html") ?? "";
+    const listingHtml = sources.get(onePageList().file) ?? "";
     const styleStart = listingHtml.indexOf("<style>") + "<style>".length;
     const listingInlined = listingHtml.slice(styleStart, listingHtml.indexOf("</style>", styleStart));
     expectFabricListHead(listingInlined, listingSheet.source, backpackBuilds());
@@ -2188,13 +2207,13 @@ describe("staticSite", () => {
 
   it("caps listing-card points at three per side with a bag-page link on overflow and no inline source links", async () => {
     const { sources } = await siteOf();
-    const html = sources.get("backpacks/uhmwpe.html") ?? "";
+    const html = uhmwpePages(sources);
     const { listing, models } = realCatalogue();
     const win = new Window();
     try {
       const doc = new win.DOMParser().parseFromString(html, "text/html");
       for (const model of listing) {
-        const card = doc.getElementById(`bag-${model.slug}`);
+        const card = doc.querySelector(`#packs .card[id="bag-${model.slug}"]`);
         if (!card) throw new Error(`Missing listing card for ${model.slug}`);
         // The bag may have versions this list leaves out, so the link names the version when any of its points do.
         const scoped = Object.values(models.find(({ slug }) => slug === model.slug)?.claims ?? {})
