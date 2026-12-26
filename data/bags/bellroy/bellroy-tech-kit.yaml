@@ -45,14 +45,10 @@ variants:
     affiliate_url: null
   fabric:
     shell:
-    - bellroy-recycled-ripstop
     - baida-nylon
-    - bellroy-ribba-weave
-    - bellroy-looma-weave
     - bellroy-dura-polyester
-    - bellroy-dura-lite-ripstop
-    shell_as_written: "Ripstop; Baida Nylon; Ribba Weave; Looma Weave; Dura Polyester; Dura Lite Ripstop"
-    listed_as: [polyester, nylon]
+    shell_as_written: "Baida Nylon; Dura Polyester"
+    listed_as: [nylon, polyester]
   volume_l: { estimate: 1.5 }
   weight_g: 179
   dims_cm: { h: 13.5, w: 23, d: 6.5 }
@@ -72,24 +68,12 @@ variants:
     seller: bellroy
   warranty: Bellroy covers faults in materials and workmanship for 3 years.
   colourways:
-  - name: Black
-    shell: bellroy-recycled-ripstop
   - name: Bronze
     shell: baida-nylon
   - name: Everglade
     shell: baida-nylon
-  - name: Slate
-    shell: bellroy-ribba-weave
-  - name: Eucalyptus
-    shell: bellroy-ribba-weave
-  - name: Saltbush
-    shell: bellroy-looma-weave
-  - name: Navy
-    shell: bellroy-looma-weave
   - name: Nightsky
     shell: bellroy-dura-polyester
-  - name: Arcade Grey
-    shell: bellroy-dura-lite-ripstop
   checks:
   - date: '2026-12-25'
     source: bellroy-tech-kit

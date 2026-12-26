@@ -101,7 +101,7 @@ ALPAKA's Momentum campaign describes Axodyne as a laminate of UHMWPE fibres laid
 
 ### Pioneer Carry 10XD™ {#pioneer}
 
-Pioneer describes 10XD as a ripstop weave of 20% UHMWPE and 80% high-density nylon, with a DWR coating *(maker claim)* [^48]. It's used on the [Global Pouch](/bags/pioneer-carry-global-pouch) [^49]. The limited RAIDE edition of that pouch uses TX50, a 50D polyester with a UHMWPE cross-ply [^50].
+Pioneer describes 10XD as a ripstop weave of 20% UHMWPE and 80% high-density nylon, with a DWR coating *(maker claim)* [^48]. It's used on the [Global Pouch](/bags/pioneer-carry-global-pouch) [^49]. The limited RAIDE edition of that pouch uses TX50, a 50D polyester with a UHMWPE cross-ply *(retailer)* [^50].
 
 ## For home makers {#myog}
 
