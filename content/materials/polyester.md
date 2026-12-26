@@ -21,7 +21,7 @@ An independent fact-check on 23 Oct 2026 compared every number and claim on this
 
 - A reputable source on bottle-to-fibre vs textile-to-textile rPET, and on rPET vs virgin yarn quality.
 
-## Sources (48, numbered as on the page)
+## Sources (47, numbered as on the page)
 
 1. [Britannica — Polyethylene terephthalate](https://www.britannica.com/science/polyethylene-terephthalate)
 2. [Swicofil — Fibre density chart](https://www.swicofil.com/commerce/basic-information/yarn-manual/density-chart)
@@ -70,4 +70,3 @@ An independent fact-check on 23 Oct 2026 compared every number and claim on this
 45. [Troubadour — Apex Slim Backpack](https://www.troubadourgoods.com/products/apex-slim-backpack)
 46. [Troubadour — Apex Travel Backpack](https://www.troubadourgoods.com/products/apex-travel-backpack)
 47. [Bellroy — Tech Kit](https://bellroy.com/products/tech-kit)
-48. [Urban Cred — Global Pouch, RAIDE x Pioneer Limited Edition](https://urbancred.com/products/global-pouch-raide-x-pioneer-limited-edition)

@@ -96,17 +96,16 @@ A water-resistant nylon on the [Briefcase](/bags/mokobara-briefcase) *(maker cla
 
 - **MANDARIN 840:** a high-density nylon in a 2-layer dobby weave, used on the [Panda Pack 25L](/bags/pioneer-carry-panda-pack), [Panda Pack XL](/bags/pioneer-carry-panda-pack-xl), [Threshold Pack](/bags/pioneer-carry-threshold-pack), [Duration Pack 2.0](/bags/pioneer-carry-duration-pack) and [Savant Pack 2.0](/bags/pioneer-carry-savant-pack) *(maker claim)* [^115][^116][^117][^118][^119][^120].
 - **Baby Ballistic 640D:** a high-density nylon in an Oxford weave, used on the [A4U Sling 2.0](/bags/pioneer-carry-a4u-sling-2-0) *(maker claim)* [^115][^121].
-- **10XD:** a ripstop of 80% high-density nylon and 20% [UHMWPE](/fabrics/uhmwpe#pioneer) with a DWR coating, used on the [Global Pouch](/bags/pioneer-carry-global-pouch) *(maker claim)* [^115][^122].
 
 ## Rework Gear {#rework-gear}
 
-840D nylon on the Toshi Pack V2 [20L](/bags/rework-toshi-pack-20l-v2) and [25L](/bags/rework-toshi-pack-25l-v2) and the [Toshi Sling 6L V2](/bags/rework-toshi-sling-6l-v2) *(maker claim)* [^123][^124][^125].
+840D nylon on the Toshi Pack V2 [20L](/bags/rework-toshi-pack-20l-v2) and [25L](/bags/rework-toshi-pack-25l-v2) and the [Toshi Sling 6L V2](/bags/rework-toshi-sling-6l-v2) *(maker claim)* [^122][^123][^124].
 
 ## Scarters {#scarters}
 
-- **Everlast Nylon:** [Terminal T2 Backpack](/bags/scarters-terminal-backpack-t2), alongside a microfibre *(maker claim)* [^126].
-- **1680D nylon:** [Terminal Backpack](/bags/scarters-terminal-backpack-v1) *(maker claim)*, now discontinued [^127].
+- **Everlast Nylon:** [Terminal T2 Backpack](/bags/scarters-terminal-backpack-t2), alongside a microfibre *(maker claim)* [^125].
+- **1680D nylon:** [Terminal Backpack](/bags/scarters-terminal-backpack-v1) *(maker claim)*, now discontinued [^126].
 
 ## ULA Equipment {#ula}
 
-A 400D Robic ripstop with a 3-pass PU coat and a C0 DWR is its standard fabric *(maker claim)* [^128][^129]. The Robic versions of the Dragonfly [30L](/bags/ula-dragonfly-30l) and [36L](/bags/ula-dragonfly-36l) use it in most colours, and 330D Robic in Brushed Green *(maker claim)* [^130][^131].
+A 400D Robic ripstop with a 3-pass PU coat and a C0 DWR is its standard fabric *(maker claim)* [^127][^128]. The Robic versions of the Dragonfly [30L](/bags/ula-dragonfly-30l) and [36L](/bags/ula-dragonfly-36l) use it in most colours, and 330D Robic in Brushed Green *(maker claim)* [^129][^130].

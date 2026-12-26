@@ -1948,50 +1948,6 @@ troubadour-fortiweave:
     method: Fabric line in the maker's page data; the visible text says water-resistant fabric
     fields: [name]
 
-pioneer-10xd:
-  name: 10XD
-  maker: Pioneer Carry
-  family: nylon
-  fibre: nylon with 20% UHMWPE
-  construction: Ripstop weave of high-density nylon and UHMWPE with a DWR coating
-  uhmwpe_role: not-published
-  uhmwpe_content:
-    published: true
-    statement: Pioneer gives 20% ultra-high-molecular-weight polyethylene and 80% high-density nylon.
-    source: https://pioneercarry.com/pages/materials
-  in_uhmwpe_section:
-    decision: not-applicable
-    reasons: 10XD is outside the UHMWPE section.
-  checks:
-  - date: '2026-12-25'
-    source: pioneer-carry-materials
-    basis: page
-    method: Maker's materials page
-    fields: [name, uhmwpe_content]
-    note: Does not say which yarns are UHMWPE, or give a denier or mill.
-
-pioneer-raide-tx50:
-  name: TX50
-  maker: Not stated
-  family: polyester
-  fibre: polyester with a UHMWPE crossply
-  construction: 50D high-tenacity polyester with a UHMWPE crossply
-  uhmwpe_role: fibre-layer
-  uhmwpe_content:
-    published: false
-    statement: The shop gives a UHMWPE crossply and no percentage.
-    source: https://urbancred.com/products/global-pouch-raide-x-pioneer-limited-edition
-  in_uhmwpe_section:
-    decision: not-applicable
-    reasons: Used here only on a pouch.
-  checks:
-  - date: '2026-12-25'
-    source: urban-cred-pioneer-global-pouch-raide
-    basis: page
-    method: Shop page, specification line
-    fields: [name, uhmwpe_role]
-    note: No page read names the mill.
-
 bellroy-dura-polyester:
   name: Dura Polyester
   maker: Bellroy

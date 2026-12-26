@@ -2,7 +2,7 @@
 
 Page: `/fabrics/nylon-makers` · written 25 Dec 2026.
 
-## Sources (131, numbered as on the page)
+## Sources (130, numbered as on the page)
 
 1. [Able Carry — Daily Plus, re/cor 1000D](https://ablecarry.com/products/daily-plus-cordura-black)
 2. [Able Carry — Daily Plus, 1000D CORDURA](https://ablecarry.com/products/daily-plus-cordura-tan)
@@ -125,13 +125,12 @@ Page: `/fabrics/nylon-makers` · written 25 Dec 2026.
 119. [Pioneer Carry — Duration Pack](https://pioneercarry.com/products/duration-pack)
 120. [Pioneer Carry — Savant Pack](https://pioneercarry.com/products/savant-pack)
 121. [Pioneer Carry — A4U Sling](https://pioneercarry.com/products/a4u-sling)
-122. [Pioneer Carry — Global Pouch](https://pioneercarry.com/products/global-pouch)
-123. [Rework Gear — Toshi Pack 20L V2](https://reworkgear.com/products/toshi-pack-20l-v2)
-124. [Rework Gear — Toshi Pack 25L V2](https://reworkgear.com/products/toshi-pack-25l-v2)
-125. [Rework Gear — Toshi Sling 6L V2](https://reworkgear.com/products/toshi-sling-6l-v2)
-126. [Scarters — Terminal T2 Backpack](https://scarters.com/products/terminal-t2-backpack-midnight-black)
-127. [Scarters — Terminal Backpack](https://web.archive.org/web/20230924065313/https://scarters.com/products/terminal)
-128. [ULA Equipment — Our Fabrics (fabrics page)](https://www.ula-equipment.com/fabrics/) — modified 2 Jan 2026
-129. [ULA Equipment — What's the difference between Ultra and Robic fabrics](https://www.ula-equipment.com/2025/03/05/whats-the-difference-between-ultra-and-robic-fabrics) — 5 Mar 2025
-130. [ULA Equipment — Dragonfly 30L](https://www.ula-equipment.com/product/dragonfly/)
-131. [ULA Equipment — Dragonfly 36L](https://www.ula-equipment.com/product/36l-robic-dragonfly/)
+122. [Rework Gear — Toshi Pack 20L V2](https://reworkgear.com/products/toshi-pack-20l-v2)
+123. [Rework Gear — Toshi Pack 25L V2](https://reworkgear.com/products/toshi-pack-25l-v2)
+124. [Rework Gear — Toshi Sling 6L V2](https://reworkgear.com/products/toshi-sling-6l-v2)
+125. [Scarters — Terminal T2 Backpack](https://scarters.com/products/terminal-t2-backpack-midnight-black)
+126. [Scarters — Terminal Backpack](https://web.archive.org/web/20230924065313/https://scarters.com/products/terminal)
+127. [ULA Equipment — Our Fabrics (fabrics page)](https://www.ula-equipment.com/fabrics/) — modified 2 Jan 2026
+128. [ULA Equipment — What's the difference between Ultra and Robic fabrics](https://www.ula-equipment.com/2025/03/05/whats-the-difference-between-ultra-and-robic-fabrics) — 5 Mar 2025
+129. [ULA Equipment — Dragonfly 30L](https://www.ula-equipment.com/product/dragonfly/)
+130. [ULA Equipment — Dragonfly 36L](https://www.ula-equipment.com/product/36l-robic-dragonfly/)

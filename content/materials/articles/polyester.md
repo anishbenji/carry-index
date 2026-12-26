@@ -47,7 +47,6 @@ In its 2024 article, nylon maker Ascend put nylon 6,6 at about 40,000 rubs again
 - **Cotopaxi's 450D polyester.** Recycled and TPU-coated. It's the front panel of the standard [Allpa 18L Daypack](/bags/cotopaxi-allpa-18l-daypack) and the main body of the standard [Allpa 26L Daypack](/bags/cotopaxi-allpa-26l-daypack) *(maker claim)* [^42][^43].
 - **Troubadour FortiWeave.** A recycled fabric used on the [Apex Backpack 4.0 22L](/bags/troubadour-apex-backpack-4-0-22l), [Apex Slim Backpack 16L](/bags/troubadour-apex-slim-backpack-16l) and [Apex Travel Backpack 33L](/bags/troubadour-apex-travel-backpack-33l) *(maker claim)* [^44][^45][^46]. For the 22L, Troubadour says it's spun from recycled plastic bottles and has a fluorocarbon-free waterproof finish *(maker claim)* [^44]. On 24 Dec 2026, that page gave neither the polymer nor the denier.
 - **Dura Polyester.** Bellroy uses it on the Nightsky [Tech Kit](/bags/bellroy-tech-kit) and [Tech Kit Compact](/bags/bellroy-tech-kit-compact) *(maker claim)* [^47].
-- **TX50.** The limited RAIDE edition of Pioneer Carry's [Global Pouch](/bags/pioneer-carry-global-pouch) uses TX50, a 50-denier high-tenacity polyester with a UHMWPE cross-ply *(retailer)* [^48].
 - **Polyester laminates.** X-Pac's RX line and ECOPAK put recycled polyester faces on laminates. See [X-Pac](/fabrics/x-pac#families) and [ECOPAK](/fabrics/ecopak).
 
 ## Recycled polyester {#recycled}
