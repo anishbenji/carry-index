@@ -968,7 +968,7 @@ test.describe("touch axes", () => {
               const value = Number(t.label);
               if (weight || !omitted || value <= Number(omitted[1])) return value;
               expect(value).toBeGreaterThanOrEqual(Number(omitted[2]));
-              return value - Number(omitted[2]) + Number(omitted[1]) + 1;
+              return value - Number(omitted[2]) + Number(omitted[1]) + 2;
             };
             const step = (b[axis] - a[axis]) / (position(b) - position(a));
 

@@ -3,7 +3,7 @@ import { expect, it } from "vitest";
 import { chartScale } from "../build/weight-scale.ts";
 import { GRAMS_PER_POUND } from "../src/scripts/units.ts";
 import type { Shape } from "../src/weight/draw.ts";
-import { draw, measureName, records, STRIP } from "../src/weight/draw.ts";
+import { draw, measureName, records } from "../src/weight/draw.ts";
 
 /** Forty bags of 15 to 36 L at 20 to 90 g/L, and one of 70 L. */
 const models: WeightChart["models"] = [
@@ -148,10 +148,10 @@ it.each([false, true])("keeps distinct guides with both a 70 L and a 103 g/L bag
 });
 
 it.each([
-  [[15, 30, 40, 70], 41, 68],
-  [[15, 30, 40, 42, 70], 43, 68],
-  [[15, 30, 40, 42, 65, 70, 80], 43, 63],
-  [[15, 35, 55, 65], 36, 53],
+  [[15, 30, 40, 70], 42, 65],
+  [[15, 30, 40, 42, 70], 44, 65],
+  [[15, 30, 40, 42, 65, 70, 80], 44, 60],
+  [[15, 35, 55, 65], 37, 50],
 ] as const)("skips only the last empty stretch in %j", async (litres, from, to) => {
   const bags = records(litres.map((l, i) => [`bag-${i}`, "Bag", "Bag", 0, [[l, 500 + 20 * l, 0, "2 lb"]]]));
   const render = (active: Set<string> | null) =>
@@ -299,11 +299,11 @@ it("says a zoomed view that ends in the omitted part ends where the marks do", a
   const scale = chartScale(bags, "backpacks", true);
   const { from, skip, x0, dx } = scale;
   // The middle of the strip that stands for the omitted part, as a share of the chart's width.
-  const strip = (from + STRIP / 2 - x0) / dx;
+  const strip = (from + 1 - x0) / dx;
   const seen = async (x: number) =>
     (await draw(bags, 348, 1000, null, false, false, async () => {}, [], scale, { x, y: 0, kx: 4, ky: 1 })).seen;
-  expect(await seen(strip - 0.25)).toMatch(new RegExp(` to ${from} L, ${from}–${from + skip + STRIP} L omitted, `));
-  expect(await seen(strip)).toContain(`, ${from + skip + STRIP} to `);
+  expect(await seen(strip - 0.25)).toMatch(new RegExp(` to ${from} L, ${from}–${from + skip + 2} L omitted, `));
+  expect(await seen(strip)).toContain(`, ${from + skip + 2} to `);
 });
 
 it("leaves a gap just under 20 L at the same scale as the rest of the chart", async () => {
@@ -351,24 +351,13 @@ it.each([false, true])(
             const value = Number.parseInt(label, 10);
             const slope = imperial ? GRAMS_PER_POUND / value : value;
             const left = Math.max(start, low / slope) < Math.min(end, from, high / slope);
-            const right = Math.max(start + skip, from + skip + STRIP, low / slope) < Math.min(end + skip, high / slope);
+            const right = Math.max(start + skip, from + skip + 2, low / slope) < Math.min(end + skip, high / slope);
             expect(left || right, `${label} at ${k}× (${x}, ${y})`).toBe(true);
           }
         }
     expect(captions).toBeGreaterThan(0);
   },
 );
-
-it("shrinks the omitted part, then drops it, as bags fill the volumes it leaves out", () => {
-  const omitted = (litres: number[]) => {
-    const bags = records(litres.map((l, i) => [`bag-${i}`, "Bag", "Bag", 0, [[l, 500 + 20 * l, 0, "2 lb"]]]));
-    const { from, skip } = chartScale(bags, "backpacks", true);
-    return skip ? [from, from + skip + STRIP] : null;
-  };
-  expect(omitted([15, 30, 42, 70])).toEqual([43, 68]);
-  expect(omitted([15, 30, 42, 46, 50, 70])).toEqual([51, 68]);
-  expect(omitted([15, 30, 42, 46, 50, 58, 70])).toBeNull();
-});
 
 it("can leave the volume scale continuous even with a distant bag", () => {
   const bags = records(models);

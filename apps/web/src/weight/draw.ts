@@ -17,11 +17,9 @@ export const measureName = (name: string) =>
 
 export type Shape = [string, Record<string, string | number>, (Shape[] | string)?];
 export const clamp = (x: number, a: number, b: number) => Math.min(b, Math.max(a, x));
-/** The litres of width given to the strip that stands for an omitted part of the scale. */
-export const STRIP = 1;
 /** Positions inside the strip interpolate only for the moving viewport edges. */
 export const fold = (v: number, { from, skip }: WeightChart["scale"]) =>
-  v - skip * clamp((v - from) / (skip + STRIP), 0, 1);
+  v - skip * clamp((v - from) / (skip + 2), 0, 1);
 export function records(models: WeightChart["models"]): BagRecord[] {
   return models.map(([slug, fullName, shortName, classIdx, pts], idx) => {
     const builds = pts.map(([litres, grams, fabricIdx, imperial, name]) => ({
@@ -102,8 +100,8 @@ export async function draw(
     u = imperial ? GRAMS_PER_POUND : 1,
     sy = view.ky > 1 ? step((dy * 60) / h / u) : imperial ? scale.pounds : scale.grams;
   const { from: a, skip } = scale,
-    b = a + skip + STRIP;
-  const real = (v: number) => v + skip * clamp((v - a) / STRIP, 0, 1);
+    b = a + skip + 2;
+  const real = (v: number) => v + skip * clamp((v - a) / 2, 0, 1);
   const edge = real(x0 + dx),
     start = X(a),
     end = X(b),
@@ -143,9 +141,7 @@ export async function draw(
   const caps: Box[] = [],
     guides: Shape[] = [],
     ticks: Shape[] = [];
-  // The strip's caption is wider than the strip on a phone.
-  const half = Math.max(5, (end - start) / 2);
-  const band = { x: mid - half, y: T, w: 2 * half, h };
+  const band = { x: start, y: T, w: end - start, h };
   if (strip) caps.push(band);
   const guidesForUnit = imperial ? scale.imperial : scale.metric;
   const { rates } = guidesForUnit;

@@ -71,11 +71,11 @@ export const checkedChart = weightChartSchema
   .refine(({ scale }) => scale.steps.every((v, i) => v > (scale.steps[i - 1] ?? 0)), "Scale steps must increase")
   .refine(({ models, scale }) => {
     const { from, skip, low, dy, x0, dx } = scale;
-    if (skip ? from <= x0 || from + 1 >= x0 + dx : from !== 0) return false;
+    if (skip ? from <= x0 || from + 2 >= x0 + dx : from !== 0) return false;
     return models.every((model) =>
       model[4].every(
         ([l, g]) =>
-          g >= low && g <= low + dy && l >= x0 && l <= x0 + dx + skip && (!skip || l <= from || l >= from + skip + 1),
+          g >= low && g <= low + dy && l >= x0 && l <= x0 + dx + skip && (!skip || l <= from || l >= from + skip + 2),
       ),
     );
   }, "Each mark must be on the chart and outside the omitted interval")

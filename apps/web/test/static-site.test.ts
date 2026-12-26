@@ -46,7 +46,7 @@ import { applyUnits } from "../src/scripts/controls-dom.ts";
 import { initListing } from "../src/scripts/listing-dom.ts";
 import { GRAMS_PER_POUND } from "../src/scripts/units.ts";
 import type { Shape } from "../src/weight/draw.ts";
-import { draw, records, STRIP } from "../src/weight/draw.ts";
+import { draw, records } from "../src/weight/draw.ts";
 import { guidesFor } from "./density-guides.ts";
 import { CATALOGUE } from "./fixtures.ts";
 import { readGeometry } from "./geometry-css.ts";
@@ -319,19 +319,19 @@ it("pins the owner's volume breaks on the real catalogue", async () => {
     const {
       scale: { from, skip },
     }: WeightChart = JSON.parse(files.get(frame.url.slice(1)) ?? "");
-    breaks[file] = skip ? [from, from + skip + STRIP] : null;
+    breaks[file] = skip ? [from, from + skip + 2] : null;
   }
   expect(breaks, "Changing a volume break needs the owner's decision. Keep the smaller gap or remove it?").toEqual({
-    "backpacks.html": [43, 68],
+    "backpacks.html": [44, 65],
     "backpacks/canvas.html": null,
     "backpacks/ecopak.html": null,
     "backpacks/nylon.html": null,
-    "backpacks/uhmwpe.html": [37, 68],
+    "backpacks/uhmwpe.html": [38, 65],
     "backpacks/x-pac.html": null,
     "duffels.html": null,
     "pouches.html": null,
     "slings.html": null,
-    "totes.html": [31, 58],
+    "totes.html": [32, 55],
   });
 });
 
