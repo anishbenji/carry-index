@@ -332,7 +332,8 @@ export async function draw(
         a.push(
           txt(
             (x + at[0]) / 10,
-            (y + at[1]) / 10 + j * 15,
+            // Lines are 15 px tall. The hair between them keeps a browser's rounding from making them overlap.
+            (y + at[1]) / 10 + j * 15.05,
             line,
             { left: "start", right: "end", center: "middle" }[align],
           ),
