@@ -527,7 +527,9 @@ it.each(["V1", "V2"])(
   async (v) => {
     const { name, pictures } = await chartedAlone(`almond-oak-25l-${v.toLowerCase()}`);
     expect(name).toBe(`Travel Backpack ${v} 25L`);
-    for (const picture of pictures) expect(picture).toContain(`>Almond Oak Travel Backpack ${v}</text>`);
+    // The name can take two lines.
+    for (const picture of pictures)
+      expect(picture?.replace(/<\/text><text [^>]*>/g, " ")).toContain(`>Almond Oak Travel Backpack ${v}</text>`);
   },
 );
 

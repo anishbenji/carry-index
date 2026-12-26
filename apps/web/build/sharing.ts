@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { existsSync, lstatSync, realpathSync } from "node:fs";
 import { join } from "node:path";
+import type { Page } from "@playwright/test";
 import { inputReader } from "../../../packages/deploy/src/repo-read.ts";
 import { readWalkedEntry, walkTree } from "../../../packages/deploy/src/walk.ts";
 import { pagePath } from "../src/content-routes.ts";
@@ -107,6 +108,50 @@ export function sharingCards(app: string, pages: readonly PageSpec[], pictures: 
     cards.push({ page: file, name, html, alt });
   }
   return { cards, sources: [abs, ...reader.files] };
+}
+
+/**
+ * Draws a card in a 1200 × 630 page. A title whose text does not fit takes the next smaller size, and one that fits at
+ * none stops the drawing with its page's name.
+ */
+export async function drawCard(page: Page, card: Card): Promise<Uint8Array> {
+  await page.setContent(card.html);
+  const issue = await page.evaluate(async () => {
+    const image = document.querySelector("img");
+    const column = document.querySelector(".t");
+    if (!image || !column) return "incomplete card";
+    await image.decode();
+    await document.fonts.load("750 96px A");
+    await document.fonts.ready;
+    if (![...document.fonts].some((face) => face.family === "A" && face.status === "loaded"))
+      return "font failed to load";
+    const bounds = column.getBoundingClientRect();
+    // The profile SVG includes blank paper behind the right edge of the text column.
+    const right =
+      document.body.className === "page" ? bounds.right : Math.min(bounds.right, image.getBoundingClientRect().left);
+    const misfit = () => {
+      let bottom = bounds.top;
+      for (const element of column.querySelectorAll("p,h1")) {
+        const box = element.getBoundingClientRect();
+        if (box.top < bottom) return `overlap at ${element.tagName} (${box.top} < ${bottom})`;
+        if (box.right > right || element.scrollWidth > element.clientWidth)
+          return `horizontal overflow at ${element.tagName} (${box.right} / ${right}, ${element.scrollWidth} / ${element.clientWidth})`;
+        bottom = box.bottom;
+      }
+      return bottom > bounds.bottom ? `vertical overflow (${bottom} > ${bounds.bottom})` : undefined;
+    };
+    const title = column.querySelector("h1");
+    let issue = misfit();
+    for (const size of [80, 64]) {
+      if (!issue || !title) break;
+      if (size >= Number.parseFloat(getComputedStyle(title).fontSize)) continue;
+      title.style.fontSize = `${size}px`;
+      issue = misfit();
+    }
+    return issue;
+  });
+  if (issue) throw new Error(`${card.page}: ${issue}`);
+  return page.screenshot();
 }
 
 export function sharingImages(folder: string, cards: readonly Card[]) {
