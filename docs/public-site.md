@@ -297,8 +297,7 @@ fabric family notes) is in `src/pages.tsx`.
   `build/weight-scale.ts` sets the bounds and guides from the full list. If two neighbouring volumes differ by
   at least 20 L, the last such gap gets a break. The strip starts 2 L above the smaller volume rounded up and
   ends 5 L below the larger volume rounded down. It takes the space of 2 L. Grid lines and guides stop at its
-  edges. A name may cross the strip below its caption: any name on a plot under 500 px wide, and on a
-  wider one a name with no clear place beside the strip. Both sides keep the same spacing per litre. Filtering keeps the break in place, and the live region
+  edges. Below its caption the strip is as free for names as the rest of the plot. Both sides keep the same spacing per litre. Filtering keeps the break in place, and the live region
   announces the omitted interval when the strip is in view.
   `/backpacks` draws the guides needed to bracket the bags. Metric guides run from 15 to 50 g/L in steps of 5,
   then 60, 70, 80 and 95, with 110 for bags above 95 g/L. Imperial guides are 4, 5, 6, 7, 8, 9, 10, 12, 14, 17,
@@ -310,7 +309,8 @@ fabric family notes) is in `src/pages.tsx`.
   Equal volumes can shift by up to 0.4 L, short of halfway to the next volume. A name can sit beside
   a mark or point anywhere clear on its range. The two saved layouts use tenths of a pixel.
   The browser places names again after a filter or resize and remembers the unfiltered positions.
-  Where one or two bags are left without a name, the names are placed once more with those bags first, and that result
+  Once the names are placed, each one with a pointer moves to the nearest clear place, on one line or two, and a bag
+  still without a name takes any room that leaves. Where one or two bags are left without a name, the names are placed once more with those bags first, and that result
   is kept only if every other bag keeps its name.
   Filtering fades the bags outside the selection and leaves the axes in place. The picker lists all
   matches, including unnamed marks. Hover or tap for details, or tap again to cycle through neighbours. A tap

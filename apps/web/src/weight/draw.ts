@@ -245,9 +245,8 @@ export async function draw(
       ],
     );
   }
-  // On narrow plots any name can span the strip below its caption, on wide ones a name with no other clear place.
-  const narrow = w < 500;
-  if (narrow) band.h = 124;
+  // Names keep off the strip's caption. Below it, the strip is as free as the rest of the plot.
+  band.h = 124;
   const tenths = (x = 0) => Math.round(10 * x);
   // A name's place is kept from its bag's first mark, so a saved one moves with its bag.
   const mark = (s?: ScreenBag) => [tenths(s?.dots[0]?.x), tenths(s?.dots[0]?.y)] as const;
@@ -261,7 +260,6 @@ export async function draw(
         measureName,
         pause,
         zoomed,
-        strip && !narrow ? band : undefined,
       )
     ).map(({ bagIdx, x, y, align, lines, leader: p }): Labels[number] => {
       const [a, b] = mark(screen.find((s) => s.bag.idx === bagIdx));

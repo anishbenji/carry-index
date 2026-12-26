@@ -225,8 +225,6 @@ export async function placeLabels(
   pause: () => Promise<void>,
   /** Zoomed in, short pointers find room for as many names in a third of the time. */
   zoomed: boolean,
-  /** The caption box over a break in the scale, opened below its caption to names with no other clear place. */
-  band?: Box,
 ): Promise<PlacedLabel[]> {
   const activeBags = screenBags.filter((sb) => sb.active);
 
@@ -449,37 +447,41 @@ export async function placeLabels(
     });
   };
 
-  function findSlotForBag({ sb, anchors, variants }: (typeof spots)[number]): CandResult | null {
+  /** The first clear place for a name: on one line before two, or with `nearest`, the shortest pointer either way. */
+  function findSlotForBag({ sb, anchors, variants }: (typeof spots)[number], nearest: boolean): CandResult | null {
     const owner = sb.bag.idx;
+    // At 0 the name sits beside its mark.
+    const reaches = [0, ...radii];
+    const tries = nearest
+      ? reaches.flatMap((r) => variants.map((name) => ({ ...name, r })))
+      : variants.flatMap((name) => reaches.map((r) => ({ ...name, r })));
 
-    for (const { lines, w } of variants) {
-      for (const a of anchors)
-        for (const dir of a.sides) {
-          if (!dir) continue;
-          const cand = buildCandidate(a, lines, w, dir * (a.r + 5), 0, true);
-          if (!boxHitsStatic(cand.box) && !boxCloserToOther(owner, a, cand.box, false) && !blocked(cand.box, null))
-            return cand;
-        }
-      // Start with short pointers and keep them on the open side of a crowded range.
-      for (const r of radii) {
-        for (const [ai, a] of anchors.entries()) {
-          if (r > 120 && ai >= 4) break;
-          for (const [side, dir] of a.sides.entries()) {
-            const angles = !dir ? verticalAngles : dir > 0 ? baseAnglesRight : baseAnglesLeft;
-            // Straight up and down are the same on both sides.
-            for (const [angIdx, ang] of angles.entries()) {
-              if ((side && angIdx >= 9) || (r > 135 && dir && angIdx > 4)) break;
-              const dx = Math.cos(ang) * r;
-              const dy = Math.sin(ang) * r;
-              // For vertical/near-vertical leaders, try center, left, and right alignment so the label can extend into open space above/below a neighbour
-              const aligns: Array<"left" | "right" | "center" | undefined> =
-                Math.abs(dx) < 8 ? ["center", "left", "right"] : [undefined];
-              for (const forceAlign of aligns) {
-                const cand = buildCandidate(a, lines, w, dx, dy, false, forceAlign);
-                if (!cand.leader || boxHitsStatic(cand.box) || boxCloserToOther(owner, a, cand.box, true)) continue;
-                if (segHitsBox(cand.leader, cand.box, 1) || leaderHitsStatic(owner, cand.leader)) continue;
-                if (!blocked(cand.box, cand.leader)) return cand;
-              }
+    for (const { lines, w, r } of tries) {
+      for (const [ai, a] of anchors.entries()) {
+        if (r > 120 && ai >= 4) break;
+        for (const [side, dir] of a.sides.entries()) {
+          if (!r) {
+            if (!dir) continue;
+            const cand = buildCandidate(a, lines, w, dir * (a.r + 5), 0, true);
+            if (!boxHitsStatic(cand.box) && !boxCloserToOther(owner, a, cand.box, false) && !blocked(cand.box, null))
+              return cand;
+            continue;
+          }
+          // Start with short pointers and keep them on the open side of a crowded range.
+          const angles = !dir ? verticalAngles : dir > 0 ? baseAnglesRight : baseAnglesLeft;
+          // Straight up and down are the same on both sides.
+          for (const [angIdx, ang] of angles.entries()) {
+            if ((side && angIdx >= 9) || (r > 135 && dir && angIdx > 4)) break;
+            const dx = Math.cos(ang) * r;
+            const dy = Math.sin(ang) * r;
+            // For vertical/near-vertical leaders, try center, left, and right alignment so the label can extend into open space above/below a neighbour
+            const aligns: Array<"left" | "right" | "center" | undefined> =
+              Math.abs(dx) < 8 ? ["center", "left", "right"] : [undefined];
+            for (const forceAlign of aligns) {
+              const cand = buildCandidate(a, lines, w, dx, dy, false, forceAlign);
+              if (!cand.leader || boxHitsStatic(cand.box) || boxCloserToOther(owner, a, cand.box, true)) continue;
+              if (segHitsBox(cand.leader, cand.box, 1) || leaderHitsStatic(owner, cand.leader)) continue;
+              if (!blocked(cand.box, cand.leader)) return cand;
             }
           }
         }
@@ -489,7 +491,6 @@ export async function placeLabels(
     return null;
   }
 
-  const heights = band ? [band.h, 124] : [0];
   let first = placed;
   // An early name can take the only place a later bag has. Where one or two bags miss out, try once more with them
   // first, and keep that only if no other bag loses its name. With more left out, a second try never helped.
@@ -504,19 +505,23 @@ export async function placeLabels(
         (a.sb.bag.slug < b.sb.bag.slug ? -1 : 1),
     );
     const left = new Set(spots);
-    for (const h of heights) {
-      if (band) band.h = h;
-      for (const spot of left) {
+    // Once the names have their places, those with a pointer move to a nearer one where they can, which can make room for
+    // the bags still without a name. A name's own place stays open to it, so none is lost.
+    for (const nearest of [false, true])
+      for (const spot of spots) {
+        const bagIdx = spot.sb.bag.idx;
+        const old = placed.find((p) => p.bagIdx === bagIdx);
+        if (old && !old.leader) continue;
         if (performance.now() - started > 12) {
           await pause();
           started = performance.now();
         }
-        const res = findSlotForBag(spot);
+        placed = placed.filter((p) => p !== old);
+        const res = findSlotForBag(spot, nearest);
         if (!res) continue;
-        placed.push({ bagIdx: spot.sb.bag.idx, ...res });
+        placed.push({ bagIdx, ...res });
         left.delete(spot);
       }
-    }
     for (const spot of left) {
       if (again && spot.crowd < 1e4) return first;
       spot.crowd += 1e4;

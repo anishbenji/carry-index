@@ -192,48 +192,107 @@ it.each([
   }
 });
 
-it.each([false, true])(
-  "prints a name over the omitted part, below its caption, only where no other place is clear, imperial %s",
-  async (imperial) => {
-    // Full columns of 30 to 42 L leave some of their names no clear place beside the band.
-    const bags = records([
-      ...[30, 33, 36, 39, 42].flatMap((l) =>
-        Array.from({ length: 14 }, (_, i): WeightChart["models"][number] => {
-          const name = `Crowded bag ${l}-${i}`;
-          return [name, name, name, 0, [[l, 700 + 80 * i, 0, "2 lb"]]];
-        }),
-      ),
-      ["small", "Small", "Small", 0, [[15, 500, 0, "1 lb"]]],
-      ["far", "Far", "Far", 0, [[70, 1700, 0, "4 lb"]]],
-    ]);
-    const scale = chartScale(bags, "backpacks", true);
-    /** The bags named over the band, once each such name is checked to be clear of the band's caption. */
-    const over = async (active: Set<string> | null) => {
-      const { shapes, plot } = await draw(bags, 640, 1120, active, imperial, false, async () => {}, undefined, scale);
-      const drawn = all(shapes);
-      const band = drawn.find(([tag, { opacity }]) => tag === "rect" && opacity === 0.05)?.[1];
-      if (!band) throw Error("missing band");
-      const left = Number(band.x),
-        right = left + Number(band.width);
-      return drawn.flatMap(([, attrs, marks]) => {
-        if (!("data-point" in attrs) || typeof marks !== "object") return [];
-        const names = marks.filter(([tag, at, text]) => {
-          if (tag !== "text" || typeof text !== "string") return false;
-          const x = Number(at.x),
-            w = measureName(text);
-          const from = at["text-anchor"] === "start" ? x : at["text-anchor"] === "end" ? x - w : x - w / 2;
-          return from < right && from + w > left;
-        });
-        for (const [, at] of names) expect(Number(at.y) - 12).toBeGreaterThan(plot.top + 124);
-        return names.length ? [String(attrs["data-m"])] : [];
+it.each([false, true])("prints a name over the omitted part only below its caption, imperial %s", async (imperial) => {
+  const bags = records([
+    ...[30, 33, 36, 39, 42].flatMap((l) =>
+      Array.from({ length: 14 }, (_, i): WeightChart["models"][number] => {
+        const name = `Crowded bag ${l}-${i}`;
+        return [name, name, name, 0, [[l, 700 + 80 * i, 0, "2 lb"]]];
+      }),
+    ),
+    ["small", "Small", "Small", 0, [[15, 500, 0, "1 lb"]]],
+    ["far", "Far", "Far", 0, [[70, 1700, 0, "4 lb"]]],
+  ]);
+  const scale = chartScale(bags, "backpacks", true);
+  /** The bags named over the band, once each such name is checked to be clear of the band's caption. */
+  const over = async (active: Set<string> | null) => {
+    const { shapes, plot } = await draw(bags, 640, 1120, active, imperial, false, async () => {}, undefined, scale);
+    const drawn = all(shapes);
+    const band = drawn.find(([tag, { opacity }]) => tag === "rect" && opacity === 0.05)?.[1];
+    if (!band) throw Error("missing band");
+    const left = Number(band.x),
+      right = left + Number(band.width);
+    return drawn.flatMap(([, attrs, marks]) => {
+      if (!("data-point" in attrs) || typeof marks !== "object") return [];
+      const names = marks.filter(([tag, at, text]) => {
+        if (tag !== "text" || typeof text !== "string") return false;
+        const x = Number(at.x),
+          w = measureName(text);
+        const from = at["text-anchor"] === "start" ? x : at["text-anchor"] === "end" ? x - w : x - w / 2;
+        return from < right && from + w > left;
       });
-    };
-    const named = await over(null);
-    expect(named.length).toBeGreaterThan(0);
-    // With the crowd filtered out, the same bag's name has room beside the band and leaves it clear.
-    for (const slug of named) expect(await over(new Set([slug]))).toEqual([]);
-  },
-);
+      for (const [, at] of names) expect(Number(at.y) - 12).toBeGreaterThan(plot.top + 124);
+      return names.length ? [String(attrs["data-m"])] : [];
+    });
+  };
+  const named = await over(null);
+  expect(named.length).toBeGreaterThan(0);
+});
+
+/** Each name's place on a chart 1,082 px wide: how many pixels it takes left and right of its dot, and its pointer. */
+const besides = async (pts: [name: string, litres: number, ...grams: number[]][]) => {
+  const bags = records(pts.map(([name, l, ...gs]) => [name, name, name, 0, gs.map((g) => [l, g, 0, "2 lb"])]));
+  const { shapes } = await draw(
+    bags,
+    1082,
+    1120,
+    null,
+    false,
+    false,
+    async () => {},
+    undefined,
+    chartScale(bags, "backpacks", true),
+  );
+  const drawn = all(shapes);
+  const band = drawn.find(([tag, { opacity }]) => tag === "rect" && opacity === 0.05)?.[1];
+  if (!band) throw Error("missing band");
+  return Object.fromEntries(
+    drawn.flatMap(([, attrs, marks]) => {
+      if (!("data-point" in attrs) || typeof marks !== "object") return [];
+      const texts = marks.filter(([tag]) => tag === "text");
+      const x = Number(marks.find(([, a]) => a.class === "build-dot")?.[1].cx);
+      const [first] = texts;
+      const right = first?.[1]["text-anchor"] === "start";
+      const reach = Number(first?.[1].x) + Math.max(...texts.map(([, , t]) => measureName(String(t))));
+      return [
+        [
+          String(attrs["data-m"]),
+          {
+            side: right ? "right" : "left",
+            lines: texts.length,
+            pointer: marks.some(([, a]) => a.class === "leader"),
+            onGap: right && Number(first?.[1].x) > x && reach > Number(band.x),
+          },
+        ],
+      ];
+    }),
+  );
+};
+
+it("puts a name in the nearest clear place, on the omitted part or off it", async () => {
+  const anchors: [string, number, number][] = [
+    ["Small", 15, 500],
+    ["Far", 70, 1700],
+  ];
+  // Marks close on the left leave the omitted part as the nearest place.
+  const walled = await besides([...anchors, ["Harbour Travel Pack", 42, 1200], ["Pier", 41, 1205], ["Quay", 41, 1190]]);
+  expect(walled["Harbour Travel Pack"]).toEqual({ side: "right", lines: 1, pointer: false, onGap: true });
+  // Level with the omitted part's caption, the nearest place is on the other side.
+  const captioned = await besides([...anchors, ["Harbour Travel Pack", 42, 1650]]);
+  expect(captioned["Harbour Travel Pack"]).toEqual({ side: "left", lines: 1, pointer: false, onGap: false });
+});
+
+it("puts a name on two lines beside its dot rather than on one line at the end of a pointer", async () => {
+  // Two bars leave room between them for the name on two lines. On one line it fits only past their ends.
+  const places = await besides([
+    ["Small", 15, 500],
+    ["Far", 70, 1700],
+    ["West", 24, 850, 1200],
+    ["East", 32, 850, 1200],
+    ["Harbour Travel Pack Forty", 28, 1025],
+  ]);
+  expect(places["Harbour Travel Pack Forty"]).toMatchObject({ lines: 2, pointer: false });
+});
 
 it("says a zoomed view that ends in the omitted part ends where the marks do", async () => {
   const bags = records([15, 30, 42, 70].map((l, i) => [`bag-${i}`, "Bag", "Bag", 0, [[l, 500 + 20 * l, 0, "2 lb"]]]));
@@ -555,7 +614,7 @@ it.each([false, true])("names every one of eight close pouches on a phone, imper
   );
 });
 
-it("leaves the names of a fully named chart where the first pass puts them", async () => {
+it("keeps every name of a fully named chart in the nearest place its turn leaves", async () => {
   expect(await namesOf(corner.slice(0, 7), 348, false)).toMatchInlineSnapshot(`
     [
       [
@@ -575,6 +634,22 @@ it("leaves the names of a fully named chart where the first pass puts them", asy
         null,
       ],
       [
+        4,
+        129,
+        40,
+        "left",
+        false,
+        null,
+      ],
+      [
+        6,
+        114,
+        -365,
+        "left",
+        false,
+        null,
+      ],
+      [
         1,
         176,
         75,
@@ -586,14 +661,6 @@ it("leaves the names of a fully named chart where the first pass puts them", asy
           126,
           35,
         ],
-      ],
-      [
-        4,
-        129,
-        40,
-        "left",
-        false,
-        null,
       ],
       [
         2,
@@ -610,24 +677,16 @@ it("leaves the names of a fully named chart where the first pass puts them", asy
       ],
       [
         3,
-        30,
-        -563,
-        "left",
-        false,
+        0,
+        -458,
+        "center",
+        true,
         [
           0,
           -173,
-          -20,
-          -603,
+          0,
+          -238,
         ],
-      ],
-      [
-        6,
-        114,
-        -365,
-        "left",
-        false,
-        null,
       ],
     ]
   `);
