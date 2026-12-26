@@ -141,6 +141,8 @@ test("a section an address names stays in place, and one with no bag left gives 
 });
 
 test("going back to a filtered address returns to the same place", { tag: "@light" }, async ({ page }) => {
+  // The web font can miss the first load and be cached for Back, which wraps the rows above differently.
+  await page.route("**/*.woff2", (route) => route.abort());
   for (const path of ["/bags?fabric=nylon&sort=weight-asc", "/bags?fabric=nylon#slings"]) {
     await gotoReady(page, path);
     // Far enough down that the section the address names, taller before the filter, is on the screen again on return.
