@@ -569,7 +569,7 @@ export function withBags(articles: readonly Article[], models: readonly PublicMo
         lede: [
           text("Many of these bags also come in other fabrics. The "),
           link(path, `${fabric.name} article`),
-          text(" covers how it's built, its strength and its care."),
+          text(" covers how it’s built, its strength and its care."),
         ],
         glance: [],
         toc,
