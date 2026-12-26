@@ -384,6 +384,25 @@ describe("the slings links", () => {
     expect(heading(["backpacks"])).toBeNull();
     expect(shortAddressRules([ARC, hip], [], ["slings.html"])).toContain("/hip-packs /slings#type=hip-pack 302\n");
   });
+
+  it("list a weekender on the Duffels page, count it there, and link Weekenders to that page's filter", () => {
+    const duffel = bag("duffel", 40, { category: "duffel" });
+    const weekender = bag("weekender", 25, { category: "weekender" });
+    const [group] = combinedListings([duffel, weekender]);
+    expect([group?.path, group?.models.map(({ slug }) => slug)]).toEqual(["/duffels", ["duffel", "weekender"]]);
+    const heading = (typePages?: readonly string[]) =>
+      new DOMParser()
+        .parseFromString(markup([PACK, duffel, weekender], typePages), "text/html")
+        .querySelector("#weekenders-h a");
+    expect(heading(["backpacks", "duffels"])?.getAttribute("href")).toBe("/duffels#type=weekender");
+    expect(heading(["backpacks", "duffels"])?.getAttribute("aria-label")).toBe(
+      "Weekenders, on the Duffels and weekenders page",
+    );
+    expect(heading(["backpacks"])).toBeNull();
+    expect(shortAddressRules([duffel, weekender], [], ["duffels.html"])).toContain(
+      "/weekenders /duffels#type=weekender 302\n",
+    );
+  });
 });
 
 describe("the short addresses", () => {
