@@ -348,6 +348,48 @@ it("pins the owner's volume breaks on the real catalogue", async () => {
   });
 });
 
+it("gives lists of 13 bags or fewer the half-height chart", async () => {
+  const short: Record<string, number> = {};
+  for (const { file, page } of sitePages(realCatalogue())) {
+    if (page.kind !== "backpacks" || !page.models.length || page.fallback) continue;
+    const { files, frame } = await weightAssets(page.models, page.group?.scale, page.fabric?.id);
+    const { models }: WeightChart = JSON.parse(files.get(frame.url.slice(1)) ?? "");
+    if (frame.short) short[file] = models.length;
+  }
+  expect(short, "The owner chose 13 as the most bags on the half-height chart (26 Dec 2026).").toEqual({
+    "backpacks/canvas.html": 13,
+    "backpacks/ecopak.html": 7,
+    "duffels.html": 13,
+    "pouches.html": 5,
+    "totes.html": 7,
+  });
+});
+
+// The owner accepted these without a name on a 320 px page (26 Dec 2026).
+it.each([
+  ["duffels.html", false, ["peak-design-travel-duffel-80l", "peak-design-travel-weekender-25l"]],
+  ["duffels.html", true, ["peak-design-travel-duffel-80l", "peak-design-travel-weekender-25l"]],
+  ["backpacks/canvas.html", false, ["evergoods-civic-travel-bag-20l"]],
+  ["backpacks/canvas.html", true, ["evergoods-civic-travel-bag-20l", "goruck-bullet-ruck-double-compartment-18l"]],
+] as const)(
+  "names every bag on the half-height chart of %s but the accepted ones (imperial: %s)",
+  async (file, imperial, accepted) => {
+    const page = sitePages(realCatalogue()).find((spec) => spec.file === file)?.page;
+    if (page?.kind !== "backpacks") throw new Error(`no ${file}`);
+    const { files, frame } = await weightAssets(page.models, page.group?.scale, page.fabric?.id);
+    const { models, scale }: WeightChart = JSON.parse(files.get(frame.url.slice(1)) ?? "");
+    const bags = records(models);
+    const unnamed = async (width: number) => {
+      const { packed } = await draw(bags, width, 560, null, imperial, false, async () => {}, undefined, scale);
+      const named = new Set(packed.map(([i]) => i));
+      return bags.flatMap(({ slug }, i) => (named.has(i) ? [] : slug)).sort((a, b) => a.localeCompare(b));
+    };
+    // The widths the page gives the drawing at 320 and 390 px.
+    expect(await unnamed(278)).toEqual(accepted);
+    expect(await unnamed(348)).toEqual([]);
+  },
+);
+
 it.each([
   ["backpacks", 348],
   ["backpacks", 1082],

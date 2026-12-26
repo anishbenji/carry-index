@@ -284,7 +284,7 @@ fabric family notes) is in `src/pages.tsx`.
   from the card's builds. When only some of a card's builds have a size, each of those has its own lines, marked
   with its pane, so a chosen build with no size shows none.
 - On `/backpacks`, the fabric pages, `/slings`, `/pouches`, `/totes` and `/duffels`, `build/weight-chart.ts` draws two still SVGs in grams and litres. A
-  phone gets the narrow picture, and a list of 12 bags or fewer a chart half as tall. As the chart approaches the screen the directory loads the chart script,
+  phone gets the narrow picture, and a list of 13 bags or fewer a chart half as tall. As the chart approaches the screen the directory loads the chart script,
   which requests the data with an integrity check. A failed download gets one retry. The picture
   stays until the interactive drawing is ready. In dark themes the page's `--sf` filter recolours it and its
   key alike. The seal checks the data against `weightChartSchema`. `bun run size` holds each page to one data file of at
