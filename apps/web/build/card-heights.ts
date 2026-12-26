@@ -4,7 +4,7 @@
  * moves what is on screen. How they are measured is in docs/public-site.md. A list not here uses the backpacks'.
  */
 const MEANS: Readonly<Record<string, readonly [number, number, number, number, number, number]>> = {
-  "/slings": [1804, 1640, 1599, 1221, 1086, 1076],
+  "/slings": [1789, 1628, 1586, 1214, 1078, 1070],
   "/totes": [1871, 1770, 1913, 1332, 1279, 1279],
   "/duffels": [1770, 1614, 1549, 1220, 1071, 1071],
 };

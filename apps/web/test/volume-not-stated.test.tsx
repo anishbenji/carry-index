@@ -154,13 +154,15 @@ it("keeps a hip pack without a volume in the slings list, its count and the type
     const doc = mount(() => <BackpacksPage group={group} models={group.models} drawings={{}} />);
     initDirectory(doc);
     doc.querySelector<HTMLButtonElement>("[data-facets-apply]")?.click();
-    const slugs = [...doc.querySelectorAll(".card:not([hidden])")].map((card) => card.getAttribute("data-model"));
+    const slugs = models
+      .map(({ slug }) => slug)
+      .filter((slug) => doc.querySelector(`.card[data-model="${slug}"]:not([hidden])`));
     const count = text(doc.querySelector("[data-count]"));
     dispose();
     doc.body.replaceChildren();
-    return [count, ...slugs.sort()];
+    return [count, ...slugs];
   };
-  expect(shown("")).toEqual(["2 bags", "none", "small"]);
+  expect(shown("")).toEqual(["2 bags", "small", "none"]);
   expect(shown("?type=hip-pack")).toEqual(["1 of 2 bags", "none"]);
   expect(shown("?volume=20-24")).toEqual(["1 of 2 bags", "small"]);
 });

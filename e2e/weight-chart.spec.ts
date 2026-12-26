@@ -262,21 +262,24 @@ for (const [path, width] of LISTS.flatMap((path) => [390, 1280].map((width) => [
                 ?.textContent?.trim(),
             ),
           );
-        // The owner accepted these without a name (24 Dec 2026). Picking or tapping one still shows it.
+        // The owner accepted these without a name (24 Dec 2026; with hip packs, 26 Dec 2026). Picking or tapping one
+        // still shows it.
         const accepted =
           width === 390
             ? [
+                "ALPAKA Flight Sling (1L)",
                 "ALPAKA Flight Sling (2L)",
                 "ALPAKA Flight Sling Pro (2.5L)",
                 "ALPAKA Momentum Sling",
                 "Aer Day Sling 4",
                 "Aer Street Sling",
                 "Bellroy Essentials Sling",
-                "Bellroy Venture Ready Sling 2.5L",
+                "Fyro Citta Sling 1L",
                 "Moment Everything Sling 4L",
                 "Pioneer Carry A4U Sling 2.0",
                 // Imperial captions leave its name room.
                 ...(unit === "g/L" ? ["Rework Gear Toshi Sling 6L V2"] : []),
+                "Thule Aion Sling Bag 2L",
                 "tomtoc Explorer-T21 Sling Bag S",
               ]
             : ["ALPAKA Flight Sling (1L)"];

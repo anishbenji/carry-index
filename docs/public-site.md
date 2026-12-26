@@ -904,7 +904,7 @@ Lists without their own measurement use the backpack values.
 | Without scripts | 2043 | 1947 | 1608 | 1398 | 1150 | 1131 |
 | Backpacks | 2354 | 2165 | 1995 | 1628 | 1333 | 1322 |
 | UHMWPE backpacks | 2695 | 2470 | 2202 | 1878 | 1528 | 1511 |
-| Slings, crossbodies and hip packs | 1804 | 1640 | 1599 | 1221 | 1086 | 1076 |
+| Slings, crossbodies and hip packs | 1789 | 1628 | 1586 | 1214 | 1078 | 1070 |
 | Totes | 1871 | 1770 | 1913 | 1332 | 1279 | 1279 |
 | Duffels | 1770 | 1614 | 1549 | 1220 | 1071 | 1071 |
 
