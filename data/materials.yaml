@@ -1973,8 +1973,8 @@ pioneer-10xd:
 pioneer-raide-tx50:
   name: TX50
   maker: Not stated
-  family: TX50
-  fibre: UHMWPE
+  family: polyester
+  fibre: polyester with a UHMWPE crossply
   construction: 50D high-tenacity polyester with a UHMWPE crossply
   uhmwpe_role: fibre-layer
   uhmwpe_content:
