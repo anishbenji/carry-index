@@ -4,7 +4,7 @@ import { chromium } from "@playwright/test";
 import { inputReader } from "../../../packages/deploy/src/repo-read.ts";
 import { writePictures } from "./clean-png.ts";
 import { loadSite, siteInputs } from "./load-site.ts";
-import { sharingCards } from "./sharing.ts";
+import { drawCard, sharingCards } from "./sharing.ts";
 
 const app = resolve(import.meta.dirname, "..");
 const folder = join(app, "build/sharing");
@@ -24,36 +24,7 @@ if (missing.length) {
   const browser = await chromium.launch();
   try {
     const page = await browser.newPage({ offline: true, viewport: { width: 1200, height: 630 } });
-    for (const card of missing) {
-      await page.setContent(card.html);
-      const issue = await page.evaluate(async () => {
-        const image = document.querySelector("img");
-        const column = document.querySelector(".t");
-        if (!image || !column) return "incomplete card";
-        await image.decode();
-        await document.fonts.load("750 96px A");
-        await document.fonts.ready;
-        if (![...document.fonts].some((face) => face.family === "A" && face.status === "loaded"))
-          return "font failed to load";
-        const bounds = column.getBoundingClientRect();
-        // The profile SVG includes blank paper behind the right edge of the text column.
-        const right =
-          document.body.className === "page"
-            ? bounds.right
-            : Math.min(bounds.right, image.getBoundingClientRect().left);
-        let bottom = bounds.top;
-        for (const element of column.querySelectorAll("p,h1")) {
-          const box = element.getBoundingClientRect();
-          if (box.top < bottom) return `overlap at ${element.tagName} (${box.top} < ${bottom})`;
-          if (box.right > right || element.scrollWidth > element.clientWidth)
-            return `horizontal overflow at ${element.tagName} (${box.right} / ${right}, ${element.scrollWidth} / ${element.clientWidth})`;
-          bottom = box.bottom;
-        }
-        return bottom > bounds.bottom ? `vertical overflow (${bottom} > ${bounds.bottom})` : undefined;
-      });
-      if (issue) throw new Error(`${card.page}: ${issue}`);
-      drawn.push({ name: card.name, png: await page.screenshot() });
-    }
+    for (const card of missing) drawn.push({ name: card.name, png: await drawCard(page, card) });
   } finally {
     await browser.close();
   }
