@@ -71,7 +71,7 @@ function Lineup(props: { models: readonly PublicModel[] }) {
                                   )
                                   .replace(/^Momentum Backpack$/, "Momentum")}
                               </b>{" "}
-                              <Litres l={build.capacityLitres} />
+                              <Litres l={build.capacityLitres} estimated={build.capacityEstimated} />
                               <Show when={height}>
                                 {(mm) => (
                                   <span class="sr-only">
