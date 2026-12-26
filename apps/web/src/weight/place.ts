@@ -157,6 +157,9 @@ export function boxesHit(a: Box, b: Box, pad = 0): boolean {
   return a.x - pad < b.x + b.w && b.x - pad < a.x + a.w && a.y - pad < b.y + b.h && b.y - pad < a.y + a.h;
 }
 
+/** The longest pointer, in px, a name may get by moving others or by being moved. */
+const NEAR = 60;
+
 const span = ({ x1, y1, x2, y2 }: Line) => length(x2 - x1, y2 - y1);
 
 function segHitsBox({ x1, y1, x2, y2 }: Line, b: Box, pad: number): boolean {
@@ -389,15 +392,6 @@ export async function placeLabels(
       (o) => o.owner !== owner && (o.dot ? segDistPt(l, o.cx, o.dot.y) <= o.dot.r + 2.2 : segHitsBox(l, o, 1.0)),
     );
 
-  // Leave room for the 3.5 px text halo, half the pointer stroke and coordinate rounding.
-  const blocked = (box: Box, leader: Line | null): boolean =>
-    placed.some(
-      (other) =>
-        boxesHit(box, other.box, 1.5) ||
-        (other.leader && segHitsBox(other.leader, box, 3.5)) ||
-        (leader && (segHitsBox(leader, other.box, 3.5) || (other.leader && segsNear(leader, other.leader, 2.2)))),
-    );
-
   // Candidate generator for a single bag
   // Shorter phone pointers need more choices near the mark than at the edge.
   const radii =
@@ -449,18 +443,39 @@ export async function placeLabels(
     });
   };
 
-  /** The first clear place for a name: on one line before two, or with `nearest`, by reach, with a pointer under `max`. */
-  function findSlotForBag(
+  /**
+   * Puts a name in the first clear place with a pointer under `max`: on one line before two, or with `nearest`, by
+   * reach. With `moved`, a single name in the way moves to another place if it can, and so on, each bag's only once.
+   * A name that finds no such place stays where it is.
+   */
+  function place(
     { sb, anchors, variants }: (typeof spots)[number],
-    nearest: boolean,
     max: number,
-  ): CandResult | null {
+    nearest: boolean,
+    moved?: Set<number>,
+  ): boolean {
     const owner = sb.bag.idx;
+    moved?.add(owner);
+    const put = (cand: CandResult): boolean => {
+      const { box, leader } = cand;
+      // Leave room for the 3.5 px text halo, half the pointer stroke and coordinate rounding.
+      const [other, more] = placed.filter(
+        (p) =>
+          p.bagIdx !== owner &&
+          (boxesHit(box, p.box, 1.5) ||
+            (p.leader && segHitsBox(p.leader, box, 3.5)) ||
+            (leader && (segHitsBox(leader, p.box, 3.5) || (p.leader && segsNear(leader, p.leader, 2.2))))),
+      );
+      if (other && (more || !moved || moved.has(other.bagIdx))) return false;
+      const before = placed;
+      placed = [...placed.filter((p) => p !== other && p.bagIdx !== owner), { ...cand, bagIdx: owner }];
+      const done = !other || spots.some((spot) => spot.sb.bag.idx === other.bagIdx && place(spot, NEAR, true, moved));
+      if (!done) placed = before;
+      return done;
+    };
     // At 0 the name sits beside its mark.
-    const reaches = [0, ...radii];
-    const tries = nearest
-      ? reaches.flatMap((r) => variants.map((name) => ({ ...name, r })))
-      : variants.flatMap((name) => reaches.map((r) => ({ ...name, r })));
+    const tries = [0, ...radii].flatMap((r) => variants.map((name) => ({ ...name, r })));
+    if (!nearest) tries.sort((a, b) => a.lines.length - b.lines.length);
 
     for (const { lines, w, r } of tries) {
       // A pointer to two lines, centred, ends 18.5 px short of its reach.
@@ -471,8 +486,7 @@ export async function placeLabels(
           if (!r) {
             if (!dir) continue;
             const cand = buildCandidate(a, lines, w, dir * (a.r + 5), 0, true);
-            if (!boxHitsStatic(cand.box) && !boxCloserToOther(owner, a, cand.box, false) && !blocked(cand.box, null))
-              return cand;
+            if (!boxHitsStatic(cand.box) && !boxCloserToOther(owner, a, cand.box, false) && put(cand)) return true;
             continue;
           }
           // Start with short pointers and keep them on the open side of a crowded range.
@@ -495,53 +509,36 @@ export async function placeLabels(
               )
                 continue;
               if (segHitsBox(cand.leader, cand.box, 1) || leaderHitsStatic(owner, cand.leader)) continue;
-              if (!blocked(cand.box, cand.leader)) return cand;
+              if (put(cand)) return true;
             }
           }
         }
       }
     }
 
-    return null;
+    return false;
   }
 
-  let first = placed;
-  // An early name can take the only place a later bag has. Where one or two bags miss out, try once more with them
-  // first, and keep that only if no other bag loses its name. With more left out, a second try never helped.
-  for (const again of [false, true]) {
-    first = placed;
-    placed = [];
-    // On wide plots prioritise the busiest columns. On phones the outer names fit more often.
-    spots.sort(
-      (a, b) =>
-        (again || plot.width > 500 ? b.crowd - a.crowd : a.crowd - b.crowd) ||
-        a.anchors.length - b.anchors.length ||
-        (a.sb.bag.slug < b.sb.bag.slug ? -1 : 1),
-    );
-    const left = new Set(spots);
-    // Once the names have their places, those with a pointer move to a nearer one where they can, which can make room for
-    // the bags still without a name.
-    for (const nearest of [false, true])
-      for (const spot of spots) {
-        const bagIdx = spot.sb.bag.idx;
-        const old = placed.find((p) => p.bagIdx === bagIdx);
-        if (old && !old.leader) continue;
-        if (performance.now() - started > 12) {
-          await pause();
-          started = performance.now();
-        }
-        placed = placed.filter((p) => p !== old);
-        const res = findSlotForBag(spot, nearest, old?.leader ? span(old.leader) : Infinity) ?? old;
-        if (!res) continue;
-        placed.push({ ...res, bagIdx });
-        left.delete(spot);
+  // On wide plots prioritise the busiest columns. On phones the outer names fit more often.
+  spots.sort(
+    (a, b) =>
+      (plot.width > 500 ? b.crowd - a.crowd : a.crowd - b.crowd) ||
+      a.anchors.length - b.anchors.length ||
+      (a.sb.bag.slug < b.sb.bag.slug ? -1 : 1),
+  );
+  // Once the names have their places, those with a pointer move to a nearer one where they can, which can make room for
+  // the bags still without a name. Then names move aside for the bags that are left, and none loses its own.
+  for (const pass of [0, 1, 2])
+    for (const spot of spots) {
+      const old = placed.find((p) => p.bagIdx === spot.sb.bag.idx);
+      if (old && (pass > 1 || !old.leader)) continue;
+      if (performance.now() - started > 12) {
+        await pause();
+        started = performance.now();
       }
-    for (const spot of left) {
-      if (again && spot.crowd < 1e4) return first;
-      spot.crowd += 1e4;
+      if (pass > 1) place(spot, NEAR, true, new Set());
+      else place(spot, old?.leader ? span(old.leader) : Infinity, pass > 0);
     }
-    if (!left.size || left.size > 2) break;
-  }
 
-  return placed.length > first.length ? placed : first;
+  return placed;
 }

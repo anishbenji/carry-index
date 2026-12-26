@@ -266,7 +266,7 @@ for (const [path, width] of LISTS.flatMap((path) => [390, 1280].map((width) => [
       if (path === "/backpacks")
         // Counts the bags without a name, so a new bag that has one changes nothing here. Picking or tapping one shows it.
         await expect(svg.locator("[data-point]:not(:has(text))")).toHaveCount(
-          width === 390 ? { "g/L": 59, "L/lb": 59 }[unit] : 19,
+          width === 390 ? { "g/L": 58, "L/lb": 57 }[unit] : 16,
         );
       else {
         const unnamed = await svg
@@ -283,13 +283,10 @@ for (const [path, width] of LISTS.flatMap((path) => [390, 1280].map((width) => [
         const accepted =
           width === 390
             ? [
-                "ALPAKA Flight Sling (1L)",
-                "ALPAKA Flight Sling (2L)",
                 "ALPAKA Flight Sling Pro (2.5L)",
                 "ALPAKA Momentum Sling",
                 "Aer Day Sling 4",
                 "Aer Street Sling",
-                "Bellroy Essentials Sling",
                 "Fyro Citta Sling 1L",
                 "Pioneer Carry A4U Sling 2.0",
                 "Thule Aion Sling Bag 2L",

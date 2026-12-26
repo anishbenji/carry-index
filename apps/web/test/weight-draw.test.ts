@@ -627,6 +627,26 @@ it.each([false, true])("names every one of eight close pouches on a phone, imper
   );
 });
 
+it("moves names aside for the bags left without one", async () => {
+  // On a first pass three of these find every place near them taken.
+  const cluster: [name: string, litres: number, grams: number][] = [
+    ["Harbour Pack 24L", 30, 1510],
+    ["Quay Travel Pack 26L", 28, 1470],
+    ["Pier Pack Mini", 29, 1490],
+    ["Dock Daypack", 27, 1590],
+    ["Mole Backpack 30L", 29, 1500],
+    ["Jetty Travel Pack 28L", 29, 1560],
+    ["Slip Pack", 25, 1460],
+    ["Wharf Commuter 21L", 28, 1480],
+    ["Small", 13, 500],
+    ["Far", 35, 2100],
+  ];
+  const bags = records(cluster.map(([name, l, g]) => [name, name, name, 0, [[l, g, 0, "2 lb"]]]));
+  const scale = chartScale(bags, "backpacks");
+  const { packed } = await draw(bags, 348, 1000, null, false, false, async () => {}, undefined, scale);
+  expect(new Set(packed.map(([idx]) => cluster[idx]?.[0]))).toEqual(new Set(cluster.map(([name]) => name)));
+});
+
 it("keeps every name of a fully named chart in the nearest place its turn leaves", async () => {
   expect(await namesOf(corner.slice(0, 7), 348, false)).toMatchInlineSnapshot(`
     [
@@ -647,22 +667,6 @@ it("keeps every name of a fully named chart in the nearest place its turn leaves
         null,
       ],
       [
-        4,
-        129,
-        40,
-        "left",
-        false,
-        null,
-      ],
-      [
-        6,
-        114,
-        -365,
-        "left",
-        false,
-        null,
-      ],
-      [
         1,
         176,
         75,
@@ -676,6 +680,14 @@ it("keeps every name of a fully named chart in the nearest place its turn leaves
         ],
       ],
       [
+        4,
+        129,
+        40,
+        "left",
+        false,
+        null,
+      ],
+      [
         2,
         664,
         -322,
@@ -687,6 +699,14 @@ it("keeps every name of a fully named chart in the nearest place its turn leaves
           614,
           -362,
         ],
+      ],
+      [
+        6,
+        114,
+        -365,
+        "left",
+        false,
+        null,
       ],
       [
         3,
