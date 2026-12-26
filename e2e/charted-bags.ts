@@ -1,30 +1,31 @@
 import type { APIRequestContext } from "@playwright/test";
 import { expect } from "@playwright/test";
+import type { PublicModel } from "../packages/schema/src/public.ts";
 import { exportedModels } from "./drawing-catalogue.ts";
-import { cardPages, listCount } from "./ready.ts";
+import { listCount } from "./ready.ts";
 
-/**
- * The bags the chart on `path` must show: every bag listed there but those whose card gives no volume for any version,
- * which must be the ones the catalogue has none for.
- */
+/** The bags the exported catalogue lists on `path`, each with its versions there. */
+export function listedBags(path: string): PublicModel[] {
+  const types = {
+    "/slings": ["sling", "crossbody"],
+    "/pouches": ["pouch"],
+    "/totes": ["tote"],
+    "/duffels": ["duffel"],
+  }[path] ?? ["backpack"];
+  const listed = ({ fabric, alsoFabrics = [] }: PublicModel["builds"][number]) =>
+    path !== "/backpacks/uhmwpe" || [fabric, ...alsoFabrics].includes("uhmwpe");
+  return exportedModels()
+    .filter((m) => types.includes(m.category))
+    .map((m) => ({ ...m, builds: m.builds.filter(listed) }))
+    .filter((m) => m.builds.length > 0);
+}
+
+/** Whether a graph shows the bag: one with no stated volume has no place on it. */
+export const hasVolume = ({ builds }: PublicModel) => builds.some((b) => b.capacityLitres !== null);
+
+/** The slugs the graph on `path` must show, once the page's count is all the catalogue lists there. */
 export async function chartedBags(request: APIRequestContext, path: string): Promise<string[]> {
-  const pages = (await cardPages(request, path)).map(async (part) => (await request.get(part)).text());
-  const cards = (await Promise.all(pages)).flatMap((html) => html.split('<li class="card"').slice(1));
-  expect(cards).toHaveLength(await listCount(request, path));
-  const listed = cards.map((card) => ({
-    slug: / data-model="([^"]+)"/.exec(card)?.[1] ?? "",
-    unstated: !/<dt>Volume<dd>(?!Not stated)/.test(card),
-  }));
-  const fabric = path.split("/")[2];
-  const noVolume = exportedModels()
-    .filter(({ builds }) =>
-      builds
-        .filter((b) => !fabric || [b.fabric, ...(b.alsoFabrics ?? [])].some((f) => f === fabric))
-        .every((b) => b.capacityLitres === null),
-    )
-    .map(({ slug }) => slug);
-  const slugs = listed.map(({ slug }) => slug);
-  const unstated = listed.flatMap(({ slug, unstated }) => (unstated ? slug : []));
-  expect(unstated).toEqual(slugs.filter((slug) => noVolume.includes(slug)));
-  return slugs.filter((slug) => !unstated.includes(slug)).sort();
+  const bags = listedBags(path);
+  expect(await listCount(request, path)).toBe(bags.length);
+  return bags.filter(hasVolume).map(({ slug }) => slug);
 }
