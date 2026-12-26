@@ -47,8 +47,9 @@ The last row's "not stored yet" dates from 13 Nov 2026: the airline file now sto
 - **F-3: chart reference values are round in the unit shown.** A tick or reference line reads as a round number in
   the unit on screen: whole grams per litre in metric, whole litres per pound in imperial, never one system's round
   value converted into the other (40 g/L is 11.3 L/lb). Applied by the chart pull request (site audit row 0.18,
-  with F-4; release 2026.12.02.9), which draws the imperial view's own lines at the owner's list of 7, 8, 9, 10, 11,
-  12, 15, 20 and 30 L/lb (`IMPERIAL_RATES` in `apps/web/src/chart.ts`).
+  with F-4; release 2026.12.02.9), which drew the imperial view's own lines at the owner's list of 7, 8, 9, 10, 11,
+  12, 15, 20 and 30 L/lb. The interactive charts have their own lists of whole numbers (`SCALES` in
+  `apps/web/build/weight-scale.ts`).
 - **F-5: volume is never converted,** as rule 5 already says. The bag community gives pack volume in litres whichever
   system it uses, so volume reads in litres in both unit systems, wherever it appears: hero sentences, cards, tables,
   bag pages, sort labels and the chart. A laptop size is a nominal screen size in inches in both, and a price is
@@ -277,9 +278,9 @@ Conversion factors are exact: 1 lb = 453.59237 g, 1 oz = 1/16 lb, 1 in = 25.4 mm
 - The export: `packages/pipeline/test/public.test.ts` ("carries the maker's own pounds, ounces and inches as printed")
   and `packages/schema/test/public.test.ts`.
 - End to end, on the built site: `e2e/drawings-units.spec.ts` (the unit switch and rule 5 on the listing and a bag page),
-  `e2e/scripts.spec.ts` (the switch, and rule 7 in a United States time zone), `e2e/chart.spec.ts` (the build-time
+  `e2e/scripts.spec.ts` (the switch, and rule 7 in a United States time zone), `e2e/chart.spec.ts` (the
   `/pouches` chart's metric and imperial line labels, at 4.5:1 contrast in the light and dark themes, and a units
-  switch turning each line to its round rate in the other unit) and `e2e/weight-chart.spec.ts` (the interactive charts
-  on `/backpacks`, `/backpacks/uhmwpe`, `/slings`, `/totes` and `/duffels`, including their round metric and imperial guide captions). The
+  switch drawing each line at its round rate in the other unit) and `e2e/weight-chart.spec.ts` (the interactive charts
+  on `/backpacks`, `/backpacks/uhmwpe`, `/slings`, `/pouches`, `/totes` and `/duffels`, including their round metric and imperial guide captions). The
   suite runs in the Europe/London
   time zone (`playwright.config.ts`), so its default is metric wherever it runs.

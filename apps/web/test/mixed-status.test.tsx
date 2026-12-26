@@ -4,7 +4,6 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { weightAssets } from "../build/weight-chart.ts";
 import { BackpacksPage } from "../src/BackpacksPage.tsx";
 import { BagsPage } from "../src/BagsPage.tsx";
-import { chartLayout } from "../src/chart.ts";
 import { directoryTotal, filterModels, volumePills } from "../src/directory.ts";
 import { landingLineup } from "../src/landing.ts";
 import { cardKeys, figuresText } from "../src/listing-view.ts";
@@ -270,11 +269,11 @@ describe("a bag with versions on sale and one that is discontinued", () => {
       const [grams] = (JSON.parse(json) as WeightChart).models.map(([, , , , points]) =>
         points.map((point) => point[1]),
       );
-      const { dots } = chartLayout([model]);
-      return [grams, dots.toSorted((a, b) => b.r - a.r)[0]?.v, dots.length];
+      return grams;
     };
-    expect(await largest(mixed)).toEqual([[700, 900, 600], "light", 3]);
-    expect(await largest(retired)).toEqual([[600, 950], "former", 2]);
+    // The chart draws a bag's first point largest.
+    expect(await largest(mixed)).toEqual([700, 900, 600]);
+    expect(await largest(retired)).toEqual([600, 950]);
   });
 });
 
@@ -355,10 +354,10 @@ describe("marks, ranks and the word lightest", () => {
     expect(heading(gone("a", 400))).toBe("Light backpacks by size, one per maker");
   });
 
-  it("keeps a discontinued bag in the lists, filters, counts, chart and home line-up it would be in on sale", () => {
+  it("keeps a discontinued bag in the lists, filters, counts, chart and home line-up it would be in on sale", async () => {
     const { fabric, shellFabrics } = FORMER;
     const others = [one("b", 300), one("c", 500)];
-    const places = (listed: PublicModel) => {
+    const places = async (listed: PublicModel) => {
       const models = [listed, ...others];
       const slugsOf = (found: readonly PublicModel[]) => found.map(({ slug }) => slug);
       return {
@@ -367,15 +366,15 @@ describe("marks, ranks and the word lightest", () => {
           slugsOf(filterModels(models, `?${query}`)),
         ),
         counts: [directoryTotal(models), volumePills(models)],
-        chart: chartLayout(models).dots,
+        chart: [...(await weightAssets(models)).files],
         home: landingLineup(models, () => true).groups.map(({ shown }) => shown.map(({ model }) => model.slug)),
       };
     };
-    const discontinued = places(gone("a", 400));
-    expect(discontinued).toEqual(places(one("a", 400, { ...usd(200), fabric, shellFabrics })));
+    const discontinued = await places(gone("a", 400));
+    expect(discontinued).toEqual(await places(one("a", 400, { ...usd(200), fabric, shellFabrics })));
     expect(discontinued).toMatchObject({ order: ["b", "a", "c"], home: [["b", "a", "c"]] });
     expect(discontinued.filters.slice(0, 3)).toEqual([["a"], ["a", "b", "c"], ["a"]]);
-    expect(discontinued.chart.map(({ model }) => model)).toContain("a");
+    for (const [, text] of discontinued.chart) expect(text).toMatch(/data-m="a"|\["a",/);
 
     const body = table([gone("a", 400), ...others]);
     expect(body.querySelectorAll("#bag-a, #table .table-scroll tbody tr[data-model='a']")).toHaveLength(2);

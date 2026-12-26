@@ -1,11 +1,11 @@
 import { resolve } from "node:path";
-import type { PublicModel } from "@cj/schema";
+import type { PublicModel, WeightChart } from "@cj/schema";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { LATER_CSS } from "../build/later-cards.ts";
 import { crawlerFiles } from "../build/notes.ts";
 import { assembleSite, sitePages } from "../build/site.ts";
 import { loadRenderer } from "../build/static-site.ts";
-import type { PlotFrame } from "../src/BackpacksPage.tsx";
+import { weightAssets } from "../build/weight-chart.ts";
 import { shortAddressRules } from "../src/directory.ts";
 import { initDirectory } from "../src/scripts/directory-dom.ts";
 import { CATALOGUE } from "./fixtures.ts";
@@ -82,9 +82,9 @@ describe("a combined list's pages", () => {
     [21, [20, 1]],
     [23, [20, 3]],
     [40, [20, 20]],
-  ] as const)("splits %i bags into full pages that need no script", (count, sizes) => {
+  ] as const)("splits %i bags into full pages that need no script", async (count, sizes) => {
     const all: string[] = [];
-    sizes.forEach((size, i) => {
+    for (const [i, size] of sizes.entries()) {
       const path = i ? `/slings/page/${i + 1}` : "/slings";
       const page = html(count, `${path.slice(1)}.html`);
       const root = parse(page);
@@ -112,14 +112,20 @@ describe("a combined list's pages", () => {
         expect(li.querySelector("a")?.getAttribute("href")).toBe(`/bags/${li.id.slice(4)}`);
       expect(new Set([...here, ...ids(root, "[data-other] li")])).toEqual(new Set(range(1, count)));
       // The chart of every bag is on page 1, and later pages link to it.
-      const charted = new Set([...root.querySelectorAll("#map [data-m]")].map((el) => el.getAttribute("data-m")));
-      expect(charted.size).toBe(i ? 0 : count);
+      const spec = specs(count).find(({ file }) => file === `${path.slice(1)}.html`)?.page;
+      if (spec?.kind !== "backpacks") throw new Error(`no page ${path}`);
+      const { files: made, frame } = await weightAssets(spec.models, spec.group?.scale);
+      const plot = { ...frame, script: "/assets/weight-chart-12345678.js" };
+      const charted = parse(render({ ...spec, plot })).querySelector("#map #vplot");
+      expect(charted?.getAttribute("data-json")).toBe(i ? undefined : frame.url);
+      const { models }: WeightChart = JSON.parse(made.get(frame.url.slice(1)) ?? "");
+      if (!i) expect(new Set(models.map(([slug]) => `bag-${slug}`))).toEqual(new Set(range(1, count)));
       expect(root.querySelector("[data-chart]")?.getAttribute("href")).toBe(i ? "/slings#map" : undefined);
       expect(root.querySelector("table")).toBeNull();
       const css = root.querySelector("style")?.textContent;
       expect(css).toContain("[data-pages]");
       expect(css).not.toMatch(/\.sticky|\.solo/);
-    });
+    }
     expect(all).toEqual(range(1, count));
     const compare = parse(html(count, "slings/compare.html"));
     expect(compare.querySelectorAll("#table table[data-sortable] tbody tr[data-model]")).toHaveLength(count);
@@ -234,10 +240,6 @@ describe("a reader on a numbered combined list", () => {
     expect(one("h1").textContent).toBe("Slings and crossbodies");
     expect(one<HTMLSelectElement>("#cj-type").value).toBe("crossbody");
     expect(document.querySelectorAll("[data-pages] a:not([hidden])")).toHaveLength(1);
-    const bright = [...document.querySelectorAll(".chart [data-m]:not(.dimmed)")].map((el) =>
-      el.getAttribute("data-m"),
-    );
-    expect(new Set(bright)).toEqual(new Set(["synthetic-pack-2", "synthetic-pack-23"]));
   });
 
   it("leaves data alone under data saver until a choice needs it", async () => {
@@ -414,20 +416,4 @@ describe("a reader on a numbered combined list", () => {
       "Carry",
     ]);
   });
-});
-
-it("keeps the old chart's rules only on the list that draws it", () => {
-  const css = `${LISTING}@supports (--old-chart: 1){.vbar{fill:red}}`;
-  const plot = { script: "/assets/weight-chart-abcdefgh.js", fabrics: [] as string[] } as PlotFrame;
-  const styles = (own?: PlotFrame) => {
-    const pages = specs(20).map((spec) =>
-      spec.page.kind === "backpacks" && spec.page.group
-        ? { ...spec, page: { ...spec.page, ...(own && { plot: own }) } }
-        : spec,
-    );
-    const page = assemble(20, { pages, combinedCss: new Map([["slings.html", css]]) }).get("slings.html") ?? "";
-    return /<style>([^<]*)</.exec(page)?.[1];
-  };
-  expect(styles()).toContain(".vbar{fill:red}");
-  expect(styles(plot)).not.toContain(".vbar");
 });

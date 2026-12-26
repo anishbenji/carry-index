@@ -4,7 +4,6 @@ import { render } from "@solidjs/web";
 import { describe, expect, it } from "vitest";
 import { BackpacksPage } from "../src/BackpacksPage.tsx";
 import { buildSwitchCss } from "../src/build-switch.ts";
-import { combinedListings } from "../src/directory.ts";
 import { fabricNotePath } from "../src/listing-view.ts";
 import { BagPage, FAMILIES } from "../src/pages.tsx";
 import { FABRIC_PAGES } from "../src/routes.ts";
@@ -169,30 +168,6 @@ describe("the fabric section", () => {
         if (fabricNotePath(grade)) expect(covered.has(grade), grade).toBe(true);
       }
       expect(texts(root.querySelectorAll(".fab-card .used"))).toEqual(["Used by: Example Maker Example Pack 30L"]);
-    } finally {
-      done();
-    }
-  });
-});
-
-describe("the chart", () => {
-  it("colours each dot by its build class and names the classes in a legend", () => {
-    const models = CATALOGUE.models.map((model) => ({ ...model, category: "pouch" as const }));
-    const group = combinedListings(models).find(({ path }) => path === "/pouches");
-    if (!group) throw new Error("missing pouch listing");
-    const { root, done } = mount(() => <BackpacksPage group={group} models={models} drawings={{}} />);
-    try {
-      const dots = [...root.querySelectorAll("#map .dot")].map((c) => c.getAttribute("class"));
-      expect(dots.sort((a, b) => (a ?? "").localeCompare(b ?? ""))).toEqual([
-        "dot c-structured",
-        "dot c-ultralight",
-        "dot dot-2 c-ultralight",
-      ]);
-      expect([...root.querySelectorAll("#map .legend .lg")].map((s) => [s.className, s.textContent])).toEqual([
-        ["lg c-structured", "Structured"],
-        ["lg c-ultralight", "Ultralight"],
-      ]);
-      expect(text(root.querySelector("#map desc"))).toContain("its shape and colour by kind of pack");
     } finally {
       done();
     }
