@@ -346,7 +346,9 @@ test("a backpack filter updates card and comparison rows together from the keybo
   );
   expect(volumes.length).toBeGreaterThanOrEqual(shown);
   expect(volumes.every((volume) => volume >= 20 && volume < 25)).toBe(true);
-  const matches = backpacks.filter((m) => m.builds.some((b) => b.capacityLitres >= 20 && b.capacityLitres < 25)).length;
+  const matches = backpacks.filter((m) =>
+    m.builds.some((b) => b.capacityLitres !== null && b.capacityLitres >= 20 && b.capacityLitres < 25),
+  ).length;
   expect(shown).toBe(Math.min(matches, CARDS_IN_HTML));
   await expect(page.locator("[data-count]")).toHaveText(filteredStatus(matches, all));
   expect(problems).toEqual([]);

@@ -30,4 +30,6 @@ Keep these builds in this on-demand suite. The default suite checks the publishe
 at whatever size they are (`e2e/published-lists.spec.ts`).
 `combined.spec.ts` builds a combined list of 23 and of 40 synthetic bags and checks the same limits, the Type filter, the
 sort, old links, failed downloads, printing and pages without scripts.
+`scroll-up.spec.ts` scrolls up from the chart of two published lists in WebKit, where the page once sent the reader back down.
+
 `chart-link.spec.ts` follows the "Chart on page 1" link on the published list in Chromium and WebKit.

@@ -1813,6 +1813,27 @@
     "proof": "Run 26 Dec 2026 on a list of 21 bags: failed with a planted fault (the page pushed down 40 px and right 30 px as the controls start)."
   },
   {
+    "file": "listing-heights.spec.ts",
+    "title": "the cards of /slings hold about the room they take once drawn",
+    "tag": "once",
+    "reason": "Sets a 390 px width itself; dark changes no layout.",
+    "proof": "Run 25 Dec 2026 on the live page, which held the backpacks' 2165 px for cards drawn at 1590 px on average -> failed desktop-light."
+  },
+  {
+    "file": "listing-heights.spec.ts",
+    "title": "the cards of /totes hold about the room they take once drawn",
+    "tag": "once",
+    "reason": "Sets a 390 px width itself; dark changes no layout.",
+    "proof": "Run 25 Dec 2026 on the live page, which held the backpacks' 2165 px for cards drawn at 1775 px on average -> failed desktop-light."
+  },
+  {
+    "file": "listing-heights.spec.ts",
+    "title": "the cards of /duffels hold about the room they take once drawn",
+    "tag": "once",
+    "reason": "Sets a 390 px width itself; dark changes no layout.",
+    "proof": "Run 25 Dec 2026 on the live page, which held the backpacks' 2165 px for cards drawn at 1588 px on average -> failed desktop-light."
+  },
+  {
     "file": "listing-return.spec.ts",
     "title": "on one page › Back at 390 px after reading returns to the card left, and shifts nothing",
     "tag": "phone-light",

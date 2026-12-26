@@ -56,6 +56,7 @@ import { BACKPACK_FALLBACK_FILE } from "../src/routes.ts";
 import { BOOT_SCRIPT_MAX_BYTES, bootScript, footerBootScript } from "../src/scripts/boot.ts";
 import { applyUnits } from "../src/scripts/controls-dom.ts";
 import { initListing } from "../src/scripts/listing-dom.ts";
+import { isSized } from "../src/view.ts";
 import type { Shape } from "../src/weight/draw.ts";
 import { draw, records } from "../src/weight/draw.ts";
 import { guidesFor } from "./density-guides.ts";
@@ -344,7 +345,7 @@ function checkSplits(models: PublicModel[]) {
   const marks = dots.map((dot) => {
     const model = models.find((m) => m.slug === dot.model);
     const build = model?.builds.find((b) => dot.v.split(" ").includes(b.slug));
-    if (!build) throw new Error(`Missing build for ${dot.model}`);
+    if (!build || !isSized(build)) throw new Error(`Missing build for ${dot.model}`);
     expect(dot.y, dot.model).toBe(geometry.y(build.weightGrams));
     return { ...dot, trueX: geometry.x(build.capacityLitres), volume: build.capacityLitres };
   });

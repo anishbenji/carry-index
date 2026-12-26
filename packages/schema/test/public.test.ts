@@ -698,8 +698,8 @@ describe("the public URL rule (35 r9, P1)", () => {
       "www.ula-equipment.com": { p: "[0-9]{1,12}" },
       "nomadsnation.com": { p: "[0-9]{1,12}" },
       "reworkgear.com": { variant: "[0-9]{1,16}" },
-      "www.peakdesign.com": { Size: "(?:15|20|22|30|35|45|50|65|80)L", Color: "Black|Coyote\\+X-Pac%E2%84%A2" },
-      "bellroy.com": { size: "2\\.5l|4l|26l|30l|38l|40l|55l|14in|16in" },
+      "www.peakdesign.com": { Size: "(?:3|6|10|15|20|22|30|35|45|50|65|80)L", Color: "Black|Coyote\\+X-Pac%E2%84%A2" },
+      "bellroy.com": { size: "2\\.5l|4l|6l|13l|20l|22l|26l|28l|30l|38l|40l|55l|14in|16in|standard|compact" },
     });
   });
 
@@ -721,6 +721,9 @@ describe("the public URL rule (35 r9, P1)", () => {
       `${shop}/travel-duffel?Size=50L&Color=${coyote}`,
       `${shop}/travel-duffel?Size=65L&Color=Black`,
       `${shop}/travel-duffel?Size=80L&Color=Black`,
+      `${shop}/everyday-sling?Size=3L&Color=Black`,
+      `${shop}/everyday-sling?Size=6L&Color=Black`,
+      `${shop}/everyday-sling?Size=10L&Color=Black`,
     ])("publishes %s as written", (url) => {
       expect(publicUrl(url)).toBe(url);
       expect(parse(withBuild({ productUrl: url })).success).toBe(true);
@@ -744,6 +747,10 @@ describe("the public URL rule (35 r9, P1)", () => {
       ["the second colour with its sign unencoded", `${page}?Size=45L&Color=Coyote+X-Pac\u2122`],
       ["an empty colour", `${page}?Size=45L&Color=`],
       ["an unlisted size", `${page}?Size=40L&Color=Black`],
+      ["a size between the 3L and the 6L", `${shop}/everyday-sling?Size=5L&Color=Black`],
+      ["the 3L with a digit before it", `${shop}/everyday-sling?Size=13L&Color=Black`],
+      ["the 6L alone", `${shop}/everyday-sling?Size=6L`],
+      ["the 10L with a digit after it", `${shop}/everyday-sling?Size=100L&Color=Black`],
       ["a size without its unit", `${page}?Size=45&Color=Black`],
       ["the 15L with its unit in lower case", `${shop}/city-backpack?Size=15l&Color=Black`],
       ["a size between the 15L and the 22L", `${shop}/city-backpack?Size=18L&Color=Black`],
@@ -783,6 +790,7 @@ describe("the public URL rule (35 r9, P1)", () => {
     const duffel = "https://bellroy.com/products/venture-ready-duffel";
     const pack = "https://bellroy.com/products/venture-ready-pack";
     const travel = "https://bellroy.com/products/lite-travel-pack";
+    const pouch = "https://bellroy.com/products/example-pouch";
 
     it.each([
       `${sling}?size=2.5l`,
@@ -794,6 +802,13 @@ describe("the public URL rule (35 r9, P1)", () => {
       `${travel}?size=38l`,
       `${duffel}?size=40l`,
       `${duffel}?size=55l`,
+      `${sling}?size=6l`,
+      `${pack}?size=13l`,
+      `${pack}?size=20l`,
+      `${pack}?size=22l`,
+      `${pack}?size=28l`,
+      `${pouch}?size=standard`,
+      `${pouch}?size=compact`,
     ])("publishes %s as written", (url) => {
       expect(publicUrl(url)).toBe(url);
       expect(publicUrl(`${url}#slide-0`)).toBe(url);
@@ -810,6 +825,12 @@ describe("the public URL rule (35 r9, P1)", () => {
       ["an empty size", `${sling}?size=`],
       ["an unlisted size", `${sling}?size=9l`],
       ["a listed size with more after it", `${sling}?size=4lx`],
+      ["a size between the 20l and the 22l", `${pack}?size=21l`],
+      ["the 6l with a digit before it", `${pack}?size=16l`],
+      ["a named size in another case", `${pouch}?size=Standard`],
+      ["a named size with more after it", `${pouch}?size=compact-plus`],
+      ["a named size that is not listed", `${pouch}?size=large`],
+      ["two named sizes", `${pouch}?size=standard|compact`],
       ["another character for the point", `${sling}?size=2x5l`],
       ["the size in another case", `${sling}?size=4L`],
       ["the name in another case", `${sling}?Size=4l`],
