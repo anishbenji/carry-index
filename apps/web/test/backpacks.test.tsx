@@ -5,9 +5,7 @@ import { Window } from "happy-dom";
 import { afterEach, describe, expect, it } from "vitest";
 import { backpackHtmlSizes, backpacksPageChecks, checkBackpacksPage } from "../build/backpack-size.ts";
 import { BackpacksPage } from "../src/BackpacksPage.tsx";
-import { GRAMS_PER_POUND } from "../src/chart.ts";
 import { combinedListings, filterModels, makerLabels } from "../src/directory.ts";
-import { Chart } from "../src/pages.tsx";
 import { FABRIC_PAGES } from "../src/routes.ts";
 import { applyUnits } from "../src/scripts/controls-dom.ts";
 import { initDirectory } from "../src/scripts/directory-dom.ts";
@@ -311,129 +309,6 @@ describe("backpack listing", () => {
         ultraCard,
         ["DCF", "/fabrics/dcf#build"],
       ]);
-  });
-
-  it("lists the measurements outside the plot when a cluster blocks leaders at the rate captions", () => {
-    const points = [
-      [44, 1580],
-      [43.5, 1880],
-      [43.5, 1860],
-      [43.5, 1900],
-      [44, 1830],
-      [12, 400],
-    ] as const;
-    const cluster = points.map(([capacityLitres, weightGrams], i) => ({
-      ...base,
-      slug: `pack-${i}`,
-      name: `Example Pack ${i}`,
-      builds: [
-        {
-          ...build,
-          capacityLitres,
-          weightGrams,
-          imperialWeight: { pounds: weightGrams / GRAMS_PER_POUND, asPrinted: null, converted: true },
-        },
-      ],
-    }));
-    const dispose = render(() => <Chart models={cluster} backpacks />, document.body);
-    const table = document.querySelector(".chart-wrap + table");
-    expect(table?.querySelector("caption")?.textContent).toBe("Volume and weight of each bag’s lightest version");
-    expect(document.querySelector("#chartD")?.textContent).toContain(
-      "Volume and weight of each bag’s lightest version",
-    );
-    expect(document.querySelectorAll(".lbl")).toHaveLength(0);
-    const rows = [...document.querySelectorAll("tbody tr")];
-    expect(rows).toHaveLength(cluster.length);
-    for (const [i, model] of cluster.entries()) {
-      const row = rows[i];
-      expect(row?.querySelector("th")?.textContent).toBe(model.name);
-      expect(row?.querySelector(".litres")?.textContent).toContain(String(model.builds[0]?.capacityLitres));
-      expect(row?.querySelector("[data-g]")?.textContent?.replace(/\D/g, "")).toBe(
-        String(model.builds[0]?.weightGrams),
-      );
-    }
-    applyUnits(document, "imperial");
-    for (const [i, [, grams]] of points.entries()) {
-      expect(rows[i]?.querySelector("[data-g]")?.textContent).toBe(`${(grams / GRAMS_PER_POUND).toFixed(2)}\u202flb`);
-    }
-    applyUnits(document, "metric");
-    dispose();
-  });
-
-  it("keeps a pouches chart dot that stands for two versions while one of them matches", () => {
-    const version = (slug: string, fabric: PublicBuild["fabric"]) =>
-      ({ ...build, slug, fabric, capacityLitres: 2, weightGrams: 100 }) satisfies PublicBuild;
-    const pouches = [
-      { ...base, slug: "mixed", builds: [version("a", "nylon"), version("b", "uhmwpe")] },
-      { ...base, slug: "other", builds: [{ ...version("c", "uhmwpe"), weightGrams: 300 }] },
-    ].map((model): PublicModel => ({ ...model, category: "pouch" }));
-    const group = combinedListings(pouches).find((group) => group.path === "/pouches");
-    if (!group) throw new Error("missing pouch listing");
-    history.replaceState(null, "", "/pouches?fabric=nylon");
-    const dispose = render(() => <BackpacksPage models={pouches} drawings={{}} group={group} />, document.body);
-    initDirectory(document);
-    document.querySelector<HTMLButtonElement>("[data-facets-apply]")?.click();
-    expect(
-      [...document.querySelectorAll(".chart .dot")].map((el) => [
-        el.getAttribute("data-m"),
-        el.getAttribute("data-v"),
-        el.classList.contains("dimmed"),
-      ]),
-    ).toEqual([
-      ["mixed", "a b", false],
-      ["other", null, true],
-    ]);
-    dispose();
-  });
-
-  it("dims the pouches chart's marks, bars and names outside the chosen volumes", () => {
-    const version = (slug: string, capacityLitres: number, weightGrams: number) =>
-      ({ ...build, slug, capacityLitres, weightGrams }) satisfies PublicBuild;
-    const pouches = [
-      { ...base, slug: "mixed", builds: [version("a", 2, 100), version("b", 2, 160), version("c", 5, 200)] },
-      { ...base, slug: "other", builds: [version("d", 5, 300)] },
-    ].map((model): PublicModel => ({ ...model, category: "pouch" }));
-    const group = combinedListings(pouches).find((group) => group.path === "/pouches");
-    if (!group) throw new Error("missing pouch listing");
-    history.replaceState(null, "", "/pouches?volume=0-3");
-    const dispose = render(() => <BackpacksPage models={pouches} drawings={{}} group={group} />, document.body);
-    initDirectory(document);
-    document.querySelector<HTMLButtonElement>("[data-facets-apply]")?.click();
-    const dimmed = (selector: string) =>
-      [...document.querySelectorAll(`.chart ${selector}`)].map((el) => el.classList.contains("dimmed"));
-    expect([dimmed(".vbar"), dimmed('[data-v="a"], [data-v="b"]'), dimmed('[data-v="c"]')]).toEqual([
-      [false],
-      [false, false],
-      [true],
-    ]);
-    expect([dimmed('.lbl[data-m="mixed"]'), dimmed('.lbl[data-m="other"]')]).toEqual([[false], [true]]);
-    dispose();
-  });
-
-  it.each([
-    [800, 800, 1000, true],
-    [800, 900, 1000, true],
-    [900, 1000, 800, true],
-    [800, 1000, 800, false],
-  ] as const)("checks both endpoints with nylon at %i and %i g and UHMWPE at %i g", (a, b, c, dim) => {
-    const builds = [a, b, c].map(
-      (weightGrams, i): PublicBuild => ({
-        ...build,
-        weightGrams,
-        capacityLitres: 24,
-        slug: `variant-${i}`,
-        fabric: i === 2 ? "uhmwpe" : "nylon",
-      }),
-    );
-    const pouch: PublicModel = { ...base, category: "pouch", builds };
-    const group = combinedListings([pouch]).find((group) => group.path === "/pouches");
-    if (!group) throw new Error("missing pouch listing");
-    history.replaceState(null, "", "/pouches?fabric=nylon");
-    const dispose = render(() => <BackpacksPage models={[pouch]} drawings={{}} group={group} />, document.body);
-    initDirectory(document);
-    document.querySelector<HTMLButtonElement>("[data-facets-apply]")?.click();
-    expect(document.querySelector(".chart .vbar")?.classList.contains("dimmed")).toBe(dim);
-    dispose();
   });
 
   it("ranks all-pass bags by the lightest match and keeps a preview only across sorts", () => {

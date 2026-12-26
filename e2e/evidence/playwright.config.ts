@@ -4,9 +4,10 @@ import { defineConfig } from "@playwright/test";
 import config from "../../playwright.config.ts";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
-const { webServer: server, projects, globalSetup } = config;
+const { projects, globalSetup } = config;
+const [server] = [config.webServer].flat();
 if (!projects || typeof globalSetup !== "string") throw new Error("Expected shared Playwright projects and setup");
-if (!server || Array.isArray(server)) throw new Error("Expected a single shared Playwright server");
+if (!server) throw new Error("Expected the shared Playwright server");
 
 export default defineConfig({
   ...config,

@@ -73,8 +73,8 @@ describe("comparison table marks", () => {
             : comparisonExtrema(listed.map((entry) => comparisonRow(modelSummary(entry))));
         const rate = "rate" in stats ? stats.rate : stats.gramsPerLitre;
         return listed.map((m) => {
-          const summary = modelSummary(m);
-          return [rangeMark(summary.weight[0].value, stats.weight), rangeMark(summary.gramsPerLitre[0].value, rate)];
+          const { weight, gramsPerLitre } = modelSummary(m);
+          return [rangeMark(weight[0].value, stats.weight), gramsPerLitre && rangeMark(gramsPerLitre[0].value, rate)];
         });
       };
       expect(marks(models)).toEqual([

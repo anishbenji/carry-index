@@ -1147,7 +1147,7 @@ describe("assembleSite, the bag pages' sheet", () => {
       card: ".card-head{padding:0}",
       catalogue: ".fab-card{margin:0}",
       comparison: ".sticky{left:0}",
-      "old-chart": ".chart .dot{fill:red}",
+      "other-lists": ".chart .dot{fill:red}",
       "multi-build": ".bsw{border:0}",
     };
     const facets = ".facet-bar{display:grid}";

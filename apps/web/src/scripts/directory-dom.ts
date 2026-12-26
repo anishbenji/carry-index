@@ -19,6 +19,7 @@ import {
   sharedScale,
   volumeLabel,
 } from "./listing-rules.ts";
+import { add } from "./verified-asset.ts";
 import { bagValue, directoryValue, selectedValue, selection } from "./version-selection.ts";
 
 // The panel's order. Volume leads: it is in the page from the start and never hides, while the other groups arrive with
@@ -215,7 +216,7 @@ export function initDirectory(doc: Document): void {
         const o =
           makers && order === "maker-asc"
             ? makers[row.versions[0]?.tokens[0]?.slice(1) ?? ""]
-            : (bagValue(row, order) ?? (SORT[order] ?? []).map((name) => row.el.dataset[name]).find(Boolean));
+            : (bagValue(row, order) ?? SORT[order]?.map((name) => row.el.dataset[name]).find(Boolean));
         if (!LARGE && !backpacks) return { m, o: directoryValue(row, m, st, o) };
         const pick = selection(row, m, st)?.[0];
         if (pick && row.table) picks.set(row.el.dataset.model ?? "", pick[0]);
@@ -264,17 +265,13 @@ export function initDirectory(doc: Document): void {
           active.focus({ preventScroll: true });
       }
     }
-    const visibleModels = new Set<string>();
-    const visibleVersions = new Set<string>();
     rows.forEach((row, i) => {
       const hidden = p.hide[i] === true;
       row.el.hidden = hidden;
-      if (!hidden && row.el.dataset.model) visibleModels.add(row.el.dataset.model);
       if (!LARGE && row.jump) row.jump.hidden = hidden;
       if (row.table) row.table.hidden = hidden;
       row.versions.forEach((version, j) => {
         const vhide = p.vhide[i]?.[j] === true;
-        if (!hidden && !vhide && version.slug) visibleVersions.add(`${row.el.dataset.model}/${version.slug}`);
         if (version.el !== row.el) version.el.hidden = vhide;
       });
       for (const pane of row.panes) pane.hidden = p.vhide[i]?.[Number(pane.dataset.bp) - 1] === true;
@@ -296,14 +293,6 @@ export function initDirectory(doc: Document): void {
     if (plot && changed) {
       plot.match = [rows, chosen, label, makers];
       plot.refresh?.();
-    }
-    for (const mark of doc.querySelectorAll<SVGElement>(".chart [data-m]")) {
-      // A dot needs one matching version. A bar needs one at each end, with endpoints separated by |.
-      const groups = mark.dataset.v?.split("|");
-      const dim = groups
-        ? groups.some((group) => !group.split(" ").some((v) => visibleVersions.has(`${mark.dataset.m}/${v}`)))
-        : !visibleModels.has(mark.dataset.m ?? "");
-      mark.classList.toggle("dimmed", dim);
     }
     if (backpacks && changed) {
       markedFilter = filter;
@@ -520,10 +509,8 @@ export function initDirectory(doc: Document): void {
 
     const field = doc.createElement("div");
     field.className = "control-field";
-    const name = doc.createElement("label");
-    name.htmlFor = "cj-sort";
-    name.textContent = "Sort";
-    const select = doc.createElement("select");
+    add(field, "label", "Sort").htmlFor = "cj-sort";
+    const select = add(field, "select");
     select.id = "cj-sort";
     for (const [value, text] of sorts) {
       if (value === "fabric-asc" && (!backpacks || !panel.hasAttribute("data-fabrics"))) continue;
@@ -533,16 +520,12 @@ export function initDirectory(doc: Document): void {
         !(packControls && (value === "gpl-asc" || panel.hasAttribute("data-priced")))
       )
         continue;
-      const option = doc.createElement("option");
-      option.value = sortValue(value);
-      option.textContent = text;
-      select.append(option);
+      add(select, "option", text).value = sortValue(value);
     }
     select.addEventListener("change", () => {
       sort = select.value;
       change();
     });
-    field.append(name, select);
     const reset = doc.createElement("button");
     reset.type = "button";
     reset.textContent = "Reset filters";

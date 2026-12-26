@@ -4,12 +4,12 @@ import { render } from "@solidjs/web";
 import { describe, expect, it } from "vitest";
 import { BackpacksPage } from "../src/BackpacksPage.tsx";
 import { cardHrefs, largestView } from "../src/Card.tsx";
-import { CHART_SIZE } from "../src/chart.ts";
+import { chartName } from "../src/chart.ts";
 import { filterModels, TYPE_SECTIONS, versionTokens } from "../src/directory.ts";
 import type { HomeCount } from "../src/HomePage.tsx";
 import { HomePage, LearnPage } from "../src/HomePage.tsx";
 import { bagReferences, externalHref } from "../src/listing-view.ts";
-import { BagPage, Chart, NotFoundPage, navCurrent, SiteLayout } from "../src/pages.tsx";
+import { BagPage, NotFoundPage, navCurrent, SiteLayout } from "../src/pages.tsx";
 import { FABRIC_PAGES } from "../src/routes.ts";
 import { SkipTarget } from "../src/SkipTarget.tsx";
 import { metricNums } from "../src/scripts/comparison-marks-dom.ts";
@@ -185,12 +185,6 @@ describe("HomePage links", () => {
   it("links no bag type from the buttons, even with Slings and Pouches built", () => {
     const hrefs = links(".go a", [...counts, { name: "Pouches", path: "/pouches", total: 2 }]).map(([, href]) => href);
     for (const type of ["/slings", "/pouches", "/bags"]) expect(hrefs).not.toContain(type);
-  });
-
-  it("sets the two-by-two layout from the page itself, for four counts only", () => {
-    const four = [...counts, { name: "Pouches", path: "/pouches", total: 2 }];
-    expect(links(".counts.four a", four)).toHaveLength(4);
-    expect(links(".counts.four a", counts)).toEqual([]);
   });
 
   it("has no Slings link without slings to show", () => {
@@ -645,138 +639,10 @@ describe("UHMWPE backpacks", () => {
     }
   });
 
-  it("draws the chart as inline SVG: one dot per build and one label per model", () => {
-    const { root, done } = mount(() => <Chart models={CATALOGUE.models} />);
-    try {
-      const svg = root.querySelector("svg");
-      expect(svg?.getAttribute("role")).toBe("img");
-      expect(text(svg?.querySelector("desc"))).toBe(
-        "One mark per point, volume across and weight up, its shape and colour by kind of pack as the legend below " +
-          "shows (structured a filled dot, ultralight a square, packable a ring), with lines of equal grams per " +
-          "litre. Versions of one model share a mark where their volume and weight match. The comparison table " +
-          "has one row per bag. Each bag’s page lists its versions.",
-      );
-      expect(svg?.querySelectorAll(".dot")).toHaveLength(3);
-      expect([...(svg?.querySelectorAll("text.lbl") ?? [])].map(text)).toEqual([
-        "Example Pack 30L",
-        'Test Bag <20L> & "Co"',
-      ]);
-    } finally {
-      done();
-    }
-  });
-
-  it("draws each density ray in its own classed group, the two axes, a variant bar and the smaller second dot", () => {
-    const { root, done } = mount(() => <Chart models={CATALOGUE.models} />);
-    try {
-      const svg = root.querySelector("svg");
-      const groups = [...(svg?.querySelectorAll("g[class^='r']") ?? [])];
-      expect(groups.map((g) => g.getAttribute("class"))).toEqual([
-        "r65 s0 no-i",
-        "r60 s1",
-        "r55 s2",
-        "r50 s3",
-        "r45 s4",
-        "r40 s5",
-        "r35 s6",
-        "r30 s7",
-        "r25 s8",
-        "r20 s9 no-i",
-      ]);
-      for (const g of groups) {
-        expect(g.querySelectorAll("line.ray")).toHaveLength(1);
-        expect(g.querySelector("line.ray")?.parentElement?.getAttribute("clip-path")).toBe("url(#chartPlot)");
-        expect(g.querySelectorAll("text.ray-l.u-m")).toHaveLength(1);
-        expect(g.querySelectorAll("text.ray-l.u-i")).toHaveLength(g.classList.contains("no-i") ? 0 : 1);
-      }
-      expect([...(svg?.querySelectorAll("text.ray-l.u-i") ?? [])].map((t) => t.textContent)).toEqual([
-        "7\u202fL/lb",
-        "8\u202fL/lb",
-        "9\u202fL/lb",
-        "10\u202fL/lb",
-        "11\u202fL/lb",
-        "12\u202fL/lb",
-        "15\u202fL/lb",
-        "20\u202fL/lb",
-      ]);
-      const clip = svg?.querySelector("clipPath#chartPlot rect");
-      expect(clip).not.toBeNull();
-      const { width, height, left, right, top, bottom } = CHART_SIZE;
-      const box = (name: string) => Number(clip?.getAttribute(name));
-      for (const g of groups) {
-        const moved = /^translate\(([-\d.]+) ([-\d.]+)\)$/.exec(
-          g.querySelector("line.ray")?.parentElement?.getAttribute("transform") ?? "",
-        );
-        expect(moved).not.toBeNull();
-        expect(Number(moved?.[1]) + box("x")).toBeCloseTo(left, 6);
-        expect(Number(moved?.[2]) + box("y")).toBeCloseTo(top, 6);
-      }
-      expect(box("width")).toBe(width - left - right);
-      expect(box("height")).toBe(height - top - bottom);
-      expect(svg?.querySelector("rect.frame")).toBeNull();
-      expect(svg?.querySelectorAll("line.ax")).toHaveLength(2);
-      expect(svg?.querySelectorAll("rect.vbar")).toHaveLength(1);
-      expect([...(svg?.querySelectorAll(".dot-2") ?? [])].map((c) => [c.tagName, c.getAttribute("width")])).toEqual([
-        ["rect", "6.4"],
-      ]);
-      const order = [...(svg?.children ?? [])].map((el) => el.getAttribute("class") ?? "");
-      const bar = order.findIndex((c) => c.split(" ").includes("vbar"));
-      expect(bar).toBeGreaterThan(-1);
-      expect(bar).toBeLessThan(order.findIndex((c) => c.startsWith("dot")));
-      expect(svg?.querySelector("[style]")).toBeNull();
-    } finally {
-      done();
-    }
-  });
-
-  it("tags each dot with its model: two models at one point keep a main dot each, one model's twin builds one", () => {
-    const template = CATALOGUE.models[1];
-    if (!template?.builds[0]) throw new Error("fixture: the second model needs a build");
-    const single = template.builds[0];
-    const bag = (slug: string) => ({
-      ...single,
-      slug,
-      name: `Synthetic ${slug}`,
-      weightGrams: 900,
-      capacityLitres: 25,
-    });
-    const models = [
-      { ...template, slug: "same-point-a", name: "Same Point A", brand: "Maker A", builds: [bag("same-point-a")] },
-      {
-        ...template,
-        slug: "same-point-b",
-        name: "Same Point B",
-        brand: "Maker B",
-        builds: [bag("same-point-b"), bag("same-point-b-twin")],
-      },
-    ];
-    const { root, done } = mount(() => <Chart models={models} />);
-    try {
-      const dots = [...root.querySelectorAll("circle.dot")];
-      expect(dots.map((d) => [d.getAttribute("data-m"), d.getAttribute("r")])).toEqual([
-        ["same-point-a", "6"],
-        ["same-point-b", "6"],
-      ]);
-      // Moved apart sideways, half each way, until both dots show whole: radius 6 and half the 2-unit stroke each.
-      expect(new Set(dots.map((d) => d.getAttribute("cy"))).size).toBe(1);
-      const [a, b] = dots.map((d) => Number(d.getAttribute("cx")));
-      expect((b ?? 0) - (a ?? 0)).toBe(14);
-    } finally {
-      done();
-    }
-  });
-
   it("names the Almond Oak Travel Backpack V2 with its maker on the chart only", () => {
     const [first, ...rest] = CATALOGUE.models as [PublicModel, ...PublicModel[]];
     const model = { ...first, slug: "almond-oak-25l-v2", name: "Travel Backpack V2 25L" };
-    const chart = mount(() => <Chart models={[model, ...rest]} />);
-    try {
-      expect(text(chart.root.querySelector('text.lbl[data-m="almond-oak-25l-v2"]'))).toBe(
-        "Almond Oak Travel Backpack V2",
-      );
-    } finally {
-      chart.done();
-    }
+    expect(chartName(model)).toBe("Almond Oak Travel Backpack V2");
     const listing = mount(() => (
       <BackpacksPage
         fabric={FABRIC_PAGES[0]}

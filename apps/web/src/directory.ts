@@ -3,7 +3,7 @@ import { buildFabrics } from "./format.ts";
 import { fabricNoteId } from "./listing-view.ts";
 import type { TypeGroup } from "./routes.ts";
 import { BACKPACK_FALLBACK_FILE, BAGS_PATH, TYPE_GROUPS, UHMWPE_PATH } from "./routes.ts";
-import { makerId, parse, passes, range, VOLUME_BANDS } from "./scripts/listing-rules.ts";
+import { makerId, NO_VOLUME, parse, passes, range, VOLUME_BANDS } from "./scripts/listing-rules.ts";
 
 /** A bag type's section of `/bags`: its name, and its id there, which is also its short address (ADR-0056). */
 export interface TypeSection {
@@ -118,7 +118,7 @@ export function versionTokens(build: PublicModel["builds"][number]) {
     const id = style === "Axodyne" ? "axodyne" : fabricNoteId(style);
     if (id) fabrics.add(id);
   }
-  return { t: [...fabrics].map((id) => `f${id}`).join(" "), vol: String(build.capacityLitres) };
+  return { t: [...fabrics].map((id) => `f${id}`).join(" "), vol: String(build.capacityLitres ?? NO_VOLUME) };
 }
 
 /** The bags and versions a filter link leaves showing, by the rules the browser applies to the same link. */

@@ -7,14 +7,15 @@ import solid from "@solidjs/vite-plugin";
 import type { Plugin } from "vite";
 import { createRunnableDevEnvironment, resolveConfig, version as viteVersion } from "vite";
 import { listingStylesheet, maxBuilds } from "../src/build-switch.ts";
-import { chartLayout, chartSlotCss } from "../src/chart.ts";
 import { pagePath } from "../src/content-routes.ts";
 import { combinedListings, shortAddressRules, TYPE_SECTIONS } from "../src/directory.ts";
 import { DRAWING_BANDS, DRAWING_OVERRIDES, drawingScaleCss, drawingScales } from "../src/drawing-scale.ts";
 import type { renderBody } from "../src/render.tsx";
 import { NOT_FOUND_FILE } from "../src/routes.ts";
 import { BOOT_SCRIPT_MAX_BYTES, bootScript, footerBootScript } from "../src/scripts/boot.ts";
+import { sizedModels } from "../src/view.ts";
 import { backpacksPageChecks } from "./backpack-size.ts";
+import { cardHeightsCss } from "./card-heights.ts";
 import { listingGeometryCss } from "./drawings.ts";
 import { fitAssets } from "./fit.ts";
 import { CARDS_IN_HTML, fabricLists, isBackpack, LATER_CSS } from "./later-cards.ts";
@@ -345,12 +346,7 @@ export function staticSite(options: StaticSiteOptions): Plugin {
       plots.clear();
       if (options.allowedScripts?.includes("bags"))
         for (const { file, page } of siteData.pages)
-          if (
-            page.kind === "backpacks" &&
-            page.models.length > 0 &&
-            !page.fallback &&
-            (!page.group || page.group.scale)
-          )
+          if (page.kind === "backpacks" && sizedModels(page.models).length > 0 && !page.fallback)
             plots.set(file, await weightAssets(page.models, page.group?.scale, page.fabric?.id));
       if (plots.size) {
         this.emitFile({ type: "chunk", id: resolve(scriptsDir, "weight-chart.ts"), name: "weight-chart" });
@@ -529,7 +525,7 @@ export function staticSite(options: StaticSiteOptions): Plugin {
       }
       const [font] = fonts;
       // The listing sheet takes the build switch rules, written for as many builds as the listing's largest model has,
-      // the drawings' base alignment rules and the listing chart's line angles, all worked out from the same models the
+      // the drawings' base alignment rules and the chart's rules, all worked out from the same models the
       // listing page draws.
       let listingCss: string | undefined;
       let largeListCss: string | undefined;
@@ -557,8 +553,9 @@ export function staticSite(options: StaticSiteOptions): Plugin {
               text(listingSheet.source),
               drawingScaleCss(scale) +
                 listingGeometryCss(page.models, sets, scale, page.cardGeometry) +
+                cardHeightsCss(page.group.path) +
                 (page.models.length > CARDS_IN_HTML ? LATER_CSS : ""),
-              plots.has(file) ? plotCss : chartSlotCss(chartLayout(page.models, page.group.chart).geometry),
+              plots.has(file) ? plotCss : "",
               maxBuilds(page.models),
             ),
           );
@@ -592,9 +589,7 @@ export function staticSite(options: StaticSiteOptions): Plugin {
         }
       const renderPage = render;
       const sections = pages.flatMap(({ page }) =>
-        page.kind === "backpacks" && page.group?.everyPage && !page.fallback
-          ? [TYPE_SECTIONS[page.group.types[0]]]
-          : [],
+        page.kind === "backpacks" && page.group?.footer && !page.fallback ? [TYPE_SECTIONS[page.group.types[0]]] : [],
       );
       const lists = backpacksPageChecks();
       const site = assembleSite({

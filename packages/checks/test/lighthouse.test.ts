@@ -5171,7 +5171,7 @@ describe("parseLighthouseArgs", () => {
 
   it("exits with 2 before loading Playwright on an empty or invalid --shard", () => {
     const cli = fileURLToPath(new URL("../src/cli/lighthouse.ts", import.meta.url));
-    for (const flag of ["--shard=5/4", "--shard=16/16", "--shard=1/16"]) {
+    for (const flag of ["--shard=5/4", "--shard=1000/1000", "--shard=1/1000"]) {
       const res = spawnSync("bun", [cli, flag], { encoding: "utf8" });
       expect(res.status, flag).toBe(2);
       expect(res.stdout, flag).toBe("");

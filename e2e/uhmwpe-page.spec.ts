@@ -1,5 +1,8 @@
 import { expect, test } from "@playwright/test";
+import { CARDS_IN_HTML } from "../apps/web/src/routes.ts";
 import { exportedModels, heightScaleNote } from "./drawing-catalogue.ts";
+import { ONE_PAGE_LIST } from "./one-page.ts";
+import { onlySplit } from "./ready.ts";
 
 const UHMWPE = "/backpacks/uhmwpe";
 
@@ -32,13 +35,35 @@ test.describe("without JavaScript", () => {
   });
 });
 
-test("the scale note hides with no matching backpacks and returns with the full list", async ({ page }) => {
-  await page.goto(`${UHMWPE}?volume=998-999`);
+const scaleNote = () => {
   const listed = exportedModels().filter(
     ({ category, builds }) =>
       category === "backpack" && builds.some((b) => [b.fabric, ...(b.alsoFabrics ?? [])].includes("uhmwpe")),
   );
-  const text = heightScaleNote(listed.map(({ slug }) => `bag-${slug}`));
+  return heightScaleNote(listed.map(({ slug }) => `bag-${slug}`));
+};
+
+// A split list applies a shared address's filters at once.
+test("the scale note hides with no matching backpacks and returns with the published list's first page", async ({
+  page,
+  request,
+}) => {
+  await onlySplit(request, UHMWPE);
+  await page.goto(`${UHMWPE}?volume=998-999`);
+  const note = page.locator("#packsH + p");
+  const cards = page.locator("#packs .card:visible");
+  await expect(cards).toHaveCount(0);
+  await expect(note).toBeHidden();
+  await page.locator("[data-facets-open]").click();
+  await page.getByRole("button", { name: "Reset filters" }).click();
+  await expect(cards).toHaveCount(CARDS_IN_HTML);
+  await expect(note).toBeVisible();
+  await expect(note).toHaveText(scaleNote());
+});
+
+test("the scale note hides with no matching backpacks and returns with the full list", async ({ page }) => {
+  await page.goto(`${ONE_PAGE_LIST}?volume=998-999`);
+  const text = scaleNote();
   const note = page.locator("#packsH + p");
   const cards = page.locator("#packs .card:visible");
   await expect(note).toBeVisible();

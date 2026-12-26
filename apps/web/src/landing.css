@@ -32,58 +32,69 @@
   margin-top: 0.5rem;
   text-wrap: pretty;
 }
+/* Dividers stand between numbers, never at the start of a row, so the page sets how many share one. */
+.home .hero > div {
+  container: counts / inline-size;
+}
 .counts {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
   row-gap: 0.75rem;
   margin-top: clamp(1.5rem, 1rem + 1.6vw, 2.25rem);
-}
-.counts > * {
-  padding-right: clamp(1rem, 3vw, 2.25rem);
-}
-.counts > * + * {
-  padding-left: clamp(1rem, 3vw, 2.25rem);
-  border-left: 1px solid var(--l);
 }
 .counts a {
   display: block;
   text-decoration: none;
 }
 .counts b {
-  display: block;
   font-size: clamp(2.25rem, 1.5rem + 2.5vw, 3.25rem);
   font-weight: 800;
   font-stretch: 125%;
   line-height: 1.05;
 }
 .counts span {
+  white-space: nowrap;
   text-decoration: underline;
   text-underline-offset: 0.25em;
 }
 .counts a:hover span {
   text-decoration-thickness: 2px;
 }
-/* Four numbers do not fit one phone row: two rows of two, so no divider starts a row, or one column when large text
-   leaves no room for two. */
-@media (width < 600px) {
-  .counts.four {
-    display: grid;
+@container counts (width >= 13rem) {
+  .counts {
     grid-template-columns: repeat(2, max-content);
   }
-  .counts.four > :nth-child(odd) {
+  .counts > * {
+    padding: 0 clamp(0.75rem, 1.5vw, 1.25rem);
+    border-left: 1px solid var(--l);
+  }
+  .counts b {
+    display: block;
+  }
+}
+@container counts (13rem <= width < 17rem) {
+  .counts > :nth-child(odd) {
     padding-left: 0;
     border: 0;
   }
 }
-@media (width < 600px) {
-  @container home (width < 13rem) {
-    .counts.four {
-      grid-template-columns: 1fr;
-    }
-    .counts.four > * {
-      padding-left: 0;
-      border: 0;
-    }
+@container counts (width >= 17rem) {
+  .counts {
+    grid-template-columns: repeat(3, max-content);
+  }
+}
+@container counts (17rem <= width < 44rem) {
+  .counts > :nth-child(3n + 1) {
+    padding-left: 0;
+    border: 0;
+  }
+}
+@container counts (width >= 44rem) {
+  .counts {
+    grid-template-columns: repeat(6, max-content);
+  }
+  .counts > :first-child {
+    padding-left: 0;
+    border: 0;
   }
 }
 .me a {
@@ -300,18 +311,20 @@
   }
 }
 @media (prefers-reduced-motion: no-preference) {
+  /* An iPad showed its first frame up to 70 ms after the animation began. The wait keeps the start in view, and the
+     slow start hides a later one. */
   .dn > * {
-    animation: drop 0.8s cubic-bezier(0.3, 1.35, 0.5, 1) backwards;
+    animation: drop 0.65s cubic-bezier(0.35, 0, 0.3, 1.4) 0.15s backwards;
   }
   .line li:nth-child(2) .dn > * {
-    animation-delay: 0.08s;
+    animation-delay: 0.23s;
   }
   .line li:nth-child(3) .dn > * {
-    animation-delay: 0.16s;
+    animation-delay: 0.31s;
   }
   @keyframes drop {
     from {
-      transform: translateY(-3rem);
+      transform: translateY(-2rem);
     }
   }
 }

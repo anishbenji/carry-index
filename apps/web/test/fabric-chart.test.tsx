@@ -242,6 +242,24 @@ describe("the chart's key and notes", () => {
     dispose();
   });
 
+  it("name each kind of pack on /pouches by the shape of its mark", async () => {
+    const pouches = (["structured", "ultralight", "packable"] as const).map((buildClass, i) => ({
+      ...bag(buildClass, version("Only", "uhmwpe", 100 + 100 * i, 200)),
+      category: "pouch" as const,
+      buildClass,
+    }));
+    const group = combinedListings(pouches).find(({ path }) => path === "/pouches");
+    if (!group) throw new Error("no pouches list");
+    const { frame } = await weightAssets(pouches, group.scale);
+    const plot = { ...frame, script: "/assets/weight-chart-12345678.js" };
+    const dispose = render(
+      () => <BackpacksPage models={pouches} drawings={{}} group={group} plot={plot} />,
+      document.body,
+    );
+    expect(key()).toContain("● Structured ■ Ultralight ○ Packable.");
+    dispose();
+  });
+
   it("explain a split mark on every list whose chart has one, and only there", async () => {
     const split = "A split mark shows more than one fabric.";
     const legends = async (...builds: [PublicBuild, ...PublicBuild[]]) => {

@@ -13,7 +13,6 @@ import {
 } from "./ComparisonFigures.tsx";
 import { PrefsControls } from "./Controls.tsx";
 import { laptopFigure, openingFact } from "./card-facts.ts";
-import { CHART_SIZE, chartLayout, chartName } from "./chart.ts";
 import type { Figure } from "./comparison-marks.ts";
 import { comparisonExtrema, IMPERIAL_CONVERTED, METRIC_CONVERTED, weightFigures } from "./comparison-marks.ts";
 import {
@@ -45,7 +44,16 @@ import {
   referenceName,
   singleCurrency,
 } from "./listing-view.ts";
-import { ExpandsTo, Litres, PerLitre, PerLitreRange, VolumeSpread, Weight, WeightSpread } from "./measures.tsx";
+import {
+  ExpandsTo,
+  Litres,
+  NoFigure,
+  PerLitre,
+  PerLitreRange,
+  VolumeSpread,
+  Weight,
+  WeightSpread,
+} from "./measures.tsx";
 import { CONTACT_ALIAS } from "./notes.tsx";
 
 export { FAMILIES } from "./listing-view.ts";
@@ -66,6 +74,7 @@ import {
   statusScope,
   valuesOf,
   versionName,
+  volumesStated,
 } from "./view.ts";
 
 /**
@@ -189,210 +198,6 @@ const buildFabric = (build: PublicModel["builds"][number]): string => {
     ...(base ? [`${base} base`] : []),
   ].join(" · ");
 };
-
-export function Chart(props: {
-  preset?: import("./routes.ts").TypeGroup["chart"] | undefined;
-  models: readonly PublicModel[];
-  backpacks?: boolean;
-}) {
-  const { geometry: g, dots, bars, labels } = chartLayout(props.models, props.preset);
-  const { width, left, right, top, bottom } = CHART_SIZE;
-  const { height } = g;
-  const leaders = labels.flatMap(({ model, leader }) => (leader ? [{ ...leader, model }] : []));
-  const multiVersion = new Set(props.models.filter((m) => m.builds.length > 1).map((m) => m.slug));
-  const plotW = width - right - left;
-  const plotH = height - bottom - top;
-  const yGridM = g.yTicks.map((t) => `M${left} ${t.at}h${plotW}`).join("");
-  const yGridI = g.yTicksLb.map((t) => `M${left} ${t.at}h${plotW}`).join("");
-  const xGrid = g.xTicks.map((t) => `M${t.at} ${top}v${plotH}`).join("");
-  const caption = "Volume and weight of each bag’s lightest version";
-  const chart = (
-    <svg
-      viewBox={`0 0 ${width} ${height}`}
-      role="img"
-      aria-labelledby="chartT chartD"
-      class={props.backpacks ? "chart bc" : "chart"}
-      width={width}
-      height={height}
-    >
-      <title id="chartT">Weight against volume</title>
-      <desc id="chartD">
-        One mark per point, volume across and weight up, its shape and colour by kind of pack as the legend below shows
-        (structured a filled dot, ultralight a square, packable a ring), with lines of equal grams per litre. Versions
-        of one model share a mark where their volume and weight match.{" "}
-        {labels.length ? "The comparison table has one row per bag." : `See the table “${caption}”.`} Each bag’s page
-        lists its versions.
-      </desc>
-      <path class="grid u-m" d={yGridM} />
-      <path class="grid u-i" d={yGridI} />
-      <path class="grid" d={xGrid} />
-      <g text-anchor="end" transform={`translate(${left - 8})`}>
-        <For each={g.yTicks}>
-          {(t) => (
-            <text class="tick u-m" y={t.at + 4}>
-              {t.label}
-            </text>
-          )}
-        </For>
-        <For each={g.yTicksLb}>
-          {(t) => (
-            <text class="tick u-i" y={t.at + 4}>
-              {t.label}
-            </text>
-          )}
-        </For>
-      </g>
-      <g text-anchor="middle" transform={`translate(0 ${height - bottom + 18})`}>
-        <For each={g.xTicks}>
-          {(t) => (
-            <text class="tick" x={t.at}>
-              {t.label}
-            </text>
-          )}
-        </For>
-      </g>
-      {/* The plot box, for the density lines. A line's clip is set on its translated group, so the box is given
-          relative to the origin. */}
-      <clipPath id="chartPlot">
-        <rect x={g.plotClip.x} y={g.plotClip.y} width={g.plotClip.width} height={g.plotClip.height} />
-      </clipPath>
-      {/* Each line slot is one long line from the data origin, rotated by the stylesheet to its angle in the unit
-          showing (`chartSlotCss`) and clipped to the plot, with a label for each unit that has a line there. */}
-      <For each={g.slots}>
-        {(s) => (
-          <g class={`${s.className} s${s.index}${s.metric ? "" : " no-m"}${s.imperial ? "" : " no-i"}`}>
-            <g transform={`translate(${g.origin.x} ${g.origin.y})`} clip-path="url(#chartPlot)">
-              <line class="ray" x2={g.rayLength} />
-            </g>
-            <Show when={s.metric?.captioned && s.metric}>
-              {(r) => (
-                <text
-                  class="ray-l u-m"
-                  x={r().lx}
-                  y={r().ly}
-                  text-anchor={r().anchor === "start" ? undefined : r().anchor}
-                >
-                  {r().label}
-                </text>
-              )}
-            </Show>
-            <Show when={s.imperial?.captioned && s.imperial}>
-              {(r) => (
-                <text
-                  class="ray-l u-i"
-                  x={r().lx}
-                  y={r().ly}
-                  text-anchor={r().anchor === "start" ? undefined : r().anchor}
-                >
-                  {r().label}
-                </text>
-              )}
-            </Show>
-          </g>
-        )}
-      </For>
-      {/* The left and bottom axes; the top and right edges are the last grid lines (v29 has no frame). */}
-      <line class="ax" x1={left} y1={top} x2={left} y2={height - bottom} />
-      <line class="ax" x1={left} y1={height - bottom} x2={width - right} y2={height - bottom} />
-      <For each={bars}>
-        {(b) => (
-          <rect
-            class={`vbar c-${b.c}`}
-            x={b.x}
-            y={b.y}
-            width={b.width}
-            height={b.height}
-            rx={b.rx}
-            data-m={props.backpacks ? b.model : undefined}
-            data-v={props.backpacks ? b.v : undefined}
-          />
-        )}
-      </For>
-      <For each={leaders}>
-        {(l) => <line class="leader" x1={l.x1} y1={l.y1} x2={l.x2} y2={l.y2} data-m={l.model} />}
-      </For>
-      {/* Class by shape as well as colour (WCAG 1.4.1): structured a filled dot, ultralight a square on the same
-          centre and size, packable a ring; a model's other builds take the smaller size (`dot-2`). */}
-      <For each={dots}>
-        {(d) => {
-          const className = `${d.r >= 6 ? "dot" : "dot dot-2"} c-${d.c}`;
-          const corner = (at: number) => Math.round((at - d.r) * 10) / 10;
-          const version = props.backpacks && multiVersion.has(d.model) ? d.v : undefined;
-          return d.c === "ultralight" ? (
-            <rect
-              class={className}
-              x={corner(d.x)}
-              y={corner(d.y)}
-              width={2 * d.r}
-              height={2 * d.r}
-              data-m={d.model}
-              data-v={version}
-            />
-          ) : (
-            <circle class={className} cx={d.x} cy={d.y} r={d.r} data-m={d.model} data-v={version} />
-          );
-        }}
-      </For>
-      <For each={labels}>
-        {(label) => (
-          <text
-            class="lbl"
-            x={label.x}
-            y={label.y}
-            text-anchor={label.anchor === "start" ? undefined : label.anchor}
-            data-m={label.model}
-          >
-            {label.text}
-          </text>
-        )}
-      </For>
-    </svg>
-  );
-  return (
-    <>
-      <section
-        class="chart-wrap"
-        // biome-ignore lint/a11y/noNoninteractiveTabindex: Keyboard users need to scroll the chart on narrow screens even without JavaScript.
-        tabindex="0"
-        aria-label="Weight against volume chart"
-      >
-        {chart}
-      </section>
-      <Show when={!labels.length}>
-        <table class="chart-table">
-          <caption>{caption}</caption>
-          <thead>
-            <tr>
-              <th scope="col">Bag</th>
-              <th scope="col">Volume</th>
-              <th scope="col">Weight</th>
-            </tr>
-          </thead>
-          <tbody>
-            <For each={props.models}>
-              {(model) => {
-                const build = modelSummary(model).weight[0].versions[0];
-                return (
-                  <tr>
-                    <th scope="row">{chartName(model)}</th>
-                    <td>
-                      <Litres l={build.capacityLitres} />
-                    </td>
-                    <td>
-                      <Weight g={build.weightGrams} imperial={formatPounds(build.imperialWeight)} />
-                      <ConvertedWeight build={build} />
-                    </td>
-                  </tr>
-                );
-              }}
-            </For>
-          </tbody>
-        </table>
-        <WeightNote builds={props.models.map((model) => modelSummary(model).weight[0].versions[0])} />
-      </Show>
-    </>
-  );
-}
 
 const ConvertedWeight = (props: { build: PublicModel["builds"][number] }) => (
   <>
@@ -555,14 +360,17 @@ function ComparisonTable(props: {
     const compact = props.backpacks === true && !count;
     const compareData = JSON.stringify([
       weights.map(([grams, pounds]) => (possibleTies.has(grams) ? [grams, pounds] : [grams])),
-      rate[0] === rate[1] ? [rate[0]] : rate,
+      rate.length > 0 && rate[0] === rate[1] ? [rate[0]] : rate,
       prices.map(([dollars]) => [dollars]),
     ]);
     const expandsTo = bagExpandsTo(model);
-    const capText =
-      keys.capacity[0] === keys.capacity[1]
-        ? formatCapacity(keys.capacity[0])
-        : formatRange(formatCapacity(keys.capacity[0]), formatCapacity(keys.capacity[1]));
+    const stated = volumesStated(model);
+    const { capacity } = keys;
+    const volume = () => {
+      if (!capacity) return <NoFigure />;
+      if (!compact) return <VolumeSpread range={capacity} />;
+      return formatRange(formatCapacity(capacity[0]), formatCapacity(capacity[1]));
+    };
     return (
       <tr
         data-model={model.slug}
@@ -588,16 +396,18 @@ function ComparisonTable(props: {
         <td>
           <Unbroken text={keys.fabricSort} />
         </td>
-        {/* Without a sort value the script sorts by the figures in the cell, and the larger size must not be one. */}
-        <td class="num" {...(compact && !expandsTo ? {} : sortRange(keys.capacity))}>
-          {compact ? capText : <VolumeSpread range={keys.capacity} />}
+        {/* Without a sort value the script sorts by the figures in the cell, and the larger size and the count of
+            versions must not be one. */}
+        <td class="num" {...(compact && !expandsTo && !stated ? {} : sortRange(capacity))}>
+          {volume()}
           <ExpandsTo short l={expandsTo} />
+          {stated && <span class="cv priced"> {stated}</span>}
         </td>
         <td class="num" {...(compact ? {} : sortRange(keys.weight))}>
           <WeightFigures weights={weights} global={range} possibleTies={possibleTies} />
         </td>
         <td class="num" {...(compact ? {} : sortRange(keys.gramsPerLitre))}>
-          <RateFigures range={rate} global={range.rate} />
+          {rate.length === 0 ? <NoFigure /> : <RateFigures range={rate} global={range.rate} />}
         </td>
         <td class="num price-cell" {...sortRange(keys.price)}>
           <PriceFigures
@@ -896,6 +706,7 @@ export function BagPage(props: {
   const section = TYPE_SECTIONS[props.model.category];
   const s = modelSummary(props.model);
   const n = s.count;
+  const stated = volumesStated(props.model);
   // With one version listed, the card may still compare it with others of the same bag: "1 version" would contradict it.
   const counted = n > 1 || s.versions.every((b) => b.otherBuilds.length === 0);
   const lines = pointLines(props.model);
@@ -919,8 +730,16 @@ export function BagPage(props: {
         </Show>
         <p class="lede">
           <Show when={counted}>{n === 1 ? "1 version" : `${n} versions`} · </Show>
-          <WeightSpread grams={valuesOf(s.weight)} pounds={poundsOf(s.pounds)} /> ·{" "}
-          <VolumeSpread range={valuesOf(s.capacity)} />
+          <WeightSpread grams={valuesOf(s.weight)} pounds={poundsOf(s.pounds)} />
+          <Show when={valuesOf(s.capacity)}>
+            {(range) => (
+              <>
+                {" "}
+                · <VolumeSpread range={range()} />
+              </>
+            )}
+          </Show>
+          {stated && ` (${stated})`}
           <Show when={bagExpandsTo(props.model)}>{(litres) => <>, expands to {formatCapacity(litres())}</>}</Show>
         </p>
       </header>
@@ -979,12 +798,12 @@ export function BagPage(props: {
                         <Unverified when={build.weightSource === null} />
                       </td>
                       <td class="num">
-                        <Litres l={build.capacityLitres} />
+                        {build.capacityLitres === null ? "Not stated" : <Litres l={build.capacityLitres} />}
                         <ExpandsTo l={build.expandsTo?.litres} />
                       </td>
                       <td>{buildFabric(build)}</td>
                       <td class="num">
-                        <PerLitre v={build.gramsPerLitre} />
+                        {build.gramsPerLitre === null ? <NoFigure /> : <PerLitre v={build.gramsPerLitre} />}
                       </td>
                       <td class="num">
                         {build.listPrice ? formatPrice(build.listPrice) : "–"}

@@ -9,11 +9,11 @@ step, no Solid start mode, the stylesheet inlined (ADR-0018), one CSP hash set f
 
 | Route | File in `apps/web/dist/client` | Shows |
 | --- | --- | --- |
-| `/` | `index.html` | The home page. Under the sub-title, the totals that `/backpacks`, `/slings`, `/pouches` (from the build that first publishes it) and `/bags` show beside their filters, each a link to its page; `build/site.ts` counts each from the list that page is built from, and a test compares the built pages |
+| `/` | `index.html` | The home page. Under the sub-title, the totals that `/backpacks`, every list of `TYPE_GROUPS` that is built, and `/bags` show beside their filters, each a link to its page; `build/site.ts` counts each from the list that page is built from, and a test compares the built pages |
 | `/bags` | `bags.html` | Every bag by type then maker, each with its volume, weight and versions (`src/BagsPage.tsx`, ADR-0056). Past 30,000 B its rows drop the weight. While it lists the same versions as `/backpacks/uhmwpe`, its canonical link names that page and the sitemap leaves it out |
 | `/backpacks` | `backpacks.html` | All backpack models and versions, with ranges, filters, cards, a weight and volume chart, fabric families, a comparison table and links to their makers |
 | `/backpacks/<fabric>` | `backpacks/<fabric>.html` | A fabric page (ADR-0056), one for each row of `FABRIC_PAGES` (`packages/deploy/src/fabric-pages.ts`): `uhmwpe`, `nylon`, `x-pac`, `canvas` and `ecopak`. `/backpacks` with only the bags and versions its `?fabric=<fabric>` link shows (`filterModels` in `src/directory.ts`), and a paragraph about the fabric (`FABRIC_TEXTS` in `src/listing-view.ts`; UHMWPE has an introduction and three grade cards). The main address in search of every listing that shows the same bags and versions (`mainListings`): the others name it as canonical and stay out of the sitemap |
-| `/slings`, `/pouches`, `/totes`, `/duffels` | `slings.html`, `pouches.html`, `totes.html`, `duffels.html` | The lists of `TYPE_GROUPS` (`src/routes.ts`), each built while its first type has a live bag: ranges, filters, cards, a chart, fabric families and a comparison table. `everyPage` puts a list's number on the home page and its link in every footer; `/totes` and `/duffels` are reached from their headings on `/bags`. The Crossbodies heading there leads to `/slings#type=crossbody`, as `/crossbodies` does |
+| `/slings`, `/pouches`, `/totes`, `/duffels` | `slings.html`, `pouches.html`, `totes.html`, `duffels.html` | The lists of `TYPE_GROUPS` (`src/routes.ts`), each built while its first type has a live bag: ranges, filters, cards, a chart, fabric families and a comparison table. `footer` puts a list's link in every footer; `/totes` and `/duffels` are reached from the home page's numbers and their headings on `/bags`. The Crossbodies heading there leads to `/slings#type=crossbody`, as `/crossbodies` does |
 | Other types' short addresses | `_redirects`: `302` to `/bags#<type>` | Made by the build for each type with a bag (`src/directory.ts`); a type in `data/published-addresses.json` with no bag left goes to `/bags`, and a page of the same name replaces the rule |
 | `/bags/<slug>` | `bags/<slug>.html` | One bag: maker, name, a summary line (builds, weight, volume; no count where the one build listed is compared with others), its spec sheet, for a model with more than one build a Versions table with each version’s short name, weight, volume, fabric style, g/L (L/lb in imperial), and price, "Reviews and sources", and a "Suggest a correction" link, an email to the public contact alias with the bag named in the subject (ADR-0033, amended). A version’s row adds a “Sold as” line, on the first row with that name, when the maker’s product name differs from both the bag’s name and the short name. The spec sheet is the full card (`CardContents` in `src/Card.tsx`, shared by `Card` and `BagCard`): price and maker link, drawings with both switches, each build’s specs with their sources, "At a glance", and every For, Against, Notes and "Maker says" point with its source links (under `#reviews`). It differs from the listing’s card in six ways: the pitch includes its source attribution and archived copy; its heading has no maker and no link to the page itself; its drawings’ bodies are 160 px high, not to the listing’s scale; a build that lists no fabric style names its fabric class; where builds differ in grams per litre, the range across them follows each build’s own figure; and its For, Against, Notes and "Maker says" lists show every point with its source links instead of capping For and Against at three and linking here. A one-build page has no table (F-6, 2 Dec 2026): the card’s heading gives the model name and class, the hero gives the maker’s product name in a “Sold as” line only when it differs from the bag’s name, and Weight says when it is converted (units rule 2). "Reviews and sources" lists the catalogue references that the bag’s own points cite (`bagReferences`), in the reference groups, with titles and archived copies; a maker page the card already links is left out, and so is the section when it is empty |
 | `/drawings/<code>/sketch/<code>-sketch-{front,side,back,iso}.svg` | same path | The committed line drawings the cards show (front, side, back and ¾), cleaned and compacted by the build |
@@ -121,7 +121,8 @@ lightest version, with the deciding grams in imperial when tied bags’ pound fi
    whether the weight or dimensions were converted from the maker's imperial figures (`units`), and the weight in
    pounds and the size in inches (`imperialWeight`, `dimensionsInches`, also `imperialWeight` for each other build):
    the maker's own figures as printed where it prints them, else ours from the metric ones, marked converted
-   ([`docs/units.md`](units.md), rules 1 and 2). Each source is the
+   ([`docs/units.md`](units.md), rules 1 and 2). A volume has a source (`capacitySource`) only when it was not read on
+   the maker's own pages. Each source is the
    latest-dated check covering that field that is not a reading of the owner's own bag, a tie going to the later
    entry. A check is `basis: own` exactly when its source is of kind `own`; one where the two disagree (a copied maker
    check marked `own`, or an own-bag check with another basis or none) stops the export, naming the file and build.
@@ -281,7 +282,7 @@ fabric family notes) is in `src/pages.tsx`.
   drawn by its published height (times a view's body correction, see Drawings), with height, width and depth lines
   from the card's builds. When only some of a card's builds have a size, each of those has its own lines, marked
   with its pane, so a chosen build with no size shows none.
-- On `/backpacks`, the fabric pages, `/slings`, `/totes` and `/duffels`, `build/weight-chart.ts` draws two still SVGs in grams and litres. A
+- On `/backpacks`, the fabric pages, `/slings`, `/pouches`, `/totes` and `/duffels`, `build/weight-chart.ts` draws two still SVGs in grams and litres. A
   phone gets the narrow picture, and a list of 12 bags or fewer a chart half as tall. As the chart approaches the screen the directory loads the chart script,
   which requests the data with an integrity check. A failed download gets one retry. The picture
   stays until the interactive drawing is ready. In dark themes the page's `--sf` filter recolours it and its
@@ -296,13 +297,15 @@ fabric family notes) is in `src/pages.tsx`.
   `build/weight-scale.ts` sets the bounds and guides from the full list. If two neighbouring volumes differ by
   at least 20 L, the last such gap gets a break. The strip starts 2 L above the smaller volume rounded up and
   ends 5 L below the larger volume rounded down. It takes the space of 2 L. Grid lines and guides stop at its
-  edges. Both sides keep the same spacing per litre. Filtering keeps the break in place, and the live region
+  edges. A name may cross the strip below its caption: any name on a plot under 500 px wide, and on a
+  wider one a name with no clear place beside the strip. Both sides keep the same spacing per litre. Filtering keeps the break in place, and the live region
   announces the omitted interval when the strip is in view.
   `/backpacks` draws the guides needed to bracket the bags. Metric guides run from 15 to 50 g/L in steps of 5,
   then 60, 70, 80 and 95, with 110 for bags above 95 g/L. Imperial guides are 4, 5, 6, 7, 8, 9, 10, 12, 14, 17,
   21 and 28 L/lb, spaced by slope.
-  `/slings`, `/totes` and `/duffels` set `scale` in `TYPE_GROUPS`, which picks an entry in `SCALES` in `build/weight-scale.ts`: gridlines every 100 g or 0.25 lb and the
-  `COMPACT_LINES` guides, from the one at or just past the densest bag to the one just past the lightest.
+  `/slings`, `/pouches`, `/totes` and `/duffels` set `scale` in `TYPE_GROUPS`, which picks an entry in `SCALES` in `build/weight-scale.ts`: gridlines every 100 g or 0.25 lb and the
+  `COMPACT_LINES` guides, from the one at or just past the densest bag to the one just past the lightest. The list
+  starts at 1 L/lb, so a denser pouch is past every imperial guide.
   The page reserves space for the controls before the script arrives. Print scales the whole drawing to fit.
   Equal volumes can shift by up to 0.4 L, short of halfway to the next volume. A name can sit beside
   a mark or point anywhere clear on its range. The two saved layouts use tenths of a pixel.
@@ -331,52 +334,15 @@ fabric family notes) is in `src/pages.tsx`.
   live region says how many bags are in view, and between which volumes and weights.
 - `src/weight/compare.ts` holds up to five bags. They stay highlighted whatever the filters leave, wherever the zoomed
   part shows them, only they are named, and each is listed with its fabrics and weights on a button that removes it.
-- The chart on `/pouches` marks each build class by shape as well as colour (WCAG 1.4.1): structured an ink dot, ultralight a
-  signal-coloured square on the dot's centre and size, packable a purple ring; the legend's swatches match. A model's
-  other builds take the smaller size (`dot-2`) in the same shape, and its range bar takes its class colour
-  (`vbar c-<class>`).
-- `src/chart.ts` lays out that chart at build time. The axes round out to 5 L and 200 g steps.
-  Longer model names get space first, with ties broken by model slug. Each full name stays inside the plot
-  and clear of other names, dots, weight ranges and the density captions for both unit systems. Grid and
-  density lines run on behind a name, whose halo in the sheet's colour keeps them off its letters. A short leader points toward a displaced name.
-  If a dense catalogue runs out of room, the build doubles the height and recalculates the geometry,
-  label positions and CSS angles together. Filtering dims a weight range when either end has no matching version.
-  Each density slot holds the corresponding line in whichever unit is showing, ten in
-  metric (60 down to 15 g/L in fives) and nine in imperial (7, 8, 9, 10, 11, 12, 15, 20 and 30 L/lb; in imperial the
-  tenth slot sits on the last line, unseen). Each slot is a group of class `r<metric rate> s<i>` that takes its
-  colour token in both units (`--y` in `src/listing.css`, red for heavy to teal for light, with dark values,
-  each line at 3:1 or more against the page as painted), and a unit with no line for it adds `no-m` or `no-i`. Every
-  density line passes through the data origin, so each slot is drawn as one long line from the origin, clipped to the
-  plot (`#chartPlot`), and the stylesheet turns it to the slot's angle for the unit showing: `--a-m` or `--ai`,
-  worked out at build time (`chartSlotCss`) and appended to the listing stylesheet, because the Content Security
-  Policy allows no inline `style` attribute. Pressing Metric or Imperial turns each line about the origin to its new
-  rate over 520 ms (ease-in-out; a slot with no line in the new unit fades out on `stroke-opacity`, so a theme
-  switch, which changes only `opacity`, does not animate the lines), fades its outgoing label over the first half and the incoming one over the second,
-  and crossfades the weight ticks over 0.45 s, as v29 does, with no script (once its fade ends, the
-  unit not showing is `visibility: hidden` as well as transparent; `visibility` transitions with the same timing as
-  `opacity`, so a fading element stays visible until its fade ends); under
-  `prefers-reduced-motion: reduce` the switch is instant, and a page loaded in imperial draws in place (a transition
-  never runs on the first style). The reference values follow one rule: every reference value a reader sees on a
-  chart (gridlines, tick labels and the density lines) is a round number in the unit shown. A value is never
-  converted from the other unit and printed with its decimals. Each unit gets its own round set. Metric: multiples
-  of 5 g/L. Imperial: whole numbers of L/lb, spaced so the lines sit about as evenly as the metric ones. The slings
-  and pouches charts take theirs from one fixed list (`COMPACT_LINES`): 10 to 1,000 g/L, about 1.4 times apart, and 1 to
-  45 L/lb, whose first step stays wide. They draw from just past the densest mark to just past the lightest, where the
-  list reaches that far, and leave out a line whose caption has no clear place. The pound
-  ticks fall every 0.25 lb on the pouches chart and every 0.5 lb elsewhere, each at its weight in grams. `chartReferenceLabelFindings` in
-  `packages/checks/src/chart-labels.ts` checks a built page for it, and CI runs it over every page the web app
-  builds from the real catalogue (`apps/web/test/static-site.test.ts`; it is not part of the deploy gate): a `<text>`
-  in an inline SVG (other than a model label, `lbl`) showing a decimal number with a unit (a whole word, so "2.2 lbs"
+- Every reference value a reader sees on a chart (gridlines, tick labels and the density lines) is a round number in the
+  unit shown. A value is never converted from the other unit and printed with its decimals. Each unit gets its own round
+  set. The guides of `/slings`, `/pouches`, `/totes` and `/duffels` come from one fixed list (`COMPACT_LINES`): 10 to
+  1,000 g/L, about 1.4 times apart, and 1 to 45 L/lb, whose first step stays wide. `chartReferenceLabelFindings` in
+  `packages/checks/src/chart-labels.ts` finds a chart that breaks this, and CI runs it over every page the web app builds
+  and the still picture of each list's chart (`apps/web/test/static-site.test.ts`; it is not part of the deploy gate): a
+  `<text>` in an SVG (other than a bag's name) showing a decimal number with a unit (a whole word, so "2.2 lbs"
   counts and "1.5 gsm" does not) fails, except an exact quarter-pound tick on the pouches page or an exact half-pound tick elsewhere.
-  The chart has the left and bottom axes in the ink colour
-  and no frame; a short leader from a dot to a label placed above or below it; and, where a model has builds of different weights at one volume, a faint rounded bar from its
-  lightest to its heaviest build behind the dots; a build at the same volume and weight as one already drawn for its
-  model adds no dot, so it shows as one plain dot (each dot names its model's slug in `data-m`; two models may
-  share a point). The rate-line labels stay in the readable text colour: the
-  `fill` of `.chart .ray-l` in `src/listing.css` is the one switch to colour them by line instead
-  (`fill: var(--y)`), which six of the light colours would fail at 4.5:1.
-- On a narrow screen the pouches chart keeps a minimum width of 860 px (its viewBox width), so its text is never drawn
-  below its stated size; it scrolls sideways inside its box (labelled "Weight against volume chart"). On paper it fits the page. On a phone (under 700 px) the
+- On a phone (under 700 px) the
   comparison table keeps its sticky model column narrow enough for Weight to show alongside it; it scrolls inside a box at most 75 % of the screen tall, with its header
   row and model column kept in view; a link focused there has a scroll margin that keeps it clear of the header row.
   The box is named by its caption ("UHMWPE backpacks side by side").
@@ -798,7 +764,7 @@ The gallery and full-screen viewer rules are absent from every other page.
 chart, the list of cards, listing controls, comparison table and its bold row headers scoped to
 `.table-scroll tbody th`, about section, title block) and is inlined into the listing, with the build switch rules after it.
 The directory (`/bags`) draws no card, chart or table: its sheet (`bags.css`) is `src/listing.css` without the blocks
-marked `--card` (all of `card.css`, marked where it is imported), `--catalogue`, `--comparison` and `--old-chart`, or the
+marked `--card` (all of `card.css`, marked where it is imported), `--catalogue` and `--comparison`, or the
 rules added for each list's cards. It keeps the blocks marked `--facets` (the jump links, filters and count, which the
 lists take too) and `--dir` (its own). The section titles and mark colours all of them share are in `src/titles.css`. The build
 fails if `/bags` matches a rule left out. The bag
@@ -815,9 +781,6 @@ The shared sheet comes in two forms: the rules only some fabric notes use (the a
 sit in one block marked `@supports (--note-extras: 1)` in `src/notes.css`, and `build/site.ts` strips that block
 (`withoutNoteExtras`) from the sheet of every page that uses none of them (`needsNoteExtras`): the fabric notes hub,
 about, sources and 404 pages, and the bag and listing sheets, so the hub stays under its 14 kB budget.
-The rules only the older chart uses sit in blocks marked `@supports (--old-chart: 1)` in `src/listing.css`. A combined
-backpack-type list whose chart is not loaded separately (`/pouches`) keeps them; every other sheet drops them. The rules both
-charts use (line weights, print, forced colours, skipped rendering off screen) stay outside those blocks.
 Bag pages share the rules for unscaled panels, solo drawings, missing drawings and unverified figures. Only wide
 layouts, photo galleries and multiple versions need the larger optional blocks. Drawings or photos add the fixed
 alignment rules. A gallery adds crop and pane rules. Multi-version bags use the largest version count for their switch type
@@ -883,6 +846,9 @@ takes a 6 px gutter (`margin-inline: -0.375rem; padding-inline: 0.375rem`) so pa
 ring. On phones, `#map` steps its reserved height at the real text-wrap points (`360–363 px` in metric, then `360`,
 `377` and `421 px`, with 23 px added on `/backpacks` for its longer heading), tested in Archivo in both unit systems at
 360, 375, 384, 390, 393, 402, 412, 414, 428, 430 and 440 px to stay within 3 px of its drawn height. A browser without `content-visibility` draws everything at once (ADR-0027). `#about` is laid out in normal flow.
+In Safari a card also takes `overflow-anchor: none`: Safari 27 holds the page to a card in view, and as each card above was
+drawn it threw a reader scrolling up back down, over and over (`e2e/evidence/scroll-up.spec.ts`). Chromium moves less with
+the hold, so it keeps it.
 A card also takes `overflow: hidden`, the clip paint containment already applies, in a form axe
 reads: a skipped card taller than its reserved height keeps that height while its contents are measured as if laid out, so its
 last links landed on the next card's switches and Lighthouse's axe failed both as overlapping targets (#52). The
@@ -890,7 +856,8 @@ reserved card height is the mean card’s, including its pitch, so the compariso
 its place as they are drawn; the tallest card's would push it thousands of pixels down. The heights are measured in Archivo: in
 the system font text wraps differently, so a measurement must wait for the font. The reserves below are in pixels. At 320, 360, 700 and 900 px the reserve
 averages the metric and imperial means. At 1100 px each unit system has its own reserve. With scripts enabled,
-measure the default version of every card with its airline bars drawn, counting both backpack pages together.
+measure the default version of every card with its airline bars drawn, counting all of a list's numbered pages together.
+A combined list's own heights are in `build/card-heights.ts` and go to that list's pages alone; the others are in `listing.css`.
 Lists without their own measurement use the backpack values.
 
 | Cards | 320 | 360 | 700 | 900 | 1100 metric | 1100 imperial |
@@ -898,7 +865,9 @@ Lists without their own measurement use the backpack values.
 | Without scripts | 2043 | 1947 | 1608 | 1398 | 1150 | 1131 |
 | Backpacks | 2354 | 2165 | 1995 | 1628 | 1333 | 1322 |
 | UHMWPE backpacks | 2695 | 2470 | 2202 | 1878 | 1528 | 1511 |
-| Slings and crossbodies | 1804 | 1647 | 1587 | 1220 | 1129 | 1120 |
+| Slings and crossbodies | 1804 | 1640 | 1599 | 1221 | 1086 | 1076 |
+| Totes | 1871 | 1770 | 1913 | 1332 | 1279 | 1279 |
+| Duffels | 1773 | 1622 | 1566 | 1220 | 1061 | 1061 |
 
 The last card is always laid out, so a
 jump to the table lands on its heading whatever that card's height. In `@media print`, all three revert to `content-visibility:
@@ -1063,6 +1032,9 @@ renders every page and fails on the noun, allowing only the verb phrases it list
   included, range bars as outlines, grid, rays and label leaders in the text colour) and the legend reach 3:1, and all chart text 4.5:1.
 - `bun run test:e2e` (`playwright.config.ts`, `e2e/site.spec.ts`): `e2e/serve.ts` seals the build with the gate's own
   `seal` and `PUBLIC_SITE` config into the system temp folder and serves it with `wrangler dev` on 127.0.0.1:8818.
+  `e2e/one-page-site.ts` builds and serves a second copy on port 8819 with exactly 20 backpacks in UHMWPE
+  (`apps/web/test/one-page-build.ts`): tests of a list that fits on one page use it (`e2e/one-page.ts`), so publishing
+  another bag never turns their page into a numbered one.
   Every test runs in light and dark, at desktop and phone sizes (Chromium), unless it carries a setup tag (`@once`
   for desktop light, `@light` for desktop and phone light, `@desktop` for desktop light and dark, or `@phone-light`
   for phone light) approved with its reason and proof in `e2e/once.json`; axe tests always run in all four. The suite checks that every page loads with exactly the boot snippet and the controls module (added by the snippet after the page has loaded and rendered a frame: after the load event, and on Slow 4G after the first and the largest paint; with a sketch held back, before it arrives; on a hidden page, before it is shown), one `h1` and headings

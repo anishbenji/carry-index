@@ -1,6 +1,8 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import { MENU } from "./journal.ts";
+import { ONE_PAGE_LIST } from "./one-page.ts";
+import { onlySplit } from "./ready.ts";
 
 const LISTING = "/backpacks/uhmwpe";
 
@@ -39,63 +41,70 @@ const watchShifts = (page: Page) =>
     };
   });
 
-for (const width of [412, 1280, 1350]) {
-  for (const section of ["map", "bag", "table", "about"]) {
-    test(`a first visit on slow 4G to the listing's #${section} at ${width} px moves nothing`, {
-      tag: width < 700 ? "@phone-light" : "@once",
-    }, async ({ page, request, colorScheme }) => {
-      test.skip(colorScheme === "dark", "the colour scheme changes no layout");
-      let target = section;
-      if (section === "bag") {
-        const ids = [...(await (await request.get(LISTING)).text()).matchAll(/ id="(bag-[a-z0-9-]+)"/g)];
-        target = ids.at(-1)?.[1] ?? "";
-        expect(target, "a bag's card on the listing").not.toBe("");
-      }
-      await page.setViewportSize({ width, height: 900 });
-      await watchShifts(page);
-      await slow4g(page);
-      await page.goto(`${LISTING}#${target}`, { waitUntil: "load" });
-      await page.evaluate(() => document.fonts.ready);
-      await expect(page.locator('[data-controls="prefs"]').first()).toBeVisible();
-      await expect(page.locator('[data-controls="listing"]').first()).toBeVisible();
-      await page.evaluate(async () => {
-        const images = [...document.querySelectorAll<HTMLImageElement>("img")].filter((img) => {
-          const box = img.getBoundingClientRect();
-          const clip = img.closest(".drawing-strip")?.getBoundingClientRect();
-          const clippedOut =
-            clip !== undefined &&
-            (box.width > 0
-              ? box.right <= clip.left || box.left >= clip.right
-              : box.left < clip.left || box.left >= clip.right);
-          return box.top < innerHeight && box.bottom > 0 && box.left < innerWidth && box.right > 0 && !clippedOut;
-        });
-        await Promise.all(
-          images.map((img) =>
-            img.complete
-              ? img.decode().catch(() => {})
-              : new Promise<void>((resolve) => {
-                  img.addEventListener(
-                    "load",
-                    () => {
-                      void img
-                        .decode()
-                        .catch(() => {})
-                        .finally(resolve);
-                    },
-                    { once: true },
-                  );
-                  img.addEventListener("error", () => resolve(), { once: true });
-                }),
-          ),
-        );
-        await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+// The one-page sample, and the published list's own pages once it is split into numbered ones.
+const FIRST_VISITS = [412, 1280, 1350].flatMap((width) =>
+  ["map", "bag", "table", "about"].flatMap((section) => [
+    { width, section, split: false, list: ONE_PAGE_LIST, on: "the listing" },
+    { width, section, split: true, list: section === "table" ? `${LISTING}/compare` : LISTING, on: "a split list" },
+  ]),
+);
+for (const { width, section, split, list, on } of FIRST_VISITS) {
+  test(`a first visit on slow 4G to ${on}'s #${section} at ${width} px moves nothing`, {
+    tag: width < 700 ? "@phone-light" : "@once",
+  }, async ({ page, request, colorScheme }) => {
+    test.skip(colorScheme === "dark", "the colour scheme changes no layout");
+    if (split) await onlySplit(request, LISTING);
+    let target = section;
+    if (section === "bag") {
+      const ids = [...(await (await request.get(list)).text()).matchAll(/<li class="card" id="(bag-[a-z0-9-]+)"/g)];
+      target = ids.at(-1)?.[1] ?? "";
+      expect(target, "a bag's card on the listing").not.toBe("");
+    }
+    await page.setViewportSize({ width, height: 900 });
+    await watchShifts(page);
+    await slow4g(page);
+    await page.goto(`${list}#${target}`, { waitUntil: "load" });
+    await page.evaluate(() => document.fonts.ready);
+    await expect(page.locator('[data-controls="prefs"]').first()).toBeVisible();
+    const table = !split || section === "table";
+    if (table) await expect(page.locator('[data-controls="listing"]').first()).toBeVisible();
+    await page.evaluate(async () => {
+      const images = [...document.querySelectorAll<HTMLImageElement>("img")].filter((img) => {
+        const box = img.getBoundingClientRect();
+        const clip = img.closest(".drawing-strip")?.getBoundingClientRect();
+        const clippedOut =
+          clip !== undefined &&
+          (box.width > 0
+            ? box.right <= clip.left || box.left >= clip.right
+            : box.left < clip.left || box.left >= clip.right);
+        return box.top < innerHeight && box.bottom > 0 && box.left < innerWidth && box.right > 0 && !clippedOut;
       });
-      await expect(page.locator(`#${target}`)).toBeInViewport();
-      await expect(page.locator(".table-scroll table")).toBeVisible();
-      const shifts = await page.evaluate(() => (window as unknown as { shiftsSoFar: () => Shifts }).shiftsSoFar());
-      expect(shifts, "layout shift over the whole load").toEqual({ total: 0, moved: [] });
+      await Promise.all(
+        images.map((img) =>
+          img.complete
+            ? img.decode().catch(() => {})
+            : new Promise<void>((resolve) => {
+                img.addEventListener(
+                  "load",
+                  () => {
+                    void img
+                      .decode()
+                      .catch(() => {})
+                      .finally(resolve);
+                  },
+                  { once: true },
+                );
+                img.addEventListener("error", () => resolve(), { once: true });
+              }),
+        ),
+      );
+      await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
     });
-  }
+    await expect(page.locator(`#${target}`)).toBeInViewport();
+    if (table) await expect(page.locator(".table-scroll table")).toBeVisible();
+    const shifts = await page.evaluate(() => (window as unknown as { shiftsSoFar: () => Shifts }).shiftsSoFar());
+    expect(shifts, "layout shift over the whole load").toEqual({ total: 0, moved: [] });
+  });
 }
 
 for (const listing of [LISTING, "/backpacks"]) {
@@ -156,28 +165,34 @@ for (const listing of [LISTING, "/backpacks"]) {
   }
 }
 
-test("a visit to #table whose page is cut off in the table still shows the rows that arrived", {
-  tag: "@light",
-}, async ({ page }) => {
-  await page.route(`**${LISTING}`, async (route) => {
-    const response = await route.fetch();
-    const whole = await response.text();
-    const table = whole.indexOf('id="table"');
-    // After the first row, whose end tag the page leaves out: the second row's start ends it.
-    const cut = whole.indexOf("<tr", whole.indexOf("<tr", whole.indexOf("<tbody", table)) + 1);
-    expect(table, "the table's section").toBeGreaterThan(0);
-    expect(cut, "a row of the table").toBeGreaterThan(table);
-    await route.fulfill({ response, body: whole.slice(0, cut) });
+for (const [list, where] of [
+  [ONE_PAGE_LIST, ""],
+  [`${LISTING}/compare`, " on the published list's own page for it"],
+] as const) {
+  test(`a visit to #table whose page is cut off in the table still shows the rows that arrived${where}`, {
+    tag: "@light",
+  }, async ({ page, request }) => {
+    if (where) await onlySplit(request, LISTING);
+    await page.route(`**${list.slice(list.indexOf(LISTING))}`, async (route) => {
+      const response = await route.fetch();
+      const whole = await response.text();
+      const table = whole.indexOf('id="table"');
+      // After the first row, whose end tag the page leaves out: the second row's start ends it.
+      const cut = whole.indexOf("<tr", whole.indexOf("<tr", whole.indexOf("<tbody", table)) + 1);
+      expect(table, "the table's section").toBeGreaterThan(0);
+      expect(cut, "a row of the table").toBeGreaterThan(table);
+      await route.fulfill({ response, body: whole.slice(0, cut) });
+    });
+    await page.goto(`${list}#table`, { waitUntil: "load" });
+    const box = page.locator(".table-scroll");
+    await expect(box).toHaveCSS("visibility", "hidden");
+    await box.evaluate((el) => {
+      for (const animation of el.getAnimations()) animation.finish();
+    });
+    await expect(box).toHaveCSS("visibility", "visible");
+    await expect(box.locator("tbody tr").first()).toBeVisible();
   });
-  await page.goto(`${LISTING}#table`, { waitUntil: "load" });
-  const box = page.locator(".table-scroll");
-  await expect(box).toHaveCSS("visibility", "hidden");
-  await box.evaluate((el) => {
-    for (const animation of el.getAnimations()) animation.finish();
-  });
-  await expect(box).toHaveCSS("visibility", "visible");
-  await expect(box.locator("tbody tr").first()).toBeVisible();
-});
+}
 
 // The slings address is one where no section moves, yet Chromium counts cards that move above the window.
 for (const width of [320, 1280]) {

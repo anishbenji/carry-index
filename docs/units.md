@@ -47,8 +47,9 @@ The last row's "not stored yet" dates from 13 Nov 2026: the airline file now sto
 - **F-3: chart reference values are round in the unit shown.** A tick or reference line reads as a round number in
   the unit on screen: whole grams per litre in metric, whole litres per pound in imperial, never one system's round
   value converted into the other (40 g/L is 11.3 L/lb). Applied by the chart pull request (site audit row 0.18,
-  with F-4; release 2026.12.02.9), which draws the imperial view's own lines at the owner's list of 7, 8, 9, 10, 11,
-  12, 15, 20 and 30 L/lb (`IMPERIAL_RATES` in `apps/web/src/chart.ts`).
+  with F-4; release 2026.12.02.9), which drew the imperial view's own lines at the owner's list of 7, 8, 9, 10, 11,
+  12, 15, 20 and 30 L/lb. The interactive charts have their own lists of whole numbers (`SCALES` in
+  `apps/web/build/weight-scale.ts`).
 - **F-5: volume is never converted,** as rule 5 already says. The bag community gives pack volume in litres whichever
   system it uses, so volume reads in litres in both unit systems, wherever it appears: hero sentences, cards, tables,
   bag pages, sort labels and the chart. A laptop size is a nominal screen size in inches in both, and a price is
@@ -98,6 +99,28 @@ rounding alone passes 4% on a small bag: 2.5 in printed as 7 cm), when a figure 
 above says (pounds to two decimals, grams to the whole gram, inches and centimetres to one decimal; grams from the
 maker's own figure, its ounces where it prints them, so 27.4 oz is 777 g, never 776 g from its 1.71 lb), when the
 maker's ounces are not its pounds, when both systems are marked converted, or when a build has `units.dims` but no `dims_cm`.
+
+### Volume not stated
+
+When the maker publishes no volume, the version says so. The figure is never worked out from the dimensions.
+
+```yaml
+volume_l: not_stated
+checks:
+  - fields: [volume_l]
+    source: example-pouch-page
+    date: 2026-12-25
+    basis: page
+```
+
+The newest check that names `volume_l` must be a reading of the maker's page, and its date says when that page gave no
+volume. A field left out or empty, a zero or any other word stops the build. The bag page reads "Volume: Not stated".
+The version has no weight per litre, is in no volume filter, size group or chart, and sorts last by either figure. It
+cannot carry `expands_to_l`.
+
+A review, a shop or another site may give the volume of that exact version. Then `volume_l` is that figure and its check
+names that source, as for weight, and the bag page credits it: "3 L per Example Reviews". A volume read on the maker's
+own pages has no credit line.
 
 ### Expanded volume
 
@@ -255,9 +278,9 @@ Conversion factors are exact: 1 lb = 453.59237 g, 1 oz = 1/16 lb, 1 in = 25.4 mm
 - The export: `packages/pipeline/test/public.test.ts` ("carries the maker's own pounds, ounces and inches as printed")
   and `packages/schema/test/public.test.ts`.
 - End to end, on the built site: `e2e/drawings-units.spec.ts` (the unit switch and rule 5 on the listing and a bag page),
-  `e2e/scripts.spec.ts` (the switch, and rule 7 in a United States time zone), `e2e/chart.spec.ts` (the build-time
+  `e2e/scripts.spec.ts` (the switch, and rule 7 in a United States time zone), `e2e/chart.spec.ts` (the
   `/pouches` chart's metric and imperial line labels, at 4.5:1 contrast in the light and dark themes, and a units
-  switch turning each line to its round rate in the other unit) and `e2e/weight-chart.spec.ts` (the interactive charts
-  on `/backpacks`, `/backpacks/uhmwpe`, `/slings`, `/totes` and `/duffels`, including their round metric and imperial guide captions). The
+  switch drawing each line at its round rate in the other unit) and `e2e/weight-chart.spec.ts` (the interactive charts
+  on `/backpacks`, `/backpacks/uhmwpe`, `/slings`, `/pouches`, `/totes` and `/duffels`, including their round metric and imperial guide captions). The
   suite runs in the Europe/London
   time zone (`playwright.config.ts`), so its default is metric wherever it runs.

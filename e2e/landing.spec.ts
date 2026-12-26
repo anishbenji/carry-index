@@ -37,6 +37,48 @@ test("the home headline keeps whole words at 1280 px with text at 200%", async (
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(1280);
 });
 
+for (const [width, text, across] of [
+  [320, 16, 3],
+  [390, 16, 3],
+  [768, 16, 3],
+  [1024, 16, 3],
+  [1280, 16, 6],
+  [320, 32, 1],
+  [390, 32, 1],
+  [599, 32, 2],
+  [1280, 32, 3],
+] as const)
+  test(`the home counts stand ${across} across at ${width} px with ${text} px text, names whole`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 });
+    const cdp = await page.context().newCDPSession(page);
+    await cdp.send("Page.setFontSizes", { fontSizes: { standard: text } });
+    await page.goto("/");
+    await page.evaluate(() => document.fonts.load("850 128px Archivo"));
+    await page.reload();
+    await expect(page.locator(".counts li")).toHaveCount(6);
+    const { rows, names } = await page.locator(".counts").evaluate((list) => {
+      const rows = new Map<number, string[]>();
+      for (const item of list.children) {
+        const top = Math.round(item.getBoundingClientRect().top);
+        rows.set(top, [...(rows.get(top) ?? []), getComputedStyle(item).borderLeftWidth]);
+      }
+      const names = [...list.querySelectorAll("span")].map((name) => ({
+        lines: name.getClientRects().length,
+        right: name.getBoundingClientRect().right,
+      }));
+      return { rows: [...rows.values()], names };
+    });
+    // A divider stands between two numbers, never at the start of a row.
+    const row = ["0px", ...Array.from({ length: across - 1 }, () => "1px")];
+    expect(rows).toEqual(Array.from({ length: 6 / across }, () => row));
+    const room = await page.locator(".hero h1").evaluate((h1) => h1.getBoundingClientRect().right);
+    for (const { lines, right } of names) {
+      expect(lines).toBe(1);
+      expect(right).toBeLessThanOrEqual(room);
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+  });
+
 test("the home line-up stays at one scale and switches weight without changing volume or order", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 844 });
   await page.emulateMedia({ reducedMotion: "reduce" });
@@ -98,6 +140,37 @@ test.describe("home with scripts off", () => {
     await version.click();
     await expect(page.locator(`#${id}`)).toBeVisible();
   });
+});
+
+test("the home weights start still, come to rest in place and stay put for reduced motion", async ({ page }) => {
+  // How far every weight hangs below its bag at a moment of the page's animations. Read from the box it hangs in, since
+  // the captions above can change height between two readings.
+  const tops = (ms: number) =>
+    page.evaluate((at) => {
+      for (const animation of document.getAnimations()) {
+        animation.pause();
+        animation.currentTime = at;
+      }
+      return [...document.querySelectorAll(".line .dn")].map(
+        (box) =>
+          (box.querySelector(".tag")?.getBoundingClientRect().top ?? Number.NaN) - box.getBoundingClientRect().top,
+      );
+    }, ms);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  const rest = await tops(0);
+  expect(rest).toHaveLength(9);
+  expect(await tops(300)).toEqual(rest);
+
+  // Starts the weights on a loaded page, so none can finish before it is read.
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  const start = await tops(0);
+  start.forEach((top, i) => {
+    expect(top).toBeLessThan(rest[i] ?? 0);
+  });
+  // A first frame painted this late still shows the start.
+  expect(await tops(100)).toEqual(start);
+  expect(await tops(1000)).toEqual(rest);
 });
 
 test("the home units switch keeps its pressed mark and focus ring in forced colours", async ({ page }) => {
