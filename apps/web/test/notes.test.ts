@@ -796,6 +796,22 @@ describe("withBags: the bags in each fabric, by maker (D115)", () => {
     );
   });
 
+  it("names the bag in full on a link that shows only its size", () => {
+    const duck = [version("Tan", DUCK)];
+    const [, list] =
+      articlesOf([bag("Pack 20L", duck), bag("Pack 30L", duck), bag("Sling 5L", duck)]).get("canvas")?.bags ?? [];
+    const links = list
+      ? blockInlines(list)
+          .flat()
+          .filter((inline) => inline.kind === "link")
+      : [];
+    expect(links.map(({ content, label }) => [inlineText(content), label])).toEqual([
+      ["20L", "Pack 20L"],
+      ["30L", "Pack 30L"],
+      ["Sling 5L", undefined],
+    ]);
+  });
+
   it("says a status that is true of every version in the row, without naming them", () => {
     const own = [version("Tan", DUCK, { limited: true, ...gone }), version("Black", NYLON)];
     expect(listed("canvas", [bag("Pack", own)])[1]).toBe(
