@@ -1535,7 +1535,18 @@ export function publicExportFrom(input: PublicInput, onWithheld: (w: Withheld) =
   });
   // Reported as every other check is: field and issue code, never Zod's message (35 r9).
   if (!catalogue.success) throw new InputError(`catalogue export: ${issues(catalogue.error, publicCatalogueSchema)}`);
+  for (const build of [...catalogue.data.models, ...catalogue.data.listing].flatMap((m) => m.builds))
+    checkEstimate(build);
   return catalogue.data;
+}
+
+/** Throws when a build marked as our estimate has no volume, credits it to a source or gives a figure worked out from it. */
+export function checkEstimate(build: PublicBuild): void {
+  if (!build.capacityEstimated) return;
+  if (build.capacityLitres === null || build.capacitySource || build.gramsPerLitre !== null || build.rank)
+    throw new InputError(
+      `catalogue export: build ${build.slug}: capacityEstimated: needs a volume, and no source, weight per litre or rank`,
+    );
 }
 
 /** A drawing set's folder name; anything else under `drawings/` is local reference material (35 r12, P3). */

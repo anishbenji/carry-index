@@ -131,7 +131,7 @@ volume_l: { estimate: 1.7 }
 ```
 
 It needs the same check of the maker's page as a volume that is not stated, and cannot carry `expands_to_l`. Every version
-of a bag is an estimate or none is. It reads "about 1.7 L" wherever it shows, and the bag page's source line is
+of a bag has the same estimate, or none has one. It reads "about 1.7 L" wherever it shows, and the bag page's source line is
 "our estimate", never the maker or a reviewer. The words are in one place, `ESTIMATE` in `apps/web/src/format.ts`. An estimate
 counts in sorting, filters, size groups and charts. It gives no weight per litre: a rate worked out from an estimate
 would look exact and could rank first.

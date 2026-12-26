@@ -39,7 +39,11 @@ const sectionFile = z.object({
  */
 export const NOT_STATED = "not_stated";
 /** The forms `volume_l` can take. */
-export const volumeShape = z.union([z.number(), z.literal(NOT_STATED), z.strictObject({ estimate: z.number() })]);
+export const volumeShape = z.union([
+  z.number(),
+  z.literal(NOT_STATED),
+  z.strictObject({ estimate: bagSchema.shape.capacityLitres.unwrap() }),
+]);
 type Volume = z.infer<typeof volumeShape>;
 /** Our own estimate of a volume the maker does not publish. It is in the value, so a later check cannot drop the mark. */
 export const isEstimate = (volume: Volume | null | undefined): volume is { estimate: number } =>
@@ -214,8 +218,12 @@ function parseModels(input: CatalogueInput, rule?: { category: string }): Parsed
     }
     // One bag shows one range, which could not say which of its ends is the estimate.
     const volumes = file.variants.flatMap(({ volume_l: volume }) => volume ?? []);
-    if (volumes.some(isEstimate) && !volumes.every(isEstimate))
+    const estimates = volumes.filter(isEstimate);
+    if (estimates.length > 0 && estimates.length < volumes.length)
       throw new InputError(`${path}: volume_l: estimate every version or none`);
+    // The chart puts one estimate with the bag's name, whichever version is chosen.
+    if (new Set(estimates.map(({ estimate }) => estimate)).size > 1)
+      throw new InputError(`${path}: volume_l: every version needs the same estimate`);
     const { id: slug, label: name } = file.model;
     if (seen.has(slug)) throw new InputError(`${path}: model ${slug} appears twice`);
     seen.add(slug);

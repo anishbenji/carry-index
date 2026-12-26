@@ -3,6 +3,7 @@ import { tmpdir } from "node:os";
 import { basename, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { isDeepStrictEqual } from "node:util";
+import type { PublicBuild } from "@cj/schema";
 import { publicCatalogueSchema } from "@cj/schema";
 import { describe, expect, it } from "vitest";
 import { parse as parseYaml } from "yaml";
@@ -12,6 +13,7 @@ import { byCodeUnit } from "../src/catalogue.ts";
 import type { PublicInput, Withheld } from "../src/public.ts";
 import {
   approvedUnscaledFiles,
+  checkEstimate,
   EDITORIAL_SENTENCES,
   gramsPerLitre,
   hasEmail,
@@ -1792,8 +1794,18 @@ describe("a volume that is our estimate", () => {
       (text: string) => text.replace(/^ {2}volume_l: 30$/m, "  volume_l: {estimate: 1.7}"),
       "estimate every version or none",
     ],
+    [
+      "two different estimates",
+      (text: string) => estimated(text).replace("{estimate: 1.7}", "{estimate: 1.8}"),
+      "volume_l: every version needs the same estimate",
+    ],
     ["a bare word", (text: string) => text.replace(FIGURE, "  volume_l: estimate"), "volume_l"],
-    ["no litres", (text: string) => text.replace(FIGURE, "  volume_l: {estimate: 0}"), "capacityLitres"],
+    ["no litres", (text: string) => text.replace(FIGURE, "  volume_l: {estimate: 0}"), "volume_l"],
+    [
+      "no litres on a comparison-only row",
+      (text: string) => estimated(text).replace(/(record: comparison[\s\S]*?volume_l: \{estimate: )1\.7/, "$10"),
+      "volume_l",
+    ],
     ["another key", (text: string) => text.replace(FIGURE, "  volume_l: {estimate: 1.7, from: maker}"), "volume_l"],
     [
       "no check",
@@ -1810,7 +1822,28 @@ describe("a volume that is our estimate", () => {
       "build example-pack-30l-light: volume_l: an estimate needs a check of the maker's page",
     ],
   ])("stops the export with %s", (_, change, message) => {
-    expect(() => exported(one(change(MODEL)))).toThrow(message);
+    const changed = change(MODEL);
+    expect(changed).not.toBe(MODEL);
+    expect(() => exported(one(changed))).toThrow(message);
+  });
+
+  const rank = { position: 1, of: 2, line: "Lightest" };
+  it.each<[string, Partial<PublicBuild>]>([
+    [
+      "a volume credited to the maker",
+      { capacitySource: { name: "Example Maker", url: "https://maker.example.com/p", checked: "2026-11-13" } },
+    ],
+    ["a weight per litre", { gramsPerLitre: 105.9 }],
+    ["a rank by weight per litre", { rank: { weight: rank, gramsPerLitre: rank } }],
+    ["no volume", { capacityLitres: null }],
+  ])("is refused in the public data with %s", (_, patch) => {
+    const [build] = builds(estimated());
+    if (!build) throw new Error("no build");
+    expect(() => checkEstimate(build)).not.toThrow();
+    const changed = { ...build, ...patch };
+    expect(() => checkEstimate(changed)).toThrow(`build ${build.slug}: capacityEstimated`);
+    const { capacityEstimated: _mark, ...published } = changed;
+    expect(() => checkEstimate(published)).not.toThrow();
   });
 });
 

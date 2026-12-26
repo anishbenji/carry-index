@@ -263,7 +263,10 @@ const publicBuild = bagSchema.extend({
   /** The page the weight was read from and the date it was checked (only the weight: see the next four). */
   /** Who gives the volume, only when it was not read on a page of the maker's own. */
   capacitySource: checkedSource.optional(),
-  /** The volume is our own estimate: shown as one everywhere, never credited, and with no weight per litre. */
+  /**
+   * The volume is our own estimate: shown as one everywhere, never credited, and with no weight per litre. The pipeline
+   * refuses an export that breaks this (`checkEstimate`), as the deploy gate allows no such check here.
+   */
   capacityEstimated: z.literal(true).optional(),
   weightSource: checkedSource.nullable(),
   /** The page the list price was read from and the date it was checked. */
