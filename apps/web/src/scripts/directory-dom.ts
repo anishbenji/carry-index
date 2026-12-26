@@ -120,7 +120,8 @@ export function initDirectory(doc: Document): void {
       : [],
   );
   const plot = doc.querySelector<import("./weight-chart.ts").Plot>("#vplot");
-  if (plot)
+  const nearPlot =
+    plot &&
     new IntersectionObserver(
       (entries, o) => {
         if (entries.some((entry) => entry.isIntersecting)) {
@@ -132,7 +133,7 @@ export function initDirectory(doc: Document): void {
         }
       },
       { rootMargin: "500px" },
-    ).observe(plot);
+    );
   const later = LARGE ? laterCards(doc) : undefined;
   const mountFit = backpacks && cardFit(doc);
   const rowOf = (el: HTMLElement) => {
@@ -701,6 +702,12 @@ export function initDirectory(doc: Document): void {
       restore(readLink());
       update();
     });
+  }
+  if (plot) {
+    // Drawn before a shared choice that waits for cards, the chart would be drawn twice and its key would move.
+    if (LARGE && COMBINED && later?.waiting && stateOf(chosen, sort))
+      void later.need().then(() => nearPlot?.observe(plot));
+    else nearPlot?.observe(plot);
   }
 
   if (backpacks) {

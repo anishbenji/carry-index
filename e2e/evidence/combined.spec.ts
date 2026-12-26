@@ -77,7 +77,7 @@ for (const count of [23, 40] as const) {
     await expect(status(page)).toContainText(` of ${count} bags`);
     // The last synthetic bag is a crossbody, and the heaviest, so page 1's HTML does not hold it.
     await expect(page.locator(`#bag-synthetic-pack-${count}`)).toBeVisible();
-    await expect(page.locator("h1")).toHaveText("Slings and crossbodies");
+    await expect(page.locator("h1")).toHaveText("Slings, crossbodies and hip packs");
     await ready(page);
     await page.getByRole("button", { name: "Filter and sort", exact: true }).click();
     await expect(page.getByLabel("Type", { exact: true })).toHaveValue("crossbody");
