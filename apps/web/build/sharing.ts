@@ -1,13 +1,14 @@
 import { createHash } from "node:crypto";
 import { existsSync, lstatSync, realpathSync } from "node:fs";
 import { join } from "node:path";
+import type { Page } from "@playwright/test";
 import { inputReader } from "../../../packages/deploy/src/repo-read.ts";
 import { readWalkedEntry, walkTree } from "../../../packages/deploy/src/walk.ts";
 import { pagePath } from "../src/content-routes.ts";
-import { formatCapacity, formatGrams, formatRange } from "../src/format.ts";
+import { formatCapacity, formatGrams, formatRange, markEstimate } from "../src/format.ts";
 import { makerLine } from "../src/listing-view.ts";
 import { bagPath, fabricTitle } from "../src/routes.ts";
-import { modelSummary, poundsOf } from "../src/view.ts";
+import { isEstimated, modelSummary, poundsOf } from "../src/view.ts";
 import { blockInlines, inlines } from "./notes.ts";
 import type { PageSpec, SharingImage } from "./site.ts";
 import { escapeHtml } from "./site.ts";
@@ -29,7 +30,8 @@ const PAGES: Readonly<Record<string, Lines>> = {
 function lines({ file, page }: PageSpec): Lines {
   if (page.kind === "bag") {
     const { capacity, weight, pounds } = modelSummary(page.model);
-    const litres = capacity && `${formatRange(formatCapacity(capacity[0].value), formatCapacity(capacity[1].value))}\n`;
+    const volume = capacity && formatRange(formatCapacity(capacity[0].value), formatCapacity(capacity[1].value));
+    const litres = volume && `${markEstimate(volume, isEstimated(page.model))}\n`;
     const grams = formatRange(formatGrams(weight[0].value), formatGrams(weight[1].value));
     return [makerLine(page.model), page.model.name, `${litres ?? ""}${grams} · ${formatRange(...poundsOf(pounds))}`];
   }
@@ -45,14 +47,8 @@ function lines({ file, page }: PageSpec): Lines {
   throw new Error(`${file} has no sharing text`);
 }
 
-/** Whether a bag's name fits two lines at the largest size, about 11 characters each. A third line overflows the card. */
-function twoLines(name: string): boolean {
-  const words = name.split(" ");
-  return words.some((_, i) => [words.slice(0, i), words.slice(i)].every((line) => line.join(" ").length <= 11));
-}
-
 function cardHtml([top, name, line]: Lines, bag: boolean, font: string, svg: string, linked = false) {
-  const size = bag && name.length > 32 ? 64 : name.length > (bag ? 16 : 12) || (bag && !twoLines(name)) ? 80 : 96;
+  const size = bag && name.length > 32 ? 64 : name.length > (bag ? 16 : 12) ? 80 : 96;
   const picture = Buffer.from(svg).toString("base64");
   return `<style>@font-face{font-family:A;src:url(data:font/woff2;base64,${font});font-weight:100 900;font-stretch:62% 125%}
 *{box-sizing:border-box;margin:0}body{width:1200px;height:630px;background:#f3f5f4;color:#182739;font-family:A;position:relative;overflow:hidden}
@@ -113,6 +109,50 @@ export function sharingCards(app: string, pages: readonly PageSpec[], pictures: 
     cards.push({ page: file, name, html, alt });
   }
   return { cards, sources: [abs, ...reader.files] };
+}
+
+/**
+ * Draws a card in a 1200 × 630 page. A title whose text does not fit takes the next smaller size, and one that fits at
+ * none stops the drawing with its page's name.
+ */
+export async function drawCard(page: Page, card: Card): Promise<Uint8Array> {
+  await page.setContent(card.html);
+  const issue = await page.evaluate(async () => {
+    const image = document.querySelector("img");
+    const column = document.querySelector(".t");
+    if (!image || !column) return "incomplete card";
+    await image.decode();
+    await document.fonts.load("750 96px A");
+    await document.fonts.ready;
+    if (![...document.fonts].some((face) => face.family === "A" && face.status === "loaded"))
+      return "font failed to load";
+    const bounds = column.getBoundingClientRect();
+    // The profile SVG includes blank paper behind the right edge of the text column.
+    const right =
+      document.body.className === "page" ? bounds.right : Math.min(bounds.right, image.getBoundingClientRect().left);
+    const misfit = () => {
+      let bottom = bounds.top;
+      for (const element of column.querySelectorAll("p,h1")) {
+        const box = element.getBoundingClientRect();
+        if (box.top < bottom) return `overlap at ${element.tagName} (${box.top} < ${bottom})`;
+        if (box.right > right || element.scrollWidth > element.clientWidth)
+          return `horizontal overflow at ${element.tagName} (${box.right} / ${right}, ${element.scrollWidth} / ${element.clientWidth})`;
+        bottom = box.bottom;
+      }
+      return bottom > bounds.bottom ? `vertical overflow (${bottom} > ${bounds.bottom})` : undefined;
+    };
+    const title = column.querySelector("h1");
+    let issue = misfit();
+    for (const size of [80, 64]) {
+      if (!issue || !title) break;
+      if (size >= Number.parseFloat(getComputedStyle(title).fontSize)) continue;
+      title.style.fontSize = `${size}px`;
+      issue = misfit();
+    }
+    return issue;
+  });
+  if (issue) throw new Error(`${card.page}: ${issue}`);
+  return page.screenshot();
 }
 
 export function sharingImages(folder: string, cards: readonly Card[]) {

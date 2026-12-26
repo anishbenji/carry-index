@@ -51,10 +51,10 @@ model:
     covers: The straps and back panel are comfortable and the top pocket is well organised. Full front pockets press into the main compartment.
     used_for: []
   pitch:
-    text: A daypack that opens from the front for work and short trips.
+    text: A daypack with separate padded sleeves for your laptop and tablet.
     basis: ours
-    decided: '2026-12-23'
-    source: cotopaxi-allpa-18l-daypack
+    decided: '2026-12-26'
+    source: pack-hacker-cotopaxi-allpa-18l-daypack
 variants:
 - id: allpa-18l-daypack-450d-840d
   name: Allpa 18L Daypack
@@ -327,11 +327,21 @@ variants:
       source: cotopaxi-allpa-18l-daypack-del-dia
       read: '2026-12-24'
       quote: This traditional panel-loader pack
-    laptop_access: null
+    laptop_access:
+      value: inside_main
+      basis: page
+      source: cotopaxi-jp-allpa-18l-daypack-del-dia
+      read: '2026-12-26'
+      quote: 背面にラップトップ（最大14"）用のパッド入りスリーブポケット2つ
     laptop_fits: null
     zips: []
     max_load: null
-    hip_belt: null
+    hip_belt:
+      value: none
+      basis: ours
+      decided: '2026-12-26'
+      looked_at:
+      - cotopaxi-allpa-18l-daypack-del-dia
     load_lifters: null
     frame_sheet: null
     bottle_pockets:

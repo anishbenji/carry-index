@@ -9,7 +9,7 @@ import { bagLayout, DRAWING_BANDS, DRAWING_OVERRIDES, drawingScales, panelLayout
 import { drawingPanels, openingKey } from "../src/drawing-sets.ts";
 import type { DrawingSet } from "../src/drawings.ts";
 import { bagAlignCss, tiltedCss } from "../src/drawings.ts";
-import { formatCapacity } from "../src/format.ts";
+import { formatCapacity, markEstimate } from "../src/format.ts";
 import { LANDING_DESCRIPTION } from "../src/landing.ts";
 import { cardsHoldGeometry } from "../src/listing-geometry.ts";
 import { joinAnd, makerLine } from "../src/listing-view.ts";
@@ -139,8 +139,9 @@ export interface PageSpec {
 }
 
 function listDescription(models: readonly PublicModel[], what: string): string {
-  const { capacity } = listingStats(models);
-  const sizes = capacity ? ` from ${capacity[0]} to ${formatCapacity(capacity[1])},` : "";
+  const { capacity, capacityEstimated } = listingStats(models);
+  const range = capacity && markEstimate(`${capacity[0]} to ${formatCapacity(capacity[1])}`, capacityEstimated);
+  const sizes = range ? ` from ${range},` : "";
   return `${models.length} ${what},${sizes} compared by weight, volume and price.`;
 }
 
@@ -198,7 +199,7 @@ export function sitePages(catalogue: PublicCatalogue, drawings: Readonly<Record<
   const listings = combinedListings(catalogue.models);
   // Each number comes from the list its page is built from and is counted as that page counts it, so the two always
   // match (owner, 21 Dec 2026). A listing's number appears exactly when its page is built, and Slings counts the whole
-  // listing, crossbodies included, not one category.
+  // listing, crossbodies and hip packs included, not one category.
   const counts = [
     { name: "Backpacks", path: BACKPACKS_PATH, total: modelsByLightest(backpacks).length },
     ...listings.map(({ types, path, models }) => ({
