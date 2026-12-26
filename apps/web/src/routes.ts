@@ -16,8 +16,8 @@ export interface TypeGroup {
 }
 export const TYPE_GROUPS: readonly TypeGroup[] = [
   {
-    types: ["sling", "crossbody"],
-    title: "Slings and crossbodies",
+    types: ["sling", "crossbody", "hip-pack"],
+    title: "Slings, crossbodies and hip packs",
     drawingScale: "common",
     scale: "slings",
     footer: true,

@@ -67,13 +67,18 @@ export function zoomable(
   /** Brings `list` to the middle, by default as close as leaves room for its names. */
   const show = (list: BagRecord[], keep?: true) => {
     if (!list.length) return;
-    const middle = (from: "minL" | "minG", to: "maxL" | "maxG", start: number, length: number) => {
-      const a = (Math.min(...list.map((b) => (from === "minL" ? fold(b[from], scale) : b[from]))) - start) / length,
-        b = (Math.max(...list.map((b) => (to === "maxL" ? fold(b[to], scale) : b[to]))) - start) / length;
+    const middle = (ends: number[], start: number, length: number) => {
+      const a = (Math.min(...ends) - start) / length,
+        b = (Math.max(...ends) - start) / length;
       return [(a + b) / 2, b - a] as const;
     };
-    const [x, w] = middle("minL", "maxL", x0, dx),
-      [y, h] = middle("minG", "maxG", low, dy),
+    const litres = list.flatMap((b) => [b.minL, b.maxL].map((l) => fold(l, scale))),
+      [x, w] = middle(litres, x0, dx),
+      [y, h] = middle(
+        list.flatMap((b) => [b.minG, b.maxG]),
+        low,
+        dy,
+      ),
       // The chart is taller than most windows: several bags take no more of it than shows at once.
       shown = list.length > 1 ? Math.min(1, (innerHeight - bar.offsetHeight) / svg.clientHeight) : 1,
       kx = keep ? view.kx : clamp(0.55 / w, 1, 8),

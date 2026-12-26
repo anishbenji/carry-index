@@ -96,9 +96,10 @@ it("uses the measured 122px minimum without breaking the shared factor", () => {
   expect(minimumNominal * scale.minimumZoom).toBeGreaterThanOrEqual(122);
 });
 
-it("gives slings a 90px minimum, duffels 75px, pouches and wash bags 60px and every other type the backpacks' 122px", () => {
+it("gives slings and hip packs a 90px minimum, duffels 75px, pouches and wash bags 60px and every other type the backpacks' 122px", () => {
   const own: Readonly<Partial<Record<PublicModel["category"], number>>> = {
     sling: 90,
+    "hip-pack": 90,
     duffel: 75,
     pouch: 60,
     "dopp-kit": 60,
