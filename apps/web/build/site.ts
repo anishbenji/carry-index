@@ -41,7 +41,7 @@ import {
   withCsp,
 } from "./csp.ts";
 import { omitEndTags } from "./end-tags.ts";
-import { CARDS_IN_HTML, fabricLists, isBackpack, laterFiles } from "./later-cards.ts";
+import { CARDS_IN_HTML, fabricLists, isBackpack, laterList } from "./later-cards.ts";
 
 /**
  * N2 (ADR-0017): the whole site's CSS under 10 KB compressed, read as 10,000 bytes at the levels Cloudflare
@@ -804,6 +804,7 @@ export function assembleSite(options: {
   const homeCss = ofPage(options.homeCss ?? options.css);
   // Before pagination the renderer includes every card, including those later built from data.
   const wholeLists = new Map<PageSpec, string>();
+  const laterLists = new Map<string, ReturnType<typeof laterList>>();
   for (const spec of options.pages) {
     const { page } = spec;
     if (page.kind === "backpacks" && !page.fallback && page.models.length > CARDS_IN_HTML)
@@ -1074,17 +1075,19 @@ export function assembleSite(options: {
         : spec.page.kind === "bags"
           ? { ...spec.page, typePages }
           : spec.page;
-    let body =
-      (wholeLists.get(spec) || (page.kind === "bag" && bagBodies.get(page)) || options.renderBody(page)) + late;
+    const offset = page.kind === "backpacks" ? (pageNumber(page.fallback) - 1) * CARDS_IN_HTML : 0;
+    let body: string;
+    if (page.kind === "backpacks" && large && fallback !== "compare") {
+      // A list's cards are the same on each of its numbered pages, so the first page's whole list serves them all.
+      const list = listPath(page);
+      const laterOf = laterLists.get(list) ?? laterList(wholeLists.get(spec) ?? options.renderBody(page));
+      laterLists.set(list, laterOf);
+      const later = laterOf(offset, late);
+      for (const [file, text] of later.files) files.set(file, text);
+      body = options.renderBody({ ...page, later: { build: later.build, after: CARDS_IN_HTML } }) + late;
+    } else body = ((page.kind === "bag" && bagBodies.get(page)) || options.renderBody(page)) + late;
     let { html, css } = documentOf(body);
     if (spec.page.kind === "backpacks") {
-      const offset = (pageNumber(spec.page.fallback) - 1) * CARDS_IN_HTML;
-      if (large && fallback !== "compare") {
-        const later = laterFiles(body, offset, late);
-        for (const [file, text] of later.files) files.set(file, text);
-        body = options.renderBody({ ...spec.page, later: { build: later.build, after: CARDS_IN_HTML } }) + late;
-        ({ html, css } = documentOf(body));
-      }
       const page = spec.page;
       const complete = backpackFallbacks(page.models.length).every((part) =>
         options.pages.some(

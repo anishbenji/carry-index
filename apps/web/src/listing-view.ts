@@ -37,15 +37,23 @@ export function sortPrice(price: Price | null, mixed: boolean) {
   return mixed ? dollarAmount(price) : price.amount;
 }
 
+// Making a formatter is slow, and every card on every list formats its prices.
+const priceFormats = new Map<string, Intl.NumberFormat>();
+
 /** A list price as the maker lists it: "$289", "$349.99"; whole amounts drop the cents. */
 export function formatPrice(price: Price): string {
-  const whole = Number.isInteger(price.amount);
-  const listed = new Intl.NumberFormat("en-US", {
-    style: "currency",
-    currency: price.currency,
-    minimumFractionDigits: whole ? 0 : 2,
-    maximumFractionDigits: whole ? 0 : 2,
-  }).format(price.amount);
+  const digits = Number.isInteger(price.amount) ? 0 : 2;
+  const key = `${price.currency}${digits}`;
+  const format =
+    priceFormats.get(key) ??
+    new Intl.NumberFormat("en-US", {
+      style: "currency",
+      currency: price.currency,
+      minimumFractionDigits: digits,
+      maximumFractionDigits: digits,
+    });
+  priceFormats.set(key, format);
+  const listed = format.format(price.amount);
   return price.rate ? `${listed} (about ${formatDollars(dollarAmount(price))})` : listed;
 }
 
