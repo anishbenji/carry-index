@@ -9,7 +9,6 @@ import { weightAssets } from "../build/weight-chart.ts";
 import { BackpacksPage } from "../src/BackpacksPage.tsx";
 import { BagsPage } from "../src/BagsPage.tsx";
 import { cardHrefs } from "../src/Card.tsx";
-import { chartLayout } from "../src/chart.ts";
 import { combinedListings, filterModels, versionTokens, volumePills } from "../src/directory.ts";
 import { drawingBand } from "../src/drawing-scale.ts";
 import { landingLineup } from "../src/landing.ts";
@@ -140,6 +139,24 @@ describe("a list page", () => {
     expect(row(doc, "none")).not.toBeNull();
     expect(listingStats([none]).capacity).toBeNull();
   });
+
+  it("does the same on the pouches page, and charts it once one pouch has a volume", () => {
+    const pouch = bag("none", [unstated(only)], { category: "pouch" });
+    const page = (models: PublicModel[]) => {
+      const group = combinedListings(models).find(({ title }) => title === "Pouches");
+      if (!group) throw new Error("no pouches page");
+      return mount(() => <BackpacksPage models={models} drawings={{}} group={group} />);
+    };
+    const doc = page([pouch]);
+    expect(doc.querySelector("#map")).toBeNull();
+    expect(doc.querySelector('a[href="#map"]')).toBeNull();
+    expect(row(doc, "none")).not.toBeNull();
+    dispose();
+    const both = page([pouch, bag("small", [sized(only, 1)], { category: "pouch" })]);
+    expect(both.querySelector("#map")).not.toBeNull();
+    expect(both.querySelector('a[href="#map"]')).not.toBeNull();
+    expect(row(both, "none")).not.toBeNull();
+  });
 });
 
 describe("the all-bags page", () => {
@@ -205,11 +222,23 @@ describe("figures made from volume", () => {
     expect(listingStats(all).capacity).toEqual(listingStats([small, mixed, large]).capacity);
     expect(classRanges(all)).toEqual(classRanges([small, mixed, large]));
     expect(figuresText(none, () => "")).not.toMatch(/NaN|null|undefined/);
-    expect(JSON.stringify(chartLayout(all))).toBe(
-      JSON.stringify(chartLayout([small, { ...mixed, builds: mixed.builds.slice(0, 1) }, large])),
-    );
     const files = JSON.stringify([...(await weightAssets(all)).files]);
     expect(files).not.toMatch(/none-0|mixed-1|NaN/);
+  });
+
+  it.each([
+    ["backpacks", [20, 30, 40]],
+    ["slings", [1, 2, 4]],
+  ] as const)("draw the %s graph as if the versions without one were not there", async (scale, litres) => {
+    const [low, middle, high] = litres.map((l) => sized(heavy, l)) as [PublicBuild, PublicBuild, PublicBuild];
+    const drawn = async (models: PublicModel[]) => {
+      const { files, frame } = await weightAssets(models, scale);
+      return { files: [...files], frame };
+    };
+    const ends = [bag("small", [low]), bag("large", [high])];
+    const given = await drawn([none, ...ends, bag("mixed", [middle, unstated(light)])]);
+    expect(given).toEqual(await drawn([...ends, bag("mixed", [middle])]));
+    expect(JSON.stringify(given)).not.toMatch(/"none"|NaN/);
   });
 
   it("keep it out of the home line-up and the drawing size groups", () => {
