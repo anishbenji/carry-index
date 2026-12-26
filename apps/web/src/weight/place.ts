@@ -403,6 +403,10 @@ export async function placeLabels(
       (o) => o.owner !== owner && (o.dot ? segDistPt(l, o.cx, o.dot.y) <= o.dot.r + 2.2 : segHitsBox(l, o, 1.0)),
     );
 
+  /** Whether a pointer runs across a guide's caption. */
+  const onCaption = (l?: Line | null) => captionBoxes.some((caption) => l && segHitsBox(l, caption, 1));
+  let pass = 0;
+
   // Shorter phone pointers need more choices near the mark than at the edge.
   const radii =
     zoomed || plot.width <= 500
@@ -426,17 +430,17 @@ export async function placeLabels(
   };
 
   /**
-   * Puts a name in the first clear place: on one line before two, or with a pointer under `max`, by reach. With `moved`,
-   * a single name in the way moves to another place if it can, and so on, each bag's only once. A name that finds no
-   * such place stays where it is.
+   * Puts a name in the first clear place: on one line before two, or with a pointer under `max`, by reach. From the third
+   * pass a single name in the way moves to another place if it can, and so on, each bag's only once: `moved` holds
+   * those. A name that finds no such place stays where it is.
    */
-  function place(spot: Spot, max: number, moved?: Set<number>): boolean {
+  function place(spot: Spot, max: number, moved = new Set<number>()): boolean {
     const { sb, anchors, variants } = spot;
     const owner = sb.bag.idx;
-    moved?.add(owner);
+    moved.add(owner);
     const put = (cand: CandResult): boolean => {
       const { box, leader } = cand;
-      if (reach(cand) >= max) return false;
+      if (reach(cand) >= max || (pass > 2 && onCaption(leader))) return false;
       let other: PlacedLabel | undefined;
       for (const p of placed) {
         // Leave room for the 3.5 px text halo, half the pointer stroke and coordinate rounding.
@@ -449,7 +453,7 @@ export async function placeLabels(
           )
         )
           continue;
-        if (!moved || other || moved.has(p.bagIdx)) return false;
+        if (pass < 2 || other || moved.has(p.bagIdx)) return false;
         other = p;
       }
       const before = placed;
@@ -531,16 +535,17 @@ export async function placeLabels(
   );
   // Once the names have their places, those with a pointer move to a nearer one where they can, which can make room for
   // the bags still without a name. Then names move aside for the bags that are left, and none loses its own.
-  for (const pass of [0, 1, 2])
+  // Last, a pointer across a guide's caption goes elsewhere if it can: ruled out from the start, it would cost names. It
+  // stays under 90 px, as a longer one can cross the omitted strip.
+  for (; pass < 4; pass++)
     for (const spot of spots) {
       const old = placed.find((p) => p.bagIdx === spot.sb.bag.idx);
-      if (old && (pass > 1 || !old.leader)) continue;
+      if (pass > 2 ? !onCaption(old?.leader) : old && (pass > 1 || !old.leader)) continue;
       if (performance.now() - started > 12) {
         await pause();
         started = performance.now();
       }
-      if (pass > 1) place(spot, NEAR, new Set());
-      else place(spot, old ? reach(old) : Infinity);
+      place(spot, pass > 2 ? 90 : pass > 1 ? NEAR : old ? reach(old) : Infinity);
     }
 
   return placed;

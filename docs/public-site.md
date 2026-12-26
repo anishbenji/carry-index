@@ -311,9 +311,9 @@ fabric family notes) is in `src/pages.tsx`.
   a mark or point anywhere clear on its range. The two saved layouts use tenths of a pixel.
   The browser places names again after a filter or resize and remembers the unfiltered positions.
   Once the names are placed, each one with a pointer moves to the nearest clear place, on one line or two, and a bag
-  still without a name takes any room that leaves. Last, a single name in the way of a bag still without one moves
-  aside if it finds another place with a pointer under 60 px, and can move a further name in turn. No name is lost to
-  this.
+  still without a name takes any room that leaves. Then a single name in the way of a bag still without one moves
+  aside if it finds another place with a pointer under 60 px, and can move a further name in turn. Last, a name whose
+  pointer crosses a guide's caption moves to a place where it doesn't, if there is one. No name is lost to this.
   Filtering fades the bags outside the selection and leaves the axes in place. The picker lists all
   matches, including unnamed marks. Hover or tap for details, or tap again to cycle through neighbours. A tap
   counts from where the finger lifts, as phone browsers move its click onto a mark nearby.
