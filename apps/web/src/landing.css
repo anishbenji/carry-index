@@ -311,18 +311,20 @@
   }
 }
 @media (prefers-reduced-motion: no-preference) {
+  /* An iPad showed its first frame up to 70 ms after the animation began. The wait keeps the start in view, and the
+     slow start hides a later one. */
   .dn > * {
-    animation: drop 0.8s cubic-bezier(0.3, 1.35, 0.5, 1) backwards;
+    animation: drop 0.65s cubic-bezier(0.35, 0, 0.3, 1.4) 0.15s backwards;
   }
   .line li:nth-child(2) .dn > * {
-    animation-delay: 0.08s;
+    animation-delay: 0.23s;
   }
   .line li:nth-child(3) .dn > * {
-    animation-delay: 0.16s;
+    animation-delay: 0.31s;
   }
   @keyframes drop {
     from {
-      transform: translateY(-3rem);
+      transform: translateY(-2rem);
     }
   }
 }
