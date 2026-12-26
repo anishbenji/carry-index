@@ -41,7 +41,7 @@ model:
   photos: []
   reviews:
   - source: pack-hacker-peak-design-everyday-tote-15l
-    covers: True to size for a day.
+    covers: "Slim against the body, with room for a day’s kit."
     used_for: []
   pitch:
     text: A 15-litre tote with adjustable compartments for camera gear.

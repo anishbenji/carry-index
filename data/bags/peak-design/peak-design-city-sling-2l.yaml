@@ -60,7 +60,7 @@ variants:
   units:
     weight:
       metric: {g: 194, from: maker}
-      imperial: {lb: 0.43, shown: "6.85 oz", from: maker}
+      imperial: {lb: 0.43, from: converted}
     dims:
       metric: {cm: [14, 22.6, 6], from: maker}
       imperial: {in: [5.5, 8.8, 2.3], from: maker}
