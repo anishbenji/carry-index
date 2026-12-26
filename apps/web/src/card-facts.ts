@@ -102,6 +102,8 @@ export function openingFact(build: PublicBuild): {
   }
   if (sameCredit(build.openingSource, incoming.source)) return { text, sources: [build.openingSource] };
   const sources = [build.openingSource, incoming.source];
+  // One maker saying the same words on two pages is named once.
+  if (old === incoming.words && build.openingSource.name === incoming.source.name) sources.shift();
   if (text === old || text === incoming.words) return { text, sources };
   const entry = (words: string, source: CardCredit) => ({ text: words, credits: [{ source, what: "opening" }] });
   return {

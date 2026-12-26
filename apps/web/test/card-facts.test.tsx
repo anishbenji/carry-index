@@ -391,6 +391,43 @@ it.each([
   expect(result).toEqual({ text: expected, sources: [oldSource, source] });
 });
 
+it("names a maker once when two of its pages give the same opening", () => {
+  const base = CATALOGUE.models[1];
+  const b = base?.builds[0];
+  if (!base || !b) throw new Error("No single-build fixture");
+  const maker = { ...source, name: "Example Maker", archived: undefined };
+  const card = {
+    opens: { value: "clamshell", words: "Suitcase-style zip", source: { ...maker, url: "https://example.org/us" } },
+    laptopAccess: null,
+    laptopFits: null,
+    zips: [],
+    maxLoad: null,
+    hipBelt: null,
+    loadLifters: null,
+    frameSheet: null,
+    bottlePockets: null,
+    hiddenPocket: null,
+    luggagePassThrough: null,
+  } satisfies PublicModel["builds"][number]["card"];
+  const build = {
+    ...b,
+    opening: "Suitcase-style zip",
+    openingSource: { ...maker, url: "https://example.org/jp" },
+    card,
+  };
+  const root = document.createElement("div");
+  const dispose = render(() => <BagCard model={{ ...base, builds: [build] }} drawing={undefined} />, root);
+  try {
+    const row = [...root.querySelectorAll("dt")].find((dt) => dt.textContent === "Opening")?.nextElementSibling;
+    expect(row?.textContent).toBe("Suitcase-style zip per Example Maker");
+    expect([...(row?.querySelectorAll("a") ?? [])].map((a) => a.getAttribute("href"))).toEqual([
+      "https://example.org/us",
+    ]);
+  } finally {
+    dispose();
+  }
+});
+
 it("puts each opening's source straight after its own words on a bag page, and shares one line on a list card", () => {
   const base = CATALOGUE.models[1];
   const b = base?.builds[0];
