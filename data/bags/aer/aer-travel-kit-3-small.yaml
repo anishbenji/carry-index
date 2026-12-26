@@ -1,0 +1,259 @@
+model:
+  id: aer-travel-kit-3-small
+  brand: aer
+  label: Travel Kit 3 Small
+  family: Travel Kit
+  category: dopp-kit
+  carry_modes: [hand]
+  use: [travel]
+  build_class: structured
+  drawings:
+  - file: drawings/aer-travel-kit-3-small/sketch/aer-travel-kit-3-small-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: aer-travel-kit-3-small-ultra
+    credit: Carry Journal
+    permission: own
+  - file: drawings/aer-travel-kit-3-small/sketch/aer-travel-kit-3-small-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: aer-travel-kit-3-small-ultra
+    credit: Carry Journal
+    permission: own
+  - file: drawings/aer-travel-kit-3-small/sketch/aer-travel-kit-3-small-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: aer-travel-kit-3-small-ultra
+    credit: Carry Journal
+    permission: own
+  - file: drawings/aer-travel-kit-3-small/sketch/aer-travel-kit-3-small-sketch-side.svg
+    kind: drawing
+    view: side
+    shows_variant: aer-travel-kit-3-small-ultra
+    credit: Carry Journal
+    permission: own
+  - file: drawings/aer-travel-kit-3-small/sketch/aer-travel-kit-3-small-sketch-open.svg
+    kind: drawing
+    view: open
+    label: Main compartment
+    shows_variant: aer-travel-kit-3-small-ultra
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews:
+  - source: pack-hacker-aer-travel-kit-3-small
+    covers: "The lower height makes taller toiletries hard to fit. Weighed 0.53 lb."
+    used_for: []
+  pitch:
+    text: "A hanging wash bag best suited to short bottles."
+    basis: ours
+    decided: '2026-12-25'
+    source: pack-hacker-aer-travel-kit-3-small
+variants:
+- id: aer-travel-kit-3-small-1680d
+  name: Travel Kit 3 Small
+  short_name: CORDURA 1680D
+  page: aer-travel-kit-3-small-1680d
+  link:
+    url: https://aersf.com/products/travel-kit-3-small
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell:
+    - cordura-1680d-ballistic-nylon
+    shell_as_written: "1680D CORDURA® ballistic nylon exterior (bluesign® approved)"
+    lining: "Lightweight ripstop nylon interior (bluesign® approved)"
+  volume_l: 2
+  weight_g: 231
+  dims_cm: { h: 13, w: 23, d: 7 }
+  as_written:
+    weight: "0.51 lbs"
+    volume: "2 L"
+    dims: "Length: 9\" (23 cm) Height: 5\" (13 cm) Depth: 2.75\" (7 cm)"
+  units:
+    weight:
+      metric: { g: 231, from: converted }
+      imperial: { lb: 0.51, from: maker }
+    dims:
+      metric: { cm: [13, 23, 7], from: maker }
+      imperial: { in: [5, 9, 2.75], from: maker }
+  price:
+    amount: 55
+    currency: USD
+    seller: aer
+  warranty: Lifetime warranty against defects in materials and workmanship
+  colourways:
+  - name: Black
+    shell: cordura-1680d-ballistic-nylon
+  - name: Navy
+    shell: cordura-1680d-ballistic-nylon
+  - name: Olive
+    shell: cordura-1680d-ballistic-nylon
+  checks:
+  - date: '2026-12-25'
+    source: aer-travel-kit-3-small-1680d
+    basis: page
+    method: Maker product page, read live.
+    fields: [name, fabric.shell, fabric.lining, volume_l, weight_g, dims_cm, price, colourways]
+  - date: '2026-12-25'
+    source: aer-warranty
+    basis: page
+    method: Brand-wide warranty page
+    fields: [warranty]
+  card:
+    opens: null
+    laptop_access: null
+    laptop_fits: null
+    zips:
+    - words: "YKK zips"
+      basis: page
+      source: aer-travel-kit-3-small-1680d
+      read: '2026-12-25'
+      quote: "YKK® zippers"
+    max_load: null
+    hip_belt: null
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets: null
+    hidden_pocket: null
+    luggage_pass_through: null
+- id: aer-travel-kit-3-small-x-pac
+  name: Travel Kit 3 Small X-Pac
+  short_name: X-Pac VX42
+  page: aer-travel-kit-3-small-x-pac
+  link:
+    url: https://aersf.com/products/travel-kit-3-small-x-pac
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell:
+    - x-pac-vx42
+    shell_as_written: "VX-42 X-Pac™ exterior by Dimension-Polyant®"
+    lining: "Nylon ripstop interior liner (bluesign® approved)"
+  volume_l: 2
+  weight_g: 209
+  dims_cm: { h: 13, w: 23, d: 7 }
+  as_written:
+    weight: "0.46 lbs"
+    volume: "2 L"
+    dims: "Length: 9\" (23 cm) Height: 5\" (13 cm) Depth: 2.75\" (7 cm)"
+  units:
+    weight:
+      metric: { g: 209, from: converted }
+      imperial: { lb: 0.46, from: maker }
+    dims:
+      metric: { cm: [13, 23, 7], from: maker }
+      imperial: { in: [5, 9, 2.75], from: maker }
+  price:
+    amount: 75
+    currency: USD
+    seller: aer
+  warranty: Lifetime warranty against defects in materials and workmanship
+  colourways:
+  - name: X-Pac
+    shell: x-pac-vx42
+  checks:
+  - date: '2026-12-25'
+    source: aer-travel-kit-3-small-x-pac
+    basis: page
+    method: Maker product page, read live.
+    fields: [name, fabric.shell, fabric.lining, volume_l, weight_g, dims_cm, price, colourways]
+  - date: '2026-12-25'
+    source: aer-warranty
+    basis: page
+    method: Brand-wide warranty page
+    fields: [warranty]
+  card:
+    opens: null
+    laptop_access: null
+    laptop_fits: null
+    zips:
+    - words: "YKK zips"
+      basis: page
+      source: aer-travel-kit-3-small-x-pac
+      read: '2026-12-25'
+      quote: "YKK® zippers"
+    max_load: null
+    hip_belt: null
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets: null
+    hidden_pocket: null
+    luggage_pass_through: null
+- id: aer-travel-kit-3-small-ultra
+  name: Travel Kit 3 Small Ultra
+  short_name: Ultra
+  page: aer-travel-kit-3-small-ultra
+  link:
+    url: https://aersf.com/products/travel-kit-3-small-ultra
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell:
+    - ultra-400x
+    shell_as_written: "Ultra400X exterior by Challenge Sailcloth"
+    lining: "Nylon ripstop interior liner (bluesign® approved)"
+  volume_l: 2
+  weight_g: 195
+  dims_cm: { h: 13, w: 23, d: 7 }
+  as_written:
+    weight: "0.43 lbs"
+    volume: "2 L"
+    dims: "Length: 9\" (23 cm) Height: 5\" (13 cm) Depth: 2.75\" (7 cm)"
+  units:
+    weight:
+      metric: { g: 195, from: converted }
+      imperial: { lb: 0.43, from: maker }
+    dims:
+      metric: { cm: [13, 23, 7], from: maker }
+      imperial: { in: [5, 9, 2.75], from: maker }
+  price:
+    amount: 85
+    currency: USD
+    seller: aer
+  warranty: Lifetime warranty against defects in materials and workmanship
+  colourways:
+  - name: Ultra
+    shell: ultra-400x
+  checks:
+  - date: '2026-12-25'
+    source: aer-travel-kit-3-small-ultra
+    basis: page
+    method: Maker product page, read live.
+    fields: [name, fabric.shell, fabric.lining, volume_l, weight_g, dims_cm, price, colourways]
+  - date: '2026-12-25'
+    source: aer-warranty
+    basis: page
+    method: Brand-wide warranty page
+    fields: [warranty]
+  card:
+    opens: null
+    laptop_access: null
+    laptop_fits: null
+    zips:
+    - words: "YKK zips"
+      basis: page
+      source: aer-travel-kit-3-small-ultra
+      read: '2026-12-25'
+      quote: "YKK® zippers"
+    max_load: null
+    hip_belt: null
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets: null
+    hidden_pocket: null
+    luggage_pass_through: null
+features:
+- id: aer-travel-kit-3-small-feature
+  text: "You can keep a toothbrush or razor in the outside loops."
+  scope: design
+  status: approved
+  sources:
+  - aer-travel-kit-3-small-1680d
+  - aer-travel-kit-3-small-x-pac
+  - aer-travel-kit-3-small-ultra
+  applies_to:
+  - aer-travel-kit-3-small-1680d
+  - aer-travel-kit-3-small-x-pac
+  - aer-travel-kit-3-small-ultra
+claims: []
