@@ -4,6 +4,7 @@ import { chartScale } from "../build/weight-scale.ts";
 import { GRAMS_PER_POUND } from "../src/scripts/units.ts";
 import type { Shape } from "../src/weight/draw.ts";
 import { draw, measureName, records } from "../src/weight/draw.ts";
+import { all, crossedCaptions } from "./density-guides.ts";
 
 /** Forty bags of 15 to 36 L at 20 to 90 g/L, and one of 70 L. */
 const models: WeightChart["models"] = [
@@ -19,9 +20,6 @@ const models: WeightChart["models"] = [
   }),
   ["far", "Far bag", "Far bag", 1, [[70, 1300, 0, "2.9 lb"]]],
 ];
-
-const all = (shapes: readonly Shape[]): Shape[] =>
-  shapes.flatMap((s) => [s, ...(typeof s[2] === "object" ? all(s[2]) : [])]);
 
 it.each([false, true])("keeps every guide on phones beside a 70 L bag, imperial %s", async (imperial) => {
   const bags = records(models);
@@ -627,6 +625,38 @@ it.each([false, true])("names every one of eight close pouches on a phone, imper
   );
 });
 
+it("moves names aside for the bags left without one", async () => {
+  // On a first pass three of these find every place near them taken.
+  const cluster: [name: string, litres: number, grams: number][] = [
+    ["Harbour Pack 24L", 24, 1390],
+    ["Quay Travel Pack 26L", 27, 1370],
+    ["Pier Pack Mini", 30, 1450],
+    ["Dock Daypack", 29, 1540],
+    ["Mole Backpack 30L", 29, 1410],
+    ["Jetty Travel Pack 28L", 26, 1380],
+    ["Slip Pack", 25, 1400],
+    ["Small", 13, 500],
+    ["Far", 35, 2100],
+  ];
+  const bags = records(cluster.map(([name, l, g]) => [name, name, name, 0, [[l, g, 0, "2 lb"]]]));
+  const scale = chartScale(bags, "backpacks");
+  const { packed } = await draw(bags, 348, 1000, null, false, false, async () => {}, undefined, scale);
+  expect(new Set(packed.map(([idx]) => cluster[idx]?.[0]))).toEqual(new Set(cluster.map(([name]) => name)));
+});
+
+it("keeps a pointer off a guide's caption where the name has another place", async () => {
+  // The first free place for the second name has its pointer across "110 g/L".
+  const pair: [name: string, litres: number, grams: number][] = [
+    ["Harbour Pack 24L", 40, 1400],
+    ["Quay Travel Pack 26L", 14, 1750],
+  ];
+  const bags = records(pair.map(([name, l, g]) => [name, name, name, 0, [[l, g, 0, "2 lb"]]]));
+  const scale = chartScale(bags, "backpacks");
+  const { packed, shapes } = await draw(bags, 348, 560, null, false, false, async () => {}, undefined, scale);
+  expect(packed).toHaveLength(2);
+  expect(crossedCaptions(shapes)).toEqual([]);
+});
+
 it("keeps every name of a fully named chart in the nearest place its turn leaves", async () => {
   expect(await namesOf(corner.slice(0, 7), 348, false)).toMatchInlineSnapshot(`
     [
@@ -647,22 +677,6 @@ it("keeps every name of a fully named chart in the nearest place its turn leaves
         null,
       ],
       [
-        4,
-        129,
-        40,
-        "left",
-        false,
-        null,
-      ],
-      [
-        6,
-        114,
-        -365,
-        "left",
-        false,
-        null,
-      ],
-      [
         1,
         176,
         75,
@@ -676,6 +690,14 @@ it("keeps every name of a fully named chart in the nearest place its turn leaves
         ],
       ],
       [
+        4,
+        129,
+        40,
+        "left",
+        false,
+        null,
+      ],
+      [
         2,
         664,
         -322,
@@ -687,6 +709,14 @@ it("keeps every name of a fully named chart in the nearest place its turn leaves
           614,
           -362,
         ],
+      ],
+      [
+        6,
+        114,
+        -365,
+        "left",
+        false,
+        null,
       ],
       [
         3,
