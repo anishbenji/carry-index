@@ -295,8 +295,8 @@ fabric family notes) is in `src/pages.tsx`.
   own line and can turn sideways when the lines are close together. On a continuous scale a guide with no clear
   place for a caption is left out. A chart with a break keeps the visible parts of that guide without a caption.
   `build/weight-scale.ts` sets the bounds and guides from the full list. If two neighbouring volumes differ by
-  at least 20 L, the last such gap gets a break. The strip starts 2 L above the smaller volume rounded up and
-  ends 5 L below the larger volume rounded down. It takes the space of 2 L. Grid lines and guides stop at its
+  at least 20 L, the last such gap gets a break. The strip starts 1 L above the smaller volume rounded up and
+  ends 2 L below the larger volume rounded down. It takes the space of 1 L. Grid lines and guides stop at its
   edges. Below its caption the strip is as free for names as the rest of the plot. Both sides keep the same spacing per litre. Filtering keeps the break in place, and the live region
   announces the omitted interval when the strip is in view.
   `/backpacks` draws the guides needed to bracket the bags. Metric guides run from 15 to 50 g/L in steps of 5,

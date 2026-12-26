@@ -1,6 +1,7 @@
 import type { WeightChart } from "@cj/schema";
 import { COMPACT_LINES } from "../src/compact-lines.ts";
 import { GRAMS_PER_POUND } from "../src/scripts/units.ts";
+import { STRIP } from "../src/weight/draw.ts";
 import type { BagRecord } from "../src/weight/place.ts";
 
 export const fabrics: WeightChart["scale"]["fabrics"] = ["Nylon", "X-Pac", "UHMWPE", "ECOPAK", "Canvas", "Polyester"];
@@ -42,11 +43,11 @@ export type ScaleName = keyof typeof SCALES;
 function extent(bags: readonly BagRecord[], scale: Scale, showBreak: boolean) {
   const x0 = Math.max(0, Math.floor(Math.min(...bags.map((b) => b.minL))) - scale.pad),
     low = Math.max(0, Math.floor(Math.min(...bags.map((b) => b.minG)) / 100) * 100 - 50);
-  // Keep two litres above and five below the neighbours, then compress the rest to a two-litre strip.
+  // Keep one litre above and two below the neighbours, then compress the rest to a strip.
   const sizes = bags.flatMap((b) => b.builds.map((d) => d.litres)).sort((a, b) => a - b);
   const gap = showBreak ? sizes.findLastIndex((v, i) => v - (sizes[i - 1] ?? v) >= 20) : -1;
-  const from = gap < 0 ? 0 : Math.ceil(sizes[gap - 1] ?? 0) + 2;
-  const skip = gap < 0 ? 0 : Math.floor(sizes[gap] ?? 0) - 5 - from - 2;
+  const from = gap < 0 ? 0 : Math.ceil(sizes[gap - 1] ?? 0) + 1;
+  const skip = gap < 0 ? 0 : Math.floor(sizes[gap] ?? 0) - 2 - from - STRIP;
   return {
     from,
     skip,
