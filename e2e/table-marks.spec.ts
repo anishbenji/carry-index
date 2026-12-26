@@ -3,6 +3,7 @@ import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import { comparisonFixture } from "./comparison-fixture.ts";
 import { exportedModels } from "./drawing-catalogue.ts";
+import { ONE_PAGE_LIST } from "./one-page.ts";
 import { comparisonOf, gotoReady, paged } from "./ready.ts";
 
 const LISTING = "/backpacks/uhmwpe";
@@ -181,7 +182,15 @@ test.describe("without JavaScript", () => {
 test("the comparison table marks best and weakest with a visible glyph, and weakest is not the link colour", async ({
   page,
 }) => {
-  await page.goto(LISTING);
+  await page.goto(ONE_PAGE_LIST);
+  await expectMarks(page);
+  if (await paged(page.request, LISTING)) {
+    await page.goto(`${LISTING}/compare`);
+    await expectMarks(page);
+  }
+});
+
+async function expectMarks(page: Page): Promise<void> {
   const table = page.locator("#table table");
   for (const [kind, glyph] of [
     ["best", "●"],
@@ -201,7 +210,7 @@ test("the comparison table marks best and weakest with a visible glyph, and weak
       .evaluate((el) => getComputedStyle(el).color);
   const gap = hueGap(rgb(await colourOf("td .figure.worst:visible")), rgb(await colourOf("th a")));
   expect(gap, "hue gap between weakest and link colour, degrees").toBeGreaterThanOrEqual(25);
-});
+}
 
 function rgb(css: string): [number, number, number] {
   const m = css.match(/rgba?\(\s*(\d+)[ ,]+(\d+)[ ,]+(\d+)/);
@@ -222,7 +231,7 @@ function hueGap(a: [number, number, number], b: [number, number, number]): numbe
 }
 
 test("axe finds no WCAG 2.2 AA violation in the comparison table's section", async ({ page }) => {
-  await gotoReady(page, LISTING);
+  await gotoReady(page, ONE_PAGE_LIST);
   const results = await new AxeBuilder({ page })
     .include("#table")
     .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22a", "wcag22aa", "best-practice"])

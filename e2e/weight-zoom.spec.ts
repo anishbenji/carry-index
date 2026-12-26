@@ -24,6 +24,14 @@ async function axes(svg: Locator) {
     return { litres: read(false), weights: read(true) };
   });
 }
+/** How far down the chart the label of `weight` is. */
+const labelTop = (svg: Locator, weight = Number.NaN) =>
+  svg.evaluate((el, weight) => {
+    const texts = [...(el.querySelector("g")?.querySelectorAll('text[text-anchor="end"]') ?? [])];
+    const label = texts.find((t) => t.textContent === String(weight));
+    if (!label) throw Error(`no label for ${weight} g`);
+    return label.getBoundingClientRect().top - el.getBoundingClientRect().top;
+  }, weight);
 const width = (values: number[]) => Math.max(...values) - Math.min(...values);
 type Axes = Awaited<ReturnType<typeof axes>>;
 /** The axes once both have closed in from `before`: a wheel or a tap can reach the page after the call that sent it. */
@@ -330,12 +338,16 @@ for (const list of LISTS)
     // The fingers end 4.2 times as far apart.
     const pinched = await zoomedIn(svg, whole);
     expect(width(pinched.litres)).toBeLessThan(width(whole.litres) / 2.5);
+    const lowest = pinched.weights[0];
+    const was = await labelTop(svg, lowest);
     await touch("touchStart", [150, 380], [250, 380]);
     for (let i = 1; i <= 8; i++) await touch("touchMove", [150, 380 - 15 * i], [250, 380 - 15 * i]);
     await touch("touchEnd");
     const moved = await axes(svg);
     expect(moved.litres).toEqual(pinched.litres);
-    expect(moved.weights[0]).toBeLessThan(pinched.weights[0] ?? 0);
+    // Labels can be further apart than the fingers move, so a lower one need not come in: the old lowest one moves up.
+    expect(moved.weights[0]).toBeLessThanOrEqual(lowest ?? 0);
+    expect(await labelTop(svg, lowest)).toBeLessThan(was - 100);
     expect(await page.evaluate(() => visualViewport?.scale)).toBe(1);
     expect(await scroll()).toBe(top);
 

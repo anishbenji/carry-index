@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import type { Fabric, PublicBuild, PublicModel, WeightChart } from "@cj/schema";
-import { chartLabel } from "../src/chart.ts";
+import { chartName } from "../src/chart.ts";
 import { buildFabrics, fabricNames, formatFabric } from "../src/format.ts";
 import { formatPounds } from "../src/scripts/units.ts";
 import { allVersions, estimateOf, isSized, modelSummary, sizedModels, versionName } from "../src/view.ts";
@@ -41,6 +41,9 @@ const volumeWords = (model: PublicModel): [] | [string] => {
   const words = estimateOf(model);
   return words ? [words] : [];
 };
+
+/** A bag's name beside its mark, with its volume when that is our estimate. */
+const chartLabel = (model: PublicModel) => [chartName(model), ...volumeWords(model)].join(", ");
 
 /** The most bags a half-height chart holds. */
 const SHORT_CHART = 12;

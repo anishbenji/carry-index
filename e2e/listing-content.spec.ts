@@ -3,11 +3,13 @@ import { expect, test } from "@playwright/test";
 import { bagLayout, drawingViews } from "../apps/web/src/drawing-scale.ts";
 import { DRAWINGS, SCALED_VIEWS } from "../apps/web/src/drawings.ts";
 import { fabricGrid } from "../apps/web/src/fabric-grid.ts";
+import { CARDS_IN_HTML } from "../apps/web/src/routes.ts";
 import { CATALOGUE } from "../apps/web/test/fixtures.ts";
 import { cardFigures } from "./card-figures.ts";
 import { bagPageFixture, comparisonFixture } from "./comparison-fixture.ts";
 import { exportedDrawingSets, exportedModels } from "./drawing-catalogue.ts";
-import { cardPages, oneColumn, watch } from "./ready.ts";
+import { ONE_PAGE_LIST } from "./one-page.ts";
+import { cardPages, comparisonOf, oneColumn, onlySplit, splitPages, watch } from "./ready.ts";
 
 const LISTING = "/backpacks/uhmwpe";
 
@@ -60,7 +62,7 @@ test("the keyboard switches a listing card's version while its front and side dr
 
 test("sort by price and the build-class chips work on the cards and the table", { tag: "@light" }, async ({ page }) => {
   const problems = await watch(page);
-  await page.goto(LISTING);
+  await page.goto(ONE_PAGE_LIST);
   await expect(page.locator("[data-facets]").first()).toBeVisible();
   await page.locator("[data-facets-open]").click();
   const sort = page.locator("#cj-sort");
@@ -99,6 +101,112 @@ test("sort by price and the build-class chips work on the cards and the table", 
   expect(problems).toEqual([]);
 });
 
+test("sort by price and the build-class chips work across the published list's numbered pages", {
+  tag: "@light",
+}, async ({ page, request }) => {
+  await onlySplit(request, LISTING);
+  const problems = await watch(page);
+  await page.goto(LISTING);
+  await expect(page.locator("[data-facets][data-ready]").first()).toBeVisible();
+  await page.locator("[data-facets-open]").click();
+  const status = page.locator("[role=status][data-count]");
+  const cards = page.locator("[data-facet-list] > li:not([hidden])");
+  const total = Number.parseInt((await status.textContent()) ?? "", 10);
+  /** Reads the cards shown on every page of the list, turning each in place. */
+  const onEveryPage = async <T>(count: number, read: () => Promise<T[]>): Promise<T[]> => {
+    const all: T[] = [];
+    for (let n = 1; all.length < count; n++) {
+      if (n > 1) {
+        const before = (await cards.first().getAttribute("id")) ?? "";
+        await page.locator("[data-pages]").getByText(`Page ${n}`, { exact: true }).click();
+        await expect(cards.first()).not.toHaveId(before);
+      }
+      await expect(cards).toHaveCount(Math.min(CARDS_IN_HTML, count - all.length));
+      await expect(page).toHaveURL(n > 1 ? new RegExp(`/page/${n}(?:\\?|$)`) : /\/uhmwpe(?:\?|$)/);
+      all.push(...(await read()));
+    }
+    return all;
+  };
+  const sort = page.locator("#cj-sort");
+  await sort.selectOption("price-asc");
+  await expect(page).toHaveURL(/sort=price-asc/);
+  await expect(status).toContainText("Price");
+  const prices = (await onEveryPage(total, () => cardFigures(cards))).map((card) => {
+    const listed = card.prices.filter((price) => price !== null);
+    return listed.length > 0 ? Math.min(...listed) : null;
+  });
+  const priced = prices.filter((price) => price !== null);
+  expect(prices).toHaveLength(total);
+  expect(prices).toEqual([...priced.sort((a, b) => a - b), ...prices.filter((price) => price === null)]);
+
+  await page.goto(LISTING);
+  await expect(page.locator("[data-facets][data-ready]").first()).toBeVisible();
+  await page.locator("[data-facets-open]").click();
+  const chip = page.getByRole("button", { name: /^Structured \(/ });
+  await chip.click();
+  await expect(chip).toHaveAttribute("aria-pressed", "true");
+  await expect(status).toHaveText(new RegExp(`^\\d+ of ${total} `));
+  const count = Number.parseInt((await status.textContent()) ?? "", 10);
+  const classes = await onEveryPage(count, () =>
+    cards.evaluateAll((all) =>
+      all.map((card) =>
+        card
+          .getAttribute("data-t")
+          ?.split(" ")
+          .find((t) => t.startsWith("b"))
+          ?.slice(1),
+      ),
+    ),
+  );
+  expect(classes.length).toBeGreaterThan(0);
+  expect(new Set(classes)).toEqual(new Set(["structured"]));
+  expect(problems).toEqual([]);
+});
+
+test("the published list's comparison gives the order of its cards for each shared sort", { tag: "@once" }, async ({
+  page,
+  request,
+}) => {
+  await onlySplit(request, LISTING);
+  const cards = page.locator(".cards > li[data-model]");
+  const rows = page.locator("#table tbody tr[data-model]");
+  const order = (list: typeof cards) => list.evaluateAll((all) => all.map((el) => el.getAttribute("data-model")));
+  const [, ...later] = await cardPages(request, LISTING);
+  const table = await page.context().newPage();
+  await table.goto(await comparisonOf(request, LISTING));
+  const tableRows = table.locator("#table tbody tr[data-model]");
+  const total = await tableRows.count();
+  expect(total).toBeGreaterThan(CARDS_IN_HTML);
+  await expect(rows).toHaveCount(0);
+  for (const [key, direction] of [
+    ["weight", "asc"],
+    ["weight", "desc"],
+    ["capacity", "asc"],
+    ["capacity", "desc"],
+    ["price", "asc"],
+    ["gpl", "asc"],
+    ["maker", "asc"],
+  ] as const) {
+    const said = direction === "asc" ? "ascending" : "descending";
+    const heading = table.locator(`#table th[data-sort-key="${key}"]`);
+    for (let press = 0; press < 2 && (await heading.getAttribute("aria-sort")) !== said; press++) {
+      const before = await heading.getAttribute("aria-sort");
+      await heading.locator("button").press("Enter");
+      await expect(heading).not.toHaveAttribute("aria-sort", before ?? "none");
+    }
+    await expect(heading).toHaveAttribute("aria-sort", said);
+    const expected = await order(tableRows);
+    const sorted: (string | null)[] = [];
+    for (const path of [LISTING, ...later]) {
+      await page.goto(`${path}?sort=${key}-${direction}`);
+      const here = expected.slice(sorted.length, sorted.length + CARDS_IN_HTML);
+      await expect.poll(() => order(cards), `${path}, ${key} ${said}`).toEqual(here);
+      sorted.push(...here);
+    }
+    expect(sorted).toHaveLength(total);
+  }
+});
+
 test("loading the listing island shifts no layout", { tag: "@light" }, async ({ page }) => {
   await page.addInitScript(() => {
     (window as unknown as { cjShift: number }).cjShift = 0;
@@ -108,14 +216,20 @@ test("loading the listing island shifts no layout", { tag: "@light" }, async ({ 
       }
     }).observe({ type: "layout-shift", buffered: true });
   });
-  await page.goto(LISTING, { waitUntil: "load" });
-  await expect(page.locator("[data-facets][data-ready]")).toBeVisible();
-  const button = page.locator("#table .sort-btn").first();
-  await expect(button).toBeVisible();
-  await button.focus();
-  await expect(button).toHaveAttribute("data-ready", "");
-  await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
-  expect(await page.evaluate(() => (window as unknown as { cjShift: number }).cjShift)).toBe(0);
+  const split = await splitPages(page.request, LISTING);
+  for (const path of [ONE_PAGE_LIST, ...split]) {
+    const comparison = path === split.at(-1);
+    await page.goto(path, { waitUntil: "load" });
+    if (!comparison) await expect(page.locator("[data-facets][data-ready]")).toBeVisible();
+    if (comparison || path === ONE_PAGE_LIST) {
+      const button = page.locator("#table .sort-btn").first();
+      await expect(button).toBeVisible();
+      await button.focus();
+      await expect(button).toHaveAttribute("data-ready", "");
+    }
+    await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+    expect(await page.evaluate(() => (window as unknown as { cjShift: number }).cjShift), path).toBe(0);
+  }
 });
 
 test("every approved listing view loads in order on scroll and bag drawings load when selected", {
@@ -532,7 +646,7 @@ test("the table and cards start together and give the same order for each shared
   page,
 }) => {
   await comparisonFixture(page, LISTING);
-  await page.goto(LISTING);
+  await page.goto(ONE_PAGE_LIST);
   await page.locator("[data-facets-open]").click();
   const sort = page.locator("#cj-sort");
   await expect(sort).toBeVisible();

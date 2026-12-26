@@ -186,6 +186,16 @@ describe("the cards of a numbered list's other pages", () => {
     expect(status()).toBe("30 backpacks · Page 1 of 2");
   });
 
+  it("are offered as one card on a list of 21 with data saver on", async () => {
+    saveData = true;
+    history.replaceState(null, "", "/backpacks");
+    document.body.innerHTML = body;
+    for (const later of [...document.querySelectorAll("[data-other] li")].slice(1)) later.remove();
+    initDirectory(document);
+    await settle();
+    expect(button("Load 1 more card")).toBeDefined();
+  });
+
   it("say nothing when the background download fails, and offer to load them", async () => {
     net.answer.data = "down";
     start();
@@ -296,6 +306,23 @@ describe("when the other pages' cards cannot be had", () => {
     expect(shown()).toEqual(numbers(11, COUNT).toReversed());
     expect(button("Try again")).toBeUndefined();
   });
+});
+
+it("keeps a section's address after its link is followed, before and after the other pages' cards are in", async () => {
+  start();
+  const follow = (hash: string) => {
+    history.pushState(null, "", hash);
+    window.dispatchEvent(new PopStateEvent("popstate"));
+  };
+  follow("#about");
+  await vi.advanceTimersByTimeAsync(5_000);
+  await settle();
+  expect(location.pathname + location.hash).toBe("/backpacks#about");
+  follow("#packs");
+  await settle();
+  expect(location.pathname + location.hash).toBe("/backpacks#packs");
+  turnTo(2);
+  expect(location.pathname + location.hash).toBe("/backpacks/page/2");
 });
 
 it("restores a pending range on Back and keeps previews across numbered pages until a filter changes", async () => {

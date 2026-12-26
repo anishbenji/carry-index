@@ -5,7 +5,6 @@ import { expect, it } from "vitest";
 import { weightAssets } from "../build/weight-chart.ts";
 import { BackpacksPage } from "../src/BackpacksPage.tsx";
 import { BagCard, Card, cardHrefs } from "../src/Card.tsx";
-import { chartLayout } from "../src/chart.ts";
 import { filterModels, versionTokens, volumePills } from "../src/directory.ts";
 import { cardKeys, figuresText } from "../src/listing-view.ts";
 import { BagPage, comparisonData } from "../src/pages.tsx";
@@ -146,7 +145,7 @@ it("sorts the comparison by the smaller size in both directions", () => {
   });
 });
 
-it("leaves ranks, order, weight per litre, bands, filters and both charts as they are without it", async () => {
+it("leaves ranks, order, weight per litre, bands, filters and the chart as they are without it", async () => {
   const plain = [pair, single];
   const expanded = [
     { ...pair, builds: [expanding(heavy, 45), expanding(light, 45)] },
@@ -164,7 +163,6 @@ it("leaves ranks, order, weight per litre, bands, filters and both charts as the
     filtered: ["20-24", "30-34", "35-45", "46-"].map((band) =>
       filterModels(models, `?volume=${band}`).map(({ slug }) => slug),
     ),
-    layout: JSON.stringify(chartLayout(models)),
     weight: [...(await weightAssets(models)).files],
   });
   const before = await read(plain);

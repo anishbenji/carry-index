@@ -20,7 +20,7 @@ export interface ListingGeometry {
   fh: number;
   /** The back's own height-line foot, only where the front's would set it half a pixel off. */
   backFoot?: number;
-  /** A fitted ¾'s own height on the phone strip (`LISTING_FIT`), px. */
+  /** A fitted ¾'s own height on the phone strip (`LISTING_FIT`, `LISTING_ISO`), px. */
   isoHeight?: number;
   /** Without a side, the front shares the back's row and needs the same strap clearance. */
   frontHangs: boolean;

@@ -8,7 +8,6 @@ import { sitePages } from "../build/site.ts";
 import { weightAssets } from "../build/weight-chart.ts";
 import { BackpacksPage } from "../src/BackpacksPage.tsx";
 import { BagsPage } from "../src/BagsPage.tsx";
-import { chartLayout } from "../src/chart.ts";
 import { filterModels } from "../src/directory.ts";
 import { BagPage } from "../src/pages.tsx";
 import { initDirectory } from "../src/scripts/directory-dom.ts";
@@ -113,12 +112,7 @@ it("keeps the mark on /bags after a filter or sort writes the figure again", () 
   }
 });
 
-it("puts the marked volume with the bag's name in both charts", async () => {
-  const labels = chartLayout(all).labels.map(({ text }) => text);
-  expect(labels.filter((label) => label.includes("guess"))).toEqual([
-    expect.stringContaining(MARKED.replace(" L", "\u202fL")),
-  ]);
-  expect(labels).toContain("small");
+it("puts the marked volume with the bag's name in the chart", async () => {
   const data = [...(await weightAssets(all)).files]
     .filter(([file]) => file.endsWith(".json"))
     .map(([, body]) => JSON.parse(body));
@@ -132,6 +126,17 @@ it("puts the marked volume with the bag's name in both charts", async () => {
     ["small", false, undefined],
     ["large", false, undefined],
   ]);
+});
+
+it("marks it on the /pouches chart, in its data and in the pictures drawn from it", async () => {
+  const models = [guess, small, large].map((model) => ({ ...model, category: "pouch" as const }));
+  const spec = sitePages({ ...CATALOGUE, models, listing: [] }, {}).find(({ file }) => file === "pouches.html")?.page;
+  if (spec?.kind !== "backpacks") throw new Error("no /pouches");
+  const { files, frame } = await weightAssets(spec.models, spec.group?.scale);
+  const named = `guess, ${MARKED.replace(" L", "\u202fL")}`;
+  const data: { models: unknown[][] } = JSON.parse(files.get(frame.url.slice(1)) ?? "");
+  expect(new Set(data.models.map(([, , name]) => name))).toEqual(new Set([named, "large", "small"]));
+  for (const picture of [frame.phone, frame.wide]) expect(files.get(picture.slice(1))).toContain(`>${named}<`);
 });
 
 it("marks it in the sharing picture, and in a list's range only where an estimate sets an end", () => {

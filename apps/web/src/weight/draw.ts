@@ -132,7 +132,7 @@ export async function draw(
       txt(L - 7, 14, imperial ? "lb" : "g", "end"),
       txt(R, H - 3, "L"),
       ...axes,
-      ["path", { d: grid, stroke: "currentColor", opacity: 0.1 }],
+      ["path", { class: "grid", d: grid, stroke: "currentColor", opacity: 0.1 }],
     ],
   ];
   if (axesOnly) return { shapes: [axis], plot, screen: [], packed: [], unplaced: [], seen: "" };

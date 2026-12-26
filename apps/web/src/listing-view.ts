@@ -152,14 +152,21 @@ export const FAMILY_NOTES: ReadonlyMap<string, string> = new Map([
  */
 export const MAKER_NYLONS: ReadonlyMap<string, string> = new Map([
   ["Axoflux", "alpaka"],
+  ["Baida Nylon", "bellroy"],
   ["Element Coated Nylon", "bellroy"],
   ["Coated Baida Ripstop", "bellroy"],
   ["Dura Lite Nylon", "bellroy"],
   ["840d ballistic nylon 6", "evergoods"],
   ["420d High Tenacity Nylon", "evergoods"],
   ["210d HT nylon 6,6", "evergoods"],
+  ["CarbonLite", "fyro"],
+  ["Urban Ripstop", "moment"],
+  ["NEO Shield", "niid"],
   ["Versa Shell", "peak-design"],
   ["Mono Shell", "peak-design"],
+  ["Baby Ballistic", "pioneer-carry"],
+  ["MANDARIN", "pioneer-carry"],
+  ["Everlast Nylon", "scarters"],
 ]);
 
 function familyNote({ style, family }: PublicBuild["shellFabrics"][number]): string | undefined {

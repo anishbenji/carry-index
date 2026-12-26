@@ -1,6 +1,8 @@
 import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import { drawingPaint } from "./drawing-paint.ts";
+import { ONE_PAGE_LIST } from "./one-page.ts";
+import { onlySplit } from "./ready.ts";
 
 const LISTING = "/backpacks/uhmwpe";
 const BAG = "/bags/aer-travel-pack-4-28l";
@@ -121,78 +123,63 @@ test("forced colours paint drawing lines in the contrast theme despite either sa
   }
 });
 
-test("forced colours keep the chart's marks and legend visible on the contrast theme", { tag: "@desktop" }, async ({
+test("forced colours keep the chart's marks and key visible on the contrast theme", { tag: "@desktop" }, async ({
   page,
 }) => {
   await page.emulateMedia({ forcedColors: "active" });
-  // The chart uses content-visibility: auto; scroll it into view and wait a frame before awaiting transitions.
-  const settle = async () => {
-    await page.locator("#map").scrollIntoViewIfNeeded();
-    await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
-    // Checked on every frame: `finished` settles only when Chromium draws one, and a page at rest may never do so.
-    await page.waitForFunction(() => document.getAnimations().every((a) => a.playState === "finished"));
-  };
   for (const theme of SITE_THEMES) {
-    await open(page, "/pouches", theme);
-    const canvas = await style(page.locator("body"), "background-color");
-    const canvasText = await systemColour(page, "CanvasText");
-    for (const unit of ["metric", "imperial"] as const) {
-      if (unit === "imperial") {
-        await page.locator('[data-units-set="imperial"]').click();
-        await settle();
-      }
-      const hidden = unit === "metric" ? "u-i" : "u-m";
-      const ray = `.chart > g:not(.${unit === "metric" ? "no-m" : "no-i"}) .ray`;
-      const grid = `.chart .grid:not(.${hidden})`;
-      const painted: [string, string][] = [
-        [".chart .ax", "stroke"],
-        [ray, "stroke"],
-        [grid, "stroke"],
-        [".chart .lbl", "fill"],
-        [`.chart .tick:not(.${hidden})`, "fill"],
-        [`.chart .ray-l:not(.${hidden})`, "fill"],
-        [".chart .vbar.c-structured", "stroke"],
-        [".chart .dot.c-structured", "fill"],
-      ];
-      const text = new Set([".chart .lbl", `.chart .tick:not(.${hidden})`, `.chart .ray-l:not(.${hidden})`]);
-      for (const [selector, property] of painted) {
-        const what = `${theme}, ${unit}: ${selector}`;
-        const marks = await page.locator(selector).evaluateAll(
-          (els, name) =>
-            els.map((el) => {
+    for (const path of ["/pouches", "/backpacks"]) {
+      await open(page, path, theme);
+      const canvas = await style(page.locator("body"), "background-color");
+      const canvasText = await systemColour(page, "CanvasText");
+      const svg = page.locator("#vplot svg.chart");
+      await page.locator("#vplot").scrollIntoViewIfNeeded();
+      for (const [unit, name] of [
+        ["metric", "g"],
+        ["imperial", "lb"],
+      ] as const) {
+        await page.locator(`[data-units-set="${unit}"]`).click();
+        await expect(svg.locator("text").first()).toHaveText(name);
+        await expect(svg).toHaveAttribute("aria-busy", "false");
+        const painted = await svg.evaluate((root) => {
+          const all = (selector: string, paint: "fill" | "stroke") =>
+            [...root.querySelectorAll(selector)].map((el) => {
               const s = getComputedStyle(el);
-              const po = name === "stroke" ? s.strokeOpacity : name === "fill" ? s.fillOpacity : "1";
-              return { paint: s.getPropertyValue(name), fill: s.fill, opacity: s.opacity, po, dash: s.strokeDasharray };
-            }),
-          property,
-        );
-        expect(marks.length, `${what} drawn`).toBeGreaterThan(0);
-        for (const [i, mark] of marks.entries()) {
-          if (selector.includes(".vbar")) expect(mark.fill, `${what} #${i} fill`).toBe("none");
-          if (selector === grid) {
-            expect(mark.paint, `${what} grid colour`).toBe(canvasText);
-            expect(mark.dash, `${what} grid dash`).not.toBe("none");
+              return {
+                colour: s[paint],
+                alpha: Number(s.opacity) * Number(s[`${paint}Opacity`]),
+                dash: s.strokeDasharray,
+              };
+            });
+          return {
+            text: all("text", "fill"),
+            grid: all(":scope > g:first-of-type > path:last-child", "stroke"),
+            rays: all(".ray", "stroke"),
+            bars: all(".range-bar", "stroke"),
+            leaders: all(".leader", "stroke"),
+          };
+        });
+        for (const [what, paints] of Object.entries(painted)) {
+          const where = `${theme}, ${path}, ${unit}: ${what}`;
+          // With room beside every mark, no pouch's name needs a leader.
+          if (what !== "leaders" || path === "/backpacks") expect(paints.length, `${where} drawn`).toBeGreaterThan(0);
+          for (const { colour, alpha, dash } of paints) {
+            expect(colour, where).toBe(canvasText);
+            const [r, g, b] = channels(colour);
+            expect
+              .soft(contrast(over(`rgba(${r}, ${g}, ${b}, ${alpha})`, canvas), canvas), `${where} as painted`)
+              .toBeGreaterThanOrEqual(what === "text" ? 4.5 : 3);
+            // At full strength, dashes tell the grid from the marks and bars.
+            if (what === "grid") expect.soft(dash, `${where} dash`).not.toBe("none");
           }
-          if (selector === ray) {
-            expect(Number.parseFloat(mark.opacity), `${what} ray opacity`).toBe(1);
-            expect(mark.paint, `${what} ray colour`).toBe(canvasText);
-          }
-          const [r, g, b, a] = channels(mark.paint);
-          const alpha = a * Number.parseFloat(mark.po) * Number.parseFloat(mark.opacity);
-          const colour = over(`rgba(${r}, ${g}, ${b}, ${alpha})`, canvas);
-          expect(contrast(colour, canvas), `${what} #${i} ${property}`).toBeGreaterThanOrEqual(
-            text.has(selector) ? 4.5 : 3,
-          );
         }
       }
+      await page.locator('[data-units-set="metric"]').click();
     }
-    await page.locator('[data-units-set="metric"]').click();
-    await settle();
-    const swatch = await style(page.locator(".legend .lg.c-structured"), "background-color", "::before");
-    expect(channels(swatch)[3], `${theme}: structured swatch is filled`).toBe(1);
-    expect(contrast(swatch, canvas), `${theme}: structured swatch`).toBeGreaterThanOrEqual(3);
+    const canvas = await style(page.locator("body"), "background-color");
+    const canvasText = await systemColour(page, "CanvasText");
     // These lists load their chart, over lines the page draws, each with a stylesheet of its own.
-    for (const path of ["/backpacks", LISTING]) {
+    for (const path of ["/backpacks", "/pouches", LISTING]) {
       await open(page, path, theme);
       const rays = await page
         .locator(".chart > g:not(.no-m) .ray")
@@ -242,88 +229,95 @@ const systemColour = (page: Page, keyword: string) =>
     return colour;
   }, keyword);
 
-test("forced colours mark pressed toggles and checked pills by shape when Highlight matches the page", {
-  tag: "@desktop",
-}, async ({ page }) => {
-  await page.emulateMedia({ forcedColors: "active", reducedMotion: "reduce" });
-  const viewport = page.viewportSize();
-  for (const theme of SITE_THEMES) {
-    if (viewport) await page.setViewportSize(viewport);
-    await open(page, LISTING, theme);
-    await page.locator("[data-facets-open]").click();
-    const chips = page
-      .getByRole("group", { name: "Kind of pack" })
-      .getByRole("button", { name: /^(Structured|Ultralight)/ });
-    await chips.first().click();
-    await expect(page.locator(".card").filter({ visible: false }).first()).toBeAttached();
-    const shown = await page.locator(".card:visible:has(.bsw)").evaluateAll((els) => els.map((el) => el.id));
-    const builds = page.locator(`#${shown[0]} .bsw .pill`);
-    await page.mouse.move(0, 0);
-    const pairs: [Locator, Locator, "ButtonText" | "CanvasText", string][] = [
-      [
-        page.locator('[data-units-set="metric"]'),
-        page.locator('[data-units-set="imperial"]'),
-        "ButtonText",
-        "units switch",
-      ],
-      [chips.first(), chips.nth(1), "ButtonText", "class chip"],
-      [builds.first(), builds.nth(1), "CanvasText", "build pill"],
-    ];
-    for (const [on, off, keyword, what] of pairs) {
-      const ring = await insetRing(on);
-      expect(ring, `${theme}: ${what} ring`).toBe(await systemColour(page, keyword));
-      expect(ring, `${theme}: ${what} ring is not Highlight`).not.toBe(await systemColour(page, "Highlight"));
-      expect(await insetRing(off), `${theme}: ${what} unchosen has no ring`).toBeNull();
+for (const [path, where] of [
+  [ONE_PAGE_LIST, ""],
+  [LISTING, " on the published list's numbered pages"],
+] as const) {
+  test(`forced colours mark pressed toggles and checked pills by shape when Highlight matches the page${where}`, {
+    tag: "@desktop",
+  }, async ({ page, request }) => {
+    if (path === LISTING) await onlySplit(request, LISTING);
+    await page.emulateMedia({ forcedColors: "active", reducedMotion: "reduce" });
+    const viewport = page.viewportSize();
+    for (const theme of SITE_THEMES) {
+      if (viewport) await page.setViewportSize(viewport);
+      await open(page, path, theme);
+      await page.locator("[data-facets-open]").click();
+      const chips = page
+        .getByRole("group", { name: "Kind of pack" })
+        .getByRole("button", { name: /^(Structured|Ultralight)/ });
+      await chips.first().click();
+      if (path === LISTING) await expect(page.locator("[data-count]")).toHaveText(/^\d+ of \d+ /);
+      else await expect(page.locator(".card").filter({ visible: false }).first()).toBeAttached();
+      const shown = await page.locator(".card:visible:has(.bsw)").evaluateAll((els) => els.map((el) => el.id));
+      const builds = page.locator(`#${shown[0]} .bsw .pill`);
+      await page.mouse.move(0, 0);
+      const pairs: [Locator, Locator, "ButtonText" | "CanvasText", string][] = [
+        [
+          page.locator('[data-units-set="metric"]'),
+          page.locator('[data-units-set="imperial"]'),
+          "ButtonText",
+          "units switch",
+        ],
+        [chips.first(), chips.nth(1), "ButtonText", "class chip"],
+        [builds.first(), builds.nth(1), "CanvasText", "build pill"],
+      ];
+      for (const [on, off, keyword, what] of pairs) {
+        const ring = await insetRing(on);
+        expect(ring, `${theme}: ${what} ring`).toBe(await systemColour(page, keyword));
+        expect(ring, `${theme}: ${what} ring is not Highlight`).not.toBe(await systemColour(page, "Highlight"));
+        expect(await insetRing(off), `${theme}: ${what} unchosen has no ring`).toBeNull();
+        const highlightText = await systemColour(page, "HighlightText");
+        expect((await insetBands(on))?.edge, `${theme}: ${what} edge band`).toBe(highlightText);
+        expect(
+          contrast(highlightText, await systemColour(page, "Highlight")),
+          `${theme}: ${what} edge band on Highlight`,
+        ).toBeGreaterThanOrEqual(3);
+        // Playwright cannot customize forced-colors palettes; substitute Canvas/ButtonFace for Highlight to test low-contrast themes.
+        for (const match of ["Canvas", "ButtonFace"]) {
+          await on.evaluate((el: HTMLElement, value) => {
+            el.style.setProperty("background-color", value, "important");
+            el.style.setProperty("border-color", value, "important");
+          }, match);
+          const fill = await style(on, "background-color");
+          expect(fill, `${theme}: ${what} fill replaced by ${match}`).toBe(await systemColour(page, match));
+          const kept = await insetRing(on);
+          expect(kept, `${theme}: ${what} ring with Highlight = ${match}`).not.toBeNull();
+          expect(
+            contrast(kept as string, over(fill, await style(page.locator("body"), "background-color"))),
+            `${theme}: ${what} ring on ${match}`,
+          ).toBeGreaterThanOrEqual(3);
+        }
+      }
+      await chips.first().click();
+      await page.setViewportSize({ width: 390, height: 844 });
+      await open(page, BAG, theme);
+      const views = page.locator(".vsw");
+      const toggle = views.locator("input");
+      await toggle.uncheck();
+      expect(await insetRing(views)).toBeNull();
+      await toggle.check();
+      await page.mouse.move(0, 0);
+      expect(await insetRing(views)).toBe(await systemColour(page, "CanvasText"));
       const highlightText = await systemColour(page, "HighlightText");
-      expect((await insetBands(on))?.edge, `${theme}: ${what} edge band`).toBe(highlightText);
-      expect(
-        contrast(highlightText, await systemColour(page, "Highlight")),
-        `${theme}: ${what} edge band on Highlight`,
-      ).toBeGreaterThanOrEqual(3);
-      // Playwright cannot customize forced-colors palettes; substitute Canvas/ButtonFace for Highlight to test low-contrast themes.
+      expect((await insetBands(views))?.edge).toBe(highlightText);
+      expect(contrast(highlightText, await systemColour(page, "Highlight"))).toBeGreaterThanOrEqual(3);
       for (const match of ["Canvas", "ButtonFace"]) {
-        await on.evaluate((el: HTMLElement, value) => {
+        await views.evaluate((el: HTMLElement, value) => {
           el.style.setProperty("background-color", value, "important");
           el.style.setProperty("border-color", value, "important");
         }, match);
-        const fill = await style(on, "background-color");
-        expect(fill, `${theme}: ${what} fill replaced by ${match}`).toBe(await systemColour(page, match));
-        const kept = await insetRing(on);
-        expect(kept, `${theme}: ${what} ring with Highlight = ${match}`).not.toBeNull();
+        const fill = await style(views, "background-color");
+        expect(fill).toBe(await systemColour(page, match));
+        const ring = await insetRing(views);
+        expect(ring).not.toBeNull();
         expect(
-          contrast(kept as string, over(fill, await style(page.locator("body"), "background-color"))),
-          `${theme}: ${what} ring on ${match}`,
+          contrast(ring as string, over(fill, await style(page.locator("body"), "background-color"))),
         ).toBeGreaterThanOrEqual(3);
       }
     }
-    await chips.first().click();
-    await page.setViewportSize({ width: 390, height: 844 });
-    await open(page, BAG, theme);
-    const views = page.locator(".vsw");
-    const toggle = views.locator("input");
-    await toggle.uncheck();
-    expect(await insetRing(views)).toBeNull();
-    await toggle.check();
-    await page.mouse.move(0, 0);
-    expect(await insetRing(views)).toBe(await systemColour(page, "CanvasText"));
-    const highlightText = await systemColour(page, "HighlightText");
-    expect((await insetBands(views))?.edge).toBe(highlightText);
-    expect(contrast(highlightText, await systemColour(page, "Highlight"))).toBeGreaterThanOrEqual(3);
-    for (const match of ["Canvas", "ButtonFace"]) {
-      await views.evaluate((el: HTMLElement, value) => {
-        el.style.setProperty("background-color", value, "important");
-        el.style.setProperty("border-color", value, "important");
-      }, match);
-      const fill = await style(views, "background-color");
-      expect(fill).toBe(await systemColour(page, match));
-      const ring = await insetRing(views);
-      expect(ring).not.toBeNull();
-      expect(
-        contrast(ring as string, over(fill, await style(page.locator("body"), "background-color"))),
-      ).toBeGreaterThanOrEqual(3);
-    }
-  }
-});
+  });
+}
 
 test("a pressed toggle keeps its label at AA contrast against its fill under the pointer", { tag: "@desktop" }, async ({
   page,
