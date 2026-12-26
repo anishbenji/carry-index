@@ -24,7 +24,7 @@ An independent fact-check on 23 Oct 2026 compared every number and claim on this
 - Creep in bag fabric (no measurement found).
 - Fibre UV data for fabric rather than rope.
 
-## Sources (42, numbered as on the page)
+## Sources (47, numbered as on the page)
 
 1. [MiniFIBERS — Dyneema SK crimped staple data sheet](https://www.minifibers.com/files/TD/PI-TDS_Dyneema-SK-Crimped-Staple.pdf) — undated
 2. [Avient — Techtextil 2026 release](https://www.avient.com/es/node/25920) — 15 Apr 2026
@@ -72,3 +72,4 @@ An independent fact-check on 23 Oct 2026 compared every number and claim on this
 44. [ALPAKA — Flight Pouch Pro, Ultradyne](https://alpakagear.com/products/flight-pouch-pro-ultradyne)
 45. [ALPAKA — Flight Sling 1L, Ultradyne](https://alpakagear.com/products/flight-sling-1l-ultradyne)
 46. [ALPAKA — Flight Sling 2L, Ultradyne](https://alpakagear.com/products/flight-sling-2l-ultradyne)
+47. [ALPAKA — Elements Tech Case Max](https://alpakagear.com/products/elements-tech-case-max)
