@@ -340,8 +340,10 @@ for (const [path, types, fabric, label] of [
       };
     }, label);
     // The rest are dimmed. A bag stays when any of its versions is in the fabric.
+    const charted = await chartedBags(page.request, path);
     const matching = exportedModels().filter(
       (m) =>
+        charted.includes(m.slug) &&
         types.some((type) => type === m.category) &&
         m.builds.some((b) => [b.fabric, ...(b.alsoFabrics ?? [])].includes(fabric)),
     );
@@ -359,7 +361,8 @@ for (const matches of [0, 1])
       category,
       fabrics: builds.flatMap((b) => [b.fabric, ...(b.alsoFabrics ?? [])]),
     }));
-    const pouches = models.filter(({ category }) => category === "pouch");
+    const charted = await chartedBags(page.request, "/pouches");
+    const pouches = models.filter(({ slug }) => charted.includes(slug));
     const filter = models
       .flatMap(({ fabrics }) => fabrics)
       .map((fabric) => ({ fabric, left: pouches.filter((p) => p.fabrics.includes(fabric)).map((p) => p.slug) }))
