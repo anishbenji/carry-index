@@ -1208,7 +1208,7 @@ describe("staticSite", () => {
       const doc = parse(`fabrics/${id}${own ? "-makers" : ""}.html`);
       const list = [...doc.querySelectorAll(own ? "main h2, main li" : "section:has(> h2#fabric-bags) :is(h3, li)")];
       const makers: string[] = [];
-      const rows: { row: string; text: string; before: string; after: string }[] = [];
+      const rows: { row: string; text: string; label: string | null; before: string; after: string }[] = [];
       for (const el of list) {
         if (el.id === "fabric-bags") break;
         if (el.tagName !== "LI") {
@@ -1220,6 +1220,7 @@ describe("staticSite", () => {
           rows.push({
             row: `${makers.at(-1)} | ${style} | ${a.getAttribute("href")}`,
             text: a.textContent ?? "",
+            label: a.getAttribute("aria-label"),
             before: el.textContent ?? "",
             after: a.nextSibling?.textContent ?? "",
           });
@@ -1245,8 +1246,9 @@ describe("staticSite", () => {
       for (const { row, name, builds } of expected) {
         const shown = rows.find((r) => r.row === row);
         if (!shown) throw new Error(row);
-        // The whole name, or only its size after the name the sizes share.
+        // The whole name, or only its size after the name the sizes share. Read on its own, the link still names the bag.
         expect(name.endsWith(shown.text), row).toBe(true);
+        expect(shown.label ?? shown.text, row).toBe(name);
         expect(shown.before, row).toContain(name.slice(0, name.length - shown.text.length));
         // Every status the row gives, on the versions it names or on all of them, is what each version's record says.
         const parts = (/^ \((.*?)\)(?=, | and |\.$)/.exec(shown.after)?.[1] ?? "").split("; ").filter(Boolean);

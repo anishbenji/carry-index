@@ -49,12 +49,17 @@ function statuses(builds: readonly PublicBuild[]): string {
 }
 
 /** The bag's link, to the version when the row is about one of several, and what is true of the versions in the row. */
-function entryLink({ model, builds }: Entry, label: string): Inline[] {
+function entryLink({ model, builds }: Entry, shown: string): Inline[] {
   const [only, ...others] = builds;
   const one = only && !others.length && allVersions(model).length > 1;
   const status = statuses(builds);
   return [
-    { kind: "link", href: one ? versionPath(model.slug, only.slug) : bagPath(model.slug), content: [text(label)] },
+    {
+      kind: "link",
+      href: one ? versionPath(model.slug, only.slug) : bagPath(model.slug),
+      content: [text(shown)],
+      ...(shown !== model.name && { label: model.name }),
+    },
     ...(status ? [text(status)] : []),
   ];
 }
