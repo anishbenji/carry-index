@@ -348,20 +348,26 @@ for (const matches of [0, 1])
   }) => {
     const models = exportedModels()
       .filter(hasVolume)
-      .map(({ slug, category, builds }) => ({
+      .map(({ slug, brand, category, builds }) => ({
         slug,
+        maker: makerId(brand),
         category,
         fabrics: builds.flatMap((b) => [b.fabric, ...(b.alsoFabrics ?? [])]),
       }));
     const pouches = models.filter(({ category }) => category === "pouch");
-    const filter = models
-      .flatMap(({ fabrics }) => fabrics)
-      .map((fabric) => ({ fabric, left: pouches.filter((p) => p.fabrics.includes(fabric)).map((p) => p.slug) }))
+    // Pouches may come in every fabric, but not each maker's in every one, so none are left by a maker and a fabric
+    // it does not use.
+    const filter = pouches
+      .flatMap(({ maker }) => pouches.flatMap(({ fabrics }) => fabrics.map((fabric) => ({ maker, fabric }))))
+      .map(({ maker, fabric }) => ({
+        query: matches ? `fabric=${fabric}` : `maker=${maker}&fabric=${fabric}`,
+        left: pouches.filter((p) => p.fabrics.includes(fabric) && (matches || p.maker === maker)).map((p) => p.slug),
+      }))
       .find(({ left }) => left.length === matches);
-    if (!filter) throw new Error(`no fabric leaves ${matches} of the pouches`);
+    if (!filter) throw new Error(`no filter leaves ${matches} of the pouches`);
     const other = pouches.find(({ slug }) => !filter.left.includes(slug))?.slug;
 
-    await gotoReady(page, `/pouches?fabric=${filter.fabric}#map`);
+    await gotoReady(page, `/pouches?${filter.query}#map`);
     const plot = page.locator("#vplot");
     await plot.scrollIntoViewIfNeeded();
     const svg = plot.locator("svg.chart");
@@ -402,7 +408,7 @@ for (const matches of [0, 1])
     }
 
     await plot.getByRole("button", { name: "Clear filters" }).click();
-    await expect(page).not.toHaveURL(/fabric=/);
+    await expect(page).not.toHaveURL(/maker=|fabric=/);
     await expect(plot.locator("[data-dim]")).toHaveCount(0);
     await expect(svg).toHaveAttribute("aria-busy", "false");
     await expect(pick.locator("option")).toHaveCount(pouches.length + 1);
