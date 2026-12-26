@@ -13,6 +13,7 @@ import { DRAWING_BANDS, DRAWING_OVERRIDES, drawingScaleCss, drawingScales } from
 import type { renderBody } from "../src/render.tsx";
 import { NOT_FOUND_FILE } from "../src/routes.ts";
 import { BOOT_SCRIPT_MAX_BYTES, bootScript, footerBootScript } from "../src/scripts/boot.ts";
+import { sizedModels } from "../src/view.ts";
 import { backpacksPageChecks } from "./backpack-size.ts";
 import { listingGeometryCss } from "./drawings.ts";
 import { fitAssets } from "./fit.ts";
@@ -344,7 +345,7 @@ export function staticSite(options: StaticSiteOptions): Plugin {
       plots.clear();
       if (options.allowedScripts?.includes("bags"))
         for (const { file, page } of siteData.pages)
-          if (page.kind === "backpacks" && page.models.length > 0 && !page.fallback)
+          if (page.kind === "backpacks" && sizedModels(page.models).length > 0 && !page.fallback)
             plots.set(file, await weightAssets(page.models, page.group?.scale, page.fabric?.id));
       if (plots.size) {
         this.emitFile({ type: "chunk", id: resolve(scriptsDir, "weight-chart.ts"), name: "weight-chart" });

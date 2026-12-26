@@ -69,6 +69,24 @@ function orderedFigures(versions: readonly PublicBuild[], read: (build: PublicBu
   return groupFigures(versions, read).sort((a, b) => a.value - b.value);
 }
 
+/** A version whose maker publishes its volume: what the charts and the size groups are made of. */
+export type SizedBuild = PublicBuild & { capacityLitres: number };
+export const isSized = (build: PublicBuild): build is SizedBuild => build.capacityLitres !== null;
+
+export function litresOf(build: PublicBuild): number {
+  if (!isSized(build)) throw new Error(`${build.slug} has no volume`);
+  return build.capacityLitres;
+}
+
+/** The bags with only their versions that have a volume, for the charts; a bag with none is left out. */
+export function sizedModels(models: readonly PublicModel[]): PublicModel[] {
+  return models.flatMap((model) => {
+    const builds = model.builds.filter(isSized);
+    if (builds.length === model.builds.length) return [model];
+    return builds.length ? [{ ...model, builds, catalogueBuilds: allVersions(model) }] : [];
+  });
+}
+
 /** Sizes in order, then a pocket with no size, then not known. */
 const laptopOrder = (figure: LaptopFigure | null) => (figure ? (figure.inches ?? 1000) : 1001);
 
@@ -79,7 +97,19 @@ function ends(figures: readonly BagEndpoint<number>[]): BagRange {
   return [low, high];
 }
 
-export const valuesOf = ([low, high]: BagRange): Range => [low.value, high.value];
+/** The ends of a figure some versions go without, or null when none has it. */
+function endsOfStated(versions: readonly PublicBuild[], read: (build: PublicBuild) => number | null): BagRange | null {
+  const figures = groupFigures(versions, read).flatMap(({ value, versions }) =>
+    value === null ? [] : [{ value, versions }],
+  );
+  return figures.length > 0 ? ends(figures.sort((a, b) => a.value - b.value)) : null;
+}
+
+export function valuesOf(range: BagRange): Range;
+export function valuesOf(range: BagRange | null): Range | null;
+export function valuesOf(range: BagRange | null): Range | null {
+  return range && [range[0].value, range[1].value];
+}
 
 export function poundsOf([low, high]: BagRange): readonly [string, string] {
   const first = formatPounds(low.versions[0].imperialWeight);
@@ -112,8 +142,8 @@ export function modelSummary(model: PublicModel): BagSummary {
     weight: ends(orderedFigures(current, (b) => b.weightGrams)),
     pounds: ends(poundValues),
     poundValues,
-    capacity: ends(orderedFigures(current, (b) => b.capacityLitres)),
-    gramsPerLitre: ends(orderedFigures(current, (b) => b.gramsPerLitre)),
+    capacity: endsOfStated(current, (b) => b.capacityLitres),
+    gramsPerLitre: endsOfStated(current, (b) => b.gramsPerLitre),
     prices,
     priced: current.filter((b) => b.listPrice !== null).length,
     fabrics: groupFigures(versions, (b) => fabricGrade(b) || formatFabric(b.fabric)),
@@ -132,9 +162,17 @@ export function modelSummary(model: PublicModel): BagSummary {
  */
 export function bagExpandsTo(model: PublicModel): number | undefined {
   const { capacity, current } = modelSummary(model);
+  if (!capacity) return undefined;
   const litres = current[0].expandsTo?.litres;
   const shared = capacity[0].value === capacity[1].value && current.every((b) => b.expandsTo?.litres === litres);
   return shared ? litres : undefined;
+}
+
+/** "1 of 2 stated" for a bag with a volume on some of the versions its range covers, else "". */
+export function volumesStated(model: PublicModel): string {
+  const { current } = modelSummary(model);
+  const stated = current.filter(isSized).length;
+  return stated > 0 && stated < current.length ? `${stated} of ${current.length} stated` : "";
 }
 
 /** Bags of one weight go by name, or with `keepTies` stay in the order given. */
@@ -152,11 +190,12 @@ const rangeOf = (values: readonly number[]): Range => [Math.min(...values), Math
 
 export function listingStats(models: readonly PublicModel[]) {
   const summaries = models.map(modelSummary);
+  const volumes = summaries.flatMap((s) => valuesOf(s.capacity) ?? []);
   return {
     weight: rangeOf(summaries.flatMap((s) => valuesOf(s.weight))),
     pounds: poundsOf(ends(summaries.flatMap((s) => s.pounds).sort((a, b) => a.value - b.value))),
-    capacity: rangeOf(summaries.flatMap((s) => valuesOf(s.capacity))),
-    gramsPerLitre: rangeOf(summaries.flatMap((s) => valuesOf(s.gramsPerLitre))),
+    capacity: volumes.length > 0 ? rangeOf(volumes) : null,
+    gramsPerLitre: rangeOf(summaries.flatMap((s) => valuesOf(s.gramsPerLitre) ?? [])),
     price: rangeOf(summaries.flatMap((s) => s.prices.flatMap((p) => valuesOf(p.range)))),
   };
 }

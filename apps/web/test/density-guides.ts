@@ -23,7 +23,7 @@ export function guidesFor(
   builds: readonly Pick<PublicBuild, "weightGrams" | "capacityLitres">[],
 ): number[] {
   if (!builds.length) throw new Error(`the ${list} chart has no bags`);
-  const densities = builds.map((b) => b.weightGrams / b.capacityLitres);
+  const densities = builds.flatMap((b) => (b.capacityLitres === null ? [] : b.weightGrams / b.capacityLitres));
   const gramsPerLitre = (line: number) => (unit === "g/L" ? line : 453.59237 / line);
   const lines = LINES[list][unit];
   const past = lines.findLastIndex((line) => gramsPerLitre(line) >= Math.max(...densities));

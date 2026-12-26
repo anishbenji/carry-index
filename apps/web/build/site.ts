@@ -29,7 +29,7 @@ import {
   pageNumber,
   TYPE_GROUPS,
 } from "../src/routes.ts";
-import { listingRanks, listingStats, modelsByLightest } from "../src/view.ts";
+import { isSized, listingRanks, listingStats, modelsByLightest } from "../src/view.ts";
 import { checkBackpacksPage } from "./backpack-size.ts";
 import {
   checkServedPolicy,
@@ -139,8 +139,9 @@ export interface PageSpec {
 }
 
 function listDescription(models: readonly PublicModel[], what: string): string {
-  const [low, high] = listingStats(models).capacity;
-  return `${models.length} ${what}, from ${low} to ${formatCapacity(high)}, compared by weight, volume and price.`;
+  const { capacity } = listingStats(models);
+  const sizes = capacity ? ` from ${capacity[0]} to ${formatCapacity(capacity[1])},` : "";
+  return `${models.length} ${what},${sizes} compared by weight, volume and price.`;
 }
 
 /**
@@ -163,7 +164,7 @@ export function sitePages(catalogue: PublicCatalogue, drawings: Readonly<Record<
     return {
       file: bagFile(model.slug),
       title: `${name} · ${SITE}`,
-      description: `Weight, volume and fabric of every version of the ${name}.`,
+      description: `${model.builds.every(isSized) ? "Weight, volume and fabric" : "Weight and fabric"} of every version of the ${name}.`,
       page: {
         kind: "bag",
         model,

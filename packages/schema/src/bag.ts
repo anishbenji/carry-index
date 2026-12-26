@@ -13,7 +13,8 @@ export const bagSchema = z.strictObject({
   name: z.string().min(1),
   brand: z.string().min(1),
   weightGrams: z.int().positive(),
-  capacityLitres: z.number().positive(),
+  /** Null where the maker publishes none, which the data must state (`volume_l: not_stated`) with a check. */
+  capacityLitres: z.number().positive().nullable(),
   fabric: z.enum(FABRICS),
   /** The other fabrics a build sold in more than one is listed under, after `fabric`; absent for a build in one. */
   alsoFabrics: z
