@@ -80,6 +80,14 @@
 #vplot bdi > :not([hidden]) {
   display: inline-block;
 }
+/* A shared Type can leave out fabrics the still picture's key lists, and the rest would move up after it was painted.
+   With scripts the key waits for the live chart. If that never comes, it shows after five seconds (`listing.css`). */
+@media screen {
+  :root[data-js] #packs:has([data-types]) ~ #map #vplot:has(img) small > bdi:last-of-type {
+    visibility: hidden;
+    animation: show 0s 5s forwards;
+  }
+}
 #vplot bdi > ::before {
   content: "● ";
   color: var(--ink);

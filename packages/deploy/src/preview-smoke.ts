@@ -89,9 +89,10 @@ export async function smoke(dir: string, origin: string, read: Read, mainRedirec
   );
   if (builtPages(dir).includes("/slings")) {
     for (const slash of ["", "/"]) {
-      retired.add(`/crossbodies${slash} /bags#crossbodies 302`);
+      retired.add(`/crossbodies${slash} /bags#crossbodies 302`).add(`/hip-packs${slash} /bags#hip-packs 302`);
       if (
         !present.has(`/crossbodies${slash} /slings#type=crossbody 302`) ||
+        !present.has(`/hip-packs${slash} /slings#type=hip-pack 302`) ||
         rulesToCheck.some((rule) => rule.startsWith(`/slings${slash} `))
       )
         throw new Error("invalid combined listing redirects");
