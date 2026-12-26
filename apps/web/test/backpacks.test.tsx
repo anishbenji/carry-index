@@ -347,7 +347,7 @@ describe("backpack listing", () => {
     to.dispatchEvent(new Event("change"));
     expect(preview?.checked).toBe(false);
     expect(status?.textContent).toBe("");
-    document.querySelector<HTMLButtonElement>("#cj-sort + button")?.click();
+    document.querySelector<HTMLButtonElement>("#facets > button:last-child")?.click();
     expect(first()).toBe("bag-mixed");
     expect(row?.querySelector(".price-cell")?.textContent).toMatch(/100.*300/);
     dispose();

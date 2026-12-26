@@ -22,7 +22,7 @@ import {
 import { add } from "./verified-asset.ts";
 import { bagValue, directoryValue, selectedValue, selection } from "./version-selection.ts";
 
-// The panel's order. Volume leads: it is in the page from the start and never hides, while the other groups arrive with
+// The filters' order, below Sort. Volume leads: it is in the page from the start and never hides, while the other groups arrive with
 // the later cards and shrink as choices narrow them, which would move it if they came first.
 const KEYS = ["volume", ...GROUP_KEYS] as const;
 type Key = (typeof KEYS)[number];
@@ -434,7 +434,7 @@ export function initDirectory(doc: Document): void {
   }
 
   let addGroups: (() => void) | undefined;
-  /** Fills the panel: a fieldset of pills per key, then the sort. Returns what brings it up to date. */
+  /** Fills the panel: the sort, a fieldset of pills per key, then Reset filters. Returns what brings it up to date. */
   const build = (): (() => void) => {
     // Transfer the no-script bookmark targets to the controls as the panel is built.
     if (count.id === "cj-sort") {
@@ -524,8 +524,9 @@ export function initDirectory(doc: Document): void {
       change(true);
       openButton.focus({ preventScroll: true });
     });
-    field.append(reset);
-    panel.append(...groups.map(({ box }) => box), field);
+    reset.style.justifySelf = "start";
+    panel.prepend(field);
+    panel.append(...groups.map(({ box }) => box), reset);
     if (LARGE && !counted)
       addGroups = () => {
         stored = rows.flatMap((row) => row.versions.flatMap((version) => version.tokens));

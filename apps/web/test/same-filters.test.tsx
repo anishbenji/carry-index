@@ -114,6 +114,24 @@ describe.each(PAGES)("%s", (path) => {
     expect(offered("Fabric")).toEqual(["Canvas (1)", "Nylon (1)", "Polyester (1)", "UHMWPE (1)"]);
   });
 
+  it("puts Sort first in the panel and Reset filters last, in the order the keyboard goes", () => {
+    open(path);
+    openPanel(document);
+    const controls = [...document.querySelectorAll<HTMLElement>("#facets :is(select, input, button)")];
+    expect(controls[0]).toBe(sorter());
+    expect(controls.at(-1)).toBe(reset());
+    expect(controls.every((el) => el.tabIndex === 0)).toBe(true);
+    const count = () => document.querySelector("[data-count]")?.textContent;
+    const total = count();
+    sorter().focus();
+    sortBy("weight-desc");
+    expect([document.activeElement, count()]).toEqual([sorter(), `${total} · Weight: heaviest first`]);
+    press("Maker", "Bravo");
+    expect(count()).toMatch(/^1 of 4 \w+ · Weight: heaviest first$/);
+    reset()?.click();
+    expect([sorter().value, count()]).toEqual(["weight-desc", `${total} · Weight: heaviest first`]);
+  });
+
   it("filters by maker and kind, keeps them in the address, and resets them", () => {
     open(path);
     openPanel(document);

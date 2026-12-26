@@ -715,6 +715,7 @@ contract shared with the v29 page templates:
   Every list, `/bags` included, offers the same filters and sorts: `<FacetControls />` works out from the page's bags what
   the script needs, and takes no choice of filters from the page. A group whose values narrow nothing is not shown, the
   volume buttons too, whose From and To fields stay; the fabric sort needs two fabric labels and the price sort a price.
+  Sort comes first in the panel, in the markup too (owner, 26 Dec 2026, D920), and Reset filters last.
   Only a list of several types has Type as well. Reset filters clears every filter, Type included, and keeps the sort.
   The script reuses the build-time volume pills, builds the maker, kind, fabric, style and carry filters and the sort
   from the rows' data, and writes the choice to the address, as
