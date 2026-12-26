@@ -1947,3 +1947,151 @@ troubadour-fortiweave:
     basis: page
     method: Fabric line in the maker's page data; the visible text says water-resistant fabric
     fields: [name]
+
+pioneer-10xd:
+  name: 10XD
+  maker: Pioneer Carry
+  family: nylon
+  fibre: nylon with 20% UHMWPE
+  construction: Ripstop weave of high-density nylon and UHMWPE with a DWR coating
+  uhmwpe_role: not-published
+  uhmwpe_content:
+    published: true
+    statement: Pioneer gives 20% ultra-high-molecular-weight polyethylene and 80% high-density nylon.
+    source: https://pioneercarry.com/pages/materials
+  in_uhmwpe_section:
+    decision: not-applicable
+    reasons: 10XD is outside the UHMWPE section.
+  checks:
+  - date: '2026-12-25'
+    source: pioneer-carry-materials
+    basis: page
+    method: Maker's materials page
+    fields: [name, uhmwpe_content]
+    note: Does not say which yarns are UHMWPE, or give a denier or mill.
+
+pioneer-raide-tx50:
+  name: TX50
+  maker: Not stated
+  family: TX50
+  fibre: UHMWPE
+  construction: 50D high-tenacity polyester with a UHMWPE crossply
+  uhmwpe_role: fibre-layer
+  uhmwpe_content:
+    published: false
+    statement: The shop gives a UHMWPE crossply and no percentage.
+    source: https://urbancred.com/products/global-pouch-raide-x-pioneer-limited-edition
+  in_uhmwpe_section:
+    decision: not-applicable
+    reasons: Used here only on a pouch.
+  checks:
+  - date: '2026-12-25'
+    source: urban-cred-pioneer-global-pouch-raide
+    basis: page
+    method: Shop page, specification line
+    fields: [name, uhmwpe_role]
+    note: No page read names the mill.
+
+bellroy-recycled-ripstop:
+  name: Recycled Ripstop
+  maker: Bellroy
+  family: polyester
+  uhmwpe_role: none
+  uhmwpe_content:
+    published: false
+  in_uhmwpe_section:
+    decision: not-applicable
+  checks:
+  - date: '2026-12-25'
+    source: bellroy-tech-kit
+    basis: page
+    method: The catalogue record behind the maker's product page, by colour
+    fields: [name]
+    note: That record gives the item 50 to 55% recycled polyester in this fabric, where Baida Nylon gives it recycled nylon. No denier, coating or mill.
+
+bellroy-ribba-weave:
+  name: Ribba Weave
+  maker: Bellroy
+  family: polyester
+  uhmwpe_role: none
+  uhmwpe_content:
+    published: false
+  in_uhmwpe_section:
+    decision: not-applicable
+  checks:
+  - date: '2026-12-25'
+    source: bellroy-tech-kit
+    basis: page
+    method: The catalogue record behind the maker's product page, by colour
+    fields: [name]
+    note: That record gives the item 50 to 55% recycled polyester in this fabric, where Baida Nylon gives it recycled nylon. No denier, coating or mill.
+  - date: '2026-12-26'
+    source: bellroy-our-materials
+    basis: page
+    method: Maker's materials page
+    fields: [name]
+    note: Gives a canvas feel, a matte look and the colours Slate and Eucalyptus. No fibre.
+
+bellroy-looma-weave:
+  name: Looma Weave
+  maker: Bellroy
+  family: polyester
+  uhmwpe_role: none
+  uhmwpe_content:
+    published: false
+  in_uhmwpe_section:
+    decision: not-applicable
+  checks:
+  - date: '2026-12-25'
+    source: bellroy-tech-kit
+    basis: page
+    method: The catalogue record behind the maker's product page, by colour
+    fields: [name]
+    note: That record gives the item 50 to 55% recycled polyester in this fabric, where Baida Nylon gives it recycled nylon. No denier, coating or mill.
+  - date: '2026-12-26'
+    source: bellroy-our-materials
+    basis: page
+    method: Maker's materials page
+    fields: [name]
+    note: Gives a textural weave and the colours Saltbush and Navy. No fibre.
+
+bellroy-dura-polyester:
+  name: Dura Polyester
+  maker: Bellroy
+  family: polyester
+  uhmwpe_role: none
+  uhmwpe_content:
+    published: false
+  in_uhmwpe_section:
+    decision: not-applicable
+  checks:
+  - date: '2026-12-25'
+    source: bellroy-tech-kit
+    basis: page
+    method: The catalogue record behind the maker's product page, by colour
+    fields: [name]
+    note: That record gives the item 50 to 55% recycled polyester in this fabric, where Baida Nylon gives it recycled nylon. No denier, coating or mill.
+
+bellroy-dura-lite-ripstop:
+  name: Dura Lite Ripstop
+  maker: Bellroy
+  family: polyester
+  construction: Diamond and square grid ripstops in two tones
+  uhmwpe_role: none
+  uhmwpe_content:
+    published: false
+  in_uhmwpe_section:
+    decision: not-applicable
+  checks:
+  - date: '2026-12-25'
+    source: bellroy-tech-kit
+    basis: page
+    method: The catalogue record behind the maker's product page, by colour
+    fields: [name]
+    note: That record gives the item 50 to 55% recycled polyester in this fabric, where Baida Nylon gives it recycled nylon. No denier, coating or mill.
+  - date: '2026-12-26'
+    source: bellroy-our-materials
+    basis: page
+    method: Maker's materials page
+    fields: [name]
+    note: Gives the two ripstop grids and the colour Arcade Grey. No fibre.

@@ -2862,6 +2862,12 @@ const approved: Record<string, { versions: string[]; comparison?: string }> = {
   "pioneer-carry/pioneer-carry-threshold-pack": { versions: ["pioneer-carry-threshold-pack-mandarin-840"] },
   "pioneer-carry/pioneer-carry-duration-pack": { versions: ["pioneer-carry-duration-pack-mandarin-840"] },
   "pioneer-carry/pioneer-carry-savant-pack": { versions: ["pioneer-carry-savant-pack-mandarin-840"] },
+  "pioneer-carry/pioneer-carry-global-pouch": {
+    versions: ["pioneer-carry-global-pouch-10xd", "pioneer-carry-global-pouch-raide"],
+  },
+  "bellroy/bellroy-tech-kit": { versions: ["bellroy-tech-kit"] },
+  "bellroy/bellroy-tech-kit-compact": { versions: ["bellroy-tech-kit-compact"] },
+  "bellroy/bellroy-lite-tech-kit": { versions: ["bellroy-lite-tech-kit"] },
   "troubadour/troubadour-apex-backpack-4-0-22l": { versions: ["apex-backpack-4-0-22l-fortiweave"] },
   "troubadour/troubadour-apex-slim-backpack-16l": { versions: ["apex-slim-backpack-16l-fortiweave"] },
   "troubadour/troubadour-apex-travel-backpack-33l": { versions: ["apex-travel-backpack-33l-fortiweave"] },

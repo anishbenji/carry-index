@@ -1,0 +1,115 @@
+model:
+  id: bellroy-tech-kit-compact
+  brand: bellroy
+  label: Tech Kit Compact
+  family: Tech Kit
+  category: pouch
+  sub_styles: [tech-pouch]
+  carry_modes: [hand]
+  use: [edc, travel]
+  build_class: structured
+  drawings:
+  - file: drawings/bellroy-tech-kit-compact/sketch/bellroy-tech-kit-compact-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: bellroy-tech-kit-compact
+    credit: Carry Journal
+    permission: own
+  - file: drawings/bellroy-tech-kit-compact/sketch/bellroy-tech-kit-compact-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: bellroy-tech-kit-compact
+    credit: Carry Journal
+    permission: own
+  - file: drawings/bellroy-tech-kit-compact/sketch/bellroy-tech-kit-compact-sketch-open.svg
+    kind: drawing
+    view: open
+    label: Opened flat
+    shows_variant: bellroy-tech-kit-compact
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews: []
+  pitch:
+    text: "A compact pouch for a charger and a standard mouse."
+    basis: ours
+    decided: '2026-12-26'
+    source: bellroy-tech-kit-compact
+variants:
+- id: bellroy-tech-kit-compact
+  name: Tech Kit Compact
+  page: bellroy-tech-kit-compact
+  link:
+    url: https://bellroy.com/products/tech-kit?size=compact
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell:
+    - bellroy-recycled-ripstop
+    - baida-nylon
+    - bellroy-ribba-weave
+    - bellroy-looma-weave
+    - bellroy-dura-polyester
+    shell_as_written: "Ripstop; Baida Nylon; Ribba Weave; Looma Weave; Dura Polyester"
+    listed_as: [polyester, nylon]
+  volume_l: { estimate: 0.9 }
+  weight_g: 120
+  dims_cm: { h: 12.5, w: 18, d: 5.5 }
+  as_written:
+    weight: '120 g'
+    dims: '12.5 × 18 × 5.5 cm'
+  units:
+    weight:
+      metric: { g: 120, from: maker }
+      imperial: { lb: 0.26, from: converted }
+    dims:
+      metric: { cm: [12.5, 18, 5.5], from: maker }
+      imperial: { in: [4.9, 7.1, 2.2], from: converted }
+  price:
+    amount: 55
+    currency: USD
+    seller: bellroy
+  warranty: Bellroy covers faults in materials and workmanship for 3 years.
+  colourways:
+  - name: Black
+    shell: bellroy-recycled-ripstop
+  - name: Bronze
+    shell: baida-nylon
+  - name: Everglade
+    shell: baida-nylon
+  - name: Slate
+    shell: bellroy-ribba-weave
+  - name: Saltbush
+    shell: bellroy-looma-weave
+  - name: Navy
+    shell: bellroy-looma-weave
+  - name: Nightsky
+    shell: bellroy-dura-polyester
+  checks:
+  - date: '2026-12-25'
+    source: bellroy-tech-kit-compact
+    basis: page
+    method: Maker page for this size, and the catalogue record behind that page for style ETKB (g, cm, fabric by colour). It gives no volume.
+    fields: [name, volume_l, weight_g, dims_cm, fabric.shell, price, colourways, warranty]
+  card:
+    opens: null
+    laptop_access: null
+    laptop_fits: null
+    zips: []
+    max_load: null
+    hip_belt: null
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets: null
+    hidden_pocket: null
+    luggage_pass_through: null
+features:
+- id: bellroy-tech-kit-compact-feature
+  text: "The soft shell gives when you squeeze it into a tight space."
+  scope: design
+  status: approved
+  sources:
+  - bellroy-tech-kit-compact
+  applies_to:
+  - bellroy-tech-kit-compact
+claims: []

@@ -1,0 +1,259 @@
+model:
+  id: pioneer-carry-global-pouch
+  brand: pioneer-carry
+  label: Global Pouch
+  family: Global Pouch
+  category: pouch
+  carry_modes: [hand]
+  use: [travel, edc]
+  build_class: structured
+  drawings:
+  - file: drawings/pioneer-carry-global-pouch/sketch/pioneer-carry-global-pouch-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: pioneer-carry-global-pouch-10xd
+    credit: Carry Journal
+    permission: own
+  - file: drawings/pioneer-carry-global-pouch/sketch/pioneer-carry-global-pouch-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: pioneer-carry-global-pouch-10xd
+    credit: Carry Journal
+    permission: own
+  - file: drawings/pioneer-carry-global-pouch/sketch/pioneer-carry-global-pouch-sketch-open.svg
+    kind: drawing
+    view: open
+    label: Main compartment
+    shows_variant: pioneer-carry-global-pouch-10xd
+    credit: Carry Journal
+    permission: own
+  - file: drawings/pioneer-carry-global-pouch/sketch/pioneer-carry-global-pouch-sketch-open-2.svg
+    kind: drawing
+    view: open
+    label: Standing open
+    shows_variant: pioneer-carry-global-pouch-10xd
+    credit: Carry Journal
+    permission: own
+  - file: drawings/pioneer-carry-global-pouch-raide/sketch/pioneer-carry-global-pouch-raide-sketch-front.svg
+    kind: drawing
+    view: front
+    version: pioneer-carry-global-pouch-raide
+    shows_variant: pioneer-carry-global-pouch-raide
+    credit: Carry Journal
+    permission: own
+  - file: drawings/pioneer-carry-global-pouch-raide/sketch/pioneer-carry-global-pouch-raide-sketch-side.svg
+    kind: drawing
+    view: side
+    version: pioneer-carry-global-pouch-raide
+    shows_variant: pioneer-carry-global-pouch-raide
+    credit: Carry Journal
+    permission: own
+  - file: drawings/pioneer-carry-global-pouch-raide/sketch/pioneer-carry-global-pouch-raide-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    version: pioneer-carry-global-pouch-raide
+    shows_variant: pioneer-carry-global-pouch-raide
+    credit: Carry Journal
+    permission: own
+  - file: drawings/pioneer-carry-global-pouch-raide/sketch/pioneer-carry-global-pouch-raide-sketch-open.svg
+    kind: drawing
+    view: open
+    label: Main compartment
+    version: pioneer-carry-global-pouch-raide
+    shows_variant: pioneer-carry-global-pouch-raide
+    credit: Carry Journal
+    permission: own
+  photos:
+  - file: carry-journal/pioneer-carry-global-pouch-raide-front
+    caption: Front
+    versions: [pioneer-carry-global-pouch-raide]
+    alt: Front of a white pouch in translucent ripstop fabric, with an embroidered R and a black wrist strap at the left
+    credit_text: Carry Journal, edited
+    view: front
+    edits: Background removed, marks cleaned and colours corrected
+    widths: [640, 1600]
+    trim: { left: 18, right: 18 }
+    sha256: { avif: c7bc7bbb1412df86e9c22d80ce8911eed13fe5678c10ef4e7d1f5e67081b1cae, webp: 6c9271dbfc6026af3819e4e92d0a5df6f490857f29240c008e31ab30edd57edd, avif_large: 0a8880f997d8673acc3c06b97026293abc32d0c31591894ccb155a9c644fb644, webp_large: dc31e01dd98fcfbf4c566e7f4f7080e7b72f83e5f76a57f8786382a433f9c3f7 }
+  - file: carry-journal/pioneer-carry-global-pouch-raide-three-quarter
+    caption: Three-quarter
+    versions: [pioneer-carry-global-pouch-raide]
+    alt: Three-quarter view of the white pouch, showing the zip running round its edge to the black wrist strap
+    credit_text: Carry Journal, edited
+    view: three-quarter
+    edits: Background removed, marks cleaned and colours corrected
+    widths: [640, 1600]
+    trim: { left: 50, right: 51 }
+    sha256: { avif: 97a991dd4a9b7536f9a82f8d5440fbea572abb735315ac17ed8826498ef1e1da, webp: f8af41d63f66ae28deec780142d78f4366a61d9a011f7864aee46d646e45e7d0, avif_large: d308acb1f56888f5adb7621cfb4e4ab2a99124fdaf6945c1b0744ffdf3df71a9, webp_large: 35edaee978c4b5bb5b23bec8c44cfe24d28918d8b5488db85c24eee02d55dbde }
+  - file: carry-journal/pioneer-carry-global-pouch-raide-back
+    caption: Back
+    versions: [pioneer-carry-global-pouch-raide]
+    alt: Plain back of the white pouch, with its wrist strap at the left
+    credit_text: Carry Journal, edited
+    view: back
+    edits: Background removed, marks cleaned and colours corrected
+    widths: [640, 1600]
+    trim: { left: 18, right: 18 }
+    sha256: { avif: 0d5c8027d945c6f80bbf2fe83b927a441a90dc8d6aac27fbe755fdb1f8a6d7d1, webp: ff0f6bddea3634ac5760054497b505bc4e331da46f0a5ef6f1f64595529753f8, avif_large: 82e1d7653e432734d39c7fccf79a394f8be7f2fe4e7d060a5ed34616193329c0, webp_large: 4e582ffebdab469e67f6a6f208f428f78beab95deaa1381a661b332ba6cfddd1 }
+  - file: carry-journal/pioneer-carry-global-pouch-raide-open
+    caption: Main compartment
+    versions: [pioneer-carry-global-pouch-raide]
+    alt: White pouch held open from above, with slip pockets on both sides of a zipped divider
+    credit_text: Carry Journal, edited
+    view: detail
+    edits: Background removed, marks cleaned and colours corrected
+    widths: [640, 1600]
+    trim: { left: 143, right: 144 }
+    sha256: { avif: 8752b3dc234bda7917120fafefca959727c993f096194ea9e12ad28a6d19e392, webp: 9c47075daadd6517eb2c44c0ae74dffca629ed54e35f73329a361c2d3a78b175, avif_large: 1b5ce59e668f8c5251f71c42ead8c9f0af9f56bf483c12a24b885005485bd8ce, webp_large: c5522c76a71c37df83a1f8b7b4897f70f7d5651eea292a9bad557a7abb00a6b0 }
+  - file: carry-journal/pioneer-carry-global-pouch-raide-strap-end
+    caption: Strap end
+    versions: [pioneer-carry-global-pouch-raide]
+    alt: Short end of the white pouch, with a black zip pull beside the zigzag-stitched wrist strap
+    credit_text: Carry Journal, edited
+    view: side
+    edits: Background removed, marks cleaned and colours corrected
+    widths: [640, 1600]
+    trim: { left: 191, right: 191 }
+    sha256: { avif: 75cdca4429e08709b49652f35c59d79f56151d26023d571fcbede5364685f802, webp: eededded8ef96c7a6a43cd05812d34895fba4ad5b78c6b9e17238ad0ea2aaf8f, avif_large: 90b343dbc00694e3bd1a34a0c8be71b80bb6816cf440300d5e15dcb2153a5ece, webp_large: 5f97d512677d42f1beae718848b9786c398f7f78eba1b24a179e552dd0bd5e4c }
+  reviews: []
+  pitch:
+    text: "A pouch for a passport-sized notebook and a medium-sized power bank."
+    basis: ours
+    decided: '2026-12-26'
+    source: pack-hacker-pioneer-global-pouch
+variants:
+- id: pioneer-carry-global-pouch-10xd
+  name: Global Pouch 10XD
+  short_name: 10XD
+  page: pioneer-carry-global-pouch
+  link:
+    url: https://pioneercarry.com/products/global-pouch
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell:
+    - pioneer-10xd
+    shell_as_written: "10XD™"
+  volume_l: { estimate: 1.7 }
+  weight_g: 115
+  dims_cm: { h: 16, w: 21, d: 7 }
+  as_written:
+    weight: '4.06 oz (115.1 g)'
+    dims: '21 x 16 x 7 cm (fully packed)'
+  units:
+    weight:
+      metric: { g: 115, from: maker }
+      imperial: { lb: 0.25, shown: 4.06 oz, from: maker }
+    dims:
+      metric: { cm: [16, 21, 7], from: maker }
+      imperial: { in: [6.3, 8.3, 2.8], from: converted }
+  price:
+    amount: 84
+    currency: USD
+    seller: pioneer-carry
+  warranty: Pioneer Carry covers the original owner’s pouch against manufacturing defects in materials and workmanship for up to 3 years.
+  colourways:
+  - name: Onyx
+    shell: pioneer-10xd
+  checks:
+  - date: '2026-12-25'
+    source: pioneer-carry-global-pouch
+    basis: page
+    method: Maker product page and shop feed.
+    fields: [name, volume_l, dims_cm, fabric.shell, price, colourways, warranty]
+  - date: '2026-12-25'
+    source: pack-hacker-pioneer-global-pouch
+    basis: page
+    method: Review specification table; the maker page gives no weight.
+    fields: [weight_g]
+  card:
+    opens: null
+    laptop_access: null
+    laptop_fits: null
+    zips:
+    - words: "Locking YKK AquaGuard zip"
+      basis: page
+      source: pioneer-carry-global-pouch
+      read: '2026-12-25'
+      quote: "Locking YKK AquaGuard zipper"
+    max_load: null
+    hip_belt: null
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets: null
+    hidden_pocket: null
+    luggage_pass_through: null
+- id: pioneer-carry-global-pouch-raide
+  name: Global Pouch RAIDE x Pioneer Limited Edition
+  short_name: RAIDE
+  page: pioneer-carry-global-pouch-raide
+  fabric:
+    shell:
+    - pioneer-raide-tx50
+    shell_as_written: "White RAIDE TX50"
+  volume_l: { estimate: 1.7 }
+  weight_g: 58
+  dims_cm: { h: 16, w: 21, d: 7 }
+  as_written:
+    weight: '58g'
+    dims: '21 x 16 x 7 cm (fully packed)'
+  release: limited
+  discontinued: true
+  units:
+    weight:
+      metric: { g: 58, from: maker }
+      imperial: { lb: 0.13, from: converted }
+    dims:
+      metric: { cm: [16, 21, 7], from: maker }
+      imperial: { in: [6.3, 8.3, 2.8], from: converted }
+  warranty: Pioneer Carry covers the original owner’s pouch against manufacturing defects in materials and workmanship for up to 3 years.
+  colourways:
+  - name: White
+    shell: pioneer-raide-tx50
+  checks:
+  - date: '2026-12-25'
+    source: pioneer-carry-global-pouch-raide
+    basis: page
+    method: Archived maker product page of 18 Mar 2026, which lists this edition.
+    fields: [name, volume_l, dims_cm, fabric.shell, colourways, warranty]
+  - date: '2026-12-25'
+    source: urban-cred-pioneer-global-pouch-raide
+    basis: page
+    method: Shop page for this edition.
+    fields: [weight_g, release]
+    note: The shop names it a limited edition.
+  card:
+    opens: null
+    laptop_access: null
+    laptop_fits: null
+    zips:
+    - words: "Locking YKK AquaGuard zip"
+      basis: page
+      source: pioneer-carry-global-pouch-raide
+      read: '2026-12-25'
+      quote: "Locking YKK AquaGuard zipper"
+    max_load: null
+    hip_belt: null
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets: null
+    hidden_pocket: null
+    luggage_pass_through: null
+features:
+- id: pioneer-carry-global-pouch-feature
+  text: "The pouch stands open if you distribute the weight evenly."
+  scope: design
+  status: approved
+  sources:
+  - pack-hacker-pioneer-global-pouch
+  applies_to:
+  - pioneer-carry-global-pouch-10xd
+- id: pioneer-carry-global-pouch-raide-feature
+  text: "This edition weighs about half as much as the standard pouch."
+  scope: design
+  status: approved
+  sources:
+  - urban-cred-pioneer-global-pouch-raide
+  - pack-hacker-pioneer-global-pouch
+  applies_to:
+  - pioneer-carry-global-pouch-raide
+claims: []

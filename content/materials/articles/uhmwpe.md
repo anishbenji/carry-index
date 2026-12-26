@@ -99,6 +99,10 @@ Those numbers are close to Challenge's ULTRA 100X (69.4 / 89.6 lb, 3,600 cycles)
 
 ALPAKA's Momentum campaign describes Axodyne as a laminate of UHMWPE fibres laid at 0° and 90°, a nylon reinforcing mesh and a TPU film *(maker claim)* [^42]. ALPAKA's materials page describes a heat-bonded waterproof layer *(maker claim)* [^36]. No UHMWPE share, weight or test figure is published. It's used in ALPAKA's Momentum backpack [^37].
 
+### Pioneer Carry 10XD™ {#pioneer}
+
+Pioneer describes 10XD as a ripstop weave of 20% UHMWPE and 80% high-density nylon, with a DWR coating *(maker claim)* [^48]. It's used on the [Global Pouch](/bags/pioneer-carry-global-pouch) [^49]. The limited RAIDE edition of that pouch uses TX50, a 50D polyester with a UHMWPE cross-ply [^50].
+
 ## For home makers {#myog}
 
 [ULTRA](/fabrics/ultra#myog), X-Pac's [hyperTEC styles](/fabrics/x-pac#myog) and [DCF](/fabrics/dcf#myog) can all be bought by the metre. ALUULA sells Graflyte only through brand partners [^38], and Extremtextil describes Dyneema Woven Composite as developmental [^39]. Woven, coated UHMWPE is the one type made mainly for home makers.

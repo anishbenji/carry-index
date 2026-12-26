@@ -155,6 +155,11 @@ export const DRAWINGS: Readonly<Record<string, string>> = {
   "pioneer-carry-threshold-pack": "pioneer-carry-threshold-pack",
   "pioneer-carry-duration-pack": "pioneer-carry-duration-pack",
   "pioneer-carry-savant-pack": "pioneer-carry-savant-pack",
+  "pioneer-carry-global-pouch": "pioneer-carry-global-pouch",
+  "bellroy-tech-kit": "bellroy-tech-kit",
+  "bellroy-tech-kit-compact": "bellroy-tech-kit-compact",
+  "bellroy-lite-tech-kit": "bellroy-lite-tech-kit",
+  "pioneer-carry-global-pouch#pioneer-carry-global-pouch-raide": "pioneer-carry-global-pouch-raide",
 };
 
 /** Required unless `BODY_CENTRES` declares one absent (`absentViews`). */
@@ -945,6 +950,22 @@ export const BODY_BOXES: Readonly<Record<string, BodyBoxes>> = {
     side: [133.9, 2452.8, [0, 0, 1469, 2500]],
     back: [141.3, 2447, [0, 0, 2005, 2500]],
   },
+  "pioneer-carry-global-pouch": {
+    front: [18, 2560, [0, 0, 3233, 2576]],
+  },
+  "pioneer-carry-global-pouch-raide": {
+    front: [56.2, 2519.8, [0, 0, 3690, 2576]],
+    side: [51.3, 2521.5, [0, 0, 1585, 2576]],
+  },
+  "bellroy-tech-kit": {
+    front: [40.6, 2477.3, [0, 0, 4986, 2577]],
+  },
+  "bellroy-tech-kit-compact": {
+    front: [39.3, 2480.5, [0, 0, 4101, 2577]],
+  },
+  "bellroy-lite-tech-kit": {
+    front: [40.5, 2512.4, [0, 0, 3578, 2577]],
+  },
 };
 
 /** Where a view's width or depth line is centred: `[centre, width]`, the body's middle and the viewBox's width it was
@@ -1121,6 +1142,11 @@ export const BODY_CENTRES: Readonly<
   "pioneer-carry-threshold-pack": { front: [868.2, 1747], side: [925.7, 1439], back: [914.9, 1833] },
   "pioneer-carry-duration-pack": { front: [904.6, 1772], side: [1119.2, 2088], back: [1082.6, 2178] },
   "pioneer-carry-savant-pack": { front: [901.3, 1728], side: [881.9, 1469], back: [1042.4, 2005] },
+  "pioneer-carry-global-pouch": { front: [1617.5, 3233], side: null, back: null },
+  "bellroy-tech-kit": { front: [2209.7, 4986], side: null, back: null },
+  "bellroy-tech-kit-compact": { front: [1796, 4101], side: null, back: null },
+  "bellroy-lite-tech-kit": { front: [1788.3, 3578], side: null, back: null },
+  "pioneer-carry-global-pouch-raide": { front: [1962.7, 3690], side: [898.2, 1585] },
 };
 
 /** The views a set's `BODY_CENTRES` row declares it does not have. */
