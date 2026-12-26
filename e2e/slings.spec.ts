@@ -336,3 +336,74 @@ for (const { width, hash } of [320, 390, 1280].flatMap((width) =>
     await expect(section).toBeInViewport();
   });
 }
+
+for (const width of [390, 1280]) {
+  test(`the graph's key closes up the fabrics a Type leaves out at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    const key = page.locator("#vplot small span:visible");
+    const closedUp = async () => {
+      await expect(key).toHaveText(["Nylon", "Canvas"]);
+      const [nylon, canvas] = await key.evaluateAll((spans) => spans.map((el) => el.getBoundingClientRect()));
+      expect(canvas?.top).toBe(nylon?.top);
+      expect((canvas?.left ?? Number.NaN) - (nylon?.right ?? Number.NaN)).toBeLessThan(20);
+    };
+    await page.goto("/slings?type=hip-pack#map");
+    await closedUp();
+    // Chosen by hand from the whole list, the same Type gives the same key.
+    await page.goto("/slings");
+    await page.locator("[data-facets-open]").click();
+    await page.locator("#cj-type").selectOption("hip-pack");
+    await page.locator("#map").scrollIntoViewIfNeeded();
+    await closedUp();
+  });
+
+  test(`the graph waits for the cards a shared Type needs at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    const gate = Promise.withResolvers<void>();
+    await page.route("**/later-*.json", async (route) => {
+      await gate.promise;
+      await route.continue();
+    });
+    await page.goto("/slings?type=hip-pack#map");
+    await expect(page.locator("[data-count]")).toHaveText("Loading…");
+    await page.evaluate(async () => {
+      for (let frame = 0; frame < 10; frame++) await new Promise((resolve) => requestAnimationFrame(resolve));
+    });
+    // Its first draw has the Type applied, so nothing in its key moves.
+    await expect(page.locator("#vplot picture")).toBeAttached();
+    expect(
+      await page.evaluate(() => performance.getEntriesByType("resource").map(({ name }) => name)),
+    ).not.toContainEqual(expect.stringMatching(/weight-chart-.*\.js/));
+    gate.resolve();
+    await expect(page.locator("#vplot small span:visible")).toHaveText(["Nylon", "Canvas"]);
+  });
+
+  test(`the graph's key shows without its live chart at ${width}px`, async ({ browser, page, baseURL }) => {
+    const spans = "#vplot small span:visible";
+    const plain = await browser.newPage({
+      javaScriptEnabled: false,
+      baseURL: baseURL ?? "",
+      viewport: { width, height: 900 },
+    });
+    await plain.goto("/slings?type=hip-pack#map");
+    const all = await plain.locator(spans).allTextContents();
+    await plain.close();
+    expect(all).toEqual(expect.arrayContaining(["Nylon", "UHMWPE", "Canvas"]));
+
+    await page.setViewportSize({ width, height: 900 });
+    let failed = 0;
+    await page.route("**/weight-chart-*.json", (route) => {
+      failed++;
+      return route.abort();
+    });
+    await page.goto("/slings?type=hip-pack#map");
+    await expect.poll(() => failed).toBe(2);
+    await expect(page.locator(spans)).toHaveCount(0);
+    // The five seconds, without waiting for them.
+    await page.evaluate(() => {
+      for (const animation of document.getAnimations())
+        if (animation instanceof CSSAnimation && animation.animationName === "show") animation.finish();
+    });
+    await expect(page.locator(spans)).toHaveText(all);
+  });
+}
