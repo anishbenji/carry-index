@@ -214,17 +214,27 @@ it("sorts a bag of several versions on /bags by its fabrics, or by the one a fil
   expect([shown(), pounds()]).toEqual(["t", before]);
 });
 
-it("shows Reset filters for a Type alone, which puts it back to All", () => {
-  const models = [...typed(BAGS.slice(0, 2), "sling"), ...typed(BAGS.slice(2), "crossbody")];
-  const [group] = combinedListings(models);
-  if (!group) throw new Error("no slings");
-  history.replaceState(null, "", "/slings");
-  dispose = render(() => <BackpacksPage group={group} models={models} drawings={{}} />, document.body);
-  openPanel(document);
-  const type = document.querySelector("#cj-type") as HTMLSelectElement;
-  type.value = "crossbody";
-  type.dispatchEvent(new Event("change"));
-  expect([shown().length, reset()?.hidden]).toEqual([2, false]);
-  reset()?.click();
-  expect([shown().length, type.value, location.search]).toEqual([4, "", ""]);
-});
+it.each([
+  ["/slings", "sling", "crossbody"],
+  ["/duffels", "duffel", "weekender"],
+] as const)(
+  "%s opens from %s's shared type address beside the other filters, and Reset clears the type",
+  (path, first, type) => {
+    const models = [...typed(BAGS.slice(0, 2), first), ...typed(BAGS.slice(2), type)];
+    const [group] = combinedListings(models);
+    if (!group) throw new Error(`no ${path}`);
+    history.replaceState(null, "", `${path}#type=${type}`);
+    dispose = render(() => <BackpacksPage group={group} models={models} drawings={{}} />, document.body);
+    openPanel(document);
+    const field = document.querySelector("#cj-type") as HTMLSelectElement;
+    expect([field.value, new Set(shown()), location.search]).toEqual([type, new Set("cd"), `?type=${type}`]);
+    expect(offered("Maker")).toEqual(["Charlie (1)", "Delta (1)"]);
+    press("Maker", "Delta");
+    sortBy("price-asc");
+    expect([shown(), location.search]).toEqual(["d", `?type=${type}&maker=delta&sort=price-asc`]);
+    press("Maker", "Delta");
+    expect(reset()?.hidden).toBe(false);
+    reset()?.click();
+    expect([shown().length, field.value, location.search]).toEqual([4, "", "?sort=price-asc"]);
+  },
+);
