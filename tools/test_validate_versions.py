@@ -46,6 +46,14 @@ class ValidatorVersionsTest(ValidatorCase):
                 versions[0]['short_name'] = versions[-1]['short_name'].lower()
                 self.assert_refused(data, f'sample-pack-{count}: short_name is repeated')
 
+    def test_a_version_links_to_the_page_its_facts_come_from(self):
+        data = catalogue()
+        data['sources']['sample-page']['url'] = 'https://example.com/sample-pack?size=20l'
+        data['bag']['variants'][0]['link']['url'] = 'https://example.com/sample-pack?size=30l&color=black'
+        self.assert_accepted(data)
+        data['bag']['variants'][1]['link']['url'] = 'https://example.com/sample-pack-zip?size=20l'
+        self.assert_refused(data, 'sample-pack.yaml: sample-pack-2: page "sample-page" is not the page its link opens')
+
     def test_rejects_different_known_countries(self):
         for count in COUNTS:
             for end in ENDS:

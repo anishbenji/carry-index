@@ -525,6 +525,9 @@ def main():
             variant_ids.add(v['id'])
             if v['page'] not in sources:
                 errors.append(f'{label}: {v["id"]}: page "{v["page"]}" is not in sources.yaml')
+            # A shop may add the size or colour after "?", so only the address before it has to agree.
+            elif 'link' in v and v['link']['url'].split('?')[0] != str((sources[v['page']] or {}).get('url')).split('?')[0]:
+                errors.append(f'{label}: {v["id"]}: page "{v["page"]}" is not the page its link opens')
             fab = v['fabric']
             for mid in fab['shell'] + fab.get('secondary', []) + [fab[k] for k in ('lining_material', 'base_material') if k in fab]:
                 if mid not in materials:
