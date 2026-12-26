@@ -130,23 +130,38 @@ it("names the airline summary and its digest on the pages that read it, not in a
     expect(readFileSync(join(outDir, "assets", script), "utf8")).not.toContain(file);
 });
 
-/** The two real backpacks outside UHMWPE whose drawings add the most rules to that list's sheet, one after the other. */
+/**
+ * The two real backpacks outside UHMWPE that add the most to a list: each one's card as built, with the sizes its
+ * drawings are given in it, and its rules in the sheet, compressed.
+ */
 function heaviest(): string[] {
   if (!real) throw new Error("the real site was not built first");
   const { catalogue, drawings } = real;
   const all = catalogue.models.filter(isBackpack);
-  const listed = [...(fabricLists(catalogue.models)[0]?.models ?? [])];
-  const rules = (models: typeof listed) => tiltedCss(models.map((model) => drawings.sets[openingKey(model)]));
-  const added: string[] = [];
-  for (let n = 0; n < 2; n++) {
-    const [next] = all
-      .filter(({ slug }) => !listed.some((model) => model.slug === slug))
-      .map((model) => ({ model, size: rules([...listed, model]).length }))
-      .sort((a, b) => b.size - a.size);
-    if (!next) throw new Error("no backpack left to add");
-    listed.push(next.model);
-    added.push(next.model.slug);
-  }
+  const listed = new Set(fabricLists(catalogue.models)[0]?.models.map(({ slug }) => slug));
+  const cards = new Map(
+    ["", ...backpackFallbacks(all.length)]
+      .filter((part) => part !== "compare")
+      .flatMap((part) => {
+        const html = readFileSync(join(outDir, `${join("backpacks", part)}.html`), "utf8");
+        const list = html.slice(html.indexOf('<ol class="cards"'));
+        return list
+          .split(/(?=<li class="card")/)
+          .slice(1)
+          .map((card) => [/^<li class="card" id="bag-([^"]+)"/.exec(card)?.[1], card.split("</ol>")[0] ?? ""]);
+      }),
+  );
+  const added = all
+    .filter(({ slug }) => !listed.has(slug))
+    .map((model) => {
+      const card = cards.get(model.slug);
+      if (!card) throw new Error(`${model.slug}: no card on the built backpacks pages`);
+      return { slug: model.slug, size: compressed(card + tiltedCss([drawings.sets[openingKey(model)]])).gzip };
+    })
+    .sort((a, b) => b.size - a.size)
+    .slice(0, 2)
+    .map(({ slug }) => slug);
+  if (added.length < 2) throw new Error("no backpack left to add");
   return added;
 }
 

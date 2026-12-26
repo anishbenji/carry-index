@@ -1,8 +1,7 @@
-/* Custom properties: --va view aspect, --gap room between a row's views, --z drawing zoom, --show backpack drawing display, --mz minimum drawing
-   zoom, --pair drawing pair width, --ig drawing iso gap, --r rule, --fa front aspect, --sa side
-   aspect, --ss side shift, --ba back aspect, --ia iso aspect, --is iso shift, --dim ink soft, --l
-   line, --in ink, --s sheet, --a signal, --ed edge, --t signal text, --f line faint, --np nav link
-   padding block, --sf sketch filter, --pp paper, --g good, --b bad. */
+/* Custom properties: --gap room between a row's views, --z drawing zoom, --show backpack drawing display, --mz minimum
+   drawing zoom, --pair drawing pair width, --ig drawing iso gap, --r rule, --dim ink soft, --l line, --in ink, --s sheet,
+   --a signal, --ed edge, --t signal text, --f line faint, --np nav link padding block, --sf sketch filter, --pp paper,
+   --g good, --b bad. */
 /* The listing's stylesheet adds its own layout, chart, filters and comparison table to the shared card rules. */
 @import "./styles.css";
 @import "./titles.css";
@@ -820,6 +819,10 @@ main > section {
     padding: 0;
     --gap: 0.75rem;
   }
+  /* A pad is zoomed and the gap it takes back is not. */
+  .listing-draw .pad {
+    --gap: calc(0.75rem / var(--z, 1));
+  }
   .listing-draw .vw {
     flex: none;
     max-width: none;
@@ -845,8 +848,9 @@ main > section {
   .listing-draw .dw svg {
     border-width: calc(1px / var(--z, 1));
   }
+  /* The build counts this room as part of the row's drawings, so it takes their zoom. */
   .view-iso {
-    margin-inline-start: var(--ig, 8px);
+    margin-inline-start: calc(var(--ig, 8px) * var(--z, 1));
   }
   .listing-draw .fig-cap {
     flex-wrap: wrap;

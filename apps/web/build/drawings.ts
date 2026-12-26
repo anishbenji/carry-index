@@ -824,18 +824,21 @@ export function viewBoxOf(svg: string): ViewBox {
 /**
  * The viewBox of a cleaned drawing trimmed to its ink: every point of its paths, curve handles included, and half the
  * stroke round them, out to whole units. White and `none` fills are no ink. A drawing with anything but upright paths of
- * absolute points, each with its own stroke width, keeps its frame; no committed one does (`drawings.test.ts`).
+ * absolute points, each stroked one with its own stroke width, keeps its frame; no committed one does
+ * (`drawings.test.ts`).
  */
 export function inkFrame(cleaned: string): ViewBox {
   const whole = viewBoxOf(cleaned);
   if (/<(?!\/?(?:svg|title|g|path)\b)|\s(?:transform|mask|clip-path)=|<(?:svg|g)\b[^>]*\sstroke-width=/.test(cleaned))
     return whole;
+  const inherited = /<(?:svg|g)\b[^>]*\sstroke="(?!none")/.test(cleaned) ? "a group's" : "none";
   const [xs, ys] = [
     [Infinity, -Infinity],
     [Infinity, -Infinity],
   ];
   for (const [, attributes = ""] of cleaned.matchAll(/<path\b([^>]*)>/g)) {
     const value = (name: string) => new RegExp(`\\s${name}="([^"]*)"`).exec(attributes)?.[1];
+    if (value("stroke-width") === undefined && (value("stroke") ?? inherited) !== "none") return whole;
     const stroke = Number(value("stroke-width") ?? 0) / 2;
     if (!stroke && /^(?:none|#fff(?:fff)?)$/i.test(value("fill") ?? "")) continue;
     const d = value("d") ?? "";

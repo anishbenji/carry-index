@@ -187,26 +187,13 @@ h2.display {
     .draw.wide-bag .v-bi {
       padding-inline: 1.75rem 0.75rem;
     }
-    .draw.wide-bag .dviews {
-      zoom: min(1.04, 100cqw / max(284px + 2.75rem, 256px + 4.5rem, 288px + 2.5rem));
-    }
-    .media .draw.wide-bag .dviews {
-      zoom: min(1.04, 92cqw / max(284px + 2.75rem, 256px + 4.5rem, 288px + 2.5rem));
-    }
-  }
-  @media (max-width: 409px) {
-    .draw.wide-bag .dviews {
-      zoom: min(1, 100cqw / max(284px + 2.75rem, 256px + 4.5rem, 288px + 2.5rem));
-    }
-  }
-  @media (max-width: 379px) {
-    .draw.wide-bag .dviews {
-      zoom: min(0.9, 100cqw / max(284px + 2.75rem, 256px + 4.5rem, 288px + 2.5rem));
-    }
-  }
-  @media (max-width: 349px) {
-    .draw.wide-bag .dviews {
-      zoom: min(0.78, 100cqw / max(284px + 2.75rem, 256px + 4.5rem, 288px + 2.5rem));
+    @supports (zoom: calc(1px / 1px)) {
+      .draw.wide-bag .dviews {
+        --z: min(var(--most), 100cqw / max(284px + 2.75rem, 256px + 4.5rem, 288px + 2.5rem));
+      }
+      .media .draw.wide-bag .dviews {
+        --z: min(1.04, 92cqw / max(284px + 2.75rem, 256px + 4.5rem, 288px + 2.5rem));
+      }
     }
   }
 }

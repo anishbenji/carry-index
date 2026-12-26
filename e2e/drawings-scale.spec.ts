@@ -131,7 +131,8 @@ test("both listings show every exported view at the same scale", { tag: "@once" 
       const drawing = drawingAt(slug, src);
       const scale = drawing.scale ?? 1;
       // The page rounds the version's height, then the view's, and takes the width up to a whole pixel. The ¾ is as tall
-      // as the other views' mean, each in its committed frame and rounded once in it and once trimmed.
+      // as the other views' mean, each in its committed frame and rounded once in it and once trimmed: 1.17 px at most,
+      // measured 26 Dec 2026.
       const [tall, slack] =
         src === iso
           ? [mean / framedShare(drawing), 1.5]
@@ -180,7 +181,7 @@ interface Measured {
   middle: number;
   /** The view's own height line. */
   line: { base: number; length: number } | undefined;
-  /** From the lowest ink of the view's row to its width line, in the line's own px, before its zoom. */
+  /** From the lowest ink of the view's row to its width line, on the screen. */
   gap: number | undefined;
 }
 
@@ -234,7 +235,7 @@ async function measure(scope: Locator, slug: string): Promise<Measured[]> {
         bottom: drawn.bottom + scrollY,
         middle: drawn.left + box.middle * drawn.width,
         line: line && { base: line.bottom + scrollY, length: line.height },
-        gap: width ? (width.getBoundingClientRect().top - lowest) / width.currentCSSZoom : undefined,
+        gap: width ? width.getBoundingClientRect().top - lowest : undefined,
       });
     }
     return out;
@@ -277,8 +278,7 @@ function check(pair: Measured[], other: Measured[], code: string, where: string)
 
 /**
  * The width line of a back alone in its row, against the ink the browser paints: 10 px under it, all of which shows,
- * with room beside both ends. The px are the panel's own, before its zoom, but for the 3 px beside the ends, which are
- * the screen's.
+ * with room beside both ends.
  */
 async function checkLoneBack(draw: Locator, where: string): Promise<void> {
   const view = draw.locator(".v-fs > .vw ~ .vw");
@@ -305,8 +305,8 @@ async function checkLoneBack(draw: Locator, where: string): Promise<void> {
     const box = img.getBoundingClientRect();
     const line = width.getBoundingClientRect();
     return {
-      gap: (line.top - box.top - ink * box.height) / img.currentCSSZoom,
-      shown: (box.height - ink * box.height) / img.currentCSSZoom,
+      gap: line.top - box.top - ink * box.height,
+      shown: box.height - ink * box.height,
       beside: Math.min(line.left - panel.left, panel.right - line.right),
     };
   }, ink);
@@ -519,6 +519,61 @@ for (let part = 1; part <= PAGE_PARTS; part++) {
   });
 }
 
+test("a bag page's width lines stay 10 px under the ink at every phone zoom", { tag: "@phone-light" }, async ({
+  page,
+}) => {
+  // Two rows of two, a wide bag's rows with its back alone, and a gallery with photos: each has its own zoom rule.
+  for (const slug of ["aer-travel-pack-4-28l", "thule-aion-duffel-35l", "niid-neo-n2"])
+    for (const width of [320, 370, 390]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto(`/bags/${slug}`);
+      const draw = page.locator(".spec-sheet .draw");
+      const lines = await measure(draw.locator(".v-fs"), slug);
+      expect(
+        lines.filter(({ gap }) => gap !== undefined),
+        `${slug} at ${width} px`,
+      ).not.toHaveLength(0);
+      await checkDrawing(draw, slug, DRAWINGS[slug] ?? "", `${width} px bag page`);
+    }
+});
+
+// The lists zoom their drawings and not the text or the gaps beside them, so each size here has another zoom.
+for (const [width, text] of [
+  [320, 16],
+  [390, 32],
+  [900, 16],
+  [1280, 32],
+] as const)
+  test(`at ${width} px and ${text} px text a list's rows share their bodies' middle, and no name widens a view`, {
+    tag: width < 700 ? "@phone-light" : "@once",
+  }, async ({ page }) => {
+    test.slow();
+    await page.setViewportSize({ width, height: 900 });
+    const cdp = await page.context().newCDPSession(page);
+    await cdp.send("Page.setFontSizes", { fontSizes: { standard: text } });
+    let measured = 0;
+    for (const path of ["/backpacks", "/slings", "/pouches", "/duffels"])
+      for (const address of await cardPages(page.request, path)) {
+        await page.goto(address);
+        await expect(page.locator("html")).toHaveCSS("font-size", `${text}px`);
+        for (const card of await page.locator("li.card:has(.drawing-strip)").all()) {
+          const slug = (await card.getAttribute("data-model")) ?? "";
+          const label = `${width} px ${address} ${slug}`;
+          checkUnder(await measure(card.locator(".draw"), slug), slug, DRAWINGS[slug] ?? "", label);
+          const spare = await card.locator(".vw").evaluateAll((views) =>
+            views.map((view) => {
+              // A tilted view's lines run beside its image, in the room the build gives them.
+              const drawing = view.querySelector(".tilted, .im")?.getBoundingClientRect().width ?? 0;
+              return view.getBoundingClientRect().width - drawing;
+            }),
+          );
+          expect(Math.max(...spare), `${label}: a view as wide as its drawing`).toBeLessThanOrEqual(0.5);
+          measured++;
+        }
+      }
+    expect(measured).toBeGreaterThan(0);
+  });
+
 /** Checks every drawing on the bags' pages at each width, and counts the views their column narrows. */
 async function narrowedViews(page: Page, widths: readonly number[], slugs = Object.keys(DRAWINGS)) {
   let narrowed = 0;
@@ -696,7 +751,8 @@ for (const path of ["/backpacks", LISTING]) {
           expect(measured.find((m) => m.view === (phone ? "front" : ruled))?.line, label).toBeDefined();
           check(measured, [], code, label);
           if (phone) expect(spread(geometry.row), label).toBeLessThanOrEqual(1);
-          // Each drawing is rounded twice: its committed frame to whole px, then its trimmed one.
+          // Each drawing is rounded twice: its committed frame to whole px, then its trimmed one. 1.26 px at most,
+          // measured 26 Dec 2026.
           if (iso !== undefined)
             expect
               .soft(Math.abs(iso - (phone && fit === undefined ? footprint : mean * (fit ?? 1))), `${label}: ¾`)

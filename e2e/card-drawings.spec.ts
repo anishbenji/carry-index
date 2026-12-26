@@ -125,7 +125,6 @@ test("a card with only the first pair still shows both drawings", { tag: "@light
 
 test("front straps that hang below the body clear the row's width lines", { tag: "@light" }, async ({ page }, info) => {
   const phone = info.project.name.startsWith("phone");
-  await page.setViewportSize({ width: phone ? 390 : 1280, height: 900 });
   // The back hangs by less than the front, so the phone strip needs the front's room for every view.
   const below = { front: 12, side: 0, back: 2 };
   await fixture(page, 4, "/backpacks", true, {
@@ -133,36 +132,39 @@ test("front straps that hang below the body clear the row's width lines", { tag:
     front: { ...syntheticViews.front, below: below.front },
     back: { ...syntheticViews.front, src: "/drawings/synthetic/sketch/back.svg", below: below.back },
   });
-  await gotoReady(page, "/backpacks");
-  const strip = page.locator("li.card .drawing-strip");
-  await strip.scrollIntoViewIfNeeded();
-  const row = await strip.evaluate((el, below) => {
-    const rect = (selector: string) => {
-      const found = el.querySelector(selector);
-      if (!found) throw new Error(`Missing ${selector}`);
-      return found.getBoundingClientRect();
-    };
-    const view = (name: "front" | "side" | "back") => {
-      const image = rect(`.view-${name} img`);
-      return {
-        foot: image.bottom,
-        base: image.bottom - (below[name] / 100) * image.height,
-        line: rect(`.view-${name} .dw`).top,
+  for (const width of phone ? [320, 390] : [1280]) {
+    await page.setViewportSize({ width, height: 900 });
+    await gotoReady(page, "/backpacks");
+    const strip = page.locator("li.card .drawing-strip");
+    await strip.scrollIntoViewIfNeeded();
+    const row = await strip.evaluate((el, below) => {
+      const rect = (selector: string) => {
+        const found = el.querySelector(selector);
+        if (!found) throw new Error(`Missing ${selector}`);
+        return found.getBoundingClientRect();
       };
-    };
-    const zoom = el.querySelector(".dw")?.currentCSSZoom ?? 1;
-    return { front: view("front"), side: view("side"), back: view("back"), gap: 10 * zoom };
-  }, below);
-  expect(row.front.foot - row.side.foot, "the made-up straps hang under the row's bodies").toBeGreaterThan(5);
-  expect(Math.abs(row.front.line - row.front.foot - row.gap), "the same gap under the straps").toBeLessThanOrEqual(1);
-  // Each view's own px are whole ones, so two bodies can end up to a pixel apart.
-  expect(Math.abs(row.side.base - row.front.base), "front and side bodies share a base").toBeLessThanOrEqual(1);
-  expect(row.side.line, "front and side lines share a height").toBeCloseTo(row.front.line, 1);
-  if (phone) {
-    expect(Math.abs(row.back.base - row.front.base), "the back shares the strip's base").toBeLessThanOrEqual(1);
-    expect(row.back.line, "the back's line shares the strip's height").toBeCloseTo(row.front.line, 1);
-  } else {
-    expect(Math.abs(row.back.line - row.back.foot - row.gap), "the back's own gap").toBeLessThanOrEqual(1);
+      const view = (name: "front" | "side" | "back") => {
+        const image = rect(`.view-${name} img`);
+        return {
+          foot: image.bottom,
+          base: image.bottom - (below[name] / 100) * image.height,
+          line: rect(`.view-${name} .dw`).top,
+        };
+      };
+      return { front: view("front"), side: view("side"), back: view("back") };
+    }, below);
+    const gap = (view: typeof row.front) => Math.abs(view.line - view.foot - 10);
+    expect(row.front.foot - row.side.foot, "the made-up straps hang under the row's bodies").toBeGreaterThan(5);
+    expect(gap(row.front), `${width} px: 10 px under the straps`).toBeLessThanOrEqual(1);
+    // Each view's own px are whole ones, so two bodies can end up to a pixel apart.
+    expect(Math.abs(row.side.base - row.front.base), "front and side bodies share a base").toBeLessThanOrEqual(1);
+    expect(row.side.line, "front and side lines share a height").toBeCloseTo(row.front.line, 1);
+    if (phone) {
+      expect(Math.abs(row.back.base - row.front.base), "the back shares the strip's base").toBeLessThanOrEqual(1);
+      expect(row.back.line, "the back's line shares the strip's height").toBeCloseTo(row.front.line, 1);
+    } else {
+      expect(gap(row.back), "the back's own 10 px").toBeLessThanOrEqual(1);
+    }
   }
 });
 
@@ -185,7 +187,12 @@ for (const width of [1024, 1100, 1280, 1440]) {
       for (const more of text.querySelectorAll(":scope > :not(.bp), .bp > :not(.card-specs)")) more.remove();
       const panel = draw.getBoundingClientRect();
       const positions = [...draw.querySelectorAll("img")].map((img) => img.getBoundingClientRect().toJSON());
+      const strip = draw.querySelector(".drawing-strip");
+      if (!strip) throw new Error("Missing the drawings' strip");
+      const { left, right } = strip.getBoundingClientRect();
+      const { paddingLeft, paddingRight } = getComputedStyle(strip);
       return {
+        middle: (left + Number.parseFloat(paddingLeft) + right - Number.parseFloat(paddingRight)) / 2,
         panel: panel.toJSON(),
         positions,
         text: text.getBoundingClientRect().toJSON(),
@@ -201,10 +208,11 @@ for (const width of [1024, 1100, 1280, 1440]) {
     expect(front.right).toBeLessThanOrEqual(side.left);
     expect(back.top).toBeGreaterThan(front.bottom);
     expect(Math.abs((back.left + back.right) / 2 - (front.left + front.right) / 2)).toBeLessThanOrEqual(1);
+    // The strip's padding is wider on the left, where the height lines hang.
     expect(
-      Math.abs((front.left + side.right) / 2 - (geometry.panel.left + geometry.panel.right) / 2),
-      "the rows together stay in the panel's middle",
-    ).toBeLessThanOrEqual(12);
+      Math.abs((front.left + side.right) / 2 - geometry.middle),
+      "the rows together stay in the middle of the strip's padding",
+    ).toBeLessThanOrEqual(1);
     expect(geometry.panel.height).toBeGreaterThan(geometry.text.height + 100);
     expect(geometry.scrollHeight).toBeLessThanOrEqual(geometry.clientHeight);
     expect(geometry.scrollWidth).toBeLessThanOrEqual(geometry.clientWidth);

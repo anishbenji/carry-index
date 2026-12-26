@@ -316,16 +316,20 @@
 .dh :where(span) svg {
   width: 1px;
 }
-/* A width or depth line sits 10px under the lowest ink in its row, which the build's spacer over it reaches. It is as
-   long as its `svg`, which the label may outgrow on both sides; neither widens the view. */
-.dw {
+/* A view's width line, its label and its name may each outgrow the view on both sides but never widen it, so a row of
+   views is only as wide as its drawings and the room the build gave them (`bagLayout`, `stackRows`). */
+.dw,
+.vlab {
   align-self: stretch;
   contain: inline-size;
-  margin-top: 10px;
   display: flex;
   justify-content: center;
-  text-align: center;
   white-space: nowrap;
+}
+/* 10px under the lowest ink in its row, which the build's spacer over it reaches. */
+.dw {
+  margin-top: 10px;
+  text-align: center;
 }
 :is(.dw, .vlab) svg {
   flex: none;
@@ -338,7 +342,6 @@
 }
 .vlab {
   font-weight: 600;
-  white-space: nowrap;
 }
 /* A card's spec grid rules each cell with a 1 px shadow in the 1 px gap, inside the grid's own border. */
 .bp .specs {
