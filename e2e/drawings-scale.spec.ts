@@ -14,8 +14,11 @@ import {
   exportedModels,
   listingFitIsoShare,
   recordedViews,
+  setDrawings,
+  setPanel,
 } from "./drawing-catalogue.ts";
 import { backpackCards } from "./drawing-scroll.ts";
+import { setPath, showSet } from "./drawing-set-page.ts";
 import { cardPages } from "./ready.ts";
 
 const LISTING = "/backpacks/uhmwpe";
@@ -469,10 +472,14 @@ for (let part = 1; part <= PAGE_PARTS; part++) {
   }) => {
     let placed = 0;
     const pages = Object.entries(DRAWINGS).filter((_, i) => i % PAGE_PARTS === part - 1);
-    for (const [slug, code] of pages) {
-      await page.goto(`/bags/${slug}`);
+    for (const [key, code] of pages) {
+      await page.goto(setPath(key));
+      const draw = await showSet(page, key);
+      const panel = setPanel(key);
+      const version = panel ? `, ${panel.name}` : "";
+      const escaped = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
       const named = await page
-        .locator(".spec-sheet :is(.draw,.unscaled-panel) img")
+        .locator(".spec-sheet :is(.draw,.unscaled-panel):visible img")
         .evaluateAll((els) =>
           els.map((el) => [
             /-sketch-([\w-]+)\.svg\?v=[0-9a-f]{6}$/.exec(el.getAttribute("src") ?? "")?.[1],
@@ -482,34 +489,31 @@ for (let part = 1; part <= PAGE_PARTS; part++) {
       expect(named.length, `bag page ${code}: drawings`).toBeGreaterThanOrEqual(2);
       for (const [view, alt] of named) {
         const label = view?.startsWith("open")
-          ? MODELS.find((model) => model.slug === slug)?.drawings.find((drawing) =>
-              drawing.file.endsWith(`-sketch-${view}.svg`),
-            )?.label
+          ? setDrawings(key).find((drawing) => drawing.file.endsWith(`-sketch-${view}.svg`))?.label
           : `${view === "iso" ? "three-quarter" : view} view`;
-        if (!label) throw new Error(`${slug}: missing open drawing label`);
-        const match = new RegExp(`^Line-art sketch of the (.+), ${label.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`).exec(
-          alt ?? "",
-        );
+        if (!label) throw new Error(`${key}: missing open drawing label`);
+        const match = new RegExp(`^Line-art sketch of the (.+)${escaped(`${version}, ${label}`)}$`).exec(alt ?? "");
         expect(match, `bag page ${code} ${view}: alt ${alt}`).not.toBeNull();
         await expect(page.locator(".spec-sheet h3").first()).toContainText(match?.[1] ?? "∅");
       }
-      placed += await checkDrawing(page.locator(".spec-sheet .draw"), slug, code, "bag page");
+      placed += await checkDrawing(draw, key, code, "bag page");
     }
     expect(placed).toBeGreaterThan(0);
   });
 }
 
 /** Checks every drawing on the bags' pages at each width, and counts the views their column narrows. */
-async function narrowedViews(page: Page, widths: readonly number[], slugs = Object.keys(DRAWINGS)) {
+async function narrowedViews(page: Page, widths: readonly number[], keys = Object.keys(DRAWINGS)) {
   let narrowed = 0;
   for (const width of widths) {
     await page.setViewportSize({ width, height: 900 });
-    for (const slug of slugs) {
-      const set = SETS[slug];
+    for (const key of keys) {
+      const set = SETS[key];
       if (!set) continue;
-      await page.goto(`/bags/${slug}`);
+      await page.goto(setPath(key));
+      const draw = await showSet(page, key);
       const shown = () =>
-        page.locator(".spec-sheet .draw .dviews img").evaluateAll(async (els) => {
+        draw.locator(".dviews img").evaluateAll(async (els) => {
           const out = [];
           for (const el of els as HTMLImageElement[]) {
             el.loading = "eager";
@@ -523,32 +527,30 @@ async function narrowedViews(page: Page, widths: readonly number[], slugs = Obje
           return out;
         });
       const unscaled = page.locator(
-        ".spec-sheet .unscaled-panel img:is([src*='-sketch-packed.svg'],[src*='-sketch-open'])",
+        ".spec-sheet .unscaled-panel:visible img:is([src*='-sketch-packed.svg'],[src*='-sketch-open'])",
       );
-      const count =
-        MODELS.find((m) => m.slug === slug)?.drawings.filter((d) => d.view === "open" || d.view === "packed").length ??
-        0;
+      const count = setDrawings(key).filter((d) => d.view === "open" || d.view === "packed").length;
       await expect(unscaled).toHaveCount(count);
       for (let i = 0; i < count; i++) await expect(unscaled.nth(i)).toBeVisible();
       const boxes = await shown();
       // On a phone the views switch shows the back and the 3/4 in place of the front and side.
-      const toggle = page.locator(".spec-sheet .vsw");
+      const toggle = draw.locator(".vsw");
       if (await toggle.count()) {
         await toggle.click();
-        await expect(page.locator(".spec-sheet .vsw input")).toBeChecked();
+        await expect(toggle.locator("input")).toBeChecked();
         for (let i = 0; i < count; i++) await expect(unscaled.nth(i)).toBeVisible();
         boxes.push(...(await shown()));
       }
-      expect(boxes.length, slug).toBe(scaledCount(slug));
+      expect(boxes.length, key).toBe(scaledCount(key));
       for (const box of boxes) {
         const view = /-sketch-(\w+)\.svg\?v=[0-9a-f]{6}$/.exec(box.src)?.[1] ?? "";
         const drawing = set[view as View];
-        if (!drawing) throw new Error(`${slug}: no ${view} drawing`);
+        if (!drawing) throw new Error(`${key}: no ${view} drawing`);
         if (box.width < box.full - 1) narrowed++;
         // object-fit: contain paints the drawing at the smaller of its box's two ratios, centred, so half of what
         // the box has spare in height lifts the drawing's foot off the box's.
         const painted = Math.min(box.height, (box.width * drawing.height) / drawing.width);
-        expect((box.height - painted) / 2, `${slug} ${view}: drawing's foot above its box's`).toBeLessThanOrEqual(0.5);
+        expect((box.height - painted) / 2, `${key} ${view}: drawing's foot above its box's`).toBeLessThanOrEqual(0.5);
       }
     }
   }
@@ -562,9 +564,9 @@ for (const width of DRAWN_WIDTHS) {
     test(`at ${width} px a bag page's drawing paints its box to the bottom (part ${part} of ${PAGE_PARTS})`, {
       tag: "@phone-light",
     }, async ({ page }) => {
-      const slugs = Object.keys(DRAWINGS).filter((_, i) => i % PAGE_PARTS === part - 1);
-      expect(slugs.filter((slug) => SETS[slug]).length).toBeGreaterThan(0);
-      await narrowedViews(page, [width], slugs);
+      const keys = Object.keys(DRAWINGS).filter((_, i) => i % PAGE_PARTS === part - 1);
+      expect(keys.filter((key) => SETS[key]).length).toBeGreaterThan(0);
+      await narrowedViews(page, [width], keys);
     });
   }
 }
@@ -572,7 +574,7 @@ for (const width of DRAWN_WIDTHS) {
 test("at a phone width some bag page's column narrows a view, so the checks above cover one", {
   tag: "@phone-light",
 }, async ({ page }) => {
-  for (const slug of Object.keys(DRAWINGS)) if (await narrowedViews(page, DRAWN_WIDTHS, [slug])) return;
+  for (const key of Object.keys(DRAWINGS)) if (await narrowedViews(page, DRAWN_WIDTHS, [key])) return;
   throw new Error("no bag page narrows a view");
 });
 
