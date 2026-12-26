@@ -37,6 +37,7 @@ describe("the end-to-end suite", () => {
       "combined.spec.ts",
       "numbered-performance.spec.ts",
       "numbered.spec.ts",
+      "scroll-up.spec.ts",
     ]);
   }, 60_000);
 
