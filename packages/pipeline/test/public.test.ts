@@ -2572,6 +2572,8 @@ const approved: Record<string, { versions: string[]; comparison?: string }> = {
   "cotopaxi/cotopaxi-allpa-42l-travel-pack": {
     versions: ["allpa-42l-travel-pack-840d"],
   },
+  "cotopaxi/cotopaxi-allpa-18l-daypack": { versions: ["allpa-18l-daypack-450d-840d", "allpa-18l-daypack-del-dia"] },
+  "cotopaxi/cotopaxi-allpa-26l-daypack": { versions: ["allpa-26l-daypack-450d-840d", "allpa-26l-daypack-del-dia"] },
   "cotopaxi/cotopaxi-allpa-30l-gear-hauler-tote": {
     versions: ["allpa-30l-gear-hauler-tote-840d", "allpa-30l-gear-hauler-tote-del-dia"],
   },
@@ -2762,6 +2764,9 @@ const approved: Record<string, { versions: string[]; comparison?: string }> = {
   "thule/thule-aion-travel-backpack-40l": { versions: ["thule-aion-travel-backpack-40l-waxed-p600-canvas"] },
   "tortuga/tortuga-travel-backpack-34l": { versions: ["tortuga-travel-backpack-34l"] },
   "tortuga/tortuga-travel-backpack-40l": { versions: ["tortuga-travel-backpack-40l"] },
+  "troubadour/troubadour-apex-backpack-4-0-22l": { versions: ["apex-backpack-4-0-22l-fortiweave"] },
+  "troubadour/troubadour-apex-slim-backpack-16l": { versions: ["apex-slim-backpack-16l-fortiweave"] },
+  "troubadour/troubadour-apex-travel-backpack-33l": { versions: ["apex-travel-backpack-33l-fortiweave"] },
   "ula-equipment/ula-cicada-22l": {
     versions: ["ultra-cicada", "ultra-cicada-ewp", "ultra-muse-cicada-ewp", "x50-cicada"],
   },

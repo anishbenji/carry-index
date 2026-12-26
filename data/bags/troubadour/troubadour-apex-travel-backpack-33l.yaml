@@ -1,0 +1,193 @@
+model:
+  id: troubadour-apex-travel-backpack-33l
+  brand: troubadour
+  label: Apex Travel Backpack 33L
+  family: Apex
+  category: backpack
+  sub_styles:
+  - travel-pack
+  carry_modes:
+  - backpack_straps
+  - hand
+  use:
+  - travel
+  build_class: structured
+  drawings:
+  - file: drawings/troubadour-apex-travel-backpack-33l/sketch/troubadour-apex-travel-backpack-33l-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/troubadour-apex-travel-backpack-33l/sketch/troubadour-apex-travel-backpack-33l-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/troubadour-apex-travel-backpack-33l/sketch/troubadour-apex-travel-backpack-33l-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/troubadour-apex-travel-backpack-33l/sketch/troubadour-apex-travel-backpack-33l-sketch-side.svg
+    kind: drawing
+    view: side
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/troubadour-apex-travel-backpack-33l/sketch/troubadour-apex-travel-backpack-33l-sketch-open.svg
+    kind: drawing
+    view: open
+    label: Main compartment
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews:
+  - source: pack-hacker-troubadour-apex-travel-backpack
+    covers: The main compartment opens wide for packing and the back panel is well padded. The straps can dig in under a full load.
+    used_for: []
+  pitch:
+    text: A travel backpack that opens like a suitcase and zips out for extra room.
+    basis: ours
+    decided: '2026-12-23'
+    source: troubadour-apex-travel-backpack-33l
+variants:
+- id: apex-travel-backpack-33l-fortiweave
+  name: Apex Travel Backpack 33L
+  page: troubadour-apex-travel-backpack-33l
+  link:
+    url: https://www.troubadourgoods.com/products/apex-travel-backpack
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell:
+    - troubadour-fortiweave
+    shell_as_written: Recycled FortiWeave fabric
+  volume_l: 33
+  expands_to_l: 42
+  weight_g: 1380
+  dims_cm:
+    h: 55.9
+    w: 41.9
+    d: 15.9
+  as_written:
+    weight: 3.0lb | 1.38kg
+    dims: Height 22.0" | 55.9 cm, Width 16.5" | 41.9 cm, Depth 6.3" | 15.9 cm
+    volume: 33L, expands to 42L
+    laptop: laptops up to 17”
+  units:
+    weight:
+      metric:
+        g: 1380
+        from: maker
+      imperial:
+        lb: 3.0
+        from: maker
+    dims:
+      metric:
+        cm:
+        - 55.9
+        - 41.9
+        - 15.9
+        from: maker
+      imperial:
+        in:
+        - 22.0
+        - 16.5
+        - 6.3
+        from: maker
+  laptop:
+    max_in: 17
+    type: suspended, padded sleeve
+  price:
+    amount: 329
+    currency: USD
+    seller: troubadour
+  colourways:
+  - name: Black
+  warranty: Troubadour covers manufacturing faults for 5 years.
+  notes:
+    volume_l: The pack expands to 42 L.
+    dims_cm: Depth increases by 9 cm (3.5 in) when expanded.
+  checks:
+  - date: '2026-12-24'
+    source: troubadour-apex-travel-backpack-33l
+    basis: page
+    method: US product page, Details, Features and Dimensions; regular price
+    fields:
+    - name
+    - volume_l
+    - weight_g
+    - dims_cm
+    - fabric.shell
+    - laptop
+    - price
+    - colourways
+    note: On sale at $165, from $329. The page's comparison block shows 42L beside the unexpanded 15.9 cm depth. Pack Hacker gives both 17 in, as the laptop compartment size in its table, and up to a 16.5 in computer in its text. The maker's 17 in is used.
+  - date: '2026-12-25'
+    source: troubadour-apex-travel-backpack-33l
+    basis: page
+    method: US product page, description and Features
+    fields:
+    - volume_l
+    - expands_to_l
+    note: 'It says "With 33L of everyday capacity, it expands by 9 cm / 3.5 inches in depth to 42L when you need more".'
+  - date: '2026-12-24'
+    source: troubadour-guarantee
+    basis: page
+    method: Maker guarantee text
+    fields:
+    - warranty
+  card:
+    opens:
+      value: clamshell_flat
+      words: Opens flat like a suitcase
+      basis: page
+      source: troubadour-apex-travel-backpack-33l
+      read: '2026-12-24'
+      quote: opens flat for clean, intuitive packing
+    laptop_access:
+      value: own_compartment
+      basis: page
+      source: troubadour-apex-travel-backpack-33l
+      read: '2026-12-24'
+      quote: a storm flap over the laptop compartment
+    laptop_fits: null
+    zips:
+    - words: Lockable main zip
+      basis: page
+      source: troubadour-apex-travel-backpack-33l
+      read: '2026-12-24'
+      quote: Lockable main zip
+    max_load: null
+    hip_belt: null
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets:
+      value:
+        count: 1
+        kind: external
+      basis: page
+      source: pack-hacker-troubadour-apex-travel-backpack
+      read: '2026-12-24'
+      quote: with a fabric gusset and elastic top to accommodate wider bottles
+    hidden_pocket: null
+    luggage_pass_through:
+      value: true
+      basis: page
+      source: troubadour-apex-travel-backpack-33l
+      read: '2026-12-24'
+      quote: Hideaway straps and a luggage sleeve.
+features:
+- id: troubadour-apex-travel-backpack-33l-feature
+  text: A buckled panel inside holds a folded jacket in place when the pack isn't full.
+  scope: design
+  status: approved
+  sources:
+  - pack-hacker-troubadour-apex-travel-backpack
+  applies_to:
+  - apex-travel-backpack-33l-fortiweave
+claims: []
