@@ -6,7 +6,7 @@
 const MEANS: Readonly<Record<string, readonly [number, number, number, number, number, number]>> = {
   "/slings": [1804, 1640, 1599, 1221, 1086, 1076],
   "/totes": [1871, 1770, 1913, 1332, 1279, 1279],
-  "/duffels": [1770, 1614, 1549, 1220, 1071, 1071],
+  "/duffels": [1773, 1622, 1566, 1220, 1061, 1061],
 };
 const NAMES = ["320", "360", "700", "900", "1100", "imperial"];
 
