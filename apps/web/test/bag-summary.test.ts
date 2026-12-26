@@ -40,8 +40,8 @@ it.each<[string, { gone: number[]; pictured: number[] }, number[]]>([
     [700, 800, 600],
   ],
   ["nothing on sale", { gone: [600, 700, 800], pictured: [700, 800] }, [700, 600, 800]],
-  ["photos of its discontinued version alone", { gone: [700], pictured: [700] }, [700, 600, 800]],
-])("opens on the lightest version on sale with a photo, or else the lightest with one: %s", (_, bag, order) => {
+  ["photos of its discontinued version alone", { gone: [600], pictured: [600] }, [700, 800, 600]],
+])("opens on a version on sale before a discontinued one, and on one with a photo first: %s", (_, bag, order) => {
   const [build] = model.builds as [PublicModel["builds"][number]];
   const discontinued = {
     lastSeen: "2026-10-01",

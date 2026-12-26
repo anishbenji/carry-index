@@ -38,15 +38,15 @@ function byVersion(a: PublicBuild, b: PublicBuild): number {
 }
 
 /**
- * The version the bag opens on: its lightest on sale with a photo, or else its lightest with a photo, or its lightest
- * when none has one. Then those on sale by weight, then the discontinued ones, so a filter that leaves both opens the
- * card on one on sale.
+ * The version the bag opens on: its lightest on sale with a photo, or its lightest on sale when none has one. A bag with
+ * nothing on sale goes by all its versions. Then the others on sale by weight, then the discontinued ones.
  */
 function orderedVersions(model: PublicModel): PublicBuild[] {
   const versions = [...model.builds].sort(byVersion);
   const pictured = new Set(model.photos?.flatMap((photo) => photo.versions.map(({ slug }) => slug)));
-  const shown = versions.filter(({ slug }) => pictured.has(slug));
-  const opening = shown.find((b) => !b.discontinued) ?? shown[0] ?? versions[0];
+  const onSale = versions.filter((b) => !b.discontinued);
+  const choices = onSale.length ? onSale : versions;
+  const opening = choices.find(({ slug }) => pictured.has(slug)) ?? choices[0];
   const rank = (b: PublicBuild) => (b === opening ? 0 : b.discontinued ? 2 : 1);
   return versions.sort((a, b) => rank(a) - rank(b));
 }

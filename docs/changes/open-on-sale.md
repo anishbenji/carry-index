@@ -1,1 +1,1 @@
-No change to the site. When a bag has both current and discontinued versions, its page and cards will open on the lightest version that is still on sale and has photos. No bag listed today opens on another version because of this.
+No change to the site. A bag with both current and discontinued versions will open on one that is still on sale, the lightest with photos first. No bag listed today opens on another version because of this.
