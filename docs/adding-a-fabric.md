@@ -34,7 +34,7 @@ with its reason in `LEFT_OUT` there, and a grade with its own note needs a line 
 | `content/materials/articles/<id>.md` | Write the note | `fabric-places` (`note`) when bags are listed under a fabric without one |
 | `content/materials/<id>.md` | Its numbered sources, series credit and date | The build, and `apps/web/test/fabric-links.test.ts` |
 | `FABRIC_SHEETS` in `apps/web/build/notes.ts` | Add the id and label. This makes the page, its place in the notes' menu, its line on `/learn` and its sitemap entry | `fabric-places` (`note`) |
-| `withBags` in the same file | Nothing: once the id is in `FABRIC_SHEETS`, the note lists every bag with a version whose main fabric it is, by maker and exact fabric. Nylon's bags are written by hand | `fabric-places` (`note's bags`), and the D115 test in `static-site` |
+| `withBags` in the same file | Nothing: once the id is in `FABRIC_SHEETS`, the note lists every bag with a version whose main fabric it is, by maker and exact fabric. A note about one maker's nylon goes in `articles/nylon-makers.md`, starting with the fabric's exact name from the records; the build adds its bags, and stops if no bag from that maker has it | `fabric-places` (`note's bags`), and the D115 test in `static-site` |
 
 ### When the bags no longer fit the note
 
