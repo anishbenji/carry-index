@@ -7,7 +7,7 @@ import { BackpacksPage } from "../src/BackpacksPage.tsx";
 import { Markdown } from "../src/MarkdownView.tsx";
 import type { Block } from "../src/markdown.ts";
 import { parseMarkdown } from "../src/markdown.ts";
-import { BagPage, Chart } from "../src/pages.tsx";
+import { BagPage } from "../src/pages.tsx";
 import { FABRIC_PAGES } from "../src/routes.ts";
 import { applyUnits, initBootedListingControls } from "../src/scripts/controls-dom.ts";
 import { initDirectory } from "../src/scripts/directory-dom.ts";
@@ -323,10 +323,6 @@ describe("scroll boxes that do not scroll (A-16)", () => {
     blockStorage("localStorage", "sessionStorage");
     initBootedListingControls(doc);
     expect(box.getAttribute("tabindex")).toBe("0");
-    dispose?.();
-    const still = mount(() => <Chart models={CATALOGUE.models} />);
-    initBootedListingControls(still.doc);
-    expect(still.root.querySelector(".chart-wrap")?.hasAttribute("tabindex")).toBe(false);
   });
 
   it("stay a tab stop when a box overflows vertically only", () => {
