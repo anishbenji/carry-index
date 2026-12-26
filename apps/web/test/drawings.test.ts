@@ -1404,9 +1404,9 @@ describe("loadDrawings reads only the catalogue's approved drawings (35 r8, P1)"
     try {
       const { writeFileSync } = await import("node:fs");
       const file = drawingFile(code, "iso");
-      writeFileSync(repo + file, SVG.replace("<path", '<path transform="scale(2)"'));
+      writeFileSync(repo + file, SVG.replace(/<path.*\/>/, '<g transform="translate(1 1)">$&</g>'));
       expect(() => loadDrawings(repo, approvals(repo), {}, {}, SYNTHETIC_CENTRES)).toThrow(
-        `${file}: cannot trim its frame to its ink: found transform="scale(2)"`,
+        `${file}: cannot trim its frame to its ink: found transform="translate(1 1)"`,
       );
     } finally {
       done();
