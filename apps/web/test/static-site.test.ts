@@ -1226,7 +1226,7 @@ describe("staticSite", () => {
       }
       for (const { row } of rows) {
         const [path, anchor] = row.split(" | ")[2]?.split("#") ?? [];
-        if (anchor) expect(parse(`${path?.slice(1)}.html`).getElementById(anchor), row).not.toBeNull();
+        if (anchor) expect(sources.get(`${path?.slice(1)}.html`)?.includes(`id="${anchor}"`), row).toBe(true);
       }
       listedOn.set(id, [...new Set(rows.map(({ row }) => row.split(" | ")[2]?.replace(/#.*/, "") ?? ""))]);
       if (!own) continue;
