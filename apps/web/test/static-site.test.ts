@@ -349,20 +349,18 @@ it("pins the owner's volume breaks on the real catalogue", async () => {
 });
 
 it("gives lists of 13 bags or fewer the half-height chart", async () => {
-  const short: Record<string, number> = {};
+  const short: string[] = [];
   for (const { file, page } of sitePages(realCatalogue())) {
     if (page.kind !== "backpacks" || !page.models.length || page.fallback) continue;
     const { files, frame } = await weightAssets(page.models, page.group?.scale, page.fabric?.id);
     const { models }: WeightChart = JSON.parse(files.get(frame.url.slice(1)) ?? "");
-    if (frame.short) short[file] = models.length;
+    expect(frame.short, `${file}: ${models.length} bags`).toBe(models.length <= 13);
+    if (frame.short) short.push(file);
   }
-  expect(short, "The owner chose 13 as the most bags on the half-height chart (26 Dec 2026).").toEqual({
-    "backpacks/canvas.html": 13,
-    "backpacks/ecopak.html": 7,
-    "duffels.html": 13,
-    "pouches.html": 5,
-    "totes.html": 7,
-  });
+  expect(
+    short.sort((a, b) => a.localeCompare(b)),
+    "The owner chose 13 as the most bags on the half-height chart (26 Dec 2026).",
+  ).toEqual(["backpacks/canvas.html", "backpacks/ecopak.html", "duffels.html", "pouches.html", "totes.html"]);
 });
 
 // The owner accepted these without a name on a 320 px page (26 Dec 2026).
