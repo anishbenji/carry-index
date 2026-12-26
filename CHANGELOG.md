@@ -12,6 +12,69 @@ when that release's production deploy step finished. A release that changes noth
 Changes merged since the last release are described in [docs/changes/](docs/changes/), one file per change, until
 the release that deploys them lists them here.
 
+## [2026.12.27.1] - 2026-12-27
+
+Deployed 01:00 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/51996233931/attempts/1)).
+
+### Fixed
+
+- On the pouches page, what is on screen moves less as the bags near it are drawn.
+
+## [2026.12.26.18] - 2026-12-26
+
+Deployed 23:26 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/51984848006/attempts/1)).
+
+### Fixed
+
+- On crowded weight charts, a bag's name now moves aside when that makes room for another bag's name, so more bags have
+  theirs. On a phone, three more slings are named.
+- The line from a bag's name to its mark keeps off the captions on the guide lines wherever the name has another place.
+
+## [2026.12.26.17] - 2026-12-26
+
+Deployed 22:08 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/51975310991/attempts/1)).
+
+### Changed
+
+- The duffels page is now "Duffels and weekenders". It also lists weekenders, with a Type filter choice that shows them
+  alone. The Weekenders heading on the list of all bags opens it.
+- The graph of the canvas backpacks is half as tall, like that of the duffels and weekenders.
+
+## [2026.12.26.16] - 2026-12-26
+
+Deployed 21:24 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/51969986660/attempts/1)).
+
+The check that measures every live page after a deploy now asks for 64 replies at once instead of 28, so it has room for 480 pages within the same time limits.
+
+The browser check of the weight chart in high-contrast mode now waits for the chart to be drawn before it switches units.
+
+### Added
+
+- Aer Slim Pouch 2 in CORDURA 1680D, X-Pac VX42 and ULTRA 400X, with its specs, sources and line drawings.
+- Aer Travel Kit 3 in CORDURA 1680D, X-Pac VX42 and ULTRA 400X, with its specs, sources and line drawings.
+- Aer Travel Kit 3 Small in CORDURA 1680D, X-Pac VX42 and ULTRA 400X, with its specs, sources and line drawings.
+- ALPAKA Elements Tech Case Max in Ultradyne 400D, with its specs, sources and line drawings.
+- ALPAKA Elements Tech Case Mini in Axoflux 400D ripstop nylon, with its specs, sources and line drawings.
+- Pioneer Carry Panda Pack XL in MANDARIN 840, with its specs, sources and line drawings.
+- Pioneer Carry Threshold Pack in MANDARIN 840, with its specs, sources and line drawings.
+- Pioneer Carry Duration Pack 2.0 in MANDARIN 840, with its specs, sources and line drawings.
+- Pioneer Carry Savant Pack 2.0 in MANDARIN 840, with its specs, sources and line drawings.
+- A Wash bags section on the page of all bags, with a short address, /wash-bags.
+- The waist range the Bellroy Venture Hip Pack 1.5L fits.
+
+### Changed
+
+- The UHMWPE article adds the 400D version of ALPAKA's Ultradyne.
+- "Nylon by maker" adds eight of these bags: the three Aer bags, the Elements Tech Case Mini and the four Pioneer Carry backpacks.
+
+## [2026.12.26.15] - 2026-12-26
+
+Deployed 19:41 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/51958089175/attempts/1)).
+
+No change to the site. This adds releases 2026.12.26.3 to 2026.12.26.14 to the changelog.
+
+A bag's volume can now be our own estimate, marked as one wherever it shows. No bag uses it yet.
+
 ## [2026.12.26.14] - 2026-12-26
 
 Deployed 17:28 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/51943414037/attempts/1)).
@@ -4161,7 +4224,12 @@ Deployed 15:46 IST. The first deployment, with no pages yet.
   data and only allowed files go out. A release is a build whose production deploy succeeded.
 - Security headers on every response.
 
-[Unreleased]: https://github.com/anishbenji/carry-index/compare/32588d7...main
+[Unreleased]: https://github.com/anishbenji/carry-index/compare/bf4e40c...main
+[2026.12.27.1]: https://github.com/anishbenji/carry-index/compare/c64be39...bf4e40c
+[2026.12.26.18]: https://github.com/anishbenji/carry-index/compare/f4178f2...c64be39
+[2026.12.26.17]: https://github.com/anishbenji/carry-index/compare/204111e...f4178f2
+[2026.12.26.16]: https://github.com/anishbenji/carry-index/compare/1d0af76...204111e
+[2026.12.26.15]: https://github.com/anishbenji/carry-index/compare/32588d7...1d0af76
 [2026.12.26.14]: https://github.com/anishbenji/carry-index/compare/6e429f9...32588d7
 [2026.12.26.13]: https://github.com/anishbenji/carry-index/compare/2a07b92...6e429f9
 [2026.12.26.12]: https://github.com/anishbenji/carry-index/actions/runs/51933468190/attempts/2
