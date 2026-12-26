@@ -35,7 +35,7 @@ model:
   - file: drawings/thule-subterra-2-backpack-21l/sketch/thule-subterra-2-backpack-21l-sketch-open.svg
     kind: drawing
     view: open
-    label: Main compartment
+    label: Main and front pockets
     shows_variant: null
     credit: Carry Journal
     permission: own
