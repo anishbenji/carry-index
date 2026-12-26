@@ -133,19 +133,6 @@ describe("a list page", () => {
     expect(versionTokens(unstated(only)).vol).toBe("Volume not stated");
   });
 
-  it("keeps a hip pack without a volume in the slings list, its count and the type filter", () => {
-    const hip = { ...none, category: "hip-pack" as const };
-    const sling = { ...small, category: "sling" as const };
-    const [group] = combinedListings([sling, hip]);
-    const models = group?.models ?? [];
-    const slugs = (query: string) => filterModels(models, query).map(({ slug }) => slug);
-    expect(group?.path).toBe("/slings");
-    expect(models.map(({ slug }) => slug).sort()).toEqual(["none", "small"]);
-    expect(slugs("?type=hip-pack")).toEqual(["none"]);
-    expect(slugs("?volume=20-24")).toEqual(["small"]);
-    expect(volumePills(models)).toEqual(volumePills([sling]));
-  });
-
   it("builds without a volume chart or volume filter when no bag has a volume", () => {
     const doc = mount(list([none]));
     expect(doc.querySelector("#map")).toBeNull();
@@ -153,6 +140,29 @@ describe("a list page", () => {
     expect(row(doc, "none")).not.toBeNull();
     expect(listingStats([none]).capacity).toBeNull();
   });
+});
+
+it("keeps a hip pack without a volume in the slings list, its count and the type filter", () => {
+  const models = [
+    { ...small, category: "sling" as const },
+    { ...none, category: "hip-pack" as const },
+  ];
+  const [group] = combinedListings(models);
+  if (!group) throw new Error("no combined list");
+  const shown = (query: string) => {
+    history.replaceState(null, "", `${group.path}${query}`);
+    const doc = mount(() => <BackpacksPage group={group} models={group.models} drawings={{}} />);
+    initDirectory(doc);
+    doc.querySelector<HTMLButtonElement>("[data-facets-apply]")?.click();
+    const slugs = [...doc.querySelectorAll(".card:not([hidden])")].map((card) => card.getAttribute("data-model"));
+    const count = text(doc.querySelector("[data-count]"));
+    dispose();
+    doc.body.replaceChildren();
+    return [count, ...slugs.sort()];
+  };
+  expect(shown("")).toEqual(["2 bags", "none", "small"]);
+  expect(shown("?type=hip-pack")).toEqual(["1 of 2 bags", "none"]);
+  expect(shown("?volume=20-24")).toEqual(["1 of 2 bags", "small"]);
 });
 
 describe("the all-bags page", () => {
