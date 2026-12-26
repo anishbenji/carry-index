@@ -9,10 +9,12 @@ import {
   byCodeUnit,
   dataReader,
   exportFrom,
+  isEstimate,
   NOT_STATED,
   readInput,
   SECTION_PATH,
   uniqueBuildIds,
+  volumeShape,
 } from "./catalogue.ts";
 import { entryOf, InputError, idSchema, keyByLength, readYaml, zodProblems } from "./input-errors.ts";
 import { brandIdSchema, galleryOf } from "./photos.ts";
@@ -231,6 +233,7 @@ const variantShape = z.object({
   shoulder_strap: lengthRangeShape.optional(),
   waist_fit: lengthRangeShape.optional(),
   units: unitsShape.optional(),
+  volume_l: volumeShape.nullable().optional(),
   weight_g: z.number().nullable().optional(),
 });
 type Variant = z.infer<typeof variantShape>;
@@ -1020,12 +1023,16 @@ function buildOf(
   const checked = (c: { date: string; ref: SourceRef } | undefined) =>
     c ? { name: c.ref.name, url: c.ref.url, checked: c.date, ...copyOf(c.ref.archived) } : null;
   const weight = sourced("weight_g", true);
-  if (bag.capacityLitres === null) {
+  const estimated = isEstimate(variant.volume_l);
+  const unpublished = estimated || bag.capacityLitres === null;
+  if (unpublished) {
     const check = newestCheck(variant, "volume_l");
     if (check?.basis !== "page" || entryOf(ctx.sources, check.source)?.kind !== "maker-page")
-      throw new InputError(`${where}: volume_l: ${NOT_STATED} needs a check of the maker's page as its newest`);
+      throw new InputError(
+        `${where}: volume_l: ${estimated ? "an estimate" : NOT_STATED} needs a check of the maker's page as its newest`,
+      );
   }
-  const sized = bag.capacityLitres === null ? undefined : ctx.checkFor(variant, "volume_l", where);
+  const sized = unpublished ? undefined : ctx.checkFor(variant, "volume_l", where);
   const capacitySource = sized && !sized.ref.kind.startsWith("maker-") ? checked(sized) : null;
   // Only a limited release is shown, and only with a public source for it; regular and pre-launch are not exported.
   const limited = sourced("release", variant.release === "limited") !== undefined;
@@ -1124,6 +1131,7 @@ function buildOf(
     madeIn:
       variant.made_in && made ? { country: variant.made_in, source: publicRef(made.ref), checked: made.date } : null,
     ...(capacitySource && { capacitySource }),
+    ...(estimated && { capacityEstimated: true as const }),
     weightSource: checked(weight),
     priceSource: checked(priced),
     dimensionsSource: checked(measured),
@@ -1136,7 +1144,8 @@ function buildOf(
     },
     imperialWeight: imperialWeightOf(variant, bag.weightGrams, where),
     dimensionsInches: dimensionsInchesOf(variant, dimensionsMm, where),
-    gramsPerLitre: bag.capacityLitres === null ? null : gramsPerLitre(bag.weightGrams, bag.capacityLitres),
+    // A rate worked out from an estimate would read as precise and could rank first, so there is none.
+    gramsPerLitre: bag.capacityLitres === null || estimated ? null : gramsPerLitre(bag.weightGrams, bag.capacityLitres),
     rank: null,
     otherBuilds: file.data.variants
       .filter((other) => other.id !== variant.id && typeof other.weight_g === "number")
@@ -1526,7 +1535,18 @@ export function publicExportFrom(input: PublicInput, onWithheld: (w: Withheld) =
   });
   // Reported as every other check is: field and issue code, never Zod's message (35 r9).
   if (!catalogue.success) throw new InputError(`catalogue export: ${issues(catalogue.error, publicCatalogueSchema)}`);
+  for (const build of [...catalogue.data.models, ...catalogue.data.listing].flatMap((m) => m.builds))
+    checkEstimate(build);
   return catalogue.data;
+}
+
+/** Throws when a build marked as our estimate has no volume, credits it to a source or gives a figure worked out from it. */
+export function checkEstimate(build: PublicBuild): void {
+  if (!build.capacityEstimated) return;
+  if (build.capacityLitres === null || build.capacitySource || build.gramsPerLitre !== null || build.rank)
+    throw new InputError(
+      `catalogue export: build ${build.slug}: capacityEstimated: needs a volume, and no source, weight per litre or rank`,
+    );
 }
 
 /** A drawing set's folder name; anything else under `drawings/` is local reference material (35 r12, P3). */
