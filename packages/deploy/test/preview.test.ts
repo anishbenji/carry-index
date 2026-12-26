@@ -147,6 +147,7 @@ test.each([
   "duffels-missing",
   "alias",
   "hip-alias",
+  "duffels-alias",
   "query",
   "unrelated",
   "slash",
@@ -161,14 +162,16 @@ test.each([
   "shrunk-past-end",
 ])("combined listing transition %s", async (fault) => {
   const aliases = new Map([
-    ["/crossbodies", "crossbody"],
-    ["/crossbodies/", "crossbody"],
-    ["/hip-packs", "hip-pack"],
-    ["/hip-packs/", "hip-pack"],
+    ["/crossbodies", "/slings#type=crossbody"],
+    ["/crossbodies/", "/slings#type=crossbody"],
+    ["/hip-packs", "/slings#type=hip-pack"],
+    ["/hip-packs/", "/slings#type=hip-pack"],
   ]);
   // Main still sends /totes and /duffels to their sections; a build with the page has no such rule.
   const own = /^(totes|duffels)/.exec(fault)?.slice(1) ?? [];
-  const baseline = ["slings", "crossbodies", "hip-packs", ...own]
+  const weekenders = own.includes("duffels") ? ["weekenders"] : [];
+  for (const id of weekenders) for (const slash of ["", "/"]) aliases.set(`/${id}${slash}`, "/duffels#type=weekender");
+  const baseline = ["slings", "crossbodies", "hip-packs", ...weekenders, ...own]
     .flatMap((name) => ["", "/"].map((slash) => `/${name}${slash} /bags#${name} 302\n`))
     .join("");
   const shrunk = fault.startsWith("shrunk");
@@ -181,8 +184,11 @@ test.each([
   const site = minimalSite({
     _redirects:
       [...aliases]
-        .filter(([path]) => path !== { alias: "/crossbodies/", "hip-alias": "/hip-packs/" }[fault])
-        .map(([path, type]) => `${path} /slings#type=${type} 302\n`)
+        .filter(
+          ([path]) =>
+            path !== { alias: "/crossbodies/", "hip-alias": "/hip-packs/", "duffels-alias": "/weekenders/" }[fault],
+        )
+        .map(([path, target]) => `${path} ${target} 302\n`)
         .join("") + (shrunk ? retired("/slings") : ""),
   });
   try {
@@ -212,18 +218,19 @@ test.each([
             status: fault === "slash-status" ? 308 : 307,
             headers: { location: `/slings${fault === "slash" ? "" : url.search}` },
           });
-        if (aliases.has(url.pathname))
+        const [list, type] = aliases.get(url.pathname)?.split("#type=") ?? [];
+        if (list)
           return new Response(null, {
             status: fault === "status" ? 301 : 302,
             headers: {
-              location: `/slings${fault === "query" ? "" : url.search}#type=${fault === "target" ? "sling" : aliases.get(url.pathname)}`,
+              location: `${list}${fault === "query" ? "" : url.search}#type=${fault === "target" ? "sling" : type}`,
             },
           });
-        const [, list = "", page] = /^(\/slings)\/(page\/2|compare)\/?$/.exec(url.pathname) ?? [];
-        if (shrunk && list)
+        const [, paged = "", page] = /^(\/slings)\/(page\/2|compare)\/?$/.exec(url.pathname) ?? [];
+        if (shrunk && paged)
           return new Response(null, {
             status: 302,
-            headers: { location: `${list}${url.search}${page === "compare" ? "#table" : ""}` },
+            headers: { location: `${paged}${url.search}${page === "compare" ? "#table" : ""}` },
           });
         if (fault === "compare-404" && page === "compare") return new Response(body, { status: 404 });
         if (fault.endsWith("past-end") && url.pathname === "/slings/page/3") return new Response(null);
@@ -238,7 +245,7 @@ test.each([
       },
       baseline + (fault === "unrelated" ? "/other /bags#other 302\n" : ""),
     );
-    if (PASSES.includes(fault)) expect(await run).toBe(shrunk ? 8 : 4);
+    if (PASSES.includes(fault)) expect(await run).toBe(aliases.size + (shrunk ? 4 : 0));
     else await expect(run).rejects.toThrow();
   } finally {
     site.cleanup();

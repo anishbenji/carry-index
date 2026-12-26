@@ -46,7 +46,7 @@ const volumeWords = (model: PublicModel): [] | [string] => {
 const chartLabel = (model: PublicModel) => [chartName(model), ...volumeWords(model)].join(", ");
 
 /** The most bags a half-height chart holds. */
-const SHORT_CHART = 12;
+const SHORT_CHART = 13;
 
 /**
  * `oneFabric` is the fabric every version listed shares: the readout names each bag's versions in place of it. A version

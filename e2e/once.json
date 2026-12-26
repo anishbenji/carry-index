@@ -1821,6 +1821,13 @@
   },
   {
     "file": "listing-heights.spec.ts",
+    "title": "the cards of /pouches hold about the room they take once drawn",
+    "tag": "once",
+    "reason": "Sets a 390 px width itself; dark changes no layout.",
+    "proof": "Run 26 Dec 2026 before /pouches had its own heights: it held the backpacks' 2165 px for cards drawn at 1332 px on average -> failed desktop-light."
+  },
+  {
+    "file": "listing-heights.spec.ts",
     "title": "the cards of /totes hold about the room they take once drawn",
     "tag": "once",
     "reason": "Sets a 390 px width itself; dark changes no layout.",

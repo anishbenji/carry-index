@@ -6,18 +6,26 @@ import { gotoReady, watch } from "./ready.ts";
 
 /** The types whose page is reached from their heading on /bags, each with a volume filter that shows some of its bags. */
 const LISTS = [
-  { type: "tote", list: "totes", title: "Totes", band: [20, 25] },
-  { type: "duffel", list: "duffels", title: "Duffels", band: [35, 46] },
+  { types: ["tote"], list: "totes", name: "Totes", title: "Totes", band: [20, 25] },
+  {
+    types: ["duffel", "weekender"],
+    list: "duffels",
+    name: "Duffels",
+    title: "Duffels and weekenders",
+    band: [35, 46],
+  },
 ] as const;
-/** The types without a page of their own, whose headings on /bags open /slings with its Type filter on. */
+const SLINGS = "Slings, crossbodies and hip packs";
+/** The types without a page of their own, whose headings on /bags open another type's list with its Type filter on. */
 const SHARED = [
-  { type: "crossbody", id: "crossbodies", name: "Crossbodies" },
-  { type: "hip-pack", id: "hip-packs", name: "Hip packs" },
+  { type: "crossbody", id: "crossbodies", name: "Crossbodies", list: "slings", title: SLINGS },
+  { type: "hip-pack", id: "hip-packs", name: "Hip packs", list: "slings", title: SLINGS },
+  { type: "weekender", id: "weekenders", name: "Weekenders", list: "duffels", title: "Duffels and weekenders" },
 ] as const;
 const byText = (a: string, b: string) => a.localeCompare(b);
-const live = (type: string) =>
+const live = (...types: string[]) =>
   exportedModels()
-    .filter((model) => model.category === type && model.builds.length > 0)
+    .filter((model) => types.includes(model.category) && model.builds.length > 0)
     .map(({ slug }) => slug)
     .sort(byText);
 const visibleCards = async (page: Page) =>
@@ -37,53 +45,53 @@ async function headingOnBags(page: Page, type: string) {
   return page.locator(`#${type}-h a`);
 }
 
-for (const { type, list, title } of LISTS)
-  test(`the ${title} heading on /bags opens a page of exactly the live ${list}, and Back returns to it in place`, async ({
+for (const { types, list, name, title } of LISTS)
+  test(`the ${name} heading on /bags opens a page of exactly the live ${list}, and Back returns to it in place`, async ({
     page,
   }) => {
     const errors = await watch(page);
     const link = await headingOnBags(page, list);
-    await expect(link).toHaveAccessibleName(title);
+    await expect(link).toHaveAccessibleName(name);
     const top = () => link.evaluate((el) => el.getBoundingClientRect().top);
     const before = await top();
     await link.click();
     await expect(page).toHaveURL(`/${list}`);
     await expect(page.locator("h1")).toHaveText(title);
-    await expect.poll(() => visibleCards(page)).toEqual(live(type));
+    await expect.poll(() => visibleCards(page)).toEqual(live(...types));
     await page.goBack();
     await expect(page).toHaveURL("/bags");
     await expect.poll(async () => Math.abs((await top()) - before)).toBeLessThanOrEqual(1);
     await page.goForward();
     await expect(page).toHaveURL(`/${list}`);
-    await expect.poll(() => visibleCards(page)).toEqual(live(type));
+    await expect.poll(() => visibleCards(page)).toEqual(live(...types));
     expect(errors).toEqual([]);
   });
 
-for (const { type, id, name } of SHARED)
-  test(`the ${name} heading on /bags opens /slings showing that type only, and Back returns to it in place`, async ({
+for (const { type, id, name, list, title } of SHARED)
+  test(`the ${name} heading on /bags opens /${list} showing that type only, and Back returns to it in place`, async ({
     page,
   }) => {
     const errors = await watch(page);
     const link = await headingOnBags(page, id);
-    await expect(link).toHaveAccessibleName(`${name}, on the Slings, crossbodies and hip packs page`);
+    await expect(link).toHaveAccessibleName(`${name}, on the ${title} page`);
     const top = () => link.evaluate((el) => el.getBoundingClientRect().top);
     const before = await top();
     await link.click();
-    await expect(page).toHaveURL(`/slings?type=${type}`);
+    await expect(page).toHaveURL(`/${list}?type=${type}`);
     await expect.poll(() => visibleCards(page)).toEqual(live(type));
     await page.goBack();
     await expect(page).toHaveURL("/bags");
     await expect.poll(async () => Math.abs((await top()) - before)).toBeLessThanOrEqual(1);
     // The same address typed or shared, rather than followed.
     await page.goto("about:blank");
-    await page.goto(`/slings#type=${type}`);
-    await expect(page).toHaveURL(`/slings?type=${type}`);
+    await page.goto(`/${list}#type=${type}`);
+    await expect(page).toHaveURL(`/${list}?type=${type}`);
     await expect.poll(() => visibleCards(page)).toEqual(live(type));
     expect(errors).toEqual([]);
   });
 
 for (const {
-  type,
+  types,
   list,
   band: [from, below],
 } of LISTS)
@@ -97,7 +105,9 @@ for (const {
     await gotoReady(page, `/${list}?volume=${from}-${below - 1}`);
     const inBand = exportedModels()
       .filter(
-        (m) => m.category === type && m.builds.some(({ capacityLitres: l }) => l !== null && l >= from && l < below),
+        (m) =>
+          (types as readonly string[]).includes(m.category) &&
+          m.builds.some(({ capacityLitres: l }) => l !== null && l >= from && l < below),
       )
       .map(({ slug }) => slug)
       .sort(byText);
@@ -120,20 +130,20 @@ for (const {
 
 test.describe("without scripts", () => {
   test.use({ javaScriptEnabled: false });
-  test("the Totes, Duffels, Crossbodies and Hip packs headings on /bags still lead to their lists", async ({
+  test("the Totes, Duffels, Crossbodies, Hip packs and Weekenders headings on /bags still lead to their lists", async ({
     page,
   }) => {
-    for (const { type, list } of LISTS) {
+    for (const { types, list } of LISTS) {
       await page.goto("/bags");
       await page.locator(`#${list}-h a`).click();
       await expect(page).toHaveURL(`/${list}`);
-      expect(await visibleCards(page)).toEqual(live(type));
+      expect(await visibleCards(page)).toEqual(live(...types));
     }
-    for (const { type, id } of SHARED) {
+    for (const { type, id, list, title } of SHARED) {
       await page.goto("/bags");
       await page.locator(`#${id}-h a`).click();
-      await expect(page).toHaveURL(`/slings#type=${type}`);
-      await expect(page.locator("h1")).toContainText("Slings, crossbodies and hip packs");
+      await expect(page).toHaveURL(`/${list}#type=${type}`);
+      await expect(page.locator("h1")).toContainText(title);
     }
   });
 });
