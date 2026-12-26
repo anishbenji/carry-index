@@ -1,0 +1,263 @@
+model:
+  id: aer-slim-pouch-2
+  brand: aer
+  label: Slim Pouch 2
+  family: Slim Pouch
+  category: pouch
+  sub_styles: [tech-pouch]
+  carry_modes: [hand]
+  use: [edc, travel]
+  build_class: structured
+  drawings:
+  - file: drawings/aer-slim-pouch-2/sketch/aer-slim-pouch-2-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: aer-slim-pouch-2-ultra
+    credit: Carry Journal
+    permission: own
+  - file: drawings/aer-slim-pouch-2/sketch/aer-slim-pouch-2-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: aer-slim-pouch-2-ultra
+    credit: Carry Journal
+    permission: own
+  - file: drawings/aer-slim-pouch-2/sketch/aer-slim-pouch-2-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: aer-slim-pouch-2-ultra
+    credit: Carry Journal
+    permission: own
+  - file: drawings/aer-slim-pouch-2/sketch/aer-slim-pouch-2-sketch-side.svg
+    kind: drawing
+    view: side
+    shows_variant: aer-slim-pouch-2-ultra
+    credit: Carry Journal
+    permission: own
+  - file: drawings/aer-slim-pouch-2/sketch/aer-slim-pouch-2-sketch-open.svg
+    kind: drawing
+    view: open
+    label: Main compartment
+    shows_variant: aer-slim-pouch-2-ultra
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews:
+  - source: pack-hacker-aer-slim-pouch-2
+    covers: "Tested the black 1680D version. The low zip splits the front pocket, which makes it harder to use fully."
+    used_for: []
+  - source: nomads-nation-aer-slim-pouch-2
+    covers: "Tested the 1680D version. 1.5 L feels right for a tech pouch; bulky things feel out of place in the front pocket."
+    used_for: []
+  pitch:
+    text: "A tech pouch that stands upright on your desk."
+    basis: ours
+    decided: '2026-12-25'
+    source: aer-slim-pouch-2-1680d
+variants:
+- id: aer-slim-pouch-2-1680d
+  name: Slim Pouch 2
+  short_name: CORDURA 1680D
+  page: aer-slim-pouch-2-1680d
+  link:
+    url: https://aersf.com/products/slim-pouch-2
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell:
+    - cordura-1680d-ballistic-nylon
+    shell_as_written: "1680D CORDURA® ballistic nylon exterior (bluesign® approved)"
+    lining: "Lightweight nylon ripstop liner (bluesign® approved)"
+  volume_l: 1.5
+  weight_g: 168
+  dims_cm: { h: 13, w: 23, d: 5 }
+  as_written:
+    weight: "0.37 lbs"
+    volume: "1.5 L"
+    dims: "Width: 9\" (23 cm) Height: 5\" (13 cm) Depth: 2\" (5 cm)"
+  units:
+    weight:
+      metric: { g: 168, from: converted }
+      imperial: { lb: 0.37, from: maker }
+    dims:
+      metric: { cm: [13, 23, 5], from: maker }
+      imperial: { in: [5, 9, 2], from: maker }
+  price:
+    amount: 49
+    currency: USD
+    seller: aer
+  warranty: Lifetime warranty against defects in materials and workmanship
+  colourways:
+  - name: Black
+    shell: cordura-1680d-ballistic-nylon
+  - name: Navy
+    shell: cordura-1680d-ballistic-nylon
+  - name: Olive
+    shell: cordura-1680d-ballistic-nylon
+  checks:
+  - date: '2026-12-25'
+    source: aer-slim-pouch-2-1680d
+    basis: page
+    method: Maker product page, read live.
+    fields: [name, fabric.shell, fabric.lining, volume_l, weight_g, dims_cm, price, colourways]
+  - date: '2026-12-25'
+    source: aer-warranty
+    basis: page
+    method: Brand-wide warranty page
+    fields: [warranty]
+  card:
+    opens: null
+    laptop_access: null
+    laptop_fits: null
+    zips:
+    - words: "YKK zips"
+      basis: page
+      source: aer-slim-pouch-2-1680d
+      read: '2026-12-25'
+      quote: "YKK® zippers"
+    max_load: null
+    hip_belt: null
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets: null
+    hidden_pocket: null
+    luggage_pass_through: null
+- id: aer-slim-pouch-2-x-pac
+  name: Slim Pouch 2 X-Pac
+  short_name: X-Pac VX42
+  page: aer-slim-pouch-2-x-pac
+  link:
+    url: https://aersf.com/products/slim-pouch-2-x-pac
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell:
+    - x-pac-vx42
+    shell_as_written: "VX-42 X-Pac™ exterior by Dimension-Polyant®"
+    lining: "High-visibility ripstop nylon interior (bluesign® approved)"
+  volume_l: 1.5
+  weight_g: 163
+  dims_cm: { h: 13, w: 23, d: 5 }
+  as_written:
+    weight: "0.36 lbs"
+    volume: "1.5 L"
+    dims: "Width: 9\" (23 cm) Height: 5\" (13 cm) Depth: 2\" (5 cm)"
+  units:
+    weight:
+      metric: { g: 163, from: converted }
+      imperial: { lb: 0.36, from: maker }
+    dims:
+      metric: { cm: [13, 23, 5], from: maker }
+      imperial: { in: [5, 9, 2], from: maker }
+  price:
+    amount: 69
+    currency: USD
+    seller: aer
+  warranty: Lifetime warranty against defects in materials and workmanship
+  colourways:
+  - name: X-Pac
+    shell: x-pac-vx42
+  checks:
+  - date: '2026-12-25'
+    source: aer-slim-pouch-2-x-pac
+    basis: page
+    method: Maker product page, read live.
+    fields: [name, fabric.shell, fabric.lining, volume_l, weight_g, dims_cm, price, colourways]
+  - date: '2026-12-25'
+    source: aer-warranty
+    basis: page
+    method: Brand-wide warranty page
+    fields: [warranty]
+  card:
+    opens: null
+    laptop_access: null
+    laptop_fits: null
+    zips:
+    - words: "YKK waterproof zips"
+      basis: page
+      source: aer-slim-pouch-2-x-pac
+      read: '2026-12-25'
+      quote: "YKK® waterproof zippers"
+    max_load: null
+    hip_belt: null
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets: null
+    hidden_pocket: null
+    luggage_pass_through: null
+- id: aer-slim-pouch-2-ultra
+  name: Slim Pouch 2 Ultra
+  short_name: Ultra
+  page: aer-slim-pouch-2-ultra
+  link:
+    url: https://aersf.com/products/slim-pouch-2-ultra
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell:
+    - ultra-400x
+    shell_as_written: "Ultra400X exterior by Challenge Sailcloth"
+    lining: "Lightweight ripstop nylon interior (bluesign® approved)"
+  volume_l: 1.5
+  weight_g: 150
+  dims_cm: { h: 13, w: 23, d: 5 }
+  as_written:
+    weight: "0.33 lbs"
+    volume: "1.5 L"
+    dims: "Width: 9\" (23 cm) Height: 5\" (13 cm) Depth: 2\" (5 cm)"
+  units:
+    weight:
+      metric: { g: 150, from: converted }
+      imperial: { lb: 0.33, from: maker }
+    dims:
+      metric: { cm: [13, 23, 5], from: maker }
+      imperial: { in: [5, 9, 2], from: maker }
+  price:
+    amount: 79
+    currency: USD
+    seller: aer
+  warranty: Lifetime warranty against defects in materials and workmanship
+  colourways:
+  - name: Ultra
+    shell: ultra-400x
+  checks:
+  - date: '2026-12-25'
+    source: aer-slim-pouch-2-ultra
+    basis: page
+    method: Maker product page, read live.
+    fields: [name, fabric.shell, fabric.lining, volume_l, weight_g, dims_cm, price, colourways]
+  - date: '2026-12-25'
+    source: aer-warranty
+    basis: page
+    method: Brand-wide warranty page
+    fields: [warranty]
+  card:
+    opens: null
+    laptop_access: null
+    laptop_fits: null
+    zips:
+    - words: "YKK waterproof zips"
+      basis: page
+      source: aer-slim-pouch-2-ultra
+      read: '2026-12-25'
+      quote: "YKK® waterproof zippers"
+    max_load: null
+    hip_belt: null
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets: null
+    hidden_pocket: null
+    luggage_pass_through: null
+features:
+- id: aer-slim-pouch-2-feature
+  text: "The carry loop doubles as a hanging point."
+  scope: design
+  status: approved
+  sources:
+  - aer-slim-pouch-2-1680d
+  - aer-slim-pouch-2-x-pac
+  - aer-slim-pouch-2-ultra
+  applies_to:
+  - aer-slim-pouch-2-1680d
+  - aer-slim-pouch-2-x-pac
+  - aer-slim-pouch-2-ultra
+claims: []

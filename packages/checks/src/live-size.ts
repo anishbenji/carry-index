@@ -186,7 +186,7 @@ export const LIVE_REQUEST_TIMEOUT_MS = 6000;
  * inside the workflow step's own limit, or a slow site gets the step killed before it names a page (a test holds
  * this).
  */
-export const LIVE_CONCURRENCY = 28;
+export const LIVE_CONCURRENCY = 64;
 
 /**
  * How long, from the first request, a page that is not yet the deployed build is asked for again. A new round of
