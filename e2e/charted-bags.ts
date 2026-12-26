@@ -7,7 +7,7 @@ import { listCount } from "./ready.ts";
 /** The bags the exported catalogue lists on `path`, each with its versions there. */
 export function listedBags(path: string): PublicModel[] {
   const types = {
-    "/slings": ["sling", "crossbody"],
+    "/slings": ["sling", "crossbody", "hip-pack"],
     "/pouches": ["pouch"],
     "/totes": ["tote"],
     "/duffels": ["duffel"],
