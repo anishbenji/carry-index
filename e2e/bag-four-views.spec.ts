@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { DRAWINGS } from "../apps/web/src/drawings.ts";
-import { exportedDrawingSets, exportedModels, recordedViews } from "./drawing-catalogue.ts";
+import { exportedDrawingSets, recordedViews, setDrawings, setPanel } from "./drawing-catalogue.ts";
+import { setPath, showSet } from "./drawing-set-page.ts";
 import { gotoReady } from "./ready.ts";
 
 test("every desktop bag page stacks its declared drawings with no switch, and the panel ends at its bar", {
@@ -10,24 +11,25 @@ test("every desktop bag page stacks its declared drawings with no switch, and th
   const sets = exportedDrawingSets();
   for (const width of [900, 1280]) {
     await page.setViewportSize({ width, height: 900 });
-    for (const slug of Object.keys(DRAWINGS)) {
-      const where = `${slug} at ${width} px`;
-      await gotoReady(page, `/bags/${slug}`);
-      const draw = page.locator("div.card .draw");
+    for (const key of Object.keys(DRAWINGS)) {
+      const where = `${key} at ${width} px`;
+      await gotoReady(page, setPath(key));
+      const draw = await showSet(page, key);
+      const panel = setPanel(key);
+      const named = panel ? `${panel.name} · ` : "";
       const drawings = page.locator("div.card :is(.draw,.unscaled-panel) img:visible");
-      const extras =
-        exportedModels()
-          .find((m) => m.slug === slug)
-          ?.drawings.filter((d) => d.view === "open" || d.view === "packed") ?? [];
-      const count = recordedViews(slug).length;
+      const extras = setDrawings(key).filter((d) => d.view === "open" || d.view === "packed");
+      const count = recordedViews(key).length;
       await expect(drawings, where).toHaveCount(count + extras.length);
       for (const [i, extra] of extras.entries()) {
         const image = drawings.nth(count + i);
-        const expected = extra.view === "packed" ? sets[slug]?.packed : sets[slug]?.open?.[i];
-        if (!expected) throw Error(`${slug}: missing ${extra.file}`);
+        const expected = extra.view === "packed" ? sets[key]?.packed : sets[key]?.open?.[i];
+        if (!expected) throw Error(`${key}: missing ${extra.file}`);
         expect(expected.src.split("?")[0]).toBe(`/${extra.file}`);
         await expect(image).toHaveAttribute("src", expected.src);
-        await expect(image.locator("xpath=ancestor::figure[1]/figcaption")).toHaveText(extra.label ?? "Packed");
+        await expect(image.locator("xpath=ancestor::figure[1]/figcaption")).toHaveText(
+          named + (extra.label ?? "Packed"),
+        );
       }
       await expect(draw.locator(".vsw"), where).toBeHidden();
       const boxes = await drawings.evaluateAll((images) =>
@@ -43,13 +45,14 @@ test("every desktop bag page stacks its declared drawings with no switch, and th
           expect(apart, `${where}: drawings ${i + 1} and ${i + j + 2} are apart`).toBe(true);
         }
       }
-      await expect(page.locator("div.card :is(.draw,.unscaled-panel) .fig-cap"), where).toHaveCount(1 + extras.length);
+      const bars = page.locator("div.card :is(.draw,.unscaled-panel):visible .fig-cap");
+      await expect(bars, where).toHaveCount(1 + extras.length);
       const below = await draw.evaluate((panel) => {
         const bar = [...panel.querySelectorAll(".fig-cap")].at(-1);
         if (!bar) throw new Error("Missing drawing bar");
         return panel.getBoundingClientRect().bottom - bar.getBoundingClientRect().bottom;
       });
-      for (const bar of await page.locator("div.card :is(.draw,.unscaled-panel) .fig-cap").all())
+      for (const bar of await bars.all())
         expect((await bar.boundingBox())?.height, `${where}: bar height`).toBeLessThanOrEqual(40);
       expect(Math.abs(below), `${where}: panel below its bar`).toBeLessThanOrEqual(1.5);
     }

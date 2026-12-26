@@ -7,7 +7,7 @@ import { CARDS_IN_HTML } from "../apps/web/src/routes.ts";
 import { modelsByLightest } from "../apps/web/src/view.ts";
 import { cardFigures } from "./card-figures.ts";
 import { hasVolume } from "./charted-bags.ts";
-import { exportedModels } from "./drawing-catalogue.ts";
+import { cardDrawings, exportedModels } from "./drawing-catalogue.ts";
 import { cardPages, comparisonOf, watch } from "./ready.ts";
 
 const shared = "/slings?type=sling&style=sacoche&sort=weight-desc#type=crossbody";
@@ -209,7 +209,7 @@ test("each card paints its listing views with rulers and a reachable final view"
   const drawn = bags
     .map((model) => ({
       model,
-      views: model.drawings.filter((d) => ["front", "side", "back", "three-quarter"].includes(d.view)),
+      views: cardDrawings(model.slug).filter((d) => ["front", "side", "back", "three-quarter"].includes(d.view)),
     }))
     .filter((b) => b.views.length);
   expect(drawn.some((b) => b.views.some((d) => d.view === "front" || d.view === "back"))).toBe(true);
