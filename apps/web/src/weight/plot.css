@@ -288,6 +288,13 @@
   #vplot .contrast-guides {
     visibility: visible;
   }
+  /* At full strength, thin dashes keep the grid apart from the bars and pointers. */
+  #vplot .grid {
+    stroke: CanvasText;
+    stroke-width: 0.6;
+    stroke-dasharray: 2 3;
+    opacity: 1;
+  }
   #vplot .ray {
     stroke: CanvasText;
   }

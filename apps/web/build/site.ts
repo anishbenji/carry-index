@@ -771,14 +771,13 @@ export function assembleSite(options: {
   if (options.bagCss !== undefined) whole.bag = options.bagCss + (bagExtraRules[0] ?? "");
   // The full listing keeps every rule. Remove only the build markers before measuring it.
   if (options.listingCss !== undefined)
-    whole.listing = ["card", "facets", "catalogue", "comparison", "other-lists", "old-chart"].reduce(
+    whole.listing = ["card", "facets", "catalogue", "comparison", "other-lists"].reduce(
       (css, flag) => withoutFlagBlocks(css, flag, flag, true),
       options.listingCss,
     );
-  // A fabric page never draws the old chart: `plot.css` replaces the rules of it that the new one's classes match.
   const fabricRules = ["card", "facets", "catalogue", "comparison", "other-lists"].reduce(
     (css, flag) => withoutFlagBlocks(css, flag, flag, true),
-    withoutFlagBlocks(options.listingCss ?? "", "old-chart", "old-chart"),
+    options.listingCss ?? "",
   );
   const ladder = SHEETS.filter((name) => whole[name] !== undefined);
   const hasHome = options.pages.some(({ page }) => page.kind === "home");
@@ -813,13 +812,7 @@ export function assembleSite(options: {
   const largeLists = [...wholeLists]
     .flatMap(([{ page }, html]) => (page.kind === "backpacks" && !page.group ? [html] : []))
     .join("");
-  const listingSheet = (
-    source: string,
-    mode: "full" | "numbered" | "compare",
-    whole?: string,
-    // The backpack and fabric lists load their chart; a combined list without one of those draws the old one.
-    oldChart = false,
-  ) => {
+  const listingSheet = (source: string, mode: "full" | "numbered" | "compare", whole?: string) => {
     const classes = mode === "numbered" && whole ? classesUsed(whole) : undefined;
     const features = cardFlags().map(
       ([flag, keep]) => [flag, classes && flag !== "multi-build" ? classes.has(flag) : keep] as const,
@@ -846,7 +839,6 @@ export function assembleSite(options: {
         ["catalogue", mode !== "compare"],
         ["comparison", mode !== "numbered"],
         ["other-lists", mode === "full"],
-        ["old-chart", oldChart],
       ],
       features,
     );
@@ -861,8 +853,7 @@ export function assembleSite(options: {
   for (const [file, css] of options.combinedCss ?? []) {
     const spec = options.pages.find((page) => page.file === file);
     const whole = spec && wholeLists.get(spec);
-    const oldChart = spec?.page.kind === "backpacks" && !spec.page.plot;
-    combined.set(file, listingSheet(css, whole ? "numbered" : "full", whole, oldChart));
+    combined.set(file, listingSheet(css, whole ? "numbered" : "full", whole));
   }
   const fabricListCss = options.fabricListCss === undefined ? undefined : listingSheet(options.fabricListCss, "full");
   for (const sheet of [
@@ -932,9 +923,7 @@ export function assembleSite(options: {
         [
           ["dir", true],
           ["facets", true],
-          ...(["card", "catalogue", "comparison", "other-lists", "old-chart"] as const).map(
-            (flag) => [flag, false] as const,
-          ),
+          ...(["card", "catalogue", "comparison", "other-lists"] as const).map((flag) => [flag, false] as const),
         ],
         CARD_BLOCKS.map(({ flag }) => [flag, false] as const),
       ),

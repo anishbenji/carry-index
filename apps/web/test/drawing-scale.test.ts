@@ -414,8 +414,8 @@ it("stacks views for a second common-scale group only while it shares a scale", 
   const second = {
     types: ["garment-bag", "roller"],
     title: "Travel",
-    chart: "standard",
     drawingScale: "common",
+    scale: "slings",
   } as const;
   expect(stackedViews(garment, [...TYPE_GROUPS, second])).toBe(true);
   expect(stackedViews(garment, [...TYPE_GROUPS, { ...second, drawingScale: "bands" }])).toBe(false);

@@ -6,8 +6,7 @@ import { render } from "@solidjs/web";
 import { describe, expect, it } from "vitest";
 import { BackpacksPage } from "../src/BackpacksPage.tsx";
 import { buildSwitchCss, listingStylesheet, MAX_BUILDS, maxBuilds } from "../src/build-switch.ts";
-import { combinedListings } from "../src/directory.ts";
-import { BagPage, Chart } from "../src/pages.tsx";
+import { BagPage } from "../src/pages.tsx";
 import { FABRIC_PAGES } from "../src/routes.ts";
 import { CATALOGUE, FROM_CATALOGUE } from "./fixtures.ts";
 
@@ -161,48 +160,6 @@ describe("the opening and laptop size carry their own source (r19, P2)", () => {
       expect(text(row?.children[8])).toBe("14\u2033 unverified");
       expect(text(row?.children[9])).toBe("Top-loading unverified");
     });
-  });
-});
-
-describe("the chart tells the build classes apart by shape as well as colour (P2)", () => {
-  const packable: PublicModel = { ...SINGLE, slug: "pack-flat", name: "Pack Flat", buildClass: "packable" };
-
-  it("draws structured builds as filled circles, ultralight as squares and packable as rings", () => {
-    const { root, done } = mount(() => <Chart models={[MULTI, SINGLE, packable]} />);
-    try {
-      const marks = [...root.querySelectorAll(".dot")].map((m) => [m.tagName.toLowerCase(), m.getAttribute("class")]);
-      expect(marks.filter(([, c]) => c?.includes("c-ultralight")).map(([t]) => t)).toEqual(["rect", "rect"]);
-      expect(marks.filter(([, c]) => c?.includes("c-structured")).map(([t]) => t)).toEqual(["circle"]);
-      expect(marks.filter(([, c]) => c?.includes("c-packable")).map(([t]) => t)).toEqual(["circle"]);
-      for (const sq of root.querySelectorAll("rect.dot")) {
-        expect(sq.getAttribute("width")).toBe(sq.getAttribute("height"));
-      }
-    } finally {
-      done();
-    }
-  });
-
-  it("keys each class the chart has, as a pouches page shows it", () => {
-    const pouches = [MULTI, SINGLE, packable].map((model): PublicModel => ({ ...model, category: "pouch" }));
-    const group = combinedListings(pouches).find(({ path }) => path === "/pouches");
-    if (!group) throw new Error("missing pouch listing");
-    const { root, done } = mount(() => <BackpacksPage group={group} models={pouches} drawings={{}} />);
-    try {
-      expect([...root.querySelectorAll("#map .legend .lg")].map((s) => s.className)).toEqual([
-        "lg c-structured",
-        "lg c-ultralight",
-        "lg c-packable",
-      ]);
-    } finally {
-      done();
-    }
-  });
-
-  it("styles the legend's swatches with the same cues: a square for ultralight, a ring for packable", () => {
-    const css = readFileSync(resolve(APP, "src/listing.css"), "utf8");
-    expect(css).toMatch(/\.lg\.c-ultralight::before \{[^}]*border-radius: 0;/);
-    expect(css).toMatch(/\.lg\.c-packable::before \{[^}]*border: 3px solid var\(--u\);/);
-    expect(css).toMatch(/\.chart \.c-packable \{[^}]*fill: var\(--s\);[^}]*stroke: var\(--u\);/);
   });
 });
 

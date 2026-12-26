@@ -25,18 +25,6 @@ import { weightAssets } from "../build/weight-chart.ts";
 import { chartScale, light, night } from "../build/weight-scale.ts";
 import { bagStylesheet, buildSwitchCss, hasScopedSources, maxBuilds } from "../src/build-switch.ts";
 import { cardHrefs } from "../src/Card.tsx";
-import type { Segment } from "../src/chart.ts";
-import {
-  CHART_SIZE,
-  captionBox,
-  chartLayout,
-  chartName,
-  detached,
-  dotBox,
-  GRAMS_PER_POUND,
-  hit,
-  segmentHits,
-} from "../src/chart.ts";
 import { pagePath } from "../src/content-routes.ts";
 import { combinedListings, directorySections, TYPE_SECTIONS } from "../src/directory.ts";
 import { drawingScaleCss, drawingScales } from "../src/drawing-scale.ts";
@@ -56,7 +44,7 @@ import { BACKPACK_FALLBACK_FILE } from "../src/routes.ts";
 import { BOOT_SCRIPT_MAX_BYTES, bootScript, footerBootScript } from "../src/scripts/boot.ts";
 import { applyUnits } from "../src/scripts/controls-dom.ts";
 import { initListing } from "../src/scripts/listing-dom.ts";
-import { isSized } from "../src/view.ts";
+import { GRAMS_PER_POUND } from "../src/scripts/units.ts";
 import type { Shape } from "../src/weight/draw.ts";
 import { draw, records } from "../src/weight/draw.ts";
 import { guidesFor } from "./density-guides.ts";
@@ -225,12 +213,6 @@ const uhmwpePages = (sources: Map<string, string>) =>
 const switchBuilds = (html: string): number =>
   Math.max(1, ...[...html.matchAll(/<input[^>]*\bvalue="(\d+)"/g)].map((m) => Number(m[1])));
 
-/** The still chart's viewBox width and height, as `width/height`. */
-function chartViewBox(html: string): string {
-  const [, width, height] = html.match(/<svg viewBox="0 0 (\d+) (\d+)"[^>]*class="chart bc"/) ?? [];
-  return `${width}/${height}`;
-}
-
 let exported: string | undefined;
 function realCatalogue(): PublicCatalogue {
   if (exported === undefined) {
@@ -261,141 +243,6 @@ const fabricIn = (catalogue: PublicCatalogue, fabric: string): PublicModel[] =>
   backpacksIn(catalogue)
     .map((model) => ({ ...model, builds: model.builds.filter((build) => build.fabric === fabric) }))
     .filter((model) => model.builds.length > 0);
-
-function checkChartLabels(models: PublicModel[], preset?: "compact") {
-  const { labels, dots, geometry } = chartLayout(models, preset);
-  const { left, width, right, top, bottom } = CHART_SIZE;
-  expect(chartLayout(models.toReversed(), preset).labels.reverse()).toEqual(labels);
-  expect(labels.map((l) => l.text)).toEqual(models.map(chartName));
-  const straddles = (a: Segment, b: Segment) => {
-    const side = (x: number, y: number) => (x - a.x1) * (a.y2 - a.y1) - (y - a.y1) * (a.x2 - a.x1);
-    return side(b.x1, b.y1) * side(b.x2, b.y2) < 0;
-  };
-  const astray: string[] = [];
-  for (const { box, text, model, leader } of labels) {
-    const distance = (x: number, y: number) =>
-      Math.hypot(Math.max(box.x - x, x - box.x - box.w, 0), Math.max(box.y - y, y - box.y - box.h, 0));
-    expect(box.x, text).toBeGreaterThan(left);
-    expect(box.y, text).toBeGreaterThan(top);
-    expect(box.x + box.w, text).toBeLessThan(width - right);
-    expect(box.y + box.h, text).toBeLessThan(geometry.height - bottom);
-    for (const { box: b } of labels) {
-      if (b !== box)
-        expect(box.x >= b.x + b.w || b.x >= box.x + box.w || box.y >= b.y + b.h || b.y >= box.y + box.h, text).toBe(
-          true,
-        );
-    }
-    for (const dot of dots) expect(distance(dot.x, dot.y), text).toBeGreaterThan(dot.r);
-    expect(
-      dots.some((d) => hit(box, dotBox(d.x, d.y, d.r))),
-      text,
-    ).toBe(false);
-    for (const slot of geometry.slots) {
-      for (const ray of [slot.metric, slot.imperial]) {
-        if (ray) expect(hit(box, captionBox(ray)), text).toBe(false);
-        if (ray && leader) expect(segmentHits(leader, captionBox(ray)), text).toBe(false);
-      }
-    }
-    if (leader)
-      for (const other of labels) {
-        if (other.leader) expect(straddles(leader, other.leader) && straddles(other.leader, leader), text).toBe(false);
-      }
-    const main = dots.find((d) => d.model === model);
-    if (!main) throw new Error(`Missing dot for ${text}`);
-    if (detached(main, box, leader)) astray.push(text);
-  }
-  expect(astray, "detached labels").toEqual([]);
-}
-
-const paintedExtent = (d: { r: number; c: string }) => d.r + (d.c === "packable" ? 1.5 : 1);
-
-type ChartDot = ReturnType<typeof chartLayout>["dots"][number];
-
-function overlap(a: ChartDot, b: ChartDot) {
-  const [ea, eb] = [paintedExtent(a), paintedExtent(b)];
-  const [dx, dy] = [Math.abs(a.x - b.x), Math.abs(a.y - b.y)];
-  const [squareA, squareB] = [a.c === "ultralight", b.c === "ultralight"];
-  // A dot is a circle and an ultralight mark a square, each grown by half its stroke.
-  const [box, round] = squareA ? [ea, eb] : [eb, ea];
-  return squareA && squareB
-    ? dx < ea + eb - 1e-6 && dy < ea + eb - 1e-6
-    : squareA || squareB
-      ? Math.hypot(Math.max(dx - box, 0), Math.max(dy - box, 0)) < round - 1e-6
-      : Math.hypot(dx, dy) < ea + eb - 1e-6;
-}
-
-/** Pairs whose painted outlines overlap, regardless of catalogue order. */
-function overlappingPairs(models: PublicModel[], preset?: "compact") {
-  const { dots } = chartLayout(models, preset);
-  const pairs: string[] = [];
-  for (const a of dots)
-    for (const b of dots) {
-      if (a.model >= b.model) continue;
-      if (overlap(a, b)) pairs.push(`${a.model} / ${b.model}`);
-    }
-  return pairs.sort((a, b) => a.localeCompare(b));
-}
-
-function expectMarksApart(models: PublicModel[], preset?: "compact") {
-  expect(overlappingPairs(models, preset)).toEqual([]);
-}
-
-function checkSplits(models: PublicModel[]) {
-  const { dots, geometry } = chartLayout(models);
-  const marks = dots.map((dot) => {
-    const model = models.find((m) => m.slug === dot.model);
-    const build = model?.builds.find((b) => dot.v.split(" ").includes(b.slug));
-    if (!build || !isSized(build)) throw new Error(`Missing build for ${dot.model}`);
-    expect(dot.y, dot.model).toBe(geometry.y(build.weightGrams));
-    return { ...dot, trueX: geometry.x(build.capacityLitres), volume: build.capacityLitres };
-  });
-  const alone = (a: (typeof marks)[number]) =>
-    !marks.some((b) => a !== b && a.model === b.model && a.volume === b.volume);
-  const paired = new Set<(typeof marks)[number]>();
-  for (const a of marks) {
-    if (a.x === a.trueX || paired.has(a)) continue;
-    // At the plot edge one partner can stay put, so consider even stationary marks.
-    const partners = marks.filter(
-      (b) =>
-        b.model !== a.model && !paired.has(b) && overlap({ ...a, x: a.trueX }, { ...b, x: b.trueX }) && !overlap(a, b),
-    );
-    expect(
-      partners.map((b) => b.model),
-      a.model,
-    ).toHaveLength(1);
-    const b = partners[0];
-    if (!b) throw new Error(`Unpaired move: ${a.model}`);
-    paired.add(a);
-    paired.add(b);
-    const [left, right] = a.x < b.x ? [a, b] : [b, a];
-    expect(alone(left) && alone(right)).toBe(true);
-    expect(left.trueX).toBeLessThanOrEqual(right.trueX);
-    expect(right.x - left.x).toBeGreaterThan(right.trueX - left.trueX);
-    expect(overlap({ ...left, x: left.x + 0.1 }, { ...right, x: right.x - 0.1 })).toBe(true);
-    for (const mark of [left, right]) expect(mark.x * 10).toBeCloseTo(Math.round(mark.x * 10), 6);
-    const nudge = (left.x + right.x - left.trueX - right.trueX) / 2;
-    expect(nudge * 10).toBeCloseTo(Math.round(nudge * 10), 6);
-    const inside = (offset: number) =>
-      [left, right].every(
-        (d) =>
-          d.x + offset - paintedExtent(d) >= CHART_SIZE.left - 1e-6 &&
-          d.x + offset + paintedExtent(d) <= CHART_SIZE.width - CHART_SIZE.right + 1e-6,
-      );
-    expect(inside(0)).toBe(true);
-    if (Math.abs(nudge) > 1e-6) expect(inside(-Math.sign(nudge) * 0.1)).toBe(false);
-  }
-  return paired.size;
-}
-
-it("checks split marks even when the catalogue has no split pair", () => {
-  const model = CATALOGUE.models[1];
-  if (!model) throw new Error("Missing sample bag");
-  expect(checkSplits([model, { ...model, slug: "other-pack", name: "Other", buildClass: "ultralight" }])).toBe(2);
-});
-
-it("keeps the original split-mark geometry for the inline chart", () => {
-  expect(checkSplits(crowded().crowd)).toBe(2);
-});
 
 // Record after inspecting the two stills. Each pair is one intersection of painted outlines.
 const reviewedPhonePairs = [
@@ -458,10 +305,10 @@ const reviewedSlingPairs = {
   1082: ["aer-day-sling-4-max / rework-toshi-sling-6l-v2", "aer-street-sling / pioneer-carry-a4u-sling-2-0"],
 };
 /** The bags on a list's weight chart. */
-function weighed(list: "backpacks" | "slings" | "totes" | "duffels") {
+function weighed(list: "backpacks" | "slings" | "pouches" | "totes" | "duffels") {
   const catalogue = realCatalogue();
-  if (list === "totes" || list === "duffels")
-    return catalogue.models.filter((m) => m.category === list.slice(0, -1) && m.builds.length > 0);
+  const type = { pouches: "pouch", totes: "tote", duffels: "duffel" }[list as string];
+  if (type) return catalogue.models.filter((m) => m.category === type && m.builds.length > 0);
   return list === "slings"
     ? catalogue.models.filter((m) => ["sling", "crossbody", "hip-pack"].includes(m.category) && m.builds.length > 0)
     : backpacksIn(catalogue);
@@ -469,8 +316,7 @@ function weighed(list: "backpacks" | "slings" | "totes" | "duffels") {
 it("pins the owner's volume breaks on the real catalogue", async () => {
   const breaks: Record<string, [number, number] | null> = {};
   for (const { file, page } of sitePages(realCatalogue())) {
-    if (page.kind !== "backpacks" || !page.models.length || page.fallback || (page.group && !page.group.scale))
-      continue;
+    if (page.kind !== "backpacks" || !page.models.length || page.fallback) continue;
     const { files, frame } = await weightAssets(page.models, page.group?.scale, page.fabric?.id);
     const {
       scale: { from, skip },
@@ -485,6 +331,7 @@ it("pins the owner's volume breaks on the real catalogue", async () => {
     "backpacks/uhmwpe.html": [38, 65],
     "backpacks/x-pac.html": null,
     "duffels.html": null,
+    "pouches.html": null,
     "slings.html": null,
     "totes.html": [32, 55],
   });
@@ -495,6 +342,8 @@ it.each([
   ["backpacks", 1082],
   ["slings", 348],
   ["slings", 1082],
+  ["pouches", 348],
+  ["pouches", 1082],
   ["totes", 348],
   ["totes", 1082],
   ["duffels", 348],
@@ -502,7 +351,7 @@ it.each([
 ] as const)("reviews overlapping %s marks and saved labels at %i drawing pixels", async (list, width) => {
   const models = weighed(list);
   const builds = models.flatMap((m) => m.builds);
-  // Totes and duffels share the slings' axes and guides.
+  // Pouches, totes and duffels share the slings' axes and guides.
   const axes = list === "backpacks" ? list : "slings";
   const { files, frame } = await weightAssets(models, axes);
   const data: WeightChart = JSON.parse(files.get(frame.url.slice(1)) ?? "");
@@ -524,7 +373,9 @@ it.each([
     const [low, high] = [Math.min(...values), Math.max(...values)];
     // One guide lies past each end. Only the slings' densest may instead pass through the densest mark, at 200 g/L.
     const atEdge = (v: number) => list === "slings" && v === (imperial ? low : high);
-    expect(captions.filter((v) => atEdge(v) || (imperial ? v < low : v > high))).toHaveLength(1);
+    // The densest pouch holds under a litre per pound, and no whole number of litres per pound lies past 1.
+    const first = list === "pouches" && imperial ? 0 : 1;
+    expect(captions.filter((v) => atEdge(v) || (imperial ? v < low : v > high))).toHaveLength(first);
     expect(captions.filter((v) => (imperial ? v > high : v < low))).toHaveLength(1);
   }
   if (width === 348) {
@@ -544,7 +395,7 @@ it.each([
       r: s.bag.classIdx === 2 ? d.r + 0.6 : s.bag.classIdx ? d.r * 0.81 + 0.65 : d.r + 0.65,
     })),
   );
-  const pairs: string[] = [];
+  const overlappingPairs: string[] = [];
   for (const a of dots)
     for (const b of dots) {
       if (a.model >= b.model) continue;
@@ -558,18 +409,18 @@ it.each([
             ? Math.hypot(Math.max(dx - box, 0), Math.max(dy - box, 0)) < round
             : Math.hypot(dx, dy) < a.r + b.r
       )
-        pairs.push(`${a.model} / ${b.model}`);
+        overlappingPairs.push(`${a.model} / ${b.model}`);
     }
   const reviewed =
-    list === "totes" || list === "duffels"
-      ? []
-      : list === "slings"
-        ? reviewedSlingPairs[width]
+    list === "slings"
+      ? reviewedSlingPairs[width]
+      : list !== "backpacks"
+        ? []
         : width === 348
           ? reviewedPhonePairs
           : reviewedWidePairs;
-  expect(pairs.sort((a, b) => a.localeCompare(b))).toEqual(reviewed);
-  if (list === "totes" || list === "duffels")
+  expect(overlappingPairs.sort((a, b) => a.localeCompare(b))).toEqual(reviewed);
+  if (list !== "backpacks" && list !== "slings")
     expect(new Set(result.packed.map(([i]) => bags[i]?.slug))).toEqual(new Set(models.map((m) => m.slug)));
   const active = new Set(bags.slice(0, 12).map((b) => b.slug));
   const filtered = await draw(bags, width, height, active, false, false, async () => {}, undefined, scale);
@@ -580,29 +431,33 @@ it.each([
     expect(new Set(dots.flatMap((d) => d.fabrics)), bag.slug).toEqual(new Set(bag.builds.map((b) => b.fabricIdx)));
 });
 
-it.each(["backpacks", "slings"] as const)("tells the two ends of the closest views of %s apart", async (list) => {
-  const { files, frame } = await weightAssets(weighed(list), list);
-  const bags = records((JSON.parse(files.get(frame.url.slice(1)) ?? "") as WeightChart).models);
-  for (const imperial of [false, true])
-    for (let edge = 0; edge < 16; edge++) {
-      const view = { x: edge / 16, y: edge / 16, kx: 16, ky: 16 };
-      const { seen } = await draw(
-        bags,
-        348,
-        1000,
-        null,
-        imperial,
-        false,
-        async () => {},
-        [],
-        chartScale(bags, list),
-        view,
-      );
-      const ends = [...seen.matchAll(/([\d.]+) to ([\d.]+) (?:L|g|lb)/g)].map((m) => m.slice(1).map(Number));
-      expect(ends, seen).toHaveLength(2);
-      for (const [low = 0, high = 0] of ends) expect(low, seen).toBeLessThan(high);
-    }
-});
+it.each(["backpacks", "slings", "pouches"] as const)(
+  "tells the two ends of the closest views of %s apart",
+  async (list) => {
+    const axes = list === "backpacks" ? list : "slings";
+    const { files, frame } = await weightAssets(weighed(list), axes);
+    const bags = records((JSON.parse(files.get(frame.url.slice(1)) ?? "") as WeightChart).models);
+    for (const imperial of [false, true])
+      for (let edge = 0; edge < 16; edge++) {
+        const view = { x: edge / 16, y: edge / 16, kx: 16, ky: 16 };
+        const { seen } = await draw(
+          bags,
+          348,
+          1000,
+          null,
+          imperial,
+          false,
+          async () => {},
+          [],
+          chartScale(bags, axes),
+          view,
+        );
+        const ends = [...seen.matchAll(/([\d.]+) to ([\d.]+) (?:L|g|lb)/g)].map((m) => m.slice(1).map(Number));
+        expect(ends, seen).toHaveLength(2);
+        for (const [low = 0, high = 0] of ends) expect(low, seen).toBeLessThan(high);
+      }
+  },
+);
 
 it.each([
   ["a filled dot", 0, "fill"],
@@ -648,28 +503,6 @@ it.each([
   },
 );
 
-it("keeps full chart names on the published sling and UHMWPE listings", () => {
-  const catalogue = realCatalogue();
-  const slings = catalogue.models.filter(
-    (m) => ["sling", "crossbody", "hip-pack"].includes(m.category) && m.builds.length > 0,
-  );
-  const slingsOnly = catalogue.models.filter((m) => m.category === "sling" && m.builds.length > 0);
-  const uhmwpe = fabricIn(catalogue, "uhmwpe");
-  checkChartLabels(slings, "compact");
-  checkChartLabels(slingsOnly);
-  checkChartLabels(uhmwpe);
-  expect(overlappingPairs(slings, "compact")).toEqual([
-    "aer-day-sling-4-max / rework-toshi-sling-6l-v2",
-    "aer-street-sling / pioneer-carry-a4u-sling-2-0",
-  ]);
-  expect(overlappingPairs(slingsOnly)).toEqual([
-    "aer-day-sling-4-max / rework-toshi-sling-6l-v2",
-    "aer-day-sling-4-max / rework-toshi-sling-6l-v2",
-    "fyro-citta-sling-3l / tomtoc-explorer-t21-s",
-  ]);
-  expectMarksApart(uhmwpe);
-});
-
 /**
  * A real backpack's own name, and the pictures of its list's weight chart with that bag alone: a full list names only
  * the bags with room, so whether it names this one changes as bags are added.
@@ -695,139 +528,6 @@ it.each(["V1", "V2"])(
     for (const picture of pictures) expect(picture).toContain(`>Almond Oak Travel Backpack ${v}</text>`);
   },
 );
-
-/**
- * A fixed crowd for the still chart, which must name every bag or none: the volumes and weights of the 66 backpacks
- * listed on 24 December 2026, under made-up names of the same width letter by letter. It stays as it is when bags are
- * added: the real list has the newer chart. Each bag is its name, litres, then each version's grams.
- */
-const CROWD = `
-  mamaaaam 22/700, Blaaa Baaaaaaa BBB 18/335, Balla Blaa BBB 21/1230+1280+1380, Baaaaaaaaa B 25/720,
-  maa BBB 26/1470+1550, Balaaaaa Baaaaa BBB 13/650+690, Blaa Baaa B 16/960+1000+1100,
-  Blaa Baaa Baa B BBB 20/1120+1190+1240, Blaa Baaa Baa B BBB 24/1170+1230+1240+1300, Ba Baaa B 20/590,
-  Baaaal Baaa B BBB 28/1480+1560+1600, Baaaal Baaa B BBB 35/1610+1700+1770,
-  Blmaaa Baa Baaaal Baaaaaaa BB 25/780, Blmaaa Baa Baaaal Baaaaaaa BB 25/975, BBBBBB BBB 31/1940,
-  Bllaa BBB Baaaal Baaa 28/1020+1134, Bllaa BBB Baaaal Baaa 35/1100+1330, Bllaa BBB Baaaal Baaa 42/1410,
-  BBBB Blaa 22/1180+1230+1240+1320+1440, BBBB Blaa 28/1440+1470+1500+1560+1580+1750,
-  BBBB Blaa 27/1150+1190+1240+1270+1330+1500, BBBB Blaa 33/1390+1440+1500+1550+1560+1620+1760+1870,
-  Baaaaaa 22/1332+1503, malaa Blaaaaa Baaaaaaa BBB 25/470, malaa Blaaaaa Baaaaa 30/520,
-  malaa Blaaaaa Balla Baaaal BBB 70/1300, BlBlB Bala Bla BBB 22/1134, BlBlB Bala Bla BBB 26/1219,
-  BlBlB Baaal Baaaaa BBB 16/1332+1346+1474, BlBlB Baaal Baaaaa BBB 24/1406+1417+1587,
-  BlBlB Baaaal Baa BBB 20/1474+1502+1765, BlBlB Baaaal Baa BBB 26/1459+1587+1900, BlBlB Baaaal Baa BBB 35/1815,
-  mBBBBBlB Baaal Baaaaa BBB 22/809+890, Baaa BBB 36/1100, Baaaa 22/1200, Ballaa Baaa Blaaala BBB 15/590+735,
-  Ballaa Baaa Baaala 18/1474+1860, Ballaa Baaa Baaaaa BBB 16/953+1179, BBB BaBaa BBB 16/953, BBB BBB 21/1270,
-  BBB BBB 26/1406, BBB BBB 26/1769+2041, BBB BBB 34/1860+2404, BBB BBB 40/2041, BBB Baaaaaal laam 18/823,
-  BBB Baaaaaaaa Baaa 24/1163, BBB 22/371+425+520, BaBaaaalaa Baa 16/283, maalalaa BB 28/1240,
-  Blaa Baaaaaaa BBB 15/750, Blaa Baaaaaaa BBB 22/890, Baaaal Baaaaaaa BalaaB BBB 40/2450,
-  Baaaal Baaaaaaa BBB 20/1150, Baaaal Baaaaaaa BBB 27/1440, Baaaal Baaaaaaa BBB 35/2050, Baaaa Baaa 25/1220,
-  Baaal Baaa BBB BB 20/1050+1100, Baaal Baaa BBB BB 25/1140+1200, Baamlaal Baaaaaaa 26.6/1300,
-  Baamlaal BB Baaaaaaa 24/1300, Baaaallaa Baaaaaaa 34/1000, Baaaallaa Balla 20/680, Blaaaa 22/800+870,
-  Baaaaaala BBB 30/745+777+880, Baaaaaala BBB 36/802+879+936+956
-`;
-
-/** The crowd, and a function that makes one more bag of the same kind from its points in litres and grams. */
-function crowded() {
-  const [, base] = CATALOGUE.models;
-  const build = base?.builds[0];
-  if (!base || !build) throw new Error("Missing sample bag");
-  const pack = (slug: string, name: string, points: [litres: number, grams: number][]): PublicModel => ({
-    ...base,
-    slug,
-    name,
-    buildClass: "structured",
-    builds: points.map(([capacityLitres, weightGrams]) => ({
-      ...build,
-      slug: `${slug}-${weightGrams}`,
-      capacityLitres,
-      weightGrams,
-      dimensionsMm: null,
-    })),
-  });
-  const crowd = CROWD.split(",").map((bag, i) => {
-    const [, name = "", litres, grams = ""] = /^(.+) ([\d.]+)\/([\d+]+)$/.exec(bag.trim()) ?? [];
-    return pack(
-      `sample-${i}`,
-      name,
-      grams.split("+").map((g) => [Number(litres), Number(g)]),
-    );
-  });
-  return { crowd, pack };
-}
-
-it("keeps every backpack name when one more bag joins the crowded middle of the chart", () => {
-  const { crowd, pack } = crowded();
-  checkChartLabels([...crowd, pack("example-pack", "Example Carry Bag", [[26.6, 1300]])]);
-});
-
-it("keeps both new names and the rest when two backpacks join the same weight row", () => {
-  const { crowd, pack } = crowded();
-  checkChartLabels([
-    ...crowd,
-    pack("sample-pack", "Sample City Backpack", [[24, 1300]]),
-    pack("example-pack", "Example Carry Bag", [[26.6, 1300]]),
-  ]);
-});
-
-it("keeps all names when a range of weights joins a crowded row", () => {
-  const { crowd, pack } = crowded();
-  checkChartLabels([
-    ...crowd,
-    pack("sample-pack", "Sample City Backpack", [
-      [22, 1300],
-      [22, 1350],
-      [22, 1420],
-    ]),
-    pack("example-pack", "Example Carry Bag", [[26.6, 1300]]),
-  ]);
-});
-
-it("keeps the names of 45 made-up backpacks that the usual searches cannot place", () => {
-  const [, base] = CATALOGUE.models;
-  const build = base?.builds[0];
-  if (!base || !build) throw new Error("Missing sample bag");
-  // One bag each: litres, then each version's grams.
-  const bags = `
-    31/1500 21/850+910+950 26/1500+1560+1600 35/1550+1610+1850 24/1420 25/1080+1140+1280 21/1020 20/1020+1080+1320 21/1460+1520+1760
-    26/1500 25/1480 32/1550 20/1300+1360+1600 33/950 31/750+810+1050 31/1350 25/1280 26/1260+1320+1460
-    16/1850+1910+1950 22/1100+1160+1300 17/900+960+1100 34/850 20/1560+1620+1760 32/1550 17/950 24/1320 28/1560+1620+1760
-    24/1520 17/900 26/1380 28/1580 20/1120 26/1180 28/1280 26/1450+1510+1650 26/1200
-    23/1220+1280+1520 20/1000 26/1600 27/1200 34/1100+1160+1400 22/1650 22/1600 15/650 28/1580
-  `;
-  const kinds = ["Pack", "Daypack", "City Backpack", "Travel Backpack"];
-  checkChartLabels(
-    bags
-      .trim()
-      .split(/\s+/)
-      .map((bag, i) => {
-        const [litres, grams = ""] = bag.split("/");
-        const slug = `sample-${i}`;
-        const builds = grams.split("+").map((g) => ({
-          ...build,
-          slug: `${slug}-${g}`,
-          capacityLitres: Number(litres),
-          weightGrams: Number(g),
-          dimensionsMm: null,
-        }));
-        return { ...base, slug, name: `Sample ${kinds[i % 4]} ${i + 1}`, buildClass: "structured" as const, builds };
-      }),
-  );
-});
-
-it.each([79, 0])("keeps 48 clustered names clear and connected with a weight step of %i g", (step) => {
-  const [base] = backpacksIn(realCatalogue());
-  const build = base?.builds[0];
-  if (!base || !build) throw new Error("Missing backpack fixture");
-  checkChartLabels(
-    Array.from({ length: 48 }, (_, i) => ({
-      ...base,
-      slug: `model-${i}`,
-      name: `Example Pack ${i}`,
-      builds: [
-        { ...build, slug: `version-${i}`, capacityLitres: 20 + (i % 11), weightGrams: 1100 + ((i * step) % 401) },
-      ],
-    })),
-  );
-});
 
 /**
  * Checks the head of the short fabric lists' sheet: the source, the build switch, the band scales and the rules that
@@ -1906,64 +1606,14 @@ describe("staticSite", () => {
     // Assert counts/booleans with fixed messages so failures never print page text to public CI logs.
     const failing = pages.filter(([file, html]) => chartReferenceLabelFindings(html, file).length > 0).length;
     expect(failing, "built pages with a chart label that shows a converted value").toBe(0);
-    const listing = sources.get("slings.html") ?? "";
-    const halfPound = /(<text class="tick u-i"[^>]*>)\d+\.5\u202flb(<\/text>)/.exec(listing);
-    expect(halfPound !== null, "the listing chart has a half-pound tick").toBe(true);
-    const off = listing.replace(halfPound?.[0] ?? "", `${halfPound?.[1]}1.3\u202flb${halfPound?.[2]}`);
-    expect(chartReferenceLabelFindings(off).length, "a tick off the half pound is caught").toBe(1);
-  }, 30_000);
-
-  it("gives each chart line slot the angles of the chart the listing page draws", async () => {
-    const { sources } = await siteOf(WITH_LISTING);
-    const html = sources.get("slings.html") ?? "";
-    const svgStart = html.indexOf('class="chart bc"');
-    expect(svgStart).toBeGreaterThan(-1);
-    const svg = html.slice(svgStart, html.indexOf("</svg>", svgStart));
-    const attr = (attributes: string, name: string) => new RegExp(`\\s${name}="([^"]*)"`).exec(attributes)?.[1] ?? "";
-    const ticks = (kind: string, unit: string, coordinate: "x" | "y", offset: number) =>
-      [...svg.matchAll(/<text\b([^>]*)>([^<]*)<\/text>/g)]
-        .filter(([, attributes = ""]) => attr(attributes, "class") === kind)
-        .flatMap(([, attributes = "", label = ""]) => {
-          const value = new RegExp(`^([\\d\u202f]+)\u202f${unit}$`).exec(label)?.[1];
-          return value === undefined
-            ? []
-            : [{ value: Number(value.replaceAll("\u202f", "")), at: Number(attr(attributes, coordinate)) - offset }];
-        });
-    const scale = (list: { value: number; at: number }[]) => {
-      expect(list.length).toBeGreaterThanOrEqual(2);
-      const [first, last] = [list[0], list[list.length - 1]] as [
-        { value: number; at: number },
-        { value: number; at: number },
-      ];
-      return Math.abs((last.at - first.at) / (last.value - first.value));
-    };
-    const pxPerLitre = scale(ticks("tick", "L", "x", 0));
-    const pxPerGram = scale(ticks("tick u-m", "g", "y", 4));
-    const angle = (gramsPerLitre: number) => (-Math.atan((gramsPerLitre * pxPerGram) / pxPerLitre) * 180) / Math.PI;
-    const style = html.slice(html.indexOf("<style>"), html.indexOf("</style>"));
-    const slots = svg.split('<g class="r').slice(1);
-    const labels = { metric: 0, imperial: 0 };
-    for (const part of slots) {
-      const index = /^\d+ s(\d+)/.exec(part)?.[1] ?? "";
-      const labelled = (unit: "m" | "i") => {
-        const value = new RegExp(`class="ray-l u-${unit}"[^>]*>([\\d\u202f]+)\u202f`).exec(part)?.[1];
-        return value && Number(value.replaceAll("\u202f", ""));
-      };
-      const [metric, litresPerPound] = [labelled("m"), labelled("i")];
-      const rule = new RegExp(`\\.chart \\.s${index}\\{--a-m:(-[\\d.]+)deg;--ai:(-[\\d.]+)deg\\}`).exec(style);
-      expect(rule, `slot ${index} has its angle rule`).not.toBeNull();
-      if (metric) {
-        labels.metric++;
-        expect(Math.abs(Number(rule?.[1]) - angle(metric)), `slot ${index} metric angle`).toBeLessThan(0.01);
-      }
-      if (litresPerPound) {
-        labels.imperial++;
-        const drawn = Math.abs(Number(rule?.[2]) - angle(GRAMS_PER_POUND / litresPerPound));
-        expect(drawn, `slot ${index} imperial angle`).toBeLessThan(0.01);
-      }
+    for (const list of ["backpacks", "slings", "pouches", "totes", "duffels"] as const) {
+      const { files, frame } = await weightAssets(weighed(list), list === "backpacks" ? list : "slings");
+      // Without the bags: a name can hold a figure of its own, as in "CIVIC Access Pouch 0.5L".
+      const still = (files.get(frame.phone.slice(1)) ?? "").replace(/<g data-point=.*?<\/g>/g, "");
+      expect(chartReferenceLabelFindings(still), list).toEqual([]);
+      const off = still.replace(/>\d+ g\/L</, ">40.5 g/L<");
+      expect(chartReferenceLabelFindings(off).length, `${list}: a line off its round value is caught`).toBe(1);
     }
-    expect(labels.metric).toBeGreaterThanOrEqual(5);
-    expect(labels.imperial).toBeGreaterThanOrEqual(5);
   }, 30_000);
 
   it("ships the drawings' cache rule, keeps every security header as it was, and passes the deploy gate's header check", async () => {
@@ -2097,19 +1747,6 @@ describe("staticSite", () => {
     expect(slings).toContain('<link rel="canonical" href="https://carryjournal.com/slings">');
     const css = readFileSync(join(dir, "slings.css"), "utf8");
     expect(slings).toContain(`<style>${css}</style>`);
-    expect(css).toContain(`.chart{aspect-ratio:${chartViewBox(slings)}}`);
-    const chart = new new Window().DOMParser().parseFromString(slings, "text/html").querySelector("svg.chart");
-    expect(chart).toBeTruthy();
-    const slots = [...(chart?.querySelectorAll("g") ?? [])].flatMap((g) =>
-      [...g.classList].filter((c) => /^s\d+$/.test(c)),
-    );
-    expect(slots.length).toBeGreaterThan(0);
-    expect(new Set([...css.matchAll(/\.chart\s+\.(s\d+)\s*\{/g)].map((m) => m[1]))).toEqual(new Set(slots));
-    const slingBags = models.filter((m) => ["sling", "crossbody", "hip-pack"].includes(m.category));
-    expect(slingBags.length).toBeGreaterThan(0);
-    expect(new Set([...(chart?.querySelectorAll(".dot") ?? [])].map((d) => d.getAttribute("data-m")))).toEqual(
-      new Set(slingBags.map((m) => m.slug)),
-    );
     expect(sources.get("sitemap.xml")?.match(/<loc>https:\/\/carryjournal\.com\/slings<\/loc>/g)).toHaveLength(1);
     expect(sources.get("_redirects")).toContain(
       "/crossbodies /slings#type=crossbody 302\n/crossbodies/ /slings#type=crossbody 302",
