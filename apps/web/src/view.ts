@@ -207,8 +207,8 @@ export function listingStats(models: readonly PublicModel[]) {
     weight: rangeOf(summaries.flatMap((s) => valuesOf(s.weight))),
     pounds: poundsOf(ends(summaries.flatMap((s) => s.pounds).sort((a, b) => a.value - b.value))),
     capacity,
-    /** An end of the range that only an estimate gives. */
-    capacityEstimated: capacity?.some((end) => !published.includes(end)),
+    /** True where only an estimate gives an end of the range; otherwise absent, as in the public data. */
+    capacityEstimated: capacity?.some((end) => !published.includes(end)) || undefined,
     gramsPerLitre: rangeOf(summaries.flatMap((s) => valuesOf(s.gramsPerLitre) ?? [])),
     price: rangeOf(summaries.flatMap((s) => s.prices.flatMap((p) => valuesOf(p.range)))),
   };
