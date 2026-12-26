@@ -48,7 +48,10 @@ export function drawingBand(
   const edges = bands[model.category] ?? [];
   if (edges.some((edge, i) => !Number.isFinite(edge) || edge <= (edges[i - 1] ?? 0)))
     throw new Error("Drawing band edges must be positive and increasing");
-  const litres = Math.max(0, ...model.builds.map((build) => build.capacityLitres ?? 0));
+  const sizes = model.builds.flatMap((build) => build.capacityLitres ?? []);
+  // Without a volume it is in no size band, so where its type has them it keeps a scale of its own.
+  if (edges.length > 0 && sizes.length === 0) return `${model.category}:not-stated`;
+  const litres = Math.max(...sizes);
   const index = edges.findIndex((edge) => litres < edge);
   return `${model.category}:${index < 0 ? edges.length : index}`;
 }

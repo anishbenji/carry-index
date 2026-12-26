@@ -1561,6 +1561,27 @@
     "proof": "Expected: mis-reserve system-font height so #about jump fails to settle (1280 px) -> fails desktop-light."
   },
   {
+    "file": "listing-heights.spec.ts",
+    "title": "the cards of /slings hold about the room they take once drawn",
+    "tag": "once",
+    "reason": "Sets a 390 px width itself; dark changes no layout.",
+    "proof": "Run 25 Dec 2026 on the live page, which held the backpacks' 2165 px for cards drawn at 1590 px on average -> failed desktop-light."
+  },
+  {
+    "file": "listing-heights.spec.ts",
+    "title": "the cards of /totes hold about the room they take once drawn",
+    "tag": "once",
+    "reason": "Sets a 390 px width itself; dark changes no layout.",
+    "proof": "Run 25 Dec 2026 on the live page, which held the backpacks' 2165 px for cards drawn at 1775 px on average -> failed desktop-light."
+  },
+  {
+    "file": "listing-heights.spec.ts",
+    "title": "the cards of /duffels hold about the room they take once drawn",
+    "tag": "once",
+    "reason": "Sets a 390 px width itself; dark changes no layout.",
+    "proof": "Run 25 Dec 2026 on the live page, which held the backpacks' 2165 px for cards drawn at 1588 px on average -> failed desktop-light."
+  },
+  {
     "file": "listing-return.spec.ts",
     "title": "Back at 390 px after reading returns to the card left, and shifts nothing",
     "tag": "phone-light",
@@ -1797,6 +1818,20 @@
     "tag": "phone-light",
     "reason": "Sets 390 px phone width only.",
     "proof": "Expected: lay out or restore cards below the fold when returning to the top of the listing -> fails phone-light."
+  },
+  {
+    "file": "listing-return.spec.ts",
+    "title": "Back from page 2 of /backpacks returns to the page link used, with the focus and on screen",
+    "tag": "once",
+    "reason": "Focus and scroll position; colour changes neither.",
+    "proof": "Seen: without the link's focus on popstate -> fails desktop-light."
+  },
+  {
+    "file": "listing-return.spec.ts",
+    "title": "Back from page 2 of /slings returns to the page link used, with the focus and on screen",
+    "tag": "once",
+    "reason": "Focus and scroll position; colour changes neither.",
+    "proof": "Seen: without the link's focus on popstate -> fails desktop-light."
   },
   {
     "file": "page-in-pieces.spec.ts",

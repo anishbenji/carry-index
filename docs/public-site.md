@@ -121,7 +121,8 @@ lightest version, with the deciding grams in imperial when tied bags’ pound fi
    whether the weight or dimensions were converted from the maker's imperial figures (`units`), and the weight in
    pounds and the size in inches (`imperialWeight`, `dimensionsInches`, also `imperialWeight` for each other build):
    the maker's own figures as printed where it prints them, else ours from the metric ones, marked converted
-   ([`docs/units.md`](units.md), rules 1 and 2). Each source is the
+   ([`docs/units.md`](units.md), rules 1 and 2). A volume has a source (`capacitySource`) only when it was not read on
+   the maker's own pages. Each source is the
    latest-dated check covering that field that is not a reading of the owner's own bag, a tie going to the later
    entry. A check is `basis: own` exactly when its source is of kind `own`; one where the two disagree (a copied maker
    check marked `own`, or an own-bag check with another basis or none) stops the export, naming the file and build.
@@ -883,6 +884,9 @@ takes a 6 px gutter (`margin-inline: -0.375rem; padding-inline: 0.375rem`) so pa
 ring. On phones, `#map` steps its reserved height at the real text-wrap points (`360–363 px` in metric, then `360`,
 `377` and `421 px`, with 23 px added on `/backpacks` for its longer heading), tested in Archivo in both unit systems at
 360, 375, 384, 390, 393, 402, 412, 414, 428, 430 and 440 px to stay within 3 px of its drawn height. A browser without `content-visibility` draws everything at once (ADR-0027). `#about` is laid out in normal flow.
+In Safari a card also takes `overflow-anchor: none`: Safari 27 holds the page to a card in view, and as each card above was
+drawn it threw a reader scrolling up back down, over and over (`e2e/evidence/scroll-up.spec.ts`). Chromium moves less with
+the hold, so it keeps it.
 A card also takes `overflow: hidden`, the clip paint containment already applies, in a form axe
 reads: a skipped card taller than its reserved height keeps that height while its contents are measured as if laid out, so its
 last links landed on the next card's switches and Lighthouse's axe failed both as overlapping targets (#52). The
@@ -890,7 +894,8 @@ reserved card height is the mean card’s, including its pitch, so the compariso
 its place as they are drawn; the tallest card's would push it thousands of pixels down. The heights are measured in Archivo: in
 the system font text wraps differently, so a measurement must wait for the font. The reserves below are in pixels. At 320, 360, 700 and 900 px the reserve
 averages the metric and imperial means. At 1100 px each unit system has its own reserve. With scripts enabled,
-measure the default version of every card with its airline bars drawn, counting both backpack pages together.
+measure the default version of every card with its airline bars drawn, counting all of a list's numbered pages together.
+A combined list's own heights are in `build/card-heights.ts` and go to that list's pages alone; the others are in `listing.css`.
 Lists without their own measurement use the backpack values.
 
 | Cards | 320 | 360 | 700 | 900 | 1100 metric | 1100 imperial |
@@ -898,7 +903,9 @@ Lists without their own measurement use the backpack values.
 | Without scripts | 2043 | 1947 | 1608 | 1398 | 1150 | 1131 |
 | Backpacks | 2354 | 2165 | 1995 | 1628 | 1333 | 1322 |
 | UHMWPE backpacks | 2695 | 2470 | 2202 | 1878 | 1528 | 1511 |
-| Slings and crossbodies | 1804 | 1647 | 1587 | 1220 | 1129 | 1120 |
+| Slings and crossbodies | 1804 | 1640 | 1599 | 1221 | 1086 | 1076 |
+| Totes | 1871 | 1770 | 1913 | 1332 | 1279 | 1279 |
+| Duffels | 1770 | 1614 | 1549 | 1220 | 1071 | 1071 |
 
 The last card is always laid out, so a
 jump to the table lands on its heading whatever that card's height. In `@media print`, all three revert to `content-visibility:
