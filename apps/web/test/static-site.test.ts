@@ -266,7 +266,9 @@ function checkChartLabels(models: PublicModel[], preset?: "compact") {
   const { labels, dots, geometry } = chartLayout(models, preset);
   const { left, width, right, top, bottom } = CHART_SIZE;
   expect(chartLayout(models.toReversed(), preset).labels.reverse()).toEqual(labels);
-  expect(labels.map((l) => l.text)).toEqual(models.map(chartName));
+  // A bag with no stated volume has no place on the chart.
+  const placed = models.filter(({ builds }) => builds.some((b) => b.capacityLitres !== null));
+  expect(labels.map((l) => l.text)).toEqual(placed.map(chartName));
   const straddles = (a: Segment, b: Segment) => {
     const side = (x: number, y: number) => (x - a.x1) * (a.y2 - a.y1) - (y - a.y1) * (a.x2 - a.x1);
     return side(b.x1, b.y1) * side(b.x2, b.y2) < 0;
