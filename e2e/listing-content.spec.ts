@@ -7,7 +7,7 @@ import { CARDS_IN_HTML } from "../apps/web/src/routes.ts";
 import { CATALOGUE } from "../apps/web/test/fixtures.ts";
 import { cardFigures } from "./card-figures.ts";
 import { bagPageFixture, comparisonFixture } from "./comparison-fixture.ts";
-import { exportedDrawingSets, exportedModels } from "./drawing-catalogue.ts";
+import { exportedDrawingSets, exportedModels, setPanel } from "./drawing-catalogue.ts";
 import { ONE_PAGE_LIST } from "./one-page.ts";
 import { cardPages, comparisonOf, oneColumn, onlySplit, splitPages, watch } from "./ready.ts";
 
@@ -286,7 +286,8 @@ test("every approved listing view loads in order on scroll and bag drawings load
   // A back waits behind the switch, here with a ¾; a wide bag's stands beside its side (D395).
   const [slug, code] =
     Object.entries(DRAWINGS).find(
-      ([slug, set]) => SCALED_VIEWS[set]?.includes("back") && sets[slug]?.iso && !bagLayout(sets[slug], true).wide,
+      ([slug, set]) =>
+        SCALED_VIEWS[set]?.includes("back") && sets[slug]?.iso && !setPanel(slug) && !bagLayout(sets[slug], true).wide,
     ) ?? [];
   if (!slug || !code) throw new Error("Expected a bag with a dimensioned back drawing");
   await page.goto(`/bags/${slug}`);

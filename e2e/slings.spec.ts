@@ -2,12 +2,13 @@ import AxeBuilder from "@axe-core/playwright";
 import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import { drawingMinHeight } from "../apps/web/src/drawing-scale.ts";
+import { openingKey } from "../apps/web/src/drawing-sets.ts";
 import { BODY_BOXES, DRAWINGS } from "../apps/web/src/drawings.ts";
 import { CARDS_IN_HTML } from "../apps/web/src/routes.ts";
 import { modelsByLightest } from "../apps/web/src/view.ts";
 import { cardFigures } from "./card-figures.ts";
 import { hasVolume } from "./charted-bags.ts";
-import { exportedModels } from "./drawing-catalogue.ts";
+import { cardDrawings, exportedModels } from "./drawing-catalogue.ts";
 import { cardPages, comparisonOf, watch } from "./ready.ts";
 
 const shared = "/slings?type=sling&style=sacoche&sort=weight-desc#type=crossbody";
@@ -209,7 +210,7 @@ test("each card paints its listing views with rulers and a reachable final view"
   const drawn = bags
     .map((model) => ({
       model,
-      views: model.drawings.filter((d) => ["front", "side", "back", "three-quarter"].includes(d.view)),
+      views: cardDrawings(model.slug).filter((d) => ["front", "side", "back", "three-quarter"].includes(d.view)),
     }))
     .filter((b) => b.views.length);
   expect(drawn.some((b) => b.views.some((d) => d.view === "front" || d.view === "back"))).toBe(true);
@@ -224,10 +225,11 @@ test("each card paints its listing views with rulers and a reachable final view"
       .evaluateAll((all) => all.map((el) => el.closest<HTMLElement>(".card")?.dataset.model));
     seen.push(...slugs);
     for (const slug of slugs) {
-      const expected = drawn.find(({ model }) => model.slug === slug)?.views ?? [];
+      const bag = drawn.find(({ model }) => model.slug === slug);
+      const expected = bag?.views ?? [];
       const strip = page.locator(`.card[data-model="${slug}"] .drawing-strip`);
       await strip.scrollIntoViewIfNeeded();
-      const boxes = BODY_BOXES[DRAWINGS[slug ?? ""] ?? ""];
+      const boxes = BODY_BOXES[(bag && DRAWINGS[openingKey(bag.model)]) ?? ""];
       const measured = expected.filter((d) => d.view === "front" || d.view === "back");
       // A view drawn at an angle has both its lines turned; every other has one height line beside the row.
       const tilted = measured.filter((d) => boxes?.[d.view as "front" | "back"]?.[3] !== undefined).length;
