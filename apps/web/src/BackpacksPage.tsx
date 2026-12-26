@@ -409,7 +409,7 @@ export function BackpacksPage(props: {
                     Reset
                   </button>
                   <button type="button">Zoom to these</button>
-                  <button type="button">Compare</button>
+                  <button type="button">Add to compare</button>
                   <div hidden>
                     <button type="button" aria-label="Move left">
                       ←

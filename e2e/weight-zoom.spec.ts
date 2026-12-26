@@ -161,7 +161,7 @@ test("a dimmed button changes and announces nothing, and + dims at the closest z
     await twoFrames(page);
     expect(await seen.evaluate((s) => s.count)).toBe(0);
   };
-  await press(["Zoom out", "Reset zoom", "Zoom to these", "Compare"]);
+  await press(["Zoom out", "Reset zoom", "Zoom to these", "Add to compare"]);
   // 1.5 to the 7th is the first step past 16.
   for (let i = 0; i < 7; i++) {
     await expect(button("Zoom in")).toHaveAttribute("aria-disabled", "false");
@@ -614,7 +614,7 @@ test("on a phone the chosen bag's details cover neither the axis nor the focused
   const { plot, svg, pick } = await openChart(page);
   for (const index of [3, 10, 17, 24, 31]) {
     await pick.selectOption({ index });
-    await plot.getByRole("button", { name: "Compare" }).tap();
+    await plot.getByRole("button", { name: "Add to compare" }).tap();
   }
   await expect(plot.getByRole("button", { name: /^Remove / })).toHaveCount(5);
   // The page keeps room at its foot only for details that are there.
@@ -720,7 +720,7 @@ for (const [bags, indexes] of [
       const { plot, svg, pick } = await openChart(page);
       for (const index of indexes) {
         await pick.selectOption({ index });
-        if (indexes.length > 1) await plot.getByRole("button", { name: "Compare" }).tap();
+        if (indexes.length > 1) await plot.getByRole("button", { name: "Add to compare" }).tap();
       }
       await svg.evaluate((el, start) => {
         const bar = document.querySelector<HTMLElement>("#vplot .plot-zoom")?.offsetHeight ?? 0;
@@ -759,7 +759,7 @@ test("up to five bags stay highlighted and listed in either unit, through filter
   tag: "@light",
 }, async ({ page }) => {
   const { plot, svg, pick } = await openChart(page);
-  const compare = plot.getByRole("button", { name: "Compare" });
+  const compare = plot.getByRole("button", { name: "Add to compare" });
   const listed = plot.getByRole("button", { name: /^Remove / });
   await expect(compare).toHaveAttribute("aria-disabled", "true");
   const options = await pick.locator("option").evaluateAll((os) => os.map((o) => (o as HTMLOptionElement).value));
@@ -829,10 +829,12 @@ for (const list of LISTS)
     tag: "@once",
   }, async ({ page }) => {
     const cdp = await page.context().newCDPSession(page);
-    // 354 px is where the line only just breaks. Larger text breaks it on wider screens.
+    // 387 px is where the line only just breaks, and 390 px where it only just fits. Larger text breaks it on wider screens.
     for (const [width, text] of [
       [320, 16],
       [354, 16],
+      [387, 16],
+      [390, 16],
       [390, 24],
       [1280, 24],
     ] as const) {
@@ -859,7 +861,7 @@ for (const list of LISTS)
       expect(await height(), `${width} px`).toBe(waiting);
       const pick = plot.locator("select");
       await pick.selectOption({ index: 3 });
-      await plot.getByRole("button", { name: "Compare" }).press("Enter");
+      await plot.getByRole("button", { name: "Add to compare" }).press("Enter");
       await pick.selectOption({ index: 3 });
       await expect(plot.getByRole("button", { name: "Remove", exact: true })).toBeVisible();
       expect(await height(), `${width} px`).toBe(waiting);
@@ -871,12 +873,20 @@ test("a zoomed comparison shows its focus and passes axe", async ({ page }) => {
   const { plot, svg, pick } = await openChart(page);
   for (const index of [2, 9]) {
     await pick.selectOption({ index });
-    await plot.getByRole("button", { name: "Compare" }).click();
+    await plot.getByRole("button", { name: "Add to compare" }).click();
   }
   await plot.getByRole("button", { name: "Zoom in" }).focus();
   await page.keyboard.press("Enter");
   await axes(svg);
-  for (const name of ["Reset zoom", "Zoom to these", "Compare", "Move left", "Move up", "Move down", "Move right"]) {
+  for (const name of [
+    "Reset zoom",
+    "Zoom to these",
+    "Add to compare",
+    "Move left",
+    "Move up",
+    "Move down",
+    "Move right",
+  ]) {
     await page.keyboard.press("Tab");
     const button = plot.getByRole("button", { name });
     await expect(button).toBeFocused();
