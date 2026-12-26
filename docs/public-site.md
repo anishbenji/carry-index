@@ -712,9 +712,13 @@ contract shared with the v29 page templates:
 - **Directory and backpack filters** share `apps/web/src/scripts/directory-dom.ts`. The controls activate a
   `<template>` after the first paint (ADR-0051). Lists of up to 20 bags load `assets/bags-<hash8>.js` and longer backpack
   lists load `assets/large-list-<hash8>.js`. The script works on `.dir` or `[data-facet-list="backpacks"]`.
-  It reuses the build-time volume pills, builds the style, carry and fabric filters and the sort
+  Every list, `/bags` included, offers the same filters and sorts: `<FacetControls />` works out from the page's bags what
+  the script needs, and takes no choice of filters from the page. A group whose values narrow nothing is not shown, the
+  volume buttons too, whose From and To fields stay; the fabric sort needs two fabric labels and the price sort a price.
+  Only a list of several types has Type as well. Reset filters clears every filter, Type included, and keeps the sort.
+  The script reuses the build-time volume pills, builds the maker, kind, fabric, style and carry filters and the sort
   from the rows' data, and writes the choice to the address, as
-  `?style=…&carry=…&fabric=…&volume=20-24&sort=weight-asc`, a comma between a key's values. `volume` is whole litres,
+  `?maker=…&build=…&fabric=…&style=…&carry=…&volume=20-24&sort=weight-asc`, a comma between a key's values. `volume` is whole litres,
   both ends included and fractions kept with the litre they start in (`20-24` is 20 up to but not 25; `50-` has no upper
   end). `src/scripts/listing-rules.ts` holds the parsing, matching and sorting. Short lists offer Apply shared filters and sort.
   `/bags` applies the address as it opens ([amendment to ADR-0056](adr/amendments/0056-bags-filter-on-open.md)): the boot
@@ -740,15 +744,15 @@ directory, bag pages and the listing also carry the units switch. The inline boo
 measurements, footer elsewhere) loads the page's controls module after the first paint. The directory and backpack lists
 render `<FacetControls />` above the results. Opening Filter and sort builds the panel from the list data.
 Escape inside the panel closes it and returns to its button.
-Backpack filters match `data-t` tokens on cards and versions, including either maker of a collaboration and
-the kind of pack. Buttons use `aria-pressed`. Reset filters hides itself, so it moves focus to Filter and sort without
+Filters match `data-t` tokens on cards, rows and versions, including either maker of a collaboration and
+the kind of bag (`build` in the address: structured, ultralight or packable). Buttons use `aria-pressed`. Reset filters hides itself, so it moves focus to Filter and sort without
 scrolling. The sort includes price, grams per litre
 and fabric when fabric labels differ. Lists in one currency sort by exact price. Mixed lists sort by exact USD
 prices and the displayed dollar estimates for other currencies, even after filtering. A list's price range, the
 comparison table's Price column and its marks use dollars throughout, with the rounded estimate for a price in another
 currency; only a bag's card and page show the maker's own currency. A reorder preserves focus on a moved card link. The `[data-count]`
 status starts with the total and announces the filtered count and order, including lightest first by default
-on backpacks. Old `#cj-filter-maker` and `#cj-sort` links open the UHMWPE panel at the requested field.
+on every list but `/bags`, which stays by maker. Old `#cj-filter-maker` and `#cj-sort` links open the UHMWPE panel at the requested field.
 A link with pending shared choices leads to Apply. Without scripts, the bookmarks reach the full list.
 `e2e/scripts.spec.ts` also checks the built scripts against
 contract fixture HTML under the same CSP.

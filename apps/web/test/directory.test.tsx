@@ -1066,15 +1066,7 @@ describe("the filters", () => {
   });
 
   it("offer no shared state for a query that chooses nothing", () => {
-    for (const query of [
-      "",
-      "?utm=x",
-      "?volume=x",
-      "?sort=constructor",
-      "?maker=x",
-      "?build=packable",
-      "?sort=fabric-asc",
-    ]) {
+    for (const query of ["", "?utm=x", "?volume=x", "?sort=constructor", "?maker=x", "?sort=fabric-asc"]) {
       open(query);
       expect([off(apply()), off(get("[data-facets-open]"))], query).toEqual([true, false]);
     }
@@ -1177,7 +1169,7 @@ describe("the filters", () => {
   });
 
   it("offer a sort a link asks for, and go back to the page's order", () => {
-    open("?maker=x&build=packable&sort=capacity-desc");
+    open("?maker=x&build=unknown&sort=capacity-desc");
     apply().click();
     expect(location.search).toBe("?sort=capacity-desc");
     expect(shown()).toEqual(["c30", "two", "b24", "a18"]);
@@ -1187,6 +1179,8 @@ describe("the filters", () => {
       "weight-desc",
       "capacity-asc",
       "capacity-desc",
+      "price-asc",
+      "gpl-asc",
     ]);
     open("?sort=price-asc");
     apply().click();

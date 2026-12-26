@@ -112,7 +112,7 @@ test("direct Type links, keyboard reset and ordinary anchors", async ({ page }) 
   await expectCards(page, slings);
   await expect(page).toHaveURL("/slings?type=sling#packs");
   await expect(page.locator("[data-count]")).toHaveText(
-    `${slings.length} of ${bags.length} bags${numbered && slings.length > CARDS_IN_HTML ? ` · Page 1 of ${Math.ceil(slings.length / CARDS_IN_HTML)}` : ""}`,
+    `${slings.length} of ${bags.length} bags · Weight: lightest first${numbered && slings.length > CARDS_IN_HTML ? ` · Page 1 of ${Math.ceil(slings.length / CARDS_IN_HTML)}` : ""}`,
   );
   await expect(page.locator("#packs")).toBeInViewport();
   expect(await page.locator("#packs").evaluate((el) => Math.abs(el.getBoundingClientRect().top))).toBeLessThanOrEqual(

@@ -3,7 +3,7 @@ import { For, Show } from "solid-js";
 import { Card } from "./Card.tsx";
 import { FacetControls } from "./Controls.tsx";
 import { COMPARE_FABRICS_PATH, FABRICS_PATH } from "./content-routes.ts";
-import { filterModels, makerLabels, TYPE_SECTIONS, volumePills } from "./directory.ts";
+import { filterModels, TYPE_SECTIONS } from "./directory.ts";
 import type { DrawingScales } from "./drawing-scale.ts";
 import { bagPxPerMm, drawingScales, listingSet } from "./drawing-scale.ts";
 import { openingKey } from "./drawing-sets.ts";
@@ -12,7 +12,6 @@ import { fabricGrid } from "./fabric-grid.ts";
 import {
   BUILD_CLASSES,
   CLASS_NAMES,
-  cardKeys,
   classRanges,
   dollarAmount,
   fabricCardUsage,
@@ -84,7 +83,6 @@ export function BackpacksPage(props: {
   const scales =
     props.drawingScales ?? drawingScales(models, props.drawings, undefined, undefined, [], props.group?.drawingScale);
   const mixed = singleCurrency(models) === null;
-  const priced = models.some((model) => modelSummary(model).priced > 0);
   const ranks = props.group
     ? undefined
     : listingRanks(models, props.fabric ? `${props.fabric.name} backpack` : "backpack");
@@ -290,13 +288,7 @@ export function BackpacksPage(props: {
         </h2>
         {scaleNote(numbered ? groups.slice(start, start + inHtml.length) : groups, true)}
         <Show when={models.length > 0}>
-          <FacetControls
-            types={types}
-            volumes={volumePills(models)}
-            makers={makerLabels(models)}
-            priced={!props.group && priced}
-            fabrics={!props.group && new Set(models.map((m) => cardKeys(m).fabricSort)).size > 1}
-          />
+          <FacetControls types={types} models={models} />
         </Show>
         {/* Without scripts, the old controls' bookmarks lead to the start of the full list (ADR-0056). */}
         <p class="dir-count" id={props.fabric?.id === "uhmwpe" ? "cj-filter-maker" : undefined}>

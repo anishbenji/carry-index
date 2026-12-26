@@ -182,7 +182,7 @@ describe("backpack listing", () => {
     expect(shown()).toEqual(["mixed"]);
     expect(shown()).toEqual(filterModels(packs, query).map((m) => m.slug));
     expect([...document.querySelectorAll(".facets legend")].map((el) => el.textContent)).toEqual(
-      expect.arrayContaining(["Maker", "Kind of pack"]),
+      expect.arrayContaining(["Maker", "Kind of bag"]),
     );
     const button = (text: string) =>
       [...document.querySelectorAll<HTMLButtonElement>(".facets button")].find((b) => b.textContent?.startsWith(text));
@@ -683,24 +683,32 @@ it.each(["crossbody", "sling"])("omits Type and ignores %s when the alias has no
   dispose();
 });
 
-it("keeps Type and maker order on combined listings without the backpack-only controls", () => {
+it("keeps Type and maker order on combined listings, beside the filters every list has", () => {
   const members: PublicModel[] = [
     { ...models[0], category: "sling", brand: "Zulu" },
-    { ...models[1], category: "crossbody", brand: "Alpha" },
+    {
+      ...models[1],
+      category: "crossbody",
+      brand: "Alpha",
+      builds: [{ ...build, slug: "other-version", shellFabrics: [{ style: "ALUULA Graflyte", family: "ALUULA" }] }],
+    },
   ];
   const group = combinedListings(members)[0];
   if (!group) throw new Error("missing listing");
-  history.replaceState(null, "", "/slings?maker=alpha&build=structured&sort=fabric-asc#type=sling");
+  history.replaceState(null, "", "/slings?maker=zulu,stale&sort=fabric-asc#type=sling");
   const dispose = render(() => <BackpacksPage group={group} models={members} drawings={{}} />, document.body);
   initDirectory(document);
-  expect(location.search).toBe("?type=sling");
+  expect(location.search).toBe("?type=sling&maker=zulu&sort=fabric-asc");
   expect(document.querySelector(".card:not([hidden])")?.id).toBe("bag-mixed");
   expect(document.querySelector(".gl-line")).not.toBeNull();
   expect(document.querySelector(".gl-rank")).toBeNull();
   document.querySelector<HTMLButtonElement>("[data-facets-open]")?.click();
   const panel = document.querySelector("#facets");
-  expect(panel?.textContent).not.toMatch(/Kind of pack|Reset filters|Price:|Fabric: A|Weight for volume:/);
-  expect([...document.querySelectorAll("#facets legend")].map((el) => el.textContent)).not.toContain("Maker");
+  for (const text of ["Maker", "Kind of bag", "Reset filters", "Price:", "Fabric: A", "Weight for volume:"])
+    expect(panel?.textContent).toContain(text);
+  [...document.querySelectorAll<HTMLButtonElement>("#facets button")]
+    .find((b) => b.textContent === "Zulu (1)")
+    ?.click();
   const type = document.querySelector<HTMLSelectElement>("#cj-type");
   const sort = document.querySelector<HTMLSelectElement>("#cj-sort");
   if (!type || !sort) throw new Error("missing controls");
