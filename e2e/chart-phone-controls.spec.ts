@@ -18,7 +18,11 @@ async function openChart(page: Page, path: string) {
  */
 const layout = (page: Page) =>
   page.evaluate(() => {
-    const box = (part: string) => document.querySelector(`#vplot ${part}`)?.getBoundingClientRect() ?? new DOMRect();
+    const box = (part: string) => {
+      const el = document.querySelector(`#vplot ${part}`);
+      if (!el) throw new Error(`#vplot ${part} is missing`);
+      return el.getBoundingClientRect();
+    };
     scrollBy(0, box(".plot-controls").bottom - 200);
     const chart = box("svg.chart");
     return {
@@ -27,6 +31,30 @@ const layout = (page: Page) =>
       after: Math.round(box("small").bottom + scrollY),
     };
   });
+
+/**
+ * Waits until the chart holds its place. A new width or text size changes the height of the cards above it, which brings
+ * others on screen. The browser lays those out a frame later, at their real height, and that moves the chart again.
+ */
+const settle = (page: Page, text: number) =>
+  page.evaluate(async (size) => {
+    const box = (part: string) => {
+      const el = document.querySelector(part);
+      if (!el) throw new Error(`${part} is missing`);
+      return el.getBoundingClientRect();
+    };
+    const place = () => {
+      const { top, bottom } = box("#vplot");
+      return [getComputedStyle(document.documentElement).fontSize, top + scrollY, bottom + scrollY].join();
+    };
+    for (let was = "", still = 0; still < 3; ) {
+      scrollBy(0, box("#vplot .plot-controls").bottom - 200);
+      await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+      const now = place();
+      still = now === was && now.startsWith(size) ? still + 1 : 0;
+      was = now;
+    }
+  }, `${text}px`);
 
 for (const list of LISTS)
   test(`on a phone the arrows cover none of the plot of ${list}, and nothing moves as they come`, {
@@ -50,6 +78,7 @@ for (const list of LISTS)
         await expect(svg.locator("text").first()).toHaveText(units === "metric" ? "g" : "lb");
         await expect(svg).toHaveAttribute("aria-busy", "false");
         const at = `${width} px, ${text} px text, ${units}`;
+        await settle(page, text);
         const rest = await layout(page);
         await button("Zoom in").click();
         await expect(button("Move right")).toBeVisible();

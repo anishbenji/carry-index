@@ -147,6 +147,27 @@ export const FAMILY_NOTES: ReadonlyMap<string, string> = new Map([
 ]);
 
 /**
+ * The start of the name of each nylon a maker calls its own, and the maker's section on "Nylon by maker". Other nylons,
+ * CORDURA and Robic among them, link to the nylon note, which covers them.
+ */
+export const MAKER_NYLONS: ReadonlyMap<string, string> = new Map([
+  ["Axoflux", "alpaka"],
+  ["Element Coated Nylon", "bellroy"],
+  ["Coated Baida Ripstop", "bellroy"],
+  ["Dura Lite Nylon", "bellroy"],
+  ["840d ballistic nylon 6", "evergoods"],
+  ["420d High Tenacity Nylon", "evergoods"],
+  ["210d HT nylon 6,6", "evergoods"],
+  ["Versa Shell", "peak-design"],
+  ["Mono Shell", "peak-design"],
+]);
+
+function familyNote({ style, family }: PublicBuild["shellFabrics"][number]): string | undefined {
+  const [, maker] = (family === "nylon" && [...MAKER_NYLONS].find(([name]) => style.startsWith(name))) || [];
+  return maker ? `${fabricPath("nylon-makers")}#${maker}` : FAMILY_NOTES.get(family);
+}
+
+/**
  * The note a fabric named on a bag page links to. One name sold in two fabrics is shown with both ("NEO Shield 210D
  * (Polyester / Nylon)"), so it matches no listed style and has no link.
  */
@@ -156,7 +177,7 @@ export function bagFabricPath(
 ): string | undefined {
   const { shellFabrics, secondaryFabrics = [], baseFabric } = build;
   const named = [...shellFabrics, ...secondaryFabrics, baseFabric].filter((fabric) => fabric?.style === style);
-  const [note, ...others] = new Set(named.map((fabric) => FAMILY_NOTES.get(fabric?.family ?? "")));
+  const [note, ...others] = new Set(named.map((fabric) => fabric && familyNote(fabric)));
   return fabricNotePath(style) ?? (others.length ? undefined : note);
 }
 
@@ -274,7 +295,9 @@ export function classRanges(models: readonly PublicModel[]): Partial<Record<Buil
   const out: Partial<Record<BuildClass, Range>> = {};
   for (const model of models) {
     const current = out[model.buildClass];
-    const [low, high] = valuesOf(modelSummary(model).gramsPerLitre);
+    const own = valuesOf(modelSummary(model).gramsPerLitre);
+    if (!own) continue;
+    const [low, high] = own;
     out[model.buildClass] = current ? [Math.min(current[0], low), Math.max(current[1], high)] : [low, high];
   }
   return out;
@@ -359,7 +382,7 @@ export function cardKeys(model: PublicModel, mixed = false) {
 
 /**
  * `data-figures`, for a bag of several versions: what the scripts sort and pick by, a version after each `;` and its
- * figures between `|`, in `modelSummary` order. The litres are left out, as each version's element holds them
+ * figures between `|`, in `modelSummary` order; one it has no figure for is blank. The litres are left out, as each version's element holds them
  * (`data-vol`). `detail` is the text the page's script needs beside the figures (`Figures`). A version the bag's
  * ranges leave out does have its litres here, which tells the script to leave it out too.
  */
@@ -369,8 +392,8 @@ export function figuresText(model: PublicModel, detail: (build: PublicBuild) => 
     .map((b) => {
       const text = detail(b);
       if (/[;|]/.test(text)) throw new Error(`${b.slug}: a figure's text holds ; or |: ${text}`);
-      const figures = [b.slug, b.weightGrams, sortPrice(b.listPrice, mixed) ?? "", b.gramsPerLitre, text];
-      return [...figures, ...(current.includes(b) ? [] : [b.capacityLitres])].join("|");
+      const figures = [b.slug, b.weightGrams, sortPrice(b.listPrice, mixed) ?? "", b.gramsPerLitre ?? "", text];
+      return [...figures, ...(current.includes(b) ? [] : [b.capacityLitres ?? ""])].join("|");
     })
     .join(";");
 }

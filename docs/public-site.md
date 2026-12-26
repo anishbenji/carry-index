@@ -20,6 +20,7 @@ step, no Solid start mode, the stylesheet inlined (ADR-0018), one CSP hash set f
 | `/drawings/<code>/sketch/<code>-sketch-{open,open-2,open-3,packed}.svg` | same path | Unscaled drawings on bag pages only. Use one packed view or up to three consecutive open files in the [record format](../README-data.md). |
 | `/fabrics` | `fabrics.html` | The fabric notes hub, "How to read a fabric" (`content/materials/articles/index.md`); its sources are listed on `/sources` |
 | `/fabrics/<id>` | `fabrics/<id>.html` | One fabric (`nylon`, `polyester`, `x-pac`, `ecopak`, `uhmwpe`, `ultra`, `graflyte`, `dcf`, `canvas`) from `content/materials/articles/<id>.md`, with its sources |
+| `/fabrics/nylon-makers` | `fabrics/nylon-makers.html` | "Nylon by maker": each maker's nylons, their sources and links to the bags (`articles/nylon-makers.md`). It belongs to the nylon note, which links to each maker's section |
 | `/fabrics/figures/<name>.svg` | same path | The fabric notes' diagrams, from `content/materials/figures/`, cleaned by the build; only the ones an article places ship |
 | `/fabrics/compare` | `fabrics/compare.html` | Every fabric class side by side (`articles/compare.md`) |
 | `/glossary` | `glossary.html` | The glossary (`articles/glossary.md`), one anchored entry per term |
@@ -120,7 +121,8 @@ lightest version, with the deciding grams in imperial when tied bags’ pound fi
    whether the weight or dimensions were converted from the maker's imperial figures (`units`), and the weight in
    pounds and the size in inches (`imperialWeight`, `dimensionsInches`, also `imperialWeight` for each other build):
    the maker's own figures as printed where it prints them, else ours from the metric ones, marked converted
-   ([`docs/units.md`](units.md), rules 1 and 2). Each source is the
+   ([`docs/units.md`](units.md), rules 1 and 2). A volume has a source (`capacitySource`) only when it was not read on
+   the maker's own pages. Each source is the
    latest-dated check covering that field that is not a reading of the owner's own bag, a tie going to the later
    entry. A check is `basis: own` exactly when its source is of kind `own`; one where the two disagree (a copied maker
    check marked `own`, or an own-bag check with another basis or none) stops the export, naming the file and build.
@@ -561,6 +563,16 @@ a heading of its own; the caption names the table's scroll region. Every page ma
 A table header cell that ends ` {quoted}` marks its column as another publisher's words as written (the ULTRA note's
 "Style (as Challenge writes it)" column): the mark is dropped from the header and the column's body cells (its row
 headers included) carry `data-quoted`, which both `copy-check`'s AI idiom group and its claim-tag check skip.
+
+A sheet with a `parent` in `SHEETS` belongs to that note. It is not in the fabric notes nav or on `/learn`, its nav marks
+the note it belongs to, its one pager link leads back there, and it needs no series credit, which the note carries.
+
+A bag page links a nylon the maker calls its own to the maker's section of `/fabrics/nylon-makers` (`MAKER_NYLONS` in
+`src/listing-view.ts`), and every other nylon to `/fabrics/nylon`.
+
+A source on `/fabrics/nylon` keeps the `#src-` id it had when that page listed 82 sources, whatever its number now
+(`keepNylonSourceIds`). The 28 that moved to `/fabrics/nylon-makers` leave their ids unused, so an old link to one opens
+the top of the article. A source added since gets an id above 82, so no old link opens a different source.
 The build stops on any other construct; on a link that breaks the public URL rule; on a reference past the last
 source; and on a same-site link with a query or to a page or anchor the site does not build, in an article's prose,
 its sources or its credit. Each link is resolved against the URL of the page it shows on first, as the browser
@@ -872,6 +884,9 @@ takes a 6 px gutter (`margin-inline: -0.375rem; padding-inline: 0.375rem`) so pa
 ring. On phones, `#map` steps its reserved height at the real text-wrap points (`360–363 px` in metric, then `360`,
 `377` and `421 px`, with 23 px added on `/backpacks` for its longer heading), tested in Archivo in both unit systems at
 360, 375, 384, 390, 393, 402, 412, 414, 428, 430 and 440 px to stay within 3 px of its drawn height. A browser without `content-visibility` draws everything at once (ADR-0027). `#about` is laid out in normal flow.
+In Safari a card also takes `overflow-anchor: none`: Safari 27 holds the page to a card in view, and as each card above was
+drawn it threw a reader scrolling up back down, over and over (`e2e/evidence/scroll-up.spec.ts`). Chromium moves less with
+the hold, so it keeps it.
 A card also takes `overflow: hidden`, the clip paint containment already applies, in a form axe
 reads: a skipped card taller than its reserved height keeps that height while its contents are measured as if laid out, so its
 last links landed on the next card's switches and Lighthouse's axe failed both as overlapping targets (#52). The
@@ -879,7 +894,8 @@ reserved card height is the mean card’s, including its pitch, so the compariso
 its place as they are drawn; the tallest card's would push it thousands of pixels down. The heights are measured in Archivo: in
 the system font text wraps differently, so a measurement must wait for the font. The reserves below are in pixels. At 320, 360, 700 and 900 px the reserve
 averages the metric and imperial means. At 1100 px each unit system has its own reserve. With scripts enabled,
-measure the default version of every card with its airline bars drawn, counting both backpack pages together.
+measure the default version of every card with its airline bars drawn, counting all of a list's numbered pages together.
+A combined list's own heights are in `build/card-heights.ts` and go to that list's pages alone; the others are in `listing.css`.
 Lists without their own measurement use the backpack values.
 
 | Cards | 320 | 360 | 700 | 900 | 1100 metric | 1100 imperial |
@@ -887,7 +903,9 @@ Lists without their own measurement use the backpack values.
 | Without scripts | 2043 | 1947 | 1608 | 1398 | 1150 | 1131 |
 | Backpacks | 2354 | 2165 | 1995 | 1628 | 1333 | 1322 |
 | UHMWPE backpacks | 2695 | 2470 | 2202 | 1878 | 1528 | 1511 |
-| Slings, crossbodies and hip packs | 1804 | 1647 | 1587 | 1220 | 1129 | 1120 |
+| Slings, crossbodies and hip packs | 1804 | 1640 | 1599 | 1221 | 1086 | 1076 |
+| Totes | 1871 | 1770 | 1913 | 1332 | 1279 | 1279 |
+| Duffels | 1770 | 1614 | 1549 | 1220 | 1071 | 1071 |
 
 The last card is always laid out, so a
 jump to the table lands on its heading whatever that card's height. In `@media print`, all three revert to `content-visibility:

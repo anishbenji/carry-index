@@ -12,7 +12,8 @@ type Weight = readonly [grams: number, pounds: number, imperial: string, flags?:
 type Weights = readonly [Weight, ...Weight[]];
 type Price = readonly [dollars: number, unverified?: boolean, converted?: boolean];
 
-export type ComparisonRow = readonly [weights: Weights, rate: Range, prices: readonly Price[]];
+/** The rate is empty for a bag with no volume. */
+export type ComparisonRow = readonly [weights: Weights, rate: Range | readonly [], prices: readonly Price[]];
 
 /** The numeric figures needed to rerank a row in the browser. */
 export type ComparisonInputs = readonly [

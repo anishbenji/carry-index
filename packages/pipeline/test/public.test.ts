@@ -1717,6 +1717,66 @@ describe("packed figures", () => {
   });
 });
 
+describe("a volume the maker does not state", () => {
+  const unstated = (text = MODEL) =>
+    text.replace("  volume_l: 30\n  weight_g: 812", "  volume_l: not_stated\n  weight_g: 812");
+
+  it("is exported as no volume and no weight per litre, beside a version that has both", () => {
+    const [light, heavy] = exported(one(unstated())).models[0]?.builds ?? [];
+    expect(light).toMatchObject({ weightGrams: 812, capacityLitres: null, gramsPerLitre: null });
+    expect(heavy).toMatchObject({ capacityLitres: 30, gramsPerLitre: 41.1 });
+  });
+
+  it.each([
+    ["no check of it", (text: string) => text.replace("price, volume_l, weight_g", "price, weight_g")],
+    [
+      "a check of a page that is not the maker's",
+      (text: string) =>
+        text.replace(
+          FIRST_CHECK,
+          FIRST_CHECK.replace("volume_l, ", "") +
+            "  - date: '2026-11-13'\n    source: unused-review\n    basis: page\n    fields: [volume_l]\n",
+        ),
+    ],
+    [
+      "a newer reading of the owner's bag",
+      (text: string) =>
+        text.replace(
+          FIRST_CHECK,
+          `${FIRST_CHECK}  - date: '2026-11-14'\n    source: own-bag\n    basis: own\n    fields: [volume_l]\n`,
+        ),
+    ],
+  ])("stops the export with %s", (_, change) => {
+    const text = change(unstated());
+    expect(text).not.toBe(unstated());
+    expect(() => exported(one(text))).toThrow(
+      "build example-pack-30l-light: volume_l: not_stated needs a check of the maker's page as its newest",
+    );
+  });
+
+  it("cannot expand", () => {
+    const text = unstated().replace("  volume_l: not_stated\n", "  volume_l: not_stated\n  expands_to_l: 40\n");
+    expect(() => exported(one(text))).toThrow("expands_to_l must be larger than volume_l");
+  });
+});
+
+describe("a volume from someone other than the maker", () => {
+  const checkedAt = (source: string, date: string) =>
+    lightOf(withChecks(`  - date: '${date}'\n    source: ${source}\n    basis: page\n    fields: [volume_l]\n`));
+
+  it("names the review it was read in, as the weight does", () => {
+    expect(checkedAt("unused-review", "2026-12-15")).toMatchObject({
+      capacityLitres: 30,
+      capacitySource: { name: "Uncited Reviews", url: "https://reviews.example/not-cited", checked: "2026-12-15" },
+    });
+  });
+
+  it("names nobody when the newest check read the maker's own page", () => {
+    expect(lightOf(MODEL)).not.toHaveProperty("capacitySource");
+    expect(checkedAt("unused-review", "2026-01-01")).not.toHaveProperty("capacitySource");
+  });
+});
+
 describe("expands_to_l", () => {
   const record = (litres: string, field = "expands_to_l") =>
     withChecks(

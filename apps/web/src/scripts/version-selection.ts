@@ -1,6 +1,7 @@
 import type { State } from "./listing-rules.ts";
+import { compare, NO_VOLUME, SORT } from "./listing-rules.ts";
 
-/** One version's figures, as `figuresText` (`listing-view.ts`) wrote them, then its litres; a missing price is blank. */
+/** One version's figures, as `figuresText` (`listing-view.ts`) wrote them, then its litres or `NO_VOLUME`. */
 export type Figures = [
   slug: string,
   grams: string,
@@ -44,12 +45,12 @@ export function selection(row: Row, mask: boolean[], state?: State) {
 }
 
 /**
- * The figure at the low (`sign` -1) or high (1) end of a range: the first version's there, as `modelSummary` has it. A
- * missing price, the only blank, is dearer than any, as the price sort only asks for the low end. A longer row, a
- * discontinued version's, counts only when `all` has no shorter one.
+ * The figure at the low or (`high`) high end of a range: the first version's there, as `modelSummary` has it. A version
+ * without the figure is at neither end while another has it. A longer row, a discontinued version's, counts only when
+ * `all` has no shorter one.
  */
-const endOf = (all: Figures[], key: number, sign: number) =>
-  [...all].sort((a, b) => a.length - b.length || (+(b[key] || 1e9) - +(a[key] || 1e9)) * sign)[0]?.[key];
+const endOf = (all: Figures[], key: number, high?: boolean) =>
+  [...all].sort((a, b) => a.length - b.length || compare(a[key], b[key], high))[0]?.[key];
 
 export function directoryValue(row: Row, mask: boolean[], state: State | undefined, fallback: string | undefined) {
   const matches = selection(row, mask, state);
@@ -63,19 +64,22 @@ export function directoryValue(row: Row, mask: boolean[], state: State | undefin
     const span = row.el.querySelector(selector);
     if (!span) continue;
     // Equal pounds may have different printed precision; each end shows its first version's.
-    const low = endOf(all, key, -1);
-    const high = endOf(all, key, 1);
+    const low = endOf(all, key);
+    const high = endOf(all, key, true);
     // Grams alone are grouped, as `groupThousands` does when the page is built; none reaches seven digits.
-    span.textContent = `${low === high ? low : `${low}–${high}`}\u202f${unit}`.replace(/\B(?=\d{3}\b.*g)/g, "\u202f");
+    span.textContent =
+      low !== NO_VOLUME
+        ? `${low === high ? low : `${low}–${high}`}\u202f${unit}`.replace(/\B(?=\d{3}\b.*g)/g, "\u202f")
+        : low;
   }
   return selectedValue(matches?.[0], state?.o, fallback);
 }
 
-const fieldOf = (sort = "") => ["", "weight", "price", "gpl", "fabric", "capacity"].indexOf(sort.split("-")[0] ?? "");
+const fieldOf = (sort = "") => SORT[sort]?.[0];
 
 export function selectedValue(pick: Figures | undefined, sort: string | undefined, fallback: string | undefined) {
   const index = fieldOf(sort);
-  return pick && index > 0 ? pick[index] : fallback;
+  return pick && index ? pick[index] : fallback;
 }
 
 /**
@@ -84,10 +88,10 @@ export function selectedValue(pick: Figures | undefined, sort: string | undefine
  */
 export function bagValue(row: Row, sort: string): string | undefined {
   const index = fieldOf(sort);
-  const all = index > 0 && figuresOf(row);
+  const all = index && figuresOf(row);
   if (all)
     // The fabric.
     return index === 4
       ? [...new Set(all.map((version) => version[index]))].join(" / ")
-      : endOf(all, index, sort.endsWith("-desc") ? 1 : -1);
+      : endOf(all, index, sort.endsWith("-desc"));
 }
