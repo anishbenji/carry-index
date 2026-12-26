@@ -3,8 +3,9 @@ import { makerId } from "../apps/web/src/scripts/listing-rules.ts";
 import type { GuideUnit } from "../apps/web/test/density-guides.ts";
 import { guidesFor } from "../apps/web/test/density-guides.ts";
 import { FABRIC_PAGES } from "../packages/deploy/src/fabric-pages.ts";
+import { chartedBags } from "./charted-bags.ts";
 import { exportedListing, exportedModels } from "./drawing-catalogue.ts";
-import { gotoReady, listCount, watch } from "./ready.ts";
+import { gotoReady, watch } from "./ready.ts";
 
 const LISTS = ["/backpacks", "/backpacks/uhmwpe", "/slings", "/totes", "/duffels"];
 
@@ -33,7 +34,7 @@ for (const { path, width, part } of LISTS.flatMap((path) =>
     await gotoReady(page, `${path}#map`);
     await page.locator("#vplot").scrollIntoViewIfNeeded();
     const pick = page.locator("#vplot select");
-    const total = await listCount(request, path);
+    const { length: total } = await chartedBags(request, path);
     await expect(pick.locator("option")).toHaveCount(total + 1);
     const from = Math.floor((total * (part - 1)) / bagParts(path));
     const to = Math.floor((total * part) / bagParts(path));
@@ -159,7 +160,7 @@ for (const path of ["/backpacks", "/slings", "/totes", "/duffels", ...FABRIC_PAG
   });
 
 test("the slings chart names the Type it follows, and Clear filters resets the list", async ({ page, request }) => {
-  const total = await listCount(request, "/slings");
+  const { length: total } = await chartedBags(request, "/slings");
   await gotoReady(page, "/slings?type=crossbody#map");
   const frame = page.locator("#vplot");
   await frame.scrollIntoViewIfNeeded();
@@ -237,7 +238,7 @@ for (const [path, width] of LISTS.flatMap((path) => [390, 1280].map((width) => [
     await page.setViewportSize({ width, height: 844 });
     await gotoReady(page, `${path}#map`);
     const svg = page.locator("#vplot svg.chart");
-    const total = await listCount(request, path);
+    const bags = await chartedBags(request, path);
     for (const unit of ["g/L", "L/lb"] as const) {
       const rates = guides(path, unit);
       if (unit === "L/lb") await page.locator('[data-units-set="imperial"]').click();
@@ -246,7 +247,11 @@ for (const [path, width] of LISTS.flatMap((path) => [390, 1280].map((width) => [
       await expect(rays).toHaveCount(rates.length);
       const colours = await rays.evaluateAll((lines) => lines.map((line) => getComputedStyle(line).stroke));
       expect(new Set(colours).size).toBe(rates.length);
-      await expect(svg.locator("[data-point]")).toHaveCount(total);
+      await expect(svg.locator("[data-point]")).toHaveCount(bags.length);
+      const drawn = await svg
+        .locator("[data-point]")
+        .evaluateAll((all) => all.map((bag) => bag.getAttribute("data-m")));
+      expect(drawn.sort()).toEqual(bags);
       if (path === "/backpacks")
         // Counts the bags without a name, so a new bag that has one changes nothing here. Picking or tapping one shows it.
         await expect(svg.locator("[data-point]:not(:has(text))")).toHaveCount(
