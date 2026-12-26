@@ -1287,6 +1287,15 @@ describe("publicExportFrom: imperial figures (docs/units.md, rules 1 and 2)", ()
       );
     });
 
+    it("stops on a comparison-only version, naming it", () => {
+      const NYLON = "  weight_g: 1500\n";
+      expect(MODEL.split(NYLON)).toHaveLength(2);
+      const marked = `${NYLON}  units:\n    weight:\n      metric:\n        from: other-source\n      imperial:\n        lb: 3.31\n        from: converted\n`;
+      expect(() => exported(input({}, [MODEL.replace(NYLON, marked), SECOND]))).toThrow(
+        /model-0\.yaml: build example-pack-30l-nylon: a comparison-only version cannot take its weight from another source/,
+      );
+    });
+
     it.each([
       [
         "one weight from both the maker and another source",

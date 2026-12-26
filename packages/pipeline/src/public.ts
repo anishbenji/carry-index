@@ -601,10 +601,13 @@ function imperialWeightOf(variant: Variant, grams: number, where: string): Publi
   return { pounds: imperial.lb, asPrinted, converted: imperial.from === "converted" };
 }
 
-const weightFromOf = ({ units }: Variant): Pick<PublicBuild, "weightFrom"> =>
-  [units?.weight?.metric.from, units?.weight?.imperial?.from].includes("other-source")
-    ? { weightFrom: "other-source" }
-    : {};
+function weightFromOf({ units, record }: Variant, where: string): Pick<PublicBuild, "weightFrom"> {
+  if (![units?.weight?.metric.from, units?.weight?.imperial?.from].includes("other-source")) return {};
+  // No page credits a comparison-only version's weight, so nothing would name the source.
+  if (record === "comparison")
+    throw new InputError(`${where}: a comparison-only version cannot take its weight from another source`);
+  return { weightFrom: "other-source" };
+}
 
 /**
  * The build's size in inches, height by width by depth, as `imperialWeightOf` does for the weight: the maker's own
@@ -1034,7 +1037,7 @@ function buildOf(
   const checked = (c: { date: string; ref: SourceRef } | undefined) =>
     c ? { name: c.ref.name, url: c.ref.url, checked: c.date, ...copyOf(c.ref.archived) } : null;
   const weight = sourced("weight_g", true);
-  if (weightFromOf(variant).weightFrom && (!weight || weight.ref.kind.startsWith("maker-")))
+  if (weightFromOf(variant, where).weightFrom && (!weight || weight.ref.kind.startsWith("maker-")))
     throw new InputError(
       `${where}: weight_g is from another source, but the check it is credited to is missing or the maker's`,
     );
@@ -1158,7 +1161,7 @@ function buildOf(
       dimensions: variant.units?.dims?.metric.from === "converted",
     },
     imperialWeight: imperialWeightOf(variant, bag.weightGrams, where),
-    ...weightFromOf(variant),
+    ...weightFromOf(variant, where),
     dimensionsInches: dimensionsInchesOf(variant, dimensionsMm, where),
     // A rate worked out from an estimate would read as precise and could rank first, so there is none.
     gramsPerLitre: bag.capacityLitres === null || estimated ? null : gramsPerLitre(bag.weightGrams, bag.capacityLitres),
@@ -1173,7 +1176,7 @@ function buildOf(
         differenceGrams: bag.weightGrams - (other.weight_g as number),
         converted: other.units?.weight?.metric.from === "converted",
         imperialWeight: imperialWeightOf(other, other.weight_g as number, `${file.path}: build ${other.id}`),
-        ...weightFromOf(other),
+        ...weightFromOf(other, `${file.path}: build ${other.id}`),
         comparisonOnly: other.record === "comparison",
       })),
   };
