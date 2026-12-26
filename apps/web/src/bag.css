@@ -189,10 +189,10 @@ h2.display {
     }
     @supports (zoom: calc(1px / 1px)) {
       .draw.wide-bag .dviews {
-        --z: min(var(--most), 100cqw / max(284px + 2.75rem, 256px + 4.5rem, 288px + 2.5rem));
+        --zoom: min(var(--most), 100cqw / max(284px + 2.75rem, 256px + 4.5rem, 288px + 2.5rem));
       }
       .media .draw.wide-bag .dviews {
-        --z: min(1.04, 92cqw / max(284px + 2.75rem, 256px + 4.5rem, 288px + 2.5rem));
+        --zoom: min(1.04, 92cqw / max(284px + 2.75rem, 256px + 4.5rem, 288px + 2.5rem));
       }
     }
   }

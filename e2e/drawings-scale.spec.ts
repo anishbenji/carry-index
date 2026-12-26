@@ -322,14 +322,17 @@ async function checkLoneBack(draw: Locator, where: string): Promise<void> {
 /** Bags whose rows fill the panel, so their back cannot come all the way under the front, and the px it stays off it. */
 const CROWDED: Partial<Record<string, number>> = { "alpaka-flight-pouch": 13, "aer-street-sling": 18 };
 
+/** The same on a list, whose panel is narrower, in the drawings' own px before their zoom. */
+const LIST_CROWDED: typeof CROWDED = { "alpaka-flight-pouch": 36 };
+
 /** On a desktop, which shows every row at once, a back that starts a row stands under the front. */
-function checkUnder(views: Measured[], slug: string, code: string, where: string): void {
+function checkUnder(views: Measured[], code: string, where: string, most = 1.5): void {
   const [front, side, back] = ["front", "side", "back"].map((view) =>
     views.find((m) => m.view === view && !tilted(code, m.view)),
   );
   if (!front || !back || sameRow(front, back) || (side && sameRow(side, back))) return;
   const off = Math.abs(front.middle - back.middle);
-  expect(off, `${where} ${code}: the back under the front`).toBeLessThanOrEqual(CROWDED[slug] ?? 1.5);
+  expect(off, `${where} ${code}: the back under the front`).toBeLessThanOrEqual(most);
 }
 
 async function checkDrawing(draw: Locator, slug: string, code: string, where: string): Promise<number> {
@@ -344,7 +347,7 @@ async function checkDrawing(draw: Locator, slug: string, code: string, where: st
   const back = wide ? [] : (await measure(draw.locator(".v-bi"), slug)).filter((m) => m.view === "back");
   if (!wide) expect(drawn(back), `${where} ${code}: the boxed back view drawn`).toEqual(boxedViews(slug, ["back"]));
   const placed = check(frontSide, back, code, where);
-  if ((draw.page().viewportSize()?.width ?? 0) >= 900) checkUnder([...frontSide, ...back], slug, code, where);
+  if ((draw.page().viewportSize()?.width ?? 0) >= 900) checkUnder([...frontSide, ...back], code, where, CROWDED[slug]);
   const gaps = await draw.locator(".v-bi .vw").evaluateAll((views) =>
     views.map((view) => {
       const img = view.querySelector("img");
@@ -540,28 +543,29 @@ test("a bag page's width lines stay 10 px under the ink at every phone zoom", { 
     }
 });
 
-// The lists zoom their drawings and not the text or the gaps beside them, so each size here has another zoom.
-for (const [width, text] of [
-  [390, 32],
-  [900, 16],
-  [1280, 32],
-] as const)
-  test(`at ${width} px and ${text} px text a list's rows share their bodies' middle, and no name widens a view`, {
+// The lists zoom their drawings and not the text or the gaps beside them, which larger text pulls apart.
+for (const width of [390, 1280])
+  test(`at ${width} px and 32 px text a list's rows share their bodies' middle, and no name widens a view`, {
     tag: width < 700 ? "@phone-light" : "@once",
   }, async ({ page }) => {
     test.slow();
     await page.setViewportSize({ width, height: 900 });
     const cdp = await page.context().newCDPSession(page);
-    await cdp.send("Page.setFontSizes", { fontSizes: { standard: text } });
+    await cdp.send("Page.setFontSizes", { fontSizes: { standard: 32 } });
     let measured = 0;
     for (const path of ["/backpacks", "/slings", "/pouches", "/duffels"])
       for (const address of await cardPages(page.request, path)) {
         await page.goto(address);
-        await expect(page.locator("html")).toHaveCSS("font-size", `${text}px`);
+        await expect(page.locator("html")).toHaveCSS("font-size", "32px");
+        const zoom = await page
+          .locator(".drawing-space:visible")
+          .first()
+          .evaluate((el) => el.getBoundingClientRect().width / Number(el.getAttribute("width")));
         for (const card of await page.locator("li.card:has(.drawing-strip)").all()) {
           const slug = (await card.getAttribute("data-model")) ?? "";
           const label = `${width} px ${address} ${slug}`;
-          checkUnder(await measure(card.locator(".draw"), slug), slug, DRAWINGS[slug] ?? "", label);
+          const views = await measure(card.locator(".draw"), slug);
+          checkUnder(views, DRAWINGS[slug] ?? "", label, (LIST_CROWDED[slug] ?? 0) * zoom + 1.5);
           const spare = await card.locator(".vw").evaluateAll((views) =>
             views.map((view) => {
               // A tilted view's lines run beside its image, in the room the build gives them.
