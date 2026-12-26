@@ -249,7 +249,8 @@ fabric family notes) is in `src/pages.tsx`.
   "Used by" lines, and each bag’s range ends and filter keys. `src/Card.tsx` renders one card per model
   and `src/measures.tsx` the measurement spans. On the listing, a card shows at most three For and three Against points
   (the first three in record order, with a "… N more" link when a side has more), all Notes and Maker says points,
-  and a single "Sources for these points" line in place of individual citations. Both kinds of link go to
+  and a single "Sources for these points" line in place of individual citations. A Maker says point that cites no page of
+  the maker's own is headed Features instead, after the maker's. Both kinds of link go to
   `/bags/<slug>#reviews` unless the bag has version-specific claims. In that case they go to the selected version's
   row at `/bags/<slug>#v-<version>`. With scripts enabled the spec sheet selects that version. With scripts off it
   starts on the first version until the reader uses the switch.

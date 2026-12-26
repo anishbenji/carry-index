@@ -346,6 +346,30 @@ it("omits empty sections when a filtered listing excludes their only version", (
   }
 });
 
+it("heads only the maker's own statements Maker says, and the others Features", () => {
+  const said = MODEL.makerSays[0];
+  if (!said) throw new Error("fixture has no maker statement");
+  const reviewed = { ...said, text: "It doubles as a hip belt.", notMaker: true as const };
+  const sections = (makerSays: typeof MODEL.makerSays) => {
+    const root = document.createElement("div");
+    const dispose = render(() => <Card model={{ ...MODEL, makerSays }} drawing={undefined} pxPerMm={0.4} />, root);
+    try {
+      return [...root.querySelectorAll(".said")].map((section) => [
+        section.querySelector("h4")?.textContent,
+        section.classList.contains("maker-says"),
+        section.querySelector("li")?.textContent,
+      ]);
+    } finally {
+      dispose();
+    }
+  };
+  expect(sections([reviewed])).toEqual([["Features", false, reviewed.text]]);
+  expect(sections([reviewed, said])).toEqual([
+    ["Maker says", true, said.text],
+    ["Features", false, reviewed.text],
+  ]);
+});
+
 it("links sources and both overflow counts to the selected version even when counts tie", () => {
   const heavy = { ...claim([ONE]), appliesTo: ["example-pack-30l-heavy"] };
   const shared = Array.from({ length: CARD_POINTS_CAP + 1 }, () => claim([TWO]));

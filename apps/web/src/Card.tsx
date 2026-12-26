@@ -66,7 +66,7 @@ import { allVersions, buildStatus, litresOf, modelSummary, statusScope, valuesOf
 /**
  * One card per model, on the listing and on the bag's own page (v29's card anatomy, items 1 to 7): the header with the
  * price and maker link, the dimensioned drawing panel, the spec grid, "At a glance", For and Against, and
- * "Maker says". A model with more than one build keeps one card with a build switch; the price, maker
+ * "Maker says" or "Features". A model with more than one build keeps one card with a build switch; the price, maker
  * link, spec grid and "At a glance" follow the chosen build. The build and bag-page view switches are styled by CSS
  * (`:has()`), so they work, keyboard and screen reader included, without any script; where `:has()` is missing every
  * build and view shows at once, which is complete too.
@@ -1657,7 +1657,12 @@ function CardContents(props: CardProps & { pxPerMm?: number }) {
     multi && drawn.length > 1 && places.map((place, i) => (i ? [place] : [place, ...undrawn]).join(" "));
   const photos = model.photos?.length ?? 0;
   const claims = model.claims;
-  const makerSections = statementSections(model.makerSays, builds);
+  const saidSections = [true, false].flatMap((maker) =>
+    statementSections(
+      model.makerSays.filter((said) => !said.notMaker === maker),
+      builds,
+    ).map((section) => ({ ...section, maker })),
+  );
   const lines = pointLines(model);
   const pages = bag ? sourcePageNumbers(lines.flatMap((line) => line.sources)) : new Map<string, number>();
   const limit = bag ? Infinity : CARD_POINTS_CAP;
@@ -1901,7 +1906,7 @@ function CardContents(props: CardProps & { pxPerMm?: number }) {
               );
             }}
           </For>
-          <Show when={hasPros || notes.lines.length > 0 || makerSections.length > 0}>
+          <Show when={hasPros || notes.lines.length > 0 || saidSections.length > 0}>
             {/* A bag page's `#reviews`: the points and their sources. */}
             <div class="reviews" data-bp={visibleIn(lines)} id={bag ? "reviews" : undefined}>
               <Show when={hasPros}>
@@ -1952,10 +1957,11 @@ function CardContents(props: CardProps & { pxPerMm?: number }) {
                   <Claims claims={notes.lines} subject={model.name} pages={pages} sources={bag} />
                 </div>
               </Show>
-              <For each={makerSections}>
-                {({ bp: section, lines }) => (
-                  <div class={section ? "maker-says bp" : "maker-says"} data-bp={section}>
-                    <h4>Maker says</h4>
+              <For each={saidSections}>
+                {({ bp: section, lines, maker }) => (
+                  // `maker-says` exempts the maker's wording from copy-check; the other lines are the site's own.
+                  <div class={`said${maker ? " maker-says" : ""}${section ? " bp" : ""}`} data-bp={section}>
+                    <h4>{maker ? "Maker says" : "Features"}</h4>
                     {/* biome-ignore lint/a11y/noRedundantRoles: Safari drops the list role from a list styled with list-style: none (G4). */}
                     <ul class="claims" role="list">
                       <For each={lines}>

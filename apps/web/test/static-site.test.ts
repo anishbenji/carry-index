@@ -936,8 +936,10 @@ describe("staticSite", () => {
           const bp = multi
             ? card.querySelector(`input[type="radio"][data-version="v-${build.slug}"]`)?.getAttribute("value")
             : null;
-          const statements = model.makerSays.filter((line) => line.appliesTo.includes(build.slug));
-          const items = [...card.querySelectorAll(".maker-says li")].filter((item) => {
+          const statements = model.makerSays
+            .filter((line) => line.appliesTo.includes(build.slug))
+            .sort((a, b) => Number(a.notMaker ?? false) - Number(b.notMaker ?? false));
+          const items = [...card.querySelectorAll(".said li")].filter((item) => {
             const scope = item.closest("[data-bp]");
             return !scope || scope.getAttribute("data-bp") === bp;
           });

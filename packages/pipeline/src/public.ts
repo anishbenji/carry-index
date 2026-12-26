@@ -1269,7 +1269,8 @@ function modelOf(
     const text = ctx.text(feature.text, path, `features[${feature.id}].text`);
     if (text === null) continue;
     for (const source of sources) if (source.kind === "launch-coverage") ctx.cited.set(source.url, source);
-    makerSays.push({ text, appliesTo, sources: sources.map(publicRef) });
+    const notMaker = !sources.some((source) => source.kind.startsWith("maker-"));
+    makerSays.push({ text, appliesTo, sources: sources.map(publicRef), ...(notMaker && { notMaker }) });
   }
   const drawings = drawingsOf(base.slug, data.model.drawings ?? [], builds, drawingFiles);
   const pitch = pitchOf(ctx, file);

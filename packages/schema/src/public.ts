@@ -443,10 +443,15 @@ const publicModel = z.strictObject({
     against: z.array(claim).max(30),
     notes: z.array(claim).max(30),
   }),
-  /** Approved maker statements ("Maker says"). */
+  /** Approved statements: the maker's ("Maker says"), and those no page of the maker's is cited for ("Features"). */
   makerSays: z
     .array(
-      z.strictObject({ text, appliesTo: z.array(slug).min(1).max(20), sources: z.array(sourceRef).min(1).max(20) }),
+      z.strictObject({
+        text,
+        appliesTo: z.array(slug).min(1).max(20),
+        sources: z.array(sourceRef).min(1).max(20),
+        notMaker: z.literal(true).optional(),
+      }),
     )
     .max(30),
   builds: z.array(publicBuild).min(1).max(20),

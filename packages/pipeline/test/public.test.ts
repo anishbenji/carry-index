@@ -1497,6 +1497,14 @@ describe("publicExportFrom: what never leaves the pipeline", () => {
     expect(model?.makerSays).toHaveLength(1);
   });
 
+  it("marks a maker statement none of whose sources is the maker's own page", () => {
+    const cited = (sources: string) =>
+      exported(one(MODEL.replace("sources: [maker-pack-30l-light, example-launch]", `sources: [${sources}]`))).models[0]
+        ?.makerSays[0];
+    expect(cited("example-review")?.notMaker).toBe(true);
+    expect(cited("maker-pack-30l-light, example-review")).not.toHaveProperty("notMaker");
+  });
+
   it("leaves out each ownership sentence and reports where it was", () => {
     const withheld: Withheld[] = [];
     const catalogue = publicExportFrom(input(), (w) => withheld.push(w));
