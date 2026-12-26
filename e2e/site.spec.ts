@@ -5,7 +5,7 @@ import { expect, test } from "@playwright/test";
 import { drawingViews } from "../apps/web/src/drawing-scale.ts";
 import type { DrawingSet } from "../apps/web/src/drawings.ts";
 import { readPhotos } from "../packages/pipeline/src/catalogue.ts";
-import { approvedViews, exportedDrawingSets, exportedModels } from "./drawing-catalogue.ts";
+import { approvedViews, exportedDrawingSets, exportedModels, setPanel } from "./drawing-catalogue.ts";
 import { MENU } from "./journal.ts";
 import { KEEP_DRAWING } from "./launch.ts";
 import { ONE_PAGE_LIST } from "./one-page.ts";
@@ -890,7 +890,7 @@ test("a bag page's switches, points and sources work without scripts", { tag: "@
     }
     await expectSwitch(page, false);
     const drawn = exportedModels().find(
-      (model) => model.category === "backpack" && approvedViews(model.slug).length === 4,
+      (model) => model.category === "backpack" && !setPanel(model.slug) && approvedViews(model.slug).length === 4,
     );
     if (!drawn) throw new Error("No backpack has four approved drawings");
     await page.goto(`/bags/${drawn.slug}`);
