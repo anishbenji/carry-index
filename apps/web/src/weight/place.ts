@@ -157,6 +157,8 @@ export function boxesHit(a: Box, b: Box, pad = 0): boolean {
   return a.x - pad < b.x + b.w && b.x - pad < a.x + a.w && a.y - pad < b.y + b.h && b.y - pad < a.y + a.h;
 }
 
+const span = ({ x1, y1, x2, y2 }: Line) => length(x2 - x1, y2 - y1);
+
 function segHitsBox({ x1, y1, x2, y2 }: Line, b: Box, pad: number): boolean {
   const dx = x2 - x1;
   const dy = y2 - y1;
@@ -447,8 +449,12 @@ export async function placeLabels(
     });
   };
 
-  /** The first clear place for a name: on one line before two, or with `nearest`, the shortest pointer either way. */
-  function findSlotForBag({ sb, anchors, variants }: (typeof spots)[number], nearest: boolean): CandResult | null {
+  /** The first clear place for a name: on one line before two, or with `nearest`, by reach, with a pointer under `max`. */
+  function findSlotForBag(
+    { sb, anchors, variants }: (typeof spots)[number],
+    nearest: boolean,
+    max: number,
+  ): CandResult | null {
     const owner = sb.bag.idx;
     // At 0 the name sits beside its mark.
     const reaches = [0, ...radii];
@@ -457,6 +463,8 @@ export async function placeLabels(
       : variants.flatMap((name) => reaches.map((r) => ({ ...name, r })));
 
     for (const { lines, w, r } of tries) {
+      // A pointer to two lines, centred, ends 18.5 px short of its reach.
+      if (r > max + 19) break;
       for (const [ai, a] of anchors.entries()) {
         if (r > 120 && ai >= 4) break;
         for (const [side, dir] of a.sides.entries()) {
@@ -479,7 +487,13 @@ export async function placeLabels(
               Math.abs(dx) < 8 ? ["center", "left", "right"] : [undefined];
             for (const forceAlign of aligns) {
               const cand = buildCandidate(a, lines, w, dx, dy, false, forceAlign);
-              if (!cand.leader || boxHitsStatic(cand.box) || boxCloserToOther(owner, a, cand.box, true)) continue;
+              if (
+                !cand.leader ||
+                span(cand.leader) >= max ||
+                boxHitsStatic(cand.box) ||
+                boxCloserToOther(owner, a, cand.box, true)
+              )
+                continue;
               if (segHitsBox(cand.leader, cand.box, 1) || leaderHitsStatic(owner, cand.leader)) continue;
               if (!blocked(cand.box, cand.leader)) return cand;
             }
@@ -506,7 +520,7 @@ export async function placeLabels(
     );
     const left = new Set(spots);
     // Once the names have their places, those with a pointer move to a nearer one where they can, which can make room for
-    // the bags still without a name. A name's own place stays open to it, so none is lost.
+    // the bags still without a name.
     for (const nearest of [false, true])
       for (const spot of spots) {
         const bagIdx = spot.sb.bag.idx;
@@ -517,9 +531,9 @@ export async function placeLabels(
           started = performance.now();
         }
         placed = placed.filter((p) => p !== old);
-        const res = findSlotForBag(spot, nearest);
+        const res = findSlotForBag(spot, nearest, old?.leader ? span(old.leader) : Infinity) ?? old;
         if (!res) continue;
-        placed.push({ bagIdx, ...res });
+        placed.push({ ...res, bagIdx });
         left.delete(spot);
       }
     for (const spot of left) {

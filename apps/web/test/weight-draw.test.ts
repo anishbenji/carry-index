@@ -294,6 +294,19 @@ it("puts a name on two lines beside its dot rather than on one line at the end o
   expect(places["Harbour Travel Pack Forty"]).toMatchObject({ lines: 2, pointer: false });
 });
 
+it("leaves a name where it is when the only other clear place has a longer pointer", async () => {
+  const places = await besides([
+    ["Small", 15, 500],
+    ["Far", 70, 1700],
+    ["Pier Pack Mini", 29, 940, 1140],
+    ["Quay Travel Pack", 29, 1190],
+    ["Dock Daypack", 25, 1140, 1340],
+    ["Harbour Pack", 27, 1170],
+  ]);
+  // Above its dot on one line the pointer is 12 px, and beside it on two lines at least 13 px.
+  expect(places["Harbour Pack"]).toMatchObject({ lines: 1, pointer: true });
+});
+
 it("says a zoomed view that ends in the omitted part ends where the marks do", async () => {
   const bags = records([15, 30, 42, 70].map((l, i) => [`bag-${i}`, "Bag", "Bag", 0, [[l, 500 + 20 * l, 0, "2 lb"]]]));
   const scale = chartScale(bags, "backpacks", true);
