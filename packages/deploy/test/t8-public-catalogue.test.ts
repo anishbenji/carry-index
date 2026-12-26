@@ -184,7 +184,7 @@ const model = {
     { view: "front", file: "drawings/example-c/sketch/example-c-sketch-front.svg", expanded: true },
   ],
   claims: { for: [scopedClaim], against: [scopedClaim], notes: [scopedClaim] },
-  makerSays: [{ appliesTo: [build.slug], text: "Stands up on its own.", sources: [source] }],
+  makerSays: [{ appliesTo: [build.slug], text: "Stands up on its own.", sources: [source], notMaker: true }],
   builds: [build, { ...build, slug: "example-pack-second" }],
 };
 const former = {
