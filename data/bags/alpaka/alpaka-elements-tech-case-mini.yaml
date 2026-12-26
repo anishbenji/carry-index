@@ -1,0 +1,129 @@
+model:
+  id: alpaka-elements-tech-case-mini
+  brand: alpaka
+  label: Elements Tech Case Mini
+  family: Elements Tech Case
+  category: pouch
+  sub_styles: [tech-pouch]
+  carry_modes: [hand, shoulder]
+  use: [edc, travel]
+  build_class: structured
+  drawings:
+  - file: drawings/alpaka-elements-tech-case-mini/sketch/alpaka-elements-tech-case-mini-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: alpaka-elements-tech-case-mini
+    credit: Carry Journal
+    permission: own
+  - file: drawings/alpaka-elements-tech-case-mini/sketch/alpaka-elements-tech-case-mini-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: alpaka-elements-tech-case-mini
+    credit: Carry Journal
+    permission: own
+  - file: drawings/alpaka-elements-tech-case-mini/sketch/alpaka-elements-tech-case-mini-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: alpaka-elements-tech-case-mini
+    credit: Carry Journal
+    permission: own
+  - file: drawings/alpaka-elements-tech-case-mini/sketch/alpaka-elements-tech-case-mini-sketch-open.svg
+    kind: drawing
+    view: open
+    label: Main compartment
+    shows_variant: alpaka-elements-tech-case-mini
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews: []
+  pitch:
+    text: "A compact tech case with room for a Kindle."
+    basis: ours
+    decided: '2026-12-25'
+    source: alpaka-elements-tech-case-mini
+variants:
+- id: alpaka-elements-tech-case-mini
+  name: Elements Tech Case Mini
+  page: alpaka-elements-tech-case-mini
+  link:
+    url: https://alpakagear.com/products/elements-tech-case-mini
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell:
+    - alpaka-axoflux-400d-nylon
+    shell_as_written: "Axoflux 400D ripstop nylon"
+    lining: "150D X-grid ripstop polyester in Gray"
+    lining_material: alpaka-axoflux-x-grid-150d-polyester
+  volume_l: 1.5
+  weight_g: 250
+  dims_cm: { h: 13.5, w: 23, d: 7 }
+  as_written:
+    weight: "Weight: 250g (0.6lbs)"
+    volume: "1.5L"
+    dims: "Height: 13.5cm (5.3”) Width: 23.0cm (9.0”) Depth: 7cm (2.75”)"
+  shoulder_strap: { cm: [80, 140], in: [31.5, 55.1] }
+  units:
+    weight:
+      metric: { g: 250, from: maker }
+      imperial: { lb: 0.55, from: converted }
+    dims:
+      metric: { cm: [13.5, 23, 7], from: maker }
+      imperial: { in: [5.3, 9, 2.75], from: maker }
+  price:
+    amount: 55
+    currency: USD
+    seller: alpaka
+  warranty: Lifetime warranty against manufacturing defects; repair first, else store credit or a replacement of the same value
+  made_in: China
+  colourways:
+  - name: Black
+    shell: alpaka-axoflux-400d-nylon
+  - name: Green
+    shell: alpaka-axoflux-400d-nylon
+  - name: Moonlight Blue
+    shell: alpaka-axoflux-400d-nylon
+  checks:
+  - date: '2026-12-25'
+    source: alpaka-elements-tech-case-mini
+    basis: page
+    method: Maker product page, read live.
+    fields: [name, fabric.shell, fabric.lining, volume_l, weight_g, dims_cm, price, colourways, shoulder_strap]
+    note: "The printed 0.6 lb is a rounding 9% over 250 g, so the pounds are converted from the grams."
+  - date: '2026-12-25'
+    source: alpaka-warranty
+    basis: page
+    method: Brand-wide warranty page.
+    fields: [warranty]
+  - date: '2026-12-25'
+    source: alpaka-our-quality
+    basis: page
+    method: Brand-wide production page.
+    fields: [made_in]
+  card:
+    opens: null
+    laptop_access: null
+    laptop_fits: null
+    zips:
+    - words: "YKK AquaGuard zips"
+      basis: page
+      source: alpaka-elements-tech-case-mini
+      read: '2026-12-25'
+      quote: "YKK AquaGuard zippers with nylon zipper pulls"
+    max_load: null
+    hip_belt: null
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets: null
+    hidden_pocket: null
+    luggage_pass_through: null
+features:
+- id: alpaka-elements-tech-case-mini-feature
+  text: "The included strap turns the case into a sling."
+  scope: design
+  status: approved
+  sources:
+  - alpaka-elements-tech-case-mini
+  applies_to:
+  - alpaka-elements-tech-case-mini
+claims: []

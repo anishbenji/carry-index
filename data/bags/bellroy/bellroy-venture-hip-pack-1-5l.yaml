@@ -66,6 +66,7 @@ variants:
     weight: 6.1oz
     volume: 1.5L
     dims: "External Dimensions 5.9 × 8.7 × 1.6in"
+  waist_fit: { cm: [68, 105], in: [27, 41.5] }
   units:
     weight:
       metric: { g: 173, from: maker }
@@ -105,6 +106,11 @@ variants:
     - price
     - warranty
     - colourways
+  - date: '2026-12-25'
+    source: bellroy-venture-hip-pack-1-5l
+    basis: page
+    method: Maker page, which sells this size only, read live.
+    fields: [waist_fit]
   card:
     opens: null
     laptop_access: null

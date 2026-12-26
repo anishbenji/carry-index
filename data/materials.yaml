@@ -1872,6 +1872,31 @@ thule-waxed-p600-canvas:
     basis: page
     method: 'Review of the 28L: 600-denier waxed canvas, 100% recycled'
     fields: [name]
+alpaka-ultradyne-400d:
+  name: Ultradyne 400D
+  maker: ALPAKA
+  family: Ultradyne
+  fibre: UHMWPE
+  construction: Woven UHMWPE and recycled polyester face, recycled nylon reinforcement grid and recycled PET backing, with
+    no DWR coating. PFAS-free.
+  uhmwpe_role: face
+  uhmwpe_content:
+    published: true
+    statement: ALPAKA gives up to 60% UHMWPE in the outer face of Ultradyne.
+    source: https://alpakagear.com/blogs/news/ultradyne-extreme-durability-all-weather-performance
+  in_uhmwpe_section:
+    decision: undecided
+  checks:
+  - date: '2026-12-25'
+    source: alpaka-elements-tech-case-max
+    basis: page
+    method: Maker product page
+    fields: [name_as_written]
+  - date: '2026-12-25'
+    source: alpaka-ultradyne-construction
+    basis: page
+    method: Maker fabric article, which describes Ultradyne as a family and does not name the 400D
+    fields: [uhmwpe_role, uhmwpe_content]
 polyester-450d-recycled-tpu:
   name: 450D recycled polyester TPU
   maker: Mill not stated

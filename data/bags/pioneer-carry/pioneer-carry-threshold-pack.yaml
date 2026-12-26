@@ -1,0 +1,161 @@
+model:
+  id: pioneer-carry-threshold-pack
+  brand: pioneer-carry
+  label: Threshold Pack
+  family: Threshold Pack
+  category: backpack
+  carry_modes: [backpack_straps, hand]
+  use: [travel, edc]
+  build_class: structured
+  drawings:
+  - file: drawings/pioneer-carry-threshold-pack/sketch/pioneer-carry-threshold-pack-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: pioneer-carry-threshold-pack-mandarin-840
+    credit: Carry Journal
+    permission: own
+  - file: drawings/pioneer-carry-threshold-pack/sketch/pioneer-carry-threshold-pack-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: pioneer-carry-threshold-pack-mandarin-840
+    credit: Carry Journal
+    permission: own
+  - file: drawings/pioneer-carry-threshold-pack/sketch/pioneer-carry-threshold-pack-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: pioneer-carry-threshold-pack-mandarin-840
+    credit: Carry Journal
+    permission: own
+  - file: drawings/pioneer-carry-threshold-pack/sketch/pioneer-carry-threshold-pack-sketch-side.svg
+    kind: drawing
+    view: side
+    shows_variant: pioneer-carry-threshold-pack-mandarin-840
+    credit: Carry Journal
+    permission: own
+  - file: drawings/pioneer-carry-threshold-pack/sketch/pioneer-carry-threshold-pack-sketch-open.svg
+    kind: drawing
+    view: open
+    label: Main compartment
+    shows_variant: pioneer-carry-threshold-pack-mandarin-840
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews:
+  - source: nomads-nation-pioneer-threshold-pack
+    covers: "A 16-inch MacBook Pro shape and a 24 oz bottle fitted. Fully packed, it squeezed into a personal-item checker and tipped over with an uneven load. The straps are stiff."
+    used_for: []
+  pitch:
+    text: "A commuter backpack for a large laptop and a water bottle."
+    basis: ours
+    decided: '2026-12-25'
+    source: pioneer-carry-threshold-pack
+variants:
+- id: pioneer-carry-threshold-pack-mandarin-840
+  name: Threshold Pack
+  page: pioneer-carry-threshold-pack
+  link:
+    url: https://pioneercarry.com/products/threshold-pack
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell:
+    - mandarin-840
+    shell_as_written: "MANDARIN 840™"
+    lining: "3XD nylon ripstop"
+  volume_l: 22
+  weight_g: 1225
+  dims_cm: { h: 48.3, w: 33, d: 20.3 }
+  as_written:
+    weight: "2.7 lbs"
+    volume: "22L"
+    dims: "22L • 19\"H × 13\"W × 8\"D • 2.7 lbs"
+  laptop:
+    max_in: 17
+  units:
+    weight:
+      metric: { g: 1225, from: converted }
+      imperial: { lb: 2.7, from: maker }
+    dims:
+      metric: { cm: [48.3, 33, 20.3], from: converted }
+      imperial: { in: [19, 13, 8], from: maker }
+  price:
+    amount: 375
+    currency: USD
+    seller: pioneer-carry
+  warranty: Pioneer Carry covers defects in materials and workmanship for the life of the pack.
+  colourways:
+  - name: Navy
+    shell: mandarin-840
+  - name: Forest
+    shell: mandarin-840
+  - name: Black
+    shell: mandarin-840
+  checks:
+  - date: '2026-12-25'
+    source: pioneer-carry-threshold-pack
+    basis: page
+    method: Maker product page, read live.
+    fields: [name, fabric.shell, volume_l, weight_g, dims_cm, price, colourways, laptop, warranty]
+    note: "The product page and the maker's launch page disagree on size; the product page's 19 × 13 × 8 in is used."
+  - date: '2026-12-25'
+    source: pioneer-compare-backpacks
+    basis: page
+    method: Lining row of the maker comparison.
+    fields: [fabric.lining]
+  card:
+    opens:
+      value: clamshell
+      words: Full-open main compartment
+      basis: page
+      source: pioneer-carry-threshold-pack
+      read: '2026-12-25'
+      quote: "Full-open main compartment"
+    laptop_access:
+      value: own_compartment
+      basis: page
+      source: pioneer-carry-threshold-pack
+      read: '2026-12-25'
+      quote: "Dedicated suspended laptop slot."
+    laptop_fits:
+      value:
+        inches: 17
+        device: laptop
+      basis: page
+      source: pioneer-carry-threshold-pack
+      read: '2026-12-25'
+      quote: "Fits most 17” laptops"
+    zips:
+    - words: "YKK VISLON® zips"
+      basis: page
+      source: pioneer-carry-threshold-pack
+      read: '2026-12-25'
+      quote: "Large YKK Vizlon™ zippers"
+    max_load: null
+    hip_belt: null
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets:
+      value:
+        count: 2
+        kind: external_access
+      basis: page
+      source: pioneer-carry-threshold-pack
+      read: '2026-12-25'
+      quote: "Giant side pockets fit a large 32oz Nalgene."
+    hidden_pocket: null
+    luggage_pass_through:
+      value: true
+      basis: page
+      source: pioneer-carry-threshold-pack
+      read: '2026-12-25'
+      quote: "Heavy duty luggage strap on back panel"
+features:
+- id: pioneer-carry-threshold-pack-feature
+  text: "You can reach into the magnetic front slot without undoing a zip."
+  scope: design
+  status: approved
+  sources:
+  - pioneer-threshold-pack-story
+  applies_to:
+  - pioneer-carry-threshold-pack-mandarin-840
+claims: []
