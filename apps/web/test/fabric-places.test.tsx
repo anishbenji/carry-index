@@ -36,7 +36,6 @@ const UNDECIDED = ["uhmwpe: comparison"];
 const LEFT_OUT: Readonly<Record<string, Readonly<Record<string, string>>>> = {
   home: { uhmwpe: "its fabrics, ULTRA, DCF and Graflyte, are listed instead (D411)" },
   "bag page link": { uhmwpe: "no fabric is just UHMWPE; ULTRA, DCF, Graflyte and Axodyne each link to their own part" },
-  "note's bags": { polyester: "the list links to a backpack page, and polyester has none (D675)" },
   "backpack page": {
     polyester: "no page for now (D675)",
     ultra: "no page for now (D675); its bags are on the UHMWPE page",

@@ -22,12 +22,13 @@ import {
   SOURCES_FILE,
   SOURCES_PATH,
 } from "../src/content-routes.ts";
-import { filterModels } from "../src/directory.ts";
+import { byText, directorySections, filterModels } from "../src/directory.ts";
 import { isIsoDate, isoFromDate, joinAnd } from "../src/listing-view.ts";
 import type { Block, Inline } from "../src/markdown.ts";
 import { inlineText, parseMarkdown } from "../src/markdown.ts";
 import type { Article, Maker, Post, Sheet } from "../src/notes.tsx";
 import { NOT_FOUND_FILE, UHMWPE_FILE } from "../src/routes.ts";
+import { allVersions, statusText, versionName } from "../src/view.ts";
 import { cleanFigure, readSvgFile, shortLines } from "./drawings.ts";
 import { NYLON_SOURCE_IDS } from "./nylon-source-ids.ts";
 import type { PageSpec } from "./site.ts";
@@ -514,31 +515,57 @@ export function checkLinks(articles: readonly Article[], pages: readonly string[
   }
 }
 
-const byCodeUnit = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0);
-
 /**
- * Each maker once, by name, with its models by name: all from the export's public fields. A model made with a second
- * maker (`collab`) is listed under both (F-8).
+ * Each maker once, A to Z, with its bags in the order `/bags` shows them. A bag made with a second maker (`collab`) is
+ * listed under both (F-8).
  */
-function makers(models: readonly PublicModel[]): Maker[] {
+function makers(
+  models: readonly PublicModel[],
+  entry: (model: PublicModel) => Maker["models"][number] = ({ name, slug }) => ({ name, slug }),
+): Maker[] {
   const by = new Map<string, Maker>();
-  for (const model of models) {
+  for (const model of directorySections(models).flatMap((section) => section.models)) {
     for (const brand of model.collab === undefined ? [model.brand] : [model.brand, model.collab]) {
       const maker = by.get(brand) ?? { brand, models: [] };
-      maker.models.push({ name: model.name, slug: model.slug });
+      maker.models.push(entry(model));
       by.set(brand, maker);
     }
   }
-  const sorted = [...by.values()].sort((a, b) => byCodeUnit(a.brand, b.brand));
-  for (const maker of sorted) maker.models.sort((a, b) => byCodeUnit(a.name, b.name));
-  return sorted;
+  return [...by.values()].sort((a, b) => byText(a.brand, b.brand));
+}
+
+/**
+ * A bag on a fabric's list: "City Pack 2 (X-Pac)". The brackets name the versions in the fabric when others are not, each
+ * with its own status after a comma; a status of the whole bag comes last, after a semicolon.
+ */
+function fabricBag(model: PublicModel): Maker["models"][number] {
+  const all = allVersions(model);
+  const limited = all.every((build) => build.limited);
+  const discontinued = all.every((build) => build.discontinued !== undefined);
+  const inText = (status: string) => status.toLowerCase().replace(" · ", ", ");
+  const versions = model.builds.length === all.length ? [] : model.builds;
+  const notes = [
+    ...versions.map((build) => {
+      const own = statusText(!limited && build.limited, !discontinued && build.discontinued !== undefined);
+      return [versionName(build), inText(own)].filter(Boolean).join(", ");
+    }),
+    inText(statusText(limited, discontinued)),
+  ].filter(Boolean);
+  const [only, ...others] = versions;
+  return {
+    name: notes.length ? `${model.name} (${notes.join("; ")})` : model.name,
+    slug: model.slug,
+    ...(only && !others.length && { version: only.slug }),
+  };
 }
 
 function fabricBags(article: Article, models: readonly PublicModel[]): Pick<Article, "bags" | "makerNames"> {
   const id = article.sheet.id;
-  if (id !== "graflyte" && id !== "ultra" && id !== "dcf") return {};
-  const bags = makers(filterModels(models, `?fabric=${id}`));
+  // Nylon's two notes name their bags by hand.
+  if (!FABRIC_IDS.has(id) || id === "nylon") return {};
+  const bags = makers(filterModels(models, `?fabric=${id}`), fabricBag);
   if (!bags.length) return {};
+  // Every bag by name takes the ULTRA note over its size limit, so it names the makers (D440).
   return id === "ultra" ? { makerNames: joinAnd(bags.map((maker) => maker.brand)) } : { bags };
 }
 

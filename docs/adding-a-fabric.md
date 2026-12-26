@@ -34,7 +34,7 @@ with its reason in `LEFT_OUT` there, and a grade with its own note needs a line 
 | `content/materials/articles/<id>.md` | Write the note | `fabric-places` (`note`) when bags are listed under a fabric without one |
 | `content/materials/<id>.md` | Its numbered sources, series credit and date | The build, and `apps/web/test/fabric-links.test.ts` |
 | `FABRIC_SHEETS` in `apps/web/build/notes.ts` | Add the id and label. This makes the page, its place in the notes' menu, its line on `/learn` and its sitemap entry | `fabric-places` (`note`) |
-| `fabricBags` in the same file (a grade) | Add the id, so the note names its bags. A listed fabric's note links to its backpack page instead | `fabric-places` (`note's bags`) |
+| `fabricBags` in the same file | Nothing: once the id is in `FABRIC_SHEETS`, the note lists every bag with a version whose main fabric it is, by maker. Two notes differ: ULTRA names its makers only (D440), and nylon's bags are written by hand | `fabric-places` (`note's bags`), and the D115 test in `static-site` |
 
 ## The other fabric pages
 

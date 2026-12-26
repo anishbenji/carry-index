@@ -4,7 +4,7 @@ import { fabricListPath, formatDate, isoFromDate } from "./listing-view.ts";
 import { InlineContent, Markdown } from "./MarkdownView.tsx";
 import type { Block, Inline } from "./markdown.ts";
 import { curlyQuotes } from "./markdown.ts";
-import { BACKPACKS_PATH, BAGS_PATH, bagPath, FABRIC_PAGES, listPath } from "./routes.ts";
+import { BACKPACKS_PATH, BAGS_PATH, bagPath, FABRIC_PAGES, listPath, versionPath } from "./routes.ts";
 import { SkipTarget } from "./SkipTarget.tsx";
 
 /**
@@ -61,7 +61,8 @@ export interface Article {
 
 export interface Maker {
   brand: string;
-  models: { name: string; slug: string }[];
+  /** `version` is the one version the link opens; without it, the bag. */
+  models: { name: string; slug: string; version?: string }[];
 }
 
 /** A journal post (`content/journal/<slug>.md`). */
@@ -116,7 +117,9 @@ function MakerList(props: { makers: readonly Maker[] }) {
               {(model, index) => (
                 <>
                   {index() > 0 ? ", " : ""}
-                  <a href={bagPath(model.slug)}>{model.name}</a>
+                  <a href={model.version ? versionPath(model.slug, model.version) : bagPath(model.slug)}>
+                    {model.name}
+                  </a>
                 </>
               )}
             </For>
@@ -131,6 +134,8 @@ function ArticleView(props: { article: Article; sheets: Sheet[] }) {
   const article = props.article;
   const ownSources = article.sourcesPath === article.sheet.path;
   const fabric = FABRIC_PAGES.find(({ id }) => fabricPath(id) === (article.sheet.parent ?? article.sheet.path));
+  // Inside a sentence. Polyester has no backpack page to take its name from (D675).
+  const fabricName = fabric?.name ?? (article.sheet.id === "polyester" ? "polyester" : article.title);
   return (
     <div class="notes article">
       <nav class="sheet-nav" aria-label="Fabric notes">
@@ -176,15 +181,21 @@ function ArticleView(props: { article: Article; sheets: Sheet[] }) {
         <nav class="toc" aria-label="On this page">
           <For each={article.toc}>{(entry) => <a href={`#${entry.id}`}>{entry.text}</a>}</For>
           <Show when={article.bags || article.makerNames || fabric}>
-            <a href="#fabric-bags">Bags in {fabric?.name ?? article.title}</a>
+            <a href="#fabric-bags">Bags in {fabricName}</a>
           </Show>
           <a href={ownSources ? "#sources" : `${article.sourcesPath}#${HUB_SOURCES_ID}`}>Sources</a>
         </nav>
       </header>
       <Markdown blocks={article.blocks} />
-      <Show when={article.bags || article.makerNames}>
+      <Show when={article.bags || article.makerNames || fabric}>
         <section class="part">
-          <h2 id="fabric-bags">Bags in {article.title}</h2>
+          <h2 id="fabric-bags">Bags in {fabricName}</h2>
+          {fabric && (
+            <p>
+              See <a href={listPath({ fabric })}>{fabric.name} backpacks</a> or{" "}
+              <a href={`${BAGS_PATH}?fabric=${fabric.id}`}>every bag in {fabric.name}</a>.
+            </p>
+          )}
           <Show when={article.bags}>{(bags) => <MakerList makers={bags()} />}</Show>
           <Show when={article.makerNames}>
             <p>
@@ -194,15 +205,6 @@ function ArticleView(props: { article: Article; sheets: Sheet[] }) {
           </Show>
         </section>
       </Show>
-      {fabric && (
-        <section class="part">
-          <h2 id="fabric-bags">Bags in {fabric.name}</h2>
-          <p>
-            See <a href={listPath({ fabric })}>{fabric.name} backpacks</a> or{" "}
-            <a href={`${BAGS_PATH}?fabric=${fabric.id}`}>every bag in {fabric.name}</a>.
-          </p>
-        </section>
-      )}
       <h2 id="sources">Where the numbers come from</h2>
       <Show
         when={ownSources}

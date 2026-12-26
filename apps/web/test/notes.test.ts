@@ -717,22 +717,132 @@ describe("contentPages: the bags each fabric note lists (D115)", () => {
     ...laminate,
     slug,
     name,
-    builds: laminate.builds.map((build) => ({ ...build, shellFabrics: [{ style, family }] })),
+    builds: laminate.builds.map((build) => ({
+      ...build,
+      fabric: "uhmwpe" as const,
+      shellFabrics: [{ style, family }],
+    })),
   });
   const graflyte = (slug: string, name: string) => shelled(slug, name, "ALUULA Graflyte", "ALUULA");
 
-  it("lists each bag with a build in Graflyte under its maker on the Graflyte note, and lists no bags elsewhere", () => {
+  const listed = (id: string, models: (typeof CATALOGUE)["models"]) =>
+    bagsOn(contentPages(loadContent(contentDir()), { models, listing: models }), `fabrics/${id}.html`);
+
+  it("lists each bag with a build in Graflyte on the Graflyte note and on UHMWPE, and no bags where the page has no list", () => {
     // A model with no listed version has nothing in the fabric, so it is not live there (ADR-0056).
     const noVersion = { ...graflyte("no-version", "No Version"), builds: [] };
     const models = [ultra, laminate, graflyte("graflyte-bag", "Graflyte Bag"), noVersion];
     const pages = contentPages(loadContent(contentDir()), { models, listing: models });
-    expect(bagsOn(pages, "fabrics/graflyte.html")).toEqual([
-      { brand: "Second Maker", models: [{ name: "Graflyte Bag", slug: "graflyte-bag" }] },
-    ]);
-    for (const file of ["fabrics.html", "fabrics/nylon.html", "fabrics/uhmwpe.html", "fabrics/ultra.html"]) {
+    const inGraflyte = { brand: "Second Maker", models: [{ name: "Graflyte Bag", slug: "graflyte-bag" }] };
+    expect(bagsOn(pages, "fabrics/graflyte.html")).toEqual([inGraflyte]);
+    const uhmwpe = bagsOn(pages, "fabrics/uhmwpe.html");
+    expect(uhmwpe).toContainEqual(expect.objectContaining({ brand: "Example Maker" }));
+    expect(JSON.stringify(uhmwpe)).toContain("graflyte-bag");
+    for (const file of ["fabrics.html", "fabrics/nylon.html", "fabrics/nylon-makers.html", "fabrics/ultra.html"]) {
       expect(bagsOn(pages, file), file).toBeUndefined();
     }
     expect(bagsOn(pages, "fabrics/compare.html")).toBeUndefined();
+  });
+
+  describe("a bag's place and name in a list", () => {
+    const [plain] = laminate.builds;
+    if (!plain) throw new Error("the fixture's second model has a build");
+    type Build = typeof plain;
+    const { limited: _limited, discontinued: _discontinued, ...sold } = plain;
+    const gone: Partial<Build> = {
+      discontinued: {
+        lastSeen: "2026-11-01",
+        archived: "https://web.archive.org/web/20261101000000/https://example.com/",
+      },
+    };
+    const version = (name: string, fabric: "canvas" | "nylon", more: Partial<Build> = {}): Build => ({
+      ...sold,
+      slug: name.toLowerCase().replaceAll(" ", "-"),
+      name,
+      shortName: name,
+      fabric,
+      shellFabrics: [{ style: `Example ${fabric}`, family: fabric }],
+      ...more,
+    });
+    const bag = (name: string, builds: Build[], more: Partial<typeof laminate> = {}) => ({
+      ...laminate,
+      slug: name.toLowerCase().replaceAll(" ", "-"),
+      name,
+      builds,
+      ...more,
+    });
+    const row = (...models: ReturnType<typeof bag>[]) => {
+      const makers = listed("canvas", models);
+      return Array.isArray(makers) ? makers.flatMap((maker) => maker.models) : makers;
+    };
+
+    it("names no version when all use the fabric, and opens the bag", () => {
+      expect(row(bag("Pack", [version("Tan", "canvas"), version("Olive", "canvas")]))).toEqual([
+        { name: "Pack", slug: "pack" },
+      ]);
+    });
+
+    it("names the one version in the fabric, and opens it", () => {
+      expect(row(bag("Pack", [version("Tan", "canvas"), version("Black", "nylon")]))).toEqual([
+        { name: "Pack (Tan)", slug: "pack", version: "tan" },
+      ]);
+    });
+
+    it("names each of several versions in the fabric, and opens the bag", () => {
+      const builds = [version("Tan", "canvas"), version("Olive", "canvas"), version("Black", "nylon")];
+      expect(row(bag("Pack", builds))).toEqual([{ name: "Pack (Tan; Olive)", slug: "pack" }]);
+    });
+
+    it("puts a version's status after its name, and the whole bag's last", () => {
+      const one = [version("Tan", "canvas", { limited: true, ...gone }), version("Black", "nylon")];
+      expect(row(bag("Pack", one))).toEqual([
+        { name: "Pack (Tan, limited edition, discontinued)", slug: "pack", version: "tan" },
+      ]);
+      const all = [version("Tan", "canvas", { limited: true, ...gone }), version("Black", "nylon", gone)];
+      expect(row(bag("Pack", all))).toEqual([
+        { name: "Pack (Tan, limited edition; discontinued)", slug: "pack", version: "tan" },
+      ]);
+      expect(row(bag("Pack", [version("Tan", "canvas", gone)]))).toEqual([
+        { name: "Pack (discontinued)", slug: "pack" },
+      ]);
+    });
+
+    it("leaves out a version with the fabric on its base or as a second fabric only", () => {
+      const canvas = { style: "Example canvas", family: "canvas" };
+      const parts = version("Black", "nylon", { baseFabric: canvas, secondaryFabrics: [canvas] });
+      expect(row(bag("Pack", [parts]))).toBeUndefined();
+    });
+
+    it("lists a fabric sold as two under both", () => {
+      const both = version("Mixed", "canvas", { fabric: "polyester", alsoFabrics: ["canvas"] });
+      expect(row(bag("Pack", [both]))).toEqual([{ name: "Pack", slug: "pack" }]);
+      expect(listed("polyester", [bag("Pack", [both])])).toEqual([
+        { brand: "Second Maker", models: [{ name: "Pack", slug: "pack" }] },
+      ]);
+    });
+
+    it("orders makers A to Z whatever their capitals, and bags as on /bags, with a second maker's bag under both", () => {
+      const canvas = [version("Tan", "canvas")];
+      const models = [
+        bag("Zip Sling", canvas, { brand: "ALPAKA", category: "sling" }),
+        bag("Tall Pack", canvas, { brand: "ALPAKA", category: "backpack" }),
+        bag("Day Pack", canvas, { brand: "Able Carry", category: "backpack", collab: "tomtoc" }),
+      ];
+      const order = [
+        ["Able Carry", ["Day Pack"]],
+        ["ALPAKA", ["Tall Pack", "Zip Sling"]],
+        ["tomtoc", ["Day Pack"]],
+      ];
+      const names = (makers: { brand: string; models: { name: string }[] }[]) =>
+        makers.map((maker) => [maker.brand, maker.models.map(({ name }) => name)]);
+      const pages = contentPages(loadContent(contentDir()), { models, listing: models });
+      const bags = bagsOn(pages, "fabrics/canvas.html");
+      expect(Array.isArray(bags) && names(bags)).toEqual(order);
+      const sources = pages.find((p) => p.file === "sources.html")?.page;
+      expect(
+        sources?.kind === "content" && sources.content.kind === "sources" && names(sources.content.makers),
+      ).toEqual(order);
+    });
   });
 
   it("lists nothing on the Graflyte note while no Graflyte bag is live", () => {
@@ -742,12 +852,10 @@ describe("contentPages: the bags each fabric note lists (D115)", () => {
 
   it("lists each bag with a version in DCF on the DCF note, and nothing while none is live", () => {
     const dcf = shelled("dcf-bag", "DCF Bag", "5.0 oz Dyneema Composite Fabric", "Dyneema Composite");
-    const listed = (models: (typeof CATALOGUE)["models"]) =>
-      bagsOn(contentPages(loadContent(contentDir()), { models, listing: models }), "fabrics/dcf.html");
-    expect(listed([ultra, laminate, dcf])).toEqual([
+    expect(listed("dcf", [ultra, laminate, dcf])).toEqual([
       { brand: "Second Maker", models: [{ name: "DCF Bag", slug: "dcf-bag" }] },
     ]);
-    expect(listed([ultra, laminate, { ...dcf, builds: [] }])).toBeUndefined();
+    expect(listed("dcf", [ultra, laminate, { ...dcf, builds: [] }])).toBeUndefined();
   });
 });
 

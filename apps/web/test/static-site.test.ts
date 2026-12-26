@@ -26,11 +26,12 @@ import { chartScale, light, night } from "../build/weight-scale.ts";
 import { bagStylesheet, buildSwitchCss, hasScopedSources, maxBuilds } from "../src/build-switch.ts";
 import { cardHrefs } from "../src/Card.tsx";
 import { pagePath } from "../src/content-routes.ts";
-import { combinedListings, directorySections, TYPE_SECTIONS } from "../src/directory.ts";
+import { combinedListings, directorySections, filterModels, TYPE_SECTIONS } from "../src/directory.ts";
 import { drawingScaleCss, drawingScales } from "../src/drawing-scale.ts";
 import { bagAlignCss, DRAWINGS, tiltedCss } from "../src/drawings.ts";
 import { approvals, approvedDrawing } from "../src/HomePage.tsx";
 import {
+  bagFabricPath,
   bagReferences,
   covers,
   externalHref,
@@ -1119,33 +1120,75 @@ describe("staticSite", () => {
     }
   }, 30_000);
 
-  it("lists the live Graflyte bags on the Graflyte note, and points each fabric page's note to its backpacks and every bag in it (D115)", async () => {
+  it("lists every bag in each fabric on its note, and points a fabric with a backpack page to it and to every bag in it (D115)", async () => {
     const { sources } = await siteOf();
     const parse = (file: string) => new new Window().DOMParser().parseFromString(sources.get(file) ?? "", "text/html");
-    const graflyte = parse("fabrics/graflyte.html").querySelector("h2#fabric-bags");
-    expect(graflyte?.textContent).toBe("Bags in Graflyte");
     const { models } = realCatalogue();
+    const bagHref = ({ slug }: { slug: string }) => `/bags/${slug}`;
     const inFabric = (fabric: RegExp) =>
       models.filter((m) => m.builds.some((b) => b.shellFabrics.some((f) => fabric.test(f.style))));
+    const aToZ = (a: string, b: string) => a.localeCompare(b, "en", { sensitivity: "base" });
     const brands = (bags: PublicModel[]) =>
-      [...new Set(bags.flatMap((m) => (m.collab ? [m.brand, m.collab] : [m.brand])))].sort((a, b) =>
-        a < b ? -1 : a > b ? 1 : 0,
+      [...new Set(bags.flatMap((m) => (m.collab ? [m.brand, m.collab] : [m.brand])))].sort(aToZ);
+    // Read off each version's main fabrics, so a mistake in the site's own fabric filter shows here.
+    const families: Record<string, RegExp> = {
+      canvas: /^canvas$/,
+      ecopak: /^ECOPAK$/,
+      graflyte: /^ALUULA$/,
+      polyester: /^polyester$/,
+      uhmwpe: /^(?:ULTRA T?X|ALUULA|Axodyne|Ultradyne|Dyneema Composite)$/,
+      "x-pac": /^X-Pac$/,
+    };
+    const listedOn = new Map<string, string[]>();
+    for (const [id, family] of Object.entries(families)) {
+      const rows = [...parse(`fabrics/${id}.html`).querySelectorAll("section:has(> h2#fabric-bags) ul.makers li")];
+      const versions = models.flatMap((m) => {
+        const used = m.builds.filter((b) => b.shellFabrics.some((f) => family.test(f.family)));
+        if (!used.length) return [];
+        const names = used.length === m.builds.length ? [] : used.map((b) => b.shortName ?? b.name);
+        const href = `/bags/${m.slug}${names.length === 1 ? `#v-${used[0]?.slug}` : ""}`;
+        return [m.brand, ...(m.collab ? [m.collab] : [])].map((maker) => ({ maker, name: m.name, names, href }));
+      });
+      expect(versions.length, id).toBeGreaterThan(0);
+      const links = rows.flatMap((li) =>
+        [...li.querySelectorAll("a")].map((a) => ({
+          maker: li.textContent?.split(":")[0],
+          text: a.textContent ?? "",
+          href: a.getAttribute("href"),
+        })),
       );
-    const graflyteBags = inFabric(/\bGraflyte\b/i);
-    expect(graflyteBags.length).toBeGreaterThan(0);
-    expect(
-      [...(graflyte?.nextElementSibling?.querySelectorAll("li") ?? [])].map((li) => [
-        li.textContent,
-        [...li.querySelectorAll("a")].map((a) => a.getAttribute("href")),
-      ]),
-    ).toEqual(
-      brands(graflyteBags).map((brand) => {
-        const bags = graflyteBags
-          .filter((m) => m.brand === brand || m.collab === brand)
-          .sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
-        return [`${brand}: ${bags.map((m) => m.name).join(", ")}`, bags.map((m) => `/bags/${m.slug}`)];
-      }),
-    );
+      expect(links.map((l) => `${l.maker} ${l.href}`).sort(), id).toEqual(
+        versions.map((v) => `${v.maker} ${v.href}`).sort(),
+      );
+      for (const { name, names, href } of versions) {
+        const text = links.find((link) => link.href === href)?.text ?? "";
+        expect(text.startsWith(name), `${id} ${href}`).toBe(true);
+        // Each version named, whatever statuses follow.
+        expect(
+          names.filter((version) => !text.slice(name.length).includes(version)),
+          `${id} ${href}`,
+        ).toEqual([]);
+        const notes = text.slice(name.length).replace(/^ \(|\)$/g, "");
+        const known = names.reduce((rest, version) => rest.replace(version, ""), notes);
+        expect(known.replace(/limited edition|discontinued|[;, ]/g, ""), `${id} ${href}`).toBe("");
+      }
+      expect(
+        rows.map((li) => li.textContent?.split(":")[0]),
+        id,
+      ).toEqual([...new Set(versions.map((v) => v.maker))].sort(aToZ));
+      listedOn.set(id, [...new Set(links.map((link) => link.href?.replace(/#.*/, "") ?? ""))]);
+    }
+    // A bag page's fabric opens a note that lists the bag; ULTRA's, and the nylons', leads to the filtered list instead.
+    for (const m of models) {
+      for (const b of m.builds) {
+        for (const f of b.shellFabrics) {
+          const id = bagFabricPath(f.style, b)?.match(/^\/fabrics\/([a-z-]+)/)?.[1];
+          if (id === undefined) continue;
+          const bags = listedOn.get(id) ?? filterModels(models, `?fabric=${id.replace("-makers", "")}`).map(bagHref);
+          expect(bags, `${m.slug} ${b.slug} ${id}`).toContain(bagHref(m));
+        }
+      }
+    }
     const ultra = parse("fabrics/ultra.html").querySelector("h2#fabric-bags + p");
     const makers = brands(inFabric(/^ULTRA\b/i));
     expect(makers.length).toBeGreaterThan(1);
@@ -1177,6 +1220,7 @@ describe("staticSite", () => {
       const name = pages[id];
       const listsBags =
         id === "graflyte" ||
+        id === "polyester" ||
         id === "ultra" ||
         (id === "dcf" && inFabric(/\b(?:DCF|Dyneema Composite Fabric)\b/i).length > 0) ||
         name !== undefined;
