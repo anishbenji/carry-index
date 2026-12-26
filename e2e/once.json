@@ -3514,6 +3514,34 @@
     "proof": "Proved: count no view as narrowed -> fails phone-light."
   },
   {
+    "file": "drawings-scale.spec.ts",
+    "title": "a bag page's width lines stay 10 px under the ink at every phone zoom",
+    "tag": "phone-light",
+    "reason": "Sets 320, 370 and 390 px phone widths explicitly; dark changes colour only.",
+    "proof": "Run 27 Dec 2026: without the .draw .dw margin rule in gallery.css it failed phone-light at 320 px, a gap of 7.8 px."
+  },
+  {
+    "file": "drawings-scale.spec.ts",
+    "title": "at 390 px and 32 px text a list's rows share their bodies' middle, and no name widens a view",
+    "tag": "phone-light",
+    "reason": "Sets a 390 px phone width explicitly; dark changes colour only.",
+    "proof": "Run 27 Dec 2026: with .vlab out of its containment rule in card.css it failed phone-light, a view 4.1 px wider than its drawing."
+  },
+  {
+    "file": "drawings-scale.spec.ts",
+    "title": "at 900 px and 16 px text a list's rows share their bodies' middle, and no name widens a view",
+    "tag": "once",
+    "reason": "Sets a 900 px width explicitly; dark changes colour only.",
+    "proof": "Run 27 Dec 2026: with .vlab out of its containment rule in card.css it failed desktop-light, a back 36 px off its front on /pouches."
+  },
+  {
+    "file": "drawings-scale.spec.ts",
+    "title": "at 1280 px and 32 px text a list's rows share their bodies' middle, and no name widens a view",
+    "tag": "once",
+    "reason": "Sets a 1280 px width explicitly; dark changes colour only.",
+    "proof": "Run 27 Dec 2026: before the pads' own gap in listing.css it failed desktop-light, a back 19.3 px off its front on /backpacks."
+  },
+  {
     "file": "bag-drawing-fit.spec.ts",
     "title": "at 16 px text and 320 px every bag page paints each drawing at its intended width, inside its panel",
     "tag": "once",

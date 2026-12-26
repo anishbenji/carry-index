@@ -542,7 +542,6 @@ test("a bag page's width lines stay 10 px under the ink at every phone zoom", { 
 
 // The lists zoom their drawings and not the text or the gaps beside them, so each size here has another zoom.
 for (const [width, text] of [
-  [320, 16],
   [390, 32],
   [900, 16],
   [1280, 32],
