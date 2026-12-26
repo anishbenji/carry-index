@@ -12,7 +12,7 @@ Thanks to u/strandedvariable for the r/ManyBaggers series on [Nylon](https://www
 
 - Cordura dates: name 1929 (DuPont rayon tyre cord, secondary sources) vs 1967 (Cordura's own date for the nylon 6,6 brand). Both are shown.
 - Cordura's full spec sheets need a MyCORDURA login; I didn't sign up, so weights come from shop listings.
-- Robic is nylon 6 per two retailers; Hyosung's own pages that loaded don't say.
+- ROBIC is nylon 6 per two retailers; Hyosung's own pages that loaded don't say.
 - Nylon 'up to 10%' water uptake is the saturated-polymer figure; normal-air regain is about 4–4.5%.
 
 ## Fact-check
@@ -21,7 +21,7 @@ An independent fact-check on 23 Oct 2026 compared every number and claim on this
 
 ## Open questions
 
-- Hyosung's own statement of Robic's polymer.
+- Hyosung's own statement of ROBIC's polymer.
 - Axoflux 600D fibre.
 - Independent like-for-like nylon vs polyester tests.
 

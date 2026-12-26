@@ -152,7 +152,7 @@ Keep it away from dryers, irons and heat guns. For its Dyneema fibre, DSM gives 
 
 ### Repair
 
-Challenge sells ULTRA 100 PSA for patches and seam tape, and UltraTNT™ tape for film-side repairs. Its instructions: work at 70 °F or warmer, clean with rubbing alcohol, roll firmly, and let it cure for 24 hours [^3][^32]. Glue doesn't hold well on woven UHMWPE *(owner report)* [^46]. ULA says its Robic packs are easier to repair than its ULTRA ones, and that it stopped taping seams because the tape tends to delaminate [^45].
+Challenge sells ULTRA 100 PSA for patches and seam tape, and UltraTNT™ tape for film-side repairs. Its instructions: work at 70 °F or warmer, clean with rubbing alcohol, roll firmly, and let it cure for 24 hours [^3][^32]. Glue doesn't hold well on woven UHMWPE *(owner report)* [^46]. ULA says its ROBIC packs are easier to repair than its ULTRA ones, and that it stopped taping seams because the tape tends to delaminate [^45].
 
 ## Buying it by the metre {#myog}
 

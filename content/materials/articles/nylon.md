@@ -1,6 +1,6 @@
 # Nylon
 
-CORDURA, Robic, ballistic, ripstop and makers' own weaves
+CORDURA, ROBIC, ballistic, ripstop and makers' own weaves
 
 Nylon is the default bag fabric. CORDURA, ballistic, ripstop and packcloth are usually nylon, most with a coating on the back to keep water out. It's tough and easy to sew. Coated nylon is a common benchmark for bag fabrics.
 
@@ -41,7 +41,7 @@ The same nylon can look and feel very different depending on the yarn.
 
 | Fabric | Construction | Weight g/m² | Source |
 | --- | --- | ---: | --- |
-| 210D / 420D packcloth and ripstop | Lightweight packcloths, and ripstops such as 210D Robic | — | [^20][^21] |
+| 210D / 420D packcloth and ripstop | Lightweight packcloths, and ripstops such as 210D ROBIC | — | [^20][^21] |
 | 500D CORDURA | AJT nylon 6,6, PU back, DWR face | 237–271 | [^5][^22][^23][^24] |
 | 1000D CORDURA | Plain weave, 34 × 26 yarns per inch, PU, DWR | 329 (Rockywoods: 381) | [^25][^26] |
 | 1050D ballistic | 2×2 basket, high-tenacity yarn, PU back | 536 | [^27] |
@@ -69,17 +69,17 @@ INVISTA, a Koch subsidiary since 2004. On 29 Jul 2025, INVISTA said it would kee
 
 CORDURA points buyers to its fabric finder for spec sheets, and offers fuller access through MyCORDURA, an account you request [^16].
 
-## Robic {#robic}
+## ROBIC {#robic}
 
-Robic is a nylon yarn brand from Hyosung in Korea, now listed as "CREORA Robic Nylon" and earlier sold as MIPAN Robic [^36][^37]. Hyosung traces its nylon business to 1966 [^38]. Ripstop by the Roll and Extremtextil both describe it as nylon 6 [^39][^40].
+ROBIC is a nylon yarn brand from Hyosung in Korea, now listed as "CREORA Robic Nylon" and earlier sold as MIPAN Robic [^36][^37]. Hyosung traces its nylon business to 1966 [^38]. Ripstop by the Roll and Extremtextil both describe it as nylon 6 [^39][^40].
 
-Ripstop by the Roll claims Robic fabrics are up to 50% stronger with up to 2.5 times the tear strength of standard nylon 6 fabrics *(retailer)* [^39].
+Ripstop by the Roll claims ROBIC fabrics are up to 50% stronger with up to 2.5 times the tear strength of standard nylon 6 fabrics *(retailer)* [^39].
 
-You'll find it in lightweight packs. The standard fabric at ULA Equipment (ULA) is 400 ROBIC, a nylon ripstop with a 3-pass PU coat and a C0 DWR *(maker claim)* [^41]. ULA describes its Robic as 420-denier *(maker claim)* [^42]. Granite Gear's Blaze 60 uses 100D Robic [^43]. Osprey's Talon and Tempest packs used Hyosung's recycled "Mipan regen robic" from spring 2021 [^44]. On 23 Oct 2026, Osprey's Talon page did not name that yarn [^45].
+You'll find it in lightweight packs. The standard fabric at ULA Equipment (ULA) is 400 ROBIC, a nylon ripstop with a 3-pass PU coat and a C0 DWR *(maker claim)* [^41]. ULA describes its ROBIC as 420D *(maker claim)* [^42]. Granite Gear's Blaze 60 uses 100D ROBIC [^43]. Osprey's Talon and Tempest packs used Hyosung's recycled "Mipan regen robic" from spring 2021 [^44]. On 23 Oct 2026, Osprey's Talon page did not name that yarn [^45].
 
-### Robic against ULTRA, from a maker who sells both
+### ROBIC against ULTRA, from a maker who sells both
 
-ULA sells most of its packs in both fabrics. A commenter on ULA's post gives the 36 L Dragonfly as 802 g in Robic and 879 g in ULTRA 400TX, and ULA's reply agrees the 400TX is slightly heavier. In a 5 Mar 2025 article, ULA said Robic was easier to repair and less UV-resistant than ULTRA *(maker claim)* [^42].
+ULA sells most of its packs in both fabrics. A commenter on ULA's post gives the 36 L Dragonfly as 802 g in ROBIC and 879 g in ULTRA 400TX, and ULA's reply agrees the 400TX is slightly heavier. In a 5 Mar 2025 article, ULA said ROBIC was easier to repair and less UV-resistant than ULTRA *(maker claim)* [^42].
 
 ## Nylon by maker {#house}
 
@@ -107,4 +107,4 @@ Easy, by comparison with laminates. Tenacious Tape covers small rips [^48]. GEAR
 
 ## Buying it by the metre {#myog}
 
-Ripstop by the Roll sells 500D CORDURA MultiCam and Robic ripstop in 100D, 210D and 420D [^24][^39]. Extremtextil sells coated CORDURA 500 and Robic [^23][^40]. Rockywoods carries 500D and 1000D CORDURA and 1050D and 1680D ballistic [^22][^26][^27][^28], and Sailrite has 500D including mil-spec [^5][^50].
+Ripstop by the Roll sells 500D CORDURA MultiCam and ROBIC ripstop in 100D, 210D and 420D [^24][^39]. Extremtextil sells coated CORDURA 500 and ROBIC [^23][^40]. Rockywoods carries 500D and 1000D CORDURA and 1050D and 1680D ballistic [^22][^26][^27][^28], and Sailrite has 500D including mil-spec [^5][^50].

@@ -2,7 +2,7 @@
 
 Which nylon each maker uses, and on which bags
 
-Some makers name a nylon of their own, such as Versa Shell or Axoflux. Others use [CORDURA](/fabrics/nylon#cordura), [Robic](/fabrics/nylon#robic) or a plain weave. Many of these bags also come in other fabrics. The [nylon article](/fabrics/nylon) covers the fibre, the yarns and care.
+Some makers name a nylon of their own, such as Versa Shell or Axoflux. Others use [CORDURA](/fabrics/nylon#cordura), [ROBIC](/fabrics/nylon#robic) or a plain weave. Many of these bags also come in other fabrics. The [nylon article](/fabrics/nylon) covers the fibre, the yarns and care.
 
 ## ALPAKA {#alpaka}
 
@@ -65,4 +65,4 @@ In 2019 Carryology reported that EVERGOODS uses INVISTA's nylon 6,6 without the 
 
 ## ULA Equipment {#ula}
 
-Its standard fabric is 400 ROBIC, a nylon ripstop with a 3-pass PU coat and a C0 DWR *(maker claim)* [^42]. ULA describes its Robic as 420-denier *(maker claim)* [^43]. The Robic versions of the Dragonfly [30L](/bags/ula-dragonfly-30l) and [36L](/bags/ula-dragonfly-36l) use it in most colours, and 330D Robic in Brushed Green *(maker claim)* [^44][^45].
+Its standard fabric is 400 ROBIC, a nylon ripstop with a 3-pass PU coat and a C0 DWR *(maker claim)* [^42]. ULA describes its ROBIC as 420D *(maker claim)* [^43]. The ROBIC versions of the Dragonfly [30L](/bags/ula-dragonfly-30l) and [36L](/bags/ula-dragonfly-36l) use it in most colours, and 330D ROBIC in Brushed Green *(maker claim)* [^44][^45].
