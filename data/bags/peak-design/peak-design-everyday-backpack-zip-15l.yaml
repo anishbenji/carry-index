@@ -1,0 +1,175 @@
+model:
+  id: peak-design-everyday-backpack-zip-15l
+  brand: peak-design
+  label: Everyday Backpack Zip 15L
+  family: Everyday Backpack Zip
+  category: backpack
+  sub_styles:
+  - daypack
+  carry_modes:
+  - backpack_straps
+  - hand
+  use:
+  - edc
+  build_class: structured
+  drawings:
+  - file: drawings/peak-design-everyday-backpack-zip-15l/sketch/peak-design-everyday-backpack-zip-15l-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: everyday-backpack-zip-15l-versa-shell-400d
+    credit: Carry Journal
+    permission: own
+  - file: drawings/peak-design-everyday-backpack-zip-15l/sketch/peak-design-everyday-backpack-zip-15l-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: everyday-backpack-zip-15l-versa-shell-400d
+    credit: Carry Journal
+    permission: own
+  - file: drawings/peak-design-everyday-backpack-zip-15l/sketch/peak-design-everyday-backpack-zip-15l-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: everyday-backpack-zip-15l-versa-shell-400d
+    credit: Carry Journal
+    permission: own
+  - file: drawings/peak-design-everyday-backpack-zip-15l/sketch/peak-design-everyday-backpack-zip-15l-sketch-side.svg
+    kind: drawing
+    view: side
+    shows_variant: everyday-backpack-zip-15l-versa-shell-400d
+    credit: Carry Journal
+    permission: own
+  - file: drawings/peak-design-everyday-backpack-zip-15l/sketch/peak-design-everyday-backpack-zip-15l-sketch-open.svg
+    kind: drawing
+    view: open
+    label: Main compartment
+    shows_variant: everyday-backpack-zip-15l-versa-shell-400d
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews:
+  - source: pack-hacker-peak-design-everyday-backpack-zip-15l
+    covers: 'Small on the body: larger people are pointed to the 20L.'
+    used_for: []
+  pitch:
+    text: A small camera backpack for city days with a 13-inch laptop.
+    basis: ours
+    decided: '2026-12-26'
+    source: peak-design-everyday-backpack-zip-15l
+variants:
+- id: everyday-backpack-zip-15l-versa-shell-400d
+  name: Everyday Backpack Zip 15L
+  short_name: Versa Shell 400D
+  page: peak-design-everyday-backpack-zip-15l
+  link:
+    url: https://www.peakdesign.com/global/products/everyday-backpack-zip?Size=15L&Color=Black
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell:
+    - peak-design-versa-shell-400d-nylon
+    shell_as_written: 400D double poly-coated DWR-impregnated nylon canvas shell
+    lining: Nylon
+    other: 900D waterproof bottom liner
+  volume_l: 15
+  weight_g: 1140
+  dims_cm:
+    h: 42
+    w: 28
+    d: 20
+  as_written:
+    weight: 'Without Dividers: 1.14kg (2.51lb); With Dividers: 1.34kg'
+    dims: 'Diagram: 42cm high; 26cm wide at top, 28cm at base; 20cm deep at top, 14cm at base'
+    volume: 15L
+  units:
+    weight:
+      metric:
+        g: 1140
+        from: maker
+      imperial:
+        lb: 2.51
+        from: maker
+    dims:
+      metric:
+        cm:
+        - 42
+        - 28
+        - 20
+        from: maker
+      imperial:
+        in:
+        - 16.5
+        - 11
+        - 7.9
+        from: converted
+  laptop:
+    max_in: 13
+  price:
+    amount: 199.95
+    currency: USD
+    seller: peak-design
+  colourways:
+  - name: Black
+  - name: Eclipse
+  - name: Kelp
+  - name: Midnight
+  warranty: Peak Design's lifetime guarantee covers manufacturing defects and failures that stop a product working.
+  notes:
+    dims_cm: Outside size from Peak Design's own diagram, at its widest points.
+    weight_g: Weight is without the dividers, as Glazer's Camera lists it (2.51 lb). The dividers add 200 g, 1340 g in all.
+  checks:
+  - date: '2026-12-11'
+    source: peak-design-everyday-backpack-zip-15l
+    basis: page
+    method: Maker product page, Specs and Materials; regular price; dimensions from the maker diagram
+    fields:
+    - name
+    - volume_l
+    - weight_g
+    - dims_cm
+    - fabric.shell
+    - fabric.lining
+    - laptop
+    - price
+    - colourways
+    note: "Saved text of 11 Dec 2026. The diagram gives 26 cm at the top and 28 cm at the base; the record uses 28. Ginichi, Peak Design's distributor in Japan, prints H42 × W26 × D20cm; Glazer's lists 16.5 × 11 × 7.9 in."
+  - date: '2026-12-26'
+    source: glazers-peak-design-everyday-backpack-zip-15l
+    basis: page
+    method: Retailer listing for this size, weight without dividers
+    fields:
+    - weight_g
+    note: '"Without Dividers: 2.51 lbs". Peak Design''s page of 11 Dec 2026 prints the same figure.'
+  - date: '2026-12-23'
+    source: peak-design-warranty
+    basis: page
+    method: Maker warranty page
+    fields:
+    - warranty
+  card:
+    opens: null
+    laptop_access: null
+    laptop_fits:
+      value:
+        inches: 13
+        device: laptop
+      basis: page
+      source: peak-design-everyday-backpack-zip-15l
+      read: '2026-12-11'
+      quote: Holds 13" Macbook Pro
+    zips: []
+    max_load: null
+    hip_belt: null
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets: null
+    hidden_pocket: null
+    luggage_pass_through: null
+features:
+- id: peak-design-everyday-backpack-zip-15l-feature
+  text: The zip runs over the top and down the sides so you can reach low down.
+  scope: design
+  status: approved
+  sources:
+  - peak-design-everyday-backpack-zip-15l
+  applies_to:
+  - everyday-backpack-zip-15l-versa-shell-400d
+claims: []

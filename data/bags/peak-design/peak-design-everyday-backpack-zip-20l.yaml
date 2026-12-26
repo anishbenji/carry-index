@@ -1,0 +1,180 @@
+model:
+  id: peak-design-everyday-backpack-zip-20l
+  brand: peak-design
+  label: Everyday Backpack Zip 20L
+  family: Everyday Backpack Zip
+  category: backpack
+  sub_styles:
+  - daypack
+  carry_modes:
+  - backpack_straps
+  - hand
+  use:
+  - edc
+  build_class: structured
+  drawings:
+  - file: drawings/peak-design-everyday-backpack-zip-20l/sketch/peak-design-everyday-backpack-zip-20l-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: everyday-backpack-zip-20l-versa-shell-400d
+    credit: Carry Journal
+    permission: own
+  - file: drawings/peak-design-everyday-backpack-zip-20l/sketch/peak-design-everyday-backpack-zip-20l-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: everyday-backpack-zip-20l-versa-shell-400d
+    credit: Carry Journal
+    permission: own
+  - file: drawings/peak-design-everyday-backpack-zip-20l/sketch/peak-design-everyday-backpack-zip-20l-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: everyday-backpack-zip-20l-versa-shell-400d
+    credit: Carry Journal
+    permission: own
+  - file: drawings/peak-design-everyday-backpack-zip-20l/sketch/peak-design-everyday-backpack-zip-20l-sketch-side.svg
+    kind: drawing
+    view: side
+    shows_variant: everyday-backpack-zip-20l-versa-shell-400d
+    credit: Carry Journal
+    permission: own
+  - file: drawings/peak-design-everyday-backpack-zip-20l/sketch/peak-design-everyday-backpack-zip-20l-sketch-open.svg
+    kind: drawing
+    view: open
+    label: Main compartment
+    shows_variant: everyday-backpack-zip-20l-versa-shell-400d
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews:
+  - source: pack-hacker-peak-design-everyday-backpack-zip-20l
+    covers: Stiff and boxy for 20 litres.
+    used_for: []
+  pitch:
+    text: A photo backpack you can open from the side.
+    basis: ours
+    decided: '2026-12-26'
+    source: peak-design-everyday-backpack-zip-20l
+variants:
+- id: everyday-backpack-zip-20l-versa-shell-400d
+  name: Everyday Backpack Zip 20L
+  short_name: Versa Shell 400D
+  page: peak-design-everyday-backpack-zip-20l
+  link:
+    url: https://www.peakdesign.com/global/products/everyday-backpack-zip?Size=20L&Color=Black
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell:
+    - peak-design-versa-shell-400d-nylon
+    shell_as_written: 400D double poly-coated DWR-impregnated nylon canvas shell
+    lining: Nylon
+    other: 900D waterproof bottom liner
+  volume_l: 20
+  weight_g: 1320
+  dims_cm:
+    h: 47
+    w: 29
+    d: 21
+  as_written:
+    weight: 'Without Dividers: 1.32kg (2.91lb); With Dividers: 1.55kg'
+    dims: 'H47 × W29 × D21cm (Ginichi, labelled outside size)'
+    volume: 20L
+  units:
+    weight:
+      metric:
+        g: 1320
+        from: maker
+      imperial:
+        lb: 2.91
+        from: maker
+    dims:
+      metric:
+        cm:
+        - 47
+        - 29
+        - 21
+        from: maker
+      imperial:
+        in:
+        - 18.5
+        - 11.4
+        - 8.3
+        from: converted
+  laptop:
+    max_in: 16
+  price:
+    amount: 229.95
+    currency: USD
+    seller: peak-design
+  colourways:
+  - name: Black
+  - name: Eclipse
+  - name: Kelp
+  warranty: Peak Design's lifetime guarantee covers manufacturing defects and failures that stop a product working.
+  notes:
+    dims_cm: Outside size from Ginichi, Peak Design's distributor in Japan.
+    weight_g: Weight is without the dividers, as Luggage Pros lists it (2.91 lb). The dividers add 230 g, 1550 g in all.
+  checks:
+  - date: '2026-12-11'
+    source: peak-design-everyday-backpack-zip-20l
+    basis: page
+    method: Maker product page, Specs and Materials; regular price
+    fields:
+    - name
+    - volume_l
+    - weight_g
+    - fabric.shell
+    - fabric.lining
+    - laptop
+    - price
+    - colourways
+    note: Saved text of 11 Dec 2026.
+  - date: '2026-12-26'
+    source: luggage-pros-peak-design-everyday-backpack-zip-20l
+    basis: page
+    method: Retailer listing for this size, weight without dividers
+    fields:
+    - weight_g
+    note: '"Without Dividers: 1.32kg (2.91lb)". Peak Design''s page of 11 Dec 2026 prints the same figure.'
+  - date: '2026-12-26'
+    source: ginichi-peak-design-everyday-bags
+    basis: page
+    method: Distributor's page for the whole line, labelled outside size
+    fields:
+    - dims_cm
+    note: "Printed as 外寸 (outside size) H47 × W29 × D21cm, with 1550 g including dividers. Glazer's page for this bag prints the Everyday Backpack 20L's sizes and weights, so none of its figures are used."
+  - date: '2026-12-23'
+    source: peak-design-warranty
+    basis: page
+    method: Maker warranty page
+    fields:
+    - warranty
+  card:
+    opens: null
+    laptop_access: null
+    laptop_fits:
+      value:
+        inches: 16
+        device: laptop
+      basis: page
+      source: peak-design-everyday-backpack-zip-20l
+      read: '2026-12-11'
+      quote: Fits 2021 Macbook Pro 14" and 16" models
+    zips: []
+    max_load: null
+    hip_belt: null
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets: null
+    hidden_pocket: null
+    luggage_pass_through: null
+features:
+- id: peak-design-everyday-backpack-zip-20l-feature
+  text: You can set how deep your laptop sits so it’s easier to lift out.
+  scope: design
+  status: approved
+  sources:
+  - pack-hacker-peak-design-everyday-backpack-zip-20l
+  applies_to:
+  - everyday-backpack-zip-20l-versa-shell-400d
+claims: []
