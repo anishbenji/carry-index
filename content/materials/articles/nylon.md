@@ -83,7 +83,7 @@ ULA sells most of its packs in both fabrics. A commenter on ULA's post gives the
 
 ## Nylon by maker {#house}
 
-What each maker uses, and on which bags: [Aer](/fabrics/nylon-makers#aer), [ALPAKA](/fabrics/nylon-makers#alpaka), [Bellroy](/fabrics/nylon-makers#bellroy), [Cotopaxi](/fabrics/nylon-makers#cotopaxi), [EVERGOODS](/fabrics/nylon-makers#evergoods), [GORUCK](/fabrics/nylon-makers#goruck), [Peak Design](/fabrics/nylon-makers#peak-design) and [ULA Equipment](/fabrics/nylon-makers#ula).
+What each maker uses, and on which bags: [Able Carry](/fabrics/nylon-makers#able-carry), [Aer](/fabrics/nylon-makers#aer), [Almond Oak](/fabrics/nylon-makers#almond-oak), [ALPAKA](/fabrics/nylon-makers#alpaka), [Bellroy](/fabrics/nylon-makers#bellroy), [Cotopaxi](/fabrics/nylon-makers#cotopaxi), [Ctactical](/fabrics/nylon-makers#ctactical), [DSPTCH](/fabrics/nylon-makers#dsptch), [EVERGOODS](/fabrics/nylon-makers#evergoods), [Fyro](/fabrics/nylon-makers#fyro), [GORUCK](/fabrics/nylon-makers#goruck), [Matador](/fabrics/nylon-makers#matador), [Mokobara](/fabrics/nylon-makers#mokobara), [Moment](/fabrics/nylon-makers#moment), [NIID](/fabrics/nylon-makers#niid), [Peak Design](/fabrics/nylon-makers#peak-design), [Pioneer Carry](/fabrics/nylon-makers#pioneer-carry), [Rework Gear](/fabrics/nylon-makers#rework-gear), [Scarters](/fabrics/nylon-makers#scarters) and [ULA Equipment](/fabrics/nylon-makers#ula).
 
 ## Living with it {#living}
 
