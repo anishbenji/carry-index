@@ -21,7 +21,7 @@ An independent fact-check on 23 Oct 2026 compared every number and claim on this
 
 - A reputable source on bottle-to-fibre vs textile-to-textile rPET, and on rPET vs virgin yarn quality.
 
-## Sources (46, numbered as on the page)
+## Sources (57, numbered as on the page)
 
 1. [Britannica — Polyethylene terephthalate](https://www.britannica.com/science/polyethylene-terephthalate)
 2. [Swicofil — Fibre density chart](https://www.swicofil.com/commerce/basic-information/yarn-manual/density-chart)
@@ -69,3 +69,14 @@ An independent fact-check on 23 Oct 2026 compared every number and claim on this
 44. [Troubadour — Apex Backpack 4.0](https://www.troubadourgoods.com/products/apex-backpack)
 45. [Troubadour — Apex Slim Backpack](https://www.troubadourgoods.com/products/apex-slim-backpack)
 46. [Troubadour — Apex Travel Backpack](https://www.troubadourgoods.com/products/apex-travel-backpack)
+47. [Bellroy — Our Materials](https://bellroy.com/our-materials)
+48. [Bellroy — Transit Sling 5L](https://bellroy.com/products/transit-sling)
+49. [Bellroy — Transit Workpack](https://bellroy.com/products/transit-workpack)
+50. [Bellroy — Transit Workpack Pro](https://bellroy.com/products/transit-workpack-pro)
+51. [Bellroy — Transit Travel Pack Pro](https://bellroy.com/products/transit-travel-pack-pro)
+52. [Bellroy — Classic Messenger](https://bellroy.com/products/classic-messenger)
+53. [Bellroy — Classic Messenger Gaming Edition 8L](https://bellroy.com/products/classic-messenger-gaming-edition)
+54. [Thule — Subterra 2 Backpack 21L](https://www.thule.com/en-us/backpacks/laptop-backpacks/thule-subterra-backpack-21l-_-3205024)
+55. [Thule — Subterra 2 Backpack 27L](https://www.thule.com/en-us/backpacks/laptop-backpacks/thule-subterra-backpack-27l-_-3205027)
+56. [Thule — Subterra 2 Travel Backpack 26L](https://www.thule.com/en-us/backpacks/backpacking-travel-backpacks/thule-subterra-travel-backpack-26l-_-3205054)
+57. [Thule — Subterra 2 Convertible Carry-On 40L](https://www.thule.com/en-us/luggage/carry-on-luggage/thule-subterra-convertible-carry-on-_-3205057)

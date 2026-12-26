@@ -168,6 +168,21 @@ export const DRAWINGS: Readonly<Record<string, string>> = {
   "peak-design-city-sling-2l": "peak-design-city-sling-2l",
   "able-carry-max-backpack-30l": "able-carry-max-backpack-30l",
   "able-carry-max-backpack-32l": "able-carry-max-backpack-32l",
+  "bellroy-transit-sling-5l": "bellroy-transit-sling-5l",
+  "bellroy-transit-workpack-20l": "bellroy-transit-workpack-20l",
+  "bellroy-transit-workpack-26l": "bellroy-transit-workpack-26l",
+  "bellroy-transit-workpack-pro-22l": "bellroy-transit-workpack-pro-22l",
+  "bellroy-transit-workpack-pro-28l": "bellroy-transit-workpack-pro-28l",
+  "bellroy-transit-travel-pack-pro": "bellroy-transit-travel-pack-pro",
+  "bellroy-classic-messenger-6l": "bellroy-classic-messenger-6l",
+  "bellroy-classic-messenger-13l": "bellroy-classic-messenger-13l",
+  "bellroy-classic-messenger-gaming-edition-8l": "bellroy-classic-messenger-gaming-edition-8l",
+  "thule-subterra-2-backpack-21l": "thule-subterra-2-backpack-21l",
+  "thule-subterra-2-backpack-27l": "thule-subterra-2-backpack-27l",
+  "thule-subterra-2-travel-backpack-26l": "thule-subterra-2-travel-backpack-26l",
+  "thule-subterra-2-convertible-carry-on-40l": "thule-subterra-2-convertible-carry-on-40l",
+  "alpaka-traverse-backpack-30l": "alpaka-traverse-backpack-30l",
+  "alpaka-traverse-backpack-38l": "alpaka-traverse-backpack-38l",
 };
 
 /** Required unless `BODY_CENTRES` declares one absent (`absentViews`). */
@@ -1021,6 +1036,71 @@ export const BODY_BOXES: Readonly<Record<string, BodyBoxes>> = {
     side: [221, 2220, [0, 0, 1529, 2500]],
     back: [256, 2368, [0, 0, 2368, 2500]],
   },
+  "bellroy-transit-sling-5l": {
+    front: [222, 2540.7, [0, 0, 4200, 2577]],
+    back: [905.7, 2542.9, [0, 0, 4491, 2579]],
+  },
+  "bellroy-transit-workpack-20l": {
+    front: [169.2, 2535.5, [0, 0, 1582, 2573]],
+    side: [36.2, 2367.2, [0, 0, 1437, 2573]],
+    back: [146.9, 2537.8, [0, 0, 1661, 2573]],
+  },
+  "bellroy-transit-workpack-26l": {
+    front: [131.5, 2533.7, [0, 0, 1607, 2573]],
+    back: [190, 2533.6, [0, 0, 1560, 2573]],
+  },
+  "bellroy-transit-workpack-pro-22l": {
+    front: [217.4, 2536.6, [0, 0, 1556, 2573]],
+    back: [225.9, 2535.9, [0, 0, 1589, 2573]],
+  },
+  "bellroy-transit-workpack-pro-28l": {
+    front: [218.5, 2534.6, [0, 0, 1555, 2573]],
+    back: [125.6, 2533.5, [0, 0, 1646, 2573]],
+  },
+  "bellroy-transit-travel-pack-pro": {
+    front: [175.3, 2535.2, [0, 0, 1669, 2573]],
+    side: [39.5, 2446.7, [0, 0, 1605, 2573]],
+    back: [210.5, 2535.8, [0, 0, 1650, 2573]],
+  },
+  "bellroy-classic-messenger-6l": {
+    front: [1109.8, 2499.2, [0, 0, 2249, 2566]],
+    side: [37.6, 2299.2, [0, 0, 1972, 2573]],
+    back: [1116.4, 2531.7, [0, 0, 2223, 2566]],
+  },
+  "bellroy-classic-messenger-13l": {
+    front: [1049.1, 2532.6, [0, 0, 2506, 2569]],
+    side: [223.4, 2533.8, [0, 0, 2383, 2573]],
+    back: [1016.8, 2533.7, [0, 0, 2533, 2569]],
+  },
+  "bellroy-classic-messenger-gaming-edition-8l": {
+    front: [1177.7, 2534.2, [0, 0, 2561, 2569]],
+    side: [38, 2536.8, [0, 0, 2291, 2573]],
+    back: [1177, 2532.4, [0, 0, 2613, 2569]],
+  },
+  "thule-subterra-2-backpack-21l": {
+    front: [233, 2368, [0, 0, 1591, 2500]],
+    back: [241, 2362, [0, 0, 1592, 2500]],
+  },
+  "thule-subterra-2-backpack-27l": {
+    front: [280, 2368, [0, 0, 1684, 2500]],
+    back: [287, 2298, [0, 0, 1617, 2500]],
+  },
+  "thule-subterra-2-travel-backpack-26l": {
+    front: [234, 2367, [0, 0, 1755, 2500]],
+    back: [294, 2289, [0, 0, 1634, 2500]],
+  },
+  "thule-subterra-2-convertible-carry-on-40l": {
+    front: [176, 2366, [0, 0, 1726, 2500]],
+    back: [149, 2367, [0, 0, 1770, 2500]],
+  },
+  "alpaka-traverse-backpack-30l": {
+    front: [125, 2372, [0, 0, 1707, 2500]],
+    side: [154, 2354, [0, 0, 2327, 2500]],
+    back: [125, 2372, [0, 0, 1876, 2500]],
+  },
+  "alpaka-traverse-backpack-38l": {
+    front: [125, 2372, [0, 0, 1829, 2500]],
+  },
 };
 
 /** Where a view's width or depth line is centred: `[centre, width]`, the body's middle and the viewBox's width it was
@@ -1210,6 +1290,21 @@ export const BODY_CENTRES: Readonly<
   "peak-design-city-sling-2l": { front: [2240, 4691], side: null, back: [2457, 4843] },
   "able-carry-max-backpack-30l": { front: [779, 1548], side: [908, 1475], back: [1164, 2227] },
   "able-carry-max-backpack-32l": { front: [796, 1553], side: [896, 1529], back: [1189, 2368] },
+  "bellroy-transit-sling-5l": { front: [2238.1, 4200], side: null, back: [2070.4, 4491] },
+  "bellroy-transit-workpack-20l": { front: [770.6, 1582], side: [889.7, 1437], back: [867, 1661] },
+  "bellroy-transit-workpack-26l": { front: [778.3, 1607], side: null, back: [801.1, 1560] },
+  "bellroy-transit-workpack-pro-22l": { front: [775.1, 1556], side: null, back: [801, 1589] },
+  "bellroy-transit-workpack-pro-28l": { front: [759.8, 1555], side: null, back: [829.8, 1646] },
+  "bellroy-transit-travel-pack-pro": { front: [808.5, 1669], side: [966.1, 1605], back: [855.4, 1650] },
+  "bellroy-classic-messenger-6l": { front: [1124.2, 2249], side: [792.9, 1972], back: [1112.2, 2223] },
+  "bellroy-classic-messenger-13l": { front: [1253.8, 2506], side: [847.9, 2383], back: [1268, 2533] },
+  "bellroy-classic-messenger-gaming-edition-8l": { front: [1280.2, 2561], side: [819.6, 2291], back: [1312.6, 2613] },
+  "thule-subterra-2-backpack-21l": { front: [799, 1591], side: null, back: [782, 1592] },
+  "thule-subterra-2-backpack-27l": { front: [843, 1684], side: null, back: [825, 1617] },
+  "thule-subterra-2-travel-backpack-26l": { front: [879, 1755], side: null, back: [816, 1634] },
+  "thule-subterra-2-convertible-carry-on-40l": { front: [875, 1726], side: null, back: [871, 1770] },
+  "alpaka-traverse-backpack-30l": { front: [892, 1707], side: [644, 2327], back: [1018, 1876] },
+  "alpaka-traverse-backpack-38l": { front: [894, 1829], side: null, back: null },
 };
 
 /** The views a set's `BODY_CENTRES` row declares it does not have. */
@@ -1375,6 +1470,18 @@ export const SCALED_VIEWS: Readonly<Record<string, readonly View[]>> = {
   "peak-design-everyday-totepack-20l": ["front", "back"], // +7.1 % and +1.3 %.
   "able-carry-max-backpack-30l": ["back"], // +3.1 %.
   "able-carry-max-backpack-32l": ["front", "back"], // -5.6 % and -5.4 %.
+  "bellroy-transit-sling-5l": ["back"], // +41.7 % against the front, as it has no side view.
+  "bellroy-transit-workpack-20l": ["front", "back"], // -1.5 % and -2.5 %.
+  "bellroy-transit-workpack-26l": ["back"], // +2.5 % against the front, as it has no side view.
+  "bellroy-transit-workpack-pro-28l": ["back"], // -3.8 % against the front, as it has no side view.
+  "bellroy-transit-travel-pack-pro": ["front", "back"], // +2.0 % and +3.5 %.
+  "bellroy-classic-messenger-6l": ["front", "back"], // +62.3 % and +59.4 %.
+  "bellroy-classic-messenger-13l": ["front", "back"], // +55.5 % and +52.1 %.
+  "bellroy-classic-messenger-gaming-edition-8l": ["front", "back"], // +83.9 % and +84.1 %.
+  "thule-subterra-2-backpack-27l": ["back"], // +3.8 % against the front, as it has no side view.
+  "thule-subterra-2-travel-backpack-26l": ["back"], // +6.9 % against the front, as it has no side view.
+  "thule-subterra-2-convertible-carry-on-40l": ["back"], // -1.3 % against the front, as it has no side view.
+  "alpaka-traverse-backpack-30l": ["front", "back"], // -2.1 % and -2.1 %.
 };
 
 /** A listing fit: the share of its band's scale its views are drawn at, and its ¾'s height over theirs. */
@@ -1427,6 +1534,11 @@ export const LISTING_FIT: Readonly<Record<string, ListingFit>> = {
   "able-carry-max-backpack-32l": { views: 0.882, iso: 1.206 },
   // The largest at which the back fits the 307 px column. The set has no ¾, so its figure is unused.
   "peak-design-everyday-sling-10l": { views: 0.972, iso: 1 },
+  // The largest at which the front and side fit the 307 px pair. The ¾ keeps the mean of the views' drawn heights.
+  "alpaka-traverse-backpack-30l": { views: 0.976, iso: 1.121 },
+  // The largest at which the back, strap and all, fits the 307 px column. The ¾ keeps the mean of the front's and back's
+  // drawn heights.
+  "bellroy-transit-sling-5l": { views: 0.95, iso: 1.343 },
 };
 
 /**

@@ -2757,6 +2757,37 @@ const approved: Record<string, { versions: string[]; comparison?: string }> = {
   },
   "peak-design/peak-design-everyday-tote-15l": { versions: ["everyday-tote-15l-versa-shell-400d"] },
   "peak-design/peak-design-everyday-totepack-20l": { versions: ["everyday-totepack-20l-versa-shell-400d"] },
+  "alpaka/alpaka-traverse-backpack-30l": {
+    versions: [
+      "alpaka-traverse-backpack-30l-axoflux-400d",
+      "alpaka-traverse-backpack-30l-x-pac-x42",
+      "alpaka-traverse-backpack-30l-x-pac-x50-multicam-black",
+    ],
+  },
+  "alpaka/alpaka-traverse-backpack-38l": { versions: ["alpaka-traverse-backpack-38l-axoflux-400d"] },
+  "bellroy/bellroy-classic-messenger-13l": { versions: ["bellroy-classic-messenger-13l-canva-weave"] },
+  "bellroy/bellroy-classic-messenger-6l": { versions: ["bellroy-classic-messenger-6l-canva-weave"] },
+  "bellroy/bellroy-classic-messenger-gaming-edition-8l": {
+    versions: ["bellroy-classic-messenger-gaming-edition-8l-canva-weave"],
+  },
+  "bellroy/bellroy-transit-sling-5l": { versions: ["bellroy-transit-sling-5l-recycled-dura-weave"] },
+  "bellroy/bellroy-transit-travel-pack-pro": { versions: ["bellroy-transit-travel-pack-pro-recycled-dura-weave"] },
+  "bellroy/bellroy-transit-workpack-20l": {
+    versions: ["bellroy-transit-workpack-20l-baida-nylon", "bellroy-transit-workpack-20l-recycled-dura-weave"],
+  },
+  "bellroy/bellroy-transit-workpack-26l": {
+    versions: ["bellroy-transit-workpack-26l-baida-nylon", "bellroy-transit-workpack-26l-recycled-dura-weave"],
+  },
+  "bellroy/bellroy-transit-workpack-pro-22l": { versions: ["bellroy-transit-workpack-pro-22l-recycled-dura-weave"] },
+  "bellroy/bellroy-transit-workpack-pro-28l": { versions: ["bellroy-transit-workpack-pro-28l-recycled-dura-weave"] },
+  "thule/thule-subterra-2-backpack-21l": { versions: ["thule-subterra-2-backpack-21l-800d-nylon-polyester"] },
+  "thule/thule-subterra-2-backpack-27l": { versions: ["thule-subterra-2-backpack-27l-800d-nylon-polyester"] },
+  "thule/thule-subterra-2-convertible-carry-on-40l": {
+    versions: ["thule-subterra-2-convertible-carry-on-40l-800d-nylon-polyester"],
+  },
+  "thule/thule-subterra-2-travel-backpack-26l": {
+    versions: ["thule-subterra-2-travel-backpack-26l-800d-nylon-polyester"],
+  },
   "pioneer-carry/pioneer-carry-panda-pack": { versions: ["pioneer-carry-panda-pack-mandarin-840"] },
   "boundary-supply/boundary-supply-errant-pro-x-pac-30l": {
     versions: ["boundary-supply-errant-pro-x-pac-30l-x-pac-vx07-ripstop"],

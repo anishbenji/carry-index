@@ -1,0 +1,160 @@
+model:
+  id: bellroy-classic-messenger-13l
+  brand: bellroy
+  label: Classic Messenger 13L
+  family: Classic Messenger
+  category: messenger
+  sub_styles: [tech-messenger]
+  carry_modes: [shoulder, hand]
+  use: [edc]
+  build_class: structured
+  drawings:
+  - file: drawings/bellroy-classic-messenger-13l/sketch/bellroy-classic-messenger-13l-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/bellroy-classic-messenger-13l/sketch/bellroy-classic-messenger-13l-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/bellroy-classic-messenger-13l/sketch/bellroy-classic-messenger-13l-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/bellroy-classic-messenger-13l/sketch/bellroy-classic-messenger-13l-sketch-side.svg
+    kind: drawing
+    view: side
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/bellroy-classic-messenger-13l/sketch/bellroy-classic-messenger-13l-sketch-open.svg
+    kind: drawing
+    view: open
+    label: Main compartment
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews:
+  - source: pack-hacker-bellroy-classic-messenger-13l
+    covers: "Spacious, with no zip over the main compartment. The soft fabric picks up dust and pet hair."
+    used_for: []
+  - source: nomads-nation-bellroy-classic-messenger
+    covers: "The 13L feels clearly bigger in daily use."
+    used_for: []
+  pitch:
+    text: "A work messenger with a zipped sleeve for a 14-inch laptop."
+    basis: ours
+    decided: '2026-12-26'
+    source: bellroy-classic-messenger-13l
+variants:
+- id: bellroy-classic-messenger-13l-canva-weave
+  name: Classic Messenger 13L
+  page: bellroy-classic-messenger-13l
+  link:
+    url: https://bellroy.com/products/classic-messenger?size=13l
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell:
+    - canva-weave
+    shell_as_written: Canva Weave
+  volume_l: 13
+  weight_g: 750
+  dims_cm:
+    h: 32
+    w: 46
+    d: 16
+  as_written:
+    weight: 26.5oz
+    volume: 13L
+    dims: "External Dimensions 12.6 × 18.1 × 6.3in"
+  shoulder_strap:
+    cm: [67, 130]
+    in: [26.4, 51.2]
+  laptop:
+    max_in: 14
+  units:
+    weight:
+      metric: { g: 750, from: maker }
+      imperial: { lb: 1.66, shown: 26.5 oz, from: maker }
+    dims:
+      metric: { cm: [32, 46, 16], from: maker }
+      imperial: { in: [12.6, 18.1, 6.3], from: maker }
+  price:
+    amount: 149
+    currency: USD
+    seller: bellroy
+  warranty: Bellroy covers faults in materials and workmanship for 6 years.
+  colourways:
+  - name: Black
+    shell: canva-weave
+  - name: Indigo
+    shell: canva-weave
+  - name: Olive
+    shell: canva-weave
+  - name: Camel
+    shell: canva-weave
+  - name: Steel
+    shell: canva-weave
+  checks:
+  - date: '2026-12-25'
+    source: bellroy-classic-messenger-13l
+    basis: page
+    method: Maker page for this size in the US view (oz, inches, USD), and the catalogue record behind that page for style BCYA (g, cm). Unlabelled dimensions read as H × W × D.
+    fields:
+    - name
+    - fabric.shell
+    - volume_l
+    - weight_g
+    - dims_cm
+    - price
+    - warranty
+    - colourways
+    - shoulder_strap
+    - laptop
+  card:
+    opens: null
+    laptop_access:
+      value: inside_main
+      basis: page
+      source: bellroy-classic-messenger-13l
+      read: '2026-12-25'
+      quote: "14” padded laptop sleeve with zip closure"
+    laptop_fits: null
+    zips: []
+    max_load: null
+    hip_belt: null
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets:
+      value:
+        count: 1
+        kind: internal_stretch
+      basis: page
+      source: bellroy-classic-messenger-13l
+      read: '2026-12-25'
+      quote: "Interior stretch-mesh bottle and zipper pocket"
+    hidden_pocket: null
+    luggage_pass_through:
+      value: true
+      basis: page
+      source: bellroy-classic-messenger-13l
+      read: '2026-12-25'
+      quote: "Top webbing grab handle that doubles as a luggage pass-through"
+features:
+- id: bellroy-classic-messenger-13l-feature
+  text: "The padded base holds the bag upright while you take your laptop out."
+  scope: design
+  status: approved
+  sources:
+  - bellroy-classic-messenger-13l
+  applies_to:
+  - bellroy-classic-messenger-13l-canva-weave
+claims: []
