@@ -40,7 +40,7 @@ model:
   photos: []
   reviews:
   - source: pack-hacker-peak-design-everyday-sling-10l
-    covers: True to 10 litres and heavy when full; a 13 in laptop is snug.
+    covers: "Heavy when full. The sleeve should take a thin 13-inch laptop, with little room to spare."
     used_for: []
   pitch:
     text: A camera sling for a full-frame DSLR, a 70–200 mm zoom and a spare lens.
