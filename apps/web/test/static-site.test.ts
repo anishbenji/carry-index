@@ -1340,7 +1340,7 @@ describe("staticSite", () => {
     ["tote", "totes", "Totes"],
     ["duffel", "duffels", "Duffels"],
   ])(
-    "lists exactly the live bags of type %s at /%s, reached from /bags and the sitemap but not the home page or a footer",
+    "lists exactly the live bags of type %s at /%s, reached from /bags, the home page and the sitemap but not a footer",
     async (type, list, title) => {
       const { sources } = await siteOf();
       const parse = (file: string) =>
@@ -1360,7 +1360,9 @@ describe("staticSite", () => {
       expect(sources.get("sitemap.xml")).toContain(`<loc>https://carryjournal.com/${list}</loc>`);
       expect(sources.get("_redirects")).not.toMatch(new RegExp(`^/${list}`, "m"));
       for (const file of ["index.html", "bags.html", "slings.html", "totes.html", "duffels.html"])
-        expect(parse(file).querySelector(`.counts a[href="/${list}"], footer a[href="/${list}"]`), file).toBeNull();
+        expect(parse(file).querySelector(`footer a[href="/${list}"]`), file).toBeNull();
+      const count = parse("index.html").querySelector(`.counts a[href="/${list}"]`);
+      expect(count?.textContent).toBe(`${live.length} ${title}`);
     },
     30_000,
   );
@@ -1374,6 +1376,8 @@ describe("staticSite", () => {
       ["/backpacks", "Backpacks"],
       ["/slings", "Slings"],
       ...(pouches ? [["/pouches", "Pouches"]] : []),
+      ["/totes", "Totes"],
+      ["/duffels", "Duffels"],
       ["/bags", "All bags"],
     ]);
     for (const a of links) {
