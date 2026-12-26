@@ -113,7 +113,7 @@ async function load(root: Plot) {
   const about = (i: number) => {
     const b = bags[i];
     return b
-      ? `${b.fullName} · ${b.minL}${b.minL === b.maxL ? "" : `–${b.maxL}`} L · ${[...new Set(b.builds.map((d) => `${d.name ?? fabrics[d.fabricIdx]} ${imperial() ? d.imperial : `${d.grams} g`}`.trim()))].join(" / ")}`
+      ? `${b.fullName} · ${b.volume ?? `${b.minL}${b.minL === b.maxL ? "" : `–${b.maxL}`} L`} · ${[...new Set(b.builds.map((d) => `${d.name ?? fabrics[d.fabricIdx]} ${imperial() ? d.imperial : `${d.grams} g`}`.trim()))].join(" / ")}`
       : "";
   };
   const { picks, toggle, write } = comparison(held, pick, about, () => {
