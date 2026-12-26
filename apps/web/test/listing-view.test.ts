@@ -302,7 +302,7 @@ describe("reference groups", () => {
       ["Reviews", ["Example Reviews"]],
       ["Video reviews", ["Sample Video (YouTube)"]],
       ["Owner posts", ["Example Forum"]],
-      ["Owner reviews on retailers' pages", ["Example Shop"]],
+      ["Retailers' pages", ["Example Shop"]],
     ]);
   });
 

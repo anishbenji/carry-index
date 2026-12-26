@@ -487,8 +487,8 @@ export const publicCatalogueSchema = z.strictObject({
     makers: z.array(z.strictObject({ name: label, url: httpsUrl })).max(200),
     /**
      * Every page an exported For, Against or good-to-know line cites, each once, launch coverage aside: reviews, videos,
-     * forum posts, retailer pages and maker pages (owner reviews on a store's page, or the maker's own statement).
-     * `kind` tells them apart.
+     * forum posts, retailer pages (an owner's review or the shop's own text) and maker pages (an owner's review or
+     * the maker's own statement). `kind` tells them apart.
      */
     reviews: z.array(referenceRef).max(2000),
     /** Launch coverage cited by an exported line or maker statement, each once. */

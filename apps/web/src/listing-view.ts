@@ -255,7 +255,7 @@ export const REFERENCE_GROUPS: readonly { title: string; kinds: readonly Referen
   { title: "Reviews", kinds: ["review"] },
   { title: "Video reviews", kinds: ["video"] },
   { title: "Owner posts", kinds: ["forum"] },
-  { title: "Owner reviews on retailers' pages", kinds: ["retailer"] },
+  { title: "Retailers' pages", kinds: ["retailer"] },
   { title: "Other sources", kinds: ["launch-coverage", "other", "maker-page", "maker-other"] },
 ];
 

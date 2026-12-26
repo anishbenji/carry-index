@@ -242,8 +242,8 @@ fabric family notes) is in `src/pages.tsx`.
   marked figure inside the range appears as a separate note after a comma. Unit changes leave the order in place.
 - `src/listing-view.ts` holds the listing's other pure parts: prices ("$289", "$349.99"), dates ("13 Nov 2026"),
   centimetres (sizes converted from inches rounded to the whole centimetre), counts in words, support lines, the
-  outbound links' names, the reference groups by source kind (reviews, video reviews, owner posts, owner reviews on
-  retailers' pages, other sources; retailer pages are never listed as reviews; a maker's page is left out only when
+  outbound links' names, the reference groups by source kind (reviews, video reviews, owner posts, retailers'
+  pages, other sources; retailer pages, whether an owner's review or the shop's own text, are never listed as reviews; a maker's page is left out only when
   every link its entry would show, the page and its archived copy, is already linked from the bag page's card, and
   otherwise goes under other sources), each build class's grams-per-litre range for the chart lede, the ULTRA build count and
   "Used by" lines, and each bag’s range ends and filter keys. `src/Card.tsx` renders one card per model
