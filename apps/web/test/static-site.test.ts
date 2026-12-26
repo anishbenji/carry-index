@@ -1172,7 +1172,7 @@ describe("staticSite", () => {
         // Nylon's bullets start with a written note, which has links of its own.
         const nodes = [...el.childNodes];
         const bags = nodes.slice(
-          nodes.findIndex((node) => node.nodeType === 3 && node.textContent === " Used on ") + 1,
+          nodes.findIndex((node) => node.nodeType === 3 && node.textContent?.includes(" Used on ")) + 1,
         );
         for (const a of bags.filter((node) => node.nodeName === "A") as Element[]) {
           rows.push({

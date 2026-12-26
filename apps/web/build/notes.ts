@@ -528,10 +528,10 @@ const text = (value: string): Inline => ({ kind: "text", text: value });
 
 /**
  * A makers page's written notes with the bags from the catalogue: under each maker its notes, then its list, where a
- * written bullet ("**Baida Nylon:** …") is the note on the bullet for that exact fabric. A note for a maker or fabric no
- * bag has stops the build, so a renamed fabric never loses its note.
+ * written bullet ("**Baida Nylon:** …") is the note on the bullet for that exact fabric. In the `real` catalogue a note
+ * for a maker or fabric no bag has stops the build, so a renamed fabric never loses its note.
  */
-function withNotes(written: Article, lists: readonly Block[]): Block[] {
+function withNotes(written: Article, lists: readonly Block[], real: boolean): Block[] {
   const notes = new Map<string, { id: string | undefined; blocks: Block[] }>();
   for (const block of written.blocks) {
     if (block.kind === "heading" && block.level === 2) {
@@ -554,6 +554,7 @@ function withNotes(written: Article, lists: readonly Block[]): Block[] {
       const name = inlineText(note.slice(0, 1));
       const i = items.findIndex(([style]) => style && inlineText([style]) === name);
       const [style, , ...bags] = items[i] ?? [];
+      if (!style && !real) continue;
       if (!style) throw new Error(`${written.sheet.path}: no ${maker} bag has the fabric "${name.replace(/:$/, "")}"`);
       items[i] = [...note, text(" Used on "), ...bags];
     }
@@ -561,7 +562,7 @@ function withNotes(written: Article, lists: readonly Block[]): Block[] {
     return at < 0 ? [...own, list] : [...own.slice(0, at), list, ...own.slice(at + 1)];
   });
   const [left] = notes.keys();
-  if (left !== undefined) throw new Error(`${written.sheet.path}: no bag from ${left}`);
+  if (real && left !== undefined) throw new Error(`${written.sheet.path}: no bag from ${left}`);
   return blocks;
 }
 
@@ -569,7 +570,7 @@ function withNotes(written: Article, lists: readonly Block[]): Block[] {
  * The articles with the bags in each fabric, by maker, from the catalogue: on the note, or on a page of its own that the
  * note links to, under the heading the note has for it or else last. Nylon's page also has written notes.
  */
-export function withBags(articles: readonly Article[], models: readonly PublicModel[]): Article[] {
+export function withBags(articles: readonly Article[], models: readonly PublicModel[], real = true): Article[] {
   return articles.flatMap((article): Article[] => {
     const { id, label, path } = article.sheet;
     // Nylon's written page comes with its note, below.
@@ -582,7 +583,7 @@ export function withBags(articles: readonly Article[], models: readonly PublicMo
     const fabric = { id, name: nameInText(article.sheet) };
     if (!own) return [{ ...article, fabric, bags }];
 
-    const blocks = written ? withNotes(written, bags) : bags;
+    const blocks = written ? withNotes(written, bags, real) : bags;
     const sheet = written?.sheet ?? {
       id: `${id}-makers`,
       path: fabricPath(`${id}-makers`),
