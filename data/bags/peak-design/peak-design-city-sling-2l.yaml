@@ -58,6 +58,9 @@ variants:
   weight_g: 194 # measured by Pack Hacker; Peak Design publishes no weight
   dims_cm: {h: 14, w: 22.6, d: 6}
   units:
+    weight:
+      metric: {g: 194, from: maker}
+      imperial: {lb: 0.43, from: converted}
     dims:
       metric: {cm: [14, 22.6, 6], from: maker}
       imperial: {in: [5.5, 8.8, 2.3], from: maker}
