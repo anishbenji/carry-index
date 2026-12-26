@@ -1071,6 +1071,9 @@ renders every page and fails on the noun, allowing only the verb phrases it list
   included, range bars as outlines, grid, rays and label leaders in the text colour) and the legend reach 3:1, and all chart text 4.5:1.
 - `bun run test:e2e` (`playwright.config.ts`, `e2e/site.spec.ts`): `e2e/serve.ts` seals the build with the gate's own
   `seal` and `PUBLIC_SITE` config into the system temp folder and serves it with `wrangler dev` on 127.0.0.1:8818.
+  `e2e/one-page-site.ts` builds and serves a second copy on port 8819 with exactly 20 backpacks in UHMWPE
+  (`apps/web/test/one-page-build.ts`): tests of a list that fits on one page use it (`e2e/one-page.ts`), so publishing
+  another bag never turns their page into a numbered one.
   Every test runs in light and dark, at desktop and phone sizes (Chromium), unless it carries a setup tag (`@once`
   for desktop light, `@light` for desktop and phone light, `@desktop` for desktop light and dark, or `@phone-light`
   for phone light) approved with its reason and proof in `e2e/once.json`; axe tests always run in all four. The suite checks that every page loads with exactly the boot snippet and the controls module (added by the snippet after the page has loaded and rendered a frame: after the load event, and on Slow 4G after the first and the largest paint; with a sketch held back, before it arrives; on a hidden page, before it is shown), one `h1` and headings

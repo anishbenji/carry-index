@@ -1,8 +1,10 @@
 import type { ServerResponse } from "node:http";
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
-import type { Page } from "@playwright/test";
+import type { BrowserContext, Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
+import { ONE_PAGE_LIST } from "./one-page.ts";
+import { onlySplit } from "./ready.ts";
 
 const BAG = "/bags/aer-travel-pack-4-28l";
 
@@ -283,16 +285,32 @@ for (const [name, marker] of [
   });
 }
 
-test("the listing's jump links stay still at 412 px when HTML pauses mid-link", { tag: "@phone-light" }, async ({
-  context,
-  baseURL,
-}) => {
-  if (!baseURL) throw new Error("no base URL");
-  const cuts: readonly (readonly [link: string, prefix: string, href: string])[] = [
-    ["Momentum Backpack 22L", "Mome", "#bag-alpaka-momentum-backpack"],
-    ["City Pack Pro 2 20L", "City Pac", "#bag-aer-city-pack-pro-2-20l"],
-  ];
-  const response = await context.request.get("/backpacks/uhmwpe");
+const LISTING = "/backpacks/uhmwpe";
+type Cut = readonly [link: string, prefix: string, href: string];
+
+test(
+  "the listing's jump links stay still at 412 px when HTML pauses mid-link",
+  { tag: "@phone-light" },
+  ({ context }) =>
+    expectStillJumpLinks(context, ONE_PAGE_LIST, [
+      ["Momentum Backpack 22L", "Mome", "#bag-alpaka-momentum-backpack"],
+      ["City Pack Pro 2 20L", "City Pac", "#bag-aer-city-pack-pro-2-20l"],
+    ]),
+);
+
+// A list split into numbered pages links its sections alone, which wrap at this width.
+test("the jump links of the published list's numbered pages stay still at 412 px when HTML pauses mid-link", {
+  tag: "@phone-light",
+}, async ({ context, request, baseURL }) => {
+  await onlySplit(request, LISTING);
+  await expectStillJumpLinks(context, new URL(LISTING, baseURL).href, [
+    ["Fabrics", "Fab", "#fabric"],
+    ["Comparison table", "Compar", `${LISTING}/compare`],
+  ]);
+});
+
+async function expectStillJumpLinks(context: BrowserContext, list: string, cuts: readonly Cut[]): Promise<void> {
+  const response = await context.request.get(list);
   const html = await response.text();
   const nav = html.indexOf('<nav class="jump"');
   expect(nav, "the listing's jump navigation").toBeGreaterThan(0);
@@ -311,7 +329,7 @@ test("the listing's jump links stay still at 412 px when HTML pauses mid-link", 
     (url) => url.origin === origin && url.pathname !== "/backpacks/uhmwpe",
     async (route) => {
       const { pathname, search } = new URL(route.request().url());
-      await route.fulfill({ response: await route.fetch({ url: new URL(pathname + search, baseURL).href }) });
+      await route.fulfill({ response: await route.fetch({ url: new URL(pathname + search, list).href }) });
     },
   );
   const twoFrames = (page: Page) =>
@@ -361,7 +379,7 @@ test("the listing's jump links stay still at 412 px when HTML pauses mid-link", 
     server.closeAllConnections();
     server.close();
   }
-});
+}
 
 // Where on the home page, the bag pages and the UHMWPE listing the HTML can pause and leave a part painted that what
 // follows would move: the last element to wait for, the part that must show once the page is complete, and any image
