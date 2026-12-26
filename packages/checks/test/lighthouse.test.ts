@@ -2407,7 +2407,7 @@ describe("liveBuildProblems", () => {
     const LAST_PASS = 12;
 
     it("cuts off every request in flight at 90 s and starts none after it", async () => {
-      const { dir, more } = siteWithMore(40);
+      const { dir, more } = siteWithMore(2 * LIVE_CONCURRENCY - listed.length);
       const { asked, base, spent, problems, summary } = await check((path, probe) => {
         if (path === "/backpacks" && probe < LAST_PASS) return { csp: OLD_CSP };
         return path === FONT_PATH || probe === LAST_PASS ? { takesMs: 3000 } : {};

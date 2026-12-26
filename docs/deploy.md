@@ -197,7 +197,7 @@ The workflow has five jobs.
      applying) or in another encoding, never serves the built file, or cannot be fetched. A timed-out request is
      treated as a stale page: asked again while the 90 seconds allow another round, then failed as `not the deployed
      build after 90 s`. A request that fails any other way, with no complete reply, fails at once.
-   - **Time.** Twenty-eight requests run at once (`LIVE_CONCURRENCY`), each with 6 seconds to finish
+   - **Time.** `LIVE_CONCURRENCY` requests run at once, each with 6 seconds to finish
      (`LIVE_REQUEST_TIMEOUT_MS`), and lines print in row order. The step stops after 4 minutes.
 
    It does not roll back: a red run is the signal, and the build stays live. `bun run size` measures the built files at
@@ -548,7 +548,7 @@ the built `_headers` sets, or the photo Worker's for a photo; these are the same
 If any answer is wrong, it waits 5 seconds (`LIVE_RETRY_DELAY_MS`) and asks for the whole list again. The runs start
 after one pass with nothing wrong.
 
-A pass asks for 28 files at a time (`LIVE_CONCURRENCY`). All of this ends 90 seconds after the first request
+A pass asks for `LIVE_CONCURRENCY` files at a time. All of this ends 90 seconds after the first request
 (`LIVE_FRESH_WINDOW_MS`). A request waits at most 6 seconds, or what
 is left of the 90 if that is less, and none starts later. Every line below fails the check, and says what was seen, not
 why:
