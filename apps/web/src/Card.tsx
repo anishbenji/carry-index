@@ -837,9 +837,16 @@ export function Unverified(props: { when: boolean }) {
 
 /**
  * A figure's own source under its value: "per Aer ↗", named with what it sources and when it was checked; "unverified"
- * when no check covers the figure.
+ * when no check covers the figure. `second` is another page of the same maker with the same words, linked without the
+ * maker's name again.
  */
-function Per(props: { source: PublicBuild["weightSource"]; what: string; build: string; credit: boolean }) {
+function Per(props: {
+  source: PublicBuild["weightSource"];
+  second?: PublicBuild["weightSource"] | undefined;
+  what: string;
+  build: string;
+  credit: boolean;
+}) {
   return (
     <Show when={props.source} fallback={<Unverified when />}>
       {(src) => (
@@ -851,6 +858,24 @@ function Per(props: { source: PublicBuild["weightSource"]; what: string; build: 
               {src().name}
             </ExtLink>
             <ArchivedCopy href={src().archived} name={sourceCreditName(src(), props.what, props.build)} />
+            <Show when={props.second}>
+              {(second) => (
+                <>
+                  {" ("}
+                  <ExtLink
+                    href={second().url}
+                    name={`second page of ${sourceCreditName(second(), props.what, props.build)}`}
+                  >
+                    second page
+                  </ExtLink>
+                  )
+                  <ArchivedCopy
+                    href={second().archived}
+                    name={`second page of ${sourceCreditName(second(), props.what, props.build)}`}
+                  />
+                </>
+              )}
+            </Show>
           </span>
         </Show>
       )}
@@ -941,6 +966,8 @@ function LengthRange(props: { label: string; range: NonNullable<PublicBuild["wai
 function Specs(props: { build: PublicBuild; subject: string; bag: boolean; perLitre: Range | undefined }) {
   const b = props.build;
   const facts = specFacts(b);
+  const [credit, other] = facts.opening.sources;
+  const secondPage = b.opening === b.card?.opens?.words && credit?.name === other?.name ? other : undefined;
   const laptops = laptopFacts(b);
   const access = facts.laptopAccess;
   if (access) laptops.push({ text: access.text, credits: [{ source: access.source, what: "laptop access" }] });
@@ -1122,8 +1149,16 @@ function Specs(props: { build: PublicBuild; subject: string; bag: boolean; perLi
                     when={facts.opening.sources.length > 0}
                     fallback={facts.opening.ours ? <span class="sub"> our assessment</span> : <Unverified when />}
                   >
-                    <For each={facts.opening.sources}>
-                      {(source) => <Per source={source} what="opening" build={props.subject} credit={props.bag} />}
+                    <For each={secondPage ? facts.opening.sources.slice(0, 1) : facts.opening.sources}>
+                      {(source) => (
+                        <Per
+                          source={source}
+                          second={secondPage}
+                          what="opening"
+                          build={props.subject}
+                          credit={props.bag}
+                        />
+                      )}
                     </For>
                   </Show>
                 </dd>

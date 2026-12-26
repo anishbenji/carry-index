@@ -419,9 +419,12 @@ it("names a maker once when two of its pages give the same opening", () => {
   const dispose = render(() => <BagCard model={{ ...base, builds: [build] }} drawing={undefined} />, root);
   try {
     const row = [...root.querySelectorAll("dt")].find((dt) => dt.textContent === "Opening")?.nextElementSibling;
-    expect(row?.textContent).toBe("Suitcase-style zip per Example Maker");
-    expect([...(row?.querySelectorAll("a") ?? [])].map((a) => a.getAttribute("href"))).toEqual([
-      "https://example.org/us",
+    expect(row?.textContent).toBe("Suitcase-style zip per Example Maker (second page)");
+    const name = `Example Maker: opening source for the ${base.name}, checked 27 Nov 2026`;
+    const links = [...(row?.querySelectorAll("a") ?? [])];
+    expect(links.map((a) => [a.getAttribute("href"), a.getAttribute("aria-label")])).toEqual([
+      ["https://example.org/jp", name],
+      ["https://example.org/us", `second page of ${name}`],
     ]);
   } finally {
     dispose();

@@ -5,4 +5,5 @@
 
 ### Fixed
 
-- A bag page names a maker once beside an opening that two of the maker's pages describe in the same words.
+- Where two pages of one maker describe a bag's opening in the same words, the bag page names the maker once and links
+  both pages.
