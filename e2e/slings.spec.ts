@@ -6,6 +6,7 @@ import { BODY_BOXES, DRAWINGS } from "../apps/web/src/drawings.ts";
 import { CARDS_IN_HTML } from "../apps/web/src/routes.ts";
 import { modelsByLightest } from "../apps/web/src/view.ts";
 import { cardFigures } from "./card-figures.ts";
+import { hasVolume } from "./charted-bags.ts";
 import { exportedModels } from "./drawing-catalogue.ts";
 import { cardPages, comparisonOf, watch } from "./ready.ts";
 
@@ -82,10 +83,11 @@ test("Type applies the whole shared selection, including on reload and Back", as
   }
   await expect(page.locator("[data-count]")).toContainText(`${sacoches.length} of ${bags.length} bags`);
   await page.locator("#vplot").scrollIntoViewIfNeeded();
-  await expectModels(page.locator("#vplot [data-point]"), bags, "data-m");
+  const charted = bags.filter(hasVolume);
+  await expectModels(page.locator("#vplot [data-point]"), charted, "data-m");
   await expectModels(
     page.locator("#vplot [data-dim]"),
-    bags.filter((m) => !sacoches.includes(m)),
+    charted.filter((m) => !sacoches.includes(m)),
     "data-m",
   );
   if (!numbered) {
