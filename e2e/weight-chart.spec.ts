@@ -4,24 +4,16 @@ import { makerId } from "../apps/web/src/scripts/listing-rules.ts";
 import type { GuideUnit } from "../apps/web/test/density-guides.ts";
 import { guidesFor } from "../apps/web/test/density-guides.ts";
 import { FABRIC_PAGES } from "../packages/deploy/src/fabric-pages.ts";
+import { chartedBags, hasVolume, listedBags } from "./charted-bags.ts";
 import { exportedListing, exportedModels } from "./drawing-catalogue.ts";
-import { gotoReady, listCount, watch } from "./ready.ts";
+import { gotoReady, watch } from "./ready.ts";
 
 const LISTS = ["/backpacks", "/backpacks/uhmwpe", "/slings", "/pouches", "/totes", "/duffels"];
 
 /** The guides the chart on `path` draws for the versions the exported catalogue lists there. */
 function guides(path: string, unit: GuideUnit): number[] {
-  const types = {
-    "/slings": ["sling", "crossbody"],
-    "/pouches": ["pouch"],
-    "/totes": ["tote"],
-    "/duffels": ["duffel"],
-  }[path];
-  const builds = exportedModels()
-    .filter((m) => (types ?? ["backpack"]).includes(m.category))
-    .flatMap((m) => m.builds)
-    .filter((b) => path !== "/backpacks/uhmwpe" || [b.fabric, ...(b.alsoFabrics ?? [])].includes("uhmwpe"));
-  return guidesFor(types ? "slings" : "backpacks", unit, builds);
+  const builds = listedBags(path).flatMap((m) => m.builds);
+  return guidesFor(path.startsWith("/backpacks") ? "backpacks" : "slings", unit, builds);
 }
 
 /** The first filter a reader can press: a volume, or a fabric on a list whose one volume choice is hidden (`/pouches`). */
@@ -43,7 +35,7 @@ for (const { path, width, part } of LISTS.flatMap((path) =>
     await gotoReady(page, `${path}#map`);
     await page.locator("#vplot").scrollIntoViewIfNeeded();
     const pick = page.locator("#vplot select");
-    const total = await listCount(request, path);
+    const { length: total } = await chartedBags(request, path);
     await expect(pick.locator("option")).toHaveCount(total + 1);
     const from = Math.floor((total * (part - 1)) / bagParts(path));
     const to = Math.floor((total * part) / bagParts(path));
@@ -176,7 +168,7 @@ for (const path of [
   });
 
 test("the slings chart names the Type it follows, and Clear filters resets the list", async ({ page, request }) => {
-  const total = await listCount(request, "/slings");
+  const { length: total } = await chartedBags(request, "/slings");
   await gotoReady(page, "/slings?type=crossbody#map");
   const frame = page.locator("#vplot");
   await frame.scrollIntoViewIfNeeded();
@@ -254,20 +246,27 @@ for (const [path, width] of LISTS.flatMap((path) => [390, 1280].map((width) => [
     await page.setViewportSize({ width, height: 844 });
     await gotoReady(page, `${path}#map`);
     const svg = page.locator("#vplot svg.chart");
-    const total = await listCount(request, path);
+    const bags = await chartedBags(request, path);
     for (const unit of ["g/L", "L/lb"] as const) {
       const rates = guides(path, unit);
       if (unit === "L/lb") await page.locator('[data-units-set="imperial"]').click();
       await expect(svg.locator("text").filter({ hasText: unit })).toHaveText(rates.map((v) => `${v} ${unit}`));
       const rays = svg.locator(".ray");
       await expect(rays).toHaveCount(rates.length);
-      const colours = await rays.evaluateAll((lines) => lines.map((line) => getComputedStyle(line).stroke));
+      // Read in one step: the chart can draw again as it loads, and a line it has replaced has no colour.
+      const colours = await svg.evaluate((chart) =>
+        [...chart.querySelectorAll(".ray")].map((line) => getComputedStyle(line).stroke),
+      );
       expect(new Set(colours).size).toBe(rates.length);
-      await expect(svg.locator("[data-point]")).toHaveCount(total);
+      await expect(svg.locator("[data-point]")).toHaveCount(bags.length);
+      const drawn = await svg
+        .locator("[data-point]")
+        .evaluateAll((all) => all.map((bag) => bag.getAttribute("data-m")));
+      expect(new Set(drawn)).toEqual(new Set(bags));
       if (path === "/backpacks")
         // Counts the bags without a name, so a new bag that has one changes nothing here. Picking or tapping one shows it.
         await expect(svg.locator("[data-point]:not(:has(text))")).toHaveCount(
-          width === 390 ? { "g/L": 59, "L/lb": 59 }[unit] : 21,
+          width === 390 ? { "g/L": 59, "L/lb": 59 }[unit] : 19,
         );
       else {
         const unnamed = await svg
@@ -279,24 +278,24 @@ for (const [path, width] of LISTS.flatMap((path) => [390, 1280].map((width) => [
                 ?.textContent?.trim(),
             ),
           );
-        // The owner accepted these without a name (24 Dec 2026). Picking or tapping one still shows it.
+        // The owner accepted these without a name (24 Dec 2026; with hip packs, 26 Dec 2026). Picking or tapping one
+        // still shows it.
         const accepted =
           width === 390
             ? [
+                "ALPAKA Flight Sling (1L)",
                 "ALPAKA Flight Sling (2L)",
                 "ALPAKA Flight Sling Pro (2.5L)",
                 "ALPAKA Momentum Sling",
                 "Aer Day Sling 4",
                 "Aer Street Sling",
                 "Bellroy Essentials Sling",
-                "Bellroy Venture Ready Sling 2.5L",
-                "Moment Everything Sling 4L",
+                "Fyro Citta Sling 1L",
                 "Pioneer Carry A4U Sling 2.0",
-                // Imperial captions leave its name room.
-                ...(unit === "g/L" ? ["Rework Gear Toshi Sling 6L V2"] : []),
+                "Thule Aion Sling Bag 2L",
                 "tomtoc Explorer-T21 Sling Bag S",
               ]
-            : ["ALPAKA Flight Sling (1L)"];
+            : [];
         expect(unnamed.sort()).toEqual(path === "/slings" ? accepted : []);
       }
     }
@@ -304,7 +303,7 @@ for (const [path, width] of LISTS.flatMap((path) => [390, 1280].map((width) => [
 }
 for (const [path, types, fabric, label] of [
   ["/backpacks", ["backpack"], "x-pac", "X-Pac"],
-  ["/slings", ["sling", "crossbody"], "x-pac", "X-Pac"],
+  ["/slings", ["sling", "crossbody", "hip-pack"], "x-pac", "X-Pac"],
   // Every pouch comes in X-Pac, so that filter would dim none.
   ["/pouches", ["pouch"], "uhmwpe", "UHMWPE"],
 ] as const)
@@ -337,6 +336,7 @@ for (const [path, types, fabric, label] of [
     // The rest are dimmed. A bag stays when any of its versions is in the fabric.
     const matching = exportedModels().filter(
       (m) =>
+        hasVolume(m) &&
         types.some((type) => type === m.category) &&
         m.builds.some((b) => [b.fabric, ...(b.alsoFabrics ?? [])].includes(fabric)),
     );
@@ -349,11 +349,13 @@ for (const matches of [0, 1])
   test(`a filter that leaves ${matches} of the pouches drops the chosen bag, and clearing it brings every bag back`, async ({
     page,
   }) => {
-    const models = exportedModels().map(({ slug, category, builds }) => ({
-      slug,
-      category,
-      fabrics: builds.flatMap((b) => [b.fabric, ...(b.alsoFabrics ?? [])]),
-    }));
+    const models = exportedModels()
+      .filter(hasVolume)
+      .map(({ slug, category, builds }) => ({
+        slug,
+        category,
+        fabrics: builds.flatMap((b) => [b.fabric, ...(b.alsoFabrics ?? [])]),
+      }));
     const pouches = models.filter(({ category }) => category === "pouch");
     const filter = models
       .flatMap(({ fabrics }) => fabrics)

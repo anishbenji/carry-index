@@ -159,6 +159,31 @@ describe("a list page", () => {
   });
 });
 
+it("keeps a hip pack without a volume in the slings list, its count and the type filter", () => {
+  const models = [
+    { ...small, category: "sling" as const },
+    { ...none, category: "hip-pack" as const },
+  ];
+  const [group] = combinedListings(models);
+  if (!group) throw new Error("no combined list");
+  const shown = (query: string) => {
+    history.replaceState(null, "", `${group.path}${query}`);
+    const doc = mount(() => <BackpacksPage group={group} models={group.models} drawings={{}} />);
+    initDirectory(doc);
+    doc.querySelector<HTMLButtonElement>("[data-facets-apply]")?.click();
+    const slugs = models
+      .map(({ slug }) => slug)
+      .filter((slug) => doc.querySelector(`.card[data-model="${slug}"]:not([hidden])`));
+    const count = text(doc.querySelector("[data-count]"));
+    dispose();
+    doc.body.replaceChildren();
+    return [count, ...slugs];
+  };
+  expect(shown("")).toEqual(["2 bags", "small", "none"]);
+  expect(shown("?type=hip-pack")).toEqual(["1 of 2 bags", "none"]);
+  expect(shown("?volume=20-24")).toEqual(["1 of 2 bags", "small"]);
+});
+
 describe("the all-bags page", () => {
   const rows = (doc: Document) =>
     [...doc.querySelectorAll<HTMLElement>(".dir li[data-model]")].filter((el) => el.closest("[hidden]") === null);

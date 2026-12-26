@@ -307,6 +307,8 @@ const reviewedSlingPairs = {
     "aer-street-sling / alpaka-momentum-sling",
     "aer-street-sling / pioneer-carry-a4u-sling-2-0",
     "alpaka-flight-sling-pro-2-5l / tomtoc-explorer-t21-s",
+    "bellroy-venture-hip-pack-1-5l / fyro-citta-sling-1l",
+    "bellroy-venture-ready-sling-2-5l / thule-aion-sling-2l",
   ],
   1082: ["aer-day-sling-4-max / rework-toshi-sling-6l-v2", "aer-street-sling / pioneer-carry-a4u-sling-2-0"],
 };
@@ -316,7 +318,7 @@ function weighed(list: "backpacks" | "slings" | "pouches" | "totes" | "duffels")
   const type = { pouches: "pouch", totes: "tote", duffels: "duffel" }[list as string];
   if (type) return catalogue.models.filter((m) => m.category === type && m.builds.length > 0);
   return list === "slings"
-    ? catalogue.models.filter((m) => ["sling", "crossbody"].includes(m.category) && m.builds.length > 0)
+    ? catalogue.models.filter((m) => ["sling", "crossbody", "hip-pack"].includes(m.category) && m.builds.length > 0)
     : backpacksIn(catalogue);
 }
 it("pins the owner's volume breaks on the real catalogue", async () => {
@@ -426,8 +428,10 @@ it.each([
           ? reviewedPhonePairs
           : reviewedWidePairs;
   expect(overlappingPairs.sort((a, b) => a.localeCompare(b))).toEqual(reviewed);
+  // A bag with no stated volume has no place on the chart.
+  const placed = models.filter((m) => m.builds.some((b) => b.capacityLitres !== null));
   if (list !== "backpacks" && list !== "slings")
-    expect(new Set(result.packed.map(([i]) => bags[i]?.slug))).toEqual(new Set(models.map((m) => m.slug)));
+    expect(new Set(result.packed.map(([i]) => bags[i]?.slug))).toEqual(new Set(placed.map((m) => m.slug)));
   const active = new Set(bags.slice(0, 12).map((b) => b.slug));
   const filtered = await draw(bags, width, height, active, false, false, async () => {}, undefined, scale);
   expect(filtered.screen.map((s) => s.dots)).toEqual(result.screen.map((s) => s.dots));
@@ -531,7 +535,9 @@ it.each(["V1", "V2"])(
   async (v) => {
     const { name, pictures } = await chartedAlone(`almond-oak-25l-${v.toLowerCase()}`);
     expect(name).toBe(`Travel Backpack ${v} 25L`);
-    for (const picture of pictures) expect(picture).toContain(`>Almond Oak Travel Backpack ${v}</text>`);
+    // The name can take two lines.
+    for (const picture of pictures)
+      expect(picture?.replace(/<\/text><text [^>]*>/g, " ")).toContain(`>Almond Oak Travel Backpack ${v}</text>`);
   },
 );
 
@@ -1046,10 +1052,13 @@ describe("staticSite", () => {
     const crossbodies = bags.querySelector("#crossbodies-h a");
     expect(crossbodies?.getAttribute("href")).toBe("/slings#type=crossbody");
     expect(crossbodies?.textContent).toBe("Crossbodies");
-    expect(crossbodies?.getAttribute("aria-label")).toBe("Crossbodies, on the Slings and crossbodies page");
+    expect(crossbodies?.getAttribute("aria-label")).toBe("Crossbodies, on the Slings, crossbodies and hip packs page");
+    const hipPacks = bags.querySelector("#hip-packs-h a");
+    expect(hipPacks?.getAttribute("href")).toBe("/slings#type=hip-pack");
+    expect(hipPacks?.textContent).toBe("Hip packs");
     expect(bags.querySelector("#totes-h")?.innerHTML).toBe('<a href="/totes">Totes</a>');
     expect(bags.querySelector("#duffels-h")?.innerHTML).toBe('<a href="/duffels">Duffels</a>');
-    for (const type of ["hip-packs", "messengers", "briefcases", "weekenders"]) {
+    for (const type of ["messengers", "briefcases", "weekenders"]) {
       expect(bags.querySelector(`#${type}-h`), type).not.toBeNull();
       expect(bags.querySelector(`#${type}-h a`), type).toBeNull();
     }
