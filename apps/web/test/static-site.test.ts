@@ -48,6 +48,7 @@ import { GRAMS_PER_POUND } from "../src/scripts/units.ts";
 import type { Shape } from "../src/weight/draw.ts";
 import { draw, records } from "../src/weight/draw.ts";
 import { crossedCaptions, guidesFor } from "./density-guides.ts";
+import { drawingKeys } from "./drawing-keys.ts";
 import { CATALOGUE } from "./fixtures.ts";
 import { readGeometry } from "./geometry-css.ts";
 import { nounUses, wordingReport } from "./noun-uses.ts";
@@ -838,7 +839,7 @@ describe("staticSite", () => {
     expect(emitted.filter((file) => file.startsWith("bags/")).sort(byName)).toEqual(
       slugs.map((slug) => `bags/${slug}.html`).sort(byName),
     );
-    expect(Object.keys(DRAWINGS).sort(byName)).toEqual(slugs);
+    expect(Object.keys(DRAWINGS).sort(byName)).toEqual(drawingKeys(models).sort(byName));
     const win = new Window();
     try {
       const parse = (file: string) => new win.DOMParser().parseFromString(sources.get(file) ?? "", "text/html");
