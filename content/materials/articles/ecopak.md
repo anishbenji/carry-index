@@ -19,16 +19,16 @@ There are two constructions. EPX has a woven backer on the inside:
 
 !figure ecopak-1 | Exploded view of an ECOPAK EPX laminate | EPX · woven backer | Not to scale
 
-1. **Face fabric** Recycled polyester, 70d to 600d, with a C0 (fluorocarbon-free) DWR. [^3]
+1. **Face fabric** Recycled polyester, 70D to 600D, with a C0 (fluorocarbon-free) DWR. [^3]
 2. **CrossPly** Blue recycled-polyester yarns at 45°, in a diamond pattern about 17 mm across. [^3][^9]
 3. **Film** Recycled polyester film. [^6]
-4. **Backer** 70d recycled-polyester ripstop. [^3]
+4. **Backer** 70D recycled-polyester ripstop. [^3]
 
 EPLX drops the backer and leaves the film bare on the inside:
 
 !figure ecopak-2 | Exploded view of an ECOPAK EPLX laminate | EPLX · film inside | Not to scale
 
-1. **Face fabric** Recycled polyester, 200d to 1680d ballistic. [^4]
+1. **Face fabric** Recycled polyester, 200D to 1680D ballistic. [^4]
 2. **CrossPly** The same 45° CrossPly: blue on most styles, black on the re/cor™ one. [^4]
 3. **Film** 0.5 mil RUV™ matte film, left bare on the inside. [^4]
 
@@ -66,24 +66,24 @@ In 2021, a pack maker on the Backpacking Light forum proposed a reading that fit
 | Style | Face | Weight g/m² | Tear warp / fill, lb (≈ N) | Taber cycles | Source |
 | --- | --- | ---: | ---: | ---: | --- |
 | **EPX · woven backer** | | | | | |
-| EPX70RS | 70d ripstop | 171 | 24.7 / 28.7 (110 / 128) | 300 | [^3] |
-| EPX200 | 200d | 216 (Extremtextil: 200) | 33.1 / 34.6 (147 / 154) | 500 | [^3][^9] |
-| EPX300RS | 300d ripstop | 298 | 37.4 / 40.7 (166 / 181) | 1,000 | [^3] |
-| EPX400 | 400d | 308 | 45.7 / 42.9 (203 / 191) | 3,000 | [^3] |
-| EPX600 | 600d | 338 | 42.6 / 39.7 (189 / 177) | 2,000 | [^3] |
+| EPX70RS | 70D ripstop | 171 | 24.7 / 28.7 (110 / 128) | 300 | [^3] |
+| EPX200 | 200D | 216 (Extremtextil: 200) | 33.1 / 34.6 (147 / 154) | 500 | [^3][^9] |
+| EPX300RS | 300D ripstop | 298 | 37.4 / 40.7 (166 / 181) | 1,000 | [^3] |
+| EPX400 | 400D | 308 | 45.7 / 42.9 (203 / 191) | 3,000 | [^3] |
+| EPX600 | 600D | 338 | 42.6 / 39.7 (189 / 177) | 2,000 | [^3] |
 | **EPLX · film inside** | | | | | |
-| EPLX200 | 200d | 162 (Extremtextil: 146) | 21.3 / 24.2 (95 / 108) | 500 | [^4][^17] |
-| EPLX200RS | 200d ripstop | 164 | 22.8 / 19.7 (101 / 88) | 300 | [^4] |
-| EPLX400 | 400d | 244 | 36.6 / 36.9 (163 / 164) | 3,000 | [^4] |
-| EPLX450RS | 450d ripstop | 267 | 36.8 / 42.4 (164 / 189) | 1,500 | [^4] |
-| EPLX600 | 600d | 300 | 38.4 / 30.7 (171 / 137) | 2,000 | [^4] |
-| EPLX600 re/cor™ | 600d CORDURA re/cor™ | 332 | 38.8 / 41.1 (173 / 183) | 3,000 | [^4] |
+| EPLX200 | 200D | 162 (Extremtextil: 146) | 21.3 / 24.2 (95 / 108) | 500 | [^4][^17] |
+| EPLX200RS | 200D ripstop | 164 | 22.8 / 19.7 (101 / 88) | 300 | [^4] |
+| EPLX400 | 400D | 244 | 36.6 / 36.9 (163 / 164) | 3,000 | [^4] |
+| EPLX450RS | 450D ripstop | 267 | 36.8 / 42.4 (164 / 189) | 1,500 | [^4] |
+| EPLX600 | 600D | 300 | 38.4 / 30.7 (171 / 137) | 2,000 | [^4] |
+| EPLX600 re/cor™ | 600D CORDURA re/cor™ | 332 | 38.8 / 41.1 (173 / 183) | 3,000 | [^4] |
 | EPLX840 | 840D ballistic | 334 | 51.3 / 49.5 (228 / 220) | 4,400 | [^4][^18] |
-| EPLX1680 | 1680d ballistic | 417 | 114.1 / 107.3 (508 / 477) | 10,200 | [^4] |
+| EPLX1680 | 1680D ballistic | 417 | 114.1 / 107.3 (508 / 477) | 10,200 | [^4] |
 | **Hybrid · part recycled** | | | | | |
-| EPX70HH | 70d polyester/nylon heather | 178 | 17.8 / 14.1 (79 / 63) | 1,000 | [^10] |
-| EPX240 Denim | 240d nylon/polyester twill | 336 | 37.7 / 36.0 (168 / 160) | 3,000 | [^10] |
-| EPX400HH | 400d polyester/nylon heather | 310 | 37.8 / 33.8 (168 / 150) | 15,000 | [^10] |
+| EPX70HH | 70D polyester/nylon heather | 178 | 17.8 / 14.1 (79 / 63) | 1,000 | [^10] |
+| EPX240 Denim | 240D nylon/polyester twill | 336 | 37.7 / 36.0 (168 / 160) | 3,000 | [^10] |
+| EPX400HH | 400D polyester/nylon heather | 310 | 37.8 / 33.8 (168 / 150) | 15,000 | [^10] |
 
 On 23 Oct 2026, Challenge's undated collection pages listed EPX200 tear strength at 33.1 / 34.6 lb [^3]. Extremtextil listed 26.7 / 24.8 lb [^9].
 

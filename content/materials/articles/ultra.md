@@ -17,7 +17,7 @@ The X styles have 3 layers:
 
 !figure ultra-1 | Exploded view of a Challenge ULTRA X laminate | ULTRA X · 3 layers | Not to scale
 
-1. **Face fabric** A weave of Ultra-PE (UHMWPE) and high-tenacity polyester, 100d to 800d. [^3]
+1. **Face fabric** A weave of Ultra-PE (UHMWPE) and high-tenacity polyester, 100D to 800D. [^3]
 2. **CrossPly** Black Ultra-PE yarns at 45°. Ripstop by the Roll says it adds bias strength. [^3][^5]
 3. **Film** 0.75 mil film. Extremtextil describes it as matte, UV-stable PET from recycled bottles. [^3][^6]
 
@@ -36,7 +36,7 @@ TX is the X fabric with a fourth layer added inside:
 1. **Face fabric** The same UHMWPE and polyester weave as the X version. [^3]
 2. **CrossPly** Black Ultra-PE at 45°. [^3][^5]
 3. **Film** 0.75 mil film. [^3]
-4. **Backer** 70d recycled-polyester ripstop, added for durability and stitch-holding. [^3]
+4. **Backer** 70D recycled-polyester ripstop, added for durability and stitch-holding. [^3]
 
 On 23 Oct 2026, Challenge listed the same tear and abrasion figures for each TX style and its X counterpart [^3]. Challenge described TX as the X fabric "plus a ripstop backing for improved durability and stitch-holding" *(maker claim)* [^3]. The backer adds weight and leaves a fabric surface inside the bag.
 
@@ -50,14 +50,14 @@ Don't confuse the TX styles with **TX Ultra™** (TX50 and TX70). Those are poly
 
 | Style (as Challenge writes it) {quoted} | Construction | Weight g/m² (Challenge) | Tear warp / fill, lb (≈ N) | Taber cycles | Source |
 | --- | --- | ---: | ---: | ---: | --- |
-| Ultra100X | 100d face, CrossPly, 0.75 mil film | 122 | 69.4 / 89.6 (309 / 399) | 3,600 | [^3] |
-| Ultra200X | 200d face, CrossPly, 0.75 mil film | 155 | 103.1 / 133.2 (459 / 592) | 4,400 | [^3] |
-| Ultra200TX | 200X + 70d ripstop backer | 255 (printed with 5.9 oz/yd² ≈ 200 g/m²) | 103.1 / 133.2 (459 / 592) | 4,400 | [^3] |
-| Ultra400X | 400d face, CrossPly, 0.75 mil film | 208 | 187.7 / 161.1 (835 / 717) | 8,800 | [^3] |
-| Ultra400TX | 400X + 70d ripstop backer | 315 | 187.7 / 161.1 (835 / 717) | 8,800 | [^3] |
-| Ultra800X | 800d face, CrossPly, 0.75 mil film | 335 | 250+ / 250+ (1,112+) | 16,000+ | [^3] |
-| Ultra800TX | 800X + 70d ripstop backer | 415 | 250+ / 250+ (1,112+) | 16,000+ | [^3] |
-| ULTRA 100 PSA | older construction: 100d face, 0.5 mil film, adhesive back | 99 (base fabric) | 69.4 / 89.6 (309 / 399) | 3,600 | [^3] |
+| Ultra100X | 100D face, CrossPly, 0.75 mil film | 122 | 69.4 / 89.6 (309 / 399) | 3,600 | [^3] |
+| Ultra200X | 200D face, CrossPly, 0.75 mil film | 155 | 103.1 / 133.2 (459 / 592) | 4,400 | [^3] |
+| Ultra200TX | 200X + 70D ripstop backer | 255 (printed with 5.9 oz/yd² ≈ 200 g/m²) | 103.1 / 133.2 (459 / 592) | 4,400 | [^3] |
+| Ultra400X | 400D face, CrossPly, 0.75 mil film | 208 | 187.7 / 161.1 (835 / 717) | 8,800 | [^3] |
+| Ultra400TX | 400X + 70D ripstop backer | 315 | 187.7 / 161.1 (835 / 717) | 8,800 | [^3] |
+| Ultra800X | 800D face, CrossPly, 0.75 mil film | 335 | 250+ / 250+ (1,112+) | 16,000+ | [^3] |
+| Ultra800TX | 800X + 70D ripstop backer | 415 | 250+ / 250+ (1,112+) | 16,000+ | [^3] |
+| ULTRA 100 PSA | older construction: 100D face, 0.5 mil film, adhesive back | 99 (base fabric) | 69.4 / 89.6 (309 / 399) | 3,600 | [^3] |
 
 On 23 Oct 2026, Challenge listed ULTRA 200TX at 255 g/m² and 5.9 oz/yd² [^3]. The latter converts to about 200 g/m² *(my calculation)*.
 

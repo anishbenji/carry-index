@@ -1,7 +1,8 @@
 ### Changed
 
 - Fabric names follow one style: 420D high-tenacity nylon, 840D ballistic nylon 6, 210D high-tenacity nylon 6,6, re/cor
-  CORDURA ripstop nylon and 70D ROBIC. The ECOPAK note's table says 840D ballistic.
+  CORDURA ripstop nylon and 70D ROBIC.
+- The ECOPAK and ULTRA notes write denier with a capital D, such as 70D and 600D.
 
 ### Fixed
 
