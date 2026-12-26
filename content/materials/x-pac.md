@@ -84,3 +84,4 @@ An independent fact-check on 23 Oct 2026 compared every number and claim on this
 54. [Extremtextil — X-Pac range](https://www.extremtextil.de/en/x-pac) — prices incl. 19% VAT
 55. [X-Pac — VX21 Ocean Edition](https://www.x-pac.com/product/vx21-ocean-edition/)
 56. [X-Pac — Designed to perform: Spotlight on VX21 Ocean Edition](https://www.x-pac.com/designed-to-perform-spotlight-on-x-pac-vx21-ocean-edition/)
+57. [DSPTCH — Daypack, Navy Cotton X-Pac X10](https://www.dsptch.com/products/daypack-navy-cotton-x-pac-x10)
