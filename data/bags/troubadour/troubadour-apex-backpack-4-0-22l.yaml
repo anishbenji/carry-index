@@ -114,7 +114,7 @@ variants:
   - name: Basalt Blue
   - name: Nomad Grey
   - name: Obsidian Green
-  warranty: Troubadour covers manufacturing faults for five years.
+  warranty: Troubadour covers manufacturing faults for 5 years.
   checks:
   - date: '2026-12-24'
     source: troubadour-apex-backpack-4-0-22l

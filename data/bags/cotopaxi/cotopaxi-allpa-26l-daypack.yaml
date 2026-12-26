@@ -173,7 +173,12 @@ variants:
     laptop_fits: null
     zips: []
     max_load: null
-    hip_belt: null
+    hip_belt:
+      value: none
+      basis: ours
+      decided: '2026-12-26'
+      looked_at:
+      - cotopaxi-allpa-26l-daypack
     load_lifters: null
     frame_sheet: null
     bottle_pockets:

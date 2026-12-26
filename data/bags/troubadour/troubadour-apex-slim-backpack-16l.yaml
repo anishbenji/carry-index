@@ -111,7 +111,7 @@ variants:
   - name: Basalt Blue
   - name: Scree
   - name: Obsidian Green
-  warranty: Troubadour covers manufacturing faults for five years.
+  warranty: Troubadour covers manufacturing faults for 5 years.
   checks:
   - date: '2026-12-24'
     source: troubadour-apex-slim-backpack-16l
