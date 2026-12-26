@@ -92,14 +92,14 @@ describe("a combined list's pages", () => {
       expect(here).toHaveLength(size);
       expect(root.querySelectorAll(".cards > .card")).toHaveLength(size);
       all.push(...here);
-      expect(root.querySelector("h1")?.textContent?.trim()).toBe(`Slings and crossbodies · Page ${i + 1}`);
+      expect(root.querySelector("h1")?.textContent?.trim()).toBe(`Slings, crossbodies and hip packs · Page ${i + 1}`);
       expect(root.querySelector("[data-count]")?.textContent).toBe(`${count} bags`);
       expect(root.querySelector("link[rel=canonical]")?.getAttribute("href")).toBe(`https://carryjournal.com${path}`);
       expect(page).toContain("/assets/og-123456789abc.png");
       expect(page).toContain("/assets/large-combined-abcdefgh.js");
       expect(page).not.toMatch(/assets\/(?:bags|large-list)-/);
       const nav = root.querySelector("[data-pages]");
-      expect(nav?.getAttribute("aria-label")).toBe("Slings and crossbodies pages");
+      expect(nav?.getAttribute("aria-label")).toBe("Slings, crossbodies and hip packs pages");
       expect([...(nav?.querySelectorAll("a") ?? [])].map((a) => a.getAttribute("href"))).toEqual([
         "/slings",
         "/slings/page/2",
@@ -237,7 +237,7 @@ describe("a reader on a numbered combined list", () => {
     expect(shown()).toEqual([id(2), id(23)]);
     expect(address()).toBe("/slings?type=crossbody");
     expect(status()).toBe("2 of 23 bags");
-    expect(one("h1").textContent).toBe("Slings and crossbodies");
+    expect(one("h1").textContent).toBe("Slings, crossbodies and hip packs");
     expect(one<HTMLSelectElement>("#cj-type").value).toBe("crossbody");
     expect(document.querySelectorAll("[data-pages] a:not([hidden])")).toHaveLength(1);
   });

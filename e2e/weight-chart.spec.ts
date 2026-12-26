@@ -278,18 +278,21 @@ for (const [path, width] of LISTS.flatMap((path) => [390, 1280].map((width) => [
                 ?.textContent?.trim(),
             ),
           );
-        // The owner accepted these without a name (24 Dec 2026). Picking or tapping one still shows it.
+        // The owner accepted these without a name (24 Dec 2026; with hip packs, 26 Dec 2026). Picking or tapping one
+        // still shows it.
         const accepted =
           width === 390
             ? [
+                "ALPAKA Flight Sling (1L)",
                 "ALPAKA Flight Sling (2L)",
                 "ALPAKA Flight Sling Pro (2.5L)",
                 "ALPAKA Momentum Sling",
                 "Aer Day Sling 4",
                 "Aer Street Sling",
                 "Bellroy Essentials Sling",
-                "Bellroy Venture Ready Sling 2.5L",
+                "Fyro Citta Sling 1L",
                 "Pioneer Carry A4U Sling 2.0",
+                "Thule Aion Sling Bag 2L",
                 "tomtoc Explorer-T21 Sling Bag S",
               ]
             : [];
@@ -300,7 +303,7 @@ for (const [path, width] of LISTS.flatMap((path) => [390, 1280].map((width) => [
 }
 for (const [path, types, fabric, label] of [
   ["/backpacks", ["backpack"], "x-pac", "X-Pac"],
-  ["/slings", ["sling", "crossbody"], "x-pac", "X-Pac"],
+  ["/slings", ["sling", "crossbody", "hip-pack"], "x-pac", "X-Pac"],
   // Every pouch comes in X-Pac, so that filter would dim none.
   ["/pouches", ["pouch"], "uhmwpe", "UHMWPE"],
 ] as const)
