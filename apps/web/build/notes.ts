@@ -550,6 +550,8 @@ function withNotes(written: Article, lists: readonly Block[], real: boolean): Bl
     if (block.kind !== "list") return [...own, block];
     const items = [...block.items];
     const at = own.findIndex(({ kind }) => kind === "list");
+    if (own.filter(({ kind }) => kind === "list").length > 1)
+      throw new Error(`${written.sheet.path}: ${maker} has two lists; its notes on fabrics go in one`);
     for (const note of own.flatMap((part) => (part.kind === "list" ? part.items : []))) {
       const name = inlineText(note.slice(0, 1));
       const i = items.findIndex(([style]) => style && inlineText([style]) === name);

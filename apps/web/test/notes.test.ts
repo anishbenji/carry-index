@@ -931,6 +931,11 @@ describe("withBags: the bags in each fabric, by maker (D115)", () => {
     expect(() => articlesOf([{ ...black, brand: "Aer" }], NOTES)).toThrow("no bag from Second Maker");
   });
 
+  it("stops the build when a maker's written notes are in two lists, which would leave one of them out of place", () => {
+    const tan = bag("Pack", [version("Tan", NYLON)]);
+    expect(() => articlesOf([tan], `${NOTES}\n- **Example nylon:** again.\n`)).toThrow("Second Maker has two lists");
+  });
+
   it.each([
     ["x-pac", "X-Pac", shell("X-Pac VX21", "X-Pac", "x-pac")],
     ["ultra", "ULTRA", shell("ULTRA 200X", "ULTRA X", "uhmwpe")],
