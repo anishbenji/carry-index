@@ -297,7 +297,8 @@ fabric family notes) is in `src/pages.tsx`.
   `build/weight-scale.ts` sets the bounds and guides from the full list. If two neighbouring volumes differ by
   at least 20 L, the last such gap gets a break. The strip starts 2 L above the smaller volume rounded up and
   ends 5 L below the larger volume rounded down. It takes the space of 2 L. Grid lines and guides stop at its
-  edges. Both sides keep the same spacing per litre. Filtering keeps the break in place, and the live region
+  edges. A name may cross the strip below its caption: any name on a plot under 500 px wide, and on a
+  wider one a name with no clear place beside the strip. Both sides keep the same spacing per litre. Filtering keeps the break in place, and the live region
   announces the omitted interval when the strip is in view.
   `/backpacks` draws the guides needed to bracket the bags. Metric guides run from 15 to 50 g/L in steps of 5,
   then 60, 70, 80 and 95, with 110 for bags above 95 g/L. Imperial guides are 4, 5, 6, 7, 8, 9, 10, 12, 14, 17,
