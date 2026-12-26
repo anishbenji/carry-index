@@ -1,3 +1,4 @@
+import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import { makerId } from "../apps/web/src/scripts/listing-rules.ts";
 import type { GuideUnit } from "../apps/web/test/density-guides.ts";
@@ -7,17 +8,26 @@ import { chartedBags } from "./charted-bags.ts";
 import { exportedListing, exportedModels } from "./drawing-catalogue.ts";
 import { gotoReady, watch } from "./ready.ts";
 
-const LISTS = ["/backpacks", "/backpacks/uhmwpe", "/slings", "/totes", "/duffels"];
+const LISTS = ["/backpacks", "/backpacks/uhmwpe", "/slings", "/pouches", "/totes", "/duffels"];
 
 /** The guides the chart on `path` draws for the versions the exported catalogue lists there. */
 function guides(path: string, unit: GuideUnit): number[] {
-  const types = { "/slings": ["sling", "crossbody"], "/totes": ["tote"], "/duffels": ["duffel"] }[path];
+  const types = {
+    "/slings": ["sling", "crossbody"],
+    "/pouches": ["pouch"],
+    "/totes": ["tote"],
+    "/duffels": ["duffel"],
+  }[path];
   const builds = exportedModels()
     .filter((m) => (types ?? ["backpack"]).includes(m.category))
     .flatMap((m) => m.builds)
     .filter((b) => path !== "/backpacks/uhmwpe" || [b.fabric, ...(b.alsoFabrics ?? [])].includes("uhmwpe"));
   return guidesFor(types ? "slings" : "backpacks", unit, builds);
 }
+
+/** The first filter a reader can press: a volume, or a fabric on a list whose one volume choice is hidden (`/pouches`). */
+const firstFilter = (page: Page) =>
+  page.locator("[data-volume]:visible, .facets fieldset:not([data-volume-group]) button:visible").first();
 
 /** How many tests share a list's bags, so a new bag makes one of them one bag longer. */
 const bagParts = (path: string) => (path === "/backpacks" ? 4 : 2);
@@ -117,7 +127,14 @@ test("the chart retries its module and data, follows the list and keeps the sele
 });
 
 // The size check holds each page's own file to its limit (ADR-0017), so a page may load no other, and none early.
-for (const path of ["/backpacks", "/slings", "/totes", "/duffels", ...FABRIC_PAGES.map(({ id }) => `/backpacks/${id}`)])
+for (const path of [
+  "/backpacks",
+  "/slings",
+  "/pouches",
+  "/totes",
+  "/duffels",
+  ...FABRIC_PAGES.map(({ id }) => `/backpacks/${id}`),
+])
   test(`the chart on ${path} loads its own data file and no other, only as it comes near`, { tag: "@once" }, async ({
     page,
   }) => {
@@ -150,8 +167,8 @@ for (const path of ["/backpacks", "/slings", "/totes", "/duffels", ...FABRIC_PAG
     await expect(frame.locator("output")).toContainText("lb");
     await frame.getByRole("button", { name: "Zoom in" }).click();
     await page.locator("[data-facets-open]").click();
-    await page.locator("[data-volume]").first().click();
-    await expect(page).toHaveURL(/volume=/);
+    await firstFilter(page).click();
+    await expect(page).toHaveURL(path === "/pouches" ? /fabric=/ : /volume=/);
     await frame.scrollIntoViewIfNeeded();
     await expect(frame.getByRole("button", { name: "Clear filters" })).toBeVisible();
     await expect(svg).toHaveAttribute("aria-busy", "false");
@@ -227,7 +244,7 @@ for (const [path, width] of LISTS.flatMap((path) => [390, 1280].map((width) => [
       );
     const before = await places();
     await page.locator("[data-facets-open]").click();
-    await page.locator("[data-volume]:visible").first().click();
+    await firstFilter(page).click();
     await expect(clear).toBeVisible();
     expect(await places()).toEqual(before);
   });
@@ -290,13 +307,20 @@ for (const [path, width] of LISTS.flatMap((path) => [390, 1280].map((width) => [
     }
   });
 }
-for (const path of ["/backpacks", "/slings"])
+for (const [path, types, fabric, label] of [
+  ["/backpacks", ["backpack"], "x-pac", "X-Pac"],
+  ["/slings", ["sling", "crossbody"], "x-pac", "X-Pac"],
+  // Every pouch comes in X-Pac, so that filter would dim none.
+  ["/pouches", ["pouch"], "uhmwpe", "UHMWPE"],
+] as const)
   test(`a fabric filter leaves every bag on ${path} marked in that fabric's colour`, async ({ page }) => {
-    await gotoReady(page, `${path}?fabric=x-pac#map`);
+    await gotoReady(page, `${path}?fabric=${fabric}#map`);
+    // A list on one page asks before it takes a shared filter.
+    if (path === "/pouches") await page.getByRole("button", { name: "Apply shared filters and sort" }).click();
     const plot = page.locator("#vplot");
     await plot.locator("[data-dim]").first().waitFor();
-    const { bags, wrong } = await plot.evaluate((root) => {
-      const key = [...root.querySelectorAll<HTMLElement>("small span")].find((s) => s.textContent === "X-Pac");
+    const { bags, wrong } = await plot.evaluate((root, label) => {
+      const key = [...root.querySelectorAll<HTMLElement>("small span")].find((s) => s.textContent === label);
       const colour = key?.style.getPropertyValue("--ink");
       if (!colour) throw Error("missing key");
       const bags = [...root.querySelectorAll<SVGElement>("[data-point]:not([data-dim])")];
@@ -309,14 +333,89 @@ for (const path of ["/backpacks", "/slings"])
             : [value];
         });
       return {
-        bags: bags.length,
+        bags: bags.map((bag) => bag.dataset.m),
         wrong: bags
           .filter((bag) => ![...bag.querySelectorAll(".build-dot")].flatMap(colours).includes(colour))
           .map((bag) => bag.dataset.m),
       };
-    });
-    expect(bags).toBeGreaterThan(0);
+    }, label);
+    // The rest are dimmed. A bag stays when any of its versions is in the fabric.
+    const matching = exportedModels().filter(
+      (m) =>
+        types.some((type) => type === m.category) &&
+        m.builds.some((b) => [b.fabric, ...(b.alsoFabrics ?? [])].includes(fabric)),
+    );
+    expect(bags.length).toBeGreaterThan(0);
+    expect(bags.sort()).toEqual(matching.map(({ slug }) => slug).sort());
     expect(wrong).toEqual([]);
+  });
+
+for (const matches of [0, 1])
+  test(`a filter that leaves ${matches} of the pouches drops the chosen bag, and clearing it brings every bag back`, async ({
+    page,
+  }) => {
+    const models = exportedModels().map(({ slug, category, builds }) => ({
+      slug,
+      category,
+      fabrics: builds.flatMap((b) => [b.fabric, ...(b.alsoFabrics ?? [])]),
+    }));
+    const pouches = models.filter(({ category }) => category === "pouch");
+    const filter = models
+      .flatMap(({ fabrics }) => fabrics)
+      .map((fabric) => ({ fabric, left: pouches.filter((p) => p.fabrics.includes(fabric)).map((p) => p.slug) }))
+      .find(({ left }) => left.length === matches);
+    if (!filter) throw new Error(`no fabric leaves ${matches} of the pouches`);
+    const other = pouches.find(({ slug }) => !filter.left.includes(slug))?.slug;
+
+    await gotoReady(page, `/pouches?fabric=${filter.fabric}#map`);
+    const plot = page.locator("#vplot");
+    await plot.scrollIntoViewIfNeeded();
+    const svg = plot.locator("svg.chart");
+    const pick = plot.locator("select");
+    const lit = plot.locator("[data-point]:not([data-dim])");
+    const slugs = () => lit.evaluateAll((all) => all.map((el) => (el as SVGElement).dataset.m).sort());
+    const hint = await plot.locator("output").textContent();
+    await expect(lit).toHaveCount(pouches.length);
+    const chosen = (await plot.locator(`[data-m="${other}"]`).getAttribute("data-point")) ?? "";
+    await pick.selectOption(chosen);
+    await expect(plot.locator(".hot")).toHaveAttribute("data-point", chosen);
+
+    await page.getByRole("button", { name: "Apply shared filters and sort" }).click();
+    await expect(plot.locator(".plot-controls > b")).toHaveText(new RegExp(` · ${matches} of ${pouches.length}$`));
+    await expect(svg).toHaveAttribute("aria-busy", "false");
+    await expect(pick.locator("option")).toHaveCount(matches + 1);
+    await expect(pick).toHaveValue("-1");
+    await expect(plot.locator(".hot")).toHaveCount(0);
+    await expect(svg).not.toHaveClass(/active/);
+    await expect(plot.locator("output")).toHaveText(hint ?? "");
+    expect(await slugs()).toEqual(filter.left);
+    await expect(plot.locator("[data-dim] text")).toHaveCount(0);
+    await expect(lit.filter({ has: page.locator("text") })).toHaveCount(matches);
+    await expect(plot.getByRole("button", { name: "Zoom to these" })).toHaveAttribute(
+      "aria-disabled",
+      String(!matches),
+    );
+    // A dimmed mark takes no click.
+    const mark = plot.locator(`[data-m="${other}"] .build-dot`).last();
+    await mark.evaluate((el) => el.scrollIntoView({ block: "center" }));
+    const box = await mark.boundingBox();
+    if (!box) throw new Error("missing mark");
+    await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+    await expect(pick).toHaveValue("-1");
+    if (matches) {
+      await pick.selectOption({ index: 1 });
+      await expect(plot.locator(".hot")).toHaveAttribute("data-m", filter.left[0] ?? "");
+    }
+
+    await plot.getByRole("button", { name: "Clear filters" }).click();
+    await expect(page).not.toHaveURL(/fabric=/);
+    await expect(plot.locator("[data-dim]")).toHaveCount(0);
+    await expect(svg).toHaveAttribute("aria-busy", "false");
+    await expect(pick.locator("option")).toHaveCount(pouches.length + 1);
+    expect(await slugs()).toEqual(pouches.map(({ slug }) => slug).sort());
+    await expect(lit.filter({ has: page.locator("text") })).toHaveCount(pouches.length);
+    await pick.selectOption(chosen);
+    await expect(plot.locator(".hot")).toHaveAttribute("data-m", other ?? "");
   });
 
 /** A maker whose backpacks are all in one fabric other than nylon, so its filter leaves one colour in the chart's key and

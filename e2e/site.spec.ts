@@ -769,9 +769,14 @@ const FABRIC_NOTES: Readonly<Record<string, string>> = {
 /** Each nylon a maker calls its own, by how its name starts, and the maker's section it links to. */
 const MAKER_NYLONS: readonly (readonly [RegExp, string])[] = [
   [/^Axoflux/, "/fabrics/nylon-makers#alpaka"],
-  [/^(?:Element Coated|Coated Baida|Dura Lite)/, "/fabrics/nylon-makers#bellroy"],
+  [/^(?:Baida Nylon|Element Coated|Coated Baida|Dura Lite)/, "/fabrics/nylon-makers#bellroy"],
   [/^(?:840d ballistic nylon 6|420d High Tenacity Nylon|210d HT nylon 6,6)/, "/fabrics/nylon-makers#evergoods"],
+  [/^CarbonLite/, "/fabrics/nylon-makers#fyro"],
+  [/^Urban Ripstop/, "/fabrics/nylon-makers#moment"],
+  [/^NEO Shield/, "/fabrics/nylon-makers#niid"],
   [/^(?:Versa|Mono) Shell/, "/fabrics/nylon-makers#peak-design"],
+  [/^(?:Baby Ballistic|MANDARIN)/, "/fabrics/nylon-makers#pioneer-carry"],
+  [/^Everlast Nylon/, "/fabrics/nylon-makers#scarters"],
 ];
 
 /** The one shell fabric of a version made in one, and the note it links to. */
@@ -827,8 +832,9 @@ test("every fabric name linked on a bag page goes to a note the site has, at a s
   }
   expect(hrefs.size).toBeGreaterThan(0);
   for (const href of hrefs) {
-    const response = await page.goto(href);
-    expect(response?.status(), href).toBe(200);
+    // Two sections of one page in a row load it once, and the second goto has no response to read a status from.
+    expect((await request.get(href)).status(), href).toBe(200);
+    await page.goto(href);
     const { hash } = new URL(page.url());
     if (hash) await expect(page.locator(hash), href).toHaveCount(1);
   }
@@ -1490,13 +1496,15 @@ for (const [path, list, where] of TABLES) {
   });
 }
 
-test("on a phone the chart draws its text at full size and scrolls sideways", { tag: "@phone-light" }, async ({
+test("on a phone the chart draws its text at full size and fits the screen", { tag: "@phone-light" }, async ({
   page,
 }) => {
   await page.setViewportSize({ width: 375, height: 740 });
   await page.goto("/pouches");
-  await page.locator("#map").scrollIntoViewIfNeeded();
-  const sizes = await page.locator("svg.chart text").evaluateAll((texts) =>
+  await page.locator("#vplot").scrollIntoViewIfNeeded();
+  await page.locator("#vplot [data-point]").first().waitFor();
+  const chart = page.locator("svg.chart");
+  const sizes = await chart.locator("text").evaluateAll((texts) =>
     texts
       .filter((el) => el.checkVisibility())
       .map((el) => {
@@ -1507,10 +1515,14 @@ test("on a phone the chart draws its text at full size and scrolls sideways", { 
   );
   expect(sizes.length).toBeGreaterThan(0);
   expect(Math.min(...sizes)).toBeGreaterThanOrEqual(10.99);
-  const region = page.getByRole("region", { name: "Weight against volume chart", exact: true });
-  await expect(region).toBeVisible();
-  const wrap = await page.locator(".chart-wrap").evaluate((el) => ({ scroll: el.scrollWidth, width: el.clientWidth }));
-  expect(wrap.scroll).toBeGreaterThan(wrap.width);
+  await expect(page.getByRole("img", { name: /^Weight against volume/ })).toBeVisible();
+  const { left, right } = await chart.evaluate((el) => {
+    const box = el.getBoundingClientRect();
+    return { left: box.left, right: box.right };
+  });
+  expect(left).toBeGreaterThanOrEqual(0);
+  expect(right).toBeLessThanOrEqual(375);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
 });
 
 test("each card keeps its labels with their values at phone widths (G1)", { tag: "@phone-light" }, async ({ page }) => {
@@ -1751,16 +1763,6 @@ test("the header fits: section links that never scroll, in as few rows as the wi
       });
     }
   }
-});
-
-test("printed, the chart fits the page instead of keeping its screen minimum width", { tag: "@light" }, async ({
-  page,
-}) => {
-  await page.goto("/pouches");
-  await page.emulateMedia({ media: "print" });
-  expect(await page.locator("svg.chart").evaluate((el) => getComputedStyle(el).minWidth)).toBe("0px");
-  await page.emulateMedia({ media: "screen" });
-  expect(await page.locator("svg.chart").evaluate((el) => getComputedStyle(el).minWidth)).toBe("860px");
 });
 
 test("a phone's note header keeps the Site landmark, and the keyboard goes wordmark, links, theme", {

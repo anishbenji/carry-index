@@ -770,6 +770,7 @@ it("separates only the lazy weight chart pair on /backpacks, a fabric's page and
   expect(measure(frame + extra.map((f) => `<div data-src="/${f}"></div>`).join("")).files).toEqual(extra);
   expect(measure(`${frame}<script src="/${js}"></script>`).files).toContain(js);
   expect(measure(frame, "slings.html").files).toEqual([]);
+  expect(measure(frame, "pouches.html").files).toEqual([]);
   expect(measure(frame, "totes.html").files).toEqual([]);
   expect(measure(frame, "duffels.html").files).toEqual([]);
   expect(measure(frame, "backpacks/uhmwpe.html").files).toEqual([]);

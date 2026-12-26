@@ -33,8 +33,8 @@ export function buildSwitchCss(max: number = MAX_BUILDS, switchReferences = fals
 /**
  * The listing's stylesheet as inlined: the processed `src/listing.css`, the build switch rules for up to `builds`
  * builds (the listing's `maxBuilds`; every build a model may have when not given), the drawings' scale and geometry rules
- * (`listingGeometryCss` in `build/drawings.ts`), when given, and, when the listing has a chart, its line slots' angles
- * (`chartSlotCss` in `src/chart.ts`).
+ * (`listingGeometryCss` in `build/drawings.ts`), when given, and, when the listing has a chart, its rules
+ * (`src/weight/plot.css`).
  */
 export function listingStylesheet(css: string, drawingRules = "", chartCss = "", builds = MAX_BUILDS): string {
   return `${css}\n${buildSwitchCss(builds)}${drawingRules}${chartCss === "" ? "" : `${chartCss}\n`}`;
