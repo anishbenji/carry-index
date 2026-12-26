@@ -770,7 +770,10 @@ const FABRIC_NOTES: Readonly<Record<string, string>> = {
 const MAKER_NYLONS: readonly (readonly [RegExp, string])[] = [
   [/^Axoflux/, "/fabrics/nylon-makers#alpaka"],
   [/^(?:Baida Nylon|Element Coated|Coated Baida|Dura Lite)/, "/fabrics/nylon-makers#bellroy"],
-  [/^(?:840d ballistic nylon 6|420d High Tenacity Nylon|210d HT nylon 6,6)/, "/fabrics/nylon-makers#evergoods"],
+  [
+    /^(?:840D ballistic nylon 6|420D high-tenacity nylon|210D high-tenacity nylon 6,6)/,
+    "/fabrics/nylon-makers#evergoods",
+  ],
   [/^CarbonLite/, "/fabrics/nylon-makers#fyro"],
   [/^Urban Ripstop/, "/fabrics/nylon-makers#moment"],
   [/^NEO Shield/, "/fabrics/nylon-makers#niid"],

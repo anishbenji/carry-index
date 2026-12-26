@@ -3070,6 +3070,12 @@ ecopak-eplx600-multicam-fabric:
   publisher: Challenge Sailcloth
   archived: null
   last_ok: '2026-12-16'
+ula-fabrics:
+  url: https://www.ula-equipment.com/fabrics/
+  kind: maker-page
+  publisher: ULA Equipment
+  archived: null
+  last_ok: '2026-12-26'
 ula-30l-robic-dragonfly:
   url: https://www.ula-equipment.com/product/dragonfly/
   kind: maker-page

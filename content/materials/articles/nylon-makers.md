@@ -26,9 +26,9 @@ The standard [Allpa 18L](/bags/cotopaxi-allpa-18l-daypack) uses recycled 840D ba
 
 ## EVERGOODS {#evergoods}
 
-- **840d ballistic nylon 6:** a balanced ballistic weave with a PU back, for CIVIC shells, duffels and slings *(maker claim)* [^19].
-- **420d High Tenacity Nylon:** for travel and mountain shells and CIVIC linings *(maker claim)* [^19]. It is nylon 6 in Solution Dyed Black and nylon 6,6 in the other colours *(maker claim)* [^20][^21][^22][^23]. The CIVIC Travel Bag [35L](/bags/evergoods-civic-travel-bag-35l) comes only in Solution Dyed Black, so it is nylon 6 *(maker claim)* [^20].
-- **210d HT nylon 6,6:** for cubes, linings and the shell of the MOUNTAIN Panel Loader *(maker claim)* [^19][^24].
+- **840D ballistic nylon 6:** a balanced ballistic weave with a PU back, for CIVIC shells, duffels and slings *(maker claim)* [^19].
+- **420D high-tenacity nylon:** for travel and mountain shells and CIVIC linings *(maker claim)* [^19]. It is nylon 6 in Solution Dyed Black and nylon 6,6 in the other colours *(maker claim)* [^20][^21][^22][^23]. The CIVIC Travel Bag [35L](/bags/evergoods-civic-travel-bag-35l) comes only in Solution Dyed Black, so it is nylon 6 *(maker claim)* [^20].
+- **210D high-tenacity nylon 6,6:** for cubes, linings and the shell of the MOUNTAIN Panel Loader *(maker claim)* [^19][^24].
 
 In 2019 Carryology reported that EVERGOODS uses INVISTA's nylon 6,6 without the CORDURA label [^25].
 
@@ -65,4 +65,4 @@ In 2019 Carryology reported that EVERGOODS uses INVISTA's nylon 6,6 without the 
 
 ## ULA Equipment {#ula}
 
-A 400D Robic ripstop with a 3-pass PU coat and a C0 DWR is its standard fabric *(maker claim)* [^42][^43]. The Robic versions of the Dragonfly [30L](/bags/ula-dragonfly-30l) and [36L](/bags/ula-dragonfly-36l) use it in most colours, and 330D Robic in Brushed Green *(maker claim)* [^44][^45].
+Its standard fabric is 400 ROBIC, a nylon ripstop with a 3-pass PU coat and a C0 DWR *(maker claim)* [^42]. ULA describes its Robic as 420-denier *(maker claim)* [^43]. The Robic versions of the Dragonfly [30L](/bags/ula-dragonfly-30l) and [36L](/bags/ula-dragonfly-36l) use it in most colours, and 330D Robic in Brushed Green *(maker claim)* [^44][^45].
