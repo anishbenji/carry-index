@@ -247,16 +247,13 @@ const fabricIn = (catalogue: PublicCatalogue, fabric: string): PublicModel[] =>
 // Record after inspecting the two stills. Each pair is one intersection of painted outlines.
 const reviewedPhonePairs = [
   "able-carry-daily-plus-21l / aer-city-pack-pro-2-20l",
-  "able-carry-daily-plus-21l / ctactical-ct15-lite",
   "able-carry-daily-plus-21l / goruck-gr1-21l",
   "able-carry-max-edc / evergoods-civic-travel-bag-26l",
   "aer-city-pack-2 / goruck-bullet-ruck-laptop-16l",
   "aer-city-pack-2 / goruck-gr0-x-pac-16l",
-  "aer-city-pack-pro-2-20l / rework-toshi-pack-20l-v2",
   "aer-city-pack-pro-2-24l / matador-24l-adventure-pack",
   "aer-city-pack-pro-2-24l / pioneer-carry-panda-pack",
   "aer-city-pack-pro-2-24l / scarters-terminal-backpack-t2",
-  "aer-travel-pack-4-28l / ctactical-ct15-plus",
   "aer-travel-pack-4-28l / ctactical-ct15-plus",
   "aer-travel-pack-4-28l / ctactical-ct15-plus",
   "aer-travel-pack-4-35l / tortuga-travel-backpack-34l",
@@ -266,7 +263,6 @@ const reviewedPhonePairs = [
   "ctactical-ct15-lite / dsptch-daypack",
   "ctactical-ct15-lite / fyro-tenax-22l",
   "ctactical-ct15-plus / ctactical-ct21-lite",
-  "ctactical-ct15-plus / evergoods-civic-travel-bag-26l",
   "ctactical-ct15-plus / peak-design-travel-backpack-30l",
   "ctactical-ct21-lite / mission-workshop-meridian-ls",
   "ctactical-ct21-lite / rework-toshi-pack-25l-v2",
@@ -275,22 +271,17 @@ const reviewedPhonePairs = [
   "evergoods-civic-half-zip-22l / peak-design-travel-backpack-20l",
   "evergoods-civic-half-zip-26l / pioneer-carry-panda-pack",
   "evergoods-civic-half-zip-26l / rework-toshi-pack-25l-v2",
-  "evergoods-civic-travel-bag-20l / goruck-bullet-ruck-double-compartment-18l",
   "evergoods-civic-travel-bag-26l / peak-design-travel-backpack-30l",
   "evergoods-mountain-panel-loader-22l / peak-design-city-backpack-22l",
   "evergoods-mountain-panel-loader-22l / ula-cicada-22l",
   "goruck-bullet-ruck-classic-15l / peak-design-city-backpack-15l",
   "goruck-bullet-ruck-laptop-16l / goruck-gr0-x-pac-16l",
-  "matador-24l-adventure-pack / rework-toshi-pack-25l-v2",
   "peak-design-city-backpack-22l / ula-cicada-22l",
-  "pioneer-carry-panda-pack / rework-toshi-pack-25l-v2",
 ];
 const reviewedWidePairs = [
   "aer-city-pack-2 / goruck-bullet-ruck-laptop-16l",
   "aer-city-pack-2 / goruck-gr0-x-pac-16l",
   "aer-city-pack-pro-2-24l / matador-24l-adventure-pack",
-  "ctactical-ct15-plus / peak-design-travel-backpack-30l",
-  "evergoods-mountain-panel-loader-22l / peak-design-city-backpack-22l",
 ];
 const reviewedSlingPairs = {
   348: [
