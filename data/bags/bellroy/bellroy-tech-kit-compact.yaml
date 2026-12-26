@@ -53,15 +53,15 @@ variants:
   weight_g: 120
   dims_cm: { h: 12.5, w: 18, d: 5.5 }
   as_written:
-    weight: '120 g'
-    dims: '12.5 × 18 × 5.5 cm'
+    weight: '120 g (4.2oz)'
+    dims: '12.5 × 18 × 5.5 cm (4.9 × 7.1 × 2.2in)'
   units:
     weight:
       metric: { g: 120, from: maker }
-      imperial: { lb: 0.26, from: converted }
+      imperial: { lb: 0.26, shown: 4.2 oz, from: maker }
     dims:
       metric: { cm: [12.5, 18, 5.5], from: maker }
-      imperial: { in: [4.9, 7.1, 2.2], from: converted }
+      imperial: { in: [4.9, 7.1, 2.2], from: maker }
   price:
     amount: 55
     currency: USD
