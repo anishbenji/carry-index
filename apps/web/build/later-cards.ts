@@ -105,11 +105,11 @@ const paneVersion = (node: CardNode): string | undefined =>
         .find(Boolean)
     : undefined;
 
-/** The two files for all cards outside the HTML page starting at `start`. */
-export function laterFiles(html: string, start = 0, script = ""): LaterFiles {
+/** Reads a whole list once. Each of its numbered pages, starting at `start`, then has two files for all other cards. */
+export function laterList(html: string): (start?: number, script?: string) => LaterFiles {
   const list = /<ol class="cards"[^>]*>([\s\S]*?)<\/ol>/.exec(html)?.[1];
   if (list === undefined) throw new Error("later cards: the page has no list");
-  const cards = readMarkup(list).filter((_, i) => i < start || i >= start + CARDS_IN_HTML);
+  const cards = readMarkup(list);
   const rows = cards.map((card): LaterRow => {
     const nodes = within(card);
     const switches = nodes.filter((node) => attribute(node, "data-vol") !== "");
@@ -128,16 +128,21 @@ export function laterFiles(html: string, start = 0, script = ""): LaterFiles {
       ]),
     ];
   });
-  const build = createHash("sha256")
-    .update(script)
-    .update(JSON.stringify([rows, cards]))
-    .digest("hex")
-    .slice(0, 8);
-  return {
-    build,
-    files: new Map([
-      [laterPath("index", build), JSON.stringify({ build, rows })],
-      [laterPath("data", build), JSON.stringify({ build, cards })],
-    ]),
+  // On a long list nearly every card is in every page's files, so each is written as JSON once.
+  const [rowTexts, cardTexts] = [rows, cards].map((items) => items.map((item) => JSON.stringify(item)));
+  return (start = 0, script = "") => {
+    const others = (texts: string[] = []) =>
+      `[${texts.filter((_, i) => i < start || i >= start + CARDS_IN_HTML).join(",")}]`;
+    const [rowsJson, cardsJson] = [others(rowTexts), others(cardTexts)];
+    const build = createHash("sha256").update(script).update(`[${rowsJson},${cardsJson}]`).digest("hex").slice(0, 8);
+    return {
+      build,
+      files: new Map([
+        [laterPath("index", build), `{"build":"${build}","rows":${rowsJson}}`],
+        [laterPath("data", build), `{"build":"${build}","cards":${cardsJson}}`],
+      ]),
+    };
   };
 }
+
+export const laterFiles = (html: string, start?: number, script?: string): LaterFiles => laterList(html)(start, script);
