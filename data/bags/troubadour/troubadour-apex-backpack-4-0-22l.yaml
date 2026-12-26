@@ -1,0 +1,193 @@
+model:
+  id: troubadour-apex-backpack-4-0-22l
+  brand: troubadour
+  label: Apex Backpack 4.0 22L
+  family: Apex
+  category: backpack
+  sub_styles:
+  - daypack
+  carry_modes:
+  - backpack_straps
+  - hand
+  use:
+  - edc
+  - travel
+  build_class: structured
+  drawings:
+  - file: drawings/troubadour-apex-backpack-4-0-22l/sketch/troubadour-apex-backpack-4-0-22l-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/troubadour-apex-backpack-4-0-22l/sketch/troubadour-apex-backpack-4-0-22l-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/troubadour-apex-backpack-4-0-22l/sketch/troubadour-apex-backpack-4-0-22l-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/troubadour-apex-backpack-4-0-22l/sketch/troubadour-apex-backpack-4-0-22l-sketch-side.svg
+    kind: drawing
+    view: side
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/troubadour-apex-backpack-4-0-22l/sketch/troubadour-apex-backpack-4-0-22l-sketch-open.svg
+    kind: drawing
+    view: open
+    label: Main compartment
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews:
+  - source: pack-hacker-troubadour-apex-backpack-4-0
+    covers: The back panel and straps are comfortable over long carries. Full pockets take space from the main compartment.
+    used_for: []
+  - source: outdoorgearlab-troubadour-apex-backpack-4-0
+    covers: The pack spreads weight well and the laptop sleeve holds a device firmly. Some water got in during a spray test.
+    used_for: []
+  pitch:
+    text: A structured office backpack with a separate rear compartment for a laptop and tablet.
+    basis: ours
+    decided: '2026-12-23'
+    source: troubadour-apex-backpack-4-0-22l
+variants:
+- id: apex-backpack-4-0-22l-fortiweave
+  name: Apex Backpack 4.0 22L
+  page: troubadour-apex-backpack-4-0-22l
+  link:
+    url: https://www.troubadourgoods.com/products/apex-backpack
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell:
+    - troubadour-fortiweave
+    shell_as_written: Recycled FortiWeave fabric
+  volume_l: 22
+  weight_g: 1220
+  dims_cm:
+    h: 48
+    w: 32
+    d: 15
+  as_written:
+    weight: 2.7lb | 1.22kg
+    dims: Height 18.9" | 48 cm, Width 12.6" | 32 cm, Depth 5.9" | 15 cm
+    volume: 22L
+    laptop: 22L | 17" laptop
+  units:
+    weight:
+      metric:
+        g: 1220
+        from: maker
+      imperial:
+        lb: 2.7
+        from: maker
+    dims:
+      metric:
+        cm:
+        - 48
+        - 32
+        - 15
+        from: maker
+      imperial:
+        in:
+        - 18.9
+        - 12.6
+        - 5.9
+        from: maker
+  laptop:
+    max_in: 17
+    type: suspended, padded sleeve
+  price:
+    amount: 279
+    currency: USD
+    seller: troubadour
+  colourways:
+  - name: Black
+  - name: Basalt Blue
+  - name: Nomad Grey
+  - name: Obsidian Green
+  warranty: Troubadour covers manufacturing faults for 5 years.
+  checks:
+  - date: '2026-12-24'
+    source: troubadour-apex-backpack-4-0-22l
+    basis: page
+    method: US product page, Details, Features and Dimensions
+    fields:
+    - name
+    - volume_l
+    - weight_g
+    - dims_cm
+    - fabric.shell
+    - laptop
+    - price
+    - colourways
+    note: Pack Hacker lists a 16 in laptop compartment. OutdoorGearLab gives 1.18 kg (2.6 lb). The maker's figures are used.
+  - date: '2026-12-24'
+    source: troubadour-guarantee
+    basis: page
+    method: Maker guarantee text
+    fields:
+    - warranty
+  card:
+    opens: null
+    laptop_access:
+      value: own_compartment
+      basis: page
+      source: outdoorgearlab-troubadour-apex-backpack-4-0
+      read: '2026-12-24'
+      quote: the sleeve sits in its own zippered compartment against the back of the bag
+    laptop_fits: null
+    zips:
+    - words: Waterproof zips
+      basis: page
+      source: troubadour-apex-backpack-4-0-22l
+      read: '2026-12-24'
+      quote: waterproof zippers and lining
+    - words: Lockable zips
+      basis: page
+      source: troubadour-apex-backpack-4-0-22l
+      read: '2026-12-24'
+      quote: Lockable zippers
+    max_load: null
+    hip_belt:
+      value: none
+      basis: page
+      source: pack-hacker-troubadour-apex-backpack-4-0
+      read: '2026-12-24'
+      quote: there’s no sternum strap or hip belt on the Troubadour Goods Apex Backpack 4.0
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets:
+      value:
+        count: 2
+        kind: external
+      words: one with a zip
+      basis: page
+      source: troubadour-apex-backpack-4-0-22l
+      read: '2026-12-24'
+      quote: Two deep 3D bottle pockets – one with zip-safe closure
+    hidden_pocket: null
+    luggage_pass_through:
+      value: true
+      basis: page
+      source: troubadour-apex-backpack-4-0-22l
+      read: '2026-12-24'
+      quote: Integrated luggage sleeve
+features:
+- id: troubadour-apex-backpack-4-0-22l-feature
+  text: You can carry a bottle in the open side pocket and zip small items into the other.
+  scope: design
+  status: approved
+  sources:
+  - pack-hacker-troubadour-apex-backpack-4-0
+  applies_to:
+  - apex-backpack-4-0-22l-fortiweave
+claims: []
