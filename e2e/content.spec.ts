@@ -261,10 +261,20 @@ test("every same-site link on the content pages resolves, to an element when it 
     }
   }
   expect(sawContactMailto).toBe(true);
+  // Every bag adds a linked page, so these are fetched and parsed, not opened. The parser runs on a blank page because
+  // the site's Trusted Types rule refuses it.
+  await page.goto("about:blank");
   for (const [path, anchors] of internal) {
-    const response = await page.goto(path);
-    expect(response?.status(), path).toBe(200);
-    const missing = await page.evaluate((ids) => ids.filter((id) => !document.getElementById(id)), [...anchors]);
+    const response = await page.request.get(path);
+    expect(response.status(), path).toBe(200);
+    if (anchors.size === 0) continue;
+    const missing = await page.evaluate(
+      ({ html, ids }) => {
+        const linked = new DOMParser().parseFromString(html, "text/html");
+        return ids.filter((id) => !linked.getElementById(id));
+      },
+      { html: await response.text(), ids: [...anchors] },
+    );
     expect(missing, path).toEqual([]);
   }
 });
