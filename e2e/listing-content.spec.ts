@@ -227,8 +227,8 @@ test("a range breaks after its dash in a half-width spec cell at 320 px instead 
   tag: "@phone-light",
 }, async ({ page }) => {
   // A bag whose versions differ in grams per litre shows their range on its page.
-  const ranged = ({ builds }: { builds: readonly { gramsPerLitre: number }[] }) =>
-    new Set(builds.map((build) => build.gramsPerLitre)).size > 1;
+  const ranged = ({ builds }: { builds: readonly { gramsPerLitre: number | null }[] }) =>
+    new Set(builds.flatMap((build) => build.gramsPerLitre ?? [])).size > 1;
   const real = exportedModels().filter(ranged);
   const bag = CATALOGUE.models.find(ranged);
   const host = real[0];

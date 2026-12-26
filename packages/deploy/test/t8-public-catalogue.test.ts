@@ -65,6 +65,7 @@ const build = {
   opening: "Front-loading",
   laptopInches: 15.5,
   madeIn: { country: "Testland", source, checked: "2026-11-17" },
+  capacitySource: { name: "Example Maker", url: "https://maker.example.com/p", checked: "2026-11-13", archived },
   weightSource: { name: "Example Maker", url: "https://maker.example.com/p", checked: "2026-11-13", archived },
   priceSource: { name: "Example Maker", url: "https://maker.example.com/p", checked: "2026-11-13", archived },
   dimensionsSource: { name: "Example Maker", url: "https://maker.example.com/p", checked: "2026-11-13", archived },

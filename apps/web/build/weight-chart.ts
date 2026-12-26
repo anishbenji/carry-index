@@ -3,7 +3,7 @@ import type { Fabric, PublicBuild, PublicModel, WeightChart } from "@cj/schema";
 import { chartName } from "../src/chart.ts";
 import { buildFabrics, fabricNames, formatFabric } from "../src/format.ts";
 import { formatPounds } from "../src/scripts/units.ts";
-import { allVersions, modelSummary, versionName } from "../src/view.ts";
+import { allVersions, isSized, modelSummary, sizedModels, versionName } from "../src/view.ts";
 import type { Shape } from "../src/weight/draw.ts";
 import { draw, records } from "../src/weight/draw.ts";
 import type { ScaleName } from "./weight-scale.ts";
@@ -44,16 +44,18 @@ const SHORT_CHART = 12;
  * `oneFabric` is the fabric every version listed shares: the readout names each bag's versions in place of it. A version
  * in two fabrics is a point in each at the same place, which the chart draws as one mark.
  */
-export async function weightAssets(source: readonly PublicModel[], scale: ScaleName = "backpacks", oneFabric?: Fabric) {
+export async function weightAssets(models: readonly PublicModel[], scale: ScaleName = "backpacks", oneFabric?: Fabric) {
+  const source = sizedModels(models);
   const short = source.length <= SHORT_CHART;
   // The first point gets the largest mark: the lightest version on sale.
   const last = (m: PublicModel, b: PublicBuild) => Number(!modelSummary(m).current.includes(b));
-  const models: WeightChart["models"] = source.map((m) => [
+  const points: WeightChart["models"] = source.map((m) => [
     m.slug,
     `${m.brand} ${m.name}`,
     chartName(m),
     ["structured", "ultralight", "packable"].indexOf(m.buildClass),
     m.builds
+      .filter(isSized)
       .toSorted((a, b) => last(m, a) - last(m, b) || a.weightGrams - b.weightGrams)
       .flatMap((b) => {
         const ownName = allVersions(m).length > 1 ? versionName(b) : "";
@@ -67,7 +69,7 @@ export async function weightAssets(source: readonly PublicModel[], scale: ScaleN
         ]);
       }),
   ]);
-  const bags = records(models);
+  const bags = records(points);
   const dimensions = chartScale(bags, scale);
   const files = new Map<string, string>();
   function asset(kind: string, ext: string, text: string) {
@@ -99,13 +101,13 @@ export async function weightAssets(source: readonly PublicModel[], scale: ScaleN
   }
   const phone = await picture(348, short ? 560 : 1000),
     wide = await picture(1082, short ? 560 : 1120);
-  const data: WeightChart = { models, phone: phone.packed, wide: wide.packed, scale: dimensions };
+  const data: WeightChart = { models: points, phone: phone.packed, wide: wide.packed, scale: dimensions };
   return {
     files,
     frame: {
       fabrics: oneFabric
         ? []
-        : fabrics.map((name, i) => (models.some((m) => m[4].some((b) => b[2] === i)) ? name : "")),
+        : fabrics.map((name, i) => (points.some((m) => m[4].some((b) => b[2] === i)) ? name : "")),
       short,
       sizes: bags.some((b) => new Set(b.builds.map((d) => `${d.litres} ${d.grams}`)).size > 1),
       bars: bags.some((b) => b.maxG > b.minG && b.minL === b.maxL),
