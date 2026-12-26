@@ -69,7 +69,6 @@ export function BackpacksPage(props: {
   graflyte?: readonly PublicModel[];
   drawings: Readonly<Record<string, DrawingSet>>;
   drawingScales?: DrawingScales | undefined;
-  cardGeometry?: boolean;
   references?: PublicCatalogue["references"] | undefined;
   later?: LaterBags | undefined;
   fabric?: FabricPage | undefined;
@@ -137,7 +136,6 @@ export function BackpacksPage(props: {
       pxPerMm={bagPxPerMm(scales, model)}
       rank={ranks?.get(model.slug)}
       combined={!!props.group}
-      geometry={props.cardGeometry}
       filtered
     />
   );

@@ -233,8 +233,23 @@
   flex-wrap: wrap;
   justify-content: center;
   align-items: flex-end;
-  gap: 1.25rem;
+  --gap: 1.25rem;
+  gap: var(--gap);
   padding: 0 0 0 1.25rem;
+}
+/* Beside a row's views, half its width moves them so that stacked bodies share a middle. It takes no gap of its own. */
+.pad {
+  /* Where a row has no room for it, it gives way before a view does. */
+  flex: 0 9999 auto;
+  min-width: 0;
+  height: 1px;
+  margin-inline-end: calc(-1 * var(--gap));
+}
+.pad.after {
+  margin-inline: calc(-1 * var(--gap)) 0;
+}
+.pad.alone {
+  margin-inline: 0;
 }
 /* Only where :has() works, and the card has one column, does the views switch hide a pair; without :has() every build
    and view shows, and the switches, which would do nothing, are hidden. */
@@ -274,41 +289,45 @@
   font-weight: 700;
   color: var(--t);
 }
-/* The height line: as long as its hidden strut (the published height), from the body's base (the build's rules lift it
-   there), with the label laid over the strut in one grid cell. The switch only hides inactive lines, preserving this flex layout. */
+/* The height line: as long as its hidden strut (the published height), with the label laid over the strut in one grid
+   cell. The `svg` after it, at its lower right, holds it up at the body's base and left of the widest view above or
+   below. */
 .dh {
   position: absolute;
   bottom: 0;
   right: 100%;
   margin-right: 0.3rem;
+  display: grid;
+}
+.dh > svg {
+  grid-area: 2 / 2;
+}
+.dh > span {
   border-right: 1px solid var(--a);
-  display: flex;
+  display: grid;
   align-items: center;
   writing-mode: vertical-rl;
   transform: rotate(180deg);
   padding-left: 0.15rem;
 }
-.dh > span {
-  display: grid;
-  align-items: center;
-}
 .dh > span > * {
   grid-area: 1 / 1;
 }
-.dh svg {
+.dh :where(span) svg {
   width: 1px;
 }
-/* A width or depth line is as long as its `svg`, which the label may outgrow on both sides; neither widens the view. */
+/* A width or depth line sits 10px under the lowest ink in its row, which the build's spacer over it reaches. It is as
+   long as its `svg`, which the label may outgrow on both sides; neither widens the view. */
 .dw {
   align-self: stretch;
   contain: inline-size;
-  margin-top: 0.3rem;
+  margin-top: 10px;
   display: flex;
   justify-content: center;
   text-align: center;
   white-space: nowrap;
 }
-.dw svg {
+:is(.dw, .vlab) svg {
   flex: none;
   height: 0;
 }
@@ -319,6 +338,7 @@
 }
 .vlab {
   font-weight: 600;
+  white-space: nowrap;
 }
 /* A card's spec grid rules each cell with a 1 px shadow in the 1 px gap, inside the grid's own border. */
 .bp .specs {

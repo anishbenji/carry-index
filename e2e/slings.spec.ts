@@ -6,7 +6,7 @@ import { BODY_BOXES, DRAWINGS } from "../apps/web/src/drawings.ts";
 import { CARDS_IN_HTML } from "../apps/web/src/routes.ts";
 import { modelsByLightest } from "../apps/web/src/view.ts";
 import { cardFigures } from "./card-figures.ts";
-import { exportedModels } from "./drawing-catalogue.ts";
+import { exportedDrawingSets, exportedModels, framedShare } from "./drawing-catalogue.ts";
 import { cardPages, comparisonOf, watch } from "./ready.ts";
 
 const shared = "/slings?type=sling&style=sacoche&sort=weight-desc#type=crossbody";
@@ -237,9 +237,15 @@ test("each card paints its listing views with rulers and a reachable final view"
           if (el instanceof HTMLImageElement) await el.decode();
         });
         await expect(image).toBeInViewport();
-        expect(await image.evaluate((el) => el.getBoundingClientRect().height)).toBeGreaterThanOrEqual(
-          drawingMinHeight("sling"),
-        );
+        const { src, height } = await image.evaluate((el) => ({
+          src: el.getAttribute("src"),
+          height: el.getBoundingClientRect().height,
+        }));
+        const drawing = Object.values(exportedDrawingSets()[slug ?? ""] ?? {})
+          .flat()
+          .find((each) => each?.src === src);
+        // The least height is the drawing's in its committed frame, which the scales are worked out in.
+        expect(Math.round(height * framedShare(drawing))).toBeGreaterThanOrEqual(drawingMinHeight("sling"));
       }
     }
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);

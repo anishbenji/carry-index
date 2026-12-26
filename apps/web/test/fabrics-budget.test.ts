@@ -12,12 +12,12 @@ import {
   largestPassingSize,
   loadRouteBudgets,
 } from "../../../packages/checks/src/route-budgets.ts";
-import { listingGeometryCss } from "../build/drawings.ts";
 import { postOf } from "../build/journal.ts";
 import { CARDS_IN_HTML, fabricLists, isBackpack } from "../build/later-cards.ts";
 import * as inputs from "../build/load-site.ts";
 import { CSS_BUDGET_BYTES } from "../build/site.ts";
-import { DRAWING_BANDS, DRAWING_OVERRIDES, drawingScales } from "../src/drawing-scale.ts";
+import { openingKey } from "../src/drawing-sets.ts";
+import { tiltedCss } from "../src/drawings.ts";
 import { backpackFallbacks } from "../src/routes.ts";
 import config from "../vite.config.ts";
 import { shareDrawings } from "./share-drawings.ts";
@@ -136,12 +136,12 @@ function heaviest(): string[] {
   const { catalogue, drawings } = real;
   const all = catalogue.models.filter(isBackpack);
   const listed = [...(fabricLists(catalogue.models)[0]?.models ?? [])];
-  const scales = drawingScales(all, drawings.sets, DRAWING_BANDS, DRAWING_OVERRIDES, listed);
+  const rules = (models: typeof listed) => tiltedCss(models.map((model) => drawings.sets[openingKey(model)]));
   const added: string[] = [];
   for (let n = 0; n < 2; n++) {
     const [next] = all
       .filter(({ slug }) => !listed.some((model) => model.slug === slug))
-      .map((model) => ({ model, size: listingGeometryCss([...listed, model], drawings.sets, scales, true).length }))
+      .map((model) => ({ model, size: rules([...listed, model]).length }))
       .sort((a, b) => b.size - a.size);
     if (!next) throw new Error("no backpack left to add");
     listed.push(next.model);

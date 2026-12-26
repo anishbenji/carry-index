@@ -427,7 +427,7 @@ describe("the drawing's dimension rules follow the chosen build (r19, P3)", () =
       /\.card:has\(\.bsw input\[value="2"\]:checked\) \[data-bp\]:not\(\[data-bp~="2"\]\)[^{]*\{display:none;\}/,
     );
     const card = readFileSync("src/card.css", "utf8");
-    expect(card).toMatch(/\.dh \{[^}]*display: flex;/);
+    expect(card).toMatch(/\.dh \{[^}]*display: grid;/);
     expect(card).toMatch(/\.dw \{[^}]*display: flex;/);
     expect(css).toContain('.card:has(.bsw input[value="20"]:checked) [data-bp]:not([data-bp~="20"])');
   });

@@ -10,13 +10,14 @@ import { listingStylesheet, maxBuilds } from "../src/build-switch.ts";
 import { pagePath } from "../src/content-routes.ts";
 import { combinedListings, shortAddressRules, TYPE_SECTIONS } from "../src/directory.ts";
 import { DRAWING_BANDS, DRAWING_OVERRIDES, drawingScaleCss, drawingScales } from "../src/drawing-scale.ts";
+import { openingKey } from "../src/drawing-sets.ts";
+import { tiltedCss } from "../src/drawings.ts";
 import type { renderBody } from "../src/render.tsx";
 import { NOT_FOUND_FILE } from "../src/routes.ts";
 import { BOOT_SCRIPT_MAX_BYTES, bootScript, footerBootScript } from "../src/scripts/boot.ts";
 import { sizedModels } from "../src/view.ts";
 import { backpacksPageChecks } from "./backpack-size.ts";
 import { cardHeightsCss } from "./card-heights.ts";
-import { listingGeometryCss } from "./drawings.ts";
 import { fitAssets } from "./fit.ts";
 import { CARDS_IN_HTML, fabricLists, isBackpack, LATER_CSS } from "./later-cards.ts";
 import { loadSite } from "./load-site.ts";
@@ -552,7 +553,7 @@ export function staticSite(options: StaticSiteOptions): Plugin {
             listingStylesheet(
               text(listingSheet.source),
               drawingScaleCss(scale) +
-                listingGeometryCss(page.models, sets, scale, page.cardGeometry) +
+                tiltedCss(page.models.map((model) => sets[openingKey(model)])) +
                 cardHeightsCss(page.group.path) +
                 (page.models.length > CARDS_IN_HTML ? LATER_CSS : ""),
               plots.has(file) ? plotCss : "",
@@ -564,7 +565,7 @@ export function staticSite(options: StaticSiteOptions): Plugin {
         const sheet = (models: PublicCatalogue["listing"], chartCss: string, rules = "") =>
           listingStylesheet(
             text(listingSheet.source),
-            drawingScaleCss(scales) + (models.length ? listingGeometryCss(models, sets, scales, true) : "") + rules,
+            drawingScaleCss(scales) + tiltedCss(models.map((model) => sets[openingKey(model)])) + rules,
             chartCss,
             builds,
           );
@@ -572,12 +573,7 @@ export function staticSite(options: StaticSiteOptions): Plugin {
         // Two sheets however many fabric pages there are: the header names every sheet, and must stay one short line.
         if (short.length) fabricListCss = sheet(short, plotCss);
         if (onBackpacks.length)
-          largeListCss = sheet(
-            // A fabric list drops versions, so a bag may be drawn there at a size, and with letters, no backpack has.
-            [...onBackpacks, ...long],
-            plotCss,
-            onBackpacks.length > CARDS_IN_HTML ? LATER_CSS : "",
-          );
+          largeListCss = sheet([...onBackpacks, ...long], plotCss, onBackpacks.length > CARDS_IN_HTML ? LATER_CSS : "");
       }
       const script = scriptFiles.get("weight-chart");
       if (script)

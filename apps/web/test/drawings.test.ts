@@ -10,38 +10,39 @@ import type { PublicCatalogue } from "@cj/schema";
 import { beforeAll, describe, expect, it } from "vitest";
 import { inputReader } from "../../../packages/deploy/src/repo-read.ts";
 import { sheetDrawings } from "../../../tools/drawings/compare-cli.ts";
+import { BODY_FINGERPRINTS } from "../build/drawing-fingerprints.ts";
 import {
   cleanDrawing,
   cleanFigure,
   compactDrawing,
   drawingAddress,
+  fingerprint,
   gridDrawing,
+  inkFrame,
   isAllowListedName,
   lineOutlines,
   loadDrawings,
   MAX_DRAWING_BYTES,
   readSvgFile,
+  reframe,
   relativePathData,
   servedDrawing,
   viewBoxOf,
   viewBoxSize,
 } from "../build/drawings.ts";
 import { edgeBytes } from "../build/site.ts";
-import { drawingViews } from "../src/drawing-scale.ts";
-import type { BodyBox, BodyBoxes, View, ViewBox } from "../src/drawings.ts";
+import { drawingViews, framedSet, viewHang, viewSize } from "../src/drawing-scale.ts";
+import type { BodyBox, BodyBoxes, Drawing, View, ViewBox } from "../src/drawings.ts";
 import {
   BODY_BOXES,
   BODY_CENTRES,
-  bagAlignCss,
   baseDrop,
-  bodyFoot,
   bodyScale,
   bodyTilt,
   checkBodyBox,
   checkBodyCentre,
   DRAWINGS,
   drawingFile,
-  dropPercent,
   EXTRA_VIEWS,
   ISO_PRESENCE,
   LISTING_FIT,
@@ -869,6 +870,81 @@ describe("drawingAddress", () => {
   });
 });
 
+/** `svg` without its root's frame. */
+const frameless = (svg: string) =>
+  svg.replace(/^<svg\b[^>]*>/, (root) => root.replace(/\s(?:viewBox|width|height)="[^"]*"/g, ""));
+
+/** How far inside `frame` the ink of `svg` ends on each side: its paths' points and half their strokes. */
+function margins(svg: string, [x, y, width, height]: ViewBox): number[] {
+  const inked = [...svg.matchAll(/<path\b([^>]*)>/g)].flatMap(([, attributes = ""]) => {
+    const half = Number(/\sstroke-width="([^"]*)"/.exec(attributes)?.[1] ?? 0) / 2;
+    if (!half && /\sfill="(?:none|#fff(?:fff)?)"/i.test(attributes)) return [];
+    const points = absolutePoints(/\sd="([^"]*)"/.exec(attributes)?.[1] ?? "").flatMap(({ pts }) => pts);
+    return points.map((n, i) => ({ n, half, down: i % 2 === 1 }));
+  });
+  const edge = (down: boolean, side: 1 | -1) =>
+    inked.reduce((most, p) => (p.down === down ? Math.max(most, side * p.n + p.half) : most), Number.NEGATIVE_INFINITY);
+  return [-edge(false, -1) - x, x + width - edge(false, 1), -edge(true, -1) - y, y + height - edge(true, 1)];
+}
+
+describe("inkFrame: the frame a page draws a drawing in", () => {
+  const svg = (paths: string, viewBox = "0 0 100 200") => `<svg viewBox="${viewBox}">${paths}</svg>`;
+
+  it("ends at the ink, half its strokes included, out to whole units", () => {
+    expect(inkFrame(svg('<path d="M10 20L30 20L30 60Z"/>'))).toEqual([10, 20, 20, 40]);
+    expect(inkFrame(svg('<path stroke-width="5" d="M10 20L30.2 60"/>'))).toEqual([7, 17, 26, 46]);
+    expect(inkFrame(svg('<path d="M-4,20 C-9 10 30 10 30 60Z"/>', "-10 0 100 200"))).toEqual([-9, 10, 39, 50]);
+  });
+
+  it("counts no white ground and no unpainted path, and counts white drawn with a stroke", () => {
+    const ink = '<path d="M10 20L30 20L30 60Z"/>';
+    const all = 'd="M0 0L100 0L100 200Z"';
+    for (const ground of [`fill="#fff" ${all}`, `fill="#FFFFFF" ${all}`, `fill="none" ${all}`])
+      expect(inkFrame(svg(`<path ${ground}/>${ink}`)), ground).toEqual([10, 20, 20, 40]);
+    expect(inkFrame(svg(`<path fill="none" stroke-width="2" ${all}/>${ink}`))).toEqual([-1, -1, 102, 202]);
+  });
+
+  it("keeps the whole frame of a drawing it cannot measure, or with no ink", () => {
+    const d = 'd="M10 20L30 20L30 60Z"';
+    for (const content of [
+      `<path transform="scale(2)" ${d}/>`,
+      `<circle r="9"/><path ${d}/>`,
+      `<g stroke-width="9"><path ${d}/></g>`,
+      `<path mask="url(#a)" ${d}/>`,
+      '<path d="M10 20l5 5"/>',
+      '<path d="M10 20H30V60Z"/>',
+      `<path fill="#fff" ${d}/>`,
+      '<path d="M10 20"/>',
+    ])
+      expect(inkFrame(svg(content)), content).toEqual([0, 0, 100, 200]);
+  });
+
+  it("trims every committed drawing", () => {
+    for (const file of committedSketches()) {
+      const cleaned = cleanDrawing(readFileSync(`${REPO}${file}`, "utf8"));
+      const [whole, frame] = [viewBoxOf(cleaned), inkFrame(cleaned)];
+      expect(frame[2] * frame[3], file).toBeLessThan(whole[2] * whole[3]);
+    }
+  });
+});
+
+describe("reframe", () => {
+  it("changes the frame alone, on the served drawing's own grid", () => {
+    const served = '<svg xmlns="x" width="100" height="200" viewBox="0 0 300 600"><path width="4" d="M0 0"/></svg>';
+    expect(reframe(served, [0, 0, 100, 200], [10, 20, 30, 40])).toBe(
+      '<svg xmlns="x" viewBox="30 60 90 120"><path width="4" d="M0 0"/></svg>',
+    );
+  });
+});
+
+/** A drawing whose ink fills its committed frame, as the page draws it. */
+const inFrame = (framed: Drawing, body: { below?: number; middle?: number } = {}): Drawing => ({
+  scale: 1,
+  ...framed,
+  framed,
+  ...body,
+});
+
 describe("loadDrawings", () => {
   const dir = mkdtempSync(join(tmpdir(), "cj-drawing-export-"));
   let catalogue: PublicCatalogue;
@@ -903,8 +979,18 @@ describe("loadDrawings", () => {
         expect(name).toMatch(/^drawings\/[a-z0-9-]+\/sketch\/[a-z0-9-]+\.svg$/);
         expect(text.startsWith("<svg")).toBe(true);
         expect(text).not.toMatch(/<metadata|c2pa/);
-        expect(text, name).toBe(formsOf(name).after);
+        const { before, after } = formsOf(name);
+        expect(frameless(text), name).toBe(frameless(after));
+        const [frame, grid] = [viewBoxOf(text), viewBoxOf(after)[2] / viewBoxOf(before)[2]];
+        for (const margin of margins(text, frame)) {
+          expect(margin / grid, name).toBeGreaterThan(-0.5);
+          expect(margin / grid, name).toBeLessThan(1.5);
+        }
       }
+      // A sharing card is drawn from the whole committed frame.
+      expect([...pictures.values()]).toEqual([
+        formsOf(drawingFile(code, expectedViews(code).includes("iso") ? "iso" : "front")).before,
+      ]);
     },
   );
 });
@@ -998,8 +1084,8 @@ describe("loadDrawings reads only the catalogue's approved drawings (35 r8, P1)"
       expect(sets[slug]?.side).toBeUndefined();
       expect(sets[slug]?.front.scale).toBe(1.25);
       expect(sets[slug]?.back?.scale).toBe(2);
-      expect(sets[slug]?.back?.drop).toBe(0.1875);
-      expect(sets[slug]?.iso?.scale).toBeUndefined();
+      expect(sets[slug]?.back?.framed?.drop).toBe(0.1875);
+      expect(sets[slug]?.iso?.framed?.scale).toBeUndefined();
       writeFileSync(repo + drawingFile(code, "side"), SVG);
       const restored = loadDrawings(
         repo,
@@ -1051,8 +1137,11 @@ describe("loadDrawings reads only the catalogue's approved drawings (35 r8, P1)"
       expect(new Set(files.keys())).toEqual(new Set([front, iso]));
       // The body is 16 of the frame's 20 units, so the front is drawn 20 / 16 of the published height.
       expect(sets[slug]).toEqual({
-        front: { src: servedAddress(files, front), width: 10, height: 20, scale: 1.25 },
-        iso: { src: servedAddress(files, iso), width: 10, height: 20 },
+        front: inFrame(
+          { src: servedAddress(files, front), width: 10, height: 20, scale: 1.25 },
+          { below: 2, middle: 5 },
+        ),
+        iso: inFrame({ src: servedAddress(files, iso), width: 10, height: 20 }),
       });
       expect([...pictures.keys()]).toEqual([servedAddress(files, iso)]);
       rmSync(repo + iso);
@@ -1076,7 +1165,12 @@ describe("loadDrawings reads only the catalogue's approved drawings (35 r8, P1)"
       const front = drawingFile(code, "front");
       const { sets, files, pictures } = loadDrawings(repo, views("front"), boxes, {}, row);
       expect([...files.keys()]).toEqual([front]);
-      expect(sets[slug]).toEqual({ front: { src: servedAddress(files, front), width: 10, height: 20, scale: 1.25 } });
+      expect(sets[slug]).toEqual({
+        front: inFrame(
+          { src: servedAddress(files, front), width: 10, height: 20, scale: 1.25 },
+          { below: 2, middle: 5 },
+        ),
+      });
       expect([...pictures.keys()]).toEqual([servedAddress(files, front)]);
     } finally {
       done();
@@ -1086,7 +1180,7 @@ describe("loadDrawings reads only the catalogue's approved drawings (35 r8, P1)"
   it("gives a tilted front and back their lines' place and scale, and a level one none", async () => {
     const { repo, done } = await fullRepo();
     try {
-      const { rmSync } = await import("node:fs");
+      const { rmSync, writeFileSync } = await import("node:fs");
       rmSync(repo + drawingFile(code, "side"));
       const models = approvals(repo)
         .filter((m) => m.slug === slug)
@@ -1098,10 +1192,21 @@ describe("loadDrawings reads only the catalogue's approved drawings (35 r8, P1)"
       expect(set?.front.scale).toBe(5);
       expect(set?.back).toMatchObject({ scale: 2 });
       expect(set?.back?.tilt).toBeUndefined();
-      expect(set?.back?.drop).toBeUndefined();
+      expect(set?.back?.framed?.drop).toBeUndefined();
       // Its 200 mm line is twice the 100 mm height and the view only as wide as that height, so half the line passes it.
-      expect(set?.back?.reach).toBe(1);
-      expect(set?.front.reach).toBeUndefined();
+      expect(set?.back?.framed?.reach).toBe(1);
+      expect(set?.front.framed?.reach).toBeUndefined();
+      // A trimmed frame moves the point its lines turn about, and not the place they mark: 1 unit left and 4 down here.
+      writeFileSync(repo + drawingFile(code, "front"), SVG.replace(/ d="[^"]*"/, ' d="M0 8L8 8L8 20L0 20Z"'));
+      const trimmed = loadDrawings(repo, models, boxes, { [code]: ["back"] }, centres).sets[slug]?.front;
+      expect([trimmed?.width, trimmed?.height, trimmed?.scale]).toEqual([8, 12, 3]);
+      const [middle, right] = [Math.SQRT1_2, 0.05 * 20];
+      expect(trimmed?.tilt).toEqual({
+        angle: 45,
+        base: expect.closeTo((2 - 4 * middle - 1 * middle) / 12, 10),
+        middle: expect.closeTo((right + 1 * middle - 4 * middle) / 12, 10),
+        span: 2,
+      });
     } finally {
       done();
     }
@@ -1155,7 +1260,7 @@ describe("loadDrawings reads only the catalogue's approved drawings (35 r8, P1)"
         const { sets, files, pictures } = load(file);
         expect(pictures).toEqual(without.pictures);
         expect(drawingViews(sets[slug])).toEqual(drawingViews(without.sets[slug]));
-        const expected = { src: servedAddress(files, file), width: 10, height: 20 };
+        const expected = inFrame({ src: servedAddress(files, file), width: 10, height: 20 });
         expect(sets[slug]?.[view]).toEqual(view === "open" ? [{ ...expected, label: "Pocket" }] : expected);
         expect(files.size).toBe(5);
       } finally {
@@ -1337,7 +1442,7 @@ describe("readSvgFile: regular files only, never more than the cap (35 r8, P2)",
           ],
         },
       ];
-      expect(() => loadDrawings(`${dir}/`, models)).toThrow(
+      expect(() => loadDrawings(`${dir}/`, models, {}, {})).toThrow(
         new RegExp(`${drawingFile(code, "side")}: not a plain drawing: it is larger than 1,000,000 bytes`),
       );
     } finally {
@@ -1813,8 +1918,9 @@ describe("loadDrawings: body corrections", () => {
     ).toThrow(/ct21p-sketch-side\.svg: .*remeasure this body box/);
     const ct21p = loadDrawings(REPO, only("ct21p"), { ct21p: { side } }, {}).sets["ctactical-ct21-plus"];
     if (!ct21p) throw new Error("the CT21 Plus has no drawing set");
-    if (!ct21p.side) throw new Error("the CT21 Plus has no side drawing");
-    expect([ct21p.front.scale, ct21p.front.drop, ct21p.side.drop]).toEqual([ct21p.side.scale, undefined, undefined]);
+    const [front, sideView] = [ct21p.front.framed, ct21p.side?.framed];
+    if (!front || !sideView) throw new Error("the CT21 Plus has no side drawing");
+    expect([front.scale, front.drop, sideView.drop]).toEqual([sideView.scale, undefined, undefined]);
   });
 
   it("draws every side view's body at the shared height, a corrected view by its factor and the rest like the side", () => {
@@ -1830,10 +1936,14 @@ describe("loadDrawings: body corrections", () => {
         const [top, bottom] = committedBox(code, referenceFor(code));
         const expected =
           (scaled ? bodyScale(BODY_BOXES[code], view, own, side, referenceFor(code)) : 1) * (side[3] / (bottom - top));
-        expect(drawing.scale, `${code} ${view}`).toBe(view === "iso" ? undefined : expected);
+        expect(drawing.framed?.scale, `${code} ${view}`).toBe(view === "iso" ? undefined : expected);
+        // As the page draws it, its body is exactly the shared height, or as near as its uncorrected scale keeps it.
+        const body = BODY_BOXES[code]?.[view as "front" | "side" | "back"];
+        if (body && !drawing.tilt)
+          expect((drawing.scale ?? 1) * ((body[1] - body[0]) / drawing.height), `${code} ${view}`).toBeCloseTo(1, 10);
       }
     }
-    const [ct21p, edx] = [sets["ctactical-ct21-plus"], sets["matador-edx"]];
+    const [ct21p, edx] = [framedSet(sets["ctactical-ct21-plus"]), framedSet(sets["matador-edx"])];
     if (!ct21p || !edx || !ct21p.side || !edx.side) throw new Error("the CT21 Plus or the EDX has no drawing set");
     expect((ct21p.front.scale ?? 1) / (ct21p.side.scale ?? 1)).toBeCloseTo(0.984, 3);
     const edxBack = (edx.back?.scale ?? 1) / (edx.side.scale ?? 1);
@@ -1966,7 +2076,7 @@ describe("loadDrawings: the body tables must match the drawings", () => {
         },
       ),
     ).toThrow(/ct21p-sketch-back\.svg: .*SCALED_VIEWS.*no body box/);
-    const ct21p = loadDrawings(REPO, refused).sets["ctactical-ct21-plus"];
+    const ct21p = framedSet(loadDrawings(REPO, refused).sets["ctactical-ct21-plus"]);
     if (!ct21p) throw new Error("the CT21 Plus has no drawing set");
     if (!ct21p.side) throw new Error("the CT21 Plus has no side drawing");
     expect(ct21p.back).toBeUndefined();
@@ -2038,23 +2148,92 @@ describe("loadDrawings: base alignment", () => {
           view,
           own,
           side,
-          (drawing.scale ?? 1) / (set[referenceFor(code)]?.scale ?? 1),
+          (drawing.framed?.scale ?? 1) / (set[referenceFor(code)]?.framed?.scale ?? 1),
           referenceFor(code),
         );
-        expect(drawing.drop, `${code} ${view}`).toBe(Math.round(drop * 1e4) / 1e4 || undefined);
+        expect(drawing.framed?.drop, `${code} ${view}`).toBe(Math.round(drop * 1e4) / 1e4 || undefined);
       }
-      expect([set[referenceFor(code)]?.drop, set.iso?.drop], code).toEqual([undefined, undefined]);
+      expect([set[referenceFor(code)]?.framed?.drop, set.iso?.framed?.drop], code).toEqual([undefined, undefined]);
     }
     const dragonfly = sets["ula-dragonfly-30l"];
     if (!dragonfly) throw new Error("the Dragonfly has no drawing set");
-    expect(dragonfly.back?.drop).toBeGreaterThan(0.04);
+    expect(dragonfly.back?.framed?.drop).toBeGreaterThan(0.04);
+  });
+
+  it("gives every level front, side and back its body's base in the trimmed frame, and a ¾ or a tilted view none", () => {
+    const sets = committedSets();
+    for (const [slug, code] of Object.entries(DRAWINGS)) {
+      for (const view of ["front", "side", "back", "iso"] as const) {
+        const drawing = sets[slug]?.[view];
+        if (!drawing) continue;
+        const { before } = formsOf(drawingFile(code, view));
+        const box = view === "iso" ? undefined : BODY_BOXES[code]?.[view];
+        if (!box || box[3] !== undefined) {
+          expect(drawing.below, `${code} ${view}`).toBeUndefined();
+          continue;
+        }
+        const [whole, trim] = [viewBoxOf(before), inkFrame(before)];
+        const foot = trim[1] + trim[3] - whole[1];
+        expect(drawing.below, `${code} ${view}`).toBeCloseTo(Math.max(0, foot - box[1]), 10);
+        // At any height the px under the base are that share of the drawing, so the base stands where the box says.
+        const px = 170 / (box[1] - box[0]);
+        expect(viewSize(drawing, 170).height, `${code} ${view}`).toBe(Math.round(trim[3] * px));
+        expect(Math.abs(viewHang(drawing, 170) - (foot - box[1]) * px), `${code} ${view}`).toBeLessThan(1);
+      }
+    }
   });
 });
 
-describe("bagAlignCss and shiftClass", () => {
-  it("returns one fixed digit-class sheet for every bag page", () => {
-    const css = bagAlignCss();
-    expect(css).toContain(".dh{bottom:var(--v)}.dviews img[class]{translate:0 var(--v)}");
+describe("BODY_FINGERPRINTS", () => {
+  const [slug, code] = ["ctactical-ct21-plus", "ct21p"];
+
+  it("names every committed front, side and back the site measures a body on, and no other", () => {
+    const named = Object.entries(BODY_FINGERPRINTS).map(([set, views]) => [set, new Set(Object.keys(views ?? {}))]);
+    const measured = Object.values(DRAWINGS).map((set) => [
+      set,
+      new Set(expectedViews(set).filter((view) => view !== "iso" && BODY_BOXES[set]?.[view as "front"])),
+    ]);
+    expect(Object.fromEntries(named)).toEqual(Object.fromEntries(measured));
+  });
+
+  it("stops the build on a body redrawn inside the same frame, naming the file and what to do", () => {
+    const load = (front: string) =>
+      loadDrawings(
+        REPO,
+        only(code),
+        BODY_BOXES,
+        SCALED_VIEWS,
+        BODY_CENTRES,
+        ISO_PRESENCE,
+        {},
+        (text) => text,
+        {},
+        {
+          ...BODY_FINGERPRINTS,
+          [code]: { ...BODY_FINGERPRINTS[code], front },
+        },
+      );
+    const { before } = formsOf(drawingFile(code, "front"));
+    const redrawn = before.replace(/ d="M(\d)/, (_, digit: string) => ` d="M${(Number(digit) + 1) % 10}`);
+    expect(redrawn).not.toBe(before);
+    expect(viewBoxOf(redrawn)).toEqual(viewBoxOf(before));
+    expect(load(fingerprint(before)).sets[slug]).toBeDefined();
+    expect(() => load(fingerprint(redrawn))).toThrow(
+      new RegExp(`ct21p-sketch-front\\.svg: .*BODY_BOXES.*write ${fingerprint(before)} for its front view`),
+    );
+  });
+});
+
+describe("tiltedCss and shiftClass", () => {
+  it("returns the digit classes with the rules of a tilted bag's lines, and nothing for a page without one", () => {
+    const level = Object.values(committedSets());
+    const [set] = level;
+    if (!set) throw new Error("no committed set");
+    expect(tiltedCss([undefined, ...level])).toBe("");
+    const tilt = { angle: 45, base: 0.1, middle: 0.05, span: 2 };
+    const css = tiltedCss([set, { ...set, front: { ...set.front, tilt } }]);
+    expect(tiltedCss([{ front: set.front, back: { ...set.front, tilt }, iso: set.front }])).toBe(css);
+    expect(css).toContain(".tilt-line>span{");
     expect(css).toContain(".ga1{--ga:1}");
     expect(css).toContain(".gd9{--gd:9}");
     expect(css).toContain(".gm{--gm:-1}");
@@ -2066,8 +2245,9 @@ describe("bagAlignCss and shiftClass", () => {
 
   it("encodes shifts into digit classes and stops out-of-range or non-finite values", () => {
     expect(shiftClass(0)).toBeUndefined();
-    expect(shiftClass(0.19)).toBeUndefined();
-    expect(shiftClass(-0.19)).toBeUndefined();
+    expect(shiftClass(-0.004)).toBeUndefined();
+    expect(shiftClass(0.19)).toBe("gc1 gd9");
+    expect(shiftClass(-0.19)).toBe("gc1 gd9 gm");
     expect(shiftClass(0.2)).toBe("gc2");
     expect(shiftClass(-0.2)).toBe("gc2 gm");
     expect(shiftClass(7.06)).toBe("gb7 gd6");
@@ -2077,47 +2257,6 @@ describe("bagAlignCss and shiftClass", () => {
     expect(shiftClass(-99.99)).toBe("ga9 gb9 gc9 gd9 gm");
     for (const bad of [100, -100, 99.995, -99.995, Number.NaN, Number.POSITIVE_INFINITY, Number.NEGATIVE_INFINITY]) {
       expect(() => shiftClass(bad), String(bad)).toThrow(/outside the digit classes/);
-    }
-  });
-
-  it("encodes committed drawings' front/back drops and height-line lifts, leaving side and iso unshifted", () => {
-    const sets = committedSets();
-    for (const [slug, drawings] of Object.entries(sets)) {
-      expect(shiftClass(dropPercent(drawings.side)), `${slug} side`).toBeUndefined();
-      expect(shiftClass(dropPercent(drawings.iso)), `${slug} iso`).toBeUndefined();
-      expect(() => shiftClass(bodyFoot(slug, drawings)), `${slug} foot`).not.toThrow();
-      expect(() => shiftClass(dropPercent(drawings.front)), `${slug} front`).not.toThrow();
-      expect(() => shiftClass(dropPercent(drawings.back)), `${slug} back`).not.toThrow();
-    }
-    const dragonfly = sets["ula-dragonfly-30l"];
-    if (!dragonfly) throw new Error("the Dragonfly has no drawing set");
-    expect(shiftClass(bodyFoot("ula-dragonfly-30l", dragonfly))).toBe("gb4 gc5");
-    expect(shiftClass(dropPercent(dragonfly.front))).toBe("gb3 gc7 gd1 gm");
-    expect(shiftClass(dropPercent(dragonfly.back))).toBe("gb4 gc7 gd6");
-    const ctb = sets["evergoods-civic-travel-bag-26l"];
-    if (!ctb) throw new Error("the Civic Travel Bag has no drawing set");
-    expect(shiftClass(bodyFoot("evergoods-civic-travel-bag-26l", ctb))).toBe("gb5 gc6");
-  });
-
-  it("stands the front's and the back's height lines on the side's body base, whatever each view's body correction", () => {
-    const dragonfly = committedSets()["ula-dragonfly-30l"];
-    if (!dragonfly) throw new Error("the Dragonfly has no drawing set");
-    const drawnBack = dragonfly.back;
-    const side = BODY_BOXES[DRAWINGS["ula-dragonfly-30l"] as string]?.side;
-    if (!drawnBack || !side) throw new Error("the Dragonfly has no back view or side box");
-    const [top, bottom, [, , , height]] = side;
-    const heightPx = 170;
-    const base = (heightPx * (height - bottom)) / (bottom - top);
-    for (const [front, back] of [
-      [1.144, 1.159],
-      [1.029, 1.159],
-      [1, 1.25],
-    ] as const) {
-      const set = { ...dragonfly, front: { ...dragonfly.front, scale: front }, back: { ...drawnBack, scale: back } };
-      for (const view of ["front", "back"] as const) {
-        const line = (bodyFoot("ula-dragonfly-30l", set, view) / 100) * heightPx * (set[view]?.scale ?? 1);
-        expect(Math.abs(line - base), `${view} at ${front}/${back}`).toBeLessThanOrEqual(0.1);
-      }
     }
   });
 });

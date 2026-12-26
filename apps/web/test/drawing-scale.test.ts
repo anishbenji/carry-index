@@ -1,9 +1,7 @@
 import type { PublicModel } from "@cj/schema";
 import { describe, expect, it } from "vitest";
-import { listingGeometryCss } from "../build/drawings.ts";
 import { TYPE_SECTIONS } from "../src/directory.ts";
 import {
-  BACK_ROW_CLEARANCE,
   bagLayout,
   DRAWING_BANDS,
   DRAWING_ISO_GAP,
@@ -13,18 +11,19 @@ import {
   drawingMinHeight,
   drawingScales,
   drawingViews,
-  hangRoom,
+  framedSet,
   isoPresence,
   listingViewHeight,
-  loneBackCut,
-  pairLead,
   stackedViews,
+  stackRows,
+  stripIsoHeight,
   tiltedLines,
+  viewHang,
+  viewMiddle,
   viewSize,
   viewWidth,
 } from "../src/drawing-scale.ts";
 import type { Drawing, DrawingSet } from "../src/drawings.ts";
-import { BODY_BOXES, DRAWINGS, inkShare } from "../src/drawings.ts";
 import { TYPE_GROUPS } from "../src/routes.ts";
 import { CATALOGUE } from "./fixtures.ts";
 
@@ -147,14 +146,129 @@ it("holds a shared phone zoom floor to each category's own minimum", () => {
   expect(Math.round(170 * scale.pxPerMm) * scale.minimumZoom).toBeLessThan(122);
 });
 
-it("makes room below a row only where a view hangs past the clearance its width line already has", () => {
-  const view = (drop?: number): Drawing => ({ src: "/v.svg", width: 100, height: 100, ...(drop ? { drop } : {}) });
-  expect(hangRoom([view(), view(-0.2)], 100, 10)).toBe(0);
-  expect(hangRoom([view(), view(0.14)], 100, 10)).toBe(0);
-  expect(hangRoom([view(), view(0.04)], 100, 0)).toBe(0);
-  expect(hangRoom([view(), view(0.384)], 100, 10)).toBe(29);
-  expect(hangRoom([view(0.384)], 100, 0)).toBe(39);
-  expect(hangRoom([undefined, { ...view(0.3), scale: 2 }], 100, 10)).toBe(50);
+it("measures how far a view's ink hangs under its body, and where its body's middle is, as the view is drawn", () => {
+  const view = (body: Partial<Drawing> = {}): Drawing => ({ src: "/v.svg", width: 90, height: 120, ...body });
+  // A body 100 units tall drawn 200 px: 2 px a unit.
+  const strapped = view({ scale: 1.2, below: 20, middle: 30 });
+  expect([viewHang(strapped, 200), viewMiddle(strapped, 200)]).toEqual([40, 60]);
+  expect([viewHang(view(), 200), viewMiddle(view(), 200)]).toEqual([0, 75]);
+  // An image 100 px tall and 58.3 wide stands in a box 59 px wide, a third of a pixel in.
+  const narrow = view({ width: 70, middle: 35 });
+  expect(viewSize(narrow, 100).width).toBe(59);
+  expect(viewMiddle(narrow, 100)).toBeCloseTo(29.5, 10);
+});
+
+describe("stackRows: rows one above the other share one body middle", () => {
+  /** Where a row's body middle and its height line stand, the row centred in the room beside its pad. */
+  const placed = (rows: { left: number; width: number }[], room: number, alone: boolean) =>
+    stackRows(rows, room, alone).map(({ pad, line }, i) => {
+      const { left = 0, width = 0 } = rows[i] ?? {};
+      const start = (room - Math.min(width, room) - Math.abs(pad)) / 2 + Math.max(0, pad);
+      return { middle: start + left, line: start - line, start, end: start + width };
+    });
+
+  it("moves two rows half their difference each, and starts both height lines at the wider view's", () => {
+    const rows = [
+      { left: 60, width: 100 },
+      { left: 50, width: 100 },
+    ];
+    expect(stackRows(rows, 200, false)).toEqual([
+      { pad: -10, line: 0 },
+      { pad: 10, line: 10 },
+    ]);
+    expect(placed(rows, 200, false).map(({ middle, line }) => [middle, line])).toEqual([
+      [105, 45],
+      [105, 45],
+    ]);
+  });
+
+  it("leaves a row alone in its panel where it is, and puts single views' bodies in the middle", () => {
+    expect(stackRows([{ left: 60, width: 100 }], 200, false)).toEqual([{ pad: 0, line: 0 }]);
+    expect(stackRows([{ left: 60, width: 100 }], 200, true)).toEqual([{ pad: -20, line: 0 }]);
+  });
+
+  it("shares the middle to a pixel and keeps every row in the room, whatever the rows' widths", () => {
+    for (let i = 0; i < 400; i++) {
+      const room = 278;
+      const rows = [31, 53].map((step) => {
+        const width = 60 + ((i * step) % 200);
+        return { left: 20 + ((i * 17 * step) % (width - 30)), width };
+      });
+      const [first, second] = placed(rows, room, i % 2 === 1);
+      if (!first || !second) throw new Error("no rows");
+      for (const { start, end } of [first, second]) {
+        expect(start, JSON.stringify(rows)).toBeGreaterThanOrEqual(-1);
+        expect(end, JSON.stringify(rows)).toBeLessThanOrEqual(room + 1);
+      }
+      const can = Math.max(...rows.map(({ left }) => left)) <= Math.min(...rows.map((r) => room - r.width + r.left));
+      if (!can) continue;
+      expect(Math.abs(first.middle - second.middle), JSON.stringify(rows)).toBeLessThanOrEqual(1);
+      expect(Math.abs(first.line - second.line), JSON.stringify(rows)).toBeLessThanOrEqual(1.5);
+    }
+  });
+
+  it("moves the other row to one too wide to move", () => {
+    const rows = [
+      { left: 150, width: 280 },
+      { left: 50, width: 100 },
+    ];
+    expect(stackRows(rows, 278, false)).toEqual([
+      { pad: 0, line: 0 },
+      { pad: 20, line: 99 },
+    ]);
+  });
+
+  it("counts a row wider than the room from its own middle, where the page centres it", () => {
+    const [first, second] = [
+      { left: 53, width: 212 },
+      { left: 63, width: 299 },
+    ];
+    const [moved, still] = stackRows([first, second], 278, false);
+    expect(still?.pad).toBe(0);
+    // The first row can move 33 px of the 33.5 that its body stands right of the second's.
+    expect(moved?.pad).toBe(-66);
+  });
+
+  it("keeps a height line inside the least room the page can leave", () => {
+    const rows = [
+      { left: 159, width: 272 },
+      { left: 116, width: 200 },
+    ];
+    const wide = stackRows(rows, 340, true);
+    const least = stackRows(rows, 340, true, 284);
+    expect(least.map(({ pad }) => pad)).toEqual(wide.map(({ pad }) => pad));
+    // In 284 px the second view has 42 px on each side, less the 16 px it moves left.
+    expect(wide.map(({ line }) => line)).toEqual([0, 43]);
+    expect(least.map(({ line }) => line)).toEqual([0, 26]);
+  });
+});
+
+it("fits sizes to the committed frames, so a trimmed drawing is drawn at the size it had", () => {
+  const trim = (drawing: Drawing, share: number): Drawing => ({
+    ...drawing,
+    width: drawing.width * share,
+    height: drawing.height * share,
+    scale: share,
+    framed: drawing,
+  });
+  const trimmed: DrawingSet = {
+    front: trim(set.front, 0.8),
+    side: trim(set.side as Drawing, 0.7),
+    back: trim(set.back as Drawing, 0.9),
+    iso: trim(set.iso as Drawing, 0.75),
+  };
+  expect(framedSet(trimmed)).toEqual(set);
+  const models = [model("small", "backpack", 400, 20), model("large", "backpack", 500, 40)];
+  const scales = drawingScales(models, { small: set, large: set });
+  expect(drawingScales(models, { small: trimmed, large: trimmed })).toEqual(scales);
+  for (const dims of [true, false]) expect(bagLayout(trimmed, dims)).toEqual(bagLayout(set, dims));
+  for (const [key, view] of drawingViews(trimmed)) {
+    const whole = view.framed as Drawing;
+    const height = (drawings: DrawingSet, drawing: Drawing) =>
+      viewSize(drawing, listingViewHeight(drawings, key, 200)).height / drawing.height;
+    expect(height(trimmed, view), key).toBeCloseTo(height(set, whole), 1);
+  }
+  expect(stripIsoHeight(trimmed, 200)).toBe(stripIsoHeight(set, 200));
 });
 
 it("uses the owner's sling bands and accepts a named-band or explicit-factor override", () => {
@@ -204,40 +318,6 @@ it("fits every pair and chooses the largest factor that still fits", () => {
   expect(Math.max(...widthsAt(factor + 0.000001))).toBeGreaterThan(DRAWING_PAIR_WIDTH);
 });
 
-it("emits geometry only for the card's first build", () => {
-  const small = model("versions", "backpack", 400, 20);
-  const large = model("versions", "backpack", 500, 40);
-  const multi = { ...small, builds: [...small.builds, ...large.builds] };
-  const sets = { versions: set };
-  const css = listingGeometryCss([multi], sets, drawingScales([multi], sets));
-  expect(css).not.toContain(".drawing-h-");
-  expect(css.match(/--ht:/g)).toHaveLength(1);
-});
-
-it("moves a card's pairs only when its height line lacks room, and by no more than the line needs", () => {
-  const pair: DrawingSet = { front: set.front, side: set.side };
-  // 288, 290 and 307 px wide: a line needs 18.5 px of the 307 spare, as half of it falls on its side.
-  expect([240, 241, 255].map((height) => pairLead(pair, height))).toEqual([0, 0.1, 0.6]);
-  const models = [model("narrow", "backpack", 400, 20), model("wide", "backpack", 500, 40)];
-  const sets = { narrow: pair, wide: pair };
-  const css = listingGeometryCss(models, sets, drawingScales(models, sets));
-  expect(css.match(/[^}]*--lead:[^;}]*/g)).toEqual([expect.stringMatching(/^\[data-model="wide"\].*--lead:0\.6rem$/s)]);
-});
-
-it("gives a listing's front row room only where the front's straps pass the gap above its width line", () => {
-  // A slung bag's front has a row of its own, a backpack's shares one with its side. Both are drawn 200 px tall here.
-  for (const category of ["backpack", "sling"] as const) {
-    const bag = model("strap", category, 400, 5);
-    const room = (hangPx: number) => {
-      const strap: DrawingSet = { ...set, front: { ...set.front, drop: hangPx / 200 } };
-      const scales = { [drawingBand(bag)]: { pxPerMm: 0.5, minimumZoom: 1 } };
-      return listingGeometryCss([bag], { strap }, scales).match(/--fh:[^;}]+/)?.[0];
-    };
-    expect([-20, 0, 4.8].map(room), category).toEqual([undefined, undefined, undefined]);
-    expect([4.9, 6.5, 20].map(room), category).toEqual(["--fh:5px", "--fh:7px", "--fh:20px"]);
-  }
-});
-
 it("fits every view into its box by its height, within half a pixel of the true height, a tall narrow one included", () => {
   // The Dragonfly 30L front's proportions and body correction, at the heights a listing or bag page asks for.
   const tall = { src: "/drawings/x/sketch/x-sketch-front.svg", width: 690, height: 1114, scale: 1.1443 };
@@ -256,57 +336,21 @@ it("fits every view into its box by its height, within half a pixel of the true 
   expect(off).toEqual([]);
 });
 
-it("hangs every listing height line from the side view's painted height, a tall narrow side included", () => {
-  const narrow: DrawingSet = {
-    front: set.front,
-    side: { src: "/side.svg", width: 690, height: 1114, scale: 1.1443 },
-  };
-  // A tall bag sets the shared factor, so the narrow bag's side is drawn at every height its own size gives.
-  const tallest = model("tallest", "backpack", 500, 40);
-  const sets = { tallest: set, narrow };
-  const off: string[] = [];
-  for (let mm = 380; mm <= 500; mm += 1) {
-    const bag = model("narrow", "backpack", mm, 20);
-    const scales = drawingScales([tallest, bag], sets);
-    const heightPx = Math.round(mm * (scales[drawingBand(bag)]?.pxPerMm ?? 0));
-    const css = listingGeometryCss([bag], sets, scales);
-    const strut = Number(css.match(/--ht:([\d.]+)px/)?.[1]);
-    // The strut is the side view's painted height: its box's height, which the drawing fills.
-    if (strut !== viewSize(narrow.side, heightPx).height || Math.abs(strut - heightPx * 1.1443) > 0.5)
-      off.push(`${mm} mm: ${strut} px`);
-  }
-  expect(off).toEqual([]);
-});
-
-it("gives a listing's back view its own height-line foot only where the front's would set it half a pixel off", () => {
-  // A committed code, so the side's body box is real; the views and their corrections are synthetic.
-  const bag = model("ula-dragonfly-30l", "backpack", 470, 30);
-  const [top, bottom, [, , , boxHeight]] = BODY_BOXES[DRAWINGS["ula-dragonfly-30l"] as string]?.side ?? [
-    0,
-    1,
-    [0, 0, 0, 1],
+it("stands every view's body on its row's line to a pixel, a tall narrow view and one with hanging straps included", () => {
+  const views: Drawing[] = [
+    { src: "/side.svg", width: 690, height: 1114, scale: 1.1443, below: 90 },
+    { src: "/back.svg", width: 640, height: 900, scale: 1.25, below: 170 },
+    { src: "/front.svg", width: 700, height: 800, scale: 1.01, below: 0 },
   ];
-  const backFoot = (front: number, back: number) => {
-    const drawings = {
-      ...set,
-      front: { ...set.front, scale: front },
-      back: { src: "/back.svg", width: 70, height: 100, scale: back },
-    };
-    const sets = { "ula-dragonfly-30l": drawings };
-    const scales = drawingScales([bag], sets);
-    const css = listingGeometryCss([bag], sets, scales);
-    const rule = css.match(/\.view-back\{--foot:([\d.]+)%\}/g);
-    if (!rule) return undefined;
-    expect(rule).toHaveLength(1);
-    const heightPx = Math.round(470 * (scales[drawingBand(bag)]?.pxPerMm ?? 0));
-    // The line's foot above the back image's, against the side's body base above the side image's foot.
-    const line = (Number(/([\d.]+)%/.exec(rule[0] ?? "")?.[1]) / 100) * viewSize(drawings.back, heightPx).height;
-    return Math.abs(line - (heightPx * (boxHeight - bottom)) / (bottom - top));
-  };
-  expect(backFoot(1, 1)).toBeUndefined();
-  expect(backFoot(1, 1.01)).toBeUndefined();
-  expect(backFoot(1, 1.25)).toBeLessThanOrEqual(0.5);
-  expect(backFoot(1.25, 1)).toBeLessThanOrEqual(0.5);
+  const off: string[] = [];
+  for (let heightPx = 100; heightPx <= 320; heightPx += 1)
+    for (const { scale = 1, below = 0, ...view } of views) {
+      const drawing = { ...view, scale, below };
+      // The image's foot is `viewHang` under the line, and the body's base that far above the foot.
+      const base = viewHang(drawing, heightPx) - (below * viewSize(drawing, heightPx).height) / view.height;
+      if (Math.abs(base) > 0.5) off.push(`${view.src} at ${heightPx}: ${base} px`);
+    }
+  expect(off).toEqual([]);
 });
 
 it("keeps a bag page's two rows at 160 px while the front and side fit the 278 px the narrowest panel leaves them", () => {
@@ -318,7 +362,7 @@ it("keeps a bag page's two rows at 160 px while the front and side fit the 278 p
     iso: { src: "/iso.svg", width: 1000, height: 1000 },
   };
   // The ¾: the back's 160 px less its 10 % drop, 144, plus 28 px for its width line and label and the 6 px left under
-  // the back for its 16 px hang (`hangRoom`); the bag's 160 px where no size is given.
+  // the back for its 16 px hang; the bag's 160 px where no size is given.
   expect(bagLayout(fits, true)).toEqual({ wide: false, height: 160, isoHeight: 178 });
   expect(bagLayout(fits, false)).toEqual({ wide: false, height: 160, isoHeight: 160 });
   // A side one pixel wider does not fit.
@@ -332,8 +376,7 @@ it("stands a two-row ¾ as tall as the back's row with the room under a hanging 
     back: { src: "/back.svg", width: 800, height: 800, drop },
     iso: { src: "/iso.svg", width: 900, height: 800 },
   });
-  // A 24 px loop below the back's 136 px body: the row keeps 10 px, so the page adds 14 under it.
-  expect(hangRoom([set(0.15).back], 160, BACK_ROW_CLEARANCE)).toBe(14);
+  // A 24 px loop below the back's 136 px body: 14 px more than the 10 px over a width line.
   expect(bagLayout(set(0.15), true)).toEqual({ wide: false, height: 160, isoHeight: 136 + 28 + 14 });
   // An 8 px strap fits the row's own room, so nothing is added.
   expect(bagLayout(set(0.05), true)).toEqual({ wide: false, height: 160, isoHeight: 152 + 28 });
@@ -472,16 +515,4 @@ describe("the lines of a bag drawn at an angle (tiltedLines)", () => {
     expect(viewWidth(tilted, height)).toBeLessThanOrEqual(284);
     expect(viewWidth(tilted, height + 1)).toBeGreaterThan(284);
   });
-});
-
-it("cuts a lone back 5 px below its ink, and draws one without a recorded ink whole", () => {
-  const back: Drawing = { src: "/back.svg", width: 200, height: 200 };
-  expect(loneBackCut(back, 200)).toBeUndefined();
-  expect(loneBackCut({ ...back, ink: 0.75 }, 200)).toBe(155);
-});
-
-it("refuses a back's ink measured on another drawing or outside its frame", () => {
-  expect(inkShare([150, 200], 200)).toBe(0.75);
-  expect(() => inkShare([150, 200], 210)).toThrow(/remeasure/);
-  expect(() => inkShare([200, 200], 200)).toThrow(/within 0-200/);
 });

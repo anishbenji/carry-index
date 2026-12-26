@@ -27,7 +27,6 @@ import {
 import { BackpacksPage } from "../src/BackpacksPage.tsx";
 import { bagStylesheet } from "../src/build-switch.ts";
 import { drawingScales } from "../src/drawing-scale.ts";
-import { bagAlignCss } from "../src/drawings.ts";
 import { BagPage } from "../src/pages.tsx";
 import { photoRules } from "../src/photos.ts";
 import type { StaticPage } from "../src/render.tsx";
@@ -94,7 +93,6 @@ describe("sitePages", () => {
       references: CATALOGUE.references,
       drawings: {},
       drawingScales: {},
-      cardGeometry: true,
     });
   });
 
@@ -175,7 +173,6 @@ describe("sitePages", () => {
         CATALOGUE.models.filter((m) => m.category === "backpack"),
         drawings,
       ),
-      cardGeometry: true,
     });
     expect(pages[1]?.page).toEqual({ kind: "bag", model: CATALOGUE.models[0], drawing: undefined, ...FROM_CATALOGUE });
     expect(pages[2]?.page).toEqual({
@@ -1349,8 +1346,7 @@ describe("assembleSite, the bag pages' sheet", () => {
         return {
           file,
           page: { ...page, model },
-          sheet:
-            bagStylesheet(bag, model.builds.length) + (model.photos?.length ? bagAlignCss() + photoRules([model]) : ""),
+          sheet: bagStylesheet(bag, model.builds.length) + (model.photos?.length ? photoRules([model]) : ""),
         };
       });
       const sheets = withPhotos.map(({ sheet }) => sheet);
@@ -1373,12 +1369,12 @@ describe("assembleSite, the bag pages' sheet", () => {
     }
   });
 
-  it("shares one fixed drawing-alignment sheet across bags with different offsets, adding one policy hash", () => {
-    const view = (name: string, drop?: number) => ({
+  it("shares one sheet across bags whose bodies stand at different places in their drawings, adding one policy hash", () => {
+    const view = (name: string, below?: number) => ({
       src: `/drawings/${name}.svg`,
       width: 1,
       height: 1,
-      ...(drop === undefined ? {} : { drop }),
+      ...(below === undefined ? {} : { below, middle: 0.4 }),
     });
     const drawnModels = CATALOGUE.models.map((model, i) => ({
       ...model,
@@ -1387,12 +1383,12 @@ describe("assembleSite, the bag pages' sheet", () => {
     const drawnCatalogue = { ...CATALOGUE, models: drawnModels, listing: drawnModels };
     const drawings = {
       "ula-dragonfly-30l": {
-        front: view("dfly-front", -0.0334),
+        front: view("dfly-front", 0.0334),
         side: view("dfly-side"),
         back: view("dfly-back", 0.0476),
       },
       "ula-cicada-22l": {
-        front: view("cicada-front", -0.0155),
+        front: view("cicada-front", 0.0155),
         side: view("cicada-side"),
         back: view("cicada-back", 0.0327),
       },
@@ -1407,7 +1403,7 @@ describe("assembleSite, the bag pages' sheet", () => {
       headers: HEADERS,
     });
     const styleOf = (file: string) => /<style>([\s\S]*?)<\/style>/.exec(site.files.get(file) ?? "")?.[1] ?? "";
-    const sharedBagSheet = bag + bagAlignCss() + photoRules([]);
+    const sharedBagSheet = bag + photoRules([]);
     expect(styleOf("bags/ula-dragonfly-30l.html")).toBe(sharedBagSheet);
     expect(styleOf("bags/ula-cicada-22l.html")).toBe(sharedBagSheet);
     expectStyles(site, [shared, listing], [shared, sharedBagSheet]);
@@ -1447,8 +1443,8 @@ describe("assembleSite, the bag pages' sheet", () => {
       const site = assemble((page) =>
         page.kind === "bag" ? drawn(page.model.slug === "wide-sling" ? "wide-bag" : "media-col") : render(page),
       );
-      const wide = bag + wideRules + bagAlignCss() + photoRules([]);
-      const plain = bag + photoBlock + bagAlignCss() + photoRules([narrow]);
+      const wide = bag + wideRules + photoRules([]);
+      const plain = bag + photoBlock + photoRules([narrow]);
       expect(styleOf(site, "bags/wide-sling.html")).toBe(wide);
       expect(styleOf(site, "bags/narrow-pack.html")).toBe(plain);
       expect(site.served.get("bag")).toBe([wide, plain].toSorted((a, b) => edgeBytes(b) - edgeBytes(a))[0]);
@@ -1459,8 +1455,8 @@ describe("assembleSite, the bag pages' sheet", () => {
       // The wide block repeats one rule: its page's sheet is the longest, yet the lightest once compressed.
       const repeated = wideRules.repeat(400);
       const site = assemble(render, `${bag}@supports (--wide-bag: 1){${repeated}}`);
-      const wide = bag + repeated + bagAlignCss() + photoRules([]);
-      const photo = bag + bagAlignCss() + photoRules([narrow]);
+      const wide = bag + repeated + photoRules([]);
+      const photo = bag + photoRules([narrow]);
       expect(wide.length).toBeGreaterThan(photo.length);
       expect(edgeBytes(photo)).toBeGreaterThan(edgeBytes(wide));
       expect(site.served.get("bag")).toBe(photo);

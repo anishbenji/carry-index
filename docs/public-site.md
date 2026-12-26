@@ -477,19 +477,31 @@ side and back view (measured 29 Nov 2026, brief 36), with the whole viewBox (all
 Three things follow from it. Every front, side and back view gets a factor, 1 / (side body share), stored on the view as
 `scale`; the card and bag page multiply the published height by it, so the side view's body is drawn that height. The
 views in `SCALED_VIEWS`, those whose body is 1 % or more off their side view's and the Civic Travel Bag's back, have it multiplied by `bodyScale`, (side
-body share) / (view body share), so their body is drawn the side view's height. Every boxed front and back view
-gets a shift from `baseDrop`, stored as `drop`: the share of its own drawn height it moves so its body base lands on
-the side view's when both stand on one line. The CSP allows no inline style, so each bag's shifts and height-line lift are digit classes on its markup (`shiftClass`: `ga` tens to `gd` hundredths, `gm` minus; none for a shift under 0.2%, which is under half a pixel), read by one fixed set of `calc()` rules (`bagAlignCss`) that every bag page with drawings or photos carries; listing pages carry every bag's alignment in `listingGeometryCss`; a translate moves
-the drawing without moving anything else (no layout shift), and straps may hang into the label gap below. Each
+body share) / (view body share), so their body is drawn the side view's height. Each
 approved view's box is checked as its drawing loads, whether or not another view is compared with it. A box upside
 down or outside its viewBox, or on a ¾ view, stops the build; so does a box measured on another viewBox (any of the
 four numbers differs, so artwork moved inside a frame of unchanged height counts), with the error "remeasure this
-body box", so a redrawn view must be measured again. So does a scaled view without a box (whether or not the catalogue
+body box", so a redrawn view must be measured again. A redraw inside the same viewBox stops it too:
+`build/drawing-fingerprints.ts` holds the fingerprint of each drawing its box and middle were measured on, and the error
+gives the new one to write once both have been read again. So does a scaled view without a box (whether or not the catalogue
 approves that view) or a code in either table that `DRAWINGS` does not map. A view the catalogue refuses is never loaded, so its box
-and factor do nothing. The ¾ views are never measured or moved (drawn in perspective).
+and factor do nothing. The ¾ views are never measured (drawn in perspective).
+
+**One gap under every drawing.** The committed files keep whatever white space they were drawn with, so the build serves
+each one in a frame trimmed to its ink: `inkFrame` reads the ink's bounds off the paths and `reframe` writes them into the
+served root's `viewBox`, and nothing else in the file changes. A sharing image is still drawn from the committed frame.
+A view's `<img>` then ends where its ink does, and the width line stands 10 px below the lowest ink of its row on every
+page (`.dw` in `card.css`). The bodies of a row stand on one line, with straps hanging under it: `below` on each view is
+how far its ink ends under its body's base, and a view that hangs less than its row's lowest gets a spacer `<svg>` of the
+difference (`viewHang`, `HangRoom` in `Card.tsx`), as the CSP allows no inline style. On a phone a list's views stand in
+one row, so each has a second spacer for that. Rows that each start with a level front or back share one body middle, and
+their height lines start level, by a spacer beside the row (`stackRows`). Drawings are the size they were before the trim:
+every size is fitted to the committed frame, which each view keeps as `framed`. A front, side or back is then drawn so that its body is
+exactly as tall as the height line.
+
 The drawing files are not changed. The card's height line is as long as
 the published height whatever the front view's factor: a hidden `<svg>` strut of that height sets it. It stands on
-the body's base on the front and the back alike: the build writes each bag's lift (`bodyFoot`) beside its shifts. Each width and
+the body's base on the front and the back alike. Each width and
 depth line is as long as the size it states at that same scale, and is centred on the bag's body, not on the image:
 `BODY_CENTRES` in `src/drawings.ts` records the body's middle in each front, side and back view, and the drawing's
 width it was measured on (13 Dec 2026). Side pockets count as body; handles, straps, buckles, zip pulls, bungee cords
@@ -508,7 +520,7 @@ beside photos (`bagLayout`). That rule does not count a line's left end or a sid
 `e2e/photos.spec.ts` covers those: it fails when a live bag's page leaves under 3 px beside either end of any width or
 depth line. `e2e/drawings-scale.spec.ts` checks the rendered result: each card and bag page draws exactly the boxed
 views the build gives that model (from the catalogue export, read by the build's own loader), every boxed view's body
-base on the side view's base line within half a pixel, and each scaled view's body within 1.5 % of the side view's
+base on the side view's base line and on its own height line within a pixel, every width line 10 px under its row's ink, and each scaled view's body within 1.5 % of the side view's
 height.
 
 ## Fabric notes
@@ -1142,9 +1154,8 @@ included, to at most 16,000 bytes (raised from 14,000 bytes on 20 Dec 2026; `doc
 ### Listing drawing columns (D237)
 
 The shared card on `/backpacks` and `/backpacks/uhmwpe` shows every exported view: front, side, back and ¾.
-Views form pairs on desktop, with a lone final view centred. Where a card's
-widest pair leaves no room for its height line, the build moves that card's pairs right of the middle by what the line
-lacks (`pairLead`, `--lead`); every other card's stay centred. The card grows to the taller column; its text stays
+Views form pairs on desktop, with a lone final view centred. The strip keeps room for a height line on its left, and
+pairs are centred in what is left, then moved so their bodies share one middle (`stackRows`). The card grows to the taller column; its text stays
 at the top, and desktop drawings have no inner scrolling. On phones the same views form one horizontal snap strip
 at the top of the card, with no vertical scroll. Each strip is a named group with a tab stop. The controls
 remove the tab stop when it fits and restore it on overflow. Portrait printing uses desktop pairs
@@ -1189,9 +1200,8 @@ tree whose names and addresses `packages/deploy/src/card-tree.ts` lists for the 
 `src/scripts/large-list.ts` takes the place of `bags.ts` on that page. It is the same filters with `later-cards.ts`, which
 fetches the files and builds the cards of the page asked for, and `waiting-view.ts`, which holds a sort or filter until they are in. The page,
 the files' names and their contents carry the same hash, so a file from another build is never used. The page also has a
-stylesheet of its own (`dist/client.sheets/large-list.css`). The sheets of the backpack lists, and of a combined list past 35 bags, have no rule for each
-bag's drawings: each card carries their sizes and shifts in `data-geo`, a letter for each power of two
-(`src/listing-geometry.ts`), and one set of rules that stops growing reads them. A build without such a list makes none of these files. To see
+stylesheet of its own (`dist/client.sheets/large-list.css`). No sheet has a rule for a single bag's drawings: each card
+carries their sizes in its markup. A build without such a list makes none of these files. To see
 one, run `bun apps/web/test/large-site/build.ts 21 <empty folder>`, which adds synthetic bags to the published ones.
 
 D232's normal and contrast palettes apply to every view. Captions name the view. Drawings without

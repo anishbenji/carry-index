@@ -2,7 +2,15 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
-import { cleanDrawing, compactDrawing, gridDrawing, viewBoxSize } from "../apps/web/build/drawings.ts";
+import {
+  cleanDrawing,
+  compactDrawing,
+  gridDrawing,
+  inkFrame,
+  reframe,
+  viewBoxOf,
+  viewBoxSize,
+} from "../apps/web/build/drawings.ts";
 import { DRAWINGS, drawingFile, EXTRA_VIEWS, VIEWS } from "../apps/web/src/drawings.ts";
 import { UNITS_KEY } from "../apps/web/src/scripts/prefs.ts";
 import { formatImperial, parseUnit } from "../apps/web/src/scripts/units.ts";
@@ -309,9 +317,11 @@ for (let part = 1; part <= GRID_PARTS; part++)
         const before = cleanDrawing(readFileSync(`${REPO}${file}`, "utf8"));
         const response = await request.get(`/${file}`);
         expect(response.status(), file).toBe(200);
-        const after = await response.text();
-        expect(() => cleanDrawing(after), file).not.toThrow();
-        expect(cleanDrawing(after), file).toBe(after);
+        const served = await response.text();
+        expect(() => cleanDrawing(served), file).not.toThrow();
+        expect(cleanDrawing(served), file).toBe(served);
+        // Compared in the committed frame; drawings.test.ts checks that the trimmed one holds all of the ink.
+        const after = reframe(served, inkFrame(before), viewBoxOf(before));
         expect(after.length, file).toBeLessThanOrEqual(before.length);
         if (COMPACTED_TODAY.has(code)) expect(after.length, file).toBeLessThan(before.length);
         const { width, height } = viewBoxSize(before);

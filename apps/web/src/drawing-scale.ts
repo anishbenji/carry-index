@@ -64,6 +64,17 @@ export function drawingViews(set: DrawingSet | undefined): [string, Drawing][] {
     .sort(([a], [b]) => (order[a] ?? 3) - (order[b] ?? 3));
 }
 
+/** The views in their committed frames (`Drawing.framed`), which every size is still fitted to. */
+export function framedSet(set: DrawingSet): DrawingSet;
+export function framedSet(set: DrawingSet | undefined): DrawingSet | undefined;
+export function framedSet(set: DrawingSet | undefined): DrawingSet | undefined {
+  if (!set) return undefined;
+  const framed = drawingViews(set).flatMap(([view, { framed, isoHeight }]) =>
+    framed ? [[view, { ...framed, ...(isoHeight !== undefined && { isoHeight }) }]] : [],
+  );
+  return { ...set, ...Object.fromEntries(framed) };
+}
+
 /**
  * All cards and rulers use the same rounded geometry, including each drawing's body correction. The box is a whole
  * number of pixels, so layout never moves by a fraction of one; the drawing is fitted into it by its height
@@ -135,7 +146,7 @@ export function viewWidth(drawing: Drawing, heightPx: number): number {
 
 /**
  * The desktop ¾ view's painted height as a multiple of the to-scale views' mean painted height. Owner, 12 Dec 2026:
- * 1 until the owner says otherwise. The phone strip sizes its ¾ to the side view's footprint in CSS (listing.css).
+ * 1 until the owner says otherwise. The phone strip sizes its ¾ to the side view's footprint (`stripIsoHeight`).
  */
 export const DESKTOP_ISO_HEIGHT = 1;
 
@@ -149,9 +160,71 @@ function listingHeight(views: readonly [string, Drawing][], key: string, height:
   return (mean * DESKTOP_ISO_HEIGHT) / (iso.scale ?? 1);
 }
 
-/** Desktop perspective matches the other views’ mean visual height. The phone strip sets its height in CSS. */
+/** Desktop perspective matches the other views’ mean visual height; the phone's strip has its own (`stripIsoHeight`). */
 export function listingViewHeight(set: DrawingSet | undefined, key: string, height: number): number {
-  return listingHeight(drawingViews(set), key, height);
+  return listingHeight(drawingViews(framedSet(set)), key, height);
+}
+
+/**
+ * The gap, width line and label under a view on the phone's strip, 28 px, in the drawings' own px at the zoom of a
+ * 390 px phone (`--z`, listing.css).
+ */
+const STRIP_LINE = 32;
+
+/**
+ * The height a listing ¾ is drawn at on the phone's strip: the side view's drawing and width line together, with the
+ * room its row's hanging straps take, or its own where its bag has one (`LISTING_FIT`, `LISTING_ISO`).
+ */
+export function stripIsoHeight(set: DrawingSet, height: number): number {
+  const { front, side, back, iso } = set;
+  if (iso?.isoHeight !== undefined) return listingViewHeight(set, "iso", height);
+  const beside = side ?? front;
+  const lowest = Math.max(...[front, side, back].map((view) => (view ? viewHang(view, height) : 0)));
+  return viewSize(beside.framed ?? beside, height).height + STRIP_LINE + lowest - viewHang(beside, height);
+}
+
+/** How far a view's ink hangs under its body's base at `heightPx`, in px: 0 for a ¾ or a tilted view. */
+export const viewHang = (drawing: Drawing, heightPx: number): number =>
+  Math.round(((drawing.below ?? 0) * viewSize(drawing, heightPx).height) / drawing.height);
+
+/** How far a view's body middle is from its left edge at `heightPx`, in px: half its width where none is measured. */
+export function viewMiddle(drawing: Drawing, heightPx: number): number {
+  const { width, height } = viewSize(drawing, heightPx);
+  // The image keeps its shape inside a width rounded up (`viewSize`), so its ink starts half the difference in.
+  const px = height / drawing.height;
+  return (width - drawing.width * px) / 2 + (drawing.middle ?? drawing.width / 2) * px;
+}
+
+/**
+ * How rows that stand one above the other, each starting with a front or a back, share one body middle: `pad` is the
+ * width that moves a centred row by half as much, to the right when positive, and `line` how much further left than its
+ * view the row's height line stands, to share the widest view's. A row too wide for its `room` moves as far as it can.
+ * A stack of single views (`alone`) puts their bodies in the middle of the room; rows of two are centred whole. Where the
+ * page can leave as little as `least`, a line goes no further left than that allows.
+ */
+export function stackRows(
+  rows: readonly { left: number; width: number }[],
+  room: number,
+  alone: boolean,
+  least = room,
+): { pad: number; line: number }[] {
+  // All from the middle of the room, where each row is centred: its body's middle, and how far that can move either way.
+  const centred = rows.map(({ left, width }) => ({
+    width,
+    at: left - width / 2,
+    spare: Math.max(0, room - width) / 2,
+  }));
+  const from = Math.max(...centred.map(({ at, spare }) => at - spare));
+  const to = Math.min(...centred.map(({ at, spare }) => at + spare));
+  const middle = alone && from <= to ? Math.min(to, Math.max(from, 0)) : (from + to) / 2;
+  const within = (move: number, spare: number) => Math.min(spare, Math.max(-spare, move));
+  const moved = centred.map(({ width, at, spare }) => ({ width, move: within(middle - at, spare) }));
+  const leftmost = Math.min(...moved.map(({ width, move }) => move - width / 2));
+  return moved.map(({ width, move }) => {
+    const beside = Math.max(0, least - width) / 2;
+    const line = Math.min(move - width / 2 - leftmost, beside + within(move, beside));
+    return { pad: Math.round(2 * move), line: Math.round(line) };
+  });
 }
 
 /**
@@ -190,20 +263,6 @@ function widestPair(views: readonly [string, Drawing][], height: number, stacked
   return max;
 }
 
-/** How far a height line and its label reach past the strip's edge beside a centred pair as wide as its column, in px. */
-const LINE_OVERHANG = 9.25;
-
-/**
- * How far right of the middle a card's pairs stand on the desktop, so that its height lines start in the strip: 0 where
- * they already do, else what the widest pair's line lacks, in rem, rounded up to a tenth.
- */
-export function pairLead(set: DrawingSet, height: number, stacked = false): number {
-  // A tilted view's lines are inside its own width.
-  const views = drawingViews(set).filter(([, view]) => !view.tilt);
-  const spare = DRAWING_PAIR_WIDTH - widestPair(views, height, stacked);
-  return Math.max(0, Math.ceil(((LINE_OVERHANG - spare / 2) / 16) * 10) / 10);
-}
-
 /** The height in CSS pixels of the bag's body in a bag page's drawings, the most `bagLayout` gives a bag. */
 export const BAG_DRAWING_HEIGHT = 160;
 /*
@@ -212,9 +271,9 @@ export const BAG_DRAWING_HEIGHT = 160;
  * whole panel by as much as larger text widens them, and these widths hold at any text size.
  */
 /** The front and side side by side: less 2rem and 0.75rem padding and a 0.375rem gap. */
-const PAIR_ROOM = 278;
+export const PAIR_ROOM = 278;
 /** A wide bag's front on its own row: less 2rem and 0.75rem padding. */
-const FRONT_ROOM = 284;
+export const FRONT_ROOM = 284;
 /** A wide bag's side and back: less the same padding and the 1.75rem gap that holds the back's height line. */
 const SIDE_BACK_ROOM = 256;
 /**
@@ -271,7 +330,7 @@ const lineFits = (last: Drawing | undefined, heightPx: number, spare: number): b
 /**
  * A bag page's drawing layout. A bag whose front and side fit side by side at `BAG_DRAWING_HEIGHT` keeps two rows at
  * that height, its ¾ as tall as the back's painted body (the front's in a set without a back) plus the strap clearance,
- * width line and label (28 px) and the room left under the back for what hangs below it (`hangRoom`), or as tall as the
+ * width line and label (28 px) and the room for what hangs far below the back's body, or as tall as the
  * bag where no size is given; the ¾ then yields any space the back leaves short (bag.css). A wider bag gets three rows,
  * at the greatest height to 160 at which its front, and its side and back, fit their rows, so no view is narrowed, and
  * at which the right end of the front's and back's width lines keeps its room (`lineFits`). A line's left end and a
@@ -279,17 +338,17 @@ const lineFits = (last: Drawing | undefined, heightPx: number, spare: number): b
  * line. Its ¾ is sized so that `isoPresence` comes to its set's presence, as far as its row allows. `most` takes the place
  * of `BAG_DRAWING_HEIGHT` for a set drawn to another's scale (`panelLayouts`).
  */
-export function bagLayout(set: DrawingSet | undefined, dims: boolean, most = BAG_DRAWING_HEIGHT): BagLayout {
+export function bagLayout(drawings: DrawingSet | undefined, dims: boolean, most = BAG_DRAWING_HEIGHT): BagLayout {
+  const set = framedSet(drawings);
   const width = (drawing: Drawing | undefined, height: number) => (drawing ? viewWidth(drawing, height) : 0);
   let height = most;
   if (!set || (set.side && width(set.front, height) + width(set.side, height) <= PAIR_ROOM)) {
     const back = set?.back ?? set?.front;
+    const painted = back ? viewSize(back, height).height : 0;
+    const hang = painted * (back?.drop ?? 0);
+    // What hangs less than 14.8 px below the body fits the room the 28 px already leave.
     const isoHeight =
-      back && dims
-        ? Math.round(viewSize(back, height).height * (1 - (back.drop ?? 0))) +
-          28 +
-          hangRoom([back], height, BACK_ROW_CLEARANCE)
-        : height;
+      back && dims ? Math.round(painted - hang) + 28 + (hang > 14.8 ? Math.ceil(hang - 10) : 0) : height;
     return { wide: false, height, isoHeight };
   }
   const rows = [
@@ -335,37 +394,9 @@ export function panelLayouts(model: PublicModel, panels: readonly DrawingPanelSe
   }
 }
 
-/** What the back's row keeps above its width line already, bag.css's 0.625rem at 16px text (`hangRoom`). */
-export const BACK_ROW_CLEARANCE = 10;
-
-/** The gap above a width line, card.css's 0.3rem at 16px text. */
-const LINE_GAP = 4.8;
-
-/**
- * The extra px a bag page leaves under a row's drawings, so the width lines clear a strap that hangs below a body (a
- * view moved down by its `drop`). `clearance` is what the row's own CSS leaves above that gap. One figure for the row
- * keeps its bodies on one base line. 0 where the lines are already clear.
- */
-export function hangRoom(views: readonly (Drawing | undefined)[], heightPx: number, clearance: number): number {
-  const hang = Math.max(0, ...views.map((view) => (view ? viewSize(view, heightPx).height * (view.drop ?? 0) : 0)));
-  return hang > clearance + LINE_GAP ? Math.ceil(hang - clearance) : 0;
-}
-
-/** The px between the ink of a lone back that is cut (`loneBackCut`) and its width line. */
-const LONE_BACK_GAP = 10;
-
-/**
- * The height in px a bag page cuts a lone back's drawing to, so that its width line sits `LONE_BACK_GAP` under the bag
- * (`BACK_INK`); undefined for a back drawn whole. The cut row has no strap clearance (bag.css).
- */
-export function loneBackCut(back: Drawing, heightPx: number): number | undefined {
-  if (back.ink === undefined) return undefined;
-  return Math.round(viewSize(back, heightPx).height * back.ink + LONE_BACK_GAP - LINE_GAP);
-}
-
 /** A drawing without measurements still fits its column. */
 export function unscaledDrawingHeight(set: DrawingSet | undefined): number {
-  const views = drawingViews(set);
+  const views = drawingViews(framedSet(set));
   const ratio = widestPair(views, 1000) / 1000;
   let height = ratio > 0 ? Math.min(180, Math.floor(DRAWING_PAIR_WIDTH / ratio)) : 180;
   while (height > 1 && widestPair(views, height) > DRAWING_PAIR_WIDTH) height--;
@@ -384,12 +415,13 @@ export function unscaledDrawingHeight(set: DrawingSet | undefined): number {
  */
 export function drawingScales(
   models: readonly PublicModel[],
-  sets: Readonly<Record<string, DrawingSet>>,
+  drawings: Readonly<Record<string, DrawingSet>>,
   bands: Bands = DRAWING_BANDS,
   overrides: Overrides = DRAWING_OVERRIDES,
   filtered: readonly PublicModel[] = [],
   scale: import("./routes.ts").TypeGroup["drawingScale"] = "bands",
 ): DrawingScales {
+  const sets = Object.fromEntries(Object.entries(drawings).map(([key, drawn]) => [key, framedSet(drawn)]));
   const listed = [...models, ...filtered].filter((model) => sets[openingKey(model)]);
   for (const model of listed) {
     const heights = new Set(model.builds.map((build) => build.dimensionsMm?.height ?? 0));
@@ -531,7 +563,7 @@ export function drawingScales(
 
 /** The widest pair a listing card draws for a bag's first version at `pxPerMm`, in the card's whole pixels. */
 export function listingPairWidth(model: PublicModel, set: DrawingSet | undefined, pxPerMm: number): number {
-  return pairWidth(model, listingSet(model, set), pxPerMm);
+  return pairWidth(model, framedSet(listingSet(model, set)), pxPerMm);
 }
 
 const pairWidth = (model: PublicModel, set: DrawingSet | undefined, pxPerMm: number): number =>

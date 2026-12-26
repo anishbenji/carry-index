@@ -1,26 +1,35 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import { isBackpack } from "../apps/web/build/later-cards.ts";
+import type { View } from "../apps/web/src/drawings.ts";
 import { BODY_CENTRES, DRAWINGS } from "../apps/web/src/drawings.ts";
 import { formatCm } from "../apps/web/src/listing-view.ts";
 import { modelSummary } from "../apps/web/src/view.ts";
-import { exportedListing, exportedModels, recordedViews } from "./drawing-catalogue.ts";
+import { drawingFrames, exportedListing, exportedModels, recordedViews } from "./drawing-catalogue.ts";
 import { cardPages, gotoReady, oneColumn } from "./ready.ts";
 import { tiltedPage } from "./tilted-fixture.ts";
 import { sizesOf, TILTED, tiltedLines } from "./tilted-lines.ts";
 
 /** A bag's views with a level width or depth line: all but the ¾ and those drawn at an angle. */
 const linedViews = (slug: string) => recordedViews(slug).filter((view) => view !== "iso" && !TILTED[slug]?.[view]);
-const CENTRES = Object.fromEntries(
-  Object.entries(DRAWINGS).map(([slug, code]) => [
-    slug,
-    Object.fromEntries(
-      Object.entries(BODY_CENTRES[code] ?? {}).flatMap(([view, centre]) =>
-        centre ? [[view, centre[0] / centre[1]]] : [],
+/** Each body's middle as a share of its served drawing's width. */
+let CENTRES: Record<string, Record<string, number>> = {};
+// Read here, not with the file: Playwright loads every file just to list the tests.
+test.beforeAll(() => {
+  test.setTimeout(120_000);
+  CENTRES = Object.fromEntries(
+    Object.entries(DRAWINGS).map(([slug, code]) => [
+      slug,
+      Object.fromEntries(
+        Object.entries(BODY_CENTRES[code] ?? {}).flatMap(([view, centre]) => {
+          if (!centre) return [];
+          const { whole, trim } = drawingFrames(code, view as View);
+          return [[view, (centre[0] - (trim[0] - whole[0])) / trim[2]]];
+        }),
       ),
-    ),
-  ]),
-);
+    ]),
+  );
+});
 
 const SIZES = sizesOf(exportedModels());
 // The UHMWPE listing holds only a bag's UHMWPE versions, so its card can open on another version, of another size.
@@ -34,7 +43,7 @@ function lines({ centres, sizes }: { centres: typeof CENTRES; sizes: typeof SIZE
       const view = rule.closest(".vw");
       const image = view?.querySelector("img");
       const height = draw?.querySelector(".dh");
-      const heights = [...(draw?.querySelectorAll(".dh") ?? [])].map((el) => el.getBoundingClientRect().height);
+      const heights = [...(draw?.querySelectorAll(".dh > span") ?? [])].map((el) => el.getBoundingClientRect().height);
       const line = rule.querySelector(":scope span svg")?.getBoundingClientRect();
       const text = rule.querySelector('[data-i$="in"]');
       if (!draw || !view || !image || !height || !line || !text) throw Error("Incomplete drawing");
@@ -58,7 +67,7 @@ function lines({ centres, sizes }: { centres: typeof CENTRES; sizes: typeof SIZE
             words.selectNodeContents(value.parentElement);
             words.setStartBefore(value);
           }
-          const drawn = el.matches(".dh") ? [el] : [...el.querySelectorAll("svg")];
+          const drawn = [...el.querySelectorAll(el.matches(".dh") ? ":scope > span" : "svg")];
           return [words, ...drawn].map((part) => part.getBoundingClientRect());
         });
       const scale = Math.max(...heights) / mm.height;
