@@ -458,7 +458,8 @@ describe("evaluateLiveSizes", () => {
   });
 
   it("keeps the set number of requests in flight and reports in row order, whatever order replies come in", async () => {
-    const names = [..."abcdefghijklmnop"];
+    // Two rows a page, so twice as many rows as run at once.
+    const names = Array.from({ length: LIVE_CONCURRENCY }, (_, index) => `p${index + 1}`);
     const many = {
       "size-limit": names.map((name) => ({ path: `apps/web/dist/client/${name}.html`, brotli: true, limit: "14 kB" })),
     };
@@ -470,12 +471,12 @@ describe("evaluateLiveSizes", () => {
     let most = 0;
     const fetch: RawFetch = (url, encoding) =>
       new Promise((done) => {
-        open.push(() => done(ok(url.charCodeAt(url.length - 1), encoding)));
+        open.push(() => done(ok(Number(url.slice(`${ORIGIN}/p`.length)), encoding)));
         most = Math.max(most, open.length);
       });
     const heard: string[] = [];
     const run = evaluateLiveSizes(many, built, ORIGIN, fetch, (line) => heard.push(line), fakeClock());
-    expect(LIVE_CONCURRENCY).toBe(28);
+    expect(LIVE_CONCURRENCY).toBe(64);
     expect(open).toHaveLength(LIVE_CONCURRENCY);
     while (open.length > 0) {
       open.pop()?.();
@@ -485,7 +486,7 @@ describe("evaluateLiveSizes", () => {
     expect(most).toBe(LIVE_CONCURRENCY);
     expect(result.lines).toEqual(
       ["br", "gzip"].flatMap((encoding) =>
-        names.map((name) => `live size: /${name} ${encoding}: ${name.charCodeAt(0)} B, limit 14000 B: pass`),
+        names.map((name) => `live size: /${name} ${encoding}: ${name.slice(1)} B, limit 14000 B: pass`),
       ),
     );
     expect(heard).toEqual(result.lines);
