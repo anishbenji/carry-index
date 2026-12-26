@@ -1256,33 +1256,53 @@ describe("publicExportFrom: imperial figures (docs/units.md, rules 1 and 2)", ()
 
   describe("a weight from another source", () => {
     const FROM = "        lb: 2.72\n        from: maker";
-    const other = (model: string) => model.replace(FROM, FROM.replace("maker", "other-source"));
+    const CHECK = "  - date: '2026-11-15'\n    source: maker-pack-30l-heavy\n    basis: page\n    fields: [weight_g]\n";
+    const REVIEW = CHECK.replace("maker-pack-30l-heavy", "example-review").replace("11-15", "11-16");
+    const other = (model: string, checks = REVIEW) =>
+      model.replace(FROM, FROM.replace("maker", "other-source")).replace(CHECK, checks);
 
     it("says so on the build and beside its other versions, and leaves the maker's figures unmarked", () => {
       expect(MODEL).toContain(FROM);
+      expect(MODEL).toContain(CHECK);
       const builds = exported(input({}, [other(MODEL), SECOND])).models[0]?.builds;
       const heavy = builds?.find((b) => b.slug === "example-pack-30l-heavy");
       const lighter = builds?.find((b) => b.slug === "example-pack-30l-light");
       expect(heavy).toMatchObject({ weightFrom: "other-source", converted: { weight: true } });
-      expect(heavy?.weightSource).not.toBeNull();
+      expect(heavy?.weightSource?.name).toBe("Example Reviews");
       expect(lighter).not.toHaveProperty("weightFrom");
       expect(lighter?.otherBuilds.find((b) => b.slug === heavy?.slug)?.weightFrom).toBe("other-source");
+    });
+
+    it("credits a review newer than an older check of the maker's page", () => {
+      const builds = exported(input({}, [other(MODEL, CHECK + REVIEW), SECOND])).models[0]?.builds;
+      expect(builds?.find((b) => b.slug === "example-pack-30l-heavy")?.weightSource?.name).toBe("Example Reviews");
+    });
+
+    it.each([
+      ["no public check", ""],
+      ["the maker's page as its newest check", REVIEW.replace("11-16", "11-14") + CHECK],
+    ])("stops on %s, naming the bag and version", (_name, checks) => {
+      expect(() => exported(input({}, [other(MODEL, checks), SECOND]))).toThrow(
+        /model-0\.yaml: build example-pack-30l-heavy: weight_g is from another source, but the check it is credited to is missing or the maker's/,
+      );
     });
 
     it.each([
       [
         "one weight from both the maker and another source",
-        [`from: converted\n      imperial:\n${FROM}`, `from: other-source\n      imperial:\n${FROM}`],
+        MODEL.replace(CHECK, REVIEW).replace(
+          `converted\n      imperial:\n${FROM}`,
+          `other-source\n      imperial:\n${FROM}`,
+        ),
         /example-pack-30l-heavy.*units\.weight mixes the maker's figure with another source's/,
       ],
       [
         "a size from another source",
-        ["in: [18, 11, 5]\n        from: maker", "in: [18, 11, 5]\n        from: other-source"],
+        MODEL.replace("in: [18, 11, 5]\n        from: maker", "in: [18, 11, 5]\n        from: other-source"),
         /units\.dims\.imperial\.from/,
       ],
-    ] as const)("stops on %s", (_name, [from, to], pattern) => {
-      expect(MODEL).toContain(from);
-      expect(() => exported(input({}, [MODEL.replace(from, to), SECOND]))).toThrow(pattern);
+    ])("stops on %s", (_name, model, pattern) => {
+      expect(() => exported(input({}, [model, SECOND]))).toThrow(pattern);
     });
   });
 

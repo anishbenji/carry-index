@@ -1034,6 +1034,10 @@ function buildOf(
   const checked = (c: { date: string; ref: SourceRef } | undefined) =>
     c ? { name: c.ref.name, url: c.ref.url, checked: c.date, ...copyOf(c.ref.archived) } : null;
   const weight = sourced("weight_g", true);
+  if (weightFromOf(variant).weightFrom && (!weight || weight.ref.kind.startsWith("maker-")))
+    throw new InputError(
+      `${where}: weight_g is from another source, but the check it is credited to is missing or the maker's`,
+    );
   const estimated = isEstimate(variant.volume_l);
   const unpublished = estimated || bag.capacityLitres === null;
   if (unpublished) {

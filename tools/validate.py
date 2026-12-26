@@ -489,13 +489,6 @@ def main():
                     errors.append(f'{label}: {v["id"]}: weight is marked converted in both systems')
                 if {wm['from'], wi['from']} == {'maker', 'other-source'}:
                     errors.append(f'{label}: {v["id"]}: weight mixes the maker\'s figure with another source\'s')
-                if 'other-source' in (wm['from'], wi['from']):
-                    # The page credits a weight to its newest check, so none may be the maker's.
-                    kinds = [str(_source_kind(sources, c['source'])) for c in v['checks']
-                             if 'weight_g' in c['fields'] and c['basis'] != 'own' and c['source'] in sources]
-                    if not kinds or any(kind.startswith('maker-') for kind in kinds):
-                        errors.append(f'{label}: {v["id"]}: weight is from another source, so it needs a check of that '
-                                      'source and none of the maker\'s')
                 # The same 4% the publish export allows between two figures the maker printed (docs/units.md).
                 if abs(wi['lb'] * 453.59237 - wm['g']) > max(8, 0.04 * wm['g']):
                     errors.append(f'{label}: {v["id"]}: {wi["lb"]} lb and {wm["g"]} g disagree by more than 4%')

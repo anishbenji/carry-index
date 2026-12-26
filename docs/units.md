@@ -68,9 +68,9 @@ its unit; text it cannot read is only counted. Which of several printed figures 
 height or width) stays with the reviewer who checks the source.
 
 A figure is `from: maker` (the maker prints it) or `converted` (ours, from the other system). A weight may also be
-`other-source`: neither the maker nor we took it, and the review or shop its weight source names gives it. That source
-needs a check that lists `weight_g`, and no check of the maker's may list it. `as_written` then holds the source's wording. One weight never mixes the maker's figure with another source's, and a size is never
-`other-source`. The page credits the weight to its source as always, and says "converted from the source's grams" (or
+`other-source`: neither the maker nor we took it, and the review or shop its weight source names gives it. The export
+stops unless the check it credits is a public one and not the maker's. `as_written` then holds the source's wording.
+One weight never mixes the maker's figure with another source's, and a size is never `other-source`. The page credits the weight to its source as always, and says "converted from the source's grams" (or
 pounds), not the maker's; a table's note says "the source's own units", or "the maker's or source's" when it has both.
 
 ```yaml
