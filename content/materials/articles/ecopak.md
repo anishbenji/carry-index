@@ -78,7 +78,7 @@ In 2021, a pack maker on the Backpacking Light forum proposed a reading that fit
 | EPLX450RS | 450d ripstop | 267 | 36.8 / 42.4 (164 / 189) | 1,500 | [^4] |
 | EPLX600 | 600d | 300 | 38.4 / 30.7 (171 / 137) | 2,000 | [^4] |
 | EPLX600 re/cor™ | 600d CORDURA re/cor™ | 332 | 38.8 / 41.1 (173 / 183) | 3,000 | [^4] |
-| EPLX840 | 840d ballistic | 334 | 51.3 / 49.5 (228 / 220) | 4,400 | [^4][^18] |
+| EPLX840 | 840D ballistic | 334 | 51.3 / 49.5 (228 / 220) | 4,400 | [^4][^18] |
 | EPLX1680 | 1680d ballistic | 417 | 114.1 / 107.3 (508 / 477) | 10,200 | [^4] |
 | **Hybrid · part recycled** | | | | | |
 | EPX70HH | 70d polyester/nylon heather | 178 | 17.8 / 14.1 (79 / 63) | 1,000 | [^10] |
