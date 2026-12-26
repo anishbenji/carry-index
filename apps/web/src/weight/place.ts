@@ -227,6 +227,8 @@ export async function placeLabels(
   pause: () => Promise<void>,
   /** Zoomed in, short pointers find room for as many names in a third of the time. */
   zoomed: boolean,
+  /** The caption box over a break in the scale, opened below its caption to names with no other clear place. */
+  band?: Box,
 ): Promise<PlacedLabel[]> {
   const activeBags = screenBags.filter((sb) => sb.active);
 
@@ -517,13 +519,19 @@ export async function placeLabels(
       (a.sb.bag.slug < b.sb.bag.slug ? -1 : 1),
   );
 
-  for (const spot of spots) {
-    if (performance.now() - started > 12) {
-      await pause();
-      started = performance.now();
+  const left = new Set(spots);
+  for (const h of band ? [band.h, 124] : [0]) {
+    if (band) band.h = h;
+    for (const spot of left) {
+      if (performance.now() - started > 12) {
+        await pause();
+        started = performance.now();
+      }
+      const res = findSlotForBag(spot);
+      if (!res) continue;
+      addPlaced({ bagIdx: spot.sb.bag.idx, ...res }, res.box);
+      left.delete(spot);
     }
-    const res = findSlotForBag(spot);
-    if (res) addPlaced({ bagIdx: spot.sb.bag.idx, ...res }, res.box);
   }
 
   return placed;

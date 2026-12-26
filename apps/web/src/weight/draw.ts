@@ -142,7 +142,8 @@ export async function draw(
   const caps: Box[] = [],
     guides: Shape[] = [],
     ticks: Shape[] = [];
-  if (strip) caps.push({ x: start, y: T, w: end - start, h });
+  const band = { x: start, y: T, w: end - start, h };
+  if (strip) caps.push(band);
   const guidesForUnit = imperial ? scale.imperial : scale.metric;
   const { rates } = guidesForUnit;
   const inks = dark ? guidesForUnit.night : guidesForUnit.day;
@@ -245,8 +246,9 @@ export async function draw(
       ],
     );
   }
-  // On narrow plots a long name can span the strip below its caption.
-  if (strip && w < 500) caps[0] = { x: start, y: T, w: end - start, h: 124 };
+  // On narrow plots any name can span the strip below its caption, on wide ones a name with no other clear place.
+  const narrow = w < 500;
+  if (narrow) band.h = 124;
   const tenths = (x = 0) => Math.round(10 * x);
   // A name's place is kept from its bag's first mark, so a saved one moves with its bag.
   const mark = (s?: ScreenBag) => [tenths(s?.dots[0]?.x), tenths(s?.dots[0]?.y)] as const;
@@ -260,6 +262,7 @@ export async function draw(
         measureName,
         pause,
         zoomed,
+        strip && !narrow ? band : undefined,
       )
     ).map(({ bagIdx, x, y, align, lines, leader: p }): Labels[number] => {
       const [a, b] = mark(screen.find((s) => s.bag.idx === bagIdx));
