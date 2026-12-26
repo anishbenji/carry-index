@@ -94,7 +94,7 @@ variants:
     luggage_pass_through: null
 features:
 - id: bellroy-tech-kit-feature
-  text: "The label has a pocket for an AirTag."
+  text: "Elastic on a floating divider holds your cables in place."
   scope: design
   status: approved
   sources:
