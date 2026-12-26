@@ -2786,6 +2786,13 @@
     "proof": "Expected: serve the page without its policy, or with that sheet's hash -> fails desktop-light."
   },
   {
+    "file": "sharing-names.spec.ts",
+    "title": "a bag name is set at the first size that fits its sharing picture, and one that never fits stops the build",
+    "tag": "once",
+    "reason": "Draws a sharing picture at its own fixed size; it has no theme.",
+    "proof": "Run 26 Dec 2026 before the size stepped down -> failed desktop-light: vertical overflow (584.859375 > 566)."
+  },
+  {
     "file": "site.spec.ts",
     "title": "the listing and every bag page load with only their boot and control scripts, one h1, headings in order and no console problem",
     "tag": "once",
