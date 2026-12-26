@@ -1219,6 +1219,25 @@ export const LISTING_FIT: Readonly<Record<string, ListingFit>> = {
 };
 
 /**
+ * Drawing sets whose ¾ is out of size with their front at the views' mean height, as raised straps or a low, wide body
+ * make it, each with its ¾'s height over the bag's own as drawn (its height line, so without raised handles). Its body,
+ * handles and straps apart, then covers 1.10 times the front's body, as on the bag pages (`WIDE_ISO_PRESENCE`). Unlike
+ * a `LISTING_FIT` row, one here leaves the band's scale where the unfitted ¾ sets it, so no other view moves. The build
+ * stops on a row that changes nothing, moves the band's phone zoom floor or makes the ¾ too wide (`drawingScales`).
+ */
+export const LISTING_ISO: Readonly<Record<string, number>> = {
+  "alpaka-momentum-duffel": 2.09, // Its body at 0.90, as raised handles make it look larger.
+  "alpaka-pivot-duffel-28l": 2.479,
+  "bellroy-venture-ready-duffel-40l": 1.5,
+  "bellroy-venture-ready-duffel-55l": 1.51,
+  "peak-design-travel-duffel-35l": 1.299,
+  "peak-design-travel-duffel-50l": 1.25, // Its body at 1.30: a duffel's smallest height, 75 px.
+  "peak-design-travel-duffel-65l": 1.361,
+  "peak-design-travel-duffel-80l": 1.205,
+  "thule-aion-duffel-35l": 1.846, // As the Momentum.
+};
+
+/**
  * The body box `b` of the `name` view, after checking it against the drawing's `viewBox`: measured on that very viewBox,
  * all four numbers (else the drawing has changed: remeasure the box), top above bottom, within the viewBox.
  */

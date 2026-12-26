@@ -1998,6 +1998,18 @@ describe("loadDrawings: the body tables must match the drawings", () => {
       expect(load({ mmtm: bad })).toThrow(/LISTING_FIT row for mmtm/);
   });
 
+  it("stops on a ¾ height for a set that is not mapped, is not above 0, or has a listing fit too", () => {
+    const load = (iso: Record<string, number>, fit: typeof LISTING_FIT = {}) => {
+      const args = [REPO, only("mmtm"), BODY_BOXES, SCALED_VIEWS, BODY_CENTRES, ISO_PRESENCE, fit] as const;
+      return () => loadDrawings(...args, undefined, iso);
+    };
+    expect(load({ mmtm: 0.7 })).not.toThrow();
+    expect(load({ nope: 0.7 })).toThrow(/LISTING_ISO.*nope.*DRAWINGS/);
+    for (const bad of [0, -1, Number.NaN, Number.POSITIVE_INFINITY])
+      expect(load({ mmtm: bad })).toThrow(/LISTING_ISO row for mmtm/);
+    expect(load({ mmtm: 0.7 }, { mmtm: { views: 0.9, iso: 1 } })).toThrow(/mmtm.*LISTING_FIT and LISTING_ISO/);
+  });
+
   it("stops on a drawing set whose body middles were never measured", () => {
     const { mmtm, ...rest } = BODY_CENTRES;
     expect(() => loadDrawings(REPO, approvals(REPO), BODY_BOXES, SCALED_VIEWS, rest)).toThrow(/"mmtm".*BODY_CENTRES/);
