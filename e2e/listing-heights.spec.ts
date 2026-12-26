@@ -362,7 +362,7 @@ test.describe("on the published list's numbered pages", () => {
   }
 });
 
-for (const list of ["/slings", "/totes", "/duffels"])
+for (const list of ["/slings", "/pouches", "/totes", "/duffels"])
   test(`the cards of ${list} hold about the room they take once drawn`, { tag: "@once" }, async ({ page }) => {
     // With another list's heights the cards moved what was on screen by hundreds of pixels each as they were drawn.
     await page.setViewportSize({ width: 390, height: 800 });
