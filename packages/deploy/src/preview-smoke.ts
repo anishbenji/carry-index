@@ -19,6 +19,12 @@ const pages = [
 ];
 const built = (dir: string, path: string) => existsSync(join(dir, `${path.slice(1)}.html`));
 const combinedLists = (dir: string) => ["/slings", "/pouches", "/totes", "/duffels"].filter((path) => built(dir, path));
+/** The types without a page of their own: their short addresses open the list that shows them with its Type filter on. */
+const SHARED_TYPES = [
+  { list: "/slings", id: "crossbodies", type: "crossbody" },
+  { list: "/slings", id: "hip-packs", type: "hip-pack" },
+  { list: "/duffels", id: "weekenders", type: "weekender" },
+];
 /** The numbered and comparison pages this build has, for every list. */
 const fallbackPages = (dir: string) =>
   readdirSync(dir, { recursive: true, encoding: "utf8" })
@@ -87,23 +93,28 @@ export async function smoke(dir: string, origin: string, read: Read, mainRedirec
   const retired = new Set(
     combinedLists(dir).flatMap((path) => ["", "/"].map((slash) => `${path}${slash} /bags#${path.slice(1)} 302`)),
   );
-  if (builtPages(dir).includes("/slings")) {
+  for (const { list, id, type } of SHARED_TYPES) {
+    if (!built(dir, list)) {
+      if (rulesToCheck.some((rule) => rule.includes(` ${list}#type=`))) throw new Error("missing combined listing");
+      continue;
+    }
     for (const slash of ["", "/"]) {
-      retired.add(`/crossbodies${slash} /bags#crossbodies 302`).add(`/hip-packs${slash} /bags#hip-packs 302`);
+      retired.add(`/${id}${slash} /bags#${id} 302`);
       if (
-        !present.has(`/crossbodies${slash} /slings#type=crossbody 302`) ||
-        !present.has(`/hip-packs${slash} /slings#type=hip-pack 302`) ||
-        rulesToCheck.some((rule) => rule.startsWith(`/slings${slash} `))
+        !present.has(`/${id}${slash} ${list}#type=${type} 302`) ||
+        rulesToCheck.some((rule) => rule.startsWith(`${list}${slash} `))
       )
         throw new Error("invalid combined listing redirects");
     }
+  }
+  if (built(dir, "/slings")) {
     const url = new URL("/slings/?preview=1&check=2", origin);
     const reply = await read(url);
     const location = reply.headers.get("location");
     url.pathname = "/slings";
     if (reply.status !== 307 || !location || new URL(location, origin).href !== url.href)
       throw new Error("invalid listing slash redirect");
-  } else if (rulesToCheck.some((rule) => rule.includes(" /slings#type="))) throw new Error("missing combined listing");
+  }
   if (redirectRules(mainRedirects).some((rule) => !present.has(rule) && !retired.has(rule)))
     throw new Error("missing short-address redirect from main");
   for (const path of builtPages(dir)) {

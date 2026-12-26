@@ -13,7 +13,7 @@ step, no Solid start mode, the stylesheet inlined (ADR-0018), one CSP hash set f
 | `/bags` | `bags.html` | Every bag by type then maker, each with its volume, weight and versions (`src/BagsPage.tsx`, ADR-0056). Past 30,000 B its rows drop the weight. While it lists the same versions as `/backpacks/uhmwpe`, its canonical link names that page and the sitemap leaves it out |
 | `/backpacks` | `backpacks.html` | All backpack models and versions, with ranges, filters, cards, a weight and volume chart, fabric families, a comparison table and links to their makers |
 | `/backpacks/<fabric>` | `backpacks/<fabric>.html` | A fabric page (ADR-0056), one for each row of `FABRIC_PAGES` (`packages/deploy/src/fabric-pages.ts`): `uhmwpe`, `nylon`, `x-pac`, `canvas` and `ecopak`. `/backpacks` with only the bags and versions its `?fabric=<fabric>` link shows (`filterModels` in `src/directory.ts`), and a paragraph about the fabric (`FABRIC_TEXTS` in `src/listing-view.ts`; UHMWPE has an introduction and three grade cards). The main address in search of every listing that shows the same bags and versions (`mainListings`): the others name it as canonical and stay out of the sitemap |
-| `/slings`, `/pouches`, `/totes`, `/duffels` | `slings.html`, `pouches.html`, `totes.html`, `duffels.html` | The lists of `TYPE_GROUPS` (`src/routes.ts`), each built while its first type has a live bag: ranges, filters, cards, a chart, fabric families and a comparison table. `footer` puts a list's link in every footer; `/totes` and `/duffels` are reached from the home page's numbers and their headings on `/bags`. The Crossbodies and Hip packs headings there lead to `/slings#type=crossbody` and `/slings#type=hip-pack`, as `/crossbodies` and `/hip-packs` do |
+| `/slings`, `/pouches`, `/totes`, `/duffels` | `slings.html`, `pouches.html`, `totes.html`, `duffels.html` | The lists of `TYPE_GROUPS` (`src/routes.ts`), each built while its first type has a live bag: ranges, filters, cards, a chart, fabric families and a comparison table. `footer` puts a list's link in every footer; `/totes` and `/duffels` are reached from the home page's numbers and their headings on `/bags`. The Crossbodies, Hip packs and Weekenders headings there lead to `/slings#type=crossbody`, `/slings#type=hip-pack` and `/duffels#type=weekender`, as `/crossbodies`, `/hip-packs` and `/weekenders` do |
 | Other types' short addresses | `_redirects`: `302` to `/bags#<type>` | Made by the build for each type with a bag (`src/directory.ts`); a type in `data/published-addresses.json` with no bag left goes to `/bags`, and a page of the same name replaces the rule |
 | `/bags/<slug>` | `bags/<slug>.html` | One bag: maker, name, a summary line (builds, weight, volume; no count where the one build listed is compared with others), its spec sheet, for a model with more than one build a Versions table with each version’s short name, weight, volume, fabric style, g/L (L/lb in imperial), and price, "Reviews and sources", and a "Suggest a correction" link, an email to the public contact alias with the bag named in the subject (ADR-0033, amended). A version’s row adds a “Sold as” line, on the first row with that name, when the maker’s product name differs from both the bag’s name and the short name. The spec sheet is the full card (`CardContents` in `src/Card.tsx`, shared by `Card` and `BagCard`): price and maker link, drawings with both switches, each build’s specs with their sources, "At a glance", and every For, Against, Notes and "Maker says" point with its source links (under `#reviews`). It differs from the listing’s card in six ways: the pitch includes its source attribution and archived copy; its heading has no maker and no link to the page itself; its drawings’ bodies are 160 px high, not to the listing’s scale; a build that lists no fabric style names its fabric class; where builds differ in grams per litre, the range across them follows each build’s own figure; and its For, Against, Notes and "Maker says" lists show every point with its source links instead of capping For and Against at three and linking here. A one-build page has no table (F-6, 2 Dec 2026): the card’s heading gives the model name and class, the hero gives the maker’s product name in a “Sold as” line only when it differs from the bag’s name, and Weight says when it is converted (units rule 2). "Reviews and sources" lists the catalogue references that the bag’s own points cite (`bagReferences`), in the reference groups, with titles and archived copies; a maker page the card already links is left out, and so is the section when it is empty |
 | `/drawings/<code>/sketch/<code>-sketch-{front,side,back,iso}.svg` | same path | The committed line drawings the cards show (front, side, back and ¾), cleaned and compacted by the build |
@@ -284,7 +284,7 @@ fabric family notes) is in `src/pages.tsx`.
   from the card's builds. When only some of a card's builds have a size, each of those has its own lines, marked
   with its pane, so a chosen build with no size shows none.
 - On `/backpacks`, the fabric pages, `/slings`, `/pouches`, `/totes` and `/duffels`, `build/weight-chart.ts` draws two still SVGs in grams and litres. A
-  phone gets the narrow picture, and a list of 12 bags or fewer a chart half as tall. As the chart approaches the screen the directory loads the chart script,
+  phone gets the narrow picture, and a list of 13 bags or fewer a chart half as tall. As the chart approaches the screen the directory loads the chart script,
   which requests the data with an integrity check. A failed download gets one retry. The picture
   stays until the interactive drawing is ready. In dark themes the page's `--sf` filter recolours it and its
   key alike. The seal checks the data against `weightChartSchema`. `bun run size` holds each page to one data file of at
@@ -311,8 +311,9 @@ fabric family notes) is in `src/pages.tsx`.
   a mark or point anywhere clear on its range. The two saved layouts use tenths of a pixel.
   The browser places names again after a filter or resize and remembers the unfiltered positions.
   Once the names are placed, each one with a pointer moves to the nearest clear place, on one line or two, and a bag
-  still without a name takes any room that leaves. Where one or two bags are left without a name, the names are placed once more with those bags first, and that result
-  is kept only if every other bag keeps its name.
+  still without a name takes any room that leaves. Then a single name in the way of a bag still without one moves
+  aside if it finds another place with a pointer under 60 px, and can move a further name in turn. Last, a name whose
+  pointer crosses a guide's caption moves to a place where it doesn't, if there is one. No name is lost to this.
   Filtering fades the bags outside the selection and leaves the axes in place. The picker lists all
   matches, including unnamed marks. Hover or tap for details, or tap again to cycle through neighbours. A tap
   counts from where the finger lifts, as phone browsers move its click onto a mark nearby.
@@ -870,7 +871,7 @@ Lists without their own measurement use the backpack values.
 | UHMWPE backpacks | 2695 | 2470 | 2202 | 1878 | 1528 | 1511 |
 | Slings, crossbodies and hip packs | 1789 | 1628 | 1586 | 1214 | 1078 | 1070 |
 | Totes | 1871 | 1770 | 1913 | 1332 | 1279 | 1279 |
-| Duffels | 1773 | 1622 | 1566 | 1220 | 1061 | 1061 |
+| Duffels and weekenders | 1775 | 1617 | 1560 | 1218 | 1056 | 1054 |
 
 The last card is always laid out, so a
 jump to the table lands on its heading whatever that card's height. In `@media print`, all three revert to `content-visibility:
@@ -1211,7 +1212,7 @@ empty today; a slug can join a named band in its type or use an explicit pixels-
 The full catalogue supplies one factor per type and band to both listings. That factor fits the widest pair of its
 largest drawing at the reference column width; front, side and back keep their body corrections and rulers. At each
 layout width every drawing in the band receives the same zoom. In the phone strip, which can scroll, a shared zoom floor keeps every image at least 122 px
-high, 90 px for a sling or hip pack, 75 px for a duffel or 60 px for a pouch (`drawingMinHeight`): today's smallest backpack side view was 163 px at the old listing scale, 122.25 px at 320 px, rounded down.
+high, 90 px for a sling or hip pack, 75 px for a duffel or weekender or 60 px for a pouch (`drawingMinHeight`): today's smallest backpack side view was 163 px at the old listing scale, 122.25 px at 320 px, rounded down.
 From 900 px the drawings always fit their column, even at a very small text size. If a
 single factor cannot satisfy both the column width and that floor, the build stops so the owner can assign a band or
 override. No per-image clamp breaks the shared scale. Engines without CSS typed arithmetic retain the reference

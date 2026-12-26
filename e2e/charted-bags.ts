@@ -10,7 +10,7 @@ export function listedBags(path: string): PublicModel[] {
     "/slings": ["sling", "crossbody", "hip-pack"],
     "/pouches": ["pouch"],
     "/totes": ["tote"],
-    "/duffels": ["duffel"],
+    "/duffels": ["duffel", "weekender"],
   }[path] ?? ["backpack"];
   const listed = ({ fabric, alsoFabrics = [] }: PublicModel["builds"][number]) =>
     path !== "/backpacks/uhmwpe" || [fabric, ...alsoFabrics].includes("uhmwpe");
