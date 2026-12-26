@@ -128,16 +128,29 @@ it("puts the marked volume with the bag's name in the chart", async () => {
   ]);
 });
 
-it("marks it on the /pouches chart, in its data and in the pictures drawn from it", async () => {
-  const models = [guess, small, large].map((model) => ({ ...model, category: "pouch" as const }));
-  const spec = sitePages({ ...CATALOGUE, models, listing: [] }, {}).find(({ file }) => file === "pouches.html")?.page;
-  if (spec?.kind !== "backpacks") throw new Error("no /pouches");
-  const { files, frame } = await weightAssets(spec.models, spec.group?.scale);
-  const named = `guess, ${MARKED.replace(" L", "\u202fL")}`;
-  const data: { models: unknown[][] } = JSON.parse(files.get(frame.url.slice(1)) ?? "");
-  expect(new Set(data.models.map(([, , name]) => name))).toEqual(new Set([named, "large", "small"]));
-  for (const picture of [frame.phone, frame.wide]) expect(files.get(picture.slice(1))).toContain(`>${named}<`);
-});
+it.each([
+  ["pouch", "pouches", "pouch"],
+  ["hip-pack", "slings", "sling"],
+] as const)(
+  "marks a %s on the /%s chart, in its data and in the pictures drawn from it",
+  async (category, path, others) => {
+    const models = [guess, small, large].map((model) => ({ ...model, category: model === guess ? category : others }));
+    const spec = sitePages({ ...CATALOGUE, models, listing: [] }, {}).find(({ file }) => file === `${path}.html`)?.page;
+    if (spec?.kind !== "backpacks") throw new Error(`no /${path}`);
+    const { files, frame } = await weightAssets(spec.models, spec.group?.scale);
+    const named = `guess, ${MARKED.replace(" L", "\u202fL")}`;
+    const data: { models: unknown[][] } = JSON.parse(files.get(frame.url.slice(1)) ?? "");
+    expect(new Set(data.models.map(([, , name]) => name))).toEqual(new Set([named, "large", "small"]));
+    for (const picture of [frame.phone, frame.wide]) {
+      const svg = new DOMParser().parseFromString(files.get(picture.slice(1)) ?? "", "image/svg+xml");
+      // A name beside its mark may take two lines.
+      const names = [...svg.querySelectorAll("[data-m]")].map((mark) =>
+        [...mark.querySelectorAll("text")].map((line) => line.textContent).join(" "),
+      );
+      expect(new Set(names)).toEqual(new Set([named, "large", "small"]));
+    }
+  },
+);
 
 it("marks it in the sharing picture, and in a list's range only where an estimate sets an end", () => {
   const iso = { src: "/drawings/x/sketch/x-sketch-iso.svg", width: 100, height: 100 };
