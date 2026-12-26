@@ -17,6 +17,15 @@ const { transform } = createRequire(import.meta.resolve("vite"))("lightningcss")
 const minify = (filename: string) =>
   transform({ filename, code: readFileSync(filename), minify: true }).code.toString();
 const viewerCss = minify(viewerPath);
+/** What the site is built from, for a browser-test build that changes the catalogue alone (`e2e/one-page-site.ts`). */
+export const siteOptions = {
+  root: app,
+  fitCss: { summary: minify(`${app}src/fit.css`), rules: minify(`${app}src/airlines.css`) },
+  ...siteInputs(repo),
+  sharing: `${app}build/sharing`,
+  headers: `${app}public/_headers`,
+  allowedScripts: ["controls", "listing", "bags"],
+};
 const digest = createHash("sha256").update(viewerCss).digest();
 const viewerFile = `assets/viewer-${digest.toString("base64url").slice(0, 8)}.css`;
 
@@ -44,14 +53,7 @@ export default defineConfig({
   plugins: [
     solid(),
     moduleGraph({ repoRoot: repo }),
-    staticSite({
-      root: app,
-      fitCss: { summary: minify(`${app}src/fit.css`), rules: minify(`${app}src/airlines.css`) },
-      ...siteInputs(repo),
-      sharing: `${app}build/sharing`,
-      headers: `${app}public/_headers`,
-      allowedScripts: ["controls", "listing", "bags"],
-    }),
+    staticSite(siteOptions),
     {
       name: "cj-viewer-style",
       enforce: "post",

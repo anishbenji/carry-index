@@ -20,6 +20,7 @@ import { formatGrams } from "./format.ts";
 import { dollarAmount, formatDollars } from "./listing-view.ts";
 import { PerLitre, Weight } from "./measures.tsx";
 import { formatPounds } from "./scripts/units.ts";
+import { valuesOf } from "./view.ts";
 
 export function comparisonRow(summary: BagSummary): ComparisonRow {
   const weight = (build: PublicBuild): ComparisonRow[0][number] => [
@@ -43,7 +44,7 @@ export function comparisonRow(summary: BagSummary): ComparisonRow {
   });
   return [
     [weight(summary.current[0]), ...summary.current.slice(1).map(weight)],
-    [summary.gramsPerLitre[0].value, summary.gramsPerLitre[1].value],
+    valuesOf(summary.gramsPerLitre) ?? [],
     prices,
   ];
 }

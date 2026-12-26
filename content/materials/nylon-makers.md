@@ -63,7 +63,7 @@ Page: `/fabrics/nylon-makers` · written 25 Dec 2026.
 57. [Cotopaxi — Allpa 42L Travel Pack](https://www.cotopaxi.com/products/allpa-42l-travel-pack-3)
 58. [Cotopaxi — Allpa 30L Gear Hauler Tote](https://www.cotopaxi.com/products/allpa-30l-gear-hauler-tote)
 59. [Cotopaxi — Allpa 60L Gear Hauler Tote](https://www.cotopaxi.com/products/allpa-60l-gear-hauler-tote)
-60. [Cotopaxi — Allpa 28L Travel Pack Del Día](https://www.cotopaxi.com/products/allpa-28l-travel-pack-del-dia)
+60. [Cotopaxi — Allpa 28L Travel Pack Del Día](https://uk.cotopaxi.com/products/cotopaxi-allpa-28l-travel-pack-del-dia)
 61. [Cotopaxi — Allpa 35L Travel Pack Del Día](https://uk.cotopaxi.com/products/allpa-35l-travel-pack-del-dia-redesign)
 62. [Cotopaxi — Allpa 30L Gear Hauler Tote Del Día](https://www.cotopaxi.com/products/allpa-30l-gear-hauler-tote-del-dia-pt)
 63. [Cotopaxi — Allpa 60L Gear Hauler Tote Del Día Dark](https://www.cotopaxi.com/products/allpa-60l-gear-hauler-tote-del-dia-dark)

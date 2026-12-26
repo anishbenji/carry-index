@@ -6,28 +6,28 @@ Some makers name a nylon of their own, such as Versa Shell or Axoflux. Others us
 
 ## Able Carry {#able-carry}
 
-- **re/cor 1000D, 1000D CORDURA and 1680D CORDURA ballistic nylon:** [Daily Plus 21L](/bags/able-carry-daily-plus-21l) [^1][^2][^3][^4].
-- **re/cor 210D ripstop nylon:** [Max EDC](/bags/able-carry-max-edc) and [Thirteen Daybag 13L](/bags/able-carry-thirteen-daybag-13l) [^5][^6].
-- **re/cor CORDURA ripstop nylon:** [Core Sling Plus](/bags/able-carry-core-sling-plus) [^7].
+- **re/cor 1000D, 1000D CORDURA and 1680D CORDURA ballistic nylon:** [Daily Plus 21L](/bags/able-carry-daily-plus-21l) *(maker claim)* [^1][^2][^3][^4].
+- **re/cor 210D ripstop nylon:** [Max EDC](/bags/able-carry-max-edc) and [Thirteen Daybag 13L](/bags/able-carry-thirteen-daybag-13l) *(maker claim)* [^5][^6].
+- **re/cor CORDURA ripstop nylon:** [Core Sling Plus](/bags/able-carry-core-sling-plus) *(maker claim)* [^7].
 
 ## Aer {#aer}
 
-- **1680D CORDURA ballistic nylon:** [City Pack 2](/bags/aer-city-pack-2), City Pack Pro 2 [20L](/bags/aer-city-pack-pro-2-20l) and [24L](/bags/aer-city-pack-pro-2-24l), Travel Pack 4 [28L](/bags/aer-travel-pack-4-28l) and [35L](/bags/aer-travel-pack-4-35l), [City Sling 3](/bags/aer-city-sling-3), [Day Sling 4](/bags/aer-day-sling-4), [Day Sling 4 Max](/bags/aer-day-sling-4-max), [Sling Bag 3](/bags/aer-sling-bag-3), [Street Sling](/bags/aer-street-sling), [Travel Sling 2](/bags/aer-travel-sling-2), [Slim Pouch 2](/bags/aer-slim-pouch-2), [Travel Kit 3](/bags/aer-travel-kit-3) and [Travel Kit 3 Small](/bags/aer-travel-kit-3-small) [^8][^9][^10][^11][^12][^13][^14][^15][^16][^17][^18][^19][^20][^21].
-- **210D CORDURA crinkle nylon:** [Go Sling 2](/bags/aer-go-sling-2) and [Go Pack 2](/bags/aer-go-pack-2) [^22][^23].
-- **840D re/cor recycled nylon:** [Pro Sling](/bags/aer-pro-sling), now discontinued [^24].
+- **1680D CORDURA ballistic nylon:** [City Pack 2](/bags/aer-city-pack-2), City Pack Pro 2 [20L](/bags/aer-city-pack-pro-2-20l) and [24L](/bags/aer-city-pack-pro-2-24l), Travel Pack 4 [28L](/bags/aer-travel-pack-4-28l) and [35L](/bags/aer-travel-pack-4-35l), [City Sling 3](/bags/aer-city-sling-3), [Day Sling 4](/bags/aer-day-sling-4), [Day Sling 4 Max](/bags/aer-day-sling-4-max), [Sling Bag 3](/bags/aer-sling-bag-3), [Street Sling](/bags/aer-street-sling), [Travel Sling 2](/bags/aer-travel-sling-2), [Slim Pouch 2](/bags/aer-slim-pouch-2), [Travel Kit 3](/bags/aer-travel-kit-3) and [Travel Kit 3 Small](/bags/aer-travel-kit-3-small) *(maker claim)* [^8][^9][^10][^11][^12][^13][^14][^15][^16][^17][^18][^19][^20][^21].
+- **210D CORDURA crinkle nylon:** [Go Sling 2](/bags/aer-go-sling-2) and [Go Pack 2](/bags/aer-go-pack-2) *(maker claim)* [^22][^23].
+- **840D re/cor recycled nylon:** [Pro Sling](/bags/aer-pro-sling) *(maker claim)*, now discontinued [^24].
 
 ## Almond Oak {#almond-oak}
 
-- **420D recycled nylon:** [Travel Backpack V2 25L](/bags/almond-oak-25l-v2) [^25].
-- **280D PU-coated nylon:** [Travel Backpack V1 25L](/bags/almond-oak-25l-v1), now discontinued [^26].
+- **420D recycled nylon:** [Travel Backpack V2 25L](/bags/almond-oak-25l-v2) *(maker claim)* [^25].
+- **280D PU-coated nylon:** [Travel Backpack V1 25L](/bags/almond-oak-25l-v1) *(maker claim)*, now discontinued [^26].
 
 ## ALPAKA {#alpaka}
 
-**Axoflux:** a recycled, PFAS-free fabric family. The 210D and 400D versions are recycled ripstop nylon. The 300D and 600D are polyester [^27][^28][^29][^30]. Some Flight Slings are lined with a nylon version, Axoflux X-Grid 210D [^31].
+**Axoflux:** a recycled, PFAS-free fabric family. The 210D and 400D versions are recycled ripstop nylon. The 300D and 600D are polyester *(maker claim)* [^27][^28][^29][^30]. Some Flight Slings are lined with a nylon version, Axoflux X-Grid 210D *(maker claim)* [^31].
 
-- **Axoflux 210D:** [Flight Pouch](/bags/alpaka-flight-pouch), [Flight Satchel](/bags/alpaka-flight-satchel) and [Flight Sling 1L](/bags/alpaka-flight-sling-1l) [^32][^33][^31].
-- **Axoflux 400D:** [Elements Tech Case Mini](/bags/alpaka-elements-tech-case-mini), [Flight Pouch Pro](/bags/alpaka-flight-pouch-pro), [Flight Sling 2L](/bags/alpaka-flight-sling-2l), [Flight Sling Pro 2.5L](/bags/alpaka-flight-sling-pro-2-5l) and Flight Tote [M](/bags/alpaka-flight-tote-m) and [L](/bags/alpaka-flight-tote-l) [^34][^35][^36][^28][^37][^38].
-- **210D ripstop nylon:** [Pivot Backpack 18L](/bags/alpaka-pivot-backpack-18l), [Pivot Duffel 28L](/bags/alpaka-pivot-duffel-28l) and [Pivot Tote 28L](/bags/alpaka-pivot-tote-28l) [^39].
+- **Axoflux 210D:** [Flight Pouch](/bags/alpaka-flight-pouch), [Flight Satchel](/bags/alpaka-flight-satchel) and [Flight Sling 1L](/bags/alpaka-flight-sling-1l) *(maker claim)* [^32][^33][^31].
+- **Axoflux 400D:** [Elements Tech Case Mini](/bags/alpaka-elements-tech-case-mini), [Flight Pouch Pro](/bags/alpaka-flight-pouch-pro), [Flight Sling 2L](/bags/alpaka-flight-sling-2l), [Flight Sling Pro 2.5L](/bags/alpaka-flight-sling-pro-2-5l) and Flight Tote [M](/bags/alpaka-flight-tote-m) and [L](/bags/alpaka-flight-tote-l) *(maker claim)* [^34][^35][^36][^28][^37][^38].
+- **210D ripstop nylon:** [Pivot Backpack 18L](/bags/alpaka-pivot-backpack-18l), [Pivot Duffel 28L](/bags/alpaka-pivot-duffel-28l) and [Pivot Tote 28L](/bags/alpaka-pivot-tote-28l) *(maker claim)* [^39].
 
 ## Bellroy {#bellroy}
 
@@ -39,22 +39,23 @@ Some makers name a nylon of their own, such as Versa Shell or Axoflux. Others us
 ## Cotopaxi {#cotopaxi}
 
 - **TPU-coated 840D nylon with 840D ballistic ripstop nylon:** both recycled, on the standard Allpa Travel Packs ([28L](/bags/cotopaxi-allpa-28l-travel-pack), [35L](/bags/cotopaxi-allpa-35l-travel-pack) and [42L](/bags/cotopaxi-allpa-42l-travel-pack)) and Allpa Gear Hauler Totes ([30L](/bags/cotopaxi-allpa-30l-gear-hauler-tote) and [60L](/bags/cotopaxi-allpa-60l-gear-hauler-tote)) *(maker claim)* [^55][^56][^57][^58][^59].
-- **[Deadstock](/glossary#g-deadstock) nylon:** the Del Día versions of the Travel Packs [28L](/bags/cotopaxi-allpa-28l-travel-pack) and [35L](/bags/cotopaxi-allpa-35l-travel-pack), and of the Gear Hauler Totes [30L](/bags/cotopaxi-allpa-30l-gear-hauler-tote) and [60L](/bags/cotopaxi-allpa-60l-gear-hauler-tote) *(maker claim)* [^60][^61][^62][^63].
+- **[Deadstock](/glossary#g-deadstock) nylon:** the Del Día versions of the Travel Packs [28L](/bags/cotopaxi-allpa-28l-travel-pack) and [35L](/bags/cotopaxi-allpa-35l-travel-pack) *(maker claim)* [^60][^61].
+- **Deadstock nylon and polyester:** the Del Día versions of the Gear Hauler Totes [30L](/bags/cotopaxi-allpa-30l-gear-hauler-tote) and [60L](/bags/cotopaxi-allpa-60l-gear-hauler-tote) *(maker claim)* [^62][^63].
 
 ## Ctactical {#ctactical}
 
-- **1000D CORDURA and 420D Robic ripstop:** CT15 [Lite](/bags/ctactical-ct15-lite) and [Plus](/bags/ctactical-ct15-plus), and CT21 [Lite](/bags/ctactical-ct21-lite) and [Plus](/bags/ctactical-ct21-plus) [^64][^65][^66][^67][^68][^69][^70][^71].
-- **Rough Tex 1000D and Soft Stuff 1000D:** Brookwood nylons, on the [CT15 Plus](/bags/ctactical-ct15-plus) and [CT21 Plus](/bags/ctactical-ct21-plus) [^72][^73][^74][^75].
+- **1000D CORDURA and 420D Robic ripstop:** CT15 [Lite](/bags/ctactical-ct15-lite) and [Plus](/bags/ctactical-ct15-plus), and CT21 [Lite](/bags/ctactical-ct21-lite) and [Plus](/bags/ctactical-ct21-plus) *(maker claim)* [^64][^65][^66][^67][^68][^69][^70][^71].
+- **Rough Tex 1000D and Soft Stuff 1000D:** Brookwood nylons, on the [CT15 Plus](/bags/ctactical-ct15-plus) and [CT21 Plus](/bags/ctactical-ct21-plus) *(maker claim)* [^72][^73][^74][^75].
 
 ## DSPTCH {#dsptch}
 
-500D CORDURA on the [Unit Shoulder Bag](/bags/dsptch-unit-shoulder-bag) and [Unit Sling Bag](/bags/dsptch-unit-sling-bag) [^76][^77].
+500D CORDURA on the [Unit Shoulder Bag](/bags/dsptch-unit-shoulder-bag) and [Unit Sling Bag](/bags/dsptch-unit-sling-bag) *(maker claim)* [^76][^77].
 
 ## EVERGOODS {#evergoods}
 
-- **840D nylon 6:** a balanced ballistic weave with a PU back, for CIVIC shells, duffels and slings [^78]. It is on the CIVIC Half Zip [22L](/bags/evergoods-civic-half-zip-22l) and [26L](/bags/evergoods-civic-half-zip-26l) and the nylon versions of the CIVIC Panel Loader [16L](/bags/evergoods-civic-panel-loader-16l) and [24L](/bags/evergoods-civic-panel-loader-24l) [^79][^80].
-- **420D high-tenacity nylon:** for travel and mountain shells and CIVIC linings [^78]. The nylon versions of the CIVIC Travel Bag [20L](/bags/evergoods-civic-travel-bag-20l) and [26L](/bags/evergoods-civic-travel-bag-26l) and the CIVIC Access Pouches ([0.5L](/bags/evergoods-civic-access-pouch-0-5l), [1L](/bags/evergoods-civic-access-pouch-1l) and [2L](/bags/evergoods-civic-access-pouch-2l)) use nylon 6 in Solution Dyed Black and nylon 6,6 in the other colours [^81][^82][^83][^84]. The CIVIC Travel Bag [35L](/bags/evergoods-civic-travel-bag-35l) comes only in Solution Dyed Black, so it is nylon 6 [^81].
-- **210D nylon 6,6:** for cubes, linings and the shell of the nylon [Mountain Panel Loader 22L](/bags/evergoods-mountain-panel-loader-22l) [^78][^85].
+- **840D nylon 6:** a balanced ballistic weave with a PU back, for CIVIC shells, duffels and slings *(maker claim)* [^78]. It is on the CIVIC Half Zip [22L](/bags/evergoods-civic-half-zip-22l) and [26L](/bags/evergoods-civic-half-zip-26l) and the nylon versions of the CIVIC Panel Loader [16L](/bags/evergoods-civic-panel-loader-16l) and [24L](/bags/evergoods-civic-panel-loader-24l) *(maker claim)* [^79][^80].
+- **420D high-tenacity nylon:** for travel and mountain shells and CIVIC linings *(maker claim)* [^78]. The nylon versions of the CIVIC Travel Bag [20L](/bags/evergoods-civic-travel-bag-20l) and [26L](/bags/evergoods-civic-travel-bag-26l) and the CIVIC Access Pouches ([0.5L](/bags/evergoods-civic-access-pouch-0-5l), [1L](/bags/evergoods-civic-access-pouch-1l) and [2L](/bags/evergoods-civic-access-pouch-2l)) use nylon 6 in Solution Dyed Black and nylon 6,6 in the other colours *(maker claim)* [^81][^82][^83][^84]. The CIVIC Travel Bag [35L](/bags/evergoods-civic-travel-bag-35l) comes only in Solution Dyed Black, so it is nylon 6 *(maker claim)* [^81].
+- **210D nylon 6,6:** for cubes, linings and the shell of the nylon [Mountain Panel Loader 22L](/bags/evergoods-mountain-panel-loader-22l) *(maker claim)* [^78][^85].
 
 In 2019 Carryology reported that EVERGOODS uses INVISTA's nylon 6,6 without the CORDURA label [^86].
 
@@ -64,14 +65,14 @@ In 2019 Carryology reported that EVERGOODS uses INVISTA's nylon 6,6 without the 
 
 ## GORUCK {#goruck}
 
-- **1000D CORDURA:** GR1 USA [21L](/bags/goruck-gr1-21l) and [26L](/bags/goruck-gr1-26l), GR2 [26L](/bags/goruck-gr2-26l), [34L](/bags/goruck-gr2-34l) and [40L](/bags/goruck-gr2-40l), [Bullet Ruck Double Compartment 18L](/bags/goruck-bullet-ruck-double-compartment-18l) and [Gym Bag 38L](/bags/goruck-gym-bag-38l) [^90][^91][^92][^93].
-- **500D CORDURA:** [Bullet Ruck Classic 15L](/bags/goruck-bullet-ruck-classic-15l) and [Bullet Ruck Laptop 16L](/bags/goruck-bullet-ruck-laptop-16l) [^94][^95].
-- **420D Robic ripstop:** [Bullet Ruck Laptop 16L](/bags/goruck-bullet-ruck-laptop-16l) [^96].
+- **1000D CORDURA:** GR1 USA [21L](/bags/goruck-gr1-21l) and [26L](/bags/goruck-gr1-26l), GR2 [26L](/bags/goruck-gr2-26l), [34L](/bags/goruck-gr2-34l) and [40L](/bags/goruck-gr2-40l), [Bullet Ruck Double Compartment 18L](/bags/goruck-bullet-ruck-double-compartment-18l) and [Gym Bag 38L](/bags/goruck-gym-bag-38l) *(maker claim)* [^90][^91][^92][^93].
+- **500D CORDURA:** [Bullet Ruck Classic 15L](/bags/goruck-bullet-ruck-classic-15l) and [Bullet Ruck Laptop 16L](/bags/goruck-bullet-ruck-laptop-16l) *(maker claim)* [^94][^95].
+- **420D Robic ripstop:** [Bullet Ruck Laptop 16L](/bags/goruck-bullet-ruck-laptop-16l) *(maker claim)* [^96].
 
 ## Matador {#matador}
 
-- **420D recycled nylon:** [18L Personal Item Travel Pack](/bags/matador-18l-personal-item-travel-pack) and [24L Adventure Pack](/bags/matador-24l-adventure-pack) [^97][^98].
-- **100D recycled nylon:** [ReFraction Pro Packable Backpack](/bags/matador-x-pack-hacker-refraction-pro-packable-backpack) [^99].
+- **420D recycled nylon:** [18L Personal Item Travel Pack](/bags/matador-18l-personal-item-travel-pack) and [24L Adventure Pack](/bags/matador-24l-adventure-pack) *(maker claim)* [^97][^98].
+- **100D recycled nylon:** [ReFraction Pro Packable Backpack](/bags/matador-x-pack-hacker-refraction-pro-packable-backpack) *(maker claim)* [^99].
 
 ## Mokobara {#mokobara}
 
@@ -97,13 +98,13 @@ A water-resistant nylon on the [Briefcase](/bags/mokobara-briefcase) *(maker cla
 
 ## Rework Gear {#rework-gear}
 
-840D nylon on the Toshi Pack V2 [20L](/bags/rework-toshi-pack-20l-v2) and [25L](/bags/rework-toshi-pack-25l-v2) and the [Toshi Sling 6L V2](/bags/rework-toshi-sling-6l-v2) [^116][^117][^118].
+840D nylon on the Toshi Pack V2 [20L](/bags/rework-toshi-pack-20l-v2) and [25L](/bags/rework-toshi-pack-25l-v2) and the [Toshi Sling 6L V2](/bags/rework-toshi-sling-6l-v2) *(maker claim)* [^116][^117][^118].
 
 ## Scarters {#scarters}
 
-- **Everlast Nylon:** [Terminal T2 Backpack](/bags/scarters-terminal-backpack-t2), alongside a microfibre [^119].
-- **1680D nylon:** [Terminal Backpack](/bags/scarters-terminal-backpack-v1), now discontinued [^120].
+- **Everlast Nylon:** [Terminal T2 Backpack](/bags/scarters-terminal-backpack-t2), alongside a microfibre *(maker claim)* [^119].
+- **1680D nylon:** [Terminal Backpack](/bags/scarters-terminal-backpack-v1) *(maker claim)*, now discontinued [^120].
 
 ## ULA Equipment {#ula}
 
-A 400D Robic ripstop with a 3-pass PU coat and a C0 DWR is its standard fabric [^121][^122]. The Robic versions of the Dragonfly [30L](/bags/ula-dragonfly-30l) and [36L](/bags/ula-dragonfly-36l) use it in most colours, and 330D Robic in Brushed Green [^123][^124].
+A 400D Robic ripstop with a 3-pass PU coat and a C0 DWR is its standard fabric *(maker claim)* [^121][^122]. The Robic versions of the Dragonfly [30L](/bags/ula-dragonfly-30l) and [36L](/bags/ula-dragonfly-36l) use it in most colours, and 330D Robic in Brushed Green *(maker claim)* [^123][^124].

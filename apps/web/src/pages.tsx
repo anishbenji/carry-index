@@ -45,7 +45,16 @@ import {
   referenceName,
   singleCurrency,
 } from "./listing-view.ts";
-import { ExpandsTo, Litres, PerLitre, PerLitreRange, VolumeSpread, Weight, WeightSpread } from "./measures.tsx";
+import {
+  ExpandsTo,
+  Litres,
+  NoFigure,
+  PerLitre,
+  PerLitreRange,
+  VolumeSpread,
+  Weight,
+  WeightSpread,
+} from "./measures.tsx";
 import { CONTACT_ALIAS } from "./notes.tsx";
 
 export { FAMILIES } from "./listing-view.ts";
@@ -61,11 +70,14 @@ import {
   allVersions,
   bagExpandsTo,
   buildStatus,
+  litresOf,
   modelSummary,
   poundsOf,
+  sizedModels,
   statusScope,
   valuesOf,
   versionName,
+  volumesStated,
 } from "./view.ts";
 
 /**
@@ -206,6 +218,7 @@ export function Chart(props: {
   const yGridI = g.yTicksLb.map((t) => `M${left} ${t.at}h${plotW}`).join("");
   const xGrid = g.xTicks.map((t) => `M${t.at} ${top}v${plotH}`).join("");
   const caption = "Volume and weight of each bag’s lightest version";
+  const sized = sizedModels(props.models);
   const chart = (
     <svg
       viewBox={`0 0 ${width} ${height}`}
@@ -369,14 +382,14 @@ export function Chart(props: {
             </tr>
           </thead>
           <tbody>
-            <For each={props.models}>
+            <For each={sized}>
               {(model) => {
                 const build = modelSummary(model).weight[0].versions[0];
                 return (
                   <tr>
                     <th scope="row">{chartName(model)}</th>
                     <td>
-                      <Litres l={build.capacityLitres} />
+                      <Litres l={litresOf(build)} />
                     </td>
                     <td>
                       <Weight g={build.weightGrams} imperial={formatPounds(build.imperialWeight)} />
@@ -388,7 +401,7 @@ export function Chart(props: {
             </For>
           </tbody>
         </table>
-        <WeightNote builds={props.models.map((model) => modelSummary(model).weight[0].versions[0])} />
+        <WeightNote builds={sized.map((model) => modelSummary(model).weight[0].versions[0])} />
       </Show>
     </>
   );
@@ -555,14 +568,17 @@ function ComparisonTable(props: {
     const compact = props.backpacks === true && !count;
     const compareData = JSON.stringify([
       weights.map(([grams, pounds]) => (possibleTies.has(grams) ? [grams, pounds] : [grams])),
-      rate[0] === rate[1] ? [rate[0]] : rate,
+      rate.length > 0 && rate[0] === rate[1] ? [rate[0]] : rate,
       prices.map(([dollars]) => [dollars]),
     ]);
     const expandsTo = bagExpandsTo(model);
-    const capText =
-      keys.capacity[0] === keys.capacity[1]
-        ? formatCapacity(keys.capacity[0])
-        : formatRange(formatCapacity(keys.capacity[0]), formatCapacity(keys.capacity[1]));
+    const stated = volumesStated(model);
+    const { capacity } = keys;
+    const volume = () => {
+      if (!capacity) return <NoFigure />;
+      if (!compact) return <VolumeSpread range={capacity} />;
+      return formatRange(formatCapacity(capacity[0]), formatCapacity(capacity[1]));
+    };
     return (
       <tr
         data-model={model.slug}
@@ -588,16 +604,18 @@ function ComparisonTable(props: {
         <td>
           <Unbroken text={keys.fabricSort} />
         </td>
-        {/* Without a sort value the script sorts by the figures in the cell, and the larger size must not be one. */}
-        <td class="num" {...(compact && !expandsTo ? {} : sortRange(keys.capacity))}>
-          {compact ? capText : <VolumeSpread range={keys.capacity} />}
+        {/* Without a sort value the script sorts by the figures in the cell, and the larger size and the count of
+            versions must not be one. */}
+        <td class="num" {...(compact && !expandsTo && !stated ? {} : sortRange(capacity))}>
+          {volume()}
           <ExpandsTo short l={expandsTo} />
+          {stated && <span class="cv priced"> {stated}</span>}
         </td>
         <td class="num" {...(compact ? {} : sortRange(keys.weight))}>
           <WeightFigures weights={weights} global={range} possibleTies={possibleTies} />
         </td>
         <td class="num" {...(compact ? {} : sortRange(keys.gramsPerLitre))}>
-          <RateFigures range={rate} global={range.rate} />
+          {rate.length === 0 ? <NoFigure /> : <RateFigures range={rate} global={range.rate} />}
         </td>
         <td class="num price-cell" {...sortRange(keys.price)}>
           <PriceFigures
@@ -896,6 +914,7 @@ export function BagPage(props: {
   const section = TYPE_SECTIONS[props.model.category];
   const s = modelSummary(props.model);
   const n = s.count;
+  const stated = volumesStated(props.model);
   // With one version listed, the card may still compare it with others of the same bag: "1 version" would contradict it.
   const counted = n > 1 || s.versions.every((b) => b.otherBuilds.length === 0);
   const lines = pointLines(props.model);
@@ -919,8 +938,16 @@ export function BagPage(props: {
         </Show>
         <p class="lede">
           <Show when={counted}>{n === 1 ? "1 version" : `${n} versions`} · </Show>
-          <WeightSpread grams={valuesOf(s.weight)} pounds={poundsOf(s.pounds)} /> ·{" "}
-          <VolumeSpread range={valuesOf(s.capacity)} />
+          <WeightSpread grams={valuesOf(s.weight)} pounds={poundsOf(s.pounds)} />
+          <Show when={valuesOf(s.capacity)}>
+            {(range) => (
+              <>
+                {" "}
+                · <VolumeSpread range={range()} />
+              </>
+            )}
+          </Show>
+          {stated && ` (${stated})`}
           <Show when={bagExpandsTo(props.model)}>{(litres) => <>, expands to {formatCapacity(litres())}</>}</Show>
         </p>
       </header>
@@ -979,12 +1006,12 @@ export function BagPage(props: {
                         <Unverified when={build.weightSource === null} />
                       </td>
                       <td class="num">
-                        <Litres l={build.capacityLitres} />
+                        {build.capacityLitres === null ? "Not stated" : <Litres l={build.capacityLitres} />}
                         <ExpandsTo l={build.expandsTo?.litres} />
                       </td>
                       <td>{buildFabric(build)}</td>
                       <td class="num">
-                        <PerLitre v={build.gramsPerLitre} />
+                        {build.gramsPerLitre === null ? <NoFigure /> : <PerLitre v={build.gramsPerLitre} />}
                       </td>
                       <td class="num">
                         {build.listPrice ? formatPrice(build.listPrice) : "–"}

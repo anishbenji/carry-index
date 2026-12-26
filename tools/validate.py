@@ -163,8 +163,12 @@ def sides_agree(cm, inches):
     return apart <= cm * 10 * 0.04 or (cm == int(cm) and apart < 10)
 
 
+def has_litres(variant):
+    return isinstance(variant.get('volume_l'), (int, float))
+
+
 def check_expansion(variant, where, errors):
-    if 'expands_to_l' in variant and variant['expands_to_l'] <= variant.get('volume_l', float('inf')):
+    if 'expands_to_l' in variant and not (has_litres(variant) and variant['expands_to_l'] > variant['volume_l']):
         errors.append(f'{where}: expands_to_l must be larger than volume_l')
     if 'expands_to_dims_in' in variant and 'expands_to_dims_cm' not in variant:
         errors.append(f'{where}: expands_to_dims_in needs expands_to_dims_cm')
@@ -241,7 +245,7 @@ def check_as_written(variant, where, errors):
             ours = printed_figures(entry.get('shown', f'{entry["lb"]} lb'), units)
         else:
             ours = entry.get('cm') or entry.get('in') or [entry.get('g', variant.get('volume_l'))]
-            if field == 'volume' and 'expands_to_l' in variant and 'volume_l' in variant:
+            if field == 'volume' and 'expands_to_l' in variant and has_litres(variant):
                 # A text with one figure still has to hold the volume; the larger figure is then not compared.
                 if len(printed) > 1:
                     ours.append(variant['expands_to_l'])
@@ -263,6 +267,8 @@ def schema_error(e):
     if e.validator == 'type':
         expected = e.validator_value if isinstance(e.validator_value, list) else [e.validator_value]
         text += f' (expects {" or ".join(map(str, expected))})'
+    elif e.validator == 'not' and len(e.validator_value.get('required', [])) > 1:
+        text += f' ({" with ".join(e.validator_value["required"])} is not allowed here)'
     elif e.validator == 'required' and isinstance(e.instance, dict):
         text += f' (missing {", ".join(k for k in e.validator_value if k not in e.instance)})'
     if isinstance(e.instance, (int, float)):

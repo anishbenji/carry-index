@@ -29,9 +29,9 @@ const PAGES: Readonly<Record<string, Lines>> = {
 function lines({ file, page }: PageSpec): Lines {
   if (page.kind === "bag") {
     const { capacity, weight, pounds } = modelSummary(page.model);
-    const litres = formatRange(formatCapacity(capacity[0].value), formatCapacity(capacity[1].value));
+    const litres = capacity && `${formatRange(formatCapacity(capacity[0].value), formatCapacity(capacity[1].value))}\n`;
     const grams = formatRange(formatGrams(weight[0].value), formatGrams(weight[1].value));
-    return [makerLine(page.model), page.model.name, `${litres}\n${grams} · ${formatRange(...poundsOf(pounds))}`];
+    return [makerLine(page.model), page.model.name, `${litres ?? ""}${grams} · ${formatRange(...poundsOf(pounds))}`];
   }
   const list = page.kind === "backpacks" && (page.group?.title ?? (page.fabric && fabricTitle(page.fabric)));
   if (list) return ["Bags", list, "Weights, volumes, fabrics and drawings"];

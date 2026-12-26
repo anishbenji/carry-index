@@ -18,7 +18,11 @@ async function openChart(page: Page, path: string) {
  */
 const layout = (page: Page) =>
   page.evaluate(() => {
-    const box = (part: string) => document.querySelector(`#vplot ${part}`)?.getBoundingClientRect() ?? new DOMRect();
+    const box = (part: string) => {
+      const el = document.querySelector(`#vplot ${part}`);
+      if (!el) throw new Error(`#vplot ${part} is missing`);
+      return el.getBoundingClientRect();
+    };
     scrollBy(0, box(".plot-controls").bottom - 200);
     const chart = box("svg.chart");
     return {
@@ -34,7 +38,11 @@ const layout = (page: Page) =>
  */
 const settle = (page: Page, text: number) =>
   page.evaluate(async (size) => {
-    const box = (part: string) => document.querySelector(part)?.getBoundingClientRect() ?? new DOMRect();
+    const box = (part: string) => {
+      const el = document.querySelector(part);
+      if (!el) throw new Error(`${part} is missing`);
+      return el.getBoundingClientRect();
+    };
     const place = () => {
       const { top, bottom } = box("#vplot");
       return [getComputedStyle(document.documentElement).fontSize, top + scrollY, bottom + scrollY].join();

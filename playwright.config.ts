@@ -17,6 +17,8 @@ const DESKTOP_ONLY = /(?:^|\s)@(?:once|desktop)(?:\s|$)/;
 const LIGHT_ONLY = /(?:^|\s)@(?:once|light|phone-light)(?:\s|$)/;
 const REDUCED = /(?:^|\s)@(?:once|light|desktop|phone-light)(?:\s|$)/;
 const PORT = 8818;
+/** `ONE_PAGE_PORT` in e2e/one-page.ts, whose import here would stop specs importing it under a config outside e2e/. */
+const ONE_PAGE_PORT = 8819;
 
 export default defineConfig({
   testDir: "e2e",
@@ -46,12 +48,18 @@ export default defineConfig({
       grepInvert: colorScheme === "light" ? DESKTOP_ONLY : REDUCED,
     },
   ]),
-  webServer: {
-    command: `bun e2e/serve.ts ${PORT}`,
-    url: `http://127.0.0.1:${PORT}/backpacks/uhmwpe`,
+  webServer: [
+    { command: `bun e2e/serve.ts ${PORT}`, url: `http://127.0.0.1:${PORT}/backpacks/uhmwpe`, timeout: 60_000 },
+    // Builds the site once more first, about ten seconds.
+    {
+      command: "bun e2e/one-page-site.ts",
+      url: `http://127.0.0.1:${ONE_PAGE_PORT}/backpacks/uhmwpe`,
+      timeout: 120_000,
+    },
+  ].map((server) => ({
+    ...server,
     reuseExistingServer: false,
-    timeout: 60_000,
-    // Playwright kills the server outright by default, before e2e/serve.ts can delete its sealed folder.
-    gracefulShutdown: { signal: "SIGTERM", timeout: 10_000 },
-  },
+    // Playwright kills a server outright by default, before it can delete its temporary folder.
+    gracefulShutdown: { signal: "SIGTERM" as const, timeout: 10_000 },
+  })),
 });

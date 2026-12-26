@@ -17,6 +17,7 @@ import {
   mainListings,
   shortAddressRules,
   TYPE_SECTIONS,
+  versionTokens,
 } from "../src/directory.ts";
 import { fabricGrade, formatFabric } from "../src/format.ts";
 import { HomePage } from "../src/HomePage.tsx";
@@ -27,7 +28,7 @@ import { initDirectory } from "../src/scripts/directory-dom.ts";
 import { openFiltered } from "../src/scripts/filtered-open.ts";
 import { parse, SORT } from "../src/scripts/listing-rules.ts";
 import { bagValue, selectedValue, selection } from "../src/scripts/version-selection.ts";
-import { modelSummary } from "../src/view.ts";
+import { modelSummary, valuesOf } from "../src/view.ts";
 import { CATALOGUE } from "./fixtures.ts";
 
 const [PACK, SMALL] = CATALOGUE.models as [PublicModel, PublicModel];
@@ -900,7 +901,7 @@ describe("the filters", () => {
       expect(
         [...document.querySelectorAll("#bag-mixed li:not([hidden]) a")].map((a) => a.getAttribute("href")),
       ).toEqual(summary.versions.map((b) => `/bags/mixed#v-${b.slug}`));
-      const [low, high] = summary.capacity.map((end) => end.value);
+      const [low, high] = valuesOf(summary.capacity) ?? [];
       expect(get("#bag-mixed .litres").textContent).toBe(`${low === high ? low : `${low}–${high}`} L`);
     },
   );
@@ -1013,15 +1014,15 @@ describe("the filters", () => {
       const keys = cardKeys(model);
       const el = document.createElement("li");
       el.dataset.figures = figuresText(model, (b) => fabricGrade(b) || formatFabric(b.fabric));
-      const row = { el, versions: versions.map((b) => ({ slug: b.slug, vol: String(b.capacityLitres) })) };
+      const row = { el, versions: versions.map((b) => ({ slug: b.slug, vol: versionTokens(b).vol })) };
       const { price } = keys;
       expect(Object.fromEntries(Object.keys(SORT).map((sort) => [sort, bagValue(row, sort)])), model.slug).toEqual({
         "weight-asc": String(keys.weight[0]),
         "weight-desc": String(keys.weight[1]),
-        "capacity-asc": String(keys.capacity[0]),
-        "capacity-desc": String(keys.capacity[1]),
+        "capacity-asc": String(keys.capacity?.[0] ?? ""),
+        "capacity-desc": String(keys.capacity?.[1] ?? ""),
         "price-asc": price ? String(price[0]) : "",
-        "gpl-asc": String(keys.gramsPerLitre[0]),
+        "gpl-asc": String(keys.gramsPerLitre?.[0] ?? ""),
         "maker-asc": undefined,
         "fabric-asc": keys.fabricSort,
       });

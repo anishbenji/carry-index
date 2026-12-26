@@ -1,0 +1,17 @@
+/**
+ * The mean drawn heights of a combined list's cards, in px, by the list's path: at 320, 360, 700 and 900 px, then at
+ * 1,100 px in metric and in imperial units. A card keeps this room until it is drawn, so one far off its list's mean
+ * moves what is on screen. How they are measured is in docs/public-site.md. A list not here uses the backpacks'.
+ */
+const MEANS: Readonly<Record<string, readonly [number, number, number, number, number, number]>> = {
+  "/slings": [1804, 1640, 1599, 1221, 1086, 1076],
+  "/totes": [1871, 1770, 1913, 1332, 1279, 1279],
+  "/duffels": [1773, 1622, 1566, 1220, 1061, 1061],
+};
+const NAMES = ["320", "360", "700", "900", "1100", "imperial"];
+
+/** The rule for one list's own pages: only they need it, and a numbered list's sheet leaves out other lists' rules. */
+export function cardHeightsCss(path: string): string {
+  const means = MEANS[path];
+  return means ? `#packs[data-list]{${means.map((px, i) => `--card-${NAMES[i]}:${px}px`).join(";")}}` : "";
+}

@@ -160,6 +160,18 @@ describe("catalogueFrom", () => {
     );
   });
 
+  it("takes a missing volume only from the words that state it, never from a field left out, empty or zero", () => {
+    const read = (line: string) =>
+      catalogueFrom({
+        brands: BRANDS,
+        materials: MATERIALS,
+        models: files(SECOND.replace("  volume_l: 20.5\n", line)),
+      })[0]?.builds[0];
+    expect(read("  volume_l: not_stated\n")).toHaveProperty("capacityLitres", null);
+    for (const line of ["", "  volume_l:\n", "  volume_l: 0\n", "  volume_l: ''\n", "  volume_l: unknown\n"])
+      expect(() => read(line), line).toThrow(/data\/bags\/x\/model-0\.yaml/);
+  });
+
   it("throws when a build's shell fabrics map to different fabrics", () => {
     const mixed = SECOND.replace("[test-uhmwpe-b]", "[test-uhmwpe-b, test-nylon]");
     expect(() => catalogueFrom({ brands: BRANDS, materials: MATERIALS, models: files(mixed) })).toThrow(

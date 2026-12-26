@@ -61,7 +61,7 @@ import {
   formatWeightDifference,
 } from "./scripts/units.ts";
 import type { BagRank, Range } from "./view.ts";
-import { allVersions, buildStatus, modelSummary, statusScope, valuesOf, versionName } from "./view.ts";
+import { allVersions, buildStatus, litresOf, modelSummary, statusScope, valuesOf, versionName } from "./view.ts";
 
 /**
  * One card per model, on the listing and on the bag's own page (v29's card anatomy, items 1 to 7): the header with the
@@ -164,6 +164,7 @@ export function cardHrefs(model: PublicModel): string[] {
     const facts = specFacts(b);
     const shown = [b.weightSource, b.dimensionsMm && b.dimensionsSource, ...facts.opening.sources];
     const extras = [
+      b.capacitySource,
       b.expandsTo?.source,
       b.expandsTo?.size?.source,
       b.packedSize?.source,
@@ -954,7 +955,10 @@ function Specs(props: { build: PublicBuild; subject: string; bag: boolean; perLi
       <div>
         <dt>Volume</dt>
         <dd>
-          <Litres l={b.capacityLitres} />
+          {b.capacityLitres === null ? "Not stated" : <Litres l={b.capacityLitres} />}
+          <Show when={b.capacitySource}>
+            {(source) => <Per source={source()} what="volume" build={props.subject} credit={props.bag} />}
+          </Show>
           <Show when={b.expandsTo}>
             {(larger) => (
               <>
@@ -975,25 +979,27 @@ function Specs(props: { build: PublicBuild; subject: string; bag: boolean; perLi
           <WeightConversion build={b} />
         </dd>
       </div>
-      <div>
-        <dt>
-          <span class="u-m">Grams / litre</span>
-          <span class="u-i">Litres / pound</span>
-        </dt>
-        <dd>
-          <PerLitre v={b.gramsPerLitre} />
-          <Show when={props.perLitre}>
-            {(range) => (
-              <>
-                {" "}
-                <span class="sub">
-                  <PerLitreRange range={range()} /> across its versions
-                </span>
-              </>
-            )}
-          </Show>
-        </dd>
-      </div>
+      {b.gramsPerLitre !== null && (
+        <div>
+          <dt>
+            <span class="u-m">Grams / litre</span>
+            <span class="u-i">Litres / pound</span>
+          </dt>
+          <dd>
+            <PerLitre v={b.gramsPerLitre} />
+            <Show when={props.perLitre}>
+              {(range) => (
+                <>
+                  {" "}
+                  <span class="sub">
+                    <PerLitreRange range={range()} /> across its versions
+                  </span>
+                </>
+              )}
+            </Show>
+          </dd>
+        </div>
+      )}
       <Show when={b.dimensionsMm}>
         {(d) => (
           <div>
@@ -1236,9 +1242,19 @@ function Glance(props: { build: PublicBuild; rank?: BagRank | undefined }) {
     <div class="ataglance">
       <h4>At a glance</h4>
       <p class="gl-line">
-        <Litres l={b.capacityLitres} /> ·{" "}
+        {b.capacityLitres !== null && (
+          <>
+            <Litres l={b.capacityLitres} /> ·{" "}
+          </>
+        )}
         <Weight repeat g={b.weightGrams} imperial={formatCardWeight(b.imperialWeight)} />
-        <Unverified when={b.weightSource === null} /> · <PerLitre v={b.gramsPerLitre} />
+        <Unverified when={b.weightSource === null} />
+        {b.gramsPerLitre !== null && (
+          <>
+            {" "}
+            · <PerLitre v={b.gramsPerLitre} />
+          </>
+        )}
         <Show when={b.listPrice}>
           {(price) => (
             <>
@@ -1340,10 +1356,10 @@ function cardAttributes(model: PublicModel, mixed = false, filtered?: boolean) {
           "data-capacity-l":
             filtered && model.builds.length === 1 && typeof model.builds[0]?.capacityLitres === "number"
               ? undefined
-              : keys.capacity[0],
+              : keys.capacity?.[0],
           "data-fabric-sort": keys.fabricSort,
           "data-price": keys.price?.[0],
-          "data-gpl": keys.gramsPerLitre[0],
+          "data-gpl": keys.gramsPerLitre?.[0],
         }),
     "data-maker": filtered ? undefined : keys.maker,
     ...(filtered ? {} : { "data-collab": keys.collab, "data-fabric": keys.fabric, "data-class": keys.buildClass }),
@@ -1603,7 +1619,7 @@ function FitSizes(props: { model: PublicModel }) {
           <span class="sr-only" role="status" data-bsw-status />
           <fieldset class="bsw bands">
             <legend>Airline fit at</legend>
-            <For each={[build().capacityLitres, build().expandsTo?.litres ?? 0]}>
+            <For each={[litresOf(build()), build().expandsTo?.litres ?? 0]}>
               {(litres, i) => (
                 <label class="pill">
                   <input type="radio" name={`fit-${slug}`} value="1" data-fit={i()} checked={i() === 0} />{" "}
@@ -1855,7 +1871,9 @@ function CardContents(props: CardProps & { pxPerMm?: number }) {
                       subject={subjectOf(build)}
                       bag={bag}
                       perLitre={
-                        bag && summary.current.includes(build) && perLitre[0] !== perLitre[1] ? perLitre : undefined
+                        bag && summary.current.includes(build) && perLitre && perLitre[0] !== perLitre[1]
+                          ? perLitre
+                          : undefined
                       }
                     />
                     <Show when={rows.length > 0}>

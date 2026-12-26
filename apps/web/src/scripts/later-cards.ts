@@ -94,7 +94,7 @@ export function laterCards(doc: Document): LaterCards | undefined {
     keep();
   };
 
-  const { bar: controls, button } = controlButton(doc, `Load ${waiting} more cards`);
+  const { bar: controls, button } = controlButton(doc, `Load ${waiting} more card${waiting === 1 ? "" : "s"}`);
   button.dataset.laterLoad = "";
   // A hidden `.controls` keeps its room, so what is hidden is the paragraph around it.
   const offer = doc.createElement("p");

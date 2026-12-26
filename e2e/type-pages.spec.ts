@@ -90,7 +90,9 @@ for (const {
     expect(new URL(slashed.url()).pathname).toBe(`/${list}`);
     await gotoReady(page, `/${list}?volume=${from}-${below - 1}`);
     const inBand = exportedModels()
-      .filter((m) => m.category === type && m.builds.some((b) => b.capacityLitres >= from && b.capacityLitres < below))
+      .filter(
+        (m) => m.category === type && m.builds.some(({ capacityLitres: l }) => l !== null && l >= from && l < below),
+      )
       .map(({ slug }) => slug)
       .sort(byText);
     expect(inBand.length).toBeGreaterThan(0);

@@ -8,7 +8,7 @@
  *
  * Data form: `data-t` holds tokens prefixed by their key's first letter (`sdaypack chand fuhmwpe fultra`). A shell
  * can match both a family note and a specific fabric note. `data-vol` holds a
- * version's litres as stored: `22`, `24.5`, `60-125` (expanding) or `31,46.5,62` (sizes).
+ * version's litres as stored: `22`, `24.5`, `60-125` (expanding) or `31,46.5,62` (sizes), or `NO_VOLUME`.
  */
 
 /** Token groups (one per key present, any token matches), volume ranges [lo, end), and a sort key or "". */
@@ -19,18 +19,18 @@ export interface State {
 }
 
 /**
- * Sort keys in links, each with the entry's data attributes (`dataset` names) read in order. A bag of several versions
- * has `data-figures` in their place (`bagValue`).
+ * Sort keys in links, each with the place in `Figures` a bag of several versions reads (`bagValue`; 0 for none), then
+ * the data attributes (`dataset` names) of any other entry, read in order.
  */
-export const SORT: Readonly<Record<string, readonly string[]>> = {
-  "weight-asc": ["weightG"],
-  "weight-desc": ["weightG"],
-  "capacity-asc": ["capacityL", "vol"],
-  "capacity-desc": ["capacityL", "vol"],
-  "price-asc": ["price"],
-  "gpl-asc": ["gpl"],
-  "maker-asc": ["maker"],
-  "fabric-asc": ["fabricSort"],
+export const SORT: Readonly<Record<string, readonly [figure: number, ...names: string[]]>> = {
+  "weight-asc": [1, "weightG"],
+  "weight-desc": [1, "weightG"],
+  "capacity-asc": [5, "capacityL", "vol"],
+  "capacity-desc": [5, "capacityL", "vol"],
+  "price-asc": [2, "price"],
+  "gpl-asc": [3, "gpl"],
+  "maker-asc": [0, "maker"],
+  "fabric-asc": [4, "fabricSort"],
 };
 
 export function makerId(name: string) {
@@ -41,6 +41,12 @@ export function makerId(name: string) {
   if (!id || id.length > 40) throw new Error(`Invalid maker ID for ${name}`);
   return id;
 }
+
+/**
+ * `data-vol` of a version whose maker publishes no volume, and what `/bags` shows in place of its litres. It is one
+ * text for both to keep the script small. It is not a number, so it is in no volume range and sorts last.
+ */
+export const NO_VOLUME = "Volume not stated";
 
 /** The volume bands offered, as link values in ascending order. */
 export const VOLUME_BANDS = ["0-9", "10-19", "20-24", "25-29", "30-34", "35-45", "46-"] as const;
@@ -135,9 +141,11 @@ export function passes(st: State, tokens: string | readonly string[], vol: strin
  * imported: code the two listing scripts shared would become a third file.
  */
 export function compare(a = "", b = "", desc = false): number {
-  if (!a || !b) return a ? -1 : b ? 1 : 0;
-  const [x, y] = [a.toLowerCase(), b.toLowerCase()];
-  const order = Number(a) - Number(b) || (x < y ? -1 : x > y ? 1 : 0);
+  const [x, y] = [a, b].map((value) => (value === NO_VOLUME ? "" : value.toLowerCase())) as [string, string];
+  if (!x || !y) return x ? -1 : y ? 1 : 0;
+  const text = x < y ? -1 : x > y ? 1 : 0;
+  const gap = Number(x) - Number(y);
+  const order = Number.isNaN(gap) ? text : gap;
   return desc ? -order : order;
 }
 

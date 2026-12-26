@@ -3,7 +3,7 @@ import { expect, it } from "vitest";
 import { chartScale } from "../build/weight-scale.ts";
 import { GRAMS_PER_POUND } from "../src/scripts/units.ts";
 import type { Shape } from "../src/weight/draw.ts";
-import { draw, records } from "../src/weight/draw.ts";
+import { draw, measureName, records } from "../src/weight/draw.ts";
 
 /** Forty bags of 15 to 36 L at 20 to 90 g/L, and one of 70 L. */
 const models: WeightChart["models"] = [
@@ -191,6 +191,49 @@ it.each([
     expect((yl - y) / (left - x)).toBeCloseTo((top - yr) / (end - right), 7);
   }
 });
+
+it.each([false, true])(
+  "prints a name over the omitted part, below its caption, only where no other place is clear, imperial %s",
+  async (imperial) => {
+    // Full columns of 30 to 42 L leave some of their names no clear place beside the band.
+    const bags = records([
+      ...[30, 33, 36, 39, 42].flatMap((l) =>
+        Array.from({ length: 14 }, (_, i): WeightChart["models"][number] => {
+          const name = `Crowded bag ${l}-${i}`;
+          return [name, name, name, 0, [[l, 700 + 80 * i, 0, "2 lb"]]];
+        }),
+      ),
+      ["small", "Small", "Small", 0, [[15, 500, 0, "1 lb"]]],
+      ["far", "Far", "Far", 0, [[70, 1700, 0, "4 lb"]]],
+    ]);
+    const scale = chartScale(bags, "backpacks", true);
+    /** The bags named over the band, once each such name is checked to be clear of the band's caption. */
+    const over = async (active: Set<string> | null) => {
+      const { shapes, plot } = await draw(bags, 640, 1120, active, imperial, false, async () => {}, undefined, scale);
+      const drawn = all(shapes);
+      const band = drawn.find(([tag, { opacity }]) => tag === "rect" && opacity === 0.05)?.[1];
+      if (!band) throw Error("missing band");
+      const left = Number(band.x),
+        right = left + Number(band.width);
+      return drawn.flatMap(([, attrs, marks]) => {
+        if (!("data-point" in attrs) || typeof marks !== "object") return [];
+        const names = marks.filter(([tag, at, text]) => {
+          if (tag !== "text" || typeof text !== "string") return false;
+          const x = Number(at.x),
+            w = measureName(text);
+          const from = at["text-anchor"] === "start" ? x : at["text-anchor"] === "end" ? x - w : x - w / 2;
+          return from < right && from + w > left;
+        });
+        for (const [, at] of names) expect(Number(at.y) - 12).toBeGreaterThan(plot.top + 124);
+        return names.length ? [String(attrs["data-m"])] : [];
+      });
+    };
+    const named = await over(null);
+    expect(named.length).toBeGreaterThan(0);
+    // With the crowd filtered out, the same bag's name has room beside the band and leaves it clear.
+    for (const slug of named) expect(await over(new Set([slug]))).toEqual([]);
+  },
+);
 
 it("says a zoomed view that ends in the omitted part ends where the marks do", async () => {
   const bags = records([15, 30, 42, 70].map((l, i) => [`bag-${i}`, "Bag", "Bag", 0, [[l, 500 + 20 * l, 0, "2 lb"]]]));
