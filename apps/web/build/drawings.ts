@@ -823,14 +823,18 @@ export function viewBoxOf(svg: string): ViewBox {
 
 /**
  * The viewBox of a cleaned drawing trimmed to its ink: every point of its paths, curve handles included, and half the
- * stroke round them, out to whole units. White and `none` fills are no ink. A drawing with anything but upright paths of
- * absolute points, each stroked one with its own stroke width, keeps its frame; no committed one does
- * (`drawings.test.ts`).
+ * stroke round them, out to whole units. White and `none` fills are no ink. Throws on anything but upright paths of
+ * absolute points, each stroked one with its own stroke width: untrimmed, its width line would stand too low.
  */
 export function inkFrame(cleaned: string): ViewBox {
-  const whole = viewBoxOf(cleaned);
-  if (/<(?!\/?(?:svg|title|g|path)\b)|\s(?:transform|mask|clip-path)=|<(?:svg|g)\b[^>]*\sstroke-width=/.test(cleaned))
-    return whole;
+  const refuse = (found: string): never => {
+    throw new Error(`cannot trim its frame to its ink: found ${found}`);
+  };
+  const unread =
+    /<(?!\/?(?:svg|title|g|path)\b)[^\s/>]+|\s(?:transform|mask|clip-path)="[^"]*"|<(?:svg|g)\b[^>]*\sstroke-width="[^"]*"/.exec(
+      cleaned,
+    );
+  if (unread) refuse(unread[0].trim());
   const inherited = /<(?:svg|g)\b[^>]*\sstroke="(?!none")/.test(cleaned) ? "a group's" : "none";
   const [xs, ys] = [
     [Infinity, -Infinity],
@@ -838,11 +842,13 @@ export function inkFrame(cleaned: string): ViewBox {
   ];
   for (const [, attributes = ""] of cleaned.matchAll(/<path\b([^>]*)>/g)) {
     const value = (name: string) => new RegExp(`\\s${name}="([^"]*)"`).exec(attributes)?.[1];
-    if (value("stroke-width") === undefined && (value("stroke") ?? inherited) !== "none") return whole;
+    if (value("stroke-width") === undefined && (value("stroke") ?? inherited) !== "none")
+      refuse("a stroked path without its own stroke-width");
     const stroke = Number(value("stroke-width") ?? 0) / 2;
     if (!stroke && /^(?:none|#fff(?:fff)?)$/i.test(value("fill") ?? "")) continue;
     const d = value("d") ?? "";
-    if (/[^MLCQSTZ\d\s.,-]/.test(d)) return whole;
+    const command = /[^MLCQSTZ\d\s.,-]/.exec(d);
+    if (command) refuse(`the path command ${command[0]}`);
     [...d.matchAll(/-?(?:\d+\.?\d*|\.\d+)/g)].forEach(([n], i) => {
       const range = i % 2 ? ys : xs;
       range[0] = Math.min(range[0] as number, Number(n) - stroke);
@@ -851,7 +857,7 @@ export function inkFrame(cleaned: string): ViewBox {
   }
   const [x, y] = [Math.floor(xs[0] as number), Math.floor(ys[0] as number)];
   const frame = [x, y, Math.ceil(xs[1] as number) - x, Math.ceil(ys[1] as number) - y] as const;
-  return Number.isFinite(x) && frame[2] > 0 && frame[3] > 0 ? frame : whole;
+  return Number.isFinite(x) && frame[2] > 0 && frame[3] > 0 ? frame : refuse("no ink");
 }
 
 /** `served`, a drawing whose cleaned file's frame is `whole`, in the frame `trimmed`; nothing else of it changes. */

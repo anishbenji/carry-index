@@ -134,11 +134,10 @@ test("both listings show every exported view at the same scale", { tag: "@once" 
       const drawing = drawingAt(slug, src);
       const scale = drawing.scale ?? 1;
       // The page rounds the version's height, then the view's, and takes the width up to a whole pixel. The ¾ is as tall
-      // as the other views' mean, each in its committed frame and rounded once in it and once trimmed: 1.17 px at most,
-      // measured 26 Dec 2026.
+      // as the other views' mean, each in its committed frame.
       const [tall, slack] =
         src === iso
-          ? [mean / framedShare(drawing), 1.5]
+          ? [mean / framedShare(drawing), 0.5]
           : [openingHeight(models, slug) * scale * pxPerMm, (scale + 1) / 2];
       expect(Math.abs(height - tall), `${slug}: ${src} height`).toBeLessThanOrEqual(slack);
       expect(width, `${slug}: ${src} width`).toBe(Math.ceil((height * drawing.width) / drawing.height - 1e-9));
@@ -756,12 +755,10 @@ for (const path of ["/backpacks", LISTING]) {
           expect(measured.find((m) => m.view === (phone ? "front" : ruled))?.line, label).toBeDefined();
           check(measured, [], code, label);
           if (phone) expect(spread(geometry.row), label).toBeLessThanOrEqual(1);
-          // Each drawing is rounded twice: its committed frame to whole px, then its trimmed one. 1.26 px at most,
-          // measured 26 Dec 2026.
           if (iso !== undefined)
             expect
               .soft(Math.abs(iso - (phone && fit === undefined ? footprint : mean * (fit ?? 1))), `${label}: ¾`)
-              .toBeLessThanOrEqual(1.5);
+              .toBeLessThanOrEqual(1);
         }
       }
       expect(dragonflies, path).toBe(1);

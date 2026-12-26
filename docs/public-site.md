@@ -493,7 +493,8 @@ and factor do nothing. The ¾ views are never measured (drawn in perspective).
 
 **One gap under every drawing.** The committed files keep whatever white space they were drawn with, so the build serves
 each one in a frame trimmed to its ink: `inkFrame` reads the ink's bounds off the paths and `reframe` writes them into the
-served root's `viewBox`, and nothing else in the file changes. A sharing image is still drawn from the committed frame.
+served root's `viewBox`, and nothing else in the file changes. Ink it cannot measure (a transform, an arc, a stroke
+without its own width) stops the build with the file's name and what was found. A sharing image is still drawn from the committed frame.
 A view's `<img>` then ends where its ink does, and the width line stands 10 px below the lowest ink of its row on every
 page (`.dw` in `card.css`). The bodies of a row stand on one line, with straps hanging under it: `below` on each view is
 how far its ink ends under its body's base, and a view that hangs less than its row's lowest gets a spacer `<svg>` of the

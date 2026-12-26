@@ -102,6 +102,9 @@ function expectedViews(code: string) {
   return [...VIEWS, ...EXTRA_VIEWS].filter((view) => drawings.some((d) => d.view === CATALOGUE_VIEW[view]));
 }
 
+/** Ink out to every edge, so its trimmed frame is its whole frame. */
+const SVG = '<svg viewBox="0 0 10 20"><path d="M0 0L10 0L10 20L0 20Z"/></svg>';
+
 const SYNTHETIC_CENTRES = Object.fromEntries(
   Object.values(DRAWINGS).map((code) => [code, { front: [5, 10], side: [5, 10], back: [5, 10] }] as const),
 );
@@ -915,24 +918,26 @@ describe("inkFrame: the frame a page draws a drawing in", () => {
     expect(inkFrame(svg(`<path fill="none" stroke-width="2" ${all}/>${ink}`))).toEqual([-1, -1, 102, 202]);
   });
 
-  it("keeps the whole frame of a drawing it cannot measure, or with no ink", () => {
+  it("refuses a drawing it cannot measure, or with no ink, and says what it found", () => {
     const d = 'd="M10 20L30 20L30 60Z"';
-    for (const content of [
-      `<path transform="scale(2)" ${d}/>`,
-      `<circle r="9"/><path ${d}/>`,
-      `<g stroke-width="9"><path ${d}/></g>`,
-      `<path stroke="#111" ${d}/>`,
-      `<path fill="none" stroke="#111" d="M0 0L90 190"/><path ${d}/>`,
-      `<path fill="#fff" stroke="#111" d="M0 0L90 190"/><path ${d}/>`,
-      `<g fill="none" stroke="#111"><path d="M0 0L90 190"/><path stroke-width="2" ${d}/></g>`,
-      `<g stroke="#111"><path fill="none" d="M0 0L90 190"/></g><path ${d}/>`,
-      `<path mask="url(#a)" ${d}/>`,
-      '<path d="M10 20l5 5"/>',
-      '<path d="M10 20H30V60Z"/>',
-      `<path fill="#fff" ${d}/>`,
-      '<path d="M10 20"/>',
-    ])
-      expect(inkFrame(svg(content)), content).toEqual([0, 0, 100, 200]);
+    const unsized = "a stroked path without its own stroke-width";
+    for (const [content, found] of [
+      [`<path transform="scale(2)" ${d}/>`, 'transform="scale(2)"'],
+      [`<circle r="9"/><path ${d}/>`, "<circle"],
+      [`<g stroke-width="9"><path ${d}/></g>`, '<g stroke-width="9"'],
+      [`<path stroke="#111" ${d}/>`, unsized],
+      [`<path fill="none" stroke="#111" d="M0 0L90 190"/><path ${d}/>`, unsized],
+      [`<path fill="#fff" stroke="#111" d="M0 0L90 190"/><path ${d}/>`, unsized],
+      [`<g fill="none" stroke="#111"><path d="M0 0L90 190"/><path stroke-width="2" ${d}/></g>`, unsized],
+      [`<g stroke="#111"><path fill="none" d="M0 0L90 190"/></g><path ${d}/>`, unsized],
+      [`<path mask="url(#a)" ${d}/>`, 'mask="url(#a)"'],
+      ['<path d="M10 20l5 5"/>', "the path command l"],
+      ['<path d="M10 20H30V60Z"/>', "the path command H"],
+      ['<path d="M10 20A5 5 0 0 1 20 20Z"/>', "the path command A"],
+      [`<path fill="#fff" ${d}/>`, "no ink"],
+      ['<path d="M10 20"/>', "no ink"],
+    ] as const)
+      expect(() => inkFrame(svg(content)), content).toThrow(`cannot trim its frame to its ink: found ${found}`);
   });
 
   it("trims every committed drawing", () => {
@@ -1065,7 +1070,7 @@ describe("loadDrawings without the extra views", () => {
       for (const code of Object.values(DRAWINGS)) {
         mkdirSync(join(repo, "drawings", code, "sketch"), { recursive: true });
         for (const view of ["front", "side"] as const) {
-          writeFileSync(join(repo, drawingFile(code, view)), '<svg viewBox="0 0 10 20"><path d="M0 0"/></svg>');
+          writeFileSync(join(repo, drawingFile(code, view)), SVG);
         }
       }
       const { sets, files, pictures } = loadDrawings(repo, approvals(`${repo}/`), {}, {}, SYNTHETIC_CENTRES);
@@ -1112,7 +1117,6 @@ describe("a ¾ view's own presence", () => {
 });
 
 describe("loadDrawings reads only the catalogue's approved drawings (35 r8, P1)", () => {
-  const SVG = '<svg viewBox="0 0 10 20"><path d="M0 0"/></svg>';
   async function fullRepo(): Promise<{ repo: string; done: () => void }> {
     const { mkdtempSync, mkdirSync, writeFileSync, rmSync } = await import("node:fs");
     const { tmpdir } = await import("node:os");
@@ -1395,6 +1399,20 @@ describe("loadDrawings reads only the catalogue's approved drawings (35 r8, P1)"
     }
   });
 
+  it("stops on a drawing whose ink it cannot measure, naming the file and what it found", async () => {
+    const { repo, done } = await fullRepo();
+    try {
+      const { writeFileSync } = await import("node:fs");
+      const file = drawingFile(code, "iso");
+      writeFileSync(repo + file, SVG.replace("<path", '<path transform="scale(2)"'));
+      expect(() => loadDrawings(repo, approvals(repo), {}, {}, SYNTHETIC_CENTRES)).toThrow(
+        `${file}: cannot trim its frame to its ink: found transform="scale(2)"`,
+      );
+    } finally {
+      done();
+    }
+  });
+
   it("gives a model with a refused front or side view no drawing set and emits none of its files", async () => {
     const { repo, done } = await fullRepo();
     try {
@@ -1490,7 +1508,7 @@ describe("readSvgFile: regular files only, never more than the cap (35 r8, P2)",
     try {
       const [[slug, code] = ["", ""]] = Object.entries(DRAWINGS);
       mkdirSync(`${dir}/drawings/${code}/sketch`, { recursive: true });
-      writeFileSync(`${dir}/${drawingFile(code, "front")}`, '<svg viewBox="0 0 10 20"><path d="M0 0"/></svg>');
+      writeFileSync(`${dir}/${drawingFile(code, "front")}`, SVG);
       closeSync(openSync(`${dir}/${drawingFile(code, "side")}`, "w"));
       truncateSync(`${dir}/${drawingFile(code, "side")}`, 64 * 1024 * 1024);
       const models = [

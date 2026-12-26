@@ -153,19 +153,23 @@ export function viewWidth(drawing: Drawing, heightPx: number): number {
  */
 export const DESKTOP_ISO_HEIGHT = 1;
 
+/** How tall a view's whole committed frame stands when its trimmed drawing is painted, in whole px, at `heightPx`. */
+const framedHeight = (drawing: Drawing, heightPx: number): number =>
+  viewSize(drawing, heightPx).height * (drawing.framed ? (drawing.framed.scale ?? 1) / (drawing.scale ?? 1) : 1);
+
 function listingHeight(views: readonly [string, Drawing][], key: string, height: number): number {
   if (key !== "iso") return height;
   const iso = views.find(([view]) => view === "iso")?.[1];
   const scaled = views.filter(([view]) => ["front", "side", "back"].includes(view));
   if (!iso || !scaled.length) return height;
   if (iso.isoHeight !== undefined) return height * iso.isoHeight;
-  const mean = scaled.reduce((sum, [, view]) => sum + viewSize(view, height).height, 0) / scaled.length;
-  return (mean * DESKTOP_ISO_HEIGHT) / (iso.scale ?? 1);
+  const mean = scaled.reduce((sum, [, view]) => sum + framedHeight(view, height), 0) / scaled.length;
+  return (mean * DESKTOP_ISO_HEIGHT) / ((iso.framed ?? iso).scale ?? 1);
 }
 
 /** Desktop perspective matches the other views’ mean visual height; the phone's strip has its own (`stripIsoHeight`). */
 export function listingViewHeight(set: DrawingSet | undefined, key: string, height: number): number {
-  return listingHeight(drawingViews(framedSet(set)), key, height);
+  return listingHeight(drawingViews(set), key, height);
 }
 
 /**
@@ -183,7 +187,7 @@ export function stripIsoHeight(set: DrawingSet, height: number): number {
   if (iso?.isoHeight !== undefined) return listingViewHeight(set, "iso", height);
   const beside = side ?? front;
   const lowest = Math.max(...[front, side, back].map((view) => (view ? viewHang(view, height) : 0)));
-  return viewSize(beside.framed ?? beside, height).height + STRIP_LINE + lowest - viewHang(beside, height);
+  return framedHeight(beside, height) + STRIP_LINE + lowest - viewHang(beside, height);
 }
 
 /** How far a view's ink hangs under its body's base at `heightPx`, in px: 0 for a ¾ or a tilted view. */
