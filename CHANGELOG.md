@@ -12,6 +12,136 @@ when that release's production deploy step finished. A release that changes noth
 Changes merged since the last release are described in [docs/changes/](docs/changes/), one file per change, until
 the release that deploys them lists them here.
 
+## [2026.12.26.14] - 2026-12-26
+
+Deployed 17:28 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/51943414037/attempts/1)).
+
+The test that Back returns to the same place on a filtered list now keeps one font for both page loads.
+
+### Added
+
+- Cotopaxi Allpa 18L Daypack and Allpa 26L Daypack, each in the standard and Del Día versions, with their specs, sources and line drawings.
+- Troubadour Apex Backpack 4.0 22L, Apex Slim Backpack 16L and Apex Travel Backpack 33L, with their specs, sources and line drawings.
+- The polyester article adds Cotopaxi's 450D polyester and Troubadour's FortiWeave.
+- Nylon by maker adds the nylon on Cotopaxi's Allpa 18L and 26L Daypacks.
+
+## [2026.12.26.13] - 2026-12-26
+
+Deployed 16:47 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/51939134510/attempts/1)).
+
+A long bag name that would run off its sharing picture is now set smaller until it fits. No current picture changes.
+
+### Changed
+
+- The slings page also lists hip packs, with a Type filter choice that shows them alone. The Hip packs heading on the
+  list of all bags opens it.
+
+## [2026.12.26.12] - 2026-12-26
+
+Deployed 15:56 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/51933468190/attempts/2)). A redeploy of the same commit as 2026.12.26.11; no change to the site.
+
+## [2026.12.26.11] - 2026-12-26
+
+Deployed 15:56 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/51933468190/attempts/1)).
+
+The chart tests now expect exactly the bags that have a stated volume, so the first backpack without one no longer fails them.
+
+### Fixed
+
+- Names on the weight charts sit nearer their own marks. A name can sit on the shaded gap in the volume scale at every
+  screen width, so its pointer no longer crosses the gap to reach it, and more bags have their name.
+
+## [2026.12.26.10] - 2026-12-26
+
+Deployed 11:22 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/51904628411/attempts/1)).
+
+### Changed
+
+- The chart of weight against volume on `/pouches` now works like the ones on the other lists. Pick or tap a pouch to
+  see its fabrics and weights, zoom in, and compare up to five. Each mark's colour shows its fabric. On a
+  phone the whole chart fits the screen.
+
+### Fixed
+
+- With JavaScript on, the grid lines of every list's weight chart are easy to see in a high-contrast theme.
+
+## [2026.12.26.9] - 2026-12-26
+
+Deployed 11:06 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/51903072755/attempts/1)).
+
+### Added
+
+- "Nylon by maker" now covers every bag on the site with a nylon version: 12 more makers, from Able Carry to Scarters, and the bags missing from the makers already there, such as Aer's 11 bags in 1680D CORDURA ballistic nylon and the 12 bags in Bellroy's Baida Nylon.
+- The canvas page covers GORUCK's waxed duck canvas. The polyester page covers tomtoc's 840D recycled polyester, NIID's NEO Shield 210D, and the recycled polyester of Orbitkey's Daily Totes and Db's Hugger Backpack 30L. The X-Pac page covers Cotton X-Pac X10.
+
+### Changed
+
+- The canvas page links to the Ctactical, EVERGOODS and Thule bags it names, and the polyester page to the Thule Aion 28L.
+- On a bag page, Baida Nylon, CarbonLite, Urban Ripstop, Baby Ballistic, MANDARIN and Everlast Nylon now link to their maker's section of "Nylon by maker".
+- The nylon page links to every maker on "Nylon by maker".
+
+## [2026.12.26.8] - 2026-12-26
+
+Deployed 10:24 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/51898459765/attempts/1)).
+
+### Fixed
+
+- On a backpack list with more than one page, following a link to a section, such as Chart or References, keeps that
+  section in the page's address, so a copied or bookmarked link opens there.
+
+## [2026.12.26.7] - 2026-12-26
+
+Deployed 09:34 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/51893442337/attempts/1)).
+
+### Changed
+
+- On the duffels page, nine duffels' angled drawings now show the bag about as large as its front view does. The
+  Bellroy Venture Ready Duffels and the Peak Design Travel Duffels are drawn smaller, and the ALPAKA Pivot larger. On a
+  wide screen the ALPAKA Momentum and the Thule Aion are larger too.
+
+## [2026.12.26.6] - 2026-12-26
+
+Deployed 09:15 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/51891421644/attempts/1)).
+
+### Added
+
+- The home page also shows how many totes and duffels are listed. Each number links to its list.
+
+## [2026.12.26.5] - 2026-12-26
+
+Deployed 09:01 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/51889899799/attempts/1)).
+
+### Changed
+
+- On the backpack weight graph, a bag's name can now sit over the shaded part of the volume scale where there is no other room for it, so some mid-sized windows show a few more names.
+
+### Fixed
+
+- The weights under the bags on the home page now start slowly and settle into place, instead of jumping as the page opens.
+
+## [2026.12.26.4] - 2026-12-26
+
+Deployed 08:49 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/51888618127/attempts/1)).
+
+### Fixed
+
+- In Safari, scrolling up from the weight chart on the bag lists no longer throws the page back down again and again.
+- On the slings, totes and duffels pages, jumping to the weight chart and then scrolling back up moves the bags on
+  screen less as they come into view.
+
+## [2026.12.26.3] - 2026-12-26
+
+Deployed 08:38 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/51887464476/attempts/1)).
+
+This adds releases 2026.12.25.32 to 2026.12.26.2 to the changelog.
+
+A bag whose maker publishes no volume can now be added: its page says "Not stated" for volume. No bag on the site needs it yet.
+
+### Changed
+
+- A bag page names who gives the volume when it was not read on the maker's own pages. The Cotopaxi Allpa 28L's page now
+  says its volume is per REI.
+
 ## [2026.12.26.2] - 2026-12-26
 
 Deployed 02:08 IST ([run](https://github.com/anishbenji/carry-index/actions/runs/51843816944/attempts/1)).
@@ -4031,7 +4161,19 @@ Deployed 15:46 IST. The first deployment, with no pages yet.
   data and only allowed files go out. A release is a build whose production deploy succeeded.
 - Security headers on every response.
 
-[Unreleased]: https://github.com/anishbenji/carry-index/compare/bea6a2c...main
+[Unreleased]: https://github.com/anishbenji/carry-index/compare/32588d7...main
+[2026.12.26.14]: https://github.com/anishbenji/carry-index/compare/6e429f9...32588d7
+[2026.12.26.13]: https://github.com/anishbenji/carry-index/compare/2a07b92...6e429f9
+[2026.12.26.12]: https://github.com/anishbenji/carry-index/actions/runs/51933468190/attempts/2
+[2026.12.26.11]: https://github.com/anishbenji/carry-index/compare/4bde701...2a07b92
+[2026.12.26.10]: https://github.com/anishbenji/carry-index/compare/eaa1332...4bde701
+[2026.12.26.9]: https://github.com/anishbenji/carry-index/compare/d720aac...eaa1332
+[2026.12.26.8]: https://github.com/anishbenji/carry-index/compare/3aedba8...d720aac
+[2026.12.26.7]: https://github.com/anishbenji/carry-index/compare/501940f...3aedba8
+[2026.12.26.6]: https://github.com/anishbenji/carry-index/compare/361316e...501940f
+[2026.12.26.5]: https://github.com/anishbenji/carry-index/compare/b5cda58...361316e
+[2026.12.26.4]: https://github.com/anishbenji/carry-index/compare/1cd5609...b5cda58
+[2026.12.26.3]: https://github.com/anishbenji/carry-index/compare/bea6a2c...1cd5609
 [2026.12.26.2]: https://github.com/anishbenji/carry-index/compare/6e5629f...bea6a2c
 [2026.12.26.1]: https://github.com/anishbenji/carry-index/compare/8243fd3...6e5629f
 [2026.12.25.40]: https://github.com/anishbenji/carry-index/compare/b2019fd...8243fd3
