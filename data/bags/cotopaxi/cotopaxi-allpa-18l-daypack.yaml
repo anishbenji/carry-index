@@ -51,10 +51,10 @@ model:
     covers: The straps and back panel are comfortable and the top pocket is well organised. Full front pockets press into the main compartment.
     used_for: []
   pitch:
-    text: A daypack that opens from the front for work and short trips.
+    text: A daypack with separate padded sleeves for your laptop and tablet.
     basis: ours
-    decided: '2026-12-23'
-    source: cotopaxi-allpa-18l-daypack
+    decided: '2026-12-26'
+    source: pack-hacker-cotopaxi-allpa-18l-daypack
 variants:
 - id: allpa-18l-daypack-450d-840d
   name: Allpa 18L Daypack

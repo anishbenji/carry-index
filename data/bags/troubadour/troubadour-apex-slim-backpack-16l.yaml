@@ -51,9 +51,9 @@ model:
     covers: The padded back panel is among the most comfortable tested. The slim body fills quickly and the inner bottle pocket is hard to hold open.
     used_for: []
   pitch:
-    text: A structured office backpack with a separate rear compartment for a laptop and tablet.
+    text: A slim commuter backpack that opens down the side.
     basis: ours
-    decided: '2026-12-23'
+    decided: '2026-12-26'
     source: troubadour-apex-slim-backpack-16l
 variants:
 - id: apex-slim-backpack-16l-fortiweave
@@ -175,11 +175,11 @@ variants:
       quote: A rear slip slides over your suitcase handle for easy airport travel.
 features:
 - id: troubadour-apex-slim-backpack-16l-feature
-  text: The pockets inside hold small tech, so you can skip a separate tech pouch.
+  text: The inside bottle pocket doubles as a place to stow an umbrella.
   scope: design
   status: approved
   sources:
-  - pack-hacker-troubadour-apex-slim-backpack
+  - troubadour-apex-slim-backpack-16l
   applies_to:
   - apex-slim-backpack-16l-fortiweave
 claims: []
