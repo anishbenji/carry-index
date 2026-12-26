@@ -4,11 +4,20 @@ import { expect, test } from "@playwright/test";
 import { bagLayout } from "../apps/web/src/drawing-scale.ts";
 import { BACK_INK, BODY_BOXES, BODY_CENTRES, DRAWINGS } from "../apps/web/src/drawings.ts";
 import { curlyQuotes } from "../apps/web/src/markdown.ts";
-import { approvedViews, exportedDrawingSets, exportedModels, recordedViews } from "./drawing-catalogue.ts";
+import {
+  approvedViews,
+  bagOfSet,
+  exportedDrawingSets,
+  exportedModels,
+  recordedViews,
+  setDrawings,
+  setPanel,
+} from "./drawing-catalogue.ts";
 import { drawingPaint, paintedPixel } from "./drawing-paint.ts";
+import { setPath, showSet } from "./drawing-set-page.ts";
 import { PHOTO_PAGE, syntheticGallery } from "./photos-fixture.ts";
 import { gotoReady, oneColumn, watch } from "./ready.ts";
-import { sizesOf, TILTED, tiltedLines } from "./tilted-lines.ts";
+import { sizeOfSet, TILTED, tiltedLines } from "./tilted-lines.ts";
 
 const KEY_BREAKPOINTS = new Set([320, 390, 1280]);
 
@@ -133,7 +142,7 @@ test(
 /** The least room a live bag may leave beside either end of a width or depth line (`bagLayout` counts some). */
 const LINE_ROOM = 3;
 
-async function checkLabelClearance(draw: Locator, slug: string, context: string) {
+async function checkLabelClearance(draw: Locator, key: string, context: string) {
   const clearances = await draw.evaluate((el) => {
     const panel = el.getBoundingClientRect();
     const caption = el.querySelector(".fig-cap");
@@ -173,14 +182,12 @@ async function checkLabelClearance(draw: Locator, slug: string, context: string)
       return [{ name: /-sketch-(\w+)\.svg/.exec(image.src)?.[1], lines }];
     });
   });
-  const sized = exportedModels()
-    .find((model) => model.slug === slug)
-    ?.builds.every((build) => build.dimensionsMm);
+  const sized = bagOfSet(key).builds.every((build) => build.dimensionsMm);
   expect(sized, `${context}: a published width and depth`).toBe(true);
   expect(views.length, context).toBeGreaterThan(0);
   for (const { name, lines } of views) {
     // No published length fits the ¾ view, and a tilted bag's height line is drawn like its width line.
-    const expected = name === "iso" ? 0 : name && TILTED[slug]?.[name] ? 2 : 1;
+    const expected = name === "iso" ? 0 : name && TILTED[key]?.[name] ? 2 : 1;
     expect(lines, `${context} ${name}: lines drawn`).toHaveLength(expected);
     for (const line of lines) {
       expect(line.width, `${context} ${name} line`).toBeGreaterThan(0);
@@ -254,7 +261,11 @@ test("long gallery descriptions keep the photo and current credit inside the vie
 test("photo-free desktop sketches stay at the top of their column", { tag: "@once" }, async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   const bag = exportedModels().find(
-    (model) => model.category === "backpack" && !model.photos?.length && approvedViews(model.slug).length === 4,
+    (model) =>
+      model.category === "backpack" &&
+      !model.photos?.length &&
+      !setPanel(model.slug) &&
+      approvedViews(model.slug).length === 4,
   );
   if (!bag) throw new Error("No backpack has four approved drawings and no photos");
   await gotoReady(page, `/bags/${bag.slug}`);
@@ -297,27 +308,25 @@ for (const { widths, third } of LABEL_WIDTHS.flatMap((widths) => THIRDS.map((thi
   const title = `every live bag keeps labels and dimensions eight pixels inside the drawing area at ${widths.join(", ")}px`;
   test(`${title}, third ${third + 1}`, { tag: "@once" }, async ({ page }) => {
     test.setTimeout(120_000);
-    const models = exportedModels();
-    for (const [slug, code] of DRAWN.filter((_, index) => index % THIRDS.length === third)) {
+    for (const [key, code] of DRAWN.filter((_, index) => index % THIRDS.length === third)) {
       const noSide = BODY_CENTRES[code]?.side === null;
       const body = BODY_BOXES[code]?.back ?? BODY_BOXES[code]?.[noSide ? "front" : "side"];
-      if (!body) throw Error(`${slug}: no body box`);
-      const model = models.find((model) => model.slug === slug);
-      if (!model) throw Error(`${slug}: no catalogue record`);
-      const recorded = recordedViews(slug);
+      if (!body) throw Error(`${key}: no body box`);
+      const { slug } = bagOfSet(key);
+      const recorded = recordedViews(key);
       const scaled = recorded.length;
-      const unscaled = model.drawings.length - scaled;
-      const { wide } = bagLayout(exportedDrawingSets()[slug], true);
+      const unscaled = setDrawings(key).length - scaled;
+      const { wide } = bagLayout(exportedDrawingSets()[key], true);
       // A wide bag's back stands beside its side, so its second pair is the ¾ alone (D395), as for a bag without a back.
       const behind = recorded.filter((view) => view === "iso" || (view === "back" && !wide));
       const second = behind.length;
       const switchName = second > 1 ? /^Back & ¾ views/ : behind[0] === "back" ? /^Back view/ : /^¾ view/;
       for (const width of widths) {
-        await openAtWidth(page, `/bags/${slug}`, width);
-        const draw = page.locator("div.card .draw");
+        await openAtWidth(page, setPath(key), width);
+        const draw = await showSet(page, key);
         const switched = oneColumn(page) && second > 0;
         const first = switched ? scaled - second : scaled;
-        const context = `${slug} ${width}`;
+        const context = `${key} ${width}`;
         await expect(page.locator("div.card .vsw:visible"), context).toHaveCount(switched ? 1 : 0);
         const scales: number[] = [];
         const heights: number[] = [];
@@ -330,7 +339,7 @@ for (const { widths, third } of LABEL_WIDTHS.flatMap((widths) => THIRDS.map((thi
             (checked ? second : first) + unscaled,
           );
           await images.evaluateAll((els) => Promise.all(els.map((el) => (el as HTMLImageElement).decode())));
-          await checkLabelClearance(draw, slug, `${context} ${checked}`);
+          await checkLabelClearance(draw, key, `${context} ${checked}`);
           const cropped = await images.evaluateAll((els) =>
             els.flatMap((img) =>
               getComputedStyle(img).objectFit === "contain"
@@ -390,7 +399,10 @@ for (const { widths, third } of LABEL_WIDTHS.flatMap((widths) => THIRDS.map((thi
         if (BODY_BOXES[code]?.back?.[3] !== undefined) {
           expect(wide, `${context}: no ¾ view beside the back`).toBe(true);
           await expect(draw.locator(".tilt-line .dim:visible"), context).toHaveCount(4);
-          const turned = await page.evaluate(tiltedLines, { bodies: TILTED, sizes: sizesOf([model]) });
+          const turned = await page.evaluate(tiltedLines, {
+            bodies: { [slug]: TILTED[key] ?? {} },
+            sizes: { [slug]: sizeOfSet(key) },
+          });
           expect(
             turned.map(({ view, inked, touching }) => ({ view, inked, touching })),
             `${context}: size labels clear of the bag`,
@@ -454,7 +466,8 @@ test("a ¾ too wide for its desktop row yields, so the back's labels stay inside
     exportedModels().flatMap(({ slug, builds }) => (builds.every((build) => build.dimensionsMm) ? slug : [])),
   );
   const slug = Object.entries(exportedDrawingSets()).find(
-    ([slug, set]) => sized.has(slug) && set.back && !set.back.tilt && set.iso && !bagLayout(set, true).wide,
+    ([slug, set]) =>
+      sized.has(slug) && !setPanel(slug) && set.back && !set.back.tilt && set.iso && !bagLayout(set, true).wide,
   )?.[0];
   if (!slug) throw new Error("No two-row bag with published dimensions has a back and a ¾");
   await openAtWidth(page, `/bags/${slug}`, 1280);
@@ -562,19 +575,21 @@ for (let part = 1; part <= CAPTION_PARTS; part++) {
   }, async ({ page }) => {
     const bags = DRAWN.filter((_, index) => index % CAPTION_PARTS === part - 1);
     expect(bags.length).toBeGreaterThan(0);
-    for (const [slug] of bags) {
-      await gotoReady(page, `/bags/${slug}`);
+    for (const [key] of bags) {
+      await gotoReady(page, setPath(key));
+      const draw = await showSet(page, key);
+      const panel = setPanel(key);
+      const named = panel ? `${panel.name} · ` : "";
       const name = (await page.locator("h1").textContent())?.trim();
       if (!name) throw new Error("Missing bag name");
-      const opening = page.locator(".draw a[data-viewer]").first();
+      const opening = draw.locator("a[data-viewer]").first();
       await expect(opening.locator("img")).toHaveAttribute(
         "alt",
         new RegExp(name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")),
       );
       const selected = page.locator(".bsw input:checked");
       const version = (await selected.count()) ? await selected.inputValue() : "1";
-      const model = exportedModels().find((model) => model.slug === slug);
-      const catalogue = model?.photos ?? [];
+      const catalogue = bagOfSet(key).photos ?? [];
       const tiles = await page.locator(`.photos li[data-bp~="${version}"]`).evaluateAll((tiles) =>
         tiles.map((tile) => ({
           path: tile.querySelector("a")?.getAttribute("href"),
@@ -595,17 +610,20 @@ for (let part = 1; part <= CAPTION_PARTS; part++) {
       await page.getByRole("dialog").waitFor();
       const captions = await page.locator(".viewer figcaption").allTextContents();
       const names: Record<string, string> = { front: "Front", side: "Side", back: "Back", iso: "¾" };
-      const expected = recordedViews(slug).map((view) => names[view] ?? view);
-      if (model?.drawings.some((d) => d.view === "packed")) expected.push("Packed");
-      for (const drawing of model?.drawings ?? []) {
-        if (drawing.view === "open" && drawing.label) expected.push(drawing.label);
+      const views = recordedViews(key).map((view) => names[view] ?? view);
+      if (setDrawings(key).some((d) => d.view === "packed")) views.push("Packed");
+      for (const drawing of setDrawings(key)) {
+        if (drawing.view === "open" && drawing.label) views.push(drawing.label);
       }
-      expect(captions, slug).toHaveLength(expected.length + photos.length);
+      const expected = views.map((view) => named + view);
+      expect(captions, key).toHaveLength(expected.length + photos.length);
       const drawings = captions.slice(0, expected.length);
-      expect(drawings, slug).toEqual(expected);
-      for (const caption of drawings) expect(caption, slug).not.toContain(name);
-      expect(captions.slice(expected.length), slug).toEqual(photos);
-      await expect(page.locator(".viewer [role=status]")).toHaveText(`1 of ${expected.length + photos.length}: Front`);
+      expect(drawings, key).toEqual(expected);
+      for (const caption of drawings) expect(caption, key).not.toContain(name);
+      expect(captions.slice(expected.length), key).toEqual(photos);
+      await expect(page.locator(".viewer [role=status]")).toHaveText(
+        `1 of ${expected.length + photos.length}: ${named}Front`,
+      );
     }
   });
 }

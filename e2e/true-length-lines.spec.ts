@@ -1,16 +1,18 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import { isBackpack } from "../apps/web/build/later-cards.ts";
+import { openingKey } from "../apps/web/src/drawing-sets.ts";
 import { BODY_CENTRES, DRAWINGS } from "../apps/web/src/drawings.ts";
 import { formatCm } from "../apps/web/src/listing-view.ts";
 import { modelSummary } from "../apps/web/src/view.ts";
-import { exportedListing, exportedModels, recordedViews } from "./drawing-catalogue.ts";
+import { bagOfSet, exportedListing, exportedModels, recordedViews } from "./drawing-catalogue.ts";
+import { setPath, showSet } from "./drawing-set-page.ts";
 import { cardPages, gotoReady, oneColumn } from "./ready.ts";
 import { tiltedPage } from "./tilted-fixture.ts";
-import { sizesOf, TILTED, tiltedLines } from "./tilted-lines.ts";
+import { sizeOfSet, sizesOf, TILTED, tiltedLines } from "./tilted-lines.ts";
 
-/** A bag's views with a level width or depth line: all but the ¾ and those drawn at an angle. */
-const linedViews = (slug: string) => recordedViews(slug).filter((view) => view !== "iso" && !TILTED[slug]?.[view]);
+/** A drawing set's views with a level width or depth line: all but the ¾ and those drawn at an angle. */
+const linedViews = (key: string) => recordedViews(key).filter((view) => view !== "iso" && !TILTED[key]?.[view]);
 const CENTRES = Object.fromEntries(
   Object.entries(DRAWINGS).map(([slug, code]) => [
     slug,
@@ -137,13 +139,13 @@ test(
     test.setTimeout(120_000);
     await page.setViewportSize({ width: info.project.name.startsWith("phone") ? 390 : 1280, height: 900 });
     await page.route("**/drawings/**", (route) => route.abort());
-    const slugs = new Set(Object.keys(DRAWINGS));
+    const keys = new Set(Object.keys(DRAWINGS));
     // The listings show backpacks only; every bag's own page is checked below.
     const listed = new Set(
       exportedModels()
         .filter(isBackpack)
         .map((model) => model.slug)
-        .filter((slug) => slugs.has(slug)),
+        .filter((slug) => keys.has(slug)),
     );
     for (const [listing, sizes] of [
       ["/backpacks", SIZES],
@@ -164,14 +166,17 @@ test(
       }
       if (listing === "/backpacks") for (const bags of Object.values(shown)) expect(bags).toEqual(listed);
     }
-    for (const slug of slugs) {
-      await gotoReady(page, `/bags/${slug}`);
+    for (const key of keys) {
+      await gotoReady(page, setPath(key));
+      const draw = await showSet(page, key);
+      const { slug } = bagOfSet(key);
+      const sizes = { [slug]: sizeOfSet(key) };
       // A wide bag's side and back share its first pair, so all three lines show at once (D395).
-      const wide = await page.locator("div.card .draw").evaluate((el) => el.classList.contains("wide-bag"));
-      const lined = linedViews(slug);
+      const wide = await draw.evaluate((el) => el.classList.contains("wide-bag"));
+      const lined = linedViews(key);
       // The second pair of a bag without a back is its ¾ alone, which has no lines.
       const states =
-        oneColumn(page) && !wide && recordedViews(slug).some((view) => view === "back" || view === "iso")
+        oneColumn(page) && !wide && recordedViews(key).some((view) => view === "back" || view === "iso")
           ? ([
               [false, ["front", "side"]],
               [true, lined.filter((view) => view === "back")],
@@ -179,9 +184,9 @@ test(
           : ([[null, lined]] as const);
       for (const [back, views] of states) {
         if (back !== null) await page.getByRole("checkbox", { name: /^(¾|Back|Back & ¾) views? of/ }).setChecked(back);
-        const found = await page.evaluate(lines, { centres: CENTRES, sizes: SIZES });
+        const found = await page.evaluate(lines, { centres: { [slug]: CENTRES[key] ?? {} }, sizes });
         expect(found.map((line) => line.view)).toEqual(views);
-        check(found, "bag page", SIZES);
+        check(found, `bag page of ${key}`, sizes);
       }
     }
   },
@@ -272,16 +277,24 @@ for (const [kind, font] of [
         // The other version has another width, so a line of another length at the same scale.
         await page.locator(".bsw input").nth(1).check();
         await checkTiltedPage(page, bodies, sizes(1), ["front", "back"], `${kind} ${width}px, second version`);
-        for (const slug of Object.keys(TILTED)) {
-          const views = Object.keys(TILTED[slug] ?? {});
-          let live = kind === "bag page" ? `/bags/${slug}` : "";
+        for (const [key, tilted] of Object.entries(TILTED)) {
+          const model = bagOfSet(key);
+          const { slug } = model;
+          // A list card shows only the set its bag opens on.
+          if (kind === "list card" && openingKey(model) !== key) continue;
+          const views = Object.keys(tilted);
+          let live = kind === "bag page" ? setPath(key) : "";
           for (const list of live ? [] : ["/backpacks", "/slings", "/pouches"])
             for (const part of await cardPages(page.request, list))
               if ((await (await page.request.get(part)).text()).includes(`<li class="card" id="bag-${slug}"`))
                 live = part;
           expect(live, `${slug} is on a list`).not.toBe("");
           await gotoReady(page, live);
-          await checkTiltedPage(page, TILTED, SIZES, views, `${live} ${width}px`);
+          if (kind === "bag page") {
+            await showSet(page, key);
+            const sizes = { [slug]: sizeOfSet(key) };
+            await checkTiltedPage(page, { [slug]: tilted }, sizes, views, `${key} ${width}px`);
+          } else await checkTiltedPage(page, TILTED, SIZES, views, `${live} ${width}px`);
         }
       }
     },

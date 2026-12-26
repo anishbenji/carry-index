@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { DRAWINGS } from "../apps/web/src/drawings.ts";
+import { setPath, showSet } from "./drawing-set-page.ts";
 import { gotoReady, oneColumn } from "./ready.ts";
 
 /**
@@ -39,14 +40,14 @@ for (const root of [16, 20, 32]) {
       const cdp = await page.context().newCDPSession(page);
       await cdp.send("Page.setFontSizes", { fontSizes: { standard: root } });
       await page.setViewportSize({ width, height: 900 });
-      for (const slug of Object.keys(DRAWINGS)) {
-        await gotoReady(page, `/bags/${slug}`);
+      for (const key of Object.keys(DRAWINGS)) {
+        await gotoReady(page, setPath(key));
         await expect(page.locator("html")).toHaveCSS("font-size", `${root}px`);
-        const draw = page.locator("div.card .draw");
+        const draw = await showSet(page, key);
         const wide = await draw.evaluate((el) => el.classList.contains("wide-bag"));
-        const switchable = oneColumn(page) && (await page.locator(".draw .vsw input").count()) > 0;
+        const switchable = oneColumn(page) && (await draw.locator(".vsw input").count()) > 0;
         for (const checked of switchable ? [false, true] : [false]) {
-          if (switchable) await page.locator(".draw .vsw input").setChecked(checked);
+          if (switchable) await draw.locator(".vsw input").setChecked(checked);
           await draw.locator("img:visible").evaluateAll((els) =>
             Promise.all(
               els.map((el) => {
@@ -56,7 +57,7 @@ for (const root of [16, 20, 32]) {
               }),
             ),
           );
-          const at = `${slug} ${width} px ${root} px text${checked ? " switched" : ""}`;
+          const at = `${key} ${width} px ${root} px text${checked ? " switched" : ""}`;
           const found = await draw.evaluate(views);
           expect(found.length, at).toBeGreaterThan(0);
           for (const view of found) {
