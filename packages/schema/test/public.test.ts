@@ -699,7 +699,7 @@ describe("the public URL rule (35 r9, P1)", () => {
       "nomadsnation.com": { p: "[0-9]{1,12}" },
       "reworkgear.com": { variant: "[0-9]{1,16}" },
       "www.peakdesign.com": { Size: "(?:3|6|10|15|20|22|30|35|45|50|65|80)L", Color: "Black|Coyote\\+X-Pac%E2%84%A2" },
-      "bellroy.com": { size: "2\\.5l|4l|6l|13l|20l|22l|26l|28l|30l|38l|40l|55l|14in|16in|standard|compact" },
+      "bellroy.com": { size: "2\\.5l|3l|4l|5l|6l|7l|13l|20l|22l|26l|28l|30l|38l|40l|55l|14in|16in|standard|compact" },
     });
   });
 
@@ -794,6 +794,9 @@ describe("the public URL rule (35 r9, P1)", () => {
 
     it.each([
       `${sling}?size=2.5l`,
+      `${sling}?size=3l`,
+      `${sling}?size=5l`,
+      `${sling}?size=7l`,
       `${sling}?size=4l`,
       `${messenger}?size=14in`,
       `${messenger}?size=16in`,
@@ -827,6 +830,9 @@ describe("the public URL rule (35 r9, P1)", () => {
       ["a listed size with more after it", `${sling}?size=4lx`],
       ["a size between the 20l and the 22l", `${pack}?size=21l`],
       ["the 6l with a digit before it", `${pack}?size=16l`],
+      ["a size between the 7l and the 13l", `${sling}?size=8l`],
+      ["the 3l with a decimal", `${sling}?size=3.5l`],
+      ["the 5l with a digit before it", `${sling}?size=15l`],
       ["a named size in another case", `${pouch}?size=Standard`],
       ["a named size with more after it", `${pouch}?size=compact-plus`],
       ["a named size that is not listed", `${pouch}?size=large`],

@@ -234,7 +234,7 @@ def check_as_written(variant, where, errors):
     for (field, system), units in PRINTED_UNITS.items():
         text = variant.get('as_written', {}).get(field)
         entry = {'from': 'maker'} if field == 'volume' else variant.get('units', {}).get(field, {}).get(system, {})
-        if text is None or entry.get('from') != 'maker':
+        if text is None or entry.get('from') not in ('maker', 'other-source'):
             continue
         printed = printed_figures(text, units)
         # "Whole grams" and "Whole millimetres" in docs/units.md. Decimal, as round() takes 15.25 to 15.2.
@@ -242,6 +242,10 @@ def check_as_written(variant, where, errors):
         if place:
             printed = {float(Decimal(str(n)).quantize(Decimal(place), ROUND_HALF_UP)) for n in printed}
         if 'lb' in entry:
+            if 'shown' not in entry:
+                # Pounds are stored to two decimals (docs/units.md); a maker's ounces are kept as printed, in `shown`.
+                printed |= {round(float(Decimal(str(n)).quantize(Decimal('0.01'), ROUND_HALF_UP)) * 16, 4)
+                            for n in printed_figures(text, {r'lbs?\b': 1})}
             ours = printed_figures(entry.get('shown', f'{entry["lb"]} lb'), units)
         else:
             volume = variant.get('volume_l')
@@ -257,7 +261,8 @@ def check_as_written(variant, where, errors):
         readable = bool(printed) and len(printed) >= len(set(ours))
         counts[not readable] += 1
         if readable and (not ours or not set(ours) <= printed):
-            errors.append(f'{where}: {system} {field} {sorted(ours)} is not in the maker\'s text: {sorted(printed)}')
+            whose = 'maker' if entry['from'] == 'maker' else 'source'
+            errors.append(f'{where}: {system} {field} {sorted(ours)} is not in the {whose}\'s text: {sorted(printed)}')
     return counts
 
 
@@ -482,6 +487,8 @@ def main():
                     errors.append(f'{label}: {v["id"]}: units.weight.metric.g differs from weight_g')
                 if wm['from'] == 'converted' and wi['from'] == 'converted':
                     errors.append(f'{label}: {v["id"]}: weight is marked converted in both systems')
+                if {wm['from'], wi['from']} == {'maker', 'other-source'}:
+                    errors.append(f'{label}: {v["id"]}: weight mixes the maker\'s figure with another source\'s')
                 # The same 4% the publish export allows between two figures the maker printed (docs/units.md).
                 if abs(wi['lb'] * 453.59237 - wm['g']) > max(8, 0.04 * wm['g']):
                     errors.append(f'{label}: {v["id"]}: {wi["lb"]} lb and {wm["g"]} g disagree by more than 4%')

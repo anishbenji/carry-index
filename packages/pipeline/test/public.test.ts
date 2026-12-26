@@ -1254,6 +1254,38 @@ describe("publicExportFrom: imperial figures (docs/units.md, rules 1 and 2)", ()
     );
   });
 
+  describe("a weight from another source", () => {
+    const FROM = "        lb: 2.72\n        from: maker";
+    const other = (model: string) => model.replace(FROM, FROM.replace("maker", "other-source"));
+
+    it("says so on the build and beside its other versions, and leaves the maker's figures unmarked", () => {
+      expect(MODEL).toContain(FROM);
+      const builds = exported(input({}, [other(MODEL), SECOND])).models[0]?.builds;
+      const heavy = builds?.find((b) => b.slug === "example-pack-30l-heavy");
+      const lighter = builds?.find((b) => b.slug === "example-pack-30l-light");
+      expect(heavy).toMatchObject({ weightFrom: "other-source", converted: { weight: true } });
+      expect(heavy?.weightSource).not.toBeNull();
+      expect(lighter).not.toHaveProperty("weightFrom");
+      expect(lighter?.otherBuilds.find((b) => b.slug === heavy?.slug)?.weightFrom).toBe("other-source");
+    });
+
+    it.each([
+      [
+        "one weight from both the maker and another source",
+        [`from: converted\n      imperial:\n${FROM}`, `from: other-source\n      imperial:\n${FROM}`],
+        /example-pack-30l-heavy.*units\.weight mixes the maker's figure with another source's/,
+      ],
+      [
+        "a size from another source",
+        ["in: [18, 11, 5]\n        from: maker", "in: [18, 11, 5]\n        from: other-source"],
+        /units\.dims\.imperial\.from/,
+      ],
+    ] as const)("stops on %s", (_name, [from, to], pattern) => {
+      expect(MODEL).toContain(from);
+      expect(() => exported(input({}, [MODEL.replace(from, to), SECOND]))).toThrow(pattern);
+    });
+  });
+
   describe("grams converted from the maker's figure", () => {
     const heavyAt = (grams: number, imperial: string) =>
       MODEL.replace("  weight_g: 1234\n", `  weight_g: ${grams}\n`).replace(

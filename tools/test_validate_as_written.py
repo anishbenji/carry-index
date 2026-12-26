@@ -27,6 +27,10 @@ def pounds(figure, **shown):
     return {'units': {'weight': {'imperial': {'lb': figure, 'from': 'maker', **shown}}}}
 
 
+def other_source(system, **figure):
+    return {'units': {'weight': {system: {**figure, 'from': 'other-source'}}}}
+
+
 def cm(*sides):
     return {'units': {'dims': {'metric': {'cm': list(sides), 'from': 'maker'}}}}
 
@@ -72,6 +76,20 @@ CASES = [
     ('weight', '2 lbs, 8 oz', pounds(2.5), PASS),
     ('weight', '2 lbs, 8 oz', pounds(2), SLIP),
     ('weight', '2 1/2 lbs', pounds(2.5), UNREAD),
+    # Pounds are stored to two decimals, so a maker's third is rounded, halves up; any other second decimal is a slip.
+    ('weight', '2.326 LBS.', pounds(2.33), PASS),
+    ('weight', '2.326 LBS.', pounds(2.32), SLIP),
+    ('weight', '2.326 LBS.', pounds(2.34), SLIP),
+    ('weight', '2.325 lb', pounds(2.33), PASS),
+    ('weight', '2.33 lb', pounds(2.32), SLIP),
+    # Ounces are not rounded to pounds: they are stored as printed, in `shown`.
+    ('weight', '27.4 oz', pounds(1.71), SLIP),
+    ('weight', '27.41 oz', pounds(1.71, shown='27.4 oz'), SLIP),
+    # A figure from a review or a shop is held to that source's words too.
+    ('weight', '194 g', other_source('metric', g=194), PASS),
+    ('weight', '194 g', other_source('metric', g=149), SLIP),
+    ('weight', '4.06 oz (115.1 g)', other_source('imperial', lb=0.25, shown='4.06 oz'), PASS),
+    ('weight', '4.06 oz (115.1 g)', other_source('imperial', lb=0.25, shown='4.6 oz'), SLIP),
     ('dims', '43cm x 33cm x 18-23cm', cm(43, 33, 18), PASS),
     ('dims', '52 x 31 x 22.5 cm (H x W x D)', cm(52, 31, 22.5), PASS),
     ('dims', '52 x 31 x 22.5 cm (H x W x D)', cm(52, 31, 25.2), SLIP),

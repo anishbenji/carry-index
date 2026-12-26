@@ -106,6 +106,8 @@ const imperialWeight = z.strictObject({
     .nullable(),
   converted: z.boolean(),
 });
+/** Set where neither the maker nor we took the weight: a review or a shop gives it, and `weightSource` names it. */
+const weightFrom = z.literal("other-source").optional();
 /** A size in inches, positive and under 100 in. */
 const inches = z.number().positive().max(100);
 
@@ -283,6 +285,7 @@ const publicBuild = bagSchema.extend({
   converted: z.strictObject({ weight: z.boolean(), dimensions: z.boolean() }),
   /** The weight in pounds: the maker's own imperial figure where it prints one, else ours (docs/units.md). */
   imperialWeight,
+  weightFrom,
   /**
    * The size in inches, height by width by depth: the maker's own figures as printed where it prints inches, else
    * ours to one decimal (`converted`). Null where the size is not on file.
@@ -307,6 +310,7 @@ const publicBuild = bagSchema.extend({
         converted: z.boolean(),
         /** That build's weight in pounds, as `imperialWeight` has it. */
         imperialWeight,
+        weightFrom,
         comparisonOnly: z.boolean(),
       }),
     )

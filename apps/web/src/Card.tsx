@@ -904,16 +904,19 @@ function Checklist(props: { rows: readonly ChecklistRow[]; subject: string; bag:
   );
 }
 
+/** Whose figure a converted weight was worked out from: the maker's, or the review's or shop's its source line names. */
+const whose = (weight: Pick<PublicBuild, "weightFrom">) => (weight.weightFrom ? "source’s" : "maker’s");
+
 function WeightConversion(props: { build: PublicBuild }) {
   return (
     <>
       <Show when={props.build.converted.weight}>
         {" "}
-        <span class="sub u-m">converted from the maker’s pounds</span>
+        <span class="sub u-m">{`converted from the ${whose(props.build)} pounds`}</span>
       </Show>
       <Show when={props.build.imperialWeight.converted}>
         {" "}
-        <span class="sub u-i">converted from the maker’s grams</span>
+        <span class="sub u-i">{`converted from the ${whose(props.build)} grams`}</span>
       </Show>
     </>
   );
@@ -1297,8 +1300,8 @@ function Glance(props: { build: PublicBuild; rank?: BagRank | undefined }) {
             const name = other.comparisonOnly
               ? `the ${other.shortName ?? other.name} version`
               : (other.shortName ?? other.name);
-            const noteM = other.converted ? ", converted from the maker’s pounds" : "";
-            const noteI = other.imperialWeight.converted ? ", converted from the maker’s grams" : "";
+            const noteM = other.converted ? `, converted from the ${whose(other)} pounds` : "";
+            const noteI = other.imperialWeight.converted ? `, converted from the ${whose(other)} grams` : "";
             return (
               <p class="gl-o">
                 {other.differenceGrams === 0 ? (
