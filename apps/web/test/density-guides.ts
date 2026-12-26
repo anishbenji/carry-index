@@ -1,4 +1,5 @@
 import type { PublicBuild } from "@cj/schema";
+import type { Shape } from "../src/weight/draw.ts";
 
 /** Every guide line the weight charts can draw, densest first, written out here so a change to the site's own list shows. */
 const LINES = {
@@ -31,4 +32,28 @@ export function guidesFor(
   const to = lines.findIndex((line) => gramsPerLitre(line) < Math.min(...densities));
   if (from < 0 || to < 0) throw new Error(`the ${list} chart has no ${unit} line past one end of its bags`);
   return lines.slice(from, to + 1);
+}
+
+/** Every shape, those inside groups too. */
+export const all = (shapes: readonly Shape[]): Shape[] =>
+  shapes.flatMap((s) => [s, ...(typeof s[2] === "object" ? all(s[2]) : [])]);
+
+/** The guide captions a name's pointer runs across. */
+export function crossedCaptions(shapes: readonly Shape[]): string[] {
+  const drawn = all(shapes);
+  const pointers = drawn
+    .filter(([, { class: name }]) => name === "leader")
+    .map(([, { d }]) => String(d).slice(1).split(/[ L]/).map(Number));
+  // Captions are about 36 px wide and end at x, on the baseline y.
+  return drawn.flatMap(([, { x, y }, text]) =>
+    typeof text === "string" &&
+    /(g\/L|L\/lb)$/.test(text) &&
+    pointers.some(([x1 = 0, y1 = 0, x2 = 0, y2 = 0]) =>
+      Array.from({ length: 101 }, (_, i) => [x1 + ((x2 - x1) * i) / 100, y1 + ((y2 - y1) * i) / 100]).some(
+        ([px = 0, py = 0]) => px > Number(x) - 36 && px < Number(x) && py > Number(y) - 9 && py < Number(y) + 2,
+      ),
+    )
+      ? [text]
+      : [],
+  );
 }

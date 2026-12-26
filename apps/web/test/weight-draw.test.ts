@@ -4,6 +4,7 @@ import { chartScale } from "../build/weight-scale.ts";
 import { GRAMS_PER_POUND } from "../src/scripts/units.ts";
 import type { Shape } from "../src/weight/draw.ts";
 import { draw, measureName, records } from "../src/weight/draw.ts";
+import { all, crossedCaptions } from "./density-guides.ts";
 
 /** Forty bags of 15 to 36 L at 20 to 90 g/L, and one of 70 L. */
 const models: WeightChart["models"] = [
@@ -19,9 +20,6 @@ const models: WeightChart["models"] = [
   }),
   ["far", "Far bag", "Far bag", 1, [[70, 1300, 0, "2.9 lb"]]],
 ];
-
-const all = (shapes: readonly Shape[]): Shape[] =>
-  shapes.flatMap((s) => [s, ...(typeof s[2] === "object" ? all(s[2]) : [])]);
 
 it.each([false, true])("keeps every guide on phones beside a 70 L bag, imperial %s", async (imperial) => {
   const bags = records(models);
@@ -655,23 +653,8 @@ it("keeps a pointer off a guide's caption where the name has another place", asy
   const bags = records(pair.map(([name, l, g]) => [name, name, name, 0, [[l, g, 0, "2 lb"]]]));
   const scale = chartScale(bags, "backpacks");
   const { packed, shapes } = await draw(bags, 348, 560, null, false, false, async () => {}, undefined, scale);
-  const drawn = all(shapes);
-  const captions = drawn.filter(([, , text]) => typeof text === "string" && text.endsWith(" g/L"));
-  const pointers = drawn
-    .filter(([, { class: name }]) => name === "leader")
-    .map(([, { d }]) => String(d).slice(1).split(/[ L]/).map(Number));
   expect(packed).toHaveLength(2);
-  expect(captions.length).toBeGreaterThan(4);
-  expect(pointers).toHaveLength(1);
-  // Captions are about 36 px wide and end at x, on the baseline y.
-  const crossed = captions.filter(([, { x, y }]) =>
-    pointers.some(([x1 = 0, y1 = 0, x2 = 0, y2 = 0]) =>
-      Array.from({ length: 101 }, (_, i) => [x1 + ((x2 - x1) * i) / 100, y1 + ((y2 - y1) * i) / 100]).some(
-        ([px = 0, py = 0]) => px > Number(x) - 36 && px < Number(x) && py > Number(y) - 9 && py < Number(y) + 2,
-      ),
-    ),
-  );
-  expect(crossed.map(([, , text]) => text)).toEqual([]);
+  expect(crossedCaptions(shapes)).toEqual([]);
 });
 
 it("keeps every name of a fully named chart in the nearest place its turn leaves", async () => {
