@@ -81,7 +81,7 @@
   display: inline-block;
 }
 /* A shared Type can leave fabrics out after the key is painted. Each keeps its own space, so the others stay still. */
-.bpacks:has([data-types]) #vplot bdi > [hidden] {
+#packs:has([data-types]) ~ #map #vplot bdi > [hidden] {
   display: inline-block;
   visibility: hidden;
 }
