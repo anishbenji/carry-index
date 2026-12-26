@@ -159,7 +159,7 @@ for (const path of [
     await frame.getByRole("button", { name: "Zoom in" }).click();
     await page.locator("[data-facets-open]").click();
     await firstFilter(page).click();
-    await expect(page).toHaveURL(path === "/pouches" ? /fabric=/ : /volume=/);
+    await expect(page).toHaveURL(path === "/pouches" ? /maker=/ : /volume=/);
     await frame.scrollIntoViewIfNeeded();
     await expect(frame.getByRole("button", { name: "Clear filters" })).toBeVisible();
     await expect(svg).toHaveAttribute("aria-busy", "false");
