@@ -829,10 +829,13 @@ for (const list of LISTS)
     tag: "@once",
   }, async ({ page }) => {
     const cdp = await page.context().newCDPSession(page);
-    // 387 px is where the line only just breaks, and 390 px where it only just fits. Larger text breaks it on wider screens.
+    // 368 px is where the line only just breaks. Larger text breaks it on wider screens.
     for (const [width, text] of [
       [320, 16],
       [354, 16],
+      [360, 16],
+      [368, 16],
+      [375, 16],
       [387, 16],
       [390, 16],
       [390, 24],
@@ -859,6 +862,10 @@ for (const list of LISTS)
       await plot.scrollIntoViewIfNeeded();
       await plot.locator("[data-point]").first().waitFor();
       expect(await height(), `${width} px`).toBe(waiting);
+      const tops = await plot
+        .locator(".plot-zoom > button")
+        .evaluateAll((all) => all.map((el) => el.getBoundingClientRect().top));
+      if (width >= 375 && text === 16) expect(new Set(tops).size, `${width} px`).toBe(1);
       const pick = plot.locator("select");
       await pick.selectOption({ index: 3 });
       await plot.getByRole("button", { name: "Add to compare" }).press("Enter");

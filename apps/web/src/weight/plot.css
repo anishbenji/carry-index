@@ -43,8 +43,7 @@
   z-index: 9;
   display: flex;
   flex-wrap: wrap;
-  /* One row on a 390 px phone. */
-  column-gap: 2px;
+  column-gap: 4px;
   min-height: 45px;
   background: var(--s);
 }
@@ -55,6 +54,19 @@
 /* As wide for "Remove" as for "Add to compare" in either font, so the line never breaks differently between them. */
 #vplot .plot-zoom button:nth-child(5) {
   min-width: 8.45em;
+}
+/* One row on a 375 px phone, in either font. */
+@media (max-width: 400px) {
+  #vplot .plot-zoom {
+    column-gap: 2px;
+  }
+  #vplot .plot-zoom > button {
+    min-width: 30px;
+    padding-inline: 5px;
+  }
+  #vplot .plot-zoom > button:nth-child(5) {
+    min-width: 8.27em;
+  }
 }
 #vplot .plot-zoom div:not([hidden]) {
   display: flex;
