@@ -1,1 +1,1 @@
-No change to the site. The browser tests of the `/pouches` chart now work out its lines, colours and names from the pouches listed there, so a new pouch does not stop them.
+No change to the site. In the browser tests of the `/pouches` chart, the expected lines, colours and names now follow the pouches listed there.

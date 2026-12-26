@@ -1,7 +1,6 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import { chartName } from "../apps/web/src/chart.ts";
-import { formatCapacity, markEstimate } from "../apps/web/src/format.ts";
 import type { GuideUnit } from "../apps/web/test/density-guides.ts";
 import { guidesFor } from "../apps/web/test/density-guides.ts";
 import type { PublicBuild } from "../packages/schema/src/public.ts";
@@ -311,7 +310,7 @@ for (const route of [LISTING, "/backpacks", "/backpacks/uhmwpe", "/slings"]) {
             const build = exportedModels()
               .find((m) => m.slug === slug)
               ?.builds.find((b) => b.capacityEstimated);
-            const volume = build?.capacityLitres ? [markEstimate(formatCapacity(build.capacityLitres), true)] : [];
+            const volume = build ? [`about ${build.capacityLitres}\u202fL`] : [];
             return [id, name && [chartName({ slug, name }), ...volume].join(", ")];
           }),
         ),
