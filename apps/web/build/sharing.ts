@@ -46,14 +46,8 @@ function lines({ file, page }: PageSpec): Lines {
   throw new Error(`${file} has no sharing text`);
 }
 
-/** Whether a bag's name fits two lines at the largest size, about 11 characters each. A third line overflows the card. */
-function twoLines(name: string): boolean {
-  const words = name.split(" ");
-  return words.some((_, i) => [words.slice(0, i), words.slice(i)].every((line) => line.join(" ").length <= 11));
-}
-
 function cardHtml([top, name, line]: Lines, bag: boolean, font: string, svg: string, linked = false) {
-  const size = bag && name.length > 32 ? 64 : name.length > (bag ? 16 : 12) || (bag && !twoLines(name)) ? 80 : 96;
+  const size = bag && name.length > 32 ? 64 : name.length > (bag ? 16 : 12) ? 80 : 96;
   const picture = Buffer.from(svg).toString("base64");
   return `<style>@font-face{font-family:A;src:url(data:font/woff2;base64,${font});font-weight:100 900;font-stretch:62% 125%}
 *{box-sizing:border-box;margin:0}body{width:1200px;height:630px;background:#f3f5f4;color:#182739;font-family:A;position:relative;overflow:hidden}
