@@ -431,8 +431,8 @@ export async function placeLabels(
 
   /**
    * Puts a name in the first clear place: on one line before two, or with a pointer under `max`, by reach. From the third
-   * pass a single name in the way moves to another place if it can, and so on, each bag's only once: `moved` holds
-   * those. A name that finds no such place stays where it is.
+   * pass a single name in the way moves to another place if it can, and so on. A name that finds no such place stays
+   * where it is. Each bag gets one try, kept in `moved` even if it fails: more would take seconds on a crowded chart.
    */
   function place(spot: Spot, max: number, moved = new Set<number>()): boolean {
     const { sb, anchors, variants } = spot;

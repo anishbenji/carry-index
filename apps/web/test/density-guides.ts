@@ -38,22 +38,23 @@ export function guidesFor(
 export const all = (shapes: readonly Shape[]): Shape[] =>
   shapes.flatMap((s) => [s, ...(typeof s[2] === "object" ? all(s[2]) : [])]);
 
-/** The guide captions a name's pointer runs across. */
+/** The guide captions a name's pointer runs across. Throws where the chart has no pointer or no caption to check. */
 export function crossedCaptions(shapes: readonly Shape[]): string[] {
   const drawn = all(shapes);
   const pointers = drawn
     .filter(([, { class: name }]) => name === "leader")
     .map(([, { d }]) => String(d).slice(1).split(/[ L]/).map(Number));
+  const captions = drawn.flatMap(([, { x, y }, text]) =>
+    typeof text === "string" && /(g\/L|L\/lb)$/.test(text) ? [{ x: Number(x), y: Number(y), text }] : [],
+  );
+  if (!pointers.length || !captions.length)
+    throw new Error(`nothing to check: ${pointers.length} pointers and ${captions.length} captions`);
   // Captions are about 36 px wide and end at x, on the baseline y.
-  return drawn.flatMap(([, { x, y }, text]) =>
-    typeof text === "string" &&
-    /(g\/L|L\/lb)$/.test(text) &&
+  const crosses = (x: number, y: number) =>
     pointers.some(([x1 = 0, y1 = 0, x2 = 0, y2 = 0]) =>
       Array.from({ length: 101 }, (_, i) => [x1 + ((x2 - x1) * i) / 100, y1 + ((y2 - y1) * i) / 100]).some(
-        ([px = 0, py = 0]) => px > Number(x) - 36 && px < Number(x) && py > Number(y) - 9 && py < Number(y) + 2,
+        ([px = 0, py = 0]) => px > x - 36 && px < x && py > y - 9 && py < y + 2,
       ),
-    )
-      ? [text]
-      : [],
-  );
+    );
+  return captions.filter(({ x, y }) => crosses(x, y)).map(({ text }) => text);
 }
