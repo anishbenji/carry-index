@@ -11,8 +11,8 @@ export interface TypeGroup {
   drawingScale: "common" | "bands";
   /** The interactive chart's axes and guides (`src/weight/draw.ts`). */
   scale: "slings";
-  /** Counted on the home page and linked in every footer. Any other list is reached from its heading on `/bags`. */
-  everyPage?: true;
+  /** Linked in every footer. The home page counts every list, and each is reached from its heading on `/bags`. */
+  footer?: true;
 }
 export const TYPE_GROUPS: readonly TypeGroup[] = [
   {
@@ -20,14 +20,14 @@ export const TYPE_GROUPS: readonly TypeGroup[] = [
     title: "Slings and crossbodies",
     drawingScale: "common",
     scale: "slings",
-    everyPage: true,
+    footer: true,
   },
   {
     types: ["pouch"],
     title: "Pouches",
     drawingScale: "common",
     scale: "slings",
-    everyPage: true,
+    footer: true,
   },
   { types: ["tote"], title: "Totes", drawingScale: "common", scale: "slings" },
   { types: ["duffel"], title: "Duffels", drawingScale: "common", scale: "slings" },

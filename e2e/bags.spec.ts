@@ -563,8 +563,22 @@ test("the ULTRA note and both listings agree on the bags in each fabric", async 
         expect(await names()).toEqual(all);
         await apply(page).click();
       }
-      await expect.poll(names).toEqual(expected);
-      await expect(page).toHaveURL(link);
+      if (split && expected.length > CARDS_IN_HTML) {
+        const found: (string | null)[] = [];
+        for (let n = 1; n <= Math.ceil(expected.length / CARDS_IN_HTML); n++) {
+          const next = page.locator("[data-pages]").getByRole("link", { name: `Page ${n}`, exact: true });
+          if (n > 1) await next.click();
+          else await expect(page).toHaveURL(link);
+          await expect(next).toHaveAttribute("aria-current", "page");
+          await expect(page.locator("[data-count]")).toContainText(`${expected.length} of ${all.length} `);
+          await expect(listed).toHaveCount(Math.min(CARDS_IN_HTML, expected.length - (n - 1) * CARDS_IN_HTML));
+          found.push(...(await names()));
+        }
+        expect(new Set(found)).toEqual(new Set(expected));
+      } else {
+        await expect.poll(names).toEqual(expected);
+        await expect(page).toHaveURL(link);
+      }
     }
   }
 });

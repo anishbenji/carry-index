@@ -145,7 +145,7 @@ export function numberedPages(doc: Document, list: HTMLElement) {
       if (title) title.textContent = name + suffix;
       doc.title = doc.title.replace(/ · Page \d+/, "").replace(" · ", `${suffix} · `);
       // An ordinary anchor such as `#map` stays. A Type has moved into the query, and a bag's fragment goes with its card.
-      const hash = COMBINED && !push && !/^#(?:type=|bag-)/.test(view.location.hash) ? view.location.hash : "";
+      const hash = !push && !/^#(?:type=|bag-)/.test(view.location.hash) ? view.location.hash : "";
       const url = address(n) + query + (index >= 0 ? `#${id}` : hash);
       const { history } = view;
       turn = push && n !== page() ? { from: page(), link: links[n - 1] } : undefined;

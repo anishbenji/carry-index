@@ -37,6 +37,48 @@ test("the home headline keeps whole words at 1280 px with text at 200%", async (
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(1280);
 });
 
+for (const [width, text, across] of [
+  [320, 16, 3],
+  [390, 16, 3],
+  [768, 16, 3],
+  [1024, 16, 3],
+  [1280, 16, 6],
+  [320, 32, 1],
+  [390, 32, 1],
+  [599, 32, 2],
+  [1280, 32, 3],
+] as const)
+  test(`the home counts stand ${across} across at ${width} px with ${text} px text, names whole`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 });
+    const cdp = await page.context().newCDPSession(page);
+    await cdp.send("Page.setFontSizes", { fontSizes: { standard: text } });
+    await page.goto("/");
+    await page.evaluate(() => document.fonts.load("850 128px Archivo"));
+    await page.reload();
+    await expect(page.locator(".counts li")).toHaveCount(6);
+    const { rows, names } = await page.locator(".counts").evaluate((list) => {
+      const rows = new Map<number, string[]>();
+      for (const item of list.children) {
+        const top = Math.round(item.getBoundingClientRect().top);
+        rows.set(top, [...(rows.get(top) ?? []), getComputedStyle(item).borderLeftWidth]);
+      }
+      const names = [...list.querySelectorAll("span")].map((name) => ({
+        lines: name.getClientRects().length,
+        right: name.getBoundingClientRect().right,
+      }));
+      return { rows: [...rows.values()], names };
+    });
+    // A divider stands between two numbers, never at the start of a row.
+    const row = ["0px", ...Array.from({ length: across - 1 }, () => "1px")];
+    expect(rows).toEqual(Array.from({ length: 6 / across }, () => row));
+    const room = await page.locator(".hero h1").evaluate((h1) => h1.getBoundingClientRect().right);
+    for (const { lines, right } of names) {
+      expect(lines).toBe(1);
+      expect(right).toBeLessThanOrEqual(room);
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+  });
+
 test("the home line-up stays at one scale and switches weight without changing volume or order", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 844 });
   await page.emulateMedia({ reducedMotion: "reduce" });

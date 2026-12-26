@@ -8,17 +8,33 @@ import { readPhotos } from "../packages/pipeline/src/catalogue.ts";
 import { approvedViews, exportedDrawingSets, exportedModels } from "./drawing-catalogue.ts";
 import { MENU } from "./journal.ts";
 import { KEEP_DRAWING } from "./launch.ts";
-import { gotoReady, oneColumn, watch } from "./ready.ts";
+import { ONE_PAGE_LIST } from "./one-page.ts";
+import { cardPages, comparisonOf, gotoReady, oneColumn, onlySplit, splitPages, watch } from "./ready.ts";
 
 const LISTING = "/backpacks/uhmwpe";
+const COMPARISON = `${LISTING}/compare`;
+
+/**
+ * The pages with the list's comparison table: the one-page sample, and the published list's own page for it. The second
+ * is there only once the list is split into numbered pages, so its checks skip until then.
+ */
+const TABLES = [
+  [ONE_PAGE_LIST, "", ""],
+  [COMPARISON, LISTING, " on the published list's own page"],
+] as const;
 
 const AXE_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22a", "wcag22aa", "best-practice"];
 
 async function bagPaths(page: Page): Promise<string[]> {
-  await page.goto(LISTING);
-  const hrefs = await page
-    .locator("main ol.cards h3 a")
-    .evaluateAll((links) => links.map((a) => a.getAttribute("href") ?? ""));
+  const hrefs = [];
+  for (const path of await cardPages(page.request, LISTING)) {
+    await page.goto(path);
+    hrefs.push(
+      ...(await page
+        .locator("main ol.cards h3 a")
+        .evaluateAll((links) => links.map((a) => a.getAttribute("href") ?? ""))),
+    );
+  }
   return [...new Set(hrefs)];
 }
 
@@ -31,7 +47,7 @@ const controlsPattern = (name: "controls" | "bag-controls" | "home-controls" | "
   new RegExp(`/assets/${name}-[A-Za-z0-9_-]{8}\\.js$`);
 const controlsFor = (path: string) =>
   controlsPattern(
-    path === LISTING || path === "/backpacks"
+    path.startsWith(LISTING) || path === ONE_PAGE_LIST || path === "/backpacks"
       ? "listing-controls"
       : path === "/bags"
         ? "home-controls"
@@ -69,11 +85,21 @@ test("the listing and every bag page load with only their boot and control scrip
   const bags = await bagPaths(page);
   expect(bags.length).toBeGreaterThan(0);
   const titles = new Set<string>();
-  for (const path of [LISTING, ...bags]) {
-    expect(path).toMatch(/^\/(?:backpacks\/uhmwpe|bags\/[a-z0-9]+(?:-[a-z0-9]+)*)$/);
+  const split = await splitPages(page.request, LISTING);
+  const islands: Record<string, string> = {
+    [LISTING]: "bags",
+    ...Object.fromEntries(split.filter((path) => path !== COMPARISON).map((path) => [path, "large-list"])),
+    [ONE_PAGE_LIST]: "bags",
+  };
+  const lists = new Set([LISTING, ...split]);
+  for (const path of [...lists, ONE_PAGE_LIST, ...bags]) {
+    expect(new URL(path, ONE_PAGE_LIST).pathname).toMatch(
+      /^\/(?:backpacks\/uhmwpe(?:\/page\/\d+|\/compare)?|bags\/[a-z0-9]+(?:-[a-z0-9]+)*)$/,
+    );
     const response = await page.goto(path);
     expect(response?.status(), path).toBe(200);
-    const facets = path === LISTING ? [expect.stringMatching(/^\/assets\/bags-[A-Za-z0-9_-]{8}\.js$/)] : [];
+    const island = islands[path];
+    const facets = island ? [expect.stringMatching(new RegExp(`^/assets/${island}-[A-Za-z0-9_-]{8}\\.js$`))] : [];
     await expect
       .poll(() => scriptFilesOf(page), { message: path })
       .toEqual([expect.stringMatching(new RegExp(`^${controlsFor(path).source}`)), ...facets]);
@@ -84,7 +110,7 @@ test("the listing and every bag page load with only their boot and control scrip
     expectHeadingsInOrder(await headingLevels(page));
     titles.add(await page.title());
   }
-  expect(titles.size).toBe(bags.length + 1);
+  expect(titles.size).toBe(bags.length + lists.size);
   expect(problems).toEqual([]);
 });
 
@@ -613,28 +639,34 @@ test("a stalled sketch does not hold the controls back, and their module still c
   }
 });
 
-test("a page opened hidden requests the controls module before it is shown", { tag: "@once" }, async ({ page }) => {
-  await page.addInitScript(() => {
-    const real = window.requestAnimationFrame.bind(window);
-    const frames: FrameRequestCallback[] = [];
-    let hidden = true;
-    Object.defineProperty(Document.prototype, "hidden", { configurable: true, get: () => hidden });
-    window.requestAnimationFrame = (callback) => (hidden ? frames.push(callback) : real(callback));
-    (window as unknown as { cjShow: () => void }).cjShow = () => {
-      hidden = false;
-      for (const callback of frames.splice(0)) real(callback);
-      document.dispatchEvent(new Event("visibilitychange"));
-    };
+for (const [path, list, where] of TABLES) {
+  test(`a page opened hidden requests the controls module before it is shown${where}`, { tag: "@once" }, async ({
+    page,
+    request,
+  }) => {
+    if (list) await onlySplit(request, list);
+    await page.addInitScript(() => {
+      const real = window.requestAnimationFrame.bind(window);
+      const frames: FrameRequestCallback[] = [];
+      let hidden = true;
+      Object.defineProperty(Document.prototype, "hidden", { configurable: true, get: () => hidden });
+      window.requestAnimationFrame = (callback) => (hidden ? frames.push(callback) : real(callback));
+      (window as unknown as { cjShow: () => void }).cjShow = () => {
+        hidden = false;
+        for (const callback of frames.splice(0)) real(callback);
+        document.dispatchEvent(new Event("visibilitychange"));
+      };
+    });
+    const controls = page.waitForRequest(controlsPattern("listing-controls"));
+    await page.goto(path);
+    await controls;
+    expect(await page.evaluate(() => document.hidden)).toBe(true);
+    await page.evaluate(() => (window as unknown as { cjShow: () => void }).cjShow());
+    await expect(page.locator('[data-controls="listing"]').first()).toBeVisible();
+    await page.locator("#table .sort-btn").first().focus();
+    await expect(page.locator("[data-controls='listing'][data-ready]").first()).toBeAttached();
   });
-  const controls = page.waitForRequest(controlsPattern("listing-controls"));
-  await page.goto(LISTING);
-  await controls;
-  expect(await page.evaluate(() => document.hidden)).toBe(true);
-  await page.evaluate(() => (window as unknown as { cjShow: () => void }).cjShow());
-  await expect(page.locator('[data-controls="listing"]').first()).toBeVisible();
-  await page.locator("#table .sort-btn").first().focus();
-  await expect(page.locator("[data-controls='listing'][data-ready]").first()).toBeAttached();
-});
+}
 
 test("a bag page with several builds tables them, each by its fabric style, and links back to the listing", {
   tag: "@once",
@@ -983,10 +1015,14 @@ async function layOutEverything(page: Page): Promise<void> {
   });
 }
 
-for (const path of [LISTING, ONE_BUILD_BAG, MULTI_BUILD_BAG, "/no-such-page"]) {
-  test(`axe finds no WCAG 2.2 AA or best-practice violation on the ${path} template`, async ({ page }) => {
+// The published list's own pages once it is split. Every list past CARDS_IN_HTML bags has at least these three.
+const SPLIT = [LISTING, `${LISTING}/page/2`, COMPARISON];
+
+for (const path of [ONE_PAGE_LIST, ...SPLIT, ONE_BUILD_BAG, MULTI_BUILD_BAG, "/no-such-page"]) {
+  test(`axe finds no WCAG 2.2 AA or best-practice violation on the ${path} template`, async ({ page, request }) => {
+    if (SPLIT.includes(path)) await onlySplit(request, LISTING);
     // Listing axe run (~3,200 elements) takes 11-17 s under parallel workers; needs slow timeout.
-    if (path === LISTING) test.slow();
+    if (path === ONE_PAGE_LIST || path === LISTING) test.slow();
     await gotoReady(page, path);
     await layOutEverything(page);
     const results = await new AxeBuilder({ page }).withTags(AXE_TAGS).analyze();
@@ -998,15 +1034,15 @@ for (const path of [LISTING, ONE_BUILD_BAG, MULTI_BUILD_BAG, "/no-such-page"]) {
 }
 
 for (const [path, width] of [
-  [LISTING, "the project's"],
-  [LISTING, 320],
-  [LISTING, 768],
+  ...[ONE_PAGE_LIST, ...SPLIT].flatMap((path) => ["the project's", 320, 768].map((width) => [path, width] as const)),
   ["/backpacks", "the project's"],
 ] as const) {
   const name = typeof width === "number" ? `${width}px` : "the project's";
   test(`axe finds no violation on ${path} as Lighthouse sees it at ${name} width, with the cards below the fold not laid out`, async ({
     page,
+    request,
   }) => {
+    if (SPLIT.includes(path)) await onlySplit(request, LISTING);
     test.slow();
     const viewport = page.viewportSize();
     const px = typeof width === "number" ? width : (viewport?.width ?? 1280);
@@ -1021,6 +1057,8 @@ for (const [path, width] of [
 
 async function expectKeyboardWalk(page: Page, path: string): Promise<string[]> {
   await gotoReady(page, path);
+  // A split list's script adds its filter controls. Page 2 can be short enough for a fast walk to pass their place first.
+  if (await page.locator("[data-other]").count()) await expect(page.locator("[data-facets][data-ready]")).toBeVisible();
   // The chart adds its bag picker as it comes near. Load it first, or a fast walk passes the place before it exists.
   const plot = page.locator("#vplot");
   if (await plot.count()) {
@@ -1082,8 +1120,18 @@ test("the keyboard reaches every link and revealed control in page order on the 
 }, async ({ page }) => {
   // ~555 sequential Tab presses take 18-30 s under heavy load; needs slow timeout.
   test.slow();
-  await expectKeyboardWalk(page, LISTING);
+  await expectKeyboardWalk(page, ONE_PAGE_LIST);
 });
+
+for (const path of SPLIT) {
+  test(`the keyboard reaches every link and revealed control in page order on ${path}, with a visible focus ring`, {
+    tag: "@light",
+  }, async ({ page, request }) => {
+    await onlySplit(request, LISTING);
+    test.slow();
+    await expectKeyboardWalk(page, path);
+  });
+}
 
 test("the keyboard reaches every link and revealed control in page order on a bag page, with a visible focus ring", {
   tag: "@light",
@@ -1166,50 +1214,66 @@ test("the first Tab shows the skip link, which moves focus and the scroll to the
   }
 });
 
-test("after a click on text inside main, Tab carries on from there, not from the top of main", {
-  tag: "@light",
-}, async ({ page }) => {
-  await gotoReady(page, LISTING);
-  const heading = page.getByRole("heading", { name: "Full comparison table" });
-  await heading.click();
-  await page.keyboard.press("Tab");
-  const where = await heading.evaluate((el) => {
-    const focused = document.activeElement;
-    if (!focused || focused === document.body) return "nothing";
-    if (focused.closest(".hero")) return "the hero";
-    return el.compareDocumentPosition(focused) & Node.DOCUMENT_POSITION_FOLLOWING ? "after the heading" : "before it";
+for (const [path, list, where] of TABLES) {
+  test(`after a click on text inside main, Tab carries on from there, not from the top of main${where}`, {
+    tag: "@light",
+  }, async ({ page, request }) => {
+    if (list) await onlySplit(request, list);
+    await gotoReady(page, path);
+    const heading = page.getByRole("heading", { name: "Full comparison table" });
+    await heading.click();
+    await page.keyboard.press("Tab");
+    const where = await heading.evaluate((el) => {
+      const focused = document.activeElement;
+      if (!focused || focused === document.body) return "nothing";
+      if (focused.closest(".hero")) return "the hero";
+      return el.compareDocumentPosition(focused) & Node.DOCUMENT_POSITION_FOLLOWING ? "after the heading" : "before it";
+    });
+    expect(where).toBe("after the heading");
   });
-  expect(where).toBe("after the heading");
-});
+}
 
 test("the listing's jump nav links to its five sections, and each exists", { tag: "@once" }, async ({ page }) => {
-  await page.goto(LISTING);
   const nav = page.getByRole("navigation", { name: "Jump to a section or backpack" });
-  for (const [name, id] of [
-    ["Chart", "map"],
-    ["Specs and reviews", "packs"],
-    ["Fabrics", "fabric"],
-    ["Comparison table", "table"],
-    ["References", "about"],
-  ] as const) {
-    await expect(nav.getByRole("link", { name, exact: true })).toHaveAttribute("href", `#${id}`);
-    await expect(page.locator(`main section#${id}`)).toHaveCount(1);
+  for (const path of [ONE_PAGE_LIST, ...(await splitPages(page.request, LISTING))]) {
+    // The comparison's own page has that one section and no jump nav.
+    if (path === COMPARISON) continue;
+    for (const [name, id] of [
+      ["Chart", "map"],
+      ["Specs and reviews", "packs"],
+      ["Fabrics", "fabric"],
+      ["Comparison table", "table"],
+      ["References", "about"],
+    ] as const) {
+      await page.goto(path);
+      const away = path !== ONE_PAGE_LIST && id === "table";
+      const link = nav.getByRole("link", { name, exact: true });
+      await expect(link, path).toHaveAttribute("href", away ? COMPARISON : `#${id}`);
+      if (away) await link.click();
+      await expect(page.locator(`main section#${id}`), path).toHaveCount(1);
+    }
   }
 });
 
-test("the listing island loads only after interaction, and only on the listing", { tag: "@once" }, async ({ page }) => {
-  const requested: string[] = [];
-  page.on("request", (request) => requested.push(new URL(request.url()).pathname));
-  await page.goto(ONE_BUILD_BAG);
-  await page.locator("main").click({ position: { x: 1, y: 1 } });
-  await page.goto(LISTING);
-  // Time for a wrongly eager request to show.
-  await page.waitForTimeout(500);
-  expect(requested.filter((p) => /^\/assets\/listing-[A-Za-z0-9_-]{8}\.js$/.test(p))).toEqual([]);
-  await page.locator("#table .sort-btn").first().focus();
-  await expect(page.locator("[data-controls='listing'][data-ready]").first()).toBeAttached();
-  expect(requested.filter((p) => /^\/assets\/listing-[A-Za-z0-9_-]{8}\.js$/.test(p))).toHaveLength(1);
-});
+for (const [path, list, where] of TABLES) {
+  test(`the listing island loads only after interaction, and only on the listing${where}`, { tag: "@once" }, async ({
+    page,
+    request,
+  }) => {
+    if (list) await onlySplit(request, list);
+    const requested: string[] = [];
+    page.on("request", (request) => requested.push(new URL(request.url()).pathname));
+    await page.goto(ONE_BUILD_BAG);
+    await page.locator("main").click({ position: { x: 1, y: 1 } });
+    await page.goto(path);
+    // Time for a wrongly eager request to show.
+    await page.waitForTimeout(500);
+    expect(requested.filter((p) => /^\/assets\/listing-[A-Za-z0-9_-]{8}\.js$/.test(p))).toEqual([]);
+    await page.locator("#table .sort-btn").first().focus();
+    await expect(page.locator("[data-controls='listing'][data-ready]").first()).toBeAttached();
+    expect(requested.filter((p) => /^\/assets\/listing-[A-Za-z0-9_-]{8}\.js$/.test(p))).toHaveLength(1);
+  });
+}
 
 test("no page scrolls sideways at 320 px wide at 100% or 200% text size (N12)", { tag: "@phone-light" }, async ({
   page,
@@ -1219,7 +1283,8 @@ test("no page scrolls sideways at 320 px wide at 100% or 200% text size (N12)", 
   const bags = await bagPaths(page);
   await page.setViewportSize({ width: 320, height: 640 });
   const cdp = await page.context().newCDPSession(page);
-  for (const path of [LISTING, ...bags, "/no-such-page"]) {
+  const lists = new Set([LISTING, ...(await splitPages(page.request, LISTING)), ONE_PAGE_LIST]);
+  for (const path of [...lists, ...bags, "/no-such-page"]) {
     await cdp.send("Page.setFontSizes", { fontSizes: { standard: 32 } });
     await gotoReady(page, path);
     const enlarged = await page.evaluate(() => ({
@@ -1238,145 +1303,151 @@ test("no page scrolls sideways at 320 px wide at 100% or 200% text size (N12)", 
   }
 });
 
-test("on a phone the weight column shows beside the model column, and the header row stays in view", {
-  tag: "@phone-light",
-}, async ({ page }) => {
-  await page.setViewportSize({ width: 375, height: 740 });
-  await gotoReady(page, LISTING);
-  const table = page.locator(".table-scroll");
-  await table.scrollIntoViewIfNeeded();
-  const header = () =>
-    table.evaluate((box) => {
-      const frame = box.getBoundingClientRect();
-      const cell = (key: string) => {
-        const el = box.querySelector(`thead th[data-sort-key="${key}"]`);
-        if (!el) throw new Error(`no ${key} column`);
-        const r = el.getBoundingClientRect();
-        const painted = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
-        return {
-          left: r.left - frame.left,
-          right: r.right - frame.left,
-          top: r.top - frame.top,
-          onTop: el.contains(painted),
+for (const [path, list, where] of TABLES) {
+  test(`on a phone the weight column shows beside the model column, and the header row stays in view${where}`, {
+    tag: "@phone-light",
+  }, async ({ page, request }) => {
+    if (list) await onlySplit(request, list);
+    await page.setViewportSize({ width: 375, height: 740 });
+    await gotoReady(page, path);
+    const table = page.locator(".table-scroll");
+    await table.scrollIntoViewIfNeeded();
+    const header = () =>
+      table.evaluate((box) => {
+        const frame = box.getBoundingClientRect();
+        const cell = (key: string) => {
+          const el = box.querySelector(`thead th[data-sort-key="${key}"]`);
+          if (!el) throw new Error(`no ${key} column`);
+          const r = el.getBoundingClientRect();
+          const painted = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+          return {
+            left: r.left - frame.left,
+            right: r.right - frame.left,
+            top: r.top - frame.top,
+            onTop: el.contains(painted),
+          };
         };
-      };
-      return {
-        width: box.clientWidth,
-        height: box.clientHeight,
-        scrolled: box.scrollTop,
-        name: cell("name"),
-        weight: cell("weight"),
-      };
-    });
-  // Centre the scroll box so a subpixel border offset at y=0 cannot clip the sticky header.
-  await table.evaluate((box) => box.scrollIntoView({ block: "center" }));
-  const before = await header();
-  expect(before.scrolled).toBe(0);
-  expect(before.weight.left).toBeGreaterThanOrEqual(before.name.right - 1);
-  expect(before.weight.right).toBeLessThanOrEqual(before.width);
-  await expect(table.locator('thead th[data-sort-key="weight"]')).toBeInViewport({ ratio: 1 });
-  expect(before.height).toBeLessThan(740);
-  await table.evaluate((box) => {
-    box.scrollTop = 500;
-  });
-  const after = await header();
-  expect(after.scrolled).toBe(500);
-  for (const cell of [after.name, after.weight]) {
-    expect(Math.abs(cell.top)).toBeLessThanOrEqual(2);
-    expect(cell.onTop).toBe(true);
-  }
-  await expect(table.locator('thead th[data-sort-key="weight"]')).toBeInViewport({ ratio: 1 });
-
-  await table.evaluate((box) => {
-    box.scrollTop = 0;
-  });
-  await expect(table).toHaveAttribute("tabindex", "0");
-  await table.focus();
-  await page.keyboard.press("Tab");
-  await expect(page.locator("[data-controls='listing'][data-ready]").first()).toBeAttached();
-  const sorted = await header();
-  expect(sorted.weight.left).toBeGreaterThanOrEqual(sorted.name.right - 1);
-  expect(sorted.weight.right).toBeLessThanOrEqual(sorted.width);
-  await table.evaluate((box) => {
-    box.scrollTop = 500;
-  });
-  const sortedAfter = await header();
-  for (const cell of [sortedAfter.name, sortedAfter.weight]) {
-    expect(Math.abs(cell.top)).toBeLessThanOrEqual(2);
-    expect(cell.onTop).toBe(true);
-  }
-
-  await page.setViewportSize({ width: 320, height: 640 });
-  await table.evaluate((b) => b.scrollTo(0, 0));
-  const narrow = await header();
-  expect(narrow.weight.left).toBeGreaterThanOrEqual(narrow.name.right - 1);
-  expect(narrow.weight.right).toBeLessThanOrEqual(narrow.width);
-  await page.setViewportSize({ width: 375, height: 130 });
-  await (await page.context().newCDPSession(page)).send("Page.setFontSizes", { fontSizes: { standard: 32 } });
-  const [boxH, headH, rootFont] = await table.evaluate((b) => [
-    b.clientHeight,
-    b.querySelector("thead")?.getBoundingClientRect().height ?? 0,
-    getComputedStyle(document.documentElement).fontSize,
-  ]);
-  expect(rootFont).toBe("32px");
-  expect(boxH).toBeGreaterThan(headH * 2);
-});
-
-test("on a narrow phone a weight's note leaves the weight column in view, in both unit systems", {
-  tag: "@phone-light",
-}, async ({ page }) => {
-  await page.setViewportSize({ width: 320, height: 640 });
-  await gotoReady(page, LISTING);
-  const table = page.locator(".table-scroll");
-  await table
-    .locator("tbody [data-g]")
-    .first()
-    .evaluate((figure) => {
-      const note = (className: string, text: string) => {
-        const span = document.createElement("span");
-        span.className = className;
-        span.textContent = text;
-        span.dataset.testNote = className.includes("u-m") ? "metric" : "imperial";
-        return span;
-      };
-      for (const unit of ["u-i", "u-m"]) {
-        figure.after(note(`cv ${unit}`, " converted"), " ", note(`cv ${unit}`, "(1\u202f480\u00a0g each)"));
-      }
-    });
-  for (const [units, other] of [
-    ["metric", "imperial"],
-    ["imperial", "metric"],
-  ]) {
-    await page.locator(`[data-units-set="${units}"]`).click();
-    await table.evaluate((box) => box.scrollIntoView({ block: "center" }));
-    await expect(table.locator(`[data-test-note="${other}"]:visible`)).toHaveCount(0);
-    const notes = table.locator(`[data-test-note="${units}"]:visible`);
-    await expect(notes).toHaveText(["converted", /^\(1\s480\sg each\)$/]);
-    const edges = await table.evaluate((box, shown) => {
-      const frame = box.getBoundingClientRect();
-      const weight = box.querySelector('thead th[data-sort-key="weight"]')?.getBoundingClientRect();
-      if (!weight) throw new Error("no weight column");
-      const text = [...box.querySelectorAll(`[data-test-note="${shown}"]`)].map((note) => {
-        const range = document.createRange();
-        range.selectNodeContents(note);
-        return range.getBoundingClientRect();
+        return {
+          width: box.clientWidth,
+          height: box.clientHeight,
+          scrolled: box.scrollTop,
+          name: cell("name"),
+          weight: cell("weight"),
+        };
       });
-      return {
-        box: frame.left + box.clientLeft + box.clientWidth,
-        column: [weight.left, weight.right],
-        left: Math.min(...text.map((r) => r.left)),
-        right: Math.max(...text.map((r) => r.right)),
-      };
-    }, units);
-    const [left = 0, right = 0] = edges.column;
-    expect(right, `${units}: the column`).toBeLessThanOrEqual(edges.box);
-    expect(edges.left, `${units}: the notes' left edge`).toBeGreaterThanOrEqual(left);
-    expect(edges.right, `${units}: the notes' right edge`).toBeLessThanOrEqual(right);
-  }
-});
+    // Centre the scroll box so a subpixel border offset at y=0 cannot clip the sticky header.
+    await table.evaluate((box) => box.scrollIntoView({ block: "center" }));
+    const before = await header();
+    expect(before.scrolled).toBe(0);
+    expect(before.weight.left).toBeGreaterThanOrEqual(before.name.right - 1);
+    expect(before.weight.right).toBeLessThanOrEqual(before.width);
+    await expect(table.locator('thead th[data-sort-key="weight"]')).toBeInViewport({ ratio: 1 });
+    expect(before.height).toBeLessThan(740);
+    await table.evaluate((box) => {
+      box.scrollTop = 500;
+    });
+    const after = await header();
+    expect(after.scrolled).toBe(500);
+    for (const cell of [after.name, after.weight]) {
+      expect(Math.abs(cell.top)).toBeLessThanOrEqual(2);
+      expect(cell.onTop).toBe(true);
+    }
+    await expect(table.locator('thead th[data-sort-key="weight"]')).toBeInViewport({ ratio: 1 });
+
+    await table.evaluate((box) => {
+      box.scrollTop = 0;
+    });
+    await expect(table).toHaveAttribute("tabindex", "0");
+    await table.focus();
+    await page.keyboard.press("Tab");
+    await expect(page.locator("[data-controls='listing'][data-ready]").first()).toBeAttached();
+    const sorted = await header();
+    expect(sorted.weight.left).toBeGreaterThanOrEqual(sorted.name.right - 1);
+    expect(sorted.weight.right).toBeLessThanOrEqual(sorted.width);
+    await table.evaluate((box) => {
+      box.scrollTop = 500;
+    });
+    const sortedAfter = await header();
+    for (const cell of [sortedAfter.name, sortedAfter.weight]) {
+      expect(Math.abs(cell.top)).toBeLessThanOrEqual(2);
+      expect(cell.onTop).toBe(true);
+    }
+
+    await page.setViewportSize({ width: 320, height: 640 });
+    await table.evaluate((b) => b.scrollTo(0, 0));
+    const narrow = await header();
+    expect(narrow.weight.left).toBeGreaterThanOrEqual(narrow.name.right - 1);
+    expect(narrow.weight.right).toBeLessThanOrEqual(narrow.width);
+    await page.setViewportSize({ width: 375, height: 130 });
+    await (await page.context().newCDPSession(page)).send("Page.setFontSizes", { fontSizes: { standard: 32 } });
+    const [boxH, headH, rootFont] = await table.evaluate((b) => [
+      b.clientHeight,
+      b.querySelector("thead")?.getBoundingClientRect().height ?? 0,
+      getComputedStyle(document.documentElement).fontSize,
+    ]);
+    expect(rootFont).toBe("32px");
+    expect(boxH).toBeGreaterThan(headH * 2);
+  });
+}
+
+for (const [path, list, where] of TABLES) {
+  test(`on a narrow phone a weight's note leaves the weight column in view, in both unit systems${where}`, {
+    tag: "@phone-light",
+  }, async ({ page, request }) => {
+    if (list) await onlySplit(request, list);
+    await page.setViewportSize({ width: 320, height: 640 });
+    await gotoReady(page, path);
+    const table = page.locator(".table-scroll");
+    await table
+      .locator("tbody [data-g]")
+      .first()
+      .evaluate((figure) => {
+        const note = (className: string, text: string) => {
+          const span = document.createElement("span");
+          span.className = className;
+          span.textContent = text;
+          span.dataset.testNote = className.includes("u-m") ? "metric" : "imperial";
+          return span;
+        };
+        for (const unit of ["u-i", "u-m"]) {
+          figure.after(note(`cv ${unit}`, " converted"), " ", note(`cv ${unit}`, "(1\u202f480\u00a0g each)"));
+        }
+      });
+    for (const [units, other] of [
+      ["metric", "imperial"],
+      ["imperial", "metric"],
+    ]) {
+      await page.locator(`[data-units-set="${units}"]`).click();
+      await table.evaluate((box) => box.scrollIntoView({ block: "center" }));
+      await expect(table.locator(`[data-test-note="${other}"]:visible`)).toHaveCount(0);
+      const notes = table.locator(`[data-test-note="${units}"]:visible`);
+      await expect(notes).toHaveText(["converted", /^\(1\s480\sg each\)$/]);
+      const edges = await table.evaluate((box, shown) => {
+        const frame = box.getBoundingClientRect();
+        const weight = box.querySelector('thead th[data-sort-key="weight"]')?.getBoundingClientRect();
+        if (!weight) throw new Error("no weight column");
+        const text = [...box.querySelectorAll(`[data-test-note="${shown}"]`)].map((note) => {
+          const range = document.createRange();
+          range.selectNodeContents(note);
+          return range.getBoundingClientRect();
+        });
+        return {
+          box: frame.left + box.clientLeft + box.clientWidth,
+          column: [weight.left, weight.right],
+          left: Math.min(...text.map((r) => r.left)),
+          right: Math.max(...text.map((r) => r.right)),
+        };
+      }, units);
+      const [left = 0, right = 0] = edges.column;
+      expect(right, `${units}: the column`).toBeLessThanOrEqual(edges.box);
+      expect(edges.left, `${units}: the notes' left edge`).toBeGreaterThanOrEqual(left);
+      expect(edges.right, `${units}: the notes' right edge`).toBeLessThanOrEqual(right);
+    }
+  });
+}
 
 test("the maker column shows the maker name", { tag: "@light" }, async ({ page }) => {
-  await page.goto(LISTING);
+  await page.goto(await comparisonOf(page.request, LISTING));
   const maker = page
     .locator('.table-scroll tbody tr[data-model="db-weigh-lighter-hugger-30l"] td:nth-child(7)')
     .first();
@@ -1385,36 +1456,39 @@ test("the maker column shows the maker name", { tag: "@light" }, async ({ page }
   expect(await maker.getAttribute("data-sort-value")).toBeNull();
 });
 
-test("on a phone, tabbing to a model link under the held header scrolls it clear (WCAG 2.4.11)", {
-  tag: "@phone-light",
-}, async ({ page }) => {
-  await page.setViewportSize({ width: 375, height: 740 });
-  await gotoReady(page, LISTING);
-  const table = page.locator(".table-scroll");
-  await table.evaluate((box) => box.scrollIntoView({ block: "start" }));
-  // Wait for ResizeObserver to restore tabindex once content-visibility: auto lays out the table.
-  await expect(table).toHaveAttribute("tabindex", "0");
-  await table.focus();
-  await page.keyboard.press("Tab");
-  await expect(page.locator("[data-controls='listing'][data-ready]").first()).toBeAttached();
-  const linkState = () =>
-    table.evaluate((box) => {
+for (const [path, list, where] of TABLES) {
+  test(`on a phone, tabbing to a model link under the held header scrolls it clear (WCAG 2.4.11)${where}`, {
+    tag: "@phone-light",
+  }, async ({ page, request }) => {
+    if (list) await onlySplit(request, list);
+    await page.setViewportSize({ width: 375, height: 740 });
+    await gotoReady(page, path);
+    const table = page.locator(".table-scroll");
+    await table.evaluate((box) => box.scrollIntoView({ block: "start" }));
+    // Wait for ResizeObserver to restore tabindex once content-visibility: auto lays out the table.
+    await expect(table).toHaveAttribute("tabindex", "0");
+    await table.focus();
+    await page.keyboard.press("Tab");
+    await expect(page.locator("[data-controls='listing'][data-ready]").first()).toBeAttached();
+    const linkState = () =>
+      table.evaluate((box) => {
+        const link = box.querySelectorAll("tbody th > a")[2] as HTMLAnchorElement;
+        const uncovered = [...link.getClientRects()].every((r) =>
+          link.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)),
+        );
+        return { focused: document.activeElement === link, uncovered };
+      });
+    await table.evaluate((box) => {
       const link = box.querySelectorAll("tbody th > a")[2] as HTMLAnchorElement;
-      const uncovered = [...link.getClientRects()].every((r) =>
-        link.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)),
-      );
-      return { focused: document.activeElement === link, uncovered };
+      const controls = [...box.querySelectorAll<HTMLElement>("a[href], button")].filter((el) => el.checkVisibility());
+      controls[controls.indexOf(link) - 1]?.focus({ preventScroll: true });
+      box.scrollTop += link.getBoundingClientRect().top - box.getBoundingClientRect().top - 4;
     });
-  await table.evaluate((box) => {
-    const link = box.querySelectorAll("tbody th > a")[2] as HTMLAnchorElement;
-    const controls = [...box.querySelectorAll<HTMLElement>("a[href], button")].filter((el) => el.checkVisibility());
-    controls[controls.indexOf(link) - 1]?.focus({ preventScroll: true });
-    box.scrollTop += link.getBoundingClientRect().top - box.getBoundingClientRect().top - 4;
+    expect(await linkState()).toEqual({ focused: false, uncovered: false });
+    await page.keyboard.press("Tab");
+    expect(await linkState()).toEqual({ focused: true, uncovered: true });
   });
-  expect(await linkState()).toEqual({ focused: false, uncovered: false });
-  await page.keyboard.press("Tab");
-  expect(await linkState()).toEqual({ focused: true, uncovered: true });
-});
+}
 
 test("on a phone the chart draws its text at full size and fits the screen", { tag: "@phone-light" }, async ({
   page,
@@ -1475,11 +1549,19 @@ test("each card keeps its labels with their values at phone widths (G1)", { tag:
 });
 
 test("every list keeps its list role where its markers are hidden (G4)", { tag: "@once" }, async ({ page }) => {
-  await page.goto(LISTING);
-  await expect(page.locator("main ol.cards")).toHaveAttribute("role", "list");
-  const lists = page.locator("main ol, main ul");
-  expect(await lists.count()).toBeGreaterThan(1);
-  expect(await lists.evaluateAll((els) => els.filter((el) => el.getAttribute("role") !== "list").length)).toBe(0);
+  for (const path of [ONE_PAGE_LIST, ...(await splitPages(page.request, LISTING))]) {
+    // The comparison's own page has no list.
+    if (path === COMPARISON) continue;
+    await gotoReady(page, path);
+    await expect(page.locator("[data-facets][data-ready]")).toBeVisible();
+    await expect(page.locator("main ol.cards")).toHaveAttribute("role", "list");
+    // The links to the bags of a split list's other pages keep their markers, and the site's script hides them.
+    const lists = page.locator("main :is(ol, ul):not([data-other][hidden])");
+    expect(await lists.count()).toBeGreaterThan(1);
+    expect(await lists.evaluateAll((els) => els.filter((el) => el.getAttribute("role") !== "list").length), path).toBe(
+      0,
+    );
+  }
 });
 
 test(
@@ -1537,20 +1619,32 @@ test("pages are complete with scripts off", { tag: "@once" }, async ({ browser, 
   const context = await browser.newContext({ javaScriptEnabled: false });
   try {
     const off = await context.newPage();
-    for (const path of [LISTING, ONE_BUILD_BAG]) {
+    const split = await splitPages(page.request, LISTING);
+    // Held back, so a split list's status line still says what its HTML does.
+    await page.route("**/assets/later-*.json", () => {});
+    /** The page's text without the two buttons a split list's script adds and hides until its other cards need them. */
+    const text = (path: string) =>
+      page.locator("main").evaluate((main, isSplit) => {
+        const copy = main.cloneNode(true) as Element;
+        if (isSplit)
+          for (const button of copy.querySelectorAll("button[hidden], [hidden] > .controls > button"))
+            if (/^(?:Try again|Load \d+ more cards?)$/.test(button.textContent)) button.remove();
+        return copy.textContent;
+      }, split.includes(path));
+    for (const path of [ONE_PAGE_LIST, ...split, ONE_BUILD_BAG]) {
       await page.goto(path);
       await off.goto(new URL(path, page.url()).href);
       const plain = await off.locator("main").textContent();
-      if (path === LISTING) {
+      if (path === ONE_PAGE_LIST || (split.includes(path) && path !== COMPARISON)) {
         await expect(page.locator("[data-facets][data-ready]")).toBeVisible();
         const showAll = page.locator(".dir-count a");
         await expect(showAll).toHaveText("Show all");
         await expect(showAll).toBeHidden();
-        await expect(showAll).toHaveAttribute("href", LISTING);
+        await expect(showAll).toHaveAttribute("href", new URL(page.url()).pathname);
         const count = await off.locator("[data-count]").textContent();
         if (!count) throw new Error("Missing backpack count");
-        expect(await page.locator("main").textContent(), path).toBe(plain?.replace(count, `${count}Show all`));
-      } else expect(await page.locator("main").textContent(), path).toBe(plain);
+        expect(await text(path), path).toBe(plain?.replace(count, `${count}Show all`));
+      } else expect(await text(path), path).toBe(plain);
     }
   } finally {
     await context.close();
@@ -1573,10 +1667,11 @@ test("the listing, a bag page and a fabric note log no error and no CSP violatio
     }
   });
   await cdp.send("Log.enable");
-  for (const path of [LISTING, ONE_BUILD_BAG, "/fabrics/ultra"]) {
+  const lists = new Set([LISTING, ...(await splitPages(page.request, LISTING)), ONE_PAGE_LIST]);
+  for (const path of [...lists, ONE_BUILD_BAG, "/fabrics/ultra"]) {
     const response = await gotoReady(page, path);
     expect(response?.status(), path).toBe(200);
-    if (path === LISTING) {
+    if (path === ONE_PAGE_LIST || path === COMPARISON) {
       await page.locator("#table .sort-btn").first().focus();
       await expect(page.locator("[data-controls='listing'][data-ready]").first()).toBeAttached();
     }
