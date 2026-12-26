@@ -354,14 +354,20 @@ for (const matches of [0, 1])
         fabrics: builds.flatMap((b) => [b.fabric, ...(b.alsoFabrics ?? [])]),
       }));
     const pouches = models.filter(({ category }) => category === "pouch");
-    const filter = models
-      .flatMap(({ fabrics }) => fabrics)
-      .map((fabric) => ({ fabric, left: pouches.filter((p) => p.fabrics.includes(fabric)).map((p) => p.slug) }))
-      .find(({ left }) => left.length === matches);
+    // A volume no pouch comes near leaves none, whatever fabrics the pouches come in.
+    const filter = matches
+      ? pouches
+          .flatMap(({ fabrics }) => fabrics)
+          .map((fabric) => ({
+            query: `fabric=${fabric}`,
+            left: pouches.filter((p) => p.fabrics.includes(fabric)).map((p) => p.slug),
+          }))
+          .find(({ left }) => left.length === matches)
+      : { query: `fabric=${pouches[0]?.fabrics[0]}&volume=46-`, left: [] };
     if (!filter) throw new Error(`no fabric leaves ${matches} of the pouches`);
     const other = pouches.find(({ slug }) => !filter.left.includes(slug))?.slug;
 
-    await gotoReady(page, `/pouches?fabric=${filter.fabric}#map`);
+    await gotoReady(page, `/pouches?${filter.query}#map`);
     const plot = page.locator("#vplot");
     await plot.scrollIntoViewIfNeeded();
     const svg = plot.locator("svg.chart");
@@ -402,7 +408,7 @@ for (const matches of [0, 1])
     }
 
     await plot.getByRole("button", { name: "Clear filters" }).click();
-    await expect(page).not.toHaveURL(/fabric=/);
+    await expect(page).not.toHaveURL(/fabric=|volume=/);
     await expect(plot.locator("[data-dim]")).toHaveCount(0);
     await expect(svg).toHaveAttribute("aria-busy", "false");
     await expect(pick.locator("option")).toHaveCount(pouches.length + 1);
