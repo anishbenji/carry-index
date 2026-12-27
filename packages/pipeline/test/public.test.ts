@@ -3016,6 +3016,28 @@ const approved: Record<string, { versions: string[]; comparison?: string }> = {
       "36l-x-pac-dragonfly",
     ],
   },
+  "bellroy/bellroy-classic-backpack-20l": { versions: ["bellroy-classic-backpack-20l-canva-weave"] },
+  "bellroy/bellroy-classic-daypack-21l": { versions: ["bellroy-classic-daypack-21l-canva-weave"] },
+  "bellroy/bellroy-classic-rolltop-26l": { versions: ["bellroy-classic-rolltop-26l-canva-weave"] },
+  "bellroy/bellroy-classic-sling-3l": { versions: ["bellroy-classic-sling-3l-canva-weave"] },
+  "bellroy/bellroy-classic-sling-5l": { versions: ["bellroy-classic-sling-5l-canva-weave"] },
+  "bellroy/bellroy-classic-sling-7l": { versions: ["bellroy-classic-sling-7l-canva-weave"] },
+  "bellroy/bellroy-classic-tote-16l": { versions: ["bellroy-classic-tote-16l-canva-weave"] },
+  "bellroy/bellroy-tokyo-side-bag-1l": {
+    versions: ["bellroy-tokyo-side-bag-1l-baida-nylon", "bellroy-tokyo-side-bag-1l-nova-nylon"],
+  },
+  "bellroy/bellroy-tokyo-tote-15l": {
+    versions: ["bellroy-tokyo-tote-15l-baida-nylon", "bellroy-tokyo-tote-15l-nova-nylon"],
+  },
+  "bellroy/bellroy-tokyo-totepack-20l": {
+    versions: ["bellroy-tokyo-totepack-20l-baida-nylon", "bellroy-tokyo-totepack-20l-nova-nylon"],
+  },
+  "bellroy/bellroy-tokyo-totepack-compact-14l": {
+    versions: ["bellroy-tokyo-totepack-compact-14l-baida-nylon", "bellroy-tokyo-totepack-compact-14l-nova-nylon"],
+  },
+  "bellroy/bellroy-tokyo-work-bag-20l": {
+    versions: ["bellroy-tokyo-work-bag-20l-baida-nylon", "bellroy-tokyo-work-bag-20l-nova-nylon"],
+  },
 };
 
 describe("the export CLI lists the data files it read, for the build graph (35 r9, P1)", () => {
