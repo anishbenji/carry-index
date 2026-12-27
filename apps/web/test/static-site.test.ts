@@ -833,6 +833,7 @@ describe("staticSite", () => {
       expect(emitted).toContain(file);
     }
     expect(emitted).toContain("sources.html");
+    expect(emitted).toContain("sources/makers.html");
     expect(emitted).toContain("sitemap.xml");
     expect(emitted).toContain("robots.txt");
     expect(emitted).toContain(".well-known/security.txt");
@@ -1533,7 +1534,7 @@ describe("staticSite", () => {
       const doc = new win.DOMParser().parseFromString(html, "text/html");
       return { doc, close: () => win.close() };
     };
-    const bySource = parseHtml(sources.get("sources.html") ?? "");
+    const bySource = parseHtml(sources.get("sources/makers.html") ?? "");
     try {
       const listed = [...bySource.doc.querySelectorAll("ul.makers li")].flatMap((li) =>
         [...li.querySelectorAll("a")].map(
@@ -1545,13 +1546,13 @@ describe("staticSite", () => {
       );
       expect(
         listed.length === expected.length && expected.every((line) => listed.includes(line)),
-        "/sources should list every model under its maker, and under both makers of a collaboration",
+        "/sources/makers should list every model under its maker, and under both makers of a collaboration",
       ).toBe(true);
     } finally {
       bySource.close();
     }
     const cataloguePages = emitted.filter((f) =>
-      /^(?:backpacks\/uhmwpe|about|sources|404|bags\/[a-z0-9-]+)\.html$/.test(f),
+      /^(?:backpacks\/uhmwpe|about|sources|sources\/makers|404|bags\/[a-z0-9-]+)\.html$/.test(f),
     );
     expect(cataloguePages.length).toBeGreaterThan(10);
     for (const file of cataloguePages) {
@@ -1566,6 +1567,40 @@ describe("staticSite", () => {
         parsed.close();
       }
     }
+  }, 60_000);
+
+  it("keeps every note's source count and link, the hub's citations and the thanks on /sources, with a link to the makers page and back", async () => {
+    const { sources, emitted } = await siteOf();
+    const html = (file: string) => sources.get(file) ?? "";
+    // One window: a parsed copy of every page is more memory than a test process has.
+    const page = new new Window().DOMParser().parseFromString(html("sources.html"), "text/html");
+    const has = (file: string, id: string) => new RegExp(`\\sid="?${id}[" >]`).test(html(file));
+    const citations = (file: string) => html(file).match(/<li id="?src-\d+[" >]/g)?.length ?? 0;
+    const listed = [...page.querySelectorAll("main .note-links li")].map((li) => {
+      const [path = "", id = ""] = (li.querySelector("a")?.getAttribute("href") ?? "").split("#");
+      const file = path === "" ? "sources.html" : `${path.slice(1)}.html`;
+      expect(has(file, id), `${file}#${id}`).toBe(true);
+      expect(li.querySelector(".sources-count")?.textContent?.trim(), file).toBe(`${citations(file)} sources`);
+      return file;
+    });
+    const cited = emitted.filter((file) => file.endsWith(".html") && citations(file) > 0);
+    expect(cited.length).toBeGreaterThan(10);
+    expect(listed).toEqual(expect.arrayContaining(cited));
+
+    // Every link into the page from a fabric note lands on it.
+    const inbound = emitted
+      .filter((file) => /^fabrics(?:\/|\.html$)/.test(file))
+      .flatMap((file) => [...html(file).matchAll(/href="\/sources#([^"]+)"/g)].map((m) => m[1] ?? ""));
+    expect(inbound).toContain("hub-sources");
+    expect(inbound).toContain("src-1");
+    expect([...new Set(inbound)].filter((id) => !page.getElementById(id))).toEqual([]);
+    const thanks = [...page.querySelectorAll("main h2")].find((h) => h.textContent === "Thanks");
+    expect(thanks?.nextElementSibling?.textContent).toMatch(/^Thanks to u\/strandedvariable /);
+
+    const makers = [...page.querySelectorAll("main h2")][0];
+    expect(makers?.textContent).toBe("Makers");
+    expect(makers?.nextElementSibling?.querySelector("a")?.getAttribute("href")).toBe("/sources/makers");
+    expect(/<main.*<\/main>/s.exec(html("sources/makers.html"))?.[0]).toMatch(/<a href="?\/sources"?>/);
   }, 60_000);
 
   it("puts the boot snippet, which loads each page family's controls module after the first paint, on every page when the controls script is built", async () => {
@@ -1654,6 +1689,7 @@ describe("staticSite", () => {
       "glossary.html",
       "about.html",
       "sources.html",
+      "sources/makers.html",
       "404.html",
     ]) {
       expect(snippet(sources.get(file) ?? ""), file).toBe(theme);
