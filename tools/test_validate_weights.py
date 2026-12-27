@@ -48,6 +48,32 @@ class ValidatorWholeGramsTest(unittest.TestCase):
         self.assertIn('799.5', result.stdout)
         self.assertIn('798.5', result.stdout)
 
+    def with_weight_from(self, metric, imperial, dims='maker'):
+        path = os.path.join(self.root, BAG)
+        with open(path, encoding='utf-8') as f:
+            text = f.read()
+        block = re.compile(r'^(      metric:\n        g: .*\n        from: )\w+(\n      imperial:\n(?:        (?:lb|shown): .*\n)+'
+                           r'        from: )\w+(\n    dims:\n(?:.*\n)*?      imperial:\n(?:.*\n)*?        from: )maker$', re.M)
+        text, n = block.subn(rf'\g<1>{metric}\g<2>{imperial}\g<3>{dims}', text, count=1)
+        self.assertEqual(n, 1)
+        with open(path, 'w', encoding='utf-8') as f:
+            f.write(text)
+        return self.run_validator()
+
+    def test_a_weight_from_another_source_passes(self):
+        result = self.with_weight_from('other-source', 'other-source')
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_one_weight_has_one_source(self):
+        result = self.with_weight_from('maker', 'other-source')
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertIn("weight mixes the maker's figure with another source's", result.stdout)
+
+    def test_a_size_is_never_from_another_source(self):
+        result = self.with_weight_from('maker', 'maker', dims='other-source')
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertIn('fails the "enum" rule', result.stdout)
+
     def with_thin_depth(self, inches_from):
         path = os.path.join(self.root, BAG)
         with open(path, encoding='utf-8') as f:

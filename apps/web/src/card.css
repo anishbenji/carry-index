@@ -16,7 +16,7 @@
 .ataglance h4,
 .gl-k,
 .pc h4,
-.maker-says h4,
+.said h4,
 .vlab,
 .fig-cap,
 .unv,
@@ -391,7 +391,7 @@
   border-left: 3px solid var(--a);
 }
 .ataglance h4,
-.maker-says h4 {
+.said h4 {
   color: var(--t);
 }
 .gl-line {
@@ -448,10 +448,10 @@
   content: "−";
   color: var(--b);
 }
-.maker-says li::before {
+.said li::before {
   content: "›";
 }
-.maker-says {
+.said {
   margin-top: 1.5rem;
   padding: 0.875rem 1rem 1rem;
   border: 1px dashed var(--l);

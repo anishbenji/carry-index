@@ -127,6 +127,7 @@ const build = {
   },
   converted: { weight: false, dimensions: true },
   imperialWeight: { pounds: 1.79, asPrinted: "28.6 oz", converted: false },
+  weightFrom: "other-source",
   dimensionsInches: { height: 18, width: 11, depth: 5, converted: false },
   gramsPerLitre: 27.1,
   rank: {
@@ -142,6 +143,7 @@ const build = {
       differenceGrams: -88,
       converted: true,
       imperialWeight: { pounds: 1.98, asPrinted: "31.7 oz", converted: false },
+      weightFrom: "other-source",
       comparisonOnly: true,
     },
   ],
@@ -184,7 +186,7 @@ const model = {
     { view: "front", file: "drawings/example-c/sketch/example-c-sketch-front.svg", expanded: true },
   ],
   claims: { for: [scopedClaim], against: [scopedClaim], notes: [scopedClaim] },
-  makerSays: [{ appliesTo: [build.slug], text: "Stands up on its own.", sources: [source] }],
+  makerSays: [{ appliesTo: [build.slug], text: "Stands up on its own.", sources: [source], notMaker: true }],
   builds: [build, { ...build, slug: "example-pack-second" }],
 };
 const former = {

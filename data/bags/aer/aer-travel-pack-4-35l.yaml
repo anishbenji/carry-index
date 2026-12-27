@@ -61,10 +61,10 @@ model:
     - tp435-con-5
   sourcing: Based on Pack Hacker's review of this version, a video review from Created By Today-Hey, owner reviews on Aer's site, plus Aer's own pages.
   pitch:
-    text: Aer's full-featured travel backpack in the larger size, with room for longer trips.
+    text: Aer's travel backpack in the larger size, with room for longer trips.
     basis: ours
-    decided: '2026-12-08'
-    source: aer-travel-pack-4-ultra-35l
+    decided: '2026-12-27'
+    source: rushfaster-aer-travel-pack-4-35l
 variants:
 - id: travel-pack-4-ultra-35l
   name: Travel Pack 4 Ultra 35L

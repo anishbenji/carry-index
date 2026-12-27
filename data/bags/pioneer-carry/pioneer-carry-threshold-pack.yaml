@@ -48,7 +48,7 @@ model:
     text: "A commuter backpack for a large laptop and a water bottle."
     basis: ours
     decided: '2026-12-25'
-    source: pioneer-carry-threshold-pack
+    source: pioneer-threshold-pack-story
 variants:
 - id: pioneer-carry-threshold-pack-mandarin-840
   name: Threshold Pack

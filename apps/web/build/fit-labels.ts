@@ -16,4 +16,4 @@ export const words = [
   "no data",
 ];
 export const help =
-  "Check your fare. Measure packed, including handles and wheels. ≈ marks conversions. Gaps use metric limits. Shared weight covers both pieces. Undated airlines use earlier figures. Checked only hides them and keeps old checks.";
+  "Close means just under, at or just over the size limit. Measure your packed bag, including handles and wheels. A shared weight limit covers both bags together. ≈ marks conversions.";

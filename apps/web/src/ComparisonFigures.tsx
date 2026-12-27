@@ -13,6 +13,7 @@ import {
   priceFigures,
   primaryMark,
   rateFigures,
+  WEIGHT_OTHER_SOURCE,
   WEIGHT_UNVERIFIED,
   weightFigures,
 } from "./comparison-marks.ts";
@@ -29,7 +30,8 @@ export function comparisonRow(summary: BagSummary): ComparisonRow {
     formatPounds(build.imperialWeight),
     (build.converted.weight ? METRIC_CONVERTED : 0) |
       (build.imperialWeight.converted ? IMPERIAL_CONVERTED : 0) |
-      (build.weightSource === null ? WEIGHT_UNVERIFIED : 0),
+      (build.weightSource === null ? WEIGHT_UNVERIFIED : 0) |
+      (build.weightFrom ? WEIGHT_OTHER_SOURCE : 0),
   ];
   const priced = summary.current.flatMap(({ listPrice, priceSource }) =>
     listPrice
@@ -64,16 +66,25 @@ export function Converted(props: { when: boolean | undefined; units?: "u-m" | "u
 
 /**
  * What the star means, shown in the unit systems with a starred figure on screen: with both unit classes it shows in
- * neither, until a filter brings one in. `units`: any version's weight is ours, drawn or not.
+ * neither, until a filter brings one in. `units`: any version's weight is ours, drawn or not. `weightFrom`: for each
+ * weight that is ours, whether another source than the maker gave the figure it was worked out from.
  */
-export function ConvertedNote(props: { metric: boolean; imperial: boolean; units?: boolean; price?: boolean }) {
+export function ConvertedNote(props: {
+  metric: boolean;
+  imperial: boolean;
+  units?: boolean;
+  price?: boolean;
+  weightFrom: readonly boolean[];
+}) {
   const from = [(props.units ?? (props.metric || props.imperial)) && "units", props.price && "currency"].filter(
     Boolean,
   );
+  const maker = props.price || !props.weightFrom.every(Boolean) || props.weightFrom.length === 0;
+  const whose = [maker && "maker’s", props.weightFrom.some(Boolean) && "source’s"].filter(Boolean).join(" or ");
   const cls = ["sub", !props.imperial && !props.price && "u-m", !props.metric && !props.price && "u-i"];
   return (
     <Show when={from.length > 0}>
-      <p class={cls.filter(Boolean).join(" ")}>* Converted from the maker’s own {from.join(" or ")}.</p>
+      <p class={cls.filter(Boolean).join(" ")}>{`* Converted from the ${whose} own ${from.join(" or ")}.`}</p>
     </Show>
   );
 }
