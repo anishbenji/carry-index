@@ -396,7 +396,7 @@ test("the viewer shows a drawing trimmed to its ink whole, unmoved and larger", 
   expect(large.height).toBeGreaterThan(small?.height ?? Number.POSITIVE_INFINITY);
 });
 
-const CAPTION_PARTS = 4;
+const CAPTION_PARTS = 8;
 for (let part = 1; part <= CAPTION_PARTS; part++) {
   test(`every live bag captions drawings by view without repeating its name (part ${part} of ${CAPTION_PARTS})`, {
     tag: "@once",

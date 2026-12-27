@@ -439,6 +439,13 @@ export const FAMILIES: readonly {
     styles: ["ULTRA 200X", "ULTRA 200TX", "ULTRA 400X", "ULTRA 400TX"],
   },
   {
+    name: "ULTRA 800",
+    ...noteLink("ultra", "#generations"),
+    text: "An 800-denier face woven from UHMWPE and high-tenacity polyester, bonded to a film. The first ULTRA fabrics, sold around 2021–22, have no diagonal cross-ply yarns. The X styles added them in 2023, with a thicker film.",
+    fabric: "uhmwpe",
+    styles: ["ULTRA 800"],
+  },
+  {
     name: "ALUULA Graflyte",
     ...noteLink("graflyte", "#numbers"),
     text: "On 13 Nov 2026, Db Journey described ALUULA Graflyte as a 100% polyethylene monomaterial, UV-resistant, water-resistant and ready to recycle. ALUULA’s May 2024 abrasion and tear figures give no test method.",
