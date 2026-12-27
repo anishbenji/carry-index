@@ -5,6 +5,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { loadDrawings } from "../apps/web/build/drawings.ts";
 import { isBackpack } from "../apps/web/build/later-cards.ts";
+import { combinedListings } from "../apps/web/src/directory.ts";
 import {
   bagPxPerMm,
   drawingScales,
@@ -13,7 +14,10 @@ import {
   listingSet,
   listingViewBox,
 } from "../apps/web/src/drawing-scale.ts";
+import type { DrawingPanelSet } from "../apps/web/src/drawing-sets.ts";
+import { drawingPanels, openingKey, setKey } from "../apps/web/src/drawing-sets.ts";
 import { DRAWINGS, LISTING_FIT } from "../apps/web/src/drawings.ts";
+import { FABRIC_PAGES, listPath } from "../apps/web/src/routes.ts";
 import { modelSummary } from "../apps/web/src/view.ts";
 import type { PublicModel } from "../packages/schema/src/public.ts";
 
@@ -59,6 +63,13 @@ export function exportedModels(): readonly PublicModel[] {
   }
 }
 
+/** The path of every list the site publishes, from its own data. */
+export const publishedLists = (): string[] => [
+  "/backpacks",
+  ...FABRIC_PAGES.map((fabric) => listPath({ fabric })),
+  ...combinedListings(exportedModels()).map(({ path }) => path),
+];
+
 /** The UHMWPE section's bags and versions, as the catalogue export lists them for `/backpacks/uhmwpe`. */
 export function exportedListing(): readonly PublicModel[] {
   exportedModels();
@@ -89,25 +100,51 @@ export function backpacksByWeight(family?: string, heaviestFirst = false): strin
 export function heightScaleNote(cardIds: readonly string[]): string {
   const sideless = exportedModels().some(
     ({ slug, drawings }) =>
-      cardIds.includes(`bag-${slug}`) && drawings.length > 0 && !drawings.some(({ view }) => view === "side"),
+      cardIds.includes(`bag-${slug}`) && drawings.length > 0 && !cardDrawings(slug).some(({ view }) => view === "side"),
   );
   return sideless
     ? "The front drawings share one height scale across all cards. Each card lists height, width and depth."
     : "The front and side drawings share one height scale across all cards; read the dimension labels for width and depth.";
 }
 
-/** The file paths of a bag's approved front, side, back and ¾ drawings: the views every listing card shows. */
-export function approvedViews(slug: string): string[] {
+/** The bag a set in `DRAWINGS` belongs to: its key is the bag's slug, or `<slug>#<version>` for one version's own set. */
+export function bagOfSet(key: string): PublicModel {
+  const slug = key.replace(/#.*/, "");
   const model = exportedModels().find((each) => each.slug === slug);
   if (!model) throw new Error(`${slug}: not in the catalogue export`);
+  return model;
+}
+
+/** The approved drawings of one set, open and packed views included. */
+export function setDrawings(key: string): PublicModel["drawings"] {
+  const { slug, drawings } = bagOfSet(key);
+  const rows = drawings.filter((row) => setKey(slug, row) === key);
+  if (!rows.length && key !== slug) throw new Error(`${key}: the catalogue has no drawings of this version`);
+  return rows;
+}
+
+/** The panel a bag's page shows a set in; undefined for a bag with one set, whose panel names no version. */
+export function setPanel(key: string): DrawingPanelSet | undefined {
+  const panels = drawingPanels(bagOfSet(key));
+  const panel = panels.find((each) => each.key === key);
+  if (panels.length && !panel) throw new Error(`${key}: its bag's page has no panel for it`);
+  return panel;
+}
+
+/** The drawings on a bag's listing card, which shows one set. */
+export const cardDrawings = (slug: string): PublicModel["drawings"] => setDrawings(openingKey(bagOfSet(slug)));
+
+/** The file paths of a drawing set's approved front, side, back and ¾. A bag's slug names its own set, as in `DRAWINGS`. */
+export function approvedViews(key: string): string[] {
+  const drawings = setDrawings(key);
   return ["front", "side", "back", "three-quarter"].flatMap((view) =>
-    model.drawings.filter((drawing) => drawing.view === view).map((drawing) => `/${drawing.file}`),
+    drawings.filter((drawing) => drawing.view === view).map((drawing) => `/${drawing.file}`),
   );
 }
 
-/** Which of the front, side, back and ¾ a bag's record approves, by their sketch files' names. */
-export const recordedViews = (slug: string): string[] =>
-  approvedViews(slug).map((file) => /-sketch-(\w+)\.svg$/.exec(file)?.[1] ?? file);
+/** Which of the front, side, back and ¾ a set's record approves, by their sketch files' names. */
+export const recordedViews = (key: string): string[] =>
+  approvedViews(key).map((file) => /-sketch-(\w+)\.svg$/.exec(file)?.[1] ?? file);
 
 export function exportedDrawingSets() {
   const models = exportedModels();

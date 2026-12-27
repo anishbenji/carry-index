@@ -22,13 +22,13 @@ import {
   SOURCES_FILE,
   SOURCES_PATH,
 } from "../src/content-routes.ts";
-import { filterModels } from "../src/directory.ts";
-import { isIsoDate, isoFromDate, joinAnd } from "../src/listing-view.ts";
+import { isIsoDate, isoFromDate } from "../src/listing-view.ts";
 import type { Block, Inline } from "../src/markdown.ts";
 import { inlineText, parseMarkdown } from "../src/markdown.ts";
-import type { Article, Maker, Post, Sheet } from "../src/notes.tsx";
-import { NOT_FOUND_FILE, UHMWPE_FILE } from "../src/routes.ts";
+import type { Article, Post, Sheet } from "../src/notes.tsx";
+import { FABRIC_PAGES, NOT_FOUND_FILE, UHMWPE_FILE } from "../src/routes.ts";
 import { cleanFigure, readSvgFile, shortLines } from "./drawings.ts";
+import { byMaker, inlineAnd, makerLists } from "./maker-lists.ts";
 import { NYLON_SOURCE_IDS } from "./nylon-source-ids.ts";
 import type { PageSpec } from "./site.ts";
 
@@ -514,32 +514,73 @@ export function checkLinks(articles: readonly Article[], pages: readonly string[
   }
 }
 
-const byCodeUnit = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0);
+/**
+ * The fabrics with too many bags to name on their note (its page budget, N2): each has a page of its own for them,
+ * `/fabrics/<id>-makers`. A list, not a measurement: every new address needs a line in `data/published-addresses.json`.
+ */
+const MAKER_PAGES: readonly string[] = ["x-pac", "ultra"];
+
+/** A fabric's name inside a sentence. Polyester has no backpack page to take it from (D675). */
+const nameInText = ({ id, label }: Sheet): string =>
+  FABRIC_PAGES.find((page) => page.id === id)?.name ?? (id === "polyester" ? "polyester" : label);
 
 /**
- * Each maker once, by name, with its models by name: all from the export's public fields. A model made with a second
- * maker (`collab`) is listed under both (F-8).
+ * The articles with the bags in each fabric, by maker, from the catalogue: on the note, or on a page of its own that the
+ * note links to. Nylon's bags are written by hand.
  */
-function makers(models: readonly PublicModel[]): Maker[] {
-  const by = new Map<string, Maker>();
-  for (const model of models) {
-    for (const brand of model.collab === undefined ? [model.brand] : [model.brand, model.collab]) {
-      const maker = by.get(brand) ?? { brand, models: [] };
-      maker.models.push({ name: model.name, slug: model.slug });
-      by.set(brand, maker);
-    }
-  }
-  const sorted = [...by.values()].sort((a, b) => byCodeUnit(a.brand, b.brand));
-  for (const maker of sorted) maker.models.sort((a, b) => byCodeUnit(a.name, b.name));
-  return sorted;
-}
+export function withBags(articles: readonly Article[], models: readonly PublicModel[]): Article[] {
+  return articles.flatMap((article): Article[] => {
+    const { id, label, path } = article.sheet;
+    if (!FABRIC_IDS.has(id) || id === "nylon") return [article];
+    const own = MAKER_PAGES.includes(id);
+    const bags = makerLists(models, id, own ? 2 : 3);
+    if (!bags.length) return [article];
+    const fabric = { id, name: nameInText(article.sheet) };
+    if (!own) return [{ ...article, fabric, bags }];
 
-function fabricBags(article: Article, models: readonly PublicModel[]): Pick<Article, "bags" | "makerNames"> {
-  const id = article.sheet.id;
-  if (id !== "graflyte" && id !== "ultra" && id !== "dcf") return {};
-  const bags = makers(filterModels(models, `?fabric=${id}`));
-  if (!bags.length) return {};
-  return id === "ultra" ? { makerNames: joinAnd(bags.map((maker) => maker.brand)) } : { bags };
+    const sheet = { id: `${id}-makers`, path: fabricPath(`${id}-makers`), label: `${label} by maker`, parent: path };
+    const toc = bags.flatMap((block) =>
+      block.kind === "heading" && block.id ? [{ id: block.id, text: inlineText(block.content) }] : [],
+    );
+    const text = (value: string): Inline => ({ kind: "text", text: value });
+    const link = (href: string, value: string): Inline => ({ kind: "link", href, content: [text(value)] });
+    return [
+      {
+        ...article,
+        fabric,
+        toc: [...article.toc, { id: "makers", text: sheet.label }],
+        blocks: [
+          ...article.blocks,
+          { kind: "heading", level: 2, id: "makers", content: [text(sheet.label)] },
+          {
+            kind: "paragraph",
+            content: [
+              text("What each maker uses, and on which bags: "),
+              ...inlineAnd(toc.map((maker) => [link(`${sheet.path}#${maker.id}`, maker.text)])),
+              text("."),
+            ],
+          },
+        ],
+      },
+      {
+        sheet,
+        title: sheet.label,
+        subtitle: `Which ${fabric.name} each maker uses, and on which bags`,
+        lede: [
+          text("Many of these bags also come in other fabrics. The "),
+          link(path, `${fabric.name} article`),
+          text(" covers how it’s built, its strength and its care."),
+        ],
+        glance: [],
+        toc,
+        blocks: bags,
+        sources: [],
+        sourcesPath: sheet.path,
+        fabric,
+        prev: article.sheet,
+      },
+    ];
+  });
 }
 
 /** The pages for every sheet, then about and sources. */
@@ -550,18 +591,17 @@ export function contentPages(
   const sheets = SHEETS.filter((s) => s.parent === undefined).map((s) => ({ ...s }));
   const hub = content.articles[0];
   if (!hub) throw new Error("no fabric notes hub");
-  const makerList = makers(catalogue.models);
   return [
     ...content.articles.map(
       (article): PageSpec => ({
         file: sheetFile(article.sheet),
         title: article.sheet.id === "index" ? `Fabric notes · ${SITE}` : `${article.title} · Fabric notes · ${SITE}`,
-        description: `${article.title}: ${article.subtitle}. Fabric notes from Carry Journal, every figure sourced.`,
+        description: `${article.title}: ${article.subtitle}. Fabric notes from Carry Journal${article.sources.length ? ", every figure sourced" : ""}.`,
         page: {
           kind: "content",
           content: {
             kind: "article",
-            article: { ...article, ...fabricBags(article, catalogue.models) },
+            article,
             sheets,
           },
         },
@@ -593,8 +633,13 @@ export function contentPages(
         kind: "content",
         content: {
           kind: "sources",
-          makers: makerList,
-          notes: content.articles.map((a) => ({ title: a.title, path: a.sheet.path, sources: a.sources.length })),
+          makers: byMaker(catalogue.models).map(([brand, models]) => ({
+            brand,
+            models: models.map(({ name, slug }) => ({ name, slug })),
+          })),
+          notes: content.articles
+            .filter((a) => a.sources.length > 0)
+            .map((a) => ({ title: a.title, path: a.sheet.path, sources: a.sources.length })),
           hubTitle: hub.title,
           hubSources: hub.sources,
           thanks: hub.credit ?? [],
@@ -640,7 +685,8 @@ const SECURITY_TXT = [
 /**
  * The date the data gives each page, by file, as `YYYY-MM-DD`: the section's `updated` for the UHMWPE listing and each
  * research note's written date for its fabric page, the dates those pages show, and a journal post's own. The export
- * carries no date for a bag page (only the day each source was checked), and none is on file for about or sources, so those have none.
+ * carries no date for a bag page (only the day each source was checked), and none is on file for a fabric's list by maker,
+ * about or sources, so those have none.
  */
 export function pageDates(
   catalogue: PublicCatalogue,
@@ -651,7 +697,7 @@ export function pageDates(
   // The build-graph tests' stub export has no section (`packages/deploy`): no date, so no `lastmod`.
   const listing = catalogue.section?.updated;
   if (listing !== undefined) dates.set(UHMWPE_FILE, listing);
-  for (const article of articles) dates.set(sheetFile(article.sheet), isoFromDate(article.updated));
+  for (const { sheet, updated } of articles) if (updated) dates.set(sheetFile(sheet), isoFromDate(updated));
   // The list changes when a post is added, so it has its newest post's date.
   if (posts[0]) dates.set(JOURNAL_FILE, posts[0].date);
   for (const post of posts) dates.set(post.file, post.date);

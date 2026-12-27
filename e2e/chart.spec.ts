@@ -1,26 +1,46 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import { chartName } from "../apps/web/src/chart.ts";
-import { chartedBags } from "./charted-bags.ts";
+import type { GuideUnit } from "../apps/web/test/density-guides.ts";
+import { guidesFor } from "../apps/web/test/density-guides.ts";
+import type { PublicBuild } from "../packages/schema/src/public.ts";
+import { chartedBags, listedBags } from "./charted-bags.ts";
+import { exportedModels } from "./drawing-catalogue.ts";
 import { cardPages, gotoReady, paged } from "./ready.ts";
 import type { ColorScheme } from "./themes.ts";
 
 /** A list whose chart is short enough to check every line, label and mark on it by value. */
 const LISTING = "/pouches";
 
-/** The lines of that chart in metric, densest first, and the colours of its fabrics' marks. */
-const COLOURS: Record<ColorScheme, { rays: string[]; fabrics: string[] }> = {
+/** The colours a chart of at most twelve lines spreads over them, densest first, and the colour of each fabric's marks. */
+const COLOURS: Record<ColorScheme, { rays: string[]; fabrics: Record<PublicBuild["fabric"], string> }> = {
   light: {
-    rays: ["#962434", "#b23a28", "#c46c37", "#a48e3b", "#7c9c4d", "#3f8f63", "#1b8378"],
-    fabrics: ["#163877", "#b7490b", "#007763", "#932182", "#734f08"],
+    rays: "#962434 #a52e2e #b23a28 #bc5030 #c46c37 #c1853c #a48e3b #7c9c4d #5c945a #3f8f63 #2e8a70 #1b8378".split(" "),
+    fabrics: {
+      nylon: "#163877",
+      "x-pac": "#b7490b",
+      uhmwpe: "#007763",
+      ecopak: "#932182",
+      canvas: "#734f08",
+      polyester: "#697414",
+    },
   },
   dark: {
-    rays: ["#e66680", "#e8705c", "#ee9466", "#d9bc63", "#a9c66f", "#67bc8c", "#45b0a4"],
-    fabrics: ["#73baff", "#ff9758", "#46d6bd", "#c8a1ff", "#ff82ab"],
+    rays: "#e66680 #e76b6e #e8705c #ec8160 #ee9466 #e8a863 #d9bc63 #a9c66f #86c27f #67bc8c #52b79a #45b0a4".split(" "),
+    fabrics: {
+      nylon: "#73baff",
+      "x-pac": "#ff9758",
+      uhmwpe: "#46d6bd",
+      ecopak: "#c8a1ff",
+      canvas: "#ff82ab",
+      polyester: "#c2d366",
+    },
   },
 };
-const METRIC = [800, 560, 400, 280, 200, 140, 100].map((rate) => `${rate} g/L`);
-const IMPERIAL = [1, 2, 3, 4, 5].map((rate) => `${rate} L/lb`);
+/** The versions on that chart, from the exported catalogue. */
+const versions = () => listedBags(LISTING).flatMap((m) => m.builds.filter((b) => b.capacityLitres !== null));
+/** The captions of its lines, densest first. */
+const captionsIn = (unit: GuideUnit) => guidesFor("slings", unit, versions()).map((rate) => `${rate} ${unit}`);
 
 const channels = (colour: string): number[] =>
   colour.startsWith("#")
@@ -89,7 +109,11 @@ const textContrasts = (page: Page) =>
   });
 
 async function expectChartIn(page: Page, scheme: ColorScheme): Promise<void> {
-  const { rays, fabrics } = COLOURS[scheme];
+  const captions = captionsIn("g/L");
+  const inks = COLOURS[scheme].rays;
+  const rays = captions.map((_, i) => inks[Math.round((i * (inks.length - 1)) / (captions.length - 1))]);
+  const used = new Set(versions().flatMap((b) => [b.fabric, ...(b.alsoFabrics ?? [])]));
+  const fabrics = [...used].map((fabric) => COLOURS[scheme].fabrics[fabric]);
   await expect
     .poll(() =>
       svgOf(page)
@@ -113,7 +137,7 @@ async function expectChartIn(page: Page, scheme: ColorScheme): Promise<void> {
   const contrasts = await textContrasts(page);
   const ground = contrasts[0]?.background ?? "";
   for (const fabric of fabrics) expect(contrast(fabric, ground), `${fabric} marks`).toBeGreaterThanOrEqual(3);
-  for (const label of METRIC) expect(contrasts.map((t) => t.text)).toContain(label);
+  for (const label of captions) expect(contrasts.map((t) => t.text)).toContain(label);
   for (const t of contrasts) {
     expect(t.ratio, `"${t.text}" against the chart background`).toBeGreaterThanOrEqual(4.5);
     expect(t.halo, `"${t.text}" halo`).toEqual({
@@ -177,8 +201,9 @@ test("the chart draws one dot per point of each bag: no small dot over another d
 
 /** The captions and the weights up the side, each a round number in the unit shown, on lines from the chart's origin. */
 async function expectLinesIn(page: Page, unit: "metric" | "imperial"): Promise<void> {
-  const [captions, weights] =
-    unit === "metric" ? [METRIC, ["0", "100", "200", "300"]] : [IMPERIAL, ["0", "0.25", "0.5", "0.75"]];
+  const captions = captionsIn(unit === "metric" ? "g/L" : "L/lb");
+  const weights =
+    unit === "metric" ? ["0", "100", "200", "300", "400", "500"] : ["0", "0.25", "0.5", "0.75", "1", "1.25"];
   const svg = svgOf(page);
   await expect(svg.locator("text").first()).toHaveText(unit === "metric" ? "g" : "lb");
   await expect(svg).toHaveAttribute("aria-busy", "false");
@@ -273,14 +298,21 @@ for (const route of [LISTING, "/backpacks", "/backpacks/uhmwpe", "/slings"]) {
     await page.evaluate(() => document.fonts.ready);
     const check = async () => {
       await settle(page);
-      // The chart may name a bag differently from its card (`chartName`), so each label is checked against that name.
+      // The chart may name a bag differently from its card (`chartName`), and adds a volume that is our own estimate.
       const cards = await page
         .locator(".cards .card")
         .evaluateAll((all) => all.map((card) => [card.id, card.querySelector(".card-link")?.textContent?.trim()]));
       const given = {
         total,
         names: Object.fromEntries(
-          cards.map(([id = "", name]) => [id, name && chartName({ slug: id.replace(/^bag-/, ""), name })]),
+          cards.map(([id = "", name]) => {
+            const slug = id.replace(/^bag-/, "");
+            const build = exportedModels()
+              .find((m) => m.slug === slug)
+              ?.builds.find((b) => b.capacityEstimated);
+            const volume = build ? [`about ${build.capacityLitres}\u202fL`] : [];
+            return [id, name && [chartName({ slug, name }), ...volume].join(", ")];
+          }),
         ),
       };
       const plot = page.locator("#vplot");

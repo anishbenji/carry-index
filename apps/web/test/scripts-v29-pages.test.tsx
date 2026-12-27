@@ -138,7 +138,7 @@ describe("the backpack price sort and build-class chips (listing content slice)"
     const status = root.querySelector("[data-count]");
     expect(status?.textContent).toBe("2 backpacks · Weight for volume: lightest first");
 
-    const chip = choices(root, "Kind of pack").find((b) => b.textContent === "Structured (1)");
+    const chip = choices(root, "Kind of bag").find((b) => b.textContent === "Structured (1)");
     chip?.click();
     expect(chip?.getAttribute("aria-pressed")).toBe("true");
     expect(visible(root.querySelectorAll("[data-facet-list] > li")).map((li) => li.getAttribute("data-model"))).toEqual(

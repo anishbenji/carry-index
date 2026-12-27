@@ -102,7 +102,7 @@ variants:
 - id: able-carry-max-backpack-30l-vx21
   name: "Max Backpack 30L X-Pac VX21"
   short_name: X-Pac VX21
-  page: able-carry-max-backpack-30l
+  page: able-carry-max-backpack-30l-vx21
   link:
     url: https://ablecarry.com/products/max-backpack-ocean-blue-30l
     kind: product-page

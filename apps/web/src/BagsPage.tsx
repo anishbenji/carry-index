@@ -1,21 +1,14 @@
 import type { PublicModel } from "@cj/schema";
 import { For, Show } from "solid-js";
 import { FacetControls } from "./Controls.tsx";
-import {
-  directorySections,
-  directoryTotal,
-  entryTokens,
-  headingLink,
-  versionTokens,
-  volumePills,
-} from "./directory.ts";
-import { NNBSP } from "./format.ts";
+import { directorySections, directoryTotal, entryTokens, headingLink, versionTokens } from "./directory.ts";
+import { fabricGrade, formatFabric, NNBSP } from "./format.ts";
 import { cardKeys, figuresText, makerLine, singleCurrency } from "./listing-view.ts";
 import { VolumeSpread, WeightSpread } from "./measures.tsx";
 import { bagPath, versionPath } from "./routes.ts";
 import { NO_VOLUME } from "./scripts/listing-rules.ts";
 import { formatPounds } from "./scripts/units.ts";
-import { modelSummary, poundsOf, statusText, versionName } from "./view.ts";
+import { isEstimated, modelSummary, poundsOf, statusText, versionName } from "./view.ts";
 
 /** What the sort reads on a bag of one version. With several, the script works it out from `data-figures` (`bagValue`). */
 const sortValues = (keys: ReturnType<typeof cardKeys>) => ({
@@ -23,6 +16,7 @@ const sortValues = (keys: ReturnType<typeof cardKeys>) => ({
   "data-capacity-l": keys.capacity?.[0],
   "data-price": keys.price?.[0],
   "data-gpl": keys.gramsPerLitre?.[0],
+  "data-fabric-sort": keys.fabricSort,
 });
 
 /** One bag of the directory. Its data attributes are what links and the facets filter and sort by. */
@@ -41,7 +35,12 @@ function Row(props: { model: PublicModel; mixed: boolean; brief: boolean }) {
       data-model={model.slug}
       data-figures={
         s.count > 1
-          ? figuresText(model, (b) => formatPounds(b.imperialWeight).split(NNBSP)[0] ?? "", props.mixed)
+          ? figuresText(
+              model,
+              (b) => fabricGrade(b) || formatFabric(b.fabric),
+              props.mixed,
+              (b) => formatPounds(b.imperialWeight).split(NNBSP)[0] ?? "",
+            )
           : undefined
       }
       data-maker={keys.maker}
@@ -54,7 +53,11 @@ function Row(props: { model: PublicModel; mixed: boolean; brief: boolean }) {
       </a>
       <span class="dir-facts">
         <Show when={status}>{status} · </Show>
-        {keys.capacity ? <VolumeSpread range={keys.capacity} /> : <span class="litres">{NO_VOLUME}</span>}
+        {keys.capacity ? (
+          <VolumeSpread range={keys.capacity} estimated={isEstimated(model)} />
+        ) : (
+          <span class="litres">{NO_VOLUME}</span>
+        )}
         <Show when={!props.brief}>
           {" · "}
           <WeightSpread grams={keys.weight} pounds={poundsOf(s.pounds)} />
@@ -117,7 +120,7 @@ export function BagsPage(props: {
           </nav>
         </Show>
       </header>
-      <FacetControls volumes={volumePills(props.models)} />
+      <FacetControls models={props.models} />
       <p class="dir-count">
         <span role="status" data-count>
           {total === 1 ? "1 bag" : `${total} bags`}

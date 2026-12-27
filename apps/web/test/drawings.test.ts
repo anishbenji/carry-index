@@ -28,6 +28,7 @@ import {
 } from "../build/drawings.ts";
 import { edgeBytes } from "../build/site.ts";
 import { drawingViews } from "../src/drawing-scale.ts";
+import { setKey } from "../src/drawing-sets.ts";
 import type { BodyBox, BodyBoxes, View, ViewBox } from "../src/drawings.ts";
 import {
   BODY_BOXES,
@@ -51,6 +52,7 @@ import {
   tiltedCss,
   VIEWS,
 } from "../src/drawings.ts";
+import { drawingKeys } from "./drawing-keys.ts";
 
 const REPO = new URL("../../../", import.meta.url).pathname;
 
@@ -75,14 +77,23 @@ const CATALOGUE_VIEW = { front: "front", side: "side", back: "back", iso: "three
 const referenceFor = (code: string) => (BODY_CENTRES[code]?.side === null ? "front" : "side");
 // Read the records independently: the catalogue export drops missing files.
 const { parse } = createRequire(join(REPO, "packages/pipeline/package.json"))("yaml") as {
-  parse(text: string): { model: { id: string; drawings?: { file: string; view: string }[] } };
+  parse(text: string): { model: { id: string; drawings?: DrawingRecord[] } };
 };
+type DrawingRecord = { file: string; view: string; version?: string; expanded?: true };
 const declared = new Map<string, { file: string; view: string }[]>();
 for (const path of readdirSync(join(REPO, "data/bags"), { recursive: true, encoding: "utf8" })) {
   if (!path.endsWith(".yaml")) continue;
   const { model } = parse(readFileSync(join(REPO, "data/bags", path), "utf8"));
-  const code = DRAWINGS[model.id];
-  if (code) declared.set(code, model.drawings ?? []);
+  // A bag's own set, then one for each version its rows name.
+  const rows = model.drawings ?? [];
+  for (const key of new Set([model.id, ...rows.map((row) => setKey(model.id, row))])) {
+    const code = DRAWINGS[key];
+    if (code)
+      declared.set(
+        code,
+        rows.filter((row) => setKey(model.id, row) === key),
+      );
+  }
 }
 function expectedViews(code: string) {
   const drawings = declared.get(code);
@@ -879,26 +890,35 @@ describe("loadDrawings", () => {
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
-  it.each(Object.entries(DRAWINGS).map(([slug, code]) => ({ slug, code })))(
+  // A bag's sets load together: its own, then any true of one version only.
+  const bagOf = (key: string) => key.replace(/#.*/, "");
+  const slugs = [...new Set(Object.keys(DRAWINGS).map(bagOf))];
+  it.each(slugs.map((slug) => ({ slug, mapped: Object.entries(DRAWINGS).filter(([key]) => bagOf(key) === slug) })))(
     "loads the declared views of mapped bag $slug from the repository, cleaned, with their sizes",
-    ({ slug, code }) => {
+    ({ slug, mapped }) => {
       const models = catalogue.models.filter((model) => model.slug === slug);
-      const extras = models[0]?.drawings.filter((d) => d.view === "packed" || d.view === "open") ?? [];
       const { sets, files, pictures } = loadDrawings(REPO, models);
-      expect(Object.keys(sets)).toEqual([slug]);
-      expect([...pictures.keys()]).toEqual([(sets[slug]?.iso ?? sets[slug]?.front)?.src]);
-      const set = sets[slug];
-      const address = (view: View) => servedAddress(files, drawingFile(code, view));
-      expect(set?.front.src).toBe(address("front"));
-      expect(set?.side?.src).toBe(referenceFor(code) === "front" ? undefined : address("side"));
-      expect(set?.front.width).toBeGreaterThan(0);
-      expect(set?.back?.src).toBe(expectedViews(code).includes("back") ? address("back") : undefined);
-      expect(set?.iso?.src).toBe(expectedViews(code).includes("iso") ? address("iso") : undefined);
-      expect(files.size).toBe(expectedViews(code).length + extras.length);
-      for (const [i, extra] of extras.entries()) {
-        const drawing = extra.view === "packed" ? set?.packed : set?.open?.[i];
-        expect(drawing?.src).toBe(servedAddress(files, extra.file));
+      expect(Object.keys(sets)).toEqual(mapped.map(([key]) => key));
+      expect([...pictures.keys()]).toEqual(mapped.map(([key]) => (sets[key]?.iso ?? sets[key]?.front)?.src));
+      let count = 0;
+      for (const [key, code] of mapped) {
+        const extras =
+          models[0]?.drawings.filter((d) => setKey(slug, d) === key && (d.view === "packed" || d.view === "open")) ??
+          [];
+        const set = sets[key];
+        const address = (view: View) => servedAddress(files, drawingFile(code, view));
+        expect(set?.front.src).toBe(address("front"));
+        expect(set?.side?.src).toBe(referenceFor(code) === "front" ? undefined : address("side"));
+        expect(set?.front.width).toBeGreaterThan(0);
+        expect(set?.back?.src).toBe(expectedViews(code).includes("back") ? address("back") : undefined);
+        expect(set?.iso?.src).toBe(expectedViews(code).includes("iso") ? address("iso") : undefined);
+        for (const [i, extra] of extras.entries()) {
+          const drawing = extra.view === "packed" ? set?.packed : set?.open?.[i];
+          expect(drawing?.src).toBe(servedAddress(files, extra.file));
+        }
+        count += expectedViews(code).length + extras.length;
       }
+      expect(files.size).toBe(count);
       for (const [name, text] of files) {
         expect(name).toMatch(/^drawings\/[a-z0-9-]+\/sketch\/[a-z0-9-]+\.svg$/);
         expect(text.startsWith("<svg")).toBe(true);
@@ -907,6 +927,39 @@ describe("loadDrawings", () => {
       }
     },
   );
+});
+
+describe("drawingKeys: the sets a catalogue's bags need", () => {
+  const pouch = {
+    slug: "example-pouch",
+    builds: [{ slug: "example-pouch-black" }, { slug: "example-pouch-white" }],
+    drawings: [{}, {}, { version: "example-pouch-white" }, { version: "example-pouch-white" }],
+  };
+  const pack = { slug: "example-pack", builds: [{ slug: "example-pack" }], drawings: [{}] };
+  const needed = ["example-pouch", "example-pouch#example-pouch-white", "example-pack"];
+
+  it("is each bag's own set, and one for each version its drawings name", () => {
+    expect(drawingKeys([pouch, pack])).toEqual(needed);
+    expect(drawingKeys([{ ...pack, drawings: [] }])).toEqual(["example-pack"]);
+  });
+
+  it("refuses a drawing of a version the bag does not have, another bag's included", () => {
+    for (const version of ["example-pouch-gold", "example-pack"])
+      expect(() => drawingKeys([{ ...pouch, drawings: [{}, { version }] }, pack])).toThrow(
+        `example-pouch: a drawing names unknown version ${version}`,
+      );
+  });
+
+  it.each([
+    ["an unknown bag", [...needed, "example-tote"]],
+    ["an unknown bag's version", [...needed, "example-tote#example-pouch-white"]],
+    ["an unknown version", [...needed, "example-pouch#example-pouch-gold"]],
+    ["a real version no drawing names", [...needed, "example-pouch#example-pouch-black"]],
+    ["a bag's own set missing", needed.filter((key) => key !== "example-pouch")],
+    ["a version's set missing", needed.filter((key) => !key.includes("#"))],
+  ])("does not match a table with %s", (_, keys) => {
+    expect(new Set(keys)).not.toEqual(new Set(drawingKeys([pouch, pack])));
+  });
 });
 
 describe("loadDrawings without the extra views", () => {

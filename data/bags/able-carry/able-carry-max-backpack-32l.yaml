@@ -106,7 +106,7 @@ variants:
 - id: able-carry-max-backpack-32l-ripstop
   name: "Max Backpack 32L Ripstop"
   short_name: Ripstop
-  page: able-carry-max-backpack-32l
+  page: able-carry-max-backpack-32l-ripstop
   link:
     url: https://ablecarry.com/products/max-backpack-ripstop-black-32l
     kind: product-page

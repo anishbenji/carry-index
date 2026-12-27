@@ -122,6 +122,21 @@ A review, a shop or another site may give the volume of that exact version. Then
 names that source, as for weight, and the bag page credits it: "3 L per Example Reviews". A volume read on the maker's
 own pages has no credit line.
 
+### Estimated volume
+
+When no source gives a volume, it can be our own estimate. That is a choice someone writes in the data; code never works
+one out.
+
+```yaml
+volume_l: { estimate: 1.7 }
+```
+
+It needs the same check of the maker's page as a volume that is not stated, and cannot carry `expands_to_l`. Every version
+of a bag has the same estimate, or none has one. It reads "about 1.7 L" wherever it shows, and the bag page's source line is
+"our estimate", never the maker or a reviewer. The words are in one place, `ESTIMATE` in `apps/web/src/format.ts`. An estimate
+counts in sorting, filters, size groups and charts. It gives no weight per litre: a rate worked out from an estimate
+would look exact and could rank first.
+
 ### Expanded volume
 
 A build that expands can give the maker's larger figure beside its volume. Both are in litres, as printed.

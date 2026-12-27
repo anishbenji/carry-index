@@ -1,5 +1,6 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
+import { publishedLists } from "./drawing-catalogue.ts";
 import { KEEP_DRAWING } from "./launch.ts";
 import { ONE_PAGE_SITE } from "./one-page.ts";
 import { onlySplit } from "./ready.ts";
@@ -362,10 +363,12 @@ test.describe("on the published list's numbered pages", () => {
   }
 });
 
-for (const list of ["/slings", "/totes", "/duffels"])
-  test(`the cards of ${list} hold about the room they take once drawn`, { tag: "@once" }, async ({ page }) => {
-    // With another list's heights the cards moved what was on screen by hundreds of pixels each as they were drawn.
-    await page.setViewportSize({ width: 390, height: 800 });
+test("the cards of every published list hold about the room they take once drawn", { tag: "@once" }, async ({
+  page,
+}) => {
+  // With another list's heights the cards moved what was on screen by hundreds of pixels each as they were drawn.
+  await page.setViewportSize({ width: 390, height: 800 });
+  for (const list of publishedLists()) {
     await page.goto(list, { waitUntil: "load" });
     await expect(page.locator("[data-facets][data-ready]")).toBeVisible();
     await inArchivo(page);
@@ -376,5 +379,6 @@ for (const list of ["/slings", "/totes", "/duffels"])
       const drawn = cards.reduce((sum, card) => sum + card.getBoundingClientRect().height, 0);
       return { held, mean: drawn / cards.length };
     });
-    expect(Math.abs(held - mean) / mean, `${held} px held, ${mean} px drawn`).toBeLessThan(0.15);
-  });
+    expect.soft(Math.abs(held - mean) / mean, `${list}: ${held} px held, ${mean} px drawn`).toBeLessThan(0.15);
+  }
+});

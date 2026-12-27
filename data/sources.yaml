@@ -5282,6 +5282,12 @@ luggage-pros-peak-design-everyday-backpack-zip-20l:
   publisher: Luggage Pros
   archived: null
   last_ok: '2026-12-26'
+glazers-peak-design-everyday-backpack-zip-20l:
+  url: https://www.glazerscamera.com/products/everyday-bp-zip-20-v3-kelp
+  kind: retailer
+  publisher: Glazer's Camera
+  archived: null
+  last_ok: '2026-12-27'
 peak-design-everyday-messenger-13l:
   url: https://www.peakdesign.com/global/products/everyday-messenger
   kind: maker-page
@@ -5442,6 +5448,24 @@ able-carry-max-backpack-32l-ripstop:
   url: https://ablecarry.com/products/max-backpack-ripstop-black-32l
   kind: maker-page
   publisher: Able Carry
+  archived: null
+  last_ok: '2026-12-25'
+bellroy-tech-kit:
+  url: https://bellroy.com/products/tech-kit?size=standard
+  kind: maker-page
+  publisher: Bellroy
+  archived: null
+  last_ok: '2026-12-25'
+bellroy-tech-kit-compact:
+  url: https://bellroy.com/products/tech-kit?size=compact
+  kind: maker-page
+  publisher: Bellroy
+  archived: null
+  last_ok: '2026-12-25'
+bellroy-lite-tech-kit:
+  url: https://bellroy.com/products/lite-tech-kit
+  kind: maker-page
+  publisher: Bellroy
   archived: null
   last_ok: '2026-12-25'
 alpaka-traverse-backpack-30l:

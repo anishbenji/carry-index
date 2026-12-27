@@ -63,7 +63,7 @@ it("gives a fabric page's own section that fabric's heading, paragraph and two l
   );
   expect(words(section?.querySelector("h2"))).toBe("Canvas");
   expect(words(section?.querySelector(".lede"))).toMatch(
-    /^Waxed canvas is a cotton or polyester canvas dressed with wax, .+ See canvas construction and care and compare backpack fabrics\.$/,
+    /^Canvas can be cotton, polyester or a blend\. .+ See canvas construction and care and compare backpack fabrics\.$/,
   );
   expect([...(section?.querySelectorAll("a") ?? [])].map((a) => a.getAttribute("href"))).toEqual([
     "/fabrics/canvas",
@@ -309,8 +309,8 @@ describe("the chart's key and notes", () => {
 });
 
 it.each([
-  [12, "short", ["0 0 348 560", "0 0 1082 560"]],
-  [13, null, ["0 0 348 1000", "0 0 1082 1120"]],
+  [13, "short", ["0 0 348 560", "0 0 1082 560"]],
+  [14, null, ["0 0 348 1000", "0 0 1082 1120"]],
 ])("draws a chart of %i bags at its own height", async (count, className, boxes) => {
   const bags = Array.from({ length: count }, (_, i) => bag(`pack-${i}`, version("Only", "uhmwpe", 600 + 50 * i, 200)));
   const { dispose } = await fabricPage(bags);

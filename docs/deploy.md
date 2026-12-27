@@ -121,9 +121,12 @@ The workflow has five jobs.
 2. **`deploy`** needs `build` and runs only when the ref is `main`, in the environment `public-production`. It
    checks out the same commit, installs with `--ignore-scripts`, downloads `public-site` into the run temp folder
    (the folder and its report side by side; the download fails if the artifact's digest does not match what was
-   uploaded), waits for CI, compares the build with the live site (`id: compare`, skipped on manual runs), then reads the tip of
-   `main` with `git ls-remote`. An unreadable, empty or malformed tip, or a malformed run commit ID, fails the step.
-   A valid tip that differs from the run's commit sets `stale=true` and skips the gate and live size check. At the
+   uploaded) and waits for CI. It then reads the tip of `main` with `git ls-remote` (`id: tip-first`), compares the build
+   with the live site (`id: compare`, skipped on manual runs), and reads the tip again with the same script (`id: tip`).
+   The first check comes before any step that receives the Cloudflare token, the second right before the gate step.
+   In either, an unreadable, empty or malformed tip, or a malformed run commit ID, fails the step and the job.
+   A valid tip that differs from the run's commit sets that step's `stale=true`: the first skips the comparison, the
+   second skips the gate, live size and photo checks and is the job's `stale` output. At the
    tip, the gate step (`id: deploy`) runs unless the comparison said "same". The job uses the artifact built by
    `build`.
 
@@ -197,7 +200,7 @@ The workflow has five jobs.
      applying) or in another encoding, never serves the built file, or cannot be fetched. A timed-out request is
      treated as a stale page: asked again while the 90 seconds allow another round, then failed as `not the deployed
      build after 90 s`. A request that fails any other way, with no complete reply, fails at once.
-   - **Time.** Twenty-eight requests run at once (`LIVE_CONCURRENCY`), each with 6 seconds to finish
+   - **Time.** `LIVE_CONCURRENCY` requests run at once, each with 6 seconds to finish
      (`LIVE_REQUEST_TIMEOUT_MS`), and lines print in row order. The step stops after 4 minutes.
 
    It does not roll back: a red run is the signal, and the build stays live. `bun run size` measures the built files at
@@ -292,7 +295,7 @@ The workflow has five jobs.
 
 #### When nothing changed
 
-On a push and on the daily run, the compare step runs `node packages/deploy/src/bin.ts compare
+On a push and on the daily run, if the commit is still the tip of `main`, the compare step runs `node packages/deploy/src/bin.ts compare
 "$RUNNER_TEMP/public-site"`: check 1, the seal, the scan and the build-graph check (a failure fails the job, as it would
 in the gate step), then up to seven single reads from Cloudflare. It runs no Wrangler and changes nothing. It writes
 `same=true`, the only thing that skips the gate step, when all of this holds:
@@ -327,7 +330,7 @@ One deploy runs at a time and a running deploy is never cancelled (`concurrency:
 every gate run against `carry-journal` shares the one group `deploy-public-refs/heads/main`. If more runs arrive
 while one is deploying, they wait in the order they arrived (`queue: max`, up to 100 waiting runs; GitHub's default
 would keep only the newest waiting run, so a re-run of an old run could evict a newer one). Each runs in turn, and
-the tip-of-`main` check keeps stale commits out of the gate. A stale deploy run passes only if `overtaken` finds a
+the tip-of-`main` checks keep stale commits out of the compare and gate steps. A stale deploy run passes only if `overtaken` finds a
 push run for the current tip still waiting in GitHub. Runs on other branches have their own group, so a manual run
 there cannot displace a waiting `main` deploy. The group
 serialises the gate's own runs only: a promotion from the dashboard while a run is checking makes that run stop
@@ -548,7 +551,7 @@ the built `_headers` sets, or the photo Worker's for a photo; these are the same
 If any answer is wrong, it waits 5 seconds (`LIVE_RETRY_DELAY_MS`) and asks for the whole list again. The runs start
 after one pass with nothing wrong.
 
-A pass asks for 28 files at a time (`LIVE_CONCURRENCY`). All of this ends 90 seconds after the first request
+A pass asks for `LIVE_CONCURRENCY` files at a time. All of this ends 90 seconds after the first request
 (`LIVE_FRESH_WINDOW_MS`). A request waits at most 6 seconds, or what
 is left of the 90 if that is less, and none starts later. Every line below fails the check, and says what was seen, not
 why:

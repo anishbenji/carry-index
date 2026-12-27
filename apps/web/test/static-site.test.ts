@@ -5,7 +5,7 @@ import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSyn
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import type { PublicCatalogue, PublicModel, WeightChart } from "@cj/schema";
+import type { PublicBuild, PublicCatalogue, PublicModel, WeightChart } from "@cj/schema";
 import type { Element } from "happy-dom";
 import { Window } from "happy-dom";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
@@ -26,11 +26,12 @@ import { chartScale, light, night } from "../build/weight-scale.ts";
 import { bagStylesheet, buildSwitchCss, hasScopedSources, maxBuilds } from "../src/build-switch.ts";
 import { cardHrefs } from "../src/Card.tsx";
 import { pagePath } from "../src/content-routes.ts";
-import { combinedListings, directorySections, TYPE_SECTIONS } from "../src/directory.ts";
+import { combinedListings, directorySections, filterModels, TYPE_SECTIONS } from "../src/directory.ts";
 import { drawingScaleCss, drawingScales } from "../src/drawing-scale.ts";
 import { bagAlignCss, DRAWINGS, tiltedCss } from "../src/drawings.ts";
 import { approvals, approvedDrawing } from "../src/HomePage.tsx";
 import {
+  bagFabricPath,
   bagReferences,
   covers,
   externalHref,
@@ -47,7 +48,8 @@ import { initListing } from "../src/scripts/listing-dom.ts";
 import { GRAMS_PER_POUND } from "../src/scripts/units.ts";
 import type { Shape } from "../src/weight/draw.ts";
 import { draw, records } from "../src/weight/draw.ts";
-import { guidesFor } from "./density-guides.ts";
+import { crossedCaptions, guidesFor } from "./density-guides.ts";
+import { drawingKeys } from "./drawing-keys.ts";
 import { CATALOGUE } from "./fixtures.ts";
 import { readGeometry } from "./geometry-css.ts";
 import { nounUses, wordingReport } from "./noun-uses.ts";
@@ -61,7 +63,9 @@ vi.setConfig({ testTimeout: 20_000 });
 const app = fileURLToPath(new URL("../", import.meta.url));
 const repo = fileURLToPath(new URL("../../../", import.meta.url));
 const REAL_EXPORT = `${repo}packages/pipeline/src/cli/export.ts`;
-const sharedDrawings = shareDrawings();
+// The drawings are read and checked but not redrawn for download, which took half this file's setup: `drawings.test.ts`
+// loads every mapped bag the site's way and checks each file it serves and the hash in its address.
+const sharedDrawings = shareDrawings((cleaned) => cleaned);
 // Most tests below read this one build of the real site. Its export, drawings and pages together get the 30 s that a
 // test which builds the site itself has, so it runs before any test can do part of that work.
 beforeAll(async () => void (await siteOf()), 30_000);
@@ -248,7 +252,9 @@ const fabricIn = (catalogue: PublicCatalogue, fabric: string): PublicModel[] =>
 const reviewedPhonePairs = [
   "able-carry-daily-plus-21l / aer-city-pack-pro-2-20l",
   "able-carry-daily-plus-21l / ctactical-ct15-lite",
+  "able-carry-daily-plus-21l / ctactical-ct15-lite",
   "able-carry-daily-plus-21l / goruck-gr1-21l",
+  "able-carry-daily-plus-21l / pioneer-carry-threshold-pack",
   "able-carry-daily-plus-21l / troubadour-apex-backpack-4-0-22l",
   "able-carry-max-edc / evergoods-civic-travel-bag-26l",
   "aer-city-pack-2 / goruck-bullet-ruck-laptop-16l",
@@ -268,12 +274,15 @@ const reviewedPhonePairs = [
   "cotopaxi-allpa-35l-travel-pack / fyro-levo-36l",
   "ctactical-ct15-lite / dsptch-daypack",
   "ctactical-ct15-lite / fyro-tenax-22l",
+  "ctactical-ct15-lite / pioneer-carry-threshold-pack",
+  "ctactical-ct15-lite / pioneer-carry-threshold-pack",
   "ctactical-ct15-lite / troubadour-apex-backpack-4-0-22l",
   "ctactical-ct15-lite / troubadour-apex-backpack-4-0-22l",
   "ctactical-ct15-plus / ctactical-ct21-lite",
   "ctactical-ct15-plus / evergoods-civic-travel-bag-26l",
   "ctactical-ct15-plus / peak-design-travel-backpack-30l",
   "ctactical-ct21-lite / mission-workshop-meridian-ls",
+  "ctactical-ct21-lite / pioneer-carry-panda-pack-xl",
   "ctactical-ct21-lite / rework-toshi-pack-25l-v2",
   "ctactical-ct21-lite / thule-aion-travel-backpack-28l",
   "ctactical-ct21-plus / troubadour-apex-travel-backpack-33l",
@@ -284,42 +293,51 @@ const reviewedPhonePairs = [
   "evergoods-civic-travel-bag-26l / peak-design-travel-backpack-30l",
   "evergoods-mountain-panel-loader-22l / peak-design-city-backpack-22l",
   "evergoods-mountain-panel-loader-22l / ula-cicada-22l",
+  "fyro-tenax-22l / pioneer-carry-threshold-pack",
   "fyro-tenax-22l / troubadour-apex-backpack-4-0-22l",
   "goruck-bullet-ruck-classic-15l / peak-design-city-backpack-15l",
   "goruck-bullet-ruck-laptop-16l / goruck-gr0-x-pac-16l",
   "matador-24l-adventure-pack / rework-toshi-pack-25l-v2",
   "peak-design-city-backpack-22l / ula-cicada-22l",
   "pioneer-carry-panda-pack / rework-toshi-pack-25l-v2",
+  "pioneer-carry-panda-pack-xl / scarters-terminal-backpack-v1",
+  "pioneer-carry-threshold-pack / troubadour-apex-backpack-4-0-22l",
 ];
 const reviewedWidePairs = [
   "aer-city-pack-2 / goruck-bullet-ruck-laptop-16l",
   "aer-city-pack-2 / goruck-gr0-x-pac-16l",
   "aer-city-pack-2 / troubadour-apex-slim-backpack-16l",
   "aer-city-pack-pro-2-24l / matador-24l-adventure-pack",
+  "ctactical-ct15-lite / dsptch-daypack",
+  "ctactical-ct15-lite / pioneer-carry-threshold-pack",
+  "ctactical-ct15-lite / pioneer-carry-threshold-pack",
   "ctactical-ct15-lite / troubadour-apex-backpack-4-0-22l",
   "ctactical-ct15-plus / peak-design-travel-backpack-30l",
   "evergoods-mountain-panel-loader-22l / peak-design-city-backpack-22l",
+  "fyro-tenax-22l / troubadour-apex-backpack-4-0-22l",
+  "peak-design-city-backpack-22l / ula-cicada-22l",
 ];
 const reviewedSlingPairs = {
   348: [
-    "aer-city-sling-3 / aer-day-sling-4",
-    "aer-street-sling / alpaka-flight-sling-2l",
-    "aer-street-sling / alpaka-momentum-sling",
     "aer-street-sling / pioneer-carry-a4u-sling-2-0",
     "alpaka-flight-sling-pro-2-5l / tomtoc-explorer-t21-s",
     "bellroy-venture-hip-pack-1-5l / fyro-citta-sling-1l",
-    "bellroy-venture-ready-sling-2-5l / thule-aion-sling-2l",
+    "bellroy-venture-ready-sling-2-5l / peak-design-city-sling-2l",
+    "peak-design-city-sling-2l / thule-aion-sling-2l",
   ],
   1082: ["aer-day-sling-4-max / rework-toshi-sling-6l-v2", "aer-street-sling / pioneer-carry-a4u-sling-2-0"],
 };
 /** The bags on a list's weight chart. */
 function weighed(list: "backpacks" | "slings" | "pouches" | "totes" | "duffels") {
   const catalogue = realCatalogue();
-  const type = { pouches: "pouch", totes: "tote", duffels: "duffel" }[list as string];
-  if (type) return catalogue.models.filter((m) => m.category === type && m.builds.length > 0);
-  return list === "slings"
-    ? catalogue.models.filter((m) => ["sling", "crossbody", "hip-pack"].includes(m.category) && m.builds.length > 0)
-    : backpacksIn(catalogue);
+  if (list === "backpacks") return backpacksIn(catalogue);
+  const types: readonly string[] = {
+    slings: ["sling", "crossbody", "hip-pack"],
+    pouches: ["pouch"],
+    totes: ["tote"],
+    duffels: ["duffel", "weekender"],
+  }[list];
+  return catalogue.models.filter((m) => types.includes(m.category) && m.builds.length > 0);
 }
 it("pins the owner's volume breaks on the real catalogue", async () => {
   const breaks: Record<string, [number, number] | null> = {};
@@ -344,6 +362,48 @@ it("pins the owner's volume breaks on the real catalogue", async () => {
     "totes.html": [32, 55],
   });
 });
+
+it("gives lists of 13 bags or fewer the half-height chart", async () => {
+  const short: string[] = [];
+  for (const { file, page } of sitePages(realCatalogue())) {
+    if (page.kind !== "backpacks" || !page.models.length || page.fallback) continue;
+    const { files, frame } = await weightAssets(page.models, page.group?.scale, page.fabric?.id);
+    const { models }: WeightChart = JSON.parse(files.get(frame.url.slice(1)) ?? "");
+    expect(frame.short, `${file}: ${models.length} bags`).toBe(models.length <= 13);
+    if (frame.short) short.push(file);
+  }
+  expect(
+    short.sort((a, b) => a.localeCompare(b)),
+    "The owner chose 13 as the most bags on the half-height chart (26 Dec 2026).",
+  ).toEqual(["backpacks/canvas.html", "backpacks/ecopak.html", "duffels.html", "pouches.html", "totes.html"]);
+});
+
+// The owner accepted these without a name on a 320 px page (26 Dec 2026).
+it.each([
+  ["duffels.html", false, ["peak-design-travel-duffel-80l", "peak-design-travel-weekender-25l"]],
+  ["duffels.html", true, ["peak-design-travel-duffel-80l", "peak-design-travel-weekender-25l"]],
+  ["backpacks/canvas.html", false, ["evergoods-civic-travel-bag-20l"]],
+  ["backpacks/canvas.html", true, ["evergoods-civic-travel-bag-20l", "goruck-bullet-ruck-double-compartment-18l"]],
+] as const)(
+  "names every bag on the half-height chart of %s but the accepted ones (imperial: %s)",
+  async (file, imperial, accepted) => {
+    const page = sitePages(realCatalogue()).find((spec) => spec.file === file)?.page;
+    if (page?.kind !== "backpacks") throw new Error(`no ${file}`);
+    const { files, frame } = await weightAssets(page.models, page.group?.scale, page.fabric?.id);
+    const { models, scale }: WeightChart = JSON.parse(files.get(frame.url.slice(1)) ?? "");
+    const bags = records(models);
+    const unnamed = async (width: number) => {
+      const { packed } = await draw(bags, width, 560, null, imperial, false, async () => {}, undefined, scale);
+      const named = new Set(packed.map(([i]) => i));
+      return bags.flatMap(({ slug }, i) => (named.has(i) ? [] : slug)).sort((a, b) => a.localeCompare(b));
+    };
+    // The widths the page gives the drawing at 320 and 390 px.
+    expect(await unnamed(278)).toEqual(accepted);
+    expect(await unnamed(348)).toEqual([]);
+    const { shapes } = await draw(bags, 348, 560, null, imperial, false, async () => {}, undefined, scale);
+    expect(crossedCaptions(shapes)).toEqual([]);
+  },
+);
 
 it.each([
   ["backpacks", 348],
@@ -379,8 +439,8 @@ it.each([
     const guides = guidesFor(axes, imperial ? "L/lb" : "g/L", builds);
     expect(captions.toSorted((a, b) => a - b)).toEqual(guides.toSorted((a, b) => a - b));
     const [low, high] = [Math.min(...values), Math.max(...values)];
-    // One guide lies past each end. Only the slings' densest may instead pass through the densest mark, at 200 g/L.
-    const atEdge = (v: number) => list === "slings" && v === (imperial ? low : high);
+    // One guide lies past each end. Only two may instead pass through the densest mark: slings' 200 and duffels' 50 g/L.
+    const atEdge = (v: number) => (list === "slings" || list === "duffels") && v === (imperial ? low : high);
     // The densest pouch holds under a litre per pound, and no whole number of litres per pound lies past 1.
     const first = list === "pouches" && imperial ? 0 : 1;
     expect(captions.filter((v) => atEdge(v) || (imperial ? v < low : v > high))).toHaveLength(first);
@@ -430,8 +490,12 @@ it.each([
   expect(overlappingPairs.sort((a, b) => a.localeCompare(b))).toEqual(reviewed);
   // A bag with no stated volume has no place on the chart.
   const placed = models.filter((m) => m.builds.some((b) => b.capacityLitres !== null));
+  // The owner accepted this pouch without a name on a phone (27 Dec 2026: "Yes for 1-9").
+  const unnamed = list === "pouches" && width === 348 ? ["evergoods-civic-access-pouch-1l"] : [];
   if (list !== "backpacks" && list !== "slings")
-    expect(new Set(result.packed.map(([i]) => bags[i]?.slug))).toEqual(new Set(placed.map((m) => m.slug)));
+    expect(new Set(result.packed.map(([i]) => bags[i]?.slug))).toEqual(
+      new Set(placed.map((m) => m.slug).filter((slug) => !unnamed.includes(slug))),
+    );
   const active = new Set(bags.slice(0, 12).map((b) => b.slug));
   const filtered = await draw(bags, width, height, active, false, false, async () => {}, undefined, scale);
   expect(filtered.screen.map((s) => s.dots)).toEqual(result.screen.map((s) => s.dots));
@@ -784,7 +848,7 @@ describe("staticSite", () => {
     expect(emitted.filter((file) => file.startsWith("bags/")).sort(byName)).toEqual(
       slugs.map((slug) => `bags/${slug}.html`).sort(byName),
     );
-    expect(Object.keys(DRAWINGS).sort(byName)).toEqual(slugs);
+    expect(Object.keys(DRAWINGS).sort(byName)).toEqual(drawingKeys(models).sort(byName));
     const win = new Window();
     try {
       const parse = (file: string) => new win.DOMParser().parseFromString(sources.get(file) ?? "", "text/html");
@@ -1058,22 +1122,26 @@ describe("staticSite", () => {
     expect(hipPacks?.textContent).toBe("Hip packs");
     expect(bags.querySelector("#totes-h")?.innerHTML).toBe('<a href="/totes">Totes</a>');
     expect(bags.querySelector("#duffels-h")?.innerHTML).toBe('<a href="/duffels">Duffels</a>');
-    for (const type of ["messengers", "briefcases", "weekenders"]) {
+    const weekenders = bags.querySelector("#weekenders-h a");
+    expect(weekenders?.getAttribute("href")).toBe("/duffels#type=weekender");
+    expect(weekenders?.textContent).toBe("Weekenders");
+    expect(weekenders?.getAttribute("aria-label")).toBe("Weekenders, on the Duffels and weekenders page");
+    for (const type of ["messengers", "briefcases"]) {
       expect(bags.querySelector(`#${type}-h`), type).not.toBeNull();
       expect(bags.querySelector(`#${type}-h a`), type).toBeNull();
     }
   }, 30_000);
 
   it.each([
-    ["tote", "totes", "Totes"],
-    ["duffel", "duffels", "Duffels"],
+    [["tote"], "totes", "Totes", "Totes"],
+    [["duffel", "weekender"], "duffels", "Duffels", "Duffels and weekenders"],
   ])(
-    "lists exactly the live bags of type %s at /%s, reached from /bags, the home page and the sitemap but not a footer",
-    async (type, list, title) => {
+    "lists exactly the live bags of types %s at /%s, reached from /bags, the home page and the sitemap but not a footer",
+    async (types, list, name, title) => {
       const { sources } = await siteOf();
       const parse = (file: string) =>
         new new Window().DOMParser().parseFromString(sources.get(file) ?? "", "text/html");
-      const live = realCatalogue().models.filter((m) => m.category === type && m.builds.length > 0);
+      const live = realCatalogue().models.filter((m) => types.includes(m.category) && m.builds.length > 0);
       expect(live.length).toBeGreaterThan(0);
       const page = parse(`${list}.html`);
       const slugs = live.map(({ slug }) => slug).sort((a, b) => a.localeCompare(b));
@@ -1090,7 +1158,7 @@ describe("staticSite", () => {
       for (const file of ["index.html", "bags.html", "slings.html", "totes.html", "duffels.html"])
         expect(parse(file).querySelector(`footer a[href="/${list}"]`), file).toBeNull();
       const count = parse("index.html").querySelector(`.counts a[href="/${list}"]`);
-      expect(count?.textContent).toBe(`${live.length} ${title}`);
+      expect(count?.textContent).toBe(`${live.length} ${name}`);
     },
     30_000,
   );
@@ -1119,41 +1187,133 @@ describe("staticSite", () => {
     }
   }, 30_000);
 
-  it("lists the live Graflyte bags on the Graflyte note, and points each fabric page's note to its backpacks and every bag in it (D115)", async () => {
+  it("lists every bag in each fabric on its note, and points a fabric with a backpack page to it and to every bag in it (D115)", async () => {
     const { sources } = await siteOf();
     const parse = (file: string) => new new Window().DOMParser().parseFromString(sources.get(file) ?? "", "text/html");
-    const graflyte = parse("fabrics/graflyte.html").querySelector("h2#fabric-bags");
-    expect(graflyte?.textContent).toBe("Bags in Graflyte");
     const { models } = realCatalogue();
+    const bagHref = ({ slug }: { slug: string }) => `/bags/${slug}`;
     const inFabric = (fabric: RegExp) =>
       models.filter((m) => m.builds.some((b) => b.shellFabrics.some((f) => fabric.test(f.style))));
-    const brands = (bags: PublicModel[]) =>
-      [...new Set(bags.flatMap((m) => (m.collab ? [m.brand, m.collab] : [m.brand])))].sort((a, b) =>
-        a < b ? -1 : a > b ? 1 : 0,
+    const aToZ = (a: string, b: string) => a.localeCompare(b, "en", { sensitivity: "base" });
+    // Read off each version's main fabrics, so a mistake in the site's own fabric filter shows here.
+    const families: Record<string, RegExp> = {
+      canvas: /^canvas$/,
+      ecopak: /^ECOPAK$/,
+      graflyte: /^ALUULA$/,
+      polyester: /^polyester$/,
+      uhmwpe: /^(?:ULTRA T?X|ALUULA|Axodyne|Ultradyne|Dyneema Composite)$/,
+      "x-pac": /^X-Pac$/,
+      ultra: /^ULTRA T?X$/,
+    };
+    const STATUS = /(?:^|, )(limited edition|discontinued)(?=, |$)/g;
+    const listedOn = new Map<string, string[]>();
+    for (const [id, family] of Object.entries(families)) {
+      // X-Pac's and ULTRA's bags have a page of their own.
+      const own = id === "x-pac" || id === "ultra";
+      const doc = parse(`fabrics/${id}${own ? "-makers" : ""}.html`);
+      const list = [...doc.querySelectorAll(own ? "main h2, main li" : "section:has(> h2#fabric-bags) :is(h3, li)")];
+      const makers: string[] = [];
+      const rows: { row: string; text: string; label: string | null; before: string; after: string }[] = [];
+      for (const el of list) {
+        if (el.id === "fabric-bags") break;
+        if (el.tagName !== "LI") {
+          makers.push(el.textContent ?? "");
+          continue;
+        }
+        const style = el.querySelector("strong")?.textContent?.replace(/:$/, "");
+        for (const a of el.querySelectorAll("a")) {
+          rows.push({
+            row: `${makers.at(-1)} | ${style} | ${a.getAttribute("href")}`,
+            text: a.textContent ?? "",
+            label: a.getAttribute("aria-label"),
+            before: el.textContent ?? "",
+            after: a.nextSibling?.textContent ?? "",
+          });
+        }
+      }
+      const expected = models.flatMap((m) => {
+        const used = m.builds.filter((b) => b.shellFabrics.some((f) => family.test(f.family)));
+        const styleOf = (b: PublicBuild) => [...new Set(b.shellFabrics.map((f) => f.style))].join(" and ");
+        return [...new Set(used.map(styleOf))].flatMap((style) => {
+          const builds = used.filter((b) => styleOf(b) === style);
+          const href = `${bagHref(m)}${builds.length === 1 && m.builds.length > 1 ? `#v-${builds[0]?.slug}` : ""}`;
+          return [m.brand, ...(m.collab ? [m.collab] : [])].map((maker) => ({
+            maker,
+            row: `${maker} | ${style} | ${href}`,
+            name: m.name,
+            builds,
+          }));
+        });
+      });
+      expect(expected.length, id).toBeGreaterThan(0);
+      expect(rows.map(({ row }) => row).sort(aToZ), id).toEqual(expected.map(({ row }) => row).sort(aToZ));
+      expect(makers, id).toEqual([...new Set(expected.map(({ maker }) => maker))].sort(aToZ));
+      for (const { row, name, builds } of expected) {
+        const shown = rows.find((r) => r.row === row);
+        if (!shown) throw new Error(row);
+        // The whole name, or only its size after the name the sizes share. Read on its own, the link still names the bag.
+        expect(name.endsWith(shown.text), row).toBe(true);
+        expect(shown.label ?? shown.text, row).toBe(name);
+        expect(shown.before, row).toContain(name.slice(0, name.length - shown.text.length));
+        // Every status the row gives, on the versions it names or on all of them, is what each version's record says.
+        const parts = (/^ \((.*?)\)(?=, | and |\.$)/.exec(shown.after)?.[1] ?? "").split("; ").filter(Boolean);
+        const named = parts.map((part) => ({
+          names: part
+            .replace(STATUS, "")
+            .split(/, | and /)
+            .filter(Boolean),
+          words: [...part.matchAll(STATUS)].map((match) => match[1]),
+        }));
+        const versions = builds.map((b) => b.shortName ?? b.name);
+        for (const { names, words } of named) {
+          expect(words.length, row).toBeGreaterThan(0);
+          expect(
+            names.filter((version) => !versions.includes(version)),
+            row,
+          ).toEqual([]);
+        }
+        for (const b of builds) {
+          const said = named.filter(({ names }) => !names.length || names.includes(b.shortName ?? b.name));
+          expect(
+            said.flatMap(({ words }) => words),
+            `${row} ${b.slug}`,
+          ).toEqual([...(b.limited ? ["limited edition"] : []), ...(b.discontinued ? ["discontinued"] : [])]);
+        }
+      }
+      for (const { row } of rows) {
+        const [path, anchor] = row.split(" | ")[2]?.split("#") ?? [];
+        if (anchor) expect(sources.get(`${path?.slice(1)}.html`)?.includes(`id="${anchor}"`), row).toBe(true);
+      }
+      listedOn.set(id, [...new Set(rows.map(({ row }) => row.split(" | ")[2]?.replace(/#.*/, "") ?? ""))]);
+      if (!own) continue;
+      // The note names each maker, and each name opens that maker on the page.
+      const links = [...parse(`fabrics/${id}.html`).querySelectorAll(`h2#makers + p a`)];
+      expect(
+        links.map((a) => [a.textContent, a.getAttribute("href")]),
+        id,
+      ).toEqual(
+        [...doc.querySelectorAll("main h2:not(#fabric-bags)")].map((h2) => [
+          h2.textContent,
+          `/fabrics/${id}-makers#${h2.id}`,
+        ]),
       );
-    const graflyteBags = inFabric(/\bGraflyte\b/i);
-    expect(graflyteBags.length).toBeGreaterThan(0);
-    expect(
-      [...(graflyte?.nextElementSibling?.querySelectorAll("li") ?? [])].map((li) => [
-        li.textContent,
-        [...li.querySelectorAll("a")].map((a) => a.getAttribute("href")),
-      ]),
-    ).toEqual(
-      brands(graflyteBags).map((brand) => {
-        const bags = graflyteBags
-          .filter((m) => m.brand === brand || m.collab === brand)
-          .sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
-        return [`${brand}: ${bags.map((m) => m.name).join(", ")}`, bags.map((m) => `/bags/${m.slug}`)];
-      }),
-    );
-    const ultra = parse("fabrics/ultra.html").querySelector("h2#fabric-bags + p");
-    const makers = brands(inFabric(/^ULTRA\b/i));
-    expect(makers.length).toBeGreaterThan(1);
-    const names = new Intl.ListFormat("en-GB").format(makers);
-    expect(ultra?.textContent).toBe(`${names} make bags in ULTRA. See every bag in ULTRA.`);
-    expect([...(ultra?.querySelectorAll("a") ?? [])].map((link) => link.getAttribute("href"))).toEqual([
-      "/bags?fabric=ultra",
-    ]);
+    }
+    // A bag page's fabric opens a note that lists the bag, itself or on its makers page; the nylons' lead to the filtered list.
+    for (const m of models) {
+      for (const b of m.builds) {
+        for (const f of b.shellFabrics) {
+          const id = bagFabricPath(f.style, b)?.match(/^\/fabrics\/([a-z-]+)/)?.[1];
+          if (id === undefined) continue;
+          const bags = listedOn.get(id) ?? filterModels(models, `?fabric=${id.replace("-makers", "")}`).map(bagHref);
+          expect(bags, `${m.slug} ${b.slug} ${id}`).toContain(bagHref(m));
+        }
+      }
+    }
+    for (const id of ["ultra", "ultra-makers"]) {
+      const line = parse(`fabrics/${id}.html`).querySelector("h2#fabric-bags + p");
+      expect(line?.textContent, id).toBe("See every bag in ULTRA.");
+      expect(line?.querySelector("a")?.getAttribute("href"), id).toBe("/bags?fabric=ultra");
+    }
     const pages: Record<string, string> = {
       uhmwpe: "UHMWPE",
       nylon: "nylon",
@@ -1177,6 +1337,7 @@ describe("staticSite", () => {
       const name = pages[id];
       const listsBags =
         id === "graflyte" ||
+        id === "polyester" ||
         id === "ultra" ||
         (id === "dcf" && inFabric(/\b(?:DCF|Dyneema Composite Fabric)\b/i).length > 0) ||
         name !== undefined;

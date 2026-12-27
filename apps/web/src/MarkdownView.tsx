@@ -236,6 +236,7 @@ function InlineNode(props: { inline: Inline; cite: boolean }): JSX.Element {
       return (
         <a
           href={inline.href}
+          aria-label={inline.label}
           data-cite={(props.cite || inline.cite === true) && inline.href.startsWith("https://") ? "" : undefined}
         >
           <InlineContent content={inline.content} />

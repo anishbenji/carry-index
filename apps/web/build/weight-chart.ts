@@ -3,7 +3,7 @@ import type { Fabric, PublicBuild, PublicModel, WeightChart } from "@cj/schema";
 import { chartName } from "../src/chart.ts";
 import { buildFabrics, fabricNames, formatFabric } from "../src/format.ts";
 import { formatPounds } from "../src/scripts/units.ts";
-import { allVersions, isSized, modelSummary, sizedModels, versionName } from "../src/view.ts";
+import { allVersions, estimateOf, isSized, modelSummary, sizedModels, versionName } from "../src/view.ts";
 import type { Shape } from "../src/weight/draw.ts";
 import { draw, records } from "../src/weight/draw.ts";
 import type { ScaleName } from "./weight-scale.ts";
@@ -37,8 +37,16 @@ function rays(
     .join("");
 }
 
+const volumeWords = (model: PublicModel): [] | [string] => {
+  const words = estimateOf(model);
+  return words ? [words] : [];
+};
+
+/** A bag's name beside its mark, with its volume when that is our estimate. */
+const chartLabel = (model: PublicModel) => [chartName(model), ...volumeWords(model)].join(", ");
+
 /** The most bags a half-height chart holds. */
-const SHORT_CHART = 12;
+const SHORT_CHART = 13;
 
 /**
  * `oneFabric` is the fabric every version listed shares: the readout names each bag's versions in place of it. A version
@@ -52,7 +60,7 @@ export async function weightAssets(models: readonly PublicModel[], scale: ScaleN
   const points: WeightChart["models"] = source.map((m) => [
     m.slug,
     `${m.brand} ${m.name}`,
-    chartName(m),
+    chartLabel(m),
     ["structured", "ultralight", "packable"].indexOf(m.buildClass),
     m.builds
       .filter(isSized)
@@ -68,6 +76,7 @@ export async function weightAssets(models: readonly PublicModel[], scale: ScaleN
           ...(name === undefined ? ([] as const) : ([name] as const)),
         ]);
       }),
+    ...volumeWords(m),
   ]);
   const bags = records(points);
   const dimensions = chartScale(bags, scale);

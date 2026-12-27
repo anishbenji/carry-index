@@ -14,6 +14,7 @@ export interface BagRecord {
   shortName: string;
   classIdx: number; // 0 structured, 1 ultralight, 2 packable
   builds: BuildPt[];
+  volume?: string | undefined; // in words, where it is our estimate
   minL: number;
   maxL: number;
   minG: number;
@@ -157,7 +158,12 @@ export function boxesHit(a: Box, b: Box, pad = 0): boolean {
   return a.x - pad < b.x + b.w && b.x - pad < a.x + a.w && a.y - pad < b.y + b.h && b.y - pad < a.y + a.h;
 }
 
+/** The longest pointer, in px, a name may get by moving others or by being moved. */
+const NEAR = 60;
+
 const span = ({ x1, y1, x2, y2 }: Line) => length(x2 - x1, y2 - y1);
+
+const reach = ({ leader }: CandResult) => (leader ? span(leader) : 0);
 
 function segHitsBox({ x1, y1, x2, y2 }: Line, b: Box, pad: number): boolean {
   const dx = x2 - x1;
@@ -315,7 +321,15 @@ export async function placeLabels(
   };
 
   // Build valid anchors for each active bag (lightest dot, heaviest dot, build dots, plus points along range bar!)
-  const spots = activeBags.map((sb) => {
+  interface Spot {
+    sb: ScreenBag;
+    anchors: Anchor[];
+    variants: { lines: string[]; w: number }[];
+    crowd: number;
+    /** Once no place was free for the name: those clear of the marks and captions. */
+    clear?: CandResult[];
+  }
+  const spots = activeBags.map((sb): Spot => {
     const owner = sb.bag.idx;
     const text = sb.bag.shortName;
     const variants = [[text], wrapTwoLines(text)].flatMap((lines) =>
@@ -389,52 +403,18 @@ export async function placeLabels(
       (o) => o.owner !== owner && (o.dot ? segDistPt(l, o.cx, o.dot.y) <= o.dot.r + 2.2 : segHitsBox(l, o, 1.0)),
     );
 
-  // Leave room for the 3.5 px text halo, half the pointer stroke and coordinate rounding.
-  const blocked = (box: Box, leader: Line | null): boolean =>
-    placed.some(
-      (other) =>
-        boxesHit(box, other.box, 1.5) ||
-        (other.leader && segHitsBox(other.leader, box, 3.5)) ||
-        (leader && (segHitsBox(leader, other.box, 3.5) || (other.leader && segsNear(leader, other.leader, 2.2)))),
-    );
+  /** Whether a pointer runs across a guide's caption. */
+  const onCaption = (l?: Line | null) => captionBoxes.some((caption) => l && segHitsBox(l, caption, 1));
+  let pass = 0;
 
-  // Candidate generator for a single bag
   // Shorter phone pointers need more choices near the mark than at the edge.
   const radii =
     zoomed || plot.width <= 500
       ? [15, 20, 25, 30, 35, 43, 51, 62, 73, 87, 100]
       : Array.from({ length: 28 }, (_, i) => 15 + i * 6);
   // Angles in radians: horizontal first, then shallow diagonals, then steeper, then vertical
-  const baseAnglesRight = [0, -0.24, 0.24, -0.52, 0.52, -0.85, 0.85, -1.25, 1.25, -Math.PI / 2, Math.PI / 2];
-  const baseAnglesLeft = baseAnglesRight.map((angle, i) => (i < 9 ? Math.PI - angle : angle));
+  const slants = [0, -0.24, 0.24, -0.52, 0.52, -0.85, 0.85, -1.25, 1.25, -Math.PI / 2, Math.PI / 2];
   const verticalAngles = [-Math.PI / 2, Math.PI / 2, -1.3, 1.3, -1.84, 1.84];
-
-  function buildCandidate(
-    a: Anchor,
-    lines: string[],
-    w: number,
-    dx: number,
-    dy: number,
-    adjacent: boolean,
-    forceAlign?: "left" | "right" | "center",
-  ): CandResult {
-    const cx = a.x + dx;
-    const cy = a.y + dy;
-    // Text is 12 px, and two lines sit 15 px apart.
-    const h = lines.length === 1 ? 16 : 33;
-    const align = forceAlign ?? (dx >= 0 ? "left" : "right");
-    const [bx, lx] =
-      align === "center" ? [cx - w / 2, cx] : align === "left" ? [cx, cx + 3] : ([cx - w, cx - 3] as const);
-    const by = cy - h / 2;
-    const ly = lines.length === 1 ? cy + 4 : by + 13;
-    const box: Box = { x: bx, y: by, w, h };
-
-    // Target edge on label box
-    const tx = align === "left" ? bx - 2 : align === "right" ? bx + w + 2 : cx;
-    const ty = align === "center" ? (dy < 0 ? by + h + 2 : by - 2) : cy;
-    const beside = adjacent || length(tx - a.x, ty - a.y) <= 6;
-    return { box, x: lx, y: ly, lines, align, leader: beside ? null : { x1: a.x, y1: a.y, x2: tx, y2: ty } };
-  }
 
   // An adjacent name must read as belonging to its own mark.
   const boxCloserToOther = (owner: number, a: Anchor, box: Box, hasLeader: boolean): boolean => {
@@ -449,18 +429,45 @@ export async function placeLabels(
     });
   };
 
-  /** The first clear place for a name: on one line before two, or with `nearest`, by reach, with a pointer under `max`. */
-  function findSlotForBag(
-    { sb, anchors, variants }: (typeof spots)[number],
-    nearest: boolean,
-    max: number,
-  ): CandResult | null {
+  /**
+   * Puts a name in the first clear place: on one line before two, or with a pointer under `max`, by reach. From the third
+   * pass a single name in the way moves to another place if it can, and so on. A name that finds no such place stays
+   * where it is. Each bag gets one try, kept in `moved` even if it fails: more would take seconds on a crowded chart.
+   */
+  function place(spot: Spot, max: number, moved = new Set<number>()): boolean {
+    const { sb, anchors, variants } = spot;
     const owner = sb.bag.idx;
+    moved.add(owner);
+    const put = (cand: CandResult): boolean => {
+      const { box, leader } = cand;
+      if (reach(cand) >= max || (pass > 2 && onCaption(leader))) return false;
+      let other: PlacedLabel | undefined;
+      for (const p of placed) {
+        // Leave room for the 3.5 px text halo, half the pointer stroke and coordinate rounding.
+        if (
+          p.bagIdx === owner ||
+          !(
+            boxesHit(box, p.box, 1.5) ||
+            (p.leader && segHitsBox(p.leader, box, 3.5)) ||
+            (leader && (segHitsBox(leader, p.box, 3.5) || (p.leader && segsNear(leader, p.leader, 2.2))))
+          )
+        )
+          continue;
+        if (pass < 2 || other || moved.has(p.bagIdx)) return false;
+        other = p;
+      }
+      const before = placed;
+      placed = [...placed.filter((p) => p !== other && p.bagIdx !== owner), { ...cand, bagIdx: owner }];
+      const done = !other || spots.some((next) => next.sb.bag.idx === other?.bagIdx && place(next, NEAR, moved));
+      if (!done) placed = before;
+      return done;
+    };
+    if (spot.clear) return spot.clear.some(put);
+
+    const clear: CandResult[] = [];
     // At 0 the name sits beside its mark.
-    const reaches = [0, ...radii];
-    const tries = nearest
-      ? reaches.flatMap((r) => variants.map((name) => ({ ...name, r })))
-      : variants.flatMap((name) => reaches.map((r) => ({ ...name, r })));
+    const tries = [0, ...radii].flatMap((r) => variants.map((name) => ({ ...name, r })));
+    if (max === Infinity) tries.sort((a, b) => a.lines.length - b.lines.length);
 
     for (const { lines, w, r } of tries) {
       // A pointer to two lines, centred, ends 18.5 px short of its reach.
@@ -468,80 +475,78 @@ export async function placeLabels(
       for (const [ai, a] of anchors.entries()) {
         if (r > 120 && ai >= 4) break;
         for (const [side, dir] of a.sides.entries()) {
-          if (!r) {
-            if (!dir) continue;
-            const cand = buildCandidate(a, lines, w, dir * (a.r + 5), 0, true);
-            if (!boxHitsStatic(cand.box) && !boxCloserToOther(owner, a, cand.box, false) && !blocked(cand.box, null))
-              return cand;
-            continue;
-          }
           // Start with short pointers and keep them on the open side of a crowded range.
-          const angles = !dir ? verticalAngles : dir > 0 ? baseAnglesRight : baseAnglesLeft;
+          const angles = dir ? slants : verticalAngles;
           // Straight up and down are the same on both sides.
-          for (const [angIdx, ang] of angles.entries()) {
+          for (const [angIdx, ang] of (r ? angles : dir ? [0] : []).entries()) {
             if ((side && angIdx >= 9) || (r > 135 && dir && angIdx > 4)) break;
-            const dx = Math.cos(ang) * r;
+            const dx = (dir || 1) * (r ? Math.cos(ang) * r : a.r + 5);
             const dy = Math.sin(ang) * r;
-            // For vertical/near-vertical leaders, try center, left, and right alignment so the label can extend into open space above/below a neighbour
-            const aligns: Array<"left" | "right" | "center" | undefined> =
-              Math.abs(dx) < 8 ? ["center", "left", "right"] : [undefined];
-            for (const forceAlign of aligns) {
-              const cand = buildCandidate(a, lines, w, dx, dy, false, forceAlign);
+            const cx = a.x + dx;
+            const cy = a.y + dy;
+            // Text is 12 px, and two lines sit 15 px apart.
+            const h = lines[1] ? 33 : 16;
+            const by = cy - h / 2;
+            // Where the name runs from the pointer's end: 1 right, -1 left, 0 centred. A steep pointer can take any.
+            const runs = r && Math.abs(dx) < 8 ? [0, 1, -1] : [dx < 0 ? -1 : 1];
+            for (const to of runs) {
+              const box = { x: cx + ((to - 1) * w) / 2, y: by, w, h };
+              // A pointer ends 2 px from the near edge of the name.
+              const leader = r
+                ? {
+                    x1: a.x,
+                    y1: a.y,
+                    x2: cx - to * 2,
+                    y2: to ? cy : cy - Math.sign(dy) * (h / 2 + 2),
+                  }
+                : null;
               if (
-                !cand.leader ||
-                span(cand.leader) >= max ||
-                boxHitsStatic(cand.box) ||
-                boxCloserToOther(owner, a, cand.box, true)
+                boxHitsStatic(box) ||
+                boxCloserToOther(owner, a, box, !!r) ||
+                (leader && (span(leader) <= 6 || segHitsBox(leader, box, 1) || leaderHitsStatic(owner, leader)))
               )
                 continue;
-              if (segHitsBox(cand.leader, cand.box, 1) || leaderHitsStatic(owner, cand.leader)) continue;
-              if (!blocked(cand.box, cand.leader)) return cand;
+              const cand: CandResult = {
+                box,
+                x: cx + to * 3,
+                y: lines[1] ? by + 13 : cy + 4,
+                lines,
+                align: to ? (to < 0 ? "right" : "left") : "center",
+                leader,
+              };
+              if (put(cand)) return true;
+              clear.push(cand);
             }
           }
         }
       }
     }
-
-    return null;
+    // Only names move, so the next look needs just these, the shortest pointers first.
+    if (max === Infinity) spot.clear = clear.sort((a, b) => reach(a) - reach(b));
+    return false;
   }
 
-  let first = placed;
-  // An early name can take the only place a later bag has. Where one or two bags miss out, try once more with them
-  // first, and keep that only if no other bag loses its name. With more left out, a second try never helped.
-  for (const again of [false, true]) {
-    first = placed;
-    placed = [];
-    // On wide plots prioritise the busiest columns. On phones the outer names fit more often.
-    spots.sort(
-      (a, b) =>
-        (again || plot.width > 500 ? b.crowd - a.crowd : a.crowd - b.crowd) ||
-        a.anchors.length - b.anchors.length ||
-        (a.sb.bag.slug < b.sb.bag.slug ? -1 : 1),
-    );
-    const left = new Set(spots);
-    // Once the names have their places, those with a pointer move to a nearer one where they can, which can make room for
-    // the bags still without a name.
-    for (const nearest of [false, true])
-      for (const spot of spots) {
-        const bagIdx = spot.sb.bag.idx;
-        const old = placed.find((p) => p.bagIdx === bagIdx);
-        if (old && !old.leader) continue;
-        if (performance.now() - started > 12) {
-          await pause();
-          started = performance.now();
-        }
-        placed = placed.filter((p) => p !== old);
-        const res = findSlotForBag(spot, nearest, old?.leader ? span(old.leader) : Infinity) ?? old;
-        if (!res) continue;
-        placed.push({ ...res, bagIdx });
-        left.delete(spot);
+  // On wide plots prioritise the busiest columns. On phones the outer names fit more often.
+  spots.sort(
+    (a, b) =>
+      (plot.width > 500 ? b.crowd - a.crowd : a.crowd - b.crowd) ||
+      a.anchors.length - b.anchors.length ||
+      (a.sb.bag.slug < b.sb.bag.slug ? -1 : 1),
+  );
+  // Once the names have their places, those with a pointer move to a nearer one where they can, which can make room for
+  // the bags still without a name. Then names move aside for the bags that are left, and none loses its own.
+  // Last, a pointer across a guide's caption goes elsewhere if it can: ruled out from the start, it would cost names. It
+  // stays under 90 px, as a longer one can cross the omitted strip.
+  for (; pass < 4; pass++)
+    for (const spot of spots) {
+      const old = placed.find((p) => p.bagIdx === spot.sb.bag.idx);
+      if (pass > 2 ? !onCaption(old?.leader) : old && (pass > 1 || !old.leader)) continue;
+      if (performance.now() - started > 12) {
+        await pause();
+        started = performance.now();
       }
-    for (const spot of left) {
-      if (again && spot.crowd < 1e4) return first;
-      spot.crowd += 1e4;
+      place(spot, pass > 2 ? 90 : pass > 1 ? NEAR : old ? reach(old) : Infinity);
     }
-    if (!left.size || left.size > 2) break;
-  }
 
-  return placed.length > first.length ? placed : first;
+  return placed;
 }
