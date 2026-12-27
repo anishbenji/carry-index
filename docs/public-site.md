@@ -318,6 +318,8 @@ fabric family notes) is in `src/pages.tsx`.
   Filtering fades the bags outside the selection and leaves the axes in place. The picker lists all
   matches, including unnamed marks. Hover or tap for details, or tap again to cycle through neighbours. A tap
   counts from where the finger lifts, as phone browsers move its click onto a mark nearby.
+  Taps under 3 px apart on the drawing step through one list, the bags nearest the first of those taps, even if the page
+  scrolled in between.
   On a fabric page the details name each version instead of its fabric. The key and notes cover only the marks drawn.
 - `src/weight/zoom.ts` zooms and pans that chart. A view is the part shown: its left and top edges as shares of the
   whole, and a zoom each way, from 1 to 16. `draw` narrows its axes to the view, so the whole chart comes out exactly as
