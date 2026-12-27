@@ -12,6 +12,7 @@ import {
   drawnBuilds,
   drawnHeight,
   drawnSize,
+  lineOver,
   PAGE_PAIR_WIDTH,
   pageScale,
   rowWidth,
@@ -679,14 +680,15 @@ function DrawingPanel(props: {
   const { bodyPx, pxPerMm } = size;
   const most = page ? PAGE_PAIR_WIDTH : DRAWING_PAIR_WIDTH;
   const order = drawingViews(set).map(([key]) => key);
-  const rows = viewRows(set, size, most);
+  const rows = viewRows(set, size, most, props.builds);
   const stacked = rows.every((row) => row.length === 1);
   const hangs = rows.map((row) => Math.max(...row.map(([, drawing]) => viewHang(drawing, bodyPx))));
   const lowest = Math.max(...hangs);
   const headed = rows.flatMap((row) => {
     const [key, drawing] = row[0] ?? [];
     if (!drawing || drawing.tilt || (key !== "front" && key !== "back")) return [];
-    return [{ row, left: viewMiddle(drawing, bodyPx), width: rowWidth(row, size) }];
+    const over = lineOver(row, size, props.builds);
+    return [{ row, left: viewMiddle(drawing, bodyPx), width: rowWidth(row, size), over }];
   });
   const stack = headed.length ? stackRows(headed, most, stacked) : [];
   const places = rows.map((row) => stack[headed.findIndex((head) => head.row === row)]);

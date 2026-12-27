@@ -454,12 +454,12 @@ cordura-1680d-ballistic-nylon:
   note: Name as on Aer's pages.
 nylon-420d-high-tenacity:
   name: 420D high-tenacity nylon
-  maker: Not stated
+  maker: EVERGOODS; mill not stated
   family: nylon
   uhmwpe_role: none
   uhmwpe_content: *id001
   in_uhmwpe_section: *id002
-  note: "EVERGOODS writes '420d High Tenacity Nylon'; the name here is in the site's style. Its page gives Nylon 6,6 for most colours and Nylon 6 for Solution Dyed Black."
+  note: "EVERGOODS writes '420d High Tenacity Nylon'; the name here is in the site's style. Its page calls it 'custom-developed' and gives Nylon 6,6 for most colours and Nylon 6 for Solution Dyed Black. The mill is not given."
 x-pac-x50:
   name: X-Pac X50
   maker: Dimension-Polyant

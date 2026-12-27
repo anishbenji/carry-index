@@ -113,6 +113,15 @@ export function setPanel(key: string): DrawingPanelSet | undefined {
   return panel;
 }
 
+/** The sets a bag's page shows along with this one, itself included, in its order: both sizes of an expanding bag. */
+export function setsShown(key: string): string[] {
+  const place = setPanel(key)?.places[0];
+  if (place === undefined) return [key];
+  return drawingPanels(bagOfSet(key))
+    .filter(({ places }) => places.includes(place))
+    .map((panel) => panel.key);
+}
+
 /** The drawings on a bag's listing card, which shows one set. */
 export const cardDrawings = (slug: string): PublicModel["drawings"] => setDrawings(openingKey(bagOfSet(slug)));
 
@@ -151,7 +160,8 @@ export function drawingFrames(code: string, view: View): { whole: ViewBox; trim:
 
 /**
  * How tall a set's ¾ should be beside the views `painted` with it (ADR-0061): its longest side is as long as the
- * front's, or its approved share of it, and on a phone's row it is at most 1.75 times as tall as the tallest other view.
+ * front's, or its approved share of it, or its body is as long as the front's body where its length is recorded. On a
+ * phone's row it is at most 1.75 times as tall as the tallest other view.
  */
 export function drawnIsoHeight(
   slug: string,
@@ -163,7 +173,8 @@ export function drawnIsoHeight(
   const drawn = painted.find(({ src }) => src === front?.src)?.height;
   if (!front || !iso || !drawn) throw new Error(`${slug}: no front and ¾ drawn`);
   const longest = Math.max(drawn, (drawn * front.width) / front.height) * (iso.share ?? 1);
-  const height = (longest * iso.height) / Math.max(iso.width, iso.height);
+  const body = (drawn / (front.scale ?? 1)) * Math.max(1, front.aspect ?? 1);
+  const height = iso.body ? (body * iso.height) / iso.body : (longest * iso.height) / Math.max(iso.width, iso.height);
   return phone ? Math.min(height, 1.75 * Math.max(...others)) : height;
 }
 

@@ -1,5 +1,11 @@
 import type { Locator } from "@playwright/test";
 
+/**
+ * A view's size labels and its name. A width or depth label is the `span` in its `.dw`, which is only as wide as the
+ * view however far the label passes it.
+ */
+export const LABELS = ".dim:not(.vw > .dw), .vw > .dw > span, .vlab";
+
 /** One view of a bag page's drawings, measured once its row has scrolled to it. */
 export interface RowView {
   view: string;
@@ -39,7 +45,7 @@ export async function viewsInRow(draw: Locator): Promise<RowView[]> {
       }),
     ),
   );
-  return draw.evaluate((panel) => {
+  return draw.evaluate((panel, LABELS) => {
     const seen = (el: Element) => el.checkVisibility({ opacityProperty: true, visibilityProperty: true });
     const own = panel.querySelector(".drawing-strip") as HTMLElement;
     // A gallery's row is the photos' too, and the panel then has no box of its own.
@@ -58,7 +64,7 @@ export async function viewsInRow(draw: Locator): Promise<RowView[]> {
       const slide = view.querySelector(".slide-cap");
       const caption = slide && seen(slide) ? slide : panel.querySelector("figcaption");
       const bar = caption?.getBoundingClientRect().top ?? Number.NaN;
-      const labels = [...view.querySelectorAll(".dim, .vlab")].filter(seen);
+      const labels = [...view.querySelectorAll(LABELS)].filter(seen);
       const widths = [...view.querySelectorAll(".dw span svg")].filter(seen);
       const heights = [...view.querySelectorAll(".im:not(.tilted) > .dh > span")].filter(seen);
       const dw = view.querySelector(":scope > .dw");
@@ -100,5 +106,5 @@ export async function viewsInRow(draw: Locator): Promise<RowView[]> {
           .map((label) => label.textContent),
       };
     });
-  });
+  }, LABELS);
 }

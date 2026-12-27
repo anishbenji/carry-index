@@ -1,15 +1,31 @@
 import type { Locator, Page } from "@playwright/test";
 import { expect } from "@playwright/test";
-import { bagOfSet, setDrawings, setPanel } from "./drawing-catalogue.ts";
+import { bagOfSet, setDrawings, setPanel, setsShown } from "./drawing-catalogue.ts";
 
 /** The page of the bag a set in `DRAWINGS` belongs to. */
 export const setPath = (key: string): string => `/bags/${bagOfSet(key).slug}`;
 
-/** On that page, chooses a version the set is true of, and returns the panel then showing, once it is the set's own. */
+/**
+ * On that page, chooses a version the set is true of, and returns the panel then showing, once it is the set's own. An
+ * expanding bag shows both its sizes at once: the other's drawings are taken off the page, so a test measures one set.
+ */
 export async function showSet(page: Page, key: string): Promise<Locator> {
   const [place = 1] = setPanel(key)?.places ?? [];
   if (place > 1) await page.locator(`div.card .bsw input[value="${place}"]`).check();
   const panel = page.locator("div.card .draw:visible");
+  const others = setsShown(key).filter((each) => each !== key);
+  // A page a test only resizes has had them taken off already.
+  if (others.length && !(await page.locator("div.card[data-one-set]").count())) {
+    await expect(panel, `${key}: a drawing panel for each size shows`).toHaveCount(1 + others.length);
+    const files = others.flatMap((other) => setDrawings(other).map(({ file }) => `/${file}`));
+    await page.locator("div.card").evaluate((card, files) => {
+      for (const figure of card.querySelectorAll("figure:not(:has(figure))")) {
+        const src = figure.querySelector("img")?.getAttribute("src")?.split("?")[0];
+        if (src && files.includes(src)) figure.remove();
+      }
+      (card as HTMLElement).dataset.oneSet = "";
+    }, files);
+  }
   const front = setDrawings(key).find(({ view }) => view === "front")?.file;
   if (!front) throw new Error(`${key}: no approved front drawing`);
   // Two sets of one shape would pass every measurement in each other's place.
