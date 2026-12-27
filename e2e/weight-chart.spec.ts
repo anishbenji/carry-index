@@ -190,7 +190,7 @@ test("tapping a pile of bags reaches each of them, the one aimed at first", { ta
   expect(pile.length).toBeGreaterThan(2);
   let taps = 0;
   const next = async () => {
-    const chosen = await tap(aim.x + (taps++ % 2 ? 1.4 : -1.4), aim.y);
+    const chosen = await tap(aim.x + (taps++ % 2 ? 1 : -1), aim.y);
     await page.evaluate((by) => scrollBy(0, by), taps % 2 ? -40 : 40);
     return chosen;
   };

@@ -318,9 +318,7 @@ async function load(root: Plot) {
         id: s.bag.idx,
         d: Math.min(
           ...s.dots.map((d) => off(d.x, d.y)),
-          ...s.bars.map(
-            ({ x, y, w, h }) => 3.65 + off(clamp(firstX, x, x + w), clamp(firstY, y, y + h)),
-          ),
+          ...s.bars.map(({ x, y, w, h }) => 3.65 + off(clamp(firstX, x, x + w), clamp(firstY, y, y + h))),
         ),
       }))
       .filter((a) => a.d < 11)
