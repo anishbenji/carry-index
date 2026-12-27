@@ -2695,6 +2695,7 @@ const approved: Record<string, { versions: string[]; comparison?: string }> = {
   "alpaka/alpaka-pivot-backpack-18l": { versions: ["pivot-backpack-18l"] },
   "alpaka/alpaka-pivot-duffel-28l": { versions: ["pivot-duffel-28l"] },
   "alpaka/alpaka-pivot-tote-28l": { versions: ["pivot-tote-28l"] },
+  "minaal/minaal-crossbody-2-0": { versions: ["minaal-crossbody-2-0-picton"] },
   "niid/niid-neo-n1l": { versions: ["niid-neo-n1l-neo-shield"] },
   "niid/niid-neo-n2": { versions: ["niid-neo-n2-neo-shield"] },
   "scarters/scarters-terminal-backpack-t2": { versions: ["scarters-terminal-backpack-t2-nylon"] },
@@ -2848,6 +2849,25 @@ const approved: Record<string, { versions: string[]; comparison?: string }> = {
     versions: ["mountain-panel-loader-22l", "mountain-panel-loader-22l-x-pac"],
   },
   "moment/moment-everything-sling-4l": { versions: ["moment-everything-sling-4l-urban-ripstop"] },
+  "tomtoc/tomtoc-aviator-t33-1-5l": {
+    versions: ["tomtoc-aviator-t33-1-5l-nylon", "tomtoc-aviator-t33-1-5l-recycled-polyester"],
+  },
+  "tomtoc/tomtoc-aviator-t33-2-5l": {
+    versions: ["tomtoc-aviator-t33-2-5l-nylon", "tomtoc-aviator-t33-2-5l-recycled-polyester"],
+  },
+  "tomtoc/tomtoc-aviator-t33-3-5l": {
+    versions: ["tomtoc-aviator-t33-3-5l-nylon", "tomtoc-aviator-t33-3-5l-recycled-polyester"],
+  },
+  "tomtoc/tomtoc-aviator-t35-1-5l": { versions: ["tomtoc-aviator-t35-1-5l-x-pac"] },
+  "tomtoc/tomtoc-aviator-t35-2-5l": { versions: ["tomtoc-aviator-t35-2-5l-x-pac"] },
+  "tomtoc/tomtoc-aviator-t35-3-5l": { versions: ["tomtoc-aviator-t35-3-5l-x-pac"] },
+  "tomtoc/tomtoc-aviator-t37-1-3l": {
+    versions: [
+      "tomtoc-aviator-t37-1-3l-recycled-polyester",
+      "tomtoc-aviator-t37-1-3l-trail-wanderer",
+      "tomtoc-aviator-t37-1-3l-x-pac",
+    ],
+  },
   "tomtoc/tomtoc-explorer-t21-s": {
     versions: ["tomtoc-explorer-t21-s-recycled-polyester", "tomtoc-explorer-t21-s-x-pac"],
   },
@@ -2965,6 +2985,10 @@ const approved: Record<string, { versions: string[]; comparison?: string }> = {
   },
   "rework-gear/rework-toshi-pack-20l-v2": {
     versions: ["rework-toshi-pack-20l-v2-nylon-840d", "rework-toshi-pack-20l-v2-x-pac-x21"],
+  },
+  "tomtoc/tomtoc-urbanex-t77-22l": { versions: ["tomtoc-urbanex-t77-22l-cordura", "tomtoc-urbanex-t77-22l-polyester"] },
+  "tomtoc/tomtoc-urbanex-t77-26l": {
+    versions: ["tomtoc-urbanex-t77-26l-cordura", "tomtoc-urbanex-t77-26l-polyester", "tomtoc-urbanex-t77-26l-x-pac"],
   },
   "tortuga/tortuga-superlite-backpack": { versions: ["superlite-backpack"] },
   "tortuga/tortuga-superlite-daily": { versions: ["superlite-daily"] },

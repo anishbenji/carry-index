@@ -186,6 +186,16 @@ export const DRAWINGS: Readonly<Record<string, string>> = {
   "thule-subterra-2-convertible-carry-on-40l": "thule-subterra-2-convertible-carry-on-40l",
   "alpaka-traverse-backpack-30l": "alpaka-traverse-backpack-30l",
   "alpaka-traverse-backpack-38l": "alpaka-traverse-backpack-38l",
+  "minaal-crossbody-2-0": "minaal-crossbody-2-0",
+  "tomtoc-aviator-t33-1-5l": "tomtoc-aviator-t33-1-5l",
+  "tomtoc-aviator-t33-2-5l": "tomtoc-aviator-t33-2-5l",
+  "tomtoc-aviator-t33-3-5l": "tomtoc-aviator-t33-3-5l",
+  "tomtoc-aviator-t35-1-5l": "tomtoc-aviator-t35-1-5l",
+  "tomtoc-aviator-t35-2-5l": "tomtoc-aviator-t35-2-5l",
+  "tomtoc-aviator-t35-3-5l": "tomtoc-aviator-t35-3-5l",
+  "tomtoc-aviator-t37-1-3l": "tomtoc-aviator-t37-1-3l",
+  "tomtoc-urbanex-t77-22l": "tomtoc-urbanex-t77-22l",
+  "tomtoc-urbanex-t77-26l": "tomtoc-urbanex-t77-26l",
 };
 
 /** Required unless `BODY_CENTRES` declares one absent (`absentViews`). */
@@ -1103,6 +1113,46 @@ export const BODY_BOXES: Readonly<Record<string, BodyBoxes>> = {
     front: [234, 2367, [0, 0, 1755, 2500]],
     back: [294, 2289, [0, 0, 1634, 2500]],
   },
+  "minaal-crossbody-2-0": {
+    front: [127.9, 2456.6, [0, 0, 5866, 2500]],
+    back: [221, 2283, [0, 0, 4321, 2500]],
+  },
+  "tomtoc-aviator-t33-1-5l": {
+    front: [30.4, 1801.2, [0, 0, 4893, 2240]],
+    back: [42, 1770.8, [0, 0, 6190, 2500]],
+  },
+  "tomtoc-aviator-t33-2-5l": {
+    front: [43.4, 1519.7, [0, 0, 4055, 1610]],
+    back: [43.4, 1519.7, [0, 0, 4646, 2500]],
+  },
+  "tomtoc-aviator-t33-3-5l": {
+    front: [40.1, 2409.2, [0, 0, 6500, 2443]],
+  },
+  "tomtoc-aviator-t35-1-5l": {
+    front: [773.1, 2456.6, [0, 0, 4739, 2500]],
+    back: [772.8, 2403.6, [0, 0, 3963, 2500]],
+  },
+  "tomtoc-aviator-t35-2-5l": {
+    front: [651.4, 2456.6, [0, 0, 5356, 2500]],
+    back: [660.3, 2386.5, [0, 0, 4339, 2500]],
+  },
+  "tomtoc-aviator-t35-3-5l": {
+    front: [609.1, 2456.6, [0, 0, 5216, 2500]],
+    back: [622.2, 2352.3, [0, 0, 4218, 2500]],
+  },
+  "tomtoc-aviator-t37-1-3l": {
+    front: [215.9, 2430.6, [0, 0, 2185, 2500]],
+    side: [215.9, 2430.6, [0, 0, 1553, 2500]],
+    back: [215.9, 2430.6, [0, 0, 2474, 2500]],
+  },
+  "tomtoc-urbanex-t77-22l": {
+    front: [202, 2314.6, [0, 0, 1634, 2500]],
+    back: [202, 2314.6, [0, 0, 2360, 2500]],
+  },
+  "tomtoc-urbanex-t77-26l": {
+    front: [139.1, 2312.4, [0, 0, 1546, 2500]],
+    back: [138.7, 2312, [0, 0, 2315, 2500]],
+  },
 };
 
 /** Where a view's width or depth line is centred: `[centre, width]`, the body's middle and the viewBox's width it was
@@ -1310,6 +1360,16 @@ export const BODY_CENTRES: Readonly<
   "thule-subterra-2-backpack-27l": { front: [843, 1684], side: null, back: [825, 1617] },
   "thule-subterra-2-convertible-carry-on-40l": { front: [875, 1726], side: null, back: [871, 1770] },
   "thule-subterra-2-travel-backpack-26l": { front: [879, 1755], side: null, back: [816, 1634] },
+  "minaal-crossbody-2-0": { front: [2933.9, 5866], side: null, back: [2160.7, 4321] },
+  "tomtoc-aviator-t33-1-5l": { front: [2336, 4893], side: null, back: [2851.4, 6190] },
+  "tomtoc-aviator-t33-2-5l": { front: [2069.4, 4055], side: null, back: [2324.5, 4646] },
+  "tomtoc-aviator-t33-3-5l": { front: [3298.6, 6500], side: null, back: null },
+  "tomtoc-aviator-t35-1-5l": { front: [2298, 4739], side: null, back: [2107.6, 3963] },
+  "tomtoc-aviator-t35-2-5l": { front: [2652, 5356], side: null, back: [2253.9, 4339] },
+  "tomtoc-aviator-t35-3-5l": { front: [2512.7, 5216], side: null, back: [2201.5, 4218] },
+  "tomtoc-aviator-t37-1-3l": { front: [1174.5, 2185], side: [506.1, 1553], back: [1184.1, 2474] },
+  "tomtoc-urbanex-t77-22l": { front: [786.3, 1634], side: null, back: [1148.3, 2360] },
+  "tomtoc-urbanex-t77-26l": { front: [768.4, 1546], side: null, back: [1163.7, 2315] },
 };
 
 /** The views a set's `BODY_CENTRES` row declares it does not have. */
@@ -1420,6 +1480,13 @@ export const BODY_EDGES: Readonly<Record<string, BodyEdges>> = {
   "bellroy-classic-messenger-6l": [28, 2222],
   "bellroy-classic-messenger-gaming-edition-8l": [29, 2533],
   "bellroy-transit-sling-5l": [461, 4015],
+  "minaal-crossbody-2-0": [681, 5186],
+  "tomtoc-aviator-t33-1-5l": [715, 3964],
+  "tomtoc-aviator-t33-2-5l": [663, 3493],
+  "tomtoc-aviator-t33-3-5l": [1014, 5597],
+  "tomtoc-aviator-t35-1-5l": [784, 3812],
+  "tomtoc-aviator-t35-2-5l": [905, 4399],
+  "tomtoc-aviator-t35-3-5l": [730, 4297],
 };
 
 /** Throws unless the body's edges stand either side of its recorded middle, evenly to within 1 % of its width. */

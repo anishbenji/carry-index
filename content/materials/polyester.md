@@ -21,7 +21,7 @@ An independent fact-check on 23 Oct 2026 compared every number and claim on this
 
 - A reputable source on bottle-to-fibre vs textile-to-textile rPET, and on rPET vs virgin yarn quality.
 
-## Sources (50, numbered as on the page)
+## Sources (60, numbered as on the page)
 
 1. [Britannica — Polyethylene terephthalate](https://www.britannica.com/science/polyethylene-terephthalate)
 2. [Swicofil — Fibre density chart](https://www.swicofil.com/commerce/basic-information/yarn-manual/density-chart)
@@ -73,3 +73,13 @@ An independent fact-check on 23 Oct 2026 compared every number and claim on this
 48. [Thule — Subterra 2 Backpack 27L](https://www.thule.com/en-us/backpacks/laptop-backpacks/thule-subterra-backpack-27l-_-3205027)
 49. [Thule — Subterra 2 Travel Backpack 26L](https://www.thule.com/en-us/backpacks/backpacking-travel-backpacks/thule-subterra-travel-backpack-26l-_-3205054)
 50. [Thule — Subterra 2 Convertible Carry-On 40L](https://www.thule.com/en-us/luggage/carry-on-luggage/thule-subterra-convertible-carry-on-_-3205057)
+51. [tomtoc — Aviator-T33 Chest Bag 1.5L](https://www.tomtoc.com/products/aviator-t33-chest-bag-s)
+52. [tomtoc — Aviator-T33 Chest Bag 2.5L](https://www.tomtoc.com/products/aviator-t33-chest-bag-m)
+53. [tomtoc — Aviator-T33 Chest Bag 3.5L](https://www.tomtoc.com/products/aviator-t33-chest-bag-l)
+54. [tomtoc — Aviator-T37 Travel Crossbody Bag](https://www.tomtoc.com/products/aviator-t37-rfid-travel-crossbody-bag)
+55. [tomtoc — Aviator-T37 Travel Crossbody Bag, Trail Wanderer Edition](https://www.tomtoc.com/products/aviator-t37-travel-crossbody-bag-trail-wanderer-edition)
+56. [tomtoc — UrbanEX-T77 Laptop Backpack 22L](https://www.tomtoc.com/products/urbanex-t77-laptop-backpack-22l)
+57. [tomtoc — UrbanEX-T77 Laptop Backpack 26L](https://www.tomtoc.com/products/urbanex-t77-laptop-backpack-26l)
+58. [Minaal — Crossbody 2.0 Bag](https://www.minaal.com/products/crossbody-2-0-bag)
+59. [Pack Hacker — Minaal Crossbody 2.0 Bag review](https://packhacker.com/travel-gear/minaal/crossbody-2-0-bag/)
+60. [Alex Kwa — Minaal Crossbody 2.0 Bag review](https://alexkwa.com/minaal-crossbody-2-0-bag-review/)
