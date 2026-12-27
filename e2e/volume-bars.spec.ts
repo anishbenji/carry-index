@@ -113,3 +113,35 @@ for (const path of LISTS) {
     await expect(page.locator("#vplot small")).toContainText("Level bars join the volumes of a bag that changes size.");
   });
 }
+
+test("choosing a bag that changes size on a zoomed chart brings its main mark into view", async ({ page }) => {
+  await gotoReady(page, "/backpacks#map");
+  await page.locator("#vplot").scrollIntoViewIfNeeded();
+  const svg = page.locator("#vplot svg.chart");
+  await svg.locator("[data-point]").first().waitFor();
+  const zoomIn = page.locator("#vplot").getByRole("button", { name: "Zoom in" });
+  const bags = changing("/backpacks");
+  const ids = new Map<string, string>();
+  for (const { slug } of bags)
+    ids.set(slug, (await svg.locator(`[data-m="${slug}"]`).getAttribute("data-point")) ?? "missing bag");
+  await expect(async () => {
+    if ((await zoomIn.getAttribute("aria-disabled")) !== "true") await zoomIn.click();
+    await expect(zoomIn).toHaveAttribute("aria-disabled", "true", { timeout: 100 });
+  }).toPass();
+  for (const { slug } of bags) {
+    await page.locator("#vplot select").selectOption(ids.get(slug) ?? "");
+    await expect(svg.locator(".hot")).toHaveAttribute("data-m", slug);
+    await expect(svg).toHaveAttribute("aria-busy", "false");
+    // Polled: the chart glides to the bag. The plot starts 43 px in, after the weights.
+    await expect
+      .poll(
+        () =>
+          svg.evaluate((chart) => {
+            const at = Number(chart.querySelector(".hot .build-dot:last-of-type")?.getAttribute("cx"));
+            return at > 43 && at < chart.clientWidth;
+          }),
+        { message: slug },
+      )
+      .toBe(true);
+  }
+});

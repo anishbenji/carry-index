@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { allowListRow } from "../../../packages/deploy/src/allow-list.ts";
 import { weightAssets } from "../build/weight-chart.ts";
 import { chartScale } from "../build/weight-scale.ts";
+import { combinedListings } from "../src/directory.ts";
 import type { Shape, View } from "../src/weight/draw.ts";
 import { draw, measureName, records } from "../src/weight/draw.ts";
 import { all } from "./density-guides.ts";
@@ -189,6 +190,31 @@ describe("the chart's data for a bag with other volumes", () => {
     expect(data.models[0]?.slice(6)).toEqual([1900, 45]);
     // An upright bar across the weights, and one level bar.
     expect(still.match(/class="range-bar"/g)).toHaveLength(2);
+  });
+
+  it.each([
+    ["/slings", "sling", 11, 23],
+    ["/slings", "crossbody", 4, 8],
+    ["/slings", "hip-pack", 2.3, 7],
+    ["/pouches", "pouch", 1.5, 3],
+    ["/totes", "tote", 15, 20],
+    ["/duffels", "duffel", 45, 65],
+  ] as const)("has the bar on %s for a %s", async (path, category, litres, larger) => {
+    const builds: PublicModel["builds"] = [
+      version("only", 400, { capacityLitres: litres, expandsTo: { litres: larger, source } }),
+    ];
+    // /slings opens with its first sling, and lists the crossbodies and hip packs too.
+    const plain: PublicModel["builds"] = [version("plain", 300, { capacityLitres: 6 })];
+    const sling = { ...base, slug: "plain", category: "sling" as const, builds: plain };
+    const group = combinedListings([{ ...base, category, builds }, sling]).find((list) => list.path === path);
+    if (!group) throw Error("missing list");
+    const { files, frame } = await weightAssets(group.models, group.scale);
+    const still = files.get(frame.wide.slice(1)) ?? "";
+    expect(still.match(/class="range-bar"/g)).toHaveLength(1);
+    expect(frame.expands).toBe(true);
+    const { models }: WeightChart = JSON.parse(files.get(frame.url.slice(1)) ?? "");
+    expect(models.find(([slug]) => slug === base.slug)?.[5]).toBe(`${litres}\u202fL, expands to ${larger}\u202fL`);
+    expect(allowListRow(frame.url.slice(1))?.accepts(Buffer.from(files.get(frame.url.slice(1)) ?? ""))).toBe(true);
   });
 
   it("has no bar for a bag of one volume", async () => {

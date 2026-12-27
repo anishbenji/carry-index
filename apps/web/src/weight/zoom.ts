@@ -72,7 +72,7 @@ export function zoomable(
         b = (Math.max(...ends) - start) / length;
       return [(a + b) / 2, b - a] as const;
     };
-    const litres = list.flatMap((b) => [b.minL, b.maxL, ...b.sizes].map((l) => fold(l, scale))),
+    const litres = list.flatMap((b) => [b.minL, b.maxL].map((l) => fold(l, scale))),
       [x, w] = middle(litres, x0, dx),
       [y, h] = middle(
         list.flatMap((b) => [b.minG, b.maxG]),
