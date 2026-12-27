@@ -3071,6 +3071,51 @@ const approved: Record<string, { versions: string[]; comparison?: string }> = {
     versions: ["evergoods-civic-access-sling-2l-ballistic-840d", "evergoods-civic-access-sling-2l-x-pac-x42"],
   },
   "evergoods/evergoods-mountain-hip-pack-3-5l": { versions: ["evergoods-mountain-hip-pack-3-5l-nylon-420d"] },
+  "alpaka/alpaka-bravo-backpack-23l": { versions: ["alpaka-bravo-backpack-23l-axoflux-400d"] },
+  "alpaka/alpaka-bravo-brief-14": { versions: ["alpaka-bravo-brief-14-axoflux-400d"] },
+  "alpaka/alpaka-bravo-brief-16": { versions: ["alpaka-bravo-brief-16-axoflux-400d"] },
+  "alpaka/alpaka-bravo-sling-max-v2": { versions: ["alpaka-bravo-sling-max-v2-x-pac-vx21"] },
+  "alpaka/alpaka-bravo-tote-v2-12l": { versions: ["alpaka-bravo-tote-v2-12l-axoflux-400d"] },
+  "alpaka/alpaka-bravo-tote-v2-14l": { versions: ["alpaka-bravo-tote-v2-14l-axoflux-400d"] },
+  "alpaka/alpaka-bravo-totepack": { versions: ["alpaka-bravo-totepack-axoflux-300d"] },
+  "alpaka/alpaka-flow-satchel-10l": { versions: ["alpaka-flow-satchel-10l-axoflux-210d"] },
+  "alpaka/alpaka-flow-satchel-2l": {
+    versions: [
+      "alpaka-flow-satchel-2l-axoflux-210d",
+      "alpaka-flow-satchel-2l-x-pac-vx21-coyote-brown",
+      "alpaka-flow-satchel-2l-x-pac-x21-slate-gray",
+      "alpaka-flow-satchel-2l-x-pac-x50-clogtwo",
+    ],
+  },
+  "alpaka/alpaka-flow-satchel-4l": {
+    versions: [
+      "alpaka-flow-satchel-4l-axoflux-210d",
+      "alpaka-flow-satchel-4l-x-pac-vx21-coyote-brown",
+      "alpaka-flow-satchel-4l-x-pac-x21-slate-gray",
+      "alpaka-flow-satchel-4l-x-pac-x42",
+    ],
+  },
+  "alpaka/alpaka-flow-totepack": { versions: ["alpaka-flow-totepack-axoflux-400d-washed"] },
+  "alpaka/alpaka-metro-backpack-12l": { versions: ["alpaka-metro-backpack-12l-axoflux-400d"] },
+  "alpaka/alpaka-metro-backpack-pro-v2": { versions: ["alpaka-metro-backpack-pro-v2-axoflux-400d"] },
+  "alpaka/alpaka-metro-crossbody": {
+    versions: [
+      "alpaka-metro-crossbody-left-axoflux-210d",
+      "alpaka-metro-crossbody-left-ultradyne",
+      "alpaka-metro-crossbody-left-x-pac-x50-multicam-black",
+      "alpaka-metro-crossbody-right-axoflux-210d",
+    ],
+  },
+  "alpaka/alpaka-metro-sling-max": {
+    versions: ["alpaka-metro-sling-max-ultradyne", "alpaka-metro-sling-max-x-pac-x42"],
+  },
+  "alpaka/alpaka-metro-sling-v2": {
+    versions: [
+      "alpaka-metro-sling-v2-axoflux-300d",
+      "alpaka-metro-sling-v2-ultradyne",
+      "alpaka-metro-sling-v2-x-pac-x42",
+    ],
+  },
 };
 
 describe("the export CLI lists the data files it read, for the build graph (35 r9, P1)", () => {
