@@ -1192,7 +1192,7 @@ export function loadDrawings(
       else if (perspective) sets[slug] = { front, ...(back && { back }), iso: perspective, ...extra };
       else sets[slug] = { front, ...extra };
       try {
-        // No list draws the expanded bag, and its own page is drawn smaller until every view fits (`pageScale`).
+        // No list draws the expanded bag, and `pageScale` limits how wide its own page draws it.
         if (!listed.some(({ expanded }) => expanded)) checkDrawnSizes(sets[slug], published);
       } catch (error) {
         throw new Error(`${drawingFile(code, "front")}: ${error instanceof Error ? error.message : String(error)}`);

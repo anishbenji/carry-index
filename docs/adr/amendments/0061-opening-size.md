@@ -8,8 +8,9 @@
 1. **A bag that expands takes its class from the size its page opens on,** not the size it expands to.
 2. Its expanded drawing has the same scale. It may pass the class's limit, because no list draws it.
 3. The build still stops on an opening size over its class's limit and on a list view wider than 305 px. It does not
-   apply those two limits to an expanded drawing: the bag's own page draws every view smaller until the widest fits a
-   phone's screen.
+   apply those two limits to an expanded drawing, which only the bag's own page shows. The build draws that page's views
+   smaller until the widest is at most 343 px. A phone too narrow for that shrinks them further in a browser that can
+   divide lengths in CSS; in any other the row scrolls sideways.
 
 ## Consequences
 

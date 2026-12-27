@@ -495,7 +495,7 @@ the ¾, and that body is as long as the front's body instead; the build stops on
 than its published one. The build stops on a bag over 80 cm, on a view over 305 px wide on a list, and on a body more
 than 5 % over its class's limit. A bag that expands takes its class from the size its page opens on
 ([amendment](adr/amendments/0061-opening-size.md)). Its expanded drawing has the same scale and may pass those limits:
-only the bag's own page shows it, drawn smaller where a view would not fit a phone.
+only the bag's own page shows it, at that page's scale (`pageScale`).
 
 **The squares.** Behind a set with a scale are squares of 5 cm (30 and 40 cm classes) or 10 cm, and of 2 or 4 in for
 imperial readers, named by the caption. They count up from the line the bodies stand on and sideways from the row's middle.
