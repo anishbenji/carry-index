@@ -1,1 +1,4 @@
-No change to the site. A bag with both current and discontinued versions will open on one that is still on sale, the lightest with photos first. No bag listed today opens on another version because of this.
+### Changed
+
+- A bag opens on a regular version still on sale, before a limited edition or a discontinued one. The EVERGOODS Civic
+  Travel Bag 26L now opens on its standard version instead of the limited Ultra edition.

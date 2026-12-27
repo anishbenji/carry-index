@@ -221,8 +221,8 @@ fabric family notes) is in `src/pages.tsx`.
 
 - `src/view.ts` prepares one summary per bag from the versions shown on that page. It orders versions by weight,
   then Standard first on a tie and the remaining names alphabetically. The version a bag opens on comes before the rest:
-  its lightest version on sale with a photo, or its lightest on sale when none has one. A bag with nothing on sale goes
-  by all its versions. Cards, the chart, the comparison table and bag pages use the same ordered versions and summary
+  one on sale before a discontinued one, then a regular one before a limited edition, then one with a photo, then the
+  lightest. Cards, the chart, the comparison table and bag pages use the same ordered versions and summary
   ranges. A bag’s lightest version determines its rank, shown at
   that weight only. The comparison table marks the lowest and highest weights, rates and comparable prices next to
   the figures they describe, with a glyph, colour and screen-reader words. The Model cell carries the version count

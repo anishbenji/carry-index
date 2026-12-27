@@ -1,4 +1,4 @@
-# Amendment to ADR-0054: a bag opens on a version still on sale
+# Amendment to ADR-0054: a bag opens on a regular version still on sale
 
 - **Status:** Accepted (owner, 27 Dec 2026).
 - **Amends:** [ADR-0054](../0054-category-model.md) through its [mixed-status amendment](0054-mixed-status.md): replaces
@@ -6,14 +6,16 @@
 
 ## Decision
 
-1. **A bag opens on a version still on sale before a discontinued one:** its lightest on sale with a photo, or its
-   lightest on sale when none of those has one.
-2. **A bag with nothing on sale opens as before:** on its lightest version with a photo, or its lightest when none has one.
+1. **A bag opens on the first of its versions in this order:** on sale before discontinued, then regular before limited
+   edition, then with a photo before without, then the lightest.
+2. A bag whose versions are all discontinued, or all limited editions, goes by the rest of that order.
 3. The other versions on sale follow by weight, then the discontinued ones.
 
 ## Consequences
 
-- A bag can open on a version without photos of its own while a discontinued version has some. They show once that
-  version is chosen.
-- No bag published on 27 Dec 2026 opens on another version. The first it changes is the Pioneer Carry Global Pouch,
-  which opens on the 10XD and not on the discontinued RAIDE edition.
+- A bag can open on a version without photos of its own while a discontinued version or a limited edition has some. They
+  show once that version is chosen.
+- A bag can open on a version that is not its lightest. Its rank and its lightest weight still come from its lightest
+  version.
+- One bag published on 27 Dec 2026 opens on another version: the EVERGOODS Civic Travel Bag 26L, on the standard version
+  and not on the lighter limited Ultra edition.
