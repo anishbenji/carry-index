@@ -4,7 +4,7 @@ import { expect, test } from "@playwright/test";
 import { CARDS_IN_HTML } from "../apps/web/src/routes.ts";
 import { modelsByLightest } from "../apps/web/src/view.ts";
 import { exportedModels } from "./drawing-catalogue.ts";
-import { cardPages, gotoReady, paged, watch } from "./ready.ts";
+import { cardPages, gotoReady, paged, splitPages, watch } from "./ready.ts";
 
 /** The types whose page is reached from their heading on /bags, each with a volume filter that shows some of its bags. */
 const LISTS = [
@@ -24,7 +24,6 @@ const SHARED = [
   { type: "hip-pack", id: "hip-packs", name: "Hip packs", list: "slings", title: SLINGS },
   { type: "weekender", id: "weekenders", name: "Weekenders", list: "duffels", title: "Duffels and weekenders" },
 ] as const;
-const byText = (a: string, b: string) => a.localeCompare(b);
 /** The live bags of these types in the order their list opens in. */
 function live(...types: string[]) {
   const models = exportedModels().filter((model) => types.includes(model.category) && model.builds.length > 0);
@@ -50,12 +49,11 @@ async function expectEveryPage(page: Page, list: string, slugs: string[]) {
   expect(shown).toEqual(slugs);
 }
 
-/** Steps through a list filtered by type with its page links, expects exactly that type's bags, then returns with Back. */
-async function expectFiltered(page: Page, list: string, type: string) {
-  const slugs = live(type);
+/** Steps through a filtered list with its page links, expects exactly these bags in this order, then returns with Back. */
+async function expectFiltered(page: Page, list: string, filter: string, slugs: string[]) {
   const pages = Math.ceil(slugs.length / CARDS_IN_HTML);
   const link = (n: number) => page.locator("[data-pages]").getByRole("link", { name: `Page ${n}`, exact: true });
-  const address = (n: number) => `/${list}${n > 1 ? `/page/${n}` : ""}?type=${type}`;
+  const address = (n: number) => `/${list}${n > 1 ? `/page/${n}` : ""}?${filter}`;
   await expect(page).toHaveURL(address(1));
   await expect(page.locator("[data-count]")).toContainText(`${slugs.length} of `);
   for (let n = 1; n <= pages; n++) {
@@ -114,14 +112,14 @@ for (const { type, id, name, list, title } of SHARED)
     const top = () => link.evaluate((el) => el.getBoundingClientRect().top);
     const before = await top();
     await link.click();
-    await expectFiltered(page, list, type);
+    await expectFiltered(page, list, `type=${type}`, live(type));
     await page.goBack();
     await expect(page).toHaveURL("/bags");
     await expect.poll(async () => Math.abs((await top()) - before)).toBeLessThanOrEqual(1);
     // The same address typed or shared, rather than followed.
     await page.goto("about:blank");
     await page.goto(`/${list}#type=${type}`);
-    await expectFiltered(page, list, type);
+    await expectFiltered(page, list, `type=${type}`, live(type));
     expect(errors).toEqual([]);
   });
 
@@ -137,28 +135,28 @@ for (const {
     // An address kept with a slash ends at the page too, not at the section /bags still has.
     const slashed = await page.request.get(`/${list}/`);
     expect(new URL(slashed.url()).pathname).toBe(`/${list}`);
-    await gotoReady(page, `/${list}?volume=${from}-${below - 1}`);
-    const inBand = exportedModels()
-      .filter(
-        (m) =>
-          (types as readonly string[]).includes(m.category) &&
-          m.builds.some(({ capacityLitres: l }) => l !== null && l >= from && l < below),
-      )
-      .map(({ slug }) => slug)
-      .sort(byText);
+    const filter = `volume=${from}-${below - 1}`;
+    await gotoReady(page, `/${list}?${filter}`);
+    const matches = exportedModels()
+      .filter((m) => m.builds.some(({ capacityLitres: l }) => l !== null && l >= from && l < below))
+      .map(({ slug }) => slug);
+    const inBand = live(...types).filter((slug) => matches.includes(slug));
     expect(inBand.length).toBeGreaterThan(0);
     // A numbered list applies them at once.
     if (!(await paged(page.request, `/${list}`)))
       await page.getByRole("button", { name: "Apply shared filters and sort" }).click();
-    await expect.poll(async () => (await visibleCards(page)).sort(byText)).toEqual(inBand);
-    for (const address of await cardPages(page.request, `/${list}`)) {
+    await expectFiltered(page, list, filter, inBand);
+    // A split list's comparison table has a page of its own.
+    const split = await splitPages(page.request, `/${list}`);
+    for (const address of split.length ? split : [`/${list}`]) {
       await page.goto(address);
       for (const card of await page.locator(".cards .card").all()) {
         await card.scrollIntoViewIfNeeded();
         for (const image of await card.locator(".listing-draw img").all())
           await expect.poll(() => image.evaluate((el) => (el as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
       }
-      // After the scroll: a card below the screen is not laid out until a reader comes near it.
+      await page.locator("#table").scrollIntoViewIfNeeded();
+      // After the scroll: a card or table below the screen is not laid out until a reader comes near it.
       const over = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
       expect(over, address).toBeLessThanOrEqual(0);
       const results = await new AxeBuilder({ page })
