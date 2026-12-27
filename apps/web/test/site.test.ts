@@ -311,6 +311,7 @@ describe("page heads", () => {
     ["backpacks/uhmwpe.html", "website"],
     ["about.html", "website"],
     ["sources.html", "website"],
+    ["sources/makers.html", "website"],
     ["404.html", "website"],
     ["bags/example-pack-30l.html", "article"],
     ["fabrics/ultra.html", "article"],

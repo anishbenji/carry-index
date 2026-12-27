@@ -1,0 +1,173 @@
+model:
+  id: peak-design-everyday-sling-10l
+  brand: peak-design
+  label: Everyday Sling 10L
+  family: Everyday Sling
+  category: sling
+  sub_styles:
+  - camera-sling
+  carry_modes:
+  - shoulder
+  use:
+  - edc
+  build_class: structured
+  drawings:
+  - file: drawings/peak-design-everyday-sling-10l/sketch/peak-design-everyday-sling-10l-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: everyday-sling-10l-versa-shell-400d
+    credit: Carry Journal
+    permission: own
+  - file: drawings/peak-design-everyday-sling-10l/sketch/peak-design-everyday-sling-10l-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: everyday-sling-10l-versa-shell-400d
+    credit: Carry Journal
+    permission: own
+  - file: drawings/peak-design-everyday-sling-10l/sketch/peak-design-everyday-sling-10l-sketch-side.svg
+    kind: drawing
+    view: side
+    shows_variant: everyday-sling-10l-versa-shell-400d
+    credit: Carry Journal
+    permission: own
+  - file: drawings/peak-design-everyday-sling-10l/sketch/peak-design-everyday-sling-10l-sketch-open.svg
+    kind: drawing
+    view: open
+    label: Main compartment
+    shows_variant: everyday-sling-10l-versa-shell-400d
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews:
+  - source: pack-hacker-peak-design-everyday-sling-10l
+    covers: "Heavy when full. The sleeve should take a thin 13-inch laptop, with little room to spare."
+    used_for: []
+  pitch:
+    text: A camera sling for a full-frame DSLR, a 70–200 mm zoom and a spare lens.
+    basis: ours
+    decided: '2026-12-26'
+    source: glazers-peak-design-everyday-sling-10l
+variants:
+- id: everyday-sling-10l-versa-shell-400d
+  name: Everyday Sling 10L
+  short_name: Versa Shell 400D
+  page: peak-design-everyday-sling-10l
+  link:
+    url: https://www.peakdesign.com/global/products/everyday-sling?Size=10L&Color=Black
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell:
+    - peak-design-versa-shell-400d-nylon
+    shell_as_written: 400D double poly-coated DWR-impregnated nylon canvas shell
+    lining: Nylon
+    other: 900D waterproof bottom liner
+  volume_l: 10
+  weight_g: 680
+  dims_cm:
+    h: 26
+    w: 42
+    d: 15
+  as_written:
+    weight: 'Without Dividers: 0.68kg (1.50lb); With Dividers: 0.88kg'
+    dims: 'H26 × W42 × D15cm (Ginichi, labelled outside size)'
+    volume: 10L
+  units:
+    weight:
+      metric:
+        g: 680
+        from: maker
+      imperial:
+        lb: 1.5
+        from: maker
+    dims:
+      metric:
+        cm:
+        - 26
+        - 42
+        - 15
+        from: maker
+      imperial:
+        in:
+        - 10.2
+        - 16.5
+        - 5.9
+        from: converted
+  laptop:
+    max_in: 14
+  price:
+    amount: 169.95
+    currency: USD
+    seller: peak-design
+  colourways:
+  - name: Black
+  - name: Eclipse
+  - name: Ocean
+  warranty: Peak Design's lifetime guarantee covers manufacturing defects and failures that stop a product working.
+  notes:
+    dims_cm: Outside size from Ginichi, Peak Design's distributor in Japan.
+    weight_g: Weight is without the dividers, as Glazer's Camera lists it (1.5 lb). The dividers add 200 g, 880 g in all.
+  checks:
+  - date: '2026-12-11'
+    source: peak-design-everyday-sling-10l
+    basis: page
+    method: Maker product page, Specs and Materials; regular price
+    fields:
+    - name
+    - volume_l
+    - weight_g
+    - fabric.shell
+    - fabric.lining
+    - laptop
+    - price
+    - colourways
+    note: Saved text of 11 Dec 2026.
+  - date: '2026-12-26'
+    source: glazers-peak-design-everyday-sling-10l
+    basis: page
+    method: Retailer listing for this size, weight without dividers
+    fields:
+    - weight_g
+    note: '"Without dividers: 1.50 lbs". Peak Design''s page of 11 Dec 2026 prints the same figure.'
+  - date: '2026-12-26'
+    source: ginichi-peak-design-everyday-bags
+    basis: page
+    method: Distributor's page for the whole line, labelled outside size
+    fields:
+    - dims_cm
+    note: "Printed as 外寸 (outside size) H26 × W42 × D15cm, with 880 g including dividers. Peak Design's diagram, read on 11 Dec 2026, gives 45 cm at the top and 35 cm at the base; Glazer's lists 10 × 16.5 × 5.5 in."
+  - date: '2026-12-23'
+    source: peak-design-warranty
+    basis: page
+    method: Maker warranty page
+    fields:
+    - warranty
+  card:
+    opens: null
+    laptop_access: null
+    laptop_fits:
+      value:
+        inches: 14
+        device: laptop
+      basis: page
+      source: peak-design-everyday-sling-10l
+      read: '2026-12-11'
+      quote: Fits 2021 Macbook Pro 14" (does not fit 16" model)
+    zips: []
+    max_load: null
+    hip_belt: null
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets: null
+    hidden_pocket: null
+    luggage_pass_through: null
+features:
+- id: peak-design-everyday-sling-10l-feature
+  text: Slip the sling over a suitcase handle to take the weight off your shoulder.
+  scope: design
+  status: approved
+  sources:
+  - glazers-peak-design-everyday-sling-10l
+  applies_to:
+  - everyday-sling-10l-versa-shell-400d
+claims: []

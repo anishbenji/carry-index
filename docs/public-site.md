@@ -19,15 +19,17 @@ step, no Solid start mode, the stylesheet inlined (ADR-0018), one CSP hash set f
 | `/drawings/<code>/sketch/<code>-sketch-{front,side,back,iso}.svg` | same path | The committed line drawings the cards show (front, side, back and ¾), cleaned and compacted by the build |
 | `/drawings/<code>/sketch/<code>-sketch-{open,open-2,open-3,packed}.svg` | same path | Unscaled drawings on bag pages only. Use one packed view or up to three consecutive open files in the [record format](../README-data.md). |
 | `/fabrics` | `fabrics.html` | The fabric notes hub, "How to read a fabric" (`content/materials/articles/index.md`); its sources are listed on `/sources` |
-| `/fabrics/<id>` | `fabrics/<id>.html` | One fabric (`nylon`, `polyester`, `x-pac`, `ecopak`, `uhmwpe`, `ultra`, `graflyte`, `dcf`, `canvas`) from `content/materials/articles/<id>.md`, with its sources |
-| `/fabrics/nylon-makers` | `fabrics/nylon-makers.html` | "Nylon by maker": each maker's nylons, their sources and links to the bags (`articles/nylon-makers.md`). It belongs to the nylon note, which links to each maker's section |
+| `/fabrics/<id>` | `fabrics/<id>.html` | One fabric (`nylon`, `polyester`, `x-pac`, `ecopak`, `uhmwpe`, `ultra`, `graflyte`, `dcf`, `canvas`) from `content/materials/articles/<id>.md`, with its sources and, from the catalogue, its bags by maker. X-Pac, ULTRA and nylon link to a page of their own for those |
+| `/fabrics/nylon-makers` | `fabrics/nylon-makers.html` | "Nylon by maker": each maker's exact nylons and the bags on them, from the catalogue (`withBags`), with the written notes on some of them and their sources (`articles/nylon-makers.md`). It belongs to the nylon note, which links to each maker's section |
+| `/fabrics/x-pac-makers`, `/fabrics/ultra-makers` | `fabrics/<id>-makers.html` | "X-Pac by maker" and "ULTRA by maker": each maker's exact fabrics and the bags on them, made from the catalogue (`withBags` in `build/notes.ts`). Each belongs to its fabric's note, which links to each maker's section. It has no sources and no date of its own |
 | `/fabrics/figures/<name>.svg` | same path | The fabric notes' diagrams, from `content/materials/figures/`, cleaned by the build; only the ones an article places ship |
 | `/fabrics/compare` | `fabrics/compare.html` | Every fabric class side by side (`articles/compare.md`) |
 | `/glossary` | `glossary.html` | The glossary (`articles/glossary.md`), one anchored entry per term |
 | `/journal` | `journal.html` | Every journal post's title and date, newest first (ADR-0056 amendment) |
 | `/journal/<slug>` | `journal/<slug>.html` | One post from `content/journal/<slug>.md`: title, date, author, text |
 | `/about` | `about.html` | What Carry Journal is, how specs and reviews are checked, independence, privacy, the public contact alias (hello@carryjournal.com, ADR-0033) and licences; it counts no models or makers. The address works only while Email Address Obfuscation is off in the Cloudflare zone: that setting rewrites addresses in the page, and the CSP blocks the script that would restore them. |
-| `/sources` | `sources.html` | Every maker with links to its bag pages, each sheet with its source count, the hub's numbered sources, and the thanks to the series the notes credit ("Thanks to u/strandedvariable for the r/ManyBaggers series on ..."); the build takes a research note's credit only from a paragraph that opens with "Thanks to u/strandedvariable" |
+| `/sources` | `sources.html` | A link to `/sources/makers`, each sheet with its source count, the hub's numbered sources, and the thanks to the series the notes credit ("Thanks to u/strandedvariable for the r/ManyBaggers series on ..."); the build takes a research note's credit only from a paragraph that opens with "Thanks to u/strandedvariable" |
+| `/sources/makers` | `sources/makers.html` | "Bags by maker": every maker with links to its bag pages, from the catalogue; a bag made by two makers is under both. It has the limits of `/sources`, and a test holds a list of 500 bags to them. Split the list into numbered pages before a batch that would bring it near its limit |
 | `/sitemap.xml`, `/robots.txt` | `sitemap.xml`, `robots.txt` | Every page but the 404 page at `https://carryjournal.com/...`; `lastmod` comes only from the data (see below). `robots.txt` opens with the Content Signals preamble (its EU Directive 2019/790 Article 4 reservation of rights) and a comment that the signals do not limit Carry Journal's CC BY 4.0 licence on its own catalogue compilation and contributions (pointing to `LICENSE-NOTICE.md` and CC BY 4.0), allows all, signals `search=yes, ai-input=yes, ai-train=no` ([Content Signals](https://contentsignals.org/)) and names the sitemap |
 | `/.well-known/security.txt` | `.well-known/security.txt` | RFC 9116: two contacts in order of preference (GitHub private vulnerability reporting, then the public contact alias by email, `mailto:` and the address), a fixed `Expires` date, `Preferred-Languages: en`, its canonical URL and the policy (`SECURITY.md`) |
 | any other path | `404.html` | "Page not found", with a link to `/backpacks` |
@@ -726,9 +728,14 @@ contract shared with the v29 page templates:
 - **Directory and backpack filters** share `apps/web/src/scripts/directory-dom.ts`. The controls activate a
   `<template>` after the first paint (ADR-0051). Lists of up to 20 bags load `assets/bags-<hash8>.js` and longer backpack
   lists load `assets/large-list-<hash8>.js`. The script works on `.dir` or `[data-facet-list="backpacks"]`.
-  It reuses the build-time volume pills, builds the style, carry and fabric filters and the sort
+  Every list, `/bags` included, offers the same filters and sorts: `<FacetControls />` works out from the page's bags what
+  the script needs, and takes no choice of filters from the page. A group whose values narrow nothing is not shown, the
+  volume buttons too, whose From and To fields stay; the fabric sort needs two fabric labels and the price sort a price.
+  Sort comes first in the panel, in the markup too (owner, 26 Dec 2026, D920), and Reset filters last.
+  Only a list of several types has Type as well. Reset filters clears every filter, Type included, and keeps the sort.
+  The script reuses the build-time volume pills, builds the maker, kind, fabric, style and carry filters and the sort
   from the rows' data, and writes the choice to the address, as
-  `?style=…&carry=…&fabric=…&volume=20-24&sort=weight-asc`, a comma between a key's values. `volume` is whole litres,
+  `?maker=…&build=…&fabric=…&style=…&carry=…&volume=20-24&sort=weight-asc`, a comma between a key's values. `volume` is whole litres,
   both ends included and fractions kept with the litre they start in (`20-24` is 20 up to but not 25; `50-` has no upper
   end). `src/scripts/listing-rules.ts` holds the parsing, matching and sorting. Short lists offer Apply shared filters and sort.
   `/bags` applies the address as it opens ([amendment to ADR-0056](adr/amendments/0056-bags-filter-on-open.md)): the boot
@@ -754,15 +761,15 @@ directory, bag pages and the listing also carry the units switch. The inline boo
 measurements, footer elsewhere) loads the page's controls module after the first paint. The directory and backpack lists
 render `<FacetControls />` above the results. Opening Filter and sort builds the panel from the list data.
 Escape inside the panel closes it and returns to its button.
-Backpack filters match `data-t` tokens on cards and versions, including either maker of a collaboration and
-the kind of pack. Buttons use `aria-pressed`. Reset filters hides itself, so it moves focus to Filter and sort without
+Filters match `data-t` tokens on cards, rows and versions, including either maker of a collaboration and
+the kind of bag (`build` in the address: structured, ultralight or packable). Buttons use `aria-pressed`. Reset filters hides itself, so it moves focus to Filter and sort without
 scrolling. The sort includes price, grams per litre
 and fabric when fabric labels differ. Lists in one currency sort by exact price. Mixed lists sort by exact USD
 prices and the displayed dollar estimates for other currencies, even after filtering. A list's price range, the
 comparison table's Price column and its marks use dollars throughout, with the rounded estimate for a price in another
 currency; only a bag's card and page show the maker's own currency. A reorder preserves focus on a moved card link. The `[data-count]`
 status starts with the total and announces the filtered count and order, including lightest first by default
-on backpacks. Old `#cj-filter-maker` and `#cj-sort` links open the UHMWPE panel at the requested field.
+on every list but `/bags`, which stays by maker. Old `#cj-filter-maker` and `#cj-sort` links open the UHMWPE panel at the requested field.
 A link with pending shared choices leads to Apply. Without scripts, the bookmarks reach the full list.
 `e2e/scripts.spec.ts` also checks the built scripts against
 contract fixture HTML under the same CSP.

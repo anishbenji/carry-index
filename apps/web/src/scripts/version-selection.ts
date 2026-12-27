@@ -1,17 +1,16 @@
 import type { State } from "./listing-rules.ts";
 import { compare, NO_VOLUME, SORT } from "./listing-rules.ts";
 
-/** One version's figures, as `figuresText` (`listing-view.ts`) wrote them, then its litres or `NO_VOLUME`. */
+/** One version's figures, as `figuresText` (`listing-view.ts`) wrote them, with its litres or `NO_VOLUME`. */
 export type Figures = [
   slug: string,
   grams: string,
   price: string,
   gpl: string,
-  /** The fabric on a card; on `/bags`, the pounds as printed. */
-  detail: string,
+  fabric: string,
   litres: string,
-  /** Only on a discontinued version of a bag that has others on sale, whose row is one longer. */
-  former: string | undefined,
+  /** The pounds as printed, only on `/bags`; then, on a discontinued version of a bag that has others on sale, one more. */
+  ...rest: string[],
 ];
 
 type Row = { el: HTMLElement; versions: { slug: string; vol: string }[]; figures?: Figures[] };
@@ -23,9 +22,11 @@ type Row = { el: HTMLElement; versions: { slug: string; vol: string }[]; figures
 function figuresOf(row: Row): Figures[] | undefined {
   const { versions } = row;
   if (!row.figures && versions.length > 1) {
-    const data = (row.el.dataset.figures ?? "")
-      .split(";")
-      .map((version, i) => [...version.split("|"), versions[i]?.vol] as Figures);
+    const data = (row.el.dataset.figures ?? "").split(";").map((version, i) => {
+      const figures = version.split("|");
+      figures.splice(5, 0, versions[i]?.vol ?? "");
+      return figures as Figures;
+    });
     if (`${data.map(([slug]) => slug)}` !== `${versions.map(({ slug }) => slug)}`)
       throw new Error("Version order mismatch");
     row.figures = data;
@@ -59,7 +60,7 @@ export function directoryValue(row: Row, mask: boolean[], state: State | undefin
   for (const [selector, key, unit] of [
     [".litres", 5, "L"],
     [".u-m", 1, "g"],
-    [".u-i", 4, "lb"],
+    [".u-i", 6, "lb"],
   ] as const) {
     const span = row.el.querySelector(selector);
     if (!span) continue;

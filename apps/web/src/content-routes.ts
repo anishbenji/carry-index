@@ -18,6 +18,8 @@ export const JOURNAL_PATH = "/journal";
 export const JOURNAL_FILE = "journal.html";
 export const SOURCES_PATH = "/sources";
 export const SOURCES_FILE = "sources.html";
+export const MAKERS_PATH = `${SOURCES_PATH}/makers`;
+export const MAKERS_FILE = "sources/makers.html";
 /** The anchor of the fabric notes hub's numbered sources on the sources page. */
 export const HUB_SOURCES_ID = "hub-sources";
 

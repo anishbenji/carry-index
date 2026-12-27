@@ -369,7 +369,7 @@ model:
     trim: {"left":0,"right":0}
     sha256: {"avif":"3b27d4ad3795271a517e4a7b6867fb86189ebed2cc1c513d5f72fb62eda79970","webp":"779e87f3c30ef01877b11530681faa60faf43dfbddf14b596fcc84669bdd66fd","avif_large":"74972a988ec8e88277312b586b9aeab272b22591d05af978a48117a18a7b899b","webp_large":"b11ed334e3eb345dd1b52f987c6a55e33e9eeb396671a6348efc773e5d823101"}
   - file: "carryology/e-lt-5"
-    caption: "Robic below, X-Pac above"
+    caption: "ROBIC below, X-Pac above"
     versions: ["matador-x-carryology-edx-lite-backpack"]
     alt: "Close view of the EDX Lite, with gridded fabric on the lower front and a diamond pattern on the top"
     credit_text: "Carryology"
@@ -884,14 +884,14 @@ features:
   status: approved
   checked: 'Anish approved this edit on 10 Dec 2026 (task 112, say it once, item R14).'
 - id: edx-feat-5
-  text: 70D Robic nylon with UHMWPE ripstop reinforcement on the lower front panel, side panels and shoulder straps. X-Pac VX07 on the remaining exterior body panels.
+  text: 70D ROBIC nylon with UHMWPE ripstop reinforcement on the lower front panel, side panels and shoulder straps. X-Pac VX07 on the remaining exterior body panels.
   scope: design
   sources:
   - carryology-collaboration-par-exclusive-release-matador-x-carryology-edx-l
   applies_to:
   - matador-x-carryology-edx-lite-backpack
   status: approved
-  checked: 'Anish approved this wording on 20 Dec 2026 with the three-version plan.'
+  checked: 'Anish approved this wording on 20 Dec 2026 with the three-version plan. ROBIC put in capitals on 27 Dec 2026, as the fabric names.'
 claims:
 - id: edx-pro-5
   kind: pro

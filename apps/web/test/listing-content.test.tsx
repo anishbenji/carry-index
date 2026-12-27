@@ -504,7 +504,7 @@ describe("the listing controls", () => {
       const sorts = [...root.querySelectorAll("#cj-sort option")].map((o) => o.getAttribute("value"));
       expect(sorts).toEqual(expect.arrayContaining(["weight-asc", "capacity-asc", "price-asc", "gpl-asc"]));
       expect(
-        choices(root, "Kind of pack").map((b) => [b.hidden, b.getAttribute("aria-pressed"), b.textContent]),
+        choices(root, "Kind of bag").map((b) => [b.hidden, b.getAttribute("aria-pressed"), b.textContent]),
       ).toEqual([
         [false, "false", "Structured (1)"],
         [false, "false", "Ultralight (1)"],

@@ -135,6 +135,12 @@ describe("T3 only allow-listed files upload", () => {
     ]);
   });
 
+  test("T3 the makers page is accepted, and sources/other is refused", async () => {
+    expect(await problemsFor({ "sources/makers.html": HTML, "sources/other.html": HTML })).toEqual([
+      { path: "sources/other.html", rule: "no-matching-row" },
+    ]);
+  });
+
   test("T3 only the approved numbered pages and comparison tables can follow a backpack list", async () => {
     for (const base of ["backpacks", "backpacks/uhmwpe"]) {
       expect(

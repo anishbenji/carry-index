@@ -1,0 +1,183 @@
+model:
+  id: peak-design-everyday-totepack-20l
+  brand: peak-design
+  label: Everyday Totepack 20L
+  family: Everyday Totepack
+  category: tote
+  sub_styles:
+  - work-tote
+  carry_modes:
+  - hand
+  - shoulder
+  - backpack_straps
+  use:
+  - edc
+  build_class: structured
+  drawings:
+  - file: drawings/peak-design-everyday-totepack-20l/sketch/peak-design-everyday-totepack-20l-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: everyday-totepack-20l-versa-shell-400d
+    credit: Carry Journal
+    permission: own
+  - file: drawings/peak-design-everyday-totepack-20l/sketch/peak-design-everyday-totepack-20l-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: everyday-totepack-20l-versa-shell-400d
+    credit: Carry Journal
+    permission: own
+  - file: drawings/peak-design-everyday-totepack-20l/sketch/peak-design-everyday-totepack-20l-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: everyday-totepack-20l-versa-shell-400d
+    credit: Carry Journal
+    permission: own
+  - file: drawings/peak-design-everyday-totepack-20l/sketch/peak-design-everyday-totepack-20l-sketch-side.svg
+    kind: drawing
+    view: side
+    shows_variant: everyday-totepack-20l-versa-shell-400d
+    credit: Carry Journal
+    permission: own
+  - file: drawings/peak-design-everyday-totepack-20l/sketch/peak-design-everyday-totepack-20l-sketch-open.svg
+    kind: drawing
+    view: open
+    label: Main compartment
+    shows_variant: everyday-totepack-20l-versa-shell-400d
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews:
+  - source: pack-hacker-peak-design-everyday-totepack-20l
+    covers: "The top opening is narrow and the front pocket is small."
+    used_for: []
+  pitch:
+    text: A camera tote you can wear as a backpack on the walk home.
+    basis: ours
+    decided: '2026-12-26'
+    source: peak-design-everyday-totepack-20l
+variants:
+- id: everyday-totepack-20l-versa-shell-400d
+  name: Everyday Totepack 20L
+  short_name: Versa Shell 400D
+  page: peak-design-everyday-totepack-20l
+  link:
+    url: https://www.peakdesign.com/global/products/everyday-totepack
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell:
+    - peak-design-versa-shell-400d-nylon
+    shell_as_written: 400D double poly-coated DWR-impregnated nylon canvas shell
+    lining: Nylon
+    other: 900D waterproof bottom liner
+  volume_l: 20
+  expands_to_l: 25
+  weight_g: 1050
+  dims_cm:
+    h: 46
+    w: 38
+    d: 17
+  as_written:
+    weight: 'Without Dividers: 1.05kg (2.31lb); With Dividers: 1.25kg'
+    dims: 'H46 × W38 × D17cm (Ginichi, labelled outside size)'
+    volume: 20L min, 25L max
+  units:
+    weight:
+      metric:
+        g: 1050
+        from: maker
+      imperial:
+        lb: 2.31
+        from: maker
+    dims:
+      metric:
+        cm:
+        - 46
+        - 38
+        - 17
+        from: maker
+      imperial:
+        in:
+        - 18.1
+        - 15
+        - 6.7
+        from: converted
+  laptop:
+    max_in: 16
+  price:
+    amount: 189.95
+    currency: USD
+    seller: peak-design
+  colourways:
+  - name: Black
+  - name: Eclipse
+  - name: Ocean
+  warranty: Peak Design's lifetime guarantee covers manufacturing defects and failures that stop a product working.
+  notes:
+    dims_cm: Outside size from Ginichi, Peak Design's distributor in Japan.
+    weight_g: Weight is without the dividers, as Glazer's Camera lists it (2.31 lb). The dividers add 200 g, 1250 g in all.
+  checks:
+  - date: '2026-12-11'
+    source: peak-design-everyday-totepack-20l
+    basis: page
+    method: Maker product page, Specs and Materials; regular price
+    fields:
+    - name
+    - volume_l
+    - expands_to_l
+    - weight_g
+    - fabric.shell
+    - fabric.lining
+    - laptop
+    - price
+    - colourways
+    note: Saved text of 11 Dec 2026.
+  - date: '2026-12-26'
+    source: glazers-peak-design-everyday-totepack-20l
+    basis: page
+    method: Retailer listing for this size, weight without dividers
+    fields:
+    - weight_g
+    note: '"Without Dividers: 2.31 lbs". Peak Design''s page of 11 Dec 2026 prints the same figure.'
+  - date: '2026-12-26'
+    source: ginichi-peak-design-everyday-bags
+    basis: page
+    method: Distributor's page for the whole line, labelled outside size
+    fields:
+    - dims_cm
+    note: "Printed as 外寸 (outside size) H46 × W38 × D17cm, with 1250 g including dividers. Glazer's lists 19.3 × 15.5 × 6.3 in."
+  - date: '2026-12-23'
+    source: peak-design-warranty
+    basis: page
+    method: Maker warranty page
+    fields:
+    - warranty
+  card:
+    opens: null
+    laptop_access: null
+    laptop_fits:
+      value:
+        inches: 16
+        device: laptop
+      basis: page
+      source: peak-design-everyday-totepack-20l
+      read: '2026-12-11'
+      quote: Fits 2021 Macbook Pro 14" and 16" models
+    zips: []
+    max_load: null
+    hip_belt: null
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets: null
+    hidden_pocket: null
+    luggage_pass_through: null
+features:
+- id: peak-design-everyday-totepack-20l-feature
+  text: Reach your camera through either side without unrolling the top.
+  scope: design
+  status: approved
+  sources:
+  - peak-design-everyday-totepack-20l
+  applies_to:
+  - everyday-totepack-20l-versa-shell-400d
+claims: []

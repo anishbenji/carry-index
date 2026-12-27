@@ -13,7 +13,7 @@ within its speed limits (ADR-0017).
 
 ## Decision
 
-1. **The unfiltered list is not painted first, with the one exception in point 3.** When the address names `fabric`, `style`, `carry`, `volume` or `sort`, the
+1. **The unfiltered list is not painted first, with the one exception in point 3.** When the address names `fabric`, `style`, `carry`, `volume` or `sort` (since 26 Dec 2026 also `maker` or `build`), the
    boot snippet sets `data-q` before the first paint. The stylesheet then keeps everything below the title out of sight, in
    its place. The controls script presses the directory's own "Apply shared filters and sort" button as soon as it works,
    closes the panel that opens with it and removes the mark, all before the next paint (`filtered-open.ts`).
