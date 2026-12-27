@@ -47,7 +47,7 @@ it("renders sourced checklist values in both cards and credits in the bag's vers
   };
   const listing = document.createElement("div");
   const bag = document.createElement("div");
-  const disposeListing = render(() => <Card model={model} drawing={undefined} pxPerMm={0.4} />, listing);
+  const disposeListing = render(() => <Card model={model} drawing={undefined} />, listing);
   const disposeBag = render(() => <BagCard model={model} drawing={undefined} />, bag);
   try {
     const rows = (root: HTMLElement) =>
@@ -209,7 +209,7 @@ it.each([
   };
   const listing = document.createElement("div");
   const bag = document.createElement("div");
-  const disposeListing = render(() => <Card model={model} drawing={undefined} pxPerMm={0.4} />, listing);
+  const disposeListing = render(() => <Card model={model} drawing={undefined} />, listing);
   const disposeBag = render(() => <BagCard model={model} drawing={undefined} />, bag);
   try {
     const row = (root: HTMLElement, label: string) =>
@@ -391,6 +391,46 @@ it.each([
   expect(result).toEqual({ text: expected, sources: [oldSource, source] });
 });
 
+it("names a maker once when two of its pages give the same opening", () => {
+  const base = CATALOGUE.models[1];
+  const b = base?.builds[0];
+  if (!base || !b) throw new Error("No single-build fixture");
+  const maker = { ...source, name: "Example Maker", archived: undefined };
+  const card = {
+    opens: { value: "clamshell", words: "Suitcase-style zip", source: { ...maker, url: "https://example.org/us" } },
+    laptopAccess: null,
+    laptopFits: null,
+    zips: [],
+    maxLoad: null,
+    hipBelt: null,
+    loadLifters: null,
+    frameSheet: null,
+    bottlePockets: null,
+    hiddenPocket: null,
+    luggagePassThrough: null,
+  } satisfies PublicModel["builds"][number]["card"];
+  const build = {
+    ...b,
+    opening: "Suitcase-style zip",
+    openingSource: { ...maker, url: "https://example.org/jp" },
+    card,
+  };
+  const root = document.createElement("div");
+  const dispose = render(() => <BagCard model={{ ...base, builds: [build] }} drawing={undefined} />, root);
+  try {
+    const row = [...root.querySelectorAll("dt")].find((dt) => dt.textContent === "Opening")?.nextElementSibling;
+    expect(row?.textContent).toBe("Suitcase-style zip per Example Maker (second page)");
+    const name = `Example Maker: opening source for the ${base.name}, checked 27 Nov 2026`;
+    const links = [...(row?.querySelectorAll("a") ?? [])];
+    expect(links.map((a) => [a.getAttribute("href"), a.getAttribute("aria-label")])).toEqual([
+      ["https://example.org/jp", name],
+      ["https://example.org/us", `second page of ${name}`],
+    ]);
+  } finally {
+    dispose();
+  }
+});
+
 it("puts each opening's source straight after its own words on a bag page, and shares one line on a list card", () => {
   const base = CATALOGUE.models[1];
   const b = base?.builds[0];
@@ -414,7 +454,7 @@ it("puts each opening's source straight after its own words on a bag page, and s
   expect(openingFact(build).text).toBe("Rear hatch · Clamshell");
   const model: PublicModel = { ...base, builds: [build] };
   const roots = [document.createElement("div"), document.createElement("div")] as const;
-  const disposeListing = render(() => <Card model={model} drawing={undefined} pxPerMm={0.4} />, roots[0]);
+  const disposeListing = render(() => <Card model={model} drawing={undefined} />, roots[0]);
   const disposeBag = render(() => <BagCard model={model} drawing={undefined} />, roots[1]);
   try {
     const [listing, bag] = roots.map(
@@ -450,7 +490,7 @@ it("marks our own opening as our assessment, and keeps a credited one ahead of i
   expect(credited).toEqual({ text: "Clamshell", sources: [source] });
   const model: PublicModel = { ...base, builds: [{ ...b, opening: null, openingSource: null, card }] };
   const roots = [document.createElement("div"), document.createElement("div")] as const;
-  const disposeListing = render(() => <Card model={model} drawing={undefined} pxPerMm={0.4} />, roots[0]);
+  const disposeListing = render(() => <Card model={model} drawing={undefined} />, roots[0]);
   const disposeBag = render(() => <BagCard model={model} drawing={undefined} />, roots[1]);
   try {
     for (const root of roots) {
@@ -474,7 +514,7 @@ it("shows the pitch on both cards, with its source and archived copy on the bag 
   };
   const model: PublicModel = { ...base, pitch: { text: "A bag for a day's gear.", source: pitchSource } };
   const roots = [document.createElement("div"), document.createElement("div")] as const;
-  const disposeListing = render(() => <Card model={model} drawing={undefined} pxPerMm={0.4} />, roots[0]);
+  const disposeListing = render(() => <Card model={model} drawing={undefined} />, roots[0]);
   const disposeBag = render(() => <BagCard model={model} drawing={undefined} />, roots[1]);
   try {
     const hrefs = roots.map((root) => [...root.querySelectorAll(".pitch a")].map((a) => a.getAttribute("href")));
@@ -558,7 +598,7 @@ it("shows packed figures and their credits only on the bag, with pounds marked c
   };
   const listing = document.createElement("div");
   const bag = document.createElement("div");
-  const disposeListing = render(() => <Card model={model} drawing={undefined} pxPerMm={0.4} />, listing);
+  const disposeListing = render(() => <Card model={model} drawing={undefined} />, listing);
   const disposeBag = render(() => <BagCard model={model} drawing={undefined} />, bag);
   try {
     expect(listing.innerHTML).not.toMatch(/Packed|Shoulder strap|Waist|example.org\/features/);
@@ -671,7 +711,7 @@ it.each([
   const laptop = () =>
     [...root.querySelectorAll(".specs > div")].find((row) => row.querySelector("dt")?.textContent === "Laptop");
   const text = () => laptop()?.querySelector("dd")?.textContent?.replace(/\s+/g, " ").trim();
-  const disposeListing = render(() => <Card model={model} drawing={undefined} pxPerMm={0.4} />, root);
+  const disposeListing = render(() => <Card model={model} drawing={undefined} />, root);
   expect(text()).toBe(listing);
   disposeListing();
   root.replaceChildren();

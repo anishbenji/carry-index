@@ -1,11 +1,12 @@
 import { spawnSync } from "node:child_process";
-import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import type { PublicCatalogue } from "@cj/schema";
 import solid from "@solidjs/vite-plugin";
 import { build } from "vite";
+import { BODY_FINGERPRINTS } from "../../build/drawing-fingerprints.ts";
 import { staticSite } from "../../build/static-site.ts";
-import { BODY_BOXES, BODY_CENTRES, DRAWINGS, SCALED_VIEWS } from "../../src/drawings.ts";
+import { BODY_BOXES, BODY_CENTRES, BODY_EDGES, DRAWINGS, ISO_SHARES } from "../../src/drawings.ts";
 import viteConfig from "../../vite.config.ts";
 import { copied, inList, syntheticCode, syntheticSlug } from "./names.ts";
 
@@ -33,6 +34,16 @@ const from = `${dir}/catalogue.json`;
 const exported = spawnSync("bun", [`${app}test/large-site/export.ts`, from], { stdio: "inherit", env: process.env });
 if (exported.status !== 0) process.exit(1);
 const catalogue = JSON.parse(readFileSync(from, "utf8")) as PublicCatalogue;
+// The notes link to published bags the export leaves out, and the build stops on a link to a page it lacks.
+const slugs = new Set(catalogue.models.map(({ slug }) => slug));
+const articles = `${inputs}content/materials/articles/`;
+for (const file of readdirSync(articles).filter((name) => name.endsWith(".md")))
+  writeFileSync(
+    articles + file,
+    readFileSync(articles + file, "utf8").replace(/\[([^\]]*)\]\(\/bags\/([a-z0-9-]+)\)/g, (link, words, slug) =>
+      slugs.has(slug) ? link : words,
+    ),
+  );
 const models = catalogue.models.filter(inList(kind));
 const originals = models.filter(({ slug }) => !slug.startsWith("synthetic-pack-"));
 for (let n = originals.length + 1; n <= Number(count); n++) {
@@ -51,8 +62,12 @@ for (let n = originals.length + 1; n <= Number(count); n++) {
   if (boxes) own(BODY_BOXES)[copy] = boxes;
   const centres = BODY_CENTRES[code];
   if (centres) own(BODY_CENTRES)[copy] = centres;
-  const scaled = SCALED_VIEWS[code];
-  if (scaled) own(SCALED_VIEWS)[copy] = scaled;
+  const edges = BODY_EDGES[code];
+  if (edges) own(BODY_EDGES)[copy] = edges;
+  const share = ISO_SHARES[code];
+  if (share) own(ISO_SHARES)[copy] = share;
+  const fingerprints = BODY_FINGERPRINTS[code];
+  if (fingerprints) own(BODY_FINGERPRINTS)[copy] = fingerprints;
 }
 if (Object.keys(DRAWINGS).length <= published) throw new Error("no synthetic drawings");
 

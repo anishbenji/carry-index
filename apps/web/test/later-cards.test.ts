@@ -22,7 +22,6 @@ const page = (count: number) => {
     models,
     drawings: largeDrawings(models),
     references: CATALOGUE.references,
-    cardGeometry: true,
   };
 };
 const parsed = (html: string) => {

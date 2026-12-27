@@ -39,7 +39,7 @@ export function contentPages(root: string): string[] {
     .sort();
   const file = (id: string) =>
     id === "index" ? "fabrics.html" : id === "glossary" ? "glossary.html" : `fabrics/${id}.html`;
-  return [...sheets.map(file), "about.html", "sources.html"];
+  return [...sheets.map(file), "about.html", "sources.html", "sources/makers.html"];
 }
 
 export function sourcePages(root: string): string[] {

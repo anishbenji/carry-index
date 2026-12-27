@@ -1,36 +1,28 @@
 import { createHash } from "node:crypto";
-import type { PublicModel } from "@cj/schema";
 import type { InputReader } from "../../../packages/deploy/src/repo-read.ts";
 import { inputReader, RepoInputError } from "../../../packages/deploy/src/repo-read.ts";
-import type { DrawingScales } from "../src/drawing-scale.ts";
-import { bagPxPerMm, listingDrawHeight, listingSet } from "../src/drawing-scale.ts";
-import { openingKey, setKey } from "../src/drawing-sets.ts";
-import type { BodyBoxes, DrawingSet, View, ViewBox } from "../src/drawings.ts";
+import { checkDrawnSizes } from "../src/drawing-scale.ts";
+import { setKey } from "../src/drawing-sets.ts";
+import type { BodyBox, BodyBoxes, BodyCentre, Drawing, DrawingSet, Tilt, ViewBox } from "../src/drawings.ts";
 import {
   absentViews,
-  BACK_INK,
   BODY_BOXES,
   BODY_CENTRES,
-  baseDrop,
-  bodyScale,
+  BODY_EDGES,
   bodyTilt,
   checkBodyBox,
   checkBodyCentre,
+  checkBodyEdges,
   DRAWINGS,
+  DRAWN_HEIGHTS,
+  drawingClass,
   drawingFile,
   EXTRA_VIEWS,
-  ISO_PRESENCE,
-  inkShare,
-  LISTING_FIT,
-  LISTING_ISO,
-  lineReach,
+  ISO_SHARES,
   OPEN_VIEWS,
-  SCALED_VIEWS,
-  tiltedCss,
   VIEWS,
 } from "../src/drawings.ts";
-import { geometryCodeCss, listingGeometry } from "../src/listing-geometry.ts";
-import { modelSummary } from "../src/view.ts";
+import { BODY_FINGERPRINTS } from "./drawing-fingerprints.ts";
 import { lighterAtEdge } from "./site.ts";
 
 /** A drawing file larger than this stops the build before it is read (the largest committed sketch is 235 kB). */
@@ -707,6 +699,9 @@ const PLAIN: Profile = {
   },
 };
 
+/** The outline a thickened drawing's paths have. Its joins are round: a sharp one's tip can jump when a point moves. */
+const OUTLINE = /(\sstroke="#111" stroke-width=")(\d+(?:\.\d+)?)(" stroke-linejoin="round")/g;
+
 type GridPoint = readonly [x: number, y: number];
 
 /** Whether `p` lies on the straight line from `a` to `b`, between them (a hairpin's tip is on the line, not between). */
@@ -774,7 +769,7 @@ function gridPathData(d: string, budget: { remaining: number }): string | undefi
 const FLATTEN_LIMIT = 60;
 
 /**
- * A drawing made only of filled line paths (`PLAIN`), redrawn on a grid of a third of a viewBox unit: the viewBox and
+ * A drawing made only of filled line paths (`PLAIN`), each with an `OUTLINE` or none, redrawn on a grid of a third of a viewBox unit: the viewBox and
  * every coordinate are multiplied by `GRID` and the coordinates rounded to whole numbers, which compress far better
  * than tenths; then a point that repeats the one before it, or lies between its neighbours, is dropped. No point moves
  * by more than a sixth of a unit each way, a few hundredths of a pixel at card size. A drawing whose viewBox is not in
@@ -786,7 +781,8 @@ export function gridDrawing(svg: string): string {
   const budget = { remaining: FLATTEN_LIMIT };
   let redrawn: string | undefined;
   try {
-    redrawn = rewritePaths(svg, (d) => gridPathData(d, budget), PLAIN);
+    readDrawing(svg.replace(OUTLINE, ""), PLAIN);
+    redrawn = rewritePaths(svg, (d) => gridPathData(d, budget));
   } catch (error) {
     if (!(error instanceof DrawingProblem)) throw error;
     // `PLAIN` is part of the allow-list, so only a drawing it refuses still has to be read against the whole of it.
@@ -798,7 +794,9 @@ export function gridDrawing(svg: string): string {
   if (budget.remaining < FLATTEN_LIMIT && viewBox[2] * viewBox[3] < 580_000) return svg;
   // Whole numbers scale exactly, so the drawing keeps its proportions.
   if (!viewBox.every(Number.isInteger)) return svg;
-  return redrawn.replace(/(\sviewBox=")[^"]*"/, `$1${viewBox.map((n) => n * GRID).join(" ")}"`);
+  return redrawn
+    .replace(/(\sviewBox=")[^"]*"/, `$1${viewBox.map((n) => n * GRID).join(" ")}"`)
+    .replace(OUTLINE, (_, before, width, after) => `${before}${+(width * GRID).toFixed(2)}${after}`);
 }
 
 /**
@@ -827,6 +825,58 @@ export function viewBoxOf(svg: string): ViewBox {
   if (!match?.[1] || !match[2] || !match[3] || !match[4]) throw new Error("drawing has no viewBox");
   return [Number(match[1]), Number(match[2]), Number(match[3]), Number(match[4])];
 }
+
+/**
+ * The viewBox of a cleaned drawing trimmed to its ink: every point of its paths, curve handles included, and half the
+ * stroke round them, out to whole units. White and `none` fills are no ink. Throws on anything but upright paths of
+ * absolute points, each stroked one with its own stroke width: untrimmed, its width line would stand too low.
+ */
+export function inkFrame(cleaned: string): ViewBox {
+  const refuse = (found: string): never => {
+    throw new Error(`cannot trim its frame to its ink: found ${found}`);
+  };
+  const unread =
+    /<(?!\/?(?:svg|title|g|path)\b)[^\s/>]+|\s(?:transform|mask|clip-path)="[^"]*"|<(?:svg|g)\b[^>]*\sstroke-width="[^"]*"/.exec(
+      cleaned,
+    );
+  if (unread) refuse(unread[0].trim());
+  const inherited = /<(?:svg|g)\b[^>]*\sstroke="(?!none")/.test(cleaned) ? "a group's" : "none";
+  const [xs, ys] = [
+    [Infinity, -Infinity],
+    [Infinity, -Infinity],
+  ];
+  for (const [, attributes = ""] of cleaned.matchAll(/<path\b([^>]*)>/g)) {
+    const value = (name: string) => new RegExp(`\\s${name}="([^"]*)"`).exec(attributes)?.[1];
+    if (value("stroke-width") === undefined && (value("stroke") ?? inherited) !== "none")
+      refuse("a stroked path without its own stroke-width");
+    const stroke = Number(value("stroke-width") ?? 0) / 2;
+    if (!stroke && /^(?:none|#fff(?:fff)?)$/i.test(value("fill") ?? "")) continue;
+    const d = value("d") ?? "";
+    const command = /[^MLCQSTZ\d\s.,-]/.exec(d);
+    if (command) refuse(`the path command ${command[0]}`);
+    [...d.matchAll(/-?(?:\d+\.?\d*|\.\d+)/g)].forEach(([n], i) => {
+      const range = i % 2 ? ys : xs;
+      range[0] = Math.min(range[0] as number, Number(n) - stroke);
+      range[1] = Math.max(range[1] as number, Number(n) + stroke);
+    });
+  }
+  const [x, y] = [Math.floor(xs[0] as number), Math.floor(ys[0] as number)];
+  const frame = [x, y, Math.ceil(xs[1] as number) - x, Math.ceil(ys[1] as number) - y] as const;
+  return Number.isFinite(x) && frame[2] > 0 && frame[3] > 0 ? frame : refuse("no ink");
+}
+
+/** `served`, a drawing whose cleaned file's frame is `whole`, in the frame `trimmed`; nothing else of it changes. */
+export function reframe(served: string, whole: ViewBox, trimmed: ViewBox): string {
+  const grid = viewBoxOf(served)[2] / whole[2];
+  return served.replace(/^<svg\b[^>]*>/, (root) =>
+    root
+      .replace(/\s(?:width|height)="[^"]*"/g, "")
+      .replace(/(\sviewBox=")[^"]*/, `$1${trimmed.map((n) => n * grid).join(" ")}`),
+  );
+}
+
+/** What `BODY_FINGERPRINTS` holds of a cleaned drawing: any redraw changes it, one inside the same frame too. */
+export const fingerprint = (cleaned: string): string => createHash("sha256").update(cleaned).digest("hex").slice(0, 8);
 
 /** The width and height of the root element's viewBox, for the `<img>` size (no layout shift). */
 export function viewBoxSize(svg: string): { width: number; height: number } {
@@ -914,26 +964,51 @@ function drawnSets(model: DrawnModel): (DrawnModel & { whole?: true })[] {
 }
 
 /**
+ * A view as the page draws it, in the part `trim` of its committed frame `whole`: its body exactly as tall as its height
+ * line, and where that body's base and middle stand in the part.
+ */
+function trimmedDrawing(
+  src: string,
+  whole: ViewBox,
+  trim: ViewBox,
+  { box, centre, tilt }: { box?: BodyBox | undefined; centre?: BodyCentre | null | undefined; tilt?: Tilt } = {},
+): Drawing {
+  const [left, top] = [trim[0] - whole[0], trim[1] - whole[1]];
+  const [, , width, height] = trim;
+  const drawing: Drawing = { src, width, height, scale: height / (box ? box[1] - box[0] : whole[3]) };
+  if (tilt) {
+    // Its body was measured turned about the middle of the committed frame, and its lines turn about this one's.
+    const turn = (tilt.angle * Math.PI) / 180;
+    const [x, y] = [whole[2] / 2 - left - width / 2, whole[3] / 2 - top - height / 2];
+    drawing.tilt = {
+      ...tilt,
+      base: (tilt.base * whole[3] + y * Math.cos(turn) - x * Math.sin(turn)) / height,
+      middle: (tilt.middle * whole[3] + x * Math.cos(turn) + y * Math.sin(turn)) / height,
+    };
+  } else if (box && box[3] === undefined) drawing.below = Math.max(0, top + height - box[1]);
+  if (centre) drawing.middle = centre[0] - left;
+  return drawing;
+}
+
+/**
  * Reads, for every mapped bag, the views the validated catalogue approves for it (`models[].drawings`: the site's
  * own drawings, `permission: own`) from the repository at `repo`, and returns each bag's drawing set (keyed by model
  * slug) and the cleaned files to emit, keyed by their site path. A view the catalogue does not list, a refused one
  * included, is never read, emitted or handed to a card, even when its file is on disk; a model without
- * approval for all its required views gets no set and no files (35 r8). Each view gets its body correction (`bodyScale`, for
- * the views `scaledViews` lists) and its base alignment (`baseDrop`) from `bodyBoxes` where it has them (`BODY_BOXES`
- * and `SCALED_VIEWS` unless a test passes others). Throws, naming the file, on an approved drawing that is missing or
- * unusable, or whose body box does not fit it. `serve` makes the text to emit from a cleaned drawing; nothing else in a
- * set depends on it but the hash in each address, so a test of the figures alone may skip that slow step.
+ * approval for all its required views gets no set and no files (35 r8). Each view is sized by its body's box in
+ * `bodyBoxes` (`BODY_BOXES` unless a test passes others). Throws, naming the file, on an approved drawing that is missing
+ * or unusable, or whose body box does not fit it. `serve` makes the text to emit from a cleaned drawing; nothing else in
+ * a set depends on it but the hash in each address, so a test of the figures alone may skip that slow step.
  */
 export function loadDrawings(
   repo: string,
   catalogue: readonly DrawnModel[],
   bodyBoxes: Readonly<Record<string, BodyBoxes>> = BODY_BOXES,
-  scaledViews: Readonly<Record<string, readonly View[]>> = SCALED_VIEWS,
   bodyCentres: typeof BODY_CENTRES = BODY_CENTRES,
-  isoPresence: typeof ISO_PRESENCE = ISO_PRESENCE,
-  listingFit: typeof LISTING_FIT = LISTING_FIT,
   serve: (cleaned: string) => string = servedDrawing,
-  listingIso: typeof LISTING_ISO = LISTING_ISO,
+  fingerprints: typeof BODY_FINGERPRINTS | undefined = bodyBoxes === BODY_BOXES ? BODY_FINGERPRINTS : undefined,
+  bodyEdges: typeof BODY_EDGES | undefined = bodyBoxes === BODY_BOXES ? BODY_EDGES : undefined,
+  isoShares: typeof ISO_SHARES = ISO_SHARES,
 ): {
   sets: Record<string, DrawingSet>;
   files: Map<string, string>;
@@ -941,43 +1016,25 @@ export function loadDrawings(
   /** Each bag's sharing drawing, its three-quarter view or else its front, before the download grid rounds its paths. */
   pictures: Map<string, string>;
 } {
-  const models = catalogue.flatMap(drawnSets);
+  const models = catalogue.flatMap((bag) => drawnSets(bag).map((model) => ({ ...model, bag })));
   // Every code in the body tables must be a mapped drawing set, so no entry is silently never applied.
   const codes = new Set(Object.values(DRAWINGS));
   for (const [name, table] of [
     ["BODY_BOXES", bodyBoxes],
-    ["SCALED_VIEWS", scaledViews],
     ["BODY_CENTRES", bodyCentres],
-    ["ISO_PRESENCE", isoPresence],
-    ["LISTING_FIT", listingFit],
-    ["LISTING_ISO", listingIso],
-    ["BACK_INK", BACK_INK],
+    ["BODY_EDGES", bodyEdges ?? {}],
+    ["ISO_SHARES", isoShares],
   ] as const) {
     for (const code of Object.keys(table)) {
       if (!codes.has(code)) throw new Error(`${name} lists "${code}", which is not a drawing set in DRAWINGS`);
     }
   }
-  for (const [code, { views, iso }] of Object.entries(listingFit)) {
-    if (!(views > 0 && views <= 1 && iso > 0 && Number.isFinite(iso)))
-      throw new Error(
-        `the LISTING_FIT row for ${code} must draw its views at a share of the scale (0 to 1) and its ¾ above 0`,
-      );
-  }
-  for (const [code, iso] of Object.entries(listingIso)) {
-    if (!(iso > 0 && Number.isFinite(iso))) throw new Error(`the LISTING_ISO row for ${code} must draw its ¾ above 0`);
-    if (listingFit[code]) throw new Error(`the drawing set "${code}" is in both LISTING_FIT and LISTING_ISO`);
+  for (const [code, share] of Object.entries(isoShares)) {
+    if (!(share > 0 && Number.isFinite(share)))
+      throw new Error(`the ISO_SHARES row for ${code} must draw its ¾ above 0`);
   }
   // Without its middles a set's width and depth lines would sit under the sketch, straps and all.
   for (const code of codes) if (!bodyCentres[code]) throw new Error(`the drawing set "${code}" is not in BODY_CENTRES`);
-  // A scaled view must have a body box, or it would be drawn unscaled. Checked on the tables, whatever the catalogue
-  // approves: a view it refuses is never drawn, so its box or listing does no harm, but the tables must still agree.
-  for (const [code, views] of Object.entries(scaledViews)) {
-    for (const view of views) {
-      if (!bodyBoxes[code]?.[view]) {
-        throw new Error(`${drawingFile(code, view)}: this view is listed in SCALED_VIEWS but has no body box`);
-      }
-    }
-  }
   const sets: Record<string, DrawingSet> = {};
   const pictures = new Map<string, string>();
   const files = new Map<string, string>();
@@ -1003,6 +1060,7 @@ export function loadDrawings(
   }
   const approved = new Map(models.map((model) => [model.slug, model.drawings]));
   const sizes = new Map(models.map(({ slug, builds = [] }) => [slug, builds.map((build) => build.dimensionsMm)]));
+  const bags = new Map(models.map(({ slug, bag }) => [slug, bag]));
   const whole = new Set(models.flatMap((model) => (model.whole ? [model.slug] : [])));
   for (const [slug, code] of Object.entries(DRAWINGS)) {
     const listed = approved.get(slug) ?? [];
@@ -1031,8 +1089,7 @@ export function loadDrawings(
       throw new Error(`${drawingFile(code, refused)}: a bag with several drawing sets needs each of them whole`);
     if (refused) continue;
     const set: Partial<DrawingSet> = {};
-    // Each loaded view's cleaned viewBox, which its body box must have been measured on.
-    const viewBoxes: Partial<Record<View, ViewBox>> = {};
+    const published = sizes.get(slug) ?? [];
     const approvedViews = ([...VIEWS, ...EXTRA_VIEWS, "packed"] as const)
       .filter(isApproved)
       .map((view) => ({ view, file: drawingFile(code, view) }));
@@ -1042,21 +1099,35 @@ export function loadDrawings(
       let text: string;
       try {
         const cleaned = cleanDrawing(readSvgFile(drawings, file.slice("drawings/".length), "drawing"));
-        text = serve(cleaned);
-        // The committed drawing's, not the served grid's: the body boxes are measured on it, and only the shape of the
-        // `<img>` size matters to the page.
         const viewBox = viewBoxOf(cleaned);
-        if (view !== "packed" && view !== "open") viewBoxes[view] = viewBox;
+        const trim = inkFrame(cleaned);
+        text = reframe(serve(cleaned), viewBox, trim);
+        const measured = view === "front" || view === "side" || view === "back" ? view : undefined;
+        // A view is sized by its body, so one that was never measured has no size.
+        if (fingerprints && measured && !bodyBoxes[code]?.[measured])
+          throw new Error(`the ${view} view has no body box in BODY_BOXES`);
+        if (
+          fingerprints &&
+          measured &&
+          bodyBoxes[code]?.[measured] &&
+          fingerprints[code]?.[measured] !== fingerprint(cleaned)
+        )
+          throw new Error(
+            "the drawing is not the one its body was measured on: read its box and middle again (BODY_BOXES, " +
+              `BODY_CENTRES), then write ${fingerprint(cleaned)} for its ${view} view in BODY_FINGERPRINTS`,
+          );
         const src = drawingAddress(file, text);
-        const drawing = { src, width: viewBox[2], height: viewBox[3] };
         if (view === "open") {
           if (!item.label) throw new Error("missing open drawing label");
           set.open ??= [];
-          set.open.push({ ...drawing, label: item.label });
-        } else {
-          set[view] = drawing;
-          const presence = isoPresence[code];
-          if (view === "iso" && presence !== undefined) set[view].presence = presence;
+          set.open.push({ ...trimmedDrawing(src, viewBox, trim), label: item.label });
+        } else if (view === "packed") set.packed = trimmedDrawing(src, viewBox, trim);
+        else {
+          checkBodyBox(bodyBoxes[code], view, viewBox);
+          checkBodyCentre(bodyCentres[code], view, viewBox[2]);
+          const [box, centre] = [bodyBoxes[code]?.[view], bodyCentres[code]?.[view]];
+          const tilt = view === "front" || view === "back" ? bodyTilt(box, centre, published) : undefined;
+          set[view] = trimmedDrawing(src, viewBox, trim, { box, centre, ...(tilt && { tilt }) });
           if (view === (isApproved("iso") ? "iso" : "front")) pictures.set(src, cleaned);
         }
       } catch (error) {
@@ -1065,42 +1136,25 @@ export function loadDrawings(
       }
       files.set(file, text);
     }
-    const reference = noSide ? "front" : "side";
-    const referenceBox = viewBoxes[reference];
-    if (set.front && referenceBox) {
-      // The published height is the body's (D325), so the reference view is drawn taller by what its frame adds around it.
-      const referenceBody = bodyBoxes[code]?.[reference];
-      const frame = referenceBody ? referenceBox[3] / (referenceBody[1] - referenceBody[0]) : 1;
-      // The body correction (`SCALED_VIEWS`) and the base alignment (`BODY_BOXES`), each set only on a view it changes.
-      for (const view of [...VIEWS, ...EXTRA_VIEWS]) {
-        const drawing = set[view];
-        const viewBox = viewBoxes[view];
-        if (!drawing || !viewBox) continue;
-        const boxes = bodyBoxes[code];
-        const scaled = scaledViews[code]?.includes(view) ?? false;
-        try {
-          // The view's own box, checked against its drawing whether or not another view is compared with it (a side
-          // box in a set whose other approved views have none).
-          checkBodyBox(boxes, view, viewBox);
-          checkBodyCentre(bodyCentres[code], view, viewBox[2]);
-          const scale = scaled ? bodyScale(boxes, view, viewBox, referenceBox, reference) : 1;
-          // Checked even where the view is not scaled, so every box in the table is checked against its drawing.
-          if (!scaled) bodyScale(boxes, view, viewBox, referenceBox, reference);
-          const drop = Math.round(baseDrop(boxes, view, viewBox, referenceBox, scale, reference) * 1e4) / 1e4;
-          if (view !== "iso" && scale * frame !== 1) drawing.scale = scale * frame;
-          if (drop !== 0) drawing.drop = drop;
-          const measured = view === "front" || view === "back";
-          const tilt = measured && bodyTilt(boxes?.[view], bodyCentres[code]?.[view], sizes.get(slug) ?? []);
-          if (tilt) drawing.tilt = tilt;
-          const reach = measured && !tilt && lineReach(drawing, bodyCentres[code]?.[view], sizes.get(slug) ?? []);
-          if (reach) drawing.reach = reach;
-          const ink = view === "back" && noSide && BACK_INK[code];
-          if (ink) drawing.ink = inkShare(ink, viewBox[3]);
-        } catch (error) {
-          // The file and the reason only, as for a read error above: no cause chain in a public build log.
-          throw new Error(`${drawingFile(code, view)}: ${error instanceof Error ? error.message : String(error)}`);
-        }
-      }
+    const edges = bodyEdges?.[code];
+    try {
+      // One class for the whole bag: every version, open to its expanded size or not.
+      const bag = bags.get(slug);
+      const all = (bag?.builds ?? []).flatMap((b) => [b.dimensionsMm, b.expandsTo?.size?.mm ?? null]);
+      const limit = drawingClass(bag?.slug ?? slug, all);
+      if (limit) set.limit = limit;
+      const drawnMm = DRAWN_HEIGHTS[bag?.slug ?? slug];
+      if (drawnMm) set.drawnMm = drawnMm;
+      if (bodyEdges && published.some((size) => size && size.width > size.height))
+        checkBodyEdges(edges, bodyCentres[code]?.front);
+    } catch (error) {
+      throw new Error(`${drawingFile(code, "front")}: ${error instanceof Error ? error.message : String(error)}`);
+    }
+    if (set.front) {
+      const box = bodyBoxes[code]?.front;
+      if (box && edges) set.front.aspect = (edges[1] - edges[0]) / (box[1] - box[0]);
+      const share = isoShares[code];
+      if (set.iso && share !== undefined) set.iso.share = share;
       const { front, side: profile, back, iso: perspective, ...extra } = set;
       if (profile)
         sets[slug] = {
@@ -1112,52 +1166,12 @@ export function loadDrawings(
         };
       else if (perspective) sets[slug] = { front, ...(back && { back }), iso: perspective, ...extra };
       else sets[slug] = { front, ...extra };
+      try {
+        checkDrawnSizes(sets[slug], published);
+      } catch (error) {
+        throw new Error(`${drawingFile(code, "front")}: ${error instanceof Error ? error.message : String(error)}`);
+      }
     }
   }
   return { sets, files, sources: [...sources], pictures };
-}
-
-/**
- * Aligns rounded widths to the side's actual body base: a rule for each bag, or, when the cards hold their own figures
- * (`cardsHoldGeometry`), the rules that read them.
- */
-export function listingGeometryCss(
-  models: readonly PublicModel[],
-  sets: Readonly<Record<string, DrawingSet>>,
-  scales: DrawingScales,
-  inCards = false,
-): string {
-  const drawn = models.flatMap((model) => {
-    const set = listingSet(model, sets[openingKey(model)]);
-    if (!set) return [];
-    const mm = modelSummary(model).versions[0]?.dimensionsMm?.height ?? 0;
-    const height = listingDrawHeight(set, mm, bagPxPerMm(scales, model));
-    return [{ slug: model.slug, geometry: listingGeometry(model, set, height) }];
-  });
-  const tilted = tiltedCss(
-    models.map((model) => sets[openingKey(model)]),
-    true,
-  );
-  if (inCards) return geometryCodeCss(drawn.map(({ geometry }) => geometry)) + tilted;
-  const rulesOfBags = drawn
-    .map(({ slug, geometry }) => {
-      const { ht, foot, lead, fs, bs, hang, fh, backFoot, isoHeight, frontHangs } = geometry;
-      const prefix = `[data-model="${slug}"] .draw`;
-      const declarations = [`--ht:${ht}px`, `--foot:${foot}%`];
-      if (lead) declarations.push(`--lead:${lead}rem`);
-      if (fs !== undefined) declarations.push(`--fs:${fs}%`);
-      if (bs !== undefined) declarations.push(`--bs:${bs}%`);
-      if (hang) declarations.push(`--hang:${hang}px`);
-      if (fh) declarations.push(`--fh:${fh}px`);
-      let rules = `${prefix}{${declarations.join(";")}}`;
-      if (frontHangs) rules += `${prefix} .view-front .im{margin-bottom:var(--drop)}`;
-      if (backFoot !== undefined) rules += `${prefix} .view-back{--foot:${backFoot}%}`;
-      if (isoHeight !== undefined)
-        rules +=
-          `@media screen and (max-width:899px){${prefix} .view-iso .im>:is(img,.drawing-space){height:${isoHeight}px}` +
-          `${prefix} .view-iso .im{margin-bottom:calc(var(--r) + var(--drop))}}`;
-      return rules;
-    })
-    .join("");
-  return rulesOfBags + tilted;
 }

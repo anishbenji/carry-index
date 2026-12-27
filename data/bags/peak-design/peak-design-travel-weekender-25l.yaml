@@ -143,7 +143,7 @@ features:
   text: The main zip opens wide so you can pack through the front.
   scope: design
   status: approved
-  sources: [peak-design-travel-weekender-25l, pack-hacker-peak-design-travel-weekender-25l]
+  sources: [pack-hacker-peak-design-travel-weekender-25l]
   applies_to:
   - travel-weekender-25l-versa-shell-330d
 claims: []

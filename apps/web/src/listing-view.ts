@@ -164,9 +164,9 @@ export const MAKER_NYLONS: ReadonlyMap<string, string> = new Map([
   ["Element Coated Nylon", "bellroy"],
   ["Coated Baida Ripstop", "bellroy"],
   ["Dura Lite Nylon", "bellroy"],
-  ["840d ballistic nylon 6", "evergoods"],
-  ["420d High Tenacity Nylon", "evergoods"],
-  ["210d HT nylon 6,6", "evergoods"],
+  ["840D ballistic nylon 6", "evergoods"],
+  ["420D high-tenacity nylon", "evergoods"],
+  ["210D high-tenacity nylon 6,6", "evergoods"],
   ["CarbonLite", "fyro"],
   ["Urban Ripstop", "moment"],
   ["NEO Shield", "niid"],
@@ -255,7 +255,7 @@ export const REFERENCE_GROUPS: readonly { title: string; kinds: readonly Referen
   { title: "Reviews", kinds: ["review"] },
   { title: "Video reviews", kinds: ["video"] },
   { title: "Owner posts", kinds: ["forum"] },
-  { title: "Owner reviews on retailers' pages", kinds: ["retailer"] },
+  { title: "Retailers' pages", kinds: ["retailer"] },
   { title: "Other sources", kinds: ["launch-coverage", "other", "maker-page", "maker-other"] },
 ];
 

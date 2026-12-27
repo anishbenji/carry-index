@@ -3,22 +3,15 @@ import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { loadDrawings } from "../apps/web/build/drawings.ts";
+import { cleanDrawing, inkFrame, loadDrawings, viewBoxOf } from "../apps/web/build/drawings.ts";
 import { isBackpack } from "../apps/web/build/later-cards.ts";
 import { combinedListings } from "../apps/web/src/directory.ts";
-import {
-  bagPxPerMm,
-  drawingScales,
-  drawingViews,
-  listingDrawHeight,
-  listingSet,
-  listingViewBox,
-} from "../apps/web/src/drawing-scale.ts";
+import { drawingViews } from "../apps/web/src/drawing-scale.ts";
 import type { DrawingPanelSet } from "../apps/web/src/drawing-sets.ts";
 import { drawingPanels, openingKey, setKey } from "../apps/web/src/drawing-sets.ts";
-import { DRAWINGS, LISTING_FIT } from "../apps/web/src/drawings.ts";
+import type { Drawing, View, ViewBox } from "../apps/web/src/drawings.ts";
+import { drawingFile } from "../apps/web/src/drawings.ts";
 import { FABRIC_PAGES, listPath } from "../apps/web/src/routes.ts";
-import { modelSummary } from "../apps/web/src/view.ts";
 import type { PublicModel } from "../packages/schema/src/public.ts";
 
 export const CATALOGUE_ENV = "CJ_E2E_CATALOGUE";
@@ -96,17 +89,6 @@ export function backpacksByWeight(family?: string, heaviestFirst = false): strin
   return bags.map(({ id }) => id);
 }
 
-/** The note above a list whose cards share one height scale: a listed bag drawn without a side has its own wording. */
-export function heightScaleNote(cardIds: readonly string[]): string {
-  const sideless = exportedModels().some(
-    ({ slug, drawings }) =>
-      cardIds.includes(`bag-${slug}`) && drawings.length > 0 && !cardDrawings(slug).some(({ view }) => view === "side"),
-  );
-  return sideless
-    ? "The front drawings share one height scale across all cards. Each card lists height, width and depth."
-    : "The front and side drawings share one height scale across all cards; read the dimension labels for width and depth.";
-}
-
 /** The bag a set in `DRAWINGS` belongs to: its key is the bag's slug, or `<slug>#<version>` for one version's own set. */
 export function bagOfSet(key: string): PublicModel {
   const slug = key.replace(/#.*/, "");
@@ -152,21 +134,44 @@ export function exportedDrawingSets() {
   return cachedSets;
 }
 
+/** The drawing an image's `src` shows. */
+export function drawingAt(slug: string, src: string | null | undefined): Drawing {
+  const drawing = drawingViews(exportedDrawingSets()[slug])
+    .map(([, view]) => view)
+    .find((each) => each.src === src);
+  if (!drawing) throw new Error(`${slug}: no drawing ${src}`);
+  return drawing;
+}
+
+/** A committed view's frame, which its body's figures are measured in, and that frame trimmed to its ink, as served. */
+export function drawingFrames(code: string, view: View): { whole: ViewBox; trim: ViewBox } {
+  const cleaned = cleanDrawing(readFileSync(join(REPO, drawingFile(code, view)), "utf8"));
+  return { whole: viewBoxOf(cleaned), trim: inkFrame(cleaned) };
+}
+
 /**
- * For a bag whose drawing set has an owner-approved `LISTING_FIT` row (D399): its listing ¾'s height over the mean of
- * its front, side and back, as the build sizes them on every listing, phone strip included. Undefined for every other
- * bag, whose ¾ the listings size to that mean on a desktop and to the side's footprint on a phone.
+ * How tall a set's ¾ should be beside the views `painted` with it (ADR-0061): its longest side is as long as the
+ * front's, or its approved share of it, and on a phone's row it is at most 1.75 times as tall as the tallest other view.
  */
-export function listingFitIsoShare(slug: string): number | undefined {
-  if (!LISTING_FIT[DRAWINGS[slug] ?? ""]) return undefined;
-  const models = exportedModels();
-  const model = models.find((each) => each.slug === slug);
-  const sets = exportedDrawingSets();
-  const set = model && listingSet(model, sets[slug]);
-  if (!model || !set?.iso) throw new Error(`${slug}: a listing fit for a bag with no ¾ drawing`);
-  const mm = modelSummary(model).versions[0]?.dimensionsMm?.height ?? 0;
-  const height = listingDrawHeight(set, mm, bagPxPerMm(drawingScales(models.filter(isBackpack), sets), model));
-  const views = drawingViews(set).filter(([view]) => view !== "iso");
-  const mean = views.reduce((sum, [view, drawing]) => sum + listingViewBox(set, view, drawing, height).height, 0);
-  return listingViewBox(set, "iso", set.iso, height).height / (mean / views.length);
+export function drawnIsoHeight(
+  slug: string,
+  painted: readonly { src: string | null; height: number }[],
+  phone: boolean,
+): number {
+  const { front, iso } = exportedDrawingSets()[slug] ?? {};
+  const others = painted.filter(({ src }) => src !== iso?.src).map(({ height }) => height);
+  const drawn = painted.find(({ src }) => src === front?.src)?.height;
+  if (!front || !iso || !drawn) throw new Error(`${slug}: no front and ¾ drawn`);
+  const longest = Math.max(drawn, (drawn * front.width) / front.height) * (iso.share ?? 1);
+  const height = (longest * iso.height) / Math.max(iso.width, iso.height);
+  return phone ? Math.min(height, 1.75 * Math.max(...others)) : height;
+}
+
+/** A list's scale for a set, in px on a desktop for each published mm: 192 px for its class's longest side. */
+export const listScale = (key: string): number => 192 / (exportedDrawingSets()[key]?.limit ?? Number.NaN);
+
+/** A height line over the body beside it: a bag wider than tall is drawn by its width, and its line by its height. */
+export function heightLineShare(key: string, size: { height: number; width: number } | null | undefined): number {
+  const aspect = exportedDrawingSets()[key]?.front.aspect;
+  return size && aspect && size.width > size.height ? (size.height * aspect) / size.width : 1;
 }

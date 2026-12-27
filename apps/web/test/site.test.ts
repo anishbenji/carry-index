@@ -26,8 +26,6 @@ import {
 } from "../build/site.ts";
 import { BackpacksPage } from "../src/BackpacksPage.tsx";
 import { bagStylesheet } from "../src/build-switch.ts";
-import { drawingScales } from "../src/drawing-scale.ts";
-import { bagAlignCss } from "../src/drawings.ts";
 import { BagPage } from "../src/pages.tsx";
 import { photoRules } from "../src/photos.ts";
 import type { StaticPage } from "../src/render.tsx";
@@ -93,8 +91,6 @@ describe("sitePages", () => {
       graflyte: [],
       references: CATALOGUE.references,
       drawings: {},
-      drawingScales: {},
-      cardGeometry: true,
     });
   });
 
@@ -137,7 +133,7 @@ describe("sitePages", () => {
     );
   });
 
-  it("builds a bag of a type with no listing even when its drawing could not be listed at the minimum height", () => {
+  it("builds the page of a bag of a type with no listing, with its drawings", () => {
     const first = CATALOGUE.models[0];
     const build = first?.builds[0];
     if (!first || !build) throw new Error("Missing synthetic build");
@@ -149,10 +145,6 @@ describe("sitePages", () => {
     };
     const flat = { src: "/drawings/x/sketch/x-sketch-front.svg", width: 900, height: 100 };
     const drawings = { "flat-weekender": { front: flat, side: flat } };
-    expect(() => drawingScales([weekender], drawings)).toThrow(/minimum height/);
-    expect(() =>
-      sitePages({ ...CATALOGUE, models: [...CATALOGUE.models, { ...weekender, category: "sling" }] }, drawings),
-    ).toThrow(/minimum height/);
     const pages = sitePages({ ...CATALOGUE, models: [...CATALOGUE.models, weekender] }, drawings);
     expect(pages.find((p) => p.file === "bags/flat-weekender.html")?.page).toMatchObject({
       kind: "bag",
@@ -171,11 +163,6 @@ describe("sitePages", () => {
       graflyte: [],
       references: CATALOGUE.references,
       drawings,
-      drawingScales: drawingScales(
-        CATALOGUE.models.filter((m) => m.category === "backpack"),
-        drawings,
-      ),
-      cardGeometry: true,
     });
     expect(pages[1]?.page).toEqual({ kind: "bag", model: CATALOGUE.models[0], drawing: undefined, ...FROM_CATALOGUE });
     expect(pages[2]?.page).toEqual({
@@ -314,6 +301,7 @@ describe("page heads", () => {
     ["backpacks/uhmwpe.html", "website"],
     ["about.html", "website"],
     ["sources.html", "website"],
+    ["sources/makers.html", "website"],
     ["404.html", "website"],
     ["bags/example-pack-30l.html", "article"],
     ["fabrics/ultra.html", "article"],
@@ -1274,7 +1262,7 @@ describe("assembleSite, the bag pages' sheet", () => {
         css: shared,
         bagCss:
           bag +
-          "@supports (--wide-bag:1){.wide-bag{margin:0}}@supports (--unscaled-panel:1){.unscaled-panel{margin:0}}@supports (--multi-build:1){.bsw{margin:0}}@supports (--bag-photos:1){.media-col{margin:0}}",
+          "@supports (--unscaled-panel:1){.unscaled-panel{margin:0}}@supports (--multi-build:1){.bsw{margin:0}}@supports (--bag-photos:1){.media-col{margin:0}}",
         listingCss: listing,
         headers: HEADERS,
       });
@@ -1283,9 +1271,9 @@ describe("assembleSite, the bag pages' sheet", () => {
     const sample = sheets([1, 3, 20]);
     const full = sheets(Array.from({ length: 20 }, (_, i) => i + 1));
     expect(full).toEqual(sample);
-    // No drawing, or narrow or wide, upright or at an angle, with photos or without: each for one version, several, and
-    // several whose references switch too.
-    expect(full.size).toBe(3 * (1 + 2 * 2 * 2));
+    // No drawing, or upright or at an angle, with photos or without: each for one version, up to six and more than six,
+    // and those two again where references switch too. A wide bag adds none.
+    expect(full.size).toBe(5 * (1 + 2 * 2));
     const other = Array.from({ length: 20 }, (_, i) => hash(String(i)));
     const line = (styles: string[], scripts: string[]) =>
       `  Content-Security-Policy: ${cspPolicy({ styles, scripts, selfScripts: true, selfFonts: true })}`.length;
@@ -1349,8 +1337,7 @@ describe("assembleSite, the bag pages' sheet", () => {
         return {
           file,
           page: { ...page, model },
-          sheet:
-            bagStylesheet(bag, model.builds.length) + (model.photos?.length ? bagAlignCss() + photoRules([model]) : ""),
+          sheet: bagStylesheet(bag, model.builds.length) + (model.photos?.length ? photoRules([model]) : ""),
         };
       });
       const sheets = withPhotos.map(({ sheet }) => sheet);
@@ -1373,12 +1360,12 @@ describe("assembleSite, the bag pages' sheet", () => {
     }
   });
 
-  it("shares one fixed drawing-alignment sheet across bags with different offsets, adding one policy hash", () => {
-    const view = (name: string, drop?: number) => ({
+  it("shares one sheet across bags whose bodies stand at different places in their drawings, adding one policy hash", () => {
+    const view = (name: string, below?: number) => ({
       src: `/drawings/${name}.svg`,
       width: 1,
       height: 1,
-      ...(drop === undefined ? {} : { drop }),
+      ...(below === undefined ? {} : { below, middle: 0.4 }),
     });
     const drawnModels = CATALOGUE.models.map((model, i) => ({
       ...model,
@@ -1387,12 +1374,12 @@ describe("assembleSite, the bag pages' sheet", () => {
     const drawnCatalogue = { ...CATALOGUE, models: drawnModels, listing: drawnModels };
     const drawings = {
       "ula-dragonfly-30l": {
-        front: view("dfly-front", -0.0334),
+        front: view("dfly-front", 0.0334),
         side: view("dfly-side"),
         back: view("dfly-back", 0.0476),
       },
       "ula-cicada-22l": {
-        front: view("cicada-front", -0.0155),
+        front: view("cicada-front", 0.0155),
         side: view("cicada-side"),
         back: view("cicada-back", 0.0327),
       },
@@ -1407,28 +1394,26 @@ describe("assembleSite, the bag pages' sheet", () => {
       headers: HEADERS,
     });
     const styleOf = (file: string) => /<style>([\s\S]*?)<\/style>/.exec(site.files.get(file) ?? "")?.[1] ?? "";
-    const sharedBagSheet = bag + bagAlignCss() + photoRules([]);
+    const sharedBagSheet = bag + photoRules([]);
     expect(styleOf("bags/ula-dragonfly-30l.html")).toBe(sharedBagSheet);
     expect(styleOf("bags/ula-cicada-22l.html")).toBe(sharedBagSheet);
     expectStyles(site, [shared, listing], [shared, sharedBagSheet]);
     expect(site.served.get("bag")).toBe(sharedBagSheet);
   });
 
-  describe("the bag sheet's blocks for a wide bag and for photos", () => {
+  describe("the bag sheet's block for photos", () => {
     const view = (name: string, width: number, height: number) => ({ src: `/drawings/${name}.svg`, width, height });
     const models = CATALOGUE.models.map((model, i) =>
-      i === 0 ? { ...model, slug: "wide-sling" } : { ...model, slug: "narrow-pack", photos: [PHOTO] },
+      i === 0 ? { ...model, slug: "drawn-sling" } : { ...model, slug: "photo-pack", photos: [PHOTO] },
     );
-    const narrow = models[1] as (typeof models)[number];
+    const pictured = models[1] as (typeof models)[number];
     const catalogue = { ...CATALOGUE, models, listing: models };
-    // At 160px a 1:1 front and side take 320px side by side, over the 278px a pair has; 1:2 views take 160px.
     const drawings = {
-      "wide-sling": { front: view("w-front", 1, 1), side: view("w-side", 1, 1) },
-      "narrow-pack": { front: view("n-front", 1, 2), side: view("n-side", 1, 2) },
+      "drawn-sling": { front: view("d-front", 1, 1), side: view("d-side", 1, 1) },
+      "photo-pack": { front: view("p-front", 1, 2), side: view("p-side", 1, 2) },
     };
-    const wideRules = ".draw.wide-bag .v-fs{flex-wrap:wrap}";
     const photoBlock = ".media-col .dviews{zoom:1}";
-    const blocks = `${bag}@supports (--wide-bag: 1){${wideRules}}@supports (--bag-photos: 1){${photoBlock}}`;
+    const blocks = `${bag}@supports (--bag-photos: 1){${photoBlock}}`;
     const assemble = (renderBody: (page: StaticPage) => string, bagCss = blocks) =>
       assembleSite({
         pages: sitePages(catalogue, drawings),
@@ -1441,41 +1426,33 @@ describe("assembleSite, the bag pages' sheet", () => {
     const styleOf = (site: ReturnType<typeof assemble>, file: string) =>
       /<style>([\s\S]*?)<\/style>/.exec(site.files.get(file) ?? "")?.[1] ?? "";
     const drawn = (cls: string) =>
-      `<main><figure class="draw ${cls}"><div class="v-fs"></div><div class="dviews"></div></figure></main>`;
+      `<main><figure class="draw ${cls}"><div class="drawing-strip"></div><div class="dviews"></div></figure></main>`;
 
-    it("go, unmarked, only to the pages that draw them, and into the policy", () => {
+    it("goes, unmarked, only to the pages that draw them, and into the policy", () => {
       const site = assemble((page) =>
-        page.kind === "bag" ? drawn(page.model.slug === "wide-sling" ? "wide-bag" : "media-col") : render(page),
+        page.kind === "bag" ? drawn(page.model.slug === "photo-pack" ? "media-col" : "") : render(page),
       );
-      const wide = bag + wideRules + bagAlignCss() + photoRules([]);
-      const plain = bag + photoBlock + bagAlignCss() + photoRules([narrow]);
-      expect(styleOf(site, "bags/wide-sling.html")).toBe(wide);
-      expect(styleOf(site, "bags/narrow-pack.html")).toBe(plain);
-      expect(site.served.get("bag")).toBe([wide, plain].toSorted((a, b) => edgeBytes(b) - edgeBytes(a))[0]);
-      expectStyles(site, [shared, listing], [shared, wide, plain]);
+      const plain = bag + photoRules([]);
+      const photo = bag + photoBlock + photoRules([pictured]);
+      expect(styleOf(site, "bags/drawn-sling.html")).toBe(plain);
+      expect(styleOf(site, "bags/photo-pack.html")).toBe(photo);
+      expect(site.served.get("bag")).toBe([plain, photo].toSorted((a, b) => edgeBytes(b) - edgeBytes(a))[0]);
+      expectStyles(site, [shared, listing], [shared, plain, photo]);
     });
 
-    it("leave the size check the sheet of the page heaviest at the edge, not the longest", () => {
-      // The wide block repeats one rule: its page's sheet is the longest, yet the lightest once compressed.
-      const repeated = wideRules.repeat(400);
-      const site = assemble(render, `${bag}@supports (--wide-bag: 1){${repeated}}`);
-      const wide = bag + repeated + bagAlignCss() + photoRules([]);
-      const photo = bag + bagAlignCss() + photoRules([narrow]);
-      expect(wide.length).toBeGreaterThan(photo.length);
-      expect(edgeBytes(photo)).toBeGreaterThan(edgeBytes(wide));
+    it("leaves the size check the sheet of the page heaviest at the edge, not the longest", () => {
+      // The block for several versions repeats one rule: its page's sheet is the longest, yet the lightest compressed.
+      const repeated = ".bsw{margin:0}".repeat(400);
+      expect(models.map(({ builds }) => builds.length > 1)).toEqual([true, false]);
+      const site = assemble(
+        (page) => (page.kind === "bag" ? drawn(page.model.slug === "photo-pack" ? "media-col" : "bsw") : render(page)),
+        `${bag}.media-col{margin:0}@supports (--multi-build: 1){${repeated}}`,
+      );
+      const several = `${bag}.media-col{margin:0}${repeated}${photoRules([])}`;
+      const photo = `${bag}.media-col{margin:0}${photoRules([pictured])}`;
+      expect(several.length).toBeGreaterThan(photo.length);
+      expect(edgeBytes(photo)).toBeGreaterThan(edgeBytes(several));
       expect(site.served.get("bag")).toBe(photo);
-    });
-
-    it("fail the build on a page whose sheet lacks the rules for what it draws", () => {
-      for (const [cls, file, rules] of [
-        ["wide-bag", "narrow-pack", "--wide-bag"],
-        // gallery.css keeps the .solo rules outside any block, so a sheet without them fails on the first page.
-        ["solo", "wide-sling", "\\.solo"],
-      ] as const) {
-        expect(() => assemble((page) => (page.kind === "bag" ? drawn(cls) : render(page)))).toThrow(
-          new RegExp(`bags/${file}\\.html draws \\.${cls} but its stylesheet has no ${rules} rules for it`),
-        );
-      }
     });
 
     it("rejects missing card blocks even when another selector mentions the switch", () => {
@@ -1493,26 +1470,10 @@ describe("assembleSite, the bag pages' sheet", () => {
       }
     });
 
-    it("fail the build on a page that draws one when the bag sheet has no such block at all", () => {
-      for (const [cls, flag] of [
-        ["wide-bag", "wide-bag"],
-        ["media-col", "bag-photos"],
-      ] as const) {
-        expect(() =>
-          assembleSite({
-            pages: sitePages(catalogue, drawings),
-            renderBody: (page) => (page.kind === "bag" ? drawn("wide-bag media-col") : render(page)),
-            css: shared,
-            bagCss: blocks.replace(/@supports \(--([\w-]+): 1\)\{[^}]*\}/g, (block, name) =>
-              name === flag ? "" : block,
-            ),
-            listingCss: listing,
-            headers: HEADERS,
-          }),
-        ).toThrow(
-          new RegExp(`bags/wide-sling\\.html draws \\.${cls} but its stylesheet has no --${flag} rules for it`),
-        );
-      }
+    it("fails the build on a page that draws one when the bag sheet has no such block at all", () => {
+      expect(() => assemble((page) => (page.kind === "bag" ? drawn("media-col") : render(page)), bag)).toThrow(
+        /bags\/drawn-sling\.html draws \.media-col but its stylesheet has no --bag-photos rules for it/,
+      );
     });
   });
 
@@ -1770,7 +1731,6 @@ describe("assembleSite, the bag pages' sheet", () => {
       models: many,
       drawings,
       references: CATALOGUE.references,
-      drawingScales: {},
     };
     const renderReal = (page: StaticPage): string => {
       const box = document.createElement("div");

@@ -14,7 +14,13 @@ import {
 import { PrefsControls } from "./Controls.tsx";
 import { laptopFigure, openingFact } from "./card-facts.ts";
 import type { Figure } from "./comparison-marks.ts";
-import { comparisonExtrema, IMPERIAL_CONVERTED, METRIC_CONVERTED, weightFigures } from "./comparison-marks.ts";
+import {
+  comparisonExtrema,
+  IMPERIAL_CONVERTED,
+  METRIC_CONVERTED,
+  WEIGHT_OTHER_SOURCE,
+  weightFigures,
+} from "./comparison-marks.ts";
 import {
   ABOUT_PATH,
   COMPARE_FABRICS_PATH,
@@ -23,6 +29,7 @@ import {
   GLOSSARY_PATH,
   JOURNAL_PATH,
   LEARN_PATH,
+  MAKERS_PATH,
   SOURCES_PATH,
 } from "./content-routes.ts";
 import type { TypeSection } from "./directory.ts";
@@ -117,7 +124,7 @@ export function navCurrent(current: string | undefined, href: string): "page" | 
     return href === LEARN_PATH ? "true" : undefined;
   }
   if (current.startsWith(`${JOURNAL_PATH}/`)) return href === JOURNAL_PATH ? "true" : undefined;
-  if (current === SOURCES_PATH) return href === ABOUT_PATH ? "true" : undefined;
+  if (current === SOURCES_PATH || current === MAKERS_PATH) return href === ABOUT_PATH ? "true" : undefined;
   if (current.startsWith(`${BAGS_PATH}/`) || BAG_SECTION_PATHS.has(`/${current.split("/")[1]}`))
     return href === BAGS_PATH ? "true" : undefined;
   return undefined;
@@ -211,6 +218,9 @@ const WeightNote = (props: { builds: readonly PublicModel["builds"][number][] })
   <ConvertedNote
     metric={props.builds.some((build) => build.converted.weight)}
     imperial={props.builds.some((build) => build.imperialWeight.converted)}
+    weightFrom={props.builds
+      .filter((build) => build.converted.weight || build.imperialWeight.converted)
+      .map((build) => Boolean(build.weightFrom))}
   />
 );
 
@@ -528,6 +538,9 @@ export function Comparison(props: Parameters<typeof ComparisonTable>[0]) {
   const { rows, stats } = props.data;
   const converted = (figure: Figure) => figure.converted;
   const drawn = rows.map(({ figures }) => weightFigures(figures[0], stats));
+  const converts = rows.flatMap(({ figures }) =>
+    figures[0].flatMap(([, , , flags = 0]) => (flags & (METRIC_CONVERTED | IMPERIAL_CONVERTED) ? [flags] : [])),
+  );
   return (
     <>
       <ConvertedNote
@@ -535,9 +548,8 @@ export function Comparison(props: Parameters<typeof ComparisonTable>[0]) {
         imperial={drawn.some(({ imperial, interior }) =>
           [...imperial, ...interior.filter(({ marks }) => marks.length > 0)].some(converted),
         )}
-        units={rows.some(({ figures }) =>
-          figures[0].some(([, , , flags = 0]) => flags & (METRIC_CONVERTED | IMPERIAL_CONVERTED)),
-        )}
+        units={converts.length > 0}
+        weightFrom={converts.map((flags) => Boolean(flags & WEIGHT_OTHER_SOURCE))}
         price={rows.some(({ figures }) => figures[2].some(([, , ours]) => ours))}
       />
       {/* biome-ignore lint/a11y/noNoninteractiveTabindex: Keyboard users need to scroll the comparison table even without JavaScript. */}

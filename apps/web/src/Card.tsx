@@ -5,28 +5,28 @@ import { applies, hasScopedClaims, paneList } from "./build-switch.ts";
 import type { ChecklistRow, CreditedText } from "./card-facts.ts";
 import { checklistRows, laptopFacts, specFacts } from "./card-facts.ts";
 import { entryTokens, versionTokens } from "./directory.ts";
-import type { BagLayout } from "./drawing-scale.ts";
+import type { DrawnSize } from "./drawing-scale.ts";
 import {
-  BACK_ROW_CLEARANCE,
-  bagLayout,
-  drawingBand,
+  DRAWING_PAIR_WIDTH,
   drawingViews,
-  hangRoom,
-  listingDrawHeight,
-  listingViewBox,
-  listingViewHeight,
-  loneBackCut,
-  panelLayouts,
-  stackedViews,
+  drawnBuilds,
+  drawnHeight,
+  drawnSize,
+  PAGE_PAIR_WIDTH,
+  pageScale,
+  rowWidth,
+  stackRows,
   tiltedLines,
+  viewHang,
+  viewMiddle,
+  viewRows,
   viewSize,
 } from "./drawing-scale.ts";
 import type { DrawingPanelSet } from "./drawing-sets.ts";
-import { drawingPanels, openingKey } from "./drawing-sets.ts";
+import { drawingPanels } from "./drawing-sets.ts";
 import type { Drawing, DrawingSet } from "./drawings.ts";
-import { BODY_CENTRES, bodyFoot, DRAWINGS, dropPercent, shiftClass } from "./drawings.ts";
+import { shiftClass } from "./drawings.ts";
 import { ESTIMATE, fabricGrade, formatCapacity, formatFabric, formatGrams, shownBase, shownFabrics } from "./format.ts";
-import { geometryCodes, listingGeometry } from "./listing-geometry.ts";
 import {
   bagFabricPath,
   CLASS_NAMES,
@@ -66,10 +66,10 @@ import { allVersions, buildStatus, litresOf, modelSummary, statusScope, valuesOf
 /**
  * One card per model, on the listing and on the bag's own page (v29's card anatomy, items 1 to 7): the header with the
  * price and maker link, the dimensioned drawing panel, the spec grid, "At a glance", For and Against, and
- * "Maker says". A model with more than one build keeps one card with a build switch; the price, maker
- * link, spec grid and "At a glance" follow the chosen build. The build and bag-page view switches are styled by CSS
- * (`:has()`), so they work, keyboard and screen reader included, without any script; where `:has()` is missing every
- * build and view shows at once, which is complete too.
+ * "Maker says" or "Features". A model with more than one build keeps one card with a build switch; the price, maker
+ * link, spec grid and "At a glance" follow the chosen build. The build switch is styled by CSS (`:has()`), so it works,
+ * keyboard and screen reader included, without any script; where `:has()` is missing every build shows at once, which
+ * is complete too.
  */
 
 /**
@@ -333,21 +333,9 @@ function Claims(props: {
 }
 
 /**
- * Which of a bag page's front and side views is drawn largest: the page's largest element on a phone (LCP), so it is
- * the one fetched first; the front on a tie.
- */
-export function largestView(drawing: DrawingSet): "front" | "side" {
-  const area = (view: Drawing): number => {
-    const { width, height } = viewSize(view, bagLayout(drawing, true).height);
-    return width * height;
-  };
-  return drawing.side && area(drawing.side) > area(drawing.front) ? "side" : "front";
-}
-
-/**
  * A drawing as an `<img>`, every view's body drawn the same height (`viewSize`). It loads lazily unless `eager` is
- * given: a bag page's front and side views open its card, so both load at once, the largest ("first") at high priority
- * and decoded with the page.
+ * given: a bag page opens on its first two views, so both load at once, the first at high priority and decoded with the
+ * page.
  */
 function View(props: {
   drawing: Drawing;
@@ -355,16 +343,12 @@ function View(props: {
   alt: string;
   eager?: "first" | "next" | undefined;
   caption: string;
-  cls?: string | undefined;
-  /** The height in px of the part shown from the drawing's top (`loneBackCut`), in place of the whole. */
-  cut?: number | undefined;
 }) {
   const image = (
     <img
-      class={props.cls}
       src={props.drawing.src}
       width={viewSize(props.drawing, props.heightPx).width}
-      height={props.cut ?? viewSize(props.drawing, props.heightPx).height}
+      height={viewSize(props.drawing, props.heightPx).height}
       alt={props.alt}
       loading={props.eager ? undefined : "lazy"}
       fetchpriority={props.eager === "first" ? "high" : undefined}
@@ -436,27 +420,52 @@ interface BodyLine {
   shiftPx: number;
 }
 
-function bodyLine(
-  key: string,
-  view: string,
-  drawing: Drawing,
-  heightPx: number,
-  heightMm: number | undefined,
-): BodyLine | undefined {
-  const [centre, width] = BODY_CENTRES[DRAWINGS[key] ?? ""]?.[view as "front" | "side" | "back"] ?? [1, 2];
-  if (!heightMm) return undefined;
+function bodyLine(drawing: Drawing, heightPx: number, pxPerMm: number | undefined): BodyLine | undefined {
+  if (!pxPerMm) return undefined;
   return {
-    pxPerMm: heightPx / heightMm,
-    shiftPx: viewSize(drawing, heightPx).width * (centre / width - 0.5),
+    pxPerMm,
+    shiftPx: viewMiddle(drawing, heightPx) - viewSize(drawing, heightPx).width / 2,
   };
 }
 
-/** Room under a drawing for what hangs below its row's bodies (`hangRoom`). */
-function HangRoom(props: { px: number }) {
+/** Room under a drawing whose ink ends above the lowest in its row (`viewHang`), so the row's bodies share one line. */
+function HangRoom(props: { px: number; cls?: string }) {
   return (
     <Show when={props.px > 0}>
-      <svg width="1" height={props.px} aria-hidden="true" />
+      <svg class={props.cls} width="1" height={props.px} aria-hidden="true" />
     </Show>
+  );
+}
+
+/** Where a row of stacked views stands (`stackRows`). */
+type Place = ReturnType<typeof stackRows>[number];
+
+/**
+ * The width beside a row that moves it to its place: before its views to move them right, after them to move them left.
+ * After a view `alone` in a row under two, it also takes up the gap that row has no second view to fill.
+ */
+function Pad(props: { place: Place | undefined; side: 1 | -1; alone?: boolean }) {
+  const width = () => Math.max(0, (props.place?.pad ?? 0) * props.side);
+  return (
+    <Show when={width() > 0 || (props.alone && props.place)}>
+      <svg
+        class={`pad${props.side < 0 ? " after" : ""}${props.alone ? " alone" : ""}`}
+        width={width()}
+        height="1"
+        aria-hidden="true"
+      />
+    </Show>
+  );
+}
+
+/** A view's name, under its body's middle as its width line is. */
+function ViewLabel(props: { line?: BodyLine | undefined; children: JSX.Element }) {
+  return (
+    <span class="vlab" aria-hidden="true">
+      <LineSpacer line={props.line} side={1} />
+      {props.children}
+      <LineSpacer line={props.line} side={-1} />
+    </span>
   );
 }
 
@@ -498,7 +507,8 @@ function RuleBody(props: { strutPx: number | undefined; children: JSX.Element })
  * hidden from screen readers: read between the images it is a loose number, and the spec grid's H × W × D says it.
  * When every build has a size, one rule whose label follows the build switch (`DimLabel`); when only some do, a rule
  * per build that has one, marked with its pane (`data-bp`), so a chosen build without a size shows no rule at all.
- * `strutPx` gives a height rule its length (`RuleBody`), and `line` a width or depth rule its length and place.
+ * `strutPx` gives a height rule its length (`RuleBody`), `hang` and `lead` how far it stands above its view's foot and
+ * left of its view, and `line` a width or depth rule its length and place.
  */
 function DimRule(props: {
   builds: readonly PublicBuild[];
@@ -507,9 +517,15 @@ function DimRule(props: {
   kind: "dh" | "dw";
   line?: BodyLine | undefined;
   strutPx?: number;
-  cls?: string | undefined;
+  hang?: number;
+  lead?: number | undefined;
 }) {
-  const cls = () => (props.cls ? `dim ${props.kind} ${props.cls}` : `dim ${props.kind}`);
+  const cls = () => `dim ${props.kind}`;
+  const Offset = () => (
+    <Show when={props.hang || props.lead}>
+      <svg width={props.lead ?? 0} height={props.hang ?? 0} />
+    </Show>
+  );
   return (
     <Show
       when={props.builds.every((b) => b.dimensionsMm !== null)}
@@ -523,6 +539,7 @@ function DimRule(props: {
                   <DimLabel builds={[build]} multi={false} dim={props.dim} line={props.line} />
                   <LineSpacer line={props.line} side={-1} />
                 </RuleBody>
+                <Offset />
               </span>
             </Show>
           )}
@@ -535,6 +552,7 @@ function DimRule(props: {
           <DimLabel builds={props.builds} multi={props.multi} dim={props.dim} line={props.line} />
           <LineSpacer line={props.line} side={-1} />
         </RuleBody>
+        <Offset />
       </span>
     </Show>
   );
@@ -548,11 +566,11 @@ function TiltedView(props: {
   builds: readonly PublicBuild[];
   multi: Panes;
   drawing: Drawing;
-  heightPx: number;
+  size: DrawnSize;
   children: JSX.Element;
 }) {
-  const lines = tiltedLines(props.drawing, props.heightPx);
-  const heightMm = props.builds.find((build) => build.dimensionsMm)?.dimensionsMm?.height;
+  const { bodyPx, pxPerMm } = props.size;
+  const lines = tiltedLines(props.drawing, props.size);
   const tenth = (px: number) => Math.round(px * 10) / 10;
   return (
     <Show when={lines}>
@@ -562,7 +580,7 @@ function TiltedView(props: {
           <div class="im">{props.children}</div>
           <svg
             width={found().room.right}
-            height={viewSize(props.drawing, props.heightPx).height + found().room.bottom}
+            height={viewSize(props.drawing, bodyPx).height + found().room.bottom}
             aria-hidden="true"
           />
           <For each={["width", "height"] as const}>
@@ -575,7 +593,7 @@ function TiltedView(props: {
                     multi={props.multi}
                     dim={dim}
                     kind="dw"
-                    line={heightMm ? { pxPerMm: props.heightPx / heightMm, shiftPx: 0 } : undefined}
+                    line={pxPerMm ? { pxPerMm, shiftPx: 0 } : undefined}
                   />
                 </span>
               </span>
@@ -587,221 +605,213 @@ function TiltedView(props: {
   );
 }
 
-/** What a panel's drawing is, in three words, or whose it is when the bag has several sets. */
-const sketchCaption = (drawing: DrawingSet | undefined, dims: boolean, name = "Sketch"): string =>
-  drawing ? (dims ? `${name} · to scale` : name) : "Drawing to follow";
+/** The side of a class's grid squares: 5 cm for the two smaller, 10 for the two larger; 2 and 4 in. */
+const squareMm = (limit: number): number => (limit > 400 ? 100 : 50);
 
-const VIEW_NAMES: Readonly<Record<string, string>> = { front: "Front", side: "Side", back: "Back", iso: "¾" };
-
-/** A listing view's image and the space that keeps its place before it loads. */
-function ListingImage(props: { set: DrawingSet | undefined; view: string; drawing: Drawing; heightPx: number }) {
-  const size = listingViewBox(props.set, props.view, props.drawing, props.heightPx);
+/** What a panel's drawing is, or whose it is when the bag has several sets, and the size of the squares behind it. */
+function SketchCaption(props: { drawing: DrawingSet | undefined; sized: boolean; name?: string | undefined }) {
+  const limit = props.sized && props.drawing?.limit;
   return (
-    <>
-      <svg
-        class="drawing-space"
-        viewBox={props.view === "iso" ? `0 0 ${size.width} ${size.height}` : undefined}
-        {...size}
-        aria-hidden="true"
-      />
-      <View
-        drawing={props.drawing}
-        heightPx={listingViewHeight(props.set, props.view, props.heightPx)}
-        alt=""
-        caption={VIEW_NAMES[props.view] ?? props.view}
-      />
-    </>
+    <span>
+      {props.drawing ? (props.name ?? "Sketch") : "Drawing to follow"}
+      <Show when={limit}>
+        {(limit) => (
+          <span class="sq">
+            {" · "}
+            <span class="sr-only">to scale, </span>
+            <Length mm={squareMm(limit())} converted={false} imperial={`${squareMm(limit()) / 25}\u202fin`} />
+            <span class="sr-only"> grid</span>
+          </span>
+        )}
+      </Show>
+    </span>
   );
 }
 
+/**
+ * The grid behind a row of views: one square, whose top is the line the bodies stand on (`hang` px over the row's
+ * lowest ink), repeated by card.css. A `low` row has no width lines under it. `strip` is what a phone's one row, which
+ * shows the first grid only, hangs lower.
+ */
+function Grid(props: { squarePx: number; hang: number; strip: number; low: boolean }) {
+  return (
+    <span class={`squares${props.low ? " low" : ""}`} aria-hidden="true">
+      <span>
+        <svg width={props.squarePx} height={props.hang} />
+        <HangRoom px={props.strip} cls="on-strip" />
+      </span>
+    </span>
+  );
+}
+
+const VIEW_NAMES: Readonly<Record<string, string>> = { front: "Front", side: "Side", back: "Back", iso: "¾" };
+const viewName = (key: string): string => VIEW_NAMES[key] ?? key.replaceAll("-", " ");
+
+/** How a bag's page draws one of its sets, where a list's card only pictures it. */
+interface PagePanel {
+  /** The page's scale over a list's (`pageScale`). */
+  times: number;
+  /** Not the set the page opens on, so none of its views loads before it is near. */
+  later: boolean;
+  /** In a gallery with photos or other sets, where a phone shows each view as a slide with a caption of its own. */
+  slides: boolean;
+  /** The panes the switch shows it in; both sizes of an expanding bag always show. */
+  shownFor?: string | undefined;
+}
+
+/**
+ * A set's views at their sizes (`drawnSize`), and what the drawing is: a list's card and a bag's page draw them alike.
+ * Every view and its reserved box is there before controls or images arrive.
+ */
 function DrawingPanel(props: {
   model: PublicModel;
   builds: readonly PublicBuild[];
   multi: Panes;
   drawing: DrawingSet | undefined;
-  /** One of a bag's several sets, which its captions name; `later` when it is not the one the page opens on. */
+  /** One of a bag's several sets, which its captions name. */
   panel?: DrawingPanelSet | undefined;
-  /** The panel's, where it is not its set's own (`panelLayouts`). */
-  layout?: BagLayout | undefined;
-  later?: boolean;
-  /** The panes the switch shows it in; both sizes of an expanding bag always show. */
-  shownFor?: string | undefined;
-  /** The listing's type-and-band scale; a bag page, which shows one bag, has none. */
-  pxPerMm: number | undefined;
-  geometry: boolean | undefined;
+  page?: PagePanel | undefined;
 }) {
-  const first = props.builds[0] as PublicBuild;
-  // Within each listing band, published heights remain comparable across bags.
-  const bag = props.pxPerMm === undefined;
-  const dims = first.dimensionsMm !== null;
-  const layout = props.layout ?? bagLayout(props.drawing, dims);
-  const key = props.panel?.key ?? openingKey(props.model);
+  const { drawing: set, page } = props;
+  const dims = props.builds[0]?.dimensionsMm;
+  const labelled = drawnBuilds(set, props.builds);
+  const size = set ? drawnSize(set, dims, page?.times) : { linePx: 0, bodyPx: 0, isoPx: 0, rowIsoPx: 0 };
+  const { bodyPx, pxPerMm } = size;
+  const most = page ? PAGE_PAIR_WIDTH : DRAWING_PAIR_WIDTH;
+  const order = drawingViews(set).map(([key]) => key);
+  const rows = viewRows(set, size, most);
+  const stacked = rows.every((row) => row.length === 1);
+  const hangs = rows.map((row) => Math.max(...row.map(([, drawing]) => viewHang(drawing, bodyPx))));
+  const lowest = Math.max(...hangs);
+  const headed = rows.flatMap((row) => {
+    const [key, drawing] = row[0] ?? [];
+    if (!drawing || drawing.tilt || (key !== "front" && key !== "back")) return [];
+    return [{ row, left: viewMiddle(drawing, bodyPx), width: rowWidth(row, size) }];
+  });
+  const stack = headed.length ? stackRows(headed, most, stacked) : [];
+  const places = rows.map((row) => stack[headed.findIndex((head) => head.row === row)]);
+  const line = (key: string, drawing: Drawing) =>
+    key === "iso" || drawing.tilt ? undefined : bodyLine(drawing, bodyPx, pxPerMm);
   const named = props.panel ? `${props.panel.name} · ` : "";
   const subject = props.panel ? `${props.model.name}, ${props.panel.name}` : props.model.name;
-  const heightPx = bag
-    ? layout.height
-    : listingDrawHeight(props.drawing, first.dimensionsMm?.height ?? 0, props.pxPerMm ?? 0);
-  const eager = (drawing: DrawingSet, view: "front" | "side") =>
-    bag && !props.later ? (largestView(drawing) === view ? "first" : "next") : undefined;
-  const line = (view: string, drawing: Drawing) => bodyLine(key, view, drawing, heightPx, first.dimensionsMm?.height);
-  if (!bag) return <ListingDrawingPanel {...props} heightPx={heightPx} />;
-  // The back's row keeps 0.625rem above its width line already (bag.css); the front's keeps none.
-  const frontRoom = (drawing: DrawingSet) =>
-    hangRoom(layout.wide ? [drawing.front] : [drawing.front, drawing.side], heightPx, 0);
-  const backRoom = (drawing: DrawingSet) =>
-    hangRoom(layout.wide ? [drawing.side, drawing.back] : [drawing.back], heightPx, BACK_ROW_CLEARANCE);
-  /** The front or back view with its height and width lines, in a row that leaves `room` px under its drawings. */
-  const measuredView = (set: DrawingSet, view: "front" | "back", drawing: Drawing, room: number) => {
-    const image = () => (
-      <View
-        drawing={drawing}
-        cls={cut ? undefined : shiftClass(dropPercent(drawing))}
-        cut={cut}
-        caption={named + VIEW_NAMES[view]}
-        heightPx={heightPx}
-        alt={`Line-art sketch of the ${subject}, ${view} view`}
-        eager={view === "front" ? eager(set, view) : undefined}
-      />
-    );
-    const cut = view === "back" ? loneBackCut(drawing, heightPx) : undefined;
-    const foot = bodyFoot(key, set, view);
-    // In a cut view, which is not moved by its drop, the body's base as a share of the part shown.
-    const cutFoot = (cut: number) =>
-      100 - ((100 - foot - dropPercent(drawing)) * viewSize(drawing, heightPx).height) / cut;
-    return drawing.tilt ? (
-      <TiltedView builds={props.builds} multi={props.multi} drawing={drawing} heightPx={heightPx}>
-        {image()}
-      </TiltedView>
-    ) : (
+  /** A view's image and the space that keeps its place before it loads: a ¾ too tall for a phone's row has two. */
+  const image = (key: string, drawing: Drawing) => {
+    const heightPx = drawnHeight(key, size);
+    const capped = key === "iso" && size.rowIsoPx < size.isoPx;
+    return (
       <>
-        <div class={cut ? "im cut" : "im"}>
-          <DimRule
-            builds={props.builds}
-            multi={props.multi}
-            dim="height"
-            kind="dh"
-            strutPx={heightPx}
-            cls={shiftClass(cut ? cutFoot(cut) : foot)}
-          />
-          {image()}
-        </div>
-        <HangRoom px={cut ? 0 : room} />
-        <DimRule builds={props.builds} multi={props.multi} dim="width" kind="dw" line={line(view, drawing)} />
+        <svg class={`drawing-space${capped ? " on-wide" : ""}`} {...viewSize(drawing, heightPx)} aria-hidden="true" />
+        <Show when={capped}>
+          <svg class="drawing-space on-strip" {...viewSize(drawing, size.rowIsoPx)} aria-hidden="true" />
+        </Show>
+        <View
+          drawing={drawing}
+          heightPx={heightPx}
+          alt={page ? `Line-art sketch of the ${subject}, ${key === "iso" ? "three-quarter" : key} view` : ""}
+          caption={named + viewName(key)}
+          eager={page && !page.later ? (["first", "next"] as const)[order.indexOf(key)] : undefined}
+        />
       </>
     );
   };
-  const backView = (drawing: DrawingSet, back: Drawing) => (
-    <div class="vw">
-      {measuredView(drawing, "back", back, backRoom(drawing))}
-      <span class="vlab" aria-hidden="true">
-        Back
-      </span>
-    </div>
-  );
-  // A wide bag's back joins its side, so its second row is the ¾ alone (D395).
-  const rowBack = layout.wide ? undefined : props.drawing?.back;
-  const iso = props.drawing?.iso;
-  const second = rowBack ? (iso ? "Back & ¾ views" : "Back view") : iso && "¾ view";
-  const extras = props.drawing?.open ?? (props.drawing?.packed ? [{ ...props.drawing.packed, label: "Packed" }] : []);
-  const strip = !!props.model.photos?.length || props.panel !== undefined;
-  const panel = `draw${layout.wide ? " wide-bag" : ""}${strip ? "" : " solo"}`;
-  const views = (
-    <figure class={extras.length && !strip ? undefined : panel} data-bp={props.shownFor}>
-      <Show when={props.drawing} fallback={<p class="no-draw">No drawing yet.</p>}>
-        {(drawing) => (
-          <>
-            <div class="dviews v-fs">
-              <div class="vw">
-                {measuredView(drawing(), "front", drawing().front, frontRoom(drawing()))}
-                <span class="vlab" aria-hidden="true">
-                  Front
-                </span>
-              </div>
-              <Show when={drawing().side}>
-                {(side) => (
-                  <div class="vw">
-                    <View
-                      drawing={side()}
-                      cls={shiftClass(dropPercent(side()))}
-                      caption={`${named}Side`}
-                      heightPx={heightPx}
-                      alt={bag ? `Line-art sketch of the ${subject}, side view` : ""}
-                      eager={eager(drawing(), "side")}
-                    />
-                    <HangRoom px={layout.wide ? backRoom(drawing()) : frontRoom(drawing())} />
-                    <DimRule
-                      builds={props.builds}
-                      multi={props.multi}
-                      dim="depth"
-                      kind="dw"
-                      line={line("side", side())}
-                    />
-                    <span class="vlab" aria-hidden="true">
-                      Side
-                    </span>
-                  </div>
-                )}
-              </Show>
-              <Show when={layout.wide && drawing().back}>{(back) => backView(drawing(), back())}</Show>
-            </div>
-            <Show when={second}>
-              <div class="dviews v-bi">
-                <Show when={rowBack}>{(back) => backView(drawing(), back())}</Show>
-                <Show when={iso}>
-                  {(iso) => (
-                    <div class="vw">
-                      <View
-                        drawing={iso()}
-                        cls={shiftClass(dropPercent(iso()))}
-                        caption={`${named}¾`}
-                        heightPx={layout.isoHeight}
-                        alt={`Line-art sketch of the ${subject}, three-quarter view`}
-                      />
-                      <span class="vlab" aria-hidden="true">
-                        ¾
-                      </span>
+  const caption = () => <SketchCaption drawing={set} sized={dims != null} name={props.panel?.name} />;
+  const squarePx = Math.round((pxPerMm ?? 0) * squareMm(set?.limit ?? 0) * 10) / 10;
+  const views = () => (
+    <For each={rows}>
+      {(row, i) => (
+        <div class="dviews">
+          <Show when={squarePx > 0}>
+            <Grid
+              squarePx={squarePx}
+              hang={hangs[i()] ?? 0}
+              strip={i() ? 0 : lowest - (hangs[0] ?? 0)}
+              low={row.every(([key]) => key === "iso")}
+            />
+          </Show>
+          <Pad place={places[i()]} side={1} />
+          <For each={row}>
+            {([key, drawing]) => (
+              <div class={`vw view-${key}`}>
+                {drawing.tilt ? (
+                  <TiltedView builds={labelled} multi={props.multi} drawing={drawing} size={size}>
+                    {image(key, drawing)}
+                  </TiltedView>
+                ) : (
+                  <>
+                    <div class="im">
+                      <Show when={key === "front" || key === "back"}>
+                        <DimRule
+                          builds={labelled}
+                          multi={props.multi}
+                          dim="height"
+                          kind="dh"
+                          strutPx={size.linePx}
+                          hang={viewHang(drawing, bodyPx)}
+                          lead={row[0]?.[0] === key ? places[i()]?.line : undefined}
+                        />
+                        {/* A bag drawn squatter than its published size: its line passes the image. */}
+                        <Show when={size.linePx + viewHang(drawing, bodyPx) > viewSize(drawing, bodyPx).height}>
+                          <svg class="line-space" height={size.linePx + viewHang(drawing, bodyPx)} aria-hidden="true" />
+                        </Show>
+                      </Show>
+                      {image(key, drawing)}
                     </div>
-                  )}
+                    <HangRoom px={(hangs[i()] ?? 0) - viewHang(drawing, bodyPx)} cls={key === "iso" ? "on-wide" : ""} />
+                    <Show when={key !== "iso"}>
+                      <HangRoom px={lowest - (hangs[i()] ?? 0)} cls="on-strip" />
+                    </Show>
+                    <Show when={key === "front" || key === "side" || key === "back"}>
+                      <DimRule
+                        builds={props.builds}
+                        multi={props.multi}
+                        dim={key === "side" ? "depth" : "width"}
+                        kind="dw"
+                        line={line(key, drawing)}
+                      />
+                    </Show>
+                  </>
+                )}
+                <ViewLabel line={line(key, drawing)}>{viewName(key)}</ViewLabel>
+                <Show when={page?.slides}>
+                  <span class="fig-cap slide-cap">{caption()}</span>
                 </Show>
               </div>
-            </Show>
-          </>
+            )}
+          </For>
+          <Pad place={places[i()]} side={-1} alone={!stacked && row.length === 1} />
+        </div>
+      )}
+    </For>
+  );
+  const extras = page ? (set?.open ?? (set?.packed ? [{ ...set.packed, label: "Packed" }] : [])) : [];
+  const alone = extras.length > 0 && !page?.slides;
+  const panel = (
+    <figure class={alone ? undefined : page ? "draw" : "draw listing-draw"} data-bp={page?.shownFor}>
+      <Show when={set} fallback={<p class="no-draw">No drawing yet.</p>}>
+        {page ? (
+          <div class="drawing-strip">
+            <div class="drow">{views()}</div>
+          </div>
+        ) : (
+          // biome-ignore lint/a11y/useSemanticElements: The group contains illustrations, not form controls for a fieldset.
+          // biome-ignore lint/a11y/noNoninteractiveTabindex: Keyboard users need to scroll through the drawings even without JavaScript.
+          <section class="drawing-strip" tabindex="0" aria-label={`Drawings of the ${props.model.name}`} role="group">
+            <div class="drow">{views()}</div>
+          </section>
         )}
       </Show>
-      <figcaption class="fig-cap">
-        {/* What the drawing is, in three words; the fabric is in the Fabric tile, once. */}
-        <span>{sketchCaption(props.drawing, dims, props.panel?.name)}</span>
-        <Show when={second}>
-          <label class="pill vsw" title={second}>
-            <input type="checkbox" />
-            <span class="sr-only">
-              {second} of the {subject}
-            </span>
-            <svg
-              width="16"
-              height="16"
-              viewBox="0 0 24 24"
-              aria-hidden="true"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.8"
-            >
-              <path d="M4 8h16m-4-4 4 4-4 4M20 16H4m4-4-4 4 4 4" />
-            </svg>
-          </label>
-        </Show>
-      </figcaption>
+      <figcaption class="fig-cap">{caption()}</figcaption>
     </figure>
   );
-  if (!extras.length) return views;
+  if (!extras.length) return panel;
   // Drawn to fit its own box: the stated size is of the closed bag, so an open or packed view has no scale to share.
   const figures = extras.map((extra) => (
-    <figure class={strip ? "unscaled-panel" : undefined} data-bp={props.shownFor}>
+    <figure class={alone ? undefined : "unscaled-panel"} data-bp={page?.shownFor}>
       <div class="vw">
         <View
           drawing={extra}
-          heightPx={Math.min(240, Math.floor((240 * extra.height) / extra.width))}
-          alt={`Line-art sketch of the ${subject}, ${props.drawing?.packed ? "packed view" : extra.label}`}
+          heightPx={Math.min(240, Math.floor((240 * extra.height) / extra.width)) / (extra.scale ?? 1)}
+          alt={`Line-art sketch of the ${subject}, ${set?.packed ? "packed view" : extra.label}`}
           caption={named + extra.label}
         />
       </div>
@@ -810,16 +820,16 @@ function DrawingPanel(props: {
       </figcaption>
     </figure>
   ));
-  return strip ? (
-    <>
-      {views}
-      {figures}
-    </>
-  ) : (
-    <div class={`${panel} unscaled-panel`}>
-      {views}
+  return alone ? (
+    <div class="draw unscaled-panel">
+      {panel}
       {figures}
     </div>
+  ) : (
+    <>
+      {panel}
+      {figures}
+    </>
   );
 }
 
@@ -837,9 +847,16 @@ export function Unverified(props: { when: boolean }) {
 
 /**
  * A figure's own source under its value: "per Aer ↗", named with what it sources and when it was checked; "unverified"
- * when no check covers the figure.
+ * when no check covers the figure. `second` is another page of the same maker with the same words, linked without the
+ * maker's name again.
  */
-function Per(props: { source: PublicBuild["weightSource"]; what: string; build: string; credit: boolean }) {
+function Per(props: {
+  source: PublicBuild["weightSource"];
+  second?: PublicBuild["weightSource"] | undefined;
+  what: string;
+  build: string;
+  credit: boolean;
+}) {
   return (
     <Show when={props.source} fallback={<Unverified when />}>
       {(src) => (
@@ -851,6 +868,24 @@ function Per(props: { source: PublicBuild["weightSource"]; what: string; build: 
               {src().name}
             </ExtLink>
             <ArchivedCopy href={src().archived} name={sourceCreditName(src(), props.what, props.build)} />
+            <Show when={props.second}>
+              {(second) => (
+                <>
+                  {" ("}
+                  <ExtLink
+                    href={second().url}
+                    name={`second page of ${sourceCreditName(second(), props.what, props.build)}`}
+                  >
+                    second page
+                  </ExtLink>
+                  )
+                  <ArchivedCopy
+                    href={second().archived}
+                    name={`second page of ${sourceCreditName(second(), props.what, props.build)}`}
+                  />
+                </>
+              )}
+            </Show>
           </span>
         </Show>
       )}
@@ -904,16 +939,19 @@ function Checklist(props: { rows: readonly ChecklistRow[]; subject: string; bag:
   );
 }
 
+/** Whose figure a converted weight was worked out from: the maker's, or the review's or shop's its source line names. */
+const whose = (weight: Pick<PublicBuild, "weightFrom">) => (weight.weightFrom ? "source’s" : "maker’s");
+
 function WeightConversion(props: { build: PublicBuild }) {
   return (
     <>
       <Show when={props.build.converted.weight}>
         {" "}
-        <span class="sub u-m">converted from the maker’s pounds</span>
+        <span class="sub u-m">{`converted from the ${whose(props.build)} pounds`}</span>
       </Show>
       <Show when={props.build.imperialWeight.converted}>
         {" "}
-        <span class="sub u-i">converted from the maker’s grams</span>
+        <span class="sub u-i">{`converted from the ${whose(props.build)} grams`}</span>
       </Show>
     </>
   );
@@ -941,6 +979,8 @@ function LengthRange(props: { label: string; range: NonNullable<PublicBuild["wai
 function Specs(props: { build: PublicBuild; subject: string; bag: boolean; perLitre: Range | undefined }) {
   const b = props.build;
   const facts = specFacts(b);
+  const [credit, other] = facts.opening.sources;
+  const secondPage = b.opening === b.card?.opens?.words && credit?.name === other?.name ? other : undefined;
   const laptops = laptopFacts(b);
   const access = facts.laptopAccess;
   if (access) laptops.push({ text: access.text, credits: [{ source: access.source, what: "laptop access" }] });
@@ -1122,8 +1162,16 @@ function Specs(props: { build: PublicBuild; subject: string; bag: boolean; perLi
                     when={facts.opening.sources.length > 0}
                     fallback={facts.opening.ours ? <span class="sub"> our assessment</span> : <Unverified when />}
                   >
-                    <For each={facts.opening.sources}>
-                      {(source) => <Per source={source} what="opening" build={props.subject} credit={props.bag} />}
+                    <For each={secondPage ? facts.opening.sources.slice(0, 1) : facts.opening.sources}>
+                      {(source) => (
+                        <Per
+                          source={source}
+                          second={secondPage}
+                          what="opening"
+                          build={props.subject}
+                          credit={props.bag}
+                        />
+                      )}
                     </For>
                   </Show>
                 </dd>
@@ -1297,8 +1345,8 @@ function Glance(props: { build: PublicBuild; rank?: BagRank | undefined }) {
             const name = other.comparisonOnly
               ? `the ${other.shortName ?? other.name} version`
               : (other.shortName ?? other.name);
-            const noteM = other.converted ? ", converted from the maker’s pounds" : "";
-            const noteI = other.imperialWeight.converted ? ", converted from the maker’s grams" : "";
+            const noteM = other.converted ? `, converted from the ${whose(other)} pounds` : "";
+            const noteI = other.imperialWeight.converted ? `, converted from the ${whose(other)} grams` : "";
             return (
               <p class="gl-o">
                 {other.differenceGrams === 0 ? (
@@ -1376,12 +1424,10 @@ interface CardProps {
   /** On a list with the version filters: the card carries what they match on, and links each version. */
   filtered?: boolean;
   combined?: boolean;
-  /** The card carries its drawings' figures (`listing-geometry.ts`), as its page's sheet has no rule for each bag. */
-  geometry?: boolean | undefined;
 }
 
 /** A model's card on the listing: a list item the jump links, sort and filters find, its name a link to the bag's page. */
-export function Card(props: CardProps & { pxPerMm: number; mixed?: boolean }) {
+export function Card(props: CardProps & { mixed?: boolean }) {
   const model = props.model;
   const only = model.builds.length === 1 ? model.builds[0] : undefined;
   const tokens = only && versionTokens(only);
@@ -1397,98 +1443,8 @@ export function Card(props: CardProps & { pxPerMm: number; mixed?: boolean }) {
       }
       data-vol={props.filtered ? tokens?.vol : undefined}
     >
-      <CardContents {...props} />
+      <CardContents {...props} list />
     </li>
-  );
-}
-
-/** Both listings keep every view and its reserved image box, even before controls or images arrive. */
-function ListingDrawingPanel(props: {
-  model: PublicModel;
-  builds: readonly PublicBuild[];
-  multi: Panes;
-  panel?: DrawingPanelSet | undefined;
-  drawing: DrawingSet | undefined;
-  heightPx: number;
-  geometry: boolean | undefined;
-}) {
-  const views = drawingViews(props.drawing);
-  const pairs = stackedViews(props.model)
-    ? views.map((view) => [view])
-    : Array.from({ length: Math.ceil(views.length / 2) }, (_, i) => views.slice(i * 2, i * 2 + 2));
-  const codes: Readonly<Record<string, string | undefined>> =
-    props.geometry && props.drawing
-      ? { ...geometryCodes(listingGeometry(props.model, props.drawing, props.heightPx)) }
-      : {};
-  return (
-    <figure class="draw listing-draw" data-scale={drawingBand(props.model)} data-geo={codes.card}>
-      <Show when={props.drawing} fallback={<p class="no-draw">No drawing yet.</p>}>
-        {/* biome-ignore lint/a11y/useSemanticElements: The group contains illustrations, not form controls for a fieldset. */}
-        {/* biome-ignore lint/a11y/noNoninteractiveTabindex: Keyboard users need to scroll through the drawings even without JavaScript. */}
-        <section class="drawing-strip" tabindex="0" aria-label={`Drawings of the ${props.model.name}`} role="group">
-          <For each={pairs}>
-            {(pair, i) => (
-              <div class={i() === 0 ? "dviews v-fs" : "dviews v-bi"}>
-                <For each={pair}>
-                  {([key, drawing]) => (
-                    <div class={`vw view-${key}`} data-geo={codes[key]}>
-                      {drawing.tilt ? (
-                        <TiltedView
-                          builds={props.builds}
-                          multi={props.multi}
-                          drawing={drawing}
-                          heightPx={props.heightPx}
-                        >
-                          <ListingImage set={props.drawing} view={key} drawing={drawing} heightPx={props.heightPx} />
-                        </TiltedView>
-                      ) : (
-                        <>
-                          <div class="im">
-                            <Show
-                              when={key === "front" || (key === "back" && (props.drawing?.side || pair.length === 1))}
-                            >
-                              <DimRule
-                                builds={props.builds}
-                                multi={props.multi}
-                                dim="height"
-                                kind="dh"
-                                strutPx={props.heightPx}
-                              />
-                            </Show>
-                            <ListingImage set={props.drawing} view={key} drawing={drawing} heightPx={props.heightPx} />
-                          </div>
-                          <Show when={key === "front" || key === "side" || key === "back"}>
-                            <DimRule
-                              builds={props.builds}
-                              multi={props.multi}
-                              dim={key === "side" ? "depth" : "width"}
-                              kind="dw"
-                              line={bodyLine(
-                                openingKey(props.model),
-                                key,
-                                drawing,
-                                props.heightPx,
-                                props.builds[0]?.dimensionsMm?.height,
-                              )}
-                            />
-                          </Show>
-                        </>
-                      )}
-                      <span class="vlab" aria-hidden="true">
-                        {VIEW_NAMES[key] ?? key.replaceAll("-", " ")}
-                      </span>
-                    </div>
-                  )}
-                </For>
-              </div>
-            )}
-          </For>
-        </section>
-      </Show>
-      <figcaption class="fig-cap">
-        <span>{sketchCaption(props.drawing, props.builds[0]?.dimensionsMm != null, props.panel?.name)}</span>
-      </figcaption>
-    </figure>
   );
 }
 
@@ -1636,9 +1592,9 @@ function FitSizes(props: { model: PublicModel }) {
   );
 }
 
-/** What both cards hold. `pxPerMm`, the listing's drawing scale, is given on the listing only. */
-function CardContents(props: CardProps & { pxPerMm?: number }) {
-  const bag = props.pxPerMm === undefined;
+/** What both cards hold. */
+function CardContents(props: CardProps & { list?: boolean }) {
+  const bag = !props.list;
   const model = props.model;
   const summary = modelSummary(model);
   const builds = summary.versions;
@@ -1649,15 +1605,30 @@ function CardContents(props: CardProps & { pxPerMm?: number }) {
   const gallery = photoGroups(model, builds);
   // A list card draws one set, with the sizes of the versions it is true of; the bag's page has them all.
   const panels = bag ? (props.panels ?? []) : drawingPanels(model).slice(0, 1);
-  const layouts = panelLayouts(model, bag ? panels : []);
   // A card keeps this one set whichever version is chosen, and its caption names the versions it is true of. So for the
   // others the sizes on it stay those of the first of these: never another version's, and never blank.
   const undrawn = bag ? [] : builds.flatMap((_, i) => (panels[0]?.places.includes(i + 1) ? [] : [i + 1]));
   const panesOf = ({ builds: drawn, places }: DrawingPanelSet): Panes =>
     multi && drawn.length > 1 && places.map((place, i) => (i ? [place] : [place, ...undrawn]).join(" "));
   const photos = model.photos?.length ?? 0;
+  const times = pageScale(panels.length ? panels : [{ set: props.drawing, builds }]);
+  /** The bag's one set, true of every version. */
+  const onlyDrawing = () => (
+    <DrawingPanel
+      model={model}
+      builds={builds}
+      multi={multi}
+      drawing={props.drawing}
+      page={{ times, later: false, slides: photos > 0 }}
+    />
+  );
   const claims = model.claims;
-  const makerSections = statementSections(model.makerSays, builds);
+  const saidSections = [true, false].flatMap((maker) =>
+    statementSections(
+      model.makerSays.filter((said) => !said.notMaker === maker),
+      builds,
+    ).map((section) => ({ ...section, maker })),
+  );
   const lines = pointLines(model);
   const pages = bag ? sourcePageNumbers(lines.flatMap((line) => line.sources)) : new Map<string, number>();
   const limit = bag ? Infinity : CARD_POINTS_CAP;
@@ -1741,33 +1712,23 @@ function CardContents(props: CardProps & { pxPerMm?: number }) {
         <Show
           when={bag && photos + panels.length > 0}
           fallback={
-            <DrawingPanel
-              model={model}
-              builds={panels[0]?.builds ?? builds}
-              multi={panels[0] ? panesOf(panels[0]) : multi}
-              panel={panels[0]}
-              drawing={props.drawing}
-              pxPerMm={props.pxPerMm}
-              geometry={props.geometry}
-            />
+            bag ? (
+              onlyDrawing()
+            ) : (
+              <DrawingPanel
+                model={model}
+                builds={panels[0]?.builds ?? builds}
+                multi={panels[0] ? panesOf(panels[0]) : multi}
+                panel={panels[0]}
+                drawing={props.drawing}
+              />
+            )
           }
         >
           <div class="media-col" data-empty={(photos > 0 && gallery.empty) || undefined}>
             {/* biome-ignore lint/a11y/noNoninteractiveTabindex: Keyboard users need to scroll the gallery on narrow screens even without JavaScript. */}
             <section class="media" tabindex="0" aria-label={photos > 0 ? "Drawings and photos" : "Drawings"}>
-              <Show
-                when={panels.length > 0}
-                fallback={
-                  <DrawingPanel
-                    model={model}
-                    builds={builds}
-                    multi={multi}
-                    drawing={props.drawing}
-                    pxPerMm={props.pxPerMm}
-                    geometry={props.geometry}
-                  />
-                }
-              >
+              <Show when={panels.length > 0} fallback={onlyDrawing()}>
                 <For each={panels}>
                   {(panel, i) => (
                     <DrawingPanel
@@ -1775,12 +1736,13 @@ function CardContents(props: CardProps & { pxPerMm?: number }) {
                       builds={panel.builds}
                       multi={panesOf(panel)}
                       panel={panel}
-                      layout={layouts[i()]}
-                      later={i() > 0}
-                      shownFor={multi ? panel.places.join(" ") : undefined}
                       drawing={panel.set}
-                      pxPerMm={undefined}
-                      geometry={undefined}
+                      page={{
+                        times,
+                        later: i() > 0,
+                        slides: true,
+                        shownFor: multi ? panel.places.join(" ") : undefined,
+                      }}
                     />
                   )}
                 </For>
@@ -1901,7 +1863,7 @@ function CardContents(props: CardProps & { pxPerMm?: number }) {
               );
             }}
           </For>
-          <Show when={hasPros || notes.lines.length > 0 || makerSections.length > 0}>
+          <Show when={hasPros || notes.lines.length > 0 || saidSections.length > 0}>
             {/* A bag page's `#reviews`: the points and their sources. */}
             <div class="reviews" data-bp={visibleIn(lines)} id={bag ? "reviews" : undefined}>
               <Show when={hasPros}>
@@ -1952,10 +1914,11 @@ function CardContents(props: CardProps & { pxPerMm?: number }) {
                   <Claims claims={notes.lines} subject={model.name} pages={pages} sources={bag} />
                 </div>
               </Show>
-              <For each={makerSections}>
-                {({ bp: section, lines }) => (
-                  <div class={section ? "maker-says bp" : "maker-says"} data-bp={section}>
-                    <h4>Maker says</h4>
+              <For each={saidSections}>
+                {({ bp: section, lines, maker }) => (
+                  // `maker-says` exempts the maker's wording from copy-check; the other lines are the site's own.
+                  <div class={`said${maker ? " maker-says" : ""}${section ? " bp" : ""}`} data-bp={section}>
+                    <h4>{maker ? "Maker says" : "Features"}</h4>
                     {/* biome-ignore lint/a11y/noRedundantRoles: Safari drops the list role from a list styled with list-style: none (G4). */}
                     <ul class="claims" role="list">
                       <For each={lines}>

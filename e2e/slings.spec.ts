@@ -1,7 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
-import { drawingMinHeight } from "../apps/web/src/drawing-scale.ts";
 import { openingKey } from "../apps/web/src/drawing-sets.ts";
 import { BODY_BOXES, DRAWINGS } from "../apps/web/src/drawings.ts";
 import { CARDS_IN_HTML } from "../apps/web/src/routes.ts";
@@ -241,14 +240,19 @@ test("each card paints its listing views with rulers and a reachable final view"
       const views = strip.locator("img");
       await expect(views).toHaveCount(expected.length);
       for (const image of await views.all()) {
-        await image.scrollIntoViewIfNeeded();
+        // To the view's own resting place in the strip: a shorter scroll snaps back to the view before.
         await image.evaluate(async (el) => {
+          el.closest(".vw")?.scrollIntoView({ behavior: "instant", block: "nearest", inline: "start" });
           if (el instanceof HTMLImageElement) await el.decode();
         });
         await expect(image).toBeInViewport();
-        expect(await image.evaluate((el) => el.getBoundingClientRect().height)).toBeGreaterThanOrEqual(
-          drawingMinHeight("sling"),
-        );
+        const past = () =>
+          image.evaluate((el) => {
+            const { left, right } = el.getBoundingClientRect();
+            return Math.max(-left, right - innerWidth);
+          });
+        // The strip snaps to a view a moment after a scroll.
+        await expect.poll(past, `${slug}: the drawing shows whole`).toBeLessThanOrEqual(0.5);
       }
     }
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);

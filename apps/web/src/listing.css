@@ -1,9 +1,7 @@
-/* Custom properties: --ht side drawing height, --foot body base above the image's foot, --lead pair shift, --hang back
-   hang, --fh front hang room, --vs view shift, --va view aspect, --drop rule drop, --z drawing zoom, --show backpack drawing display, --mz minimum drawing
-   zoom, --pair drawing pair width, --ig drawing iso gap, --r rule, --fa front aspect, --fs front shift, --sa side
-   aspect, --ss side shift, --ba back aspect, --bs back shift, --ia iso aspect, --is iso shift, --dim ink soft, --l
-   line, --in ink, --s sheet, --a signal, --ed edge, --t signal text, --f line faint, --np nav link
-   padding block, --sf sketch filter, --pp paper, --g good, --b bad. */
+/* Custom properties: --gap room between a row's views, --z drawing zoom, --show backpack drawing display, --mz minimum
+   drawing zoom, --pair drawing pair width, --ig drawing iso gap, --r rule, --dim ink soft, --l line, --in ink, --s sheet,
+   --a signal, --ed edge, --t signal text, --f line faint, --np nav link padding block, --sf sketch filter, --pp paper,
+   --g good, --b bad. */
 /* The listing's stylesheet adds its own layout, chart, filters and comparison table to the shared card rules. */
 @import "./styles.css";
 @import "./titles.css";
@@ -667,7 +665,7 @@ main > section {
     content-visibility: auto;
   }
   #packs .card {
-    contain-intrinsic-block-size: auto 2043px;
+    contain-intrinsic-block-size: auto 1728px;
     overflow: hidden;
   }
   /* Safari 27 holds the page to a card in view, and throws a reader scrolling up back down each time the card above is
@@ -679,7 +677,7 @@ main > section {
   }
   @media (min-width: 360px) {
     #packs .card {
-      contain-intrinsic-block-size: auto 1947px;
+      contain-intrinsic-block-size: auto 1646px;
     }
   }
   /* Keep the last visible card laid out beside the table: scrolling straight to the table, as by dragging the scroll bar, would otherwise
@@ -797,147 +795,27 @@ main > section {
     margin-top: calc(0.735rem + 0.46vw);
   }
 
-  /* Every to-scale view keeps one space below its drawing box: the width line's (`--r`), plus the back view's
-   overhang (`--hang`, from the build) where its body stands on the side's base line, so hanging straps clear the
-   line and the label. On the desktop the back pairs with the ¾, which reserves the same space to share its base, and
-   the front's row has its own room (`--fh`), set only where a front strap would reach the width line. */
   .listing-draw {
-    padding: 1.25rem 0.75rem 0.625rem;
+    --high: 2.25rem;
     display: flex;
     flex-direction: column;
     justify-content: flex-start;
     container-type: inline-size;
     align-self: stretch;
-    --drop: calc(var(--hang, 0px) * var(--z, 1));
-    --r: calc(0.3rem + 1px + 1.55 * 0.6875rem);
-  }
-  .drawing-strip {
-    min-width: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 1.5rem;
-    padding: 1rem 1rem 0.25rem;
-  }
-  /* Height lines hang outside their pair. Only a card whose widest pair leaves its line no room in the strip has a --lead
-   from the build, which moves its pairs right of the middle; no drawing is smaller for it. */
-  .listing-draw .dviews {
-    display: flex;
-    flex-wrap: nowrap;
-    padding: 0;
-    translate: var(--lead);
-    gap: 0.75rem;
-  }
-  .listing-draw .vw {
-    flex: none;
-    max-width: none;
-    width: min-content;
-    display: flex;
-  }
-  .listing-draw .im {
-    display: grid;
-  }
-  .listing-draw .im > :is(img, .drawing-space) {
-    grid-area: 1 / 1;
-  }
-  :where(.drawing-strip) .v-fs .im {
-    margin-bottom: calc(var(--fh, 0px) * var(--z, 1));
-  }
-  .listing-draw .view-back .im {
-    margin-bottom: var(--drop);
-  }
-  .listing-draw .view-iso .im {
-    margin-bottom: calc(var(--r) + var(--drop));
-  }
-  .listing-draw .vw img {
-    max-width: none;
-    translate: 0 var(--vs);
-  }
-  .listing-draw .dh {
-    bottom: var(--foot, 0);
-  }
-  .listing-draw .dw svg {
-    border-width: calc(1px / var(--z, 1));
-  }
-  .view-front {
-    --vs: var(--fs, 0%);
-  }
-  .view-back {
-    --vs: var(--bs, 0%);
-  }
-  .view-iso {
-    margin-inline-start: var(--ig, 8px);
+    /* `LIST_VIEW_WIDTH` */
+    --most: 305px;
   }
   .listing-draw .fig-cap {
     flex-wrap: wrap;
     align-items: baseline;
-    margin-top: 0;
-    padding: 0.25rem 0.25rem 0;
-    border-top: 0;
+    padding: 0.25rem 1rem 0.625rem;
   }
   .listing-draw .fig-cap::after {
     content: "";
     flex-basis: 100%;
     order: 1;
   }
-  .listing-draw .vw img,
-  .listing-draw .drawing-space,
-  .listing-draw .dim svg {
-    zoom: var(--z, 1);
-  }
-  @supports (zoom: calc(1px / 1px)) {
-    .listing-draw {
-      /* No minimum here: only the phone strip can scroll to a drawing wider than its column. */
-      --z: calc((100cqw - 2.75rem) / var(--pair));
-    }
-  }
-  @media screen and (max-width: 899px) {
-    .drawing-strip {
-      flex-direction: row;
-      align-items: flex-end;
-      gap: 0.75rem;
-      padding-inline: 1.5rem;
-      overflow: auto hidden;
-      scrollbar-width: none;
-      scroll-snap-type: x mandatory;
-      scroll-padding-inline: 1.5rem;
-      overscroll-behavior-x: contain;
-    }
-    @supports (zoom: calc(1px / 1px)) {
-      .listing-draw {
-        --z: max(var(--mz, 0.5), calc((100cqw - 3.75rem) / var(--pair)));
-      }
-    }
-    /* One strip, one base line: every view lowered by the front's or back's overhang, whichever is more, so all width
-     lines share a line, and the front's height line covers the row. The ¾ is as tall as the side view's drawing and width line together (that
-     space divided by its zoom, so it stays its CSS size). */
-    .listing-draw {
-      --drop: calc(max(var(--hang, 0px), var(--fh, 0px)) * var(--z, 1));
-    }
-    .listing-draw .im {
-      margin-bottom: var(--drop);
-    }
-    /* The strip cuts off whatever passes its edge, so the front's height line has to fit in the strip's padding. */
-    .listing-draw .dh {
-      margin-right: 0.2rem;
-    }
-    .listing-draw .view-back .dh {
-      visibility: hidden;
-    }
-    .listing-draw .view-iso .im {
-      margin-bottom: 0;
-    }
-    .listing-draw .view-iso .im > :is(img, .drawing-space) {
-      width: auto;
-      height: calc(var(--ht) + (var(--r) + var(--drop)) / var(--z, 1));
-    }
-    .listing-draw .dviews {
-      display: contents;
-    }
-    .listing-draw .vw {
-      scroll-snap-align: start;
-    }
-  }
-  .drawing-strip:focus-visible {
+  .listing-draw .drawing-strip:focus-visible {
     outline: 2px solid var(--a);
     outline-offset: -2px;
   }
@@ -951,21 +829,16 @@ main > section {
     padding: 3.5rem 3rem;
   }
   #packs .card {
-    contain-intrinsic-block-size: auto 1608px;
+    contain-intrinsic-block-size: auto 1393px;
   }
 }
 @supports (--catalogue: 1) {
   @media (min-width: 900px) {
     #packs .card {
-      contain-intrinsic-block-size: auto 1398px;
+      contain-intrinsic-block-size: auto 1147px;
     }
     .listing-draw {
       border-bottom: none;
-    }
-    /* A lone view has room for its line, so it stays in the middle. */
-    .listing-draw .vw:only-child {
-      margin: 0;
-      translate: calc(-1 * var(--lead));
     }
   }
   @media (min-width: 1100px) {
@@ -986,10 +859,10 @@ main > section {
       grid-column: 1 / -1;
     }
     #packs .card {
-      contain-intrinsic-block-size: auto 1150px;
+      contain-intrinsic-block-size: auto 971px;
     }
     :root[data-units="imperial"] #packs .card {
-      contain-intrinsic-block-size: auto 1131px;
+      contain-intrinsic-block-size: auto 960px;
     }
   }
 
@@ -1000,21 +873,21 @@ main > section {
   @media screen and (scripting: enabled) {
     /* Mean drawn heights in Archivo, including fit. See docs/public-site.md. */
     #packs {
-      --card-320: 2354px;
-      --card-360: 2165px;
-      --card-700: 1995px;
-      --card-900: 1628px;
-      --card-1100: 1333px;
-      --card-imperial: 1322px;
+      --card-320: 2131px;
+      --card-360: 1977px;
+      --card-700: 1719px;
+      --card-900: 1472px;
+      --card-1100: 1222px;
+      --card-imperial: 1200px;
     }
     @supports (--other-lists: 1) {
       #packs[data-list="/backpacks/uhmwpe"] {
-        --card-320: 2695px;
-        --card-360: 2470px;
-        --card-700: 2202px;
-        --card-900: 1878px;
-        --card-1100: 1528px;
-        --card-imperial: 1511px;
+        --card-320: 2629px;
+        --card-360: 2421px;
+        --card-700: 2015px;
+        --card-900: 1839px;
+        --card-1100: 1490px;
+        --card-imperial: 1475px;
       }
     }
     #packs .card {

@@ -69,7 +69,7 @@ Warp yarns run along the roll; weft (or fill) yarns run across it [^25].
 
 - **Plain:** over one, under one. It has the most crossings, so it's stable and resists snagging, but it's stiffer [^26]. Cotton duck is one example [^44].
 - **Basket:** yarns travel in pairs or groups, which makes it less stable than plain weave [^25][^26]. "Oxford" is usually described as a 2×1 basket, sometimes 2×2, and in bags the word is used loosely [^26][^27].
-- **Ripstop:** a plain weave with a grid of stronger yarns, typically every 5–8 mm. Sometimes the grid is two or three fine yarns woven together instead of one thick one [^28]. Grids can be tighter: Ripstop by the Roll's 210D Robic uses 3 mm [^29]. The raised grid is the first thing to scuff [^30].
+- **Ripstop:** a plain weave with a grid of stronger yarns, typically every 5–8 mm. Sometimes the grid is two or three fine yarns woven together instead of one thick one [^28]. Grids can be tighter: Ripstop by the Roll's 210D ROBIC uses 3 mm [^29]. The raised grid is the first thing to scuff [^30].
 - **Twill:** floats offset from row to row, making diagonal lines [^26].
 
 ### Tear and abrasion pull in opposite directions

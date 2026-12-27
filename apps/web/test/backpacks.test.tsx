@@ -43,6 +43,7 @@ const models = [
   { ...base, slug: "other", builds: [{ ...build, slug: "other-version", capacityLitres: 24, weightGrams: 600 }] },
 ] satisfies [PublicModel, PublicModel];
 
+const limit = 600 as const;
 const front = { src: "/drawings/fixture/sketch/fixture-front.svg", width: 70, height: 100, scale: 0.9 };
 const side = { ...front, src: "/drawings/fixture/sketch/fixture-side.svg", width: 50, scale: 1 };
 
@@ -65,23 +66,48 @@ describe("backpack listing", () => {
       builds: models[1].builds.map((b) => ({ ...b, gramsPerLitre: 25 })),
     },
   ];
-  it.each([true, false])("explains the shared height scale under the cards heading (UHMWPE %s)", (uhmwpe) => {
-    const drawings = { mixed: { front, side }, other: { front, side } };
+  it.each([true, false])("explains the shared scale under the cards heading (UHMWPE %s)", (uhmwpe) => {
+    const drawings = { mixed: { limit, front, side }, other: { limit, front, side } };
     const dispose = render(
       () => <BackpacksPage models={models} drawings={drawings} fabric={uhmwpe ? FABRIC_PAGES[0] : undefined} />,
       document.body,
     );
     expect(document.querySelector("#packsH + p")?.textContent).toBe(
-      "The front and side drawings share one height scale across all cards; read the dimension labels for width and depth.",
+      "The front and side drawings share one scale across all cards; read the dimension labels for width and depth.",
     );
     dispose();
   });
 
-  it("explains the shared height scale when a backpack has no side drawing", () => {
-    const drawings = { mixed: { front, side }, other: { front, back: front, iso: front } };
+  it("explains the scale once filters leave only drawings that share one", () => {
+    const document = listingDocument();
+    document.defaultView?.history.replaceState(null, "", "/backpacks?volume=20-24");
+    const large = {
+      ...models[1],
+      slug: "large",
+      builds: models[1].builds.map((b) => ({ ...b, slug: "large-version", capacityLitres: 60 })),
+    };
+    const drawings = {
+      mixed: { limit, front, side },
+      other: { limit, front, side },
+      large: { limit: 800 as const, front, side },
+    };
+    const dispose = render(() => <BackpacksPage models={[...models, large]} drawings={drawings} />, document.body);
+    const note = document.querySelector<HTMLElement>("#packsH + p");
+    expect([note?.hidden, note?.textContent]).toEqual([true, ""]);
+    initDirectory(document);
+    document.querySelector<HTMLButtonElement>("[data-facets-apply]")?.click();
+    expect(document.querySelector("#bag-large")?.hasAttribute("hidden")).toBe(true);
+    expect(document.querySelectorAll(".card:not([hidden])")).toHaveLength(2);
+    expect(note?.hidden).toBe(false);
+    expect(note?.textContent).toMatch(/^The front and side drawings share one scale/);
+    dispose();
+  });
+
+  it("explains the shared scale when a backpack has no side drawing", () => {
+    const drawings = { mixed: { limit, front, side }, other: { limit, front, back: front, iso: front } };
     const dispose = render(() => <BackpacksPage models={models} drawings={drawings} />, document.body);
     expect(document.querySelector("#packsH + p")?.textContent).toBe(
-      "The front drawings share one height scale across all cards. Each card lists height, width and depth.",
+      "The front drawings share one scale across all cards. Each card lists height, width and depth.",
     );
     dispose();
   });
@@ -91,8 +117,8 @@ describe("backpack listing", () => {
     const group = combinedListings(pouches).find((group) => group.path === "/pouches");
     if (!group) throw new Error("missing pouch listing");
     const drawings = {
-      mixed: { front, back: front, iso: front },
-      other: withSide ? { front, side } : { front, back: front, iso: front },
+      mixed: { limit, front, back: front, iso: front },
+      other: withSide ? { limit, front, side } : { limit, front, back: front, iso: front },
     };
     const dispose = render(() => <BackpacksPage models={pouches} drawings={drawings} group={group} />, document.body);
     expect(document.querySelector("#packsH + p")?.textContent).toContain("Each card lists height, width and depth.");
@@ -387,7 +413,7 @@ describe("backpack listing", () => {
       "/backpacks?fabric=nylon&volume=20-24&sort=weight-desc#bag-other",
     );
     const dispose = render(
-      () => <BackpacksPage models={models} drawings={{ mixed: { front, side } }} />,
+      () => <BackpacksPage models={models} drawings={{ mixed: { limit, front, side } }} />,
       document.body,
     );
     initListing(document);
@@ -397,7 +423,7 @@ describe("backpack listing", () => {
     expect([...document.querySelectorAll("tbody tr:not([hidden])")].map((el) => el.getAttribute("data-model"))).toEqual(
       ["mixed", "other"],
     );
-    expect(document.querySelector("#bag-mixed .dviews img")?.getAttribute("height")).toBe("244");
+    expect(document.querySelector("#bag-mixed .dviews img")?.getAttribute("height")).toBe("144");
     expect(document.querySelector("tbody tr[data-model=mixed]")?.textContent).toContain("2 versions");
     expect(document.querySelector("tbody tr[data-model=mixed] td:nth-child(4)")?.textContent).toMatch(/400.*700/);
     const versionLink = document.querySelector('#bag-mixed a[href$="#v-light"]');

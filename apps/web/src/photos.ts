@@ -14,6 +14,7 @@ function tileTrim({ left, right }: Trim): { width: number; position: number } {
 }
 
 const PHOTO_DIGIT_CSS =
+  Array.from({ length: 9 }, (_, i) => `.ga${i + 1}{--ga:${i + 1}}.gb${i + 1}{--gb:${i + 1}}`).join("") +
   ".media li{--pw:calc(1 - (var(--ga,0)*10 + var(--gb,0))/100);--px:calc((var(--xa,0)*10 + var(--xb,0))*1%)}" +
   Array.from({ length: 10 }, (_, i) => `.xa${i + 1}{--xa:${i + 1}}`).join("") +
   Array.from({ length: 9 }, (_, i) => `.xb${i + 1}{--xb:${i + 1}}`).join("");
@@ -70,10 +71,10 @@ export function panelRules(model: PublicModel): string {
 
 /**
  * Phone crops still paint the square source at the full tile height. A photo without a caption is a caption row taller,
- * too little to change which file a browser picks.
+ * too little to change which file a browser picks; so is the panel's own width, which caps the tile only under 236 px.
  */
 export function photoSizes(): string {
-  return "(min-width: 900px) 187px, min(78vw - 2.15rem, 22rem)";
+  return "(min-width: 900px) 187px, min(75vw + 0.94rem, 22rem)";
 }
 
 /** Membership uses the same ordered versions as the native card radios. */
@@ -141,15 +142,16 @@ function photoPaneRules(models: readonly PublicModel[], switchSize: number): str
   const chosen = (n: number) =>
     n === 1 ? '.card:not(:has(.bsw input:not([value="1"]):checked))' : `.card:has(.bsw input[value="${n}"]:checked)`;
   const indices = Array.from({ length: max }, (_, i) => i + 1);
-  // The drawings need the phone panel's full height, so a photo without a caption grows into its caption's row there.
+  // The drawings need the phone panel's full height, so a photo without a caption grows into its caption's row there,
+  // and the panel has that height before the photos after the drawings arrive.
   let out =
-    ".media li{display:grid}.photo-label,.photo-caption:not(:has(.photo-note)){display:none}.photo-note{display:inline}.media li:not(:has(.photo-note)){--ph:calc(min(78cqw,22rem) + 2.0625rem)}";
+    "@media screen and (max-width:899px){.media{min-height:calc(var(--tile) + 2.0625rem + 1px)}}" +
+    ".media li{display:grid}.photo-label,.photo-caption:not(:has(.photo-note)){display:none}.photo-note{display:inline}.media li:not(:has(.photo-note)){--ph:calc(var(--tile) + 2.0625rem)}";
   // Every bag with photos and versions takes both sets of rules, needed or not: each combination left out would be
   // another stylesheet, and another hash in the bag pages' policy (build/csp.ts).
   if (max > 1) {
-    out +=
-      indices.map((n) => `${chosen(n)} .media-col[data-empty~="${n}"]`).join(",") +
-      "{--md:block;--mh:0px;--photos:none;--credit:none;--dh:17.75rem}";
+    const empty = indices.map((n) => `${chosen(n)} .media-col[data-empty~="${n}"]`);
+    out += `${empty.join(",")}{--photos:none;--credit:none}`;
   }
   // A shared photo can fall inside the first four for one version and outside them for another.
   out +=

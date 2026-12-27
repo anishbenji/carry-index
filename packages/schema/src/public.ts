@@ -106,6 +106,8 @@ const imperialWeight = z.strictObject({
     .nullable(),
   converted: z.boolean(),
 });
+/** Set where neither the maker nor we took the weight: a review or a shop gives it, and `weightSource` names it. */
+const weightFrom = z.literal("other-source").optional();
 /** A size in inches, positive and under 100 in. */
 const inches = z.number().positive().max(100);
 
@@ -283,6 +285,7 @@ const publicBuild = bagSchema.extend({
   converted: z.strictObject({ weight: z.boolean(), dimensions: z.boolean() }),
   /** The weight in pounds: the maker's own imperial figure where it prints one, else ours (docs/units.md). */
   imperialWeight,
+  weightFrom,
   /**
    * The size in inches, height by width by depth: the maker's own figures as printed where it prints inches, else
    * ours to one decimal (`converted`). Null where the size is not on file.
@@ -307,6 +310,7 @@ const publicBuild = bagSchema.extend({
         converted: z.boolean(),
         /** That build's weight in pounds, as `imperialWeight` has it. */
         imperialWeight,
+        weightFrom,
         comparisonOnly: z.boolean(),
       }),
     )
@@ -443,10 +447,15 @@ const publicModel = z.strictObject({
     against: z.array(claim).max(30),
     notes: z.array(claim).max(30),
   }),
-  /** Approved maker statements ("Maker says"). */
+  /** Approved statements: the maker's ("Maker says"), and those no page of the maker's is cited for ("Features"). */
   makerSays: z
     .array(
-      z.strictObject({ text, appliesTo: z.array(slug).min(1).max(20), sources: z.array(sourceRef).min(1).max(20) }),
+      z.strictObject({
+        text,
+        appliesTo: z.array(slug).min(1).max(20),
+        sources: z.array(sourceRef).min(1).max(20),
+        notMaker: z.literal(true).optional(),
+      }),
     )
     .max(30),
   builds: z.array(publicBuild).min(1).max(20),
@@ -482,8 +491,8 @@ export const publicCatalogueSchema = z.strictObject({
     makers: z.array(z.strictObject({ name: label, url: httpsUrl })).max(200),
     /**
      * Every page an exported For, Against or good-to-know line cites, each once, launch coverage aside: reviews, videos,
-     * forum posts, retailer pages and maker pages (owner reviews on a store's page, or the maker's own statement).
-     * `kind` tells them apart.
+     * forum posts, retailer pages (an owner's review or the shop's own text) and maker pages (an owner's review or
+     * the maker's own statement). `kind` tells them apart.
      */
     reviews: z.array(referenceRef).max(2000),
     /** Launch coverage cited by an exported line or maker statement, each once. */

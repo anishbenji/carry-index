@@ -3070,6 +3070,12 @@ ecopak-eplx600-multicam-fabric:
   publisher: Challenge Sailcloth
   archived: null
   last_ok: '2026-12-16'
+ula-fabrics:
+  url: https://www.ula-equipment.com/fabrics/
+  kind: maker-page
+  publisher: ULA Equipment
+  archived: null
+  last_ok: '2026-12-26'
 ula-30l-robic-dragonfly:
   url: https://www.ula-equipment.com/product/dragonfly/
   kind: maker-page
@@ -5066,6 +5072,13 @@ brooks-review-pioneer-panda-pack-xl:
   publisher: Brooks Review
   archived: null
   last_ok: '2026-12-25'
+nomads-nation-rework-toshi-pack-v2:
+  url: https://nomadsnation.com/rework-toshi-pack-v2-20l-25l-review/
+  kind: review
+  publisher: Nomads Nation
+  published: '2026-09-15'
+  archived: null
+  last_ok: '2026-12-27'
 nomads-nation-pioneer-threshold-pack:
   url: https://nomadsnation.com/pioneer-threshold-pack-review/
   kind: review
@@ -5204,6 +5217,15 @@ pack-hacker-troubadour-apex-travel-backpack:
   publisher: Pack Hacker
   archived: null
   last_ok: '2026-12-24'
+outdoor-sportswire-peak-design-versa-shell:
+  url: https://www.outdoorsportswire.com/coyote-x-pac-ocean-edition-vx-21-fabric-becomes-permanent-fixture-in-peak-designs-global-lineup-of-bags/
+  kind: launch-coverage
+  publisher: Outdoor Sportswire
+  title: Coyote X-Pac Ocean Edition VX-21 Fabric Becomes Permanent Fixture in Peak Design’s Global Lineup of Bags
+  published: '2024-08-20'
+  relays_maker_info: true
+  archived: null
+  last_ok: '2026-12-27'
 peak-design-everyday-backpack-20l:
   url: https://www.peakdesign.com/global/products/everyday-backpack
   kind: maker-page

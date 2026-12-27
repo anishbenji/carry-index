@@ -282,12 +282,12 @@ it.each(["Escape", "version change"])("does not follow a failed viewer link afte
   expect(assign).not.toHaveBeenCalled();
 });
 
-it("shows the chosen version's drawings only, and turns that set's own view switch on closing", () => {
+it("shows the chosen version's drawings only, and returns to the one last viewed on closing", () => {
   Object.defineProperty(HTMLElement.prototype, "onscrollend", { value: null, configurable: true });
   const view = (name: string, set: string) =>
     `<a data-viewer data-caption="${set} · ${name}" href="/${set}-${name}.svg"><img alt="${name}" src="/${set}.svg"></a>`;
   const panels = (set: string, bp: string) =>
-    `<figure class="draw" data-bp="${bp}">${view("Front", set)}${view("Back", set)}<label class="vsw"><input type="checkbox"></label></figure>` +
+    `<figure class="draw" data-bp="${bp}">${view("Front", set)}${view("Back", set)}</figure>` +
     `<figure class="unscaled-panel" data-bp="${bp}">${view("Inside", set)}</figure>`;
   document.body.innerHTML =
     '<h1>Example</h1><div class="card"><fieldset class="bsw"><input type="radio" name="v" value="1" checked><input type="radio" name="v" value="2"></fieldset>' +
@@ -304,12 +304,7 @@ it("shows the chosen version's drawings only, and turns that set's own view swit
     return 0;
   });
   const link = (caption: string) => document.querySelector(`section [data-caption="${caption}"]`) as HTMLAnchorElement;
-  const switches = [...document.querySelectorAll<HTMLInputElement>(".vsw input")];
-  // As on a phone: a set's back view shows only after its own switch.
-  vi.spyOn(HTMLElement.prototype, "checkVisibility").mockImplementation(function (this: HTMLElement) {
-    const back = this.dataset.caption?.endsWith("Back");
-    return !back || !!this.closest(".draw")?.querySelector<HTMLInputElement>(".vsw input")?.checked;
-  });
+  vi.spyOn(HTMLElement.prototype, "checkVisibility").mockReturnValue(true);
   initViewer(document);
   const captions = () => [...document.querySelectorAll("dialog figcaption")].map((el) => el.textContent);
   link("Black · Front").click();
@@ -333,6 +328,5 @@ it("shows the chosen version's drawings only, and turns that set's own view swit
   strip.dispatchEvent(new Event("scrollend"));
   expect(dialog().querySelector(".viewer-count")?.textContent).toBe("2 of 3");
   close();
-  expect(switches.map((box) => box.checked)).toEqual([false, true]);
   expect(document.activeElement).toBe(link("White · Back"));
 });

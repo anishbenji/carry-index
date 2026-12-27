@@ -1,11 +1,9 @@
 import { createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import type { Page } from "@playwright/test";
-import { listingGeometryCss } from "../apps/web/build/drawings.ts";
 import { loadRenderer } from "../apps/web/build/static-site.ts";
 import { buildSwitchCss } from "../apps/web/src/build-switch.ts";
-import { drawingScaleCss, drawingScales } from "../apps/web/src/drawing-scale.ts";
-import type { BodyBox, BodyCentre, Drawing, DrawingSet } from "../apps/web/src/drawings.ts";
+import type { BodyBox, BodyCentre, Drawing, DrawingSet, ViewBox } from "../apps/web/src/drawings.ts";
 import { bodyTilt, tiltedCss } from "../apps/web/src/drawings.ts";
 import { CATALOGUE } from "../apps/web/test/fixtures.ts";
 import type { PublicModel } from "../packages/schema/src/public.ts";
@@ -14,6 +12,8 @@ import { inlineTableSheet } from "./comparison-fixture.ts";
 export interface TiltedBody {
   box: BodyBox;
   centre: BodyCentre;
+  /** Its committed frame and the one it is served in, where they differ. */
+  frames?: { whole: ViewBox; trim: ViewBox };
 }
 
 const REPO = fileURLToPath(new URL("../", import.meta.url));
@@ -49,7 +49,8 @@ export async function tiltedPage(page: Page, kind: "bag page" | "list card") {
     ...base,
     slug,
     photos: [],
-    builds: [size(first, 400), size(second, 320)],
+    // The card opens on the lighter second version, whose shape is the drawing's.
+    builds: [size(first, 320), size(second, 400)],
   };
   const drawing = (view: keyof typeof SKETCHES): Drawing => {
     const image = { src: `/drawings/synthetic/sketch/synthetic-sketch-${view}.svg`, width: 280, height: 300 };
@@ -63,7 +64,8 @@ export async function tiltedPage(page: Page, kind: "bag page" | "list card") {
     if (!tilt) throw new Error("The synthetic bag is not tilted");
     return { ...image, scale: 300 / (box[1] - box[0]), tilt };
   };
-  const set: DrawingSet = { front: drawing("front"), back: drawing("back"), iso: drawing("iso") };
+  const front = { ...drawing("front"), aspect: 200 / 90 };
+  const set: DrawingSet = { limit: 600, front, back: drawing("back"), iso: drawing("iso") };
   const sets = { [model.slug]: set };
   const { render } = await loadRenderer(`${REPO}apps/web/`);
   const body = render(
@@ -71,11 +73,7 @@ export async function tiltedPage(page: Page, kind: "bag page" | "list card") {
       ? { kind: "bag", model, drawing: set, references: CATALOGUE.references }
       : { kind: "backpacks", models: [model], drawings: sets },
   );
-  const scales = drawingScales([model], sets);
-  const rules =
-    kind === "bag page"
-      ? buildSwitchCss(2) + tiltedCss([set])
-      : drawingScaleCss(scales) + listingGeometryCss([model], sets, scales) + buildSwitchCss(2);
+  const rules = tiltedCss([set]) + buildSwitchCss(2);
   await page.route("**/drawings/synthetic/**", (route) => {
     const view = /-sketch-(front|back|iso)\.svg/.exec(route.request().url())?.[1] as keyof typeof SKETCHES;
     return route.fulfill({

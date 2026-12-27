@@ -13,7 +13,7 @@ it("renders bag-only plain photo links with separate short labels, full captions
   const bag = document.createElement("div");
   const listing = document.createElement("div");
   const dispose = render(() => <BagCard model={model} drawing={undefined} />, bag);
-  const disposeListing = render(() => <Card model={model} drawing={undefined} pxPerMm={0.4} />, listing);
+  const disposeListing = render(() => <Card model={model} drawing={undefined} />, listing);
   const link = bag.querySelector<HTMLAnchorElement>(".media a[data-viewer]");
   expect(link?.getAttribute("href")).toBe(PHOTO.paths.webp_large);
   expect(link?.dataset.caption).toBe(PHOTO.viewer_caption);
@@ -95,7 +95,7 @@ it("reserves trim widths and offsets through fixed digit classes and rejects out
   ]) {
     expect(() => photoClass(bad), JSON.stringify(bad)).toThrow(/outside the digit classes/);
   }
-  expect(photoSizes()).toContain("min(78vw - 2.15rem, 22rem)");
+  expect(photoSizes()).toContain("min(75vw + 0.94rem, 22rem)");
 });
 
 it("keeps the EDX photo's validated credit backlink on its page and labels only the version", () => {

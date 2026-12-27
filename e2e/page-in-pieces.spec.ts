@@ -15,12 +15,16 @@ const PHOTO_BAG = "/bags/tortuga-superlite-backpack";
 const CUTS: readonly (readonly [name: string, after: RegExp, last: string, bag?: string])[] = [
   ["the price", /class="price">[^<]*<\/span><\/span>/, ".buy .price"],
   ["the first version's button", /<fieldset class="bsw">.*?<input [^>]*>/s, ".bsw input"],
-  ["the height line", /<span class="dim dh[^"]*"[^>]*>/, ".v-fs .dh"],
-  ["the front drawing", /<img [^>]*-front\.svg\?v=[0-9a-f]{6}"[^>]*>/, '.v-fs img[src*="-front.svg?v="]'],
-  ["the front view", /<span class="vlab"[^>]*>Front<\/span><\/div>/, ".v-fs .vw:first-child .vlab"],
-  ["the side drawing", /<img [^>]*-side\.svg\?v=[0-9a-f]{6}"[^>]*>/, '.v-fs img[src*="-side.svg?v="]'],
-  ["the side view's width", /<span class="vlab"[^>]*>Side<\/span>/, ".v-fs .vw + .vw .vlab"],
-  ["the back drawing beside photos", /<img [^>]*-back\.svg\?v=[0-9a-f]{6}"[^>]*>/, ".v-bi img", PHOTO_BAG],
+  ["the height line", /<span class="dim dh[^"]*"[^>]*>/, ".view-front .dh"],
+  ["the front drawing", /<img [^>]*-front\.svg\?v=[0-9a-f]{6}"[^>]*>/, ".view-front img"],
+  ["the front view", /<div class="vw view-front">.*?<\/div>(?=<div class="vw )/s, ".view-front .vlab"],
+  ["the side drawing", /<img [^>]*-side\.svg\?v=[0-9a-f]{6}"[^>]*>/, ".view-side img"],
+  [
+    "the side view's width",
+    /<span class="vlab"[^>]*>(?:<svg[^>]*><\/svg>)?Side(?:<svg[^>]*><\/svg>)?<\/span>/,
+    ".view-side .vlab",
+  ],
+  ["the back drawing beside photos", /<img [^>]*-back\.svg\?v=[0-9a-f]{6}"[^>]*>/, ".view-back img", PHOTO_BAG],
 ];
 
 async function expectPhotoDrawn(page: Page): Promise<void> {
@@ -32,7 +36,8 @@ async function expectPhotoDrawn(page: Page): Promise<void> {
 
 const painted = (page: Page) =>
   page.evaluate(async () => {
-    await Promise.all([...document.querySelectorAll<HTMLImageElement>(".v-fs img")].map((img) => img.decode()));
+    const views = document.querySelectorAll<HTMLImageElement>(":is(.view-front, .view-side) img");
+    await Promise.all([...views].map((img) => img.decode()));
     await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(done))));
   });
 
@@ -109,7 +114,7 @@ for (const [width, height] of [
         if (before !== undefined) expect.soft(await headingTop(page), `the heading, cut after ${name}`).toBe(before);
         await expect(page.locator(".card-head h3")).toBeVisible();
         await expect(page.locator(".card-head .buy:visible")).toHaveCount(1);
-        await expect(page.locator(".dviews.v-fs")).toBeVisible();
+        for (const view of ["front", "side"]) await expect(page.locator(`.view-${view} img`)).toBeVisible();
         if (path === PHOTO_BAG) await expectPhotoDrawn(page);
         await page.close();
       }
@@ -127,7 +132,7 @@ test("every card shows its name, price and drawings once the listing has loaded"
   await page.goto("/backpacks/uhmwpe", { waitUntil: "load" });
   const without = await page.locator("#packs .card").evaluateAll((cards) =>
     cards.flatMap((card) =>
-      [".card-head > :first-child", ".buy", ".bsw > *", ".v-fs"]
+      [".card-head > :first-child", ".buy", ".bsw > *", ".drawing-strip"]
         .filter((part) => {
           const parts = [...card.querySelectorAll(part)];
           return parts.length > 0 && parts.every((el) => getComputedStyle(el).display === "none");
@@ -412,12 +417,20 @@ const PAUSES: readonly (readonly [
     "@phone-light",
     PHOTO_BAG,
     "the drawings beside the photos",
-    '<div class="dviews v-bi">',
-    ".v-bi",
-    ".v-fs",
-    '.v-fs img[fetchpriority="high"]',
+    '<div class="vw view-back">',
+    ".view-back",
+    ".view-front",
   ],
-  ["@phone-light", BAG, "the start of the pitch's source", '28L">From Aer', ".pitch-by a", ".pitch"],
+  [
+    "@phone-light",
+    PHOTO_BAG,
+    "the start of the drawings' caption",
+    '<figcaption class="fig-cap">',
+    ".draw > .fig-cap",
+    ".view-front",
+    '.view-front img[fetchpriority="high"]',
+  ],
+  ["@phone-light", BAG, "the start of the pitch's source", '28L">From ', ".pitch-by a", ".pitch"],
   [
     "@once",
     "/backpacks/uhmwpe",

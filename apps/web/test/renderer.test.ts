@@ -145,7 +145,10 @@ describe("a refused drawing view (35 r8, P1)", () => {
     try {
       mkdirSync(join(root, "drawings", code, "sketch"), { recursive: true });
       for (const view of ["front", "side", "back", "iso"] as const) {
-        writeFileSync(join(root, drawingFile(code, view)), '<svg viewBox="0 0 10 20"><path d="M0 0"/></svg>');
+        writeFileSync(
+          join(root, drawingFile(code, view)),
+          '<svg viewBox="0 0 10 20"><path d="M0 0L10 0L10 20L0 20Z"/></svg>',
+        );
       }
       const approved = [
         { view: "front", file: drawingFile(code, "front") },
@@ -158,7 +161,7 @@ describe("a refused drawing view (35 r8, P1)", () => {
       const catalogue = { ...CATALOGUE, models: [model], listing: [model] };
       const middles = { front: [5, 10], side: [5, 10], back: [5, 10] } as const;
       const centres = Object.fromEntries(Object.values(DRAWINGS).map((mapped) => [mapped, middles]));
-      const { sets, files } = loadDrawings(`${root}/`, catalogue.models, {}, {}, centres);
+      const { sets, files } = loadDrawings(`${root}/`, catalogue.models, {}, centres);
       const { render } = compiled;
       const site = assembleSite({
         testWithoutBagSheet: true,

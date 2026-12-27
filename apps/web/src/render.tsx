@@ -4,8 +4,7 @@ import type { LaterBags } from "./BackpacksPage.tsx";
 import { BackpacksPage } from "./BackpacksPage.tsx";
 import { BagsPage } from "./BagsPage.tsx";
 import { showsFit } from "./Card.tsx";
-import { ABOUT_PATH, JOURNAL_PATH, LEARN_PATH, SOURCES_PATH } from "./content-routes.ts";
-import type { DrawingScales } from "./drawing-scale.ts";
+import { ABOUT_PATH, JOURNAL_PATH, LEARN_PATH, MAKERS_PATH, SOURCES_PATH } from "./content-routes.ts";
 import type { DrawingPanelSet } from "./drawing-sets.ts";
 import type { DrawingSet } from "./drawings.ts";
 import type { FabricNoteLink, HomeCount } from "./HomePage.tsx";
@@ -25,9 +24,6 @@ export type StaticPage =
       models: readonly PublicModel[];
       graflyte?: readonly PublicModel[];
       drawings: Readonly<Record<string, DrawingSet>>;
-      drawingScales?: DrawingScales | undefined;
-      /** The cards carry their drawings' figures, as the page's sheet has no rule for each bag (`listing-geometry.ts`). */
-      cardGeometry?: boolean;
       references?: PublicCatalogue["references"] | undefined;
       plot?: import("./BackpacksPage.tsx").PlotFrame;
       later?: LaterBags | undefined;
@@ -66,7 +62,9 @@ export function currentPath(page: StaticPage): string | undefined {
   const content = page.content;
   if (content.kind === "journal") return JOURNAL_PATH;
   if (content.kind === "post") return content.post.path;
-  return content.kind === "article" ? content.article.sheet.path : content.kind === "about" ? ABOUT_PATH : SOURCES_PATH;
+  if (content.kind === "article") return content.article.sheet.path;
+  if (content.kind === "makers") return MAKERS_PATH;
+  return content.kind === "about" ? ABOUT_PATH : SOURCES_PATH;
 }
 
 /**

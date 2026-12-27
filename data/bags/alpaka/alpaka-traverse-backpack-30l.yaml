@@ -99,6 +99,7 @@ variants:
     basis: page
     method: Maker product page read live
     fields: [name, fabric.shell, volume_l, weight_g, dims_cm, laptop, price, colourways]
+    note: 'Green was out of stock on 27 Dec 2026.'
   - date: '2026-12-26'
     source: alpaka-warranty
     basis: page

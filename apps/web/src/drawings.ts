@@ -190,7 +190,7 @@ export const DRAWINGS: Readonly<Record<string, string>> = {
 
 /** Required unless `BODY_CENTRES` declares one absent (`absentViews`). */
 export const VIEWS = ["front", "side"] as const;
-/** Additional views, all shown on listing cards; bag pages put them behind their view switch (`iso` is ¾). */
+/** Additional views (`iso` is ¾). */
 export const EXTRA_VIEWS = ["back", "iso"] as const;
 export type View = (typeof VIEWS)[number] | (typeof EXTRA_VIEWS)[number];
 
@@ -200,31 +200,21 @@ export const OPEN_VIEWS = ["open", "open-2", "open-3"] as const;
 export const drawingFile = (code: string, view: View | "packed" | (typeof OPEN_VIEWS)[number]): string =>
   `drawings/${code}/sketch/${code}-sketch-${view}.svg`;
 
+/** A drawing in the frame the page gives it, trimmed to its ink by the build. */
 export interface Drawing {
   src: string;
   width: number;
   height: number;
-  /**
-   * How much taller than the published height this view is drawn, so that the side view's body is that height (D325)
-   * and, with the body correction (`bodyScale`), this view's matches it. Absent for a view drawn as is.
-   */
+  /** How much taller than its height line this view is drawn, so that its body is as tall as the line (D325). */
   scale?: number;
-  /**
-   * The base alignment (`baseDrop`): how far the view is moved down, as a share of its own drawn height, so its body
-   * base lands on the side view's (negative: up). Absent for a view left where it stands.
-   */
-  drop?: number;
-  /**
-   * How far right of the view's middle its width line ends (`lineReach`), as a multiple of the published height. Absent
-   * for a line that ends inside the view.
-   */
-  reach?: number;
-  /** A ¾ view's own presence, from `ISO_PRESENCE`, in place of `WIDE_ISO_PRESENCE`. */
-  presence?: number;
-  /** A listing ¾'s height as a multiple of the views' (`LISTING_FIT`, through `listingSet`), in place of their mean. */
-  isoHeight?: number;
-  /** Where a back's ink ends, as a share of its height from the top, from `BACK_INK`. Absent for a back framed to its ink. */
-  ink?: number;
+  /** What hangs under the body's base (straps, feet), in frame units. Absent for a tilted bag or an unmeasured view. */
+  below?: number;
+  /** How far the body's middle is from the frame's left edge, in frame units. Absent for a ¾ view. */
+  middle?: number;
+  /** A front's body width over its body height, from `BODY_EDGES`. Only on a bag wider than tall. */
+  aspect?: number;
+  /** A ¾ view's row in `ISO_SHARES`. */
+  share?: number;
   /** A view of a bag drawn at an angle, whose lines run along the bag's own axes. Absent for a level or unmeasured bag. */
   tilt?: Tilt;
 }
@@ -288,7 +278,7 @@ export const BODY_BOXES: Readonly<Record<string, BodyBoxes>> = {
     back: [13.5, 807, [0, 0, 1364, 821]],
   },
   "rework-toshi-sling-6l-v2": {
-    front: [13, 837, [0, 0, 1306, 858]],
+    front: [13, 833.5, [0, 0, 1306, 858]],
     side: [12.5, 835, [0, 0, 512, 848]],
     back: [13.5, 783.5, [0, 0, 1262, 806]],
   },
@@ -1048,9 +1038,37 @@ export const BODY_BOXES: Readonly<Record<string, BodyBoxes>> = {
   "bellroy-lite-tech-kit": {
     front: [40.5, 2512.4, [0, 0, 3578, 2577]],
   },
+  "alpaka-traverse-backpack-30l": {
+    front: [125, 2372, [0, 0, 1707, 2500]],
+    side: [154, 2354, [0, 0, 2327, 2500]],
+    back: [125, 2372, [0, 0, 1876, 2500]],
+  },
+  "alpaka-traverse-backpack-38l": {
+    front: [125, 2372, [0, 0, 1829, 2500]],
+  },
+  "bellroy-classic-messenger-13l": {
+    front: [1049.1, 2532.6, [0, 0, 2506, 2569]],
+    side: [223.4, 2533.8, [0, 0, 2383, 2573]],
+    back: [1016.8, 2533.7, [0, 0, 2533, 2569]],
+  },
+  "bellroy-classic-messenger-6l": {
+    front: [1109.8, 2499.2, [0, 0, 2249, 2566]],
+    side: [37.6, 2299.2, [0, 0, 1972, 2573]],
+    back: [1116.4, 2531.7, [0, 0, 2223, 2566]],
+  },
+  "bellroy-classic-messenger-gaming-edition-8l": {
+    front: [1177.7, 2534.2, [0, 0, 2561, 2569]],
+    side: [38, 2536.8, [0, 0, 2291, 2573]],
+    back: [1177, 2532.4, [0, 0, 2613, 2569]],
+  },
   "bellroy-transit-sling-5l": {
     front: [222, 2540.7, [0, 0, 4200, 2577]],
     back: [905.7, 2542.9, [0, 0, 4491, 2579]],
+  },
+  "bellroy-transit-travel-pack-pro": {
+    front: [175.3, 2535.2, [0, 0, 1669, 2573]],
+    side: [39.5, 2446.7, [0, 0, 1605, 2573]],
+    back: [210.5, 2535.8, [0, 0, 1650, 2573]],
   },
   "bellroy-transit-workpack-20l": {
     front: [169.2, 2535.5, [0, 0, 1582, 2573]],
@@ -1069,26 +1087,6 @@ export const BODY_BOXES: Readonly<Record<string, BodyBoxes>> = {
     front: [218.5, 2534.6, [0, 0, 1555, 2573]],
     back: [125.6, 2533.5, [0, 0, 1646, 2573]],
   },
-  "bellroy-transit-travel-pack-pro": {
-    front: [175.3, 2535.2, [0, 0, 1669, 2573]],
-    side: [39.5, 2446.7, [0, 0, 1605, 2573]],
-    back: [210.5, 2535.8, [0, 0, 1650, 2573]],
-  },
-  "bellroy-classic-messenger-6l": {
-    front: [1109.8, 2499.2, [0, 0, 2249, 2566]],
-    side: [37.6, 2299.2, [0, 0, 1972, 2573]],
-    back: [1116.4, 2531.7, [0, 0, 2223, 2566]],
-  },
-  "bellroy-classic-messenger-13l": {
-    front: [1049.1, 2532.6, [0, 0, 2506, 2569]],
-    side: [223.4, 2533.8, [0, 0, 2383, 2573]],
-    back: [1016.8, 2533.7, [0, 0, 2533, 2569]],
-  },
-  "bellroy-classic-messenger-gaming-edition-8l": {
-    front: [1177.7, 2534.2, [0, 0, 2561, 2569]],
-    side: [38, 2536.8, [0, 0, 2291, 2573]],
-    back: [1177, 2532.4, [0, 0, 2613, 2569]],
-  },
   "thule-subterra-2-backpack-21l": {
     front: [233, 2368, [0, 0, 1591, 2500]],
     back: [241, 2362, [0, 0, 1592, 2500]],
@@ -1097,21 +1095,13 @@ export const BODY_BOXES: Readonly<Record<string, BodyBoxes>> = {
     front: [280, 2368, [0, 0, 1684, 2500]],
     back: [287, 2298, [0, 0, 1617, 2500]],
   },
-  "thule-subterra-2-travel-backpack-26l": {
-    front: [234, 2367, [0, 0, 1755, 2500]],
-    back: [294, 2289, [0, 0, 1634, 2500]],
-  },
   "thule-subterra-2-convertible-carry-on-40l": {
     front: [176, 2366, [0, 0, 1726, 2500]],
     back: [149, 2367, [0, 0, 1770, 2500]],
   },
-  "alpaka-traverse-backpack-30l": {
-    front: [125, 2372, [0, 0, 1707, 2500]],
-    side: [154, 2354, [0, 0, 2327, 2500]],
-    back: [125, 2372, [0, 0, 1876, 2500]],
-  },
-  "alpaka-traverse-backpack-38l": {
-    front: [125, 2372, [0, 0, 1829, 2500]],
+  "thule-subterra-2-travel-backpack-26l": {
+    front: [234, 2367, [0, 0, 1755, 2500]],
+    back: [294, 2289, [0, 0, 1634, 2500]],
   },
 };
 
@@ -1150,7 +1140,7 @@ export const BODY_CENTRES: Readonly<
   "alpaka-momentum-duffel": { front: [408.8, 792], side: [208.2, 417], back: [405.5, 816] },
   "alpaka-momentum-sling": { front: [324.4, 638], side: [163.3, 303], back: [319.4, 660] },
   "alpaka-pivot-backpack-18l": { front: [357.5, 718], side: [262, 498], back: [354, 737] },
-  "alpaka-pivot-duffel-28l": { front: [559, 1100], side: [251, 526], back: [571.5, 1134] },
+  "alpaka-pivot-duffel-28l": { front: [542, 1100], side: [251, 526], back: [571.5, 1134] },
   "alpaka-pivot-tote-28l": { front: [455.5, 892], side: [364.5, 718], back: [436, 897] },
   cicada: { front: [341, 722], side: [291.5, 782], back: [435.5, 850] },
   cp2: { front: [436, 840], side: [280.5, 819], back: [414.5, 854] },
@@ -1305,21 +1295,21 @@ export const BODY_CENTRES: Readonly<
   "bellroy-tech-kit": { front: [2209.7, 4986], side: null, back: null },
   "bellroy-tech-kit-compact": { front: [1796, 4101], side: null, back: null },
   "bellroy-lite-tech-kit": { front: [1788.3, 3578], side: null, back: null },
+  "alpaka-traverse-backpack-30l": { front: [892, 1707], side: [644, 2327], back: [968, 1876] },
+  "alpaka-traverse-backpack-38l": { front: [894, 1829], side: null, back: null },
+  "bellroy-classic-messenger-13l": { front: [1253.8, 2506], side: [847.9, 2383], back: [1268, 2533] },
+  "bellroy-classic-messenger-6l": { front: [1124.2, 2249], side: [792.9, 1972], back: [1112.2, 2223] },
+  "bellroy-classic-messenger-gaming-edition-8l": { front: [1280.2, 2561], side: [819.6, 2291], back: [1312.6, 2613] },
   "bellroy-transit-sling-5l": { front: [2238.1, 4200], side: null, back: [2070.4, 4491] },
+  "bellroy-transit-travel-pack-pro": { front: [808.5, 1669], side: [966.1, 1605], back: [855.4, 1650] },
   "bellroy-transit-workpack-20l": { front: [770.6, 1582], side: [889.7, 1437], back: [867, 1661] },
   "bellroy-transit-workpack-26l": { front: [778.3, 1607], side: null, back: [801.1, 1560] },
   "bellroy-transit-workpack-pro-22l": { front: [775.1, 1556], side: null, back: [801, 1589] },
   "bellroy-transit-workpack-pro-28l": { front: [759.8, 1555], side: null, back: [829.8, 1646] },
-  "bellroy-transit-travel-pack-pro": { front: [808.5, 1669], side: [966.1, 1605], back: [855.4, 1650] },
-  "bellroy-classic-messenger-6l": { front: [1124.2, 2249], side: [792.9, 1972], back: [1112.2, 2223] },
-  "bellroy-classic-messenger-13l": { front: [1253.8, 2506], side: [847.9, 2383], back: [1268, 2533] },
-  "bellroy-classic-messenger-gaming-edition-8l": { front: [1280.2, 2561], side: [819.6, 2291], back: [1312.6, 2613] },
   "thule-subterra-2-backpack-21l": { front: [799, 1591], side: null, back: [782, 1592] },
   "thule-subterra-2-backpack-27l": { front: [843, 1684], side: null, back: [825, 1617] },
-  "thule-subterra-2-travel-backpack-26l": { front: [879, 1755], side: null, back: [816, 1634] },
   "thule-subterra-2-convertible-carry-on-40l": { front: [875, 1726], side: null, back: [871, 1770] },
-  "alpaka-traverse-backpack-30l": { front: [892, 1707], side: [644, 2327], back: [1018, 1876] },
-  "alpaka-traverse-backpack-38l": { front: [894, 1829], side: null, back: null },
+  "thule-subterra-2-travel-backpack-26l": { front: [879, 1755], side: null, back: [816, 1634] },
 };
 
 /** The views a set's `BODY_CENTRES` row declares it does not have. */
@@ -1346,321 +1336,221 @@ export function checkBodyCentre(
   }
 }
 
-/**
- * A drawing set whose ¾ the presence rule sizes wrongly, and the presence (`isoPresence`) its ¾ is drawn at instead of
- * `WIDE_ISO_PRESENCE`, with why. Only a wide bag's ¾ is sized by presence (`bagLayout`).
- */
-export const ISO_PRESENCE: Readonly<Record<string, number>> = {};
+/** A front view's body, `[left, right]`, in units from the viewBox's left edge. */
+export type BodyEdges = readonly [left: number, right: number];
 
 /**
- * A back whose drawing is blank far below its ink, to keep it level with its front in a listing's row: `[foot, height]`,
- * the ink's lowest point, stroke included, and the viewBox's height it was measured on, in units from the viewBox's top.
- * On its bag page, where a back without a side has its row to itself, the drawing is cut below the ink (`loneBackCut`).
+ * The left and right edges of the body in the front view of every bag wider than tall, whose width is what its drawing
+ * is scaled by (ADR-0061). Read by a person on 26 and 27 Dec 2026, by the rules of `BODY_CENTRES`; a tilted bag's with
+ * the drawing turned level, so they can lie outside its frame.
  */
-export const BACK_INK: Readonly<Record<string, readonly [foot: number, height: number]>> = {
-  "bellroy-venture-travel-crossbody-3l": [2550, 3354],
+export const BODY_EDGES: Readonly<Record<string, BodyEdges>> = {
+  "able-carry-core-sling-plus": [34, 1312],
+  "aer-city-sling-3": [894, 6048],
+  "aer-day-sling-4": [100, 3681],
+  "aer-day-sling-4-max-ultra": [22, 880],
+  "aer-go-sling-2": [216, 4091],
+  "aer-pro-sling": [267, 3789],
+  "aer-slim-pouch-2": [335, 4323],
+  "aer-travel-kit-3": [27, 4025],
+  "aer-travel-kit-3-small": [26, 4582],
+  "aer-travel-sling-2": [106, 3847],
+  "alpaka-elements-tech-case-max": [30, 3522],
+  "alpaka-elements-tech-case-mini": [26, 4206],
+  "alpaka-flight-pouch": [978, 5332],
+  "alpaka-flight-pouch-pro": [294, 4558],
+  "alpaka-flight-satchel": [92, 3588],
+  "alpaka-flight-sling-1l": [142, 3771],
+  "alpaka-flight-sling-2l": [80, 3779],
+  "alpaka-flight-sling-pro-2-5l": [188, 3809],
+  "alpaka-flight-tote-l": [29, 1729],
+  "alpaka-flight-tote-m": [31, 1725],
+  "alpaka-momentum-duffel": [49, 773],
+  "alpaka-momentum-sling": [22, 629],
+  "alpaka-pivot-duffel-28l": [40, 1044],
+  "bellroy-lite-tech-kit": [30, 3547],
+  "bellroy-tech-kit": [30, 4394],
+  "bellroy-tech-kit-compact": [30, 3563],
+  "bellroy-venture-hip-pack-1-5l": [1376, 5290],
+  "bellroy-venture-messenger-16l": [43, 2739],
+  "bellroy-venture-messenger-22l": [40, 2759],
+  "bellroy-venture-ready-duffel-40l": [34, 2096],
+  "bellroy-venture-ready-duffel-55l": [35, 2108],
+  "bellroy-venture-ready-sling-2-5l": [1498, 5230],
+  "bellroy-venture-ready-sling-4l": [1117, 5343],
+  "bellroy-venture-sling-10l": [1329, 5249],
+  "bellroy-venture-sling-6l": [1358, 4944],
+  "bellroy-venture-sling-9l": [1140, 5105],
+  "bellroy-venture-travel-crossbody-3l": [392, 2964],
+  "carryology-essentials-sling": [135, 1470],
+  "cotopaxi-allpa-30l-gear-hauler-tote": [115, 1904],
+  "cotopaxi-allpa-60l-gear-hauler-tote": [91, 2178],
+  "daily-tote-16l": [63, 1873],
+  "daily-tote-21l": [62, 2056],
+  "db-weigh-lighter-sling-10l": [267, 3768],
+  "dsptch-unit-shoulder-bag": [370, 2591],
+  "dsptch-unit-sling-bag": [-259, 2305],
+  "evergoods-civic-access-pouch-0-5l": [1404, 8899],
+  "evergoods-civic-access-pouch-1l": [38, 4488],
+  "evergoods-civic-access-pouch-2l": [19, 4255],
+  "fyro-citta-sling-1l": [133, 1031],
+  "fyro-citta-sling-3l": [89, 980],
+  "goruck-gym-bag-38l": [113, 4587],
+  "mokobara-briefcase": [28, 749],
+  "moment-everything-sling-4l": [152, 1155],
+  "niid-neo-n1l": [217, 4879],
+  "niid-neo-n2": [162, 4091],
+  "peak-design-city-sling-2l": [438, 4014],
+  "peak-design-everyday-messenger-13l": [128, 3208],
+  "peak-design-everyday-sling-10l": [34, 3898],
+  "peak-design-everyday-sling-3l": [31, 3927],
+  "peak-design-everyday-sling-6l": [33, 3589],
+  "peak-design-everyday-tote-15l": [83, 1748],
+  "peak-design-travel-duffel-35l": [49, 3545],
+  "peak-design-travel-duffel-50l": [276, 3359],
+  "peak-design-travel-duffel-65l": [165, 3408],
+  "peak-design-travel-duffel-80l": [33, 3285],
+  "peak-design-travel-weekender-25l": [78, 2568],
+  "pioneer-carry-a4u-sling-2-0": [131, 938],
+  "rework-toshi-sling-6l-v2": [14, 1291],
+  "thule-aion-duffel-35l": [240, 2740],
+  "thule-aion-sling-2l": [361, 3549],
+  "tomtoc-explorer-t21-s": [100, 614],
+  "bellroy-classic-messenger-13l": [28, 2478],
+  "bellroy-classic-messenger-6l": [28, 2222],
+  "bellroy-classic-messenger-gaming-edition-8l": [29, 2533],
+  "bellroy-transit-sling-5l": [461, 4015],
 };
 
-/** The share of a back's height its ink takes (`BACK_INK`); throws when it was measured on another drawing. */
-export function inkShare([foot, measuredOn]: readonly [foot: number, height: number], height: number): number {
-  if (measuredOn !== height) {
-    throw new Error(`the back view's ink was measured at height ${measuredOn}, not ${height}: remeasure it`);
-  }
-  if (!(foot > 0 && foot < height)) throw new Error(`the back view's ink must end within 0-${height}, not at ${foot}`);
-  return foot / height;
-}
-
-/**
- * The views drawn taller or shorter by their body factor (`bodyScale`): every boxed view whose body differs from its
- * reference view's (side, or front when there is no side) by 1 % or more, so that the height line beside it covers its
- * body (D325). The others keep the reference's, but for the Civic Travel Bag's back, which stays listed at 0.3 %.
- * The City Pack Pro 2's front and back left the list with their redraw of Dec 2026 (0.8 % and 0.4 %).
- * A view listed here must have a box in `BODY_BOXES`, or the build stops.
- */
-export const SCALED_VIEWS: Readonly<Record<string, readonly View[]>> = {
-  "aer-day-sling-4-max-ultra": ["front", "back"], // 4.0 % and 1.5 %.
-  ao25v2: ["back"], // 3.2 %.
-  "carryology-essentials-sling": ["front"], // 1.0 %.
-  "able-carry-daybreaker-2": ["front"], // 8.3 %.
-  "able-carry-max-edc": ["back"], // 3.4 %.
-  "alpaka-momentum-duffel": ["front", "back"], // 36.5 % and 37.0 %: the side view has the handles up.
-  "alpaka-momentum-sling": ["front", "back"], // 2.4 % and 3.1 %.
-  "alpaka-pivot-backpack-18l": ["front", "back"], // 6.9 % and 1.8 %.
-  "alpaka-pivot-duffel-28l": ["back"], // 2.3 %.
-  "alpaka-pivot-tote-28l": ["back"], // 1.8 %.
-  cicada: ["front", "back"], // 1.1 % and 4.1 % since the redraw of Dec 2026.
-  cp2: ["front"], // 1.2 %.
-  "cpp2-20": ["back"], // 1.9 %.
-  ct15l: ["front", "back"],
-  ct15p: ["front", "back"],
-  ct21l: ["back"],
-  ct21p: ["front", "back"],
-  ctb26: ["front", "back"],
-  dfly: ["front", "back"],
-  dfly36: ["back"], // 6.1 % since the redraw of Dec 2026.
-  edx: ["back"], // 5.4 % since the redraw of Dec 2026.
-  levo36: ["back"], // 3.2 %.
-  "matador-24l-adventure-pack": ["front", "back"], // 3.1 % and 4.8 %.
-  "matador-18l-personal-item-travel-pack": ["front", "back"], // 4.3 % and 10.8 %.
-  "matador-x-pack-hacker-refraction-pro-packable-backpack": ["front", "back"], // 6.2 % and 6.8 %.
-  "mission-workshop-meridian-ls": ["front"], // 3.2 %.
-  mmtm: ["back"], // 2.2 %, with the bag on 7 Dec 2026.
-  "pioneer-carry-a4u-sling-2-0": ["front", "back"], // 2.1 % and 45.8 %: a strap stands above the back's body.
-  "rework-toshi-sling-6l-v2": ["back"], // 1.5 %.
-  "mokobara-briefcase": ["front", "back"], // 2.1 % and 1.1 %.
-  "tomtoc-explorer-t21-s": ["front", "back"], // 2.9 % and 47.5 %: the strap hangs below the back's body.
-  "scarters-terminal-backpack-t2": ["back"], // 1.9 %.
-  "scarters-terminal-backpack": ["back"], // 4.8 %.
-  slited: ["front", "back"], // 1.7 % and 5.0 % since the redraw of Dec 2026.
-  tp4: ["front"],
-  ao25: ["front", "back"], // 3.5 % and 13.2 %.
-  "fyro-citta-sling-1l": ["front", "back"], // 3.6 % and 14.4 %.
-  "fyro-citta-sling-3l": ["front", "back"], // 1.1 % and 9.6 %.
-  "aer-sling-bag-3": ["front", "back"], // 2.0 % and 2.7 %.
-  "moment-everything-sling-4l": ["front", "back"], // 7.0 % and 3.1 %.
-  "evergoods-civic-access-pouch-0-5l": ["back"], // 5.1 %.
-  chz22: ["front", "back"], // +2.50% and +9.16%.
-  chz26: ["front", "back"], // +2.71% and +13.86%.
-  ctb20: ["front", "back"], // +5.70% and +8.88%.
-  ctb35: ["front", "back"], // +5.61% and +5.68%.
-  cpl16: ["front", "back"], // -1.23% and -3.56%.
-  cpl24: ["back"], // +4.83%.
-  mpl22: ["front", "back"], // +3.72% and +5.33%.
-  "alpaka-flight-tote-l": ["back"], // -3.2 %.
-  "alpaka-flight-satchel": ["back"], // +1.3 %.
-  "aer-day-sling-4": ["front", "back"], // -1.5 % and +3.4 %.
-  "aer-pro-sling": ["back"], // +11.8 %.
-  "aer-city-sling-3": ["back"], // +3.5 %.
-  "aer-go-sling-2": ["back"], // +9.4 %.
-  // "scaling changes are fine - this should be the standard going forward got side, back & front views" (owner, 17 Dec 2026, D424)
-  "db-weigh-lighter-backpack-25l": ["front", "back"], // -2.6 % and +4.0 %: the hip belt hangs below the back's body.
-  // "scaling changes are fine - this should be the standard going forward got side, back & front views" (owner, 17 Dec 2026, D424)
-  "db-weigh-lighter-sling-10l": ["front", "back"], // +8.2 % and -3.6 %: the straps stand above the front's body.
-  // "scaling changes are fine - this should be the standard going forward got side, back & front views" (owner, 17 Dec 2026, D424)
-  "dsptch-unit-shoulder-bag": ["back"], // +34.8 %: the strap stands above the back's body.
-  // "ok for all 3" (owner, 23 Dec 2026, D713)
-  "dsptch-unit-sling-bag": ["back"], // -1.1 %.
-  // "scaling changes are fine - this should be the standard going forward got side, back & front views" (owner, 17 Dec 2026, D424)
-  "goruck-gr0-x-pac-16l": ["front"], // -1.2 %.
-  // "scaling changes are fine - this should be the standard going forward got side, back & front views" (owner, 17 Dec 2026, D424)
-  "goruck-gym-bag-38l": ["front"], // +15.2 %: the handles stand above the front's body.
-  // "scaling changes are fine - this should be the standard going forward got side, back & front views" (owner, 17 Dec 2026, D424)
-  "goruck-bullet-ruck-classic-15l": ["back"], // +2.0 %.
-  "goruck-bullet-ruck-double-compartment-18l": ["back"], // +1.0 %.
-  "goruck-gr1-21l": ["back"], // +1.7 %.
-  "goruck-gr2-26l": ["back"], // +3.2 %.
-  "goruck-gr2-34l": ["back"], // +3.0 %.
-  // Approved with its listing size (owner, 24 Dec 2026).
-  "cotopaxi-allpa-42l-travel-pack": ["back"], // +2.5 % against the front, as it has no side view.
-  "bellroy-venture-ready-sling-2-5l": ["back"], // +3.1 % against the front, as it has no side view.
-  "bellroy-venture-travel-crossbody-3l": ["back"], // +5.7 %, with the blank space under its body.
-  "bellroy-venture-messenger-16l": ["back"], // +2.5 % against the front, as it has no side view.
-  "bellroy-venture-messenger-22l": ["back"], // -2.2 % against the front, as it has no side view.
-  "cotopaxi-allpa-30l-gear-hauler-tote": ["back"], // 38.0 %: the front view has the handles up.
-  "bellroy-venture-ready-duffel-40l": ["back"], // 2.2 % against the front, as it has no side view.
-  "bellroy-venture-travel-pack-26l": ["front", "back"], // +5.7 % and +6.7 %.
-  "bellroy-lite-travel-pack-30l": ["back"], // -3.9 % against the front, as it has no side view.
-  "bellroy-lite-travel-pack-38l": ["front", "back"], // +7.9 % and +3.9 %.
-  "thule-aion-sling-2l": ["back"], // -5.7 % against the front, as it has no side view.
-  "thule-aion-duffel-35l": ["back"], // +9.6 % against the front, as it has no side view.
-  "thule-aion-travel-backpack-40l": ["back"], // -3.1 % against the front, as it has no side view.
-  "tortuga-travel-backpack-34l": ["front", "back"], // -2.2 % and -1.5 %.
-  "aer-slim-pouch-2": ["back"], // -1.4 %.
-  "aer-travel-kit-3": ["back"], // +2.6 %.
-  "aer-travel-kit-3-small": ["back"], // +1.7 %.
-  "alpaka-elements-tech-case-max": ["back"], // -5.1 % against the front, as it has no side view.
-  "pioneer-carry-panda-pack-xl": ["front", "back"], // -1.3 % and -1.5 %.
-  "pioneer-carry-threshold-pack": ["front", "back"], // -1.4 % and +1.5 %.
-  "pioneer-carry-duration-pack": ["front"], // +2.6 %.
-  "pioneer-carry-savant-pack": ["front"], // +1.9 %.
-  "peak-design-everyday-backpack-20l": ["front", "back"], // -5.1 % and -3.5 %.
-  "peak-design-everyday-backpack-30l": ["front", "back"], // -2.5 % and +1.0 %.
-  "peak-design-everyday-backpack-zip-15l": ["front", "back"], // -1.9 % and +1.3 %.
-  "peak-design-everyday-backpack-zip-20l": ["front", "back"], // +1.3 % and +3.8 %.
-  "peak-design-everyday-messenger-13l": ["front", "back"], // +4.6 % and +6.7 %.
-  "peak-design-everyday-sling-3l": ["front", "back"], // +2.0 % and +30.9 %.
-  "peak-design-everyday-sling-6l": ["back"], // +20.7 %.
-  "peak-design-everyday-sling-10l": ["front", "back"], // -3.3 % and +18.3 %.
-  "peak-design-everyday-tote-15l": ["front"], // +79.8 %.
-  "peak-design-everyday-totepack-20l": ["front", "back"], // +7.1 % and +1.3 %.
-  "able-carry-max-backpack-30l": ["back"], // +3.1 %.
-  "able-carry-max-backpack-32l": ["front", "back"], // -5.6 % and -5.4 %.
-  "bellroy-transit-sling-5l": ["back"], // +41.7 % against the front, as it has no side view.
-  "bellroy-transit-workpack-20l": ["front", "back"], // -1.5 % and -2.5 %.
-  "bellroy-transit-workpack-26l": ["back"], // +2.5 % against the front, as it has no side view.
-  "bellroy-transit-workpack-pro-28l": ["back"], // -3.8 % against the front, as it has no side view.
-  "bellroy-transit-travel-pack-pro": ["front", "back"], // +2.0 % and +3.5 %.
-  "bellroy-classic-messenger-6l": ["front", "back"], // +62.3 % and +59.4 %.
-  "bellroy-classic-messenger-13l": ["front", "back"], // +55.5 % and +52.1 %.
-  "bellroy-classic-messenger-gaming-edition-8l": ["front", "back"], // +83.9 % and +84.1 %.
-  "thule-subterra-2-backpack-27l": ["back"], // +3.8 % against the front, as it has no side view.
-  "thule-subterra-2-travel-backpack-26l": ["back"], // +6.9 % against the front, as it has no side view.
-  "thule-subterra-2-convertible-carry-on-40l": ["back"], // -1.3 % against the front, as it has no side view.
-  "alpaka-traverse-backpack-30l": ["front", "back"], // -2.1 % and -2.1 %.
-};
-
-/** A listing fit: the share of its band's scale its views are drawn at, and its ¾'s height over theirs. */
-export interface ListingFit {
-  readonly views: number;
-  readonly iso: number;
-}
-
-/**
- * Drawing sets whose back and ¾ pair would otherwise lower their band's shared listing scale, each with its owner-approved
- * fit (17 Dec 2026): on every listing, phone strip included, its front, side and back are drawn at `views` times the
- * band's scale, their dimension lines with them, and its ¾ at `iso` times their height. A row applies only to a bag
- * measured at one height in every version. The build stops on a row for any other bag, on rows that still lower the
- * scale or raise its phone zoom floor, and on a row its set does not need (`drawingScales`).
- */
-export const LISTING_FIT: Readonly<Record<string, ListingFit>> = {
-  // D399: the ¾ with the front's ink area (1.00×); the views shrunk until the back and ¾ fill the 307 px pair.
-  levo36: { views: 0.914, iso: 1.08 },
-  // "yes to the Unit Shoulder 92% scale" (owner, 23 Dec 2026, D692): the back and ¾ fill the 307 px pair.
-  "dsptch-unit-shoulder-bag": { views: 0.92, iso: 1.63 },
-  // "ok for all 3" (owner, 23 Dec 2026, D713): the back and its lines fill the 307 px column; the ¾ keeps the mean of
-  // the front's and back's drawn heights.
-  "dsptch-unit-sling-bag": { views: 0.92, iso: 2.14 },
-  // The middle of three sizes shown (owner, 23 Dec 2026): the back and ¾ fill the 307 px pair, and the front, side and back
-  // stay larger than the Allpa 28L's.
-  "cotopaxi-allpa-35l-travel-pack": { views: 0.925, iso: 1.188 },
-  // Approved by the owner (24 Dec 2026): the largest that keeps every other bag at its size. The back and ¾ fill the
-  // 307 px pair, and the ¾ keeps the mean of the views' drawn heights.
-  "goruck-gr2-34l": { views: 0.98, iso: 1.056 },
-  // The middle of three sizes shown (owner, 24 Dec 2026): the Allpa 35L is as tall a bag, so both are drawn at one scale with
-  // their ¾ equally tall. Unscaled, the front and back are wider than the 307 px pair.
-  "cotopaxi-allpa-42l-travel-pack": { views: 0.925, iso: 1.118 },
-  // The Bellroy sizes are approved (owner, 24 Dec 2026).
-  // The front, straps and all, fills the 307 px column; the ¾ has its body as long as the front's.
-  // The 9L and 6L share the 10L's scale, so the three keep their true proportion.
-  "bellroy-venture-sling-10l": { views: 0.805, iso: 2.136 },
-  "bellroy-venture-sling-9l": { views: 0.805, iso: 2.442 },
-  "bellroy-venture-sling-6l": { views: 0.805, iso: 2.509 },
-  "bellroy-venture-ready-sling-4l": { views: 0.955, iso: 2.663 },
-  "bellroy-venture-ready-sling-2-5l": { views: 1, iso: 2.484 },
-  // The ¾ with its body as tall as the front's.
-  "bellroy-venture-travel-crossbody-3l": { views: 1, iso: 1.16 },
-  // The 40L's front and side, hip belt included, fill the 307 px pair. The 34L shares its scale, so the two keep their
-  // true proportion. The ¾ keeps the mean of the views' drawn heights.
-  "tortuga-travel-backpack-34l": { views: 0.865, iso: 1.18 },
-  "tortuga-travel-backpack-40l": { views: 0.865, iso: 1.18 },
-  // Equally tall bags, so both are drawn at one scale: the largest at which the 32L's back and ¾ fit the 307 px pair. Each
-  // ¾ keeps the mean of its views' drawn heights.
-  "able-carry-max-backpack-30l": { views: 0.882, iso: 1.176 },
-  "able-carry-max-backpack-32l": { views: 0.882, iso: 1.206 },
-  // The largest at which the back fits the 307 px column. The set has no ¾, so its figure is unused.
-  "peak-design-everyday-sling-10l": { views: 0.972, iso: 1 },
-  // The largest at which the front and side fit the 307 px pair. The ¾ keeps the mean of the views' drawn heights.
-  "alpaka-traverse-backpack-30l": { views: 0.976, iso: 1.121 },
-  // The largest at which the back, strap and all, fits the 307 px column. The ¾ keeps the mean of the front's and back's
-  // drawn heights.
-  "bellroy-transit-sling-5l": { views: 0.95, iso: 1.343 },
-};
-
-/**
- * Drawing sets whose ¾ is out of size with their front at the views' mean height, as raised straps or a low, wide body
- * make it, each with its ¾'s height over the bag's own as drawn (its height line, so without raised handles). Its body,
- * handles and straps apart, then covers 1.10 times the front's body, as on the bag pages (`WIDE_ISO_PRESENCE`). Unlike
- * a `LISTING_FIT` row, one here leaves the band's scale where the unfitted ¾ sets it, so no other view moves. The build
- * stops on a row that changes nothing, moves the band's phone zoom floor or makes the ¾ too wide (`drawingScales`).
- */
-export const LISTING_ISO: Readonly<Record<string, number>> = {
-  "alpaka-momentum-duffel": 2.09, // Its body at 0.90, as raised handles make it look larger.
-  "alpaka-pivot-duffel-28l": 2.479,
-  "bellroy-venture-ready-duffel-40l": 1.5,
-  "bellroy-venture-ready-duffel-55l": 1.51,
-  "peak-design-travel-duffel-35l": 1.299,
-  "peak-design-travel-duffel-50l": 1.25, // Its body at 1.30: a duffel's smallest height, 75 px.
-  "peak-design-travel-duffel-65l": 1.361,
-  "peak-design-travel-duffel-80l": 1.205,
-  "thule-aion-duffel-35l": 1.846, // As the Momentum.
-};
-
-/**
- * The body box `b` of the `name` view, after checking it against the drawing's `viewBox`: measured on that very viewBox,
- * all four numbers (else the drawing has changed: remeasure the box), top above bottom, within the viewBox.
- */
-function checkedBox(name: View, b: BodyBox | undefined, viewBox: ViewBox): BodyBox {
-  if (!b) throw new Error(`the ${name} view has no body box to compare with`);
-  const [top, bottom, measuredOn, angle] = b;
-  if (measuredOn.length !== 4 || measuredOn.some((n, i) => n !== viewBox[i])) {
+/** Throws unless the body's edges stand either side of its recorded middle, evenly to within 1 % of its width. */
+export function checkBodyEdges(edges: BodyEdges | undefined, centre: BodyCentre | null | undefined): void {
+  if (!edges) throw new Error("a bag wider than tall needs its body's left and right edges in BODY_EDGES");
+  const [left, right] = edges;
+  const middle = (left + right) / 2;
+  if (!(right > left && centre && Math.abs(middle - centre[0]) <= (right - left) / 100))
     throw new Error(
-      `the ${name} view's body box was measured on the viewBox ${measuredOn.join(" ")}, not ${viewBox.join(" ")}: ` +
-        "remeasure this body box",
+      `the middle of its BODY_EDGES, ${middle}, is not its body centre, ${centre?.[0]}: measure both again`,
     );
-  }
-  const height = viewBox[3];
-  if (!(top >= 0 && top < bottom && bottom <= height)) {
-    throw new Error(`the ${name} view's body box [${top}, ${bottom}] must lie within 0-${height}, top first`);
-  }
-  if (angle !== undefined && !(Math.abs(angle) > 0 && Math.abs(angle) < 90)) {
-    throw new Error(
-      `the ${name} view's body box is at ${angle} degrees, not between -90 and 90; a level bag has no angle`,
-    );
-  }
-  return b;
 }
 
 /**
- * Checks the `view`'s own body box, where it has one, against its drawing's `viewBox`, as `checkedBox` does; throws on
- * a box for a ¾ view. The build calls it for every view it loads, so a box is checked even when no other view is
- * compared with it (a side box in a set whose other views have none).
+ * The longest published side each drawing class takes, in mm (ADR-0061). A list draws every bag of a class at one scale,
+ * its limit `CLASS_LIMIT_PX` long.
+ */
+export const DRAWING_CLASSES = [300, 400, 600, 800] as const;
+export type DrawingClass = (typeof DRAWING_CLASSES)[number];
+/** 10 cm is then 64, 48, 32 or 24 px, so a grid square is always whole pixels. */
+export const CLASS_LIMIT_PX = 192;
+
+/** The class of a bag whose longest published side is `mm`. A side of exactly 40 cm is in the class above. */
+export function sizeClass(mm: number): DrawingClass {
+  const limit = DRAWING_CLASSES.find((most) => (most === 400 ? mm < most : mm <= most));
+  if (!limit) throw new Error(`its longest side, ${mm} mm, is over the largest drawing class, 800 mm`);
+  return limit;
+}
+
+/**
+ * The sizes of one product that would fall in different classes, by slug, and the one class they share: the largest
+ * size's, unless the owner set another (`reason`). Every other product's sizes land in one class anyway.
+ */
+export const DRAWING_FAMILIES: readonly {
+  readonly limit: DrawingClass;
+  readonly bags: readonly string[];
+  readonly reason?: string;
+}[] = [
+  {
+    limit: 400,
+    bags: [
+      // One a line: side by side, the secret scan takes these two names for a key and its value.
+      "orbitkey-daily-tote-16l",
+      "orbitkey-daily-tote-21l",
+    ],
+    reason: "Owner, 26 Dec 2026: the 21L is 1 cm over the limit, and that alone would shrink both.",
+  },
+  {
+    limit: 400,
+    bags: ["bellroy-venture-sling-6l", "bellroy-venture-sling-9l", "bellroy-venture-sling-10l"],
+  },
+  { limit: 400, bags: ["aer-day-sling-4", "aer-day-sling-4-max"] },
+  {
+    limit: 800,
+    bags: [
+      "peak-design-travel-duffel-35l",
+      "peak-design-travel-duffel-50l",
+      "peak-design-travel-duffel-65l",
+      "peak-design-travel-duffel-80l",
+    ],
+  },
+  { limit: 800, bags: ["bellroy-venture-ready-duffel-40l", "bellroy-venture-ready-duffel-55l"] },
+  { limit: 600, bags: ["cotopaxi-allpa-30l-gear-hauler-tote", "cotopaxi-allpa-60l-gear-hauler-tote"] },
+  {
+    limit: 600,
+    bags: ["peak-design-everyday-sling-3l", "peak-design-everyday-sling-6l", "peak-design-everyday-sling-10l"],
+  },
+  { limit: 600, bags: ["bellroy-classic-messenger-6l", "bellroy-classic-messenger-13l"] },
+];
+
+/**
+ * The bags drawn at another height than the published one, by slug, with that height in mm. It sets the bag's class, its
+ * scale and its height line; the specs keep the published figure.
+ */
+export const DRAWN_HEIGHTS: Readonly<Record<string, number>> = {
+  // Owner, 27 Dec 2026: drawn rolled, about 475 mm, measured from the maker's photos by the published 280 mm width.
+  // The published 640 mm would draw it a third too wide.
+  "heimplanet-carry-essentials-commuter-pack-18l": 475,
+};
+
+/** The one class every version of a bag is drawn in, or none when it publishes no size. */
+export function drawingClass(
+  slug: string,
+  sizes: readonly ({ height: number; width: number } | null)[],
+): DrawingClass | undefined {
+  const sides = sizes.flatMap((size) => (size ? [DRAWN_HEIGHTS[slug] ?? size.height, size.width] : []));
+  if (!sides.length) return undefined;
+  const own = sizeClass(Math.max(...sides));
+  return DRAWING_FAMILIES.find(({ bags }) => bags.includes(slug))?.limit ?? own;
+}
+
+/**
+ * A ¾ is drawn with its longest inked side as long as the front's. These keep the size the owner approved on 23 and 24
+ * Dec 2026 instead, given as a share of the front's (ADR-0061).
+ */
+export const ISO_SHARES: Readonly<Record<string, number>> = {
+  "alpaka-pivot-duffel-28l": 1.191,
+  "bellroy-venture-ready-duffel-40l": 0.887,
+  "bellroy-venture-ready-sling-2-5l": 0.754,
+  "bellroy-venture-ready-sling-4l": 0.819,
+  "bellroy-venture-sling-10l": 0.757,
+  "peak-design-travel-duffel-35l": 0.891,
+  "peak-design-travel-duffel-50l": 1.166,
+  "thule-aion-duffel-35l": 0.821,
+};
+
+/**
+ * Checks the `view`'s own body box, where it has one, against its drawing's `viewBox`: measured on that very viewBox, all
+ * four numbers (else the drawing has changed: remeasure the box), top above bottom, within the viewBox. Throws on a box
+ * for a ¾ view.
  */
 export function checkBodyBox(boxes: Partial<Record<View, BodyBox>> | undefined, view: View, viewBox: ViewBox): void {
   const box = boxes?.[view];
   if (!box) return;
   if (view === "iso") throw new Error("the ¾ view is drawn in perspective and is never measured; remove its body box");
-  checkedBox(view, box, viewBox);
-}
-
-/** The view's box and the reference box, checked. The reference itself needs no correction. */
-function boxesFor(
-  boxes: Partial<Record<View, BodyBox>> | undefined,
-  view: View,
-  viewBox: ViewBox,
-  referenceBox: ViewBox,
-  reference: "side" | "front" = "side",
-): { box: BodyBox; reference: BodyBox } | undefined {
-  const box = boxes?.[view];
-  if (!boxes || !box || view === reference) return undefined;
-  if (view === "iso") throw new Error("the ¾ view is drawn in perspective and is never measured; remove its body box");
-  return { box: checkedBox(view, box, viewBox), reference: checkedBox(reference, boxes[reference], referenceBox) };
-}
-
-/**
- * The factor a view's drawn height is multiplied by so its body takes the same share of drawn height as `reference`'s.
- * Returns 1 for `reference` or a view without a box; throws on a box upside down or outside its viewBox, measured on
- * another viewBox, for a ¾ view, or with no `reference` box.
- */
-export function bodyScale(
-  boxes: Partial<Record<View, BodyBox>> | undefined,
-  view: View,
-  viewBox: ViewBox,
-  referenceBox: ViewBox,
-  reference: "side" | "front" = "side",
-): number {
-  const found = boxesFor(boxes, view, viewBox, referenceBox, reference);
-  if (!found) return 1;
-  const share = ([top, bottom, [, , , height]]: BodyBox) => (bottom - top) / height;
-  return share(found.reference) / share(found.box);
-}
-
-/**
- * How far a view moves down, as a share of its own drawn height, for its body base to land on `reference`'s when both
- * stand on one line (negative moves up). Returns 0 for `reference`, a view without a box, or a tilted bag (which has no
- * level base); throws as `bodyScale` does.
- */
-export function baseDrop(
-  boxes: Partial<Record<View, BodyBox>> | undefined,
-  view: View,
-  viewBox: ViewBox,
-  referenceBox: ViewBox,
-  scale: number,
-  reference: "side" | "front" = "side",
-): number {
-  const found = boxesFor(boxes, view, viewBox, referenceBox, reference);
-  if (!found || found.box[3] !== undefined || found.reference[3] !== undefined) return 0;
-  const gap = ([, bottom, [, , , height]]: BodyBox) => (height - bottom) / height;
-  return gap(found.box) - gap(found.reference) / scale;
+  const [top, bottom, measuredOn, angle] = box;
+  if (measuredOn.length !== 4 || measuredOn.some((n, i) => n !== viewBox[i])) {
+    throw new Error(
+      `the ${view} view's body box was measured on the viewBox ${measuredOn.join(" ")}, not ${viewBox.join(" ")}: ` +
+        "remeasure this body box",
+    );
+  }
+  const height = viewBox[3];
+  if (!(top >= 0 && top < bottom && bottom <= height)) {
+    throw new Error(`the ${view} view's body box [${top}, ${bottom}] must lie within 0-${height}, top first`);
+  }
+  if (angle !== undefined && !(Math.abs(angle) > 0 && Math.abs(angle) < 90)) {
+    throw new Error(
+      `the ${view} view's body box is at ${angle} degrees, not between -90 and 90; a level bag has no angle`,
+    );
+  }
 }
 
 /** A view's `tilt`, from its checked box and body middle; undefined for a level bag or one with no published size. */
@@ -1681,105 +1571,57 @@ export function bodyTilt(
 }
 
 /**
- * A level view's `reach`: a width line is as long as the size it states, so where the body is drawn narrower than that
- * the line can pass the view, on a bag page by more than its row has room for (`bagLayout`). The longest published width
- * counts, as for `bodyTilt`.
+ * `limit` is the bag's class (`drawingClass`), the same for all its sets. Absent for a bag that publishes no size.
+ * `drawnMm` is its row in `DRAWN_HEIGHTS`.
  */
-export function lineReach(
-  drawing: Drawing,
-  centre: BodyCentre | null | undefined,
-  sizes: readonly ({ height: number; width: number } | null)[],
-): number | undefined {
-  const measured = sizes.filter((size) => size !== null);
-  if (!centre || !measured.length) return undefined;
-  const width = ((drawing.scale ?? 1) * drawing.width) / drawing.height;
-  // At least as long as any build's line, which the page draws at the first build's height.
-  const line = Math.max(...measured.map((size) => size.width)) / Math.min(...measured.map((size) => size.height));
-  const reach = width * (centre[0] / centre[1] - 0.5) + line / 2;
-  return reach > width / 2 ? reach : undefined;
-}
-
-export type DrawingSet = { front: Drawing; packed?: Drawing; open?: (Drawing & { label: string })[] } & (
+export type DrawingSet = {
+  limit?: DrawingClass;
+  drawnMm?: number;
+  front: Drawing;
+  packed?: Drawing;
+  open?: (Drawing & { label: string })[];
+} & (
   | { side: Drawing; back?: Drawing; iso?: Drawing }
   | { side?: never; back?: Drawing; iso: Drawing }
   | { side?: never; back?: never; iso?: never }
 );
 
-/** In percent of the drawn height: a smaller shift moves a sketch by less than half a pixel, and every page pays for it. */
-const SMALLEST_SHIFT = 0.2;
-
 /**
- * Where the body's base stands in a front or back view's image, in percent of that image's height up from its foot.
- * The two images differ in height by their body corrections, so each view's line needs its own.
- */
-export function bodyFoot(slug: string, set: DrawingSet, view: "front" | "back" = "front"): number {
-  const reference = BODY_BOXES[DRAWINGS[slug] ?? ""]?.[set.side ? "side" : "front"];
-  if (!reference) return 0;
-  const [top, bottom, [, , , height]] = reference;
-  return Math.round(((height - bottom) / (bottom - top) / (set[view]?.scale ?? 1)) * 1e3) / 10;
-}
-
-const DRAW_DIGIT_CSS = [..."abcd"]
-  .flatMap((place) => Array.from({ length: 9 }, (_, i) => `.g${place}${i + 1}{--g${place}:${i + 1}}`))
-  .join("");
-
-const MINUS_CSS = ".gm{--gm:-1}";
-
-const FIXED_BAG_ALIGN_CSS =
-  ".dh,.dviews img[class]{--v:calc((var(--ga,0)*10 + var(--gb,0) + var(--gc,0)/10 + var(--gd,0)/100)*var(--gm,1)*1%)}" +
-  ".dh{bottom:var(--v)}.dviews img[class]{translate:0 var(--v)}" +
-  DRAW_DIGIT_CSS +
-  MINUS_CSS;
-
-/**
- * Fixed digit-class rules for a bag page's drawing base alignment, height-line lift and photo crops (`.ga*`/`.gb*`
- * are shared with `photoRules`). Every bag page with drawings or photos carries the same rules so its `<style>` hash
- * does not vary with the bag's numbers.
- */
-export function bagAlignCss(): string {
-  return FIXED_BAG_ALIGN_CSS;
-}
-
-/**
- * The last rule is for a phone strip too narrow for the view. A level height line hangs in the padding before its view,
- * but a tilted view holds its own lines, so there it rests that much nearer the strip's edge. Two views' labels can face
- * each other, so a view has 8 px more beside it. Larger text widens the labels but not the drawings, so that room, and
- * the room under a view, grows faster than the text.
+ * Larger text widens the labels but not the drawings, so the room under a view, and on a phone's row between two, grows
+ * faster than the text.
  */
 const TILTED_CSS =
-  ".tilted{position:relative;display:flex;align-items:flex-start;margin-bottom:.4rem}" +
+  ".tilted{position:relative;display:flex;align-items:flex-start;margin-bottom:max(.4rem,2rem - 26px)}" +
   ".tilted svg{flex:none;zoom:var(--z,1)}" +
   ".tilt-line{position:absolute;inset:0 auto auto 0;display:flex;align-items:flex-end;pointer-events:none}" +
   ".tilt-line>span{width:0;height:0;rotate:calc((var(--ga,0)*10 + var(--gb,0) + var(--gc,0)/10 + var(--gd,0)/100)*var(--gm,1)*1deg)}" +
   ".tilt-line .dw{margin:0}" +
-  "@container (width < 20rem){.listing-draw .vw:has(.tilted){scroll-margin-inline-start:-1.2rem;margin-inline-end:max(0px,2.5rem - 32px)}" +
-  ".listing-draw .tilted{margin-bottom:max(.4rem,1.4rem - 16px)}}";
+  "@media screen and (max-width:899px){.drawing-strip .vw.vw:has(.tilted){--left:max(.3125rem,1rem - 11px);--right:var(--left)}}";
 
-/**
- * The rules for a tilted bag's lines, for a sheet whose page draws one of these sets; "" for every other. Their turn is
- * in `shiftClass`'s digits, which a bag sheet has already (`bagAlignCss`) and a listing's gets here (`digits`).
- */
-export function tiltedCss(sets: readonly (DrawingSet | undefined)[], digits = false): string {
-  const tilted = sets.some((set) => set?.front.tilt || set?.back?.tilt);
-  return tilted ? TILTED_CSS + (digits ? DRAW_DIGIT_CSS + MINUS_CSS : "") : "";
+/** The digits a tilted line's turn is written in (`shiftClass`). */
+const DIGIT_CSS = [..."abcd"]
+  .flatMap((place) => Array.from({ length: 9 }, (_, i) => `.g${place}${i + 1}{--g${place}:${i + 1}}`))
+  .concat(".gm{--gm:-1}")
+  .join("");
+
+/** The rules for a tilted bag's lines, for a sheet whose page draws one of these sets; "" for every other. */
+export function tiltedCss(sets: readonly (DrawingSet | undefined)[]): string {
+  return sets.some((set) => set?.front.tilt || set?.back?.tilt) ? TILTED_CSS + DIGIT_CSS : "";
 }
 
-/** A view's vertical base drop in percent of its drawn height, rounded to 0.01%. */
-export const dropPercent = (drawing: Drawing | undefined): number => Math.round((drawing?.drop ?? 0) * 1e4) / 100;
-
 /**
- * Digit classes (`ga` tens, `gb` ones, `gc` tenths, `gd` hundredths, `gm` minus) for a percent shift up to 99.99%.
- * Zero digits and shifts below `SMALLEST_SHIFT` emit no class; non-finite values or 100% and above stop the build.
+ * Digit classes (`ga` tens, `gb` ones, `gc` tenths, `gd` hundredths, `gm` minus) for a number under 100, as
+ * `TILTED_CSS` reads them. Zero digits emit no class; non-finite values or 100% and above stop the build.
  */
 export function shiftClass(percent: number): string | undefined {
   if (!Number.isFinite(percent)) {
     throw new Error(`shift ${percent}% is outside the digit classes (under 100%)`);
   }
-  if (Math.abs(percent) < SMALLEST_SHIFT) return undefined;
   const hundredths = Math.round(Math.abs(percent) * 100);
   if (hundredths >= 10_000) {
     throw new Error(`shift ${percent}% is outside the digit classes (under 100%)`);
   }
+  if (!hundredths) return undefined;
   const digits = [
     Math.floor(hundredths / 1000),
     Math.floor(hundredths / 100) % 10,

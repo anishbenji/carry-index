@@ -304,7 +304,7 @@ Run this the way the tscache director runs: one director thread holds the plan a
   - whether a fabric counts for the UHMWPE section;
   - a category, type or sub-style not in `docs/bag-types.md`, or a live bag moved to another;
   - anything that changes which pitch, For, Against, note or maker lines a reader sees, their wording, side or order;
-  - a `SCALED_VIEWS` change.
+  - an `ISO_SHARES` or `DRAWN_HEIGHTS` change, or a drawing family's class set with a `reason` (ADR-0061).
 - **Ask first:** a new paid service, a new dependency, any change to the never-public list, any change to a public URL, and anything that touches the old Kit Watch page.
 - **Notify after merge:** a budget change, a schema change, a new MCP tool.
 - **Sources for Solid 2:** the v2 docs and the skills shipped inside the `solid-js` package. Solid 1 patterns and SolidStart are not used.

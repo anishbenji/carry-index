@@ -4,8 +4,6 @@ import { Card } from "./Card.tsx";
 import { FacetControls } from "./Controls.tsx";
 import { COMPARE_FABRICS_PATH, FABRICS_PATH } from "./content-routes.ts";
 import { filterModels, TYPE_SECTIONS } from "./directory.ts";
-import type { DrawingScales } from "./drawing-scale.ts";
-import { bagPxPerMm, drawingScales, listingSet } from "./drawing-scale.ts";
 import { openingKey } from "./drawing-sets.ts";
 import type { DrawingSet } from "./drawings.ts";
 import { fabricGrid } from "./fabric-grid.ts";
@@ -67,8 +65,6 @@ export function BackpacksPage(props: {
   models: readonly PublicModel[];
   graflyte?: readonly PublicModel[];
   drawings: Readonly<Record<string, DrawingSet>>;
-  drawingScales?: DrawingScales | undefined;
-  cardGeometry?: boolean;
   references?: PublicCatalogue["references"] | undefined;
   later?: LaterBags | undefined;
   fabric?: FabricPage | undefined;
@@ -80,8 +76,6 @@ export function BackpacksPage(props: {
     .filter((type) => models.some((m) => m.category === type))
     .map((value) => ({ value, label: TYPE_SECTIONS[value].name }));
   const makerNames = new Set(models.flatMap((model) => [model.brand, model.collab]));
-  const scales =
-    props.drawingScales ?? drawingScales(models, props.drawings, undefined, undefined, [], props.group?.drawingScale);
   const mixed = singleCurrency(models) === null;
   const ranks = props.group
     ? undefined
@@ -91,14 +85,12 @@ export function BackpacksPage(props: {
   const start = numbered && props.later ? (current - 1) * CARDS_IN_HTML : 0;
   const inHtml = models.slice(start, props.later && start + props.later.after);
 
-  // Use the actual card factor, including individual fit adjustments. Zero means no measured drawing.
-  const factors = models.map((model) =>
-    props.drawings[openingKey(model)] && modelSummary(model).versions[0]?.dimensionsMm?.height
-      ? bagPxPerMm(scales, model)
-      : 0,
+  // Each card's drawing class; zero means no measured drawing.
+  const limits = models.map((model) =>
+    modelSummary(model).versions[0]?.dimensionsMm ? (props.drawings[openingKey(model)]?.limit ?? 0) : 0,
   );
-  const distinct = [...new Set([0, ...factors])];
-  const groups = factors.map((factor) => distinct.indexOf(factor));
+  const distinct = [...new Set([0, ...limits])];
+  const groups = limits.map((limit) => distinct.indexOf(limit));
   const scaleNote = (page: number[], interactive = false) => {
     const shared = sharedScale(page);
     if (!shared && !interactive) return null;
@@ -106,8 +98,8 @@ export function BackpacksPage(props: {
       const set = props.drawings[openingKey(model)];
       return set && !set.side;
     })
-      ? "The front drawings share one height scale across all cards. Each card lists height, width and depth."
-      : "The front and side drawings share one height scale across all cards; read the dimension labels for width and depth.";
+      ? "The front drawings share one scale across all cards. Each card lists height, width and depth."
+      : "The front and side drawings share one scale across all cards; read the dimension labels for width and depth.";
     return (
       <p
         hidden={!shared}
@@ -131,11 +123,9 @@ export function BackpacksPage(props: {
     <Card
       mixed={mixed}
       model={model}
-      drawing={listingSet(model, props.drawings[openingKey(model)])}
-      pxPerMm={bagPxPerMm(scales, model)}
+      drawing={props.drawings[openingKey(model)]}
       rank={ranks?.get(model.slug)}
       combined={!!props.group}
-      geometry={props.cardGeometry}
       filtered
     />
   );
@@ -401,7 +391,7 @@ export function BackpacksPage(props: {
                     Reset
                   </button>
                   <button type="button">Zoom to these</button>
-                  <button type="button">Compare</button>
+                  <button type="button">Add to compare</button>
                   <div hidden>
                     <button type="button" aria-label="Move left">
                       ←

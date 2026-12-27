@@ -1,7 +1,7 @@
 import { BODY_BOXES, BODY_CENTRES, DRAWINGS } from "../apps/web/src/drawings.ts";
 import { modelSummary } from "../apps/web/src/view.ts";
 import type { PublicBuild, PublicModel } from "../packages/schema/src/public.ts";
-import { bagOfSet, setPanel } from "./drawing-catalogue.ts";
+import { bagOfSet, drawingFrames, setPanel } from "./drawing-catalogue.ts";
 import type { TiltedBody } from "./tilted-fixture.ts";
 
 /** The bodies of the live bags drawn at an angle, by their set in `DRAWINGS`: their lines run along the bag, so `tiltedLines` reads them. */
@@ -11,7 +11,7 @@ for (const [key, code] of Object.entries(DRAWINGS))
     const box = BODY_BOXES[code]?.[view];
     const centre = BODY_CENTRES[code]?.[view];
     if (box?.[3] === undefined || !centre) continue;
-    TILTED[key] = { ...TILTED[key], [view]: { box, centre } };
+    TILTED[key] = { ...TILTED[key], [view]: { box, centre, frames: drawingFrames(code, view) } };
   }
 
 // A converted label can round to a whole centimetre. The line still uses the exact millimetres.
@@ -61,8 +61,12 @@ export async function tiltedLines({ bodies, sizes }: { bodies: typeof TILTED; si
     );
   const found = [];
   const panels: { draw: Element; parts: Point[][]; roomy: Point[][] }[] = [];
-  for (const panel of document.querySelectorAll(".draw .tilted")) {
-    if (!panel.checkVisibility({ visibilityProperty: true })) continue;
+  const tilted = [...document.querySelectorAll(".draw .tilted")].filter((panel) =>
+    panel.checkVisibility({ visibilityProperty: true }),
+  );
+  // Every wait comes before the first measurement: a card above that grows meanwhile would move one view and not the next.
+  await Promise.all(tilted.map((panel) => panel.querySelector("img")?.decode()));
+  for (const panel of tilted) {
     const draw = panel.closest(".draw") as Element;
     const image = panel.querySelector("img") as HTMLImageElement;
     const view = /-sketch-(\w+)\.svg/.exec(image.getAttribute("src") ?? "")?.[1] ?? "";
@@ -70,10 +74,16 @@ export async function tiltedLines({ bodies, sizes }: { bodies: typeof TILTED; si
     const mm = sizes[slug]?.mm;
     const body = bodies[slug]?.[view];
     if (!mm || !body) throw Error(`Missing measurements for ${slug} ${view}`);
-    const [top, bottom, [, , , height], angle = Number.NaN] = body.box;
+    const [top, bottom, frame, angle = Number.NaN] = body.box;
+    const { whole, trim } = body.frames ?? { whole: frame, trim: frame };
+    const [, , , height] = whole;
     const painted = image.getBoundingClientRect();
-    const scale = painted.height / height;
-    const centre = middleOf(painted);
+    const scale = painted.height / trim[3];
+    // The body was measured turned about the middle of its committed frame, wherever that is in the trimmed one.
+    const centre: Point = [
+      painted.left + (whole[0] + whole[2] / 2 - trim[0]) * scale,
+      painted.top + (whole[1] + whole[3] / 2 - trim[1]) * scale,
+    ];
     // How far along and below the bag's own axes a painted point is from the body's middle.
     const onBag = ([x, y]: Point) => {
       const [dx, dy] = [x - centre[0], y - centre[1]];
@@ -138,7 +148,6 @@ export async function tiltedLines({ bodies, sizes }: { bodies: typeof TILTED; si
       .filter((r) => r.width > 0)
       .map(boxOf);
     let inked = 0;
-    await image.decode();
     const canvas = new OffscreenCanvas(Math.ceil(painted.width * 2), Math.ceil(painted.height * 2));
     const context = canvas.getContext("2d") as OffscreenCanvasRenderingContext2D;
     context.drawImage(image, 0, 0, canvas.width, canvas.height);
@@ -157,7 +166,8 @@ export async function tiltedLines({ bodies, sizes }: { bodies: typeof TILTED; si
       slug,
       view,
       texts: [side.text, width.text],
-      heightLength: side.length - (bottom - top) * scale,
+      heightLine: side.length,
+      bodyHeight: (bottom - top) * scale,
       widthLength: width.length - (mm.width * side.length) / mm.height,
       widthTurn: width.turn - angle,
       heightTurn: side.turn - (angle - Math.sign(angle) * 90),

@@ -14,6 +14,7 @@ const model: PublicModel = {
   builds: base.builds.map((build) => ({ ...build, dimensionsMm: { height: 500, width: 300, depth: 200 } })),
 };
 const drawing = {
+  limit: 600,
   front: { src: "/drawings/synthetic/sketch/front.svg", width: 70, height: 100, scale: 1.1 },
   side: { src: "/drawings/synthetic/sketch/side.svg", width: 50, height: 100 },
   back: { src: "/drawings/synthetic/sketch/back.svg", width: 75, height: 100, scale: 1.05 },
@@ -31,7 +32,7 @@ it.each(["packed", "open"] as const)(
     const dispose = render(
       () => (
         <>
-          <Card model={bag} drawing={set} pxPerMm={0.4} />
+          <Card model={bag} drawing={set} />
           <BagCard model={bag} drawing={set} />
         </>
       ),
@@ -59,7 +60,7 @@ it("keeps every interior in record order on the bag page alone", () => {
   const dispose = render(
     () => (
       <>
-        <Card model={bag} drawing={{ ...drawing, open }} pxPerMm={0.4} />
+        <Card model={bag} drawing={{ ...drawing, open }} />
         <BagCard model={bag} drawing={{ ...drawing, open }} />
       </>
     ),
@@ -78,7 +79,7 @@ it.each([false, true])(
   "renders every available view, ordered and reserved, on a listing card with version filters=%s",
   (filtered) => {
     const root = document.createElement("div");
-    const dispose = render(() => <Card model={model} drawing={drawing} pxPerMm={0.4} filtered={filtered} />, root);
+    const dispose = render(() => <Card model={model} drawing={drawing} filtered={filtered} />, root);
     const images = [...root.querySelectorAll<HTMLImageElement>(".draw img")];
     expect(images.map((img) => img.getAttribute("src"))).toEqual([
       "/drawings/synthetic/sketch/front.svg",
@@ -86,12 +87,12 @@ it.each([false, true])(
       "/drawings/synthetic/sketch/back.svg",
       "/drawings/synthetic/sketch/iso.svg",
     ]);
-    expect(images.map((img) => img.height)).toEqual([220, 200, 210, 210]);
+    // 500 mm is 160 px in the 60 cm class, and each view's scale adds its frame. The ¾ is as tall as the front.
+    expect(images.map((img) => img.height)).toEqual([176, 160, 168, 176]);
     for (const image of images) expect(image.width).toBeGreaterThan(0);
     for (const image of images.slice(2)) expect(image.loading).toBe("lazy");
     expect([...root.querySelectorAll(".vlab")].map((el) => el.textContent)).toEqual(["Front", "Side", "Back", "¾"]);
-    expect(root.querySelector(".vsw")).toBeNull();
-    expect(root.querySelector(".fig-cap > span")?.textContent).toBe("Sketch · to scale");
+    expect(root.querySelector(".fig-cap > span")?.textContent).toBe("Sketch · to scale, 10\u202fcm grid");
     expect(root.querySelector(".view-iso")?.textContent).toBe("¾");
     const strip = root.querySelector(".drawing-strip");
     expect(strip?.tagName).toBe("SECTION");
@@ -110,59 +111,115 @@ it.each([true, false])("uses exact drawing captions with measurements=%s on card
   for (const bag of [false, true]) {
     const root = document.createElement("div");
     const dispose = render(
-      () =>
-        bag ? (
-          <BagCard model={labelled} drawing={drawing} />
-        ) : (
-          <Card model={labelled} drawing={drawing} pxPerMm={0.4} />
-        ),
+      () => (bag ? <BagCard model={labelled} drawing={drawing} /> : <Card model={labelled} drawing={drawing} />),
       root,
     );
-    expect(root.querySelector(".fig-cap > span")?.textContent).toBe(measured ? "Sketch · to scale" : "Sketch");
-    expect(root.querySelector(".v-bi .vw:last-child")?.textContent).toBe("¾");
+    expect(root.querySelector(".fig-cap > span")?.textContent).toBe(
+      measured ? "Sketch · to scale, 10\u202fcm grid" : "Sketch",
+    );
+    expect(root.querySelectorAll(".squares")).toHaveLength(measured ? root.querySelectorAll(".dviews").length : 0);
+    expect(root.querySelector(".view-iso .vlab")?.textContent).toBe("¾");
     dispose();
   }
 });
 
-it("shows the ¾ alone in a bag page's second row when a bag has no back view", () => {
+it.each([
+  { limit: 300, square: ["5\u202fcm", "2\u202fin"], px: 32 },
+  { limit: 400, square: ["5\u202fcm", "2\u202fin"], px: 24 },
+  { limit: 600, square: ["10\u202fcm", "4\u202fin"], px: 32 },
+  { limit: 800, square: ["10\u202fcm", "4\u202fin"], px: 24 },
+] as const)("draws a $limit mm class over squares of $square.0, at its drawings' scale", ({ limit, square, px }) => {
+  for (const [bag, times] of [
+    [false, 1],
+    [true, 1.4],
+  ] as const) {
+    const size = { height: limit, width: limit / 2, depth: limit / 4 };
+    const sized = { ...model, builds: model.builds.map((build) => ({ ...build, dimensionsMm: size })) };
+    const set = { ...drawing, limit };
+    const root = document.createElement("div");
+    const dispose = render(
+      () => (bag ? <BagCard model={sized} drawing={set} /> : <Card model={sized} drawing={set} />),
+      root,
+    );
+    const length = root.querySelector(".fig-cap [data-i]");
+    expect([length?.textContent, length?.getAttribute("data-i")]).toEqual(square);
+    const rows = [...root.querySelectorAll(".dviews")];
+    expect(rows.length).toBeGreaterThan(1);
+    for (const row of rows)
+      expect(Number(row.querySelector(".squares svg")?.getAttribute("width"))).toBeCloseTo(px * times, 1);
+    dispose();
+  }
+});
+
+it("draws a bag at its own height where it has one, says so on its line, and keeps the published size in the specs", () => {
+  const sizes = {
+    dimensionsMm: { height: 640, width: 280, depth: 200 },
+    dimensionsInches: { height: 640 / 25.4, width: 280 / 25.4, depth: 200 / 25.4, converted: true },
+  };
+  const builds = model.builds.map((b) => ({ ...b, ...sizes, converted: { ...b.converted, dimensions: false } }));
+  const rolled = { ...model, builds };
+  const root = document.createElement("div");
+  const dispose = render(() => <BagCard model={rolled} drawing={{ ...drawing, drawnMm: 475 }} />, root);
+  // 475 mm is 213 px on a page in the 600 mm class.
+  expect(root.querySelector<HTMLImageElement>(".view-side img")?.height).toBe(213);
+  const label = root.querySelector(".view-front .dh [data-i]");
+  expect([label?.textContent, label?.getAttribute("data-i")]).toEqual(["47.5\u202fcm", "18.7\u202fin"]);
+  for (const drawn of root.querySelectorAll(".draw")) drawn.remove();
+  expect(root.textContent).toMatch(/64\scm × 28\scm/);
+  expect(root.textContent).not.toContain("47.5");
+  dispose();
+});
+
+/** A bag page's rows of views, each view by its name. */
+const pageRows = (root: Element) =>
+  [...root.querySelectorAll(".drawing-strip .dviews")].map((row) =>
+    [...row.querySelectorAll(".vlab")].map((el) => el.textContent),
+  );
+
+it("draws a bag page's views at 1.4 times a list's size", () => {
+  const root = document.createElement("div");
+  const dispose = render(() => <BagCard model={model} drawing={drawing} />, root);
+  // 500 mm is 224 px, and each view's scale adds its frame. The ¾ is as tall as the front.
+  const heights = [...root.querySelectorAll<HTMLImageElement>(".draw img")].map((img) => img.height);
+  expect(heights).toEqual([246, 224, 235, 246]);
+  dispose();
+});
+
+it("shows the ¾ alone in a bag page's second row, as tall as the front, when a bag has no back view", () => {
   const { back: _, ...set } = { ...drawing, front: { ...drawing.front, scale: 1 } };
   const root = document.createElement("div");
   const dispose = render(() => <BagCard model={model} drawing={set} />, root);
-  expect([...root.querySelectorAll(".v-bi .vlab")].map((el) => el.textContent)).toEqual(["¾"]);
-  // The front's 160 px stands in for the back's, plus the 28 px of its width line and label.
-  expect(root.querySelector<HTMLImageElement>(".v-bi img")?.height).toBe(188);
-  expect(root.querySelector(".vsw")?.textContent).toBe(`¾ view of the ${model.name}`);
+  expect(pageRows(root)).toEqual([["Front", "Side"], ["¾"]]);
+  expect(root.querySelector<HTMLImageElement>(".view-iso img")?.height).toBe(224);
   dispose();
 });
 
-it("shows the back alone in a bag page's second row, with its lines and its own switch, when a bag has no ¾ view", () => {
+it("shows the back alone in a bag page's second row, with its lines, when a bag has no ¾ view", () => {
   const { iso: _, ...set } = drawing;
   const root = document.createElement("div");
   const dispose = render(() => <BagCard model={model} drawing={set} />, root);
-  expect([...root.querySelectorAll(".v-bi .vlab")].map((el) => el.textContent)).toEqual(["Back"]);
-  expect([...root.querySelectorAll<HTMLImageElement>(".v-bi img")].map((img) => [img.src, img.alt])).toEqual([
+  expect(pageRows(root)).toEqual([["Front", "Side"], ["Back"]]);
+  expect([...root.querySelectorAll<HTMLImageElement>(".view-back img")].map((img) => [img.src, img.alt])).toEqual([
     [new URL(set.back.src, location.href).href, `Line-art sketch of the ${model.name}, back view`],
   ]);
-  expect(root.querySelectorAll(".v-bi .dh, .v-bi .dw")).toHaveLength(2);
-  expect(root.querySelector(".vsw")?.textContent).toBe(`Back view of the ${model.name}`);
-  expect(root.querySelector<HTMLElement>(".vsw")?.title).toBe("Back view");
+  expect(root.querySelectorAll(".view-back .dh, .view-back .dw")).toHaveLength(2);
   dispose();
 });
 
-it("shows a wide bag's back beside its side, with no second row or switch, when the bag has no ¾ view", () => {
+it("stacks a bag page's views one to a row when its front is too wide for another beside it", () => {
   const { iso: _, ...rest } = drawing;
   const set = { ...rest, front: { ...drawing.front, width: 170 } };
   const root = document.createElement("div");
   const dispose = render(() => <BagCard model={model} drawing={set} />, root);
-  expect([...root.querySelectorAll(".v-fs .vlab")].map((el) => el.textContent)).toEqual(["Front", "Side", "Back"]);
-  expect(root.querySelectorAll(".v-bi, .vsw")).toHaveLength(0);
+  expect(pageRows(root)).toEqual([["Front"], ["Side"], ["Back"]]);
   dispose();
 });
 
 describe.each([
-  { category: "sling", size: { height: 180, width: 300, depth: 90 }, pxPerMm: 0.5 },
-  { category: "tote", size: { height: 400, width: 520, depth: 160 }, pxPerMm: 0.4 },
-] as const)("a made-up $category with a front and ¾ alone", ({ category, size, pxPerMm }) => {
+  // Both are wider than tall: 192 px and 166 px long, and two thirds as tall. Each ¾ is as long, and 0.625 as tall.
+  { category: "sling", size: { height: 180, width: 300, depth: 90 }, limit: 300, heights: [128, 120] },
+  { category: "tote", size: { height: 400, width: 520, depth: 160 }, limit: 600, heights: [111, 104] },
+] as const)("a made-up $category with a front and ¾ alone", ({ category, size, limit, heights }) => {
   const bag: PublicModel = {
     ...base,
     slug: `made-up-${category}`,
@@ -173,7 +230,8 @@ describe.each([
     builds: base.builds.map((build) => ({ ...build, dimensionsMm: size })),
   };
   const set = {
-    front: { src: "/made-up/front.svg", width: 150, height: 100 },
+    limit,
+    front: { src: "/made-up/front.svg", width: 150, height: 100, aspect: 1.5 },
     iso: { src: "/made-up/iso.svg", width: 160, height: 100 },
   } satisfies DrawingSet;
   const open = [{ src: "/made-up/open.svg", width: 150, height: 100, label: "Main pocket" }];
@@ -196,14 +254,13 @@ describe.each([
       (root) => {
         expect(labels(root, ".draw .vlab")).toEqual(["Front", "¾"]);
         expect(labels(root, ".draw .vw:not(:has(img))")).toEqual([]);
-        const images = [...root.querySelectorAll<HTMLImageElement>(".v-fs img, .v-bi img")];
+        const images = [...root.querySelectorAll<HTMLImageElement>(".drawing-strip img")];
         expect(images.map((img) => [img.getAttribute("src"), img.alt, img.getAttribute("fetchpriority")])).toEqual([
           [set.front.src, `Line-art sketch of the Made-up ${category}, front view`, "high"],
           [set.iso.src, `Line-art sketch of the Made-up ${category}, three-quarter view`, null],
         ]);
         expect(root.querySelectorAll(".draw img")).toHaveLength(2 + inside.length);
         expect(labels(root, "figcaption").slice(1)).toEqual(inside);
-        expect(root.querySelector(".vsw")?.textContent).toBe(`¾ view of the Made-up ${category}`);
         expect([root.querySelectorAll(".draw .dh").length, root.querySelectorAll(".draw .dw").length]).toEqual([1, 1]);
       },
     );
@@ -211,7 +268,7 @@ describe.each([
 
   it("draws only those views on its list card", () => {
     shown(
-      () => <Card model={bag} drawing={set} pxPerMm={pxPerMm} geometry />,
+      () => <Card model={bag} drawing={set} />,
       (root) => {
         expect(labels(root, ".drawing-strip .vlab")).toEqual(["Front", "¾"]);
         const images = [...root.querySelectorAll<HTMLImageElement>(".draw img")];
@@ -219,9 +276,10 @@ describe.each([
           [set.front.src, ""],
           [set.iso.src, ""],
         ]);
-        // Both are drawn at the front's height, to the scale given, in a box kept for each before it loads.
-        expect(images.map((img) => img.height)).toEqual([size.height * pxPerMm, size.height * pxPerMm]);
-        expect(root.querySelectorAll(".drawing-space")).toHaveLength(2);
+        expect(images.map((img) => img.height)).toEqual(heights);
+        // Each has one box kept for it before it loads: neither ¾ is too tall for a phone's row.
+        const spaces = [...root.querySelectorAll(".drawing-space")].map((space) => space.getAttribute("class"));
+        expect(spaces).toEqual(["drawing-space", "drawing-space"]);
         expect([root.querySelectorAll(".draw .dh").length, root.querySelectorAll(".draw .dw").length]).toEqual([1, 1]);
       },
     );
@@ -268,7 +326,7 @@ it("keeps a named drawing group and focuses it only while it overflows", () => {
 it("renders a lone back view without requiring a three-quarter partner", () => {
   const root = document.createElement("div");
   const { iso: _iso, ...three } = drawing;
-  const dispose = render(() => <Card model={model} drawing={three} pxPerMm={0.4} filtered />, root);
+  const dispose = render(() => <Card model={model} drawing={three} filtered />, root);
   expect(root.querySelectorAll(".draw img")).toHaveLength(3);
   expect([...root.querySelectorAll(".vlab")].map((el) => el.textContent)).toEqual(["Front", "Side", "Back"]);
   dispose();
@@ -283,7 +341,7 @@ it("orders scaled and extra views before the final perspective regardless of inp
     side: drawing.side,
     front: drawing.front,
   };
-  const dispose = render(() => <Card model={model} drawing={five} pxPerMm={0.4} filtered />, root);
+  const dispose = render(() => <Card model={model} drawing={five} filtered />, root);
   expect([...root.querySelectorAll(".vlab")].map((el) => el.textContent)).toEqual([
     "Front",
     "Side",
