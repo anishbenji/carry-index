@@ -1,5 +1,5 @@
 import { spawnSync } from "node:child_process";
-import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import type { PublicCatalogue } from "@cj/schema";
 import solid from "@solidjs/vite-plugin";
@@ -34,6 +34,16 @@ const from = `${dir}/catalogue.json`;
 const exported = spawnSync("bun", [`${app}test/large-site/export.ts`, from], { stdio: "inherit", env: process.env });
 if (exported.status !== 0) process.exit(1);
 const catalogue = JSON.parse(readFileSync(from, "utf8")) as PublicCatalogue;
+// The notes link to published bags the export leaves out, and the build stops on a link to a page it lacks.
+const slugs = new Set(catalogue.models.map(({ slug }) => slug));
+const articles = `${inputs}content/materials/articles/`;
+for (const file of readdirSync(articles).filter((name) => name.endsWith(".md")))
+  writeFileSync(
+    articles + file,
+    readFileSync(articles + file, "utf8").replace(/\[([^\]]*)\]\(\/bags\/([a-z0-9-]+)\)/g, (link, words, slug) =>
+      slugs.has(slug) ? link : words,
+    ),
+  );
 const models = catalogue.models.filter(inList(kind));
 const originals = models.filter(({ slug }) => !slug.startsWith("synthetic-pack-"));
 for (let n = originals.length + 1; n <= Number(count); n++) {
