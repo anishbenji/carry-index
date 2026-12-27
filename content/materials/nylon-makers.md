@@ -4,11 +4,11 @@ Page: `/fabrics/nylon-makers` · written 26 Dec 2026.
 
 ## Sources (69, numbered as on the page)
 
-1. [ALPAKA — Flow Totepack](https://alpakagear.com/products/flow-totepack)
-2. [ALPAKA — Materials](https://alpakagear.com/pages/materials)
-3. [ALPAKA — Flight Sling Pro](https://alpakagear.com/en-de/products/flight-sling-pro-2-5l)
-4. [ALPAKA — Elements Tote](https://alpakagear.com/en-de/products/elements-tote)
-5. [ALPAKA — Ark Bifold Cash Wallet](https://alpakagear.com/products/ark-bifold-cash-wallet)
+1. [ALPAKA — Materials](https://alpakagear.com/pages/materials)
+2. [ALPAKA — Flight Sling Pro](https://alpakagear.com/en-de/products/flight-sling-pro-2-5l)
+3. [ALPAKA — Elements Tote](https://alpakagear.com/en-de/products/elements-tote)
+4. [ALPAKA — Ark Bifold Cash Wallet](https://alpakagear.com/products/ark-bifold-cash-wallet)
+5. [ALPAKA — Flow Totepack](https://alpakagear.com/products/flow-totepack)
 6. [ALPAKA — Flight Sling 1L](https://alpakagear.com/products/flight-sling-1l)
 7. [Arc'teryx — Verro 20 Backpack](https://arcteryx.com/us/en/shop/verro-20-backpack-1263)
 8. [BAGSMART — Blast 38L Mesh](https://www.bagsmart.com/products/blast-mesh-travel-backpack)

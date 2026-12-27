@@ -527,7 +527,13 @@ for (const [path, width] of LISTS.flatMap((path) => [390, 1280].map((width) => [
         // The owner accepted the Access Pouch on a phone (27 Dec 2026: "Yes for 1-9") and left later bags to the content
         // director.
         const pouches = width === 390 ? ["ALPAKA Flight Pouch"] : [];
-        const totes = width === 390 ? [...(unit === "L/lb" ? ["Bellroy Tokyo Totepack Compact 14L"] : [])] : [];
+        const totes =
+          width === 390
+            ? [
+                ...(unit === "L/lb" ? ["ALPAKA Bravo Tote V2 (12L)"] : []),
+                ...(unit === "L/lb" ? ["Orbitkey Daily Tote 16L"] : []),
+              ]
+            : [];
         // These two overlap on a phone.
         const duffels = width === 390 ? ["Matador 30L Packable Duffel", "Matador FreeFly Packable Duffle"] : [];
         expect(unnamed.sort()).toEqual(

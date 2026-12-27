@@ -7858,24 +7858,6 @@ nomads-nation-aer-gym-tote-2:
   publisher: Nomads Nation
   archived: null
   last_ok: '2026-12-27'
-aer-simple-tote:
-  url: https://aersf.com/products/simple-tote
-  kind: maker-page
-  publisher: Aer
-  archived: null
-  last_ok: '2026-12-27'
-rushfaster-aer-simple-tote:
-  url: https://rushfaster.com.au/products/aer-simple-tote-ultra
-  kind: retailer
-  publisher: Rushfaster
-  archived: null
-  last_ok: '2026-12-27'
-pack-hacker-aer-simple-tote:
-  url: https://www.packhacker.com/travel-gear/aer/simple-tote/
-  kind: review
-  publisher: Pack Hacker
-  archived: null
-  last_ok: '2026-12-27'
 aer-simple-pouch:
   url: https://aersf.com/products/simple-pouch
   kind: maker-page

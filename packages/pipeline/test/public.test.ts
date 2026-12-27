@@ -3272,7 +3272,6 @@ const approved: Record<string, { versions: string[]; comparison?: string }> = {
   "aer/aer-gym-tote-2": { versions: ["aer-gym-tote-2-cordura-1680d", "aer-gym-tote-2-x-pac-vx42"] },
   "aer/aer-pro-brief": { versions: ["aer-pro-brief-cordura-recor-840d"] },
   "aer/aer-simple-pouch": { versions: ["aer-simple-pouch-ultra-400x"] },
-  "aer/aer-simple-tote": { versions: ["aer-simple-tote-ultra-400x"] },
   "aer/aer-tech-brief": { versions: ["aer-tech-brief-cordura-1680d"] },
   "aer/aer-tech-sling-3": { versions: ["aer-tech-sling-3-cordura-1680d", "aer-tech-sling-3-x-pac-vx42"] },
   "gossamer-gear/gossamer-gear-aero-jet": { versions: ["gossamer-gear-aero-jet-robic"] },
