@@ -2218,3 +2218,28 @@ alpaka-axoflux-400d-washed-nylon:
       fields:
         - name
         - uhmwpe_role
+ballistic-nylon-unspecified:
+  name: Ballistic nylon
+  maker: Mill not stated
+  family: nylon
+  uhmwpe_role: none
+  uhmwpe_content:
+    published: false
+    statement: tomtoc lists ballistic nylon beside X-Pac VX21 on the Aviator-T35, with no denier.
+    source: tomtoc-aviator-t35-1-5l
+  in_uhmwpe_section:
+    decision: not-applicable
+    reasons: Not a UHMWPE fabric.
+polyester-400d-recycled:
+  name: 400D recycled polyester
+  maker: Mill not stated
+  family: polyester
+  fibre: recycled polyester
+  uhmwpe_role: none
+  uhmwpe_content:
+    published: false
+    statement: tomtoc lists 400D×400D RPET on the Aviator-T33 and recycled 400D polyester on the Aviator-T37.
+    source: tomtoc-aviator-t33-1-5l
+  in_uhmwpe_section:
+    decision: not-applicable
+    reasons: Not a UHMWPE fabric.

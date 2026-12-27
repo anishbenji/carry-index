@@ -6462,3 +6462,22 @@ pack-hacker-alpaka-metro-sling-max:
   publisher: Pack Hacker
   archived: null
   last_ok: '2026-12-27'
+tomtoc-warranty:
+  url: https://www.tomtoc.com/pages/warranty-policy
+  kind: maker-other
+  publisher: tomtoc
+  title: Warranty Policy
+  archived: null
+  last_ok: '2026-12-26'
+tomtoc-aviator-t33-1-5l:
+  url: https://www.tomtoc.com/products/aviator-t33-chest-bag-s
+  kind: maker-page
+  publisher: tomtoc
+  archived: null
+  last_ok: '2026-12-25'
+tomtoc-aviator-t35-1-5l:
+  url: https://www.tomtoc.com/products/aviator-t35-x-pac-chest-bag-s
+  kind: maker-page
+  publisher: tomtoc
+  archived: null
+  last_ok: '2026-12-25'
