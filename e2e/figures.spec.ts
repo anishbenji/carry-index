@@ -13,6 +13,8 @@ const WITHOUT = [
   "/fabrics",
   "/fabrics/nylon",
   "/fabrics/nylon-makers",
+  "/fabrics/ultra-makers",
+  "/fabrics/x-pac-makers",
   "/fabrics/polyester",
   "/fabrics/canvas",
   "/fabrics/graflyte",

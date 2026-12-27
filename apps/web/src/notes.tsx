@@ -1,6 +1,6 @@
 import { For, Show } from "solid-js";
 import { FABRICS_PATH, fabricPath, HUB_SOURCES_ID } from "./content-routes.ts";
-import { fabricListPath, formatDate, isoFromDate } from "./listing-view.ts";
+import { formatDate, isoFromDate } from "./listing-view.ts";
 import { InlineContent, Markdown } from "./MarkdownView.tsx";
 import type { Block, Inline } from "./markdown.ts";
 import { curlyQuotes } from "./markdown.ts";
@@ -50,13 +50,14 @@ export interface Article {
   sourcesPath: string;
   /** The research note's credit for the series that guided the topics. */
   credit?: Inline[] | undefined;
-  /** The day the research note was written. */
-  updated: string;
+  /** The day the research note was written; a list made from the catalogue has none. */
+  updated?: string;
   prev?: Sheet | undefined;
   next?: Sheet | undefined;
-  /** The live bags made in this fabric, by maker (D115). */
-  bags?: Maker[] | undefined;
-  makerNames?: string;
+  /** The fabric the page's bags are in, by its name inside a sentence. */
+  fabric?: { id: string; name: string };
+  /** The live bags in it, by maker (D115). A page of its own for them has them in `blocks`. */
+  bags?: Block[];
 }
 
 export interface Maker {
@@ -130,7 +131,8 @@ function MakerList(props: { makers: readonly Maker[] }) {
 function ArticleView(props: { article: Article; sheets: Sheet[] }) {
   const article = props.article;
   const ownSources = article.sourcesPath === article.sheet.path;
-  const fabric = FABRIC_PAGES.find(({ id }) => fabricPath(id) === (article.sheet.parent ?? article.sheet.path));
+  const page = FABRIC_PAGES.find(({ id }) => fabricPath(id) === (article.sheet.parent ?? article.sheet.path));
+  const fabric = page ?? article.fabric;
   return (
     <div class="notes article">
       <nav class="sheet-nav" aria-label="Fabric notes">
@@ -150,7 +152,15 @@ function ArticleView(props: { article: Article; sheets: Sheet[] }) {
       <SkipTarget />
       <header class="hero">
         <p class="kicker">
-          Fabric notes · Updated <time datetime={isoFromDate(article.updated)}>{article.updated}</time>
+          Fabric notes
+          <Show when={article.updated}>
+            {(updated) => (
+              <>
+                {" "}
+                · Updated <time datetime={isoFromDate(updated())}>{updated()}</time>
+              </>
+            )}
+          </Show>
         </p>
         <h1>
           {article.title}
@@ -175,48 +185,48 @@ function ArticleView(props: { article: Article; sheets: Sheet[] }) {
         </Show>
         <nav class="toc" aria-label="On this page">
           <For each={article.toc}>{(entry) => <a href={`#${entry.id}`}>{entry.text}</a>}</For>
-          <Show when={article.bags || article.makerNames || fabric}>
-            <a href="#fabric-bags">Bags in {fabric?.name ?? article.title}</a>
-          </Show>
-          <a href={ownSources ? "#sources" : `${article.sourcesPath}#${HUB_SOURCES_ID}`}>Sources</a>
+          {fabric && <a href="#fabric-bags">Bags in {fabric.name}</a>}
+          {article.sources.length > 0 && (
+            <a href={ownSources ? "#sources" : `${article.sourcesPath}#${HUB_SOURCES_ID}`}>Sources</a>
+          )}
         </nav>
       </header>
       <Markdown blocks={article.blocks} />
-      <Show when={article.bags || article.makerNames}>
-        <section class="part">
-          <h2 id="fabric-bags">Bags in {article.title}</h2>
-          <Show when={article.bags}>{(bags) => <MakerList makers={bags()} />}</Show>
-          <Show when={article.makerNames}>
-            <p>
-              {article.makerNames} make bags in {article.title}. See{" "}
-              <a href={fabricListPath(article.sheet.id)}>every bag in {article.title}</a>.
-            </p>
-          </Show>
-        </section>
-      </Show>
       {fabric && (
         <section class="part">
           <h2 id="fabric-bags">Bags in {fabric.name}</h2>
-          <p>
-            See <a href={listPath({ fabric })}>{fabric.name} backpacks</a> or{" "}
-            <a href={`${BAGS_PATH}?fabric=${fabric.id}`}>every bag in {fabric.name}</a>.
-          </p>
+          {(page || !article.bags) && (
+            <p>
+              See{" "}
+              {page && (
+                <>
+                  <a href={listPath({ fabric: page })}>{page.name} backpacks</a> or{" "}
+                </>
+              )}
+              <a href={`${BAGS_PATH}?fabric=${fabric.id}`}>every bag in {fabric.name}</a>.
+            </p>
+          )}
+          <Show when={article.bags}>{(bags) => <Markdown blocks={bags()} />}</Show>
         </section>
       )}
-      <h2 id="sources">Where the numbers come from</h2>
-      <Show
-        when={ownSources}
-        fallback={
+      <Show when={article.sources.length > 0}>
+        <h2 id="sources">Where the numbers come from</h2>
+        <Show
+          when={ownSources}
+          fallback={
+            <p>
+              Every figure on this page links to one of its {article.sources.length} sources, listed on the{" "}
+              <a href={`${article.sourcesPath}#${HUB_SOURCES_ID}`}>sources page</a>.
+            </p>
+          }
+        >
           <p>
-            Every figure on this page links to one of its {article.sources.length} sources, listed on the{" "}
-            <a href={`${article.sourcesPath}#${HUB_SOURCES_ID}`}>sources page</a>.
+            {curlyQuotes(
+              "Every figure on this page links to one of these. Dates are the page's own where it shows one.",
+            )}
           </p>
-        }
-      >
-        <p>
-          {curlyQuotes("Every figure on this page links to one of these. Dates are the page's own where it shows one.")}
-        </p>
-        <SourceList sources={article.sources} ids={article.sourceIds} />
+          <SourceList sources={article.sources} ids={article.sourceIds} />
+        </Show>
       </Show>
       <Show when={article.credit}>
         {(credit) => (
