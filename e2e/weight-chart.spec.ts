@@ -266,7 +266,7 @@ for (const [path, width] of LISTS.flatMap((path) => [390, 1280].map((width) => [
       if (path === "/backpacks")
         // Counts the bags without a name, so a new bag that has one changes nothing here. Picking or tapping one shows it.
         await expect(svg.locator("[data-point]:not(:has(text))")).toHaveCount(
-          width === 390 ? { "g/L": 62, "L/lb": 61 }[unit] : 18,
+          width === 390 ? { "g/L": 67, "L/lb": 66 }[unit] : 24,
         );
       else {
         const unnamed = await svg
@@ -288,11 +288,14 @@ for (const [path, width] of LISTS.flatMap((path) => [390, 1280].map((width) => [
                 "Aer Day Sling 4",
                 "Aer Street Sling",
                 "Fyro Citta Sling 1L",
+                "Moment Everything Sling 4L",
+                "Peak Design City Sling 2L",
                 "Pioneer Carry A4U Sling 2.0",
+                ...(unit === "L/lb" ? ["Rework Gear Toshi Sling 6L V2"] : []),
                 "Thule Aion Sling Bag 2L",
                 "tomtoc Explorer-T21 Sling Bag S",
               ]
-            : [];
+            : ["Peak Design City Sling 2L"];
         // The owner accepted this one on a phone (27 Dec 2026: "Yes for 1-9").
         const pouches = width === 390 ? ["EVERGOODS CIVIC Access Pouch 1L"] : [];
         expect(unnamed.sort()).toEqual(path === "/slings" ? accepted : path === "/pouches" ? pouches : []);
