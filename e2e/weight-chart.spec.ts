@@ -61,7 +61,12 @@ for (const { path, width, part } of LISTS.flatMap((path) =>
       await pick.press("ArrowDown");
       await expect(page.locator("#vplot .hot")).toHaveAttribute("data-point", id);
       await expect(output).toContainText(names.get(id) ?? "missing option");
-      const builds = (await output.textContent())?.split(" · ").pop()?.split(" / ") ?? [];
+      // A version's weight ends its entry: a version of two fabrics has " / " in its name.
+      const builds =
+        (await output.textContent())
+          ?.split(" · ")
+          .pop()
+          ?.split(/(?<=\d g) \/ /) ?? [];
       expect(new Set(builds).size).toBe(builds.length);
     }
     await choose(ids.slice(to));
@@ -456,8 +461,8 @@ for (const [path, types, fabric, label] of [
     expect(wrong).toEqual([]);
   });
 
-for (const matches of [0, 1])
-  test(`a filter that leaves ${matches} of the pouches drops the chosen bag, and clearing it brings every bag back`, async ({
+for (const some of [false, true])
+  test(`a filter that leaves ${some ? "a few" : "none"} of the pouches drops the chosen bag, and clearing it brings every bag back`, async ({
     page,
   }) => {
     const models = exportedModels()
@@ -468,17 +473,22 @@ for (const matches of [0, 1])
         fabrics: builds.flatMap((b) => [b.fabric, ...(b.alsoFabrics ?? [])]),
       }));
     const pouches = models.filter(({ category }) => category === "pouch");
-    // A volume no pouch comes near leaves none, whatever fabrics the pouches come in.
-    const filter = matches
+    // A volume no pouch comes near leaves none, whatever fabrics the pouches come in. The fabric the fewest pouches come
+    // in leaves a few, however many bags are added.
+    const filter = some
       ? pouches
           .flatMap(({ fabrics }) => fabrics)
           .map((fabric) => ({
             query: `fabric=${fabric}`,
-            left: pouches.filter((p) => p.fabrics.includes(fabric)).map((p) => p.slug),
+            left: pouches
+              .filter((p) => p.fabrics.includes(fabric))
+              .map((p) => p.slug)
+              .sort(),
           }))
-          .find(({ left }) => left.length === matches)
+          .reduce((a, b) => (b.left.length < a.left.length ? b : a))
       : { query: `fabric=${pouches[0]?.fabrics[0]}&volume=46-`, left: [] };
-    if (!filter) throw new Error(`no fabric leaves ${matches} of the pouches`);
+    const matches = filter.left.length;
+    expect(matches).toBeLessThan(pouches.length);
     const other = pouches.find(({ slug }) => !filter.left.includes(slug))?.slug;
 
     await gotoReady(page, `/pouches?${filter.query}#map`);
