@@ -2587,6 +2587,8 @@ export const DRAWING_FAMILIES: readonly {
   { limit: 600, bags: ["alpaka-bravo-brief-14", "alpaka-bravo-brief-16"] },
   { limit: 600, bags: ["alpaka-flow-satchel-2l", "alpaka-flow-satchel-4l", "alpaka-flow-satchel-10l"] },
   { limit: 600, bags: ["tomtoc-explorer-t21-10l", "tomtoc-explorer-t21-s"] },
+  { limit: 400, bags: ["able-carry-core-sling-mini", "able-carry-core-sling-plus"] },
+  { limit: 400, bags: ["evergoods-civic-access-sling-1l", "evergoods-civic-access-sling-2l"] },
 ];
 
 /**
