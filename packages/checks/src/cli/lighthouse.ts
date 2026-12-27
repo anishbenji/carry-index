@@ -411,6 +411,12 @@ try {
   if (parsed.live !== undefined) await warmUp(parsed.built, chrome);
   await requireLiveBuild("before the runs", [], liveClock);
   const flags = chromeFlags(process.platform, process.env, base);
+  if (live === undefined && baseServer === undefined) {
+    await (await import("./measure-spare.ts")).measureSpare(base, flags, pages, chrome, work, (proc) => {
+      collect = proc;
+    });
+    throw new Error("measuring commit: every load is above; this job always fails so that it cannot be merged");
+  }
   if (interrupted !== undefined) throw new Error(`stopped by ${interrupted}`);
   console.log("lighthouse: running Lighthouse CI; its output goes to lhci.log in the reports folder");
   await runCollect(work, collectArgs(base, flags, pages, oneRun ? 1 : LIGHTHOUSE_RUNS), chrome, (proc) => {
