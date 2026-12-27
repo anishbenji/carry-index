@@ -641,13 +641,19 @@ test("Reset filters moves the keyboard to Filter and sort without scrolling, and
     await expect(count).toContainText(" of ");
     const reset = page.getByRole("button", { name: "Reset filters" });
     await reset.focus();
-    const before = await page.evaluate(() => scrollY);
+    // The first line of the panel on screen, which the reader must find where it was.
+    const held = await page.locator("#facets").evaluateHandle((panel) => {
+      const texts = [...panel.querySelectorAll("button, legend, label")];
+      const el = texts.find((text) => text.getClientRects().length > 0 && text.getBoundingClientRect().top >= 0);
+      if (!el) throw new Error("no line of the panel is on screen");
+      return { el, top: el.getBoundingClientRect().top };
+    });
     await page.keyboard.press("Enter");
     await expect(reset).toBeHidden();
     await expect(toggle(page)).toBeFocused();
     await expect(toggle(page)).toHaveAttribute("aria-expanded", "true");
-    // Chromium may scroll down to keep the text on screen still as the filters above it come back.
-    expect(await page.evaluate(() => scrollY)).toBeGreaterThanOrEqual(before - 1);
+    // Chromium may scroll either way to keep that line still as the filters above it change.
+    expect(Math.abs(await held.evaluate(({ el, top }) => el.getBoundingClientRect().top - top))).toBeLessThanOrEqual(1);
     await page.keyboard.press("Enter");
     await expect(page.locator("#facets")).toBeHidden();
     await expect(page).not.toHaveURL(/maker=/);

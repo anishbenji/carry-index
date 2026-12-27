@@ -4,6 +4,7 @@ import { expect, test } from "@playwright/test";
 import { CARDS_IN_HTML } from "../apps/web/src/routes.ts";
 import { modelsByLightest } from "../apps/web/src/view.ts";
 import { exportedModels } from "./drawing-catalogue.ts";
+import { filteredByLightest } from "./filtered-order.ts";
 import { cardPages, gotoReady, paged, splitPages, watch } from "./ready.ts";
 
 /** The types whose page is reached from their heading on /bags, each with a volume filter that shows some of its bags. */
@@ -107,19 +108,20 @@ for (const { type, id, name, list, title } of SHARED)
     page,
   }) => {
     const errors = await watch(page);
+    const filtered = filteredByLightest(exportedModels().filter((m) => m.category === type)).map(({ slug }) => slug);
     const link = await headingOnBags(page, id);
     await expect(link).toHaveAccessibleName(`${name}, on the ${title} page`);
     const top = () => link.evaluate((el) => el.getBoundingClientRect().top);
     const before = await top();
     await link.click();
-    await expectFiltered(page, list, `type=${type}`, live(type));
+    await expectFiltered(page, list, `type=${type}`, filtered);
     await page.goBack();
     await expect(page).toHaveURL("/bags");
     await expect.poll(async () => Math.abs((await top()) - before)).toBeLessThanOrEqual(1);
     // The same address typed or shared, rather than followed.
     await page.goto("about:blank");
     await page.goto(`/${list}#type=${type}`);
-    await expectFiltered(page, list, `type=${type}`, live(type));
+    await expectFiltered(page, list, `type=${type}`, filtered);
     expect(errors).toEqual([]);
   });
 
