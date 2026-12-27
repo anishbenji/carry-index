@@ -4093,5 +4093,12 @@
     "tag": "once",
     "reason": "Compares two responses; draws nothing.",
     "proof": "Run 26 Dec 2026: with one word changed on the published page it failed desktop-light."
+  },
+  {
+    "file": "weight-chart.spec.ts",
+    "title": "a tap on a chosen or a compared bag leaves its mark in place until the click",
+    "tag": "once",
+    "reason": "Opens its own touch page at 390 px; dark changes colour only.",
+    "proof": "Run 27 Dec 2026: with the chart highlighting again whenever a finger leaves it, desktop-light failed, the mark moved between the touch and the click."
   }
 ]

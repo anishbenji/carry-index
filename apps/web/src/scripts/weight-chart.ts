@@ -273,7 +273,8 @@ async function load(root: Plot) {
   svg.onpointermove = (e) => {
     if (!e.buttons && e.pointerType === "mouse" && target(e.target) !== hover) highlight(target(e.target));
   };
-  svg.onpointerleave = () => highlight(-1);
+  // A finger leaves before its click, and Safari drops the click if highlighting then moves the mark it touched.
+  svg.onpointerleave = () => hover < 0 || highlight(-1);
   let last: MouseEvent | undefined,
     lifted: MouseEvent | undefined,
     empty = 0;
