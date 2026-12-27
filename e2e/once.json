@@ -8,7 +8,42 @@
   },
   {
     "file": "bag-four-views.spec.ts",
-    "title": "every desktop bag page shows all its declared drawings apart, and the panel ends at its bar",
+    "title": "every desktop bag page shows all its declared drawings apart, and the panel ends at its bar (part 1 of 6)",
+    "tag": "once",
+    "reason": "Sets 900 and 1280 px desktop widths explicitly; dark changes colour only.",
+    "proof": "Expected: hide one desktop view or add padding below .fig-cap -> fails desktop-light."
+  },
+  {
+    "file": "bag-four-views.spec.ts",
+    "title": "every desktop bag page shows all its declared drawings apart, and the panel ends at its bar (part 2 of 6)",
+    "tag": "once",
+    "reason": "Sets 900 and 1280 px desktop widths explicitly; dark changes colour only.",
+    "proof": "Expected: hide one desktop view or add padding below .fig-cap -> fails desktop-light."
+  },
+  {
+    "file": "bag-four-views.spec.ts",
+    "title": "every desktop bag page shows all its declared drawings apart, and the panel ends at its bar (part 3 of 6)",
+    "tag": "once",
+    "reason": "Sets 900 and 1280 px desktop widths explicitly; dark changes colour only.",
+    "proof": "Expected: hide one desktop view or add padding below .fig-cap -> fails desktop-light."
+  },
+  {
+    "file": "bag-four-views.spec.ts",
+    "title": "every desktop bag page shows all its declared drawings apart, and the panel ends at its bar (part 4 of 6)",
+    "tag": "once",
+    "reason": "Sets 900 and 1280 px desktop widths explicitly; dark changes colour only.",
+    "proof": "Expected: hide one desktop view or add padding below .fig-cap -> fails desktop-light."
+  },
+  {
+    "file": "bag-four-views.spec.ts",
+    "title": "every desktop bag page shows all its declared drawings apart, and the panel ends at its bar (part 5 of 6)",
+    "tag": "once",
+    "reason": "Sets 900 and 1280 px desktop widths explicitly; dark changes colour only.",
+    "proof": "Expected: hide one desktop view or add padding below .fig-cap -> fails desktop-light."
+  },
+  {
+    "file": "bag-four-views.spec.ts",
+    "title": "every desktop bag page shows all its declared drawings apart, and the panel ends at its bar (part 6 of 6)",
     "tag": "once",
     "reason": "Sets 900 and 1280 px desktop widths explicitly; dark changes colour only.",
     "proof": "Expected: hide one desktop view or add padding below .fig-cap -> fails desktop-light."
@@ -931,11 +966,25 @@
     "proof": "Run 27 Dec 2026: with shades of the panel's own colour it failed desktop-light."
   },
   {
+    "file": "drawing-sets.spec.ts",
+    "title": "a bag that expands past its class is drawn at its opening size's scale, and each view can be seen whole",
+    "tag": "once",
+    "reason": "Sets 320, 390 and 1280 px widths itself; dark changes no geometry.",
+    "proof": "Run 27 Dec 2026: with the class taken from the expanded size it failed desktop-light."
+  },
+  {
     "file": "drawings-scale.spec.ts",
     "title": "both listings show every exported view at its class's scale",
     "tag": "once",
     "reason": "Sets 1280x900 desktop width explicitly; dark changes no geometry.",
     "proof": "Run 27 Dec 2026: with the side view zoomed on its own it failed desktop-light."
+  },
+  {
+    "file": "drawings-scale.spec.ts",
+    "title": "every line and label on a list can be seen whole inside its card's drawing panel",
+    "tag": "once",
+    "reason": "Sets 1280 and 390 px widths itself; dark changes no geometry.",
+    "proof": "Run 27 Dec 2026: with every two views side by side, however wide, it failed desktop-light, and at 390 px with a phone's views at twice their size. No bag yet breaks it by its line alone."
   },
   {
     "file": "drawings-scale.spec.ts",
@@ -2654,28 +2703,56 @@
   },
   {
     "file": "photos.spec.ts",
-    "title": "every live bag captions drawings by view without repeating its name (part 1 of 4)",
+    "title": "every live bag captions drawings by view without repeating its name (part 1 of 8)",
     "tag": "once",
     "reason": "Non-layout HTML text check: checks drawing caption text on every live bag page; no viewport/theme rule.",
     "proof": "Expected: repeat bag name in drawing caption -> fails desktop-light."
   },
   {
     "file": "photos.spec.ts",
-    "title": "every live bag captions drawings by view without repeating its name (part 2 of 4)",
+    "title": "every live bag captions drawings by view without repeating its name (part 2 of 8)",
     "tag": "once",
     "reason": "Non-layout HTML text check: checks drawing caption text on every live bag page; no viewport/theme rule.",
     "proof": "Expected: repeat bag name in drawing caption -> fails desktop-light."
   },
   {
     "file": "photos.spec.ts",
-    "title": "every live bag captions drawings by view without repeating its name (part 3 of 4)",
+    "title": "every live bag captions drawings by view without repeating its name (part 3 of 8)",
     "tag": "once",
     "reason": "Non-layout HTML text check: checks drawing caption text on every live bag page; no viewport/theme rule.",
     "proof": "Expected: repeat bag name in drawing caption -> fails desktop-light."
   },
   {
     "file": "photos.spec.ts",
-    "title": "every live bag captions drawings by view without repeating its name (part 4 of 4)",
+    "title": "every live bag captions drawings by view without repeating its name (part 4 of 8)",
+    "tag": "once",
+    "reason": "Non-layout HTML text check: checks drawing caption text on every live bag page; no viewport/theme rule.",
+    "proof": "Expected: repeat bag name in drawing caption -> fails desktop-light."
+  },
+  {
+    "file": "photos.spec.ts",
+    "title": "every live bag captions drawings by view without repeating its name (part 5 of 8)",
+    "tag": "once",
+    "reason": "Non-layout HTML text check: checks drawing caption text on every live bag page; no viewport/theme rule.",
+    "proof": "Expected: repeat bag name in drawing caption -> fails desktop-light."
+  },
+  {
+    "file": "photos.spec.ts",
+    "title": "every live bag captions drawings by view without repeating its name (part 6 of 8)",
+    "tag": "once",
+    "reason": "Non-layout HTML text check: checks drawing caption text on every live bag page; no viewport/theme rule.",
+    "proof": "Expected: repeat bag name in drawing caption -> fails desktop-light."
+  },
+  {
+    "file": "photos.spec.ts",
+    "title": "every live bag captions drawings by view without repeating its name (part 7 of 8)",
+    "tag": "once",
+    "reason": "Non-layout HTML text check: checks drawing caption text on every live bag page; no viewport/theme rule.",
+    "proof": "Expected: repeat bag name in drawing caption -> fails desktop-light."
+  },
+  {
+    "file": "photos.spec.ts",
+    "title": "every live bag captions drawings by view without repeating its name (part 8 of 8)",
     "tag": "once",
     "reason": "Non-layout HTML text check: checks drawing caption text on every live bag page; no viewport/theme rule.",
     "proof": "Expected: repeat bag name in drawing caption -> fails desktop-light."
@@ -4093,5 +4170,12 @@
     "tag": "once",
     "reason": "Compares two responses; draws nothing.",
     "proof": "Run 26 Dec 2026: with one word changed on the published page it failed desktop-light."
+  },
+  {
+    "file": "weight-chart.spec.ts",
+    "title": "a tap on a chosen or a compared bag leaves its mark in place until the click",
+    "tag": "once",
+    "reason": "Opens its own touch page at 390 px; dark changes colour only.",
+    "proof": "Run 27 Dec 2026: with the chart highlighting again whenever a finger leaves it, desktop-light failed, the mark moved between the touch and the click."
   }
 ]

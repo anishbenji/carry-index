@@ -1,0 +1,155 @@
+model:
+  id: thule-subterra-2-backpack-21l
+  brand: thule
+  label: Subterra 2 Backpack 21L
+  family: Subterra 2
+  category: backpack
+  sub_styles:
+  - daypack
+  carry_modes:
+  - backpack_straps
+  - hand
+  use:
+  - edc
+  - travel
+  build_class: structured
+  drawings:
+  - file: drawings/thule-subterra-2-backpack-21l/sketch/thule-subterra-2-backpack-21l-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/thule-subterra-2-backpack-21l/sketch/thule-subterra-2-backpack-21l-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/thule-subterra-2-backpack-21l/sketch/thule-subterra-2-backpack-21l-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/thule-subterra-2-backpack-21l/sketch/thule-subterra-2-backpack-21l-sketch-open.svg
+    kind: drawing
+    view: open
+    label: Main and front pockets
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews:
+  - source: fat-man-little-trail-thule-subterra-2-21l
+    covers: Sturdy and relatively spacious for everyday and work use.
+    used_for: []
+  pitch:
+    text: "A work backpack for a 16-inch PC and a 10.9-inch tablet."
+    basis: ours
+    decided: '2026-12-26'
+    source: thule-subterra-2-backpack-21l
+variants:
+- id: thule-subterra-2-backpack-21l-800d-nylon-polyester
+  name: Subterra 2 Backpack 21L
+  page: thule-subterra-2-backpack-21l
+  link:
+    url: https://www.thule.com/en-us/backpacks/laptop-backpacks/thule-subterra-backpack-21l-_-3205024
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell:
+    - thule-800d-nylon-polyester
+    shell_as_written: bluesign approved 800D nylon/polyester
+  volume_l: 21
+  weight_g: 900
+  dims_cm:
+    h: 46
+    w: 32
+    d: 20
+  as_written:
+    weight: 0.9 kg; 1.9 lb
+    volume: 21 L
+    dims: Dimensions (LxWxH) 32.0 x 20.0 x 46.0 cm; 12.6 x 7.9 x 18.1 in
+  laptop:
+    max_in: 16
+  units:
+    weight:
+      metric:
+        g: 900
+        from: maker
+      imperial:
+        lb: 1.98
+        from: converted
+    dims:
+      metric:
+        cm:
+        - 46
+        - 32
+        - 20
+        from: maker
+      imperial:
+        in:
+        - 18.1
+        - 12.6
+        - 7.9
+        from: maker
+  price:
+    amount: 149.95
+    currency: USD
+    seller: thule
+  warranty: Limited lifetime in the US.
+  colourways:
+  - name: Black
+    shell: thule-800d-nylon-polyester
+  - name: Dark slate
+    shell: thule-800d-nylon-polyester
+  - name: Vetiver gray
+    shell: thule-800d-nylon-polyester
+  checks:
+  - date: '2026-12-25'
+    source: thule-subterra-2-backpack-21l
+    basis: page
+    method: Maker pages for every colour of this size; US page for lb, inches and USD, UK page for kg and cm. LxWxH reordered to height, width, depth.
+    note: "Thule rounds both weights; its 1.9 lb is too far from its 0.9 kg to print beside it, so the pounds here are converted."
+    fields:
+    - name
+    - fabric.shell
+    - volume_l
+    - weight_g
+    - dims_cm
+    - price
+    - colourways
+    - laptop
+  - date: '2026-12-26'
+    source: thule-warranty-us
+    basis: page
+    method: 'US warranty page: Limited Lifetime for the Thule product types that cover this bag.'
+    fields: [warranty]
+  card:
+    opens: null
+    luggage_pass_through:
+      value: true
+      basis: page
+      source: thule-subterra-2-backpack-21l
+      read: '2026-12-25'
+      quote: Luggage pass-through strap
+    laptop_access: null
+    hip_belt: null
+    load_lifters: null
+    frame_sheet: null
+    max_load: null
+    laptop_fits: null
+    zips: []
+    bottle_pockets: null
+    hidden_pocket: null
+features:
+- id: thule-subterra-2-backpack-21l-feature
+  text: "Tuck the main zip pulls under loops on either side to slow anyone opening the bag."
+  scope: design
+  status: approved
+  sources:
+  - thule-subterra-2-backpack-21l
+  applies_to:
+  - thule-subterra-2-backpack-21l-800d-nylon-polyester
+claims: []

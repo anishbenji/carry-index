@@ -1,0 +1,326 @@
+model:
+  id: alpaka-traverse-backpack-30l
+  brand: alpaka
+  label: Traverse Backpack 30L
+  family: Traverse
+  category: backpack
+  sub_styles: [travel-pack]
+  carry_modes: [backpack_straps, hand]
+  use: [travel, edc]
+  build_class: structured
+  drawings:
+  - file: drawings/alpaka-traverse-backpack-30l/sketch/alpaka-traverse-backpack-30l-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/alpaka-traverse-backpack-30l/sketch/alpaka-traverse-backpack-30l-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/alpaka-traverse-backpack-30l/sketch/alpaka-traverse-backpack-30l-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/alpaka-traverse-backpack-30l/sketch/alpaka-traverse-backpack-30l-sketch-side.svg
+    kind: drawing
+    view: side
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews:
+  - source: nomads-nation-alpaka-traverse-backpack-30l
+    covers: "Feels smaller than stated: \"closer to the mid twenties\". Can feel bulky when part-packed."
+    used_for: []
+  - source: pack-hacker-alpaka-traverse-backpack-30l
+    covers: "Structured \"without looking bulky\"; bulges slightly when part-packed. Bottles over 18 oz strain the pocket."
+    used_for: []
+  - source: wandering-woods-alpaka-traverse-backpack-30l
+    covers: "Gifted bag. A winter week in Europe fitted with room left over, using packable clothing."
+    used_for: []
+  pitch:
+    text: "A travel backpack for a 16-inch MacBook Pro and camera gear."
+    basis: ours
+    decided: '2026-12-26'
+    source: alpaka-traverse-backpack-30l
+variants:
+- id: alpaka-traverse-backpack-30l-axoflux-400d
+  name: Traverse Backpack 30L
+  short_name: Axoflux 400D
+  page: alpaka-traverse-backpack-30l
+  link:
+    url: https://alpakagear.com/products/traverse-backpack-30l
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell:
+    - alpaka-axoflux-400d-nylon
+    shell_as_written: "Axoflux 400D ripstop nylon"
+  volume_l: 30
+  weight_g: 1500
+  dims_cm:
+    h: 47
+    w: 28
+    d: 18
+  as_written:
+    weight: "1.5kg (3.31lbs)"
+    dims: "Height: 47cm (18.5”) Width: 28cm (11.0”) Depth: 18cm (7.1”)"
+    volume: 30L
+  laptop:
+    max_in: 16
+  units:
+    weight:
+      metric: { g: 1500, from: maker }
+      imperial: { lb: 3.31, from: maker }
+    dims:
+      metric: { cm: [47, 28, 18], from: maker }
+      imperial: { in: [18.5, 11, 7.1], from: maker }
+  price:
+    amount: 199
+    currency: USD
+    seller: alpaka
+  warranty: "Lifetime warranty against manufacturing defects; repair first, else store credit or a replacement of the same value"
+  colourways:
+  - name: Black
+    shell: alpaka-axoflux-400d-nylon
+  - name: Green
+    shell: alpaka-axoflux-400d-nylon
+  - name: Moonlight Blue
+    shell: alpaka-axoflux-400d-nylon
+  checks:
+  - date: '2026-12-25'
+    source: alpaka-traverse-backpack-30l
+    basis: page
+    method: Maker product page read live
+    fields: [name, fabric.shell, volume_l, weight_g, dims_cm, laptop, price, colourways]
+  - date: '2026-12-26'
+    source: alpaka-warranty
+    basis: page
+    method: 'Maker warranty page: lifetime cover for manufacturing defects.'
+    fields: [warranty]
+  - date: '2026-12-27'
+    source: alpaka-traverse-backpack-30l
+    basis: page
+    method: Maker product page read live
+    fields: [colourways]
+    note: 'Green was out of stock on 27 Dec 2026.'
+  card:
+    opens:
+      value: clamshell
+      words: "Clamshell opening"
+      basis: page
+      source: alpaka-traverse-backpack-30l
+      read: '2026-12-25'
+      quote: "Main compartment with a clamshell opening for easy access"
+    laptop_access:
+      value: own_compartment
+      basis: page
+      source: alpaka-traverse-backpack-30l
+      read: '2026-12-25'
+      quote: "16” laptop compartment (MacBook Pro)"
+    laptop_fits: null
+    zips: []
+    max_load: null
+    hip_belt: null
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets: null
+    hidden_pocket:
+      value: true
+      basis: page
+      source: alpaka-traverse-backpack-30l
+      read: '2026-12-25'
+      quote: "Hidden AirTag® sleeve"
+    luggage_pass_through:
+      value: true
+      basis: page
+      source: alpaka-traverse-backpack-30l
+      read: '2026-12-25'
+      quote: "Luggage pass-through"
+- id: alpaka-traverse-backpack-30l-x-pac-x42
+  name: Traverse Backpack 30L X-Pac X42
+  short_name: X-Pac X42
+  page: alpaka-traverse-backpack-30l
+  link:
+    url: https://alpakagear.com/products/traverse-backpack-30l
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell:
+    - x-pac-x42
+    shell_as_written: "X-Pac X42" # the materials list says "X-Pac® VX42 in Black or X42 in Olive Green"; colour menu, product data and photo names say X42
+  volume_l: 30
+  weight_g: 1400
+  dims_cm:
+    h: 47
+    w: 28
+    d: 18
+  as_written:
+    weight: "1.4kg (3.09lbs)"
+    dims: "Height: 47cm (18.5”) Width: 28cm (11.0”) Depth: 18cm (7.1”)"
+    volume: 30L
+  laptop:
+    max_in: 16
+  units:
+    weight:
+      metric: { g: 1400, from: maker }
+      imperial: { lb: 3.09, from: maker }
+    dims:
+      metric: { cm: [47, 28, 18], from: maker }
+      imperial: { in: [18.5, 11, 7.1], from: maker }
+  price:
+    amount: 269
+    currency: USD
+    seller: alpaka
+  warranty: "Lifetime warranty against manufacturing defects; repair first, else store credit or a replacement of the same value"
+  colourways:
+  - name: Black
+    shell: x-pac-x42
+  - name: Olive Green
+    shell: x-pac-x42
+  checks:
+  - date: '2026-12-25'
+    source: alpaka-traverse-backpack-30l
+    basis: page
+    method: Maker product page read live
+    fields: [name, fabric.shell, volume_l, weight_g, dims_cm, laptop, price, colourways]
+  - date: '2026-12-26'
+    source: alpaka-warranty
+    basis: page
+    method: 'Maker warranty page: lifetime cover for manufacturing defects.'
+    fields: [warranty]
+  card:
+    opens:
+      value: clamshell
+      words: "Clamshell opening"
+      basis: page
+      source: alpaka-traverse-backpack-30l
+      read: '2026-12-25'
+      quote: "Main compartment with a clamshell opening for easy access"
+    laptop_access:
+      value: own_compartment
+      basis: page
+      source: alpaka-traverse-backpack-30l
+      read: '2026-12-25'
+      quote: "16” laptop compartment (MacBook Pro)"
+    laptop_fits: null
+    zips: []
+    max_load: null
+    hip_belt: null
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets: null
+    hidden_pocket:
+      value: true
+      basis: page
+      source: alpaka-traverse-backpack-30l
+      read: '2026-12-25'
+      quote: "Hidden AirTag® sleeve"
+    luggage_pass_through:
+      value: true
+      basis: page
+      source: alpaka-traverse-backpack-30l
+      read: '2026-12-25'
+      quote: "Luggage pass-through"
+- id: alpaka-traverse-backpack-30l-x-pac-x50-multicam-black
+  name: Traverse Backpack 30L MultiCam Black
+  short_name: X-Pac X50
+  page: alpaka-traverse-backpack-30l-multicam-black
+  link:
+    url: https://alpakagear.com/products/traverse-backpack-30l-multicam-black
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell:
+    - x-pac-x50
+    shell_as_written: "X50 in Multicam Black"
+  volume_l: 30
+  weight_g: 1500
+  dims_cm:
+    h: 47
+    w: 28
+    d: 18
+  as_written:
+    weight: "1.5kg (3.3lbs)"
+    dims: "Height: 47cm (18.5”) Width: 28cm (11”) Depth: 18cm (7.1”)"
+    volume: 30L
+  laptop:
+    max_in: 16
+  units:
+    weight:
+      metric: { g: 1500, from: maker }
+      imperial: { lb: 3.3, from: maker }
+    dims:
+      metric: { cm: [47, 28, 18], from: maker }
+      imperial: { in: [18.5, 11, 7.1], from: maker }
+  price:
+    amount: 299
+    currency: USD
+    seller: alpaka
+  warranty: "Lifetime warranty against manufacturing defects; repair first, else store credit or a replacement of the same value"
+  release: limited
+  colourways:
+  - name: MultiCam Black
+    shell: x-pac-x50
+  checks:
+  - date: '2026-12-25'
+    source: alpaka-traverse-backpack-30l-multicam-black
+    basis: page
+    method: Maker product page read live
+    fields: [name, fabric.shell, volume_l, weight_g, dims_cm, laptop, price, colourways]
+  - date: '2026-12-26'
+    source: alpaka-warranty
+    basis: page
+    method: 'Maker warranty page: lifetime cover for manufacturing defects.'
+    fields: [warranty]
+  - date: '2026-12-26'
+    source: alpaka-traverse-backpack-30l-multicam-black
+    basis: page
+    method: Maker product page shows a "Limited Edition" badge on this bag.
+    fields: [release]
+  card:
+    opens: null
+    laptop_access:
+      value: own_compartment
+      basis: page
+      source: alpaka-traverse-backpack-30l-multicam-black
+      read: '2026-12-25'
+      quote: "16” laptop compartment (MacBook Pro)"
+    laptop_fits: null
+    zips: []
+    max_load: null
+    hip_belt: null
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets: null
+    hidden_pocket:
+      value: true
+      basis: page
+      source: alpaka-traverse-backpack-30l-multicam-black
+      read: '2026-12-25'
+      quote: "Hidden AirTag® sleeve"
+    luggage_pass_through:
+      value: true
+      basis: page
+      source: alpaka-traverse-backpack-30l-multicam-black
+      read: '2026-12-25'
+      quote: "Padded back panel with luggage pass-through"
+features:
+- id: alpaka-traverse-backpack-30l-feature
+  text: "Separate front pockets open from opposite sides so you can reach either without unpacking."
+  scope: design
+  status: approved
+  sources:
+  - alpaka-traverse-backpack-30l
+  - alpaka-traverse-backpack-30l-multicam-black
+  applies_to:
+  - alpaka-traverse-backpack-30l-axoflux-400d
+  - alpaka-traverse-backpack-30l-x-pac-x42
+  - alpaka-traverse-backpack-30l-x-pac-x50-multicam-black
+claims: []

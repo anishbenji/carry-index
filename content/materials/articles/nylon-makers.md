@@ -63,6 +63,10 @@ In 2019 Carryology reported that EVERGOODS uses INVISTA's nylon 6,6 without the 
 
 - **Everlast Nylon:** used alongside a microfibre *(maker claim)* [^42].
 
+## Thule {#thule}
+
+- **800D nylon / polyester:** a mix of the two fibres *(maker claim)* [^43][^44][^45][^46].
+
 ## ULA Equipment {#ula}
 
-Its standard fabric is 400 ROBIC, a nylon ripstop with a 3-pass PU coat and a C0 DWR *(maker claim)* [^43]. ULA describes its ROBIC as 420D *(maker claim)* [^44]. The ROBIC versions of the Dragonfly [30L](/bags/ula-dragonfly-30l) and [36L](/bags/ula-dragonfly-36l) use it in most colours, and 330D ROBIC in Brushed Green *(maker claim)* [^45][^46].
+Its standard fabric is 400 ROBIC, a nylon ripstop with a 3-pass PU coat and a C0 DWR *(maker claim)* [^47]. ULA describes its ROBIC as 420D *(maker claim)* [^48]. The ROBIC versions of the Dragonfly [30L](/bags/ula-dragonfly-30l) and [36L](/bags/ula-dragonfly-36l) use it in most colours, and 330D ROBIC in Brushed Green *(maker claim)* [^49][^50].

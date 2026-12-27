@@ -20,7 +20,7 @@ import {
   setDrawings,
   setPanel,
 } from "./drawing-catalogue.ts";
-import { viewsInRow } from "./drawing-row.ts";
+import { LABELS, viewsInRow } from "./drawing-row.ts";
 import { backpackCards } from "./drawing-scroll.ts";
 import { setPath, showSet } from "./drawing-set-page.ts";
 import { cardPages } from "./ready.ts";
@@ -154,6 +154,47 @@ test("both listings show every exported view at its class's scale", { tag: "@onc
       expect(Math.abs(view.rectHeight - other.rectHeight * taller), `${slug}: rendered height`).toBeLessThanOrEqual(
         0.01,
       );
+    }
+  }
+});
+
+test("every line and label on a list can be seen whole inside its card's drawing panel", { tag: "@once" }, async ({
+  page,
+}) => {
+  // On a desktop the panel shows every row at once. On a phone its views stand in one row, each scrolled to in turn.
+  for (const width of [1280, 390]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const path of ["/backpacks", "/slings", "/pouches", "/totes", "/duffels"]) {
+      const measured = { line: 0, label: 0 };
+      for (const address of await cardPages(page.request, path)) {
+        await page.goto(address);
+        const parts = await page.locator("li.card .draw .vw").evaluateAll(
+          (views, LABELS) =>
+            views.flatMap((view) => {
+              const strip = view.closest(".drawing-strip") as HTMLElement;
+              const scrolls = getComputedStyle(strip).overflowX !== "visible";
+              if (scrolls) view.scrollIntoView({ behavior: "instant", block: "nearest", inline: "start" });
+              const shown = (scrolls ? strip : (view.closest(".draw") as HTMLElement)).getBoundingClientRect();
+              return [...view.querySelectorAll(`.dw span svg, ${LABELS}`)]
+                .filter((part) => part.checkVisibility())
+                .map((part) => {
+                  const box = part.getBoundingClientRect();
+                  return {
+                    at: `${view.closest<HTMLElement>("li.card")?.dataset.model} ${view.className}`,
+                    kind: part.matches("svg") ? ("line" as const) : ("label" as const),
+                    room: Math.min(box.left - shown.left, shown.right - box.right),
+                  };
+                });
+            }),
+          LABELS,
+        );
+        for (const { kind } of parts) measured[kind]++;
+        expect(
+          parts.filter(({ room }) => room < 4.5),
+          `${address} at ${width} px: lines and labels at the panel's edge`,
+        ).toEqual([]);
+      }
+      expect(Math.min(measured.line, measured.label), `${path} at ${width} px: both measured`).toBeGreaterThan(0);
     }
   }
 });
@@ -479,13 +520,13 @@ for (const width of [320, 359, 375, 390, 393, 430]) {
 }
 
 // One test for every bag's page would pass the 30 s limit on a busy machine, and takes longer with each bag added.
-const PAGE_PARTS = 4;
-for (let part = 1; part <= PAGE_PARTS; part++) {
-  test(`each bag page's front, side and back views stand their bodies on one base line, at one body height (part ${part} of ${PAGE_PARTS})`, async ({
+const [BODY_PARTS, PAGE_PARTS] = [8, 4];
+for (let part = 1; part <= BODY_PARTS; part++) {
+  test(`each bag page's front, side and back views stand their bodies on one base line, at one body height (part ${part} of ${BODY_PARTS})`, async ({
     page,
   }) => {
     let placed = 0;
-    const pages = Object.entries(DRAWINGS).filter((_, i) => i % PAGE_PARTS === part - 1);
+    const pages = Object.entries(DRAWINGS).filter((_, i) => i % BODY_PARTS === part - 1);
     for (const [key, code] of pages) {
       await page.goto(setPath(key));
       const draw = await showSet(page, key);

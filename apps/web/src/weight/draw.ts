@@ -155,7 +155,7 @@ export async function draw(
     // Keep horizontal placements first. Where the fan narrows, turn the caption about the
     // same centre (18 left and 4 up from its anchor) and try either side of its line.
     for (const vertical of [false, true]) {
-      for (const shift of vertical ? [0, 2, -2, 4, -4] : [0, 4, 8, 12, 16, 20, 24, 28, 32, -1]) {
+      for (const shift of vertical ? [0, 2, -2, 4, -4, 8] : [0, 4, 8, 12, 16, 20, 24, 28, 32, -1]) {
         for (let offset = vertical ? 22 : 0; offset < h; offset += vertical || shift ? 10 : 21) {
           const ay = y + (vertical ? 4 : 14) + offset;
           const at = x - 3 - (offset * w * dy) / (h * dx * k);
