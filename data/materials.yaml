@@ -2022,3 +2022,22 @@ nova-nylon:
   in_uhmwpe_section:
     decision: not-applicable
     reasons: Nova Nylon is outside the UHMWPE section.
+cordura-recor-rn66-nylon:
+  name: re/cor RN66 nylon
+  maker: CORDURA brand; mill not stated
+  family: nylon
+  fibre: recycled nylon
+  uhmwpe_role: none
+  uhmwpe_content:
+    published: false
+    statement: CODEOFBELL lists CORDURA re/cor RN66 recycled nylon on the ANNEX LINER II.
+    source: codeofbell-annex-liner-ii
+  in_uhmwpe_section:
+    decision: not-applicable
+    reasons: Not a UHMWPE fabric.
+  checks:
+  - date: '2026-12-25'
+    source: codeofbell-annex-liner-ii
+    basis: page
+    method: Body fabric on the maker's product page.
+    fields: [name, uhmwpe_role]
