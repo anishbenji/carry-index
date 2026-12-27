@@ -45,6 +45,41 @@ it.each([false, true])("keeps every guide on phones beside a 70 L bag, imperial 
   }
 });
 
+it("keeps the 7 L/lb guide on phones where two heavy bags of 34 and 40 L take the places nearer it", async () => {
+  const marks: [number, number][][] = [
+    [[21, 1400]],
+    [[30, 1800]],
+    [
+      [26, 1450],
+      [26, 1550],
+    ],
+    [[12, 800]],
+    [[31, 1940]],
+    [
+      [28, 1450],
+      [28, 1750],
+    ],
+    [[70, 1300]],
+    [[16, 1470]],
+    [
+      [34, 1850],
+      [34, 2400],
+    ],
+    [[16, 280]],
+    [[55, 1850]],
+    [[40, 2450]],
+  ];
+  const bags = records(
+    marks.map((at, i) => [`bag-${i}`, `Bag ${i}`, `Bag ${i}`, 0, at.map(([l, g]) => [l, g, 0, "1 lb"])]),
+  );
+  const scale = chartScale(bags);
+  expect(scale.skip).toBe(0);
+  for (let width = 278; width <= 390; width++) {
+    const { unplaced } = await draw(bags, width, 1000, null, true, false, async () => {}, [], scale);
+    expect(unplaced, `${width}px`).toEqual([]);
+  }
+});
+
 it.each([false, true])(
   "puts each guide's label nearest its own line beside a far larger bag, imperial %s",
   async (imperial) => {
