@@ -652,6 +652,7 @@ describe("contentPages", () => {
       "learn.html",
       "about.html",
       "sources.html",
+      "sources/makers.html",
     ]);
     expect(new Set(pages.map((p) => p.title)).size).toBe(pages.length);
     expect(new Set(pages.map((p) => p.description)).size).toBe(pages.length);
@@ -679,11 +680,11 @@ describe("contentPages", () => {
     expect(content?.kind === "sources" && content.hubSources).toHaveLength(2);
   });
 
-  it("gives about no count, and sources every maker with its models, from the export only (F-8)", () => {
+  it("gives about no count, and the makers page every maker with its models, from the export only (F-8)", () => {
     const about = pages.find((p) => p.file === "about.html")?.page;
     expect(about).toEqual({ kind: "content", content: { kind: "about" } });
-    const sources = pages.find((p) => p.file === "sources.html")?.page;
-    expect(sources?.kind === "content" && sources.content.kind === "sources" && sources.content.makers).toEqual([
+    const makers = pages.find((p) => p.file === "sources/makers.html")?.page;
+    expect(makers?.kind === "content" && makers.content.kind === "makers" && makers.content.makers).toEqual([
       { brand: "Example Maker", models: [{ name: "Example Pack 30L", slug: "example-pack-30l" }] },
       { brand: "Second Maker", models: [{ name: 'Test Bag <20L> & "Co"', slug: "test-bag-20l" }] },
     ]);
@@ -691,13 +692,13 @@ describe("contentPages", () => {
 });
 
 describe("contentPages: a model made with a second maker (F-8)", () => {
-  it("lists the model under both makers on the sources page, and keeps a brand with no model out", () => {
+  it("lists the model under both makers on the makers page, and keeps a brand with no model out", () => {
     const [first, second] = CATALOGUE.models;
     if (!first || !second) throw new Error("the fixture has two models");
     const models = [first, { ...second, collab: "Partner Maker" }];
     const pages = contentPages(loadContent(contentDir()), { models, listing: models });
-    const sources = pages.find((p) => p.file === "sources.html")?.page;
-    const makers = sources?.kind === "content" && sources.content.kind === "sources" ? sources.content.makers : [];
+    const page = pages.find((p) => p.file === "sources/makers.html")?.page;
+    const makers = page?.kind === "content" && page.content.kind === "makers" ? page.content.makers : [];
     expect(makers).toEqual([
       { brand: "Example Maker", models: [{ name: "Example Pack 30L", slug: "example-pack-30l" }] },
       { brand: "Partner Maker", models: [{ name: 'Test Bag <20L> & "Co"', slug: "test-bag-20l" }] },

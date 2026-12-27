@@ -17,6 +17,8 @@ import {
   JOURNAL_FILE,
   JOURNAL_PATH,
   LEARN_FILE,
+  MAKERS_FILE,
+  MAKERS_PATH,
   pagePath,
   SITE_ORIGIN,
   SOURCES_FILE,
@@ -459,7 +461,7 @@ export function loadContent(dir: string, root: string = dir): LoadedContent {
  */
 export function checkLinks(articles: readonly Article[], pages: readonly string[], posts: readonly Post[] = []): void {
   const anchors = new Map<string, Set<string>>();
-  for (const path of [...pages, ABOUT_PATH, SOURCES_PATH]) anchors.set(path, new Set());
+  for (const path of [...pages, ABOUT_PATH, SOURCES_PATH, MAKERS_PATH]) anchors.set(path, new Set());
   for (const article of articles) {
     const ids = new Set(["sources"]);
     for (const block of article.blocks) if (block.kind === "heading" && block.id) ids.add(block.id);
@@ -542,7 +544,7 @@ function fabricBags(article: Article, models: readonly PublicModel[]): Pick<Arti
   return id === "ultra" ? { makerNames: joinAnd(bags.map((maker) => maker.brand)) } : { bags };
 }
 
-/** The pages for every sheet, then about and sources. */
+/** The pages for every sheet, then about, sources and the makers list. */
 export function contentPages(
   content: LoadedContent,
   catalogue: Pick<PublicCatalogue, "models" | "listing">,
@@ -588,18 +590,23 @@ export function contentPages(
     {
       file: SOURCES_FILE,
       title: `Sources and thanks · ${SITE}`,
-      description: "The makers in the Carry Journal catalogue and the sources behind its fabric notes.",
+      description: "The sources behind the fabric notes on Carry Journal, and thanks.",
       page: {
         kind: "content",
         content: {
           kind: "sources",
-          makers: makerList,
           notes: content.articles.map((a) => ({ title: a.title, path: a.sheet.path, sources: a.sources.length })),
           hubTitle: hub.title,
           hubSources: hub.sources,
           thanks: hub.credit ?? [],
         },
       },
+    },
+    {
+      file: MAKERS_FILE,
+      title: `Bags by maker · ${SITE}`,
+      description: "Every maker on Carry Journal, with links to its bags.",
+      page: { kind: "content", content: { kind: "makers", makers: makerList } },
     },
   ];
 }

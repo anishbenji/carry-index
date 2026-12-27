@@ -813,6 +813,13 @@
   },
   {
     "file": "content.spec.ts",
+    "title": "with and without scripts on a phone, old links into /sources land, and the keyboard goes from it to the makers page and each bag there",
+    "tag": "once",
+    "reason": "Opens its own 390x844 pages, with and without scripts; the colour scheme is not used.",
+    "proof": "Expected: a citation's anchor gone from /sources, or a bag's page gone -> fails desktop-light."
+  },
+  {
+    "file": "content.spec.ts",
     "title": "a fabric note's section wrappers move no box at 320 and 1350 px",
     "tag": "once",
     "reason": "Sets 320 and 1350 px explicitly inside test; dark changes no layout.",

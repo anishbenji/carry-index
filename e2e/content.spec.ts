@@ -28,6 +28,7 @@ const CONTENT = [
   "/learn",
   "/about",
   "/sources",
+  "/sources/makers",
   // The list and one post: every post has the same page around its text.
   ...(POSTS.length > 0 ? ["/journal", ...POSTS.slice(0, 1)] : []),
 ];
@@ -396,7 +397,7 @@ for (const path of CONTENT) {
 test("the keyboard reaches every link and control on a note, the about page and the sources page in order, with a visible focus ring", {
   tag: "@light",
 }, async ({ page }) => {
-  for (const path of ["/fabrics/graflyte", "/about", "/sources"]) {
+  for (const path of ["/fabrics/graflyte", "/about", "/sources", "/sources/makers"]) {
     await gotoReady(page, path);
     const expected = await page
       .locator("a[href], [tabindex='0'], button, select")
@@ -422,6 +423,51 @@ test("the keyboard reaches every link and control on a note, the about page and 
     }
     expect(reached[0], `${path}: first tab stop`).toBe("#main");
     expect(reached, path).toEqual(expected);
+  }
+});
+
+test("with and without scripts on a phone, old links into /sources land, and the keyboard goes from it to the makers page and each bag there", {
+  tag: "@once",
+}, async ({ browser, baseURL }) => {
+  for (const javaScriptEnabled of [true, false]) {
+    const viewport = { width: 390, height: 844 };
+    const context = await browser.newContext({ javaScriptEnabled, viewport, ...(baseURL ? { baseURL } : {}) });
+    try {
+      const page = await context.newPage();
+      for (const id of ["hub-sources", "src-1", "src-50"]) {
+        // From another page, as a reader arrives: a second anchor on one page would not load it again.
+        await page.goto("/about");
+        await page.goto(`/sources#${id}`);
+        await expect(page.locator(`#${id}`), `#${id}, scripts ${javaScriptEnabled}`).toBeInViewport();
+      }
+      await page.goto("/sources");
+      await page.locator("main").getByRole("link", { name: "Bags by maker" }).press("Enter");
+      await expect(page).toHaveURL(/\/sources\/makers$/);
+      const bags = await page
+        .locator("main li a")
+        .evaluateAll((links) => links.map((a) => ({ href: a.getAttribute("href") ?? "", name: a.textContent ?? "" })));
+      expect(new Set(bags.map(({ href }) => href))).toEqual(
+        new Set(exportedModels().map(({ slug }) => `/bags/${slug}`)),
+      );
+      const last = bags.at(-1);
+      await page.locator("main li a").last().press("Enter");
+      await expect(page).toHaveURL(new RegExp(`${last?.href}$`));
+      await expect(page.locator("h1")).toContainText(last?.name ?? "");
+      if (javaScriptEnabled) continue;
+      // The site's Trusted Types rule refuses the parser, so it runs on a blank page.
+      await page.goto("about:blank");
+      for (const { href, name } of bags) {
+        const response = await page.request.get(href);
+        expect(response.status(), href).toBe(200);
+        const heading = await page.evaluate(
+          (html) => new DOMParser().parseFromString(html, "text/html").querySelector("h1")?.textContent,
+          await response.text(),
+        );
+        expect(heading, href).toContain(name);
+      }
+    } finally {
+      await context.close();
+    }
   }
 });
 

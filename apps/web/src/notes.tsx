@@ -1,5 +1,5 @@
 import { For, Show } from "solid-js";
-import { FABRICS_PATH, fabricPath, HUB_SOURCES_ID } from "./content-routes.ts";
+import { FABRICS_PATH, fabricPath, HUB_SOURCES_ID, MAKERS_PATH, SOURCES_PATH } from "./content-routes.ts";
 import { fabricListPath, formatDate, isoFromDate } from "./listing-view.ts";
 import { InlineContent, Markdown } from "./MarkdownView.tsx";
 import type { Block, Inline } from "./markdown.ts";
@@ -82,13 +82,13 @@ export type ContentPage =
   | { kind: "about" }
   | {
       kind: "sources";
-      makers: Maker[];
       /** The hub's sources, listed here because they do not fit the hub's page budget. */
       hubTitle: string;
       hubSources: Inline[][];
       notes: { title: string; path: string; sources: number }[];
       thanks: Inline[];
-    };
+    }
+  | { kind: "makers"; makers: Maker[] };
 
 function SourceList(props: { sources: readonly Inline[][]; ids?: readonly number[] | undefined }) {
   return (
@@ -344,7 +344,9 @@ export function ContentPageView(props: { page: ContentPage }) {
         <div class="notes">
           <h1>Sources and thanks</h1>
           <h2>Makers</h2>
-          <MakerList makers={page.makers} />
+          <p>
+            Every bag on the site is listed on the <a href={MAKERS_PATH}>Bags by maker</a> page.
+          </p>
           <h2>Fabric notes</h2>
           <ul class="note-links">
             <For each={page.notes}>
@@ -362,6 +364,16 @@ export function ContentPageView(props: { page: ContentPage }) {
           <p>
             <InlineContent content={page.thanks} />
           </p>
+        </div>
+      );
+    case "makers":
+      return (
+        <div class="notes">
+          <h1>Bags by maker</h1>
+          <p>
+            Every maker on Carry Journal, with its bags. See also <a href={SOURCES_PATH}>Sources and thanks</a>.
+          </p>
+          <MakerList makers={page.makers} />
         </div>
       );
   }

@@ -299,6 +299,7 @@ describe("SiteLayout", () => {
     }
     expect(marked("/about")).toEqual([["/about", "page"]]);
     expect(marked("/sources")).toEqual([["/about", "true"]]);
+    expect(marked("/sources/makers")).toEqual([["/about", "true"]]);
     for (const bag of ["/backpacks", "/backpacks/uhmwpe", "/totes", "/bags/example-pack-30l"]) {
       expect(marked(bag), bag).toEqual([["/bags", "true"]]);
     }
