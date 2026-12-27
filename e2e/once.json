@@ -939,6 +939,13 @@
   },
   {
     "file": "drawings-scale.spec.ts",
+    "title": "every line and label on a list can be seen whole inside its card's drawing panel",
+    "tag": "once",
+    "reason": "Sets 1280 and 390 px widths itself; dark changes no geometry.",
+    "proof": "Run 27 Dec 2026: with every two views side by side, however wide, it failed desktop-light, and at 390 px with a phone's views at twice their size. No bag yet breaks it by its line alone."
+  },
+  {
+    "file": "drawings-scale.spec.ts",
     "title": "each illustrated listing card draws its views in order, bodies on one line, to its class's scale",
     "tag": "once",
     "reason": "Sets 1280x800 desktop width explicitly; dark changes no geometry.",
@@ -1072,42 +1079,84 @@
   },
   {
     "file": "drawings-units.spec.ts",
-    "title": "the served drawings draw what the build's grid draws, closer than a 0.003 px move, and the committed drawings within the grid's rounding (part 1 of 6)",
+    "title": "the served drawings draw what the build's grid draws, closer than a 0.003 px move, and the committed drawings within the grid's rounding (part 1 of 12)",
     "tag": "once",
     "reason": "Paints each served file alone, at a fixed scale, on a blank page. The build's drawing check, run on the served file, refuses anything that could depend on the theme or screen.",
     "proof": "Run 13 Dec 2026, be943741: a dark-mode rule in a `<style>`, and a `style = \"color-scheme…\"` on each path, each added where the build writes the files, failed 3 of 3 in desktop light; with no break it passed 3 of 3."
   },
   {
     "file": "drawings-units.spec.ts",
-    "title": "the served drawings draw what the build's grid draws, closer than a 0.003 px move, and the committed drawings within the grid's rounding (part 2 of 6)",
+    "title": "the served drawings draw what the build's grid draws, closer than a 0.003 px move, and the committed drawings within the grid's rounding (part 2 of 12)",
     "tag": "once",
     "reason": "Paints each served file alone, at a fixed scale, on a blank page. The build's drawing check, run on the served file, refuses anything that could depend on the theme or screen.",
     "proof": "Run 13 Dec 2026, be943741: a dark-mode rule in a `<style>`, and a `style = \"color-scheme…\"` on each path, each added where the build writes the files, failed 3 of 3 in desktop light; with no break it passed 3 of 3."
   },
   {
     "file": "drawings-units.spec.ts",
-    "title": "the served drawings draw what the build's grid draws, closer than a 0.003 px move, and the committed drawings within the grid's rounding (part 3 of 6)",
+    "title": "the served drawings draw what the build's grid draws, closer than a 0.003 px move, and the committed drawings within the grid's rounding (part 3 of 12)",
     "tag": "once",
     "reason": "Paints each served file alone, at a fixed scale, on a blank page. The build's drawing check, run on the served file, refuses anything that could depend on the theme or screen.",
     "proof": "Run 13 Dec 2026, be943741: a dark-mode rule in a `<style>`, and a `style = \"color-scheme…\"` on each path, each added where the build writes the files, failed 3 of 3 in desktop light; with no break it passed 3 of 3."
   },
   {
     "file": "drawings-units.spec.ts",
-    "title": "the served drawings draw what the build's grid draws, closer than a 0.003 px move, and the committed drawings within the grid's rounding (part 4 of 6)",
+    "title": "the served drawings draw what the build's grid draws, closer than a 0.003 px move, and the committed drawings within the grid's rounding (part 4 of 12)",
     "tag": "once",
     "reason": "Paints each served file alone, at a fixed scale, on a blank page. The build's drawing check, run on the served file, refuses anything that could depend on the theme or screen.",
     "proof": "Run 13 Dec 2026, be943741: a dark-mode rule in a `<style>`, and a `style = \"color-scheme…\"` on each path, each added where the build writes the files, failed 3 of 3 in desktop light; with no break it passed 3 of 3."
   },
   {
     "file": "drawings-units.spec.ts",
-    "title": "the served drawings draw what the build's grid draws, closer than a 0.003 px move, and the committed drawings within the grid's rounding (part 5 of 6)",
+    "title": "the served drawings draw what the build's grid draws, closer than a 0.003 px move, and the committed drawings within the grid's rounding (part 5 of 12)",
     "tag": "once",
     "reason": "Paints each served file alone, at a fixed scale, on a blank page. The build's drawing check, run on the served file, refuses anything that could depend on the theme or screen.",
     "proof": "Run 13 Dec 2026, be943741: a dark-mode rule in a `<style>`, and a `style = \"color-scheme…\"` on each path, each added where the build writes the files, failed 3 of 3 in desktop light; with no break it passed 3 of 3."
   },
   {
     "file": "drawings-units.spec.ts",
-    "title": "the served drawings draw what the build's grid draws, closer than a 0.003 px move, and the committed drawings within the grid's rounding (part 6 of 6)",
+    "title": "the served drawings draw what the build's grid draws, closer than a 0.003 px move, and the committed drawings within the grid's rounding (part 6 of 12)",
+    "tag": "once",
+    "reason": "Paints each served file alone, at a fixed scale, on a blank page. The build's drawing check, run on the served file, refuses anything that could depend on the theme or screen.",
+    "proof": "Run 13 Dec 2026, be943741: a dark-mode rule in a `<style>`, and a `style = \"color-scheme…\"` on each path, each added where the build writes the files, failed 3 of 3 in desktop light; with no break it passed 3 of 3."
+  },
+  {
+    "file": "drawings-units.spec.ts",
+    "title": "the served drawings draw what the build's grid draws, closer than a 0.003 px move, and the committed drawings within the grid's rounding (part 7 of 12)",
+    "tag": "once",
+    "reason": "Paints each served file alone, at a fixed scale, on a blank page. The build's drawing check, run on the served file, refuses anything that could depend on the theme or screen.",
+    "proof": "Run 13 Dec 2026, be943741: a dark-mode rule in a `<style>`, and a `style = \"color-scheme…\"` on each path, each added where the build writes the files, failed 3 of 3 in desktop light; with no break it passed 3 of 3."
+  },
+  {
+    "file": "drawings-units.spec.ts",
+    "title": "the served drawings draw what the build's grid draws, closer than a 0.003 px move, and the committed drawings within the grid's rounding (part 8 of 12)",
+    "tag": "once",
+    "reason": "Paints each served file alone, at a fixed scale, on a blank page. The build's drawing check, run on the served file, refuses anything that could depend on the theme or screen.",
+    "proof": "Run 13 Dec 2026, be943741: a dark-mode rule in a `<style>`, and a `style = \"color-scheme…\"` on each path, each added where the build writes the files, failed 3 of 3 in desktop light; with no break it passed 3 of 3."
+  },
+  {
+    "file": "drawings-units.spec.ts",
+    "title": "the served drawings draw what the build's grid draws, closer than a 0.003 px move, and the committed drawings within the grid's rounding (part 9 of 12)",
+    "tag": "once",
+    "reason": "Paints each served file alone, at a fixed scale, on a blank page. The build's drawing check, run on the served file, refuses anything that could depend on the theme or screen.",
+    "proof": "Run 13 Dec 2026, be943741: a dark-mode rule in a `<style>`, and a `style = \"color-scheme…\"` on each path, each added where the build writes the files, failed 3 of 3 in desktop light; with no break it passed 3 of 3."
+  },
+  {
+    "file": "drawings-units.spec.ts",
+    "title": "the served drawings draw what the build's grid draws, closer than a 0.003 px move, and the committed drawings within the grid's rounding (part 10 of 12)",
+    "tag": "once",
+    "reason": "Paints each served file alone, at a fixed scale, on a blank page. The build's drawing check, run on the served file, refuses anything that could depend on the theme or screen.",
+    "proof": "Run 13 Dec 2026, be943741: a dark-mode rule in a `<style>`, and a `style = \"color-scheme…\"` on each path, each added where the build writes the files, failed 3 of 3 in desktop light; with no break it passed 3 of 3."
+  },
+  {
+    "file": "drawings-units.spec.ts",
+    "title": "the served drawings draw what the build's grid draws, closer than a 0.003 px move, and the committed drawings within the grid's rounding (part 11 of 12)",
+    "tag": "once",
+    "reason": "Paints each served file alone, at a fixed scale, on a blank page. The build's drawing check, run on the served file, refuses anything that could depend on the theme or screen.",
+    "proof": "Run 13 Dec 2026, be943741: a dark-mode rule in a `<style>`, and a `style = \"color-scheme…\"` on each path, each added where the build writes the files, failed 3 of 3 in desktop light; with no break it passed 3 of 3."
+  },
+  {
+    "file": "drawings-units.spec.ts",
+    "title": "the served drawings draw what the build's grid draws, closer than a 0.003 px move, and the committed drawings within the grid's rounding (part 12 of 12)",
     "tag": "once",
     "reason": "Paints each served file alone, at a fixed scale, on a blank page. The build's drawing check, run on the served file, refuses anything that could depend on the theme or screen.",
     "proof": "Run 13 Dec 2026, be943741: a dark-mode rule in a `<style>`, and a `style = \"color-scheme…\"` on each path, each added where the build writes the files, failed 3 of 3 in desktop light; with no break it passed 3 of 3."

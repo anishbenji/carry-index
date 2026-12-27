@@ -1,8 +1,6 @@
-import { execFileSync } from "node:child_process";
-import { mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { readdirSync } from "node:fs";
 import { join } from "node:path";
-import type { Fabric, PublicCatalogue, PublicModel } from "@cj/schema";
+import type { Fabric, PublicModel } from "@cj/schema";
 import type { JSX } from "@solidjs/web";
 import { render } from "@solidjs/web";
 import { expect, it } from "vitest";
@@ -11,16 +9,13 @@ import { blockInlines, contentPages, inlines, loadContent, withBags } from "../b
 import { BagsPage } from "../src/BagsPage.tsx";
 import { fabricPath } from "../src/content-routes.ts";
 import { HomePage } from "../src/HomePage.tsx";
-import { MAKER_NYLONS } from "../src/listing-view.ts";
 import type { Block } from "../src/markdown.ts";
 import { BagPage } from "../src/pages.tsx";
 import { initDirectory } from "../src/scripts/directory-dom.ts";
+import { catalogue } from "./real-catalogue.ts";
 
 const repo = join(import.meta.dirname, "../../..");
 const NOT_FABRICS = ["index", "compare", "glossary", "nylon-makers"];
-
-/** Whether a maker calls the nylon its own, so that it links to the maker's section and not to the nylon note. */
-const makersOwn = (style: string) => [...MAKER_NYLONS.keys()].some((name) => style.startsWith(name));
 
 /** A grade with a note of its own is listed as UHMWPE. This is how a bag names it, for the made-up bag that tests it. */
 const GRADES: Readonly<Record<string, string>> = {
@@ -43,17 +38,6 @@ const LEFT_OUT: Readonly<Record<string, Readonly<Record<string, string>>>> = {
     dcf: "not one of the approved pages (D675); its bags are on the UHMWPE page",
   },
 };
-
-function catalogue(): PublicCatalogue {
-  const dir = mkdtempSync(join(tmpdir(), "fabric-places-"));
-  try {
-    const file = join(dir, "catalogue.json");
-    execFileSync("bun", [join(repo, "packages/pipeline/src/cli/export.ts"), file], { cwd: repo });
-    return JSON.parse(readFileSync(file, "utf8")) as PublicCatalogue;
-  } finally {
-    rmSync(dir, { recursive: true, force: true });
-  }
-}
 
 function show(view: () => JSX.Element): HTMLElement {
   const root = document.createElement("div");
@@ -120,7 +104,7 @@ it("has every fabric in the data in each place it should be", () => {
     const grade = GRADES[id];
     const shell = grade
       ? { style: grade, family: grade }
-      : builds.flatMap((b) => b.shellFabrics).find((f) => f.family.toLowerCase() === id && !makersOwn(f.style));
+      : builds.flatMap((b) => b.shellFabrics).find((f) => f.family.toLowerCase() === id && !f.maker);
     return shell ? [madeUp(base, id, shell)] : [];
   });
 

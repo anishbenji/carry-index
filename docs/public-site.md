@@ -488,7 +488,9 @@ it in the 30, 40, 60 or 80 cm class (`drawingClass`), whose limit is drawn 192 p
 `src/drawing-scale.ts` is the one place that sizes a set. The front's body has the bag's longer published side at that
 scale: its height, or for a bag wider than tall its width, for which `BODY_EDGES` holds the body's left and right edges
 in the front view. The ¾'s longest inked side is as long as the front's, or an owner-approved share of it
-(`ISO_SHARES`). A bag page draws the same at up to 1.4 times, less where a view would not fit (`pageScale`).
+(`ISO_SHARES`). Where a bag's straps stand differently in the two views, `ISO_BODY_LENGTHS` holds its body's length in
+the ¾, and that body is as long as the front's body instead; the build stops on such a row for a bag with no front, no
+¾ or no known body length in its front. A bag page draws the same at up to 1.4 times, less where a view would not fit (`pageScale`).
 `DRAWING_FAMILIES` keeps the sizes of one product in one class, and `DRAWN_HEIGHTS` names a bag drawn at another height
 than its published one. The build stops on a bag over 80 cm, on a view over 305 px wide on a list, and on a body more
 than 5 % over its class's limit.
@@ -555,8 +557,9 @@ headers included) carry `data-quoted`, which both `copy-check`'s AI idiom group 
 A sheet with a `parent` in `SHEETS` belongs to that note. It is not in the fabric notes nav or on `/learn`, its nav marks
 the note it belongs to, its one pager link leads back there, and it needs no series credit, which the note carries.
 
-A bag page links a nylon the maker calls its own to the maker's section of `/fabrics/nylon-makers` (`MAKER_NYLONS` in
-`src/listing-view.ts`), and every other nylon to `/fabrics/nylon`.
+A bag page links a shell nylon that is the bag's maker's own to the maker's section of `/fabrics/nylon-makers`, and every
+other nylon to `/fabrics/nylon`. The export says which: `shellFabrics[].maker` is set only where the fabric's record in
+`data/materials.yaml` names one of the bag's makers.
 
 A source on `/fabrics/nylon` keeps the `#src-` id it had when that page listed 82 sources, whatever its number now
 (`keepNylonSourceIds`). The 28 that moved to `/fabrics/nylon-makers` leave their ids unused, so an old link to one opens

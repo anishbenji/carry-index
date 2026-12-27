@@ -42,7 +42,10 @@ const brandsFile = z.record(
     image_permission: z.object({ status: z.string().optional() }).optional(),
   }),
 );
-const materialsFile = z.record(idSchema, z.object({ name: z.string().min(1), family: z.string().min(1).optional() }));
+const materialsFile = z.record(
+  idSchema,
+  z.object({ name: z.string().min(1), family: z.string().min(1).optional(), maker: z.string().optional() }),
+);
 const sourcesFile = z.record(
   idSchema,
   z.object({
@@ -994,6 +997,7 @@ function buildOf(
   file: { path: string; data: ModelFile },
   bag: Bag,
   materials: z.infer<typeof materialsFile>,
+  makers: readonly string[],
 ): PublicBuild {
   const variant = file.data.variants.find((v) => v.id === bag.slug);
   if (!variant) throw new InputError(`${file.path}: build ${bag.slug} is missing`);
@@ -1003,6 +1007,12 @@ function buildOf(
     if (!material?.family)
       throw new InputError(`${where}: material ${keyByLength(id)} has no family in ${MATERIALS_PATH}`);
     return { style: material.name, family: material.family };
+  };
+  // The record's words ("Example Maker; mill not stated") stay in data/: only a name the bag already shows goes out.
+  const shell = (id: string) => {
+    const stated = entryOf(materials, id)?.maker?.replace(/(?: brand)?(?:;.*)?$/, "");
+    const maker = makers.find((name) => name === stated);
+    return { ...listed(id), ...(maker && { maker }) };
   };
   for (const check of variant.checks ?? []) {
     const source = entryOf(ctx.sources, check.source);
@@ -1141,7 +1151,7 @@ function buildOf(
       file.path,
       `variants[${variant.id}].fabric.shell_as_written`,
     ),
-    shellFabrics: (variant.fabric?.shell ?? []).map(listed),
+    shellFabrics: (variant.fabric?.shell ?? []).map(shell),
     ...(variant.fabric?.secondary && { secondaryFabrics: variant.fabric.secondary.map(listed) }),
     ...(variant.fabric?.base_material && { baseFabric: listed(variant.fabric.base_material) }),
     opening: opens ? ctx.text(variant.opening ?? undefined, file.path, `variants[${variant.id}].opening`) : null,
@@ -1469,8 +1479,10 @@ export function publicExportFrom(input: PublicInput, onWithheld: (w: Withheld) =
   const models = base.models.map((m) => {
     const file = files.get(m.slug);
     if (!file) throw new InputError(`catalogue export: model ${m.slug} has no file`);
-    const builds = m.builds.map((bag) => buildOf(ctx, file, bag, materials));
-    return modelOf(ctx, brands, file, { ...m, ...collabOf(file, brands) }, builds, input.drawings);
+    const model = { ...m, ...collabOf(file, brands) };
+    const makers = [m.brand, ...(model.collab ? [model.collab] : [])];
+    const builds = m.builds.map((bag) => buildOf(ctx, file, bag, materials, makers));
+    return modelOf(ctx, brands, file, model, builds, input.drawings);
   });
   const bySlug = new Map(models.map((m) => [m.slug, m]));
   const listedSlugs = new Set(listed.map((b) => b.slug));

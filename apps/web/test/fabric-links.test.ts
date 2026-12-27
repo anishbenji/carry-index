@@ -5,10 +5,11 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { inputReader, RepoInputError } from "../../../packages/deploy/src/repo-read.ts";
-import { checkLinks, contentPages, loadContent, SHEETS } from "../build/notes.ts";
-import { FAMILY_NOTES, fabricNotePath, MAKER_NYLONS } from "../src/listing-view.ts";
+import { checkLinks, contentPages, loadContent, SHEETS, withBags } from "../build/notes.ts";
+import { bagFabricPath, FAMILY_NOTES, fabricNotePath } from "../src/listing-view.ts";
 import { inlineText } from "../src/markdown.ts";
 import { FAMILIES } from "../src/pages.tsx";
+import { catalogue } from "./real-catalogue.ts";
 
 const repo = fileURLToPath(new URL("../../../", import.meta.url));
 
@@ -18,12 +19,9 @@ const articles = () => loadContent(`${repo}content/materials`, repo).articles;
 const count = (text: string, pattern: RegExp) => (text.match(pattern) ?? []).length;
 
 /** How many of the addresses name no fabric note the build makes, or a section their note does not have. */
-function brokenNotes(hrefs: readonly string[]): number {
+function brokenNotes(hrefs: readonly string[], notes = articles()): number {
   const sections = new Map(
-    articles().map((a) => [
-      a.sheet.path,
-      new Set(a.blocks.flatMap((b) => (b.kind === "heading" && b.id ? [b.id] : []))),
-    ]),
+    notes.map((a) => [a.sheet.path, new Set(a.blocks.flatMap((b) => (b.kind === "heading" && b.id ? [b.id] : [])))]),
   );
   return hrefs.filter((href) => {
     const [path = "", anchor] = href.split("#");
@@ -40,9 +38,18 @@ describe("the listing's fabric family cards", () => {
 describe("a bag page's fabric names", () => {
   it("only ever link to a fabric note the build makes, at a section it has", () => {
     const grades = ["ULTRA 200X", "ALUULA Graflyte", "DCF"].map((style) => fabricNotePath(style) ?? "");
-    const makers = [...MAKER_NYLONS.values()].map((id) => `/fabrics/nylon-makers#${id}`);
+    const { models } = catalogue();
+    const named = models.flatMap(({ builds }) =>
+      builds.flatMap((b) =>
+        [...b.shellFabrics, ...(b.secondaryFabrics ?? []), ...(b.baseFabric ? [b.baseFabric] : [])].flatMap(
+          ({ style }) => bagFabricPath(style, b) ?? [],
+        ),
+      ),
+    );
+    const own = named.filter((href) => href.startsWith("/fabrics/nylon-makers#"));
+    expect(own.length, "makers' own nylons link to their sections").toBeGreaterThan(0);
     expect(
-      brokenNotes([...FAMILY_NOTES.values(), ...grades, ...makers]),
+      brokenNotes([...FAMILY_NOTES.values(), ...grades, ...named], withBags(articles(), models, true)),
       "fabric names linking to a missing note",
     ).toBe(0);
     expect(brokenNotes(["/fabrics/nowhere", "/fabrics/uhmwpe#nowhere"]), "the check finds a missing note").toBe(2);
