@@ -1,0 +1,178 @@
+model:
+  id: osprey-daylite-expandable-travel-pack-26-6
+  brand: osprey
+  label: "Daylite Expandable Travel Pack 26+6"
+  family: "Daylite Expandable Travel Pack"
+  category: backpack
+  sub_styles: [travel-pack]
+  carry_modes: [backpack_straps, hand]
+  use: [travel]
+  build_class: structured
+  drawings:
+  - file: drawings/osprey-daylite-expandable-travel-pack-26-6/sketch/osprey-daylite-expandable-travel-pack-26-6-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/osprey-daylite-expandable-travel-pack-26-6/sketch/osprey-daylite-expandable-travel-pack-26-6-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/osprey-daylite-expandable-travel-pack-26-6/sketch/osprey-daylite-expandable-travel-pack-26-6-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/osprey-daylite-expandable-travel-pack-26-6/sketch/osprey-daylite-expandable-travel-pack-26-6-sketch-open.svg
+    kind: drawing
+    view: open
+    label: Main compartment
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews: []
+
+  pitch:
+    text: "A travel backpack that expands to 32 litres for the trip home."
+    basis: ours
+    decided: '2026-12-26'
+    source: osprey-daylite-expandable-travel-pack-26-6
+variants:
+- id: osprey-daylite-expandable-travel-pack-26-6-polyester-300d-recycled-ripstop
+  name: Daylite Expandable Travel Pack 26+6
+  short_name: 300D ripstop
+  page: osprey-daylite-expandable-travel-pack-26-6
+  link:
+    url: https://www.osprey.com/daylitetm-expandable-travel-pack-26-6
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell:
+    - polyester-300d-recycled-ripstop
+    shell_as_written: "100% recycled 300D polyester w/ ripstop"
+  volume_l: 26
+  expands_to_l: 32
+  weight_g: 840
+  dims_cm:
+    h: 43
+    w: 33
+    d: 16
+
+
+
+
+  as_written:
+    weight: "1.85 LBS. | 0.84 KG"
+    volume: "26 L"
+    dims: "17H X 13W X 6D IN. | 43H X 33W X 16D CM (closed)"
+  units:
+    weight:
+      metric: { g: 840, from: maker }
+      imperial: { lb: 1.85, from: maker }
+    dims:
+      metric: { cm: [43, 33, 16], from: maker }
+      imperial: { in: [17, 13, 6], from: maker }
+  price:
+    amount: 110
+    currency: USD
+    seller: osprey
+  warranty: Osprey repairs or replaces a damaged bag at no cost.
+  colourways:
+  - name: "Tumbleweed Yellow/Tunnel Vision"
+    shell: polyester-300d-recycled-ripstop
+  - name: "Black"
+    shell: polyester-300d-recycled-ripstop
+  - name: "Tunnel Vision Grey"
+    shell: polyester-300d-recycled-ripstop
+  - name: "Barley Brown"
+    shell: polyester-300d-recycled-ripstop
+  - name: "Night Shift Blue"
+    shell: polyester-300d-recycled-ripstop
+  - name: "Gravel Tan"
+    shell: polyester-300d-recycled-ripstop
+  - name: "Torrent Blue/Barley Brown"
+    shell: polyester-300d-recycled-ripstop
+  checks:
+  - date: '2026-12-10'
+    source: osprey-daylite-expandable-travel-pack-26-6
+    basis: page
+    method: "Osprey US, saved copy of the page, read 10 Dec 2026."
+    fields: [fabric.shell, expands_to_l, colourways]
+  - date: '2026-12-27'
+    source: osprey-all-mighty-guarantee
+    basis: page
+    method: "Osprey's US guarantee page, read in a browser."
+    fields: [warranty]
+  - date: '2026-12-27'
+    source: osprey-daylite-expandable-travel-pack-26-6
+    basis: page
+    method: "Osprey US product page, read in a browser."
+    fields: [name, volume_l, weight_g, dims_cm, price]
+  - date: '2026-12-27'
+    source: osprey-daylite-expandable-travel-pack-26-6
+    basis: page
+    method: "Stock on Osprey's US product page."
+    fields: [colourways]
+    note: "Tunnel Vision Grey and Torrent Blue/Barley Brown were out of stock on 27 Dec 2026. The other colours were in stock."
+  card:
+    opens:
+      value: clamshell_flat
+      words: Suitcase-style, full zip
+      basis: page
+      source: osprey-daylite-expandable-travel-pack-26-6
+      read: '2026-12-10'
+      quote: 'Suitcase-style, full zip opening with mesh divider'
+    laptop_access:
+      value: inside_main
+      basis: page
+      source: osprey-daylite-expandable-travel-pack-26-6
+      read: '2026-12-10'
+      quote: 'Simple laptop sleeve against backwall'
+    laptop_fits: null
+    zips: []
+    max_load: null
+    hip_belt: null
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets:
+      value:
+        count: 2
+        kind: stretch
+      basis: page
+      source: osprey-daylite-expandable-travel-pack-26-6
+      read: '2026-12-10'
+      quote: 'Two stretch/expandable water bottle pockets'
+    hidden_pocket: null
+    luggage_pass_through:
+      value: true
+      basis: page
+      source: osprey-daylite-expandable-travel-pack-26-6
+      read: '2026-12-10'
+      quote: 'Trolley handle pass-through'
+features:
+- id: osprey-daylite-expandable-travel-pack-26-6-feature
+  text: "Grab the pack from underneath to pull it out of a deep locker."
+  scope: design
+  status: approved
+  sources:
+  - osprey-daylite-expandable-travel-pack-26-6
+  applies_to:
+  - osprey-daylite-expandable-travel-pack-26-6-polyester-300d-recycled-ripstop
+claims:
+- id: osprey-daylite-expandable-travel-pack-26-6-note-size
+  kind: note
+  text: "REI lists the expanded size as 432 × 330 × 203 mm (17 × 13 × 8 in)."
+  support: "REI's product page"
+  scope: general
+  basis: unstated
+  about: dims_cm
+  sources:
+  - rei-osprey-daylite-expandable-travel-pack-26-6
+  observed_on:
+  - osprey-daylite-expandable-travel-pack-26-6-polyester-300d-recycled-ripstop
+  status: approved

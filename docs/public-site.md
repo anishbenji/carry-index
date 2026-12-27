@@ -341,8 +341,8 @@ fabric family notes) is in `src/pages.tsx`.
   part shows them, only they are named, and each is listed with its fabrics and weights on a button that removes it.
 - Every reference value a reader sees on a chart (gridlines, tick labels and the density lines) is a round number in the
   unit shown. A value is never converted from the other unit and printed with its decimals. Each unit gets its own round
-  set. The guides of `/slings`, `/pouches`, `/totes` and `/duffels` come from one fixed list (`COMPACT_LINES`): 10 to
-  1,000 g/L, about 1.4 times apart, and 1 to 45 L/lb, whose first step stays wide. `chartReferenceLabelFindings` in
+  set. The guides of `/slings`, `/pouches`, `/totes` and `/duffels` come from one fixed list (`COMPACT_LINES`): 7 to
+  1,000 g/L, about 1.4 times apart, and 1 to 65 L/lb, whose first step stays wide. `chartReferenceLabelFindings` in
   `packages/checks/src/chart-labels.ts` finds a chart that breaks this, and CI runs it over every page the web app builds
   and the still picture of each list's chart (`apps/web/test/static-site.test.ts`; it is not part of the deploy gate): a
   `<text>` in an SVG (other than a bag's name) showing a decimal number with a unit (a whole word, so "2.2 lbs"
@@ -494,7 +494,9 @@ the ¾, and that body is as long as the front's body instead; the build stops on
 ¾ or no known body length in its front. A bag page draws the same at up to 1.4 times, less where a view would not fit (`pageScale`).
 `DRAWING_FAMILIES` keeps the sizes of one product in one class, and `DRAWN_HEIGHTS` names a bag drawn at another height
 than its published one. The build stops on a bag over 80 cm, on a view over 305 px wide on a list, and on a body more
-than 5 % over its class's limit.
+than 5 % over its class's limit. A bag that expands takes its class from the size its page opens on
+([amendment](adr/amendments/0061-opening-size.md)). Its expanded drawing has the same scale and may pass those limits:
+only the bag's own page shows it, at that page's scale (`pageScale`).
 
 **The squares.** Behind a set with a scale are squares of 5 cm (30 and 40 cm classes) or 10 cm, and of 2 or 4 in for
 imperial readers, named by the caption. They count up from the line the bodies stand on and sideways from the row's middle.

@@ -20,7 +20,7 @@ const sets: Record<string, DrawingSet> = Object.fromEntries(
     return [
       key,
       {
-        limit: code.includes("pouch") ? 300 : 800,
+        limit: code.includes("pouch") ? 300 : 600,
         front: view("front", size[1]),
         side: view("side", size[2]),
         back: view("back", size[1]),
@@ -161,10 +161,10 @@ it("draws both sizes of an expanding bag to one scale, whichever of them is the 
       [...doc.querySelectorAll('.media img[src*="front"]')].map((img) => Number(img.getAttribute("height"))),
     );
   };
-  // 440 and 620 mm, 800 mm being 192 px on a list and 1.4 times that on the page.
-  expect(heights()).toEqual([148, 208]);
+  // 440 and 620 mm, 600 mm being 192 px on a list and 1.4 times that on the page.
+  expect(heights()).toEqual([197, 278]);
   const [closed = 0, open = 0] = heights(1500);
-  expect(closed).toBeLessThan(148);
+  expect(closed).toBeLessThan(197);
   expect(Math.abs(open - (closed * 620) / 440)).toBeLessThanOrEqual(1);
 });
 

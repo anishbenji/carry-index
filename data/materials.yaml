@@ -475,7 +475,7 @@ x-pac-grade-not-stated:
   uhmwpe_role: none
   uhmwpe_content: *id001
   in_uhmwpe_section: *id002
-  note: ULA's X-Pac Dragonfly page lists "X-Pac, UltraStretch" without a grade. tomtoc's X-Pac Explorer-T21 S page and CODEOFBELL's X-POD II, X-PAK EVO and X-PAK SPORT pages give no grade either.
+  note: ULA's X-Pac Dragonfly page lists "X-Pac, UltraStretch" without a grade. tomtoc's X-Pac Explorer-T21 S and UrbanEX-T77 26L pages and CODEOFBELL's ANNEX LINER II, X-POD II, X-PAK EVO and X-PAK SPORT pages give no grade either.
 polyester-recycled:
   name: 100% Polyester (recycled)
   maker: Not stated
@@ -667,7 +667,6 @@ x-pac-vx21-ocean-edition:
     basis: page
     method: Dimension-Polyant VX21 Ocean Edition product page. The non-fluorinated finish is from its article at https://www.x-pac.com/designed-to-perform-spotlight-on-x-pac-vx21-ocean-edition/
     fields: [name_as_written]
-
 baida-nylon:
   name: Baida Nylon
   maker: Bellroy
@@ -680,7 +679,6 @@ baida-nylon:
   in_uhmwpe_section:
     decision: not-applicable
     reasons: Baida Nylon is outside the UHMWPE section.
-
 baby-ballistic-640d:
   name: Baby Ballistic 640D
   maker: Pioneer Carry
@@ -693,7 +691,6 @@ baby-ballistic-640d:
   in_uhmwpe_section:
     decision: not-applicable
     reasons: Baby Ballistic 640D is outside the UHMWPE section.
-
 x-pac-x21:
   name: X-Pac X21
   maker: Dimension-Polyant
@@ -730,7 +727,6 @@ x-pac-x42:
     fields:
     - name
     - uhmwpe_role
-
 carbonlite-330d-kodra:
   name: CarbonLite 330D Kodra
   maker: Fyro
@@ -1061,7 +1057,7 @@ robic-70d-ultra-ripstop:
     source: https://www.carryology.com/projects/exclusive-release-matador-x-carryology-edx-lite/
   in_uhmwpe_section:
     decision: not-applicable
-    reasons: 'Used here only as a second fabric beside X-Pac VX07. As a shell it would meet the disqualifier: the UHMWPE is only a ripstop reinforcement in a nylon weave.'
+    reasons: 'Used here only as a second fabric beside X-Pac VX07 or a 50D nylon. As a shell it would meet the disqualifier: the UHMWPE is only a ripstop reinforcement in a nylon weave.'
     decided: '2026-12-21'
   note: "Carryology writes '70D Robic nylon'; the name here is in the site's style."
   checks:
@@ -1771,7 +1767,6 @@ element-coated-nylon:
     method: Maker's materials page
     fields: [name, uhmwpe_role]
     note: Gives the weave, its two coatings, a matte, rubberlike texture and the colours Jet Black and Deep Ocean. No denier or mill.
-
 coated-baida-ripstop:
   name: Coated Baida Ripstop
   maker: Bellroy
@@ -1794,7 +1789,6 @@ coated-baida-ripstop:
     method: Maker's materials page
     fields: [name, uhmwpe_role]
     note: Gives the Baida Ripstop base, the TPU coating, a matte, rubberlike finish and the colours Black, Deep Ocean, Safari and Fog. No denier or mill.
-
 dura-lite-nylon:
   name: Dura Lite Nylon
   maker: Bellroy
@@ -1817,7 +1811,6 @@ dura-lite-nylon:
     method: Maker's materials page
     fields: [name, uhmwpe_role]
     note: Gives the broken ripstop weave and its contrast yarn. No denier, coating or mill.
-
 daily-tote-polyester:
   name: Recycled polyester
   maker: Not stated
@@ -1838,7 +1831,6 @@ daily-tote-polyester:
     method: Maker's product page
     fields: [name]
     note: The page names recycled polyester for the exterior of the 16L and 21L, with no recycled percentage or denier.
-
 thule-waxed-p600-canvas:
   name: Waxed P600 polyester canvas
   maker: Mill not stated
@@ -2009,19 +2001,154 @@ thule-800d-nylon-polyester:
   in_uhmwpe_section:
     decision: not-applicable
     reasons: Not a UHMWPE fabric.
-nova-nylon:
-  name: Nova Nylon
-  maker: Bellroy
+nylon-70d-140d:
+  name: 70D×140D nylon
+  maker: Mill not stated
   family: nylon
-  fibre: recycled nylon
   uhmwpe_role: none
   uhmwpe_content:
     published: false
-    statement: Bellroy lists Nova Nylon under recycled nylon and says it is made with 100% recycled industrial nylon.
-    source: https://bellroy.com/our-materials
+    statement: tomtoc lists 70D×140D nylon on the Aviator-T33.
+    source: tomtoc-aviator-t33-1-5l
   in_uhmwpe_section:
     decision: not-applicable
-    reasons: Nova Nylon is outside the UHMWPE section.
+    reasons: Not a UHMWPE fabric.
+ballistic-nylon-unspecified:
+  name: Ballistic nylon
+  maker: Mill not stated
+  family: nylon
+  uhmwpe_role: none
+  uhmwpe_content:
+    published: false
+    statement: tomtoc lists ballistic nylon beside X-Pac VX21 on the Aviator-T35, with no denier.
+    source: tomtoc-aviator-t35-1-5l
+  in_uhmwpe_section:
+    decision: not-applicable
+    reasons: Not a UHMWPE fabric.
+cordura-840d-ballistic-nylon:
+  name: 840D CORDURA ballistic nylon
+  maker: CORDURA brand; mill not stated
+  family: nylon
+  uhmwpe_role: none
+  uhmwpe_content:
+    published: false
+    statement: tomtoc lists CORDURA 840D Ballistic Nylon on the UrbanEX-T77.
+    source: tomtoc-urbanex-t77-22l-cordura
+  in_uhmwpe_section:
+    decision: not-applicable
+    reasons: Not a UHMWPE fabric.
+polyester-400d-recycled:
+  name: 400D recycled polyester
+  maker: Mill not stated
+  family: polyester
+  fibre: recycled polyester
+  uhmwpe_role: none
+  uhmwpe_content:
+    published: false
+    statement: tomtoc lists 400D×400D RPET on the Aviator-T33 and recycled 400D polyester on the Aviator-T37.
+    source: tomtoc-aviator-t33-1-5l
+  in_uhmwpe_section:
+    decision: not-applicable
+    reasons: Not a UHMWPE fabric.
+  checks:
+  - date: '2026-12-25'
+    source: tomtoc-aviator-t33-1-5l
+    basis: page
+    method: 'Maker product page: "400D×400D RPET".'
+    fields: [name, uhmwpe_role]
+  - date: '2026-12-25'
+    source: tomtoc-aviator-t37-1-3l
+    basis: page
+    method: 'Maker product page: "Durable recycled 400D polyester construction".'
+    fields: [name_as_written]
+polyester-400d:
+  name: 400D polyester
+  maker: Mill not stated
+  family: polyester
+  uhmwpe_role: none
+  uhmwpe_content:
+    published: false
+    statement: tomtoc lists PFAS-free, splash-resistant 400D polyester on the UrbanEX-T77.
+    source: tomtoc-urbanex-t77-22l
+  in_uhmwpe_section:
+    decision: not-applicable
+    reasons: Not a UHMWPE fabric.
+polyester-840d:
+  name: 840D polyester
+  maker: Mill not stated
+  family: polyester
+  uhmwpe_role: none
+  uhmwpe_content:
+    published: false
+    statement: tomtoc lists 840D polyester for the base of the UrbanEX-T77.
+    source: tomtoc-urbanex-t77-22l
+  in_uhmwpe_section:
+    decision: not-applicable
+    reasons: Not a UHMWPE fabric.
+minaal-picton-600d-v2:
+  name: Picton v2 600D
+  maker: Minaal; mill not stated
+  family: polyester
+  fibre: recycled polyester
+  uhmwpe_role: none
+  uhmwpe_content:
+    published: false
+    statement: Minaal says Picton v2 is made from recycled plastic bottles.
+    source: minaal-crossbody-2-0
+  in_uhmwpe_section:
+    decision: not-applicable
+    reasons: Not a UHMWPE fabric.
+  checks:
+  - date: '2026-12-26'
+    source: minaal-crossbody-2-0
+    basis: page
+    method: 'Maker product page: "made from recycled plastic bottles". It names no fibre.'
+    fields: [name, uhmwpe_role]
+  - date: '2026-12-26'
+    source: pack-hacker-minaal-crossbody-2-0
+    basis: page
+    method: 'Review of the Crossbody 2.0: "600D recycled polyester from plastic bottles".'
+    fields: [name_as_written]
+patagonia-300d-recycled-polyester-tpu:
+  name: 300D recycled polyester ripstop with TPU laminate
+  maker: Patagonia; mill not stated
+  family: polyester
+  fibre: 100% postconsumer recycled polyester
+  construction: 300-denier ripstop at 8.7 oz with a recycled TPU-film laminate
+  uhmwpe_role: none
+  uhmwpe_content:
+    published: false
+    statement: Patagonia lists the body as 8.7-oz 300-denier 100% postconsumer recycled polyester ripstop with a postindustrial recycled TPU-film laminate.
+    source: patagonia-black-hole-mlc-45l
+  in_uhmwpe_section:
+    decision: not-applicable
+    reasons: Recycled polyester with a TPU film; no UHMWPE is listed.
+  checks:
+  - date: '2026-12-25'
+    source: patagonia-black-hole-mlc-45l
+    basis: page
+    method: Materials on the maker's product page.
+    fields: [name, uhmwpe_role]
+patagonia-900d-recycled-polyester-tpu:
+  name: 900D recycled polyester ripstop with TPU laminate
+  maker: Patagonia; mill not stated
+  family: polyester
+  fibre: 100% postconsumer recycled polyester
+  construction: 900-denier ripstop at 14.1 oz with a recycled TPU-film laminate
+  uhmwpe_role: none
+  uhmwpe_content:
+    published: false
+    statement: Patagonia lists the body as 14.1-oz 900-denier 100% postconsumer recycled polyester ripstop with a postindustrial recycled TPU-film laminate.
+    source: patagonia-black-hole-duffel-40l
+  in_uhmwpe_section:
+    decision: not-applicable
+    reasons: Recycled polyester with a TPU film; no UHMWPE is listed.
+  checks:
+  - date: '2026-12-25'
+    source: patagonia-black-hole-duffel-40l
+    basis: page
+    method: Materials on the maker's product page.
+    fields: [name, uhmwpe_role]
 cordura-recor-rn66-nylon:
   name: re/cor RN66 nylon
   maker: CORDURA brand; mill not stated
@@ -2041,6 +2168,196 @@ cordura-recor-rn66-nylon:
     basis: page
     method: Body fabric on the maker's product page.
     fields: [name, uhmwpe_role]
+piorama-900d-nylon:
+  name: 900D nylon
+  maker: Piorama; mill not stated
+  family: nylon
+  uhmwpe_role: none
+  uhmwpe_content:
+    published: false
+    statement: Piorama lists 900D nylon on the Delta.
+    source: piorama-delta
+  in_uhmwpe_section:
+    decision: not-applicable
+    reasons: Not a UHMWPE fabric.
+  checks:
+  - date: '2026-12-25'
+    source: piorama-delta
+    basis: page
+    method: Fabric on the maker's product page.
+    fields: [name, uhmwpe_role]
+matador-50d-nylon-mini-ripstop:
+  name: 50D nylon mini ripstop
+  maker: Matador; mill not stated
+  family: nylon
+  construction: 50D nylon mini ripstop with a PFAS-free UTS waterproof coating
+  uhmwpe_role: none
+  uhmwpe_content:
+    published: false
+    statement: Matador lists 50D nylon mini ripstop beside its UHMWPE-reinforced 70D Robic on the FreeFly.
+    source: matador-freefly-packable-duffle
+  in_uhmwpe_section:
+    decision: not-applicable
+    reasons: Not a UHMWPE fabric.
+  checks:
+  - date: '2026-12-26'
+    source: matador-freefly-packable-duffle
+    basis: page
+    method: "Materials on the maker's archived product page."
+    fields: [name, uhmwpe_role]
+nylon-840d-recycled-ripstop:
+  name: 840D recycled ripstop nylon
+  maker: Mill not stated
+  family: nylon
+  fibre: recycled nylon
+  construction: 840D ripstop nylon from 100% recycled fibre
+  uhmwpe_role: none
+  uhmwpe_content:
+    published: false
+    statement: Cotopaxi lists 100% recycled 840D ripstop nylon on the Allpa 50L.
+    source: cotopaxi-allpa-50l-adventure-travel-pack-uk
+  in_uhmwpe_section:
+    decision: not-applicable
+    reasons: Not a UHMWPE fabric.
+  checks:
+  - date: '2026-12-26'
+    source: cotopaxi-allpa-50l-adventure-travel-pack-uk
+    basis: page
+    method: Shell 2 in the specs on the maker's UK page.
+    fields: [name, uhmwpe_role]
+polyester-300d-recycled:
+  name: 300D recycled polyester
+  maker: Mill not stated
+  family: polyester
+  fibre: 100% recycled polyester
+  construction: 300-denier
+  uhmwpe_role: none
+  uhmwpe_content:
+    published: false
+    statement: Osprey lists the body as 100% recycled 300D polyester.
+    source: osprey-daylite-sling
+  in_uhmwpe_section:
+    decision: not-applicable
+    reasons: Recycled polyester; no UHMWPE is listed.
+  checks:
+  - date: '2026-12-10'
+    source: osprey-daylite-sling
+    basis: page
+    method: Materials on the maker's product page.
+    fields: [name, uhmwpe_role]
+polyester-300d-recycled-ripstop:
+  name: 300D recycled polyester ripstop
+  maker: Mill not stated
+  family: polyester
+  fibre: 100% recycled polyester
+  construction: 300-denier ripstop
+  uhmwpe_role: none
+  uhmwpe_content:
+    published: false
+    statement: Osprey lists the body as 100% recycled 300D polyester w/ ripstop.
+    source: osprey-daylite-plus-20l
+  in_uhmwpe_section:
+    decision: not-applicable
+    reasons: Recycled polyester; no UHMWPE is listed.
+  checks:
+  - date: '2026-12-10'
+    source: osprey-daylite-plus-20l
+    basis: page
+    method: Materials on the maker's product page.
+    fields: [name, uhmwpe_role]
+polyester-600d-recycled-heathered:
+  name: 600D recycled heathered polyester
+  maker: Mill not stated
+  family: polyester
+  fibre: 100% recycled polyester
+  construction: 600-denier heathered
+  uhmwpe_role: none
+  uhmwpe_content:
+    published: false
+    statement: Osprey lists the body as 100% recycled 600D heathered polyester.
+    source: osprey-daylite-plus-20l-driftshade
+  in_uhmwpe_section:
+    decision: not-applicable
+    reasons: Recycled polyester; no UHMWPE is listed.
+  checks:
+  - date: '2026-12-10'
+    source: osprey-daylite-plus-20l-driftshade
+    basis: page
+    method: Materials on the maker's product page.
+    fields: [name, uhmwpe_role]
+nylon-210d-recycled-high-tenacity:
+  name: 210D recycled high-tenacity nylon
+  maker: Mill not stated
+  family: nylon
+  fibre: 100% recycled nylon
+  construction: 210-denier high-tenacity
+  uhmwpe_role: none
+  uhmwpe_content:
+    published: false
+    statement: Osprey lists the body as 100% recycled 210D high-tenacity nylon.
+    source: osprey-farpoint-40
+  in_uhmwpe_section:
+    decision: not-applicable
+    reasons: Recycled nylon; no UHMWPE is listed.
+  checks:
+  - date: '2026-12-10'
+    source: osprey-farpoint-40
+    basis: page
+    method: Materials on the maker's product page.
+    fields: [name, uhmwpe_role]
+osprey-nanotough-630d-nylon:
+  name: NanoTough 630D nylon
+  maker: Osprey; mill not stated
+  family: nylon
+  fibre: 100% recycled nylon
+  construction: 630-denier high-tenacity ripstop, coated with carbonate
+  uhmwpe_role: none
+  uhmwpe_content:
+    published: false
+    statement: Osprey lists the body as 630D NanoTough, a 100% recycled high-tenacity nylon with ripstop, coated with carbonate.
+    source: osprey-transporter-expandable-travel-pack-26-6
+  in_uhmwpe_section:
+    decision: not-applicable
+    reasons: Recycled nylon; no UHMWPE is listed.
+  checks:
+  - date: '2026-12-10'
+    source: osprey-transporter-expandable-travel-pack-26-6
+    basis: page
+    method: Materials on the maker's product page.
+    fields: [name, uhmwpe_role]
+piorama-vinta-400d-nylon:
+  name: Vinta 400D nylon
+  maker: Piorama; mill not stated
+  family: nylon
+  fibre: Nylon
+  construction: 400-denier
+  uhmwpe_role: none
+  uhmwpe_content:
+    published: false
+    statement: Piorama lists 400D Vinta nylon on the Adjustable Bag A10.
+    source: piorama-adjustable-bag-a10
+  in_uhmwpe_section:
+    decision: not-applicable
+    reasons: Not a UHMWPE fabric.
+  checks:
+  - date: '2026-12-25'
+    source: piorama-adjustable-bag-a10
+    basis: page
+    method: Materials on the maker's product page.
+    fields: [name, uhmwpe_role]
+nova-nylon:
+  name: Nova Nylon
+  maker: Bellroy
+  family: nylon
+  fibre: recycled nylon
+  uhmwpe_role: none
+  uhmwpe_content:
+    published: false
+    statement: Bellroy lists Nova Nylon under recycled nylon and says it is made with 100% recycled industrial nylon.
+    source: https://bellroy.com/our-materials
+  in_uhmwpe_section:
+    decision: not-applicable
+    reasons: Nova Nylon is outside the UHMWPE section.
 embertex-nylon-6:
   name: EMBERTEX
   maker: Black Ember

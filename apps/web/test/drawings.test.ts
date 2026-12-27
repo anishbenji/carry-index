@@ -43,6 +43,7 @@ import {
   checkBodyCentre,
   DRAWING_FAMILIES,
   DRAWINGS,
+  DRAWN_HEIGHTS,
   drawingClass,
   drawingFile,
   EXTRA_VIEWS,
@@ -1017,7 +1018,11 @@ describe("loadDrawings", () => {
   it("draws the sizes of one product in one class, each no more than 5 % over its class's limit", () => {
     const drawn = catalogue.models.filter((model) => slugs.includes(model.slug));
     const longest = (model: (typeof drawn)[number]) =>
-      Math.max(...model.builds.flatMap(({ dimensionsMm: size }) => (size ? [size.height, size.width] : [])));
+      Math.max(
+        ...model.builds.flatMap(({ dimensionsMm: size }) =>
+          size ? [DRAWN_HEIGHTS[model.slug] ?? size.height, size.width] : [],
+        ),
+      );
     const classOf = (model: (typeof drawn)[number]) =>
       drawingClass(
         model.slug,
@@ -1079,9 +1084,12 @@ describe("loadDrawings", () => {
         "evergoods-civic-access-sling-2l-x-pac-x42",
       ],
       "niid-neo-n1l": ["niid-neo-n1l-neo-shield"],
+      // Taller for its width in the maker's photo than its published size.
+      "patagonia-black-hole-duffel-40l": ["patagonia-black-hole-duffel-40l-900d"],
       "peak-design-travel-duffel-50l": ["travel-duffel-50l-versa-shell-600d", "travel-duffel-50l-x-pac-vx21"],
       "peak-design-travel-duffel-65l": ["travel-duffel-65l-versa-shell-600d"],
       "peak-design-travel-duffel-80l": ["travel-duffel-80l-versa-shell-600d"],
+      "piorama-adjustable-bag-a10": ["piorama-adjustable-bag-a10"],
       "thule-aion-sling-2l": ["thule-aion-sling-2l-waxed-p600-canvas"],
     };
     // Each version against the set it is drawn by: its own, or else the bag's; and the expanded set against that size.
@@ -1095,7 +1103,9 @@ describe("loadDrawings", () => {
           const code = DRAWINGS[key] ?? "";
           const [edges, box] = [BODY_EDGES[code], BODY_BOXES[code]?.front];
           if (!edges || !box || !size) return [];
-          const ratio = (((edges[1] - edges[0]) / (box[1] - box[0])) * size.height) / size.width;
+          // The height line is as long as the height the bag is drawn at, published or not.
+          const tall = DRAWN_HEIGHTS[slug] ?? size.height;
+          const ratio = (((edges[1] - edges[0]) / (box[1] - box[0])) * tall) / size.width;
           return Math.max(ratio, 1 / ratio) > 1.12 ? [[key, build.slug]] : [];
         });
       }),
@@ -1119,6 +1129,11 @@ describe("drawing classes", () => {
     const published = [{ height: 640, width: 280 }];
     expect(drawingClass("made-up", published)).toBe(800);
     expect(drawingClass("heimplanet-carry-essentials-commuter-pack-18l", published)).toBe(600);
+  });
+
+  // The other tests read the table, so a changed height would pass them. The owner approved each row and its height.
+  it("draws only the bags the owner approved at another height, each at the height approved", () => {
+    expect(DRAWN_HEIGHTS).toEqual({ "heimplanet-carry-essentials-commuter-pack-18l": 475 });
   });
 
   it("stops on a bag wider than tall whose body's edges are missing or not even about its middle", () => {
@@ -1155,6 +1170,13 @@ describe("drawingKeys: the sets a catalogue's bags need", () => {
     expect(drawingKeys([{ ...pack, drawings: [] }])).toEqual(["example-pack"]);
   });
 
+  it("needs a set for the expanded size only when a drawing is marked as expanded", () => {
+    const own = { ...pack, drawings: [{}, { expanded: false }] };
+    const expanding = { ...pack, drawings: [{}, { expanded: true }, { expanded: true }] };
+    expect(drawingKeys([own])).toEqual(["example-pack"]);
+    expect(drawingKeys([expanding])).toEqual(["example-pack", "example-pack#expanded"]);
+  });
+
   it("refuses a drawing of a version the bag does not have, another bag's included", () => {
     for (const version of ["example-pouch-gold", "example-pack"])
       expect(() => drawingKeys([{ ...pouch, drawings: [{}, { version }] }, pack])).toThrow(
@@ -1167,6 +1189,7 @@ describe("drawingKeys: the sets a catalogue's bags need", () => {
     ["an unknown bag's version", [...needed, "example-tote#example-pouch-white"]],
     ["an unknown version", [...needed, "example-pouch#example-pouch-gold"]],
     ["a real version no drawing names", [...needed, "example-pouch#example-pouch-black"]],
+    ["an expanded size no drawing is marked with", [...needed, "example-pack#expanded"]],
     ["a bag's own set missing", needed.filter((key) => key !== "example-pouch")],
     ["a version's set missing", needed.filter((key) => !key.includes("#"))],
   ])("does not match a table with %s", (_, keys) => {

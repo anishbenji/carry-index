@@ -85,6 +85,62 @@ for (const { path, width, part } of LISTS.flatMap((path) =>
     await page.close();
   });
 
+// Safari sends no click for a tap whose mark is taken out of the page, even to be put straight back, before the click.
+test("a tap on a chosen or a compared bag leaves its mark in place until the click", { tag: "@once" }, async ({
+  browser,
+  baseURL,
+}) => {
+  const page = await browser.newPage({ baseURL: baseURL ?? "", hasTouch: true, viewport: { width: 390, height: 844 } });
+  const errors = await watch(page);
+  await gotoReady(page, "/slings#map");
+  const plot = page.locator("#vplot");
+  await plot.scrollIntoViewIfNeeded();
+  const pick = plot.locator("select");
+  await expect(plot.locator("[data-point]").first()).toBeVisible();
+  const tap = async (id: string) => {
+    const mark = plot.locator(`[data-point="${id}"]`);
+    await mark.evaluate((g) => {
+      g.scrollIntoView({ block: "center" });
+      const seen: string[] = [];
+      Object.assign(window, { seen });
+      const moves = new MutationObserver((all) => {
+        if (all.some((m) => [...m.removedNodes].includes(g))) seen.push("moved");
+      });
+      moves.observe(g.parentNode as Node, { childList: true });
+      window.addEventListener("pointerdown", () => seen.push("down"), { capture: true, once: true });
+      // The mark may move once the click has chosen its bag.
+      const click = () => {
+        seen.push("click");
+        moves.disconnect();
+      };
+      window.addEventListener("click", click, { capture: true, once: true });
+    });
+    const box = await mark.locator(".build-dot").last().boundingBox();
+    if (!box) throw Error("missing dot");
+    await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
+    await expect
+      .poll(() => page.evaluate(() => (window as unknown as { seen: string[] }).seen))
+      .toEqual(["down", "click"]);
+    await expect(pick).toHaveValue(id);
+  };
+  await pick.selectOption("0");
+  await tap("0");
+  for (const id of ["1", "2"]) {
+    await pick.selectOption(id);
+    await plot.getByRole("button", { name: "Add to compare" }).tap();
+  }
+  await pick.selectOption("-1");
+  await tap("1");
+  // An iPad with a trackpad: its pointer rests on a mark while a finger taps.
+  await pick.selectOption("-1");
+  await expect(plot.locator("output")).not.toHaveClass(/pinned/);
+  await plot.locator('[data-point="1"] .build-dot').last().hover();
+  await expect(plot.locator("output")).toHaveClass(/pinned/);
+  await tap("1");
+  expect(errors).toEqual([]);
+  await page.close();
+});
+
 test("the chart retries its module and data, follows the list and keeps the selection across units", async ({
   page,
 }) => {
@@ -266,7 +322,7 @@ for (const [path, width] of LISTS.flatMap((path) => [390, 1280].map((width) => [
       if (path === "/backpacks")
         // Counts the bags without a name, so a new bag that has one changes nothing here. Picking or tapping one shows it.
         await expect(svg.locator("[data-point]:not(:has(text))")).toHaveCount(
-          width === 390 ? { "g/L": 79, "L/lb": 78 }[unit] : 36,
+          width === 390 ? { "g/L": 103, "L/lb": 103 }[unit] : 66,
         );
       else {
         const unnamed = await svg
@@ -278,27 +334,50 @@ for (const [path, width] of LISTS.flatMap((path) => [390, 1280].map((width) => [
                 ?.textContent?.trim(),
             ),
           );
-        // The owner accepted these without a name (24 Dec 2026; with hip packs, 26 Dec 2026). Picking or tapping one
-        // still shows it.
+        // The owner accepted these without a name (24 Dec 2026; with hip packs, 26 Dec 2026), and left
+        // those of later bags to the content director. Picking or tapping one still shows it.
         const accepted =
           width === 390
             ? [
                 "ALPAKA Flight Sling Pro (2.5L)",
                 "ALPAKA Momentum Sling",
                 "Aer Day Sling 4",
+                "Aer Pro Sling",
                 "Aer Street Sling",
+                "Bellroy Venture Ready Sling 2.5L",
+                "Bellroy Venture Travel Crossbody 3L",
                 "Fyro Citta Sling 1L",
+                "Fyro Citta Sling 3L",
+                "Minaal Crossbody 2.0 Bag",
                 "Moment Everything Sling 4L",
                 "Peak Design City Sling 2L",
                 "Pioneer Carry A4U Sling 2.0",
-                ...(unit === "L/lb" ? ["Rework Gear Toshi Sling 6L V2"] : []),
+                ...(unit === "g/L" ? ["Rework Gear Toshi Sling 6L V2"] : []),
                 "Thule Aion Sling Bag 2L",
+                "tomtoc Aviator-T33 Chest Bag 1.5L",
+                "tomtoc Aviator-T33 Chest Bag 2.5L",
+                "tomtoc Aviator-T35 X-Pac Chest Bag 1.5L",
+                "tomtoc Aviator-T35 X-Pac Chest Bag 2.5L",
+                "tomtoc Aviator-T35 X-Pac Chest Bag 3.5L",
+                "tomtoc Aviator-T37 Travel Crossbody Bag 1.3L",
                 "tomtoc Explorer-T21 Sling Bag S",
               ]
-            : ["Peak Design City Sling 2L"];
+            : [
+                "ALPAKA Flight Sling (2L)",
+                "Bellroy Venture Ready Sling 2.5L",
+                "Bellroy Venture Ready Sling 4L",
+                "Bellroy Venture Travel Crossbody 3L",
+                "Peak Design City Sling 2L",
+                "tomtoc Aviator-T33 Chest Bag 3.5L",
+                "tomtoc Aviator-T35 X-Pac Chest Bag 1.5L",
+              ];
         // The owner accepted this one on a phone (27 Dec 2026: "Yes for 1-9").
         const pouches = width === 390 ? ["EVERGOODS CIVIC Access Pouch 1L"] : [];
-        expect(unnamed.sort()).toEqual(path === "/slings" ? accepted : path === "/pouches" ? pouches : []);
+        // These two overlap on a phone.
+        const duffels = width === 390 ? ["Matador 30L Packable Duffel", "Matador FreeFly Packable Duffle"] : [];
+        expect(unnamed.sort()).toEqual(
+          path === "/slings" ? accepted : path === "/pouches" ? pouches : path === "/duffels" ? duffels : [],
+        );
       }
     }
   });

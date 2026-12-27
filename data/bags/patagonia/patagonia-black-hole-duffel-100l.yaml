@@ -1,0 +1,178 @@
+model:
+  id: patagonia-black-hole-duffel-100l
+  brand: patagonia
+  label: Black Hole Duffel 100L
+  family: Black Hole Duffel
+  category: duffel
+  carry_modes:
+  - hand
+  - backpack_straps
+  use:
+  - travel
+  build_class: structured
+  drawings:
+  - file: drawings/patagonia-black-hole-duffel-100l/sketch/patagonia-black-hole-duffel-100l-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/patagonia-black-hole-duffel-100l/sketch/patagonia-black-hole-duffel-100l-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/patagonia-black-hole-duffel-100l/sketch/patagonia-black-hole-duffel-100l-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews:
+  - source: outdoorgearlab-patagonia-black-hole-duffel
+    covers: Tested this size too. Points to the 100L for "the bulkiest gear". Says this size has compression straps.
+    used_for: []
+  pitch:
+    text: "A duffel for long trips with bulky equipment."
+    basis: ours
+    decided: '2026-12-26'
+    source: patagonia-black-hole-duffel-100l
+variants:
+- id: patagonia-black-hole-duffel-100l-900d
+  name: Black Hole Duffel 100L
+  short_name: 900D polyester
+  page: patagonia-black-hole-duffel-100l-us
+  link:
+    url: https://www.patagonia.com/product/black-hole-duffel-bag-100-liters/49353.html
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell:
+    - patagonia-900d-recycled-polyester-tpu
+    shell_as_written: 14.1-oz 900-denier 100% postconsumer recycled polyester ripstop with a postindustrial recycled
+      TPU-film laminate
+    lining: 3-oz 200-denier 100% recycled polyester plain weave with a PU coating
+  volume_l: 100
+  weight_g: 1595
+  dims_cm:
+    h: 34
+    w: 74
+    d: 38
+  as_written:
+    weight: 1595g (56.26 oz)
+    volume: 100L
+    dims: 74 x 38 x 34 (cm, AU size guide)
+  units:
+    weight:
+      metric:
+        g: 1595
+        from: maker
+      imperial:
+        lb: 3.52
+        shown: 56.26 oz
+        from: maker
+    dims:
+      metric:
+        cm:
+        - 34
+        - 74
+        - 38
+        from: maker
+      imperial:
+        in:
+        - 13.4
+        - 29.1
+        - 15
+        from: converted
+  price:
+    amount: 225
+    currency: USD
+    seller: patagonia
+  made_in: Vietnam
+  warranty: Patagonia guarantees everything it makes and offers a repair, replacement or refund.
+  colourways:
+  - name: Berry Fig
+    shell: patagonia-900d-recycled-polyester-tpu
+  - name: Smolder Blue w/Amanita Red
+    shell: patagonia-900d-recycled-polyester-tpu
+  - name: Black w/Black
+    shell: patagonia-900d-recycled-polyester-tpu
+  - name: Birch White
+    shell: patagonia-900d-recycled-polyester-tpu
+  checks:
+  - date: '2026-12-25'
+    source: patagonia-black-hole-duffel-100l
+    basis: page
+    method: Patagonia Australia page for style 49353, tagged season S26, with the size guide on the same page for
+      dimensions.
+    fields:
+    - name
+    - fabric.shell
+    - volume_l
+    - weight_g
+    - dims_cm
+    - made_in
+  - date: '2026-12-25'
+    source: patagonia-ironclad-guarantee
+    basis: page
+    method: Brand-wide guarantee page.
+    fields:
+    - warranty
+  - date: '2026-12-27'
+    source: patagonia-black-hole-duffel-100l-us
+    basis: page
+    method: Patagonia US product page, read in a browser.
+    note: The page gives two weights, 1,595 g and 1,640 g. It gives the size as 80 x 50 x 37 cm, which would hold 148 L. The weight and size come from the Australian page and its size guide.
+    fields:
+    - volume_l
+    - price
+    - colourways
+  - date: '2026-12-27'
+    source: patagonia-black-hole-duffel-100l-us
+    basis: page
+    method: Stock on Patagonia's US product page.
+    fields:
+    - colourways
+    note: All four colours were in stock on 27 Dec 2026.
+  card:
+    opens:
+      value: top
+      words: Zipped lid
+      basis: page
+      source: patagonia-black-hole-duffel-100l
+      read: '2026-12-26'
+      quote: 'interior mesh lid pockets keep essentials organised'
+    laptop_access: null
+    laptop_fits: null
+    zips: []
+    max_load: null
+    hip_belt: null
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets: null
+    hidden_pocket: null
+    luggage_pass_through: null
+features:
+- id: patagonia-black-hole-duffel-100l-feature
+  text: "The whole duffel packs into its side pocket to save cupboard space."
+  scope: design
+  status: approved
+  sources:
+  - patagonia-black-hole-duffel-100l
+  applies_to:
+  - patagonia-black-hole-duffel-100l-900d
+claims:
+- id: patagonia-black-hole-duffel-100l-note-weight
+  kind: note
+  text: "On 27 Dec 2026, Patagonia’s page did not say whether the 1,595 g includes the removable backpack straps."
+  support: "Patagonia's product page"
+  scope: general
+  basis: unstated
+  about: weight_g
+  sources:
+  - patagonia-black-hole-duffel-100l
+  observed_on:
+  - patagonia-black-hole-duffel-100l-900d
+  status: approved

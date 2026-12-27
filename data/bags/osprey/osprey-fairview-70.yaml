@@ -1,0 +1,145 @@
+model:
+  id: osprey-fairview-70
+  brand: osprey
+  label: Fairview 70
+  family: Fairview
+  category: backpack
+  sub_styles: [travel-pack]
+  carry_modes: [backpack_straps, hand]
+  use: [travel]
+  build_class: structured
+  drawings:
+  - file: drawings/osprey-fairview-70/sketch/osprey-fairview-70-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/osprey-fairview-70/sketch/osprey-fairview-70-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/osprey-fairview-70/sketch/osprey-fairview-70-sketch-open.svg
+    kind: drawing
+    view: open
+    label: Main compartment
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews:
+  - source: creative-bloq-osprey-fairview-70
+    covers: "Used for two months; \"compact enough to be super portable\". Its older 13 L zip-on daypack felt small."
+    used_for: []
+  pitch:
+    text: "A women’s travel pack with a detachable bag for day trips."
+    basis: ours
+    decided: '2026-12-26'
+    source: osprey-fairview-70
+variants:
+- id: osprey-fairview-70-nylon-210d-recycled-high-tenacity
+  name: Fairview 70
+  short_name: 210D nylon
+  page: osprey-fairview-70
+  link:
+    url: https://www.osprey.com/fairviewtm-70-travel-pack
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell:
+    - nylon-210d-recycled-high-tenacity
+    shell_as_written: "100% recycled 210D high-tenacity nylon, DWR treatment made without PFAS"
+  volume_l: 70
+  weight_g: 2000
+  dims_cm:
+    h: 66
+    w: 38
+    d: 46
+  as_written:
+    weight: "4.41 LBS."
+    volume: "70 L"
+    dims: "26H X 15W X 18.1D IN."
+  units:
+    weight:
+      metric: { g: 2000, from: maker }
+      imperial: { lb: 4.41, from: maker }
+    dims:
+      metric: { cm: [66, 38, 46], from: maker }
+      imperial: { in: [26, 15, 18.1], from: maker }
+  price:
+    amount: 275
+    currency: USD
+    seller: osprey
+  warranty: Osprey repairs or replaces a damaged bag at no cost.
+  colourways:
+  - name: Black
+  - name: Sawdust-Olive Tan
+  - name: Cascade Blue-Torrent Blue
+  checks:
+  - date: '2026-12-26'
+    source: osprey-fairview-70
+    basis: page
+    method: "Osprey US product page, archived copy of 15 Apr 2026, opened 2026-12-26."
+    fields: [fabric.shell]
+  - date: '2026-12-27'
+    source: osprey-all-mighty-guarantee
+    basis: page
+    method: "Osprey's US guarantee page, read in a browser."
+    fields: [warranty]
+  - date: '2026-12-27'
+    source: osprey-fairview-70
+    basis: page
+    method: "Osprey US product page, read in a browser."
+    fields: [name, volume_l, weight_g, dims_cm, price, colourways]
+  - date: '2026-12-27'
+    source: osprey-fairview-70
+    basis: page
+    method: "Stock on Osprey's US product page."
+    fields: [colourways]
+    note: "All three colours were out of stock on 27 Dec 2026."
+  card:
+    opens:
+      value: front_panel
+      words: Front-loading
+      basis: page
+      source: osprey-fairview-70
+      read: '2026-12-26'
+      quote: 'Large front panel access to main compartment'
+    laptop_access: null
+    laptop_fits: null
+    zips:
+    - words: Lockable main zip
+      basis: page
+      source: osprey-fairview-70
+      read: '2026-12-26'
+      quote: 'Lockable sliders on main compartment zipper'
+    max_load: null
+    hip_belt:
+      value: included
+      words: stowable
+      basis: page
+      source: osprey-fairview-70
+      read: '2026-12-26'
+      quote: 'Zip-away backpanel, harness and hipbelt'
+    load_lifters: null
+    frame_sheet:
+      value: true
+      basis: page
+      source: osprey-fairview-70
+      read: '2026-12-26'
+      quote: 'Atilon framesheet distributes load across the entire backpanel to the peripheral frame'
+    bottle_pockets: null
+    hidden_pocket: null
+    luggage_pass_through: null
+features:
+- id: osprey-fairview-70-feature
+  text: "The frame directs the weight of a full pack down to your hip belt."
+  scope: design
+  status: approved
+  sources:
+  - osprey-fairview-70
+  applies_to:
+  - osprey-fairview-70-nylon-210d-recycled-high-tenacity
+claims: []

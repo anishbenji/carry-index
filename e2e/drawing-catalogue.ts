@@ -10,7 +10,7 @@ import { drawingViews } from "../apps/web/src/drawing-scale.ts";
 import type { DrawingPanelSet } from "../apps/web/src/drawing-sets.ts";
 import { drawingPanels, openingKey, setKey } from "../apps/web/src/drawing-sets.ts";
 import type { Drawing, View, ViewBox } from "../apps/web/src/drawings.ts";
-import { drawingFile } from "../apps/web/src/drawings.ts";
+import { DRAWN_HEIGHTS, drawingFile } from "../apps/web/src/drawings.ts";
 import { FABRIC_PAGES, listPath } from "../apps/web/src/routes.ts";
 import type { PublicModel } from "../packages/schema/src/public.ts";
 
@@ -113,6 +113,15 @@ export function setPanel(key: string): DrawingPanelSet | undefined {
   return panel;
 }
 
+/** The sets a bag's page shows along with this one, itself included, in its order: both sizes of an expanding bag. */
+export function setsShown(key: string): string[] {
+  const place = setPanel(key)?.places[0];
+  if (place === undefined) return [key];
+  return drawingPanels(bagOfSet(key))
+    .filter(({ places }) => places.includes(place))
+    .map((panel) => panel.key);
+}
+
 /** The drawings on a bag's listing card, which shows one set. */
 export const cardDrawings = (slug: string): PublicModel["drawings"] => setDrawings(openingKey(bagOfSet(slug)));
 
@@ -172,8 +181,16 @@ export function drawnIsoHeight(
 /** A list's scale for a set, in px on a desktop for each published mm: 192 px for its class's longest side. */
 export const listScale = (key: string): number => 192 / (exportedDrawingSets()[key]?.limit ?? Number.NaN);
 
+/** A published size of a set's bag, with the height the bag is drawn at: its `DRAWN_HEIGHTS` row where it has one. */
+export const sizeDrawn = <S extends { height: number }>(key: string, size: S): S => ({
+  ...size,
+  height: DRAWN_HEIGHTS[key.replace(/#.*/, "")] ?? size.height,
+});
+
 /** A height line over the body beside it: a bag wider than tall is drawn by its width, and its line by its height. */
 export function heightLineShare(key: string, size: { height: number; width: number } | null | undefined): number {
   const aspect = exportedDrawingSets()[key]?.front.aspect;
-  return size && aspect && size.width > size.height ? (size.height * aspect) / size.width : 1;
+  if (!size || !aspect) return 1;
+  const { height, width } = sizeDrawn(key, size);
+  return width > height ? (height * aspect) / width : 1;
 }
