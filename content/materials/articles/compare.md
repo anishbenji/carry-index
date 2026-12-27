@@ -142,7 +142,7 @@ In Extremtextil's per-metre listings, coated 500D CORDURA is at the low end, ECO
 
 ### Coated nylon and polyester
 
-SectionHiker found woven nylon quieter than a laminate *(reviewer)* [^34]. On 5 Mar 2025, ULA Equipment said its Robic nylon was easier to repair than ULTRA *(maker claim)* [^44]. Patch tapes are made for it [^45]. But the face soaks up water, and the PU coating eventually goes sticky [^46][^47]. [Nylon](/fabrics/nylon) · [Polyester](/fabrics/polyester)
+SectionHiker found woven nylon quieter than a laminate *(reviewer)* [^34]. On 5 Mar 2025, ULA Equipment said its ROBIC nylon was easier to repair than ULTRA *(maker claim)* [^44]. Patch tapes are made for it [^45]. But the face soaks up water, and the PU coating eventually goes sticky [^46][^47]. [Nylon](/fabrics/nylon) · [Polyester](/fabrics/polyester)
 
 ### Waxed canvas
 
