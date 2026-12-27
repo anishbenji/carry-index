@@ -166,18 +166,22 @@ test("tapping a pile of bags reaches each of them, the one aimed at first", { ta
     }));
   });
   const main = (bag: string) => marks.find((m) => m.id === bag)?.dots.at(-1) ?? { x: Number.NaN, y: Number.NaN };
+  /** Where the last tap fell on the drawing. */
+  let landed = { x: 0, y: 0 };
   const tap = async (x: number, y: number) => {
     const box = await plot.locator("svg.chart").boundingBox();
     if (!box) throw Error("missing chart");
-    await page.touchscreen.tap(box.x + x, box.y + y);
+    // Safari cuts a tap down to a whole pixel, which can bring another bag nearer: tap on whole ones.
+    const at = [Math.round(box.x + x), Math.round(box.y + y)] as const;
+    await page.touchscreen.tap(...at);
+    landed = { x: at[0] - box.x, y: at[1] - box.y };
     return pick.inputValue();
   };
   await plot.locator(`[data-point="${gr0}"]`).evaluate((bag) => bag.scrollIntoView({ block: "center" }));
 
   // Two bags with overlapping marks: a tap nearer the first, then one on the middle of the second, under 3 px away.
   const [aim, beside] = [main(gr0), main(ruck)];
-  const far = Math.hypot(beside.x - aim.x, beside.y - aim.y);
-  const step = Math.min(2.5, far * 0.9) / far;
+  const step = 2 / Math.hypot(beside.x - aim.x, beside.y - aim.y);
   expect(await tap(aim.x + (beside.x - aim.x) * step, aim.y + (beside.y - aim.y) * step)).toBe(ruck);
   expect(await tap(aim.x, aim.y)).toBe(gr0);
 
@@ -194,10 +198,13 @@ test("tapping a pile of bags reaches each of them, the one aimed at first", { ta
     await page.evaluate((by) => scrollBy(0, by), taps % 2 ? -40 : 40);
     return chosen;
   };
-  // Each bag once, then the first again, and the same way round a second time.
-  const round: string[] = [];
+  // Each bag once, the nearest to the first tap first, then the first again, and the same way round a second time.
+  const round = [await next()];
+  const { x, y } = landed;
   for (let bag = await next(); !round.includes(bag); bag = await next()) round.push(bag);
-  expect(round).toEqual(expect.arrayContaining(pile));
+  const away = (bag: string) =>
+    Math.min(...(marks.find((m) => m.id === bag)?.dots ?? []).map((d) => Math.hypot(d.x - x, d.y - y)));
+  expect(round.filter((bag) => pile.includes(bag))).toEqual(pile.toSorted((a, b) => away(a) - away(b)));
   const again = [round[0]];
   while (again.length < round.length) again.push(await next());
   expect(again).toEqual(round);
@@ -206,12 +213,12 @@ test("tapping a pile of bags reaches each of them, the one aimed at first", { ta
   // Zooming moves the marks, so a tap on the same place starts again with the nearest bag.
   await pick.selectOption("-1");
   expect(await tap(aim.x, aim.y)).toBe(gr0);
-  const box = await plot.locator("svg.chart").boundingBox();
-  if (!box) throw Error("missing chart");
-  await page.mouse.move(box.x + aim.x, box.y + aim.y);
-  await page.keyboard.down("Control");
-  await page.mouse.wheel(0, -40);
-  await page.keyboard.up("Control");
+  // The event a trackpad pinch sends: Playwright has no wheel in a phone-size WebKit.
+  await plot.locator("svg.chart").evaluate((svg, { x, y }) => {
+    const box = svg.getBoundingClientRect();
+    const at = { clientX: box.x + x, clientY: box.y + y };
+    svg.dispatchEvent(new WheelEvent("wheel", { ...at, ctrlKey: true, deltaY: -40, bubbles: true, cancelable: true }));
+  }, aim);
   await expect(plot.getByRole("button", { name: "Reset" })).toBeEnabled();
   await expect(plot.locator("svg.chart")).toHaveAttribute("aria-busy", "false");
   expect(await tap(aim.x, aim.y)).toBe(gr0);
