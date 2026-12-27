@@ -1,0 +1,153 @@
+model:
+  id: osprey-daylite-13l
+  brand: osprey
+  label: "Daylite 13L"
+  family: "Daylite"
+  category: backpack
+  sub_styles: [daypack]
+  carry_modes: [backpack_straps, hand]
+  use: [edc, travel]
+  build_class: structured
+  drawings:
+  - file: drawings/osprey-daylite-13l/sketch/osprey-daylite-13l-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/osprey-daylite-13l/sketch/osprey-daylite-13l-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/osprey-daylite-13l/sketch/osprey-daylite-13l-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews: []
+
+  pitch:
+    text: "A small daypack for errands and short walks."
+    basis: ours
+    decided: '2026-12-26'
+    source: osprey-daylite-13l
+variants:
+- id: osprey-daylite-13l-polyester-300d-recycled
+  name: Daylite 13L
+  short_name: 300D polyester
+  page: osprey-daylite-13l
+  link:
+    url: https://www.osprey.com/daylite-daylites21-794
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell:
+    - polyester-300d-recycled
+    shell_as_written: "300D recycled polyester, PFC-free DWR"
+  volume_l: 13
+  weight_g: 560
+  dims_cm:
+    h: 43
+    w: 26
+    d: 20
+  as_written:
+    weight: "1.2348 LBS. | 0.56010528 KG"
+    volume: "793 cubic inches / 13 L"
+    dims: "16.93H X 10.24W X 7.87D IN. | about 43 × 26 × 20 cm"
+  laptop:
+    max_in: 14
+  units:
+    weight:
+      metric: { g: 560, from: maker }
+      imperial: { lb: 1.23, from: converted }
+    dims:
+      metric: { cm: [43, 26, 20], from: maker }
+      imperial: { in: [16.93, 10.24, 7.87], from: maker }
+  price:
+    amount: 70
+    currency: USD
+    seller: osprey
+  warranty: Osprey repairs or replaces a damaged bag at no cost.
+  colourways:
+  - name: Pistachio Green
+  - name: Night Shift Blue
+  - name: Torrent Blue
+  - name: Gravel Tan Multi
+  - name: Barley Brown Multi
+  - name: Tunnel Vision Grey
+  - name: Black
+  - name: Tan Concrete
+  checks:
+  - date: '2026-12-27'
+    source: osprey-all-mighty-guarantee
+    basis: page
+    method: "Osprey's US guarantee page, read in a browser."
+    fields: [warranty]
+  - date: '2026-12-27'
+    source: osprey-daylite-13l
+    basis: page
+    method: "Osprey US product page, read in a browser."
+    fields: [name, fabric.shell, volume_l, weight_g, dims_cm, price, laptop, colourways]
+    note: "Regular price. Torrent Blue was on sale at $51.95."
+  - date: '2026-12-27'
+    source: osprey-daylite-13l
+    basis: page
+    method: "Stock on Osprey's US product page."
+    fields: [colourways]
+    note: "Only Pistachio Green and Torrent Blue were in stock on 27 Dec 2026."
+  card:
+    opens:
+      value: front_panel
+      words: Panel-loading main compartment
+      basis: page
+      source: osprey-daylite-13l
+      read: '2026-12-26'
+      quote: 'Large panel-loading main compartment'
+    laptop_access:
+      value: inside_main
+      basis: page
+      source: osprey-daylite-13l
+      read: '2026-12-26'
+      quote: 'Multifunctional interior sleeve for hydration reservoir, fits most 14” laptops or tablet'
+    laptop_fits: null
+    zips: []
+    max_load: null
+    hip_belt:
+      value: included
+      words: removable
+      basis: page
+      source: osprey-daylite-13l
+      read: '2026-12-26'
+      quote: 'Removable 20mm webbing hipbelt'
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets:
+      value:
+        count: 2
+        kind: stretch
+      words: mesh
+      basis: page
+      source: osprey-daylite-13l
+      read: '2026-12-26'
+      quote: 'Dual water bottle side mesh pockets'
+    hidden_pocket: null
+    luggage_pass_through:
+      value: true
+      basis: page
+      source: osprey-daylite-13l
+      read: '2026-12-26'
+      quote: 'Harness grab handle doubles as a luggage pass-thru'
+features:
+- id: osprey-daylite-13l-feature
+  text: "The grab handle slips over a suitcase handle so you can wheel both bags together."
+  scope: design
+  status: approved
+  sources:
+  - osprey-daylite-13l
+  applies_to:
+  - osprey-daylite-13l-polyester-300d-recycled
+claims: []

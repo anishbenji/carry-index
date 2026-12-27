@@ -1,0 +1,227 @@
+model:
+  id: osprey-daylite-sling
+  brand: osprey
+  label: "Daylite Sling"
+  family: "Daylite Sling"
+  category: sling
+  sub_styles: [edc-sling]
+  carry_modes: [shoulder]
+  use: [edc, travel]
+  build_class: structured
+  drawings:
+  - file: drawings/osprey-daylite-sling/sketch/osprey-daylite-sling-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/osprey-daylite-sling/sketch/osprey-daylite-sling-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/osprey-daylite-sling/sketch/osprey-daylite-sling-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews: []
+
+  pitch:
+    text: "A sling for walks and bike rides that sits on either shoulder."
+    basis: ours
+    decided: '2026-12-26'
+    source: rei-osprey-daylite-sling
+variants:
+- id: osprey-daylite-sling-polyester-300d-recycled
+  name: Daylite Sling
+  short_name: 300D polyester
+  page: osprey-daylite-sling
+  link:
+    url: https://www.osprey.com/daylitetm-sling-6
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell:
+    - polyester-300d-recycled
+    shell_as_written: "100% recycled 300D polyester"
+  volume_l: 5
+  weight_g: 240
+  dims_cm:
+    h: 36
+    w: 22
+    d: 13
+  as_written:
+    weight: "0.53 LBS. | 0.24 KG"
+    volume: "305 IN3 / 5 L"
+    dims: "14H X 9W X 5D IN. | 36H X 22W X 13D CM"
+  units:
+    weight:
+      metric: { g: 240, from: maker }
+      imperial: { lb: 0.53, from: maker }
+    dims:
+      metric: { cm: [36, 22, 13], from: maker }
+      imperial: { in: [14, 9, 5], from: maker }
+  price:
+    amount: 55
+    currency: USD
+    seller: osprey
+  warranty: Osprey repairs or replaces a damaged bag at no cost.
+  colourways:
+  - name: "Blue Spikemoss/Alkaline"
+    shell: polyester-300d-recycled
+  - name: "Tunnel Vision Grey"
+    shell: polyester-300d-recycled
+  - name: "Black"
+    shell: polyester-300d-recycled
+  - name: "Shaleafy Print Frosty Mint"
+    shell: polyester-300d-recycled
+  - name: "Wander Yellow"
+    shell: polyester-300d-recycled
+  - name: "Sunlit Lichen Print Gravel Tan"
+    shell: polyester-300d-recycled
+  - name: "Pistachio Green"
+    shell: polyester-300d-recycled
+  - name: "Iris Pink"
+    shell: polyester-300d-recycled
+  - name: "Tan Concrete"
+    shell: polyester-300d-recycled
+  - name: "Earl Grey"
+    shell: polyester-300d-recycled
+  - name: "Barley Brown Multi"
+    shell: polyester-300d-recycled
+  - name: "Night Shift Blue"
+    shell: polyester-300d-recycled
+  - name: "Porcelain Orange"
+    shell: polyester-300d-recycled
+  - name: "Magma Brown / Tungsten"
+    shell: polyester-300d-recycled
+  - name: "Soundwave Grey/Latte Brown"
+    shell: polyester-300d-recycled
+  checks:
+  - date: '2026-12-10'
+    source: osprey-daylite-sling
+    basis: page
+    method: "Osprey US, saved copy of the page, read 10 Dec 2026."
+    fields: [fabric.shell]
+  - date: '2026-12-27'
+    source: osprey-all-mighty-guarantee
+    basis: page
+    method: "Osprey's US guarantee page, read in a browser."
+    fields: [warranty]
+  - date: '2026-12-27'
+    source: osprey-daylite-sling
+    basis: page
+    method: "Osprey US product page, read in a browser."
+    fields: [name, volume_l, weight_g, dims_cm, price, colourways]
+  - date: '2026-12-27'
+    source: osprey-daylite-sling
+    basis: page
+    method: "Stock on Osprey's US product page."
+    fields: [colourways]
+    note: "Shaleafy Print Frosty Mint, Porcelain Orange, Magma Brown / Tungsten and Soundwave Grey/Latte Brown were out of stock on 27 Dec 2026. The other colours were in stock."
+  card:
+    opens:
+      value: front_panel
+      words: Two U-shaped zips to the main compartment
+      basis: page
+      source: osprey-daylite-sling
+      read: '2026-12-10'
+      quote: 'Dual U-zip access to main compartment'
+    laptop_access: null
+    laptop_fits: null
+    zips: []
+    max_load: null
+    hip_belt: null
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets: null
+    hidden_pocket: null
+    luggage_pass_through: null
+- id: osprey-daylite-sling-driftshade
+  name: Daylite Sling Bag Driftshade
+  short_name: Driftshade
+  page: osprey-daylite-sling-driftshade
+  release: limited
+  link:
+    url: https://www.osprey.com/daylitetm-sling-bag-driftshade
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell:
+    - polyester-600d-recycled-heathered
+    shell_as_written: "100% recycled 600D heathered polyester"
+  volume_l: 5
+  weight_g: 270
+  dims_cm:
+    h: 36
+    w: 22
+    d: 13
+  as_written:
+    weight: "0.59 LBS. | 0.27 KG"
+    volume: "305 IN3 / 5 L"
+    dims: "14.2H X 8.7W X 5.1D IN. | 36H X 22W X 13D CM"
+  units:
+    weight:
+      metric: { g: 270, from: maker }
+      imperial: { lb: 0.59, from: maker }
+    dims:
+      metric: { cm: [36, 22, 13], from: maker }
+      imperial: { in: [14.2, 8.7, 5.1], from: maker }
+  price:
+    amount: 60
+    currency: USD
+    seller: osprey
+  warranty: Osprey repairs or replaces a damaged bag at no cost.
+  colourways:
+  - name: Timber Beige
+  - name: Wolf Grey
+  - name: Truffle Brown
+  checks:
+  - date: '2026-12-27'
+    source: osprey-all-mighty-guarantee
+    basis: page
+    method: "Osprey's US guarantee page, read in a browser."
+    fields: [warranty]
+  - date: '2026-12-27'
+    source: osprey-daylite-sling-driftshade
+    basis: page
+    method: "Osprey US product page, read in a browser."
+    fields: [name, fabric.shell, volume_l, weight_g, dims_cm, price, release, colourways]
+  - date: '2026-12-27'
+    source: osprey-daylite-sling-driftshade
+    basis: page
+    method: "Stock on Osprey's US product page."
+    fields: [colourways]
+    note: "All three colours were out of stock on 27 Dec 2026."
+  card:
+    opens:
+      value: front_panel
+      words: Two U-shaped zips to the main compartment
+      basis: page
+      source: osprey-daylite-sling-driftshade
+      read: '2026-12-10'
+      quote: 'Dual U-zip access to main compartment'
+    laptop_access: null
+    laptop_fits: null
+    zips: []
+    max_load: null
+    hip_belt: null
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets: null
+    hidden_pocket: null
+    luggage_pass_through: null
+features:
+- id: osprey-daylite-sling-feature
+  text: "The strap holds your phone where you can reach it without swinging the bag round."
+  scope: design
+  status: approved
+  sources:
+  - osprey-daylite-sling
+  applies_to:
+  - osprey-daylite-sling-polyester-300d-recycled
+claims: []
