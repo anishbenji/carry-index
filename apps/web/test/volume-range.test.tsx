@@ -145,6 +145,29 @@ describe("the volume filter", () => {
     expect(listed(open([pair, large, three, smaller], `?sort=${sort}`))).toEqual(order);
   });
 
+  it.each([
+    ["capacity-asc", ["small", "light", "plain", "heavy", "both", "ten", "large"]],
+    ["capacity-desc", ["large", "ten", "both", "light", "plain", "heavy", "small"]],
+  ])("sorts a list's bags of one version by the volume in the record as a number, for %s", (sort, order) => {
+    const one = (slug: string, weightGrams: number, ...litres: [number, number?, number?]) =>
+      bag(slug, { ...version(`${slug}-only`, ...litres), weightGrams });
+    const models = [
+      one("large", 300, 100),
+      one("ten", 400, 10),
+      one("light", 500, 8, 12),
+      one("plain", 600, 8),
+      one("heavy", 700, 8, 11),
+      one("both", 800, 9, 20, 5),
+      one("small", 900, 4, 8),
+    ];
+    history.replaceState(null, "", `/backpacks?sort=${sort}`);
+    const doc = mount(() => <BackpacksPage models={models} drawings={{}} />);
+    initDirectory(doc);
+    doc.querySelector<HTMLButtonElement>("[data-facets-apply]")?.click();
+    const cards = [...doc.querySelectorAll<HTMLElement>("#packs .card")];
+    expect(cards.map((el) => el.dataset.model)).toEqual(order);
+  });
+
   it("finds it on a list, and sorts there by the volume in the record", () => {
     const pair = bag("pair", version("one", 36, 60), version("two", 36, 60, 20));
     const large = bag("large", version("large-only", 40));

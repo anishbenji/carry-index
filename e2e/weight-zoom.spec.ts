@@ -663,8 +663,10 @@ test("Zoom to these fits the filtered bags, and the zoom outlives a filter or un
   await fit.click();
   const close = await axes(svg);
   // A bag the filter finds by its larger size has its main mark below the band.
-  const found = listedBags(LIST).filter(({ builds }) => builds.some((b) => inBand(b, 20, 25)));
-  const marks = found.flatMap(({ builds }) => builds.flatMap((b) => b.capacityLitres ?? []));
+  const found = listedBags(LIST).flatMap(({ builds }) =>
+    [builds.filter((b) => inBand(b, 20, 25))].filter((m) => m.length),
+  );
+  const marks = found.flat().flatMap((b) => b.capacityLitres ?? []);
   expect(total).toBe(found.length);
   expect(Math.min(...close.litres)).toBeGreaterThanOrEqual(Math.min(...marks) - 4);
   expect(Math.max(...close.litres)).toBeLessThanOrEqual(28);
