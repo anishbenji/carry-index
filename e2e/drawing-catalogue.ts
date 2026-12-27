@@ -165,7 +165,8 @@ export const framedShare = (drawing: Drawing | undefined): number =>
 
 /**
  * For a bag whose drawing set has an owner-approved `LISTING_FIT` row (D399): its listing ¾'s height over the mean of
- * its front, side and back, as the build sizes them on every listing, phone strip included. Undefined for every other
+ * its front, side and back, as the build sizes them on every listing, phone strip included, each in its committed frame
+ * (`framedShare`). Undefined for every other
  * bag, whose ¾ the listings size to that mean on a desktop and to the side's footprint on a phone.
  */
 export function listingFitIsoShare(slug: string): number | undefined {
@@ -178,6 +179,8 @@ export function listingFitIsoShare(slug: string): number | undefined {
   const mm = modelSummary(model).versions[0]?.dimensionsMm?.height ?? 0;
   const height = listingDrawHeight(set, mm, bagPxPerMm(drawingScales(models.filter(isBackpack), sets), model));
   const views = drawingViews(set).filter(([view]) => view !== "iso");
-  const mean = views.reduce((sum, [view, drawing]) => sum + listingViewBox(set, view, drawing, height).height, 0);
-  return listingViewBox(set, "iso", set.iso, height).height / (mean / views.length);
+  const framed = (view: string, drawing: Drawing) =>
+    listingViewBox(set, view, drawing, height).height * framedShare(drawing);
+  const mean = views.reduce((sum, [view, drawing]) => sum + framed(view, drawing), 0) / views.length;
+  return framed("iso", set.iso) / mean;
 }
