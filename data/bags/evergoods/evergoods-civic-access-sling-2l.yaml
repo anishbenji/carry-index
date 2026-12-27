@@ -1,0 +1,252 @@
+model:
+  id: evergoods-civic-access-sling-2l
+  brand: evergoods
+  label: CIVIC Access Sling 2L
+  family: CIVIC Access Sling
+  category: sling
+  sub_styles:
+    - edc-sling
+  carry_modes:
+    - shoulder
+    - waist
+  use:
+    - edc
+    - travel
+  build_class: structured
+  drawings:
+  - file: drawings/evergoods-civic-access-sling-2l/sketch/evergoods-civic-access-sling-2l-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/evergoods-civic-access-sling-2l/sketch/evergoods-civic-access-sling-2l-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/evergoods-civic-access-sling-2l/sketch/evergoods-civic-access-sling-2l-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/evergoods-civic-access-sling-2l/sketch/evergoods-civic-access-sling-2l-sketch-open.svg
+    kind: drawing
+    view: open
+    label: Main pocket
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews:
+    - source: pack-hacker-evergoods-civic-access-sling-2l
+      covers: Comfortable harness. The strap has no padding and the two compartments share space. Updated 16 May
+        2024.
+      used_for: []
+  pitch:
+    text: "A sling that curves around your body for everyday wear in town."
+    basis: ours
+    decided: '2026-12-27'
+    source: evergoods-civic-access-sling-2l
+variants:
+  - id: evergoods-civic-access-sling-2l-ballistic-840d
+    name: CIVIC Access Sling 2L
+    short_name: 840d ballistic nylon
+    page: evergoods-civic-access-sling-2l
+    link:
+      url: https://evergoods.us/products/civic-access-sling-2l
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell:
+        - evergoods-840d-ballistic-nylon
+      shell_as_written: Custom developed 840d ballistic nylon 6 balanced woven with durable water repellent finish.
+      lining: 210d HT nylon 6,6 HT with PU coating on back and silicone finish on the face
+      lining_material: evergoods-210d-plain-weave-nylon
+      other: 'Exterior zipper #10RC with DWR finish; internal zippers #8RC'
+    volume_l: 2
+    weight_g: 368
+    dims_cm:
+      h: 13.7
+      w: 39.6
+      d: 9.5
+    as_written:
+      weight: 13oz // 368g
+      volume: CIVIC Access Sling 2L
+      dims: 15.6"L x 5.4"W x 3.75"H; 39.6L x 13.7W x 9.5H cm
+    price:
+      amount: 99
+      currency: USD
+      seller: evergoods
+    release: regular
+    colourways:
+      - name: Solution Dyed Black
+      - name: OD Green
+    warranty: Lifetime warranty
+    checks:
+      - date: '2026-12-27'
+        source: evergoods-civic-access-sling-2l
+        basis: page
+        method: Maker product page, US prices
+        fields:
+          - name
+          - volume_l
+          - weight_g
+          - dims_cm
+          - fabric.shell
+          - fabric.lining
+          - price
+          - colourways
+          - warranty
+    units:
+      weight:
+        metric:
+          g: 368
+          from: maker
+        imperial:
+          lb: 0.81
+          shown: 13 oz
+          from: maker
+      dims:
+        metric:
+          cm:
+            - 13.7
+            - 39.6
+            - 9.5
+          from: maker
+        imperial:
+          in:
+            - 5.4
+            - 15.6
+            - 3.75
+          from: maker
+    card:
+      opens:
+        value: top
+        words: Curved zip across the top, with a second front pocket
+        basis: ours
+        decided: '2026-12-27'
+        looked_at:
+          - evergoods-civic-access-sling-2l
+      laptop_access: null
+      laptop_fits: null
+      zips:
+        - words: '#10RC with DWR finish'
+          basis: page
+          source: evergoods-civic-access-sling-2l
+          read: '2026-12-27'
+          quote: '#10RC with DWR finish'
+      max_load: null
+      hip_belt: null
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets: null
+      hidden_pocket: null
+      luggage_pass_through: null
+  - id: evergoods-civic-access-sling-2l-x-pac-x42
+    name: CIVIC Access Sling 2L - X-Pac
+    short_name: X-Pac X42
+    page: evergoods-civic-access-sling-2l-x-pac
+    link:
+      url: https://evergoods.us/products/civic-access-sling-2l-x-pac
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell:
+        - x-pac-x42
+      shell_as_written: Black X-Pac X42
+      lining: Coyote Brown 210d HT nylon with PU coating on back and silicone finish on the face
+      lining_material: evergoods-210d-plain-weave-nylon
+      other: '#10 YKK PU coated RC coil sliders outside; #8RC inside'
+    volume_l: 2
+    weight_g: 309
+    dims_cm:
+      h: 13.7
+      w: 39.6
+      d: 9.5
+    as_written:
+      weight: 10.9oz // 309g
+      volume: CIVIC Access Sling 2L - X-Pac
+      dims: 15.6"L x 5.4"W x 3.75"H | 39.6L x 13.7W x 9.5H cm
+    price:
+      amount: 130
+      currency: USD
+      seller: evergoods
+    release: regular
+    colourways:
+      - name: Black and Coyote Brown
+    warranty: Lifetime warranty
+    checks:
+      - date: '2026-12-27'
+        source: evergoods-civic-access-sling-2l-x-pac
+        basis: page
+        method: Maker product page, US prices
+        fields:
+          - name
+          - volume_l
+          - weight_g
+          - dims_cm
+          - fabric.shell
+          - fabric.lining
+          - price
+          - colourways
+          - warranty
+    units:
+      weight:
+        metric:
+          g: 309
+          from: maker
+        imperial:
+          lb: 0.68
+          shown: 10.9 oz
+          from: maker
+      dims:
+        metric:
+          cm:
+            - 13.7
+            - 39.6
+            - 9.5
+          from: maker
+        imperial:
+          in:
+            - 5.4
+            - 15.6
+            - 3.75
+          from: maker
+    card:
+      opens:
+        value: top
+        words: Curved zip across the top, with a second front pocket
+        basis: ours
+        decided: '2026-12-27'
+        looked_at:
+          - evergoods-civic-access-sling-2l-x-pac
+      laptop_access: null
+      laptop_fits: null
+      zips:
+        - words: '#10 YKK PU Coated RC Coil Sliders'
+          basis: page
+          source: evergoods-civic-access-sling-2l-x-pac
+          read: '2026-12-27'
+          quote: '#10 YKK PU Coated RC Coil Sliders'
+      max_load: null
+      hip_belt: null
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets: null
+      hidden_pocket: null
+      luggage_pass_through: null
+features:
+  - id: evergoods-civic-access-sling-2l-feature
+    text: "An opaque pocket keeps valuables out of sight."
+    scope: design
+    status: approved
+    sources:
+      - evergoods-civic-access-sling-2l
+      - evergoods-civic-access-sling-2l-x-pac
+    applies_to:
+      - evergoods-civic-access-sling-2l-ballistic-840d
+      - evergoods-civic-access-sling-2l-x-pac-x42
+claims: []

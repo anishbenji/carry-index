@@ -1,0 +1,176 @@
+model:
+  id: black-ember-citadel-r3-20
+  brand: black-ember
+  label: Citadel R3 20
+  family: Citadel
+  category: backpack
+  sub_styles:
+    - daypack
+  carry_modes:
+    - backpack_straps
+    - hand
+  use:
+    - edc
+  build_class: structured
+  drawings:
+  - file: drawings/black-ember-citadel-r3-20/sketch/black-ember-citadel-r3-20-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/black-ember-citadel-r3-20/sketch/black-ember-citadel-r3-20-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/black-ember-citadel-r3-20/sketch/black-ember-citadel-r3-20-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/black-ember-citadel-r3-20/sketch/black-ember-citadel-r3-20-sketch-side.svg
+    kind: drawing
+    view: side
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/black-ember-citadel-r3-20/sketch/black-ember-citadel-r3-20-sketch-open.svg
+    kind: drawing
+    view: open
+    label: Main compartment
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews: []
+  pitch:
+    text: "A city daypack with a separate suspended sleeve for a 14-inch laptop."
+    basis: ours
+    decided: '2026-12-27'
+    source: black-ember-citadel-r3-20
+variants:
+  - id: black-ember-citadel-r3-20-embertex
+    name: CITADEL_R3 20
+    short_name: EMBERTEX
+    page: black-ember-citadel-r3-20
+    link:
+      url: https://blackember.com/products/citadel-20
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell:
+        - embertex-nylon-6
+      shell_as_written: 'EMBERTEX™ PFAS FREE : 1220x600 Nylon 6'
+      lining: 200 DENIER MATTE-SILVER RIPSTOP NYLON LINING
+      other: YKK® AQUAGUARD zips, FIDLOCK® magnetic hardware, T6 anodised aluminium
+    volume_l: 20
+    weight_g: 1250
+    dims_cm:
+      h: 44
+      w: 30
+      d: 17
+    as_written:
+      weight: 2.75 lbs, 1.25 kg
+      volume: 'Liters: 20'
+      dims: 'Dimensional inches: 17 x 12 x 6.7 in; Dimensional centimeters: 44 x 30 x 17 cm'
+    laptop:
+      max_in: 14
+    price:
+      amount: 250
+      currency: USD
+      seller: black-ember
+    release: regular
+    colourways:
+      - name: Jet Black
+        page: black-ember-citadel-r3-20
+      - name: Coyote
+        page: black-ember-citadel-r3-20-coyote
+    warranty: Lifetime guarantee against defects in materials and construction
+    checks:
+      - date: '2026-12-27'
+        source: black-ember-citadel-r3-20
+        basis: page
+        method: Maker product page, US prices
+        fields:
+          - name
+          - volume_l
+          - weight_g
+          - dims_cm
+          - fabric.shell
+          - fabric.lining
+          - price
+          - colourways
+          - laptop
+      - date: '2026-12-27'
+        source: black-ember-warranty
+        basis: page
+        method: Brand-wide warranty page
+        fields:
+          - warranty
+    units:
+      weight:
+        metric:
+          g: 1250
+          from: maker
+        imperial:
+          lb: 2.75
+          from: maker
+      dims:
+        metric:
+          cm:
+            - 44
+            - 30
+            - 17
+          from: maker
+        imperial:
+          in:
+            - 17
+            - 12
+            - 6.7
+          from: maker
+    card:
+      opens:
+        value: clamshell_flat
+        words: Opens flat like a suitcase
+        basis: ours
+        decided: '2026-12-27'
+        looked_at:
+          - black-ember-citadel-r3-20
+      laptop_access: null
+      laptop_fits: null
+      zips:
+        - words: YKK® AQUAGUARD ZIPPERS
+          basis: page
+          source: black-ember-citadel-r3-20
+          read: '2026-12-27'
+          quote: YKK® AQUAGUARD ZIPPERS
+      max_load: null
+      hip_belt: null
+      load_lifters:
+        value: true
+        basis: page
+        source: black-ember-citadel-r3-20
+        read: '2026-12-27'
+        quote: LOAD LIFTERS
+      frame_sheet: null
+      bottle_pockets: null
+      hidden_pocket: null
+      luggage_pass_through:
+        value: true
+        basis: page
+        source: black-ember-citadel-r3-20
+        read: '2026-12-27'
+        quote: LUGGAGE ATTACHMENT STRAP
+features:
+  - id: black-ember-citadel-r3-20-feature
+    text: "The zip pulls lock to deter theft."
+    scope: design
+    status: approved
+    sources:
+      - black-ember-citadel-r3-20
+    applies_to:
+      - black-ember-citadel-r3-20-embertex
+claims: []
