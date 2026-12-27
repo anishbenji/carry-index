@@ -39,7 +39,7 @@ describe("the home snippet, on /bags", () => {
   };
 
   it("marks an address with a filter or a sort, and no other", () => {
-    for (const key of ["fabric", "style", "carry", "volume", "sort"])
+    for (const key of ["maker", "build", "fabric", "style", "carry", "volume", "sort"])
       expect(marked(`/bags?a=1&${key}=x`), key).toBe("1");
     for (const address of ["/bags", "/bags#totes", "/bags?utm_source=x&fbclid=y", "/bags?resort=latest"])
       expect(marked(address), address).toBeUndefined();

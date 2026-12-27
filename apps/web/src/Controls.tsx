@@ -3,8 +3,12 @@
  * (`contract-v29-scripts.md`). Wired at runtime by `controls-dom.ts` and `directory-dom.ts`.
  */
 
+import type { PublicModel } from "@cj/schema";
 import { For, Show } from "solid-js";
+import { makerLabels, volumePills } from "./directory.ts";
+import { cardKeys } from "./listing-view.ts";
 import { volumeLabel } from "./scripts/listing-rules.ts";
+import { modelSummary } from "./view.ts";
 
 /**
  * The header's two controls (v29): the units switch, a two-part segmented control, unless `units` is false (pages with
@@ -35,15 +39,15 @@ export function PrefsControls(props: { units?: boolean }) {
 }
 
 /**
- * `/bags`'s sort and filters. Volume pills are rendered at build time; the script fills the other groups from the rows. The button for a shared link shares its place, so showing it moves nothing.
+ * Every list's sort and filters, worked out from its bags so that no page can offer fewer. Volume pills are rendered at
+ * build time, unless there is only one; the script fills the other groups from the rows. The button for a shared link
+ * shares its place, so showing it moves nothing.
  */
 export function FacetControls(props: {
+  models: readonly PublicModel[];
   types?: readonly { value: string; label: string }[] | undefined;
-  makers?: Record<string, string>;
-  priced?: boolean;
-  fabrics?: boolean;
-  volumes: readonly { value: string; count: number }[];
 }) {
+  const volumes = volumePills(props.models);
   return (
     <section class="controls listing-controls" data-facets aria-label="Sort and filter bags" hidden>
       <div class="facet-bar">
@@ -58,10 +62,9 @@ export function FacetControls(props: {
         class="facets"
         id="facets"
         hidden
-        data-combined={props.types ? "" : undefined}
-        data-makers={props.makers && JSON.stringify(Object.values(props.makers))}
-        data-priced={props.priced ? "" : undefined}
-        data-fabrics={props.fabrics ? "" : undefined}
+        data-makers={JSON.stringify(Object.values(makerLabels(props.models)))}
+        data-priced={props.models.some((model) => modelSummary(model).priced > 0) ? "" : undefined}
+        data-fabrics={new Set(props.models.map((model) => cardKeys(model).fabricSort)).size > 1 ? "" : undefined}
       >
         {props.types && props.types.length > 1 && (
           <div class="control-field">
@@ -94,7 +97,7 @@ export function FacetControls(props: {
             </For>
           </div>
           <p id="volume-error" role="status" aria-live="polite" aria-atomic="true" />
-          <For each={props.volumes}>
+          <For each={volumes.length > 1 ? volumes : []}>
             {(band) => (
               <button type="button" data-volume={band.value} aria-pressed="false">
                 {volumeLabel(band.value)} ({band.count})

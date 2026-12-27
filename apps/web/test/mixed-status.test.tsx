@@ -116,7 +116,12 @@ describe("a bag with versions on sale and one that is discontinued", () => {
     const el = document.createElement("li");
     el.innerHTML = '<span class="litres"></span><span class="u-m"></span><span class="u-i"></span>';
     const model = bag([...mixed.builds, version("former-2", 1000, 25, FORMER)]);
-    el.dataset.figures = figuresText(model, (b) => String(b.imperialWeight.pounds));
+    el.dataset.figures = figuresText(
+      model,
+      () => "",
+      false,
+      (b) => String(b.imperialWeight.pounds),
+    );
     const { versions } = modelSummary(model);
     const row = { el, versions: versions.map((b) => ({ slug: b.slug, vol: String(b.capacityLitres) })) };
     const sorts = ["weight-asc", "weight-desc", "capacity-asc", "price-asc"];

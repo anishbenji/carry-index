@@ -22,13 +22,13 @@ import {
 import { add } from "./verified-asset.ts";
 import { bagValue, directoryValue, selectedValue, selection } from "./version-selection.ts";
 
-// The panel's order. Volume leads: it is in the page from the start and never hides, while the other groups arrive with
+// The filters' order, below Sort. Volume leads: it is in the page from the start and never hides, while the other groups arrive with
 // the later cards and shrink as choices narrow them, which would move it if they came first.
-const PACK_KEYS = ["volume", ...GROUP_KEYS] as const;
-type Key = (typeof PACK_KEYS)[number];
+const KEYS = ["volume", ...GROUP_KEYS] as const;
+type Key = (typeof KEYS)[number];
 type Chosen = Record<Key, readonly string[]> & { type: string };
 
-/** The sorts offered; a link can ask for any key of `SORT`, and the others are offered while one does. */
+/** The sorts offered. Fabric needs two fabrics; price needs a price, or a link that asks for it. */
 const WEIGHT_ASC = ["weight-asc", "Weight: lightest first"] as const;
 const SORTS: readonly (readonly [string, string])[] = [
   WEIGHT_ASC,
@@ -65,14 +65,14 @@ const inOrder = (key: Key, values: Iterable<string>): string[] =>
 function chosenIn(search: string): { chosen: Chosen; sort: string } {
   const query = new URLSearchParams(search);
   const chosen = { type: LARGE && !COMBINED ? "" : (query.get("type") ?? "") } as Chosen;
-  for (const key of PACK_KEYS) chosen[key] = inOrder(key, (query.get(key) ?? "").split(",").filter(Boolean));
+  for (const key of KEYS) chosen[key] = inOrder(key, (query.get(key) ?? "").split(",").filter(Boolean));
   return { chosen, sort: query.get("sort") ?? "" };
 }
 
 const stateOf = (chosen: Chosen, sort: string): State | undefined =>
   // `read`, not `parse`, whose length limit is for links: this one is longer than the link it came from.
   read(
-    `?${PACK_KEYS.map((key) => `${key}=${chosen[key].join()}`).join("&")}&sort=${sort}`,
+    `?${KEYS.map((key) => `${key}=${chosen[key].join()}`).join("&")}&sort=${sort}`,
     LARGE && !COMBINED ? "" : chosen.type,
   );
 
@@ -92,22 +92,15 @@ export function initDirectory(doc: Document): void {
   if (!view || !list || !openButton || !applyButton || !panel || !count) return;
 
   const backpacks = LARGE || list.dataset.facetList === "backpacks";
-  const packControls = !COMBINED && (LARGE || (backpacks && !panel.hasAttribute("data-combined")));
   const typeField = LARGE && !COMBINED ? null : panel.querySelector<HTMLSelectElement>("#cj-type");
   const types = LARGE && !COMBINED ? [] : (list.dataset.types?.split(" ") ?? []);
   const fragment = LARGE ? "" : types.some((t) => view.location.hash === `#type=${t}`) ? view.location.hash : "";
-  const KEYS = packControls ? PACK_KEYS : (["volume", "fabric", "style", "carry"] as const);
-  const makers: Record<string, string> | null = backpacks
-    ? Object.fromEntries((JSON.parse(panel.dataset.makers ?? "[]") as string[]).map((name) => [makerId(name), name]))
-    : null;
+  const makers: Record<string, string> = Object.fromEntries(
+    (JSON.parse(panel.dataset.makers ?? "[]") as string[]).map((name) => [makerId(name), name]),
+  );
   const readLink = () => {
     // Numbered pages read the address again on Back, when the Type it opened with has left the fragment.
-    const state = parse(
-      view.location.search,
-      types,
-      COMBINED ? view.location.hash : fragment,
-      packControls ? makers : null,
-    );
+    const state = parse(view.location.search, types, COMBINED ? view.location.hash : fragment, makers);
     if (state?.o === "fabric-asc" && !panel.hasAttribute("data-fabrics")) state.o = "";
     return chosenIn(state ? format(state) : "");
   };
@@ -215,7 +208,7 @@ export function initDirectory(doc: Document): void {
       rows.map((row) => {
         const m = row.versions.map((version) => !st || passes(st, version.tokens, version.vol));
         const o =
-          makers && order === "maker-asc"
+          order === "maker-asc"
             ? makers[row.versions[0]?.tokens[0]?.slice(1) ?? ""]
             : (bagValue(row, order) ?? SORT[order]?.map((name) => row.el.dataset[name]).find(Boolean));
         if (!LARGE && !backpacks) return { m, o: directoryValue(row, m, st, o) };
@@ -315,7 +308,7 @@ export function initDirectory(doc: Document): void {
     const part = filter ? `${p.shown} of ` : "";
     const sorted = sort
       ? sorts.find(([value]) => sortValue(value) === sort)
-      : packControls && part
+      : backpacks && part
         ? WEIGHT_ASC
         : undefined;
     count.textContent = `${part}${total}${sorted ? ` · ${sorted[1]}` : ""}${LARGE ? pageStatus : ""}`;
@@ -441,7 +434,7 @@ export function initDirectory(doc: Document): void {
   }
 
   let addGroups: (() => void) | undefined;
-  /** Fills the panel: a fieldset of pills per key, then the sort. Returns what brings it up to date. */
+  /** Fills the panel: the sort, a fieldset of pills per key, then Reset filters. Returns what brings it up to date. */
   const build = (): (() => void) => {
     // Transfer the no-script bookmark targets to the controls as the panel is built.
     if (count.id === "cj-sort") {
@@ -462,7 +455,7 @@ export function initDirectory(doc: Document): void {
       if (backpacks && (key === "maker" || key === "fabric")) box.id = `cj-filter-${key}`;
       if (key !== "volume") {
         const legend = doc.createElement("legend");
-        legend.textContent = key === "build" ? "Kind of pack" : label(key, key);
+        legend.textContent = key === "build" ? "Kind of bag" : label(key, key);
         box.append(legend);
       }
       const pills = values.map((value) => {
@@ -514,13 +507,8 @@ export function initDirectory(doc: Document): void {
     const select = add(field, "select");
     select.id = "cj-sort";
     for (const [value, text] of sorts) {
-      if (value === "fabric-asc" && (!backpacks || !panel.hasAttribute("data-fabrics"))) continue;
-      if (
-        (value === "price-asc" || value === "gpl-asc") &&
-        value !== linked.sort &&
-        !(packControls && (value === "gpl-asc" || panel.hasAttribute("data-priced")))
-      )
-        continue;
+      if (value === "fabric-asc" && !panel.hasAttribute("data-fabrics")) continue;
+      if (value === "price-asc" && value !== linked.sort && !panel.hasAttribute("data-priced")) continue;
       add(select, "option", text).value = sortValue(value);
     }
     select.addEventListener("change", () => {
@@ -536,8 +524,9 @@ export function initDirectory(doc: Document): void {
       change(true);
       openButton.focus({ preventScroll: true });
     });
-    panel.append(...groups.map(({ box }) => box), field);
-    if (packControls) field.append(reset);
+    reset.style.justifySelf = "start";
+    panel.prepend(field);
+    panel.append(...groups.map(({ box }) => box), reset);
     if (LARGE && !counted)
       addGroups = () => {
         stored = rows.flatMap((row) => row.versions.flatMap((version) => version.tokens));
@@ -547,7 +536,7 @@ export function initDirectory(doc: Document): void {
       };
 
     return () => {
-      reset.hidden = !error.textContent && !KEYS.some((key) => chosen[key].length);
+      reset.hidden = !error.textContent && !chosen.type && !KEYS.some((key) => chosen[key].length);
       for (const { key, box, pills } of groups) {
         if (LARGE && !counted) {
           for (const { value, pill } of pills) {
@@ -572,7 +561,7 @@ export function initDirectory(doc: Document): void {
         pills.forEach(({ value, pill }, i) => {
           const pressed = chosen[key].includes(value) && !(key === "volume" && typed);
           const bags = found[i]?.[0] ?? 0;
-          pill.textContent = `${key === "maker" ? makers?.[value] : label(key, value)} (${bags})`;
+          pill.textContent = `${key === "maker" ? makers[value] : label(key, value)} (${bags})`;
           pill.setAttribute("aria-pressed", String(pressed));
           pill.hidden = !pressed && !(useful && bags);
         });
