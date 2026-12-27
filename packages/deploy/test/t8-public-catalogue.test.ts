@@ -55,6 +55,7 @@ const build = {
       source: campaign,
     },
   },
+  compressesTo: { litres: 25, source: campaign },
   packedWeight: { grams: 470, pounds: 1.04, converted: true, source: campaign },
   shoulderStrap: { minMm: 740, maxMm: 1400, minInches: 29.1, maxInches: 55.1, source: campaign },
   waistFit: { minMm: 680, maxMm: 1050, minInches: 27, maxInches: 41.5, source: campaign },

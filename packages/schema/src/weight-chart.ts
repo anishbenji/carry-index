@@ -17,9 +17,9 @@ const model = z.tuple(
     z.string().min(1),
     index.max(2),
     z.array(point).min(1),
-    // The volume in words, for a bag whose volume is our estimate or that expands.
+    // The volume in words, for a bag whose volume is our estimate or that has other volumes.
     z.string().min(1).optional(),
-    // For a bag that expands: the weight its level bar sits at, then its other volumes.
+    // For a bag that expands or compresses: the weight its level bar sits at, then its other volumes.
     z.int().positive().optional(),
   ],
   z.number().positive(),
@@ -79,13 +79,21 @@ export const checkedChart = weightChartSchema
   .refine(({ models, scale }) => {
     const { from, skip, low, dy, x0, dx } = scale;
     if (skip ? from <= x0 || from + 2 >= x0 + dx : from !== 0) return false;
-    return models.every((model) =>
-      model[4].every(
-        ([l, g]) =>
-          g >= low && g <= low + dy && l >= x0 && l <= x0 + dx + skip && (!skip || l <= from || l >= from + skip + 2),
-      ),
+    const shown = (l: number) => !skip || l <= from || l >= from + skip + 2;
+    // A level bar may run past either end of the axis, so its volumes need only be outside the interval.
+    return models.every(
+      ([, , , , points, , , ...volumes]) =>
+        volumes.every(shown) &&
+        points.every(([l, g]) => g >= low && g <= low + dy && l >= x0 && l <= x0 + dx + skip && shown(l)),
     );
   }, "Each mark must be on the chart and outside the omitted interval")
+  .refine(
+    ({ models }) =>
+      models.every(([, , , , points, , level, ...volumes]) =>
+        level === undefined ? !volumes.length : volumes.length > 0 && points.some(([, g]) => g === level),
+      ),
+    "A level bar needs the weight of one of its bag's versions and another volume",
+  )
   .refine(
     ({ models, phone, wide }) =>
       [phone, wide].every((labels) => {

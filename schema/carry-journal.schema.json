@@ -54,6 +54,7 @@
               "release",
               "volume_l",
               "expands_to_l",
+              "compresses_to_l",
               "expands_to_dims_cm",
               "weight_g",
               "dims_cm",
@@ -1197,6 +1198,14 @@
         "required": ["volume_l", "expands_to_l"],
         "properties": { "volume_l": { "not": { "type": "number" } } }
       },
+      "allOf": [
+        {
+          "not": {
+            "required": ["volume_l", "compresses_to_l"],
+            "properties": { "volume_l": { "not": { "type": "number" } } }
+          }
+        }
+      ],
       "properties": {
         "id": {
           "$ref": "#/$defs/id"
@@ -1287,7 +1296,12 @@
         "expands_to_l": {
           "type": "number",
           "exclusiveMinimum": 0,
-          "description": "The maker's volume for this version when expanded, larger than volume_l. Shown beside volume_l; ranking, weight per litre, filters and the chart use volume_l only."
+          "description": "The maker's volume for this version when expanded, larger than volume_l. Shown beside volume_l; ranking, weight per litre, filters and the main mark on the chart use volume_l only."
+        },
+        "compresses_to_l": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "The maker's volume for this version when compressed, smaller than volume_l. Shown on the weight chart only; ranking, weight per litre and filters use volume_l."
         },
         "expands_to_dims_cm": {
           "$ref": "#/$defs/packedDimensions",

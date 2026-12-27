@@ -1864,6 +1864,49 @@ describe("a volume from someone other than the maker", () => {
   });
 });
 
+describe("compresses_to_l", () => {
+  const record = (litres: string, field = "compresses_to_l") =>
+    withChecks(
+      `  - date: '2026-12-15'\n    source: example-campaign\n    basis: page\n    fields: [${field}]\n`,
+    ).replace("  weight_g: 812", `  compresses_to_l: ${litres}\n  weight_g: 812`);
+
+  it("exports the smaller size with its own source and changes no other figure", () => {
+    expect(lightOf(record("24.5"))).toEqual({
+      ...lightOf(MODEL),
+      compressesTo: {
+        litres: 24.5,
+        source: { name: "Example Maker", checked: "2026-12-15", url: "https://maker.example.com/campaign" },
+      },
+    });
+  });
+
+  it("is withheld and reported when no public check covers it", () => {
+    const withheld: Withheld[] = [];
+    const build = publicExportFrom(one(record("24", "weight_g")), (w) => withheld.push(w)).models[0]?.builds[0];
+    expect(build).not.toHaveProperty("compressesTo");
+    expect(withheld).toContainEqual({
+      file: "data/bags/x/model-0.yaml",
+      field: "variants[example-pack-30l-light].compresses_to_l",
+      reason: "no-source",
+    });
+  });
+
+  it.each(["30", "40"])("is refused when it is not smaller than volume_l (%s), checked or not", (litres) => {
+    for (const field of ["compresses_to_l", "weight_g"])
+      expect(() => lightOf(record(litres, field))).toThrow(/compresses_to_l must be smaller than volume_l/);
+  });
+
+  it.each(["0", "-24", "'24'"])("is refused when it is not a positive number (%s)", (litres) => {
+    expect(() => lightOf(record(litres))).toThrow(/compresses_to_l/);
+  });
+
+  it("is refused beside a volume the maker does not state", () => {
+    const text = MODEL.replace("  volume_l: 30\n  weight_g: 1500\n", "  compresses_to_l: 24\n  weight_g: 1500\n");
+    expect(text).not.toBe(MODEL);
+    expect(() => lightOf(text)).toThrow("compresses_to_l must be smaller than volume_l");
+  });
+});
+
 describe("expands_to_l", () => {
   const record = (litres: string, field = "expands_to_l") =>
     withChecks(

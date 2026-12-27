@@ -46,7 +46,7 @@ function extent(bags: readonly BagRecord[], scale: Scale, showBreak: boolean) {
   const sizes = bags.flatMap((b) => b.builds.map((d) => d.litres)).sort((a, b) => a - b);
   const gap = showBreak ? sizes.findLastIndex((v, i) => v - (sizes[i - 1] ?? v) >= 20) : -1;
   const to = gap < 0 ? 0 : Math.floor(sizes[gap] ?? 0) - 7;
-  // An expanded volume never lengthens the axis, but the strip starts after one, so its mark stands at its true size.
+  // A bag's other volumes never lengthen the axis, but the strip starts after them, so each mark is at its true size.
   const from = Math.max(
     gap < 0 ? 0 : Math.ceil(sizes[gap - 1] ?? 0) + 2,
     ...bags

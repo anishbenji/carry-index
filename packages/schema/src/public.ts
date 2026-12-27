@@ -208,7 +208,7 @@ const publicBuild = bagSchema.extend({
     .strictObject({ amount: z.number().positive().max(100_000), currency, rate: exchangeRate.optional() })
     .nullable(),
   dimensionsMm: z.strictObject({ height: wholeMm, width: wholeMm, depth: wholeMm }).nullable(),
-  /** The volume the version expands to, larger than `capacityLitres`. Shown only: nothing ranks, filters or plots it. */
+  /** The volume the version expands to, larger than `capacityLitres`. Nothing ranks or filters it; the chart marks it. */
   expandsTo: z
     .strictObject({
       litres: bagSchema.shape.capacityLitres.unwrap(),
@@ -223,6 +223,8 @@ const publicBuild = bagSchema.extend({
         .optional(),
     })
     .optional(),
+  /** The volume the version compresses to, smaller than `capacityLitres`. Only the weight chart shows it. */
+  compressesTo: z.strictObject({ litres: bagSchema.shape.capacityLitres.unwrap(), source: checkedSource }).optional(),
   /** Bag-page figures have independent checks and never enter comparisons. */
   packedSize: z
     .strictObject({

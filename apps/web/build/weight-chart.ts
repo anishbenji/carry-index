@@ -3,6 +3,7 @@ import type { Fabric, PublicBuild, PublicModel, WeightChart } from "@cj/schema";
 import { chartName } from "../src/chart.ts";
 import { buildFabrics, fabricNames, formatCapacity, formatFabric } from "../src/format.ts";
 import { formatPounds } from "../src/scripts/units.ts";
+import type { SizedBuild } from "../src/view.ts";
 import { allVersions, estimateOf, isSized, modelSummary, sizedModels, versionName } from "../src/view.ts";
 import type { Shape } from "../src/weight/draw.ts";
 import { draw, records } from "../src/weight/draw.ts";
@@ -45,16 +46,18 @@ const volumeWords = (model: PublicModel): [] | [string] => {
 /** A bag's name beside its mark, with its volume when that is our estimate. */
 const chartLabel = (model: PublicModel) => [chartName(model), ...volumeWords(model)].join(", ");
 
-/** For a bag that expands: its volumes in words, then the weight and the larger volume of the first version that does. */
-function expansion(builds: readonly PublicBuild[]): [] | [string, number, number] {
-  const build = builds.find((b) => b.expandsTo);
-  if (!build?.expandsTo || build.capacityLitres === null) return [];
-  const { capacityLitres: closed, expandsTo } = build;
-  return [
-    `${formatCapacity(closed)}, expands to ${formatCapacity(expandsTo.litres)}`,
-    build.weightGrams,
-    expandsTo.litres,
-  ];
+/**
+ * For a bag that expands or compresses: its volumes in words, then the weight and the other volumes of the first version
+ * that does.
+ */
+function otherVolumes(builds: readonly SizedBuild[]): [] | [string, number, ...number[]] {
+  const build = builds.find((b) => b.expandsTo || b.compressesTo);
+  if (!build) return [];
+  const { capacityLitres, compressesTo, expandsTo, weightGrams } = build;
+  const words = [formatCapacity(capacityLitres)];
+  if (compressesTo) words.push(`compresses to ${formatCapacity(compressesTo.litres)}`);
+  if (expandsTo) words.push(`expands to ${formatCapacity(expandsTo.litres)}`);
+  return [words.join(", "), weightGrams, ...[compressesTo, expandsTo].flatMap((v) => v?.litres ?? [])];
 }
 
 /** The most bags a half-height chart holds. */
@@ -73,7 +76,7 @@ export async function weightAssets(models: readonly PublicModel[], scale: ScaleN
     const builds = m.builds
       .filter(isSized)
       .toSorted((a, b) => last(m, a) - last(m, b) || a.weightGrams - b.weightGrams);
-    const sizes = expansion(builds);
+    const volumes = otherVolumes(builds);
     return [
       m.slug,
       `${m.brand} ${m.name}`,
@@ -90,7 +93,7 @@ export async function weightAssets(models: readonly PublicModel[], scale: ScaleN
           ...(name === undefined ? ([] as const) : ([name] as const)),
         ]);
       }),
-      ...(sizes.length ? sizes : volumeWords(m)),
+      ...(volumes.length ? volumes : volumeWords(m)),
     ];
   });
   const bags = records(points);

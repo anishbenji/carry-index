@@ -463,7 +463,7 @@ export function BackpacksPage(props: {
                     props.plot.split && "A split mark shows more than one fabric.",
                     props.plot.sizes && "The largest mark shows the lightest version.",
                     props.plot.bars && "Bars join the lightest and heaviest versions.",
-                    props.plot.expands && "Level bars join the volumes of a bag that expands.",
+                    props.plot.expands && "Level bars join the volumes of a bag that changes size.",
                     props.plot.moved && "Marks at the same volume can shift up to 0.4 L either way.",
                   ]
                     .filter(Boolean)

@@ -242,6 +242,18 @@ describe("the chart's key and notes", () => {
     dispose();
   });
 
+  it("explain the level bar of a bag that changes size", async () => {
+    const larger = {
+      litres: 30,
+      source: { name: "Example Size Page", url: "https://example.org/size", checked: "2026-12-24" },
+    };
+    const { dispose } = await fabricPage([
+      bag("grows", { ...version("Only", "uhmwpe", 800, 200), capacityLitres: 20, expandsTo: larger }),
+    ]);
+    expect(key()).toBe("Level bars join the volumes of a bag that changes size.");
+    dispose();
+  });
+
   it("name each kind of pack on /pouches by the shape of its mark", async () => {
     const pouches = (["structured", "ultralight", "packable"] as const).map((buildClass, i) => ({
       ...bag(buildClass, version("Only", "uhmwpe", 100 + 100 * i, 200)),

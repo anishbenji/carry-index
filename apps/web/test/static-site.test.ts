@@ -248,7 +248,8 @@ const fabricIn = (catalogue: PublicCatalogue, fabric: string): PublicModel[] =>
     .map((model) => ({ ...model, builds: model.builds.filter((build) => build.fabric === fabric) }))
     .filter((model) => model.builds.length > 0);
 
-// Record after inspecting the two stills. Each pair is one intersection of painted outlines.
+// Record after inspecting the two stills. Each pair is one intersection of painted outlines. The owner approved those of
+// the marks at a bag's other volumes on 27 Dec 2026.
 const reviewedPhonePairs = [
   "able-carry-daily-plus-21l / aer-city-pack-pro-2-20l",
   "able-carry-daily-plus-21l / ctactical-ct15-lite",
@@ -262,12 +263,14 @@ const reviewedPhonePairs = [
   "aer-city-pack-2 / troubadour-apex-slim-backpack-16l",
   "aer-city-pack-pro-2-20l / rework-toshi-pack-20l-v2",
   "aer-city-pack-pro-2-24l / matador-24l-adventure-pack",
+  "aer-city-pack-pro-2-24l / peak-design-travel-backpack-20l",
   "aer-city-pack-pro-2-24l / pioneer-carry-panda-pack",
   "aer-city-pack-pro-2-24l / scarters-terminal-backpack-t2",
   "aer-travel-pack-4-28l / ctactical-ct15-plus",
   "aer-travel-pack-4-28l / ctactical-ct15-plus",
   "aer-travel-pack-4-28l / ctactical-ct15-plus",
   "aer-travel-pack-4-35l / tortuga-travel-backpack-34l",
+  "almond-oak-25l-v1 / ula-dragonfly-30l",
   "almond-oak-25l-v2 / bellroy-venture-ready-pack-26l",
   "bellroy-venture-grab-pack-27l / cotopaxi-allpa-26l-daypack",
   "cotopaxi-allpa-28l-travel-pack / ctactical-ct21-lite",
@@ -281,12 +284,15 @@ const reviewedPhonePairs = [
   "ctactical-ct15-plus / ctactical-ct21-lite",
   "ctactical-ct15-plus / evergoods-civic-travel-bag-26l",
   "ctactical-ct15-plus / peak-design-travel-backpack-30l",
+  "ctactical-ct21-lite / fyro-tenax-22l",
   "ctactical-ct21-lite / mission-workshop-meridian-ls",
   "ctactical-ct21-lite / pioneer-carry-panda-pack-xl",
   "ctactical-ct21-lite / rework-toshi-pack-25l-v2",
   "ctactical-ct21-lite / thule-aion-travel-backpack-28l",
+  "ctactical-ct21-plus / peak-design-travel-backpack-30l",
   "ctactical-ct21-plus / troubadour-apex-travel-backpack-33l",
   "evergoods-civic-half-zip-22l / peak-design-travel-backpack-20l",
+  "evergoods-civic-half-zip-26l / fyro-tenax-22l",
   "evergoods-civic-half-zip-26l / pioneer-carry-panda-pack",
   "evergoods-civic-half-zip-26l / rework-toshi-pack-25l-v2",
   "evergoods-civic-travel-bag-20l / goruck-bullet-ruck-double-compartment-18l",
@@ -294,6 +300,7 @@ const reviewedPhonePairs = [
   "evergoods-mountain-panel-loader-22l / peak-design-city-backpack-22l",
   "evergoods-mountain-panel-loader-22l / ula-cicada-22l",
   "fyro-tenax-22l / pioneer-carry-threshold-pack",
+  "fyro-tenax-22l / rework-toshi-pack-25l-v2",
   "fyro-tenax-22l / troubadour-apex-backpack-4-0-22l",
   "goruck-bullet-ruck-classic-15l / peak-design-city-backpack-15l",
   "goruck-bullet-ruck-laptop-16l / goruck-gr0-x-pac-16l",
@@ -308,14 +315,18 @@ const reviewedWidePairs = [
   "aer-city-pack-2 / goruck-gr0-x-pac-16l",
   "aer-city-pack-2 / troubadour-apex-slim-backpack-16l",
   "aer-city-pack-pro-2-24l / matador-24l-adventure-pack",
+  "almond-oak-25l-v1 / ula-dragonfly-30l",
   "ctactical-ct15-lite / dsptch-daypack",
   "ctactical-ct15-lite / pioneer-carry-threshold-pack",
   "ctactical-ct15-lite / pioneer-carry-threshold-pack",
   "ctactical-ct15-lite / troubadour-apex-backpack-4-0-22l",
   "ctactical-ct15-plus / peak-design-travel-backpack-30l",
+  "ctactical-ct21-plus / peak-design-travel-backpack-30l",
+  "evergoods-civic-half-zip-26l / fyro-tenax-22l",
   "evergoods-mountain-panel-loader-22l / peak-design-city-backpack-22l",
   "fyro-tenax-22l / troubadour-apex-backpack-4-0-22l",
   "peak-design-city-backpack-22l / ula-cicada-22l",
+  "pioneer-carry-threshold-pack / troubadour-apex-backpack-4-0-22l",
 ];
 const reviewedSlingPairs = {
   348: [
@@ -350,7 +361,8 @@ it("pins the owner's volume breaks on the real catalogue", async () => {
     breaks[file] = skip ? [from, from + skip + 2] : null;
   }
   expect(breaks, "Changing a volume break needs the owner's decision. Keep the smaller gap or remove it?").toEqual({
-    "backpacks.html": [44, 65],
+    // The Travel Backpack 45L expands to 45 L (the owner, 27 Dec 2026).
+    "backpacks.html": [45, 65],
     "backpacks/canvas.html": null,
     "backpacks/ecopak.html": null,
     "backpacks/nylon.html": null,

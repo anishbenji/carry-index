@@ -144,6 +144,9 @@ class AsWrittenTest(ValidatorCase):
         version['expands_to_l'] = 30
         self.assert_refused(data, 'variants/0: fails the "not" rule (volume_l with expands_to_l is not allowed here)')
         del version['expands_to_l']
+        version['compresses_to_l'] = 10
+        self.assert_refused(data, 'variants/0: fails the "not" rule (volume_l with compresses_to_l is not allowed here)')
+        del version['compresses_to_l']
         version['checks'][0]['fields'].remove('volume_l')
         self.assert_refused(data, 'launch-critical field volume_l has no check')
         del version['volume_l']
