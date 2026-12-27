@@ -2009,3 +2009,16 @@ thule-800d-nylon-polyester:
   in_uhmwpe_section:
     decision: not-applicable
     reasons: Not a UHMWPE fabric.
+nova-nylon:
+  name: Nova Nylon
+  maker: Bellroy
+  family: nylon
+  fibre: recycled nylon
+  uhmwpe_role: none
+  uhmwpe_content:
+    published: false
+    statement: Bellroy lists Nova Nylon under recycled nylon and says it is made with 100% recycled industrial nylon.
+    source: https://bellroy.com/our-materials
+  in_uhmwpe_section:
+    decision: not-applicable
+    reasons: Nova Nylon is outside the UHMWPE section.
