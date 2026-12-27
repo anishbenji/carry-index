@@ -186,6 +186,18 @@ export const DRAWINGS: Readonly<Record<string, string>> = {
   "thule-subterra-2-convertible-carry-on-40l": "thule-subterra-2-convertible-carry-on-40l",
   "alpaka-traverse-backpack-30l": "alpaka-traverse-backpack-30l",
   "alpaka-traverse-backpack-38l": "alpaka-traverse-backpack-38l",
+  "bellroy-tokyo-totepack-20l": "bellroy-tokyo-totepack-20l",
+  "bellroy-tokyo-totepack-compact-14l": "bellroy-tokyo-totepack-compact-14l",
+  "bellroy-tokyo-work-bag-20l": "bellroy-tokyo-work-bag-20l",
+  "bellroy-tokyo-tote-15l": "bellroy-tokyo-tote-15l",
+  "bellroy-tokyo-side-bag-1l": "bellroy-tokyo-side-bag-1l",
+  "bellroy-classic-backpack-20l": "bellroy-classic-backpack-20l",
+  "bellroy-classic-daypack-21l": "bellroy-classic-daypack-21l",
+  "bellroy-classic-rolltop-26l": "bellroy-classic-rolltop-26l",
+  "bellroy-classic-tote-16l": "bellroy-classic-tote-16l",
+  "bellroy-classic-sling-3l": "bellroy-classic-sling-3l",
+  "bellroy-classic-sling-5l": "bellroy-classic-sling-5l",
+  "bellroy-classic-sling-7l": "bellroy-classic-sling-7l",
 };
 
 /** Required unless `BODY_CENTRES` declares one absent (`absentViews`). */
@@ -1103,6 +1115,51 @@ export const BODY_BOXES: Readonly<Record<string, BodyBoxes>> = {
     front: [234, 2367, [0, 0, 1755, 2500]],
     back: [294, 2289, [0, 0, 1634, 2500]],
   },
+  "bellroy-classic-backpack-20l": {
+    front: [151, 1583, [0, 0, 1038, 1613]],
+    back: [235, 1599, [0, 0, 1064, 1630]],
+  },
+  "bellroy-classic-daypack-21l": {
+    front: [121, 1593, [0, 0, 1127, 1623]],
+    back: [186, 1594, [0, 0, 1113, 1626]],
+  },
+  "bellroy-classic-rolltop-26l": {
+    front: [158, 1586, [0, 0, 1264, 1615]],
+    back: [212, 1600, [0, 0, 1189, 1645]],
+  },
+  "bellroy-classic-sling-3l": {
+    front: [29, 533, [169, 0, 1308, 561]],
+  },
+  "bellroy-classic-sling-5l": {
+    front: [30, 542, [172, 0, 1312, 572]],
+  },
+  "bellroy-classic-sling-7l": {
+    front: [28, 552, [129, 0, 1412, 580]],
+  },
+  "bellroy-classic-tote-16l": {
+    front: [735, 1518, [0, 0, 1620, 1548]],
+    back: [762, 1550, [0, 0, 1620, 1578]],
+  },
+  "bellroy-tokyo-side-bag-1l": {
+    front: [1837.3, 2520.5, [0, 0, 1081, 2565]],
+    back: [1830.7, 2532.2, [0, 0, 1079, 2565]],
+  },
+  "bellroy-tokyo-tote-15l": {
+    front: [1174.7, 2531.2, [0, 0, 1923, 2566]],
+    back: [1169.3, 2531, [0, 0, 1897, 2566]],
+  },
+  "bellroy-tokyo-totepack-20l": {
+    front: [479.7, 2524.6, [0, 0, 1967, 2567]],
+    back: [469.9, 2523.6, [0, 0, 1863, 2567]],
+  },
+  "bellroy-tokyo-totepack-compact-14l": {
+    front: [486.3, 2522.1, [0, 0, 1905, 2568]],
+    back: [446, 2528.4, [0, 0, 1876, 2568]],
+  },
+  "bellroy-tokyo-work-bag-20l": {
+    front: [1338.6, 2522.7, [0, 0, 1701, 2566]],
+    back: [1328.1, 2528.4, [0, 0, 1741, 2566]],
+  },
 };
 
 /** Where a view's width or depth line is centred: `[centre, width]`, the body's middle and the viewBox's width it was
@@ -1310,6 +1367,18 @@ export const BODY_CENTRES: Readonly<
   "thule-subterra-2-backpack-27l": { front: [843, 1684], side: null, back: [825, 1617] },
   "thule-subterra-2-convertible-carry-on-40l": { front: [875, 1726], side: null, back: [871, 1770] },
   "thule-subterra-2-travel-backpack-26l": { front: [879, 1755], side: null, back: [816, 1634] },
+  "bellroy-classic-backpack-20l": { front: [515, 1038], side: null, back: [530, 1064] },
+  "bellroy-classic-daypack-21l": { front: [565, 1127], side: null, back: [553, 1113] },
+  "bellroy-classic-rolltop-26l": { front: [633, 1264], side: null, back: [591, 1189] },
+  "bellroy-classic-sling-3l": { front: [654, 1308], side: null, back: null },
+  "bellroy-classic-sling-5l": { front: [655, 1312], side: null, back: null },
+  "bellroy-classic-sling-7l": { front: [706, 1412], side: null, back: null },
+  "bellroy-classic-tote-16l": { front: [829, 1620], side: null, back: [790, 1620] },
+  "bellroy-tokyo-side-bag-1l": { front: [556.7, 1081], side: null, back: [514.1, 1079] },
+  "bellroy-tokyo-tote-15l": { front: [970, 1923], side: null, back: [951, 1897] },
+  "bellroy-tokyo-totepack-20l": { front: [1043.7, 1967], side: null, back: [957, 1863] },
+  "bellroy-tokyo-totepack-compact-14l": { front: [914.7, 1905], side: null, back: [990.2, 1876] },
+  "bellroy-tokyo-work-bag-20l": { front: [855.1, 1701], side: null, back: [863.8, 1741] },
 };
 
 /** The views a set's `BODY_CENTRES` row declares it does not have. */
@@ -1420,6 +1489,13 @@ export const BODY_EDGES: Readonly<Record<string, BodyEdges>> = {
   "bellroy-classic-messenger-6l": [28, 2222],
   "bellroy-classic-messenger-gaming-edition-8l": [29, 2533],
   "bellroy-transit-sling-5l": [461, 4015],
+  "bellroy-classic-sling-3l": [236, 1072],
+  "bellroy-classic-sling-5l": [232, 1079],
+  "bellroy-classic-sling-7l": [215, 1197],
+  "bellroy-classic-tote-16l": [205, 1453],
+  "bellroy-tokyo-side-bag-1l": [67, 1051],
+  "bellroy-tokyo-tote-15l": [103, 1836],
+  "bellroy-tokyo-work-bag-20l": [69, 1646],
 };
 
 /** Throws unless the body's edges stand either side of its recorded middle, evenly to within 1 % of its width. */
