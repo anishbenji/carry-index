@@ -518,67 +518,128 @@ export function checkLinks(articles: readonly Article[], pages: readonly string[
  * The fabrics with too many bags to name on their note (its page budget, N2): each has a page of its own for them,
  * `/fabrics/<id>-makers`. A list, not a measurement: every new address needs a line in `data/published-addresses.json`.
  */
-const MAKER_PAGES: readonly string[] = ["x-pac", "ultra"];
+const MAKER_PAGES: readonly string[] = ["nylon", "x-pac", "ultra"];
 
 /** A fabric's name inside a sentence. Polyester has no backpack page to take it from (D675). */
 const nameInText = ({ id, label }: Sheet): string =>
   FABRIC_PAGES.find((page) => page.id === id)?.name ?? (id === "polyester" ? "polyester" : label);
 
+const text = (value: string): Inline => ({ kind: "text", text: value });
+
+/**
+ * A makers page's written notes with the bags from the catalogue: under each maker its notes, then its list, where a
+ * written bullet ("**Baida Nylon:** …") is the note on the bullet for that exact fabric. In the `real` catalogue a note
+ * for a maker or fabric no bag has stops the build, so a renamed fabric never loses its note.
+ */
+function withNotes(written: Article, lists: readonly Block[], real: boolean): Block[] {
+  const notes = new Map<string, { id: string | undefined; blocks: Block[] }>();
+  for (const block of written.blocks) {
+    if (block.kind === "heading" && block.level === 2) {
+      notes.set(inlineText(block.content), { id: block.id, blocks: [] });
+    } else [...notes.values()].at(-1)?.blocks.push(block);
+  }
+  let maker = "";
+  const blocks = lists.flatMap((block): Block[] => {
+    if (block.kind === "heading") {
+      maker = inlineText(block.content);
+      const id = notes.get(maker)?.id;
+      return [id ? { ...block, id } : block];
+    }
+    const own = notes.get(maker)?.blocks ?? [];
+    notes.delete(maker);
+    if (block.kind !== "list") return [...own, block];
+    const items = [...block.items];
+    const at = own.findIndex(({ kind }) => kind === "list");
+    if (own.filter(({ kind }) => kind === "list").length > 1)
+      throw new Error(`${written.sheet.path}: ${maker} has two lists; its notes on fabrics go in one`);
+    for (const note of own.flatMap((part) => (part.kind === "list" ? part.items : []))) {
+      const name = inlineText(note.slice(0, 1));
+      const i = items.findIndex(([style]) => style && inlineText([style]) === name);
+      const [style, , ...bags] = items[i] ?? [];
+      if (!style && !real) continue;
+      if (!style) throw new Error(`${written.sheet.path}: no ${maker} bag has the fabric "${name.replace(/:$/, "")}"`);
+      items[i] = [...note, text(" Used on "), ...bags];
+    }
+    const list = { ...block, items };
+    return at < 0 ? [...own, list] : [...own.slice(0, at), list, ...own.slice(at + 1)];
+  });
+  const [left] = notes.keys();
+  if (real && left !== undefined) throw new Error(`${written.sheet.path}: no bag from ${left}`);
+  return blocks;
+}
+
 /**
  * The articles with the bags in each fabric, by maker, from the catalogue: on the note, or on a page of its own that the
- * note links to. Nylon's bags are written by hand.
+ * note links to, under the heading the note has for it or else last. Nylon's page also has written notes.
  */
-export function withBags(articles: readonly Article[], models: readonly PublicModel[]): Article[] {
+export function withBags(articles: readonly Article[], models: readonly PublicModel[], real = true): Article[] {
   return articles.flatMap((article): Article[] => {
     const { id, label, path } = article.sheet;
-    if (!FABRIC_IDS.has(id) || id === "nylon") return [article];
+    // Nylon's written page comes with its note, below.
+    if (MAKER_PAGES.some((fabric) => id === `${fabric}-makers`)) return [];
+    if (!FABRIC_IDS.has(id)) return [article];
     const own = MAKER_PAGES.includes(id);
+    const written = articles.find(({ sheet }) => sheet.id === `${id}-makers`);
     const bags = makerLists(models, id, own ? 2 : 3);
-    if (!bags.length) return [article];
+    if (!bags.length) return written ? [article, written] : [article];
     const fabric = { id, name: nameInText(article.sheet) };
     if (!own) return [{ ...article, fabric, bags }];
 
-    const sheet = { id: `${id}-makers`, path: fabricPath(`${id}-makers`), label: `${label} by maker`, parent: path };
-    const toc = bags.flatMap((block) =>
+    const blocks = written ? withNotes(written, bags, real) : bags;
+    const sheet = written?.sheet ?? {
+      id: `${id}-makers`,
+      path: fabricPath(`${id}-makers`),
+      label: `${label} by maker`,
+      parent: path,
+    };
+    const toc = blocks.flatMap((block) =>
       block.kind === "heading" && block.id ? [{ id: block.id, text: inlineText(block.content) }] : [],
     );
-    const text = (value: string): Inline => ({ kind: "text", text: value });
     const link = (href: string, value: string): Inline => ({ kind: "link", href, content: [text(value)] });
-    return [
-      {
-        ...article,
-        fabric,
-        toc: [...article.toc, { id: "makers", text: sheet.label }],
-        blocks: [
-          ...article.blocks,
-          { kind: "heading", level: 2, id: "makers", content: [text(sheet.label)] },
-          {
-            kind: "paragraph",
-            content: [
-              text("What each maker uses, and on which bags: "),
-              ...inlineAnd(toc.map((maker) => [link(`${sheet.path}#${maker.id}`, maker.text)])),
-              text("."),
+    const makers: Block = {
+      kind: "paragraph",
+      content: [
+        text("What each maker uses, and on which bags: "),
+        ...inlineAnd(toc.map((maker) => [link(`${sheet.path}#${maker.id}`, maker.text)])),
+        text("."),
+      ],
+    };
+    const at = article.blocks.findIndex(
+      (block) => block.kind === "heading" && inlineText(block.content) === sheet.label,
+    );
+    const note: Article =
+      at < 0
+        ? {
+            ...article,
+            toc: [...article.toc, { id: "makers", text: sheet.label }],
+            blocks: [
+              ...article.blocks,
+              { kind: "heading", level: 2, id: "makers", content: [text(sheet.label)] },
+              makers,
             ],
-          },
-        ],
-      },
-      {
-        sheet,
-        title: sheet.label,
-        subtitle: `Which ${fabric.name} each maker uses, and on which bags`,
-        lede: [
-          text("Many of these bags also come in other fabrics. The "),
-          link(path, `${fabric.name} article`),
-          text(" covers how it’s built, its strength and its care."),
-        ],
-        glance: [],
-        toc,
-        blocks: bags,
-        sources: [],
-        sourcesPath: sheet.path,
-        fabric,
-        prev: article.sheet,
-      },
+          }
+        : { ...article, blocks: article.blocks.toSpliced(at + 1, 0, makers) };
+    const page: Article = written
+      ? { ...written, toc, blocks }
+      : {
+          sheet,
+          title: sheet.label,
+          subtitle: `Which ${fabric.name} each maker uses, and on which bags`,
+          lede: [
+            text("Many of these bags also come in other fabrics. The "),
+            link(path, `${fabric.name} article`),
+            text(" covers how it’s built, its strength and its care."),
+          ],
+          glance: [],
+          toc,
+          blocks,
+          sources: [],
+          sourcesPath: sheet.path,
+          prev: article.sheet,
+        };
+    return [
+      { ...note, fabric },
+      { ...page, fabric },
     ];
   });
 }

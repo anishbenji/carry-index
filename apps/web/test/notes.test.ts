@@ -711,8 +711,18 @@ describe("contentPages: a model made with a second maker (F-8)", () => {
 
 describe("withBags: the bags in each fabric, by maker (D115)", () => {
   type Models = (typeof CATALOGUE)["models"];
-  const articlesOf = (models: Models) =>
-    new Map(withBags(loadContent(contentDir()).articles, models).map((article) => [article.sheet.id, article]));
+  /** With nylon's written page only when a test gives it notes. */
+  const articlesOf = (models: Models, notes?: string) => {
+    const dir = contentDir();
+    if (notes) {
+      writeFileSync(join(dir, "articles", "nylon-makers.md"), `# By maker\n\nSynthetic\n\nThe lede.\n\n${notes}`);
+      const note = ARTICLE.replace("### A detail {#detail}", "## Nylon by maker {#house}");
+      writeFileSync(join(dir, "articles", "nylon.md"), note);
+    }
+    const { articles } = loadContent(dir);
+    const written = notes ? articles : articles.filter(({ sheet }) => sheet.id !== "nylon-makers");
+    return new Map(withBags(written, models).map((article) => [article.sheet.id, article]));
+  };
   /** Each heading as "# Maker", and each item or paragraph with its links as "[text](address)". */
   const lines = (blocks: readonly Block[] = []) => {
     const shown = (content: readonly Inline[]): string =>
@@ -871,6 +881,59 @@ describe("withBags: the bags in each fabric, by maker (D115)", () => {
     }
     const dcf = bag("Pack", [version("Tan", shell("5.0 oz Dyneema Composite Fabric", "Dyneema Composite", "uhmwpe"))]);
     expect(listed("dcf", [dcf])).toEqual(["# Second Maker", "5.0 oz Dyneema Composite Fabric: [Pack](/bags/pack)."]);
+  });
+
+  const NOTES = [
+    "## Second Maker {#second}",
+    "",
+    "**Example nylons:** a family.",
+    "",
+    "- **Example nylon:** a crinkled weave *(maker claim)*.",
+    "",
+    "A closing note.",
+    "",
+  ].join("\n");
+
+  it("puts nylon's bags under its written notes, and lists each maker's page section on the note's own heading", () => {
+    const other = version("Olive", shell("Second nylon", "nylon", "nylon"));
+    const models = [
+      bag("Pack", [version("Tan", NYLON, { limited: true }), other]),
+      bag("Sling", [version("Tan", NYLON)], { brand: "Aer" }),
+    ];
+    const articles = articlesOf(models, NOTES);
+    const page = articles.get("nylon-makers");
+    expect(lines(page?.blocks)).toEqual([
+      "# Aer",
+      "Example nylon: [Sling](/bags/sling).",
+      "# Second Maker",
+      "Example nylons: a family.",
+      "Example nylon: a crinkled weave (maker claim). Used on [Pack](/bags/pack#v-tan) (limited edition).",
+      "Second nylon: [Pack](/bags/pack#v-olive).",
+      "A closing note.",
+    ]);
+    // The written address stays, whatever the maker's own id would be.
+    expect(page?.toc).toEqual([
+      { id: "aer", text: "Aer" },
+      { id: "second", text: "Second Maker" },
+    ]);
+    const note = articles.get("nylon");
+    expect(note?.toc.map(({ id }) => id)).toEqual(["build", "house"]);
+    expect(lines(note?.blocks).slice(-3)).toEqual([
+      "# Nylon by maker",
+      "What each maker uses, and on which bags: [Aer](/fabrics/nylon-makers#aer) and [Second Maker](/fabrics/nylon-makers#second).",
+      "More text.",
+    ]);
+  });
+
+  it("stops the build when a written nylon note is about a fabric or a maker no bag has", () => {
+    const black = bag("Pack", [version("Black", shell("Renamed nylon", "nylon", "nylon"))]);
+    expect(() => articlesOf([black], NOTES)).toThrow('no Second Maker bag has the fabric "Example nylon"');
+    expect(() => articlesOf([{ ...black, brand: "Aer" }], NOTES)).toThrow("no bag from Second Maker");
+  });
+
+  it("stops the build when a maker's written notes are in two lists, which would leave one of them out of place", () => {
+    const tan = bag("Pack", [version("Tan", NYLON)]);
+    expect(() => articlesOf([tan], `${NOTES}\n- **Example nylon:** again.\n`)).toThrow("Second Maker has two lists");
   });
 
   it.each([
