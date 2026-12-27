@@ -1150,6 +1150,13 @@ describe("drawingKeys: the sets a catalogue's bags need", () => {
     expect(drawingKeys([{ ...pack, drawings: [] }])).toEqual(["example-pack"]);
   });
 
+  it("needs a set for the expanded size only when a drawing is marked as expanded", () => {
+    const own = { ...pack, drawings: [{}, { expanded: false }] };
+    const expanding = { ...pack, drawings: [{}, { expanded: true }, { expanded: true }] };
+    expect(drawingKeys([own])).toEqual(["example-pack"]);
+    expect(drawingKeys([expanding])).toEqual(["example-pack", "example-pack#expanded"]);
+  });
+
   it("refuses a drawing of a version the bag does not have, another bag's included", () => {
     for (const version of ["example-pouch-gold", "example-pack"])
       expect(() => drawingKeys([{ ...pouch, drawings: [{}, { version }] }, pack])).toThrow(
@@ -1162,6 +1169,7 @@ describe("drawingKeys: the sets a catalogue's bags need", () => {
     ["an unknown bag's version", [...needed, "example-tote#example-pouch-white"]],
     ["an unknown version", [...needed, "example-pouch#example-pouch-gold"]],
     ["a real version no drawing names", [...needed, "example-pouch#example-pouch-black"]],
+    ["an expanded size no drawing is marked with", [...needed, "example-pack#expanded"]],
     ["a bag's own set missing", needed.filter((key) => key !== "example-pouch")],
     ["a version's set missing", needed.filter((key) => !key.includes("#"))],
   ])("does not match a table with %s", (_, keys) => {
