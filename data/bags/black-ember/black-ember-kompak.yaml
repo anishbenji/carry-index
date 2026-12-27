@@ -1,0 +1,269 @@
+model:
+  id: black-ember-kompak
+  brand: black-ember
+  label: KOMPAK
+  family: KOMPAK
+  category: crossbody
+  carry_modes:
+    - shoulder
+    - hand
+  use:
+    - edc
+  build_class: structured
+  drawings:
+  - file: drawings/black-ember-kompak/sketch/black-ember-kompak-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/black-ember-kompak/sketch/black-ember-kompak-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews: []
+  pitch:
+    text: "A compact crossbody bag for an iPad mini, phone and keys."
+    basis: ours
+    decided: '2026-12-27'
+    source: black-ember-kompak
+variants:
+  - id: black-ember-kompak-embertex
+    name: KOMPAK EMBERTEX™ PFAS FREE
+    short_name: EMBERTEX nylon
+    page: black-ember-kompak
+    link:
+      url: https://blackember.com/products/kompak
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell:
+        - embertex-nylon-6
+      shell_as_written: 'EMBERTEX™ PFAS FREE : 1220x600 Nylon 6'
+      lining: 300D MATTE SILVER RIPSTOP LINING
+      other: 1000D HYPALON panels; YKK® AQUAGUARD zips; T6 aluminium hardware
+    volume_l: 5
+    weight_g: 350
+    dims_cm:
+      h: 23
+      w: 16.5
+      d: 12.7
+    as_written:
+      weight: 12 oz, .35kg
+      volume: 'Liters: 5'
+      dims: 9 x 6.5 x 5; 23 x 16.5 x 12.7
+    price:
+      amount: 125
+      currency: USD
+      seller: black-ember
+    release: regular
+    colourways:
+      - name: Jet Black
+      - name: Coyote
+        page: black-ember-kompak-coyote
+    warranty: Lifetime guarantee against defects in materials and construction, for the original owner.
+    checks:
+      - date: '2026-12-27'
+        source: black-ember-kompak
+        basis: page
+        method: Maker product page, US prices
+        fields:
+          - name
+          - volume_l
+          - weight_g
+          - dims_cm
+          - fabric.shell
+          - price
+          - colourways
+          - fabric.lining
+      - date: '2026-12-27'
+        source: black-ember-kompak-coyote
+        basis: page
+        method: US product page for the Coyote colour; same price, size and weight
+        fields:
+          - volume_l
+          - weight_g
+          - dims_cm
+          - fabric.shell
+          - price
+          - colourways
+        note: The maker puts the colour in its limited-edition collection. The page's materials list names EMBERTEX, as for Jet Black; its browser title names CORDURA RN66 Velocity.
+      - date: '2026-12-10'
+        source: black-ember-warranty
+        basis: page
+        method: Maker warranty terms
+        fields:
+          - warranty
+    units:
+      weight:
+        metric:
+          g: 350
+          from: maker
+        imperial:
+          lb: 0.75
+          shown: 12 oz
+          from: maker
+      dims:
+        metric:
+          cm:
+            - 23
+            - 16.5
+            - 12.7
+          from: maker
+        imperial:
+          in:
+            - 9
+            - 6.5
+            - 5
+          from: maker
+    card:
+      opens:
+        value: clamshell_flat
+        words: Opens flat like a book
+        basis: ours
+        decided: '2026-12-27'
+        looked_at:
+          - black-ember-kompak
+      laptop_access: null
+      laptop_fits: null
+      zips:
+        - words: YKK AquaGuard
+          basis: page
+          source: black-ember-kompak
+          read: '2026-12-27'
+          quote: YKK® AQUAGUARD ZIPPERS
+      max_load: null
+      hip_belt: null
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets: null
+      hidden_pocket: null
+      luggage_pass_through: null
+  - id: black-ember-kompak-cordura-velocity
+    name: KOMPAK - CORDURA® RN66 VELOCITY (limited edition)
+    short_name: CORDURA nylon, limited edition
+    page: black-ember-kompak-ember-orange
+    link:
+      url: https://blackember.com/products/kompak-ember-orange
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell:
+        - black-ember-cordura-rn66-velocity
+      shell_as_written: 420 VELOCITY CORDURA® re/cor™ RN66
+      lining: 300D MATTE SILVER RIPSTOP LINING
+      other: 1000D HYPALON panels; YKK® AQUAGUARD zips; T6 aluminium hardware
+    volume_l: 5
+    weight_g: 340
+    dims_cm:
+      h: 23
+      w: 16.5
+      d: 12.7
+    as_written:
+      weight: 12 OZ, 340 G
+      volume: 'Liters: 5'
+      dims: 9 x 6.5 x 5; 23 x 16.5 x 12.7
+    price:
+      amount: 119
+      currency: USD
+      seller: black-ember
+    release: limited
+    colourways:
+      - name: Ember Orange
+      - name: Slate Blue
+        page: black-ember-kompak-slate-blue
+    warranty: Lifetime guarantee against defects in materials and construction, for the original owner.
+    checks:
+      - date: '2026-12-27'
+        source: black-ember-kompak-ember-orange
+        basis: page
+        method: Maker product page, US prices
+        fields:
+          - name
+          - volume_l
+          - weight_g
+          - dims_cm
+          - fabric.shell
+          - price
+          - colourways
+          - release
+          - fabric.lining
+      - date: '2026-12-27'
+        source: black-ember-kompak-slate-blue
+        basis: page
+        method: US product page for the Slate Blue colour; same fabric, price, size and weight
+        fields:
+          - volume_l
+          - weight_g
+          - dims_cm
+          - fabric.shell
+          - price
+          - colourways
+          - release
+        note: The page's title calls the colour a sold-out limited edition, as Ember Orange's does.
+      - date: '2026-12-10'
+        source: black-ember-warranty
+        basis: page
+        method: Maker warranty terms
+        fields:
+          - warranty
+    units:
+      weight:
+        metric:
+          g: 340
+          from: maker
+        imperial:
+          lb: 0.75
+          shown: 12 oz
+          from: maker
+      dims:
+        metric:
+          cm:
+            - 23
+            - 16.5
+            - 12.7
+          from: maker
+        imperial:
+          in:
+            - 9
+            - 6.5
+            - 5
+          from: maker
+    card:
+      opens:
+        value: clamshell_flat
+        words: Opens flat like a book
+        basis: ours
+        decided: '2026-12-27'
+        looked_at:
+          - black-ember-kompak-ember-orange
+      laptop_access: null
+      laptop_fits: null
+      zips:
+        - words: YKK AquaGuard
+          basis: page
+          source: black-ember-kompak-ember-orange
+          read: '2026-12-27'
+          quote: YKK® AQUAGUARD ZIPPERS
+      max_load: null
+      hip_belt: null
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets: null
+      hidden_pocket: null
+      luggage_pass_through: null
+features:
+  - id: black-ember-kompak-feature
+    text: "You can leave your phone in the magnetic pocket while it charges."
+    scope: design
+    status: approved
+    sources:
+      - black-ember-kompak
+      - black-ember-kompak-ember-orange
+    applies_to:
+      - black-ember-kompak-embertex
+      - black-ember-kompak-cordura-velocity
+claims: []

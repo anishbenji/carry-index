@@ -1,0 +1,181 @@
+model:
+  id: moment-everything-travel-pack-28l
+  brand: moment
+  label: Everything Travel Pack 28L
+  family: Everything
+  category: backpack
+  sub_styles:
+    - travel-pack
+  carry_modes:
+    - backpack_straps
+    - hand
+  use:
+    - travel
+  build_class: structured
+  drawings:
+  - file: drawings/moment-everything-travel-pack-28l/sketch/moment-everything-travel-pack-28l-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/moment-everything-travel-pack-28l/sketch/moment-everything-travel-pack-28l-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/moment-everything-travel-pack-28l/sketch/moment-everything-travel-pack-28l-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/moment-everything-travel-pack-28l/sketch/moment-everything-travel-pack-28l-sketch-side.svg
+    kind: drawing
+    view: side
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews: []
+  pitch:
+    text: "A travel backpack for a weekend’s clothes and camera gear."
+    basis: ours
+    decided: '2026-12-27'
+    source: moment-everything-travel-pack-28l
+variants:
+  - id: moment-everything-travel-pack-28l-urban-ripstop
+    name: Everything Travel Pack - 28L
+    short_name: 420D ripstop nylon
+    page: moment-everything-travel-pack-28l
+    link:
+      url: https://www.shopmoment.com/products/everything-backpack
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell:
+        - urban-ripstop-420d
+      shell_as_written: Urban Ripstop Fabric, 420D high-density micro ripstop nylon
+      lining: 200D polyester with a double-layer waterproof coating
+    volume_l: 28
+    weight_g: 1090
+    dims_cm:
+      h: 51
+      w: 31.5
+      d: 17.5
+    as_written:
+      weight: 2.4lb (1,090g)
+      volume: 28L
+      dims: 20 x 12.4 x 6.9in (51 x 31.5 x 17.5cm)
+    laptop:
+      max_in: 16
+    price:
+      amount: 199
+      currency: USD
+      seller: moment
+    release: regular
+    colourways:
+      - name: Navy
+      - name: Olive
+      - name: Gray
+    warranty: Moment covers defects and parts that fail from normal use for the usable life of the bag, for the
+      original buyer with proof of purchase.
+    checks:
+      - date: '2026-12-11'
+        source: moment-everything-travel-pack-28l
+        basis: page
+        method: Maker product page, US prices
+        fields:
+          - name
+          - volume_l
+          - weight_g
+          - dims_cm
+          - fabric.shell
+          - price
+          - colourways
+          - fabric.lining
+          - laptop
+      - date: '2026-12-11'
+        source: moment-everything-travel-pack-28l
+        basis: page
+        method: Maker warranty terms
+        fields:
+          - warranty
+    units:
+      weight:
+        metric:
+          g: 1090
+          from: maker
+        imperial:
+          lb: 2.4
+          from: maker
+      dims:
+        metric:
+          cm:
+            - 51
+            - 31.5
+            - 17.5
+          from: maker
+        imperial:
+          in:
+            - 20
+            - 12.4
+            - 6.9
+          from: maker
+    card:
+      opens:
+        value: clamshell
+        words: Clamshell
+        basis: page
+        source: moment-everything-travel-pack-28l
+        read: '2026-12-11'
+        quote: Full Clamshell opening
+      laptop_access:
+        value: own_compartment
+        basis: page
+        source: moment-everything-travel-pack-28l
+        read: '2026-12-11'
+        quote: padded laptop compartment
+      laptop_fits: null
+      zips:
+        - words: Weatherproof main zips
+          basis: page
+          source: moment-everything-travel-pack-28l
+          read: '2026-12-11'
+          quote: With weatherproof main zippers.
+      max_load: null
+      hip_belt: null
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets:
+        value:
+          count: 1
+          kind: external
+        basis: page
+        source: moment-everything-travel-pack-28l
+        read: '2026-12-11'
+        quote: a dedicated side bottle pocket
+      hidden_pocket:
+        value: true
+        words: RFID-blocking
+        basis: page
+        source: moment-everything-travel-pack-28l
+        read: '2026-12-11'
+        quote: a hidden RFID-blocking pocket
+      luggage_pass_through:
+        value: true
+        basis: page
+        source: moment-everything-travel-pack-28l
+        read: '2026-12-11'
+        quote: luggage pass through on the rear panel
+features:
+  - id: moment-everything-travel-pack-28l-feature
+    text: "Anchor points hold an optional camera cube in place inside the pack."
+    scope: design
+    status: approved
+    sources:
+      - moment-everything-travel-pack-28l
+    applies_to:
+      - moment-everything-travel-pack-28l-urban-ripstop
+claims: []
