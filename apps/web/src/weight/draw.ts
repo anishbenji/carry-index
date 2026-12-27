@@ -21,7 +21,7 @@ export const clamp = (x: number, a: number, b: number) => Math.min(b, Math.max(a
 export const fold = (v: number, { from, skip }: WeightChart["scale"]) =>
   v - skip * clamp((v - from) / (skip + 2), 0, 1);
 export function records(models: WeightChart["models"]): BagRecord[] {
-  return models.map(([slug, fullName, shortName, classIdx, pts, volume], idx) => {
+  return models.map(([slug, fullName, shortName, classIdx, pts, volume, sizes], idx) => {
     const builds = pts.map(([litres, grams, fabricIdx, imperial, name]) => ({
         litres,
         grams,
@@ -39,6 +39,7 @@ export function records(models: WeightChart["models"]): BagRecord[] {
       classIdx,
       builds,
       volume,
+      sizes,
       minG: Math.min(...gs),
       maxG: Math.max(...gs),
       minL: Math.min(...ls),
@@ -137,7 +138,10 @@ export async function draw(
   ];
   if (axesOnly) return { shapes: [axis], plot, screen: [], packed: [], unplaced: [], seen: "" };
   const screen = layoutScreenBags(bags, active, X, Y, w < 500).filter(
-    (s) => s.yBot > T && s.yTop < B && s.dots.some((d) => d.x > L && d.x < R),
+    (s) =>
+      s.yBot > T &&
+      s.yTop < B &&
+      (s.dots.some((d) => d.x > L && d.x < R) || (s.level && s.level.left < R && s.level.right > L)),
   );
   const caps: Box[] = [],
     guides: Shape[] = [],
@@ -181,9 +185,11 @@ export async function draw(
           if (
             screen.some(
               (b) =>
-                Math.abs(b.x - ax + half) < (vertical ? 16 : shift ? 28 : 34) &&
-                b.yTop < box.y + box.h + 5 &&
-                b.yBot > box.y - 7,
+                (b.level &&
+                  boxesHit({ x: b.level.left, y: b.level.y, w: b.level.right - b.level.left, h: 0 }, box, 5)) ||
+                (Math.abs(b.x - ax + half) < (vertical ? 16 : shift ? 28 : 34) &&
+                  b.yTop < box.y + box.h + 5 &&
+                  b.yBot > box.y - 7),
             )
           )
             continue;
@@ -296,15 +302,15 @@ export async function draw(
       at = mark(s),
       p = l?.[5]?.map((n, j) => (n + (at[j % 2] ?? 0)) / 10);
     const a: Shape[] = [];
-    if (s.hasRange)
+    const bar = (x: number, y: number, width: number, height: number) =>
       a.push([
         "rect",
         {
           class: "range-bar",
-          x: x - 1.65,
-          y: yTop,
-          width: 3.3,
-          height: yBot - yTop,
+          x,
+          y,
+          width,
+          height,
           rx: 2,
           stroke: "currentColor",
           fill: "currentColor",
@@ -312,6 +318,8 @@ export async function draw(
           "stroke-opacity": 0.85,
         },
       ]);
+    if (s.hasRange) bar(x - 1.65, yTop, 3.3, yBot - yTop);
+    if (s.level) bar(s.level.left, s.level.y - 1.65, s.level.right - s.level.left, 3.3);
     if (p) a.push(["path", { class: "leader", d: `M${p[0]} ${p[1]}L${p[2]} ${p[3]}`, stroke: "currentColor" }]);
     for (const d of s.dots.toReversed()) {
       const { r, y } = d,

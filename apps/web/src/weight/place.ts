@@ -14,7 +14,9 @@ export interface BagRecord {
   shortName: string;
   classIdx: number; // 0 structured, 1 ultralight, 2 packable
   builds: BuildPt[];
-  volume?: string | undefined; // in words, where it is our estimate
+  volume?: string | undefined; // in words, where it is our estimate or the bag expands
+  /** For a bag that expands: the grams of the version that does, then each volume, smallest first. */
+  sizes?: readonly [number, ...number[]] | undefined;
   minL: number;
   maxL: number;
   minG: number;
@@ -40,6 +42,8 @@ export interface ScreenBag {
   hasRange: boolean;
   laneOffset: number;
   dots: ScreenDot[];
+  /** The level bar across the volumes of a bag that expands. */
+  level?: { left: number; right: number; y: number };
 }
 
 export interface Box {
@@ -145,6 +149,14 @@ export function layoutScreenBags(
       const dot = { x: dx, y: dy, r: j === 0 ? (compact ? 4.9 : MAIN_R) : SUB_R, fabrics: [pt.fabricIdx] };
       seen.set(key, dot);
       sb.dots.push(dot);
+    }
+    if (b.sizes) {
+      const [grams, ...litres] = b.sizes,
+        y = yOf(grams),
+        own = sb.dots.find((d) => d.y === y),
+        xs = litres.map((l) => (l === b.minL ? sb.x : xOf(l)));
+      sb.level = { left: Math.min(...xs), right: Math.max(...xs), y };
+      for (const x of xs) if (x !== own?.x) sb.dots.push({ x, y, r: SUB_R, fabrics: own?.fabrics ?? [] });
     }
   }
 
@@ -254,6 +266,7 @@ export async function placeLabels(
     cx: number;
     /** The dot, unless this is a range bar. */
     dot?: ScreenDot;
+    level?: true;
   }
 
   const strips: ObsBox[][] = Array.from({ length: nStrips }, () => []);
@@ -278,6 +291,19 @@ export async function placeLabels(
         cx: sb.x,
       });
     }
+    if (sb.level) {
+      const { left, right, y } = sb.level;
+      // No centre: a pointer beside a level bar may leave by either side.
+      addObs({
+        x: left,
+        y: y - BAR_HALF - 1.5,
+        w: right - left,
+        h: BAR_HALF * 2 + 3,
+        owner,
+        cx: Number.NaN,
+        level: true,
+      });
+    }
     for (const d of sb.dots) {
       addObs({
         x: d.x - d.r - 2,
@@ -292,12 +318,13 @@ export async function placeLabels(
   }
 
   /** The sides a pointer may leave a point of `owner`'s by, or null where the point could be another bag's. */
-  const checkAnchor = (owner: number, ax: number, ay: number, preferred: number[]): number[] | null => {
+  const checkAnchor = (owner: number, ax: number, ay: number, onBar: boolean): number[] | null => {
     if (ax < pLeft || ax > pRight || ay < pTop || ay > pBottom) return null;
     let closeLeft = false;
     let closeRight = false;
     const unclear = anyMark(ay - 14, ay + 14, (o) => {
-      if (o.owner === owner) return false;
+      // A level bar runs behind another bag's dot, which stays plain to point at.
+      if (o.owner === owner || (o.level && !onBar)) return false;
       const left = o.cx < ax - 0.5;
       const right = o.cx > ax + 0.5;
       if (o.dot) {
@@ -317,7 +344,15 @@ export async function placeLabels(
       return false;
     });
     if (unclear) return null;
-    return closeLeft && closeRight ? [0] : closeLeft ? [1] : closeRight ? [-1] : preferred;
+    return closeLeft && closeRight
+      ? [0]
+      : closeLeft
+        ? [1]
+        : closeRight
+          ? [-1]
+          : ax >= (pLeft + pRight) * 0.31
+            ? [1, -1]
+            : [-1, 1];
   };
 
   // Build valid anchors for each active bag (lightest dot, heaviest dot, build dots, plus points along range bar!)
@@ -337,20 +372,21 @@ export async function placeLabels(
     );
 
     const anchors: Anchor[] = [];
-    const preferred = sb.x >= (pLeft + pRight) * 0.31 ? [1, -1] : [-1, 1];
     const seenY = new Set<number>();
     const tryPush = (ax: number, ay: number, onBar: boolean, r: number) => {
       const ky = Math.round(ay / 8);
       if (onBar && seenY.has(ky)) return;
-      const sides = checkAnchor(owner, ax, ay, preferred);
+      const sides = checkAnchor(owner, ax, ay, onBar);
       if (!sides) return;
       seenY.add(ky);
       anchors.push({ x: ax, y: ay, r, sides });
     };
 
     // Give the two ends of a range first choice of a pointer.
-    const [main, ...rest] = sb.dots;
+    const [main, ...others] = sb.dots,
+      rest = others.filter((d) => d.x === sb.x);
     if (main) tryPush(main.x, main.y, false, main.r);
+    for (const d of others) if (d.x !== sb.x) tryPush(d.x, d.y, false, d.r);
     if (sb.hasRange) {
       const last = rest.pop();
       if (last) rest.unshift(last);

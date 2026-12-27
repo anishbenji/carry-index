@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import type { Fabric, PublicBuild, PublicModel, WeightChart } from "@cj/schema";
 import { chartName } from "../src/chart.ts";
-import { buildFabrics, fabricNames, formatFabric } from "../src/format.ts";
+import { buildFabrics, fabricNames, formatCapacity, formatFabric } from "../src/format.ts";
 import { formatPounds } from "../src/scripts/units.ts";
 import { allVersions, estimateOf, isSized, modelSummary, sizedModels, versionName } from "../src/view.ts";
 import type { Shape } from "../src/weight/draw.ts";
@@ -45,6 +45,17 @@ const volumeWords = (model: PublicModel): [] | [string] => {
 /** A bag's name beside its mark, with its volume when that is our estimate. */
 const chartLabel = (model: PublicModel) => [chartName(model), ...volumeWords(model)].join(", ");
 
+/** The volumes of a bag that expands, in words for the readout and as its level bar: at the first version that does. */
+function expansion(builds: readonly PublicBuild[]): [] | [string, [number, number, ...number[]]] {
+  const build = builds.find((b) => b.expandsTo);
+  if (!build?.expandsTo || build.capacityLitres === null) return [];
+  const { capacityLitres: closed, expandsTo } = build;
+  return [
+    `${formatCapacity(closed)}, expands to ${formatCapacity(expandsTo.litres)}`,
+    [build.weightGrams, closed, expandsTo.litres],
+  ];
+}
+
 /** The most bags a half-height chart holds. */
 const SHORT_CHART = 13;
 
@@ -57,15 +68,17 @@ export async function weightAssets(models: readonly PublicModel[], scale: ScaleN
   const short = source.length <= SHORT_CHART;
   // The first point gets the largest mark: the lightest version on sale.
   const last = (m: PublicModel, b: PublicBuild) => Number(!modelSummary(m).current.includes(b));
-  const points: WeightChart["models"] = source.map((m) => [
-    m.slug,
-    `${m.brand} ${m.name}`,
-    chartLabel(m),
-    ["structured", "ultralight", "packable"].indexOf(m.buildClass),
-    m.builds
+  const points = source.map((m): WeightChart["models"][number] => {
+    const builds = m.builds
       .filter(isSized)
-      .toSorted((a, b) => last(m, a) - last(m, b) || a.weightGrams - b.weightGrams)
-      .flatMap((b) => {
+      .toSorted((a, b) => last(m, a) - last(m, b) || a.weightGrams - b.weightGrams);
+    const sizes = expansion(builds);
+    return [
+      m.slug,
+      `${m.brand} ${m.name}`,
+      chartLabel(m),
+      ["structured", "ultralight", "packable"].indexOf(m.buildClass),
+      builds.flatMap((b) => {
         const ownName = allVersions(m).length > 1 ? versionName(b) : "";
         const name = oneFabric ? ownName : b.alsoFabrics && fabricNames(b);
         return (oneFabric ? [oneFabric] : buildFabrics(b)).map((fabric): WeightChart["models"][number][4][number] => [
@@ -76,8 +89,9 @@ export async function weightAssets(models: readonly PublicModel[], scale: ScaleN
           ...(name === undefined ? ([] as const) : ([name] as const)),
         ]);
       }),
-    ...volumeWords(m),
-  ]);
+      ...(sizes.length ? sizes : volumeWords(m)),
+    ];
+  });
   const bags = records(points);
   const dimensions = chartScale(bags, scale);
   const files = new Map<string, string>();
@@ -120,6 +134,7 @@ export async function weightAssets(models: readonly PublicModel[], scale: ScaleN
       short,
       sizes: bags.some((b) => new Set(b.builds.map((d) => `${d.litres} ${d.grams}`)).size > 1),
       bars: bags.some((b) => b.maxG > b.minG && b.minL === b.maxL),
+      expands: bags.some((b) => b.sizes),
       moved: phone.moved || wide.moved,
       split: phone.split || wide.split,
       phone: phone.url,

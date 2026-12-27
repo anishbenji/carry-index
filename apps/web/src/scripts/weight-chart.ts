@@ -300,6 +300,7 @@ async function load(root: Plot) {
         d: Math.min(
           ...s.dots.map((d) => off(d.x, d.y)),
           s.hasRange ? 2 + off(s.x, clamp(e.clientY - r.y, s.yTop, s.yBot)) : Infinity,
+          s.level ? 2 + off(clamp(e.clientX - r.x, s.level.left, s.level.right), s.level.y) : Infinity,
         ),
       }))
       .filter((a) => a.d < 11)
