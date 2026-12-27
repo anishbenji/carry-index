@@ -10,7 +10,8 @@
 1. On every weight chart, a bag that changes size has a level bar with a small mark at each of its other volumes. Its
    main mark, name, rank and weight per litre stay at the volume they use today.
 2. A bag has one level bar, at the weight of its first version that changes size. The bar and its marks are part of the
-   bag's one target.
+   bag's one target. The build stops where another version of the bag has a different main volume, or the same weight
+   with different other volumes: one bar could not be right for both.
 3. The axes come from the main volumes only, so a large volume never squeezes the other bags. A bar that goes past the
    end of the axis stops at the plot's edge.
 4. The omitted part of an axis starts no earlier than the last such volume before it. On `/backpacks` it is 45 to 65 L,
