@@ -289,6 +289,7 @@ const reviewedPhonePairs = [
   "able-carry-daily-plus-21l / goruck-gr1-21l",
   "able-carry-daily-plus-21l / pioneer-carry-threshold-pack",
   "able-carry-daily-plus-21l / troubadour-apex-backpack-4-0-22l",
+  "able-carry-max-backpack-32l / black-ember-forge-30",
   "able-carry-max-edc / ctactical-ct15-plus",
   "able-carry-max-edc / evergoods-civic-travel-bag-26l",
   "aer-city-pack-2 / goruck-bullet-ruck-laptop-16l",
@@ -381,7 +382,6 @@ const reviewedPhonePairs = [
   "ctactical-ct21-plus / troubadour-apex-travel-backpack-33l",
   "dsptch-daypack / peak-design-everyday-backpack-zip-20l",
   "evergoods-civic-half-zip-22l / peak-design-travel-backpack-20l",
-  "evergoods-civic-half-zip-22l / peak-design-travel-backpack-20l",
   "evergoods-civic-half-zip-26l / fyro-tenax-22l",
   "evergoods-civic-half-zip-26l / pioneer-carry-panda-pack",
   "evergoods-civic-half-zip-26l / rework-toshi-pack-25l-v2",
@@ -425,6 +425,7 @@ const reviewedPhonePairs = [
 ];
 const reviewedWidePairs = [
   "able-carry-daily-plus-21l / aer-city-pack-pro-2-20l",
+  "able-carry-max-backpack-32l / black-ember-forge-30",
   "able-carry-max-edc / evergoods-civic-travel-bag-26l",
   "aer-city-pack-2 / goruck-bullet-ruck-laptop-16l",
   "aer-city-pack-2 / goruck-gr0-x-pac-16l",

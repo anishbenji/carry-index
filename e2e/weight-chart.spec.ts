@@ -412,7 +412,7 @@ for (const [path, width] of LISTS.flatMap((path) => [390, 1280].map((width) => [
       expect(new Set(drawn)).toEqual(new Set(bags));
       if (path === "/backpacks")
         // Counts the bags without a name, so a new bag that has one changes nothing here. Picking or tapping one shows it.
-        await expect(svg.locator("[data-point]:not(:has(text))")).toHaveCount(width === 390 ? 104 : 71);
+        await expect(svg.locator("[data-point]:not(:has(text))")).toHaveCount(width === 390 ? 114 : 80);
       else {
         const unnamed = await svg
           .locator("[data-point]:not(:has(text))")
@@ -440,9 +440,8 @@ for (const [path, width] of LISTS.flatMap((path) => [390, 1280].map((width) => [
                 "Bellroy Tokyo Side Bag 1L",
                 "Bellroy Venture Ready Sling 2.5L",
                 "Bellroy Venture Ready Sling 4L",
-                ...(unit === "L/lb" ? ["Bellroy Venture Sling 10L Camera Edition"] : []),
+                "Bellroy Venture Sling 10L Camera Edition",
                 "Bellroy Venture Travel Crossbody 3L",
-                ...(unit === "g/L" ? ["Black Ember Grip Sling 06"] : []),
                 "EVERGOODS CIVIC Access Sling 2L",
                 "EVERGOODS MOUNTAIN Hip Pack 3.5L",
                 "Fyro Citta Sling 1L",
