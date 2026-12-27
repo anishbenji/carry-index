@@ -40,6 +40,10 @@ Thule's Aion [Sling Bag 2L](/bags/thule-aion-sling-2l), [Duffel 35L](/bags/thule
 
 The [Corpsware Market Tote 20L](/bags/dsptch-corpsware-market-tote-20l) comes in 2 cotton versions. One uses 12 oz cotton duck *(maker claim)* [^26]. The other uses a 335 g/m² cotton twill, which DSPTCH calls "Bulgarian Military double weave twill" *(maker claim)* [^27].
 
+## WaterField's waxed canvas {#waterfield}
+
+WaterField uses waxed canvas on one version each of the [Shinjuku Laptop Backpack](/bags/waterfield-shinjuku-laptop-backpack), [Shinjuku Sling](/bags/waterfield-shinjuku-sling), [Tech Folio Backpack](/bags/waterfield-tech-folio-backpack) and [Traverse Sling](/bags/waterfield-traverse-sling) *(maker claim)* [^28][^29][^30][^31].
+
 ## Rain {#rain}
 
 Wax helps rain bead and run off the cloth. Parrott Canvas says water can still get into waxed canvas bags through seams and zips in heavy rain *(maker claim)* [^13].

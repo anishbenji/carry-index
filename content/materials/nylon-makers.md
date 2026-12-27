@@ -2,7 +2,7 @@
 
 Page: `/fabrics/nylon-makers` · written 26 Dec 2026.
 
-## Sources (51, numbered as on the page)
+## Sources (55, numbered as on the page)
 
 1. [ALPAKA — Materials](https://alpakagear.com/pages/materials)
 2. [ALPAKA — Flight Sling Pro](https://alpakagear.com/en-de/products/flight-sling-pro-2-5l)
@@ -33,25 +33,29 @@ Page: `/fabrics/nylon-makers` · written 26 Dec 2026.
 27. [Fyro — Citta Sling](https://fyro.co/products/fyro-citta-sling)
 28. [Fyro — Levo 36L](https://fyro.co/products/fyro-levo-backpack)
 29. [Fyro — Tenax 22L](https://fyro.co/products/fyro-t22)
-30. [Mokobara — The Briefcase](https://mokobara.com/products/the-briefcase-bags-online)
-31. [Moment — Everything Sling 4L](https://www.shopmoment.com/products/moment-everything-sling-4l)
-32. [NIID — NEO N2 and N1L on Kickstarter](https://www.kickstarter.com/projects/485414743/neo-n2-and-n1l-evolve-your-everyday-carry)
-33. [Peak Design — Travel Backpack](https://support.peakdesign.com/products/travel-backpack) — fabric shown for the chosen size and colour
-34. [Peak Design — Travel Backpack 2-in-1](https://www.peakdesign.com/global/products/travel-backpack-2-in-1)
-35. [Peak Design — Travel Weekender](https://www.peakdesign.com/global/products/travel-weekender)
-36. [Peak Design — Travel Duffel](https://support.peakdesign.com/products/travel-duffel) — fabric shown for the chosen size and colour
-37. [Peak Design — Travel Duffelpack](https://www.peakdesign.com/global/products/travel-duffelpack)
-38. [Peak Design press release on Outdoor Sportswire — Coyote X-Pac Ocean Edition VX-21 Fabric Becomes Permanent Fixture in Peak Design’s Global Lineup of Bags](https://www.outdoorsportswire.com/coyote-x-pac-ocean-edition-vx-21-fabric-becomes-permanent-fixture-in-peak-designs-global-lineup-of-bags/) — 20 Aug 2024
-39. [Peak Design — City Backpack](https://www.peakdesign.com/global/products/city-backpack)
-40. [Pioneer Carry — Materials](https://pioneercarry.com/pages/materials)
-41. [Pioneer Carry — Panda Pack](https://pioneercarry.com/products/panda-pack)
-42. [Pioneer Carry — A4U Sling](https://pioneercarry.com/products/a4u-sling)
-43. [Scarters — Terminal T2 Backpack](https://scarters.com/products/terminal-t2-backpack-midnight-black)
-44. [Thule — Subterra 2 Backpack 21L](https://www.thule.com/en-us/backpacks/laptop-backpacks/thule-subterra-backpack-21l-_-3205024)
-45. [Thule — Subterra 2 Backpack 27L](https://www.thule.com/en-us/backpacks/laptop-backpacks/thule-subterra-backpack-27l-_-3205027)
-46. [Thule — Subterra 2 Travel Backpack 26L](https://www.thule.com/en-us/backpacks/backpacking-travel-backpacks/thule-subterra-travel-backpack-26l-_-3205054)
-47. [Thule — Subterra 2 Convertible Carry-On 40L](https://www.thule.com/en-us/luggage/carry-on-luggage/thule-subterra-convertible-carry-on-_-3205057)
-48. [ULA Equipment — Our Fabrics (fabrics page)](https://www.ula-equipment.com/fabrics/) — modified 2 Jan 2026
-49. [ULA Equipment — What's the difference between Ultra and Robic fabrics](https://www.ula-equipment.com/2025/03/05/whats-the-difference-between-ultra-and-robic-fabrics) — 5 Mar 2025
-50. [ULA Equipment — Dragonfly 30L](https://www.ula-equipment.com/product/dragonfly/)
-51. [ULA Equipment — Dragonfly 36L](https://www.ula-equipment.com/product/36l-robic-dragonfly/)
+30. [Gossamer Gear — Aero Jet](https://www.gossamergear.com/products/aero-jet)
+31. [Gossamer Gear — Piku Sling](https://www.gossamergear.com/products/piku-sling)
+32. [HEIMPLANET — Carry Essentials Commuter Pack](https://en.heimplanet.com/products/carry-essentials-commuter-pack-schwarz)
+33. [HEIMPLANET — Transit Line Daypack 24L](https://en.heimplanet.com/products/taschen-transit-line-daypack-24l-black)
+34. [Mokobara — The Briefcase](https://mokobara.com/products/the-briefcase-bags-online)
+35. [Moment — Everything Sling 4L](https://www.shopmoment.com/products/moment-everything-sling-4l)
+36. [NIID — NEO N2 and N1L on Kickstarter](https://www.kickstarter.com/projects/485414743/neo-n2-and-n1l-evolve-your-everyday-carry)
+37. [Peak Design — Travel Backpack](https://support.peakdesign.com/products/travel-backpack) — fabric shown for the chosen size and colour
+38. [Peak Design — Travel Backpack 2-in-1](https://www.peakdesign.com/global/products/travel-backpack-2-in-1)
+39. [Peak Design — Travel Weekender](https://www.peakdesign.com/global/products/travel-weekender)
+40. [Peak Design — Travel Duffel](https://support.peakdesign.com/products/travel-duffel) — fabric shown for the chosen size and colour
+41. [Peak Design — Travel Duffelpack](https://www.peakdesign.com/global/products/travel-duffelpack)
+42. [Peak Design press release on Outdoor Sportswire — Coyote X-Pac Ocean Edition VX-21 Fabric Becomes Permanent Fixture in Peak Design’s Global Lineup of Bags](https://www.outdoorsportswire.com/coyote-x-pac-ocean-edition-vx-21-fabric-becomes-permanent-fixture-in-peak-designs-global-lineup-of-bags/) — 20 Aug 2024
+43. [Peak Design — City Backpack](https://www.peakdesign.com/global/products/city-backpack)
+44. [Pioneer Carry — Materials](https://pioneercarry.com/pages/materials)
+45. [Pioneer Carry — Panda Pack](https://pioneercarry.com/products/panda-pack)
+46. [Pioneer Carry — A4U Sling](https://pioneercarry.com/products/a4u-sling)
+47. [Scarters — Terminal T2 Backpack](https://scarters.com/products/terminal-t2-backpack-midnight-black)
+48. [Thule — Subterra 2 Backpack 21L](https://www.thule.com/en-us/backpacks/laptop-backpacks/thule-subterra-backpack-21l-_-3205024)
+49. [Thule — Subterra 2 Backpack 27L](https://www.thule.com/en-us/backpacks/laptop-backpacks/thule-subterra-backpack-27l-_-3205027)
+50. [Thule — Subterra 2 Travel Backpack 26L](https://www.thule.com/en-us/backpacks/backpacking-travel-backpacks/thule-subterra-travel-backpack-26l-_-3205054)
+51. [Thule — Subterra 2 Convertible Carry-On 40L](https://www.thule.com/en-us/luggage/carry-on-luggage/thule-subterra-convertible-carry-on-_-3205057)
+52. [ULA Equipment — Our Fabrics (fabrics page)](https://www.ula-equipment.com/fabrics/) — modified 2 Jan 2026
+53. [ULA Equipment — What's the difference between Ultra and Robic fabrics](https://www.ula-equipment.com/2025/03/05/whats-the-difference-between-ultra-and-robic-fabrics) — 5 Mar 2025
+54. [ULA Equipment — Dragonfly 30L](https://www.ula-equipment.com/product/dragonfly/)
+55. [ULA Equipment — Dragonfly 36L](https://www.ula-equipment.com/product/36l-robic-dragonfly/)

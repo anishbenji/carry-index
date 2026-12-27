@@ -41,37 +41,47 @@ In 2019 Carryology reported that EVERGOODS uses INVISTA's nylon 6,6 without the 
 
 - **CarbonLite 330D Kodra:** Fyro's name for a 330D Kodra polycarbonate nylon *(maker claim)* [^27][^28][^29].
 
+## Gossamer Gear {#gossamer-gear}
+
+- **210D recycled ROBIC:** a 210-denier recycled [Robic](/fabrics/nylon#robic) nylon that Gossamer Gear lists as PFAS-free *(maker claim)* [^30].
+- **Riptide 100D recycled ROBIC ripstop:** a 100-denier recycled Robic nylon in a ripstop weave, also listed as PFAS-free *(maker claim)* [^31].
+
+## HEIMPLANET {#heimplanet}
+
+- **Dyecoshell nylon:** HEIMPLANET's fabric of solution-dyed nylon yarn, with a PU coating inside and a C6 DWR outside *(maker claim)* [^32].
+- **Dyecoshell 840D x 660D nylon:** a solution-dyed nylon in 840 and 660 denier, with a PU coating and a DWR *(maker claim)* [^33].
+
 ## Mokobara {#mokobara}
 
-- **Nylon:** water-resistant *(maker claim)* [^30].
+- **Nylon:** water-resistant *(maker claim)* [^34].
 
 ## Moment {#moment}
 
-- **Urban Ripstop 420D nylon:** a micro ripstop nylon with a double-layer waterproof coating *(maker claim)* [^31].
+- **Urban Ripstop 420D nylon:** a micro ripstop nylon with a double-layer waterproof coating *(maker claim)* [^35].
 
 ## NIID {#niid}
 
-- **NEO Shield 210D:** a fabric that NIID lists as "Polyester / Nylon" *(maker claim)* [^32].
+- **NEO Shield 210D:** a fabric that NIID lists as "Polyester / Nylon" *(maker claim)* [^36].
 
 ## Peak Design {#peak-design}
 
-**Versa Shell:** a nylon shell fabric, used on the standard versions of the Travel and Everyday bags *(maker claim)* [^33][^34][^35][^36][^37][^38].
+**Versa Shell:** a nylon shell fabric, used on the standard versions of the Travel and Everyday bags *(maker claim)* [^37][^38][^39][^40][^41][^42].
 
-- **Mono Shell 660D nylon:** a crinkle nylon, recycled and finished with a PFAS-free water repellent *(maker claim)* [^39].
+- **Mono Shell 660D nylon:** a crinkle nylon, recycled and finished with a PFAS-free water repellent *(maker claim)* [^43].
 
 ## Pioneer Carry {#pioneer-carry}
 
-- **MANDARIN 840:** a high-density nylon in a 2-layer dobby weave *(maker claim)* [^40][^41].
-- **Baby Ballistic 640D:** a high-density nylon in an Oxford weave *(maker claim)* [^40][^42].
+- **MANDARIN 840:** a high-density nylon in a 2-layer dobby weave *(maker claim)* [^44][^45].
+- **Baby Ballistic 640D:** a high-density nylon in an Oxford weave *(maker claim)* [^44][^46].
 
 ## Scarters {#scarters}
 
-- **Everlast Nylon:** used alongside a microfibre *(maker claim)* [^43].
+- **Everlast Nylon:** used alongside a microfibre *(maker claim)* [^47].
 
 ## Thule {#thule}
 
-- **800D nylon / polyester:** a mix of the two fibres *(maker claim)* [^44][^45][^46][^47].
+- **800D nylon / polyester:** a mix of the two fibres *(maker claim)* [^48][^49][^50][^51].
 
 ## ULA Equipment {#ula}
 
-Its standard fabric is 400 ROBIC, a nylon ripstop with a 3-pass PU coat and a C0 DWR *(maker claim)* [^48]. ULA describes its ROBIC as 420D *(maker claim)* [^49]. The ROBIC versions of the Dragonfly [30L](/bags/ula-dragonfly-30l) and [36L](/bags/ula-dragonfly-36l) use it in most colours, and 330D ROBIC in Brushed Green *(maker claim)* [^50][^51].
+Its standard fabric is 400 ROBIC, a nylon ripstop with a 3-pass PU coat and a C0 DWR *(maker claim)* [^52]. ULA describes its ROBIC as 420D *(maker claim)* [^53]. The ROBIC versions of the Dragonfly [30L](/bags/ula-dragonfly-30l) and [36L](/bags/ula-dragonfly-36l) use it in most colours, and 330D ROBIC in Brushed Green *(maker claim)* [^54][^55].
