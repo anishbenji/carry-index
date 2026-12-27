@@ -21,15 +21,20 @@ const changing = (path: string) =>
       return [{ slug, words: words.join(", "), marks: words.length }];
     });
 
-/** Each bag's level bars: a bar across its weights is taller than it is wide. */
+/** Whether a bar is level: an upright one is 3.3 px wide, and shorter than that across two close weights. */
+const UPRIGHT = 3.3;
+
+/** Each bag's level bars. */
 const levelBars = (page: Page) =>
-  page.locator("#vplot svg.chart [data-m]").evaluateAll((groups) =>
-    groups.flatMap((group) => {
-      const level = [...group.querySelectorAll(".range-bar")].filter(
-        (bar) => Number(bar.getAttribute("width")) > Number(bar.getAttribute("height")),
-      );
-      return level.length ? [{ slug: group.getAttribute("data-m"), bars: level.length }] : [];
-    }),
+  page.locator("#vplot svg.chart [data-m]").evaluateAll(
+    (groups, upright) =>
+      groups.flatMap((group) => {
+        const level = [...group.querySelectorAll(".range-bar")].filter(
+          (bar) => Number(bar.getAttribute("width")) > upright,
+        );
+        return level.length ? [{ slug: group.getAttribute("data-m"), bars: level.length }] : [];
+      }),
+    UPRIGHT,
   );
 
 const inOrder = <T extends { slug: string | null }>(rows: T[]) =>
@@ -89,10 +94,10 @@ for (const path of LISTS) {
     await page.goto(`${path}#map`);
     const src = (await page.locator("#vplot img").getAttribute("src")) ?? "";
     const still = await (await page.request.get(src)).text();
-    const level = [...still.matchAll(/<rect[^>]*class="range-bar"[^>]*>/g)].filter(([bar]) => {
-      const size = (name: string) => Number(bar.match(new RegExp(` ${name}="([\\d.]+)"`))?.[1]);
-      return size("width") > size("height");
-    });
+    const widths = [...still.matchAll(/<rect[^>]*class="range-bar"[^>]* width="([\d.]+)"/g)].map(([, width]) =>
+      Number(width),
+    );
+    const level = widths.filter((width) => width > UPRIGHT);
     expect(level).toHaveLength(changing(path).length);
     await expect(page.locator("#vplot small")).toContainText("Level bars join the volumes of a bag that changes size.");
     await page.close();
