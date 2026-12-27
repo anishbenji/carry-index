@@ -211,7 +211,7 @@ describe.each([
 
   it("draws only those views on its list card", () => {
     shown(
-      () => <Card model={bag} drawing={set} pxPerMm={pxPerMm} geometry />,
+      () => <Card model={bag} drawing={set} pxPerMm={pxPerMm} />,
       (root) => {
         expect(labels(root, ".drawing-strip .vlab")).toEqual(["Front", "¾"]);
         const images = [...root.querySelectorAll<HTMLImageElement>(".draw img")];
@@ -221,7 +221,9 @@ describe.each([
         ]);
         // Both are drawn at the front's height, to the scale given, in a box kept for each before it loads.
         expect(images.map((img) => img.height)).toEqual([size.height * pxPerMm, size.height * pxPerMm]);
-        expect(root.querySelectorAll(".drawing-space")).toHaveLength(2);
+        // The ¾ keeps two, one for the desktop's rows and one for the phone's strip.
+        const spaces = [...root.querySelectorAll(".drawing-space")].map((space) => space.getAttribute("class"));
+        expect(spaces).toEqual(["drawing-space", "drawing-space on-wide", "drawing-space on-strip"]);
         expect([root.querySelectorAll(".draw .dh").length, root.querySelectorAll(".draw .dw").length]).toEqual([1, 1]);
       },
     );

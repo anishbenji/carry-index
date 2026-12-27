@@ -38,7 +38,7 @@ const HANGING = (() => {
     const scale = name === "side" ? 1 : bodyScale(HANGING_BODIES, name, box, side[2]);
     const drop = baseDrop(HANGING_BODIES, name, box, side[2], scale);
     const src = `/drawings/synthetic/wide-${name}.svg`;
-    return { src, width: box[2], height: box[3], scale: scale * frame, drop };
+    return { src, width: box[2], height: box[3], scale: scale * frame, drop, below: box[3] - HANGING_BODIES[name][1] };
   };
   const iso = { src: "/drawings/synthetic/wide-iso.svg", width: 1500, height: 1100 };
   return { front: view("front"), side: view("side"), back: view("back"), iso } satisfies DrawingSet;

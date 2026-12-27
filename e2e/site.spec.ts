@@ -4,6 +4,7 @@ import type { CDPSession, Page, Request } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import { drawingViews } from "../apps/web/src/drawing-scale.ts";
 import type { DrawingSet } from "../apps/web/src/drawings.ts";
+import { buildStatus, modelSummary } from "../apps/web/src/view.ts";
 import { readPhotos } from "../packages/pipeline/src/catalogue.ts";
 import { approvedViews, exportedDrawingSets, exportedModels, setPanel } from "./drawing-catalogue.ts";
 import { MENU } from "./journal.ts";
@@ -687,8 +688,14 @@ test("a bag page with several builds tables them, each by its fabric style, and 
   const rows = await page.locator("tbody tr").evaluateAll((trs) =>
     trs.map((tr) => {
       const name = tr.querySelector("th")?.cloneNode(true) as HTMLElement;
-      name.querySelector(".version-alias")?.remove();
-      return { name: name.textContent?.trim(), fabric: tr.querySelector("td:nth-child(4)")?.textContent?.trim() };
+      // The name the maker sells the version under, then its status; either may be missing.
+      const notes = [...name.querySelectorAll(".version-alias")];
+      for (const note of notes) note.remove();
+      return {
+        name: name.textContent?.trim(),
+        notes: notes.map((note) => note.textContent?.trim()),
+        fabric: tr.querySelector("td:nth-child(4)")?.textContent?.trim(),
+      };
     }),
   );
   // Assert booleans so a failure in public CI logs never prints rendered catalogue text.
@@ -698,6 +705,11 @@ test("a bag page with several builds tables them, each by its fabric style, and 
       row.length === 1 && row[0]?.fabric === [...new Set(styles(build))].join(" · "),
       `${build.slug} has one Versions row, which names its fabric style`,
     ).toBe(true);
+    const soldAs = build.name !== bag.name && build.name !== versionLabel(build);
+    const firstSoldSo = modelSummary(bag).versions.find(({ name }) => name === build.name) === build;
+    const notes = [soldAs && firstSoldSo && `Sold as ${build.name}`, buildStatus(build)].filter(Boolean);
+    const shown = row[0]?.notes.join() === notes.join();
+    expect(shown, `${build.slug} shows the name it sells under, then its status, each once`).toBe(true);
   }
   await page.getByRole("link", { name: "All backpacks" }).click();
   await expect(page).toHaveURL("/backpacks");

@@ -200,12 +200,12 @@ features:
     status: approved
     checked: Matador specifies top loading and a full clamshell opening (17 Dec 2026).
   - id: matador-24l-adventure-pack-sleeve
-    text: The laptop sleeve also holds a hydration bladder. The hose runs out of sight through the shoulder strap.
+    text: The laptop sleeve can hold a hydration bladder instead, with a pass-through for the hose.
     scope: design
     sources:
-      - matador-24l-adventure-pack
+      - matador-24l-pack-hacker
     applies_to:
       - matador-24l-adventure-pack-nylon-420d-recycled
     status: approved
-    checked: Copy approved on 16 Dec 2026.
+    checked: Copy approved on 27 Dec 2026.
 claims: []

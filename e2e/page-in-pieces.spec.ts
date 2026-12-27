@@ -17,9 +17,17 @@ const CUTS: readonly (readonly [name: string, after: RegExp, last: string, bag?:
   ["the first version's button", /<fieldset class="bsw">.*?<input [^>]*>/s, ".bsw input"],
   ["the height line", /<span class="dim dh[^"]*"[^>]*>/, ".v-fs .dh"],
   ["the front drawing", /<img [^>]*-front\.svg\?v=[0-9a-f]{6}"[^>]*>/, '.v-fs img[src*="-front.svg?v="]'],
-  ["the front view", /<span class="vlab"[^>]*>Front<\/span><\/div>/, ".v-fs .vw:first-child .vlab"],
+  [
+    "the front view",
+    /<span class="vlab"[^>]*>(?:<svg[^>]*><\/svg>)?Front(?:<svg[^>]*><\/svg>)?<\/span><\/div>/,
+    ".v-fs .vw:first-of-type .vlab",
+  ],
   ["the side drawing", /<img [^>]*-side\.svg\?v=[0-9a-f]{6}"[^>]*>/, '.v-fs img[src*="-side.svg?v="]'],
-  ["the side view's width", /<span class="vlab"[^>]*>Side<\/span>/, ".v-fs .vw + .vw .vlab"],
+  [
+    "the side view's width",
+    /<span class="vlab"[^>]*>(?:<svg[^>]*><\/svg>)?Side(?:<svg[^>]*><\/svg>)?<\/span>/,
+    ".v-fs .vw + .vw .vlab",
+  ],
   ["the back drawing beside photos", /<img [^>]*-back\.svg\?v=[0-9a-f]{6}"[^>]*>/, ".v-bi img", PHOTO_BAG],
 ];
 
