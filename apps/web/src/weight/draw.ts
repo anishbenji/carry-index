@@ -343,12 +343,7 @@ export async function draw(
         );
       });
     }
-    // A level bar runs behind the other bags' marks.
-    content[b.level ? "unshift" : "push"]([
-      "g",
-      { "data-point": i, "data-m": b.slug, ...(s.active ? {} : { "data-dim": "" }) },
-      a,
-    ]);
+    content.push(["g", { "data-point": i, "data-m": b.slug, ...(s.active ? {} : { "data-dim": "" }) }, a]);
   }
   const shapes: Shape[] = [
     [

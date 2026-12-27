@@ -290,7 +290,7 @@ export async function placeLabels(
     let closeLeft = false;
     let closeRight = false;
     const unclear = anyMark(ay - 14, ay + 14, (o) => {
-      // A level bar runs behind another bag's dot, which stays plain to point at.
+      // Another bag's level bar only crosses a dot, which stays plain to point at.
       if (o.owner === owner || (!onBar && o.w > o.h)) return false;
       const left = o.cx < ax - 0.5;
       const right = o.cx > ax + 0.5;
