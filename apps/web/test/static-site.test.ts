@@ -1464,26 +1464,26 @@ describe("staticSite", () => {
 
   it("keeps every note's source count and link, the hub's citations and the thanks on /sources, with a link to the makers page and back", async () => {
     const { sources, emitted } = await siteOf();
-    const parse = (file: string) => new new Window().DOMParser().parseFromString(sources.get(file) ?? "", "text/html");
-    const page = parse("sources.html");
-    const citations = (doc: ReturnType<typeof parse>) => doc.querySelectorAll("ol.srclist > li[id^='src-']").length;
+    const html = (file: string) => sources.get(file) ?? "";
+    // One window: a parsed copy of every page is more memory than a test process has.
+    const page = new new Window().DOMParser().parseFromString(html("sources.html"), "text/html");
+    const has = (file: string, id: string) => new RegExp(`\\sid="?${id}[" >]`).test(html(file));
+    const citations = (file: string) => html(file).match(/<li id="?src-\d+[" >]/g)?.length ?? 0;
     const listed = [...page.querySelectorAll("main .note-links li")].map((li) => {
       const [path = "", id = ""] = (li.querySelector("a")?.getAttribute("href") ?? "").split("#");
-      const target = path === "" ? page : parse(`${path.slice(1)}.html`);
-      expect(target.getElementById(id), `${path}#${id}`).not.toBeNull();
-      expect(li.querySelector(".sources-count")?.textContent?.trim(), `${path}#${id}`).toBe(
-        `${citations(target)} sources`,
-      );
-      return path === "" ? "sources.html" : `${path.slice(1)}.html`;
+      const file = path === "" ? "sources.html" : `${path.slice(1)}.html`;
+      expect(has(file, id), `${file}#${id}`).toBe(true);
+      expect(li.querySelector(".sources-count")?.textContent?.trim(), file).toBe(`${citations(file)} sources`);
+      return file;
     });
-    const cited = emitted.filter((file) => file.endsWith(".html") && citations(parse(file)) > 0);
+    const cited = emitted.filter((file) => file.endsWith(".html") && citations(file) > 0);
     expect(cited.length).toBeGreaterThan(10);
     expect(listed).toEqual(expect.arrayContaining(cited));
 
     // Every link into the page from a fabric note lands on it.
     const inbound = emitted
       .filter((file) => /^fabrics(?:\/|\.html$)/.test(file))
-      .flatMap((file) => [...(sources.get(file) ?? "").matchAll(/href="\/sources#([^"]+)"/g)].map((m) => m[1] ?? ""));
+      .flatMap((file) => [...html(file).matchAll(/href="\/sources#([^"]+)"/g)].map((m) => m[1] ?? ""));
     expect(inbound).toContain("hub-sources");
     expect(inbound).toContain("src-1");
     expect([...new Set(inbound)].filter((id) => !page.getElementById(id))).toEqual([]);
@@ -1493,7 +1493,7 @@ describe("staticSite", () => {
     const makers = [...page.querySelectorAll("main h2")][0];
     expect(makers?.textContent).toBe("Makers");
     expect(makers?.nextElementSibling?.querySelector("a")?.getAttribute("href")).toBe("/sources/makers");
-    expect(parse("sources/makers.html").querySelector("main a[href='/sources']")).not.toBeNull();
+    expect(/<main.*<\/main>/s.exec(html("sources/makers.html"))?.[0]).toMatch(/<a href="?\/sources"?>/);
   }, 60_000);
 
   it("puts the boot snippet, which loads each page family's controls module after the first paint, on every page when the controls script is built", async () => {
