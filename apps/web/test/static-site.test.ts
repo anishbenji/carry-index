@@ -29,7 +29,7 @@ import { pagePath } from "../src/content-routes.ts";
 import { combinedListings, directorySections, TYPE_SECTIONS } from "../src/directory.ts";
 import { drawingViews, viewHang } from "../src/drawing-scale.ts";
 import { openingKey } from "../src/drawing-sets.ts";
-import { DRAWINGS, tiltedCss } from "../src/drawings.ts";
+import { DRAWINGS, DRAWN_HEIGHTS, tiltedCss } from "../src/drawings.ts";
 import { approvals, approvedDrawing } from "../src/HomePage.tsx";
 import {
   bagFabricPath,
@@ -2361,9 +2361,9 @@ describe("staticSite", () => {
   }, 30_000);
 
   /**
-   * Checks each drawn card on the lists: its height line is a version's height at its class's scale, every body is that
-   * tall, or as tall as the version's width makes a wide bag's, and stands on one line with the others of its row, and on
-   * the phone's strip with every other. Returns the pages checked.
+   * Checks each drawn card on the lists: its height line is a version's height, or the bag's `DRAWN_HEIGHTS` row, at its
+   * class's scale, every body is that tall, or as tall as the version's width makes a wide bag's, and stands on one line
+   * with the others of its row, and on the phone's strip with every other. Returns the pages checked.
    */
   function cardHeights(sources: ReadonlyMap<string, string>, { models } = realCatalogue()): string[] {
     const seen = new Set<string>();
@@ -2386,14 +2386,15 @@ describe("staticSite", () => {
         expect(line, `${file}: ${card.id}`).toBeGreaterThan(0);
         const front = card.querySelector(".view-front .im img");
         const { limit = 0, front: shape } = setOf.get(front?.getAttribute("src") ?? "") ?? {};
-        const versions = (models.find(({ slug }) => slug === card.getAttribute("data-model"))?.builds ?? []).flatMap(
-          ({ dimensionsMm: mm }) => {
-            if (!mm) return [];
-            const tall = (mm.height * 192) / limit;
-            const wide = shape?.aspect && mm.width > mm.height && (mm.width * 192) / limit / shape.aspect;
-            return [{ line: Math.round(tall), body: Math.round(wide || tall) }];
-          },
-        );
+        const slug = card.getAttribute("data-model") ?? "";
+        const versions = (models.find((model) => model.slug === slug)?.builds ?? []).flatMap(({ dimensionsMm: mm }) => {
+          if (!mm) return [];
+          // From the table, not the set's `drawnMm`, so a set that lost or changed its row fails.
+          const height = DRAWN_HEIGHTS[slug] ?? mm.height;
+          const tall = (height * 192) / limit;
+          const wide = shape?.aspect && mm.width > height && (mm.width * 192) / limit / shape.aspect;
+          return [{ line: Math.round(tall), body: Math.round(wide || tall) }];
+        });
         const bodies = versions.filter((version) => version.line === line).map(({ body }) => body);
         const body = versions.length
           ? bodies.find((most) => Math.abs(px(front) / (shape?.scale ?? 1) - most) <= 0.5)
