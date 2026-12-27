@@ -2206,6 +2206,7 @@ landspeeder-meridian-ls:
   publisher: LandSpeeder
   archived: null
   last_ok: '2026-12-25'
+
 carryology-essentials-sling:
   url: https://bellroy.com/products/carryology-essentials-sling
   kind: maker-page
@@ -2218,6 +2219,7 @@ carryology-essentials-article:
   publisher: Carryology
   archived: null
   last_ok: '2026-12-16'
+
 pioneer-carry-a4u-sling-2-0:
   url: https://pioneercarry.com/products/a4u-sling
   kind: maker-page
@@ -2242,6 +2244,7 @@ a4u-visionswell:
   publisher: visionswell
   archived: null
   last_ok: '2026-12-16'
+
 aer-warranty:
   url: https://aersf.com/pages/warranty
   kind: maker-other
@@ -2272,6 +2275,7 @@ aer-max-ultra-owner:
   publisher: Reddit r/AerSF
   archived: null
   last_ok: '2026-12-16'
+
 able-carry-core-sling-plus-options:
   url: https://ablecarry.com/products/core-sling-plus.js
   kind: maker-page
@@ -2302,6 +2306,7 @@ core-plus-monopolis:
   publisher: MoNomad
   archived: null
   last_ok: '2026-12-17'
+
 rework-gear-toshi-sling-6l-v2:
   url: https://reworkgear.com/products/toshi-sling-6l-v2
   kind: maker-page
@@ -2350,6 +2355,7 @@ toshi-sling-v2-owner:
   publisher: Reddit r/ManyBaggers
   archived: null
   last_ok: '2026-12-16'
+
 fyro-levo-36l:
   url: https://fyro.co/products/fyro-levo-backpack
   kind: maker-page

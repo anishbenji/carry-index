@@ -667,6 +667,7 @@ x-pac-vx21-ocean-edition:
     basis: page
     method: Dimension-Polyant VX21 Ocean Edition product page. The non-fluorinated finish is from its article at https://www.x-pac.com/designed-to-perform-spotlight-on-x-pac-vx21-ocean-edition/
     fields: [name_as_written]
+
 baida-nylon:
   name: Baida Nylon
   maker: Bellroy
@@ -679,6 +680,7 @@ baida-nylon:
   in_uhmwpe_section:
     decision: not-applicable
     reasons: Baida Nylon is outside the UHMWPE section.
+
 baby-ballistic-640d:
   name: Baby Ballistic 640D
   maker: Pioneer Carry
@@ -691,6 +693,7 @@ baby-ballistic-640d:
   in_uhmwpe_section:
     decision: not-applicable
     reasons: Baby Ballistic 640D is outside the UHMWPE section.
+
 x-pac-x21:
   name: X-Pac X21
   maker: Dimension-Polyant
@@ -727,6 +730,7 @@ x-pac-x42:
     fields:
     - name
     - uhmwpe_role
+
 carbonlite-330d-kodra:
   name: CarbonLite 330D Kodra
   maker: Fyro
@@ -1767,6 +1771,7 @@ element-coated-nylon:
     method: Maker's materials page
     fields: [name, uhmwpe_role]
     note: Gives the weave, its two coatings, a matte, rubberlike texture and the colours Jet Black and Deep Ocean. No denier or mill.
+
 coated-baida-ripstop:
   name: Coated Baida Ripstop
   maker: Bellroy
@@ -1789,6 +1794,7 @@ coated-baida-ripstop:
     method: Maker's materials page
     fields: [name, uhmwpe_role]
     note: Gives the Baida Ripstop base, the TPU coating, a matte, rubberlike finish and the colours Black, Deep Ocean, Safari and Fog. No denier or mill.
+
 dura-lite-nylon:
   name: Dura Lite Nylon
   maker: Bellroy
@@ -1811,6 +1817,7 @@ dura-lite-nylon:
     method: Maker's materials page
     fields: [name, uhmwpe_role]
     note: Gives the broken ripstop weave and its contrast yarn. No denier, coating or mill.
+
 daily-tote-polyester:
   name: Recycled polyester
   maker: Not stated
@@ -1831,6 +1838,7 @@ daily-tote-polyester:
     method: Maker's product page
     fields: [name]
     note: The page names recycled polyester for the exterior of the 16L and 21L, with no recycled percentage or denier.
+
 thule-waxed-p600-canvas:
   name: Waxed P600 polyester canvas
   maker: Mill not stated
