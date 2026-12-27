@@ -191,8 +191,9 @@ function syncThemeButtons(doc: Document, theme: ThemeChoice): void {
 }
 
 /**
- * Moves the fabric notes' row of pages, never the page, until `link` is wholly in view, clear of the fade at the row's
- * end (as wide as its end padding) and, while the row stays scrolled, of the same fade at its start. A browser leaves a link that is partly in view where it is, cut off.
+ * Moves the fabric notes' row of pages or a bag page's row of drawings, never the page, until `link` (a drawing with its
+ * lines and name) is wholly in view, clear of the fade at the row's end (as wide as its end padding) and, while the row
+ * stays scrolled, of the same fade at its start. A browser leaves a link that is partly in view where it is, cut off.
  */
 function revealInRow(link: Element): void {
   revealMove(link)();
@@ -200,11 +201,11 @@ function revealInRow(link: Element): void {
 
 /** Measures `revealInRow`'s move without making it, and returns the write that makes it. */
 function revealMove(link: Element): () => void {
-  const row = link.closest<HTMLElement>(".sheet-nav");
+  const row = link.closest<HTMLElement>(".sheet-nav, .drawing-strip");
   const view = link.ownerDocument.defaultView;
   if (!row || !view) return () => {};
   const edges = row.getBoundingClientRect();
-  const box = link.getBoundingClientRect();
+  const box = (link.closest(".vw") ?? link).getBoundingClientRect();
   const fade = Number.parseFloat(view.getComputedStyle(row).paddingRight) || 0;
   const over = box.right - (edges.right - fade);
   const by = over > 0 ? over : box.left < edges.left + fade && row.scrollLeft > 0 ? box.left - (edges.left + fade) : 0;

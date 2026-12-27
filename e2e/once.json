@@ -8,7 +8,7 @@
   },
   {
     "file": "bag-four-views.spec.ts",
-    "title": "every desktop bag page stacks its declared drawings with no switch, and the panel ends at its bar",
+    "title": "every desktop bag page shows all its declared drawings apart, and the panel ends at its bar",
     "tag": "once",
     "reason": "Sets 900 and 1280 px desktop widths explicitly; dark changes colour only.",
     "proof": "Expected: hide one desktop view or add padding below .fig-cap -> fails desktop-light."
@@ -875,60 +875,116 @@
     "proof": "Expected: collapse gap or match height between scaled group and perspective at 390 px -> fails phone-light."
   },
   {
+    "file": "drawing-grid.spec.ts",
+    "title": "at 320 px the squares behind a drawing are the size its caption says, from the line it stands on",
+    "tag": "once",
+    "reason": "Sets its own width; dark changes colour only.",
+    "proof": "Run 27 Dec 2026: with squares 5% too small it failed desktop-light."
+  },
+  {
+    "file": "drawing-grid.spec.ts",
+    "title": "at 390 px the squares behind a drawing are the size its caption says, from the line it stands on",
+    "tag": "once",
+    "reason": "Sets its own width; dark changes colour only.",
+    "proof": "Run 27 Dec 2026: with squares 5% too small it failed desktop-light."
+  },
+  {
+    "file": "drawing-grid.spec.ts",
+    "title": "at 900 px the squares behind a drawing are the size its caption says, from the line it stands on",
+    "tag": "once",
+    "reason": "Sets its own width; dark changes colour only.",
+    "proof": "Run 27 Dec 2026: with squares 5% too small it failed desktop-light."
+  },
+  {
+    "file": "drawing-grid.spec.ts",
+    "title": "at 1280 px the squares behind a drawing are the size its caption says, from the line it stands on",
+    "tag": "once",
+    "reason": "Sets its own width; dark changes colour only.",
+    "proof": "Run 27 Dec 2026: with squares 5% too small it failed desktop-light."
+  },
+  {
+    "file": "drawing-grid.spec.ts",
+    "title": "a browser without round() has the squares its caption names",
+    "tag": "once",
+    "reason": "Reads the squares' width, which no width or theme changes.",
+    "proof": "Run 27 Dec 2026: without the rule for such a browser it failed desktop-light."
+  },
+  {
+    "file": "drawing-grid.spec.ts",
+    "title": "the squares are painted: lines a square apart both ways, one on the bodies' line and one mid-row",
+    "tag": "once",
+    "reason": "Sets 1280x900 and the light theme itself.",
+    "proof": "Run 27 Dec 2026: with both ways' lines on one element, where Chromium left some out, it failed desktop-light; with 200 lines in one gradient, where WebKit left out every second one, it failed there."
+  },
+  {
+    "file": "drawing-grid.spec.ts",
+    "title": "on a phone a list's card is shaded at the edge with more drawings behind it",
+    "tag": "once",
+    "reason": "Sets 390x900 and the light theme itself.",
+    "proof": "Run 27 Dec 2026: with shades of the panel's own colour it failed desktop-light."
+  },
+  {
+    "file": "drawing-grid.spec.ts",
+    "title": "on a phone a bag page's gallery is shaded at the edge with more drawings behind it",
+    "tag": "once",
+    "reason": "Sets 390x900 and the light theme itself.",
+    "proof": "Run 27 Dec 2026: with shades of the panel's own colour it failed desktop-light."
+  },
+  {
     "file": "drawings-scale.spec.ts",
-    "title": "both listings show every exported view at the same scale",
+    "title": "both listings show every exported view at its class's scale",
     "tag": "once",
     "reason": "Sets 1280x900 desktop width explicitly; dark changes no geometry.",
-    "proof": "Expected: mismatch scale factor across /backpacks and /backpacks/uhmwpe -> fails desktop-light."
+    "proof": "Run 27 Dec 2026: with the side view zoomed on its own it failed desktop-light."
   },
   {
     "file": "drawings-scale.spec.ts",
-    "title": "each illustrated listing card draws its side view beside the front, to the listing's one scale",
+    "title": "each illustrated listing card draws its views in order, bodies on one line, to its class's scale",
     "tag": "once",
     "reason": "Sets 1280x800 desktop width explicitly; dark changes no geometry.",
-    "proof": "Expected: break side-view baseline or 1.5% scale match at 1280 px -> fails desktop-light."
+    "proof": "Run 27 Dec 2026: with the side view zoomed on its own it failed desktop-light."
   },
   {
     "file": "drawings-scale.spec.ts",
-    "title": "at 320 px each listing card's side view stays beside its front, every card at one factor",
+    "title": "at 320 px each listing card's views stand in one row, every card at one factor",
     "tag": "phone-light",
     "reason": "Sets phone width 320-430x800 only.",
-    "proof": "Expected: wrap side view below front or distort fluid scale at phone width -> fails phone-light."
+    "proof": "Run 27 Dec 2026: with the side view zoomed on its own it failed phone-light."
   },
   {
     "file": "drawings-scale.spec.ts",
-    "title": "at 359 px each listing card's side view stays beside its front, every card at one factor",
+    "title": "at 359 px each listing card's views stand in one row, every card at one factor",
     "tag": "phone-light",
     "reason": "Sets phone width 320-430x800 only.",
-    "proof": "Expected: wrap side view below front or distort fluid scale at phone width -> fails phone-light."
+    "proof": "Run 27 Dec 2026: with the side view zoomed on its own it failed phone-light."
   },
   {
     "file": "drawings-scale.spec.ts",
-    "title": "at 375 px each listing card's side view stays beside its front, every card at one factor",
+    "title": "at 375 px each listing card's views stand in one row, every card at one factor",
     "tag": "phone-light",
     "reason": "Sets phone width 320-430x800 only.",
-    "proof": "Expected: wrap side view below front or distort fluid scale at phone width -> fails phone-light."
+    "proof": "Run 27 Dec 2026: with the side view zoomed on its own it failed phone-light."
   },
   {
     "file": "drawings-scale.spec.ts",
-    "title": "at 390 px each listing card's side view stays beside its front, every card at one factor",
+    "title": "at 390 px each listing card's views stand in one row, every card at one factor",
     "tag": "phone-light",
     "reason": "Sets phone width 320-430x800 only.",
-    "proof": "Expected: wrap side view below front or distort fluid scale at phone width -> fails phone-light."
+    "proof": "Run 27 Dec 2026: with the side view zoomed on its own it failed phone-light."
   },
   {
     "file": "drawings-scale.spec.ts",
-    "title": "at 393 px each listing card's side view stays beside its front, every card at one factor",
+    "title": "at 393 px each listing card's views stand in one row, every card at one factor",
     "tag": "phone-light",
     "reason": "Sets phone width 320-430x800 only.",
-    "proof": "Expected: wrap side view below front or distort fluid scale at phone width -> fails phone-light."
+    "proof": "Run 27 Dec 2026: with the side view zoomed on its own it failed phone-light."
   },
   {
     "file": "drawings-scale.spec.ts",
-    "title": "at 430 px each listing card's side view stays beside its front, every card at one factor",
+    "title": "at 430 px each listing card's views stand in one row, every card at one factor",
     "tag": "phone-light",
     "reason": "Sets phone width 320-430x800 only.",
-    "proof": "Expected: wrap side view below front or distort fluid scale at phone width -> fails phone-light."
+    "proof": "Run 27 Dec 2026: with the side view zoomed on its own it failed phone-light."
   },
   {
     "file": "drawings-scale.spec.ts",
@@ -1263,7 +1319,7 @@
     "file": "forced-colors.spec.ts",
     "title": "forced colours keep pressed toggles and checked pills distinct from the others",
     "tag": "desktop",
-    "reason": "Tests forced-colors in light & dark (:87/:240 set 390x844 explicitly for .vsw)",
+    "reason": "Non-layout colour check: forced-colors toggles and pills across light/dark; their colours have no width query.",
     "proof": "Expected: drop forced-colors active state styling on toggles/pills -> fails desktop-light/dark."
   },
   {
@@ -1277,7 +1333,7 @@
     "file": "forced-colors.spec.ts",
     "title": "forced colours mark pressed toggles and checked pills by shape when Highlight matches the page",
     "tag": "desktop",
-    "reason": "Tests forced-colors in light & dark (:87/:240 set 390x844 explicitly for .vsw)",
+    "reason": "Non-layout colour check: forced-colors toggles and pills across light/dark; their colours have no width query.",
     "proof": "Expected: remove shape/border indicator when Highlight matches Canvas -> fails desktop-light/dark."
   },
   {
@@ -1298,7 +1354,7 @@
     "file": "forced-colors.spec.ts",
     "title": "forced colours mark pressed toggles and checked pills by shape when Highlight matches the page on the published list's numbered pages",
     "tag": "desktop",
-    "reason": "Tests forced-colors in light & dark (:87/:240 set 390x844 explicitly for .vsw)",
+    "reason": "Non-layout colour check: forced-colors toggles and pills across light/dark; their colours have no width query.",
     "proof": "Run 26 Dec 2026 on a list of 21 bags: failed with a planted fault (pressed-button rings removed and filters at least 340 px wide)."
   },
   {
@@ -1361,8 +1417,8 @@
     "file": "listing-content.spec.ts",
     "title": "every approved listing view loads in order on scroll and bag drawings load when selected",
     "tag": "light",
-    "reason": "Branches on oneColumn(page) for desktop vs phone drawing scroll.",
-    "proof": "Expected: break lazy view load order or phone view switch -> fails desktop-light and phone-light."
+    "reason": "Drawings load by where they stand, in rows on a desktop and one scrolling row on a phone; dark changes neither.",
+    "proof": "Expected: break lazy view load order or leave a focused drawing outside the row -> fails desktop-light and phone-light."
   },
   {
     "file": "listing-content.spec.ts",
@@ -2416,17 +2472,10 @@
   },
   {
     "file": "photos.spec.ts",
-    "title": "a ¾ too wide for its desktop row yields, so the back's labels stay inside the drawing area",
-    "tag": "once",
-    "reason": "Sets 1280 px itself, and only the desktop row has this padding; dark changes colour only.",
-    "proof": "Run 25 Dec 2026: without the second row's extra padding it failed desktop-light, the back's height label 3.9 px from the edge where 8 is needed."
-  },
-  {
-    "file": "photos.spec.ts",
-    "title": "320–430 px drawing pairs and their dimension lines fit, with no switch height change",
+    "title": "at 320–430 px each drawing and its dimension lines can be seen whole",
     "tag": "phone-light",
     "reason": "Sets phone width 320-430/412 px only.",
-    "proof": "Expected: overflow phone drawing pair or change switch height at 320-430 px -> fails phone-light."
+    "proof": "Expected: make a drawing or its lines wider than a phone's row at 320-430 px -> fails phone-light."
   },
   {
     "file": "photos.spec.ts",
@@ -2479,66 +2528,66 @@
   },
   {
     "file": "photos.spec.ts",
-    "title": "every live bag keeps labels and dimensions eight pixels inside the drawing area at 320, 360, 380px, third 1",
+    "title": "every live bag's drawings, lines and labels can be seen whole at 320, 360, 380px, third 1",
     "tag": "once",
     "reason": "Explicit desktop/multi-width or DOM/HTTP/no-JS check; dark adds no signal.",
-    "proof": "Expected: reduce label clearance below 8 px at [320, 360, 380] -> fails desktop-light."
+    "proof": "Expected: reduce a view's room below 4.5 px at [320, 360, 380] -> fails desktop-light."
   },
   {
     "file": "photos.spec.ts",
-    "title": "every live bag keeps labels and dimensions eight pixels inside the drawing area at 320, 360, 380px, third 2",
+    "title": "every live bag's drawings, lines and labels can be seen whole at 320, 360, 380px, third 2",
     "tag": "once",
     "reason": "Explicit desktop/multi-width or DOM/HTTP/no-JS check; dark adds no signal.",
-    "proof": "Expected: reduce label clearance below 8 px at [320, 360, 380] -> fails desktop-light."
+    "proof": "Expected: reduce a view's room below 4.5 px at [320, 360, 380] -> fails desktop-light."
   },
   {
     "file": "photos.spec.ts",
-    "title": "every live bag keeps labels and dimensions eight pixels inside the drawing area at 320, 360, 380px, third 3",
+    "title": "every live bag's drawings, lines and labels can be seen whole at 320, 360, 380px, third 3",
     "tag": "once",
     "reason": "Explicit desktop/multi-width or DOM/HTTP/no-JS check; dark adds no signal.",
-    "proof": "Expected: reduce label clearance below 8 px at [320, 360, 380] -> fails desktop-light."
+    "proof": "Expected: reduce a view's room below 4.5 px at [320, 360, 380] -> fails desktop-light."
   },
   {
     "file": "photos.spec.ts",
-    "title": "every live bag keeps labels and dimensions eight pixels inside the drawing area at 390, 430px, third 1",
+    "title": "every live bag's drawings, lines and labels can be seen whole at 390, 430px, third 1",
     "tag": "once",
     "reason": "Explicit desktop/multi-width or DOM/HTTP/no-JS check; dark adds no signal.",
-    "proof": "Expected: reduce label clearance below 8 px at [390, 430] -> fails desktop-light."
+    "proof": "Expected: reduce a view's room below 4.5 px at [390, 430] -> fails desktop-light."
   },
   {
     "file": "photos.spec.ts",
-    "title": "every live bag keeps labels and dimensions eight pixels inside the drawing area at 390, 430px, third 2",
+    "title": "every live bag's drawings, lines and labels can be seen whole at 390, 430px, third 2",
     "tag": "once",
     "reason": "Explicit desktop/multi-width or DOM/HTTP/no-JS check; dark adds no signal.",
-    "proof": "Expected: reduce label clearance below 8 px at [390, 430] -> fails desktop-light."
+    "proof": "Expected: reduce a view's room below 4.5 px at [390, 430] -> fails desktop-light."
   },
   {
     "file": "photos.spec.ts",
-    "title": "every live bag keeps labels and dimensions eight pixels inside the drawing area at 390, 430px, third 3",
+    "title": "every live bag's drawings, lines and labels can be seen whole at 390, 430px, third 3",
     "tag": "once",
     "reason": "Explicit desktop/multi-width or DOM/HTTP/no-JS check; dark adds no signal.",
-    "proof": "Expected: reduce label clearance below 8 px at [390, 430] -> fails desktop-light."
+    "proof": "Expected: reduce a view's room below 4.5 px at [390, 430] -> fails desktop-light."
   },
   {
     "file": "photos.spec.ts",
-    "title": "every live bag keeps labels and dimensions eight pixels inside the drawing area at 1280px, third 1",
+    "title": "every live bag's drawings, lines and labels can be seen whole at 1280, 900, 1920px, third 1",
     "tag": "once",
     "reason": "Explicit desktop/multi-width or DOM/HTTP/no-JS check; dark adds no signal.",
-    "proof": "Expected: reduce label clearance below 8 px at [1280] -> fails desktop-light."
+    "proof": "Expected: reduce a view's room below 4.5 px at [1280, 900, 1920] -> fails desktop-light."
   },
   {
     "file": "photos.spec.ts",
-    "title": "every live bag keeps labels and dimensions eight pixels inside the drawing area at 1280px, third 2",
+    "title": "every live bag's drawings, lines and labels can be seen whole at 1280, 900, 1920px, third 2",
     "tag": "once",
     "reason": "Explicit desktop/multi-width or DOM/HTTP/no-JS check; dark adds no signal.",
-    "proof": "Expected: reduce label clearance below 8 px at [1280] -> fails desktop-light."
+    "proof": "Expected: reduce a view's room below 4.5 px at [1280, 900, 1920] -> fails desktop-light."
   },
   {
     "file": "photos.spec.ts",
-    "title": "every live bag keeps labels and dimensions eight pixels inside the drawing area at 1280px, third 3",
+    "title": "every live bag's drawings, lines and labels can be seen whole at 1280, 900, 1920px, third 3",
     "tag": "once",
     "reason": "Explicit desktop/multi-width or DOM/HTTP/no-JS check; dark adds no signal.",
-    "proof": "Expected: reduce label clearance below 8 px at [1280] -> fails desktop-light."
+    "proof": "Expected: reduce a view's room below 4.5 px at [1280, 900, 1920] -> fails desktop-light."
   },
   {
     "file": "photos.spec.ts",
@@ -2591,17 +2640,17 @@
   },
   {
     "file": "photos.spec.ts",
-    "title": "phone strip has no vertical scroll and contains its 44px drawing switch",
+    "title": "the phone strip has no vertical scroll",
     "tag": "phone-light",
     "reason": "Sets phone width 320-430/412 px only.",
-    "proof": "Expected: add vertical scroll or shrink 44px switch in phone strip -> fails phone-light."
+    "proof": "Expected: add vertical scroll in phone strip -> fails phone-light."
   },
   {
     "file": "photos.spec.ts",
-    "title": "a photo without a caption leaves no strip below it, and switching moves nothing",
+    "title": "a photo without a caption leaves no strip below it, and scrolling moves nothing",
     "tag": "once",
     "reason": "Explicit desktop/multi-width or DOM/HTTP/no-JS check; dark adds no signal.",
-    "proof": "Expected: render empty caption strip or shift height on view switch at [390,1280] -> fails desktop-light."
+    "proof": "Expected: render empty caption strip or shift height on scroll at [390,1280] -> fails desktop-light."
   },
   {
     "file": "photos.spec.ts",
@@ -2675,13 +2724,6 @@
   },
   {
     "file": "photos.spec.ts",
-    "title": "enlarged text keeps the selected strip height when its drawing view switches",
-    "tag": "phone-light",
-    "reason": "Sets phone width 320-430/412 px only.",
-    "proof": "Expected: change strip height on view switch at 200% phone text -> fails phone-light."
-  },
-  {
-    "file": "photos.spec.ts",
     "title": "viewer settles horizontal scrolling and arrows when scrollend is unavailable",
     "tag": "light",
     "reason": "No setViewportSize; exercises viewer horizontal strip across desktop and phone.",
@@ -2689,10 +2731,10 @@
   },
   {
     "file": "photos.spec.ts",
-    "title": "the Superlite Daily gallery keeps the same drawing scale when the pair changes",
+    "title": "the Superlite Daily gallery draws its four views at one scale",
     "tag": "phone-light",
     "reason": "Sets phone width 320-430/412 px only.",
-    "proof": "Expected: change Superlite Daily drawing scale on pair toggle at 412 px -> fails phone-light."
+    "proof": "Expected: draw one view of the Superlite Daily at another scale at 412 px -> fails phone-light."
   },
   {
     "file": "photos.spec.ts",
@@ -2880,8 +2922,8 @@
     "file": "site.spec.ts",
     "title": "a bag page's switches, points and sources work without scripts",
     "tag": "light",
-    "reason": "Branches on oneColumn(page) for no-JS drawing switch; dark adds no branch.",
-    "proof": "Expected: break no-JS .v-fs/.v-bo toggle on bag page -> fails desktop-light and phone-light."
+    "reason": "The drawings stand in rows on a desktop and one scrolling row on a phone; dark changes neither.",
+    "proof": "Expected: hide a drawing or the build switch without scripts on a bag page -> fails desktop-light and phone-light."
   },
   {
     "file": "site.spec.ts",
@@ -3494,13 +3536,6 @@
   },
   {
     "file": "drawings-scale.spec.ts",
-    "title": "at a phone width some bag page's column narrows a view, so the checks above cover one",
-    "tag": "phone-light",
-    "reason": "Sets 320, 380 and 390 px phone widths explicitly; dark changes colour only.",
-    "proof": "Proved: count no view as narrowed -> fails phone-light."
-  },
-  {
-    "file": "drawings-scale.spec.ts",
     "title": "a bag page's width lines stay 10 px under the ink at every phone zoom",
     "tag": "phone-light",
     "reason": "Sets 320, 370 and 390 px phone widths explicitly; dark changes colour only.",
@@ -3525,63 +3560,63 @@
     "title": "at 16 px text and 320 px every bag page paints each drawing at its intended width, inside its panel",
     "tag": "once",
     "reason": "Sets a 320 px width and the text size itself; dark changes colour only.",
-    "proof": "Expected: drop the --solo-draw zoom rules from gallery.css -> fails desktop-light at 32 px text."
+    "proof": "Expected: drop the --z zoom rule from card.css -> fails desktop-light at phone widths."
   },
   {
     "file": "bag-drawing-fit.spec.ts",
     "title": "at 16 px text and 390 px every bag page paints each drawing at its intended width, inside its panel",
     "tag": "once",
     "reason": "Sets a 390 px width and the text size itself; dark changes colour only.",
-    "proof": "Expected: drop the --solo-draw zoom rules from gallery.css -> fails desktop-light at 32 px text."
+    "proof": "Expected: drop the --z zoom rule from card.css -> fails desktop-light at phone widths."
   },
   {
     "file": "bag-drawing-fit.spec.ts",
     "title": "at 16 px text and 1280 px every bag page paints each drawing at its intended width, inside its panel",
     "tag": "once",
     "reason": "Sets a 1280 px width and the text size itself; dark changes colour only.",
-    "proof": "Expected: drop the --solo-draw zoom rules from gallery.css -> fails desktop-light at 32 px text."
+    "proof": "Expected: drop the --z zoom rule from card.css -> fails desktop-light at phone widths."
   },
   {
     "file": "bag-drawing-fit.spec.ts",
     "title": "at 20 px text and 320 px every bag page paints each drawing at its intended width, inside its panel",
     "tag": "once",
     "reason": "Sets a 320 px width and the text size itself; dark changes colour only.",
-    "proof": "Expected: drop the --solo-draw zoom rules from gallery.css -> fails desktop-light at 32 px text."
+    "proof": "Expected: drop the --z zoom rule from card.css -> fails desktop-light at phone widths."
   },
   {
     "file": "bag-drawing-fit.spec.ts",
     "title": "at 20 px text and 390 px every bag page paints each drawing at its intended width, inside its panel",
     "tag": "once",
     "reason": "Sets a 390 px width and the text size itself; dark changes colour only.",
-    "proof": "Expected: drop the --solo-draw zoom rules from gallery.css -> fails desktop-light at 32 px text."
+    "proof": "Expected: drop the --z zoom rule from card.css -> fails desktop-light at phone widths."
   },
   {
     "file": "bag-drawing-fit.spec.ts",
     "title": "at 20 px text and 1280 px every bag page paints each drawing at its intended width, inside its panel",
     "tag": "once",
     "reason": "Sets a 1280 px width and the text size itself; dark changes colour only.",
-    "proof": "Expected: drop the --solo-draw zoom rules from gallery.css -> fails desktop-light at 32 px text."
+    "proof": "Expected: drop the --z zoom rule from card.css -> fails desktop-light at phone widths."
   },
   {
     "file": "bag-drawing-fit.spec.ts",
     "title": "at 32 px text and 320 px every bag page paints each drawing at its intended width, inside its panel",
     "tag": "once",
     "reason": "Sets a 320 px width and the text size itself; dark changes colour only.",
-    "proof": "Expected: drop the --solo-draw zoom rules from gallery.css -> fails desktop-light at 32 px text."
+    "proof": "Expected: drop the --z zoom rule from card.css -> fails desktop-light at phone widths."
   },
   {
     "file": "bag-drawing-fit.spec.ts",
     "title": "at 32 px text and 390 px every bag page paints each drawing at its intended width, inside its panel",
     "tag": "once",
     "reason": "Sets a 390 px width and the text size itself; dark changes colour only.",
-    "proof": "Expected: drop the --solo-draw zoom rules from gallery.css -> fails desktop-light at 32 px text."
+    "proof": "Expected: drop the --z zoom rule from card.css -> fails desktop-light at phone widths."
   },
   {
     "file": "bag-drawing-fit.spec.ts",
     "title": "at 32 px text and 1280 px every bag page paints each drawing at its intended width, inside its panel",
     "tag": "once",
     "reason": "Sets a 1280 px width and the text size itself; dark changes colour only.",
-    "proof": "Expected: drop the --solo-draw zoom rules from gallery.css -> fails desktop-light at 32 px text."
+    "proof": "Expected: drop the --z zoom rule from card.css -> fails desktop-light at phone widths."
   },
   {
     "file": "bag-print.spec.ts",
@@ -3591,32 +3626,32 @@
     "proof": "Run 25 Dec 2026: on the styles before the fix it failed desktop-light, a height of 254 px in print where at most 2 was expected; without the body rule in listing.css it failed on /slings with 40 px of padding."
   },
   {
-    "file": "bag-wide-layout.spec.ts",
-    "title": "a strap that hangs below the back's body stays clear of the width line, its body level with the side's",
+    "file": "bag-drawing-row.spec.ts",
+    "title": "the keyboard brings each drawing of aer-travel-pack-4-28l whole into a phone's row",
     "tag": "once",
-    "reason": "Sets the 320, 390 and 1280 px widths itself; dark changes colour only.",
-    "proof": "Expected: make HangRoom (Card.tsx) render nothing -> fails desktop-light (the width line crosses the strap)."
+    "reason": "Sets the 320 and 390 px widths itself; dark changes colour only.",
+    "proof": "Expected: draw a view wider than the row -> fails desktop-light."
   },
   {
-    "file": "bag-wide-layout.spec.ts",
-    "title": "at 16 px text a wide bag shows its front, then its side and back on one base line, or its ¾ alone",
+    "file": "bag-drawing-row.spec.ts",
+    "title": "the keyboard brings each drawing of tortuga-superlite-backpack whole into a phone's row",
     "tag": "once",
-    "reason": "Sets 320 and 390 px widths and the text size itself; dark changes colour only.",
-    "proof": "Expected: drop the .vlab rule from gallery.css -> fails desktop-light at 32 px text (side and back on two rows)."
+    "reason": "Sets the 320 and 390 px widths itself; dark changes colour only.",
+    "proof": "Expected: draw a view wider than the row -> fails desktop-light."
   },
   {
-    "file": "bag-wide-layout.spec.ts",
-    "title": "at 32 px text a wide bag shows its front, then its side and back on one base line, or its ¾ alone",
+    "file": "bag-drawing-row.spec.ts",
+    "title": "the keyboard brings each drawing of thule-aion-duffel-35l whole into a phone's row",
     "tag": "once",
-    "reason": "Sets 320 and 390 px widths and the text size itself; dark changes colour only.",
-    "proof": "Expected: drop the .vlab rule from gallery.css -> fails desktop-light at 32 px text (side and back on two rows)."
+    "reason": "Sets the 320 and 390 px widths itself; dark changes colour only.",
+    "proof": "Expected: draw a view wider than the row -> fails desktop-light."
   },
   {
-    "file": "bag-wide-layout.spec.ts",
-    "title": "a wide bag's ¾ viewer, opened on a desktop and closed in a phone-width window, gives focus to a control shown",
+    "file": "bag-drawing-row.spec.ts",
+    "title": "a ¾ viewer, opened on a desktop and closed in a phone-width window, gives focus to a control shown",
     "tag": "once",
-    "reason": "Sets the 1280 and 390 px widths itself to cross the 900 px switch; dark changes colour only.",
-    "proof": "Expected: let viewer.ts count a visibility-hidden opener as shown -> fails desktop-light (focus stays in the closed dialog)."
+    "reason": "Sets the 1280 and 390 px widths itself to cross the 900 px breakpoint; dark changes colour only.",
+    "proof": "Expected: leave focus in the closed viewer or the ¾ outside the row -> fails desktop-light."
   },
   {
     "file": "card-facts.spec.ts",

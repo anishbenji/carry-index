@@ -27,7 +27,7 @@ import { bagStylesheet, buildSwitchCss, hasScopedSources, maxBuilds } from "../s
 import { cardHrefs } from "../src/Card.tsx";
 import { pagePath } from "../src/content-routes.ts";
 import { combinedListings, directorySections, TYPE_SECTIONS } from "../src/directory.ts";
-import { drawingScaleCss, drawingScales, drawingViews, viewHang } from "../src/drawing-scale.ts";
+import { drawingViews, viewHang } from "../src/drawing-scale.ts";
 import { openingKey } from "../src/drawing-sets.ts";
 import { DRAWINGS, tiltedCss } from "../src/drawings.ts";
 import { approvals, approvedDrawing } from "../src/HomePage.tsx";
@@ -616,17 +616,16 @@ it.each(["V1", "V2"])(
 );
 
 /**
- * Checks the head of the short fabric lists' sheet: the source, the build switch, the band scales and a tilted bag's
- * rules, which name no bag. Returns where the chart rules start.
+ * Checks the head of the short fabric lists' sheet: the source, the build switch and a tilted bag's rules, which name
+ * no bag. Returns where the chart rules start.
  */
 function expectFabricListHead(inlined: string, source: string, builds: number): number {
   const catalogue = realCatalogue();
   const sets = loadDrawings(repo, catalogue.models).sets;
-  const scales = drawingScales(backpacksIn(catalogue), sets);
   const short = FABRIC_PAGES.map(({ id }) => fabricIn(catalogue, id)).filter((list) => list.length <= CARDS_IN_HTML);
   const tilted = tiltedCss(short.flat().map((model) => sets[openingKey(model)]));
   expect(tilted).not.toContain("data-model");
-  const head = `${source}\n${buildSwitchCss(builds)}${drawingScaleCss(scales)}${tilted}`;
+  const head = `${source}\n${buildSwitchCss(builds)}${tilted}`;
   expect(inlined.startsWith(head)).toBe(true);
   return head.length;
 }
@@ -1898,7 +1897,7 @@ describe("staticSite", () => {
   it("inlines the bag sheet into bag pages and writes every sheet as served beside the output folder (P-8)", async () => {
     const { emitted, sources, generate, out } = await started();
     // A bag page with photos keeps the sheet's photo block (`withBagBlocks`); the others go without it.
-    const plainBag = "p{margin:0}.card{margin:1px}.solo .dviews{margin:3px}";
+    const plainBag = "p{margin:0}.card{margin:1px}.dviews{margin:3px}";
     const photoBlock = ".media-col .dviews{margin:3px}";
     const bagSheet = {
       type: "asset" as const,
@@ -1939,8 +1938,9 @@ describe("staticSite", () => {
       const scoped =
         claims.some((line) => line.appliesTo) &&
         citations.some((c) => !citations.some((other) => other.url === c.url && !other.restricted));
-      const count =
-        model.builds.length === 1 ? 1 : maxBuilds(models.filter((other) => hasScopedSources(other) === scoped));
+      const most = maxBuilds(models.filter((other) => hasScopedSources(other) === scoped));
+      const count = model.builds.length === 1 ? 1 : model.builds.length > 6 ? most : Math.min(6, most);
+      expect(count, model.slug).toBeGreaterThanOrEqual(model.builds.length);
       const sheet = bagStylesheet(model.photos?.length ? plainBag + photoBlock : plainBag, count, scoped);
       const tiltRules = tiltedCss([sets[model.slug]]);
       const servedBag =
@@ -2273,13 +2273,15 @@ describe("staticSite", () => {
   }, 30_000);
 
   /**
-   * Checks each drawn card on the lists: every body is as tall as the card's height line, and stands on one line with
-   * the others of its row, and on the phone's strip with every other. Returns the pages checked.
+   * Checks each drawn card on the lists: its height line is a version's height at its class's scale, every body is that
+   * tall, or as tall as the version's width makes a wide bag's, and stands on one line with the others of its row, and on
+   * the phone's strip with every other. Returns the pages checked.
    */
-  function cardHeights(sources: ReadonlyMap<string, string>): string[] {
+  function cardHeights(sources: ReadonlyMap<string, string>, { models } = realCatalogue()): string[] {
     const seen = new Set<string>();
-    const sets = Object.values(loadDrawings(repo, realCatalogue().models).sets);
+    const sets = Object.values(loadDrawings(repo, models).sets);
     const drawn = new Map(sets.flatMap((set) => drawingViews(set).map(([, drawing]) => [drawing.src, drawing])));
+    const setOf = new Map(sets.map((set) => [set.front.src, set]));
     for (const [file, html] of sources) {
       if (
         !/^(backpacks(\/(uhmwpe|nylon|x-pac|canvas|ecopak))?|slings|pouches|totes|duffels)(\/page\/\d+)?\.html$/.test(
@@ -2294,6 +2296,21 @@ describe("staticSite", () => {
         const px = (el: Element | null | undefined) => Number(el?.getAttribute("height") ?? 0);
         const line = px(card.querySelector(".dh > span > svg"));
         expect(line, `${file}: ${card.id}`).toBeGreaterThan(0);
+        const front = card.querySelector(".view-front .im img");
+        const { limit = 0, front: shape } = setOf.get(front?.getAttribute("src") ?? "") ?? {};
+        const versions = (models.find(({ slug }) => slug === card.getAttribute("data-model"))?.builds ?? []).flatMap(
+          ({ dimensionsMm: mm }) => {
+            if (!mm) return [];
+            const tall = (mm.height * 192) / limit;
+            const wide = shape?.aspect && mm.width > mm.height && (mm.width * 192) / limit / shape.aspect;
+            return [{ line: Math.round(tall), body: Math.round(wide || tall) }];
+          },
+        );
+        const bodies = versions.filter((version) => version.line === line).map(({ body }) => body);
+        const body = versions.length
+          ? bodies.find((most) => Math.abs(px(front) / (shape?.scale ?? 1) - most) <= 0.5)
+          : line;
+        if (!body) throw new Error(`${file}: ${card.id} is not drawn at a version's size`);
         const strip = new Set<number>();
         for (const row of card.querySelectorAll(".dviews")) {
           const feet = new Set<number>();
@@ -2302,13 +2319,13 @@ describe("staticSite", () => {
             const drawing = drawn.get(image?.getAttribute("src") ?? "");
             if (!drawing) throw new Error(`${file}: ${card.id} draws a view that is in no set`);
             const name = `${file}: ${card.id} ${view.className}`;
-            expect(Math.abs(px(image) / (drawing.scale ?? 1) - line), name).toBeLessThanOrEqual(0.5);
+            expect(Math.abs(px(image) / (drawing.scale ?? 1) - body), name).toBeLessThanOrEqual(0.5);
             const room = [...view.querySelectorAll(":scope > svg")];
-            const under = viewHang(drawing, line) + px(room.find((svg) => !svg.classList.contains("on-strip")));
+            const under = viewHang(drawing, body) + px(room.find((svg) => !svg.classList.contains("on-strip")));
             feet.add(under);
             strip.add(under + px(room.find((svg) => svg.classList.contains("on-strip"))));
             const offset = view.querySelector(".dh > svg");
-            if (view.querySelector(".dh")) expect(px(offset), name).toBe(viewHang(drawing, line));
+            if (view.querySelector(".dh")) expect(px(offset), name).toBe(viewHang(drawing, body));
           }
           expect(feet.size, `${file}: ${card.id}`).toBeLessThanOrEqual(1);
         }
@@ -2344,7 +2361,9 @@ describe("staticSite", () => {
     const exporter = `${app}test/restricted-height-export.ts`;
     const { sources, generate } = await started(undefined, { exporter, content: "drawings" });
     await generate({ ...WITH_LISTING });
-    const seen = cardHeights(sources);
+    const file = join(outFolder(), "restricted.catalogue.json");
+    execFileSync("bun", [exporter, file], { cwd: repo });
+    const seen = cardHeights(sources, JSON.parse(readFileSync(file, "utf8")) as PublicCatalogue);
     expect(seen).toEqual(expect.arrayContaining(["backpacks", "backpacks/uhmwpe"]));
   }, 30_000);
 });

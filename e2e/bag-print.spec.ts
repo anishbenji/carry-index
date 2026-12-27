@@ -32,9 +32,11 @@ test("at A4 widths, the print layout of every bag page shows every drawing and p
         ).length;
         const clipped = [...document.querySelectorAll<HTMLElement>("body *")].filter((el) => {
           const { overflowX, overflowY } = getComputedStyle(el);
-          // Visually hidden text and the skip link are boxes a few pixels wide on purpose.
+          // Visually hidden text and the skip link are boxes a few pixels wide on purpose, and the squares behind a row
+          // of drawings are cut at its edges.
           return (
             el.clientWidth > 4 &&
+            !el.matches(".squares") &&
             ((overflowX !== "visible" && el.scrollWidth > el.clientWidth + 1) ||
               (overflowY !== "visible" && el.scrollHeight > el.clientHeight + 1))
           );
@@ -46,7 +48,7 @@ test("at A4 widths, the print layout of every bag page shows every drawing and p
           drawings: drawn.length,
           photos: photographs.length,
           columns: new Set(photographs.map((img) => Math.round(img.getBoundingClientRect().left))).size,
-          switches: shown(".vsw, .morep").length,
+          switches: shown(".morep").length,
           overlaps,
           splittable: [...drawn, ...photographs].filter((img) => {
             let el: Element | null = img;

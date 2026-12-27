@@ -53,13 +53,10 @@ test.afterAll(() => {
 
 test("a reader with the old drawing in cache sees the new one on the next visit after a redraw", async ({ page }) => {
   const shown = () =>
-    page
-      .locator(".v-fs img")
-      .first()
-      .evaluate(async (image: HTMLImageElement) => {
-        await image.decode();
-        return { src: image.getAttribute("src"), width: image.naturalWidth };
-      });
+    page.locator(".view-front img").evaluate(async (image: HTMLImageElement) => {
+      await image.decode();
+      return { src: image.getAttribute("src"), width: image.naturalWidth };
+    });
   await page.goto(`${origin}/bags/${BAG}`);
   expect(await shown()).toEqual({ src: oldAddress, width: 7 });
 

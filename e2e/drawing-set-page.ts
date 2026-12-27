@@ -15,7 +15,7 @@ export async function showSet(page: Page, key: string): Promise<Locator> {
   // Two sets of one shape would pass every measurement in each other's place.
   await expect(panel, `${key}: one drawing panel shows`).toHaveCount(1);
   await expect
-    .poll(async () => (await panel.locator(".v-fs img").first().getAttribute("src"))?.split("?")[0], {
+    .poll(async () => (await panel.locator(".view-front img").getAttribute("src"))?.split("?")[0], {
       message: `${key}: the panel showing is its own`,
     })
     .toBe(`/${front}`);

@@ -37,25 +37,23 @@ export function initViewer(doc: Document, loadStyle?: (signal: AbortSignal) => P
     status.textContent = `${i + 1} of ${slides.length}: ${slides[i]?.querySelector("figcaption")?.textContent}`;
     for (const n of [i - 1, i, i + 1]) slides[n]?.querySelector("img")?.setAttribute("loading", "eager");
   };
+  const bring = (el: Element | undefined, behavior: ScrollBehavior = "instant") =>
+    el?.scrollIntoView({ behavior, block: "nearest", inline: "start" });
   const show = (i: number, instant = false) => {
     if (i < 0 || i >= links.length) return;
     target = i;
-    strip.children[i]?.scrollIntoView({ behavior: instant ? "instant" : "auto", block: "nearest", inline: "start" });
+    bring(strip.children[i], instant ? "instant" : "auto");
     if (instant) activate(i);
   };
   const visible = (link: Element) => link.checkVisibility({ visibilityProperty: true });
   const giveBack = () => {
     window.scrollTo(0, openedAt);
     const last = links[at] ?? opener;
-    // The view switch of the drawing's own panel or "All photos" may hide the photo.
-    if (!visible(last)) {
-      const own = last.closest(".draw")?.querySelector<HTMLElement>(".vsw input");
-      (own ?? doc.querySelector<HTMLElement>(".morep input"))?.click();
-    }
+    // "All photos" may hide the photo.
+    if (!visible(last)) doc.querySelector<HTMLElement>(".morep input")?.click();
     const focus = [last, opener].find(visible) ?? doc.querySelector<HTMLInputElement>(".bsw input:checked");
     focus?.focus({ preventScroll: true });
-    if (focus === last && last !== opener)
-      last.scrollIntoView({ behavior: "instant", block: "nearest", inline: "nearest" });
+    if (focus === last && last !== opener) bring(last);
   };
   window.addEventListener("popstate", () => {
     if (!pushed) return;
@@ -144,7 +142,11 @@ export function initViewer(doc: Document, loadStyle?: (signal: AbortSignal) => P
     if (!loading) show(index, e.key === "Home" || e.key === "End");
     else if (index >= 0 && index < links.length) target = index;
   };
-  for (const link of allLinks)
+  for (const link of allLinks) {
+    // Chrome does not scroll a row to a picture the keyboard reaches while part of it already shows.
+    link.addEventListener("focus", () => {
+      if (link.matches(":focus-visible")) bring(link);
+    });
     link.addEventListener("click", async (e) => {
       if (e.button !== 0 || mod(e)) return;
       e.preventDefault();
@@ -200,4 +202,5 @@ export function initViewer(doc: Document, loadStyle?: (signal: AbortSignal) => P
       at = -1;
       show(target, true);
     });
+  }
 }

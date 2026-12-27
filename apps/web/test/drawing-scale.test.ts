@@ -1,151 +1,127 @@
-import type { PublicModel } from "@cj/schema";
 import { describe, expect, it } from "vitest";
-import { TYPE_SECTIONS } from "../src/directory.ts";
 import {
-  bagLayout,
-  DRAWING_BANDS,
-  DRAWING_ISO_GAP,
-  DRAWING_MIN_HEIGHT,
-  DRAWING_PAIR_WIDTH,
-  drawingBand,
-  drawingMinHeight,
-  drawingScales,
-  drawingViews,
-  framedSet,
-  isoPresence,
-  listingViewHeight,
-  stackedViews,
+  checkDrawnSizes,
+  drawnSize,
+  pageScale,
   stackRows,
-  stripIsoHeight,
   tiltedLines,
   viewHang,
   viewMiddle,
+  viewRows,
   viewSize,
   viewWidth,
 } from "../src/drawing-scale.ts";
 import type { Drawing, DrawingSet } from "../src/drawings.ts";
-import { TYPE_GROUPS } from "../src/routes.ts";
-import { CATALOGUE } from "./fixtures.ts";
 
-const base = CATALOGUE.models[0] as PublicModel;
-const baseBuild = base.builds[0];
-if (!baseBuild) throw new Error("Missing synthetic build");
 const set: DrawingSet = {
   front: { src: "/front.svg", width: 70, height: 100 },
   side: { src: "/side.svg", width: 50, height: 100 },
   back: { src: "/back.svg", width: 70, height: 100 },
   iso: { src: "/iso.svg", width: 90, height: 100 },
 };
-const model = (slug: string, category: PublicModel["category"], height: number, litres: number): PublicModel => ({
-  ...base,
-  slug,
-  category,
-  builds: [
-    {
-      ...baseBuild,
-      slug: `${slug}-standard`,
-      weightGrams: 500,
-      capacityLitres: litres,
-      dimensionsMm: { height, width: 200, depth: 100 },
-    },
-  ],
-});
 
-it("keeps today's backpacks in one band, with one factor across bags", () => {
-  const small = model("small", "backpack", 400, 20);
-  const large = model("large", "backpack", 500, 40);
-  const scales = drawingScales([small, large], { small: set, large: set });
-  expect(DRAWING_BANDS.backpack).toEqual([]);
-  expect(drawingBand(small)).toBe("backpack:0");
-  expect(drawingBand(large)).toBe("backpack:0");
-  expect(scales[drawingBand(small)]).toBe(scales[drawingBand(large)]);
-  expect(scales["backpack:0"]?.pxPerMm).toBeGreaterThan(0);
-});
+describe("a set's drawn size (ADR-0061)", () => {
+  const sized: DrawingSet = { ...set, limit: 600 };
+  const share = (iso: Drawing | undefined, by: number): Drawing => ({ ...(iso as Drawing), share: by });
 
-it("gives two synthetic sling bands their own factors, shared within each band", () => {
-  const models = [
-    model("pack", "backpack", 500, 30),
-    model("small-sling", "sling", 80, 3),
-    model("large-small-sling", "sling", 100, 4),
-    model("big-sling", "sling", 200, 8),
-    model("large-big-sling", "sling", 250, 9),
-  ];
-  const bands = { backpack: [], sling: [5] };
-  const scales = drawingScales(models, Object.fromEntries(models.map((m) => [m.slug, set])), bands);
-  const keys = models.map((m) => drawingBand(m, bands));
-  expect(keys).toEqual(["backpack:0", "sling:0", "sling:0", "sling:1", "sling:1"]);
-  expect(scales["sling:0"]?.pxPerMm).toBeGreaterThan(scales["sling:1"]?.pxPerMm ?? Infinity);
-  expect(scales["sling:1"]?.pxPerMm).toBeGreaterThan(scales["backpack:0"]?.pxPerMm ?? Infinity);
-  for (const [left, right] of [
-    [keys[1], keys[2]],
-    [keys[3], keys[4]],
-  ]) {
-    if (!left || !right) throw new Error("Missing band keys");
-    expect(scales[left]).toBe(scales[right]);
-  }
-});
+  it("draws a tall bag's body at its height on its class's scale, its line and other bodies with it", () => {
+    // 192 px for 600 mm: 0.32 px a mm. The scale adds what the frame holds around the body.
+    const front = { ...set.front, scale: 1.25 };
+    const drawn = drawnSize({ ...sized, front }, { height: 500, width: 300 });
+    expect(drawn).toMatchObject({ pxPerMm: 0.32, bodyPx: 160, linePx: 160 });
+    expect(viewSize(front, drawn.bodyPx).height).toBe(200);
+  });
 
-it("uses the measured 122px minimum without breaking the shared factor", () => {
-  const models = [model("small", "backpack", 400, 20), model("large", "backpack", 500, 40)];
-  const scale = drawingScales(models, { small: set, large: set })["backpack:0"];
-  if (!scale) throw new Error("Missing scale");
-  expect(DRAWING_MIN_HEIGHT).toBe(122);
-  expect(scale.minimumZoom).toBeGreaterThan(0);
-  expect(scale.minimumZoom).toBeLessThanOrEqual(1);
-  const minimumNominal = Math.round(400 * scale.pxPerMm);
-  expect(minimumNominal * scale.minimumZoom).toBeGreaterThanOrEqual(122);
-});
+  it("draws a wide bag's body at its width, and keeps its height line at the published height", () => {
+    // 500 mm is 160 px. The body is drawn 2.5 times as wide as tall, so 64 px, where 250 mm is 80 px.
+    const wide: DrawingSet = { ...sized, front: { ...set.front, aspect: 2.5 } };
+    expect(drawnSize(wide, { height: 250, width: 500 })).toMatchObject({ pxPerMm: 0.32, bodyPx: 64, linePx: 80 });
+    // A version of it that is taller than wide goes by its height.
+    expect(drawnSize(wide, { height: 500, width: 250 }).bodyPx).toBe(160);
+  });
 
-it("gives slings and hip packs a 90px minimum, duffels and weekenders 75px, pouches and wash bags 60px and every other type the backpacks' 122px", () => {
-  const own: Readonly<Partial<Record<PublicModel["category"], number>>> = {
-    sling: 90,
-    "hip-pack": 90,
-    duffel: 75,
-    weekender: 75,
-    pouch: 60,
-    "dopp-kit": 60,
-  };
-  for (const category of Object.keys(TYPE_SECTIONS) as PublicModel["category"][])
-    expect(drawingMinHeight(category), category).toBe(own[category] ?? 122);
-});
+  it("draws the same size larger in a smaller class, and a page's at its share of a list's", () => {
+    const size = { height: 250, width: 200 };
+    expect(([300, 400, 600, 800] as const).map((limit) => drawnSize({ ...set, limit }, size).bodyPx)).toEqual([
+      160, 120, 80, 60,
+    ]);
+    expect(drawnSize({ ...set, limit: 400 }, size, 1.4)).toMatchObject({ bodyPx: 168, linePx: 168 });
+  });
 
-it("fits a 60 mm pouch at the scale of a wide 146 mm one", () => {
-  const wide = { ...set, front: { ...set.front, width: 181 } };
-  const large = model("large", "pouch", 146, 1);
-  const small = model("small", "pouch", 60, 0.5);
-  const scales = drawingScales([large, small], { large: wide, small: set }, DRAWING_BANDS, {}, [], "common");
-  const scale = scales[drawingBand(small)];
-  if (!scale) throw new Error("Missing scale");
-  expect(scales[drawingBand(large)]).toBe(scale);
-  expect(Math.round(60 * scale.pxPerMm)).toBeGreaterThanOrEqual(60);
-  expect(Math.round(60 * scale.pxPerMm)).toBeLessThan(100);
-});
+  it("draws a ¾ with its longest side as long as the front's, or its own share of it", () => {
+    const size = { height: 500, width: 300 };
+    const longest = (drawings: DrawingSet) => {
+      const { width, height } = viewSize(drawings.iso as Drawing, drawnSize(drawings, size).isoPx);
+      return Math.max(width, height);
+    };
+    // The front is 160 px tall. A ¾ taller than wide, one wider than tall, and one in a trimmed frame.
+    expect(longest(sized)).toBe(160);
+    expect(longest({ ...sized, iso: { src: "/iso.svg", width: 200, height: 100 } })).toBe(160);
+    expect(longest({ ...sized, iso: { ...(set.iso as Drawing), scale: 0.8 } })).toBe(160);
+    expect(longest({ ...sized, iso: share(set.iso, 0.75) })).toBe(120);
+  });
 
-it("fits a 150 mm sling at the slings' shared scale, which a 150 mm crossbody is still too short for", () => {
-  const wide = { ...set, front: { ...set.front, width: 210 } };
-  const tall = model("tall", "sling", 200, 8);
-  const short = model("short", "sling", 150, 3);
-  const sets = { tall: wide, short: set };
-  const scales = drawingScales([tall, short], sets, DRAWING_BANDS, {}, [], "common");
-  const scale = scales[drawingBand(short)];
-  if (!scale) throw new Error("Missing scale");
-  expect(scales[drawingBand(tall)]).toBe(scale);
-  const height = Math.round(150 * scale.pxPerMm);
-  expect(height).toBeGreaterThanOrEqual(100);
-  expect(height).toBeLessThan(122);
-  expect(height * scale.minimumZoom).toBeGreaterThanOrEqual(drawingMinHeight("sling"));
-  expect(scale.minimumZoom).toBeLessThanOrEqual(1);
-  const crossbody = { ...short, category: "crossbody" } as const;
-  expect(() => drawingScales([tall, crossbody], sets, DRAWING_BANDS, {}, [], "common")).toThrow(/minimum height/);
-});
+  it("holds a ¾ on a phone's row to 1.75 times the tallest other view", () => {
+    // A front 200 by 50 px beside a ¾ as tall as the front is wide.
+    const flat: DrawingSet = {
+      limit: 600,
+      front: { src: "/front.svg", width: 400, height: 100 },
+      side: { src: "/side.svg", width: 100, height: 100, scale: 1.2 },
+      iso: { src: "/iso.svg", width: 50, height: 100 },
+    };
+    const drawn = drawnSize(flat, { height: 156, width: 100 });
+    expect(drawn).toMatchObject({ bodyPx: 50, isoPx: 200, rowIsoPx: 105 });
+    const low = drawnSize({ ...flat, iso: share(flat.iso, 0.5) }, { height: 156, width: 100 });
+    expect(low.rowIsoPx).toBe(low.isoPx);
+  });
 
-it("holds a shared phone zoom floor to each category's own minimum", () => {
-  const members = [model("sling", "sling", 170, 3), model("flat", "crossbody", 180, 3)];
-  const sets = { sling: set, flat: set };
-  const scale = drawingScales(members, sets, DRAWING_BANDS, {}, [], "common")["crossbody:0"];
-  if (!scale) throw new Error("Missing scale");
-  expect(Math.round(180 * scale.pxPerMm) * scale.minimumZoom).toBeGreaterThanOrEqual(122);
-  expect(Math.round(170 * scale.pxPerMm) * scale.minimumZoom).toBeLessThan(122);
+  it("draws a set with no published size 160 px on its front's longest side, with no scale", () => {
+    const tall = drawnSize({ ...set, front: { ...set.front, scale: 1.25 } }, null);
+    expect(tall.pxPerMm).toBeUndefined();
+    expect(tall.bodyPx).toBe(128);
+    expect(drawnSize({ ...set, front: { src: "/front.svg", width: 200, height: 100 } }, null).bodyPx).toBe(80);
+  });
+
+  it("puts two views side by side only where they fit, with a ¾'s and a back line's room", () => {
+    const size = { linePx: 100, bodyPx: 100, isoPx: 100, rowIsoPx: 100 };
+    const keys = (drawings: DrawingSet, most: number) =>
+      viewRows(drawings, size, most).map((row) => row.map(([key]) => key));
+    // Front 70 and side 50; back 70, 8 and ¾ 90.
+    expect(keys(set, 168)).toEqual([
+      ["front", "side"],
+      ["back", "iso"],
+    ]);
+    expect(keys(set, 167)).toEqual([["front", "side"], ["back"], ["iso"]]);
+    expect(keys(set, 119)).toEqual([["front"], ["side"], ["back"], ["iso"]]);
+    // Front 70, 22 and back 70.
+    const { side, ...without } = set;
+    expect(keys(without as DrawingSet, 162)).toEqual([["front", "back"], ["iso"]]);
+    expect(keys(without as DrawingSet, 161)).toEqual([["front"], ["back"], ["iso"]]);
+    expect(viewRows(undefined, size, 300)).toEqual([]);
+  });
+
+  it("stops the build for a view wider than a phone's row, and for a body over 1.05 times its class's limit", () => {
+    const strapped = (width: number): DrawingSet => ({
+      limit: 600,
+      front: { src: "/front.svg", width, height: 160 },
+      back: { src: "/back.svg", width: 100, height: 160 },
+      iso: { src: "/iso.svg", width: 100, height: 100, share: 0.5 },
+    });
+    const size = [{ height: 500, width: 400 }];
+    expect(() => checkDrawnSizes(strapped(305), size)).not.toThrow();
+    expect(() => checkDrawnSizes(strapped(306), size)).toThrow(
+      "the front view is 306 px wide on a list, over the 305 px",
+    );
+    // Its second version is checked too.
+    expect(() => checkDrawnSizes(strapped(305), [...size, { height: 501.6, width: 400 }])).toThrow("307 px wide");
+    // 420 mm in the 400 mm class is 201.6 px, exactly 1.05 times 192.
+    expect(() => checkDrawnSizes({ ...set, limit: 400 }, [{ height: 420, width: 300 }])).not.toThrow();
+    expect(() => checkDrawnSizes({ ...set, limit: 400 }, [{ height: 422, width: 300 }])).toThrow(
+      "its body is 203 px long",
+    );
+    const wide: DrawingSet = { ...set, limit: 400, front: { ...set.front, aspect: 2 } };
+    expect(() => checkDrawnSizes(wide, [{ height: 200, width: 426 }])).toThrow("its body is 204 px long");
+  });
 });
 
 it("measures how far a view's ink hangs under its body, and where its body's middle is, as the view is drawn", () => {
@@ -230,94 +206,38 @@ describe("stackRows: rows one above the other share one body middle", () => {
     // The first row can move 33 px of the 33.5 that its body stands right of the second's.
     expect(moved?.pad).toBe(-66);
   });
+});
 
-  it("keeps a height line inside the least room the page can leave", () => {
-    const rows = [
-      { left: 159, width: 272 },
-      { left: 116, width: 200 },
+describe("a bag page's scale over a list's (pageScale)", () => {
+  // 600 mm in the 600 class: a body 192 px tall on a list, 268.8 at 1.4.
+  const builds = [{ dimensionsMm: { height: 600, width: 300 } }] as unknown as Parameters<
+    typeof pageScale
+  >[0][number]["builds"];
+  const strapped = (width: number): DrawingSet => ({ ...set, limit: 600, front: { ...set.front, width } });
+  const widest = (drawings: DrawingSet, times: number) =>
+    viewSize(drawings.front, drawnSize(drawings, { height: 600, width: 300 }, times).bodyPx).width;
+
+  it("is 1.4 where every view fits its panel, and for a set with no drawing yet", () => {
+    expect(pageScale([{ set: strapped(70), builds }])).toBe(1.4);
+    expect(pageScale([{ set: undefined, builds }])).toBe(1.4);
+    expect(pageScale([])).toBe(1.4);
+  });
+
+  it("is less for a view too wide at that, and as much as leaves it in the panel", () => {
+    const drawings = strapped(150);
+    const times = pageScale([{ set: drawings, builds }]);
+    expect(times).toBeLessThan(1.4);
+    expect(widest(drawings, times)).toBeLessThanOrEqual(343);
+    expect(widest(drawings, times + 0.01)).toBeGreaterThan(343);
+  });
+
+  it("is one for all of a bag's sets, so its versions and sizes compare", () => {
+    const [wide, narrow] = [
+      { set: strapped(150), builds },
+      { set: strapped(70), builds },
     ];
-    const wide = stackRows(rows, 340, true);
-    const least = stackRows(rows, 340, true, 284);
-    expect(least.map(({ pad }) => pad)).toEqual(wide.map(({ pad }) => pad));
-    // In 284 px the second view has 42 px on each side, less the 16 px it moves left.
-    expect(wide.map(({ line }) => line)).toEqual([0, 43]);
-    expect(least.map(({ line }) => line)).toEqual([0, 26]);
+    expect(pageScale([narrow, wide])).toBe(pageScale([wide]));
   });
-});
-
-it("fits sizes to the committed frames, so a trimmed drawing is drawn at the size it had", () => {
-  const trim = (drawing: Drawing, share: number): Drawing => ({
-    ...drawing,
-    width: drawing.width * share,
-    height: drawing.height * share,
-    scale: share,
-    framed: drawing,
-  });
-  const trimmed: DrawingSet = {
-    front: trim(set.front, 0.8),
-    side: trim(set.side as Drawing, 0.7),
-    back: trim(set.back as Drawing, 0.9),
-    iso: trim(set.iso as Drawing, 0.75),
-  };
-  expect(framedSet(trimmed)).toEqual(set);
-  const models = [model("small", "backpack", 400, 20), model("large", "backpack", 500, 40)];
-  const scales = drawingScales(models, { small: set, large: set });
-  expect(drawingScales(models, { small: trimmed, large: trimmed })).toEqual(scales);
-  for (const dims of [true, false]) expect(bagLayout(trimmed, dims)).toEqual(bagLayout(set, dims));
-  for (const [key, view] of drawingViews(trimmed)) {
-    const whole = view.framed as Drawing;
-    const height = (drawings: DrawingSet, drawing: Drawing) =>
-      viewSize(drawing, listingViewHeight(drawings, key, 200)).height / drawing.height;
-    expect(height(trimmed, view), key).toBeCloseTo(height(set, whole), 1);
-  }
-  expect(stripIsoHeight(trimmed, 200)).toBe(stripIsoHeight(set, 200));
-});
-
-it("uses the owner's sling bands and accepts a named-band or explicit-factor override", () => {
-  expect(DRAWING_BANDS.sling).toEqual([3, 6, 12]);
-  const small = model("unusual", "sling", 100, 3);
-  const ordinary = model("ordinary", "sling", 100, 3);
-  expect(drawingBand(small, DRAWING_BANDS, { unusual: "narrow" })).toBe("sling:narrow");
-  const named = drawingScales([small, ordinary], { unusual: set, ordinary: set }, DRAWING_BANDS, { unusual: "narrow" });
-  expect(named["sling:narrow"]?.pxPerMm).toBeGreaterThan(0);
-  expect(named[drawingBand(ordinary)]?.pxPerMm).toBeGreaterThan(0);
-  const overridden = drawingScales([small, ordinary], { unusual: set, ordinary: set }, DRAWING_BANDS, { unusual: 1.5 });
-  expect(overridden[drawingBand(small, DRAWING_BANDS, { unusual: 1.5 })]?.pxPerMm).toBe(1.5);
-  expect(overridden[drawingBand(ordinary)]?.pxPerMm).not.toBe(1.5);
-});
-
-it("includes the lower edge and excludes the upper edge of each sling band", () => {
-  expect([2.9, 3, 11.9, 12].map((litres) => drawingBand(model(`sling-${litres}`, "sling", 100, litres)))).toEqual([
-    "sling:0",
-    "sling:1",
-    "sling:2",
-    "sling:3",
-  ]);
-});
-
-it("refuses an explicit factor below the floor instead of falling back to an unscaled drawing", () => {
-  const bag = model("tiny-factor", "backpack", 500, 30);
-  expect(() => drawingScales([bag], { "tiny-factor": set }, DRAWING_BANDS, { "tiny-factor": 0.0001 })).toThrow(
-    /minimum height/,
-  );
-});
-
-it("fits every pair and chooses the largest factor that still fits", () => {
-  const models = [model("small", "backpack", 400, 20), model("large", "backpack", 500, 40)];
-  const factor = drawingScales(models, { small: set, large: set })["backpack:0"]?.pxPerMm;
-  if (!factor) throw new Error("Missing factor");
-  const widthsAt = (factor: number) =>
-    models.flatMap((model) => {
-      const height = Math.round((model.builds[0]?.dimensionsMm?.height ?? 0) * factor);
-      const views = drawingViews(set);
-      return [views.slice(0, 2), views.slice(2)].map(
-        (pair) =>
-          pair.reduce((sum, [key, view]) => sum + viewSize(view, listingViewHeight(set, key, height)).width, 0) +
-          (pair.length === 2 && pair.some(([key]) => key === "iso") ? DRAWING_ISO_GAP : 0),
-      );
-    });
-  expect(Math.max(...widthsAt(factor))).toBeLessThanOrEqual(DRAWING_PAIR_WIDTH);
-  expect(Math.max(...widthsAt(factor + 0.000001))).toBeGreaterThan(DRAWING_PAIR_WIDTH);
 });
 
 it("fits every view into its box by its height, within half a pixel of the true height, a tall narrow one included", () => {
@@ -355,116 +275,6 @@ it("stands every view's body on its row's line to a pixel, a tall narrow view an
   expect(off).toEqual([]);
 });
 
-it("keeps a bag page's two rows at 160 px while the front and side fit the 278 px the narrowest panel leaves them", () => {
-  // At 160 px: the front 1000/800 is 200 px wide, so a side 390 px across (78 px) fills the pair's 278 px exactly.
-  const fits: DrawingSet = {
-    front: { src: "/front.svg", width: 1000, height: 800 },
-    side: { src: "/side.svg", width: 390, height: 800 },
-    back: { src: "/back.svg", width: 600, height: 800, drop: 0.1 },
-    iso: { src: "/iso.svg", width: 1000, height: 1000 },
-  };
-  // The ¾: the back's 160 px less its 10 % drop, 144, plus 28 px for its width line and label and the 6 px left under
-  // the back for its 16 px hang; the bag's 160 px where no size is given.
-  expect(bagLayout(fits, true)).toEqual({ wide: false, height: 160, isoHeight: 178 });
-  expect(bagLayout(fits, false)).toEqual({ wide: false, height: 160, isoHeight: 160 });
-  // A side one pixel wider does not fit.
-  expect(bagLayout({ ...fits, side: { src: "/side.svg", width: 395, height: 800 } }, true).wide).toBe(true);
-});
-
-it("stands a two-row ¾ as tall as the back's row with the room under a hanging loop", () => {
-  const set = (drop: number): DrawingSet => ({
-    front: { src: "/front.svg", width: 800, height: 800 },
-    side: { src: "/side.svg", width: 300, height: 800 },
-    back: { src: "/back.svg", width: 800, height: 800, drop },
-    iso: { src: "/iso.svg", width: 900, height: 800 },
-  });
-  // A 24 px loop below the back's 136 px body: 14 px more than the 10 px over a width line.
-  expect(bagLayout(set(0.15), true)).toEqual({ wide: false, height: 160, isoHeight: 136 + 28 + 14 });
-  // An 8 px strap fits the row's own room, so nothing is added.
-  expect(bagLayout(set(0.05), true)).toEqual({ wide: false, height: 160, isoHeight: 152 + 28 });
-});
-
-describe("a wide bag's page (D395)", () => {
-  // Front and back 2:1, side 1:2, ¾ square. Its front (2h) fits 284 px to h = 142; its side and back (h/2 rounded up,
-  // plus 2h) fit 256 px to h = 102 (51 + 204 = 255; at 103, 52 + 206 = 258).
-  const wide: DrawingSet = {
-    front: { src: "/front.svg", width: 1600, height: 800 },
-    side: { src: "/side.svg", width: 400, height: 800 },
-    back: { src: "/back.svg", width: 1600, height: 800 },
-    iso: { src: "/iso.svg", width: 1000, height: 1000 },
-  };
-  const frontArea = 204 * 102;
-
-  it("draws every to-scale view at the height its widest row allows, and the ¾ at 1.1 times the front's area", () => {
-    // 151² = 22,801 is within 1.1 × 20,808 = 22,888.8; 152² = 23,104 is not.
-    expect(bagLayout(wide, true)).toEqual({ wide: true, height: 102, isoHeight: 151 });
-    expect(isoPresence(wide, 102, 151)).toBeCloseTo(22801 / frontArea, 6);
-  });
-
-  it("sizes the ¾ by the same rule with or without the bag's size", () => {
-    expect(bagLayout(wide, false)).toEqual(bagLayout(wide, true));
-  });
-
-  it("keeps the ¾ within the 288 px its row leaves", () => {
-    // A 5:1 ¾ would come to 67 px high by area; 57 × 5 = 285 px is as wide as it may be.
-    expect(bagLayout({ ...wide, iso: { src: "/iso.svg", width: 5000, height: 1000 } }, true).isoHeight).toBe(57);
-  });
-
-  it("draws the views smaller until a width line longer than its view ends 4 px inside its row's right padding", () => {
-    // Alone in its row the front (2h) could be 142 px high. A line ending 1.21h right of its middle passes 142 + 12 - 4
-    // px from h = 124 (150.04).
-    const reaching = (view: Drawing): Drawing => ({ ...view, reach: 1.21 });
-    const alone: DrawingSet = { front: wide.front, back: wide.front, iso: wide.iso as Drawing };
-    expect(bagLayout(alone, true).height).toBe(142);
-    expect(bagLayout({ ...alone, front: reaching(wide.front) }, true).height).toBe(123);
-    expect(bagLayout({ ...alone, back: reaching(wide.front) }, true).height).toBe(123);
-    // The side and back row stops the front at 102 px, where the same line has room.
-    expect(bagLayout({ ...wide, front: reaching(wide.front) }, true).height).toBe(102);
-  });
-
-  it("uses a set's own presence where it has one", () => {
-    // 0.4 × 20,808 = 8,323.2: 91² = 8,281.
-    expect(bagLayout({ ...wide, iso: { ...(wide.iso as Drawing), presence: 0.4 } }, true).isoHeight).toBe(91);
-  });
-});
-
-it("fits each wide sling view separately while keeping the same backpack pair gate", () => {
-  const wide = { ...set, front: { ...set.front, width: 210 }, side: { ...set.side, width: 95 } };
-  const sling = model("wide", "sling", 150, 4);
-  const scales = drawingScales([sling], { wide });
-  const factor = scales[drawingBand(sling)]?.pxPerMm ?? 0;
-  expect(viewSize(wide.front, 150 * factor).width).toBeLessThanOrEqual(DRAWING_PAIR_WIDTH);
-  expect(viewSize(wide.side, 150 * factor).height).toBeGreaterThanOrEqual(DRAWING_MIN_HEIGHT);
-  expect(() => drawingScales([{ ...sling, category: "backpack" }], { wide })).toThrow(/minimum height/);
-});
-
-it("shares the fitted scale and phone floor across all sling bands and the crossbody", () => {
-  const members = [
-    model("small", "sling", 140, 2.5),
-    model("middle", "sling", 150, 4),
-    model("large", "sling", 160, 6),
-    model("flat", "crossbody", 170, 3),
-  ];
-  const sets = Object.fromEntries(members.map((m) => [m.slug, set]));
-  const scales = drawingScales(members, sets, DRAWING_BANDS, {}, [], "common");
-  const values = members.map((m) => scales[drawingBand(m)]);
-  expect(values[0]?.pxPerMm).toBeGreaterThan(0);
-  expect(new Set(values).size).toBe(1);
-  expect(() => drawingScales(members, sets, DRAWING_BANDS, { flat: 1 }, [], "common")).toThrow(/override/);
-});
-
-it("stacks views for a second common-scale group only while it shares a scale", () => {
-  const garment = model("canvas", "garment-bag", 240, 15);
-  const second = {
-    types: ["garment-bag", "roller"],
-    title: "Travel",
-    drawingScale: "common",
-    scale: "slings",
-  } as const;
-  expect(stackedViews(garment, [...TYPE_GROUPS, second])).toBe(true);
-  expect(stackedViews(garment, [...TYPE_GROUPS, { ...second, drawingScale: "bands" }])).toBe(false);
-});
-
 describe("the lines of a bag drawn at an angle (tiltedLines)", () => {
   // A bag 90 units high, its lower edge 45 units below the middle of a 300-unit frame, 200 units long at the drawing's scale.
   const view = (angle: number, span = 2): Drawing => ({
@@ -474,15 +284,25 @@ describe("the lines of a bag drawn at an angle (tiltedLines)", () => {
     scale: 300 / 90,
     tilt: { angle, base: 0.15, middle: 0, span },
   });
-  const lines = (angle: number) => {
-    const found = tiltedLines(view(angle), 90);
+  const drawn = { bodyPx: 90, linePx: 90, isoPx: 90, rowIsoPx: 90 };
+  const lines = (angle: number, linePx = 90) => {
+    const found = tiltedLines(view(angle), { bodyPx: 90, linePx });
     if (!found) throw new Error("no lines");
     return found;
   };
 
   it("has none for a level view, whose width is its image's", () => {
-    expect(tiltedLines(set.front, 90)).toBeUndefined();
-    expect(viewWidth(set.front, 90)).toBe(viewSize(set.front, 90).width);
+    expect(tiltedLines(set.front, drawn)).toBeUndefined();
+    expect(viewWidth("front", set.front, drawn)).toBe(viewSize(set.front, 90).width);
+  });
+
+  it("keeps the room of the published size where the bag is drawn squatter than it", () => {
+    // 90 px of published height at two times as wide is 180 px of line; 150 px of it is 300, as wide as the image.
+    expect(lines(30).room.left).toBe(0);
+    const { width, room } = lines(30, 150);
+    // And a pixel for the line's own thickness.
+    expect(room.left).toBe(Math.ceil(150 * Math.cos(Math.PI / 6) - width.x + 1));
+    expect(room.left).toBeGreaterThan(0);
   });
 
   it("runs the width line along the bag and the height line square to it past the lower end", () => {
@@ -508,13 +328,16 @@ describe("the lines of a bag drawn at an angle (tiltedLines)", () => {
   it("counts the lines' room in the width a list and a bag page fit", () => {
     // Four times as wide as high, so its lines pass the image.
     const tilted = view(50, 4);
-    const room = tiltedLines(tilted, 90)?.room ?? { left: 0, right: 0 };
+    const room = tiltedLines(tilted, drawn)?.room ?? { left: 0, right: 0 };
     expect(room.left).toBeGreaterThan(0);
-    expect(viewWidth(tilted, 90)).toBe(300 + room.left + room.right);
-    const views: DrawingSet = { front: tilted, back: view(-50, 4), iso: set.front };
-    const { wide, height } = bagLayout(views, true);
-    expect(wide).toBe(true);
-    expect(viewWidth(tilted, height)).toBeLessThanOrEqual(284);
-    expect(viewWidth(tilted, height + 1)).toBeGreaterThan(284);
+    expect(viewWidth("front", tilted, drawn)).toBe(300 + room.left + room.right);
+    const views: DrawingSet = { limit: 300, front: tilted, back: view(-50, 4), iso: set.front };
+    const size = { height: 140, width: 100 };
+    const builds = [{ dimensionsMm: size }] as unknown as Parameters<typeof pageScale>[0][number]["builds"];
+    const wide = (times: number) => viewWidth("front", tilted, drawnSize(views, size, times));
+    const times = pageScale([{ set: views, builds }]);
+    expect(wide(times)).toBeLessThanOrEqual(343);
+    expect(wide(times + 0.01)).toBeGreaterThan(343);
+    expect(() => checkDrawnSizes(views, [size], wide(1) - 1)).toThrow("the front view is");
   });
 });

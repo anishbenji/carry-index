@@ -5,7 +5,6 @@ import { BackpacksPage } from "./BackpacksPage.tsx";
 import { BagsPage } from "./BagsPage.tsx";
 import { showsFit } from "./Card.tsx";
 import { ABOUT_PATH, JOURNAL_PATH, LEARN_PATH, MAKERS_PATH, SOURCES_PATH } from "./content-routes.ts";
-import type { DrawingScales } from "./drawing-scale.ts";
 import type { DrawingPanelSet } from "./drawing-sets.ts";
 import type { DrawingSet } from "./drawings.ts";
 import type { FabricNoteLink, HomeCount } from "./HomePage.tsx";
@@ -25,7 +24,6 @@ export type StaticPage =
       models: readonly PublicModel[];
       graflyte?: readonly PublicModel[];
       drawings: Readonly<Record<string, DrawingSet>>;
-      drawingScales?: DrawingScales | undefined;
       references?: PublicCatalogue["references"] | undefined;
       plot?: import("./BackpacksPage.tsx").PlotFrame;
       later?: LaterBags | undefined;
