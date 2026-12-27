@@ -1733,7 +1733,11 @@ export const ISO_SHARES: Readonly<Record<string, number>> = {
  * body along its own long side in the ¾: in the drawing's units, straps and handles left out, read by a person and
  * checked by another model. That body is drawn as long as the front's body (ADR-0061).
  */
-export const ISO_BODY_LENGTHS: Readonly<Record<string, number>> = {};
+export const ISO_BODY_LENGTHS: Readonly<Record<string, number>> = {
+  "tomtoc-aviator-t35-1-5l": 1845,
+  "tomtoc-aviator-t35-2-5l": 2030,
+  "tomtoc-aviator-t35-3-5l": 2013,
+};
 
 /**
  * Checks the `view`'s own body box, where it has one, against its drawing's `viewBox`: measured on that very viewBox, all
