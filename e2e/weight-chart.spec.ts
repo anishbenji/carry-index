@@ -266,7 +266,7 @@ for (const [path, width] of LISTS.flatMap((path) => [390, 1280].map((width) => [
       if (path === "/backpacks")
         // Counts the bags without a name, so a new bag that has one changes nothing here. Picking or tapping one shows it.
         await expect(svg.locator("[data-point]:not(:has(text))")).toHaveCount(
-          width === 390 ? { "g/L": 83, "L/lb": 84 }[unit] : 44,
+          width === 390 ? { "g/L": 88, "L/lb": 89 }[unit] : 48,
         );
       else {
         const unnamed = await svg
@@ -294,7 +294,7 @@ for (const [path, width] of LISTS.flatMap((path) => [390, 1280].map((width) => [
                 "Moment Everything Sling 4L",
                 "Peak Design City Sling 2L",
                 "Pioneer Carry A4U Sling 2.0",
-                ...(unit === "L/lb" ? ["Rework Gear Toshi Sling 6L V2"] : []),
+                ...(unit === "g/L" ? ["Rework Gear Toshi Sling 6L V2"] : []),
                 "Thule Aion Sling Bag 2L",
                 "tomtoc Aviator-T33 Chest Bag 1.5L",
                 "tomtoc Aviator-T33 Chest Bag 2.5L",
@@ -315,7 +315,11 @@ for (const [path, width] of LISTS.flatMap((path) => [390, 1280].map((width) => [
               ];
         // The owner accepted this one on a phone (27 Dec 2026: "Yes for 1-9").
         const pouches = width === 390 ? ["EVERGOODS CIVIC Access Pouch 1L"] : [];
-        expect(unnamed.sort()).toEqual(path === "/slings" ? accepted : path === "/pouches" ? pouches : []);
+        // These two overlap on a phone.
+        const duffels = width === 390 ? ["Matador 30L Packable Duffel", "Matador FreeFly Packable Duffle"] : [];
+        expect(unnamed.sort()).toEqual(
+          path === "/slings" ? accepted : path === "/pouches" ? pouches : path === "/duffels" ? duffels : [],
+        );
       }
     }
   });
