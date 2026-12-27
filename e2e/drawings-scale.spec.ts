@@ -19,6 +19,7 @@ import {
   recordedViews,
   setDrawings,
   setPanel,
+  sizeDrawn,
 } from "./drawing-catalogue.ts";
 import { LABELS, viewsInRow } from "./drawing-row.ts";
 import { backpackCards } from "./drawing-scroll.ts";
@@ -47,7 +48,7 @@ const openingSize = (models: readonly PublicModel[], slug: string): { height: nu
   const model = models.find((m) => m.slug === slug);
   const size = model && modelSummary(model).versions[0].dimensionsMm;
   if (!size) throw new Error(`Missing size for ${slug}`);
-  return size;
+  return sizeDrawn(slug, size);
 };
 interface DrawingGeometry {
   src: string | null;
@@ -295,7 +296,7 @@ function check(views: Measured[], code: string, where: string, line: number): nu
       // The line and the body are each rounded to a whole pixel, and a squat body's half pixel counts for more.
       expect(
         Math.abs(m.line.length - m.body * line),
-        `${label}: its height line at its published height`,
+        `${label}: its height line at the height it is drawn at`,
       ).toBeLessThanOrEqual(line === 1 ? 1 : 1.5);
     }
     if (m.gap !== undefined)
@@ -454,7 +455,7 @@ test("each illustrated listing card draws its views in order, bodies on one line
       await expect(image).toHaveAttribute("height", /^[1-9]\d*$/);
     }
     const build = modelSummary(model).versions[0];
-    const mm = build.dimensionsMm?.height;
+    const mm = build.dimensionsMm && sizeDrawn(key, build.dimensionsMm).height;
     const views = await measure(draw.locator(".drawing-strip"), key);
     expect(drawn(views), `card ${code}: the boxed views drawn`).toEqual(boxedViews(key, ["front", "side", "back"]));
     placed += check(views, code, "card", heightLineShare(key, build.dimensionsMm));

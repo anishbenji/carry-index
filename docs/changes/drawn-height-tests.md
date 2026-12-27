@@ -1,1 +1,1 @@
-No change to the site. The tests that check a bag's drawing against its size now use the height the bag is drawn at, so a roll-top drawn rolled down is checked at its rolled height.
+No change to the site. The unit and browser tests that check a bag's drawing or its height line against its size now use the height the bag is drawn at, so a roll-top drawn rolled down is checked at its rolled height. One test holds the list of such bags and their heights to what the owner approved.
