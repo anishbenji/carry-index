@@ -939,6 +939,26 @@ describe("publicExportFrom: a model and its builds", () => {
     expect(publicCatalogueSchema.parse(catalogue)).toEqual(catalogue);
   });
 
+  it("names the maker of a shell fabric only when it is the bag's own, never the record's words", () => {
+    const shell = (maker: string, model = MODEL) => {
+      const materials = MATERIALS.replace("  name: TEST 400A\n", `  name: TEST 400A\n  maker: ${maker}\n`);
+      const catalogue = exported({ ...one(model), materials });
+      expect(publicCatalogueSchema.parse(catalogue)).toEqual(catalogue);
+      return catalogue.models[0]?.builds[0];
+    };
+    const own = { style: "TEST 400A", family: "TEST A", maker: "Example Maker" };
+    for (const maker of ["Example Maker", "Example Maker; mill not stated", "Example Maker brand; mill not stated"]) {
+      expect(shell(maker)?.shellFabrics, maker).toEqual([own]);
+    }
+    for (const maker of ["Mill not stated", "Example Mill", "Example Maker Mills", "Second Maker"]) {
+      expect(shell(maker)?.shellFabrics, maker).toEqual([{ style: "TEST 400A", family: "TEST A" }]);
+    }
+    const collab = MODEL.replace("  brand: example-maker\n", "  brand: example-maker\n  collab: third-maker\n");
+    expect(shell("Third Maker", collab)?.shellFabrics).toEqual([{ ...own, maker: "Third Maker" }]);
+    const second = MODEL.replace("    shell: [test-400a]\n", "    shell: [test-200b]\n    secondary: [test-400a]\n");
+    expect(shell("Example Maker", second)?.secondaryFabrics).toEqual([{ style: "TEST 400A", family: "TEST A" }]);
+  });
+
   it("exports a second listed fabric in the shell's form, on its build only, leaving the fabric class to the shell", () => {
     const withSecond = MODEL.replace(
       "    shell: [test-400a]\n",
@@ -2695,6 +2715,7 @@ const approved: Record<string, { versions: string[]; comparison?: string }> = {
   "alpaka/alpaka-pivot-backpack-18l": { versions: ["pivot-backpack-18l"] },
   "alpaka/alpaka-pivot-duffel-28l": { versions: ["pivot-duffel-28l"] },
   "alpaka/alpaka-pivot-tote-28l": { versions: ["pivot-tote-28l"] },
+  "minaal/minaal-crossbody-2-0": { versions: ["minaal-crossbody-2-0-picton"] },
   "niid/niid-neo-n1l": { versions: ["niid-neo-n1l-neo-shield"] },
   "niid/niid-neo-n2": { versions: ["niid-neo-n2-neo-shield"] },
   "scarters/scarters-terminal-backpack-t2": { versions: ["scarters-terminal-backpack-t2-nylon"] },
@@ -2848,6 +2869,25 @@ const approved: Record<string, { versions: string[]; comparison?: string }> = {
     versions: ["mountain-panel-loader-22l", "mountain-panel-loader-22l-x-pac"],
   },
   "moment/moment-everything-sling-4l": { versions: ["moment-everything-sling-4l-urban-ripstop"] },
+  "tomtoc/tomtoc-aviator-t33-1-5l": {
+    versions: ["tomtoc-aviator-t33-1-5l-nylon", "tomtoc-aviator-t33-1-5l-recycled-polyester"],
+  },
+  "tomtoc/tomtoc-aviator-t33-2-5l": {
+    versions: ["tomtoc-aviator-t33-2-5l-nylon", "tomtoc-aviator-t33-2-5l-recycled-polyester"],
+  },
+  "tomtoc/tomtoc-aviator-t33-3-5l": {
+    versions: ["tomtoc-aviator-t33-3-5l-nylon", "tomtoc-aviator-t33-3-5l-recycled-polyester"],
+  },
+  "tomtoc/tomtoc-aviator-t35-1-5l": { versions: ["tomtoc-aviator-t35-1-5l-x-pac"] },
+  "tomtoc/tomtoc-aviator-t35-2-5l": { versions: ["tomtoc-aviator-t35-2-5l-x-pac"] },
+  "tomtoc/tomtoc-aviator-t35-3-5l": { versions: ["tomtoc-aviator-t35-3-5l-x-pac"] },
+  "tomtoc/tomtoc-aviator-t37-1-3l": {
+    versions: [
+      "tomtoc-aviator-t37-1-3l-recycled-polyester",
+      "tomtoc-aviator-t37-1-3l-trail-wanderer",
+      "tomtoc-aviator-t37-1-3l-x-pac",
+    ],
+  },
   "tomtoc/tomtoc-explorer-t21-s": {
     versions: ["tomtoc-explorer-t21-s-recycled-polyester", "tomtoc-explorer-t21-s-x-pac"],
   },
@@ -2944,6 +2984,55 @@ const approved: Record<string, { versions: string[]; comparison?: string }> = {
   "thule/thule-subterra-2-travel-backpack-26l": {
     versions: ["thule-subterra-2-travel-backpack-26l-800d-nylon-polyester"],
   },
+  "osprey/osprey-daylite-13l": { versions: ["osprey-daylite-13l-polyester-300d-recycled-ripstop"] },
+  "osprey/osprey-daylite-sling": {
+    versions: ["osprey-daylite-sling-driftshade", "osprey-daylite-sling-polyester-300d-recycled"],
+  },
+  "osprey/osprey-daylite-plus-20l": {
+    versions: ["osprey-daylite-plus-20l-driftshade", "osprey-daylite-plus-20l-polyester-300d-recycled-ripstop"],
+  },
+  "osprey/osprey-daylite-expandable-travel-pack-26-6": {
+    versions: ["osprey-daylite-expandable-travel-pack-26-6-polyester-300d-recycled-ripstop"],
+  },
+  "osprey/osprey-daylite-carry-on-travel-pack-35l": {
+    versions: ["osprey-daylite-carry-on-travel-pack-35l-polyester-300d-recycled-ripstop"],
+  },
+  "osprey/osprey-daylite-carry-on-travel-pack-44l": {
+    versions: ["osprey-daylite-carry-on-travel-pack-44l-polyester-300d-recycled-ripstop"],
+  },
+  "osprey/osprey-daylite-duffel-30l": { versions: ["osprey-daylite-duffel-30l-polyester-300d-recycled-ripstop"] },
+  "osprey/osprey-daylite-duffel-45l": { versions: ["osprey-daylite-duffel-45l-polyester-300d-recycled-ripstop"] },
+  "osprey/osprey-daylite-duffel-60l": { versions: ["osprey-daylite-duffel-60l-polyester-300d-recycled-ripstop"] },
+  "osprey/osprey-farpoint-40": { versions: ["osprey-farpoint-40-nylon-210d-recycled-high-tenacity"] },
+  "osprey/osprey-farpoint-55": { versions: ["osprey-farpoint-55-nylon-210d-recycled-high-tenacity"] },
+  "osprey/osprey-farpoint-70": { versions: ["osprey-farpoint-70-nylon-210d-recycled-high-tenacity"] },
+  "osprey/osprey-fairview-40": { versions: ["osprey-fairview-40-nylon-210d-recycled-high-tenacity"] },
+  "osprey/osprey-fairview-70": { versions: ["osprey-fairview-70-nylon-210d-recycled-high-tenacity"] },
+  "osprey/osprey-sojourn-porter-30l": { versions: ["osprey-sojourn-porter-30l-nylon-420d-recycled"] },
+  "osprey/osprey-sojourn-porter-46l": { versions: ["osprey-sojourn-porter-46l-nylon-420d-recycled"] },
+  "osprey/osprey-sojourn-porter-65l": { versions: ["osprey-sojourn-porter-65l-nylon-420d-recycled"] },
+  "osprey/osprey-transporter-expandable-travel-pack-26-6": {
+    versions: ["osprey-transporter-expandable-travel-pack-26-6-osprey-nanotough-630d-nylon"],
+  },
+  "osprey/osprey-transporter-travel-pack-36": {
+    versions: ["osprey-transporter-travel-pack-36-osprey-nanotough-630d-nylon"],
+  },
+  "osprey/osprey-transporter-travel-pack-44": {
+    versions: ["osprey-transporter-travel-pack-44-osprey-nanotough-630d-nylon"],
+  },
+  "piorama/piorama-adjustable-bag-a10": { versions: ["piorama-adjustable-bag-a10"] },
+  "aer/aer-day-pack-3": { versions: ["aer-day-pack-3-cordura-1680d", "aer-day-pack-3-x-pac-vx42"] },
+  "aer/aer-duffel-pack-3": {
+    versions: ["aer-duffel-pack-3-cordura-1680d", "aer-duffel-pack-3-ultra-400x", "aer-duffel-pack-3-x-pac-vx42"],
+  },
+  "aer/aer-fit-pack-3": { versions: ["aer-fit-pack-3-cordura-1680d", "aer-fit-pack-3-x-pac-vx42"] },
+  "aer/aer-flight-pack-3": { versions: ["aer-flight-pack-3-cordura-1680d", "aer-flight-pack-3-x-pac-vx42"] },
+  "aer/aer-go-duffel-2": { versions: ["aer-go-duffel-2-cordura-crinkle-210d"] },
+  "aer/aer-go-tote-2": { versions: ["aer-go-tote-2-cordura-crinkle-210d"] },
+  "aer/aer-pro-pack-24l": { versions: ["aer-pro-pack-24l-recor-840d"] },
+  "aer/aer-slim-pack-2": { versions: ["aer-slim-pack-2-cordura-1680d", "aer-slim-pack-2-x-pac-vx42"] },
+  "aer/aer-tech-pack-3": { versions: ["aer-tech-pack-3-cordura-1680d", "aer-tech-pack-3-x-pac-vx42"] },
+  "aer/aer-travel-weekender": { versions: ["aer-travel-weekender-cordura-1680d", "aer-travel-weekender-x-pac-vx42"] },
   "pioneer-carry/pioneer-carry-panda-pack": { versions: ["pioneer-carry-panda-pack-mandarin-840"] },
   "boundary-supply/boundary-supply-errant-pro-x-pac-30l": {
     versions: ["boundary-supply-errant-pro-x-pac-30l-x-pac-vx07-ripstop"],
@@ -2965,6 +3054,10 @@ const approved: Record<string, { versions: string[]; comparison?: string }> = {
   },
   "rework-gear/rework-toshi-pack-20l-v2": {
     versions: ["rework-toshi-pack-20l-v2-nylon-840d", "rework-toshi-pack-20l-v2-x-pac-x21"],
+  },
+  "tomtoc/tomtoc-urbanex-t77-22l": { versions: ["tomtoc-urbanex-t77-22l-cordura", "tomtoc-urbanex-t77-22l-polyester"] },
+  "tomtoc/tomtoc-urbanex-t77-26l": {
+    versions: ["tomtoc-urbanex-t77-26l-cordura", "tomtoc-urbanex-t77-26l-polyester", "tomtoc-urbanex-t77-26l-x-pac"],
   },
   "tortuga/tortuga-superlite-backpack": { versions: ["superlite-backpack"] },
   "tortuga/tortuga-superlite-daily": { versions: ["superlite-daily"] },
@@ -3016,6 +3109,22 @@ const approved: Record<string, { versions: string[]; comparison?: string }> = {
       "36l-x-pac-dragonfly",
     ],
   },
+  "patagonia/patagonia-black-hole-micro-mlc-22l": { versions: ["patagonia-black-hole-micro-mlc-22l-300d"] },
+  "patagonia/patagonia-black-hole-mini-mlc-30l": { versions: ["patagonia-black-hole-mini-mlc-30l-300d"] },
+  "patagonia/patagonia-black-hole-mlc-45l": { versions: ["patagonia-black-hole-mlc-45l-300d"] },
+  "patagonia/patagonia-black-hole-pack-25l": { versions: ["patagonia-black-hole-pack-25l-300d"] },
+  "patagonia/patagonia-black-hole-pack-32l": { versions: ["patagonia-black-hole-pack-32l-300d"] },
+  "patagonia/patagonia-black-hole-duffel-40l": { versions: ["patagonia-black-hole-duffel-40l-900d"] },
+  "patagonia/patagonia-black-hole-duffel-55l": { versions: ["patagonia-black-hole-duffel-55l-900d"] },
+  "patagonia/patagonia-black-hole-duffel-70l": { versions: ["patagonia-black-hole-duffel-70l-900d"] },
+  "patagonia/patagonia-black-hole-duffel-100l": { versions: ["patagonia-black-hole-duffel-100l-900d"] },
+  "codeofbell/codeofbell-annex-liner-ii": { versions: ["codeofbell-annex-liner-ii"] },
+  "cotopaxi/cotopaxi-allpa-50l-adventure-travel-pack": { versions: ["cotopaxi-allpa-50l-adventure-travel-pack"] },
+  "db-journey/db-weigh-lighter-helmet-bag-32l": { versions: ["weigh-lighter-helmet-bag-32l-graflyte"] },
+  "matador/matador-30l-packable-duffel": { versions: ["matador-30l-packable-duffel"] },
+  "matador/matador-freefly-packable-duffle": { versions: ["matador-freefly-packable-duffle"] },
+  "matador/matador-x-carryology-edx-ultra-messenger": { versions: ["matador-x-carryology-edx-ultra-messenger"] },
+  "piorama/piorama-delta": { versions: ["piorama-delta"] },
   "bellroy/bellroy-classic-backpack-20l": { versions: ["bellroy-classic-backpack-20l-canva-weave"] },
   "bellroy/bellroy-classic-daypack-21l": { versions: ["bellroy-classic-daypack-21l-canva-weave"] },
   "bellroy/bellroy-classic-rolltop-26l": { versions: ["bellroy-classic-rolltop-26l-canva-weave"] },

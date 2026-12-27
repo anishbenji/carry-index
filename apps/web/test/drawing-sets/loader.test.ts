@@ -30,6 +30,36 @@ it("loads every set of a bag that has several", () => {
   expect(Object.keys(load(pack).sets)).toEqual(["example-roll-pack", "example-roll-pack#expanded"]);
 });
 
+/** The pack with other heights: the one its page opens on, and the one it expands to. */
+const heights = (opening: number, expanded: number): PublicModel => ({
+  ...pack,
+  builds: pack.builds.map(({ dimensionsMm: size, expandsTo: to, ...build }) => ({
+    ...build,
+    dimensionsMm: size && { ...size, height: opening },
+    ...(to?.size && {
+      expandsTo: { ...to, size: { ...to.size, mm: { ...to.size.mm, height: expanded } } },
+    }),
+  })) as unknown as PublicModel["builds"],
+});
+
+it("puts a bag that expands in the class of the size its page opens on", () => {
+  // 700 mm is over the 600 mm class and its 5 %, and 900 mm over the largest: only the bag's own page draws them.
+  for (const expanded of [620, 700, 900])
+    expect(
+      Object.values(load(heights(440, expanded)).sets).map(({ limit }) => limit),
+      `${expanded} mm`,
+    ).toEqual([600, 600]);
+  expect(() => load(heights(810, 900))).toThrow(/example-roll-sketch-front.*810 mm, is over the largest drawing class/);
+});
+
+it("stops on a view too wide for a list only at the size a list draws", () => {
+  // A body of 60 units in a frame of 440 or 620 makes the front far wider than a phone's row.
+  const wide = (code: string, height: number) => () =>
+    loadDrawings(dir, [pack], { [code]: { front: [200, 260, [0, 0, 310, height]] } }, BODY_CENTRES, (text) => text);
+  expect(wide("example-roll", 440)).toThrow(/example-roll-sketch-front.*px wide on a list, over the 305 px/);
+  expect(wide("example-roll-open", 620)).not.toThrow();
+});
+
 it("stops when one of a bag's several sets loses a drawing", () => {
   for (const [model, code, other] of [
     [pouch, "example-pouch-white", "example-pouch"],

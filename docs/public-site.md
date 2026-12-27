@@ -221,8 +221,9 @@ fabric family notes) is in `src/pages.tsx`.
 
 - `src/view.ts` prepares one summary per bag from the versions shown on that page. It orders versions by weight,
   then Standard first on a tie and the remaining names alphabetically. The version a bag opens on comes before the rest:
-  its lightest version with a photo, or its lightest when none has one. Cards, the chart, the comparison table and
-  bag pages use the same ordered versions and summary ranges. A bag’s lightest version determines its rank, shown at
+  one on sale before a discontinued one, then a regular one before a limited edition, then one with a photo, then the
+  lightest. Cards, the chart, the comparison table and bag pages use the same ordered versions and summary
+  ranges. A bag’s lightest version on sale determines its rank, shown at
   that weight only. The comparison table marks the lowest and highest weights, rates and comparable prices next to
   the figures they describe, with a glyph, colour and screen-reader words. The Model cell carries the version count
   for a bag with several versions. The Maker column names the maker (with "×" and the collaborator when there is one), and the Class
@@ -340,8 +341,8 @@ fabric family notes) is in `src/pages.tsx`.
   part shows them, only they are named, and each is listed with its fabrics and weights on a button that removes it.
 - Every reference value a reader sees on a chart (gridlines, tick labels and the density lines) is a round number in the
   unit shown. A value is never converted from the other unit and printed with its decimals. Each unit gets its own round
-  set. The guides of `/slings`, `/pouches`, `/totes` and `/duffels` come from one fixed list (`COMPACT_LINES`): 10 to
-  1,000 g/L, about 1.4 times apart, and 1 to 45 L/lb, whose first step stays wide. `chartReferenceLabelFindings` in
+  set. The guides of `/slings`, `/pouches`, `/totes` and `/duffels` come from one fixed list (`COMPACT_LINES`): 7 to
+  1,000 g/L, about 1.4 times apart, and 1 to 65 L/lb, whose first step stays wide. `chartReferenceLabelFindings` in
   `packages/checks/src/chart-labels.ts` finds a chart that breaks this, and CI runs it over every page the web app builds
   and the still picture of each list's chart (`apps/web/test/static-site.test.ts`; it is not part of the deploy gate): a
   `<text>` in an SVG (other than a bag's name) showing a decimal number with a unit (a whole word, so "2.2 lbs"
@@ -488,10 +489,14 @@ it in the 30, 40, 60 or 80 cm class (`drawingClass`), whose limit is drawn 192 p
 `src/drawing-scale.ts` is the one place that sizes a set. The front's body has the bag's longer published side at that
 scale: its height, or for a bag wider than tall its width, for which `BODY_EDGES` holds the body's left and right edges
 in the front view. The ¾'s longest inked side is as long as the front's, or an owner-approved share of it
-(`ISO_SHARES`). A bag page draws the same at up to 1.4 times, less where a view would not fit (`pageScale`).
+(`ISO_SHARES`). Where a bag's straps stand differently in the two views, `ISO_BODY_LENGTHS` holds its body's length in
+the ¾, and that body is as long as the front's body instead; the build stops on such a row for a bag with no front, no
+¾ or no known body length in its front. A bag page draws the same at up to 1.4 times, less where a view would not fit (`pageScale`).
 `DRAWING_FAMILIES` keeps the sizes of one product in one class, and `DRAWN_HEIGHTS` names a bag drawn at another height
 than its published one. The build stops on a bag over 80 cm, on a view over 305 px wide on a list, and on a body more
-than 5 % over its class's limit.
+than 5 % over its class's limit. A bag that expands takes its class from the size its page opens on
+([amendment](adr/amendments/0061-opening-size.md)). Its expanded drawing has the same scale and may pass those limits:
+only the bag's own page shows it, at that page's scale (`pageScale`).
 
 **The squares.** Behind a set with a scale are squares of 5 cm (30 and 40 cm classes) or 10 cm, and of 2 or 4 in for
 imperial readers, named by the caption. They count up from the line the bodies stand on and sideways from the row's middle.
@@ -555,8 +560,9 @@ headers included) carry `data-quoted`, which both `copy-check`'s AI idiom group 
 A sheet with a `parent` in `SHEETS` belongs to that note. It is not in the fabric notes nav or on `/learn`, its nav marks
 the note it belongs to, its one pager link leads back there, and it needs no series credit, which the note carries.
 
-A bag page links a nylon the maker calls its own to the maker's section of `/fabrics/nylon-makers` (`MAKER_NYLONS` in
-`src/listing-view.ts`), and every other nylon to `/fabrics/nylon`.
+A bag page links a shell nylon that is the bag's maker's own to the maker's section of `/fabrics/nylon-makers`, and every
+other nylon to `/fabrics/nylon`. The export says which: `shellFabrics[].maker` is set only where the fabric's record in
+`data/materials.yaml` names one of the bag's makers.
 
 A source on `/fabrics/nylon` keeps the `#src-` id it had when that page listed 82 sources, whatever its number now
 (`keepNylonSourceIds`). The 28 that moved to `/fabrics/nylon-makers` leave their ids unused, so an old link to one opens

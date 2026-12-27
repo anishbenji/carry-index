@@ -186,6 +186,64 @@ export const DRAWINGS: Readonly<Record<string, string>> = {
   "thule-subterra-2-convertible-carry-on-40l": "thule-subterra-2-convertible-carry-on-40l",
   "alpaka-traverse-backpack-30l": "alpaka-traverse-backpack-30l",
   "alpaka-traverse-backpack-38l": "alpaka-traverse-backpack-38l",
+  "minaal-crossbody-2-0": "minaal-crossbody-2-0",
+  "tomtoc-aviator-t33-1-5l": "tomtoc-aviator-t33-1-5l",
+  "tomtoc-aviator-t33-2-5l": "tomtoc-aviator-t33-2-5l",
+  "tomtoc-aviator-t33-3-5l": "tomtoc-aviator-t33-3-5l",
+  "tomtoc-aviator-t35-1-5l": "tomtoc-aviator-t35-1-5l",
+  "tomtoc-aviator-t35-2-5l": "tomtoc-aviator-t35-2-5l",
+  "tomtoc-aviator-t35-3-5l": "tomtoc-aviator-t35-3-5l",
+  "tomtoc-aviator-t37-1-3l": "tomtoc-aviator-t37-1-3l",
+  "tomtoc-urbanex-t77-22l": "tomtoc-urbanex-t77-22l",
+  "tomtoc-urbanex-t77-26l": "tomtoc-urbanex-t77-26l",
+  "patagonia-black-hole-duffel-100l": "patagonia-black-hole-duffel-100l",
+  "patagonia-black-hole-duffel-40l": "patagonia-black-hole-duffel-40l",
+  "patagonia-black-hole-duffel-55l": "patagonia-black-hole-duffel-55l",
+  "patagonia-black-hole-duffel-70l": "patagonia-black-hole-duffel-70l",
+  "patagonia-black-hole-micro-mlc-22l": "patagonia-black-hole-micro-mlc-22l",
+  "patagonia-black-hole-mini-mlc-30l": "patagonia-black-hole-mini-mlc-30l",
+  "patagonia-black-hole-mlc-45l": "patagonia-black-hole-mlc-45l",
+  "patagonia-black-hole-pack-25l": "patagonia-black-hole-pack-25l",
+  "patagonia-black-hole-pack-32l": "patagonia-black-hole-pack-32l",
+  "codeofbell-annex-liner-ii": "codeofbell-annex-liner-ii",
+  "cotopaxi-allpa-50l-adventure-travel-pack": "cotopaxi-allpa-50l-adventure-travel-pack",
+  "db-weigh-lighter-helmet-bag-32l": "db-weigh-lighter-helmet-bag-32l",
+  "matador-30l-packable-duffel": "matador-30l-packable-duffel",
+  "matador-freefly-packable-duffle": "matador-freefly-packable-duffle",
+  "matador-x-carryology-edx-ultra-messenger": "matador-x-carryology-edx-ultra-messenger",
+  "piorama-delta": "piorama-delta",
+  "piorama-delta#expanded": "piorama-delta-expanded",
+  "osprey-daylite-13l": "osprey-daylite-13l",
+  "osprey-daylite-carry-on-travel-pack-35l": "osprey-daylite-carry-on-travel-pack-35l",
+  "osprey-daylite-carry-on-travel-pack-44l": "osprey-daylite-carry-on-travel-pack-44l",
+  "osprey-daylite-duffel-30l": "osprey-daylite-duffel-30l",
+  "osprey-daylite-duffel-45l": "osprey-daylite-duffel-45l",
+  "osprey-daylite-duffel-60l": "osprey-daylite-duffel-60l",
+  "osprey-daylite-expandable-travel-pack-26-6": "osprey-daylite-expandable-travel-pack-26-6",
+  "osprey-daylite-plus-20l": "osprey-daylite-plus-20l",
+  "osprey-daylite-sling": "osprey-daylite-sling",
+  "osprey-fairview-40": "osprey-fairview-40",
+  "osprey-fairview-70": "osprey-fairview-70",
+  "osprey-farpoint-40": "osprey-farpoint-40",
+  "osprey-farpoint-55": "osprey-farpoint-55",
+  "osprey-farpoint-70": "osprey-farpoint-70",
+  "osprey-sojourn-porter-30l": "osprey-sojourn-porter-30l",
+  "osprey-sojourn-porter-46l": "osprey-sojourn-porter-46l",
+  "osprey-sojourn-porter-65l": "osprey-sojourn-porter-65l",
+  "osprey-transporter-expandable-travel-pack-26-6": "osprey-transporter-expandable-travel-pack-26-6",
+  "osprey-transporter-travel-pack-36": "osprey-transporter-travel-pack-36",
+  "osprey-transporter-travel-pack-44": "osprey-transporter-travel-pack-44",
+  "piorama-adjustable-bag-a10": "piorama-adjustable-bag-a10",
+  "aer-day-pack-3": "aer-day-pack-3",
+  "aer-duffel-pack-3": "aer-duffel-pack-3",
+  "aer-fit-pack-3": "aer-fit-pack-3",
+  "aer-flight-pack-3": "aer-flight-pack-3",
+  "aer-go-duffel-2": "aer-go-duffel-2",
+  "aer-go-tote-2": "aer-go-tote-2",
+  "aer-pro-pack-24l": "aer-pro-pack-24l",
+  "aer-slim-pack-2": "aer-slim-pack-2",
+  "aer-tech-pack-3": "aer-tech-pack-3",
+  "aer-travel-weekender": "aer-travel-weekender",
   "bellroy-tokyo-totepack-20l": "bellroy-tokyo-totepack-20l",
   "bellroy-tokyo-totepack-compact-14l": "bellroy-tokyo-totepack-compact-14l",
   "bellroy-tokyo-work-bag-20l": "bellroy-tokyo-work-bag-20l",
@@ -282,6 +340,8 @@ export interface Drawing {
   aspect?: number;
   /** A ¾ view's row in `ISO_SHARES`. */
   share?: number;
+  /** A ¾ view's row in `ISO_BODY_LENGTHS`. */
+  body?: number;
   /** A view of a bag drawn at an angle, whose lines run along the bag's own axes. Absent for a level or unmeasured bag. */
   tilt?: Tilt;
 }
@@ -1170,6 +1230,250 @@ export const BODY_BOXES: Readonly<Record<string, BodyBoxes>> = {
     front: [234, 2367, [0, 0, 1755, 2500]],
     back: [294, 2289, [0, 0, 1634, 2500]],
   },
+  "minaal-crossbody-2-0": {
+    front: [127.9, 2456.6, [0, 0, 5866, 2500]],
+    back: [221, 2283, [0, 0, 4321, 2500]],
+  },
+  "tomtoc-aviator-t33-1-5l": {
+    front: [30.4, 1801.2, [0, 0, 4893, 2240]],
+    back: [42, 1770.8, [0, 0, 6190, 2500]],
+  },
+  "tomtoc-aviator-t33-2-5l": {
+    front: [43.4, 1519.7, [0, 0, 4055, 1610]],
+    back: [43.4, 1519.7, [0, 0, 4646, 2500]],
+  },
+  "tomtoc-aviator-t33-3-5l": {
+    front: [40.1, 2409.2, [0, 0, 6500, 2443]],
+  },
+  "tomtoc-aviator-t35-1-5l": {
+    front: [773.1, 2456.6, [0, 0, 4739, 2500]],
+    back: [772.8, 2403.6, [0, 0, 3963, 2500]],
+  },
+  "tomtoc-aviator-t35-2-5l": {
+    front: [651.4, 2456.6, [0, 0, 5356, 2500]],
+    back: [660.3, 2386.5, [0, 0, 4339, 2500]],
+  },
+  "tomtoc-aviator-t35-3-5l": {
+    front: [609.1, 2456.6, [0, 0, 5216, 2500]],
+    back: [622.2, 2352.3, [0, 0, 4218, 2500]],
+  },
+  "tomtoc-aviator-t37-1-3l": {
+    front: [215.9, 2430.6, [0, 0, 2185, 2500]],
+    side: [215.9, 2430.6, [0, 0, 1553, 2500]],
+    back: [215.9, 2430.6, [0, 0, 2474, 2500]],
+  },
+  "tomtoc-urbanex-t77-22l": {
+    front: [202, 2314.6, [0, 0, 1634, 2500]],
+    back: [202, 2314.6, [0, 0, 2360, 2500]],
+  },
+  "tomtoc-urbanex-t77-26l": {
+    front: [139.1, 2312.4, [0, 0, 1546, 2500]],
+    back: [138.7, 2312, [0, 0, 2315, 2500]],
+  },
+  "patagonia-black-hole-duffel-100l": {
+    front: [187, 1300, [0, 0, 2500, 1376]],
+    back: [124, 1202, [0, 0, 2500, 1254]],
+  },
+  "patagonia-black-hole-duffel-40l": {
+    front: [234, 1431, [0, 0, 2500, 1486]],
+    side: [849, 2421, [0, 0, 2230, 2500]],
+    back: [211, 1350, [0, 0, 2500, 1405]],
+  },
+  "patagonia-black-hole-duffel-55l": {
+    front: [222, 1331, [0, 0, 2500, 1383]],
+    back: [237, 1292, [0, 0, 2500, 1346]],
+  },
+  "patagonia-black-hole-duffel-70l": {
+    front: [107, 1246, [0, 0, 2500, 1301]],
+    back: [140, 1281, [0, 0, 2500, 1336]],
+  },
+  "patagonia-black-hole-micro-mlc-22l": {
+    front: [95, 2423, [0, 0, 1687, 2500]],
+    side: [155, 2419, [0, 0, 1398, 2500]],
+    back: [265, 2419, [0, 0, 1854, 2500]],
+  },
+  "patagonia-black-hole-mini-mlc-30l": {
+    front: [191, 2407, [0, 0, 1721, 2500]],
+    side: [142, 2342, [0, 0, 1710, 2500]],
+    back: [168, 2168, [0, 0, 1873, 2500]],
+  },
+  "patagonia-black-hole-mlc-45l": {
+    front: [157, 2375, [0, 0, 1821, 2500]],
+    side: [160, 2262, [0, 0, 1483, 2500]],
+    back: [125, 2340, [0, 0, 2200, 2500]],
+  },
+  "patagonia-black-hole-pack-25l": {
+    front: [77, 2419, [0, 0, 1688, 2500]],
+    side: [77, 2419, [0, 0, 1503, 2500]],
+    back: [110, 2358, [0, 0, 1802, 2500]],
+  },
+  "patagonia-black-hole-pack-32l": {
+    front: [90, 2419, [0, 0, 1801, 2500]],
+    side: [77, 2346, [0, 0, 1750, 2500]],
+    back: [77, 2340, [0, 0, 1755, 2500]],
+  },
+  "codeofbell-annex-liner-ii": {
+    front: [255, 2190, [0, 0, 3262, 2500]],
+    back: [562, 2326, [0, 0, 3167, 2500]],
+  },
+  "cotopaxi-allpa-50l-adventure-travel-pack": {
+    front: [125, 2325, [0, 0, 1446, 2500]],
+    side: [125, 2365, [0, 0, 1514, 2500]],
+    back: [125, 2320, [0, 0, 1589, 2500]],
+  },
+  "db-weigh-lighter-helmet-bag-32l": {
+    front: [165, 1038, [145, 86, 909, 1052]],
+    back: [181, 1040, [134, 1224, 928, 1054]],
+  },
+  "matador-30l-packable-duffel": {
+    front: [72, 429, [11, 43, 741, 443]],
+    back: [40, 611, [24, 0, 1172, 655]],
+  },
+  "matador-freefly-packable-duffle": {
+    front: [322, 843, [45, 106, 1111, 930]],
+    side: [320, 843, [1535, 1138, 523, 858]],
+    back: [325, 843, [43, 1137, 1112, 874]],
+  },
+  "matador-x-carryology-edx-ultra-messenger": {
+    front: [15, 709, [41, 128, 1147, 722]],
+    side: [15, 707, [1565, 1001, 389, 721]],
+    back: [18, 709, [40, 999, 1149, 724]],
+  },
+  "piorama-delta": {
+    front: [92, 1141, [142, 109, 929, 1157]],
+    side: [50, 1102, [1469, 1398, 774, 1116]],
+    back: [285, 2367, [0, 0, 1852, 2500]],
+  },
+  "piorama-delta-expanded": {
+    front: [13, 1098, [249, 150, 701, 1112]],
+    side: [15, 1097, [1380, 1400, 820, 1109]],
+    back: [133, 2316, [0, 0, 1481, 2500]],
+  },
+  "osprey-daylite-13l": {
+    front: [365.2, 2534.4, [0, 0, 1383, 2573]],
+    back: [298.5, 2354.1, [0, 0, 1678, 2573]],
+  },
+  "osprey-daylite-carry-on-travel-pack-35l": {
+    front: [125.8, 2537.8, [0, 0, 1864, 2573]],
+    side: [178.6, 2512.9, [0, 0, 2063, 2573]],
+    back: [122, 2532, [0, 0, 1785, 2573]],
+  },
+  "osprey-daylite-carry-on-travel-pack-44l": {
+    front: [112.1, 2539.4, [0, 0, 1862, 2573]],
+    side: [112, 2478.3, [0, 0, 2061, 2573]],
+  },
+  "osprey-daylite-duffel-30l": {
+    front: [907.6, 2537.4, [0, 0, 3343, 2577]],
+    back: [856.6, 2537.6, [0, 0, 3303, 2576]],
+  },
+  "osprey-daylite-duffel-45l": {
+    front: [854.6, 2538, [0, 0, 3513, 2579]],
+    back: [882.7, 2538.6, [0, 0, 3344, 2577]],
+  },
+  "osprey-daylite-duffel-60l": {
+    front: [843.1, 2535.6, [0, 0, 3438, 2578]],
+    back: [809, 2537.2, [0, 0, 3421, 2578]],
+  },
+  "osprey-daylite-expandable-travel-pack-26-6": {
+    front: [318, 2517.4, [0, 0, 1799, 2573]],
+    back: [222, 2530.7, [0, 0, 1905, 2573]],
+  },
+  "osprey-daylite-plus-20l": {
+    front: [228, 2522.6, [0, 0, 1490, 2573]],
+    back: [271, 2312.3, [0, 0, 1447, 2573]],
+  },
+  "osprey-daylite-sling": {
+    front: [848, 2529.5, [0, 0, 1183, 2573]],
+    back: [905.4, 2528.3, [0, 0, 1461, 2573]],
+  },
+  "osprey-fairview-40": {
+    front: [180, 2367, [0, 0, 1734, 2500]],
+  },
+  "osprey-fairview-70": {
+    front: [180, 2368, [0, 0, 1591, 2500]],
+  },
+  "osprey-farpoint-40": {
+    front: [198, 2368, [0, 0, 1737, 2500]],
+  },
+  "osprey-farpoint-55": {
+    front: [139, 2366, [0, 0, 1740, 2500]],
+  },
+  "osprey-farpoint-70": {
+    front: [183, 2367, [0, 0, 1586, 2500]],
+  },
+  "osprey-sojourn-porter-30l": {
+    front: [178, 2370, [0, 0, 1765, 2500]],
+  },
+  "osprey-sojourn-porter-46l": {
+    front: [177, 2374, [0, 0, 1724, 2500]],
+  },
+  "osprey-sojourn-porter-65l": {
+    front: [152, 2373, [0, 0, 1615, 2500]],
+  },
+  "osprey-transporter-expandable-travel-pack-26-6": {
+    front: [435, 2371, [0, 0, 1668, 2500]],
+    side: [178, 2186, [0, 0, 1761, 2500]],
+    back: [155, 2368, [0, 0, 2207, 2500]],
+  },
+  "osprey-transporter-travel-pack-36": {
+    front: [330, 2370, [0, 0, 1888, 2500]],
+  },
+  "osprey-transporter-travel-pack-44": {
+    front: [262, 2370, [0, 0, 1759, 2500]],
+  },
+  "piorama-adjustable-bag-a10": {
+    front: [53, 386, [0, 0, 650, 447]],
+  },
+  "aer-day-pack-3": {
+    front: [75.5, 909, [0, 0, 694, 938]],
+    side: [79.5, 922.3, [0, 0, 710, 952]],
+    back: [73.9, 905.3, [0, 0, 710, 934]],
+  },
+  "aer-duffel-pack-3": {
+    front: [57, 512, [0, 0, 338, 528]],
+    side: [56.5, 512.5, [0, 0, 385, 531]],
+    back: [62, 516, [0, 0, 345, 533]],
+  },
+  "aer-fit-pack-3": {
+    front: [98.8, 949, [0, 0, 688, 982]],
+    side: [110, 959, [0, 0, 862, 992]],
+    back: [93.7, 939.1, [0, 0, 704, 969]],
+  },
+  "aer-flight-pack-3": {
+    front: [105.2, 960.5, [0, 0, 832, 991]],
+    side: [93.8, 946.2, [0, 0, 757, 976]],
+    back: [106, 958, [0, 0, 836, 989]],
+  },
+  "aer-go-duffel-2": {
+    front: [259.5, 527.5, [0, 0, 477, 547]],
+    side: [249, 529, [0, 0, 285, 547]],
+    back: [268.5, 533.5, [0, 0, 484, 552]],
+  },
+  "aer-go-tote-2": {
+    front: [467.3, 1063.8, [0, 0, 559, 1098]],
+    side: [467.6, 1066.2, [0, 0, 390, 1100]],
+    back: [472.2, 1064.4, [0, 0, 565, 1098]],
+  },
+  "aer-pro-pack-24l": {
+    front: [67.6, 910.6, [0, 0, 673, 940]],
+    side: [69, 918.5, [0, 0, 747, 949]],
+    back: [66.9, 910.2, [0, 0, 702, 939]],
+  },
+  "aer-slim-pack-2": {
+    front: [85.9, 861.1, [0, 0, 669, 889]],
+    side: [81, 858.4, [0, 0, 585, 886]],
+    back: [84.8, 859.4, [0, 0, 658, 887]],
+  },
+  "aer-tech-pack-3": {
+    front: [45.6, 887, [0, 0, 690, 916]],
+    side: [50.3, 897, [0, 0, 737, 926]],
+    back: [59.3, 897, [0, 0, 728, 926]],
+  },
+  "aer-travel-weekender": {
+    front: [116, 379, [0, 0, 522, 395]],
+    side: [113.5, 375.5, [0, 0, 312, 396]],
+    back: [118.5, 383.5, [0, 0, 535, 410]],
+  },
   "bellroy-classic-backpack-20l": {
     front: [151, 1583, [0, 0, 1038, 1613]],
     back: [235, 1599, [0, 0, 1064, 1630]],
@@ -1473,11 +1777,14 @@ export const BODY_BOXES: Readonly<Record<string, BodyBoxes>> = {
 export type BodyCentre = readonly [centre: number, width: number];
 
 /**
- * The middle of the bag's body in each front, side and back view, measured on 13 Dec 2026 halfway between the body's
- * widest left and right edges. Side pockets count as body. Grab handles, shoulder straps, buckles, zip pulls, bungee
- * cords and hip belts do not. Set side to null only for a signed-off front, back and ¾ set, back to null as well only
- * for a signed-off front and ¾ set, and iso (the ¾) to null as well only where the front alone is signed off. The front
- * then anchors scale and alignment.
+ * The middle of the bag's body in each front, side and back view, halfway between its left and right edges. The edges
+ * are where the maker would measure the bag: under a messenger's flap, the body itself. Side pockets count. Flap
+ * corners, wings, tabs, handles, straps, buckles, zip pulls, cords and hip belts do not, unless the maker counts them.
+ * Where the published sizes disagree with the drawing or each other, the most trusted one is the reference.
+ *
+ * Set side to null only for a signed-off front, back and ¾ set, back to null as well only for a signed-off front and ¾
+ * set, and iso (the ¾) to null as well only where the front alone is signed off. The front then anchors scale and
+ * alignment.
  */
 export const BODY_CENTRES: Readonly<
   Record<
@@ -1673,6 +1980,64 @@ export const BODY_CENTRES: Readonly<
   "thule-subterra-2-backpack-27l": { front: [843, 1684], side: null, back: [825, 1617] },
   "thule-subterra-2-convertible-carry-on-40l": { front: [875, 1726], side: null, back: [871, 1770] },
   "thule-subterra-2-travel-backpack-26l": { front: [879, 1755], side: null, back: [816, 1634] },
+  "minaal-crossbody-2-0": { front: [2933.9, 5866], side: null, back: [2160.7, 4321] },
+  "tomtoc-aviator-t33-1-5l": { front: [2336, 4893], side: null, back: [2851.4, 6190] },
+  "tomtoc-aviator-t33-2-5l": { front: [2069.4, 4055], side: null, back: [2324.5, 4646] },
+  "tomtoc-aviator-t33-3-5l": { front: [3298.6, 6500], side: null, back: null },
+  "tomtoc-aviator-t35-1-5l": { front: [2298, 4739], side: null, back: [2107.6, 3963] },
+  "tomtoc-aviator-t35-2-5l": { front: [2652, 5356], side: null, back: [2253.9, 4339] },
+  "tomtoc-aviator-t35-3-5l": { front: [2512.7, 5216], side: null, back: [2201.5, 4218] },
+  "tomtoc-aviator-t37-1-3l": { front: [1174.5, 2185], side: [506.1, 1553], back: [1184.1, 2474] },
+  "tomtoc-urbanex-t77-22l": { front: [786.3, 1634], side: null, back: [1148.3, 2360] },
+  "tomtoc-urbanex-t77-26l": { front: [768.4, 1546], side: null, back: [1163.7, 2315] },
+  "patagonia-black-hole-duffel-100l": { front: [1249, 2500], side: null, back: [1247, 2500] },
+  "patagonia-black-hole-duffel-40l": { front: [1250, 2500], side: [1114, 2230], back: [1250, 2500] },
+  "patagonia-black-hole-duffel-55l": { front: [1249, 2500], side: null, back: [1249, 2500] },
+  "patagonia-black-hole-duffel-70l": { front: [1249, 2500], side: null, back: [1249, 2500] },
+  "patagonia-black-hole-micro-mlc-22l": { front: [842, 1687], side: [534, 1398], back: [924, 1854] },
+  "patagonia-black-hole-mini-mlc-30l": { front: [804, 1721], side: [606, 1710], back: [910, 1873] },
+  "patagonia-black-hole-mlc-45l": { front: [907, 1821], side: [595, 1483], back: [1152, 2200] },
+  "patagonia-black-hole-pack-25l": { front: [786, 1688], side: [550, 1503], back: [835, 1802] },
+  "patagonia-black-hole-pack-32l": { front: [899, 1801], side: [785, 1750], back: [842, 1755] },
+  "codeofbell-annex-liner-ii": { front: [1610, 3262], side: null, back: [1500, 3167] },
+  "cotopaxi-allpa-50l-adventure-travel-pack": { front: [721, 1446], side: [652, 1514], back: [845, 1589] },
+  "db-weigh-lighter-helmet-bag-32l": { front: [455, 909], side: null, back: [465, 928] },
+  "matador-30l-packable-duffel": { front: [372, 741], side: null, back: [585, 1172] },
+  "matador-freefly-packable-duffle": { front: [555, 1111], side: [262, 523], back: [555, 1112] },
+  "matador-x-carryology-edx-ultra-messenger": { front: [573, 1147], side: [210, 389], back: [577, 1149] },
+  "piorama-delta": { front: [460, 929], side: [290, 774], back: [920, 1852] },
+  "piorama-delta-expanded": { front: [345, 701], side: [295, 820], back: [740, 1481] },
+  "osprey-daylite-13l": { front: [696.6, 1383], side: null, back: [859.4, 1678] },
+  "osprey-daylite-carry-on-travel-pack-35l": { front: [944, 1864], side: [1378.3, 2063], back: [890.2, 1785] },
+  "osprey-daylite-carry-on-travel-pack-44l": { front: [925.3, 1862], side: [1366.5, 2061] },
+  "osprey-daylite-duffel-30l": { front: [1650.2, 3343], side: null, back: [1652.1, 3303] },
+  "osprey-daylite-duffel-45l": { front: [1738.2, 3513], side: null, back: [1676, 3344] },
+  "osprey-daylite-duffel-60l": { front: [1716.2, 3438], side: null, back: [1714.2, 3421] },
+  "osprey-daylite-expandable-travel-pack-26-6": { front: [886.2, 1799], side: null, back: [960.6, 1905] },
+  "osprey-daylite-plus-20l": { front: [765.7, 1490], side: null, back: [696.9, 1447] },
+  "osprey-daylite-sling": { front: [518.2, 1183], side: null, back: [1004.2, 1461] },
+  "osprey-fairview-40": { front: [913, 1734], side: null, back: null },
+  "osprey-fairview-70": { front: [818, 1591], side: null, back: null },
+  "osprey-farpoint-40": { front: [900, 1737], side: null, back: null },
+  "osprey-farpoint-55": { front: [871, 1740], side: null, back: null },
+  "osprey-farpoint-70": { front: [816, 1586], side: null, back: null },
+  "osprey-sojourn-porter-30l": { front: [917, 1765], side: null, back: null },
+  "osprey-sojourn-porter-46l": { front: [886, 1724], side: null, back: null },
+  "osprey-sojourn-porter-65l": { front: [817, 1615], side: null, back: null },
+  "osprey-transporter-expandable-travel-pack-26-6": { front: [854, 1668], side: [683, 1761], back: [1169, 2207] },
+  "osprey-transporter-travel-pack-36": { front: [972, 1888], side: null, back: null },
+  "osprey-transporter-travel-pack-44": { front: [913, 1759], side: null, back: null },
+  "piorama-adjustable-bag-a10": { front: [325, 650], side: null, back: null },
+  "aer-day-pack-3": { front: [358.4, 694], side: [234.6, 710], back: [348.1, 710] },
+  "aer-duffel-pack-3": { front: [168, 338], side: [252, 385], back: [172.5, 345] },
+  "aer-fit-pack-3": { front: [359, 688], side: [270.8, 862], back: [346.6, 704] },
+  "aer-flight-pack-3": { front: [469.9, 832], side: [215.6, 757], back: [360.9, 836] },
+  "aer-go-duffel-2": { front: [248, 477], side: [137, 285], back: [235, 484] },
+  "aer-go-tote-2": { front: [279.5, 559], side: [194.9, 390], back: [282.7, 565] },
+  "aer-pro-pack-24l": { front: [336.6, 673], side: [241, 747], back: [348.6, 702] },
+  "aer-slim-pack-2": { front: [335.6, 669], side: [161.6, 585], back: [330.4, 658] },
+  "aer-tech-pack-3": { front: [358.5, 690], side: [257.6, 737], back: [354.1, 728] },
+  "aer-travel-weekender": { front: [264, 522], side: [146, 312], back: [265, 535] },
   "bellroy-classic-backpack-20l": { front: [515, 1038], side: null, back: [530, 1064] },
   "bellroy-classic-daypack-21l": { front: [565, 1127], side: null, back: [553, 1113] },
   "bellroy-classic-rolltop-26l": { front: [633, 1264], side: null, back: [591, 1189] },
@@ -1771,8 +2136,8 @@ export type BodyEdges = readonly [left: number, right: number];
 
 /**
  * The left and right edges of the body in the front view of every bag wider than tall, whose width is what its drawing
- * is scaled by (ADR-0061). Read by a person on 26 and 27 Dec 2026, by the rules of `BODY_CENTRES`; a tilted bag's with
- * the drawing turned level, so they can lie outside its frame.
+ * is scaled by. They are the bag's body where the maker would measure it, by the rules of `BODY_CENTRES`. A tilted
+ * bag's are read with the drawing turned level, so they can lie outside its frame.
  */
 export const BODY_EDGES: Readonly<Record<string, BodyEdges>> = {
   "able-carry-core-sling-plus": [34, 1312],
@@ -1850,6 +2215,27 @@ export const BODY_EDGES: Readonly<Record<string, BodyEdges>> = {
   "bellroy-classic-messenger-6l": [28, 2222],
   "bellroy-classic-messenger-gaming-edition-8l": [29, 2533],
   "bellroy-transit-sling-5l": [461, 4015],
+  "minaal-crossbody-2-0": [681, 5186],
+  "tomtoc-aviator-t33-1-5l": [715, 3964],
+  "tomtoc-aviator-t33-2-5l": [663, 3493],
+  "tomtoc-aviator-t33-3-5l": [1014, 5597],
+  "tomtoc-aviator-t35-1-5l": [784, 3812],
+  "tomtoc-aviator-t35-2-5l": [905, 4399],
+  "tomtoc-aviator-t35-3-5l": [730, 4297],
+  "patagonia-black-hole-duffel-100l": [51, 2421],
+  "patagonia-black-hole-duffel-40l": [50, 2450],
+  "patagonia-black-hole-duffel-55l": [51, 2449],
+  "patagonia-black-hole-duffel-70l": [51, 2449],
+  "codeofbell-annex-liner-ii": [209, 3024],
+  "matador-30l-packable-duffel": [37, 710],
+  "matador-freefly-packable-duffle": [26, 1086],
+  "matador-x-carryology-edx-ultra-messenger": [12, 1135],
+  "osprey-daylite-duffel-30l": [31, 3271],
+  "osprey-daylite-duffel-45l": [32, 3442],
+  "osprey-daylite-duffel-60l": [32, 3398],
+  "piorama-adjustable-bag-a10": [32, 617],
+  "aer-go-duffel-2": [33, 461.5],
+  "aer-travel-weekender": [46, 481],
   "bellroy-classic-sling-3l": [236, 1072],
   "bellroy-classic-sling-5l": [232, 1079],
   "bellroy-classic-sling-7l": [215, 1197],
@@ -1954,6 +2340,18 @@ export const DRAWING_FAMILIES: readonly {
     bags: ["peak-design-everyday-sling-3l", "peak-design-everyday-sling-6l", "peak-design-everyday-sling-10l"],
   },
   { limit: 600, bags: ["bellroy-classic-messenger-6l", "bellroy-classic-messenger-13l"] },
+  {
+    limit: 800,
+    bags: [
+      "patagonia-black-hole-duffel-40l",
+      "patagonia-black-hole-duffel-55l",
+      "patagonia-black-hole-duffel-70l",
+      "patagonia-black-hole-duffel-100l",
+    ],
+  },
+  { limit: 800, bags: ["osprey-farpoint-40", "osprey-farpoint-55", "osprey-farpoint-70"] },
+  { limit: 800, bags: ["osprey-fairview-40", "osprey-fairview-70"] },
+  { limit: 800, bags: ["osprey-sojourn-porter-30l", "osprey-sojourn-porter-46l", "osprey-sojourn-porter-65l"] },
   { limit: 600, bags: ["alpaka-bravo-brief-14", "alpaka-bravo-brief-16"] },
   { limit: 600, bags: ["alpaka-flow-satchel-2l", "alpaka-flow-satchel-4l", "alpaka-flow-satchel-10l"] },
   { limit: 600, bags: ["tomtoc-explorer-t21-10l", "tomtoc-explorer-t21-s"] },
@@ -1993,6 +2391,22 @@ export const ISO_SHARES: Readonly<Record<string, number>> = {
   "peak-design-travel-duffel-35l": 0.891,
   "peak-design-travel-duffel-50l": 1.166,
   "thule-aion-duffel-35l": 0.821,
+};
+
+/**
+ * The bags whose straps or handles stand differently in the front and the ¾, by drawing folder, with the length of the
+ * body along its own long side in the ¾: in the drawing's units, straps and handles left out, read by a person and
+ * checked by another model. That body is drawn as long as the front's body (ADR-0061).
+ */
+export const ISO_BODY_LENGTHS: Readonly<Record<string, number>> = {
+  "tomtoc-aviator-t35-1-5l": 1845,
+  "tomtoc-aviator-t35-2-5l": 2030,
+  "tomtoc-aviator-t35-3-5l": 2013,
+  "bellroy-classic-sling-3l": 837,
+  "bellroy-classic-sling-5l": 897,
+  "bellroy-classic-sling-7l": 1017,
+  "bellroy-tokyo-side-bag-1l": 3205,
+  "bellroy-tokyo-work-bag-20l": 2757,
 };
 
 /**

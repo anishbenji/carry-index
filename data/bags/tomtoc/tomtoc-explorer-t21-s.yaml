@@ -84,7 +84,7 @@ variants:
       amount: 43.99
       currency: USD
       seller: tomtoc
-    warranty: 2 years.
+    warranty: "1 year, or 2 years if the bag is registered."
     colourways:
       - name: Black
         shell: polyester-840d-recycled
@@ -111,7 +111,13 @@ variants:
           - fabric.shell
           - colourways
           - price
+      - date: '2026-12-26'
+        source: tomtoc-warranty
+        basis: page
+        method: 'Maker warranty policy: one year from purchase, two when the product is registered.'
+        fields:
           - warranty
+        note: 'The listing for this size prints "2 years".'
     card:
       opens: null
       laptop_access: null
@@ -172,7 +178,7 @@ variants:
       amount: 59.99
       currency: USD
       seller: tomtoc
-    warranty: 2 years.
+    warranty: "1 year, or 2 years if the bag is registered."
     colourways:
       - name: Black
         shell: x-pac-grade-not-stated
@@ -193,7 +199,13 @@ variants:
           - fabric.shell
           - colourways
           - price
+      - date: '2026-12-26'
+        source: tomtoc-warranty
+        basis: page
+        method: 'Maker warranty policy: one year from purchase, two when the product is registered.'
+        fields:
           - warranty
+        note: 'The listing for this size prints "2 years".'
     card:
       opens: null
       laptop_access: null

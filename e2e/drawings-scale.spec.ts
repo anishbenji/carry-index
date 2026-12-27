@@ -19,8 +19,9 @@ import {
   recordedViews,
   setDrawings,
   setPanel,
+  sizeDrawn,
 } from "./drawing-catalogue.ts";
-import { viewsInRow } from "./drawing-row.ts";
+import { LABELS, viewsInRow } from "./drawing-row.ts";
 import { backpackCards } from "./drawing-scroll.ts";
 import { setPath, showSet } from "./drawing-set-page.ts";
 import { cardPages } from "./ready.ts";
@@ -47,7 +48,7 @@ const openingSize = (models: readonly PublicModel[], slug: string): { height: nu
   const model = models.find((m) => m.slug === slug);
   const size = model && modelSummary(model).versions[0].dimensionsMm;
   if (!size) throw new Error(`Missing size for ${slug}`);
-  return size;
+  return sizeDrawn(slug, size);
 };
 interface DrawingGeometry {
   src: string | null;
@@ -158,6 +159,47 @@ test("both listings show every exported view at its class's scale", { tag: "@onc
   }
 });
 
+test("every line and label on a list can be seen whole inside its card's drawing panel", { tag: "@once" }, async ({
+  page,
+}) => {
+  // On a desktop the panel shows every row at once. On a phone its views stand in one row, each scrolled to in turn.
+  for (const width of [1280, 390]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const path of ["/backpacks", "/slings", "/pouches", "/totes", "/duffels"]) {
+      const measured = { line: 0, label: 0 };
+      for (const address of await cardPages(page.request, path)) {
+        await page.goto(address);
+        const parts = await page.locator("li.card .draw .vw").evaluateAll(
+          (views, LABELS) =>
+            views.flatMap((view) => {
+              const strip = view.closest(".drawing-strip") as HTMLElement;
+              const scrolls = getComputedStyle(strip).overflowX !== "visible";
+              if (scrolls) view.scrollIntoView({ behavior: "instant", block: "nearest", inline: "start" });
+              const shown = (scrolls ? strip : (view.closest(".draw") as HTMLElement)).getBoundingClientRect();
+              return [...view.querySelectorAll(`.dw span svg, ${LABELS}`)]
+                .filter((part) => part.checkVisibility())
+                .map((part) => {
+                  const box = part.getBoundingClientRect();
+                  return {
+                    at: `${view.closest<HTMLElement>("li.card")?.dataset.model} ${view.className}`,
+                    kind: part.matches("svg") ? ("line" as const) : ("label" as const),
+                    room: Math.min(box.left - shown.left, shown.right - box.right),
+                  };
+                });
+            }),
+          LABELS,
+        );
+        for (const { kind } of parts) measured[kind]++;
+        expect(
+          parts.filter(({ room }) => room < 4.5),
+          `${address} at ${width} px: lines and labels at the panel's edge`,
+        ).toEqual([]);
+      }
+      expect(Math.min(measured.line, measured.label), `${path} at ${width} px: both measured`).toBeGreaterThan(0);
+    }
+  }
+});
+
 function boxedViews(slug: string, views: readonly View[]): View[] {
   const code = DRAWINGS[slug];
   const set = SETS[slug];
@@ -254,7 +296,7 @@ function check(views: Measured[], code: string, where: string, line: number): nu
       // The line and the body are each rounded to a whole pixel, and a squat body's half pixel counts for more.
       expect(
         Math.abs(m.line.length - m.body * line),
-        `${label}: its height line at its published height`,
+        `${label}: its height line at the height it is drawn at`,
       ).toBeLessThanOrEqual(line === 1 ? 1 : 1.5);
     }
     if (m.gap !== undefined)
@@ -321,16 +363,14 @@ const CROWDED: Partial<Record<string, number>> = {
   "able-carry-max-backpack-30l": 18,
   "able-carry-max-backpack-32l": 35,
   "peak-design-everyday-messenger-13l": 3,
-  "alpaka-flight-pouch": 13,
-  "aer-street-sling": 18,
   "matador-24l-adventure-pack": 4,
   "bellroy-venture-sling-9l": 18,
   "fyro-citta-sling-3l": 4,
   "pioneer-carry-panda-pack-xl": 7,
+  "piorama-delta": 3,
+  "patagonia-black-hole-mini-mlc-30l": 14,
+  "codeofbell-x-pak-sport": 5,
 };
-
-/** The same on a list, whose panel is narrower, in the drawings' own px before their zoom. */
-const LIST_CROWDED: typeof CROWDED = { "alpaka-flight-pouch": 36 };
 
 /** On a desktop, which shows every row at once, a back that starts a row stands under the front. */
 function checkUnder(views: Measured[], code: string, where: string, most = 1.5): void {
@@ -413,7 +453,7 @@ test("each illustrated listing card draws its views in order, bodies on one line
       await expect(image).toHaveAttribute("height", /^[1-9]\d*$/);
     }
     const build = modelSummary(model).versions[0];
-    const mm = build.dimensionsMm?.height;
+    const mm = build.dimensionsMm && sizeDrawn(key, build.dimensionsMm).height;
     const views = await measure(draw.locator(".drawing-strip"), key);
     expect(drawn(views), `card ${code}: the boxed views drawn`).toEqual(boxedViews(key, ["front", "side", "back"]));
     placed += check(views, code, "card", heightLineShare(key, build.dimensionsMm));
@@ -479,13 +519,13 @@ for (const width of [320, 359, 375, 390, 393, 430]) {
 }
 
 // One test for every bag's page would pass the 30 s limit on a busy machine, and takes longer with each bag added.
-const PAGE_PARTS = 4;
-for (let part = 1; part <= PAGE_PARTS; part++) {
-  test(`each bag page's front, side and back views stand their bodies on one base line, at one body height (part ${part} of ${PAGE_PARTS})`, async ({
+const [BODY_PARTS, PAGE_PARTS] = [8, 4];
+for (let part = 1; part <= BODY_PARTS; part++) {
+  test(`each bag page's front, side and back views stand their bodies on one base line, at one body height (part ${part} of ${BODY_PARTS})`, async ({
     page,
   }) => {
     let placed = 0;
-    const pages = Object.entries(DRAWINGS).filter((_, i) => i % PAGE_PARTS === part - 1);
+    const pages = Object.entries(DRAWINGS).filter((_, i) => i % BODY_PARTS === part - 1);
     for (const [key, code] of pages) {
       await page.goto(setPath(key));
       const draw = await showSet(page, key);
@@ -556,7 +596,7 @@ for (const width of [390, 1280])
           const label = `${width} px ${address} ${slug}`;
           const views = await measure(card.locator(".draw"), slug);
           // The build rounds in the drawings' own px, which the zoom then enlarges.
-          checkUnder(views, DRAWINGS[slug] ?? "", label, ((LIST_CROWDED[slug] ?? 0) + 1.5) * zoom);
+          checkUnder(views, DRAWINGS[slug] ?? "", label, 1.5 * zoom);
           const spare = await card.locator(".vw").evaluateAll((views) =>
             views.map((view) => {
               // A tilted view's lines run beside its image, in the room the build gives them.

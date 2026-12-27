@@ -54,7 +54,8 @@ export interface DrawnSize {
 /**
  * How large a set is drawn for a version of this published size (ADR-0061): the front's body has the longer of its
  * published height and width at the class's scale, and the ¾'s longest inked side is as long as the front's, or its
- * `ISO_SHARES` share of it. `times` is the page's scale over a list's.
+ * `ISO_SHARES` share of it. A ¾ in `ISO_BODY_LENGTHS` has its body as long as the front's body instead. `times` is the
+ * page's scale over a list's.
  */
 export function drawnSize(
   set: DrawingSet,
@@ -72,8 +73,9 @@ export function drawnSize(
   const [first] = drawn;
   let [isoPx, rowIsoPx] = [bodyPx, bodyPx];
   if (iso && first) {
-    const height =
-      (Math.max(first.width, first.height) * (iso.share ?? 1) * iso.height) / Math.max(iso.width, iso.height);
+    const height = iso.body
+      ? (bodyPx * Math.max(1, front.aspect ?? 1) * iso.height) / iso.body
+      : (Math.max(first.width, first.height) * (iso.share ?? 1) * iso.height) / Math.max(iso.width, iso.height);
     const most = ROW_ISO_MOST * Math.max(...drawn.map((view) => view.height));
     [isoPx, rowIsoPx] = [height, Math.min(height, most)].map((px) => px / (iso.scale ?? 1)) as [number, number];
   }
@@ -120,18 +122,40 @@ export function checkDrawnSizes(
 }
 
 /**
- * The rows a page puts a set's views in: the first two and the next two side by side where the pair fits in `most` px,
- * and one above the other where it does not.
+ * The rows a page puts a set's views in: the first two and the next two side by side where the pair, and its lines for
+ * each of the `builds` drawn, fit in `most` px, and one above the other where they do not.
  */
-export function viewRows(set: DrawingSet | undefined, size: DrawnSize, most: number): [string, Drawing][][] {
+export function viewRows(
+  set: DrawingSet | undefined,
+  size: DrawnSize,
+  most: number,
+  builds: readonly Pick<PublicBuild, "dimensionsMm">[] = [],
+): [string, Drawing][][] {
   const views = drawingViews(set);
   const rows: [string, Drawing][][] = [];
   for (let i = 0; i < views.length; i += 2) {
     const pair = views.slice(i, i + 2);
-    if (rowWidth(pair, size) <= most) rows.push(pair);
+    if (rowWidth(pair, size) + lineOver(pair, size, builds) <= most) rows.push(pair);
     else rows.push(...pair.map((view) => [view]));
   }
   return rows;
+}
+
+/**
+ * How far the width or depth line of a row's last view passes its drawing on the right, in px: the line is as long as the
+ * size it states, and stands under the body's middle. Its left end is not counted: the row keeps room there for the
+ * height line.
+ */
+export function lineOver(
+  row: readonly [string, Drawing][],
+  { bodyPx, pxPerMm = 0 }: DrawnSize,
+  builds: readonly Pick<PublicBuild, "dimensionsMm">[],
+): number {
+  const [view, drawing] = row.at(-1) ?? [];
+  if (!drawing || view === "iso" || drawing.tilt) return 0;
+  const longest = Math.max(0, ...builds.map((b) => b.dimensionsMm?.[view === "side" ? "depth" : "width"] ?? 0));
+  const end = viewMiddle(drawing, bodyPx) + (longest * pxPerMm) / 2;
+  return Math.max(0, Math.ceil(end - viewSize(drawing, bodyPx).width));
 }
 
 /** The width a row's views take: their own, and the room a ¾ or a back's height line keeps from the view before it. */
@@ -214,23 +238,27 @@ export function viewMiddle(drawing: Drawing, heightPx: number): number {
 /**
  * How rows that stand one above the other, each starting with a front or a back, share one body middle: `pad` is the
  * width that moves a centred row by half as much, to the right when positive, and `line` how much further left than its
- * view the row's height line stands, to share the widest view's. A row too wide for its `room` moves as far as it can.
+ * view the row's height line stands, to share the widest view's. A row too wide for its `room` moves as far as it can,
+ * and one whose line passes its last drawing (`over`, from `lineOver`) no further than leaves the line in the room.
  * A stack of single views (`alone`) puts their bodies in the middle of the room; rows of two are centred whole.
  */
 export function stackRows(
-  rows: readonly { left: number; width: number }[],
+  rows: readonly { left: number; width: number; over?: number }[],
   room: number,
   alone: boolean,
 ): { pad: number; line: number }[] {
   // All from the middle of the room, where each row is centred: its body's middle, and how far that can move either way.
-  const centred = rows.map(({ left, width }) => ({
+  const centred = rows.map(({ left, width, over = 0 }) => ({
     width,
+    over,
     at: left - width / 2,
     spare: Math.max(0, room - width) / 2,
   }));
   const from = Math.max(...centred.map(({ at, spare }) => at - spare));
   const to = Math.min(...centred.map(({ at, spare }) => at + spare));
-  const middle = alone && from <= to ? Math.min(to, Math.max(from, 0)) : (from + to) / 2;
+  const lines = centred.flatMap(({ at, spare, over }) => (over ? [at + spare - over] : []));
+  const shared = alone && from <= to ? Math.min(to, Math.max(from, 0)) : (from + to) / 2;
+  const middle = Math.min(shared, ...lines);
   const within = (move: number, spare: number) => Math.min(spare, Math.max(-spare, move));
   const moved = centred.map(({ width, at, spare }) => ({ width, spare, move: within(middle - at, spare) }));
   const leftmost = Math.min(...moved.map(({ width, move }) => move - width / 2));

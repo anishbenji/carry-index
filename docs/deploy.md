@@ -139,6 +139,8 @@ The workflow has five jobs.
    there, list every bundled `assets/` file, page, drawing (`drawings/`) and fabric figure (`fabrics/figures/`) with
    the same SHA-256 as the sealed copy, so a raw SVG copied into the site outside the build's cleaner is refused,
    and name no private module.
+   The airline files are sealed as a set (`airline-files` otherwise): the one summary names exactly the rules and size
+   files that are there, by their digests, and each bag it lists is in the size file the page reads for it and no other.
    The allow-list accepts sharing images at `assets/og-<hash>.png`, with 12 lowercase hexadecimal digits.
    Each must be an opaque 1200 × 630 RGB PNG with only IHDR, IDAT and IEND chunks. The build names these
    files from the PNG bytes. The gate checks their format and the build graph without pinning individual images.
@@ -689,7 +691,7 @@ Dependabot does not update these pins; change them by hand, in their own pull re
 
 | Pin | Where | Held by |
 |---|---|---|
-| Bun (`bun-version: 1.4.2`) | every `oven-sh/setup-bun` step in `ci.yml` and `deploy-public.yml` | T10, "every setup-bun step pins the same Bun" (`BUN`) |
+| Bun (`bun-version: 1.4.2`) | every `oven-sh/setup-bun` step, and `.github/fetch-bun.sh` with the zip's SHA-256 from that release's `SHASUMS256.txt` | T10, "every setup-bun step pins the same Bun" and "the pinned Bun is downloaded right before every setup-bun step, whenever that step runs" (`BUN`) |
 | uv (`version: 0.13.6`) | `ci.yml`, `data` job, `astral-sh/setup-uv` | |
 | `pyyaml==6.0.4`, `jsonschema==4.26.0` | `tools/validate-requirements.txt` | T10, "the validator requirements lock pins every package and supplies SHA-256 hashes" and "validation and unittest discovery use a shared hash-checked virtual environment" |
 | `GITLEAKS_VERSION` and `GITLEAKS_SHA256` | `ci.yml`, `secret-scan` job; change both together, the hash from the release's checksums file | the job's `sha256sum --check --strict` |

@@ -18,6 +18,7 @@ import {
   drawingClass,
   drawingFile,
   EXTRA_VIEWS,
+  ISO_BODY_LENGTHS,
   ISO_SHARES,
   OPEN_VIEWS,
   VIEWS,
@@ -1009,6 +1010,7 @@ export function loadDrawings(
   fingerprints: typeof BODY_FINGERPRINTS | undefined = bodyBoxes === BODY_BOXES ? BODY_FINGERPRINTS : undefined,
   bodyEdges: typeof BODY_EDGES | undefined = bodyBoxes === BODY_BOXES ? BODY_EDGES : undefined,
   isoShares: typeof ISO_SHARES = ISO_SHARES,
+  isoBodies: typeof ISO_BODY_LENGTHS = bodyBoxes === BODY_BOXES ? ISO_BODY_LENGTHS : {},
 ): {
   sets: Record<string, DrawingSet>;
   files: Map<string, string>;
@@ -1024,6 +1026,7 @@ export function loadDrawings(
     ["BODY_CENTRES", bodyCentres],
     ["BODY_EDGES", bodyEdges ?? {}],
     ["ISO_SHARES", isoShares],
+    ["ISO_BODY_LENGTHS", isoBodies],
   ] as const) {
     for (const code of Object.keys(table)) {
       if (!codes.has(code)) throw new Error(`${name} lists "${code}", which is not a drawing set in DRAWINGS`);
@@ -1032,6 +1035,11 @@ export function loadDrawings(
   for (const [code, share] of Object.entries(isoShares)) {
     if (!(share > 0 && Number.isFinite(share)))
       throw new Error(`the ISO_SHARES row for ${code} must draw its ¾ above 0`);
+  }
+  for (const [code, length] of Object.entries(isoBodies)) {
+    if (!(length > 0 && Number.isFinite(length)))
+      throw new Error(`the ISO_BODY_LENGTHS row for ${code} must be a length above 0`);
+    if (isoShares[code] !== undefined) throw new Error(`${code} is in ISO_BODY_LENGTHS and ISO_SHARES: keep one`);
   }
   // Without its middles a set's width and depth lines would sit under the sketch, straps and all.
   for (const code of codes) if (!bodyCentres[code]) throw new Error(`the drawing set "${code}" is not in BODY_CENTRES`);
@@ -1084,6 +1092,10 @@ export function loadDrawings(
           throw new Error(`${drawingFile(code, view)}: missing required drawing`);
       }
     }
+    const isoBody = isoBodies[code];
+    const unmatched = (["front", "iso"] as const).find((view) => !isApproved(view));
+    if (isoBody !== undefined && approved.has(slug) && unmatched)
+      throw new Error(`${drawingFile(code, unmatched)}: a bag in ISO_BODY_LENGTHS needs its front and its ¾`);
     const refused = required.find((view) => !isApproved(view));
     if (refused && whole.has(slug))
       throw new Error(`${drawingFile(code, refused)}: a bag with several drawing sets needs each of them whole`);
@@ -1138,10 +1150,10 @@ export function loadDrawings(
     }
     const edges = bodyEdges?.[code];
     try {
-      // One class for the whole bag: every version, open to its expanded size or not.
+      // One class for the whole bag, from the size each version's page opens on: an expanded drawing shares its scale.
       const bag = bags.get(slug);
-      const all = (bag?.builds ?? []).flatMap((b) => [b.dimensionsMm, b.expandsTo?.size?.mm ?? null]);
-      const limit = drawingClass(bag?.slug ?? slug, all);
+      const opening = (bag?.builds ?? []).map((build) => build.dimensionsMm);
+      const limit = drawingClass(bag?.slug ?? slug, opening);
       if (limit) set.limit = limit;
       const drawnMm = DRAWN_HEIGHTS[bag?.slug ?? slug];
       if (drawnMm) set.drawnMm = drawnMm;
@@ -1155,6 +1167,19 @@ export function loadDrawings(
       if (box && edges) set.front.aspect = (edges[1] - edges[0]) / (box[1] - box[0]);
       const share = isoShares[code];
       if (set.iso && share !== undefined) set.iso.share = share;
+      if (set.iso && isoBody !== undefined) {
+        // A tall bag's body is as long as its published height; any other's length is its width in the drawing.
+        if (!edges && published.length && !published.some((size) => size && size.height >= size.width))
+          throw new Error(
+            `${drawingFile(code, "front")}: a bag in ISO_BODY_LENGTHS needs its body width in BODY_EDGES`,
+          );
+        const most = Math.hypot(set.iso.width, set.iso.height);
+        if (isoBody > most)
+          throw new Error(
+            `${drawingFile(code, "iso")}: its ISO_BODY_LENGTHS row, ${isoBody}, is longer than the drawing, ${Math.round(most)}`,
+          );
+        set.iso.body = isoBody;
+      }
       const { front, side: profile, back, iso: perspective, ...extra } = set;
       if (profile)
         sets[slug] = {
@@ -1167,7 +1192,8 @@ export function loadDrawings(
       else if (perspective) sets[slug] = { front, ...(back && { back }), iso: perspective, ...extra };
       else sets[slug] = { front, ...extra };
       try {
-        checkDrawnSizes(sets[slug], published);
+        // No list draws the expanded bag, and `pageScale` limits how wide its own page draws it.
+        if (!listed.some(({ expanded }) => expanded)) checkDrawnSizes(sets[slug], published);
       } catch (error) {
         throw new Error(`${drawingFile(code, "front")}: ${error instanceof Error ? error.message : String(error)}`);
       }

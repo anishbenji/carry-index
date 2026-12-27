@@ -47,9 +47,8 @@ different sizes on different pages, and "Sketch · to scale" did not say which s
 7. **Angled view.** Its longest inked side equals the front's. Eight bags keep the size the owner approved, in one short
    table. Where a new bag's straps or handles stand differently in the two views, the bag itself is matched instead: it
    is as long in the angled view as in the front, each along its own long side, straps and handles left out. A second
-   short table, which comes with the first such bag, lists them with the bag's length in the angled view, read from the
-   drawing file and checked by another model. A bag not listed there keeps the first rule, so no bag already on the site
-   changes. In a phone row the angled view is at most 1.75 times as tall as the tallest other view; desktop is not
+   short table, `ISO_BODY_LENGTHS`, lists them with the bag's length in the angled view, read from the drawing file and
+   checked by another model. A bag not listed there keeps the first rule, so no bag already on the site changes. In a phone row the angled view is at most 1.75 times as tall as the tallest other view; desktop is not
    limited.
 8. **Grid.** The background squares are true to the drawing's scale. They become whole inches in imperial units; the
    drawing does not move. Open and packed views stay outside the scale, on plain ground.

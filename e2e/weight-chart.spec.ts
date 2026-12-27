@@ -61,7 +61,12 @@ for (const { path, width, part } of LISTS.flatMap((path) =>
       await pick.press("ArrowDown");
       await expect(page.locator("#vplot .hot")).toHaveAttribute("data-point", id);
       await expect(output).toContainText(names.get(id) ?? "missing option");
-      const builds = (await output.textContent())?.split(" · ").pop()?.split(" / ") ?? [];
+      // A version's weight ends its entry: a version of two fabrics has " / " in its name.
+      const builds =
+        (await output.textContent())
+          ?.split(" · ")
+          .pop()
+          ?.split(/(?<=\d g) \/ /) ?? [];
       expect(new Set(builds).size).toBe(builds.length);
     }
     await choose(ids.slice(to));
@@ -84,6 +89,62 @@ for (const { path, width, part } of LISTS.flatMap((path) =>
     expect(errors).toEqual([]);
     await page.close();
   });
+
+// Safari sends no click for a tap whose mark is taken out of the page, even to be put straight back, before the click.
+test("a tap on a chosen or a compared bag leaves its mark in place until the click", { tag: "@once" }, async ({
+  browser,
+  baseURL,
+}) => {
+  const page = await browser.newPage({ baseURL: baseURL ?? "", hasTouch: true, viewport: { width: 390, height: 844 } });
+  const errors = await watch(page);
+  await gotoReady(page, "/slings#map");
+  const plot = page.locator("#vplot");
+  await plot.scrollIntoViewIfNeeded();
+  const pick = plot.locator("select");
+  await expect(plot.locator("[data-point]").first()).toBeVisible();
+  const tap = async (id: string) => {
+    const mark = plot.locator(`[data-point="${id}"]`);
+    await mark.evaluate((g) => {
+      g.scrollIntoView({ block: "center" });
+      const seen: string[] = [];
+      Object.assign(window, { seen });
+      const moves = new MutationObserver((all) => {
+        if (all.some((m) => [...m.removedNodes].includes(g))) seen.push("moved");
+      });
+      moves.observe(g.parentNode as Node, { childList: true });
+      window.addEventListener("pointerdown", () => seen.push("down"), { capture: true, once: true });
+      // The mark may move once the click has chosen its bag.
+      const click = () => {
+        seen.push("click");
+        moves.disconnect();
+      };
+      window.addEventListener("click", click, { capture: true, once: true });
+    });
+    const box = await mark.locator(".build-dot").last().boundingBox();
+    if (!box) throw Error("missing dot");
+    await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
+    await expect
+      .poll(() => page.evaluate(() => (window as unknown as { seen: string[] }).seen))
+      .toEqual(["down", "click"]);
+    await expect(pick).toHaveValue(id);
+  };
+  await pick.selectOption("0");
+  await tap("0");
+  for (const id of ["1", "2"]) {
+    await pick.selectOption(id);
+    await plot.getByRole("button", { name: "Add to compare" }).tap();
+  }
+  await pick.selectOption("-1");
+  await tap("1");
+  // An iPad with a trackpad: its pointer rests on a mark while a finger taps.
+  await pick.selectOption("-1");
+  await expect(plot.locator("output")).not.toHaveClass(/pinned/);
+  await plot.locator('[data-point="1"] .build-dot').last().hover();
+  await expect(plot.locator("output")).toHaveClass(/pinned/);
+  await tap("1");
+  expect(errors).toEqual([]);
+  await page.close();
+});
 
 test("the chart retries its module and data, follows the list and keeps the selection across units", async ({
   page,
@@ -266,7 +327,7 @@ for (const [path, width] of LISTS.flatMap((path) => [390, 1280].map((width) => [
       if (path === "/backpacks")
         // Counts the bags without a name, so a new bag that has one changes nothing here. Picking or tapping one shows it.
         await expect(svg.locator("[data-point]:not(:has(text))")).toHaveCount(
-          width === 390 ? { "g/L": 79, "L/lb": 78 }[unit] : 36,
+          width === 390 ? { "g/L": 112, "L/lb": 112 }[unit] : 75,
         );
       else {
         const unnamed = await svg
@@ -278,27 +339,80 @@ for (const [path, width] of LISTS.flatMap((path) => [390, 1280].map((width) => [
                 ?.textContent?.trim(),
             ),
           );
-        // The owner accepted these without a name (24 Dec 2026; with hip packs, 26 Dec 2026). Picking or tapping one
-        // still shows it.
+        // The owner accepted these without a name (24 Dec 2026; with hip packs, 26 Dec 2026), and left
+        // those of later bags to the content director. Picking or tapping one still shows it.
         const accepted =
           width === 390
             ? [
+                "ALPAKA Flight Sling (2L)",
                 "ALPAKA Flight Sling Pro (2.5L)",
                 "ALPAKA Momentum Sling",
+                "Aer City Sling 3",
                 "Aer Day Sling 4",
+                "Aer Day Sling 4 Max",
+                "Aer Pro Sling",
                 "Aer Street Sling",
+                "Bellroy Essentials Sling",
+                "Bellroy Tokyo Side Bag 1L",
+                "Bellroy Venture Ready Sling 2.5L",
+                "Bellroy Venture Ready Sling 4L",
+                ...(unit === "L/lb" ? ["Bellroy Venture Sling 10L Camera Edition"] : []),
+                "Bellroy Venture Travel Crossbody 3L",
+                ...(unit === "g/L" ? ["Black Ember Grip Sling 06"] : []),
+                "EVERGOODS CIVIC Access Sling 2L",
+                "EVERGOODS MOUNTAIN Hip Pack 3.5L",
                 "Fyro Citta Sling 1L",
+                "Fyro Citta Sling 3L",
+                "Minaal Crossbody 2.0 Bag",
                 "Moment Everything Sling 4L",
+                ...(unit === "g/L" ? ["NIID NEO N1L"] : []),
                 "Peak Design City Sling 2L",
+                ...(unit === "L/lb" ? ["Peak Design Everyday Sling 3L"] : []),
                 "Pioneer Carry A4U Sling 2.0",
-                ...(unit === "L/lb" ? ["Rework Gear Toshi Sling 6L V2"] : []),
+                ...(unit === "g/L" ? ["Rework Gear Toshi Sling 6L V2"] : []),
                 "Thule Aion Sling Bag 2L",
+                "tomtoc Aviator-T33 Chest Bag 1.5L",
+                "tomtoc Aviator-T33 Chest Bag 2.5L",
+                "tomtoc Aviator-T33 Chest Bag 3.5L",
+                "tomtoc Aviator-T35 X-Pac Chest Bag 1.5L",
+                "tomtoc Aviator-T35 X-Pac Chest Bag 2.5L",
+                "tomtoc Aviator-T35 X-Pac Chest Bag 3.5L",
+                "tomtoc Aviator-T37 Travel Crossbody Bag 1.3L",
                 "tomtoc Explorer-T21 Sling Bag S",
               ]
-            : ["Peak Design City Sling 2L"];
-        // The owner accepted this one on a phone (27 Dec 2026: "Yes for 1-9").
-        const pouches = width === 390 ? ["EVERGOODS CIVIC Access Pouch 1L"] : [];
-        expect(unnamed.sort()).toEqual(path === "/slings" ? accepted : path === "/pouches" ? pouches : []);
+            : [
+                "ALPAKA Flight Sling (1L)",
+                "ALPAKA Flight Sling Pro (2.5L)",
+                "Bellroy Classic Sling 3L",
+                "Bellroy Tokyo Side Bag 1L",
+                "Bellroy Venture Hip Pack 1.5L",
+                "Bellroy Venture Ready Sling 2.5L",
+                "Bellroy Venture Ready Sling 4L",
+                "Bellroy Venture Travel Crossbody 3L",
+                "Fyro Citta Sling 1L",
+                "Fyro Citta Sling 3L",
+                "Pioneer Carry A4U Sling 2.0",
+                "tomtoc Aviator-T33 Chest Bag 1.5L",
+                "tomtoc Aviator-T33 Chest Bag 2.5L",
+                "tomtoc Aviator-T35 X-Pac Chest Bag 1.5L",
+                "tomtoc Aviator-T35 X-Pac Chest Bag 3.5L",
+                "tomtoc Aviator-T37 Travel Crossbody Bag 1.3L",
+              ];
+        // The owner accepted the Access Pouch on a phone (27 Dec 2026: "Yes for 1-9") and left later bags to the content
+        // director.
+        const pouches =
+          width === 390
+            ? [
+                "ALPAKA Elements Tech Case Mini",
+                ...(unit === "g/L" ? ["Bellroy Tech Kit"] : []),
+                "EVERGOODS CIVIC Access Pouch 1L",
+              ]
+            : [];
+        // These two overlap on a phone.
+        const duffels = width === 390 ? ["Matador 30L Packable Duffel", "Matador FreeFly Packable Duffle"] : [];
+        expect(unnamed.sort()).toEqual(
+          path === "/slings" ? accepted : path === "/pouches" ? pouches : path === "/duffels" ? duffels : [],
+        );
       }
     }
   });
@@ -347,8 +461,8 @@ for (const [path, types, fabric, label] of [
     expect(wrong).toEqual([]);
   });
 
-for (const matches of [0, 1])
-  test(`a filter that leaves ${matches} of the pouches drops the chosen bag, and clearing it brings every bag back`, async ({
+for (const some of [false, true])
+  test(`a filter that leaves ${some ? "a few" : "none"} of the pouches drops the chosen bag, and clearing it brings every bag back`, async ({
     page,
   }) => {
     const models = exportedModels()
@@ -359,17 +473,22 @@ for (const matches of [0, 1])
         fabrics: builds.flatMap((b) => [b.fabric, ...(b.alsoFabrics ?? [])]),
       }));
     const pouches = models.filter(({ category }) => category === "pouch");
-    // A volume no pouch comes near leaves none, whatever fabrics the pouches come in.
-    const filter = matches
+    // A volume no pouch comes near leaves none, whatever fabrics the pouches come in. The fabric the fewest pouches come
+    // in leaves a few, however many bags are added.
+    const filter = some
       ? pouches
           .flatMap(({ fabrics }) => fabrics)
           .map((fabric) => ({
             query: `fabric=${fabric}`,
-            left: pouches.filter((p) => p.fabrics.includes(fabric)).map((p) => p.slug),
+            left: pouches
+              .filter((p) => p.fabrics.includes(fabric))
+              .map((p) => p.slug)
+              .sort(),
           }))
-          .find(({ left }) => left.length === matches)
+          .reduce((a, b) => (b.left.length < a.left.length ? b : a))
       : { query: `fabric=${pouches[0]?.fabrics[0]}&volume=46-`, left: [] };
-    if (!filter) throw new Error(`no fabric leaves ${matches} of the pouches`);
+    const matches = filter.left.length;
+    expect(matches).toBeLessThan(pouches.length);
     const other = pouches.find(({ slug }) => !filter.left.includes(slug))?.slug;
 
     await gotoReady(page, `/pouches?${filter.query}#map`);
