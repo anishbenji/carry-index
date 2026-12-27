@@ -1,0 +1,153 @@
+model:
+  id: piorama-delta
+  brand: piorama
+  label: "Delta"
+  category: backpack
+  sub_styles: [travel-pack]
+  carry_modes: [backpack_straps, hand]
+  use: [edc, travel]
+  build_class: structured
+  drawings:
+  - file: drawings/piorama-delta/sketch/piorama-delta-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/piorama-delta/sketch/piorama-delta-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/piorama-delta/sketch/piorama-delta-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/piorama-delta/sketch/piorama-delta-sketch-side.svg
+    kind: drawing
+    view: side
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/piorama-delta/sketch/piorama-delta-sketch-open.svg
+    kind: drawing
+    view: open
+    label: Main compartment
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/piorama-delta-expanded/sketch/piorama-delta-expanded-sketch-front.svg
+    kind: drawing
+    view: front
+    expanded: true
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/piorama-delta-expanded/sketch/piorama-delta-expanded-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    expanded: true
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/piorama-delta-expanded/sketch/piorama-delta-expanded-sketch-back.svg
+    kind: drawing
+    view: back
+    expanded: true
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/piorama-delta-expanded/sketch/piorama-delta-expanded-sketch-side.svg
+    kind: drawing
+    view: side
+    expanded: true
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/piorama-delta-expanded/sketch/piorama-delta-expanded-sketch-open.svg
+    kind: drawing
+    view: open
+    label: Main compartment
+    expanded: true
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews: []
+  pitch:
+    text: "A 16-litre work backpack that expands to 42 litres for travel."
+    basis: ours
+    decided: '2026-12-26'
+    source: piorama-delta
+variants:
+- id: piorama-delta
+  name: "Delta"
+  page: piorama-delta
+  link:
+    url: https://www.piorama.co/products/delta
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell: [piorama-900d-nylon]
+    shell_as_written: "900D Nylon"
+    lining: "230 Polyester"
+  volume_l: 16
+  expands_to_l: 42
+  weight_g: 1170
+  dims_cm: { h: 42, w: 32, d: 12 }
+  expands_to_dims_cm: { h: 64, w: 32, d: 20.5 }
+  expands_to_dims_in: { h: 25.25, w: 12.5, d: 8 }
+  laptop: { max_in: 16 }
+  units:
+    weight:
+      metric: { g: 1170, from: maker }
+      imperial: { lb: 2.58, from: maker }
+    dims:
+      metric: { cm: [42, 32, 12], from: maker }
+      imperial: { in: [16.5, 12.5, 4.75], from: maker }
+  price: { amount: 195, currency: USD, seller: piorama }
+  warranty: "Lifetime warranty against manufacturing defects."
+  colourways:
+  - name: "Black"
+  checks:
+  - date: '2026-12-25'
+    source: piorama-delta
+    basis: page
+    method: Maker product page for this bag.
+    fields: [name, volume_l, expands_to_l, dims_cm, expands_to_dims_cm, fabric.shell, fabric.lining, colourways, weight_g, price, laptop]
+    note: "Expanded, the page prints 64 × 32 × 20.5 cm and 25.25 × 12.5 × 8 in."
+  - date: '2026-12-25'
+    source: piorama-warranty
+    basis: page
+    method: Maker warranty and returns page.
+    fields: [warranty]
+  card:
+    opens: null
+    laptop_access: null
+    laptop_fits:
+      value: { inches: 16, device: laptop }
+      basis: page
+      source: piorama-delta
+      read: '2026-12-25'
+      quote: "Fits up to 16\" Laptops"
+    zips: []
+    max_load: null
+    hip_belt: null
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets: null
+    hidden_pocket: null
+    luggage_pass_through: null
+features:
+- id: piorama-delta-feature
+  text: "Unroll the top for tall items or open the side zip for extra depth."
+  scope: design
+  status: approved
+  sources:
+  - piorama-delta-guide
+  applies_to:
+  - piorama-delta
+claims: []

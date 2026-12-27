@@ -149,7 +149,7 @@ variants:
       laptop_access: null
       laptop_fits: null
       zips:
-        - words: Anti-theft zippers
+        - words: Anti-theft zips
           basis: page
           source: boundary-supply-errant-mkii-x-pac-20l
           read: '2026-12-27'

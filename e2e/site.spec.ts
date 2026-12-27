@@ -774,6 +774,7 @@ const FABRIC_NOTES: Readonly<Record<string, string>> = {
   "ULTRA X": "/fabrics/ultra",
   "ULTRA TX": "/fabrics/ultra",
   ALUULA: "/fabrics/graflyte",
+  "Dyneema Composite": "/fabrics/dcf",
   "X-Pac": "/fabrics/x-pac",
   ECOPAK: "/fabrics/ecopak",
   nylon: "/fabrics/nylon",
@@ -786,7 +787,8 @@ const FABRIC_NOTES: Readonly<Record<string, string>> = {
 /** Each nylon a maker calls its own, by how its name starts, and the maker's section it links to. */
 const MAKER_NYLONS: readonly (readonly [RegExp, string])[] = [
   [/^Axoflux/, "/fabrics/nylon-makers#alpaka"],
-  [/^(?:Baida Nylon|Element Coated|Coated Baida|Dura Lite)/, "/fabrics/nylon-makers#bellroy"],
+  [/^(?:Baida Nylon|Element Coated|Coated Baida|Dura Lite|Nova Nylon)/, "/fabrics/nylon-makers#bellroy"],
+  [/^EMBERTEX/, "/fabrics/nylon-makers#black-ember"],
   [
     /^(?:840D ballistic nylon 6|420D high-tenacity nylon|210D high-tenacity nylon 6,6)/,
     "/fabrics/nylon-makers#evergoods",
@@ -794,8 +796,10 @@ const MAKER_NYLONS: readonly (readonly [RegExp, string])[] = [
   [/^CarbonLite/, "/fabrics/nylon-makers#fyro"],
   [/^Urban Ripstop/, "/fabrics/nylon-makers#moment"],
   [/^NEO Shield/, "/fabrics/nylon-makers#niid"],
+  [/^NanoTough/, "/fabrics/nylon-makers#osprey"],
   [/^(?:Versa|Mono) Shell/, "/fabrics/nylon-makers#peak-design"],
   [/^(?:Baby Ballistic|MANDARIN)/, "/fabrics/nylon-makers#pioneer-carry"],
+  [/^(?:Vinta 400D|900D) nylon$/, "/fabrics/nylon-makers#piorama"],
   [/^Everlast Nylon/, "/fabrics/nylon-makers#scarters"],
 ];
 

@@ -1,0 +1,1 @@
+No change to the site. The browser test that compares every served drawing with its original now runs in twelve parts instead of six, because one part reached its two-minute limit. Every drawing is still compared.

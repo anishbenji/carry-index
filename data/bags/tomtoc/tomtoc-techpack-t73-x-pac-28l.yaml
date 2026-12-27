@@ -145,7 +145,7 @@ variants:
         quote: Dedicated tech compartment for organized device storage
       laptop_fits: null
       zips:
-        - words: Water-resistant YKK zippers help protect stored devices
+        - words: Water-resistant YKK zips help protect stored devices
           basis: page
           source: tomtoc-techpack-t73-x-pac-28l
           read: '2026-12-10'

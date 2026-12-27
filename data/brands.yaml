@@ -162,9 +162,21 @@ thule:
 troubadour:
   name: Troubadour
   site: https://www.troubadourgoods.com
+minaal:
+  name: Minaal
+  site: https://www.minaal.com
+patagonia:
+  name: Patagonia
+  site: https://www.patagonia.com
 codeofbell:
   name: CODEOFBELL
   site: https://www.codeofbell.com
+piorama:
+  name: Piorama
+  site: https://www.piorama.co
+osprey:
+  name: Osprey
+  site: https://www.osprey.com
 black-ember:
   name: Black Ember
   site: https://blackember.com
@@ -183,12 +195,6 @@ mystery-ranch:
 topo-designs:
   name: Topo Designs
   site: https://topodesigns.com
-osprey:
-  name: Osprey
-  site: https://www.osprey.com
-patagonia:
-  name: Patagonia
-  site: https://www.patagonia.com
 bagsmart:
   name: BAGSMART
   site: https://www.bagsmart.com

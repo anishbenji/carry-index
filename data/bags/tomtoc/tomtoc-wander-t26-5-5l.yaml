@@ -129,7 +129,7 @@ variants:
       laptop_access: null
       laptop_fits: null
       zips:
-        - words: Water-resistant YKK zippers and Duraflex buckle
+        - words: Water-resistant YKK zips and Duraflex buckle
           basis: page
           source: tomtoc-wander-t26-x-pac
           read: '2026-12-10'
@@ -227,7 +227,7 @@ variants:
       laptop_access: null
       laptop_fits: null
       zips:
-        - words: YKK zippers and Duraflex buckles for reliable use
+        - words: YKK zips and Duraflex buckles for reliable use
           basis: page
           source: tomtoc-wander-t26-cordura
           read: '2026-12-10'

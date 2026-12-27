@@ -146,7 +146,7 @@ variants:
       laptop_access: null
       laptop_fits: null
       zips:
-        - words: YKK® water repellent zippers
+        - words: YKK water-repellent zips
           basis: page
           source: codeofbell-x-pak-sport
           read: '2026-12-27'

@@ -126,7 +126,7 @@ variants:
       laptop_access: null
       laptop_fits: null
       zips:
-        - words: YKK® AQUAGUARD ZIPPERS
+        - words: YKK AquaGuard zips
           basis: page
           source: black-ember-grip-sling-09
           read: '2026-12-27'

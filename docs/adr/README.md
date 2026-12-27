@@ -144,6 +144,7 @@ in [`docs/spike/results.md`](../spike/results.md). Each amendment now applies to
 | [0054](0054-category-model.md) | One category per model with style and carry-mode tags; collections replace sections; declared depth of record; volume forms, the smallest driving sort and fit; Zod 4 stays | Accepted (owner, R4 a, R5 a, R6, 2026-12-04); decision 1 superseded by [0055](0055-bag-types.md), 2 and 3 by [0056](0056-addresses.md) |
 | [Amends 0054](amendments/0054-coverage-levels.md) | A short description at every depth of record; drawings stand in where a maker does not permit photos | Proposed |
 | [Amends 0054](amendments/0054-mixed-status.md) | A limited or discontinued status belongs to the version it is true of; ranges, weight ranks and best marks cover the versions on sale | Accepted (owner, 2026-12-23) |
+| [Amends 0054](amendments/0054-opening-version.md) | A bag opens on a regular version still on sale before a limited edition or a discontinued one | Accepted (owner, 2026-12-27) |
 | [Amends 0054](amendments/0054-home-line-up.md) | The home page shows nine bags on sale from nine makers; the EDX leaves it | Accepted (owner, 2026-12-25) |
 | [Amends 0054](amendments/0054-drawings-per-version.md) | A version that looks different, or the larger size of an expanding bag, may have its own drawings; both sizes at one scale | Accepted (owner, 2026-12-25) |
 | [Amends 0017](amendments/0017-route-type-budgets.md) | Size budgets by route type, judged per page; combined rows retired; per-file drawing cap; table in `packages/deploy/route-budgets.json` | Accepted (owner, R7 a, 2026-12-04); its addresses amended by [0056](0056-addresses.md); bag detail HTML amended by [bag-page-limit](amendments/0017-bag-page-limit.md); listing HTML amended by [list-page-limit](amendments/0017-list-page-limit.md) |
@@ -166,6 +167,7 @@ in [`docs/spike/results.md`](../spike/results.md). Each amendment now applies to
 | [Amends 0059](amendments/0059-own-photos.md) | Approval, upload and withdrawal of the owner’s photos | Accepted (owner, 2026-12-19) |
 | [0060](0060-combined-types.md) | Slings and crossbodies share `/slings`. Amends 0056 | Accepted when the owner merges the pull request that carries it |
 | [0061](0061-drawing-classes.md) | Four drawing scales, set by a bag's longest side, over squares true to scale. Amends 0060 | Accepted when the owner merges the pull request that carries it |
+| [Amends 0061](amendments/0061-opening-size.md) | A bag that expands is classed by the size its page opens on; its expanded drawing keeps that scale | Accepted when the owner merges the pull request that carries it |
 | [Amends 0056](amendments/0056-fabric-pages.md) | Fabric backpack pages come from one table, and every list has 20 bags a page | Draft, owner approved |
 | [Amends 0060](amendments/0060-numbered-pages.md) | A combined list of more than 20 bags has numbered pages of 20 and a comparison page | Proposed |
 | [Amends 0060](amendments/0060-pouches.md) | `/pouches` lists pouches from the first live pouch | Accepted when the owner merges the pull request that carries it |
@@ -177,4 +179,5 @@ in [`docs/spike/results.md`](../spike/results.md). Each amendment now applies to
 | [Amends 0060](amendments/0060-home-counts.md) | The home page counts totes and duffels too; the footer stays as it is | Accepted when the owner merges the pull request that carries it |
 | [Amends 0060](amendments/0060-hip-packs.md) | Hip packs are listed on `/slings` with a Type choice; their drawings may be 90 px high | Accepted when the owner merges the pull request that carries it |
 | [Amends 0060](amendments/0060-weekenders.md) | Weekenders are listed on `/duffels` with a Type choice; their drawings may be 75 px high; a half-height graph holds up to 13 bags | Accepted when the owner merges the pull request that carries it |
+| [Amends 0060](amendments/0060-volume-bars.md) | Weight charts show each volume of a bag that changes size, joined by a level bar | Accepted when the owner merges the pull request that carries it |
 | [Amends 0046](amendments/0046-undated-airlines.md) | Airlines with no check date get the same verdicts and counts as dated ones | Accepted (owner, 2026-12-21) |

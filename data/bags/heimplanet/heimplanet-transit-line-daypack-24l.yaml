@@ -132,7 +132,7 @@ variants:
         quote: take out your laptop without having to open the main compartment
       laptop_fits: null
       zips:
-        - words: YKK zippers, aluminum hardware
+        - words: YKK zips, aluminum hardware
           basis: page
           source: heimplanet-transit-line-daypack-24l
           read: '2026-12-27'

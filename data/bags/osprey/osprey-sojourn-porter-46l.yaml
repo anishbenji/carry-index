@@ -1,0 +1,151 @@
+model:
+  id: osprey-sojourn-porter-46l
+  brand: osprey
+  label: Sojourn Porter 46L
+  family: Sojourn Porter
+  category: backpack
+  sub_styles: [travel-pack]
+  carry_modes: [backpack_straps, hand]
+  use: [travel]
+  build_class: structured
+  drawings:
+  - file: drawings/osprey-sojourn-porter-46l/sketch/osprey-sojourn-porter-46l-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/osprey-sojourn-porter-46l/sketch/osprey-sojourn-porter-46l-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/osprey-sojourn-porter-46l/sketch/osprey-sojourn-porter-46l-sketch-open.svg
+    kind: drawing
+    view: open
+    label: Main compartment
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews:
+  - source: outdoorsmagic-osprey-sojourn-porter-46
+    covers: "\"Heavy for its size, bulky when fully loaded\"; the back length does not adjust."
+    used_for: []
+  - source: outdoorgearlab-osprey-sojourn-porter-46
+    covers: "Packs like a duffel; \"large and at times bulky\" but easy to handle."
+    used_for: []
+  - source: cleverhiker-osprey-sojourn-porter-46
+    covers: "The largest pack in its line-up. A week of kit fitted with room to spare."
+    used_for: []
+  pitch:
+    text: "A cabin backpack with padded sides that draw in around your clothes."
+    basis: ours
+    decided: '2026-12-26'
+    source: osprey-sojourn-porter-46l
+variants:
+- id: osprey-sojourn-porter-46l-nylon-420d-recycled
+  name: Sojourn Porter 46L
+  short_name: 420D nylon
+  page: osprey-sojourn-porter-46l
+  link:
+    url: https://www.osprey.com/sojourn-portertm-46l-travel-pack
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell:
+    - nylon-420d-recycled
+    shell_as_written: "100% recycled 420D nylon, DWR treatment made without PFAS"
+  volume_l: 46
+  weight_g: 1430
+  dims_cm:
+    h: 55
+    w: 35
+    d: 23
+  as_written:
+    weight: "3.16 LBS."
+    volume: "46 L"
+    dims: "21.7H X 13.8W X 9.1D IN."
+  units:
+    weight:
+      metric: { g: 1430, from: maker }
+      imperial: { lb: 3.16, from: maker }
+    dims:
+      metric: { cm: [55, 35, 23], from: maker }
+      imperial: { in: [21.7, 13.8, 9.1], from: maker }
+  price:
+    amount: 200
+    currency: USD
+    seller: osprey
+  warranty: Osprey repairs or replaces a damaged bag at no cost.
+  colourways:
+  - name: Deep Fig
+    shell: nylon-420d-recycled
+  - name: Barley Brown
+    shell: nylon-420d-recycled
+  - name: Moss Green
+    shell: nylon-420d-recycled
+  - name: Black
+    shell: nylon-420d-recycled
+  checks:
+  - date: '2026-12-10'
+    source: osprey-sojourn-porter-46l
+    basis: page
+    method: "Osprey US product page."
+    fields: [name, fabric.shell, volume_l, weight_g, dims_cm, price, colourways]
+  - date: '2026-12-27'
+    source: osprey-all-mighty-guarantee
+    basis: page
+    method: "Osprey's US guarantee page, read in a browser."
+    fields: [warranty]
+  - date: '2026-12-27'
+    source: osprey-sojourn-porter-46l
+    basis: page
+    method: "Stock on Osprey's US product page."
+    fields: [colourways]
+    note: "All four colours were out of stock on 27 Dec 2026."
+  card:
+    opens:
+      value: front_panel
+      words: Duffel-style opening
+      basis: page
+      source: osprey-sojourn-porter-46l
+      read: '2026-12-10'
+      quote: "Reliable travel pack with large, duffel-style opening"
+    laptop_access:
+      value: own_compartment
+      basis: page
+      source: osprey-sojourn-porter-46l
+      read: '2026-12-10'
+      quote: "Separate external-access laptop compartment keeps computer handy"
+    laptop_fits: null
+    zips: []
+    max_load: null
+    hip_belt:
+      value: included
+      basis: page
+      source: osprey-sojourn-porter-46l
+      read: '2026-12-10'
+      quote: "Webbing hipbelt with padded hipwings adds stability and helps support load"
+    load_lifters:
+      value: true
+      basis: page
+      source: osprey-sojourn-porter-46l
+      read: '2026-12-10'
+      quote: "Load lifters balance weight and reduce strain on shoulders"
+    frame_sheet: null
+    bottle_pockets: null
+    hidden_pocket: null
+    luggage_pass_through: null
+features:
+- id: osprey-sojourn-porter-46l-feature
+  text: "Stow the harness and hip belt to lift the pack by its side handle like a suitcase."
+  scope: design
+  status: approved
+  sources:
+  - osprey-sojourn-porter-46l
+  - rei-osprey-sojourn-porter-46l
+  applies_to:
+  - osprey-sojourn-porter-46l-nylon-420d-recycled
+claims: []

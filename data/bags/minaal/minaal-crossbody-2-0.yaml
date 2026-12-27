@@ -1,0 +1,126 @@
+model:
+  id: minaal-crossbody-2-0
+  brand: minaal
+  label: "Crossbody 2.0 Bag"
+  family: Crossbody
+  category: sling
+  category_reason: Minaal names it a crossbody; it is a wide body worn across the chest or back on one strap.
+  sub_styles: [edc-sling]
+  carry_modes: [shoulder]
+  use: [edc]
+  build_class: structured
+  drawings:
+  - file: drawings/minaal-crossbody-2-0/sketch/minaal-crossbody-2-0-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/minaal-crossbody-2-0/sketch/minaal-crossbody-2-0-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/minaal-crossbody-2-0/sketch/minaal-crossbody-2-0-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/minaal-crossbody-2-0/sketch/minaal-crossbody-2-0-sketch-open.svg
+    kind: drawing
+    view: open
+    label: Main compartment
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews:
+  - source: pack-hacker-minaal-crossbody-2-0
+    covers: "Tested 2.0. Not much depth: thin things such as a tablet or book fit. The two hidden pockets are quite small."
+    used_for: []
+  - source: alex-kwa-minaal-crossbody-2-0
+    covers: "Two shallow hidden pockets suit cash or an AirTag; a passport does not fit."
+    used_for: []
+  pitch:
+    text: "A travel sling with hidden pockets for keeping cash and cards apart."
+    basis: ours
+    decided: '2026-12-26'
+    source: minaal-crossbody-2-0
+variants:
+- id: minaal-crossbody-2-0-picton
+  name: "Crossbody 2.0 Bag"
+  short_name: "Picton v2 600D"
+  page: minaal-crossbody-2-0
+  link:
+    url: https://www.minaal.com/products/crossbody-2-0-bag
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell:
+    - minaal-picton-600d-v2
+    shell_as_written: "600D Picton™"
+  volume_l: 2
+  weight_g: 290
+  dims_cm:
+    h: 15
+    w: 30
+    d: 5
+  units:
+    weight:
+      metric: { g: 290, from: maker }
+      imperial: { lb: 0.65, from: maker }
+    dims:
+      metric: { cm: [15, 30, 5], from: maker }
+      imperial: { in: [5.9, 11.8, 2], from: maker }
+  price:
+    amount: 139
+    currency: USD
+    seller: minaal
+  warranty: "Lifetime."
+  colourways:
+  - name: Aoraki Black
+    shell: minaal-picton-600d-v2
+    page: minaal-crossbody-2-0
+  - name: Sierra Khaki
+    shell: minaal-picton-600d-v2
+    page: minaal-crossbody-2-0
+  checks:
+  - date: '2026-12-25'
+    source: minaal-crossbody-2-0
+    basis: page
+    method: US maker page for this size. Regular price for Aoraki Black, before any cart discount.
+    fields: [name, volume_l, weight_g, dims_cm, fabric.shell, colourways, price]
+  - date: '2026-12-26'
+    source: minaal-crossbody-2-0
+    basis: page
+    method: 'Maker product page: "covered by our lifetime warranty".'
+    fields: [warranty]
+  card:
+    opens: null
+    laptop_access: null
+    laptop_fits: null
+    zips: []
+    max_load: null
+    hip_belt: null
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets: null
+    hidden_pocket:
+      value: true
+      basis: page
+      source: minaal-crossbody-2-0
+      read: '2026-12-25'
+      quote: "2 x secret pockets keep your valuables safe yet accessible."
+    luggage_pass_through: null
+features:
+- id: minaal-crossbody-2-0-feature
+  text: "The strap stretches where it meets the bag so it gives as you move."
+  scope: design
+  status: approved
+  sources:
+  - minaal-crossbody-2-0
+  applies_to:
+  - minaal-crossbody-2-0-picton
+claims: []

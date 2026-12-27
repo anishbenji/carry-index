@@ -158,7 +158,7 @@ variants:
           - aer-gym-tote-2
       laptop_fits: null
       zips:
-        - words: YKK® zippers
+        - words: YKK zips
           basis: page
           source: aer-gym-tote-2
           read: '2026-12-11'
@@ -293,7 +293,7 @@ variants:
           - aer-gym-tote-2-x-pac
       laptop_fits: null
       zips:
-        - words: YKK® zippers
+        - words: YKK zips
           basis: page
           source: aer-gym-tote-2-x-pac
           read: '2026-12-11'

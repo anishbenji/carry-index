@@ -208,6 +208,72 @@ describe("the cards of a numbered list's other pages", () => {
   });
 });
 
+type Tree = [string, Record<string, string>, ...unknown[]];
+describe("a card that holds what no card may", () => {
+  const LAST = "bag-synthetic-pack-30";
+  let last: Tree | undefined;
+  /** Sends the data file with its last card changed, once: pages of earlier tests ask for it again on Back. */
+  const spoil = (change: (card: Tree) => void) => {
+    last = undefined;
+    const send = fetch;
+    vi.stubGlobal("fetch", async (url: string) => {
+      const response = await send(url);
+      if (last || url.includes("index")) return response;
+      const file = (await response.json()) as { cards: Tree[] };
+      last = file.cards.at(-1);
+      if (last?.[1].id !== LAST) throw new Error("no last card");
+      change(last);
+      return { ok: true, json: async () => file };
+    });
+  };
+
+  const bad = [
+    ["a script", ["script", {}, "1"], /may not hold <script>/],
+    ["an event handler", ["p", { onclick: "x()" }], /may not hold the attribute onclick/],
+    ["a script address", ["a", { href: "javascript:x()" }], /may not hold href=/],
+  ] as const;
+  const ways = [
+    ["a filter", () => pill("Nylon").click()],
+    ["a sort", () => sort("weight-desc")],
+    ["a page turn", () => turnTo(2)],
+    [
+      "an address that names it",
+      () => {
+        history.pushState(null, "", `/backpacks#${LAST}`);
+        window.dispatchEvent(new PopStateEvent("popstate"));
+      },
+    ],
+  ] as const;
+  for (const [what, node, message] of bad)
+    it.each(ways)(`is not made, with ${what} deep inside it, by %s`, async (_, act) => {
+      spoil((card) => card.push(["div", {}, ["div", {}, node]]));
+      start();
+      await settle();
+      expect(net.asked).toEqual(["index", "data"]);
+      const before = shown();
+      // The next choice finds the card still unmade.
+      for (const choose of [act, () => sort("weight-desc")]) {
+        expect(choose).toThrow(message);
+        await settle();
+        expect(shown()).toEqual(before);
+        expect(document.querySelector(`.cards #${LAST}, .cards script, .cards [onclick]`)).toBeNull();
+      }
+      // This page still hears Back in the tests that follow.
+      last?.pop();
+    });
+
+  it("is refused on arrival when its own element does, as that is used at once", async () => {
+    spoil((card) => {
+      card[1].onclick = "x()";
+    });
+    start();
+    await settle();
+    expect(net.asked).toEqual(["index", "data"]);
+    expect(button("Load 10 more cards")).toBeDefined();
+    expect(shown()).toEqual(numbers(1, 20));
+  });
+});
+
 describe("a choice made before the other pages' cards are in", () => {
   it("registers at once, says so, and draws the list and address once the cards are here", async () => {
     net.held.add("index");

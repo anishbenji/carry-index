@@ -130,7 +130,7 @@ variants:
         quote: Laptop compartment fits 13–14" MacBook Air/Pro
       laptop_fits: null
       zips:
-        - words: Premium YKK zippers and Duraflex buckles
+        - words: Premium YKK zips and Duraflex buckles
           basis: page
           source: tomtoc-navigator-t24-7l
           read: '2026-12-10'

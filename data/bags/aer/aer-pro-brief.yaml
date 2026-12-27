@@ -149,7 +149,7 @@ variants:
           - aer-pro-brief
       laptop_fits: null
       zips:
-        - words: YKK® zippers
+        - words: YKK zips
           basis: page
           source: aer-pro-brief
           read: '2026-12-11'

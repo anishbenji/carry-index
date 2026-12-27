@@ -120,7 +120,7 @@ variants:
       laptop_access: null
       laptop_fits: null
       zips:
-        - words: Water-resistant YKK® zippers
+        - words: Water-resistant YKK zips
           basis: page
           source: waterfield-traverse-sling
           read: '2026-12-11'
@@ -215,7 +215,7 @@ variants:
       laptop_access: null
       laptop_fits: null
       zips:
-        - words: Water-resistant YKK® zippers
+        - words: Water-resistant YKK zips
           basis: page
           source: waterfield-traverse-sling
           read: '2026-12-11'

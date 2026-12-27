@@ -3,7 +3,8 @@ export type Test = [number, number, string | number, string | number];
 export type Pair = [string, string];
 export type Piece = [Test[] | 0 | 4 | 5, string, number | "inf", number, Pair | 0, Pair | 0];
 export type Row = [string, string, string | null, string[], Piece, Piece];
-export type Bag = [number[], number, string, string];
+/** Sides, grams, the date the size was checked and, when it differs, the date the weight was. */
+export type Bag = [number[], number, string, string?];
 export function compare(rule: Piece[0], cm: number[]) {
   let rank = 3,
     gap = -Infinity,
@@ -27,8 +28,7 @@ export function compare(rule: Piece[0], cm: number[]) {
 }
 export default function airlines(
   panel: HTMLElement,
-  { rows, bags, help }: Rules,
-  slug: string,
+  { rows, bag: versions, help }: Rules,
   version: () => number,
   add: typeof import("./fit.ts").add,
   draw: (counts: number[][]) => void,
@@ -132,7 +132,7 @@ export default function airlines(
         q.focus();
       };
 
-    bag = bags[slug]?.[version()] as Bag;
+    bag = versions[version()] as Bag;
     const [sides, g] = bag;
     const cm = [...sides, sides.reduce((a, b) => a + b)];
     const j = document.documentElement.dataset.units ? 1 : 0,
@@ -209,7 +209,7 @@ export default function airlines(
       index++;
     }
     status.textContent = matches.length
-      ? `${old(bag[2], 180) || old(bag[3], 180) ? "Old bag check · " : ""}${index} of ${matches.length} airlines`
+      ? `${old(bag[2], 180) || (bag[3] && old(bag[3], 180)) ? "Old bag check · " : ""}${index} of ${matches.length} airlines`
       : "No airlines match.";
     say(picked);
     more.hidden = index === matches.length;
