@@ -1954,7 +1954,6 @@ troubadour-fortiweave:
     basis: page
     method: Fabric line in the maker's page data; the visible text says water-resistant fabric
     fields: [name]
-
 bellroy-dura-polyester:
   name: Dura Polyester
   maker: Bellroy
@@ -1971,3 +1970,42 @@ bellroy-dura-polyester:
     method: The catalogue record behind the maker's product page, by colour
     fields: [name]
     note: The maker names the fabric Dura Polyester. No denier, coating or mill.
+recycled-dura-weave:
+  name: Recycled Dura Weave
+  maker: Bellroy
+  family: polyester
+  fibre: recycled polyester
+  uhmwpe_role: none
+  uhmwpe_content:
+    published: false
+    statement: Bellroy lists Dura Weave under recycled polyester and describes it as tear-resistant and light.
+    source: https://bellroy.com/our-materials
+  in_uhmwpe_section:
+    decision: not-applicable
+    reasons: Recycled Dura Weave is outside the UHMWPE section.
+canva-weave:
+  name: Canva Weave
+  maker: Bellroy
+  family: polyester
+  fibre: recycled polyester
+  uhmwpe_role: none
+  uhmwpe_content:
+    published: false
+    statement: Bellroy lists Canva Weave under recycled polyester and describes a canvas-like matte finish with air-texturized yarn.
+    source: https://bellroy.com/our-materials
+  in_uhmwpe_section:
+    decision: not-applicable
+    reasons: Canva Weave is outside the UHMWPE section.
+thule-800d-nylon-polyester:
+  name: 800D nylon / polyester
+  maker: Mill not stated
+  family: nylon
+  fibre: nylon and polyester; the shares are not published
+  uhmwpe_role: none
+  uhmwpe_content:
+    published: false
+    statement: Thule specifies an 800D nylon and polyester fabric.
+    source: thule-subterra-2-backpack-21l
+  in_uhmwpe_section:
+    decision: not-applicable
+    reasons: Not a UHMWPE fabric.

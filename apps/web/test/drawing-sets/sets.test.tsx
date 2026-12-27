@@ -108,7 +108,9 @@ it("draws a card and the sharing image with the set of the version the bag opens
   expect(openingKey(pouch)).toBe(pouch.slug);
   const lighter = {
     ...pouch,
-    builds: pouch.builds.map((b) => (b.limited ? { ...b, weightGrams: 100 } : b)) as PublicModel["builds"],
+    builds: pouch.builds.map((b) =>
+      b.limited ? { ...b, limited: undefined, weightGrams: 100 } : b,
+    ) as PublicModel["builds"],
   };
   expect(openingKey(lighter)).toBe("example-edition-pouch#example-edition-pouch-white");
   expect(drawingPanels(lighter, sets).map(({ places }) => places)).toEqual([[1], [2, 3]]);
@@ -189,7 +191,9 @@ it("says how a list's drawings are scaled from the set each card draws", () => {
   const alone = { ...sets, [white]: { limit: own.limit, front: own.front } } as Record<string, DrawingSet>;
   const lighter = {
     ...pouch,
-    builds: pouch.builds.map((b) => (b.limited ? { ...b, weightGrams: 100 } : b)) as PublicModel["builds"],
+    builds: pouch.builds.map((b) =>
+      b.limited ? { ...b, limited: undefined, weightGrams: 100 } : b,
+    ) as PublicModel["builds"],
   };
   const [group] = combinedListings([lighter]);
   const note = (model: PublicModel) =>

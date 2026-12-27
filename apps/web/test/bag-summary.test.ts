@@ -33,6 +33,39 @@ it("opens on the lightest version with a photo, and keeps the lightest weight an
   expect(opened(undefined)).toEqual(["v-600", "v-700", "v-800", "v-900"]);
 });
 
+it.each<[string, { gone: number[]; limited?: number[]; pictured: number[] }, number[]]>([
+  [
+    "a lighter discontinued version of a bag still on sale",
+    { gone: [600], pictured: [600, 700, 800] },
+    [700, 800, 600],
+  ],
+  ["nothing on sale", { gone: [600, 700, 800], pictured: [700, 800] }, [700, 600, 800]],
+  ["photos of its discontinued version alone", { gone: [600], pictured: [600] }, [700, 800, 600]],
+  ["a lighter limited edition", { gone: [], limited: [600], pictured: [600, 700, 800] }, [700, 600, 800]],
+  ["photos of its limited edition alone", { gone: [], limited: [600], pictured: [600] }, [700, 600, 800]],
+  [
+    "a limited edition on sale and discontinued regular versions",
+    { gone: [600, 800], limited: [700], pictured: [600, 700, 800] },
+    [700, 600, 800],
+  ],
+  ["limited editions alone", { gone: [], limited: [600, 700, 800], pictured: [700, 800] }, [700, 600, 800]],
+])("opens on a version on sale, then a regular one, then one with a photo: %s", (_, bag, order) => {
+  const [build] = model.builds as [PublicModel["builds"][number]];
+  const discontinued = {
+    lastSeen: "2026-10-01",
+    archived: "https://web.archive.org/web/20261001/https://example.com/",
+  };
+  const builds = [800, 700, 600].map((weightGrams) => ({
+    ...build,
+    slug: `v-${weightGrams}`,
+    weightGrams,
+    ...(bag.gone.includes(weightGrams) && { discontinued }),
+    ...(bag.limited?.includes(weightGrams) && { limited: true as const }),
+  }));
+  const photos = bag.pictured.map((grams) => ({ ...PHOTO, versions: [{ slug: `v-${grams}`, name: `v-${grams}` }] }));
+  expect(modelSummary({ ...model, builds, photos }).versions.map((b) => b.weightGrams)).toEqual(order);
+});
+
 it("ranks only minimum-weight versions, counts tied bags once, and checks the other bags' maximum weights", () => {
   const ranks = rankBags([
     { slug: "a", low: 500, high: 1200 },
