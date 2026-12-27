@@ -2344,3 +2344,124 @@ robic-100d-recycled-riptide:
       method: Maker material specification
       fields:
         - name_as_written
+nylon-840d-recycled-carbonate:
+  name: 840D recycled ballistic nylon, carbonate coated
+  maker: Mill not stated
+  family: nylon
+  fibre: recycled nylon
+  construction: 840D recycled ballistic nylon with a carbonate coating
+  uhmwpe_role: none
+  uhmwpe_content:
+    published: false
+    statement: Not sold as a UHMWPE fabric.
+  in_uhmwpe_section:
+    decision: not-applicable
+    reasons: Not a UHMWPE fabric.
+  checks:
+    - date: '2026-12-27'
+      source: mystery-ranch-rip-ruck-15
+      basis: page
+      method: Maker's product page
+      fields:
+        - name_as_written
+nylon-400d-recycled:
+  name: 400D recycled nylon
+  maker: Mill not stated
+  family: nylon
+  fibre: recycled nylon
+  construction: 400D recycled nylon
+  uhmwpe_role: none
+  uhmwpe_content:
+    published: false
+    statement: Not sold as a UHMWPE fabric.
+  in_uhmwpe_section:
+    decision: not-applicable
+    reasons: Not a UHMWPE fabric.
+  checks:
+    - date: '2026-12-27'
+      source: topo-designs-commuter-backpack-25l
+      basis: page
+      method: Maker's product page
+      fields:
+        - name_as_written
+nylon-1000d-recycled:
+  name: 1000D recycled nylon
+  maker: Mill not stated
+  family: nylon
+  fibre: recycled nylon
+  construction: 1000D recycled nylon
+  uhmwpe_role: none
+  uhmwpe_content:
+    published: false
+    statement: Not sold as a UHMWPE fabric.
+  in_uhmwpe_section:
+    decision: not-applicable
+    reasons: Not a UHMWPE fabric.
+  checks:
+    - date: '2026-12-27'
+      source: topo-designs-commuter-backpack-25l
+      basis: page
+      method: Maker's product page
+      fields:
+        - name_as_written
+topo-designs-105d-recycled-ripstop:
+  name: 105D recycled nylon Oxford ripstop, TAF coated
+  maker: Mill not stated
+  family: nylon
+  fibre: recycled nylon
+  construction: 105D recycled nylon Oxford cloth ripstop face with interior x-rip and a TAF coating
+  uhmwpe_role: none
+  uhmwpe_content:
+    published: false
+    statement: Not sold as a UHMWPE fabric.
+  in_uhmwpe_section:
+    decision: not-applicable
+    reasons: Not a UHMWPE fabric.
+  checks:
+    - date: '2026-12-27'
+      source: topo-designs-global-pro-backpack-24l
+      basis: page
+      method: Maker's product page
+      fields:
+        - name_as_written
+boundary-supply-nylon-400d-tpu:
+  name: 400D coated nylon
+  maker: Boundary Supply; mill not stated
+  family: nylon
+  fibre: nylon
+  construction: 400D nylon with a TPU coating and a DWR finish
+  uhmwpe_role: none
+  uhmwpe_content:
+    published: false
+    statement: Not sold as a UHMWPE fabric.
+  in_uhmwpe_section:
+    decision: not-applicable
+    reasons: Not a UHMWPE fabric.
+  checks:
+    - date: '2026-12-10'
+      source: boundary-supply-arris-hauler-35l
+      basis: page
+      method: Maker material specification
+      fields:
+        - name_as_written
+black-ember-cordura-rn66-velocity:
+  name: 420 Velocity CORDURA re/cor RN66
+  maker: CORDURA
+  family: nylon
+  fibre: recycled nylon
+  construction: 420 Velocity CORDURA re/cor RN66
+  uhmwpe_role: none
+  uhmwpe_content:
+    published: false
+    statement: Not sold as a UHMWPE fabric.
+  in_uhmwpe_section:
+    decision: not-applicable
+    reasons: Not a UHMWPE fabric.
+  note: Black Ember writes 420 without the word denier.
+  checks:
+    - date: '2026-12-10'
+      source: black-ember-kompak-ember-orange
+      basis: page
+      method: Maker material specification
+      fields:
+        - name_as_written
