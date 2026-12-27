@@ -83,6 +83,11 @@ describe("a bag that expands or compresses", () => {
     expect(all(clip?.[2] as Shape[]).some(([, attrs]) => attrs["data-m"] === "grows")).toBe(true);
   });
 
+  it("keeps the exact width of a bar the edge doesn't cut", async () => {
+    const { marks } = await render([...ruler, bag("both", 35, [1500, 1900], 45)]);
+    expect(marks("both").upright.map((b) => b.width)).toEqual([3.3]);
+  });
+
   it.each([278, 348, 1082])(
     "ends at the plot's edge on a short list, with no mark past it, at %i px",
     async (width) => {
@@ -183,11 +188,13 @@ describe("the chart's data for a bag with other volumes", () => {
   });
   const chart = async (...builds: [PublicBuild, ...PublicBuild[]]) => {
     // Two more bags carry the axis past the volumes below: a mark beyond it isn't drawn.
-    const axis = [20, 50].map((capacityLitres) => ({
-      ...base,
-      slug: `at-${capacityLitres}`,
-      builds: [version("plain", 2050, { capacityLitres })] as const,
-    }));
+    const axis = [20, 50].map(
+      (capacityLitres): PublicModel => ({
+        ...base,
+        slug: `at-${capacityLitres}`,
+        builds: [version("plain", 2050, { capacityLitres })],
+      }),
+    );
     const { files, frame } = await weightAssets([{ ...base, builds }, ...axis]);
     const text = files.get(frame.url.slice(1)) ?? "";
     const picture = files.get(frame.wide.slice(1)) ?? "";

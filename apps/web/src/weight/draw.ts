@@ -298,14 +298,14 @@ export async function draw(
     const a: Shape[] = [];
     for (const { x, y, w, h } of s.bars) {
       // Its rounded end is 3 px past the plot, which clips it: a flat end shows that the bar goes on.
-      const from = clamp(x, L - 3, R + 3);
+      const from = Math.max(x, L - 3);
       a.push([
         "rect",
         {
           class: "range-bar",
           x: from,
           y,
-          width: clamp(x + w, L - 3, R + 3) - from,
+          width: Math.min(w - (from - x), R + 3 - from),
           height: h,
           rx: 2,
           stroke: "currentColor",
