@@ -200,6 +200,8 @@ export interface Drawing {
   aspect?: number;
   /** A ¾ view's row in `ISO_SHARES`. */
   share?: number;
+  /** A ¾ view's row in `ISO_BODY_LENGTHS`. */
+  body?: number;
   /** A view of a bag drawn at an angle, whose lines run along the bag's own axes. Absent for a level or unmeasured bag. */
   tilt?: Tilt;
 }
@@ -1425,6 +1427,13 @@ export const ISO_SHARES: Readonly<Record<string, number>> = {
   "peak-design-travel-duffel-50l": 1.166,
   "thule-aion-duffel-35l": 0.821,
 };
+
+/**
+ * The bags whose straps or handles stand differently in the front and the ¾, by drawing folder, with the length of the
+ * body along its own long side in the ¾: in the drawing's units, straps and handles left out, read by a person and
+ * checked by another model. That body is drawn as long as the front's body (ADR-0061).
+ */
+export const ISO_BODY_LENGTHS: Readonly<Record<string, number>> = {};
 
 /**
  * Checks the `view`'s own body box, where it has one, against its drawing's `viewBox`: measured on that very viewBox, all
