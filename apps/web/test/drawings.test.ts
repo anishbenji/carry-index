@@ -1074,6 +1074,10 @@ describe("loadDrawings", () => {
       ],
       // Drawn as its photo has it, taller than the 60 mm published for these two; the X-Pac's 64 mm is near enough.
       "evergoods-civic-access-pouch-0-5l": ["civic-access-pouch-0-5l", "civic-access-pouch-0-5l-waxed-canvas"],
+      "evergoods-civic-access-sling-2l": [
+        "evergoods-civic-access-sling-2l-ballistic-840d",
+        "evergoods-civic-access-sling-2l-x-pac-x42",
+      ],
       "niid-neo-n1l": ["niid-neo-n1l-neo-shield"],
       "peak-design-travel-duffel-50l": ["travel-duffel-50l-versa-shell-600d", "travel-duffel-50l-x-pac-vx21"],
       "peak-design-travel-duffel-65l": ["travel-duffel-65l-versa-shell-600d"],
