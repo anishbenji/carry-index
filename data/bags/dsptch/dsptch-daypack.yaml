@@ -36,9 +36,9 @@ model:
   photos: []
   reviews: []
   pitch:
-    text: A USA-made work backpack with a clean front and gear rings along the sides.
+    text: A USA-made backpack for commuting and the office, with D-rings for clipping on gear.
     basis: ours
-    decided: '2026-12-16'
+    decided: '2026-12-27'
     source: dsptch-daypack-x-pac-x10
 variants:
 - id: dsptch-daypack-x-pac-x10

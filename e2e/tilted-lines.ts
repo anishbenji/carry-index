@@ -1,7 +1,7 @@
 import { BODY_BOXES, BODY_CENTRES, DRAWINGS } from "../apps/web/src/drawings.ts";
 import { modelSummary } from "../apps/web/src/view.ts";
 import type { PublicBuild, PublicModel } from "../packages/schema/src/public.ts";
-import { bagOfSet, setPanel } from "./drawing-catalogue.ts";
+import { bagOfSet, drawingFrames, setPanel } from "./drawing-catalogue.ts";
 import type { TiltedBody } from "./tilted-fixture.ts";
 
 /** The bodies of the live bags drawn at an angle, by their set in `DRAWINGS`: their lines run along the bag, so `tiltedLines` reads them. */
@@ -11,7 +11,7 @@ for (const [key, code] of Object.entries(DRAWINGS))
     const box = BODY_BOXES[code]?.[view];
     const centre = BODY_CENTRES[code]?.[view];
     if (box?.[3] === undefined || !centre) continue;
-    TILTED[key] = { ...TILTED[key], [view]: { box, centre } };
+    TILTED[key] = { ...TILTED[key], [view]: { box, centre, frames: drawingFrames(code, view) } };
   }
 
 // A converted label can round to a whole centimetre. The line still uses the exact millimetres.
@@ -70,10 +70,16 @@ export async function tiltedLines({ bodies, sizes }: { bodies: typeof TILTED; si
     const mm = sizes[slug]?.mm;
     const body = bodies[slug]?.[view];
     if (!mm || !body) throw Error(`Missing measurements for ${slug} ${view}`);
-    const [top, bottom, [, , , height], angle = Number.NaN] = body.box;
+    const [top, bottom, frame, angle = Number.NaN] = body.box;
+    const { whole, trim } = body.frames ?? { whole: frame, trim: frame };
+    const [, , , height] = whole;
     const painted = image.getBoundingClientRect();
-    const scale = painted.height / height;
-    const centre = middleOf(painted);
+    const scale = painted.height / trim[3];
+    // The body was measured turned about the middle of its committed frame, wherever that is in the trimmed one.
+    const centre: Point = [
+      painted.left + (whole[0] + whole[2] / 2 - trim[0]) * scale,
+      painted.top + (whole[1] + whole[3] / 2 - trim[1]) * scale,
+    ];
     // How far along and below the bag's own axes a painted point is from the body's middle.
     const onBag = ([x, y]: Point) => {
       const [dx, dy] = [x - centre[0], y - centre[1]];

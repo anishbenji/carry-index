@@ -48,7 +48,7 @@ model:
     text: "A laptop backpack with zipped side pockets for wide water bottles."
     basis: ours
     decided: '2026-12-25'
-    source: pioneer-carry-panda-pack-xl
+    source: brooks-review-pioneer-panda-pack-xl
 variants:
 - id: pioneer-carry-panda-pack-xl-mandarin-840
   name: Panda Pack XL

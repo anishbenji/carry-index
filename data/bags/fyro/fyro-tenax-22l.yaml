@@ -37,9 +37,9 @@ model:
   photos: []
   reviews: []
   pitch:
-    text: A low-key CarbonLite work pack with a hatch for the things you reach for between stops.
+    text: A low-key CarbonLite work pack that expands when you need more room.
     basis: ours
-    decided: '2026-12-16'
+    decided: '2026-12-27'
     source: fyro-fyro-t22
 variants:
 - id: fyro-tenax-22l-carbonlite-330d

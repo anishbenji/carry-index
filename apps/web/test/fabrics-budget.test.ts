@@ -13,14 +13,14 @@ import {
   largestPassingSize,
   loadRouteBudgets,
 } from "../../../packages/checks/src/route-budgets.ts";
-import { listingGeometryCss } from "../build/drawings.ts";
 import { postOf } from "../build/journal.ts";
 import { CARDS_IN_HTML, fabricLists, isBackpack } from "../build/later-cards.ts";
 import * as inputs from "../build/load-site.ts";
 import { contentPages, loadContent } from "../build/notes.ts";
 import { CSS_BUDGET_BYTES } from "../build/site.ts";
 import { loadRenderer } from "../build/static-site.ts";
-import { DRAWING_BANDS, DRAWING_OVERRIDES, drawingScales } from "../src/drawing-scale.ts";
+import { openingKey } from "../src/drawing-sets.ts";
+import { tiltedCss } from "../src/drawings.ts";
 import { backpackFallbacks } from "../src/routes.ts";
 import config from "../vite.config.ts";
 import { shareDrawings } from "./share-drawings.ts";
@@ -192,23 +192,38 @@ it("keeps /sources/makers within its budget at 500 bags, and lists each under ev
   expect(at500).toBeLessThanOrEqual(largestPassingSize(budget));
 }, 60_000);
 
-/** The two real backpacks outside UHMWPE whose drawings add the most rules to that list's sheet, one after the other. */
+/**
+ * The two real backpacks outside UHMWPE that add the most to a list: each one's card as built, with the sizes its
+ * drawings are given in it, and its rules in the sheet, compressed.
+ */
 function heaviest(): string[] {
   if (!real) throw new Error("the real site was not built first");
   const { catalogue, drawings } = real;
   const all = catalogue.models.filter(isBackpack);
-  const listed = [...(fabricLists(catalogue.models)[0]?.models ?? [])];
-  const scales = drawingScales(all, drawings.sets, DRAWING_BANDS, DRAWING_OVERRIDES, listed);
-  const added: string[] = [];
-  for (let n = 0; n < 2; n++) {
-    const [next] = all
-      .filter(({ slug }) => !listed.some((model) => model.slug === slug))
-      .map((model) => ({ model, size: listingGeometryCss([...listed, model], drawings.sets, scales, true).length }))
-      .sort((a, b) => b.size - a.size);
-    if (!next) throw new Error("no backpack left to add");
-    listed.push(next.model);
-    added.push(next.model.slug);
-  }
+  const listed = new Set(fabricLists(catalogue.models)[0]?.models.map(({ slug }) => slug));
+  const cards = new Map(
+    ["", ...backpackFallbacks(all.length)]
+      .filter((part) => part !== "compare")
+      .flatMap((part) => {
+        const html = readFileSync(join(outDir, `${join("backpacks", part)}.html`), "utf8");
+        const list = html.slice(html.indexOf('<ol class="cards"'));
+        return list
+          .split(/(?=<li class="card")/)
+          .slice(1)
+          .map((card) => [/^<li class="card" id="bag-([^"]+)"/.exec(card)?.[1], card.split("</ol>")[0] ?? ""]);
+      }),
+  );
+  const added = all
+    .filter(({ slug }) => !listed.has(slug))
+    .map((model) => {
+      const card = cards.get(model.slug);
+      if (!card) throw new Error(`${model.slug}: no card on the built backpacks pages`);
+      return { slug: model.slug, size: compressed(card + tiltedCss([drawings.sets[openingKey(model)]])).gzip };
+    })
+    .sort((a, b) => b.size - a.size)
+    .slice(0, 2)
+    .map(({ slug }) => slug);
+  if (added.length < 2) throw new Error("no backpack left to add");
   return added;
 }
 

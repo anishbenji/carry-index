@@ -1,7 +1,6 @@
 import type { PublicModel } from "@cj/schema";
 import { render } from "@solidjs/web";
 import { describe, expect, it, vi } from "vitest";
-import { listingGeometryCss } from "../build/drawings.ts";
 import { BackpacksPage } from "../src/BackpacksPage.tsx";
 import {
   bagPxPerMm,
@@ -13,10 +12,10 @@ import {
   listingPairWidth,
   listingSet,
   listingViewHeight,
+  stripIsoHeight,
   viewSize,
 } from "../src/drawing-scale.ts";
 import type { Drawing, DrawingSet } from "../src/drawings.ts";
-import { listingGeometry } from "../src/listing-geometry.ts";
 import { FABRIC_PAGES } from "../src/routes.ts";
 
 import { CATALOGUE } from "./fixtures.ts";
@@ -210,14 +209,18 @@ describe("a drawing set's listing fit (LISTING_FIT)", () => {
       const widths = [...(card?.querySelectorAll(".view-front .dw svg") ?? [])].map((svg) => svg.getAttribute("width"));
       expect(widths).toContain(String(Math.round(((300 * at) / 500) * 10) / 10));
       expect(card?.querySelector(".view-iso img")?.getAttribute("height")).toBe(String(iso));
+      expect(card?.querySelector(".view-front .dh > span > svg")?.getAttribute("height")).toBe(String(at));
+      // The phone strip draws the ¾ at the row's height too, and every other bag's taller than its views.
+      const onStrip = (slug: string) =>
+        Number(root.querySelector(`[data-model="${slug}"] .view-iso .on-strip`)?.getAttribute("height"));
+      expect(onStrip("tall")).toBe(iso);
+      for (const [slug, mm] of [
+        ["short", 450],
+        ["mid", 470],
+      ] as const)
+        expect(onStrip(slug)).toBeGreaterThan(Math.round(mm * (shared?.pxPerMm ?? 0)));
       dispose();
     }
-    const css = listingGeometryCss(models, sets, scales);
-    const rule = (slug: string) => css.match(new RegExp(`\\[data-model="${slug}"\\] \\.draw\\{[^}]*--ht:([\\d.]+)px`));
-    expect(Number(rule("tall")?.[1])).toBe(viewSize(fitted.side, at).height);
-    // The phone strip draws the ¾ at the row's height too, and every other bag's ¾ as before.
-    expect(css).toContain(`[data-model="tall"] .draw .view-iso .im>:is(img,.drawing-space){height:${iso}px}`);
-    expect(css).not.toMatch(/data-model="(short|mid)"\] \.draw \.view-iso/);
   });
 });
 
@@ -246,7 +249,7 @@ describe("a drawing set's own ¾ height (LISTING_ISO)", () => {
     const at = height(scales, bag, 500);
     const listed = listingSet(bag, huge);
     expect(viewSize(listed.iso as Drawing, listingViewHeight(listed, "iso", at)).height).toBe(Math.round(at * 0.95));
-    expect(listingGeometry(bag, listed, at).isoHeight).toBe(Math.round(at * 0.95));
+    expect(viewSize(listed.iso as Drawing, stripIsoHeight(listed, at)).height).toBe(Math.round(at * 0.95));
   });
 
   it("stops the build for a row that draws the ¾ as it was", () => {

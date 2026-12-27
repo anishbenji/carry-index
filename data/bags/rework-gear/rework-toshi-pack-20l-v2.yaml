@@ -43,10 +43,10 @@ model:
   photos: []
   reviews: []
   pitch:
-    text: A compact work pack with small pockets up front and an open middle for the things you pack loose.
+    text: A compact work pack with a front pocket you can reach from either side.
     basis: ours
-    decided: '2026-12-16'
-    source: rework-gear-toshi-pack-20l-v2
+    decided: '2026-12-27'
+    source: nomads-nation-rework-toshi-pack-v2
 variants:
 - id: rework-toshi-pack-20l-v2-x-pac-x21
   name: Toshi Pack 20L V2 X-Pac X21/X42
