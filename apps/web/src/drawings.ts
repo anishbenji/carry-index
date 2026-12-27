@@ -171,6 +171,21 @@ export const DRAWINGS: Readonly<Record<string, string>> = {
   "bellroy-tech-kit": "bellroy-tech-kit",
   "bellroy-tech-kit-compact": "bellroy-tech-kit-compact",
   "bellroy-lite-tech-kit": "bellroy-lite-tech-kit",
+  "bellroy-transit-sling-5l": "bellroy-transit-sling-5l",
+  "bellroy-transit-workpack-20l": "bellroy-transit-workpack-20l",
+  "bellroy-transit-workpack-26l": "bellroy-transit-workpack-26l",
+  "bellroy-transit-workpack-pro-22l": "bellroy-transit-workpack-pro-22l",
+  "bellroy-transit-workpack-pro-28l": "bellroy-transit-workpack-pro-28l",
+  "bellroy-transit-travel-pack-pro": "bellroy-transit-travel-pack-pro",
+  "bellroy-classic-messenger-6l": "bellroy-classic-messenger-6l",
+  "bellroy-classic-messenger-13l": "bellroy-classic-messenger-13l",
+  "bellroy-classic-messenger-gaming-edition-8l": "bellroy-classic-messenger-gaming-edition-8l",
+  "thule-subterra-2-backpack-21l": "thule-subterra-2-backpack-21l",
+  "thule-subterra-2-backpack-27l": "thule-subterra-2-backpack-27l",
+  "thule-subterra-2-travel-backpack-26l": "thule-subterra-2-travel-backpack-26l",
+  "thule-subterra-2-convertible-carry-on-40l": "thule-subterra-2-convertible-carry-on-40l",
+  "alpaka-traverse-backpack-30l": "alpaka-traverse-backpack-30l",
+  "alpaka-traverse-backpack-38l": "alpaka-traverse-backpack-38l",
 };
 
 /** Required unless `BODY_CENTRES` declares one absent (`absentViews`). */
@@ -465,7 +480,7 @@ export const BODY_BOXES: Readonly<Record<string, BodyBoxes>> = {
     back: [61.0, 1027.0, [0, 0, 706, 1056]],
   },
   ao25v2: {
-    front: [61.0, 892.0, [290, 130, 635, 904]],
+    front: [73, 892, [290, 130, 635, 904]],
     side: [30.0, 855.0, [1406, 1211, 772, 887]],
     back: [20.0, 837.0, [230, 0, 584, 850]],
   },
@@ -1025,6 +1040,71 @@ export const BODY_BOXES: Readonly<Record<string, BodyBoxes>> = {
   "bellroy-lite-tech-kit": {
     front: [40.5, 2512.4, [0, 0, 3578, 2577]],
   },
+  "alpaka-traverse-backpack-30l": {
+    front: [125, 2372, [0, 0, 1707, 2500]],
+    side: [154, 2354, [0, 0, 2327, 2500]],
+    back: [125, 2372, [0, 0, 1876, 2500]],
+  },
+  "alpaka-traverse-backpack-38l": {
+    front: [125, 2372, [0, 0, 1829, 2500]],
+  },
+  "bellroy-classic-messenger-13l": {
+    front: [1049.1, 2532.6, [0, 0, 2506, 2569]],
+    side: [223.4, 2533.8, [0, 0, 2383, 2573]],
+    back: [1016.8, 2533.7, [0, 0, 2533, 2569]],
+  },
+  "bellroy-classic-messenger-6l": {
+    front: [1109.8, 2499.2, [0, 0, 2249, 2566]],
+    side: [37.6, 2299.2, [0, 0, 1972, 2573]],
+    back: [1116.4, 2531.7, [0, 0, 2223, 2566]],
+  },
+  "bellroy-classic-messenger-gaming-edition-8l": {
+    front: [1177.7, 2534.2, [0, 0, 2561, 2569]],
+    side: [38, 2536.8, [0, 0, 2291, 2573]],
+    back: [1177, 2532.4, [0, 0, 2613, 2569]],
+  },
+  "bellroy-transit-sling-5l": {
+    front: [222, 2540.7, [0, 0, 4200, 2577]],
+    back: [905.7, 2542.9, [0, 0, 4491, 2579]],
+  },
+  "bellroy-transit-travel-pack-pro": {
+    front: [175.3, 2535.2, [0, 0, 1669, 2573]],
+    side: [39.5, 2446.7, [0, 0, 1605, 2573]],
+    back: [210.5, 2535.8, [0, 0, 1650, 2573]],
+  },
+  "bellroy-transit-workpack-20l": {
+    front: [169.2, 2535.5, [0, 0, 1582, 2573]],
+    side: [36.2, 2367.2, [0, 0, 1437, 2573]],
+    back: [146.9, 2537.8, [0, 0, 1661, 2573]],
+  },
+  "bellroy-transit-workpack-26l": {
+    front: [131.5, 2533.7, [0, 0, 1607, 2573]],
+    back: [190, 2533.6, [0, 0, 1560, 2573]],
+  },
+  "bellroy-transit-workpack-pro-22l": {
+    front: [217.4, 2536.6, [0, 0, 1556, 2573]],
+    back: [225.9, 2535.9, [0, 0, 1589, 2573]],
+  },
+  "bellroy-transit-workpack-pro-28l": {
+    front: [218.5, 2534.6, [0, 0, 1555, 2573]],
+    back: [125.6, 2533.5, [0, 0, 1646, 2573]],
+  },
+  "thule-subterra-2-backpack-21l": {
+    front: [233, 2368, [0, 0, 1591, 2500]],
+    back: [241, 2362, [0, 0, 1592, 2500]],
+  },
+  "thule-subterra-2-backpack-27l": {
+    front: [280, 2368, [0, 0, 1684, 2500]],
+    back: [287, 2298, [0, 0, 1617, 2500]],
+  },
+  "thule-subterra-2-convertible-carry-on-40l": {
+    front: [176, 2366, [0, 0, 1726, 2500]],
+    back: [149, 2367, [0, 0, 1770, 2500]],
+  },
+  "thule-subterra-2-travel-backpack-26l": {
+    front: [234, 2367, [0, 0, 1755, 2500]],
+    back: [294, 2289, [0, 0, 1634, 2500]],
+  },
 };
 
 /** Where a view's width or depth line is centred: `[centre, width]`, the body's middle and the viewBox's width it was
@@ -1051,7 +1131,7 @@ export const BODY_CENTRES: Readonly<
   >
 > = {
   "carryology-essentials-sling": { front: [800, 1552], side: [334.5, 864], back: [753, 1514] },
-  "pioneer-carry-a4u-sling-2-0": { front: [533.5, 1042], side: [141, 244], back: [506, 983] },
+  "pioneer-carry-a4u-sling-2-0": { front: [518, 1042], side: [141, 244], back: [506, 983] },
   "aer-day-sling-4-max-ultra": { front: [456, 919], side: [189, 578], back: [555, 1122] },
   "able-carry-core-sling-plus": { front: [673, 1354], side: [228, 474], back: [698.5, 1364] },
   "rework-toshi-sling-6l-v2": { front: [653, 1306], side: [255.5, 512], back: [594, 1262] },
@@ -1121,7 +1201,7 @@ export const BODY_CENTRES: Readonly<
   "alpaka-flight-tote-m": { front: [878, 1755], side: null, back: [852.5, 1706] },
   "niid-neo-n1l": { front: [2548, 5021], side: null, back: [2398, 4928] },
   "niid-neo-n2": { front: [2126.5, 4239], side: [1044, 2088], back: [2067, 4164] },
-  "alpaka-flight-satchel": { front: [1840, 3680], side: null, back: [2082.5, 4054] },
+  "alpaka-flight-satchel": { front: [1905, 3680], side: null, back: [2082.5, 4054] },
   "alpaka-flight-sling-pro-2-5l": { front: [1998.5, 3877], side: null, back: [1872, 3938] },
   "aer-day-sling-4": { front: [1890.5, 3861], side: [1422, 2101], back: [2647.5, 5410] },
   "aer-pro-sling": { front: [2030.5, 3840], side: [750.5, 2693], back: [1577, 3387] },
@@ -1169,7 +1249,7 @@ export const BODY_CENTRES: Readonly<
   "bellroy-venture-ready-sling-4l": { front: [3236, 6596], side: [797.8, 1650] },
   "bellroy-venture-ready-sling-2-5l": { front: [3355.5, 6596], side: null, back: [2365, 4933] },
   "bellroy-venture-travel-crossbody-3l": { front: [1678, 3371], side: null, back: [1605, 3382] },
-  "bellroy-venture-messenger-16l": { front: [1391, 2776], side: null, back: [1328, 2658] },
+  "bellroy-venture-messenger-16l": { front: [1388, 2776], side: null, back: [1328, 2658] },
   "bellroy-venture-messenger-22l": { front: [1399.5, 2797], side: null, back: [1407, 2815] },
   "peak-design-travel-duffelpack-65l": { front: [800, 1600], side: [578.9, 1158], back: [1034, 2079] },
   "peak-design-travel-weekender-25l": { front: [1323, 2822], side: [1409, 2171], back: [1518, 2851] },
@@ -1217,6 +1297,21 @@ export const BODY_CENTRES: Readonly<
   "bellroy-tech-kit": { front: [2209.7, 4986], side: null, back: null },
   "bellroy-tech-kit-compact": { front: [1796, 4101], side: null, back: null },
   "bellroy-lite-tech-kit": { front: [1788.3, 3578], side: null, back: null },
+  "alpaka-traverse-backpack-30l": { front: [892, 1707], side: [644, 2327], back: [968, 1876] },
+  "alpaka-traverse-backpack-38l": { front: [894, 1829], side: null, back: null },
+  "bellroy-classic-messenger-13l": { front: [1211.5, 2506], side: [847.9, 2383], back: [1298.5, 2533] },
+  "bellroy-classic-messenger-6l": { front: [1124.2, 2249], side: [792.9, 1972], back: [1112.2, 2223] },
+  "bellroy-classic-messenger-gaming-edition-8l": { front: [1280.2, 2561], side: [819.6, 2291], back: [1312.6, 2613] },
+  "bellroy-transit-sling-5l": { front: [2238.1, 4200], side: null, back: [2070.4, 4491] },
+  "bellroy-transit-travel-pack-pro": { front: [808.5, 1669], side: [966.1, 1605], back: [855.4, 1650] },
+  "bellroy-transit-workpack-20l": { front: [770.6, 1582], side: [889.7, 1437], back: [867, 1661] },
+  "bellroy-transit-workpack-26l": { front: [778.3, 1607], side: null, back: [801.1, 1560] },
+  "bellroy-transit-workpack-pro-22l": { front: [775.1, 1556], side: null, back: [801, 1589] },
+  "bellroy-transit-workpack-pro-28l": { front: [759.8, 1555], side: null, back: [829.8, 1646] },
+  "thule-subterra-2-backpack-21l": { front: [799, 1591], side: null, back: [782, 1592] },
+  "thule-subterra-2-backpack-27l": { front: [843, 1684], side: null, back: [825, 1617] },
+  "thule-subterra-2-convertible-carry-on-40l": { front: [875, 1726], side: null, back: [871, 1770] },
+  "thule-subterra-2-travel-backpack-26l": { front: [879, 1755], side: null, back: [816, 1634] },
 };
 
 /** The views a set's `BODY_CENTRES` row declares it does not have. */
@@ -1266,7 +1361,7 @@ export const BODY_EDGES: Readonly<Record<string, BodyEdges>> = {
   "alpaka-elements-tech-case-mini": [26, 4206],
   "alpaka-flight-pouch": [978, 5332],
   "alpaka-flight-pouch-pro": [294, 4558],
-  "alpaka-flight-satchel": [92, 3588],
+  "alpaka-flight-satchel": [260, 3550],
   "alpaka-flight-sling-1l": [142, 3771],
   "alpaka-flight-sling-2l": [80, 3779],
   "alpaka-flight-sling-pro-2-5l": [188, 3809],
@@ -1279,7 +1374,7 @@ export const BODY_EDGES: Readonly<Record<string, BodyEdges>> = {
   "bellroy-tech-kit": [30, 4394],
   "bellroy-tech-kit-compact": [30, 3563],
   "bellroy-venture-hip-pack-1-5l": [1376, 5290],
-  "bellroy-venture-messenger-16l": [43, 2739],
+  "bellroy-venture-messenger-16l": [251, 2524],
   "bellroy-venture-messenger-22l": [40, 2759],
   "bellroy-venture-ready-duffel-40l": [34, 2096],
   "bellroy-venture-ready-duffel-55l": [35, 2108],
@@ -1318,11 +1413,15 @@ export const BODY_EDGES: Readonly<Record<string, BodyEdges>> = {
   "peak-design-travel-duffel-65l": [165, 3408],
   "peak-design-travel-duffel-80l": [33, 3285],
   "peak-design-travel-weekender-25l": [78, 2568],
-  "pioneer-carry-a4u-sling-2-0": [131, 938],
+  "pioneer-carry-a4u-sling-2-0": [142, 893],
   "rework-toshi-sling-6l-v2": [14, 1291],
   "thule-aion-duffel-35l": [240, 2740],
   "thule-aion-sling-2l": [361, 3549],
   "tomtoc-explorer-t21-s": [100, 614],
+  "bellroy-classic-messenger-13l": [157, 2266],
+  "bellroy-classic-messenger-6l": [28, 2222],
+  "bellroy-classic-messenger-gaming-edition-8l": [29, 2533],
+  "bellroy-transit-sling-5l": [461, 4015],
 };
 
 /** Throws unless the body's edges stand either side of its recorded middle, evenly to within 1 % of its width. */
@@ -1390,6 +1489,7 @@ export const DRAWING_FAMILIES: readonly {
     limit: 600,
     bags: ["peak-design-everyday-sling-3l", "peak-design-everyday-sling-6l", "peak-design-everyday-sling-10l"],
   },
+  { limit: 600, bags: ["bellroy-classic-messenger-6l", "bellroy-classic-messenger-13l"] },
 ];
 
 /**

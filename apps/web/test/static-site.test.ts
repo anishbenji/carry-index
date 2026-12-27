@@ -41,7 +41,7 @@ import {
   referenceName,
 } from "../src/listing-view.ts";
 import { FAMILIES } from "../src/pages.tsx";
-import { photoRules } from "../src/photos.ts";
+import { panelRules, photoRules } from "../src/photos.ts";
 import { BACKPACK_FALLBACK_FILE } from "../src/routes.ts";
 import { BOOT_SCRIPT_MAX_BYTES, bootScript, footerBootScript } from "../src/scripts/boot.ts";
 import { applyUnits } from "../src/scripts/controls-dom.ts";
@@ -298,8 +298,10 @@ const reviewedPhonePairs = [
   "aer-travel-pack-4-28l / ctactical-ct15-plus",
   "aer-travel-pack-4-35l / tortuga-travel-backpack-34l",
   "almond-oak-25l-v2 / bellroy-venture-ready-pack-26l",
+  "bellroy-transit-workpack-26l / thule-subterra-2-backpack-27l",
   "bellroy-venture-grab-pack-27l / cotopaxi-allpa-26l-daypack",
   "cotopaxi-allpa-28l-travel-pack / ctactical-ct21-lite",
+  "cotopaxi-allpa-28l-travel-pack / thule-subterra-2-backpack-27l",
   "cotopaxi-allpa-35l-travel-pack / fyro-levo-36l",
   "ctactical-ct15-lite / dsptch-daypack",
   "ctactical-ct15-lite / fyro-tenax-22l",
@@ -321,16 +323,20 @@ const reviewedPhonePairs = [
   "evergoods-civic-travel-bag-20l / goruck-bullet-ruck-double-compartment-18l",
   "evergoods-civic-travel-bag-26l / peak-design-travel-backpack-30l",
   "evergoods-mountain-panel-loader-22l / peak-design-city-backpack-22l",
+  "evergoods-mountain-panel-loader-22l / thule-subterra-2-backpack-21l",
   "evergoods-mountain-panel-loader-22l / ula-cicada-22l",
   "fyro-tenax-22l / pioneer-carry-threshold-pack",
   "fyro-tenax-22l / troubadour-apex-backpack-4-0-22l",
   "goruck-bullet-ruck-classic-15l / peak-design-city-backpack-15l",
   "goruck-bullet-ruck-laptop-16l / goruck-gr0-x-pac-16l",
   "matador-24l-adventure-pack / rework-toshi-pack-25l-v2",
+  "peak-design-city-backpack-22l / thule-subterra-2-backpack-21l",
   "peak-design-city-backpack-22l / ula-cicada-22l",
   "pioneer-carry-panda-pack / rework-toshi-pack-25l-v2",
   "pioneer-carry-panda-pack-xl / scarters-terminal-backpack-v1",
   "pioneer-carry-threshold-pack / troubadour-apex-backpack-4-0-22l",
+  "scarters-terminal-backpack-t2 / thule-subterra-2-travel-backpack-26l",
+  "scarters-terminal-backpack-v1 / thule-subterra-2-travel-backpack-26l",
 ];
 const reviewedWidePairs = [
   "aer-city-pack-2 / goruck-bullet-ruck-laptop-16l",
@@ -1231,15 +1237,17 @@ describe("staticSite", () => {
       models.filter((m) => m.builds.some((b) => b.shellFabrics.some((f) => fabric.test(f.style))));
     const aToZ = (a: string, b: string) => a.localeCompare(b, "en", { sensitivity: "base" });
     // Read off each version's main fabrics, so a mistake in the site's own fabric filter shows here.
+    const dcfBags = inFabric(/\b(?:DCF|Dyneema Composite Fabric)\b/i).length > 0;
     const families: Record<string, RegExp> = {
       canvas: /^canvas$/,
+      ...(dcfBags && { dcf: /^Dyneema Composite$/ }),
       ecopak: /^ECOPAK$/,
       graflyte: /^ALUULA$/,
       nylon: /^nylon$/,
       polyester: /^polyester$/,
-      uhmwpe: /^(?:ULTRA T?X|ALUULA|Axodyne|Ultradyne|Dyneema Composite)$/,
+      uhmwpe: /^(?:ULTRA(?: T?X)?|ALUULA|Axodyne|Ultradyne|Dyneema Composite)$/,
       "x-pac": /^X-Pac$/,
-      ultra: /^ULTRA T?X$/,
+      ultra: /^ULTRA(?: T?X)?$/,
     };
     const STATUS = /(?:^|, )(limited edition|discontinued)(?=, |$)/g;
     const listedOn = new Map<string, string[]>();
@@ -1384,11 +1392,7 @@ describe("staticSite", () => {
       const doc = parse(`fabrics/${id}.html`);
       const name = pages[id];
       const listsBags =
-        id === "graflyte" ||
-        id === "polyester" ||
-        id === "ultra" ||
-        (id === "dcf" && inFabric(/\b(?:DCF|Dyneema Composite Fabric)\b/i).length > 0) ||
-        name !== undefined;
+        id === "graflyte" || id === "polyester" || id === "ultra" || (id === "dcf" && dcfBags) || name !== undefined;
       expect(doc.querySelector("h2#fabric-bags") !== null, id).toBe(listsBags);
       expect(doc.querySelector('nav.toc a[href="#fabric-bags"]') !== null, id).toBe(listsBags);
       const said = [...doc.querySelectorAll("h2#fabric-bags + p")].filter(
@@ -1514,7 +1518,7 @@ describe("staticSite", () => {
     };
     const cited = (tag: string) => /\sdata-cite(?:=""|\s|>)/.test(tag);
     const anchors = (html: string) => [...html.matchAll(/(<a\b[^>]*>)([\s\S]*?)<\/a>/g)];
-    const isCopy = (anchor: RegExpMatchArray) => anchor[2]?.trim() === "archived copy";
+    const isCopy = (anchor: RegExpMatchArray) => anchor[2]?.replace("<wbr>", "").trim() === "archived copy";
     const sourceList = links(within(sources.get("fabrics/x-pac.html") ?? "", '<ol class="srclist">', "</ol>"));
     expect(sourceList.length).toBeGreaterThan(0);
     expect(sourceList.some(cited)).toBe(false);
@@ -1964,17 +1968,22 @@ describe("staticSite", () => {
       const most = maxBuilds(models.filter((other) => hasScopedSources(other) === scoped));
       const count = model.builds.length === 1 ? 1 : model.builds.length > 6 ? most : Math.min(6, most);
       expect(count, model.slug).toBeGreaterThanOrEqual(model.builds.length);
-      const sheet = bagStylesheet(model.photos?.length ? plainBag + photoBlock : plainBag, count, scoped);
-      const tiltRules = tiltedCss([sets[model.slug]]);
+      // A bag with a second drawing set shows each in a panel, in the photo block's column.
+      const panelKeys = drawingKeys([model]);
+      const panels = panelKeys.length > 1;
+      const sheet = bagStylesheet(model.photos?.length || panels ? plainBag + photoBlock : plainBag, count, scoped);
+      const tiltRules = tiltedCss(panelKeys.map((key) => sets[key]));
       const servedBag =
-        sheet + (sets[model.slug] || model.photos?.length ? tiltRules + photoRules([model], count) : "");
+        sheet +
+        (sets[model.slug] || model.photos?.length ? tiltRules + photoRules([model], count) : "") +
+        (panels ? panelRules(model) : "");
       const styles = [...html.matchAll(/<style>([\s\S]*?)<\/style>/g)].map((match) => match[1]);
       expect(styles, model.slug).toEqual([servedBag]);
       expect(html.includes("--a-m:")).toBe(false);
       for (const { slug } of models) expect(servedBag).not.toContain(slug);
       if (model.photos?.length) photoSheets.push(servedBag);
       else {
-        const key = [model.drawings.length > 0, tiltRules !== "", count, scoped].join("/");
+        const key = [model.drawings.length > 0, tiltRules !== "", panels, count, scoped].join("/");
         if (plainSheets.has(key)) expect(servedBag, model.slug).toBe(plainSheets.get(key));
         plainSheets.set(key, servedBag);
       }
