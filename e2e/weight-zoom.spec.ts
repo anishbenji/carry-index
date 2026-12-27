@@ -867,13 +867,14 @@ for (const list of LISTS)
         plot.evaluate((el: HTMLElement) =>
           ["", 'Verdana, "DejaVu Sans", sans-serif'].map((font) => {
             el.style.fontFamily = font;
-            const all = [...el.querySelectorAll(".plot-zoom > button")].map((button) => button.getBoundingClientRect());
+            const buttons = [...el.querySelectorAll(".plot-zoom > button")];
+            const all = buttons.map((button) => button.getBoundingClientRect());
+            const end = Math.max(...all.map((box) => box.right));
             const room = el.querySelector(".plot-zoom")?.getBoundingClientRect().right ?? 0;
+            // The last button may hang over the line's end by its negative margin.
+            const over = Number.parseFloat(getComputedStyle(buttons.at(-1) ?? el).marginRight);
             el.style.fontFamily = "";
-            return {
-              rows: new Set(all.map((box) => box.top)).size,
-              spare: room - Math.max(...all.map((box) => box.right)),
-            };
+            return { rows: new Set(all.map((box) => box.top)).size, spare: room - end - over };
           }),
         );
       const fits = async () => {
