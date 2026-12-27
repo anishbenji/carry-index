@@ -6,7 +6,6 @@ import { sitePages } from "../../build/site.ts";
 import { BackpacksPage } from "../../src/BackpacksPage.tsx";
 import { cardHrefs } from "../../src/Card.tsx";
 import { combinedListings } from "../../src/directory.ts";
-import { bagLayout, DRAWING_MIN_HEIGHT, panelLayouts } from "../../src/drawing-scale.ts";
 import { drawingPanels, openingKey } from "../../src/drawing-sets.ts";
 import type { DrawingSet } from "../../src/drawings.ts";
 import { BagPage } from "../../src/pages.tsx";
@@ -21,6 +20,7 @@ const sets: Record<string, DrawingSet> = Object.fromEntries(
     return [
       key,
       {
+        limit: code.includes("pouch") ? 300 : 800,
         front: view("front", size[1]),
         side: view("side", size[2]),
         back: view("back", size[1]),
@@ -61,12 +61,12 @@ it("draws each version with its own set, in the switch's panes", () => {
     expect(rest).toEqual([]);
     expect(own).toMatchObject({
       panes: "1 3",
-      caption: "Black, Olive · to scale",
+      caption: "Black, Olive · to scale, 5 cm grid",
       front: "/drawings/example-pouch/front.svg",
     });
     expect(white).toMatchObject({
       panes: "2",
-      caption: "White edition · to scale",
+      caption: "White edition · to scale, 5 cm grid",
       front: "/drawings/example-pouch-white/front.svg",
     });
     // Black and Olive differ in depth: each label follows its version's place in the switch, not in the set.
@@ -86,8 +86,8 @@ it("draws an expanding bag at both sizes as one version, and asks which size the
   mount(bagPage(pack), (doc) => {
     const [closed, open] = panelsOf(doc);
     expect([closed?.panes, open?.panes]).toEqual([null, null]);
-    expect(closed?.caption).toMatch(/^18.L · to scale$/);
-    expect(open?.caption).toMatch(/^40.L · to scale$/);
+    expect(closed?.caption).toMatch(/^18.L · to scale, 10 cm grid$/);
+    expect(open?.caption).toMatch(/^40.L · to scale, 10 cm grid$/);
     expect(closed?.sizes.join()).toMatch(/44.cm/);
     expect(open?.sizes.join()).toMatch(/62.cm/);
     expect(open?.sizes.join()).not.toMatch(/44.cm/);
@@ -127,12 +127,12 @@ it("draws a card and the sharing image with the set of the version the bag opens
   };
   expect(card(lighter)).toEqual({
     drawn: new Set(["example-pouch-white"]),
-    caption: "White edition · to scale",
+    caption: "White edition · to scale, 5 cm grid",
     height: expect.stringMatching(/^15.cm$/),
   });
   expect(card(pack)).toEqual({
     drawn: new Set(["example-roll"]),
-    caption: expect.stringMatching(/^18.L · to scale$/),
+    caption: expect.stringMatching(/^18.L · to scale, 10 cm grid$/),
     height: expect.stringMatching(/^44.cm$/),
   });
 });
@@ -144,28 +144,26 @@ it("leaves a bag with one set as it was", () => {
   }
 });
 
-/** A model with its panels, each set's front as many mm wide as given, else its bag's. */
-const layoutsOf = (model: PublicModel, wide = 0) => {
-  const drawn = Object.fromEntries(
-    Object.entries(sets).map(([key, set]) => [key, wide ? { ...set, front: { ...set.front, width: wide } } : set]),
-  );
-  return panelLayouts(model, drawingPanels(model, drawn));
-};
-
-it("draws both sizes of an expanding bag to one scale, the smaller tall enough to read on a phone", () => {
-  const [closed, open] = layoutsOf(pack);
-  expect(closed?.height).toBeGreaterThanOrEqual(DRAWING_MIN_HEIGHT);
-  expect(open?.height).toBe(Math.round(((closed?.height ?? 0) * 620) / 440));
-  mount(bagPage(pack), (doc) => {
-    const heights = [...doc.querySelectorAll('.media .v-fs img[src*="front"]')].map((img) =>
-      Number(img.getAttribute("height")),
+it("draws both sizes of an expanding bag to one scale, whichever of them is the wider", () => {
+  const heights = (width?: number) => {
+    const drawn = Object.fromEntries(
+      Object.entries(sets).map(([key, set]) => [
+        key,
+        { ...set, front: { ...set.front, width: width ?? set.front.width } },
+      ]),
     );
-    expect(heights).toEqual([closed?.height, open?.height]);
-  });
-  // Only one version's set shows at a time, so each keeps the layout it would have alone.
-  expect(layoutsOf(pouch)).toEqual(drawingPanels(pouch, sets).map(({ set }) => bagLayout(set, true)));
-  // Fronts too wide for the page at that scale would leave the smaller unreadable.
-  expect(() => layoutsOf(pack, 1500)).toThrow(/example-roll-pack: .*one scale/);
+    const page = () => (
+      <BagPage model={pack} panels={drawingPanels(pack, drawn)} references={CATALOGUE.references} drawing={undefined} />
+    );
+    return mount(page, (doc) =>
+      [...doc.querySelectorAll('.media img[src*="front"]')].map((img) => Number(img.getAttribute("height"))),
+    );
+  };
+  // 440 and 620 mm, 800 mm being 192 px on a list and 1.4 times that on the page.
+  expect(heights()).toEqual([148, 208]);
+  const [closed = 0, open = 0] = heights(1500);
+  expect(closed).toBeLessThan(148);
+  expect(Math.abs(open - (closed * 620) / 440)).toBeLessThanOrEqual(1);
 });
 
 it("keeps a card's drawing and its sizes true of the versions its caption names, whichever is chosen", () => {
@@ -174,7 +172,7 @@ it("keeps a card's drawing and its sizes true of the versions its caption names,
     () => <BackpacksPage {...(group && { group })} models={[pouch]} drawings={sets} />,
     (doc) => {
       const card = doc.querySelector(".card");
-      expect(text(card?.querySelector("figcaption"))).toBe("Black, Olive · to scale");
+      expect(text(card?.querySelector("figcaption"))).toBe("Black, Olive · to scale, 5 cm grid");
       const panes = [...(card?.querySelectorAll(".draw [data-bp]") ?? [])];
       // The white edition (2) has drawings of its own, on its page: the card keeps the black one's, with its depth.
       expect(panes.map((el) => [el.getAttribute("data-bp"), text(el)])).toEqual([
@@ -188,7 +186,7 @@ it("keeps a card's drawing and its sizes true of the versions its caption names,
 it("says how a list's drawings are scaled from the set each card draws", () => {
   const own = sets["example-edition-pouch"] as DrawingSet;
   const white = "example-edition-pouch#example-edition-pouch-white";
-  const alone = { ...sets, [white]: { front: own.front } };
+  const alone = { ...sets, [white]: { limit: own.limit, front: own.front } } as Record<string, DrawingSet>;
   const lighter = {
     ...pouch,
     builds: pouch.builds.map((b) => (b.limited ? { ...b, weightGrams: 100 } : b)) as PublicModel["builds"],
@@ -212,8 +210,7 @@ it("says how a list's drawings are scaled from the set each card draws", () => {
     (doc) => {
       const [, front] = [...doc.querySelectorAll(".media > figure")];
       expect(front?.querySelectorAll("img")).toHaveLength(1);
-      expect(front?.querySelector(".vsw")).toBeNull();
-      expect(text(front?.querySelector("figcaption"))).toBe("White edition · to scale");
+      expect(text(front?.querySelector("figcaption"))).toBe("White edition · to scale, 5 cm grid");
     },
   );
 });

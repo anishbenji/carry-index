@@ -3,7 +3,7 @@ import type { JSX } from "@solidjs/web";
 import { render } from "@solidjs/web";
 import { describe, expect, it } from "vitest";
 import { BackpacksPage } from "../src/BackpacksPage.tsx";
-import { cardHrefs, largestView } from "../src/Card.tsx";
+import { cardHrefs } from "../src/Card.tsx";
 import { chartName } from "../src/chart.ts";
 import { filterModels, TYPE_SECTIONS, versionTokens } from "../src/directory.ts";
 import type { HomeCount } from "../src/HomePage.tsx";
@@ -370,6 +370,7 @@ describe("SiteLayout", () => {
 });
 
 const DRAWING = {
+  limit: 600 as const,
   front: { src: "/drawings/expk/sketch/expk-sketch-front.svg", width: 300, height: 400 },
   side: { src: "/drawings/expk/sketch/expk-sketch-side.svg", width: 120, height: 400 },
 };
@@ -527,7 +528,7 @@ describe("UHMWPE backpacks", () => {
     }
   });
 
-  it("shows the front and side drawings where a model has them, to one height scale, and marks missing drawings", () => {
+  it("shows the front and side drawings where a model has them, to its class's scale, and marks missing drawings", () => {
     const { root, done } = listing();
     try {
       const [withDrawing, without] = [...root.querySelectorAll("ol.cards > li")];
@@ -535,8 +536,9 @@ describe("UHMWPE backpacks", () => {
       expect(
         imgs.map((img) => [img.getAttribute("src"), img.getAttribute("width"), img.getAttribute("height")]),
       ).toEqual([
-        [DRAWING.front.src, "219", "292"],
-        [DRAWING.side.src, "88", "292"],
+        // 457 mm at 0.32 px a mm.
+        [DRAWING.front.src, "110", "146"],
+        [DRAWING.side.src, "44", "146"],
       ]);
       expect(imgs.map((img) => img.getAttribute("alt"))).toEqual(["", ""]);
       expect(without?.querySelector(".draw img")).toBeNull();
@@ -1037,7 +1039,7 @@ describe("BagPage", () => {
         ".buy",
         ".bsw label",
         "[data-bsw-status]",
-        ".v-fs .vw:first-child .dim",
+        ".view-front .dim",
         ".fig-cap > span",
         ".ataglance",
         "h4",
@@ -1258,11 +1260,11 @@ describe("body corrections on the drawings", () => {
       const card = root.querySelector("ol.cards > li");
       const imgs = [...(card?.querySelectorAll(".draw img") ?? [])];
       expect(imgs.map((img) => [img.getAttribute("width"), img.getAttribute("height")])).toEqual([
-        ["222", "296"],
-        ["85", "282"],
+        ["115", "153"],
+        ["44", "146"],
       ]);
       const strut = card?.querySelector(".dh svg");
-      expect([strut?.getAttribute("height"), strut?.getAttribute("aria-hidden")]).toEqual(["282", "true"]);
+      expect([strut?.getAttribute("height"), strut?.getAttribute("aria-hidden")]).toEqual(["146", "true"]);
     } finally {
       done();
     }
@@ -1320,19 +1322,20 @@ describe("body corrections on the drawings", () => {
     }
   });
 
-  it("sizes the bag page's sketches' bodies to 160 px, a corrected view by its factor, with its own aspect ratio", () => {
+  it("sizes the bag page's sketches' bodies by the bag's height, a corrected view by its factor, with its own aspect ratio", () => {
     const model = CATALOGUE.models[0];
     if (!model) throw new Error("fixture has no model");
+    // 457 mm in the 60 cm class, 192 px for 600 mm on a list and 1.4 times that here.
     for (const [drawing, front] of [
-      [DRAWING, ["120", "160"]],
-      [SCALED, ["126", "168"]],
+      [DRAWING, ["154", "205"]],
+      [SCALED, ["162", "215"]],
     ] as const) {
       const { root, done } = mount(() => <BagPage model={model} drawing={drawing} {...FROM_CATALOGUE} />);
       try {
         const imgs = [...root.querySelectorAll(".draw img")];
         expect(imgs.map((img) => [img.getAttribute("width"), img.getAttribute("height")])).toEqual([
           front,
-          ["48", "160"],
+          ["62", "205"],
         ]);
       } finally {
         done();
@@ -1356,7 +1359,7 @@ describe("NotFoundPage", () => {
 });
 
 describe("review round 5", () => {
-  it("lazy-loads the listing cards' sketches but not the bag page's, whose largest view on a phone is fetched first (LCP)", () => {
+  it("lazy-loads the listing cards' sketches but not the bag page's, whose front is fetched first (LCP)", () => {
     const listing = mount(() => (
       <BackpacksPage
         fabric={FABRIC_PAGES[0]}
@@ -1400,7 +1403,7 @@ describe("review round 5", () => {
     }
   });
 
-  it("shows front and back without a side slot and keeps the ¾ switch and depth figure", () => {
+  it("shows front, back and ¾ without a side slot and keeps the depth figure", () => {
     const base = CATALOGUE.models[0];
     if (!base) throw new Error("fixture has no model");
     const model: PublicModel = {
@@ -1426,58 +1429,30 @@ describe("review round 5", () => {
         "/open.svg",
       ]);
       expect(bag.root.querySelector(".draw figure:last-child figcaption")?.textContent).toBe("Inside");
-      expect(bag.root.querySelector(".v-fs img")?.getAttribute("fetchpriority")).toBe("high");
-      expect(bag.root.querySelector(".vsw")?.textContent).toContain("¾ view");
+      expect(bag.root.querySelector(".view-front img")?.getAttribute("fetchpriority")).toBe("high");
+      expect([...bag.root.querySelectorAll(".drawing-strip .vlab")].map(text)).toEqual(["Front", "Back", "¾"]);
       expect(bag.root.querySelector(".card-info")?.textContent).toContain("46 cm × 28 cm × 13 cm");
     } finally {
       bag.done();
     }
   });
 
-  it("leaves the bag page's back and ¾ views to load when their switch shows them", () => {
+  it("loads the bag page's first two views at once and leaves the back and ¾ until they come near", () => {
     const model = CATALOGUE.models[0];
     if (!model) throw new Error("fixture has no model");
     const drawing = { ...DRAWING, back: DRAWING.front, iso: DRAWING.side };
     const bag = mount(() => <BagPage model={model} drawing={drawing} {...FROM_CATALOGUE} />);
     try {
-      const loading = (pair: string) =>
-        [...bag.root.querySelectorAll(`${pair} img`)].map((img) => [
-          img.getAttribute("loading"),
-          img.getAttribute("fetchpriority"),
-        ]);
-      expect(loading(".v-fs")).toEqual([
-        [null, "high"],
-        [null, null],
+      const loading = [...bag.root.querySelectorAll(".drawing-strip img")].map((img) => [
+        img.closest(".vw")?.querySelector(".vlab")?.textContent,
+        img.getAttribute("loading"),
+        img.getAttribute("fetchpriority"),
       ]);
-      expect(loading(".v-bi")).toEqual([
-        ["lazy", null],
-        ["lazy", null],
-      ]);
-      expect(bag.root.querySelectorAll(".vsw input[type=checkbox]")).toHaveLength(1);
-    } finally {
-      bag.done();
-    }
-  });
-
-  it("gives the bag page's side view the high priority when it is drawn larger on a phone (P-9)", () => {
-    const model = CATALOGUE.models[0];
-    if (!model) throw new Error("fixture has no model");
-    const drawing = {
-      front: { src: "/drawings/expk/sketch/expk-sketch-front.svg", width: 628, height: 988 },
-      side: { src: "/drawings/expk/sketch/expk-sketch-side.svg", width: 627, height: 976 },
-    };
-    const bag = mount(() => <BagPage model={model} drawing={drawing} {...FROM_CATALOGUE} />);
-    try {
-      const imgs = [...bag.root.querySelectorAll(".draw img")];
-      expect(
-        imgs.map((img) => [
-          img.getAttribute("loading"),
-          img.getAttribute("fetchpriority"),
-          img.getAttribute("decoding"),
-        ]),
-      ).toEqual([
-        [null, null, "async"],
-        [null, "high", null],
+      expect(loading).toEqual([
+        ["Front", null, "high"],
+        ["Side", null, null],
+        ["Back", "lazy", null],
+        ["¾", "lazy", null],
       ]);
     } finally {
       bag.done();
@@ -1485,23 +1460,7 @@ describe("review round 5", () => {
   });
 });
 
-describe("largestView", () => {
-  const view = (width: number, height: number) => ({ src: "/x.svg", width, height });
-
-  it("picks the view drawn wider at the shared height, the front on a tie", () => {
-    expect(largestView({ front: view(628, 988), side: view(627, 976) })).toBe("side");
-    expect(largestView({ front: view(630, 901), side: view(546, 887) })).toBe("front");
-    expect(largestView({ front: view(600, 900), side: view(400, 600) })).toBe("front");
-  });
-
-  it("counts a view's body correction, which draws it larger or smaller than the shared height", () => {
-    const front = view(600, 900);
-    const side = view(630, 900);
-    expect(largestView({ front, side })).toBe("side");
-    expect(largestView({ front: { ...front, scale: 1.1 }, side })).toBe("front");
-    expect(largestView({ front, side: { ...side, scale: 0.9 } })).toBe("front");
-  });
-
+describe("the filter panel and the header's switches", () => {
   it("offers every maker and fabric with its pack count when the UHMWPE filter panel opens", () => {
     const previous = location.href;
     history.replaceState(null, "", "/backpacks/uhmwpe");

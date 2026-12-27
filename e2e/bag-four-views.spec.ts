@@ -4,7 +4,7 @@ import { exportedDrawingSets, recordedViews, setDrawings, setPanel } from "./dra
 import { setPath, showSet } from "./drawing-set-page.ts";
 import { gotoReady } from "./ready.ts";
 
-test("every desktop bag page stacks its declared drawings with no switch, and the panel ends at its bar", {
+test("every desktop bag page shows all its declared drawings apart, and the panel ends at its bar", {
   tag: "@once",
 }, async ({ page }) => {
   test.setTimeout(120_000);
@@ -31,7 +31,6 @@ test("every desktop bag page stacks its declared drawings with no switch, and th
           named + (extra.label ?? "Packed"),
         );
       }
-      await expect(draw.locator(".vsw"), where).toBeHidden();
       const boxes = await drawings.evaluateAll((images) =>
         images.map((image) => {
           const { left, right, top, bottom } = image.getBoundingClientRect();
@@ -45,7 +44,7 @@ test("every desktop bag page stacks its declared drawings with no switch, and th
           expect(apart, `${where}: drawings ${i + 1} and ${i + j + 2} are apart`).toBe(true);
         }
       }
-      const bars = page.locator("div.card :is(.draw,.unscaled-panel):visible .fig-cap");
+      const bars = page.locator("div.card :is(.draw,.unscaled-panel):visible .fig-cap:visible");
       await expect(bars, where).toHaveCount(1 + extras.length);
       const below = await draw.evaluate((panel) => {
         const bar = [...panel.querySelectorAll(".fig-cap")].at(-1);

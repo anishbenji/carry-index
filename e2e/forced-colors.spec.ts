@@ -98,15 +98,6 @@ test("forced colours keep pressed toggles and checked pills distinct from the ot
 
     const builds = page.locator(".card .bsw").first().locator(".pill");
     await expectStateShown(builds.first(), builds.nth(1), `${theme}: build pill`);
-
-    await page.setViewportSize({ width: 390, height: 844 });
-    await open(page, BAG, theme);
-    const views = page.locator(".vsw");
-    await views.locator("input").uncheck();
-    await page.mouse.move(0, 0);
-    const unchecked = await style(views, "background-color");
-    await views.locator("input").check();
-    await expectStateShown(views, unchecked, `${theme}: views pill`);
   }
 });
 
@@ -117,6 +108,8 @@ test("forced colours paint drawing lines in the contrast theme despite either sa
     await expectDrawingPalette(page, page.locator(".draw img"), `${theme}: listing drawings`);
     await open(page, BAG, theme);
     await expectDrawingPalette(page, page.locator(".draw img"), `${theme}: bag drawings`);
+    // The theme drops the squares behind a drawing, so its caption does not give their size.
+    await expect(page.locator(".draw .sq").first(), theme).toBeHidden();
     await page.goto(NOTE);
     await page.evaluate((value) => document.documentElement.setAttribute("data-theme", value), theme);
     await expectDrawingPalette(page, page.locator("main figure img"), `${theme}: note figures`);
@@ -290,32 +283,6 @@ for (const [path, where] of [
             `${theme}: ${what} ring on ${match}`,
           ).toBeGreaterThanOrEqual(3);
         }
-      }
-      await chips.first().click();
-      await page.setViewportSize({ width: 390, height: 844 });
-      await open(page, BAG, theme);
-      const views = page.locator(".vsw");
-      const toggle = views.locator("input");
-      await toggle.uncheck();
-      expect(await insetRing(views)).toBeNull();
-      await toggle.check();
-      await page.mouse.move(0, 0);
-      expect(await insetRing(views)).toBe(await systemColour(page, "CanvasText"));
-      const highlightText = await systemColour(page, "HighlightText");
-      expect((await insetBands(views))?.edge).toBe(highlightText);
-      expect(contrast(highlightText, await systemColour(page, "Highlight"))).toBeGreaterThanOrEqual(3);
-      for (const match of ["Canvas", "ButtonFace"]) {
-        await views.evaluate((el: HTMLElement, value) => {
-          el.style.setProperty("background-color", value, "important");
-          el.style.setProperty("border-color", value, "important");
-        }, match);
-        const fill = await style(views, "background-color");
-        expect(fill).toBe(await systemColour(page, match));
-        const ring = await insetRing(views);
-        expect(ring).not.toBeNull();
-        expect(
-          contrast(ring as string, over(fill, await style(page.locator("body"), "background-color"))),
-        ).toBeGreaterThanOrEqual(3);
       }
     }
   });

@@ -1,8 +1,9 @@
 import { expect, test } from "@playwright/test";
 import { CARDS_IN_HTML } from "../apps/web/src/routes.ts";
-import { exportedModels, heightScaleNote } from "./drawing-catalogue.ts";
+import { exportedListing, exportedModels } from "./drawing-catalogue.ts";
 import { ONE_PAGE_LIST } from "./one-page.ts";
 import { onlySplit } from "./ready.ts";
+import { checkScaleNote } from "./scale-note.ts";
 
 const UHMWPE = "/backpacks/uhmwpe";
 
@@ -35,14 +36,6 @@ test.describe("without JavaScript", () => {
   });
 });
 
-const scaleNote = () => {
-  const listed = exportedModels().filter(
-    ({ category, builds }) =>
-      category === "backpack" && builds.some((b) => [b.fabric, ...(b.alsoFabrics ?? [])].includes("uhmwpe")),
-  );
-  return heightScaleNote(listed.map(({ slug }) => `bag-${slug}`));
-};
-
 // A split list applies a shared address's filters at once.
 test("the scale note hides with no matching backpacks and returns with the published list's first page", async ({
   page,
@@ -57,17 +50,16 @@ test("the scale note hides with no matching backpacks and returns with the publi
   await page.locator("[data-facets-open]").click();
   await page.getByRole("button", { name: "Reset filters" }).click();
   await expect(cards).toHaveCount(CARDS_IN_HTML);
-  await expect(note).toBeVisible();
-  await expect(note).toHaveText(scaleNote());
+  await checkScaleNote(page, exportedListing());
 });
 
 test("the scale note hides with no matching backpacks and returns with the full list", async ({ page }) => {
   await page.goto(`${ONE_PAGE_LIST}?volume=998-999`);
-  const text = scaleNote();
   const note = page.locator("#packsH + p");
   const cards = page.locator("#packs .card:visible");
-  await expect(note).toBeVisible();
-  await expect(note).toHaveText(text);
+  const slugs = await cards.evaluateAll((all) => all.map((card) => card.getAttribute("data-model")));
+  const listed = exportedModels().filter(({ slug }) => slugs.includes(slug));
+  await checkScaleNote(page, listed);
   const total = await cards.count();
   expect(total).toBeGreaterThan(1);
   await page.getByRole("button", { name: "Apply shared filters and sort" }).click();
@@ -75,6 +67,5 @@ test("the scale note hides with no matching backpacks and returns with the full 
   await expect(note).toBeHidden();
   await page.getByRole("button", { name: "Reset filters" }).click();
   await expect(cards).toHaveCount(total);
-  await expect(note).toBeVisible();
-  await expect(note).toHaveText(text);
+  await checkScaleNote(page, listed);
 });

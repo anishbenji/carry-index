@@ -1,21 +1,21 @@
 import AxeBuilder from "@axe-core/playwright";
 import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
-import { bagLayout } from "../apps/web/src/drawing-scale.ts";
-import { BODY_BOXES, BODY_CENTRES, DRAWINGS } from "../apps/web/src/drawings.ts";
+import type { View } from "../apps/web/src/drawings.ts";
+import { BODY_BOXES, DRAWINGS } from "../apps/web/src/drawings.ts";
 import { curlyQuotes } from "../apps/web/src/markdown.ts";
 import {
   approvedViews,
   bagOfSet,
   drawingFrames,
-  exportedDrawingSets,
+  drawnIsoHeight,
   exportedModels,
-  framedShare,
   recordedViews,
   setDrawings,
   setPanel,
 } from "./drawing-catalogue.ts";
 import { drawingPaint, paintedPixel } from "./drawing-paint.ts";
+import { viewsInRow } from "./drawing-row.ts";
 import { setPath, showSet } from "./drawing-set-page.ts";
 import { PHOTO_PAGE, syntheticGallery } from "./photos-fixture.ts";
 import { gotoReady, oneColumn, watch } from "./ready.ts";
@@ -51,13 +51,7 @@ test("gallery keeps its space and captions, opens ordered slides and restores ke
   await syntheticGallery(page);
   await page.emulateMedia({ reducedMotion: "reduce" });
   await gotoReady(page, PHOTO_PAGE);
-  const media = page.locator(".media");
   expect(await page.evaluate(() => Number(document.documentElement.dataset.galleryCls ?? 0))).toBe(0);
-  const height = await media.evaluate((el) => el.getBoundingClientRect().height);
-  if (oneColumn(page)) {
-    await page.getByRole("checkbox", { name: /Back & ¾ views/ }).check();
-    expect(await media.evaluate((el) => el.getBoundingClientRect().height)).toBeCloseTo(height, 1);
-  }
   const opening = page.locator(".media li a[data-viewer]").first();
   await opening.click();
   const dialog = page.getByRole("dialog");
@@ -91,31 +85,13 @@ test("gallery keeps its space and captions, opens ordered slides and restores ke
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 });
 
-test("320–430 px drawing pairs and their dimension lines fit, with no switch height change", {
-  tag: "@phone-light",
-}, async ({ page }) => {
-  for (const path of ["/bags/ula-cicada-22l", "/bags/tortuga-superlite-backpack", "/bags/ula-dragonfly-30l"]) {
+test("at 320–430 px each drawing and its dimension lines can be seen whole", { tag: "@phone-light" }, async ({
+  page,
+}) => {
+  for (const slug of ["ula-cicada-22l", "tortuga-superlite-backpack", "ula-dragonfly-30l"]) {
     for (const width of [320, 349, 350, 379, 380, 390, 409, 410, 430]) {
-      await openAtWidth(page, path, width);
-      const draw = page.locator("div.card .draw");
-      const toggle = page.getByRole("checkbox", { name: /Back & ¾ views/ });
-      await toggle.setChecked(false);
-      const before = await draw.boundingBox();
-      for (const checked of [false, true]) {
-        await toggle.setChecked(checked);
-        const box = await draw.boundingBox();
-        expect(box?.height).toBeCloseTo(before?.height ?? 0, 1);
-        const bounds = await draw.locator(".dviews:visible img, .dviews:visible .dim").evaluateAll((els) =>
-          els.map((el) => {
-            const b = el.getBoundingClientRect();
-            return { left: b.left, right: b.right };
-          }),
-        );
-        for (const b of bounds) {
-          expect(b.left).toBeGreaterThanOrEqual((box?.x ?? 0) - 1);
-          expect(b.right).toBeLessThanOrEqual((box?.x ?? 0) + (box?.width ?? 0) + 1);
-        }
-      }
+      await openAtWidth(page, `/bags/${slug}`, width);
+      await checkLabelClearance(page.locator("div.card .draw"), slug, `${slug} ${width}`);
     }
   }
 });
@@ -141,63 +117,30 @@ test(
   },
 );
 
-/** The least room a live bag may leave beside either end of a width or depth line (`bagLayout` counts some). */
-const LINE_ROOM = 3;
+/**
+ * The least room a drawing, line or label has inside what shows it, in px: the row keeps 5 (card.css), and a drawing's
+ * width is rounded up to a whole one.
+ */
+const ROOM = 4.5;
 
 async function checkLabelClearance(draw: Locator, key: string, context: string) {
-  const clearances = await draw.evaluate((el) => {
-    const panel = el.getBoundingClientRect();
-    const caption = el.querySelector(".fig-cap");
-    if (!caption) throw new Error("Missing drawing caption");
-    const bar = caption.getBoundingClientRect().top;
-    return [...el.querySelectorAll(".dviews .vlab, .dviews .dim")]
-      .filter((part) => part.checkVisibility())
-      .map((part) => {
-        const b = part.getBoundingClientRect();
-        const bottom = Math.min(bar, part.closest(".dviews")?.getBoundingClientRect().bottom ?? bar);
-        return {
-          text: part.textContent,
-          left: b.left - panel.left,
-          right: panel.right - b.right,
-          top: b.top - panel.top,
-          bottom: bottom - b.bottom,
-        };
-      });
-  });
-  expect(clearances.length).toBeGreaterThan(0);
-  for (const part of clearances) {
-    for (const edge of ["left", "right", "top", "bottom"] as const) {
-      expect(part[edge], `${context} ${part.text} ${edge}`).toBeGreaterThanOrEqual(8);
-    }
-  }
-  // A width or depth line is drawn to scale and can be wider than its `.dw`; a height line is its `.dh`, checked above.
-  const views = await draw.evaluate((el) => {
-    const panel = el.getBoundingClientRect();
-    const shown = (part: Element) => part.checkVisibility({ opacityProperty: true, visibilityProperty: true });
-    return [...el.querySelectorAll(".dviews .vw")].flatMap((view) => {
-      const image = view.querySelector("img");
-      if (!image || !shown(image)) return [];
-      const lines = [...view.querySelectorAll(".dw span svg")].filter(shown).map((svg) => {
-        const line = svg.getBoundingClientRect();
-        return { width: line.width, left: line.left - panel.left, right: panel.right - line.right };
-      });
-      return [{ name: /-sketch-(\w+)\.svg/.exec(image.src)?.[1], lines }];
-    });
-  });
+  const views = await viewsInRow(draw);
+  expect(
+    views.map(({ view }) => view),
+    `${context}: views shown`,
+  ).toEqual(recordedViews(key));
   const sized = bagOfSet(key).builds.every((build) => build.dimensionsMm);
   expect(sized, `${context}: a published width and depth`).toBe(true);
-  expect(views.length, context).toBeGreaterThan(0);
-  for (const { name, lines } of views) {
+  for (const { view, parts, lines } of views) {
+    for (const part of parts)
+      for (const edge of ["left", "right", "top", "bottom"] as const)
+        expect.soft(part[edge], `${context} ${view}: ${part.name} ${edge}`).toBeGreaterThanOrEqual(ROOM);
     // No published length fits the ¾ view, and a tilted bag's height line is drawn like its width line.
-    const expected = name === "iso" ? 0 : name && TILTED[key]?.[name] ? 2 : 1;
-    expect(lines, `${context} ${name}: lines drawn`).toHaveLength(expected);
-    for (const line of lines) {
-      expect(line.width, `${context} ${name} line`).toBeGreaterThan(0);
-      for (const edge of ["left", "right"] as const) {
-        expect(line[edge], `${context} ${name} line ${edge}`).toBeGreaterThanOrEqual(LINE_ROOM);
-      }
-    }
+    const expected = view === "iso" ? 0 : TILTED[key]?.[view] ? 2 : 1;
+    expect(lines, `${context} ${view}: lines drawn`).toHaveLength(expected);
+    for (const line of lines) expect(line, `${context} ${view} line`).toBeGreaterThan(0);
   }
+  return views;
 }
 
 for (const slug of ["ula-cicada-22l", "tortuga-superlite-backpack", "ula-dragonfly-30l"]) {
@@ -206,36 +149,12 @@ for (const slug of ["ula-cicada-22l", "tortuga-superlite-backpack", "ula-dragonf
     for (const width of [320, 350, 380, 390, 410, 430]) {
       await openAtWidth(page, PHOTO_PAGE, width);
       const draw = page.locator(".media .draw");
-      const switchViews = page.getByRole("checkbox", { name: /Back & ¾ views/ });
-      await switchViews.check();
-      await expect
-        .poll(() =>
-          draw.locator("img").evaluateAll((all) => all.every((el) => (el as HTMLImageElement).naturalWidth > 0)),
-        )
-        .toBe(true);
-      await switchViews.uncheck();
-      const initial = await draw.boundingBox();
-      for (const checked of [false, true]) {
-        await switchViews.setChecked(checked);
-        await checkLabelClearance(draw, slug, `${slug} ${width} ${checked}`);
-        const bounds = await draw.evaluate((el) => {
-          const box = el.getBoundingClientRect();
-          return {
-            height: box.height,
-            parts: [...el.querySelectorAll(".dviews img, .dviews .dim")]
-              .filter((part) => part.checkVisibility())
-              .map((part) => {
-                const b = part.getBoundingClientRect();
-                return { left: b.left - box.left, right: box.right - b.right };
-              }),
-          };
-        });
-        expect(bounds.height).toBeCloseTo(initial?.height ?? 0, 1);
-        for (const part of bounds.parts) {
-          expect(part.left).toBeGreaterThanOrEqual(-1);
-          expect(part.right, `${slug} ${width} ${checked}`).toBeGreaterThanOrEqual(8);
-        }
-      }
+      await checkLabelClearance(draw, slug, `${slug} ${width}`);
+      const panel = await page.locator(".media").evaluate((media) => media.clientWidth);
+      const slides = await draw
+        .locator(".vw")
+        .evaluateAll((views) => views.map((view) => view.getBoundingClientRect().width));
+      expect(slides, `${slug} ${width}: each view is a slide as wide as the panel`).toEqual(slides.map(() => panel));
     }
   });
 }
@@ -273,17 +192,24 @@ test("photo-free desktop sketches stay at the top of their column", { tag: "@onc
   await gotoReady(page, `/bags/${bag.slug}`);
   await expect(page.locator(".media-col"), `${bag.slug} has no photos`).toHaveCount(0);
   const draw = page.locator("div.card .draw");
-  const panel = await draw.boundingBox();
-  const views = await draw.locator(".v-fs").boundingBox();
-  const back = await draw.locator(".v-bi").boundingBox();
   // The four views share the first caption; each open view, or else the packed one, has its own below them.
   const count = (view: string) => bag.drawings.filter((drawing) => drawing.view === view).length;
   const captions = draw.locator(".fig-cap");
   await expect(captions, `${bag.slug}'s captions`).toHaveCount(1 + (count("open") || count("packed")));
-  const caption = await captions.first().boundingBox();
-  expect(views?.y).toBeLessThanOrEqual((panel?.y ?? 0) + 2);
-  expect(back?.y).toBeLessThanOrEqual((panel?.y ?? 0) + 300);
-  expect(caption?.y).toBeLessThanOrEqual((back?.y ?? 0) + 300);
+  const gaps = await draw.evaluate((panel) => {
+    const caption = panel.querySelector(".fig-cap");
+    if (!caption) throw new Error("Missing drawing caption");
+    let bottom = panel.getBoundingClientRect().top;
+    return [...panel.querySelectorAll(".dviews"), caption].map((part) => {
+      const box = part.getBoundingClientRect();
+      const gap = box.top - bottom;
+      bottom = box.bottom;
+      return gap;
+    });
+  });
+  expect(gaps.length, `${bag.slug}'s rows and caption`).toBeGreaterThanOrEqual(3);
+  // The strip's own padding and the room between its rows (card.css), and no more.
+  for (const gap of gaps) expect(gap, `${bag.slug}: nothing pushes its rows apart`).toBeLessThanOrEqual(26);
 });
 
 test("trimmed phone photos select their painted resolution at DPR 3", { tag: "@phone-light" }, async ({ browser }) => {
@@ -293,8 +219,11 @@ test("trimmed phone photos select their painted resolution at DPR 3", { tag: "@p
     await syntheticGallery(page, "aer-city-pack-2", { left: 350, right: 349 });
     await gotoReady(page, PHOTO_PAGE);
     const image = page.locator(".media li img").first();
-    await image.evaluate((el: HTMLImageElement) => el.decode());
-    expect(await image.evaluate((el: HTMLImageElement) => el.currentSrc)).toMatch(/1000\.(avif|webp)$/);
+    // The drawings' slides stand before it.
+    await image.scrollIntoViewIfNeeded();
+    await expect
+      .poll(() => image.evaluate((el: HTMLImageElement) => el.naturalWidth && el.currentSrc))
+      .toMatch(/1000\.(avif|webp)$/);
   } finally {
     await context.close();
   }
@@ -305,103 +234,44 @@ test("trimmed phone photos select their painted resolution at DPR 3", { tag: "@p
 // because e2e/once.json lists every title.
 const DRAWN = Object.entries(DRAWINGS);
 const THIRDS = [0, 1, 2];
-const LABEL_WIDTHS = [[320, 360, 380], [390, 430], [1280]];
+const LABEL_WIDTHS = [
+  [320, 360, 380],
+  [390, 430],
+  [1280, 900, 1920],
+];
 for (const { widths, third } of LABEL_WIDTHS.flatMap((widths) => THIRDS.map((third) => ({ widths, third })))) {
-  const title = `every live bag keeps labels and dimensions eight pixels inside the drawing area at ${widths.join(", ")}px`;
+  const title = `every live bag's drawings, lines and labels can be seen whole at ${widths.join(", ")}px`;
   test(`${title}, third ${third + 1}`, { tag: "@once" }, async ({ page }) => {
     test.setTimeout(120_000);
     for (const [key, code] of DRAWN.filter((_, index) => index % THIRDS.length === third)) {
-      const noSide = BODY_CENTRES[code]?.side === null;
-      const measured = BODY_BOXES[code]?.back ? "back" : noSide ? "front" : "side";
-      const body = BODY_BOXES[code]?.[measured];
-      if (!body) throw Error(`${key}: no body box`);
-      const { whole, trim } = drawingFrames(code, measured);
       const { slug } = bagOfSet(key);
-      const recorded = recordedViews(key);
-      const scaled = recorded.length;
-      const unscaled = setDrawings(key).length - scaled;
-      const set = exportedDrawingSets()[key];
-      const { wide } = bagLayout(set, true);
-      // A wide bag's back stands beside its side, so its second pair is the ¾ alone (D395), as for a bag without a back.
-      const behind = recorded.filter((view) => view === "iso" || (view === "back" && !wide));
-      const second = behind.length;
-      const switchName = second > 1 ? /^Back & ¾ views/ : behind[0] === "back" ? /^Back view/ : /^¾ view/;
       for (const width of widths) {
         await openAtWidth(page, setPath(key), width);
         const draw = await showSet(page, key);
-        const switched = oneColumn(page) && second > 0;
-        const first = switched ? scaled - second : scaled;
         const context = `${key} ${width}`;
-        await expect(page.locator("div.card .vsw:visible"), context).toHaveCount(switched ? 1 : 0);
-        const scales: number[] = [];
-        const heights: number[] = [];
-        const rulers: number[] = [];
-        const captions: number[] = [];
-        for (const checked of switched ? [false, true] : [false]) {
-          if (switched) await page.getByRole("checkbox", { name: switchName }).setChecked(checked);
-          const images = draw.locator(".dviews img:visible");
-          await expect(page.locator("div.card :is(.draw,.unscaled-panel) img:visible"), context).toHaveCount(
-            (checked ? second : first) + unscaled,
-          );
-          await images.evaluateAll((els) => Promise.all(els.map((el) => (el as HTMLImageElement).decode())));
-          await checkLabelClearance(draw, key, `${context} ${checked}`);
-          const cropped = await images.evaluateAll((els) =>
-            els.flatMap((img) =>
-              getComputedStyle(img).objectFit === "contain"
-                ? []
-                : /-sketch-(\w+)\.svg/.exec((img as HTMLImageElement).src)?.[1],
-            ),
-          );
-          expect(cropped, `${context}: no view is cut`).toEqual([]);
-          rulers.push(
-            ...(await draw
-              .locator(".dviews .dh:visible > span")
-              .evaluateAll((els) => els.map((el) => el.getBoundingClientRect().height))),
-          );
-          heights.push(await draw.evaluate((el) => el.getBoundingClientRect().height));
-          captions.push(
-            await draw.evaluate(
-              (el) => (el.querySelector(".fig-cap")?.getBoundingClientRect().top ?? 0) - el.getBoundingClientRect().top,
-            ),
-          );
-          scales.push(
-            ...(await images.evaluateAll((els) =>
-              els.map((img) => img.getBoundingClientRect().width / Number(img.getAttribute("width"))),
-            )),
-          );
+        await expect(page.locator("div.card :is(.draw,.unscaled-panel) img:visible"), context).toHaveCount(
+          setDrawings(key).length,
+        );
+        const views = await checkLabelClearance(draw, key, context);
+        expect(
+          views.filter(({ cut }) => cut),
+          `${context}: no view is cut`,
+        ).toEqual([]);
+        const scales = views.map((view) => view.width / view.intended);
+        expect(Math.max(...scales) / Math.min(...scales) - 1, context).toBeLessThan(0.015);
+        for (const { view, gap, under } of views) {
+          if (gap !== undefined)
+            expect.soft(Math.abs(gap - 10), `${context} ${view}: ${gap} px over its line`).toBeLessThanOrEqual(1);
+          expect.soft(under, `${context} ${view}: its name clear of its drawing`).toBeGreaterThanOrEqual(0);
         }
-        if (wide && switched) await page.getByRole("checkbox", { name: /^¾ view/ }).setChecked(false);
-        if (switched) {
-          expect(heights[1], context).toBe(heights[0]);
-          expect(captions[1], context).toBe(captions[0]);
-        }
-        expect(scales, context).toHaveLength(scaled);
-        const measured = recorded.includes("iso") ? scales.slice(0, -1) : scales;
-        expect(Math.max(...measured) / Math.min(...measured) - 1, context).toBeLessThan(0.015);
-        if (!recorded.includes("back")) {
-          expect(rulers, `${context}: one height line`).toHaveLength(1);
-          if (!recorded.includes("iso")) continue;
-          const iso = await draw.locator(".v-bi").evaluate((pair) => {
-            const image = pair.querySelector("img")?.getBoundingClientRect();
-            const label = pair.querySelector(".vlab")?.getBoundingClientRect();
-            const panel = pair.closest(".draw")?.getBoundingClientRect();
-            if (!image || !label || !panel) throw Error("Missing ¾ view");
-            return { height: image.height, gap: label.top - image.bottom, right: panel.right - image.right };
-          });
-          expect(iso.gap, `${context}: ¾ label clear of its drawing`).toBeGreaterThanOrEqual(0);
-          if (wide) continue;
-          if (width < 900) expect(iso.right, context).toBeGreaterThanOrEqual(8);
-          // As tall as the front with a back row's gap, width line and label under it: 28 px, each in its committed frame.
-          if (switched) await page.getByRole("checkbox", { name: /^¾ view/ }).setChecked(false);
-          const front = await draw.locator(".v-fs img").first().boundingBox();
-          const target = (front?.height ?? 0) * framedShare(set?.front) + 28 * (scales[0] ?? 0);
-          const height = iso.height * framedShare(set?.iso);
-          expect(Math.abs(height - target), `${context}: ¾ beside the front`).toBeLessThanOrEqual(2);
-          continue;
+        const iso = views.find(({ view }) => view === "iso");
+        if (iso) {
+          const off = iso.height - drawnIsoHeight(key, views, oneColumn(page));
+          // Its size follows the front's width, rounded up to a whole pixel, and is itself rounded by up to half of one.
+          expect.soft(Math.abs(off), `${context}: ¾ beside the front`).toBeLessThanOrEqual(1.5);
         }
         // Bounds of a turned line hold more than the line, so true-length-lines.spec.ts measures a tilted bag's.
-        if (BODY_BOXES[code]?.back?.[3] !== undefined) {
-          expect(wide, `${context}: no ¾ view beside the back`).toBe(true);
+        if (TILTED[key]) {
           await expect(draw.locator(".tilt-line .dim:visible"), context).toHaveCount(4);
           const turned = await page.evaluate(tiltedLines, {
             bodies: { [slug]: TILTED[key] ?? {} },
@@ -413,88 +283,21 @@ for (const { widths, third } of LABEL_WIDTHS.flatMap((widths) => THIRDS.map((thi
           ).toEqual(["front", "back"].map((view) => ({ view, inked: 0, touching: 0 })));
           continue;
         }
-        const back = draw.locator(wide ? ".v-fs > .vw:has(.dh) ~ .vw:has(.dh)" : ".v-bi");
-        expect(await back.locator(".dim:visible").count(), context).toBe(2);
-        expect(rulers.length, context).toBeGreaterThanOrEqual(2);
-        expect(new Set(rulers).size, `${context}: every height line one length`).toBe(1);
-        const result = await back.evaluate(
-          (pair, base) => {
-            const images = [...pair.querySelectorAll("img")].map((img) => img.getBoundingClientRect());
-            const labels = [...pair.querySelectorAll(".dim, .vlab")].filter((el) => el.checkVisibility());
-            const own = pair.matches(".vw") ? ":scope" : ".vw:first-of-type";
-            const ruler = pair.querySelector(`${own} .dh > span`)?.getBoundingClientRect();
-            const image = images[0];
-            const width = pair.querySelector(`${own} .dw`)?.getBoundingClientRect();
-            if (!ruler || !image || !width) throw Error("Missing back dimensions");
-            const iso = images[1] ?? image;
-            const style = getComputedStyle(pair);
-            const zoom = image.width / Number(pair.querySelector("img")?.getAttribute("width"));
-            const pads = [...pair.querySelectorAll(".pad")].map((pad) => pad.getBoundingClientRect().width);
-            const room =
-              pair.getBoundingClientRect().width -
-              image.width -
-              pads.reduce((sum, pad) => sum + pad, 0) -
-              (parseFloat(style.paddingLeft) + parseFloat(style.paddingRight) + parseFloat(style.columnGap)) * zoom;
-            return {
-              back: image.height,
-              zoom,
-              room: (room * iso.height) / iso.width,
-              iso: iso.height,
-              right: (pair.closest(".draw")?.getBoundingClientRect().right ?? 0) - iso.right,
-              end: ruler.bottom - (image.top + base * image.height),
-              overlaps: labels
-                .filter((label) => {
-                  const r = label.getBoundingClientRect();
-                  return images.some(
-                    (i) => r.left < i.right && r.right > i.left && r.top < i.bottom && r.bottom > i.top,
-                  );
-                })
-                .map((label) => label.textContent),
-            };
-          },
-          (body[1] - (trim[1] - whole[1])) / trim[3],
-        );
-        expect(result.overlaps, context).toEqual([]);
-        expect(Math.abs(result.end), context).toBeLessThanOrEqual(1);
-        if (!wide) {
-          // The two-row ¾ stands as tall as the back's body with 28 px for the gap, width line and label under it, and
-          // what a long strap takes, each in its committed frame; or as its share of the row allows.
-          const framed = result.back * framedShare(set?.back);
-          const hang = (framed / result.zoom) * (set?.back?.framed?.drop ?? 0);
-          const under = 28 - hang + (hang > 14.8 ? Math.ceil(hang - 10) : 0);
-          // The page draws a ¾ by its width, a whole number of px rounded up (`viewSize`), and its height follows.
-          const px = result.zoom * ((set?.iso?.height ?? 1) / (set?.iso?.width ?? 1));
-          const tall = Math.ceil((framed + under * result.zoom) / framedShare(set?.iso) / px) * px;
-          if (recorded.includes("iso"))
-            expect(Math.abs(result.iso - Math.min(tall, result.room)), context).toBeLessThanOrEqual(2);
-          if (width < 900) expect(result.right, context).toBeGreaterThanOrEqual(8);
+        const ruled = views.filter(({ view }) => view === "front" || view === "back");
+        const lengths = ruled.map(({ ruler }) => ruler?.length);
+        expect(new Set(lengths).size, `${context}: every height line one length`).toBe(1);
+        for (const { view, ruler, height, overlaps } of views) {
+          expect.soft(overlaps, `${context} ${view}: labels off the drawings`).toEqual([]);
+          const body = BODY_BOXES[code]?.[view as "front" | "side" | "back"];
+          if (!ruler || !body) continue;
+          const { whole, trim } = drawingFrames(code, view as View);
+          const base = ((body[1] - (trim[1] - whole[1])) / trim[3]) * height;
+          expect.soft(Math.abs(ruler.foot - base), `${context} ${view}: height line's foot`).toBeLessThanOrEqual(1);
         }
       }
     }
   });
 }
-
-test("a ¾ too wide for its desktop row yields, so the back's labels stay inside the drawing area", {
-  tag: "@once",
-}, async ({ page }) => {
-  const sized = new Set(
-    exportedModels().flatMap(({ slug, builds }) => (builds.every((build) => build.dimensionsMm) ? slug : [])),
-  );
-  const slug = Object.entries(exportedDrawingSets()).find(
-    ([slug, set]) =>
-      sized.has(slug) && !setPanel(slug) && set.back && !set.back.tilt && set.iso && !bagLayout(set, true).wide,
-  )?.[0];
-  if (!slug) throw new Error("No two-row bag with published dimensions has a back and a ¾");
-  await openAtWidth(page, `/bags/${slug}`, 1280);
-  const draw = page.locator("div.card .draw");
-  const right = await draw.locator(".v-bi .vw:last-of-type img").evaluate((img: HTMLImageElement) => {
-    img.width *= 2;
-    img.height *= 2;
-    return (img.closest(".draw")?.getBoundingClientRect().right ?? 0) - img.getBoundingClientRect().right;
-  });
-  expect(right, slug).toBeGreaterThanOrEqual(8);
-  await checkLabelClearance(draw, slug, slug);
-});
 
 test("maximum captions reflow at 200 percent text with reachable credits", async ({ page, context }) => {
   await syntheticGallery(page);
@@ -567,7 +370,7 @@ test("viewer drawings follow the contrast palette despite either saved site them
     await page.evaluate((theme) => {
       document.documentElement.dataset.theme = theme;
     }, theme);
-    await page.locator(".v-fs a[data-viewer]").first().click();
+    await page.locator(".view-front a[data-viewer]").click();
     await drawingPaint(page, page.locator(".viewer li:not([inert]) img"));
     await page.getByRole("button", { name: "Close", exact: true }).click();
   }
@@ -575,8 +378,7 @@ test("viewer drawings follow the contrast palette despite either saved site them
 
 test("the viewer shows a drawing trimmed to its ink whole, unmoved and larger", { tag: "@light" }, async ({ page }) => {
   await gotoReady(page, "/bags/ula-cicada-22l");
-  if (oneColumn(page)) await page.getByRole("checkbox", { name: /Back & ¾ views/ }).check();
-  const back = page.locator(".v-bi a[data-viewer]").first();
+  const back = page.locator(".view-back a[data-viewer]");
   const small = await back.locator("img").boundingBox();
   await back.click();
   const image = page.locator(".viewer li:not([inert]) img");
@@ -653,36 +455,18 @@ for (let part = 1; part <= CAPTION_PARTS; part++) {
   });
 }
 
-test("phone strip has no vertical scroll and contains its 44px drawing switch", { tag: "@phone-light" }, async ({
-  page,
-}) => {
+test("the phone strip has no vertical scroll", { tag: "@phone-light" }, async ({ page }) => {
   await syntheticGallery(page);
   for (const width of [320, 390, 430]) {
     await openAtWidth(page, PHOTO_PAGE, width);
-    const bounds = await page.locator(".media").evaluate((el) => {
-      const box = el.getBoundingClientRect();
-      const input = el.querySelector(".vsw input")?.getBoundingClientRect();
-      if (!input) throw new Error("Missing drawing switch");
-      return {
-        height: el.clientHeight,
-        scroll: el.scrollHeight,
-        bottom: box.bottom - input.bottom,
-        left: input.left - box.left,
-        right: box.right - input.right,
-        width: input.width,
-        targetHeight: input.height,
-      };
-    });
+    const bounds = await page
+      .locator(".media")
+      .evaluate((el) => ({ height: el.clientHeight, scroll: el.scrollHeight }));
     expect(bounds.scroll).toBe(bounds.height);
-    expect(bounds.bottom).toBeGreaterThanOrEqual(0);
-    expect(bounds.left).toBeGreaterThanOrEqual(0);
-    expect(bounds.right).toBeGreaterThanOrEqual(0);
-    expect(bounds.width).toBeGreaterThanOrEqual(43);
-    expect(bounds.targetHeight).toBeGreaterThanOrEqual(43);
   }
 });
 
-test("a photo without a caption leaves no strip below it, and switching moves nothing", { tag: "@once" }, async ({
+test("a photo without a caption leaves no strip below it, and scrolling moves nothing", { tag: "@once" }, async ({
   page,
 }) => {
   for (const labels of [[""], ["", "Light, Heavy · 36L shown"]]) {
@@ -697,10 +481,12 @@ test("a photo without a caption leaves no strip below it, and switching moves no
           const caption = [...tile.querySelectorAll(".photo-caption, .photo-caption > span")].filter((el) =>
             el.checkVisibility(),
           );
-          if (!image) throw new Error("Missing photo");
+          const row = tile.closest(".media");
+          if (!image || !row) throw new Error("Missing photo");
           return {
             above: image.top - box.top,
             below: box.bottom - image.bottom,
+            row: row.getBoundingClientRect().top + row.clientHeight - box.bottom,
             caption: caption.at(-1)?.textContent ?? null,
           };
         }),
@@ -709,6 +495,8 @@ test("a photo without a caption leaves no strip below it, and switching moves no
       for (const [i, tile] of tiles.entries()) {
         const context = `${labels.length} label(s), ${width}px, photo ${i + 1}`;
         const captioned = labels[i % labels.length] !== "";
+        // On a phone each photo is a slide of the sideways row, which it fills.
+        if (width === 390) expect(Math.abs(tile.row), context).toBeLessThanOrEqual(1);
         expect(tile.caption, context).toBe(captioned ? "36L shown" : null);
         expect(Math.abs(tile.above), context).toBeLessThanOrEqual(1);
         if (captioned || (width === 1280 && labels.length > 1)) expect(tile.below, context).toBeGreaterThan(30);
@@ -719,7 +507,6 @@ test("a photo without a caption leaves no strip below it, and switching moves no
       await page.locator(".media").evaluate((el) => el.scrollTo({ left: el.scrollWidth, behavior: "instant" }));
       expect(await below()).toBeCloseTo(place, 1);
       await page.locator(".media").evaluate((el) => el.scrollTo({ left: 0, behavior: "instant" }));
-      if (oneColumn(page)) await page.getByRole("checkbox", { name: /Back & ¾ views/ }).check();
       expect(await below()).toBeCloseTo(place, 1);
     }
   }
@@ -791,7 +578,7 @@ test("four quick viewer arrows reach slide five and End announces only its desti
 }) => {
   await syntheticGallery(page);
   await gotoReady(page, PHOTO_PAGE);
-  await page.locator(".v-fs a[data-viewer]").first().click();
+  await page.locator(".view-front a[data-viewer]").click();
   for (let i = 0; i < 4; i++) await page.keyboard.press("ArrowRight");
   await expect(page.locator(".viewer-count")).toHaveText("5 of 12");
   await page.evaluate(() => {
@@ -975,7 +762,7 @@ test("version pills filter photos, credits and viewer, including a shared photo 
     await page.locator(".media").evaluate((el) => el.clientWidth),
     0,
   );
-  await page.locator(".v-fs a[data-viewer]").first().click();
+  await page.locator(".view-front a[data-viewer]").click();
   await expect(page.locator(".viewer-count")).toHaveText("1 of 4");
   await page.getByRole("button", { name: "Close", exact: true }).click();
   await viewerLeft();
@@ -1098,23 +885,6 @@ test("desktop photo grids leave plain page background after an odd last photo", 
   }
 });
 
-test("enlarged text keeps the selected strip height when its drawing view switches", { tag: "@phone-light" }, async ({
-  page,
-  context,
-}) => {
-  await syntheticGallery(page, "ula-dragonfly-30l");
-  const session = await context.newCDPSession(page);
-  await session.send("Page.setFontSizes", { fontSizes: { standard: 32, fixed: 32 } });
-  for (const width of [320, 390, 430]) {
-    await openAtWidth(page, PHOTO_PAGE, width, 1000);
-    const toggle = page.getByRole("checkbox", { name: /Back & ¾ views/ });
-    await toggle.setChecked(false);
-    const before = await page.locator(".media").evaluate((el) => el.getBoundingClientRect().height);
-    await toggle.check();
-    expect(await page.locator(".media").evaluate((el) => el.getBoundingClientRect().height)).toBeCloseTo(before, 1);
-  }
-});
-
 test("viewer settles horizontal scrolling and arrows when scrollend is unavailable", { tag: "@light" }, async ({
   page,
 }) => {
@@ -1143,24 +913,12 @@ test("viewer settles horizontal scrolling and arrows when scrollend is unavailab
   await expect(dialog.locator("li:not([inert]) figcaption")).toHaveText("Back");
 });
 
-test("the Superlite Daily gallery keeps the same drawing scale when the pair changes", { tag: "@phone-light" }, async ({
-  page,
-}) => {
+test("the Superlite Daily gallery draws its four views at one scale", { tag: "@phone-light" }, async ({ page }) => {
   await page.setViewportSize({ width: 412, height: 915 });
   await syntheticGallery(page, "tortuga-superlite-daily");
   await gotoReady(page, PHOTO_PAGE);
-  const draw = page.locator(".media .draw");
-  const scales: number[] = [];
-  for (const checked of [false, true]) {
-    await draw.locator(".vsw input").setChecked(checked);
-    scales.push(
-      ...(await draw
-        .locator("img:visible")
-        .evaluateAll((images) =>
-          images.map((img) => img.getBoundingClientRect().width / Number(img.getAttribute("width"))),
-        )),
-    );
-  }
+  const views = await viewsInRow(page.locator(".media .draw"));
+  const scales = views.map((view) => (view.width * view.zoom) / view.intended);
   expect(scales).toHaveLength(4);
   expect(Math.max(...scales) / Math.min(...scales) - 1).toBeLessThan(0.015);
 });
@@ -1198,7 +956,8 @@ for (const extra of ["open", "packed"] as const) {
         const media = page.locator(".media");
         if (count) {
           const panel = media.locator(".unscaled-panel");
-          await expect(panel).toHaveCSS("background-image", /repeating-linear-gradient/);
+          // It is not to scale, so it has no squares behind it.
+          await expect(panel.locator(".squares")).toHaveCount(0);
           await expect(panel).toHaveCSS(width < 900 ? "border-left-width" : "border-bottom-width", "1px");
         }
         if (count && width < 900) {
@@ -1229,12 +988,14 @@ for (const extra of ["open", "packed"] as const) {
         await closeViewer();
         if (count) {
           await page.getByRole("radio", { name: "Empty", exact: true }).check();
-          await expect(media).toHaveCSS("display", "block");
-          const gap = await media.evaluate(
-            (el) =>
-              (el.querySelector(".unscaled-panel")?.getBoundingClientRect().top ?? 0) -
-              (el.querySelector(".draw")?.getBoundingClientRect().bottom ?? 0),
-          );
+          await expect(media.locator("li:visible")).toHaveCount(0);
+          // Under the drawings, or on a phone the slide after the last of them.
+          const gap = await media.evaluate((el, phone) => {
+            const last = el.querySelector(phone ? ".view-iso" : ".draw")?.getBoundingClientRect();
+            const panel = el.querySelector(".unscaled-panel")?.getBoundingClientRect();
+            if (!last || !panel) throw Error("missing a drawing");
+            return phone ? panel.left - last.right : panel.top - last.bottom;
+          }, width < 900);
           expect(gap).toBe(0);
           await link.click();
           await expect(page.locator(".viewer [role=status]")).toContainText("5 of 5");

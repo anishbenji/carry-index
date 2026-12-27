@@ -136,9 +136,11 @@ export async function measureDrawingLoads(
         const lastCard = cards[cards.length - 1];
         const pastCards = !toBottom && lastCard !== undefined && lastCard.getBoundingClientRect().bottom <= innerHeight;
         const atBottom = scrollY + innerHeight >= document.documentElement.scrollHeight - 1;
+        // A row is swiped once its first drawing shows, which stands lower than a taller one after it.
         const visibleStrips = [...document.querySelectorAll<HTMLElement>(".drawing-strip")].filter((strip) => {
-          const box = strip.getBoundingClientRect();
-          return box.top < innerHeight && box.bottom > 0 && strip.scrollWidth > strip.clientWidth;
+          const { top = Infinity } = strip.querySelector(".im")?.getBoundingClientRect() ?? {};
+          const { bottom } = strip.getBoundingClientRect();
+          return top < innerHeight && bottom > 0 && strip.scrollWidth > strip.clientWidth;
         });
         if (!atBottom && !pastCards) scrollBy({ top: stepPx, behavior: "instant" });
         let stripsDone = true;

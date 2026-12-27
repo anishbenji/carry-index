@@ -20,7 +20,7 @@ afterAll(() => rmSync(dir, { recursive: true, force: true }));
 
 type Rows = PublicModel["drawings"];
 const load = (model: PublicModel, drawings: (rows: Rows) => Rows = (rows) => rows) =>
-  loadDrawings(dir, [{ ...model, drawings: drawings(model.drawings) }], {}, {}, BODY_CENTRES, {}, {}, (text) => text);
+  loadDrawings(dir, [{ ...model, drawings: drawings(model.drawings) }], {}, BODY_CENTRES, (text) => text);
 
 it("loads every set of a bag that has several", () => {
   expect(Object.keys(load(pouch).sets)).toEqual([
