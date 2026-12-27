@@ -137,6 +137,27 @@ describe("a set's drawn size (ADR-0061)", () => {
     expect(viewRows(undefined, size, 300)).toEqual([]);
   });
 
+  it("puts two views side by side only where the last one's line fits too, however far it passes its drawing", () => {
+    const size = { pxPerMm: 1, linePx: 100, bodyPx: 100, isoPx: 100, rowIsoPx: 100 };
+    const published = (width: number, depth: number) =>
+      [{ dimensionsMm: { height: 100, width, depth } }] as Parameters<typeof viewRows>[3];
+    const paired = (drawings: object, most: number, builds: Parameters<typeof viewRows>[3]) =>
+      viewRows({ ...set, iso: undefined, ...drawings } as DrawingSet, size, most, builds)[0]?.length === 2;
+    // Front 70, 22 and back 70: 162. A line of 90 passes the back by 10 on both sides, one of 60 by nothing.
+    const back = { side: undefined };
+    expect([172, 171].map((most) => paired(back, most, published(90, 0)))).toEqual([true, false]);
+    expect([162, 161].map((most) => paired(back, most, published(60, 0)))).toEqual([true, false]);
+    // About a body whose middle is 20 px right of the drawing's, it passes by 30, and one 20 px left of it by nothing.
+    const off = (middle: number) => ({ ...back, back: { ...set.back, middle } });
+    expect([192, 191].map((most) => paired(off(55), most, published(90, 0)))).toEqual([true, false]);
+    expect([162, 161].map((most) => paired(off(15), most, published(90, 0)))).toEqual([true, false]);
+    // Front 70 and side 50: 120. The side's line is the depth, and the longest of the versions'.
+    const deeper = [...(published(60, 10) ?? []), ...(published(60, 64) ?? [])];
+    expect([127, 126].map((most) => paired({}, most, deeper))).toEqual([true, false]);
+    // The front's own line passes it only on the left, where the row keeps the height line's room, and over the side.
+    expect(paired({}, 120, published(90, 10))).toBe(true);
+  });
+
   it("stops the build for a view wider than a phone's row, and for a body over 1.05 times its class's limit", () => {
     const strapped = (width: number): DrawingSet => ({
       limit: 600,
@@ -242,6 +263,26 @@ describe("stackRows: rows one above the other share one body middle", () => {
     expect(still?.pad).toBe(0);
     // The first row can move 33 px of the 33.5 that its body stands right of the second's.
     expect(moved?.pad).toBe(-66);
+  });
+
+  it("keeps a line that passes its row's last drawing in the room, and moves the other row with it", () => {
+    const room = 331;
+    // The second row ends 15 px from the room's edge, which a line 20 px past its last drawing would cross.
+    const rows = [
+      { left: 100, width: 200 },
+      { left: 120, width: 300 },
+    ];
+    const past = rows.map((row, i) => ({ ...row, over: i * 20 }));
+    const ends = (all: typeof past) =>
+      stackRows(all, room, false).map(({ pad }, i) => (room + (all[i]?.width ?? 0) + pad) / 2);
+    expect(ends(rows.map((row) => ({ ...row, over: 0 })))[1]).toBeGreaterThan(room - 20);
+    expect(ends(past)[1]).toBeLessThanOrEqual(room - 20 + 1);
+    const [first, second] = stackRows(past, room, false).map(
+      ({ pad }, i) => (room - (rows[i]?.width ?? 0) + pad) / 2 + (rows[i]?.left ?? 0),
+    );
+    expect(Math.abs((first ?? 0) - (second ?? 0))).toBeLessThanOrEqual(1);
+    // One with room for its line stays where it was.
+    expect(stackRows([{ left: 50, width: 100, over: 20 }], room, false)).toEqual([{ pad: 0, line: 0 }]);
   });
 });
 
