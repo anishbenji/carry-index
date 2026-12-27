@@ -12,4 +12,5 @@ curl -fsSL --proto '=https' --connect-timeout 20 --max-time 60 --max-filesize 10
   --retry 2 --retry-delay 5 --retry-all-errors \
   -o "$folder/bun.zip" "https://github.com/oven-sh/bun/releases/download/bun-v${version}/bun-linux-x64.zip"
 echo "${sha256}  $folder/bun.zip" | sha256sum -c -
+mkdir -p "$HOME/.bun/bin"
 unzip -q -j "$folder/bun.zip" bun-linux-x64/bun -d "$HOME/.bun/bin"
