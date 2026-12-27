@@ -2058,6 +2058,17 @@ polyester-400d-recycled:
   in_uhmwpe_section:
     decision: not-applicable
     reasons: Not a UHMWPE fabric.
+  checks:
+  - date: '2026-12-25'
+    source: tomtoc-aviator-t33-1-5l
+    basis: page
+    method: 'Maker product page: "400D×400D RPET".'
+    fields: [name, uhmwpe_role]
+  - date: '2026-12-25'
+    source: tomtoc-aviator-t37-1-3l
+    basis: page
+    method: 'Maker product page: "Durable recycled 400D polyester construction".'
+    fields: [name_as_written]
 polyester-400d:
   name: 400D polyester
   maker: Mill not stated
