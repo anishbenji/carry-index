@@ -925,7 +925,7 @@ function Checklist(props: { rows: readonly ChecklistRow[]; subject: string; bag:
             <dt>{row.label}</dt>
             <dd>
               <Show when={row.absent} fallback={row.text}>
-                <span aria-hidden="true">✕</span>
+                <span aria-hidden="true">×</span>
                 <span class="sr-only">{row.text}</span>
               </Show>
               <Show when={row.source} fallback={<span class="sub"> our assessment</span>}>
