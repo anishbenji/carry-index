@@ -266,7 +266,7 @@ for (const [path, width] of LISTS.flatMap((path) => [390, 1280].map((width) => [
       if (path === "/backpacks")
         // Counts the bags without a name, so a new bag that has one changes nothing here. Picking or tapping one shows it.
         await expect(svg.locator("[data-point]:not(:has(text))")).toHaveCount(
-          width === 390 ? { "g/L": 79, "L/lb": 78 }[unit] : 36,
+          width === 390 ? { "g/L": 83, "L/lb": 84 }[unit] : 44,
         );
       else {
         const unnamed = await svg
@@ -278,8 +278,8 @@ for (const [path, width] of LISTS.flatMap((path) => [390, 1280].map((width) => [
                 ?.textContent?.trim(),
             ),
           );
-        // The owner accepted these without a name (24 Dec 2026; with hip packs, 26 Dec 2026). Picking or tapping one
-        // still shows it.
+        // The owner accepted these without a name (24 Dec 2026; with hip packs, 26 Dec 2026), and left
+        // those of later bags to the content director. Picking or tapping one still shows it.
         const accepted =
           width === 390
             ? [
@@ -287,15 +287,32 @@ for (const [path, width] of LISTS.flatMap((path) => [390, 1280].map((width) => [
                 "ALPAKA Momentum Sling",
                 "Aer Day Sling 4",
                 "Aer Street Sling",
+                "Bellroy Venture Ready Sling 2.5L",
                 "Fyro Citta Sling 1L",
+                ...(unit === "L/lb" ? ["Fyro Citta Sling 3L"] : []),
+                "Minaal Crossbody 2.0 Bag",
                 "Moment Everything Sling 4L",
                 "Peak Design City Sling 2L",
                 "Pioneer Carry A4U Sling 2.0",
                 ...(unit === "L/lb" ? ["Rework Gear Toshi Sling 6L V2"] : []),
                 "Thule Aion Sling Bag 2L",
+                "tomtoc Aviator-T33 Chest Bag 1.5L",
+                "tomtoc Aviator-T33 Chest Bag 2.5L",
+                ...(unit === "g/L" ? ["tomtoc Aviator-T33 Chest Bag 3.5L"] : []),
+                "tomtoc Aviator-T35 X-Pac Chest Bag 1.5L",
+                "tomtoc Aviator-T35 X-Pac Chest Bag 2.5L",
+                "tomtoc Aviator-T35 X-Pac Chest Bag 3.5L",
+                "tomtoc Aviator-T37 Travel Crossbody Bag 1.3L",
                 "tomtoc Explorer-T21 Sling Bag S",
               ]
-            : ["Peak Design City Sling 2L"];
+            : [
+                "ALPAKA Flight Sling (2L)",
+                "Bellroy Venture Ready Sling 2.5L",
+                "Bellroy Venture Travel Crossbody 3L",
+                "Peak Design City Sling 2L",
+                "tomtoc Aviator-T33 Chest Bag 3.5L",
+                "tomtoc Aviator-T35 X-Pac Chest Bag 1.5L",
+              ];
         // The owner accepted this one on a phone (27 Dec 2026: "Yes for 1-9").
         const pouches = width === 390 ? ["EVERGOODS CIVIC Access Pouch 1L"] : [];
         expect(unnamed.sort()).toEqual(path === "/slings" ? accepted : path === "/pouches" ? pouches : []);
