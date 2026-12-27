@@ -1171,11 +1171,11 @@ describe("BagPage", () => {
         "Reviews",
         "Video reviews",
         "Owner posts",
-        "Owner reviews on retailers' pages",
+        "Retailers' pages",
       ]);
       expect(
         [...withRetailer.root.querySelectorAll(".bag-refs .refs-g")]
-          .find((g) => text(g.querySelector("h3")) === "Owner reviews on retailers' pages")
+          .find((g) => text(g.querySelector("h3")) === "Retailers' pages")
           ?.querySelector("a")?.textContent,
       ).toBe("Example Shop: Owner reviews");
       const retailerLists = [...withRetailer.root.querySelectorAll("ol, ul")];

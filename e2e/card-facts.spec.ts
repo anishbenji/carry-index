@@ -68,7 +68,7 @@ const straight = (text: string) => text.replace(/[‘’]/g, "'").replace(/[“�
 async function expectStatements(card: Locator, { builds, makerSays }: Model, sources: boolean) {
   for (const build of [...builds, ...builds.slice(0, 1)]) {
     await card.getByRole("radio", { name: build.shortName ?? build.name, exact: true }).check();
-    const shown = await card.locator(".maker-says li:visible").evaluateAll((items) =>
+    const shown = await card.locator(".said li:visible").evaluateAll((items) =>
       items.map((item) => {
         const links = Array.from(item.querySelectorAll("a.ext"), (link) => link.getAttribute("href") ?? "");
         const copy = item.cloneNode(true) as Element;
@@ -78,6 +78,7 @@ async function expectStatements(card: Locator, { builds, makerSays }: Model, sou
     );
     const own = makerSays
       .filter((line) => line.appliesTo.includes(build.slug))
+      .sort((a, b) => Number(a.notMaker ?? false) - Number(b.notMaker ?? false))
       .map((line) => ({
         text: line.text,
         links: sources ? line.sources.flatMap(({ url, archived }) => (archived ? [url, archived] : [url])) : [],

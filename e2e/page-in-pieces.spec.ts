@@ -417,7 +417,7 @@ const PAUSES: readonly (readonly [
     ".v-fs",
     '.v-fs img[fetchpriority="high"]',
   ],
-  ["@phone-light", BAG, "the start of the pitch's source", '28L">From Aer', ".pitch-by a", ".pitch"],
+  ["@phone-light", BAG, "the start of the pitch's source", '28L">From ', ".pitch-by a", ".pitch"],
   [
     "@once",
     "/backpacks/uhmwpe",
