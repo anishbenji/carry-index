@@ -599,7 +599,7 @@ it("gives lists of 13 bags or fewer the half-height chart", async () => {
   expect(
     short.sort((a, b) => a.localeCompare(b)),
     "The owner chose 13 as the most bags on the half-height chart (26 Dec 2026).",
-  ).toEqual(["backpacks/canvas.html", "backpacks/ecopak.html"]);
+  ).toEqual(["backpacks/ecopak.html"]);
 });
 
 /** Two duffels whose marks overlap on a phone, so neither has a name there. */
@@ -622,14 +622,10 @@ it.each([
     [...MATADOR_DUFFELS, "patagonia-black-hole-duffel-100l", "peak-design-travel-weekender-25l"],
     MATADOR_DUFFELS,
   ],
-  ["half", "backpacks/canvas.html", false, ["evergoods-civic-travel-bag-20l"], []],
-  [
-    "half",
-    "backpacks/canvas.html",
-    true,
-    ["evergoods-civic-travel-bag-20l", "goruck-bullet-ruck-double-compartment-18l"],
-    [],
-  ],
+  ["full", "backpacks/canvas.html", false, [], []],
+  ["full", "backpacks/canvas.html", true, [], []],
+  ["half", "backpacks/ecopak.html", false, [], []],
+  ["half", "backpacks/ecopak.html", true, [], []],
 ] as const)(
   "names every bag on the %s-height chart of %s but the accepted ones (imperial: %s)",
   async (size, file, imperial, accepted, onPhone) => {
