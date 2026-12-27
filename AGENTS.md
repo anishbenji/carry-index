@@ -115,7 +115,7 @@ and never rides along with it.
 - Separate branches and pull requests: content is never mixed into a feature, refactor or restructure, or the other
   way round.
 - Content is: files under `drawings/<set>/sketch/`; the set's rows in `apps/web/src/drawings.ts` (`DRAWINGS`,
-  `BODY_BOXES`, `BODY_CENTRES`, `BODY_EDGES`, `DRAWING_FAMILIES`; an `ISO_SHARES` or `DRAWN_HEIGHTS` row, or a family's
+  `BODY_BOXES`, `BODY_CENTRES`, `BODY_EDGES`, `ISO_BODY_LENGTHS`, `DRAWING_FAMILIES`; an `ISO_SHARES` or `DRAWN_HEIGHTS` row, or a family's
   `reason`, needs the owner's OK) and in `apps/web/build/drawing-fingerprints.ts`; bag files
   in `data/bags/`, new or changed, and their catalogue approval; the sharing image
   `apps/web/build/sharing/bags-<slug>-<hash>.png` of each bag the pull request adds or changes; `data/sections/`;

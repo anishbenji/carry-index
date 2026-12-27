@@ -2130,6 +2130,43 @@ describe("loadDrawings: the body tables must match the drawings", () => {
       expect(load({ mmtm: bad })).toThrow(/ISO_SHARES row for mmtm/);
   });
 
+  it("gives a ¾ its body's length, and stops on a row that cannot match it to the front's body", () => {
+    const models = only("mmtm");
+    const slug = models[0]?.slug ?? "";
+    const load =
+      (bodies: Record<string, number>, change: object = {}, shares: Record<string, number> = {}) =>
+      () =>
+        loadDrawings(
+          REPO,
+          models.map((model) => ({ ...model, ...change })),
+          BODY_BOXES,
+          BODY_CENTRES,
+          (text) => text,
+          undefined,
+          undefined,
+          shares,
+          bodies,
+        ).sets[slug]?.iso;
+    const { width = 0, height = 0 } = load({})() ?? {};
+    const length = Math.round(height / 2);
+    expect(load({ mmtm: length })()?.body).toBe(length);
+    expect(load({})()).not.toHaveProperty("body");
+    expect(load({ nope: length })).toThrow(/ISO_BODY_LENGTHS.*nope.*DRAWINGS/);
+    for (const bad of [0, -1, Number.NaN, Number.POSITIVE_INFINITY])
+      expect(load({ mmtm: bad })).toThrow(/ISO_BODY_LENGTHS row for mmtm/);
+    expect(load({ mmtm: Math.ceil(Math.hypot(width, height)) + 1 })).toThrow(/is longer than the drawing/);
+    expect(load({ mmtm: length }, {}, { mmtm: 0.7 })).toThrow(/ISO_BODY_LENGTHS and ISO_SHARES/);
+    for (const view of ["front", "iso"] as const) {
+      const drawings = models[0]?.drawings.filter((d) => d.view !== CATALOGUE_VIEW[view]);
+      expect(load({ mmtm: length }, { drawings }), view).toThrow(`${drawingFile("mmtm", view)}: a bag in ISO_BODY_`);
+    }
+    // The Momentum has no BODY_EDGES row: its height sizes it, so only a version wider than tall or with no size stops.
+    const sized = (dimensionsMm: { height: number; width: number } | null) => ({ builds: [{ dimensionsMm }] });
+    expect(load({ mmtm: length }, sized({ height: 500, width: 300 }))()?.body).toBe(length);
+    for (const size of [{ height: 300, width: 500 }, null])
+      expect(load({ mmtm: length }, sized(size))).toThrow(/needs its body.* in BODY_EDGES/);
+  });
+
   it("stops on a front, side or back that has no body box to size it by", () => {
     const { mmtm, ...rest } = BODY_BOXES;
     const load = (boxes: typeof BODY_BOXES) => () =>
