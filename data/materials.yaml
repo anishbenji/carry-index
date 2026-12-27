@@ -2465,3 +2465,23 @@ black-ember-cordura-rn66-velocity:
       method: Maker material specification
       fields:
         - name_as_written
+osprey-nanotough-630d-nylon:
+  name: NanoTough 630D nylon
+  maker: Osprey; mill not stated
+  family: nylon
+  fibre: 100% recycled nylon
+  construction: 630-denier high-tenacity ripstop, coated with carbonate
+  uhmwpe_role: none
+  uhmwpe_content:
+    published: false
+    statement: Osprey lists the body as 630D NanoTough, a 100% recycled high-tenacity nylon with ripstop, coated with carbonate.
+    source: osprey-transporter-expandable-travel-pack-26-6
+  in_uhmwpe_section:
+    decision: not-applicable
+    reasons: Recycled nylon; no UHMWPE is listed.
+  checks:
+  - date: '2026-12-10'
+    source: osprey-transporter-expandable-travel-pack-26-6
+    basis: page
+    method: Materials on the maker's product page.
+    fields: [name, uhmwpe_role]
