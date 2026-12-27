@@ -1150,10 +1150,10 @@ export function loadDrawings(
     }
     const edges = bodyEdges?.[code];
     try {
-      // One class for the whole bag: every version, open to its expanded size or not.
+      // One class for the whole bag, from the size each version's page opens on: an expanded drawing shares its scale.
       const bag = bags.get(slug);
-      const all = (bag?.builds ?? []).flatMap((b) => [b.dimensionsMm, b.expandsTo?.size?.mm ?? null]);
-      const limit = drawingClass(bag?.slug ?? slug, all);
+      const opening = (bag?.builds ?? []).map((build) => build.dimensionsMm);
+      const limit = drawingClass(bag?.slug ?? slug, opening);
       if (limit) set.limit = limit;
       const drawnMm = DRAWN_HEIGHTS[bag?.slug ?? slug];
       if (drawnMm) set.drawnMm = drawnMm;
@@ -1192,7 +1192,8 @@ export function loadDrawings(
       else if (perspective) sets[slug] = { front, ...(back && { back }), iso: perspective, ...extra };
       else sets[slug] = { front, ...extra };
       try {
-        checkDrawnSizes(sets[slug], published);
+        // No list draws the expanded bag, and its own page is drawn smaller until every view fits (`pageScale`).
+        if (!listed.some(({ expanded }) => expanded)) checkDrawnSizes(sets[slug], published);
       } catch (error) {
         throw new Error(`${drawingFile(code, "front")}: ${error instanceof Error ? error.message : String(error)}`);
       }

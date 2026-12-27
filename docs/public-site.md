@@ -493,7 +493,8 @@ the ¾, and that body is as long as the front's body instead; the build stops on
 ¾ or no known body length in its front. A bag page draws the same at up to 1.4 times, less where a view would not fit (`pageScale`).
 `DRAWING_FAMILIES` keeps the sizes of one product in one class, and `DRAWN_HEIGHTS` names a bag drawn at another height
 than its published one. The build stops on a bag over 80 cm, on a view over 305 px wide on a list, and on a body more
-than 5 % over its class's limit.
+than 5 % over its class's limit. A bag that expands takes its class from the size its page opens on. Its expanded
+drawing has the same scale and may pass those limits, because only the bag's own page shows it.
 
 **The squares.** Behind a set with a scale are squares of 5 cm (30 and 40 cm classes) or 10 cm, and of 2 or 4 in for
 imperial readers, named by the caption. They count up from the line the bodies stand on and sideways from the row's middle.
