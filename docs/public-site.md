@@ -300,7 +300,7 @@ fabric family notes) is in `src/pages.tsx`.
   own line and can turn sideways when the lines are close together. On a continuous scale a guide with no clear
   place for a caption is left out. A chart with a break keeps the visible parts of that guide without a caption.
   `build/weight-scale.ts` sets the bounds and guides from the full list. The bounds come from the main volumes only: a
-  level bar that goes past them stops at the plot's edge. If two neighbouring volumes differ by
+  level bar that goes past them stops at the plot's edge, and the mark beyond isn't drawn. If two neighbouring volumes differ by
   at least 20 L, the last such gap gets a break. The strip starts 2 L above the smaller volume rounded up and
   ends 5 L below the larger volume rounded down. Where a bag's other volume lies further along that gap, the strip starts
   there instead, so the mark is at its true place. It takes the space of 2 L. Grid lines and guides stop at its

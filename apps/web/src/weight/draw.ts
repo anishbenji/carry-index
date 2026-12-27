@@ -296,14 +296,16 @@ export async function draw(
       at = mark(s),
       p = l?.[5]?.map((n, j) => (n + (at[j % 2] ?? 0)) / 10);
     const a: Shape[] = [];
-    for (const { x, y, w, h } of s.bars)
+    for (const { x, y, w, h } of s.bars) {
+      // Its rounded end is 3 px past the plot, which clips it: a flat end shows that the bar goes on.
+      const from = clamp(x, L - 3, R + 3);
       a.push([
         "rect",
         {
           class: "range-bar",
-          x,
+          x: from,
           y,
-          width: w,
+          width: clamp(x + w, L - 3, R + 3) - from,
           height: h,
           rx: 2,
           stroke: "currentColor",
@@ -312,8 +314,11 @@ export async function draw(
           "stroke-opacity": 0.85,
         },
       ]);
+    }
     if (p) a.push(["path", { class: "leader", d: `M${p[0]} ${p[1]}L${p[2]} ${p[3]}`, stroke: "currentColor" }]);
     for (const d of s.dots.toReversed()) {
+      // No part of the largest mark shows from here.
+      if (d.x < L - 7 || d.x > R + 7) continue;
       const { r, y } = d,
         colour = paint(d.fabrics),
         attr = { class: "build-dot", fill: colour, stroke: paper, "stroke-width": 1.3 };
