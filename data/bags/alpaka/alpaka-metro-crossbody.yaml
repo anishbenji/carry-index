@@ -1,0 +1,541 @@
+model:
+  id: alpaka-metro-crossbody
+  brand: alpaka
+  label: Metro Crossbody
+  family: Metro
+  category: sling
+  category_reason: ALPAKA names it a crossbody; it rides snug across the back on one wide contoured strap with a
+    stabiliser strap (docs/bag-types.md, rule 1).
+  sub_styles:
+    - tech-sling
+  carry_modes:
+    - shoulder
+    - hand
+  use:
+    - edc
+  build_class: structured
+  drawings:
+  - file: drawings/alpaka-metro-crossbody/sketch/alpaka-metro-crossbody-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/alpaka-metro-crossbody/sketch/alpaka-metro-crossbody-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/alpaka-metro-crossbody/sketch/alpaka-metro-crossbody-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews:
+    - source: pack-hacker-alpaka-metro-crossbody
+      covers: Left-shoulder version. The bag may be a bit long for a smaller torso. Updated 5 Mar 2026. Earns affiliate
+        commission.
+      used_for: []
+    - source: nomads-nation-alpaka-metro-crossbody
+      covers: Packed, it feels like five to six litres. Written against an earlier 10 L claim. Page dated 10 Dec 2026. The
+        author founded Fyro, a competing bag brand.
+      used_for: []
+    - source: the-gadgeteer-alpaka-metro-crossbody
+      covers: Asks for a more accurate capacity claim; the page then said 10 L. 31 Mar 2025. Bag supplied free by ALPAKA.
+      used_for: []
+  pitch:
+    text: "A sling for carrying an 11-inch tablet snug against your back."
+    basis: ours
+    decided: '2026-12-27'
+    source: alpaka-metro-crossbody-left
+variants:
+  - id: alpaka-metro-crossbody-left-axoflux-210d
+    name: Metro Crossbody – Left Shoulder
+    short_name: Axoflux 210D, left
+    page: alpaka-metro-crossbody-left
+    link:
+      url: https://alpakagear.com/products/metro-crossbody-left
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell:
+        - alpaka-axoflux-210d-nylon
+      shell_as_written: Axoflux 210D ripstop nylon
+      lining: 300D honeycomb ripstop polyester in Cool Gray
+    volume_l: 7.5
+    weight_g: 730
+    dims_cm:
+      h: 40
+      w: 23
+      d: 13
+    as_written:
+      weight: 730g (1.6lbs)
+      volume: 7.5L
+      dims: 'Height: 40.0 cm (15.75”) Width: 23.0 cm (9.06”) Depth: 13.0 cm (5.12”)'
+    price:
+      amount: 129
+      currency: USD
+      seller: alpaka
+    colourways:
+      - name: Black
+      - name: Green
+    made_in: China
+    warranty: Lifetime warranty against manufacturing defects; repair first, else store credit or a replacement of the same
+      value
+    checks:
+      - date: '2026-12-27'
+        source: alpaka-metro-crossbody-left
+        basis: page
+        method: Maker product page, US store in USD
+        fields:
+          - name
+          - fabric.shell
+          - volume_l
+          - weight_g
+          - dims_cm
+          - colourways
+          - fabric.lining
+          - price
+        note: 'Out of stock on 27 Dec 2026 and left out: Blue and Gray; also Black X-Pac VX42, Olive Green X-Pac X42 and Coyote Brown X-Pac VX21.'
+      - date: '2026-12-27'
+        source: alpaka-our-quality
+        basis: page
+        method: Brand-wide production page and owner ruling of 30 Nov 2026
+        fields:
+          - made_in
+      - date: '2026-12-27'
+        source: alpaka-warranty
+        basis: page
+        method: Brand-wide warranty page
+        fields:
+          - warranty
+    units:
+      weight:
+        metric:
+          g: 730
+          from: maker
+        imperial:
+          lb: 1.6
+          from: maker
+      dims:
+        metric:
+          cm:
+            - 40
+            - 23
+            - 13
+          from: maker
+        imperial:
+          in:
+            - 15.75
+            - 9.06
+            - 5.12
+          from: maker
+    card:
+      opens: null
+      laptop_access: null
+      laptop_fits: null
+      zips:
+        - words: YKK AquaGuard zips
+          basis: page
+          source: alpaka-metro-crossbody-left
+          read: '2026-12-27'
+          quote: YKK Aquaguard zippers
+      max_load: null
+      hip_belt: null
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets:
+        value:
+          count: 1
+          kind: external
+        basis: page
+        source: alpaka-metro-crossbody-left
+        read: '2026-12-27'
+        quote: Expandable water bottle pocket with elastic cinch
+      hidden_pocket:
+        value: true
+        words: side
+        basis: page
+        source: alpaka-metro-crossbody-left
+        read: '2026-12-27'
+        quote: Discreet side pocket that keeps valuables out of sight
+      luggage_pass_through:
+        value: true
+        basis: page
+        source: alpaka-metro-crossbody-left
+        read: '2026-12-27'
+        quote: Luggage handle pass-through
+  - id: alpaka-metro-crossbody-right-axoflux-210d
+    name: Metro Crossbody – Right Shoulder
+    short_name: Axoflux 210D, right
+    page: alpaka-metro-crossbody-right
+    link:
+      url: https://alpakagear.com/products/metro-crossbody-right
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell:
+        - alpaka-axoflux-210d-nylon
+      shell_as_written: Axoflux 210D Ripstop Nylon
+      lining: Polyester 300D Cool Gray Honeycomb Ripstop (Black, Green and Blue); Polyester 200D Orange Honeycomb Ripstop
+        (Gray)
+    volume_l: 7.5
+    weight_g: 730
+    dims_cm:
+      h: 40
+      w: 23
+      d: 13
+    as_written:
+      weight: 730g (1.6lbs)
+      volume: 7.5L
+      dims: 'Height: 40.0 cm (15.75”) Width: 23.0 cm (9.06”) Depth: 13.0 cm (5.12”)'
+    price:
+      amount: 129
+      currency: USD
+      seller: alpaka
+    colourways:
+      - name: Black
+      - name: Blue
+      - name: Gray
+      - name: Green
+    made_in: China
+    warranty: Lifetime warranty against manufacturing defects; repair first, else store credit or a replacement of the same
+      value
+    checks:
+      - date: '2026-12-27'
+        source: alpaka-metro-crossbody-right
+        basis: page
+        method: Maker product page, US store in USD
+        fields:
+          - name
+          - fabric.shell
+          - volume_l
+          - weight_g
+          - dims_cm
+          - colourways
+          - fabric.lining
+          - price
+      - date: '2026-12-27'
+        source: alpaka-our-quality
+        basis: page
+        method: Brand-wide production page and owner ruling of 30 Nov 2026
+        fields:
+          - made_in
+      - date: '2026-12-27'
+        source: alpaka-warranty
+        basis: page
+        method: Brand-wide warranty page
+        fields:
+          - warranty
+    units:
+      weight:
+        metric:
+          g: 730
+          from: maker
+        imperial:
+          lb: 1.6
+          from: maker
+      dims:
+        metric:
+          cm:
+            - 40
+            - 23
+            - 13
+          from: maker
+        imperial:
+          in:
+            - 15.75
+            - 9.06
+            - 5.12
+          from: maker
+    card:
+      opens: null
+      laptop_access: null
+      laptop_fits: null
+      zips:
+        - words: YKK AquaGuard zips
+          basis: page
+          source: alpaka-metro-crossbody-right
+          read: '2026-12-27'
+          quote: YKK Aquaguard zippers
+      max_load: null
+      hip_belt: null
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets:
+        value:
+          count: 1
+          kind: external
+        basis: page
+        source: alpaka-metro-crossbody-right
+        read: '2026-12-27'
+        quote: Expandable water bottle pocket with elastic cinch
+      hidden_pocket:
+        value: true
+        words: side
+        basis: page
+        source: alpaka-metro-crossbody-right
+        read: '2026-12-27'
+        quote: Discreet side pocket that keeps valuables out of sight
+      luggage_pass_through:
+        value: true
+        basis: page
+        source: alpaka-metro-crossbody-right
+        read: '2026-12-27'
+        quote: Luggage handle pass-through
+  - id: alpaka-metro-crossbody-left-ultradyne
+    name: Metro Crossbody (Left) - Ultradyne
+    short_name: Ultradyne 100D
+    page: alpaka-metro-crossbody-left-ultradyne
+    link:
+      url: https://alpakagear.com/products/metro-crossbody-left-ultradyne
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell:
+        - alpaka-ultradyne-100d
+      shell_as_written: Ultradyne™ 100D
+      lining: Axoflux X-Grid 150D ripstop polyester in Orange
+      lining_material: alpaka-axoflux-x-grid-150d-polyester
+    volume_l: 7.5
+    weight_g: 680
+    dims_cm:
+      h: 40
+      w: 23
+      d: 13
+    as_written:
+      weight: 680g (1.50lbs)
+      volume: 7.5L
+      dims: 'Height: 40cm (15.75”) Width: 23cm (9.06”) Depth: 13cm (5.12”)'
+    price:
+      amount: 169
+      currency: USD
+      seller: alpaka
+    colourways:
+      - name: Black
+      - name: Gray
+    made_in: China
+    warranty: Lifetime warranty against manufacturing defects; repair first, else store credit or a replacement of the same
+      value
+    checks:
+      - date: '2026-12-27'
+        source: alpaka-metro-crossbody-left-ultradyne
+        basis: page
+        method: Maker product page, US store in USD
+        fields:
+          - name
+          - fabric.shell
+          - volume_l
+          - weight_g
+          - dims_cm
+          - colourways
+          - fabric.lining
+          - price
+      - date: '2026-12-27'
+        source: alpaka-our-quality
+        basis: page
+        method: Brand-wide production page and owner ruling of 30 Nov 2026
+        fields:
+          - made_in
+      - date: '2026-12-27'
+        source: alpaka-warranty
+        basis: page
+        method: Brand-wide warranty page
+        fields:
+          - warranty
+    units:
+      weight:
+        metric:
+          g: 680
+          from: maker
+        imperial:
+          lb: 1.5
+          from: maker
+      dims:
+        metric:
+          cm:
+            - 40
+            - 23
+            - 13
+          from: maker
+        imperial:
+          in:
+            - 15.75
+            - 9.06
+            - 5.12
+          from: maker
+    card:
+      opens: null
+      laptop_access: null
+      laptop_fits: null
+      zips:
+        - words: YKK AquaGuard zips
+          basis: page
+          source: alpaka-metro-crossbody-left-ultradyne
+          read: '2026-12-27'
+          quote: YKK AquaGuard zippers
+      max_load: null
+      hip_belt: null
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets:
+        value:
+          count: 1
+          kind: external
+        basis: page
+        source: alpaka-metro-crossbody-left-ultradyne
+        read: '2026-12-27'
+        quote: Expandable water bottle pocket with elastic cinch
+      hidden_pocket:
+        value: true
+        words: side
+        basis: page
+        source: alpaka-metro-crossbody-left-ultradyne
+        read: '2026-12-27'
+        quote: Discreet side pocket that keeps valuables out of sight
+      luggage_pass_through:
+        value: true
+        basis: page
+        source: alpaka-metro-crossbody-left-ultradyne
+        read: '2026-12-27'
+        quote: Luggage handle pass-through
+  - id: alpaka-metro-crossbody-left-x-pac-x50-multicam-black
+    name: Metro Crossbody (Left) - Multicam Black
+    short_name: X-Pac X50
+    page: alpaka-metro-crossbody-left-multicam-black
+    link:
+      url: https://alpakagear.com/products/metro-crossbody-left-multicam-black
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell:
+        - x-pac-x50
+      shell_as_written: X50 in Multicam Black
+      lining: 200D honeycomb ripstop polyester in Orange
+    volume_l: 7.5
+    weight_g: 780
+    dims_cm:
+      h: 40
+      w: 23
+      d: 13
+    as_written:
+      weight: 780g (1.7lbs)
+      volume: 7.5L
+      dims: 'Height: 40cm (15.7”) Width: 23cm (9.1”) Depth: 13cm (5.1”)'
+    price:
+      amount: 199
+      currency: USD
+      seller: alpaka
+    release: limited
+    colourways:
+      - name: Multicam Black
+    made_in: China
+    warranty: Lifetime warranty against manufacturing defects; repair first, else store credit or a replacement of the same
+      value
+    checks:
+      - date: '2026-12-27'
+        source: alpaka-metro-crossbody-left-multicam-black
+        basis: page
+        method: Maker product page, US store in USD
+        fields:
+          - name
+          - fabric.shell
+          - volume_l
+          - weight_g
+          - dims_cm
+          - colourways
+          - fabric.lining
+          - price
+      - date: '2026-12-27'
+        source: alpaka-metro-crossbody-left-multicam-black
+        basis: page
+        method: Listed in the maker's Limited Edition collection
+        fields:
+          - release
+      - date: '2026-12-27'
+        source: alpaka-our-quality
+        basis: page
+        method: Brand-wide production page and owner ruling of 30 Nov 2026
+        fields:
+          - made_in
+      - date: '2026-12-27'
+        source: alpaka-warranty
+        basis: page
+        method: Brand-wide warranty page
+        fields:
+          - warranty
+    units:
+      weight:
+        metric:
+          g: 780
+          from: maker
+        imperial:
+          lb: 1.7
+          from: maker
+      dims:
+        metric:
+          cm:
+            - 40
+            - 23
+            - 13
+          from: maker
+        imperial:
+          in:
+            - 15.7
+            - 9.1
+            - 5.1
+          from: maker
+    card:
+      opens: null
+      laptop_access: null
+      laptop_fits: null
+      zips:
+        - words: YKK AquaGuard zips
+          basis: page
+          source: alpaka-metro-crossbody-left-multicam-black
+          read: '2026-12-27'
+          quote: YKK AquaGuard zippers
+      max_load: null
+      hip_belt: null
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets:
+        value:
+          count: 1
+          kind: external
+        basis: page
+        source: alpaka-metro-crossbody-left-multicam-black
+        read: '2026-12-27'
+        quote: Expandable water bottle pocket with elastic cinch
+      hidden_pocket:
+        value: true
+        words: side
+        basis: page
+        source: alpaka-metro-crossbody-left-multicam-black
+        read: '2026-12-27'
+        quote: Discreet side pocket that keeps valuables out of sight
+      luggage_pass_through:
+        value: true
+        basis: page
+        source: alpaka-metro-crossbody-left-multicam-black
+        read: '2026-12-27'
+        quote: Luggage handle pass-through
+features:
+  - id: alpaka-metro-crossbody-feature
+    text: "A zipped pocket in the strap lets you answer your phone without swinging the bag round."
+    scope: design
+    status: approved
+    sources:
+      - alpaka-metro-crossbody-left
+      - alpaka-metro-crossbody-right
+      - alpaka-metro-crossbody-left-ultradyne
+      - alpaka-metro-crossbody-left-multicam-black
+    applies_to:
+      - alpaka-metro-crossbody-left-axoflux-210d
+      - alpaka-metro-crossbody-right-axoflux-210d
+      - alpaka-metro-crossbody-left-ultradyne
+      - alpaka-metro-crossbody-left-x-pac-x50-multicam-black
+claims: []

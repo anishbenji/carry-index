@@ -1,0 +1,556 @@
+model:
+  id: alpaka-flow-satchel-4l
+  brand: alpaka
+  label: Flow Satchel (4L)
+  family: Flow
+  category: crossbody
+  category_reason: A top zip and shoulder strap with no fold-over flap (docs/bag-types.md, rule 2); ALPAKA calls it a satchel.
+  sub_styles:
+    - commuter-crossbody
+  carry_modes:
+    - shoulder
+    - hand
+  use:
+    - edc
+  build_class: structured
+  drawings:
+  - file: drawings/alpaka-flow-satchel-4l/sketch/alpaka-flow-satchel-4l-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/alpaka-flow-satchel-4l/sketch/alpaka-flow-satchel-4l-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/alpaka-flow-satchel-4l/sketch/alpaka-flow-satchel-4l-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews:
+    - source: nomads-nation-alpaka-flow-satchel
+      covers: 'Both sizes, side by side: the 2 L feels true to size, the 4 L larger than expected. Page dated 10 Dec 2026.
+        The author founded Fyro, a competing bag brand.'
+      used_for: []
+    - source: zelpio-alpaka-flow-satchel
+      covers: The 4 L size. Calls the capacity deceptively spacious. 30 Sep 2026. Earns affiliate commission.
+      used_for: []
+  pitch:
+    text: "A crossbody bag with room for a small iPad on the commute."
+    basis: ours
+    decided: '2026-12-27'
+    source: alpaka-materials
+variants:
+  - id: alpaka-flow-satchel-4l-axoflux-210d
+    name: Flow Satchel (4L)
+    short_name: Axoflux 210D
+    page: alpaka-flow-satchel-4l
+    link:
+      url: https://alpakagear.com/products/flow-satchel-4l
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell:
+        - alpaka-axoflux-210d-nylon
+      shell_as_written: Axoflux 210D ripstop nylon
+      lining: Axoflux X-Grid 150D ripstop polyester in Gray
+      lining_material: alpaka-axoflux-x-grid-150d-polyester
+    volume_l: 4
+    weight_g: 400
+    dims_cm:
+      h: 25
+      w: 37
+      d: 13
+    as_written:
+      weight: 400g (0.9lbs)
+      volume: 4L
+      dims: 'Height: 20cm - 25cm (7.9" - 9.8") Width: 23cm - 37cm (9.1" - 14.6") Depth: 9cm - 13cm (3.5" - 5.1")'
+    shoulder_strap:
+      cm:
+        - 80
+        - 140
+      in:
+        - 31.5
+        - 55.1
+    price:
+      amount: 109
+      currency: USD
+      seller: alpaka
+    colourways:
+      - name: Black
+      - name: Green
+    made_in: China
+    warranty: Lifetime warranty against manufacturing defects; repair first, else store credit or a replacement of the same
+      value
+    checks:
+      - date: '2026-12-27'
+        source: alpaka-flow-satchel-4l
+        basis: page
+        method: Maker product page, US store in USD
+        fields:
+          - name
+          - fabric.shell
+          - volume_l
+          - weight_g
+          - dims_cm
+          - colourways
+          - fabric.lining
+          - price
+          - shoulder_strap
+      - date: '2026-12-27'
+        source: alpaka-our-quality
+        basis: page
+        method: Brand-wide production page and owner ruling of 30 Nov 2026
+        fields:
+          - made_in
+      - date: '2026-12-27'
+        source: alpaka-warranty
+        basis: page
+        method: Brand-wide warranty page
+        fields:
+          - warranty
+    units:
+      weight:
+        metric:
+          g: 400
+          from: maker
+        imperial:
+          lb: 0.9
+          from: maker
+      dims:
+        metric:
+          cm:
+            - 25
+            - 37
+            - 13
+          from: maker
+        imperial:
+          in:
+            - 9.8
+            - 14.6
+            - 5.1
+          from: maker
+    card:
+      opens: null
+      laptop_access: null
+      laptop_fits: null
+      zips:
+        - words: YKK AquaGuard zips
+          basis: page
+          source: alpaka-flow-satchel-4l
+          read: '2026-12-27'
+          quote: YKK AquaGuard zippers and weather-resistant fabric
+      max_load: null
+      hip_belt: null
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets:
+        value:
+          count: 1
+          kind: external
+        words: expandable sleeve
+        basis: page
+        source: alpaka-flow-satchel-4l
+        read: '2026-12-27'
+        quote: Expandable bottle sleeve (fits bottles up to 8.5cm in diameter)
+      hidden_pocket:
+        value: true
+        words: rear
+        basis: page
+        source: alpaka-flow-satchel-4l
+        read: '2026-12-27'
+        quote: Discreet rear zip pocket for valuables
+      luggage_pass_through: null
+  - id: alpaka-flow-satchel-4l-x-pac-x42
+    name: Flow Satchel (4L)
+    short_name: X-Pac X42
+    page: alpaka-flow-satchel-4l
+    link:
+      url: https://alpakagear.com/products/flow-satchel-4l
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell:
+        - x-pac-x42
+      shell_as_written: X42
+      lining: Axoflux X-Grid 150D ripstop polyester in Orange
+      lining_material: alpaka-axoflux-x-grid-150d-polyester
+    volume_l: 4
+    weight_g: 405
+    dims_cm:
+      h: 25
+      w: 37
+      d: 13
+    as_written:
+      weight: 405g (0.9lbs)
+      volume: 4L
+      dims: 'Height: 20cm - 25cm (7.9" - 9.8") Width: 23cm - 37cm (9.1" - 14.6") Depth: 9cm - 13cm (3.5" - 5.1")'
+    shoulder_strap:
+      cm:
+        - 80
+        - 140
+      in:
+        - 31.5
+        - 55.1
+    price:
+      amount: 149
+      currency: USD
+      seller: alpaka
+    colourways:
+      - name: Black
+      - name: Olive Green
+    made_in: China
+    warranty: Lifetime warranty against manufacturing defects; repair first, else store credit or a replacement of the same
+      value
+    checks:
+      - date: '2026-12-27'
+        source: alpaka-flow-satchel-4l
+        basis: page
+        method: Maker product page, US store in USD
+        fields:
+          - name
+          - fabric.shell
+          - volume_l
+          - weight_g
+          - dims_cm
+          - colourways
+          - fabric.lining
+          - price
+          - shoulder_strap
+      - date: '2026-12-27'
+        source: alpaka-our-quality
+        basis: page
+        method: Brand-wide production page and owner ruling of 30 Nov 2026
+        fields:
+          - made_in
+      - date: '2026-12-27'
+        source: alpaka-warranty
+        basis: page
+        method: Brand-wide warranty page
+        fields:
+          - warranty
+    units:
+      weight:
+        metric:
+          g: 405
+          from: maker
+        imperial:
+          lb: 0.9
+          from: maker
+      dims:
+        metric:
+          cm:
+            - 25
+            - 37
+            - 13
+          from: maker
+        imperial:
+          in:
+            - 9.8
+            - 14.6
+            - 5.1
+          from: maker
+    card:
+      opens: null
+      laptop_access: null
+      laptop_fits: null
+      zips:
+        - words: YKK AquaGuard zips
+          basis: page
+          source: alpaka-flow-satchel-4l
+          read: '2026-12-27'
+          quote: YKK AquaGuard zippers and weather-resistant fabric
+      max_load: null
+      hip_belt: null
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets:
+        value:
+          count: 1
+          kind: external
+        words: expandable sleeve
+        basis: page
+        source: alpaka-flow-satchel-4l
+        read: '2026-12-27'
+        quote: Expandable bottle sleeve (fits bottles up to 8.5cm in diameter)
+      hidden_pocket:
+        value: true
+        words: rear
+        basis: page
+        source: alpaka-flow-satchel-4l
+        read: '2026-12-27'
+        quote: Discreet rear zip pocket for valuables
+      luggage_pass_through: null
+  - id: alpaka-flow-satchel-4l-x-pac-x21-slate-gray
+    name: Flow Satchel (4L) - Slate Gray
+    short_name: X-Pac X21
+    page: alpaka-flow-satchel-4l-slate-gray
+    link:
+      url: https://alpakagear.com/products/flow-satchel-4l-slate-gray
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell:
+        - x-pac-x21
+      shell_as_written: X21 in Slate Gray
+      lining: Axoflux X-Grid 150D ripstop polyester in Orange
+      lining_material: alpaka-axoflux-x-grid-150d-polyester
+    volume_l: 4
+    weight_g: 410
+    dims_cm:
+      h: 25
+      w: 37
+      d: 13
+    as_written:
+      weight: 410g (0.9lbs)
+      volume: 4L
+      dims: 'Height: 20-25cm (7.9"-9.8") Width: 23-37cm (9.1"-14.6") Depth: 9-13cm (3.5"-5.1")'
+    shoulder_strap:
+      cm:
+        - 80
+        - 140
+      in:
+        - 31.5
+        - 55.1
+    price:
+      amount: 149
+      currency: USD
+      seller: alpaka
+    release: limited
+    colourways:
+      - name: Slate Gray
+    made_in: China
+    warranty: Lifetime warranty against manufacturing defects; repair first, else store credit or a replacement of the same
+      value
+    checks:
+      - date: '2026-12-27'
+        source: alpaka-flow-satchel-4l-slate-gray
+        basis: page
+        method: Maker product page, US store in USD
+        fields:
+          - name
+          - fabric.shell
+          - volume_l
+          - weight_g
+          - dims_cm
+          - colourways
+          - fabric.lining
+          - price
+          - shoulder_strap
+      - date: '2026-12-27'
+        source: alpaka-flow-satchel-4l-slate-gray
+        basis: page
+        method: Maker product page says "This is a Small Batch release, produced in limited quantities."
+        fields:
+          - release
+      - date: '2026-12-27'
+        source: alpaka-our-quality
+        basis: page
+        method: Brand-wide production page and owner ruling of 30 Nov 2026
+        fields:
+          - made_in
+      - date: '2026-12-27'
+        source: alpaka-warranty
+        basis: page
+        method: Brand-wide warranty page
+        fields:
+          - warranty
+    units:
+      weight:
+        metric:
+          g: 410
+          from: maker
+        imperial:
+          lb: 0.9
+          from: maker
+      dims:
+        metric:
+          cm:
+            - 25
+            - 37
+            - 13
+          from: maker
+        imperial:
+          in:
+            - 9.8
+            - 14.6
+            - 5.1
+          from: maker
+    card:
+      opens: null
+      laptop_access: null
+      laptop_fits: null
+      zips:
+        - words: YKK AquaGuard zips
+          basis: page
+          source: alpaka-flow-satchel-4l-slate-gray
+          read: '2026-12-27'
+          quote: YKK AquaGuard zippers and weather-resistant fabric
+      max_load: null
+      hip_belt: null
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets:
+        value:
+          count: 1
+          kind: external
+        words: expandable sleeve
+        basis: page
+        source: alpaka-flow-satchel-4l-slate-gray
+        read: '2026-12-27'
+        quote: Expandable bottle sleeve (fits bottles up to 8.5cm in diameter)
+      hidden_pocket:
+        value: true
+        words: rear
+        basis: page
+        source: alpaka-flow-satchel-4l-slate-gray
+        read: '2026-12-27'
+        quote: Discreet rear zip pocket for valuables
+      luggage_pass_through: null
+  - id: alpaka-flow-satchel-4l-x-pac-vx21-coyote-brown
+    name: Flow Satchel (4L) - Coyote Brown
+    short_name: X-Pac VX21
+    page: alpaka-flow-satchel-4l-coyote-brown
+    link:
+      url: https://alpakagear.com/products/flow-satchel-4l-coyote-brown
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell:
+        - x-pac-vx21
+      shell_as_written: VX21 in Coyote Brown
+      lining: Axoflux X-Grid 150D ripstop polyester in Orange
+      lining_material: alpaka-axoflux-x-grid-150d-polyester
+    volume_l: 4
+    weight_g: 410
+    dims_cm:
+      h: 25
+      w: 37
+      d: 13
+    as_written:
+      weight: 410g (0.9lbs)
+      volume: 4L
+      dims: 'Height: 20-25cm (7.9"-9.8") Width: 23-37cm (9.1"-14.6") Depth: 9-13cm (3.5"-5.1")'
+    shoulder_strap:
+      cm:
+        - 80
+        - 140
+      in:
+        - 31.5
+        - 55.1
+    price:
+      amount: 149
+      currency: USD
+      seller: alpaka
+    release: limited
+    colourways:
+      - name: Coyote Brown
+    made_in: China
+    warranty: Lifetime warranty against manufacturing defects; repair first, else store credit or a replacement of the same
+      value
+    checks:
+      - date: '2026-12-27'
+        source: alpaka-flow-satchel-4l-coyote-brown
+        basis: page
+        method: Maker product page, US store in USD
+        fields:
+          - name
+          - fabric.shell
+          - volume_l
+          - weight_g
+          - dims_cm
+          - colourways
+          - fabric.lining
+          - price
+          - shoulder_strap
+      - date: '2026-12-27'
+        source: alpaka-flow-satchel-4l-coyote-brown
+        basis: page
+        method: Maker product page says "This is a Small Batch release, produced in limited quantities."
+        fields:
+          - release
+      - date: '2026-12-27'
+        source: alpaka-our-quality
+        basis: page
+        method: Brand-wide production page and owner ruling of 30 Nov 2026
+        fields:
+          - made_in
+      - date: '2026-12-27'
+        source: alpaka-warranty
+        basis: page
+        method: Brand-wide warranty page
+        fields:
+          - warranty
+    units:
+      weight:
+        metric:
+          g: 410
+          from: maker
+        imperial:
+          lb: 0.9
+          from: maker
+      dims:
+        metric:
+          cm:
+            - 25
+            - 37
+            - 13
+          from: maker
+        imperial:
+          in:
+            - 9.8
+            - 14.6
+            - 5.1
+          from: maker
+    card:
+      opens: null
+      laptop_access: null
+      laptop_fits: null
+      zips:
+        - words: YKK AquaGuard zips
+          basis: page
+          source: alpaka-flow-satchel-4l-coyote-brown
+          read: '2026-12-27'
+          quote: YKK AquaGuard zippers and weather-resistant fabric
+      max_load: null
+      hip_belt: null
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets:
+        value:
+          count: 1
+          kind: external
+        words: expandable sleeve
+        basis: page
+        source: alpaka-flow-satchel-4l-coyote-brown
+        read: '2026-12-27'
+        quote: Expandable bottle sleeve (fits bottles up to 8.5cm in diameter)
+      hidden_pocket:
+        value: true
+        words: rear
+        basis: page
+        source: alpaka-flow-satchel-4l-coyote-brown
+        read: '2026-12-27'
+        quote: Discreet rear zip pocket for valuables
+      luggage_pass_through: null
+features:
+  - id: alpaka-flow-satchel-4l-feature
+    text: "A discreet zip pocket at the back keeps your wallet close to your body."
+    scope: design
+    status: approved
+    sources:
+      - alpaka-flow-satchel-4l
+      - alpaka-flow-satchel-4l-slate-gray
+      - alpaka-flow-satchel-4l-coyote-brown
+    applies_to:
+      - alpaka-flow-satchel-4l-axoflux-210d
+      - alpaka-flow-satchel-4l-x-pac-x42
+      - alpaka-flow-satchel-4l-x-pac-x21-slate-gray
+      - alpaka-flow-satchel-4l-x-pac-vx21-coyote-brown
+claims: []

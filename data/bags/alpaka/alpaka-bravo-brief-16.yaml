@@ -1,0 +1,190 @@
+model:
+  id: alpaka-bravo-brief-16
+  brand: alpaka
+  label: Bravo Brief 16″
+  family: Bravo
+  category: briefcase
+  sub_styles:
+    - soft-briefcase
+  carry_modes:
+    - hand
+    - shoulder
+  use:
+    - edc
+  build_class: structured
+  drawings:
+  - file: drawings/alpaka-bravo-brief-16/sketch/alpaka-bravo-brief-16-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/alpaka-bravo-brief-16/sketch/alpaka-bravo-brief-16-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/alpaka-bravo-brief-16/sketch/alpaka-bravo-brief-16-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews:
+    - source: nomads-nation-alpaka-bravo-brief
+      covers: The 15 L size. Spacious, organised tech storage, though bulky items soon fill it. Page dated 9 Dec 2026. The
+        author founded Fyro, a competing bag brand.
+      used_for: []
+  pitch:
+    text: "A work briefcase with a padded sleeve for a 16-inch laptop."
+    basis: ours
+    decided: '2026-12-27'
+    source: alpaka-bravo-brief-16
+variants:
+  - id: alpaka-bravo-brief-16-axoflux-400d
+    name: Bravo Brief 16″
+    short_name: Axoflux 400D
+    page: alpaka-bravo-brief-16
+    link:
+      url: https://alpakagear.com/products/bravo-brief-16
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell:
+        - alpaka-axoflux-400d-nylon
+      shell_as_written: Axoflux 400D ripstop nylon
+      lining: Axoflux X-Grid 150D ripstop polyester in Gray
+      lining_material: alpaka-axoflux-x-grid-150d-polyester
+    volume_l: 15
+    weight_g: 1000
+    dims_cm:
+      h: 30
+      w: 43
+      d: 14
+    as_written:
+      weight: 1kg
+      volume: 15L
+      dims: 'Height: 30.0cm (11.8") Width: 43.0cm (16.9") Depth: 14.0cm (5.5")'
+      laptop: Padded 16" laptop sleeve with soft-touch lining
+    laptop:
+      max_in: 16
+    shoulder_strap:
+      cm:
+        - 90
+        - 160
+      in:
+        - 35.4
+        - 63.0
+    price:
+      amount: 129
+      currency: USD
+      seller: alpaka
+    colourways:
+      - name: Black
+      - name: Green
+      - name: Moonlight Blue
+    made_in: China
+    warranty: Lifetime warranty against manufacturing defects; repair first, else store credit or a replacement of the same
+      value
+    checks:
+      - date: '2026-12-27'
+        source: alpaka-bravo-brief-16
+        basis: page
+        method: Maker product page, US store in USD
+        fields:
+          - name
+          - fabric.shell
+          - volume_l
+          - weight_g
+          - dims_cm
+          - colourways
+          - fabric.lining
+          - price
+          - shoulder_strap
+          - laptop
+      - date: '2026-12-27'
+        source: alpaka-our-quality
+        basis: page
+        method: Brand-wide production page and owner ruling of 30 Nov 2026
+        fields:
+          - made_in
+      - date: '2026-12-27'
+        source: alpaka-warranty
+        basis: page
+        method: Brand-wide warranty page
+        fields:
+          - warranty
+    units:
+      weight:
+        metric:
+          g: 1000
+          from: maker
+        imperial:
+          lb: 2.2
+          from: converted
+      dims:
+        metric:
+          cm:
+            - 30
+            - 43
+            - 14
+          from: maker
+        imperial:
+          in:
+            - 11.8
+            - 16.9
+            - 5.5
+          from: maker
+    card:
+      opens: null
+      laptop_access:
+        value: inside_main
+        basis: ours
+        decided: '2026-12-27'
+        looked_at:
+          - alpaka-bravo-brief-16
+      laptop_fits:
+        value:
+          inches: 16
+          device: laptop
+        basis: page
+        source: alpaka-bravo-brief-16
+        read: '2026-12-27'
+        quote: Padded 16" laptop sleeve with soft-touch lining
+      zips:
+        - words: YKK AquaGuard zips
+          basis: page
+          source: alpaka-bravo-brief-16
+          read: '2026-12-27'
+          quote: YKK AquaGuard zippers
+      max_load: null
+      hip_belt: null
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets:
+        value:
+          count: 1
+          kind: internal
+        basis: page
+        source: alpaka-bravo-brief-16
+        read: '2026-12-27'
+        quote: Internal water bottle pocket
+      hidden_pocket: null
+      luggage_pass_through:
+        value: true
+        basis: page
+        source: alpaka-bravo-brief-16
+        read: '2026-12-27'
+        quote: Luggage pass-through
+features:
+  - id: alpaka-bravo-brief-16-feature
+    text: "The magnetic pocket lets you reach your travel card without undoing a zip."
+    scope: design
+    status: approved
+    sources:
+      - alpaka-bravo-brief-16
+    applies_to:
+      - alpaka-bravo-brief-16-axoflux-400d
+claims: []
