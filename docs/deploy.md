@@ -139,6 +139,8 @@ The workflow has five jobs.
    there, list every bundled `assets/` file, page, drawing (`drawings/`) and fabric figure (`fabrics/figures/`) with
    the same SHA-256 as the sealed copy, so a raw SVG copied into the site outside the build's cleaner is refused,
    and name no private module.
+   The airline files are sealed as a set (`airline-files` otherwise): the one summary names exactly the rules and size
+   files that are there, by their digests, and each bag it lists is in the size file the page reads for it and no other.
    The allow-list accepts sharing images at `assets/og-<hash>.png`, with 12 lowercase hexadecimal digits.
    Each must be an opaque 1200 × 630 RGB PNG with only IHDR, IDAT and IEND chunks. The build names these
    files from the PNG bytes. The gate checks their format and the build graph without pinning individual images.
