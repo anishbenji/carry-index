@@ -5456,3 +5456,21 @@ able-carry-max-backpack-32l-ripstop:
   publisher: Able Carry
   archived: null
   last_ok: '2026-12-25'
+bellroy-tech-kit:
+  url: https://bellroy.com/products/tech-kit?size=standard
+  kind: maker-page
+  publisher: Bellroy
+  archived: null
+  last_ok: '2026-12-25'
+bellroy-tech-kit-compact:
+  url: https://bellroy.com/products/tech-kit?size=compact
+  kind: maker-page
+  publisher: Bellroy
+  archived: null
+  last_ok: '2026-12-25'
+bellroy-lite-tech-kit:
+  url: https://bellroy.com/products/lite-tech-kit
+  kind: maker-page
+  publisher: Bellroy
+  archived: null
+  last_ok: '2026-12-25'

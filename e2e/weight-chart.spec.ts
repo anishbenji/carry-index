@@ -296,7 +296,9 @@ for (const [path, width] of LISTS.flatMap((path) => [390, 1280].map((width) => [
                 "tomtoc Explorer-T21 Sling Bag S",
               ]
             : ["Peak Design City Sling 2L"];
-        expect(unnamed.sort()).toEqual(path === "/slings" ? accepted : []);
+        // The owner accepted this one on a phone (27 Dec 2026: "Yes for 1-9").
+        const pouches = width === 390 ? ["EVERGOODS CIVIC Access Pouch 1L"] : [];
+        expect(unnamed.sort()).toEqual(path === "/slings" ? accepted : path === "/pouches" ? pouches : []);
       }
     }
   });

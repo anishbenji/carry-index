@@ -1949,3 +1949,20 @@ troubadour-fortiweave:
     basis: page
     method: Fabric line in the maker's page data; the visible text says water-resistant fabric
     fields: [name]
+
+bellroy-dura-polyester:
+  name: Dura Polyester
+  maker: Bellroy
+  family: polyester
+  uhmwpe_role: none
+  uhmwpe_content:
+    published: false
+  in_uhmwpe_section:
+    decision: not-applicable
+  checks:
+  - date: '2026-12-25'
+    source: bellroy-tech-kit
+    basis: page
+    method: The catalogue record behind the maker's product page, by colour
+    fields: [name]
+    note: The maker names the fabric Dura Polyester. No denier, coating or mill.

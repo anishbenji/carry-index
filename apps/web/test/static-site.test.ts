@@ -490,8 +490,12 @@ it.each([
   expect(overlappingPairs.sort((a, b) => a.localeCompare(b))).toEqual(reviewed);
   // A bag with no stated volume has no place on the chart.
   const placed = models.filter((m) => m.builds.some((b) => b.capacityLitres !== null));
+  // The owner accepted this pouch without a name on a phone (27 Dec 2026: "Yes for 1-9").
+  const unnamed = list === "pouches" && width === 348 ? ["evergoods-civic-access-pouch-1l"] : [];
   if (list !== "backpacks" && list !== "slings")
-    expect(new Set(result.packed.map(([i]) => bags[i]?.slug))).toEqual(new Set(placed.map((m) => m.slug)));
+    expect(new Set(result.packed.map(([i]) => bags[i]?.slug))).toEqual(
+      new Set(placed.map((m) => m.slug).filter((slug) => !unnamed.includes(slug))),
+    );
   const active = new Set(bags.slice(0, 12).map((b) => b.slug));
   const filtered = await draw(bags, width, height, active, false, false, async () => {}, undefined, scale);
   expect(filtered.screen.map((s) => s.dots)).toEqual(result.screen.map((s) => s.dots));

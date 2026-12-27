@@ -1,0 +1,104 @@
+model:
+  id: bellroy-lite-tech-kit
+  brand: bellroy
+  label: Lite Tech Kit
+  family: Lite Tech Kit
+  category: pouch
+  sub_styles: [tech-pouch]
+  carry_modes: [hand]
+  use: [edc, travel]
+  build_class: structured
+  drawings:
+  - file: drawings/bellroy-lite-tech-kit/sketch/bellroy-lite-tech-kit-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: bellroy-lite-tech-kit
+    credit: Carry Journal
+    permission: own
+  - file: drawings/bellroy-lite-tech-kit/sketch/bellroy-lite-tech-kit-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: bellroy-lite-tech-kit
+    credit: Carry Journal
+    permission: own
+  - file: drawings/bellroy-lite-tech-kit/sketch/bellroy-lite-tech-kit-sketch-open.svg
+    kind: drawing
+    view: open
+    label: Opened flat
+    shows_variant: bellroy-lite-tech-kit
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews: []
+  pitch:
+    text: "A soft tech pouch for a power bank and a stylus."
+    basis: ours
+    decided: '2026-12-26'
+    source: bellroy-lite-tech-kit
+variants:
+- id: bellroy-lite-tech-kit
+  name: Lite Tech Kit
+  page: bellroy-lite-tech-kit
+  link:
+    url: https://bellroy.com/products/lite-tech-kit
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell:
+    - dura-lite-nylon
+    shell_as_written: "Dura Lite Nylon"
+  volume_l: { estimate: 1.7 }
+  weight_g: 120
+  dims_cm: { h: 17, w: 23, d: 6 }
+  as_written:
+    weight: '120 g (4.2oz)'
+    dims: '17 × 23 × 6 cm (6.7 × 9.1 × 2.4in)'
+  units:
+    weight:
+      metric: { g: 120, from: maker }
+      imperial: { lb: 0.26, shown: 4.2 oz, from: maker }
+    dims:
+      metric: { cm: [17, 23, 6], from: maker }
+      imperial: { in: [6.7, 9.1, 2.4], from: maker }
+  price:
+    amount: 49
+    currency: USD
+    seller: bellroy
+  warranty: Bellroy covers faults in materials and workmanship for 3 years.
+  colourways:
+  - name: Ash
+    shell: dura-lite-nylon
+  - name: Black
+    shell: dura-lite-nylon
+  - name: Clay
+    shell: dura-lite-nylon
+  - name: Spruce
+    shell: dura-lite-nylon
+  checks:
+  - date: '2026-12-25'
+    source: bellroy-lite-tech-kit
+    basis: page
+    method: Maker page for this size, and the catalogue record behind that page for style ELKA (g, cm, fabric by colour). It gives no volume.
+    fields: [name, volume_l, weight_g, dims_cm, fabric.shell, price, colourways, warranty]
+  card:
+    opens: null
+    laptop_access: null
+    laptop_fits: null
+    zips: []
+    max_load: null
+    hip_belt: null
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets: null
+    hidden_pocket: null
+    luggage_pass_through: null
+features:
+- id: bellroy-lite-tech-kit-feature
+  text: "Stretch pockets sit inside the large zipped mesh pocket."
+  scope: design
+  status: approved
+  sources:
+  - bellroy-lite-tech-kit
+  applies_to:
+  - bellroy-lite-tech-kit
+claims: []

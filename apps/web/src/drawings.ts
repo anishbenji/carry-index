@@ -168,6 +168,9 @@ export const DRAWINGS: Readonly<Record<string, string>> = {
   "peak-design-city-sling-2l": "peak-design-city-sling-2l",
   "able-carry-max-backpack-30l": "able-carry-max-backpack-30l",
   "able-carry-max-backpack-32l": "able-carry-max-backpack-32l",
+  "bellroy-tech-kit": "bellroy-tech-kit",
+  "bellroy-tech-kit-compact": "bellroy-tech-kit-compact",
+  "bellroy-lite-tech-kit": "bellroy-lite-tech-kit",
 };
 
 /** Required unless `BODY_CENTRES` declares one absent (`absentViews`). */
@@ -1021,6 +1024,15 @@ export const BODY_BOXES: Readonly<Record<string, BodyBoxes>> = {
     side: [221, 2220, [0, 0, 1529, 2500]],
     back: [256, 2368, [0, 0, 2368, 2500]],
   },
+  "bellroy-tech-kit": {
+    front: [40.6, 2477.3, [0, 0, 4986, 2577]],
+  },
+  "bellroy-tech-kit-compact": {
+    front: [39.3, 2480.5, [0, 0, 4101, 2577]],
+  },
+  "bellroy-lite-tech-kit": {
+    front: [40.5, 2512.4, [0, 0, 3578, 2577]],
+  },
 };
 
 /** Where a view's width or depth line is centred: `[centre, width]`, the body's middle and the viewBox's width it was
@@ -1210,6 +1222,9 @@ export const BODY_CENTRES: Readonly<
   "peak-design-city-sling-2l": { front: [2240, 4691], side: null, back: [2457, 4843] },
   "able-carry-max-backpack-30l": { front: [779, 1548], side: [908, 1475], back: [1164, 2227] },
   "able-carry-max-backpack-32l": { front: [796, 1553], side: [896, 1529], back: [1189, 2368] },
+  "bellroy-tech-kit": { front: [2209.7, 4986], side: null, back: null },
+  "bellroy-tech-kit-compact": { front: [1796, 4101], side: null, back: null },
+  "bellroy-lite-tech-kit": { front: [1788.3, 3578], side: null, back: null },
 };
 
 /** The views a set's `BODY_CENTRES` row declares it does not have. */
