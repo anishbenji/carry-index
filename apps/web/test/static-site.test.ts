@@ -321,6 +321,8 @@ const reviewedSlingPairs = {
     "aer-street-sling / pioneer-carry-a4u-sling-2-0",
     "alpaka-flight-sling-pro-2-5l / tomtoc-explorer-t21-s",
     "bellroy-venture-hip-pack-1-5l / fyro-citta-sling-1l",
+    "bellroy-venture-ready-sling-2-5l / peak-design-city-sling-2l",
+    "peak-design-city-sling-2l / thule-aion-sling-2l",
   ],
   1082: ["aer-day-sling-4-max / rework-toshi-sling-6l-v2", "aer-street-sling / pioneer-carry-a4u-sling-2-0"],
 };
