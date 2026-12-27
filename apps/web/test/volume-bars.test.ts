@@ -83,6 +83,34 @@ describe("a bag that expands or compresses", () => {
     expect(all(clip?.[2] as Shape[]).some(([, attrs]) => attrs["data-m"] === "grows")).toBe(true);
   });
 
+  it("keeps the exact width of a bar the edge doesn't cut", async () => {
+    const { marks } = await render([...ruler, bag("both", 35, [1500, 1900], 45)]);
+    expect(marks("both").upright.map((b) => b.width)).toEqual([3.3]);
+  });
+
+  it.each([278, 348, 1082])(
+    "ends at the plot's edge on a short list, with no mark past it, at %i px",
+    async (width) => {
+      const others = [bag("small", 2, [150]), bag("mid", 6, [300]), bag("large", 13, [600])];
+      const plain = await render([...others, bag("grows", 11, [560])], width);
+      const grown = await render([...others, bag("grows", 11, [560], 23)], width);
+      const { left, right } = grown.plot;
+      expect(grown.scale.x0 + grown.scale.dx).toBeLessThan(23);
+      const { dots, level } = grown.marks("grows");
+      // The mark at 11 L alone, where it was, and a bar from it whose rounded end the plot cuts off.
+      expect(dots).toEqual(plain.marks("grows").dots);
+      expect(level).toHaveLength(1);
+      expect(level[0]?.x).toBeCloseTo(dots[0]?.cx ?? 0, 6);
+      expect((level[0]?.x ?? 0) + (level[0]?.width ?? 0)).toBeCloseTo(right + 3, 6);
+      // Zoomed to its middle, the bar crosses the plot and neither of its marks is there.
+      const { scale } = await render([...others, bag("long", 5, [560], 12)], width);
+      const view = { x: 0.5, y: 1 - (560 - scale.low) / scale.dy - 1 / 16, kx: 8, ky: 8 };
+      const zoomed = (await render([...others, bag("long", 5, [560], 12)], width, view)).marks("long");
+      expect(zoomed.dots).toEqual([]);
+      expect(zoomed.level.map((b) => [b.x, b.x + b.width])).toEqual([[left - 3, right + 3]]);
+    },
+  );
+
   it("stays on a zoomed chart while any part of its bar shows", async () => {
     const models = [...ruler, bag("long", 22, [1800], 48)];
     const { scale } = await render(models);
@@ -159,9 +187,19 @@ describe("the chart's data for a bag with other volumes", () => {
     ...other,
   });
   const chart = async (...builds: [PublicBuild, ...PublicBuild[]]) => {
-    const { files, frame } = await weightAssets([{ ...base, builds }]);
+    // Two more bags carry the axis past the volumes below: a mark beyond it isn't drawn.
+    const axis = [20, 50].map(
+      (capacityLitres): PublicModel => ({
+        ...base,
+        slug: `at-${capacityLitres}`,
+        builds: [version("plain", 2050, { capacityLitres })],
+      }),
+    );
+    const { files, frame } = await weightAssets([{ ...base, builds }, ...axis]);
     const text = files.get(frame.url.slice(1)) ?? "";
-    return { frame, text, data: JSON.parse(text) as WeightChart, still: files.get(frame.wide.slice(1)) ?? "" };
+    const picture = files.get(frame.wide.slice(1)) ?? "";
+    const still = new RegExp(`<g [^>]*data-m="${base.slug}".*?</g>`, "s").exec(picture)?.[0] ?? "";
+    return { frame, text, data: JSON.parse(text) as WeightChart, still };
   };
   const [expandsTo, compressesTo] = [
     { litres: 45, source },
