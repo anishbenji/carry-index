@@ -3116,6 +3116,41 @@ const approved: Record<string, { versions: string[]; comparison?: string }> = {
       "alpaka-metro-sling-v2-x-pac-x42",
     ],
   },
+  "aer/aer-cable-kit-3": { versions: ["aer-cable-kit-3-cordura-1680d", "aer-cable-kit-3-x-pac-vx42"] },
+  "aer/aer-gym-tote-2": { versions: ["aer-gym-tote-2-cordura-1680d", "aer-gym-tote-2-x-pac-vx42"] },
+  "aer/aer-pro-brief": { versions: ["aer-pro-brief-cordura-recor-840d"] },
+  "aer/aer-simple-pouch": { versions: ["aer-simple-pouch-ultra-400x"] },
+  "aer/aer-simple-tote": { versions: ["aer-simple-tote-ultra-400x"] },
+  "aer/aer-tech-brief": { versions: ["aer-tech-brief-cordura-1680d"] },
+  "aer/aer-tech-sling-3": { versions: ["aer-tech-sling-3-cordura-1680d", "aer-tech-sling-3-x-pac-vx42"] },
+  "gossamer-gear/gossamer-gear-aero-jet": { versions: ["gossamer-gear-aero-jet-robic"] },
+  "gossamer-gear/gossamer-gear-piku-sling": { versions: ["gossamer-gear-piku-sling-robic"] },
+  "heimplanet/heimplanet-carry-essentials-commuter-pack-18l": {
+    versions: ["heimplanet-carry-essentials-commuter-pack-18l-nylon"],
+  },
+  "heimplanet/heimplanet-transit-line-daypack-24l": { versions: ["heimplanet-transit-line-daypack-24l-dyecoshell"] },
+  "tomtoc/tomtoc-explorer-t21-10l": { versions: ["tomtoc-explorer-t21-10l-cordura-ballistic"] },
+  "tomtoc/tomtoc-navigator-t24-7l": { versions: ["tomtoc-navigator-t24-7l-recycled-polyester"] },
+  "tomtoc/tomtoc-techpack-t73-x-pac-28l": { versions: ["tomtoc-techpack-t73-x-pac-28l-x-pac"] },
+  "tomtoc/tomtoc-urbanex-t30-10l": { versions: ["tomtoc-urbanex-t30-10l-recycled-polyester"] },
+  "tomtoc/tomtoc-wander-t26-5-5l": {
+    versions: ["tomtoc-wander-t26-5-5l-cordura-ballistic", "tomtoc-wander-t26-5-5l-x-pac"],
+  },
+  "waterfield/waterfield-shinjuku-laptop-backpack": {
+    versions: [
+      "waterfield-shinjuku-laptop-backpack-ballistic-nylon",
+      "waterfield-shinjuku-laptop-backpack-waxed-canvas",
+    ],
+  },
+  "waterfield/waterfield-shinjuku-sling": {
+    versions: ["waterfield-shinjuku-sling-ballistic-nylon", "waterfield-shinjuku-sling-waxed-canvas"],
+  },
+  "waterfield/waterfield-tech-folio-backpack": {
+    versions: ["waterfield-tech-folio-backpack-ballistic-nylon", "waterfield-tech-folio-backpack-waxed-canvas"],
+  },
+  "waterfield/waterfield-traverse-sling": {
+    versions: ["waterfield-traverse-sling-ecopak", "waterfield-traverse-sling-waxed-canvas"],
+  },
 };
 
 describe("the export CLI lists the data files it read, for the build graph (35 r9, P1)", () => {

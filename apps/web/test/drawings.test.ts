@@ -1083,6 +1083,7 @@ describe("loadDrawings", () => {
       "peak-design-travel-duffel-65l": ["travel-duffel-65l-versa-shell-600d"],
       "peak-design-travel-duffel-80l": ["travel-duffel-80l-versa-shell-600d"],
       "thule-aion-sling-2l": ["thule-aion-sling-2l-waxed-p600-canvas"],
+      "tomtoc-wander-t26-5-5l": ["tomtoc-wander-t26-5-5l-cordura-ballistic", "tomtoc-wander-t26-5-5l-x-pac"],
     };
     // Each version against the set it is drawn by: its own, or else the bag's; and the expanded set against that size.
     const off = catalogue.models.flatMap(({ slug, builds, drawings }) =>
