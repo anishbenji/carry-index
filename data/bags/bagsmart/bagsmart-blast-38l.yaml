@@ -1,0 +1,179 @@
+model:
+  id: bagsmart-blast-38l
+  brand: bagsmart
+  label: Blast 38L Mesh
+  family: Blast
+  category: backpack
+  sub_styles:
+    - travel-pack
+  carry_modes:
+    - backpack_straps
+    - hand
+  use:
+    - travel
+  build_class: structured
+  drawings:
+  - file: drawings/bagsmart-blast-38l/sketch/bagsmart-blast-38l-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/bagsmart-blast-38l/sketch/bagsmart-blast-38l-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/bagsmart-blast-38l/sketch/bagsmart-blast-38l-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/bagsmart-blast-38l/sketch/bagsmart-blast-38l-sketch-open.svg
+    kind: drawing
+    view: open
+    label: Main compartment
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews:
+    - source: pack-hacker-bagsmart-blast-mesh
+      covers: A 40 oz bottle fits the side pocket. A 16 in laptop fits.
+      used_for: []
+    - source: nomads-nation-bagsmart-blast
+      covers: Measured about 11 in deep when full. A 17 in laptop fits.
+      used_for: []
+  pitch:
+    text: "An expandable weekend backpack with a separate place for shoes."
+    basis: ours
+    decided: '2026-12-27'
+    source: bagsmart-blast-38l-mesh
+variants:
+  - id: bagsmart-blast-38l-mesh
+    name: Blast 38L Mesh Travel Backpack
+    short_name: Mesh
+    page: bagsmart-blast-38l-mesh
+    link:
+      url: https://www.bagsmart.com/products/blast-mesh-travel-backpack
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell:
+        - bagsmart-taslon-nylon
+      shell_as_written: Taslon Nylon with a PFAS-Free DWR Finish
+      lining: 210D high-density polyester
+    volume_l: 28
+    expands_to_l: 38
+    weight_g: 1030
+    dims_cm:
+      h: 42
+      w: 31
+      d: 20.5
+    as_written:
+      weight: 1.03 kg
+      volume: '28 L (Expanded: 38 L)'
+      dims: 31 cm x 20.5 cm x 42cm
+    units:
+      weight:
+        metric:
+          g: 1030
+          from: maker
+        imperial:
+          lb: 2.27
+          from: converted
+      dims:
+        metric:
+          cm:
+            - 42
+            - 31
+            - 20.5
+          from: maker
+        imperial:
+          in:
+            - 16.5
+            - 12.2
+            - 8.1
+          from: converted
+    laptop:
+      max_in: 15.6
+    price:
+      amount: 74.99
+      currency: USD
+      seller: bagsmart
+    colourways:
+      - name: Peyote
+      - name: Fir
+      - name: Rose Dawn
+      - name: Bran
+      - name: Black
+      - name: Umber
+      - name: Arona
+    warranty: One-year warranty
+    notes:
+      weight_g: 'Pack Hacker lists 2 lb (0.9 kg). BAGSMART''s 1.03 kg is used.'
+    checks:
+      - date: '2026-12-27'
+        source: bagsmart-blast-38l-mesh
+        basis: page
+        method: Maker product page, US prices
+        fields:
+          - name
+          - fabric.shell
+          - volume_l
+          - weight_g
+          - dims_cm
+          - laptop
+          - price
+          - colourways
+          - warranty
+          - expands_to_l
+          - fabric.lining
+    card:
+      opens:
+        value: clamshell
+        words: Full clamshell
+        basis: page
+        source: bagsmart-blast-38l-mesh
+        read: '2026-12-27'
+        quote: Full-Clamshell Opening
+      laptop_access:
+        value: own_compartment
+        basis: page
+        source: bagsmart-blast-38l-mesh
+        read: '2026-12-27'
+        quote: Quick-Access Laptop Compartment
+      laptop_fits: null
+      zips: []
+      max_load: null
+      hip_belt: null
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets:
+        value:
+          count: 1
+          kind: external
+        basis: page
+        source: bagsmart-blast-38l-mesh
+        read: '2026-12-27'
+        quote: Dedicated shoe compartment & water‑bottle pocket
+      hidden_pocket: null
+      luggage_pass_through:
+        value: true
+        basis: ours
+        decided: '2026-12-27'
+        looked_at:
+          - bagsmart-blast-38l-mesh
+          - pack-hacker-bagsmart-blast-mesh
+features:
+  - id: bagsmart-blast-38l-feature
+    text: "The laptop compartment opens flat so you can reach your computer and smaller devices together."
+    scope: design
+    status: approved
+    sources:
+      - bagsmart-blast-38l-mesh
+    applies_to:
+      - bagsmart-blast-38l-mesh
+claims: []

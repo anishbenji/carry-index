@@ -1,0 +1,176 @@
+model:
+  id: evergoods-element-weathershed-22l
+  brand: evergoods
+  label: ELEMENT Weathershed 22L
+  family: ELEMENT Weathershed
+  category: backpack
+  sub_styles:
+    - rucksack
+    - daypack
+  carry_modes:
+    - backpack_straps
+    - hand
+  use:
+    - edc
+    - outdoor
+  build_class: structured
+  drawings:
+  - file: drawings/evergoods-element-weathershed-22l/sketch/evergoods-element-weathershed-22l-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/evergoods-element-weathershed-22l/sketch/evergoods-element-weathershed-22l-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/evergoods-element-weathershed-22l/sketch/evergoods-element-weathershed-22l-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/evergoods-element-weathershed-22l/sketch/evergoods-element-weathershed-22l-sketch-side.svg
+    kind: drawing
+    view: side
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/evergoods-element-weathershed-22l/sketch/evergoods-element-weathershed-22l-sketch-open.svg
+    kind: drawing
+    view: open
+    label: Main flap
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews: []
+  pitch:
+    text: "An everyday backpack for carrying a laptop and tablet in wet weather."
+    basis: ours
+    decided: '2026-12-27'
+    source: evergoods-element-weathershed-22l
+variants:
+  - id: evergoods-element-weathershed-22l-420d-nylon-6
+    name: ELEMENT Weathershed 22L
+    short_name: 420D nylon 6 laminate
+    page: evergoods-element-weathershed-22l
+    link:
+      url: https://evergoods.us/products/element-weathershed-22l
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell:
+        - evergoods-420d-nylon-6-laminate
+      shell_as_written: solution dyed black 420D nylon 6
+    volume_l: 22
+    weight_g: 964
+    dims_cm:
+      h: 51
+      w: 28
+      d: 15
+    as_written:
+      weight: 2lbs 2oz | 964g
+      dims: 18.5" x 6" x 11" in // 47 x 15 x 28 cm. EWS22's total bag height reaches 20" | 51cm.
+    units:
+      weight:
+        metric:
+          g: 964
+          from: maker
+        imperial:
+          lb: 2.13
+          shown: 2 lb 2 oz
+          from: maker
+      dims:
+        metric:
+          cm:
+            - 51
+            - 28
+            - 15
+          from: maker
+        imperial:
+          in:
+            - 20
+            - 11
+            - 6
+          from: maker
+    laptop:
+      max_in: 16
+    price:
+      amount: 300
+      currency: USD
+      seller: evergoods
+    colourways:
+      - name: Solution Dyed Black
+    warranty: Lifetime warranty
+    notes:
+      fabric: 'EVERGOODS calls the backing a "light-colored PU laminate" in its materials list and a "light-colored TPU laminate" in its fabric description. The site says light-coloured laminate.'
+      dims_cm: The height is the whole bag. The back panel is 470 mm (18.5 in) long.
+    checks:
+      - date: '2026-12-27'
+        source: evergoods-element-weathershed-22l
+        basis: page
+        method: Maker product page, US prices
+        fields:
+          - name
+          - fabric.shell
+          - volume_l
+          - weight_g
+          - dims_cm
+          - laptop
+          - price
+          - colourways
+          - warranty
+    card:
+      opens:
+        value: top
+        words: Top opening under a flap
+        basis: page
+        source: evergoods-element-weathershed-22l
+        read: '2026-12-27'
+        quote: Easy access entry flap opens to admin panel and large main compartment
+      laptop_access:
+        value: inside_main
+        basis: ours
+        decided: '2026-12-27'
+        looked_at:
+          - evergoods-element-weathershed-22l
+      laptop_fits: null
+      zips:
+        - words: 'Water-resistant #8'
+          basis: page
+          source: evergoods-element-weathershed-22l
+          read: '2026-12-27'
+          quote: 'Water-resistant TPU coated RCPU #8 Zipper'
+      max_load: null
+      hip_belt: null
+      load_lifters: null
+      frame_sheet:
+        value: true
+        basis: page
+        source: evergoods-element-weathershed-22l
+        read: '2026-12-27'
+        quote: 2 piece frame sheet comprised of HDPE and 3MM XPE foam
+      bottle_pockets:
+        value:
+          count: 0
+          kind: none
+        basis: ours
+        decided: '2026-12-27'
+        looked_at:
+          - evergoods-element-weathershed-22l
+      hidden_pocket: null
+      luggage_pass_through: null
+features:
+  - id: evergoods-element-weathershed-22l-feature
+    text: "The magnetic catches lock as they meet to keep the flap from opening by accident."
+    scope: design
+    status: approved
+    sources:
+      - evergoods-element-weathershed-22l
+    applies_to:
+      - evergoods-element-weathershed-22l-420d-nylon-6
+claims: []
