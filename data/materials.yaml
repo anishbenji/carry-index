@@ -475,7 +475,7 @@ x-pac-grade-not-stated:
   uhmwpe_role: none
   uhmwpe_content: *id001
   in_uhmwpe_section: *id002
-  note: ULA's X-Pac Dragonfly page lists "X-Pac, UltraStretch" without a grade. tomtoc's X-Pac Explorer-T21 S and UrbanEX-T77 26L pages and CODEOFBELL's ANNEX LINER II, X-POD II, X-PAK EVO and X-PAK SPORT pages give no grade either, and neither do tomtoc's X-Pac TechPack-T73 and Wander-T26 pages.
+  note: ULA's X-Pac Dragonfly page lists "X-Pac, UltraStretch" without a grade. tomtoc's X-Pac Explorer-T21 S and UrbanEX-T77 26L pages and CODEOFBELL's ANNEX LINER II, X-POD II, X-PAK EVO and X-PAK SPORT pages give no grade either.
 polyester-recycled:
   name: 100% Polyester (recycled)
   maker: Not stated
@@ -2419,7 +2419,7 @@ ecopak-grade-not-stated:
   in_uhmwpe_section:
     decision: not-applicable
   note: CODEOFBELL writes ECOPAK™ EPX for ANNEX CASE II and ECOPAK™ for the X-POD II and X-PAK EVO hybrid colours,
-    with no grade number. WaterField writes "EcoPak® Base" for the Traverse Sling, with no grade.
+    with no grade number.
   checks:
     - date: '2026-12-27'
       source: codeofbell-annex-case-ii
