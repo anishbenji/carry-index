@@ -3228,6 +3228,59 @@ const approved: Record<string, { versions: string[]; comparison?: string }> = {
   "patagonia/patagonia-atom-sling-8l": { versions: ["patagonia-atom-sling-8l-400d-recycled-polyester"] },
   "tortuga/tortuga-expandable-backpack": { versions: ["tortuga-expandable-backpack-630d-recor"] },
   "tortuga/tortuga-travel-backpack-lite-40l": { versions: ["tortuga-travel-backpack-lite-40l-630d-recor"] },
+  "dsptch/dsptch-gym-work-pack-ballistic-nylon": { versions: ["dsptch-gym-work-pack-ballistic-nylon-black"] },
+  "dsptch/dsptch-mono-sling": {
+    versions: ["dsptch-mono-sling-dyneema", "dsptch-mono-sling-ultra-800", "dsptch-mono-sling-x-pac-x50"],
+  },
+  "dsptch/dsptch-rollpack-rnd-edition": {
+    versions: [
+      "dsptch-rollpack-rnd-edition-dyneema",
+      "dsptch-rollpack-rnd-edition-epx200",
+      "dsptch-rollpack-rnd-edition-epx400",
+      "dsptch-rollpack-rnd-edition-ultra",
+      "dsptch-rollpack-rnd-edition-x-pac-x50",
+    ],
+  },
+  "dsptch/dsptch-ruckpack": {
+    versions: ["dsptch-ruckpack-ballistic", "dsptch-ruckpack-dot-grid", "dsptch-ruckpack-dyneema"],
+  },
+  "dsptch/dsptch-slingpack-small": {
+    versions: [
+      "dsptch-slingpack-small-ballistic",
+      "dsptch-slingpack-small-dyneema",
+      "dsptch-slingpack-small-epx400",
+      "dsptch-slingpack-small-x-pac-x50",
+    ],
+  },
+  "fjallraven/fjallraven-farden-carry-on-pack-42": { versions: ["fjallraven-farden-carry-on-pack-42-nylon-500d"] },
+  "fjallraven/fjallraven-raven-20": { versions: ["fjallraven-raven-20-g-1000"] },
+  "fjallraven/fjallraven-raven-28": { versions: ["fjallraven-raven-28-g-1000"] },
+  "fjallraven/fjallraven-skule-28": { versions: ["fjallraven-skule-28-polyester-600d"] },
+  "tom-bihn/tom-bihn-aeronaut-30": {
+    versions: ["tom-bihn-aeronaut-30-ballistic-1050d", "tom-bihn-aeronaut-30-ballistic-630d"],
+  },
+  "tom-bihn/tom-bihn-pilot": { versions: ["tom-bihn-pilot-ballistic-630d", "tom-bihn-pilot-spectron"] },
+  "tom-bihn/tom-bihn-side-effect": {
+    versions: ["tom-bihn-side-effect-ballistic-630d", "tom-bihn-side-effect-spectron"],
+  },
+  "tom-bihn/tom-bihn-side-hustle": {
+    versions: ["tom-bihn-side-hustle-ballistic-630d", "tom-bihn-side-hustle-spectron"],
+  },
+  "tom-bihn/tom-bihn-smart-alec-2": {
+    versions: ["tom-bihn-smart-alec-2-ballistic-630d", "tom-bihn-smart-alec-2-spectron"],
+  },
+  "tom-bihn/tom-bihn-synapse-25": { versions: ["tom-bihn-synapse-25-ballistic-630d", "tom-bihn-synapse-25-spectron"] },
+  "tom-bihn/tom-bihn-synik-22": { versions: ["tom-bihn-synik-22-ballistic-630d", "tom-bihn-synik-22-spectron"] },
+  "tom-bihn/tom-bihn-synik-26": {
+    versions: ["tom-bihn-synik-26-ballistic-630d", "tom-bihn-synik-26-spectron", "tom-bihn-synik-26-x-pac-rx30"],
+  },
+  "tom-bihn/tom-bihn-techonaut-45": {
+    versions: [
+      "tom-bihn-techonaut-45-ballistic-1050d",
+      "tom-bihn-techonaut-45-ballistic-630d",
+      "tom-bihn-techonaut-45-spectron",
+    ],
+  },
 };
 
 describe("the export CLI lists the data files it read, for the build graph (35 r9, P1)", () => {
