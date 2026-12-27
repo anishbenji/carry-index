@@ -43,6 +43,7 @@ import {
   checkBodyCentre,
   DRAWING_FAMILIES,
   DRAWINGS,
+  DRAWN_HEIGHTS,
   drawingClass,
   drawingFile,
   EXTRA_VIEWS,
@@ -1017,7 +1018,11 @@ describe("loadDrawings", () => {
   it("draws the sizes of one product in one class, each no more than 5 % over its class's limit", () => {
     const drawn = catalogue.models.filter((model) => slugs.includes(model.slug));
     const longest = (model: (typeof drawn)[number]) =>
-      Math.max(...model.builds.flatMap(({ dimensionsMm: size }) => (size ? [size.height, size.width] : [])));
+      Math.max(
+        ...model.builds.flatMap(({ dimensionsMm: size }) =>
+          size ? [DRAWN_HEIGHTS[model.slug] ?? size.height, size.width] : [],
+        ),
+      );
     const classOf = (model: (typeof drawn)[number]) =>
       drawingClass(
         model.slug,
@@ -1090,7 +1095,9 @@ describe("loadDrawings", () => {
           const code = DRAWINGS[key] ?? "";
           const [edges, box] = [BODY_EDGES[code], BODY_BOXES[code]?.front];
           if (!edges || !box || !size) return [];
-          const ratio = (((edges[1] - edges[0]) / (box[1] - box[0])) * size.height) / size.width;
+          // The height line is as long as the height the bag is drawn at, published or not.
+          const tall = DRAWN_HEIGHTS[slug] ?? size.height;
+          const ratio = (((edges[1] - edges[0]) / (box[1] - box[0])) * tall) / size.width;
           return Math.max(ratio, 1 / ratio) > 1.12 ? [[key, build.slug]] : [];
         });
       }),
