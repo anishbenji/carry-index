@@ -30,7 +30,7 @@ const makeDoc = () => {
   return doc;
 };
 const kind = (doc: Document, name: string) => {
-  const button = choices(doc, "Kind of pack").find((b) => b.textContent?.startsWith(name));
+  const button = choices(doc, "Kind of bag").find((b) => b.textContent?.startsWith(name));
   if (!button) throw Error(name);
   return button;
 };

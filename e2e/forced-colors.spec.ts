@@ -90,7 +90,7 @@ test("forced colours keep pressed toggles and checked pills distinct from the ot
 
     await page.locator("[data-facets-open]").click();
     const chips = page
-      .getByRole("group", { name: "Kind of pack" })
+      .getByRole("group", { name: "Kind of bag" })
       .getByRole("button", { name: /^(Structured|Ultralight)/ });
     await chips.first().click();
     await expectStateShown(chips.first(), chips.nth(1), `${theme}: class chip`);
@@ -246,7 +246,7 @@ for (const [path, where] of [
       await open(page, path, theme);
       await page.locator("[data-facets-open]").click();
       const chips = page
-        .getByRole("group", { name: "Kind of pack" })
+        .getByRole("group", { name: "Kind of bag" })
         .getByRole("button", { name: /^(Structured|Ultralight)/ });
       await chips.first().click();
       if (path === LISTING) await expect(page.locator("[data-count]")).toHaveText(/^\d+ of \d+ /);

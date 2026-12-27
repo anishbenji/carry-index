@@ -8,4 +8,4 @@
 ### Changed
 
 - "Nylon by maker" adds the three bags.
-- The polyester article adds Bellroy's Dura Polyester.
+- The polyester page lists the Tech Kit and Tech Kit Compact under Bellroy.

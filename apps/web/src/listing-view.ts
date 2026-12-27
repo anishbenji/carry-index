@@ -37,15 +37,23 @@ export function sortPrice(price: Price | null, mixed: boolean) {
   return mixed ? dollarAmount(price) : price.amount;
 }
 
+// Making a formatter is slow, and every card on every list formats its prices.
+const priceFormats = new Map<string, Intl.NumberFormat>();
+
 /** A list price as the maker lists it: "$289", "$349.99"; whole amounts drop the cents. */
 export function formatPrice(price: Price): string {
-  const whole = Number.isInteger(price.amount);
-  const listed = new Intl.NumberFormat("en-US", {
-    style: "currency",
-    currency: price.currency,
-    minimumFractionDigits: whole ? 0 : 2,
-    maximumFractionDigits: whole ? 0 : 2,
-  }).format(price.amount);
+  const digits = Number.isInteger(price.amount) ? 0 : 2;
+  const key = `${price.currency}${digits}`;
+  const format =
+    priceFormats.get(key) ??
+    new Intl.NumberFormat("en-US", {
+      style: "currency",
+      currency: price.currency,
+      minimumFractionDigits: digits,
+      maximumFractionDigits: digits,
+    });
+  priceFormats.set(key, format);
+  const listed = format.format(price.amount);
   return price.rate ? `${listed} (about ${formatDollars(dollarAmount(price))})` : listed;
 }
 
@@ -390,16 +398,23 @@ export function cardKeys(model: PublicModel, mixed = false) {
 /**
  * `data-figures`, for a bag of several versions: what the scripts sort and pick by, a version after each `;` and its
  * figures between `|`, in `modelSummary` order; one it has no figure for is blank. The litres are left out, as each version's element holds them
- * (`data-vol`). `detail` is the text the page's script needs beside the figures (`Figures`). A version the bag's
- * ranges leave out does have its litres here, which tells the script to leave it out too.
+ * (`data-vol`). `fabric` is the fabric as the card names it, and `pounds` the pounds as printed, which only `/bags`
+ * writes again (`Figures`). A version the bag's ranges leave out does have its litres here, which tells the script to
+ * leave it out too.
  */
-export function figuresText(model: PublicModel, detail: (build: PublicBuild) => string, mixed = false): string {
+export function figuresText(
+  model: PublicModel,
+  fabric: (build: PublicBuild) => string,
+  mixed = false,
+  pounds?: (build: PublicBuild) => string,
+): string {
   const { versions, current } = modelSummary(model);
   return versions
     .map((b) => {
-      const text = detail(b);
+      const text = fabric(b);
       if (/[;|]/.test(text)) throw new Error(`${b.slug}: a figure's text holds ; or |: ${text}`);
       const figures = [b.slug, b.weightGrams, sortPrice(b.listPrice, mixed) ?? "", b.gramsPerLitre ?? "", text];
+      if (pounds) figures.push(pounds(b));
       return [...figures, ...(current.includes(b) ? [] : [b.capacityLitres ?? ""])].join("|");
     })
     .join(";");

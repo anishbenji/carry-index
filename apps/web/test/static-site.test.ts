@@ -5,7 +5,7 @@ import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSyn
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import type { PublicCatalogue, PublicModel, WeightChart } from "@cj/schema";
+import type { PublicBuild, PublicCatalogue, PublicModel, WeightChart } from "@cj/schema";
 import type { Element } from "happy-dom";
 import { Window } from "happy-dom";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
@@ -26,11 +26,12 @@ import { chartScale, light, night } from "../build/weight-scale.ts";
 import { bagStylesheet, buildSwitchCss, hasScopedSources, maxBuilds } from "../src/build-switch.ts";
 import { cardHrefs } from "../src/Card.tsx";
 import { pagePath } from "../src/content-routes.ts";
-import { combinedListings, directorySections, TYPE_SECTIONS } from "../src/directory.ts";
+import { combinedListings, directorySections, filterModels, TYPE_SECTIONS } from "../src/directory.ts";
 import { drawingScaleCss, drawingScales } from "../src/drawing-scale.ts";
 import { bagAlignCss, DRAWINGS, tiltedCss } from "../src/drawings.ts";
 import { approvals, approvedDrawing } from "../src/HomePage.tsx";
 import {
+  bagFabricPath,
   bagReferences,
   covers,
   externalHref,
@@ -62,7 +63,9 @@ vi.setConfig({ testTimeout: 20_000 });
 const app = fileURLToPath(new URL("../", import.meta.url));
 const repo = fileURLToPath(new URL("../../../", import.meta.url));
 const REAL_EXPORT = `${repo}packages/pipeline/src/cli/export.ts`;
-const sharedDrawings = shareDrawings();
+// The drawings are read and checked but not redrawn for download, which took half this file's setup: `drawings.test.ts`
+// loads every mapped bag the site's way and checks each file it serves and the hash in its address.
+const sharedDrawings = shareDrawings((cleaned) => cleaned);
 // Most tests below read this one build of the real site. Its export, drawings and pages together get the 30 s that a
 // test which builds the site itself has, so it runs before any test can do part of that work.
 beforeAll(async () => void (await siteOf()), 30_000);
@@ -1182,41 +1185,133 @@ describe("staticSite", () => {
     }
   }, 30_000);
 
-  it("lists the live Graflyte bags on the Graflyte note, and points each fabric page's note to its backpacks and every bag in it (D115)", async () => {
+  it("lists every bag in each fabric on its note, and points a fabric with a backpack page to it and to every bag in it (D115)", async () => {
     const { sources } = await siteOf();
     const parse = (file: string) => new new Window().DOMParser().parseFromString(sources.get(file) ?? "", "text/html");
-    const graflyte = parse("fabrics/graflyte.html").querySelector("h2#fabric-bags");
-    expect(graflyte?.textContent).toBe("Bags in Graflyte");
     const { models } = realCatalogue();
+    const bagHref = ({ slug }: { slug: string }) => `/bags/${slug}`;
     const inFabric = (fabric: RegExp) =>
       models.filter((m) => m.builds.some((b) => b.shellFabrics.some((f) => fabric.test(f.style))));
-    const brands = (bags: PublicModel[]) =>
-      [...new Set(bags.flatMap((m) => (m.collab ? [m.brand, m.collab] : [m.brand])))].sort((a, b) =>
-        a < b ? -1 : a > b ? 1 : 0,
+    const aToZ = (a: string, b: string) => a.localeCompare(b, "en", { sensitivity: "base" });
+    // Read off each version's main fabrics, so a mistake in the site's own fabric filter shows here.
+    const families: Record<string, RegExp> = {
+      canvas: /^canvas$/,
+      ecopak: /^ECOPAK$/,
+      graflyte: /^ALUULA$/,
+      polyester: /^polyester$/,
+      uhmwpe: /^(?:ULTRA T?X|ALUULA|Axodyne|Ultradyne|Dyneema Composite)$/,
+      "x-pac": /^X-Pac$/,
+      ultra: /^ULTRA T?X$/,
+    };
+    const STATUS = /(?:^|, )(limited edition|discontinued)(?=, |$)/g;
+    const listedOn = new Map<string, string[]>();
+    for (const [id, family] of Object.entries(families)) {
+      // X-Pac's and ULTRA's bags have a page of their own.
+      const own = id === "x-pac" || id === "ultra";
+      const doc = parse(`fabrics/${id}${own ? "-makers" : ""}.html`);
+      const list = [...doc.querySelectorAll(own ? "main h2, main li" : "section:has(> h2#fabric-bags) :is(h3, li)")];
+      const makers: string[] = [];
+      const rows: { row: string; text: string; label: string | null; before: string; after: string }[] = [];
+      for (const el of list) {
+        if (el.id === "fabric-bags") break;
+        if (el.tagName !== "LI") {
+          makers.push(el.textContent ?? "");
+          continue;
+        }
+        const style = el.querySelector("strong")?.textContent?.replace(/:$/, "");
+        for (const a of el.querySelectorAll("a")) {
+          rows.push({
+            row: `${makers.at(-1)} | ${style} | ${a.getAttribute("href")}`,
+            text: a.textContent ?? "",
+            label: a.getAttribute("aria-label"),
+            before: el.textContent ?? "",
+            after: a.nextSibling?.textContent ?? "",
+          });
+        }
+      }
+      const expected = models.flatMap((m) => {
+        const used = m.builds.filter((b) => b.shellFabrics.some((f) => family.test(f.family)));
+        const styleOf = (b: PublicBuild) => [...new Set(b.shellFabrics.map((f) => f.style))].join(" and ");
+        return [...new Set(used.map(styleOf))].flatMap((style) => {
+          const builds = used.filter((b) => styleOf(b) === style);
+          const href = `${bagHref(m)}${builds.length === 1 && m.builds.length > 1 ? `#v-${builds[0]?.slug}` : ""}`;
+          return [m.brand, ...(m.collab ? [m.collab] : [])].map((maker) => ({
+            maker,
+            row: `${maker} | ${style} | ${href}`,
+            name: m.name,
+            builds,
+          }));
+        });
+      });
+      expect(expected.length, id).toBeGreaterThan(0);
+      expect(rows.map(({ row }) => row).sort(aToZ), id).toEqual(expected.map(({ row }) => row).sort(aToZ));
+      expect(makers, id).toEqual([...new Set(expected.map(({ maker }) => maker))].sort(aToZ));
+      for (const { row, name, builds } of expected) {
+        const shown = rows.find((r) => r.row === row);
+        if (!shown) throw new Error(row);
+        // The whole name, or only its size after the name the sizes share. Read on its own, the link still names the bag.
+        expect(name.endsWith(shown.text), row).toBe(true);
+        expect(shown.label ?? shown.text, row).toBe(name);
+        expect(shown.before, row).toContain(name.slice(0, name.length - shown.text.length));
+        // Every status the row gives, on the versions it names or on all of them, is what each version's record says.
+        const parts = (/^ \((.*?)\)(?=, | and |\.$)/.exec(shown.after)?.[1] ?? "").split("; ").filter(Boolean);
+        const named = parts.map((part) => ({
+          names: part
+            .replace(STATUS, "")
+            .split(/, | and /)
+            .filter(Boolean),
+          words: [...part.matchAll(STATUS)].map((match) => match[1]),
+        }));
+        const versions = builds.map((b) => b.shortName ?? b.name);
+        for (const { names, words } of named) {
+          expect(words.length, row).toBeGreaterThan(0);
+          expect(
+            names.filter((version) => !versions.includes(version)),
+            row,
+          ).toEqual([]);
+        }
+        for (const b of builds) {
+          const said = named.filter(({ names }) => !names.length || names.includes(b.shortName ?? b.name));
+          expect(
+            said.flatMap(({ words }) => words),
+            `${row} ${b.slug}`,
+          ).toEqual([...(b.limited ? ["limited edition"] : []), ...(b.discontinued ? ["discontinued"] : [])]);
+        }
+      }
+      for (const { row } of rows) {
+        const [path, anchor] = row.split(" | ")[2]?.split("#") ?? [];
+        if (anchor) expect(sources.get(`${path?.slice(1)}.html`)?.includes(`id="${anchor}"`), row).toBe(true);
+      }
+      listedOn.set(id, [...new Set(rows.map(({ row }) => row.split(" | ")[2]?.replace(/#.*/, "") ?? ""))]);
+      if (!own) continue;
+      // The note names each maker, and each name opens that maker on the page.
+      const links = [...parse(`fabrics/${id}.html`).querySelectorAll(`h2#makers + p a`)];
+      expect(
+        links.map((a) => [a.textContent, a.getAttribute("href")]),
+        id,
+      ).toEqual(
+        [...doc.querySelectorAll("main h2:not(#fabric-bags)")].map((h2) => [
+          h2.textContent,
+          `/fabrics/${id}-makers#${h2.id}`,
+        ]),
       );
-    const graflyteBags = inFabric(/\bGraflyte\b/i);
-    expect(graflyteBags.length).toBeGreaterThan(0);
-    expect(
-      [...(graflyte?.nextElementSibling?.querySelectorAll("li") ?? [])].map((li) => [
-        li.textContent,
-        [...li.querySelectorAll("a")].map((a) => a.getAttribute("href")),
-      ]),
-    ).toEqual(
-      brands(graflyteBags).map((brand) => {
-        const bags = graflyteBags
-          .filter((m) => m.brand === brand || m.collab === brand)
-          .sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
-        return [`${brand}: ${bags.map((m) => m.name).join(", ")}`, bags.map((m) => `/bags/${m.slug}`)];
-      }),
-    );
-    const ultra = parse("fabrics/ultra.html").querySelector("h2#fabric-bags + p");
-    const makers = brands(inFabric(/^ULTRA\b/i));
-    expect(makers.length).toBeGreaterThan(1);
-    const names = new Intl.ListFormat("en-GB").format(makers);
-    expect(ultra?.textContent).toBe(`${names} make bags in ULTRA. See every bag in ULTRA.`);
-    expect([...(ultra?.querySelectorAll("a") ?? [])].map((link) => link.getAttribute("href"))).toEqual([
-      "/bags?fabric=ultra",
-    ]);
+    }
+    // A bag page's fabric opens a note that lists the bag, itself or on its makers page; the nylons' lead to the filtered list.
+    for (const m of models) {
+      for (const b of m.builds) {
+        for (const f of b.shellFabrics) {
+          const id = bagFabricPath(f.style, b)?.match(/^\/fabrics\/([a-z-]+)/)?.[1];
+          if (id === undefined) continue;
+          const bags = listedOn.get(id) ?? filterModels(models, `?fabric=${id.replace("-makers", "")}`).map(bagHref);
+          expect(bags, `${m.slug} ${b.slug} ${id}`).toContain(bagHref(m));
+        }
+      }
+    }
+    for (const id of ["ultra", "ultra-makers"]) {
+      const line = parse(`fabrics/${id}.html`).querySelector("h2#fabric-bags + p");
+      expect(line?.textContent, id).toBe("See every bag in ULTRA.");
+      expect(line?.querySelector("a")?.getAttribute("href"), id).toBe("/bags?fabric=ultra");
+    }
     const pages: Record<string, string> = {
       uhmwpe: "UHMWPE",
       nylon: "nylon",
@@ -1240,6 +1335,7 @@ describe("staticSite", () => {
       const name = pages[id];
       const listsBags =
         id === "graflyte" ||
+        id === "polyester" ||
         id === "ultra" ||
         (id === "dcf" && inFabric(/\b(?:DCF|Dyneema Composite Fabric)\b/i).length > 0) ||
         name !== undefined;

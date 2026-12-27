@@ -7,7 +7,7 @@ import type { JSX } from "@solidjs/web";
 import { render } from "@solidjs/web";
 import { expect, it } from "vitest";
 import { FABRIC_PAGES } from "../../../packages/deploy/src/fabric-pages.ts";
-import { blockInlines, contentPages, inlines, loadContent } from "../build/notes.ts";
+import { blockInlines, contentPages, inlines, loadContent, withBags } from "../build/notes.ts";
 import { BagsPage } from "../src/BagsPage.tsx";
 import { fabricPath } from "../src/content-routes.ts";
 import { HomePage } from "../src/HomePage.tsx";
@@ -36,7 +36,6 @@ const UNDECIDED = ["uhmwpe: comparison"];
 const LEFT_OUT: Readonly<Record<string, Readonly<Record<string, string>>>> = {
   home: { uhmwpe: "its fabrics, ULTRA, DCF and Graflyte, are listed instead (D411)" },
   "bag page link": { uhmwpe: "no fabric is just UHMWPE; ULTRA, DCF, Graflyte and Axodyne each link to their own part" },
-  "note's bags": { polyester: "the list links to a backpack page, and polyester has none (D675)" },
   "backpack page": {
     polyester: "no page for now (D675)",
     ultra: "no page for now (D675); its bags are on the UHMWPE page",
@@ -125,7 +124,8 @@ it("has every fabric in the data in each place it should be", () => {
     return shell ? [madeUp(base, id, shell)] : [];
   });
 
-  const content = loadContent(join(repo, "content/materials"), repo);
+  const loaded = loadContent(join(repo, "content/materials"), repo);
+  const content = { ...loaded, articles: withBags(loaded.articles, bags) };
   const articles = new Map(
     contentPages(content, { models: bags, listing }).flatMap(({ page }) =>
       page.kind === "content" && page.content.kind === "article"
@@ -160,10 +160,8 @@ it("has every fabric in the data in each place it should be", () => {
       const style = bag.builds[0]?.shellFabrics[0]?.style;
       return [...page.querySelectorAll(`a[href="${fabricPath(id)}"]`)].some((link) => link.textContent === style);
     },
-    "note's bags": (id) => {
-      const article = articles.get(id);
-      return pages.has(id) || article?.bags !== undefined || article?.makerNames !== undefined;
-    },
+    // Nylon's are written by hand.
+    "note's bags": (id) => id === "nylon" || articles.get(id)?.fabric !== undefined,
     "backpack page": (id) => pages.has(id),
   };
   const missing = Object.entries(places).flatMap(([place, has]) =>
