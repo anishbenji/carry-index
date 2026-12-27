@@ -125,6 +125,24 @@ describe("a bag that expands or compresses", () => {
     expect([await shown(at(35, 1800)), await shown(at(51, 1800)), await shown(at(35, 1000))]).toEqual([1, 0, 0]);
   });
 
+  it.each([
+    ["left", 22, 48],
+    ["right", 48, 22],
+  ])("leaves out an upright bar that a zoom puts past the %s edge", async (_, litres, other) => {
+    const models = [...ruler, bag("both", litres, [1500, 1900], other)];
+    const { scale } = await render(models);
+    const view = {
+      x: (35 - scale.x0) / scale.dx - 1 / 16,
+      y: 1 - (1500 - scale.low) / scale.dy - 1 / 16,
+      kx: 8,
+      ky: 8,
+    };
+    const { shapes, marks, plot } = await render(models, 1082, view);
+    const bars = all(shapes).filter(([, attrs]) => attrs.class === "range-bar");
+    expect(bars.map(([, attrs]) => attrs.width)).toEqual([plot.right - plot.left + 6]);
+    expect(marks("both").level).toHaveLength(1);
+  });
+
   it("starts the omitted part at its larger volume, so its mark stands at its true size", async () => {
     const others = [bag("small", 15, [500]), bag("mid", 42, [900]), bag("far", 70, [1300])];
     const plain = await render([...others, bag("grows", 35, [2050])]);
