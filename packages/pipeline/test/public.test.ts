@@ -3151,6 +3151,41 @@ const approved: Record<string, { versions: string[]; comparison?: string }> = {
   "waterfield/waterfield-traverse-sling": {
     versions: ["waterfield-traverse-sling-ecopak", "waterfield-traverse-sling-waxed-canvas"],
   },
+  "black-ember/black-ember-kompak": {
+    versions: ["black-ember-kompak-cordura-velocity", "black-ember-kompak-embertex"],
+  },
+  "black-ember/black-ember-tkx": { versions: ["black-ember-tkx-cordura-velocity"] },
+  "boundary-supply/boundary-supply-arris-hauler-35l": { versions: ["boundary-supply-arris-hauler-35l-nylon-400d-tpu"] },
+  "boundary-supply/boundary-supply-rift-sling-4-5l": { versions: ["boundary-supply-rift-sling-4-5l-nylon-400d-tpu"] },
+  "fyro/fyro-citta-backpack-18l": { versions: ["fyro-citta-backpack-18l-carbonlite-330d-kodra"] },
+  "moment/moment-everything-backpack-17l": {
+    versions: ["moment-everything-backpack-17l-urban-ripstop"],
+  },
+  "moment/moment-everything-travel-pack-28l": { versions: ["moment-everything-travel-pack-28l-urban-ripstop"] },
+  "mystery-ranch/mystery-ranch-2-day-assault": { versions: ["mystery-ranch-2-day-assault-500d-cordura"] },
+  "mystery-ranch/mystery-ranch-mission-rover-45": { versions: ["mystery-ranch-mission-rover-45-500d-cordura"] },
+  "mystery-ranch/mystery-ranch-rip-ruck-15": { versions: ["mystery-ranch-rip-ruck-15-330d-robic"] },
+  "mystery-ranch/mystery-ranch-rip-ruck-32": { versions: ["mystery-ranch-rip-ruck-32-330d-robic"] },
+  "rework-gear/rework-outbound-travel-pack-30l": { versions: ["rework-outbound-travel-pack-30l-nylon-840d"] },
+  "rework-gear/rework-toshi-sling-2-5l-v2": {
+    versions: [
+      "rework-toshi-sling-2-5l-v2-nylon-840d",
+      "rework-toshi-sling-2-5l-v2-nylon-840d-longan",
+      "rework-toshi-sling-2-5l-v2-x-pac-x21",
+    ],
+  },
+  "rework-gear/rework-toshi-sling-5l-v2": {
+    versions: ["rework-toshi-sling-5l-v2-nylon-840d", "rework-toshi-sling-5l-v2-x-pac-x21"],
+  },
+  "topo-designs/topo-designs-commuter-backpack-25l": { versions: ["topo-designs-commuter-backpack-25l-nylon"] },
+  "topo-designs/topo-designs-daypack-classic-21-6l": { versions: ["topo-designs-daypack-classic-21-6l-nylon"] },
+  "topo-designs/topo-designs-global-pro-backpack-24l": { versions: ["topo-designs-global-pro-backpack-24l-nylon"] },
+  "topo-designs/topo-designs-klettersack-25l": {
+    versions: ["topo-designs-klettersack-25l-duck-camo", "topo-designs-klettersack-25l-nylon"],
+  },
+  "topo-designs/topo-designs-rover-pack-classic-20l": { versions: ["topo-designs-rover-pack-classic-20l-nylon"] },
+  "topo-designs/topo-designs-rover-pack-mini-10l": { versions: ["topo-designs-rover-pack-mini-10l-nylon"] },
+  "topo-designs/topo-designs-rover-pack-tech-24-3l": { versions: ["topo-designs-rover-pack-tech-24-3l-nylon"] },
 };
 
 describe("the export CLI lists the data files it read, for the build graph (35 r9, P1)", () => {
