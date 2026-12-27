@@ -884,7 +884,7 @@ export function assembleSite(options: {
   );
   const bagSheetOf = (page: Extract<StaticPage, { kind: "bag" }>) => {
     const classes = classesUsed(bagBodies.get(page) ?? "");
-    const flags = cardFlags(page.model.builds.length > 1 || classes.has("bsw"));
+    const flags = cardFlags(page.model.builds.length > 1 || classes.has("bsw") || classes.has("rng"));
     const blocks = {
       wide: page.panels
         ? panelLayouts(page.model, page.panels).some((layout) => layout.wide)
