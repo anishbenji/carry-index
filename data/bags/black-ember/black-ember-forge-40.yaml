@@ -144,7 +144,7 @@ variants:
         quote: Your laptop and tablet are isolated in one compartment
       laptop_fits: null
       zips:
-        - words: YKK® AQUAGUARD ZIPPERS
+        - words: YKK AquaGuard zips
           basis: page
           source: black-ember-forge-40
           read: '2026-12-27'
