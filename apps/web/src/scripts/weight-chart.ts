@@ -3,6 +3,7 @@ import { comparison } from "../weight/compare.ts";
 import type { Labels, Shape } from "../weight/draw.ts";
 import { clamp, draw, measureName, records } from "../weight/draw.ts";
 import type { BagRecord, ScreenBag } from "../weight/place.ts";
+import { length } from "../weight/place.ts";
 import type { Bar } from "../weight/zoom.ts";
 import { apart, zoomable } from "../weight/zoom.ts";
 import type { GROUP_KEYS } from "./listing-rules.ts";
@@ -299,7 +300,7 @@ async function load(root: Plot) {
       r = svg.getBoundingClientRect(),
       x = e.clientX - r.x,
       y = e.clientY - r.y,
-      off = (x: number, y: number) => Math.hypot(x - firstX, y - firstY),
+      off = (x: number, y: number) => length(x - firstX, y - firstY),
       gap = off(x, y);
     // Taps under 3 px apart go through one list, the bags nearest the first of them: a finger moves a little, and the
     // page can scroll in between. Sorted again from each tap, a bag touching the chosen one would be skipped.
