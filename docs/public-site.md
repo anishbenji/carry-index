@@ -20,7 +20,7 @@ step, no Solid start mode, the stylesheet inlined (ADR-0018), one CSP hash set f
 | `/drawings/<code>/sketch/<code>-sketch-{open,open-2,open-3,packed}.svg` | same path | Unscaled drawings on bag pages only. Use one packed view or up to three consecutive open files in the [record format](../README-data.md). |
 | `/fabrics` | `fabrics.html` | The fabric notes hub, "How to read a fabric" (`content/materials/articles/index.md`); its sources are listed on `/sources` |
 | `/fabrics/<id>` | `fabrics/<id>.html` | One fabric (`nylon`, `polyester`, `x-pac`, `ecopak`, `uhmwpe`, `ultra`, `graflyte`, `dcf`, `canvas`) from `content/materials/articles/<id>.md`, with its sources and, from the catalogue, its bags by maker. X-Pac, ULTRA and nylon link to a page of their own for those |
-| `/fabrics/nylon-makers` | `fabrics/nylon-makers.html` | "Nylon by maker": each maker's nylons, their sources and links to the bags (`articles/nylon-makers.md`). It belongs to the nylon note, which links to each maker's section |
+| `/fabrics/nylon-makers` | `fabrics/nylon-makers.html` | "Nylon by maker": each maker's exact nylons and the bags on them, from the catalogue (`withBags`), with the written notes on some of them and their sources (`articles/nylon-makers.md`). It belongs to the nylon note, which links to each maker's section |
 | `/fabrics/x-pac-makers`, `/fabrics/ultra-makers` | `fabrics/<id>-makers.html` | "X-Pac by maker" and "ULTRA by maker": each maker's exact fabrics and the bags on them, made from the catalogue (`withBags` in `build/notes.ts`). Each belongs to its fabric's note, which links to each maker's section. It has no sources and no date of its own |
 | `/fabrics/figures/<name>.svg` | same path | The fabric notes' diagrams, from `content/materials/figures/`, cleaned by the build; only the ones an article places ship |
 | `/fabrics/compare` | `fabrics/compare.html` | Every fabric class side by side (`articles/compare.md`) |
@@ -28,7 +28,8 @@ step, no Solid start mode, the stylesheet inlined (ADR-0018), one CSP hash set f
 | `/journal` | `journal.html` | Every journal post's title and date, newest first (ADR-0056 amendment) |
 | `/journal/<slug>` | `journal/<slug>.html` | One post from `content/journal/<slug>.md`: title, date, author, text |
 | `/about` | `about.html` | What Carry Journal is, how specs and reviews are checked, independence, privacy, the public contact alias (hello@carryjournal.com, ADR-0033) and licences; it counts no models or makers. The address works only while Email Address Obfuscation is off in the Cloudflare zone: that setting rewrites addresses in the page, and the CSP blocks the script that would restore them. |
-| `/sources` | `sources.html` | Every maker with links to its bag pages, each sheet with its source count, the hub's numbered sources, and the thanks to the series the notes credit ("Thanks to u/strandedvariable for the r/ManyBaggers series on ..."); the build takes a research note's credit only from a paragraph that opens with "Thanks to u/strandedvariable" |
+| `/sources` | `sources.html` | A link to `/sources/makers`, each sheet with its source count, the hub's numbered sources, and the thanks to the series the notes credit ("Thanks to u/strandedvariable for the r/ManyBaggers series on ..."); the build takes a research note's credit only from a paragraph that opens with "Thanks to u/strandedvariable" |
+| `/sources/makers` | `sources/makers.html` | "Bags by maker": every maker with links to its bag pages, from the catalogue; a bag made by two makers is under both. It has the limits of `/sources`, and a test holds a list of 500 bags to them. Split the list into numbered pages before a batch that would bring it near its limit |
 | `/sitemap.xml`, `/robots.txt` | `sitemap.xml`, `robots.txt` | Every page but the 404 page at `https://carryjournal.com/...`; `lastmod` comes only from the data (see below). `robots.txt` opens with the Content Signals preamble (its EU Directive 2019/790 Article 4 reservation of rights) and a comment that the signals do not limit Carry Journal's CC BY 4.0 licence on its own catalogue compilation and contributions (pointing to `LICENSE-NOTICE.md` and CC BY 4.0), allows all, signals `search=yes, ai-input=yes, ai-train=no` ([Content Signals](https://contentsignals.org/)) and names the sitemap |
 | `/.well-known/security.txt` | `.well-known/security.txt` | RFC 9116: two contacts in order of preference (GitHub private vulnerability reporting, then the public contact alias by email, `mailto:` and the address), a fixed `Expires` date, `Preferred-Languages: en`, its canonical URL and the policy (`SECURITY.md`) |
 | any other path | `404.html` | "Page not found", with a link to `/backpacks` |
@@ -243,14 +244,15 @@ fabric family notes) is in `src/pages.tsx`.
   marked figure inside the range appears as a separate note after a comma. Unit changes leave the order in place.
 - `src/listing-view.ts` holds the listing's other pure parts: prices ("$289", "$349.99"), dates ("13 Nov 2026"),
   centimetres (sizes converted from inches rounded to the whole centimetre), counts in words, support lines, the
-  outbound links' names, the reference groups by source kind (reviews, video reviews, owner posts, owner reviews on
-  retailers' pages, other sources; retailer pages are never listed as reviews; a maker's page is left out only when
+  outbound links' names, the reference groups by source kind (reviews, video reviews, owner posts, retailers'
+  pages, other sources; retailer pages, whether an owner's review or the shop's own text, are never listed as reviews; a maker's page is left out only when
   every link its entry would show, the page and its archived copy, is already linked from the bag page's card, and
   otherwise goes under other sources), each build class's grams-per-litre range for the chart lede, the ULTRA build count and
   "Used by" lines, and each bag’s range ends and filter keys. `src/Card.tsx` renders one card per model
   and `src/measures.tsx` the measurement spans. On the listing, a card shows at most three For and three Against points
   (the first three in record order, with a "… N more" link when a side has more), all Notes and Maker says points,
-  and a single "Sources for these points" line in place of individual citations. Both kinds of link go to
+  and a single "Sources for these points" line in place of individual citations. A Maker says point that cites no page of
+  the maker's own is headed Features instead, after the maker's. Both kinds of link go to
   `/bags/<slug>#reviews` unless the bag has version-specific claims. In that case they go to the selected version's
   row at `/bags/<slug>#v-<version>`. With scripts enabled the spec sheet selects that version. With scripts off it
   starts on the first version until the reader uses the switch.

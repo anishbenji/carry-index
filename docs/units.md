@@ -10,7 +10,7 @@ In the owner's words: "The page has one switch, Metric / Imperial, and everythin
 ## Rules
 
 1. **Keep the source's own figure.** Where a maker or an airline prints a figure in a unit system, that figure is stored as printed and shown as printed.
-2. **Convert only what is missing.** Where the source prints one system only, the other is worked out by us and marked `converted`.
+2. **Convert only what is missing.** Where the source prints one system only, the other is worked out by us and marked `converted`. So are pounds a maker rounds until they differ from its own grams by more than 4% (ALPAKA's 428 g and 0.9 lb): the printed text stays in `as_written`, and the pounds shown are converted from the grams.
 3. **Work things out from metric.** Airline fit, sort orders and weight per litre are always calculated from the metric figures, so the switch can never change a verdict or an order.
 4. **Sourced wording is never converted.** Pros, cons, "Good to know" and "Maker says" lines stay as written.
 5. **Not switched:** volume (litres), laptop size (inches), prices.
@@ -37,7 +37,10 @@ fraction of a gram (ULA prints 799.5 g for one pack; the data holds 800 g).
 **Whole millimetres.** A maker's half millimetre is kept to the nearest whole millimetre, halves up (Moment prints
 15.25 cm for one sling; the data holds 15.3 cm).
 
-These are the two exceptions to rule 1: the maker's own figure is kept as printed in every other unit and precision.
+**Two decimals of a pound.** A maker's pounds with three decimals are rounded to two, halves up (Osprey prints
+"2.326 LBS."; the data holds 2.33 lb). Ounces are kept as printed, in `shown`.
+
+These are the three exceptions to rule 1: the maker's own figure is kept as printed in every other unit and precision.
 
 The last row's "not stored yet" dates from 13 Nov 2026: the airline file now stores the converted figures (see
 "Airlines" below).
@@ -60,9 +63,15 @@ The last row's "not stored yet" dates from 13 Nov 2026: the airline file now sto
 
 Each build in `data/bags/` has a `units` block, written by `tools/migrate/apply_decisions.py` (the `UNITS` table) and
 checked by `tools/validate.py`. The maker's exact wording stays in `as_written`. To catch typing
-slips, the validator stops on a volume or a `from: maker` figure that is not in that wording with its unit; text it
-cannot read is only counted. Which of several printed figures applies (a range, an expanded volume, another version,
+slips, the validator stops on a volume or a `from: maker` or `other-source` figure that is not in that wording with
+its unit; text it cannot read is only counted. Which of several printed figures applies (a range, an expanded volume, another version,
 height or width) stays with the reviewer who checks the source.
+
+A figure is `from: maker` (the maker prints it) or `converted` (ours, from the other system). A weight may also be
+`other-source`: neither the maker nor we took it, and the review or shop its weight source names gives it. The export
+stops unless the check it credits is a public one and not the maker's. `as_written` then holds the source's wording.
+One weight never mixes the maker's figure with another source's, and a size is never `other-source`. The page credits the weight to its source as always, and says "converted from the source's grams" (or
+pounds), not the maker's; a table's note says "the source's own units", or "the maker's or source's" when it has both.
 
 ```yaml
 units:

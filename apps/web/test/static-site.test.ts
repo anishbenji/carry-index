@@ -26,7 +26,7 @@ import { chartScale, light, night } from "../build/weight-scale.ts";
 import { bagStylesheet, buildSwitchCss, hasScopedSources, maxBuilds } from "../src/build-switch.ts";
 import { cardHrefs } from "../src/Card.tsx";
 import { pagePath } from "../src/content-routes.ts";
-import { combinedListings, directorySections, filterModels, TYPE_SECTIONS } from "../src/directory.ts";
+import { combinedListings, directorySections, TYPE_SECTIONS } from "../src/directory.ts";
 import { drawingScaleCss, drawingScales } from "../src/drawing-scale.ts";
 import { bagAlignCss, DRAWINGS, tiltedCss } from "../src/drawings.ts";
 import { approvals, approvedDrawing } from "../src/HomePage.tsx";
@@ -847,6 +847,7 @@ describe("staticSite", () => {
       expect(emitted).toContain(file);
     }
     expect(emitted).toContain("sources.html");
+    expect(emitted).toContain("sources/makers.html");
     expect(emitted).toContain("sitemap.xml");
     expect(emitted).toContain("robots.txt");
     expect(emitted).toContain(".well-known/security.txt");
@@ -953,8 +954,10 @@ describe("staticSite", () => {
           const bp = multi
             ? card.querySelector(`input[type="radio"][data-version="v-${build.slug}"]`)?.getAttribute("value")
             : null;
-          const statements = model.makerSays.filter((line) => line.appliesTo.includes(build.slug));
-          const items = [...card.querySelectorAll(".maker-says li")].filter((item) => {
+          const statements = model.makerSays
+            .filter((line) => line.appliesTo.includes(build.slug))
+            .sort((a, b) => Number(a.notMaker ?? false) - Number(b.notMaker ?? false));
+          const items = [...card.querySelectorAll(".said li")].filter((item) => {
             const scope = item.closest("[data-bp]");
             return !scope || scope.getAttribute("data-bp") === bp;
           });
@@ -1212,6 +1215,7 @@ describe("staticSite", () => {
       canvas: /^canvas$/,
       ecopak: /^ECOPAK$/,
       graflyte: /^ALUULA$/,
+      nylon: /^nylon$/,
       polyester: /^polyester$/,
       uhmwpe: /^(?:ULTRA T?X|ALUULA|Axodyne|Ultradyne|Dyneema Composite)$/,
       "x-pac": /^X-Pac$/,
@@ -1219,9 +1223,10 @@ describe("staticSite", () => {
     };
     const STATUS = /(?:^|, )(limited edition|discontinued)(?=, |$)/g;
     const listedOn = new Map<string, string[]>();
+    const sections = new Map<string, string[]>();
     for (const [id, family] of Object.entries(families)) {
-      // X-Pac's and ULTRA's bags have a page of their own.
-      const own = id === "x-pac" || id === "ultra";
+      // These bags have a page of their own.
+      const own = id === "nylon" || id === "x-pac" || id === "ultra";
       const doc = parse(`fabrics/${id}${own ? "-makers" : ""}.html`);
       const list = [...doc.querySelectorAll(own ? "main h2, main li" : "section:has(> h2#fabric-bags) :is(h3, li)")];
       const makers: string[] = [];
@@ -1233,7 +1238,12 @@ describe("staticSite", () => {
           continue;
         }
         const style = el.querySelector("strong")?.textContent?.replace(/:$/, "");
-        for (const a of el.querySelectorAll("a")) {
+        // Nylon's bullets start with a written note, which has links of its own.
+        const nodes = [...el.childNodes];
+        const bags = nodes.slice(
+          nodes.findIndex((node) => node.nodeType === 3 && node.textContent?.includes(" Used on ")) + 1,
+        );
+        for (const a of bags.filter((node) => node.nodeName === "A") as Element[]) {
           rows.push({
             row: `${makers.at(-1)} | ${style} | ${a.getAttribute("href")}`,
             text: a.textContent ?? "",
@@ -1298,25 +1308,31 @@ describe("staticSite", () => {
       }
       listedOn.set(id, [...new Set(rows.map(({ row }) => row.split(" | ")[2]?.replace(/#.*/, "") ?? ""))]);
       if (!own) continue;
+      for (const h2 of doc.querySelectorAll("main h2:not(#fabric-bags, #sources)")) {
+        const under = rows.filter(({ row }) => row.startsWith(`${h2.textContent} | `));
+        const hrefs = under.map(({ row }) => row.split(" | ")[2]?.replace(/#.*/, "") ?? "");
+        sections.set(`/fabrics/${id}-makers#${h2.id}`, hrefs);
+      }
       // The note names each maker, and each name opens that maker on the page.
-      const links = [...parse(`fabrics/${id}.html`).querySelectorAll(`h2#makers + p a`)];
+      const links = [...parse(`fabrics/${id}.html`).querySelectorAll("h2:is(#makers, #house) + p a")];
       expect(
         links.map((a) => [a.textContent, a.getAttribute("href")]),
         id,
       ).toEqual(
-        [...doc.querySelectorAll("main h2:not(#fabric-bags)")].map((h2) => [
+        [...doc.querySelectorAll("main h2:not(#fabric-bags, #sources)")].map((h2) => [
           h2.textContent,
           `/fabrics/${id}-makers#${h2.id}`,
         ]),
       );
     }
-    // A bag page's fabric opens a note that lists the bag, itself or on its makers page; the nylons' lead to the filtered list.
+    // A bag page's fabric opens a note that lists the bag, itself or on its makers page, or its maker's section there.
     for (const m of models) {
       for (const b of m.builds) {
         for (const f of b.shellFabrics) {
-          const id = bagFabricPath(f.style, b)?.match(/^\/fabrics\/([a-z-]+)/)?.[1];
-          if (id === undefined) continue;
-          const bags = listedOn.get(id) ?? filterModels(models, `?fabric=${id.replace("-makers", "")}`).map(bagHref);
+          const path = bagFabricPath(f.style, b);
+          const id = path?.match(/^\/fabrics\/([a-z-]+)/)?.[1];
+          if (path === undefined || id === undefined) continue;
+          const bags = id.endsWith("-makers") ? sections.get(path) : listedOn.get(id);
           expect(bags, `${m.slug} ${b.slug} ${id}`).toContain(bagHref(m));
         }
       }
@@ -1534,7 +1550,7 @@ describe("staticSite", () => {
       const doc = new win.DOMParser().parseFromString(html, "text/html");
       return { doc, close: () => win.close() };
     };
-    const bySource = parseHtml(sources.get("sources.html") ?? "");
+    const bySource = parseHtml(sources.get("sources/makers.html") ?? "");
     try {
       const listed = [...bySource.doc.querySelectorAll("ul.makers li")].flatMap((li) =>
         [...li.querySelectorAll("a")].map(
@@ -1546,13 +1562,13 @@ describe("staticSite", () => {
       );
       expect(
         listed.length === expected.length && expected.every((line) => listed.includes(line)),
-        "/sources should list every model under its maker, and under both makers of a collaboration",
+        "/sources/makers should list every model under its maker, and under both makers of a collaboration",
       ).toBe(true);
     } finally {
       bySource.close();
     }
     const cataloguePages = emitted.filter((f) =>
-      /^(?:backpacks\/uhmwpe|about|sources|404|bags\/[a-z0-9-]+)\.html$/.test(f),
+      /^(?:backpacks\/uhmwpe|about|sources|sources\/makers|404|bags\/[a-z0-9-]+)\.html$/.test(f),
     );
     expect(cataloguePages.length).toBeGreaterThan(10);
     for (const file of cataloguePages) {
@@ -1567,6 +1583,40 @@ describe("staticSite", () => {
         parsed.close();
       }
     }
+  }, 60_000);
+
+  it("keeps every note's source count and link, the hub's citations and the thanks on /sources, with a link to the makers page and back", async () => {
+    const { sources, emitted } = await siteOf();
+    const html = (file: string) => sources.get(file) ?? "";
+    // One window: a parsed copy of every page is more memory than a test process has.
+    const page = new new Window().DOMParser().parseFromString(html("sources.html"), "text/html");
+    const has = (file: string, id: string) => new RegExp(`\\sid="?${id}[" >]`).test(html(file));
+    const citations = (file: string) => html(file).match(/<li id="?src-\d+[" >]/g)?.length ?? 0;
+    const listed = [...page.querySelectorAll("main .note-links li")].map((li) => {
+      const [path = "", id = ""] = (li.querySelector("a")?.getAttribute("href") ?? "").split("#");
+      const file = path === "" ? "sources.html" : `${path.slice(1)}.html`;
+      expect(has(file, id), `${file}#${id}`).toBe(true);
+      expect(li.querySelector(".sources-count")?.textContent?.trim(), file).toBe(`${citations(file)} sources`);
+      return file;
+    });
+    const cited = emitted.filter((file) => file.endsWith(".html") && citations(file) > 0);
+    expect(cited.length).toBeGreaterThan(10);
+    expect(listed).toEqual(expect.arrayContaining(cited));
+
+    // Every link into the page from a fabric note lands on it.
+    const inbound = emitted
+      .filter((file) => /^fabrics(?:\/|\.html$)/.test(file))
+      .flatMap((file) => [...html(file).matchAll(/href="\/sources#([^"]+)"/g)].map((m) => m[1] ?? ""));
+    expect(inbound).toContain("hub-sources");
+    expect(inbound).toContain("src-1");
+    expect([...new Set(inbound)].filter((id) => !page.getElementById(id))).toEqual([]);
+    const thanks = [...page.querySelectorAll("main h2")].find((h) => h.textContent === "Thanks");
+    expect(thanks?.nextElementSibling?.textContent).toMatch(/^Thanks to u\/strandedvariable /);
+
+    const makers = [...page.querySelectorAll("main h2")][0];
+    expect(makers?.textContent).toBe("Makers");
+    expect(makers?.nextElementSibling?.querySelector("a")?.getAttribute("href")).toBe("/sources/makers");
+    expect(/<main.*<\/main>/s.exec(html("sources/makers.html"))?.[0]).toMatch(/<a href="?\/sources"?>/);
   }, 60_000);
 
   it("puts the boot snippet, which loads each page family's controls module after the first paint, on every page when the controls script is built", async () => {
@@ -1655,6 +1705,7 @@ describe("staticSite", () => {
       "glossary.html",
       "about.html",
       "sources.html",
+      "sources/makers.html",
       "404.html",
     ]) {
       expect(snippet(sources.get(file) ?? ""), file).toBe(theme);

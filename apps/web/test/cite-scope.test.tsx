@@ -120,7 +120,6 @@ describe("the sources page", () => {
         <ContentPageView
           page={{
             kind: "sources",
-            makers: [],
             hubTitle: "Example hub",
             hubSources: [[{ kind: "text", text: "Source one" }]],
             notes: [{ title: "Example hub", path: "/fabrics", sources: 1 }],

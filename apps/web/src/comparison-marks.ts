@@ -7,6 +7,7 @@ export type Mark = "best" | "worst";
 export const METRIC_CONVERTED = 1;
 export const IMPERIAL_CONVERTED = 2;
 export const WEIGHT_UNVERIFIED = 4;
+export const WEIGHT_OTHER_SOURCE = 8;
 
 type Weight = readonly [grams: number, pounds: number, imperial: string, flags?: number];
 type Weights = readonly [Weight, ...Weight[]];

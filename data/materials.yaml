@@ -453,13 +453,13 @@ cordura-1680d-ballistic-nylon:
     reasons: Not a UHMWPE fabric. On file only so builds of the same bag can be compared.
   note: Name as on Aer's pages.
 nylon-420d-high-tenacity:
-  name: 420d High Tenacity Nylon
+  name: 420D high-tenacity nylon
   maker: Not stated
   family: nylon
   uhmwpe_role: none
   uhmwpe_content: *id001
   in_uhmwpe_section: *id002
-  note: Name as on EVERGOODS' page, which gives Nylon 6,6 for most colours and Nylon 6 for Solution Dyed Black.
+  note: "EVERGOODS writes '420d High Tenacity Nylon'; the name here is in the site's style. Its page gives Nylon 6,6 for most colours and Nylon 6 for Solution Dyed Black."
 x-pac-x50:
   name: X-Pac X50
   maker: Dimension-Polyant
@@ -1043,26 +1043,27 @@ robic-400:
   uhmwpe_content: *id001
   in_uhmwpe_section: *id002
   checks:
-  - date: '2026-12-16'
-    source: hyosung-robic
+  - date: '2026-12-26'
+    source: ula-fabrics
     basis: page
-    method: Published fabric specification
+    method: Maker's fabrics page
     fields: [name_as_written]
 robic-70d-ultra-ripstop:
-  name: 70D Robic
+  name: 70D ROBIC
   maker: Hyosung
   family: nylon
   fibre: nylon with a UHMWPE ripstop grid
-  construction: 70D Robic nylon with a UHMWPE-reinforced ripstop
+  construction: 70D ROBIC nylon with a UHMWPE-reinforced ripstop
   uhmwpe_role: grid-only
   uhmwpe_content:
     published: false
-    statement: The 70D Robic nylon uses UHMWPE only as ripstop reinforcement. Carryology gives no fibre percentage.
+    statement: The 70D ROBIC nylon uses UHMWPE only as ripstop reinforcement. Carryology gives no fibre percentage.
     source: https://www.carryology.com/projects/exclusive-release-matador-x-carryology-edx-lite/
   in_uhmwpe_section:
     decision: not-applicable
     reasons: 'Used here only as a second fabric beside X-Pac VX07. As a shell it would meet the disqualifier: the UHMWPE is only a ripstop reinforcement in a nylon weave.'
     decided: '2026-12-21'
+  note: "Carryology writes '70D Robic nylon'; the name here is in the site's style."
   checks:
   - date: '2026-12-21'
     source: carryology-collaboration-par-exclusive-release-matador-x-carryology-edx-l
@@ -1075,7 +1076,7 @@ robic-70d-ultra-ripstop:
   - date: '2026-12-21'
     source: hyosung-robic
     basis: page
-    method: Hyosung's Robic specification, for the Robic yarn; the release does not name the weaving mill
+    method: Hyosung's ROBIC specification, for the ROBIC yarn; the release does not name the weaving mill
     fields: [name_as_written]
 robic-330d:
   name: 330D ROBIC
@@ -1092,13 +1093,14 @@ robic-330d:
     method: Published fabric specification
     fields: [name_as_written]
 recor-cordura-ripstop:
-  name: Re/Cor CORDURA ripstop nylon
+  name: CORDURA re/cor ripstop nylon
   maker: CORDURA
   family: nylon
   fibre: nylon
   uhmwpe_role: none
   uhmwpe_content: *id001
   in_uhmwpe_section: *id002
+  note: "Able Carry writes 'Re/Cor Recycled Cordura Nylon'; the name here is in the site's style and CORDURA's own word order."
   checks:
   - date: '2026-12-20'
     source: able-carry-core-sling-plus-midnight-blue
@@ -1178,7 +1180,7 @@ urban-ripstop-420d:
     method: Maker's product page
     fields: [name_as_written]
 evergoods-840d-ballistic-nylon:
-  name: '840d ballistic nylon 6'
+  name: '840D ballistic nylon 6'
   maker: EVERGOODS; mill not stated
   family: nylon
   fibre: nylon
@@ -1186,7 +1188,7 @@ evergoods-840d-ballistic-nylon:
   uhmwpe_role: none
   uhmwpe_content: *id001
   in_uhmwpe_section: *id002
-  note: 'Name as on EVERGOODS'' CIVIC Half Zip and CIVIC Panel Loader pages. The mill is not given.'
+  note: 'EVERGOODS writes ''840d ballistic nylon 6'' on its CIVIC Half Zip and CIVIC Panel Loader pages; the name here is in the site''s style. The mill is not given.'
   checks:
   - date: '2026-12-21'
     source: evergoods-civic-half-zip
@@ -1194,7 +1196,7 @@ evergoods-840d-ballistic-nylon:
     method: Maker product page
     fields: [name_as_written]
 evergoods-210d-plain-weave-nylon:
-  name: '210d HT nylon 6,6'
+  name: '210D high-tenacity nylon 6,6'
   maker: EVERGOODS; mill not stated
   family: nylon
   fibre: nylon
@@ -1202,7 +1204,7 @@ evergoods-210d-plain-weave-nylon:
   uhmwpe_role: none
   uhmwpe_content: *id001
   in_uhmwpe_section: *id002
-  note: 'Name as on EVERGOODS'' MOUNTAIN Panel Loader 22L page. The mill is not given.'
+  note: 'EVERGOODS writes ''210d HT nylon 6,6'' on its MOUNTAIN Panel Loader 22L page; the name here is in the site''s style. The mill is not given.'
   checks:
   - date: '2026-12-21'
     source: evergoods-mountain-panel-loader-22l
@@ -1638,6 +1640,11 @@ peak-design-versa-shell-400d-nylon:
     source: peak-design-travel-backpack-30l
     basis: page
     method: Maker product page, 30L in Black, Materials
+    fields: [name_as_written]
+  - date: '2026-12-27'
+    source: outdoor-sportswire-peak-design-versa-shell
+    basis: page
+    method: Peak Design's press release, which names Versa Shell as the canvas of its Everyday and Travel Line bags
     fields: [name_as_written]
 peak-design-versa-shell-600d-nylon:
   name: Versa Shell 600D nylon

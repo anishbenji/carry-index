@@ -552,6 +552,7 @@ describe("matchRouteTypes", () => {
       "journal/example-post.html",
       "about.html",
       "sources.html",
+      "sources/makers.html",
       "404.html",
     ];
     const { types, problems } = matchRouteTypes(pages, budgets);
@@ -590,6 +591,7 @@ describe("matchRouteTypes", () => {
       "journal/example-post.html": "journal",
       "about.html": "site",
       "sources.html": "site",
+      "sources/makers.html": "site",
       "404.html": "site",
     });
   });
