@@ -2180,3 +2180,41 @@ cotton-bulgarian-twill-335gsm:
       method: Maker material specification
       fields:
         - name_as_written
+alpaka-axoflux-300d-polyester:
+  name: Axoflux 300D polyester
+  maker: ALPAKA
+  family: polyester
+  fibre: 100% recycled polyester
+  construction: 300-denier, PFAS-free
+  uhmwpe_role: none
+  uhmwpe_content:
+    published: false
+  in_uhmwpe_section:
+    decision: not-applicable
+  checks:
+    - date: '2026-12-27'
+      source: alpaka-materials
+      basis: page
+      method: 'Maker''s materials page: "Versatile 300D polyester", in its 100% recycled Axoflux range'
+      fields:
+        - name
+        - uhmwpe_role
+alpaka-axoflux-400d-washed-nylon:
+  name: Axoflux 400D washed nylon
+  maker: ALPAKA
+  family: nylon
+  fibre: nylon
+  construction: 400-denier washed nylon
+  uhmwpe_role: none
+  uhmwpe_content:
+    published: false
+  in_uhmwpe_section:
+    decision: not-applicable
+  checks:
+    - date: '2026-12-27'
+      source: alpaka-flow-totepack
+      basis: page
+      method: 'Maker product page: "Axoflux 400D washed nylon in Black, Green, or Moonlight Blue"'
+      fields:
+        - name
+        - uhmwpe_role
