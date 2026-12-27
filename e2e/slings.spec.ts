@@ -133,7 +133,7 @@ test("direct Type links, keyboard reset and ordinary anchors", async ({ page }) 
   expect(results.violations).toEqual([]);
 });
 
-test("sort alone waits for Apply and the two six-litre labels stay separate", async ({ page }) => {
+test("sort alone waits for Apply and the two five-litre labels stay separate", async ({ page }) => {
   await page.goto("/slings?sort=weight-desc");
   const first = page.locator(".card").first();
   expect(Math.min(...allWeights)).toBeLessThan(Math.max(...allWeights));
@@ -153,7 +153,7 @@ test("sort alone waits for Apply and the two six-litre labels stay separate", as
   expect(Math.min(...((await cardFigures(first))[0]?.grams ?? []))).toBe(Math.min(...weights(heaviest)));
   await page.emulateMedia({ forcedColors: "active" });
   await page.locator("#vplot").scrollIntoViewIfNeeded();
-  const names = ["aer-day-sling-4-max", "rework-toshi-sling-6l-v2"].map((slug) =>
+  const names = ["bellroy-classic-sling-5l", "bellroy-transit-sling-5l"].map((slug) =>
     page.locator(`#vplot [data-m="${slug}"] text`),
   );
   for (const units of ["Metric", "Imperial"]) {
@@ -345,20 +345,28 @@ for (const { width, hash } of [320, 390, 1280].flatMap((width) =>
   });
 }
 
+/** The fabrics of the hip packs, in the key's order. The whole list has one more between two of them. */
+const HIP_PACK_FABRICS = ["Nylon", "X-Pac", "ECOPAK", "Canvas"];
+
 for (const width of [390, 1280]) {
   test(`the graph's key closes up the fabrics a Type leaves out at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     const key = page.locator("#vplot small span:visible");
     const closedUp = async () => {
-      await expect(key).toHaveText(["Nylon", "Canvas"]);
-      const [nylon, canvas] = await key.evaluateAll((spans) => spans.map((el) => el.getBoundingClientRect()));
-      expect(canvas?.top).toBe(nylon?.top);
-      expect((canvas?.left ?? Number.NaN) - (nylon?.right ?? Number.NaN)).toBeLessThan(20);
+      await expect(key).toHaveText(HIP_PACK_FABRICS);
+      const boxes = await key.evaluateAll((spans) => spans.map((el) => el.getBoundingClientRect().toJSON()));
+      for (const [i, box] of boxes.slice(1).entries()) {
+        expect(box.top).toBe(boxes[i].top);
+        expect(box.left - boxes[i].right).toBeLessThan(20);
+      }
     };
     await page.goto("/slings?type=hip-pack#map");
     await closedUp();
     // Chosen by hand from the whole list, the same Type gives the same key.
     await page.goto("/slings");
+    const all = await page.locator("#vplot small span").allTextContents();
+    const between = all.slice(all.indexOf("Nylon"), all.indexOf("Canvas"));
+    expect(between.filter((name) => !HIP_PACK_FABRICS.includes(name))).toContain("UHMWPE");
     await page.locator("[data-facets-open]").click();
     await page.locator("#cj-type").selectOption("hip-pack");
     await page.locator("#map").scrollIntoViewIfNeeded();
@@ -383,7 +391,7 @@ for (const width of [390, 1280]) {
       await page.evaluate(() => performance.getEntriesByType("resource").map(({ name }) => name)),
     ).not.toContainEqual(expect.stringMatching(/weight-chart-.*\.js/));
     gate.resolve();
-    await expect(page.locator("#vplot small span:visible")).toHaveText(["Nylon", "Canvas"]);
+    await expect(page.locator("#vplot small span:visible")).toHaveText(HIP_PACK_FABRICS);
   });
 
   test(`the graph's key shows without its live chart at ${width}px`, async ({ browser, page, baseURL }) => {

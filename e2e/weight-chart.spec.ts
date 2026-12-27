@@ -766,39 +766,17 @@ for (const path of LISTS) {
     await gotoReady(page, `${path}#map`);
     await page.locator("#vplot [data-point]").first().waitFor();
     await expect(page.locator("#vplot svg.chart")).toHaveAttribute("viewBox", /^0 0 [1-9]\d+ [1-9]\d+$/);
-    const outside = () =>
-      page.locator("#vplot svg.chart").evaluate((svg) => {
-        const r = svg.getBoundingClientRect();
-        const bottom = svg.closest(".chart-wrap")?.nextElementSibling?.getBoundingClientRect().top ?? 0;
-        return [...svg.querySelectorAll("text,.build-dot,.range-bar")].flatMap((e) => {
-          const b = e.getBoundingClientRect();
-          const sides = [
-            ...(b.left < r.left ? ["left"] : []),
-            ...(b.right > r.right ? ["right"] : []),
-            ...(b.top < r.top ? ["top"] : []),
-            ...(b.bottom > Math.min(bottom, r.bottom) + 1 ? ["bottom"] : []),
-          ];
-          const bag = e.closest<SVGElement>("[data-m]");
-          // A bag's main mark is the last of its marks.
-          const main = e === [...(bag?.querySelectorAll(".build-dot") ?? [])].at(-1);
-          const kind = main ? "main mark" : (e.getAttribute("class") ?? e.tagName);
-          return sides.length ? [`${kind} of ${bag?.dataset.m}: ${sides}`] : [];
-        });
-      });
-    // A bag's larger volume can lie past the axis, where the chart cuts its bar at the right edge. Nothing else is cut.
-    const longer = new Map(
-      exportedModels().map(({ slug, builds }) => [slug, builds.some((b) => b.expandsTo ?? b.compressesTo)]),
-    );
-    const cut = await outside();
-    for (const part of cut) {
-      const [, kind, slug, side] = /^(.+) of (.+): (.+)$/.exec(part) ?? [];
-      expect(["range-bar", "build-dot"], part).toContain(kind);
-      expect(longer.get(slug ?? ""), part).toBe(true);
-      expect(side, part).toBe("right");
-    }
     await page.emulateMedia({ media: "print" });
     await page.setViewportSize({ width: 720, height: 1050 });
-    expect(await outside()).toEqual(cut);
+    const overflow = await page.locator("#vplot svg.chart").evaluate((svg) => {
+      const r = svg.getBoundingClientRect();
+      const bottom = svg.closest(".chart-wrap")?.nextElementSibling?.getBoundingClientRect().top ?? 0;
+      return [...svg.querySelectorAll("text,.build-dot,.range-bar")].filter((e) => {
+        const b = e.getBoundingClientRect();
+        return b.left < r.left || b.right > r.right || b.top < r.top || b.bottom > Math.min(bottom, r.bottom) + 1;
+      }).length;
+    });
+    expect(overflow).toBe(0);
   });
 }
 
