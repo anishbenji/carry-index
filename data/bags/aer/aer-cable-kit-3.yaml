@@ -1,0 +1,286 @@
+model:
+  id: aer-cable-kit-3
+  brand: aer
+  label: Cable Kit 3
+  family: Cable Kit
+  category: pouch
+  sub_styles:
+    - tech-pouch
+  carry_modes:
+    - hand
+  use:
+    - edc
+    - travel
+  build_class: structured
+  drawings:
+  - file: drawings/aer-cable-kit-3/sketch/aer-cable-kit-3-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/aer-cable-kit-3/sketch/aer-cable-kit-3-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/aer-cable-kit-3/sketch/aer-cable-kit-3-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/aer-cable-kit-3/sketch/aer-cable-kit-3-sketch-side.svg
+    kind: drawing
+    view: side
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews:
+    - source: pack-hacker-aer-cable-kit-3
+      covers: Close to a litre more than the version before, with room for headphones or a large battery. Earns affiliate
+        commission.
+      used_for: []
+    - source: nomads-nation-aer-cable-kit-3
+      covers: Holds a surprising amount of tech while looking slim empty.
+      used_for: []
+  pitch:
+    text: "A tech pouch with pockets of different sizes for sorting your kit."
+    basis: ours
+    decided: '2026-12-27'
+    source: aer-cable-kit-3
+variants:
+  - id: aer-cable-kit-3-cordura-1680d
+    name: Cable Kit 3
+    short_name: CORDURA
+    page: aer-cable-kit-3
+    link:
+      url: https://aersf.com/products/cable-kit-3
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell:
+        - cordura-1680d-ballistic-nylon
+      shell_as_written: 1680D Cordura® ballistic nylon exterior (bluesign® approved)
+      secondary:
+        - nylon-840d
+      lining: Soft woven recycled nylon lining for a premium look and feel (bluesign® approved)
+      other: YKK® zippers
+    volume_l: 2.6
+    weight_g: 272
+    dims_cm:
+      h: 15
+      w: 25
+      d: 7
+    as_written:
+      weight: 0.6 lbs
+      volume: 2.6 L
+      dims: 'Length: 9.5" (25 cm) Width: 6" (15 cm) Depth: 2.75" (7 cm)'
+    price:
+      amount: 59
+      currency: USD
+      seller: aer
+    colourways:
+      - name: Black
+    made_in: China
+    warranty: Lifetime warranty against defects in materials and workmanship
+    checks:
+      - date: '2026-12-11'
+        source: aer-cable-kit-3
+        basis: page
+        method: Maker product page, US store
+        note: The page listed this version as sold out on 11 Dec 2026, back in January 2027.
+        fields:
+          - name
+          - fabric.shell
+          - fabric.lining
+          - volume_l
+          - weight_g
+          - dims_cm
+          - colourways
+          - price
+      - date: '2026-12-27'
+        source: rushfaster-aer-cable-kit-3
+        basis: page
+        method: Retailer product specification
+        fields:
+          - made_in
+      - date: '2026-12-11'
+        source: aer-warranty
+        basis: page
+        method: Brand-wide warranty page
+        fields:
+          - warranty
+      - date: '2026-12-27'
+        source: aer-cable-kit-3
+        basis: page
+        method: Stock on the maker's US product page
+        fields:
+          - colourways
+        note: The page listed this version as sold out on 27 Dec 2026.
+    units:
+      weight:
+        metric:
+          g: 272
+          from: converted
+        imperial:
+          lb: 0.6
+          from: maker
+      dims:
+        metric:
+          cm:
+            - 15
+            - 25
+            - 7
+          from: maker
+        imperial:
+          in:
+            - 6
+            - 9.5
+            - 2.75
+          from: maker
+    card:
+      opens:
+        value: top
+        words: Zip across the top into a gusseted organiser
+        basis: ours
+        decided: '2026-12-27'
+        looked_at:
+          - aer-cable-kit-3
+      laptop_access: null
+      laptop_fits: null
+      zips:
+        - words: YKK® zippers
+          basis: page
+          source: aer-cable-kit-3
+          read: '2026-12-11'
+          quote: YKK® zippers
+      max_load: null
+      hip_belt: null
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets: null
+      hidden_pocket: null
+      luggage_pass_through: null
+  - id: aer-cable-kit-3-x-pac-vx42
+    name: Cable Kit 3 X-Pac
+    short_name: X-Pac
+    page: aer-cable-kit-3-x-pac
+    link:
+      url: https://aersf.com/products/cable-kit-3-x-pac
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell:
+        - x-pac-vx42
+      shell_as_written: VX-42 X-Pac™ sailcloth exterior by Dimension-Polyant®
+      lining: High-visibility, safety orange interior liner (bluesign® approved)
+      other: YKK® zippers
+    volume_l: 2.6
+    weight_g: 272
+    dims_cm:
+      h: 15
+      w: 25
+      d: 7
+    as_written:
+      weight: 0.6 lbs
+      volume: 2.6 L
+      dims: 'Length: 9.5" (25 cm) Width: 6" (15 cm) Depth: 2.75" (7 cm)'
+    price:
+      amount: 79
+      currency: USD
+      seller: aer
+    colourways:
+      - name: X-Pac
+    made_in: China
+    warranty: Lifetime warranty against defects in materials and workmanship
+    checks:
+      - date: '2026-12-11'
+        source: aer-cable-kit-3-x-pac
+        basis: page
+        method: Maker product page, US store
+        fields:
+          - name
+          - fabric.shell
+          - fabric.lining
+          - volume_l
+          - weight_g
+          - dims_cm
+          - colourways
+          - price
+      - date: '2026-12-27'
+        source: rushfaster-aer-cable-kit-3-x-pac
+        basis: page
+        method: Retailer product specification
+        fields:
+          - made_in
+      - date: '2026-12-11'
+        source: aer-warranty
+        basis: page
+        method: Brand-wide warranty page
+        fields:
+          - warranty
+      - date: '2026-12-27'
+        source: aer-cable-kit-3-x-pac
+        basis: page
+        method: Stock on the maker's US product page
+        fields:
+          - colourways
+        note: The page listed this version as sold out on 27 Dec 2026.
+    units:
+      weight:
+        metric:
+          g: 272
+          from: converted
+        imperial:
+          lb: 0.6
+          from: maker
+      dims:
+        metric:
+          cm:
+            - 15
+            - 25
+            - 7
+          from: maker
+        imperial:
+          in:
+            - 6
+            - 9.5
+            - 2.75
+          from: maker
+    card:
+      opens:
+        value: top
+        words: Zip across the top into a gusseted organiser
+        basis: ours
+        decided: '2026-12-27'
+        looked_at:
+          - aer-cable-kit-3-x-pac
+      laptop_access: null
+      laptop_fits: null
+      zips:
+        - words: YKK® zippers
+          basis: page
+          source: aer-cable-kit-3-x-pac
+          read: '2026-12-11'
+          quote: YKK® zippers
+      max_load: null
+      hip_belt: null
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets: null
+      hidden_pocket: null
+      luggage_pass_through: null
+features:
+  - id: aer-cable-kit-3-feature
+    text: "The divider reaches the base so small items can’t slip underneath."
+    scope: design
+    status: approved
+    sources:
+      - pack-hacker-aer-cable-kit-3
+    applies_to:
+      - aer-cable-kit-3-cordura-1680d
+      - aer-cable-kit-3-x-pac-vx42
+claims: []

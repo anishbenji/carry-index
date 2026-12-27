@@ -1,0 +1,190 @@
+model:
+  id: aer-pro-brief
+  brand: aer
+  label: Pro Brief
+  family: Pro Brief
+  category: briefcase
+  sub_styles:
+    - soft-briefcase
+  carry_modes:
+    - hand
+    - shoulder
+  use:
+    - edc
+  build_class: structured
+  drawings:
+  - file: drawings/aer-pro-brief/sketch/aer-pro-brief-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/aer-pro-brief/sketch/aer-pro-brief-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/aer-pro-brief/sketch/aer-pro-brief-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/aer-pro-brief/sketch/aer-pro-brief-sketch-side.svg
+    kind: drawing
+    view: side
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews:
+    - source: pack-hacker-aer-pro-brief
+      covers: Good organisation; little room in the middle once the pockets are full. Earns affiliate commission.
+      used_for: []
+    - source: nomads-nation-aer-pro-brief
+      covers: The side pocket suits an umbrella better than a bottle.
+      used_for: []
+  pitch:
+    text: "A briefcase for commuting with a laptop and work essentials."
+    basis: ours
+    decided: '2026-12-27'
+    source: aer-pro-brief
+variants:
+  - id: aer-pro-brief-cordura-recor-840d
+    name: Pro Brief
+    short_name: CORDURA re/cor
+    page: aer-pro-brief
+    link:
+      url: https://aersf.com/products/pro-brief
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell:
+        - aer-cordura-recor-840d
+      shell_as_written: 840D CORDURA® re/cor™ recycled nylon exterior (bluesign® approved)
+      lining: Soft woven recycled nylon lining for a premium look and feel (bluesign® approved)
+      other: YKK® zippers, Duraflex® plastic hardware
+    volume_l: 13
+    weight_g: 771
+    dims_cm:
+      h: 30.5
+      w: 41
+      d: 8
+    as_written:
+      weight: 1.7 lbs
+      volume: 13 L
+      dims: 'Height: 16.25" (41 cm) Width: 12" (30.5 cm) Depth: 3" (8 cm)'
+    laptop:
+      max_in: 16
+    price:
+      amount: 139
+      currency: USD
+      seller: aer
+    colourways:
+      - name: Black
+    warranty: Lifetime warranty against defects in materials and workmanship
+    checks:
+      - date: '2026-12-11'
+        source: aer-pro-brief
+        basis: page
+        method: Maker product page, US store
+        fields:
+          - name
+          - fabric.shell
+          - fabric.lining
+          - volume_l
+          - weight_g
+          - dims_cm
+          - laptop
+          - colourways
+          - price
+      - date: '2026-12-11'
+        source: aer-warranty
+        basis: page
+        method: Brand-wide warranty page
+        fields:
+          - warranty
+      - date: '2026-12-27'
+        source: aer-pro-brief
+        basis: page
+        method: Stock on the maker's US product page
+        fields:
+          - colourways
+        note: The page listed this version as in stock on 27 Dec 2026.
+    units:
+      weight:
+        metric:
+          g: 771
+          from: converted
+        imperial:
+          lb: 1.7
+          from: maker
+      dims:
+        metric:
+          cm:
+            - 30.5
+            - 41
+            - 8
+          from: maker
+        imperial:
+          in:
+            - 12
+            - 16.25
+            - 3
+          from: maker
+    card:
+      opens:
+        value: top
+        words: Zipped top
+        basis: ours
+        decided: '2026-12-27'
+        looked_at:
+          - aer-pro-brief
+      laptop_access:
+        value: inside_main
+        basis: ours
+        decided: '2026-12-27'
+        looked_at:
+          - aer-pro-brief
+      laptop_fits: null
+      zips:
+        - words: YKK® zippers
+          basis: page
+          source: aer-pro-brief
+          read: '2026-12-11'
+          quote: YKK® zippers
+        - words: Water-resistant main zip
+          basis: page
+          source: aer-pro-brief
+          read: '2026-12-11'
+          quote: Water-resistant main zipper
+      max_load: null
+      hip_belt: null
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets:
+        value:
+          count: 1
+          kind: external
+        basis: page
+        source: aer-pro-brief
+        read: '2026-12-11'
+        quote: Side pocket for umbrellas or small bottles
+      hidden_pocket: null
+      luggage_pass_through:
+        value: true
+        basis: page
+        source: aer-pro-brief
+        read: '2026-12-11'
+        quote: Luggage pass-through
+features:
+  - id: aer-pro-brief-feature
+    text: "The side pocket takes an umbrella or a small bottle."
+    scope: design
+    status: approved
+    sources:
+      - aer-pro-brief
+    applies_to:
+      - aer-pro-brief-cordura-recor-840d
+claims: []

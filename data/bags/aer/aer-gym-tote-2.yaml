@@ -1,0 +1,335 @@
+model:
+  id: aer-gym-tote-2
+  brand: aer
+  label: Gym Tote 2
+  family: Gym Tote
+  category: tote
+  sub_styles:
+    - work-tote
+  carry_modes:
+    - shoulder
+    - hand
+  use:
+    - edc
+  build_class: structured
+  drawings:
+  - file: drawings/aer-gym-tote-2/sketch/aer-gym-tote-2-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/aer-gym-tote-2/sketch/aer-gym-tote-2-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/aer-gym-tote-2/sketch/aer-gym-tote-2-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/aer-gym-tote-2/sketch/aer-gym-tote-2-sketch-side.svg
+    kind: drawing
+    view: side
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews:
+    - source: pack-hacker-aer-gym-tote-2
+      covers: Stands upright and separates shoes well; heavy for its size on unpadded straps. Earns affiliate commission.
+      used_for: []
+    - source: nomads-nation-aer-gym-tote-2
+      covers: Compact and tidy, not a roomy duffel. The review gives Aer's claim as 21 L; Aer prints 22 L.
+      used_for: []
+  pitch:
+    text: "A work tote with a ventilated compartment for running shoes."
+    basis: ours
+    decided: '2026-12-27'
+    source: aer-gym-tote-2
+variants:
+  - id: aer-gym-tote-2-cordura-1680d
+    name: Gym Tote 2
+    short_name: CORDURA
+    page: aer-gym-tote-2
+    link:
+      url: https://aersf.com/products/gym-tote-2
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell:
+        - cordura-1680d-ballistic-nylon
+      shell_as_written: 1680D CORDURA® ballistic nylon exterior (bluesign® approved)
+      lining: Lightweight ripstop nylon interior (bluesign® approved)
+      other: YKK® zippers, Duraflex® hardware
+    volume_l: 22
+    weight_g: 907
+    dims_cm:
+      h: 33
+      w: 41
+      d: 17
+    as_written:
+      weight: 2 lbs
+      volume: 22 L
+      dims: 'Height: 16" (41 cm) Width: 13" (33 cm) Depth: 6.5" (17 cm)'
+    laptop:
+      max_in: 16
+    price:
+      amount: 139
+      currency: USD
+      seller: aer
+    colourways:
+      - name: Black
+      - name: Navy
+      - name: Olive
+    made_in: China
+    warranty: Lifetime warranty against defects in materials and workmanship
+    checks:
+      - date: '2026-12-11'
+        source: aer-gym-tote-2
+        basis: page
+        method: Maker product page, US store
+        fields:
+          - name
+          - fabric.shell
+          - fabric.lining
+          - volume_l
+          - weight_g
+          - dims_cm
+          - laptop
+          - colourways
+          - price
+      - date: '2026-12-27'
+        source: rushfaster-aer-gym-tote-2
+        basis: page
+        method: Retailer product specification
+        fields:
+          - made_in
+      - date: '2026-12-11'
+        source: aer-warranty
+        basis: page
+        method: Brand-wide warranty page
+        fields:
+          - warranty
+      - date: '2026-12-27'
+        source: aer-gym-tote-2
+        basis: page
+        method: Stock on the maker's US product page
+        fields:
+          - colourways
+        note: All three colours were in stock on 27 Dec 2026.
+    units:
+      weight:
+        metric:
+          g: 907
+          from: converted
+        imperial:
+          lb: 2
+          from: maker
+      dims:
+        metric:
+          cm:
+            - 33
+            - 41
+            - 17
+          from: maker
+        imperial:
+          in:
+            - 13
+            - 16
+            - 6.5
+          from: maker
+    card:
+      opens:
+        value: top
+        words: Zipped top
+        basis: ours
+        decided: '2026-12-27'
+        looked_at:
+          - aer-gym-tote-2
+      laptop_access:
+        value: inside_main
+        basis: ours
+        decided: '2026-12-27'
+        looked_at:
+          - aer-gym-tote-2
+      laptop_fits: null
+      zips:
+        - words: YKK® zippers
+          basis: page
+          source: aer-gym-tote-2
+          read: '2026-12-11'
+          quote: YKK® zippers
+      max_load: null
+      hip_belt: null
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets:
+        value:
+          count: 1
+          kind: internal
+        basis: page
+        source: aer-gym-tote-2
+        read: '2026-12-11'
+        quote: Interior water bottle pocket
+      hidden_pocket:
+        value: true
+        basis: page
+        source: aer-gym-tote-2
+        read: '2026-12-11'
+        quote: Hidden smart tracker pocket
+      luggage_pass_through:
+        value: true
+        basis: page
+        source: aer-gym-tote-2
+        read: '2026-12-11'
+        quote: Luggage handle pass-through
+  - id: aer-gym-tote-2-x-pac-vx42
+    name: Gym Tote 2 X-Pac
+    short_name: X-Pac
+    page: aer-gym-tote-2-x-pac
+    link:
+      url: https://aersf.com/products/gym-tote-2-x-pac
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell:
+        - x-pac-vx42
+      shell_as_written: VX-42 X-Pac™ sailcloth exterior by Dimension-Polyant®
+      lining: High-visibility orange interior liner (bluesign® approved)
+      other: YKK® zippers, Duraflex® hardware
+    volume_l: 22
+    weight_g: 907
+    dims_cm:
+      h: 33
+      w: 41
+      d: 17
+    as_written:
+      weight: 2 lbs
+      volume: 22 L
+      dims: 'Height: 16" (41 cm) Width: 13" (33 cm) Depth: 6.5" (17 cm)'
+    laptop:
+      max_in: 16
+    price:
+      amount: 169
+      currency: USD
+      seller: aer
+    colourways:
+      - name: X-Pac
+    made_in: China
+    warranty: Lifetime warranty against defects in materials and workmanship
+    checks:
+      - date: '2026-12-11'
+        source: aer-gym-tote-2-x-pac
+        basis: page
+        method: Maker product page, US store
+        note: The page listed this version as sold out on 11 Dec 2026, back in March 2027.
+        fields:
+          - name
+          - fabric.shell
+          - fabric.lining
+          - volume_l
+          - weight_g
+          - dims_cm
+          - laptop
+          - colourways
+          - price
+      - date: '2026-12-27'
+        source: rushfaster-aer-gym-tote-2-x-pac
+        basis: page
+        method: Retailer product specification
+        fields:
+          - made_in
+      - date: '2026-12-11'
+        source: aer-warranty
+        basis: page
+        method: Brand-wide warranty page
+        fields:
+          - warranty
+      - date: '2026-12-27'
+        source: aer-gym-tote-2-x-pac
+        basis: page
+        method: Stock on the maker's US product page
+        fields:
+          - colourways
+        note: The page listed this version as sold out on 27 Dec 2026.
+    units:
+      weight:
+        metric:
+          g: 907
+          from: converted
+        imperial:
+          lb: 2
+          from: maker
+      dims:
+        metric:
+          cm:
+            - 33
+            - 41
+            - 17
+          from: maker
+        imperial:
+          in:
+            - 13
+            - 16
+            - 6.5
+          from: maker
+    card:
+      opens:
+        value: top
+        words: Zipped top
+        basis: ours
+        decided: '2026-12-27'
+        looked_at:
+          - aer-gym-tote-2-x-pac
+      laptop_access:
+        value: inside_main
+        basis: ours
+        decided: '2026-12-27'
+        looked_at:
+          - aer-gym-tote-2-x-pac
+      laptop_fits: null
+      zips:
+        - words: YKK® zippers
+          basis: page
+          source: aer-gym-tote-2-x-pac
+          read: '2026-12-11'
+          quote: YKK® zippers
+      max_load: null
+      hip_belt: null
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets:
+        value:
+          count: 1
+          kind: internal
+        basis: page
+        source: aer-gym-tote-2-x-pac
+        read: '2026-12-11'
+        quote: Interior water bottle pocket
+      hidden_pocket:
+        value: true
+        basis: page
+        source: aer-gym-tote-2-x-pac
+        read: '2026-12-11'
+        quote: Hidden smart tracker pocket
+      luggage_pass_through:
+        value: true
+        basis: page
+        source: aer-gym-tote-2-x-pac
+        read: '2026-12-11'
+        quote: Luggage handle pass-through
+features:
+  - id: aer-gym-tote-2-feature
+    text: "Loops on the sides give you somewhere to clip a gym lock or carabiner."
+    scope: design
+    status: approved
+    sources:
+      - pack-hacker-aer-gym-tote-2
+    applies_to:
+      - aer-gym-tote-2-cordura-1680d
+      - aer-gym-tote-2-x-pac-vx42
+claims: []

@@ -1,0 +1,258 @@
+model:
+  id: tomtoc-wander-t26-5-5l
+  brand: tomtoc
+  label: Wander-T26 Daily Sling Bag
+  family: Wander-T26
+  category: sling
+  sub_styles:
+    - tech-sling
+  carry_modes:
+    - shoulder
+    - hand
+  use:
+    - edc
+  build_class: structured
+  drawings:
+  - file: drawings/tomtoc-wander-t26-5-5l/sketch/tomtoc-wander-t26-5-5l-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/tomtoc-wander-t26-5-5l/sketch/tomtoc-wander-t26-5-5l-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/tomtoc-wander-t26-5-5l/sketch/tomtoc-wander-t26-5-5l-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/tomtoc-wander-t26-5-5l/sketch/tomtoc-wander-t26-5-5l-sketch-open.svg
+    kind: drawing
+    view: open
+    label: Main compartment
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews: []
+  pitch:
+    text: "A sling with a padded sleeve for an iPad mini or a handheld games console."
+    basis: ours
+    decided: '2026-12-27'
+    source: tomtoc-wander-t26-x-pac
+variants:
+  - id: tomtoc-wander-t26-5-5l-x-pac
+    name: Wander-T26 X-Pac Daily Sling Bag
+    short_name: X-Pac
+    page: tomtoc-wander-t26-x-pac
+    link:
+      url: https://www.tomtoc.com/products/wander-t26-x-pac-daily-sling
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell:
+        - x-pac-grade-not-stated
+      shell_as_written: Lightweight, abrasion-resistant X-Pac fabric with waterproof protection
+    volume_l: 5.5
+    weight_g: 550
+    dims_cm:
+      h: 17
+      w: 33
+      d: 9.5
+    as_written:
+      weight: 1.21 lbs (0.55 kg)
+      volume: 5.5L
+      dims: 'Width: 12.99" (33.0 cm) · Height: 6.69" (17.0 cm) · Depth: 3.74" (9.5 cm)'
+    price:
+      amount: 98.99
+      currency: USD
+      seller: tomtoc
+    release: regular
+    colourways:
+      - name: Black
+      - name: Brown
+      - name: Navy Blue
+    warranty: 1 year, or 2 years if the bag is registered.
+    checks:
+      - date: '2026-12-10'
+        source: tomtoc-wander-t26-x-pac
+        basis: page
+        method: Maker product page, US prices
+        fields:
+          - name
+          - volume_l
+          - weight_g
+          - dims_cm
+          - fabric.shell
+          - price
+          - colourways
+      - date: '2026-12-26'
+        source: tomtoc-warranty
+        basis: page
+        method: 'Maker warranty policy: one year from purchase, two when the product is registered'
+        fields:
+          - warranty
+    units:
+      weight:
+        metric:
+          g: 550
+          from: maker
+        imperial:
+          lb: 1.21
+          from: maker
+      dims:
+        metric:
+          cm:
+            - 17
+            - 33
+            - 9.5
+          from: maker
+        imperial:
+          in:
+            - 6.69
+            - 12.99
+            - 3.74
+          from: maker
+    card:
+      opens:
+        value: top
+        words: Zip across the top of the main compartment
+        basis: ours
+        decided: '2026-12-27'
+        looked_at:
+          - tomtoc-wander-t26-x-pac
+      laptop_access: null
+      laptop_fits: null
+      zips:
+        - words: Water-resistant YKK zippers and Duraflex buckle
+          basis: page
+          source: tomtoc-wander-t26-x-pac
+          read: '2026-12-10'
+          quote: Water-resistant YKK zippers and Duraflex buckle
+      max_load: null
+      hip_belt: null
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets: null
+      hidden_pocket:
+        value: true
+        basis: page
+        source: tomtoc-wander-t26-x-pac
+        read: '2026-12-10'
+        quote: Hidden back pocket fits phone or passport
+      luggage_pass_through: null
+  - id: tomtoc-wander-t26-5-5l-cordura-ballistic
+    name: Wander-T26 Daily Sling Bag - 1680D CORDURA ballistic nylon
+    short_name: 1680D CORDURA ballistic nylon
+    page: tomtoc-wander-t26-cordura
+    link:
+      url: https://www.tomtoc.com/products/wander-t26-daily-sling-bag
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell:
+        - cordura-1680d-ballistic-nylon
+      shell_as_written: 1680D CORDURA® Ballistic Nylon exterior with sturdy structure
+    volume_l: 5.5
+    weight_g: 550
+    dims_cm:
+      h: 17
+      w: 33
+      d: 9.5
+    as_written:
+      weight: 1.21 lbs (0.55 kg)
+      volume: 5.5L
+      dims: 'Width: 12.99" (33.0 cm) · Height: 6.69" (17.0 cm) · Depth: 3.74" (9.5 cm)'
+    price:
+      amount: 79.99
+      currency: USD
+      seller: tomtoc
+    release: regular
+    colourways:
+      - name: Black
+    warranty: 1 year, or 2 years if the bag is registered.
+    checks:
+      - date: '2026-12-10'
+        source: tomtoc-wander-t26-cordura
+        basis: page
+        method: Maker product page, US prices
+        fields:
+          - name
+          - volume_l
+          - weight_g
+          - dims_cm
+          - fabric.shell
+          - price
+          - colourways
+      - date: '2026-12-26'
+        source: tomtoc-warranty
+        basis: page
+        method: 'Maker warranty policy: one year from purchase, two when the product is registered'
+        fields:
+          - warranty
+    units:
+      weight:
+        metric:
+          g: 550
+          from: maker
+        imperial:
+          lb: 1.21
+          from: maker
+      dims:
+        metric:
+          cm:
+            - 17
+            - 33
+            - 9.5
+          from: maker
+        imperial:
+          in:
+            - 6.69
+            - 12.99
+            - 3.74
+          from: maker
+    card:
+      opens:
+        value: top
+        words: Zip across the top of the main compartment
+        basis: ours
+        decided: '2026-12-27'
+        looked_at:
+          - tomtoc-wander-t26-cordura
+      laptop_access: null
+      laptop_fits: null
+      zips:
+        - words: YKK zippers and Duraflex buckles for reliable use
+          basis: page
+          source: tomtoc-wander-t26-cordura
+          read: '2026-12-10'
+          quote: YKK zippers and Duraflex buckles for reliable use
+      max_load: null
+      hip_belt: null
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets: null
+      hidden_pocket:
+        value: true
+        basis: page
+        source: tomtoc-wander-t26-cordura
+        read: '2026-12-10'
+        quote: Hidden back pocket fits phone or passport
+      luggage_pass_through: null
+features:
+  - id: tomtoc-wander-t26-5-5l-feature
+    text: "Detachable buckles let you switch the strap from one shoulder to the other."
+    scope: design
+    status: approved
+    sources:
+      - tomtoc-wander-t26-x-pac
+      - tomtoc-wander-t26-cordura
+    applies_to:
+      - tomtoc-wander-t26-5-5l-x-pac
+      - tomtoc-wander-t26-5-5l-cordura-ballistic
+claims: []
