@@ -11,6 +11,7 @@ Some makers name a nylon of their own, such as Versa Shell or Axoflux. Others us
 ## Bellroy {#bellroy}
 
 - **Baida Nylon:** a nylon with a crinkled finish from heat-treated yarn *(maker claim)* [^6].
+- **Nova Nylon:** a weave made with 100% recycled industrial nylon *(maker claim)* [^6].
 - **Element Coated Nylon:** a weave finished with a water-based wax resin and polyurethane coating *(maker claim)* [^6].
 - **Coated Baida Ripstop:** a ripstop with a TPU coating *(maker claim)* [^6].
 - **Dura Lite Nylon:** a light fabric with a "broken" ripstop weave in contrast yarn *(maker claim)* [^6].
