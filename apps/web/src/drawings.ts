@@ -1495,7 +1495,7 @@ export const BODY_CENTRES: Readonly<
   "black-ember-forge-40": { front: [318, 752], side: [232, 810], back: [421, 760] },
   "black-ember-forge-sb": { front: [370, 739], side: [147, 293], back: [474, 948] },
   "black-ember-grip-sling-06": { front: [408, 813], side: [186, 1011], back: [397, 806] },
-  "black-ember-grip-sling-09": { front: [417, 889], side: [209, 1098], back: null },
+  "black-ember-grip-sling-09": { front: [417, 889], side: [209, 1098] },
   "black-ember-grip-sling-12": { front: [418, 767], side: null, back: null },
   "boundary-supply-errant-mkii-x-pac-20l": { front: [485, 975], side: [306, 881], back: [518, 1023] },
   "codeofbell-annex-case-ii": { front: [686, 1385], side: [103, 214], back: [250, 501] },
