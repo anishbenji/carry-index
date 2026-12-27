@@ -3070,6 +3070,12 @@ ecopak-eplx600-multicam-fabric:
   publisher: Challenge Sailcloth
   archived: null
   last_ok: '2026-12-16'
+ula-fabrics:
+  url: https://www.ula-equipment.com/fabrics/
+  kind: maker-page
+  publisher: ULA Equipment
+  archived: null
+  last_ok: '2026-12-26'
 ula-30l-robic-dragonfly:
   url: https://www.ula-equipment.com/product/dragonfly/
   kind: maker-page
@@ -5066,6 +5072,13 @@ brooks-review-pioneer-panda-pack-xl:
   publisher: Brooks Review
   archived: null
   last_ok: '2026-12-25'
+nomads-nation-rework-toshi-pack-v2:
+  url: https://nomadsnation.com/rework-toshi-pack-v2-20l-25l-review/
+  kind: review
+  publisher: Nomads Nation
+  published: '2026-09-15'
+  archived: null
+  last_ok: '2026-12-27'
 nomads-nation-pioneer-threshold-pack:
   url: https://nomadsnation.com/pioneer-threshold-pack-review/
   kind: review
@@ -5204,3 +5217,276 @@ pack-hacker-troubadour-apex-travel-backpack:
   publisher: Pack Hacker
   archived: null
   last_ok: '2026-12-24'
+outdoor-sportswire-peak-design-versa-shell:
+  url: https://www.outdoorsportswire.com/coyote-x-pac-ocean-edition-vx-21-fabric-becomes-permanent-fixture-in-peak-designs-global-lineup-of-bags/
+  kind: launch-coverage
+  publisher: Outdoor Sportswire
+  title: Coyote X-Pac Ocean Edition VX-21 Fabric Becomes Permanent Fixture in Peak Design’s Global Lineup of Bags
+  published: '2024-08-20'
+  relays_maker_info: true
+  archived: null
+  last_ok: '2026-12-27'
+peak-design-everyday-backpack-20l:
+  url: https://www.peakdesign.com/global/products/everyday-backpack
+  kind: maker-page
+  publisher: Peak Design
+  archived: null
+  last_ok: '2026-12-11'
+peak-design-everyday-backpack-20l-x-pac:
+  url: https://www.peakdesign.com/global/products/everyday-backpack
+  kind: maker-page
+  publisher: Peak Design
+  archived: null
+  last_ok: '2026-12-11'
+glazers-peak-design-everyday-backpack-20l:
+  url: https://www.glazerscamera.com/products/everyday-backpk-20-v3-kelp
+  kind: retailer
+  publisher: Glazer's Camera
+  archived: null
+  last_ok: '2026-12-26'
+ginichi-peak-design-everyday-bags:
+  url: https://www.ginichi.co.jp/information/topics/46122/
+  kind: retailer
+  publisher: Ginichi (Peak Design's distributor in Japan)
+  archived: null
+  last_ok: '2026-12-26'
+peak-design-everyday-backpack-30l:
+  url: https://www.peakdesign.com/global/products/everyday-backpack
+  kind: maker-page
+  publisher: Peak Design
+  archived: null
+  last_ok: '2026-12-11'
+peak-design-everyday-backpack-30l-x-pac:
+  url: https://www.peakdesign.com/global/products/everyday-backpack
+  kind: maker-page
+  publisher: Peak Design
+  archived: null
+  last_ok: '2026-12-11'
+glazers-peak-design-everyday-backpack-30l:
+  url: https://www.glazerscamera.com/products/everyday-backpk-30-v3-kelp
+  kind: retailer
+  publisher: Glazer's Camera
+  archived: null
+  last_ok: '2026-12-26'
+peak-design-everyday-backpack-zip-15l:
+  url: https://www.peakdesign.com/global/products/everyday-backpack-zip
+  kind: maker-page
+  publisher: Peak Design
+  archived: null
+  last_ok: '2026-12-11'
+pack-hacker-peak-design-everyday-backpack-zip-15l:
+  url: https://packhacker.com/travel-gear/peak-design/everyday-backpack-zip-15l-v2/
+  kind: review
+  publisher: Pack Hacker
+  archived: null
+  last_ok: '2026-12-25'
+glazers-peak-design-everyday-backpack-zip-15l:
+  url: https://www.glazerscamera.com/products/everyday-bp-zip-15-v3-kelp
+  kind: retailer
+  publisher: Glazer's Camera
+  archived: null
+  last_ok: '2026-12-26'
+peak-design-everyday-backpack-zip-20l:
+  url: https://www.peakdesign.com/global/products/everyday-backpack-zip
+  kind: maker-page
+  publisher: Peak Design
+  archived: null
+  last_ok: '2026-12-11'
+pack-hacker-peak-design-everyday-backpack-zip-20l:
+  url: https://packhacker.com/travel-gear/peak-design/everyday-backpack-zip-20l/
+  kind: review
+  publisher: Pack Hacker
+  archived: null
+  last_ok: '2026-12-25'
+luggage-pros-peak-design-everyday-backpack-zip-20l:
+  url: https://www.luggagepros.com/products/peak-design-everyday-backpack-zip-20l
+  kind: retailer
+  publisher: Luggage Pros
+  archived: null
+  last_ok: '2026-12-26'
+glazers-peak-design-everyday-backpack-zip-20l:
+  url: https://www.glazerscamera.com/products/everyday-bp-zip-20-v3-kelp
+  kind: retailer
+  publisher: Glazer's Camera
+  archived: null
+  last_ok: '2026-12-27'
+peak-design-everyday-messenger-13l:
+  url: https://www.peakdesign.com/global/products/everyday-messenger
+  kind: maker-page
+  publisher: Peak Design
+  archived: null
+  last_ok: '2026-12-11'
+pack-hacker-peak-design-everyday-messenger-13l:
+  url: https://packhacker.com/travel-gear/peak-design/everyday-messenger/
+  kind: review
+  publisher: Pack Hacker
+  archived: null
+  last_ok: '2026-12-25'
+glazers-peak-design-everyday-messenger-13l:
+  url: https://www.glazerscamera.com/products/everyday-messenger-13-v3-kelp
+  kind: retailer
+  publisher: Glazer's Camera
+  archived: null
+  last_ok: '2026-12-26'
+peak-design-everyday-sling-3l:
+  url: https://www.peakdesign.com/global/products/everyday-sling
+  kind: maker-page
+  publisher: Peak Design
+  archived: null
+  last_ok: '2026-12-11'
+peak-design-everyday-sling-3l-x-pac:
+  url: https://www.peakdesign.com/global/products/everyday-sling
+  kind: maker-page
+  publisher: Peak Design
+  archived: null
+  last_ok: '2026-12-11'
+pack-hacker-peak-design-everyday-sling-3l:
+  url: https://packhacker.com/travel-gear/peak-design/everyday-sling-3l/
+  kind: review
+  publisher: Pack Hacker
+  archived: null
+  last_ok: '2026-12-25'
+glazers-peak-design-everyday-sling-3l:
+  url: https://www.glazerscamera.com/products/everyday-sling-3l-v3-kelp
+  kind: retailer
+  publisher: Glazer's Camera
+  archived: null
+  last_ok: '2026-12-26'
+peak-design-everyday-sling-6l:
+  url: https://www.peakdesign.com/global/products/everyday-sling
+  kind: maker-page
+  publisher: Peak Design
+  archived: null
+  last_ok: '2026-12-11'
+peak-design-everyday-sling-6l-x-pac:
+  url: https://www.peakdesign.com/global/products/everyday-sling
+  kind: maker-page
+  publisher: Peak Design
+  archived: null
+  last_ok: '2026-12-11'
+pack-hacker-peak-design-everyday-sling-6l:
+  url: https://packhacker.com/travel-gear/peak-design/everyday-sling-6l/
+  kind: review
+  publisher: Pack Hacker
+  archived: null
+  last_ok: '2026-12-25'
+glazers-peak-design-everyday-sling-6l:
+  url: https://www.glazerscamera.com/products/everyday-sling-6l-v3-kelp
+  kind: retailer
+  publisher: Glazer's Camera
+  archived: null
+  last_ok: '2026-12-26'
+peak-design-everyday-sling-10l:
+  url: https://www.peakdesign.com/global/products/everyday-sling
+  kind: maker-page
+  publisher: Peak Design
+  archived: null
+  last_ok: '2026-12-11'
+pack-hacker-peak-design-everyday-sling-10l:
+  url: https://packhacker.com/travel-gear/peak-design/everyday-sling-10l/
+  kind: review
+  publisher: Pack Hacker
+  archived: null
+  last_ok: '2026-12-25'
+glazers-peak-design-everyday-sling-10l:
+  url: https://www.glazerscamera.com/products/everyday-sling-10l-v3-ocean
+  kind: retailer
+  publisher: Glazer's Camera
+  archived: null
+  last_ok: '2026-12-26'
+peak-design-everyday-tote-15l:
+  url: https://www.peakdesign.com/global/products/everyday-tote
+  kind: maker-page
+  publisher: Peak Design
+  archived: null
+  last_ok: '2026-12-11'
+pack-hacker-peak-design-everyday-tote-15l:
+  url: https://packhacker.com/travel-gear/peak-design/everyday-tote/
+  kind: review
+  publisher: Pack Hacker
+  archived: null
+  last_ok: '2026-12-25'
+glazers-peak-design-everyday-tote-15l:
+  url: https://www.glazerscamera.com/products/everyday-tote-15-v3-ocean
+  kind: retailer
+  publisher: Glazer's Camera
+  archived: null
+  last_ok: '2026-12-26'
+peak-design-everyday-totepack-20l:
+  url: https://www.peakdesign.com/global/products/everyday-totepack
+  kind: maker-page
+  publisher: Peak Design
+  archived: null
+  last_ok: '2026-12-11'
+pack-hacker-peak-design-everyday-totepack-20l:
+  url: https://packhacker.com/travel-gear/peak-design/everyday-totepack/
+  kind: review
+  publisher: Pack Hacker
+  archived: null
+  last_ok: '2026-12-25'
+glazers-peak-design-everyday-totepack-20l:
+  url: https://www.glazerscamera.com/products/everyday-totepk-20l-v3-eclipse
+  kind: retailer
+  publisher: Glazer's Camera
+  archived: null
+  last_ok: '2026-12-26'
+peak-design-city-sling-2l:
+  url: https://www.peakdesign.com/global/products/city-sling
+  kind: maker-page
+  publisher: Peak Design
+  archived: null
+  last_ok: '2026-12-23'
+peak-design-city-sling-2l-review-1:
+  url: https://www.packhacker.com/travel-gear/peak-design/city-sling-4/
+  kind: review
+  publisher: "Pack Hacker"
+  archived: null
+  last_ok: '2026-12-25'
+ginichi-peak-design-city-sling-2l:
+  url: https://www.ginichi.com/shop/g/g135275/
+  kind: retailer
+  publisher: "Ginichi (Peak Design's distributor in Japan)"
+  archived: null
+  last_ok: '2026-12-26'
+able-carry-max-backpack-30l:
+  url: https://ablecarry.com/products/max-backpack-earth-green-30l
+  kind: maker-page
+  publisher: Able Carry
+  archived: null
+  last_ok: '2026-12-25'
+able-carry-max-backpack-30l-vx21:
+  url: https://ablecarry.com/products/max-backpack-ocean-blue-30l
+  kind: maker-page
+  publisher: Able Carry
+  archived: null
+  last_ok: '2026-12-25'
+able-carry-max-backpack-32l:
+  url: https://ablecarry.com/products/max-backpack-earth-green-32l
+  kind: maker-page
+  publisher: Able Carry
+  archived: null
+  last_ok: '2026-12-25'
+able-carry-max-backpack-32l-ripstop:
+  url: https://ablecarry.com/products/max-backpack-ripstop-black-32l
+  kind: maker-page
+  publisher: Able Carry
+  archived: null
+  last_ok: '2026-12-25'
+bellroy-tech-kit:
+  url: https://bellroy.com/products/tech-kit?size=standard
+  kind: maker-page
+  publisher: Bellroy
+  archived: null
+  last_ok: '2026-12-25'
+bellroy-tech-kit-compact:
+  url: https://bellroy.com/products/tech-kit?size=compact
+  kind: maker-page
+  publisher: Bellroy
+  archived: null
+  last_ok: '2026-12-25'
+bellroy-lite-tech-kit:
+  url: https://bellroy.com/products/lite-tech-kit
+  kind: maker-page
+  publisher: Bellroy
+  archived: null
+  last_ok: '2026-12-25'

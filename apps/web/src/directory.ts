@@ -68,7 +68,8 @@ export function headingLink(
   return undefined;
 }
 
-const byText = (a: string, b: string): number => {
+/** A to Z, whatever the capitals. */
+export const byText = (a: string, b: string): number => {
   const [x, y] = [a.toLowerCase(), b.toLowerCase()];
   return x < y ? -1 : x > y ? 1 : 0;
 };

@@ -19,15 +19,17 @@ step, no Solid start mode, the stylesheet inlined (ADR-0018), one CSP hash set f
 | `/drawings/<code>/sketch/<code>-sketch-{front,side,back,iso}.svg` | same path | The committed line drawings the cards show (front, side, back and ¾), cleaned and compacted by the build |
 | `/drawings/<code>/sketch/<code>-sketch-{open,open-2,open-3,packed}.svg` | same path | Unscaled drawings on bag pages only. Use one packed view or up to three consecutive open files in the [record format](../README-data.md). |
 | `/fabrics` | `fabrics.html` | The fabric notes hub, "How to read a fabric" (`content/materials/articles/index.md`); its sources are listed on `/sources` |
-| `/fabrics/<id>` | `fabrics/<id>.html` | One fabric (`nylon`, `polyester`, `x-pac`, `ecopak`, `uhmwpe`, `ultra`, `graflyte`, `dcf`, `canvas`) from `content/materials/articles/<id>.md`, with its sources |
-| `/fabrics/nylon-makers` | `fabrics/nylon-makers.html` | "Nylon by maker": each maker's nylons, their sources and links to the bags (`articles/nylon-makers.md`). It belongs to the nylon note, which links to each maker's section |
+| `/fabrics/<id>` | `fabrics/<id>.html` | One fabric (`nylon`, `polyester`, `x-pac`, `ecopak`, `uhmwpe`, `ultra`, `graflyte`, `dcf`, `canvas`) from `content/materials/articles/<id>.md`, with its sources and, from the catalogue, its bags by maker. X-Pac, ULTRA and nylon link to a page of their own for those |
+| `/fabrics/nylon-makers` | `fabrics/nylon-makers.html` | "Nylon by maker": each maker's exact nylons and the bags on them, from the catalogue (`withBags`), with the written notes on some of them and their sources (`articles/nylon-makers.md`). It belongs to the nylon note, which links to each maker's section |
+| `/fabrics/x-pac-makers`, `/fabrics/ultra-makers` | `fabrics/<id>-makers.html` | "X-Pac by maker" and "ULTRA by maker": each maker's exact fabrics and the bags on them, made from the catalogue (`withBags` in `build/notes.ts`). Each belongs to its fabric's note, which links to each maker's section. It has no sources and no date of its own |
 | `/fabrics/figures/<name>.svg` | same path | The fabric notes' diagrams, from `content/materials/figures/`, cleaned by the build; only the ones an article places ship |
 | `/fabrics/compare` | `fabrics/compare.html` | Every fabric class side by side (`articles/compare.md`) |
 | `/glossary` | `glossary.html` | The glossary (`articles/glossary.md`), one anchored entry per term |
 | `/journal` | `journal.html` | Every journal post's title and date, newest first (ADR-0056 amendment) |
 | `/journal/<slug>` | `journal/<slug>.html` | One post from `content/journal/<slug>.md`: title, date, author, text |
 | `/about` | `about.html` | What Carry Journal is, how specs and reviews are checked, independence, privacy, the public contact alias (hello@carryjournal.com, ADR-0033) and licences; it counts no models or makers. The address works only while Email Address Obfuscation is off in the Cloudflare zone: that setting rewrites addresses in the page, and the CSP blocks the script that would restore them. |
-| `/sources` | `sources.html` | Every maker with links to its bag pages, each sheet with its source count, the hub's numbered sources, and the thanks to the series the notes credit ("Thanks to u/strandedvariable for the r/ManyBaggers series on ..."); the build takes a research note's credit only from a paragraph that opens with "Thanks to u/strandedvariable" |
+| `/sources` | `sources.html` | A link to `/sources/makers`, each sheet with its source count, the hub's numbered sources, and the thanks to the series the notes credit ("Thanks to u/strandedvariable for the r/ManyBaggers series on ..."); the build takes a research note's credit only from a paragraph that opens with "Thanks to u/strandedvariable" |
+| `/sources/makers` | `sources/makers.html` | "Bags by maker": every maker with links to its bag pages, from the catalogue; a bag made by two makers is under both. It has the limits of `/sources`, and a test holds a list of 500 bags to them. Split the list into numbered pages before a batch that would bring it near its limit |
 | `/sitemap.xml`, `/robots.txt` | `sitemap.xml`, `robots.txt` | Every page but the 404 page at `https://carryjournal.com/...`; `lastmod` comes only from the data (see below). `robots.txt` opens with the Content Signals preamble (its EU Directive 2019/790 Article 4 reservation of rights) and a comment that the signals do not limit Carry Journal's CC BY 4.0 licence on its own catalogue compilation and contributions (pointing to `LICENSE-NOTICE.md` and CC BY 4.0), allows all, signals `search=yes, ai-input=yes, ai-train=no` ([Content Signals](https://contentsignals.org/)) and names the sitemap |
 | `/.well-known/security.txt` | `.well-known/security.txt` | RFC 9116: two contacts in order of preference (GitHub private vulnerability reporting, then the public contact alias by email, `mailto:` and the address), a fixed `Expires` date, `Preferred-Languages: en`, its canonical URL and the policy (`SECURITY.md`) |
 | any other path | `404.html` | "Page not found", with a link to `/backpacks` |
@@ -243,14 +245,15 @@ fabric family notes) is in `src/pages.tsx`.
   marked figure inside the range appears as a separate note after a comma. Unit changes leave the order in place.
 - `src/listing-view.ts` holds the listing's other pure parts: prices ("$289", "$349.99"), dates ("13 Nov 2026"),
   centimetres (sizes converted from inches rounded to the whole centimetre), counts in words, support lines, the
-  outbound links' names, the reference groups by source kind (reviews, video reviews, owner posts, owner reviews on
-  retailers' pages, other sources; retailer pages are never listed as reviews; a maker's page is left out only when
+  outbound links' names, the reference groups by source kind (reviews, video reviews, owner posts, retailers'
+  pages, other sources; retailer pages, whether an owner's review or the shop's own text, are never listed as reviews; a maker's page is left out only when
   every link its entry would show, the page and its archived copy, is already linked from the bag page's card, and
   otherwise goes under other sources), each build class's grams-per-litre range for the chart lede, the ULTRA build count and
   "Used by" lines, and each bag’s range ends and filter keys. `src/Card.tsx` renders one card per model
   and `src/measures.tsx` the measurement spans. On the listing, a card shows at most three For and three Against points
   (the first three in record order, with a "… N more" link when a side has more), all Notes and Maker says points,
-  and a single "Sources for these points" line in place of individual citations. Both kinds of link go to
+  and a single "Sources for these points" line in place of individual citations. A Maker says point that cites no page of
+  the maker's own is headed Features instead, after the maker's. Both kinds of link go to
   `/bags/<slug>#reviews` unless the bag has version-specific claims. In that case they go to the selected version's
   row at `/bags/<slug>#v-<version>`. With scripts enabled the spec sheet selects that version. With scripts off it
   starts on the first version until the reader uses the switch.
@@ -482,19 +485,32 @@ side and back view (measured 29 Nov 2026, brief 36), with the whole viewBox (all
 Three things follow from it. Every front, side and back view gets a factor, 1 / (side body share), stored on the view as
 `scale`; the card and bag page multiply the published height by it, so the side view's body is drawn that height. The
 views in `SCALED_VIEWS`, those whose body is 1 % or more off their side view's and the Civic Travel Bag's back, have it multiplied by `bodyScale`, (side
-body share) / (view body share), so their body is drawn the side view's height. Every boxed front and back view
-gets a shift from `baseDrop`, stored as `drop`: the share of its own drawn height it moves so its body base lands on
-the side view's when both stand on one line. The CSP allows no inline style, so each bag's shifts and height-line lift are digit classes on its markup (`shiftClass`: `ga` tens to `gd` hundredths, `gm` minus; none for a shift under 0.2%, which is under half a pixel), read by one fixed set of `calc()` rules (`bagAlignCss`) that every bag page with drawings or photos carries; listing pages carry every bag's alignment in `listingGeometryCss`; a translate moves
-the drawing without moving anything else (no layout shift), and straps may hang into the label gap below. Each
+body share) / (view body share), so their body is drawn the side view's height. Each
 approved view's box is checked as its drawing loads, whether or not another view is compared with it. A box upside
 down or outside its viewBox, or on a ¾ view, stops the build; so does a box measured on another viewBox (any of the
 four numbers differs, so artwork moved inside a frame of unchanged height counts), with the error "remeasure this
-body box", so a redrawn view must be measured again. So does a scaled view without a box (whether or not the catalogue
+body box", so a redrawn view must be measured again. A redraw inside the same viewBox stops it too:
+`build/drawing-fingerprints.ts` holds the fingerprint of each drawing its box and middle were measured on, and the error
+gives the new one to write once both have been read again. So does a scaled view without a box (whether or not the catalogue
 approves that view) or a code in either table that `DRAWINGS` does not map. A view the catalogue refuses is never loaded, so its box
-and factor do nothing. The ¾ views are never measured or moved (drawn in perspective).
+and factor do nothing. The ¾ views are never measured (drawn in perspective).
+
+**One gap under every drawing.** The committed files keep whatever white space they were drawn with, so the build serves
+each one in a frame trimmed to its ink: `inkFrame` reads the ink's bounds off the paths and `reframe` writes them into the
+served root's `viewBox`, and nothing else in the file changes. Ink it cannot measure (a transform, an arc, a stroke
+without its own width) stops the build with the file's name and what was found. A sharing image is still drawn from the committed frame.
+A view's `<img>` then ends where its ink does, and the width line stands 10 px below the lowest ink of its row on every
+page (`.dw` in `card.css`). The bodies of a row stand on one line, with straps hanging under it: `below` on each view is
+how far its ink ends under its body's base, and a view that hangs less than its row's lowest gets a spacer `<svg>` of the
+difference (`viewHang`, `HangRoom` in `Card.tsx`), as the CSP allows no inline style. On a phone a list's views stand in
+one row, so each has a second spacer for that. Rows that each start with a level front or back share one body middle, and
+their height lines start level, by a spacer beside the row (`stackRows`). Drawings are the size they were before the trim:
+every size is fitted to the committed frame, which each view keeps as `framed`. A front, side or back is then drawn so that its body is
+exactly as tall as the height line.
+
 The drawing files are not changed. The card's height line is as long as
 the published height whatever the front view's factor: a hidden `<svg>` strut of that height sets it. It stands on
-the body's base on the front and the back alike: the build writes each bag's lift (`bodyFoot`) beside its shifts. Each width and
+the body's base on the front and the back alike. Each width and
 depth line is as long as the size it states at that same scale, and is centred on the bag's body, not on the image:
 `BODY_CENTRES` in `src/drawings.ts` records the body's middle in each front, side and back view, and the drawing's
 width it was measured on (13 Dec 2026). Side pockets count as body; handles, straps, buckles, zip pulls, bungee cords
@@ -513,7 +529,7 @@ beside photos (`bagLayout`). That rule does not count a line's left end or a sid
 `e2e/photos.spec.ts` covers those: it fails when a live bag's page leaves under 3 px beside either end of any width or
 depth line. `e2e/drawings-scale.spec.ts` checks the rendered result: each card and bag page draws exactly the boxed
 views the build gives that model (from the catalogue export, read by the build's own loader), every boxed view's body
-base on the side view's base line within half a pixel, and each scaled view's body within 1.5 % of the side view's
+base on the side view's base line and on its own height line within a pixel, every width line 10 px under its row's ink, and each scaled view's body within 1.5 % of the side view's
 height.
 
 ## Fabric notes
@@ -714,9 +730,14 @@ contract shared with the v29 page templates:
 - **Directory and backpack filters** share `apps/web/src/scripts/directory-dom.ts`. The controls activate a
   `<template>` after the first paint (ADR-0051). Lists of up to 20 bags load `assets/bags-<hash8>.js` and longer backpack
   lists load `assets/large-list-<hash8>.js`. The script works on `.dir` or `[data-facet-list="backpacks"]`.
-  It reuses the build-time volume pills, builds the style, carry and fabric filters and the sort
+  Every list, `/bags` included, offers the same filters and sorts: `<FacetControls />` works out from the page's bags what
+  the script needs, and takes no choice of filters from the page. A group whose values narrow nothing is not shown, the
+  volume buttons too, whose From and To fields stay; the fabric sort needs two fabric labels and the price sort a price.
+  Sort comes first in the panel, in the markup too (owner, 26 Dec 2026, D920), and Reset filters last.
+  Only a list of several types has Type as well. Reset filters clears every filter, Type included, and keeps the sort.
+  The script reuses the build-time volume pills, builds the maker, kind, fabric, style and carry filters and the sort
   from the rows' data, and writes the choice to the address, as
-  `?style=…&carry=…&fabric=…&volume=20-24&sort=weight-asc`, a comma between a key's values. `volume` is whole litres,
+  `?maker=…&build=…&fabric=…&style=…&carry=…&volume=20-24&sort=weight-asc`, a comma between a key's values. `volume` is whole litres,
   both ends included and fractions kept with the litre they start in (`20-24` is 20 up to but not 25; `50-` has no upper
   end). `src/scripts/listing-rules.ts` holds the parsing, matching and sorting. Short lists offer Apply shared filters and sort.
   `/bags` applies the address as it opens ([amendment to ADR-0056](adr/amendments/0056-bags-filter-on-open.md)): the boot
@@ -742,15 +763,15 @@ directory, bag pages and the listing also carry the units switch. The inline boo
 measurements, footer elsewhere) loads the page's controls module after the first paint. The directory and backpack lists
 render `<FacetControls />` above the results. Opening Filter and sort builds the panel from the list data.
 Escape inside the panel closes it and returns to its button.
-Backpack filters match `data-t` tokens on cards and versions, including either maker of a collaboration and
-the kind of pack. Buttons use `aria-pressed`. Reset filters hides itself, so it moves focus to Filter and sort without
+Filters match `data-t` tokens on cards, rows and versions, including either maker of a collaboration and
+the kind of bag (`build` in the address: structured, ultralight or packable). Buttons use `aria-pressed`. Reset filters hides itself, so it moves focus to Filter and sort without
 scrolling. The sort includes price, grams per litre
 and fabric when fabric labels differ. Lists in one currency sort by exact price. Mixed lists sort by exact USD
 prices and the displayed dollar estimates for other currencies, even after filtering. A list's price range, the
 comparison table's Price column and its marks use dollars throughout, with the rounded estimate for a price in another
 currency; only a bag's card and page show the maker's own currency. A reorder preserves focus on a moved card link. The `[data-count]`
 status starts with the total and announces the filtered count and order, including lightest first by default
-on backpacks. Old `#cj-filter-maker` and `#cj-sort` links open the UHMWPE panel at the requested field.
+on every list but `/bags`, which stays by maker. Old `#cj-filter-maker` and `#cj-sort` links open the UHMWPE panel at the requested field.
 A link with pending shared choices leads to Apply. Without scripts, the bookmarks reach the full list.
 `e2e/scripts.spec.ts` also checks the built scripts against
 contract fixture HTML under the same CSP.
@@ -862,14 +883,15 @@ its place as they are drawn; the tallest card's would push it thousands of pixel
 the system font text wraps differently, so a measurement must wait for the font. The reserves below are in pixels. At 320, 360, 700 and 900 px the reserve
 averages the metric and imperial means. At 1100 px each unit system has its own reserve. With scripts enabled,
 measure the default version of every card with its airline bars drawn, counting all of a list's numbered pages together.
-A combined list's own heights are in `build/card-heights.ts` and go to that list's pages alone; the others are in `listing.css`.
-Lists without their own measurement use the backpack values.
+The backpacks' and UHMWPE heights are in `listing.css`, the other lists' in `build/card-heights.ts`. Lists without their own
+measurement use the backpack values; `e2e/listing-heights.spec.ts` fails when a published list is 15 % or more off at 390 px.
 
 | Cards | 320 | 360 | 700 | 900 | 1100 metric | 1100 imperial |
 |---|---:|---:|---:|---:|---:|---:|
 | Without scripts | 2043 | 1947 | 1608 | 1398 | 1150 | 1131 |
 | Backpacks | 2354 | 2165 | 1995 | 1628 | 1333 | 1322 |
 | UHMWPE backpacks | 2695 | 2470 | 2202 | 1878 | 1528 | 1511 |
+| Nylon backpacks | 2114 | 1936 | 1855 | 1466 | 1204 | 1185 |
 | Slings, crossbodies and hip packs | 1789 | 1628 | 1586 | 1214 | 1078 | 1070 |
 | Pouches | 1472 | 1384 | 1295 | 1009 | 940 | 949 |
 | Totes | 1871 | 1770 | 1913 | 1332 | 1279 | 1279 |
@@ -1116,7 +1138,7 @@ Real Android/iPhone zoom and Back, and assistive technology hand-checks, remain 
 images. They cover plain links, credit backlinks, slide order, keyboard navigation, inactive-slide inertness, focus
 return, DPR 3 image selection, maximum captions at 200% text, and axe with the viewer open. All 18 live bag pages
 keep drawing labels and measurements at least 8 px inside the drawing area at 320, 360, 390 and 430 px in both view
-states; the breakpoint checks also hold switch height constant. `photos.ts` converts validated per-mille trims to width and position digit classes in 1% steps, read by fixed rules: the `.ga`/`.gb` digits from `bagAlignCss` and 19 position rules. Widening after position quantization guarantees neither retained edge moves inward. Caption-fitting minimum widths reserve phone tiles before load without inline style attributes; enlarged text can wrap without ellipsis. Photo rows and maker images are separate
+states; the breakpoint checks also hold switch height constant. `photos.ts` converts validated per-mille trims to width and position digit classes in 1% steps, read by fixed rules: the `.ga`/`.gb` digits and 19 position rules. Widening after position quantization guarantees neither retained edge moves inward. Caption-fitting minimum widths reserve phone tiles before load without inline style attributes; enlarged text can wrap without ellipsis. Photo rows and maker images are separate
 content imports; an empty gallery adds no photo strip.
 
 The live Lighthouse run judges the first bag page with photos by its text: it warns from 100 ms and fails from 300 ms
@@ -1148,9 +1170,8 @@ included, to at most 16,000 bytes (raised from 14,000 bytes on 20 Dec 2026; `doc
 ### Listing drawing columns (D237)
 
 The shared card on `/backpacks` and `/backpacks/uhmwpe` shows every exported view: front, side, back and ¾.
-Views form pairs on desktop, with a lone final view centred. Where a card's
-widest pair leaves no room for its height line, the build moves that card's pairs right of the middle by what the line
-lacks (`pairLead`, `--lead`); every other card's stay centred. The card grows to the taller column; its text stays
+Views form pairs on desktop, with a lone final view centred. The strip keeps room for a height line on its left, and
+pairs are centred in what is left, then moved so their bodies share one middle (`stackRows`). The card grows to the taller column; its text stays
 at the top, and desktop drawings have no inner scrolling. On phones the same views form one horizontal snap strip
 at the top of the card, with no vertical scroll. Each strip is a named group with a tab stop. The controls
 remove the tab stop when it fits and restore it on overflow. Portrait printing uses desktop pairs
@@ -1195,9 +1216,8 @@ tree whose names and addresses `packages/deploy/src/card-tree.ts` lists for the 
 `src/scripts/large-list.ts` takes the place of `bags.ts` on that page. It is the same filters with `later-cards.ts`, which
 fetches the files and builds the cards of the page asked for, and `waiting-view.ts`, which holds a sort or filter until they are in. The page,
 the files' names and their contents carry the same hash, so a file from another build is never used. The page also has a
-stylesheet of its own (`dist/client.sheets/large-list.css`). The sheets of the backpack lists, and of a combined list past 35 bags, have no rule for each
-bag's drawings: each card carries their sizes and shifts in `data-geo`, a letter for each power of two
-(`src/listing-geometry.ts`), and one set of rules that stops growing reads them. A build without such a list makes none of these files. To see
+stylesheet of its own (`dist/client.sheets/large-list.css`). No sheet has a rule for a single bag's drawings: each card
+carries their sizes in its markup. A build without such a list makes none of these files. To see
 one, run `bun apps/web/test/large-site/build.ts 21 <empty folder>`, which adds synthetic bags to the published ones.
 
 D232's normal and contrast palettes apply to every view. Captions name the view. Drawings without

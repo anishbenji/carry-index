@@ -180,8 +180,8 @@ it("keeps a hip pack without a volume in the slings list, its count and the type
     return [count, ...slugs];
   };
   expect(shown("")).toEqual(["2 bags", "small", "none"]);
-  expect(shown("?type=hip-pack")).toEqual(["1 of 2 bags", "none"]);
-  expect(shown("?volume=20-24")).toEqual(["1 of 2 bags", "small"]);
+  expect(shown("?type=hip-pack")).toEqual(["1 of 2 bags · Weight: lightest first", "none"]);
+  expect(shown("?volume=20-24")).toEqual(["1 of 2 bags · Weight: lightest first", "small"]);
 });
 
 describe("the all-bags page", () => {

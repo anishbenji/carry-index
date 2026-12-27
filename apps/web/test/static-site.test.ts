@@ -5,7 +5,7 @@ import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSyn
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import type { PublicCatalogue, PublicModel, WeightChart } from "@cj/schema";
+import type { PublicBuild, PublicCatalogue, PublicModel, WeightChart } from "@cj/schema";
 import type { Element } from "happy-dom";
 import { Window } from "happy-dom";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
@@ -15,7 +15,7 @@ import type { CardNode } from "../../../packages/deploy/src/card-tree.ts";
 import { hasCopyProblem, hasProcessVoice, readerText } from "../../../packages/deploy/src/copy-voice.ts";
 import { FABRIC_PAGES } from "../../../packages/deploy/src/fabric-pages.ts";
 import { checkHeaders } from "../../../packages/deploy/src/headers.ts";
-import { listingGeometryCss, loadDrawings } from "../build/drawings.ts";
+import { loadDrawings } from "../build/drawings.ts";
 import { CARDS_IN_HTML, laterPath } from "../build/later-cards.ts";
 import * as inputs from "../build/load-site.ts";
 import { SECURITY_TXT_EXPIRES } from "../build/notes.ts";
@@ -27,10 +27,12 @@ import { bagStylesheet, buildSwitchCss, hasScopedSources, maxBuilds } from "../s
 import { cardHrefs } from "../src/Card.tsx";
 import { pagePath } from "../src/content-routes.ts";
 import { combinedListings, directorySections, TYPE_SECTIONS } from "../src/directory.ts";
-import { drawingScaleCss, drawingScales } from "../src/drawing-scale.ts";
-import { bagAlignCss, DRAWINGS, tiltedCss } from "../src/drawings.ts";
+import { drawingScaleCss, drawingScales, drawingViews, viewHang } from "../src/drawing-scale.ts";
+import { openingKey } from "../src/drawing-sets.ts";
+import { DRAWINGS, tiltedCss } from "../src/drawings.ts";
 import { approvals, approvedDrawing } from "../src/HomePage.tsx";
 import {
+  bagFabricPath,
   bagReferences,
   covers,
   externalHref,
@@ -50,7 +52,6 @@ import { draw, records } from "../src/weight/draw.ts";
 import { crossedCaptions, guidesFor } from "./density-guides.ts";
 import { drawingKeys } from "./drawing-keys.ts";
 import { CATALOGUE } from "./fixtures.ts";
-import { readGeometry } from "./geometry-css.ts";
 import { nounUses, wordingReport } from "./noun-uses.ts";
 import { shareDrawings } from "./share-drawings.ts";
 import { paneOf } from "./switch-to.ts";
@@ -62,7 +63,9 @@ vi.setConfig({ testTimeout: 20_000 });
 const app = fileURLToPath(new URL("../", import.meta.url));
 const repo = fileURLToPath(new URL("../../../", import.meta.url));
 const REAL_EXPORT = `${repo}packages/pipeline/src/cli/export.ts`;
-const sharedDrawings = shareDrawings();
+// The drawings are read and checked but not redrawn for download, which took half this file's setup: `drawings.test.ts`
+// loads every mapped bag the site's way and checks each file it serves and the hash in its address.
+const sharedDrawings = shareDrawings((cleaned) => cleaned);
 // Most tests below read this one build of the real site. Its export, drawings and pages together get the 30 s that a
 // test which builds the site itself has, so it runs before any test can do part of that work.
 beforeAll(async () => void (await siteOf()), 30_000);
@@ -316,13 +319,11 @@ const reviewedWidePairs = [
 ];
 const reviewedSlingPairs = {
   348: [
-    "aer-city-sling-3 / aer-day-sling-4",
-    "aer-street-sling / alpaka-flight-sling-2l",
-    "aer-street-sling / alpaka-momentum-sling",
     "aer-street-sling / pioneer-carry-a4u-sling-2-0",
     "alpaka-flight-sling-pro-2-5l / tomtoc-explorer-t21-s",
     "bellroy-venture-hip-pack-1-5l / fyro-citta-sling-1l",
-    "bellroy-venture-ready-sling-2-5l / thule-aion-sling-2l",
+    "bellroy-venture-ready-sling-2-5l / peak-design-city-sling-2l",
+    "peak-design-city-sling-2l / thule-aion-sling-2l",
   ],
   1082: ["aer-day-sling-4-max / rework-toshi-sling-6l-v2", "aer-street-sling / pioneer-carry-a4u-sling-2-0"],
 };
@@ -489,8 +490,12 @@ it.each([
   expect(overlappingPairs.sort((a, b) => a.localeCompare(b))).toEqual(reviewed);
   // A bag with no stated volume has no place on the chart.
   const placed = models.filter((m) => m.builds.some((b) => b.capacityLitres !== null));
+  // The owner accepted this pouch without a name on a phone (27 Dec 2026: "Yes for 1-9").
+  const unnamed = list === "pouches" && width === 348 ? ["evergoods-civic-access-pouch-1l"] : [];
   if (list !== "backpacks" && list !== "slings")
-    expect(new Set(result.packed.map(([i]) => bags[i]?.slug))).toEqual(new Set(placed.map((m) => m.slug)));
+    expect(new Set(result.packed.map(([i]) => bags[i]?.slug))).toEqual(
+      new Set(placed.map((m) => m.slug).filter((slug) => !unnamed.includes(slug))),
+    );
   const active = new Set(bags.slice(0, 12).map((b) => b.slug));
   const filtered = await draw(bags, width, height, active, false, false, async () => {}, undefined, scale);
   expect(filtered.screen.map((s) => s.dots)).toEqual(result.screen.map((s) => s.dots));
@@ -601,17 +606,17 @@ it.each(["V1", "V2"])(
 );
 
 /**
- * Checks the head of the short fabric lists' sheet: the source, the build switch, the band scales and the rules that
- * read each card's `data-geo`, which name no bag. Returns where the chart rules start.
+ * Checks the head of the short fabric lists' sheet: the source, the build switch, the band scales and a tilted bag's
+ * rules, which name no bag. Returns where the chart rules start.
  */
 function expectFabricListHead(inlined: string, source: string, builds: number): number {
   const catalogue = realCatalogue();
   const sets = loadDrawings(repo, catalogue.models).sets;
   const scales = drawingScales(backpacksIn(catalogue), sets);
   const short = FABRIC_PAGES.map(({ id }) => fabricIn(catalogue, id)).filter((list) => list.length <= CARDS_IN_HTML);
-  const geometry = listingGeometryCss(short.flat(), sets, scales, true);
-  expect(geometry).not.toContain("data-model");
-  const head = `${source}\n${buildSwitchCss(builds)}${drawingScaleCss(scales)}${geometry}`;
+  const tilted = tiltedCss(short.flat().map((model) => sets[openingKey(model)]));
+  expect(tilted).not.toContain("data-model");
+  const head = `${source}\n${buildSwitchCss(builds)}${drawingScaleCss(scales)}${tilted}`;
   expect(inlined.startsWith(head)).toBe(true);
   return head.length;
 }
@@ -830,6 +835,7 @@ describe("staticSite", () => {
       expect(emitted).toContain(file);
     }
     expect(emitted).toContain("sources.html");
+    expect(emitted).toContain("sources/makers.html");
     expect(emitted).toContain("sitemap.xml");
     expect(emitted).toContain("robots.txt");
     expect(emitted).toContain(".well-known/security.txt");
@@ -936,8 +942,10 @@ describe("staticSite", () => {
           const bp = multi
             ? card.querySelector(`input[type="radio"][data-version="v-${build.slug}"]`)?.getAttribute("value")
             : null;
-          const statements = model.makerSays.filter((line) => line.appliesTo.includes(build.slug));
-          const items = [...card.querySelectorAll(".maker-says li")].filter((item) => {
+          const statements = model.makerSays
+            .filter((line) => line.appliesTo.includes(build.slug))
+            .sort((a, b) => Number(a.notMaker ?? false) - Number(b.notMaker ?? false));
+          const items = [...card.querySelectorAll(".said li")].filter((item) => {
             const scope = item.closest("[data-bp]");
             return !scope || scope.getAttribute("data-bp") === bp;
           });
@@ -1182,41 +1190,146 @@ describe("staticSite", () => {
     }
   }, 30_000);
 
-  it("lists the live Graflyte bags on the Graflyte note, and points each fabric page's note to its backpacks and every bag in it (D115)", async () => {
+  it("lists every bag in each fabric on its note, and points a fabric with a backpack page to it and to every bag in it (D115)", async () => {
     const { sources } = await siteOf();
     const parse = (file: string) => new new Window().DOMParser().parseFromString(sources.get(file) ?? "", "text/html");
-    const graflyte = parse("fabrics/graflyte.html").querySelector("h2#fabric-bags");
-    expect(graflyte?.textContent).toBe("Bags in Graflyte");
     const { models } = realCatalogue();
+    const bagHref = ({ slug }: { slug: string }) => `/bags/${slug}`;
     const inFabric = (fabric: RegExp) =>
       models.filter((m) => m.builds.some((b) => b.shellFabrics.some((f) => fabric.test(f.style))));
-    const brands = (bags: PublicModel[]) =>
-      [...new Set(bags.flatMap((m) => (m.collab ? [m.brand, m.collab] : [m.brand])))].sort((a, b) =>
-        a < b ? -1 : a > b ? 1 : 0,
+    const aToZ = (a: string, b: string) => a.localeCompare(b, "en", { sensitivity: "base" });
+    // Read off each version's main fabrics, so a mistake in the site's own fabric filter shows here.
+    const families: Record<string, RegExp> = {
+      canvas: /^canvas$/,
+      ecopak: /^ECOPAK$/,
+      graflyte: /^ALUULA$/,
+      nylon: /^nylon$/,
+      polyester: /^polyester$/,
+      uhmwpe: /^(?:ULTRA T?X|ALUULA|Axodyne|Ultradyne|Dyneema Composite)$/,
+      "x-pac": /^X-Pac$/,
+      ultra: /^ULTRA T?X$/,
+    };
+    const STATUS = /(?:^|, )(limited edition|discontinued)(?=, |$)/g;
+    const listedOn = new Map<string, string[]>();
+    const sections = new Map<string, string[]>();
+    for (const [id, family] of Object.entries(families)) {
+      // These bags have a page of their own.
+      const own = id === "nylon" || id === "x-pac" || id === "ultra";
+      const doc = parse(`fabrics/${id}${own ? "-makers" : ""}.html`);
+      const list = [...doc.querySelectorAll(own ? "main h2, main li" : "section:has(> h2#fabric-bags) :is(h3, li)")];
+      const makers: string[] = [];
+      const rows: { row: string; text: string; label: string | null; before: string; after: string }[] = [];
+      for (const el of list) {
+        if (el.id === "fabric-bags") break;
+        if (el.tagName !== "LI") {
+          makers.push(el.textContent ?? "");
+          continue;
+        }
+        const style = el.querySelector("strong")?.textContent?.replace(/:$/, "");
+        // Nylon's bullets start with a written note, which has links of its own.
+        const nodes = [...el.childNodes];
+        const bags = nodes.slice(
+          nodes.findIndex((node) => node.nodeType === 3 && node.textContent?.includes(" Used on ")) + 1,
+        );
+        for (const a of bags.filter((node) => node.nodeName === "A") as Element[]) {
+          rows.push({
+            row: `${makers.at(-1)} | ${style} | ${a.getAttribute("href")}`,
+            text: a.textContent ?? "",
+            label: a.getAttribute("aria-label"),
+            before: el.textContent ?? "",
+            after: a.nextSibling?.textContent ?? "",
+          });
+        }
+      }
+      const expected = models.flatMap((m) => {
+        const used = m.builds.filter((b) => b.shellFabrics.some((f) => family.test(f.family)));
+        const styleOf = (b: PublicBuild) => [...new Set(b.shellFabrics.map((f) => f.style))].join(" and ");
+        return [...new Set(used.map(styleOf))].flatMap((style) => {
+          const builds = used.filter((b) => styleOf(b) === style);
+          const href = `${bagHref(m)}${builds.length === 1 && m.builds.length > 1 ? `#v-${builds[0]?.slug}` : ""}`;
+          return [m.brand, ...(m.collab ? [m.collab] : [])].map((maker) => ({
+            maker,
+            row: `${maker} | ${style} | ${href}`,
+            name: m.name,
+            builds,
+          }));
+        });
+      });
+      expect(expected.length, id).toBeGreaterThan(0);
+      expect(rows.map(({ row }) => row).sort(aToZ), id).toEqual(expected.map(({ row }) => row).sort(aToZ));
+      expect(makers, id).toEqual([...new Set(expected.map(({ maker }) => maker))].sort(aToZ));
+      for (const { row, name, builds } of expected) {
+        const shown = rows.find((r) => r.row === row);
+        if (!shown) throw new Error(row);
+        // The whole name, or only its size after the name the sizes share. Read on its own, the link still names the bag.
+        expect(name.endsWith(shown.text), row).toBe(true);
+        expect(shown.label ?? shown.text, row).toBe(name);
+        expect(shown.before, row).toContain(name.slice(0, name.length - shown.text.length));
+        // Every status the row gives, on the versions it names or on all of them, is what each version's record says.
+        const parts = (/^ \((.*?)\)(?=, | and |\.$)/.exec(shown.after)?.[1] ?? "").split("; ").filter(Boolean);
+        const named = parts.map((part) => ({
+          names: part
+            .replace(STATUS, "")
+            .split(/, | and /)
+            .filter(Boolean),
+          words: [...part.matchAll(STATUS)].map((match) => match[1]),
+        }));
+        const versions = builds.map((b) => b.shortName ?? b.name);
+        for (const { names, words } of named) {
+          expect(words.length, row).toBeGreaterThan(0);
+          expect(
+            names.filter((version) => !versions.includes(version)),
+            row,
+          ).toEqual([]);
+        }
+        for (const b of builds) {
+          const said = named.filter(({ names }) => !names.length || names.includes(b.shortName ?? b.name));
+          expect(
+            said.flatMap(({ words }) => words),
+            `${row} ${b.slug}`,
+          ).toEqual([...(b.limited ? ["limited edition"] : []), ...(b.discontinued ? ["discontinued"] : [])]);
+        }
+      }
+      for (const { row } of rows) {
+        const [path, anchor] = row.split(" | ")[2]?.split("#") ?? [];
+        if (anchor) expect(sources.get(`${path?.slice(1)}.html`)?.includes(`id="${anchor}"`), row).toBe(true);
+      }
+      listedOn.set(id, [...new Set(rows.map(({ row }) => row.split(" | ")[2]?.replace(/#.*/, "") ?? ""))]);
+      if (!own) continue;
+      for (const h2 of doc.querySelectorAll("main h2:not(#fabric-bags, #sources)")) {
+        const under = rows.filter(({ row }) => row.startsWith(`${h2.textContent} | `));
+        const hrefs = under.map(({ row }) => row.split(" | ")[2]?.replace(/#.*/, "") ?? "");
+        sections.set(`/fabrics/${id}-makers#${h2.id}`, hrefs);
+      }
+      // The note names each maker, and each name opens that maker on the page.
+      const links = [...parse(`fabrics/${id}.html`).querySelectorAll("h2:is(#makers, #house) + p a")];
+      expect(
+        links.map((a) => [a.textContent, a.getAttribute("href")]),
+        id,
+      ).toEqual(
+        [...doc.querySelectorAll("main h2:not(#fabric-bags, #sources)")].map((h2) => [
+          h2.textContent,
+          `/fabrics/${id}-makers#${h2.id}`,
+        ]),
       );
-    const graflyteBags = inFabric(/\bGraflyte\b/i);
-    expect(graflyteBags.length).toBeGreaterThan(0);
-    expect(
-      [...(graflyte?.nextElementSibling?.querySelectorAll("li") ?? [])].map((li) => [
-        li.textContent,
-        [...li.querySelectorAll("a")].map((a) => a.getAttribute("href")),
-      ]),
-    ).toEqual(
-      brands(graflyteBags).map((brand) => {
-        const bags = graflyteBags
-          .filter((m) => m.brand === brand || m.collab === brand)
-          .sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
-        return [`${brand}: ${bags.map((m) => m.name).join(", ")}`, bags.map((m) => `/bags/${m.slug}`)];
-      }),
-    );
-    const ultra = parse("fabrics/ultra.html").querySelector("h2#fabric-bags + p");
-    const makers = brands(inFabric(/^ULTRA\b/i));
-    expect(makers.length).toBeGreaterThan(1);
-    const names = new Intl.ListFormat("en-GB").format(makers);
-    expect(ultra?.textContent).toBe(`${names} make bags in ULTRA. See every bag in ULTRA.`);
-    expect([...(ultra?.querySelectorAll("a") ?? [])].map((link) => link.getAttribute("href"))).toEqual([
-      "/bags?fabric=ultra",
-    ]);
+    }
+    // A bag page's fabric opens a note that lists the bag, itself or on its makers page, or its maker's section there.
+    for (const m of models) {
+      for (const b of m.builds) {
+        for (const f of b.shellFabrics) {
+          const path = bagFabricPath(f.style, b);
+          const id = path?.match(/^\/fabrics\/([a-z-]+)/)?.[1];
+          if (path === undefined || id === undefined) continue;
+          const bags = id.endsWith("-makers") ? sections.get(path) : listedOn.get(id);
+          expect(bags, `${m.slug} ${b.slug} ${id}`).toContain(bagHref(m));
+        }
+      }
+    }
+    for (const id of ["ultra", "ultra-makers"]) {
+      const line = parse(`fabrics/${id}.html`).querySelector("h2#fabric-bags + p");
+      expect(line?.textContent, id).toBe("See every bag in ULTRA.");
+      expect(line?.querySelector("a")?.getAttribute("href"), id).toBe("/bags?fabric=ultra");
+    }
     const pages: Record<string, string> = {
       uhmwpe: "UHMWPE",
       nylon: "nylon",
@@ -1240,6 +1353,7 @@ describe("staticSite", () => {
       const name = pages[id];
       const listsBags =
         id === "graflyte" ||
+        id === "polyester" ||
         id === "ultra" ||
         (id === "dcf" && inFabric(/\b(?:DCF|Dyneema Composite Fabric)\b/i).length > 0) ||
         name !== undefined;
@@ -1424,7 +1538,7 @@ describe("staticSite", () => {
       const doc = new win.DOMParser().parseFromString(html, "text/html");
       return { doc, close: () => win.close() };
     };
-    const bySource = parseHtml(sources.get("sources.html") ?? "");
+    const bySource = parseHtml(sources.get("sources/makers.html") ?? "");
     try {
       const listed = [...bySource.doc.querySelectorAll("ul.makers li")].flatMap((li) =>
         [...li.querySelectorAll("a")].map(
@@ -1436,13 +1550,13 @@ describe("staticSite", () => {
       );
       expect(
         listed.length === expected.length && expected.every((line) => listed.includes(line)),
-        "/sources should list every model under its maker, and under both makers of a collaboration",
+        "/sources/makers should list every model under its maker, and under both makers of a collaboration",
       ).toBe(true);
     } finally {
       bySource.close();
     }
     const cataloguePages = emitted.filter((f) =>
-      /^(?:backpacks\/uhmwpe|about|sources|404|bags\/[a-z0-9-]+)\.html$/.test(f),
+      /^(?:backpacks\/uhmwpe|about|sources|sources\/makers|404|bags\/[a-z0-9-]+)\.html$/.test(f),
     );
     expect(cataloguePages.length).toBeGreaterThan(10);
     for (const file of cataloguePages) {
@@ -1457,6 +1571,40 @@ describe("staticSite", () => {
         parsed.close();
       }
     }
+  }, 60_000);
+
+  it("keeps every note's source count and link, the hub's citations and the thanks on /sources, with a link to the makers page and back", async () => {
+    const { sources, emitted } = await siteOf();
+    const html = (file: string) => sources.get(file) ?? "";
+    // One window: a parsed copy of every page is more memory than a test process has.
+    const page = new new Window().DOMParser().parseFromString(html("sources.html"), "text/html");
+    const has = (file: string, id: string) => new RegExp(`\\sid="?${id}[" >]`).test(html(file));
+    const citations = (file: string) => html(file).match(/<li id="?src-\d+[" >]/g)?.length ?? 0;
+    const listed = [...page.querySelectorAll("main .note-links li")].map((li) => {
+      const [path = "", id = ""] = (li.querySelector("a")?.getAttribute("href") ?? "").split("#");
+      const file = path === "" ? "sources.html" : `${path.slice(1)}.html`;
+      expect(has(file, id), `${file}#${id}`).toBe(true);
+      expect(li.querySelector(".sources-count")?.textContent?.trim(), file).toBe(`${citations(file)} sources`);
+      return file;
+    });
+    const cited = emitted.filter((file) => file.endsWith(".html") && citations(file) > 0);
+    expect(cited.length).toBeGreaterThan(10);
+    expect(listed).toEqual(expect.arrayContaining(cited));
+
+    // Every link into the page from a fabric note lands on it.
+    const inbound = emitted
+      .filter((file) => /^fabrics(?:\/|\.html$)/.test(file))
+      .flatMap((file) => [...html(file).matchAll(/href="\/sources#([^"]+)"/g)].map((m) => m[1] ?? ""));
+    expect(inbound).toContain("hub-sources");
+    expect(inbound).toContain("src-1");
+    expect([...new Set(inbound)].filter((id) => !page.getElementById(id))).toEqual([]);
+    const thanks = [...page.querySelectorAll("main h2")].find((h) => h.textContent === "Thanks");
+    expect(thanks?.nextElementSibling?.textContent).toMatch(/^Thanks to u\/strandedvariable /);
+
+    const makers = [...page.querySelectorAll("main h2")][0];
+    expect(makers?.textContent).toBe("Makers");
+    expect(makers?.nextElementSibling?.querySelector("a")?.getAttribute("href")).toBe("/sources/makers");
+    expect(/<main.*<\/main>/s.exec(html("sources/makers.html"))?.[0]).toMatch(/<a href="?\/sources"?>/);
   }, 60_000);
 
   it("puts the boot snippet, which loads each page family's controls module after the first paint, on every page when the controls script is built", async () => {
@@ -1545,6 +1693,7 @@ describe("staticSite", () => {
       "glossary.html",
       "about.html",
       "sources.html",
+      "sources/makers.html",
       "404.html",
     ]) {
       expect(snippet(sources.get(file) ?? ""), file).toBe(theme);
@@ -1769,7 +1918,6 @@ describe("staticSite", () => {
     const photoSheets: string[] = [];
     const bagSheets = models.map((model) => {
       const html = sources.get(`bags/${model.slug}.html`) ?? "";
-      const drawingRules = sets[model.slug] || model.photos?.length ? bagAlignCss() : "";
       // A reference needs switching only if no shared claim cites its URL.
       const claims = Object.values(model.claims).flat();
       const citations = [...claims, ...model.makerSays].flatMap((line) =>
@@ -1785,7 +1933,8 @@ describe("staticSite", () => {
         model.builds.length === 1 ? 1 : maxBuilds(models.filter((other) => hasScopedSources(other) === scoped));
       const sheet = bagStylesheet(model.photos?.length ? plainBag + photoBlock : plainBag, count, scoped);
       const tiltRules = tiltedCss([sets[model.slug]]);
-      const servedBag = sheet + (drawingRules && drawingRules + tiltRules + photoRules([model], count));
+      const servedBag =
+        sheet + (sets[model.slug] || model.photos?.length ? tiltRules + photoRules([model], count) : "");
       const styles = [...html.matchAll(/<style>([\s\S]*?)<\/style>/g)].map((match) => match[1]);
       expect(styles, model.slug).toEqual([servedBag]);
       expect(html.includes("--a-m:")).toBe(false);
@@ -2113,20 +2262,14 @@ describe("staticSite", () => {
     }
   }, 30_000);
 
-  it("keeps full drawing shift precision including sub-0.2% corrections (Db back -0.15%)", async () => {
-    const { sources } = await siteOf(WITH_LISTING);
-    const pages = [...sources].filter(([file]) => /^backpacks(\/page\/\d+)?\.html$/.test(file)).map(([, html]) => html);
-    const html = pages.find((page) => page.includes('id="bag-db-weigh-lighter-hugger-30l"')) ?? "";
-    const style = html.slice(html.indexOf("<style>") + 7, html.indexOf("</style>"));
-    const card = new new Window().DOMParser()
-      .parseFromString(html, "text/html")
-      .querySelector("#bag-db-weigh-lighter-hugger-30l .listing-draw");
-    expect(readGeometry(style, card?.getAttribute("data-geo") ?? "")["--bs"]).toBe(-0.15);
-  }, 30_000);
-
-  /** Checks each drawn card's height on the lists against its image's; the pages checked, and how each read it. */
+  /**
+   * Checks each drawn card on the lists: every body is as tall as the card's height line, and stands on one line with
+   * the others of its row, and on the phone's strip with every other. Returns the pages checked.
+   */
   function cardHeights(sources: ReadonlyMap<string, string>): string[] {
     const seen = new Set<string>();
+    const sets = Object.values(loadDrawings(repo, realCatalogue().models).sets);
+    const drawn = new Map(sets.flatMap((set) => drawingViews(set).map(([, drawing]) => [drawing.src, drawing])));
     for (const [file, html] of sources) {
       if (
         !/^(backpacks(\/(uhmwpe|nylon|x-pac|canvas|ecopak))?|slings|pouches|totes|duffels)(\/page\/\d+)?\.html$/.test(
@@ -2135,32 +2278,45 @@ describe("staticSite", () => {
       )
         continue;
       const doc = new new Window().DOMParser().parseFromString(html, "text/html");
-      const css = [...doc.querySelectorAll("style")].map((el) => el.textContent).join("");
       for (const card of doc.querySelectorAll(".card[data-model]")) {
-        if (!card.querySelector(".listing-draw img")) continue;
-        const geo = card.querySelector(".listing-draw")?.getAttribute("data-geo");
-        const height = geo
-          ? readGeometry(css, geo)["--ht"]
-          : Number(
-              css.match(
-                new RegExp(`\\[data-model="${card.getAttribute("data-model")}"\\] \\.draw\\{--ht:(\\d+)px`),
-              )?.[1],
-            );
-        const reference = card.querySelector(".view-side img") ?? card.querySelector(".view-front img");
-        expect(height, `${file}: ${card.id}`).toBe(Number(reference?.getAttribute("height")));
-        seen.add(`${file.replace(/\.html$/, "")} ${geo ? "in cards" : "in rules"}`);
+        // A tilted bag's lines lean with it (`e2e/tilted-lines.ts`).
+        if (!card.querySelector(".listing-draw img") || card.querySelector(".tilted")) continue;
+        const px = (el: Element | null | undefined) => Number(el?.getAttribute("height") ?? 0);
+        const line = px(card.querySelector(".dh > span > svg"));
+        expect(line, `${file}: ${card.id}`).toBeGreaterThan(0);
+        const strip = new Set<number>();
+        for (const row of card.querySelectorAll(".dviews")) {
+          const feet = new Set<number>();
+          for (const view of row.querySelectorAll(".view-front, .view-side, .view-back")) {
+            const image = view.querySelector(".im img");
+            const drawing = drawn.get(image?.getAttribute("src") ?? "");
+            if (!drawing) throw new Error(`${file}: ${card.id} draws a view that is in no set`);
+            const name = `${file}: ${card.id} ${view.className}`;
+            expect(Math.abs(px(image) / (drawing.scale ?? 1) - line), name).toBeLessThanOrEqual(0.5);
+            const room = [...view.querySelectorAll(":scope > svg")];
+            const under = viewHang(drawing, line) + px(room.find((svg) => !svg.classList.contains("on-strip")));
+            feet.add(under);
+            strip.add(under + px(room.find((svg) => svg.classList.contains("on-strip"))));
+            const offset = view.querySelector(".dh > svg");
+            if (view.querySelector(".dh")) expect(px(offset), name).toBe(viewHang(drawing, line));
+          }
+          expect(feet.size, `${file}: ${card.id}`).toBeLessThanOrEqual(1);
+        }
+        expect(strip.size, `${file}: ${card.id}`).toBe(1);
+        seen.add(file.replace(/\.html$/, ""));
       }
     }
     return [...seen];
   }
 
-  it("gives every drawn listing card its geometry: a rule in its page's sheet, or data-geo and the rules that read it", async () => {
+  it("stands every drawn listing card's bodies on one line, each as tall as its height line", async () => {
     const seen = cardHeights((await siteOf(WITH_LISTING)).sources);
-    expect(new Set(seen.map((each) => each.replace(/^\S+ /, "")))).toEqual(new Set(["in cards", "in rules"]));
     expect(seen).toEqual(
-      expect.arrayContaining(
-        ["uhmwpe", "nylon", "nylon/page/2", "x-pac", "canvas", "ecopak"].map((page) => `backpacks/${page} in cards`),
-      ),
+      expect.arrayContaining([
+        "slings",
+        "pouches",
+        ...["uhmwpe", "nylon", "nylon/page/2", "x-pac", "canvas", "ecopak"].map((page) => `backpacks/${page}`),
+      ]),
     );
   }, 30_000);
 
@@ -2179,6 +2335,6 @@ describe("staticSite", () => {
     const { sources, generate } = await started(undefined, { exporter, content: "drawings" });
     await generate({ ...WITH_LISTING });
     const seen = cardHeights(sources);
-    expect(seen).toEqual(expect.arrayContaining(["backpacks in cards", "backpacks/uhmwpe in cards"]));
+    expect(seen).toEqual(expect.arrayContaining(["backpacks", "backpacks/uhmwpe"]));
   }, 30_000);
 });

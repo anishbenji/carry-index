@@ -19,7 +19,7 @@ Thanks to u/strandedvariable for the r/ManyBaggers series on [Nylon](https://www
 
 - See `research/canvas.md` for the dry weight, C4X specifications, test results and ageing questions.
 
-## Sources (28, numbered as on the page)
+## Sources (25, numbered as on the page)
 
 1. [Halley Stevensons, waxed cotton care](https://halleystevensons.co.uk/how-to-care-for-waxed-cotto/)
 2. [National Bureau of Standards, numbered cotton duck specification](https://nvlpubs.nist.gov/nistpubs/Legacy/circ/nbscircular136.pdf)
@@ -38,14 +38,11 @@ Thanks to u/strandedvariable for the r/ManyBaggers series on [Nylon](https://www
 15. [Dimension-Polyant, VX42](https://www.x-pac.com/product/vx42/)
 16. [CottonWorks (Cotton Incorporated) — Basic woven fabric designs](https://cottonworks.com/learning-hub/weaving/basic-woven-fabric-designs/) — modified 21 Apr 2025
 17. [EVERGOODS — CIVIC Panel Loader, Waxed Canvas](https://evergoods.us/products/civic-panel-loader-waxed-canvas)
-18. [EVERGOODS — CIVIC Access Pouch 0.5L, Waxed Canvas](https://evergoods.us/products/civic-access-pouch-0-5l-waxed-canvas)
-19. [EVERGOODS — CIVIC Access Pouch 1L, Waxed Canvas](https://evergoods.us/products/civic-access-pouch-1l-waxed-canvas)
-20. [EVERGOODS — CIVIC Access Pouch 2L, Waxed Canvas](https://evergoods.us/products/civic-access-pouch-2l-waxed-canvas)
-21. [Pack Hacker — Thule Aion 28L Backpack](https://packhacker.com/travel-gear/thule/aion-28l/)
-22. [Thule — Aion Travel Backpack 28L](https://www.thule.com/en-us/backpacks/backpacking-travel-backpacks/thule-aion-travel-backpack-28l-_-3204721)
-23. [Pack Hacker — Thule Aion Sling Bag](https://packhacker.com/travel-gear/thule/aion-sling-bag)
-24. [Thule — Aion Sling Bag 2L](https://www.thule.com/en-us/backpacks/totes-sling-and-crossbodies/thule-aion-sling-bag-_-3204727)
-25. [Thule — Aion Duffel 35L](https://www.thule.com/en-us/luggage/travel-duffel-bags/thule-aion-duffel-35l-_-3205238)
-26. [Thule — Aion Travel Backpack 40L](https://www.thule.com/en-us/backpacks/backpacking-travel-backpacks/thule-aion-travel-backpack-40l-_-3204723)
-27. [GORUCK — GR2 Waxed Canvas](https://www.goruck.com/products/gr2-waxed-canvas)
-28. [GORUCK — Bullet Ruck Double Compartment, Waxed Canvas](https://www.goruck.com/products/bullet-ruck-double-compartment-waxed-canvas)
+18. [Pack Hacker — Thule Aion 28L Backpack](https://packhacker.com/travel-gear/thule/aion-28l/)
+19. [Thule — Aion Travel Backpack 28L](https://www.thule.com/en-us/backpacks/backpacking-travel-backpacks/thule-aion-travel-backpack-28l-_-3204721)
+20. [Pack Hacker — Thule Aion Sling Bag](https://packhacker.com/travel-gear/thule/aion-sling-bag)
+21. [Thule — Aion Sling Bag 2L](https://www.thule.com/en-us/backpacks/totes-sling-and-crossbodies/thule-aion-sling-bag-_-3204727)
+22. [Thule — Aion Duffel 35L](https://www.thule.com/en-us/luggage/travel-duffel-bags/thule-aion-duffel-35l-_-3205238)
+23. [Thule — Aion Travel Backpack 40L](https://www.thule.com/en-us/backpacks/backpacking-travel-backpacks/thule-aion-travel-backpack-40l-_-3204723)
+24. [GORUCK — GR2 Waxed Canvas](https://www.goruck.com/products/gr2-waxed-canvas)
+25. [GORUCK — Bullet Ruck Double Compartment, Waxed Canvas](https://www.goruck.com/products/bullet-ruck-double-compartment-waxed-canvas)

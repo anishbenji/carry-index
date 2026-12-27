@@ -1,0 +1,1 @@
+No change to the site. A deploy run now checks that its commit is still the newest on `main` before it compares the build with the live site, as well as right before it publishes. A run that a newer one has overtaken skips the comparison as well as the deploy.

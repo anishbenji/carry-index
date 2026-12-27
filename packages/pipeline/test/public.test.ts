@@ -1254,6 +1254,67 @@ describe("publicExportFrom: imperial figures (docs/units.md, rules 1 and 2)", ()
     );
   });
 
+  describe("a weight from another source", () => {
+    const FROM = "        lb: 2.72\n        from: maker";
+    const CHECK = "  - date: '2026-11-15'\n    source: maker-pack-30l-heavy\n    basis: page\n    fields: [weight_g]\n";
+    const REVIEW = CHECK.replace("maker-pack-30l-heavy", "example-review").replace("11-15", "11-16");
+    const other = (model: string, checks = REVIEW) =>
+      model.replace(FROM, FROM.replace("maker", "other-source")).replace(CHECK, checks);
+
+    it("says so on the build and beside its other versions, and leaves the maker's figures unmarked", () => {
+      expect(MODEL).toContain(FROM);
+      expect(MODEL).toContain(CHECK);
+      const builds = exported(input({}, [other(MODEL), SECOND])).models[0]?.builds;
+      const heavy = builds?.find((b) => b.slug === "example-pack-30l-heavy");
+      const lighter = builds?.find((b) => b.slug === "example-pack-30l-light");
+      expect(heavy).toMatchObject({ weightFrom: "other-source", converted: { weight: true } });
+      expect(heavy?.weightSource?.name).toBe("Example Reviews");
+      expect(lighter).not.toHaveProperty("weightFrom");
+      expect(lighter?.otherBuilds.find((b) => b.slug === heavy?.slug)?.weightFrom).toBe("other-source");
+    });
+
+    it("credits a review newer than an older check of the maker's page", () => {
+      const builds = exported(input({}, [other(MODEL, CHECK + REVIEW), SECOND])).models[0]?.builds;
+      expect(builds?.find((b) => b.slug === "example-pack-30l-heavy")?.weightSource?.name).toBe("Example Reviews");
+    });
+
+    it.each([
+      ["no public check", ""],
+      ["the maker's page as its newest check", REVIEW.replace("11-16", "11-14") + CHECK],
+    ])("stops on %s, naming the bag and version", (_name, checks) => {
+      expect(() => exported(input({}, [other(MODEL, checks), SECOND]))).toThrow(
+        /model-0\.yaml: build example-pack-30l-heavy: weight_g is from another source, but the check it is credited to is missing or the maker's/,
+      );
+    });
+
+    it("stops on a comparison-only version, naming it", () => {
+      const NYLON = "  weight_g: 1500\n";
+      expect(MODEL.split(NYLON)).toHaveLength(2);
+      const marked = `${NYLON}  units:\n    weight:\n      metric:\n        from: other-source\n      imperial:\n        lb: 3.31\n        from: converted\n`;
+      expect(() => exported(input({}, [MODEL.replace(NYLON, marked), SECOND]))).toThrow(
+        /model-0\.yaml: build example-pack-30l-nylon: a comparison-only version cannot take its weight from another source/,
+      );
+    });
+
+    it.each([
+      [
+        "one weight from both the maker and another source",
+        MODEL.replace(CHECK, REVIEW).replace(
+          `converted\n      imperial:\n${FROM}`,
+          `other-source\n      imperial:\n${FROM}`,
+        ),
+        /example-pack-30l-heavy.*units\.weight mixes the maker's figure with another source's/,
+      ],
+      [
+        "a size from another source",
+        MODEL.replace("in: [18, 11, 5]\n        from: maker", "in: [18, 11, 5]\n        from: other-source"),
+        /units\.dims\.imperial\.from/,
+      ],
+    ])("stops on %s", (_name, model, pattern) => {
+      expect(() => exported(input({}, [model, SECOND]))).toThrow(pattern);
+    });
+  });
+
   describe("grams converted from the maker's figure", () => {
     const heavyAt = (grams: number, imperial: string) =>
       MODEL.replace("  weight_g: 1234\n", `  weight_g: ${grams}\n`).replace(
@@ -1495,6 +1556,14 @@ describe("publicExportFrom: what never leaves the pipeline", () => {
       ...(model?.claims.notes ?? []),
     ]).toHaveLength(3);
     expect(model?.makerSays).toHaveLength(1);
+  });
+
+  it("marks a maker statement none of whose sources is the maker's own page", () => {
+    const cited = (sources: string) =>
+      exported(one(MODEL.replace("sources: [maker-pack-30l-light, example-launch]", `sources: [${sources}]`))).models[0]
+        ?.makerSays[0];
+    expect(cited("example-review")?.notMaker).toBe(true);
+    expect(cited("maker-pack-30l-light, example-review")).not.toHaveProperty("notMaker");
   });
 
   it("leaves out each ownership sentence and reports where it was", () => {
@@ -2819,6 +2888,31 @@ const approved: Record<string, { versions: string[]; comparison?: string }> = {
   "peak-design/peak-design-travel-duffel-80l": { versions: ["travel-duffel-80l-versa-shell-600d"] },
   "peak-design/peak-design-travel-duffelpack-65l": { versions: ["travel-duffelpack-65l-versa-shell-600d"] },
   "peak-design/peak-design-travel-weekender-25l": { versions: ["travel-weekender-25l-versa-shell-330d"] },
+  "able-carry/able-carry-max-backpack-30l": {
+    versions: ["able-carry-max-backpack-30l", "able-carry-max-backpack-30l-vx21"],
+  },
+  "able-carry/able-carry-max-backpack-32l": {
+    versions: ["able-carry-max-backpack-32l", "able-carry-max-backpack-32l-ripstop"],
+  },
+  "peak-design/peak-design-city-sling-2l": { versions: ["peak-design-city-sling-2l"] },
+  "peak-design/peak-design-everyday-backpack-20l": {
+    versions: ["everyday-backpack-20l-versa-shell-400d", "everyday-backpack-20l-x-pac-vx21"],
+  },
+  "peak-design/peak-design-everyday-backpack-30l": {
+    versions: ["everyday-backpack-30l-versa-shell-400d", "everyday-backpack-30l-x-pac-vx21"],
+  },
+  "peak-design/peak-design-everyday-backpack-zip-15l": { versions: ["everyday-backpack-zip-15l-versa-shell-400d"] },
+  "peak-design/peak-design-everyday-backpack-zip-20l": { versions: ["everyday-backpack-zip-20l-versa-shell-400d"] },
+  "peak-design/peak-design-everyday-messenger-13l": { versions: ["everyday-messenger-13l-versa-shell-400d"] },
+  "peak-design/peak-design-everyday-sling-10l": { versions: ["everyday-sling-10l-versa-shell-400d"] },
+  "peak-design/peak-design-everyday-sling-3l": {
+    versions: ["everyday-sling-3l-versa-shell-400d", "everyday-sling-3l-x-pac-vx21"],
+  },
+  "peak-design/peak-design-everyday-sling-6l": {
+    versions: ["everyday-sling-6l-versa-shell-400d", "everyday-sling-6l-x-pac-vx21"],
+  },
+  "peak-design/peak-design-everyday-tote-15l": { versions: ["everyday-tote-15l-versa-shell-400d"] },
+  "peak-design/peak-design-everyday-totepack-20l": { versions: ["everyday-totepack-20l-versa-shell-400d"] },
   "pioneer-carry/pioneer-carry-panda-pack": { versions: ["pioneer-carry-panda-pack-mandarin-840"] },
   "boundary-supply/boundary-supply-errant-pro-x-pac-30l": {
     versions: ["boundary-supply-errant-pro-x-pac-30l-x-pac-vx07-ripstop"],
@@ -2862,6 +2956,9 @@ const approved: Record<string, { versions: string[]; comparison?: string }> = {
   "pioneer-carry/pioneer-carry-threshold-pack": { versions: ["pioneer-carry-threshold-pack-mandarin-840"] },
   "pioneer-carry/pioneer-carry-duration-pack": { versions: ["pioneer-carry-duration-pack-mandarin-840"] },
   "pioneer-carry/pioneer-carry-savant-pack": { versions: ["pioneer-carry-savant-pack-mandarin-840"] },
+  "bellroy/bellroy-tech-kit": { versions: ["bellroy-tech-kit"] },
+  "bellroy/bellroy-tech-kit-compact": { versions: ["bellroy-tech-kit-compact"] },
+  "bellroy/bellroy-lite-tech-kit": { versions: ["bellroy-lite-tech-kit"] },
   "troubadour/troubadour-apex-backpack-4-0-22l": { versions: ["apex-backpack-4-0-22l-fortiweave"] },
   "troubadour/troubadour-apex-slim-backpack-16l": { versions: ["apex-slim-backpack-16l-fortiweave"] },
   "troubadour/troubadour-apex-travel-backpack-33l": { versions: ["apex-travel-backpack-33l-fortiweave"] },

@@ -159,7 +159,7 @@ for (const path of [
     await frame.getByRole("button", { name: "Zoom in" }).click();
     await page.locator("[data-facets-open]").click();
     await firstFilter(page).click();
-    await expect(page).toHaveURL(path === "/pouches" ? /fabric=/ : /volume=/);
+    await expect(page).toHaveURL(path === "/pouches" ? /maker=/ : /volume=/);
     await frame.scrollIntoViewIfNeeded();
     await expect(frame.getByRole("button", { name: "Clear filters" })).toBeVisible();
     await expect(svg).toHaveAttribute("aria-busy", "false");
@@ -266,7 +266,7 @@ for (const [path, width] of LISTS.flatMap((path) => [390, 1280].map((width) => [
       if (path === "/backpacks")
         // Counts the bags without a name, so a new bag that has one changes nothing here. Picking or tapping one shows it.
         await expect(svg.locator("[data-point]:not(:has(text))")).toHaveCount(
-          width === 390 ? { "g/L": 62, "L/lb": 61 }[unit] : 18,
+          width === 390 ? { "g/L": 67, "L/lb": 66 }[unit] : 24,
         );
       else {
         const unnamed = await svg
@@ -288,12 +288,17 @@ for (const [path, width] of LISTS.flatMap((path) => [390, 1280].map((width) => [
                 "Aer Day Sling 4",
                 "Aer Street Sling",
                 "Fyro Citta Sling 1L",
+                "Moment Everything Sling 4L",
+                "Peak Design City Sling 2L",
                 "Pioneer Carry A4U Sling 2.0",
+                ...(unit === "L/lb" ? ["Rework Gear Toshi Sling 6L V2"] : []),
                 "Thule Aion Sling Bag 2L",
                 "tomtoc Explorer-T21 Sling Bag S",
               ]
-            : [];
-        expect(unnamed.sort()).toEqual(path === "/slings" ? accepted : []);
+            : ["Peak Design City Sling 2L"];
+        // The owner accepted this one on a phone (27 Dec 2026: "Yes for 1-9").
+        const pouches = width === 390 ? ["EVERGOODS CIVIC Access Pouch 1L"] : [];
+        expect(unnamed.sort()).toEqual(path === "/slings" ? accepted : path === "/pouches" ? pouches : []);
       }
     }
   });
@@ -354,14 +359,20 @@ for (const matches of [0, 1])
         fabrics: builds.flatMap((b) => [b.fabric, ...(b.alsoFabrics ?? [])]),
       }));
     const pouches = models.filter(({ category }) => category === "pouch");
-    const filter = models
-      .flatMap(({ fabrics }) => fabrics)
-      .map((fabric) => ({ fabric, left: pouches.filter((p) => p.fabrics.includes(fabric)).map((p) => p.slug) }))
-      .find(({ left }) => left.length === matches);
+    // A volume no pouch comes near leaves none, whatever fabrics the pouches come in.
+    const filter = matches
+      ? pouches
+          .flatMap(({ fabrics }) => fabrics)
+          .map((fabric) => ({
+            query: `fabric=${fabric}`,
+            left: pouches.filter((p) => p.fabrics.includes(fabric)).map((p) => p.slug),
+          }))
+          .find(({ left }) => left.length === matches)
+      : { query: `fabric=${pouches[0]?.fabrics[0]}&volume=46-`, left: [] };
     if (!filter) throw new Error(`no fabric leaves ${matches} of the pouches`);
     const other = pouches.find(({ slug }) => !filter.left.includes(slug))?.slug;
 
-    await gotoReady(page, `/pouches?fabric=${filter.fabric}#map`);
+    await gotoReady(page, `/pouches?${filter.query}#map`);
     const plot = page.locator("#vplot");
     await plot.scrollIntoViewIfNeeded();
     const svg = plot.locator("svg.chart");
@@ -402,7 +413,7 @@ for (const matches of [0, 1])
     }
 
     await plot.getByRole("button", { name: "Clear filters" }).click();
-    await expect(page).not.toHaveURL(/fabric=/);
+    await expect(page).not.toHaveURL(/fabric=|volume=/);
     await expect(plot.locator("[data-dim]")).toHaveCount(0);
     await expect(svg).toHaveAttribute("aria-busy", "false");
     await expect(pick.locator("option")).toHaveCount(pouches.length + 1);
@@ -484,7 +495,7 @@ test("on a list of one fabric the chart names each version it gives a weight for
   for (const build of model.builds)
     await expect(output).toContainText(`${build.shortName ?? build.name} ${build.weightGrams} g`);
   const details = await output.textContent();
-  await page.locator("#vplot").getByRole("button", { name: "Compare" }).click();
+  await page.locator("#vplot").getByRole("button", { name: "Add to compare" }).click();
   await expect(page.locator("#vplot").getByRole("button", { name: /^Remove / })).toHaveText(`× ${details}`);
 });
 

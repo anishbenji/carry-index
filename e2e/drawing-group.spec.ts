@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { listingFitIsoShare, recordedViews } from "./drawing-catalogue.ts";
+import { drawingAt, framedShare, listingFitIsoShare, recordedViews } from "./drawing-catalogue.ts";
 import { cardPages, gotoReady } from "./ready.ts";
 
 for (const width of [1280, 390])
@@ -53,7 +53,9 @@ for (const width of [1280, 390])
             const sideRule = card.querySelector(noSide ? ".view-front .dw" : ".view-side .dw")?.getBoundingClientRect();
             if (!sideRule || !boxes[index] || !inkHeights[index]) throw Error("Missing side drawing or depth rule");
             return {
-              sideWithRule: inkHeights[index] + (sideRule.bottom - boxes[index].bottom),
+              index,
+              rule: sideRule.bottom - boxes[index].bottom,
+              srcs: images.map((image) => image.getAttribute("src")),
               order: [...card.querySelectorAll(".drawing-strip .vlab")].map((label) => label.textContent),
               extraGap: isoAlone
                 ? iso.top - Math.max(front.bottom, back.bottom)
@@ -79,11 +81,14 @@ for (const width of [1280, 390])
         expect(values.fits).toBe(true);
         if (!hasIso) continue;
         const count = recorded.length - 1;
-        const mean = values.inkHeights.slice(0, count).reduce((sum, height) => sum + height, 0) / count;
+        // The ¾ is sized by the committed frames, which the served drawings are trimmed from.
+        const heights = values.inkHeights.map((height, i) => height * framedShare(drawingAt(slug, values.srcs[i])));
+        const mean = heights.slice(0, count).reduce((sum, height) => sum + height, 0) / count;
         const fit = listingFitIsoShare(slug);
-        const target = fit !== undefined ? mean * fit : width === 390 ? values.sideWithRule : mean;
-        expect((values.inkHeights[count] ?? 0) / target).toBeGreaterThanOrEqual(0.95);
-        expect((values.inkHeights[count] ?? 0) / target).toBeLessThanOrEqual(1.05);
+        const footprint = (heights[values.index] ?? 0) + values.rule;
+        const target = fit !== undefined ? mean * fit : width === 390 ? footprint : mean;
+        expect((heights[count] ?? 0) / target, slug).toBeGreaterThanOrEqual(0.95);
+        expect((heights[count] ?? 0) / target, slug).toBeLessThanOrEqual(1.05);
       }
     }
   });

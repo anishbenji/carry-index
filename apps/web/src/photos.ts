@@ -14,6 +14,7 @@ function tileTrim({ left, right }: Trim): { width: number; position: number } {
 }
 
 const PHOTO_DIGIT_CSS =
+  Array.from({ length: 9 }, (_, i) => `.ga${i + 1}{--ga:${i + 1}}.gb${i + 1}{--gb:${i + 1}}`).join("") +
   ".media li{--pw:calc(1 - (var(--ga,0)*10 + var(--gb,0))/100);--px:calc((var(--xa,0)*10 + var(--xb,0))*1%)}" +
   Array.from({ length: 10 }, (_, i) => `.xa${i + 1}{--xa:${i + 1}}`).join("") +
   Array.from({ length: 9 }, (_, i) => `.xb${i + 1}{--xb:${i + 1}}`).join("");

@@ -1,0 +1,169 @@
+model:
+  id: able-carry-max-backpack-32l
+  brand: able-carry
+  label: "Max Backpack 32L"
+  family: Max Backpack
+  category: backpack
+  sub_styles: [travel-pack]
+  carry_modes: [backpack_straps, hand]
+  use: [edc, travel]
+  build_class: structured
+  drawings:
+  - file: drawings/able-carry-max-backpack-32l/sketch/able-carry-max-backpack-32l-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/able-carry-max-backpack-32l/sketch/able-carry-max-backpack-32l-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/able-carry-max-backpack-32l/sketch/able-carry-max-backpack-32l-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/able-carry-max-backpack-32l/sketch/able-carry-max-backpack-32l-sketch-side.svg
+    kind: drawing
+    view: side
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/able-carry-max-backpack-32l/sketch/able-carry-max-backpack-32l-sketch-open.svg
+    kind: drawing
+    view: open
+    label: Main compartment
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews: []
+  pitch:
+    text: A 30-litre travel backpack that unzips to 32 litres for bulky kit.
+    basis: ours
+    decided: '2026-12-26'
+    source: able-carry-max-backpack-32l
+variants:
+- id: able-carry-max-backpack-32l
+  name: "Max Backpack 32L X-Pac VX21"
+  short_name: X-Pac VX21
+  page: able-carry-max-backpack-32l
+  link:
+    url: https://ablecarry.com/products/max-backpack-earth-green-32l
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell: [x-pac-vx21]
+    secondary: [recor-1000d-nylon]
+    shell_as_written: "X-Pac VX21 + re/cor 1000D Nylon"
+    lining: "Ripstop Nylon 420D"
+  volume_l: 30
+  expands_to_l: 32
+  weight_g: 1870
+  dims_cm: {h: 52, w: 32, d: 20}
+  laptop: {max_in: 17}
+  units:
+    weight:
+      metric: {g: 1870, from: maker}
+      imperial: {lb: 4.12, from: maker}
+    dims:
+      metric: {cm: [52, 32, 20], from: maker}
+      imperial: {in: [20.5, 12.6, 7.9], from: maker}
+  price: {amount: 318, currency: USD, seller: able-carry}
+  warranty: "Lifetime guarantee."
+  colourways:
+  - name: "Earth Green"
+  - name: "Tarmac Black"
+  notes:
+    dims_cm: "Expanded, it measures 260 mm deep."
+  checks:
+  - date: '2026-12-25'
+    source: able-carry-max-backpack-32l
+    basis: page
+    method: "Product page for this size"
+    fields: [name, volume_l, expands_to_l, dims_cm, fabric.shell, colourways, weight_g, price, laptop]
+  card:
+    opens: null
+    laptop_access: null
+    laptop_fits:
+      value: {inches: 17, device: laptop}
+      basis: page
+      source: able-carry-max-backpack-32l
+      read: '2026-12-25'
+      quote: "Fits up to 17” Laptops (Max laptop size: H39 x W28 x D2.5cm)"
+    zips: []
+    max_load: null
+    hip_belt: null
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets: null
+    hidden_pocket: null
+    luggage_pass_through: null
+- id: able-carry-max-backpack-32l-ripstop
+  name: "Max Backpack 32L Ripstop"
+  short_name: Ripstop
+  page: able-carry-max-backpack-32l-ripstop
+  link:
+    url: https://ablecarry.com/products/max-backpack-ripstop-black-32l
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell: [recor-210d-ripstop]
+    shell_as_written: "re/cor 210D Ripstop Nylon"
+    lining: "Ripstop Nylon 420D"
+  volume_l: 30
+  expands_to_l: 32
+  weight_g: 1800
+  dims_cm: {h: 52, w: 32, d: 20}
+  laptop: {max_in: 17}
+  units:
+    weight:
+      metric: {g: 1800, from: maker}
+      imperial: {lb: 3.9, from: maker}
+    dims:
+      metric: {cm: [52, 32, 20], from: maker}
+      imperial: {in: [20.5, 12.6, 7.9], from: maker}
+  price: {amount: 298, currency: USD, seller: able-carry}
+  warranty: "Lifetime guarantee."
+  colourways:
+  - name: "Ripstop Black"
+  notes:
+    dims_cm: "Expanded, it measures 260 mm deep."
+  checks:
+  - date: '2026-12-25'
+    source: able-carry-max-backpack-32l-ripstop
+    basis: page
+    method: "Product page for this size"
+    fields: [name, volume_l, expands_to_l, dims_cm, fabric.shell, colourways, weight_g, price, laptop]
+  card:
+    opens: null
+    laptop_access: null
+    laptop_fits:
+      value: {inches: 17, device: laptop}
+      basis: page
+      source: able-carry-max-backpack-32l-ripstop
+      read: '2026-12-25'
+      quote: "Fits up to 17” Laptops (Max laptop size: H39 x W28 x D2.5cm)"
+    zips: []
+    max_load: null
+    hip_belt: null
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets: null
+    hidden_pocket: null
+    luggage_pass_through: null
+features:
+- id: able-carry-max-backpack-32l-feature
+  text: Slide the pack over a suitcase handle to wheel both bags together.
+  scope: design
+  status: approved
+  sources:
+  - able-carry-max-backpack-32l
+  applies_to:
+  - able-carry-max-backpack-32l
+  - able-carry-max-backpack-32l-ripstop
+claims: []

@@ -97,8 +97,11 @@ function unitsPart(hasPath: boolean): string {
 
 const TAIL = "}catch{}}";
 
-/** Marks an address that asks `/bags` for a filter or a sort. A marked address with no valid value only waits. */
-const SHARED = "/[?&](fabric|style|carry|volume|sort)=/.test(D.URL)&&(S.q=1);";
+/**
+ * Marks an address that asks `/bags` for a filter or a sort. A marked address with no valid value only waits. The keys
+ * maker, build, fabric, style, carry and volume lack their first letter, to keep the snippet under its 1,000 bytes.
+ */
+const SHARED = "/(aker|uild|abric|tyle|arry|olume|\\bsort)=/.test(D.URL)&&(S.q=1);";
 
 function composeBoot(mode: "measurements" | "footer", controlsPath?: string): string {
   const swapsText = mode === "measurements";

@@ -236,7 +236,7 @@ describe("a reader on a numbered combined list", () => {
     await open("/slings#type=crossbody");
     expect(shown()).toEqual([id(2), id(23)]);
     expect(address()).toBe("/slings?type=crossbody");
-    expect(status()).toBe("2 of 23 bags");
+    expect(status()).toBe("2 of 23 bags · Weight: lightest first");
     expect(one("h1").textContent).toBe("Slings, crossbodies and hip packs");
     expect(one<HTMLSelectElement>("#cj-type").value).toBe("crossbody");
     expect(document.querySelectorAll("[data-pages] a:not([hidden])")).toHaveLength(1);
@@ -350,7 +350,7 @@ describe("a reader on a numbered combined list", () => {
 
   it("splits 21 matches at 20 and shows 20 or fewer on one page", async () => {
     await open("/slings?type=sling");
-    expect(status()).toBe("21 of 23 bags · Page 1 of 2");
+    expect(status()).toBe("21 of 23 bags · Weight: lightest first · Page 1 of 2");
     expect(shown()).toHaveLength(20);
     one<HTMLAnchorElement>("[data-pages] a:nth-of-type(2)").click();
     await settle();
@@ -406,11 +406,13 @@ describe("a reader on a numbered combined list", () => {
     expect(shown()).toEqual([id(2), id(23)]);
   });
 
-  it("offers the combined list's own filters, without a pack's", async () => {
+  it("offers the filters every list has", async () => {
     await open("/slings");
     await press("Filter and sort");
     expect([...document.querySelectorAll(".facets legend")].map((el) => el.textContent)).toEqual([
       "Volume (L)",
+      "Maker",
+      "Kind of bag",
       "Fabric",
       "Style",
       "Carry",

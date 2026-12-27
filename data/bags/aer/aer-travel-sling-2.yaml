@@ -268,8 +268,7 @@ features:
   scope: design
   status: approved
   sources:
-  - aer-travel-sling-2
-  - aer-travel-sling-2-x-pac
+  - pack-hacker-aer-travel-sling-2
   - pack-hacker-aer-travel-sling-2-packed-photo
   applies_to:
   - aer-travel-sling-2-cordura-1680d

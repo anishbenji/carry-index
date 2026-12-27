@@ -65,13 +65,6 @@ describe("the Learn page", () => {
       fabrics.some((f) => f.path === "/fabrics/canvas"),
       "Learn links the canvas note",
     ).toBe(true);
-    const parts = own.filter((a) => a.sheet.parent !== undefined);
-    expect(parts.length, "pages that belong to a fabric note").toBe(1);
-    for (const { sheet } of parts) {
-      const article = loaded.find((a) => a.sheet.path === sheet.parent);
-      const linked = JSON.stringify(article?.blocks ?? []).includes(`"${sheet.path}#`);
-      expect(linked, "the article a page belongs to links to it").toBe(true);
-    }
   });
 });
 

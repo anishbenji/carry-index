@@ -46,7 +46,7 @@ model:
     text: A travel backpack that opens like a suitcase with zipped mesh compartments on both sides.
     basis: ours
     decided: '2026-12-23'
-    source: cotopaxi-allpa-28l-travel-pack-del-dia-dark
+    source: cotopaxi-jp-allpa-28l-travel-pack
 variants:
 - id: allpa-28l-travel-pack-del-dia
   name: Allpa 28L Travel Pack Del Día
@@ -327,7 +327,7 @@ features:
   text: A separate outside zip lets you pull out a laptop without opening the suitcase compartment.
   scope: design
   status: approved
-  sources: [cotopaxi-allpa-28l-travel-pack-del-dia, cotopaxi-jp-allpa-28l-travel-pack, pack-hacker-cotopaxi-allpa-28l-travel-pack]
+  sources: [cotopaxi-jp-allpa-28l-travel-pack, pack-hacker-cotopaxi-allpa-28l-travel-pack]
   applies_to:
   - allpa-28l-travel-pack-del-dia
   - allpa-28l-travel-pack-840d

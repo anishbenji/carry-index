@@ -1,0 +1,104 @@
+model:
+  id: bellroy-tech-kit
+  brand: bellroy
+  label: Tech Kit
+  family: Tech Kit
+  category: pouch
+  sub_styles: [tech-pouch]
+  carry_modes: [hand]
+  use: [edc, travel]
+  build_class: structured
+  drawings:
+  - file: drawings/bellroy-tech-kit/sketch/bellroy-tech-kit-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: bellroy-tech-kit
+    credit: Carry Journal
+    permission: own
+  - file: drawings/bellroy-tech-kit/sketch/bellroy-tech-kit-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: bellroy-tech-kit
+    credit: Carry Journal
+    permission: own
+  - file: drawings/bellroy-tech-kit/sketch/bellroy-tech-kit-sketch-open.svg
+    kind: drawing
+    view: open
+    label: Opened flat
+    shows_variant: bellroy-tech-kit
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews: []
+  pitch:
+    text: "A tech pouch that keeps charging cables separate from a power bank."
+    basis: ours
+    decided: '2026-12-26'
+    source: bellroy-tech-kit
+variants:
+- id: bellroy-tech-kit
+  name: Tech Kit
+  page: bellroy-tech-kit
+  link:
+    url: https://bellroy.com/products/tech-kit?size=standard
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell:
+    - baida-nylon
+    - bellroy-dura-polyester
+    shell_as_written: "Baida Nylon; Dura Polyester"
+    listed_as: [nylon, polyester]
+  volume_l: { estimate: 1.5 }
+  weight_g: 179
+  dims_cm: { h: 13.5, w: 23, d: 6.5 }
+  as_written:
+    weight: '179 g (6.3oz)'
+    dims: '13.5 × 23 × 6.5 cm (5.3 × 9.1 × 2.6in)'
+  units:
+    weight:
+      metric: { g: 179, from: maker }
+      imperial: { lb: 0.39, shown: 6.3 oz, from: maker }
+    dims:
+      metric: { cm: [13.5, 23, 6.5], from: maker }
+      imperial: { in: [5.3, 9.1, 2.6], from: maker }
+  price:
+    amount: 59
+    currency: USD
+    seller: bellroy
+  warranty: Bellroy covers faults in materials and workmanship for 3 years.
+  colourways:
+  - name: Bronze
+    shell: baida-nylon
+  - name: Everglade
+    shell: baida-nylon
+  - name: Nightsky
+    shell: bellroy-dura-polyester
+  checks:
+  - date: '2026-12-25'
+    source: bellroy-tech-kit
+    basis: page
+    method: Maker page for this size, and the catalogue record behind that page for style ETKA (g, cm, fabric by colour). It gives no volume.
+    fields: [name, volume_l, weight_g, dims_cm, fabric.shell, price, colourways, warranty]
+  card:
+    opens: null
+    laptop_access: null
+    laptop_fits: null
+    zips: []
+    max_load: null
+    hip_belt: null
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets: null
+    hidden_pocket: null
+    luggage_pass_through: null
+features:
+- id: bellroy-tech-kit-feature
+  text: "Elastic on a floating divider holds your cables in place."
+  scope: design
+  status: approved
+  sources:
+  - bellroy-tech-kit
+  applies_to:
+  - bellroy-tech-kit
+claims: []

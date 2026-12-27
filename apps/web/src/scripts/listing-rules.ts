@@ -63,7 +63,7 @@ export function range(value: string): [number, number] | undefined {
   return [+lo, hi ? +hi + 1 : Number.POSITIVE_INFINITY];
 }
 
-type Makers = Readonly<Record<string, string>> | null;
+type Makers = Readonly<Record<string, string>>;
 
 /** The state a query string holds, or undefined when no key has a valid value. */
 export function parse(
@@ -84,14 +84,13 @@ export const GROUP_KEYS = ["maker", "build", "fabric", "style", "carry"] as cons
 export function read(search: string, type = "", makers?: Makers): State | undefined {
   const query = new URLSearchParams(search);
   const values = (key: string): string[] => [...new Set((query.get(key) ?? "").split(","))];
-  // A null map disables backpack-only controls on the directory and combined listings.
   const g = GROUP_KEYS.map((key) =>
     values(key)
       .filter(
         (token) =>
           TOKEN.test(token) &&
-          (key !== "maker" || makers === undefined || (makers && Object.hasOwn(makers, token))) &&
-          (key !== "build" || (makers !== null && ["structured", "packable", "ultralight"].includes(token))),
+          (key !== "maker" || !makers || Object.hasOwn(makers, token)) &&
+          (key !== "build" || ["structured", "packable", "ultralight"].includes(token)),
       )
       .map((token) => key.charAt(0) + token),
   ).filter((group) => group.length > 0);
@@ -101,7 +100,7 @@ export function read(search: string, type = "", makers?: Makers): State | undefi
     return found ? [found] : [];
   });
   const sort = query.get("sort") ?? "";
-  const o = Object.hasOwn(SORT, sort) && (makers !== null || sort !== "fabric-asc") ? sort : "";
+  const o = Object.hasOwn(SORT, sort) ? sort : "";
   return g.length > 0 || v.length > 0 || o ? { g, v, o } : undefined;
 }
 

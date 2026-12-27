@@ -114,8 +114,8 @@
       "javascript": { "limit": "8 kB", "counts": "widget-code-included" }
     },
     "site": {
-      "description": "/sources, /about and the 404 page",
-      "pages": ["sources.html", "about.html", "404.html"],
+      "description": "/sources, /sources/makers, /about and the 404 page",
+      "pages": ["sources.html", "sources/makers.html", "about.html", "404.html"],
       "html": "14 kB",
       "failAt": 1,
       "javascript": { "limit": "8 kB", "counts": "widget-code-included" }

@@ -161,7 +161,7 @@ test("a dimmed button changes and announces nothing, and + dims at the closest z
     await twoFrames(page);
     expect(await seen.evaluate((s) => s.count)).toBe(0);
   };
-  await press(["Zoom out", "Reset zoom", "Zoom to these", "Compare"]);
+  await press(["Zoom out", "Reset zoom", "Zoom to these", "Add to compare"]);
   // 1.5 to the 7th is the first step past 16.
   for (let i = 0; i < 7; i++) {
     await expect(button("Zoom in")).toHaveAttribute("aria-disabled", "false");
@@ -614,7 +614,7 @@ test("on a phone the chosen bag's details cover neither the axis nor the focused
   const { plot, svg, pick } = await openChart(page);
   for (const index of [3, 10, 17, 24, 31]) {
     await pick.selectOption({ index });
-    await plot.getByRole("button", { name: "Compare" }).tap();
+    await plot.getByRole("button", { name: "Add to compare" }).tap();
   }
   await expect(plot.getByRole("button", { name: /^Remove / })).toHaveCount(5);
   // The page keeps room at its foot only for details that are there.
@@ -720,7 +720,7 @@ for (const [bags, indexes] of [
       const { plot, svg, pick } = await openChart(page);
       for (const index of indexes) {
         await pick.selectOption({ index });
-        if (indexes.length > 1) await plot.getByRole("button", { name: "Compare" }).tap();
+        if (indexes.length > 1) await plot.getByRole("button", { name: "Add to compare" }).tap();
       }
       await svg.evaluate((el, start) => {
         const bar = document.querySelector<HTMLElement>("#vplot .plot-zoom")?.offsetHeight ?? 0;
@@ -759,7 +759,7 @@ test("up to five bags stay highlighted and listed in either unit, through filter
   tag: "@light",
 }, async ({ page }) => {
   const { plot, svg, pick } = await openChart(page);
-  const compare = plot.getByRole("button", { name: "Compare" });
+  const compare = plot.getByRole("button", { name: "Add to compare" });
   const listed = plot.getByRole("button", { name: /^Remove / });
   await expect(compare).toHaveAttribute("aria-disabled", "true");
   const options = await pick.locator("option").evaluateAll((os) => os.map((o) => (o as HTMLOptionElement).value));
@@ -829,10 +829,15 @@ for (const list of LISTS)
     tag: "@once",
   }, async ({ page }) => {
     const cdp = await page.context().newCDPSession(page);
-    // 354 px is where the line only just breaks. Larger text breaks it on wider screens.
+    // The line only just breaks at about 354 px. Larger text breaks it on wider screens.
     for (const [width, text] of [
       [320, 16],
       [354, 16],
+      [360, 16],
+      [368, 16],
+      [375, 16],
+      [387, 16],
+      [390, 16],
       [390, 24],
       [1280, 24],
     ] as const) {
@@ -857,12 +862,36 @@ for (const list of LISTS)
       await plot.scrollIntoViewIfNeeded();
       await plot.locator("[data-point]").first().waitFor();
       expect(await height(), `${width} px`).toBe(waiting);
+      // One row on common phones, with a few pixels to spare: Linux's fallback is about as wide as Verdana.
+      const oneRow = () =>
+        plot.evaluate((el: HTMLElement) =>
+          ["", 'Verdana, "DejaVu Sans", sans-serif'].map((font) => {
+            el.style.fontFamily = font;
+            const buttons = [...el.querySelectorAll(".plot-zoom > button")];
+            const all = buttons.map((button) => button.getBoundingClientRect());
+            const end = Math.max(...all.map((box) => box.right));
+            const room = el.querySelector(".plot-zoom")?.getBoundingClientRect().right ?? 0;
+            // The last button may hang over the line's end by its negative margin.
+            const over = Number.parseFloat(getComputedStyle(buttons.at(-1) ?? el).marginRight);
+            el.style.fontFamily = "";
+            return { rows: new Set(all.map((box) => box.top)).size, spare: room - end - over };
+          }),
+        );
+      const fits = async () => {
+        if (width < 375 || text !== 16) return;
+        for (const { rows, spare } of await oneRow()) {
+          expect(rows, `${width} px`).toBe(1);
+          expect(spare, `${width} px`).toBeGreaterThan(4);
+        }
+      };
+      await fits();
       const pick = plot.locator("select");
       await pick.selectOption({ index: 3 });
-      await plot.getByRole("button", { name: "Compare" }).press("Enter");
+      await plot.getByRole("button", { name: "Add to compare" }).press("Enter");
       await pick.selectOption({ index: 3 });
       await expect(plot.getByRole("button", { name: "Remove", exact: true })).toBeVisible();
       expect(await height(), `${width} px`).toBe(waiting);
+      await fits();
       await page.unroute("**/listing-controls-*.js");
     }
   });
@@ -871,12 +900,20 @@ test("a zoomed comparison shows its focus and passes axe", async ({ page }) => {
   const { plot, svg, pick } = await openChart(page);
   for (const index of [2, 9]) {
     await pick.selectOption({ index });
-    await plot.getByRole("button", { name: "Compare" }).click();
+    await plot.getByRole("button", { name: "Add to compare" }).click();
   }
   await plot.getByRole("button", { name: "Zoom in" }).focus();
   await page.keyboard.press("Enter");
   await axes(svg);
-  for (const name of ["Reset zoom", "Zoom to these", "Compare", "Move left", "Move up", "Move down", "Move right"]) {
+  for (const name of [
+    "Reset zoom",
+    "Zoom to these",
+    "Add to compare",
+    "Move left",
+    "Move up",
+    "Move down",
+    "Move right",
+  ]) {
     await page.keyboard.press("Tab");
     const button = plot.getByRole("button", { name });
     await expect(button).toBeFocused();

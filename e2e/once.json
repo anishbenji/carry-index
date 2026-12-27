@@ -207,32 +207,32 @@
     "title": "front straps that hang below the body clear the row's width lines",
     "tag": "light",
     "reason": "Desktop pairs and the phone strip take their room from different rules; dark changes no layout.",
-    "proof": "Ran: removed the --fh declaration from listingGeometryCss -> fails desktop-light and phone-light."
+    "proof": "Ran: made HangRoom (Card.tsx) render nothing -> fails desktop-light and phone-light."
   },
   {
     "file": "card-drawings.spec.ts",
-    "title": "at 1024px an odd drawing is centred and drawings can outgrow top-aligned text",
+    "title": "at 1024px an odd drawing stands under the front and drawings can outgrow top-aligned text",
     "tag": "once",
     "reason": "Sets explicit desktop width (1024/1100/1280/1440 px); dark changes no layout.",
     "proof": "Expected: left-align odd 3rd drawing or cap height to text -> fails desktop-light."
   },
   {
     "file": "card-drawings.spec.ts",
-    "title": "at 1100px an odd drawing is centred and drawings can outgrow top-aligned text",
+    "title": "at 1100px an odd drawing stands under the front and drawings can outgrow top-aligned text",
     "tag": "once",
     "reason": "Sets explicit desktop width (1024/1100/1280/1440 px); dark changes no layout.",
     "proof": "Expected: left-align odd 3rd drawing or cap height to text -> fails desktop-light."
   },
   {
     "file": "card-drawings.spec.ts",
-    "title": "at 1280px an odd drawing is centred and drawings can outgrow top-aligned text",
+    "title": "at 1280px an odd drawing stands under the front and drawings can outgrow top-aligned text",
     "tag": "once",
     "reason": "Sets explicit desktop width (1024/1100/1280/1440 px); dark changes no layout.",
     "proof": "Expected: left-align odd 3rd drawing or cap height to text -> fails desktop-light."
   },
   {
     "file": "card-drawings.spec.ts",
-    "title": "at 1440px an odd drawing is centred and drawings can outgrow top-aligned text",
+    "title": "at 1440px an odd drawing stands under the front and drawings can outgrow top-aligned text",
     "tag": "once",
     "reason": "Sets explicit desktop width (1024/1100/1280/1440 px); dark changes no layout.",
     "proof": "Expected: left-align odd 3rd drawing or cap height to text -> fails desktop-light."
@@ -810,6 +810,13 @@
     "tag": "light",
     "reason": "Checks Tab order & >=2px focus outline without setViewportSize (desktop + phone headers)",
     "proof": "Expected: drop focus outline or break tab order on note/about/sources -> fails desktop-light and phone-light."
+  },
+  {
+    "file": "content.spec.ts",
+    "title": "with and without scripts on a phone, old links into /sources land, and the keyboard goes from it to the makers page and each bag there",
+    "tag": "once",
+    "reason": "Opens its own 390x844 pages, with and without scripts; the colour scheme is not used.",
+    "proof": "Run 27 Dec 2026, 286b2eb6: with #src-50 taken off /sources, and with one bag link changed on /sources/makers, it failed on desktop-light both times."
   },
   {
     "file": "content.spec.ts",
@@ -1814,31 +1821,10 @@
   },
   {
     "file": "listing-heights.spec.ts",
-    "title": "the cards of /slings hold about the room they take once drawn",
+    "title": "the cards of every published list hold about the room they take once drawn",
     "tag": "once",
     "reason": "Sets a 390 px width itself; dark changes no layout.",
-    "proof": "Run 25 Dec 2026 on the live page, which held the backpacks' 2165 px for cards drawn at 1590 px on average -> failed desktop-light."
-  },
-  {
-    "file": "listing-heights.spec.ts",
-    "title": "the cards of /pouches hold about the room they take once drawn",
-    "tag": "once",
-    "reason": "Sets a 390 px width itself; dark changes no layout.",
-    "proof": "Run 26 Dec 2026 before /pouches had its own heights: it held the backpacks' 2165 px for cards drawn at 1332 px on average -> failed desktop-light."
-  },
-  {
-    "file": "listing-heights.spec.ts",
-    "title": "the cards of /totes hold about the room they take once drawn",
-    "tag": "once",
-    "reason": "Sets a 390 px width itself; dark changes no layout.",
-    "proof": "Run 25 Dec 2026 on the live page, which held the backpacks' 2165 px for cards drawn at 1775 px on average -> failed desktop-light."
-  },
-  {
-    "file": "listing-heights.spec.ts",
-    "title": "the cards of /duffels hold about the room they take once drawn",
-    "tag": "once",
-    "reason": "Sets a 390 px width itself; dark changes no layout.",
-    "proof": "Run 25 Dec 2026 on the live page, which held the backpacks' 2165 px for cards drawn at 1588 px on average -> failed desktop-light."
+    "proof": "Run 27 Dec 2026 with the /pouches row taken out of card-heights.ts: 2165 px held for cards drawn at 1332 px on average -> failed desktop-light, naming /pouches. Before /backpacks/nylon had a row it failed the same way, 2165 px held for 1823 px."
   },
   {
     "file": "listing-return.spec.ts",
@@ -2570,10 +2556,10 @@
   },
   {
     "file": "photos.spec.ts",
-    "title": "viewer drawings ignore page alignment nudges",
+    "title": "the viewer shows a drawing trimmed to its ink whole, unmoved and larger",
     "tag": "light",
     "reason": "Branches on oneColumn(page); dark changes no viewer alignment.",
-    "proof": "Expected: apply page alignment nudge inside viewer -> fails desktop-light and phone-light."
+    "proof": "Expected: cut the viewer's drawing or keep it at the page's size -> fails desktop-light and phone-light."
   },
   {
     "file": "photos.spec.ts",
@@ -3514,6 +3500,27 @@
     "proof": "Proved: count no view as narrowed -> fails phone-light."
   },
   {
+    "file": "drawings-scale.spec.ts",
+    "title": "a bag page's width lines stay 10 px under the ink at every phone zoom",
+    "tag": "phone-light",
+    "reason": "Sets 320, 370 and 390 px phone widths explicitly; dark changes colour only.",
+    "proof": "Run 27 Dec 2026: without the .draw .dw margin rule in gallery.css it failed phone-light at 320 px, a gap of 7.8 px."
+  },
+  {
+    "file": "drawings-scale.spec.ts",
+    "title": "at 390 px and 32 px text a list's rows share their bodies' middle, and no name widens a view",
+    "tag": "phone-light",
+    "reason": "Sets a 390 px phone width explicitly; dark changes colour only.",
+    "proof": "Run 27 Dec 2026: with .vlab out of its containment rule in card.css it failed phone-light, a view 4.1 px wider than its drawing."
+  },
+  {
+    "file": "drawings-scale.spec.ts",
+    "title": "at 1280 px and 32 px text a list's rows share their bodies' middle, and no name widens a view",
+    "tag": "once",
+    "reason": "Sets a 1280 px width explicitly; dark changes colour only.",
+    "proof": "Run 27 Dec 2026: before the pads' own gap in listing.css it failed desktop-light, a back 19.3 px off its front on /backpacks."
+  },
+  {
     "file": "bag-drawing-fit.spec.ts",
     "title": "at 16 px text and 320 px every bag page paints each drawing at its intended width, inside its panel",
     "tag": "once",
@@ -3588,7 +3595,7 @@
     "title": "a strap that hangs below the back's body stays clear of the width line, its body level with the side's",
     "tag": "once",
     "reason": "Sets the 320, 390 and 1280 px widths itself; dark changes colour only.",
-    "proof": "Expected: let hangRoom return 0 -> fails desktop-light (the width line crosses the strap)."
+    "proof": "Expected: make HangRoom (Card.tsx) render nothing -> fails desktop-light (the width line crosses the strap)."
   },
   {
     "file": "bag-wide-layout.spec.ts",

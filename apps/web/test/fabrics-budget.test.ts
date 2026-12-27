@@ -3,6 +3,7 @@ import { createHash } from "node:crypto";
 import { mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import type { PublicModel } from "@cj/schema";
 import { build } from "vite";
 import { afterAll, beforeAll, expect, it, vi } from "vitest";
 import { BROTLI_EDGE_MARGIN_BYTES } from "../../../packages/checks/src/edge.ts";
@@ -12,12 +13,14 @@ import {
   largestPassingSize,
   loadRouteBudgets,
 } from "../../../packages/checks/src/route-budgets.ts";
-import { listingGeometryCss } from "../build/drawings.ts";
 import { postOf } from "../build/journal.ts";
 import { CARDS_IN_HTML, fabricLists, isBackpack } from "../build/later-cards.ts";
 import * as inputs from "../build/load-site.ts";
+import { contentPages, loadContent } from "../build/notes.ts";
 import { CSS_BUDGET_BYTES } from "../build/site.ts";
-import { DRAWING_BANDS, DRAWING_OVERRIDES, drawingScales } from "../src/drawing-scale.ts";
+import { loadRenderer } from "../build/static-site.ts";
+import { openingKey } from "../src/drawing-sets.ts";
+import { tiltedCss } from "../src/drawings.ts";
 import { backpackFallbacks } from "../src/routes.ts";
 import config from "../vite.config.ts";
 import { shareDrawings } from "./share-drawings.ts";
@@ -130,23 +133,97 @@ it("names the airline summary and its digest on the pages that read it, not in a
     expect(readFileSync(join(outDir, "assets", script), "utf8")).not.toContain(file);
 });
 
-/** The two real backpacks outside UHMWPE whose drawings add the most rules to that list's sheet, one after the other. */
+// 500 is the most bags the data format takes. The made-up ones are the real makers' ranges again, for new makers and with
+// every word of a name new, and more of them have two makers. The test holds them to at least a real bag's cost.
+it("keeps /sources/makers within its budget at 500 bags, and lists each under every maker of it", async () => {
+  const result = loadRouteBudgets(join(root, "../.."));
+  if (!result.ok) throw new Error(result.problems.join("\n"));
+  const budget = result.budgets.routeTypes.site;
+  if (!real || !budget) throw new Error("the real site was not built first, or it has no budget");
+  const { catalogue } = real;
+  let seed = 1;
+  const pick = (from: ArrayLike<string>): string => {
+    seed = (seed * 48_271) % 2_147_483_647;
+    return from[seed % from.length] ?? "";
+  };
+  const coined = (syllables: number) =>
+    Array.from({ length: syllables }, () => pick("bcdfghklmnprstvwz") + pick("aeiou") + pick("lnrst"))
+      .join("")
+      .replace(/^./, (first) => first.toUpperCase());
+  const words = new Map<string, string>();
+  const renamed = (key: string, syllables: number): string => {
+    const word = words.get(key) ?? coined(syllables);
+    words.set(key, word);
+    return word;
+  };
+  const published = catalogue.models.length;
+  const models = Array.from({ length: 500 - published }, (_, n): PublicModel => {
+    const base = catalogue.models[n % published];
+    if (!base) throw new Error("no bags");
+    const maker = `${Math.floor(n / published)} ${base.brand}`;
+    const brand = renamed(maker, 3);
+    const name = base.name.replace(/[A-Za-z]{3,}/g, (word) => renamed(`${maker} ${word}`, 2));
+    const slug =
+      `${brand} ${name}`
+        .toLowerCase()
+        .match(/[a-z0-9]+/g)
+        ?.join("-") ?? "";
+    return { ...base, brand, name, slug, ...(n % 10 === 0 && { collab: renamed(`partner ${n % 50}`, 3) }) };
+  });
+  const all = [...catalogue.models, ...models];
+  const page = contentPages(loadContent(join(root, "../../content/materials")), { models: all, listing: all }).find(
+    ({ file }) => file === "sources/makers.html",
+  );
+  if (!page) throw new Error("no makers page");
+  const { render } = await loadRenderer(`${root}/`);
+  const list = /<ul class="?makers"?>.*?<\/ul>/s;
+  const full = list.exec(render(page.page))?.[0] ?? "";
+  const pairs = new Set(all.flatMap((m) => [m.brand, m.collab].filter(Boolean).map((maker) => `${maker} ${m.slug}`)));
+  expect(pairs.size).toBeGreaterThan(500);
+  expect(full.match(/<a /g)).toHaveLength(pairs.size);
+
+  const built = readFileSync(join(outDir, page.file), "utf8");
+  expect(built).toMatch(list);
+  const size = (html: string) => Math.max(...Object.values(compressed(html)));
+  const at500 = size(built.replace(list, () => full));
+  const now = size(built);
+  const realBag = (now - size(built.replace(list, ""))) / published;
+  expect((at500 - now) / models.length, "a made-up bag costs less than a real one").toBeGreaterThanOrEqual(realBag);
+  expect(at500).toBeLessThanOrEqual(largestPassingSize(budget));
+}, 60_000);
+
+/**
+ * The two real backpacks outside UHMWPE that add the most to a list: each one's card as built, with the sizes its
+ * drawings are given in it, and its rules in the sheet, compressed.
+ */
 function heaviest(): string[] {
   if (!real) throw new Error("the real site was not built first");
   const { catalogue, drawings } = real;
   const all = catalogue.models.filter(isBackpack);
-  const listed = [...(fabricLists(catalogue.models)[0]?.models ?? [])];
-  const scales = drawingScales(all, drawings.sets, DRAWING_BANDS, DRAWING_OVERRIDES, listed);
-  const added: string[] = [];
-  for (let n = 0; n < 2; n++) {
-    const [next] = all
-      .filter(({ slug }) => !listed.some((model) => model.slug === slug))
-      .map((model) => ({ model, size: listingGeometryCss([...listed, model], drawings.sets, scales, true).length }))
-      .sort((a, b) => b.size - a.size);
-    if (!next) throw new Error("no backpack left to add");
-    listed.push(next.model);
-    added.push(next.model.slug);
-  }
+  const listed = new Set(fabricLists(catalogue.models)[0]?.models.map(({ slug }) => slug));
+  const cards = new Map(
+    ["", ...backpackFallbacks(all.length)]
+      .filter((part) => part !== "compare")
+      .flatMap((part) => {
+        const html = readFileSync(join(outDir, `${join("backpacks", part)}.html`), "utf8");
+        const list = html.slice(html.indexOf('<ol class="cards"'));
+        return list
+          .split(/(?=<li class="card")/)
+          .slice(1)
+          .map((card) => [/^<li class="card" id="bag-([^"]+)"/.exec(card)?.[1], card.split("</ol>")[0] ?? ""]);
+      }),
+  );
+  const added = all
+    .filter(({ slug }) => !listed.has(slug))
+    .map((model) => {
+      const card = cards.get(model.slug);
+      if (!card) throw new Error(`${model.slug}: no card on the built backpacks pages`);
+      return { slug: model.slug, size: compressed(card + tiltedCss([drawings.sets[openingKey(model)]])).gzip };
+    })
+    .sort((a, b) => b.size - a.size)
+    .slice(0, 2)
+    .map(({ slug }) => slug);
+  if (added.length < 2) throw new Error("no backpack left to add");
   return added;
 }
 

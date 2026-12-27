@@ -146,7 +146,7 @@ async function load(root: Plot) {
     // New text here makes the browser restyle the whole page, even when it says the same.
     if (out.textContent !== text) out.textContent = text;
     compare.ariaDisabled = String(chosen < 0);
-    compare.textContent = picks.has(chosen) ? "Remove" : "Compare";
+    compare.textContent = picks.has(chosen) ? "Remove" : "Add to compare";
     fit.ariaDisabled = String(!these().length);
     position();
   };

@@ -46,7 +46,7 @@ model:
     text: An everyday backpack with webbing under the base to support heavier loads.
     basis: ours
     decided: '2026-12-23'
-    source: able-carry-daily-plus-cordura-black
+    source: pack-hacker-able-carry-daily-plus
 variants:
 - id: daily-plus-recor-1000d
   name: Daily Plus re/cor 1000D

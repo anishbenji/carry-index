@@ -1,0 +1,176 @@
+model:
+  id: peak-design-everyday-messenger-13l
+  brand: peak-design
+  label: Everyday Messenger 13L
+  family: Everyday Messenger
+  category: messenger
+  sub_styles:
+  - tech-messenger
+  carry_modes:
+  - shoulder
+  - hand
+  use:
+  - edc
+  build_class: structured
+  drawings:
+  - file: drawings/peak-design-everyday-messenger-13l/sketch/peak-design-everyday-messenger-13l-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: everyday-messenger-13l-versa-shell-400d
+    credit: Carry Journal
+    permission: own
+  - file: drawings/peak-design-everyday-messenger-13l/sketch/peak-design-everyday-messenger-13l-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: everyday-messenger-13l-versa-shell-400d
+    credit: Carry Journal
+    permission: own
+  - file: drawings/peak-design-everyday-messenger-13l/sketch/peak-design-everyday-messenger-13l-sketch-side.svg
+    kind: drawing
+    view: side
+    shows_variant: everyday-messenger-13l-versa-shell-400d
+    credit: Carry Journal
+    permission: own
+  - file: drawings/peak-design-everyday-messenger-13l/sketch/peak-design-everyday-messenger-13l-sketch-open.svg
+    kind: drawing
+    view: open
+    label: Main compartment
+    shows_variant: everyday-messenger-13l-versa-shell-400d
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews:
+  - source: pack-hacker-peak-design-everyday-messenger-13l
+    covers: Bigger than a 13-litre messenger suggests.
+    used_for: []
+  pitch:
+    text: A 13-litre messenger for a camera or a drone.
+    basis: ours
+    decided: '2026-12-26'
+    source: peak-design-everyday-messenger-13l
+variants:
+- id: everyday-messenger-13l-versa-shell-400d
+  name: Everyday Messenger 13L
+  short_name: Versa Shell 400D
+  page: peak-design-everyday-messenger-13l
+  link:
+    url: https://www.peakdesign.com/global/products/everyday-messenger
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell:
+    - peak-design-versa-shell-400d-nylon
+    shell_as_written: 400D double poly-coated DWR-impregnated nylon canvas shell
+    lining: Nylon
+    other: 900D waterproof bottom liner
+  volume_l: 13
+  expands_to_l: 16
+  weight_g: 1010
+  dims_cm:
+    h: 30
+    w: 41
+    d: 17
+  as_written:
+    weight: 'Without Dividers: 1.01kg (2.21lb); With Dividers: 1.21kg'
+    dims: 'H30 × W41 × D17cm (Ginichi, labelled outside size)'
+    volume: 13L min, 16L max
+  units:
+    weight:
+      metric:
+        g: 1010
+        from: maker
+      imperial:
+        lb: 2.21
+        from: maker
+    dims:
+      metric:
+        cm:
+        - 30
+        - 41
+        - 17
+        from: maker
+      imperial:
+        in:
+        - 11.8
+        - 16.1
+        - 6.7
+        from: converted
+  laptop:
+    max_in: 14
+  price:
+    amount: 249.95
+    currency: USD
+    seller: peak-design
+  colourways:
+  - name: Black
+  - name: Kelp
+  - name: Ocean
+  warranty: Peak Design's lifetime guarantee covers manufacturing defects and failures that stop a product working.
+  notes:
+    dims_cm: Outside size from Ginichi, Peak Design's distributor in Japan.
+    weight_g: Weight is without the dividers, as Glazer's Camera lists it (2.21 lb). The dividers add 200 g, 1210 g in all.
+  checks:
+  - date: '2026-12-11'
+    source: peak-design-everyday-messenger-13l
+    basis: page
+    method: Maker product page, Specs and Materials; regular price
+    fields:
+    - name
+    - volume_l
+    - expands_to_l
+    - weight_g
+    - fabric.shell
+    - fabric.lining
+    - laptop
+    - price
+    - colourways
+    note: Saved text of 11 Dec 2026.
+  - date: '2026-12-26'
+    source: glazers-peak-design-everyday-messenger-13l
+    basis: page
+    method: Retailer listing for this size, weight without dividers
+    fields:
+    - weight_g
+    note: '"Without dividers: 2.21 lbs". Peak Design''s page of 11 Dec 2026 prints the same figure.'
+  - date: '2026-12-26'
+    source: ginichi-peak-design-everyday-bags
+    basis: page
+    method: Distributor's page for the whole line, labelled outside size
+    fields:
+    - dims_cm
+    note: "Printed as 外寸 (outside size) H30 × W41 × D17cm, with 1210 g including dividers. Glazer's lists 14.2 × 15.5 × 7.5 in on the top latch and 11.7 × 15.5 × 7.5 in on the bottom one."
+  - date: '2026-12-23'
+    source: peak-design-warranty
+    basis: page
+    method: Maker warranty page
+    fields:
+    - warranty
+  card:
+    opens: null
+    laptop_access: null
+    laptop_fits:
+      value:
+        inches: 14
+        device: laptop
+      basis: page
+      source: peak-design-everyday-messenger-13l
+      read: '2026-12-11'
+      quote: Fits 2021 Macbook Pro 14" (does not fit 16" model)
+    zips: []
+    max_load: null
+    hip_belt: null
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets: null
+    hidden_pocket: null
+    luggage_pass_through: null
+features:
+- id: peak-design-everyday-messenger-13l-feature
+  text: The latch closes at different heights so the flap still reaches over bulky kit.
+  scope: design
+  status: approved
+  sources:
+  - glazers-peak-design-everyday-messenger-13l
+  applies_to:
+  - everyday-messenger-13l-versa-shell-400d
+claims: []

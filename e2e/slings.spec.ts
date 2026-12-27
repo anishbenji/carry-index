@@ -8,7 +8,7 @@ import { CARDS_IN_HTML } from "../apps/web/src/routes.ts";
 import { modelsByLightest } from "../apps/web/src/view.ts";
 import { cardFigures } from "./card-figures.ts";
 import { hasVolume } from "./charted-bags.ts";
-import { cardDrawings, exportedModels } from "./drawing-catalogue.ts";
+import { cardDrawings, exportedDrawingSets, exportedModels, framedShare } from "./drawing-catalogue.ts";
 import { cardPages, comparisonOf, watch } from "./ready.ts";
 
 const shared = "/slings?type=sling&style=sacoche&sort=weight-desc#type=crossbody";
@@ -113,7 +113,7 @@ test("direct Type links, keyboard reset and ordinary anchors", async ({ page }) 
   await expectCards(page, slings);
   await expect(page).toHaveURL("/slings?type=sling#packs");
   await expect(page.locator("[data-count]")).toHaveText(
-    `${slings.length} of ${bags.length} bags${numbered && slings.length > CARDS_IN_HTML ? ` · Page 1 of ${Math.ceil(slings.length / CARDS_IN_HTML)}` : ""}`,
+    `${slings.length} of ${bags.length} bags · Weight: lightest first${numbered && slings.length > CARDS_IN_HTML ? ` · Page 1 of ${Math.ceil(slings.length / CARDS_IN_HTML)}` : ""}`,
   );
   await expect(page.locator("#packs")).toBeInViewport();
   expect(await page.locator("#packs").evaluate((el) => Math.abs(el.getBoundingClientRect().top))).toBeLessThanOrEqual(
@@ -246,9 +246,15 @@ test("each card paints its listing views with rulers and a reachable final view"
           if (el instanceof HTMLImageElement) await el.decode();
         });
         await expect(image).toBeInViewport();
-        expect(await image.evaluate((el) => el.getBoundingClientRect().height)).toBeGreaterThanOrEqual(
-          drawingMinHeight("sling"),
-        );
+        const { src, height } = await image.evaluate((el) => ({
+          src: el.getAttribute("src"),
+          height: el.getBoundingClientRect().height,
+        }));
+        const drawing = Object.values(exportedDrawingSets()[slug ?? ""] ?? {})
+          .flat()
+          .find((each) => each?.src === src);
+        // The least height is the drawing's in its committed frame, which the scales are worked out in.
+        expect(Math.round(height * framedShare(drawing))).toBeGreaterThanOrEqual(drawingMinHeight("sling"));
       }
     }
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);

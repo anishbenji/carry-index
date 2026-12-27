@@ -22,12 +22,15 @@ const CONTENT = [
   "/fabrics/ecopak",
   "/fabrics/nylon",
   "/fabrics/nylon-makers",
+  "/fabrics/ultra-makers",
+  "/fabrics/x-pac-makers",
   "/fabrics/polyester",
   "/fabrics/compare",
   "/glossary",
   "/learn",
   "/about",
   "/sources",
+  "/sources/makers",
   // The list and one post: every post has the same page around its text.
   ...(POSTS.length > 0 ? ["/journal", ...POSTS.slice(0, 1)] : []),
 ];
@@ -114,7 +117,14 @@ test("sitemap.xml lists home, the listing, every public bag page and every conte
   for (const path of new Set([...paths, "/bags", "/backpacks"])) {
     const response = await page.request.get(path);
     expect(response.status(), path).toBe(200);
-    const images = [...(await response.text()).matchAll(/<meta property="og:image" content="([^"]+)">/g)];
+    const html = await response.text();
+    // The gate after a deploy refuses any other query on the site's own addresses.
+    const queries = [...html.matchAll(/ src="([^"]+)"/g)]
+      .map((found) => new URL(found[1] ?? "", ORIGIN))
+      .filter((url) => url.origin === ORIGIN && url.search !== "")
+      .filter((url) => !(url.pathname.startsWith("/drawings/") && /^\?v=[0-9a-f]{6}$/.test(url.search)));
+    expect(queries.map(String), path).toEqual([]);
+    const images = [...html.matchAll(/<meta property="og:image" content="([^"]+)">/g)];
     expect(images, path).toHaveLength(1);
     const url = images[0]?.[1] ?? "";
     expect(url, path).toMatch(/^https:\/\/carryjournal\.com\/assets\/og-[0-9a-f]{12}\.png$/);
@@ -261,30 +271,26 @@ test("every same-site link on the content pages resolves, to an element when it 
     }
   }
   expect(sawContactMailto).toBe(true);
-  // Every bag adds a linked page, so these are fetched and parsed, not opened. The parser runs on a blank page because
-  // the site's Trusted Types rule refuses it.
+  // Every bag adds a linked page, so all are fetched and only those with linked anchors are opened, below. The parser
+  // runs on a blank page because the site's Trusted Types rule refuses it.
   await page.goto("about:blank");
-  const kinds = new Map<string, { path: string; anchors: Set<string> }>();
   for (const [path, anchors] of internal) {
     const response = await page.request.get(path);
     expect(response.status(), path).toBe(200);
     if (anchors.size === 0) continue;
-    const html = await response.text();
-    const scripts = [...new Set(html.match(/\/assets\/[\w-]+\.js/g))].join(" ");
-    if (anchors.size > (kinds.get(scripts)?.anchors.size ?? 0)) kinds.set(scripts, { path, anchors });
     const missing = await page.evaluate(
       ({ html, ids }) => {
         const linked = new DOMParser().parseFromString(html, "text/html");
         return ids.filter((id) => !linked.getElementById(id));
       },
-      { html, ids: [...anchors] },
+      { html: await response.text(), ids: [...anchors] },
     );
     expect(missing, path).toEqual([]);
   }
-  // A script can still remove an element the served page has. Pages that name the same scripts are one kind, and one of
-  // each, the one with the most linked anchors, is opened. The scripts start after the load event, so `goto` alone is too early.
-  for (const { path, anchors } of kinds.values()) {
-    await gotoReady(page, path);
+  // A script can still remove an element the served page has. The scripts start after the load event, so `goto` alone is too early.
+  for (const [path, anchors] of internal) {
+    if (anchors.size === 0) continue;
+    expect((await gotoReady(page, path))?.status(), path).toBe(200);
     const removed = await page.evaluate((ids) => ids.filter((id) => !document.getElementById(id)), [...anchors]);
     expect(removed, `${path}, once its scripts have run`).toEqual([]);
   }
@@ -396,7 +402,7 @@ for (const path of CONTENT) {
 test("the keyboard reaches every link and control on a note, the about page and the sources page in order, with a visible focus ring", {
   tag: "@light",
 }, async ({ page }) => {
-  for (const path of ["/fabrics/graflyte", "/about", "/sources"]) {
+  for (const path of ["/fabrics/graflyte", "/about", "/sources", "/sources/makers"]) {
     await gotoReady(page, path);
     const expected = await page
       .locator("a[href], [tabindex='0'], button, select")
@@ -422,6 +428,51 @@ test("the keyboard reaches every link and control on a note, the about page and 
     }
     expect(reached[0], `${path}: first tab stop`).toBe("#main");
     expect(reached, path).toEqual(expected);
+  }
+});
+
+test("with and without scripts on a phone, old links into /sources land, and the keyboard goes from it to the makers page and each bag there", {
+  tag: "@once",
+}, async ({ browser, baseURL }) => {
+  for (const javaScriptEnabled of [true, false]) {
+    const viewport = { width: 390, height: 844 };
+    const context = await browser.newContext({ javaScriptEnabled, viewport, ...(baseURL ? { baseURL } : {}) });
+    try {
+      const page = await context.newPage();
+      for (const id of ["hub-sources", "src-1", "src-50"]) {
+        // From another page, as a reader arrives: a second anchor on one page would not load it again.
+        await page.goto("/about");
+        await page.goto(`/sources#${id}`);
+        await expect(page.locator(`#${id}`), `#${id}, scripts ${javaScriptEnabled}`).toBeInViewport();
+      }
+      await page.goto("/sources");
+      await page.locator("main").getByRole("link", { name: "Bags by maker" }).press("Enter");
+      await expect(page).toHaveURL(/\/sources\/makers$/);
+      const bags = await page
+        .locator("main li a")
+        .evaluateAll((links) => links.map((a) => ({ href: a.getAttribute("href") ?? "", name: a.textContent ?? "" })));
+      expect(new Set(bags.map(({ href }) => href))).toEqual(
+        new Set(exportedModels().map(({ slug }) => `/bags/${slug}`)),
+      );
+      const last = bags.at(-1);
+      await page.locator("main li a").last().press("Enter");
+      await expect(page).toHaveURL(new RegExp(`${last?.href}$`));
+      await expect(page.locator("h1")).toContainText(last?.name ?? "");
+      if (javaScriptEnabled) continue;
+      // The site's Trusted Types rule refuses the parser, so it runs on a blank page.
+      await page.goto("about:blank");
+      for (const { href, name } of bags) {
+        const response = await page.request.get(href);
+        expect(response.status(), href).toBe(200);
+        const heading = await page.evaluate(
+          (html) => new DOMParser().parseFromString(html, "text/html").querySelector("h1")?.textContent,
+          await response.text(),
+        );
+        expect(heading, href).toContain(name);
+      }
+    } finally {
+      await context.close();
+    }
   }
 });
 
