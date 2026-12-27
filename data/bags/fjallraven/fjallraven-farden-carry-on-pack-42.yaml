@@ -1,0 +1,174 @@
+model:
+  id: fjallraven-farden-carry-on-pack-42
+  brand: fjallraven
+  label: Färden Carry-On Pack 42
+  family: Färden Carry-On Pack
+  category: backpack
+  sub_styles:
+    - travel-pack
+  carry_modes:
+    - backpack_straps
+    - hand
+  use:
+    - travel
+  build_class: structured
+  drawings:
+  - file: drawings/fjallraven-farden-carry-on-pack-42/sketch/fjallraven-farden-carry-on-pack-42-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/fjallraven-farden-carry-on-pack-42/sketch/fjallraven-farden-carry-on-pack-42-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/fjallraven-farden-carry-on-pack-42/sketch/fjallraven-farden-carry-on-pack-42-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/fjallraven-farden-carry-on-pack-42/sketch/fjallraven-farden-carry-on-pack-42-sketch-side.svg
+    kind: drawing
+    view: side
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews:
+    - source: pack-hacker-fjallraven-farden-carry-on-pack-42
+      covers: Fits two weeks of clothes; heavy on the shoulders without a hip belt. Earns affiliate commission.
+      used_for: []
+  pitch:
+    text: "A carry-on backpack with a separate crossbody bag for your passport or wallet."
+    basis: ours
+    decided: '2026-12-27'
+    source: fjallraven-farden-carry-on-pack-42-au
+variants:
+  - id: fjallraven-farden-carry-on-pack-42-nylon-500d
+    name: Färden Carry-On Pack 42
+    short_name: Färden Carry-On Pack 42
+    page: fjallraven-farden-carry-on-pack-42
+    link:
+      url: https://www.fjallraven.com/us/en-us/bags-gear/backpacks-bags/travel-bags/farden-carry-on-pack/
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell:
+        - nylon-500d-recycled
+      shell_as_written: 100% polyamide 500D (recycled)
+      lining: 100% polyamide 210D (recycled)
+    volume_l: 42
+    weight_g: 1360
+    dims_cm:
+      h: 55
+      w: 35
+      d: 23
+    as_written:
+      weight: 1360 g
+      volume: 42 l
+      dims: 55 cm × 35 cm × 23 cm
+    price:
+      amount: 220
+      currency: USD
+      seller: fjallraven
+    colourways:
+      - name: Clay
+      - name: Coal Black
+      - name: Green
+      - name: Navy
+    warranty: Limited lifetime warranty against manufacturing defects (US)
+    checks:
+      - date: '2026-12-27'
+        source: fjallraven-farden-carry-on-pack-42
+        basis: page
+        method: Search engine's copy of the maker's page
+        fields:
+          - fabric.lining
+      - date: '2026-12-27'
+        source: fjallraven-farden-carry-on-pack-42
+        basis: page
+        method: Maker's US product page, read in a browser
+        fields:
+          - name
+          - fabric.shell
+          - volume_l
+          - weight_g
+          - dims_cm
+          - price
+          - colourways
+      - date: '2026-12-27'
+        source: fjallraven-warranty
+        basis: page
+        method: Brand-wide warranty page
+        fields:
+          - warranty
+    units:
+      weight:
+        metric:
+          g: 1360
+          from: maker
+        imperial:
+          lb: 3.0
+          from: converted
+      dims:
+        metric:
+          cm:
+            - 55
+            - 35
+            - 23
+          from: maker
+        imperial:
+          in:
+            - 21.7
+            - 13.8
+            - 9.1
+          from: converted
+    card:
+      opens:
+        value: clamshell_flat
+        words: Opens flat
+        basis: ours
+        decided: '2026-12-27'
+        looked_at:
+          - fjallraven-farden-carry-on-pack-42-au
+      laptop_access:
+        value: own_compartment
+        basis: page
+        source: fjallraven-farden-carry-on-pack-42-au
+        read: '2026-12-11'
+        quote: Separate, easily accessible padded laptop compartment
+      laptop_fits: null
+      zips: []
+      max_load: null
+      hip_belt: null
+      load_lifters:
+        value: true
+        basis: page
+        source: fjallraven-farden-carry-on-pack-42-au
+        read: '2026-12-11'
+        quote: The compression straps and load lifters keep weight towards your back for comfort
+      frame_sheet: null
+      bottle_pockets:
+        value:
+          count: 1
+          kind: external
+        basis: ours
+        decided: '2026-12-27'
+        looked_at:
+          - fjallraven-farden-carry-on-pack-42
+      hidden_pocket: null
+      luggage_pass_through: null
+features:
+  - id: fjallraven-farden-carry-on-pack-42-feature
+    text: "Compression straps and load lifters pull the weight towards your back."
+    scope: design
+    status: approved
+    sources:
+      - fjallraven-farden-carry-on-pack-42-au
+    applies_to:
+      - fjallraven-farden-carry-on-pack-42-nylon-500d
+claims: []

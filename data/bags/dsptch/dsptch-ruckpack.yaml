@@ -1,0 +1,413 @@
+model:
+  id: dsptch-ruckpack
+  brand: dsptch
+  label: Ruckpack
+  family: Ruckpack
+  category: backpack
+  sub_styles:
+    - rucksack
+  carry_modes:
+    - backpack_straps
+    - hand
+  use:
+    - edc
+  build_class: structured
+  drawings:
+  - file: drawings/dsptch-ruckpack/sketch/dsptch-ruckpack-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/dsptch-ruckpack/sketch/dsptch-ruckpack-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/dsptch-ruckpack/sketch/dsptch-ruckpack-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/dsptch-ruckpack/sketch/dsptch-ruckpack-sketch-side.svg
+    kind: drawing
+    view: side
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/dsptch-ruckpack/sketch/dsptch-ruckpack-sketch-open.svg
+    kind: drawing
+    view: open
+    label: Front panel open
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews: []
+  pitch:
+    text: "A slimmed-down military rucksack for everyday use."
+    basis: ours
+    decided: '2026-12-27'
+    source: dsptch-ruckpack-ballistic-nylon
+variants:
+  - id: dsptch-ruckpack-ballistic
+    name: Ruckpack - Ballistic Nylon
+    short_name: Ballistic nylon
+    page: dsptch-ruckpack-ballistic-nylon
+    link:
+      url: https://www.dsptch.com/products/ruckpack-ballistic-nylon
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell:
+        - cordura-1680d-ballistic-nylon
+      shell_as_written: Cordura® Brand 1680D Ballistic Nylon with DWR coating
+      lining: 410D Nylon Packcloth with DWR coating
+    volume_l: 25
+    weight_g: 1474
+    dims_cm:
+      h: 48.3
+      w: 26.7
+      d: 19.1
+    as_written:
+      weight: 3lb 4oz
+      volume: 25L
+      dims: 10.5"w x 19"h x 7.5"d
+    laptop:
+      max_in: 16
+    price:
+      amount: 205
+      currency: USD
+      seller: dsptch
+    release: regular
+    colourways:
+      - name: Black
+    warranty: Lifetime Guarantee
+    checks:
+      - date: '2026-12-10'
+        source: dsptch-ruckpack-ballistic-nylon
+        basis: page
+        method: Maker product page, US prices
+        fields:
+          - name
+          - volume_l
+          - weight_g
+          - dims_cm
+          - fabric.shell
+          - fabric.lining
+          - price
+          - colourways
+          - warranty
+          - laptop
+      - date: '2026-12-27'
+        source: dsptch-ruckpack-ballistic-nylon
+        basis: page
+        method: Stock on the maker's US product page
+        fields:
+          - colourways
+        note: The page lists this version as in stock on 27 Dec 2026.
+    units:
+      weight:
+        metric:
+          g: 1474
+          from: converted
+        imperial:
+          lb: 3.25
+          shown: 3 lb 4 oz
+          from: maker
+      dims:
+        metric:
+          cm:
+            - 48.3
+            - 26.7
+            - 19.1
+          from: converted
+        imperial:
+          in:
+            - 19
+            - 10.5
+            - 7.5
+          from: maker
+    card:
+      opens:
+        value: front_panel
+        words: Panel at the front, plus a drawstring top under a lid
+        basis: page
+        source: dsptch-ruckpack-ballistic-nylon
+        read: '2026-12-10'
+        quote: convenient panel-loading design
+      laptop_access:
+        value: own_compartment
+        basis: page
+        source: dsptch-ruckpack-ballistic-nylon
+        read: '2026-12-10'
+        quote: featuring a designated laptop compartment
+      laptop_fits: null
+      zips: []
+      max_load: null
+      hip_belt: null
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets:
+        value:
+          count: 2
+          kind: external
+        basis: ours
+        decided: '2026-12-27'
+        looked_at:
+          - dsptch-ruckpack-ballistic-nylon
+      hidden_pocket: null
+      luggage_pass_through:
+        value: true
+        basis: page
+        source: dsptch-ruckpack-ballistic-nylon
+        read: '2026-12-10'
+        quote: removable luggage strap that allows for easy mounting onto rolling luggage
+  - id: dsptch-ruckpack-dot-grid
+    name: Ruckpack - Dot Grid
+    short_name: Dot Grid
+    page: dsptch-ruckpack-dot-grid
+    link:
+      url: https://www.dsptch.com/products/ruckpack-dot-grid
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell:
+        - nylon-poly-420d-dot-grid
+      shell_as_written: 420D Nylon/Poly Dot Grid Fabric with DWR coating
+      lining: 410D Nylon Packcloth with DWR coating
+    volume_l: 25
+    weight_g: 1474
+    dims_cm:
+      h: 48.3
+      w: 26.7
+      d: 19.1
+    as_written:
+      weight: 3lb 4oz
+      volume: 25L
+      dims: 10.5"w x 19"h x 7.5"d
+    laptop:
+      max_in: 16
+    price:
+      amount: 305
+      currency: USD
+      seller: dsptch
+    release: regular
+    colourways:
+      - name: Dot Grid
+    warranty: Lifetime Guarantee
+    checks:
+      - date: '2026-12-10'
+        source: dsptch-ruckpack-dot-grid
+        basis: page
+        method: Maker product page, US prices
+        fields:
+          - name
+          - volume_l
+          - weight_g
+          - dims_cm
+          - fabric.shell
+          - fabric.lining
+          - price
+          - colourways
+          - warranty
+          - laptop
+      - date: '2026-12-27'
+        source: dsptch-ruckpack-dot-grid
+        basis: page
+        method: Stock on the maker's US product page
+        fields:
+          - colourways
+        note: The page lists this version as sold out on 27 Dec 2026.
+    units:
+      weight:
+        metric:
+          g: 1474
+          from: converted
+        imperial:
+          lb: 3.25
+          shown: 3 lb 4 oz
+          from: maker
+      dims:
+        metric:
+          cm:
+            - 48.3
+            - 26.7
+            - 19.1
+          from: converted
+        imperial:
+          in:
+            - 19
+            - 10.5
+            - 7.5
+          from: maker
+    card:
+      opens:
+        value: front_panel
+        words: Panel at the front, plus a drawstring top under a lid
+        basis: page
+        source: dsptch-ruckpack-dot-grid
+        read: '2026-12-10'
+        quote: convenient panel-loading design
+      laptop_access:
+        value: own_compartment
+        basis: page
+        source: dsptch-ruckpack-dot-grid
+        read: '2026-12-10'
+        quote: featuring a designated laptop compartment
+      laptop_fits: null
+      zips: []
+      max_load: null
+      hip_belt: null
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets:
+        value:
+          count: 2
+          kind: external
+        basis: ours
+        decided: '2026-12-27'
+        looked_at:
+          - dsptch-ruckpack-dot-grid
+      hidden_pocket: null
+      luggage_pass_through:
+        value: true
+        basis: page
+        source: dsptch-ruckpack-dot-grid
+        read: '2026-12-10'
+        quote: removable luggage strap that allows for easy mounting onto rolling luggage
+  - id: dsptch-ruckpack-dyneema
+    name: Ruckpack - Dyneema - Black
+    short_name: Dyneema
+    page: dsptch-ruckpack-dyneema
+    link:
+      url: https://www.dsptch.com/products/ruckpack-dyneema
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell:
+        - dyneema-composite-fabric-5-0oz
+      shell_as_written: 5.0 oz Dyneema Composite Fabric
+      lining: 410D Nylon Packcloth with DWR coating
+    volume_l: 25
+    weight_g: 1474
+    dims_cm:
+      h: 48.3
+      w: 26.7
+      d: 19.1
+    as_written:
+      weight: 3lb 4oz
+      volume: 25L
+      dims: 10.5"w x 19"h x 7.5"d
+    laptop:
+      max_in: 16
+    price:
+      amount: 498
+      currency: USD
+      seller: dsptch
+    release: regular
+    colourways:
+      - name: Black
+    warranty: Lifetime Guarantee
+    checks:
+      - date: '2026-12-10'
+        source: dsptch-ruckpack-dyneema
+        basis: page
+        method: Maker product page, US prices
+        note: The page lists this version as sold out on 10 Dec 2026.
+        fields:
+          - name
+          - volume_l
+          - weight_g
+          - dims_cm
+          - fabric.shell
+          - fabric.lining
+          - price
+          - colourways
+          - warranty
+          - laptop
+      - date: '2026-12-27'
+        source: dsptch-ruckpack-dyneema
+        basis: page
+        method: Stock on the maker's US product page
+        fields:
+          - colourways
+        note: The page lists this version as sold out on 27 Dec 2026.
+    units:
+      weight:
+        metric:
+          g: 1474
+          from: converted
+        imperial:
+          lb: 3.25
+          shown: 3 lb 4 oz
+          from: maker
+      dims:
+        metric:
+          cm:
+            - 48.3
+            - 26.7
+            - 19.1
+          from: converted
+        imperial:
+          in:
+            - 19
+            - 10.5
+            - 7.5
+          from: maker
+    card:
+      opens:
+        value: front_panel
+        words: Panel at the front, plus a drawstring top under a lid
+        basis: page
+        source: dsptch-ruckpack-dyneema
+        read: '2026-12-10'
+        quote: convenient panel-loading design
+      laptop_access:
+        value: own_compartment
+        basis: page
+        source: dsptch-ruckpack-dyneema
+        read: '2026-12-10'
+        quote: featuring a designated laptop compartment
+      laptop_fits: null
+      zips:
+        - words: YKK AquaGuard zips
+          basis: page
+          source: dsptch-ruckpack-dyneema
+          read: '2026-12-10'
+          quote: YKK Aquaguard zippers
+      max_load: null
+      hip_belt: null
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets:
+        value:
+          count: 2
+          kind: external
+        basis: ours
+        decided: '2026-12-27'
+        looked_at:
+          - dsptch-ruckpack-dyneema
+      hidden_pocket: null
+      luggage_pass_through:
+        value: true
+        basis: page
+        source: dsptch-ruckpack-dyneema
+        read: '2026-12-10'
+        quote: removable luggage strap that allows for easy mounting onto rolling luggage
+features:
+  - id: dsptch-ruckpack-feature
+    text: "A panel opens straight into the main compartment so you can bypass the drawstring top."
+    scope: design
+    status: approved
+    sources:
+      - dsptch-ruckpack-ballistic-nylon
+      - dsptch-ruckpack-dot-grid
+      - dsptch-ruckpack-dyneema
+    applies_to:
+      - dsptch-ruckpack-ballistic
+      - dsptch-ruckpack-dot-grid
+      - dsptch-ruckpack-dyneema
+claims: []

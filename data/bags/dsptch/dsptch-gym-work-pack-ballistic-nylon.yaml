@@ -1,0 +1,184 @@
+model:
+  id: dsptch-gym-work-pack-ballistic-nylon
+  brand: dsptch
+  label: Gym/Work Pack
+  family: Gym/Work Pack
+  category: backpack
+  sub_styles:
+    - daypack
+  carry_modes:
+    - backpack_straps
+    - hand
+  use:
+    - edc
+  build_class: structured
+  drawings:
+  - file: drawings/dsptch-gym-work-pack-ballistic-nylon/sketch/dsptch-gym-work-pack-ballistic-nylon-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/dsptch-gym-work-pack-ballistic-nylon/sketch/dsptch-gym-work-pack-ballistic-nylon-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/dsptch-gym-work-pack-ballistic-nylon/sketch/dsptch-gym-work-pack-ballistic-nylon-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/dsptch-gym-work-pack-ballistic-nylon/sketch/dsptch-gym-work-pack-ballistic-nylon-sketch-side.svg
+    kind: drawing
+    view: side
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/dsptch-gym-work-pack-ballistic-nylon/sketch/dsptch-gym-work-pack-ballistic-nylon-sketch-open.svg
+    kind: drawing
+    view: open
+    label: Main compartment
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews: []
+  pitch:
+    text: "A backpack for carrying your work laptop and gym kit together."
+    basis: ours
+    decided: '2026-12-27'
+    source: dsptch-gym-work-pack-black
+variants:
+  - id: dsptch-gym-work-pack-ballistic-nylon-black
+    name: Gym/Work Pack - Ballistic Nylon
+    short_name: Ballistic nylon
+    page: dsptch-gym-work-pack-black
+    link:
+      url: https://www.dsptch.com/products/gym-work-pack-black
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell:
+        - nylon-1680d
+      shell_as_written: 1680D Ballistic Nylon with DWR coating
+      lining: 420D Nylon Packcloth with DWR coating
+    volume_l: 26
+    weight_g: 1247
+    dims_cm:
+      h: 47.0
+      w: 29.2
+      d: 21.6
+    as_written:
+      weight: 2 lbs 12 oz
+      volume: 26L
+      dims: 18.5" x 11.5" x 8.5"
+    laptop:
+      max_in: 16
+    price:
+      amount: 196
+      currency: USD
+      seller: dsptch
+    release: regular
+    colourways:
+      - name: Black
+    made_in: China
+    warranty: Lifetime Guarantee
+    checks:
+      - date: '2026-12-10'
+        source: dsptch-gym-work-pack-black
+        basis: page
+        method: Maker product page, US prices
+        fields:
+          - name
+          - volume_l
+          - weight_g
+          - dims_cm
+          - fabric.shell
+          - fabric.lining
+          - price
+          - colourways
+          - made_in
+          - warranty
+          - laptop
+      - date: '2026-12-27'
+        source: dsptch-gym-work-pack-black
+        basis: page
+        method: Stock on the maker's US product page
+        fields:
+          - colourways
+        note: The page lists this version as in stock on 27 Dec 2026.
+    units:
+      weight:
+        metric:
+          g: 1247
+          from: converted
+        imperial:
+          lb: 2.75
+          shown: 2 lb 12 oz
+          from: maker
+      dims:
+        metric:
+          cm:
+            - 47.0
+            - 29.2
+            - 21.6
+          from: converted
+        imperial:
+          in:
+            - 18.5
+            - 11.5
+            - 8.5
+          from: maker
+    card:
+      opens:
+        value: clamshell_partial
+        words: Partial clamshell zip
+        basis: ours
+        decided: '2026-12-27'
+        looked_at:
+          - dsptch-gym-work-pack-black
+      laptop_access:
+        value: own_compartment
+        basis: ours
+        decided: '2026-12-27'
+        looked_at:
+          - dsptch-gym-work-pack-black
+      laptop_fits: null
+      zips: []
+      max_load: null
+      hip_belt: null
+      load_lifters:
+        value: true
+        basis: page
+        source: dsptch-gym-work-pack-black
+        read: '2026-12-10'
+        quote: Load lifter backpack straps for additional weight distribution
+      frame_sheet: null
+      bottle_pockets:
+        value:
+          count: 2
+          kind: external
+        basis: page
+        source: dsptch-gym-work-pack-black
+        read: '2026-12-10'
+        quote: Large water bottle pockets
+      hidden_pocket: null
+      luggage_pass_through:
+        value: true
+        basis: page
+        source: dsptch-gym-work-pack-black
+        read: '2026-12-10'
+        quote: a luggage strap for rolling luggage attachment
+features:
+  - id: dsptch-gym-work-pack-ballistic-nylon-feature
+    text: "An outside roll-top bag holds shoes or wet clothes apart from your work gear."
+    scope: design
+    status: approved
+    sources:
+      - dsptch-gym-work-pack-black
+    applies_to:
+      - dsptch-gym-work-pack-ballistic-nylon-black
+claims: []
