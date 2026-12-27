@@ -36,9 +36,9 @@ model:
     decided: '2026-12-26'
     source: osprey-daylite-13l
 variants:
-- id: osprey-daylite-13l-polyester-300d-recycled
+- id: osprey-daylite-13l-polyester-300d-recycled-ripstop
   name: Daylite 13L
-  short_name: 300D polyester
+  short_name: 300D ripstop
   page: osprey-daylite-13l
   link:
     url: https://www.osprey.com/daylite-daylites21-794
@@ -46,8 +46,8 @@ variants:
     affiliate_url: null
   fabric:
     shell:
-    - polyester-300d-recycled
-    shell_as_written: "300D recycled polyester, PFC-free DWR"
+    - polyester-300d-recycled-ripstop
+    shell_as_written: "100% recycled 300D polyester w/ ripstop"
   volume_l: 13
   weight_g: 560
   dims_cm:
@@ -149,5 +149,5 @@ features:
   sources:
   - osprey-daylite-13l
   applies_to:
-  - osprey-daylite-13l-polyester-300d-recycled
+  - osprey-daylite-13l-polyester-300d-recycled-ripstop
 claims: []

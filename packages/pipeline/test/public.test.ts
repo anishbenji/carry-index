@@ -2984,7 +2984,7 @@ const approved: Record<string, { versions: string[]; comparison?: string }> = {
   "thule/thule-subterra-2-travel-backpack-26l": {
     versions: ["thule-subterra-2-travel-backpack-26l-800d-nylon-polyester"],
   },
-  "osprey/osprey-daylite-13l": { versions: ["osprey-daylite-13l-polyester-300d-recycled"] },
+  "osprey/osprey-daylite-13l": { versions: ["osprey-daylite-13l-polyester-300d-recycled-ripstop"] },
   "osprey/osprey-daylite-sling": {
     versions: ["osprey-daylite-sling-driftshade", "osprey-daylite-sling-polyester-300d-recycled"],
   },

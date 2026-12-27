@@ -7,4 +7,4 @@
 
 ### Changed
 
-- "Nylon by maker" adds the new bags, with new sections for Osprey and Piorama.
+- "Nylon by maker" adds the new bags, with a new section for Osprey.
