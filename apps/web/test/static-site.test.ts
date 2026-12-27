@@ -1237,15 +1237,17 @@ describe("staticSite", () => {
       models.filter((m) => m.builds.some((b) => b.shellFabrics.some((f) => fabric.test(f.style))));
     const aToZ = (a: string, b: string) => a.localeCompare(b, "en", { sensitivity: "base" });
     // Read off each version's main fabrics, so a mistake in the site's own fabric filter shows here.
+    const dcfBags = inFabric(/\b(?:DCF|Dyneema Composite Fabric)\b/i).length > 0;
     const families: Record<string, RegExp> = {
       canvas: /^canvas$/,
+      ...(dcfBags && { dcf: /^Dyneema Composite$/ }),
       ecopak: /^ECOPAK$/,
       graflyte: /^ALUULA$/,
       nylon: /^nylon$/,
       polyester: /^polyester$/,
-      uhmwpe: /^(?:ULTRA T?X|ALUULA|Axodyne|Ultradyne|Dyneema Composite)$/,
+      uhmwpe: /^(?:ULTRA(?: T?X)?|ALUULA|Axodyne|Ultradyne|Dyneema Composite)$/,
       "x-pac": /^X-Pac$/,
-      ultra: /^ULTRA T?X$/,
+      ultra: /^ULTRA(?: T?X)?$/,
     };
     const STATUS = /(?:^|, )(limited edition|discontinued)(?=, |$)/g;
     const listedOn = new Map<string, string[]>();
@@ -1390,11 +1392,7 @@ describe("staticSite", () => {
       const doc = parse(`fabrics/${id}.html`);
       const name = pages[id];
       const listsBags =
-        id === "graflyte" ||
-        id === "polyester" ||
-        id === "ultra" ||
-        (id === "dcf" && inFabric(/\b(?:DCF|Dyneema Composite Fabric)\b/i).length > 0) ||
-        name !== undefined;
+        id === "graflyte" || id === "polyester" || id === "ultra" || (id === "dcf" && dcfBags) || name !== undefined;
       expect(doc.querySelector("h2#fabric-bags") !== null, id).toBe(listsBags);
       expect(doc.querySelector('nav.toc a[href="#fabric-bags"]') !== null, id).toBe(listsBags);
       const said = [...doc.querySelectorAll("h2#fabric-bags + p")].filter(
@@ -1520,7 +1518,7 @@ describe("staticSite", () => {
     };
     const cited = (tag: string) => /\sdata-cite(?:=""|\s|>)/.test(tag);
     const anchors = (html: string) => [...html.matchAll(/(<a\b[^>]*>)([\s\S]*?)<\/a>/g)];
-    const isCopy = (anchor: RegExpMatchArray) => anchor[2]?.trim() === "archived copy";
+    const isCopy = (anchor: RegExpMatchArray) => anchor[2]?.replace("<wbr>", "").trim() === "archived copy";
     const sourceList = links(within(sources.get("fabrics/x-pac.html") ?? "", '<ol class="srclist">', "</ol>"));
     expect(sourceList.length).toBeGreaterThan(0);
     expect(sourceList.some(cited)).toBe(false);
