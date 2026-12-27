@@ -5,15 +5,12 @@ import { boxesHit, layoutScreenBags, placeLabels, wrapTwoLines } from "./place.t
 
 // Rounded up to tenths of a pixel, measured in Archivo 700 at 12px, starting at space.
 // The external still image can fall back to the device sans-serif.
-const advances = [
-  24, 37, 55, 72, 67, 117, 92, 31, 44, 44, 49, 77, 37, 40, 37, 36, 72, 72, 72, 72, 72, 72, 72, 72, 72, 72, 41, 41, 77,
-  77, 77, 74, 121, 87, 87, 89, 89, 82, 75, 97, 91, 37, 73, 88, 71, 105, 91, 96, 82, 96, 88, 82, 77, 90, 84, 116, 85, 84,
-  79, 42, 36, 42, 77, 63, 28, 70, 73, 69, 73, 71, 39, 73, 73, 32, 32, 69, 32, 107, 73, 74, 73, 73, 46, 67, 42, 73, 66,
-  96, 69, 66, 63, 48, 31, 48, 77,
-];
+// Each width is a character's code less 8: as a list of numbers they are 90 B more of the chart's script.
+const advances =
+  " -?PK}d'449U-0-,PPPPPPPPPP11UUUR\u0081__aaZSic-Q`OqchZh`ZUb\\|]\\W2,2UG$NQMQO/QQ((M(sQRQQ6K2QJhMJG8'8U";
 
 export const measureName = (name: string) =>
-  [...name].reduce((w, c) => w + (advances[c.charCodeAt(0) - 32] ?? 120), 0) / 10;
+  [...name].reduce((w, c) => w + (advances.charCodeAt(c.charCodeAt(0) - 32) || 128) - 8, 0) / 10;
 
 export type Shape = [string, Record<string, string | number>, (Shape[] | string)?];
 export const clamp = (x: number, a: number, b: number) => Math.min(b, Math.max(a, x));
@@ -299,14 +296,18 @@ export async function draw(
       at = mark(s),
       p = l?.[5]?.map((n, j) => (n + (at[j % 2] ?? 0)) / 10);
     const a: Shape[] = [];
-    for (const { x, y, w, h } of s.bars)
+    for (const { x, y, w, h } of s.bars) {
+      // Its rounded end is 3 px past the plot, which clips it: a flat end shows that the bar goes on.
+      const from = Math.max(x, L - 3),
+        width = Math.min(w - (from - x), R + 3 - from);
+      if (width < 0) continue;
       a.push([
         "rect",
         {
           class: "range-bar",
-          x,
+          x: from,
           y,
-          width: w,
+          width,
           height: h,
           rx: 2,
           stroke: "currentColor",
@@ -315,8 +316,11 @@ export async function draw(
           "stroke-opacity": 0.85,
         },
       ]);
+    }
     if (p) a.push(["path", { class: "leader", d: `M${p[0]} ${p[1]}L${p[2]} ${p[3]}`, stroke: "currentColor" }]);
     for (const d of s.dots.toReversed()) {
+      // No part of the largest mark shows from here.
+      if (d.x < L - 7 || d.x > R + 7) continue;
       const { r, y } = d,
         colour = paint(d.fabrics),
         attr = { class: "build-dot", fill: colour, stroke: paper, "stroke-width": 1.3 };
