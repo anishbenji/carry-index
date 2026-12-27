@@ -147,6 +147,31 @@ for (const scripts of [true, false]) {
   });
 }
 
+test("a bag that expands past its class is drawn at its opening size's scale, and each view can be seen whole", {
+  tag: "@once",
+}, async ({ page }) => {
+  await serve(page);
+  for (const width of [320, 390, 1280]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const path of [ROLL, PLAIN]) {
+      await page.goto(path);
+      const views = page.locator(".media .vw img");
+      await expect(views).toHaveCount(8);
+      for (const view of await views.all()) {
+        await view.evaluate((img) => img.scrollIntoView({ block: "center", inline: "center" }));
+        // A box on part of a pixel can be counted a hair short of whole.
+        await expect(view, `${path} at ${width} px, ${await view.getAttribute("alt")}`).toBeInViewport({ ratio: 0.99 });
+      }
+      if (width < 1280) continue;
+      // 440 and 620 mm, 600 mm being 192 px on a list and 1.4 times that on the page.
+      const fronts = await page
+        .locator(".media .view-front img")
+        .evaluateAll((images) => images.map((image) => Math.round(image.getBoundingClientRect().height)));
+      expect(fronts, path).toEqual([197, 278]);
+    }
+  }
+});
+
 test("the full-size viewer holds the chosen version's drawings, named, and gives focus back to the one last seen", async ({
   page,
 }) => {
