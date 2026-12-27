@@ -2,7 +2,7 @@
 
 Page: `/fabrics/nylon-makers` · written 26 Dec 2026.
 
-## Sources (46, numbered as on the page)
+## Sources (50, numbered as on the page)
 
 1. [ALPAKA — Materials](https://alpakagear.com/pages/materials)
 2. [ALPAKA — Flight Sling Pro](https://alpakagear.com/en-de/products/flight-sling-pro-2-5l)
@@ -46,7 +46,11 @@ Page: `/fabrics/nylon-makers` · written 26 Dec 2026.
 40. [Pioneer Carry — Panda Pack](https://pioneercarry.com/products/panda-pack)
 41. [Pioneer Carry — A4U Sling](https://pioneercarry.com/products/a4u-sling)
 42. [Scarters — Terminal T2 Backpack](https://scarters.com/products/terminal-t2-backpack-midnight-black)
-43. [ULA Equipment — Our Fabrics (fabrics page)](https://www.ula-equipment.com/fabrics/) — modified 2 Jan 2026
-44. [ULA Equipment — What's the difference between Ultra and Robic fabrics](https://www.ula-equipment.com/2025/03/05/whats-the-difference-between-ultra-and-robic-fabrics) — 5 Mar 2025
-45. [ULA Equipment — Dragonfly 30L](https://www.ula-equipment.com/product/dragonfly/)
-46. [ULA Equipment — Dragonfly 36L](https://www.ula-equipment.com/product/36l-robic-dragonfly/)
+43. [Thule — Subterra 2 Backpack 21L](https://www.thule.com/en-us/backpacks/laptop-backpacks/thule-subterra-backpack-21l-_-3205024)
+44. [Thule — Subterra 2 Backpack 27L](https://www.thule.com/en-us/backpacks/laptop-backpacks/thule-subterra-backpack-27l-_-3205027)
+45. [Thule — Subterra 2 Travel Backpack 26L](https://www.thule.com/en-us/backpacks/backpacking-travel-backpacks/thule-subterra-travel-backpack-26l-_-3205054)
+46. [Thule — Subterra 2 Convertible Carry-On 40L](https://www.thule.com/en-us/luggage/carry-on-luggage/thule-subterra-convertible-carry-on-_-3205057)
+47. [ULA Equipment — Our Fabrics (fabrics page)](https://www.ula-equipment.com/fabrics/) — modified 2 Jan 2026
+48. [ULA Equipment — What's the difference between Ultra and Robic fabrics](https://www.ula-equipment.com/2025/03/05/whats-the-difference-between-ultra-and-robic-fabrics) — 5 Mar 2025
+49. [ULA Equipment — Dragonfly 30L](https://www.ula-equipment.com/product/dragonfly/)
+50. [ULA Equipment — Dragonfly 36L](https://www.ula-equipment.com/product/36l-robic-dragonfly/)

@@ -1,0 +1,269 @@
+model:
+  id: bellroy-transit-workpack-20l
+  brand: bellroy
+  label: Transit Workpack 20L
+  family: Transit Workpack
+  category: backpack
+  sub_styles: [daypack]
+  carry_modes: [backpack_straps, hand]
+  use: [edc]
+  build_class: structured
+  drawings:
+  - file: drawings/bellroy-transit-workpack-20l/sketch/bellroy-transit-workpack-20l-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/bellroy-transit-workpack-20l/sketch/bellroy-transit-workpack-20l-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/bellroy-transit-workpack-20l/sketch/bellroy-transit-workpack-20l-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/bellroy-transit-workpack-20l/sketch/bellroy-transit-workpack-20l-sketch-side.svg
+    kind: drawing
+    view: side
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/bellroy-transit-workpack-20l/sketch/bellroy-transit-workpack-20l-sketch-open.svg
+    kind: drawing
+    view: open
+    label: Main compartment
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews:
+  - source: nomads-nation-bellroy-transit-workpack-20l
+    covers: "Looks small when worn, with enough room for daily work gear. The pockets take space from the main compartment."
+    used_for: []
+  - source: aspire-review-bellroy-transit-workpack-20l
+    covers: "Fills up quickly once gym clothes go in."
+    used_for: []
+  pitch:
+    text: "A work backpack with space beside your laptop for a compact cable pouch."
+    basis: ours
+    decided: '2026-12-26'
+    source: bellroy-transit-workpack-20l
+variants:
+- id: bellroy-transit-workpack-20l-recycled-dura-weave
+  name: Transit Workpack 20L
+  short_name: Recycled Dura Weave
+  page: bellroy-transit-workpack-20l
+  link:
+    url: https://bellroy.com/products/transit-workpack?size=20l
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell:
+    - recycled-dura-weave
+    shell_as_written: Recycled Dura Weave
+  volume_l: 20
+  weight_g: 950
+  dims_cm:
+    h: 49
+    w: 36
+    d: 15
+  as_written:
+    weight: 33.5oz
+    volume: 20L
+    dims: "External Dimensions 19.3 × 14.2 × 5.9in"
+  shoulder_strap:
+    cm: [45, 82]
+    in: [17.7, 32.3]
+  laptop:
+    max_in: 16
+  units:
+    weight:
+      metric: { g: 950, from: maker }
+      imperial: { lb: 2.09, shown: 33.5 oz, from: maker }
+    dims:
+      metric: { cm: [49, 36, 15], from: maker }
+      imperial: { in: [19.3, 14.2, 5.9], from: maker }
+  price:
+    amount: 189
+    currency: USD
+    seller: bellroy
+  warranty: Bellroy covers faults in materials and workmanship for 6 years.
+  colourways:
+  - name: Black
+    shell: recycled-dura-weave
+  - name: Nightsky
+    shell: recycled-dura-weave
+  - name: Olive
+    shell: recycled-dura-weave
+  - name: Stone
+    shell: recycled-dura-weave
+  checks:
+  - date: '2026-12-25'
+    source: bellroy-transit-workpack-20l
+    basis: page
+    method: Maker page for this size in the US view (oz, inches, USD), and the catalogue record behind that page for style BTWB (g, cm). Unlabelled dimensions read as H × W × D.
+    fields:
+    - name
+    - fabric.shell
+    - volume_l
+    - weight_g
+    - dims_cm
+    - price
+    - warranty
+    - colourways
+    - shoulder_strap
+    - laptop
+  card:
+    opens:
+      value: clamshell
+      words: "Clamshell"
+      basis: page
+      source: bellroy-transit-workpack-20l
+      read: '2026-12-25'
+      quote: "Full-zip clamshell opening"
+    laptop_access:
+      value: own_compartment
+      basis: page
+      source: bellroy-transit-workpack-20l
+      read: '2026-12-25'
+      quote: "Separate laptop section holds devices up to 16”"
+    laptop_fits: null
+    zips:
+    - words: "Coated YKK zips on the main and tech sections"
+      basis: page
+      source: bellroy-transit-workpack-20l
+      read: '2026-12-25'
+      quote: "The YKK zippers on the main and tech sections are coated, adding extra water-resistance."
+    max_load: null
+    hip_belt: null
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets:
+      value:
+        count: 1
+        kind: external
+      basis: page
+      source: bellroy-transit-workpack-20l
+      read: '2026-12-25'
+      quote: "External side water bottle pocket"
+    hidden_pocket: null
+    luggage_pass_through:
+      value: true
+      basis: page
+      source: bellroy-transit-workpack-20l
+      read: '2026-12-25'
+      quote: "A vertical luggage pass-through orients your bag horizontally for solid balance"
+- id: bellroy-transit-workpack-20l-baida-nylon
+  name: Transit Workpack 20L
+  short_name: Baida Nylon
+  page: bellroy-transit-workpack-20l
+  link:
+    url: https://bellroy.com/products/transit-workpack?size=20l
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell:
+    - baida-nylon
+    shell_as_written: Baida Nylon
+  volume_l: 20
+  weight_g: 950
+  dims_cm:
+    h: 49
+    w: 36
+    d: 15
+  as_written:
+    weight: 33.5oz
+    volume: 20L
+    dims: "External Dimensions 19.3 × 14.2 × 5.9in"
+  shoulder_strap:
+    cm: [45, 82]
+    in: [17.7, 32.3]
+  laptop:
+    max_in: 16
+  units:
+    weight:
+      metric: { g: 950, from: maker }
+      imperial: { lb: 2.09, shown: 33.5 oz, from: maker }
+    dims:
+      metric: { cm: [49, 36, 15], from: maker }
+      imperial: { in: [19.3, 14.2, 5.9], from: maker }
+  price:
+    amount: 189
+    currency: USD
+    seller: bellroy
+  warranty: Bellroy covers faults in materials and workmanship for 6 years.
+  colourways:
+  - name: Bronze
+    shell: baida-nylon
+  checks:
+  - date: '2026-12-25'
+    source: bellroy-transit-workpack-20l
+    basis: page
+    method: Maker page for this size in the US view (oz, inches, USD), and the catalogue record behind that page for style BTWB (g, cm). Unlabelled dimensions read as H × W × D.
+    fields:
+    - name
+    - fabric.shell
+    - volume_l
+    - weight_g
+    - dims_cm
+    - price
+    - warranty
+    - colourways
+    - shoulder_strap
+    - laptop
+  card:
+    opens:
+      value: clamshell
+      words: "Clamshell"
+      basis: page
+      source: bellroy-transit-workpack-20l
+      read: '2026-12-25'
+      quote: "Full-zip clamshell opening"
+    laptop_access:
+      value: own_compartment
+      basis: page
+      source: bellroy-transit-workpack-20l
+      read: '2026-12-25'
+      quote: "Separate laptop section holds devices up to 16”"
+    laptop_fits: null
+    zips:
+    - words: "Coated YKK zips on the main and tech sections"
+      basis: page
+      source: bellroy-transit-workpack-20l
+      read: '2026-12-25'
+      quote: "The YKK zippers on the main and tech sections are coated, adding extra water-resistance."
+    max_load: null
+    hip_belt: null
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets:
+      value:
+        count: 1
+        kind: external
+      basis: page
+      source: bellroy-transit-workpack-20l
+      read: '2026-12-25'
+      quote: "External side water bottle pocket"
+    hidden_pocket: null
+    luggage_pass_through:
+      value: true
+      basis: page
+      source: bellroy-transit-workpack-20l
+      read: '2026-12-25'
+      quote: "A vertical luggage pass-through orients your bag horizontally for solid balance"
+features:
+- id: bellroy-transit-workpack-20l-feature
+  text: "The pack slides sideways onto a suitcase so it sits low on a short case."
+  scope: design
+  status: approved
+  sources:
+  - bellroy-transit-workpack-20l
+  applies_to:
+  - bellroy-transit-workpack-20l-recycled-dura-weave
+  - bellroy-transit-workpack-20l-baida-nylon
+claims: []

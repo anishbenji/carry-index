@@ -1,0 +1,157 @@
+model:
+  id: thule-subterra-2-backpack-27l
+  brand: thule
+  label: Subterra 2 Backpack 27L
+  family: Subterra 2
+  category: backpack
+  sub_styles:
+  - daypack
+  carry_modes:
+  - backpack_straps
+  - hand
+  use:
+  - edc
+  - travel
+  build_class: structured
+  drawings:
+  - file: drawings/thule-subterra-2-backpack-27l/sketch/thule-subterra-2-backpack-27l-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/thule-subterra-2-backpack-27l/sketch/thule-subterra-2-backpack-27l-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/thule-subterra-2-backpack-27l/sketch/thule-subterra-2-backpack-27l-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/thule-subterra-2-backpack-27l/sketch/thule-subterra-2-backpack-27l-sketch-open.svg
+    kind: drawing
+    view: open
+    label: Front pocket
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews: []
+  pitch:
+    text: "A commuter backpack for a 16-inch MacBook and its charger."
+    basis: ours
+    decided: '2026-12-26'
+    source: thule-subterra-2-backpack-27l
+variants:
+- id: thule-subterra-2-backpack-27l-800d-nylon-polyester
+  name: Subterra 2 Backpack 27L
+  page: thule-subterra-2-backpack-27l
+  link:
+    url: https://www.thule.com/en-us/backpacks/laptop-backpacks/thule-subterra-backpack-27l-_-3205027
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell:
+    - thule-800d-nylon-polyester
+    shell_as_written: bluesign approved 800D nylon/polyester
+  volume_l: 27
+  weight_g: 1000
+  dims_cm:
+    h: 48
+    w: 34
+    d: 22
+  as_written:
+    weight: 1 kg; 2.1 lb
+    volume: 27 L
+    dims: Dimensions (LxWxH) 34.0 x 22.0 x 48.0 cm; 13.4 x 8.7 x 18.9 in
+  laptop:
+    max_in: 16
+  units:
+    weight:
+      metric:
+        g: 1000
+        from: maker
+      imperial:
+        lb: 2.2
+        from: converted
+    dims:
+      metric:
+        cm:
+        - 48
+        - 34
+        - 22
+        from: maker
+      imperial:
+        in:
+        - 18.9
+        - 13.4
+        - 8.7
+        from: maker
+  price:
+    amount: 169.95
+    currency: USD
+    seller: thule
+  warranty: Limited lifetime in the US.
+  colourways:
+  - name: Black
+    shell: thule-800d-nylon-polyester
+  - name: Dark slate
+    shell: thule-800d-nylon-polyester
+  - name: Vetiver gray
+    shell: thule-800d-nylon-polyester
+  checks:
+  - date: '2026-12-25'
+    source: thule-subterra-2-backpack-27l
+    basis: page
+    method: Maker pages for every colour of this size; US page for lb, inches and USD, UK page for kg and cm. LxWxH reordered to height, width, depth.
+    note: "Thule rounds both weights; its 2.1 lb is too far from its 1 kg to print beside it, so the pounds here are converted."
+    fields:
+    - name
+    - fabric.shell
+    - volume_l
+    - weight_g
+    - dims_cm
+    - price
+    - colourways
+    - laptop
+  - date: '2026-12-26'
+    source: thule-warranty-us
+    basis: page
+    method: 'US warranty page: Limited Lifetime for the Thule product types that cover this bag.'
+    fields: [warranty]
+  card:
+    opens: null
+    luggage_pass_through:
+      value: true
+      basis: page
+      source: thule-subterra-2-backpack-27l
+      read: '2026-12-25'
+      quote: Luggage pass-through strap
+    laptop_access:
+      value: side_zip
+      basis: page
+      source: thule-subterra-2-backpack-27l
+      read: '2026-12-25'
+      quote: Quickly access laptop using the side-access zipper
+    hip_belt: null
+    load_lifters: null
+    frame_sheet: null
+    max_load: null
+    laptop_fits: null
+    zips: []
+    bottle_pockets: null
+    hidden_pocket: null
+features:
+- id: thule-subterra-2-backpack-27l-feature
+  text: "A side zip lets you slide the laptop out while the top stays shut."
+  scope: design
+  status: approved
+  sources:
+  - thule-subterra-2-backpack-27l
+  applies_to:
+  - thule-subterra-2-backpack-27l-800d-nylon-polyester
+claims: []
