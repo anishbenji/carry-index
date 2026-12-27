@@ -2127,13 +2127,15 @@ dyneema-composite-fabric-5-0oz:
   family: Dyneema Composite
   fibre: UHMWPE
   construction: 5.0 oz; style number and face fabric not stated
-  uhmwpe_role: not-published
+  uhmwpe_role: fibre-layer
   uhmwpe_content:
     published: false
     source: https://www.dsptch.com/products/cinch-tote-dyneema
   in_uhmwpe_section:
-    decision: undecided
-  note: UHMWPE. DSPTCH gives only the weight and the name.
+    decision: in
+    reasons: The owner's call, 27 Dec 2026. DSPTCH sells the fabric by its Dyneema name, and Dyneema Composite Fabric is built on a layer of UHMWPE fibres.
+    decided: '2026-12-27'
+  note: UHMWPE. DSPTCH gives only the weight and the name. The role is that of Dyneema Composite Fabric in general.
   checks:
     - date: '2026-12-27'
       source: dsptch-cinch-tote-dyneema
@@ -2645,3 +2647,164 @@ patagonia-400d-recycled-polyester-ripstop:
     method: Maker's product page
     fields:
     - name_as_written
+tom-bihn-ballistic-nylon-630d:
+  name: 630 Denier 2x2 High Tenacity Ballistic Nylon
+  maker: TOM BIHN; mill not stated
+  family: nylon
+  fibre: high tenacity nylon, Invista Cordura yarns
+  construction: 630 denier 2x2 basket weave in twisted yarns, urethane-coated inside with C0 DWR outside, 10.5 oz/yd²
+    (360 g/m²)
+  uhmwpe_role: none
+  uhmwpe_content:
+    published: false
+  in_uhmwpe_section:
+    decision: not-applicable
+  checks:
+    - date: '2026-12-27'
+      source: tom-bihn-materials
+      basis: page
+      method: Maker's materials page
+      fields:
+        - name
+        - uhmwpe_role
+        - uhmwpe_content
+tom-bihn-ballistic-nylon-1050d:
+  name: 1050 Denier High Tenacity Ballistic Nylon
+  maker: TOM BIHN; mill not stated
+  family: nylon
+  fibre: Type 6,6 high tenacity nylon
+  construction: 1050 denier ballistic weave, urethane-coated inside with DWR outside
+  uhmwpe_role: none
+  uhmwpe_content:
+    published: false
+  in_uhmwpe_section:
+    decision: not-applicable
+  checks:
+    - date: '2026-12-27'
+      source: tom-bihn-materials
+      basis: page
+      method: Maker's materials page
+      fields:
+        - name
+        - uhmwpe_role
+        - uhmwpe_content
+tom-bihn-spectron-420d:
+  name: 420 Denier Spectron
+  maker: TOM BIHN; mill not stated
+  family: nylon
+  fibre: nylon with a UHMWPE ripstop grid
+  construction: 420 denier nylon with a 400 denier Spectra grid, polyurethane-coated inside with C0 DWR outside
+  uhmwpe_role: grid-only
+  uhmwpe_content:
+    published: false
+    statement: The UHMWPE is only the grid. The page prints "420 (nylon base) / 400 (Spectra® UHMWPE grid)" and
+      gives no percentage.
+    source: https://www.tombihn.com/pages/materials
+  in_uhmwpe_section:
+    decision: out
+    reasons: The UHMWPE is only a ripstop grid in a nylon weave. The owner ruled on 11 Dec 2026 that Spectron sits
+      with nylon.
+    decided: '2026-12-11'
+  checks:
+    - date: '2026-12-27'
+      source: tom-bihn-materials
+      basis: page
+      method: Maker's materials page
+      fields:
+        - name
+        - uhmwpe_role
+        - uhmwpe_content
+x-pac-rx30:
+  name: X-Pac RX-30
+  maker: Dimension-Polyant
+  family: X-Pac
+  fibre: 100% post-consumer recycled polyester
+  construction: 300 denier face with an interior polyester film and C0 DWR outside
+  uhmwpe_role: none
+  uhmwpe_content:
+    published: false
+  in_uhmwpe_section:
+    decision: not-applicable
+  checks:
+    - date: '2026-12-27'
+      source: tom-bihn-materials
+      basis: page
+      method: Maker's materials page
+      fields:
+        - name
+        - uhmwpe_role
+        - uhmwpe_content
+fjallraven-g-1000-heavyduty:
+  name: G-1000 HeavyDuty
+  maker: Fjällräven; mill not stated
+  family: polyester
+  fibre: 65% recycled polyester, 35% organic cotton
+  construction: Woven polyester and cotton
+  uhmwpe_role: none
+  uhmwpe_content:
+    published: false
+  in_uhmwpe_section:
+    decision: not-applicable
+  checks:
+    - date: '2026-12-27'
+      source: fjallraven-raven-20
+      basis: page
+      method: Material line on the maker's product page
+      fields:
+        - name
+        - uhmwpe_role
+polyester-600d-recycled:
+  name: 600D recycled polyester
+  maker: Mill not stated
+  family: polyester
+  fibre: 100% recycled polyester
+  uhmwpe_role: none
+  uhmwpe_content:
+    published: false
+  in_uhmwpe_section:
+    decision: not-applicable
+  checks:
+    - date: '2026-12-27'
+      source: fjallraven-skule-28
+      basis: page
+      method: Material line on the maker's product page
+      fields:
+        - name
+        - uhmwpe_role
+nylon-500d-recycled:
+  name: 500D recycled nylon
+  maker: Mill not stated
+  family: nylon
+  fibre: 100% recycled polyamide
+  uhmwpe_role: none
+  uhmwpe_content:
+    published: false
+  in_uhmwpe_section:
+    decision: not-applicable
+  checks:
+    - date: '2026-12-27'
+      source: fjallraven-farden-carry-on-pack-42
+      basis: page
+      method: Material line on the maker's product page
+      fields:
+        - name
+        - uhmwpe_role
+nylon-poly-420d-dot-grid:
+  name: 420D Nylon/Poly Dot Grid
+  maker: Mill not stated
+  family: nylon
+  construction: 420D nylon and polyester with a dot grid, DWR coating; shares not stated
+  uhmwpe_role: none
+  uhmwpe_content:
+    published: false
+    source: https://www.dsptch.com/products/ruckpack-dot-grid
+  in_uhmwpe_section:
+    decision: not-applicable
+  note: DSPTCH prints "Nylon/Poly" and no shares. Family nylon follows the fibre named first.
+  checks:
+    - date: '2026-12-10'
+      source: dsptch-ruckpack-dot-grid
+      basis: page
+      method: Maker material specification
+      fields:
+        - name_as_written
