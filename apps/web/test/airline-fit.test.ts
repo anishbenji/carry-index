@@ -3,10 +3,11 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { fitAssets, pack, packBag } from "../build/fit.ts";
+import { sizesFile } from "../../../packages/deploy/src/airline-sizes.ts";
+import { fitAssets, pack, packBag, SIZES_FILES, sizesFiles } from "../build/fit.ts";
 import type { Piece, Row } from "../src/scripts/airlines.ts";
 import airlines, { compare } from "../src/scripts/airlines.ts";
-import { add, checkedDate, matching, SIZES_FILES, sizesFile, speaker, unpack } from "../src/scripts/fit.ts";
+import { add, checkedDate, matching, speaker, unpack } from "../src/scripts/fit.ts";
 
 it("builds pinned summary and rules descriptors whose hex paths and SRI digests match emitted bytes", () => {
   const base = mkdtempSync(join(tmpdir(), "cj-fit-assets-"));
@@ -57,7 +58,7 @@ it("builds pinned summary and rules descriptors whose hex paths and SRI digests 
         integrity: `sha256-${sizesHash.toString("base64")}`,
       });
     }
-    const holding = parsedSummary.sizes[sizesFile("sample")];
+    const holding = parsedSummary.sizes[sizesFile("sample", SIZES_FILES)];
     expect(JSON.parse(files.get(holding?.url.slice(1) as string) as string)).toEqual({ sample: [] });
   } finally {
     rmSync(base, { recursive: true, force: true });
@@ -420,7 +421,7 @@ it("leaves the rules file as it was when a bag is added, and changes only the on
     const changed = (after.sizes as { url: string }[]).flatMap(({ url }, i) =>
       url === before.sizes[i].url ? [] : [i],
     );
-    expect(changed).toEqual([sizesFile("one-more-bag")]);
+    expect(changed).toEqual([sizesFile("one-more-bag", SIZES_FILES)]);
     const held = (after.sizes as { url: string }[]).flatMap(({ url }) =>
       Object.keys(JSON.parse(after.files.get(url.slice(1)))),
     );
@@ -428,6 +429,35 @@ it("leaves the rules file as it was when a bag is added, and changes only the on
     expect(new Set(held)).toEqual(new Set([...slugs, "one-more-bag"]));
   } finally {
     rmSync(base, { recursive: true, force: true });
+  }
+});
+
+it("spreads bags evenly over the files of sizes, whatever the length of their names", () => {
+  // Names of nearly one length, as numbered bags are, then names that differ in their words alone.
+  const numbered = Array.from({ length: 600 }, (_, i) => `bag-${i + 1}`);
+  const makers = ["alpaka", "bellroy", "thule", "ula", "aer", "evergoods"];
+  const kinds = [
+    "pack",
+    "sling",
+    "tote",
+    "duffel",
+    "pouch",
+    "daypack",
+    "tech-pack",
+    "travel-pack",
+    "tote-pack",
+    "hip-bag",
+  ];
+  const named = makers.flatMap((maker) =>
+    kinds.flatMap((kind) => [...Array(10)].map((_, i) => `${maker}-${kind}-${5 * i + 5}l`)),
+  );
+  for (const slugs of [numbered, named]) {
+    const parts = sizesFiles(Object.fromEntries(slugs.map((slug) => [slug, []])));
+    const counts = parts.map((part) => Object.keys(part).length);
+    expect(slugs).toHaveLength(600);
+    const even = slugs.length / SIZES_FILES;
+    expect(Math.max(...counts), counts.join("/")).toBeLessThanOrEqual(even * 1.25);
+    expect(Math.min(...counts), counts.join("/")).toBeGreaterThanOrEqual(even * 0.75);
   }
 });
 

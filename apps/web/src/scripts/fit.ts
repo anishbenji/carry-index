@@ -1,3 +1,4 @@
+import { sizesFile } from "../../../../packages/deploy/src/airline-sizes.ts";
 import type { Bag, Pair, Piece, Row } from "./airlines.ts";
 import type { VerifiedAsset } from "./verified-asset.ts";
 import { add, adoptStyle, verifiedText } from "./verified-asset.ts";
@@ -42,12 +43,6 @@ export function unpack({ rows, ...rest }: Packed, versions: PackedBag): Rules {
 }
 
 export { add };
-
-/** Enough that a reader's share of the bags stays small at 600 of them, and few enough that naming the files adds little
- * to the summary, which readers who never open the airline list download too. */
-export const SIZES_FILES = 4;
-/** Which of those files holds a bag. The build and the page both ask here, so they cannot disagree. */
-export const sizesFile = (slug: string) => slug.length % SIZES_FILES;
 
 /** The page names the summary, so that a new bag, which changes the file, leaves the scripts readers hold as they are. */
 export function summaryAsset(doc: Document): VerifiedAsset | undefined {
@@ -188,7 +183,7 @@ export function initFit(): () => void {
         const [module, data, bags] = await Promise.all([
           import("./airlines.ts"),
           load(rules),
-          load(sizes[sizesFile(slug)]),
+          load(sizes[sizesFile(slug, sizes.length)]),
         ]);
         adoptStyle(document, data.css);
         reset = module.default(panel, unpack(data, bags[slug]), version, add, draw, checkedDate, speaker, matching);

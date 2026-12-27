@@ -13,6 +13,7 @@ import {
   largestPassingSize,
   loadRouteBudgets,
 } from "../../../packages/checks/src/route-budgets.ts";
+import { SIZES_FILES, sizesFiles } from "../build/fit.ts";
 import { postOf } from "../build/journal.ts";
 import { CARDS_IN_HTML, fabricLists, isBackpack } from "../build/later-cards.ts";
 import * as inputs from "../build/load-site.ts";
@@ -22,8 +23,8 @@ import { loadRenderer } from "../build/static-site.ts";
 import { openingKey } from "../src/drawing-sets.ts";
 import { tiltedCss } from "../src/drawings.ts";
 import { backpackFallbacks } from "../src/routes.ts";
-import { SIZES_FILES } from "../src/scripts/fit.ts";
 import config from "../vite.config.ts";
+import { manyBags } from "./many-bags.ts";
 import { shareDrawings } from "./share-drawings.ts";
 
 // Cloudflare's edge Brotli output varies by ~80 B; keep at least 150 B under the 14,000 B learn budget.
@@ -119,8 +120,18 @@ it("keeps both airline downloads and all four parts of the bag stylesheet within
   for (const encoding of ["gzip", "brotli"] as const) {
     expect(styles.reduce((sum, s) => sum + s[encoding], 0)).toBeLessThanOrEqual(10000);
     expect(compressed(summary)[encoding]).toBeLessThanOrEqual(airlineSummaryLimit(outDir));
-    expect(compressed(rules)[encoding]).toBeLessThanOrEqual(17000);
-    for (const file of sizes) expect(compressed(file)[encoding]).toBeLessThanOrEqual(17000);
+    // Opening the airline list downloads the rules and one file of sizes, so the limit is on the two together.
+    const most = (files: string[]) =>
+      compressed(rules)[encoding] + Math.max(...files.map((file) => compressed(file)[encoding]));
+    expect(most(sizes), encoding).toBeLessThanOrEqual(17000);
+    const real = Object.assign({}, ...sizes.map((file) => JSON.parse(file)));
+    // Several catalogues, because which bags share a file moves the largest by a few hundred bytes.
+    for (const seed of [1, 2, 3, 4, 5]) {
+      const many = sizesFiles(manyBags(real, 600, seed));
+      expect(many.flatMap((part) => Object.keys(part))).toHaveLength(600);
+      const all = most(many.map((part) => JSON.stringify(part)));
+      expect(all, `${encoding} at 600 bags, seed ${seed}`).toBeLessThanOrEqual(17000);
+    }
   }
 });
 
