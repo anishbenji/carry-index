@@ -17,7 +17,7 @@ Some makers name a nylon of their own, such as Versa Shell or Axoflux. Others us
 
 ## CODEOFBELL {#codeofbell}
 
-- **re/cor RN66 nylon:** a recycled CORDURA nylon *(maker claim)* [^7].
+- **re/cor RN66 nylon and X-Pac:** a recycled CORDURA nylon body with an X-Pac front *(maker claim)* [^7].
 
 ## Cotopaxi {#cotopaxi}
 
