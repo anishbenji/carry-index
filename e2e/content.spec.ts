@@ -114,7 +114,14 @@ test("sitemap.xml lists home, the listing, every public bag page and every conte
   for (const path of new Set([...paths, "/bags", "/backpacks"])) {
     const response = await page.request.get(path);
     expect(response.status(), path).toBe(200);
-    const images = [...(await response.text()).matchAll(/<meta property="og:image" content="([^"]+)">/g)];
+    const html = await response.text();
+    // The gate after a deploy refuses any other query on the site's own addresses.
+    const queries = [...html.matchAll(/ src="([^"]+)"/g)]
+      .map((found) => new URL(found[1] ?? "", ORIGIN))
+      .filter((url) => url.origin === ORIGIN && url.search !== "")
+      .filter((url) => !(url.pathname.startsWith("/drawings/") && /^\?v=[0-9a-f]{6}$/.test(url.search)));
+    expect(queries.map(String), path).toEqual([]);
+    const images = [...html.matchAll(/<meta property="og:image" content="([^"]+)">/g)];
     expect(images, path).toHaveLength(1);
     const url = images[0]?.[1] ?? "";
     expect(url, path).toMatch(/^https:\/\/carryjournal\.com\/assets\/og-[0-9a-f]{12}\.png$/);
@@ -261,30 +268,26 @@ test("every same-site link on the content pages resolves, to an element when it 
     }
   }
   expect(sawContactMailto).toBe(true);
-  // Every bag adds a linked page, so these are fetched and parsed, not opened. The parser runs on a blank page because
-  // the site's Trusted Types rule refuses it.
+  // Every bag adds a linked page, so all are fetched and only those with linked anchors are opened, below. The parser
+  // runs on a blank page because the site's Trusted Types rule refuses it.
   await page.goto("about:blank");
-  const kinds = new Map<string, { path: string; anchors: Set<string> }>();
   for (const [path, anchors] of internal) {
     const response = await page.request.get(path);
     expect(response.status(), path).toBe(200);
     if (anchors.size === 0) continue;
-    const html = await response.text();
-    const scripts = [...new Set(html.match(/\/assets\/[\w-]+\.js/g))].join(" ");
-    if (anchors.size > (kinds.get(scripts)?.anchors.size ?? 0)) kinds.set(scripts, { path, anchors });
     const missing = await page.evaluate(
       ({ html, ids }) => {
         const linked = new DOMParser().parseFromString(html, "text/html");
         return ids.filter((id) => !linked.getElementById(id));
       },
-      { html, ids: [...anchors] },
+      { html: await response.text(), ids: [...anchors] },
     );
     expect(missing, path).toEqual([]);
   }
-  // A script can still remove an element the served page has. Pages that name the same scripts are one kind, and one of
-  // each, the one with the most linked anchors, is opened. The scripts start after the load event, so `goto` alone is too early.
-  for (const { path, anchors } of kinds.values()) {
-    await gotoReady(page, path);
+  // A script can still remove an element the served page has. The scripts start after the load event, so `goto` alone is too early.
+  for (const [path, anchors] of internal) {
+    if (anchors.size === 0) continue;
+    expect((await gotoReady(page, path))?.status(), path).toBe(200);
     const removed = await page.evaluate((ids) => ids.filter((id) => !document.getElementById(id)), [...anchors]);
     expect(removed, `${path}, once its scripts have run`).toEqual([]);
   }

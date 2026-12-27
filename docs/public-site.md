@@ -861,14 +861,15 @@ its place as they are drawn; the tallest card's would push it thousands of pixel
 the system font text wraps differently, so a measurement must wait for the font. The reserves below are in pixels. At 320, 360, 700 and 900 px the reserve
 averages the metric and imperial means. At 1100 px each unit system has its own reserve. With scripts enabled,
 measure the default version of every card with its airline bars drawn, counting all of a list's numbered pages together.
-A combined list's own heights are in `build/card-heights.ts` and go to that list's pages alone; the others are in `listing.css`.
-Lists without their own measurement use the backpack values.
+The backpacks' and UHMWPE heights are in `listing.css`, the other lists' in `build/card-heights.ts`. Lists without their own
+measurement use the backpack values; `e2e/listing-heights.spec.ts` fails when a published list is 15 % or more off at 390 px.
 
 | Cards | 320 | 360 | 700 | 900 | 1100 metric | 1100 imperial |
 |---|---:|---:|---:|---:|---:|---:|
 | Without scripts | 2043 | 1947 | 1608 | 1398 | 1150 | 1131 |
 | Backpacks | 2354 | 2165 | 1995 | 1628 | 1333 | 1322 |
 | UHMWPE backpacks | 2695 | 2470 | 2202 | 1878 | 1528 | 1511 |
+| Nylon backpacks | 2114 | 1936 | 1855 | 1466 | 1204 | 1185 |
 | Slings, crossbodies and hip packs | 1789 | 1628 | 1586 | 1214 | 1078 | 1070 |
 | Pouches | 1472 | 1384 | 1295 | 1009 | 940 | 949 |
 | Totes | 1871 | 1770 | 1913 | 1332 | 1279 | 1279 |

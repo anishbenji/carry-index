@@ -5,6 +5,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { loadDrawings } from "../apps/web/build/drawings.ts";
 import { isBackpack } from "../apps/web/build/later-cards.ts";
+import { combinedListings } from "../apps/web/src/directory.ts";
 import {
   bagPxPerMm,
   drawingScales,
@@ -16,6 +17,7 @@ import {
 import type { DrawingPanelSet } from "../apps/web/src/drawing-sets.ts";
 import { drawingPanels, openingKey, setKey } from "../apps/web/src/drawing-sets.ts";
 import { DRAWINGS, LISTING_FIT } from "../apps/web/src/drawings.ts";
+import { FABRIC_PAGES, listPath } from "../apps/web/src/routes.ts";
 import { modelSummary } from "../apps/web/src/view.ts";
 import type { PublicModel } from "../packages/schema/src/public.ts";
 
@@ -60,6 +62,13 @@ export function exportedModels(): readonly PublicModel[] {
     rmSync(dir, { recursive: true, force: true });
   }
 }
+
+/** The path of every list the site publishes, from its own data. */
+export const publishedLists = (): string[] => [
+  "/backpacks",
+  ...FABRIC_PAGES.map((fabric) => listPath({ fabric })),
+  ...combinedListings(exportedModels()).map(({ path }) => path),
+];
 
 /** The UHMWPE section's bags and versions, as the catalogue export lists them for `/backpacks/uhmwpe`. */
 export function exportedListing(): readonly PublicModel[] {
