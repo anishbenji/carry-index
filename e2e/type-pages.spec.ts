@@ -2,7 +2,6 @@ import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import { CARDS_IN_HTML } from "../apps/web/src/routes.ts";
-import { modelsByLightest } from "../apps/web/src/view.ts";
 import { exportedModels } from "./drawing-catalogue.ts";
 import { cardPages, gotoReady, paged, watch } from "./ready.ts";
 
@@ -25,9 +24,13 @@ const SHARED = [
   { type: "weekender", id: "weekenders", name: "Weekenders", list: "duffels", title: "Duffels and weekenders" },
 ] as const;
 const byText = (a: string, b: string) => a.localeCompare(b);
-/** The live bags of these types in the order their list opens in. */
+/** The live bags of these types in the order their list opens in: lightest first, then by name. */
 const live = (...types: string[]) =>
-  modelsByLightest(exportedModels().filter((model) => types.includes(model.category))).map(({ slug }) => slug);
+  exportedModels()
+    .filter((model) => types.includes(model.category) && model.builds.length > 0)
+    .map(({ slug, name, builds }) => ({ slug, name, low: Math.min(...builds.map((b) => b.weightGrams)) }))
+    .sort((a, b) => a.low - b.low || (a.name < b.name ? -1 : a.name > b.name ? 1 : byText(a.slug, b.slug)))
+    .map(({ slug }) => slug);
 /** The bags on a list's first page. */
 const first = (slugs: string[]) => slugs.slice(0, CARDS_IN_HTML);
 const visibleCards = (page: Page) =>
@@ -92,6 +95,7 @@ for (const { type, id, name, list, title } of SHARED)
     await link.click();
     await expect(page).toHaveURL(`/${list}?type=${type}`);
     await expect.poll(() => visibleCards(page)).toEqual(first(live(type)));
+    await expect(page.locator("[data-count]")).toContainText(`${live(type).length} of `);
     await page.goBack();
     await expect(page).toHaveURL("/bags");
     await expect.poll(async () => Math.abs((await top()) - before)).toBeLessThanOrEqual(1);
@@ -100,6 +104,7 @@ for (const { type, id, name, list, title } of SHARED)
     await page.goto(`/${list}#type=${type}`);
     await expect(page).toHaveURL(`/${list}?type=${type}`);
     await expect.poll(() => visibleCards(page)).toEqual(first(live(type)));
+    await expect(page.locator("[data-count]")).toContainText(`${live(type).length} of `);
     expect(errors).toEqual([]);
   });
 
@@ -136,13 +141,14 @@ for (const {
         for (const image of await card.locator(".listing-draw img").all())
           await expect.poll(() => image.evaluate((el) => (el as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
       }
+      // After the scroll: a card below the screen is not laid out until a reader comes near it.
+      const over = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+      expect(over, address).toBeLessThanOrEqual(0);
+      const results = await new AxeBuilder({ page })
+        .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"])
+        .analyze();
+      expect(results.violations, address).toEqual([]);
     }
-    await page.goto(`/${list}`);
-    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
-    const results = await new AxeBuilder({ page })
-      .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"])
-      .analyze();
-    expect(results.violations).toEqual([]);
     expect(errors).toEqual([]);
   });
 
@@ -155,6 +161,7 @@ test.describe("without scripts", () => {
       await page.goto("/bags");
       await page.locator(`#${list}-h a`).click();
       await expect(page).toHaveURL(`/${list}`);
+      expect(await visibleCards(page)).toEqual(first(live(...types)));
       await expectEveryPage(page, list, live(...types));
     }
     for (const { type, id, list, title } of SHARED) {

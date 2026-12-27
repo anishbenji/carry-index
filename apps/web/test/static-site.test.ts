@@ -224,21 +224,21 @@ const uhmwpePages = (sources: Map<string, string>) =>
     .map(([, html]) => html)
     .join("");
 
-/** A list's bags in reading order, across all its numbered pages, and its table's, which a longer list keeps on /compare. */
+/** The bags on each page of a list, in reading order, and in the table on its own page and on /compare. */
 function listedBags(sources: Map<string, string>, list: string) {
   const { DOMParser } = new Window();
-  const bags = (files: string[], selector: string) =>
-    files.flatMap((file) =>
-      [...new DOMParser().parseFromString(sources.get(file) ?? "", "text/html").querySelectorAll(selector)].map(
-        (el) => el.getAttribute("data-model") ?? "",
-      ),
+  const bags = (file: string, selector: string) =>
+    [...new DOMParser().parseFromString(sources.get(file) ?? "", "text/html").querySelectorAll(selector)].map(
+      (el) => el.getAttribute("data-model") ?? "",
     );
   const number = (file: string) => Number(/\/page\/(\d+)\.html$/.exec(file)?.[1]);
   const later = [...sources.keys()].filter((file) => file.startsWith(`${list}/page/`));
   const pages = [`${list}.html`, ...later.sort((a, b) => number(a) - number(b))];
+  const rows = "#table tbody tr[data-model]";
   return {
-    cards: bags(pages, ".cards > .card"),
-    rows: bags([`${list}.html`, `${list}/compare.html`], "#table tbody tr[data-model]"),
+    pages: pages.map((file) => bags(file, ".cards > .card")),
+    table: bags(`${list}.html`, rows),
+    compare: bags(`${list}/compare.html`, rows),
   };
 }
 
@@ -1180,8 +1180,15 @@ describe("staticSite", () => {
         .map(({ slug, name, builds }) => ({ slug, name, low: Math.min(...builds.map((b) => b.weightGrams)) }))
         .sort((a, b) => a.low - b.low || (a.name < b.name ? -1 : a.name > b.name ? 1 : a.slug.localeCompare(b.slug)))
         .map(({ slug }) => slug);
-      expect(listedBags(sources, list)).toEqual({ cards: slugs, rows: slugs });
-      const heading = live.length > CARDS_IN_HTML ? `${title} · Page 1` : title;
+      const split = slugs.length > CARDS_IN_HTML;
+      expect(listedBags(sources, list)).toEqual({
+        pages: Array.from({ length: Math.ceil(slugs.length / CARDS_IN_HTML) }, (_, i) =>
+          slugs.slice(i * CARDS_IN_HTML, (i + 1) * CARDS_IN_HTML),
+        ),
+        table: split ? [] : slugs,
+        compare: split ? slugs : [],
+      });
+      const heading = split ? `${title} · Page 1` : title;
       expect(page.querySelector("h1")?.textContent?.trim()).toBe(heading);
       expect(page.querySelector("link[rel=canonical]")?.getAttribute("href")).toBe(`https://carryjournal.com/${list}`);
       expect(sources.get("sitemap.xml")).toContain(`<loc>https://carryjournal.com/${list}</loc>`);
@@ -1463,8 +1470,8 @@ describe("staticSite", () => {
 
   it("puts every fabric grade a listing card links to a fabric note in one of the listing's family cards (D-12)", async () => {
     const { sources } = await siteOf();
+    expect(fabricLinks(sources.get("backpacks/uhmwpe.html") ?? "").length).toBeGreaterThan(0);
     const linked = new Set(fabricLinks(uhmwpePages(sources)));
-    expect(linked.size).toBeGreaterThan(0);
     const covered = new Set<string>(FAMILIES.flatMap((f) => f.styles));
     // Assert a count with a fixed message so failures never print grade text to public CI logs.
     const uncovered = [...linked].filter((grade) => !covered.has(grade)).length;
