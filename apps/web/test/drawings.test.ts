@@ -1079,6 +1079,8 @@ describe("loadDrawings", () => {
       // Drawn as its photo has it, taller than the 60 mm published for these two; the X-Pac's 64 mm is near enough.
       "evergoods-civic-access-pouch-0-5l": ["civic-access-pouch-0-5l", "civic-access-pouch-0-5l-waxed-canvas"],
       "niid-neo-n1l": ["niid-neo-n1l-neo-shield"],
+      // Taller for its width in the maker's photo than its published size.
+      "patagonia-black-hole-duffel-40l": ["patagonia-black-hole-duffel-40l-900d"],
       "peak-design-travel-duffel-50l": ["travel-duffel-50l-versa-shell-600d", "travel-duffel-50l-x-pac-vx21"],
       "peak-design-travel-duffel-65l": ["travel-duffel-65l-versa-shell-600d"],
       "peak-design-travel-duffel-80l": ["travel-duffel-80l-versa-shell-600d"],

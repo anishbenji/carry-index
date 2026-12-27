@@ -367,6 +367,8 @@ const CROWDED: Partial<Record<string, number>> = {
   "bellroy-venture-sling-9l": 18,
   "fyro-citta-sling-3l": 4,
   "pioneer-carry-panda-pack-xl": 7,
+  "piorama-delta": 3,
+  "patagonia-black-hole-mini-mlc-30l": 14,
 };
 
 /** On a desktop, which shows every row at once, a back that starts a row stands under the front. */
