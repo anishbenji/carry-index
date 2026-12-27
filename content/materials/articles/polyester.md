@@ -54,6 +54,9 @@ In its 2024 article, nylon maker Ascend put nylon 6,6 at about 40,000 rubs again
 - **Minaal Picton v2 600D.** The shell of the [Crossbody 2.0](/bags/minaal-crossbody-2-0). Minaal says it's made from recycled plastic bottles *(maker claim)* [^58]. Pack Hacker calls it recycled polyester *(reviewer)* [^59]. An independent review calls it a 600D fabric made from recycled yarn *(reviewer)* [^60].
 - **Patagonia Black Hole 300D.** A recycled polyester ripstop with a recycled TPU film. It's the body of the [Micro MLC 22L](/bags/patagonia-black-hole-micro-mlc-22l), [Mini MLC 30L](/bags/patagonia-black-hole-mini-mlc-30l), [MLC 45L](/bags/patagonia-black-hole-mlc-45l) and Black Hole Packs [25L](/bags/patagonia-black-hole-pack-25l) and [32L](/bags/patagonia-black-hole-pack-32l) *(maker claim)* [^61][^62][^63][^64][^65].
 - **Patagonia Black Hole 900D.** A recycled polyester ripstop with a recycled TPU film, on the Black Hole Duffels [40L](/bags/patagonia-black-hole-duffel-40l), [55L](/bags/patagonia-black-hole-duffel-55l), [70L](/bags/patagonia-black-hole-duffel-70l) and [100L](/bags/patagonia-black-hole-duffel-100l) *(maker claim)* [^66][^67][^68][^69].
+- **Osprey Daylite 300D.** A 300-denier recycled polyester *(maker claim)* [^70][^71].
+- **Osprey Daylite 300D ripstop.** A 300-denier recycled polyester with a ripstop grid *(maker claim)* [^72][^73][^74][^75][^76][^77][^78].
+- **Osprey Driftshade 600D.** A heathered 600-denier recycled polyester *(maker claim)* [^79][^80].
 - **Polyester laminates.** X-Pac's RX line and ECOPAK put recycled polyester faces on laminates. See [X-Pac](/fabrics/x-pac#families) and [ECOPAK](/fabrics/ecopak).
 
 ## Recycled polyester {#recycled}

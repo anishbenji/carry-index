@@ -21,7 +21,7 @@ An independent fact-check on 23 Oct 2026 compared every number and claim on this
 
 - A reputable source on bottle-to-fibre vs textile-to-textile rPET, and on rPET vs virgin yarn quality.
 
-## Sources (69, numbered as on the page)
+## Sources (80, numbered as on the page)
 
 1. [Britannica — Polyethylene terephthalate](https://www.britannica.com/science/polyethylene-terephthalate)
 2. [Swicofil — Fibre density chart](https://www.swicofil.com/commerce/basic-information/yarn-manual/density-chart)
@@ -92,3 +92,14 @@ An independent fact-check on 23 Oct 2026 compared every number and claim on this
 67. [Patagonia — Black Hole Duffel 55L](https://www.patagonia.com.au/products/black-hole-duffel-55l-49343-smre)
 68. [Patagonia — Black Hole Duffel 70L](https://www.patagonia.com.au/products/black-hole-duffel-70l-49348-smre)
 69. [Patagonia — Black Hole Duffel 100L](https://www.patagonia.com.au/products/black-hole-duffel-100l-49353-smre)
+70. [Osprey — Daylite 13L](https://www.osprey.com/daylite-daylites21-794)
+71. [Osprey — Daylite Sling](https://www.osprey.com/daylitetm-sling-6)
+72. [Osprey — Daylite Plus 20L](https://www.osprey.com/daylite-plus-dayltpluss21-795)
+73. [Osprey — Daylite Expandable Travel Pack 26+6](https://www.osprey.com/daylitetm-expandable-travel-pack-26-6)
+74. [Osprey — Daylite Carry-On Travel Pack 35](https://www.osprey.com/daylitetm-carry-on-travel-pack-35)
+75. [Osprey — Daylite Carry-On Travel Pack 44](https://www.osprey.com/daylitetm-carry-on-travel-pack-44l)
+76. [Osprey — Daylite Duffel 30](https://www.osprey.com/daylitetm-duffel-30)
+77. [Osprey — Daylite Duffel 45](https://www.osprey.com/daylitetm-duffel-45)
+78. [Osprey — Daylite Duffel 60](https://www.osprey.com/daylitetm-duffel-60)
+79. [Osprey — Daylite Plus Driftshade](https://www.osprey.com/daylitetm-plus-driftshade-backpack)
+80. [Osprey — Daylite Sling Bag Driftshade](https://www.osprey.com/daylitetm-sling-bag-driftshade)
