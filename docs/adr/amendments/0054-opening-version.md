@@ -16,6 +16,7 @@
 - A bag can open on a version without photos of its own while a discontinued version or a limited edition has some. They
   show once that version is chosen.
 - A bag can open on a version that is not its lightest. Its rank and its lightest weight still come from its lightest
-  version.
+  version on sale, or from its lightest of all when nothing is on sale. A lighter discontinued version of a bag still on
+  sale does not count.
 - One bag published on 27 Dec 2026 opens on another version: the EVERGOODS Civic Travel Bag 26L, on the standard version
   and not on the lighter limited Ultra edition.
