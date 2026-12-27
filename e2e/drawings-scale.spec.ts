@@ -369,6 +369,7 @@ const CROWDED: Partial<Record<string, number>> = {
   "fyro-citta-sling-3l": 4,
   "pioneer-carry-panda-pack-xl": 7,
   "piorama-delta": 3,
+  "patagonia-black-hole-mini-mlc-30l": 14,
 };
 
 /** The same on a list, whose panel is narrower, in the drawings' own px before their zoom. */
