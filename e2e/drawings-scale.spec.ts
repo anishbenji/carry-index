@@ -683,8 +683,9 @@ for (const path of ["/backpacks", LISTING]) {
           const ref = reference(code);
           const recorded = recordedViews(slug);
           const hasIso = recorded.includes("iso");
-          // The last view drawn to scale: the back, or the side of a bag without one.
-          const last = recorded.includes("back") ? "back" : "side";
+          // The last view drawn to scale: the back, or the side of a bag without one, or the front of a front and ¾ alone.
+          const alone = recorded.length === 2 && recorded.includes("front") && hasIso;
+          const last = recorded.includes("back") ? "back" : alone ? "front" : "side";
           // Each pair's first view has the height line.
           const ruled = ref === "side" && last === "back" ? "back" : "front";
           await expect(strip.locator(`.view-${ref} img`)).toBeVisible();

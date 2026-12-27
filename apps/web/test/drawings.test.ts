@@ -838,14 +838,11 @@ describe("gridDrawing", () => {
     expect(gridDrawing(other)).toBe(other);
   });
 
-  it("redraws most of the committed drawings, so the test above checks the grid", () => {
-    const needed = Math.floor(committed.length / 2) + 1;
-    let redrawn = 0;
-    for (const { file } of committed) {
-      const { after, ungridded } = formsOf(file);
-      if (after !== ungridded && ++redrawn >= needed) break;
-    }
-    expect(redrawn).toBeGreaterThan(committed.length / 2);
+  // The grid is for filled outlines: a drawing with a stroke keeps its own lines, so it is not one the grid can redraw.
+  const filled = committed.filter(({ file }) => !/\bstroke="(?!none")/.test(formsOf(file).before));
+  it("redraws most of the committed drawings made of filled outlines, so the test above checks the grid", () => {
+    const redrawn = filled.filter(({ file }) => formsOf(file).after !== formsOf(file).ungridded);
+    expect(redrawn.length).toBeGreaterThan(filled.length * 0.8);
   });
 });
 
