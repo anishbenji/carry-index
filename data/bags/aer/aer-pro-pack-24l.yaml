@@ -1,0 +1,192 @@
+model:
+  id: aer-pro-pack-24l
+  brand: aer
+  label: Pro Pack 24L
+  family: Pro Pack
+  category: backpack
+  sub_styles:
+    - daypack
+  carry_modes:
+    - backpack_straps
+    - hand
+  use:
+    - edc
+  build_class: structured
+  drawings:
+  - file: drawings/aer-pro-pack-24l/sketch/aer-pro-pack-24l-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/aer-pro-pack-24l/sketch/aer-pro-pack-24l-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/aer-pro-pack-24l/sketch/aer-pro-pack-24l-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/aer-pro-pack-24l/sketch/aer-pro-pack-24l-sketch-side.svg
+    kind: drawing
+    view: side
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews:
+    - source: pack-hacker-aer-pro-pack-24l
+      covers: Uses its volume well. The straps are short for large frames. Updated 5 Dec 2023. Earns affiliate commission.
+      used_for: []
+    - source: alex-kwa-aer-pro-pack
+      covers: Compares the 20L and 24L. Essentials fit in the 24L with room for a jacket. 22 Dec 2023.
+      used_for: []
+  pitch:
+    text: "A daypack with room for a jacket alongside your work kit."
+    basis: ours
+    decided: '2026-12-27'
+    source: alex-kwa-aer-pro-pack
+variants:
+  - id: aer-pro-pack-24l-recor-840d
+    name: Pro Pack 24L
+    short_name: CORDURA re/cor
+    page: aer-pro-pack-24l
+    link:
+      url: https://aersf.com/products/pro-pack-24l
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell:
+        - aer-cordura-recor-840d
+      shell_as_written: 840D CORDURA® re/cor™ recycled nylon exterior (bluesign® approved)
+      lining: Soft woven recycled nylon lining for a premium look and feel (bluesign® approved)
+      other: YKK® zippers, Duraflex® hardware
+    volume_l: 24
+    weight_g: 1270
+    dims_cm:
+      h: 47
+      w: 31.5
+      d: 19
+    as_written:
+      weight: 2.8 lbs (US), 1.23 kg (UK)
+      volume: 24 L
+      dims: 'Height: 18.5” (47 cm) Width: 12.5” (31.5 cm) Depth: 7.5” (19 cm)'
+    laptop:
+      max_in: 16
+    price:
+      amount: 199
+      currency: USD
+      seller: aer
+    colourways:
+      - name: Black
+      - name: Olive
+    made_in: China
+    warranty: Lifetime warranty against defects in materials and workmanship
+    checks:
+      - date: '2026-12-27'
+        source: aer-pro-pack-24l
+        basis: page
+        method: Maker product page, US store
+        fields:
+          - name
+          - fabric.shell
+          - fabric.lining
+          - volume_l
+          - dims_cm
+          - colourways
+          - price
+          - laptop
+          - weight_g
+      - date: '2026-12-27'
+        source: pack-hacker-aer-pro-pack-24l
+        basis: page
+        method: 'Review specification table: Manufacturing Country, China'
+        fields:
+          - made_in
+      - date: '2026-12-27'
+        source: aer-warranty
+        basis: page
+        method: Brand-wide warranty page
+        fields:
+          - warranty
+    units:
+      weight:
+        metric:
+          g: 1270
+          from: converted
+        imperial:
+          lb: 2.8
+          from: maker
+      dims:
+        metric:
+          cm:
+            - 47
+            - 31.5
+            - 19
+          from: maker
+        imperial:
+          in:
+            - 18.5
+            - 12.5
+            - 7.5
+          from: maker
+    card:
+      opens:
+        value: clamshell_flat
+        words: Opens flat
+        basis: ours
+        decided: '2026-12-27'
+        looked_at:
+          - aer-pro-pack-24l
+      laptop_access:
+        value: own_compartment
+        basis: ours
+        decided: '2026-12-27'
+        looked_at:
+          - aer-pro-pack-24l
+      laptop_fits: null
+      zips:
+        - words: YKK® zippers
+          basis: page
+          source: aer-pro-pack-24l
+          read: '2026-12-27'
+          quote: YKK® zippers
+      max_load: null
+      hip_belt: null
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets:
+        value:
+          count: 2
+          kind: external
+        basis: page
+        source: aer-pro-pack-24l
+        read: '2026-12-27'
+        quote: Exterior water bottle pockets
+      hidden_pocket:
+        value: true
+        words: tracker
+        basis: page
+        source: aer-pro-pack-24l
+        read: '2026-12-27'
+        quote: Hidden smart tracker pocket
+      luggage_pass_through:
+        value: true
+        basis: page
+        source: aer-pro-pack-24l
+        read: '2026-12-27'
+        quote: Luggage handle pass-through
+features:
+  - id: aer-pro-pack-24l-feature
+    text: "A handle on the base lets you pull the pack off a rack even when the top faces away."
+    scope: design
+    status: approved
+    sources:
+      - aer-pro-pack-24l
+    applies_to:
+      - aer-pro-pack-24l-recor-840d
+claims: []

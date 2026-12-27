@@ -1,0 +1,141 @@
+model:
+  id: osprey-sojourn-porter-30l
+  brand: osprey
+  label: Sojourn Porter 30L
+  family: Sojourn Porter
+  category: backpack
+  sub_styles: [travel-pack]
+  carry_modes: [backpack_straps, hand]
+  use: [travel]
+  build_class: structured
+  drawings:
+  - file: drawings/osprey-sojourn-porter-30l/sketch/osprey-sojourn-porter-30l-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/osprey-sojourn-porter-30l/sketch/osprey-sojourn-porter-30l-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/osprey-sojourn-porter-30l/sketch/osprey-sojourn-porter-30l-sketch-open.svg
+    kind: drawing
+    view: open
+    label: Main compartment
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews:
+  - source: live-for-the-outdoors-osprey-sojourn-porter-30
+    covers: "Can expand into \"something which feels much larger than a 30L pack\", then cinch down for a budget airline sizer. That build was 17.5 in tall; this one is 20.1 in."
+    used_for: []
+  pitch:
+    text: "A backpack that opens like a duffel for short trips."
+    basis: ours
+    decided: '2026-12-26'
+    source: rei-osprey-sojourn-porter-30l
+variants:
+- id: osprey-sojourn-porter-30l-nylon-420d-recycled
+  name: Sojourn Porter 30L
+  short_name: 420D nylon
+  page: osprey-sojourn-porter-30l
+  link:
+    url: https://www.osprey.com/sojourn-portertm-30l-travel-pack
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell:
+    - nylon-420d-recycled
+    shell_as_written: "100% recycled 420D nylon, DWR treatment made without PFAS"
+  volume_l: 30
+  weight_g: 1220
+  dims_cm:
+    h: 51
+    w: 36
+    d: 27
+  as_written:
+    weight: "2.69 LBS."
+    volume: "30 L"
+    dims: "20.1H X 14.2W X 10.6D IN."
+  units:
+    weight:
+      metric: { g: 1220, from: maker }
+      imperial: { lb: 2.69, from: maker }
+    dims:
+      metric: { cm: [51, 36, 27], from: maker }
+      imperial: { in: [20.1, 14.2, 10.6], from: maker }
+  price:
+    amount: 175
+    currency: USD
+    seller: osprey
+  warranty: Osprey repairs or replaces a damaged bag at no cost.
+  colourways:
+  - name: Moss Green
+  - name: Barley Brown
+  - name: Black
+  - name: Deep Fig
+  checks:
+  - date: '2026-12-27'
+    source: osprey-all-mighty-guarantee
+    basis: page
+    method: "Osprey's US guarantee page, read in a browser."
+    fields: [warranty]
+  - date: '2026-12-27'
+    source: osprey-sojourn-porter-30l
+    basis: page
+    method: "Osprey US product page, read in a browser."
+    fields: [name, fabric.shell, volume_l, weight_g, dims_cm, price, colourways]
+  - date: '2026-12-27'
+    source: osprey-sojourn-porter-30l
+    basis: page
+    method: "Stock on Osprey's US product page."
+    fields: [colourways]
+    note: "All four colours were in stock on 27 Dec 2026."
+  card:
+    opens:
+      value: front_panel
+      words: Duffel-style opening
+      basis: page
+      source: osprey-sojourn-porter-30l
+      read: '2026-12-26'
+      quote: 'Reliable travel pack with large, duffel-style opening'
+    laptop_access:
+      value: own_compartment
+      basis: page
+      source: osprey-sojourn-porter-30l
+      read: '2026-12-26'
+      quote: 'Separate external-access laptop compartment keeps computer handy'
+    laptop_fits: null
+    zips: []
+    max_load: null
+    hip_belt:
+      value: included
+      words: stowable
+      basis: page
+      source: osprey-sojourn-porter-30l
+      read: '2026-12-26'
+      quote: 'Webbing hipbelt with padded hipwings adds stability and helps support load'
+    load_lifters:
+      value: true
+      basis: page
+      source: osprey-sojourn-porter-30l
+      read: '2026-12-26'
+      quote: 'Padded hipbelt and padded, shaped harness with sternum strap and load lifters deliver category-leading carry quality'
+    frame_sheet: null
+    bottle_pockets: null
+    hidden_pocket: null
+    luggage_pass_through: null
+features:
+- id: osprey-sojourn-porter-30l-feature
+  text: "Pull the padded sides in to stop a small load shifting about."
+  scope: design
+  status: approved
+  sources:
+  - rei-osprey-sojourn-porter-30l
+  applies_to:
+  - osprey-sojourn-porter-30l-nylon-420d-recycled
+claims: []

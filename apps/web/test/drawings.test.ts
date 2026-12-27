@@ -1084,6 +1084,7 @@ describe("loadDrawings", () => {
       "peak-design-travel-duffel-50l": ["travel-duffel-50l-versa-shell-600d", "travel-duffel-50l-x-pac-vx21"],
       "peak-design-travel-duffel-65l": ["travel-duffel-65l-versa-shell-600d"],
       "peak-design-travel-duffel-80l": ["travel-duffel-80l-versa-shell-600d"],
+      "piorama-adjustable-bag-a10": ["piorama-adjustable-bag-a10"],
       "thule-aion-sling-2l": ["thule-aion-sling-2l-waxed-p600-canvas"],
     };
     // Each version against the set it is drawn by: its own, or else the bag's; and the expanded set against that size.

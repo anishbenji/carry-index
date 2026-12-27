@@ -2233,3 +2233,123 @@ nylon-840d-recycled-ripstop:
     basis: page
     method: Shell 2 in the specs on the maker's UK page.
     fields: [name, uhmwpe_role]
+polyester-300d-recycled:
+  name: 300D recycled polyester
+  maker: Mill not stated
+  family: polyester
+  fibre: 100% recycled polyester
+  construction: 300-denier
+  uhmwpe_role: none
+  uhmwpe_content:
+    published: false
+    statement: Osprey lists the body as 100% recycled 300D polyester.
+    source: osprey-daylite-sling
+  in_uhmwpe_section:
+    decision: not-applicable
+    reasons: Recycled polyester; no UHMWPE is listed.
+  checks:
+  - date: '2026-12-10'
+    source: osprey-daylite-sling
+    basis: page
+    method: Materials on the maker's product page.
+    fields: [name, uhmwpe_role]
+polyester-300d-recycled-ripstop:
+  name: 300D recycled polyester ripstop
+  maker: Mill not stated
+  family: polyester
+  fibre: 100% recycled polyester
+  construction: 300-denier ripstop
+  uhmwpe_role: none
+  uhmwpe_content:
+    published: false
+    statement: Osprey lists the body as 100% recycled 300D polyester w/ ripstop.
+    source: osprey-daylite-plus-20l
+  in_uhmwpe_section:
+    decision: not-applicable
+    reasons: Recycled polyester; no UHMWPE is listed.
+  checks:
+  - date: '2026-12-10'
+    source: osprey-daylite-plus-20l
+    basis: page
+    method: Materials on the maker's product page.
+    fields: [name, uhmwpe_role]
+polyester-600d-recycled-heathered:
+  name: 600D recycled heathered polyester
+  maker: Mill not stated
+  family: polyester
+  fibre: 100% recycled polyester
+  construction: 600-denier heathered
+  uhmwpe_role: none
+  uhmwpe_content:
+    published: false
+    statement: Osprey lists the body as 100% recycled 600D heathered polyester.
+    source: osprey-daylite-plus-20l-driftshade
+  in_uhmwpe_section:
+    decision: not-applicable
+    reasons: Recycled polyester; no UHMWPE is listed.
+  checks:
+  - date: '2026-12-10'
+    source: osprey-daylite-plus-20l-driftshade
+    basis: page
+    method: Materials on the maker's product page.
+    fields: [name, uhmwpe_role]
+nylon-210d-recycled-high-tenacity:
+  name: 210D recycled high-tenacity nylon
+  maker: Mill not stated
+  family: nylon
+  fibre: 100% recycled nylon
+  construction: 210-denier high-tenacity
+  uhmwpe_role: none
+  uhmwpe_content:
+    published: false
+    statement: Osprey lists the body as 100% recycled 210D high-tenacity nylon.
+    source: osprey-farpoint-40
+  in_uhmwpe_section:
+    decision: not-applicable
+    reasons: Recycled nylon; no UHMWPE is listed.
+  checks:
+  - date: '2026-12-10'
+    source: osprey-farpoint-40
+    basis: page
+    method: Materials on the maker's product page.
+    fields: [name, uhmwpe_role]
+osprey-nanotough-630d-nylon:
+  name: NanoTough 630D nylon
+  maker: Osprey; mill not stated
+  family: nylon
+  fibre: 100% recycled nylon
+  construction: 630-denier high-tenacity ripstop, coated with carbonate
+  uhmwpe_role: none
+  uhmwpe_content:
+    published: false
+    statement: Osprey lists the body as 630D NanoTough, a 100% recycled high-tenacity nylon with ripstop, coated with carbonate.
+    source: osprey-transporter-expandable-travel-pack-26-6
+  in_uhmwpe_section:
+    decision: not-applicable
+    reasons: Recycled nylon; no UHMWPE is listed.
+  checks:
+  - date: '2026-12-10'
+    source: osprey-transporter-expandable-travel-pack-26-6
+    basis: page
+    method: Materials on the maker's product page.
+    fields: [name, uhmwpe_role]
+piorama-vinta-400d-nylon:
+  name: Vinta 400D nylon
+  maker: Piorama; mill not stated
+  family: nylon
+  fibre: Nylon
+  construction: 400-denier
+  uhmwpe_role: none
+  uhmwpe_content:
+    published: false
+    statement: Piorama lists 400D Vinta nylon on the Adjustable Bag A10.
+    source: piorama-adjustable-bag-a10
+  in_uhmwpe_section:
+    decision: not-applicable
+    reasons: Not a UHMWPE fabric.
+  checks:
+  - date: '2026-12-25'
+    source: piorama-adjustable-bag-a10
+    basis: page
+    method: Materials on the maker's product page.
+    fields: [name, uhmwpe_role]

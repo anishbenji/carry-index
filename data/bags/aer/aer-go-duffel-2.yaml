@@ -1,0 +1,177 @@
+model:
+  id: aer-go-duffel-2
+  brand: aer
+  label: Go Duffel 2
+  family: Go Duffel 2
+  category: duffel
+  carry_modes:
+    - hand
+    - shoulder
+  use:
+    - travel
+  build_class: packable
+  drawings:
+  - file: drawings/aer-go-duffel-2/sketch/aer-go-duffel-2-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/aer-go-duffel-2/sketch/aer-go-duffel-2-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/aer-go-duffel-2/sketch/aer-go-duffel-2-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/aer-go-duffel-2/sketch/aer-go-duffel-2-sketch-side.svg
+    kind: drawing
+    view: side
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/aer-go-duffel-2/sketch/aer-go-duffel-2-sketch-open.svg
+    kind: drawing
+    view: open
+    label: Main compartment
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews:
+    - source: gear-patrol-aer-go-collection
+      covers: The reviewer fitted four days of clothing and toiletries with room to spare. 2022.
+      used_for: []
+  pitch:
+    text: "A spare duffel that packs flat in your suitcase for the journey home."
+    basis: ours
+    decided: '2026-12-27'
+    source: aer-go-duffel-2
+variants:
+  - id: aer-go-duffel-2-cordura-crinkle-210d
+    name: Go Duffel 2
+    short_name: CORDURA crinkle
+    page: aer-go-duffel-2
+    link:
+      url: https://aersf.com/products/go-duffel-2
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell:
+        - aer-cordura-crinkle-210d
+      shell_as_written: Lightweight 210D Cordura® crinkle nylon exterior (bluesign® approved)
+      lining: Soft woven lining for a premium look and feel (bluesign® approved)
+      other: YKK® zippers
+    volume_l: 35
+    weight_g: 590
+    dims_cm:
+      h: 29
+      w: 47
+      d: 22
+    as_written:
+      weight: 1.3 lbs (US), 0.59 kgs (UK)
+      volume: 35 L
+      dims: 'Length: 18.5" (47 cm) Width: 11.5" (29 cm) Depth: 8.5" (22 cm)'
+    price:
+      amount: 89
+      currency: USD
+      seller: aer
+    colourways:
+      - name: Black
+    made_in: China
+    warranty: Lifetime warranty against defects in materials and workmanship
+    checks:
+      - date: '2026-12-27'
+        source: aer-go-duffel-2
+        basis: page
+        method: Maker product page, US store
+        fields:
+          - name
+          - fabric.shell
+          - fabric.lining
+          - volume_l
+          - dims_cm
+          - colourways
+          - price
+      - date: '2026-12-27'
+        source: aer-go-duffel-2-uk
+        basis: page
+        method: Aer UK metric specification
+        fields:
+          - weight_g
+      - date: '2026-12-27'
+        source: rushfaster-aer-go-duffel-2
+        basis: page
+        method: Retailer product specification
+        fields:
+          - made_in
+      - date: '2026-12-27'
+        source: aer-warranty
+        basis: page
+        method: Brand-wide warranty page
+        fields:
+          - warranty
+    units:
+      weight:
+        metric:
+          g: 590
+          from: maker
+        imperial:
+          lb: 1.3
+          from: maker
+      dims:
+        metric:
+          cm:
+            - 29
+            - 47
+            - 22
+          from: maker
+        imperial:
+          in:
+            - 11.5
+            - 18.5
+            - 8.5
+          from: maker
+    card:
+      opens:
+        value: top
+        words: Top zip
+        basis: ours
+        decided: '2026-12-27'
+        looked_at:
+          - aer-go-duffel-2
+      laptop_access: null
+      laptop_fits: null
+      zips:
+        - words: YKK® zippers
+          basis: page
+          source: aer-go-duffel-2
+          read: '2026-12-27'
+          quote: YKK® zippers
+      max_load: null
+      hip_belt: null
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets: null
+      hidden_pocket: null
+      luggage_pass_through:
+        value: true
+        basis: page
+        source: aer-go-duffel-2
+        read: '2026-12-27'
+        quote: Luggage handle pass-through
+features:
+  - id: aer-go-duffel-2-feature
+    text: "You can reach your travel papers through the magnetic front pocket with the main zip shut."
+    scope: design
+    status: approved
+    sources:
+      - aer-go-duffel-2
+    applies_to:
+      - aer-go-duffel-2-cordura-crinkle-210d
+claims: []

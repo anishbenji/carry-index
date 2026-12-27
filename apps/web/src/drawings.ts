@@ -213,6 +213,37 @@ export const DRAWINGS: Readonly<Record<string, string>> = {
   "matador-x-carryology-edx-ultra-messenger": "matador-x-carryology-edx-ultra-messenger",
   "piorama-delta": "piorama-delta",
   "piorama-delta#expanded": "piorama-delta-expanded",
+  "osprey-daylite-13l": "osprey-daylite-13l",
+  "osprey-daylite-carry-on-travel-pack-35l": "osprey-daylite-carry-on-travel-pack-35l",
+  "osprey-daylite-carry-on-travel-pack-44l": "osprey-daylite-carry-on-travel-pack-44l",
+  "osprey-daylite-duffel-30l": "osprey-daylite-duffel-30l",
+  "osprey-daylite-duffel-45l": "osprey-daylite-duffel-45l",
+  "osprey-daylite-duffel-60l": "osprey-daylite-duffel-60l",
+  "osprey-daylite-expandable-travel-pack-26-6": "osprey-daylite-expandable-travel-pack-26-6",
+  "osprey-daylite-plus-20l": "osprey-daylite-plus-20l",
+  "osprey-daylite-sling": "osprey-daylite-sling",
+  "osprey-fairview-40": "osprey-fairview-40",
+  "osprey-fairview-70": "osprey-fairview-70",
+  "osprey-farpoint-40": "osprey-farpoint-40",
+  "osprey-farpoint-55": "osprey-farpoint-55",
+  "osprey-farpoint-70": "osprey-farpoint-70",
+  "osprey-sojourn-porter-30l": "osprey-sojourn-porter-30l",
+  "osprey-sojourn-porter-46l": "osprey-sojourn-porter-46l",
+  "osprey-sojourn-porter-65l": "osprey-sojourn-porter-65l",
+  "osprey-transporter-expandable-travel-pack-26-6": "osprey-transporter-expandable-travel-pack-26-6",
+  "osprey-transporter-travel-pack-36": "osprey-transporter-travel-pack-36",
+  "osprey-transporter-travel-pack-44": "osprey-transporter-travel-pack-44",
+  "piorama-adjustable-bag-a10": "piorama-adjustable-bag-a10",
+  "aer-day-pack-3": "aer-day-pack-3",
+  "aer-duffel-pack-3": "aer-duffel-pack-3",
+  "aer-fit-pack-3": "aer-fit-pack-3",
+  "aer-flight-pack-3": "aer-flight-pack-3",
+  "aer-go-duffel-2": "aer-go-duffel-2",
+  "aer-go-tote-2": "aer-go-tote-2",
+  "aer-pro-pack-24l": "aer-pro-pack-24l",
+  "aer-slim-pack-2": "aer-slim-pack-2",
+  "aer-tech-pack-3": "aer-tech-pack-3",
+  "aer-travel-weekender": "aer-travel-weekender",
 };
 
 /** Required unless `BODY_CENTRES` declares one absent (`absentViews`). */
@@ -1251,6 +1282,131 @@ export const BODY_BOXES: Readonly<Record<string, BodyBoxes>> = {
     side: [15, 1097, [1380, 1400, 820, 1109]],
     back: [133, 2316, [0, 0, 1481, 2500]],
   },
+  "osprey-daylite-13l": {
+    front: [365.2, 2534.4, [0, 0, 1383, 2573]],
+    back: [298.5, 2354.1, [0, 0, 1678, 2573]],
+  },
+  "osprey-daylite-carry-on-travel-pack-35l": {
+    front: [125.8, 2537.8, [0, 0, 1864, 2573]],
+    side: [178.6, 2512.9, [0, 0, 2063, 2573]],
+    back: [122, 2532, [0, 0, 1785, 2573]],
+  },
+  "osprey-daylite-carry-on-travel-pack-44l": {
+    front: [112.1, 2539.4, [0, 0, 1862, 2573]],
+    side: [112, 2478.3, [0, 0, 2061, 2573]],
+  },
+  "osprey-daylite-duffel-30l": {
+    front: [907.6, 2537.4, [0, 0, 3343, 2577]],
+    back: [856.6, 2537.6, [0, 0, 3303, 2576]],
+  },
+  "osprey-daylite-duffel-45l": {
+    front: [854.6, 2538, [0, 0, 3513, 2579]],
+    back: [882.7, 2538.6, [0, 0, 3344, 2577]],
+  },
+  "osprey-daylite-duffel-60l": {
+    front: [843.1, 2535.6, [0, 0, 3438, 2578]],
+    back: [809, 2537.2, [0, 0, 3421, 2578]],
+  },
+  "osprey-daylite-expandable-travel-pack-26-6": {
+    front: [318, 2517.4, [0, 0, 1799, 2573]],
+    back: [222, 2530.7, [0, 0, 1905, 2573]],
+  },
+  "osprey-daylite-plus-20l": {
+    front: [228, 2522.6, [0, 0, 1490, 2573]],
+    back: [271, 2312.3, [0, 0, 1447, 2573]],
+  },
+  "osprey-daylite-sling": {
+    front: [848, 2529.5, [0, 0, 1183, 2573]],
+    back: [905.4, 2528.3, [0, 0, 1461, 2573]],
+  },
+  "osprey-fairview-40": {
+    front: [180, 2367, [0, 0, 1734, 2500]],
+  },
+  "osprey-fairview-70": {
+    front: [180, 2368, [0, 0, 1591, 2500]],
+  },
+  "osprey-farpoint-40": {
+    front: [198, 2368, [0, 0, 1737, 2500]],
+  },
+  "osprey-farpoint-55": {
+    front: [139, 2366, [0, 0, 1740, 2500]],
+  },
+  "osprey-farpoint-70": {
+    front: [183, 2367, [0, 0, 1586, 2500]],
+  },
+  "osprey-sojourn-porter-30l": {
+    front: [178, 2370, [0, 0, 1765, 2500]],
+  },
+  "osprey-sojourn-porter-46l": {
+    front: [177, 2374, [0, 0, 1724, 2500]],
+  },
+  "osprey-sojourn-porter-65l": {
+    front: [152, 2373, [0, 0, 1615, 2500]],
+  },
+  "osprey-transporter-expandable-travel-pack-26-6": {
+    front: [435, 2371, [0, 0, 1668, 2500]],
+    side: [178, 2186, [0, 0, 1761, 2500]],
+    back: [155, 2368, [0, 0, 2207, 2500]],
+  },
+  "osprey-transporter-travel-pack-36": {
+    front: [330, 2370, [0, 0, 1888, 2500]],
+  },
+  "osprey-transporter-travel-pack-44": {
+    front: [262, 2370, [0, 0, 1759, 2500]],
+  },
+  "piorama-adjustable-bag-a10": {
+    front: [53, 386, [0, 0, 650, 447]],
+  },
+  "aer-day-pack-3": {
+    front: [75.5, 909, [0, 0, 694, 938]],
+    side: [79.5, 922.3, [0, 0, 710, 952]],
+    back: [73.9, 905.3, [0, 0, 710, 934]],
+  },
+  "aer-duffel-pack-3": {
+    front: [57, 512, [0, 0, 338, 528]],
+    side: [56.5, 512.5, [0, 0, 385, 531]],
+    back: [62, 516, [0, 0, 345, 533]],
+  },
+  "aer-fit-pack-3": {
+    front: [98.8, 949, [0, 0, 688, 982]],
+    side: [110, 959, [0, 0, 862, 992]],
+    back: [93.7, 939.1, [0, 0, 704, 969]],
+  },
+  "aer-flight-pack-3": {
+    front: [105.2, 960.5, [0, 0, 832, 991]],
+    side: [93.8, 946.2, [0, 0, 757, 976]],
+    back: [106, 958, [0, 0, 836, 989]],
+  },
+  "aer-go-duffel-2": {
+    front: [259.5, 527.5, [0, 0, 477, 547]],
+    side: [249, 529, [0, 0, 285, 547]],
+    back: [268.5, 533.5, [0, 0, 484, 552]],
+  },
+  "aer-go-tote-2": {
+    front: [467.3, 1063.8, [0, 0, 559, 1098]],
+    side: [467.6, 1066.2, [0, 0, 390, 1100]],
+    back: [472.2, 1064.4, [0, 0, 565, 1098]],
+  },
+  "aer-pro-pack-24l": {
+    front: [67.6, 910.6, [0, 0, 673, 940]],
+    side: [69, 918.5, [0, 0, 747, 949]],
+    back: [66.9, 910.2, [0, 0, 702, 939]],
+  },
+  "aer-slim-pack-2": {
+    front: [85.9, 861.1, [0, 0, 669, 889]],
+    side: [81, 858.4, [0, 0, 585, 886]],
+    back: [84.8, 859.4, [0, 0, 658, 887]],
+  },
+  "aer-tech-pack-3": {
+    front: [45.6, 887, [0, 0, 690, 916]],
+    side: [50.3, 897, [0, 0, 737, 926]],
+    back: [59.3, 897, [0, 0, 728, 926]],
+  },
+  "aer-travel-weekender": {
+    front: [116, 379, [0, 0, 522, 395]],
+    side: [113.5, 375.5, [0, 0, 312, 396]],
+    back: [118.5, 383.5, [0, 0, 535, 410]],
+  },
 };
 
 /** Where a view's width or depth line is centred: `[centre, width]`, the body's middle and the viewBox's width it was
@@ -1488,6 +1644,37 @@ export const BODY_CENTRES: Readonly<
   "matador-x-carryology-edx-ultra-messenger": { front: [573, 1147], side: [210, 389], back: [577, 1149] },
   "piorama-delta": { front: [460, 929], side: [290, 774], back: [920, 1852] },
   "piorama-delta-expanded": { front: [345, 701], side: [295, 820], back: [740, 1481] },
+  "osprey-daylite-13l": { front: [696.6, 1383], side: null, back: [859.4, 1678] },
+  "osprey-daylite-carry-on-travel-pack-35l": { front: [944, 1864], side: [1378.3, 2063], back: [890.2, 1785] },
+  "osprey-daylite-carry-on-travel-pack-44l": { front: [925.3, 1862], side: [1366.5, 2061] },
+  "osprey-daylite-duffel-30l": { front: [1650.2, 3343], side: null, back: [1652.1, 3303] },
+  "osprey-daylite-duffel-45l": { front: [1738.2, 3513], side: null, back: [1676, 3344] },
+  "osprey-daylite-duffel-60l": { front: [1716.2, 3438], side: null, back: [1714.2, 3421] },
+  "osprey-daylite-expandable-travel-pack-26-6": { front: [886.2, 1799], side: null, back: [960.6, 1905] },
+  "osprey-daylite-plus-20l": { front: [765.7, 1490], side: null, back: [696.9, 1447] },
+  "osprey-daylite-sling": { front: [518.2, 1183], side: null, back: [1004.2, 1461] },
+  "osprey-fairview-40": { front: [913, 1734], side: null, back: null },
+  "osprey-fairview-70": { front: [818, 1591], side: null, back: null },
+  "osprey-farpoint-40": { front: [900, 1737], side: null, back: null },
+  "osprey-farpoint-55": { front: [871, 1740], side: null, back: null },
+  "osprey-farpoint-70": { front: [816, 1586], side: null, back: null },
+  "osprey-sojourn-porter-30l": { front: [917, 1765], side: null, back: null },
+  "osprey-sojourn-porter-46l": { front: [886, 1724], side: null, back: null },
+  "osprey-sojourn-porter-65l": { front: [817, 1615], side: null, back: null },
+  "osprey-transporter-expandable-travel-pack-26-6": { front: [854, 1668], side: [683, 1761], back: [1169, 2207] },
+  "osprey-transporter-travel-pack-36": { front: [972, 1888], side: null, back: null },
+  "osprey-transporter-travel-pack-44": { front: [913, 1759], side: null, back: null },
+  "piorama-adjustable-bag-a10": { front: [325, 650], side: null, back: null },
+  "aer-day-pack-3": { front: [358.4, 694], side: [234.6, 710], back: [348.1, 710] },
+  "aer-duffel-pack-3": { front: [168, 338], side: [252, 385], back: [172.5, 345] },
+  "aer-fit-pack-3": { front: [359, 688], side: [270.8, 862], back: [346.6, 704] },
+  "aer-flight-pack-3": { front: [469.9, 832], side: [215.6, 757], back: [360.9, 836] },
+  "aer-go-duffel-2": { front: [248, 477], side: [137, 285], back: [235, 484] },
+  "aer-go-tote-2": { front: [279.5, 559], side: [194.9, 390], back: [282.7, 565] },
+  "aer-pro-pack-24l": { front: [336.6, 673], side: [241, 747], back: [348.6, 702] },
+  "aer-slim-pack-2": { front: [335.6, 669], side: [161.6, 585], back: [330.4, 658] },
+  "aer-tech-pack-3": { front: [358.5, 690], side: [257.6, 737], back: [354.1, 728] },
+  "aer-travel-weekender": { front: [264, 522], side: [146, 312], back: [265, 535] },
 };
 
 /** The views a set's `BODY_CENTRES` row declares it does not have. */
@@ -1613,6 +1800,12 @@ export const BODY_EDGES: Readonly<Record<string, BodyEdges>> = {
   "matador-30l-packable-duffel": [37, 710],
   "matador-freefly-packable-duffle": [26, 1086],
   "matador-x-carryology-edx-ultra-messenger": [12, 1135],
+  "osprey-daylite-duffel-30l": [31, 3271],
+  "osprey-daylite-duffel-45l": [32, 3442],
+  "osprey-daylite-duffel-60l": [32, 3398],
+  "piorama-adjustable-bag-a10": [32, 617],
+  "aer-go-duffel-2": [33, 461.5],
+  "aer-travel-weekender": [46, 481],
 };
 
 /** Throws unless the body's edges stand either side of its recorded middle, evenly to within 1 % of its width. */
@@ -1690,6 +1883,9 @@ export const DRAWING_FAMILIES: readonly {
       "patagonia-black-hole-duffel-100l",
     ],
   },
+  { limit: 800, bags: ["osprey-farpoint-40", "osprey-farpoint-55", "osprey-farpoint-70"] },
+  { limit: 800, bags: ["osprey-fairview-40", "osprey-fairview-70"] },
+  { limit: 800, bags: ["osprey-sojourn-porter-30l", "osprey-sojourn-porter-46l", "osprey-sojourn-porter-65l"] },
 ];
 
 /**

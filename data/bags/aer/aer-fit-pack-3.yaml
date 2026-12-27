@@ -1,0 +1,325 @@
+model:
+  id: aer-fit-pack-3
+  brand: aer
+  label: Fit Pack 3
+  family: Fit Pack 3
+  category: backpack
+  sub_styles:
+    - daypack
+  carry_modes:
+    - backpack_straps
+    - hand
+  use:
+    - edc
+  build_class: structured
+  drawings:
+  - file: drawings/aer-fit-pack-3/sketch/aer-fit-pack-3-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/aer-fit-pack-3/sketch/aer-fit-pack-3-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/aer-fit-pack-3/sketch/aer-fit-pack-3-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/aer-fit-pack-3/sketch/aer-fit-pack-3-sketch-side.svg
+    kind: drawing
+    view: side
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews:
+    - source: pack-hacker-aer-fit-pack-3
+      covers: Compact, with a lot of organisation. Space runs out beyond the basics. Updated 28 Feb 2024. Earns
+        affiliate commission.
+      used_for: []
+    - source: half-half-travel-aer-fit-pack-3
+      covers: The reviewer finds that the split layout makes each compartment feel small, and that shoes take from the
+        total. Updated 20 Sep 2026. Unsponsored; affiliate links.
+      used_for: []
+  pitch:
+    text: "A compact backpack for a work laptop and the basics for the gym."
+    basis: ours
+    decided: '2026-12-27'
+    source: aer-fit-pack-3
+variants:
+  - id: aer-fit-pack-3-cordura-1680d
+    name: Fit Pack 3
+    short_name: CORDURA
+    page: aer-fit-pack-3
+    link:
+      url: https://aersf.com/products/fit-pack-3
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell:
+        - cordura-1680d-ballistic-nylon
+      shell_as_written: 1680D Cordura® ballistic nylon exterior
+      lining: Interior liner treated with antimicrobial coating to control bacterial odors and growth
+      other: YKK® zippers, Duraflex® hardware
+    volume_l: 18.7
+    weight_g: 1140
+    dims_cm:
+      h: 44
+      w: 32
+      d: 20
+    as_written:
+      weight: 2.5 lbs (US), 1.14 kg (UK)
+      volume: 18.7 L
+      dims: 'Length: 17.5" (44 cm) Width: 12.5" (32 cm) Depth: 8" (20 cm)'
+    laptop:
+      max_in: 16
+    price:
+      amount: 149
+      currency: USD
+      seller: aer
+    colourways:
+      - name: Black
+      - name: Olive
+    made_in: China
+    warranty: Lifetime warranty against defects in materials and workmanship
+    checks:
+      - date: '2026-12-27'
+        source: aer-fit-pack-3
+        basis: page
+        method: Maker product page, US store
+        fields:
+          - name
+          - fabric.shell
+          - fabric.lining
+          - volume_l
+          - dims_cm
+          - colourways
+          - price
+          - laptop
+      - date: '2026-12-27'
+        source: aer-fit-pack-3-uk
+        basis: page
+        method: Aer UK metric specification
+        fields:
+          - weight_g
+      - date: '2026-12-27'
+        source: rushfaster-aer-fit-pack-3
+        basis: page
+        method: Retailer product specification
+        fields:
+          - made_in
+      - date: '2026-12-27'
+        source: aer-warranty
+        basis: page
+        method: Brand-wide warranty page
+        fields:
+          - warranty
+    units:
+      weight:
+        metric:
+          g: 1140
+          from: maker
+        imperial:
+          lb: 2.5
+          from: maker
+      dims:
+        metric:
+          cm:
+            - 44
+            - 32
+            - 20
+          from: maker
+        imperial:
+          in:
+            - 17.5
+            - 12.5
+            - 8
+          from: maker
+    card:
+      opens:
+        value: front_panel
+        words: Front-load zip
+        basis: page
+        source: aer-fit-pack-3
+        read: '2026-12-27'
+        quote: Front-load main compartment for spacious storage
+      laptop_access:
+        value: own_compartment
+        basis: ours
+        decided: '2026-12-27'
+        looked_at:
+          - aer-fit-pack-3
+          - aer-fit-pack-3-x-pac
+      laptop_fits: null
+      zips:
+        - words: YKK® zippers
+          basis: page
+          source: aer-fit-pack-3
+          read: '2026-12-27'
+          quote: YKK® zippers
+      max_load: null
+      hip_belt: null
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets:
+        value:
+          count: 2
+          kind: external
+        basis: page
+        source: aer-fit-pack-3
+        read: '2026-12-27'
+        quote: Exterior water bottle pockets
+      hidden_pocket: null
+      luggage_pass_through:
+        value: true
+        basis: page
+        source: aer-fit-pack-3
+        read: '2026-12-27'
+        quote: Luggage handle pass-through
+  - id: aer-fit-pack-3-x-pac-vx42
+    name: Fit Pack 3 X-Pac
+    short_name: X-Pac
+    page: aer-fit-pack-3-x-pac
+    link:
+      url: https://aersf.com/products/fit-pack-3-x-pac
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell:
+        - x-pac-vx42
+      shell_as_written: VX-42 X-Pac™ sailcloth exterior by Dimension-Polyant®
+      lining: High-visibility orange interior liner
+      other: YKK® zippers, Duraflex® hardware
+    volume_l: 18.7
+    weight_g: 1140
+    dims_cm:
+      h: 44
+      w: 32
+      d: 20
+    as_written:
+      weight: 2.5 lbs (US), 1.14 kg (UK)
+      volume: 18.7 L
+      dims: 'Length: 17.5" (44 cm) Width: 12.5" (32 cm) Depth: 8" (20 cm)'
+    laptop:
+      max_in: 16
+    price:
+      amount: 179
+      currency: USD
+      seller: aer
+    colourways:
+      - name: X-Pac
+    made_in: China
+    warranty: Lifetime warranty against defects in materials and workmanship
+    checks:
+      - date: '2026-12-27'
+        source: aer-fit-pack-3-x-pac
+        basis: page
+        method: Maker product page, US store
+        fields:
+          - name
+          - fabric.shell
+          - fabric.lining
+          - volume_l
+          - dims_cm
+          - colourways
+          - price
+          - laptop
+      - date: '2026-12-27'
+        source: aer-fit-pack-3-x-pac-uk
+        basis: page
+        method: Aer UK metric specification
+        fields:
+          - weight_g
+      - date: '2026-12-27'
+        source: rushfaster-aer-fit-pack-3-x-pac
+        basis: page
+        method: Retailer product specification
+        fields:
+          - made_in
+      - date: '2026-12-27'
+        source: aer-warranty
+        basis: page
+        method: Brand-wide warranty page
+        fields:
+          - warranty
+    units:
+      weight:
+        metric:
+          g: 1140
+          from: maker
+        imperial:
+          lb: 2.5
+          from: maker
+      dims:
+        metric:
+          cm:
+            - 44
+            - 32
+            - 20
+          from: maker
+        imperial:
+          in:
+            - 17.5
+            - 12.5
+            - 8
+          from: maker
+    card:
+      opens:
+        value: front_panel
+        words: Front-load zip
+        basis: page
+        source: aer-fit-pack-3-x-pac
+        read: '2026-12-27'
+        quote: Front-load main compartment for spacious storage
+      laptop_access:
+        value: own_compartment
+        basis: ours
+        decided: '2026-12-27'
+        looked_at:
+          - aer-fit-pack-3
+          - aer-fit-pack-3-x-pac
+      laptop_fits: null
+      zips:
+        - words: YKK® zippers
+          basis: page
+          source: aer-fit-pack-3-x-pac
+          read: '2026-12-27'
+          quote: YKK® zippers
+      max_load: null
+      hip_belt: null
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets:
+        value:
+          count: 2
+          kind: external
+        basis: page
+        source: aer-fit-pack-3-x-pac
+        read: '2026-12-27'
+        quote: Exterior water bottle pockets
+      hidden_pocket: null
+      luggage_pass_through:
+        value: true
+        basis: page
+        source: aer-fit-pack-3-x-pac
+        read: '2026-12-27'
+        quote: Luggage handle pass through for convenient carry
+features:
+  - id: aer-fit-pack-3-feature
+    text: "You can take out your gym kit through the front while the laptop compartment stays zipped shut."
+    scope: design
+    status: approved
+    sources:
+      - aer-fit-pack-3
+      - aer-fit-pack-3-x-pac
+      - pack-hacker-aer-fit-pack-3
+    applies_to:
+      - aer-fit-pack-3-cordura-1680d
+      - aer-fit-pack-3-x-pac-vx42
+claims: []

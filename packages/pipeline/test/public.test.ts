@@ -3027,6 +3027,55 @@ const approved: Record<string, { versions: string[]; comparison?: string }> = {
   "thule/thule-subterra-2-travel-backpack-26l": {
     versions: ["thule-subterra-2-travel-backpack-26l-800d-nylon-polyester"],
   },
+  "osprey/osprey-daylite-13l": { versions: ["osprey-daylite-13l-polyester-300d-recycled-ripstop"] },
+  "osprey/osprey-daylite-sling": {
+    versions: ["osprey-daylite-sling-driftshade", "osprey-daylite-sling-polyester-300d-recycled"],
+  },
+  "osprey/osprey-daylite-plus-20l": {
+    versions: ["osprey-daylite-plus-20l-driftshade", "osprey-daylite-plus-20l-polyester-300d-recycled-ripstop"],
+  },
+  "osprey/osprey-daylite-expandable-travel-pack-26-6": {
+    versions: ["osprey-daylite-expandable-travel-pack-26-6-polyester-300d-recycled-ripstop"],
+  },
+  "osprey/osprey-daylite-carry-on-travel-pack-35l": {
+    versions: ["osprey-daylite-carry-on-travel-pack-35l-polyester-300d-recycled-ripstop"],
+  },
+  "osprey/osprey-daylite-carry-on-travel-pack-44l": {
+    versions: ["osprey-daylite-carry-on-travel-pack-44l-polyester-300d-recycled-ripstop"],
+  },
+  "osprey/osprey-daylite-duffel-30l": { versions: ["osprey-daylite-duffel-30l-polyester-300d-recycled-ripstop"] },
+  "osprey/osprey-daylite-duffel-45l": { versions: ["osprey-daylite-duffel-45l-polyester-300d-recycled-ripstop"] },
+  "osprey/osprey-daylite-duffel-60l": { versions: ["osprey-daylite-duffel-60l-polyester-300d-recycled-ripstop"] },
+  "osprey/osprey-farpoint-40": { versions: ["osprey-farpoint-40-nylon-210d-recycled-high-tenacity"] },
+  "osprey/osprey-farpoint-55": { versions: ["osprey-farpoint-55-nylon-210d-recycled-high-tenacity"] },
+  "osprey/osprey-farpoint-70": { versions: ["osprey-farpoint-70-nylon-210d-recycled-high-tenacity"] },
+  "osprey/osprey-fairview-40": { versions: ["osprey-fairview-40-nylon-210d-recycled-high-tenacity"] },
+  "osprey/osprey-fairview-70": { versions: ["osprey-fairview-70-nylon-210d-recycled-high-tenacity"] },
+  "osprey/osprey-sojourn-porter-30l": { versions: ["osprey-sojourn-porter-30l-nylon-420d-recycled"] },
+  "osprey/osprey-sojourn-porter-46l": { versions: ["osprey-sojourn-porter-46l-nylon-420d-recycled"] },
+  "osprey/osprey-sojourn-porter-65l": { versions: ["osprey-sojourn-porter-65l-nylon-420d-recycled"] },
+  "osprey/osprey-transporter-expandable-travel-pack-26-6": {
+    versions: ["osprey-transporter-expandable-travel-pack-26-6-osprey-nanotough-630d-nylon"],
+  },
+  "osprey/osprey-transporter-travel-pack-36": {
+    versions: ["osprey-transporter-travel-pack-36-osprey-nanotough-630d-nylon"],
+  },
+  "osprey/osprey-transporter-travel-pack-44": {
+    versions: ["osprey-transporter-travel-pack-44-osprey-nanotough-630d-nylon"],
+  },
+  "piorama/piorama-adjustable-bag-a10": { versions: ["piorama-adjustable-bag-a10"] },
+  "aer/aer-day-pack-3": { versions: ["aer-day-pack-3-cordura-1680d", "aer-day-pack-3-x-pac-vx42"] },
+  "aer/aer-duffel-pack-3": {
+    versions: ["aer-duffel-pack-3-cordura-1680d", "aer-duffel-pack-3-ultra-400x", "aer-duffel-pack-3-x-pac-vx42"],
+  },
+  "aer/aer-fit-pack-3": { versions: ["aer-fit-pack-3-cordura-1680d", "aer-fit-pack-3-x-pac-vx42"] },
+  "aer/aer-flight-pack-3": { versions: ["aer-flight-pack-3-cordura-1680d", "aer-flight-pack-3-x-pac-vx42"] },
+  "aer/aer-go-duffel-2": { versions: ["aer-go-duffel-2-cordura-crinkle-210d"] },
+  "aer/aer-go-tote-2": { versions: ["aer-go-tote-2-cordura-crinkle-210d"] },
+  "aer/aer-pro-pack-24l": { versions: ["aer-pro-pack-24l-recor-840d"] },
+  "aer/aer-slim-pack-2": { versions: ["aer-slim-pack-2-cordura-1680d", "aer-slim-pack-2-x-pac-vx42"] },
+  "aer/aer-tech-pack-3": { versions: ["aer-tech-pack-3-cordura-1680d", "aer-tech-pack-3-x-pac-vx42"] },
+  "aer/aer-travel-weekender": { versions: ["aer-travel-weekender-cordura-1680d", "aer-travel-weekender-x-pac-vx42"] },
   "pioneer-carry/pioneer-carry-panda-pack": { versions: ["pioneer-carry-panda-pack-mandarin-840"] },
   "boundary-supply/boundary-supply-errant-pro-x-pac-30l": {
     versions: ["boundary-supply-errant-pro-x-pac-30l-x-pac-vx07-ripstop"],
