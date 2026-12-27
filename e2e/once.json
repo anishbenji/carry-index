@@ -4016,5 +4016,82 @@
     "tag": "once",
     "reason": "Compares two responses; draws nothing.",
     "proof": "Run 26 Dec 2026: with one word changed on the published page it failed desktop-light."
+  },
+  {
+    "file": "volume-sort.spec.ts",
+    "title": "/bags sorts by the volume in the record, both ways",
+    "tag": "once",
+    "reason": "Compares the order of the bags, which no width or theme changes.",
+    "proof": "Run 27 Dec 2026: with largest first sorted as smallest first it failed desktop-light."
+  },
+  {
+    "file": "volume-sort.spec.ts",
+    "title": "/backpacks sorts by the volume in the record, both ways",
+    "tag": "once",
+    "reason": "Compares the order of the bags, which no width or theme changes.",
+    "proof": "Run 27 Dec 2026: with a bag that expands sorted by the text of its range it failed desktop-light."
+  },
+  {
+    "file": "volume-sort.spec.ts",
+    "title": "/backpacks/uhmwpe sorts by the volume in the record, both ways",
+    "tag": "once",
+    "reason": "Compares the order of the bags, which no width or theme changes.",
+    "proof": "Run 27 Dec 2026: with largest first sorted as smallest first it failed desktop-light."
+  },
+  {
+    "file": "volume-sort.spec.ts",
+    "title": "/backpacks/nylon sorts by the volume in the record, both ways",
+    "tag": "once",
+    "reason": "Compares the order of the bags, which no width or theme changes.",
+    "proof": "Run 27 Dec 2026: with a bag that expands sorted by the text of its range it failed desktop-light."
+  },
+  {
+    "file": "volume-sort.spec.ts",
+    "title": "/backpacks/x-pac sorts by the volume in the record, both ways",
+    "tag": "once",
+    "reason": "Compares the order of the bags, which no width or theme changes.",
+    "proof": "Run 27 Dec 2026: with a bag that expands sorted by the text of its range it failed desktop-light."
+  },
+  {
+    "file": "volume-sort.spec.ts",
+    "title": "/backpacks/canvas sorts by the volume in the record, both ways",
+    "tag": "once",
+    "reason": "Compares the order of the bags, which no width or theme changes.",
+    "proof": "Run 27 Dec 2026: with a bag that expands sorted by the text of its range it failed desktop-light."
+  },
+  {
+    "file": "volume-sort.spec.ts",
+    "title": "/backpacks/ecopak sorts by the volume in the record, both ways",
+    "tag": "once",
+    "reason": "Compares the order of the bags, which no width or theme changes.",
+    "proof": "Run 27 Dec 2026: with largest first sorted as smallest first it failed desktop-light."
+  },
+  {
+    "file": "volume-sort.spec.ts",
+    "title": "/slings sorts by the volume in the record, both ways",
+    "tag": "once",
+    "reason": "Compares the order of the bags, which no width or theme changes.",
+    "proof": "Run 27 Dec 2026: with largest first sorted as smallest first it failed desktop-light."
+  },
+  {
+    "file": "volume-sort.spec.ts",
+    "title": "/pouches sorts by the volume in the record, both ways",
+    "tag": "once",
+    "reason": "Compares the order of the bags, which no width or theme changes.",
+    "proof": "Run 27 Dec 2026: with largest first sorted as smallest first it failed desktop-light."
+  },
+  {
+    "file": "volume-sort.spec.ts",
+    "title": "/totes sorts by the volume in the record, both ways",
+    "tag": "once",
+    "reason": "Compares the order of the bags, which no width or theme changes.",
+    "proof": "Run 27 Dec 2026: with a bag that expands sorted by the text of its range it failed desktop-light."
+  },
+  {
+    "file": "volume-sort.spec.ts",
+    "title": "/duffels sorts by the volume in the record, both ways",
+    "tag": "once",
+    "reason": "Compares the order of the bags, which no width or theme changes.",
+    "proof": "Run 27 Dec 2026: with largest first sorted as smallest first it failed desktop-light."
   }
 ]

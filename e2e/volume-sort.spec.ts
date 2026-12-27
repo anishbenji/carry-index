@@ -1,6 +1,6 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
-import { exportedModels } from "./drawing-catalogue.ts";
+import { exportedModels, publishedLists } from "./drawing-catalogue.ts";
 import { cardPages, gotoReady, paged } from "./ready.ts";
 
 /** The bags shown, in order: one run a list on the page, as `/bags` has a list for each type. */
@@ -15,8 +15,8 @@ const shown = (page: Page) =>
       ),
     );
 
-for (const path of ["/bags", "/backpacks", "/slings", "/pouches", "/totes", "/duffels"])
-  test(`${path} sorts by the volume in the record, both ways`, { tag: "@light" }, async ({ page, request }) => {
+for (const path of ["/bags", ...publishedLists()])
+  test(`${path} sorts by the volume in the record, both ways`, { tag: "@once" }, async ({ page, request }) => {
     // The versions of a bag can differ in volume, and which one counts then depends on the direction.
     const litres = new Map(
       exportedModels().flatMap(({ slug, builds }) => {
@@ -28,7 +28,7 @@ for (const path of ["/bags", "/backpacks", "/slings", "/pouches", "/totes", "/du
     const pages = split ? await cardPages(request, path) : [path];
     const known = (lists: string[][]) => lists.map((list) => list.filter((slug) => litres.has(slug)));
     /** The bags in order over all the list's pages, as one run where it is numbered. */
-    const read = async (query: string) => {
+    const read = async (query = "", sorted = "") => {
       const parts: string[][][] = [];
       for (const part of pages) {
         await gotoReady(page, `${part}${query}`);
@@ -36,15 +36,18 @@ for (const path of ["/bags", "/backpacks", "/slings", "/pouches", "/totes", "/du
         // A list on one page waits for this before it moves.
         const apply = page.getByRole("button", { name: "Apply shared filters and sort" });
         if (await apply.isVisible()) await apply.click();
-        await page.waitForLoadState("networkidle");
+        // The line names the sort once the list is in its order.
+        await expect(page.locator("[data-count]")).toContainText(sorted);
         parts.push(await shown(page));
       }
       return known(split ? [parts.flat(2)] : parts.flat());
     };
-    const before = await read("");
+    const before = await read();
     expect(before.flat().length).toBeGreaterThan(2);
-    for (const way of ["asc", "desc"]) {
-      const sign = way === "asc" ? 1 : -1;
+    for (const [way, sign, words] of [
+      ["asc", 1, "Volume: smallest first"],
+      ["desc", -1, "Volume: largest first"],
+    ] as const) {
       // Equal volumes keep the page's own order, and a bag without a volume comes last either way.
       const expected = before.map((list) =>
         list.toSorted((a, b) => {
@@ -52,6 +55,6 @@ for (const path of ["/bags", "/backpacks", "/slings", "/pouches", "/totes", "/du
           return x === null || y === null ? Number(x === null) - Number(y === null) : sign * (x - y);
         }),
       );
-      expect(await read(`?sort=capacity-${way}`), way).toEqual(expected);
+      expect(await read(`?sort=capacity-${way}`, words), way).toEqual(expected);
     }
   });
