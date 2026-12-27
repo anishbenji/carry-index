@@ -53,7 +53,7 @@ export function landingLineup(models: readonly PublicModel[], hasDrawing: (pick:
     const ideal = pickMakers(candidates);
     // Until a pick has signed-off art, keep the lightest approved candidate available for its size.
     const shown = pickMakers(candidates.filter(hasDrawing));
-    // A bag that opens on a heavier version, the one with photos, is placed by that weight.
+    // A bag that opens on a heavier version is placed by that weight.
     const heavier = candidates.some(({ model, build }) => build.weightGrams > modelSummary(model).weight[0].value);
     // Ask the owner before this heading can call a line-up with a discontinued bag the lightest (D746).
     const former = shown.some(({ model }) => !modelSummary(model).onSale);

@@ -939,6 +939,26 @@ describe("publicExportFrom: a model and its builds", () => {
     expect(publicCatalogueSchema.parse(catalogue)).toEqual(catalogue);
   });
 
+  it("names the maker of a shell fabric only when it is the bag's own, never the record's words", () => {
+    const shell = (maker: string, model = MODEL) => {
+      const materials = MATERIALS.replace("  name: TEST 400A\n", `  name: TEST 400A\n  maker: ${maker}\n`);
+      const catalogue = exported({ ...one(model), materials });
+      expect(publicCatalogueSchema.parse(catalogue)).toEqual(catalogue);
+      return catalogue.models[0]?.builds[0];
+    };
+    const own = { style: "TEST 400A", family: "TEST A", maker: "Example Maker" };
+    for (const maker of ["Example Maker", "Example Maker; mill not stated", "Example Maker brand; mill not stated"]) {
+      expect(shell(maker)?.shellFabrics, maker).toEqual([own]);
+    }
+    for (const maker of ["Mill not stated", "Example Mill", "Example Maker Mills", "Second Maker"]) {
+      expect(shell(maker)?.shellFabrics, maker).toEqual([{ style: "TEST 400A", family: "TEST A" }]);
+    }
+    const collab = MODEL.replace("  brand: example-maker\n", "  brand: example-maker\n  collab: third-maker\n");
+    expect(shell("Third Maker", collab)?.shellFabrics).toEqual([{ ...own, maker: "Third Maker" }]);
+    const second = MODEL.replace("    shell: [test-400a]\n", "    shell: [test-200b]\n    secondary: [test-400a]\n");
+    expect(shell("Example Maker", second)?.secondaryFabrics).toEqual([{ style: "TEST 400A", family: "TEST A" }]);
+  });
+
   it("exports a second listed fabric in the shell's form, on its build only, leaving the fabric class to the shell", () => {
     const withSecond = MODEL.replace(
       "    shell: [test-400a]\n",
