@@ -288,6 +288,24 @@ export const DRAWINGS: Readonly<Record<string, string>> = {
   "osprey-transporter-roll-top-pack-30l": "osprey-transporter-roll-top-pack-30l",
   "patagonia-atom-sling-8l": "patagonia-atom-sling-8l",
   "mission-workshop-rhake-ls": "mission-workshop-rhake-ls",
+  "tom-bihn-side-hustle": "tom-bihn-side-hustle",
+  "tom-bihn-side-effect": "tom-bihn-side-effect",
+  "tom-bihn-synik-22": "tom-bihn-synik-22",
+  "tom-bihn-synik-26": "tom-bihn-synik-26",
+  "tom-bihn-synapse-25": "tom-bihn-synapse-25",
+  "tom-bihn-pilot": "tom-bihn-pilot",
+  "tom-bihn-techonaut-45": "tom-bihn-techonaut-45",
+  "tom-bihn-aeronaut-30": "tom-bihn-aeronaut-30",
+  "tom-bihn-smart-alec-2": "tom-bihn-smart-alec-2",
+  "fjallraven-raven-20": "fjallraven-raven-20",
+  "fjallraven-raven-28": "fjallraven-raven-28",
+  "fjallraven-skule-28": "fjallraven-skule-28",
+  "fjallraven-farden-carry-on-pack-42": "fjallraven-farden-carry-on-pack-42",
+  "dsptch-ruckpack": "dsptch-ruckpack",
+  "dsptch-gym-work-pack-ballistic-nylon": "dsptch-gym-work-pack-ballistic-nylon",
+  "dsptch-mono-sling": "dsptch-mono-sling",
+  "dsptch-rollpack-rnd-edition": "dsptch-rollpack-rnd-edition",
+  "dsptch-slingpack-small": "dsptch-slingpack-small",
 };
 
 /** Required unless `BODY_CENTRES` declares one absent (`absentViews`). */
@@ -1663,6 +1681,91 @@ export const BODY_BOXES: Readonly<Record<string, BodyBoxes>> = {
     side: [66, 1821, [-123, 79, 1539, 1899]],
     back: [90, 1631, [185, 93, 1208, 1855]],
   },
+  "dsptch-gym-work-pack-ballistic-nylon": {
+    front: [46, 1649, [479, 219, 1100, 1681]],
+    side: [200, 1766, [318, 90, 1557, 1800]],
+    back: [100, 1682, [443, 196, 1156, 1715]],
+  },
+  "dsptch-mono-sling": {
+    front: [95, 939, [-8, 3, 649, 958]],
+    side: [124, 1477, [430, 373, 1248, 1505]],
+    back: [149, 1502, [499, 313, 1283, 1650]],
+  },
+  "dsptch-rollpack-rnd-edition": {
+    front: [33, 1697, [380, 200, 1342, 1730]],
+    side: [33, 1689, [220, 207, 1451, 1722]],
+    back: [33, 1701, [414, 198, 1387, 1734]],
+  },
+  "dsptch-ruckpack": {
+    front: [55, 1718, [492, 183, 1096, 1751]],
+    side: [49, 1707, [396, 175, 1259, 1740]],
+    back: [56, 1714, [493, 181, 1087, 1747]],
+  },
+  "dsptch-slingpack-small": {
+    front: [53, 465, [26, 27, 626, 494]],
+    side: [102, 1041, [53, 41, 549, 1061]],
+    back: [67, 483, [33, 24, 644, 628]],
+  },
+  "fjallraven-farden-carry-on-pack-42": {
+    front: [96, 1522, [176, -31, 1149, 1552]],
+    side: [20, 448, [250, 1, 251, 458]],
+    back: [72, 1533, [168, -32, 1164, 1563]],
+  },
+  "fjallraven-raven-20": {
+    front: [188, 1506, [319, -18, 863, 1535]],
+    side: [41, 721, [245, -3, 415, 747]],
+    back: [199, 1502, [319, -17, 861, 1534]],
+  },
+  "fjallraven-raven-28": {
+    front: [190, 1518, [279, -28, 943, 1548]],
+    side: [80, 768, [143, 3, 507, 801]],
+    back: [180, 1505, [294, -17, 912, 1535]],
+  },
+  "fjallraven-skule-28": {
+    front: [164, 1532, [288, -31, 922, 1562]],
+    side: [147, 1452, [-23, -25, 1263, 1555]],
+    back: [167, 1387, [334, -32, 814, 1563]],
+  },
+  "tom-bihn-aeronaut-30": {
+    front: [225, 1252, [15, 13, 1843, 1275]],
+    side: [70, 611, [1, 2, 371, 622]],
+    back: [105, 862, [0, 0, 1224, 933]],
+  },
+  "tom-bihn-pilot": {
+    front: [178, 1109, [389, 118, 1354, 1130]],
+    back: [46, 560, [44, 37, 935, 572]],
+  },
+  "tom-bihn-side-effect": {
+    front: [19, 1046, [52, 180, 2003, 1065]],
+    back: [21, 498, [35, 66, 939, 507]],
+  },
+  "tom-bihn-side-hustle": {
+    front: [17, 888, [12, 9, 1727, 905]],
+    back: [58, 978, [11, 11, 1581, 996]],
+  },
+  "tom-bihn-smart-alec-2": {
+    front: [34, 1229, [9, 13, 891, 1252]],
+    back: [41, 1243, [9, 14, 899, 1317]],
+  },
+  "tom-bihn-synapse-25": {
+    front: [66, 1296, [6, 10, 974, 1341]],
+    side: [40, 1181, [9, 12, 849, 1214]],
+    back: [126, 1502, [13, 14, 1252, 1532]],
+  },
+  "tom-bihn-synik-22": {
+    front: [80, 1223, [10, 12, 887, 1247]],
+    side: [41, 581, [7, 4, 405, 611]],
+    back: [86, 1277, [123, 26, 1299, 1304]],
+  },
+  "tom-bihn-synik-26": {
+    front: [48, 1293, [10, 12, 1016, 1318]],
+    back: [37, 688, [25, 22, 553, 702]],
+  },
+  "tom-bihn-techonaut-45": {
+    front: [23, 413, [27, 19, 310, 421]],
+    side: [18, 420, [26, 32, 351, 448]],
+    back: [24, 393, [20, 26, 363, 446]],
+  },
 };
 
 /** Where a view's width or depth line is centred: `[centre, width]`, the body's middle and the viewBox's width it was
@@ -1972,6 +2075,24 @@ export const BODY_CENTRES: Readonly<
   "patagonia-atom-sling-8l": { front: [401, 1028], side: [149, 427], back: [202, 423] },
   "tortuga-expandable-backpack": { front: [234, 455], side: [298, 953], back: [628, 1247] },
   "tortuga-travel-backpack-lite-40l": { front: [249, 511], side: [1044, 1539], back: [586, 1208] },
+  "dsptch-gym-work-pack-ballistic-nylon": { front: [549, 1100], side: [515, 1557], back: [555, 1156] },
+  "dsptch-mono-sling": { front: [325, 649], side: [300, 1248], back: [448, 1283] },
+  "dsptch-rollpack-rnd-edition": { front: [685, 1342], side: [1020, 1451], back: [618, 1387] },
+  "dsptch-ruckpack": { front: [548, 1096], side: [435, 1259], back: [543, 1087] },
+  "dsptch-slingpack-small": { front: [313, 626], side: [274, 549], back: [306, 644] },
+  "fjallraven-farden-carry-on-pack-42": { front: [552, 1149], side: [92, 251], back: [598, 1164] },
+  "fjallraven-raven-20": { front: [431, 863], side: [265, 415], back: [431, 861] },
+  "fjallraven-raven-28": { front: [471, 943], side: [314, 507], back: [456, 912] },
+  "fjallraven-skule-28": { front: [460, 922], side: [863, 1263], back: [413, 814] },
+  "tom-bihn-aeronaut-30": { front: [926, 1843], side: [187, 371], back: [609, 1224] },
+  "tom-bihn-pilot": { front: [677, 1354], side: null, back: [464, 935] },
+  "tom-bihn-side-effect": { front: [981, 2003], side: null, back: [468, 939] },
+  "tom-bihn-side-hustle": { front: [822, 1727], side: null, back: [789, 1581] },
+  "tom-bihn-smart-alec-2": { front: [446, 891], side: null, back: [449, 899] },
+  "tom-bihn-synapse-25": { front: [473, 974], side: [534, 849], back: [633, 1252] },
+  "tom-bihn-synik-22": { front: [443, 887], side: [160, 405], back: [670, 1299] },
+  "tom-bihn-synik-26": { front: [508, 1016], side: null, back: [281, 553] },
+  "tom-bihn-techonaut-45": { front: [152, 310], side: [206, 351], back: [189, 363] },
 };
 
 /** The views a set's `BODY_CENTRES` row declares it does not have. */
@@ -2125,6 +2246,11 @@ export const BODY_EDGES: Readonly<Record<string, BodyEdges>> = {
   "ctactical-ct5-neo-sling": [112, 1178],
   "evergoods-civic-access-sling-1l": [104, 1329],
   "orbitkey-urban-sling-mini-2l": [116, 919],
+  "dsptch-slingpack-small": [40, 588],
+  "tom-bihn-aeronaut-30": [70, 1782],
+  "tom-bihn-pilot": [35, 1320],
+  "tom-bihn-side-effect": [160, 1805],
+  "tom-bihn-side-hustle": [165, 1480],
 };
 
 /** Throws unless the body's edges stand either side of its recorded middle, evenly to within 1 % of its width. */
