@@ -36,6 +36,10 @@ The waxed canvas versions of GORUCK's GR2 [26L](/bags/goruck-gr2-26l) and [34L](
 
 Thule's Aion [Sling Bag 2L](/bags/thule-aion-sling-2l), [Duffel 35L](/bags/thule-aion-duffel-35l) and Travel Backpacks [28L](/bags/thule-aion-travel-backpack-28l) and [40L](/bags/thule-aion-travel-backpack-40l) use a waxed P600 polyester canvas *(maker claim)* [^21][^22][^19][^23]. Pack Hacker lists the 28L's shell as 600-denier *(reviewer)* [^18] and says the shells of the 28L and the sling are all recycled *(reviewer)* [^18][^20]. It found that the 28L's canvas marks easily, though the marks are subtle *(reviewer)* [^18].
 
+## DSPTCH's cotton {#dsptch}
+
+The [Corpsware Market Tote 20L](/bags/dsptch-corpsware-market-tote-20l) comes in two cottons. One is a 12 oz cotton duck *(maker claim)* [^26]. The other is a 335 g/m² cotton twill, which DSPTCH calls "Bulgarian Military double weave twill" *(maker claim)* [^27].
+
 ## Rain {#rain}
 
 Wax helps rain bead and run off the cloth. Parrott Canvas says water can still get into waxed canvas bags through seams and zips in heavy rain *(maker claim)* [^13].

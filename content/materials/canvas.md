@@ -19,7 +19,7 @@ Thanks to u/strandedvariable for the r/ManyBaggers series on [Nylon](https://www
 
 - See `research/canvas.md` for the dry weight, C4X specifications, test results and ageing questions.
 
-## Sources (25, numbered as on the page)
+## Sources (27, numbered as on the page)
 
 1. [Halley Stevensons, waxed cotton care](https://halleystevensons.co.uk/how-to-care-for-waxed-cotto/)
 2. [National Bureau of Standards, numbered cotton duck specification](https://nvlpubs.nist.gov/nistpubs/Legacy/circ/nbscircular136.pdf)
@@ -46,3 +46,5 @@ Thanks to u/strandedvariable for the r/ManyBaggers series on [Nylon](https://www
 23. [Thule — Aion Travel Backpack 40L](https://www.thule.com/en-us/backpacks/backpacking-travel-backpacks/thule-aion-travel-backpack-40l-_-3204723)
 24. [GORUCK — GR2 Waxed Canvas](https://www.goruck.com/products/gr2-waxed-canvas)
 25. [GORUCK — Bullet Ruck Double Compartment, Waxed Canvas](https://www.goruck.com/products/bullet-ruck-double-compartment-waxed-canvas)
+26. [DSPTCH — Corpsware Market Tote](https://www.dsptch.com/products/corpsware-market-tote)
+27. [DSPTCH — Corpsware Market Tote, Bulgarian twill](https://www.dsptch.com/products/corpsware-market-tote-bulgarian-twill)
