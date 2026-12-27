@@ -242,14 +242,15 @@ fabric family notes) is in `src/pages.tsx`.
   marked figure inside the range appears as a separate note after a comma. Unit changes leave the order in place.
 - `src/listing-view.ts` holds the listing's other pure parts: prices ("$289", "$349.99"), dates ("13 Nov 2026"),
   centimetres (sizes converted from inches rounded to the whole centimetre), counts in words, support lines, the
-  outbound links' names, the reference groups by source kind (reviews, video reviews, owner posts, owner reviews on
-  retailers' pages, other sources; retailer pages are never listed as reviews; a maker's page is left out only when
+  outbound links' names, the reference groups by source kind (reviews, video reviews, owner posts, retailers'
+  pages, other sources; retailer pages, whether an owner's review or the shop's own text, are never listed as reviews; a maker's page is left out only when
   every link its entry would show, the page and its archived copy, is already linked from the bag page's card, and
   otherwise goes under other sources), each build class's grams-per-litre range for the chart lede, the ULTRA build count and
   "Used by" lines, and each bag’s range ends and filter keys. `src/Card.tsx` renders one card per model
   and `src/measures.tsx` the measurement spans. On the listing, a card shows at most three For and three Against points
   (the first three in record order, with a "… N more" link when a side has more), all Notes and Maker says points,
-  and a single "Sources for these points" line in place of individual citations. Both kinds of link go to
+  and a single "Sources for these points" line in place of individual citations. A Maker says point that cites no page of
+  the maker's own is headed Features instead, after the maker's. Both kinds of link go to
   `/bags/<slug>#reviews` unless the bag has version-specific claims. In that case they go to the selected version's
   row at `/bags/<slug>#v-<version>`. With scripts enabled the spec sheet selects that version. With scripts off it
   starts on the first version until the reader uses the switch.
