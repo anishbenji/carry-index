@@ -279,7 +279,10 @@ const fabricIn = (catalogue: PublicCatalogue, fabric: string): PublicModel[] =>
 
 // Record after inspecting the two stills. Each pair is one intersection of painted outlines.
 const reviewedPhonePairs = [
+  "able-carry-daily-backpack-20l / aer-city-pack-pro-2-20l",
+  "able-carry-daily-backpack-20l / aer-duffel-pack-3",
   "able-carry-daily-plus-21l / aer-city-pack-pro-2-20l",
+  "able-carry-daily-plus-21l / black-ember-citadel-r3-20",
   "able-carry-daily-plus-21l / ctactical-ct15-lite",
   "able-carry-daily-plus-21l / ctactical-ct15-lite",
   "able-carry-daily-plus-21l / goruck-gr1-21l",
@@ -292,7 +295,12 @@ const reviewedPhonePairs = [
   "aer-city-pack-2 / troubadour-apex-slim-backpack-16l",
   "aer-city-pack-pro-2-20l / aer-duffel-pack-3",
   "aer-city-pack-pro-2-20l / aer-fit-pack-3",
+  "aer-city-pack-pro-2-20l / black-ember-citadel-r3-20",
+  "aer-city-pack-pro-2-20l / ctactical-ct15-lite",
+  "aer-city-pack-pro-2-20l / ctactical-ct15-lite",
+  "aer-city-pack-pro-2-20l / ctactical-ct15-lite",
   "aer-city-pack-pro-2-20l / evergoods-civic-half-zip-22l",
+  "aer-city-pack-pro-2-20l / pioneer-carry-threshold-pack",
   "aer-city-pack-pro-2-20l / rework-toshi-pack-20l-v2",
   "aer-city-pack-pro-2-24l / ctactical-ct15-lite",
   "aer-city-pack-pro-2-24l / ctactical-ct15-lite",
@@ -323,6 +331,11 @@ const reviewedPhonePairs = [
   "almond-oak-25l-v2 / bellroy-transit-workpack-26l",
   "almond-oak-25l-v2 / bellroy-venture-ready-pack-26l",
   "almond-oak-25l-v2 / osprey-transporter-expandable-travel-pack-26-6",
+  "alpaka-momentum-backpack / bellroy-classic-backpack-20l",
+  "alpaka-momentum-backpack / tortuga-superlite-daily",
+  "bellroy-classic-backpack-20l / tortuga-superlite-daily",
+  "bellroy-classic-daypack-21l / evergoods-mountain-panel-loader-22l",
+  "bellroy-classic-daypack-21l / ula-cicada-22l",
   "bellroy-transit-workpack-20l / tomtoc-urbanex-t77-22l",
   "bellroy-transit-workpack-26l / thule-subterra-2-backpack-27l",
   "bellroy-transit-workpack-pro-28l / bellroy-venture-travel-pack-26l",
@@ -330,6 +343,13 @@ const reviewedPhonePairs = [
   "bellroy-venture-grab-pack-27l / osprey-daylite-expandable-travel-pack-26-6",
   "bellroy-venture-ready-pack-26l / osprey-transporter-expandable-travel-pack-26-6",
   "bellroy-venture-travel-pack-26l / tomtoc-urbanex-t77-26l",
+  "black-ember-citadel-h2-25l / black-ember-citadel-r3-25",
+  "black-ember-citadel-h2-25l / evergoods-civic-panel-loader-24l",
+  "black-ember-citadel-h2-25l / evergoods-civic-travel-bag-26l",
+  "black-ember-citadel-r3-20 / goruck-gr1-21l",
+  "black-ember-citadel-r3-25 / evergoods-civic-panel-loader-24l",
+  "black-ember-citadel-r3-25 / evergoods-civic-travel-bag-26l",
+  "boundary-supply-errant-mkii-x-pac-20l / rework-toshi-pack-20l-v2",
   "cotopaxi-allpa-18l-daypack / osprey-daylite-plus-20l",
   "cotopaxi-allpa-26l-daypack / osprey-daylite-expandable-travel-pack-26-6",
   "cotopaxi-allpa-28l-travel-pack / ctactical-ct21-lite",
@@ -355,7 +375,6 @@ const reviewedPhonePairs = [
   "ctactical-ct21-plus / goruck-gr2-34l",
   "ctactical-ct21-plus / troubadour-apex-travel-backpack-33l",
   "dsptch-daypack / peak-design-everyday-backpack-zip-20l",
-  "evergoods-civic-half-zip-22l / peak-design-travel-backpack-20l",
   "evergoods-civic-half-zip-26l / pioneer-carry-panda-pack",
   "evergoods-civic-half-zip-26l / rework-toshi-pack-25l-v2",
   "evergoods-civic-panel-loader-24l / goruck-gr1-26l",
@@ -393,6 +412,7 @@ const reviewedPhonePairs = [
   "scarters-terminal-backpack-v1 / thule-subterra-2-travel-backpack-26l",
 ];
 const reviewedWidePairs = [
+  "able-carry-daily-plus-21l / aer-city-pack-pro-2-20l",
   "able-carry-max-edc / evergoods-civic-travel-bag-26l",
   "aer-city-pack-2 / goruck-bullet-ruck-laptop-16l",
   "aer-city-pack-2 / goruck-gr0-x-pac-16l",
@@ -406,6 +426,7 @@ const reviewedWidePairs = [
   "bellroy-venture-grab-pack-27l / osprey-daylite-expandable-travel-pack-26-6",
   "bellroy-venture-ready-pack-26l / osprey-transporter-expandable-travel-pack-26-6",
   "bellroy-venture-travel-pack-26l / tomtoc-urbanex-t77-26l",
+  "black-ember-citadel-h2-25l / black-ember-citadel-r3-25",
   "cotopaxi-allpa-26l-daypack / osprey-daylite-expandable-travel-pack-26-6",
   "ctactical-ct15-lite / dsptch-daypack",
   "ctactical-ct15-lite / fyro-tenax-22l",
@@ -427,17 +448,37 @@ const reviewedWidePairs = [
 ];
 const reviewedSlingPairs = {
   348: [
+    "aer-day-sling-4 / evergoods-civic-access-sling-2l",
     "aer-day-sling-4 / tomtoc-aviator-t35-2-5l",
+    "aer-day-sling-4-max / rework-toshi-sling-6l-v2",
+    "aer-street-sling / bellroy-classic-sling-3l",
     "aer-street-sling / pioneer-carry-a4u-sling-2-0",
+    "aer-street-sling / tomtoc-explorer-t21-s",
     "alpaka-flight-sling-2l / tomtoc-aviator-t33-1-5l",
     "alpaka-flight-sling-2l / tomtoc-aviator-t35-1-5l",
     "alpaka-flight-sling-2l / tomtoc-aviator-t37-1-3l",
+    "alpaka-flight-sling-pro-2-5l / tomtoc-explorer-t21-s",
+    "bellroy-classic-sling-3l / bellroy-venture-travel-crossbody-3l",
+    "bellroy-tokyo-side-bag-1l / tomtoc-aviator-t35-1-5l",
+    "bellroy-tokyo-side-bag-1l / tomtoc-aviator-t37-1-3l",
     "bellroy-venture-hip-pack-1-5l / fyro-citta-sling-1l",
     "bellroy-venture-ready-sling-2-5l / peak-design-city-sling-2l",
+    "evergoods-mountain-hip-pack-3-5l / moment-everything-sling-4l",
     "peak-design-city-sling-2l / thule-aion-sling-2l",
     "tomtoc-aviator-t33-1-5l / tomtoc-aviator-t37-1-3l",
+    "tomtoc-aviator-t33-1-5l / tomtoc-aviator-t37-1-3l",
+    "tomtoc-aviator-t35-1-5l / tomtoc-aviator-t37-1-3l",
   ],
-  1082: ["aer-day-sling-4-max / rework-toshi-sling-6l-v2", "aer-street-sling / pioneer-carry-a4u-sling-2-0"],
+  1082: [
+    "aer-day-sling-4 / tomtoc-aviator-t33-2-5l",
+    "aer-day-sling-4-max / rework-toshi-sling-6l-v2",
+    "aer-street-sling / pioneer-carry-a4u-sling-2-0",
+    "fyro-citta-sling-3l / tomtoc-explorer-t21-s",
+  ],
+};
+const reviewedOtherPhonePairs: Partial<Record<string, string[]>> = {
+  totes: ["bellroy-tokyo-totepack-20l / orbitkey-daily-tote-21l"],
+  duffels: ["matador-30l-packable-duffel / matador-freefly-packable-duffle"],
 };
 /** The bags on a list's weight chart. */
 function weighed(list: "backpacks" | "slings" | "pouches" | "totes" | "duffels") {
@@ -487,7 +528,7 @@ it("gives lists of 13 bags or fewer the half-height chart", async () => {
   expect(
     short.sort((a, b) => a.localeCompare(b)),
     "The owner chose 13 as the most bags on the half-height chart (26 Dec 2026).",
-  ).toEqual(["backpacks/canvas.html", "backpacks/ecopak.html", "pouches.html", "totes.html"]);
+  ).toEqual(["backpacks/canvas.html", "backpacks/ecopak.html", "pouches.html"]);
 });
 
 /** Two duffels whose marks overlap on a phone, so neither has a name there. */
@@ -619,19 +660,17 @@ it.each([
     list === "slings"
       ? reviewedSlingPairs[width]
       : list !== "backpacks"
-        ? list === "duffels" && width === 348
-          ? [MATADOR_DUFFELS.join(" / ")]
-          : []
+        ? (width === 348 && reviewedOtherPhonePairs[list]) || []
         : width === 348
           ? reviewedPhonePairs
           : reviewedWidePairs;
   expect(overlappingPairs.sort((a, b) => a.localeCompare(b))).toEqual(reviewed);
   // A bag with no stated volume has no place on the chart.
   const placed = models.filter((m) => m.builds.some((b) => b.capacityLitres !== null));
-  // The owner accepted this pouch without a name on a phone (27 Dec 2026: "Yes for 1-9"), and left later bags to the
-  // content director: these two duffels overlap there.
+  // The owner accepted the Access Pouch without a name on a phone (27 Dec 2026: "Yes for 1-9"), and left later bags to
+  // the content director.
   const accepted: Partial<Record<typeof list, string[]>> = {
-    pouches: ["evergoods-civic-access-pouch-1l"],
+    pouches: ["alpaka-elements-tech-case-mini", "bellroy-tech-kit", "evergoods-civic-access-pouch-1l"],
     duffels: MATADOR_DUFFELS,
   };
   const unnamed = (width === 348 && accepted[list]) || [];
