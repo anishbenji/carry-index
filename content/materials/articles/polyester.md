@@ -39,7 +39,7 @@ In its 2024 article, nylon maker Ascend put nylon 6,6 at about 40,000 rubs again
 - **1680D polyester.** In Carryology on 23 Apr 2019, an EVERGOODS co-founder said 1680D polyester resembles nylon, costs less and wears faster *(maker claim)* [^8]. The article gives no controlled test for that comparison.
 - **CORDURA HP.** Sold as 1000D but actually a 915 × 1220 denier polyester, at 10.3 oz/yd² (about 349 g/m²) with a PU back [^13][^14]. Not all CORDURA is nylon.
 - **CORDURA re/cor™ RPET.** 300D filament from post-consumer bottles and packaging [^15].
-- **ALPAKA Axoflux 300D.** Recycled polyester, used in ALPAKA's small goods [^16].
+- **ALPAKA Axoflux 300D.** Recycled, PFAS-free polyester *(maker claim)* [^16][^51].
 - **Thule waxed P600.** The shell of the [Aion 28L](/bags/thule-aion-travel-backpack-28l) is a 600D recycled polyester canvas with a wax finish *(reviewer)* [^37]. See [canvas](/fabrics/canvas#thule) for the other Aion bags.
 - **tomtoc 840D recycled polyester.** The shell of one version of the [Explorer-T21 Sling Bag S](/bags/tomtoc-explorer-t21-s) *(maker claim)* [^38].
 - **NIID NEO Shield 210D.** NIID lists the fabric of the [NEO N1L](/bags/niid-neo-n1l) and [NEO N2](/bags/niid-neo-n2) as "Polyester / Nylon" *(maker claim)* [^39].
