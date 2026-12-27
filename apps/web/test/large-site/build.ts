@@ -4,6 +4,7 @@ import { fileURLToPath } from "node:url";
 import type { PublicCatalogue } from "@cj/schema";
 import solid from "@solidjs/vite-plugin";
 import { build } from "vite";
+import { BODY_FINGERPRINTS } from "../../build/drawing-fingerprints.ts";
 import { staticSite } from "../../build/static-site.ts";
 import { BODY_BOXES, BODY_CENTRES, DRAWINGS, SCALED_VIEWS } from "../../src/drawings.ts";
 import viteConfig from "../../vite.config.ts";
@@ -53,6 +54,8 @@ for (let n = originals.length + 1; n <= Number(count); n++) {
   if (centres) own(BODY_CENTRES)[copy] = centres;
   const scaled = SCALED_VIEWS[code];
   if (scaled) own(SCALED_VIEWS)[copy] = scaled;
+  const fingerprints = BODY_FINGERPRINTS[code];
+  if (fingerprints) own(BODY_FINGERPRINTS)[copy] = fingerprints;
 }
 if (Object.keys(DRAWINGS).length <= published) throw new Error("no synthetic drawings");
 
