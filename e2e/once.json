@@ -966,6 +966,13 @@
     "proof": "Run 27 Dec 2026: with shades of the panel's own colour it failed desktop-light."
   },
   {
+    "file": "drawing-sets.spec.ts",
+    "title": "a bag that expands past its class is drawn at its opening size's scale, and each view can be seen whole",
+    "tag": "once",
+    "reason": "Sets 320, 390 and 1280 px widths itself; dark changes no geometry.",
+    "proof": "Run 27 Dec 2026: with the class taken from the expanded size it failed desktop-light."
+  },
+  {
     "file": "drawings-scale.spec.ts",
     "title": "both listings show every exported view at its class's scale",
     "tag": "once",

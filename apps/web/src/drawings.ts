@@ -1112,11 +1112,14 @@ export const BODY_BOXES: Readonly<Record<string, BodyBoxes>> = {
 export type BodyCentre = readonly [centre: number, width: number];
 
 /**
- * The middle of the bag's body in each front, side and back view, measured on 13 Dec 2026 halfway between the body's
- * widest left and right edges. Side pockets count as body. Grab handles, shoulder straps, buckles, zip pulls, bungee
- * cords and hip belts do not. Set side to null only for a signed-off front, back and ¾ set, back to null as well only
- * for a signed-off front and ¾ set, and iso (the ¾) to null as well only where the front alone is signed off. The front
- * then anchors scale and alignment.
+ * The middle of the bag's body in each front, side and back view, halfway between its left and right edges. The edges
+ * are where the maker would measure the bag: under a messenger's flap, the body itself. Side pockets count. Flap
+ * corners, wings, tabs, handles, straps, buckles, zip pulls, cords and hip belts do not, unless the maker counts them.
+ * Where the published sizes disagree with the drawing or each other, the most trusted one is the reference.
+ *
+ * Set side to null only for a signed-off front, back and ¾ set, back to null as well only for a signed-off front and ¾
+ * set, and iso (the ¾) to null as well only where the front alone is signed off. The front then anchors scale and
+ * alignment.
  */
 export const BODY_CENTRES: Readonly<
   Record<
@@ -1343,8 +1346,8 @@ export type BodyEdges = readonly [left: number, right: number];
 
 /**
  * The left and right edges of the body in the front view of every bag wider than tall, whose width is what its drawing
- * is scaled by (ADR-0061). Read by a person on 26 and 27 Dec 2026, by the rules of `BODY_CENTRES`; a tilted bag's with
- * the drawing turned level, so they can lie outside its frame.
+ * is scaled by. They are the bag's body where the maker would measure it, by the rules of `BODY_CENTRES`. A tilted
+ * bag's are read with the drawing turned level, so they can lie outside its frame.
  */
 export const BODY_EDGES: Readonly<Record<string, BodyEdges>> = {
   "able-carry-core-sling-plus": [34, 1312],

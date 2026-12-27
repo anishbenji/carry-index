@@ -13,6 +13,7 @@ import {
   recordedViews,
   setDrawings,
   setPanel,
+  setsShown,
 } from "./drawing-catalogue.ts";
 import { drawingPaint, paintedPixel } from "./drawing-paint.ts";
 import { viewsInRow } from "./drawing-row.ts";
@@ -437,19 +438,23 @@ for (let part = 1; part <= CAPTION_PARTS; part++) {
       await page.getByRole("dialog").waitFor();
       const captions = await page.locator(".viewer figcaption").allTextContents();
       const names: Record<string, string> = { front: "Front", side: "Side", back: "Back", iso: "¾" };
-      const views = recordedViews(key).map((view) => names[view] ?? view);
-      if (setDrawings(key).some((d) => d.view === "packed")) views.push("Packed");
-      for (const drawing of setDrawings(key)) {
-        if (drawing.view === "open" && drawing.label) views.push(drawing.label);
-      }
-      const expected = views.map((view) => named + view);
+      // An expanding bag's viewer holds both its sizes.
+      const expected = setsShown(key).flatMap((shown) => {
+        const views = recordedViews(shown).map((view) => names[view] ?? view);
+        if (setDrawings(shown).some((d) => d.view === "packed")) views.push("Packed");
+        for (const drawing of setDrawings(shown)) {
+          if (drawing.view === "open" && drawing.label) views.push(drawing.label);
+        }
+        const size = setPanel(shown)?.name;
+        return views.map((view) => (size ? `${size} · ${view}` : view));
+      });
       expect(captions, key).toHaveLength(expected.length + photos.length);
       const drawings = captions.slice(0, expected.length);
       expect(drawings, key).toEqual(expected);
       for (const caption of drawings) expect(caption, key).not.toContain(name);
       expect(captions.slice(expected.length), key).toEqual(photos);
       await expect(page.locator(".viewer [role=status]")).toHaveText(
-        `1 of ${expected.length + photos.length}: ${named}Front`,
+        `${expected.indexOf(`${named}Front`) + 1} of ${expected.length + photos.length}: ${named}Front`,
       );
     }
   });
