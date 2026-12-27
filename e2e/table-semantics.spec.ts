@@ -213,10 +213,6 @@ const semantics = (TABLE: string) => {
     const brand = ((await card.locator("h3 .brand").textContent()) ?? "").trim();
     expect(brand.length).toBeGreaterThan(0);
     await expect(card.getByRole("heading", { level: 3 })).toContainText(brand);
-    const href = await card.locator(".card-link").getAttribute("href");
-    if (!href) throw new Error("Card has no bag-page link");
-    await page.goto(href);
-    await expect(page.locator(".vsw")).toContainText("of the");
   });
 
   test("outbound links carry the same mark on the listing, the sources page and the fabric notes", {

@@ -40,9 +40,6 @@
 }
 .draw,
 .media > figure {
-  background:
-    repeating-linear-gradient(0deg, transparent 0 19px, var(--f) 19px 20px),
-    repeating-linear-gradient(90deg, transparent 0 19px, var(--f) 19px 20px);
   border-bottom: 1px solid var(--l);
 }
 @supports (--no-draw: 1) {
@@ -53,7 +50,6 @@
     text-align: center;
   }
 }
-/* The caption identifies the drawing; bag pages place their icon switch in the same row. */
 .fig-cap {
   display: flex;
   justify-content: space-between;
@@ -157,7 +153,7 @@
   border-bottom: 1px solid var(--l);
   font-size: 0.875rem;
 }
-/* The build switch and the views switch: native inputs, drawn as pills. The input has no look of its own and covers
+/* The build switch: native inputs, drawn as pills. The input has no look of its own and covers
    its pill exactly, so it takes the click and draws the focus ring in the pill's shape; the pill shows the state, and
    a margin above and below it takes touches too (44 px in all). */
 @supports (--multi-build: 1) {
@@ -224,45 +220,12 @@
    box that is only invisible still counts as moving, and `:last-child` matches nothing before the parent is complete).
    The children are named because `> *` here makes Chromium restyle the whole page each time the weight chart redraws. */
 .card-head:not(:has(+ *)) > :where(h3, .buy),
-.bsw:not(:has(+ *)) > :where(legend, .pill),
-.draw .v-fs:not(:has(+ *)) {
+.bsw:not(:has(+ *)) > :where(legend, .pill) {
   display: none;
 }
-.dviews {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  align-items: flex-end;
-  --gap: 1.25rem;
-  gap: var(--gap);
-  padding: 0 0 0 1.25rem;
-}
-/* Beside a row's views, half its width moves them so that stacked bodies share a middle. It takes no gap of its own. */
-.pad {
-  /* Where a row has no room for it, it gives way before a view does. */
-  flex: 0 9999 auto;
-  min-width: 0;
-  height: 1px;
-  margin-inline-end: calc(-1 * var(--gap));
-}
-.pad.after {
-  margin-inline: calc(-1 * var(--gap)) 0;
-}
-.pad.alone {
-  margin-inline: 0;
-}
-/* Only where :has() works, and the card has one column, does the views switch hide a pair; without :has() every build
-   and view shows, and the switches, which would do nothing, are hidden. */
-@supports selector(:has(*)) {
-  @media screen and (width < 900px) {
-    .v-bi {
-      display: none;
-    }
-  }
-}
+/* Without :has() every build shows, and the switch, which would do nothing, is hidden. */
 @supports not selector(:has(*)) {
-  .bsw,
-  .vsw {
+  .bsw {
     display: none;
   }
 }
@@ -317,7 +280,7 @@
   width: 1px;
 }
 /* A view's width line, its label and its name may each outgrow the view on both sides but never widen it, so a row of
-   views is only as wide as its drawings and the room the build gave them (`bagLayout`, `stackRows`). */
+   views is only as wide as its drawings and the room the build gave them (`rowWidth`, `stackRows`). */
 .vlab,
 .dw {
   align-self: stretch;
@@ -342,6 +305,235 @@
 }
 .vlab {
   font-weight: 600;
+}
+/* A bag's drawings, on a list's card and its own page alike: rows of one or two on a wide screen, one row on a phone.
+   The build's spacers stand a row's bodies on one line. */
+@supports (--catalogue: 1) {
+  .dviews,
+  .drow {
+    position: relative;
+    isolation: isolate;
+  }
+  .dviews {
+    display: flex;
+    justify-content: center;
+    align-items: flex-end;
+    --gap: 0.75rem;
+    gap: var(--gap);
+    /* The height lines hang to the left of the views, so there is more room on that side. */
+    padding: 0.75rem 0.375rem 0.75rem 1.625rem;
+  }
+  .dviews:first-child {
+    padding-top: var(--high, 1rem);
+  }
+  .dviews:last-child {
+    padding-bottom: var(--low, 0.25rem);
+  }
+  /* As large as its row, whose padding it shares, it cuts the squares off at the row's edges and centres them. */
+  .squares {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    overflow: clip;
+    display: grid;
+    place-content: end center;
+    padding: inherit;
+  }
+  /* The padding is the room of a width line and a view's name, so the first thing in it, as wide as a square, starts at
+     the line the bodies stand on. */
+  .squares > span {
+    position: relative;
+    display: grid;
+    padding-bottom: calc(10px + 1px + 3.1 * 0.6875rem + var(--foot, 0px));
+  }
+  .squares.low > span {
+    padding-bottom: calc(10px + 1.55 * 0.6875rem + var(--foot, 0px));
+  }
+  /* 100 squares by 40, ten of them under the bodies. Chromium leaves out lines of an element this large when it paints
+     both ways at once, so the lines across and down have one each. Safari leaves out lines of one gradient with this
+     many, so it repeats one of 20, a whole number of pixels wide: Safari rounds each repeat, which adds up. */
+  .squares > span::before,
+  .squares > span::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: round(var(--wide, 10000%), 5px);
+    aspect-ratio: 2.5;
+    translate: -50% -75%;
+    background: repeating-linear-gradient(var(--f) 0 1px, #0000 0 2.5%);
+    print-color-adjust: exact;
+  }
+  .squares > span::after {
+    background: repeating-linear-gradient(90deg, var(--f) 0 1px, #0000 0 5%) 50% / 20%;
+  }
+  :root[data-units="imperial"] .squares {
+    --wide: 10160%;
+  }
+  .sq [data-i]::before {
+    content: "";
+    display: inline-block;
+    width: 0.7em;
+    height: 0.7em;
+    margin-right: 0.3em;
+    border: 1px solid;
+  }
+  /* Beside a row's views, half its width moves them so that stacked bodies share a middle. It takes no gap of its own,
+     and is zoomed where the gap it takes back is not. */
+  .pad {
+    --gap: calc(0.75rem / var(--z, 1));
+    /* Where a row has no room for it, it gives way before a view does. */
+    flex: 0 9999 auto;
+    min-width: 0;
+    height: 1px;
+    margin-inline-end: calc(-1 * var(--gap));
+  }
+  .pad.after {
+    margin-inline: calc(-1 * var(--gap)) 0;
+  }
+  .pad.alone {
+    margin-inline: 0;
+  }
+  .drawing-strip .vw {
+    flex: none;
+    max-width: none;
+    width: min-content;
+  }
+  .drawing-strip .im {
+    display: grid;
+    align-items: end;
+  }
+  .drawing-strip .im > :is(a, img, svg) {
+    grid-area: 1 / 1;
+  }
+  .line-space {
+    width: 0;
+  }
+  .drawing-strip .view-iso .im {
+    margin-bottom: 10px;
+  }
+  /* A ¾ beside a back also keeps the room of its width line. */
+  .drawing-strip .vw + .view-iso .im {
+    margin-bottom: calc(10px + 1px + 1.55 * 0.6875rem);
+  }
+  .drawing-strip .vw img {
+    max-width: none;
+  }
+  /* Spacers for the phone's one row, where the desktop's pairs need others. */
+  .on-strip,
+  .slide-cap {
+    display: none;
+  }
+  .drawing-strip .dw svg {
+    border-width: calc(1px / var(--z, 1));
+  }
+  .drawing-strip .dh {
+    line-height: 1.1;
+  }
+  /* The build counts this room as part of the row's drawings (`rowWidth`), the second for the back's height line. With
+     very small text it takes less, as the lines' labels do. */
+  .vw + .view-iso {
+    margin-inline-start: min(8px, 0.5rem);
+  }
+  .drawing-strip .vw + .view-back:not(:has(.tilted)) {
+    margin-inline-start: min(22px, 1.375rem);
+  }
+  .drawing-strip :is(.vw img, svg) {
+    zoom: var(--z, 1);
+  }
+  /* One zoom for every view, so sizes compare: the widest allowed (`--most`), with its height line and 5px clear on each
+     side, fills a phone's row. */
+  @supports (zoom: calc(1px / 1px)) {
+    .draw {
+      --z: min(1, calc((100cqw - 2rem) / var(--most)));
+    }
+  }
+  @media screen and (max-width: 899px) {
+    /* The row runs to the panel's edges, and each view keeps its own room, so any one can be seen whole. */
+    .drawing-strip {
+      overflow: auto hidden;
+      scrollbar-width: none;
+      scroll-snap-type: x mandatory;
+      overscroll-behavior-x: contain;
+    }
+    /* An edge with more behind it is shaded: the covers move with the row, the shades do not. */
+    .drawing-strip,
+    .media {
+      background:
+        linear-gradient(90deg, var(--s) 40%, #0000) 0 / 36px 100% local no-repeat,
+        linear-gradient(270deg, var(--s) 40%, #0000) 100% / 36px 100% local no-repeat,
+        linear-gradient(90deg, var(--l), #0000) 0 / 14px 100% no-repeat,
+        linear-gradient(270deg, var(--l), #0000) 100% / 14px 100% no-repeat;
+    }
+    .drow {
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 0.75rem;
+      width: max-content;
+      min-width: 100%;
+      padding-block: var(--high, 1rem) var(--low, 0.25rem);
+    }
+    .squares {
+      padding: 0 0 var(--low, 0.25rem);
+    }
+    .dviews + .dviews .squares {
+      display: none;
+    }
+    /* One strip, one base line: all width lines share a line. */
+    .on-strip {
+      display: block;
+    }
+    .on-wide,
+    .drawing-strip .pad {
+      display: none;
+    }
+    /* The strip cuts off whatever passes its edge, so a height line has to fit in its view's padding. */
+    .drawing-strip .dh {
+      margin-right: 0.2rem;
+    }
+    .drawing-strip .dh > svg {
+      width: 0;
+    }
+    .drawing-strip .vw.view-iso .im {
+      margin-bottom: 0;
+    }
+    /* The ¾ has a height of its own here, so it fills the space kept for it. */
+    .drawing-strip .view-iso :is(a, img) {
+      position: absolute;
+      inset: 0;
+    }
+    .drawing-strip .view-iso img {
+      width: 100%;
+      height: 100%;
+      zoom: 1;
+    }
+    .dviews {
+      display: contents;
+    }
+    @media (pointer: fine) {
+      .drawing-strip {
+        scrollbar-width: thin;
+      }
+    }
+    .drawing-strip .vw.vw {
+      --left: 0.3125rem;
+      --right: 0.3125rem;
+      margin-inline: 0;
+      padding-inline: var(--left) var(--right);
+      scroll-snap-align: start;
+    }
+    .drawing-strip :is(.view-front, .view-back):not(:has(.tilted)) {
+      --left: 1.6875rem;
+    }
+    .drawing-strip .vw.view-iso {
+      margin-inline-start: 8px;
+    }
+    /* A narrow side view is as wide as its label. */
+    .drawing-strip .dw {
+      contain: none;
+    }
+  }
 }
 /* A card's spec grid rules each cell with a 1 px shadow in the 1 px gap, inside the grid's own border. */
 .bp .specs {
@@ -527,6 +719,10 @@ ul.refs {
   }
   .vw img {
     filter: none;
+  }
+  /* The theme drops the grid, so the caption does not name it. */
+  .sq {
+    display: none;
   }
 }
 @media (forced-colors: active) and (prefers-color-scheme: dark) {

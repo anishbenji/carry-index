@@ -10,7 +10,6 @@ import { BackpacksPage } from "../src/BackpacksPage.tsx";
 import { BagsPage } from "../src/BagsPage.tsx";
 import { cardHrefs } from "../src/Card.tsx";
 import { combinedListings, filterModels, versionTokens, volumePills } from "../src/directory.ts";
-import { drawingBand } from "../src/drawing-scale.ts";
 import { landingLineup } from "../src/landing.ts";
 import { classRanges, figuresText } from "../src/listing-view.ts";
 import { BagPage } from "../src/pages.tsx";
@@ -266,13 +265,9 @@ describe("figures made from volume", () => {
     expect(JSON.stringify(given)).not.toMatch(/"none"|NaN/);
   });
 
-  it("keep it out of the home line-up and the drawing size groups", () => {
+  it("keep it out of the home line-up", () => {
     const shown = landingLineup(all, () => true).groups.flatMap((group) => group.shown.map(({ model }) => model.slug));
     expect(shown).not.toContain("none");
-    expect(drawingBand({ ...none, category: "sling" })).toBe("sling:not-stated");
-    expect(drawingBand({ ...none, category: "sling" })).not.toBe(
-      drawingBand({ ...bag("tiny", [sized(only, 1)]), category: "sling" }),
-    );
   });
 });
 

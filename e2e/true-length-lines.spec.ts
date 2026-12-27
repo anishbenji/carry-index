@@ -6,9 +6,16 @@ import type { View } from "../apps/web/src/drawings.ts";
 import { BODY_CENTRES, DRAWINGS } from "../apps/web/src/drawings.ts";
 import { formatCm } from "../apps/web/src/listing-view.ts";
 import { modelSummary } from "../apps/web/src/view.ts";
-import { bagOfSet, drawingFrames, exportedListing, exportedModels, recordedViews } from "./drawing-catalogue.ts";
+import {
+  bagOfSet,
+  drawingFrames,
+  exportedListing,
+  exportedModels,
+  heightLineShare,
+  recordedViews,
+} from "./drawing-catalogue.ts";
 import { setPath, showSet } from "./drawing-set-page.ts";
-import { cardPages, gotoReady, oneColumn } from "./ready.ts";
+import { cardPages, gotoReady } from "./ready.ts";
 import { tiltedPage } from "./tilted-fixture.ts";
 import { sizeOfSet, sizesOf, TILTED, tiltedLines } from "./tilted-lines.ts";
 
@@ -99,13 +106,20 @@ function lines({ centres, sizes }: { centres: typeof CENTRES; sizes: typeof SIZE
     });
 }
 
-function checkTilted(found: Awaited<ReturnType<typeof tiltedLines>>, context: string, sizes: typeof SIZES) {
+/** `share` is a bag's height line over its drawn body's height. */
+function checkTilted(
+  found: Awaited<ReturnType<typeof tiltedLines>>,
+  context: string,
+  sizes: typeof SIZES,
+  share: (slug: string) => number,
+) {
   for (const line of found) {
     const at = `${context} ${line.slug} ${line.view}`;
     const size = sizes[line.slug];
     if (!size?.mm) throw Error(`Missing dimensions for ${at}`);
     expect.soft(line.texts, at).toEqual([size.mm.height, size.mm.width].map((mm) => formatCm(mm, size.converted)));
-    expect.soft(Math.abs(line.heightLength), `${at}: height line as long as the body is high`).toBeLessThanOrEqual(1);
+    const long = line.heightLine - line.bodyHeight * share(line.slug);
+    expect.soft(Math.abs(long), `${at}: height line at the body's scale`).toBeLessThanOrEqual(1);
     expect.soft(Math.abs(line.widthLength), `${at}: width line at the same scale`).toBeLessThanOrEqual(1);
     expect.soft(Math.abs(line.widthTurn), `${at}: width line along the bag`).toBeLessThanOrEqual(0.5);
     expect.soft(Math.abs(line.heightTurn), `${at}: height line square to it`).toBeLessThanOrEqual(0.5);
@@ -133,7 +147,9 @@ function check(found: readonly Line[], context: string, sizes: typeof SIZES) {
     expect
       .soft(line.lengthText, at)
       .toBe(formatCm(line.view === "side" ? size.mm.depth : size.mm.width, size.converted));
-    expect.soft(Math.abs(line.length), `${at}: length`).toBeLessThanOrEqual(1);
+    // The scale is read from the height line, whose rounding by half a pixel is more on a longer width.
+    const long = (line.view === "side" ? size.mm.depth : size.mm.width) / size.mm.height;
+    expect.soft(Math.abs(line.length), `${at}: length`).toBeLessThanOrEqual(Math.max(1, 0.5 + long / 2));
     expect.soft(Math.abs(line.centre), `${at}: under the body`).toBeLessThanOrEqual(1);
     expect.soft(Math.abs(line.label), `${at}: label under its line`).toBeLessThanOrEqual(1);
     expect.soft(line.rows, `${at}: label on one row`).toBeLessThan(1.5);
@@ -177,26 +193,12 @@ test(
     }
     for (const key of keys) {
       await gotoReady(page, setPath(key));
-      const draw = await showSet(page, key);
+      await showSet(page, key);
       const { slug } = bagOfSet(key);
       const sizes = { [slug]: sizeOfSet(key) };
-      // A wide bag's side and back share its first pair, so all three lines show at once (D395).
-      const wide = await draw.evaluate((el) => el.classList.contains("wide-bag"));
-      const lined = linedViews(key);
-      // The second pair of a bag without a back is its ¾ alone, which has no lines.
-      const states =
-        oneColumn(page) && !wide && recordedViews(key).some((view) => view === "back" || view === "iso")
-          ? ([
-              [false, ["front", "side"]],
-              [true, lined.filter((view) => view === "back")],
-            ] as const)
-          : ([[null, lined]] as const);
-      for (const [back, views] of states) {
-        if (back !== null) await page.getByRole("checkbox", { name: /^(¾|Back|Back & ¾) views? of/ }).setChecked(back);
-        const found = await page.evaluate(lines, { centres: { [slug]: CENTRES[key] ?? {} }, sizes });
-        expect(found.map((line) => line.view)).toEqual(views);
-        check(found, `bag page of ${key}`, sizes);
-      }
+      const found = await page.evaluate(lines, { centres: { [slug]: CENTRES[key] ?? {} }, sizes });
+      expect(found.map((line) => line.view)).toEqual(linedViews(key));
+      check(found, `bag page of ${key}`, sizes);
     }
   },
 );
@@ -208,6 +210,7 @@ async function checkTiltedPage(
   sizes: typeof SIZES,
   expected: readonly string[],
   context: string,
+  share: (slug: string) => number = () => 1,
 ) {
   // The drawings are lazy, and a card off screen has no layout (`content-visibility`): the checks need both.
   await page.locator(".draw .tilted img").evaluateAll((images) => {
@@ -229,7 +232,7 @@ async function checkTiltedPage(
     }, text);
     const found = await page.evaluate(tiltedLines, { bodies, sizes });
     expect(found.map((line) => line.view)).toEqual(expected);
-    checkTilted(found, `${context} ${media} ${text}`, sizes);
+    checkTilted(found, `${context} ${media} ${text}`, sizes, share);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
     if (media === "print") continue;
     for (const view of await page.locator(".draw .vw:has(.tilted)").all()) {
@@ -238,10 +241,11 @@ async function checkTiltedPage(
         const strip = el.closest(".drawing-strip") ?? (el.closest(".draw") as Element);
         const [box, own] = [strip.getBoundingClientRect(), el.getBoundingClientRect()];
         const rem = Number.parseFloat(getComputedStyle(document.documentElement).fontSize);
-        return { start: (own.left - box.left) / rem, over: own.right - box.right };
+        return { rem, start: (own.left - box.left) / rem, over: own.right - box.right };
       });
       const at = `${context} ${media} ${text}: at rest`;
-      expect.soft(rest.start, `${at}, starts inside its strip`).toBeGreaterThanOrEqual(0);
+      // A scroll stops on a whole pixel, up to half of one past the view's edge.
+      expect.soft(rest.start * rest.rem, `${at}, starts inside its strip`).toBeGreaterThanOrEqual(-0.5);
       // In large text a phone's strip can be narrower than the view, which then takes all the strip there is.
       if (rest.over > 1) expect.soft(rest.start, `${at}, starts at the strip's edge`).toBeLessThan(0.5);
     }
@@ -302,8 +306,12 @@ for (const [kind, font] of [
           if (kind === "bag page") {
             await showSet(page, key);
             const sizes = { [slug]: sizeOfSet(key) };
-            await checkTiltedPage(page, { [slug]: tilted }, sizes, views, `${key} ${width}px`);
-          } else await checkTiltedPage(page, TILTED, SIZES, views, `${live} ${width}px`);
+            const share = () => heightLineShare(key, sizes[slug]?.mm);
+            await checkTiltedPage(page, { [slug]: tilted }, sizes, views, `${key} ${width}px`, share);
+          } else {
+            const share = (slug: string) => heightLineShare(slug, SIZES[slug]?.mm);
+            await checkTiltedPage(page, TILTED, SIZES, views, `${live} ${width}px`, share);
+          }
         }
       }
     },
