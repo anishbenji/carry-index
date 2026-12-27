@@ -341,8 +341,8 @@ fabric family notes) is in `src/pages.tsx`.
   part shows them, only they are named, and each is listed with its fabrics and weights on a button that removes it.
 - Every reference value a reader sees on a chart (gridlines, tick labels and the density lines) is a round number in the
   unit shown. A value is never converted from the other unit and printed with its decimals. Each unit gets its own round
-  set. The guides of `/slings`, `/pouches`, `/totes` and `/duffels` come from one fixed list (`COMPACT_LINES`): 10 to
-  1,000 g/L, about 1.4 times apart, and 1 to 45 L/lb, whose first step stays wide. `chartReferenceLabelFindings` in
+  set. The guides of `/slings`, `/pouches`, `/totes` and `/duffels` come from one fixed list (`COMPACT_LINES`): 7 to
+  1,000 g/L, about 1.4 times apart, and 1 to 65 L/lb, whose first step stays wide. `chartReferenceLabelFindings` in
   `packages/checks/src/chart-labels.ts` finds a chart that breaks this, and CI runs it over every page the web app builds
   and the still picture of each list's chart (`apps/web/test/static-site.test.ts`; it is not part of the deploy gate): a
   `<text>` in an SVG (other than a bag's name) showing a decimal number with a unit (a whole word, so "2.2 lbs"

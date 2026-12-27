@@ -41,7 +41,7 @@ import {
   referenceName,
 } from "../src/listing-view.ts";
 import { FAMILIES } from "../src/pages.tsx";
-import { photoRules } from "../src/photos.ts";
+import { panelRules, photoRules } from "../src/photos.ts";
 import { BACKPACK_FALLBACK_FILE } from "../src/routes.ts";
 import { BOOT_SCRIPT_MAX_BYTES, bootScript, footerBootScript } from "../src/scripts/boot.ts";
 import { applyUnits } from "../src/scripts/controls-dom.ts";
@@ -1293,15 +1293,17 @@ describe("staticSite", () => {
       models.filter((m) => m.builds.some((b) => b.shellFabrics.some((f) => fabric.test(f.style))));
     const aToZ = (a: string, b: string) => a.localeCompare(b, "en", { sensitivity: "base" });
     // Read off each version's main fabrics, so a mistake in the site's own fabric filter shows here.
+    const dcfBags = inFabric(/\b(?:DCF|Dyneema Composite Fabric)\b/i).length > 0;
     const families: Record<string, RegExp> = {
       canvas: /^canvas$/,
+      ...(dcfBags && { dcf: /^Dyneema Composite$/ }),
       ecopak: /^ECOPAK$/,
       graflyte: /^ALUULA$/,
       nylon: /^nylon$/,
       polyester: /^polyester$/,
-      uhmwpe: /^(?:ULTRA T?X|ALUULA|Axodyne|Ultradyne|Dyneema Composite)$/,
+      uhmwpe: /^(?:ULTRA(?: T?X)?|ALUULA|Axodyne|Ultradyne|Dyneema Composite)$/,
       "x-pac": /^X-Pac$/,
-      ultra: /^ULTRA T?X$/,
+      ultra: /^ULTRA(?: T?X)?$/,
     };
     const STATUS = /(?:^|, )(limited edition|discontinued)(?=, |$)/g;
     const listedOn = new Map<string, string[]>();
@@ -1446,11 +1448,7 @@ describe("staticSite", () => {
       const doc = parse(`fabrics/${id}.html`);
       const name = pages[id];
       const listsBags =
-        id === "graflyte" ||
-        id === "polyester" ||
-        id === "ultra" ||
-        (id === "dcf" && inFabric(/\b(?:DCF|Dyneema Composite Fabric)\b/i).length > 0) ||
-        name !== undefined;
+        id === "graflyte" || id === "polyester" || id === "ultra" || (id === "dcf" && dcfBags) || name !== undefined;
       expect(doc.querySelector("h2#fabric-bags") !== null, id).toBe(listsBags);
       expect(doc.querySelector('nav.toc a[href="#fabric-bags"]') !== null, id).toBe(listsBags);
       const said = [...doc.querySelectorAll("h2#fabric-bags + p")].filter(
@@ -1576,7 +1574,7 @@ describe("staticSite", () => {
     };
     const cited = (tag: string) => /\sdata-cite(?:=""|\s|>)/.test(tag);
     const anchors = (html: string) => [...html.matchAll(/(<a\b[^>]*>)([\s\S]*?)<\/a>/g)];
-    const isCopy = (anchor: RegExpMatchArray) => anchor[2]?.trim() === "archived copy";
+    const isCopy = (anchor: RegExpMatchArray) => anchor[2]?.replace("<wbr>", "").trim() === "archived copy";
     const sourceList = links(within(sources.get("fabrics/x-pac.html") ?? "", '<ol class="srclist">', "</ol>"));
     expect(sourceList.length).toBeGreaterThan(0);
     expect(sourceList.some(cited)).toBe(false);
@@ -2026,17 +2024,22 @@ describe("staticSite", () => {
       const most = maxBuilds(models.filter((other) => hasScopedSources(other) === scoped));
       const count = model.builds.length === 1 ? 1 : model.builds.length > 6 ? most : Math.min(6, most);
       expect(count, model.slug).toBeGreaterThanOrEqual(model.builds.length);
-      const sheet = bagStylesheet(model.photos?.length ? plainBag + photoBlock : plainBag, count, scoped);
-      const tiltRules = tiltedCss([sets[model.slug]]);
+      // A bag with a second drawing set shows each in a panel, in the photo block's column.
+      const panelKeys = drawingKeys([model]);
+      const panels = panelKeys.length > 1;
+      const sheet = bagStylesheet(model.photos?.length || panels ? plainBag + photoBlock : plainBag, count, scoped);
+      const tiltRules = tiltedCss(panelKeys.map((key) => sets[key]));
       const servedBag =
-        sheet + (sets[model.slug] || model.photos?.length ? tiltRules + photoRules([model], count) : "");
+        sheet +
+        (sets[model.slug] || model.photos?.length ? tiltRules + photoRules([model], count) : "") +
+        (panels ? panelRules(model) : "");
       const styles = [...html.matchAll(/<style>([\s\S]*?)<\/style>/g)].map((match) => match[1]);
       expect(styles, model.slug).toEqual([servedBag]);
       expect(html.includes("--a-m:")).toBe(false);
       for (const { slug } of models) expect(servedBag).not.toContain(slug);
       if (model.photos?.length) photoSheets.push(servedBag);
       else {
-        const key = [model.drawings.length > 0, tiltRules !== "", count, scoped].join("/");
+        const key = [model.drawings.length > 0, tiltRules !== "", panels, count, scoped].join("/");
         if (plainSheets.has(key)) expect(servedBag, model.slug).toBe(plainSheets.get(key));
         plainSheets.set(key, servedBag);
       }

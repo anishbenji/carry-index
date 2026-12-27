@@ -1,17 +1,27 @@
+import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import { DRAWINGS } from "../apps/web/src/drawings.ts";
 import { exportedDrawingSets, recordedViews, setDrawings, setPanel } from "./drawing-catalogue.ts";
 import { setPath, showSet } from "./drawing-set-page.ts";
 import { gotoReady } from "./ready.ts";
 
-test("every desktop bag page shows all its declared drawings apart, and the panel ends at its bar", {
-  tag: "@once",
-}, async ({ page }) => {
-  test.setTimeout(120_000);
+// One test for every bag's page takes longer with each bag added, and passed two minutes on a busy machine.
+const PARTS = 6;
+for (let part = 1; part <= PARTS; part++) {
+  const title = "every desktop bag page shows all its declared drawings apart, and the panel ends at its bar";
+  test(`${title} (part ${part} of ${PARTS})`, { tag: "@once" }, async ({ page }) => {
+    test.setTimeout(120_000);
+    const keys = Object.keys(DRAWINGS).filter((_, i) => i % PARTS === part - 1);
+    expect(keys.length).toBeGreaterThan(0);
+    await checkPages(page, keys);
+  });
+}
+
+async function checkPages(page: Page, keys: readonly string[]): Promise<void> {
   const sets = exportedDrawingSets();
   for (const width of [900, 1280]) {
     await page.setViewportSize({ width, height: 900 });
-    for (const key of Object.keys(DRAWINGS)) {
+    for (const key of keys) {
       const where = `${key} at ${width} px`;
       await gotoReady(page, setPath(key));
       const draw = await showSet(page, key);
@@ -56,4 +66,4 @@ test("every desktop bag page shows all its declared drawings apart, and the pane
       expect(Math.abs(below), `${where}: panel below its bar`).toBeLessThanOrEqual(1.5);
     }
   }
-});
+}
