@@ -73,6 +73,8 @@ async function load(root: Plot) {
 
   let chosen = -1,
     hover = -1,
+    // The bag the last tap chose, until the marks are drawn again.
+    tapped = -1,
     serial = 0,
     timer = 0,
     screen: ScreenBag[] = [],
@@ -210,6 +212,7 @@ async function load(root: Plot) {
     if (pinch) return axes.replaceChildren(...shapes);
     axes.replaceChildren();
     screen = result.screen;
+    tapped = -1;
     labels = result.packed;
     if (key && !moving) cache.set(key, labels);
     svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
@@ -278,10 +281,9 @@ async function load(root: Plot) {
   svg.onpointerleave = (e) => {
     if (e.pointerType === "mouse") highlight(-1);
   };
-  // Where on the drawing the first of a run of taps fell, and the bag the last one chose.
+  // Where on the drawing the first of a run of taps fell.
   let firstX = -99,
     firstY = 0,
-    id = -1,
     lifted: MouseEvent | undefined,
     empty = 0;
   svg.onpointerup = (e) => {
@@ -304,10 +306,10 @@ async function load(root: Plot) {
       gap = off(x, y);
     // Taps under 3 px apart go through one list, the bags nearest the first of them: a finger moves a little, and the
     // page can scroll in between. Sorted again from each tap, a bag touching the chosen one would be skipped.
-    if (id < 0 || gap >= 3 || id !== chosen) {
+    if (tapped < 0 || gap >= 3 || tapped !== chosen) {
       firstX = x;
       firstY = y;
-      id = -1;
+      tapped = -1;
     }
     // Prefer a dot's centre over a range behind it, regardless of SVG paint order.
     const near = screen
@@ -321,12 +323,12 @@ async function load(root: Plot) {
       }))
       .filter((a) => a.d < 11)
       .sort((a, b) => a.d - b.d);
-    id = near[near.findIndex((a) => a.id === id) + 1]?.id ?? near[0]?.id ?? target(e.target);
-    select(id);
+    tapped = near[near.findIndex((a) => a.id === tapped) + 1]?.id ?? near[0]?.id ?? target(e.target);
+    select(tapped);
     // Two taps on empty space zoom in. Repeated taps on a mark still cycle through its neighbours.
-    const twice = id < 0 && gap < 24 && e.timeStamp - empty < 300;
+    const twice = tapped < 0 && gap < 24 && e.timeStamp - empty < 300;
     if (twice) zoom.move(2, at);
-    empty = id < 0 && !twice ? e.timeStamp : 0;
+    empty = tapped < 0 && !twice ? e.timeStamp : 0;
   };
   root.refresh();
   window.addEventListener("scroll", position, true);

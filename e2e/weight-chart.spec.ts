@@ -188,12 +188,33 @@ test("tapping a pile of bags reaches each of them, the one aimed at first", { ta
   await pick.selectOption("-1");
   const pile = marks.filter((m) => m.dots.some((d) => Math.hypot(d.x - aim.x, d.y - aim.y) < 9)).map((m) => m.id);
   expect(pile.length).toBeGreaterThan(2);
-  const seen: string[] = [];
-  for (let i = 0; i < pile.length * 2; i++) {
-    seen.push(await tap(aim.x + (i % 2 ? 1.4 : -1.4), aim.y));
-    await page.evaluate((by) => scrollBy(0, by), i % 2 ? 40 : -40);
-  }
-  expect(seen).toEqual(expect.arrayContaining(pile));
+  let taps = 0;
+  const next = async () => {
+    const chosen = await tap(aim.x + (taps++ % 2 ? 1.4 : -1.4), aim.y);
+    await page.evaluate((by) => scrollBy(0, by), taps % 2 ? -40 : 40);
+    return chosen;
+  };
+  // Each bag once, then the first again, and the same way round a second time.
+  const round: string[] = [];
+  for (let bag = await next(); !round.includes(bag); bag = await next()) round.push(bag);
+  expect(round).toEqual(expect.arrayContaining(pile));
+  const again = [round[0]];
+  while (again.length < round.length) again.push(await next());
+  expect(again).toEqual(round);
+  expect(await next()).toBe(round[0]);
+
+  // Zooming moves the marks, so a tap on the same place starts again with the nearest bag.
+  await pick.selectOption("-1");
+  expect(await tap(aim.x, aim.y)).toBe(gr0);
+  const box = await plot.locator("svg.chart").boundingBox();
+  if (!box) throw Error("missing chart");
+  await page.mouse.move(box.x + aim.x, box.y + aim.y);
+  await page.keyboard.down("Control");
+  await page.mouse.wheel(0, -40);
+  await page.keyboard.up("Control");
+  await expect(plot.getByRole("button", { name: "Reset" })).toBeEnabled();
+  await expect(plot.locator("svg.chart")).toHaveAttribute("aria-busy", "false");
+  expect(await tap(aim.x, aim.y)).toBe(gr0);
   expect(errors).toEqual([]);
   await page.close();
 });
