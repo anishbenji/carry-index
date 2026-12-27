@@ -163,6 +163,12 @@ test("sort alone waits for Apply and the names on the graph stay separate", asyn
         lines: [...bag.querySelectorAll("text")].map((line) => line.getBoundingClientRect().toJSON()),
       })),
     );
+    // Two bags whose marks sit close together, each with its name.
+    for (const slug of ["bellroy-venture-sling-6l", "dsptch-unit-sling-bag"])
+      expect(
+        names.map((bag) => bag.slug),
+        units,
+      ).toContain(slug);
     // Every pair, so the closest two are always among them, whichever bags are added.
     let closest = Number.POSITIVE_INFINITY;
     const overlapping: string[] = [];
