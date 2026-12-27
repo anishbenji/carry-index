@@ -1,9 +1,11 @@
 import AxeBuilder from "@axe-core/playwright";
 import type { APIRequestContext, Locator, Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
+import { isBackpack } from "../apps/web/build/later-cards.ts";
 import { CARDS_IN_HTML } from "../apps/web/src/routes.ts";
-import { backpacksByWeight, heightScaleNote, publishedLists } from "./drawing-catalogue.ts";
+import { backpacksByWeight, exportedModels, publishedLists } from "./drawing-catalogue.ts";
 import { watch } from "./ready.ts";
+import { checkScaleNote } from "./scale-note.ts";
 
 // The published lists, as the real site builds them: past CARDS_IN_HTML bags each numbered page holds that many full
 // cards and links the others, and the comparison has a page of its own (ADR-0056, ADR-0060). `e2e/evidence/` checks the
@@ -306,26 +308,18 @@ test.describe("a reader below the list stays there", () => {
 });
 
 test("the scale note follows the drawings on numbered pages", async ({ page }) => {
-  // The LEVO alone is drawn to a scale of its own, so only the page it is on leaves the note out.
-  const levo = "bag-fyro-levo-36l";
-  const at = backpacksByWeight().indexOf(levo);
-  expect(at).toBeGreaterThanOrEqual(0);
-  const own = Math.floor(at / CARDS_IN_HTML) + 1;
-  const other = own === 1 ? 2 : 1;
-  await page.goto(other === 1 ? "/backpacks" : `/backpacks/page/${other}`);
-  const text = heightScaleNote(backpacksByWeight());
-  // Found by its place, so a note in other words on the LEVO's page still fails.
-  const note = page.locator("#packsH + p");
-  await expect(note).toBeVisible();
-  await expect(note).toHaveText(text);
-  await pageLink(page, own).click();
-  await expect(page.locator(`#${levo}.card`)).toBeVisible();
-  await expect(note).toBeHidden();
-  await page.reload();
-  await expect(note).toBeHidden();
-  await pageLink(page, other).click();
-  await expect(note).toBeVisible();
-  await expect(note).toHaveText(text);
+  const listed = exportedModels().filter(isBackpack);
+  const order = backpacksByWeight();
+  const pages = Math.ceil(order.length / CARDS_IN_HTML);
+  await page.goto("/backpacks");
+  await checkScaleNote(page, listed);
+  for (const n of [...Array.from({ length: pages - 1 }, (_, i) => i + 2), 1]) {
+    await pageLink(page, n).click();
+    await expect(page.locator(`#${order[(n - 1) * CARDS_IN_HTML]}.card`)).toBeVisible();
+    await checkScaleNote(page, listed);
+  }
+  await page.goto("/backpacks/page/2");
+  await checkScaleNote(page, listed);
 });
 
 test.describe("the chart of a numbered list", () => {

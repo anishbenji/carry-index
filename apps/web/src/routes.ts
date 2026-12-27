@@ -8,7 +8,6 @@ type Category = PublicModel["category"];
 export interface TypeGroup {
   types: readonly [Category, ...Category[]];
   title: string;
-  drawingScale: "common" | "bands";
   /** The interactive chart's axes and guides (`src/weight/draw.ts`). */
   scale: "slings";
   /** Linked in every footer. The home page counts every list, and each is reached from its heading on `/bags`. */
@@ -18,19 +17,17 @@ export const TYPE_GROUPS: readonly TypeGroup[] = [
   {
     types: ["sling", "crossbody", "hip-pack"],
     title: "Slings, crossbodies and hip packs",
-    drawingScale: "common",
     scale: "slings",
     footer: true,
   },
   {
     types: ["pouch"],
     title: "Pouches",
-    drawingScale: "common",
     scale: "slings",
     footer: true,
   },
-  { types: ["tote"], title: "Totes", drawingScale: "common", scale: "slings" },
-  { types: ["duffel", "weekender"], title: "Duffels and weekenders", drawingScale: "common", scale: "slings" },
+  { types: ["tote"], title: "Totes", scale: "slings" },
+  { types: ["duffel", "weekender"], title: "Duffels and weekenders", scale: "slings" },
 ];
 
 /**

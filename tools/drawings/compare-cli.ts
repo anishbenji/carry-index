@@ -46,7 +46,7 @@ export function sheetDrawings(
 }
 
 /** A drawing as an image source, with the size attributes a canvas needs to draw an SVG without guessing. */
-function imageSource(svg: string): { src: string; width: number; height: number } {
+export function imageSource(svg: string): { src: string; width: number; height: number } {
   const text = cleanDrawing(svg);
   const { width, height } = viewBoxSize(text);
   const sized = text.replace(/<svg\b([^>]*)>/, (_, attributes: string) => {

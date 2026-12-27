@@ -5,7 +5,6 @@ import { headerValues } from "../../../packages/deploy/src/headers.ts";
 import { bagStylesheet, hasScopedSources, maxBuilds } from "../src/build-switch.ts";
 import { pagePath, SITE_ORIGIN } from "../src/content-routes.ts";
 import { combinedListings, directoryTotal, filterModels, mainListings, TYPE_SECTIONS } from "../src/directory.ts";
-import { bagLayout, DRAWING_BANDS, DRAWING_OVERRIDES, drawingScales, panelLayouts } from "../src/drawing-scale.ts";
 import { drawingPanels, openingKey } from "../src/drawing-sets.ts";
 import type { DrawingSet } from "../src/drawings.ts";
 import { tiltedCss } from "../src/drawings.ts";
@@ -177,14 +176,6 @@ export function sitePages(catalogue: PublicCatalogue, drawings: Readonly<Record<
   });
   const fabrics = fabricLists(catalogue.models);
   const graflyte = filterModels(catalogue.models, "?fabric=graflyte");
-  // Only backpack listings draw to a shared scale; a type with no listing must not hold the build to its minimum.
-  const scales = drawingScales(
-    backpacks,
-    drawings,
-    DRAWING_BANDS,
-    DRAWING_OVERRIDES,
-    fabrics.flatMap((list) => list.models),
-  );
   // A fabric page comes first wherever listings match (ADR-0056, point 5).
   const main = mainListings([
     ...fabrics,
@@ -220,14 +211,6 @@ export function sitePages(catalogue: PublicCatalogue, drawings: Readonly<Record<
           models: group.models,
           references: catalogue.references,
           drawings,
-          drawingScales: drawingScales(
-            group.models,
-            drawings,
-            DRAWING_BANDS,
-            DRAWING_OVERRIDES,
-            [],
-            group.drawingScale,
-          ),
         },
       }),
     ),
@@ -258,7 +241,6 @@ export function sitePages(catalogue: PublicCatalogue, drawings: Readonly<Record<
         graflyte,
         references: catalogue.references,
         drawings,
-        drawingScales: scales,
       },
       ...canonicalFor(BACKPACKS_FILE),
     },
@@ -274,7 +256,6 @@ export function sitePages(catalogue: PublicCatalogue, drawings: Readonly<Record<
           graflyte,
           references: catalogue.references,
           drawings,
-          drawingScales: scales,
         },
         ...canonicalFor(file),
       }),
@@ -478,19 +459,18 @@ function withoutFlagBlocks(css: string, flag: string, what: string, keepRules = 
 }
 
 /**
- * Bag pages share the small rules for unscaled drawings, missing drawings and unverified figures.
- * Wide layouts, galleries and multiple builds still cost enough to strip where unused.
+ * Galleries, open or packed views, missing drawings, unverified figures and multiple builds cost enough to strip where
+ * unused.
  * Each optional block sits inside `@supports (--<flag>: 1) { … }` so pages near their 16 kB budget do not carry all of
  * them. A page that draws one on a sheet without it fails the build (`assembleSite`). Throws on a block that does not
  * close.
  */
-export function withBagBlocks(css: string, keep: { wide: boolean; unscaled?: boolean; photos?: boolean }): string {
+export function withBagBlocks(css: string, keep: { unscaled?: boolean; photos?: boolean }): string {
   return BAG_BLOCKS.reduce((sheet, { flag, key }) => withoutFlagBlocks(sheet, flag, flag, keep[key] ?? false), css);
 }
 
 /** The bag sheet's optional blocks (`withBagBlocks`): each one's flag, and the class a page that needs it draws. */
 export const BAG_BLOCKS = [
-  { flag: "wide-bag", cls: "wide-bag", key: "wide" },
   { flag: "unscaled-panel", cls: "unscaled-panel", key: "unscaled" },
   { flag: "bag-photos", cls: "media-col", key: "photos" },
 ] as const;
@@ -744,17 +724,22 @@ export function assembleSite(options: {
   }
   // The sheets given, smallest first, as built (with the note extras) and as pages get them.
   const whole: Partial<Record<SheetName, string>> = { shared: options.css };
-  // One size per switch type. Extra selectors require a checked radio whose value the shorter switch lacks.
+  // Bags of up to six versions share one size per switch type, and the few with more take the largest: a size for each
+  // count would add a hash for each to the bag pages' policy, whose line has a limit (`csp.ts`). Extra selectors require
+  // a checked radio whose value the shorter switch lacks.
   const models = options.pages.flatMap(({ page }) => (page.kind === "bag" ? [page.model] : []));
-  const bagMax = maxBuilds(models.filter((model) => !hasScopedSources(model)));
-  const referenceMax = maxBuilds(models.filter(hasScopedSources));
+  const switchSize = (model: PublicModel): number => {
+    if (model.builds.length === 1) return 1;
+    const scoped = hasScopedSources(model);
+    const most = maxBuilds(models.filter((other) => hasScopedSources(other) === scoped));
+    return model.builds.length > 6 ? most : Math.min(6, most);
+  };
   const setsOf = (page: Extract<StaticPage, { kind: "bag" }>) =>
     page.panels ? page.panels.map(({ set }) => set) : [page.drawing];
   const bagPageRules = (page: Extract<StaticPage, { kind: "bag" }>): string => {
-    const scoped = hasScopedSources(page.model);
-    const count = page.model.builds.length === 1 ? 1 : scoped ? referenceMax : bagMax;
+    const count = switchSize(page.model);
     return (
-      (options.perBagSwitch ? bagStylesheet("", count, scoped) : "") +
+      (options.perBagSwitch ? bagStylesheet("", count, hasScopedSources(page.model)) : "") +
       (page.drawing || page.model.photos?.length ? tiltedCss(setsOf(page)) + photoRules([page.model], count) : "") +
       (page.panels ? panelRules(page.model) : "")
     );
@@ -783,11 +768,12 @@ export function assembleSite(options: {
     for (const [flag, keep] of flags) out = withoutFlagBlocks(out, flag, flag, keep);
     return out;
   };
-  const cardFlags = (multi = true) => CARD_BLOCKS.map(({ flag }) => [flag, flag !== "multi-build" || multi] as const);
+  const cardFlags = (multi = true, undrawn = true, unv = true) =>
+    CARD_BLOCKS.map(({ flag }) => [flag, { "multi-build": multi, "no-draw": undrawn, unv }[flag]] as const);
   const ofPage = (
     css: string,
     keepThin = true,
-    keep = { wide: false },
+    keep: Parameters<typeof withBagBlocks>[1] = {},
     flags: readonly (readonly [string, boolean])[] = [],
     features: ReturnType<typeof cardFlags> = cardFlags(),
   ) =>
@@ -820,7 +806,7 @@ export function assembleSite(options: {
         .replace(/,\s*tbody tr\[hidden\](?=\s*\{)/g, "")
         .replace(/,\s*\.table-scroll(?=\s*\{)/g, "")
         .replace(":is(.table-scroll,", ":is(")
-        .replace(/,\s*\.(vsw|media\s*>\s*figure|unv|cv)(?=\s*[,{}])/g, (selector, name: string) =>
+        .replace(/,\s*\.(media\s*>\s*figure|unv|cv)(?=\s*[,{}])/g, (selector, name: string) =>
           classes.has(name.split(/\s*>/)[0] ?? "") ? selector : "",
         );
     }
@@ -872,21 +858,23 @@ export function assembleSite(options: {
   const lite = withoutNoteExtras(notes);
   const served = new Map<string, string>([["notes", notes]]);
   const listingFlags = [["dir", true]] as const;
-  const bagBase = ofPage(options.bagCss ?? "", false, undefined, [], cardFlags(false));
+  const bagFlags = [["catalogue", true]] as const;
+  const bagBase = ofPage(options.bagCss ?? "", false, undefined, bagFlags, cardFlags(false, false, false));
   const bagBodies = new Map(
     options.pages.flatMap(({ page }) => (page.kind === "bag" ? [[page, options.renderBody(page)] as const] : [])),
   );
   const bagSheetOf = (page: Extract<StaticPage, { kind: "bag" }>) => {
     const classes = classesUsed(bagBodies.get(page) ?? "");
-    const flags = cardFlags(page.model.builds.length > 1 || classes.has("bsw") || classes.has("rng"));
+    const flags = cardFlags(
+      page.model.builds.length > 1 || classes.has("bsw") || classes.has("rng"),
+      classes.has("no-draw"),
+      classes.has("unv"),
+    );
     const blocks = {
-      wide: page.panels
-        ? panelLayouts(page.model, page.panels).some((layout) => layout.wide)
-        : bagLayout(page.drawing, true).wide,
-      unscaled: true,
+      unscaled: classes.has("unscaled-panel"),
       photos: !!page.model.photos?.length || classes.has("media-col"),
     };
-    return ofPage(options.bagCss ?? "", false, blocks, [], flags) + bagPageRules(page);
+    return ofPage(options.bagCss ?? "", false, blocks, bagFlags, flags) + bagPageRules(page);
   };
   // The bag sheet as the heaviest bag page gets it at the edge (`edgeBytes`, as the size check measures), so the size
   // check measures the most a bag page carries.
@@ -904,7 +892,7 @@ export function assembleSite(options: {
         ? lite
         : name === "bag" && heaviestBag
           ? heaviestBag.sheet
-          : ofPage(whole[name] as string, name !== "bag", { wide: false }, name === "bag" ? [] : listingFlags),
+          : ofPage(whole[name] as string, name !== "bag", {}, name === "bag" ? bagFlags : listingFlags),
     );
   }
   // The directory (`/bags`) draws no card, chart or table, so it takes the listing's sheet without their blocks, and,
@@ -1123,9 +1111,6 @@ export function assembleSite(options: {
       if (pageClasses.has(cls) && !new RegExp(`\\.${cls}(?![\\w-])`).test(css))
         throw new Error(`${spec.file} draws .${cls} but its stylesheet has no --${flag} rules for it`);
     }
-    // gallery.css keeps its .solo rules on every bag sheet, outside any block; a sheet that lost them would pass unseen.
-    if (!options.testWithoutBagSheet && pageClasses.has("solo") && !/\.solo(?![\w-])/.test(css))
-      throw new Error(`${spec.file} draws .solo but its stylesheet has no .solo rules for it`);
     if (spec.page.kind === "bag" && !options.testWithoutBagSheet) {
       for (const { flag, selectors } of CARD_BLOCKS) {
         for (const selector of selectors) {

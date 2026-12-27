@@ -162,7 +162,7 @@ describe("a listing card's short points", () => {
       makerSays: [{ appliesTo: base.builds.map((b) => b.slug), text: "Maker line.", sources: [ONE] }],
     };
     const root = document.createElement("div");
-    const dispose = render(() => <Card model={model} drawing={undefined} pxPerMm={0.4} />, root);
+    const dispose = render(() => <Card model={model} drawing={undefined} />, root);
     try {
       expect(root.querySelectorAll(".claims .sup")).toHaveLength(0);
       expect(root.querySelectorAll(".claims a")).toHaveLength(0);
@@ -214,7 +214,7 @@ describe("a listing card's short points", () => {
       makerSays: [],
     };
     const root = document.createElement("div");
-    const dispose = render(() => <Card model={model} drawing={undefined} pxPerMm={0.4} />, root);
+    const dispose = render(() => <Card model={model} drawing={undefined} />, root);
     try {
       const points = (side: string) => [...root.querySelectorAll(`.pc.${side} li`)].map((li) => li.textContent);
       expect(points("for")).toEqual([
@@ -237,7 +237,7 @@ describe("a listing card's short points", () => {
       makerSays: [],
     };
     const root = document.createElement("div");
-    let dispose = render(() => <Card model={exact} drawing={undefined} pxPerMm={0.4} />, root);
+    let dispose = render(() => <Card model={exact} drawing={undefined} />, root);
     try {
       expect(root.querySelectorAll(".rest")).toHaveLength(0);
       expect(root.querySelector(".more")).not.toBeNull();
@@ -247,7 +247,7 @@ describe("a listing card's short points", () => {
 
     const empty: PublicModel = { ...MODEL, claims: { for: [], against: [], notes: [] }, makerSays: [] };
     root.innerHTML = "";
-    dispose = render(() => <Card model={empty} drawing={undefined} pxPerMm={0.4} />, root);
+    dispose = render(() => <Card model={empty} drawing={undefined} />, root);
     try {
       expect(root.querySelector(".reviews")).toBeNull();
       expect(root.querySelector(".more")).toBeNull();
@@ -272,7 +272,7 @@ describe("a card's claim text", () => {
       ],
     };
     const root = document.createElement("div");
-    const dispose = render(() => <Card model={model} drawing={undefined} pxPerMm={0.4} />, root);
+    const dispose = render(() => <Card model={model} drawing={undefined} />, root);
     try {
       const lines = [...root.querySelectorAll(".claims li")].map((li) => li.firstChild?.textContent);
       expect(lines).toEqual([
@@ -298,7 +298,7 @@ it("switches empty sides, citations, the third card point and its remaining coun
   const dispose = render(
     () => (
       <>
-        <Card model={model} drawing={undefined} pxPerMm={0.4} />
+        <Card model={model} drawing={undefined} />
         <BagCard model={model} drawing={undefined} />
       </>
     ),
@@ -320,7 +320,7 @@ it("switches the For and Notes headings with their only points", () => {
   const heavy = { ...claim([ONE]), appliesTo: ["example-pack-30l-heavy"] };
   const model = { ...MODEL, claims: { for: [heavy], against: [], notes: [heavy] } };
   const root = document.createElement("div");
-  const dispose = render(() => <Card model={model} drawing={undefined} pxPerMm={0.4} />, root);
+  const dispose = render(() => <Card model={model} drawing={undefined} />, root);
   try {
     expect(root.querySelector('.for[data-bp="2"] h4')?.textContent).toBe("For");
     expect(root.querySelector('.good[data-bp="2"] h4')?.textContent).toBe("Notes");
@@ -337,7 +337,7 @@ it("omits empty sections when a filtered listing excludes their only version", (
     claims: { for: [heavy], against: [heavy], notes: [heavy] },
   };
   const root = document.createElement("div");
-  const dispose = render(() => <Card model={model} drawing={undefined} pxPerMm={0.4} filtered />, root);
+  const dispose = render(() => <Card model={model} drawing={undefined} filtered />, root);
   try {
     expect(root.querySelector(".maker-says h4")?.textContent).toBe("Maker says");
     expect(root.querySelectorAll(".reviews .pc, .reviews .pros")).toHaveLength(0);
@@ -352,7 +352,7 @@ it("heads only the maker's own statements Maker says, and the others Features", 
   const reviewed = { ...said, text: "It doubles as a hip belt.", notMaker: true as const };
   const sections = (makerSays: typeof MODEL.makerSays) => {
     const root = document.createElement("div");
-    const dispose = render(() => <Card model={{ ...MODEL, makerSays }} drawing={undefined} pxPerMm={0.4} />, root);
+    const dispose = render(() => <Card model={{ ...MODEL, makerSays }} drawing={undefined} />, root);
     try {
       return [...root.querySelectorAll(".said")].map((section) => [
         section.querySelector("h4")?.textContent,
@@ -375,7 +375,7 @@ it("links sources and both overflow counts to the selected version even when cou
   const shared = Array.from({ length: CARD_POINTS_CAP + 1 }, () => claim([TWO]));
   const model = { ...MODEL, claims: { for: shared, against: [...shared, heavy], notes: [] } };
   const root = document.createElement("div");
-  const dispose = render(() => <Card model={model} drawing={undefined} pxPerMm={0.4} />, root);
+  const dispose = render(() => <Card model={model} drawing={undefined} />, root);
   try {
     for (const [pane, version] of [
       ["1", "light"],

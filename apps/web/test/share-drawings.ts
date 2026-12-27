@@ -13,7 +13,7 @@ export function shareDrawings(serve?: (cleaned: string) => string) {
   return vi.spyOn(drawings, "loadDrawings").mockImplementation((repo, models, ...tables) => {
     if (tables.length > 0) return load(repo, models, ...tables);
     const key = JSON.stringify([repo, models.map((model) => [model.slug, model.drawings, model.builds])]);
-    const result = loaded.get(key) ?? load(repo, models, undefined, undefined, undefined, undefined, undefined, serve);
+    const result = loaded.get(key) ?? load(repo, models, undefined, undefined, serve);
     loaded.set(key, result);
     return structuredClone(result);
   });

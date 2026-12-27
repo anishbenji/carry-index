@@ -490,8 +490,8 @@ describe("the stylesheets (A-17, A-18)", () => {
     }
   });
 
-  it("keeps bag sections, numbered credits and drawing switches out of the listing", () => {
-    for (const selector of [".builds-sec", ".ext.pg", ".pitch-by", ".draw:has(.vsw input:checked)"]) {
+  it("keeps bag sections and numbered credits out of the listing", () => {
+    for (const selector of [".builds-sec", ".ext.pg", ".pitch-by"]) {
       expect(css("bag.css")).toContain(selector);
       expect(css("card.css")).not.toContain(selector);
       expect(css("listing.css")).not.toContain(selector);

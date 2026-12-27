@@ -51,7 +51,7 @@ it.each([
   const rate = model.builds[0]?.gramsPerLitre;
   for (const page of [
     () => <BagPage model={model} drawing={undefined} references={CATALOGUE.references} />,
-    () => <Card model={model} drawing={undefined} pxPerMm={0.4} filtered />,
+    () => <Card model={model} drawing={undefined} filtered />,
   ]) {
     const doc = mount(page);
     const line = text(doc.querySelector(".gl-line"));

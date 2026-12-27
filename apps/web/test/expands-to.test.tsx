@@ -67,7 +67,7 @@ it("gives a bag page's volume with the size it expands to, credited to that figu
 it("says the larger size on a list card without the credit", () => {
   const model = { ...single, builds: [expanding(only, 28)] };
   mount(
-    () => <Card model={model} drawing={undefined} pxPerMm={0.4} filtered />,
+    () => <Card model={model} drawing={undefined} filtered />,
     (doc) => {
       expect(text(volumes(doc)[0])).toBe("20.5 L expands to 28 L");
       expect(doc.querySelector(`a[href="${source.url}"]`)).toBeNull();

@@ -6,7 +6,7 @@ import AxeBuilder from "@axe-core/playwright";
 import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import { loadRenderer } from "../apps/web/build/static-site.ts";
-import { drawingScaleCss, drawingScales } from "../apps/web/src/drawing-scale.ts";
+import { drawingViews } from "../apps/web/src/drawing-scale.ts";
 import type { DrawingSet } from "../apps/web/src/drawings.ts";
 import { FABRIC_PAGES } from "../apps/web/src/routes.ts";
 import { CATALOGUE } from "../apps/web/test/fixtures.ts";
@@ -33,7 +33,7 @@ async function fixture(page: Page, count = 4, path = "/backpacks", measured = tr
       ? builds
       : builds.map((build) => ({ ...build, dimensionsMm: null, dimensionsInches: null, dimensionsSource: null })),
   };
-  const drawing = Object.fromEntries(Object.entries(views).slice(0, count)) as DrawingSet;
+  const drawing = { limit: 600, ...Object.fromEntries(drawingViews(views).slice(0, count)) } as DrawingSet;
   const sets = { [model.slug]: drawing };
   const { render } = await loadRenderer(`${REPO}apps/web/`);
   const props = { models: [model], drawings: sets };
@@ -43,8 +43,8 @@ async function fixture(page: Page, count = 4, path = "/backpacks", measured = tr
       : { kind: "backpacks", ...props, fabric: FABRIC_PAGES[0], references: CATALOGUE.references },
   );
   await page.route("**/drawings/synthetic/**", (route) => {
-    const drawing = Object.values(syntheticViews)
-      .flat()
+    const drawing = drawingViews(syntheticViews)
+      .map(([, view]) => view)
       .find((view) => route.request().url().endsWith(view.src));
     if (!drawing) throw new Error("Unknown synthetic drawing");
     return route.fulfill({
@@ -57,7 +57,7 @@ async function fixture(page: Page, count = 4, path = "/backpacks", measured = tr
     let html = (await response.text()).replace(/<body>[\s\S]*<\/body>/, () => `<body>${body}</body>`);
     const original = /<style>([\s\S]*?)<\/style>/.exec(html)?.[1];
     if (!original) throw new Error("Missing stylesheet");
-    const css = inlineTableSheet() + drawingScaleCss(drawingScales([model], sets));
+    const css = inlineTableSheet();
     html = html.replace(original, css);
     const hash = createHash("sha256").update(css).digest("base64");
     const headers = response.headers();
@@ -187,10 +187,10 @@ for (const width of [1024, 1100, 1280, 1440]) {
       for (const more of text.querySelectorAll(":scope > :not(.bp), .bp > :not(.card-specs)")) more.remove();
       const panel = draw.getBoundingClientRect();
       const positions = [...draw.querySelectorAll("img")].map((img) => img.getBoundingClientRect().toJSON());
-      const strip = draw.querySelector(".drawing-strip");
-      if (!strip) throw new Error("Missing the drawings' strip");
-      const { left, right } = strip.getBoundingClientRect();
-      const { paddingLeft, paddingRight } = getComputedStyle(strip);
+      const row = draw.querySelector(".dviews");
+      if (!row) throw new Error("Missing the drawings' first row");
+      const { left, right } = row.getBoundingClientRect();
+      const { paddingLeft, paddingRight } = getComputedStyle(row);
       return {
         middle: (left + Number.parseFloat(paddingLeft) + right - Number.parseFloat(paddingRight)) / 2,
         panel: panel.toJSON(),
@@ -208,10 +208,10 @@ for (const width of [1024, 1100, 1280, 1440]) {
     expect(front.right).toBeLessThanOrEqual(side.left);
     expect(back.top).toBeGreaterThan(front.bottom);
     expect(Math.abs((back.left + back.right) / 2 - (front.left + front.right) / 2)).toBeLessThanOrEqual(1);
-    // The strip's padding is wider on the left, where the height lines hang.
+    // A row's padding is wider on the left, where the height lines hang.
     expect(
       Math.abs((front.left + side.right) / 2 - geometry.middle),
-      "the rows together stay in the middle of the strip's padding",
+      "the rows together stay in the middle of the row's padding",
     ).toBeLessThanOrEqual(1);
     expect(geometry.panel.height).toBeGreaterThan(geometry.text.height + 100);
     expect(geometry.scrollHeight).toBeLessThanOrEqual(geometry.clientHeight);
@@ -243,11 +243,13 @@ for (const width of [320, 360, 390, 430]) {
       totalWidth: el.scrollWidth,
       snap: getComputedStyle(el).scrollSnapType,
       scrollbar: getComputedStyle(el).scrollbarWidth,
+      mouse: matchMedia("(pointer: fine)").matches,
     }));
     expect(before.totalHeight).toBe(before.height);
     expect(before.totalWidth).toBeGreaterThan(before.width);
     expect(before.snap).toContain("x");
-    expect(before.scrollbar).toBe("none");
+    // A mouse has no swipe, so it keeps a thin bar (ADR-0061).
+    expect(before.scrollbar).toBe(before.mouse ? "thin" : "none");
     const positions = await imgs.evaluateAll((els) => els.map((el) => el.getBoundingClientRect().top));
     const bottoms = await imgs.evaluateAll((els) => els.map((el) => el.getBoundingClientRect().bottom));
     expect(Math.max(...positions)).toBeLessThan(Math.min(...bottoms));

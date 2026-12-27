@@ -276,15 +276,12 @@ fabric family notes) is in `src/pages.tsx`.
   such ("About …, converted from the maker's pounds"). A null field renders no row. A shown figure no check covers
   (its weight, price, size, opening or laptop source is null) is marked "unverified" in words wherever it shows: the
   spec grid, the card's price, "At a glance" and the table.
-- A card's build switch (multi-build models) and a bag page's "Back & ¾ views" switch ("¾ view" where the ¾ stands alone) are native radio and checkbox inputs;
-  CSS (`:has()`) shows the chosen build's price, maker link, dimension labels, spec grid and "At a glance"
-  (`data-bp`) and, on bag pages narrower than 900 px, the chosen pair of drawings; from 900 px, where the card has two
-  columns, all available drawings show and the views switch is hidden. They need no script; where `:has()` is missing, every build and view
-  shows at once and the two switches, which would do nothing, are hidden (`@supports not selector(:has(*))`). The build
+- A card's build switch (multi-build models) is native radio inputs; CSS (`:has()`) shows the chosen build's price,
+  maker link, dimension labels, spec grid and "At a glance" (`data-bp`). It needs no script; where `:has()` is missing,
+  every build shows at once and the switch, which would do nothing, is hidden (`@supports not selector(:has(*))`). The
   switch's rules are written by the build for as many builds as the largest model on the listing, or on any bag page,
-  has (`src/build-switch.ts`) and appended to the listing's and the bag pages' stylesheets before they are inlined and hashed. Listing drawings share one scale within each type and volume band (D237, below), each
-  drawn by its published height (times a view's body correction, see Drawings), with height, width and depth lines
-  from the card's builds. When only some of a card's builds have a size, each of those has its own lines, marked
+  has (`src/build-switch.ts`) and appended to the listing's and the bag pages' stylesheets before they are inlined and hashed. A bag's longest published side sets the scale of its drawings (ADR-0061, see Drawings), with height, width and depth
+  lines from the card's builds. When only some of a card's builds have a size, each of those has its own lines, marked
   with its pane, so a chosen build with no size shows none.
 - On `/backpacks`, the fabric pages, `/slings`, `/pouches`, `/totes` and `/duffels`, `build/weight-chart.ts` draws two still SVGs in grams and litres. A
   phone gets the narrow picture, and a list of 13 bags or fewer a chart half as tall. As the chart approaches the screen the directory loads the chart script,
@@ -375,7 +372,7 @@ fabric family notes) is in `src/pages.tsx`.
   (the bag at the size it expands to). `DRAWINGS` lists such a set as `<slug>#<version>` or `<slug>#expanded`
   (`src/drawing-sets.ts`), and the build stops when one of a bag's several sets loses a drawing. The bag page draws each
   set, named in its caption: the version switch and the full-size viewer show the chosen version's, both sizes of an
-  expanding bag always show, at one scale (`panelLayouts`), and the airline check asks which size. A card and the
+  expanding bag always show, at one scale (`pageScale`), and the airline check asks which size. A card and the
   sharing image draw the set of the version the bag opens on, at its smaller size. A card keeps that drawing, its
   caption and the sizes of a version it is true of when a version with a set of its own is chosen.
 - Every page, the fabric notes, glossary, about and sources pages included, has the one v29 header: the wordmark, a
@@ -404,7 +401,7 @@ fabric family notes) is in `src/pages.tsx`.
   ("X-Pac X21 · X-Pac X42 base", `shownBase`), on the bag page's tile and Versions table only, never on a listing
   card, and is left out where it repeats a style already named. The maker's own wording (`fabricAsNamed`) stays in the export and is not shown:
   the fabric notes say who makes what. On a multi-build card the tile follows the build switch. The drawing's caption
-  says only what the drawing is ("Sketch · to scale"), and the comparison table's Fabric column shows the same grade
+  says only what the drawing is and how large the squares behind it are ("Sketch · □ 10 cm"), and the comparison table's Fabric column shows the same grade
   for each build.
 - Type (ADR-0050): Archivo, one self-hosted variable font. Titles are its widest, heaviest cut (width 125, weight
   850), subtitles its condensed cut (width 72, weight 300), card and fabric titles width 112, text and labels the
@@ -419,10 +416,7 @@ does not list, a refused one included, is never read, emitted or shown on a card
 model normally needs an approved front and side. For a signed-off set with no side, write `side: null` in its
 `BODY_CENTRES` row **before** running the drawing tools. Import and approve front, back and three-quarter (`iso`)
 and optionally up to three labelled open drawings. To add the side later, replace the null with its measured centre, add its
-body box, check the scale corrections against the side, and import and approve its file. For the three-view set,
-measure front and back in `BODY_BOXES`, use the front as the height and base reference, and list the back in
-`SCALED_VIEWS` if it needs correction. The bag page gives each its own row, with the ¾ on the view switch on phones.
-Depth remains in H × W × D. For a signed-off set with neither a side nor a back, write `side: null, back: null` before
+body box, and import and approve its file. For the three-view set, measure front and back in `BODY_BOXES`. Depth remains in H × W × D. For a signed-off set with neither a side nor a back, write `side: null, back: null` before
 running the drawing tools, import and approve front and three-quarter, and measure the front alone in `BODY_BOXES`.
 `back: null` is only for a set with `side: null`, and every row with `side: null` states its back, measured or null. A
 view declared null that is approved, boxed or in the import folder stops the build or the tools. A missing required file
@@ -466,11 +460,9 @@ relative form (exact in decimal) and checks that every point of a drawing lies w
 outline and every served point within 1/3 of a unit of the drawing, and `e2e/drawings-units.spec.ts` checks in Chromium, drawing at 2x in tiles of at most
 2,000 x 2,000 px (4 Mpx) whatever the viewBox, that each served drawing differs from the one it was written from (the grid's, or the committed one) by less than a
 0.003 px move of it does (single-precision rounding of the relative steps), and a drawing on the grid from the
-committed one by less than the larger of both diagonal moves of a sixth of a unit each way does, in pixels changed and in the largest change (the grid's rounding). The listing's cards load every approved view lazily; bag pages keep back and ¾ behind their switch. A bag page's sketch
-is its largest element on a phone (LCP), so its front and side views load at once, and the one drawn largest gets
-`fetchpriority="high"` and is decoded with the page (`largestView` in `src/Card.tsx` compares the areas the two are
-drawn at, their body corrections below included; the other view keeps the normal priority and `decoding="async"`).
-On the Dragonfly and Travel Pack 4 pages that is the side view, which Chromium also reports as their LCP element. The cleaned files ship at their repository paths, which
+committed one by less than the larger of both diagonal moves of a sixth of a unit each way does, in pixels changed and in the largest change (the grid's rounding). The listing's cards load every approved view lazily. A bag page's sketch
+is its largest element on a phone (LCP), so its first two views load at once, and the front, the one a phone shows
+first, gets `fetchpriority="high"` and is decoded with the page. The cleaned files ship at their repository paths, which
 the gate's drawing row accepts. In dark mode the sketches are inverted with a CSS filter on the `<img>` (an HTML
 element, so WebKit applies it).
 A redrawn drawing keeps its path, so every address a page uses ends in `?v=` and the first six hex characters of the
@@ -487,19 +479,31 @@ A bag's published height is the height of its body, without the handle (D325), s
 height by what its drawing holds above and below the body. The drawings frame the bag differently (a grab handle on top, straps
 hanging below the base), so the bag's body can take a different share of each view's height and stand at a different
 height. `BODY_BOXES` in `src/drawings.ts` records, in each drawing's own units, where the body sits in every front,
-side and back view (measured 29 Nov 2026, brief 36), with the whole viewBox (all four numbers) each was measured on.
-Three things follow from it. Every front, side and back view gets a factor, 1 / (side body share), stored on the view as
-`scale`; the card and bag page multiply the published height by it, so the side view's body is drawn that height. The
-views in `SCALED_VIEWS`, those whose body is 1 % or more off their side view's and the Civic Travel Bag's back, have it multiplied by `bodyScale`, (side
-body share) / (view body share), so their body is drawn the side view's height. Each
-approved view's box is checked as its drawing loads, whether or not another view is compared with it. A box upside
+side and back view, with the whole viewBox (all four numbers) each was measured on. Each view then gets a factor,
+1 / (its body's share of its height), stored on the view as `scale`, by which the body's height is multiplied: the
+bodies of a set's front, side and back are all drawn equally tall. Each approved view's box is checked as its drawing loads. A box upside
 down or outside its viewBox, or on a ¾ view, stops the build; so does a box measured on another viewBox (any of the
 four numbers differs, so artwork moved inside a frame of unchanged height counts), with the error "remeasure this
 body box", so a redrawn view must be measured again. A redraw inside the same viewBox stops it too:
 `build/drawing-fingerprints.ts` holds the fingerprint of each drawing its box and middle were measured on, and the error
-gives the new one to write once both have been read again. So does a scaled view without a box (whether or not the catalogue
-approves that view) or a code in either table that `DRAWINGS` does not map. A view the catalogue refuses is never loaded, so its box
-and factor do nothing. The ¾ views are never measured (drawn in perspective).
+gives the new one to write once both have been read again. So does a code in the table that `DRAWINGS` does not map. A
+view the catalogue refuses is never loaded, so its box does nothing. The ¾ views are never measured (drawn in
+perspective).
+
+**Four scales** ([ADR-0061](adr/0061-drawing-classes.md)). A bag's longest published side, in any of its versions, puts
+it in the 30, 40, 60 or 80 cm class (`drawingClass`), whose limit is drawn 192 px long on a list. `drawnSize` in
+`src/drawing-scale.ts` is the one place that sizes a set. The front's body has the bag's longer published side at that
+scale: its height, or for a bag wider than tall its width, for which `BODY_EDGES` holds the body's left and right edges
+in the front view. The ¾'s longest inked side is as long as the front's, or an owner-approved share of it
+(`ISO_SHARES`). A bag page draws the same at up to 1.4 times, less where a view would not fit (`pageScale`).
+`DRAWING_FAMILIES` keeps the sizes of one product in one class, and `DRAWN_HEIGHTS` names a bag drawn at another height
+than its published one. The build stops on a bag over 80 cm, on a view over 305 px wide on a list, and on a body more
+than 5 % over its class's limit.
+
+**The squares.** Behind a set with a scale are squares of 5 cm (30 and 40 cm classes) or 10 cm, and of 2 or 4 in for
+imperial readers, named by the caption. They count up from the line the bodies stand on and sideways from the row's middle.
+`Grid` in `Card.tsx` writes one square's size and place as an `<svg>`, as the CSP allows no inline style, and `card.css`
+repeats it. Open and packed drawings, and bags with no published size, have none.
 
 **One gap under every drawing.** The committed files keep whatever white space they were drawn with, so the build serves
 each one in a frame trimmed to its ink: `inkFrame` reads the ink's bounds off the paths and `reframe` writes them into the
@@ -508,13 +512,16 @@ without its own width) stops the build with the file's name and what was found. 
 A view's `<img>` then ends where its ink does, and the width line stands 10 px below the lowest ink of its row on every
 page (`.dw` in `card.css`). The bodies of a row stand on one line, with straps hanging under it: `below` on each view is
 how far its ink ends under its body's base, and a view that hangs less than its row's lowest gets a spacer `<svg>` of the
-difference (`viewHang`, `HangRoom` in `Card.tsx`), as the CSP allows no inline style. On a phone a list's views stand in
+difference (`viewHang`, `HangRoom` in `Card.tsx`), as the CSP allows no inline style. On a phone the views stand in
 one row, so each has a second spacer for that. Rows that each start with a level front or back share one body middle, and
-their height lines start level, by a spacer beside the row (`stackRows`). Drawings are the size they were before the trim:
-every size is fitted to the committed frame, which each view keeps as `framed`. A front, side or back is then drawn so that its body is
-exactly as tall as the height line.
+their height lines start level, by a spacer beside the row (`stackRows`).
 
-The drawing files are not changed. The card's height line is as long as
+**Line weight.** Draw every view so that its lines, outline and detail together, average about 0.6 px wide at the size a
+list shows it, and never under 0.5 px. `tools/drawings/line-weight-cli.ts` measures a committed view's average and thickens
+its lines to the one asked for: it widens strokes, and puts a stroke round lines drawn as filled
+outlines, whose points it rounds to whole units so that the served file stays small.
+
+The card's height line is as long as
 the published height whatever the front view's factor: a hidden `<svg>` strut of that height sets it. It stands on
 the body's base on the front and the back alike. Each width and
 depth line is as long as the size it states at that same scale, and is centred on the bag's body, not on the image:
@@ -527,16 +534,12 @@ A bag drawn at an angle has its long edge's angle as the fourth number of its `B
 level. Its top, bottom and middle are then measured with the drawing turned level about the viewBox's middle, so its scale
 comes from the bag's own height. `tiltedLines` in `src/drawing-scale.ts` places the lines: the width line along the bag, the
 height line square to it past its lower end, both at the drawing's scale. A list and a bag page fit the lines' room with
-the view (`viewWidth`). `e2e/true-length-lines.spec.ts` checks both kinds of line. On the bag page
-the bodies are 160 px high, and the second of a pair moves to a row of its own where the two do
-not fit side by side. A bag too wide for that is drawn smaller, until its views fit their rows and the right end of its
-front and back width lines is at least 4 px inside the narrowest panel, about 3 px on a phone that shrinks the panel
-beside photos (`bagLayout`). That rule does not count a line's left end or a side view's depth line.
-`e2e/photos.spec.ts` covers those: it fails when a live bag's page leaves under 3 px beside either end of any width or
-depth line. `e2e/drawings-scale.spec.ts` checks the rendered result: each card and bag page draws exactly the boxed
-views the build gives that model (from the catalogue export, read by the build's own loader), every boxed view's body
-base on the side view's base line and on its own height line within a pixel, every width line 10 px under its row's ink, and each scaled view's body within 1.5 % of the side view's
-height.
+the view (`viewWidth`). `e2e/true-length-lines.spec.ts` checks both kinds of line. The second of a pair moves to a row
+of its own where the two do not fit side by side (`viewRows`). `e2e/photos.spec.ts` fails when a live bag's page leaves
+under 3 px beside either end of any width or depth line. `e2e/drawings-scale.spec.ts` checks the rendered result: each
+card and bag page draws exactly the boxed views the build gives that model (from the catalogue export, read by the
+build's own loader), every boxed view's body base on its row's base line and on its own height line within a pixel, and
+every width line 10 px under its row's ink. `e2e/drawing-grid.spec.ts` checks the squares against the height lines.
 
 ## Fabric notes
 
@@ -894,14 +897,14 @@ measurement use the backpack values; `e2e/listing-heights.spec.ts` fails when a 
 
 | Cards | 320 | 360 | 700 | 900 | 1100 metric | 1100 imperial |
 |---|---:|---:|---:|---:|---:|---:|
-| Without scripts | 2043 | 1947 | 1608 | 1398 | 1150 | 1131 |
-| Backpacks | 2354 | 2165 | 1995 | 1628 | 1333 | 1322 |
-| UHMWPE backpacks | 2695 | 2470 | 2202 | 1878 | 1528 | 1511 |
-| Nylon backpacks | 2114 | 1936 | 1855 | 1466 | 1204 | 1185 |
-| Slings, crossbodies and hip packs | 1789 | 1628 | 1586 | 1214 | 1078 | 1070 |
-| Pouches | 1472 | 1384 | 1295 | 1009 | 940 | 949 |
-| Totes | 1871 | 1770 | 1913 | 1332 | 1279 | 1279 |
-| Duffels and weekenders | 1775 | 1617 | 1560 | 1218 | 1056 | 1054 |
+| Without scripts | 1728 | 1646 | 1393 | 1147 | 971 | 960 |
+| Backpacks | 2131 | 1977 | 1719 | 1472 | 1222 | 1200 |
+| UHMWPE backpacks | 2629 | 2421 | 2015 | 1839 | 1490 | 1475 |
+| Nylon backpacks | 2104 | 1949 | 1697 | 1451 | 1203 | 1183 |
+| Slings, crossbodies and hip packs | 1730 | 1580 | 1417 | 1189 | 1032 | 1022 |
+| Pouches | 1328 | 1264 | 1070 | 877 | 767 | 771 |
+| Totes | 1795 | 1695 | 1523 | 1237 | 1006 | 1004 |
+| Duffels and weekenders | 1762 | 1615 | 1455 | 1212 | 1034 | 1028 |
 
 The last card is always laid out, so a
 jump to the table lands on its heading whatever that card's height. In `@media print`, all three revert to `content-visibility:
@@ -1023,8 +1026,8 @@ renders every page and fails on the noun, allowing only the verb phrases it list
   (`apps/web/test/static-site.test.ts`) and checks the content (8 KB) and listing (15 KB) JavaScript budgets with the
   boot snippet counted. The root `size-limit-each-file` key (read by `packages/checks/src/edge.ts`) still holds each
   front and side view under 28.5 kB and each back and ¾ view under 65 kB, new measures pending the owner's decision
-  under the amendment. The back and ¾ files remain `loading="lazy"`; listing cards show them without a views switch (D237).
-  Bag pages narrower than 900 px keep their second pair behind the switch; wider ones show it. Drawing-space and network/layout tests retain the lazy
+  under the amendment. The back and ¾ files remain `loading="lazy"`; listing cards and bag pages show them without a views switch.
+  Drawing-space and network/layout tests retain the lazy
   loading checks and verify reserved geometry as every listing view becomes visible.
 - `node packages/checks/src/cli/live-size.ts [site folder]`: every built page against the same budgets, measured as
   `carryjournal.com` serves it, once with Brotli and once with gzip, after waiting for the live body to be the built
@@ -1143,8 +1146,7 @@ Real Android/iPhone zoom and Back, and assistive technology hand-checks, remain 
 `apps/web/test/photos.test.tsx`, `apps/web/test/viewer.test.ts` and `e2e/photos.spec.ts` use synthetic photo rows and
 images. They cover plain links, credit backlinks, slide order, keyboard navigation, inactive-slide inertness, focus
 return, DPR 3 image selection, maximum captions at 200% text, and axe with the viewer open. All 18 live bag pages
-keep drawing labels and measurements at least 8 px inside the drawing area at 320, 360, 390 and 430 px in both view
-states; the breakpoint checks also hold switch height constant. `photos.ts` converts validated per-mille trims to width and position digit classes in 1% steps, read by fixed rules: the `.ga`/`.gb` digits and 19 position rules. Widening after position quantization guarantees neither retained edge moves inward. Caption-fitting minimum widths reserve phone tiles before load without inline style attributes; enlarged text can wrap without ellipsis. Photo rows and maker images are separate
+keep drawing labels and measurements inside the drawing area at 320, 360, 390 and 430 px. `photos.ts` converts validated per-mille trims to width and position digit classes in 1% steps, read by fixed rules: the `.ga`/`.gb` digits and 19 position rules. Widening after position quantization guarantees neither retained edge moves inward. Caption-fitting minimum widths reserve phone tiles before load without inline style attributes; enlarged text can wrap without ellipsis. Photo rows and maker images are separate
 content imports; an empty gallery adds no photo strip.
 
 The live Lighthouse run judges the first bag page with photos by its text: it warns from 100 ms and fails from 300 ms
@@ -1179,12 +1181,10 @@ The shared card on `/backpacks` and `/backpacks/uhmwpe` shows every exported vie
 Views form pairs on desktop, with a lone final view centred. The strip keeps room for a height line on its left, and
 pairs are centred in what is left, then moved so their bodies share one middle (`stackRows`). The card grows to the taller column; its text stays
 at the top, and desktop drawings have no inner scrolling. On phones the same views form one horizontal snap strip
-at the top of the card, with no vertical scroll. Each strip is a named group with a tab stop. The controls
+at the top of the card, with no vertical scroll, a soft shade at any edge with more behind it and, with a mouse, a thin
+scrollbar. A bag page's drawings do the same. Each strip is a named group with a tab stop. The controls
 remove the tab stop when it fits and restore it on overflow. Portrait printing uses desktop pairs
-and shows the images even during the wait. The back has its own width rule and, on desktop, a height rule
-ending at the measured back panel base where available. On phones the front height rule serves the row.
-Straps that hang below a body push their row's width lines down: the back's by its overhang (`--hang`), the front's row
-only where a strap would reach its line (`--fh`, `hangRoom`), and the phone strip by the larger of the two.
+and shows the images even during the wait.
 
 The markup uses lazy images. Empty SVGs reserve space with explicit aspect ratios from the build. On `/backpacks` the first card
 starts fetching with the deferred controls import after the initial paint. While the first card loads, the controls
@@ -1227,24 +1227,14 @@ carries their sizes in its markup. A build without such a list makes none of the
 one, run `bun apps/web/test/large-site/build.ts 21 <empty folder>`, which adds synthetic bags to the published ones.
 
 D232's normal and contrast palettes apply to every view. Captions name the view. Drawings without
-measurements are labelled “Sketch”. Measured drawings retain “Sketch · to scale” (D241).
-The label sits immediately beneath the grid or strip. An extra 8 px gap separates the last, perspective view. Its
-painted height matches the mean of front, side and back within 5% on desktop. On a phone it matches the
-side drawing plus its depth rule. The perspective view sits outside the shared physical scale.
+measurements are labelled “Sketch”. Measured drawings also name their squares (ADR-0061).
+The label sits immediately beneath the drawings. An extra 8 px gap separates the last, perspective view, whose size
+follows a rule of its own (Drawings, “Four scales”). On a phone it is at most 1.75 times as tall as the tallest other view.
 
-`apps/web/src/drawing-scale.ts` holds the owner-editable band and override tables. Backpacks and duffels each have
-one band; all other types also default to one, except slings, whose litre bands are `[0,3)`, `[3,6)`, `[6,12)` and
-`[12,infinity)`. A multi-version bag uses its largest listed volume to choose a band. The per-bag override table is
-empty today; a slug can join a named band in its type or use an explicit pixels-per-millimetre factor.
-
-The full catalogue supplies one factor per type and band to both listings. That factor fits the widest pair of its
-largest drawing at the reference column width; front, side and back keep their body corrections and rulers. At each
-layout width every drawing in the band receives the same zoom. In the phone strip, which can scroll, a shared zoom floor keeps every image at least 122 px
-high, 90 px for a sling or hip pack, 75 px for a duffel or weekender or 60 px for a pouch (`drawingMinHeight`): today's smallest backpack side view was 163 px at the old listing scale, 122.25 px at 320 px, rounded down.
-From 900 px the drawings always fit their column, even at a very small text size. If a
-single factor cannot satisfy both the column width and that floor, the build stops so the owner can assign a band or
-override. No per-image clamp breaks the shared scale. Engines without CSS typed arithmetic retain the reference
-scale and the phone strip still scrolls.
+Lists draw every bag at its class's scale, whichever page it is on. Where the column is too narrow for the widest view
+a list allows, one zoom (`--z` in `card.css`) makes every drawing on the page smaller alike, so bags still compare: on
+phones under 390 px wide, and beside the text from 900 px at a very small text size. Engines without CSS typed
+arithmetic draw at full size, and the phone strip still scrolls.
 
 Tests cover every view/order, a synthetic fifth view, three-view centring, drawing-led height, 1024–1440 px desktop
 bounds, 320–430 px scrolling, scale and ruler agreement, axe, zero layout shift over slow 4G, no-script/control-failure
