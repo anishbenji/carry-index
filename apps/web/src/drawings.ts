@@ -296,7 +296,6 @@ export const DRAWINGS: Readonly<Record<string, string>> = {
   "aer-pro-brief": "aer-pro-brief",
   "aer-tech-brief": "aer-tech-brief",
   "aer-gym-tote-2": "aer-gym-tote-2",
-  "aer-simple-tote": "aer-simple-tote",
   "aer-simple-pouch": "aer-simple-pouch",
   "tomtoc-explorer-t21-10l": "tomtoc-explorer-t21-10l",
   "tomtoc-navigator-t24-7l": "tomtoc-navigator-t24-7l",
@@ -1698,11 +1697,6 @@ export const BODY_BOXES: Readonly<Record<string, BodyBoxes>> = {
     side: [36, 315, [54, 46, 68, 321]],
     back: [23, 298, [9, 27, 429, 304]],
   },
-  "aer-simple-tote": {
-    front: [408, 960, [314, 99, 565, 980]],
-    side: [391, 965, [447, 96, 265, 985]],
-    back: [405, 960, [319, 99, 560, 980]],
-  },
   "aer-tech-brief": {
     front: [220, 881, [114, 145, 967, 898]],
     side: [204, 872, [371, 159, 403, 889]],
@@ -2089,7 +2083,6 @@ export const BODY_CENTRES: Readonly<
   "aer-gym-tote-2": { front: [365, 737], side: [178, 355], back: [373, 746] },
   "aer-pro-brief": { front: [434, 865], side: [139, 362], back: [437, 873] },
   "aer-simple-pouch": { front: [207, 433], side: [34, 68], back: [222, 429] },
-  "aer-simple-tote": { front: [284, 565], side: [140, 265], back: [280, 560] },
   "aer-tech-brief": { front: [493, 967], side: [201, 403], back: [463, 949] },
   "aer-tech-sling-3": { front: [439, 865], side: [232, 369], back: [449, 881] },
   "gossamer-gear-aero-jet": { front: [410, 811], side: null, back: [477, 964] },
