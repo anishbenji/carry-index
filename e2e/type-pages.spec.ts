@@ -50,6 +50,26 @@ async function expectEveryPage(page: Page, list: string, slugs: string[]) {
   expect(shown).toEqual(slugs);
 }
 
+/** Steps through a list filtered by type with its page links, expects exactly that type's bags, then returns with Back. */
+async function expectFiltered(page: Page, list: string, type: string) {
+  const slugs = live(type);
+  const pages = Math.ceil(slugs.length / CARDS_IN_HTML);
+  const link = (n: number) => page.locator("[data-pages]").getByRole("link", { name: `Page ${n}`, exact: true });
+  const address = (n: number) => `/${list}${n > 1 ? `/page/${n}` : ""}?type=${type}`;
+  await expect(page).toHaveURL(address(1));
+  await expect(page.locator("[data-count]")).toContainText(`${slugs.length} of `);
+  for (let n = 1; n <= pages; n++) {
+    if (n > 1) await link(n).click();
+    await expect(page).toHaveURL(address(n));
+    await expect.poll(() => visibleCards(page)).toEqual(slugs.slice((n - 1) * CARDS_IN_HTML, n * CARDS_IN_HTML));
+  }
+  await expect(link(pages + 1)).toBeHidden();
+  for (let n = pages - 1; n > 0; n--) {
+    await page.goBack();
+    await expect(page).toHaveURL(address(n));
+  }
+}
+
 /** Opens /bags, brings a type's heading to the top as a reader part way down has it, and returns its link. */
 async function headingOnBags(page: Page, type: string) {
   // The font is optional: a first visit can keep the fallback, whose lines wrap elsewhere, and Back would then have it.
@@ -94,18 +114,14 @@ for (const { type, id, name, list, title } of SHARED)
     const top = () => link.evaluate((el) => el.getBoundingClientRect().top);
     const before = await top();
     await link.click();
-    await expect(page).toHaveURL(`/${list}?type=${type}`);
-    await expect.poll(() => visibleCards(page)).toEqual(first(live(type)));
-    await expect(page.locator("[data-count]")).toContainText(`${live(type).length} of `);
+    await expectFiltered(page, list, type);
     await page.goBack();
     await expect(page).toHaveURL("/bags");
     await expect.poll(async () => Math.abs((await top()) - before)).toBeLessThanOrEqual(1);
     // The same address typed or shared, rather than followed.
     await page.goto("about:blank");
     await page.goto(`/${list}#type=${type}`);
-    await expect(page).toHaveURL(`/${list}?type=${type}`);
-    await expect.poll(() => visibleCards(page)).toEqual(first(live(type)));
-    await expect(page.locator("[data-count]")).toContainText(`${live(type).length} of `);
+    await expectFiltered(page, list, type);
     expect(errors).toEqual([]);
   });
 
