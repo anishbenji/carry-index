@@ -1298,8 +1298,8 @@ export const BODY_CENTRES: Readonly<
   "alpaka-traverse-backpack-30l": { front: [892, 1707], side: [644, 2327], back: [968, 1876] },
   "alpaka-traverse-backpack-38l": { front: [894, 1829], side: null, back: null },
   "bellroy-classic-messenger-13l": { front: [1211.5, 2506], side: [847.9, 2383], back: [1298.5, 2533] },
-  "bellroy-classic-messenger-6l": { front: [1092, 2249], side: [792.9, 1972], back: [1147, 2223] },
-  "bellroy-classic-messenger-gaming-edition-8l": { front: [1250, 2561], side: [819.6, 2291], back: [1326.5, 2613] },
+  "bellroy-classic-messenger-6l": { front: [1124.2, 2249], side: [792.9, 1972], back: [1112.2, 2223] },
+  "bellroy-classic-messenger-gaming-edition-8l": { front: [1280.2, 2561], side: [819.6, 2291], back: [1312.6, 2613] },
   "bellroy-transit-sling-5l": { front: [2238.1, 4200], side: null, back: [2070.4, 4491] },
   "bellroy-transit-travel-pack-pro": { front: [808.5, 1669], side: [966.1, 1605], back: [855.4, 1650] },
   "bellroy-transit-workpack-20l": { front: [770.6, 1582], side: [889.7, 1437], back: [867, 1661] },
@@ -1417,8 +1417,8 @@ export const BODY_EDGES: Readonly<Record<string, BodyEdges>> = {
   "thule-aion-sling-2l": [361, 3549],
   "tomtoc-explorer-t21-s": [100, 614],
   "bellroy-classic-messenger-13l": [157, 2266],
-  "bellroy-classic-messenger-6l": [176, 2008],
-  "bellroy-classic-messenger-gaming-edition-8l": [126, 2374],
+  "bellroy-classic-messenger-6l": [28, 2222],
+  "bellroy-classic-messenger-gaming-edition-8l": [29, 2533],
   "bellroy-transit-sling-5l": [461, 4015],
 };
 
