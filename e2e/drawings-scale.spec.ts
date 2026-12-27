@@ -363,16 +363,11 @@ const CROWDED: Partial<Record<string, number>> = {
   "able-carry-max-backpack-30l": 18,
   "able-carry-max-backpack-32l": 35,
   "peak-design-everyday-messenger-13l": 3,
-  "alpaka-flight-pouch": 13,
-  "aer-street-sling": 18,
   "matador-24l-adventure-pack": 4,
   "bellroy-venture-sling-9l": 18,
   "fyro-citta-sling-3l": 4,
   "pioneer-carry-panda-pack-xl": 7,
 };
-
-/** The same on a list, whose panel is narrower, in the drawings' own px before their zoom. */
-const LIST_CROWDED: typeof CROWDED = { "alpaka-flight-pouch": 36 };
 
 /** On a desktop, which shows every row at once, a back that starts a row stands under the front. */
 function checkUnder(views: Measured[], code: string, where: string, most = 1.5): void {
@@ -598,7 +593,7 @@ for (const width of [390, 1280])
           const label = `${width} px ${address} ${slug}`;
           const views = await measure(card.locator(".draw"), slug);
           // The build rounds in the drawings' own px, which the zoom then enlarges.
-          checkUnder(views, DRAWINGS[slug] ?? "", label, ((LIST_CROWDED[slug] ?? 0) + 1.5) * zoom);
+          checkUnder(views, DRAWINGS[slug] ?? "", label, 1.5 * zoom);
           const spare = await card.locator(".vw").evaluateAll((views) =>
             views.map((view) => {
               // A tilted view's lines run beside its image, in the room the build gives them.
