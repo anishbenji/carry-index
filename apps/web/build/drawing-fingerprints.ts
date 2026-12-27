@@ -242,6 +242,6 @@ export const BODY_FINGERPRINTS: Readonly<Record<string, Readonly<Record<string, 
   "aer-go-tote-2": { front: "b896771c", side: "42147401", back: "65e7a8f7" },
   "aer-pro-pack-24l": { front: "e0d976cc", side: "727b91d9", back: "0fd5bb7f" },
   "aer-slim-pack-2": { front: "8f4a3e6c", side: "86188ffd", back: "f48855ef" },
-  "aer-tech-pack-3": { front: "fb2365bf", side: "1150e5b1", back: "16b7c33e" },
+  "aer-tech-pack-3": { front: "193fba45", side: "1150e5b1", back: "16b7c33e" },
   "aer-travel-weekender": { front: "80c72e4d", side: "98fceef2", back: "9366f942" },
 };
