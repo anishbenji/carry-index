@@ -287,7 +287,7 @@ test("every same-site link on the content pages resolves, to an element when it 
   // A script can still remove an element the served page has. The scripts start after the load event, so `goto` alone is too early.
   for (const [path, anchors] of internal) {
     if (anchors.size === 0) continue;
-    await gotoReady(page, path);
+    expect((await gotoReady(page, path))?.status(), path).toBe(200);
     const removed = await page.evaluate((ids) => ids.filter((id) => !document.getElementById(id)), [...anchors]);
     expect(removed, `${path}, once its scripts have run`).toEqual([]);
   }
