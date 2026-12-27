@@ -189,3 +189,9 @@ osprey:
 patagonia:
   name: Patagonia
   site: https://www.patagonia.com
+bagsmart:
+  name: BAGSMART
+  site: https://www.bagsmart.com
+arcteryx:
+  name: Arc'teryx
+  site: https://arcteryx.com

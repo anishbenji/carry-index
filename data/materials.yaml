@@ -395,7 +395,7 @@ aluula-graflyte:
 ultragrid:
   name: UltraGrid
   maker: Challenge Sailcloth
-  family: UltraGrid
+  family: nylon
   fibre: recycled nylon with an Ultra grid
   construction: Recycled 210d nylon base with a double 200d Ultra ripstop grid, C0 DWR, 1500 mm PU backing
   uhmwpe_role: grid-only
@@ -405,7 +405,7 @@ ultragrid:
     source: https://www.challenge-outdoor.com/ultra-grid
   in_uhmwpe_section:
     decision: not-applicable
-    reasons: 'Used here only as a lining. As a shell it would meet the disqualifier: the Ultra fibre is only a ripstop grid in a nylon weave.'
+    reasons: 'The Ultra fibre is only a ripstop grid in a nylon weave, so the disqualifier applies.'
     decided: '2026-11-13'
   checks:
   - date: '2026-11-13'
@@ -2485,3 +2485,163 @@ osprey-nanotough-630d-nylon:
     basis: page
     method: Materials on the maker's product page.
     fields: [name, uhmwpe_role]
+bagsmart-taslon-nylon:
+  name: Taslon nylon
+  maker: Mill not stated
+  family: nylon
+  fibre: nylon
+  construction: Taslon nylon with a PFAS-free water-repellent finish
+  uhmwpe_role: none
+  uhmwpe_content:
+    published: false
+    statement: Not sold as a UHMWPE fabric.
+  in_uhmwpe_section:
+    decision: not-applicable
+    reasons: Not a UHMWPE fabric.
+  checks:
+  - date: '2026-12-27'
+    source: bagsmart-blast-38l-mesh
+    basis: page
+    method: Maker's product page
+    fields:
+    - name_as_written
+bagsmart-diamond-ripstop-nylon:
+  name: Diamond ripstop nylon
+  maker: Mill not stated
+  family: nylon
+  fibre: nylon
+  construction: Ripstop nylon with a PFAS-free water-repellent finish
+  uhmwpe_role: none
+  uhmwpe_content:
+    published: false
+    statement: Not sold as a UHMWPE fabric.
+  in_uhmwpe_section:
+    decision: not-applicable
+    reasons: Not a UHMWPE fabric.
+  checks:
+  - date: '2026-12-27'
+    source: bagsmart-blast-pro-40l
+    basis: page
+    method: Maker's product page
+    fields:
+    - name_as_written
+recor-630d-nylon:
+  name: 630D CORDURA re/cor RN6 nylon
+  maker: CORDURA
+  family: nylon
+  fibre: recycled nylon 6
+  construction: 630D recycled nylon 6
+  uhmwpe_role: none
+  uhmwpe_content:
+    published: false
+    statement: Not sold as a UHMWPE fabric.
+  in_uhmwpe_section:
+    decision: not-applicable
+    reasons: Not a UHMWPE fabric.
+  checks:
+  - date: '2026-12-27'
+    source: tortuga-expandable-backpack
+    basis: page
+    method: Maker's product page
+    fields:
+    - name_as_written
+cordura-630d-plain-weave-nylon:
+  name: 630D CORDURA plain weave nylon
+  maker: CORDURA
+  family: nylon
+  fibre: nylon
+  construction: 630D plain weave nylon, 320 gsm, with a water-repellent finish
+  uhmwpe_role: none
+  uhmwpe_content:
+    published: false
+    statement: Not sold as a UHMWPE fabric.
+  in_uhmwpe_section:
+    decision: not-applicable
+    reasons: Not a UHMWPE fabric.
+  checks:
+  - date: '2026-12-27'
+    source: arcteryx-verro-20-backpack
+    basis: page
+    method: Maker's product page
+    fields:
+    - name_as_written
+ecopak-eplx600-recor:
+  name: ECOPAK EPLX600 CORDURA re/cor
+  maker: Challenge Sailcloth
+  family: ECOPAK
+  uhmwpe_role: none
+  uhmwpe_content:
+    published: false
+    statement: Not sold as a UHMWPE fabric.
+  in_uhmwpe_section:
+    decision: not-applicable
+    reasons: Not a UHMWPE fabric.
+  note: The Marigold colour is used reversed.
+  checks:
+  - date: '2026-12-27'
+    source: ctactical-ct5-neo-sling-ecopak-eplx600-re-cor
+    basis: page
+    method: Maker's product page
+    fields:
+    - name_as_written
+evergoods-420d-nylon-6-laminate:
+  name: EVERGOODS 420D nylon 6 with light-coloured laminate
+  maker: EVERGOODS; mill not stated
+  family: nylon
+  fibre: nylon 6
+  construction: Solution-dyed 420D nylon 6 with a light-coloured laminate on the back and a PU kiss coat on the face
+  uhmwpe_role: none
+  uhmwpe_content:
+    published: false
+    statement: Not sold as a UHMWPE fabric.
+  in_uhmwpe_section:
+    decision: not-applicable
+    reasons: Not a UHMWPE fabric.
+  checks:
+  - date: '2026-12-27'
+    source: evergoods-element-weathershed-22l
+    basis: page
+    method: Maker's product page
+    fields:
+    - name_as_written
+    note: The maker says "light-colored PU laminate" in its materials list and "light-colored TPU laminate" in its fabric description.
+orbitkey-recycled-kodra-nylon:
+  name: Recycled Kodra nylon
+  maker: Kodra; mill not stated
+  family: nylon
+  fibre: recycled nylon
+  construction: Recycled nylon, denier not stated
+  uhmwpe_role: none
+  uhmwpe_content:
+    published: false
+    statement: Not sold as a UHMWPE fabric.
+  in_uhmwpe_section:
+    decision: not-applicable
+    reasons: Not a UHMWPE fabric.
+  checks:
+  - date: '2026-12-27'
+    source: orbitkey-urban-sling-mini-2l
+    basis: page
+    method: Maker's product page
+    fields:
+    - name_as_written
+patagonia-400d-recycled-polyester-ripstop:
+  name: 400-denier recycled polyester ripstop
+  maker: Mill not stated
+  family: polyester
+  fibre: recycled polyester
+  construction: 7.3 oz 400-denier recycled polyester ripstop with a PU coating and a water-repellent finish
+  uhmwpe_role: none
+  uhmwpe_content:
+    published: false
+    statement: Not sold as a UHMWPE fabric.
+  in_uhmwpe_section:
+    decision: not-applicable
+    reasons: Not a UHMWPE fabric.
+  checks:
+  - date: '2026-12-11'
+    source: patagonia-atom-sling-8l
+    basis: page
+    method: Maker's product page
+    fields:
+    - name_as_written
