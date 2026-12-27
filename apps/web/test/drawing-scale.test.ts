@@ -75,6 +75,43 @@ describe("a set's drawn size (ADR-0061)", () => {
     expect(low.rowIsoPx).toBe(low.isoPx);
   });
 
+  it("draws a ¾ whose body length is known with its body as long as the front's, straps left out", () => {
+    // A strap makes the front's frame twice as tall as its body, and the ¾'s body is half of its frame's height.
+    const front = { ...set.front, scale: 2 };
+    const iso = { src: "/iso.svg", width: 900, height: 1000, scale: 0.8, body: 500 };
+    const body = (drawings: DrawingSet, size: { height: number; width: number }, times = 1) => {
+      const drawn = drawnSize(drawings, size, times);
+      const { height } = viewSize(iso, drawn.isoPx);
+      return { front: drawn.bodyPx * (drawings.front.aspect ?? 1), iso: (height * iso.body) / iso.height, height };
+    };
+    // 500 mm in the 600 class is 160 px; by its longest side the ¾ would be 320 px, as tall as the front's frame.
+    expect(body({ ...sized, front, iso }, { height: 500, width: 300 })).toEqual({ front: 160, iso: 160, height: 320 });
+    // A bag wider than tall by its width: the body is drawn 2.5 times as wide as tall.
+    const wide: DrawingSet = { ...sized, front: { ...front, aspect: 2.5 }, iso };
+    expect(body(wide, { height: 200, width: 500 })).toEqual({ front: 160, iso: 160, height: 320 });
+    expect(body(wide, { height: 200, width: 500 }, 1.4)).toEqual({ front: 225, iso: 225, height: 450 });
+    // On a phone's row the front, 64 px of body in a frame of 128, holds it to 1.75 times that.
+    expect(drawnSize(wide, { height: 200, width: 500 }).rowIsoPx * iso.scale).toBeCloseTo(224);
+  });
+
+  it("holds a ¾ drawn by its body's length to a phone's width on a list, and to a bag page's panel", () => {
+    // Its body is 192 px long on a list, so the ¾ is 192 × width ÷ 1000 wide.
+    const strapped = (width: number): DrawingSet => ({
+      ...sized,
+      iso: { src: "/iso.svg", width, height: 800, body: 1000 },
+    });
+    const size = { height: 600, width: 300 };
+    expect(() => checkDrawnSizes(strapped(1580), [size])).not.toThrow();
+    expect(() => checkDrawnSizes(strapped(1600), [size])).toThrow(
+      "the iso view is 308 px wide on a list, over the 305",
+    );
+    const builds = [{ dimensionsMm: size }] as unknown as Parameters<typeof pageScale>[0][number]["builds"];
+    const times = pageScale([{ set: strapped(1580), builds }]);
+    expect(times).toBeLessThan(1.4);
+    const drawn = drawnSize(strapped(1580), size, times);
+    expect(viewWidth("iso", strapped(1580).iso as Drawing, drawn)).toBeLessThanOrEqual(343);
+  });
+
   it("draws a set with no published size 160 px on its front's longest side, with no scale", () => {
     const tall = drawnSize({ ...set, front: { ...set.front, scale: 1.25 } }, null);
     expect(tall.pxPerMm).toBeUndefined();
