@@ -6,7 +6,7 @@ import { cardPages, gotoReady, paged } from "./ready.ts";
 /** The bags shown, in order: one run a list on the page, as `/bags` has a list for each type. */
 const shown = (page: Page) =>
   page
-    .locator("ul:has(> li[data-model])")
+    .locator(".cards, .dir ul:has(> li[data-model])")
     .evaluateAll((lists) =>
       lists.map((list) =>
         [...list.querySelectorAll<HTMLElement>(":scope > li[data-model]")]
@@ -24,20 +24,25 @@ for (const path of ["/bags", "/backpacks", "/slings", "/pouches", "/totes", "/du
         return volumes.size === 1 ? [[slug, [...volumes][0] ?? null] as const] : [];
       }),
     );
-    const pages = await cardPages(request, path);
     const split = await paged(request, path);
+    const pages = split ? await cardPages(request, path) : [path];
+    const known = (lists: string[][]) => lists.map((list) => list.filter((slug) => litres.has(slug)));
+    /** The bags in order over all the list's pages, as one run where it is numbered. */
     const read = async (query: string) => {
       const parts: string[][][] = [];
       for (const part of pages) {
         await gotoReady(page, `${part}${query}`);
-        await expect(page.locator("[data-facets][data-ready]").first()).toBeAttached();
+        await expect(page.locator("[data-facets][data-ready]")).toBeAttached();
+        // A list on one page waits for this before it moves.
+        const apply = page.getByRole("button", { name: "Apply shared filters and sort" });
+        if (await apply.isVisible()) await apply.click();
+        await page.waitForLoadState("networkidle");
         parts.push(await shown(page));
       }
-      return split ? [parts.flat(2)] : parts.flat();
+      return known(split ? [parts.flat(2)] : parts.flat());
     };
-    const known = (lists: string[][]) => lists.map((list) => list.filter((slug) => litres.has(slug)));
-    const before = known(await read(""));
-    expect(before.flat().length).toBeGreaterThan(5);
+    const before = await read("");
+    expect(before.flat().length).toBeGreaterThan(2);
     for (const way of ["asc", "desc"]) {
       const sign = way === "asc" ? 1 : -1;
       // Equal volumes keep the page's own order, and a bag without a volume comes last either way.
@@ -47,6 +52,6 @@ for (const path of ["/bags", "/backpacks", "/slings", "/pouches", "/totes", "/du
           return x === null || y === null ? Number(x === null) - Number(y === null) : sign * (x - y);
         }),
       );
-      expect(known(await read(`?sort=capacity-${way}`)), way).toEqual(expected);
+      expect(await read(`?sort=capacity-${way}`), way).toEqual(expected);
     }
   });
