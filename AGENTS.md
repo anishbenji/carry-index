@@ -115,7 +115,8 @@ and never rides along with it.
 - Separate branches and pull requests: content is never mixed into a feature, refactor or restructure, or the other
   way round.
 - Content is: files under `drawings/<set>/sketch/`; the set's rows in `apps/web/src/drawings.ts` (`DRAWINGS`,
-  `BODY_BOXES`, `BODY_CENTRES`, `SCALED_VIEWS`, `LISTING_FIT`; a `LISTING_FIT` row needs the owner's OK); bag files
+  `BODY_BOXES`, `BODY_CENTRES`, `BODY_EDGES`, `DRAWING_FAMILIES`; an `ISO_SHARES` or `DRAWN_HEIGHTS` row, or a family's
+  `reason`, needs the owner's OK) and in `apps/web/build/drawing-fingerprints.ts`; bag files
   in `data/bags/`, new or changed, and their catalogue approval; the sharing image
   `apps/web/build/sharing/bags-<slug>-<hash>.png` of each bag the pull request adds or changes; `data/sections/`;
   fabric notes in `content/`; and the change note.
@@ -140,7 +141,7 @@ and never rides along with it.
 - The full local check suite still runs and must pass. A pull request that only adds bags or drawings, with the rows and
   test lists they need, uses the short one instead: types, lint, build, data, privacy wall and security (owner, 22 Dec
   2026). Every GitHub check must pass in both cases. Review covers what changed for readers: before and after renders
-  of each view and of the bag's sharing image, sizes and ink difference, and body boxes, with any `SCALED_VIEWS` or `LISTING_FIT` change flagged for the owner. Each
+  of each view and of the bag's sharing image, sizes and ink difference, and body boxes, with any `ISO_SHARES`, `DRAWN_HEIGHTS` or `DRAWING_FAMILIES` change flagged for the owner. Each
   claim and figure is checked against its source link, and reader copy against `docs/writing.md`, by a reviewer from
   another model family than its author. The content director arranges that check before handover, and it counts while the
   content files are unchanged; both reviewers of the final commit still check everything else. There is no design or

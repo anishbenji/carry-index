@@ -161,7 +161,7 @@ describe("a refused drawing view (35 r8, P1)", () => {
       const catalogue = { ...CATALOGUE, models: [model], listing: [model] };
       const middles = { front: [5, 10], side: [5, 10], back: [5, 10] } as const;
       const centres = Object.fromEntries(Object.values(DRAWINGS).map((mapped) => [mapped, middles]));
-      const { sets, files } = loadDrawings(`${root}/`, catalogue.models, {}, {}, centres);
+      const { sets, files } = loadDrawings(`${root}/`, catalogue.models, {}, centres);
       const { render } = compiled;
       const site = assembleSite({
         testWithoutBagSheet: true,

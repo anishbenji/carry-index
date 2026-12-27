@@ -110,7 +110,7 @@ describe("the pouches listing", () => {
     expect(shortAddressRules([pouch], [], files)).toBe("");
     const page = pages.find(({ file }) => file === "pouches.html")?.page;
     if (page?.kind !== "backpacks") throw new Error("missing pouch listing");
-    expect(page.group).toMatchObject({ title: "Pouches", path: "/pouches", drawingScale: "common", scale: "slings" });
+    expect(page.group).toMatchObject({ title: "Pouches", path: "/pouches", scale: "slings" });
     const { files: made, frame } = await weightAssets(page.models, page.group?.scale);
     const plot = { ...frame, script: "/assets/weight-chart-12345678.js" };
     const root = document.createElement("div");
@@ -1231,8 +1231,8 @@ it("keeps combined addresses disjoint and numbers a list from its 21st bag", () 
   const sling = bag("small", 3, { category: "sling" });
   const tote = bag("canvas", 8, { category: "tote" });
   const groups = [
-    { types: ["sling", "crossbody"], title: "Small", drawingScale: "common", scale: "slings" },
-    { types: ["tote", "duffel"], title: "Large", drawingScale: "bands", scale: "slings" },
+    { types: ["sling", "crossbody"], title: "Small", scale: "slings" },
+    { types: ["tote", "duffel"], title: "Large", scale: "slings" },
   ] as const;
   expect(combinedListings([sling, tote], groups).map((g) => g.path)).toEqual(["/slings", "/totes"]);
   expect(() => combinedListings([], [...groups, groups[0]])).toThrow(/claim sling/);

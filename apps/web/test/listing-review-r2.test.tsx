@@ -179,13 +179,10 @@ describe("without :has(), every build and view shows (P3)", () => {
   const outside = (source: string) =>
     supportsBlocks(source).reduce((rest, block) => rest.replace(block.body, ""), source);
 
-  it("hides the back and ¾ views only where :has() works, and the dead switches where it does not", () => {
-    const blocks = supportsBlocks(css);
-    const has = blocks.find((b) => b.condition === "selector(:has(*))");
-    const hasNot = blocks.find((b) => b.condition === "not selector(:has(*))");
-    expect(has?.body).toMatch(/\.v-bi \{\s*display: none;\s*\}/);
-    expect(outside(css)).not.toMatch(/\.v-bi \{\s*display: none;/);
-    expect(hasNot?.body).toMatch(/\.bsw,\s*\.vsw \{\s*display: none;\s*\}/);
+  it("hides the dead build switch where it does not work, and only there", () => {
+    const hasNot = supportsBlocks(css).find((b) => b.condition === "not selector(:has(*))");
+    expect(hasNot?.body).toMatch(/\.bsw \{\s*display: none;\s*\}/);
+    expect(outside(css)).not.toMatch(/\.bsw \{\s*display: none;/);
   });
 });
 

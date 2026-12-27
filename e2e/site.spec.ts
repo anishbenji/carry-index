@@ -4,12 +4,13 @@ import type { CDPSession, Page, Request } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import { drawingViews } from "../apps/web/src/drawing-scale.ts";
 import type { DrawingSet } from "../apps/web/src/drawings.ts";
+import { buildStatus, modelSummary } from "../apps/web/src/view.ts";
 import { readPhotos } from "../packages/pipeline/src/catalogue.ts";
 import { approvedViews, exportedDrawingSets, exportedModels, setPanel } from "./drawing-catalogue.ts";
 import { MENU } from "./journal.ts";
 import { KEEP_DRAWING } from "./launch.ts";
 import { ONE_PAGE_LIST } from "./one-page.ts";
-import { cardPages, comparisonOf, gotoReady, oneColumn, onlySplit, splitPages, watch } from "./ready.ts";
+import { cardPages, comparisonOf, gotoReady, onlySplit, splitPages, watch } from "./ready.ts";
 
 const LISTING = "/backpacks/uhmwpe";
 const COMPARISON = `${LISTING}/compare`;
@@ -260,7 +261,8 @@ async function checkEarlyRequests(page: Page, checked: EarlyPage): Promise<void>
   ];
   const allowedImages = (kind: EarlyPage["images"]) =>
     page.evaluate((kind) => {
-      const selector = { none: "", sketches: "main .draw .v-fs img", figures: "main figure > img" }[kind];
+      const views = "main .draw :is(.view-front, .view-side) img";
+      const selector = { none: "", sketches: views, figures: "main figure > img" }[kind];
       if (selector === "") return [];
       return [...document.querySelectorAll<HTMLImageElement>(selector)]
         .filter((img) => kind === "figures" || img.loading !== "lazy")
@@ -312,7 +314,7 @@ async function checkEarlyRequests(page: Page, checked: EarlyPage): Promise<void>
   const ownLazyDrawings = (path: string) =>
     page.evaluate(
       (own) => {
-        const views = [...document.querySelectorAll("main .draw .v-fs img")];
+        const views = [...document.querySelectorAll("main .draw :is(.view-front, .view-side) img")];
         return [...document.querySelectorAll<HTMLImageElement>("main figure img")]
           .filter((img) => own.includes(img.getAttribute("src") ?? ""))
           .filter((img) => img.loading === "lazy")
@@ -325,8 +327,9 @@ async function checkEarlyRequests(page: Page, checked: EarlyPage): Promise<void>
   /** The bag's back and ¾ drawings: which are lazy, which a reader sees and which follow the front and side. */
   const rowDrawings = () =>
     page.evaluate(() => {
-      const views = [...document.querySelectorAll("main .draw .v-fs img")];
-      return [...document.querySelectorAll<HTMLImageElement>("main .draw .v-bi img")].map((img) => ({
+      const views = [...document.querySelectorAll("main .draw :is(.view-front, .view-side) img")];
+      const row = document.querySelectorAll<HTMLImageElement>("main .draw :is(.view-back, .view-iso) img");
+      return [...row].map((img) => ({
         url: img.src,
         loading: img.loading,
         shown: img.checkVisibility({ visibilityProperty: true, opacityProperty: true }),
@@ -408,8 +411,8 @@ async function checkEarlyRequests(page: Page, checked: EarlyPage): Promise<void>
         { name: "display none", css: { display: "none" } },
         { name: "visibility hidden", css: { visibility: "hidden" } },
         { name: "opacity 0", css: { opacity: "0" } },
-        { name: "before the front view", before: "main .draw .v-fs" },
-        { name: "before the side view", before: "main .draw .v-fs .vw:nth-child(2)" },
+        { name: "before the front view", before: "main .draw .view-front" },
+        { name: "before the side view", before: "main .draw .view-side" },
       ];
       const own = (await ownLazyDrawings(path)).length;
       const accepted: string[] = [];
@@ -433,14 +436,17 @@ async function checkEarlyRequests(page: Page, checked: EarlyPage): Promise<void>
         "meets every condition",
       ]);
       const rowShown = async (css: Record<string, string>) => {
-        const row = page.locator("main .draw .v-bi");
-        await row.evaluate((el: HTMLElement, css) => Object.assign(el.style, css), css);
+        const views = page.locator("main .draw :is(.view-back, .view-iso)");
+        await views.evaluateAll((els, css) => {
+          for (const el of els as HTMLElement[]) Object.assign(el.style, css);
+        }, css);
         const shown = (await rowDrawings()).map((view) => view.shown);
-        await row.evaluate((el: HTMLElement) => el.removeAttribute("style"));
+        await views.evaluateAll((els) => {
+          for (const el of els) el.removeAttribute("style");
+        });
         return shown;
       };
-      const inView = !oneColumn(page);
-      expect(await rowShown({}), `${path}: its back and ¾`).toEqual([inView, inView]);
+      expect(await rowShown({}), `${path}: its back and ¾`).toEqual([true, true]);
       for (const css of [{ visibility: "hidden" }, { opacity: "0" }])
         expect(await rowShown(css), `${path}: its back and ¾ with ${JSON.stringify(css)}`).toEqual([false, false]);
     }
@@ -486,7 +492,7 @@ async function checkEarlyRequests(page: Page, checked: EarlyPage): Promise<void>
       expectAllowed(path, images, allowed);
       if (images === "sketches") {
         const gallery = await page.evaluate(() => {
-          const views = [...document.querySelectorAll("main .draw .v-fs img")];
+          const views = [...document.querySelectorAll("main .draw :is(.view-front, .view-side) img")];
           return [...document.querySelectorAll<HTMLImageElement>("main .media .photos li picture img")].map((img) => ({
             url: img.currentSrc || img.src,
             loading: img.loading,
@@ -535,7 +541,7 @@ test("the Slow 4G check reads the final largest paint: a lazy image that paints 
   page,
 }) => {
   await page.goto(ONE_BUILD_BAG);
-  const front = await page.locator("main .draw .v-fs img").first().getAttribute("src");
+  const front = await page.locator("main .draw .view-front img").first().getAttribute("src");
   const sketch = await page.request.get(front ?? "");
   expect(sketch.status()).toBe(200);
   const body = await sketch.body();
@@ -687,8 +693,14 @@ test("a bag page with several builds tables them, each by its fabric style, and 
   const rows = await page.locator("tbody tr").evaluateAll((trs) =>
     trs.map((tr) => {
       const name = tr.querySelector("th")?.cloneNode(true) as HTMLElement;
-      name.querySelector(".version-alias")?.remove();
-      return { name: name.textContent?.trim(), fabric: tr.querySelector("td:nth-child(4)")?.textContent?.trim() };
+      // The name the maker sells the version under, then its status; either may be missing.
+      const notes = [...name.querySelectorAll(".version-alias")];
+      for (const note of notes) note.remove();
+      return {
+        name: name.textContent?.trim(),
+        notes: notes.map((note) => note.textContent?.trim()),
+        fabric: tr.querySelector("td:nth-child(4)")?.textContent?.trim(),
+      };
     }),
   );
   // Assert booleans so a failure in public CI logs never prints rendered catalogue text.
@@ -698,6 +710,11 @@ test("a bag page with several builds tables them, each by its fabric style, and 
       row.length === 1 && row[0]?.fabric === [...new Set(styles(build))].join(" · "),
       `${build.slug} has one Versions row, which names its fabric style`,
     ).toBe(true);
+    const soldAs = build.name !== bag.name && build.name !== versionLabel(build);
+    const firstSoldSo = modelSummary(bag).versions.find(({ name }) => name === build.name) === build;
+    const notes = [soldAs && firstSoldSo && `Sold as ${build.name}`, buildStatus(build)].filter(Boolean);
+    const shown = row[0]?.notes.join() === notes.join();
+    expect(shown, `${build.slug} shows the name it sells under, then its status, each once`).toBe(true);
   }
   await page.getByRole("link", { name: "All backpacks" }).click();
   await expect(page).toHaveURL("/backpacks");
@@ -897,9 +914,12 @@ test("a bag page's switches, points and sources work without scripts", { tag: "@
     );
     if (!drawn) throw new Error("No backpack has four approved drawings");
     await page.goto(`/bags/${drawn.slug}`);
-    if (oneColumn(page)) await page.getByRole("checkbox", { name: "Back & ¾ views" }).check();
-    await expect(page.locator(".v-bi img").first()).toBeVisible();
-    await expect(page.locator(".v-fs")).toBeVisible({ visible: !oneColumn(page) });
+    const views = page.locator(".draw .dviews .vw");
+    await expect(views).toHaveCount(4);
+    for (const view of await views.all()) {
+      await view.scrollIntoViewIfNeeded();
+      await expect(view.locator("img")).toBeInViewport({ ratio: 0.9 });
+    }
   } finally {
     await context.close();
   }

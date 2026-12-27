@@ -59,13 +59,12 @@ async function serve(page: Page): Promise<Set<string>> {
 }
 
 const captions = (page: Page) =>
-  page
-    .locator(".media > figure")
-    .evaluateAll((figures) =>
-      figures
-        .filter((figure) => figure.checkVisibility())
-        .map((figure) => figure.querySelector("figcaption > span")?.textContent?.replace(/\s/g, " ")),
-    );
+  page.locator(".media > figure").evaluateAll((figures) =>
+    figures
+      // On a phone a set's own figure has no box: its views are the row's slides.
+      .filter((figure) => figure.querySelector(".vw")?.checkVisibility())
+      .map((figure) => figure.querySelector("figcaption > span")?.textContent?.replace(/\s/g, " ")),
+  );
 const sideways = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
 
 for (const scripts of [true, false]) {
@@ -75,14 +74,14 @@ for (const scripts of [true, false]) {
     test(`choosing a version shows its own drawings, scripts=${scripts}`, async ({ page }) => {
       const drawings = await serve(page);
       await page.goto(POUCH);
-      expect(await captions(page)).toEqual(["Black, Olive · to scale", "Black, Olive · Inside"]);
+      expect(await captions(page)).toEqual(["Black, Olive · to scale, 5 cm grid", "Black, Olive · Inside"]);
       // Without scripts, browsers load every lazy image at once, the hidden set's too.
       if (scripts) await expect.poll(() => [...drawings]).toEqual(["example-pouch"]);
       await page.getByRole("radio", { name: "White edition" }).check();
-      expect(await captions(page)).toEqual(["White edition · to scale", "White edition · Inside"]);
+      expect(await captions(page)).toEqual(["White edition · to scale, 5 cm grid", "White edition · Inside"]);
       await expect.poll(() => [...drawings]).toContain("example-pouch-white");
       await page.getByRole("radio", { name: "Olive" }).check();
-      expect(await captions(page)).toEqual(["Black, Olive · to scale", "Black, Olive · Inside"]);
+      expect(await captions(page)).toEqual(["Black, Olive · to scale, 5 cm grid", "Black, Olive · Inside"]);
       const deep = page.locator(".media > figure").first().getByText("deep").filter({ visible: true });
       await expect(deep).toHaveText(/^6.cm/);
       expect(await sideways(page)).toBe(0);
@@ -91,11 +90,12 @@ for (const scripts of [true, false]) {
     test(`a version drawn by its front alone gives it the whole panel, scripts=${scripts}`, async ({ page }) => {
       await serve(page);
       await page.goto(FRONT);
-      expect(await captions(page)).toEqual(["Black · to scale", "Black · Inside"]);
+      expect(await captions(page)).toEqual(["Black · to scale, 5 cm grid", "Black · Inside"]);
       await page.getByRole("radio", { name: "White edition" }).check();
-      expect(await captions(page)).toEqual(["White edition · to scale"]);
+      expect(await captions(page)).toEqual(["White edition · to scale, 5 cm grid"]);
       const [panel, media] = await page.evaluate(() => {
-        const shown = [...document.querySelectorAll(".media > figure")].find((figure) => figure.checkVisibility());
+        const [view] = [...document.querySelectorAll(".media > figure .vw")].filter((view) => view.checkVisibility());
+        const shown = innerWidth < 900 ? view : view?.closest("figure");
         return [shown?.getBoundingClientRect().width ?? 0, document.querySelector(".media")?.clientWidth ?? -1];
       });
       expect(panel).toBeCloseTo(media ?? -1, 0);
@@ -109,7 +109,7 @@ for (const scripts of [true, false]) {
       await page.goto("/pouches");
       const card = page.locator('[data-model="example-edition-pouch"]');
       const drawing = async () => ({
-        caption: await card.locator("figcaption").textContent(),
+        caption: (await card.locator("figcaption").textContent())?.replace(/\s/g, " "),
         images: await card
           .locator(".draw img")
           .evaluateAll((all) => all.map((img) => img.getAttribute("src")?.split("/")[2])),
@@ -117,7 +117,7 @@ for (const scripts of [true, false]) {
         sizes: (await card.locator(".draw .dim").allInnerTexts()).map((size) => size.replace(/\s+/g, " ").trim()),
       });
       const opened = await drawing();
-      expect(opened.caption).toBe("Black, Olive · to scale");
+      expect(opened.caption).toBe("Black, Olive · to scale, 5 cm grid");
       expect(new Set(opened.images)).toEqual(new Set(["example-pouch"]));
       expect(opened.sizes.filter((size) => size === "5 cm deep")).toHaveLength(1);
       await card.getByRole("radio", { name: "White edition" }).check();
@@ -130,13 +130,15 @@ for (const scripts of [true, false]) {
       await serve(page);
       for (const path of [ROLL, PLAIN]) {
         await page.goto(path);
-        expect(await captions(page)).toEqual(["18 L · to scale", "18 L · Inside", "40 L · to scale", "40 L · Inside"]);
+        expect(await captions(page)).toEqual(
+          ["18 L", "40 L"].flatMap((size) => [`${size} · to scale, 10 cm grid`, `${size} · Inside`]),
+        );
         // The check itself needs scripts, so its choice of size shows only with them.
         await expect(page.getByRole("group", { name: "Airline fit at" })).toBeVisible({ visible: scripts });
         expect(await sideways(page)).toBe(0);
         // One scale: each front is as many times taller as the bag is, and a 390 px phone still shows 122 px of the smaller.
         const [closed = 0, open = 0] = await page
-          .locator('.media .v-fs img[src*="-front.svg"]')
+          .locator(".media .view-front img")
           .evaluateAll((images) => images.map((image) => image.getBoundingClientRect().height));
         expect(Math.abs(open / closed - 620 / 440)).toBeLessThan(0.01);
         if (await page.evaluate(() => innerWidth >= 390)) expect(closed).toBeGreaterThanOrEqual(122);
@@ -168,7 +170,6 @@ test("the full-size viewer holds the chosen version's drawings, named, and gives
   await page.getByRole("radio", { name: "White edition" }).check();
   await open("White edition");
   expect((await names()).join()).not.toContain("Black, Olive ·");
-  // The back is behind this set's own view switch on a phone.
   await page.keyboard.press("ArrowRight");
   await page.keyboard.press("ArrowRight");
   await expect(page.locator(".viewer-count")).toHaveText(/^3 of/);

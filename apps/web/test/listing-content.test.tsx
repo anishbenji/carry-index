@@ -34,6 +34,7 @@ const VIEW = (code: string, view: string) => ({
   height: 400,
 });
 const FULL_SET = {
+  limit: 600 as const,
   front: VIEW("expk", "front"),
   side: VIEW("expk", "side"),
   back: VIEW("expk", "back"),
@@ -320,7 +321,7 @@ describe("a multi-build card", () => {
   it("draws the front and side views side by side with their dimension lines and keeps the fabric links", () => {
     withListing((root) => {
       const draw = card(root, "example-pack-30l")?.querySelector(".draw");
-      const images = [...(draw?.querySelectorAll(".v-fs img") ?? [])];
+      const images = [...(draw?.querySelectorAll(".view-front img, .view-side img") ?? [])];
       expect(images.map((image) => [image.getAttribute("src"), image.getAttribute("alt")])).toEqual([
         [FULL_SET.front.src, ""],
         [FULL_SET.side.src, ""],
@@ -339,15 +340,16 @@ describe("a multi-build card", () => {
       const sizes = modelSummary(model).versions.map((build) => build.dimensionsMm);
       expect(sizes[0]?.height).toBe(457);
       expect(draw?.querySelector('.dh [data-i$="in"]')?.getAttribute("data-i")).toBe("18\u202fin");
-      const height = Number(draw?.querySelector(".dh svg")?.getAttribute("height"));
+      // 192 px for 600 mm.
+      expect(draw?.querySelector(".dh svg")?.getAttribute("height")).toBe(String(Math.round(457 * 0.32)));
       const widths = [...(draw?.querySelectorAll(".view-front .dw [data-bp]") ?? [])].map((label, index) => {
         const mm = sizes[index]?.width;
         if (!mm) throw new Error("Missing fixture width");
-        return Number(label.querySelector("svg")?.getAttribute("width")) - (mm * height) / 457;
+        return Number(label.querySelector("svg")?.getAttribute("width")) - mm * 0.32;
       });
       expect(widths).toHaveLength(2);
       for (const off of widths) expect(Math.abs(off)).toBeLessThanOrEqual(0.05);
-      expect(texts(draw?.querySelectorAll(".fig-cap > span") ?? [])).toEqual(["Sketch · to scale"]);
+      expect(texts(draw?.querySelectorAll(".fig-cap > span") ?? [])).toEqual(["Sketch · to scale, 10 cm grid"]);
       const fabricTiles = [...(card(root, "example-pack-30l")?.querySelectorAll(".bp") ?? [])].map((pane) =>
         [...pane.querySelectorAll(".specs > div")].find((cell) => text(cell.querySelector("dt")) === "Fabric"),
       );

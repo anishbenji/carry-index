@@ -1,7 +1,6 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
-import { bagLayout, drawingViews } from "../apps/web/src/drawing-scale.ts";
-import { DRAWINGS, SCALED_VIEWS } from "../apps/web/src/drawings.ts";
+import { drawingViews } from "../apps/web/src/drawing-scale.ts";
 import { fabricGrid } from "../apps/web/src/fabric-grid.ts";
 import { CARDS_IN_HTML } from "../apps/web/src/routes.ts";
 import { CATALOGUE } from "../apps/web/test/fixtures.ts";
@@ -9,7 +8,7 @@ import { cardFigures } from "./card-figures.ts";
 import { bagPageFixture, comparisonFixture } from "./comparison-fixture.ts";
 import { exportedDrawingSets, exportedModels, setPanel } from "./drawing-catalogue.ts";
 import { ONE_PAGE_LIST } from "./one-page.ts";
-import { cardPages, comparisonOf, oneColumn, onlySplit, splitPages, watch } from "./ready.ts";
+import { cardPages, comparisonOf, onlySplit, splitPages, watch } from "./ready.ts";
 
 const LISTING = "/backpacks/uhmwpe";
 
@@ -49,7 +48,7 @@ test("the keyboard switches a listing card's version while its front and side dr
   const name = await radios.nth(1).getAttribute("value");
   expect(name).toBe("2");
 
-  const drawings = card.locator(".draw .v-fs img");
+  const drawings = card.locator(".draw :is(.view-front, .view-side) img");
   await expect(drawings).toHaveCount(2);
   await expect(drawings.first()).toHaveAttribute("src", /-sketch-front\.svg\?v=[0-9a-f]{6}$/);
   await expect(drawings.nth(1)).toHaveAttribute("src", /-sketch-side\.svg\?v=[0-9a-f]{6}$/);
@@ -283,33 +282,21 @@ test("every approved listing view loads in order on scroll and bag drawings load
     }
   }
 
-  // A back waits behind the switch, here with a ¾; a wide bag's stands beside its side (D395).
-  const [slug, code] =
-    Object.entries(DRAWINGS).find(
-      ([slug, set]) =>
-        SCALED_VIEWS[set]?.includes("back") && sets[slug]?.iso && !setPanel(slug) && !bagLayout(sets[slug], true).wide,
-    ) ?? [];
-  if (!slug || !code) throw new Error("Expected a bag with a dimensioned back drawing");
+  const [slug, set] =
+    Object.entries(sets).find(([key, set]) => set.side && set.back && set.iso && !setPanel(key)) ?? [];
+  const sideSrc = set?.side?.src;
+  if (!slug || !sideSrc) throw new Error("Expected a bag with a side, a back and a ¾ drawing");
   await page.goto(`/bags/${slug}`);
-  const sideSrc = sets[slug]?.side?.src ?? "";
-  const side = page.locator(`img[src="${sideSrc}"]`);
-  await side.scrollIntoViewIfNeeded();
+  await page.locator(`img[src="${sideSrc}"]`).scrollIntoViewIfNeeded();
   await expect.poll(() => fetched.has(sideSrc)).toBe(true);
-  const views = page.getByRole("checkbox", { name: "Back & ¾ views" });
   const back = page.locator('img[src*="-sketch-back.svg?v="]');
   const src = (await back.getAttribute("src")) ?? "";
   expect(src).toMatch(/-sketch-back\.svg\?v=[0-9a-f]{6}$/);
-  await expect(page.locator(".v-fs")).toBeVisible();
-  if (oneColumn(page)) {
-    await expect(back).toBeHidden();
-    await views.focus();
-    await page.keyboard.press("Space");
-    await expect(views).toBeChecked();
-    await expect(page.locator(".v-fs")).toBeHidden();
-  } else {
-    await expect(views).toBeHidden();
-  }
-  await expect(back).toBeVisible();
+  // Its link takes the focus, which on a phone brings it into the row's view.
+  await page.locator(".draw a[data-viewer]").nth(1).focus();
+  await page.keyboard.press("Tab");
+  await expect(page.locator(".view-back a")).toBeFocused();
+  await expect(back).toBeInViewport({ ratio: 0.9 });
   await expect.poll(() => fetched.has(src)).toBe(true);
 });
 
