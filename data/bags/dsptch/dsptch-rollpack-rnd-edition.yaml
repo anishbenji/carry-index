@@ -415,7 +415,7 @@ variants:
       luggage_pass_through: null
   - id: dsptch-rollpack-rnd-edition-ultra
     name: Rollpack - RND Edition - Ultra - Greyscale
-    short_name: ULTRA 400
+    short_name: ULTRA 400X
     page: dsptch-rollpack-rnd-edition-ultra-greyscale
     link:
       url: https://www.dsptch.com/products/rollpack-rnd-edition-ultra-greyscale
