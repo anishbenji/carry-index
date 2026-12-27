@@ -1062,7 +1062,6 @@ describe("loadDrawings", () => {
     const known = {
       "aer-travel-sling-2": ["aer-travel-sling-2-cordura-1680d", "aer-travel-sling-2-x-pac-vx42"],
       "bellroy-transit-sling-5l": ["bellroy-transit-sling-5l-recycled-dura-weave"],
-      "bellroy-venture-messenger-16l": ["bellroy-venture-messenger-16l-baida-nylon"],
       "bellroy-venture-ready-duffel-40l": ["bellroy-venture-ready-duffel-40l-baida-nylon"],
       "carryology-essentials-sling": ["carryology-essentials-sling-baida-nylon"],
       "dsptch-unit-shoulder-bag": [

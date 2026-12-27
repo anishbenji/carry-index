@@ -20,3 +20,8 @@
 
 - "Nylon by maker" adds the bags that come in a nylon, with a new section for Thule.
 - "Polyester" adds Bellroy's Recycled Dura Weave and Canva Weave, and Thule's 800D nylon and polyester mix.
+- The Bellroy Venture Messenger 16L's drawings are 19% larger, the ALPAKA Flight Satchel's 6% and the Pioneer Carry A4U Sling 2.0's 7%. Their width was read across the flap, the side pockets and the top band. It is now read across the body.
+
+### Removed
+
+- The Tortuga Superlite Daily's pre-order line.
