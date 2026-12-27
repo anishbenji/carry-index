@@ -2106,3 +2106,43 @@ minaal-picton-600d-v2:
     basis: page
     method: 'Review of the Crossbody 2.0: "600D recycled polyester from plastic bottles".'
     fields: [name_as_written]
+patagonia-300d-recycled-polyester-tpu:
+  name: 300D recycled polyester ripstop with TPU laminate
+  maker: Patagonia; mill not stated
+  family: polyester
+  fibre: 100% postconsumer recycled polyester
+  construction: 300-denier ripstop at 8.7 oz with a recycled TPU-film laminate
+  uhmwpe_role: none
+  uhmwpe_content:
+    published: false
+    statement: Patagonia lists the body as 8.7-oz 300-denier 100% postconsumer recycled polyester ripstop with a postindustrial recycled TPU-film laminate.
+    source: patagonia-black-hole-mlc-45l
+  in_uhmwpe_section:
+    decision: not-applicable
+    reasons: Recycled polyester with a TPU film; no UHMWPE is listed.
+  checks:
+  - date: '2026-12-25'
+    source: patagonia-black-hole-mlc-45l
+    basis: page
+    method: Materials on the maker's product page.
+    fields: [name, uhmwpe_role]
+patagonia-900d-recycled-polyester-tpu:
+  name: 900D recycled polyester ripstop with TPU laminate
+  maker: Patagonia; mill not stated
+  family: polyester
+  fibre: 100% postconsumer recycled polyester
+  construction: 900-denier ripstop at 14.1 oz with a recycled TPU-film laminate
+  uhmwpe_role: none
+  uhmwpe_content:
+    published: false
+    statement: Patagonia lists the body as 14.1-oz 900-denier 100% postconsumer recycled polyester ripstop with a postindustrial recycled TPU-film laminate.
+    source: patagonia-black-hole-duffel-40l
+  in_uhmwpe_section:
+    decision: not-applicable
+    reasons: Recycled polyester with a TPU film; no UHMWPE is listed.
+  checks:
+  - date: '2026-12-25'
+    source: patagonia-black-hole-duffel-40l
+    basis: page
+    method: Materials on the maker's product page.
+    fields: [name, uhmwpe_role]

@@ -196,6 +196,15 @@ export const DRAWINGS: Readonly<Record<string, string>> = {
   "tomtoc-aviator-t37-1-3l": "tomtoc-aviator-t37-1-3l",
   "tomtoc-urbanex-t77-22l": "tomtoc-urbanex-t77-22l",
   "tomtoc-urbanex-t77-26l": "tomtoc-urbanex-t77-26l",
+  "patagonia-black-hole-duffel-100l": "patagonia-black-hole-duffel-100l",
+  "patagonia-black-hole-duffel-40l": "patagonia-black-hole-duffel-40l",
+  "patagonia-black-hole-duffel-55l": "patagonia-black-hole-duffel-55l",
+  "patagonia-black-hole-duffel-70l": "patagonia-black-hole-duffel-70l",
+  "patagonia-black-hole-micro-mlc-22l": "patagonia-black-hole-micro-mlc-22l",
+  "patagonia-black-hole-mini-mlc-30l": "patagonia-black-hole-mini-mlc-30l",
+  "patagonia-black-hole-mlc-45l": "patagonia-black-hole-mlc-45l",
+  "patagonia-black-hole-pack-25l": "patagonia-black-hole-pack-25l",
+  "patagonia-black-hole-pack-32l": "patagonia-black-hole-pack-32l",
 };
 
 /** Required unless `BODY_CENTRES` declares one absent (`absentViews`). */
@@ -1153,6 +1162,48 @@ export const BODY_BOXES: Readonly<Record<string, BodyBoxes>> = {
     front: [139.1, 2312.4, [0, 0, 1546, 2500]],
     back: [138.7, 2312, [0, 0, 2315, 2500]],
   },
+  "patagonia-black-hole-duffel-100l": {
+    front: [187, 1300, [0, 0, 2500, 1376]],
+    back: [124, 1202, [0, 0, 2500, 1254]],
+  },
+  "patagonia-black-hole-duffel-40l": {
+    front: [234, 1431, [0, 0, 2500, 1486]],
+    side: [849, 2421, [0, 0, 2230, 2500]],
+    back: [211, 1350, [0, 0, 2500, 1405]],
+  },
+  "patagonia-black-hole-duffel-55l": {
+    front: [222, 1331, [0, 0, 2500, 1383]],
+    back: [237, 1292, [0, 0, 2500, 1346]],
+  },
+  "patagonia-black-hole-duffel-70l": {
+    front: [107, 1246, [0, 0, 2500, 1301]],
+    back: [140, 1281, [0, 0, 2500, 1336]],
+  },
+  "patagonia-black-hole-micro-mlc-22l": {
+    front: [95, 2423, [0, 0, 1687, 2500]],
+    side: [155, 2419, [0, 0, 1398, 2500]],
+    back: [265, 2419, [0, 0, 1854, 2500]],
+  },
+  "patagonia-black-hole-mini-mlc-30l": {
+    front: [191, 2407, [0, 0, 1721, 2500]],
+    side: [142, 2342, [0, 0, 1710, 2500]],
+    back: [168, 2168, [0, 0, 1873, 2500]],
+  },
+  "patagonia-black-hole-mlc-45l": {
+    front: [157, 2375, [0, 0, 1821, 2500]],
+    side: [160, 2262, [0, 0, 1483, 2500]],
+    back: [125, 2340, [0, 0, 2200, 2500]],
+  },
+  "patagonia-black-hole-pack-25l": {
+    front: [77, 2419, [0, 0, 1688, 2500]],
+    side: [77, 2419, [0, 0, 1503, 2500]],
+    back: [110, 2358, [0, 0, 1802, 2500]],
+  },
+  "patagonia-black-hole-pack-32l": {
+    front: [90, 2419, [0, 0, 1801, 2500]],
+    side: [77, 2346, [0, 0, 1750, 2500]],
+    back: [77, 2340, [0, 0, 1755, 2500]],
+  },
 };
 
 /** Where a view's width or depth line is centred: `[centre, width]`, the body's middle and the viewBox's width it was
@@ -1370,6 +1421,15 @@ export const BODY_CENTRES: Readonly<
   "tomtoc-aviator-t37-1-3l": { front: [1174.5, 2185], side: [506.1, 1553], back: [1184.1, 2474] },
   "tomtoc-urbanex-t77-22l": { front: [786.3, 1634], side: null, back: [1148.3, 2360] },
   "tomtoc-urbanex-t77-26l": { front: [768.4, 1546], side: null, back: [1163.7, 2315] },
+  "patagonia-black-hole-duffel-100l": { front: [1249, 2500], side: null, back: [1247, 2500] },
+  "patagonia-black-hole-duffel-40l": { front: [1250, 2500], side: [1114, 2230], back: [1250, 2500] },
+  "patagonia-black-hole-duffel-55l": { front: [1249, 2500], side: null, back: [1249, 2500] },
+  "patagonia-black-hole-duffel-70l": { front: [1249, 2500], side: null, back: [1249, 2500] },
+  "patagonia-black-hole-micro-mlc-22l": { front: [842, 1687], side: [534, 1398], back: [924, 1854] },
+  "patagonia-black-hole-mini-mlc-30l": { front: [804, 1721], side: [606, 1710], back: [910, 1873] },
+  "patagonia-black-hole-mlc-45l": { front: [907, 1821], side: [595, 1483], back: [1152, 2200] },
+  "patagonia-black-hole-pack-25l": { front: [786, 1688], side: [550, 1503], back: [835, 1802] },
+  "patagonia-black-hole-pack-32l": { front: [899, 1801], side: [785, 1750], back: [842, 1755] },
 };
 
 /** The views a set's `BODY_CENTRES` row declares it does not have. */
@@ -1487,6 +1547,10 @@ export const BODY_EDGES: Readonly<Record<string, BodyEdges>> = {
   "tomtoc-aviator-t35-1-5l": [784, 3812],
   "tomtoc-aviator-t35-2-5l": [905, 4399],
   "tomtoc-aviator-t35-3-5l": [730, 4297],
+  "patagonia-black-hole-duffel-100l": [51, 2421],
+  "patagonia-black-hole-duffel-40l": [50, 2450],
+  "patagonia-black-hole-duffel-55l": [51, 2449],
+  "patagonia-black-hole-duffel-70l": [51, 2449],
 };
 
 /** Throws unless the body's edges stand either side of its recorded middle, evenly to within 1 % of its width. */
@@ -1555,6 +1619,15 @@ export const DRAWING_FAMILIES: readonly {
     bags: ["peak-design-everyday-sling-3l", "peak-design-everyday-sling-6l", "peak-design-everyday-sling-10l"],
   },
   { limit: 600, bags: ["bellroy-classic-messenger-6l", "bellroy-classic-messenger-13l"] },
+  {
+    limit: 800,
+    bags: [
+      "patagonia-black-hole-duffel-40l",
+      "patagonia-black-hole-duffel-55l",
+      "patagonia-black-hole-duffel-70l",
+      "patagonia-black-hole-duffel-100l",
+    ],
+  },
 ];
 
 /**

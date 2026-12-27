@@ -21,7 +21,7 @@ An independent fact-check on 23 Oct 2026 compared every number and claim on this
 
 - A reputable source on bottle-to-fibre vs textile-to-textile rPET, and on rPET vs virgin yarn quality.
 
-## Sources (60, numbered as on the page)
+## Sources (69, numbered as on the page)
 
 1. [Britannica — Polyethylene terephthalate](https://www.britannica.com/science/polyethylene-terephthalate)
 2. [Swicofil — Fibre density chart](https://www.swicofil.com/commerce/basic-information/yarn-manual/density-chart)
@@ -83,3 +83,12 @@ An independent fact-check on 23 Oct 2026 compared every number and claim on this
 58. [Minaal — Crossbody 2.0 Bag](https://www.minaal.com/products/crossbody-2-0-bag)
 59. [Pack Hacker — Minaal Crossbody 2.0 Bag review](https://packhacker.com/travel-gear/minaal/crossbody-2-0-bag/)
 60. [Alex Kwa — Minaal Crossbody 2.0 Bag review](https://alexkwa.com/minaal-crossbody-2-0-bag-review/)
+61. [Patagonia — Black Hole Micro MLC 22L](https://www.patagonia.com.au/products/black-hole-micro-mlc-22l-49260-blk)
+62. [Patagonia — Black Hole Mini MLC 30L](https://www.patagonia.com.au/products/black-hole-mini-mlc-30l-49266-bob)
+63. [Patagonia — Black Hole MLC 45L](https://www.patagonia.com.au/products/black-hole-mlc-45l-49307-bob)
+64. [Patagonia — Black Hole Pack 25L](https://www.patagonia.com.au/products/black-hole-pack-25l-49298-smfo)
+65. [Patagonia — Black Hole Pack 32L](https://www.patagonia.com.au/products/black-hole-pack-32l-49302-smfo)
+66. [Patagonia — Black Hole Duffel 40L](https://www.patagonia.com.au/products/black-hole-duffel-40l-49339-bob)
+67. [Patagonia — Black Hole Duffel 55L](https://www.patagonia.com.au/products/black-hole-duffel-55l-49343-smre)
+68. [Patagonia — Black Hole Duffel 70L](https://www.patagonia.com.au/products/black-hole-duffel-70l-49348-smre)
+69. [Patagonia — Black Hole Duffel 100L](https://www.patagonia.com.au/products/black-hole-duffel-100l-49353-smre)

@@ -3040,6 +3040,15 @@ const approved: Record<string, { versions: string[]; comparison?: string }> = {
       "36l-x-pac-dragonfly",
     ],
   },
+  "patagonia/patagonia-black-hole-micro-mlc-22l": { versions: ["patagonia-black-hole-micro-mlc-22l-300d"] },
+  "patagonia/patagonia-black-hole-mini-mlc-30l": { versions: ["patagonia-black-hole-mini-mlc-30l-300d"] },
+  "patagonia/patagonia-black-hole-mlc-45l": { versions: ["patagonia-black-hole-mlc-45l-300d"] },
+  "patagonia/patagonia-black-hole-pack-25l": { versions: ["patagonia-black-hole-pack-25l-300d"] },
+  "patagonia/patagonia-black-hole-pack-32l": { versions: ["patagonia-black-hole-pack-32l-300d"] },
+  "patagonia/patagonia-black-hole-duffel-40l": { versions: ["patagonia-black-hole-duffel-40l-900d"] },
+  "patagonia/patagonia-black-hole-duffel-55l": { versions: ["patagonia-black-hole-duffel-55l-900d"] },
+  "patagonia/patagonia-black-hole-duffel-70l": { versions: ["patagonia-black-hole-duffel-70l-900d"] },
+  "patagonia/patagonia-black-hole-duffel-100l": { versions: ["patagonia-black-hole-duffel-100l-900d"] },
 };
 
 describe("the export CLI lists the data files it read, for the build graph (35 r9, P1)", () => {
