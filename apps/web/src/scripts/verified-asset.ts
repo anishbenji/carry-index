@@ -13,10 +13,10 @@ export function add<K extends keyof HTMLElementTagNameMap>(p: HTMLElement, t: K,
 
 export async function verifiedText(
   { url, integrity }: VerifiedAsset,
-  signal?: AbortSignal,
+  signal: AbortSignal,
   cache: RequestCache = "default",
 ): Promise<string> {
-  const response = await fetch(url, { cache, integrity, mode: "same-origin", signal: signal ?? null });
+  const response = await fetch(url, { cache, integrity, mode: "same-origin", signal });
   if (!response.ok) throw new Error(url);
   return response.text();
 }

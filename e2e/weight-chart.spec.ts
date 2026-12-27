@@ -141,6 +141,84 @@ test("a tap on a chosen or a compared bag leaves its mark in place until the cli
   await page.close();
 });
 
+// A finger never lands twice on the same pixel, and a reader may scroll to the details and back between two taps.
+test("tapping a pile of bags reaches each of them, the one aimed at first", { tag: "@once" }, async ({
+  browser,
+  baseURL,
+}) => {
+  const page = await browser.newPage({ baseURL: baseURL ?? "", hasTouch: true, viewport: { width: 320, height: 844 } });
+  const errors = await watch(page);
+  await gotoReady(page, "/backpacks#map");
+  const plot = page.locator("#vplot");
+  const pick = plot.locator("select");
+  await expect(plot.locator("[data-point]").first()).toBeVisible();
+  const id = async (name: string) => (await pick.locator("option", { hasText: name }).getAttribute("value")) ?? "";
+  const [gr0, ruck] = [await id("GORUCK GR0 X-Pac 16L"), await id("GORUCK Bullet Ruck Laptop 16L")];
+  /** The middle of each bag's marks, from the drawing's corner. */
+  const marks = await plot.locator("svg.chart").evaluate((svg) => {
+    const from = svg.getBoundingClientRect();
+    return [...svg.querySelectorAll<SVGGElement>("[data-point]")].map((bag) => ({
+      id: bag.dataset.point ?? "",
+      dots: [...bag.querySelectorAll(".build-dot")].map((dot) => {
+        const box = dot.getBoundingClientRect();
+        return { x: box.x + box.width / 2 - from.x, y: box.y + box.height / 2 - from.y };
+      }),
+    }));
+  });
+  const main = (bag: string) => marks.find((m) => m.id === bag)?.dots.at(-1) ?? { x: Number.NaN, y: Number.NaN };
+  const tap = async (x: number, y: number) => {
+    const box = await plot.locator("svg.chart").boundingBox();
+    if (!box) throw Error("missing chart");
+    await page.touchscreen.tap(box.x + x, box.y + y);
+    return pick.inputValue();
+  };
+  await plot.locator(`[data-point="${gr0}"]`).evaluate((bag) => bag.scrollIntoView({ block: "center" }));
+
+  // Two bags with overlapping marks: a tap nearer the first, then one on the middle of the second, under 3 px away.
+  const [aim, beside] = [main(gr0), main(ruck)];
+  const far = Math.hypot(beside.x - aim.x, beside.y - aim.y);
+  const step = Math.min(2.5, far * 0.9) / far;
+  expect(await tap(aim.x + (beside.x - aim.x) * step, aim.y + (beside.y - aim.y) * step)).toBe(ruck);
+  expect(await tap(aim.x, aim.y)).toBe(gr0);
+
+  // Once the choice is cleared, a tap starts again with the nearest bag.
+  await pick.selectOption("-1");
+  expect(await tap(aim.x, aim.y)).toBe(gr0);
+
+  await pick.selectOption("-1");
+  const pile = marks.filter((m) => m.dots.some((d) => Math.hypot(d.x - aim.x, d.y - aim.y) < 9)).map((m) => m.id);
+  expect(pile.length).toBeGreaterThan(2);
+  let taps = 0;
+  const next = async () => {
+    const chosen = await tap(aim.x + (taps++ % 2 ? 1 : -1), aim.y);
+    await page.evaluate((by) => scrollBy(0, by), taps % 2 ? -40 : 40);
+    return chosen;
+  };
+  // Each bag once, then the first again, and the same way round a second time.
+  const round: string[] = [];
+  for (let bag = await next(); !round.includes(bag); bag = await next()) round.push(bag);
+  expect(round).toEqual(expect.arrayContaining(pile));
+  const again = [round[0]];
+  while (again.length < round.length) again.push(await next());
+  expect(again).toEqual(round);
+  expect(await next()).toBe(round[0]);
+
+  // Zooming moves the marks, so a tap on the same place starts again with the nearest bag.
+  await pick.selectOption("-1");
+  expect(await tap(aim.x, aim.y)).toBe(gr0);
+  const box = await plot.locator("svg.chart").boundingBox();
+  if (!box) throw Error("missing chart");
+  await page.mouse.move(box.x + aim.x, box.y + aim.y);
+  await page.keyboard.down("Control");
+  await page.mouse.wheel(0, -40);
+  await page.keyboard.up("Control");
+  await expect(plot.getByRole("button", { name: "Reset" })).toBeEnabled();
+  await expect(plot.locator("svg.chart")).toHaveAttribute("aria-busy", "false");
+  expect(await tap(aim.x, aim.y)).toBe(gr0);
+  expect(errors).toEqual([]);
+  await page.close();
+});
+
 test("the chart retries its module and data, follows the list and keeps the selection across units", async ({
   page,
 }) => {
