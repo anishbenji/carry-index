@@ -351,7 +351,8 @@
   }
   /* 100 squares by 40, ten of them under the bodies. Chromium leaves out lines of an element this large when it paints
      both ways at once, so the lines across and down have one each. Safari leaves out lines of one gradient with this
-     many, so it repeats one of 20, a whole number of pixels wide: Safari rounds each repeat, which adds up. */
+     many, so it repeats one of 20, a whole number of pixels wide: Safari rounds each repeat, which adds up. The repeat
+     is 10 px high: at the element's own height it is so large a picture that Chromium holds the first paint for it. */
   .squares > span::before,
   .squares > span::after {
     content: "";
@@ -365,7 +366,7 @@
     print-color-adjust: exact;
   }
   .squares > span::after {
-    background: repeating-linear-gradient(90deg, var(--f) 0 1px, #0000 0 5%) 50% / 20%;
+    background: repeating-linear-gradient(90deg, var(--f) 0 1px, #0000 0 5%) 0 / 20% 10px;
   }
   :root[data-units="imperial"] .squares {
     --wide: 10160%;
