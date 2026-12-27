@@ -648,7 +648,11 @@ for (const some of [false, true])
     await expect(svg).toHaveAttribute("aria-busy", "false");
     await expect(pick.locator("option")).toHaveCount(pouches.length + 1);
     expect(await slugs()).toEqual(pouches.map(({ slug }) => slug).sort());
-    await expect(lit.filter({ has: page.locator("text") })).toHaveCount(pouches.length);
+    const unnamed = await lit.evaluateAll((all) =>
+      all.filter((el) => !el.querySelector("text")).map((el) => (el as SVGElement).dataset.m),
+    );
+    // The one pouch without a name on a phone, as in the lists above.
+    expect(unnamed).toEqual((page.viewportSize()?.width ?? 0) < 600 ? ["alpaka-flight-pouch"] : []);
     await pick.selectOption(chosen);
     await expect(plot.locator(".hot")).toHaveAttribute("data-m", other ?? "");
   });
