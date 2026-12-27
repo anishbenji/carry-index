@@ -47,6 +47,7 @@ import { BOOT_SCRIPT_MAX_BYTES, bootScript, footerBootScript } from "../src/scri
 import { applyUnits } from "../src/scripts/controls-dom.ts";
 import { initListing } from "../src/scripts/listing-dom.ts";
 import { GRAMS_PER_POUND } from "../src/scripts/units.ts";
+import { modelsByLightest } from "../src/view.ts";
 import type { Shape } from "../src/weight/draw.ts";
 import { draw, records } from "../src/weight/draw.ts";
 import { crossedCaptions, guidesFor } from "./density-guides.ts";
@@ -1175,11 +1176,8 @@ describe("staticSite", () => {
       const live = realCatalogue().models.filter((m) => types.includes(m.category) && m.builds.length > 0);
       expect(live.length).toBeGreaterThan(0);
       const page = parse(`${list}.html`);
-      // Lightest first, then by name, across the page breaks.
-      const slugs = live
-        .map(({ slug, name, builds }) => ({ slug, name, low: Math.min(...builds.map((b) => b.weightGrams)) }))
-        .sort((a, b) => a.low - b.low || (a.name < b.name ? -1 : a.name > b.name ? 1 : a.slug.localeCompare(b.slug)))
-        .map(({ slug }) => slug);
+      const slugs = modelsByLightest(live).map(({ slug }) => slug);
+      expect(slugs).toHaveLength(live.length);
       const split = slugs.length > CARDS_IN_HTML;
       expect(listedBags(sources, list)).toEqual({
         pages: Array.from({ length: Math.ceil(slugs.length / CARDS_IN_HTML) }, (_, i) =>

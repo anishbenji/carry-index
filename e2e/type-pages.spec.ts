@@ -2,6 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import { CARDS_IN_HTML } from "../apps/web/src/routes.ts";
+import { modelsByLightest } from "../apps/web/src/view.ts";
 import { exportedModels } from "./drawing-catalogue.ts";
 import { cardPages, gotoReady, paged, watch } from "./ready.ts";
 
@@ -24,13 +25,13 @@ const SHARED = [
   { type: "weekender", id: "weekenders", name: "Weekenders", list: "duffels", title: "Duffels and weekenders" },
 ] as const;
 const byText = (a: string, b: string) => a.localeCompare(b);
-/** The live bags of these types in the order their list opens in: lightest first, then by name. */
-const live = (...types: string[]) =>
-  exportedModels()
-    .filter((model) => types.includes(model.category) && model.builds.length > 0)
-    .map(({ slug, name, builds }) => ({ slug, name, low: Math.min(...builds.map((b) => b.weightGrams)) }))
-    .sort((a, b) => a.low - b.low || (a.name < b.name ? -1 : a.name > b.name ? 1 : byText(a.slug, b.slug)))
-    .map(({ slug }) => slug);
+/** The live bags of these types in the order their list opens in. */
+function live(...types: string[]) {
+  const models = exportedModels().filter((model) => types.includes(model.category) && model.builds.length > 0);
+  const slugs = modelsByLightest(models).map(({ slug }) => slug);
+  expect(slugs).toHaveLength(models.length);
+  return slugs;
+}
 /** The bags on a list's first page. */
 const first = (slugs: string[]) => slugs.slice(0, CARDS_IN_HTML);
 const visibleCards = (page: Page) =>
