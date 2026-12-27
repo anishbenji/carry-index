@@ -734,3 +734,22 @@ it("keeps every name of a fully named chart in the nearest place its turn leaves
     ]
   `);
 });
+
+it.each([
+  [false, [70, 50, 35, 25, 20, 15, 10, 7]],
+  [true, [7, 10, 15, 20, 30, 45, 65]],
+])("draws and names a line lighter than a 7.6 g/L duffel, imperial %s", async (imperial, rates) => {
+  const duffels = records([
+    ["dense", "Dense duffel", "Dense duffel", 0, [[40, 2400, 0, "5.3 lb"]]],
+    ["light", "Light duffel", "Light duffel", 0, [[30, 227, 0, "0.5 lb"]]],
+  ]);
+  const scale = chartScale(duffels, "slings");
+  for (const width of [278, 348, 1082]) {
+    const { unplaced, shapes } = await draw(duffels, width, 560, null, imperial, false, async () => {}, [], scale);
+    expect(unplaced, `${width}px`).toEqual([]);
+    const labels = all(shapes).flatMap(([, , text]) =>
+      typeof text === "string" && /(g\/L|L\/lb)$/.test(text) ? [Number.parseInt(text, 10)] : [],
+    );
+    expect(labels).toEqual(rates);
+  }
+});
