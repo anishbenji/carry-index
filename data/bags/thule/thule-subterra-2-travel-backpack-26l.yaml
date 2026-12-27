@@ -128,7 +128,7 @@ variants:
     fields: [warranty]
   card:
     opens:
-      value: clamshell
+      value: top
       words: Flap top or back panel
       basis: page
       source: thule-subterra-2-travel-backpack-26l

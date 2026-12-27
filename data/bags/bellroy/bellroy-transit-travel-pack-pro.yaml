@@ -119,7 +119,7 @@ variants:
     - laptop
   card:
     opens:
-      value: clamshell
+      value: clamshell_flat
       words: "Opens like a suitcase"
       basis: page
       source: bellroy-transit-travel-pack-pro
