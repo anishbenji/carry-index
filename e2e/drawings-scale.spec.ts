@@ -158,6 +158,36 @@ test("both listings show every exported view at its class's scale", { tag: "@onc
   }
 });
 
+test("every width and depth line on a list ends inside its card's drawing panel", { tag: "@once" }, async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  for (const path of ["/backpacks", "/slings", "/pouches", "/totes", "/duffels"]) {
+    let lines = 0;
+    for (const address of await cardPages(page.request, path)) {
+      await page.goto(address);
+      const ends = await page.locator("li.card .draw").evaluateAll((panels) =>
+        panels.flatMap((panel) => {
+          const box = panel.getBoundingClientRect();
+          return [...panel.querySelectorAll(".dw span svg")]
+            .filter((line) => line.checkVisibility())
+            .map((line) => line.getBoundingClientRect())
+            .map((line) => ({
+              bag: panel.closest<HTMLElement>("li.card")?.dataset.model,
+              room: Math.min(line.left - box.left, box.right - line.right),
+            }));
+        }),
+      );
+      lines += ends.length;
+      expect(
+        ends.filter(({ room }) => room < 4.5),
+        `${address}: lines at the panel's edge`,
+      ).toEqual([]);
+    }
+    expect(lines, `${path}: lines measured`).toBeGreaterThan(0);
+  }
+});
+
 function boxedViews(slug: string, views: readonly View[]): View[] {
   const code = DRAWINGS[slug];
   const set = SETS[slug];

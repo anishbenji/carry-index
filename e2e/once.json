@@ -939,6 +939,13 @@
   },
   {
     "file": "drawings-scale.spec.ts",
+    "title": "every width and depth line on a list ends inside its card's drawing panel",
+    "tag": "once",
+    "reason": "Sets 1280x900 desktop width explicitly; dark changes no geometry.",
+    "proof": "Run 27 Dec 2026: with every two views side by side, however wide, it failed desktop-light."
+  },
+  {
+    "file": "drawings-scale.spec.ts",
     "title": "each illustrated listing card draws its views in order, bodies on one line, to its class's scale",
     "tag": "once",
     "reason": "Sets 1280x800 desktop width explicitly; dark changes no geometry.",
