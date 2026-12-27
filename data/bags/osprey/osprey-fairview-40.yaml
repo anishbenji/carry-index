@@ -1,0 +1,152 @@
+model:
+  id: osprey-fairview-40
+  brand: osprey
+  label: Fairview 40
+  family: Fairview
+  category: backpack
+  sub_styles: [travel-pack]
+  carry_modes: [backpack_straps, hand]
+  use: [travel]
+  build_class: structured
+  drawings:
+  - file: drawings/osprey-fairview-40/sketch/osprey-fairview-40-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/osprey-fairview-40/sketch/osprey-fairview-40-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/osprey-fairview-40/sketch/osprey-fairview-40-sketch-open.svg
+    kind: drawing
+    view: open
+    label: Main compartment
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews:
+  - source: pack-hacker-osprey-fairview-40
+    covers: "Likes 40 L because it suits many airlines. The small top pocket is hard to reach when the pack is full."
+    used_for: []
+  - source: onebagreview-osprey-fairview-40
+    covers: "Same job as the Farpoint 40 with \"different harness geometry\". Gives no measurement of its own."
+    used_for: []
+  - source: cleverhiker-osprey-farpoint-40
+    covers: "Calls it \"a versatile and compact travel backpack\". One large space with little organisation. Covers the Farpoint 40 and Fairview 40."
+    used_for: []
+  pitch:
+    text: "A women’s cabin backpack with an adjustable back for a closer fit."
+    basis: ours
+    decided: '2026-12-26'
+    source: osprey-fairview-40
+variants:
+- id: osprey-fairview-40-nylon-210d-recycled-high-tenacity
+  name: Fairview 40
+  short_name: 210D nylon
+  page: osprey-fairview-40
+  link:
+    url: https://www.osprey.com/fairviewtm-40-travel-pack
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell:
+    - nylon-210d-recycled-high-tenacity
+    shell_as_written: "100% recycled 210D high-tenacity nylon, DWR treatment made without PFAS"
+  volume_l: 40
+  weight_g: 1470
+  dims_cm:
+    h: 55
+    w: 35
+    d: 23
+  as_written:
+    weight: "3.23 LBS."
+    volume: "40 L"
+    dims: "21.7H X 13.8W X 9.1D IN."
+  laptop:
+    max_in: 16
+  units:
+    weight:
+      metric: { g: 1470, from: maker }
+      imperial: { lb: 3.23, from: maker }
+    dims:
+      metric: { cm: [55, 35, 23], from: maker }
+      imperial: { in: [21.7, 13.8, 9.1], from: maker }
+  price:
+    amount: 200
+    currency: USD
+    seller: osprey
+  warranty: Osprey repairs or replaces a damaged bag at no cost.
+  colourways:
+  - name: Black
+    shell: nylon-210d-recycled-high-tenacity
+  - name: Sawdust-Olive Tan
+    shell: nylon-210d-recycled-high-tenacity
+  - name: Graphite Purple
+    shell: nylon-210d-recycled-high-tenacity
+  - name: Cascade Blue-Torrent Blue
+    shell: nylon-210d-recycled-high-tenacity
+  checks:
+  - date: '2026-12-10'
+    source: osprey-fairview-40
+    basis: page
+    method: "Osprey US product page."
+    fields: [name, fabric.shell, volume_l, weight_g, dims_cm, price, colourways, laptop]
+  - date: '2026-12-27'
+    source: osprey-all-mighty-guarantee
+    basis: page
+    method: "Osprey's US guarantee page, read in a browser."
+    fields: [warranty]
+  - date: '2026-12-27'
+    source: osprey-fairview-40
+    basis: page
+    method: "Stock on Osprey's US product page."
+    fields: [colourways]
+    note: "All four colours were in stock on 27 Dec 2026."
+  card:
+    opens:
+      value: front_panel
+      words: Front-loading
+      basis: page
+      source: osprey-fairview-40
+      read: '2026-12-10'
+      quote: "Large front panel access to main compartment"
+    laptop_access:
+      value: own_compartment
+      basis: page
+      source: osprey-fairview-40
+      read: '2026-12-10'
+      quote: "Direct-zip sleeve fits most laptops up to 16”"
+    laptop_fits: null
+    zips: []
+    max_load: null
+    hip_belt:
+      value: included
+      basis: page
+      source: osprey-fairview-40
+      read: '2026-12-10'
+      quote: "Zip-away backpanel, harness and hipbelt"
+    load_lifters: null
+    frame_sheet:
+      value: true
+      basis: page
+      source: osprey-fairview-40
+      read: '2026-12-10'
+      quote: "Atilon framesheet distributes load across the entire backpanel to the peripheral frame"
+    bottle_pockets: null
+    hidden_pocket: null
+    luggage_pass_through: null
+features:
+- id: osprey-fairview-40-feature
+  text: "Zip the shoulder straps and hip belt out of the way if you have to check the bag."
+  scope: design
+  status: approved
+  sources:
+  - osprey-fairview-40
+  applies_to:
+  - osprey-fairview-40-nylon-210d-recycled-high-tenacity
+claims: []

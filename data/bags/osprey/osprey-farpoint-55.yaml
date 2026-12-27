@@ -1,0 +1,164 @@
+model:
+  id: osprey-farpoint-55
+  brand: osprey
+  label: Farpoint 55
+  family: Farpoint
+  category: backpack
+  sub_styles: [travel-pack]
+  carry_modes: [backpack_straps, hand]
+  use: [travel]
+  build_class: structured
+  drawings:
+  - file: drawings/osprey-farpoint-55/sketch/osprey-farpoint-55-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/osprey-farpoint-55/sketch/osprey-farpoint-55-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/osprey-farpoint-55/sketch/osprey-farpoint-55-sketch-open.svg
+    kind: drawing
+    view: open
+    label: Main compartment
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews:
+  - source: outdoorsmagic-osprey-farpoint-55
+    covers: "\"quite bulky when full and does extend a long way from your back\". Calls the daypack 13 L; Osprey says 15 L."
+    used_for: []
+  - source: pack-hacker-osprey-farpoint-55
+    covers: "Calls the whole pack \"huge\" and uses the 15 L daypack every day."
+    used_for: []
+  - source: nomad-almanac-osprey-farpoint-55
+    covers: "The 2022 redesign is about 5 inches shorter and wider than the pack before it. The daypack straps on instead of zipping on."
+    used_for: []
+  pitch:
+    text: "A men’s travel pack with a daypack for the flight."
+    basis: ours
+    decided: '2026-12-26'
+    source: rei-osprey-farpoint-55
+variants:
+- id: osprey-farpoint-55-nylon-210d-recycled-high-tenacity
+  name: Farpoint 55
+  short_name: 210D nylon
+  page: osprey-farpoint-55
+  link:
+    url: https://www.osprey.com/farpointtm-55-travel-pack
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell:
+    - nylon-210d-recycled-high-tenacity
+    shell_as_written: "100% recycled 210D high-tenacity nylon, DWR treatment made without PFAS"
+  volume_l: 55
+  weight_g: 1870
+  dims_cm:
+    h: 55
+    w: 35
+    d: 46
+  as_written:
+    weight: "4.12 LBS."
+    volume: "55 L"
+    dims: "21.7H X 13.8W X 18.1D IN."
+  units:
+    weight:
+      metric: { g: 1870, from: maker }
+      imperial: { lb: 4.12, from: maker }
+    dims:
+      metric: { cm: [55, 35, 46], from: maker }
+      imperial: { in: [21.7, 13.8, 18.1], from: maker }
+  price:
+    amount: 240
+    currency: USD
+    seller: osprey
+  warranty: Osprey repairs or replaces a damaged bag at no cost.
+  colourways:
+  - name: Sawdust Tan
+  - name: Black
+  - name: Cascade Blue-Torrent Blue
+  - name: Antique Blue
+  checks:
+  - date: '2026-12-26'
+    source: osprey-farpoint-55
+    basis: page
+    method: "Osprey US product page, archived copy of 15 Apr 2026, opened 2026-12-26."
+    fields: [fabric.shell]
+  - date: '2026-12-27'
+    source: osprey-all-mighty-guarantee
+    basis: page
+    method: "Osprey's US guarantee page, read in a browser."
+    fields: [warranty]
+  - date: '2026-12-27'
+    source: osprey-farpoint-55
+    basis: page
+    method: "Osprey US product page, read in a browser."
+    fields: [name, volume_l, weight_g, dims_cm, price, colourways]
+  - date: '2026-12-27'
+    source: osprey-farpoint-55
+    basis: page
+    method: "Stock on Osprey's US product page."
+    fields: [colourways]
+    note: "All four colours were in stock on 27 Dec 2026."
+  card:
+    opens:
+      value: front_panel
+      words: Front-loading
+      basis: page
+      source: osprey-farpoint-55
+      read: '2026-12-26'
+      quote: 'Large front panel access to main compartment'
+    laptop_access: null
+    laptop_fits: null
+    zips:
+    - words: Lockable main zip
+      basis: page
+      source: osprey-farpoint-55
+      read: '2026-12-26'
+      quote: 'Lockable sliders on main compartment zipper'
+    max_load: null
+    hip_belt:
+      value: included
+      words: stowable
+      basis: page
+      source: osprey-farpoint-55
+      read: '2026-12-26'
+      quote: 'Zip-away backpanel, harness and hipbelt'
+    load_lifters: null
+    frame_sheet:
+      value: true
+      basis: page
+      source: osprey-farpoint-55
+      read: '2026-12-26'
+      quote: 'Atilon framesheet distributes load across the entire backpanel to the peripheral frame'
+    bottle_pockets: null
+    hidden_pocket: null
+    luggage_pass_through: null
+features:
+- id: osprey-farpoint-55-feature
+  text: "The back length adjusts so you can set the harness to suit your torso."
+  scope: design
+  status: approved
+  sources:
+  - rei-osprey-farpoint-55
+  applies_to:
+  - osprey-farpoint-55-nylon-210d-recycled-high-tenacity
+claims:
+- id: osprey-farpoint-55-note-size
+  kind: note
+  text: "Varuste, a shop, lists the 55 L pack as 460 mm deep and the main pack alone as 230 mm."
+  support: "Varuste's product page"
+  scope: general
+  basis: unstated
+  about: dims_cm
+  sources:
+  - varuste-osprey-farpoint-55
+  observed_on:
+  - osprey-farpoint-55-nylon-210d-recycled-high-tenacity
+  status: approved
