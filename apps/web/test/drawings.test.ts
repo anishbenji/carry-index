@@ -1123,6 +1123,11 @@ describe("drawing classes", () => {
     expect(drawingClass("heimplanet-carry-essentials-commuter-pack-18l", published)).toBe(600);
   });
 
+  // The other tests read the table, so a changed height would pass them. The owner approved each row and its height.
+  it("draws only the bags the owner approved at another height, each at the height approved", () => {
+    expect(DRAWN_HEIGHTS).toEqual({ "heimplanet-carry-essentials-commuter-pack-18l": 475 });
+  });
+
   it("stops on a bag wider than tall whose body's edges are missing or not even about its middle", () => {
     // Its set has its own name.
     const slug = "aer-go-sling-2";
