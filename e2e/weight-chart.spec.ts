@@ -66,7 +66,8 @@ for (const { path, width, part } of LISTS.flatMap((path) =>
         (await output.textContent())
           ?.split(" · ")
           .pop()
-          ?.split(/(?<=\d g) \/ /) ?? [];
+          ?.split(/(?<=\d\s(?:g|lb)) \/ /) ?? [];
+      for (const build of builds) expect(build).toMatch(/\d\s(?:g|lb)$/);
       expect(new Set(builds).size).toBe(builds.length);
     }
     await choose(ids.slice(to));
@@ -527,8 +528,11 @@ for (const some of [false, true])
     await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
     await expect(pick).toHaveValue("-1");
     if (matches) {
-      await pick.selectOption({ index: 1 });
-      await expect(plot.locator(".hot")).toHaveAttribute("data-m", filter.left[0] ?? "");
+      // The list goes by name, which can order the bags differently from their slugs.
+      const first = (await pick.locator("option").nth(1).getAttribute("value")) ?? "";
+      await pick.selectOption(first);
+      await expect(plot.locator(".hot")).toHaveAttribute("data-point", first);
+      expect(filter.left).toContain(await plot.locator(".hot").getAttribute("data-m"));
     }
 
     await plot.getByRole("button", { name: "Clear filters" }).click();
