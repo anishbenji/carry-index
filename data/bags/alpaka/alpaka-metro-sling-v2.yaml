@@ -1,0 +1,390 @@
+model:
+  id: alpaka-metro-sling-v2
+  brand: alpaka
+  label: Metro Sling V2
+  family: Metro
+  category: crossbody
+  category_reason: The strap clips to the two top corners and the bag hangs at the side (docs/bag-types.md, rule 1); ALPAKA
+    calls it a sling.
+  sub_styles:
+    - mini-crossbody
+  carry_modes:
+    - shoulder
+    - hand
+  use:
+    - edc
+  build_class: structured
+  drawings:
+  - file: drawings/alpaka-metro-sling-v2/sketch/alpaka-metro-sling-v2-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/alpaka-metro-sling-v2/sketch/alpaka-metro-sling-v2-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/alpaka-metro-sling-v2/sketch/alpaka-metro-sling-v2-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/alpaka-metro-sling-v2/sketch/alpaka-metro-sling-v2-sketch-open.svg
+    kind: drawing
+    view: open
+    label: Main compartment
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews:
+    - source: pack-hacker-alpaka-metro-sling-v2
+      covers: Lists 2.5 L; ALPAKA now prints 1.5 L. Small items fall to the bottom of the pocket. Updated 5 Jun 2025. Earns
+        affiliate commission.
+      used_for: []
+    - source: nomads-nation-alpaka-metro-sling-v2
+      covers: Holds a phone, wallet, keys and earbuds. Quotes 2.5 L; ALPAKA now prints 1.5 L. The front pocket feels tight.
+        Page dated 15 Dec 2026. The author founded Fyro, a competing bag brand.
+      used_for: []
+  pitch:
+    text: "A small crossbody bag for your phone, wallet and earbuds."
+    basis: ours
+    decided: '2026-12-27'
+    source: nomads-nation-alpaka-metro-sling-v2
+variants:
+  - id: alpaka-metro-sling-v2-axoflux-300d
+    name: Metro Sling V2
+    short_name: Axoflux 300D
+    page: alpaka-metro-sling-v2
+    link:
+      url: https://alpakagear.com/products/metro-sling-v2
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell:
+        - alpaka-axoflux-300d-polyester
+      shell_as_written: Axoflux 300D
+      lining: Axoflux X-Grid 150D ripstop polyester in Cool Gray (Blue) or Orange (Gray)
+      lining_material: alpaka-axoflux-x-grid-150d-polyester
+    volume_l: 1.5
+    weight_g: 280
+    dims_cm:
+      h: 22
+      w: 16.5
+      d: 8
+    as_written:
+      weight: 280g (0.6lbs)
+      volume: 1.5L
+      dims: 'Height: 22cm (8.7”) Width: 16.5cm (6.5”) Depth: 8cm (3.2”)'
+    shoulder_strap:
+      cm:
+        - 76
+        - 130
+      in:
+        - 30
+        - 51.2
+    price:
+      amount: 59
+      currency: USD
+      seller: alpaka
+    colourways:
+      - name: Blue
+      - name: Gray
+    made_in: China
+    warranty: Lifetime warranty against manufacturing defects; repair first, else store credit or a replacement of the same
+      value
+    checks:
+      - date: '2026-12-27'
+        source: alpaka-metro-sling-v2
+        basis: page
+        method: Maker product page, US store in USD
+        fields:
+          - name
+          - fabric.shell
+          - volume_l
+          - weight_g
+          - dims_cm
+          - colourways
+          - fabric.lining
+          - price
+          - shoulder_strap
+        note: 'Out of stock on 27 Dec 2026 and left out: Black and Army Green.'
+      - date: '2026-12-27'
+        source: alpaka-our-quality
+        basis: page
+        method: Brand-wide production page and owner ruling of 30 Nov 2026
+        fields:
+          - made_in
+      - date: '2026-12-27'
+        source: alpaka-warranty
+        basis: page
+        method: Brand-wide warranty page
+        fields:
+          - warranty
+    units:
+      weight:
+        metric:
+          g: 280
+          from: maker
+        imperial:
+          lb: 0.6
+          from: maker
+      dims:
+        metric:
+          cm:
+            - 22
+            - 16.5
+            - 8
+          from: maker
+        imperial:
+          in:
+            - 8.7
+            - 6.5
+            - 3.2
+          from: maker
+    card:
+      opens: null
+      laptop_access: null
+      laptop_fits: null
+      zips:
+        - words: YKK AquaGuard zips
+          basis: page
+          source: alpaka-metro-sling-v2
+          read: '2026-12-27'
+          quote: YKK AquaGuard zippers
+      max_load: null
+      hip_belt: null
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets: null
+      hidden_pocket: null
+      luggage_pass_through: null
+  - id: alpaka-metro-sling-v2-x-pac-x42
+    name: Metro Sling V2
+    short_name: X-Pac X42
+    page: alpaka-metro-sling-v2
+    link:
+      url: https://alpakagear.com/products/metro-sling-v2
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell:
+        - x-pac-x42
+      shell_as_written: X42 in Olive Green
+      lining: Axoflux X-Grid 150D ripstop polyester in Orange
+      lining_material: alpaka-axoflux-x-grid-150d-polyester
+    volume_l: 1.5
+    weight_g: 300
+    dims_cm:
+      h: 22
+      w: 16.5
+      d: 8
+    as_written:
+      weight: 300g (0.7lbs)
+      volume: 1.5L
+      dims: 'Height: 22cm (8.7”) Width: 16.5cm (6.5”) Depth: 8cm (3.2”)'
+    shoulder_strap:
+      cm:
+        - 76
+        - 130
+      in:
+        - 30
+        - 51.2
+    price:
+      amount: 75
+      currency: USD
+      seller: alpaka
+    colourways:
+      - name: Olive Green
+    made_in: China
+    warranty: Lifetime warranty against manufacturing defects; repair first, else store credit or a replacement of the same
+      value
+    checks:
+      - date: '2026-12-27'
+        source: alpaka-metro-sling-v2
+        basis: page
+        method: Maker product page, US store in USD
+        fields:
+          - name
+          - fabric.shell
+          - volume_l
+          - weight_g
+          - dims_cm
+          - colourways
+          - fabric.lining
+          - price
+          - shoulder_strap
+        note: 'ALPAKA prints 0.7 lb, rounded to one decimal; the pounds here are converted from the grams. Out of stock on 27 Dec 2026 and left out: Black X-Pac VX42.'
+      - date: '2026-12-27'
+        source: alpaka-our-quality
+        basis: page
+        method: Brand-wide production page and owner ruling of 30 Nov 2026
+        fields:
+          - made_in
+      - date: '2026-12-27'
+        source: alpaka-warranty
+        basis: page
+        method: Brand-wide warranty page
+        fields:
+          - warranty
+    units:
+      weight:
+        metric:
+          g: 300
+          from: maker
+        imperial:
+          lb: 0.66
+          from: converted
+      dims:
+        metric:
+          cm:
+            - 22
+            - 16.5
+            - 8
+          from: maker
+        imperial:
+          in:
+            - 8.7
+            - 6.5
+            - 3.2
+          from: maker
+    card:
+      opens: null
+      laptop_access: null
+      laptop_fits: null
+      zips:
+        - words: YKK AquaGuard zips
+          basis: page
+          source: alpaka-metro-sling-v2
+          read: '2026-12-27'
+          quote: YKK AquaGuard zippers
+      max_load: null
+      hip_belt: null
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets: null
+      hidden_pocket: null
+      luggage_pass_through: null
+  - id: alpaka-metro-sling-v2-ultradyne
+    name: Metro Sling V2 - Ultradyne
+    short_name: Ultradyne 100D
+    page: alpaka-metro-sling-v2-ultradyne
+    link:
+      url: https://alpakagear.com/products/metro-sling-v2-ultradyne
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell:
+        - alpaka-ultradyne-100d
+      shell_as_written: Ultradyne™ 100D
+      lining: Axoflux X-Grid 150D ripstop polyester in Orange
+      lining_material: alpaka-axoflux-x-grid-150d-polyester
+    volume_l: 1.5
+    weight_g: 275
+    dims_cm:
+      h: 22
+      w: 16.5
+      d: 8
+    as_written:
+      weight: 275g (0.6lbs)
+      volume: 1.5L
+      dims: 'Height: 22cm (8.7”) Width: 16.5cm (6.5”) Depth: 8cm (3.2”)'
+    shoulder_strap:
+      cm:
+        - 76
+        - 130
+      in:
+        - 30
+        - 51.2
+    price:
+      amount: 75
+      currency: USD
+      seller: alpaka
+    colourways:
+      - name: Black
+      - name: Gray
+    made_in: China
+    warranty: Lifetime warranty against manufacturing defects; repair first, else store credit or a replacement of the same
+      value
+    checks:
+      - date: '2026-12-27'
+        source: alpaka-metro-sling-v2-ultradyne
+        basis: page
+        method: Maker product page, US store in USD
+        fields:
+          - name
+          - fabric.shell
+          - volume_l
+          - weight_g
+          - dims_cm
+          - colourways
+          - fabric.lining
+          - price
+          - shoulder_strap
+      - date: '2026-12-27'
+        source: alpaka-our-quality
+        basis: page
+        method: Brand-wide production page and owner ruling of 30 Nov 2026
+        fields:
+          - made_in
+      - date: '2026-12-27'
+        source: alpaka-warranty
+        basis: page
+        method: Brand-wide warranty page
+        fields:
+          - warranty
+    units:
+      weight:
+        metric:
+          g: 275
+          from: maker
+        imperial:
+          lb: 0.6
+          from: maker
+      dims:
+        metric:
+          cm:
+            - 22
+            - 16.5
+            - 8
+          from: maker
+        imperial:
+          in:
+            - 8.7
+            - 6.5
+            - 3.2
+          from: maker
+    card:
+      opens: null
+      laptop_access: null
+      laptop_fits: null
+      zips:
+        - words: YKK AquaGuard zips
+          basis: page
+          source: alpaka-metro-sling-v2-ultradyne
+          read: '2026-12-27'
+          quote: YKK AquaGuard zippers
+      max_load: null
+      hip_belt: null
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets: null
+      hidden_pocket: null
+      luggage_pass_through: null
+features:
+  - id: alpaka-metro-sling-v2-feature
+    text: "Unclip the magnetic strap to use the bag as a pouch inside a backpack."
+    scope: design
+    status: approved
+    sources:
+      - alpaka-metro-sling-v2
+      - alpaka-metro-sling-v2-ultradyne
+    applies_to:
+      - alpaka-metro-sling-v2-axoflux-300d
+      - alpaka-metro-sling-v2-x-pac-x42
+      - alpaka-metro-sling-v2-ultradyne
+claims: []

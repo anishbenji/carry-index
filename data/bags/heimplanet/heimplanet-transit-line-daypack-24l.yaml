@@ -1,0 +1,167 @@
+model:
+  id: heimplanet-transit-line-daypack-24l
+  brand: heimplanet
+  label: Transit Line Daypack 24L
+  family: Transit Line
+  category: backpack
+  sub_styles:
+    - daypack
+  carry_modes:
+    - backpack_straps
+    - hand
+  use:
+    - edc
+  build_class: structured
+  drawings:
+  - file: drawings/heimplanet-transit-line-daypack-24l/sketch/heimplanet-transit-line-daypack-24l-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/heimplanet-transit-line-daypack-24l/sketch/heimplanet-transit-line-daypack-24l-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/heimplanet-transit-line-daypack-24l/sketch/heimplanet-transit-line-daypack-24l-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/heimplanet-transit-line-daypack-24l/sketch/heimplanet-transit-line-daypack-24l-sketch-side.svg
+    kind: drawing
+    view: side
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews: []
+  pitch:
+    text: "A daypack for work and short trips that opens fully for packing."
+    basis: ours
+    decided: '2026-12-27'
+    source: heimplanet-transit-line-daypack-24l
+variants:
+  - id: heimplanet-transit-line-daypack-24l-dyecoshell
+    name: Transit Line Daypack 24L
+    short_name: Dyecoshell nylon
+    page: heimplanet-transit-line-daypack-24l
+    link:
+      url: https://en.heimplanet.com/products/taschen-transit-line-daypack-24l-black
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell:
+        - heimplanet-dyecoshell-840d-660d-nylon
+      shell_as_written: 'Main fabric: Dyecoshell™ 840D x 660D nylon, spun-dyed, PU , DWR'
+      lining: Polyester, spun-dyed
+    volume_l: 24
+    weight_g: 1000
+    dims_cm:
+      h: 50
+      w: 30
+      d: 18
+    as_written:
+      weight: 1.0 kg / 2.2 lbs
+      volume: 24 L
+      dims: 18 x 50 x 30 cm / 7 .1 x 19.7 x 11.8 in
+    laptop:
+      max_in: 16
+    price:
+      amount: 263
+      currency: USD
+      seller: heimplanet
+    release: regular
+    colourways:
+      - name: Black
+      - name: Castlerock
+    warranty: Lifetime support
+    checks:
+      - date: '2026-12-27'
+        source: heimplanet-transit-line-daypack-24l
+        basis: page
+        method: Maker product page, US prices
+        fields:
+          - name
+          - volume_l
+          - weight_g
+          - dims_cm
+          - fabric.shell
+          - fabric.lining
+          - price
+          - colourways
+          - laptop
+          - warranty
+    units:
+      weight:
+        metric:
+          g: 1000
+          from: maker
+        imperial:
+          lb: 2.2
+          from: maker
+      dims:
+        metric:
+          cm:
+            - 50
+            - 30
+            - 18
+          from: maker
+        imperial:
+          in:
+            - 19.7
+            - 11.8
+            - 7.1
+          from: maker
+    card:
+      opens:
+        value: clamshell
+        words: Clamshell
+        basis: page
+        source: heimplanet-transit-line-daypack-24l
+        read: '2026-12-27'
+        quote: With clamshell opening
+      laptop_access:
+        value: side_zip
+        basis: page
+        source: heimplanet-transit-line-daypack-24l
+        read: '2026-12-27'
+        quote: take out your laptop without having to open the main compartment
+      laptop_fits: null
+      zips:
+        - words: YKK zips, aluminum hardware
+          basis: page
+          source: heimplanet-transit-line-daypack-24l
+          read: '2026-12-27'
+          quote: YKK zippers, aluminum hardware
+      max_load: null
+      hip_belt:
+        value: attachment_points
+        words: Hip belt sold separately
+        basis: page
+        source: heimplanet-transit-line-daypack-24l
+        read: '2026-12-11'
+        quote: Carry Essentials Sternum Strap & Hip Belt
+      load_lifters:
+        value: true
+        basis: page
+        source: heimplanet-transit-line-daypack-24l
+        read: '2026-12-27'
+        quote: Loadlifters are located on the shoulder straps
+      frame_sheet: null
+      bottle_pockets: null
+      hidden_pocket: null
+      luggage_pass_through: null
+features:
+  - id: heimplanet-transit-line-daypack-24l-feature
+    text: "A side zip lets you take out your laptop with the main compartment still closed."
+    scope: design
+    status: approved
+    sources:
+      - heimplanet-transit-line-daypack-24l
+    applies_to:
+      - heimplanet-transit-line-daypack-24l-dyecoshell
+claims: []

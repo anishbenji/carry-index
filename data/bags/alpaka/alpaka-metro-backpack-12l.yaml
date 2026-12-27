@@ -1,0 +1,194 @@
+model:
+  id: alpaka-metro-backpack-12l
+  brand: alpaka
+  label: Metro Backpack (12L)
+  family: Metro
+  category: backpack
+  sub_styles:
+    - daypack
+  carry_modes:
+    - backpack_straps
+    - hand
+  use:
+    - edc
+  build_class: structured
+  drawings:
+  - file: drawings/alpaka-metro-backpack-12l/sketch/alpaka-metro-backpack-12l-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/alpaka-metro-backpack-12l/sketch/alpaka-metro-backpack-12l-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/alpaka-metro-backpack-12l/sketch/alpaka-metro-backpack-12l-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/alpaka-metro-backpack-12l/sketch/alpaka-metro-backpack-12l-sketch-side.svg
+    kind: drawing
+    view: side
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews:
+    - source: pack-hacker-alpaka-metro-backpack
+      covers: Many pockets for a modest 12 L; little room is left once they are full. Updated 19 Nov 2024. Earns affiliate
+        commission.
+      used_for: []
+    - source: nomads-nation-alpaka-metro-backpack
+      covers: Suits a light load. No outside bottle pocket and no luggage pass-through. Page dated 10 Nov 2026. The author
+        founded Fyro, a competing bag brand.
+      used_for: []
+  pitch:
+    text: "A small daypack with a fleece-lined sleeve for a 14-inch laptop."
+    basis: ours
+    decided: '2026-12-27'
+    source: alpaka-metro-backpack
+variants:
+  - id: alpaka-metro-backpack-12l-axoflux-400d
+    name: Metro Backpack (12L)
+    short_name: Axoflux 400D
+    page: alpaka-metro-backpack
+    link:
+      url: https://alpakagear.com/products/metro-backpack
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell:
+        - alpaka-axoflux-400d-nylon
+      shell_as_written: Axoflux 400D ripstop nylon
+      lining: Axoflux X-Grid 150D ripstop polyester in Gray
+      lining_material: alpaka-axoflux-x-grid-150d-polyester
+    volume_l: 12
+    weight_g: 800
+    dims_cm:
+      h: 42
+      w: 25
+      d: 15.5
+    as_written:
+      weight: 800 g
+      volume: 12 L
+      dims: 'Height: 42 cm (16.54”) Width: 25 cm (9.84”) Depth: 15.5 cm (6.10”)'
+      laptop: 14” fleece-lined laptop sleeve
+    laptop:
+      max_in: 14
+    price:
+      amount: 99
+      currency: USD
+      seller: alpaka
+    colourways:
+      - name: Black
+      - name: Green
+      - name: Moonlight Blue
+    made_in: China
+    warranty: Lifetime warranty against manufacturing defects; repair first, else store credit or a replacement of the same
+      value
+    checks:
+      - date: '2026-12-27'
+        source: alpaka-metro-backpack
+        basis: page
+        method: Maker product page, US store in USD
+        fields:
+          - name
+          - fabric.shell
+          - volume_l
+          - weight_g
+          - dims_cm
+          - colourways
+          - fabric.lining
+          - price
+          - laptop
+        note: 'Out of stock on 27 Dec 2026 and left out: Army Green, Black, Sage Gray and Blue Axoflux 300D; Green and Black Axogrid 210D.'
+      - date: '2026-12-27'
+        source: alpaka-our-quality
+        basis: page
+        method: Brand-wide production page and owner ruling of 30 Nov 2026
+        fields:
+          - made_in
+      - date: '2026-12-27'
+        source: alpaka-warranty
+        basis: page
+        method: Brand-wide warranty page
+        fields:
+          - warranty
+    units:
+      weight:
+        metric:
+          g: 800
+          from: maker
+        imperial:
+          lb: 1.76
+          from: converted
+      dims:
+        metric:
+          cm:
+            - 42
+            - 25
+            - 15.5
+          from: maker
+        imperial:
+          in:
+            - 16.54
+            - 9.84
+            - 6.1
+          from: maker
+    card:
+      opens:
+        value: clamshell_partial
+        words: Partial clamshell zip
+        basis: ours
+        decided: '2026-12-27'
+        looked_at:
+          - alpaka-metro-backpack
+      laptop_access:
+        value: inside_main
+        basis: ours
+        decided: '2026-12-27'
+        looked_at:
+          - alpaka-metro-backpack
+      laptop_fits:
+        value:
+          inches: 14
+          device: laptop
+        basis: page
+        source: alpaka-metro-backpack
+        read: '2026-12-27'
+        quote: 14” fleece-lined laptop sleeve
+      zips:
+        - words: YKK AquaGuard and standard zips
+          basis: page
+          source: alpaka-metro-backpack
+          read: '2026-12-27'
+          quote: YKK AquaGuard and standard zippers
+      max_load: null
+      hip_belt: null
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets:
+        value:
+          count: 1
+          kind: internal
+        basis: page
+        source: alpaka-metro-backpack
+        read: '2026-12-27'
+        quote: 2 pockets for smaller items and your water bottle below it
+      hidden_pocket: null
+      luggage_pass_through: null
+features:
+  - id: alpaka-metro-backpack-12l-feature
+    text: "An inside pocket keeps your water bottle from rolling around at the bottom."
+    scope: design
+    status: approved
+    sources:
+      - alpaka-metro-backpack
+    applies_to:
+      - alpaka-metro-backpack-12l-axoflux-400d
+claims: []

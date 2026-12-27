@@ -1,0 +1,182 @@
+model:
+  id: heimplanet-carry-essentials-commuter-pack-18l
+  brand: heimplanet
+  label: Carry Essentials Commuter Pack 18L
+  family: Carry Essentials
+  category: backpack
+  sub_styles:
+    - daypack
+  carry_modes:
+    - backpack_straps
+    - hand
+  use:
+    - edc
+  build_class: structured
+  drawings:
+  - file: drawings/heimplanet-carry-essentials-commuter-pack-18l/sketch/heimplanet-carry-essentials-commuter-pack-18l-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/heimplanet-carry-essentials-commuter-pack-18l/sketch/heimplanet-carry-essentials-commuter-pack-18l-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/heimplanet-carry-essentials-commuter-pack-18l/sketch/heimplanet-carry-essentials-commuter-pack-18l-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/heimplanet-carry-essentials-commuter-pack-18l/sketch/heimplanet-carry-essentials-commuter-pack-18l-sketch-side.svg
+    kind: drawing
+    view: side
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews: []
+  pitch:
+    text: "An everyday backpack that expands for shopping on the way home."
+    basis: ours
+    decided: '2026-12-27'
+    source: heimplanet-commuter-pack-18l
+variants:
+  - id: heimplanet-carry-essentials-commuter-pack-18l-nylon
+    name: Carry Essentials Commuter Pack 18L
+    short_name: Nylon
+    page: heimplanet-commuter-pack-18l
+    link:
+      url: https://en.heimplanet.com/products/carry-essentials-commuter-pack-schwarz
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell:
+        - heimplanet-dyecoshell-nylon
+      shell_as_written: 'Main fabric: 100% nylon (+ additional PU coating inside and C6 DWR outside)'
+      lining: 100% polyester
+    volume_l: 18
+    weight_g: 850
+    dims_cm:
+      h: 64
+      w: 28
+      d: 20
+    notes:
+      dims_cm: HEIMPLANET publishes 64 cm. Rolled, the bag measures about 47.5 cm in the maker's photos (our estimate).
+    as_written:
+      weight: 0.85 kg / 1.9 lbs
+      volume: 18 L
+      dims: 28 x 64 x 20 cm / 11 x 25.2 x 7.9 in
+    laptop:
+      max_in: 15
+    price:
+      amount: 203
+      currency: USD
+      seller: heimplanet
+    release: regular
+    colourways:
+      - name: Black
+      - name: Dark Grey
+      - name: Black/Castlerock
+      - name: Castlerock/Light Grey
+    warranty: Lifetime support
+    checks:
+      - date: '2026-12-27'
+        source: heimplanet-commuter-pack-18l
+        basis: page
+        method: Maker product page, US prices
+        fields:
+          - name
+          - volume_l
+          - weight_g
+          - dims_cm
+          - fabric.shell
+          - fabric.lining
+          - price
+          - colourways
+          - laptop
+          - warranty
+    units:
+      weight:
+        metric:
+          g: 850
+          from: maker
+        imperial:
+          lb: 1.9
+          from: maker
+      dims:
+        metric:
+          cm:
+            - 64
+            - 28
+            - 20
+          from: maker
+        imperial:
+          in:
+            - 25.2
+            - 11
+            - 7.9
+          from: maker
+    card:
+      opens:
+        value: roll_top
+        words: Magnetic roll-top
+        basis: page
+        source: heimplanet-commuter-pack-18l
+        read: '2026-12-27'
+        quote: magnetic roll-top closure
+      laptop_access:
+        value: inside_main
+        basis: page
+        source: heimplanet-commuter-pack-18l
+        read: '2026-12-27'
+        quote: Inside the Commuter Pack is a lined 15-inch laptop compartment
+      laptop_fits: null
+      zips:
+        - words: Nylon zips with metal slides
+          basis: page
+          source: heimplanet-commuter-pack-18l
+          read: '2026-12-27'
+          quote: Nylon zippers with metal slides
+      max_load: null
+      hip_belt:
+        value: attachment_points
+        basis: page
+        source: heimplanet-commuter-pack-18l
+        read: '2026-12-27'
+        quote: attachment points for the Carry Essentials hip and waist belt set
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets: null
+      hidden_pocket: null
+      luggage_pass_through:
+        value: true
+        basis: page
+        source: heimplanet-commuter-pack-18l
+        read: '2026-12-27'
+        quote: The hover pocket also serves as a trolley loop
+features:
+  - id: heimplanet-carry-essentials-commuter-pack-18l-feature
+    text: "Slip a jacket behind the front pocket or slide the same pocket over a suitcase handle."
+    scope: design
+    status: approved
+    sources:
+      - heimplanet-commuter-pack-18l
+    applies_to:
+      - heimplanet-carry-essentials-commuter-pack-18l-nylon
+claims:
+- id: heimplanet-carry-essentials-commuter-pack-18l-note-size
+  kind: note
+  text: "The drawing shows the bag rolled, about 475 mm tall, measured from HEIMPLANET's photos."
+  support: "HEIMPLANET's product page and photos"
+  scope: general
+  basis: unstated
+  about: dims_cm
+  sources:
+  - heimplanet-commuter-pack-18l
+  observed_on:
+  - heimplanet-carry-essentials-commuter-pack-18l-nylon
+  status: approved

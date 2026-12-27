@@ -412,7 +412,7 @@ for (const [path, width] of LISTS.flatMap((path) => [390, 1280].map((width) => [
       expect(new Set(drawn)).toEqual(new Set(bags));
       if (path === "/backpacks")
         // Counts the bags without a name, so a new bag that has one changes nothing here. Picking or tapping one shows it.
-        await expect(svg.locator("[data-point]:not(:has(text))")).toHaveCount(width === 390 ? 114 : 80);
+        await expect(svg.locator("[data-point]:not(:has(text))")).toHaveCount(width === 390 ? 124 : 90);
       else {
         const unnamed = await svg
           .locator("[data-point]:not(:has(text))")
@@ -428,18 +428,25 @@ for (const [path, width] of LISTS.flatMap((path) => [390, 1280].map((width) => [
         const accepted =
           width === 390
             ? [
+                "ALPAKA Bravo Sling Max V2",
+                "ALPAKA Flight Sling (1L)",
                 "ALPAKA Flight Sling (2L)",
                 "ALPAKA Flight Sling Pro (2.5L)",
+                "ALPAKA Flow Satchel (2L)",
+                "ALPAKA Flow Satchel (4L)",
+                "ALPAKA Metro Sling Max",
+                "ALPAKA Metro Sling V2",
                 "ALPAKA Momentum Sling",
                 "Aer City Sling 3",
                 "Aer Day Sling 4",
                 "Aer Day Sling 4 Max",
                 "Aer Pro Sling",
                 "Aer Street Sling",
+                "Aer Tech Sling 3",
+                "Bellroy Classic Sling 3L",
+                "Bellroy Classic Sling 5L",
                 "Bellroy Essentials Sling",
                 "Bellroy Tokyo Side Bag 1L",
-                "Bellroy Venture Ready Sling 2.5L",
-                "Bellroy Venture Ready Sling 4L",
                 "Bellroy Venture Sling 10L Camera Edition",
                 "Bellroy Venture Travel Crossbody 3L",
                 "EVERGOODS CIVIC Access Sling 2L",
@@ -449,11 +456,16 @@ for (const [path, width] of LISTS.flatMap((path) => [390, 1280].map((width) => [
                 "Minaal Crossbody 2.0 Bag",
                 "Moment Everything Sling 4L",
                 ...(unit === "g/L" ? ["NIID NEO N1L"] : []),
+                "NIID NEO N2",
                 "Peak Design City Sling 2L",
+                "Peak Design Everyday Sling 10L",
                 ...(unit === "L/lb" ? ["Peak Design Everyday Sling 3L"] : []),
+                "Peak Design Everyday Sling 6L",
                 "Pioneer Carry A4U Sling 2.0",
                 "Rework Gear Toshi Sling 6L V2",
                 "Thule Aion Sling Bag 2L",
+                "WaterField Designs Shinjuku Sling",
+                "WaterField Designs Traverse Sling",
                 "tomtoc Aviator-T33 Chest Bag 1.5L",
                 "tomtoc Aviator-T33 Chest Bag 2.5L",
                 "tomtoc Aviator-T33 Chest Bag 3.5L",
@@ -461,40 +473,59 @@ for (const [path, width] of LISTS.flatMap((path) => [390, 1280].map((width) => [
                 "tomtoc Aviator-T35 X-Pac Chest Bag 2.5L",
                 "tomtoc Aviator-T35 X-Pac Chest Bag 3.5L",
                 "tomtoc Aviator-T37 Travel Crossbody Bag 1.3L",
+                "tomtoc Explorer-T21 Sling Bag L",
                 "tomtoc Explorer-T21 Sling Bag S",
+                "tomtoc Navigator-T24 Sling Bag 7L",
+                "tomtoc UrbanEX-T30 Sling Bag 10L",
+                "tomtoc Wander-T26 Daily Sling Bag",
               ]
             : [
                 "ALPAKA Flight Sling (1L)",
+                "ALPAKA Flight Sling (2L)",
                 "ALPAKA Flight Sling Pro (2.5L)",
+                "Aer City Sling 3",
+                "Aer Day Sling 4",
                 "Bellroy Classic Sling 3L",
+                "Bellroy Essentials Sling",
                 "Bellroy Tokyo Side Bag 1L",
                 "Bellroy Venture Hip Pack 1.5L",
                 "Bellroy Venture Ready Sling 2.5L",
                 "Bellroy Venture Ready Sling 4L",
                 "Bellroy Venture Travel Crossbody 3L",
-                "Fyro Citta Sling 1L",
-                "Fyro Citta Sling 3L",
+                "EVERGOODS CIVIC Access Sling 2L",
+                "Minaal Crossbody 2.0 Bag",
+                "Peak Design City Sling 2L",
                 "Pioneer Carry A4U Sling 2.0",
+                "WaterField Designs Traverse Sling",
                 "tomtoc Aviator-T33 Chest Bag 1.5L",
                 "tomtoc Aviator-T33 Chest Bag 2.5L",
                 "tomtoc Aviator-T35 X-Pac Chest Bag 1.5L",
                 "tomtoc Aviator-T35 X-Pac Chest Bag 3.5L",
-                "tomtoc Aviator-T37 Travel Crossbody Bag 1.3L",
+                "tomtoc Explorer-T21 Sling Bag L",
+                "tomtoc UrbanEX-T30 Sling Bag 10L",
               ];
         // The owner accepted the Access Pouch on a phone (27 Dec 2026: "Yes for 1-9") and left later bags to the content
         // director.
-        const pouches =
+        const pouches = width === 390 ? ["ALPAKA Flight Pouch"] : [];
+        const totes =
           width === 390
             ? [
-                "ALPAKA Elements Tech Case Mini",
-                ...(unit === "g/L" ? ["Bellroy Tech Kit"] : []),
-                "EVERGOODS CIVIC Access Pouch 1L",
+                ...(unit === "L/lb" ? ["ALPAKA Bravo Tote V2 (12L)"] : []),
+                ...(unit === "L/lb" ? ["Orbitkey Daily Tote 16L"] : []),
               ]
             : [];
         // These two overlap on a phone.
         const duffels = width === 390 ? ["Matador 30L Packable Duffel", "Matador FreeFly Packable Duffle"] : [];
         expect(unnamed.sort()).toEqual(
-          path === "/slings" ? accepted : path === "/pouches" ? pouches : path === "/duffels" ? duffels : [],
+          path === "/slings"
+            ? accepted
+            : path === "/pouches"
+              ? pouches
+              : path === "/totes"
+                ? totes
+                : path === "/duffels"
+                  ? duffels
+                  : [],
         );
       }
     }
@@ -623,7 +654,11 @@ for (const some of [false, true])
     await expect(svg).toHaveAttribute("aria-busy", "false");
     await expect(pick.locator("option")).toHaveCount(pouches.length + 1);
     expect(await slugs()).toEqual(pouches.map(({ slug }) => slug).sort());
-    await expect(lit.filter({ has: page.locator("text") })).toHaveCount(pouches.length);
+    const unnamed = await lit.evaluateAll((all) =>
+      all.filter((el) => !el.querySelector("text")).map((el) => (el as SVGElement).dataset.m),
+    );
+    // The one pouch without a name on a phone. The owner leaves the names on the charts to the editors.
+    expect(unnamed).toEqual((page.viewportSize()?.width ?? 0) < 600 ? ["alpaka-flight-pouch"] : []);
     await pick.selectOption(chosen);
     await expect(plot.locator(".hot")).toHaveAttribute("data-m", other ?? "");
   });
