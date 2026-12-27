@@ -11,6 +11,7 @@ Fabric weight is comparable across test methods. Tear and abrasion figures depen
 | **Woven and coated** | | |
 | 500D CORDURA, coated | 237–271 | Retailer listings |
 | 1000D CORDURA, coated | 329 / 381 | On 23 Oct 2026, Ennis listed 329 g/m² with a PU coat. Rockywoods listed 381 g/m² and did not specify the coating. |
+| TOM BIHN 630D ballistic nylon | 360 | TOM BIHN: 360 g/m² [^59] |
 | Venom 3.9 oz UHMWPE | 132 / 130 | Ripstop by the Roll page 132; 2020 data sheet 130 g/m² |
 | P400 Alchemy | 530 | Halley Stevensons waxed cotton [^58] |
 | **X-Pac** | | |
@@ -119,6 +120,7 @@ X-Pac, ECOPAK and ULTRA are rated at around 13.8 bar, above rain pressure *(make
 | --- | ---: | --- | --- | --- | --- |
 | **Woven and coated** | | | | | |
 | CORDURA 500D, PU (one shop's listing) | 240 | 100 / 80 N min (ISO 13937-2 trouser) | >300,000 rubs (Martindale 12 kPa) *(retailer)* | >1,000 mm (ISO 811) | [^43] |
+| TOM BIHN 630D ballistic nylon, urethane | 360 | — | — | — | [^59] |
 | Venom 3.9 oz UHMWPE, TPU | 130–132 | 86 / 125+ N (Elmendorf D1424) | 10,000+ rubs (Martindale D4966) | 3,000+ mm (AATCC 127) | [^26][^27] |
 | P400 Alchemy, waxed cotton | 530 | — | — | — | [^58] |
 | **Laminated** | | | | | |

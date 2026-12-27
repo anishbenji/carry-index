@@ -23,7 +23,7 @@ An independent fact-check on 23 Oct 2026 compared every number and claim on this
 - Hybrid 3.8 and 5.1 show identical tear and puncture on Dyneema's pages (possible copy error).
 - Avient ownership in late 2026: no sale found, not fully confirmed.
 
-## Sources (39, numbered as on the page)
+## Sources (43, numbered as on the page)
 
 1. [Dyneema — home page](https://www.dyneema.com/) — ©2025 Avient
 2. [Dyneema — Dyneema Composite Fabric proudly made in the USA](https://www.dyneema.com/about-us/latest-news/blog/dyneema-composite-fabric-proudly-made-in-the-usa) — 30 Jun 2022
@@ -64,3 +64,7 @@ An independent fact-check on 23 Oct 2026 compared every number and claim on this
 37. [Extremtextil — Dyneema Composite Fabric 0.96](https://www.extremtextil.de/en/dyneema-composite-fabric-0.96-33g-sqm/71711)
 38. [Ripstop by the Roll — Dyneema Composite Fabric collection](https://ripstopbytheroll.com/collections/dyneema-composite-fabric)
 39. [DSPTCH — Cinch Tote, Dyneema](https://www.dsptch.com/products/cinch-tote-dyneema)
+40. [DSPTCH — Ruckpack, Dyneema](https://www.dsptch.com/products/ruckpack-dyneema)
+41. [DSPTCH — Rollpack, Dyneema](https://www.dsptch.com/products/rollpack-rnd-edition-dyneema)
+42. [DSPTCH — Mono Sling, Dyneema](https://www.dsptch.com/products/mono-sling-rnd-edition-dyneema)
+43. [DSPTCH — Slingpack Small, Dyneema](https://www.dsptch.com/products/slingpack-small-dyneema)

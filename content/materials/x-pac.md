@@ -26,7 +26,7 @@ An independent fact-check on 23 Oct 2026 compared every number and claim on this
 - Crease whitening on X-Pac: no source found either way.
 - First X-Pac launch year (DP says only 'mid-2000s' for X4).
 
-## Sources (59, numbered as on the page)
+## Sources (60, numbered as on the page)
 
 1. [Dimension-Polyant — Company](https://www.dimension-polyant.com/company/)
 2. [Soldier Systems — Dimension-Polyant launches X-Pac Tactical](https://soldiersystems.net/2024/09/25/dimension-polyant-launches-x-pac-tactical/) — 25 Sep 2024
@@ -87,3 +87,4 @@ An independent fact-check on 23 Oct 2026 compared every number and claim on this
 57. [DSPTCH — Daypack, Navy Cotton X-Pac X10](https://www.dsptch.com/products/daypack-navy-cotton-x-pac-x10)
 58. [DSPTCH — Cinch Tote, Navy X-PAC X10](https://www.dsptch.com/products/cinch-tote-x-pac-x10-navy)
 59. [DSPTCH — Cinch Tote, Moonstone X-PAC X11](https://www.dsptch.com/products/cinch-tote-x-pac-x11-moonstone)
+60. [TOM BIHN — Materials](https://www.tombihn.com/pages/materials)

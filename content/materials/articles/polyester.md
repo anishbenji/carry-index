@@ -49,6 +49,8 @@ In its 2024 article, nylon maker Ascend put nylon 6,6 at about 40,000 rubs again
 - **Bellroy Recycled Dura Weave.** A light, tear-resistant recycled polyester *(maker claim)* [^46].
 - **Bellroy Canva Weave.** A recycled polyester with a matte, canvas-like finish *(maker claim)* [^46].
 - **400-denier recycled polyester ripstop.** Patagonia lists a 7.3 oz fabric with a PU coating, made from 100% postconsumer recycled polyester *(maker claim)* [^52].
+- **G-1000 HeavyDuty.** Fjällräven's cloth of 65% recycled polyester and 35% organic cotton *(maker claim)* [^53].
+- **600D recycled polyester.** A 600-denier fabric that Fjällräven lists as 100% recycled *(maker claim)* [^54].
 - **Thule 800D nylon / polyester.** A mix of the two fibres *(maker claim)* [^47][^48][^49][^50]. See [Nylon by maker](/fabrics/nylon-makers#thule) for the bags.
 - **Polyester laminates.** X-Pac's RX line and ECOPAK put recycled polyester faces on laminates. See [X-Pac](/fabrics/x-pac#families) and [ECOPAK](/fabrics/ecopak).
 
