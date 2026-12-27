@@ -169,7 +169,7 @@ features:
 claims:
 - id: bellroy-transit-travel-pack-pro-note-size
   kind: note
-  text: "On 26 Dec 2026, Bellroy’s page did not say whether its one outside size is for the closed or the expanded bag."
+  text: "Bellroy gives one outside size for the 30 to 38 litre range."
   support: "Bellroy's product page"
   scope: general
   basis: unstated
