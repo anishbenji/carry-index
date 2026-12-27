@@ -1,6 +1,6 @@
 # Amendment to ADR-0054: a bag opens on a version still on sale
 
-- **Status:** Proposed, awaiting the owner. Accepted only when the owner says yes.
+- **Status:** Accepted (owner, 27 Dec 2026).
 - **Amends:** [ADR-0054](../0054-category-model.md) through its [mixed-status amendment](0054-mixed-status.md): replaces
   decision 2, "Status does not change the preselected version" (D727). The rest of that amendment stands.
 
