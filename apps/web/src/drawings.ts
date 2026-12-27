@@ -185,33 +185,35 @@ export const OPEN_VIEWS = ["open", "open-2", "open-3"] as const;
 export const drawingFile = (code: string, view: View | "packed" | (typeof OPEN_VIEWS)[number]): string =>
   `drawings/${code}/sketch/${code}-sketch-${view}.svg`;
 
+/** A drawing in the frame the page gives it, trimmed to its ink by the build. */
 export interface Drawing {
   src: string;
   width: number;
   height: number;
-  /**
-   * How much taller than the published height this view is drawn, so that the side view's body is that height (D325)
-   * and, with the body correction (`bodyScale`), this view's matches it. Absent for a view drawn as is.
-   */
+  /** How much taller than its height line this view is drawn, so that its body is as tall as the line (D325). */
   scale?: number;
-  /**
-   * The base alignment (`baseDrop`): how far the view is moved down, as a share of its own drawn height, so its body
-   * base lands on the side view's (negative: up). Absent for a view left where it stands.
-   */
-  drop?: number;
-  /**
-   * How far right of the view's middle its width line ends (`lineReach`), as a multiple of the published height. Absent
-   * for a line that ends inside the view.
-   */
-  reach?: number;
+  /** What hangs under the body's base (straps, feet), in frame units. Absent for a tilted bag or an unmeasured view. */
+  below?: number;
+  /** How far the body's middle is from the frame's left edge, in frame units. Absent for a ¾ view. */
+  middle?: number;
   /** A ¾ view's own presence, from `ISO_PRESENCE`, in place of `WIDE_ISO_PRESENCE`. */
   presence?: number;
   /** A listing ¾'s height as a multiple of the views' (`LISTING_FIT`, through `listingSet`), in place of their mean. */
   isoHeight?: number;
-  /** Where a back's ink ends, as a share of its height from the top, from `BACK_INK`. Absent for a back framed to its ink. */
-  ink?: number;
   /** A view of a bag drawn at an angle, whose lines run along the bag's own axes. Absent for a level or unmeasured bag. */
   tilt?: Tilt;
+  /** The view in its committed frame, blank margins and all, which the drawing scales are fitted to. */
+  framed?: Drawing;
+  /**
+   * Only in `framed`: the base alignment (`baseDrop`), how far the view would move down, as a share of its own drawn
+   * height, for its body base to land on the side view's (negative: up).
+   */
+  drop?: number;
+  /**
+   * Only in `framed`: how far right of the view's middle its width line ends (`lineReach`), as a multiple of the
+   * published height. Absent for a line that ends inside the view.
+   */
+  reach?: number;
 }
 
 /**
@@ -273,7 +275,7 @@ export const BODY_BOXES: Readonly<Record<string, BodyBoxes>> = {
     back: [13.5, 807, [0, 0, 1364, 821]],
   },
   "rework-toshi-sling-6l-v2": {
-    front: [13, 837, [0, 0, 1306, 858]],
+    front: [13, 833.5, [0, 0, 1306, 858]],
     side: [12.5, 835, [0, 0, 512, 848]],
     back: [13.5, 783.5, [0, 0, 1262, 806]],
   },
@@ -1070,7 +1072,7 @@ export const BODY_CENTRES: Readonly<
   "alpaka-momentum-duffel": { front: [408.8, 792], side: [208.2, 417], back: [405.5, 816] },
   "alpaka-momentum-sling": { front: [324.4, 638], side: [163.3, 303], back: [319.4, 660] },
   "alpaka-pivot-backpack-18l": { front: [357.5, 718], side: [262, 498], back: [354, 737] },
-  "alpaka-pivot-duffel-28l": { front: [559, 1100], side: [251, 526], back: [571.5, 1134] },
+  "alpaka-pivot-duffel-28l": { front: [542, 1100], side: [251, 526], back: [571.5, 1134] },
   "alpaka-pivot-tote-28l": { front: [455.5, 892], side: [364.5, 718], back: [436, 897] },
   cicada: { front: [341, 722], side: [291.5, 782], back: [435.5, 850] },
   cp2: { front: [436, 840], side: [280.5, 819], back: [414.5, 854] },
@@ -1256,24 +1258,6 @@ export function checkBodyCentre(
  * `WIDE_ISO_PRESENCE`, with why. Only a wide bag's ¾ is sized by presence (`bagLayout`).
  */
 export const ISO_PRESENCE: Readonly<Record<string, number>> = {};
-
-/**
- * A back whose drawing is blank far below its ink, to keep it level with its front in a listing's row: `[foot, height]`,
- * the ink's lowest point, stroke included, and the viewBox's height it was measured on, in units from the viewBox's top.
- * On its bag page, where a back without a side has its row to itself, the drawing is cut below the ink (`loneBackCut`).
- */
-export const BACK_INK: Readonly<Record<string, readonly [foot: number, height: number]>> = {
-  "bellroy-venture-travel-crossbody-3l": [2550, 3354],
-};
-
-/** The share of a back's height its ink takes (`BACK_INK`); throws when it was measured on another drawing. */
-export function inkShare([foot, measuredOn]: readonly [foot: number, height: number], height: number): number {
-  if (measuredOn !== height) {
-    throw new Error(`the back view's ink was measured at height ${measuredOn}, not ${height}: remeasure it`);
-  }
-  if (!(foot > 0 && foot < height)) throw new Error(`the back view's ink must end within 0-${height}, not at ${foot}`);
-  return foot / height;
-}
 
 /**
  * The views drawn taller or shorter by their body factor (`bodyScale`): every boxed view whose body differs from its
@@ -1593,41 +1577,6 @@ export type DrawingSet = { front: Drawing; packed?: Drawing; open?: (Drawing & {
   | { side?: never; back?: never; iso?: never }
 );
 
-/** In percent of the drawn height: a smaller shift moves a sketch by less than half a pixel, and every page pays for it. */
-const SMALLEST_SHIFT = 0.2;
-
-/**
- * Where the body's base stands in a front or back view's image, in percent of that image's height up from its foot.
- * The two images differ in height by their body corrections, so each view's line needs its own.
- */
-export function bodyFoot(slug: string, set: DrawingSet, view: "front" | "back" = "front"): number {
-  const reference = BODY_BOXES[DRAWINGS[slug] ?? ""]?.[set.side ? "side" : "front"];
-  if (!reference) return 0;
-  const [top, bottom, [, , , height]] = reference;
-  return Math.round(((height - bottom) / (bottom - top) / (set[view]?.scale ?? 1)) * 1e3) / 10;
-}
-
-const DRAW_DIGIT_CSS = [..."abcd"]
-  .flatMap((place) => Array.from({ length: 9 }, (_, i) => `.g${place}${i + 1}{--g${place}:${i + 1}}`))
-  .join("");
-
-const MINUS_CSS = ".gm{--gm:-1}";
-
-const FIXED_BAG_ALIGN_CSS =
-  ".dh,.dviews img[class]{--v:calc((var(--ga,0)*10 + var(--gb,0) + var(--gc,0)/10 + var(--gd,0)/100)*var(--gm,1)*1%)}" +
-  ".dh{bottom:var(--v)}.dviews img[class]{translate:0 var(--v)}" +
-  DRAW_DIGIT_CSS +
-  MINUS_CSS;
-
-/**
- * Fixed digit-class rules for a bag page's drawing base alignment, height-line lift and photo crops (`.ga*`/`.gb*`
- * are shared with `photoRules`). Every bag page with drawings or photos carries the same rules so its `<style>` hash
- * does not vary with the bag's numbers.
- */
-export function bagAlignCss(): string {
-  return FIXED_BAG_ALIGN_CSS;
-}
-
 /**
  * The last rule is for a phone strip too narrow for the view. A level height line hangs in the padding before its view,
  * but a tilted view holds its own lines, so there it rests that much nearer the strip's edge. Two views' labels can face
@@ -1643,31 +1592,30 @@ const TILTED_CSS =
   "@container (width < 20rem){.listing-draw .vw:has(.tilted){scroll-margin-inline-start:-1.2rem;margin-inline-end:max(0px,2.5rem - 32px)}" +
   ".listing-draw .tilted{margin-bottom:max(.4rem,1.4rem - 16px)}}";
 
-/**
- * The rules for a tilted bag's lines, for a sheet whose page draws one of these sets; "" for every other. Their turn is
- * in `shiftClass`'s digits, which a bag sheet has already (`bagAlignCss`) and a listing's gets here (`digits`).
- */
-export function tiltedCss(sets: readonly (DrawingSet | undefined)[], digits = false): string {
-  const tilted = sets.some((set) => set?.front.tilt || set?.back?.tilt);
-  return tilted ? TILTED_CSS + (digits ? DRAW_DIGIT_CSS + MINUS_CSS : "") : "";
+/** The digits a tilted line's turn is written in (`shiftClass`). */
+const DIGIT_CSS = [..."abcd"]
+  .flatMap((place) => Array.from({ length: 9 }, (_, i) => `.g${place}${i + 1}{--g${place}:${i + 1}}`))
+  .concat(".gm{--gm:-1}")
+  .join("");
+
+/** The rules for a tilted bag's lines, for a sheet whose page draws one of these sets; "" for every other. */
+export function tiltedCss(sets: readonly (DrawingSet | undefined)[]): string {
+  return sets.some((set) => set?.front.tilt || set?.back?.tilt) ? TILTED_CSS + DIGIT_CSS : "";
 }
 
-/** A view's vertical base drop in percent of its drawn height, rounded to 0.01%. */
-export const dropPercent = (drawing: Drawing | undefined): number => Math.round((drawing?.drop ?? 0) * 1e4) / 100;
-
 /**
- * Digit classes (`ga` tens, `gb` ones, `gc` tenths, `gd` hundredths, `gm` minus) for a percent shift up to 99.99%.
- * Zero digits and shifts below `SMALLEST_SHIFT` emit no class; non-finite values or 100% and above stop the build.
+ * Digit classes (`ga` tens, `gb` ones, `gc` tenths, `gd` hundredths, `gm` minus) for a number under 100, as
+ * `TILTED_CSS` reads them. Zero digits emit no class; non-finite values or 100% and above stop the build.
  */
 export function shiftClass(percent: number): string | undefined {
   if (!Number.isFinite(percent)) {
     throw new Error(`shift ${percent}% is outside the digit classes (under 100%)`);
   }
-  if (Math.abs(percent) < SMALLEST_SHIFT) return undefined;
   const hundredths = Math.round(Math.abs(percent) * 100);
   if (hundredths >= 10_000) {
     throw new Error(`shift ${percent}% is outside the digit classes (under 100%)`);
   }
+  if (!hundredths) return undefined;
   const digits = [
     Math.floor(hundredths / 1000),
     Math.floor(hundredths / 100) % 10,

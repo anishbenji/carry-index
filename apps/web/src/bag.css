@@ -116,23 +116,22 @@ h2.display {
   order: 2;
 }
 
-/* Leave the hanging straps above the width line. */
 .draw .v-bi {
   flex-wrap: nowrap;
+}
+/* Narrow enough to stay 8 px inside the panel beside the widest pair. */
+.draw .dh {
   line-height: 1.1;
-}
-.v-bi .im {
-  margin-bottom: 0.625rem;
-}
-.v-bi .dh {
-  padding-left: 0.0625rem;
   margin-right: 0.125rem;
+}
+.draw .dh > span {
+  padding-left: 0.0625rem;
 }
 /* On narrow panels only the enlarged perspective view yields space. It is drawn to no scale, so its box takes the
    drawing's own proportions and shrinks whole: a fixed height would leave the drawing floating above its foot. A wide
    bag's ¾ never shrinks (its rows zoom instead), so it keeps the attributes' box: a height following the width would
    carry viewSize's rounded-up width into it, up to its height over width in px. */
-.v-bi .vw:first-child {
+.v-bi .vw:first-of-type {
   flex: none;
 }
 .v-bi .vw > a {
@@ -156,7 +155,8 @@ h2.display {
 @supports (--wide-bag: 1) {
   .draw.wide-bag .v-fs {
     flex-wrap: wrap;
-    gap: 0.5rem 1.75rem;
+    --gap: 1.75rem;
+    row-gap: 0.5rem;
   }
   /* An empty full-width line after the front, so the front's own lines stay as wide as its view. */
   .wide-bag .v-fs::before {
@@ -164,24 +164,9 @@ h2.display {
     flex-basis: 100%;
     order: 1;
   }
-  .wide-bag .v-fs > .vw + .vw {
+  .wide-bag .v-fs > .vw ~ .vw,
+  .wide-bag .v-fs > .low {
     order: 2;
-  }
-  /* The side takes the back's strap clearance so their bases stay on one line; the gap holds the back's height line. */
-  .wide-bag .v-fs > .vw + .vw > :first-child {
-    margin-bottom: 0.625rem;
-  }
-  .wide-bag .v-fs > .vw + .vw .dh {
-    padding-left: 0.0625rem;
-    margin-right: 0.125rem;
-  }
-  /* A lone back whose drawing is blank below the bag (`loneBackCut`): its box shows the drawing's top part. */
-  .wide-bag .v-fs > .vw + .vw > .cut {
-    margin-bottom: 0;
-  }
-  .cut img {
-    object-fit: cover;
-    object-position: top;
   }
   /* The ¾ alone is much shorter than the other rows, so the pair not shown keeps its room and the panel its height.
      Without :has() no switch shows, and every row is shown (card.css). */
@@ -199,26 +184,16 @@ h2.display {
   }
   /* The phone zooms of gallery.css, held to these rows' need: the front, the side and back, and the ¾. */
   @media screen and (width < 900px) {
-    .draw.wide-bag .dviews {
-      zoom: min(1.04, 100cqw / max(284px + 2.75rem, 256px + 4.5rem, 288px + 2.5rem));
+    .draw.wide-bag .v-bi {
+      padding-inline: 1.75rem 0.75rem;
     }
-    .media .draw.wide-bag .dviews {
-      zoom: min(1.04, 92cqw / max(284px + 2.75rem, 256px + 4.5rem, 288px + 2.5rem));
-    }
-  }
-  @media (max-width: 409px) {
-    .draw.wide-bag .dviews {
-      zoom: min(1, 100cqw / max(284px + 2.75rem, 256px + 4.5rem, 288px + 2.5rem));
-    }
-  }
-  @media (max-width: 379px) {
-    .draw.wide-bag .dviews {
-      zoom: min(0.9, 100cqw / max(284px + 2.75rem, 256px + 4.5rem, 288px + 2.5rem));
-    }
-  }
-  @media (max-width: 349px) {
-    .draw.wide-bag .dviews {
-      zoom: min(0.78, 100cqw / max(284px + 2.75rem, 256px + 4.5rem, 288px + 2.5rem));
+    @supports (zoom: calc(1px / 1px)) {
+      .draw.wide-bag .dviews {
+        --zoom: min(var(--most), 100cqw / max(284px + 2.75rem, 256px + 4.5rem, 288px + 2.5rem));
+      }
+      .media .draw.wide-bag .dviews {
+        --zoom: min(1.04, 92cqw / max(284px + 2.75rem, 256px + 4.5rem, 288px + 2.5rem));
+      }
     }
   }
 }

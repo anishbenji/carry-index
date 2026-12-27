@@ -3,7 +3,7 @@ import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { loadDrawings } from "../apps/web/build/drawings.ts";
+import { cleanDrawing, inkFrame, loadDrawings, viewBoxOf } from "../apps/web/build/drawings.ts";
 import { isBackpack } from "../apps/web/build/later-cards.ts";
 import { combinedListings } from "../apps/web/src/directory.ts";
 import {
@@ -16,7 +16,8 @@ import {
 } from "../apps/web/src/drawing-scale.ts";
 import type { DrawingPanelSet } from "../apps/web/src/drawing-sets.ts";
 import { drawingPanels, openingKey, setKey } from "../apps/web/src/drawing-sets.ts";
-import { DRAWINGS, LISTING_FIT } from "../apps/web/src/drawings.ts";
+import type { Drawing, View, ViewBox } from "../apps/web/src/drawings.ts";
+import { DRAWINGS, drawingFile, LISTING_FIT } from "../apps/web/src/drawings.ts";
 import { FABRIC_PAGES, listPath } from "../apps/web/src/routes.ts";
 import { modelSummary } from "../apps/web/src/view.ts";
 import type { PublicModel } from "../packages/schema/src/public.ts";
@@ -152,9 +153,29 @@ export function exportedDrawingSets() {
   return cachedSets;
 }
 
+/** The drawing an image's `src` shows. */
+export function drawingAt(slug: string, src: string | null | undefined): Drawing {
+  const drawing = Object.values(exportedDrawingSets()[slug] ?? {})
+    .flat()
+    .find((each) => each?.src === src);
+  if (!drawing) throw new Error(`${slug}: no drawing ${src}`);
+  return drawing;
+}
+
+/** A committed view's frame, which its body's figures are measured in, and that frame trimmed to its ink, as served. */
+export function drawingFrames(code: string, view: View): { whole: ViewBox; trim: ViewBox } {
+  const cleaned = cleanDrawing(readFileSync(join(REPO, drawingFile(code, view)), "utf8"));
+  return { whole: viewBoxOf(cleaned), trim: inkFrame(cleaned) };
+}
+
+/** A painted view's height times this is the height of its whole committed frame, which the pages fit their sizes to. */
+export const framedShare = (drawing: Drawing | undefined): number =>
+  (drawing?.framed?.scale ?? 1) / (drawing?.scale ?? 1);
+
 /**
  * For a bag whose drawing set has an owner-approved `LISTING_FIT` row (D399): its listing ¾'s height over the mean of
- * its front, side and back, as the build sizes them on every listing, phone strip included. Undefined for every other
+ * its front, side and back, as the build sizes them on every listing, phone strip included, each in its committed frame
+ * (`framedShare`). Undefined for every other
  * bag, whose ¾ the listings size to that mean on a desktop and to the side's footprint on a phone.
  */
 export function listingFitIsoShare(slug: string): number | undefined {
@@ -167,6 +188,8 @@ export function listingFitIsoShare(slug: string): number | undefined {
   const mm = modelSummary(model).versions[0]?.dimensionsMm?.height ?? 0;
   const height = listingDrawHeight(set, mm, bagPxPerMm(drawingScales(models.filter(isBackpack), sets), model));
   const views = drawingViews(set).filter(([view]) => view !== "iso");
-  const mean = views.reduce((sum, [view, drawing]) => sum + listingViewBox(set, view, drawing, height).height, 0);
-  return listingViewBox(set, "iso", set.iso, height).height / (mean / views.length);
+  const framed = (view: string, drawing: Drawing) =>
+    listingViewBox(set, view, drawing, height).height * framedShare(drawing);
+  const mean = views.reduce((sum, [view, drawing]) => sum + framed(view, drawing), 0) / views.length;
+  return framed("iso", set.iso) / mean;
 }

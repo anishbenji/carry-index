@@ -15,7 +15,7 @@ import type { CardNode } from "../../../packages/deploy/src/card-tree.ts";
 import { hasCopyProblem, hasProcessVoice, readerText } from "../../../packages/deploy/src/copy-voice.ts";
 import { FABRIC_PAGES } from "../../../packages/deploy/src/fabric-pages.ts";
 import { checkHeaders } from "../../../packages/deploy/src/headers.ts";
-import { listingGeometryCss, loadDrawings } from "../build/drawings.ts";
+import { loadDrawings } from "../build/drawings.ts";
 import { CARDS_IN_HTML, laterPath } from "../build/later-cards.ts";
 import * as inputs from "../build/load-site.ts";
 import { SECURITY_TXT_EXPIRES } from "../build/notes.ts";
@@ -27,8 +27,9 @@ import { bagStylesheet, buildSwitchCss, hasScopedSources, maxBuilds } from "../s
 import { cardHrefs } from "../src/Card.tsx";
 import { pagePath } from "../src/content-routes.ts";
 import { combinedListings, directorySections, TYPE_SECTIONS } from "../src/directory.ts";
-import { drawingScaleCss, drawingScales } from "../src/drawing-scale.ts";
-import { bagAlignCss, DRAWINGS, tiltedCss } from "../src/drawings.ts";
+import { drawingScaleCss, drawingScales, drawingViews, viewHang } from "../src/drawing-scale.ts";
+import { openingKey } from "../src/drawing-sets.ts";
+import { DRAWINGS, tiltedCss } from "../src/drawings.ts";
 import { approvals, approvedDrawing } from "../src/HomePage.tsx";
 import {
   bagFabricPath,
@@ -51,7 +52,6 @@ import { draw, records } from "../src/weight/draw.ts";
 import { crossedCaptions, guidesFor } from "./density-guides.ts";
 import { drawingKeys } from "./drawing-keys.ts";
 import { CATALOGUE } from "./fixtures.ts";
-import { readGeometry } from "./geometry-css.ts";
 import { nounUses, wordingReport } from "./noun-uses.ts";
 import { shareDrawings } from "./share-drawings.ts";
 import { paneOf } from "./switch-to.ts";
@@ -606,17 +606,17 @@ it.each(["V1", "V2"])(
 );
 
 /**
- * Checks the head of the short fabric lists' sheet: the source, the build switch, the band scales and the rules that
- * read each card's `data-geo`, which name no bag. Returns where the chart rules start.
+ * Checks the head of the short fabric lists' sheet: the source, the build switch, the band scales and a tilted bag's
+ * rules, which name no bag. Returns where the chart rules start.
  */
 function expectFabricListHead(inlined: string, source: string, builds: number): number {
   const catalogue = realCatalogue();
   const sets = loadDrawings(repo, catalogue.models).sets;
   const scales = drawingScales(backpacksIn(catalogue), sets);
   const short = FABRIC_PAGES.map(({ id }) => fabricIn(catalogue, id)).filter((list) => list.length <= CARDS_IN_HTML);
-  const geometry = listingGeometryCss(short.flat(), sets, scales, true);
-  expect(geometry).not.toContain("data-model");
-  const head = `${source}\n${buildSwitchCss(builds)}${drawingScaleCss(scales)}${geometry}`;
+  const tilted = tiltedCss(short.flat().map((model) => sets[openingKey(model)]));
+  expect(tilted).not.toContain("data-model");
+  const head = `${source}\n${buildSwitchCss(builds)}${drawingScaleCss(scales)}${tilted}`;
   expect(inlined.startsWith(head)).toBe(true);
   return head.length;
 }
@@ -1918,7 +1918,6 @@ describe("staticSite", () => {
     const photoSheets: string[] = [];
     const bagSheets = models.map((model) => {
       const html = sources.get(`bags/${model.slug}.html`) ?? "";
-      const drawingRules = sets[model.slug] || model.photos?.length ? bagAlignCss() : "";
       // A reference needs switching only if no shared claim cites its URL.
       const claims = Object.values(model.claims).flat();
       const citations = [...claims, ...model.makerSays].flatMap((line) =>
@@ -1934,7 +1933,8 @@ describe("staticSite", () => {
         model.builds.length === 1 ? 1 : maxBuilds(models.filter((other) => hasScopedSources(other) === scoped));
       const sheet = bagStylesheet(model.photos?.length ? plainBag + photoBlock : plainBag, count, scoped);
       const tiltRules = tiltedCss([sets[model.slug]]);
-      const servedBag = sheet + (drawingRules && drawingRules + tiltRules + photoRules([model], count));
+      const servedBag =
+        sheet + (sets[model.slug] || model.photos?.length ? tiltRules + photoRules([model], count) : "");
       const styles = [...html.matchAll(/<style>([\s\S]*?)<\/style>/g)].map((match) => match[1]);
       expect(styles, model.slug).toEqual([servedBag]);
       expect(html.includes("--a-m:")).toBe(false);
@@ -2262,20 +2262,14 @@ describe("staticSite", () => {
     }
   }, 30_000);
 
-  it("keeps full drawing shift precision including sub-0.2% corrections (Db back -0.15%)", async () => {
-    const { sources } = await siteOf(WITH_LISTING);
-    const pages = [...sources].filter(([file]) => /^backpacks(\/page\/\d+)?\.html$/.test(file)).map(([, html]) => html);
-    const html = pages.find((page) => page.includes('id="bag-db-weigh-lighter-hugger-30l"')) ?? "";
-    const style = html.slice(html.indexOf("<style>") + 7, html.indexOf("</style>"));
-    const card = new new Window().DOMParser()
-      .parseFromString(html, "text/html")
-      .querySelector("#bag-db-weigh-lighter-hugger-30l .listing-draw");
-    expect(readGeometry(style, card?.getAttribute("data-geo") ?? "")["--bs"]).toBe(-0.15);
-  }, 30_000);
-
-  /** Checks each drawn card's height on the lists against its image's; the pages checked, and how each read it. */
+  /**
+   * Checks each drawn card on the lists: every body is as tall as the card's height line, and stands on one line with
+   * the others of its row, and on the phone's strip with every other. Returns the pages checked.
+   */
   function cardHeights(sources: ReadonlyMap<string, string>): string[] {
     const seen = new Set<string>();
+    const sets = Object.values(loadDrawings(repo, realCatalogue().models).sets);
+    const drawn = new Map(sets.flatMap((set) => drawingViews(set).map(([, drawing]) => [drawing.src, drawing])));
     for (const [file, html] of sources) {
       if (
         !/^(backpacks(\/(uhmwpe|nylon|x-pac|canvas|ecopak))?|slings|pouches|totes|duffels)(\/page\/\d+)?\.html$/.test(
@@ -2284,32 +2278,45 @@ describe("staticSite", () => {
       )
         continue;
       const doc = new new Window().DOMParser().parseFromString(html, "text/html");
-      const css = [...doc.querySelectorAll("style")].map((el) => el.textContent).join("");
       for (const card of doc.querySelectorAll(".card[data-model]")) {
-        if (!card.querySelector(".listing-draw img")) continue;
-        const geo = card.querySelector(".listing-draw")?.getAttribute("data-geo");
-        const height = geo
-          ? readGeometry(css, geo)["--ht"]
-          : Number(
-              css.match(
-                new RegExp(`\\[data-model="${card.getAttribute("data-model")}"\\] \\.draw\\{--ht:(\\d+)px`),
-              )?.[1],
-            );
-        const reference = card.querySelector(".view-side img") ?? card.querySelector(".view-front img");
-        expect(height, `${file}: ${card.id}`).toBe(Number(reference?.getAttribute("height")));
-        seen.add(`${file.replace(/\.html$/, "")} ${geo ? "in cards" : "in rules"}`);
+        // A tilted bag's lines lean with it (`e2e/tilted-lines.ts`).
+        if (!card.querySelector(".listing-draw img") || card.querySelector(".tilted")) continue;
+        const px = (el: Element | null | undefined) => Number(el?.getAttribute("height") ?? 0);
+        const line = px(card.querySelector(".dh > span > svg"));
+        expect(line, `${file}: ${card.id}`).toBeGreaterThan(0);
+        const strip = new Set<number>();
+        for (const row of card.querySelectorAll(".dviews")) {
+          const feet = new Set<number>();
+          for (const view of row.querySelectorAll(".view-front, .view-side, .view-back")) {
+            const image = view.querySelector(".im img");
+            const drawing = drawn.get(image?.getAttribute("src") ?? "");
+            if (!drawing) throw new Error(`${file}: ${card.id} draws a view that is in no set`);
+            const name = `${file}: ${card.id} ${view.className}`;
+            expect(Math.abs(px(image) / (drawing.scale ?? 1) - line), name).toBeLessThanOrEqual(0.5);
+            const room = [...view.querySelectorAll(":scope > svg")];
+            const under = viewHang(drawing, line) + px(room.find((svg) => !svg.classList.contains("on-strip")));
+            feet.add(under);
+            strip.add(under + px(room.find((svg) => svg.classList.contains("on-strip"))));
+            const offset = view.querySelector(".dh > svg");
+            if (view.querySelector(".dh")) expect(px(offset), name).toBe(viewHang(drawing, line));
+          }
+          expect(feet.size, `${file}: ${card.id}`).toBeLessThanOrEqual(1);
+        }
+        expect(strip.size, `${file}: ${card.id}`).toBe(1);
+        seen.add(file.replace(/\.html$/, ""));
       }
     }
     return [...seen];
   }
 
-  it("gives every drawn listing card its geometry: a rule in its page's sheet, or data-geo and the rules that read it", async () => {
+  it("stands every drawn listing card's bodies on one line, each as tall as its height line", async () => {
     const seen = cardHeights((await siteOf(WITH_LISTING)).sources);
-    expect(new Set(seen.map((each) => each.replace(/^\S+ /, "")))).toEqual(new Set(["in cards", "in rules"]));
     expect(seen).toEqual(
-      expect.arrayContaining(
-        ["uhmwpe", "nylon", "nylon/page/2", "x-pac", "canvas", "ecopak"].map((page) => `backpacks/${page} in cards`),
-      ),
+      expect.arrayContaining([
+        "slings",
+        "pouches",
+        ...["uhmwpe", "nylon", "nylon/page/2", "x-pac", "canvas", "ecopak"].map((page) => `backpacks/${page}`),
+      ]),
     );
   }, 30_000);
 
@@ -2328,6 +2335,6 @@ describe("staticSite", () => {
     const { sources, generate } = await started(undefined, { exporter, content: "drawings" });
     await generate({ ...WITH_LISTING });
     const seen = cardHeights(sources);
-    expect(seen).toEqual(expect.arrayContaining(["backpacks in cards", "backpacks/uhmwpe in cards"]));
+    expect(seen).toEqual(expect.arrayContaining(["backpacks", "backpacks/uhmwpe"]));
   }, 30_000);
 });

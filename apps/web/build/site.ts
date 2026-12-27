@@ -8,10 +8,9 @@ import { combinedListings, directoryTotal, filterModels, mainListings, TYPE_SECT
 import { bagLayout, DRAWING_BANDS, DRAWING_OVERRIDES, drawingScales, panelLayouts } from "../src/drawing-scale.ts";
 import { drawingPanels, openingKey } from "../src/drawing-sets.ts";
 import type { DrawingSet } from "../src/drawings.ts";
-import { bagAlignCss, tiltedCss } from "../src/drawings.ts";
+import { tiltedCss } from "../src/drawings.ts";
 import { formatCapacity, markEstimate } from "../src/format.ts";
 import { LANDING_DESCRIPTION } from "../src/landing.ts";
-import { cardsHoldGeometry } from "../src/listing-geometry.ts";
 import { joinAnd, makerLine } from "../src/listing-view.ts";
 import { panelRules, photoRules } from "../src/photos.ts";
 import type { StaticPage } from "../src/render.tsx";
@@ -229,7 +228,6 @@ export function sitePages(catalogue: PublicCatalogue, drawings: Readonly<Record<
             [],
             group.drawingScale,
           ),
-          ...(cardsHoldGeometry(group.models.length) && { cardGeometry: true }),
         },
       }),
     ),
@@ -261,7 +259,6 @@ export function sitePages(catalogue: PublicCatalogue, drawings: Readonly<Record<
         references: catalogue.references,
         drawings,
         drawingScales: scales,
-        cardGeometry: true,
       },
       ...canonicalFor(BACKPACKS_FILE),
     },
@@ -278,7 +275,6 @@ export function sitePages(catalogue: PublicCatalogue, drawings: Readonly<Record<
           references: catalogue.references,
           drawings,
           drawingScales: scales,
-          cardGeometry: true,
         },
         ...canonicalFor(file),
       }),
@@ -759,13 +755,11 @@ export function assembleSite(options: {
     const count = page.model.builds.length === 1 ? 1 : scoped ? referenceMax : bagMax;
     return (
       (options.perBagSwitch ? bagStylesheet("", count, scoped) : "") +
-      (page.drawing || page.model.photos?.length
-        ? bagAlignCss() + tiltedCss(setsOf(page)) + photoRules([page.model], count)
-        : "") +
+      (page.drawing || page.model.photos?.length ? tiltedCss(setsOf(page)) + photoRules([page.model], count) : "") +
       (page.panels ? panelRules(page.model) : "")
     );
   };
-  // Distinct bag-page rule suffixes, longest first: fixed digit rules plus version-pane rules ("" when a bag has neither).
+  // Distinct bag-page rule suffixes, longest first: the photos' and a tilted bag's rules ("" when a bag has neither).
   const bagExtraRules = [
     ...new Set(options.pages.flatMap(({ page }) => (page.kind === "bag" ? [bagPageRules(page)] : []))),
   ].sort((a, b) => b.length - a.length);
