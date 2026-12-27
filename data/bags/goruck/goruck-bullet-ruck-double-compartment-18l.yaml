@@ -50,9 +50,9 @@ model:
   photos: []
   reviews: []
   pitch:
-    text: A slim, structured daypack that doubles as a hands-free carry-on for overnight and weekend trips.
+    text: A streamlined daypack that doubles as a hands-free carry-on.
     basis: ours
-    decided: '2026-12-23'
+    decided: '2026-12-27'
     source: goruck-bullet-ruck-double-compartment
 variants:
 - id: bullet-ruck-double-compartment-18l
@@ -265,9 +265,9 @@ variants:
     luggage_pass_through: null
 features:
 - id: goruck-bullet-ruck-double-compartment-18l-feature
-  text: You can keep cables in the front pockets and toiletries in the built-in pouch.
+  text: The small pockets in the front compartment suit cables or toiletries.
   scope: design
   status: approved
-  sources: [goruck-bullet-ruck-double-compartment, goruck-bullet-ruck-double-compartment-waxed-canvas, ruck-dot-beer-goruck-bullet-ruck-double-compartment]
+  sources: [ruck-dot-beer-goruck-bullet-ruck-double-compartment]
   applies_to: [bullet-ruck-double-compartment-18l, bullet-ruck-double-compartment-18l-waxed-canvas]
 claims: []

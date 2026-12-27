@@ -37,9 +37,9 @@ model:
   photos: []
   reviews: []
   pitch:
-    text: A slim sling for emptying your pockets, with keys up front and your wallet against your body.
+    text: A sling for your wallet, passport and keys.
     basis: ours
-    decided: '2026-12-21'
+    decided: '2026-12-27'
     source: fyro-citta-sling
 variants:
 - id: fyro-citta-sling-1l-carbonlite-330d
