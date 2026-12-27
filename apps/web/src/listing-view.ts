@@ -430,7 +430,7 @@ export const FABRIC_TEXTS: Readonly<Record<Exclude<FabricPage["id"], "uhmwpe">, 
   "x-pac":
     "Standard X-Pac grades from Dimension-Polyant are a woven face, diagonal X-PLY yarns and a waterproof film pressed into one sheet. VX grades add a polyester taffeta backer, which X-Pac says helps hold stitches.",
   canvas:
-    "Waxed canvas is a cotton or polyester canvas dressed with wax, which helps rain bead and run off. On cotton, the wax darkens the cloth and wears pale where the bag folds, and fresh wax renews it.",
+    "Canvas can be cotton, polyester or a blend. Some canvas has a wax finish that helps rain bead and run off. On cotton, wax darkens the cloth. Pale creases appear as the wax wears away, and fresh wax renews the finish.",
   ecopak:
     "ECOPAK is Challenge Outdoor’s line of laminated pack fabrics. Standard grades have a woven recycled-polyester face, diagonal CrossPly yarns and a film bonded into one sheet. EPX grades add a ripstop backer on the inside, and EPLX grades leave the film bare. Hybrid grades such as EPLX600 MultiCam are not 100% recycled.",
 };
