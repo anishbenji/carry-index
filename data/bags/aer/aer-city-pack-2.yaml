@@ -80,9 +80,9 @@ model:
     - cp2-pro-4
   sourcing: Based on video reviews of this version from nitpacker and Julia Caban, buyer reviews on Rakuten and Aer's site, reviews of the CORDURA version from Nomads Nation and Pack Hacker, plus Aer's own pages.
   pitch:
-    text: The smallest in Aer's iconic City Pack line, for commuting with a laptop and essentials. Its harness is made for all-day wear, and its full-length admin panel is unique in the line.
+    text: The smallest in Aer's iconic City Pack line, with a harness made for all-day wear.
     basis: ours
-    decided: '2026-12-08'
+    decided: '2026-12-27'
     source: aer-city-pack-2-ultra
 variants:
 - id: city-pack-2-ultra
