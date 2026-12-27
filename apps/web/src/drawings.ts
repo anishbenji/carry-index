@@ -155,6 +155,19 @@ export const DRAWINGS: Readonly<Record<string, string>> = {
   "pioneer-carry-threshold-pack": "pioneer-carry-threshold-pack",
   "pioneer-carry-duration-pack": "pioneer-carry-duration-pack",
   "pioneer-carry-savant-pack": "pioneer-carry-savant-pack",
+  "peak-design-everyday-backpack-20l": "peak-design-everyday-backpack-20l",
+  "peak-design-everyday-backpack-30l": "peak-design-everyday-backpack-30l",
+  "peak-design-everyday-backpack-zip-15l": "peak-design-everyday-backpack-zip-15l",
+  "peak-design-everyday-backpack-zip-20l": "peak-design-everyday-backpack-zip-20l",
+  "peak-design-everyday-messenger-13l": "peak-design-everyday-messenger-13l",
+  "peak-design-everyday-sling-3l": "peak-design-everyday-sling-3l",
+  "peak-design-everyday-sling-6l": "peak-design-everyday-sling-6l",
+  "peak-design-everyday-sling-10l": "peak-design-everyday-sling-10l",
+  "peak-design-everyday-tote-15l": "peak-design-everyday-tote-15l",
+  "peak-design-everyday-totepack-20l": "peak-design-everyday-totepack-20l",
+  "peak-design-city-sling-2l": "peak-design-city-sling-2l",
+  "able-carry-max-backpack-30l": "able-carry-max-backpack-30l",
+  "able-carry-max-backpack-32l": "able-carry-max-backpack-32l",
 };
 
 /** Required unless `BODY_CENTRES` declares one absent (`absentViews`). */
@@ -945,6 +958,69 @@ export const BODY_BOXES: Readonly<Record<string, BodyBoxes>> = {
     side: [133.9, 2452.8, [0, 0, 1469, 2500]],
     back: [141.3, 2447, [0, 0, 2005, 2500]],
   },
+  "peak-design-everyday-backpack-20l": {
+    front: [165, 2456, [0, 0, 1950, 2500]],
+    side: [223, 2398, [0, 0, 1255, 2500]],
+    back: [167, 2422, [0, 0, 1966, 2500]],
+  },
+  "peak-design-everyday-backpack-30l": {
+    front: [120, 2440, [0, 0, 2040, 2500]],
+    side: [156, 2418, [0, 0, 1356, 2500]],
+    back: [193, 2432, [0, 0, 1872, 2500]],
+  },
+  "peak-design-everyday-backpack-zip-15l": {
+    front: [155, 2456, [0, 0, 1616, 2500]],
+    side: [125, 2383, [0, 0, 1240, 2500]],
+    back: [141, 2370, [0, 0, 1887, 2500]],
+  },
+  "peak-design-everyday-backpack-zip-20l": {
+    front: [190, 2456, [0, 0, 1562, 2500]],
+    side: [145, 2441, [0, 0, 1306, 2500]],
+    back: [141, 2354, [0, 0, 1921, 2500]],
+  },
+  "peak-design-everyday-messenger-13l": {
+    front: [185, 2455, [0, 0, 3374, 2500]],
+    side: [78, 2453, [0, 0, 2348, 2500]],
+    back: [156, 2381, [0, 0, 3539, 2500]],
+  },
+  "peak-design-everyday-sling-3l": {
+    front: [120, 2453, [0, 0, 3958, 2500]],
+    side: [70, 2449, [0, 0, 2249, 2500]],
+    back: [57, 1874, [0, 0, 4115, 2500]],
+  },
+  "peak-design-everyday-sling-6l": {
+    front: [135, 2453, [0, 0, 3622, 2500]],
+    side: [137, 2449, [0, 0, 1830, 2500]],
+    back: [94, 2010, [0, 0, 3488, 2500]],
+  },
+  "peak-design-everyday-sling-10l": {
+    front: [47, 2447, [0, 0, 3933, 2500]],
+    side: [129, 2449, [0, 0, 2033, 2500]],
+    back: [57, 2018, [0, 0, 3829, 2500]],
+  },
+  "peak-design-everyday-tote-15l": {
+    front: [1170, 2456, [0, 0, 1855, 2500]],
+    side: [137, 2449, [0, 0, 1581, 2500]],
+  },
+  "peak-design-everyday-totepack-20l": {
+    front: [266, 2456, [0, 0, 1687, 2500]],
+    side: [90, 2436, [0, 0, 1403, 2500]],
+    back: [120, 2437, [0, 0, 1875, 2500]],
+  },
+  "peak-design-city-sling-2l": {
+    front: [131, 2358, [0, 0, 4691, 2500]],
+    back: [131, 2358, [0, 0, 4843, 2500]],
+  },
+  "able-carry-max-backpack-30l": {
+    front: [240, 2368, [0, 0, 1548, 2500]],
+    side: [221, 2368, [0, 0, 1475, 2500]],
+    back: [286, 2368, [0, 0, 2227, 2500]],
+  },
+  "able-carry-max-backpack-32l": {
+    front: [250, 2368, [0, 0, 1553, 2500]],
+    side: [221, 2220, [0, 0, 1529, 2500]],
+    back: [256, 2368, [0, 0, 2368, 2500]],
+  },
 };
 
 /** Where a view's width or depth line is centred: `[centre, width]`, the body's middle and the viewBox's width it was
@@ -1121,6 +1197,19 @@ export const BODY_CENTRES: Readonly<
   "pioneer-carry-threshold-pack": { front: [868.2, 1747], side: [925.7, 1439], back: [914.9, 1833] },
   "pioneer-carry-duration-pack": { front: [904.6, 1772], side: [1119.2, 2088], back: [1082.6, 2178] },
   "pioneer-carry-savant-pack": { front: [901.3, 1728], side: [881.9, 1469], back: [1042.4, 2005] },
+  "peak-design-everyday-backpack-20l": { front: [1008, 1950], side: [690, 1255], back: [979, 1966] },
+  "peak-design-everyday-backpack-30l": { front: [962, 2040], side: [766, 1356], back: [938, 1872] },
+  "peak-design-everyday-backpack-zip-15l": { front: [810, 1616], side: [716, 1240], back: [1146, 1887] },
+  "peak-design-everyday-backpack-zip-20l": { front: [782, 1562], side: [783, 1306], back: [1182, 1921] },
+  "peak-design-everyday-messenger-13l": { front: [1668, 3374], side: [867, 2348], back: [1740, 3539] },
+  "peak-design-everyday-sling-3l": { front: [1978, 3958], side: [918, 2249], back: [2042, 4115] },
+  "peak-design-everyday-sling-6l": { front: [1804, 3622], side: [834, 1830], back: [1763, 3488] },
+  "peak-design-everyday-sling-10l": { front: [1970, 3933], side: [947, 2033], back: [1940, 3829] },
+  "peak-design-everyday-tote-15l": { front: [908, 1855], side: [678, 1581] },
+  "peak-design-everyday-totepack-20l": { front: [825, 1687], side: [522, 1403], back: [916, 1875] },
+  "peak-design-city-sling-2l": { front: [2240, 4691], side: null, back: [2457, 4843] },
+  "able-carry-max-backpack-30l": { front: [779, 1548], side: [908, 1475], back: [1164, 2227] },
+  "able-carry-max-backpack-32l": { front: [796, 1553], side: [896, 1529], back: [1189, 2368] },
 };
 
 /** The views a set's `BODY_CENTRES` row declares it does not have. */
@@ -1274,6 +1363,18 @@ export const SCALED_VIEWS: Readonly<Record<string, readonly View[]>> = {
   "pioneer-carry-threshold-pack": ["front", "back"], // -1.4 % and +1.5 %.
   "pioneer-carry-duration-pack": ["front"], // +2.6 %.
   "pioneer-carry-savant-pack": ["front"], // +1.9 %.
+  "peak-design-everyday-backpack-20l": ["front", "back"], // -5.1 % and -3.5 %.
+  "peak-design-everyday-backpack-30l": ["front", "back"], // -2.5 % and +1.0 %.
+  "peak-design-everyday-backpack-zip-15l": ["front", "back"], // -1.9 % and +1.3 %.
+  "peak-design-everyday-backpack-zip-20l": ["front", "back"], // +1.3 % and +3.8 %.
+  "peak-design-everyday-messenger-13l": ["front", "back"], // +4.6 % and +6.7 %.
+  "peak-design-everyday-sling-3l": ["front", "back"], // +2.0 % and +30.9 %.
+  "peak-design-everyday-sling-6l": ["back"], // +20.7 %.
+  "peak-design-everyday-sling-10l": ["front", "back"], // -3.3 % and +18.3 %.
+  "peak-design-everyday-tote-15l": ["front"], // +79.8 %.
+  "peak-design-everyday-totepack-20l": ["front", "back"], // +7.1 % and +1.3 %.
+  "able-carry-max-backpack-30l": ["back"], // +3.1 %.
+  "able-carry-max-backpack-32l": ["front", "back"], // -5.6 % and -5.4 %.
 };
 
 /** A listing fit: the share of its band's scale its views are drawn at, and its ¾'s height over theirs. */
@@ -1320,6 +1421,12 @@ export const LISTING_FIT: Readonly<Record<string, ListingFit>> = {
   // true proportion. The ¾ keeps the mean of the views' drawn heights.
   "tortuga-travel-backpack-34l": { views: 0.865, iso: 1.18 },
   "tortuga-travel-backpack-40l": { views: 0.865, iso: 1.18 },
+  // Equally tall bags, so both are drawn at one scale: the largest at which the 32L's back and ¾ fit the 307 px pair. Each
+  // ¾ keeps the mean of its views' drawn heights.
+  "able-carry-max-backpack-30l": { views: 0.882, iso: 1.176 },
+  "able-carry-max-backpack-32l": { views: 0.882, iso: 1.206 },
+  // The largest at which the back fits the 307 px column. The set has no ¾, so its figure is unused.
+  "peak-design-everyday-sling-10l": { views: 0.972, iso: 1 },
 };
 
 /**

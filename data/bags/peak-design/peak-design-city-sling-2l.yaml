@@ -1,0 +1,117 @@
+model:
+  id: peak-design-city-sling-2l
+  brand: peak-design
+  label: "City Sling 2L"
+  family: City Sling
+  category: hip-pack
+  sub_styles: [waist-pack]
+  carry_modes: [waist, shoulder]
+  use: [edc]
+  build_class: structured
+  drawings:
+  - file: drawings/peak-design-city-sling-2l/sketch/peak-design-city-sling-2l-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: peak-design-city-sling-2l
+    credit: Carry Journal
+    permission: own
+  - file: drawings/peak-design-city-sling-2l/sketch/peak-design-city-sling-2l-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: peak-design-city-sling-2l
+    credit: Carry Journal
+    permission: own
+  - file: drawings/peak-design-city-sling-2l/sketch/peak-design-city-sling-2l-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: peak-design-city-sling-2l
+    credit: Carry Journal
+    permission: own
+  - file: drawings/peak-design-city-sling-2l/sketch/peak-design-city-sling-2l-sketch-open.svg
+    kind: drawing
+    view: open
+    label: Main compartment
+    shows_variant: peak-design-city-sling-2l
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews: []
+  pitch:
+    text: A city sling with a magnetic pocket for a passport.
+    basis: ours
+    decided: '2026-12-26'
+    source: peak-design-city-sling-2l-review-1
+variants:
+- id: peak-design-city-sling-2l
+  name: "City Sling 2L"
+  short_name: Mono Shell 660D
+  page: peak-design-city-sling-2l
+  link:
+    url: https://www.peakdesign.com/global/products/city-sling
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell: [peak-design-mono-shell-660d-nylon]
+    shell_as_written: "Mono Shell 660D"
+    lining: "100% recycled nylon"
+  volume_l: 2
+  weight_g: 194 # measured by Pack Hacker; Peak Design publishes no weight
+  dims_cm: {h: 14, w: 22.6, d: 6}
+  units:
+    weight:
+      metric: {g: 194, from: maker}
+      imperial: {lb: 0.43, from: converted}
+    dims:
+      metric: {cm: [14, 22.6, 6], from: maker}
+      imperial: {in: [5.5, 8.8, 2.3], from: maker}
+  price: {amount: 69.95, currency: USD, seller: peak-design}
+  warranty: "Lifetime guarantee."
+  colourways:
+  - name: "Black"
+  - name: "Cypress"
+  - name: "Eclipse"
+  - name: "Lapis"
+  - name: "Moon"
+  - name: "Stone"
+  notes:
+    weight_g: "Measured by Pack Hacker. Peak Design publishes no weight."
+  checks:
+  - date: '2026-12-23'
+    source: peak-design-city-sling-2l
+    basis: page
+    method: "Product page for this size"
+    fields: [name, volume_l, dims_cm, fabric.shell, colourways, price]
+  - date: '2026-12-25'
+    source: peak-design-city-sling-2l-review-1
+    basis: page
+    method: "Weight measured by Pack Hacker, 6.85 oz (194.2 g)"
+    fields: [weight_g]
+    note: "Taschenklub lists 215 g for Cypress and Excellent Photo 0.47 lb (about 213 g) for Black. Neither says how it was weighed."
+  - date: '2026-12-26'
+    source: ginichi-peak-design-city-sling-2l
+    basis: page
+    method: "Distributor's page for this size in Black, Moon and Cypress"
+    fields: [fabric.lining, fabric.shell, dims_cm]
+    note: "Lining printed as 裏地：リサイクルナイロン100%. Peak Design's page, saved 11 Dec 2026, calls it a 100% recycled crinkle taslan liner."
+  card:
+    opens: null
+    laptop_access: null
+    laptop_fits: null
+    zips: []
+    max_load: null
+    hip_belt: null
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets: null
+    hidden_pocket: null
+    luggage_pass_through: null
+features:
+- id: peak-design-city-sling-2l-feature
+  text: Feed a cable through to the phone pocket and leave the power bank inside.
+  scope: design
+  status: approved
+  sources:
+  - peak-design-city-sling-2l-review-1
+  applies_to:
+  - peak-design-city-sling-2l
+claims: []

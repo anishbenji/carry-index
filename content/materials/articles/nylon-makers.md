@@ -50,19 +50,19 @@ In 2019 Carryology reported that EVERGOODS uses INVISTA's nylon 6,6 without the 
 
 ## Peak Design {#peak-design}
 
-**Versa Shell:** a nylon shell fabric, used on the standard versions of the Travel bags *(maker claim)* [^32][^33][^34][^35][^36].
+**Versa Shell:** a nylon shell fabric, used on the standard versions of the Travel and Everyday bags *(maker claim)* [^32][^33][^34][^35][^36][^37][^38][^39][^40][^41][^42].
 
-- **Mono Shell 660D nylon:** a crinkle nylon, recycled and finished with a PFAS-free water repellent *(maker claim)* [^37].
+- **Mono Shell 660D nylon:** a crinkle nylon, recycled and finished with a PFAS-free water repellent *(maker claim)* [^43].
 
 ## Pioneer Carry {#pioneer-carry}
 
-- **MANDARIN 840:** a high-density nylon in a 2-layer dobby weave *(maker claim)* [^38][^39].
-- **Baby Ballistic 640D:** a high-density nylon in an Oxford weave *(maker claim)* [^38][^40].
+- **MANDARIN 840:** a high-density nylon in a 2-layer dobby weave *(maker claim)* [^44][^45].
+- **Baby Ballistic 640D:** a high-density nylon in an Oxford weave *(maker claim)* [^44][^46].
 
 ## Scarters {#scarters}
 
-- **Everlast Nylon:** used alongside a microfibre *(maker claim)* [^41].
+- **Everlast Nylon:** used alongside a microfibre *(maker claim)* [^47].
 
 ## ULA Equipment {#ula}
 
-Its standard fabric is 400 ROBIC, a nylon ripstop with a 3-pass PU coat and a C0 DWR *(maker claim)* [^42]. ULA describes its ROBIC as 420D *(maker claim)* [^43]. The ROBIC versions of the Dragonfly [30L](/bags/ula-dragonfly-30l) and [36L](/bags/ula-dragonfly-36l) use it in most colours, and 330D ROBIC in Brushed Green *(maker claim)* [^44][^45].
+Its standard fabric is 400 ROBIC, a nylon ripstop with a 3-pass PU coat and a C0 DWR *(maker claim)* [^48]. ULA describes its ROBIC as 420D *(maker claim)* [^49]. The ROBIC versions of the Dragonfly [30L](/bags/ula-dragonfly-30l) and [36L](/bags/ula-dragonfly-36l) use it in most colours, and 330D ROBIC in Brushed Green *(maker claim)* [^50][^51].
