@@ -816,7 +816,7 @@
     "title": "with and without scripts on a phone, old links into /sources land, and the keyboard goes from it to the makers page and each bag there",
     "tag": "once",
     "reason": "Opens its own 390x844 pages, with and without scripts; the colour scheme is not used.",
-    "proof": "Expected: a citation's anchor gone from /sources, or a bag's page gone -> fails desktop-light."
+    "proof": "Run 27 Dec 2026, 286b2eb6: with #src-50 taken off /sources, and with one bag link changed on /sources/makers, it failed on desktop-light both times."
   },
   {
     "file": "content.spec.ts",
