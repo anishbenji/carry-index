@@ -48,12 +48,24 @@ const chartLabel = (model: PublicModel) => [chartName(model), ...volumeWords(mod
 
 /**
  * For a bag that expands or compresses: its volumes in words, then the weight and the other volumes of the first version
- * that does.
+ * that does. The chart finds that version by its weight and starts the bar at the bag's one volume, so it stops the build
+ * where a version of the bag would make either wrong.
  */
-function otherVolumes(builds: readonly SizedBuild[]): [] | [string, number, ...number[]] {
+function otherVolumes(slug: string, builds: readonly SizedBuild[]): [] | [string, number, ...number[]] {
   const build = builds.find((b) => b.expandsTo || b.compressesTo);
   if (!build) return [];
   const { capacityLitres, compressesTo, expandsTo, weightGrams } = build;
+  const wrong = builds.find(
+    (b) =>
+      b.capacityLitres !== capacityLitres ||
+      (b.weightGrams === weightGrams &&
+        (b.expandsTo?.litres !== expandsTo?.litres || b.compressesTo?.litres !== compressesTo?.litres)),
+  );
+  if (wrong)
+    throw new Error(
+      `${slug}: the weight chart has one volume bar for a bag, so ${wrong.slug} needs the same volume_l as ${build.slug}` +
+        " and, at the same weight, the same expands_to_l and compresses_to_l",
+    );
   const words = [formatCapacity(capacityLitres)];
   if (compressesTo) words.push(`compresses to ${formatCapacity(compressesTo.litres)}`);
   if (expandsTo) words.push(`expands to ${formatCapacity(expandsTo.litres)}`);
@@ -76,7 +88,7 @@ export async function weightAssets(models: readonly PublicModel[], scale: ScaleN
     const builds = m.builds
       .filter(isSized)
       .toSorted((a, b) => last(m, a) - last(m, b) || a.weightGrams - b.weightGrams);
-    const volumes = otherVolumes(builds);
+    const volumes = otherVolumes(m.slug, builds);
     return [
       m.slug,
       `${m.brand} ${m.name}`,

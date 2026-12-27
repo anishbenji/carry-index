@@ -193,6 +193,18 @@ describe("the chart's data for a bag with other volumes", () => {
   });
 
   it.each([
+    ["another base volume", version("other", 2400, { capacityLitres: 40 })],
+    ["another base volume at the bar's weight", version("other", 2050, { capacityLitres: 40, expandsTo })],
+    ["the bar's weight and no larger volume", version("other", 2050)],
+    ["the bar's weight and another larger volume", version("other", 2050, { expandsTo: { litres: 50, source } })],
+    ["the bar's weight and a smaller volume too", version("other", 2050, { compressesTo, expandsTo })],
+  ])("stops the build where another version has %s", async (_, other) => {
+    const grows = version("grows", 2050, { expandsTo });
+    for (const builds of [[grows, other] as const, [other, grows] as const])
+      await expect(chart(...builds)).rejects.toThrow(`${base.slug}: the weight chart has one volume bar for a bag`);
+  });
+
+  it.each([
     ["/slings", "sling", 11, 23],
     ["/slings", "crossbody", 4, 8],
     ["/slings", "hip-pack", 2.3, 7],
