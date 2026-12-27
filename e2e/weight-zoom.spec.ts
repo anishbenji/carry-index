@@ -829,7 +829,7 @@ for (const list of LISTS)
     tag: "@once",
   }, async ({ page }) => {
     const cdp = await page.context().newCDPSession(page);
-    // 368 px is where the line only just breaks. Larger text breaks it on wider screens.
+    // The line only just breaks at about 354 px. Larger text breaks it on wider screens.
     for (const [width, text] of [
       [320, 16],
       [354, 16],
@@ -862,16 +862,35 @@ for (const list of LISTS)
       await plot.scrollIntoViewIfNeeded();
       await plot.locator("[data-point]").first().waitFor();
       expect(await height(), `${width} px`).toBe(waiting);
-      const tops = await plot
-        .locator(".plot-zoom > button")
-        .evaluateAll((all) => all.map((el) => el.getBoundingClientRect().top));
-      if (width >= 375 && text === 16) expect(new Set(tops).size, `${width} px`).toBe(1);
+      // One row on common phones, with a few pixels to spare: Linux's fallback is about as wide as Verdana.
+      const oneRow = () =>
+        plot.evaluate((el: HTMLElement) =>
+          ["", 'Verdana, "DejaVu Sans", sans-serif'].map((font) => {
+            el.style.fontFamily = font;
+            const all = [...el.querySelectorAll(".plot-zoom > button")].map((button) => button.getBoundingClientRect());
+            const room = el.querySelector(".plot-zoom")?.getBoundingClientRect().right ?? 0;
+            el.style.fontFamily = "";
+            return {
+              rows: new Set(all.map((box) => box.top)).size,
+              spare: room - Math.max(...all.map((box) => box.right)),
+            };
+          }),
+        );
+      const fits = async () => {
+        if (width < 375 || text !== 16) return;
+        for (const { rows, spare } of await oneRow()) {
+          expect(rows, `${width} px`).toBe(1);
+          expect(spare, `${width} px`).toBeGreaterThan(4);
+        }
+      };
+      await fits();
       const pick = plot.locator("select");
       await pick.selectOption({ index: 3 });
       await plot.getByRole("button", { name: "Add to compare" }).press("Enter");
       await pick.selectOption({ index: 3 });
       await expect(plot.getByRole("button", { name: "Remove", exact: true })).toBeVisible();
       expect(await height(), `${width} px`).toBe(waiting);
+      await fits();
       await page.unroute("**/listing-controls-*.js");
     }
   });

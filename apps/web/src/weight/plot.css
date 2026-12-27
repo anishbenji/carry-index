@@ -51,21 +51,18 @@
   min-width: 36px;
   font-size: 0.85rem;
 }
-/* As wide for "Remove" as for "Add to compare" in either font, so the line never breaks differently between them. */
+/* As wide for "Remove" as for "Add to compare" in any font, so the line never breaks differently between them. */
 #vplot .plot-zoom button:nth-child(5) {
-  min-width: 8.45em;
+  min-width: 8.9em;
 }
-/* One row on a 375 px phone, in either font. */
+/* One row on a 375 px phone, even in a font as wide as Verdana. */
 @media (max-width: 400px) {
   #vplot .plot-zoom {
-    column-gap: 2px;
+    column-gap: 1px;
   }
   #vplot .plot-zoom > button {
     min-width: 30px;
     padding-inline: 5px;
-  }
-  #vplot .plot-zoom > button:nth-child(5) {
-    min-width: 8.27em;
   }
 }
 #vplot .plot-zoom div:not([hidden]) {
@@ -254,12 +251,13 @@
    * when they come. In rem, as their height past that margin grows with the reader's text.
    */
   #vplot .plot-zoom {
-    margin-bottom: 1.25rem;
+    /* The buttons may run into the page's side margin. */
+    margin: 0 -1.25rem 1.25rem 0;
   }
   #vplot .plot-zoom div {
     position: absolute;
     top: 100%;
-    right: 0;
+    right: 1.25rem;
     padding-left: 4px;
     border: solid;
     border-width: 0 0 1px 1px;
