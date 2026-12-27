@@ -42,6 +42,17 @@ export const NoFigure = () => (
     <span class="sr-only">Not stated</span>
   </>
 );
+/** The smaller size of a version that also packs down, on a line of its own under its volume. */
+export const CompressesTo = (props: { l: number | undefined }) => (
+  <Show when={props.l}>
+    {(litres) => (
+      <>
+        {" "}
+        <span class="sub">compresses to {formatCapacity(litres())}</span>
+      </>
+    )}
+  </Show>
+);
 /**
  * The larger size of a version that expands, on a line of its own under its volume. The comparison's column has room
  * for `short` alone on a phone: "to 65 L", still read out as "expands to 65 L".

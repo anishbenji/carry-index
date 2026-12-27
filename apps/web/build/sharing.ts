@@ -8,7 +8,7 @@ import { pagePath } from "../src/content-routes.ts";
 import { formatCapacity, formatGrams, formatRange, markEstimate } from "../src/format.ts";
 import { makerLine } from "../src/listing-view.ts";
 import { bagPath, fabricTitle } from "../src/routes.ts";
-import { isEstimated, modelSummary, poundsOf } from "../src/view.ts";
+import { isEstimated, modelSummary, poundsOf, volumeRange } from "../src/view.ts";
 import { blockInlines, inlines } from "./notes.ts";
 import type { PageSpec, SharingImage } from "./site.ts";
 import { escapeHtml } from "./site.ts";
@@ -30,8 +30,9 @@ const PAGES: Readonly<Record<string, Lines>> = {
 
 function lines({ file, page }: PageSpec): Lines {
   if (page.kind === "bag") {
-    const { capacity, weight, pounds } = modelSummary(page.model);
-    const volume = capacity && formatRange(formatCapacity(capacity[0].value), formatCapacity(capacity[1].value));
+    const { current, weight, pounds } = modelSummary(page.model);
+    const range = volumeRange(current);
+    const volume = range && formatRange(formatCapacity(range[0]), formatCapacity(range[1]));
     const litres = volume && `${markEstimate(volume, isEstimated(page.model))}\n`;
     const grams = formatRange(formatGrams(weight[0].value), formatGrams(weight[1].value));
     return [makerLine(page.model), page.model.name, `${litres ?? ""}${grams} · ${formatRange(...poundsOf(pounds))}`];

@@ -15,6 +15,9 @@ export type Figures = [
 
 type Row = { el: HTMLElement; versions: { slug: string; vol: string }[]; figures?: Figures[] };
 
+/** Every volume in a version's `vol`, the one in its record first. */
+const sizes = (vol = "") => vol.split(/[,-]/);
+
 /**
  * A bag's figures, one row a version, checked once against the versions on the page; undefined for a bag of one. The
  * litres are not in the attribute, as each version's own element holds them.
@@ -24,7 +27,7 @@ function figuresOf(row: Row): Figures[] | undefined {
   if (!row.figures && versions.length > 1) {
     const data = (row.el.dataset.figures ?? "").split(";").map((version, i) => {
       const figures = version.split("|");
-      figures.splice(5, 0, versions[i]?.vol ?? "");
+      figures.splice(5, 0, sizes(versions[i]?.vol)[0] ?? "");
       return figures as Figures;
     });
     if (`${data.map(([slug]) => slug)}` !== `${versions.map(({ slug }) => slug)}`)
@@ -64,9 +67,13 @@ export function directoryValue(row: Row, mask: boolean[], state: State | undefin
   ] as const) {
     const span = row.el.querySelector(selector);
     if (!span) continue;
+    const each =
+      key === 5
+        ? all.flatMap((f) => sizes(row.versions.find((v) => v.slug === f[0])?.vol).map((v) => f.with(5, v) as Figures))
+        : all;
     // Equal pounds may have different printed precision; each end shows its first version's.
-    const low = endOf(all, key);
-    const high = endOf(all, key, true);
+    const low = endOf(each, key);
+    const high = endOf(each, key, true);
     // Grams alone are grouped, as `groupThousands` does when the page is built; none reaches seven digits.
     span.textContent =
       low !== NO_VOLUME

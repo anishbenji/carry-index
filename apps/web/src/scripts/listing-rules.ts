@@ -8,7 +8,8 @@
  *
  * Data form: `data-t` holds tokens prefixed by their key's first letter (`sdaypack chand fuhmwpe fultra`). A shell
  * can match both a family note and a specific fabric note. `data-vol` holds a
- * version's litres as stored: `22`, `24.5`, `60-125` (expanding) or `31,46.5,62` (sizes), or `NO_VOLUME`.
+ * version's litres: `22`, `24.5`, `35-45` (expands to 45) or `35,30-45` (compresses to 30 too), or `NO_VOLUME`. It is
+ * sorted by the first.
  */
 
 /** Token groups (one per key present, any token matches), volume ranges [lo, end), and a sort key or "". */

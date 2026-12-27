@@ -368,7 +368,9 @@ fabric family notes) is in `src/pages.tsx`.
 - A version that expands says "expands to 65 L" (`expandsTo`) under its volume, on its card, in its bag page's spec
   sheet, where the figure has its own source link, and in the Versions table. Where one line gives a bag's volume for
   all its versions (the comparison table's row, which shows "to 65 L" and is read out in full, the bag page's summary line), it says so only when every version on sale
-  has the same volume and the same larger size (`bagExpandsTo` in `src/view.ts`).
+  has the same volume and the same larger size (`bagExpandsTo` in `src/view.ts`). A size it compresses to is said the
+  same way, except in the comparison. At a glance, `/bags` and the sharing picture give one range (`volumeRange`), and
+  `data-vol` holds it for the filter, after the volume that sorts.
 - A bag has one drawing set, unless rows of `drawings` name a `version` (a set true of that one only) or are `expanded`
   (the bag at the size it expands to). `DRAWINGS` lists such a set as `<slug>#<version>` or `<slug>#expanded`
   (`src/drawing-sets.ts`), and the build stops when one of a bag's several sets loses a drawing. The bag page draws each
