@@ -2,7 +2,7 @@
 
 Page: `/fabrics/nylon-makers` · written 26 Dec 2026.
 
-## Sources (45, numbered as on the page)
+## Sources (46, numbered as on the page)
 
 1. [ALPAKA — Materials](https://alpakagear.com/pages/materials)
 2. [ALPAKA — Flight Sling Pro](https://alpakagear.com/en-de/products/flight-sling-pro-2-5l)
@@ -40,12 +40,13 @@ Page: `/fabrics/nylon-makers` · written 26 Dec 2026.
 34. [Peak Design — Travel Weekender](https://www.peakdesign.com/global/products/travel-weekender)
 35. [Peak Design — Travel Duffel](https://support.peakdesign.com/products/travel-duffel) — fabric shown for the chosen size and colour
 36. [Peak Design — Travel Duffelpack](https://www.peakdesign.com/global/products/travel-duffelpack)
-37. [Peak Design — City Backpack](https://www.peakdesign.com/global/products/city-backpack)
-38. [Pioneer Carry — Materials](https://pioneercarry.com/pages/materials)
-39. [Pioneer Carry — Panda Pack](https://pioneercarry.com/products/panda-pack)
-40. [Pioneer Carry — A4U Sling](https://pioneercarry.com/products/a4u-sling)
-41. [Scarters — Terminal T2 Backpack](https://scarters.com/products/terminal-t2-backpack-midnight-black)
-42. [ULA Equipment — Our Fabrics (fabrics page)](https://www.ula-equipment.com/fabrics/) — modified 2 Jan 2026
-43. [ULA Equipment — What's the difference between Ultra and Robic fabrics](https://www.ula-equipment.com/2025/03/05/whats-the-difference-between-ultra-and-robic-fabrics) — 5 Mar 2025
-44. [ULA Equipment — Dragonfly 30L](https://www.ula-equipment.com/product/dragonfly/)
-45. [ULA Equipment — Dragonfly 36L](https://www.ula-equipment.com/product/36l-robic-dragonfly/)
+37. [Peak Design press release on Outdoor Sportswire — Coyote X-Pac Ocean Edition VX-21 Fabric Becomes Permanent Fixture in Peak Design’s Global Lineup of Bags](https://www.outdoorsportswire.com/coyote-x-pac-ocean-edition-vx-21-fabric-becomes-permanent-fixture-in-peak-designs-global-lineup-of-bags/) — 20 Aug 2024
+38. [Peak Design — City Backpack](https://www.peakdesign.com/global/products/city-backpack)
+39. [Pioneer Carry — Materials](https://pioneercarry.com/pages/materials)
+40. [Pioneer Carry — Panda Pack](https://pioneercarry.com/products/panda-pack)
+41. [Pioneer Carry — A4U Sling](https://pioneercarry.com/products/a4u-sling)
+42. [Scarters — Terminal T2 Backpack](https://scarters.com/products/terminal-t2-backpack-midnight-black)
+43. [ULA Equipment — Our Fabrics (fabrics page)](https://www.ula-equipment.com/fabrics/) — modified 2 Jan 2026
+44. [ULA Equipment — What's the difference between Ultra and Robic fabrics](https://www.ula-equipment.com/2025/03/05/whats-the-difference-between-ultra-and-robic-fabrics) — 5 Mar 2025
+45. [ULA Equipment — Dragonfly 30L](https://www.ula-equipment.com/product/dragonfly/)
+46. [ULA Equipment — Dragonfly 36L](https://www.ula-equipment.com/product/36l-robic-dragonfly/)
