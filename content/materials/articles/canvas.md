@@ -42,7 +42,7 @@ The [Corpsware Market Tote 20L](/bags/dsptch-corpsware-market-tote-20l) comes in
 
 ## WaterField's waxed canvas {#waterfield}
 
-WaterField uses waxed canvas on one version each of the [Shinjuku Laptop Backpack](/bags/waterfield-shinjuku-laptop-backpack), [Shinjuku Sling](/bags/waterfield-shinjuku-sling), [Tech Folio Backpack](/bags/waterfield-tech-folio-backpack) and [Traverse Sling](/bags/waterfield-traverse-sling) *(maker claim)* [^28][^29][^30][^31].
+WaterField offers waxed canvas versions of the [Shinjuku Laptop Backpack](/bags/waterfield-shinjuku-laptop-backpack), [Shinjuku Sling](/bags/waterfield-shinjuku-sling), [Tech Folio Backpack](/bags/waterfield-tech-folio-backpack) and [Traverse Sling](/bags/waterfield-traverse-sling) *(maker claim)* [^28][^29][^30][^31].
 
 ## Rain {#rain}
 

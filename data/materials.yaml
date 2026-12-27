@@ -2305,7 +2305,7 @@ heimplanet-dyecoshell-840d-660d-nylon:
       fields:
         - name_as_written
 robic-210d-recycled:
-  name: 210D recycled ROBIC
+  name: 210D recycled ROBIC nylon
   maker: Hyosung
   family: nylon
   fibre: recycled nylon
@@ -2325,7 +2325,7 @@ robic-210d-recycled:
       fields:
         - name_as_written
 robic-100d-recycled-riptide:
-  name: Riptide 100D recycled ROBIC ripstop
+  name: Riptide 100D recycled ROBIC nylon ripstop
   maker: Hyosung
   family: nylon
   fibre: recycled nylon

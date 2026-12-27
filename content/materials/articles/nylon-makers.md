@@ -43,8 +43,8 @@ In 2019 Carryology reported that EVERGOODS uses INVISTA's nylon 6,6 without the 
 
 ## Gossamer Gear {#gossamer-gear}
 
-- **210D recycled ROBIC:** a 210-denier recycled [Robic](/fabrics/nylon#robic) nylon that Gossamer Gear lists as PFAS-free *(maker claim)* [^30].
-- **Riptide 100D recycled ROBIC ripstop:** a 100-denier recycled Robic nylon in a ripstop weave, also listed as PFAS-free *(maker claim)* [^31].
+- **210D recycled ROBIC nylon:** PFAS-free *(maker claim)* [^30].
+- **Riptide 100D recycled ROBIC nylon ripstop:** PFAS-free *(maker claim)* [^31].
 
 ## HEIMPLANET {#heimplanet}
 
