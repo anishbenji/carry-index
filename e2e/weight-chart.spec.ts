@@ -412,7 +412,9 @@ for (const [path, width] of LISTS.flatMap((path) => [390, 1280].map((width) => [
       expect(new Set(drawn)).toEqual(new Set(bags));
       if (path === "/backpacks")
         // Counts the bags without a name, so a new bag that has one changes nothing here. Picking or tapping one shows it.
-        await expect(svg.locator("[data-point]:not(:has(text))")).toHaveCount(width === 390 ? 124 : 90);
+        await expect(svg.locator("[data-point]:not(:has(text))")).toHaveCount(
+          width === 390 ? { "g/L": 148, "L/lb": 146 }[unit] : 113,
+        );
       else {
         const unnamed = await svg
           .locator("[data-point]:not(:has(text))")
@@ -428,10 +430,12 @@ for (const [path, width] of LISTS.flatMap((path) => [390, 1280].map((width) => [
         const accepted =
           width === 390
             ? [
-                "ALPAKA Bravo Sling Max V2",
+                ...(unit === "L/lb" ? ["ALPAKA Bravo Sling Max V2"] : []),
+                ...(unit === "L/lb" ? ["ALPAKA Flight Satchel"] : []),
                 "ALPAKA Flight Sling (1L)",
                 "ALPAKA Flight Sling (2L)",
                 "ALPAKA Flight Sling Pro (2.5L)",
+                "ALPAKA Flow Satchel (10L)",
                 "ALPAKA Flow Satchel (2L)",
                 "ALPAKA Flow Satchel (4L)",
                 "ALPAKA Metro Sling Max",
@@ -442,26 +446,35 @@ for (const [path, width] of LISTS.flatMap((path) => [390, 1280].map((width) => [
                 "Aer Day Sling 4 Max",
                 "Aer Pro Sling",
                 "Aer Street Sling",
-                "Aer Tech Sling 3",
+                ...(unit === "g/L" ? ["Aer Tech Sling 3"] : []),
                 "Bellroy Classic Sling 3L",
                 "Bellroy Classic Sling 5L",
                 "Bellroy Essentials Sling",
                 "Bellroy Tokyo Side Bag 1L",
+                "Bellroy Transit Sling 5L",
                 "Bellroy Venture Sling 10L Camera Edition",
                 "Bellroy Venture Travel Crossbody 3L",
+                "Black Ember Grip Sling 09",
+                ...(unit === "g/L" ? ["Black Ember KOMPAK"] : []),
+                "Boundary Supply Rift Sling 4.5L",
+                ...(unit === "g/L" ? ["DSPTCH Unit Shoulder Bag"] : []),
+                "EVERGOODS CIVIC Access Sling 1L",
                 "EVERGOODS CIVIC Access Sling 2L",
                 "EVERGOODS MOUNTAIN Hip Pack 3.5L",
                 "Fyro Citta Sling 1L",
                 "Fyro Citta Sling 3L",
                 "Minaal Crossbody 2.0 Bag",
                 "Moment Everything Sling 4L",
-                ...(unit === "g/L" ? ["NIID NEO N1L"] : []),
+                "NIID NEO N1L",
                 "NIID NEO N2",
+                "Orbitkey Urban Sling Mini 2L",
                 "Peak Design City Sling 2L",
                 "Peak Design Everyday Sling 10L",
                 ...(unit === "L/lb" ? ["Peak Design Everyday Sling 3L"] : []),
                 "Peak Design Everyday Sling 6L",
                 "Pioneer Carry A4U Sling 2.0",
+                "Rework Gear Toshi Sling 2.5L V2",
+                "Rework Gear Toshi Sling 5L V2",
                 "Rework Gear Toshi Sling 6L V2",
                 "Thule Aion Sling Bag 2L",
                 "WaterField Designs Shinjuku Sling",
@@ -481,27 +494,34 @@ for (const [path, width] of LISTS.flatMap((path) => [390, 1280].map((width) => [
               ]
             : [
                 "ALPAKA Flight Sling (1L)",
-                "ALPAKA Flight Sling (2L)",
                 "ALPAKA Flight Sling Pro (2.5L)",
+                "ALPAKA Flow Satchel (4L)",
+                "ALPAKA Metro Sling Max",
+                "ALPAKA Momentum Sling",
+                "Able Carry Core Sling Mini",
                 "Aer City Sling 3",
                 "Aer Day Sling 4",
+                "Aer Go Sling 2",
+                "Aer Street Sling",
                 "Bellroy Classic Sling 3L",
                 "Bellroy Essentials Sling",
                 "Bellroy Tokyo Side Bag 1L",
-                "Bellroy Venture Hip Pack 1.5L",
                 "Bellroy Venture Ready Sling 2.5L",
-                "Bellroy Venture Ready Sling 4L",
                 "Bellroy Venture Travel Crossbody 3L",
-                "EVERGOODS CIVIC Access Sling 2L",
+                "Boundary Supply Rift Sling 4.5L",
+                "EVERGOODS MOUNTAIN Hip Pack 3.5L",
+                "Fyro Citta Sling 1L",
                 "Minaal Crossbody 2.0 Bag",
                 "Peak Design City Sling 2L",
                 "Pioneer Carry A4U Sling 2.0",
+                "Rework Gear Toshi Sling 2.5L V2",
                 "WaterField Designs Traverse Sling",
                 "tomtoc Aviator-T33 Chest Bag 1.5L",
                 "tomtoc Aviator-T33 Chest Bag 2.5L",
                 "tomtoc Aviator-T35 X-Pac Chest Bag 1.5L",
-                "tomtoc Aviator-T35 X-Pac Chest Bag 3.5L",
+                "tomtoc Aviator-T35 X-Pac Chest Bag 2.5L",
                 "tomtoc Explorer-T21 Sling Bag L",
+                "tomtoc Explorer-T21 Sling Bag S",
                 "tomtoc UrbanEX-T30 Sling Bag 10L",
               ];
         // The owner accepted the Access Pouch on a phone (27 Dec 2026: "Yes for 1-9") and left later bags to the content
