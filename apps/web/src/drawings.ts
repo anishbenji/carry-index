@@ -244,6 +244,37 @@ export const DRAWINGS: Readonly<Record<string, string>> = {
   "aer-slim-pack-2": "aer-slim-pack-2",
   "aer-tech-pack-3": "aer-tech-pack-3",
   "aer-travel-weekender": "aer-travel-weekender",
+  "bellroy-tokyo-totepack-20l": "bellroy-tokyo-totepack-20l",
+  "bellroy-tokyo-totepack-compact-14l": "bellroy-tokyo-totepack-compact-14l",
+  "bellroy-tokyo-work-bag-20l": "bellroy-tokyo-work-bag-20l",
+  "bellroy-tokyo-tote-15l": "bellroy-tokyo-tote-15l",
+  "bellroy-tokyo-side-bag-1l": "bellroy-tokyo-side-bag-1l",
+  "bellroy-classic-backpack-20l": "bellroy-classic-backpack-20l",
+  "bellroy-classic-daypack-21l": "bellroy-classic-daypack-21l",
+  "bellroy-classic-rolltop-26l": "bellroy-classic-rolltop-26l",
+  "bellroy-classic-tote-16l": "bellroy-classic-tote-16l",
+  "bellroy-classic-sling-3l": "bellroy-classic-sling-3l",
+  "bellroy-classic-sling-5l": "bellroy-classic-sling-5l",
+  "bellroy-classic-sling-7l": "bellroy-classic-sling-7l",
+  "able-carry-daily-backpack-20l": "able-carry-daily-backpack-20l",
+  "evergoods-civic-access-sling-2l": "evergoods-civic-access-sling-2l",
+  "evergoods-mountain-hip-pack-3-5l": "evergoods-mountain-hip-pack-3-5l",
+  "codeofbell-annex-case-ii": "codeofbell-annex-case-ii",
+  "codeofbell-x-pod-ii": "codeofbell-x-pod-ii",
+  "codeofbell-x-pak-evo": "codeofbell-x-pak-evo",
+  "codeofbell-x-pak-sport": "codeofbell-x-pak-sport",
+  "black-ember-forge-sb": "black-ember-forge-sb",
+  "black-ember-forge-30": "black-ember-forge-30",
+  "black-ember-forge-40": "black-ember-forge-40",
+  "black-ember-citadel-r3-20": "black-ember-citadel-r3-20",
+  "black-ember-citadel-r3-25": "black-ember-citadel-r3-25",
+  "black-ember-citadel-h2-25l": "black-ember-citadel-h2-25l",
+  "black-ember-grip-sling-06": "black-ember-grip-sling-06",
+  "black-ember-grip-sling-09": "black-ember-grip-sling-09",
+  "black-ember-grip-sling-12": "black-ember-grip-sling-12",
+  "boundary-supply-errant-mkii-x-pac-20l": "boundary-supply-errant-mkii-x-pac-20l",
+  "dsptch-cinch-tote-25l": "dsptch-cinch-tote-25l",
+  "dsptch-corpsware-market-tote-20l": "dsptch-corpsware-market-tote-20l",
 };
 
 /** Required unless `BODY_CENTRES` declares one absent (`absentViews`). */
@@ -1407,6 +1438,140 @@ export const BODY_BOXES: Readonly<Record<string, BodyBoxes>> = {
     side: [113.5, 375.5, [0, 0, 312, 396]],
     back: [118.5, 383.5, [0, 0, 535, 410]],
   },
+  "bellroy-classic-backpack-20l": {
+    front: [151, 1583, [0, 0, 1038, 1613]],
+    back: [235, 1599, [0, 0, 1064, 1630]],
+  },
+  "bellroy-classic-daypack-21l": {
+    front: [121, 1593, [0, 0, 1127, 1623]],
+    back: [186, 1594, [0, 0, 1113, 1626]],
+  },
+  "bellroy-classic-rolltop-26l": {
+    front: [158, 1586, [0, 0, 1264, 1615]],
+    back: [212, 1600, [0, 0, 1189, 1645]],
+  },
+  "bellroy-classic-sling-3l": {
+    front: [29, 533, [169, 0, 1308, 561]],
+  },
+  "bellroy-classic-sling-5l": {
+    front: [30, 542, [172, 0, 1312, 572]],
+  },
+  "bellroy-classic-sling-7l": {
+    front: [28, 552, [129, 0, 1412, 580]],
+  },
+  "bellroy-classic-tote-16l": {
+    front: [735, 1518, [0, 0, 1620, 1548]],
+    back: [762, 1550, [0, 0, 1620, 1578]],
+  },
+  "bellroy-tokyo-side-bag-1l": {
+    front: [1837.3, 2520.5, [0, 0, 1081, 2565]],
+    back: [1830.7, 2532.2, [0, 0, 1079, 2565]],
+  },
+  "bellroy-tokyo-tote-15l": {
+    front: [1174.7, 2531.2, [0, 0, 1923, 2566]],
+    back: [1169.3, 2531, [0, 0, 1897, 2566]],
+  },
+  "bellroy-tokyo-totepack-20l": {
+    front: [479.7, 2524.6, [0, 0, 1967, 2567]],
+    back: [469.9, 2523.6, [0, 0, 1863, 2567]],
+  },
+  "bellroy-tokyo-totepack-compact-14l": {
+    front: [486.3, 2522.1, [0, 0, 1905, 2568]],
+    back: [446, 2528.4, [0, 0, 1876, 2568]],
+  },
+  "bellroy-tokyo-work-bag-20l": {
+    front: [1338.6, 2522.7, [0, 0, 1701, 2566]],
+    back: [1328.1, 2528.4, [0, 0, 1741, 2566]],
+  },
+  "able-carry-daily-backpack-20l": {
+    front: [68, 891, [218, 228, 596, 909]],
+    back: [245, 930, [186, 202, 589, 949]],
+  },
+  "black-ember-citadel-h2-25l": {
+    front: [50, 748, [258, 138, 507, 763]],
+    side: [78, 1099, [123, 41, 1011, 1126]],
+    back: [47, 1060, [230, 56, 766, 1086]],
+  },
+  "black-ember-citadel-r3-20": {
+    front: [64, 745, [51, 47, 510, 760]],
+    side: [52, 732, [47, 46, 626, 760]],
+    back: [56, 732, [52, 45, 544, 756]],
+  },
+  "black-ember-citadel-r3-25": {
+    front: [49, 831, [92, 42, 553, 848]],
+    side: [52, 982, [102, 50, 747, 1009]],
+    back: [42, 886, [83, 52, 619, 919]],
+  },
+  "black-ember-forge-30": {
+    front: [64, 1045, [230, 84, 863, 1066]],
+    side: [60, 1021, [187, 113, 830, 1064]],
+    back: [62, 1006, [113, 101, 882, 1037]],
+  },
+  "black-ember-forge-40": {
+    front: [62, 960, [234, 103, 752, 980]],
+    side: [58, 943, [255, 112, 810, 972]],
+    back: [66, 929, [191, 133, 760, 950]],
+  },
+  "black-ember-forge-sb": {
+    front: [124, 594, [38, 40, 739, 606]],
+    side: [183, 813, [70, 58, 293, 830]],
+    back: [172, 777, [55, 60, 948, 793]],
+  },
+  "black-ember-grip-sling-06": {
+    front: [39, 380, [120, 523, 813, 388]],
+    side: [66, 544, [125, 318, 1011, 604]],
+    back: [39, 358, [94, 355, 806, 365]],
+  },
+  "black-ember-grip-sling-09": {
+    front: [45, 490, [89, 423, 889, 500]],
+    side: [66, 716, [59, 211, 1098, 731]],
+  },
+  "black-ember-grip-sling-12": {
+    front: [63, 511, [36, 41, 767, 521]],
+  },
+  "boundary-supply-errant-mkii-x-pac-20l": {
+    front: [101, 1524, [535, 218, 975, 1555]],
+    side: [118, 1429, [583, 255, 881, 1458]],
+    back: [162, 1586, [512, 154, 1023, 1618]],
+  },
+  "codeofbell-annex-case-ii": {
+    front: [16, 775, [4, 9, 1385, 792]],
+    side: [9, 402, [198, 108, 214, 410]],
+    back: [6, 286, [49, 170, 501, 292]],
+  },
+  "codeofbell-x-pak-evo": {
+    front: [33, 902, [260, 39, 525, 920]],
+    side: [70, 912, [303, 44, 435, 931]],
+    back: [82, 898, [220, 40, 572, 916]],
+  },
+  "codeofbell-x-pak-sport": {
+    front: [120, 598, [0, 0, 395, 723]],
+    side: [97, 558, [190, 26, 450, 666]],
+    back: [80, 740, [0, 0, 432, 817]],
+  },
+  "codeofbell-x-pod-ii": {
+    front: [26, 294, [17, 30, 910, 338]],
+    side: [40, 577, [15, 29, 825, 595]],
+    back: [153, 575, [-14, 24, 1020, 607]],
+  },
+  "dsptch-cinch-tote-25l": {
+    front: [189, 1500, [157, 356, 1686, 1531]],
+    side: [191, 1512, [544, 346, 1096, 1543]],
+    back: [178, 1497, [195, 358, 1732, 1528]],
+  },
+  "dsptch-corpsware-market-tote-20l": {
+    front: [42, 916, [4, 0, 1174, 935]],
+    side: [498, 945, [257, -9, 449, 964]],
+    back: [494, 946, [210, -5, 618, 965]],
+  },
+  "evergoods-civic-access-sling-2l": {
+    front: [12, 528, [0, 15, 1429, 548]],
+    back: [15, 677, [4, 121, 1975, 759]],
+  },
+  "evergoods-mountain-hip-pack-3-5l": {
+    front: [12, 566, [50, 562, 1408, 578]],
+    back: [11, 463, [56, 608, 1496, 565]],
+  },
 };
 
 /** Where a view's width or depth line is centred: `[centre, width]`, the body's middle and the viewBox's width it was
@@ -1675,6 +1840,37 @@ export const BODY_CENTRES: Readonly<
   "aer-slim-pack-2": { front: [335.6, 669], side: [161.6, 585], back: [330.4, 658] },
   "aer-tech-pack-3": { front: [358.5, 690], side: [257.6, 737], back: [354.1, 728] },
   "aer-travel-weekender": { front: [264, 522], side: [146, 312], back: [265, 535] },
+  "bellroy-classic-backpack-20l": { front: [515, 1038], side: null, back: [530, 1064] },
+  "bellroy-classic-daypack-21l": { front: [565, 1127], side: null, back: [553, 1113] },
+  "bellroy-classic-rolltop-26l": { front: [633, 1264], side: null, back: [591, 1189] },
+  "bellroy-classic-sling-3l": { front: [654, 1308], side: null, back: null },
+  "bellroy-classic-sling-5l": { front: [655, 1312], side: null, back: null },
+  "bellroy-classic-sling-7l": { front: [706, 1412], side: null, back: null },
+  "bellroy-classic-tote-16l": { front: [829, 1620], side: null, back: [790, 1620] },
+  "bellroy-tokyo-side-bag-1l": { front: [556.7, 1081], side: null, back: [514.1, 1079] },
+  "bellroy-tokyo-tote-15l": { front: [970, 1923], side: null, back: [951, 1897] },
+  "bellroy-tokyo-totepack-20l": { front: [1043.7, 1967], side: null, back: [957, 1863] },
+  "bellroy-tokyo-totepack-compact-14l": { front: [914.7, 1905], side: null, back: [990.2, 1876] },
+  "bellroy-tokyo-work-bag-20l": { front: [855.1, 1701], side: null, back: [863.8, 1741] },
+  "able-carry-daily-backpack-20l": { front: [282, 596], side: null, back: [307, 589] },
+  "black-ember-citadel-h2-25l": { front: [260, 507], side: [267, 1011], back: [372, 766] },
+  "black-ember-citadel-r3-20": { front: [252, 510], side: [153, 626], back: [272, 544] },
+  "black-ember-citadel-r3-25": { front: [289, 553], side: [208, 747], back: [301, 619] },
+  "black-ember-forge-30": { front: [361, 863], side: [261, 830], back: [495, 882] },
+  "black-ember-forge-40": { front: [318, 752], side: [232, 810], back: [421, 760] },
+  "black-ember-forge-sb": { front: [370, 739], side: [147, 293], back: [474, 948] },
+  "black-ember-grip-sling-06": { front: [408, 813], side: [186, 1011], back: [397, 806] },
+  "black-ember-grip-sling-09": { front: [417, 889], side: [209, 1098] },
+  "black-ember-grip-sling-12": { front: [418, 767], side: null, back: null },
+  "boundary-supply-errant-mkii-x-pac-20l": { front: [485, 975], side: [306, 881], back: [518, 1023] },
+  "codeofbell-annex-case-ii": { front: [686, 1385], side: [103, 214], back: [250, 501] },
+  "codeofbell-x-pak-evo": { front: [250, 525], side: [218, 435], back: [311, 572] },
+  "codeofbell-x-pak-sport": { front: [176, 395], side: [188, 450], back: [216, 432] },
+  "codeofbell-x-pod-ii": { front: [503, 910], side: [268, 825], back: [554, 1020] },
+  "dsptch-cinch-tote-25l": { front: [874, 1686], side: [472, 1096], back: [829, 1732] },
+  "dsptch-corpsware-market-tote-20l": { front: [587, 1174], side: [240, 449], back: [309, 618] },
+  "evergoods-civic-access-sling-2l": { front: [708, 1429], side: null, back: [869, 1975] },
+  "evergoods-mountain-hip-pack-3-5l": { front: [702, 1408], side: null, back: [673, 1496] },
 };
 
 /** The views a set's `BODY_CENTRES` row declares it does not have. */
@@ -1806,6 +2002,23 @@ export const BODY_EDGES: Readonly<Record<string, BodyEdges>> = {
   "piorama-adjustable-bag-a10": [32, 617],
   "aer-go-duffel-2": [33, 461.5],
   "aer-travel-weekender": [46, 481],
+  "bellroy-classic-sling-3l": [236, 1072],
+  "bellroy-classic-sling-5l": [232, 1079],
+  "bellroy-classic-sling-7l": [215, 1197],
+  "bellroy-classic-tote-16l": [205, 1453],
+  "bellroy-tokyo-side-bag-1l": [67, 1051],
+  "bellroy-tokyo-tote-15l": [103, 1836],
+  "bellroy-tokyo-work-bag-20l": [69, 1646],
+  "black-ember-forge-sb": [26, 714],
+  "black-ember-grip-sling-06": [98, 717],
+  "black-ember-grip-sling-09": [119, 716],
+  "black-ember-grip-sling-12": [87, 749],
+  "codeofbell-annex-case-ii": [60, 1311],
+  "codeofbell-x-pod-ii": [255, 750],
+  "dsptch-cinch-tote-25l": [155, 1592],
+  "dsptch-corpsware-market-tote-20l": [25, 1149],
+  "evergoods-civic-access-sling-2l": [46, 1371],
+  "evergoods-mountain-hip-pack-3-5l": [57, 1347],
 };
 
 /** Throws unless the body's edges stand either side of its recorded middle, evenly to within 1 % of its width. */
@@ -1933,6 +2146,11 @@ export const ISO_BODY_LENGTHS: Readonly<Record<string, number>> = {
   "tomtoc-aviator-t35-1-5l": 1845,
   "tomtoc-aviator-t35-2-5l": 2030,
   "tomtoc-aviator-t35-3-5l": 2013,
+  "bellroy-classic-sling-3l": 837,
+  "bellroy-classic-sling-5l": 897,
+  "bellroy-classic-sling-7l": 1017,
+  "bellroy-tokyo-side-bag-1l": 3205,
+  "bellroy-tokyo-work-bag-20l": 2757,
 };
 
 /**

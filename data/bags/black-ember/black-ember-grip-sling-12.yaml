@@ -1,0 +1,156 @@
+model:
+  id: black-ember-grip-sling-12
+  brand: black-ember
+  label: Grip Sling 12
+  family: Grip Sling
+  category: sling
+  sub_styles:
+    - tech-sling
+  carry_modes:
+    - shoulder
+    - hand
+  use:
+    - edc
+  build_class: structured
+  drawings:
+  - file: drawings/black-ember-grip-sling-12/sketch/black-ember-grip-sling-12-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/black-ember-grip-sling-12/sketch/black-ember-grip-sling-12-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews:
+    - source: nomads-nation-black-ember-grip-sling-12
+      covers: 'Measured the space: a little less in the main compartment than the label suggests. Bulky on the body.
+        Published 15 Feb 2026, updated 17 Dec 2026.'
+      used_for: []
+  pitch:
+    text: "A crossbody bag with a separate pocket for a 14-inch laptop."
+    basis: ours
+    decided: '2026-12-27'
+    source: black-ember-grip-sling-12
+variants:
+  - id: black-ember-grip-sling-12-embertex
+    name: GRIP SLING 12
+    short_name: EMBERTEX
+    page: black-ember-grip-sling-12
+    link:
+      url: https://blackember.com/products/grip-sling-12-jet-black
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell:
+        - embertex-nylon-6
+      shell_as_written: 'EMBERTEX™ PFAS FREE : 1220x600 Nylon 6'
+      lining: 200 DENIER MATTE-SILVER RIPSTOP NYLON LINING
+      other: YKK® AQUAGUARD zips, FIDLOCK® magnetic hardware, T6 anodised aluminium
+    volume_l: 12
+    weight_g: 900
+    dims_cm:
+      h: 27
+      w: 38
+      d: 14
+    as_written:
+      weight: 2 lbs, .9 kg
+      volume: 'Liters: 12'
+      dims: 'Dimensional inches: 15 x 10.5 x 5.5 in; Dimensional centimeters: 38 x 27 x 14 cm'
+    laptop:
+      max_in: 14
+    price:
+      amount: 195
+      currency: USD
+      seller: black-ember
+    release: regular
+    colourways:
+      - name: Jet Black
+        page: black-ember-grip-sling-12
+      - name: Coyote
+        page: black-ember-grip-sling-12-coyote
+    warranty: Lifetime guarantee against defects in materials and construction
+    checks:
+      - date: '2026-12-27'
+        source: black-ember-grip-sling-12
+        basis: page
+        method: Maker product page, US prices
+        fields:
+          - name
+          - volume_l
+          - weight_g
+          - dims_cm
+          - fabric.shell
+          - fabric.lining
+          - price
+          - colourways
+          - laptop
+      - date: '2026-12-27'
+        source: black-ember-warranty
+        basis: page
+        method: Brand-wide warranty page
+        fields:
+          - warranty
+    units:
+      weight:
+        metric:
+          g: 900
+          from: maker
+        imperial:
+          lb: 2
+          from: maker
+      dims:
+        metric:
+          cm:
+            - 27
+            - 38
+            - 14
+          from: maker
+        imperial:
+          in:
+            - 10.5
+            - 15
+            - 5.5
+          from: maker
+    card:
+      opens:
+        value: top
+        words: Zip across the top, behind a magnetic flap
+        basis: ours
+        decided: '2026-12-27'
+        looked_at:
+          - black-ember-grip-sling-12
+      laptop_access:
+        value: own_compartment
+        basis: page
+        source: black-ember-grip-sling-12
+        read: '2026-12-27'
+        quote: A separate laptop pocket holds laptops up to 14 inches
+      laptop_fits: null
+      zips:
+        - words: YKK AquaGuard zips
+          basis: page
+          source: black-ember-grip-sling-12
+          read: '2026-12-27'
+          quote: YKK® AQUAGUARD ZIPPERS
+      max_load: null
+      hip_belt: null
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets: null
+      hidden_pocket: null
+      luggage_pass_through: null
+features:
+  - id: black-ember-grip-sling-12-feature
+    text: "Run a charging cable through the opening under the magnetic flap."
+    scope: design
+    status: approved
+    sources:
+      - black-ember-grip-sling-12
+    applies_to:
+      - black-ember-grip-sling-12-embertex
+claims: []

@@ -1,0 +1,150 @@
+model:
+  id: black-ember-grip-sling-09
+  brand: black-ember
+  label: Grip Sling 09
+  family: Grip Sling
+  category: sling
+  sub_styles:
+    - tech-sling
+  carry_modes:
+    - shoulder
+    - hand
+  use:
+    - edc
+  build_class: structured
+  drawings:
+  - file: drawings/black-ember-grip-sling-09/sketch/black-ember-grip-sling-09-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/black-ember-grip-sling-09/sketch/black-ember-grip-sling-09-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/black-ember-grip-sling-09/sketch/black-ember-grip-sling-09-sketch-side.svg
+    kind: drawing
+    view: side
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews: []
+  pitch:
+    text: "A camera sling with a separate pocket for an iPad up to 11 inches."
+    basis: ours
+    decided: '2026-12-27'
+    source: black-ember-grip-sling-09
+variants:
+  - id: black-ember-grip-sling-09-embertex
+    name: GRIP SLING 09
+    short_name: EMBERTEX
+    page: black-ember-grip-sling-09
+    link:
+      url: https://blackember.com/products/grip-sling
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell:
+        - embertex-nylon-6
+      shell_as_written: 'EMBERTEX™ PFAS FREE : 1220x600 Nylon 6'
+      lining: 200 DENIER MATTE-SILVER RIPSTOP LINING
+      other: YKK® AQUAGUARD zips, FIDLOCK® magnetic hardware, T6 anodised aluminium
+    volume_l: 9
+    weight_g: 700
+    dims_cm:
+      h: 25
+      w: 33
+      d: 13
+    as_written:
+      weight: 1.5 lbs, .7 kg
+      volume: 'Liters: 9'
+      dims: 'Dimensional inches: 10 x 13 x 5 in; Dimensional centimeters: 25 x 33 x 13 cm'
+    price:
+      amount: 155
+      currency: USD
+      seller: black-ember
+    release: regular
+    colourways:
+      - name: Jet Black
+        page: black-ember-grip-sling-09
+      - name: Coyote
+        page: black-ember-grip-sling-09-coyote
+    warranty: Lifetime guarantee against defects in materials and construction
+    checks:
+      - date: '2026-12-27'
+        source: black-ember-grip-sling-09
+        basis: page
+        method: Maker product page, US prices
+        fields:
+          - name
+          - volume_l
+          - weight_g
+          - dims_cm
+          - fabric.shell
+          - fabric.lining
+          - price
+          - colourways
+      - date: '2026-12-27'
+        source: black-ember-warranty
+        basis: page
+        method: Brand-wide warranty page
+        fields:
+          - warranty
+    units:
+      weight:
+        metric:
+          g: 700
+          from: maker
+        imperial:
+          lb: 1.5
+          from: maker
+      dims:
+        metric:
+          cm:
+            - 25
+            - 33
+            - 13
+          from: maker
+        imperial:
+          in:
+            - 10
+            - 13
+            - 5
+          from: maker
+    card:
+      opens:
+        value: top
+        words: Zip across the top of the main compartment
+        basis: ours
+        decided: '2026-12-27'
+        looked_at:
+          - black-ember-grip-sling-09
+      laptop_access: null
+      laptop_fits: null
+      zips:
+        - words: YKK AquaGuard zips
+          basis: page
+          source: black-ember-grip-sling-09
+          read: '2026-12-27'
+          quote: YKK® AQUAGUARD ZIPPERS
+      max_load: null
+      hip_belt: null
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets: null
+      hidden_pocket: null
+      luggage_pass_through: null
+features:
+  - id: black-ember-grip-sling-09-feature
+    text: "Optional magnetic straps let you fasten a tripod or jacket to the sling."
+    scope: design
+    status: approved
+    sources:
+      - black-ember-grip-sling-09
+    applies_to:
+      - black-ember-grip-sling-09-embertex
+claims: []

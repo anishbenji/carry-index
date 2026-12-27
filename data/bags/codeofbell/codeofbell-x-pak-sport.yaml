@@ -1,0 +1,189 @@
+model:
+  id: codeofbell-x-pak-sport
+  brand: codeofbell
+  label: X-PAK SPORT
+  family: X-PAK
+  category: sling
+  sub_styles:
+    - tech-sling
+  carry_modes:
+    - shoulder
+    - hand
+  use:
+    - edc
+    - travel
+  build_class: structured
+  drawings:
+  - file: drawings/codeofbell-x-pak-sport/sketch/codeofbell-x-pak-sport-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/codeofbell-x-pak-sport/sketch/codeofbell-x-pak-sport-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/codeofbell-x-pak-sport/sketch/codeofbell-x-pak-sport-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/codeofbell-x-pak-sport/sketch/codeofbell-x-pak-sport-sketch-side.svg
+    kind: drawing
+    view: side
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/codeofbell-x-pak-sport/sketch/codeofbell-x-pak-sport-sketch-open.svg
+    kind: drawing
+    view: open
+    label: Main compartment
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews: []
+  pitch:
+    text: "A sling with a padded sleeve for an iPad mini or a handheld games console."
+    basis: ours
+    decided: '2026-12-27'
+    source: codeofbell-x-pak-sport
+variants:
+  - id: codeofbell-x-pak-sport-x-pac
+    name: X-PAK SPORT - Sling Pack (M)
+    short_name: X-Pac front
+    page: codeofbell-x-pak-sport
+    link:
+      url: https://www.codeofbell.com/products/x-pak-sport-sling-pack-m
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell:
+        - cordura-recor-nylon
+        - x-pac-grade-not-stated
+      listed_as:
+        - nylon
+        - x-pac
+      shell_as_written: Waterproof X-PAC® laminated fabric front; CORDURA® re/cor™ recycled nylon main compartment
+      lining: custom high-vis orange camo ripstop
+      other: YKK® water repellent zippers; FIDLOCK® magnetic buckle
+    volume_l: 7
+    expands_to_l: 11.5
+    weight_g: 710
+    dims_cm:
+      h: 32
+      w: 17
+      d: 10
+    as_written:
+      weight: 710 g / 1.5 lbs
+      volume: 7 L (folded) / 11.5 L (expanded)
+      dims: 'Dimension (inches / mm): 13 x 7 x 4 / 320 x 170 x 100 (when folded); 13 x 7 x 8 / 320 x 170 x 200 (when
+        expanded)'
+    price:
+      amount: 189
+      currency: USD
+      seller: codeofbell
+    release: regular
+    colourways:
+      - name: Pitch Black
+    warranty: Limited lifetime warranty for the original owner; zips and buckles 2 years
+    notes:
+      dims_cm: Expanded, it measures 200 mm deep (8 in).
+    checks:
+      - date: '2026-12-27'
+        source: codeofbell-x-pak-sport
+        basis: page
+        method: Maker product page, US prices
+        fields:
+          - name
+          - volume_l
+          - expands_to_l
+          - weight_g
+          - dims_cm
+          - fabric.shell
+          - fabric.lining
+          - price
+          - colourways
+      - date: '2026-12-27'
+        source: codeofbell-faq
+        basis: page
+        method: Brand-wide warranty page
+        fields:
+          - warranty
+    units:
+      weight:
+        metric:
+          g: 710
+          from: maker
+        imperial:
+          lb: 1.57
+          from: converted
+      dims:
+        metric:
+          cm:
+            - 32
+            - 17
+            - 10
+          from: maker
+        imperial:
+          in:
+            - 13
+            - 7
+            - 4
+          from: maker
+    card:
+      opens:
+        value: clamshell
+        words: Clamshell main compartment
+        basis: page
+        source: codeofbell-x-pak-sport
+        read: '2026-12-27'
+        quote: Main compartment utilize a clamshell opening for easier load and access
+      laptop_access: null
+      laptop_fits: null
+      zips:
+        - words: YKK water-repellent zips
+          basis: page
+          source: codeofbell-x-pak-sport
+          read: '2026-12-27'
+          quote: YKK® water repellent zippers
+      max_load: null
+      hip_belt: null
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets:
+        value:
+          count: 1
+          kind: external
+        basis: page
+        source: codeofbell-x-pak-sport
+        read: '2026-12-27'
+        quote: Zippered vertical pocket x1 on the front compartment (fits most 20 oz water bottle)
+      hidden_pocket: null
+      luggage_pass_through: null
+features:
+  - id: codeofbell-x-pak-sport-feature
+    text: "When the front expands, you can open it at the top, middle or bottom."
+    scope: design
+    status: approved
+    sources:
+      - codeofbell-x-pak-sport
+    applies_to:
+      - codeofbell-x-pak-sport-x-pac
+claims:
+- id: codeofbell-x-pak-sport-note-size
+  kind: note
+  text: "At 7 L it is 100 mm deep; at 11.5 L, 200 mm."
+  support: "CODEOFBELL's product page"
+  scope: general
+  basis: unstated
+  about: dims_cm
+  sources:
+  - codeofbell-x-pak-sport
+  observed_on:
+  - codeofbell-x-pak-sport-x-pac
+  status: approved

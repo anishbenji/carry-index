@@ -1,0 +1,236 @@
+model:
+  id: bellroy-tokyo-tote-15l
+  brand: bellroy
+  label: Tokyo Tote 15L
+  family: Tokyo Tote
+  category: tote
+  sub_styles: [work-tote]
+  carry_modes: [hand, shoulder]
+  use: [edc]
+  build_class: structured
+  drawings:
+  - file: drawings/bellroy-tokyo-tote-15l/sketch/bellroy-tokyo-tote-15l-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/bellroy-tokyo-tote-15l/sketch/bellroy-tokyo-tote-15l-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/bellroy-tokyo-tote-15l/sketch/bellroy-tokyo-tote-15l-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/bellroy-tokyo-tote-15l/sketch/bellroy-tokyo-tote-15l-sketch-open.svg
+    kind: drawing
+    view: open
+    label: Main compartment
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews:
+  - source: pack-hacker-bellroy-tokyo-tote-second-edition
+    covers: "Pack Hacker says the handles start to dig into the shoulder when the bag is heavy."
+    used_for: []
+  pitch:
+    text: "A work tote with room for a change of shoes."
+    basis: ours
+    decided: '2026-12-27'
+    source: bellroy-tokyo-tote-15l
+variants:
+- id: bellroy-tokyo-tote-15l-baida-nylon
+  name: Tokyo Tote 15L
+  short_name: Baida Nylon
+  page: bellroy-tokyo-tote-15l
+  link:
+    url: https://bellroy.com/products/tokyo-tote?size=standard
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell:
+    - baida-nylon
+    shell_as_written: Baida Nylon
+  volume_l: 15
+  weight_g: 650
+  dims_cm:
+    h: 36
+    w: 47
+    d: 13
+  as_written:
+    weight: 22.9oz
+    volume: 15L
+    dims: "External Dimensions 14.2 × 18.5 × 5.1in"
+  laptop:
+    max_in: 13
+  units:
+    weight:
+      metric: { g: 650, from: maker }
+      imperial: { lb: 1.43, shown: 22.9 oz, from: maker }
+    dims:
+      metric: { cm: [36, 47, 13], from: maker }
+      imperial: { in: [14.2, 18.5, 5.1], from: maker }
+  price:
+    amount: 139
+    currency: USD
+    seller: bellroy
+  warranty: Bellroy covers faults in materials and workmanship for 6 years.
+  colourways:
+  - name: Bronze
+    shell: baida-nylon
+  - name: Everglade
+    shell: baida-nylon
+  - name: Raven
+    shell: baida-nylon
+  checks:
+  - date: '2026-12-27'
+    source: bellroy-tokyo-tote-15l
+    basis: page
+    method: "Maker page for this size in the US view (oz, inches, USD), and the catalogue record behind that page for style BTTC (g, cm). Unlabelled dimensions read as H × W × D."
+    fields:
+    - name
+    - fabric.shell
+    - volume_l
+    - weight_g
+    - dims_cm
+    - price
+    - warranty
+    - colourways
+    - laptop
+    note: "US prices: Full price $139, every colour; Khaki is marked down to $99, with $139 struck through. Stock: every colour in stock. The catalogue record flags Bronze, Khaki and Navy retired, but the US page still took orders for them on 27 Dec 2026: keep each only if it can be ordered on build day. Bellroy's catalogue describes this fabric as uncoated. The maker does not state denier, lining fabric or country of make."
+  card:
+    opens:
+      value: top
+      words: "Wide top opening"
+      basis: page
+      source: bellroy-tokyo-tote-15l
+      read: '2026-12-27'
+      quote: "Wide mouth opening allows easy access to what’s inside"
+    laptop_access:
+      value: inside_main
+      basis: page
+      source: bellroy-tokyo-tote-15l
+      read: '2026-12-27'
+      quote: "Internal padded laptop sleeve stores devices up to 13” safely out of the crush zone"
+    laptop_fits: null
+    zips: []
+    max_load: null
+    hip_belt: null
+    load_lifters: null
+    frame_sheet: null
+    # Bellroy's text gives no number; the count of 2 is from its photo of the open tote.
+    bottle_pockets:
+      value:
+        count: 2
+        kind: internal
+      basis: page
+      source: bellroy-tokyo-tote-15l
+      read: '2026-12-27'
+      quote: "Redesigned pop pockets hold bottles, shoes, umbrellas or more, and disappear when not in use"
+    hidden_pocket: null
+    luggage_pass_through: null
+- id: bellroy-tokyo-tote-15l-nova-nylon
+  name: Tokyo Tote 15L
+  short_name: Nova Nylon
+  page: bellroy-tokyo-tote-15l
+  link:
+    url: https://bellroy.com/products/tokyo-tote?size=standard
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell:
+    - nova-nylon
+    shell_as_written: Nova Nylon
+  volume_l: 15
+  weight_g: 650
+  dims_cm:
+    h: 36
+    w: 47
+    d: 13
+  as_written:
+    weight: 22.9oz
+    volume: 15L
+    dims: "External Dimensions 14.2 × 18.5 × 5.1in"
+  laptop:
+    max_in: 13
+  units:
+    weight:
+      metric: { g: 650, from: maker }
+      imperial: { lb: 1.43, shown: 22.9 oz, from: maker }
+    dims:
+      metric: { cm: [36, 47, 13], from: maker }
+      imperial: { in: [14.2, 18.5, 5.1], from: maker }
+  price:
+    amount: 139
+    currency: USD
+    seller: bellroy
+  warranty: Bellroy covers faults in materials and workmanship for 6 years.
+  colourways:
+  - name: Khaki
+    shell: nova-nylon
+  - name: Navy
+    shell: nova-nylon
+  checks:
+  - date: '2026-12-27'
+    source: bellroy-tokyo-tote-15l
+    basis: page
+    method: "Maker page for this size in the US view (oz, inches, USD), and the catalogue record behind that page for style BTTC (g, cm). Unlabelled dimensions read as H × W × D."
+    fields:
+    - name
+    - fabric.shell
+    - volume_l
+    - weight_g
+    - dims_cm
+    - price
+    - warranty
+    - colourways
+    - laptop
+    note: "US prices: Full price $139, every colour; Khaki is marked down to $99, with $139 struck through. Stock: every colour in stock. The catalogue record flags Bronze, Khaki and Navy retired, but the US page still took orders for them on 27 Dec 2026: keep each only if it can be ordered on build day. The maker does not state denier, coating, lining fabric or country of make."
+  card:
+    opens:
+      value: top
+      words: "Wide top opening"
+      basis: page
+      source: bellroy-tokyo-tote-15l
+      read: '2026-12-27'
+      quote: "Wide mouth opening allows easy access to what’s inside"
+    laptop_access:
+      value: inside_main
+      basis: page
+      source: bellroy-tokyo-tote-15l
+      read: '2026-12-27'
+      quote: "Internal padded laptop sleeve stores devices up to 13” safely out of the crush zone"
+    laptop_fits: null
+    zips: []
+    max_load: null
+    hip_belt: null
+    load_lifters: null
+    frame_sheet: null
+    # Bellroy's text gives no number; the count of 2 is from its photo of the open tote.
+    bottle_pockets:
+      value:
+        count: 2
+        kind: internal
+      basis: page
+      source: bellroy-tokyo-tote-15l
+      read: '2026-12-27'
+      quote: "Redesigned pop pockets hold bottles, shoes, umbrellas or more, and disappear when not in use"
+    hidden_pocket: null
+    luggage_pass_through: null
+features:
+- id: bellroy-tokyo-tote-15l-feature
+  text: "The inside pockets fold away when empty to leave the middle clear."
+  scope: design
+  status: approved
+  sources:
+  - bellroy-tokyo-tote-15l
+  applies_to:
+  - bellroy-tokyo-tote-15l-baida-nylon
+  - bellroy-tokyo-tote-15l-nova-nylon
+claims: []

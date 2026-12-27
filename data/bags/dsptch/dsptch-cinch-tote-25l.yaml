@@ -1,0 +1,586 @@
+model:
+  id: dsptch-cinch-tote-25l
+  brand: dsptch
+  label: Cinch Tote
+  family: Cinch Tote
+  category: tote
+  sub_styles:
+    - gear-tote
+  carry_modes:
+    - hand
+    - shoulder
+  use:
+    - edc
+    - travel
+  build_class: structured
+  drawings:
+  - file: drawings/dsptch-cinch-tote-25l/sketch/dsptch-cinch-tote-25l-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/dsptch-cinch-tote-25l/sketch/dsptch-cinch-tote-25l-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/dsptch-cinch-tote-25l/sketch/dsptch-cinch-tote-25l-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/dsptch-cinch-tote-25l/sketch/dsptch-cinch-tote-25l-sketch-side.svg
+    kind: drawing
+    view: side
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/dsptch-cinch-tote-25l/sketch/dsptch-cinch-tote-25l-sketch-open.svg
+    kind: drawing
+    view: open
+    label: Cinch sleeve raised
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews: []
+  pitch:
+    text: "An everyday tote with sleeves across the front like those on a tool bag."
+    basis: ours
+    decided: '2026-12-27'
+    source: dsptch-cinch-tote-epx400
+variants:
+  - id: dsptch-cinch-tote-25l-epx200
+    name: Cinch Tote - ECOPAK - Ranger Green
+    short_name: ECOPAK EPX200
+    page: dsptch-cinch-tote-epx200
+    link:
+      url: https://www.dsptch.com/products/cinch-tote-ecopak-ranger-green
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell:
+        - ecopak-epx200
+      shell_as_written: ECOPAK EPX200
+      lining: 400D Nylon Oxford Packcloth w/ DWR coating
+      base: 1680D Ballistic Nylon w/ DWR coating
+      other: Seatbelt webbing shoulder strap; padded tubular webbing handles
+    volume_l: 25
+    weight_g: 624
+    dims_cm:
+      h: 35.6
+      w: 41.9
+      d: 20.3
+    as_written:
+      weight: 1 lb 6 oz
+      volume: 25L
+      dims: 16.5" x 14" x 8"
+    price:
+      amount: 268
+      currency: USD
+      seller: dsptch
+    release: regular
+    colourways:
+      - name: Ranger Green
+    made_in: USA
+    warranty: Lifetime guarantee
+    checks:
+      - date: '2026-12-27'
+        source: dsptch-cinch-tote-epx200
+        basis: page
+        method: Maker product page, US prices
+        fields:
+          - name
+          - volume_l
+          - weight_g
+          - dims_cm
+          - fabric.shell
+          - fabric.lining
+          - price
+          - colourways
+          - made_in
+          - warranty
+    units:
+      weight:
+        metric:
+          g: 624
+          from: converted
+        imperial:
+          lb: 1.38
+          shown: 1 lb 6 oz
+          from: maker
+      dims:
+        metric:
+          cm:
+            - 35.6
+            - 41.9
+            - 20.3
+          from: converted
+        imperial:
+          in:
+            - 14
+            - 16.5
+            - 8
+          from: maker
+    card:
+      opens:
+        value: top
+        words: Cinch sleeve at the top
+        basis: page
+        source: dsptch-cinch-tote-epx200
+        read: '2026-12-27'
+        quote: easy-to-access cinch sleeve closure
+      laptop_access: null
+      laptop_fits: null
+      zips: []
+      max_load: null
+      hip_belt: null
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets:
+        value:
+          count: 2
+          kind: external
+        basis: page
+        source: dsptch-cinch-tote-epx200
+        read: '2026-12-27'
+        quote: the sides hold two bottle sleeves
+      hidden_pocket: null
+      luggage_pass_through:
+        value: true
+        basis: page
+        source: dsptch-cinch-tote-epx200
+        read: '2026-12-27'
+        quote: Other features include luggage strap
+  - id: dsptch-cinch-tote-25l-epx400
+    name: Cinch Tote - ECOPAK - Black/Grid
+    short_name: ECOPAK EPX400
+    page: dsptch-cinch-tote-epx400
+    link:
+      url: https://www.dsptch.com/products/cinch-tote-ecopak-black-grid
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell:
+        - ecopak-epx400
+      shell_as_written: ECOPAK EPX400
+      lining: 400D Nylon Oxford Packcloth w/ DWR coating
+      base: 1680D Ballistic Nylon w/ DWR coating
+      other: Seatbelt webbing shoulder strap; padded tubular webbing handles
+    volume_l: 25
+    weight_g: 624
+    dims_cm:
+      h: 35.6
+      w: 41.9
+      d: 20.3
+    as_written:
+      weight: 1 lb 6 oz
+      volume: 25L
+      dims: 16.5" x 14" x 8"
+    price:
+      amount: 268
+      currency: USD
+      seller: dsptch
+    release: regular
+    colourways:
+      - name: Black/Grid
+    made_in: USA
+    warranty: Lifetime guarantee
+    checks:
+      - date: '2026-12-27'
+        source: dsptch-cinch-tote-epx400
+        basis: page
+        method: Maker product page, US prices
+        fields:
+          - name
+          - volume_l
+          - weight_g
+          - dims_cm
+          - fabric.shell
+          - fabric.lining
+          - price
+          - colourways
+          - made_in
+          - warranty
+    units:
+      weight:
+        metric:
+          g: 624
+          from: converted
+        imperial:
+          lb: 1.38
+          shown: 1 lb 6 oz
+          from: maker
+      dims:
+        metric:
+          cm:
+            - 35.6
+            - 41.9
+            - 20.3
+          from: converted
+        imperial:
+          in:
+            - 14
+            - 16.5
+            - 8
+          from: maker
+    card:
+      opens:
+        value: top
+        words: Cinch sleeve at the top
+        basis: page
+        source: dsptch-cinch-tote-epx400
+        read: '2026-12-27'
+        quote: easy-to-access cinch sleeve closure
+      laptop_access: null
+      laptop_fits: null
+      zips: []
+      max_load: null
+      hip_belt: null
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets:
+        value:
+          count: 2
+          kind: external
+        basis: page
+        source: dsptch-cinch-tote-epx400
+        read: '2026-12-27'
+        quote: the sides hold two bottle sleeves
+      hidden_pocket: null
+      luggage_pass_through:
+        value: true
+        basis: page
+        source: dsptch-cinch-tote-epx400
+        read: '2026-12-27'
+        quote: Other features include luggage strap
+  - id: dsptch-cinch-tote-25l-x10
+    name: Cinch Tote - X-PAC X10 - Navy
+    short_name: X-Pac X10
+    page: dsptch-cinch-tote-x10
+    link:
+      url: https://www.dsptch.com/products/cinch-tote-x-pac-x10-navy
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell:
+        - x-pac-x10
+      shell_as_written: Dimension Polyant X-PAC Cotton Duck X10
+      lining: 400D Nylon Oxford Packcloth w/ DWR coating
+      base: 1680D Ballistic Nylon w/ DWR coating
+      other: Seatbelt webbing shoulder strap; padded tubular webbing handles
+    volume_l: 25
+    weight_g: 709
+    dims_cm:
+      h: 35.6
+      w: 41.9
+      d: 20.3
+    as_written:
+      weight: 1 lb 9 oz
+      volume: 25L
+      dims: 16.5" x 14" x 8"
+    price:
+      amount: 292
+      currency: USD
+      seller: dsptch
+    release: regular
+    colourways:
+      - name: Navy
+    made_in: USA
+    warranty: Lifetime guarantee
+    checks:
+      - date: '2026-12-27'
+        source: dsptch-cinch-tote-x10
+        basis: page
+        method: Maker product page, US prices
+        note: The page lists this version as sold out on 27 Dec 2026.
+        fields:
+          - name
+          - volume_l
+          - weight_g
+          - dims_cm
+          - fabric.shell
+          - fabric.lining
+          - price
+          - colourways
+          - made_in
+          - warranty
+    units:
+      weight:
+        metric:
+          g: 709
+          from: converted
+        imperial:
+          lb: 1.56
+          shown: 1 lb 9 oz
+          from: maker
+      dims:
+        metric:
+          cm:
+            - 35.6
+            - 41.9
+            - 20.3
+          from: converted
+        imperial:
+          in:
+            - 14
+            - 16.5
+            - 8
+          from: maker
+    card:
+      opens:
+        value: top
+        words: Cinch sleeve at the top
+        basis: page
+        source: dsptch-cinch-tote-x10
+        read: '2026-12-27'
+        quote: easy-to-access cinch sleeve closure
+      laptop_access: null
+      laptop_fits: null
+      zips: []
+      max_load: null
+      hip_belt: null
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets:
+        value:
+          count: 2
+          kind: external
+        basis: page
+        source: dsptch-cinch-tote-x10
+        read: '2026-12-27'
+        quote: the sides hold two bottle sleeves
+      hidden_pocket: null
+      luggage_pass_through:
+        value: true
+        basis: page
+        source: dsptch-cinch-tote-x10
+        read: '2026-12-27'
+        quote: Other features include luggage strap
+  - id: dsptch-cinch-tote-25l-x11
+    name: Cinch Tote - X-PAC X11 - Moonstone
+    short_name: X-Pac X11
+    page: dsptch-cinch-tote-x11
+    link:
+      url: https://www.dsptch.com/products/cinch-tote-x-pac-x11-moonstone
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell:
+        - x-pac-x11
+      shell_as_written: Dimension Polyant X-PAC Cotton Duck X11
+      lining: 400D Nylon Oxford Packcloth w/ DWR coating
+      base: 1680D Ballistic Nylon w/ DWR coating
+      other: Seatbelt webbing shoulder strap; padded tubular webbing handles
+    volume_l: 25
+    weight_g: 709
+    dims_cm:
+      h: 35.6
+      w: 41.9
+      d: 20.3
+    as_written:
+      weight: 1 lb 9 oz
+      volume: 25L
+      dims: 16.5" x 14" x 8"
+    price:
+      amount: 292
+      currency: USD
+      seller: dsptch
+    release: regular
+    colourways:
+      - name: Moonstone
+    made_in: USA
+    warranty: Lifetime guarantee
+    checks:
+      - date: '2026-12-27'
+        source: dsptch-cinch-tote-x11
+        basis: page
+        method: Maker product page, US prices
+        note: The page lists this version as sold out on 27 Dec 2026.
+        fields:
+          - name
+          - volume_l
+          - weight_g
+          - dims_cm
+          - fabric.shell
+          - fabric.lining
+          - price
+          - colourways
+          - made_in
+          - warranty
+    units:
+      weight:
+        metric:
+          g: 709
+          from: converted
+        imperial:
+          lb: 1.56
+          shown: 1 lb 9 oz
+          from: maker
+      dims:
+        metric:
+          cm:
+            - 35.6
+            - 41.9
+            - 20.3
+          from: converted
+        imperial:
+          in:
+            - 14
+            - 16.5
+            - 8
+          from: maker
+    card:
+      opens:
+        value: top
+        words: Cinch sleeve at the top
+        basis: page
+        source: dsptch-cinch-tote-x11
+        read: '2026-12-27'
+        quote: easy-to-access cinch sleeve closure
+      laptop_access: null
+      laptop_fits: null
+      zips: []
+      max_load: null
+      hip_belt: null
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets:
+        value:
+          count: 2
+          kind: external
+        basis: page
+        source: dsptch-cinch-tote-x11
+        read: '2026-12-27'
+        quote: the sides hold two bottle sleeves
+      hidden_pocket: null
+      luggage_pass_through:
+        value: true
+        basis: page
+        source: dsptch-cinch-tote-x11
+        read: '2026-12-27'
+        quote: Other features include luggage strap
+  - id: dsptch-cinch-tote-25l-dyneema
+    name: Cinch Tote - Dyneema
+    short_name: Dyneema
+    page: dsptch-cinch-tote-dyneema
+    link:
+      url: https://www.dsptch.com/products/cinch-tote-dyneema
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell:
+        - dyneema-composite-fabric-5-0oz
+      shell_as_written: 5.0 oz Dyneema Composite Fabric
+      lining: 400D Nylon Oxford Packcloth w/ DWR coating
+      base: 1680D Ballistic Nylon w/ DWR coating
+      other: Seatbelt webbing shoulder strap; padded tubular webbing handles
+    volume_l: 25
+    weight_g: 624
+    dims_cm:
+      h: 35.6
+      w: 41.9
+      d: 20.3
+    as_written:
+      weight: 1 lb 6 oz
+      volume: 25L
+      dims: 16.5" x 14" x 8"
+    price:
+      amount: 302
+      currency: USD
+      seller: dsptch
+    release: regular
+    colourways:
+      - name: Black
+    made_in: USA
+    warranty: Lifetime guarantee
+    checks:
+      - date: '2026-12-27'
+        source: dsptch-cinch-tote-dyneema
+        basis: page
+        method: Maker product page, US prices
+        note: The page lists this version as sold out on 27 Dec 2026.
+        fields:
+          - name
+          - volume_l
+          - weight_g
+          - dims_cm
+          - fabric.shell
+          - fabric.lining
+          - price
+          - colourways
+          - made_in
+          - warranty
+    units:
+      weight:
+        metric:
+          g: 624
+          from: converted
+        imperial:
+          lb: 1.38
+          shown: 1 lb 6 oz
+          from: maker
+      dims:
+        metric:
+          cm:
+            - 35.6
+            - 41.9
+            - 20.3
+          from: converted
+        imperial:
+          in:
+            - 14
+            - 16.5
+            - 8
+          from: maker
+    card:
+      opens:
+        value: top
+        words: Cinch sleeve at the top
+        basis: page
+        source: dsptch-cinch-tote-dyneema
+        read: '2026-12-27'
+        quote: easy-to-access cinch sleeve closure
+      laptop_access: null
+      laptop_fits: null
+      zips: []
+      max_load: null
+      hip_belt: null
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets:
+        value:
+          count: 2
+          kind: external
+        basis: page
+        source: dsptch-cinch-tote-dyneema
+        read: '2026-12-27'
+        quote: the sides hold two bottle sleeves
+      hidden_pocket: null
+      luggage_pass_through:
+        value: true
+        basis: page
+        source: dsptch-cinch-tote-dyneema
+        read: '2026-12-27'
+        quote: Other features include luggage strap
+features:
+  - id: dsptch-cinch-tote-25l-feature
+    text: "Tighten the side straps to slim the bag and give the bottle sleeves more room."
+    scope: design
+    status: approved
+    sources:
+      - dsptch-cinch-tote-epx200
+      - dsptch-cinch-tote-epx400
+      - dsptch-cinch-tote-x10
+      - dsptch-cinch-tote-x11
+      - dsptch-cinch-tote-dyneema
+    applies_to:
+      - dsptch-cinch-tote-25l-epx200
+      - dsptch-cinch-tote-25l-epx400
+      - dsptch-cinch-tote-25l-x10
+      - dsptch-cinch-tote-25l-x11
+      - dsptch-cinch-tote-25l-dyneema
+claims: []
