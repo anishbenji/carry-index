@@ -233,6 +233,26 @@ export const DRAWINGS: Readonly<Record<string, string>> = {
   "alpaka-metro-crossbody": "alpaka-metro-crossbody",
   "alpaka-metro-sling-v2": "alpaka-metro-sling-v2",
   "alpaka-metro-sling-max": "alpaka-metro-sling-max",
+  "aer-tech-sling-3": "aer-tech-sling-3",
+  "aer-cable-kit-3": "aer-cable-kit-3",
+  "aer-pro-brief": "aer-pro-brief",
+  "aer-tech-brief": "aer-tech-brief",
+  "aer-gym-tote-2": "aer-gym-tote-2",
+  "aer-simple-tote": "aer-simple-tote",
+  "aer-simple-pouch": "aer-simple-pouch",
+  "tomtoc-explorer-t21-10l": "tomtoc-explorer-t21-10l",
+  "tomtoc-navigator-t24-7l": "tomtoc-navigator-t24-7l",
+  "tomtoc-techpack-t73-x-pac-28l": "tomtoc-techpack-t73-x-pac-28l",
+  "tomtoc-urbanex-t30-10l": "tomtoc-urbanex-t30-10l",
+  "tomtoc-wander-t26-5-5l": "tomtoc-wander-t26-5-5l",
+  "waterfield-shinjuku-laptop-backpack": "waterfield-shinjuku-laptop-backpack",
+  "waterfield-shinjuku-sling": "waterfield-shinjuku-sling",
+  "waterfield-tech-folio-backpack": "waterfield-tech-folio-backpack",
+  "waterfield-traverse-sling": "waterfield-traverse-sling",
+  "heimplanet-carry-essentials-commuter-pack-18l": "heimplanet-carry-essentials-commuter-pack-18l",
+  "heimplanet-transit-line-daypack-24l": "heimplanet-transit-line-daypack-24l",
+  "gossamer-gear-aero-jet": "gossamer-gear-aero-jet",
+  "gossamer-gear-piku-sling": "gossamer-gear-piku-sling",
 };
 
 /** Required unless `BODY_CENTRES` declares one absent (`absentViews`). */
@@ -1354,6 +1374,98 @@ export const BODY_BOXES: Readonly<Record<string, BodyBoxes>> = {
     front: [66, 685, [253, 266, 531, 706]],
     back: [70, 658, [243, 271, 514, 679]],
   },
+  "aer-cable-kit-3": {
+    front: [10, 519, [17, 25, 932, 529]],
+    side: [10, 523, [28, 25, 380, 532]],
+    back: [10, 520, [16, 25, 948, 530]],
+  },
+  "aer-gym-tote-2": {
+    front: [476, 984, [231, 98, 737, 1005]],
+    side: [445, 970, [410, 111, 355, 990]],
+    back: [468, 991, [226, 92, 746, 1015]],
+  },
+  "aer-pro-brief": {
+    front: [139, 709, [18, 20, 865, 723]],
+    side: [128, 719, [29, 21, 362, 741]],
+    back: [142, 716, [18, 20, 873, 750]],
+  },
+  "aer-simple-pouch": {
+    front: [26, 297, [21, 29, 433, 303]],
+    side: [36, 315, [54, 46, 68, 321]],
+    back: [23, 298, [9, 27, 429, 304]],
+  },
+  "aer-simple-tote": {
+    front: [408, 960, [314, 99, 565, 980]],
+    side: [391, 965, [447, 96, 265, 985]],
+    back: [405, 960, [319, 99, 560, 980]],
+  },
+  "aer-tech-brief": {
+    front: [220, 881, [114, 145, 967, 898]],
+    side: [204, 872, [371, 159, 403, 889]],
+    back: [212, 872, [140, 155, 949, 889]],
+  },
+  "aer-tech-sling-3": {
+    front: [37, 568, [165, 329, 865, 579]],
+    side: [15, 549, [419, 347, 369, 559]],
+    back: [21, 554, [148, 344, 881, 593]],
+  },
+  "gossamer-gear-aero-jet": {
+    front: [52, 1060, [131, 132, 811, 1083]],
+    back: [68, 998, [45, 15, 964, 1018]],
+  },
+  "gossamer-gear-piku-sling": {
+    front: [22, 245, [89, 52, 457, 250]],
+    back: [72, 690, [30, 34, 1061, 776]],
+  },
+  "heimplanet-carry-essentials-commuter-pack-18l": {
+    front: [75, 1271, [351, 74, 748, 1295]],
+    side: [88, 1763, [453, 106, 1071, 1796]],
+    back: [102, 1617, [465, 149, 1067, 1708]],
+  },
+  "heimplanet-transit-line-daypack-24l": {
+    front: [81, 1752, [481, 106, 1126, 1786]],
+    side: [110, 1846, [485, 34, 1323, 1961]],
+    back: [96, 1769, [186, 79, 1539, 1839]],
+  },
+  "tomtoc-explorer-t21-10l": {
+    front: [78, 768, [56, 387, 1508, 820]],
+    back: [91, 562, [20, 274, 1042, 573]],
+  },
+  "tomtoc-navigator-t24-7l": {
+    front: [110, 825, [257, 94, 502, 841]],
+    back: [93, 759, [328, 110, 483, 773]],
+  },
+  "tomtoc-techpack-t73-x-pac-28l": {
+    front: [38, 512, [9, -2, 394, 523]],
+    side: [24, 505, [2, 1, 323, 515]],
+    back: [41, 509, [1, 1, 485, 519]],
+  },
+  "tomtoc-urbanex-t30-10l": {
+    front: [52, 723, [17, 3, 494, 737]],
+    side: [64, 764, [9, -14, 439, 779]],
+    back: [225, 832, [269, 62, 629, 909]],
+  },
+  "tomtoc-wander-t26-5-5l": {
+    front: [185, 457, [230, 41, 596, 466]],
+    back: [50, 599, [305, 623, 1156, 610]],
+  },
+  "waterfield-shinjuku-laptop-backpack": {
+    front: [18, 773, [214, 73, 651, 788]],
+    back: [90, 778, [246, 36, 664, 827]],
+  },
+  "waterfield-shinjuku-sling": {
+    front: [30, 442, [161, 358, 872, 450]],
+    back: [20, 665, [93, 53, 1391, 1070]],
+  },
+  "waterfield-tech-folio-backpack": {
+    front: [80, 774, [129, 39, 773, 790]],
+    side: [97, 782, [299, 31, 657, 814]],
+    back: [105, 764, [189, 47, 690, 803]],
+  },
+  "waterfield-traverse-sling": {
+    front: [8, 454, [38, 299, 996, 462]],
+    back: [90, 553, [31, 198, 980, 602]],
+  },
 };
 
 /** Where a view's width or depth line is centred: `[centre, width]`, the body's middle and the viewBox's width it was
@@ -1608,6 +1720,26 @@ export const BODY_CENTRES: Readonly<
   "alpaka-metro-crossbody": { front: [244, 484], side: null, back: [346, 580] },
   "alpaka-metro-sling-max": { front: [361, 722], side: null, back: [276, 550] },
   "alpaka-metro-sling-v2": { front: [264, 531], side: null, back: [256, 514] },
+  "aer-cable-kit-3": { front: [500, 932], side: [190, 380], back: [427, 948] },
+  "aer-gym-tote-2": { front: [365, 737], side: [178, 355], back: [373, 746] },
+  "aer-pro-brief": { front: [434, 865], side: [139, 362], back: [437, 873] },
+  "aer-simple-pouch": { front: [207, 433], side: [34, 68], back: [222, 429] },
+  "aer-simple-tote": { front: [284, 565], side: [140, 265], back: [280, 560] },
+  "aer-tech-brief": { front: [493, 967], side: [201, 403], back: [463, 949] },
+  "aer-tech-sling-3": { front: [439, 865], side: [232, 369], back: [449, 881] },
+  "gossamer-gear-aero-jet": { front: [410, 811], side: null, back: [477, 964] },
+  "gossamer-gear-piku-sling": { front: [228, 457], side: null, back: [555, 1061] },
+  "heimplanet-carry-essentials-commuter-pack-18l": { front: [376, 748], side: [702, 1071], back: [539, 1067] },
+  "heimplanet-transit-line-daypack-24l": { front: [560, 1126], side: [425, 1323], back: [743, 1539] },
+  "tomtoc-explorer-t21-10l": { front: [746, 1508], side: null, back: [521, 1042] },
+  "tomtoc-navigator-t24-7l": { front: [241, 502], side: null, back: [250, 483] },
+  "tomtoc-techpack-t73-x-pac-28l": { front: [196, 394], side: [129, 323], back: [238, 485] },
+  "tomtoc-urbanex-t30-10l": { front: [251, 494], side: [174, 439], back: [222, 629] },
+  "tomtoc-wander-t26-5-5l": { front: [296, 596], side: null, back: [578, 1156] },
+  "waterfield-shinjuku-laptop-backpack": { front: [325, 651], side: null, back: [260, 664] },
+  "waterfield-shinjuku-sling": { front: [377, 872], side: null, back: [624, 1391] },
+  "waterfield-tech-folio-backpack": { front: [408, 773], side: [180, 657], back: [344, 690] },
+  "waterfield-traverse-sling": { front: [500, 996], side: null, back: [541, 980] },
 };
 
 /** The views a set's `BODY_CENTRES` row declares it does not have. */
@@ -1743,6 +1875,17 @@ export const BODY_EDGES: Readonly<Record<string, BodyEdges>> = {
   "alpaka-flow-satchel-10l": [87, 1128],
   "alpaka-flow-satchel-2l": [61, 394],
   "alpaka-flow-satchel-4l": [97, 477],
+  "aer-cable-kit-3": [86, 913],
+  "aer-gym-tote-2": [27, 703],
+  "aer-pro-brief": [42, 825],
+  "aer-simple-pouch": [33, 381],
+  "aer-tech-brief": [38, 948],
+  "aer-tech-sling-3": [40, 839],
+  "gossamer-gear-piku-sling": [10, 447],
+  "tomtoc-explorer-t21-10l": [207, 1284],
+  "tomtoc-wander-t26-5-5l": [64, 527],
+  "waterfield-shinjuku-sling": [30, 724],
+  "waterfield-traverse-sling": [167, 836],
 };
 
 /** Throws unless the body's edges stand either side of its recorded middle, evenly to within 1 % of its width. */
@@ -1813,6 +1956,7 @@ export const DRAWING_FAMILIES: readonly {
   { limit: 600, bags: ["bellroy-classic-messenger-6l", "bellroy-classic-messenger-13l"] },
   { limit: 600, bags: ["alpaka-bravo-brief-14", "alpaka-bravo-brief-16"] },
   { limit: 600, bags: ["alpaka-flow-satchel-2l", "alpaka-flow-satchel-4l", "alpaka-flow-satchel-10l"] },
+  { limit: 600, bags: ["tomtoc-explorer-t21-10l", "tomtoc-explorer-t21-s"] },
 ];
 
 /**
