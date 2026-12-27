@@ -1437,6 +1437,7 @@ export const BODY_BOXES: Readonly<Record<string, BodyBoxes>> = {
     front: [116, 379, [0, 0, 522, 395]],
     side: [113.5, 375.5, [0, 0, 312, 396]],
     back: [118.5, 383.5, [0, 0, 535, 410]],
+  },
   "bellroy-classic-backpack-20l": {
     front: [151, 1583, [0, 0, 1038, 1613]],
     back: [235, 1599, [0, 0, 1064, 1630]],
@@ -2145,6 +2146,11 @@ export const ISO_BODY_LENGTHS: Readonly<Record<string, number>> = {
   "tomtoc-aviator-t35-1-5l": 1845,
   "tomtoc-aviator-t35-2-5l": 2030,
   "tomtoc-aviator-t35-3-5l": 2013,
+  "bellroy-classic-sling-3l": 837,
+  "bellroy-classic-sling-5l": 897,
+  "bellroy-classic-sling-7l": 1017,
+  "bellroy-tokyo-side-bag-1l": 3205,
+  "bellroy-tokyo-work-bag-20l": 2757,
 };
 
 /**
