@@ -1,0 +1,144 @@
+model:
+  id: bellroy-classic-messenger-6l
+  brand: bellroy
+  label: Classic Messenger 6L
+  family: Classic Messenger
+  category: messenger
+  carry_modes: [shoulder, hand]
+  use: [edc]
+  build_class: structured
+  drawings:
+  - file: drawings/bellroy-classic-messenger-6l/sketch/bellroy-classic-messenger-6l-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/bellroy-classic-messenger-6l/sketch/bellroy-classic-messenger-6l-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/bellroy-classic-messenger-6l/sketch/bellroy-classic-messenger-6l-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/bellroy-classic-messenger-6l/sketch/bellroy-classic-messenger-6l-sketch-side.svg
+    kind: drawing
+    view: side
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/bellroy-classic-messenger-6l/sketch/bellroy-classic-messenger-6l-sketch-open.svg
+    kind: drawing
+    view: open
+    label: Main compartment
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews:
+  - source: pack-hacker-bellroy-classic-messenger-6l
+    covers: "Holds less than its size suggests, because the padding takes up room."
+    used_for: []
+  - source: nomads-nation-bellroy-classic-messenger
+    covers: "The 6L carries more like a sling than a messenger."
+    used_for: []
+  pitch:
+    text: "A small messenger for a paperback or an e-reader."
+    basis: ours
+    decided: '2026-12-26'
+    source: bellroy-classic-messenger-6l
+variants:
+- id: bellroy-classic-messenger-6l-canva-weave
+  name: Classic Messenger 6L
+  page: bellroy-classic-messenger-6l
+  link:
+    url: https://bellroy.com/products/classic-messenger?size=6l
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell:
+    - canva-weave
+    shell_as_written: Canva Weave
+  volume_l: 6
+  weight_g: 460
+  dims_cm:
+    h: 23
+    w: 34
+    d: 13
+  as_written:
+    weight: 16.2oz
+    volume: 6L
+    dims: "External Dimensions 9.1 × 13.4 × 5.1in"
+  shoulder_strap:
+    cm: [68, 130]
+    in: [26.8, 51.2]
+  units:
+    weight:
+      metric: { g: 460, from: maker }
+      imperial: { lb: 1.01, shown: 16.2 oz, from: maker }
+    dims:
+      metric: { cm: [23, 34, 13], from: maker }
+      imperial: { in: [9.1, 13.4, 5.1], from: maker }
+  price:
+    amount: 129
+    currency: USD
+    seller: bellroy
+  warranty: Bellroy covers faults in materials and workmanship for 6 years.
+  colourways:
+  - name: Black
+    shell: canva-weave
+  - name: Indigo
+    shell: canva-weave
+  - name: Olive
+    shell: canva-weave
+  - name: Camel
+    shell: canva-weave
+  - name: Steel
+    shell: canva-weave
+  checks:
+  - date: '2026-12-25'
+    source: bellroy-classic-messenger-6l
+    basis: page
+    method: Maker page for this size in the US view (oz, inches, USD), and the catalogue record behind that page for style BCYB (g, cm). Unlabelled dimensions read as H × W × D.
+    fields:
+    - name
+    - fabric.shell
+    - volume_l
+    - weight_g
+    - dims_cm
+    - price
+    - warranty
+    - colourways
+    - shoulder_strap
+  card:
+    opens: null
+    laptop_access: null
+    laptop_fits: null
+    zips: []
+    max_load: null
+    hip_belt: null
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets: null
+    hidden_pocket: null
+    luggage_pass_through:
+      value: true
+      basis: page
+      source: bellroy-classic-messenger-6l
+      read: '2026-12-25'
+      quote: "Top webbing grab handle that doubles as a luggage pass-through"
+features:
+- id: bellroy-classic-messenger-6l-feature
+  text: "Press the magnetic buckles to release the flap."
+  scope: design
+  status: approved
+  sources:
+  - bellroy-classic-messenger-6l
+  applies_to:
+  - bellroy-classic-messenger-6l-canva-weave
+claims: []

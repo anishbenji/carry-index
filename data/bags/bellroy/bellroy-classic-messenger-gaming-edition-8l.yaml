@@ -1,0 +1,149 @@
+model:
+  id: bellroy-classic-messenger-gaming-edition-8l
+  brand: bellroy
+  label: Classic Messenger Gaming Edition 8L
+  family: Classic Messenger
+  category: messenger
+  carry_modes: [shoulder, hand]
+  use: [edc]
+  build_class: structured
+  drawings:
+  - file: drawings/bellroy-classic-messenger-gaming-edition-8l/sketch/bellroy-classic-messenger-gaming-edition-8l-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/bellroy-classic-messenger-gaming-edition-8l/sketch/bellroy-classic-messenger-gaming-edition-8l-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/bellroy-classic-messenger-gaming-edition-8l/sketch/bellroy-classic-messenger-gaming-edition-8l-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/bellroy-classic-messenger-gaming-edition-8l/sketch/bellroy-classic-messenger-gaming-edition-8l-sketch-side.svg
+    kind: drawing
+    view: side
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/bellroy-classic-messenger-gaming-edition-8l/sketch/bellroy-classic-messenger-gaming-edition-8l-sketch-open.svg
+    kind: drawing
+    view: open
+    label: Main compartment
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews:
+  - source: handheld-gaming-community-bellroy-gaming-edition
+    covers: "The padded pocket is roomier than stated and fits a larger handheld. Bellroy supplied the bag."
+    used_for: []
+  - source: nomads-nation-bellroy-classic-messenger
+    covers: "The 8L sits between the two standard sizes."
+    used_for: []
+  pitch:
+    text: "A messenger for a Nintendo Switch or Switch 2 in its case."
+    basis: ours
+    decided: '2026-12-26'
+    source: bellroy-classic-messenger-gaming-edition-8l
+variants:
+- id: bellroy-classic-messenger-gaming-edition-8l-canva-weave
+  name: Classic Messenger Gaming Edition 8L
+  page: bellroy-classic-messenger-gaming-edition-8l
+  link:
+    url: https://bellroy.com/products/classic-messenger-gaming-edition
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell:
+    - canva-weave
+    shell_as_written: Canva Weave
+  volume_l: 8
+  weight_g: 560
+  dims_cm:
+    h: 23
+    w: 42
+    d: 14
+  as_written:
+    weight: 19.8oz
+    volume: 8L
+    dims: "External Dimensions 9.1 × 16.5 × 5.5in"
+  shoulder_strap:
+    cm: [68, 130]
+    in: [26.8, 51.2]
+  units:
+    weight:
+      metric: { g: 560, from: maker }
+      imperial: { lb: 1.24, shown: 19.8 oz, from: maker }
+    dims:
+      metric: { cm: [23, 42, 14], from: maker }
+      imperial: { in: [9.1, 16.5, 5.5], from: maker }
+  price:
+    amount: 139
+    currency: USD
+    seller: bellroy
+  warranty: Bellroy covers faults in materials and workmanship for 6 years.
+  colourways:
+  - name: Black
+    shell: canva-weave
+  - name: Indigo
+    shell: canva-weave
+  - name: Olive
+    shell: canva-weave
+  - name: Camel
+    shell: canva-weave
+  - name: Steel
+    shell: canva-weave
+  checks:
+  - date: '2026-12-25'
+    source: bellroy-classic-messenger-gaming-edition-8l
+    basis: page
+    method: Maker page for this size in the US view (oz, inches, USD), and the catalogue record behind that page for style BCYC (g, cm). Unlabelled dimensions read as H × W × D.
+    fields:
+    - name
+    - fabric.shell
+    - volume_l
+    - weight_g
+    - dims_cm
+    - price
+    - warranty
+    - colourways
+    - shoulder_strap
+  card:
+    opens: null
+    laptop_access: null
+    laptop_fits: null
+    zips:
+    - words: "OOK metal main zip, YKK secondary zips"
+      basis: page
+      source: bellroy-classic-messenger-gaming-edition-8l
+      read: '2026-12-25'
+      quote: "OOK metal main zipper and YKK secondary zippers"
+    max_load: null
+    hip_belt: null
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets: null
+    hidden_pocket: null
+    luggage_pass_through:
+      value: true
+      basis: page
+      source: bellroy-classic-messenger-gaming-edition-8l
+      read: '2026-12-25'
+      quote: "Top webbing grab handle that doubles as a luggage pass-through"
+features:
+- id: bellroy-classic-messenger-gaming-edition-8l-feature
+  text: "Game cards slide into individual slots beside the charger."
+  scope: design
+  status: approved
+  sources:
+  - bellroy-classic-messenger-gaming-edition-8l
+  applies_to:
+  - bellroy-classic-messenger-gaming-edition-8l-canva-weave
+claims: []
