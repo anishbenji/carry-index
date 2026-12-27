@@ -59,7 +59,7 @@ const build = {
   shoulderStrap: { minMm: 740, maxMm: 1400, minInches: 29.1, maxInches: 55.1, source: campaign },
   waistFit: { minMm: 680, maxMm: 1050, minInches: 27, maxInches: 41.5, source: campaign },
   fabricAsNamed: "TEST 400A",
-  shellFabrics: [{ style: "TEST 400A", family: "TEST A" }],
+  shellFabrics: [{ style: "TEST 400A", family: "TEST A", maker: "Example Maker" }],
   secondaryFabrics: [{ style: "TEST 70N", family: "TEST N" }],
   baseFabric: { style: "TEST 840E", family: "TEST E" },
   opening: "Front-loading",

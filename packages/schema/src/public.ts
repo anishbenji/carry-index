@@ -247,8 +247,11 @@ const publicBuild = bagSchema.extend({
   waistFit: lengthRange.optional(),
   /** The shell fabric as the maker writes it. */
   fabricAsNamed: text.nullable(),
-  /** The shell's listed fabrics (`data/materials.yaml`): the style (`ULTRA 400X`) and its family (`ULTRA X`). */
-  shellFabrics: z.array(z.strictObject({ style: label, family: label })).max(10),
+  /**
+   * The shell's listed fabrics (`data/materials.yaml`): the style (`ULTRA 400X`) and its family (`ULTRA X`), and the
+   * maker's name where the fabric is the bag's maker's own.
+   */
+  shellFabrics: z.array(z.strictObject({ style: label, family: label, maker: label.optional() })).max(10),
   /** A second listed fabric the maker names beside the shell, in the same form; it never sets the build's `fabric`. */
   secondaryFabrics: z
     .array(z.strictObject({ style: label, family: label }))
