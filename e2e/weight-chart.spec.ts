@@ -131,6 +131,12 @@ test("a tap on a chosen or a compared bag leaves its mark in place until the cli
   }
   await pick.selectOption("-1");
   await tap("1");
+  // An iPad with a trackpad: its pointer rests on a mark while a finger taps.
+  await pick.selectOption("-1");
+  await expect(plot.locator("output")).not.toHaveClass(/pinned/);
+  await plot.locator('[data-point="1"] .build-dot').last().hover();
+  await expect(plot.locator("output")).toHaveClass(/pinned/);
+  await tap("1");
   expect(errors).toEqual([]);
   await page.close();
 });
