@@ -475,7 +475,7 @@ x-pac-grade-not-stated:
   uhmwpe_role: none
   uhmwpe_content: *id001
   in_uhmwpe_section: *id002
-  note: ULA's X-Pac Dragonfly page lists "X-Pac, UltraStretch" without a grade. tomtoc's X-Pac Explorer-T21 S and UrbanEX-T77 26L pages give no grade either.
+  note: ULA's X-Pac Dragonfly page lists "X-Pac, UltraStretch" without a grade. tomtoc's X-Pac Explorer-T21 S and UrbanEX-T77 26L pages and CODEOFBELL's ANNEX LINER II page give no grade either.
 polyester-recycled:
   name: 100% Polyester (recycled)
   maker: Not stated
@@ -1061,7 +1061,7 @@ robic-70d-ultra-ripstop:
     source: https://www.carryology.com/projects/exclusive-release-matador-x-carryology-edx-lite/
   in_uhmwpe_section:
     decision: not-applicable
-    reasons: 'Used here only as a second fabric beside X-Pac VX07. As a shell it would meet the disqualifier: the UHMWPE is only a ripstop reinforcement in a nylon weave.'
+    reasons: 'Used here only as a second fabric beside X-Pac VX07 or a 50D nylon. As a shell it would meet the disqualifier: the UHMWPE is only a ripstop reinforcement in a nylon weave.'
     decided: '2026-12-21'
   note: "Carryology writes '70D Robic nylon'; the name here is in the site's style."
   checks:
@@ -2145,4 +2145,80 @@ patagonia-900d-recycled-polyester-tpu:
     source: patagonia-black-hole-duffel-40l
     basis: page
     method: Materials on the maker's product page.
+    fields: [name, uhmwpe_role]
+cordura-recor-rn66-nylon:
+  name: re/cor RN66 nylon
+  maker: CORDURA brand; mill not stated
+  family: nylon
+  fibre: recycled nylon
+  uhmwpe_role: none
+  uhmwpe_content:
+    published: false
+    statement: CODEOFBELL lists CORDURA re/cor RN66 recycled nylon on the ANNEX LINER II.
+    source: codeofbell-annex-liner-ii
+  in_uhmwpe_section:
+    decision: not-applicable
+    reasons: Not a UHMWPE fabric.
+  checks:
+  - date: '2026-12-25'
+    source: codeofbell-annex-liner-ii
+    basis: page
+    method: Body fabric on the maker's product page.
+    fields: [name, uhmwpe_role]
+piorama-900d-nylon:
+  name: 900D nylon
+  maker: Piorama; mill not stated
+  family: nylon
+  uhmwpe_role: none
+  uhmwpe_content:
+    published: false
+    statement: Piorama lists 900D nylon on the Delta.
+    source: piorama-delta
+  in_uhmwpe_section:
+    decision: not-applicable
+    reasons: Not a UHMWPE fabric.
+  checks:
+  - date: '2026-12-25'
+    source: piorama-delta
+    basis: page
+    method: Fabric on the maker's product page.
+    fields: [name, uhmwpe_role]
+matador-50d-nylon-mini-ripstop:
+  name: 50D nylon mini ripstop
+  maker: Matador; mill not stated
+  family: nylon
+  construction: 50D nylon mini ripstop with a PFAS-free UTS waterproof coating
+  uhmwpe_role: none
+  uhmwpe_content:
+    published: false
+    statement: Matador lists 50D nylon mini ripstop beside its UHMWPE-reinforced 70D Robic on the FreeFly.
+    source: matador-freefly-packable-duffle
+  in_uhmwpe_section:
+    decision: not-applicable
+    reasons: Not a UHMWPE fabric.
+  checks:
+  - date: '2026-12-26'
+    source: matador-freefly-packable-duffle
+    basis: page
+    method: "Materials on the maker's archived product page."
+    fields: [name, uhmwpe_role]
+nylon-840d-recycled-ripstop:
+  name: 840D recycled ripstop nylon
+  maker: Mill not stated
+  family: nylon
+  fibre: recycled nylon
+  construction: 840D ripstop nylon from 100% recycled fibre
+  uhmwpe_role: none
+  uhmwpe_content:
+    published: false
+    statement: Cotopaxi lists 100% recycled 840D ripstop nylon on the Allpa 50L.
+    source: cotopaxi-allpa-50l-adventure-travel-pack-uk
+  in_uhmwpe_section:
+    decision: not-applicable
+    reasons: Not a UHMWPE fabric.
+  checks:
+  - date: '2026-12-26'
+    source: cotopaxi-allpa-50l-adventure-travel-pack-uk
+    basis: page
+    method: Shell 2 in the specs on the maker's UK page.
     fields: [name, uhmwpe_role]

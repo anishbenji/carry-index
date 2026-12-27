@@ -205,6 +205,14 @@ export const DRAWINGS: Readonly<Record<string, string>> = {
   "patagonia-black-hole-mlc-45l": "patagonia-black-hole-mlc-45l",
   "patagonia-black-hole-pack-25l": "patagonia-black-hole-pack-25l",
   "patagonia-black-hole-pack-32l": "patagonia-black-hole-pack-32l",
+  "codeofbell-annex-liner-ii": "codeofbell-annex-liner-ii",
+  "cotopaxi-allpa-50l-adventure-travel-pack": "cotopaxi-allpa-50l-adventure-travel-pack",
+  "db-weigh-lighter-helmet-bag-32l": "db-weigh-lighter-helmet-bag-32l",
+  "matador-30l-packable-duffel": "matador-30l-packable-duffel",
+  "matador-freefly-packable-duffle": "matador-freefly-packable-duffle",
+  "matador-x-carryology-edx-ultra-messenger": "matador-x-carryology-edx-ultra-messenger",
+  "piorama-delta": "piorama-delta",
+  "piorama-delta#expanded": "piorama-delta-expanded",
 };
 
 /** Required unless `BODY_CENTRES` declares one absent (`absentViews`). */
@@ -1204,6 +1212,43 @@ export const BODY_BOXES: Readonly<Record<string, BodyBoxes>> = {
     side: [77, 2346, [0, 0, 1750, 2500]],
     back: [77, 2340, [0, 0, 1755, 2500]],
   },
+  "codeofbell-annex-liner-ii": {
+    front: [255, 2190, [0, 0, 3262, 2500]],
+    back: [562, 2326, [0, 0, 3167, 2500]],
+  },
+  "cotopaxi-allpa-50l-adventure-travel-pack": {
+    front: [125, 2325, [0, 0, 1446, 2500]],
+    side: [125, 2365, [0, 0, 1514, 2500]],
+    back: [125, 2320, [0, 0, 1589, 2500]],
+  },
+  "db-weigh-lighter-helmet-bag-32l": {
+    front: [165, 1038, [145, 86, 909, 1052]],
+    back: [181, 1040, [134, 1224, 928, 1054]],
+  },
+  "matador-30l-packable-duffel": {
+    front: [72, 429, [11, 43, 741, 443]],
+    back: [40, 611, [24, 0, 1172, 655]],
+  },
+  "matador-freefly-packable-duffle": {
+    front: [322, 843, [45, 106, 1111, 930]],
+    side: [320, 843, [1535, 1138, 523, 858]],
+    back: [325, 843, [43, 1137, 1112, 874]],
+  },
+  "matador-x-carryology-edx-ultra-messenger": {
+    front: [15, 709, [41, 128, 1147, 722]],
+    side: [15, 707, [1565, 1001, 389, 721]],
+    back: [18, 709, [40, 999, 1149, 724]],
+  },
+  "piorama-delta": {
+    front: [92, 1141, [142, 109, 929, 1157]],
+    side: [50, 1102, [1469, 1398, 774, 1116]],
+    back: [285, 2367, [0, 0, 1852, 2500]],
+  },
+  "piorama-delta-expanded": {
+    front: [13, 1098, [249, 150, 701, 1112]],
+    side: [15, 1097, [1380, 1400, 820, 1109]],
+    back: [133, 2316, [0, 0, 1481, 2500]],
+  },
 };
 
 /** Where a view's width or depth line is centred: `[centre, width]`, the body's middle and the viewBox's width it was
@@ -1430,6 +1475,14 @@ export const BODY_CENTRES: Readonly<
   "patagonia-black-hole-mlc-45l": { front: [907, 1821], side: [595, 1483], back: [1152, 2200] },
   "patagonia-black-hole-pack-25l": { front: [786, 1688], side: [550, 1503], back: [835, 1802] },
   "patagonia-black-hole-pack-32l": { front: [899, 1801], side: [785, 1750], back: [842, 1755] },
+  "codeofbell-annex-liner-ii": { front: [1610, 3262], side: null, back: [1500, 3167] },
+  "cotopaxi-allpa-50l-adventure-travel-pack": { front: [721, 1446], side: [652, 1514], back: [845, 1589] },
+  "db-weigh-lighter-helmet-bag-32l": { front: [455, 909], side: null, back: [465, 928] },
+  "matador-30l-packable-duffel": { front: [372, 741], side: null, back: [585, 1172] },
+  "matador-freefly-packable-duffle": { front: [555, 1111], side: [262, 523], back: [555, 1112] },
+  "matador-x-carryology-edx-ultra-messenger": { front: [573, 1147], side: [210, 389], back: [577, 1149] },
+  "piorama-delta": { front: [460, 929], side: [290, 774], back: [920, 1852] },
+  "piorama-delta-expanded": { front: [345, 701], side: [295, 820], back: [740, 1481] },
 };
 
 /** The views a set's `BODY_CENTRES` row declares it does not have. */
@@ -1551,6 +1604,10 @@ export const BODY_EDGES: Readonly<Record<string, BodyEdges>> = {
   "patagonia-black-hole-duffel-40l": [50, 2450],
   "patagonia-black-hole-duffel-55l": [51, 2449],
   "patagonia-black-hole-duffel-70l": [51, 2449],
+  "codeofbell-annex-liner-ii": [209, 3024],
+  "matador-30l-packable-duffel": [37, 710],
+  "matador-freefly-packable-duffle": [26, 1086],
+  "matador-x-carryology-edx-ultra-messenger": [12, 1135],
 };
 
 /** Throws unless the body's edges stand either side of its recorded middle, evenly to within 1 % of its width. */

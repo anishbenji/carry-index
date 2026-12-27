@@ -6073,3 +6073,138 @@ patagonia-black-hole-duffel-70l-us:
   publisher: Patagonia
   archived: https://web.archive.org/web/20260720100019/https://www.patagonia.com/product/black-hole-duffel-bag-70-liters/49348.html
   last_ok: '2026-12-27'
+codeofbell-annex-liner-ii:
+  url: https://www.codeofbell.com/products/annex-liner-ii-sacoche
+  kind: maker-page
+  publisher: CODEOFBELL
+  archived: null
+  last_ok: '2026-12-25'
+codeofbell-annex-liner-ii-review-1:
+  url: https://www.packhacker.com/travel-gear/codeofbell/annex-liner-ii-sacoche/
+  kind: review
+  publisher: "Pack Hacker"
+  archived: null
+  last_ok: '2026-12-25'
+piorama-delta:
+  url: https://www.piorama.co/products/delta
+  kind: maker-page
+  publisher: Piorama
+  archived: null
+  last_ok: '2026-12-25'
+piorama-delta-review-2:
+  url: https://www.youtube.com/watch?v=i1sr_-0fkow
+  kind: review
+  publisher: "Desy Cheng"
+  archived: null
+  last_ok: '2026-12-25'
+piorama-delta-guide:
+  url: https://www.piorama.co/pages/delta-guide
+  kind: maker-page
+  publisher: Piorama
+  archived: null
+  last_ok: '2026-12-26'
+matador-30l-packable-duffel:
+  url: https://www.matadorequipment.com/products/30l-packable-duffel
+  kind: maker-page
+  publisher: Matador
+  archived: null
+  last_ok: '2026-12-25'
+matador-30l-packable-duffel-review-1:
+  url: https://www.packhacker.com/travel-gear/matador/30l-packable-duffel/
+  kind: review
+  publisher: "Pack Hacker"
+  archived: null
+  last_ok: '2026-12-25'
+matador-30l-packable-duffel-review-2:
+  url: https://www.outdoorgearlab.com/reviews/travel/duffel-bag/matador-packable
+  kind: review
+  publisher: "OutdoorGearLab"
+  archived: null
+  last_ok: '2026-12-25'
+matador-freefly-packable-duffle:
+  url: https://web.archive.org/web/20260521033142/https://www.matadorequipment.com/products/freefly-duffle
+  kind: maker-page
+  publisher: Matador
+  title: Freefly Packable Duffle
+  archived: null
+  last_ok: '2026-12-26'
+matador-freefly-catalogue-ss24:
+  url: https://www.adcomsports.ch/sites/default/files/2024-03/Matador%20Katalog%20SS24.pdf
+  kind: maker-other
+  publisher: Matador (catalogue hosted by Adcom Sports, a distributor)
+  archived: null
+  last_ok: '2026-12-26'
+evo-matador-freefly-packable-duffle:
+  url: https://www.evo.com/products/234023-matador-freefly-packable-duffle
+  kind: retailer
+  publisher: evo
+  archived: null
+  last_ok: '2026-12-26'
+matador-freefly-packable-duffle-review-1:
+  url: https://www.cleverhiker.com/more-gear/matador-freefly-packable-duffel-review/
+  kind: review
+  publisher: "CleverHiker"
+  archived: null
+  last_ok: '2026-12-25'
+matador-freefly-packable-duffle-review-2:
+  url: https://www.travelandleisure.com/best-waterproof-duffel-bags-11760841
+  kind: review
+  publisher: "Travel + Leisure"
+  archived: null
+  last_ok: '2026-12-25'
+matador-x-carryology-edx-ultra-messenger:
+  url: https://web.archive.org/web/20251005124225/https://www.matadorequipment.com/products/matador-x-carryology-edx-ultra-messenger
+  kind: maker-page
+  publisher: Matador
+  title: Matador® x Carryology EDX Ultra™ Messenger
+  archived: null
+  last_ok: '2026-12-26'
+backbone-matador-x-carryology-edx-ultra-launch:
+  url: https://www.backbone.media/newsroom/matador-and-carryology-unveil-third-collab-release-the-edx-ultra-series
+  kind: launch-coverage
+  publisher: Backbone Media (Matador's PR agency)
+  published: '2025-07-30'
+  archived: null
+  last_ok: '2026-12-26'
+db-weigh-lighter-helmet-bag-32l-weigh-darker:
+  url: https://dbjourney.com/en-us/products/weigh-lighter-helmet-bag-32l-weigh-darker
+  kind: maker-page
+  publisher: Db Journey
+  archived: null
+  last_ok: '2026-12-22'
+db-weigh-lighter-helmet-bag-32l-monochrome:
+  url: https://dbjourney.com/en-us/products/weigh-lighter-helmet-bag-32l-monochrome
+  kind: maker-page
+  publisher: Db Journey
+  archived: null
+  last_ok: '2026-12-22'
+db-weigh-lighter-helmet-bag-32l-aurora:
+  url: https://dbjourney.com/en-us/products/weigh-lighter-helmet-bag-32l-aurora
+  kind: maker-page
+  publisher: Db Journey
+  archived: null
+  last_ok: '2026-12-22'
+db-weigh-lighter-helmet-bag-32l-weigh-darker-uk:
+  url: https://dbjourney.com/en-gb/products/weigh-lighter-helmet-bag-32l-weigh-darker
+  kind: maker-page
+  publisher: Db Journey
+  archived: null
+  last_ok: '2026-12-22'
+cotopaxi-allpa-50l-adventure-travel-pack:
+  url: https://www.cotopaxi.com/products/allpa-50l-adventure-travel-pack
+  kind: maker-page
+  publisher: Cotopaxi
+  archived: null
+  last_ok: '2026-12-27'
+cotopaxi-allpa-50l-adventure-travel-pack-uk:
+  url: https://uk.cotopaxi.com/products/allpa-50l-adventure-travel-pack-fatigue
+  kind: maker-page
+  publisher: Cotopaxi
+  archived: null
+  last_ok: '2026-12-27'
+piorama-warranty:
+  url: https://www.piorama.co/pages/warranty-returns
+  kind: maker-page
+  publisher: Piorama
+  archived: null
+  last_ok: '2026-12-25'

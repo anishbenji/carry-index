@@ -1,0 +1,110 @@
+model:
+  id: codeofbell-annex-liner-ii
+  brand: codeofbell
+  label: "ANNEX LINER II"
+  category: crossbody
+  sub_styles: [sacoche]
+  carry_modes: [shoulder, hand]
+  use: [edc, travel]
+  build_class: structured
+  drawings:
+  - file: drawings/codeofbell-annex-liner-ii/sketch/codeofbell-annex-liner-ii-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/codeofbell-annex-liner-ii/sketch/codeofbell-annex-liner-ii-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/codeofbell-annex-liner-ii/sketch/codeofbell-annex-liner-ii-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/codeofbell-annex-liner-ii/sketch/codeofbell-annex-liner-ii-sketch-open.svg
+    kind: drawing
+    view: open
+    label: Main compartment
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews: []
+  pitch:
+    text: "A slim shoulder bag for an 11-inch iPad Pro."
+    basis: ours
+    decided: '2026-12-26'
+    source: codeofbell-annex-liner-ii
+variants:
+- id: codeofbell-annex-liner-ii
+  name: "ANNEX LINER II"
+  page: codeofbell-annex-liner-ii
+  link:
+    url: https://www.codeofbell.com/products/annex-liner-ii-sacoche
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell: [cordura-recor-rn66-nylon, x-pac-grade-not-stated]
+    listed_as: [nylon, x-pac]
+    shell_as_written: "Waterproof X-PAC laminated fabric front; CORDURA re/cor RN66 recycled nylon body"
+    lining: "Orange camo ripstop"
+  volume_l: 4
+  expands_to_l: 8
+  weight_g: 515
+  dims_cm: { h: 22.5, w: 33, d: 4 }
+  units:
+    weight:
+      metric: { g: 515, from: maker }
+      imperial: { lb: 1.13, shown: "18 oz", from: maker }
+    dims:
+      metric: { cm: [22.5, 33, 4], from: maker }
+      imperial: { in: [9, 13, 1.6], from: maker }
+  price: { amount: 139, currency: USD, seller: codeofbell }
+  warranty: "Limited lifetime warranty for the original owner; zips and buckles 2 years."
+  colourways:
+  - name: "Pitch Black"
+  checks:
+  - date: '2026-12-25'
+    source: codeofbell-annex-liner-ii
+    basis: page
+    method: Maker product page for this bag.
+    fields: [name, volume_l, expands_to_l, dims_cm, fabric.shell, fabric.lining, colourways, weight_g, price, warranty]
+  card:
+    opens: null
+    laptop_access: null
+    laptop_fits: null
+    zips: []
+    max_load: null
+    hip_belt: null
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets: null
+    hidden_pocket: null
+    luggage_pass_through: null
+features:
+- id: codeofbell-annex-liner-ii-feature
+  text: "Expand the front for a bottle and leave the main compartment flat."
+  scope: design
+  status: approved
+  sources:
+  - codeofbell-annex-liner-ii
+  applies_to:
+  - codeofbell-annex-liner-ii
+claims:
+- id: codeofbell-annex-liner-ii-note-size
+  kind: note
+  text: "Flat, at 4 L, it measures 225 × 330 × 40 mm. Fully expanded, at 8 L, it measures 225 × 330 × 100 mm."
+  support: "CODEOFBELL's product page"
+  scope: general
+  basis: unstated
+  about: dims_cm
+  sources:
+  - codeofbell-annex-liner-ii
+  observed_on:
+  - codeofbell-annex-liner-ii
+  status: approved

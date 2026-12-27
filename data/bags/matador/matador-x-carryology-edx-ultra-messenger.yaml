@@ -1,0 +1,110 @@
+model:
+  id: matador-x-carryology-edx-ultra-messenger
+  brand: matador
+  collab: carryology
+  label: "EDX Ultra Messenger"
+  family: EDX
+  category: messenger
+  carry_modes: [shoulder, hand]
+  use: [edc, travel]
+  build_class: packable
+  drawings:
+  - file: drawings/matador-x-carryology-edx-ultra-messenger/sketch/matador-x-carryology-edx-ultra-messenger-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/matador-x-carryology-edx-ultra-messenger/sketch/matador-x-carryology-edx-ultra-messenger-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/matador-x-carryology-edx-ultra-messenger/sketch/matador-x-carryology-edx-ultra-messenger-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/matador-x-carryology-edx-ultra-messenger/sketch/matador-x-carryology-edx-ultra-messenger-sketch-side.svg
+    kind: drawing
+    view: side
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews: []
+  pitch:
+    text: "A travel messenger that packs flat in a suitcase."
+    basis: ours
+    decided: '2026-12-26'
+    source: carryology-collaboration-par-matador-x-carryology-edx-ultra-collection-ex
+variants:
+- id: matador-x-carryology-edx-ultra-messenger
+  name: "EDX Ultra Messenger"
+  page: matador-x-carryology-edx-ultra-messenger
+  fabric:
+    shell: [ultra-200tx]
+    shell_as_written: "Challenge Ultra 200TX"
+  volume_l: 10
+  weight_g: 450
+  dims_cm: { h: 28, w: 43, d: 14 }
+  laptop: { max_in: 14 }
+  units:
+    weight:
+      metric: { g: 450, from: maker }
+      imperial: { lb: 1.0, shown: "16 oz", from: maker }
+    dims:
+      metric: { cm: [28, 43, 14], from: maker }
+      imperial: { in: [11, 16.9, 5.5], from: maker }
+  discontinued: true
+  colourways:
+  - name: "Black"
+  notes:
+    price: "US$210 at launch in July 2025."
+  checks:
+  - date: '2026-12-25'
+    source: carryology-collaboration-par-matador-x-carryology-edx-ultra-collection-ex
+    basis: page
+    method: "Collaboration partner's release page, messenger section"
+    fields: [name, volume_l, dims_cm, fabric.shell, colourways, weight_g]
+    note: "It prints a laptop sleeve for up to 16 in; Matador's own page and the launch release print 14 in."
+  - date: '2026-12-26'
+    source: matador-x-carryology-edx-ultra-messenger
+    basis: page
+    method: "Archived maker product page of 5 Oct 2025"
+    fields: [name, volume_l, dims_cm, fabric.shell, weight_g, laptop]
+  - date: '2026-12-26'
+    source: backbone-matador-x-carryology-edx-ultra-launch
+    basis: page
+    method: "Launch release from Matador's PR agency, 30 Jul 2025"
+    fields: [name, volume_l, laptop]
+    note: "Launch price US$210. As printed: EDX Ultra Messenger (10L) MSRP: $210."
+  card:
+    opens: null
+    laptop_access: null
+    laptop_fits:
+      value: { inches: 14, device: laptop }
+      basis: page
+      source: matador-x-carryology-edx-ultra-messenger
+      read: '2026-12-26'
+      quote: 'Magnetic latch laptop sleeve (fits up to 14" laptops)'
+    zips: []
+    max_load: null
+    hip_belt: null
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets: null
+    hidden_pocket: null
+    luggage_pass_through: null
+features:
+- id: matador-x-carryology-edx-ultra-messenger-feature
+  text: "Let the flap fall and the magnetic latch catches by itself."
+  scope: design
+  status: approved
+  sources:
+  - carryology-collaboration-par-the-evolution-introducing-the-third-iteratio
+  applies_to:
+  - matador-x-carryology-edx-ultra-messenger
+claims: []

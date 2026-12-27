@@ -3049,6 +3049,13 @@ const approved: Record<string, { versions: string[]; comparison?: string }> = {
   "patagonia/patagonia-black-hole-duffel-55l": { versions: ["patagonia-black-hole-duffel-55l-900d"] },
   "patagonia/patagonia-black-hole-duffel-70l": { versions: ["patagonia-black-hole-duffel-70l-900d"] },
   "patagonia/patagonia-black-hole-duffel-100l": { versions: ["patagonia-black-hole-duffel-100l-900d"] },
+  "codeofbell/codeofbell-annex-liner-ii": { versions: ["codeofbell-annex-liner-ii"] },
+  "cotopaxi/cotopaxi-allpa-50l-adventure-travel-pack": { versions: ["cotopaxi-allpa-50l-adventure-travel-pack"] },
+  "db-journey/db-weigh-lighter-helmet-bag-32l": { versions: ["weigh-lighter-helmet-bag-32l-graflyte"] },
+  "matador/matador-30l-packable-duffel": { versions: ["matador-30l-packable-duffel"] },
+  "matador/matador-freefly-packable-duffle": { versions: ["matador-freefly-packable-duffle"] },
+  "matador/matador-x-carryology-edx-ultra-messenger": { versions: ["matador-x-carryology-edx-ultra-messenger"] },
+  "piorama/piorama-delta": { versions: ["piorama-delta"] },
 };
 
 describe("the export CLI lists the data files it read, for the build graph (35 r9, P1)", () => {
