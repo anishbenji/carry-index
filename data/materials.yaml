@@ -475,7 +475,7 @@ x-pac-grade-not-stated:
   uhmwpe_role: none
   uhmwpe_content: *id001
   in_uhmwpe_section: *id002
-  note: ULA's X-Pac Dragonfly page lists "X-Pac, UltraStretch" without a grade. tomtoc's X-Pac Explorer-T21 S page and CODEOFBELL's X-POD II, X-PAK EVO and X-PAK SPORT pages give no grade either.
+  note: ULA's X-Pac Dragonfly page lists "X-Pac, UltraStretch" without a grade. tomtoc's X-Pac Explorer-T21 S page and CODEOFBELL's X-POD II, X-PAK EVO and X-PAK SPORT pages give no grade either, and neither do tomtoc's X-Pac TechPack-T73 and Wander-T26 pages.
 polyester-recycled:
   name: 100% Polyester (recycled)
   maker: Not stated
@@ -2094,7 +2094,7 @@ ecopak-grade-not-stated:
   in_uhmwpe_section:
     decision: not-applicable
   note: CODEOFBELL writes ECOPAK™ EPX for ANNEX CASE II and ECOPAK™ for the X-POD II and X-PAK EVO hybrid colours,
-    with no grade number.
+    with no grade number. WaterField writes "EcoPak® Base" for the Traverse Sling, with no grade.
   checks:
     - date: '2026-12-27'
       source: codeofbell-annex-case-ii
@@ -2243,3 +2243,104 @@ polyester-400d-recycled:
   in_uhmwpe_section:
     decision: not-applicable
     reasons: Not a UHMWPE fabric.
+waterfield-waxed-canvas:
+  name: Waxed canvas
+  maker: Mill not stated
+  family: canvas
+  construction: Canvas with a wax finish
+  uhmwpe_role: none
+  uhmwpe_content:
+    published: false
+    statement: Not sold as a UHMWPE fabric.
+  in_uhmwpe_section:
+    decision: not-applicable
+    reasons: Not a UHMWPE fabric.
+  note: WaterField prints 15 oz on the Shinjuku and Traverse pages and 14 oz on the Tech Folio page. Each bag keeps
+    its own printed weight.
+  checks:
+    - date: '2026-12-11'
+      source: waterfield-tech-folio-backpack
+      basis: page
+      method: Maker material specification
+      fields:
+        - name_as_written
+heimplanet-dyecoshell-nylon:
+  name: Dyecoshell nylon
+  maker: HEIMPLANET
+  family: nylon
+  fibre: nylon
+  construction: Solution-dyed nylon yarn, PU coating inside, C6 DWR outside; denier not stated
+  uhmwpe_role: none
+  uhmwpe_content:
+    published: false
+    statement: Not sold as a UHMWPE fabric.
+  in_uhmwpe_section:
+    decision: not-applicable
+    reasons: Not a UHMWPE fabric.
+  checks:
+    - date: '2026-12-27'
+      source: heimplanet-commuter-pack-18l
+      basis: page
+      method: Maker material specification
+      fields:
+        - name_as_written
+heimplanet-dyecoshell-840d-660d-nylon:
+  name: Dyecoshell 840D x 660D nylon
+  maker: HEIMPLANET
+  family: nylon
+  fibre: nylon
+  construction: 840D x 660D spun-dyed nylon with a PU coating and DWR
+  uhmwpe_role: none
+  uhmwpe_content:
+    published: false
+    statement: Not sold as a UHMWPE fabric.
+  in_uhmwpe_section:
+    decision: not-applicable
+    reasons: Not a UHMWPE fabric.
+  checks:
+    - date: '2026-12-27'
+      source: heimplanet-transit-line-daypack-24l
+      basis: page
+      method: Maker material specification
+      fields:
+        - name_as_written
+robic-210d-recycled:
+  name: 210D recycled ROBIC
+  maker: Hyosung
+  family: nylon
+  fibre: recycled nylon
+  construction: 210D recycled Robic nylon, PFAS-free
+  uhmwpe_role: none
+  uhmwpe_content:
+    published: false
+    statement: Not sold as a UHMWPE fabric.
+  in_uhmwpe_section:
+    decision: not-applicable
+    reasons: Not a UHMWPE fabric.
+  checks:
+    - date: '2026-12-10'
+      source: gossamer-gear-aero-jet
+      basis: page
+      method: Maker material specification
+      fields:
+        - name_as_written
+robic-100d-recycled-riptide:
+  name: Riptide 100D recycled ROBIC ripstop
+  maker: Hyosung
+  family: nylon
+  fibre: recycled nylon
+  construction: 100D recycled Robic nylon ripstop, PFAS-free
+  uhmwpe_role: none
+  uhmwpe_content:
+    published: false
+    statement: Not sold as a UHMWPE fabric.
+  in_uhmwpe_section:
+    decision: not-applicable
+    reasons: Not a UHMWPE fabric.
+  checks:
+    - date: '2026-12-10'
+      source: gossamer-gear-piku-sling
+      basis: page
+      method: Maker material specification
+      fields:
+        - name_as_written
