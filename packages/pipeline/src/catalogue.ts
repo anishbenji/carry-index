@@ -99,6 +99,7 @@ const modelFile = z.object({
           .optional(),
         volume_l: volumeShape.nullable().optional(),
         expands_to_l: bagSchema.shape.capacityLitres.unwrap().optional(),
+        compresses_to_l: bagSchema.shape.capacityLitres.unwrap().optional(),
         weight_g: z.number().nullable().optional(),
       }),
     )
@@ -212,9 +213,11 @@ function parseModels(input: CatalogueInput, rule?: { category: string }): Parsed
     checkClassification(path, file.model);
     uniqueBuildIds(path, file.variants);
     // Every row, comparison rows included: `tools/validate.py` refuses the same ones.
-    for (const { id, volume_l: volume, expands_to_l: larger } of file.variants) {
+    for (const { id, volume_l: volume, expands_to_l: larger, compresses_to_l: smaller } of file.variants) {
       if (larger !== undefined && !(typeof volume === "number" && volume > 0 && larger > volume))
         throw new InputError(`${path}: build ${id}: expands_to_l must be larger than volume_l`);
+      if (smaller !== undefined && !(typeof volume === "number" && smaller < volume))
+        throw new InputError(`${path}: build ${id}: compresses_to_l must be smaller than volume_l`);
     }
     // One bag shows one range, which could not say which of its ends is the estimate.
     const volumes = file.variants.flatMap(({ volume_l: volume }) => volume ?? []);

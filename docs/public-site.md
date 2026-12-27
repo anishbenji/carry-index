@@ -293,12 +293,17 @@ fabric family notes) is in `src/pages.tsx`.
 - `src/weight/draw.ts` draws the same axes and marks for the still and live views. Shape identifies
   the class and colour identifies the fabric. The largest mark shows the lightest build.
   Builds of one bag at the same volume and weight share a mark, split into equal slices of their fabric colours.
+  An upright bar joins a bag's lightest and heaviest builds. A level bar joins the main volume of its first build that
+  changes size to a small mark at each other volume (`expandsTo`, `compressesTo`), and the readout gives them in words.
+  The bars and marks belong to the bag's one group, so a tap on any of them picks the bag. No name sits on a bar.
   Dashed guides run from red at the heavy end to green at the light end. Each caption sits nearest its
   own line and can turn sideways when the lines are close together. On a continuous scale a guide with no clear
   place for a caption is left out. A chart with a break keeps the visible parts of that guide without a caption.
-  `build/weight-scale.ts` sets the bounds and guides from the full list. If two neighbouring volumes differ by
+  `build/weight-scale.ts` sets the bounds and guides from the full list. The bounds come from the main volumes only: a
+  level bar that goes past them stops at the plot's edge. If two neighbouring volumes differ by
   at least 20 L, the last such gap gets a break. The strip starts 2 L above the smaller volume rounded up and
-  ends 5 L below the larger volume rounded down. It takes the space of 2 L. Grid lines and guides stop at its
+  ends 5 L below the larger volume rounded down. Where a bag's other volume lies further along that gap, the strip starts
+  there instead, so the mark is at its true place. It takes the space of 2 L. Grid lines and guides stop at its
   edges. Below its caption the strip is as free for names as the rest of the plot. Both sides keep the same spacing per litre. Filtering keeps the break in place, and the live region
   announces the omitted interval when the strip is in view.
   `/backpacks` draws the guides needed to bracket the bags. Metric guides run from 15 to 50 g/L in steps of 5,

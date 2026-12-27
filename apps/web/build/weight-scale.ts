@@ -45,13 +45,21 @@ function extent(bags: readonly BagRecord[], scale: Scale, showBreak: boolean) {
   // Keep two litres above and five below the neighbours, then compress the rest to a two-litre strip.
   const sizes = bags.flatMap((b) => b.builds.map((d) => d.litres)).sort((a, b) => a - b);
   const gap = showBreak ? sizes.findLastIndex((v, i) => v - (sizes[i - 1] ?? v) >= 20) : -1;
-  const from = gap < 0 ? 0 : Math.ceil(sizes[gap - 1] ?? 0) + 2;
-  const skip = gap < 0 ? 0 : Math.floor(sizes[gap] ?? 0) - 5 - from - 2;
+  const to = gap < 0 ? 0 : Math.floor(sizes[gap] ?? 0) - 7;
+  // A bag's other volumes never lengthen the axis, but the strip starts after them, so each mark is at its true size.
+  const from = Math.max(
+    gap < 0 ? 0 : Math.ceil(sizes[gap - 1] ?? 0) + 2,
+    ...bags
+      .flatMap((b) => b.sizes)
+      .filter((v) => v < to)
+      .map(Math.ceil),
+  );
+  const skip = to - from;
   return {
     from,
     skip,
     x0,
-    dx: Math.ceil(Math.max(...bags.map((b) => b.maxL))) + scale.pad - x0 - skip,
+    dx: Math.ceil(Math.max(...sizes)) + scale.pad - x0 - skip,
     low,
     dy: Math.ceil(Math.max(...bags.map((b) => b.maxG)) / 100) * 100 + 80 - low,
   };

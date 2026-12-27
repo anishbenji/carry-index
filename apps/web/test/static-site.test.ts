@@ -29,7 +29,7 @@ import { pagePath } from "../src/content-routes.ts";
 import { combinedListings, directorySections, TYPE_SECTIONS } from "../src/directory.ts";
 import { drawingViews, viewHang } from "../src/drawing-scale.ts";
 import { openingKey } from "../src/drawing-sets.ts";
-import { DRAWINGS, tiltedCss } from "../src/drawings.ts";
+import { DRAWINGS, DRAWN_HEIGHTS, tiltedCss } from "../src/drawings.ts";
 import { approvals, approvedDrawing } from "../src/HomePage.tsx";
 import {
   bagFabricPath,
@@ -277,7 +277,8 @@ const fabricIn = (catalogue: PublicCatalogue, fabric: string): PublicModel[] =>
     .map((model) => ({ ...model, builds: model.builds.filter((build) => build.fabric === fabric) }))
     .filter((model) => model.builds.length > 0);
 
-// Record after inspecting the two stills. Each pair is one intersection of painted outlines.
+// Record after inspecting the two stills. Each pair is one intersection of painted outlines. The owner approved those of
+// the marks at a bag's other volumes on 27 Dec 2026.
 const reviewedPhonePairs = [
   "able-carry-daily-plus-21l / aer-city-pack-pro-2-20l",
   "able-carry-daily-plus-21l / ctactical-ct15-lite",
@@ -292,6 +293,7 @@ const reviewedPhonePairs = [
   "aer-city-pack-pro-2-20l / rework-toshi-pack-20l-v2",
   "aer-city-pack-pro-2-24l / ctactical-ct15-lite",
   "aer-city-pack-pro-2-24l / matador-24l-adventure-pack",
+  "aer-city-pack-pro-2-24l / peak-design-travel-backpack-20l",
   "aer-city-pack-pro-2-24l / pioneer-carry-panda-pack",
   "aer-city-pack-pro-2-24l / pioneer-carry-panda-pack",
   "aer-city-pack-pro-2-24l / scarters-terminal-backpack-t2",
@@ -300,6 +302,7 @@ const reviewedPhonePairs = [
   "aer-travel-pack-4-28l / ctactical-ct15-plus",
   "aer-travel-pack-4-28l / ctactical-ct15-plus",
   "aer-travel-pack-4-35l / tortuga-travel-backpack-34l",
+  "almond-oak-25l-v1 / ula-dragonfly-30l",
   "almond-oak-25l-v2 / bellroy-venture-ready-pack-26l",
   "bellroy-transit-workpack-26l / thule-subterra-2-backpack-27l",
   "bellroy-venture-grab-pack-27l / cotopaxi-allpa-26l-daypack",
@@ -318,14 +321,17 @@ const reviewedPhonePairs = [
   "ctactical-ct15-plus / evergoods-civic-travel-bag-26l",
   "ctactical-ct15-plus / evergoods-civic-travel-bag-26l",
   "ctactical-ct15-plus / peak-design-travel-backpack-30l",
+  "ctactical-ct21-lite / fyro-tenax-22l",
   "ctactical-ct21-lite / mission-workshop-meridian-ls",
   "ctactical-ct21-lite / pioneer-carry-panda-pack-xl",
   "ctactical-ct21-lite / rework-toshi-pack-25l-v2",
   "ctactical-ct21-lite / thule-aion-travel-backpack-28l",
   "ctactical-ct21-lite / tomtoc-urbanex-t77-26l",
   "ctactical-ct21-plus / goruck-gr2-34l",
+  "ctactical-ct21-plus / peak-design-travel-backpack-30l",
   "ctactical-ct21-plus / troubadour-apex-travel-backpack-33l",
   "evergoods-civic-half-zip-22l / peak-design-travel-backpack-20l",
+  "evergoods-civic-half-zip-26l / fyro-tenax-22l",
   "evergoods-civic-half-zip-26l / pioneer-carry-panda-pack",
   "evergoods-civic-half-zip-26l / rework-toshi-pack-25l-v2",
   "evergoods-civic-panel-loader-24l / goruck-gr1-26l",
@@ -336,10 +342,14 @@ const reviewedPhonePairs = [
   "evergoods-mountain-panel-loader-22l / thule-subterra-2-backpack-21l",
   "evergoods-mountain-panel-loader-22l / ula-cicada-22l",
   "fyro-tenax-22l / pioneer-carry-threshold-pack",
+  "fyro-tenax-22l / rework-toshi-pack-25l-v2",
+  "fyro-tenax-22l / thule-aion-travel-backpack-28l",
+  "fyro-tenax-22l / tomtoc-urbanex-t77-26l",
   "fyro-tenax-22l / troubadour-apex-backpack-4-0-22l",
   "goruck-bullet-ruck-classic-15l / peak-design-city-backpack-15l",
   "goruck-bullet-ruck-laptop-16l / goruck-gr0-x-pac-16l",
   "goruck-bullet-ruck-laptop-16l / piorama-delta",
+  "matador-24l-adventure-pack / peak-design-travel-backpack-20l",
   "matador-24l-adventure-pack / rework-toshi-pack-25l-v2",
   "patagonia-black-hole-micro-mlc-22l / peak-design-city-backpack-22l",
   "patagonia-black-hole-micro-mlc-22l / ula-cicada-22l",
@@ -358,6 +368,7 @@ const reviewedWidePairs = [
   "aer-city-pack-2 / goruck-gr0-x-pac-16l",
   "aer-city-pack-2 / troubadour-apex-slim-backpack-16l",
   "aer-city-pack-pro-2-24l / matador-24l-adventure-pack",
+  "almond-oak-25l-v1 / ula-dragonfly-30l",
   "bellroy-venture-travel-pack-26l / tomtoc-urbanex-t77-26l",
   "ctactical-ct15-lite / dsptch-daypack",
   "ctactical-ct15-lite / pioneer-carry-threshold-pack",
@@ -365,7 +376,9 @@ const reviewedWidePairs = [
   "ctactical-ct15-lite / troubadour-apex-backpack-4-0-22l",
   "ctactical-ct15-lite / troubadour-apex-backpack-4-0-22l",
   "ctactical-ct15-plus / peak-design-travel-backpack-30l",
+  "ctactical-ct21-plus / peak-design-travel-backpack-30l",
   "evergoods-mountain-panel-loader-22l / peak-design-city-backpack-22l",
+  "fyro-tenax-22l / tomtoc-urbanex-t77-26l",
   "fyro-tenax-22l / troubadour-apex-backpack-4-0-22l",
   "goruck-bullet-ruck-laptop-16l / piorama-delta",
   "patagonia-black-hole-micro-mlc-22l / peak-design-city-backpack-22l",
@@ -2361,9 +2374,9 @@ describe("staticSite", () => {
   }, 30_000);
 
   /**
-   * Checks each drawn card on the lists: its height line is a version's height at its class's scale, every body is that
-   * tall, or as tall as the version's width makes a wide bag's, and stands on one line with the others of its row, and on
-   * the phone's strip with every other. Returns the pages checked.
+   * Checks each drawn card on the lists: its height line is a version's height, or the bag's `DRAWN_HEIGHTS` row, at its
+   * class's scale, every body is that tall, or as tall as the version's width makes a wide bag's, and stands on one line
+   * with the others of its row, and on the phone's strip with every other. Returns the pages checked.
    */
   function cardHeights(sources: ReadonlyMap<string, string>, { models } = realCatalogue()): string[] {
     const seen = new Set<string>();
@@ -2386,14 +2399,15 @@ describe("staticSite", () => {
         expect(line, `${file}: ${card.id}`).toBeGreaterThan(0);
         const front = card.querySelector(".view-front .im img");
         const { limit = 0, front: shape } = setOf.get(front?.getAttribute("src") ?? "") ?? {};
-        const versions = (models.find(({ slug }) => slug === card.getAttribute("data-model"))?.builds ?? []).flatMap(
-          ({ dimensionsMm: mm }) => {
-            if (!mm) return [];
-            const tall = (mm.height * 192) / limit;
-            const wide = shape?.aspect && mm.width > mm.height && (mm.width * 192) / limit / shape.aspect;
-            return [{ line: Math.round(tall), body: Math.round(wide || tall) }];
-          },
-        );
+        const slug = card.getAttribute("data-model") ?? "";
+        const versions = (models.find((model) => model.slug === slug)?.builds ?? []).flatMap(({ dimensionsMm: mm }) => {
+          if (!mm) return [];
+          // From the table, not the set's `drawnMm`, so a set that lost or changed its row fails.
+          const height = DRAWN_HEIGHTS[slug] ?? mm.height;
+          const tall = (height * 192) / limit;
+          const wide = shape?.aspect && mm.width > height && (mm.width * 192) / limit / shape.aspect;
+          return [{ line: Math.round(tall), body: Math.round(wide || tall) }];
+        });
         const bodies = versions.filter((version) => version.line === line).map(({ body }) => body);
         const body = versions.length
           ? bodies.find((most) => Math.abs(px(front) / (shape?.scale ?? 1) - most) <= 0.5)

@@ -273,7 +273,7 @@ async function load(root: Plot) {
     void render();
   };
   const target = (el: EventTarget | null) =>
-    Number((el as Element | null)?.closest<SVGGElement>("[data-point]")?.dataset.point ?? -1);
+    +((el as Element | null)?.closest<SVGGElement>("[data-point]")?.dataset.point ?? -1);
   svg.onpointermove = (e) => {
     if (!e.buttons && e.pointerType === "mouse" && target(e.target) !== hover) highlight(target(e.target));
   };
@@ -318,7 +318,9 @@ async function load(root: Plot) {
         id: s.bag.idx,
         d: Math.min(
           ...s.dots.map((d) => off(d.x, d.y)),
-          s.hasRange ? 2 + off(s.x, clamp(firstY, s.yTop, s.yBot)) : Infinity,
+          ...s.bars.map(
+            ({ x, y, w, h }) => 3.65 + off(clamp(firstX, x, x + w), clamp(firstY, y, y + h)),
+          ),
         ),
       }))
       .filter((a) => a.d < 11)

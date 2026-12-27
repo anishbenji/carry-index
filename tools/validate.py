@@ -12,8 +12,8 @@ from jsonschema import Draft202012Validator
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
 DATA = os.path.join(ROOT, 'data')
-EXTRA_FIGURES = ['expands_to_l', 'expands_to_dims_cm', 'packed.dims_cm', 'packed.weight_with_cord_g', 'shoulder_strap',
-                 'waist_fit']
+EXTRA_FIGURES = ['expands_to_l', 'compresses_to_l', 'expands_to_dims_cm', 'packed.dims_cm', 'packed.weight_with_cord_g',
+                 'shoulder_strap', 'waist_fit']
 TRACKED = ['name', 'price', 'release', 'volume_l', 'weight_g', 'dims_cm', 'laptop', 'opening', 'fabric.shell',
            'fabric.secondary', 'fabric.lining', 'fabric.base', 'made_in', 'warranty', 'colourways'] + EXTRA_FIGURES
 LAUNCH_CRITICAL = ['name', 'price', 'volume_l', 'weight_g', 'dims_cm']
@@ -170,6 +170,8 @@ def has_litres(variant):
 def check_expansion(variant, where, errors):
     if 'expands_to_l' in variant and not (has_litres(variant) and variant['expands_to_l'] > variant['volume_l']):
         errors.append(f'{where}: expands_to_l must be larger than volume_l')
+    if 'compresses_to_l' in variant and not (has_litres(variant) and variant['compresses_to_l'] < variant['volume_l']):
+        errors.append(f'{where}: compresses_to_l must be smaller than volume_l')
     if 'expands_to_dims_in' in variant and 'expands_to_dims_cm' not in variant:
         errors.append(f'{where}: expands_to_dims_in needs expands_to_dims_cm')
     if 'expands_to_dims_cm' in variant and not ('expands_to_l' in variant and variant.get('dims_cm')
