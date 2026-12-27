@@ -74,7 +74,7 @@ variants:
     source: backbone-matador-x-carryology-edx-ultra-launch
     basis: page
     method: "Launch release from Matador's PR agency, 30 Jul 2025"
-    fields: [name, volume_l, laptop]
+    fields: [name, volume_l, laptop, release]
     note: "Launch price US$210. As printed: EDX Ultra Messenger (10L) MSRP: $210."
   card:
     opens: null
