@@ -161,7 +161,7 @@ variants:
           - aer-tech-sling-3
       laptop_fits: null
       zips:
-        - words: YKK® zippers
+        - words: YKK zips
           basis: page
           source: aer-tech-sling-3
           read: '2026-12-11'
@@ -283,7 +283,7 @@ variants:
           - aer-tech-sling-3-x-pac
       laptop_fits: null
       zips:
-        - words: YKK® zippers
+        - words: YKK zips
           basis: page
           source: aer-tech-sling-3-x-pac
           read: '2026-12-11'

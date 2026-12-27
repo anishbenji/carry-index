@@ -136,7 +136,7 @@ variants:
         quote: Inside the Commuter Pack is a lined 15-inch laptop compartment
       laptop_fits: null
       zips:
-        - words: Nylon zippers with metal slides
+        - words: Nylon zips with metal slides
           basis: page
           source: heimplanet-commuter-pack-18l
           read: '2026-12-27'

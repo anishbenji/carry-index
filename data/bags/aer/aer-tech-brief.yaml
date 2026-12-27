@@ -156,7 +156,7 @@ variants:
           - aer-tech-brief
       laptop_fits: null
       zips:
-        - words: YKK® zippers
+        - words: YKK zips
           basis: page
           source: aer-tech-brief
           read: '2026-12-11'

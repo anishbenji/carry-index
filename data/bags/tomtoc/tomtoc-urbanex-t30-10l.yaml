@@ -54,7 +54,7 @@ model:
 variants:
   - id: tomtoc-urbanex-t30-10l-recycled-polyester
     name: UrbanEX-T30 Sling Bag 10L
-    short_name: 400D recycled polyester
+    short_name: 400D recycled polyester ripstop
     page: tomtoc-urbanex-t30-10l
     link:
       url: https://www.tomtoc.com/products/urbanex-t30-sling-bag
@@ -151,7 +151,7 @@ variants:
         quote: Padded laptop compartment fits up to 14" laptops
       laptop_fits: null
       zips:
-        - words: Premium YKK zippers
+        - words: Premium YKK zips
           basis: page
           source: tomtoc-urbanex-t30-10l
           read: '2026-12-10'
