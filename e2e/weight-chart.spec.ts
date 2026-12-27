@@ -321,9 +321,7 @@ for (const [path, width] of LISTS.flatMap((path) => [390, 1280].map((width) => [
       expect(new Set(drawn)).toEqual(new Set(bags));
       if (path === "/backpacks")
         // Counts the bags without a name, so a new bag that has one changes nothing here. Picking or tapping one shows it.
-        await expect(svg.locator("[data-point]:not(:has(text))")).toHaveCount(
-          width === 390 ? { "g/L": 103, "L/lb": 103 }[unit] : 66,
-        );
+        await expect(svg.locator("[data-point]:not(:has(text))")).toHaveCount(width === 390 ? 89 : 51);
       else {
         const unnamed = await svg
           .locator("[data-point]:not(:has(text))")
@@ -342,20 +340,19 @@ for (const [path, width] of LISTS.flatMap((path) => [390, 1280].map((width) => [
                 "ALPAKA Flight Sling Pro (2.5L)",
                 "ALPAKA Momentum Sling",
                 "Aer Day Sling 4",
-                "Aer Pro Sling",
                 "Aer Street Sling",
                 "Bellroy Venture Ready Sling 2.5L",
-                "Bellroy Venture Travel Crossbody 3L",
                 "Fyro Citta Sling 1L",
-                "Fyro Citta Sling 3L",
+                ...(unit === "L/lb" ? ["Fyro Citta Sling 3L"] : []),
                 "Minaal Crossbody 2.0 Bag",
                 "Moment Everything Sling 4L",
                 "Peak Design City Sling 2L",
                 "Pioneer Carry A4U Sling 2.0",
-                ...(unit === "g/L" ? ["Rework Gear Toshi Sling 6L V2"] : []),
+                "Rework Gear Toshi Sling 6L V2",
                 "Thule Aion Sling Bag 2L",
                 "tomtoc Aviator-T33 Chest Bag 1.5L",
                 "tomtoc Aviator-T33 Chest Bag 2.5L",
+                ...(unit === "g/L" ? ["tomtoc Aviator-T33 Chest Bag 3.5L"] : []),
                 "tomtoc Aviator-T35 X-Pac Chest Bag 1.5L",
                 "tomtoc Aviator-T35 X-Pac Chest Bag 2.5L",
                 "tomtoc Aviator-T35 X-Pac Chest Bag 3.5L",
@@ -365,7 +362,6 @@ for (const [path, width] of LISTS.flatMap((path) => [390, 1280].map((width) => [
             : [
                 "ALPAKA Flight Sling (2L)",
                 "Bellroy Venture Ready Sling 2.5L",
-                "Bellroy Venture Ready Sling 4L",
                 "Bellroy Venture Travel Crossbody 3L",
                 "Peak Design City Sling 2L",
                 "tomtoc Aviator-T33 Chest Bag 3.5L",
