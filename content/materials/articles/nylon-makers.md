@@ -8,7 +8,7 @@ Some makers name a nylon of their own, such as Versa Shell or Axoflux. Others us
 
 **Axoflux:** a recycled, PFAS-free fabric family. The 210D and 400D ripstops are recycled nylon. The 300D and 600D are polyester *(maker claim)* [^1][^2][^3][^4]. Some Flight Slings are lined with a nylon version, Axoflux X-Grid 210D *(maker claim)* [^5].
 
-## Arc'teryx {#arcteryx}
+## Arc\'teryx {#arc-teryx}
 
 - **630D CORDURA plain weave nylon:** 320 gsm, with a water-repellent finish *(maker claim)* [^6].
 
