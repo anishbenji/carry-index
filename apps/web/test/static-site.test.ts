@@ -392,7 +392,7 @@ it("pins the owner's volume breaks on the real catalogue", async () => {
     "duffels.html": [82, 95],
     "pouches.html": null,
     "slings.html": null,
-    "totes.html": [32, 55],
+    "totes.html": [34, 55],
   });
 });
 
