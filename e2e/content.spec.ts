@@ -114,7 +114,14 @@ test("sitemap.xml lists home, the listing, every public bag page and every conte
   for (const path of new Set([...paths, "/bags", "/backpacks"])) {
     const response = await page.request.get(path);
     expect(response.status(), path).toBe(200);
-    const images = [...(await response.text()).matchAll(/<meta property="og:image" content="([^"]+)">/g)];
+    const html = await response.text();
+    // The gate after a deploy refuses any other query on the site's own addresses.
+    const queries = [...html.matchAll(/ src="([^"]+)"/g)]
+      .map((found) => new URL(found[1] ?? "", ORIGIN))
+      .filter((url) => url.origin === ORIGIN && url.search !== "")
+      .filter((url) => !(url.pathname.startsWith("/drawings/") && /^\?v=[0-9a-f]{6}$/.test(url.search)));
+    expect(queries.map(String), path).toEqual([]);
+    const images = [...html.matchAll(/<meta property="og:image" content="([^"]+)">/g)];
     expect(images, path).toHaveLength(1);
     const url = images[0]?.[1] ?? "";
     expect(url, path).toMatch(/^https:\/\/carryjournal\.com\/assets\/og-[0-9a-f]{12}\.png$/);
