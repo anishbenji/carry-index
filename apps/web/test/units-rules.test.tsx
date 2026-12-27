@@ -164,6 +164,48 @@ describe("rule 2: only what is missing is converted, and it is marked converted 
       }
     });
 
+    it("says the source's units, not the maker's, for a weight another source gives", () => {
+      const others = oursInPounds.map((m) => ({
+        ...m,
+        builds: m.builds.map((b) => ({
+          ...b,
+          ...(b.weightGrams === 1234 && { weightFrom: "other-source" as const }),
+          otherBuilds: b.otherBuilds.map((o) =>
+            o.weightGrams === 1234
+              ? {
+                  ...o,
+                  weightFrom: "other-source" as const,
+                  imperialWeight: { pounds: 2.72, asPrinted: null, converted: true },
+                }
+              : o,
+          ),
+        })),
+      }));
+      const table = mount(() => (
+        <BackpacksPage fabric={FABRIC_PAGES[0]} models={others} references={CATALOGUE.references} drawings={{}} />
+      ));
+      try {
+        // Another bag's grams there are converted from its maker's pounds.
+        expect(text(table.root.querySelector("#table > .sub"))).toBe(
+          "* Converted from the maker’s or source’s own units.",
+        );
+      } finally {
+        table.done();
+      }
+      const bag = mount(() => <BagPage model={others[0] as PublicModel} drawing={undefined} {...FROM_CATALOGUE} />);
+      try {
+        expect(text(bag.root.querySelector(".builds-sec > .sub.u-i"))).toBe("* Converted from the source’s own units.");
+        const notes = [...bag.root.querySelectorAll(".specs .sub.u-i")].map(text);
+        expect(notes).toContain("converted from the source’s grams");
+        expect(notes).not.toContain("converted from the maker’s grams");
+        const lines = [...bag.root.querySelectorAll(".gl-o")].map(text).join(" ");
+        expect(lines).toContain("converted from the source’s grams");
+        expect(lines).not.toContain("converted from the maker’s grams");
+      } finally {
+        bag.done();
+      }
+    });
+
     it("marks pounds converted from the maker's grams in imperial only, in the comparison table and on the bag page", () => {
       const { root, done } = mount(() => (
         <BackpacksPage fabric={FABRIC_PAGES[0]} models={oursInPounds} references={CATALOGUE.references} drawings={{}} />

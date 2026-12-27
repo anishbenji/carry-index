@@ -68,12 +68,14 @@ const sectionFile = z.object({
 });
 // A build's `units` block (README-data.md): each figure as the maker prints it or as we converted it.
 const from = z.enum(["maker", "converted"]);
+// A weight may also be a review's or a shop's, where neither the maker nor we took it.
+const weightFrom = z.enum(["maker", "other-source", "converted"]);
 const triple = z.tuple([z.number().positive(), z.number().positive(), z.number().positive()]);
 const unitsShape = z.object({
   weight: z
     .object({
-      metric: z.object({ g: z.number().positive().optional(), from }),
-      imperial: z.object({ lb: z.number().positive(), shown: z.string().optional(), from }).optional(),
+      metric: z.object({ g: z.number().positive().optional(), from: weightFrom }),
+      imperial: z.object({ lb: z.number().positive(), shown: z.string().optional(), from: weightFrom }).optional(),
     })
     .optional(),
   dims: z
@@ -560,6 +562,10 @@ function imperialWeightOf(variant: Variant, grams: number, where: string): Publi
   if (imperial.from === "converted" && units.metric.from === "converted") {
     throw new InputError(`${field} marks both systems converted`);
   }
+  const sources = [units.metric.from, imperial.from];
+  if (sources.includes("maker") && sources.includes("other-source")) {
+    throw new InputError(`${field} mixes the maker's figure with another source's`);
+  }
   if (!decimals(imperial.lb, 2)) throw new InputError(`${field}.imperial.lb has more than two decimals`);
   let asPrinted: string | null = null;
   // The maker's own figure in pounds: its ounces when it prints them, so grams are never worked out from pounds that
@@ -593,6 +599,14 @@ function imperialWeightOf(variant: Variant, grams: number, where: string): Publi
     throw new InputError(`${field}.imperial.${asPrinted === null ? "lb" : "shown"} is far from weight_g`);
   }
   return { pounds: imperial.lb, asPrinted, converted: imperial.from === "converted" };
+}
+
+function weightFromOf({ units, record }: Variant, where: string): Pick<PublicBuild, "weightFrom"> {
+  if (![units?.weight?.metric.from, units?.weight?.imperial?.from].includes("other-source")) return {};
+  // No page credits a comparison-only version's weight, so nothing would name the source.
+  if (record === "comparison")
+    throw new InputError(`${where}: a comparison-only version cannot take its weight from another source`);
+  return { weightFrom: "other-source" };
 }
 
 /**
@@ -1023,6 +1037,10 @@ function buildOf(
   const checked = (c: { date: string; ref: SourceRef } | undefined) =>
     c ? { name: c.ref.name, url: c.ref.url, checked: c.date, ...copyOf(c.ref.archived) } : null;
   const weight = sourced("weight_g", true);
+  if (weightFromOf(variant, where).weightFrom && (!weight || weight.ref.kind.startsWith("maker-")))
+    throw new InputError(
+      `${where}: weight_g is from another source, but the check it is credited to is missing or the maker's`,
+    );
   const estimated = isEstimate(variant.volume_l);
   const unpublished = estimated || bag.capacityLitres === null;
   if (unpublished) {
@@ -1143,6 +1161,7 @@ function buildOf(
       dimensions: variant.units?.dims?.metric.from === "converted",
     },
     imperialWeight: imperialWeightOf(variant, bag.weightGrams, where),
+    ...weightFromOf(variant, where),
     dimensionsInches: dimensionsInchesOf(variant, dimensionsMm, where),
     // A rate worked out from an estimate would read as precise and could rank first, so there is none.
     gramsPerLitre: bag.capacityLitres === null || estimated ? null : gramsPerLitre(bag.weightGrams, bag.capacityLitres),
@@ -1157,6 +1176,7 @@ function buildOf(
         differenceGrams: bag.weightGrams - (other.weight_g as number),
         converted: other.units?.weight?.metric.from === "converted",
         imperialWeight: imperialWeightOf(other, other.weight_g as number, `${file.path}: build ${other.id}`),
+        ...weightFromOf(other, `${file.path}: build ${other.id}`),
         comparisonOnly: other.record === "comparison",
       })),
   };
