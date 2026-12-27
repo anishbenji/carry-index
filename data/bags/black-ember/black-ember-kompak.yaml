@@ -144,7 +144,7 @@ variants:
       luggage_pass_through: null
   - id: black-ember-kompak-cordura-velocity
     name: KOMPAK - CORDURA® RN66 VELOCITY (limited edition)
-    short_name: CORDURA nylon, limited edition
+    short_name: CORDURA nylon
     page: black-ember-kompak-ember-orange
     link:
       url: https://blackember.com/products/kompak-ember-orange
