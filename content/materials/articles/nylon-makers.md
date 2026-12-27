@@ -103,8 +103,8 @@ In 2019 Carryology reported that EVERGOODS uses INVISTA's nylon 6,6 without the 
 
 ## Tortuga {#tortuga}
 
-- **630D CORDURA re/cor RN6 nylon:** a recycled nylon 6 *(maker claim)* [^59].
+- **630D CORDURA re/cor RN6 nylon:** a recycled nylon 6 *(maker claim)* [^59][^60].
 
 ## ULA Equipment {#ula}
 
-Its standard fabric is 400 ROBIC, a nylon ripstop with a 3-pass PU coat and a C0 DWR *(maker claim)* [^60]. ULA describes its ROBIC as 420D *(maker claim)* [^61]. The ROBIC versions of the Dragonfly [30L](/bags/ula-dragonfly-30l) and [36L](/bags/ula-dragonfly-36l) use it in most colours, and 330D ROBIC in Brushed Green *(maker claim)* [^62][^63].
+Its standard fabric is 400 ROBIC, a nylon ripstop with a 3-pass PU coat and a C0 DWR *(maker claim)* [^61]. ULA describes its ROBIC as 420D *(maker claim)* [^62]. The ROBIC versions of the Dragonfly [30L](/bags/ula-dragonfly-30l) and [36L](/bags/ula-dragonfly-36l) use it in most colours, and 330D ROBIC in Brushed Green *(maker claim)* [^63][^64].

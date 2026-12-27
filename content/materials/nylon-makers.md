@@ -2,7 +2,7 @@
 
 Page: `/fabrics/nylon-makers` · written 26 Dec 2026.
 
-## Sources (63, numbered as on the page)
+## Sources (64, numbered as on the page)
 
 1. [ALPAKA — Materials](https://alpakagear.com/pages/materials)
 2. [ALPAKA — Flight Sling Pro](https://alpakagear.com/en-de/products/flight-sling-pro-2-5l)
@@ -63,7 +63,8 @@ Page: `/fabrics/nylon-makers` · written 26 Dec 2026.
 57. [Thule — Subterra 2 Convertible Carry-On 40L](https://www.thule.com/en-us/luggage/carry-on-luggage/thule-subterra-convertible-carry-on-_-3205057)
 58. [Topo Designs — Global Pro Backpack](https://topodesigns.com/products/global-pro-backpack-black)
 59. [Tortuga — Expandable Backpack](https://www.tortugabackpacks.com/products/expandable-backpack)
-60. [ULA Equipment — Our Fabrics (fabrics page)](https://www.ula-equipment.com/fabrics/) — modified 2 Jan 2026
-61. [ULA Equipment — What's the difference between Ultra and Robic fabrics](https://www.ula-equipment.com/2025/03/05/whats-the-difference-between-ultra-and-robic-fabrics) — 5 Mar 2025
-62. [ULA Equipment — Dragonfly 30L](https://www.ula-equipment.com/product/dragonfly/)
-63. [ULA Equipment — Dragonfly 36L](https://www.ula-equipment.com/product/36l-robic-dragonfly/)
+60. [CORDURA — re/cor](https://cordura.com/RECOR)
+61. [ULA Equipment — Our Fabrics (fabrics page)](https://www.ula-equipment.com/fabrics/) — modified 2 Jan 2026
+62. [ULA Equipment — What's the difference between Ultra and Robic fabrics](https://www.ula-equipment.com/2025/03/05/whats-the-difference-between-ultra-and-robic-fabrics) — 5 Mar 2025
+63. [ULA Equipment — Dragonfly 30L](https://www.ula-equipment.com/product/dragonfly/)
+64. [ULA Equipment — Dragonfly 36L](https://www.ula-equipment.com/product/36l-robic-dragonfly/)
