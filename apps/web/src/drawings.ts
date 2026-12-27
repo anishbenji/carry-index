@@ -217,6 +217,22 @@ export const DRAWINGS: Readonly<Record<string, string>> = {
   "boundary-supply-errant-mkii-x-pac-20l": "boundary-supply-errant-mkii-x-pac-20l",
   "dsptch-cinch-tote-25l": "dsptch-cinch-tote-25l",
   "dsptch-corpsware-market-tote-20l": "dsptch-corpsware-market-tote-20l",
+  "alpaka-bravo-backpack-23l": "alpaka-bravo-backpack-23l",
+  "alpaka-bravo-brief-14": "alpaka-bravo-brief-14",
+  "alpaka-bravo-brief-16": "alpaka-bravo-brief-16",
+  "alpaka-bravo-sling-max-v2": "alpaka-bravo-sling-max-v2",
+  "alpaka-bravo-tote-v2-12l": "alpaka-bravo-tote-v2-12l",
+  "alpaka-bravo-tote-v2-14l": "alpaka-bravo-tote-v2-14l",
+  "alpaka-bravo-totepack": "alpaka-bravo-totepack",
+  "alpaka-flow-satchel-2l": "alpaka-flow-satchel-2l",
+  "alpaka-flow-satchel-4l": "alpaka-flow-satchel-4l",
+  "alpaka-flow-satchel-10l": "alpaka-flow-satchel-10l",
+  "alpaka-flow-totepack": "alpaka-flow-totepack",
+  "alpaka-metro-backpack-12l": "alpaka-metro-backpack-12l",
+  "alpaka-metro-backpack-pro-v2": "alpaka-metro-backpack-pro-v2",
+  "alpaka-metro-crossbody": "alpaka-metro-crossbody",
+  "alpaka-metro-sling-v2": "alpaka-metro-sling-v2",
+  "alpaka-metro-sling-max": "alpaka-metro-sling-max",
 };
 
 /** Required unless `BODY_CENTRES` declares one absent (`absentViews`). */
@@ -1268,6 +1284,76 @@ export const BODY_BOXES: Readonly<Record<string, BodyBoxes>> = {
     front: [12, 566, [50, 562, 1408, 578]],
     back: [11, 463, [56, 608, 1496, 565]],
   },
+  "alpaka-bravo-backpack-23l": {
+    front: [75, 892, [0, 0, 640, 920]],
+    side: [72, 948, [0, 0, 790, 980]],
+    back: [69, 935, [0, 0, 700, 966]],
+  },
+  "alpaka-bravo-brief-14": {
+    front: [199, 690, [94, 215, 820, 713]],
+    back: [194, 697, [97, 267, 838, 720]],
+  },
+  "alpaka-bravo-brief-16": {
+    front: [161, 523, [237, 281, 574, 539]],
+    back: [228, 703, [167, 265, 783, 727]],
+  },
+  "alpaka-bravo-sling-max-v2": {
+    front: [16, 546, [0, 0, 796, 564]],
+    side: [17, 546, [0, 0, 370, 566]],
+    back: [27, 489, [0, 0, 742, 532]],
+  },
+  "alpaka-bravo-tote-v2-12l": {
+    front: [460, 968, [150, 97, 768, 1002]],
+    back: [446, 944, [171, 107, 730, 975]],
+  },
+  "alpaka-bravo-tote-v2-14l": {
+    front: [423, 918, [171, 141, 720, 948]],
+    back: [407, 905, [178, 144, 705, 934]],
+  },
+  "alpaka-bravo-totepack": {
+    front: [216, 1318, [0, 0, 900, 1360]],
+    side: [201, 1312, [0, 0, 560, 1350]],
+    back: [193, 1291, [0, 0, 940, 1330]],
+  },
+  "alpaka-flow-satchel-10l": {
+    front: [71, 895, [15, 30, 1210, 926]],
+    side: [107, 1029, [45, 50, 730, 1062]],
+    back: [70, 897, [21, 35, 1210, 926]],
+  },
+  "alpaka-flow-satchel-2l": {
+    front: [392, 660, [0, 10, 460, 680]],
+    back: [175.6, 660.3, [0, 10, 780, 720]],
+  },
+  "alpaka-flow-satchel-4l": {
+    front: [8, 253, [317, 283, 548, 262]],
+    back: [169.2, 596.9, [104, 282, 798, 638]],
+  },
+  "alpaka-flow-totepack": {
+    front: [68, 621, [283, 103, 642, 641]],
+    back: [417, 1030, [184, 5, 680, 1141]],
+  },
+  "alpaka-metro-backpack-12l": {
+    front: [58, 754, [0, 0, 518, 778]],
+    side: [80, 963, [0, 0, 875, 992]],
+    back: [52, 857, [0, 0, 666, 886]],
+  },
+  "alpaka-metro-backpack-pro-v2": {
+    front: [20, 433, [0, 0, 318, 452]],
+    side: [50, 985, [0, 0, 664, 1016]],
+    back: [77, 965, [0, 0, 660, 996]],
+  },
+  "alpaka-metro-crossbody": {
+    front: [29, 859, [257, 219, 484, 886]],
+    back: [31, 889, [184, 159, 580, 988]],
+  },
+  "alpaka-metro-sling-max": {
+    front: [91, 978, [151, 8, 722, 1008]],
+    back: [69, 685, [228, 216, 550, 708]],
+  },
+  "alpaka-metro-sling-v2": {
+    front: [66, 685, [253, 266, 531, 706]],
+    back: [70, 658, [243, 271, 514, 679]],
+  },
 };
 
 /** Where a view's width or depth line is centred: `[centre, width]`, the body's middle and the viewBox's width it was
@@ -1506,6 +1592,22 @@ export const BODY_CENTRES: Readonly<
   "dsptch-corpsware-market-tote-20l": { front: [587, 1174], side: [240, 449], back: [309, 618] },
   "evergoods-civic-access-sling-2l": { front: [708, 1429], side: null, back: [869, 1975] },
   "evergoods-mountain-hip-pack-3-5l": { front: [702, 1408], side: null, back: [673, 1496] },
+  "alpaka-bravo-backpack-23l": { front: [319, 640], side: [229, 790], back: [349, 700] },
+  "alpaka-bravo-brief-14": { front: [429, 820], side: null, back: [400, 838] },
+  "alpaka-bravo-brief-16": { front: [292, 574], side: null, back: [375, 783] },
+  "alpaka-bravo-sling-max-v2": { front: [397, 796], side: [176, 370], back: [369, 742] },
+  "alpaka-bravo-tote-v2-12l": { front: [380, 768], side: null, back: [360, 730] },
+  "alpaka-bravo-tote-v2-14l": { front: [362, 720], side: null, back: [351, 705] },
+  "alpaka-bravo-totepack": { front: [446, 900], side: [270, 560], back: [478, 940] },
+  "alpaka-flow-satchel-10l": { front: [608, 1210], side: [286, 730], back: [599, 1210] },
+  "alpaka-flow-satchel-2l": { front: [228, 460], side: null, back: [393, 780] },
+  "alpaka-flow-satchel-4l": { front: [287, 548], side: null, back: [399, 798] },
+  "alpaka-flow-totepack": { front: [321, 642], side: null, back: [333, 680] },
+  "alpaka-metro-backpack-12l": { front: [259, 518], side: [249, 875], back: [354, 666] },
+  "alpaka-metro-backpack-pro-v2": { front: [158, 318], side: [267, 664], back: [327, 660] },
+  "alpaka-metro-crossbody": { front: [244, 484], side: null, back: [346, 580] },
+  "alpaka-metro-sling-max": { front: [361, 722], side: null, back: [276, 550] },
+  "alpaka-metro-sling-v2": { front: [264, 531], side: null, back: [256, 514] },
 };
 
 /** The views a set's `BODY_CENTRES` row declares it does not have. */
@@ -1633,6 +1735,14 @@ export const BODY_EDGES: Readonly<Record<string, BodyEdges>> = {
   "dsptch-corpsware-market-tote-20l": [25, 1149],
   "evergoods-civic-access-sling-2l": [46, 1371],
   "evergoods-mountain-hip-pack-3-5l": [57, 1347],
+  "alpaka-bravo-brief-14": [66, 797],
+  "alpaka-bravo-brief-16": [27, 557],
+  "alpaka-bravo-sling-max-v2": [20, 773],
+  "alpaka-bravo-tote-v2-12l": [63, 696],
+  "alpaka-bravo-tote-v2-14l": [64, 659],
+  "alpaka-flow-satchel-10l": [87, 1128],
+  "alpaka-flow-satchel-2l": [61, 394],
+  "alpaka-flow-satchel-4l": [97, 477],
 };
 
 /** Throws unless the body's edges stand either side of its recorded middle, evenly to within 1 % of its width. */
@@ -1701,6 +1811,8 @@ export const DRAWING_FAMILIES: readonly {
     bags: ["peak-design-everyday-sling-3l", "peak-design-everyday-sling-6l", "peak-design-everyday-sling-10l"],
   },
   { limit: 600, bags: ["bellroy-classic-messenger-6l", "bellroy-classic-messenger-13l"] },
+  { limit: 600, bags: ["alpaka-bravo-brief-14", "alpaka-bravo-brief-16"] },
+  { limit: 600, bags: ["alpaka-flow-satchel-2l", "alpaka-flow-satchel-4l", "alpaka-flow-satchel-10l"] },
 ];
 
 /**
