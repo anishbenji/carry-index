@@ -5,11 +5,13 @@ import type { Problem } from "./problems.ts";
 import type { ManifestEntry } from "./seal.ts";
 
 type Asset = { url: string; integrity: string };
+/** A bag's versions by its slug; one that isn't measured is null. */
+type Versions = Record<string, unknown[]>;
 
 /**
  * What is wrong with the airline files as a set, once the allow-list has passed each alone. The one summary names every
- * other airline file by its digest, and each of its bags is in the file where the page looks for it and nowhere else. A
- * site without airline files has nothing to check. `read` gives a sealed file's text.
+ * other airline file by its digest, and each of its bags is in the file where the page looks for it and nowhere else,
+ * with the same versions measured. A site without airline files has nothing to check. `read` gives a sealed file's text.
  */
 export function airlineProblems(manifest: readonly ManifestEntry[], read: (path: string) => string): Problem[] {
   const files = manifest.filter(({ path }) => allowListRow(path)?.kind.startsWith("airline "));
@@ -18,7 +20,7 @@ export function airlineProblems(manifest: readonly ManifestEntry[], read: (path:
   const [main, second] = files.filter(({ path }) => allowListRow(path)?.kind === "airline summary");
   if (!main || second) return problems(files.map(({ path }) => path));
 
-  const { models, rules, sizes }: { models: object; rules: Asset; sizes?: Asset[] } = JSON.parse(read(main.path));
+  const { models, rules, sizes }: { models: Versions; rules: Asset; sizes?: Asset[] } = JSON.parse(read(main.path));
   const named = [rules, ...(sizes ?? [])].map(({ url, integrity }) => ({ path: url.slice(1), integrity }));
   const bad = files
     .filter(({ path, sha256 }) => {
@@ -35,18 +37,19 @@ export function airlineProblems(manifest: readonly ManifestEntry[], read: (path:
   if (bad.length) return problems(bad);
 
   const [{ path: rulesPath }, ...parts] = named as [(typeof named)[number], ...typeof named];
-  const { bags }: { bags?: object } = JSON.parse(read(rulesPath));
+  const { bags }: { bags?: Versions } = JSON.parse(read(rulesPath));
   // A build from before the sizes had files of their own keeps every bag in the rules, and one from after it none.
   if (!bags === !sizes) return problems([rulesPath]);
   const holding = bags
     ? [{ path: rulesPath, bags }]
     : parts.map(({ path }) => ({ path, bags: JSON.parse(read(path)) }));
-  const slugs = Object.keys(models);
+  const measured = (bags: [string, unknown[]][]) =>
+    Object.fromEntries(bags.map(([slug, versions]) => [slug, versions.map((version) => version !== null)]));
   return problems(
     holding
       .filter(({ bags }, i) => {
-        const due = slugs.filter((slug) => sizesFile(slug, holding.length) === i);
-        return !isDeepStrictEqual(new Set(Object.keys(bags)), new Set(due));
+        const due = Object.entries(models).filter(([slug]) => sizesFile(slug, holding.length) === i);
+        return !isDeepStrictEqual(measured(Object.entries(bags)), measured(due));
       })
       .map(({ path }) => path),
   );
