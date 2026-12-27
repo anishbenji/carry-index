@@ -14,8 +14,7 @@
    with different other volumes: one bar could not be right for both.
 3. The axes come from the main volumes only, so a large volume never squeezes the other bags. A bar that goes past the
    end of the axis stops at the plot's edge.
-4. The omitted part of an axis starts no earlier than the last such volume before it. On `/backpacks` it is 45 to 65 L,
-   which was 44 to 65 L.
+4. The omitted part of an axis starts no earlier than the last such volume before it.
 5. No bag's name sits on a bar. The marks that newly touch another bag's marks were approved with the pictures, and the
    tests list each pair.
 6. A build can hold a smaller stated volume, `compresses_to_l` ([units](../../units.md)). Only the chart shows it.
