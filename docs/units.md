@@ -125,7 +125,7 @@ checks:
 The newest check that names `volume_l` must be a reading of the maker's page, and its date says when that page gave no
 volume. A field left out or empty, a zero or any other word stops the build. The bag page reads "Volume: Not stated".
 The version has no weight per litre, is in no volume filter, size group or chart, and sorts last by either figure. It
-cannot carry `expands_to_l`.
+cannot carry `expands_to_l` or `compresses_to_l`.
 
 A review, a shop or another site may give the volume of that exact version. Then `volume_l` is that figure and its check
 names that source, as for weight, and the bag page credits it: "3 L per Example Reviews". A volume read on the maker's
@@ -140,13 +140,13 @@ one out.
 volume_l: { estimate: 1.7 }
 ```
 
-It needs the same check of the maker's page as a volume that is not stated, and cannot carry `expands_to_l`. Every version
-of a bag has the same estimate, or none has one. It reads "about 1.7 L" wherever it shows, and the bag page's source line is
-"our estimate", never the maker or a reviewer. The words are in one place, `ESTIMATE` in `apps/web/src/format.ts`. An estimate
-counts in sorting, filters, size groups and charts. It gives no weight per litre: a rate worked out from an estimate
-would look exact and could rank first.
+It needs the same check of the maker's page as a volume that is not stated, and cannot carry `expands_to_l` or
+`compresses_to_l`. Every version of a bag has the same estimate, or none has one. It reads "about 1.7 L" wherever it
+shows, and the bag page's source line is "our estimate", never the maker or a reviewer. The words are in one place,
+`ESTIMATE` in `apps/web/src/format.ts`. An estimate counts in sorting, filters, size groups and charts. It gives no
+weight per litre: a rate worked out from an estimate would look exact and could rank first.
 
-### Expanded volume
+### Expanded and compressed volume
 
 A build that expands can give the maker's larger figure beside its volume. Both are in litres, as printed.
 
@@ -158,7 +158,13 @@ as_written:
 ```
 
 The larger figure must be more than `volume_l`, and its check names `expands_to_l`. It reads "expands to 65 L" beside
-the volume in both unit systems. Weight per litre, ranks, sorting, filters and charts use `volume_l` only.
+the volume in both unit systems.
+
+A build that also packs down to a stated smaller volume gives it as `compresses_to_l`, which must be less than `volume_l`
+and is checked under that name. Only the weight chart shows it: "35 L, compresses to 30 L, expands to 45 L".
+
+Weight per litre, ranks, sorting and filters use `volume_l` only, and so does a bag's main mark on a chart. A level bar
+joins that mark to a small one at each of its other volumes.
 
 Where the maker also gives the outside at that volume, a bag with one version can hold it, checked as
 `expands_to_dims_cm`, with the maker's inches where it prints them (`expands_to_dims_in`), else ours to one decimal:
@@ -238,7 +244,7 @@ and CSS shows one.
 | Dimensions (H × W × D) | centimetres: as the maker prints them (`48.2 cm`, `46 cm`), to the whole centimetre when converted from the maker's inches (`47 cm`) | the maker's own inches as printed (`19.25 in`, `18 in`); ours, from millimetres, to 1 decimal (`20.5 in`) | Yes |
 | Laptop size | inches as the maker gives it: `16″`, `15.5″` | the same | **No** (rule 5) |
 | Price | on a bag's card and page, the maker's currency, with a rough USD figure for other currencies, e.g. `₹5,999 (about $60)`; everywhere else (a list's price range, the comparison table), that dollar figure alone: `$60` | the same | **No** (rule 5) |
-| Chart | volume across in litres, weight up in grams every 100 g on the slings, totes, duffels and pouches charts and every 200 g elsewhere by default (zoomed interactive charts pick another step), lines at whole grams per litre (110 to 15 on backpacks and fabric pages, `COMPACT_LINES` from 1,000 to 10 on slings, totes, duffels and pouches) | volume across in litres, weight up in pounds every quarter pound on the slings, totes, duffels and pouches charts and every half pound elsewhere by default (zoomed interactive charts pick another step), lines at whole litres per pound (4 to 28 on backpacks and fabric pages, `COMPACT_LINES` from 1 to 45 on slings, totes, duffels and pouches, F-3) | Weight axis and line labels |
+| Chart | volume across in litres, weight up in grams every 100 g on the slings, totes, duffels and pouches charts and every 200 g elsewhere by default (zoomed interactive charts pick another step), lines at whole grams per litre (110 to 15 on backpacks and fabric pages, `COMPACT_LINES` from 1,000 to 7 on slings, totes, duffels and pouches) | volume across in litres, weight up in pounds every quarter pound on the slings, totes, duffels and pouches charts and every half pound elsewhere by default (zoomed interactive charts pick another step), lines at whole litres per pound (4 to 28 on backpacks and fabric pages, `COMPACT_LINES` from 1 to 65 on slings, totes, duffels and pouches, F-3) | Weight axis and line labels |
 | Title block | `litres · grams` | `litres · pounds` | Weight only |
 
 - **Marked converted (rule 2).** A card says "converted from the maker's pounds" or "converted from the maker's inches"
