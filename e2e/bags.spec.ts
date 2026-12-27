@@ -3,6 +3,7 @@ import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import { isBackpack } from "../apps/web/build/later-cards.ts";
 import { CARDS_IN_HTML } from "../apps/web/src/routes.ts";
+import { inBand } from "./charted-bags.ts";
 import { approvedViews, exportedModels } from "./drawing-catalogue.ts";
 import { comparisonOf, gotoReady, listCount, paged, watch } from "./ready.ts";
 
@@ -35,16 +36,26 @@ async function gotoLate(page: Page, path: string): Promise<void> {
   release();
   await expect(page.locator("[data-facets][data-ready]")).toBeVisible();
 }
+/** The least and most litres of each version shown, from `22`, `35-45` or `35,30-45`. */
 const litres = (page: Page) =>
-  rows(page).evaluateAll((found) =>
-    found
-      .flatMap((row) => [...row.querySelectorAll("[data-vol]"), row])
-      .filter(
-        (el): el is HTMLElement =>
-          el instanceof HTMLElement && el.dataset.vol !== undefined && el.offsetParent !== null,
-      )
-      .map((el) => Number(el.dataset.vol)),
-  );
+  rows(page)
+    .evaluateAll((found) =>
+      found
+        .flatMap((row) => [...row.querySelectorAll("[data-vol]"), row])
+        .filter(
+          (el): el is HTMLElement =>
+            el instanceof HTMLElement && el.dataset.vol !== undefined && el.offsetParent !== null,
+        )
+        .map((el) => el.dataset.vol ?? ""),
+    )
+    .then((all) => all.map(span));
+const span = (vol: string) => {
+  const sizes = vol.split(/[,-]/).map(Number);
+  return { low: Math.min(...sizes), high: Math.max(...sizes) };
+};
+/** Whether a volume from `from` up to, but not including, `below` is in the range. */
+const within = ({ low, high }: { low: number; high: number }, from: number, below: number) =>
+  high >= from && low < below;
 
 for (const [name, path] of [
   ["closed", "/bags"],
@@ -180,7 +191,7 @@ test("a shared link whose script comes late waits for its button, pressed by cli
   await expect(apply(page)).toBeHidden();
   const shown = await rows(page).count();
   expect(shown).toBeLessThan(all);
-  expect((await litres(page)).every((l) => l >= 10 && l < 25)).toBe(true);
+  expect((await litres(page)).every((l) => within(l, 10, 25))).toBe(true);
   await expect(page.locator("[data-count]")).toHaveText(`${shown} of ${all} bags · Weight: lightest first`);
   expect(new URL(page.url()).search).toBe("?volume=10-19,20-24&sort=weight-asc");
 });
@@ -343,14 +354,12 @@ test("a backpack filter updates card and comparison rows together from the keybo
     entries.flatMap((entry) =>
       [entry, ...entry.querySelectorAll("[data-vol]:not([hidden])")]
         .filter((el) => el.hasAttribute("data-vol"))
-        .map((el) => Number(el.getAttribute("data-vol"))),
+        .map((el) => el.getAttribute("data-vol") ?? ""),
     ),
   );
   expect(volumes.length).toBeGreaterThanOrEqual(shown);
-  expect(volumes.every((volume) => volume >= 20 && volume < 25)).toBe(true);
-  const matches = backpacks.filter((m) =>
-    m.builds.some((b) => b.capacityLitres !== null && b.capacityLitres >= 20 && b.capacityLitres < 25),
-  ).length;
+  expect(volumes.every((volume) => within(span(volume), 20, 25))).toBe(true);
+  const matches = backpacks.filter((m) => m.builds.some((b) => inBand(b, 20, 25))).length;
   expect(shown).toBe(Math.min(matches, CARDS_IN_HTML));
   await expect(page.locator("[data-count]")).toHaveText(filteredStatus(matches, all));
   expect(problems).toEqual([]);
@@ -415,7 +424,7 @@ test("volume fields apply on Enter, retain focus, validate and clear with a pres
   await to.press("Enter");
   await expect(to).toBeFocused();
   expect(new URL(page.url()).search).toBe("?volume=18-26");
-  expect((await litres(page)).every((l) => l >= 18 && l < 27)).toBe(true);
+  expect((await litres(page)).every((l) => within(l, 18, 27))).toBe(true);
   const shown = await rows(page).count();
   expect(shown).toBeGreaterThan(0);
   await expect(page.locator("[data-count]")).toHaveText(`${shown} of ${all} bags`);
@@ -475,7 +484,7 @@ test("single old and custom shared volume links fill fields; multiple ranges kee
   await expect(page.getByLabel("To", { exact: true })).toHaveValue("");
   await expect(page.locator('[data-volume-group] [aria-pressed="true"]')).toHaveCount(2);
   expect(await rows(page).count()).toBeGreaterThan(0);
-  expect((await litres(page)).every((l) => (l >= 10 && l < 20) || (l >= 25 && l < 30))).toBe(true);
+  expect((await litres(page)).every((l) => within(l, 10, 20) || within(l, 25, 30))).toBe(true);
 });
 
 test("a pointer press on a volume pill survives uncommitted valid and invalid field blur", { tag: "@light" }, async ({

@@ -1,6 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
+import { inBand } from "./charted-bags.ts";
 import { exportedModels } from "./drawing-catalogue.ts";
 import { gotoReady, watch } from "./ready.ts";
 
@@ -103,17 +104,13 @@ for (const {
     const slashed = await page.request.get(`/${list}/`);
     expect(new URL(slashed.url()).pathname).toBe(`/${list}`);
     await gotoReady(page, `/${list}?volume=${from}-${below - 1}`);
-    const inBand = exportedModels()
-      .filter(
-        (m) =>
-          (types as readonly string[]).includes(m.category) &&
-          m.builds.some(({ capacityLitres: l }) => l !== null && l >= from && l < below),
-      )
+    const matching = exportedModels()
+      .filter((m) => (types as readonly string[]).includes(m.category) && m.builds.some((b) => inBand(b, from, below)))
       .map(({ slug }) => slug)
       .sort(byText);
-    expect(inBand.length).toBeGreaterThan(0);
+    expect(matching.length).toBeGreaterThan(0);
     await page.getByRole("button", { name: "Apply shared filters and sort" }).click();
-    await expect.poll(() => visibleCards(page)).toEqual(inBand);
+    await expect.poll(() => visibleCards(page)).toEqual(matching);
     await page.goto(`/${list}`);
     for (const card of await page.locator(".cards .card").all()) {
       await card.scrollIntoViewIfNeeded();

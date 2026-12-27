@@ -20,6 +20,13 @@ export function listedBags(path: string): PublicModel[] {
     .filter((m) => m.builds.length > 0);
 }
 
+/** Whether a volume from `from` up to, but not including, `below` is in the range of a version's sizes. */
+export const inBand = (
+  { capacityLitres: litres, compressesTo, expandsTo }: PublicModel["builds"][number],
+  from: number,
+  below: number,
+) => litres !== null && (expandsTo?.litres ?? litres) >= from && (compressesTo?.litres ?? litres) < below;
+
 /** Whether a graph shows the bag: one with no stated volume has no place on it. */
 export const hasVolume = ({ builds }: PublicModel) => builds.some((b) => b.capacityLitres !== null);
 
