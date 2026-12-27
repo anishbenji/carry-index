@@ -13,7 +13,7 @@ import { DRAWING_BANDS, DRAWING_OVERRIDES, drawingScaleCss, drawingScales } from
 import { openingKey } from "../src/drawing-sets.ts";
 import { tiltedCss } from "../src/drawings.ts";
 import type { renderBody } from "../src/render.tsx";
-import { NOT_FOUND_FILE } from "../src/routes.ts";
+import { listPath, NOT_FOUND_FILE } from "../src/routes.ts";
 import { BOOT_SCRIPT_MAX_BYTES, bootScript, footerBootScript } from "../src/scripts/boot.ts";
 import { sizedModels } from "../src/view.ts";
 import { backpacksPageChecks } from "./backpack-size.ts";
@@ -538,11 +538,14 @@ export function staticSite(options: StaticSiteOptions): Plugin {
           this.error("cj-static-site: the catalogue export is missing its maker references");
         }
         const onBackpacks = catalogue.models.filter(isBackpack);
-        const onFabrics = fabricLists(catalogue.models).map((list) => list.models);
-        const short = onFabrics.filter((models) => models.length <= CARDS_IN_HTML).flat();
-        const long = onFabrics.filter((models) => models.length > CARDS_IN_HTML).flat();
+        const onFabrics = fabricLists(catalogue.models);
+        const short = onFabrics.filter((list) => list.models.length <= CARDS_IN_HTML);
+        const long = onFabrics.filter((list) => list.models.length > CARDS_IN_HTML);
+        const modelsOf = (lists: typeof onFabrics) => lists.flatMap((list) => list.models);
+        const heightsOf = (lists: typeof onFabrics) =>
+          lists.map(({ fabric }) => cardHeightsCss(listPath({ fabric }))).join("");
         const { sets } = drawings;
-        const scales = drawingScales(onBackpacks, sets, DRAWING_BANDS, DRAWING_OVERRIDES, onFabrics.flat());
+        const scales = drawingScales(onBackpacks, sets, DRAWING_BANDS, DRAWING_OVERRIDES, modelsOf(onFabrics));
         const plotFile = resolve(options.root, "src/weight/plot.css");
         const plotCss = plots.size ? minifyCss(plotFile, readFileSync(plotFile)) : "";
         for (const { file, page } of pages) {
@@ -571,9 +574,13 @@ export function staticSite(options: StaticSiteOptions): Plugin {
           );
         listingCss = sheet([], "");
         // Two sheets however many fabric pages there are: the header names every sheet, and must stay one short line.
-        if (short.length) fabricListCss = sheet(short, plotCss);
+        if (short.length) fabricListCss = sheet(modelsOf(short), plotCss, heightsOf(short));
         if (onBackpacks.length)
-          largeListCss = sheet([...onBackpacks, ...long], plotCss, onBackpacks.length > CARDS_IN_HTML ? LATER_CSS : "");
+          largeListCss = sheet(
+            [...onBackpacks, ...modelsOf(long)],
+            plotCss,
+            heightsOf(long) + (onBackpacks.length > CARDS_IN_HTML ? LATER_CSS : ""),
+          );
       }
       const script = scriptFiles.get("weight-chart");
       if (script)
