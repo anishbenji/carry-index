@@ -113,6 +113,15 @@ export function setPanel(key: string): DrawingPanelSet | undefined {
   return panel;
 }
 
+/** The sets a bag's page shows along with this one, itself included, in its order: both sizes of an expanding bag. */
+export function setsShown(key: string): string[] {
+  const place = setPanel(key)?.places[0];
+  if (place === undefined) return [key];
+  return drawingPanels(bagOfSet(key))
+    .filter(({ places }) => places.includes(place))
+    .map((panel) => panel.key);
+}
+
 /** The drawings on a bag's listing card, which shows one set. */
 export const cardDrawings = (slug: string): PublicModel["drawings"] => setDrawings(openingKey(bagOfSet(slug)));
 

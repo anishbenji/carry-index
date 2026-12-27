@@ -156,7 +156,8 @@ test("a bag that expands past its class is drawn at its opening size's scale, an
     for (const path of [ROLL, PLAIN]) {
       await page.goto(path);
       const views = page.locator(".media .vw img");
-      await expect(views).toHaveCount(8);
+      // Front, side, back, ¾ and inside, at both sizes.
+      await expect(views).toHaveCount(10);
       for (const view of await views.all()) {
         await view.evaluate((img) => img.scrollIntoView({ block: "center", inline: "center" }));
         // A box on part of a pixel can be counted a hair short of whole.

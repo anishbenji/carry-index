@@ -18,9 +18,7 @@ different sizes on different pages, and "Sketch · to scale" did not say which s
 ## Decision
 
 1. **Classes.** A bag's longest published side, height or width, picks its scale. Straps, tabs and pulls never count.
-   Each class's limit is drawn 192 px long on lists. A bag over 80 cm stops the build. A bag that expands takes its
-   class from the size its page opens on (owner, 27 Dec 2026). Its expanded drawing has the same scale, so it may pass
-   the class's limit, and only the bag's own page shows it.
+   Each class's limit is drawn 192 px long on lists. A bag over 80 cm stops the build.
 
    | Class | Longest side | Grid square |
    |---|---|---|
