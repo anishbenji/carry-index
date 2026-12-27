@@ -47,6 +47,7 @@ import { BOOT_SCRIPT_MAX_BYTES, bootScript, footerBootScript } from "../src/scri
 import { applyUnits } from "../src/scripts/controls-dom.ts";
 import { initListing } from "../src/scripts/listing-dom.ts";
 import { GRAMS_PER_POUND } from "../src/scripts/units.ts";
+import { modelsByLightest } from "../src/view.ts";
 import type { Shape } from "../src/weight/draw.ts";
 import { draw, records } from "../src/weight/draw.ts";
 import { crossedCaptions, guidesFor } from "./density-guides.ts";
@@ -223,6 +224,24 @@ const uhmwpePages = (sources: Map<string, string>) =>
     .filter(([file]) => file === "backpacks/uhmwpe.html" || file.startsWith("backpacks/uhmwpe/page/"))
     .map(([, html]) => html)
     .join("");
+
+/** The bags on each page of a list, in reading order, and in the table on its own page and on /compare. */
+function listedBags(sources: Map<string, string>, list: string) {
+  const { DOMParser } = new Window();
+  const bags = (file: string, selector: string) =>
+    [...new DOMParser().parseFromString(sources.get(file) ?? "", "text/html").querySelectorAll(selector)].map(
+      (el) => el.getAttribute("data-model") ?? "",
+    );
+  const number = (file: string) => Number(/\/page\/(\d+)\.html$/.exec(file)?.[1]);
+  const later = [...sources.keys()].filter((file) => file.startsWith(`${list}/page/`));
+  const pages = [`${list}.html`, ...later.sort((a, b) => number(a) - number(b))];
+  const rows = "#table tbody tr[data-model]";
+  return {
+    pages: pages.map((file) => bags(file, ".cards > .card")),
+    table: bags(`${list}.html`, rows),
+    compare: bags(`${list}/compare.html`, rows),
+  };
+}
 
 const switchBuilds = (html: string): number =>
   Math.max(1, ...[...html.matchAll(/<input[^>]*\bvalue="(\d+)"/g)].map((m) => Number(m[1])));
@@ -1156,14 +1175,18 @@ describe("staticSite", () => {
       const live = realCatalogue().models.filter((m) => types.includes(m.category) && m.builds.length > 0);
       expect(live.length).toBeGreaterThan(0);
       const page = parse(`${list}.html`);
-      const slugs = live.map(({ slug }) => slug).sort((a, b) => a.localeCompare(b));
-      const shown = (selector: string) =>
-        [...page.querySelectorAll(selector)]
-          .map((el) => el.getAttribute("data-model") ?? "")
-          .sort((a, b) => a.localeCompare(b));
-      expect(shown(".cards > .card")).toEqual(slugs);
-      expect(shown("#table tbody tr[data-model]")).toEqual(slugs);
-      expect(page.querySelector("h1")?.textContent?.trim()).toBe(title);
+      const slugs = modelsByLightest(live).map(({ slug }) => slug);
+      expect(slugs).toHaveLength(live.length);
+      const split = slugs.length > CARDS_IN_HTML;
+      expect(listedBags(sources, list)).toEqual({
+        pages: Array.from({ length: Math.ceil(slugs.length / CARDS_IN_HTML) }, (_, i) =>
+          slugs.slice(i * CARDS_IN_HTML, (i + 1) * CARDS_IN_HTML),
+        ),
+        table: split ? [] : slugs,
+        compare: split ? slugs : [],
+      });
+      const heading = split ? `${title} · Page 1` : title;
+      expect(page.querySelector("h1")?.textContent?.trim()).toBe(heading);
       expect(page.querySelector("link[rel=canonical]")?.getAttribute("href")).toBe(`https://carryjournal.com/${list}`);
       expect(sources.get("sitemap.xml")).toContain(`<loc>https://carryjournal.com/${list}</loc>`);
       expect(sources.get("_redirects")).not.toMatch(new RegExp(`^/${list}`, "m"));
@@ -1444,8 +1467,8 @@ describe("staticSite", () => {
 
   it("puts every fabric grade a listing card links to a fabric note in one of the listing's family cards (D-12)", async () => {
     const { sources } = await siteOf();
-    const linked = new Set(fabricLinks(sources.get("backpacks/uhmwpe.html") ?? ""));
-    expect(linked.size).toBeGreaterThan(0);
+    expect(fabricLinks(sources.get("backpacks/uhmwpe.html") ?? "").length).toBeGreaterThan(0);
+    const linked = new Set(fabricLinks(uhmwpePages(sources)));
     const covered = new Set<string>(FAMILIES.flatMap((f) => f.styles));
     // Assert a count with a fixed message so failures never print grade text to public CI logs.
     const uncovered = [...linked].filter((grade) => !covered.has(grade)).length;
