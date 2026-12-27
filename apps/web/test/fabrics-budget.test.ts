@@ -22,6 +22,7 @@ import { loadRenderer } from "../build/static-site.ts";
 import { openingKey } from "../src/drawing-sets.ts";
 import { tiltedCss } from "../src/drawings.ts";
 import { backpackFallbacks } from "../src/routes.ts";
+import { SIZES_FILES } from "../src/scripts/fit.ts";
 import config from "../vite.config.ts";
 import { shareDrawings } from "./share-drawings.ts";
 
@@ -105,6 +106,10 @@ it("keeps both airline downloads and all four parts of the bag stylesheet within
   };
   const summary = asset("summary-");
   const rules = asset("rules-");
+  const sizes = readdirSync(assets)
+    .filter((name) => name.startsWith("sizes-"))
+    .map((name) => readFileSync(join(assets, name), "utf8"));
+  expect(sizes).toHaveLength(SIZES_FILES);
   const styles = [
     readFileSync(join(dir, "client.sheets", "bag.css"), "utf8"),
     asset("viewer-"),
@@ -115,6 +120,7 @@ it("keeps both airline downloads and all four parts of the bag stylesheet within
     expect(styles.reduce((sum, s) => sum + s[encoding], 0)).toBeLessThanOrEqual(10000);
     expect(compressed(summary)[encoding]).toBeLessThanOrEqual(airlineSummaryLimit(outDir));
     expect(compressed(rules)[encoding]).toBeLessThanOrEqual(17000);
+    for (const file of sizes) expect(compressed(file)[encoding]).toBeLessThanOrEqual(17000);
   }
 });
 

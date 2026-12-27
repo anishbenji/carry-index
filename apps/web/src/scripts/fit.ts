@@ -2,14 +2,14 @@ import type { Bag, Pair, Piece, Row } from "./airlines.ts";
 import type { VerifiedAsset } from "./verified-asset.ts";
 import { add, adoptStyle, verifiedText } from "./verified-asset.ts";
 
-export type Rules = { rows: Row[]; bags: Record<string, (Bag | null)[]>; help: string };
+export type Rules = { rows: Row[]; bag: (Bag | null)[]; help: string };
 type PackedPiece = [Piece[0], string, Piece[2], number, Pair | 0];
-/** The download as `pack` (build/fit.ts) writes it: each piece without its size pair, which follows from its limits,
- * and each bag version as one date when both checks share it, or as the index of an earlier identical version. */
-export type Packed = Omit<Rules, "rows" | "bags"> & {
+/** The rules download as `pack` (build/fit.ts) writes it: each piece without its size pair, which follows from its limits. */
+export type Packed = Omit<Rules, "rows" | "bag"> & {
   rows: [string, string, string | null, string[], PackedPiece, PackedPiece][];
-  bags: Record<string, ([number[], number, string] | Bag | number | null)[]>;
 };
+/** A bag's versions as `packBag` writes them: a repeat is the index of the earlier identical version. */
+export type PackedBag = (Bag | number | null)[];
 const join = (...words: string[]) => words.filter(Boolean).join(" · ");
 /** A piece's printed size in centimetres and inches, from its limits. */
 export function sizes(rule: Piece[0], strict: number): Pair | 0 {
@@ -24,7 +24,7 @@ export function sizes(rule: Piece[0], strict: number): Pair | 0 {
     );
   }) as Pair;
 }
-export function unpack({ rows, bags, ...rest }: Packed): Rules {
+export function unpack({ rows, ...rest }: Packed, versions: PackedBag): Rules {
   const piece = ([rule, words, w, strict, weights]: PackedPiece): Piece => [
     rule,
     words,
@@ -35,19 +35,19 @@ export function unpack({ rows, bags, ...rest }: Packed): Rules {
   ];
   return {
     ...rest,
+    // Only a repeat is an index into the list, so any other version falls through to itself.
+    bag: versions.map((v) => (versions[v as number] ?? v) as Bag | null),
     rows: rows.map(([n, url, date, regions, a, b]) => [n, url, date, regions, piece(a), piece(b)]),
-    bags: Object.fromEntries(
-      Object.entries(bags).map(([slug, versions]) => {
-        const out: (Bag | null)[] = [];
-        for (const v of versions)
-          out.push(typeof v === "number" ? (out[v] as Bag | null) : v && (v.length === 3 ? [...v, v[2]] : v));
-        return [slug, out];
-      }),
-    ),
   };
 }
 
 export { add };
+
+/** Enough that a reader's share of the bags stays small at 600 of them, and few enough that naming the files adds little
+ * to the summary, which readers who never open the airline list download too. */
+export const SIZES_FILES = 4;
+/** Which of those files holds a bag. The build and the page both ask here, so they cannot disagree. */
+export const sizesFile = (slug: string) => slug.length % SIZES_FILES;
 
 /** The page names the summary, so that a new bag, which changes the file, leaves the scripts readers hold as they are. */
 export function summaryAsset(doc: Document): VerifiedAsset | undefined {
@@ -173,7 +173,7 @@ export function initFit(): () => void {
     busy = true;
     try {
       summary ??= load(summaryAsset(document) as VerifiedAsset);
-      const { css, words, models, rules } = await summary;
+      const { css, words, models, rules, sizes } = await summary;
       const draw = (counts: number[][]) => {
         repaint = bars(el, counts, words);
         repaint();
@@ -185,9 +185,13 @@ export function initFit(): () => void {
         update();
       }
       if (fit.open) {
-        const [module, data] = await Promise.all([import("./airlines.ts"), load(rules)]);
+        const [module, data, bags] = await Promise.all([
+          import("./airlines.ts"),
+          load(rules),
+          load(sizes[sizesFile(slug)]),
+        ]);
         adoptStyle(document, data.css);
-        reset = module.default(panel, unpack(data), slug, version, add, draw, checkedDate, speaker, matching);
+        reset = module.default(panel, unpack(data, bags[slug]), version, add, draw, checkedDate, speaker, matching);
         return;
       }
     } catch {

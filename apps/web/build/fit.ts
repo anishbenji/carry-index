@@ -2,15 +2,15 @@ import { createHash } from "node:crypto";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { isDeepStrictEqual } from "node:util";
-import type { Packed, unpack } from "../src/scripts/fit.ts";
-import { sizes } from "../src/scripts/fit.ts";
+import type { Packed, PackedBag, unpack } from "../src/scripts/fit.ts";
+import { SIZES_FILES, sizes, sizesFile } from "../src/scripts/fit.ts";
 import { help, words } from "./fit-labels.ts";
 
-type Rules = Omit<ReturnType<typeof unpack>, "help">;
+type Rules = Omit<ReturnType<typeof unpack>, "help" | "bag">;
 
 /** The rules download's smaller form, which `unpack` reverses; it refuses a printed size that does not follow from the
  * piece's limits, so nothing the pipeline wrote is lost. */
-export function pack({ rows, bags }: Rules): Omit<Packed, "help"> {
+export function pack({ rows }: Rules): Omit<Packed, "help"> {
   return {
     rows: rows.map(([n, url, date, regions, ...pieces]) => {
       const [a, b] = pieces.map(([rule, words, w, strict, printed, weights]) => {
@@ -20,45 +20,46 @@ export function pack({ rows, bags }: Rules): Omit<Packed, "help"> {
       }) as [Packed["rows"][number][4], Packed["rows"][number][4]];
       return [n, url, date, regions, a, b];
     }),
-    bags: Object.fromEntries(
-      Object.entries(bags).map(([slug, versions]) => {
-        const seen = versions.map((v) => JSON.stringify(v));
-        return [
-          slug,
-          versions.map((v, i) => {
-            const first = seen.indexOf(seen[i] as string);
-            return v === null
-              ? v
-              : first < i
-                ? first
-                : v[2] === v[3]
-                  ? ([v[0], v[1], v[2]] as [number[], number, string])
-                  : v;
-          }),
-        ];
-      }),
-    ),
   };
+}
+
+/** A bag's versions with each repeat of an earlier one as its index, and one date where both checks share it. */
+export function packBag(versions: ReturnType<typeof unpack>["bag"]): PackedBag {
+  const seen = versions.map((v) => JSON.stringify(v));
+  return versions.map((v, i) => {
+    const first = seen.indexOf(seen[i] as string);
+    return v === null ? v : first < i ? first : v[2] === v[3] ? [v[0], v[1], v[2]] : v;
+  });
 }
 
 export function fitAssets(path: string, css: { summary: string; rules: string }) {
   const files = new Map<string, string>();
-  function asset(kind: string, extra: object) {
+  function exported(kind: string) {
     const dir = `${path}.fit`;
     const names = readdirSync(dir).filter((n) => n.startsWith(`${kind}-`));
     if (names.length !== 1) throw new Error(`Expected one ${kind}`);
     const bytes = readFileSync(join(dir, names[0] as string), "utf8");
     if (names[0] !== `${kind}-${createHash("sha256").update(bytes).digest("hex")}.json`)
       throw new Error(`Invalid ${kind}`);
-    const data = JSON.parse(bytes);
-    const text = JSON.stringify({ ...extra, ...(kind === "rules" ? pack(data) : { models: data }) });
+    return JSON.parse(bytes);
+  }
+  function asset(kind: string, data: object) {
+    const text = JSON.stringify(data);
     const hash = createHash("sha256").update(text).digest();
-    const digest = hash.toString("base64");
     const file = `assets/${kind}-${hash.toString("hex")}.json`;
     files.set(file, text);
-    return { url: `/${file}`, integrity: `sha256-${digest}` };
+    return { url: `/${file}`, integrity: `sha256-${hash.toString("base64")}` };
   }
-  const { url, integrity } = asset("rules", { help, css: css.rules });
-  const summary = asset("summary", { css: css.summary, words, rules: { url, integrity } });
+  const { rows, bags }: Rules & { bags: Record<string, ReturnType<typeof unpack>["bag"]> } = exported("rules");
+  const parts = Array.from({ length: SIZES_FILES }, (): Record<string, PackedBag> => ({}));
+  for (const [slug, versions] of Object.entries(bags))
+    (parts[sizesFile(slug)] as (typeof parts)[number])[slug] = packBag(versions);
+  const summary = asset("summary", {
+    css: css.summary,
+    words,
+    rules: asset("rules", { help, css: css.rules, ...pack({ rows }) }),
+    sizes: parts.map((part) => asset("sizes", part)),
+    models: exported("summary"),
+  });
   return { files, summary };
 }

@@ -17,7 +17,7 @@ for (const width of [320, 390, 1440]) {
     });
     const early: string[] = [];
     page.on("request", (r) => {
-      if (/\/assets\/(rules-|airlines-)/.test(r.url())) early.push(r.url());
+      if (/\/assets\/(rules-|sizes-|airlines-)/.test(r.url())) early.push(r.url());
     });
     const response = await gotoReady(page, path);
     expect(response?.headers()["content-security-policy"]).toBeTruthy();
@@ -184,7 +184,7 @@ test("the open airline list reads the latest version, theme and units after dela
   expect(problems).toEqual([]);
 });
 
-for (const file of ["summary", "rules"]) {
+for (const file of ["summary", "rules", "sizes"]) {
   test(`reopening retries a tampered ${file} file`, async ({ page }) => {
     await page.route(
       `**/assets/${file}-*.json`,
@@ -197,9 +197,9 @@ for (const file of ["summary", "rules"]) {
     await gotoReady(page, path);
     const summary = page.locator("#fit summary");
     await summary.scrollIntoViewIfNeeded();
-    if (file === "rules") await summary.click();
-    await expect(page.locator(file === "rules" ? "#panel" : ".af")).toContainText("Reopen to retry");
-    if (file === "rules") await summary.click();
+    if (file !== "summary") await summary.click();
+    await expect(page.locator(file === "summary" ? ".af" : "#panel")).toContainText("Reopen to retry");
+    if (file !== "summary") await summary.click();
     await summary.click();
     await expect(page.locator("#fit tbody tr")).toHaveCount(10);
   });
@@ -266,17 +266,36 @@ test("a delayed summary failure appears in the open airline list", async ({ page
   await expect(page.locator(".af")).toBeHidden();
 });
 
-test("reopening retries when the rules file fails to load", async ({ page }) => {
-  await page.route("**/assets/rules-*.json", async (route) => route.fulfill({ status: 404 }), { times: 1 });
+for (const file of ["rules", "sizes"]) {
+  test(`reopening retries when the ${file} file fails to load`, async ({ page }) => {
+    await page.route(`**/assets/${file}-*.json`, async (route) => route.fulfill({ status: 404 }), { times: 1 });
+    await gotoReady(page, path);
+    const summary = page.locator("#fit summary");
+    await summary.scrollIntoViewIfNeeded();
+    await expect(page.locator(".af canvas")).toHaveCount(4);
+    await summary.click();
+    await expect(page.locator("#panel")).toHaveText("The airline list didn’t load. Reopen to retry.");
+    await summary.click();
+    await summary.click();
+    await expect(page.locator("#fit tbody tr")).toHaveCount(10);
+  });
+}
+
+test("the airline list asks for the rules and one file of bag sizes at once", async ({ page }) => {
+  const gate = Promise.withResolvers<void>();
+  const asked: string[] = [];
+  await page.route(/\/assets\/(rules|sizes)-.*\.json$/, async (route) => {
+    asked.push(/(rules|sizes)-/.exec(route.request().url())?.[1] ?? "");
+    await gate.promise;
+    await route.continue();
+  });
   await gotoReady(page, path);
-  const summary = page.locator("#fit summary");
-  await summary.scrollIntoViewIfNeeded();
-  await expect(page.locator(".af canvas")).toHaveCount(4);
-  await summary.click();
-  await expect(page.locator("#panel")).toHaveText("The airline list didn’t load. Reopen to retry.");
-  await summary.click();
-  await summary.click();
+  await page.locator("#fit summary").click();
+  // Neither is answered yet, so a page that waited for one before asking for the other would never reach two.
+  await expect.poll(() => new Set(asked)).toEqual(new Set(["rules", "sizes"]));
+  gate.resolve();
   await expect(page.locator("#fit tbody tr")).toHaveCount(10);
+  expect(asked).toHaveLength(2);
 });
 
 test("a tampered viewer stylesheet is refused by integrity check and falls back to the image link", async ({
