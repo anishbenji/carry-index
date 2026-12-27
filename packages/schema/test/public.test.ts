@@ -698,6 +698,7 @@ describe("the public URL rule (35 r9, P1)", () => {
       "www.ula-equipment.com": { p: "[0-9]{1,12}" },
       "nomadsnation.com": { p: "[0-9]{1,12}" },
       "reworkgear.com": { variant: "[0-9]{1,16}" },
+      "www.codeofbell.com": { variant: "[0-9]{1,16}" },
       "www.peakdesign.com": { Size: "(?:3|6|10|15|20|22|30|35|45|50|65|80)L", Color: "Black|Coyote\\+X-Pac%E2%84%A2" },
       "bellroy.com": { size: "2\\.5l|3l|4l|5l|6l|7l|13l|20l|22l|26l|28l|30l|38l|40l|55l|14in|16in|standard|compact" },
     });
@@ -864,6 +865,7 @@ describe("the public URL rule (35 r9, P1)", () => {
         "https://www.youtube.com/watch?v=Y4BG-XaDKCo",
         "https://nomadsnation.com/?p=104640",
         "https://reworkgear.com/products/toshi-pack-20l-v2?variant=55773160177956",
+        "https://www.codeofbell.com/products/x-pod-sling-pack?variant=46568146731326",
       ]) {
         expect(publicUrl(url)).toBe(url);
       }
@@ -886,6 +888,10 @@ describe("the public URL rule (35 r9, P1)", () => {
         "https://reworkgear.com/products/pack?variant=55773160177956x",
         "https://reworkgear.com/products/pack?variant=",
         "https://reworkgear.com/products/pack?preview_key=1",
+        "https://codeofbell.com/products/x-pod-sling-pack?variant=46568146731326",
+        "https://www.codeofbell.com/products/x-pod-sling-pack?variant=46568146731326&srsltid=tracking",
+        "https://www.codeofbell.com/products/x-pod-sling-pack?variant=arid",
+        "https://www.codeofbell.com/products/x-pod-sling-pack?preview_key=1",
       ]) {
         expect(() => publicUrl(url), url).toThrow(/^a published URL may keep only its host's listed query parameter$/);
       }
