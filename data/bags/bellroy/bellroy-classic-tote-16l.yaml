@@ -1,0 +1,147 @@
+model:
+  id: bellroy-classic-tote-16l
+  brand: bellroy
+  label: Classic Tote 16L
+  family: Classic Tote
+  category: tote
+  sub_styles: [work-tote]
+  carry_modes: [hand, shoulder]
+  use: [edc]
+  build_class: structured
+  drawings:
+  - file: drawings/bellroy-classic-tote-16l/sketch/bellroy-classic-tote-16l-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/bellroy-classic-tote-16l/sketch/bellroy-classic-tote-16l-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/bellroy-classic-tote-16l/sketch/bellroy-classic-tote-16l-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/bellroy-classic-tote-16l/sketch/bellroy-classic-tote-16l-sketch-open.svg
+    kind: drawing
+    view: open
+    label: Main compartment
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews: []
+  pitch:
+    text: "A zipped tote for carrying a laptop to work."
+    basis: ours
+    decided: '2026-12-27'
+    source: bellroy-classic-tote-16l
+variants:
+- id: bellroy-classic-tote-16l-canva-weave
+  name: Classic Tote 16L
+  page: bellroy-classic-tote-16l
+  link:
+    url: https://bellroy.com/products/classic-tote
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell:
+    - canva-weave
+    shell_as_written: Canva Weave
+  volume_l: 16
+  weight_g: 564
+  dims_cm:
+    h: 30
+    w: 47
+    d: 18
+  as_written:
+    weight: 19.9oz
+    volume: 16L
+    dims: "External Dimensions 11.8 × 18.5 × 7.1in"
+  laptop:
+    max_in: 14
+  units:
+    weight:
+      metric: { g: 564, from: maker }
+      imperial: { lb: 1.24, shown: 19.9 oz, from: maker }
+    dims:
+      metric: { cm: [30, 47, 18], from: maker }
+      imperial: { in: [11.8, 18.5, 7.1], from: maker }
+  price:
+    amount: 135
+    currency: USD
+    seller: bellroy
+  warranty: Bellroy covers faults in materials and workmanship for 6 years.
+  colourways:
+  - name: Black
+    shell: canva-weave
+  - name: Camel
+    shell: canva-weave
+  - name: Indigo
+    shell: canva-weave
+  - name: Olive
+    shell: canva-weave
+  - name: Steel
+    shell: canva-weave
+  notes:
+    laptop: "14 inches comes from Bellroy's catalogue record for this tote, read 27 Dec 2026. The product page gives no laptop size."
+  checks:
+  - date: '2026-12-27'
+    source: bellroy-classic-tote-16l
+    basis: page
+    method: "Maker page for this size in the US view (oz, inches, USD), and the catalogue record behind that page for style BCDA (g, cm). Unlabelled dimensions read as H × W × D."
+    fields:
+    - name
+    - fabric.shell
+    - volume_l
+    - weight_g
+    - dims_cm
+    - price
+    - warranty
+    - colourways
+    - laptop
+    note: "US prices: Full price $135, every colour; Indigo is marked down to $79, with $135 struck through. Stock: every colour in stock. The maker does not state denier, coating, lining fabric or country of make."
+  card:
+    opens: null
+    laptop_access: null
+    laptop_fits: null
+    zips:
+    - words: "Two-way metal OOK zip"
+      basis: page
+      source: bellroy-classic-tote-16l
+      read: '2026-12-27'
+      quote: "Dual-directional metal OOK zipper extends wide"
+    max_load: null
+    hip_belt: null
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets:
+      value:
+        count: 2
+        kind: internal
+      basis: page
+      source: bellroy-classic-tote-16l
+      read: '2026-12-27'
+      quote: "Internal dual Pop Pockets fit a water bottle or umbrella"
+    hidden_pocket: null
+    luggage_pass_through:
+      value: true
+      basis: page
+      source: bellroy-classic-tote-16l
+      read: '2026-12-27'
+      quote: "Horizontal luggage pass-through with press stud"
+features:
+- id: bellroy-classic-tote-16l-feature
+  text: "Slip the strap on the back over a suitcase handle to wheel the tote."
+  scope: design
+  status: approved
+  sources:
+  - bellroy-classic-tote-16l
+  applies_to:
+  - bellroy-classic-tote-16l-canva-weave
+claims: []

@@ -1,0 +1,223 @@
+model:
+  id: bellroy-tokyo-totepack-20l
+  brand: bellroy
+  label: Tokyo Totepack 20L
+  family: Tokyo Totepack
+  category: tote
+  sub_styles: [totepack]
+  carry_modes: [hand, backpack_straps]
+  use: [edc]
+  build_class: structured
+  drawings:
+  - file: drawings/bellroy-tokyo-totepack-20l/sketch/bellroy-tokyo-totepack-20l-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/bellroy-tokyo-totepack-20l/sketch/bellroy-tokyo-totepack-20l-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/bellroy-tokyo-totepack-20l/sketch/bellroy-tokyo-totepack-20l-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/bellroy-tokyo-totepack-20l/sketch/bellroy-tokyo-totepack-20l-sketch-open.svg
+    kind: drawing
+    view: open
+    label: Main compartment
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews:
+  - source: pack-hacker-bellroy-tokyo-totepack
+    covers: "Pack Hacker says the straps have enough padding for a bag this size (2021)."
+    used_for: []
+  - source: tools-and-toys-bellroy-tokyo-totepack
+    covers: "Tools and Toys sees it as a daily-carry bag and little else (2019)."
+    used_for: []
+  pitch:
+    text: "A work tote you can wear as a backpack with a 15-inch laptop inside."
+    basis: ours
+    decided: '2026-12-27'
+    source: bellroy-tokyo-totepack-20l
+variants:
+- id: bellroy-tokyo-totepack-20l-baida-nylon
+  name: Tokyo Totepack 20L
+  short_name: Baida Nylon
+  page: bellroy-tokyo-totepack-20l
+  link:
+    url: https://bellroy.com/products/tokyo-totepack
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell:
+    - baida-nylon
+    shell_as_written: Baida Nylon
+  volume_l: 20
+  weight_g: 850
+  dims_cm:
+    h: 44
+    w: 38
+    d: 10
+  as_written:
+    weight: 30oz
+    volume: 20L
+    dims: "External Dimensions 17.3 × 15 × 3.9in"
+  shoulder_strap:
+    cm: [50, 67]
+    in: [19.7, 26.4]
+  laptop:
+    max_in: 15
+  units:
+    weight:
+      metric: { g: 850, from: maker }
+      imperial: { lb: 1.88, shown: 30 oz, from: maker }
+    dims:
+      metric: { cm: [44, 38, 10], from: maker }
+      imperial: { in: [17.3, 15, 3.9], from: maker }
+  price:
+    amount: 199
+    currency: USD
+    seller: bellroy
+  warranty: Bellroy covers faults in materials and workmanship for 6 years.
+  colourways:
+  - name: Bronze
+    shell: baida-nylon
+  - name: Everglade
+    shell: baida-nylon
+  - name: Raven
+    shell: baida-nylon
+  checks:
+  - date: '2026-12-27'
+    source: bellroy-tokyo-totepack-20l
+    basis: page
+    method: "Maker page for this size in the US view (oz, inches, USD), and the catalogue record behind that page for style BTKA (g, cm). Unlabelled dimensions read as H × W × D."
+    fields:
+    - name
+    - fabric.shell
+    - volume_l
+    - weight_g
+    - dims_cm
+    - price
+    - warranty
+    - colourways
+    - shoulder_strap
+    - laptop
+    note: "US prices: Full price $199, every colour; none marked down. Stock: every colour in stock. Bellroy's catalogue describes this fabric as uncoated. The maker does not state denier, lining fabric or country of make."
+  card:
+    opens: null
+    laptop_access: null
+    laptop_fits: null
+    zips: []
+    max_load: null
+    hip_belt: null
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets:
+      value:
+        count: 2
+        kind: internal
+      basis: page
+      source: bellroy-tokyo-totepack-20l
+      read: '2026-12-27'
+      quote: "Two Pop Pockets for water bottle, umbrella, spare shoes"
+    hidden_pocket: null
+    luggage_pass_through: null
+- id: bellroy-tokyo-totepack-20l-nova-nylon
+  name: Tokyo Totepack 20L
+  short_name: Nova Nylon
+  page: bellroy-tokyo-totepack-20l
+  link:
+    url: https://bellroy.com/products/tokyo-totepack
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell:
+    - nova-nylon
+    shell_as_written: Nova Nylon
+  volume_l: 20
+  weight_g: 850
+  dims_cm:
+    h: 44
+    w: 38
+    d: 10
+  as_written:
+    weight: 30oz
+    volume: 20L
+    dims: "External Dimensions 17.3 × 15 × 3.9in"
+  shoulder_strap:
+    cm: [50, 67]
+    in: [19.7, 26.4]
+  laptop:
+    max_in: 15
+  units:
+    weight:
+      metric: { g: 850, from: maker }
+      imperial: { lb: 1.88, shown: 30 oz, from: maker }
+    dims:
+      metric: { cm: [44, 38, 10], from: maker }
+      imperial: { in: [17.3, 15, 3.9], from: maker }
+  price:
+    amount: 199
+    currency: USD
+    seller: bellroy
+  warranty: Bellroy covers faults in materials and workmanship for 6 years.
+  colourways:
+  - name: Khaki
+    shell: nova-nylon
+  - name: Navy
+    shell: nova-nylon
+  checks:
+  - date: '2026-12-27'
+    source: bellroy-tokyo-totepack-20l
+    basis: page
+    method: "Maker page for this size in the US view (oz, inches, USD), and the catalogue record behind that page for style BTKA (g, cm). Unlabelled dimensions read as H × W × D."
+    fields:
+    - name
+    - fabric.shell
+    - volume_l
+    - weight_g
+    - dims_cm
+    - price
+    - warranty
+    - colourways
+    - shoulder_strap
+    - laptop
+    note: "US prices: Full price $199, every colour; none marked down. Stock: every colour in stock. The maker does not state denier, coating, lining fabric or country of make."
+  card:
+    opens: null
+    laptop_access: null
+    laptop_fits: null
+    zips: []
+    max_load: null
+    hip_belt: null
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets:
+      value:
+        count: 2
+        kind: internal
+      basis: page
+      source: bellroy-tokyo-totepack-20l
+      read: '2026-12-27'
+      quote: "Two Pop Pockets for water bottle, umbrella, spare shoes"
+    hidden_pocket: null
+    luggage_pass_through: null
+features:
+- id: bellroy-tokyo-totepack-20l-feature
+  text: "Tuck the padded straps away flat so they won’t dangle when you carry the tote."
+  scope: design
+  status: approved
+  sources:
+  - bellroy-tokyo-totepack-20l
+  applies_to:
+  - bellroy-tokyo-totepack-20l-baida-nylon
+  - bellroy-tokyo-totepack-20l-nova-nylon
+claims: []
