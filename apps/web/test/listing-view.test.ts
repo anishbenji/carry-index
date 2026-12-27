@@ -172,7 +172,7 @@ describe("support lines", () => {
       ["MANDARIN 840", "nylon", "/fabrics/nylon-makers#pioneer-carry"],
       ["Everlast Nylon", "nylon", "/fabrics/nylon-makers#scarters"],
       ["Versa Shell 400D nylon", "nylon", "/fabrics/nylon-makers#peak-design"],
-      ["210d HT nylon 6,6", "nylon", "/fabrics/nylon-makers#evergoods"],
+      ["210D high-tenacity nylon 6,6", "nylon", "/fabrics/nylon-makers#evergoods"],
       ["Coated Baida Ripstop", "nylon", "/fabrics/nylon-makers#bellroy"],
       ["Axoflux 400D ripstop nylon", "nylon", "/fabrics/nylon-makers#alpaka"],
       ["Axoflux 600D", "polyester", "/fabrics/polyester"],

@@ -51,7 +51,10 @@ export function loadSite(
   // The notes are read through the guarded reader from the repository root down (35 r9).
   const loaded = options.notes === undefined ? undefined : loadContent(options.notes, options.repo ?? options.notes);
   const written = keepNylonSourceIds(loaded?.articles ?? []);
-  const notes = loaded && { ...loaded, articles: withBags(written, catalogue.models) };
+  // A made-up catalogue (tests) comes from an exporter of its own. It may have pages the site has never published, and
+  // none of the bags the written notes are about.
+  const real = options.repo !== undefined && options.exporter === siteInputs(options.repo).exporter;
+  const notes = loaded && { ...loaded, articles: withBags(written, catalogue.models, real) };
   const journal =
     options.journal !== undefined && options.repo !== undefined
       ? loadJournal(options.journal, options.repo)
@@ -65,7 +68,5 @@ export function loadSite(
     );
   const pages = [...base, ...(notes ? contentPages(notes, catalogue) : []), ...journalPages(journal.posts)];
   const files = [...(notes?.files ?? []), ...journal.files, ...drawings.sources, ...dataFiles];
-  // A made-up catalogue (tests) comes from an exporter of its own, and may have pages the site has never published.
-  const real = options.repo !== undefined && options.exporter === siteInputs(options.repo).exporter;
   return { catalogue, drawings, journal, notes, pages, files, real };
 }

@@ -25,6 +25,7 @@ const PAGES: Readonly<Record<string, Lines>> = {
   "/journal": ["", "Journal", "Notes on the bags and kit I use every day and when I travel"],
   "/about": ["", "About Carry Journal", ""],
   "/sources": ["", "Sources and thanks", ""],
+  "/sources/makers": ["", "Bags by maker", ""],
 };
 
 function lines({ file, page }: PageSpec): Lines {

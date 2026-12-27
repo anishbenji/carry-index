@@ -300,9 +300,9 @@ Made from one polymer family, which helps recycling. ALUULA's pitch for Graflyte
 
 INVISTA's fibre brand, licensed to certified mills. CORDURA covers nylon fabrics as well as polyesters such as CORDURA HP and re/cor RPET [^51][^57][^58][^59]. See [CORDURA](/fabrics/nylon#cordura).
 
-### Robic {#g-robic}
+### ROBIC {#g-robic}
 
-Hyosung's nylon yarn brand, sold as high-tenacity [^60][^61]. See [Robic](/fabrics/nylon#robic).
+Hyosung's nylon yarn brand, sold as high-tenacity [^60][^61]. See [ROBIC](/fabrics/nylon#robic).
 
 ### X-Pac {#g-xpac}
 

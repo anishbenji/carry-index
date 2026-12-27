@@ -125,7 +125,8 @@ it("has every fabric in the data in each place it should be", () => {
   });
 
   const loaded = loadContent(join(repo, "content/materials"), repo);
-  const content = { ...loaded, articles: withBags(loaded.articles, bags) };
+  // The real bags too: nylon's written notes are about them.
+  const content = { ...loaded, articles: withBags(loaded.articles, [...models, ...bags]) };
   const articles = new Map(
     contentPages(content, { models: bags, listing }).flatMap(({ page }) =>
       page.kind === "content" && page.content.kind === "article"
@@ -133,6 +134,12 @@ it("has every fabric in the data in each place it should be", () => {
         : [],
     ),
   );
+  const parts = [...articles.values()].filter(({ sheet }) => sheet.parent !== undefined);
+  expect(parts.length, "pages that belong to a fabric note").toBe(3);
+  for (const { sheet } of parts) {
+    const note = [...articles.values()].find((article) => article.sheet.path === sheet.parent);
+    expect(linked(note?.blocks ?? []).has(sheet.path), "the article a page belongs to links to it").toBe(true);
+  }
   const label = (id: string) => articles.get(id)?.sheet.label ?? id;
   const blocks = (id: string) => articles.get(id)?.blocks ?? [];
   const home = new Set(
@@ -160,8 +167,7 @@ it("has every fabric in the data in each place it should be", () => {
       const style = bag.builds[0]?.shellFabrics[0]?.style;
       return [...page.querySelectorAll(`a[href="${fabricPath(id)}"]`)].some((link) => link.textContent === style);
     },
-    // Nylon's are written by hand.
-    "note's bags": (id) => id === "nylon" || articles.get(id)?.fabric !== undefined,
+    "note's bags": (id) => articles.get(id)?.fabric !== undefined,
     "backpack page": (id) => pages.has(id),
   };
   const missing = Object.entries(places).flatMap(([place, has]) =>
