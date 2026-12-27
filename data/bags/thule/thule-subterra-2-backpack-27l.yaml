@@ -42,7 +42,7 @@ model:
   photos: []
   reviews: []
   pitch:
-    text: "A 27-litre commuter backpack for a 16-inch MacBook and its charger."
+    text: "A commuter backpack for a 16-inch MacBook and its charger."
     basis: ours
     decided: '2026-12-26'
     source: thule-subterra-2-backpack-27l

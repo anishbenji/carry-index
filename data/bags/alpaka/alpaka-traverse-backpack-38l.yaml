@@ -34,7 +34,7 @@ model:
     covers: "\"A big travel backpack\" that feels \"a little boxy\", as it expects of 38 L; may not suit smaller bodies. The only independent review found."
     used_for: []
   pitch:
-    text: "A 38-litre travel pack with a waist strap for longer trips."
+    text: "A travel pack with a waist strap for longer trips."
     basis: ours
     decided: '2026-12-26'
     source: alpaka-traverse-backpack-38l

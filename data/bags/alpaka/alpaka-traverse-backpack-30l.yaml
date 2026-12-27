@@ -45,7 +45,7 @@ model:
     covers: "Gifted bag. A winter week in Europe fitted with room left over, using packable clothing."
     used_for: []
   pitch:
-    text: "A 30-litre travel backpack for a 16-inch MacBook Pro and camera gear."
+    text: "A travel backpack for a 16-inch MacBook Pro and camera gear."
     basis: ours
     decided: '2026-12-26'
     source: alpaka-traverse-backpack-30l

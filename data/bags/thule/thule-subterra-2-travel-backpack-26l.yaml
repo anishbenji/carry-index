@@ -44,7 +44,7 @@ model:
   photos: []
   reviews: []
   pitch:
-    text: "A 26-litre daypack that expands to 32 litres for trips away."
+    text: "A daypack that expands to 32 litres for trips away."
     basis: ours
     decided: '2026-12-26'
     source: thule-subterra-2-travel-backpack-26l
