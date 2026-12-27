@@ -7,7 +7,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { PublicBuild, PublicCatalogue, PublicModel, WeightChart } from "@cj/schema";
 import type { Element } from "happy-dom";
-import { Window } from "happy-dom";
+import { Window as HappyWindow } from "happy-dom";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { chartReferenceLabelFindings } from "../../../packages/checks/src/chart-labels.ts";
 import { inCi } from "../../../packages/checks/src/ci-log.ts";
@@ -70,6 +70,16 @@ const sharedDrawings = shareDrawings((cleaned) => cleaned);
 // test which builds the site itself has, so it runs before any test can do part of that work.
 beforeAll(async () => void (await siteOf()), 30_000);
 afterAll(() => sharedDrawings.mockRestore());
+// happy-dom keeps every page a window has read until `happyDOM.close()`: `win.close()` closes nothing on a window no
+// script opened. Left open, the site's pages fill Node's memory before the last test.
+const windows: HappyWindow[] = [];
+class Window extends HappyWindow {
+  constructor() {
+    super();
+    windows.push(this);
+  }
+}
+afterEach(() => Promise.all(windows.splice(0).map((win) => win.happyDOM.close())));
 const dirs: string[] = [];
 afterEach(() => {
   for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true });
