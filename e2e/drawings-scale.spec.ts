@@ -20,7 +20,7 @@ import {
   setDrawings,
   setPanel,
 } from "./drawing-catalogue.ts";
-import { viewsInRow } from "./drawing-row.ts";
+import { LABELS, viewsInRow } from "./drawing-row.ts";
 import { backpackCards } from "./drawing-scroll.ts";
 import { setPath, showSet } from "./drawing-set-page.ts";
 import { cardPages } from "./ready.ts";
@@ -158,33 +158,44 @@ test("both listings show every exported view at its class's scale", { tag: "@onc
   }
 });
 
-test("every width and depth line on a list ends inside its card's drawing panel", { tag: "@once" }, async ({
+test("every line and label on a list can be seen whole inside its card's drawing panel", { tag: "@once" }, async ({
   page,
 }) => {
-  await page.setViewportSize({ width: 1280, height: 900 });
-  for (const path of ["/backpacks", "/slings", "/pouches", "/totes", "/duffels"]) {
-    let lines = 0;
-    for (const address of await cardPages(page.request, path)) {
-      await page.goto(address);
-      const ends = await page.locator("li.card .draw").evaluateAll((panels) =>
-        panels.flatMap((panel) => {
-          const box = panel.getBoundingClientRect();
-          return [...panel.querySelectorAll(".dw span svg")]
-            .filter((line) => line.checkVisibility())
-            .map((line) => line.getBoundingClientRect())
-            .map((line) => ({
-              bag: panel.closest<HTMLElement>("li.card")?.dataset.model,
-              room: Math.min(line.left - box.left, box.right - line.right),
-            }));
-        }),
-      );
-      lines += ends.length;
-      expect(
-        ends.filter(({ room }) => room < 4.5),
-        `${address}: lines at the panel's edge`,
-      ).toEqual([]);
+  // On a desktop the panel shows every row at once. On a phone its views stand in one row, each scrolled to in turn.
+  for (const width of [1280, 390]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const path of ["/backpacks", "/slings", "/pouches", "/totes", "/duffels"]) {
+      const measured = { line: 0, label: 0 };
+      for (const address of await cardPages(page.request, path)) {
+        await page.goto(address);
+        const parts = await page.locator("li.card .draw .vw").evaluateAll(
+          (views, LABELS) =>
+            views.flatMap((view) => {
+              const strip = view.closest(".drawing-strip") as HTMLElement;
+              const scrolls = getComputedStyle(strip).overflowX !== "visible";
+              if (scrolls) view.scrollIntoView({ behavior: "instant", block: "nearest", inline: "start" });
+              const shown = (scrolls ? strip : (view.closest(".draw") as HTMLElement)).getBoundingClientRect();
+              return [...view.querySelectorAll(`.dw span svg, ${LABELS}`)]
+                .filter((part) => part.checkVisibility())
+                .map((part) => {
+                  const box = part.getBoundingClientRect();
+                  return {
+                    at: `${view.closest<HTMLElement>("li.card")?.dataset.model} ${view.className}`,
+                    kind: part.matches("svg") ? ("line" as const) : ("label" as const),
+                    room: Math.min(box.left - shown.left, shown.right - box.right),
+                  };
+                });
+            }),
+          LABELS,
+        );
+        for (const { kind } of parts) measured[kind]++;
+        expect(
+          parts.filter(({ room }) => room < 4.5),
+          `${address} at ${width} px: lines and labels at the panel's edge`,
+        ).toEqual([]);
+      }
+      expect(Math.min(measured.line, measured.label), `${path} at ${width} px: both measured`).toBeGreaterThan(0);
     }
-    expect(lines, `${path}: lines measured`).toBeGreaterThan(0);
   }
 });
 

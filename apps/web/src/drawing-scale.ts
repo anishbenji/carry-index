@@ -143,8 +143,8 @@ export function viewRows(
 
 /**
  * How far the width or depth line of a row's last view passes its drawing on the right, in px: the line is as long as the
- * size it states, and stands under the body's middle. On the left a row keeps 20 px more, for the height line, and no
- * width line passes its drawing by as much.
+ * size it states, and stands under the body's middle. Its left end is not counted: the row keeps room there for the
+ * height line.
  */
 export function lineOver(
   row: readonly [string, Drawing][],

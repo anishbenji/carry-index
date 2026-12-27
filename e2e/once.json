@@ -939,10 +939,10 @@
   },
   {
     "file": "drawings-scale.spec.ts",
-    "title": "every width and depth line on a list ends inside its card's drawing panel",
+    "title": "every line and label on a list can be seen whole inside its card's drawing panel",
     "tag": "once",
-    "reason": "Sets 1280x900 desktop width explicitly; dark changes no geometry.",
-    "proof": "Run 27 Dec 2026: with every two views side by side, however wide, it failed desktop-light."
+    "reason": "Sets 1280 and 390 px widths itself; dark changes no geometry.",
+    "proof": "Run 27 Dec 2026: with every two views side by side, however wide, it failed desktop-light, and at 390 px with a phone's views at twice their size. No bag yet breaks it by its line alone."
   },
   {
     "file": "drawings-scale.spec.ts",
