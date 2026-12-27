@@ -253,6 +253,27 @@ export const DRAWINGS: Readonly<Record<string, string>> = {
   "heimplanet-transit-line-daypack-24l": "heimplanet-transit-line-daypack-24l",
   "gossamer-gear-aero-jet": "gossamer-gear-aero-jet",
   "gossamer-gear-piku-sling": "gossamer-gear-piku-sling",
+  "mystery-ranch-2-day-assault": "mystery-ranch-2-day-assault",
+  "mystery-ranch-mission-rover-45": "mystery-ranch-mission-rover-45",
+  "mystery-ranch-rip-ruck-15": "mystery-ranch-rip-ruck-15",
+  "mystery-ranch-rip-ruck-32": "mystery-ranch-rip-ruck-32",
+  "topo-designs-commuter-backpack-25l": "topo-designs-commuter-backpack-25l",
+  "topo-designs-daypack-classic-21-6l": "topo-designs-daypack-classic-21-6l",
+  "topo-designs-global-pro-backpack-24l": "topo-designs-global-pro-backpack-24l",
+  "topo-designs-klettersack-25l": "topo-designs-klettersack-25l",
+  "topo-designs-rover-pack-classic-20l": "topo-designs-rover-pack-classic-20l",
+  "topo-designs-rover-pack-mini-10l": "topo-designs-rover-pack-mini-10l",
+  "topo-designs-rover-pack-tech-24-3l": "topo-designs-rover-pack-tech-24-3l",
+  "boundary-supply-arris-hauler-35l": "boundary-supply-arris-hauler-35l",
+  "boundary-supply-rift-sling-4-5l": "boundary-supply-rift-sling-4-5l",
+  "black-ember-kompak": "black-ember-kompak",
+  "black-ember-tkx": "black-ember-tkx",
+  "rework-outbound-travel-pack-30l": "rework-outbound-travel-pack-30l",
+  "rework-toshi-sling-2-5l-v2": "rework-toshi-sling-2-5l-v2",
+  "rework-toshi-sling-5l-v2": "rework-toshi-sling-5l-v2",
+  "moment-everything-backpack-17l": "moment-everything-backpack-17l",
+  "moment-everything-travel-pack-28l": "moment-everything-travel-pack-28l",
+  "fyro-citta-backpack-18l": "fyro-citta-backpack-18l",
 };
 
 /** Required unless `BODY_CENTRES` declares one absent (`absentViews`). */
@@ -1466,6 +1487,101 @@ export const BODY_BOXES: Readonly<Record<string, BodyBoxes>> = {
     front: [8, 454, [38, 299, 996, 462]],
     back: [90, 553, [31, 198, 980, 602]],
   },
+  "black-ember-kompak": {
+    front: [116, 693, [201, 178, 562, 707]],
+  },
+  "black-ember-tkx": {
+    front: [28, 523, [42, 41, 469, 541]],
+  },
+  "boundary-supply-arris-hauler-35l": {
+    front: [39, 1971, [584, 187, 1227, 2011]],
+    side: [34, 1712, [338, 153, 1251, 1746]],
+    back: [85, 1588, [402, 138, 1242, 1859]],
+  },
+  "boundary-supply-rift-sling-4-5l": {
+    front: [22, 609, [11, 19, 1040, 621]],
+    back: [10, 536, [11, 19, 1004, 546]],
+  },
+  "fyro-citta-backpack-18l": {
+    front: [10, 524, [421, 152, 391, 534]],
+    side: [12, 557, [360, -822, 368, 568]],
+    back: [49, 607, [369, 49, 488, 726]],
+  },
+  "moment-everything-backpack-17l": {
+    front: [224, 3003, [625, 173, 2252, 3106]],
+    side: [248, 3027, [632, 144, 2292, 3137]],
+    back: [470, 2852, [707, 315, 2071, 2950]],
+  },
+  "moment-everything-travel-pack-28l": {
+    front: [57, 804, [217, 62, 554, 820]],
+    side: [14, 708, [4, 104, 407, 722]],
+    back: [101, 815, [193, 44, 559, 836]],
+  },
+  "mystery-ranch-2-day-assault": {
+    front: [52, 1606, [250, -34, 1101, 1637]],
+    side: [55, 1617, [193, -33, 1266, 1663]],
+    back: [51, 1628, [250, -34, 1100, 1667]],
+  },
+  "mystery-ranch-mission-rover-45": {
+    front: [97, 1549, [273, -33, 1052, 1667]],
+    side: [71, 1635, [202, -35, 1194, 1668]],
+    back: [97, 1612, [246, -34, 1097, 1655]],
+  },
+  "mystery-ranch-rip-ruck-15": {
+    front: [112, 1636, [311, -34, 977, 1667]],
+    side: [140, 1590, [293, -33, 1012, 1621]],
+    back: [105, 1489, [290, -32, 1019, 1525]],
+  },
+  "mystery-ranch-rip-ruck-32": {
+    front: [41, 1635, [208, -34, 1184, 1667]],
+    side: [75, 1601, [78, -34, 1337, 1632]],
+    back: [65, 1498, [209, -31, 1078, 1535]],
+  },
+  "rework-outbound-travel-pack-30l": {
+    front: [19, 961, [15, 19, 666, 980]],
+    side: [42, 840, [18, 2, 648, 890]],
+    back: [47, 964, [26, 16, 642, 983]],
+  },
+  "rework-toshi-sling-2-5l-v2": {
+    front: [16, 751, [107, 105, 1323, 764]],
+    back: [9, 495, [-1, 46, 917, 504]],
+  },
+  "rework-toshi-sling-5l-v2": {
+    front: [17, 891, [83, 90, 1410, 908]],
+    side: [85, 1263, [22, 41, 735, 1286]],
+    back: [9, 446, [121, 73, 716, 454]],
+  },
+  "topo-designs-commuter-backpack-25l": {
+    front: [171, 1533, [524, 186, 990, 1563]],
+    back: [214, 1566, [464, 153, 1107, 1597]],
+  },
+  "topo-designs-daypack-classic-21-6l": {
+    front: [154, 1648, [506, 86, 1036, 1680]],
+    side: [145, 1635, [620, 114, 746, 1667]],
+    back: [181, 1674, [513, 61, 1034, 1707]],
+  },
+  "topo-designs-global-pro-backpack-24l": {
+    front: [40, 801, [244, 118, 544, 817]],
+    side: [40, 850, [325, 55, 482, 898]],
+    back: [37, 802, [241, 114, 538, 820]],
+  },
+  "topo-designs-klettersack-25l": {
+    front: [205, 1682, [504, 161, 1037, 1733]],
+    back: [163, 1644, [479, 193, 1069, 1679]],
+  },
+  "topo-designs-rover-pack-classic-20l": {
+    front: [95, 1550, [512, 206, 1036, 1580]],
+    back: [102, 1575, [493, 265, 1058, 1626]],
+  },
+  "topo-designs-rover-pack-mini-10l": {
+    front: [194, 1431, [16, 26, 848, 1459]],
+    side: [290, 2410, [21, -478, 1286, 2457]],
+    back: [213, 1467, [14, 25, 867, 1496]],
+  },
+  "topo-designs-rover-pack-tech-24-3l": {
+    front: [72, 1517, [511, 234, 1015, 1546]],
+    back: [158, 1643, [385, 112, 1276, 1700]],
+  },
 };
 
 /** Where a view's width or depth line is centred: `[centre, width]`, the body's middle and the viewBox's width it was
@@ -1740,6 +1856,27 @@ export const BODY_CENTRES: Readonly<
   "waterfield-shinjuku-sling": { front: [377, 872], side: null, back: [624, 1391] },
   "waterfield-tech-folio-backpack": { front: [408, 773], side: [180, 657], back: [344, 690] },
   "waterfield-traverse-sling": { front: [500, 996], side: null, back: [541, 980] },
+  "black-ember-kompak": { front: [228, 562], side: null, back: null },
+  "black-ember-tkx": { front: [155, 469], side: null, back: null },
+  "boundary-supply-arris-hauler-35l": { front: [619, 1227], side: [809, 1251], back: [628, 1242] },
+  "boundary-supply-rift-sling-4-5l": { front: [512, 1040], side: null, back: [502, 1004] },
+  "fyro-citta-backpack-18l": { front: [196, 391], side: [148, 368], back: [242, 488] },
+  "moment-everything-backpack-17l": { front: [1170, 2252], side: [691, 2292], back: [1030, 2071] },
+  "moment-everything-travel-pack-28l": { front: [275, 554], side: [182, 407], back: [284, 559] },
+  "mystery-ranch-2-day-assault": { front: [550, 1101], side: [414, 1266], back: [550, 1100] },
+  "mystery-ranch-mission-rover-45": { front: [572, 1052], side: [422, 1194], back: [512, 1097] },
+  "mystery-ranch-rip-ruck-15": { front: [489, 977], side: [365, 1012], back: [517, 1019] },
+  "mystery-ranch-rip-ruck-32": { front: [592, 1184], side: [452, 1337], back: [559, 1078] },
+  "rework-outbound-travel-pack-30l": { front: [333, 666], side: [405, 648], back: [320, 642] },
+  "rework-toshi-sling-2-5l-v2": { front: [672, 1323], side: null, back: [458, 917] },
+  "rework-toshi-sling-5l-v2": { front: [705, 1410], side: [368, 735], back: [358, 716] },
+  "topo-designs-commuter-backpack-25l": { front: [489, 990], side: null, back: [552, 1107] },
+  "topo-designs-daypack-classic-21-6l": { front: [519, 1036], side: [458, 746], back: [505, 1034] },
+  "topo-designs-global-pro-backpack-24l": { front: [272, 544], side: [182, 482], back: [273, 538] },
+  "topo-designs-klettersack-25l": { front: [515, 1037], side: null, back: [540, 1069] },
+  "topo-designs-rover-pack-classic-20l": { front: [522, 1036], side: null, back: [528, 1058] },
+  "topo-designs-rover-pack-mini-10l": { front: [424, 848], side: [808, 1286], back: [434, 867] },
+  "topo-designs-rover-pack-tech-24-3l": { front: [510, 1015], side: null, back: [548, 1276] },
 };
 
 /** The views a set's `BODY_CENTRES` row declares it does not have. */
@@ -1886,6 +2023,9 @@ export const BODY_EDGES: Readonly<Record<string, BodyEdges>> = {
   "tomtoc-wander-t26-5-5l": [64, 527],
   "waterfield-shinjuku-sling": [30, 724],
   "waterfield-traverse-sling": [167, 836],
+  "boundary-supply-rift-sling-4-5l": [21, 1003],
+  "rework-toshi-sling-2-5l-v2": [82, 1261],
+  "rework-toshi-sling-5l-v2": [30, 1381],
 };
 
 /** Throws unless the body's edges stand either side of its recorded middle, evenly to within 1 % of its width. */
