@@ -1,0 +1,177 @@
+model:
+  id: peak-design-everyday-tote-15l
+  brand: peak-design
+  label: Everyday Tote 15L
+  family: Everyday Tote
+  category: tote
+  sub_styles:
+  - work-tote
+  carry_modes:
+  - hand
+  - shoulder
+  use:
+  - edc
+  build_class: structured
+  drawings:
+  - file: drawings/peak-design-everyday-tote-15l/sketch/peak-design-everyday-tote-15l-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: everyday-tote-15l-versa-shell-400d
+    credit: Carry Journal
+    permission: own
+  - file: drawings/peak-design-everyday-tote-15l/sketch/peak-design-everyday-tote-15l-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: everyday-tote-15l-versa-shell-400d
+    credit: Carry Journal
+    permission: own
+  - file: drawings/peak-design-everyday-tote-15l/sketch/peak-design-everyday-tote-15l-sketch-side.svg
+    kind: drawing
+    view: side
+    shows_variant: everyday-tote-15l-versa-shell-400d
+    credit: Carry Journal
+    permission: own
+  - file: drawings/peak-design-everyday-tote-15l/sketch/peak-design-everyday-tote-15l-sketch-open.svg
+    kind: drawing
+    view: open
+    label: Main compartment
+    shows_variant: everyday-tote-15l-versa-shell-400d
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews:
+  - source: pack-hacker-peak-design-everyday-tote-15l
+    covers: "Slim against the body, with room for a day’s kit."
+    used_for: []
+  pitch:
+    text: A 15-litre tote with adjustable compartments for camera gear.
+    basis: ours
+    decided: '2026-12-26'
+    source: peak-design-everyday-tote-15l
+variants:
+- id: everyday-tote-15l-versa-shell-400d
+  name: Everyday Tote 15L
+  short_name: Versa Shell 400D
+  page: peak-design-everyday-tote-15l
+  link:
+    url: https://www.peakdesign.com/global/products/everyday-tote
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell:
+    - peak-design-versa-shell-400d-nylon
+    shell_as_written: 400D double poly-coated DWR-impregnated nylon canvas shell
+    lining: Nylon
+    other: 900D waterproof bottom liner
+  volume_l: 15
+  expands_to_l: 20
+  weight_g: 820
+  dims_cm:
+    h: 32
+    w: 42
+    d: 17
+  as_written:
+    weight: 'Without Dividers: 0.82kg (1.81lb); With Dividers: 1.02kg'
+    dims: 'H32 × W42 × D17cm (Ginichi, labelled outside size)'
+    volume: 15L min, 20L max
+  units:
+    weight:
+      metric:
+        g: 820
+        from: maker
+      imperial:
+        lb: 1.81
+        from: maker
+    dims:
+      metric:
+        cm:
+        - 32
+        - 42
+        - 17
+        from: maker
+      imperial:
+        in:
+        - 12.6
+        - 16.5
+        - 6.7
+        from: converted
+  laptop:
+    max_in: 13
+  price:
+    amount: 159.95
+    currency: USD
+    seller: peak-design
+  colourways:
+  - name: Black
+  - name: Bone
+  - name: Eclipse
+  - name: Ocean
+  warranty: Peak Design's lifetime guarantee covers manufacturing defects and failures that stop a product working.
+  notes:
+    dims_cm: Outside size from Ginichi, Peak Design's distributor in Japan.
+    weight_g: Weight is without the dividers, as Glazer's Camera lists it (1.81 lb). The dividers add 200 g, 1020 g in all.
+  checks:
+  - date: '2026-12-11'
+    source: peak-design-everyday-tote-15l
+    basis: page
+    method: Maker product page, Specs and Materials; regular price
+    fields:
+    - name
+    - volume_l
+    - expands_to_l
+    - weight_g
+    - fabric.shell
+    - fabric.lining
+    - laptop
+    - price
+    - colourways
+    note: Saved text of 11 Dec 2026.
+  - date: '2026-12-26'
+    source: glazers-peak-design-everyday-tote-15l
+    basis: page
+    method: Retailer listing for this size, weight without dividers
+    fields:
+    - weight_g
+    note: '"Without dividers: 1.81 lbs". Peak Design''s page of 11 Dec 2026 prints the same figure.'
+  - date: '2026-12-26'
+    source: ginichi-peak-design-everyday-bags
+    basis: page
+    method: Distributor's page for the whole line, labelled outside size
+    fields:
+    - dims_cm
+    note: "Printed as 外寸 (outside size) H32 × W42 × D17cm, with 1020 g including dividers. Glazer's lists 14.7 × 17.3 × 6.7 in."
+  - date: '2026-12-23'
+    source: peak-design-warranty
+    basis: page
+    method: Maker warranty page
+    fields:
+    - warranty
+  card:
+    opens: null
+    laptop_access: null
+    laptop_fits:
+      value:
+        inches: 13
+        device: laptop
+      basis: page
+      source: peak-design-everyday-tote-15l
+      read: '2026-12-11'
+      quote: Holds 13" Macbook Pro
+    zips: []
+    max_load: null
+    hip_belt: null
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets: null
+    hidden_pocket: null
+    luggage_pass_through: null
+features:
+- id: peak-design-everyday-tote-15l-feature
+  text: Let the magnet catch the top between stops and zip it shut for the journey.
+  scope: design
+  status: approved
+  sources:
+  - peak-design-everyday-tote-15l
+  applies_to:
+  - everyday-tote-15l-versa-shell-400d
+claims: []

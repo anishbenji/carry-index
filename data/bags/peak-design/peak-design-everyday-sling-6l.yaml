@@ -1,0 +1,249 @@
+model:
+  id: peak-design-everyday-sling-6l
+  brand: peak-design
+  label: Everyday Sling 6L
+  family: Everyday Sling
+  category: sling
+  sub_styles:
+  - camera-sling
+  carry_modes:
+  - shoulder
+  use:
+  - edc
+  build_class: structured
+  drawings:
+  - file: drawings/peak-design-everyday-sling-6l/sketch/peak-design-everyday-sling-6l-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/peak-design-everyday-sling-6l/sketch/peak-design-everyday-sling-6l-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/peak-design-everyday-sling-6l/sketch/peak-design-everyday-sling-6l-sketch-side.svg
+    kind: drawing
+    view: side
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/peak-design-everyday-sling-6l/sketch/peak-design-everyday-sling-6l-sketch-open.svg
+    kind: drawing
+    view: open
+    label: Main compartment
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews:
+  - source: pack-hacker-peak-design-everyday-sling-6l
+    covers: "Bulky on smaller frames when worn at the waist. Most of the extra space over the 3L is in the height."
+    used_for: []
+  pitch:
+    text: A sling for a folding drone, its controller and spare batteries.
+    basis: ours
+    decided: '2026-12-26'
+    source: peak-design-everyday-sling-6l
+variants:
+- id: everyday-sling-6l-versa-shell-400d
+  name: Everyday Sling 6L
+  short_name: Versa Shell 400D
+  page: peak-design-everyday-sling-6l
+  link:
+    url: https://www.peakdesign.com/global/products/everyday-sling?Size=6L&Color=Black
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell:
+    - peak-design-versa-shell-400d-nylon
+    shell_as_written: 400D double poly-coated DWR-impregnated nylon canvas shell
+    lining: Nylon
+    other: 900D waterproof bottom liner
+  volume_l: 6
+  weight_g: 580
+  dims_cm:
+    h: 24
+    w: 34
+    d: 13
+  as_written:
+    weight: 'Without Dividers: 0.58kg (1.28lb); With Dividers: 0.78kg'
+    dims: 'H24 × W34 × D13cm (Ginichi, labelled outside size)'
+    volume: 6L
+  units:
+    weight:
+      metric:
+        g: 580
+        from: maker
+      imperial:
+        lb: 1.28
+        from: maker
+    dims:
+      metric:
+        cm:
+        - 24
+        - 34
+        - 13
+        from: maker
+      imperial:
+        in:
+        - 9.4
+        - 13.4
+        - 5.1
+        from: converted
+  price:
+    amount: 129.95
+    currency: USD
+    seller: peak-design
+  colourways:
+  - name: Black
+  - name: Eclipse
+  - name: Kelp
+  - name: Ocean
+  warranty: Peak Design's lifetime guarantee covers manufacturing defects and failures that stop a product working.
+  notes:
+    dims_cm: Outside size from Ginichi, Peak Design's distributor in Japan.
+    weight_g: Weight is without the dividers, as Glazer's Camera lists it (1.28 lb). The dividers add 200 g, 780 g in all.
+  checks:
+  - date: '2026-12-11'
+    source: peak-design-everyday-sling-6l
+    basis: page
+    method: Maker product page, Specs and Materials; regular price
+    fields:
+    - name
+    - volume_l
+    - weight_g
+    - fabric.shell
+    - fabric.lining
+    - price
+    - colourways
+    note: Saved text of 11 Dec 2026.
+  - date: '2026-12-26'
+    source: glazers-peak-design-everyday-sling-6l
+    basis: page
+    method: Retailer listing for this size, weight without dividers
+    fields:
+    - weight_g
+    note: '"Without Dividers: 1.28 lbs". Peak Design''s page of 11 Dec 2026 prints the same figure.'
+  - date: '2026-12-26'
+    source: ginichi-peak-design-everyday-bags
+    basis: page
+    method: Distributor's page for the whole line, labelled outside size
+    fields:
+    - dims_cm
+    note: "Printed as 外寸 (outside size) H24 × W34 × D13cm, with 780 g including dividers. Glazer's lists 9.3 × 13.8 × 4.7 in."
+  - date: '2026-12-23'
+    source: peak-design-warranty
+    basis: page
+    method: Maker warranty page
+    fields:
+    - warranty
+  card:
+    opens: null
+    laptop_access: null
+    laptop_fits: null
+    zips: []
+    max_load: null
+    hip_belt: null
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets: null
+    hidden_pocket: null
+    luggage_pass_through: null
+- id: everyday-sling-6l-x-pac-vx21
+  name: Everyday Sling 6L Coyote X-Pac
+  short_name: X-Pac VX21
+  page: peak-design-everyday-sling-6l-x-pac
+  link:
+    url: https://www.peakdesign.com/global/products/everyday-sling?Size=6L&Color=Coyote+X-Pac%E2%84%A2
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell:
+    - x-pac-vx21-ocean-edition
+    shell_as_written: Coyote X-Pac™ VX-21 Ocean Edition
+  volume_l: 6
+  weight_g: 580
+  dims_cm:
+    h: 24
+    w: 34
+    d: 13
+  as_written:
+    weight: 'Without Dividers: 0.58kg (1.28lb); With Dividers: 0.78kg'
+    dims: 'Diagram: 24cm high; 34cm wide at top, 27cm at base; 13cm deep at top, 11cm at base'
+    volume: 6L
+  units:
+    weight:
+      metric:
+        g: 580
+        from: maker
+      imperial:
+        lb: 1.28
+        from: maker
+    dims:
+      metric:
+        cm:
+        - 24
+        - 34
+        - 13
+        from: maker
+      imperial:
+        in:
+        - 9.4
+        - 13.4
+        - 5.1
+        from: converted
+  price:
+    amount: 129.95
+    currency: USD
+    seller: peak-design
+  colourways:
+  - name: Coyote X-Pac
+  warranty: Peak Design's lifetime guarantee covers manufacturing defects and failures that stop a product working.
+  notes:
+    weight_g: Weight is without the dividers. The dividers add 200 g, 780 g in all.
+  checks:
+  - date: '2026-12-11'
+    source: peak-design-everyday-sling-6l-x-pac
+    basis: page
+    method: Maker product page, Specs and Materials; regular price; dimensions from the maker diagram
+    fields:
+    - name
+    - volume_l
+    - weight_g
+    - dims_cm
+    - fabric.shell
+    - price
+    - colourways
+    note: Saved text of 11 Dec 2026.
+  - date: '2026-12-23'
+    source: peak-design-warranty
+    basis: page
+    method: Maker warranty page
+    fields:
+    - warranty
+  card:
+    opens: null
+    laptop_access: null
+    laptop_fits: null
+    zips: []
+    max_load: null
+    hip_belt: null
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets: null
+    hidden_pocket: null
+    luggage_pass_through: null
+features:
+- id: peak-design-everyday-sling-6l-feature
+  text: Pull the strap snug for cycling and slacken it to swing the bag round.
+  scope: design
+  status: approved
+  sources:
+  - peak-design-everyday-sling-6l
+  applies_to:
+  - everyday-sling-6l-versa-shell-400d
+  - everyday-sling-6l-x-pac-vx21
+claims: []

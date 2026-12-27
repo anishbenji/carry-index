@@ -1,0 +1,255 @@
+model:
+  id: peak-design-everyday-sling-3l
+  brand: peak-design
+  label: Everyday Sling 3L
+  family: Everyday Sling
+  category: sling
+  sub_styles:
+  - camera-sling
+  carry_modes:
+  - shoulder
+  use:
+  - edc
+  build_class: structured
+  drawings:
+  - file: drawings/peak-design-everyday-sling-3l/sketch/peak-design-everyday-sling-3l-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/peak-design-everyday-sling-3l/sketch/peak-design-everyday-sling-3l-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/peak-design-everyday-sling-3l/sketch/peak-design-everyday-sling-3l-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/peak-design-everyday-sling-3l/sketch/peak-design-everyday-sling-3l-sketch-side.svg
+    kind: drawing
+    view: side
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/peak-design-everyday-sling-3l/sketch/peak-design-everyday-sling-3l-sketch-open.svg
+    kind: drawing
+    view: open
+    label: Main compartment
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews:
+  - source: pack-hacker-peak-design-everyday-sling-3l
+    covers: Bigger outside than 3 litres suggests, and a little tight inside.
+    used_for: []
+  pitch:
+    text: A small sling for a mirrorless camera and a spare prime lens.
+    basis: ours
+    decided: '2026-12-26'
+    source: glazers-peak-design-everyday-sling-3l
+variants:
+- id: everyday-sling-3l-versa-shell-400d
+  name: Everyday Sling 3L
+  short_name: Versa Shell 400D
+  page: peak-design-everyday-sling-3l
+  link:
+    url: https://www.peakdesign.com/global/products/everyday-sling?Size=3L&Color=Black
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell:
+    - peak-design-versa-shell-400d-nylon
+    shell_as_written: 400D double poly-coated DWR-impregnated nylon canvas shell
+    lining: Nylon
+    other: 900D waterproof bottom liner
+  volume_l: 3
+  weight_g: 450
+  dims_cm:
+    h: 19
+    w: 30
+    d: 12
+  as_written:
+    weight: 'Without Dividers: 0.45kg (0.99lb); With Dividers: 0.55kg'
+    dims: 'H19 × W30 × D12cm (Ginichi, labelled outside size)'
+    volume: 3L
+  units:
+    weight:
+      metric:
+        g: 450
+        from: maker
+      imperial:
+        lb: 0.99
+        from: maker
+    dims:
+      metric:
+        cm:
+        - 19
+        - 30
+        - 12
+        from: maker
+      imperial:
+        in:
+        - 7.5
+        - 11.8
+        - 4.7
+        from: converted
+  price:
+    amount: 99.95
+    currency: USD
+    seller: peak-design
+  colourways:
+  - name: Black
+  - name: Eclipse
+  - name: Kelp
+  - name: Ocean
+  warranty: Peak Design's lifetime guarantee covers manufacturing defects and failures that stop a product working.
+  notes:
+    dims_cm: Outside size from Ginichi, Peak Design's distributor in Japan.
+    weight_g: Weight is without the dividers, as Glazer's Camera lists it (0.99 lb). The dividers add 100 g, 550 g in all.
+  checks:
+  - date: '2026-12-11'
+    source: peak-design-everyday-sling-3l
+    basis: page
+    method: Maker product page, Specs and Materials; regular price
+    fields:
+    - name
+    - volume_l
+    - weight_g
+    - fabric.shell
+    - fabric.lining
+    - price
+    - colourways
+    note: Saved text of 11 Dec 2026.
+  - date: '2026-12-26'
+    source: glazers-peak-design-everyday-sling-3l
+    basis: page
+    method: Retailer listing for this size, weight without dividers
+    fields:
+    - weight_g
+    note: '"Without Dividers: 0.45kg (0.99lb)". Peak Design''s page of 11 Dec 2026 prints the same figure.'
+  - date: '2026-12-26'
+    source: ginichi-peak-design-everyday-bags
+    basis: page
+    method: Distributor's page for the whole line, labelled outside size
+    fields:
+    - dims_cm
+    note: "Printed as 外寸 (outside size) H19 × W30 × D12cm, with 550 g including dividers. Glazer's lists 7.8 × 3.5 × 2.5 in without saying what was measured."
+  - date: '2026-12-23'
+    source: peak-design-warranty
+    basis: page
+    method: Maker warranty page
+    fields:
+    - warranty
+  card:
+    opens: null
+    laptop_access: null
+    laptop_fits: null
+    zips: []
+    max_load: null
+    hip_belt: null
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets: null
+    hidden_pocket: null
+    luggage_pass_through: null
+- id: everyday-sling-3l-x-pac-vx21
+  name: Everyday Sling 3L Coyote X-Pac
+  short_name: X-Pac VX21
+  page: peak-design-everyday-sling-3l-x-pac
+  link:
+    url: https://www.peakdesign.com/global/products/everyday-sling?Size=3L&Color=Coyote+X-Pac%E2%84%A2
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell:
+    - x-pac-vx21-ocean-edition
+    shell_as_written: Coyote X-Pac™ VX-21 Ocean Edition
+  volume_l: 3
+  weight_g: 450
+  dims_cm:
+    h: 19
+    w: 30
+    d: 12
+  as_written:
+    weight: 'Without Dividers: 0.45kg (0.99lb); With Dividers: 0.55kg'
+    dims: 'Diagram: 19cm high; 30cm wide at top, 24cm at base; 12cm deep at top, 10cm at base'
+    volume: 3L
+  units:
+    weight:
+      metric:
+        g: 450
+        from: maker
+      imperial:
+        lb: 0.99
+        from: maker
+    dims:
+      metric:
+        cm:
+        - 19
+        - 30
+        - 12
+        from: maker
+      imperial:
+        in:
+        - 7.5
+        - 11.8
+        - 4.7
+        from: converted
+  price:
+    amount: 99.95
+    currency: USD
+    seller: peak-design
+  colourways:
+  - name: Coyote X-Pac
+  warranty: Peak Design's lifetime guarantee covers manufacturing defects and failures that stop a product working.
+  notes:
+    weight_g: Weight is without the dividers. The dividers add 100 g, 550 g in all.
+  checks:
+  - date: '2026-12-11'
+    source: peak-design-everyday-sling-3l-x-pac
+    basis: page
+    method: Maker product page, Specs and Materials; regular price; dimensions from the maker diagram
+    fields:
+    - name
+    - volume_l
+    - weight_g
+    - dims_cm
+    - fabric.shell
+    - price
+    - colourways
+    note: Saved text of 11 Dec 2026.
+  - date: '2026-12-23'
+    source: peak-design-warranty
+    basis: page
+    method: Maker warranty page
+    fields:
+    - warranty
+  card:
+    opens: null
+    laptop_access: null
+    laptop_fits: null
+    zips: []
+    max_load: null
+    hip_belt: null
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets: null
+    hidden_pocket: null
+    luggage_pass_through: null
+features:
+- id: peak-design-everyday-sling-3l-feature
+  text: Fold the divider to give a spare lens its own space.
+  scope: design
+  status: approved
+  sources:
+  - glazers-peak-design-everyday-sling-3l
+  applies_to:
+  - everyday-sling-3l-versa-shell-400d
+  - everyday-sling-3l-x-pac-vx21
+claims: []

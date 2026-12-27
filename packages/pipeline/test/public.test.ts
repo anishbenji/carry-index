@@ -2819,6 +2819,31 @@ const approved: Record<string, { versions: string[]; comparison?: string }> = {
   "peak-design/peak-design-travel-duffel-80l": { versions: ["travel-duffel-80l-versa-shell-600d"] },
   "peak-design/peak-design-travel-duffelpack-65l": { versions: ["travel-duffelpack-65l-versa-shell-600d"] },
   "peak-design/peak-design-travel-weekender-25l": { versions: ["travel-weekender-25l-versa-shell-330d"] },
+  "able-carry/able-carry-max-backpack-30l": {
+    versions: ["able-carry-max-backpack-30l", "able-carry-max-backpack-30l-vx21"],
+  },
+  "able-carry/able-carry-max-backpack-32l": {
+    versions: ["able-carry-max-backpack-32l", "able-carry-max-backpack-32l-ripstop"],
+  },
+  "peak-design/peak-design-city-sling-2l": { versions: ["peak-design-city-sling-2l"] },
+  "peak-design/peak-design-everyday-backpack-20l": {
+    versions: ["everyday-backpack-20l-versa-shell-400d", "everyday-backpack-20l-x-pac-vx21"],
+  },
+  "peak-design/peak-design-everyday-backpack-30l": {
+    versions: ["everyday-backpack-30l-versa-shell-400d", "everyday-backpack-30l-x-pac-vx21"],
+  },
+  "peak-design/peak-design-everyday-backpack-zip-15l": { versions: ["everyday-backpack-zip-15l-versa-shell-400d"] },
+  "peak-design/peak-design-everyday-backpack-zip-20l": { versions: ["everyday-backpack-zip-20l-versa-shell-400d"] },
+  "peak-design/peak-design-everyday-messenger-13l": { versions: ["everyday-messenger-13l-versa-shell-400d"] },
+  "peak-design/peak-design-everyday-sling-10l": { versions: ["everyday-sling-10l-versa-shell-400d"] },
+  "peak-design/peak-design-everyday-sling-3l": {
+    versions: ["everyday-sling-3l-versa-shell-400d", "everyday-sling-3l-x-pac-vx21"],
+  },
+  "peak-design/peak-design-everyday-sling-6l": {
+    versions: ["everyday-sling-6l-versa-shell-400d", "everyday-sling-6l-x-pac-vx21"],
+  },
+  "peak-design/peak-design-everyday-tote-15l": { versions: ["everyday-tote-15l-versa-shell-400d"] },
+  "peak-design/peak-design-everyday-totepack-20l": { versions: ["everyday-totepack-20l-versa-shell-400d"] },
   "pioneer-carry/pioneer-carry-panda-pack": { versions: ["pioneer-carry-panda-pack-mandarin-840"] },
   "boundary-supply/boundary-supply-errant-pro-x-pac-30l": {
     versions: ["boundary-supply-errant-pro-x-pac-30l-x-pac-vx07-ripstop"],
