@@ -1,0 +1,201 @@
+model:
+  id: patagonia-black-hole-duffel-40l
+  brand: patagonia
+  label: Black Hole Duffel 40L
+  family: Black Hole Duffel
+  category: duffel
+  carry_modes:
+  - hand
+  - backpack_straps
+  use:
+  - travel
+  build_class: structured
+  drawings:
+  - file: drawings/patagonia-black-hole-duffel-40l/sketch/patagonia-black-hole-duffel-40l-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/patagonia-black-hole-duffel-40l/sketch/patagonia-black-hole-duffel-40l-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/patagonia-black-hole-duffel-40l/sketch/patagonia-black-hole-duffel-40l-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/patagonia-black-hole-duffel-40l/sketch/patagonia-black-hole-duffel-40l-sketch-side.svg
+    kind: drawing
+    view: side
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/patagonia-black-hole-duffel-40l/sketch/patagonia-black-hole-duffel-40l-sketch-open.svg
+    kind: drawing
+    view: open
+    label: Main compartment
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews:
+  - source: gq-patagonia-black-hole-duffel
+    covers: Tested the 40L and 70L for a month; compares sizes by use, with no comment on the 40L feeling larger
+      or smaller than stated. Dated 2 Feb 2024.
+    used_for: []
+  - source: outdoorgearlab-patagonia-black-hole-duffel
+    covers: Tested the 55L and 100L, not this size. Suggests the 40 to 55L sizes for shorter trips.
+    used_for: []
+  pitch:
+    text: "A cabin duffel for a long weekend by train or plane."
+    basis: ours
+    decided: '2026-12-26'
+    source: patagonia-black-hole-duffel-40l
+variants:
+- id: patagonia-black-hole-duffel-40l-900d
+  name: Black Hole Duffel 40L
+  short_name: 900D polyester
+  page: patagonia-black-hole-duffel-40l-us
+  link:
+    url: https://www.patagonia.com/product/black-hole-duffel-bag-40-liters/49339.html
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell:
+    - patagonia-900d-recycled-polyester-tpu
+    shell_as_written: 14.1-oz 900-denier 100% postconsumer recycled polyester ripstop with a postindustrial recycled
+      TPU-film laminate
+    lining: 3-oz 200-denier 100% recycled polyester plain weave with a PU coating
+  volume_l: 40
+  weight_g: 1045
+  dims_cm:
+    h: 22
+    w: 50
+    d: 32
+  as_written:
+    weight: 1045g (36.86 oz)
+    volume: 40L
+    dims: 50 x 32 x 22 (cm, AU size guide)
+  units:
+    weight:
+      metric:
+        g: 1045
+        from: maker
+      imperial:
+        lb: 2.3
+        shown: 36.86 oz
+        from: maker
+    dims:
+      metric:
+        cm:
+        - 22
+        - 50
+        - 32
+        from: maker
+      imperial:
+        in:
+        - 8.7
+        - 19.7
+        - 12.6
+        from: converted
+  price:
+    amount: 165
+    currency: USD
+    seller: patagonia
+  made_in: Vietnam
+  warranty: Patagonia guarantees everything it makes and offers a repair, replacement or refund.
+  colourways:
+  - name: 'Sastrugi: Summit Blue'
+    shell: patagonia-900d-recycled-polyester-tpu
+  - name: Smolder Blue w/Amanita Red
+    shell: patagonia-900d-recycled-polyester-tpu
+  - name: Black w/Black
+    shell: patagonia-900d-recycled-polyester-tpu
+  - name: Birch White
+    shell: patagonia-900d-recycled-polyester-tpu
+  - name: 'Hut Tripper: May Grey'
+    shell: patagonia-900d-recycled-polyester-tpu
+  - name: Berry Fig
+    shell: patagonia-900d-recycled-polyester-tpu
+  - name: Cinnamon Brown
+    shell: patagonia-900d-recycled-polyester-tpu
+  checks:
+  - date: '2026-12-25'
+    source: patagonia-black-hole-duffel-40l
+    basis: page
+    method: Patagonia Australia page for style 49339, tagged season S26, with the size guide on the same page for dimensions.
+    fields:
+    - name
+    - fabric.shell
+    - volume_l
+    - weight_g
+    - dims_cm
+    - made_in
+  - date: '2026-12-25'
+    source: patagonia-ironclad-guarantee
+    basis: page
+    method: Brand-wide guarantee page.
+    fields:
+    - warranty
+  - date: '2026-12-27'
+    source: patagonia-black-hole-duffel-40l-us
+    basis: page
+    method: Patagonia US product page, read in a browser.
+    fields:
+    - volume_l
+    - weight_g
+    - dims_cm
+    - price
+    - colourways
+  - date: '2026-12-27'
+    source: patagonia-black-hole-duffel-40l-us
+    basis: page
+    method: Stock on Patagonia's US product page.
+    fields:
+    - colourways
+    note: All seven colours were in stock on 27 Dec 2026.
+  card:
+    opens:
+      value: top
+      words: Zipped lid
+      basis: page
+      source: patagonia-black-hole-duffel-40l
+      read: '2026-12-26'
+      quote: 'interior mesh lid pocket keeps essentials organised'
+    laptop_access: null
+    laptop_fits: null
+    zips: []
+    max_load: null
+    hip_belt: null
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets: null
+    hidden_pocket: null
+    luggage_pass_through: null
+features:
+- id: patagonia-black-hole-duffel-40l-feature
+  text: "Take the backpack straps off for the flight and fit them again for the walk into town."
+  scope: design
+  status: approved
+  sources:
+  - patagonia-black-hole-duffel-40l
+  applies_to:
+  - patagonia-black-hole-duffel-40l-900d
+claims:
+- id: patagonia-black-hole-duffel-40l-note-weight
+  kind: note
+  text: "On 27 Dec 2026, Patagonia’s page did not say whether the 1,045 g includes the removable backpack straps."
+  support: "Patagonia's product page"
+  scope: general
+  basis: unstated
+  about: weight_g
+  sources:
+  - patagonia-black-hole-duffel-40l
+  observed_on:
+  - patagonia-black-hole-duffel-40l-900d
+  status: approved

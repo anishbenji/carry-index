@@ -1,0 +1,195 @@
+model:
+  id: tomtoc-urbanex-t77-22l
+  brand: tomtoc
+  label: "UrbanEX-T77 Laptop Backpack 22L"
+  family: UrbanEX-T77
+  category: backpack
+  sub_styles: [daypack]
+  carry_modes: [backpack_straps, hand]
+  use: [edc]
+  build_class: structured
+  drawings:
+  - file: drawings/tomtoc-urbanex-t77-22l/sketch/tomtoc-urbanex-t77-22l-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/tomtoc-urbanex-t77-22l/sketch/tomtoc-urbanex-t77-22l-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/tomtoc-urbanex-t77-22l/sketch/tomtoc-urbanex-t77-22l-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/tomtoc-urbanex-t77-22l/sketch/tomtoc-urbanex-t77-22l-sketch-open.svg
+    kind: drawing
+    view: open
+    label: Main compartment
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews: []
+  pitch:
+    text: "A compact commuter backpack for a 16-inch laptop and a 13-inch tablet."
+    basis: ours
+    decided: '2026-12-26'
+    source: tomtoc-urbanex-t77-22l
+variants:
+- id: tomtoc-urbanex-t77-22l-polyester
+  name: "UrbanEX-T77 Laptop Backpack 22L"
+  short_name: "400D polyester"
+  page: tomtoc-urbanex-t77-22l
+  link:
+    url: https://www.tomtoc.com/products/urbanex-t77-laptop-backpack-22l
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell:
+    - polyester-400d
+    shell_as_written: "PFAS-free splash-resistant 400D polyester construction"
+    base: "Reinforced 840D polyester base"
+    base_material: polyester-840d
+  volume_l: 22
+  weight_g: 950
+  dims_cm:
+    h: 45
+    w: 30.5
+    d: 17.5
+  laptop:
+    max_in: 16
+  units:
+    weight:
+      metric: { g: 950, from: maker }
+      imperial: { lb: 2.09, from: maker }
+    dims:
+      metric: { cm: [45, 30.5, 17.5], from: maker }
+      imperial: { in: [17.72, 12.01, 6.89], from: maker }
+  price:
+    amount: 98.99
+    currency: USD
+    seller: tomtoc
+  warranty: "1 year, or 2 years if the bag is registered."
+  colourways:
+  - name: Black
+    shell: polyester-400d
+    page: tomtoc-urbanex-t77-22l
+  checks:
+  - date: '2026-12-25'
+    source: tomtoc-urbanex-t77-22l
+    basis: page
+    method: US maker page for this size. Regular price for Black, before any cart discount.
+    fields: [name, volume_l, weight_g, dims_cm, fabric.shell, fabric.base, colourways, price, laptop]
+  - date: '2026-12-26'
+    source: tomtoc-warranty
+    basis: page
+    method: 'Maker warranty policy: one year from purchase, two when the product is registered.'
+    fields: [warranty]
+  card:
+    opens: null
+    laptop_access:
+      value: own_compartment
+      basis: page
+      source: tomtoc-urbanex-t77-22l
+      read: '2026-12-25'
+      quote: "Dedicated sleeves fit 16\" laptops and 13\" tablets"
+    laptop_fits: null
+    zips: []
+    max_load: null
+    hip_belt: null
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets: null
+    hidden_pocket: null
+    luggage_pass_through:
+      value: true
+      basis: page
+      source: tomtoc-urbanex-t77-22l
+      read: '2026-12-25'
+      quote: "Luggage handle pass-through for convenient transit"
+- id: tomtoc-urbanex-t77-22l-cordura
+  name: "UrbanEX-T77 CORDURA® Laptop Backpack 22L"
+  short_name: "840D CORDURA ballistic nylon"
+  page: tomtoc-urbanex-t77-22l-cordura
+  link:
+    url: https://www.tomtoc.com/products/urbanex-t77-cordura%C2%AE-laptop-backpack-22l
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell:
+    - cordura-840d-ballistic-nylon
+    shell_as_written: "Water-resistant CORDURA® 840D Ballistic Nylon"
+  volume_l: 22
+  weight_g: 950
+  dims_cm:
+    h: 45
+    w: 30.5
+    d: 17.5
+  laptop:
+    max_in: 16
+  units:
+    weight:
+      metric: { g: 950, from: maker }
+      imperial: { lb: 2.09, from: maker }
+    dims:
+      metric: { cm: [45, 30.5, 17.5], from: maker }
+      imperial: { in: [17.72, 12.01, 6.89], from: maker }
+  price:
+    amount: 159.99
+    currency: USD
+    seller: tomtoc
+  warranty: "1 year, or 2 years if the bag is registered."
+  colourways:
+  - name: Black
+    shell: cordura-840d-ballistic-nylon
+    page: tomtoc-urbanex-t77-22l-cordura
+  checks:
+  - date: '2026-12-25'
+    source: tomtoc-urbanex-t77-22l-cordura
+    basis: page
+    method: US maker page for this size. Regular price for Black, before any cart discount.
+    fields: [name, volume_l, weight_g, dims_cm, fabric.shell, colourways, price, laptop]
+  - date: '2026-12-26'
+    source: tomtoc-warranty
+    basis: page
+    method: 'Maker warranty policy: one year from purchase, two when the product is registered.'
+    fields: [warranty]
+  card:
+    opens: null
+    laptop_access:
+      value: own_compartment
+      basis: page
+      source: tomtoc-urbanex-t77-22l-cordura
+      read: '2026-12-25'
+      quote: "Dedicated sleeves fit 16\" laptops and 13\" tablets"
+    laptop_fits: null
+    zips: []
+    max_load: null
+    hip_belt: null
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets: null
+    hidden_pocket: null
+    luggage_pass_through:
+      value: true
+      basis: page
+      source: tomtoc-urbanex-t77-22l-cordura
+      read: '2026-12-25'
+      quote: "Luggage handle pass-through for convenient transit"
+features:
+- id: tomtoc-urbanex-t77-22l-feature
+  text: "The front opens fully so you can reach the bottom without emptying the top."
+  scope: design
+  status: approved
+  sources:
+  - tomtoc-urbanex-t77-22l
+  applies_to:
+  - tomtoc-urbanex-t77-22l-polyester
+  - tomtoc-urbanex-t77-22l-cordura
+claims: []

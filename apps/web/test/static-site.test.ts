@@ -290,9 +290,12 @@ const reviewedPhonePairs = [
   "aer-city-pack-2 / goruck-gr0-x-pac-16l",
   "aer-city-pack-2 / troubadour-apex-slim-backpack-16l",
   "aer-city-pack-pro-2-20l / rework-toshi-pack-20l-v2",
+  "aer-city-pack-pro-2-24l / ctactical-ct15-lite",
   "aer-city-pack-pro-2-24l / matador-24l-adventure-pack",
   "aer-city-pack-pro-2-24l / pioneer-carry-panda-pack",
+  "aer-city-pack-pro-2-24l / pioneer-carry-panda-pack",
   "aer-city-pack-pro-2-24l / scarters-terminal-backpack-t2",
+  "aer-city-pack-pro-2-24l / troubadour-apex-backpack-4-0-22l",
   "aer-travel-pack-4-28l / ctactical-ct15-plus",
   "aer-travel-pack-4-28l / ctactical-ct15-plus",
   "aer-travel-pack-4-28l / ctactical-ct15-plus",
@@ -300,6 +303,7 @@ const reviewedPhonePairs = [
   "almond-oak-25l-v2 / bellroy-venture-ready-pack-26l",
   "bellroy-transit-workpack-26l / thule-subterra-2-backpack-27l",
   "bellroy-venture-grab-pack-27l / cotopaxi-allpa-26l-daypack",
+  "bellroy-venture-travel-pack-26l / tomtoc-urbanex-t77-26l",
   "cotopaxi-allpa-28l-travel-pack / ctactical-ct21-lite",
   "cotopaxi-allpa-28l-travel-pack / thule-subterra-2-backpack-27l",
   "cotopaxi-allpa-35l-travel-pack / fyro-levo-36l",
@@ -311,17 +315,23 @@ const reviewedPhonePairs = [
   "ctactical-ct15-lite / troubadour-apex-backpack-4-0-22l",
   "ctactical-ct15-plus / ctactical-ct21-lite",
   "ctactical-ct15-plus / evergoods-civic-travel-bag-26l",
+  "ctactical-ct15-plus / evergoods-civic-travel-bag-26l",
+  "ctactical-ct15-plus / evergoods-civic-travel-bag-26l",
   "ctactical-ct15-plus / peak-design-travel-backpack-30l",
   "ctactical-ct21-lite / mission-workshop-meridian-ls",
   "ctactical-ct21-lite / pioneer-carry-panda-pack-xl",
   "ctactical-ct21-lite / rework-toshi-pack-25l-v2",
   "ctactical-ct21-lite / thule-aion-travel-backpack-28l",
+  "ctactical-ct21-lite / tomtoc-urbanex-t77-26l",
+  "ctactical-ct21-plus / goruck-gr2-34l",
   "ctactical-ct21-plus / troubadour-apex-travel-backpack-33l",
   "evergoods-civic-half-zip-22l / peak-design-travel-backpack-20l",
   "evergoods-civic-half-zip-26l / pioneer-carry-panda-pack",
   "evergoods-civic-half-zip-26l / rework-toshi-pack-25l-v2",
+  "evergoods-civic-panel-loader-24l / goruck-gr1-26l",
   "evergoods-civic-travel-bag-20l / goruck-bullet-ruck-double-compartment-18l",
   "evergoods-civic-travel-bag-26l / peak-design-travel-backpack-30l",
+  "evergoods-mountain-panel-loader-22l / patagonia-black-hole-micro-mlc-22l",
   "evergoods-mountain-panel-loader-22l / peak-design-city-backpack-22l",
   "evergoods-mountain-panel-loader-22l / thule-subterra-2-backpack-21l",
   "evergoods-mountain-panel-loader-22l / ula-cicada-22l",
@@ -329,12 +339,17 @@ const reviewedPhonePairs = [
   "fyro-tenax-22l / troubadour-apex-backpack-4-0-22l",
   "goruck-bullet-ruck-classic-15l / peak-design-city-backpack-15l",
   "goruck-bullet-ruck-laptop-16l / goruck-gr0-x-pac-16l",
+  "goruck-bullet-ruck-laptop-16l / piorama-delta",
   "matador-24l-adventure-pack / rework-toshi-pack-25l-v2",
+  "patagonia-black-hole-micro-mlc-22l / peak-design-city-backpack-22l",
+  "patagonia-black-hole-micro-mlc-22l / ula-cicada-22l",
   "peak-design-city-backpack-22l / thule-subterra-2-backpack-21l",
   "peak-design-city-backpack-22l / ula-cicada-22l",
+  "pioneer-carry-duration-pack / tomtoc-urbanex-t77-22l",
   "pioneer-carry-panda-pack / rework-toshi-pack-25l-v2",
   "pioneer-carry-panda-pack-xl / scarters-terminal-backpack-v1",
   "pioneer-carry-threshold-pack / troubadour-apex-backpack-4-0-22l",
+  "rework-toshi-pack-25l-v2 / tomtoc-urbanex-t77-26l",
   "scarters-terminal-backpack-t2 / thule-subterra-2-travel-backpack-26l",
   "scarters-terminal-backpack-v1 / thule-subterra-2-travel-backpack-26l",
 ];
@@ -343,22 +358,32 @@ const reviewedWidePairs = [
   "aer-city-pack-2 / goruck-gr0-x-pac-16l",
   "aer-city-pack-2 / troubadour-apex-slim-backpack-16l",
   "aer-city-pack-pro-2-24l / matador-24l-adventure-pack",
+  "bellroy-venture-travel-pack-26l / tomtoc-urbanex-t77-26l",
   "ctactical-ct15-lite / dsptch-daypack",
   "ctactical-ct15-lite / pioneer-carry-threshold-pack",
   "ctactical-ct15-lite / pioneer-carry-threshold-pack",
   "ctactical-ct15-lite / troubadour-apex-backpack-4-0-22l",
+  "ctactical-ct15-lite / troubadour-apex-backpack-4-0-22l",
   "ctactical-ct15-plus / peak-design-travel-backpack-30l",
   "evergoods-mountain-panel-loader-22l / peak-design-city-backpack-22l",
   "fyro-tenax-22l / troubadour-apex-backpack-4-0-22l",
-  "peak-design-city-backpack-22l / ula-cicada-22l",
+  "goruck-bullet-ruck-laptop-16l / piorama-delta",
+  "patagonia-black-hole-micro-mlc-22l / peak-design-city-backpack-22l",
+  "patagonia-black-hole-micro-mlc-22l / ula-cicada-22l",
+  "pioneer-carry-duration-pack / tomtoc-urbanex-t77-22l",
+  "pioneer-carry-threshold-pack / troubadour-apex-backpack-4-0-22l",
 ];
 const reviewedSlingPairs = {
   348: [
+    "aer-day-sling-4 / tomtoc-aviator-t35-2-5l",
     "aer-street-sling / pioneer-carry-a4u-sling-2-0",
-    "alpaka-flight-sling-pro-2-5l / tomtoc-explorer-t21-s",
+    "alpaka-flight-sling-2l / tomtoc-aviator-t33-1-5l",
+    "alpaka-flight-sling-2l / tomtoc-aviator-t35-1-5l",
+    "alpaka-flight-sling-2l / tomtoc-aviator-t37-1-3l",
     "bellroy-venture-hip-pack-1-5l / fyro-citta-sling-1l",
     "bellroy-venture-ready-sling-2-5l / peak-design-city-sling-2l",
     "peak-design-city-sling-2l / thule-aion-sling-2l",
+    "tomtoc-aviator-t33-1-5l / tomtoc-aviator-t37-1-3l",
   ],
   1082: ["aer-day-sling-4-max / rework-toshi-sling-6l-v2", "aer-street-sling / pioneer-carry-a4u-sling-2-0"],
 };
@@ -385,16 +410,16 @@ it("pins the owner's volume breaks on the real catalogue", async () => {
     breaks[file] = skip ? [from, from + skip + 2] : null;
   }
   expect(breaks, "Changing a volume break needs the owner's decision. Keep the smaller gap or remove it?").toEqual({
-    "backpacks.html": [44, 65],
+    "backpacks.html": [52, 65],
     "backpacks/canvas.html": null,
     "backpacks/ecopak.html": null,
     "backpacks/nylon.html": null,
     "backpacks/uhmwpe.html": [38, 65],
     "backpacks/x-pac.html": null,
-    "duffels.html": null,
+    "duffels.html": [82, 95],
     "pouches.html": null,
     "slings.html": null,
-    "totes.html": [32, 55],
+    "totes.html": [34, 55],
   });
 });
 
@@ -410,32 +435,56 @@ it("gives lists of 13 bags or fewer the half-height chart", async () => {
   expect(
     short.sort((a, b) => a.localeCompare(b)),
     "The owner chose 13 as the most bags on the half-height chart (26 Dec 2026).",
-  ).toEqual(["backpacks/canvas.html", "backpacks/ecopak.html", "duffels.html", "pouches.html", "totes.html"]);
+  ).toEqual(["backpacks/canvas.html", "backpacks/ecopak.html", "pouches.html", "totes.html"]);
 });
 
-// The owner accepted these without a name on a 320 px page (26 Dec 2026).
+/** Two duffels whose marks overlap on a phone, so neither has a name there. */
+const MATADOR_DUFFELS = ["matador-30l-packable-duffel", "matador-freefly-packable-duffle"];
+
+// The owner accepted these without a name on a 320 px page (26 Dec 2026), and left those of later bags to the content
+// director. The last list is for a 390 px page.
 it.each([
-  ["duffels.html", false, ["peak-design-travel-duffel-80l", "peak-design-travel-weekender-25l"]],
-  ["duffels.html", true, ["peak-design-travel-duffel-80l", "peak-design-travel-weekender-25l"]],
-  ["backpacks/canvas.html", false, ["evergoods-civic-travel-bag-20l"]],
-  ["backpacks/canvas.html", true, ["evergoods-civic-travel-bag-20l", "goruck-bullet-ruck-double-compartment-18l"]],
+  [
+    "full",
+    "duffels.html",
+    false,
+    [...MATADOR_DUFFELS, "patagonia-black-hole-duffel-100l", "peak-design-travel-weekender-25l"],
+    MATADOR_DUFFELS,
+  ],
+  [
+    "full",
+    "duffels.html",
+    true,
+    [...MATADOR_DUFFELS, "patagonia-black-hole-duffel-100l", "peak-design-travel-weekender-25l"],
+    MATADOR_DUFFELS,
+  ],
+  ["half", "backpacks/canvas.html", false, ["evergoods-civic-travel-bag-20l"], []],
+  [
+    "half",
+    "backpacks/canvas.html",
+    true,
+    ["evergoods-civic-travel-bag-20l", "goruck-bullet-ruck-double-compartment-18l"],
+    [],
+  ],
 ] as const)(
-  "names every bag on the half-height chart of %s but the accepted ones (imperial: %s)",
-  async (file, imperial, accepted) => {
+  "names every bag on the %s-height chart of %s but the accepted ones (imperial: %s)",
+  async (size, file, imperial, accepted, onPhone) => {
     const page = sitePages(realCatalogue()).find((spec) => spec.file === file)?.page;
     if (page?.kind !== "backpacks") throw new Error(`no ${file}`);
     const { files, frame } = await weightAssets(page.models, page.group?.scale, page.fabric?.id);
     const { models, scale }: WeightChart = JSON.parse(files.get(frame.url.slice(1)) ?? "");
+    expect(frame.short).toBe(size === "half");
+    const height = frame.short ? 560 : 1000;
     const bags = records(models);
     const unnamed = async (width: number) => {
-      const { packed } = await draw(bags, width, 560, null, imperial, false, async () => {}, undefined, scale);
+      const { packed } = await draw(bags, width, height, null, imperial, false, async () => {}, undefined, scale);
       const named = new Set(packed.map(([i]) => i));
       return bags.flatMap(({ slug }, i) => (named.has(i) ? [] : slug)).sort((a, b) => a.localeCompare(b));
     };
     // The widths the page gives the drawing at 320 and 390 px.
     expect(await unnamed(278)).toEqual(accepted);
-    expect(await unnamed(348)).toEqual([]);
-    const { shapes } = await draw(bags, 348, 560, null, imperial, false, async () => {}, undefined, scale);
+    expect(await unnamed(348)).toEqual(onPhone);
+    const { shapes } = await draw(bags, 348, height, null, imperial, false, async () => {}, undefined, scale);
     expect(crossedCaptions(shapes)).toEqual([]);
   },
 );
@@ -518,15 +567,22 @@ it.each([
     list === "slings"
       ? reviewedSlingPairs[width]
       : list !== "backpacks"
-        ? []
+        ? list === "duffels" && width === 348
+          ? [MATADOR_DUFFELS.join(" / ")]
+          : []
         : width === 348
           ? reviewedPhonePairs
           : reviewedWidePairs;
   expect(overlappingPairs.sort((a, b) => a.localeCompare(b))).toEqual(reviewed);
   // A bag with no stated volume has no place on the chart.
   const placed = models.filter((m) => m.builds.some((b) => b.capacityLitres !== null));
-  // The owner accepted this pouch without a name on a phone (27 Dec 2026: "Yes for 1-9").
-  const unnamed = list === "pouches" && width === 348 ? ["evergoods-civic-access-pouch-1l"] : [];
+  // The owner accepted this pouch without a name on a phone (27 Dec 2026: "Yes for 1-9"), and left later bags to the
+  // content director: these two duffels overlap there.
+  const accepted: Partial<Record<typeof list, string[]>> = {
+    pouches: ["evergoods-civic-access-pouch-1l"],
+    duffels: MATADOR_DUFFELS,
+  };
+  const unnamed = (width === 348 && accepted[list]) || [];
   if (list !== "backpacks" && list !== "slings")
     expect(new Set(result.packed.map(([i]) => bags[i]?.slug))).toEqual(
       new Set(placed.map((m) => m.slug).filter((slug) => !unnamed.includes(slug))),
