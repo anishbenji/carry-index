@@ -475,7 +475,7 @@ x-pac-grade-not-stated:
   uhmwpe_role: none
   uhmwpe_content: *id001
   in_uhmwpe_section: *id002
-  note: ULA's X-Pac Dragonfly page lists "X-Pac, UltraStretch" without a grade. tomtoc's X-Pac Explorer-T21 S page gives no grade either.
+  note: ULA's X-Pac Dragonfly page lists "X-Pac, UltraStretch" without a grade. tomtoc's X-Pac Explorer-T21 S page and CODEOFBELL's X-POD II, X-PAK EVO and X-PAK SPORT pages give no grade either.
 polyester-recycled:
   name: 100% Polyester (recycled)
   maker: Not stated
@@ -2041,3 +2041,142 @@ cordura-recor-rn66-nylon:
     basis: page
     method: Body fabric on the maker's product page.
     fields: [name, uhmwpe_role]
+embertex-nylon-6:
+  name: EMBERTEX
+  maker: Black Ember
+  family: nylon
+  fibre: nylon 6
+  construction: Twisted nylon 6, 1220x600; matte finish, PFAS free
+  uhmwpe_role: none
+  uhmwpe_content:
+    published: false
+    source: https://blackember.com/products/forge
+  in_uhmwpe_section:
+    decision: not-applicable
+  note: Black Ember writes EMBERTEX™ in its materials list and EmberTex™ in its text. Every page prints
+    1220x600 in the materials list and 1200x600 Denier in the text; the row uses the materials list.
+  checks:
+    - date: '2026-12-27'
+      source: black-ember-forge-30
+      basis: page
+      method: Maker material specification
+      fields:
+        - name_as_written
+cordura-recor-nylon:
+  name: CORDURA re/cor recycled nylon
+  maker: CORDURA
+  family: nylon
+  fibre: nylon
+  construction: recycled nylon; denier not stated
+  uhmwpe_role: none
+  uhmwpe_content:
+    published: false
+    source: https://www.codeofbell.com/products/x-pak-sport-sling-pack-m
+  in_uhmwpe_section:
+    decision: not-applicable
+  note: The X-PAK SPORT page prints CORDURA® re/cor™ recycled nylon fabric, with no RN66 and no denier.
+  checks:
+    - date: '2026-12-27'
+      source: codeofbell-x-pak-sport
+      basis: page
+      method: Maker material specification
+      fields:
+        - name_as_written
+ecopak-grade-not-stated:
+  name: ECOPAK
+  maker: Challenge Sailcloth
+  family: ECOPAK
+  construction: 100% recycled polyester laminate; grade not stated
+  uhmwpe_role: none
+  uhmwpe_content:
+    published: false
+    source: https://www.codeofbell.com/products/annex-case-ii-3-way-traveller-wallet-sling
+  in_uhmwpe_section:
+    decision: not-applicable
+  note: CODEOFBELL writes ECOPAK™ EPX for ANNEX CASE II and ECOPAK™ for the X-POD II and X-PAK EVO hybrid colours,
+    with no grade number.
+  checks:
+    - date: '2026-12-27'
+      source: codeofbell-annex-case-ii
+      basis: page
+      method: Maker material specification
+      fields:
+        - name_as_written
+x-pac-x11:
+  name: Cotton X-Pac X11
+  maker: Dimension-Polyant
+  family: X-Pac
+  construction: '3 layer waterproof fabric: 10 oz organic cotton duck face, X-PLY reinforcement, polyester film
+    backing'
+  uhmwpe_role: none
+  uhmwpe_content:
+    published: false
+    source: https://www.dsptch.com/products/cinch-tote-x-pac-x11-moonstone
+  in_uhmwpe_section:
+    decision: not-applicable
+  checks:
+    - date: '2026-12-27'
+      source: dsptch-cinch-tote-x11
+      basis: page
+      method: Maker material specification
+      fields:
+        - name_as_written
+dyneema-composite-fabric-5-0oz:
+  name: 5.0 oz Dyneema Composite Fabric
+  maker: Dyneema
+  family: Dyneema Composite
+  fibre: UHMWPE
+  construction: 5.0 oz; style number and face fabric not stated
+  uhmwpe_role: not-published
+  uhmwpe_content:
+    published: false
+    source: https://www.dsptch.com/products/cinch-tote-dyneema
+  in_uhmwpe_section:
+    decision: undecided
+  note: UHMWPE. DSPTCH gives only the weight and the name.
+  checks:
+    - date: '2026-12-27'
+      source: dsptch-cinch-tote-dyneema
+      basis: page
+      method: Maker material specification
+      fields:
+        - name_as_written
+cotton-duck-12oz:
+  name: 12 oz Cotton Duck Fabric
+  maker: Not stated
+  family: canvas
+  fibre: cotton
+  construction: 12 oz cotton duck; finish not stated
+  uhmwpe_role: none
+  uhmwpe_content:
+    published: false
+    source: https://www.dsptch.com/products/corpsware-market-tote
+  in_uhmwpe_section:
+    decision: not-applicable
+  checks:
+    - date: '2026-12-27'
+      source: dsptch-corpsware-market-tote
+      basis: page
+      method: Maker material specification
+      fields:
+        - name_as_written
+cotton-bulgarian-twill-335gsm:
+  name: 100% Cotton Bulgarian Military double weave twill
+  maker: Not stated
+  family: canvas
+  fibre: cotton
+  construction: double weave twill, 335 gsm
+  uhmwpe_role: none
+  uhmwpe_content:
+    published: false
+    source: https://www.dsptch.com/products/corpsware-market-tote-bulgarian-twill
+  in_uhmwpe_section:
+    decision: not-applicable
+  note: The page also calls it a Japanese fabric. Family "canvas" is the nearest existing one; the cloth is a twill.
+  checks:
+    - date: '2026-12-27'
+      source: dsptch-corpsware-market-tote-bulgarian-twill
+      basis: page
+      method: Maker material specification
+      fields:
+        - name_as_written
