@@ -3186,6 +3186,48 @@ const approved: Record<string, { versions: string[]; comparison?: string }> = {
   "topo-designs/topo-designs-rover-pack-classic-20l": { versions: ["topo-designs-rover-pack-classic-20l-nylon"] },
   "topo-designs/topo-designs-rover-pack-mini-10l": { versions: ["topo-designs-rover-pack-mini-10l-nylon"] },
   "topo-designs/topo-designs-rover-pack-tech-24-3l": { versions: ["topo-designs-rover-pack-tech-24-3l-nylon"] },
+  "able-carry/able-carry-core-sling-mini": {
+    versions: [
+      "able-carry-core-sling-mini-ripstop",
+      "able-carry-core-sling-mini-ultra-200x",
+      "able-carry-core-sling-mini-x-pac-vx21",
+    ],
+  },
+  "arcteryx/arcteryx-verro-20-backpack": { versions: ["arcteryx-verro-20-backpack-630d-cordura"] },
+  "bagsmart/bagsmart-blast-38l": { versions: ["bagsmart-blast-38l-mesh"] },
+  "bagsmart/bagsmart-blast-pro-40l": { versions: ["bagsmart-blast-pro-40l-ripstop-nylon"] },
+  "ctactical/ctactical-ct5-neo-sling": {
+    versions: [
+      "ctactical-ct5-neo-sling-cordura-nylon-1000d",
+      "ctactical-ct5-neo-sling-ecopak-eplx600-multicam",
+      "ctactical-ct5-neo-sling-ecopak-eplx600-re-cor",
+      "ctactical-ct5-neo-sling-ecopak-epx400",
+      "ctactical-ct5-neo-sling-robic-ripstop-nylon-420d",
+      "ctactical-ct5-neo-sling-ultra200x",
+      "ctactical-ct5-neo-sling-ultra400x",
+      "ctactical-ct5-neo-sling-ultragrid",
+      "ctactical-ct5-neo-sling-waxed-canvas",
+      "ctactical-ct5-neo-sling-xpac-vx42",
+      "ctactical-ct5-neo-sling-xpac-x50",
+    ],
+  },
+  "evergoods/evergoods-civic-access-sling-1l": {
+    versions: [
+      "evergoods-civic-access-sling-1l-840d-ballistic",
+      "evergoods-civic-access-sling-1l-ultra-200x",
+      "evergoods-civic-access-sling-1l-x-pac-x42",
+    ],
+  },
+  "evergoods/evergoods-element-weathershed-22l": { versions: ["evergoods-element-weathershed-22l-420d-nylon-6"] },
+  "mission-workshop/mission-workshop-rhake-ls": {
+    versions: ["mission-workshop-rhake-ls-ultra-400x", "mission-workshop-rhake-ls-vx21"],
+  },
+  "mission-workshop/mission-workshop-spar-ultra-8l": { versions: ["mission-workshop-spar-ultra-8l-ultra-400x"] },
+  "orbitkey/orbitkey-urban-sling-mini-2l": { versions: ["orbitkey-urban-sling-mini-2l-kodra-nylon"] },
+  "osprey/osprey-transporter-roll-top-pack-30l": { versions: ["osprey-transporter-roll-top-pack-30l-nanotough-630d"] },
+  "patagonia/patagonia-atom-sling-8l": { versions: ["patagonia-atom-sling-8l-400d-recycled-polyester"] },
+  "tortuga/tortuga-expandable-backpack": { versions: ["tortuga-expandable-backpack-630d-recor"] },
+  "tortuga/tortuga-travel-backpack-lite-40l": { versions: ["tortuga-travel-backpack-lite-40l-630d-recor"] },
 };
 
 describe("the export CLI lists the data files it read, for the build graph (35 r9, P1)", () => {
