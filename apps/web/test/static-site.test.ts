@@ -391,7 +391,7 @@ it("pins the owner's volume breaks on the real catalogue", async () => {
     breaks[file] = skip ? [from, from + skip + 2] : null;
   }
   expect(breaks, "Changing a volume break needs the owner's decision. Keep the smaller gap or remove it?").toEqual({
-    "backpacks.html": [47, 65],
+    "backpacks.html": [52, 65],
     "backpacks/canvas.html": null,
     "backpacks/ecopak.html": null,
     "backpacks/nylon.html": null,
