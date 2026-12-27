@@ -475,6 +475,15 @@ variants:
         fields:
           - colourways
         note: The page lists this version as sold out on 27 Dec 2026.
+      - date: '2026-12-27'
+        source: dsptch-unit-sling-bag-ultra
+        basis: sibling
+        from: dsptch-unit-sling-bag-ultra
+        method: Maker product page, exterior fabric in the specs
+        fields:
+          - fabric.shell
+        note: The Rollpack's page writes "ULTRA400". The Unit Sling's page, for the same RND Edition in Ultra Greyscale, writes
+          "Ultra™ 400 X", so ULTRA 400X is read across from it.
     units:
       weight:
         metric:
