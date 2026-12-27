@@ -1,0 +1,195 @@
+model:
+  id: aer-go-tote-2
+  brand: aer
+  label: Go Tote 2
+  family: Go Tote 2
+  category: tote
+  carry_modes:
+    - hand
+    - shoulder
+  use:
+    - travel
+    - edc
+  build_class: packable
+  drawings:
+  - file: drawings/aer-go-tote-2/sketch/aer-go-tote-2-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/aer-go-tote-2/sketch/aer-go-tote-2-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/aer-go-tote-2/sketch/aer-go-tote-2-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/aer-go-tote-2/sketch/aer-go-tote-2-sketch-side.svg
+    kind: drawing
+    view: side
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/aer-go-tote-2/sketch/aer-go-tote-2-sketch-open.svg
+    kind: drawing
+    view: open
+    label: Main compartment
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews:
+    - source: pack-hacker-aer-go-tote-2
+      covers: Larger footprint than other packable totes. Bottles take space from the inside. No laptop padding.
+        Updated 11 Jan 2024. Earns affiliate commission.
+      used_for: []
+  pitch:
+    text: "A work tote you can lay flat inside your carry-on backpack."
+    basis: ours
+    decided: '2026-12-27'
+    source: aer-go-tote-2
+variants:
+  - id: aer-go-tote-2-cordura-crinkle-210d
+    name: Go Tote 2
+    short_name: CORDURA crinkle
+    page: aer-go-tote-2
+    link:
+      url: https://aersf.com/products/go-tote-2
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell:
+        - aer-cordura-crinkle-210d
+      shell_as_written: Lightweight 210D Cordura® crinkle nylon exterior (bluesign® approved)
+      lining: Soft woven lining for a premium look and feel (bluesign® approved)
+      other: YKK® zippers, Duraflex® hardware
+    volume_l: 17.5
+    weight_g: 540
+    dims_cm:
+      h: 38
+      w: 28
+      d: 13
+    as_written:
+      weight: 1.2 lbs (US), 0.54 kgs (UK)
+      volume: 17.5 L
+      dims: 'Length: 15" (38 cm) Width: 11" (28 cm) Depth: 5" (13 cm)'
+    laptop:
+      max_in: 16
+    price:
+      amount: 89
+      currency: USD
+      seller: aer
+    colourways:
+      - name: Black
+      - name: Lunar Gray
+    made_in: China
+    warranty: Lifetime warranty against defects in materials and workmanship
+    checks:
+      - date: '2026-12-27'
+        source: aer-go-tote-2
+        basis: page
+        method: Maker product page, US store
+        fields:
+          - name
+          - fabric.shell
+          - fabric.lining
+          - volume_l
+          - dims_cm
+          - colourways
+          - price
+          - laptop
+      - date: '2026-12-27'
+        source: aer-go-tote-2-uk
+        basis: page
+        method: Aer UK metric specification
+        fields:
+          - weight_g
+      - date: '2026-12-27'
+        source: rushfaster-aer-go-tote-2
+        basis: page
+        method: Retailer product specification
+        fields:
+          - made_in
+      - date: '2026-12-27'
+        source: aer-warranty
+        basis: page
+        method: Brand-wide warranty page
+        fields:
+          - warranty
+    units:
+      weight:
+        metric:
+          g: 540
+          from: maker
+        imperial:
+          lb: 1.2
+          from: maker
+      dims:
+        metric:
+          cm:
+            - 38
+            - 28
+            - 13
+          from: maker
+        imperial:
+          in:
+            - 15
+            - 11
+            - 5
+          from: maker
+    card:
+      opens:
+        value: top
+        words: Open top with a zipped inner cover
+        basis: ours
+        decided: '2026-12-27'
+        looked_at:
+          - aer-go-tote-2
+      laptop_access:
+        value: inside_main
+        basis: page
+        source: aer-go-tote-2
+        read: '2026-12-27'
+        quote: Laptop pocket fits up to 16" laptop
+      laptop_fits: null
+      zips:
+        - words: YKK® zippers
+          basis: page
+          source: aer-go-tote-2
+          read: '2026-12-27'
+          quote: YKK® zippers
+      max_load: null
+      hip_belt: null
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets:
+        value:
+          count: 2
+          kind: external
+        basis: page
+        source: aer-go-tote-2
+        read: '2026-12-27'
+        quote: Exterior water bottle pockets
+      hidden_pocket: null
+      luggage_pass_through:
+        value: true
+        basis: page
+        source: aer-go-tote-2
+        read: '2026-12-27'
+        quote: Luggage handle pass-through
+features:
+  - id: aer-go-tote-2-feature
+    text: "An inside cover zips across most of the top to keep larger items from spilling out."
+    scope: design
+    status: approved
+    sources:
+      - pack-hacker-aer-go-tote-2
+    applies_to:
+      - aer-go-tote-2-cordura-crinkle-210d
+claims: []
