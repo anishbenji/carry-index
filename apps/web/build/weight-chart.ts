@@ -45,14 +45,15 @@ const volumeWords = (model: PublicModel): [] | [string] => {
 /** A bag's name beside its mark, with its volume when that is our estimate. */
 const chartLabel = (model: PublicModel) => [chartName(model), ...volumeWords(model)].join(", ");
 
-/** The volumes of a bag that expands, in words for the readout and as its level bar: at the first version that does. */
-function expansion(builds: readonly PublicBuild[]): [] | [string, [number, number, ...number[]]] {
+/** For a bag that expands: its volumes in words, then the weight and the larger volume of the first version that does. */
+function expansion(builds: readonly PublicBuild[]): [] | [string, number, number] {
   const build = builds.find((b) => b.expandsTo);
   if (!build?.expandsTo || build.capacityLitres === null) return [];
   const { capacityLitres: closed, expandsTo } = build;
   return [
     `${formatCapacity(closed)}, expands to ${formatCapacity(expandsTo.litres)}`,
-    [build.weightGrams, closed, expandsTo.litres],
+    build.weightGrams,
+    expandsTo.litres,
   ];
 }
 
@@ -118,7 +119,7 @@ export async function weightAssets(models: readonly PublicModel[], scale: ScaleN
       url: asset("weight-still", "svg", svg).url,
       packed,
       rays: rays(shapes, plot),
-      moved: screen.some((s) => s.laneOffset > 0),
+      moved: new Set(screen.map((s) => s.x)).size > new Set(screen.map((s) => s.bag.minL)).size,
       split: screen.some((s) => s.dots.some((dot) => dot.fabrics.length > 1)),
     };
   }
@@ -134,7 +135,7 @@ export async function weightAssets(models: readonly PublicModel[], scale: ScaleN
       short,
       sizes: bags.some((b) => new Set(b.builds.map((d) => `${d.litres} ${d.grams}`)).size > 1),
       bars: bags.some((b) => b.maxG > b.minG && b.minL === b.maxL),
-      expands: bags.some((b) => b.sizes),
+      expands: bags.some((b) => b.level),
       moved: phone.moved || wide.moved,
       split: phone.split || wide.split,
       phone: phone.url,

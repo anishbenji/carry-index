@@ -50,7 +50,7 @@ function extent(bags: readonly BagRecord[], scale: Scale, showBreak: boolean) {
   const from = Math.max(
     gap < 0 ? 0 : Math.ceil(sizes[gap - 1] ?? 0) + 2,
     ...bags
-      .flatMap((b) => b.sizes?.slice(1) ?? [])
+      .flatMap((b) => b.sizes)
       .filter((v) => v < to)
       .map(Math.ceil),
   );

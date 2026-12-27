@@ -21,7 +21,7 @@ export const clamp = (x: number, a: number, b: number) => Math.min(b, Math.max(a
 export const fold = (v: number, { from, skip }: WeightChart["scale"]) =>
   v - skip * clamp((v - from) / (skip + 2), 0, 1);
 export function records(models: WeightChart["models"]): BagRecord[] {
-  return models.map(([slug, fullName, shortName, classIdx, pts, volume, sizes], idx) => {
+  return models.map(([slug, fullName, shortName, classIdx, pts, volume, level, ...sizes], idx) => {
     const builds = pts.map(([litres, grams, fabricIdx, imperial, name]) => ({
         litres,
         grams,
@@ -39,6 +39,7 @@ export function records(models: WeightChart["models"]): BagRecord[] {
       classIdx,
       builds,
       volume,
+      level,
       sizes,
       minG: Math.min(...gs),
       maxG: Math.max(...gs),
@@ -117,13 +118,13 @@ export async function draw(
     const x = X(l);
     if (x < L || x > R) continue;
     grid += `M${x} ${T}V${B}`;
-    axes.push(txt(x, B + 18, Number(l.toFixed(2))));
+    axes.push(txt(x, B + 18, +l.toFixed(2)));
   }
   for (let g = 0; g <= (dy + low) / u; g += sy) {
     const y = Y(g * u);
     if (y < T || y > B) continue;
     grid += strip ? `M${L} ${y}H${Math.max(L, start)}M${Math.min(R, end)} ${y}H${R}` : `M${L} ${y}H${R}`;
-    axes.push(txt(L - 7, y + 4, Number(g.toFixed(2)), "end"));
+    axes.push(txt(L - 7, y + 4, +g.toFixed(2), "end"));
   }
 
   const axis: Shape = [
@@ -138,10 +139,7 @@ export async function draw(
   ];
   if (axesOnly) return { shapes: [axis], plot, screen: [], packed: [], unplaced: [], seen: "" };
   const screen = layoutScreenBags(bags, active, X, Y, w < 500).filter(
-    (s) =>
-      s.yBot > T &&
-      s.yTop < B &&
-      (s.dots.some((d) => d.x > L && d.x < R) || (s.level && s.level.left < R && s.level.right > L)),
+    (s) => s.yBot > T && s.yTop < B && s.dots.some((d) => d.x > L) && s.dots.some((d) => d.x < R),
   );
   const caps: Box[] = [],
     guides: Shape[] = [],
@@ -185,8 +183,7 @@ export async function draw(
           if (
             screen.some(
               (b) =>
-                (b.level &&
-                  boxesHit({ x: b.level.left, y: b.level.y, w: b.level.right - b.level.left, h: 0 }, box, 5)) ||
+                b.bars.some((bar) => boxesHit(bar, box)) ||
                 (Math.abs(b.x - ax + half) < (vertical ? 16 : shift ? 28 : 34) &&
                   b.yTop < box.y + box.h + 5 &&
                   b.yBot > box.y - 7),
@@ -296,21 +293,21 @@ export async function draw(
     return `url(#${id})`;
   };
   for (const s of screen) {
-    const { x, yTop, yBot, bag: b } = s,
+    const { bag: b } = s,
       i = b.idx,
       l = packed.find((l) => l[0] === i),
       at = mark(s),
       p = l?.[5]?.map((n, j) => (n + (at[j % 2] ?? 0)) / 10);
     const a: Shape[] = [];
-    const bar = (x: number, y: number, width: number, height: number) =>
+    for (const { x, y, w, h } of s.bars)
       a.push([
         "rect",
         {
           class: "range-bar",
           x,
           y,
-          width,
-          height,
+          width: w,
+          height: h,
           rx: 2,
           stroke: "currentColor",
           fill: "currentColor",
@@ -318,8 +315,6 @@ export async function draw(
           "stroke-opacity": 0.85,
         },
       ]);
-    if (s.hasRange) bar(x - 1.65, yTop, 3.3, yBot - yTop);
-    if (s.level) bar(s.level.left, s.level.y - 1.65, s.level.right - s.level.left, 3.3);
     if (p) a.push(["path", { class: "leader", d: `M${p[0]} ${p[1]}L${p[2]} ${p[3]}`, stroke: "currentColor" }]);
     for (const d of s.dots.toReversed()) {
       const { r, y } = d,
@@ -348,7 +343,12 @@ export async function draw(
         );
       });
     }
-    content.push(["g", { "data-point": i, "data-m": b.slug, ...(s.active ? {} : { "data-dim": "" }) }, a]);
+    // A level bar runs behind the other bags' marks.
+    content[b.level ? "unshift" : "push"]([
+      "g",
+      { "data-point": i, "data-m": b.slug, ...(s.active ? {} : { "data-dim": "" }) },
+      a,
+    ]);
   }
   const shapes: Shape[] = [
     [

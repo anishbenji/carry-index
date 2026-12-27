@@ -15,8 +15,9 @@ export interface BagRecord {
   classIdx: number; // 0 structured, 1 ultralight, 2 packable
   builds: BuildPt[];
   volume?: string | undefined; // in words, where it is our estimate or the bag expands
-  /** For a bag that expands: the grams of the version that does, then each volume, smallest first. */
-  sizes?: readonly [number, ...number[]] | undefined;
+  /** For a bag that expands: the weight its level bar sits at, and its other volumes. */
+  level?: number | undefined;
+  sizes: readonly number[];
   minL: number;
   maxL: number;
   minG: number;
@@ -40,10 +41,9 @@ export interface ScreenBag {
   yTop: number; // heaviest build (smallest screen y)
   yBot: number; // lightest build (largest screen y)
   hasRange: boolean;
-  laneOffset: number;
   dots: ScreenDot[];
-  /** The level bar across the volumes of a bag that expands. */
-  level?: { left: number; right: number; y: number };
+  /** Its bars: upright across its weights, level across its volumes. */
+  bars: Box[];
 }
 
 export interface Box {
@@ -102,61 +102,49 @@ export function layoutScreenBags(
     yTop: yOf(bag.maxG),
     yBot: yOf(bag.minG),
     hasRange: bag.maxG > bag.minG && bag.minL === bag.maxL,
-    laneOffset: 0,
     dots: [],
+    bars: [],
   }));
 
   // Each side stops short of the midpoint to the next volume.
-  {
-    const columns = new Map<number, ScreenBag[]>();
-    for (const s of screenBags) {
-      const col = columns.get(s.bag.minL) || [];
-      col.push(s);
-      columns.set(s.bag.minL, col);
-    }
-    const volumes = [...columns.keys()].sort((a, b) => a - b);
-    volumes.forEach((v, i) => {
-      const col = columns.get(v) ?? [];
-      const left = Math.min(0.3995, 0.49 * (v - (volumes[i - 1] ?? v - 1)));
-      const right = Math.min(0.3995, 0.49 * ((volumes[i + 1] ?? v + 1) - v));
-      const span = xOf(v + right) - xOf(v - left);
-      const lanes: number[] = [];
-      for (const s of col.sort((a, b) => a.yTop - b.yTop)) {
+  const volumes = [...new Set(bags.map((b) => b.minL))].sort((a, b) => a - b);
+  for (const [i, v] of volumes.entries()) {
+    const left = xOf(v - Math.min(0.3995, 0.49 * (v - (volumes[i - 1] ?? v - 1)))) - xOf(v);
+    const right = xOf(v + Math.min(0.3995, 0.49 * ((volumes[i + 1] ?? v + 1) - v))) - xOf(v);
+    const lanes: number[] = [];
+    const col = screenBags
+      .filter((s) => s.bag.minL === v)
+      .sort((a, b) => a.yTop - b.yTop)
+      .map((s) => {
         let j = lanes.findIndex((end) => end + 11 < s.yTop);
         if (j < 0) j = lanes.length;
         lanes[j] = s.yBot;
-        s.laneOffset = j;
-      }
-      if (lanes.length > 1) {
-        const spread = Math.min(span, 12 * (lanes.length - 1));
-        const offset = Math.max(xOf(v - left) - xOf(v), Math.min(-spread / 2, xOf(v + right) - xOf(v) - spread));
-        for (const s of col) s.x += offset + (s.laneOffset * spread) / (lanes.length - 1);
-      }
-    });
+        return [s, j] as const;
+      });
+    const gaps = lanes.length - 1;
+    if (gaps) {
+      const spread = Math.min(right - left, 12 * gaps);
+      const offset = Math.max(left, Math.min(-spread / 2, right - spread));
+      for (const [s, j] of col) s.x += offset + (j * spread) / gaps;
+    }
   }
   for (const sb of screenBags) {
     const b = sb.bag;
-    const seen = new Map<string, ScreenDot>();
-    for (const [j, pt] of b.builds.entries()) {
-      const dx = pt.litres === b.minL ? sb.x : xOf(pt.litres);
-      const dy = yOf(pt.grams);
-      const key = `${Math.round(dx * 2)}:${Math.round(dy * 2)}`;
-      const same = seen.get(key);
-      if (same) {
-        if (!same.fabrics.includes(pt.fabricIdx)) same.fabrics.push(pt.fabricIdx);
-        continue;
-      }
-      const dot = { x: dx, y: dy, r: j === 0 ? (compact ? 4.9 : MAIN_R) : SUB_R, fabrics: [pt.fabricIdx] };
-      seen.set(key, dot);
-      sb.dots.push(dot);
+    // An expanding version has a mark at each of its volumes.
+    const larger = b.builds.flatMap((p) => (p.grams === b.level ? b.sizes.map((litres) => ({ ...p, litres })) : []));
+    for (const [j, pt] of [...b.builds, ...larger].entries()) {
+      const x = pt.litres === b.minL ? sb.x : xOf(pt.litres);
+      const y = yOf(pt.grams);
+      const near = (a: number, b: number) => Math.round(a * 2) === Math.round(b * 2);
+      const same = sb.dots.find((d) => near(d.x, x) && near(d.y, y));
+      if (!same) sb.dots.push({ x, y, r: j ? SUB_R : compact ? 4.9 : MAIN_R, fabrics: [pt.fabricIdx] });
+      else if (!same.fabrics.includes(pt.fabricIdx)) same.fabrics.push(pt.fabricIdx);
     }
-    if (b.sizes) {
-      const [grams, ...litres] = b.sizes,
-        y = yOf(grams),
-        own = sb.dots.find((d) => d.y === y),
-        xs = litres.map((l) => (l === b.minL ? sb.x : xOf(l)));
-      sb.level = { left: Math.min(...xs), right: Math.max(...xs), y };
-      for (const x of xs) if (x !== own?.x) sb.dots.push({ x, y, r: SUB_R, fabrics: own?.fabrics ?? [] });
+    if (sb.hasRange) sb.bars.push({ x: sb.x - 1.65, y: sb.yTop, w: 3.3, h: sb.yBot - sb.yTop });
+    if (b.level) {
+      const xs = sb.dots.map((d) => d.x),
+        x = Math.min(...xs);
+      sb.bars.push({ x, y: yOf(b.level) - 1.65, w: Math.max(...xs) - x, h: 3.3 });
     }
   }
 
@@ -258,7 +246,8 @@ export async function placeLabels(
   // Spatial bucket index by Y strip (32 px per strip) for fast O(1) collision checks
   const STRIP = 32;
   const nStrips = Math.ceil(plot.bottom / STRIP) + 1;
-  const stripOf = (y: number) => Math.max(0, Math.min(nStrips - 1, (y / STRIP) | 0));
+  // Marks beyond the plot fall in no strip.
+  const stripOf = (y: number) => (y / STRIP) | 0;
 
   // Static obstacles: active dots and active range bars (with owner bagIdx)
   interface ObsBox extends Box {
@@ -266,7 +255,6 @@ export async function placeLabels(
     cx: number;
     /** The dot, unless this is a range bar. */
     dot?: ScreenDot;
-    level?: true;
   }
 
   const strips: ObsBox[][] = Array.from({ length: nStrips }, () => []);
@@ -281,29 +269,8 @@ export async function placeLabels(
 
   for (const sb of activeBags) {
     const owner = sb.bag.idx;
-    if (sb.hasRange) {
-      addObs({
-        x: sb.x - BAR_HALF - 1.5,
-        y: sb.yTop - BAR_HALF,
-        w: BAR_HALF * 2 + 3,
-        h: sb.yBot - sb.yTop + BAR_HALF * 2,
-        owner,
-        cx: sb.x,
-      });
-    }
-    if (sb.level) {
-      const { left, right, y } = sb.level;
-      // No centre: a pointer beside a level bar may leave by either side.
-      addObs({
-        x: left,
-        y: y - BAR_HALF - 1.5,
-        w: right - left,
-        h: BAR_HALF * 2 + 3,
-        owner,
-        cx: Number.NaN,
-        level: true,
-      });
-    }
+    for (const { x, y, w, h } of sb.bars)
+      addObs({ x: x - 2.45, y: y - BAR_HALF, w: w + 4.9, h: h + 5.2, owner, cx: x + 1.65 });
     for (const d of sb.dots) {
       addObs({
         x: d.x - d.r - 2,
@@ -324,7 +291,7 @@ export async function placeLabels(
     let closeRight = false;
     const unclear = anyMark(ay - 14, ay + 14, (o) => {
       // A level bar runs behind another bag's dot, which stays plain to point at.
-      if (o.owner === owner || (o.level && !onBar)) return false;
+      if (o.owner === owner || (!onBar && o.w > o.h)) return false;
       const left = o.cx < ax - 0.5;
       const right = o.cx > ax + 0.5;
       if (o.dot) {
@@ -373,7 +340,8 @@ export async function placeLabels(
 
     const anchors: Anchor[] = [];
     const seenY = new Set<number>();
-    const tryPush = (ax: number, ay: number, onBar: boolean, r: number) => {
+    const tryPush = (ax: number, ay: number, r: number) => {
+      const onBar = r < SUB_R;
       const ky = Math.round(ay / 8);
       if (onBar && seenY.has(ky)) return;
       const sides = checkAnchor(owner, ax, ay, onBar);
@@ -383,21 +351,15 @@ export async function placeLabels(
     };
 
     // Give the two ends of a range first choice of a pointer.
-    const [main, ...others] = sb.dots,
-      rest = others.filter((d) => d.x === sb.x);
-    if (main) tryPush(main.x, main.y, false, main.r);
-    for (const d of others) if (d.x !== sb.x) tryPush(d.x, d.y, false, d.r);
+    const [main, ...rest] = sb.dots,
+      last = rest.pop();
+    for (const d of [main, last, ...rest]) if (d) tryPush(d.x, d.y, d.r);
     if (sb.hasRange) {
-      const last = rest.pop();
-      if (last) rest.unshift(last);
-      for (const d of rest) tryPush(d.x, d.y, false, d.r);
       const span = sb.yBot - sb.yTop;
       if (span >= 18) {
         const steps = Math.min(7, Math.max(2, Math.floor(span / 20)));
         for (let step = 1; step < steps; step++) {
-          const frac = step / steps;
-          const ay = sb.yTop + span * frac;
-          tryPush(sb.x, ay, true, BAR_HALF);
+          tryPush(sb.x, sb.yTop + (span * step) / steps, BAR_HALF);
         }
       }
     }
@@ -457,7 +419,7 @@ export async function placeLabels(
     const distBoxPt = (px: number, py: number) =>
       length(Math.max(box.x - px, px - (box.x + box.w), 0), Math.max(box.y - py, py - (box.y + box.h), 0));
     const ownDist = distBoxPt(a.x, a.y);
-    const checkRadius = (hasLeader ? 10 : ownDist + 4) + 8;
+    const checkRadius = hasLeader ? 18 : ownDist + 12;
     return anyMark(box.y - checkRadius, box.y + box.h + checkRadius, (o) => {
       if (o.owner === owner || !o.dot) return false;
       const dOther = distBoxPt(o.cx, o.dot.y) - o.dot.r;

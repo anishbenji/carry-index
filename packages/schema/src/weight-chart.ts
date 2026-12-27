@@ -10,17 +10,20 @@ const point = z.tuple([
   z.string().min(1),
   z.string().optional(),
 ]);
-const model = z.tuple([
-  z.string().regex(/^[a-z0-9-]+$/),
-  z.string().min(1),
-  z.string().min(1),
-  index.max(2),
-  z.array(point).min(1),
-  // The volume in words, for a bag whose volume is our estimate or that expands.
-  z.string().min(1).optional(),
-  // For a bag that expands: the weight its level bar sits at, then each volume, smallest first.
-  z.tuple([z.int().positive(), z.number().positive()], z.number().positive()).optional(),
-]);
+const model = z.tuple(
+  [
+    z.string().regex(/^[a-z0-9-]+$/),
+    z.string().min(1),
+    z.string().min(1),
+    index.max(2),
+    z.array(point).min(1),
+    // The volume in words, for a bag whose volume is our estimate or that expands.
+    z.string().min(1).optional(),
+    // For a bag that expands: the weight its level bar sits at, then its other volumes.
+    z.int().positive().optional(),
+  ],
+  z.number().positive(),
+);
 // Positions are integer tenths of an SVG unit, from the bag's first mark. The optional segment runs from the bag to the
 // name.
 const label = z.tuple([
