@@ -157,7 +157,7 @@ variants:
         quote: Padded sleeve x1 (up to 13" laptop)
       laptop_fits: null
       zips:
-        - words: YKK® water repellent zippers
+        - words: YKK water-repellent zips
           basis: page
           source: codeofbell-x-pak-evo
           read: '2026-12-27'
@@ -284,7 +284,7 @@ variants:
         quote: Padded sleeve x1 (up to 13" laptop)
       laptop_fits: null
       zips:
-        - words: YKK® water repellent zippers
+        - words: YKK water-repellent zips
           basis: page
           source: codeofbell-x-pak-evo-hybrid
           read: '2026-12-27'

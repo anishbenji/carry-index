@@ -277,7 +277,8 @@ const fabricIn = (catalogue: PublicCatalogue, fabric: string): PublicModel[] =>
     .map((model) => ({ ...model, builds: model.builds.filter((build) => build.fabric === fabric) }))
     .filter((model) => model.builds.length > 0);
 
-// Record after inspecting the two stills. Each pair is one intersection of painted outlines.
+// Record after inspecting the two stills. Each pair is one intersection of painted outlines. The owner approved those of
+// the marks at a bag's other volumes on 27 Dec 2026.
 const reviewedPhonePairs = [
   "able-carry-daily-backpack-20l / aer-city-pack-pro-2-20l",
   "able-carry-daily-backpack-20l / aer-duffel-pack-3",
@@ -288,6 +289,7 @@ const reviewedPhonePairs = [
   "able-carry-daily-plus-21l / goruck-gr1-21l",
   "able-carry-daily-plus-21l / pioneer-carry-threshold-pack",
   "able-carry-daily-plus-21l / troubadour-apex-backpack-4-0-22l",
+  "able-carry-max-backpack-32l / black-ember-forge-30",
   "able-carry-max-edc / ctactical-ct15-plus",
   "able-carry-max-edc / evergoods-civic-travel-bag-26l",
   "aer-city-pack-2 / goruck-bullet-ruck-laptop-16l",
@@ -306,6 +308,7 @@ const reviewedPhonePairs = [
   "aer-city-pack-pro-2-24l / ctactical-ct15-lite",
   "aer-city-pack-pro-2-24l / ctactical-ct15-lite",
   "aer-city-pack-pro-2-24l / matador-24l-adventure-pack",
+  "aer-city-pack-pro-2-24l / peak-design-travel-backpack-20l",
   "aer-city-pack-pro-2-24l / pioneer-carry-panda-pack",
   "aer-city-pack-pro-2-24l / pioneer-carry-panda-pack",
   "aer-city-pack-pro-2-24l / pioneer-carry-threshold-pack",
@@ -328,6 +331,7 @@ const reviewedPhonePairs = [
   "aer-travel-pack-4-28l / ctactical-ct15-plus",
   "aer-travel-pack-4-28l / ctactical-ct15-plus",
   "aer-travel-pack-4-35l / tortuga-travel-backpack-34l",
+  "almond-oak-25l-v1 / ula-dragonfly-30l",
   "almond-oak-25l-v2 / bellroy-transit-workpack-26l",
   "almond-oak-25l-v2 / bellroy-venture-ready-pack-26l",
   "almond-oak-25l-v2 / osprey-transporter-expandable-travel-pack-26-6",
@@ -366,6 +370,7 @@ const reviewedPhonePairs = [
   "ctactical-ct15-plus / evergoods-civic-travel-bag-26l",
   "ctactical-ct15-plus / evergoods-civic-travel-bag-26l",
   "ctactical-ct15-plus / peak-design-travel-backpack-30l",
+  "ctactical-ct21-lite / fyro-tenax-22l",
   "ctactical-ct21-lite / mission-workshop-meridian-ls",
   "ctactical-ct21-lite / pioneer-carry-panda-pack-xl",
   "ctactical-ct21-lite / rework-toshi-pack-25l-v2",
@@ -373,8 +378,11 @@ const reviewedPhonePairs = [
   "ctactical-ct21-lite / thule-aion-travel-backpack-28l",
   "ctactical-ct21-lite / tomtoc-urbanex-t77-26l",
   "ctactical-ct21-plus / goruck-gr2-34l",
+  "ctactical-ct21-plus / peak-design-travel-backpack-30l",
   "ctactical-ct21-plus / troubadour-apex-travel-backpack-33l",
   "dsptch-daypack / peak-design-everyday-backpack-zip-20l",
+  "evergoods-civic-half-zip-22l / peak-design-travel-backpack-20l",
+  "evergoods-civic-half-zip-26l / fyro-tenax-22l",
   "evergoods-civic-half-zip-26l / pioneer-carry-panda-pack",
   "evergoods-civic-half-zip-26l / rework-toshi-pack-25l-v2",
   "evergoods-civic-panel-loader-24l / goruck-gr1-26l",
@@ -385,10 +393,14 @@ const reviewedPhonePairs = [
   "evergoods-mountain-panel-loader-22l / thule-subterra-2-backpack-21l",
   "evergoods-mountain-panel-loader-22l / ula-cicada-22l",
   "fyro-tenax-22l / pioneer-carry-threshold-pack",
+  "fyro-tenax-22l / rework-toshi-pack-25l-v2",
+  "fyro-tenax-22l / thule-aion-travel-backpack-28l",
+  "fyro-tenax-22l / tomtoc-urbanex-t77-26l",
   "fyro-tenax-22l / troubadour-apex-backpack-4-0-22l",
   "goruck-bullet-ruck-classic-15l / peak-design-city-backpack-15l",
   "goruck-bullet-ruck-laptop-16l / goruck-gr0-x-pac-16l",
   "goruck-bullet-ruck-laptop-16l / piorama-delta",
+  "matador-24l-adventure-pack / peak-design-travel-backpack-20l",
   "matador-24l-adventure-pack / rework-toshi-pack-25l-v2",
   "osprey-daylite-carry-on-travel-pack-35l / ula-dragonfly-36l",
   "osprey-fairview-40 / osprey-farpoint-40",
@@ -413,6 +425,7 @@ const reviewedPhonePairs = [
 ];
 const reviewedWidePairs = [
   "able-carry-daily-plus-21l / aer-city-pack-pro-2-20l",
+  "able-carry-max-backpack-32l / black-ember-forge-30",
   "able-carry-max-edc / evergoods-civic-travel-bag-26l",
   "aer-city-pack-2 / goruck-bullet-ruck-laptop-16l",
   "aer-city-pack-2 / goruck-gr0-x-pac-16l",
@@ -423,6 +436,7 @@ const reviewedWidePairs = [
   "aer-duffel-pack-3 / pioneer-carry-threshold-pack",
   "aer-go-pack-2 / osprey-daylite-plus-20l",
   "aer-tech-pack-3 / evergoods-civic-panel-loader-16l",
+  "almond-oak-25l-v1 / ula-dragonfly-30l",
   "bellroy-venture-grab-pack-27l / osprey-daylite-expandable-travel-pack-26-6",
   "bellroy-venture-ready-pack-26l / osprey-transporter-expandable-travel-pack-26-6",
   "bellroy-venture-travel-pack-26l / tomtoc-urbanex-t77-26l",
@@ -435,9 +449,11 @@ const reviewedWidePairs = [
   "ctactical-ct15-lite / troubadour-apex-backpack-4-0-22l",
   "ctactical-ct15-lite / troubadour-apex-backpack-4-0-22l",
   "ctactical-ct15-plus / peak-design-travel-backpack-30l",
+  "ctactical-ct21-plus / peak-design-travel-backpack-30l",
   "evergoods-civic-half-zip-26l / rework-toshi-pack-25l-v2",
   "evergoods-mountain-panel-loader-22l / peak-design-city-backpack-22l",
   "evergoods-mountain-panel-loader-22l / ula-cicada-22l",
+  "fyro-tenax-22l / tomtoc-urbanex-t77-26l",
   "fyro-tenax-22l / troubadour-apex-backpack-4-0-22l",
   "goruck-bullet-ruck-laptop-16l / piorama-delta",
   "patagonia-black-hole-micro-mlc-22l / peak-design-city-backpack-22l",

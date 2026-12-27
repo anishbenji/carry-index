@@ -232,6 +232,7 @@ const variantShape = z.object({
     )
     .optional(),
   expands_to_l: buildSchema.shape.expandsTo.unwrap().shape.litres.optional(),
+  compresses_to_l: buildSchema.shape.compressesTo.unwrap().shape.litres.optional(),
   expands_to_dims_cm: z.strictObject({ h: centimetres, w: centimetres, d: centimetres }).optional(),
   expands_to_dims_in: z.strictObject({ h: printedInches, w: printedInches, d: printedInches }).optional(),
   packed: packedShape.optional(),
@@ -1076,6 +1077,8 @@ function buildOf(
   const measured = sourced("dims_cm", dims !== undefined);
   const expanded = variant.expands_to_l;
   const expandedSource = checked(sourced("expands_to_l", expanded !== undefined));
+  const compressed = variant.compresses_to_l;
+  const compressedSource = checked(sourced("compresses_to_l", compressed !== undefined));
   const expandedSize = expandedSizeOf(
     variant,
     checked(sourced("expands_to_dims_cm", variant.expands_to_dims_cm !== undefined)),
@@ -1127,6 +1130,8 @@ function buildOf(
       expandedSource && {
         expandsTo: { litres: expanded, source: expandedSource, ...(expandedSize && { size: expandedSize }) },
       }),
+    ...(compressed !== undefined &&
+      compressedSource && { compressesTo: { litres: compressed, source: compressedSource } }),
     ...(cm &&
       inches &&
       sizeSource && {

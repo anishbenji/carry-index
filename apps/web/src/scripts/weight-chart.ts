@@ -3,6 +3,7 @@ import { comparison } from "../weight/compare.ts";
 import type { Labels, Shape } from "../weight/draw.ts";
 import { clamp, draw, measureName, records } from "../weight/draw.ts";
 import type { BagRecord, ScreenBag } from "../weight/place.ts";
+import { length } from "../weight/place.ts";
 import type { Bar } from "../weight/zoom.ts";
 import { apart, zoomable } from "../weight/zoom.ts";
 import type { GROUP_KEYS } from "./listing-rules.ts";
@@ -72,6 +73,8 @@ async function load(root: Plot) {
 
   let chosen = -1,
     hover = -1,
+    // The bag the last tap chose, until the marks are drawn again.
+    tapped = -1,
     serial = 0,
     timer = 0,
     screen: ScreenBag[] = [],
@@ -209,6 +212,7 @@ async function load(root: Plot) {
     if (pinch) return axes.replaceChildren(...shapes);
     axes.replaceChildren();
     screen = result.screen;
+    tapped = -1;
     labels = result.packed;
     if (key && !moving) cache.set(key, labels);
     svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
@@ -269,7 +273,7 @@ async function load(root: Plot) {
     void render();
   };
   const target = (el: EventTarget | null) =>
-    Number((el as Element | null)?.closest<SVGGElement>("[data-point]")?.dataset.point ?? -1);
+    +((el as Element | null)?.closest<SVGGElement>("[data-point]")?.dataset.point ?? -1);
   svg.onpointermove = (e) => {
     if (!e.buttons && e.pointerType === "mouse" && target(e.target) !== hover) highlight(target(e.target));
   };
@@ -277,7 +281,9 @@ async function load(root: Plot) {
   svg.onpointerleave = (e) => {
     if (e.pointerType === "mouse") highlight(-1);
   };
-  let last: MouseEvent | undefined,
+  // Where on the drawing the first of a run of taps fell.
+  let firstX = -99,
+    firstY = 0,
     lifted: MouseEvent | undefined,
     empty = 0;
   svg.onpointerup = (e) => {
@@ -294,7 +300,17 @@ async function load(root: Plot) {
     if (el?.closest("[data-point] text,.leader")) return select(target(el));
     const at = zoom.point(e),
       r = svg.getBoundingClientRect(),
-      off = (x: number, y: number) => apart(e, { clientX: r.x + x, clientY: r.y + y });
+      x = e.clientX - r.x,
+      y = e.clientY - r.y,
+      off = (x: number, y: number) => length(x - firstX, y - firstY),
+      gap = off(x, y);
+    // Taps under 3 px apart go through one list, the bags nearest the first of them: a finger moves a little, and the
+    // page can scroll in between. Sorted again from each tap, a bag touching the chosen one would be skipped.
+    if (tapped < 0 || gap >= 3 || tapped !== chosen) {
+      firstX = x;
+      firstY = y;
+      tapped = -1;
+    }
     // Prefer a dot's centre over a range behind it, regardless of SVG paint order.
     const near = screen
       .filter((s) => s.active && at.every((n) => n >= 0 && n <= 1))
@@ -302,20 +318,17 @@ async function load(root: Plot) {
         id: s.bag.idx,
         d: Math.min(
           ...s.dots.map((d) => off(d.x, d.y)),
-          s.hasRange ? 2 + off(s.x, clamp(e.clientY - r.y, s.yTop, s.yBot)) : Infinity,
+          ...s.bars.map(({ x, y, w, h }) => 3.65 + off(clamp(firstX, x, x + w), clamp(firstY, y, y + h))),
         ),
       }))
       .filter((a) => a.d < 11)
       .sort((a, b) => a.d - b.d);
-    const gap = last ? apart(e, last) : Infinity;
-    last = e;
-    const index = gap < 3 ? near.findIndex((a) => a.id === chosen) : -1,
-      id = near[index + 1]?.id ?? near[0]?.id ?? target(e.target);
-    select(id);
+    tapped = near[near.findIndex((a) => a.id === tapped) + 1]?.id ?? near[0]?.id ?? target(e.target);
+    select(tapped);
     // Two taps on empty space zoom in. Repeated taps on a mark still cycle through its neighbours.
-    const twice = id < 0 && gap < 24 && e.timeStamp - empty < 300;
+    const twice = tapped < 0 && gap < 24 && e.timeStamp - empty < 300;
     if (twice) zoom.move(2, at);
-    empty = id < 0 && !twice ? e.timeStamp : 0;
+    empty = tapped < 0 && !twice ? e.timeStamp : 0;
   };
   root.refresh();
   window.addEventListener("scroll", position, true);

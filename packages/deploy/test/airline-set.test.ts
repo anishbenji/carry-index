@@ -21,7 +21,10 @@ interface Build {
   without?: "summary" | "rules" | "sizes";
 }
 
-const versions = [[[5000, 4000, 2500], 1500, "2026-12-19"]];
+const size = [[5000, 4000, 2500], 1500, "2026-12-19"];
+// Measured, not measured, then a repeat of the first.
+const versions = [size, null, 0];
+const counts = Array(4).fill([1, 0, 0, 0]);
 const slugs = ["maker-pack-20l", "maker-pack-30l-tall", "maker-sling-6l", "other-tote", "other-duffel-45l"];
 const holding = (names: string[]): Bags => Object.fromEntries(names.map((slug) => [slug, versions]));
 /** `names` in the `count` files that should hold them. */
@@ -40,7 +43,7 @@ async function sealed({ slugs, parts, bags, named = (assets) => assets, extra = 
   add("summary", {
     css: "",
     words: Array(15).fill("x"),
-    models: Object.fromEntries(slugs.map((slug) => [slug, [null]])),
+    models: Object.fromEntries(slugs.map((slug) => [slug, [counts, null, counts]])),
     ...named({
       rules: add("rules", { css: "", help: "", rows: [], ...(bags && { bags }) }),
       ...(parts && { sizes: parts.map((part) => add("sizes", part)) }),
@@ -83,6 +86,18 @@ for (const [what, build, ...kinds] of [
   ["a bag in two files", { slugs, parts: inFile(others(first), holding([first])) }, "sizes"],
   ["a bag with no sizes", { slugs, parts: split(slugs.slice(1)) }, "sizes"],
   ["a bag with no sizes in a build from before the split", { slugs, bags: holding(slugs.slice(1)) }, "rules"],
+  ...(
+    [
+      ["with a version fewer than the summary lists", [size, null]],
+      ["with a version more than the summary lists", [size, null, 0, 0]],
+      ["with no size for a version the summary counts", [size, null, null]],
+      ["with a size for a version the summary has none for", [size, 0, 0]],
+      ["whose missing version is in another place", [null, size, 1]],
+    ] as [string, unknown[]][]
+  ).flatMap(([what, wrong]) => [
+    [`a bag ${what}`, { slugs, parts: inFile(sizesFile(first, 3), { [first]: wrong }) }, "sizes"],
+    [`a bag ${what}, before the split`, { slugs, bags: { ...holding(slugs), [first]: wrong } }, "rules"],
+  ]),
   ["sizes of a bag the summary does not list", { slugs: slugs.slice(1), parts }, "sizes"],
   [
     "an integrity that is not the file's",

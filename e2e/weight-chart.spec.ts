@@ -66,7 +66,8 @@ for (const { path, width, part } of LISTS.flatMap((path) =>
         (await output.textContent())
           ?.split(" · ")
           .pop()
-          ?.split(/(?<=\d g) \/ /) ?? [];
+          ?.split(/(?<=\d\s(?:g|lb)) \/ /) ?? [];
+      for (const build of builds) expect(build).toMatch(/\d\s(?:g|lb)$/);
       expect(new Set(builds).size).toBe(builds.length);
     }
     await choose(ids.slice(to));
@@ -142,6 +143,91 @@ test("a tap on a chosen or a compared bag leaves its mark in place until the cli
   await plot.locator('[data-point="1"] .build-dot').last().hover();
   await expect(plot.locator("output")).toHaveClass(/pinned/);
   await tap("1");
+  expect(errors).toEqual([]);
+  await page.close();
+});
+
+// A finger never lands twice on the same pixel, and a reader may scroll to the details and back between two taps.
+test("tapping a pile of bags reaches each of them, the one aimed at first", { tag: "@once" }, async ({
+  browser,
+  baseURL,
+}) => {
+  const page = await browser.newPage({ baseURL: baseURL ?? "", hasTouch: true, viewport: { width: 320, height: 844 } });
+  const errors = await watch(page);
+  await gotoReady(page, "/backpacks#map");
+  const plot = page.locator("#vplot");
+  const pick = plot.locator("select");
+  await expect(plot.locator("[data-point]").first()).toBeVisible();
+  const id = async (name: string) => (await pick.locator("option", { hasText: name }).getAttribute("value")) ?? "";
+  const [gr0, ruck] = [await id("GORUCK GR0 X-Pac 16L"), await id("GORUCK Bullet Ruck Laptop 16L")];
+  /** The middle of each bag's marks, from the drawing's corner. */
+  const marks = await plot.locator("svg.chart").evaluate((svg) => {
+    const from = svg.getBoundingClientRect();
+    return [...svg.querySelectorAll<SVGGElement>("[data-point]")].map((bag) => ({
+      id: bag.dataset.point ?? "",
+      dots: [...bag.querySelectorAll(".build-dot")].map((dot) => {
+        const box = dot.getBoundingClientRect();
+        return { x: box.x + box.width / 2 - from.x, y: box.y + box.height / 2 - from.y };
+      }),
+    }));
+  });
+  const main = (bag: string) => marks.find((m) => m.id === bag)?.dots.at(-1) ?? { x: Number.NaN, y: Number.NaN };
+  /** Where the last tap fell on the drawing. */
+  let landed = { x: 0, y: 0 };
+  const tap = async (x: number, y: number) => {
+    const box = await plot.locator("svg.chart").boundingBox();
+    if (!box) throw Error("missing chart");
+    // Safari cuts a tap down to a whole pixel, which can bring another bag nearer: tap on whole ones.
+    const at = [Math.round(box.x + x), Math.round(box.y + y)] as const;
+    await page.touchscreen.tap(...at);
+    landed = { x: at[0] - box.x, y: at[1] - box.y };
+    return pick.inputValue();
+  };
+  await plot.locator(`[data-point="${gr0}"]`).evaluate((bag) => bag.scrollIntoView({ block: "center" }));
+
+  // Two bags with overlapping marks: a tap nearer the first, then one on the middle of the second, under 3 px away.
+  const [aim, beside] = [main(gr0), main(ruck)];
+  const step = 2 / Math.hypot(beside.x - aim.x, beside.y - aim.y);
+  expect(await tap(aim.x + (beside.x - aim.x) * step, aim.y + (beside.y - aim.y) * step)).toBe(ruck);
+  expect(await tap(aim.x, aim.y)).toBe(gr0);
+
+  // Once the choice is cleared, a tap starts again with the nearest bag.
+  await pick.selectOption("-1");
+  expect(await tap(aim.x, aim.y)).toBe(gr0);
+
+  await pick.selectOption("-1");
+  const pile = marks.filter((m) => m.dots.some((d) => Math.hypot(d.x - aim.x, d.y - aim.y) < 9)).map((m) => m.id);
+  expect(pile.length).toBeGreaterThan(2);
+  let taps = 0;
+  const next = async () => {
+    const chosen = await tap(aim.x + (taps++ % 2 ? 1 : -1), aim.y);
+    await page.evaluate((by) => scrollBy(0, by), taps % 2 ? -40 : 40);
+    return chosen;
+  };
+  // Each bag once, the nearest to the first tap first, then the first again, and the same way round a second time.
+  const round = [await next()];
+  const { x, y } = landed;
+  for (let bag = await next(); !round.includes(bag); bag = await next()) round.push(bag);
+  const away = (bag: string) =>
+    Math.min(...(marks.find((m) => m.id === bag)?.dots ?? []).map((d) => Math.hypot(d.x - x, d.y - y)));
+  expect(round.filter((bag) => pile.includes(bag))).toEqual(pile.toSorted((a, b) => away(a) - away(b)));
+  const again = [round[0]];
+  while (again.length < round.length) again.push(await next());
+  expect(again).toEqual(round);
+  expect(await next()).toBe(round[0]);
+
+  // Zooming moves the marks, so a tap on the same place starts again with the nearest bag.
+  await pick.selectOption("-1");
+  expect(await tap(aim.x, aim.y)).toBe(gr0);
+  // The event a trackpad pinch sends: Playwright has no wheel in a phone-size WebKit.
+  await plot.locator("svg.chart").evaluate((svg, { x, y }) => {
+    const box = svg.getBoundingClientRect();
+    const at = { clientX: box.x + x, clientY: box.y + y };
+    svg.dispatchEvent(new WheelEvent("wheel", { ...at, ctrlKey: true, deltaY: -40, bubbles: true, cancelable: true }));
+  }, aim);
+  await expect(plot.getByRole("button", { name: "Reset" })).toBeEnabled();
+  await expect(plot.locator("svg.chart")).toHaveAttribute("aria-busy", "false");
+  expect(await tap(aim.x, aim.y)).toBe(gr0);
   expect(errors).toEqual([]);
   await page.close();
 });
@@ -326,9 +412,7 @@ for (const [path, width] of LISTS.flatMap((path) => [390, 1280].map((width) => [
       expect(new Set(drawn)).toEqual(new Set(bags));
       if (path === "/backpacks")
         // Counts the bags without a name, so a new bag that has one changes nothing here. Picking or tapping one shows it.
-        await expect(svg.locator("[data-point]:not(:has(text))")).toHaveCount(
-          width === 390 ? { "g/L": 112, "L/lb": 112 }[unit] : 75,
-        );
+        await expect(svg.locator("[data-point]:not(:has(text))")).toHaveCount(width === 390 ? 114 : 80);
       else {
         const unnamed = await svg
           .locator("[data-point]:not(:has(text))")
@@ -356,9 +440,8 @@ for (const [path, width] of LISTS.flatMap((path) => [390, 1280].map((width) => [
                 "Bellroy Tokyo Side Bag 1L",
                 "Bellroy Venture Ready Sling 2.5L",
                 "Bellroy Venture Ready Sling 4L",
-                ...(unit === "L/lb" ? ["Bellroy Venture Sling 10L Camera Edition"] : []),
+                "Bellroy Venture Sling 10L Camera Edition",
                 "Bellroy Venture Travel Crossbody 3L",
-                ...(unit === "g/L" ? ["Black Ember Grip Sling 06"] : []),
                 "EVERGOODS CIVIC Access Sling 2L",
                 "EVERGOODS MOUNTAIN Hip Pack 3.5L",
                 "Fyro Citta Sling 1L",
@@ -369,7 +452,7 @@ for (const [path, width] of LISTS.flatMap((path) => [390, 1280].map((width) => [
                 "Peak Design City Sling 2L",
                 ...(unit === "L/lb" ? ["Peak Design Everyday Sling 3L"] : []),
                 "Pioneer Carry A4U Sling 2.0",
-                ...(unit === "g/L" ? ["Rework Gear Toshi Sling 6L V2"] : []),
+                "Rework Gear Toshi Sling 6L V2",
                 "Thule Aion Sling Bag 2L",
                 "tomtoc Aviator-T33 Chest Bag 1.5L",
                 "tomtoc Aviator-T33 Chest Bag 2.5L",
@@ -527,8 +610,11 @@ for (const some of [false, true])
     await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
     await expect(pick).toHaveValue("-1");
     if (matches) {
-      await pick.selectOption({ index: 1 });
-      await expect(plot.locator(".hot")).toHaveAttribute("data-m", filter.left[0] ?? "");
+      // The list goes by name, which can order the bags differently from their slugs.
+      const first = (await pick.locator("option").nth(1).getAttribute("value")) ?? "";
+      await pick.selectOption(first);
+      await expect(plot.locator(".hot")).toHaveAttribute("data-point", first);
+      expect(filter.left).toContain(await plot.locator(".hot").getAttribute("data-m"));
     }
 
     await plot.getByRole("button", { name: "Clear filters" }).click();
@@ -655,17 +741,39 @@ for (const path of LISTS) {
     await gotoReady(page, `${path}#map`);
     await page.locator("#vplot [data-point]").first().waitFor();
     await expect(page.locator("#vplot svg.chart")).toHaveAttribute("viewBox", /^0 0 [1-9]\d+ [1-9]\d+$/);
+    const outside = () =>
+      page.locator("#vplot svg.chart").evaluate((svg) => {
+        const r = svg.getBoundingClientRect();
+        const bottom = svg.closest(".chart-wrap")?.nextElementSibling?.getBoundingClientRect().top ?? 0;
+        return [...svg.querySelectorAll("text,.build-dot,.range-bar")].flatMap((e) => {
+          const b = e.getBoundingClientRect();
+          const sides = [
+            ...(b.left < r.left ? ["left"] : []),
+            ...(b.right > r.right ? ["right"] : []),
+            ...(b.top < r.top ? ["top"] : []),
+            ...(b.bottom > Math.min(bottom, r.bottom) + 1 ? ["bottom"] : []),
+          ];
+          const bag = e.closest<SVGElement>("[data-m]");
+          // A bag's main mark is the last of its marks.
+          const main = e === [...(bag?.querySelectorAll(".build-dot") ?? [])].at(-1);
+          const kind = main ? "main mark" : (e.getAttribute("class") ?? e.tagName);
+          return sides.length ? [`${kind} of ${bag?.dataset.m}: ${sides}`] : [];
+        });
+      });
+    // A bag's larger volume can lie past the axis, where the chart cuts its bar at the right edge. Nothing else is cut.
+    const longer = new Map(
+      exportedModels().map(({ slug, builds }) => [slug, builds.some((b) => b.expandsTo ?? b.compressesTo)]),
+    );
+    const cut = await outside();
+    for (const part of cut) {
+      const [, kind, slug, side] = /^(.+) of (.+): (.+)$/.exec(part) ?? [];
+      expect(["range-bar", "build-dot"], part).toContain(kind);
+      expect(longer.get(slug ?? ""), part).toBe(true);
+      expect(side, part).toBe("right");
+    }
     await page.emulateMedia({ media: "print" });
     await page.setViewportSize({ width: 720, height: 1050 });
-    const overflow = await page.locator("#vplot svg.chart").evaluate((svg) => {
-      const r = svg.getBoundingClientRect();
-      const bottom = svg.closest(".chart-wrap")?.nextElementSibling?.getBoundingClientRect().top ?? 0;
-      return [...svg.querySelectorAll("text,.build-dot,.range-bar")].filter((e) => {
-        const b = e.getBoundingClientRect();
-        return b.left < r.left || b.right > r.right || b.top < r.top || b.bottom > Math.min(bottom, r.bottom) + 1;
-      }).length;
-    });
-    expect(overflow).toBe(0);
+    expect(await outside()).toEqual(cut);
   });
 }
 

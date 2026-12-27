@@ -1,4 +1,4 @@
-import type { PublicBuild, PublicModel } from "@cj/schema";
+import type { PublicBuild, PublicModel, WeightChart } from "@cj/schema";
 import type { JSX } from "@solidjs/web";
 import { render } from "@solidjs/web";
 import { expect, it } from "vitest";
@@ -145,12 +145,17 @@ it("sorts the comparison by the smaller size in both directions", () => {
   });
 });
 
-it("leaves ranks, order, weight per litre, bands, filters and the chart as they are without it", async () => {
+it("leaves ranks, order, weight per litre, bands, filters and the chart's axes and main marks as they are without it", async () => {
   const plain = [pair, single];
   const expanded = [
     { ...pair, builds: [expanding(heavy, 45), expanding(light, 45)] },
     { ...single, builds: [expanding(only, 47)] },
   ];
+  const chart = async (models: PublicModel[]) => {
+    const { files, frame } = await weightAssets(models);
+    const { models: charted, scale }: WeightChart = JSON.parse(files.get(frame.url.slice(1)) ?? "");
+    return { scale, main: charted.map(([slug, name, label, kind, points]) => [slug, name, label, kind, points]) };
+  };
   const read = async (models: PublicModel[]) => ({
     ranks: [...listingRanks(models)],
     order: modelsByLightest(models).map(({ slug }) => slug),
@@ -163,7 +168,7 @@ it("leaves ranks, order, weight per litre, bands, filters and the chart as they 
     filtered: ["20-24", "30-34", "35-45", "46-"].map((band) =>
       filterModels(models, `?volume=${band}`).map(({ slug }) => slug),
     ),
-    weight: [...(await weightAssets(models)).files],
+    chart: await chart(models),
   });
   const before = await read(plain);
   expect(before.filtered).toEqual([[single.slug], [pair.slug], [], []]);
