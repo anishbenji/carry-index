@@ -8,7 +8,7 @@
 #               it live, and rolls back only to a verified previous version. Either way, with no token, the job then
 #               fetches every page from carryjournal.com, waits until each is this build's file, and fails if one is
 #               over its size budget (live size check), or if a photo the bag rows list is not live, byte for byte
-#               (photo check). A stale commit skips the gate and both checks.
+#               (photo check). A stale commit skips the comparison, the gate and both checks.
 #   overtaken   on a stale run, outside the production environment: confirms a push run for the current tip of main
 #               is waiting. The check fails on a re-run or if GitHub lists no such run.
 #   lighthouse  once the gate step has put the build live, or the daily run found it live already (even if the live
@@ -154,22 +154,12 @@ jobs:
         run: node packages/deploy/src/wait-for-ci.ts
         env:
           GH_TOKEN: ${{ github.token }}
-      # Read-only (ADR-0049 amendment): writes same=true only when the live site is this build and in order. Any doubt
-      # writes nothing and passes, so the gate step below runs. Before the tip-of-main guard, so that check stays right
-      # before the deploy. A manual run skips the comparison and reaches the gate if it is still at the tip.
-      - name: Compare this build with the live site (reads only)
-        id: compare
-        if: ${{ github.event_name != 'workflow_dispatch' }}
-        run: node packages/deploy/src/bin.ts compare "${{ runner.temp }}/public-site"
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
-      # A re-run keeps its commit and can reuse its artifact. Only the tip can deploy (security review r2, C2-2).
-      # A valid newer tip sends this run to `overtaken` for a check of the waiting push run.
-      # Environment variables only; the public repository is read without a token.
-      - name: Stop unless this commit is still the tip of main
-        id: tip
-        run: |
+      # Before the first step with a production credential, so a run already overtaken never receives one. After the CI
+      # wait, which can take minutes. The guard below runs the same script again right before the deploy, and only that
+      # one sets the job's outputs. Environment variables only; the public repository is read without a token.
+      - name: Check that this commit is still the tip of main before comparing
+        id: tip-first
+        run: &tip-check |
           set -euo pipefail
           if ! [[ "$GITHUB_SHA" =~ ^[0-9a-f]{40}$ ]]; then
             echo "deploy-public: GITHUB_SHA is not a commit id" >&2
@@ -185,6 +175,22 @@ jobs:
             echo 'stale=true' >> "$GITHUB_OUTPUT"
             exit 0
           fi
+      # Read-only (ADR-0049 amendment): writes same=true only when the live site is this build and in order. Any doubt
+      # writes nothing and passes, so the gate step below runs. Before the tip-of-main guard, so that check stays right
+      # before the deploy. A stale run skips the comparison. A manual run does too, and reaches the gate if it is still
+      # at the tip.
+      - name: Compare this build with the live site (reads only)
+        id: compare
+        if: ${{ github.event_name != 'workflow_dispatch' && steps.tip-first.outputs.stale != 'true' }}
+        run: node packages/deploy/src/bin.ts compare "${{ runner.temp }}/public-site"
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+      # A re-run keeps its commit and can reuse its artifact. Only the tip can deploy (security review r2, C2-2).
+      # A valid newer tip sends this run to `overtaken` for a check of the waiting push run.
+      - name: Stop unless this commit is still the tip of main
+        id: tip
+        run: *tip-check
       - name: Deploy through the gate (seal, scan, dry run, upload, verify, promote, live check)
         id: deploy
         if: ${{ steps.tip.outputs.stale != 'true' && steps.compare.outputs.same != 'true' }}

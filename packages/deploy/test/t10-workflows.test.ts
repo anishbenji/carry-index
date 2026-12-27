@@ -408,7 +408,7 @@ describe("T10 the build job never sees a credential", () => {
 describe("T10 both production jobs require successful push CI on every attempt", () => {
   test.each(["deploy", "triggers"])("%s waits unconditionally before the first gate command and tip check", (name) => {
     const steps = job("deploy-public.yml", name).steps ?? [];
-    const index = name === "deploy" ? compareStepIndex() - 1 : triggersStepIndex() - 2;
+    const index = name === "deploy" ? compareStepIndex() - 2 : triggersStepIndex() - 2;
     expect(steps[index]).toStrictEqual({
       name: "Wait for push CI on this commit",
       "timeout-minutes": CI_WAIT_MINUTES,
@@ -585,9 +585,21 @@ describe("T10 the deploy step skips when the build is already live or the run is
     { event: "schedule", same: "", compares: true, deploys: true },
     { event: "workflow_dispatch", same: "", compares: false, deploys: true },
   ])("$event, same=$same: compares $compares, deploys $deploys", ({ event, same, compares, deploys }) => {
-    const context = { "github.event_name": event, "steps.compare.outputs.same": same, "steps.tip.outputs.stale": "" };
+    const context = {
+      "github.event_name": event,
+      "steps.tip-first.outputs.stale": "",
+      "steps.compare.outputs.same": same,
+      "steps.tip.outputs.stale": "",
+    };
     const run = { cancelled: false, needsSucceeded: true, context };
     expect(evaluate(steps()[compareStepIndex()]?.if ?? "", run)).toBe(compares);
+    expect(evaluate(steps()[compareStepIndex()]?.if ?? "", { ...run, needsSucceeded: false })).toBe(false);
+    expect(
+      evaluate(steps()[compareStepIndex()]?.if ?? "", {
+        ...run,
+        context: { ...context, "steps.tip-first.outputs.stale": "true" },
+      }),
+    ).toBe(false);
     expect(evaluate(steps()[gateStepIndex()]?.if ?? "", run)).toBe(deploys);
     expect(evaluate(steps()[gateStepIndex()]?.if ?? "", { ...run, needsSucceeded: false })).toBe(false);
     expect(evaluate(steps()[gateStepIndex()]?.if ?? "", { ...run, cancelled: true })).toBe(false);
@@ -1499,11 +1511,17 @@ describe("T10 a re-run of an older run never deploys an older commit (security r
   const SHA_A = "a".repeat(40);
   const SHA_B = "b".repeat(40);
 
-  function guard(jobName: string): { index: number; run: string; shell?: string | undefined } {
+  function guards(jobName: string): number[] {
     const steps = job("deploy-public.yml", jobName).steps ?? [];
     const found = steps.flatMap((step, i) => ((step.run ?? "").includes("git ls-remote") ? [i] : []));
-    expect(found, jobName).toHaveLength(1);
-    const index = found[0] ?? -1;
+    expect(found, jobName).toHaveLength(jobName === "deploy" ? 2 : 1);
+    return found;
+  }
+
+  // The check straight before the job's write. The deploy job's earlier one runs the same script.
+  function guard(jobName: string): { index: number; run: string; shell?: string | undefined } {
+    const steps = job("deploy-public.yml", jobName).steps ?? [];
+    const index = guards(jobName).at(-1) ?? -1;
     return { index, run: steps[index]?.run ?? "exit 1", shell: steps[index]?.shell };
   }
 
@@ -1550,6 +1568,25 @@ describe("T10 a re-run of an older run never deploys an older commit (security r
     expect(run).not.toContain("${{");
     expect(steps[index]?.env).toBeUndefined();
     expect(steps[index]?.if).toBeUndefined();
+  });
+
+  test.each(["deploy", "triggers"])(
+    "the %s job checks the tip of main before the first step that receives a production credential",
+    (jobName) => {
+      const steps = job("deploy-public.yml", jobName).steps ?? [];
+      const first = steps.findIndex((step) => paths(step, /\bsecrets\b|CLOUDFLARE_/).length > 0);
+      expect(first).toBeGreaterThan(0);
+      expect(guards(jobName)[0]).toBe(first - 1);
+    },
+  );
+
+  test("the deploy job's first check is the same script as its last, with its own id and no condition", () => {
+    const steps = job("deploy-public.yml", "deploy").steps ?? [];
+    const [first, last] = guards("deploy").map((index) => steps[index]);
+    expect(first?.id).toBe("tip-first");
+    expect(last?.id).toBe("tip");
+    expect(Object.keys(first ?? {}).sort(byName)).toEqual(["id", "name", "run"]);
+    expect(first?.run).toBe(last?.run);
   });
 
   test.each(["deploy", "triggers"])("the %s guard passes when the run's commit is the tip of main", (jobName) => {
