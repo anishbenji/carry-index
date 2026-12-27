@@ -356,8 +356,8 @@
   .squares > span::after {
     content: "";
     position: absolute;
-    top: 0;
-    left: 50%;
+    /* As wide in a browser without round(), where the caption names the squares too. */
+    inset: 0 calc(50% - var(--wide, 10000%)) auto 50%;
     width: round(var(--wide, 10000%), 5px);
     aspect-ratio: 2.5;
     translate: -50% -75%;

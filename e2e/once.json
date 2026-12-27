@@ -904,6 +904,13 @@
   },
   {
     "file": "drawing-grid.spec.ts",
+    "title": "a browser without round() has the squares its caption names",
+    "tag": "once",
+    "reason": "Reads the squares' width, which no width or theme changes.",
+    "proof": "Run 27 Dec 2026: without the rule for such a browser it failed desktop-light."
+  },
+  {
+    "file": "drawing-grid.spec.ts",
     "title": "the squares are painted: lines a square apart both ways, one on the bodies' line and one mid-row",
     "tag": "once",
     "reason": "Sets 1280x900 and the light theme itself.",

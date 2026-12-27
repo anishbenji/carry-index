@@ -481,10 +481,12 @@ test("a photo without a caption leaves no strip below it, and scrolling moves no
           const caption = [...tile.querySelectorAll(".photo-caption, .photo-caption > span")].filter((el) =>
             el.checkVisibility(),
           );
-          if (!image) throw new Error("Missing photo");
+          const row = tile.closest(".media");
+          if (!image || !row) throw new Error("Missing photo");
           return {
             above: image.top - box.top,
             below: box.bottom - image.bottom,
+            row: row.getBoundingClientRect().top + row.clientHeight - box.bottom,
             caption: caption.at(-1)?.textContent ?? null,
           };
         }),
@@ -493,6 +495,8 @@ test("a photo without a caption leaves no strip below it, and scrolling moves no
       for (const [i, tile] of tiles.entries()) {
         const context = `${labels.length} label(s), ${width}px, photo ${i + 1}`;
         const captioned = labels[i % labels.length] !== "";
+        // On a phone each photo is a slide of the sideways row, which it fills.
+        if (width === 390) expect(Math.abs(tile.row), context).toBeLessThanOrEqual(1);
         expect(tile.caption, context).toBe(captioned ? "36L shown" : null);
         expect(Math.abs(tile.above), context).toBeLessThanOrEqual(1);
         if (captioned || (width === 1280 && labels.length > 1)) expect(tile.below, context).toBeGreaterThan(30);

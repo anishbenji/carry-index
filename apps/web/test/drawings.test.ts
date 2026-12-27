@@ -33,7 +33,7 @@ import {
 import { edgeBytes } from "../build/site.ts";
 import { drawingViews, viewHang, viewSize } from "../src/drawing-scale.ts";
 import { setKey } from "../src/drawing-sets.ts";
-import type { BodyBox, BodyBoxes, View, ViewBox } from "../src/drawings.ts";
+import type { BodyBox, BodyBoxes, BodyEdges, DrawingSet, View, ViewBox } from "../src/drawings.ts";
 import {
   BODY_BOXES,
   BODY_CENTRES,
@@ -54,6 +54,7 @@ import {
 import { drawingKeys } from "./drawing-keys.ts";
 
 const REPO = new URL("../../../", import.meta.url).pathname;
+const byName = (a: string, b: string) => a.localeCompare(b);
 
 const viewBoxes = new Map<string, ViewBox>();
 function committedViewBox(code: string, view: View): ViewBox {
@@ -1036,7 +1037,8 @@ describe("loadDrawings", () => {
     const crossing = [...products.values()].filter(
       (sizes) => new Set(sizes.map((m) => sizeClass(longest(m)))).size > 1,
     );
-    const listed = (rows: readonly (readonly string[])[]) => rows.map((row) => [...row].sort()).sort();
+    const listed = (rows: readonly (readonly string[])[]) =>
+      rows.map((row) => [...row].sort(byName).join(" ")).sort(byName);
     expect(listed(crossing.map((sizes) => sizes.map((model) => model.slug)))).toEqual(
       listed(DRAWING_FAMILIES.map(({ bags }) => bags)),
     );
@@ -1051,32 +1053,49 @@ describe("loadDrawings", () => {
     const wide = catalogue.models.filter(({ builds }) =>
       builds.some(({ dimensionsMm: size }) => size && size.width > size.height),
     );
-    expect(Object.keys(BODY_EDGES).sort()).toEqual(wide.flatMap(({ slug }) => DRAWINGS[slug] ?? []).sort());
+    const sets = wide.flatMap(({ slug }) => DRAWINGS[slug] ?? []);
+    expect(Object.keys(BODY_EDGES).sort(byName)).toEqual(sets.sort(byName));
   });
 
   it("draws every bag wider than tall within 12 % of its published proportions, but the ones named", () => {
     // Its height line shows the difference. Compare a new one with its photo before you add it here.
-    const known = [
-      "aer-travel-sling-2",
-      "bellroy-venture-messenger-16l",
-      "bellroy-venture-ready-duffel-40l",
-      "carryology-essentials-sling",
-      "dsptch-unit-shoulder-bag",
-      "niid-neo-n1l",
-      "peak-design-travel-duffel-50l",
-      "peak-design-travel-duffel-65l",
-      "peak-design-travel-duffel-80l",
-      "thule-aion-sling-2l",
-    ];
-    const off = catalogue.models.flatMap(({ slug, builds }) => {
-      const code = DRAWINGS[slug] ?? "";
-      const [edges, box] = [BODY_EDGES[code], BODY_BOXES[code]?.front];
-      if (!edges || !box) return [];
-      const drawn = (edges[1] - edges[0]) / (box[1] - box[0]);
-      const ratios = builds.flatMap(({ dimensionsMm: size }) => (size ? [(drawn * size.height) / size.width] : []));
-      return Math.min(...ratios.map((ratio) => Math.max(ratio, 1 / ratio))) > 1.12 ? [slug] : [];
-    });
-    expect(off.sort()).toEqual(known);
+    const known = {
+      "aer-travel-sling-2": ["aer-travel-sling-2-cordura-1680d", "aer-travel-sling-2-x-pac-vx42"],
+      "bellroy-venture-messenger-16l": ["bellroy-venture-messenger-16l-baida-nylon"],
+      "bellroy-venture-ready-duffel-40l": ["bellroy-venture-ready-duffel-40l-baida-nylon"],
+      "carryology-essentials-sling": ["carryology-essentials-sling-baida-nylon"],
+      "dsptch-unit-shoulder-bag": [
+        "dsptch-unit-shoulder-bag-cordura-500d",
+        "dsptch-unit-shoulder-bag-epx200",
+        "dsptch-unit-shoulder-bag-epx400",
+        "dsptch-unit-shoulder-bag-ultra",
+        "dsptch-unit-shoulder-bag-x50",
+      ],
+      // Drawn as its photo has it, taller than the 60 mm published for these two; the X-Pac's 64 mm is near enough.
+      "evergoods-civic-access-pouch-0-5l": ["civic-access-pouch-0-5l", "civic-access-pouch-0-5l-waxed-canvas"],
+      "niid-neo-n1l": ["niid-neo-n1l-neo-shield"],
+      "peak-design-travel-duffel-50l": ["travel-duffel-50l-versa-shell-600d", "travel-duffel-50l-x-pac-vx21"],
+      "peak-design-travel-duffel-65l": ["travel-duffel-65l-versa-shell-600d"],
+      "peak-design-travel-duffel-80l": ["travel-duffel-80l-versa-shell-600d"],
+      "thule-aion-sling-2l": ["thule-aion-sling-2l-waxed-p600-canvas"],
+    };
+    // Each version against the set it is drawn by: its own, or else the bag's; and the expanded set against that size.
+    const off = catalogue.models.flatMap(({ slug, builds, drawings }) =>
+      builds.flatMap((build) => {
+        const own = drawings.find(({ version }) => version === build.slug);
+        const sizes = [[setKey(slug, own ?? {}), build.dimensionsMm] as const];
+        if (drawings.some(({ expanded }) => expanded))
+          sizes.push([setKey(slug, { expanded: true }), build.expandsTo?.size?.mm ?? null]);
+        return sizes.flatMap(([key, size]) => {
+          const code = DRAWINGS[key] ?? "";
+          const [edges, box] = [BODY_EDGES[code], BODY_BOXES[code]?.front];
+          if (!edges || !box || !size) return [];
+          const ratio = (((edges[1] - edges[0]) / (box[1] - box[0])) * size.height) / size.width;
+          return Math.max(ratio, 1 / ratio) > 1.12 ? [[key, build.slug]] : [];
+        });
+      }),
+    );
+    expect(off.sort()).toEqual(Object.entries(known).flatMap(([set, versions]) => versions.map((each) => [set, each])));
   });
 });
 
@@ -1098,8 +1117,10 @@ describe("drawing classes", () => {
   });
 
   it("stops on a bag wider than tall whose body's edges are missing or not even about its middle", () => {
-    const [slug, code] = ["aer-go-sling-2", DRAWINGS["aer-go-sling-2"] ?? ""];
-    const [left, right] = BODY_EDGES[code] ?? [0, 0];
+    // Its set has its own name.
+    const slug = "aer-go-sling-2";
+    const code = slug;
+    const [left, right] = BODY_EDGES[code] as BodyEdges;
     const load = (edges: typeof BODY_EDGES, size = { height: 130, width: 240 }) => {
       const models = approvals(REPO)
         .filter((model) => model.slug === slug)
@@ -2085,7 +2106,7 @@ describe("checkBodyCentre", () => {
 describe("loadDrawings: the body tables must match the drawings", () => {
   it("draws nothing of a view the catalogue refuses, and the others the same without it", () => {
     const refused = only("ct21p", approvals(REPO, new Set(["ctactical-ct21-plus back"])));
-    const { back: _, ...others } = committedSets()["ctactical-ct21-plus"] ?? {};
+    const { back: _, ...others } = committedSets()["ctactical-ct21-plus"] as DrawingSet;
     const { sets } = loadDrawings(REPO, refused, BODY_BOXES, BODY_CENTRES, (text) => text);
     expect(sets["ctactical-ct21-plus"]).toEqual(others);
   });
@@ -2115,7 +2136,7 @@ describe("loadDrawings: the body tables must match the drawings", () => {
       loadDrawings(REPO, only("mmtm"), boxes, BODY_CENTRES, (text) => text, BODY_FINGERPRINTS, {});
     expect(load(BODY_BOXES)).not.toThrow();
     for (const view of ["front", "side", "back"] as const) {
-      const { [view]: _, ...others } = mmtm ?? {};
+      const { [view]: _, ...others } = mmtm as BodyBoxes;
       expect(load({ ...rest, mmtm: others }), view).toThrow(`the ${view} view has no body box in BODY_BOXES`);
     }
   });

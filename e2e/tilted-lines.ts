@@ -61,8 +61,12 @@ export async function tiltedLines({ bodies, sizes }: { bodies: typeof TILTED; si
     );
   const found = [];
   const panels: { draw: Element; parts: Point[][]; roomy: Point[][] }[] = [];
-  for (const panel of document.querySelectorAll(".draw .tilted")) {
-    if (!panel.checkVisibility({ visibilityProperty: true })) continue;
+  const tilted = [...document.querySelectorAll(".draw .tilted")].filter((panel) =>
+    panel.checkVisibility({ visibilityProperty: true }),
+  );
+  // Every wait comes before the first measurement: a card above that grows meanwhile would move one view and not the next.
+  await Promise.all(tilted.map((panel) => panel.querySelector("img")?.decode()));
+  for (const panel of tilted) {
     const draw = panel.closest(".draw") as Element;
     const image = panel.querySelector("img") as HTMLImageElement;
     const view = /-sketch-(\w+)\.svg/.exec(image.getAttribute("src") ?? "")?.[1] ?? "";
@@ -144,7 +148,6 @@ export async function tiltedLines({ bodies, sizes }: { bodies: typeof TILTED; si
       .filter((r) => r.width > 0)
       .map(boxOf);
     let inked = 0;
-    await image.decode();
     const canvas = new OffscreenCanvas(Math.ceil(painted.width * 2), Math.ceil(painted.height * 2));
     const context = canvas.getContext("2d") as OffscreenCanvasRenderingContext2D;
     context.drawImage(image, 0, 0, canvas.width, canvas.height);

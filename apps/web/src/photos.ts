@@ -150,8 +150,8 @@ function photoPaneRules(models: readonly PublicModel[], switchSize: number): str
   // Every bag with photos and versions takes both sets of rules, needed or not: each combination left out would be
   // another stylesheet, and another hash in the bag pages' policy (build/csp.ts).
   if (max > 1) {
-    out +=
-      indices.map((n) => `${chosen(n)} .media-col[data-empty~="${n}"]`).join(",") + "{--photos:none;--credit:none}";
+    const empty = indices.map((n) => `${chosen(n)} .media-col[data-empty~="${n}"]`);
+    out += `${empty.join(",")}{--photos:none;--credit:none}`;
   }
   // A shared photo can fall inside the first four for one version and outside them for another.
   out +=

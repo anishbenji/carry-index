@@ -1,6 +1,6 @@
 # ADR-0061: Four drawing scales, set by a bag's longest side
 
-- **Status:** Proposed (the owner agreed to it on 2026-12-26). Accepted when the owner merges the pull request that
+- **Status:** Proposed (the owner agreed to it on 26 Dec 2026). Accepted when the owner merges the pull request that
   carries it.
 - **Date:** 2026-12-26
 - **Replaces:** the drawing scales of D237 (one per type and volume band), the wide-bag layout of D395, and the

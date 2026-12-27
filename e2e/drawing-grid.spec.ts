@@ -47,6 +47,28 @@ for (const width of [320, 390, 900, 1280])
     }
   });
 
+test("a browser without round() has the squares its caption names", { tag: "@once" }, async ({ page }) => {
+  const path = "/bags/aer-day-sling-4";
+  await page.route(`**${path}`, async (route) => {
+    const response = await route.fetch();
+    const { "content-security-policy": _, ...headers } = response.headers();
+    const body = (await response.text()).replaceAll(/\bround\(/g, "unknown(");
+    await route.fulfill({ response, headers, body });
+  });
+  await gotoReady(page, path);
+  const squares = page.locator(".draw .squares > span").first();
+  for (const units of ["metric", "imperial"]) {
+    await page.locator(`[data-units-set="${units}"]`).first().click();
+    const [square, ...grids] = await squares.evaluate((el) =>
+      [el.getBoundingClientRect(), ...["::before", "::after"].map((each) => getComputedStyle(el, each))].map((box) =>
+        Number.parseFloat(`${box.width}`),
+      ),
+    );
+    expect(square).toBeGreaterThan(10);
+    for (const grid of grids) expect(grid / (square ?? 0), units).toBeCloseTo(units === "metric" ? 100 : 101.6, 1);
+  }
+});
+
 /** Where whole lines of the squares' colour cross a picture of `el`, whose views are hidden. */
 async function painted(page: Page, el: Locator) {
   await el.evaluate((row) => {
