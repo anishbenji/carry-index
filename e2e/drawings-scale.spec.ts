@@ -520,13 +520,13 @@ for (const width of [320, 359, 375, 390, 393, 430]) {
 }
 
 // One test for every bag's page would pass the 30 s limit on a busy machine, and takes longer with each bag added.
-const PAGE_PARTS = 4;
-for (let part = 1; part <= PAGE_PARTS; part++) {
-  test(`each bag page's front, side and back views stand their bodies on one base line, at one body height (part ${part} of ${PAGE_PARTS})`, async ({
+const [BODY_PARTS, PAGE_PARTS] = [8, 4];
+for (let part = 1; part <= BODY_PARTS; part++) {
+  test(`each bag page's front, side and back views stand their bodies on one base line, at one body height (part ${part} of ${BODY_PARTS})`, async ({
     page,
   }) => {
     let placed = 0;
-    const pages = Object.entries(DRAWINGS).filter((_, i) => i % PAGE_PARTS === part - 1);
+    const pages = Object.entries(DRAWINGS).filter((_, i) => i % BODY_PARTS === part - 1);
     for (const [key, code] of pages) {
       await page.goto(setPath(key));
       const draw = await showSet(page, key);
