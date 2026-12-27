@@ -54,7 +54,8 @@ export interface DrawnSize {
 /**
  * How large a set is drawn for a version of this published size (ADR-0061): the front's body has the longer of its
  * published height and width at the class's scale, and the ¾'s longest inked side is as long as the front's, or its
- * `ISO_SHARES` share of it. `times` is the page's scale over a list's.
+ * `ISO_SHARES` share of it. A ¾ in `ISO_BODY_LENGTHS` has its body as long as the front's body instead. `times` is the
+ * page's scale over a list's.
  */
 export function drawnSize(
   set: DrawingSet,
@@ -72,8 +73,9 @@ export function drawnSize(
   const [first] = drawn;
   let [isoPx, rowIsoPx] = [bodyPx, bodyPx];
   if (iso && first) {
-    const height =
-      (Math.max(first.width, first.height) * (iso.share ?? 1) * iso.height) / Math.max(iso.width, iso.height);
+    const height = iso.body
+      ? (bodyPx * Math.max(1, front.aspect ?? 1) * iso.height) / iso.body
+      : (Math.max(first.width, first.height) * (iso.share ?? 1) * iso.height) / Math.max(iso.width, iso.height);
     const most = ROW_ISO_MOST * Math.max(...drawn.map((view) => view.height));
     [isoPx, rowIsoPx] = [height, Math.min(height, most)].map((px) => px / (iso.scale ?? 1)) as [number, number];
   }
