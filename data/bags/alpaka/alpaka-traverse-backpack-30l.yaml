@@ -99,12 +99,17 @@ variants:
     basis: page
     method: Maker product page read live
     fields: [name, fabric.shell, volume_l, weight_g, dims_cm, laptop, price, colourways]
-    note: 'Green was out of stock on 27 Dec 2026.'
   - date: '2026-12-26'
     source: alpaka-warranty
     basis: page
     method: 'Maker warranty page: lifetime cover for manufacturing defects.'
     fields: [warranty]
+  - date: '2026-12-27'
+    source: alpaka-traverse-backpack-30l
+    basis: page
+    method: Maker product page read live
+    fields: [colourways]
+    note: 'Green was out of stock on 27 Dec 2026.'
   card:
     opens:
       value: clamshell
