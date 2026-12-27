@@ -1641,6 +1641,11 @@ peak-design-versa-shell-400d-nylon:
     basis: page
     method: Maker product page, 30L in Black, Materials
     fields: [name_as_written]
+  - date: '2026-12-27'
+    source: outdoor-sportswire-peak-design-versa-shell
+    basis: page
+    method: Peak Design's press release, which names Versa Shell as the canvas of its Everyday and Travel Line bags
+    fields: [name_as_written]
 peak-design-versa-shell-600d-nylon:
   name: Versa Shell 600D nylon
   maker: Peak Design; mill not stated
