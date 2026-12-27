@@ -145,7 +145,7 @@ variants:
         quote: The TechBay™ compartment suspends your laptop with multiple layers of padding
       laptop_fits: null
       zips:
-        - words: YKK Zippers
+        - words: YKK zips
           basis: page
           source: fyro-citta-backpack
           read: '2026-12-10'

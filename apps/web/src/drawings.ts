@@ -2646,6 +2646,7 @@ export const ISO_BODY_LENGTHS: Readonly<Record<string, number>> = {
   "bellroy-classic-sling-7l": 1017,
   "bellroy-tokyo-side-bag-1l": 3205,
   "bellroy-tokyo-work-bag-20l": 2757,
+  "black-ember-tkx": 683,
 };
 
 /**
