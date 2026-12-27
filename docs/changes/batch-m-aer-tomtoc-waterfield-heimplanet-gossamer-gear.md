@@ -14,3 +14,4 @@
 
 - "Nylon by maker" has sections for Gossamer Gear and HEIMPLANET.
 - "Canvas and waxed canvas" names WaterField's waxed canvas bags.
+- The tomtoc Explorer-T21 S's drawings are 33% smaller, on the same scale as the new Explorer-T21 10L.
