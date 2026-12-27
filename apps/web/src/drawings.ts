@@ -274,6 +274,20 @@ export const DRAWINGS: Readonly<Record<string, string>> = {
   "moment-everything-backpack-17l": "moment-everything-backpack-17l",
   "moment-everything-travel-pack-28l": "moment-everything-travel-pack-28l",
   "fyro-citta-backpack-18l": "fyro-citta-backpack-18l",
+  "bagsmart-blast-38l": "bagsmart-blast-38l",
+  "bagsmart-blast-pro-40l": "bagsmart-blast-pro-40l",
+  "mission-workshop-spar-ultra-8l": "mission-workshop-spar-ultra-8l",
+  "tortuga-expandable-backpack": "tortuga-expandable-backpack",
+  "tortuga-travel-backpack-lite-40l": "tortuga-travel-backpack-lite-40l",
+  "able-carry-core-sling-mini": "able-carry-core-sling-mini",
+  "arcteryx-verro-20-backpack": "arcteryx-verro-20-backpack",
+  "ctactical-ct5-neo-sling": "ctactical-ct5-neo-sling",
+  "evergoods-civic-access-sling-1l": "evergoods-civic-access-sling-1l",
+  "evergoods-element-weathershed-22l": "evergoods-element-weathershed-22l",
+  "orbitkey-urban-sling-mini-2l": "orbitkey-urban-sling-mini-2l",
+  "osprey-transporter-roll-top-pack-30l": "osprey-transporter-roll-top-pack-30l",
+  "patagonia-atom-sling-8l": "patagonia-atom-sling-8l",
+  "mission-workshop-rhake-ls": "mission-workshop-rhake-ls",
 };
 
 /** Required unless `BODY_CENTRES` declares one absent (`absentViews`). */
@@ -1582,6 +1596,73 @@ export const BODY_BOXES: Readonly<Record<string, BodyBoxes>> = {
     front: [72, 1517, [511, 234, 1015, 1546]],
     back: [158, 1643, [385, 112, 1276, 1700]],
   },
+  "able-carry-core-sling-mini": {
+    front: [21, 546, [-6, 20, 960, 556]],
+    side: [90, 1456, [563, 531, 875, 1481]],
+    back: [18, 1020, [69, 849, 1782, 1038]],
+  },
+  "arcteryx-verro-20-backpack": {
+    front: [62, 1263, [289, 337, 927, 1288]],
+    side: [70, 1080, [507, 65, 485, 1216]],
+    back: [123, 1066, [481, 62, 539, 1426]],
+  },
+  "bagsmart-blast-38l": {
+    front: [148, 1073, [44, 34, 747, 1094]],
+    back: [23, 629, [307, 70, 603, 667]],
+  },
+  "bagsmart-blast-pro-40l": {
+    front: [192, 1105, [193, 290, 834, 1127]],
+    side: [46, 605, [355, 85, 452, 620]],
+    back: [40, 629, [360, 65, 496, 648]],
+  },
+  "ctactical-ct5-neo-sling": {
+    front: [116, 755, [102, 387, 1296, 801]],
+    side: [108, 762, [406, 358, 624, 825]],
+    back: [122, 781, [151, 370, 1265, 820]],
+  },
+  "evergoods-civic-access-sling-1l": {
+    front: [12, 484, [-28, 111, 1572, 513]],
+    back: [10, 470, [-4, 104, 1427, 590]],
+  },
+  "evergoods-element-weathershed-22l": {
+    front: [45, 1299, [209, 146, 1153, 1325]],
+    side: [6, 314, [11, 8, 149, 320]],
+    back: [55, 1292, [227, 74, 1077, 1429]],
+  },
+  "mission-workshop-rhake-ls": {
+    front: [32, 1060, [205, 284, 764, 1094]],
+    side: [33, 1053, [286, 263, 666, 1089]],
+    back: [32, 1037, [152, 255, 866, 1107]],
+  },
+  "mission-workshop-spar-ultra-8l": {
+    front: [20, 997, [39, 33, 686, 1017]],
+    side: [136, 1456, [34, 24, 904, 1485]],
+    back: [30, 1192, [35, 27, 900, 1305]],
+  },
+  "orbitkey-urban-sling-mini-2l": {
+    front: [30, 501, [98, 147, 938, 510]],
+    side: [23, 1277, [377, 342, 1246, 1300]],
+    back: [22, 294, [165, 235, 716, 405]],
+  },
+  "osprey-transporter-roll-top-pack-30l": {
+    front: [35, 912, [66, 60, 659, 930]],
+    back: [33, 904, [63, 60, 775, 921]],
+  },
+  "patagonia-atom-sling-8l": {
+    front: [437, 1613, [465, 130, 1028, 1645]],
+    side: [222, 742, [187, 24, 427, 757]],
+    back: [167, 720, [199, 12, 423, 790]],
+  },
+  "tortuga-expandable-backpack": {
+    front: [34, 568, [11, 19, 455, 580]],
+    side: [60, 1266, [24, 34, 953, 1291]],
+    back: [83, 1740, [58, 18, 1247, 2023]],
+  },
+  "tortuga-travel-backpack-lite-40l": {
+    front: [28, 728, [31, 30, 511, 743]],
+    side: [66, 1821, [-123, 79, 1539, 1899]],
+    back: [90, 1631, [185, 93, 1208, 1855]],
+  },
 };
 
 /** Where a view's width or depth line is centred: `[centre, width]`, the body's middle and the viewBox's width it was
@@ -1877,6 +1958,20 @@ export const BODY_CENTRES: Readonly<
   "topo-designs-rover-pack-classic-20l": { front: [522, 1036], side: null, back: [528, 1058] },
   "topo-designs-rover-pack-mini-10l": { front: [424, 848], side: [808, 1286], back: [434, 867] },
   "topo-designs-rover-pack-tech-24-3l": { front: [510, 1015], side: null, back: [548, 1276] },
+  "able-carry-core-sling-mini": { front: [456, 960], side: [438, 875], back: [900, 1782] },
+  "arcteryx-verro-20-backpack": { front: [454, 927], side: [280, 485], back: [270, 539] },
+  "bagsmart-blast-38l": { front: [370, 747], side: null, back: [295, 603] },
+  "bagsmart-blast-pro-40l": { front: [396, 834], side: [270, 452], back: [239, 496] },
+  "ctactical-ct5-neo-sling": { front: [645, 1296], side: [344, 624], back: [599, 1265] },
+  "evergoods-civic-access-sling-1l": { front: [716, 1572], side: null, back: [698, 1427] },
+  "evergoods-element-weathershed-22l": { front: [577, 1153], side: [59, 149], back: [538, 1077] },
+  "mission-workshop-rhake-ls": { front: [384, 764], side: [205, 666], back: [440, 866] },
+  "mission-workshop-spar-ultra-8l": { front: [343, 686], side: [306, 904], back: [411, 900] },
+  "orbitkey-urban-sling-mini-2l": { front: [518, 938], side: [409, 1246], back: [385, 716] },
+  "osprey-transporter-roll-top-pack-30l": { front: [330, 659], side: null, back: [498, 775] },
+  "patagonia-atom-sling-8l": { front: [401, 1028], side: [149, 427], back: [202, 423] },
+  "tortuga-expandable-backpack": { front: [234, 455], side: [298, 953], back: [628, 1247] },
+  "tortuga-travel-backpack-lite-40l": { front: [249, 511], side: [1044, 1539], back: [586, 1208] },
 };
 
 /** The views a set's `BODY_CENTRES` row declares it does not have. */
@@ -2026,6 +2121,10 @@ export const BODY_EDGES: Readonly<Record<string, BodyEdges>> = {
   "boundary-supply-rift-sling-4-5l": [21, 1003],
   "rework-toshi-sling-2-5l-v2": [82, 1261],
   "rework-toshi-sling-5l-v2": [30, 1381],
+  "able-carry-core-sling-mini": [36, 876],
+  "ctactical-ct5-neo-sling": [112, 1178],
+  "evergoods-civic-access-sling-1l": [104, 1329],
+  "orbitkey-urban-sling-mini-2l": [116, 919],
 };
 
 /** Throws unless the body's edges stand either side of its recorded middle, evenly to within 1 % of its width. */
