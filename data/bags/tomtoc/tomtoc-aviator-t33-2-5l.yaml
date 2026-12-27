@@ -1,0 +1,185 @@
+model:
+  id: tomtoc-aviator-t33-2-5l
+  brand: tomtoc
+  label: "Aviator-T33 Chest Bag 2.5L"
+  family: Aviator-T33
+  category: sling
+  category_reason: tomtoc names it a chest bag; it is a wide body worn across the chest or back on one strap.
+  sub_styles: [edc-sling]
+  carry_modes: [shoulder]
+  use: [edc]
+  build_class: structured
+  drawings:
+  - file: drawings/tomtoc-aviator-t33-2-5l/sketch/tomtoc-aviator-t33-2-5l-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/tomtoc-aviator-t33-2-5l/sketch/tomtoc-aviator-t33-2-5l-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/tomtoc-aviator-t33-2-5l/sketch/tomtoc-aviator-t33-2-5l-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/tomtoc-aviator-t33-2-5l/sketch/tomtoc-aviator-t33-2-5l-sketch-open.svg
+    kind: drawing
+    view: open
+    label: Main compartment
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews: []
+  pitch:
+    text: "A sling for short trips with earbuds and travel cards."
+    basis: ours
+    decided: '2026-12-26'
+    source: evercroz-tomtoc-aviator-t33-2-5l
+variants:
+- id: tomtoc-aviator-t33-2-5l-nylon
+  name: "Aviator-T33 Chest Bag 2.5L"
+  short_name: "70D×140D nylon"
+  page: tomtoc-aviator-t33-2-5l
+  link:
+    url: https://www.tomtoc.com/products/aviator-t33-chest-bag-m
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell:
+    - nylon-70d-140d
+    shell_as_written: "Black: 70D×140D Nylon"
+  volume_l: 2.5
+  weight_g: 300
+  dims_cm:
+    h: 13.5
+    w: 26
+    d: 8.5
+  shoulder_strap:
+    cm: [106, 166]
+    in: [41.74, 65.36]
+  units:
+    weight:
+      metric: { g: 300, from: maker }
+      imperial: { lb: 0.67, from: maker }
+    dims:
+      metric: { cm: [13.5, 26, 8.5], from: maker }
+      imperial: { in: [5.31, 10.24, 3.35], from: maker }
+  price:
+    amount: 44.99
+    currency: USD
+    seller: tomtoc
+  warranty: "1 year, or 2 years if the bag is registered."
+  colourways:
+  - name: Black
+    shell: nylon-70d-140d
+    page: tomtoc-aviator-t33-2-5l
+  - name: Gray
+    shell: nylon-70d-140d
+    page: tomtoc-aviator-t33-2-5l
+  checks:
+  - date: '2026-12-25'
+    source: tomtoc-aviator-t33-2-5l
+    basis: page
+    method: US maker page for this size. Regular price for Black, before any cart discount.
+    fields: [name, volume_l, weight_g, dims_cm, fabric.shell, colourways, price, shoulder_strap]
+  - date: '2026-12-27'
+    source: tomtoc-aviator-t33-2-5l
+    basis: page
+    method: US maker page for this size, read in a browser.
+    fields: [colourways]
+    note: "Gray costs $45.99 and was in stock on 27 Dec 2026. The page says Black, Gray and Khaki are 70D x 140D nylon."
+  - date: '2026-12-26'
+    source: tomtoc-warranty
+    basis: page
+    method: 'Maker warranty policy: one year from purchase, two when the product is registered.'
+    fields: [warranty]
+  card:
+    opens: null
+    laptop_access: null
+    laptop_fits: null
+    zips: []
+    max_load: null
+    hip_belt: null
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets: null
+    hidden_pocket: null
+    luggage_pass_through: null
+- id: tomtoc-aviator-t33-2-5l-recycled-polyester
+  name: "Aviator-T33 Chest Bag 2.5L"
+  short_name: "400D recycled polyester"
+  page: tomtoc-aviator-t33-2-5l
+  link:
+    url: https://www.tomtoc.com/products/aviator-t33-chest-bag-m
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell:
+    - polyester-400d-recycled
+    shell_as_written: "Green: 400D×400D RPET"
+  volume_l: 2.5
+  weight_g: 300
+  dims_cm:
+    h: 13.5
+    w: 26
+    d: 8.5
+  shoulder_strap:
+    cm: [106, 166]
+    in: [41.74, 65.36]
+  units:
+    weight:
+      metric: { g: 300, from: maker }
+      imperial: { lb: 0.67, from: maker }
+    dims:
+      metric: { cm: [13.5, 26, 8.5], from: maker }
+      imperial: { in: [5.31, 10.24, 3.35], from: maker }
+  price:
+    amount: 45.99
+    currency: USD
+    seller: tomtoc
+  warranty: "1 year, or 2 years if the bag is registered."
+  colourways:
+  - name: Green
+    shell: polyester-400d-recycled
+    page: tomtoc-aviator-t33-2-5l
+  checks:
+  - date: '2026-12-25'
+    source: tomtoc-aviator-t33-2-5l
+    basis: page
+    method: US maker page for this size. Regular price for Green, before any cart discount.
+    fields: [name, volume_l, weight_g, dims_cm, fabric.shell, colourways, price, shoulder_strap]
+  - date: '2026-12-26'
+    source: tomtoc-warranty
+    basis: page
+    method: 'Maker warranty policy: one year from purchase, two when the product is registered.'
+    fields: [warranty]
+  card:
+    opens: null
+    laptop_access: null
+    laptop_fits: null
+    zips: []
+    max_load: null
+    hip_belt: null
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets: null
+    hidden_pocket: null
+    luggage_pass_through: null
+features:
+- id: tomtoc-aviator-t33-2-5l-feature
+  text: "Keep earbuds and a travel card up front so you can leave your phone tucked away."
+  scope: design
+  status: approved
+  sources:
+  - evercroz-tomtoc-aviator-t33-2-5l
+  applies_to:
+  - tomtoc-aviator-t33-2-5l-nylon
+  - tomtoc-aviator-t33-2-5l-recycled-polyester
+claims: []
