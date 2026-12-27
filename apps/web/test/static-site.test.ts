@@ -41,7 +41,7 @@ import {
   referenceName,
 } from "../src/listing-view.ts";
 import { FAMILIES } from "../src/pages.tsx";
-import { photoRules } from "../src/photos.ts";
+import { panelRules, photoRules } from "../src/photos.ts";
 import { BACKPACK_FALLBACK_FILE } from "../src/routes.ts";
 import { BOOT_SCRIPT_MAX_BYTES, bootScript, footerBootScript } from "../src/scripts/boot.ts";
 import { applyUnits } from "../src/scripts/controls-dom.ts";
@@ -1968,17 +1968,22 @@ describe("staticSite", () => {
       const most = maxBuilds(models.filter((other) => hasScopedSources(other) === scoped));
       const count = model.builds.length === 1 ? 1 : model.builds.length > 6 ? most : Math.min(6, most);
       expect(count, model.slug).toBeGreaterThanOrEqual(model.builds.length);
-      const sheet = bagStylesheet(model.photos?.length ? plainBag + photoBlock : plainBag, count, scoped);
-      const tiltRules = tiltedCss([sets[model.slug]]);
+      // A bag with a second drawing set shows each in a panel, in the photo block's column.
+      const panelKeys = drawingKeys([model]);
+      const panels = panelKeys.length > 1;
+      const sheet = bagStylesheet(model.photos?.length || panels ? plainBag + photoBlock : plainBag, count, scoped);
+      const tiltRules = tiltedCss(panelKeys.map((key) => sets[key]));
       const servedBag =
-        sheet + (sets[model.slug] || model.photos?.length ? tiltRules + photoRules([model], count) : "");
+        sheet +
+        (sets[model.slug] || model.photos?.length ? tiltRules + photoRules([model], count) : "") +
+        (panels ? panelRules(model) : "");
       const styles = [...html.matchAll(/<style>([\s\S]*?)<\/style>/g)].map((match) => match[1]);
       expect(styles, model.slug).toEqual([servedBag]);
       expect(html.includes("--a-m:")).toBe(false);
       for (const { slug } of models) expect(servedBag).not.toContain(slug);
       if (model.photos?.length) photoSheets.push(servedBag);
       else {
-        const key = [model.drawings.length > 0, tiltRules !== "", count, scoped].join("/");
+        const key = [model.drawings.length > 0, tiltRules !== "", panels, count, scoped].join("/");
         if (plainSheets.has(key)) expect(servedBag, model.slug).toBe(plainSheets.get(key));
         plainSheets.set(key, servedBag);
       }
