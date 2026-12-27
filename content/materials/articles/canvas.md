@@ -38,7 +38,7 @@ Thule's Aion [Sling Bag 2L](/bags/thule-aion-sling-2l), [Duffel 35L](/bags/thule
 
 ## DSPTCH's cotton {#dsptch}
 
-The [Corpsware Market Tote 20L](/bags/dsptch-corpsware-market-tote-20l) comes in two cottons. One is a 12 oz cotton duck *(maker claim)* [^26]. The other is a 335 g/m² cotton twill, which DSPTCH calls "Bulgarian Military double weave twill" *(maker claim)* [^27].
+The [Corpsware Market Tote 20L](/bags/dsptch-corpsware-market-tote-20l) comes in 2 cotton versions. One uses 12 oz cotton duck *(maker claim)* [^26]. The other uses a 335 g/m² cotton twill, which DSPTCH calls "Bulgarian Military double weave twill" *(maker claim)* [^27].
 
 ## Rain {#rain}
 
