@@ -557,8 +557,9 @@ headers included) carry `data-quoted`, which both `copy-check`'s AI idiom group 
 A sheet with a `parent` in `SHEETS` belongs to that note. It is not in the fabric notes nav or on `/learn`, its nav marks
 the note it belongs to, its one pager link leads back there, and it needs no series credit, which the note carries.
 
-A bag page links a nylon the maker calls its own to the maker's section of `/fabrics/nylon-makers` (`MAKER_NYLONS` in
-`src/listing-view.ts`), and every other nylon to `/fabrics/nylon`.
+A bag page links a shell nylon that is the bag's maker's own to the maker's section of `/fabrics/nylon-makers`, and every
+other nylon to `/fabrics/nylon`. The export says which: `shellFabrics[].maker` is set only where the fabric's record in
+`data/materials.yaml` names one of the bag's makers.
 
 A source on `/fabrics/nylon` keeps the `#src-` id it had when that page listed 82 sources, whatever its number now
 (`keepNylonSourceIds`). The 28 that moved to `/fabrics/nylon-makers` leave their ids unused, so an old link to one opens
