@@ -5,7 +5,7 @@
 - Db Weigh Lighter Helmet Bag 32L in ALUULA Graflyte, with its specs, sources and line drawings.
 - Matador 30L Packable Duffel in 100D recycled nylon, with its specs, sources and line drawings.
 - Matador FreeFly Packable Duffle in 50D nylon mini ripstop, marked discontinued, with its specs, sources and line drawings.
-- Matador x Carryology EDX Ultra Messenger in ULTRA 200TX, marked discontinued, with its specs, sources and line drawings.
+- Matador x Carryology EDX Ultra Messenger in ULTRA 200TX, marked limited edition and discontinued, with its specs, sources and line drawings.
 - Piorama Delta in 900D nylon, with its specs, sources and line drawings at 16 L and at 42 L.
 
 ### Changed

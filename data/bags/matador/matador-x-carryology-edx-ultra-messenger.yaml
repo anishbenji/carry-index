@@ -52,6 +52,7 @@ variants:
     dims:
       metric: { cm: [28, 43, 14], from: maker }
       imperial: { in: [11, 16.9, 5.5], from: maker }
+  release: limited
   discontinued: true
   colourways:
   - name: "Black"
@@ -68,7 +69,7 @@ variants:
     source: matador-x-carryology-edx-ultra-messenger
     basis: page
     method: "Archived maker product page of 5 Oct 2025"
-    fields: [name, volume_l, dims_cm, fabric.shell, weight_g, laptop]
+    fields: [name, volume_l, dims_cm, fabric.shell, weight_g, laptop, release]
   - date: '2026-12-26'
     source: backbone-matador-x-carryology-edx-ultra-launch
     basis: page
