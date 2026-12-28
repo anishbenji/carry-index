@@ -438,15 +438,17 @@ describe("evaluateRouteBudgets: the 90% cutoff (review r2)", () => {
     );
   });
 
-  it("holds the committed listings to 39,999 B, bag pages to 16,000 B, the nylon makers page to 18,000 B and every other non-listing route to 14,000 B", () => {
+  it("holds the committed listings to 39,999 B, the pages of /bags to 36,000 B, bag pages to 16,000 B, the nylon makers page to 18,000 B and every other non-listing route to 14,000 B", () => {
     const parsed = parseRouteBudgets(REAL);
     if (!parsed.ok) throw new Error("the committed budgets do not parse");
-    for (const name of ["listing", "backpacks", "backpack-comparison", "directory", "collection"] as const) {
+    for (const name of ["listing", "backpacks", "backpack-comparison", "collection"] as const) {
       const row = parsed.budgets.routeTypes[name];
       if (row === undefined) throw new Error(`no ${name} route type`);
       expect(largestPassingSize(row), name).toBe(39_999);
     }
-    const bag = parsed.budgets.routeTypes.bag;
+    const { directory, bag } = parsed.budgets.routeTypes;
+    if (directory === undefined) throw new Error("no directory route type");
+    expect(largestPassingSize(directory)).toBe(36_000);
     if (bag === undefined) throw new Error("no bag route type");
     expect(largestPassingSize(bag)).toBe(16_000);
     const nylonMakers = parsed.budgets.routeTypes["nylon-makers"];
@@ -540,6 +542,8 @@ describe("matchRouteTypes", () => {
       "index.html",
       "other-bags.html",
       "bags.html",
+      "bags/page/2.html",
+      "bags/page/10.html",
       "backpacks/page/2.html",
       "backpacks/page/3.html",
       "backpacks/uhmwpe/page/10.html",
@@ -583,6 +587,8 @@ describe("matchRouteTypes", () => {
       "index.html": "home",
       "other-bags.html": "listing",
       "bags.html": "directory",
+      "bags/page/2.html": "directory",
+      "bags/page/10.html": "directory",
       "backpacks/page/2.html": "backpacks",
       "backpacks/page/3.html": "backpacks",
       "backpacks/uhmwpe/page/10.html": "backpacks",

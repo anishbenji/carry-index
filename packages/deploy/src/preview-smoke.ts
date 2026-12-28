@@ -115,7 +115,10 @@ export async function smoke(dir: string, origin: string, read: Read, mainRedirec
     if (reply.status !== 307 || !location || new URL(location, origin).href !== url.href)
       throw new Error("invalid listing slash redirect");
   }
-  if (redirectRules(mainRedirects).some((rule) => !present.has(rule) && !retired.has(rule)))
+  // A type can move to another numbered page of /bags as bags are added.
+  const onAnyPage = (rule: string) => rule.replace(/ \/bags\/page\/\d+#/, " /bags#");
+  const kept = new Set([...present, ...retired].map(onAnyPage));
+  if (redirectRules(mainRedirects).some((rule) => !kept.has(onAnyPage(rule))))
     throw new Error("missing short-address redirect from main");
   for (const path of builtPages(dir)) {
     const url = new URL(path, origin);
@@ -150,7 +153,7 @@ export async function smoke(dir: string, origin: string, read: Read, mainRedirec
     count++;
   }
 
-  for (const list of ["/backpacks", ...combinedLists(dir)]) {
+  for (const list of ["/bags", "/backpacks", ...combinedLists(dir)]) {
     let next = 2;
     while (built(dir, `${list}/page/${next}`) || redirects.includes(`${list}/page/${next} `)) next++;
     const missing = await read(new URL(`${list}/page/${next}`, origin));

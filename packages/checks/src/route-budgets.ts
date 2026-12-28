@@ -55,7 +55,8 @@ const LISTING_TYPES = new Set(["listing", "backpacks", "backpack-comparison", "d
 
 /**
  * Where `budgets` go past ADR-0017 and its route-type, bag-page-limit, list-page-limit and nylon-makers-limit
- * amendments, one line per breach naming the route type or file cap; empty when they stay within. Changing a figure here needs a recorded decision.
+ * amendments, or past the limit of /bags in ADR-0056's numbered-pages amendment, one line per breach naming the route
+ * type or file cap; empty when they stay within. Changing a figure here needs a recorded decision.
  */
 export function adr0017Problems(budgets: RouteBudgets): string[] {
   const problems: string[] = [];
@@ -70,7 +71,7 @@ export function adr0017Problems(budgets: RouteBudgets): string[] {
   if (routeTypes.bag === undefined) problems.push("bag: no route type, ADR-0017 sets one");
   for (const [name, row] of Object.entries(routeTypes)) {
     if (LISTING_TYPES.has(name)) {
-      exactly(`${name}: html`, row.html, 39_999);
+      exactly(`${name}: html`, row.html, name === "directory" ? 36_000 : 39_999);
       exactly(`${name}: failAt`, row.failAt, 1);
       atMost(`${name}: fold html`, row.fold?.html, 14_000);
       atMost(`${name}: javascript limit`, row.javascript.limit, 15_000);
