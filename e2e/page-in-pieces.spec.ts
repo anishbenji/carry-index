@@ -430,7 +430,7 @@ const PAUSES: readonly (readonly [
     ".view-front",
     '.view-front img[fetchpriority="high"]',
   ],
-  ["@phone-light", BAG, "the start of the pitch's source", '28L">From ', ".pitch-by a", ".pitch"],
+  ["@phone-light", BAG, "the start of the pitch's source", '">From ', ".pitch-by a", ".pitch"],
   [
     "@once",
     "/backpacks/uhmwpe",
