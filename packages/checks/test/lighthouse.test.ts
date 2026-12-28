@@ -3529,6 +3529,8 @@ describe("the live command's local warm-up", { timeout: 15_000 }, () => {
   const sha256 = (text: string): string => createHash("sha256").update(text).digest("hex");
   const LISTING = page("backpacks");
   const HTML = "<!doctype html><title>Backpacks</title>";
+  /** Read once for all these tests: it reads every bag's file, which took half of each test's time. */
+  let photos: ReturnType<typeof readPhotos> | undefined;
 
   interface Event {
     what: "serve" | "stop" | "local" | "live" | "collect";
@@ -3548,7 +3550,8 @@ describe("the live command's local warm-up", { timeout: 15_000 }, () => {
     mkdirSync(join(built, "backpacks"), { recursive: true });
     writeFileSync(join(built, "robots.txt"), ROBOTS_TXT);
     writeFileSync(join(built, "_headers"), HEADERS);
-    const pages = pagesToMeasure(true, readPhotos(REPO_ROOT), undefined, built);
+    photos ??= readPhotos(REPO_ROOT);
+    const pages = pagesToMeasure(true, photos, undefined, built);
     for (const { path } of pages) {
       const file = join(built, pageFile(path));
       mkdirSync(join(file, ".."), { recursive: true });
