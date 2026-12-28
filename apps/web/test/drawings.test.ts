@@ -1069,6 +1069,12 @@ describe("loadDrawings", () => {
     const known = {
       "aer-travel-sling-2": ["aer-travel-sling-2-cordura-1680d", "aer-travel-sling-2-x-pac-vx42"],
       "bellroy-classic-sling-7l": ["bellroy-classic-sling-7l-canva-weave"],
+      // Drawn as the front of the maker's photos has them, wider for their height than published.
+      "bellroy-lite-sling-7l": ["bellroy-lite-sling-7l-dura-lite-nylon", "bellroy-lite-sling-7l-dura-lite-ripstop"],
+      "bellroy-lite-sling-mini-4l": [
+        "bellroy-lite-sling-mini-4l-dura-lite-nylon",
+        "bellroy-lite-sling-mini-4l-dura-lite-ripstop",
+      ],
       "bellroy-transit-sling-5l": ["bellroy-transit-sling-5l-recycled-dura-weave"],
       "bellroy-venture-ready-duffel-40l": ["bellroy-venture-ready-duffel-40l-baida-nylon"],
       "carryology-essentials-sling": ["carryology-essentials-sling-baida-nylon"],
@@ -1085,6 +1091,8 @@ describe("loadDrawings", () => {
         "evergoods-civic-access-sling-2l-ballistic-840d",
         "evergoods-civic-access-sling-2l-x-pac-x42",
       ],
+      "evergoods-transit-duffel-25l": ["transit-duffel-25l-nylon", "transit-duffel-25l-x-pac"],
+      "evergoods-transit-duffel-35l": ["transit-duffel-35l-nylon", "transit-duffel-35l-x-pac"],
       "niid-neo-n1l": ["niid-neo-n1l-neo-shield"],
       // Taller for its width in the maker's photo than its published size.
       "patagonia-black-hole-duffel-40l": ["patagonia-black-hole-duffel-40l-900d"],

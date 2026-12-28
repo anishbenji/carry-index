@@ -431,7 +431,7 @@ for (const [path, width] of LISTS.flatMap((path) => [390, 1280].map((width) => [
       if (path === "/backpacks")
         // Counts the bags without a name, so a new bag that has one changes nothing here. Picking or tapping one shows it.
         await expect(svg.locator("[data-point]:not(:has(text))")).toHaveCount(
-          width === 390 ? { "g/L": 161, "L/lb": 160 }[unit] : 126,
+          width === 390 ? { "g/L": 165, "L/lb": 164 }[unit] : 128,
         );
       else {
         const unnamed = await svg
@@ -459,6 +459,8 @@ for (const [path, width] of LISTS.flatMap((path) => [390, 1280].map((width) => [
                 "ALPAKA Metro Sling Max",
                 "ALPAKA Metro Sling V2",
                 "ALPAKA Momentum Sling",
+                "Able Carry Core Sling",
+                "Able Carry Core Sling Mini",
                 "Aer City Sling 3",
                 "Aer Day Sling 4",
                 "Aer Day Sling 4 Max",
@@ -466,13 +468,15 @@ for (const [path, width] of LISTS.flatMap((path) => [390, 1280].map((width) => [
                 "Aer Street Sling",
                 "Aer Tech Sling 3",
                 "Bellroy Classic Sling 3L",
-                ...(unit === "g/L" ? ["Bellroy Classic Sling 5L"] : []),
+                "Bellroy Classic Sling 5L",
                 "Bellroy Essentials Sling",
                 "Bellroy Tokyo Side Bag 1L",
                 "Bellroy Transit Sling 5L",
                 "Bellroy Venture Hip Pack 1.5L",
+                "Bellroy Venture Ready Sling 4L",
                 "Bellroy Venture Sling 10L Camera Edition",
                 "Bellroy Venture Sling 6L",
+                "Bellroy Venture Travel Crossbody 3L",
                 "Black Ember Grip Sling 09",
                 "Black Ember KOMPAK",
                 "Boundary Supply Rift Sling 4.5L",
@@ -520,6 +524,7 @@ for (const [path, width] of LISTS.flatMap((path) => [390, 1280].map((width) => [
                 "ALPAKA Flow Satchel (4L)",
                 "ALPAKA Metro Sling Max",
                 "ALPAKA Momentum Sling",
+                "Able Carry Core Sling",
                 "Able Carry Core Sling Mini",
                 "Aer Day Sling 4",
                 "Aer Go Sling 2",
@@ -530,10 +535,13 @@ for (const [path, width] of LISTS.flatMap((path) => [390, 1280].map((width) => [
                 "Bellroy Tokyo Side Bag 1L",
                 "Bellroy Transit Sling 5L",
                 "Bellroy Venture Hip Pack 1.5L",
+                "Bellroy Venture Ready Sling 2.5L",
+                "Bellroy Venture Ready Sling 4L",
                 "Bellroy Venture Travel Crossbody 3L",
                 "Boundary Supply Rift Sling 4.5L",
                 "EVERGOODS MOUNTAIN Hip Pack 3.5L",
                 "Fyro Citta Sling 1L",
+                "Fyro Citta Sling 3L",
                 "Minaal Crossbody 2.0 Bag",
                 "Orbitkey Urban Sling Mini 2L",
                 "Peak Design City Sling 2L",
@@ -541,13 +549,12 @@ for (const [path, width] of LISTS.flatMap((path) => [390, 1280].map((width) => [
                 "Pioneer Carry Safari Sling",
                 "Rework Gear Toshi Sling 2.5L V2",
                 "Rework Gear Toshi Sling 5L V2",
-                "WaterField Designs Traverse Sling",
+                "Thule Aion Sling Bag 2L",
                 "tomtoc Aviator-T33 Chest Bag 1.5L",
                 "tomtoc Aviator-T33 Chest Bag 2.5L",
                 "tomtoc Aviator-T35 X-Pac Chest Bag 1.5L",
                 "tomtoc Aviator-T35 X-Pac Chest Bag 2.5L",
                 "tomtoc Explorer-T21 Sling Bag L",
-                "tomtoc Explorer-T21 Sling Bag S",
                 "tomtoc UrbanEX-T30 Sling Bag 10L",
               ];
         // The owner accepted the Access Pouch on a phone (27 Dec 2026: "Yes for 1-9") and left later bags to the content
@@ -557,11 +564,7 @@ for (const [path, width] of LISTS.flatMap((path) => [390, 1280].map((width) => [
         // The Matador two overlap on a phone.
         const duffels =
           width === 390
-            ? [
-                "Matador 30L Packable Duffel",
-                "Matador FreeFly Packable Duffle",
-                ...(unit === "g/L" ? ["Peak Design Travel Weekender 25L"] : []),
-              ]
+            ? ["Matador 30L Packable Duffel", "Matador FreeFly Packable Duffle", "Peak Design Travel Weekender 25L"]
             : [];
         expect(unnamed.sort()).toEqual(
           path === "/slings"

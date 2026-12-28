@@ -1,0 +1,269 @@
+model:
+  id: evergoods-transit-duffel-25l
+  brand: evergoods
+  label: Transit Duffel 25L
+  family: Transit Duffel
+  category: duffel
+  build_class: structured
+  carry_modes: [hand, shoulder]
+  use: [travel]
+  drawings:
+  - file: drawings/evergoods-transit-duffel-25l/sketch/evergoods-transit-duffel-25l-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: transit-duffel-25l-nylon
+    credit: Carry Journal
+    permission: own
+  - file: drawings/evergoods-transit-duffel-25l/sketch/evergoods-transit-duffel-25l-sketch-side.svg
+    kind: drawing
+    view: side
+    shows_variant: transit-duffel-25l-nylon
+    credit: Carry Journal
+    permission: own
+  - file: drawings/evergoods-transit-duffel-25l/sketch/evergoods-transit-duffel-25l-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: transit-duffel-25l-nylon
+    credit: Carry Journal
+    permission: own
+  - file: drawings/evergoods-transit-duffel-25l/sketch/evergoods-transit-duffel-25l-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: transit-duffel-25l-nylon
+    credit: Carry Journal
+    permission: own
+  - file: drawings/evergoods-transit-duffel-25l/sketch/evergoods-transit-duffel-25l-sketch-open.svg
+    kind: drawing
+    view: open
+    label: Main compartment
+    shows_variant: transit-duffel-25l-nylon
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews:
+  - source: pack-hacker-evergoods-transit-duffel-25l
+    covers: "2026 nylon version in OD Green. Pack Hacker places it between a traditional duffel and a large briefcase, and packed enough for a weekend."
+    used_for: [made_in]
+  pitch:
+    text: "A weekend bag with a side pocket for a 14-inch MacBook Pro."
+    basis: ours
+    decided: '2026-12-28'
+    source: evergoods-transit-duffel
+variants:
+- id: transit-duffel-25l-nylon
+  name: Transit Duffel 25L
+  short_name: Nylon
+  release: regular
+  page: evergoods-transit-duffel
+  link:
+    url: https://evergoods.us/products/transit-duffel
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell: [evergoods-840d-ballistic-nylon]
+    shell_as_written: 'Custom developed 840d ballistic nylon 6 balanced woven with C0 durable water repellent finish'
+    lining: '420d HT nylon 6,6 balanced woven plain weave'
+  volume_l: 25
+  weight_g: 1077
+  dims_cm:
+    h: 29.5
+    w: 41
+    d: 20.3
+  as_written:
+    weight: '25L Duffel: 2lbs 6oz | 1077g'
+    dims: '16.1"L x 8"W x 11.6"H | 41L x 20.3W x 29.5H cm'
+  laptop:
+    max_in: 14
+    type: exterior side pocket
+  opening: Wide top opening
+  price:
+    amount: 199
+    currency: USD
+    seller: evergoods
+  colourways:
+  - name: Solution Dyed Black
+  - name: Fossil Brown
+  - name: OD Green
+  warranty: Lifetime warranty
+  made_in: Vietnam
+  units:
+    weight:
+      metric: { g: 1077, from: maker }
+      imperial: { lb: 2.38, shown: 2 lb 6 oz, from: maker }
+    dims:
+      metric: { cm: [29.5, 41, 20.3], from: maker }
+      imperial: { in: [11.6, 16.1, 8], from: maker }
+  checks:
+  - date: '2026-12-10'
+    source: evergoods-transit-duffel
+    basis: page
+    method: Maker product page, 25L option; regular price
+    fields: [name, volume_l, weight_g, dims_cm, fabric.shell, fabric.lining, laptop, opening, price, colourways, warranty]
+  - date: '2026-12-28'
+    source: pack-hacker-evergoods-transit-duffel-25l
+    basis: page
+    method: Review specification table
+    fields: [made_in]
+  notes:
+    weight_g: "EVERGOODS weighs the removable shoulder strap separately, at 121 g. The bag's weight is without it."
+  card:
+    opens:
+      value: top
+      words: 'Wide top opening'
+      basis: page
+      source: evergoods-transit-duffel
+      read: '2026-12-10'
+      quote: 'via a wide main opening'
+    laptop_access:
+      value: own_compartment
+      basis: page
+      source: evergoods-transit-duffel
+      read: '2026-12-10'
+      quote: 'One side pocket large enough to fit up to a 16" MBP in 35L and 14" MBP in 25L.'
+    laptop_fits:
+      value:
+        inches: 14
+        device: MacBook Pro
+      basis: page
+      source: evergoods-transit-duffel
+      read: '2026-12-10'
+      quote: 'One side pocket large enough to fit up to a 16" MBP in 35L and 14" MBP in 25L.'
+    zips:
+    - words: 'YKK #10RC and #8RC'
+      basis: page
+      source: evergoods-transit-duffel
+      read: '2026-12-10'
+      quote: 'Durable luggage zippers. YKK #10RC and #8RC.'
+    max_load: null
+    hip_belt: null
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets:
+      value:
+        count: 2
+        kind: internal
+      basis: page
+      source: evergoods-transit-duffel
+      read: '2026-12-10'
+      quote: 'Two collapsible end pockets sized to fit CAP1 or water bottles.'
+    hidden_pocket: null
+    luggage_pass_through:
+      value: true
+      basis: page
+      source: evergoods-transit-duffel
+      read: '2026-12-10'
+      quote: 'Integrated luggage pass through sleeve for trolley carry'
+- id: transit-duffel-25l-x-pac
+  name: Transit Duffel 25L - X-Pac
+  short_name: X-Pac
+  release: limited
+  page: evergoods-transit-duffel-x-pac
+  link:
+    url: https://evergoods.us/products/transit-duffel-x-pac
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell: [x-pac-x42]
+    shell_as_written: 'Black X-Pac X42'
+    lining: 'Coyote Brown 420d HT nylon with PU coating'
+  volume_l: 25
+  weight_g: 1050
+  dims_cm:
+    h: 29.5
+    w: 41
+    d: 20.3
+  as_written:
+    weight: '25L Duffel: 2lbs 5oz | 1050g'
+    dims: '16.1"L x 8"W x 11.6"H | 41L x 20.3W x 29.5H cm'
+  laptop:
+    max_in: 14
+    type: exterior side pocket
+  opening: Wide top opening
+  price:
+    amount: 270
+    currency: USD
+    seller: evergoods
+  colourways:
+  - name: Black and Coyote Brown
+  warranty: Lifetime warranty
+  units:
+    weight:
+      metric: { g: 1050, from: maker }
+      imperial: { lb: 2.31, shown: 2 lb 5 oz, from: maker }
+    dims:
+      metric: { cm: [29.5, 41, 20.3], from: maker }
+      imperial: { in: [11.6, 16.1, 8], from: maker }
+  checks:
+  - date: '2026-12-10'
+    source: evergoods-transit-duffel-x-pac
+    basis: page
+    method: Maker product page, 25L option; regular price
+    fields: [name, volume_l, weight_g, dims_cm, fabric.shell, fabric.lining, laptop, opening, price, colourways, warranty]
+  - date: '2026-12-28'
+    source: evergoods-x-pac-capsule-2026
+    basis: page
+    method: Maker blog post, archived copy
+    fields: [release]
+    note: EVERGOODS lists the Transit Duffel 25L among the capsule's new styles and says each product was made in relatively limited batches
+  notes:
+    weight_g: "EVERGOODS weighs the removable shoulder strap separately, at 121 g. The bag's weight is without it."
+    release: Part of the maker's summer 2026 X-Pac capsule, which it says was made in relatively limited batches.
+  card:
+    opens:
+      value: top
+      words: 'Wide top opening'
+      basis: page
+      source: evergoods-transit-duffel-x-pac
+      read: '2026-12-10'
+      quote: 'Integrated aluminum stays and foam allow the duffel to sit open for easy packing.'
+    laptop_access:
+      value: own_compartment
+      basis: page
+      source: evergoods-transit-duffel-x-pac
+      read: '2026-12-10'
+      quote: 'One side pocket large enough to fit up to a 16" MBP in 35L and 14" MBP in 25L.'
+    laptop_fits:
+      value:
+        inches: 14
+        device: MacBook Pro
+      basis: page
+      source: evergoods-transit-duffel-x-pac
+      read: '2026-12-10'
+      quote: 'One side pocket large enough to fit up to a 16" MBP in 35L and 14" MBP in 25L.'
+    zips:
+    - words: 'YKK #10 and #8 RC zips, PU-coated'
+      basis: page
+      source: evergoods-transit-duffel-x-pac
+      read: '2026-12-10'
+      quote: '#10 and #8 YKK Pu Coated RC Coil Sliders'
+    max_load: null
+    hip_belt: null
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets:
+      value:
+        count: 2
+        kind: internal
+      basis: page
+      source: evergoods-transit-duffel-x-pac
+      read: '2026-12-10'
+      quote: 'Two collapsible end pockets sized to fit CAP1 or water bottles.'
+    hidden_pocket: null
+    luggage_pass_through:
+      value: true
+      basis: page
+      source: evergoods-transit-duffel-x-pac
+      read: '2026-12-10'
+      quote: 'Integrated luggage pass through sleeve for trolley carry'
+features:
+- id: evergoods-transit-duffel-25l-feature
+  text: "Each outer pocket sits between layers of foam to cushion what’s inside."
+  scope: design
+  status: approved
+  sources:
+  - evergoods-transit-duffel
+  - evergoods-transit-duffel-x-pac
+  applies_to:
+  - transit-duffel-25l-nylon
+  - transit-duffel-25l-x-pac
+claims: []
