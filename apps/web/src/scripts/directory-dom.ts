@@ -386,15 +386,15 @@ export function initDirectory(doc: Document): void {
     if (bottom > 0 && top < view.innerHeight && used?.getClientRects().length)
       view.scrollBy({ top: used.getBoundingClientRect().top - top, behavior: "instant" });
   };
-  const draw = (): void =>
+  const draw = (used?: Element): void =>
     hold(() => {
       commit();
       paint?.();
-    });
-  const change = (keepTarget = false): void => {
+    }, used);
+  const change = (keepTarget = false, used?: Element): void => {
     if (LARGE) later?.pages.reset(keepTarget);
-    if (LARGE && waiting?.waits()) hold(() => paint?.());
-    else draw();
+    if (LARGE && waiting?.waits()) hold(() => paint?.(), used);
+    else draw(used);
   };
 
   if (plot)
@@ -523,13 +523,10 @@ export function initDirectory(doc: Document): void {
       const line = [...panel.querySelectorAll("legend, label, button")].find(
         (el) => el !== reset && el.getClientRects().length && el.getBoundingClientRect().top >= 0,
       );
-      // First, or `change` holds the focused control as well: WebKit scrolls by whole pixels, and two scrolls lose two.
+      chosen = empty;
+      clearFields();
+      change(true, line);
       openButton.focus({ preventScroll: true });
-      hold(() => {
-        chosen = empty;
-        clearFields();
-        change(true);
-      }, line);
     });
     reset.style.justifySelf = "start";
     panel.prepend(field);
