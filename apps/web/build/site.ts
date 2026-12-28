@@ -1220,6 +1220,16 @@ export function assembleSite(options: {
     }
     if (hasExternalScripts(html)) usesSelfScripts = true;
   }
+  if (bagsPages.length > 1) {
+    // One name for all of them, from all their text: the filters join rows only from pages of one build.
+    const numbered = bagsPages.map((path) => `${path.slice(1)}.html`);
+    const build = sha256(numbered.map((file) => files.get(file)).join("")).slice(8, 16);
+    for (const file of numbered)
+      files.set(
+        file,
+        (files.get(file) as string).replace("<script data-early=", `<script data-build="${build}" data-early=`),
+      );
+  }
   const stray = [...site.styles, ...site.scripts].filter((h) => !used.has(h));
   if (stray.length > 0) throw new Error(`the site's CSP set holds hashes no page uses: ${stray.join(" ")}`);
   for (const [file, text] of options.assets ?? []) {

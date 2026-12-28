@@ -104,8 +104,8 @@ export function initDirectory(doc: Document): void {
     (JSON.parse(panel.dataset.makers ?? "[]") as string[]).map((name) => [makerId(name), name]),
   );
   const readLink = () => {
-    // Numbered pages read the address again on Back, when the Type it opened with has left the fragment.
-    const state = parse(view.location.search, types, COMBINED ? view.location.hash : fragment, makers);
+    // The address is read again on Back, when the Type it opened with has left the fragment.
+    const state = parse(view.location.search, types, LARGE && !COMBINED ? "" : view.location.hash, makers);
     if (state?.o === "fabric-asc" && !panel.hasAttribute("data-fabrics")) state.o = "";
     return chosenIn(state ? format(state) : "");
   };
@@ -607,8 +607,10 @@ export function initDirectory(doc: Document): void {
       await others.load();
     } catch {
       loading = undefined;
-      if (!wanted && panel.hidden) return;
-      const st = stateOf(chosen, sort);
+      // A shared address asks for the others too, before its choice is in the list's hands.
+      const link = readLink();
+      const st = stateOf(chosen, sort) ?? stateOf(link.chosen, link.sort);
+      if (!st && !wanted && panel.hidden) return;
       again ??= beside("Try again", "");
       again.href = st ? others.base + format(st) : path;
       again.hidden = false;
@@ -626,6 +628,12 @@ export function initDirectory(doc: Document): void {
     if (!target) ({ target, instead } = named(doc.getElementById(id)));
     hold(() => {
       addGroups?.();
+      // After a failed load the list was whole at an address with filters. Before one, the button offers them.
+      const link = readLink();
+      if (!wanted && applyButton.classList.contains("off") && stateOf(link.chosen, link.sort)) {
+        restore(link);
+        wanted = true;
+      }
       if (wanted) commit();
       else count.textContent = total;
       paint?.();
@@ -689,6 +697,24 @@ export function initDirectory(doc: Document): void {
     if (reading && !reading.hidden && !onScreen(reading))
       reading.scrollIntoView({ block: "nearest", behavior: "instant" });
   });
+
+  // Back and Forward change the address under a list that is already drawn. A type link leaves the choice as it is.
+  if (!LARGE)
+    view.addEventListener("popstate", () => {
+      const link = readLink();
+      const next = stateOf(link.chosen, link.sort);
+      const now = stateOf(chosen, sort);
+      const same = (now ? format(now) : "") === (next ? format(next) : "");
+      if (!applyButton.classList.contains("off") || (same && again?.hidden !== false)) return;
+      restore(link);
+      if (PAGED && !counted && next) want();
+      else {
+        wanted = false;
+        if (again) again.hidden = true;
+        commit();
+      }
+      paint?.();
+    });
 
   clearFields();
   bar.hidden = false;

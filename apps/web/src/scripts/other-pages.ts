@@ -25,6 +25,8 @@ const page = (href: string): Promise<Document> =>
     if (!under) request.send();
   });
 
+/** Which build a page is from (`build/site.ts`). */
+const buildOf = (page: Document) => page.querySelector<HTMLElement>("[data-build]")?.dataset.build;
 const rowsIn = (root: ParentNode): HTMLElement[] => [...root.querySelectorAll<HTMLElement>(".dir [data-model]")];
 
 export interface OtherPages {
@@ -66,8 +68,12 @@ export function otherPages(doc: Document, list: HTMLElement, total: number): Oth
     },
     async load() {
       const pages = await read();
-      // A page of another build could list a bag twice, or leave one out.
-      if (new Set(pages.flatMap(rowsIn).map(({ id }) => id)).size !== total) throw new Error("other bags");
+      // After a publish, a page can list a bag this one has, or lack one that neither has.
+      const ids = pages.flatMap(rowsIn).map(({ id }) => id);
+      if (ids.length !== total || new Set(ids).size !== total || pages.some((from) => buildOf(from) !== buildOf(doc))) {
+        asked = undefined;
+        throw new Error("other bags");
+      }
       const sections = new Map<string, HTMLElement>();
       for (const from of pages) {
         if (from !== doc) for (const row of rowsIn(from)) row.hidden = true;

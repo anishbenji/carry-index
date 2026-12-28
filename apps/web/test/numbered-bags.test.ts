@@ -117,6 +117,17 @@ describe("the built pages of /bags", () => {
     for (const own of ids) expect(new Set(own).size).toBe(own.length);
   });
 
+  it("name their build alike, and anew when any row on any of them changes", () => {
+    const names = (list: readonly PublicModel[]) =>
+      [...built(list).files.values()].flatMap((html) => / data-build="([^"]*)"/.exec(html)?.[1] ?? []);
+    const before = names(models);
+    expect(before).toEqual([before[0], before[0]]);
+    const last = models.at(-1) as PublicModel;
+    const after = names([...models.slice(0, -1), { ...last, name: "Another name" }]);
+    expect(after).toEqual([after[0], after[0]]);
+    expect(after[0]).not.toBe(before[0]);
+  });
+
   it("answer a type's address on the first page with a plain link to the page it is on", () => {
     const html = built(models).files.get("bags.html") ?? "";
     expect(html).toMatch(/<li id="totes"><a href="\/bags\/page\/2#totes"/);

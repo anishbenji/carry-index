@@ -26,10 +26,13 @@ longest rows. A busy day adds 10 to 40.
    keyboard. The script fetches the other pages themselves, so there is no second copy of the rows to keep in step. On an
    address with filters, an inline script asks for them while the page still arrives.
 6. **If they do not come within ten seconds, or come from another build,** the page stays as it was, says how many bags
-   did not load, and offers the same choice again.
-7. **Limits:** a page may be 36,000 B, down from 39,999 B, and the filters' script for these pages 8,500 B. With made-up
-   bags whose rows are as long as the 40 longest today, the largest page is 19,916 B at 400 bags, 22,238 B at 1,000 and
-   29,408 B at 5,000.
+   did not load, and offers the same choice again. A shared link does the same. All numbered pages of a build carry one
+   name, made from all their text. Rows are joined only from pages with the same name, each bag once and all of them
+   there. Try again opens the filtered list's address, so every page is read afresh.
+7. **On Back and Forward the list follows the address.**
+8. **Limits:** a page may be 36,000 B, down from 39,999 B, and the filters' script for these pages 8,500 B. With made-up
+   bags whose rows are as long as the 40 longest today, the largest page is about 19,900 B at 400 bags, 22,200 B at 1,000
+   and 29,400 B at 5,000.
 
 ## Consequences
 

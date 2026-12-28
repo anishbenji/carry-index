@@ -1505,6 +1505,27 @@
     "proof": "Run 29 Dec 2026: on main's build, whose /bags is one page, it failed desktop-light and phone-light."
   },
   {
+    "file": "numbered-bags.spec.ts",
+    "title": "Back and Forward show what the address says after a type link and a reset",
+    "tag": "light",
+    "reason": "Checks addresses, counts and rows, which no theme changes.",
+    "proof": "Run 29 Dec 2026 on the build of 0242f4168: failed desktop-light and phone-light, 372 bags at a filtered address."
+  },
+  {
+    "file": "numbered-bags.spec.ts",
+    "title": "a shared link whose other bags do not load says so and offers to try again",
+    "tag": "light",
+    "reason": "Checks a message, a link and rows, which no theme changes.",
+    "proof": "Run 29 Dec 2026 on the build of 0242f4168: failed desktop-light and phone-light, no message."
+  },
+  {
+    "file": "numbered-bags.spec.ts",
+    "title": "a page published after the one that is open is refused, and Try again gets both afresh",
+    "tag": "light",
+    "reason": "Checks a message, a link and rows, which no theme changes.",
+    "proof": "Run 29 Dec 2026 on the build of 0242f4168: failed desktop-light and phone-light, one bag listed twice."
+  },
+  {
     "file": "published-lists.spec.ts",
     "title": "the published list of 20 or fewer asks for none of it",
     "tag": "once",

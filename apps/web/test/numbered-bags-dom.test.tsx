@@ -111,6 +111,11 @@ const reset = () =>
 const answerAll = async () => {
   for (const request of requests.splice(0)) await request.answer(pageOf(request.path));
 };
+const back = () =>
+  new Promise<void>((resolve) => {
+    addEventListener("popstate", () => setTimeout(resolve), { once: true });
+    history.back();
+  });
 const slugs = MODELS.map(({ slug }) => slug);
 
 describe("the filters on a numbered page of /bags", () => {
@@ -213,6 +218,100 @@ describe("the filters on a numbered page of /bags", () => {
       await request.answer(pageOf(request.path, [...bags("backpack", 205, 22), ...bags("sling", 4, 7)]));
     expect(count()).toBe("7 bags didn’t load.");
     expect(shown()).toEqual(slugs.slice(0, 200));
+  });
+
+  it("refuse a page that lists a bag again, though the number of bags is right", async () => {
+    open("/bags");
+    get("[data-facets-open]").click();
+    pill("20–24").click();
+    const [request] = requests.splice(0);
+    const page = pageOf("/bags/page/2");
+    const row = page.querySelector("[data-model]");
+    row?.before(
+      ...(new DOMParser().parseFromString(markup(1), "text/html").querySelectorAll("#bag-backpack-007") ?? []),
+    );
+    await request?.answer(page);
+    expect(count()).toBe("7 bags didn’t load.");
+    expect(shown()).toEqual(slugs.slice(0, 200));
+    expect(all()).toHaveLength(200);
+  });
+
+  it("refuse a page of another build with the same bags, and ask for it afresh", async () => {
+    const mark = (page: ParentNode, build: string) => {
+      const script = document.createElement("script");
+      script.dataset.build = build;
+      page.querySelector("[data-pages]")?.append(script);
+    };
+    open("/bags");
+    mark(document, "old");
+    get("[data-facets-open]").click();
+    pill("20–24").click();
+    const other = pageOf("/bags/page/2");
+    mark(other, "new");
+    await requests.splice(0)[0]?.answer(other);
+    expect(count()).toBe("7 bags didn’t load.");
+    expect(all()).toHaveLength(200);
+    pill("20–24").click();
+    expect(requests).toHaveLength(1);
+    const same = pageOf("/bags/page/2");
+    mark(same, "old");
+    await requests.splice(0)[0]?.answer(same);
+    expect(count()).toBe("203 of 207 bags");
+  });
+
+  it("show what the address says on Back and Forward", async () => {
+    open("/bags?volume=0-9");
+    await answerAll();
+    get("[data-facets-apply]").click();
+    expect(count()).toBe("4 of 207 bags");
+    // A type link adds an entry with the same choice.
+    history.pushState(null, "", "/bags?volume=0-9#slings");
+    dispatchEvent(new PopStateEvent("popstate"));
+    expect(count()).toBe("4 of 207 bags");
+    reset();
+    expect(location.pathname + location.search + location.hash).toBe("/bags#slings");
+    expect(shown()).toEqual(slugs.slice(0, 200));
+
+    await back();
+    expect(location.pathname + location.search).toBe("/bags?volume=0-9");
+    expect(count()).toBe("4 of 207 bags");
+    expect(shown()).toEqual(slugs.slice(203));
+    expect((get("#volume-to") as HTMLInputElement).value).toBe("9");
+    // Forward, which happy-dom loses once an address is replaced (e2e/numbered-bags.spec.ts goes there in browsers).
+    history.pushState(null, "", "/bags#slings");
+    dispatchEvent(new PopStateEvent("popstate"));
+    expect(location.pathname + location.search + location.hash).toBe("/bags#slings");
+    expect(count()).toBe("207 bags");
+    expect(shown()).toEqual(slugs.slice(0, 200));
+  });
+
+  it("say that a shared link's bags did not load, with the link to try again, then show them if they come", async () => {
+    document.documentElement.dataset.q = "1";
+    open("/bags?volume=0-9");
+    get(".dir").style.visibility = "hidden";
+    openFiltered(document);
+    for (const request of requests.splice(0)) await request.answer();
+    expect(count()).toBe("7 bags didn’t load.");
+    const again = [...document.querySelectorAll("a")].find((link) => link.textContent === "Try again");
+    expect(again?.hidden).toBe(false);
+    expect(again?.getAttribute("href")).toBe("/bags?volume=0-9");
+    expect(document.documentElement.dataset.q).toBeUndefined();
+    expect(shown()).toEqual(slugs.slice(0, 200));
+    // An entry with no filters has the whole list, and nothing to try again.
+    history.pushState(null, "", "/bags#slings");
+    dispatchEvent(new PopStateEvent("popstate"));
+    expect([count(), again?.hidden]).toEqual(["207 bags", true]);
+    await back();
+    expect(count()).toBe("Filtering…");
+    for (const request of requests.splice(0)) await request.answer();
+    expect([count(), again?.hidden]).toEqual(["7 bags didn’t load.", false]);
+    // Opening the panel asks once more.
+    get("[data-facets-open]").click();
+    await answerAll();
+    expect(count()).toBe("4 of 207 bags");
+    expect(shown()).toEqual(slugs.slice(203));
+    expect(again?.hidden).toBe(true);
+    expect(location.pathname + location.search).toBe("/bags?volume=0-9");
   });
 
   it("send a type's or a bag's address to the page that has it", async () => {

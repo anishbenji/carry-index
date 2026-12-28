@@ -89,6 +89,67 @@ test("filters from a numbered page cover every bag, keep focus, and Back returns
   expect(problems).toEqual([]);
 });
 
+test("Back and Forward show what the address says after a type link and a reset", { tag: "@light" }, async ({
+  page,
+}) => {
+  await gotoReady(page, "/bags?volume=20-24");
+  const filtered = (await count(page).textContent()) ?? "";
+  expect(filtered).toContain(` of ${ALL_BAGS} bags`);
+  await page.locator(".jump").getByRole("link", { name: "Backpacks", exact: true }).click();
+  await expect(page).toHaveURL("/bags?volume=20-24#backpacks");
+  await expect(count(page)).toHaveText(filtered);
+  await toggle(page).click();
+  await page.getByRole("button", { name: "Reset filters" }).click();
+  await expect(page).toHaveURL("/bags#backpacks");
+  await expect(rows(page)).toHaveCount(BAGS_ON_PAGES[0] ?? 0);
+  for (let i = 0; i < 2; i++) {
+    await page.goBack();
+    await expect(page).toHaveURL("/bags?volume=20-24");
+    await expect(count(page)).toHaveText(filtered);
+    await expect(rows(page)).toHaveCount(Number.parseInt(filtered, 10));
+    await page.goForward();
+    await expect(page).toHaveURL("/bags#backpacks");
+    await expect(count(page)).toHaveText(`${ALL_BAGS} bags`);
+    await expect(rows(page)).toHaveCount(BAGS_ON_PAGES[0] ?? 0);
+  }
+});
+
+test("a shared link whose other bags do not load says so and offers to try again", { tag: "@light" }, async ({
+  page,
+}) => {
+  await page.route("**/bags/page/*", (route) => route.abort());
+  await page.goto("/bags?style=travel-pack");
+  await expect(count(page)).toHaveText(`${ALL_BAGS - (BAGS_ON_PAGES[0] ?? 0)} bags didn’t load.`);
+  await expect(rows(page)).toHaveCount(BAGS_ON_PAGES[0] ?? 0);
+  await page.unroute("**/bags/page/*");
+  await page.getByRole("link", { name: "Try again" }).click();
+  await expect(count(page)).toContainText(` of ${ALL_BAGS} bags`);
+  await expect(page).toHaveURL("/bags?style=travel-pack");
+  await expect(page.getByRole("link", { name: "Try again" })).toHaveCount(0);
+});
+
+test("a page published after the one that is open is refused, and Try again gets both afresh", {
+  tag: "@light",
+}, async ({ page }) => {
+  // The first bag of page 1 has moved to page 2, as when a new bag takes its place.
+  await page.route("**/bags/page/2", async (route) => {
+    const [first, response] = [await (await page.request.get("/bags")).text(), await route.fetch()];
+    // The build leaves out </li>, so a row ends where the next begins.
+    const row = /<li id="bag-[\s\S]*?(?=<li id="bag-)/.exec(first)?.[0] ?? "";
+    expect(row).not.toBe("");
+    await route.fulfill({ response, body: (await response.text()).replace(/(?=<li id="bag-)/, () => row) });
+  });
+  await gotoReady(page, "/bags");
+  await toggle(page).click();
+  const pill = page.getByRole("group", { name: "Volume (L)", exact: true }).getByRole("button", { name: /^20–24/ });
+  await pill.click();
+  await expect(count(page)).toHaveText(`${ALL_BAGS - (BAGS_ON_PAGES[0] ?? 0)} bags didn’t load.`);
+  await expect(page.locator(".dir [data-model]")).toHaveCount(BAGS_ON_PAGES[0] ?? 0);
+  await page.unroute("**/bags/page/2");
+  await page.getByRole("link", { name: "Try again" }).click();
+  await expect(count(page)).toContainText(` of ${ALL_BAGS} bags`);
+});
+
 test("a type's address on /bags lands on the type, whatever page has it", { tag: "@light" }, async ({ page }) => {
   await page.goto("/bags#totes");
   await expect(page).toHaveURL(`${bagsPageOf("totes")}#totes`);
