@@ -3202,3 +3202,29 @@ dura-lite-ripstop:
     method: Maker's materials page
     fields: [name, uhmwpe_role]
     note: Gives the diamond and square ripstop grids and the two-tone effect, under recycled nylon. No denier, coating or mill.
+ecopak-epx70rs:
+  name: ECOPAK EPX70RS
+  maker: Challenge Sailcloth
+  family: ECOPAK
+  fibre: recycled polyester
+  construction: 70d recycled polyester ripstop face, 45° Blue CrossPly, recycled polyester film, 70d recycled polyester ripstop
+    backing
+  uhmwpe_role: none
+  uhmwpe_content:
+    published: false
+  in_uhmwpe_section:
+    decision: not-applicable
+  checks:
+  - date: '2026-12-10'
+    source: tortuga-daypack-pro
+    basis: page
+    method: Maker product page
+    fields:
+    - name_as_written
+  - date: '2026-12-28'
+    source: challenge-epx200-fabric
+    basis: page
+    method: Mill's EPX collection page, EPX70RS entry
+    fields:
+    - name_as_written
+    - uhmwpe_role
