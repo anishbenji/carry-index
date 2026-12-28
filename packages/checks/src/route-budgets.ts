@@ -307,7 +307,7 @@ const CHART_POPUP_LIMIT = 5000;
 const CHART_DETAILS_LIMIT = 10_000;
 const CHART_POPUP = /^assets\/popup-[\w-]{8}\.js$/;
 const CHART_FRAME =
-  /<div id="vplot" data-src="\/(assets\/weight-chart-[\w-]{8}\.js)" data-json="\/(assets\/weight-chart-[a-f0-9]{8}\.json)"(?: data-integrity="[^"]*" data-details="\/(assets\/chart-details-[a-f0-9]{8}\.json)")?/;
+  /<div id="vplot" data-src="\/(assets\/weight-chart-[\w-]{8}\.js)" data-json="\/(assets\/weight-chart-[a-f0-9]{8}\.json)"(?: data-integrity="[^"]*" data-details="\/(assets\/chart-details-[a-f0-9]{8}\.json)"(?: data-seal="([^"]*)")?)?/;
 const mayHaveChart = (page: string): boolean =>
   ["backpacks.html", "slings.html", "pouches.html", "totes.html", "duffels.html"].includes(page) ||
   FABRIC_FILE.test(page);
@@ -316,7 +316,7 @@ const mayHaveChart = (page: string): boolean =>
  * Holds each page's chart to one data file, so `CHART_DATA_LIMIT` covers all the chart data a page loads: a page with a
  * chart names one, once, in the chart's frame, and every one in the build belongs to such a page. A second file would
  * otherwise pass when it is small, or when only a script knows its address. The popup's details file is held the same
- * way, though a chart may have none.
+ * way, and to its digest: without either the chart's script goes on without the popup, and no reader is told.
  */
 export function evaluateChartData(siteDir: string): RouteResult {
   const lines: string[] = [];
@@ -327,7 +327,7 @@ export function evaluateChartData(siteDir: string): RouteResult {
     const named = html.match(/\bweight-chart-[^\s"'`<>()?#]*\.json/g)?.length ?? 0;
     const details = html.match(/\bchart-details-[^\s"'`<>()?#]*\.json/g)?.length ?? 0;
     if (charts === 0 && named === 0 && details === 0) continue;
-    const [, , file, popup] = CHART_FRAME.exec(html) ?? [];
+    const [, , file, popup, seal] = CHART_FRAME.exec(html) ?? [];
     if (!mayHaveChart(page)) {
       lines.push(
         `chart data: ${page}: only /backpacks, /slings, /pouches, /totes, /duffels and the fabric pages may have a chart: FAIL`,
@@ -340,8 +340,16 @@ export function evaluateChartData(siteDir: string): RouteResult {
         `chart data: ${page}: ${charts} chart(s) naming ${named} data file(s), not one naming one in its frame: FAIL`,
       );
     if (popup !== undefined) owned.add(popup);
-    if (details !== (popup === undefined ? 0 : 1))
-      lines.push(`chart details: ${page}: names ${details} details file(s), not only its frame's own: FAIL`);
+    if (popup === undefined || details !== 1)
+      lines.push(`chart details: ${page}: names ${details} details file(s), not one in its chart's frame: FAIL`);
+    else if (!existsSync(join(siteDir, popup))) lines.push(`chart details: ${page}: /${popup} is missing: FAIL`);
+    else if (
+      seal !==
+      `sha256-${createHash("sha256")
+        .update(readFileSync(join(siteDir, popup)))
+        .digest("base64")}`
+    )
+      lines.push(`chart details: ${page}: its data-seal is not the digest of /${popup}: FAIL`);
   }
   const reports: string[] = [];
   for (const [kind, name, limit] of [

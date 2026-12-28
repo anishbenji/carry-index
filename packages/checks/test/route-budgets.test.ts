@@ -823,18 +823,40 @@ it.each(["js", "json"])("caps chart %s on its own", (ext) => {
   ).toEqual([expect.stringContaining(`${ext} exceeds`)]);
 });
 
+/** A chart's details file as the build names it, and the attributes the chart's frame gives it. */
+function detailsFile(text = "[]") {
+  const digest = createHash("sha256").update(text).digest();
+  const file = `assets/chart-details-${digest.toString("hex").slice(0, 8)}.json`;
+  const seal = ` data-seal="sha256-${digest.toString("base64")}"`;
+  return { file, text, attributes: ` data-details="/${file}"${seal}` };
+}
+
 describe("one chart data file a page", () => {
+  const facts = detailsFile();
   const own = "assets/weight-chart-aaaaaaaa.json",
     other = "assets/weight-chart-bbbbbbbb.json";
   const chart = (data = own, rest = "") =>
-    `<div id="vplot" data-src="/assets/weight-chart-12345678.js" data-json="/${data}" data-integrity="x"${rest}></div>`;
+    `<div id="vplot" data-src="/assets/weight-chart-12345678.js" data-json="/${data}" data-integrity="x"${facts.attributes}${rest}></div>`;
   const evaluate = (files: Record<string, string>) => evaluateChartData(join(site(files), SITE));
-  const sound = { "backpacks.html": chart(), "slings.html": chart(other), [own]: "[]", [other]: "[1]" };
+  const sound = {
+    "backpacks.html": chart(),
+    "slings.html": chart(other),
+    [own]: "[]",
+    [other]: "[1]",
+    [facts.file]: facts.text,
+  };
   const belongs = (file: string) => `chart data: /${file} belongs to no chart: FAIL`;
 
   it("passes pages that each name their own, and two pages with the same one", () => {
     expect(evaluate(sound).ok).toBe(true);
-    expect(evaluate({ "backpacks/nylon.html": chart(), "backpacks/x-pac.html": chart(), [own]: "[]" }).ok).toBe(true);
+    expect(
+      evaluate({
+        "backpacks/nylon.html": chart(),
+        "backpacks/x-pac.html": chart(),
+        [own]: "[]",
+        [facts.file]: facts.text,
+      }).ok,
+    ).toBe(true);
     expect(evaluate({ "about.html": "<p>No chart</p>" })).toEqual({ ok: true, lines: [] });
   });
 
@@ -842,6 +864,7 @@ describe("one chart data file a page", () => {
     const sizes = ["[]", "[1]"].map((text) => Math.max(...Object.values(compressed(text))));
     expect(evaluate(sound).lines).toEqual([
       `chart data: 2 file(s), largest ${Math.max(...sizes)} B, limit 14000 B a page, together ${sizes.reduce((sum, size) => sum + size, 0)} B`,
+      `chart details: 1 file(s), largest ${sizes[0]} B, limit 10000 B a page, together ${sizes[0]} B`,
     ]);
   });
 
@@ -887,7 +910,13 @@ describe("one chart data file a page", () => {
     const gate = (html: string, files: Record<string, string>) =>
       evaluateRouteBudgets(
         site(
-          { "backpacks.html": html, "assets/weight-chart-12345678.js": "", [own]: large, ...files },
+          {
+            "backpacks.html": html,
+            "assets/weight-chart-12345678.js": "",
+            [own]: large,
+            [facts.file]: facts.text,
+            ...files,
+          },
           budgetsWith({ html: "40 kB", javascript: { limit: "15 kB", counts: "before-widget-opens" } }),
         ),
       );
@@ -905,8 +934,8 @@ describe("the chart's popup and its details file", () => {
   const script = "assets/weight-chart-12345678.js",
     data = "assets/weight-chart-aaaaaaaa.json",
     popup = "assets/popup-12345678.js",
-    details = "assets/chart-details-bbbbbbbb.json";
-  const chart = (rest = ` data-details="/${details}" data-seal="x"`) =>
+    { file: details, attributes } = detailsFile();
+  const chart = (rest = attributes) =>
     `<div id="vplot" data-src="/${script}" data-json="/${data}" data-integrity="x"${rest}></div>`;
   const onDemand = 'import("./popup-12345678.js")';
   const sound = { [script]: onDemand, [data]: "[]", [popup]: "go()", [details]: "[]" };
@@ -980,6 +1009,26 @@ describe("the chart's popup and its details file", () => {
     const { [popup]: _popup, [details]: _details, ...rest } = sound;
     const { problems } = pageScripts(join(site(rest), SITE), "backpacks.html", chart(), "before-widget-opens");
     expect(problems).toEqual([`missing weight chart asset ${details}`, `missing weight chart asset ${popup}`]);
+  });
+
+  it.each([
+    ["with no details address or file", "", {}, "names 0 details file(s)"],
+    ["with no details address", "", { [details]: "[]" }, "names 0 details file(s)"],
+    ["with no details file", attributes, {}, `/${details} is missing`],
+    ["with no digest", ` data-details="/${details}"`, { [details]: "[]" }, "data-seal"],
+    ["with an empty digest", ` data-details="/${details}" data-seal=""`, { [details]: "[]" }, "data-seal"],
+    ["with a digest of other bytes", attributes, { [details]: "[1]" }, "data-seal"],
+  ])("fails the size check on a chart %s", (_, rest, files, reason) => {
+    const { [details]: _details, ...others } = sound;
+    const { ok, lines } = evaluateRouteBudgets(
+      site(
+        { ...others, "backpacks.html": chart(rest), ...files },
+        budgetsWith({ html: "40 kB", javascript: { limit: "15 kB", counts: "before-widget-opens" } }),
+      ),
+    );
+    expect(ok).toBe(false);
+    expect(lines).toContainEqual(expect.stringMatching(/^chart details: backpacks\.html: .*: FAIL$/));
+    expect(lines.find((line) => line.startsWith("chart details: backpacks.html"))).toContain(reason);
   });
 
   it("refuses a details file no chart names, and reports the largest", () => {
