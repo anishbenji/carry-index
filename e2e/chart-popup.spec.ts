@@ -483,7 +483,7 @@ test("the line shows a bag until a slow popup is ready, which then opens on that
     await gate.promise;
     await route.continue();
   });
-  const { pick, popup, line } = await openChart(page);
+  const { plot, svg, pick, popup, line } = await openChart(page);
   await pick.selectOption({ index: 4 });
   const name = (await pick.locator("option").nth(4).textContent()) ?? "";
   expect((await line.boundingBox())?.height).toBeGreaterThan(20);
@@ -492,7 +492,12 @@ test("the line shows a bag until a slow popup is ready, which then opens on that
   await page.locator('[data-units-set="imperial"]').click();
   await expect(line).toHaveText(new RegExp(`^${name}.*\\d\\slb`));
   await expect(line).toHaveClass(/pinned/);
+  const { y } = await still(svg);
   gate.resolve();
+  // The popup's code has run, and the reader is still where they were: on a phone, up at the units.
+  await expect(plot).toHaveClass(/ready/);
+  expect((await still(svg)).y).toBe(y);
+  await svg.scrollIntoViewIfNeeded();
   await expect(popup).toHaveAccessibleName(name);
   await expect(popup).toBeVisible();
 });
