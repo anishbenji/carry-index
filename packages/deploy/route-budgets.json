@@ -107,7 +107,7 @@
       "javascript": { "limit": "8 kB", "counts": "widget-code-included" }
     },
     "learn": {
-      "description": "Learn note, glossary and hubs (/fabrics, /fabrics/<id>, /glossary, /learn, /gear). The fabrics patterns together match every note but nylon-makers, which has its own row",
+      "description": "Learn note, glossary and hubs (/fabrics, /fabrics/<id>, /glossary, /learn, /gear). The fabrics patterns leave out every name starting with ny except nylon: nylon-makers has its own row, and any other has no route type, which stops the build",
       "pages": [
         "fabrics.html",
         "fabrics/[!n]*.html",

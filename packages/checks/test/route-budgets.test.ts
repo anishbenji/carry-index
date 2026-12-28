@@ -620,6 +620,9 @@ describe("matchRouteTypes", () => {
       "sources/makers.html": "site",
       "404.html": "site",
     });
+    expect(matchRouteTypes(["fabrics/nylon-makers-2.html"], budgets).problems).toEqual([
+      "route size: fabrics/nylon-makers-2.html: a built page that matches no route type",
+    ]);
   });
 
   it("refuses a page two route types claim", () => {
