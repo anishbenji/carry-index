@@ -14,6 +14,27 @@ export async function gotoReady(page: Page, path: string): Promise<Response | nu
   return response;
 }
 
+/**
+ * Sets the open page in Archivo. The font is `font-display: optional`, so a first visit is in Archivo or in the
+ * system's font by how fast the file came, and a test that measures text has to choose. A file that uses this also
+ * needs `--font-render-hinting=none`, or headless Chromium on Linux rounds each letter to a whole pixel.
+ */
+export const inArchivo = (page: Page): Promise<void> =>
+  page.evaluate(async () => {
+    const rule = [...document.styleSheets]
+      .flatMap((sheet) => [...sheet.cssRules])
+      .find((found) => found instanceof CSSFontFaceRule);
+    if (!(rule instanceof CSSFontFaceRule)) throw new Error("no @font-face rule on the page");
+    const of = (name: string) => rule.style.getPropertyValue(name);
+    const face = new FontFace("Archivo", of("src"), {
+      weight: of("font-weight"),
+      stretch: of("font-stretch"),
+      display: "block",
+    });
+    document.fonts.add(await face.load());
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+  });
+
 // Call before the first goto, or startup errors go unrecorded.
 export async function watch(page: Page): Promise<string[]> {
   const problems: string[] = [];

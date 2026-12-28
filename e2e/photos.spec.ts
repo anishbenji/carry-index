@@ -230,21 +230,26 @@ test("trimmed phone photos select their painted resolution at DPR 3", { tag: "@p
   }
 });
 
-// Each group starts at a width that opens the page; the widths after it only resize it. Separate tests share the
-// workers, so none nears its time limit as bags are added; the number of thirds is fixed
-// because e2e/once.json lists every title.
+// The tests that open every bag run in this many parts, so none nears its time limit as bags are added. The number is
+// fixed because e2e/once.json lists every title.
 const DRAWN = Object.entries(DRAWINGS);
-const THIRDS = [0, 1, 2];
+const BAG_PARTS = 8;
+const PARTS = Array.from({ length: BAG_PARTS }, (_, i) => ({
+  name: `(part ${i + 1} of ${BAG_PARTS})`,
+  bags: DRAWN.filter((_, index) => index % BAG_PARTS === i),
+}));
+// Each group starts at a width that opens the page; the widths after it only resize it.
 const LABEL_WIDTHS = [
   [320, 360, 380],
   [390, 430],
   [1280, 900, 1920],
 ];
-for (const { widths, third } of LABEL_WIDTHS.flatMap((widths) => THIRDS.map((third) => ({ widths, third })))) {
+for (const { widths, name, bags } of LABEL_WIDTHS.flatMap((widths) => PARTS.map((part) => ({ widths, ...part })))) {
   const title = `every live bag's drawings, lines and labels can be seen whole at ${widths.join(", ")}px`;
-  test(`${title}, third ${third + 1}`, { tag: "@once" }, async ({ page }) => {
+  test(`${title} ${name}`, { tag: "@once" }, async ({ page }) => {
     test.setTimeout(120_000);
-    for (const [key, code] of DRAWN.filter((_, index) => index % THIRDS.length === third)) {
+    expect(bags.length).toBeGreaterThan(0);
+    for (const [key, code] of bags) {
       const { slug } = bagOfSet(key);
       for (const width of widths) {
         await openAtWidth(page, setPath(key), width);
@@ -396,12 +401,10 @@ test("the viewer shows a drawing trimmed to its ink whole, unmoved and larger", 
   expect(large.height).toBeGreaterThan(small?.height ?? Number.POSITIVE_INFINITY);
 });
 
-const CAPTION_PARTS = 8;
-for (let part = 1; part <= CAPTION_PARTS; part++) {
-  test(`every live bag captions drawings by view without repeating its name (part ${part} of ${CAPTION_PARTS})`, {
+for (const { name: part, bags } of PARTS) {
+  test(`every live bag captions drawings by view without repeating its name ${part}`, {
     tag: "@once",
   }, async ({ page }) => {
-    const bags = DRAWN.filter((_, index) => index % CAPTION_PARTS === part - 1);
     expect(bags.length).toBeGreaterThan(0);
     for (const [key] of bags) {
       await gotoReady(page, setPath(key));
