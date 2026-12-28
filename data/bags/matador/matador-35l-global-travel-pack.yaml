@@ -23,6 +23,11 @@ model:
   - source: t3-matador-35l-global-travel-pack
     covers: "Used for several months of travel."
     used_for: []
+  pitch:
+    text: "A backpack that opens flat for packing and from the top in transit."
+    basis: ours
+    decided: '2026-12-28'
+    source: matador-35l-global-travel-pack
 variants:
 - id: matador-35l-global-travel-pack-nylon-420d-recycled
   name: 35L Global Travel Pack
@@ -163,5 +168,13 @@ variants:
       source: matador-35l-global-travel-pack
       read: '2026-12-28'
       quote: Rolling luggage handle pass-through
-features: []
+features:
+- id: matador-35l-global-travel-pack-feature
+  text: "You can tuck a jacket under the removable elastic cord on the front."
+  scope: design
+  status: approved
+  sources:
+  - matador-35l-global-travel-pack
+  applies_to:
+  - matador-35l-global-travel-pack-nylon-420d-recycled
 claims: []

@@ -44,6 +44,11 @@ model:
   - source: pack-hacker-evergoods-transit-duffel-25l
     covers: "2026 nylon version in OD Green. Pack Hacker places it between a traditional duffel and a large briefcase, and packed enough for a weekend."
     used_for: [made_in]
+  pitch:
+    text: "A weekend bag with a side pocket for a 14-inch MacBook Pro."
+    basis: ours
+    decided: '2026-12-28'
+    source: evergoods-transit-duffel
 variants:
 - id: transit-duffel-25l-nylon
   name: Transit Duffel 25L
@@ -250,5 +255,15 @@ variants:
       source: evergoods-transit-duffel-x-pac
       read: '2026-12-10'
       quote: 'Integrated luggage pass through sleeve for trolley carry'
-features: []
+features:
+- id: evergoods-transit-duffel-25l-feature
+  text: "Each outer pocket sits between layers of foam to cushion what's inside."
+  scope: design
+  status: approved
+  sources:
+  - evergoods-transit-duffel
+  - evergoods-transit-duffel-x-pac
+  applies_to:
+  - transit-duffel-25l-nylon
+  - transit-duffel-25l-x-pac
 claims: []

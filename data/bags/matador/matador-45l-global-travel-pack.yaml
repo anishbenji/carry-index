@@ -39,6 +39,11 @@ model:
   - source: matterful-matador-global-travel-pack
     covers: "Matterful finds the 45L very large when it is not full, and picks the 35L for most trips."
     used_for: []
+  pitch:
+    text: "A large backpack with a padded hip belt and straps that draw the load in close."
+    basis: ours
+    decided: '2026-12-28'
+    source: matador-45l-global-travel-pack
 variants:
 - id: matador-45l-global-travel-pack-nylon-420d-recycled
   name: 45L Global Travel Pack
@@ -179,5 +184,13 @@ variants:
       source: matador-45l-global-travel-pack
       read: '2026-12-28'
       quote: Rolling luggage handle pass-through
-features: []
+features:
+- id: matador-45l-global-travel-pack-feature
+  text: "You can tuck the shoulder straps and hip belt away before checking the bag in."
+  scope: design
+  status: approved
+  sources:
+  - matador-45l-global-travel-pack
+  applies_to:
+  - matador-45l-global-travel-pack-nylon-420d-recycled
 claims: []

@@ -9069,6 +9069,12 @@ able-carry-core-sling:
   publisher: Able Carry
   archived: null
   last_ok: '2026-12-28'
+able-carry-core-sling-setup-guide:
+  url: https://ablecarry.com/pages/setup-guide-core-sling
+  kind: maker-other
+  publisher: Able Carry
+  archived: null
+  last_ok: '2026-12-28'
 able-carry-core-sling-options:
   url: https://ablecarry.com/products/core-sling.js
   kind: maker-page

@@ -20,6 +20,11 @@ model:
   - source: alex-kwa-tortuga-daily-carry-pro
     covers: "Alex Kwa fits five 1.5-litre bottles in the main compartment with room to spare."
     used_for: []
+  pitch:
+    text: "A backpack for travelling with a 16-inch laptop and a 12.9-inch tablet."
+    basis: ours
+    decided: '2026-12-28'
+    source: tortuga-daily-carry-pro
 variants:
 - id: tortuga-daily-carry-pro
   name: Daily Carry Pro
@@ -117,5 +122,13 @@ variants:
       source: tortuga-daily-carry-pro
       read: '2026-12-10'
       quote: 'Luggage handle pass-through sleeve for hands-free carry with a suitcase'
-features: []
+features:
+- id: tortuga-daily-carry-pro-feature
+  text: "You can reach your laptop or tablet from the top while the bag is under the seat."
+  scope: design
+  status: approved
+  sources:
+  - tortuga-daily-carry-pro
+  applies_to:
+  - tortuga-daily-carry-pro
 claims: []

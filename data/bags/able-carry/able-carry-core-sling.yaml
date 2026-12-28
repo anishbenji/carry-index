@@ -51,6 +51,11 @@ model:
   - source: dream-big-travel-far-able-carry-core-sling
     covers: "Picks this size over the Mini for the extra room."
     used_for: []
+  pitch:
+    text: "A small sling with dividers for sorting pocket-sized items."
+    basis: ours
+    decided: '2026-12-28'
+    source: able-carry-core-sling
 variants:
 - id: able-carry-core-sling-ultra-200x
   name: Core Sling ULTRA 200X
@@ -296,5 +301,16 @@ variants:
     bottle_pockets: null
     hidden_pocket: null
     luggage_pass_through: null
-features: []
+features:
+- id: able-carry-core-sling-feature
+  text: "Move the strap clips to a different pair of loops to switch shoulders."
+  scope: design
+  status: approved
+  sources:
+  - able-carry-core-sling
+  - able-carry-core-sling-setup-guide
+  applies_to:
+  - able-carry-core-sling-ultra-200x
+  - able-carry-core-sling-ripstop
+  - able-carry-core-sling-x-pac-vx21
 claims: []

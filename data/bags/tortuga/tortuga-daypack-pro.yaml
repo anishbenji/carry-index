@@ -17,6 +17,11 @@ model:
   - source: a-brother-abroad-tortuga-daypack-pro
     covers: "A Brother Abroad, sent an early sample, finds it neither too big nor too small."
     used_for: []
+  pitch:
+    text: "A laptop backpack that lies flat in your suitcase."
+    basis: ours
+    decided: '2026-12-28'
+    source: tortuga-daypack-pro
 variants:
 - id: tortuga-daypack-pro
   name: Daypack Pro
@@ -103,5 +108,13 @@ variants:
       quote: 'Two stretch mesh water bottle pockets'
     hidden_pocket: null
     luggage_pass_through: null
-features: []
+features:
+- id: tortuga-daypack-pro-feature
+  text: "The padded sleeve keeps your laptop above the floor when you set the bag down."
+  scope: design
+  status: approved
+  sources:
+  - pack-hacker-tortuga-daypack-pro
+  applies_to:
+  - tortuga-daypack-pro
 claims: []
