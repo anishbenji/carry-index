@@ -9,3 +9,4 @@
 
 - "Nylon by maker" adds Pioneer Carry's 3XD and 10XD.
 - The UHMWPE article adds Pioneer Carry's 10XD.
+- Ten light bags are now listed as Ultralight: the Piorama Adjustable Bag A10, GORUCK Bullet Ruck Classic 15L, Able Carry Thirteen Daybag 13L, Osprey Daylite 13L, Osprey Daylite Plus 20L, Cotopaxi Allpa 18L Daypack, Bellroy Classic Backpack 20L, EVERGOODS MOUNTAIN Panel Loader 22L, Patagonia Black Hole Pack 25L and Almond Oak Travel Backpack V1 25L.

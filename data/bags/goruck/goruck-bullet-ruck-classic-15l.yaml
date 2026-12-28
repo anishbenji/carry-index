@@ -7,7 +7,7 @@ model:
   sub_styles: [daypack]
   carry_modes: [backpack_straps, hand]
   use: [edc, outdoor]
-  build_class: structured
+  build_class: ultralight
   drawings:
   - file: drawings/goruck-bullet-ruck-classic-15l/sketch/goruck-bullet-ruck-classic-15l-sketch-front.svg
     kind: drawing
