@@ -43,7 +43,7 @@ export function unpack({ rows, ...rest }: Packed, versions: PackedBag): Rules {
 
 export { add };
 
-/** The page names the summary, so that a new bag, which changes the file, leaves the scripts readers hold as they are. */
+/** The page names the summary, so that a change to the file leaves the scripts readers hold as they are. */
 export function summaryAsset(doc: Document): VerifiedAsset | undefined {
   const { summary: url, sri: integrity } = doc.querySelector("main")?.dataset ?? {};
   return url && integrity ? { url, integrity } : undefined;

@@ -75,13 +75,13 @@ export function currentPath(page: StaticPage): string | undefined {
  */
 const TEXT_MARK = /<!--!\$-->/g;
 
-/** The airline summary's address and digest, and each bag's own counts and sizes as its page carries them. */
-export type AirlineData = VerifiedAsset & { own: Record<string, string> };
+/** The airline summary's address and digest, and each bag's own numbers: its page's and its cards'. */
+export type AirlineData = VerifiedAsset & { own: Record<string, { page: string; card: string }> };
 
-function ownAirlines({ own }: AirlineData, slug: string): string {
-  const text = own[slug];
-  if (!text) throw new Error(`${slug}: no airline numbers for its page`);
-  return text;
+function ownAirlines({ own }: AirlineData, slug: string) {
+  const numbers = own[slug];
+  if (!numbers) throw new Error(`${slug}: no airline numbers`);
+  return numbers;
 }
 
 /**
@@ -109,7 +109,7 @@ export function renderBody(
         skipTarget={page.kind === "content" && page.content.kind === "article" ? "page" : "start"}
       >
         {page.kind === "backpacks" ? (
-          <BackpacksPage {...page} />
+          <BackpacksPage {...page} airlines={usesFit && fit ? (slug) => ownAirlines(fit, slug).card : undefined} />
         ) : page.kind === "bags" ? (
           <BagsPage models={page.models} brief={page.brief} typePages={page.typePages} />
         ) : page.kind === "bag" ? (
@@ -119,7 +119,7 @@ export function renderBody(
             panels={page.panels}
             references={page.references}
             rank={page.rank}
-            airlines={fit && ownAirlines(fit, page.model.slug)}
+            airlines={fit && ownAirlines(fit, page.model.slug).page}
           />
         ) : page.kind === "home" ? (
           <HomePage models={page.models} backpacks={page.backpacks} counts={page.counts} latest={latest} />

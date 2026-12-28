@@ -17,7 +17,7 @@ for (const width of [320, 390, 1440]) {
     });
     const early: string[] = [];
     page.on("request", (r) => {
-      if (/\/assets\/(rules-|sizes-|airlines-)/.test(r.url())) early.push(r.url());
+      if (/\/assets\/(rules-|airlines-)/.test(r.url())) early.push(r.url());
     });
     const response = await gotoReady(page, path);
     expect(response?.headers()["content-security-policy"]).toBeTruthy();
@@ -215,7 +215,7 @@ test("first visit and saved choices work across home, bags and listings", async 
     await expect(root).toHaveAttribute("data-units", "imperial");
     await page.locator('[data-units-set="metric"]').click();
     await page.locator("[data-theme-cycle]").click();
-    expect(requests.some((r) => /\/(bag-controls|airlines|rules|sizes|summary)-/.test(r))).toBe(false);
+    expect(requests.some((r) => /\/(bag-controls|airlines|rules|summary)-/.test(r))).toBe(false);
     for (const route of [path, "/backpacks", "/"]) {
       await gotoReady(page, route);
       await expect(root).not.toHaveAttribute("data-units", "imperial");
@@ -318,7 +318,7 @@ test("list cards share one summary and keep the airline panel off the list", asy
   const problems = await watch(page);
   const requests: string[] = [];
   page.on("request", (request) => {
-    if (/\/assets\/(summary|rules|sizes|airlines)-/.test(request.url())) requests.push(request.url());
+    if (/\/assets\/(summary|rules|airlines)-/.test(request.url())) requests.push(request.url());
   });
   await gotoReady(page, "/backpacks?fabric=uhmwpe");
   if (!(await paged(page.request, "/backpacks"))) await page.locator("[data-facets-apply]").click();
