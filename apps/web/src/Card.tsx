@@ -77,7 +77,8 @@ import { allVersions, buildStatus, litresOf, modelSummary, statusScope, valuesOf
  * An outbound link: `https:` only, `rel="noopener"`, marked as external by CSS (the shared sheet marks every outbound
  * link; `.ext` adds the listing's link colour), with a name that stands alone. `cite` marks its text as a quoted
  * citation title (`data-cite`), which the copy-check leaves alone. `labelledBy` names it by the text of other
- * elements on the page (`aria-labelledby`) in place of `name`.
+ * elements on the page (`aria-labelledby`) in place of `name`. `href` is written last: a page repeats these links by the
+ * hundred, and with the parts that seldom change side by side the largest bag page is about 270 bytes smaller.
  */
 export function ExtLink(props: {
   href: string;
@@ -90,13 +91,13 @@ export function ExtLink(props: {
 }) {
   return (
     <a
-      class={props.numbered ? "ext pg" : "ext"}
-      href={externalHref(props.href)}
-      rel="noopener"
       id={props.id}
+      class={props.numbered ? "ext pg" : "ext"}
       aria-label={props.labelledBy === undefined ? props.name : undefined}
       aria-labelledby={props.labelledBy}
       data-cite={props.cite === true ? "" : undefined}
+      rel="noopener"
+      href={externalHref(props.href)}
     >
       {props.children}
     </a>
@@ -1760,14 +1761,14 @@ function CardContents(props: CardProps & { list?: boolean }) {
                               sizes={photoSizes()}
                             />
                             <img
-                              src={photo.paths.webp}
+                              alt={alt}
                               srcset={`${photo.paths.webp} 640w, ${photo.paths.webp_large} ${photo.widths[1]}w`}
+                              src={photo.paths.webp}
                               sizes={photoSizes()}
                               width="640"
                               height="640"
                               loading="lazy"
                               decoding="async"
-                              alt={alt}
                             />
                           </picture>
                           {photo.tile_label ? (
