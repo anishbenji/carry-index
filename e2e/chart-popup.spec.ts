@@ -173,6 +173,27 @@ test("the picker opens the popup and keeps the keyboard, and Escape inside gives
   expect(errors).toEqual([]);
 });
 
+test("a bag picked from the list below the window has its popup beside it once the page scrolls there", {
+  tag: "@once",
+}, async ({ page }) => {
+  const { plot, popup, pick } = await openChart(page, "/pouches");
+  await pick.selectOption({ label: "Aer Slim Pouch 2" });
+  await expect(popup).toBeInViewport({ ratio: 1 });
+  const dot = plot.locator(`[data-point="${await pick.inputValue()}"] .build-dot`).last();
+  await expect(dot).not.toBeInViewport();
+  await page.mouse.move(5, 300);
+  // A turn of the wheel at a time, as a hand scrolls, until the dot is in the middle of the window.
+  await expect(async () => {
+    await page.mouse.wheel(0, 100);
+    expect((await dot.boundingBox())?.y).toBeLessThan(450);
+  }).toPass({ intervals: [100] });
+  const at = await dot.boundingBox();
+  const card = await popup.boundingBox();
+  if (!at || !card) throw Error("no dot or no popup");
+  expect(card.y).toBeLessThanOrEqual(at.y);
+  expect(card.y + card.height).toBeGreaterThanOrEqual(at.y + at.height);
+});
+
 test("the popup compares its bag, and says so when five are compared already", { tag: "@light" }, async ({ page }) => {
   const { plot, popup, pick } = await openChart(page);
   const add = popup.getByRole("button", { name: "Add to compare" });

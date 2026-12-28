@@ -172,12 +172,14 @@ export function popup({ bags, scale, details, picks, marks, spot, select, highli
 
   const rects = (g: Element) => [...g.querySelectorAll(".build-dot,.range-bar")].map((m) => m.getBoundingClientRect());
 
+  let away = false;
   /** Beside the bag's marks, on the side that covers the fewest marks of the compared bags. */
   const place = (g: Element, at: DOMRect) => {
     const own = rects(g),
       frame = svg.getBoundingClientRect(),
       base = root.getBoundingClientRect();
     const top = Math.max(0, (root.querySelector(".plot-zoom")?.getBoundingClientRect().bottom ?? 0) + 4);
+    away = at.y < top || at.bottom > innerHeight;
     // With large text or a low window, the versions scroll in what is left.
     box.style.maxHeight = `${innerHeight - top - 8}px`;
     const { offsetWidth: w, offsetHeight: h } = box;
@@ -299,6 +301,11 @@ export function popup({ bags, scale, details, picks, marks, spot, select, highli
   addEventListener("click", ({ target }) => {
     // A control elsewhere on the page does its own work: the units button changes the popup's figures, for one.
     if (shown >= 0 && !(target as Element).closest?.("#vplot svg,.pop,a,button,input,select,label,summary")) select(-1);
+  });
+
+  // A bag picked from the list can be below the window: its card waits in the window until the page scrolls to the bag.
+  addEventListener("scroll", () => {
+    if (away && shown >= 0) show(shown, held());
   });
 
   // A finger moving down from the panel's head closes it. Two still pinch the page.
