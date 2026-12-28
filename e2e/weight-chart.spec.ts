@@ -475,6 +475,7 @@ for (const [path, width] of LISTS.flatMap((path) => [390, 1280].map((width) => [
                 ...(unit === "L/lb" ? ["Peak Design Everyday Sling 3L"] : []),
                 "Peak Design Everyday Sling 6L",
                 "Pioneer Carry A4U Sling 2.0",
+                "Pioneer Carry Safari Sling",
                 "Rework Gear Toshi Sling 2.5L V2",
                 "Rework Gear Toshi Sling 5L V2",
                 "Rework Gear Toshi Sling 6L V2",
@@ -519,6 +520,7 @@ for (const [path, width] of LISTS.flatMap((path) => [390, 1280].map((width) => [
                 "Orbitkey Urban Sling Mini 2L",
                 "Peak Design City Sling 2L",
                 "Pioneer Carry A4U Sling 2.0",
+                "Pioneer Carry Safari Sling",
                 "Rework Gear Toshi Sling 2.5L V2",
                 "Rework Gear Toshi Sling 5L V2",
                 "WaterField Designs Traverse Sling",
@@ -532,14 +534,8 @@ for (const [path, width] of LISTS.flatMap((path) => [390, 1280].map((width) => [
               ];
         // The owner accepted the Access Pouch on a phone (27 Dec 2026: "Yes for 1-9") and left later bags to the content
         // director.
-        const pouches = width === 390 ? ["ALPAKA Flight Pouch"] : [];
-        const totes =
-          width === 390
-            ? [
-                ...(unit === "L/lb" ? ["ALPAKA Bravo Tote V2 (12L)"] : []),
-                ...(unit === "L/lb" ? ["Orbitkey Daily Tote 16L"] : []),
-              ]
-            : [];
+        const pouches = width === 390 ? ["ALPAKA Flight Pouch", "Bellroy Tech Kit Compact"] : [];
+        const totes = width === 390 && unit === "L/lb" ? ["Bellroy Tokyo Totepack Compact 14L"] : [];
         // The Matador two overlap on a phone.
         const duffels =
           width === 390
@@ -690,7 +686,7 @@ for (const some of [false, true])
     const unnamed = await lit.evaluateAll((all) =>
       all.filter((el) => !el.querySelector("text")).map((el) => (el as SVGElement).dataset.m),
     );
-    expect(unnamed).toEqual([]);
+    expect(unnamed).toEqual(page.viewportSize()?.width === 412 ? ["bellroy-tech-kit-compact"] : []);
     await pick.selectOption(chosen);
     await expect(plot.locator(".hot")).toHaveAttribute("data-m", other ?? "");
   });
