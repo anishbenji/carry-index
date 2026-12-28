@@ -1,3 +1,3 @@
 ### Changed
 
-- The cross for a feature a bag does not have is now drawn in the site's own font, so a list that shows one can appear sooner.
+- A bag with no hip belt now says "No" in its checklist instead of showing a cross, as the other features already do.

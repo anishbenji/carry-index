@@ -924,10 +924,7 @@ function Checklist(props: { rows: readonly ChecklistRow[]; subject: string; bag:
           <div>
             <dt>{row.label}</dt>
             <dd>
-              <Show when={row.absent} fallback={row.text}>
-                <span aria-hidden="true">×</span>
-                <span class="sr-only">{row.text}</span>
-              </Show>
+              {row.text}
               <Show when={row.source} fallback={<span class="sub"> our assessment</span>}>
                 {(source) => (
                   <Per source={source()} what={row.label.toLowerCase()} build={props.subject} credit={props.bag} />
