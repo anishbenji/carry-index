@@ -3443,6 +3443,21 @@ const approved: Record<string, { versions: string[]; comparison?: string }> = {
       "tom-bihn-techonaut-45-spectron",
     ],
   },
+  "bellroy/bellroy-lite-sling-7l": {
+    versions: ["bellroy-lite-sling-7l-dura-lite-nylon", "bellroy-lite-sling-7l-dura-lite-ripstop"],
+  },
+  "bellroy/bellroy-lite-sling-mini-4l": {
+    versions: ["bellroy-lite-sling-mini-4l-dura-lite-nylon", "bellroy-lite-sling-mini-4l-dura-lite-ripstop"],
+  },
+  "evergoods/evergoods-transit-duffel-35l": { versions: ["transit-duffel-35l-nylon", "transit-duffel-35l-x-pac"] },
+  "evergoods/evergoods-transit-duffel-25l": { versions: ["transit-duffel-25l-nylon", "transit-duffel-25l-x-pac"] },
+  "tortuga/tortuga-daily-carry-pro": { versions: ["tortuga-daily-carry-pro"] },
+  "tortuga/tortuga-daypack-pro": { versions: ["tortuga-daypack-pro"] },
+  "matador/matador-35l-global-travel-pack": { versions: ["matador-35l-global-travel-pack-nylon-420d-recycled"] },
+  "matador/matador-45l-global-travel-pack": { versions: ["matador-45l-global-travel-pack-nylon-420d-recycled"] },
+  "able-carry/able-carry-core-sling": {
+    versions: ["able-carry-core-sling-ripstop", "able-carry-core-sling-ultra-200x", "able-carry-core-sling-x-pac-vx21"],
+  },
 };
 
 describe("the export CLI lists the data files it read, for the build graph (35 r9, P1)", () => {

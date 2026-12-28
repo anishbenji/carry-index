@@ -1,0 +1,316 @@
+model:
+  id: able-carry-core-sling
+  brand: able-carry
+  label: Core Sling
+  family: Core Sling
+  category: sling
+  sub_styles: [edc-sling]
+  carry_modes: [shoulder]
+  use: [edc]
+  build_class: structured
+  drawings:
+  - file: drawings/able-carry-core-sling/sketch/able-carry-core-sling-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: able-carry-core-sling-ultra-200x
+    credit: Carry Journal
+    permission: own
+  - file: drawings/able-carry-core-sling/sketch/able-carry-core-sling-sketch-side.svg
+    kind: drawing
+    view: side
+    shows_variant: able-carry-core-sling-ultra-200x
+    credit: Carry Journal
+    permission: own
+  - file: drawings/able-carry-core-sling/sketch/able-carry-core-sling-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: able-carry-core-sling-ultra-200x
+    credit: Carry Journal
+    permission: own
+  - file: drawings/able-carry-core-sling/sketch/able-carry-core-sling-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: able-carry-core-sling-ultra-200x
+    credit: Carry Journal
+    permission: own
+  - file: drawings/able-carry-core-sling/sketch/able-carry-core-sling-sketch-open.svg
+    kind: drawing
+    view: open
+    label: Main compartment
+    shows_variant: able-carry-core-sling-ultra-200x
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews:
+  - source: pack-hacker-able-carry-core-sling
+    covers: "Pack Hacker says the dividers make large items hard to stow, and the strap padding does not move."
+    used_for: []
+  - source: nomads-nation-able-carry-core-sling
+    covers: "Books and bottles do not fit."
+    used_for: []
+  - source: dream-big-travel-far-able-carry-core-sling
+    covers: "Picks this size over the Mini for the extra room."
+    used_for: []
+  pitch:
+    text: "A small sling with dividers for sorting pocket-sized items."
+    basis: ours
+    decided: '2026-12-28'
+    source: able-carry-core-sling
+variants:
+- id: able-carry-core-sling-ultra-200x
+  name: Core Sling ULTRA 200X
+  short_name: ULTRA 200X
+  page: able-carry-core-sling
+  link:
+    url: https://ablecarry.com/products/core-sling
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell:
+    - ultra-200x
+    shell_as_written: UltraWeave 200x
+  volume_l: 2.5
+  weight_g: 310
+  dims_cm:
+    h: 14
+    w: 26
+    d: 8
+  as_written:
+    weight: 310g / 10.9oz
+    volume: 2.5L
+    dims: 26 x 14 x 8cm
+  units:
+    weight:
+      metric: { g: 310, from: maker }
+      imperial: { lb: 0.68, shown: 10.9 oz, from: maker }
+    dims:
+      metric: { cm: [14, 26, 8], from: maker }
+      imperial: { in: [5.5, 10.2, 3.1], from: maker }
+  price:
+    amount: 120
+    currency: USD
+    seller: able-carry
+  colourways:
+  - name: Black
+    shell: ultra-200x
+  - name: Panda
+    shell: ultra-200x
+  warranty: Able Carry offers a lifetime guarantee.
+  notes:
+    weight_g: "Able Carry's Ultra Panda page also shows 320 g in its summary, the Ripstop figure. Able Carry does not say whether the strap is included."
+  checks:
+  - date: '2026-12-28'
+    source: able-carry-core-sling
+    basis: page
+    method: Maker product page, US prices. Unlabelled dimensions read as W × H × D, as on the Mini and Plus.
+    fields:
+    - name
+    - fabric.shell
+    - volume_l
+    - weight_g
+    - dims_cm
+  - date: '2026-12-28'
+    source: able-carry-core-sling-options
+    basis: page
+    method: Maker product data, US prices, each option read
+    fields:
+    - price
+    - colourways
+    note: "Ultra Black (200X) and Ultra Panda (200X), $120 each."
+  - date: '2026-12-28'
+    source: able-carry-core-sling-ultra-panda
+    basis: page
+    method: Maker product page for this colour, US prices
+    fields:
+    - name
+    - fabric.shell
+    - volume_l
+    - dims_cm
+    - price
+    - warranty
+    note: "Its summary lists 320 g and a lifetime guarantee. Its full specification, and all six colour pages, give 310 g for ULTRA."
+  card:
+    opens:
+      value: top
+      words: Zip across the top
+      basis: ours
+      decided: '2026-12-28'
+      looked_at:
+      - able-carry-core-sling
+    laptop_access: null
+    laptop_fits: null
+    zips: []
+    max_load: null
+    hip_belt: null
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets: null
+    hidden_pocket: null
+    luggage_pass_through: null
+- id: able-carry-core-sling-ripstop
+  name: Core Sling Ripstop
+  short_name: Ripstop
+  page: able-carry-core-sling
+  link:
+    url: https://ablecarry.com/products/core-sling
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell:
+    - recor-cordura-ripstop
+    shell_as_written: Re/Cor Recycled Cordura Nylon
+  volume_l: 2.5
+  weight_g: 320
+  dims_cm:
+    h: 14
+    w: 26
+    d: 8
+  as_written:
+    weight: 320g / 11.2oz
+    volume: 2.5L
+    dims: 26 x 14 x 8cm
+  units:
+    weight:
+      metric: { g: 320, from: maker }
+      imperial: { lb: 0.7, shown: 11.2 oz, from: maker }
+    dims:
+      metric: { cm: [14, 26, 8], from: maker }
+      imperial: { in: [5.5, 10.2, 3.1], from: maker }
+  price:
+    amount: 90
+    currency: USD
+    seller: able-carry
+  colourways:
+  - name: Field Green
+    shell: recor-cordura-ripstop
+  - name: Midnight Blue
+    shell: recor-cordura-ripstop
+  notes:
+    weight_g: "Able Carry does not say whether the strap is included."
+  checks:
+  - date: '2026-12-28'
+    source: able-carry-core-sling
+    basis: page
+    method: Maker product page, US prices. Unlabelled dimensions read as W × H × D, as on the Mini and Plus.
+    fields:
+    - name
+    - fabric.shell
+    - volume_l
+    - weight_g
+    - dims_cm
+  - date: '2026-12-28'
+    source: able-carry-core-sling-options
+    basis: page
+    method: Maker product data, US prices, each option read
+    fields:
+    - price
+    - colourways
+    note: "Field Green and Midnight Blue, $90 each."
+  card:
+    opens:
+      value: top
+      words: Zip across the top
+      basis: ours
+      decided: '2026-12-28'
+      looked_at:
+      - able-carry-core-sling
+    laptop_access: null
+    laptop_fits: null
+    zips: []
+    max_load: null
+    hip_belt: null
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets: null
+    hidden_pocket: null
+    luggage_pass_through: null
+- id: able-carry-core-sling-x-pac-vx21
+  name: Core Sling X-Pac VX21
+  short_name: X-Pac VX21
+  page: able-carry-core-sling
+  link:
+    url: https://ablecarry.com/products/core-sling
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell:
+    - x-pac-vx21
+    shell_as_written: VX21
+  volume_l: 2.5
+  weight_g: 350
+  dims_cm:
+    h: 14
+    w: 26
+    d: 8
+  as_written:
+    weight: 350g / 12.3oz
+    volume: 2.5L
+    dims: 26 x 14 x 8cm
+  units:
+    weight:
+      metric: { g: 350, from: maker }
+      imperial: { lb: 0.77, shown: 12.3 oz, from: maker }
+    dims:
+      metric: { cm: [14, 26, 8], from: maker }
+      imperial: { in: [5.5, 10.2, 3.1], from: maker }
+  price:
+    amount: 108
+    currency: USD
+    seller: able-carry
+  colourways:
+  - name: Black
+    shell: x-pac-vx21
+  - name: Olive
+    shell: x-pac-vx21
+  notes:
+    weight_g: "Able Carry does not say whether the strap is included."
+  checks:
+  - date: '2026-12-28'
+    source: able-carry-core-sling
+    basis: page
+    method: Maker product page, US prices. Unlabelled dimensions read as W × H × D, as on the Mini and Plus.
+    fields:
+    - name
+    - fabric.shell
+    - volume_l
+    - weight_g
+    - dims_cm
+  - date: '2026-12-28'
+    source: able-carry-core-sling-options
+    basis: page
+    method: Maker product data, US prices, each option read
+    fields:
+    - price
+    - colourways
+    note: "X-Pac Black (VX21) and X-Pac Olive (VX21), $108 each."
+  card:
+    opens:
+      value: top
+      words: Zip across the top
+      basis: ours
+      decided: '2026-12-28'
+      looked_at:
+      - able-carry-core-sling
+    laptop_access: null
+    laptop_fits: null
+    zips: []
+    max_load: null
+    hip_belt: null
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets: null
+    hidden_pocket: null
+    luggage_pass_through: null
+features:
+- id: able-carry-core-sling-feature
+  text: "Move the strap clips to a different pair of loops to switch shoulders."
+  scope: design
+  status: approved
+  sources:
+  - able-carry-core-sling
+  - able-carry-core-sling-setup-guide
+  applies_to:
+  - able-carry-core-sling-ultra-200x
+  - able-carry-core-sling-ripstop
+  - able-carry-core-sling-x-pac-vx21
+claims: []

@@ -1,0 +1,196 @@
+model:
+  id: matador-45l-global-travel-pack
+  brand: matador
+  label: 45L Global Travel Pack
+  family: Global Travel Pack
+  category: backpack
+  sub_styles: [travel-pack]
+  carry_modes: [backpack_straps, hand]
+  use: [travel]
+  build_class: structured
+  drawings:
+  - file: drawings/matador-45l-global-travel-pack/sketch/matador-45l-global-travel-pack-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: matador-45l-global-travel-pack-nylon-420d-recycled
+    credit: Carry Journal
+    permission: own
+  - file: drawings/matador-45l-global-travel-pack/sketch/matador-45l-global-travel-pack-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: matador-45l-global-travel-pack-nylon-420d-recycled
+    credit: Carry Journal
+    permission: own
+  - file: drawings/matador-45l-global-travel-pack/sketch/matador-45l-global-travel-pack-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: matador-45l-global-travel-pack-nylon-420d-recycled
+    credit: Carry Journal
+    permission: own
+  - file: drawings/matador-45l-global-travel-pack/sketch/matador-45l-global-travel-pack-sketch-open.svg
+    kind: drawing
+    view: open
+    label: Main compartment
+    shows_variant: matador-45l-global-travel-pack-nylon-420d-recycled
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews:
+  - source: matterful-matador-global-travel-pack
+    covers: "Matterful finds the 45L very large when it is not full, and picks the 35L for most trips."
+    used_for: []
+  pitch:
+    text: "A large backpack with a padded hip belt and straps that draw the load in close."
+    basis: ours
+    decided: '2026-12-28'
+    source: matador-45l-global-travel-pack
+variants:
+- id: matador-45l-global-travel-pack-nylon-420d-recycled
+  name: 45L Global Travel Pack
+  page: matador-45l-global-travel-pack
+  link:
+    url: https://www.matadorequipment.com/products/45l-global-travel-pack
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell:
+    - nylon-420d-recycled
+    shell_as_written: 420D recycled nylon
+  volume_l: 45
+  weight_g: 1787
+  dims_cm:
+    h: 58
+    w: 37
+    d: 27
+  as_written:
+    weight: 3lb 15oz (1787g)
+    volume: 45 liters
+    dims: 23 x 14.5 x 10.5in (58 x 37 x 27cm)
+  units:
+    weight:
+      metric: { g: 1787, from: maker }
+      imperial: { lb: 3.94, shown: 3 lb 15 oz, from: maker }
+    dims:
+      metric: { cm: [58, 37, 27], from: maker }
+      imperial: { in: [23, 14.5, 10.5], from: maker }
+  opening: Top and clamshell access
+  price:
+    amount: 299
+    currency: USD
+    seller: matador
+  warranty: Matador offers a 2-year warranty.
+  colourways:
+  - name: Black
+    shell: nylon-420d-recycled
+  - name: Juniper
+    shell: nylon-420d-recycled
+  - name: Garnet
+    shell: nylon-420d-recycled
+  notes:
+    weight_g: Matador does not say whether the weight includes the removable hip belt.
+    laptop: Matador says the sleeve "fits all laptop sizes" and gives no size in inches. Pack Hacker's table gives 17 inches.
+  checks:
+  - date: '2026-12-28'
+    source: matador-45l-global-travel-pack
+    basis: page
+    method: Maker product page, US prices. Unlabelled dimensions read as H × W × D.
+    fields:
+    - name
+    - fabric.shell
+    - volume_l
+    - weight_g
+    - dims_cm
+    - price
+    - colourways
+    - opening
+    - warranty
+  - date: '2026-12-28'
+    source: matador-45l-global-travel-pack-juniper
+    basis: page
+    method: Maker product page for this colour, US prices
+    fields:
+    - fabric.shell
+    - weight_g
+    - price
+    - colourways
+  - date: '2026-12-28'
+    source: matador-45l-global-travel-pack-garnet
+    basis: page
+    method: Maker product page for this colour, US prices
+    fields:
+    - fabric.shell
+    - weight_g
+    - price
+    - colourways
+  card:
+    opens:
+      value: clamshell
+      words: Top and clamshell access
+      basis: page
+      source: matador-45l-global-travel-pack
+      read: '2026-12-28'
+      quote: top-loading + full clamshell access
+    laptop_access:
+      value: own_compartment
+      basis: page
+      source: matador-45l-global-travel-pack
+      read: '2026-12-28'
+      quote: Large, padded, external access laptop sleeve with false bottom
+    laptop_fits: null
+    zips:
+    - words: '#10 and #8 DuraGlide™ sealing zippers (exterior)'
+      basis: page
+      source: matador-45l-global-travel-pack
+      read: '2026-12-28'
+      quote: '#10 and #8 DuraGlide™ sealing zippers (exterior)'
+    - words: '#5 YKK® zippers (interior)'
+      basis: page
+      source: matador-45l-global-travel-pack
+      read: '2026-12-28'
+      quote: '#5 YKK® zippers (interior)'
+    max_load: null
+    hip_belt:
+      value: included
+      words: removable
+      basis: page
+      source: matador-45l-global-travel-pack
+      read: '2026-12-28'
+      quote: Cushioned, breathable back panel, shoulder straps, and hip belt (removable)
+    load_lifters:
+      value: true
+      basis: page
+      source: matador-45l-global-travel-pack
+      read: '2026-12-28'
+      quote: Adjustable load lifters
+    frame_sheet: null
+    bottle_pockets:
+      value:
+        count: 2
+        kind: external
+      basis: page
+      source: matador-45l-global-travel-pack
+      read: '2026-12-28'
+      quote: Dual external water bottle pockets
+    hidden_pocket:
+      value: true
+      words: RFID-blocking
+      basis: page
+      source: matador-45l-global-travel-pack
+      read: '2026-12-28'
+      quote: RFID blocking hidden Smuggler’s Pocket™
+    luggage_pass_through:
+      value: true
+      basis: page
+      source: matador-45l-global-travel-pack
+      read: '2026-12-28'
+      quote: Rolling luggage handle pass-through
+features:
+- id: matador-45l-global-travel-pack-feature
+  text: "You can tuck the shoulder straps and hip belt away before checking the bag in."
+  scope: design
+  status: approved
+  sources:
+  - matador-45l-global-travel-pack
+  applies_to:
+  - matador-45l-global-travel-pack-nylon-420d-recycled
+claims: []
