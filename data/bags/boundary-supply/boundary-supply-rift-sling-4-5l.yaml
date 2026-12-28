@@ -1,0 +1,135 @@
+model:
+  id: boundary-supply-rift-sling-4-5l
+  brand: boundary-supply
+  label: Rift Sling 4.5L
+  family: RIFT
+  category: hip-pack
+  category_reason: Boundary Supply names it a sling; its wide wings run straight off both ends to wrap the waist.
+  sub_styles:
+    - waist-pack
+  carry_modes:
+    - shoulder
+    - waist
+  use:
+    - edc
+    - travel
+  build_class: structured
+  drawings:
+  - file: drawings/boundary-supply-rift-sling-4-5l/sketch/boundary-supply-rift-sling-4-5l-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/boundary-supply-rift-sling-4-5l/sketch/boundary-supply-rift-sling-4-5l-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/boundary-supply-rift-sling-4-5l/sketch/boundary-supply-rift-sling-4-5l-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews: []
+  pitch:
+    text: "A compact sling for short hikes and bike rides."
+    basis: ours
+    decided: '2026-12-27'
+    source: boundary-supply-rift-sling-4-5l
+variants:
+  - id: boundary-supply-rift-sling-4-5l-nylon-400d-tpu
+    name: RIFT SLING
+    short_name: 400D coated nylon
+    page: boundary-supply-rift-sling-4-5l
+    link:
+      url: https://www.boundarysupply.com/products/arris-waist-pack
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell:
+        - boundary-supply-nylon-400d-tpu
+      shell_as_written: waterproof 400D HT Nylon with TPU inner coating and DWR finish
+    volume_l: 4.5
+    weight_g: 310
+    dims_cm:
+      h: 15.2
+      w: 27.9
+      d: 7.6
+    as_written:
+      weight: 0.68 lbs. / 0.31 kg
+      volume: 4.5 L
+      dims: 11W x 6H x 3D"
+    price:
+      amount: 94
+      currency: USD
+      seller: boundary-supply
+    release: regular
+    colourways:
+      - name: Olive
+      - name: Sienna
+      - name: Black
+    checks:
+      - date: '2026-12-10'
+        source: boundary-supply-rift-sling-4-5l
+        basis: page
+        method: Maker product page, US prices
+        fields:
+          - name
+          - volume_l
+          - weight_g
+          - dims_cm
+          - fabric.shell
+          - price
+          - colourways
+    units:
+      weight:
+        metric:
+          g: 310
+          from: maker
+        imperial:
+          lb: 0.68
+          from: maker
+      dims:
+        metric:
+          cm:
+            - 15.2
+            - 27.9
+            - 7.6
+          from: converted
+        imperial:
+          in:
+            - 6
+            - 11
+            - 3
+          from: maker
+    card:
+      opens: null
+      laptop_access: null
+      laptop_fits: null
+      zips:
+        - words: YKK StormGuard
+          basis: page
+          source: boundary-supply-rift-sling-4-5l
+          read: '2026-12-10'
+          quote: YKK® StormGuard zippers protect the main compartment and top pocket
+      max_load: null
+      hip_belt: null
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets: null
+      hidden_pocket: null
+      luggage_pass_through: null
+features:
+  - id: boundary-supply-rift-sling-4-5l-feature
+    text: "Built-in straps let you fasten the sling to your handlebars."
+    scope: design
+    status: approved
+    sources:
+      - boundary-supply-rift-sling-4-5l
+    applies_to:
+      - boundary-supply-rift-sling-4-5l-nylon-400d-tpu
+claims: []

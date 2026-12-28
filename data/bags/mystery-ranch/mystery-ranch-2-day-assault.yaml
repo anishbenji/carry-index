@@ -1,0 +1,183 @@
+model:
+  id: mystery-ranch-2-day-assault
+  brand: mystery-ranch
+  label: 2 Day Assault
+  family: Assault
+  category: backpack
+  sub_styles:
+    - daypack
+  carry_modes:
+    - backpack_straps
+    - hand
+  use:
+    - edc
+  build_class: structured
+  drawings:
+  - file: drawings/mystery-ranch-2-day-assault/sketch/mystery-ranch-2-day-assault-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/mystery-ranch-2-day-assault/sketch/mystery-ranch-2-day-assault-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/mystery-ranch-2-day-assault/sketch/mystery-ranch-2-day-assault-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/mystery-ranch-2-day-assault/sketch/mystery-ranch-2-day-assault-sketch-side.svg
+    kind: drawing
+    view: side
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews: []
+  pitch:
+    text: "A military-style daypack for commuting with a laptop and a tablet."
+    basis: ours
+    decided: '2026-12-27'
+    source: mystery-ranch-2-day-assault
+variants:
+  - id: mystery-ranch-2-day-assault-500d-cordura
+    name: 2 Day Assault
+    short_name: 500D CORDURA
+    page: mystery-ranch-2-day-assault
+    link:
+      url: https://www.mysteryranch.com/2-day-assault-pack
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell:
+        - cordura-500d-nylon
+      shell_as_written: 500D CORDURA® fabric
+    volume_l: 27
+    weight_g: 1400
+    dims_cm:
+      h: 53
+      w: 30
+      d: 29
+    as_written:
+      weight: 3.0 lb / 1.4 kg
+      volume: 1650 cu-ins / 27L
+      dims: 21"x12"x11.25" / 53x30x29cm
+    units:
+      weight:
+        metric:
+          g: 1400
+          from: maker
+        imperial:
+          lb: 3.0
+          from: maker
+      dims:
+        metric:
+          cm:
+            - 53
+            - 30
+            - 29
+          from: maker
+        imperial:
+          in:
+            - 21
+            - 12
+            - 11.25
+          from: maker
+    laptop:
+      max_in: 15
+    price:
+      amount: 249
+      currency: USD
+      seller: mystery-ranch
+    colourways:
+      - name: Black
+      - name: Coyote
+      - name: Shadow
+      - name: Ponderosa
+    warranty: Repair or replacement for faults in materials and workmanship, for the practical lifetime of the product.
+    checks:
+      - date: '2026-12-27'
+        source: mystery-ranch-2-day-assault
+        basis: page
+        method: Maker product page, US prices
+        fields:
+          - name
+          - volume_l
+          - weight_g
+          - dims_cm
+          - fabric.shell
+          - price
+          - colourways
+          - laptop
+      - date: '2026-12-27'
+        source: mystery-ranch-faq
+        basis: page
+        method: Maker FAQ page
+        fields:
+          - warranty
+    card:
+      opens:
+        value: front_panel
+        words: Three zips meet and open the top and front
+        basis: ours
+        decided: '2026-12-27'
+        looked_at:
+          - mystery-ranch-2-day-assault
+      laptop_access:
+        value: side_zip
+        basis: page
+        source: mystery-ranch-2-day-assault
+        read: '2026-12-27'
+        quote: Zippered access on the body panel to padded sleeve that fits laptops up to 15”
+      laptop_fits: null
+      zips:
+        - words: YKK AquaGuard zips
+          basis: page
+          source: mystery-ranch-2-day-assault
+          read: '2026-12-27'
+          quote: YKK® AquaGuard® zippers that repel water
+      max_load: null
+      hip_belt:
+        value: included
+        words: Removable webbing belt
+        basis: page
+        source: mystery-ranch-2-day-assault
+        read: '2026-12-27'
+        quote: Removable web waist belt
+      load_lifters:
+        value: true
+        basis: ours
+        decided: '2026-12-27'
+        looked_at:
+          - mystery-ranch-2-day-assault
+      frame_sheet:
+        value: true
+        basis: page
+        source: mystery-ranch-2-day-assault
+        read: '2026-12-27'
+        quote: Full-length plastic frame sheet
+      bottle_pockets:
+        value:
+          count: 2
+          kind: external
+        basis: ours
+        decided: '2026-12-27'
+        looked_at:
+          - mystery-ranch-2-day-assault
+      hidden_pocket: null
+      luggage_pass_through: null
+features:
+  - id: mystery-ranch-2-day-assault-feature
+    text: "A zip in the back panel lets you reach your laptop without opening the main compartment."
+    scope: design
+    status: approved
+    sources:
+      - mystery-ranch-2-day-assault
+    applies_to:
+      - mystery-ranch-2-day-assault-500d-cordura
+claims: []

@@ -1,0 +1,343 @@
+model:
+  id: able-carry-core-sling-mini
+  brand: able-carry
+  label: Core Sling Mini
+  family: Core Sling
+  category: sling
+  sub_styles:
+    - edc-sling
+  carry_modes:
+    - shoulder
+  use:
+    - edc
+  build_class: structured
+  drawings:
+  - file: drawings/able-carry-core-sling-mini/sketch/able-carry-core-sling-mini-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/able-carry-core-sling-mini/sketch/able-carry-core-sling-mini-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/able-carry-core-sling-mini/sketch/able-carry-core-sling-mini-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/able-carry-core-sling-mini/sketch/able-carry-core-sling-mini-sketch-side.svg
+    kind: drawing
+    view: side
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews:
+    - source: nomads-nation-able-carry-core-sling-mini
+      covers: A phone, wallet and sunglasses fit; a bottle or a full-size notebook does not.
+      used_for: []
+    - source: pack-hacker-able-carry-core-sling-mini
+      covers: Says the thin strap presses on the shoulder.
+      used_for: []
+    - source: dream-big-travel-far-able-carry-core-sling
+      covers: Tested with a power bank and a sunglasses case.
+      used_for: []
+  pitch:
+    text: "A small everyday sling that doubles as a tech pouch."
+    basis: ours
+    decided: '2026-12-27'
+    source: able-carry-core-sling-mini
+variants:
+  - id: able-carry-core-sling-mini-ultra-200x
+    name: Core Sling Mini ULTRA 200X
+    short_name: ULTRA 200X
+    page: able-carry-core-sling-mini
+    link:
+      url: https://ablecarry.com/products/core-sling-mini
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell:
+        - ultra-200x
+      shell_as_written: Ultraweave 200x
+    volume_l: 1.5
+    weight_g: 140
+    dims_cm:
+      h: 13
+      w: 22
+      d: 6
+    as_written:
+      weight: 140g / 4.9oz
+      volume: 1.5L
+      dims: 22 x 13 x 6cm
+    units:
+      weight:
+        metric:
+          g: 140
+          from: maker
+        imperial:
+          lb: 0.31
+          shown: 4.9 oz
+          from: maker
+      dims:
+        metric:
+          cm:
+            - 13
+            - 22
+            - 6
+          from: maker
+        imperial:
+          in:
+            - 5.1
+            - 8.6
+            - 2.3
+          from: maker
+    price:
+      amount: 89
+      currency: USD
+      seller: able-carry
+    colourways:
+      - name: Black
+      - name: Panda
+    warranty: Able Carry offers a lifetime guarantee.
+    notes:
+      weight_g: 'Pack Hacker gives 5.3 oz for ULTRA and 4.9 oz for Ripstop, the other way round from Able Carry. Able Carry''s figure is used. Able Carry does not say whether the strap is included.'
+    checks:
+      - date: '2026-12-27'
+        source: able-carry-core-sling-mini
+        basis: page
+        method: Maker product page, US prices
+        fields:
+          - name
+          - fabric.shell
+          - volume_l
+          - weight_g
+          - dims_cm
+          - warranty
+      - date: '2026-12-27'
+        source: able-carry-core-sling-mini-options
+        basis: page
+        method: Maker product data, US prices, each option read
+        fields:
+          - price
+          - colourways
+        note: 'Ultra Black (200X) and Ultra Panda (200X), $89 each. Both were in stock on 27 Dec 2026.'
+    card:
+      opens:
+        value: top
+        words: Curved zip over the top
+        basis: ours
+        decided: '2026-12-27'
+        looked_at:
+          - able-carry-core-sling-mini
+      laptop_access: null
+      laptop_fits: null
+      zips: []
+      max_load: null
+      hip_belt: null
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets: null
+      hidden_pocket: null
+      luggage_pass_through: null
+  - id: able-carry-core-sling-mini-ripstop
+    name: Core Sling Mini Ripstop
+    short_name: Ripstop
+    page: able-carry-core-sling-mini
+    link:
+      url: https://ablecarry.com/products/core-sling-mini
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell:
+        - recor-210d-ripstop
+      shell_as_written: Re/Cor Recycle Cordura 210D Nylon
+    volume_l: 1.5
+    weight_g: 150
+    dims_cm:
+      h: 13
+      w: 22
+      d: 6
+    as_written:
+      weight: 150g / 5.3oz
+      volume: 1.5L
+      dims: 22 x 13 x 6cm
+    units:
+      weight:
+        metric:
+          g: 150
+          from: maker
+        imperial:
+          lb: 0.33
+          shown: 5.3 oz
+          from: maker
+      dims:
+        metric:
+          cm:
+            - 13
+            - 22
+            - 6
+          from: maker
+        imperial:
+          in:
+            - 5.1
+            - 8.6
+            - 2.3
+          from: maker
+    price:
+      amount: 68
+      currency: USD
+      seller: able-carry
+    colourways:
+      - name: Field Green
+      - name: Midnight Blue
+    warranty: Able Carry offers a lifetime guarantee.
+    notes:
+      weight_g: 'Pack Hacker gives 5.3 oz for ULTRA and 4.9 oz for Ripstop, the other way round from Able Carry. Able Carry''s figure is used. Able Carry does not say whether the strap is included.'
+    checks:
+      - date: '2026-12-27'
+        source: able-carry-core-sling-mini
+        basis: page
+        method: Maker product page, US prices
+        fields:
+          - name
+          - fabric.shell
+          - volume_l
+          - weight_g
+          - dims_cm
+          - warranty
+      - date: '2026-12-27'
+        source: able-carry-core-sling-mini-options
+        basis: page
+        method: Maker product data, US prices, each option read
+        fields:
+          - price
+          - colourways
+        note: 'Field Green and Midnight Blue, $68 each. Both were in stock on 27 Dec 2026.'
+    card:
+      opens:
+        value: top
+        words: Curved zip over the top
+        basis: ours
+        decided: '2026-12-27'
+        looked_at:
+          - able-carry-core-sling-mini
+      laptop_access: null
+      laptop_fits: null
+      zips: []
+      max_load: null
+      hip_belt: null
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets: null
+      hidden_pocket: null
+      luggage_pass_through: null
+  - id: able-carry-core-sling-mini-x-pac-vx21
+    name: Core Sling Mini X-Pac VX21
+    short_name: X-Pac VX21
+    page: able-carry-core-sling-mini
+    link:
+      url: https://ablecarry.com/products/core-sling-mini
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell:
+        - x-pac-vx21
+      shell_as_written: VX21
+    volume_l: 1.5
+    weight_g: 150
+    dims_cm:
+      h: 13
+      w: 22
+      d: 6
+    as_written:
+      weight: 150g / 5.3oz
+      volume: 1.5L
+      dims: 22 x 13 x 6cm
+    units:
+      weight:
+        metric:
+          g: 150
+          from: maker
+        imperial:
+          lb: 0.33
+          shown: 5.3 oz
+          from: maker
+      dims:
+        metric:
+          cm:
+            - 13
+            - 22
+            - 6
+          from: maker
+        imperial:
+          in:
+            - 5.1
+            - 8.6
+            - 2.3
+          from: maker
+    price:
+      amount: 81
+      currency: USD
+      seller: able-carry
+    colourways:
+      - name: Black
+      - name: Olive
+    warranty: Able Carry offers a lifetime guarantee.
+    notes:
+      weight_g: 'Able Carry does not say whether the strap is included.'
+    checks:
+      - date: '2026-12-27'
+        source: able-carry-core-sling-mini
+        basis: page
+        method: Maker product page, US prices
+        fields:
+          - name
+          - fabric.shell
+          - volume_l
+          - weight_g
+          - dims_cm
+          - warranty
+      - date: '2026-12-27'
+        source: able-carry-core-sling-mini-options
+        basis: page
+        method: Maker product data, US prices, each option read
+        fields:
+          - price
+          - colourways
+        note: 'X-Pac Black (VX21) and X-Pac Olive (VX21), $81 each. Both were in stock on 27 Dec 2026.'
+    card:
+      opens:
+        value: top
+        words: Curved zip over the top
+        basis: ours
+        decided: '2026-12-27'
+        looked_at:
+          - able-carry-core-sling-mini
+      laptop_access: null
+      laptop_fits: null
+      zips: []
+      max_load: null
+      hip_belt: null
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets: null
+      hidden_pocket: null
+      luggage_pass_through: null
+features:
+  - id: able-carry-core-sling-mini-feature
+    text: "The sides expand as you fill the sling and fold back in when you carry less."
+    scope: design
+    status: approved
+    sources:
+      - able-carry-core-sling-mini
+    applies_to:
+      - able-carry-core-sling-mini-ultra-200x
+      - able-carry-core-sling-mini-ripstop
+      - able-carry-core-sling-mini-x-pac-vx21
+claims: []

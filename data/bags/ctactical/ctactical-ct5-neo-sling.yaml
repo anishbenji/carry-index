@@ -1,0 +1,1148 @@
+model:
+  id: ctactical-ct5-neo-sling
+  brand: ctactical
+  label: CT5 Neo Sling
+  family: CT5
+  category: sling
+  sub_styles:
+    - edc-sling
+  carry_modes:
+    - shoulder
+    - waist
+    - hand
+  use:
+    - edc
+  build_class: structured
+  drawings:
+  - file: drawings/ctactical-ct5-neo-sling/sketch/ctactical-ct5-neo-sling-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/ctactical-ct5-neo-sling/sketch/ctactical-ct5-neo-sling-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/ctactical-ct5-neo-sling/sketch/ctactical-ct5-neo-sling-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/ctactical-ct5-neo-sling/sketch/ctactical-ct5-neo-sling-sketch-side.svg
+    kind: drawing
+    view: side
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/ctactical-ct5-neo-sling/sketch/ctactical-ct5-neo-sling-sketch-open.svg
+    kind: drawing
+    view: open
+    label: Organiser compartment
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews: []
+  pitch:
+    text: "An everyday sling with room for an iPad mini, books and a power bank."
+    basis: ours
+    decided: '2026-12-27'
+    source: ctactical-ct5-neo-sling-ultra200x
+variants:
+  - id: ctactical-ct5-neo-sling-ultra200x
+    name: CT5 Neo Sling - ULTRA 200X
+    short_name: ULTRA 200X
+    page: ctactical-ct5-neo-sling-ultra200x
+    link:
+      url: https://ctactical.com/products/ct5-neo-sling-bag-ultra200x
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell:
+        - ultra-200x
+      shell_as_written: Challenge Sailcloth ULTRA200X
+      lining: ROBIC 210D ripstop nylon
+    volume_l: 5
+    weight_g: 600
+    dims_cm:
+      h: 16
+      w: 28
+      d: 11
+    as_written:
+      weight: 600 grams/1.32 lbs
+      volume: 'Total Capacity: 5L'
+      dims: 28 x 16 x 11 cm/11 x 6.3 x 4.3in
+    units:
+      weight:
+        metric:
+          g: 600
+          from: maker
+        imperial:
+          lb: 1.32
+          from: maker
+      dims:
+        metric:
+          cm:
+            - 16
+            - 28
+            - 11
+          from: maker
+        imperial:
+          in:
+            - 6.3
+            - 11
+            - 4.3
+          from: maker
+    price:
+      amount: 95
+      currency: USD
+      seller: ctactical
+    colourways:
+      - name: Black Magic
+    checks:
+      - date: '2026-12-27'
+        source: ctactical-ct5-neo-sling-ultra200x
+        basis: page
+        method: Maker product page, US prices
+        fields:
+          - name
+          - fabric.shell
+          - volume_l
+          - weight_g
+          - dims_cm
+          - price
+          - colourways
+          - fabric.lining
+        note: 'On 27 Dec 2026: Black Magic was out of stock.'
+    card:
+      opens:
+        value: clamshell_flat
+        words: One of the two compartments opens flat
+        basis: page
+        source: ctactical-ct5-neo-sling-ultra200x
+        read: '2026-12-27'
+        quote: 2 x internal main compartments. (1 opens flat compartment)
+      laptop_access: null
+      laptop_fits: null
+      zips:
+        - words: 'Water-resistant YKK #8RC and #5RC'
+          basis: page
+          source: ctactical-ct5-neo-sling-ultra200x
+          read: '2026-12-27'
+          quote: 'water-resistant zippers #8RC and #5RC'
+      max_load: null
+      hip_belt: null
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets:
+        value:
+          count: 1
+          kind: external
+        basis: page
+        source: ctactical-ct5-neo-sling-ultra200x
+        read: '2026-12-27'
+        quote: Water bottle/umbrella compartment at the bottom, adjustable.
+      hidden_pocket: null
+      luggage_pass_through: null
+  - id: ctactical-ct5-neo-sling-ultra400x
+    name: CT5 Neo Sling - ULTRA 400X
+    short_name: ULTRA 400X
+    page: ctactical-ct5-neo-sling-ultra400x
+    link:
+      url: https://ctactical.com/products/ct5-neo-sling-bag-ultra400x
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell:
+        - ultra-400x
+      shell_as_written: Challenge Sailcloth ULTRA400X
+      lining: ROBIC 210D ripstop nylon
+    volume_l: 5
+    weight_g: 630
+    dims_cm:
+      h: 16
+      w: 28
+      d: 11
+    as_written:
+      weight: 630 grams/1.39 lbs
+      volume: 'Total Capacity: 5L'
+      dims: 28 x 16 x 11 cm/11 x 6.3 x 4.3in
+    units:
+      weight:
+        metric:
+          g: 630
+          from: maker
+        imperial:
+          lb: 1.39
+          from: maker
+      dims:
+        metric:
+          cm:
+            - 16
+            - 28
+            - 11
+          from: maker
+        imperial:
+          in:
+            - 6.3
+            - 11
+            - 4.3
+          from: maker
+    price:
+      amount: 89
+      currency: USD
+      seller: ctactical
+    colourways:
+      - name: Black Magic
+    checks:
+      - date: '2026-12-27'
+        source: ctactical-ct5-neo-sling-ultra400x
+        basis: page
+        method: Maker product page, US prices
+        fields:
+          - name
+          - fabric.shell
+          - volume_l
+          - weight_g
+          - dims_cm
+          - price
+          - colourways
+          - fabric.lining
+        note: 'On 27 Dec 2026: Black Magic was out of stock.'
+    card:
+      opens:
+        value: clamshell_flat
+        words: One of the two compartments opens flat
+        basis: page
+        source: ctactical-ct5-neo-sling-ultra400x
+        read: '2026-12-27'
+        quote: 2 x internal main compartments. (1 opens flat compartment)
+      laptop_access: null
+      laptop_fits: null
+      zips:
+        - words: 'Water-resistant YKK #8RC and #5RC'
+          basis: page
+          source: ctactical-ct5-neo-sling-ultra400x
+          read: '2026-12-27'
+          quote: 'water-resistant zippers #8RC and #5RC'
+      max_load: null
+      hip_belt: null
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets:
+        value:
+          count: 1
+          kind: external
+        basis: page
+        source: ctactical-ct5-neo-sling-ultra400x
+        read: '2026-12-27'
+        quote: Water bottle/umbrella compartment at the bottom, adjustable.
+      hidden_pocket: null
+      luggage_pass_through: null
+  - id: ctactical-ct5-neo-sling-ultragrid
+    name: CT5 Neo Sling - UltraGrid
+    short_name: UltraGrid
+    page: ctactical-ct5-neo-sling-ultragrid
+    link:
+      url: https://ctactical.com/products/ct5-neo-sling-bag-ultragrid
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell:
+        - ultragrid
+      shell_as_written: Challenge Sailcloth UltraGrid™
+      lining: ROBIC 210D ripstop nylon
+    volume_l: 5
+    weight_g: 530
+    dims_cm:
+      h: 16
+      w: 28
+      d: 11
+    as_written:
+      weight: 530 grams/1.17 lbs
+      volume: 'Total Capacity: 5L'
+      dims: 28 x 16 x 11 cm/11 x 6.3 x 4.3in
+    units:
+      weight:
+        metric:
+          g: 530
+          from: maker
+        imperial:
+          lb: 1.17
+          from: maker
+      dims:
+        metric:
+          cm:
+            - 16
+            - 28
+            - 11
+          from: maker
+        imperial:
+          in:
+            - 6.3
+            - 11
+            - 4.3
+          from: maker
+    price:
+      amount: 65
+      currency: USD
+      seller: ctactical
+    colourways:
+      - name: Blue Wave
+      - name: Avocado
+      - name: Black Beauty
+      - name: Coyote Brown
+      - name: Tangerine
+      - name: Very Berry
+      - name: BlackOut
+    checks:
+      - date: '2026-12-27'
+        source: ctactical-ct5-neo-sling-ultragrid
+        basis: page
+        method: Maker product page, US prices
+        fields:
+          - name
+          - fabric.shell
+          - volume_l
+          - weight_g
+          - dims_cm
+          - price
+          - colourways
+          - fabric.lining
+        note: 'On 27 Dec 2026: BlackOut was out of stock; the other six colours were in stock, on sale at $45.50.'
+    card:
+      opens:
+        value: clamshell_flat
+        words: One of the two compartments opens flat
+        basis: page
+        source: ctactical-ct5-neo-sling-ultragrid
+        read: '2026-12-27'
+        quote: 2 x internal main compartments. (1 opens flat compartment)
+      laptop_access: null
+      laptop_fits: null
+      zips:
+        - words: 'Water-resistant YKK #8RC and #5RC'
+          basis: page
+          source: ctactical-ct5-neo-sling-ultragrid
+          read: '2026-12-27'
+          quote: 'water-resistant zippers #8RC and #5RC'
+      max_load: null
+      hip_belt: null
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets:
+        value:
+          count: 1
+          kind: external
+        basis: page
+        source: ctactical-ct5-neo-sling-ultragrid
+        read: '2026-12-27'
+        quote: Water bottle/umbrella compartment at the bottom, adjustable.
+      hidden_pocket: null
+      luggage_pass_through: null
+  - id: ctactical-ct5-neo-sling-ecopak-epx400
+    name: CT5 Neo Sling - ECOPAK EPX400
+    short_name: ECOPAK EPX400
+    page: ctactical-ct5-neo-sling-ecopak-epx400
+    link:
+      url: https://ctactical.com/products/ct5-neo-sling-bag-ecopak-epx400
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell:
+        - ecopak-epx400
+      shell_as_written: Challenge Sailcloth ECOPAK EPX400
+      lining: ROBIC 210D ripstop nylon
+    volume_l: 5
+    weight_g: 590
+    dims_cm:
+      h: 16
+      w: 28
+      d: 11
+    as_written:
+      weight: 590 grams/1.3 lbs
+      volume: 'Total Capacity: 5L'
+      dims: 28 x 16 x 11 cm/11 x 6.3 x 4.3in
+    units:
+      weight:
+        metric:
+          g: 590
+          from: maker
+        imperial:
+          lb: 1.3
+          from: maker
+      dims:
+        metric:
+          cm:
+            - 16
+            - 28
+            - 11
+          from: maker
+        imperial:
+          in:
+            - 6.3
+            - 11
+            - 4.3
+          from: maker
+    price:
+      amount: 65
+      currency: USD
+      seller: ctactical
+    colourways:
+      - name: Coyote Brown
+      - name: Hybrid Heather
+      - name: Snow White
+      - name: Black Knight
+      - name: Ranger Green
+    checks:
+      - date: '2026-12-27'
+        source: ctactical-ct5-neo-sling-ecopak-epx400
+        basis: page
+        method: Maker product page, US prices
+        fields:
+          - name
+          - fabric.shell
+          - volume_l
+          - weight_g
+          - dims_cm
+          - price
+          - colourways
+          - fabric.lining
+        note: 'On 27 Dec 2026: Black Knight and Ranger Green were out of stock; Coyote Brown, Hybrid Heather and Snow White were in stock.'
+    card:
+      opens:
+        value: clamshell_flat
+        words: One of the two compartments opens flat
+        basis: page
+        source: ctactical-ct5-neo-sling-ecopak-epx400
+        read: '2026-12-27'
+        quote: 2 x internal main compartments. (1 opens flat compartment)
+      laptop_access: null
+      laptop_fits: null
+      zips:
+        - words: 'Water-resistant YKK #8RC and #5RC'
+          basis: page
+          source: ctactical-ct5-neo-sling-ecopak-epx400
+          read: '2026-12-27'
+          quote: 'water-resistant zippers #8RC and #5RC'
+      max_load: null
+      hip_belt: null
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets:
+        value:
+          count: 1
+          kind: external
+        basis: page
+        source: ctactical-ct5-neo-sling-ecopak-epx400
+        read: '2026-12-27'
+        quote: Water bottle/umbrella compartment at the bottom, adjustable.
+      hidden_pocket: null
+      luggage_pass_through: null
+  - id: ctactical-ct5-neo-sling-ecopak-eplx600-re-cor
+    name: CT5 Neo Sling - EPLX600 re/cor
+    short_name: EPLX600 re/cor
+    page: ctactical-ct5-neo-sling-ecopak-eplx600-re-cor
+    link:
+      url: https://ctactical.com/products/ct5-neo-sling-bag-ecopak-eplx600-re-cor
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell:
+        - ecopak-eplx600-recor
+      shell_as_written: Challenge Sailcloth ECOPAK EPLX600 Cordura® re/cor™
+      lining: ROBIC 210D ripstop nylon
+    volume_l: 5
+    weight_g: 600
+    dims_cm:
+      h: 16
+      w: 28
+      d: 11
+    as_written:
+      weight: 600 grams/1.32 lbs
+      volume: 'Total Capacity: 5L'
+      dims: 28 x 16 x 11 cm/11 x 6.3 x 4.3in
+    units:
+      weight:
+        metric:
+          g: 600
+          from: maker
+        imperial:
+          lb: 1.32
+          from: maker
+      dims:
+        metric:
+          cm:
+            - 16
+            - 28
+            - 11
+          from: maker
+        imperial:
+          in:
+            - 6.3
+            - 11
+            - 4.3
+          from: maker
+    price:
+      amount: 75
+      currency: USD
+      seller: ctactical
+    colourways:
+      - name: Marigold (Reverse)
+    checks:
+      - date: '2026-12-27'
+        source: ctactical-ct5-neo-sling-ecopak-eplx600-re-cor
+        basis: page
+        method: Maker product page, US prices
+        fields:
+          - name
+          - fabric.shell
+          - volume_l
+          - weight_g
+          - dims_cm
+          - price
+          - colourways
+          - fabric.lining
+        note: 'On 27 Dec 2026: Marigold (Reverse) was in stock.'
+    card:
+      opens:
+        value: clamshell_flat
+        words: One of the two compartments opens flat
+        basis: page
+        source: ctactical-ct5-neo-sling-ecopak-eplx600-re-cor
+        read: '2026-12-27'
+        quote: 2 x internal main compartments. (1 opens flat compartment)
+      laptop_access: null
+      laptop_fits: null
+      zips:
+        - words: 'Water-resistant YKK #8RC and #5RC'
+          basis: page
+          source: ctactical-ct5-neo-sling-ecopak-eplx600-re-cor
+          read: '2026-12-27'
+          quote: 'water-resistant zippers #8RC and #5RC'
+      max_load: null
+      hip_belt: null
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets:
+        value:
+          count: 1
+          kind: external
+        basis: page
+        source: ctactical-ct5-neo-sling-ecopak-eplx600-re-cor
+        read: '2026-12-27'
+        quote: Water bottle/umbrella compartment at the bottom, adjustable.
+      hidden_pocket: null
+      luggage_pass_through: null
+  - id: ctactical-ct5-neo-sling-ecopak-eplx600-multicam
+    name: CT5 Neo Sling - EPLX600 MultiCam
+    short_name: EPLX600 MultiCam
+    page: ctactical-ct5-neo-sling-ecopak-eplx600-multicam
+    link:
+      url: https://ctactical.com/products/ct5-neo-sling-bag-ecopak-eplx600-multicam
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell:
+        - ecopak-eplx600-multicam
+      shell_as_written: EPLX600 MultiCam®
+      lining: ROBIC 210D ripstop nylon
+    volume_l: 5
+    weight_g: 600
+    dims_cm:
+      h: 16
+      w: 28
+      d: 11
+    as_written:
+      weight: 600 grams/1.32 lbs
+      volume: 'Total Capacity: 5L'
+      dims: 28 x 16 x 11 cm/11 x 6.3 x 4.3in
+    units:
+      weight:
+        metric:
+          g: 600
+          from: maker
+        imperial:
+          lb: 1.32
+          from: maker
+      dims:
+        metric:
+          cm:
+            - 16
+            - 28
+            - 11
+          from: maker
+        imperial:
+          in:
+            - 6.3
+            - 11
+            - 4.3
+          from: maker
+    price:
+      amount: 79
+      currency: USD
+      seller: ctactical
+    colourways:
+      - name: Multicam Black
+    checks:
+      - date: '2026-12-27'
+        source: ctactical-ct5-neo-sling-ecopak-eplx600-multicam
+        basis: page
+        method: Maker product page, US prices
+        fields:
+          - name
+          - fabric.shell
+          - volume_l
+          - weight_g
+          - dims_cm
+          - price
+          - colourways
+          - fabric.lining
+        note: 'On 27 Dec 2026: Multicam Black was out of stock.'
+    card:
+      opens:
+        value: clamshell_flat
+        words: One of the two compartments opens flat
+        basis: page
+        source: ctactical-ct5-neo-sling-ecopak-eplx600-multicam
+        read: '2026-12-27'
+        quote: 2 x internal main compartments. (1 opens flat compartment)
+      laptop_access: null
+      laptop_fits: null
+      zips:
+        - words: 'Water-resistant YKK #8RC and #5RC'
+          basis: page
+          source: ctactical-ct5-neo-sling-ecopak-eplx600-multicam
+          read: '2026-12-27'
+          quote: 'water-resistant zippers #8RC and #5RC'
+      max_load: null
+      hip_belt: null
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets:
+        value:
+          count: 1
+          kind: external
+        basis: page
+        source: ctactical-ct5-neo-sling-ecopak-eplx600-multicam
+        read: '2026-12-27'
+        quote: Water bottle/umbrella compartment at the bottom, adjustable.
+      hidden_pocket: null
+      luggage_pass_through: null
+  - id: ctactical-ct5-neo-sling-xpac-vx42
+    name: CT5 Neo Sling - X-Pac VX42
+    short_name: X-Pac VX42
+    page: ctactical-ct5-neo-sling-xpac-vx42
+    link:
+      url: https://ctactical.com/products/ct5-neo-sling-bag-xpac-vx42
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell:
+        - x-pac-vx42
+      shell_as_written: Dimension Polyant X-Pac VX42
+    volume_l: 5
+    weight_g: 590
+    dims_cm:
+      h: 16
+      w: 28
+      d: 11
+    as_written:
+      weight: 590 grams/1.3 lbs
+      volume: 'Total Capacity: 5L'
+      dims: 28 x 16 x 11 cm/11 x 6.3 x 4.3in
+    units:
+      weight:
+        metric:
+          g: 590
+          from: maker
+        imperial:
+          lb: 1.3
+          from: maker
+      dims:
+        metric:
+          cm:
+            - 16
+            - 28
+            - 11
+          from: maker
+        imperial:
+          in:
+            - 6.3
+            - 11
+            - 4.3
+          from: maker
+    price:
+      amount: 75
+      currency: USD
+      seller: ctactical
+    colourways:
+      - name: White
+      - name: Black
+    checks:
+      - date: '2026-12-27'
+        source: ctactical-ct5-neo-sling-xpac-vx42
+        basis: page
+        method: Maker product page, US prices
+        fields:
+          - name
+          - fabric.shell
+          - volume_l
+          - weight_g
+          - dims_cm
+          - price
+          - colourways
+        note: 'On 27 Dec 2026: Black was out of stock; White was in stock.'
+    card:
+      opens:
+        value: clamshell_flat
+        words: One of the two compartments opens flat
+        basis: page
+        source: ctactical-ct5-neo-sling-xpac-vx42
+        read: '2026-12-27'
+        quote: 2 x internal main compartments. (1 opens flat compartment)
+      laptop_access: null
+      laptop_fits: null
+      zips:
+        - words: 'Water-resistant YKK #8RC and #5RC'
+          basis: page
+          source: ctactical-ct5-neo-sling-xpac-vx42
+          read: '2026-12-27'
+          quote: 'water-resistant zippers #8RC and #5RC'
+      max_load: null
+      hip_belt: null
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets:
+        value:
+          count: 1
+          kind: external
+        basis: page
+        source: ctactical-ct5-neo-sling-xpac-vx42
+        read: '2026-12-27'
+        quote: Water bottle/umbrella compartment at the bottom, adjustable.
+      hidden_pocket: null
+      luggage_pass_through: null
+  - id: ctactical-ct5-neo-sling-xpac-x50
+    name: CT5 Neo Sling - X-Pac X50
+    short_name: X-Pac X50
+    page: ctactical-ct5-neo-sling-xpac-x50
+    link:
+      url: https://ctactical.com/products/ct5-neo-sling-bag-xpac-x50
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell:
+        - x-pac-x50
+      shell_as_written: Dimension Polyant X-Pac X50
+    volume_l: 5
+    weight_g: 630
+    dims_cm:
+      h: 16
+      w: 28
+      d: 11
+    as_written:
+      weight: 630 grams/1.39 lbs
+      volume: 'Total Capacity: 5L'
+      dims: 28 x 16 x 11 cm/11 x 6.3 x 4.3in
+    units:
+      weight:
+        metric:
+          g: 630
+          from: maker
+        imperial:
+          lb: 1.39
+          from: maker
+      dims:
+        metric:
+          cm:
+            - 16
+            - 28
+            - 11
+          from: maker
+        imperial:
+          in:
+            - 6.3
+            - 11
+            - 4.3
+          from: maker
+    price:
+      amount: 89
+      currency: USD
+      seller: ctactical
+    colourways:
+      - name: Multicam Alpine
+      - name: Black
+      - name: Multicam Tropic
+      - name: Stealth Grey
+      - name: US Woodland
+    checks:
+      - date: '2026-12-27'
+        source: ctactical-ct5-neo-sling-xpac-x50
+        basis: page
+        method: Maker product page, US prices
+        fields:
+          - name
+          - fabric.shell
+          - volume_l
+          - weight_g
+          - dims_cm
+          - price
+          - colourways
+        note: 'On 27 Dec 2026: Multicam Alpine was in stock; the other four colours were out of stock.'
+    card:
+      opens:
+        value: clamshell_flat
+        words: One of the two compartments opens flat
+        basis: page
+        source: ctactical-ct5-neo-sling-xpac-x50
+        read: '2026-12-27'
+        quote: 2 x internal main compartments. (1 opens flat compartment)
+      laptop_access: null
+      laptop_fits: null
+      zips:
+        - words: 'Water-resistant YKK #8RC and #5RC'
+          basis: page
+          source: ctactical-ct5-neo-sling-xpac-x50
+          read: '2026-12-27'
+          quote: 'water-resistant zippers #8RC and #5RC'
+      max_load: null
+      hip_belt: null
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets:
+        value:
+          count: 1
+          kind: external
+        basis: page
+        source: ctactical-ct5-neo-sling-xpac-x50
+        read: '2026-12-27'
+        quote: Water bottle/umbrella compartment at the bottom, adjustable.
+      hidden_pocket: null
+      luggage_pass_through: null
+  - id: ctactical-ct5-neo-sling-cordura-nylon-1000d
+    name: CT5 Neo Sling - CORDURA 1000D
+    short_name: CORDURA 1000D
+    page: ctactical-ct5-neo-sling-cordura-nylon-1000d
+    link:
+      url: https://ctactical.com/products/ct5-neo-sling-bag-cordura-nylon-1000d
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell:
+        - cordura-1000d-nylon
+      shell_as_written: Cordura® Nylon 1000D
+      lining: ROBIC 210D ripstop nylon
+    volume_l: 5
+    weight_g: 570
+    dims_cm:
+      h: 16
+      w: 28
+      d: 11
+    as_written:
+      weight: 570 grams/1.25 lbs
+      volume: 'Total Capacity: 5L'
+      dims: 28 x 16 x 11 cm/11 x 6.3 x 4.3in
+    units:
+      weight:
+        metric:
+          g: 570
+          from: maker
+        imperial:
+          lb: 1.25
+          from: maker
+      dims:
+        metric:
+          cm:
+            - 16
+            - 28
+            - 11
+          from: maker
+        imperial:
+          in:
+            - 6.3
+            - 11
+            - 4.3
+          from: maker
+    price:
+      amount: 48
+      currency: USD
+      seller: ctactical
+    colourways:
+      - name: Burnt Orange
+      - name: Black
+    checks:
+      - date: '2026-12-27'
+        source: ctactical-ct5-neo-sling-cordura-nylon-1000d
+        basis: page
+        method: Maker product page, US prices
+        fields:
+          - name
+          - fabric.shell
+          - volume_l
+          - weight_g
+          - dims_cm
+          - price
+          - colourways
+          - fabric.lining
+        note: 'On 27 Dec 2026: Burnt Orange and Black were in stock.'
+    card:
+      opens:
+        value: clamshell_flat
+        words: One of the two compartments opens flat
+        basis: page
+        source: ctactical-ct5-neo-sling-cordura-nylon-1000d
+        read: '2026-12-27'
+        quote: 2 x internal main compartments. (1 opens flat compartment)
+      laptop_access: null
+      laptop_fits: null
+      zips:
+        - words: 'Water-resistant YKK #8RC and #5RC'
+          basis: page
+          source: ctactical-ct5-neo-sling-cordura-nylon-1000d
+          read: '2026-12-27'
+          quote: 'water-resistant zippers #8RC and #5RC'
+      max_load: null
+      hip_belt: null
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets:
+        value:
+          count: 1
+          kind: external
+        basis: page
+        source: ctactical-ct5-neo-sling-cordura-nylon-1000d
+        read: '2026-12-27'
+        quote: Water bottle/umbrella compartment at the bottom, adjustable.
+      hidden_pocket: null
+      luggage_pass_through: null
+  - id: ctactical-ct5-neo-sling-robic-ripstop-nylon-420d
+    name: CT5 Neo Sling - ROBIC 420D
+    short_name: ROBIC 420D
+    page: ctactical-ct5-neo-sling-robic-ripstop-nylon-420d
+    link:
+      url: https://ctactical.com/products/ct5-neo-sling-bag-robic-ripstop-nylon-420d
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell:
+        - robic-420d-ripstop
+      shell_as_written: ROBIC® Ripstop Nylon 420D
+      lining: ROBIC 210D ripstop nylon
+    volume_l: 5
+    weight_g: 570
+    dims_cm:
+      h: 16
+      w: 28
+      d: 11
+    as_written:
+      weight: 570 grams/1.25 lbs
+      volume: 'Total Capacity: 5L'
+      dims: 28 x 16 x 11 cm/11 x 6.3 x 4.3in
+    units:
+      weight:
+        metric:
+          g: 570
+          from: maker
+        imperial:
+          lb: 1.25
+          from: maker
+      dims:
+        metric:
+          cm:
+            - 16
+            - 28
+            - 11
+          from: maker
+        imperial:
+          in:
+            - 6.3
+            - 11
+            - 4.3
+          from: maker
+    price:
+      amount: 46
+      currency: USD
+      seller: ctactical
+    colourways:
+      - name: Black
+    checks:
+      - date: '2026-12-27'
+        source: ctactical-ct5-neo-sling-robic-ripstop-nylon-420d
+        basis: page
+        method: Maker product page, US prices
+        fields:
+          - name
+          - fabric.shell
+          - volume_l
+          - weight_g
+          - dims_cm
+          - price
+          - colourways
+          - fabric.lining
+        note: 'On 27 Dec 2026: Black was in stock.'
+    card:
+      opens:
+        value: clamshell_flat
+        words: One of the two compartments opens flat
+        basis: page
+        source: ctactical-ct5-neo-sling-robic-ripstop-nylon-420d
+        read: '2026-12-27'
+        quote: 2 x internal main compartments. (1 opens flat compartment)
+      laptop_access: null
+      laptop_fits: null
+      zips:
+        - words: 'Water-resistant YKK #8RC and #5RC'
+          basis: page
+          source: ctactical-ct5-neo-sling-robic-ripstop-nylon-420d
+          read: '2026-12-27'
+          quote: 'water-resistant zippers #8RC and #5RC'
+      max_load: null
+      hip_belt: null
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets:
+        value:
+          count: 1
+          kind: external
+        basis: page
+        source: ctactical-ct5-neo-sling-robic-ripstop-nylon-420d
+        read: '2026-12-27'
+        quote: Water bottle/umbrella compartment at the bottom, adjustable.
+      hidden_pocket: null
+      luggage_pass_through: null
+  - id: ctactical-ct5-neo-sling-waxed-canvas
+    name: CT5 Neo Sling - Waxed canvas
+    short_name: Waxed canvas
+    page: ctactical-ct5-neo-sling-waxed-canvas
+    link:
+      url: https://ctactical.com/products/ct5-neo-sling-bag-waxed-canvas
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell:
+        - canvas-p400-alchemy
+      shell_as_written: Halley Stevensons P400 Alchemy
+      lining: ROBIC 210D ripstop nylon
+    volume_l: 5
+    weight_g: 700
+    dims_cm:
+      h: 16
+      w: 28
+      d: 11
+    as_written:
+      weight: 700 grams/1.54 lbs
+      volume: 'Total Capacity: 5L'
+      dims: 28 x 16 x 11 cm/11 x 6.3 x 4.3in
+    units:
+      weight:
+        metric:
+          g: 700
+          from: maker
+        imperial:
+          lb: 1.54
+          from: maker
+      dims:
+        metric:
+          cm:
+            - 16
+            - 28
+            - 11
+          from: maker
+        imperial:
+          in:
+            - 6.3
+            - 11
+            - 4.3
+          from: maker
+    price:
+      amount: 71
+      currency: USD
+      seller: ctactical
+    colourways:
+      - name: Black
+      - name: Chestnut
+      - name: Fieldbean
+      - name: Grey
+      - name: Navy
+      - name: Sandstone
+      - name: Tan
+    checks:
+      - date: '2026-12-27'
+        source: ctactical-ct5-neo-sling-waxed-canvas
+        basis: page
+        method: Maker product page, US prices
+        fields:
+          - name
+          - fabric.shell
+          - volume_l
+          - weight_g
+          - dims_cm
+          - price
+          - colourways
+          - fabric.lining
+        note: 'On 27 Dec 2026: All seven colours were out of stock.'
+    card:
+      opens:
+        value: clamshell_flat
+        words: One of the two compartments opens flat
+        basis: page
+        source: ctactical-ct5-neo-sling-waxed-canvas
+        read: '2026-12-27'
+        quote: 2 x internal main compartments. (1 opens flat compartment)
+      laptop_access: null
+      laptop_fits: null
+      zips:
+        - words: 'YKK #8RC and #5RC'
+          basis: page
+          source: ctactical-ct5-neo-sling-waxed-canvas
+          read: '2026-12-27'
+          quote: 'YKK RCF CHAIN P16R DYED #8RC and #5RC'
+      max_load: null
+      hip_belt: null
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets:
+        value:
+          count: 1
+          kind: external
+        basis: page
+        source: ctactical-ct5-neo-sling-waxed-canvas
+        read: '2026-12-27'
+        quote: Water bottle/umbrella compartment at the bottom, adjustable.
+      hidden_pocket: null
+      luggage_pass_through: null
+features:
+  - id: ctactical-ct5-neo-sling-feature
+    text: "An adjustable compartment underneath holds a water bottle or umbrella."
+    scope: design
+    status: approved
+    sources:
+      - ctactical-ct5-neo-sling-ultra200x
+      - ctactical-ct5-neo-sling-ultra400x
+      - ctactical-ct5-neo-sling-ultragrid
+      - ctactical-ct5-neo-sling-ecopak-epx400
+      - ctactical-ct5-neo-sling-ecopak-eplx600-re-cor
+      - ctactical-ct5-neo-sling-ecopak-eplx600-multicam
+      - ctactical-ct5-neo-sling-xpac-vx42
+      - ctactical-ct5-neo-sling-xpac-x50
+      - ctactical-ct5-neo-sling-cordura-nylon-1000d
+      - ctactical-ct5-neo-sling-robic-ripstop-nylon-420d
+      - ctactical-ct5-neo-sling-waxed-canvas
+    applies_to:
+      - ctactical-ct5-neo-sling-ultra200x
+      - ctactical-ct5-neo-sling-ultra400x
+      - ctactical-ct5-neo-sling-ultragrid
+      - ctactical-ct5-neo-sling-ecopak-epx400
+      - ctactical-ct5-neo-sling-ecopak-eplx600-re-cor
+      - ctactical-ct5-neo-sling-ecopak-eplx600-multicam
+      - ctactical-ct5-neo-sling-xpac-vx42
+      - ctactical-ct5-neo-sling-xpac-x50
+      - ctactical-ct5-neo-sling-cordura-nylon-1000d
+      - ctactical-ct5-neo-sling-robic-ripstop-nylon-420d
+      - ctactical-ct5-neo-sling-waxed-canvas
+claims: []

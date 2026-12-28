@@ -631,23 +631,36 @@ test("sorting draws every bag's figures again as they were built", async ({ brow
 test("Reset filters moves the keyboard to Filter and sort without scrolling, and a second Enter filters nothing", {
   tag: "@light",
 }, async ({ page }) => {
-  for (const path of ["/backpacks", "/backpacks/uhmwpe"]) {
+  for (const [path, maker] of [
+    ["/backpacks", /^ALPAKA/],
+    ["/backpacks/uhmwpe", /^Ctactical/],
+  ] as const) {
     await gotoReady(page, path);
     await expect(toggle(page)).toBeVisible();
     const count = page.locator("[data-count]");
     await toggle(page).press("Enter");
     const makers = page.getByRole("group", { name: "Maker", exact: true }).locator("button:visible");
-    await makers.nth(3).press("Enter");
+    await makers.filter({ hasText: maker }).press("Enter");
     await expect(count).toContainText(" of ");
     const reset = page.getByRole("button", { name: "Reset filters" });
     await reset.focus();
+    // The first line of the panel on screen, which the reader must find where it was.
+    const held = await page.locator("#facets").evaluateHandle((panel) => {
+      const texts = [...panel.querySelectorAll("button, legend, label")];
+      const el = texts.find((text) => text.getClientRects().length > 0 && text.getBoundingClientRect().top >= 0);
+      if (!el) throw new Error("no line of the panel is on screen");
+      return { el, top: el.getBoundingClientRect().top };
+    });
     const before = await page.evaluate(() => scrollY);
     await page.keyboard.press("Enter");
     await expect(reset).toBeHidden();
     await expect(toggle(page)).toBeFocused();
     await expect(toggle(page)).toHaveAttribute("aria-expanded", "true");
-    // Chromium may scroll down to keep the text on screen still as the filters above it come back.
-    expect(await page.evaluate(() => scrollY)).toBeGreaterThanOrEqual(before - 1);
+    // On the longer list the Reset row that goes was above the text, so Chromium scrolls up by its height instead.
+    if (path === "/backpacks/uhmwpe")
+      // Chromium may scroll down to keep the text on screen still as the filters above it come back.
+      expect(await page.evaluate(() => scrollY)).toBeGreaterThanOrEqual(before - 1);
+    expect(Math.abs(await held.evaluate(({ el, top }) => el.getBoundingClientRect().top - top))).toBeLessThanOrEqual(1);
     await page.keyboard.press("Enter");
     await expect(page.locator("#facets")).toBeHidden();
     await expect(page).not.toHaveURL(/maker=/);

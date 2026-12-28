@@ -1,0 +1,342 @@
+model:
+  id: evergoods-civic-access-sling-1l
+  brand: evergoods
+  label: CIVIC Access Sling 1L
+  family: CIVIC Access Sling
+  category: sling
+  sub_styles:
+    - edc-sling
+  carry_modes:
+    - shoulder
+    - waist
+  use:
+    - edc
+    - travel
+  build_class: structured
+  drawings:
+  - file: drawings/evergoods-civic-access-sling-1l/sketch/evergoods-civic-access-sling-1l-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/evergoods-civic-access-sling-1l/sketch/evergoods-civic-access-sling-1l-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/evergoods-civic-access-sling-1l/sketch/evergoods-civic-access-sling-1l-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/evergoods-civic-access-sling-1l/sketch/evergoods-civic-access-sling-1l-sketch-open.svg
+    kind: drawing
+    view: open
+    label: Main pocket
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews:
+    - source: mukama-evergoods-civic-access-sling-1l
+      covers: One owner found it uncomfortable to wear.
+      used_for: []
+  pitch:
+    text: "A slim travel sling with a dedicated slot for a phone or passport."
+    basis: ours
+    decided: '2026-12-27'
+    source: evergoods-civic-access-sling-1l
+variants:
+  - id: evergoods-civic-access-sling-1l-840d-ballistic
+    name: CIVIC Access Sling 1L
+    short_name: 840D ballistic nylon
+    page: evergoods-civic-access-sling-1l
+    link:
+      url: https://evergoods.us/products/civic-access-sling-1l
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell:
+        - evergoods-840d-ballistic-nylon
+      shell_as_written: Custom developed 840d ballistic nylon 6 balanced woven
+      lining: 210D nylon 6,6
+    volume_l: 1
+    weight_g: 235
+    dims_cm:
+      h: 10.9
+      w: 28.4
+      d: 8.1
+    as_written:
+      weight: 235g
+      dims: 28.4L x 10.9W x 8.1H cm
+    units:
+      weight:
+        metric:
+          g: 235
+          from: maker
+        imperial:
+          lb: 0.52
+          shown: 8.3 oz
+          from: maker
+      dims:
+        metric:
+          cm:
+            - 10.9
+            - 28.4
+            - 8.1
+          from: maker
+        imperial:
+          in:
+            - 4.3
+            - 11.2
+            - 3.2
+          from: maker
+    price:
+      amount: 75
+      currency: USD
+      seller: evergoods
+    colourways:
+      - name: Solution Dyed Black
+      - name: OD Green
+    warranty: Lifetime warranty
+    notes:
+      dims_cm: 'EVERGOODS measures the sling lying flat: its W, 10.9 cm, is the height of the front and its H, 8.1 cm, is the depth. The front drawing is 2.6 times as wide as it is tall, as 28.4 is to 10.9. The CIVIC Access Sling 2L is stored the same way.'
+    checks:
+      - date: '2026-12-27'
+        source: evergoods-civic-access-sling-1l
+        basis: page
+        method: Maker product page, US prices
+        fields:
+          - name
+          - fabric.shell
+          - volume_l
+          - weight_g
+          - dims_cm
+          - price
+          - colourways
+          - warranty
+          - fabric.lining
+    card:
+      opens:
+        value: top
+        words: U-shaped zip over the top
+        basis: page
+        source: evergoods-civic-access-sling-1l
+        read: '2026-12-27'
+        quote: U-shaped main zipper opens wide for increased visibility and access
+      laptop_access: null
+      laptop_fits: null
+      zips:
+        - words: 'YKK #8 outside'
+          basis: page
+          source: evergoods-civic-access-sling-1l
+          read: '2026-12-27'
+          quote: 'External Zippers: YKK #8RC'
+      max_load: null
+      hip_belt: null
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets: null
+      hidden_pocket: null
+      luggage_pass_through: null
+  - id: evergoods-civic-access-sling-1l-x-pac-x42
+    name: CIVIC Access Sling 1L - X-Pac
+    short_name: X-Pac X42
+    page: evergoods-civic-access-sling-1l-x-pac
+    link:
+      url: https://evergoods.us/products/civic-access-sling-1l-x-pac
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell:
+        - x-pac-x42
+      shell_as_written: Black X-Pac X42
+      lining: 210D nylon 6,6
+    volume_l: 1
+    weight_g: 232
+    dims_cm:
+      h: 10.9
+      w: 28.4
+      d: 8.1
+    as_written:
+      weight: 232g
+      dims: 28.4L x 10.9W x 8.1H cm
+    units:
+      weight:
+        metric:
+          g: 232
+          from: maker
+        imperial:
+          lb: 0.51
+          shown: 8.2 oz
+          from: maker
+      dims:
+        metric:
+          cm:
+            - 10.9
+            - 28.4
+            - 8.1
+          from: maker
+        imperial:
+          in:
+            - 4.3
+            - 11.2
+            - 3.2
+          from: maker
+    price:
+      amount: 99
+      currency: USD
+      seller: evergoods
+    colourways:
+      - name: Black and Coyote Brown
+    warranty: Lifetime warranty
+    notes:
+      dims_cm: 'EVERGOODS measures the sling lying flat: its W, 10.9 cm, is the height of the front and its H, 8.1 cm, is the depth. The front drawing is 2.6 times as wide as it is tall, as 28.4 is to 10.9. The CIVIC Access Sling 2L is stored the same way.'
+    checks:
+      - date: '2026-12-27'
+        source: evergoods-civic-access-sling-1l-x-pac
+        basis: page
+        method: Maker product page, US prices
+        fields:
+          - name
+          - fabric.shell
+          - volume_l
+          - weight_g
+          - dims_cm
+          - price
+          - colourways
+          - warranty
+          - fabric.lining
+    card:
+      opens:
+        value: top
+        words: U-shaped zip over the top
+        basis: page
+        source: evergoods-civic-access-sling-1l-x-pac
+        read: '2026-12-27'
+        quote: U-shaped main zipper opens wide for increased visibility and access
+      laptop_access: null
+      laptop_fits: null
+      zips:
+        - words: 'PU-coated YKK #8 outside'
+          basis: page
+          source: evergoods-civic-access-sling-1l-x-pac
+          read: '2026-12-27'
+          quote: 'External Zippers: #8 YKK Pu Coated RC Coil Sliders'
+      max_load: null
+      hip_belt: null
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets: null
+      hidden_pocket: null
+      luggage_pass_through: null
+  - id: evergoods-civic-access-sling-1l-ultra-200x
+    name: CIVIC Access Sling 1L - ULTRA
+    short_name: ULTRA 200X
+    page: evergoods-civic-access-sling-1l-ultra
+    link:
+      url: https://evergoods.us/products/civic-access-sling-1l-ultra
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell:
+        - ultra-200x
+      shell_as_written: Black Magic ULTRA 200X
+      lining: 210D nylon 6,6
+    volume_l: 1
+    weight_g: 215
+    dims_cm:
+      h: 10.9
+      w: 28.4
+      d: 8.1
+    as_written:
+      weight: 215g
+      dims: 28.4L x 10.9W x 8.1H cm
+    units:
+      weight:
+        metric:
+          g: 215
+          from: maker
+        imperial:
+          lb: 0.47
+          shown: 7.6 oz
+          from: maker
+      dims:
+        metric:
+          cm:
+            - 10.9
+            - 28.4
+            - 8.1
+          from: maker
+        imperial:
+          in:
+            - 4.3
+            - 11.2
+            - 3.2
+          from: maker
+    price:
+      amount: 115
+      currency: USD
+      seller: evergoods
+    release: limited
+    colourways:
+      - name: Black Magic
+    warranty: Lifetime warranty
+    notes:
+      dims_cm: 'EVERGOODS measures the sling lying flat: its W, 10.9 cm, is the height of the front and its H, 8.1 cm, is the depth. The front drawing is 2.6 times as wide as it is tall, as 28.4 is to 10.9. The CIVIC Access Sling 2L is stored the same way.'
+    checks:
+      - date: '2026-12-27'
+        source: evergoods-civic-access-sling-1l-ultra
+        basis: page
+        method: Maker product page, US prices
+        fields:
+          - name
+          - fabric.shell
+          - volume_l
+          - weight_g
+          - dims_cm
+          - price
+          - release
+          - colourways
+          - warranty
+          - fabric.lining
+    card:
+      opens:
+        value: top
+        words: U-shaped zip over the top
+        basis: page
+        source: evergoods-civic-access-sling-1l-ultra
+        read: '2026-12-27'
+        quote: U-shaped main zipper opens wide for increased visibility and access
+      laptop_access: null
+      laptop_fits: null
+      zips:
+        - words: 'PU-coated YKK #8 outside'
+          basis: page
+          source: evergoods-civic-access-sling-1l-ultra
+          read: '2026-12-27'
+          quote: '#8 YKK RCPU coated zippers'
+      max_load: null
+      hip_belt: null
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets: null
+      hidden_pocket: null
+      luggage_pass_through: null
+features:
+  - id: evergoods-civic-access-sling-1l-feature
+    text: "A zipped divider has separate pockets for cards and earbuds."
+    scope: design
+    status: approved
+    sources:
+      - evergoods-civic-access-sling-1l
+      - evergoods-civic-access-sling-1l-x-pac
+      - evergoods-civic-access-sling-1l-ultra
+    applies_to:
+      - evergoods-civic-access-sling-1l-840d-ballistic
+      - evergoods-civic-access-sling-1l-x-pac-x42
+      - evergoods-civic-access-sling-1l-ultra-200x
+claims: []

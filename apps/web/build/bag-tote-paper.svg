@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024" role="img" aria-labelledby="title">
+  <title id="title">Three-quarter tote line drawing</title>
+  <style>.paper{fill:#f3f5f4}.lines{fill:none;stroke:#1E1E1C;stroke-linecap:round;stroke-linejoin:round}.outline{stroke-width:10.5}.seam{stroke-width:5.5}.detail{stroke-width:3}.stitch{stroke-dasharray:9 9}.tight{stroke-dasharray:6 6}</style>
+  <rect class="paper" width="1024" height="1024"/>
+  <g class="lines">
+    <g id="ground-shadow">
+      <path fill="#1E1E1C" stroke="none" opacity=".11" d="M238 838Q220 808 316 769L692 647Q817 690 764 747Q716 787 457 884Q319 944 238 838Z"/>
+      <path class="detail" opacity=".46" d="M376 896L623 800M637 794L682 776M267 855L303 880"/>
+    </g>
+    <g id="back-handle">
+      <path class="paper outline" d="M257 405C253 285 254 140 361 98C488 48 511 183 507 340L465 347C469 212 455 107 376 138C298 168 296 295 300 398Z"/>
+      <path fill="#1E1E1C" stroke="none" opacity=".10" d="M279 398C272 253 300 145 371 120Q468 83 480 238Q452 107 376 138C298 168 296 295 300 398Z"/>
+      <path class="detail" d="M279 398C272 253 300 145 371 120Q468 83 480 238"/>
+      <path class="detail stitch" d="M269 369C262 249 282 143 365 109C470 67 500 174 495 313"/>
+    </g>
+    <g id="canvas">
+      <path class="paper outline" d="M162 388Q159 375 176 372C351 332 477 300 637 246Q651 242 667 249L829 310Q843 315 840 333C811 491 780 594 769 706Q767 729 744 739L377 885Q359 892 343 882L230 804Q218 796 217 779C214 631 184 517 162 388Z"/>
+      <path fill="#1E1E1C" stroke="none" opacity=".06" d="M162 388L324 458C354 617 339 762 361 888L230 804Q218 796 217 779C214 631 184 517 162 388Z"/>
+      <path fill="#1E1E1C" stroke="none" opacity=".10" d="M162 381L176 372C351 332 477 300 637 246Q651 242 667 249L837 318C656 383 493 418 324 458Z"/>
+      <path class="seam" d="M162 381Q250 430 312 455Q325 460 344 455C513 418 659 381 837 318"/>
+      <path class="detail" d="M189 396Q447 341 648 259L804 329M648 259L645 379"/>
+      <path class="detail stitch" d="M212 408Q421 363 635 277"/>
+      <path class="seam" d="M324 458C354 617 339 762 361 888"/>
+      <path class="detail stitch" d="M338 460C368 617 353 755 374 873"/>
+      <path class="seam" d="M174 443Q252 487 332 516Q618 446 831 375"/>
+      <path class="detail stitch" d="M178 456Q253 500 334 529Q622 458 828 388"/>
+      <path class="detail" d="M244 423C277 524 278 664 289 737L219 786M289 737L356 868"/>
+      <path class="detail stitch" d="M218 762L276 729L261 598"/>
+      <path class="seam" d="M355 808Q598 715 778 647"/>
+      <path class="detail stitch" d="M355 821Q598 728 776 660"/>
+    </g>
+    <g id="slip-pocket">
+      <path class="paper seam" d="M486 560Q574 540 669 501L655 653Q654 666 642 671L501 724Q490 728 490 715Z"/>
+      <path class="detail" d="M487 579Q574 558 667 520"/>
+      <path class="detail stitch" d="M496 585L500 713L644 659L658 528"/>
+    </g>
+    <g id="front-handle">
+      <path class="paper outline" d="M426 426C417 263 452 179 543 151C658 116 694 222 686 363L645 375C652 254 632 167 555 191C491 211 462 275 470 416Z"/>
+      <path fill="#1E1E1C" stroke="none" opacity=".10" d="M447 420C440 273 466 198 550 171Q635 147 652 261Q625 167 555 191C491 211 462 275 470 416Z"/>
+      <path class="detail" d="M447 420C440 273 466 198 550 171Q635 147 652 261"/>
+      <path class="detail stitch" d="M436 409C429 265 462 185 546 161C644 132 683 219 675 355"/>
+      <path class="paper seam" d="M424 425L471 413L475 506L429 519Z"/>
+      <path class="detail" d="M430 458L471 499M470 447L433 510M428 453L472 441"/>
+      <path class="paper seam" d="M644 374L688 361L681 452L638 465Z"/>
+      <path class="detail" d="M645 404L677 445M681 393L643 456M643 399L684 386"/>
+    </g>
+  </g>
+</svg>
