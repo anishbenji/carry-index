@@ -6,7 +6,7 @@
 - Fjällräven Räven 20 and Räven 28 in G-1000 HeavyDuty, Skule 28 in recycled polyester and Färden Carry-On Pack 42 in recycled nylon, each with its specs, sources and line drawings.
 - DSPTCH Ruckpack in ballistic nylon, Dot Grid and Dyneema Composite Fabric, and Gym/Work Pack in ballistic nylon, each with its specs, sources and line drawings.
 - DSPTCH Mono Sling in Dyneema Composite Fabric, ULTRA 800 and X-Pac X50, with its specs, sources and line drawings.
-- DSPTCH Rollpack RND Edition in Dyneema Composite Fabric, ECOPAK EPX200, ECOPAK EPX400, ULTRA 400X and X-Pac X50, with its specs, sources and line drawings.
+- DSPTCH Rollpack RND Edition in Dyneema Composite Fabric, ECOPAK EPX200, ECOPAK EPX400, ULTRA 400 and X-Pac X50, with its specs, sources and line drawings.
 - DSPTCH Slingpack Small in ballistic nylon, Dyneema Composite Fabric, ECOPAK EPX400 and X-Pac X50, with its specs, sources and line drawings.
 
 ### Changed

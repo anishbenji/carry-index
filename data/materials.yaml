@@ -227,6 +227,29 @@ ultra-400tx:
     method: Search subagent, page opened through WebFetch on 13 Nov 2026
     fields:
     - uhmwpe_content
+ultra-400:
+  name: ULTRA 400
+  maker: Challenge Sailcloth
+  family: ULTRA
+  fibre: UHMWPE
+  uhmwpe_role: face
+  uhmwpe_content:
+    published: false
+    statement: DSPTCH's Rollpack page names the fabric "ECOPAK ULTRA400" and gives no share.
+    source: https://www.dsptch.com/products/rollpack-rnd-edition-ultra-greyscale
+  in_uhmwpe_section:
+    decision: in
+    reasons: ULTRA 400X and ULTRA 400TX are both in the section, so either reading of "ULTRA400" gives the same answer.
+    decided: '2026-12-28'
+  note: DSPTCH's Rollpack page writes "ULTRA400" and doesn't state X or TX.
+  checks:
+  - date: '2026-12-10'
+    source: dsptch-rollpack-rnd-edition-ultra-greyscale
+    basis: page
+    method: Maker product page
+    fields:
+    - name
+    - uhmwpe_content
 ultra-800tx:
   name: ULTRA 800TX
   maker: Challenge Sailcloth
