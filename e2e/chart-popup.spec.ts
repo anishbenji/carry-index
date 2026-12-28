@@ -4,6 +4,7 @@ import { expect, test } from "@playwright/test";
 import { shownFabrics } from "../apps/web/src/format.ts";
 import { formatPrice } from "../apps/web/src/listing-view.ts";
 import { hasVolume, listedBags } from "./charted-bags.ts";
+import { placed, still } from "./placed.ts";
 import { gotoReady, watch } from "./ready.ts";
 
 const LISTS = ["/backpacks", "/backpacks/uhmwpe", "/slings", "/pouches", "/totes", "/duffels"];
@@ -23,14 +24,9 @@ async function openChart(page: Page, path = "/backpacks") {
 }
 type Chart = Awaited<ReturnType<typeof openChart>>;
 
-/** The middle of a bag's largest mark, once that mark stands in the middle of the window. */
-async function mark({ plot, id }: Chart, name: string) {
-  const dot = plot.locator(`[data-point="${await id(name)}"] .build-dot`).last();
-  await dot.evaluate((el) => el.scrollIntoView({ block: "center", behavior: "instant" }));
-  const box = await dot.boundingBox();
-  if (!box) throw Error(`no mark for ${name}`);
-  return [box.x + box.width / 2, box.y + box.height / 2] as const;
-}
+/** The middle of a bag's largest mark, once that mark stands in the middle of the window, or at `part` of its height. */
+const mark = async ({ plot, id }: Chart, name: string, part?: number) =>
+  placed(plot.locator(`[data-point="${await id(name)}"] .build-dot`).last(), part);
 /** Puts the mouse on a bag as a hand does: from beside it, then onto it. */
 async function hover(page: Page, at: readonly [number, number]) {
   await page.mouse.move(at[0] + 3, at[1] + 3);
@@ -42,6 +38,8 @@ const focused = (page: Page) =>
     return el === document.body ? "the page" : el?.ariaLabel || el?.textContent?.slice(0, 20);
   });
 const MAX = "Able Carry Max Backpack 32L";
+/** A wide stand-in for the device's own font, the same on a Mac and on Linux. */
+const WIDE = 'Verdana, "DejaVu Sans", sans-serif';
 
 test("a dot under another bag's bar shows the dot's own bag", { tag: "@once" }, async ({ page }) => {
   const chart = await openChart(page);
@@ -52,6 +50,19 @@ test("a dot under another bag's bar shows the dot's own bag", { tag: "@once" }, 
   await page.mouse.move(x, y, { steps: 8 });
   await expect(chart.line).toContainText(MAX);
   await expect(chart.popup).toHaveAccessibleName(MAX);
+});
+
+test("a click or a tap on the open bag's shading keeps its popup", { tag: "@light" }, async ({ page }, { project }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const { plot, pick, popup } = await openChart(page);
+  await pick.selectOption({ label: MAX });
+  await expect(popup).toBeVisible();
+  const [x, y] = await placed(plot.locator(".range"));
+  const hit = () => page.evaluate(([x, y]) => document.elementFromPoint(x, y)?.getAttribute("class"), [x, y] as const);
+  expect(await hit()).toBe("range");
+  await (project.name.startsWith("phone") ? page.touchscreen.tap(x, y) : page.mouse.click(x, y));
+  await expect(pick.locator("option:checked")).toHaveText(MAX);
+  await expect(popup).toBeVisible();
 });
 
 test("a click on the chart draws no frame round it, and the keyboard's focus stays visible", {
@@ -331,10 +342,7 @@ test(
     const { plot, svg, popup, id } = await openChart(page, "/slings");
     const bag = plot.locator(`[data-point="${await id("CODEOFBELL X-PAK EVO")}"]`);
     const bar = bag.locator(".range-bar");
-    await bar.evaluate((el) => el.scrollIntoView({ block: "center", behavior: "instant" }));
-    const whole = await bar.boundingBox();
-    if (!whole) throw Error("no bar");
-    const [x, y] = [whole.x + whole.width / 2, whole.y + whole.height / 2];
+    const [x, y] = await placed(bar);
     await page.mouse.move(x, y);
     await page.keyboard.down("Control");
     await expect(async () => {
@@ -349,10 +357,8 @@ test(
 
     const phone = project.name.startsWith("phone");
     // Low on a phone's screen, where the panel would cover it.
-    if (phone) await page.evaluate(() => scrollBy({ top: -innerHeight / 3, behavior: "instant" }));
-    const low = await bar.boundingBox();
-    if (!low) throw Error("no bar");
-    await (phone ? page.touchscreen.tap(x, low.y + low.height / 2) : page.mouse.click(x, low.y + low.height / 2));
+    const [, low] = await placed(bar, phone ? 0.83 : 0.5);
+    await (phone ? page.touchscreen.tap(x, low) : page.mouse.click(x, low));
     await expect(popup).toHaveAccessibleName("CODEOFBELL X-PAK EVO");
     const [at, card] = [await bar.boundingBox(), await popup.boundingBox()];
     if (!at || !card) throw Error("no bar or no popup");
@@ -539,11 +545,8 @@ test("on a phone a tap opens the panel clear of the bag, and a swipe down, × or
   const { plot, popup, pick, svg, id } = chart;
   const dot = plot.locator(`[data-point="${await id(MAX)}"] .build-dot`).last();
   const open = async () => {
-    const [x] = await mark(chart, MAX);
     // Low on the screen, where the panel would cover it.
-    await page.evaluate(() => scrollBy({ top: -innerHeight / 2 + 60, behavior: "instant" }));
-    const box = await dot.boundingBox();
-    await page.touchscreen.tap(x, (box?.y ?? 0) + (box?.height ?? 0) / 2);
+    await page.touchscreen.tap(...(await mark(chart, MAX, 0.93)));
     await expect(popup).toHaveAccessibleName(MAX);
     // The page moves up just enough.
     await expect
@@ -552,11 +555,11 @@ test("on a phone a tap opens the panel clear of the bag, and a swipe down, × or
         return (panel?.y ?? 0) - ((mark?.y ?? 0) + (mark?.height ?? 0));
       })
       .toBeGreaterThan(20);
+    await still(dot);
   };
   const touch = await fingers(page);
   const swipe = async (by: number) => {
-    const box = await popup.boundingBox();
-    if (!box) throw Error("no panel");
+    const box = await still(popup);
     const [x, y] = [box.x + box.width / 2, box.y + 30];
     await touch("touchStart", [x, y]);
     for (let i = 1; i <= 6; i++) await touch("touchMove", [x, y + (by * i) / 6]);
@@ -564,10 +567,10 @@ test("on a phone a tap opens the panel clear of the bag, and a swipe down, × or
   };
 
   await open();
-  const size = await popup.boundingBox();
-  expect(Math.round((size?.y ?? 0) + (size?.height ?? 0))).toBe(page.viewportSize()?.height);
+  const size = await still(popup);
+  expect(Math.round(size.y + size.height)).toBe(page.viewportSize()?.height);
   await swipe(30);
-  await expect.poll(async () => (await popup.boundingBox())?.y).toBe(size?.y);
+  await expect.poll(async () => (await popup.boundingBox())?.y).toBe(size.y);
   await swipe(110);
   await expect(popup).toBeHidden();
   await expect(pick).toHaveValue("-1");
@@ -591,12 +594,11 @@ test("with the panel open one finger still scrolls the page and two still pinch 
   const { svg, popup, pick } = await openChart(page);
   await pick.selectOption({ index: 4 });
   await expect(popup).toBeVisible();
-  const box = await popup.boundingBox();
-  if (!box) throw Error("no panel");
+  const box = await still(popup);
   const touch = await fingers(page);
-  const from = await page.evaluate(() => scrollY);
   const x = box.x + box.width / 2;
-  const above = Math.max((await svg.boundingBox())?.y ?? 0, 0) + 200;
+  const above = Math.max((await still(svg)).y, 0) + 200;
+  const from = await page.evaluate(() => scrollY);
   await touch("touchStart", [x, above]);
   for (let i = 1; i <= 8; i++) await touch("touchMove", [x, above - 15 * i]);
   await touch("touchEnd");
@@ -628,6 +630,9 @@ for (const [width, text] of [
     await cdp.send("Page.setFontSizes", { fontSizes: { standard: text } });
     for (const path of LISTS) {
       const { plot, popup, pick } = await openChart(page, path);
+      await plot.evaluate((el, font) => {
+        el.style.fontFamily = font;
+      }, WIDE);
       const longest = await pick
         .locator("option")
         .evaluateAll(
@@ -646,14 +651,19 @@ for (const [width, text] of [
           // What is wider than the panel scrolls inside it, for the keyboard too.
           const table = pop.querySelector<HTMLElement>(".rows");
           const more = !!table && (table.scrollWidth > table.clientWidth || table.scrollHeight > table.clientHeight);
+          // A sign centred in its button spills on both sides, which its scroll width tells only half of.
+          const x = pop.querySelector(".x") as HTMLElement;
+          const sign = document.createRange();
+          sign.selectNodeContents(x);
           return {
             cut,
+            spilt: Math.max(0, sign.getBoundingClientRect().width - x.clientWidth),
             inside: left >= 0 && right <= innerWidth && top >= 0 && bottom <= innerHeight + 1,
             sideways: document.documentElement.scrollWidth - innerWidth,
             reachable: !more || table?.tabIndex === 0,
           };
         });
-        expect(found, `${path} ${choice}`).toEqual({ cut: [], inside: true, sideways: 0, reachable: true });
+        expect(found, `${path} ${choice}`).toEqual({ cut: [], spilt: 0, inside: true, sideways: 0, reachable: true });
       }
     }
   });
@@ -676,8 +686,7 @@ test(
     await expect(last).not.toBeInViewport();
     if (project.name.startsWith("phone")) {
       const touch = await fingers(page);
-      const box = await table.boundingBox();
-      if (!box) throw Error("no table");
+      const box = await still(table);
       const x = box.x + box.width / 2;
       for (let swipe = 0; swipe < 3; swipe++) {
         await touch("touchStart", [x, box.y + box.height - 20]);
