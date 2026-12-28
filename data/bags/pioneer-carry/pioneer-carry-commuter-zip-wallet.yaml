@@ -89,7 +89,12 @@ variants:
     opens: null
     laptop_access: null
     laptop_fits: null
-    zips: []
+    zips:
+    - words: "Locking YKK AquaGuard zip"
+      basis: page
+      source: pioneer-carry-commuter-zip-wallet
+      read: '2026-12-28'
+      quote: "YKK AquaGuard locking main zipper"
     max_load: null
     hip_belt: null
     load_lifters: null
@@ -140,7 +145,12 @@ variants:
     opens: null
     laptop_access: null
     laptop_fits: null
-    zips: []
+    zips:
+    - words: "Locking YKK AquaGuard zip"
+      basis: page
+      source: pioneer-carry-commuter-zip-wallet
+      read: '2026-12-28'
+      quote: "YKK AquaGuard locking main zipper"
     max_load: null
     hip_belt: null
     load_lifters: null

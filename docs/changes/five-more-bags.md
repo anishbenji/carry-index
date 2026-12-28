@@ -11,11 +11,6 @@
 - "Nylon by maker" adds Pioneer Carry's 3XD and 10XD.
 - The UHMWPE article adds Pioneer Carry's 10XD, and the TX50 of the RAIDE edition.
 - The polyester article adds the TX50 of the RAIDE edition.
-- Eighteen light bags are now listed as Ultralight: the Piorama Adjustable Bag A10, GORUCK Bullet Ruck Classic 15L, Able Carry Thirteen Daybag 13L, Osprey Daylite 13L, Osprey Daylite Plus 20L, Cotopaxi Allpa 18L Daypack, Bellroy Classic Backpack 20L, EVERGOODS MOUNTAIN Panel Loader 22L, Patagonia Black Hole Pack 25L, Almond Oak Travel Backpack V1 25L, Bellroy Venture Grab Pack 27L, Osprey Daylite Expandable Travel Pack 26+6, Cotopaxi Allpa 26L Daypack, Bellroy Lite Travel Pack 30L, Patagonia Black Hole Pack 32L, Osprey Daylite Carry-On Travel Pack 35, Bellroy Lite Travel Pack 38L and Osprey Daylite Carry-On Travel Pack 44.
-- Ten more light bags are now listed as Ultralight: the Topo Designs Commuter Backpack, Daypack Classic, Rover Pack Classic and Rover Pack Mini, TOM BIHN Synapse 25, Smart Alec 2.0 and Techonaut 45, Fjällräven Räven 20 and Skule 28, and Osprey Transporter Roll Top Pack 30L.
-- Two light slings are now listed as Ultralight: the Osprey Daylite Sling and Patagonia Atom Sling 8L.
-- Three more light slings are now listed as Ultralight: the Bellroy Venture Ready Sling 2.5L, Able Carry Core Sling Mini and ALPAKA Flight Sling 2L.
-- The Bellroy Venture Ready Sling 4L is now listed as Ultralight.
-- The Bellroy Lite Tech Kit is now listed as Ultralight.
-- The TOM BIHN Pilot is now listed as Ultralight.
+- 28 light backpacks and duffels are now listed as Ultralight: the Able Carry Thirteen Daybag 13L; Almond Oak Travel Backpack V1 25L; Bellroy Classic Backpack 20L, Venture Grab Pack 27L, Lite Travel Pack 30L and Lite Travel Pack 38L; Cotopaxi Allpa 18L and Allpa 26L Daypacks; EVERGOODS MOUNTAIN Panel Loader 22L; Fjällräven Räven 20 and Skule 28; GORUCK Bullet Ruck Classic 15L; Osprey Daylite 13L, Daylite Plus 20L, Daylite Expandable Travel Pack 26+6, Daylite Carry-On Travel Pack 35, Daylite Carry-On Travel Pack 44 and Transporter Roll Top Pack 30L; Patagonia Black Hole Pack 25L and Black Hole Pack 32L; Piorama Adjustable Bag A10; TOM BIHN Synapse 25, Smart Alec 2.0 and Techonaut 45; and Topo Designs Commuter Backpack, Daypack Classic, Rover Pack Classic and Rover Pack Mini.
+- 8 light slings, pouches and briefcases are now listed as Ultralight: the Able Carry Core Sling Mini; ALPAKA Flight Sling 2L; Bellroy Venture Ready Sling 2.5L, Venture Ready Sling 4L and Lite Tech Kit; Osprey Daylite Sling; Patagonia Atom Sling 8L; and TOM BIHN Pilot.
 - The Db Weigh Lighter Backpack 25L no longer lists load lifters.
