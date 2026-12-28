@@ -134,8 +134,8 @@ test("a section an address names stays in place, and one with no bag left gives 
   await gotoReady(page, "/bags?fabric=nylon&sort=weight-asc#slings");
   const top = () => page.locator("#slings").evaluate((section) => Math.abs(section.getBoundingClientRect().top));
   await expect.poll(top).toBeLessThanOrEqual(1);
-  await gotoReady(page, "/bags?fabric=ultra#totes");
-  await expect(page.locator("#totes")).toBeHidden();
+  await gotoReady(page, "/bags?fabric=ultra#briefcases");
+  await expect(page.locator("#briefcases")).toBeHidden();
   await expect(page.locator("[data-count]")).toBeInViewport();
   expect(await page.evaluate(() => scrollY)).toBe(0);
 });

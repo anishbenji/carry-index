@@ -1,0 +1,188 @@
+model:
+  id: gossamer-gear-aero-jet
+  brand: gossamer-gear
+  label: Aero Jet
+  family: Jet
+  category: backpack
+  sub_styles:
+    - travel-pack
+  carry_modes:
+    - backpack_straps
+    - hand
+  use:
+    - travel
+  build_class: ultralight
+  drawings:
+  - file: drawings/gossamer-gear-aero-jet/sketch/gossamer-gear-aero-jet-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/gossamer-gear-aero-jet/sketch/gossamer-gear-aero-jet-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/gossamer-gear-aero-jet/sketch/gossamer-gear-aero-jet-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/gossamer-gear-aero-jet/sketch/gossamer-gear-aero-jet-sketch-open.svg
+    kind: drawing
+    view: open
+    label: Main compartment
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews: []
+  pitch:
+    text: "A carry-on backpack with a separate compartment for a 17-inch laptop."
+    basis: ours
+    decided: '2026-12-27'
+    source: gossamer-gear-aero-jet
+variants:
+  - id: gossamer-gear-aero-jet-robic
+    name: Aero Jet
+    short_name: 210D recycled ROBIC
+    page: gossamer-gear-aero-jet
+    link:
+      url: https://www.gossamergear.com/products/aero-jet
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell:
+        - robic-210d-recycled
+      shell_as_written: 210D Recycled Robic Nylon (PFAS-Free)
+      lining: 70D Recycled Robic Nylon Liner (PFAS-Free)
+    volume_l: 35
+    weight_g: 1016
+    dims_cm:
+      h: 52.7
+      w: 31.1
+      d: 19.1
+    as_written:
+      weight: 35.9 oz / 1016 g
+      volume: 35 L (excluding exterior stretch mesh pockets)
+      dims: 20.75" / 52.7 cm; 12.25" / 31.12 cm; 7.5" / 19.05 cm
+    laptop:
+      max_in: 17
+    price:
+      amount: 225
+      currency: USD
+      seller: gossamer-gear
+    release: regular
+    colourways:
+      - name: Black
+    made_in: Vietnam
+    warranty: 1 year from purchase, for the buyer, in the United States.
+    checks:
+      - date: '2026-12-10'
+        source: gossamer-gear-aero-jet
+        basis: page
+        method: Maker product page, US prices
+        fields:
+          - name
+          - volume_l
+          - weight_g
+          - dims_cm
+          - fabric.shell
+          - fabric.lining
+          - price
+          - colourways
+          - laptop
+          - made_in
+      - date: '2026-12-10'
+        source: gossamer-gear-warranty
+        basis: page
+        method: Maker warranty page
+        fields:
+          - warranty
+      - date: '2026-12-27'
+        source: gossamer-gear-aero-jet
+        basis: page
+        method: Stock on the maker's US product page
+        fields:
+          - colourways
+        note: The page listed this version as in stock on 27 Dec 2026.
+    units:
+      weight:
+        metric:
+          g: 1016
+          from: maker
+        imperial:
+          lb: 2.24
+          shown: 35.9 oz
+          from: maker
+      dims:
+        metric:
+          cm:
+            - 52.7
+            - 31.1
+            - 19.1
+          from: maker
+        imperial:
+          in:
+            - 20.75
+            - 12.25
+            - 7.5
+          from: maker
+    card:
+      opens:
+        value: clamshell_flat
+        words: Unzips fully and opens flat
+        basis: ours
+        decided: '2026-12-27'
+        looked_at:
+          - gossamer-gear-aero-jet
+      laptop_access:
+        value: own_compartment
+        basis: page
+        source: gossamer-gear-aero-jet
+        read: '2026-12-10'
+        quote: fits a 17-inch laptop in the dedicated tech compartment
+      laptop_fits: null
+      zips: []
+      max_load: null
+      hip_belt:
+        value: attachment_points
+        basis: page
+        source: gossamer-gear-aero-jet
+        read: '2026-12-10'
+        quote: Fastbelt attachment points
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets:
+        value:
+          count: 2
+          kind: external
+        basis: page
+        source: gossamer-gear-aero-jet
+        read: '2026-12-10'
+        quote: Dual side pockets that can fit an extra large water bottle
+      hidden_pocket:
+        value: true
+        basis: page
+        source: gossamer-gear-aero-jet
+        read: '2026-12-10'
+        quote: Hidden zippered security pocket with RFID-blocking technology
+      luggage_pass_through:
+        value: true
+        basis: page
+        source: gossamer-gear-aero-jet
+        read: '2026-12-10'
+        quote: Luggage pass through for a rolling suitcase
+features:
+  - id: gossamer-gear-aero-jet-feature
+    text: "Tuck an AirTag into the top corner of the mesh pocket in the laptop compartment."
+    scope: design
+    status: approved
+    sources:
+      - gossamer-gear-aero-jet
+    applies_to:
+      - gossamer-gear-aero-jet-robic
+claims: []

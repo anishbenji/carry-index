@@ -762,8 +762,17 @@ test("up to five bags stay highlighted and listed in either unit, through filter
   const compare = plot.getByRole("button", { name: "Add to compare" });
   const listed = plot.getByRole("button", { name: /^Remove / });
   await expect(compare).toHaveAttribute("aria-disabled", "true");
-  const options = await pick.locator("option").evaluateAll((os) => os.map((o) => (o as HTMLOptionElement).value));
-  const six = [3, 10, 17, 24, 31, 38].map((i) => options[i] ?? "");
+  // By name, so a new bag never swaps one of them for another whose mark lies on its neighbour's.
+  const six = await Promise.all(
+    [
+      "Able Carry Max Backpack 30L",
+      "Aer Day Pack 3",
+      "Aer Tech Pack 3",
+      "ALPAKA Traverse Backpack 30L",
+      "Bellroy Transit Workpack Pro 22L",
+      "Cotopaxi Allpa 26L Daypack",
+    ].map(async (name) => (await pick.locator("option").getByText(name, { exact: true }).getAttribute("value")) ?? ""),
+  );
   for (const [i, id] of six.slice(0, 5).entries()) {
     await pick.selectOption(id);
     const details = await plot.locator("output").textContent();

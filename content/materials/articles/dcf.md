@@ -48,6 +48,8 @@ From Hyperlite Mountain Gear's name map [^12][^13]. Dyneema's Fabric Finder has 
 
 **Hybrid shop names.** On 23 Oct 2026, Ripstop by the Roll sold Hybrid 3.2 as "2.92 oz Hybrid". It weighs 108 g/m² [^8][^14]. The shop's "5.0 oz Hybrid" is Dyneema Hybrid 5.1, with a 150D polyester face [^11][^15]. Dyneema Hybrid 5.0 has a 70D nylon face [^10]. Product codes such as CT9HK.18/wov.6 identify the grade.
 
+One version of DSPTCH's [Cinch Tote 25L](/bags/dsptch-cinch-tote-25l) uses a "5.0 oz Dyneema Composite Fabric" *(maker claim)* [^39].
+
 ## Dyneema composite weight, tear, puncture and hydrostatic head {#numbers}
 
 > **How these were tested** Dyneema uses the same methods for every grade, and they aren't the ones the pack-laminate makers use [^8]. Mil-C-21189 10.2.4 gives a single slit-tear result. ASTM F1342 Probe B measures puncture. AATCC 127 measures hydrostatic head in mm. On 23 Oct 2026, Dyneema said it runs Taber and Martindale abrasion tests but gave no results for any grade [^16][^17].

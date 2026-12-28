@@ -1,0 +1,255 @@
+model:
+  id: dsptch-corpsware-market-tote-20l
+  brand: dsptch
+  label: Corpsware Market Tote
+  family: Corpsware Market Tote
+  category: tote
+  carry_modes:
+    - shoulder
+  use:
+    - edc
+  build_class: structured
+  drawings:
+  - file: drawings/dsptch-corpsware-market-tote-20l/sketch/dsptch-corpsware-market-tote-20l-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/dsptch-corpsware-market-tote-20l/sketch/dsptch-corpsware-market-tote-20l-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/dsptch-corpsware-market-tote-20l/sketch/dsptch-corpsware-market-tote-20l-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/dsptch-corpsware-market-tote-20l/sketch/dsptch-corpsware-market-tote-20l-sketch-side.svg
+    kind: drawing
+    view: side
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/dsptch-corpsware-market-tote-20l/sketch/dsptch-corpsware-market-tote-20l-sketch-open.svg
+    kind: drawing
+    view: open
+    label: Main compartment
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews:
+    - source: brooks-review-dsptch-corpsware-market-tote
+      covers: Likes the fabric and the size. Critical of the strap, the hook closure and the front pocket. 16 May
+        2025.
+      used_for: []
+  pitch:
+    text: "A market tote with a shoulder strap on one side so you can load it with both hands."
+    basis: ours
+    decided: '2026-12-27'
+    source: dsptch-corpsware-market-tote
+variants:
+  - id: dsptch-corpsware-market-tote-20l-cotton-duck
+    name: Corpsware Market Tote - Cotton Duck
+    short_name: Cotton duck
+    page: dsptch-corpsware-market-tote
+    link:
+      url: https://www.dsptch.com/products/corpsware-market-tote
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell:
+        - cotton-duck-12oz
+      shell_as_written: 12 oz Cotton Duck Fabric
+      other: Aluminium buckles and hook; seatbelt nylon and herringbone polyester strap webbing
+    volume_l: 20
+    weight_g: 539
+    dims_cm:
+      h: 31.8
+      w: 40.6
+      d: 17.8
+    as_written:
+      weight: 1 lb 3 oz
+      volume: 20L
+      dims: 12.5" H x 16" W x 7" D
+    shoulder_strap:
+      cm:
+        - 86.4
+        - 127
+      in:
+        - 34
+        - 50
+    price:
+      amount: 148
+      currency: USD
+      seller: dsptch
+    release: regular
+    colourways:
+      - name: Black
+      - name: Olive
+    made_in: USA
+    checks:
+      - date: '2026-12-27'
+        source: dsptch-corpsware-market-tote
+        basis: page
+        method: Maker product page, US prices
+        fields:
+          - name
+          - volume_l
+          - weight_g
+          - dims_cm
+          - fabric.shell
+          - price
+          - colourways
+          - shoulder_strap
+          - made_in
+    units:
+      weight:
+        metric:
+          g: 539
+          from: converted
+        imperial:
+          lb: 1.19
+          shown: 1 lb 3 oz
+          from: maker
+      dims:
+        metric:
+          cm:
+            - 31.8
+            - 40.6
+            - 17.8
+          from: converted
+        imperial:
+          in:
+            - 12.5
+            - 16
+            - 7
+          from: maker
+    card:
+      opens:
+        value: top
+        words: Open top with a hook closure
+        basis: ours
+        decided: '2026-12-27'
+        looked_at:
+          - dsptch-corpsware-market-tote
+      laptop_access: null
+      laptop_fits: null
+      zips: []
+      max_load: null
+      hip_belt: null
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets: null
+      hidden_pocket: null
+      luggage_pass_through: null
+  - id: dsptch-corpsware-market-tote-20l-bulgarian-twill
+    name: Corpsware Market Tote - Bulgarian Twill
+    short_name: Bulgarian twill
+    page: dsptch-corpsware-market-tote-bulgarian-twill
+    link:
+      url: https://www.dsptch.com/products/corpsware-market-tote-bulgarian-twill
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell:
+        - cotton-bulgarian-twill-335gsm
+      shell_as_written: 100% Cotton Bulgarian Military double weave twill (335 gsm)
+      other: Aluminium buckles and hook; seatbelt nylon and herringbone polyester strap webbing
+    volume_l: 20
+    weight_g: 482
+    dims_cm:
+      h: 31.8
+      w: 40.6
+      d: 17.8
+    as_written:
+      weight: 1 lb 1 oz
+      volume: 20L
+      dims: 12.5" H x 16" W x 7" D
+    shoulder_strap:
+      cm:
+        - 86.4
+        - 127
+      in:
+        - 34
+        - 50
+    price:
+      amount: 158
+      currency: USD
+      seller: dsptch
+    release: regular
+    colourways:
+      - name: Russet Brown
+      - name: Spruce
+    made_in: USA
+    checks:
+      - date: '2026-12-27'
+        source: dsptch-corpsware-market-tote-bulgarian-twill
+        basis: page
+        method: Maker product page, US prices
+        fields:
+          - name
+          - volume_l
+          - weight_g
+          - dims_cm
+          - fabric.shell
+          - price
+          - colourways
+          - shoulder_strap
+          - made_in
+    units:
+      weight:
+        metric:
+          g: 482
+          from: converted
+        imperial:
+          lb: 1.06
+          shown: 1 lb 1 oz
+          from: maker
+      dims:
+        metric:
+          cm:
+            - 31.8
+            - 40.6
+            - 17.8
+          from: converted
+        imperial:
+          in:
+            - 12.5
+            - 16
+            - 7
+          from: maker
+    card:
+      opens:
+        value: top
+        words: Open top with a hook closure
+        basis: ours
+        decided: '2026-12-27'
+        looked_at:
+          - dsptch-corpsware-market-tote-bulgarian-twill
+      laptop_access: null
+      laptop_fits: null
+      zips: []
+      max_load: null
+      hip_belt: null
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets: null
+      hidden_pocket: null
+      luggage_pass_through: null
+features:
+  - id: dsptch-corpsware-market-tote-20l-feature
+    text: "Pull the cords at the sides to take in the slack around a small load."
+    scope: design
+    status: approved
+    sources:
+      - dsptch-corpsware-market-tote
+      - dsptch-corpsware-market-tote-bulgarian-twill
+    applies_to:
+      - dsptch-corpsware-market-tote-20l-cotton-duck
+      - dsptch-corpsware-market-tote-20l-bulgarian-twill
+claims: []

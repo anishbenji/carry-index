@@ -1,0 +1,174 @@
+model:
+  id: tomtoc-techpack-t73-x-pac-28l
+  brand: tomtoc
+  label: TechPack-T73 X-Pac Laptop Backpack 28L
+  family: TechPack-T73
+  category: backpack
+  sub_styles:
+    - daypack
+  carry_modes:
+    - backpack_straps
+    - hand
+  use:
+    - edc
+  build_class: structured
+  drawings:
+  - file: drawings/tomtoc-techpack-t73-x-pac-28l/sketch/tomtoc-techpack-t73-x-pac-28l-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/tomtoc-techpack-t73-x-pac-28l/sketch/tomtoc-techpack-t73-x-pac-28l-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/tomtoc-techpack-t73-x-pac-28l/sketch/tomtoc-techpack-t73-x-pac-28l-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/tomtoc-techpack-t73-x-pac-28l/sketch/tomtoc-techpack-t73-x-pac-28l-sketch-side.svg
+    kind: drawing
+    view: side
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/tomtoc-techpack-t73-x-pac-28l/sketch/tomtoc-techpack-t73-x-pac-28l-sketch-open.svg
+    kind: drawing
+    view: open
+    label: Main compartment
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews: []
+  pitch:
+    text: "A roomy backpack for commuting with a laptop up to 16 inches."
+    basis: ours
+    decided: '2026-12-27'
+    source: tomtoc-techpack-t73-x-pac-28l
+variants:
+  - id: tomtoc-techpack-t73-x-pac-28l-x-pac
+    name: TechPack-T73 X-Pac Laptop Backpack 28L
+    short_name: X-Pac and 1680D nylon
+    page: tomtoc-techpack-t73-x-pac-28l
+    link:
+      url: https://www.tomtoc.com/products/techpack-h73-x-pac-laptop-backpack
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell:
+        - nylon-1680d
+        - x-pac-grade-not-stated
+      listed_as:
+        - nylon
+        - x-pac
+      shell_as_written: X-Pac® front panel; PFAS-free 1680D nylon body
+    volume_l: 28
+    weight_g: 1540
+    dims_cm:
+      h: 47
+      w: 31
+      d: 17.5
+    as_written:
+      weight: 3.40 lbs (1540 g)
+      volume: 28L
+      dims: 'Height: 18.50" (47.0 cm) · Width: 12.20" (31.0 cm) · Depth: 6.89" (17.5 cm)'
+    laptop:
+      max_in: 16
+    price:
+      amount: 204.99
+      currency: USD
+      seller: tomtoc
+    release: regular
+    colourways:
+      - name: Black
+    warranty: 1 year, or 2 years if the bag is registered.
+    checks:
+      - date: '2026-12-10'
+        source: tomtoc-techpack-t73-x-pac-28l
+        basis: page
+        method: Maker product page, US prices
+        fields:
+          - name
+          - volume_l
+          - weight_g
+          - dims_cm
+          - fabric.shell
+          - price
+          - colourways
+          - laptop
+      - date: '2026-12-26'
+        source: tomtoc-warranty
+        basis: page
+        method: 'Maker warranty policy: one year from purchase, two when the product is registered'
+        fields:
+          - warranty
+    units:
+      weight:
+        metric:
+          g: 1540
+          from: maker
+        imperial:
+          lb: 3.4
+          from: maker
+      dims:
+        metric:
+          cm:
+            - 47
+            - 31
+            - 17.5
+          from: maker
+        imperial:
+          in:
+            - 18.5
+            - 12.2
+            - 6.89
+          from: maker
+    card:
+      opens:
+        value: top
+        words: Top
+        basis: page
+        source: tomtoc-techpack-t73-x-pac-28l
+        read: '2026-12-10'
+        quote: Spacious 28L top-loading main compartment
+      laptop_access:
+        value: own_compartment
+        basis: page
+        source: tomtoc-techpack-t73-x-pac-28l
+        read: '2026-12-10'
+        quote: Dedicated tech compartment for organized device storage
+      laptop_fits: null
+      zips:
+        - words: Water-resistant YKK zips help protect stored devices
+          basis: page
+          source: tomtoc-techpack-t73-x-pac-28l
+          read: '2026-12-10'
+          quote: Water-resistant YKK zippers help protect stored devices
+      max_load: null
+      hip_belt: null
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets: null
+      hidden_pocket: null
+      luggage_pass_through:
+        value: true
+        basis: page
+        source: tomtoc-techpack-t73-x-pac-28l
+        read: '2026-12-10'
+        quote: Luggage pass-through simplifies travel with suitcases
+features:
+  - id: tomtoc-techpack-t73-x-pac-28l-feature
+    text: "A strap across the back lets you wheel the backpack on your suitcase."
+    scope: design
+    status: approved
+    sources:
+      - tomtoc-techpack-t73-x-pac-28l
+    applies_to:
+      - tomtoc-techpack-t73-x-pac-28l-x-pac
+claims: []

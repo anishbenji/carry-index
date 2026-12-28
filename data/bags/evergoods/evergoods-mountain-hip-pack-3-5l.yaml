@@ -1,0 +1,151 @@
+model:
+  id: evergoods-mountain-hip-pack-3-5l
+  brand: evergoods
+  label: MOUNTAIN Hip Pack 3.5L
+  family: MOUNTAIN Hip Pack
+  category: hip-pack
+  sub_styles:
+    - waist-pack
+  carry_modes:
+    - waist
+    - shoulder
+  use:
+    - edc
+    - outdoor
+  build_class: structured
+  drawings:
+  - file: drawings/evergoods-mountain-hip-pack-3-5l/sketch/evergoods-mountain-hip-pack-3-5l-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/evergoods-mountain-hip-pack-3-5l/sketch/evergoods-mountain-hip-pack-3-5l-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/evergoods-mountain-hip-pack-3-5l/sketch/evergoods-mountain-hip-pack-3-5l-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews:
+    - source: pack-hacker-evergoods-mountain-hip-pack-3-5l
+      covers: Compares it with the 2L Civic Access Pouch in shape. Lists 0.94 lb. Updated 12 Jun 2026.
+      used_for: []
+    - source: packwisegear-evergoods-mountain-hip-pack-3-5l
+      covers: Travel tested. Filling the front pocket takes about half of the main pocket.
+      used_for: []
+  pitch:
+    text: "A hip pack you can also wear as a sling on the trail."
+    basis: ours
+    decided: '2026-12-27'
+    source: evergoods-mountain-hip-pack-3-5l
+variants:
+  - id: evergoods-mountain-hip-pack-3-5l-nylon-420d
+    name: MOUNTAIN Hip Pack 3.5L
+    short_name: 420D nylon
+    page: evergoods-mountain-hip-pack-3-5l
+    link:
+      url: https://evergoods.us/products/mountain-hip-pack-3-5l
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell:
+        - nylon-420d-high-tenacity
+      shell_as_written: 420d HT nylon 6,6 with PU coating
+      lining: 210d HT nylon 6,6 HT with PU coating on back and silicone finish on the face
+      lining_material: evergoods-210d-plain-weave-nylon
+      other: 'YKK #10RC and #8RC zippers with DWR finish'
+    volume_l: 3.5
+    weight_g: 414
+    dims_cm:
+      h: 17.1
+      w: 40.6
+      d: 11.4
+    as_written:
+      weight: 14.6 oz | 414g
+      volume: MOUNTAIN Hip Pack 3.5L
+      dims: 16"L x 6.75"W x 4.5"H | 40.6L x 17.1W x 11.4H
+    price:
+      amount: 119
+      currency: USD
+      seller: evergoods
+    release: regular
+    colourways:
+      - name: Solution Dyed Black
+    warranty: Lifetime warranty
+    checks:
+      - date: '2026-12-27'
+        source: evergoods-mountain-hip-pack-3-5l
+        basis: page
+        method: Maker product page, US prices
+        fields:
+          - name
+          - volume_l
+          - weight_g
+          - dims_cm
+          - fabric.shell
+          - fabric.lining
+          - price
+          - colourways
+          - warranty
+    units:
+      weight:
+        metric:
+          g: 414
+          from: maker
+        imperial:
+          lb: 0.91
+          shown: 14.6 oz
+          from: maker
+      dims:
+        metric:
+          cm:
+            - 17.1
+            - 40.6
+            - 11.4
+          from: maker
+        imperial:
+          in:
+            - 6.75
+            - 16
+            - 4.5
+          from: maker
+    card:
+      opens:
+        value: top
+        words: Two zips across the top, one per compartment
+        basis: ours
+        decided: '2026-12-27'
+        looked_at:
+          - evergoods-mountain-hip-pack-3-5l
+      laptop_access: null
+      laptop_fits: null
+      zips:
+        - words: 'YKK #10RC and #8RC with DWR finish'
+          basis: page
+          source: evergoods-mountain-hip-pack-3-5l
+          read: '2026-12-27'
+          quote: 'YKK #10RC and #8RC with DWR finish'
+      max_load: null
+      hip_belt: null
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets: null
+      hidden_pocket: null
+      luggage_pass_through: null
+features:
+  - id: evergoods-mountain-hip-pack-3-5l-feature
+    text: "An outside sleeve takes a small jacket or wet gear."
+    scope: design
+    status: approved
+    sources:
+      - evergoods-mountain-hip-pack-3-5l
+    applies_to:
+      - evergoods-mountain-hip-pack-3-5l-nylon-420d
+claims: []

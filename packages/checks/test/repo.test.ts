@@ -67,6 +67,7 @@ describe("size budgets", () => {
 
   const LISTING_CEILING = 40_000;
   const BAG_CEILING = 16_000;
+  const NYLON_MAKERS_CEILING = 18_000;
   const CONTENT_CEILING = 14_000;
 
   /**
@@ -79,7 +80,13 @@ describe("size budgets", () => {
       ...problems,
       ...pages.flatMap(({ path, type, budget }) => {
         const ceiling =
-          path === "backpacks/uhmwpe.html" ? LISTING_CEILING : path.startsWith("bags/") ? BAG_CEILING : CONTENT_CEILING;
+          path === "backpacks/uhmwpe.html"
+            ? LISTING_CEILING
+            : path === "fabrics/nylon-makers.html"
+              ? NYLON_MAKERS_CEILING
+              : path.startsWith("bags/")
+                ? BAG_CEILING
+                : CONTENT_CEILING;
         return budget > ceiling ? [`${path}: ${type} allows ${budget} B`] : [];
       }),
     ];
@@ -170,6 +177,16 @@ describe("size budgets", () => {
     const looseBag = { ...budgets, routeTypes: { ...budgets.routeTypes, bag: { ...bag, html: 16_001 } } };
     expect(adr0017Problems(looseBag)).toEqual(["bag: html is 16001, ADR-0017 sets 16000"]);
     expect(ceilingGaps(looseBag, ["bags/x.html"])).toEqual(["bags/x.html: bag allows 16001 B"]);
+    const nylonMakers = budgets.routeTypes["nylon-makers"];
+    if (nylonMakers === undefined) throw new Error("no nylon-makers route type");
+    const looseNylonMakers = {
+      ...budgets,
+      routeTypes: { ...budgets.routeTypes, "nylon-makers": { ...nylonMakers, html: 18_001 } },
+    };
+    expect(adr0017Problems(looseNylonMakers)).toEqual(["nylon-makers: html is 18001, ADR-0017 sets 18000"]);
+    expect(ceilingGaps(looseNylonMakers, ["fabrics/nylon-makers.html"])).toEqual([
+      "fabrics/nylon-makers.html: nylon-makers allows 18001 B",
+    ]);
     const item = budgets.routeTypes.item;
     if (item === undefined) throw new Error("no item route type");
     const looseItem = { ...budgets, routeTypes: { ...budgets.routeTypes, item: { ...item, html: 15_000 } } };
@@ -191,6 +208,20 @@ describe("size budgets", () => {
     expect(pageBudgets(moved, ["404.html"]).problems).toEqual([]);
     expect(adr0017Problems(moved)).toEqual([]);
     expect(ceilingGaps(moved, ["404.html"])).toEqual(["404.html: listing allows 39999 B"]);
+    const { learn, "nylon-makers": nylonMakers } = budgets.routeTypes;
+    if (learn === undefined || nylonMakers === undefined) throw new Error("no learn or nylon-makers route type");
+    const neighbour = {
+      ...budgets,
+      routeTypes: {
+        ...budgets.routeTypes,
+        learn: { ...learn, pages: learn.pages.filter((page) => page !== "fabrics.html") },
+        "nylon-makers": { ...nylonMakers, pages: [...nylonMakers.pages, "fabrics.html"] },
+      },
+    };
+    expect(adr0017Problems(neighbour)).toEqual([
+      "nylon-makers: pages is fabrics/nylon-makers.html,fabrics.html, ADR-0017 sets fabrics/nylon-makers.html",
+    ]);
+    expect(ceilingGaps(neighbour, ["fabrics.html"])).toEqual(["fabrics.html: nylon-makers allows 18000 B"]);
   });
 });
 

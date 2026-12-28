@@ -1,0 +1,146 @@
+model:
+  id: bellroy-classic-backpack-20l
+  brand: bellroy
+  label: Classic Backpack 20L
+  family: Classic Backpack
+  category: backpack
+  sub_styles: [daypack]
+  carry_modes: [backpack_straps, hand]
+  use: [edc]
+  build_class: structured
+  drawings:
+  - file: drawings/bellroy-classic-backpack-20l/sketch/bellroy-classic-backpack-20l-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/bellroy-classic-backpack-20l/sketch/bellroy-classic-backpack-20l-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/bellroy-classic-backpack-20l/sketch/bellroy-classic-backpack-20l-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/bellroy-classic-backpack-20l/sketch/bellroy-classic-backpack-20l-sketch-open.svg
+    kind: drawing
+    view: open
+    label: Front panel open
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews:
+  - source: nomads-nation-bellroy-classic-backpack-third-edition
+    covers: "Nomads Nation says it carries like a 16 to 18 litre pack."
+    used_for: []
+  pitch:
+    text: "A backpack for commuting with a laptop up to 16 inches."
+    basis: ours
+    decided: '2026-12-27'
+    source: bellroy-classic-backpack-20l
+variants:
+- id: bellroy-classic-backpack-20l-canva-weave
+  name: Classic Backpack 20L
+  page: bellroy-classic-backpack-20l
+  link:
+    url: https://bellroy.com/products/classic-backpack
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell:
+    - canva-weave
+    shell_as_written: Canva Weave
+  volume_l: 20
+  weight_g: 700
+  dims_cm:
+    h: 43
+    w: 35
+    d: 15
+  as_written:
+    weight: 24.7oz
+    volume: 20L
+    dims: "External Dimensions 16.9 × 13.8 × 5.9in"
+  shoulder_strap:
+    cm: [48, 82]
+    in: [18.9, 32.3]
+  laptop:
+    max_in: 16
+  units:
+    weight:
+      metric: { g: 700, from: maker }
+      imperial: { lb: 1.54, shown: 24.7 oz, from: maker }
+    dims:
+      metric: { cm: [43, 35, 15], from: maker }
+      imperial: { in: [16.9, 13.8, 5.9], from: maker }
+  price:
+    amount: 145
+    currency: USD
+    seller: bellroy
+  warranty: Bellroy covers faults in materials and workmanship for 6 years.
+  colourways:
+  - name: Black
+    shell: canva-weave
+  - name: Camel
+    shell: canva-weave
+  - name: Indigo
+    shell: canva-weave
+  - name: Olive
+    shell: canva-weave
+  - name: Steel
+    shell: canva-weave
+  checks:
+  - date: '2026-12-27'
+    source: bellroy-classic-backpack-20l
+    basis: page
+    method: "Maker page for this size in the US view (oz, inches, USD), and the catalogue record behind that page for style BCBD (g, cm). Unlabelled dimensions read as H × W × D."
+    fields:
+    - name
+    - fabric.shell
+    - volume_l
+    - weight_g
+    - dims_cm
+    - price
+    - warranty
+    - colourways
+    - shoulder_strap
+    - laptop
+    note: "US prices: Full price $145, every colour; Indigo is marked down to $99, with $145 struck through. Stock: Black out of stock; the rest in stock. The maker does not state denier, coating, lining fabric or country of make."
+  card:
+    opens:
+      value: front_panel
+      words: "Drop-down front panel"
+      basis: page
+      source: bellroy-classic-backpack-20l
+      read: '2026-12-27'
+      quote: "Drop-down zip opening for easy packing"
+    laptop_access: null
+    laptop_fits: null
+    zips: []
+    max_load: null
+    hip_belt: null
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets: null
+    hidden_pocket: null
+    luggage_pass_through:
+      value: true
+      basis: page
+      source: bellroy-classic-backpack-20l
+      read: '2026-12-27'
+      quote: "Horizontal luggage pass-through"
+features:
+- id: bellroy-classic-backpack-20l-feature
+  text: "Slip an AirTag into the label inside the bag so it stays put."
+  scope: design
+  status: approved
+  sources:
+  - bellroy-classic-backpack-20l
+  applies_to:
+  - bellroy-classic-backpack-20l-canva-weave
+claims: []

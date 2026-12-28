@@ -1,0 +1,247 @@
+model:
+  id: bellroy-tokyo-work-bag-20l
+  brand: bellroy
+  label: Tokyo Work Bag 20L
+  family: Tokyo Work Bag
+  category: briefcase
+  category_reason: Bellroy names it a work bag and its page title says messenger; it is a laptop case built for hand carry first.
+  sub_styles: [soft-briefcase]
+  carry_modes: [hand, shoulder]
+  use: [edc]
+  build_class: structured
+  drawings:
+  - file: drawings/bellroy-tokyo-work-bag-20l/sketch/bellroy-tokyo-work-bag-20l-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/bellroy-tokyo-work-bag-20l/sketch/bellroy-tokyo-work-bag-20l-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/bellroy-tokyo-work-bag-20l/sketch/bellroy-tokyo-work-bag-20l-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/bellroy-tokyo-work-bag-20l/sketch/bellroy-tokyo-work-bag-20l-sketch-open.svg
+    kind: drawing
+    view: open
+    label: Main compartment
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews:
+  - source: nomads-nation-bellroy-tokyo-work-bag
+    covers: "Nomads Nation says packing it feels closer to 15 litres."
+    used_for: []
+  pitch:
+    text: "A briefcase for commuting with a laptop up to 16 inches."
+    basis: ours
+    decided: '2026-12-27'
+    source: bellroy-tokyo-work-bag-20l
+variants:
+- id: bellroy-tokyo-work-bag-20l-baida-nylon
+  name: Tokyo Work Bag 20L
+  short_name: Baida Nylon
+  page: bellroy-tokyo-work-bag-20l
+  link:
+    url: https://bellroy.com/products/tokyo-work-bag
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell:
+    - baida-nylon
+    shell_as_written: Baida Nylon
+  volume_l: 20
+  weight_g: 880
+  dims_cm:
+    h: 36
+    w: 45
+    d: 12
+  as_written:
+    weight: 31oz
+    volume: 20L
+    dims: "External Dimensions 14.2 × 17.7 × 4.7in"
+  shoulder_strap:
+    cm: [87, 131]
+    in: [34.3, 51.6]
+  laptop:
+    max_in: 16
+  units:
+    weight:
+      metric: { g: 880, from: maker }
+      imperial: { lb: 1.94, shown: 31 oz, from: maker }
+    dims:
+      metric: { cm: [36, 45, 12], from: maker }
+      imperial: { in: [14.2, 17.7, 4.7], from: maker }
+  price:
+    amount: 199
+    currency: USD
+    seller: bellroy
+  warranty: Bellroy covers faults in materials and workmanship for 6 years.
+  colourways:
+  - name: Everglade
+    shell: baida-nylon
+  - name: Raven
+    shell: baida-nylon
+  checks:
+  - date: '2026-12-27'
+    source: bellroy-tokyo-work-bag-20l
+    basis: page
+    method: "Maker page for this size in the US view (oz, inches, USD), and the catalogue record behind that page for style BKWA (g, cm). Unlabelled dimensions read as H × W × D."
+    fields:
+    - name
+    - fabric.shell
+    - volume_l
+    - weight_g
+    - dims_cm
+    - price
+    - warranty
+    - colourways
+    - shoulder_strap
+    - laptop
+    note: "US prices: Full price $199, every colour; none marked down. Stock: every colour in stock. Bellroy's catalogue describes this fabric as uncoated. The maker does not state denier, lining fabric or country of make."
+  card:
+    opens: null
+    laptop_access: null
+    laptop_fits: null
+    zips:
+    - words: "Water-resistant main zip"
+      basis: page
+      source: bellroy-tokyo-work-bag-20l
+      read: '2026-12-27'
+      quote: "Water-resistant main zipper"
+    max_load: null
+    hip_belt: null
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets:
+      value:
+        count: 1
+        kind: external
+      basis: page
+      source: bellroy-tokyo-work-bag-20l
+      read: '2026-12-27'
+      quote: "Side water bottle pocket"
+    hidden_pocket:
+      value: true
+      basis: page
+      source: bellroy-tokyo-work-bag-20l
+      read: '2026-12-27'
+      quote: "Hidden rear document pocket"
+    luggage_pass_through:
+      value: true
+      basis: page
+      source: bellroy-tokyo-work-bag-20l
+      read: '2026-12-27'
+      quote: "Luggage pass-through slides over a suitcase handle"
+- id: bellroy-tokyo-work-bag-20l-nova-nylon
+  name: Tokyo Work Bag 20L
+  short_name: Nova Nylon
+  page: bellroy-tokyo-work-bag-20l
+  link:
+    url: https://bellroy.com/products/tokyo-work-bag
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell:
+    - nova-nylon
+    shell_as_written: Nova Nylon
+  volume_l: 20
+  weight_g: 880
+  dims_cm:
+    h: 36
+    w: 45
+    d: 12
+  as_written:
+    weight: 31oz
+    volume: 20L
+    dims: "External Dimensions 14.2 × 17.7 × 4.7in"
+  shoulder_strap:
+    cm: [87, 131]
+    in: [34.3, 51.6]
+  laptop:
+    max_in: 16
+  units:
+    weight:
+      metric: { g: 880, from: maker }
+      imperial: { lb: 1.94, shown: 31 oz, from: maker }
+    dims:
+      metric: { cm: [36, 45, 12], from: maker }
+      imperial: { in: [14.2, 17.7, 4.7], from: maker }
+  price:
+    amount: 199
+    currency: USD
+    seller: bellroy
+  warranty: Bellroy covers faults in materials and workmanship for 6 years.
+  colourways:
+  - name: Navy
+    shell: nova-nylon
+  checks:
+  - date: '2026-12-27'
+    source: bellroy-tokyo-work-bag-20l
+    basis: page
+    method: "Maker page for this size in the US view (oz, inches, USD), and the catalogue record behind that page for style BKWA (g, cm). Unlabelled dimensions read as H × W × D."
+    fields:
+    - name
+    - fabric.shell
+    - volume_l
+    - weight_g
+    - dims_cm
+    - price
+    - warranty
+    - colourways
+    - shoulder_strap
+    - laptop
+    note: "US prices: Full price $199, every colour; none marked down. Stock: every colour in stock. The maker does not state denier, coating, lining fabric or country of make."
+  card:
+    opens: null
+    laptop_access: null
+    laptop_fits: null
+    zips:
+    - words: "Water-resistant main zip"
+      basis: page
+      source: bellroy-tokyo-work-bag-20l
+      read: '2026-12-27'
+      quote: "Water-resistant main zipper"
+    max_load: null
+    hip_belt: null
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets:
+      value:
+        count: 1
+        kind: external
+      basis: page
+      source: bellroy-tokyo-work-bag-20l
+      read: '2026-12-27'
+      quote: "Side water bottle pocket"
+    hidden_pocket:
+      value: true
+      basis: page
+      source: bellroy-tokyo-work-bag-20l
+      read: '2026-12-27'
+      quote: "Hidden rear document pocket"
+    luggage_pass_through:
+      value: true
+      basis: page
+      source: bellroy-tokyo-work-bag-20l
+      read: '2026-12-27'
+      quote: "Luggage pass-through slides over a suitcase handle"
+features:
+- id: bellroy-tokyo-work-bag-20l-feature
+  text: "A hidden pocket at the back keeps documents out of sight when you open the bag."
+  scope: design
+  status: approved
+  sources:
+  - bellroy-tokyo-work-bag-20l
+  applies_to:
+  - bellroy-tokyo-work-bag-20l-baida-nylon
+  - bellroy-tokyo-work-bag-20l-nova-nylon
+claims: []

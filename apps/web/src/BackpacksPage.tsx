@@ -366,11 +366,12 @@ export function BackpacksPage(props: {
                 class={props.plot.short ? "short" : undefined}
               >
                 <div class="plot-controls" inert>
-                  <b></b>
-                  <button type="button" hidden>
-                    Clear filters
-                  </button>
-                  <br />
+                  <div>
+                    <b></b>
+                    <button type="button" hidden>
+                      Clear filters
+                    </button>
+                  </div>
                   <select aria-label="Find a bag"></select>
                   <div class="held"></div>
                   <output aria-live="polite">

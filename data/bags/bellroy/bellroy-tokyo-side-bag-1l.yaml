@@ -1,0 +1,196 @@
+model:
+  id: bellroy-tokyo-side-bag-1l
+  brand: bellroy
+  label: Tokyo Side Bag 1L
+  family: Tokyo Side Bag
+  category: crossbody
+  sub_styles: [mini-crossbody]
+  carry_modes: [shoulder]
+  use: [edc]
+  build_class: structured
+  drawings:
+  - file: drawings/bellroy-tokyo-side-bag-1l/sketch/bellroy-tokyo-side-bag-1l-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/bellroy-tokyo-side-bag-1l/sketch/bellroy-tokyo-side-bag-1l-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/bellroy-tokyo-side-bag-1l/sketch/bellroy-tokyo-side-bag-1l-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/bellroy-tokyo-side-bag-1l/sketch/bellroy-tokyo-side-bag-1l-sketch-open.svg
+    kind: drawing
+    view: open
+    label: Both compartments
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews:
+  - source: pack-hacker-bellroy-tokyo-side-bag
+    covers: "Pack Hacker says it feels as if it holds more than 1 litre once the base opens out."
+    used_for: []
+  pitch:
+    text: "A small shoulder bag for keeping loose items in separate compartments."
+    basis: ours
+    decided: '2026-12-27'
+    source: bellroy-tokyo-side-bag-1l
+variants:
+- id: bellroy-tokyo-side-bag-1l-baida-nylon
+  name: Tokyo Side Bag 1L
+  short_name: Baida Nylon
+  page: bellroy-tokyo-side-bag-1l
+  link:
+    url: https://bellroy.com/products/tokyo-side-bag
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell:
+    - baida-nylon
+    shell_as_written: Baida Nylon
+  volume_l: 1
+  weight_g: 239
+  dims_cm:
+    h: 16
+    w: 22
+    d: 6
+  as_written:
+    weight: 8.4oz
+    volume: 1L
+    dims: "External Dimensions 6.3 × 8.7 × 2.4in"
+  shoulder_strap:
+    cm: [85, 144]
+    in: [33.5, 56.7]
+  units:
+    weight:
+      metric: { g: 239, from: maker }
+      imperial: { lb: 0.53, shown: 8.4 oz, from: maker }
+    dims:
+      metric: { cm: [16, 22, 6], from: maker }
+      imperial: { in: [6.3, 8.7, 2.4], from: maker }
+  price:
+    amount: 99
+    currency: USD
+    seller: bellroy
+  warranty: Bellroy covers faults in materials and workmanship for 6 years.
+  colourways:
+  - name: Raven
+    shell: baida-nylon
+  checks:
+  - date: '2026-12-27'
+    source: bellroy-tokyo-side-bag-1l
+    basis: page
+    method: "Maker page for this size in the US view (oz, inches, USD), and the catalogue record behind that page for style BTDA (g, cm). Unlabelled dimensions read as H × W × D."
+    fields:
+    - name
+    - fabric.shell
+    - volume_l
+    - weight_g
+    - dims_cm
+    - price
+    - warranty
+    - colourways
+    - shoulder_strap
+    note: "US prices: Full price $99, every colour; none marked down. Stock: Khaki out of stock; Navy and Raven in stock. Bellroy's catalogue describes this fabric as uncoated. The maker does not state denier, lining fabric or country of make."
+  card:
+    opens: null
+    laptop_access: null
+    laptop_fits: null
+    zips: []
+    max_load: null
+    hip_belt: null
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets: null
+    hidden_pocket: null
+    luggage_pass_through: null
+- id: bellroy-tokyo-side-bag-1l-nova-nylon
+  name: Tokyo Side Bag 1L
+  short_name: Nova Nylon
+  page: bellroy-tokyo-side-bag-1l
+  link:
+    url: https://bellroy.com/products/tokyo-side-bag
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell:
+    - nova-nylon
+    shell_as_written: Nova Nylon
+  volume_l: 1
+  weight_g: 239
+  dims_cm:
+    h: 16
+    w: 22
+    d: 6
+  as_written:
+    weight: 8.4oz
+    volume: 1L
+    dims: "External Dimensions 6.3 × 8.7 × 2.4in"
+  shoulder_strap:
+    cm: [85, 144]
+    in: [33.5, 56.7]
+  units:
+    weight:
+      metric: { g: 239, from: maker }
+      imperial: { lb: 0.53, shown: 8.4 oz, from: maker }
+    dims:
+      metric: { cm: [16, 22, 6], from: maker }
+      imperial: { in: [6.3, 8.7, 2.4], from: maker }
+  price:
+    amount: 99
+    currency: USD
+    seller: bellroy
+  warranty: Bellroy covers faults in materials and workmanship for 6 years.
+  colourways:
+  - name: Khaki
+    shell: nova-nylon
+  - name: Navy
+    shell: nova-nylon
+  checks:
+  - date: '2026-12-27'
+    source: bellroy-tokyo-side-bag-1l
+    basis: page
+    method: "Maker page for this size in the US view (oz, inches, USD), and the catalogue record behind that page for style BTDA (g, cm). Unlabelled dimensions read as H × W × D."
+    fields:
+    - name
+    - fabric.shell
+    - volume_l
+    - weight_g
+    - dims_cm
+    - price
+    - warranty
+    - colourways
+    - shoulder_strap
+    note: "US prices: Full price $99, every colour; none marked down. Stock: Khaki out of stock; Navy and Raven in stock. The maker does not state denier, coating, lining fabric or country of make."
+  card:
+    opens: null
+    laptop_access: null
+    laptop_fits: null
+    zips: []
+    max_load: null
+    hip_belt: null
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets: null
+    hidden_pocket: null
+    luggage_pass_through: null
+features:
+- id: bellroy-tokyo-side-bag-1l-feature
+  text: "Take the strap off to use the bag as a pouch inside a larger bag."
+  scope: design
+  status: approved
+  sources:
+  - bellroy-tokyo-side-bag-1l
+  applies_to:
+  - bellroy-tokyo-side-bag-1l-baida-nylon
+  - bellroy-tokyo-side-bag-1l-nova-nylon
+claims: []

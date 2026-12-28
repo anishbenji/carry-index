@@ -475,7 +475,7 @@ x-pac-grade-not-stated:
   uhmwpe_role: none
   uhmwpe_content: *id001
   in_uhmwpe_section: *id002
-  note: ULA's X-Pac Dragonfly page lists "X-Pac, UltraStretch" without a grade. tomtoc's X-Pac Explorer-T21 S and UrbanEX-T77 26L pages and CODEOFBELL's ANNEX LINER II page give no grade either.
+  note: ULA's X-Pac Dragonfly page lists "X-Pac, UltraStretch" without a grade. tomtoc's X-Pac Explorer-T21 S and UrbanEX-T77 26L pages and CODEOFBELL's ANNEX LINER II, X-POD II, X-PAK EVO and X-PAK SPORT pages give no grade either.
 polyester-recycled:
   name: 100% Polyester (recycled)
   maker: Not stated
@@ -2353,3 +2353,294 @@ piorama-vinta-400d-nylon:
     basis: page
     method: Materials on the maker's product page.
     fields: [name, uhmwpe_role]
+nova-nylon:
+  name: Nova Nylon
+  maker: Bellroy
+  family: nylon
+  fibre: recycled nylon
+  uhmwpe_role: none
+  uhmwpe_content:
+    published: false
+    statement: Bellroy lists Nova Nylon under recycled nylon and says it is made with 100% recycled industrial nylon.
+    source: https://bellroy.com/our-materials
+  in_uhmwpe_section:
+    decision: not-applicable
+    reasons: Nova Nylon is outside the UHMWPE section.
+embertex-nylon-6:
+  name: EMBERTEX
+  maker: Black Ember
+  family: nylon
+  fibre: nylon 6
+  construction: Twisted nylon 6, 1220x600; matte finish, PFAS free
+  uhmwpe_role: none
+  uhmwpe_content:
+    published: false
+    source: https://blackember.com/products/forge
+  in_uhmwpe_section:
+    decision: not-applicable
+  note: Black Ember writes EMBERTEX™ in its materials list and EmberTex™ in its text. Every page prints
+    1220x600 in the materials list and 1200x600 Denier in the text; the row uses the materials list.
+  checks:
+    - date: '2026-12-27'
+      source: black-ember-forge-30
+      basis: page
+      method: Maker material specification
+      fields:
+        - name_as_written
+cordura-recor-nylon:
+  name: CORDURA re/cor recycled nylon
+  maker: CORDURA
+  family: nylon
+  fibre: nylon
+  construction: recycled nylon; denier not stated
+  uhmwpe_role: none
+  uhmwpe_content:
+    published: false
+    source: https://www.codeofbell.com/products/x-pak-sport-sling-pack-m
+  in_uhmwpe_section:
+    decision: not-applicable
+  note: The X-PAK SPORT page prints CORDURA® re/cor™ recycled nylon fabric, with no RN66 and no denier.
+  checks:
+    - date: '2026-12-27'
+      source: codeofbell-x-pak-sport
+      basis: page
+      method: Maker material specification
+      fields:
+        - name_as_written
+ecopak-grade-not-stated:
+  name: ECOPAK
+  maker: Challenge Sailcloth
+  family: ECOPAK
+  construction: 100% recycled polyester laminate; grade not stated
+  uhmwpe_role: none
+  uhmwpe_content:
+    published: false
+    source: https://www.codeofbell.com/products/annex-case-ii-3-way-traveller-wallet-sling
+  in_uhmwpe_section:
+    decision: not-applicable
+  note: CODEOFBELL writes ECOPAK™ EPX for ANNEX CASE II and ECOPAK™ for the X-POD II and X-PAK EVO hybrid colours,
+    with no grade number.
+  checks:
+    - date: '2026-12-27'
+      source: codeofbell-annex-case-ii
+      basis: page
+      method: Maker material specification
+      fields:
+        - name_as_written
+x-pac-x11:
+  name: Cotton X-Pac X11
+  maker: Dimension-Polyant
+  family: X-Pac
+  construction: '3 layer waterproof fabric: 10 oz organic cotton duck face, X-PLY reinforcement, polyester film
+    backing'
+  uhmwpe_role: none
+  uhmwpe_content:
+    published: false
+    source: https://www.dsptch.com/products/cinch-tote-x-pac-x11-moonstone
+  in_uhmwpe_section:
+    decision: not-applicable
+  checks:
+    - date: '2026-12-27'
+      source: dsptch-cinch-tote-x11
+      basis: page
+      method: Maker material specification
+      fields:
+        - name_as_written
+dyneema-composite-fabric-5-0oz:
+  name: 5.0 oz Dyneema Composite Fabric
+  maker: Dyneema
+  family: Dyneema Composite
+  fibre: UHMWPE
+  construction: 5.0 oz; style number and face fabric not stated
+  uhmwpe_role: not-published
+  uhmwpe_content:
+    published: false
+    source: https://www.dsptch.com/products/cinch-tote-dyneema
+  in_uhmwpe_section:
+    decision: undecided
+  note: UHMWPE. DSPTCH gives only the weight and the name.
+  checks:
+    - date: '2026-12-27'
+      source: dsptch-cinch-tote-dyneema
+      basis: page
+      method: Maker material specification
+      fields:
+        - name_as_written
+cotton-duck-12oz:
+  name: 12 oz Cotton Duck Fabric
+  maker: Not stated
+  family: canvas
+  fibre: cotton
+  construction: 12 oz cotton duck; finish not stated
+  uhmwpe_role: none
+  uhmwpe_content:
+    published: false
+    source: https://www.dsptch.com/products/corpsware-market-tote
+  in_uhmwpe_section:
+    decision: not-applicable
+  checks:
+    - date: '2026-12-27'
+      source: dsptch-corpsware-market-tote
+      basis: page
+      method: Maker material specification
+      fields:
+        - name_as_written
+cotton-bulgarian-twill-335gsm:
+  name: 100% Cotton Bulgarian Military double weave twill
+  maker: Not stated
+  family: canvas
+  fibre: cotton
+  construction: double weave twill, 335 gsm
+  uhmwpe_role: none
+  uhmwpe_content:
+    published: false
+    source: https://www.dsptch.com/products/corpsware-market-tote-bulgarian-twill
+  in_uhmwpe_section:
+    decision: not-applicable
+  note: The page also calls it a Japanese fabric. Family "canvas" is the nearest existing one; the cloth is a twill.
+  checks:
+    - date: '2026-12-27'
+      source: dsptch-corpsware-market-tote-bulgarian-twill
+      basis: page
+      method: Maker material specification
+      fields:
+        - name_as_written
+alpaka-axoflux-300d-polyester:
+  name: Axoflux 300D polyester
+  maker: ALPAKA
+  family: polyester
+  fibre: 100% recycled polyester
+  construction: 300-denier, PFAS-free
+  uhmwpe_role: none
+  uhmwpe_content:
+    published: false
+  in_uhmwpe_section:
+    decision: not-applicable
+  checks:
+    - date: '2026-12-27'
+      source: alpaka-materials
+      basis: page
+      method: 'Maker''s materials page: "Versatile 300D polyester", in its 100% recycled Axoflux range'
+      fields:
+        - name
+        - uhmwpe_role
+alpaka-axoflux-400d-washed-nylon:
+  name: Axoflux 400D washed nylon
+  maker: ALPAKA
+  family: nylon
+  fibre: nylon
+  construction: 400-denier washed nylon
+  uhmwpe_role: none
+  uhmwpe_content:
+    published: false
+  in_uhmwpe_section:
+    decision: not-applicable
+  checks:
+    - date: '2026-12-27'
+      source: alpaka-flow-totepack
+      basis: page
+      method: 'Maker product page: "Axoflux 400D washed nylon in Black, Green, or Moonlight Blue"'
+      fields:
+        - name
+        - uhmwpe_role
+waterfield-waxed-canvas:
+  name: Waxed canvas
+  maker: Mill not stated
+  family: canvas
+  construction: Canvas with a wax finish
+  uhmwpe_role: none
+  uhmwpe_content:
+    published: false
+    statement: Not sold as a UHMWPE fabric.
+  in_uhmwpe_section:
+    decision: not-applicable
+    reasons: Not a UHMWPE fabric.
+  note: WaterField prints 15 oz on the Shinjuku and Traverse pages and 14 oz on the Tech Folio page. Each bag keeps
+    its own printed weight.
+  checks:
+    - date: '2026-12-11'
+      source: waterfield-tech-folio-backpack
+      basis: page
+      method: Maker material specification
+      fields:
+        - name_as_written
+heimplanet-dyecoshell-nylon:
+  name: Dyecoshell nylon
+  maker: HEIMPLANET
+  family: nylon
+  fibre: nylon
+  construction: Solution-dyed nylon yarn, PU coating inside, C6 DWR outside; denier not stated
+  uhmwpe_role: none
+  uhmwpe_content:
+    published: false
+    statement: Not sold as a UHMWPE fabric.
+  in_uhmwpe_section:
+    decision: not-applicable
+    reasons: Not a UHMWPE fabric.
+  checks:
+    - date: '2026-12-27'
+      source: heimplanet-commuter-pack-18l
+      basis: page
+      method: Maker material specification
+      fields:
+        - name_as_written
+heimplanet-dyecoshell-840d-660d-nylon:
+  name: Dyecoshell 840D x 660D nylon
+  maker: HEIMPLANET
+  family: nylon
+  fibre: nylon
+  construction: 840D x 660D spun-dyed nylon with a PU coating and DWR
+  uhmwpe_role: none
+  uhmwpe_content:
+    published: false
+    statement: Not sold as a UHMWPE fabric.
+  in_uhmwpe_section:
+    decision: not-applicable
+    reasons: Not a UHMWPE fabric.
+  checks:
+    - date: '2026-12-27'
+      source: heimplanet-transit-line-daypack-24l
+      basis: page
+      method: Maker material specification
+      fields:
+        - name_as_written
+robic-210d-recycled:
+  name: 210D recycled ROBIC nylon
+  maker: Hyosung
+  family: nylon
+  fibre: recycled nylon
+  construction: 210D recycled Robic nylon, PFAS-free
+  uhmwpe_role: none
+  uhmwpe_content:
+    published: false
+    statement: Not sold as a UHMWPE fabric.
+  in_uhmwpe_section:
+    decision: not-applicable
+    reasons: Not a UHMWPE fabric.
+  checks:
+    - date: '2026-12-10'
+      source: gossamer-gear-aero-jet
+      basis: page
+      method: Maker material specification
+      fields:
+        - name_as_written
+robic-100d-recycled-riptide:
+  name: Riptide 100D recycled ROBIC nylon ripstop
+  maker: Hyosung
+  family: nylon
+  fibre: recycled nylon
+  construction: 100D recycled Robic nylon ripstop, PFAS-free
+  uhmwpe_role: none
+  uhmwpe_content:
+    published: false
+    statement: Not sold as a UHMWPE fabric.
+  in_uhmwpe_section:
+    decision: not-applicable
+    reasons: Not a UHMWPE fabric.
+  checks:
+    - date: '2026-12-10'
+      source: gossamer-gear-piku-sling
+      basis: page
+      method: Maker material specification
+      fields:
+        - name_as_written

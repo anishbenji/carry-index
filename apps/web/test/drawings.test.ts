@@ -1066,6 +1066,7 @@ describe("loadDrawings", () => {
     // Its height line shows the difference. Compare a new one with its photo before you add it here.
     const known = {
       "aer-travel-sling-2": ["aer-travel-sling-2-cordura-1680d", "aer-travel-sling-2-x-pac-vx42"],
+      "bellroy-classic-sling-7l": ["bellroy-classic-sling-7l-canva-weave"],
       "bellroy-transit-sling-5l": ["bellroy-transit-sling-5l-recycled-dura-weave"],
       "bellroy-venture-ready-duffel-40l": ["bellroy-venture-ready-duffel-40l-baida-nylon"],
       "carryology-essentials-sling": ["carryology-essentials-sling-baida-nylon"],
@@ -1078,6 +1079,10 @@ describe("loadDrawings", () => {
       ],
       // Drawn as its photo has it, taller than the 60 mm published for these two; the X-Pac's 64 mm is near enough.
       "evergoods-civic-access-pouch-0-5l": ["civic-access-pouch-0-5l", "civic-access-pouch-0-5l-waxed-canvas"],
+      "evergoods-civic-access-sling-2l": [
+        "evergoods-civic-access-sling-2l-ballistic-840d",
+        "evergoods-civic-access-sling-2l-x-pac-x42",
+      ],
       "niid-neo-n1l": ["niid-neo-n1l-neo-shield"],
       // Taller for its width in the maker's photo than its published size.
       "patagonia-black-hole-duffel-40l": ["patagonia-black-hole-duffel-40l-900d"],
@@ -1086,6 +1091,7 @@ describe("loadDrawings", () => {
       "peak-design-travel-duffel-80l": ["travel-duffel-80l-versa-shell-600d"],
       "piorama-adjustable-bag-a10": ["piorama-adjustable-bag-a10"],
       "thule-aion-sling-2l": ["thule-aion-sling-2l-waxed-p600-canvas"],
+      "tomtoc-wander-t26-5-5l": ["tomtoc-wander-t26-5-5l-cordura-ballistic", "tomtoc-wander-t26-5-5l-x-pac"],
     };
     // Each version against the set it is drawn by: its own, or else the bag's; and the expanded set against that size.
     const off = catalogue.models.flatMap(({ slug, builds, drawings }) =>

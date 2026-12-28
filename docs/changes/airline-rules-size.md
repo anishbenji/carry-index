@@ -1,1 +1,0 @@
-No change to the site. The airline rules a bag page loads for "Check by airline" no longer carry every bag's size and weight, so that file stays the same size as bags are added. The bags' figures are in five small files, and a page loads the one with its own bag. The deploy gate checks that every bag is in the right file.

@@ -1,0 +1,209 @@
+model:
+  id: alpaka-bravo-tote-v2-14l
+  brand: alpaka
+  label: Bravo Tote V2 (14L)
+  family: Bravo
+  category: tote
+  sub_styles:
+    - work-tote
+  carry_modes:
+    - hand
+    - shoulder
+  use:
+    - edc
+  build_class: structured
+  drawings:
+  - file: drawings/alpaka-bravo-tote-v2-14l/sketch/alpaka-bravo-tote-v2-14l-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/alpaka-bravo-tote-v2-14l/sketch/alpaka-bravo-tote-v2-14l-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/alpaka-bravo-tote-v2-14l/sketch/alpaka-bravo-tote-v2-14l-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/alpaka-bravo-tote-v2-14l/sketch/alpaka-bravo-tote-v2-14l-sketch-open.svg
+    kind: drawing
+    view: open
+    label: Main compartment
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews:
+    - source: pack-hacker-alpaka-bravo-tote-v2-14l
+      covers: Spacious enough for daily carry or light travel without being cumbersome. A full bottle pocket cuts into the
+        inside. Updated 28 Apr 2026. Earns affiliate commission.
+      used_for: []
+  pitch:
+    text: "A work tote with separate padded sleeves for a 16-inch MacBook Pro and a tablet."
+    basis: ours
+    decided: '2026-12-27'
+    source: alpaka-bravo-tote-v2-14l
+variants:
+  - id: alpaka-bravo-tote-v2-14l-axoflux-400d
+    name: Bravo Tote V2 (14L)
+    short_name: Axoflux 400D
+    page: alpaka-bravo-tote-v2-14l
+    link:
+      url: https://alpakagear.com/products/bravo-tote-v2-14l
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell:
+        - alpaka-axoflux-400d-nylon
+      shell_as_written: Axoflux 400D ripstop nylon
+      lining: Axoflux X-Grid 150D ripstop polyester in Gray
+      lining_material: alpaka-axoflux-x-grid-150d-polyester
+    volume_l: 14
+    weight_g: 950
+    dims_cm:
+      h: 35
+      w: 38
+      d: 14
+    as_written:
+      weight: 950g (2.10lbs)
+      volume: 14L
+      dims: 'Height: 35cm (13.8”) Width: 38cm (15”) Depth: 14cm (5.5”)'
+      laptop: 16” fleece-lined, padded laptop sleeve (MacBook Pro)
+    laptop:
+      max_in: 16
+      type: MacBook Pro
+    shoulder_strap:
+      cm:
+        - 90
+        - 160
+      in:
+        - 35.4
+        - 63.0
+    price:
+      amount: 139
+      currency: USD
+      seller: alpaka
+    colourways:
+      - name: Black
+      - name: Green
+    made_in: China
+    warranty: Lifetime warranty against manufacturing defects; repair first, else store credit or a replacement of the same
+      value
+    checks:
+      - date: '2026-12-27'
+        source: alpaka-bravo-tote-v2-14l
+        basis: page
+        method: Maker product page, US store in USD
+        fields:
+          - name
+          - fabric.shell
+          - volume_l
+          - weight_g
+          - dims_cm
+          - colourways
+          - fabric.lining
+          - price
+          - laptop
+          - shoulder_strap
+      - date: '2026-12-27'
+        source: alpaka-our-quality
+        basis: page
+        method: Brand-wide production page and owner ruling of 30 Nov 2026
+        fields:
+          - made_in
+      - date: '2026-12-27'
+        source: alpaka-warranty
+        basis: page
+        method: Brand-wide warranty page
+        fields:
+          - warranty
+    units:
+      weight:
+        metric:
+          g: 950
+          from: maker
+        imperial:
+          lb: 2.1
+          from: maker
+      dims:
+        metric:
+          cm:
+            - 35
+            - 38
+            - 14
+          from: maker
+        imperial:
+          in:
+            - 13.8
+            - 15
+            - 5.5
+          from: maker
+    card:
+      opens:
+        value: top
+        words: Top zip
+        basis: ours
+        decided: '2026-12-27'
+        looked_at:
+          - alpaka-bravo-tote-v2-14l
+      laptop_access:
+        value: inside_main
+        basis: ours
+        decided: '2026-12-27'
+        looked_at:
+          - alpaka-bravo-tote-v2-14l
+      laptop_fits:
+        value:
+          inches: 16
+          device: MacBook Pro
+        basis: page
+        source: alpaka-bravo-tote-v2-14l
+        read: '2026-12-27'
+        quote: 16” fleece-lined, padded laptop sleeve (MacBook Pro)
+      zips:
+        - words: YKK AquaGuard and standard zips
+          basis: page
+          source: alpaka-bravo-tote-v2-14l
+          read: '2026-12-27'
+          quote: YKK AquaGuard and standard zippers with nylon zipper pulls
+      max_load: null
+      hip_belt: null
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets:
+        value:
+          count: 2
+          kind: external_and_internal
+        basis: page
+        source: alpaka-bravo-tote-v2-14l
+        read: '2026-12-27'
+        quote: 1 internal bottle sleeve / 1 external bottle sleeve
+      hidden_pocket:
+        value: true
+        words: back
+        basis: page
+        source: alpaka-bravo-tote-v2-14l
+        read: '2026-12-27'
+        quote: Hidden zipper pocket at the back panel
+      luggage_pass_through:
+        value: true
+        basis: page
+        source: alpaka-bravo-tote-v2-14l
+        read: '2026-12-27'
+        quote: Luggage pass-through
+features:
+  - id: alpaka-bravo-tote-v2-14l-feature
+    text: "Use the outside sleeve for a slim bottle and save the wider one inside for a flask."
+    scope: design
+    status: approved
+    sources:
+      - alpaka-bravo-tote-v2-14l
+    applies_to:
+      - alpaka-bravo-tote-v2-14l-axoflux-400d
+claims: []

@@ -1,0 +1,134 @@
+model:
+  id: bellroy-classic-sling-5l
+  brand: bellroy
+  label: Classic Sling 5L
+  family: Classic Sling
+  category: sling
+  sub_styles: [edc-sling]
+  carry_modes: [shoulder]
+  use: [edc]
+  build_class: structured
+  drawings:
+  - file: drawings/bellroy-classic-sling-5l/sketch/bellroy-classic-sling-5l-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/bellroy-classic-sling-5l/sketch/bellroy-classic-sling-5l-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/bellroy-classic-sling-5l/sketch/bellroy-classic-sling-5l-sketch-open.svg
+    kind: drawing
+    view: open
+    label: Main compartment
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews:
+  - source: pack-hacker-bellroy-classic-sling-5l
+    covers: "Pack Hacker says the thick fabric makes it look bulkier than its 5 litres."
+    used_for: []
+  - source: nomads-nation-bellroy-classic-sling
+    covers: "Nomads Nation finds it noticeably roomier than the 3L."
+    used_for: []
+  pitch:
+    text: "An everyday sling that expands to fit bulkier items."
+    basis: ours
+    decided: '2026-12-27'
+    source: bellroy-classic-sling-5l
+variants:
+- id: bellroy-classic-sling-5l-canva-weave
+  name: Classic Sling 5L
+  page: bellroy-classic-sling-5l
+  link:
+    url: https://bellroy.com/products/classic-sling?size=5l
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell:
+    - canva-weave
+    shell_as_written: Canva Weave
+  volume_l: 5
+  weight_g: 300
+  dims_cm:
+    h: 16
+    w: 27
+    d: 9
+  as_written:
+    weight: 10.6oz
+    volume: 5L
+    dims: "External Dimensions 6.3 × 10.6 × 3.5in"
+  shoulder_strap:
+    cm: [70, 135]
+    in: [27.6, 53.1]
+  units:
+    weight:
+      metric: { g: 300, from: maker }
+      imperial: { lb: 0.66, shown: 10.6 oz, from: maker }
+    dims:
+      metric: { cm: [16, 27, 9], from: maker }
+      imperial: { in: [6.3, 10.6, 3.5], from: maker }
+  price:
+    amount: 95
+    currency: USD
+    seller: bellroy
+  warranty: Bellroy covers faults in materials and workmanship for 6 years.
+  colourways:
+  - name: Black
+    shell: canva-weave
+  - name: Camel
+    shell: canva-weave
+  - name: Indigo
+    shell: canva-weave
+  - name: Olive
+    shell: canva-weave
+  - name: Steel
+    shell: canva-weave
+  checks:
+  - date: '2026-12-27'
+    source: bellroy-classic-sling-5l
+    basis: page
+    method: "Maker page for this size in the US view (oz, inches, USD), and the catalogue record behind that page for style BCSB (g, cm). Unlabelled dimensions read as H × W × D."
+    fields:
+    - name
+    - fabric.shell
+    - volume_l
+    - weight_g
+    - dims_cm
+    - price
+    - warranty
+    - colourways
+    - shoulder_strap
+    note: "US prices: Full price $95, every current colour; Indigo is marked down to $55, with $95 struck through; Butterscotch (retired, sold out) shows $55. Stock: Butterscotch out of stock and flagged retired; the rest in stock. The maker does not state denier, coating, lining fabric or country of make."
+  card:
+    opens: null
+    laptop_access: null
+    laptop_fits: null
+    zips:
+    - words: "Two-way metal OOK zip"
+      basis: page
+      source: bellroy-classic-sling-5l
+      read: '2026-12-27'
+      quote: "Metal dual-directional OOK zip for access at either end"
+    max_load: null
+    hip_belt: null
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets: null
+    hidden_pocket: null
+    luggage_pass_through: null
+features:
+- id: bellroy-classic-sling-5l-feature
+  text: "Open the zip from the end nearest the item you want."
+  scope: design
+  status: approved
+  sources:
+  - bellroy-classic-sling-5l
+  applies_to:
+  - bellroy-classic-sling-5l-canva-weave
+claims: []

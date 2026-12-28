@@ -1,0 +1,153 @@
+model:
+  id: bellroy-classic-daypack-21l
+  brand: bellroy
+  label: Classic Daypack 21L
+  family: Classic Daypack
+  category: backpack
+  sub_styles: [daypack]
+  carry_modes: [backpack_straps, hand]
+  use: [edc]
+  build_class: structured
+  drawings:
+  - file: drawings/bellroy-classic-daypack-21l/sketch/bellroy-classic-daypack-21l-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/bellroy-classic-daypack-21l/sketch/bellroy-classic-daypack-21l-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/bellroy-classic-daypack-21l/sketch/bellroy-classic-daypack-21l-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/bellroy-classic-daypack-21l/sketch/bellroy-classic-daypack-21l-sketch-open.svg
+    kind: drawing
+    view: open
+    label: Front panel open
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews:
+  - source: nomads-nation-bellroy-classic-daypack
+    covers: "Nomads Nation says it carries like an 18 to 19 litre pack."
+    used_for: []
+  pitch:
+    text: "A daypack for walking to work with a 16-inch laptop."
+    basis: ours
+    decided: '2026-12-27'
+    source: bellroy-classic-daypack-21l
+variants:
+- id: bellroy-classic-daypack-21l-canva-weave
+  name: Classic Daypack 21L
+  page: bellroy-classic-daypack-21l
+  link:
+    url: https://bellroy.com/products/classic-daypack
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell:
+    - canva-weave
+    shell_as_written: Canva Weave
+  volume_l: 21
+  weight_g: 815
+  dims_cm:
+    h: 48
+    w: 35
+    d: 12
+  as_written:
+    weight: 28.7oz
+    volume: 21L
+    dims: "External Dimensions 18.9 × 13.8 × 4.7in"
+  shoulder_strap:
+    cm: [48, 82]
+    in: [18.9, 32.3]
+  laptop:
+    max_in: 16
+  units:
+    weight:
+      metric: { g: 815, from: maker }
+      imperial: { lb: 1.79, shown: 28.7 oz, from: maker }
+    dims:
+      metric: { cm: [48, 35, 12], from: maker }
+      imperial: { in: [18.9, 13.8, 4.7], from: maker }
+  price:
+    amount: 149
+    currency: USD
+    seller: bellroy
+  warranty: Bellroy covers faults in materials and workmanship for 6 years.
+  colourways:
+  - name: Black
+    shell: canva-weave
+  - name: Camel
+    shell: canva-weave
+  - name: Indigo
+    shell: canva-weave
+  - name: Olive
+    shell: canva-weave
+  - name: Steel
+    shell: canva-weave
+  checks:
+  - date: '2026-12-27'
+    source: bellroy-classic-daypack-21l
+    basis: page
+    method: "Maker page for this size in the US view (oz, inches, USD), and the catalogue record behind that page for style BCAA (g, cm). Unlabelled dimensions read as H × W × D."
+    fields:
+    - name
+    - fabric.shell
+    - volume_l
+    - weight_g
+    - dims_cm
+    - price
+    - warranty
+    - colourways
+    - shoulder_strap
+    - laptop
+    note: "US prices: Full price $149, every colour; none marked down. Stock: Black and Steel out of stock; the rest in stock. The maker does not state denier, coating, lining fabric or country of make."
+  card:
+    opens:
+      value: front_panel
+      words: "Drop-down front panel"
+      basis: page
+      source: bellroy-classic-daypack-21l
+      read: '2026-12-27'
+      quote: "Drop-down zip opening for easy packing"
+    laptop_access: null
+    laptop_fits: null
+    zips: []
+    max_load: null
+    hip_belt: null
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets:
+      value:
+        count: 2
+        kind: external
+      basis: page
+      source: bellroy-classic-daypack-21l
+      read: '2026-12-27'
+      quote: "Side slip pockets with drainage holes, for water bottles or umbrellas"
+    hidden_pocket: null
+    luggage_pass_through:
+      value: true
+      basis: page
+      source: bellroy-classic-daypack-21l
+      read: '2026-12-27'
+      quote: "Horizontal luggage pass-through"
+features:
+- id: bellroy-classic-daypack-21l-feature
+  text: "Drain holes let water from a wet umbrella run out of the side pocket."
+  scope: design
+  status: approved
+  sources:
+  - bellroy-classic-daypack-21l
+  applies_to:
+  - bellroy-classic-daypack-21l-canva-weave
+claims: []

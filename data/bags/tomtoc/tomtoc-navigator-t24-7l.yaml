@@ -1,0 +1,166 @@
+model:
+  id: tomtoc-navigator-t24-7l
+  brand: tomtoc
+  label: Navigator-T24 Sling Bag 7L
+  family: Navigator-T24
+  category: sling
+  sub_styles:
+    - tech-sling
+  carry_modes:
+    - shoulder
+    - hand
+  use:
+    - edc
+  build_class: structured
+  drawings:
+  - file: drawings/tomtoc-navigator-t24-7l/sketch/tomtoc-navigator-t24-7l-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/tomtoc-navigator-t24-7l/sketch/tomtoc-navigator-t24-7l-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/tomtoc-navigator-t24-7l/sketch/tomtoc-navigator-t24-7l-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews: []
+  pitch:
+    text: "A city sling with a dedicated pocket for an iPad up to 11 inches."
+    basis: ours
+    decided: '2026-12-27'
+    source: tomtoc-navigator-t24-7l
+variants:
+  - id: tomtoc-navigator-t24-7l-recycled-polyester
+    name: Navigator-T24 Sling Bag 7L
+    short_name: Recycled polyester
+    page: tomtoc-navigator-t24-7l
+    link:
+      url: https://www.tomtoc.com/products/navigator-t24-sling-bag-s-for-14-inch-macbook
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell:
+        - polyester-recycled
+      shell_as_written: 100% recycled water-resistant fabric; RPET Polyester
+    volume_l: 7
+    weight_g: 560
+    dims_cm:
+      h: 40
+      w: 25
+      d: 12
+    as_written:
+      weight: 1.23 lbs (0.56 kg)
+      volume: 7L
+      dims: 'Width: 9.84" (25.0 cm) · Height: 15.75" (40.0 cm) · Depth: 4.72" (12.0 cm)'
+    laptop:
+      max_in: 14
+    price:
+      amount: 61.99
+      currency: USD
+      seller: tomtoc
+    release: regular
+    colourways:
+      - name: Black
+      - name: Dark Gray
+      - name: Khaki
+    warranty: 1 year, or 2 years if the bag is registered.
+    checks:
+      - date: '2026-12-10'
+        source: tomtoc-navigator-t24-7l
+        basis: page
+        method: Maker product page, US prices
+        fields:
+          - name
+          - volume_l
+          - weight_g
+          - dims_cm
+          - fabric.shell
+          - price
+          - colourways
+          - laptop
+      - date: '2026-12-26'
+        source: tomtoc-warranty
+        basis: page
+        method: 'Maker warranty policy: one year from purchase, two when the product is registered'
+        fields:
+          - warranty
+    units:
+      weight:
+        metric:
+          g: 560
+          from: maker
+        imperial:
+          lb: 1.23
+          from: maker
+      dims:
+        metric:
+          cm:
+            - 40
+            - 25
+            - 12
+          from: maker
+        imperial:
+          in:
+            - 15.75
+            - 9.84
+            - 4.72
+          from: maker
+    card:
+      opens:
+        value: clamshell_partial
+        words: Partial clamshell zip
+        basis: ours
+        decided: '2026-12-27'
+        looked_at:
+          - tomtoc-navigator-t24-7l
+      laptop_access:
+        value: inside_main
+        basis: page
+        source: tomtoc-navigator-t24-7l
+        read: '2026-12-10'
+        quote: Laptop compartment fits 13–14" MacBook Air/Pro
+      laptop_fits: null
+      zips:
+        - words: Premium YKK zips and Duraflex buckles
+          basis: page
+          source: tomtoc-navigator-t24-7l
+          read: '2026-12-10'
+          quote: Premium YKK zippers and Duraflex buckles
+      max_load: null
+      hip_belt: null
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets:
+        value:
+          count: 1
+          kind: internal
+        basis: page
+        source: tomtoc-navigator-t24-7l
+        read: '2026-12-10'
+        quote: Built-in Bottle Pocket
+      hidden_pocket:
+        value: true
+        basis: page
+        source: tomtoc-navigator-t24-7l
+        read: '2026-12-10'
+        quote: Hidden back pocket secures cards and valuables
+      luggage_pass_through: null
+features:
+  - id: tomtoc-navigator-t24-7l-feature
+    text: "Buckles at the bottom let you switch the strap between shoulders."
+    scope: design
+    status: approved
+    sources:
+      - tomtoc-navigator-t24-7l
+    applies_to:
+      - tomtoc-navigator-t24-7l-recycled-polyester
+claims: []

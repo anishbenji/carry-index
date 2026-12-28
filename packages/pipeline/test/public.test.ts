@@ -3168,6 +3168,140 @@ const approved: Record<string, { versions: string[]; comparison?: string }> = {
   "matador/matador-freefly-packable-duffle": { versions: ["matador-freefly-packable-duffle"] },
   "matador/matador-x-carryology-edx-ultra-messenger": { versions: ["matador-x-carryology-edx-ultra-messenger"] },
   "piorama/piorama-delta": { versions: ["piorama-delta"] },
+  "bellroy/bellroy-classic-backpack-20l": { versions: ["bellroy-classic-backpack-20l-canva-weave"] },
+  "bellroy/bellroy-classic-daypack-21l": { versions: ["bellroy-classic-daypack-21l-canva-weave"] },
+  "bellroy/bellroy-classic-rolltop-26l": { versions: ["bellroy-classic-rolltop-26l-canva-weave"] },
+  "bellroy/bellroy-classic-sling-3l": { versions: ["bellroy-classic-sling-3l-canva-weave"] },
+  "bellroy/bellroy-classic-sling-5l": { versions: ["bellroy-classic-sling-5l-canva-weave"] },
+  "bellroy/bellroy-classic-sling-7l": { versions: ["bellroy-classic-sling-7l-canva-weave"] },
+  "bellroy/bellroy-classic-tote-16l": { versions: ["bellroy-classic-tote-16l-canva-weave"] },
+  "bellroy/bellroy-tokyo-side-bag-1l": {
+    versions: ["bellroy-tokyo-side-bag-1l-baida-nylon", "bellroy-tokyo-side-bag-1l-nova-nylon"],
+  },
+  "bellroy/bellroy-tokyo-tote-15l": {
+    versions: ["bellroy-tokyo-tote-15l-baida-nylon", "bellroy-tokyo-tote-15l-nova-nylon"],
+  },
+  "bellroy/bellroy-tokyo-totepack-20l": {
+    versions: ["bellroy-tokyo-totepack-20l-baida-nylon", "bellroy-tokyo-totepack-20l-nova-nylon"],
+  },
+  "bellroy/bellroy-tokyo-totepack-compact-14l": {
+    versions: ["bellroy-tokyo-totepack-compact-14l-baida-nylon", "bellroy-tokyo-totepack-compact-14l-nova-nylon"],
+  },
+  "bellroy/bellroy-tokyo-work-bag-20l": {
+    versions: ["bellroy-tokyo-work-bag-20l-baida-nylon", "bellroy-tokyo-work-bag-20l-nova-nylon"],
+  },
+  "able-carry/able-carry-daily-backpack-20l": { versions: ["able-carry-daily-backpack-20l-cordura-1000d"] },
+  "black-ember/black-ember-citadel-h2-25l": { versions: ["black-ember-citadel-h2-embertex"] },
+  "black-ember/black-ember-citadel-r3-20": { versions: ["black-ember-citadel-r3-20-embertex"] },
+  "black-ember/black-ember-citadel-r3-25": { versions: ["black-ember-citadel-r3-25-embertex"] },
+  "black-ember/black-ember-forge-30": { versions: ["black-ember-forge-30-embertex"] },
+  "black-ember/black-ember-forge-40": { versions: ["black-ember-forge-40-embertex"] },
+  "black-ember/black-ember-forge-sb": { versions: ["black-ember-forge-sb-embertex"] },
+  "black-ember/black-ember-grip-sling-06": { versions: ["black-ember-grip-sling-06-embertex"] },
+  "black-ember/black-ember-grip-sling-09": { versions: ["black-ember-grip-sling-09-embertex"] },
+  "black-ember/black-ember-grip-sling-12": { versions: ["black-ember-grip-sling-12-embertex"] },
+  "boundary-supply/boundary-supply-errant-mkii-x-pac-20l": {
+    versions: ["boundary-supply-errant-mkii-x-pac-20l-x-pac"],
+  },
+  "codeofbell/codeofbell-annex-case-ii": { versions: ["codeofbell-annex-case-ii-ecopak"] },
+  "codeofbell/codeofbell-x-pak-evo": { versions: ["codeofbell-x-pak-evo-ecopak", "codeofbell-x-pak-evo-x-pac"] },
+  "codeofbell/codeofbell-x-pak-sport": { versions: ["codeofbell-x-pak-sport-x-pac"] },
+  "codeofbell/codeofbell-x-pod-ii": { versions: ["codeofbell-x-pod-ii-ecopak", "codeofbell-x-pod-ii-x-pac"] },
+  "dsptch/dsptch-cinch-tote-25l": {
+    versions: [
+      "dsptch-cinch-tote-25l-dyneema",
+      "dsptch-cinch-tote-25l-epx200",
+      "dsptch-cinch-tote-25l-epx400",
+      "dsptch-cinch-tote-25l-x10",
+      "dsptch-cinch-tote-25l-x11",
+    ],
+  },
+  "dsptch/dsptch-corpsware-market-tote-20l": {
+    versions: ["dsptch-corpsware-market-tote-20l-bulgarian-twill", "dsptch-corpsware-market-tote-20l-cotton-duck"],
+  },
+  "evergoods/evergoods-civic-access-sling-2l": {
+    versions: ["evergoods-civic-access-sling-2l-ballistic-840d", "evergoods-civic-access-sling-2l-x-pac-x42"],
+  },
+  "evergoods/evergoods-mountain-hip-pack-3-5l": { versions: ["evergoods-mountain-hip-pack-3-5l-nylon-420d"] },
+  "alpaka/alpaka-bravo-backpack-23l": { versions: ["alpaka-bravo-backpack-23l-axoflux-400d"] },
+  "alpaka/alpaka-bravo-brief-14": { versions: ["alpaka-bravo-brief-14-axoflux-400d"] },
+  "alpaka/alpaka-bravo-brief-16": { versions: ["alpaka-bravo-brief-16-axoflux-400d"] },
+  "alpaka/alpaka-bravo-sling-max-v2": { versions: ["alpaka-bravo-sling-max-v2-x-pac-vx21"] },
+  "alpaka/alpaka-bravo-tote-v2-12l": { versions: ["alpaka-bravo-tote-v2-12l-axoflux-400d"] },
+  "alpaka/alpaka-bravo-tote-v2-14l": { versions: ["alpaka-bravo-tote-v2-14l-axoflux-400d"] },
+  "alpaka/alpaka-bravo-totepack": { versions: ["alpaka-bravo-totepack-axoflux-300d"] },
+  "alpaka/alpaka-flow-satchel-10l": { versions: ["alpaka-flow-satchel-10l-axoflux-210d"] },
+  "alpaka/alpaka-flow-satchel-2l": {
+    versions: [
+      "alpaka-flow-satchel-2l-axoflux-210d",
+      "alpaka-flow-satchel-2l-x-pac-vx21-coyote-brown",
+      "alpaka-flow-satchel-2l-x-pac-x21-slate-gray",
+      "alpaka-flow-satchel-2l-x-pac-x50-clogtwo",
+    ],
+  },
+  "alpaka/alpaka-flow-satchel-4l": {
+    versions: [
+      "alpaka-flow-satchel-4l-axoflux-210d",
+      "alpaka-flow-satchel-4l-x-pac-vx21-coyote-brown",
+      "alpaka-flow-satchel-4l-x-pac-x21-slate-gray",
+      "alpaka-flow-satchel-4l-x-pac-x42",
+    ],
+  },
+  "alpaka/alpaka-flow-totepack": { versions: ["alpaka-flow-totepack-axoflux-400d-washed"] },
+  "alpaka/alpaka-metro-backpack-12l": { versions: ["alpaka-metro-backpack-12l-axoflux-400d"] },
+  "alpaka/alpaka-metro-backpack-pro-v2": { versions: ["alpaka-metro-backpack-pro-v2-axoflux-400d"] },
+  "alpaka/alpaka-metro-crossbody": {
+    versions: [
+      "alpaka-metro-crossbody-left-axoflux-210d",
+      "alpaka-metro-crossbody-left-ultradyne",
+      "alpaka-metro-crossbody-left-x-pac-x50-multicam-black",
+      "alpaka-metro-crossbody-right-axoflux-210d",
+    ],
+  },
+  "alpaka/alpaka-metro-sling-max": {
+    versions: ["alpaka-metro-sling-max-ultradyne", "alpaka-metro-sling-max-x-pac-x42"],
+  },
+  "alpaka/alpaka-metro-sling-v2": {
+    versions: [
+      "alpaka-metro-sling-v2-axoflux-300d",
+      "alpaka-metro-sling-v2-ultradyne",
+      "alpaka-metro-sling-v2-x-pac-x42",
+    ],
+  },
+  "aer/aer-cable-kit-3": { versions: ["aer-cable-kit-3-cordura-1680d", "aer-cable-kit-3-x-pac-vx42"] },
+  "aer/aer-gym-tote-2": { versions: ["aer-gym-tote-2-cordura-1680d", "aer-gym-tote-2-x-pac-vx42"] },
+  "aer/aer-pro-brief": { versions: ["aer-pro-brief-cordura-recor-840d"] },
+  "aer/aer-simple-pouch": { versions: ["aer-simple-pouch-ultra-400x"] },
+  "aer/aer-tech-brief": { versions: ["aer-tech-brief-cordura-1680d"] },
+  "aer/aer-tech-sling-3": { versions: ["aer-tech-sling-3-cordura-1680d", "aer-tech-sling-3-x-pac-vx42"] },
+  "gossamer-gear/gossamer-gear-aero-jet": { versions: ["gossamer-gear-aero-jet-robic"] },
+  "gossamer-gear/gossamer-gear-piku-sling": { versions: ["gossamer-gear-piku-sling-robic"] },
+  "heimplanet/heimplanet-carry-essentials-commuter-pack-18l": {
+    versions: ["heimplanet-carry-essentials-commuter-pack-18l-nylon"],
+  },
+  "heimplanet/heimplanet-transit-line-daypack-24l": { versions: ["heimplanet-transit-line-daypack-24l-dyecoshell"] },
+  "tomtoc/tomtoc-explorer-t21-10l": { versions: ["tomtoc-explorer-t21-10l-cordura-ballistic"] },
+  "tomtoc/tomtoc-navigator-t24-7l": { versions: ["tomtoc-navigator-t24-7l-recycled-polyester"] },
+  "tomtoc/tomtoc-techpack-t73-x-pac-28l": { versions: ["tomtoc-techpack-t73-x-pac-28l-x-pac"] },
+  "tomtoc/tomtoc-urbanex-t30-10l": { versions: ["tomtoc-urbanex-t30-10l-recycled-polyester"] },
+  "tomtoc/tomtoc-wander-t26-5-5l": {
+    versions: ["tomtoc-wander-t26-5-5l-cordura-ballistic", "tomtoc-wander-t26-5-5l-x-pac"],
+  },
+  "waterfield/waterfield-shinjuku-laptop-backpack": {
+    versions: [
+      "waterfield-shinjuku-laptop-backpack-ballistic-nylon",
+      "waterfield-shinjuku-laptop-backpack-waxed-canvas",
+    ],
+  },
+  "waterfield/waterfield-shinjuku-sling": {
+    versions: ["waterfield-shinjuku-sling-ballistic-nylon", "waterfield-shinjuku-sling-waxed-canvas"],
+  },
+  "waterfield/waterfield-tech-folio-backpack": {
+    versions: ["waterfield-tech-folio-backpack-ballistic-nylon", "waterfield-tech-folio-backpack-waxed-canvas"],
+  },
+  "waterfield/waterfield-traverse-sling": {
+    versions: ["waterfield-traverse-sling-ecopak", "waterfield-traverse-sling-waxed-canvas"],
+  },
 };
 
 describe("the export CLI lists the data files it read, for the build graph (35 r9, P1)", () => {

@@ -1,0 +1,313 @@
+model:
+  id: aer-tech-sling-3
+  brand: aer
+  label: Tech Sling 3
+  family: Tech Sling
+  category: sling
+  sub_styles:
+    - tech-sling
+  carry_modes:
+    - shoulder
+    - hand
+  use:
+    - edc
+  build_class: structured
+  drawings:
+  - file: drawings/aer-tech-sling-3/sketch/aer-tech-sling-3-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/aer-tech-sling-3/sketch/aer-tech-sling-3-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/aer-tech-sling-3/sketch/aer-tech-sling-3-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/aer-tech-sling-3/sketch/aer-tech-sling-3-sketch-side.svg
+    kind: drawing
+    view: side
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews:
+    - source: pack-hacker-aer-tech-sling-3
+      covers: Looks polished, but large on smaller users, with a lot of spare strap. Earns affiliate commission.
+      used_for: []
+    - source: nomads-nation-aer-tech-sling-3
+      covers: Well organised; space runs out with bulkier tech.
+      used_for: []
+    - source: alex-kwa-aer-tech-sling-3
+      covers: Calls it a sideways briefcase that takes a 1 L bottle. Earns affiliate commission.
+      used_for: []
+  pitch:
+    text: "A sling with a soft-lined, padded pocket for a laptop up to 14 inches."
+    basis: ours
+    decided: '2026-12-27'
+    source: aer-tech-sling-3
+variants:
+  - id: aer-tech-sling-3-cordura-1680d
+    name: Tech Sling 3
+    short_name: CORDURA
+    page: aer-tech-sling-3
+    link:
+      url: https://aersf.com/products/tech-sling-3
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell:
+        - cordura-1680d-ballistic-nylon
+      shell_as_written: 1680D Cordura® ballistic nylon exterior (bluesign® approved)
+      secondary:
+        - nylon-840d
+      lining: Soft woven recycled nylon lining for a premium look and feel (bluesign® approved)
+      other: YKK® zippers, Duraflex® hardware
+    volume_l: 9
+    weight_g: 590
+    dims_cm:
+      h: 26
+      w: 38
+      d: 10
+    as_written:
+      weight: 1.3 lbs
+      volume: 9 L
+      dims: 'Length: 15" (38 cm) Width: 10.25" (26 cm) Depth: 4" (10 cm)'
+    laptop:
+      max_in: 14
+    price:
+      amount: 119
+      currency: USD
+      seller: aer
+    colourways:
+      - name: Black
+    made_in: China
+    warranty: Lifetime warranty against defects in materials and workmanship
+    checks:
+      - date: '2026-12-11'
+        source: aer-tech-sling-3
+        basis: page
+        method: Maker product page, US store
+        fields:
+          - name
+          - fabric.shell
+          - fabric.lining
+          - volume_l
+          - weight_g
+          - dims_cm
+          - laptop
+          - colourways
+          - price
+      - date: '2026-12-27'
+        source: rushfaster-aer-tech-sling-3
+        basis: page
+        method: Retailer product specification
+        fields:
+          - made_in
+      - date: '2026-12-11'
+        source: aer-warranty
+        basis: page
+        method: Brand-wide warranty page
+        fields:
+          - warranty
+      - date: '2026-12-27'
+        source: aer-tech-sling-3
+        basis: page
+        method: Stock on the maker's US product page
+        fields:
+          - colourways
+        note: The page listed this version as in stock on 27 Dec 2026.
+    units:
+      weight:
+        metric:
+          g: 590
+          from: converted
+        imperial:
+          lb: 1.3
+          from: maker
+      dims:
+        metric:
+          cm:
+            - 26
+            - 38
+            - 10
+          from: maker
+        imperial:
+          in:
+            - 10.25
+            - 15
+            - 4
+          from: maker
+    card:
+      opens:
+        value: front_panel
+        words: Front folds down from a zip around the top half
+        basis: ours
+        decided: '2026-12-27'
+        looked_at:
+          - aer-tech-sling-3
+      laptop_access:
+        value: inside_main
+        basis: ours
+        decided: '2026-12-27'
+        looked_at:
+          - aer-tech-sling-3
+      laptop_fits: null
+      zips:
+        - words: YKK zips
+          basis: page
+          source: aer-tech-sling-3
+          read: '2026-12-11'
+          quote: YKK® zippers
+      max_load: null
+      hip_belt: null
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets: null
+      hidden_pocket:
+        value: true
+        basis: page
+        source: aer-tech-sling-3
+        read: '2026-12-11'
+        quote: Hidden smart tracker pocket
+      luggage_pass_through: null
+  - id: aer-tech-sling-3-x-pac-vx42
+    name: Tech Sling 3 X-Pac
+    short_name: X-Pac
+    page: aer-tech-sling-3-x-pac
+    link:
+      url: https://aersf.com/products/tech-sling-3-x-pac
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell:
+        - x-pac-vx42
+      shell_as_written: VX-42 X-Pac™ sailcloth exterior by Dimension-Polyant®
+      lining: High-visibility, safety orange interior liner (bluesign® approved)
+      other: YKK® zippers, Duraflex® hardware
+    volume_l: 9
+    weight_g: 544
+    dims_cm:
+      h: 26
+      w: 38
+      d: 10
+    as_written:
+      weight: 1.2 lbs
+      volume: 9 L
+      dims: 'Length: 15" (38 cm) Width: 10.25" (26 cm) Depth: 4" (10 cm)'
+    laptop:
+      max_in: 14
+    price:
+      amount: 145
+      currency: USD
+      seller: aer
+    colourways:
+      - name: X-Pac
+    made_in: China
+    warranty: Lifetime warranty against defects in materials and workmanship
+    checks:
+      - date: '2026-12-11'
+        source: aer-tech-sling-3-x-pac
+        basis: page
+        method: Maker product page, US store
+        fields:
+          - name
+          - fabric.shell
+          - fabric.lining
+          - volume_l
+          - weight_g
+          - dims_cm
+          - laptop
+          - colourways
+          - price
+      - date: '2026-12-27'
+        source: rushfaster-aer-tech-sling-3-x-pac
+        basis: page
+        method: Retailer product specification
+        fields:
+          - made_in
+      - date: '2026-12-11'
+        source: aer-warranty
+        basis: page
+        method: Brand-wide warranty page
+        fields:
+          - warranty
+      - date: '2026-12-27'
+        source: aer-tech-sling-3-x-pac
+        basis: page
+        method: Stock on the maker's US product page
+        fields:
+          - colourways
+        note: The page took preorders for this version on 27 Dec 2026.
+    units:
+      weight:
+        metric:
+          g: 544
+          from: converted
+        imperial:
+          lb: 1.2
+          from: maker
+      dims:
+        metric:
+          cm:
+            - 26
+            - 38
+            - 10
+          from: maker
+        imperial:
+          in:
+            - 10.25
+            - 15
+            - 4
+          from: maker
+    card:
+      opens:
+        value: front_panel
+        words: Front folds down from a zip around the top half
+        basis: ours
+        decided: '2026-12-27'
+        looked_at:
+          - aer-tech-sling-3-x-pac
+      laptop_access:
+        value: inside_main
+        basis: ours
+        decided: '2026-12-27'
+        looked_at:
+          - aer-tech-sling-3-x-pac
+      laptop_fits: null
+      zips:
+        - words: YKK zips
+          basis: page
+          source: aer-tech-sling-3-x-pac
+          read: '2026-12-11'
+          quote: YKK® zippers
+      max_load: null
+      hip_belt: null
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets: null
+      hidden_pocket:
+        value: true
+        basis: page
+        source: aer-tech-sling-3-x-pac
+        read: '2026-12-11'
+        quote: Hidden smart tracker pocket
+      luggage_pass_through: null
+features:
+  - id: aer-tech-sling-3-feature
+    text: "Take the strap off to carry the sling like a briefcase."
+    scope: design
+    status: approved
+    sources:
+      - pack-hacker-aer-tech-sling-3
+    applies_to:
+      - aer-tech-sling-3-cordura-1680d
+      - aer-tech-sling-3-x-pac-vx42
+claims: []

@@ -1,0 +1,240 @@
+model:
+  id: waterfield-traverse-sling
+  brand: waterfield
+  label: Traverse Sling
+  family: Traverse
+  category: sling
+  sub_styles:
+    - edc-sling
+  carry_modes:
+    - shoulder
+  use:
+    - edc
+  build_class: structured
+  drawings:
+  - file: drawings/waterfield-traverse-sling/sketch/waterfield-traverse-sling-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/waterfield-traverse-sling/sketch/waterfield-traverse-sling-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/waterfield-traverse-sling/sketch/waterfield-traverse-sling-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews: []
+  pitch:
+    text: "A compact, structured crossbody bag for work and evenings out."
+    basis: ours
+    decided: '2026-12-27'
+    source: waterfield-traverse-sling
+variants:
+  - id: waterfield-traverse-sling-waxed-canvas
+    name: Traverse Sling - Waxed canvas
+    short_name: Waxed canvas
+    page: waterfield-traverse-sling
+    link:
+      url: https://www.sfbags.com/products/traverse-compact-sling
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell:
+        - waterfield-waxed-canvas
+      shell_as_written: 15 ounce Waxed Canvas
+    volume_l: 2.5
+    weight_g: 295
+    dims_cm:
+      h: 15.3
+      w: 21.6
+      d: 7.6
+    as_written:
+      weight: Canvas 10.4 oz.; 295 gm
+      volume: 2.5 liters
+      dims: 8.5” (l) x 3” (w) x 6” (h); 216 (l) x 76 (w) x 153 (h) mm
+    price:
+      amount: 159
+      currency: USD
+      seller: waterfield
+    release: regular
+    colourways:
+      - name: Waxed Canvas + chocolate leather
+    checks:
+      - date: '2026-12-11'
+        source: waterfield-traverse-sling
+        basis: page
+        method: Maker product page, US prices
+        fields:
+          - name
+          - volume_l
+          - weight_g
+          - dims_cm
+          - fabric.shell
+          - price
+          - colourways
+      - date: '2026-12-27'
+        source: waterfield-traverse-sling
+        basis: page
+        method: Stock on the maker's US product page
+        fields:
+          - colourways
+        note: The page listed this version as in stock on 27 Dec 2026.
+    units:
+      weight:
+        metric:
+          g: 295
+          from: maker
+        imperial:
+          lb: 0.65
+          shown: 10.4 oz
+          from: maker
+      dims:
+        metric:
+          cm:
+            - 15.3
+            - 21.6
+            - 7.6
+          from: maker
+        imperial:
+          in:
+            - 6
+            - 8.5
+            - 3
+          from: maker
+    card:
+      opens:
+        value: top
+        words: Diagonal zip across the top
+        basis: ours
+        decided: '2026-12-27'
+        looked_at:
+          - waterfield-traverse-sling
+      laptop_access: null
+      laptop_fits: null
+      zips:
+        - words: Water-resistant YKK zips
+          basis: page
+          source: waterfield-traverse-sling
+          read: '2026-12-11'
+          quote: Water-resistant YKK® zippers
+      max_load: null
+      hip_belt: null
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets: null
+      hidden_pocket: null
+      luggage_pass_through: null
+  - id: waterfield-traverse-sling-ecopak
+    name: Traverse Sling - ECOPAK
+    short_name: ECOPAK
+    page: waterfield-traverse-sling
+    link:
+      url: https://www.sfbags.com/products/traverse-compact-sling
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell:
+        - ecopak-grade-not-stated
+      shell_as_written: EcoPak® Base
+    volume_l: 2.5
+    weight_g: 250
+    dims_cm:
+      h: 15.3
+      w: 21.6
+      d: 7.6
+    as_written:
+      weight: EcoPak® 8.8 oz.; 250 gm
+      volume: 2.5 liters
+      dims: 8.5” (l) x 3” (w) x 6” (h); 216 (l) x 76 (w) x 153 (h) mm
+    price:
+      amount: 159
+      currency: USD
+      seller: waterfield
+    release: regular
+    colourways:
+      - name: Black EcoPak® + black leather
+      - name: Navy EcoPak® + black leather
+    checks:
+      - date: '2026-12-11'
+        source: waterfield-traverse-sling
+        basis: page
+        method: Maker product page, US prices
+        fields:
+          - name
+          - volume_l
+          - weight_g
+          - dims_cm
+          - fabric.shell
+          - price
+          - colourways
+      - date: '2026-12-27'
+        source: waterfield-traverse-sling
+        basis: page
+        method: Stock on the maker's US product page
+        fields:
+          - colourways
+        note: Both colours were in stock on 27 Dec 2026.
+    units:
+      weight:
+        metric:
+          g: 250
+          from: maker
+        imperial:
+          lb: 0.55
+          shown: 8.8 oz
+          from: maker
+      dims:
+        metric:
+          cm:
+            - 15.3
+            - 21.6
+            - 7.6
+          from: maker
+        imperial:
+          in:
+            - 6
+            - 8.5
+            - 3
+          from: maker
+    card:
+      opens:
+        value: top
+        words: Diagonal zip across the top
+        basis: ours
+        decided: '2026-12-27'
+        looked_at:
+          - waterfield-traverse-sling
+      laptop_access: null
+      laptop_fits: null
+      zips:
+        - words: Water-resistant YKK zips
+          basis: page
+          source: waterfield-traverse-sling
+          read: '2026-12-11'
+          quote: Water-resistant YKK® zippers
+      max_load: null
+      hip_belt: null
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets: null
+      hidden_pocket: null
+      luggage_pass_through: null
+features:
+  - id: waterfield-traverse-sling-feature
+    text: "The diagonal zip opens towards you, keeping the contents out of view as you reach in."
+    scope: design
+    status: approved
+    sources:
+      - waterfield-traverse-sling
+    applies_to:
+      - waterfield-traverse-sling-waxed-canvas
+      - waterfield-traverse-sling-ecopak
+claims: []
