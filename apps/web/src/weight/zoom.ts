@@ -2,6 +2,7 @@ import type { WeightChart } from "@cj/schema";
 import type { View } from "./draw.ts";
 import { clamp, fold } from "./draw.ts";
 import type { BagRecord } from "./place.ts";
+import { length } from "./place.ts";
 
 const MAX = 16;
 const STEP = 1.5;
@@ -9,7 +10,7 @@ const TOUCHES = ["touchmove", "touchend", "touchcancel"] as const;
 
 /** A place on the screen, as an event gives it. */
 type Spot = Pick<MouseEvent, "clientX" | "clientY">;
-export const apart = (a: Spot, b: Spot) => Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
+export const apart = (a: Spot, b: Spot) => length(a.clientX - b.clientX, a.clientY - b.clientY);
 
 /** A place in the drawing, as shares of the plot from its left and top. */
 type Point = readonly [x: number, y: number];

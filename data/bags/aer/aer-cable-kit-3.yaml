@@ -152,7 +152,7 @@ variants:
       laptop_access: null
       laptop_fits: null
       zips:
-        - words: YKK® zippers
+        - words: YKK zips
           basis: page
           source: aer-cable-kit-3
           read: '2026-12-11'
@@ -261,7 +261,7 @@ variants:
       laptop_access: null
       laptop_fits: null
       zips:
-        - words: YKK® zippers
+        - words: YKK zips
           basis: page
           source: aer-cable-kit-3-x-pac
           read: '2026-12-11'

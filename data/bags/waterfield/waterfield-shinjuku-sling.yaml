@@ -130,7 +130,7 @@ variants:
       laptop_access: null
       laptop_fits: null
       zips:
-        - words: YKK waterproof zippers protect contents from the elements
+        - words: YKK waterproof zips protect contents from the elements
           basis: page
           source: waterfield-shinjuku-sling
           read: '2026-12-11'
@@ -225,7 +225,7 @@ variants:
       laptop_access: null
       laptop_fits: null
       zips:
-        - words: YKK waterproof zippers protect contents from the elements
+        - words: YKK waterproof zips protect contents from the elements
           basis: page
           source: waterfield-shinjuku-sling
           read: '2026-12-11'

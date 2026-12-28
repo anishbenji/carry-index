@@ -10,6 +10,8 @@ export type Rule =
   | "special-file"
   | "too-large"
   | "bad-content"
+  // seal: the airline summary, rules and bag sizes do not belong together
+  | "airline-files"
   | "fit-data-invalid"
   | "redirects-invalid"
   | "too-many-files"

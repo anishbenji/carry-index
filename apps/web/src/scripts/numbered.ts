@@ -65,8 +65,10 @@ export function numberedPages(doc: Document, list: HTMLElement) {
     wanted: { ...reset(), n: initial },
     read(cards: readonly unknown[]) {
       if (cards.length !== entries.length) throw new Error("missing cards");
-      cards.forEach((tree, i) => {
-        checkCard(tree);
+      // Only a card's own element is used here. `buildCards` checks the whole card before it makes anything from it:
+      // checking every card on arrival took longer with each bag.
+      (cards as readonly CardNode[]).forEach((tree, i) => {
+        checkCard(tree.slice(0, 2));
         const el = entries[i];
         if (!el || el.id !== tree[1].id) throw new Error("unexpected card");
         for (const [key, value] of Object.entries(tree[1])) el.setAttribute(key, value);
@@ -119,8 +121,8 @@ export function numberedPages(doc: Document, list: HTMLElement) {
         if (!row) continue;
         const tree = trees.get(row.el);
         if (tree) {
-          trees.delete(row.el);
           const [made] = buildCards(doc, [tree]);
+          trees.delete(row.el);
           if (made) Object.assign(row, rowOf(made));
         }
         next.push(row.el);

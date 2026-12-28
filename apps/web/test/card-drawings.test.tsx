@@ -170,7 +170,7 @@ it("draws a bag at its own height where it has one, says so on its line, and kee
   dispose();
 });
 
-/** A bag page's rows of views, each view by its name. */
+/** A drawing's rows of views, each view by its name. */
 const pageRows = (root: Element) =>
   [...root.querySelectorAll(".drawing-strip .dviews")].map((row) =>
     [...row.querySelectorAll(".vlab")].map((el) => el.textContent),
@@ -212,6 +212,28 @@ it("stacks a bag page's views one to a row when its front is too wide for anothe
   const root = document.createElement("div");
   const dispose = render(() => <BagCard model={model} drawing={set} />, root);
   expect(pageRows(root)).toEqual([["Front"], ["Side"], ["Back"]]);
+  dispose();
+});
+
+it.each([
+  // At 0.48 px to the millimetre the front is 154 px wide and the back 130, which with the gap between them is 306 of
+  // the 307 px a pair may take on a card. A line of 154 px passes the back by 12, and one of 116 by nothing.
+  { width: 320, rows: [["Front"], ["Back"], ["¾"]] },
+  { width: 240, rows: [["Front", "Back"], ["¾"]] },
+])("stacks a list card's front and back where the back's $width mm width line leaves a pair no room", (bag) => {
+  const wide = {
+    ...model,
+    builds: model.builds.map((build) => ({ ...build, dimensionsMm: { height: 150, width: bag.width, depth: 100 } })),
+  };
+  const set = {
+    limit: 400,
+    front: { src: "/made-up/front.svg", width: 213, height: 100 },
+    back: { src: "/made-up/back.svg", width: 180, height: 100 },
+    iso: { src: "/made-up/iso.svg", width: 210, height: 100 },
+  } satisfies DrawingSet;
+  const root = document.createElement("div");
+  const dispose = render(() => <Card model={wide} drawing={set} />, root);
+  expect(pageRows(root)).toEqual(bag.rows);
   dispose();
 });
 

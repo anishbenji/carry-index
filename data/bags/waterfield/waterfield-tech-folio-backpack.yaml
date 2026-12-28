@@ -135,7 +135,7 @@ variants:
         quote: two padded pockets for inserting two laptops or a laptop + tablet
       laptop_fits: null
       zips:
-        - words: Waterproof zippers
+        - words: Waterproof zips
           basis: page
           source: waterfield-tech-folio-backpack
           read: '2026-12-11'
@@ -249,7 +249,7 @@ variants:
         quote: two padded pockets for inserting two laptops or a laptop + tablet
       laptop_fits: null
       zips:
-        - words: Waterproof zippers
+        - words: Waterproof zips
           basis: page
           source: waterfield-tech-folio-backpack
           read: '2026-12-11'

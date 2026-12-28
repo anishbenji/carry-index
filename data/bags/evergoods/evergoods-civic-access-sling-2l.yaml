@@ -53,7 +53,7 @@ model:
 variants:
   - id: evergoods-civic-access-sling-2l-ballistic-840d
     name: CIVIC Access Sling 2L
-    short_name: 840d ballistic nylon
+    short_name: 840D ballistic nylon
     page: evergoods-civic-access-sling-2l
     link:
       url: https://evergoods.us/products/civic-access-sling-2l

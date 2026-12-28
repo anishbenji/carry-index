@@ -139,7 +139,7 @@ variants:
       laptop_access: null
       laptop_fits: null
       zips:
-        - words: YKK® AQUAGUARD ZIPPERS
+        - words: YKK AquaGuard zips
           basis: page
           source: black-ember-citadel-h2
           read: '2026-12-27'

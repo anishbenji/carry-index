@@ -50,6 +50,18 @@ class PackedFiguresTest(unittest.TestCase):
                 self.assertEqual(len(errors), refused)
         self.assertFalse(VARIANT.is_valid(dict(BUILD, expands_to_l=0)))
 
+    def test_compressed_volume_is_smaller_and_has_its_own_check(self):
+        check = dict(CHECK, fields=['volume_l'])
+        for litres, smaller, refused in [(35, 30, 0), (35, 35, 1), (35, 40, 1), (None, 30, 1)]:
+            with self.subTest(litres=litres, smaller=smaller):
+                build = dict(BUILD, compresses_to_l=smaller, checks=[check], **({'volume_l': litres} if litres else {}))
+                VARIANT.validate(build)
+                self.assertIsNone(validate.resolve(build)['compresses_to_l'])
+                errors = []
+                validate.check_expansion(build, 'example-pack', errors)
+                self.assertEqual(len(errors), refused)
+        self.assertFalse(VARIANT.is_valid(dict(BUILD, compresses_to_l=0)))
+
     def test_expanded_size_needs_its_volume_and_a_public_check(self):
         size = {'h': 62, 'w': 31, 'd': 21}
         whole = dict(BUILD, volume_l=18, expands_to_l=40, dims_cm={'h': 44, 'w': 31, 'd': 13}, expands_to_dims_cm=size,

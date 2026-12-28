@@ -5,15 +5,12 @@ import { boxesHit, layoutScreenBags, placeLabels, wrapTwoLines } from "./place.t
 
 // Rounded up to tenths of a pixel, measured in Archivo 700 at 12px, starting at space.
 // The external still image can fall back to the device sans-serif.
-const advances = [
-  24, 37, 55, 72, 67, 117, 92, 31, 44, 44, 49, 77, 37, 40, 37, 36, 72, 72, 72, 72, 72, 72, 72, 72, 72, 72, 41, 41, 77,
-  77, 77, 74, 121, 87, 87, 89, 89, 82, 75, 97, 91, 37, 73, 88, 71, 105, 91, 96, 82, 96, 88, 82, 77, 90, 84, 116, 85, 84,
-  79, 42, 36, 42, 77, 63, 28, 70, 73, 69, 73, 71, 39, 73, 73, 32, 32, 69, 32, 107, 73, 74, 73, 73, 46, 67, 42, 73, 66,
-  96, 69, 66, 63, 48, 31, 48, 77,
-];
+// Each width is a character's code less 8: as a list of numbers they are 90 B more of the chart's script.
+const advances =
+  " -?PK}d'449U-0-,PPPPPPPPPP11UUUR\u0081__aaZSic-Q`OqchZh`ZUb\\|]\\W2,2UG$NQMQO/QQ((M(sQRQQ6K2QJhMJG8'8U";
 
 export const measureName = (name: string) =>
-  [...name].reduce((w, c) => w + (advances[c.charCodeAt(0) - 32] ?? 120), 0) / 10;
+  [...name].reduce((w, c) => w + (advances.charCodeAt(c.charCodeAt(0) - 32) || 128) - 8, 0) / 10;
 
 export type Shape = [string, Record<string, string | number>, (Shape[] | string)?];
 export const clamp = (x: number, a: number, b: number) => Math.min(b, Math.max(a, x));
@@ -21,7 +18,7 @@ export const clamp = (x: number, a: number, b: number) => Math.min(b, Math.max(a
 export const fold = (v: number, { from, skip }: WeightChart["scale"]) =>
   v - skip * clamp((v - from) / (skip + 2), 0, 1);
 export function records(models: WeightChart["models"]): BagRecord[] {
-  return models.map(([slug, fullName, shortName, classIdx, pts, volume], idx) => {
+  return models.map(([slug, fullName, shortName, classIdx, pts, volume, level, ...sizes], idx) => {
     const builds = pts.map(([litres, grams, fabricIdx, imperial, name]) => ({
         litres,
         grams,
@@ -39,6 +36,8 @@ export function records(models: WeightChart["models"]): BagRecord[] {
       classIdx,
       builds,
       volume,
+      level,
+      sizes,
       minG: Math.min(...gs),
       maxG: Math.max(...gs),
       minL: Math.min(...ls),
@@ -116,13 +115,13 @@ export async function draw(
     const x = X(l);
     if (x < L || x > R) continue;
     grid += `M${x} ${T}V${B}`;
-    axes.push(txt(x, B + 18, Number(l.toFixed(2))));
+    axes.push(txt(x, B + 18, +l.toFixed(2)));
   }
   for (let g = 0; g <= (dy + low) / u; g += sy) {
     const y = Y(g * u);
     if (y < T || y > B) continue;
     grid += strip ? `M${L} ${y}H${Math.max(L, start)}M${Math.min(R, end)} ${y}H${R}` : `M${L} ${y}H${R}`;
-    axes.push(txt(L - 7, y + 4, Number(g.toFixed(2)), "end"));
+    axes.push(txt(L - 7, y + 4, +g.toFixed(2), "end"));
   }
 
   const axis: Shape = [
@@ -137,7 +136,7 @@ export async function draw(
   ];
   if (axesOnly) return { shapes: [axis], plot, screen: [], packed: [], unplaced: [], seen: "" };
   const screen = layoutScreenBags(bags, active, X, Y, w < 500).filter(
-    (s) => s.yBot > T && s.yTop < B && s.dots.some((d) => d.x > L && d.x < R),
+    (s) => s.yBot > T && s.yTop < B && s.dots.some((d) => d.x > L) && s.dots.some((d) => d.x < R),
   );
   const caps: Box[] = [],
     guides: Shape[] = [],
@@ -153,7 +152,7 @@ export async function draw(
     // Keep horizontal placements first. Where the fan narrows, turn the caption about the
     // same centre (18 left and 4 up from its anchor) and try either side of its line.
     for (const vertical of [false, true]) {
-      for (const shift of vertical ? [0, 2, -2, 4, -4] : [0, 4, 8, 12, 16, 20, 24, 28, 32, -1]) {
+      for (const shift of vertical ? [0, 2, -2, 4, -4, 8] : [0, 4, 8, 12, 16, 20, 24, 28, 32, -1]) {
         for (let offset = vertical ? 22 : 0; offset < h; offset += vertical || shift ? 10 : 21) {
           const ay = y + (vertical ? 4 : 14) + offset;
           const at = x - 3 - (offset * w * dy) / (h * dx * k);
@@ -181,9 +180,10 @@ export async function draw(
           if (
             screen.some(
               (b) =>
-                Math.abs(b.x - ax + half) < (vertical ? 16 : shift ? 28 : 34) &&
-                b.yTop < box.y + box.h + 5 &&
-                b.yBot > box.y - 7,
+                b.bars.some((bar) => boxesHit(bar, box)) ||
+                (Math.abs(b.x - ax + half) < (vertical ? 16 : shift ? 28 : 34) &&
+                  b.yTop < box.y + box.h + 5 &&
+                  b.yBot > box.y - 7),
             )
           )
             continue;
@@ -290,21 +290,25 @@ export async function draw(
     return `url(#${id})`;
   };
   for (const s of screen) {
-    const { x, yTop, yBot, bag: b } = s,
+    const { bag: b } = s,
       i = b.idx,
       l = packed.find((l) => l[0] === i),
       at = mark(s),
       p = l?.[5]?.map((n, j) => (n + (at[j % 2] ?? 0)) / 10);
     const a: Shape[] = [];
-    if (s.hasRange)
+    for (const { x, y, w, h } of s.bars) {
+      // Its rounded end is 3 px past the plot, which clips it: a flat end shows that the bar goes on.
+      const from = Math.max(x, L - 3),
+        width = Math.min(w - (from - x), R + 3 - from);
+      if (width < 0) continue;
       a.push([
         "rect",
         {
           class: "range-bar",
-          x: x - 1.65,
-          y: yTop,
-          width: 3.3,
-          height: yBot - yTop,
+          x: from,
+          y,
+          width,
+          height: h,
           rx: 2,
           stroke: "currentColor",
           fill: "currentColor",
@@ -312,8 +316,11 @@ export async function draw(
           "stroke-opacity": 0.85,
         },
       ]);
+    }
     if (p) a.push(["path", { class: "leader", d: `M${p[0]} ${p[1]}L${p[2]} ${p[3]}`, stroke: "currentColor" }]);
     for (const d of s.dots.toReversed()) {
+      // No part of the largest mark shows from here.
+      if (d.x < L - 7 || d.x > R + 7) continue;
       const { r, y } = d,
         colour = paint(d.fabrics),
         attr = { class: "build-dot", fill: colour, stroke: paper, "stroke-width": 1.3 };

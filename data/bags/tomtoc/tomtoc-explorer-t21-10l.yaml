@@ -142,7 +142,7 @@ variants:
         quote: Dedicated laptop compartment fits up to 14" MacBook Pro
       laptop_fits: null
       zips:
-        - words: Waterproof YKK zipper on main compartment
+        - words: Waterproof YKK zip on main compartment
           basis: page
           source: tomtoc-explorer-t21-l
           read: '2026-12-10'

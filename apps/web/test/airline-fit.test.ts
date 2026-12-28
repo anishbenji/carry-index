@@ -3,7 +3,8 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { fitAssets, pack } from "../build/fit.ts";
+import { sizesFile } from "../../../packages/deploy/src/airline-sizes.ts";
+import { fitAssets, pack, packBag, SIZES_FILES, sizesFiles } from "../build/fit.ts";
 import type { Piece, Row } from "../src/scripts/airlines.ts";
 import airlines, { compare } from "../src/scripts/airlines.ts";
 import { add, checkedDate, matching, speaker, unpack } from "../src/scripts/fit.ts";
@@ -34,6 +35,7 @@ it("builds pinned summary and rules descriptors whose hex paths and SRI digests 
     });
     const parsedSummary = JSON.parse(summaryText as string) as {
       rules: { url: string; integrity: string };
+      sizes: { url: string; integrity: string }[];
       css: string;
     };
     expect(parsedSummary.css).toBe(".s{}");
@@ -46,6 +48,18 @@ it("builds pinned summary and rules descriptors whose hex paths and SRI digests 
       url: `/assets/rules-${rulesHash.toString("hex")}.json`,
       integrity: `sha256-${rulesHash.toString("base64")}`,
     });
+    expect(parsedSummary.sizes).toHaveLength(SIZES_FILES);
+    for (const named of parsedSummary.sizes) {
+      const sizesHash = createHash("sha256")
+        .update(files.get(named.url.slice(1)) as string)
+        .digest();
+      expect(named).toEqual({
+        url: `/assets/sizes-${sizesHash.toString("hex")}.json`,
+        integrity: `sha256-${sizesHash.toString("base64")}`,
+      });
+    }
+    const holding = parsedSummary.sizes[sizesFile("sample", SIZES_FILES)];
+    expect(JSON.parse(files.get(holding?.url.slice(1) as string) as string)).toEqual({ sample: [] });
   } finally {
     rmSync(base, { recursive: true, force: true });
   }
@@ -76,7 +90,7 @@ it("keeps a strict total at equality Close and counts undated airlines like date
   const date = "2026-12-19";
   const data: Parameters<typeof airlines>[1] = {
     help: "",
-    bags: { sample: [[[5000, 4000, 2500], 1500, date, date]] },
+    bag: [[[5000, 4000, 2500], 1500, date, date]],
     rows: [
       [
         "A",
@@ -108,7 +122,6 @@ it("keeps a strict total at equality Close and counts undated airlines like date
   airlines(
     panel,
     data,
-    "sample",
     () => 0,
     add,
     (counts) => {
@@ -147,10 +160,9 @@ it("shows the count at every key but has a screen reader hear it once, after a p
       panel,
       {
         help: "",
-        bags: { sample: [[[5000, 4000, 2500], 1500, date, date]] },
+        bag: [[[5000, 4000, 2500], 1500, date, date]],
         rows: ["Bird Air", "Birdsong", "Finch"].map(row),
       },
-      "sample",
       () => 0,
       add,
       drawn,
@@ -196,10 +208,9 @@ function openAirlines(names: Record<string, string | null>) {
     panel,
     {
       help: "",
-      bags: { sample: [[[5000, 4000, 2500], 1500, "2026-12-19", "2026-12-19"]] },
+      bag: [[[5000, 4000, 2500], 1500, "2026-12-19", "2026-12-19"]],
       rows: Object.entries(names).map(([name, date]) => [name, "https://example.org", date, ["Europe"], none, none]),
     },
-    "sample",
     () => 0,
     add,
     () => {},
@@ -302,7 +313,7 @@ describe("finding an airline by name", () => {
 });
 
 it("packs the rules download smaller and unpacks it to exactly what the pipeline wrote", () => {
-  const rules: Omit<Parameters<typeof airlines>[1], "help"> = {
+  const rules: Omit<Parameters<typeof airlines>[1], "help" | "bag"> = {
     rows: [
       [
         "A",
@@ -341,28 +352,142 @@ it("packs the rules download smaller and unpacks it to exactly what the pipeline
         [4, "", 0, 0, 0, 0],
       ],
     ],
-    bags: {
-      same: [
-        [[2100, 1150, 200], 180, "2026-12-21", "2026-12-21"],
-        [[2100, 1150, 200], 180, "2026-12-21", "2026-12-21"],
-        [[2100, 1150, 200], 180, "2026-12-21", "2026-12-21"],
-      ],
-      mixed: [
-        [[5000, 4000, 2500], 1500, "2026-12-04", "2026-12-07"],
-        [[5200, 4000, 2500], 1600, "2026-12-04", "2026-12-04"],
-        null,
-        [[5000, 4000, 2500], 1500, "2026-12-04", "2026-12-07"],
-        null,
-      ],
-      none: [],
-    },
+  };
+  const bags: Record<string, Parameters<typeof packBag>[0]> = {
+    same: [
+      [[2100, 1150, 200], 180, "2026-12-21", "2026-12-21"],
+      [[2100, 1150, 200], 180, "2026-12-21", "2026-12-21"],
+      [[2100, 1150, 200], 180, "2026-12-21", "2026-12-21"],
+    ],
+    mixed: [
+      [[5000, 4000, 2500], 1500, "2026-12-04", "2026-12-07"],
+      [[5200, 4000, 2500], 1600, "2026-12-04", "2026-12-04"],
+      null,
+      [[5000, 4000, 2500], 1500, "2026-12-04", "2026-12-07"],
+      null,
+    ],
+    none: [],
   };
   const text = JSON.stringify(pack(rules));
-  expect(JSON.parse(text).bags.mixed.filter((v: unknown) => v === null)).toHaveLength(2);
   expect(text.length).toBeLessThan(JSON.stringify(rules).length);
-  expect(unpack({ help: "", ...JSON.parse(text) })).toEqual({ help: "", ...rules });
+  for (const [name, versions] of Object.entries(bags)) {
+    const packed = JSON.stringify(packBag(versions));
+    expect(packed.length).toBeLessThanOrEqual(JSON.stringify(versions).length);
+    const { bag, ...rest } = unpack({ help: "", ...JSON.parse(text) }, JSON.parse(packed));
+    expect(rest).toEqual({ help: "", ...rules });
+    // A date left out is the size's own, so nothing the pipeline wrote is lost.
+    expect(
+      bag.map((v) => v && [v[0], v[1], v[2], v[3] ?? v[2]]),
+      name,
+    ).toEqual(versions);
+  }
+  expect(JSON.parse(JSON.stringify(packBag(bags.mixed ?? []))).filter((v: unknown) => v === null)).toHaveLength(2);
   const [row] = rules.rows;
   if (!row) throw new Error("missing row");
   const misprinted = [...row.slice(0, 4), [...row[4].slice(0, 4), ["55 × 35 cm", "22 × 14 in"], row[4][5]], row[5]];
   expect(() => pack({ ...rules, rows: [misprinted as typeof row] })).toThrow("A: printed size does not follow");
+});
+
+it("leaves the rules file as it was when a bag is added, and changes only the one file that holds the bag", () => {
+  const base = mkdtempSync(join(tmpdir(), "cj-fit-added-"));
+  try {
+    const none: Piece = [5, "", 0, 0, 0, 0];
+    const rows: Row[] = [["A", "https://example.org", "2026-12-19", ["Europe"], none, none]];
+    const built = (name: string, slugs: string[]) => {
+      const exportPath = join(base, `${name}.catalogue.json`);
+      mkdirSync(`${exportPath}.fit`);
+      const written = {
+        rules: {
+          rows,
+          bags: Object.fromEntries(
+            slugs.map((slug) => [slug, [[[5000, 4000, 2500], 1500, "2026-12-19", "2026-12-19"]]]),
+          ),
+        },
+        summary: Object.fromEntries(slugs.map((slug) => [slug, [[[1, 0, 0, 0]]]])),
+      };
+      for (const [kind, data] of Object.entries(written)) {
+        const raw = JSON.stringify(data);
+        writeFileSync(join(`${exportPath}.fit`, `${kind}-${createHash("sha256").update(raw).digest("hex")}.json`), raw);
+      }
+      const { files, summary } = fitAssets(exportPath, { summary: "", rules: "" });
+      return { files, ...JSON.parse(files.get(summary.url.slice(1)) as string) };
+    };
+    const slugs = Array.from({ length: 20 }, (_, i) => `bag-${"x".repeat(i)}`);
+    const before = built("before", slugs);
+    const after = built("after", [...slugs, "one-more-bag"]);
+    expect(after.rules).toEqual(before.rules);
+    const text = after.files.get(after.rules.url.slice(1)) as string;
+    expect(new Set(Object.keys(JSON.parse(text)))).toEqual(new Set(["css", "help", "rows"]));
+    const changed = (after.sizes as { url: string }[]).flatMap(({ url }, i) =>
+      url === before.sizes[i].url ? [] : [i],
+    );
+    expect(changed).toEqual([sizesFile("one-more-bag", SIZES_FILES)]);
+    const held = (after.sizes as { url: string }[]).flatMap(({ url }) =>
+      Object.keys(JSON.parse(after.files.get(url.slice(1)))),
+    );
+    expect(held).toHaveLength(slugs.length + 1);
+    expect(new Set(held)).toEqual(new Set([...slugs, "one-more-bag"]));
+  } finally {
+    rmSync(base, { recursive: true, force: true });
+  }
+});
+
+it("spreads bags evenly over the files of sizes, whatever the length of their names", () => {
+  // Names of nearly one length, as numbered bags are, then names that differ in their words alone.
+  const numbered = Array.from({ length: 600 }, (_, i) => `bag-${i + 1}`);
+  const makers = ["alpaka", "bellroy", "thule", "ula", "aer", "evergoods"];
+  const kinds = [
+    "pack",
+    "sling",
+    "tote",
+    "duffel",
+    "pouch",
+    "daypack",
+    "tech-pack",
+    "travel-pack",
+    "tote-pack",
+    "hip-bag",
+  ];
+  const named = makers.flatMap((maker) =>
+    kinds.flatMap((kind) => [...Array(10)].map((_, i) => `${maker}-${kind}-${5 * i + 5}l`)),
+  );
+  for (const slugs of [numbered, named]) {
+    const parts = sizesFiles(Object.fromEntries(slugs.map((slug) => [slug, []])));
+    const counts = parts.map((part) => Object.keys(part).length);
+    expect(slugs).toHaveLength(600);
+    const even = slugs.length / SIZES_FILES;
+    expect(Math.max(...counts), counts.join("/")).toBeLessThanOrEqual(even * 1.25);
+    expect(Math.min(...counts), counts.join("/")).toBeGreaterThanOrEqual(even * 0.75);
+  }
+});
+
+it("counts either check as old at 180 days, whether or not the two share a date", () => {
+  vi.useFakeTimers({ now: new Date("2026-12-27") });
+  try {
+    const none: Piece = [5, "", 0, 0, 0, 0];
+    const status = (...dates: [string, string?]) => {
+      const panel = document.createElement("div");
+      const rows: Row[] = [["A", "https://example.org", null, ["Europe"], none, none]];
+      const bag: Parameters<typeof airlines>[1]["bag"] = [[[5000, 4000, 2500], 1500, ...dates]];
+      airlines(
+        panel,
+        { help: "", bag, rows },
+        () => 0,
+        add,
+        () => {},
+        checkedDate,
+        speaker,
+        matching,
+      );
+      return panel.querySelector("output")?.textContent;
+    };
+    expect(status("2026-12-01")).toBe("1 of 1 airlines");
+    expect(status("2026-12-01", "2026-12-02")).toBe("1 of 1 airlines");
+    const old = "Old bag check · 1 of 1 airlines";
+    expect(status("2026-01-01")).toBe(old);
+    expect(status("2026-01-01", "2026-12-01")).toBe(old);
+    expect(status("2026-12-01", "2026-01-01")).toBe(old);
+  } finally {
+    vi.useRealTimers();
+  }
 });
