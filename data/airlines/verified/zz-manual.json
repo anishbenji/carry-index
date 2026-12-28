@@ -1707,5 +1707,83 @@
   "checked": "2026-12-19",
   "status": "verified",
   "by": "manual (apply.mjs)"
+ },
+ {
+  "name": "Sky Airline",
+  "region": [
+   "South America"
+  ],
+  "carryOn": {
+   "dims_cm": [
+    55,
+    35,
+    25
+   ],
+   "linear_cm": null,
+   "weight_kg": 12,
+   "units": {
+    "printed": {
+     "d": [
+      "metric"
+     ],
+     "l": null,
+     "kg": [
+      "metric"
+     ]
+    },
+    "d_in": [
+     21.7,
+     13.8,
+     9.8
+    ],
+    "l_in": null,
+    "lb": 26.5,
+    "converted": [
+     "d_in",
+     "lb"
+    ],
+    "read": "2026-12-28",
+    "from": "quote"
+   }
+  },
+  "personal": {
+   "dims_cm": [
+    45,
+    35,
+    20
+   ],
+   "linear_cm": null,
+   "weight_kg": null,
+   "underSeatOnly": false,
+   "allowed": true,
+   "units": {
+    "printed": {
+     "d": [
+      "metric"
+     ],
+     "l": null,
+     "kg": null
+    },
+    "d_in": [
+     17.7,
+     13.8,
+     7.9
+    ],
+    "l_in": null,
+    "lb": null,
+    "converted": [
+     "d_in"
+    ],
+    "read": "2026-12-28",
+    "from": "quote"
+   }
+  },
+  "combined_kg": null,
+  "fareNote": "",
+  "source": "https://www.skyairline.com/es/chile/equipaje",
+  "quote": "Dimensiones 45x35x20 cm … Dimensiones 25x35x55 cm … Su peso no debe superar los 12 kg.",
+  "checked": "2026-12-28",
+  "status": "verified",
+  "by": "manual (apply.mjs)"
  }
 ]
