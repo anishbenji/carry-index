@@ -3,10 +3,12 @@
 - Aer Simple Tote in ULTRA 400X, with its specs, sources and line drawings.
 - Pioneer Carry Safari Sling in MANDARIN 840, with its specs, sources and line drawings.
 - Pioneer Carry Commuter Zip Wallet in 3XD and 10XD, with its specs, sources and line drawings.
+- Pioneer Carry Global Pouch in 10XD, with its specs, sources and line drawings. Its limited RAIDE edition in white TX50 is a version of it, with its own weight, line drawings and photos.
 - Each new Pioneer Carry page says that its volume is our own estimate.
 
 ### Changed
 
 - "Nylon by maker" adds Pioneer Carry's 3XD and 10XD.
-- The UHMWPE article adds Pioneer Carry's 10XD.
+- The UHMWPE article adds Pioneer Carry's 10XD, and the TX50 of the RAIDE edition.
+- The polyester article adds the TX50 of the RAIDE edition.
 - Ten light bags are now listed as Ultralight: the Piorama Adjustable Bag A10, GORUCK Bullet Ruck Classic 15L, Able Carry Thirteen Daybag 13L, Osprey Daylite 13L, Osprey Daylite Plus 20L, Cotopaxi Allpa 18L Daypack, Bellroy Classic Backpack 20L, EVERGOODS MOUNTAIN Panel Loader 22L, Patagonia Black Hole Pack 25L and Almond Oak Travel Backpack V1 25L.

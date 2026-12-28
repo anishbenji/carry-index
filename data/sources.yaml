@@ -8868,3 +8868,27 @@ pioneer-carry-materials:
   publisher: Pioneer Carry
   archived: null
   last_ok: '2026-12-27'
+pioneer-carry-global-pouch:
+  url: https://pioneercarry.com/products/global-pouch
+  kind: maker-page
+  publisher: Pioneer Carry
+  archived: null
+  last_ok: '2026-12-25'
+pioneer-carry-global-pouch-raide:
+  url: https://web.archive.org/web/20260318185536/https://pioneercarry.com/products/global-pouch
+  kind: maker-page
+  publisher: Pioneer Carry
+  archived: null
+  last_ok: '2026-12-25'
+urban-cred-pioneer-global-pouch-raide:
+  url: https://urbancred.com/products/global-pouch-raide-x-pioneer-limited-edition
+  kind: retailer
+  publisher: Urban Cred
+  archived: null
+  last_ok: '2026-12-25'
+pack-hacker-pioneer-global-pouch:
+  url: https://www.packhacker.com/travel-gear/pioneer/global-pouch/
+  kind: review
+  publisher: Pack Hacker
+  archived: null
+  last_ok: '2026-12-25'

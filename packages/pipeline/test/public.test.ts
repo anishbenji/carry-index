@@ -3127,6 +3127,9 @@ const approved: Record<string, { versions: string[]; comparison?: string }> = {
   "pioneer-carry/pioneer-carry-commuter-zip-wallet": {
     versions: ["pioneer-carry-commuter-zip-wallet-10xd", "pioneer-carry-commuter-zip-wallet-3xd"],
   },
+  "pioneer-carry/pioneer-carry-global-pouch": {
+    versions: ["pioneer-carry-global-pouch-10xd", "pioneer-carry-global-pouch-raide"],
+  },
   "bellroy/bellroy-tech-kit": { versions: ["bellroy-tech-kit"] },
   "bellroy/bellroy-tech-kit-compact": { versions: ["bellroy-tech-kit-compact"] },
   "bellroy/bellroy-lite-tech-kit": { versions: ["bellroy-lite-tech-kit"] },

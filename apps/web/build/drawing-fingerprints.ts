@@ -366,4 +366,6 @@ export const BODY_FINGERPRINTS: Readonly<Record<string, Readonly<Record<string, 
   "tom-bihn-techonaut-45": { front: "1a99c87a", side: "e7bfe45d", back: "557451d1" },
   "pioneer-carry-safari-sling": { front: "f1cd85f1", back: "7eb05a25" },
   "pioneer-carry-commuter-zip-wallet": { front: "a1faa7c1", back: "d23d3dac" },
+  "pioneer-carry-global-pouch": { front: "a3f7e1bc" },
+  "pioneer-carry-global-pouch-raide": { front: "5ab3a4a4", side: "e96c24f1" },
 };

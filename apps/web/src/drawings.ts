@@ -366,6 +366,8 @@ export const DRAWINGS: Readonly<Record<string, string>> = {
   "dsptch-slingpack-small": "dsptch-slingpack-small",
   "pioneer-carry-safari-sling": "pioneer-carry-safari-sling",
   "pioneer-carry-commuter-zip-wallet": "pioneer-carry-commuter-zip-wallet",
+  "pioneer-carry-global-pouch": "pioneer-carry-global-pouch",
+  "pioneer-carry-global-pouch#pioneer-carry-global-pouch-raide": "pioneer-carry-global-pouch-raide",
 };
 
 /** Required unless `BODY_CENTRES` declares one absent (`absentViews`). */
@@ -2080,6 +2082,11 @@ export const BODY_BOXES: Readonly<Record<string, BodyBoxes>> = {
     front: [163.5, 2721, [-3, 51, 4530, 2883]],
     back: [207, 1471.5, [1752, 735, 2529, 1692], 10.6],
   },
+  "pioneer-carry-global-pouch": { front: [18, 2560, [0, 0, 3233, 2576]] },
+  "pioneer-carry-global-pouch-raide": {
+    front: [56.2, 2519.8, [0, 0, 3690, 2576]],
+    side: [51.3, 2521.5, [0, 0, 1585, 2576]],
+  },
 };
 
 /** Where a view's width or depth line is centred: `[centre, width]`, the body's middle and the viewBox's width it was
@@ -2470,6 +2477,8 @@ export const BODY_CENTRES: Readonly<
   "tom-bihn-techonaut-45": { front: [152, 310], side: [206, 351], back: [189, 363] },
   "pioneer-carry-safari-sling": { front: [1342, 2296], side: null, back: [1196, 2296] },
   "pioneer-carry-commuter-zip-wallet": { front: [2267.2, 4530], side: null, back: [1251.8, 2529] },
+  "pioneer-carry-global-pouch": { front: [1617.5, 3233], side: null, back: null },
+  "pioneer-carry-global-pouch-raide": { front: [1962.7, 3690], side: [898.2, 1585] },
 };
 
 /** The views a set's `BODY_CENTRES` row declares it does not have. */
@@ -2651,6 +2660,8 @@ export const BODY_EDGES: Readonly<Record<string, BodyEdges>> = {
   "tom-bihn-side-hustle": [165, 1480],
   "pioneer-carry-safari-sling": [406, 2278],
   "pioneer-carry-commuter-zip-wallet": [163.5, 4371],
+  "pioneer-carry-global-pouch": [17.3, 3204.4],
+  "pioneer-carry-global-pouch-raide": [284.7, 3641.5],
 };
 
 /** Throws unless the body's edges stand either side of its recorded middle, evenly to within 1 % of its width. */

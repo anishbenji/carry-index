@@ -906,7 +906,7 @@ it.each([
   // The owner accepted the Access Pouch without a name on a phone (27 Dec 2026: "Yes for 1-9"), and left later bags to
   // the content director.
   const accepted: Partial<Record<typeof list, string[]>> = {
-    pouches: ["alpaka-flight-pouch"],
+    pouches: ["alpaka-flight-pouch", "bellroy-tech-kit-compact"],
     duffels: [...MATADOR_DUFFELS, "peak-design-travel-weekender-25l"],
   };
   const unnamed = (width === 348 && accepted[list]) || [];

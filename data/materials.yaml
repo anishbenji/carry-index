@@ -3159,3 +3159,24 @@ pioneer-3xd:
     basis: page
     method: Pioneer Carry's materials page.
     fields: [name_as_written, uhmwpe_role, uhmwpe_content]
+pioneer-raide-tx50:
+  name: TX50
+  maker: Not stated
+  family: polyester
+  fibre: polyester with a UHMWPE crossply
+  construction: 50D high-tenacity polyester with a UHMWPE crossply
+  uhmwpe_role: fibre-layer
+  uhmwpe_content:
+    published: false
+    statement: The shop gives a UHMWPE crossply and no percentage.
+    source: https://urbancred.com/products/global-pouch-raide-x-pioneer-limited-edition
+  in_uhmwpe_section:
+    decision: not-applicable
+    reasons: Used here only on a pouch.
+  checks:
+  - date: '2026-12-25'
+    source: urban-cred-pioneer-global-pouch-raide
+    basis: page
+    method: Shop page, specification line
+    fields: [name, uhmwpe_role]
+    note: No page read names the mill.

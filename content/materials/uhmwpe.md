@@ -24,7 +24,7 @@ An independent fact-check on 23 Oct 2026 compared every number and claim on this
 - Creep in bag fabric (no measurement found).
 - Fibre UV data for fabric rather than rope.
 
-## Sources (49, numbered as on the page)
+## Sources (51, numbered as on the page)
 
 1. [MiniFIBERS — Dyneema SK crimped staple data sheet](https://www.minifibers.com/files/TD/PI-TDS_Dyneema-SK-Crimped-Staple.pdf) — undated
 2. [Avient — Techtextil 2026 release](https://www.avient.com/es/node/25920) — 15 Apr 2026
@@ -75,3 +75,5 @@ An independent fact-check on 23 Oct 2026 compared every number and claim on this
 47. [ALPAKA — Elements Tech Case Max](https://alpakagear.com/products/elements-tech-case-max)
 48. [Pioneer Carry — Materials](https://pioneercarry.com/pages/materials)
 49. [Pioneer Carry — Commuter Zip Wallet](https://pioneercarry.com/products/commuter-zip-wallet)
+50. [Pioneer Carry — Global Pouch](https://pioneercarry.com/products/global-pouch)
+51. [Urban Cred — Global Pouch, RAIDE x Pioneer Limited Edition](https://urbancred.com/products/global-pouch-raide-x-pioneer-limited-edition)
