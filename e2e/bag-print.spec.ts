@@ -14,12 +14,16 @@ test("at A4 widths, the print layout of every bag page shows every drawing and p
     for (const width of [718, 1046]) {
       const where = `${slug} at ${width} px`;
       await page.setViewportSize({ width, height: 1000 });
-      const { chosen, ...printed } = await page.evaluate(() => {
-        const shown = (selector: string) =>
-          [...document.querySelectorAll<HTMLElement>(selector)].filter((el) =>
+      const {
+        chosen,
+        drawings: files,
+        ...printed
+      } = await page.evaluate(() => {
+        const shown = <E extends HTMLElement>(selector: string) =>
+          [...document.querySelectorAll<E>(selector)].filter((el) =>
             el.checkVisibility({ visibilityProperty: true, opacityProperty: true }),
           );
-        const drawn = shown(".card :is(.draw, .unscaled-panel) img");
+        const drawn = shown<HTMLImageElement>(".card :is(.draw, .unscaled-panel) img");
         const photographs = shown(".card .media li img");
         const boxes = [...drawn, ...photographs].map((img) => img.getBoundingClientRect());
         const overlaps = boxes.filter((a, i) =>
@@ -45,7 +49,7 @@ test("at A4 widths, the print layout of every bag page shows every drawing and p
         const chosen = document.querySelector<HTMLElement>(".bsw input:checked")?.dataset.version?.slice("v-".length);
         return {
           chosen,
-          drawings: drawn.length,
+          drawings: drawn.map((img) => new URL(img.src).pathname.slice(1)),
           photos: photographs.length,
           columns: new Set(photographs.map((img) => Math.round(img.getBoundingClientRect().left))).size,
           switches: shown(".morep").length,
@@ -60,8 +64,11 @@ test("at A4 widths, the print layout of every bag page shows every drawing and p
       });
       const version = chosen ?? builds[0]?.slug;
       const expected = photos.filter((photo) => photo.versions.some((v) => v.slug === version)).length;
+      // A version drawn on its own shows its own set, and every other version the bag's.
+      const own = drawings.filter((drawing) => drawing.version === version);
+      const set = own.length ? own : drawings.filter((drawing) => !drawing.version);
+      expect.soft(files.toSorted(), where).toEqual(set.map(({ file }) => file).toSorted());
       expect.soft(printed, where).toEqual({
-        drawings: drawings.length,
         photos: expected,
         columns: Math.min(expected, 3),
         switches: 0,
