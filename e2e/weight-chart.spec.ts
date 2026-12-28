@@ -6,7 +6,7 @@ import { guidesFor } from "../apps/web/test/density-guides.ts";
 import { FABRIC_PAGES } from "../packages/deploy/src/fabric-pages.ts";
 import { chartedBags, hasVolume, listedBags } from "./charted-bags.ts";
 import { exportedListing, exportedModels } from "./drawing-catalogue.ts";
-import { placed, still } from "./placed.ts";
+import { still } from "./placed.ts";
 import { gotoReady, watch } from "./ready.ts";
 
 const LISTS = ["/backpacks", "/backpacks/uhmwpe", "/slings", "/pouches", "/totes", "/duffels"];
@@ -85,7 +85,14 @@ for (const { path, width, part } of LISTS.flatMap((path) =>
     await choose(Array.from({ length: start }, (_, i) => String(i)));
     for (let i = start; i < to; i++) {
       const mark = page.locator(`#vplot [data-point="${i}"] .build-dot`).last();
-      const at = await placed(mark);
+      // The popup of a bag picked out of view moves with the scroll, a frame later.
+      await mark.evaluate((e) => {
+        e.scrollIntoView({ block: "center" });
+        return new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+      });
+      const box = await mark.boundingBox();
+      if (!box) throw Error("missing dot");
+      const at = [box.x + box.width / 2, box.y + box.height / 2] as const;
       // On a wide screen the last bag's popup can lie over this one, and a reader closes it first.
       const covered = await page.evaluate(([x, y]) => !!document.elementFromPoint(x, y)?.closest(".pop"), at);
       if (covered) await page.locator("#vplot .pop").getByRole("button", { name: "Close" }).tap();
