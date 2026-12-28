@@ -1,0 +1,276 @@
+model:
+  id: mission-workshop-rhake-ls
+  brand: mission-workshop
+  label: Rhake LS
+  family: Rhake
+  category: backpack
+  sub_styles:
+    - daypack
+  carry_modes:
+    - backpack_straps
+    - hand
+  use:
+    - edc
+    - travel
+  build_class: structured
+  drawings:
+  - file: drawings/mission-workshop-rhake-ls/sketch/mission-workshop-rhake-ls-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/mission-workshop-rhake-ls/sketch/mission-workshop-rhake-ls-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/mission-workshop-rhake-ls/sketch/mission-workshop-rhake-ls-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/mission-workshop-rhake-ls/sketch/mission-workshop-rhake-ls-sketch-side.svg
+    kind: drawing
+    view: side
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/mission-workshop-rhake-ls/sketch/mission-workshop-rhake-ls-sketch-open.svg
+    kind: drawing
+    view: open
+    label: Front pockets
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews:
+    - source: nomads-nation-mission-workshop-rhake-ls
+      covers: Measured 21 in tall, 3.4 lb and at least 22 L. A 14 in laptop fits; a 16 in one does not.
+      used_for: []
+  pitch:
+    text: "A roll-top work backpack with separate pockets for a laptop and a tablet."
+    basis: ours
+    decided: '2026-12-27'
+    source: mission-workshop-rhake-ls
+variants:
+  - id: mission-workshop-rhake-ls-vx21
+    name: Rhake LS
+    short_name: X-Pac VX21
+    page: mission-workshop-rhake-ls
+    link:
+      url: https://missionworkshop.com/products/rhake-ls-everyday-carry-backpack
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell:
+        - x-pac-vx21
+      shell_as_written: Dimension Polyant VX-21
+    volume_l: 22
+    weight_g: 1497
+    dims_cm:
+      h: 49.5
+      w: 33
+      d: 12.7
+    as_written:
+      weight: 3.3 lbs
+      volume: 1,350 cu. in. (22 L)
+      dims: 19.5" x 13" x 5"
+    units:
+      weight:
+        metric:
+          g: 1497
+          from: converted
+        imperial:
+          lb: 3.3
+          from: maker
+      dims:
+        metric:
+          cm:
+            - 49.5
+            - 33
+            - 12.7
+          from: converted
+        imperial:
+          in:
+            - 19.5
+            - 13
+            - 5
+          from: maker
+    price:
+      amount: 525
+      currency: USD
+      seller: mission-workshop
+    colourways:
+      - name: Olive VX
+      - name: Coyote VX
+      - name: Gray VX
+      - name: Black VX
+    warranty: Mission Workshop covers defects in materials and workmanship.
+    made_in: USA
+    checks:
+      - date: '2026-12-27'
+        source: mission-workshop-rhake-ls
+        basis: page
+        method: Maker product page, US prices
+        fields:
+          - name
+          - fabric.shell
+          - volume_l
+          - weight_g
+          - dims_cm
+          - price
+          - colourways
+          - warranty
+          - made_in
+        note: 'On 27 Dec 2026 Coyote VX and Gray VX were in stock, Olive VX was out of stock and Black VX was a preorder, to ship on 20 January. The page also sells Black Camo at $505, with its own stock code, and gives it no fabric or weight of its own, so it is not listed.'
+    card:
+      opens:
+        value: roll_top
+        words: Roll top
+        basis: page
+        source: mission-workshop-rhake-ls
+        read: '2026-12-27'
+        quote: Expandable 22L Roll-Top Main Compartment
+      laptop_access:
+        value: side_zip
+        basis: page
+        source: nomads-nation-mission-workshop-rhake-ls
+        read: '2026-12-27'
+        quote: The coated side zipper provides direct laptop access
+      laptop_fits: null
+      zips: []
+      max_load: null
+      hip_belt: null
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets:
+        value:
+          count: 0
+          kind: none
+        basis: ours
+        decided: '2026-12-27'
+        looked_at:
+          - mission-workshop-rhake-ls
+      hidden_pocket: null
+      luggage_pass_through:
+        value: true
+        basis: page
+        source: mission-workshop-rhake-ls
+        read: '2026-12-27'
+        quote: Luggage Handle Pass-Through
+  - id: mission-workshop-rhake-ls-ultra-400x
+    name: Rhake LS Ultra
+    short_name: ULTRA 400X
+    page: mission-workshop-rhake-ls-ultra
+    link:
+      url: https://missionworkshop.com/products/rhake-ls-ultra
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell:
+        - ultra-400x
+      shell_as_written: Challenge Ultra 400X
+    volume_l: 22
+    weight_g: 1430
+    dims_cm:
+      h: 49.5
+      w: 33
+      d: 12.7
+    as_written:
+      weight: 3.13 lbs / 1.43 kg
+      volume: 1,350 cu. in. (22 L)
+      dims: 19.5" x 13" x 5"
+    units:
+      weight:
+        metric:
+          g: 1430
+          from: maker
+        imperial:
+          lb: 3.13
+          from: maker
+      dims:
+        metric:
+          cm:
+            - 49.5
+            - 33
+            - 12.7
+          from: converted
+        imperial:
+          in:
+            - 19.5
+            - 13
+            - 5
+          from: maker
+    price:
+      amount: 585
+      currency: USD
+      seller: mission-workshop
+    colourways:
+      - name: Black Ultra
+    warranty: Mission Workshop covers defects in materials and workmanship.
+    made_in: USA
+    checks:
+      - date: '2026-12-27'
+        source: mission-workshop-rhake-ls-ultra
+        basis: page
+        method: Maker product page, US prices
+        fields:
+          - name
+          - fabric.shell
+          - volume_l
+          - weight_g
+          - dims_cm
+          - price
+          - colourways
+          - warranty
+          - made_in
+        note: 'On 27 Dec 2026 Black Ultra was a preorder, to ship on 20 January.'
+    card:
+      opens:
+        value: roll_top
+        words: Roll top
+        basis: page
+        source: mission-workshop-rhake-ls-ultra
+        read: '2026-12-27'
+        quote: Expandable 22L Roll-Top Main Compartment
+      laptop_access:
+        value: side_zip
+        basis: page
+        source: nomads-nation-mission-workshop-rhake-ls
+        read: '2026-12-27'
+        quote: The coated side zipper provides direct laptop access
+      laptop_fits: null
+      zips: []
+      max_load: null
+      hip_belt: null
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets:
+        value:
+          count: 0
+          kind: none
+        basis: ours
+        decided: '2026-12-27'
+        looked_at:
+          - mission-workshop-rhake-ls-ultra
+      hidden_pocket: null
+      luggage_pass_through:
+        value: true
+        basis: page
+        source: mission-workshop-rhake-ls-ultra
+        read: '2026-12-27'
+        quote: Luggage Handle Pass-Through
+features:
+  - id: mission-workshop-rhake-ls-feature
+    text: "You can add a separately sold zipped pouch or bottle holder to the side when you need more room."
+    scope: design
+    status: approved
+    sources:
+      - mission-workshop-rhake-ls
+    applies_to:
+      - mission-workshop-rhake-ls-vx21
+      - mission-workshop-rhake-ls-ultra-400x
+claims: []

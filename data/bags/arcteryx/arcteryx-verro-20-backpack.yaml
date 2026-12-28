@@ -1,0 +1,155 @@
+model:
+  id: arcteryx-verro-20-backpack
+  brand: arcteryx
+  label: Verro 20 Backpack
+  family: Verro
+  category: backpack
+  sub_styles:
+    - daypack
+  carry_modes:
+    - backpack_straps
+    - hand
+  use:
+    - outdoor
+  build_class: structured
+  drawings:
+  - file: drawings/arcteryx-verro-20-backpack/sketch/arcteryx-verro-20-backpack-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/arcteryx-verro-20-backpack/sketch/arcteryx-verro-20-backpack-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/arcteryx-verro-20-backpack/sketch/arcteryx-verro-20-backpack-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/arcteryx-verro-20-backpack/sketch/arcteryx-verro-20-backpack-sketch-side.svg
+    kind: drawing
+    view: side
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews:
+    - source: climbing-gear-reviews-arcteryx-verro-20
+      covers: Says it may not suit smaller people. Finds no bottle pocket. A 14 in laptop fits the mesh pocket.
+      used_for: []
+  pitch:
+    text: "A climbing backpack for training days and trips to the crag."
+    basis: ours
+    decided: '2026-12-27'
+    source: arcteryx-verro-20-backpack
+variants:
+  - id: arcteryx-verro-20-backpack-630d-cordura
+    name: Verro 20 Backpack
+    short_name: 630D CORDURA
+    page: arcteryx-verro-20-backpack
+    link:
+      url: https://arcteryx.com/us/en/shop/verro-20-backpack-1263
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell:
+        - cordura-630d-plain-weave-nylon
+      shell_as_written: 630D Cordura plain weave, FC0 DWR, 320 gsm - 100% Nylon
+      lining: 210D recycled polyester
+    volume_l: 20
+    weight_g: 710
+    dims_cm:
+      h: 45
+      w: 24
+      d: 21
+    as_written:
+      weight: 710g / 1 lb 9 oz
+      volume: 20L
+      dims: 'Length: 45cm, Width: 24cm, Depth: 21cm'
+    units:
+      weight:
+        metric:
+          g: 710
+          from: maker
+        imperial:
+          lb: 1.56
+          shown: 1 lb 9 oz
+          from: maker
+      dims:
+        metric:
+          cm:
+            - 45
+            - 24
+            - 21
+          from: maker
+        imperial:
+          in:
+            - 17.7
+            - 9.4
+            - 8.3
+          from: converted
+    price:
+      amount: 200
+      currency: USD
+      seller: arcteryx
+    colourways:
+      - name: Renegade
+      - name: Black
+      - name: Tatsu
+    made_in: Vietnam
+    checks:
+      - date: '2026-12-27'
+        source: arcteryx-verro-20-backpack
+        basis: page
+        method: Maker product page, US prices
+        fields:
+          - name
+          - fabric.shell
+          - volume_l
+          - weight_g
+          - dims_cm
+          - price
+          - colourways
+          - made_in
+          - fabric.lining
+        note: 'The page''s product data lists Renegade, Black and Tatsu, each at $200 and in stock on 27 Dec 2026.'
+    card:
+      opens:
+        value: clamshell_partial
+        words: Three-quarter zip under a top flap
+        basis: page
+        source: arcteryx-verro-20-backpack
+        read: '2026-12-27'
+        quote: Load and access gear via a three-quarter zipper that hinges open wide
+      laptop_access: null
+      laptop_fits: null
+      zips: []
+      max_load: null
+      hip_belt: null
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets:
+        value:
+          count: 0
+          kind: none
+        basis: ours
+        decided: '2026-12-27'
+        looked_at:
+          - arcteryx-verro-20-backpack
+      hidden_pocket: null
+      luggage_pass_through: null
+features:
+  - id: arcteryx-verro-20-backpack-feature
+    text: "A separate front pocket keeps food and spare layers away from chalky gear."
+    scope: design
+    status: approved
+    sources:
+      - arcteryx-verro-20-backpack
+    applies_to:
+      - arcteryx-verro-20-backpack-630d-cordura
+claims: []

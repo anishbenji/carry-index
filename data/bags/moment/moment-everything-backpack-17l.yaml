@@ -1,0 +1,181 @@
+model:
+  id: moment-everything-backpack-17l
+  brand: moment
+  label: Everything Backpack 17L
+  family: Everything
+  category: backpack
+  sub_styles:
+    - daypack
+  carry_modes:
+    - backpack_straps
+    - hand
+  use:
+    - edc
+    - travel
+  build_class: structured
+  drawings:
+  - file: drawings/moment-everything-backpack-17l/sketch/moment-everything-backpack-17l-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/moment-everything-backpack-17l/sketch/moment-everything-backpack-17l-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/moment-everything-backpack-17l/sketch/moment-everything-backpack-17l-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/moment-everything-backpack-17l/sketch/moment-everything-backpack-17l-sketch-side.svg
+    kind: drawing
+    view: side
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews: []
+  pitch:
+    text: "An everyday backpack for carrying a camera and a small laptop."
+    basis: ours
+    decided: '2026-12-27'
+    source: moment-everything-backpack-17l-21l
+variants:
+  - id: moment-everything-backpack-17l-urban-ripstop
+    name: Everything Backpack - 17L
+    short_name: 420D ripstop nylon
+    page: moment-everything-backpack-17l-21l
+    link:
+      url: https://www.shopmoment.com/products/everything-backpack-17l-21l
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell:
+        - urban-ripstop-420d
+      shell_as_written: Urban Ripstop Fabric, 420D high-density micro ripstop nylon
+    volume_l: 17
+    weight_g: 680
+    dims_cm:
+      h: 42
+      w: 26.5
+      d: 14
+    as_written:
+      weight: 17L 1.5lb (680g)
+      volume: 17L
+      dims: 17L 16.5 x 10.4 x 5.5in (42 x 26.5 x 14cm)
+    laptop:
+      max_in: 14
+    price:
+      amount: 140
+      currency: USD
+      seller: moment
+    release: regular
+    colourways:
+      - name: Navy
+      - name: Olive
+      - name: Gray
+      - name: Black
+    warranty: Moment covers defects and parts that fail from normal use for the usable life of the bag, for the
+      original buyer with proof of purchase.
+    checks:
+      - date: '2026-12-11'
+        source: moment-everything-backpack-17l-21l
+        basis: page
+        method: Maker product page, US prices
+        fields:
+          - name
+          - volume_l
+          - weight_g
+          - dims_cm
+          - fabric.shell
+          - price
+          - colourways
+          - laptop
+      - date: '2026-12-11'
+        source: moment-everything-backpack-17l-21l
+        basis: page
+        method: Maker warranty terms
+        fields:
+          - warranty
+    units:
+      weight:
+        metric:
+          g: 680
+          from: maker
+        imperial:
+          lb: 1.5
+          from: maker
+      dims:
+        metric:
+          cm:
+            - 42
+            - 26.5
+            - 14
+          from: maker
+        imperial:
+          in:
+            - 16.5
+            - 10.4
+            - 5.5
+          from: maker
+    card:
+      opens:
+        value: clamshell
+        words: Clamshell
+        basis: page
+        source: moment-everything-backpack-17l-21l
+        read: '2026-12-11'
+        quote: Full Clamshell opening
+      laptop_access:
+        value: own_compartment
+        basis: page
+        source: moment-everything-backpack-17l-21l
+        read: '2026-12-11'
+        quote: Dedicated laptop pocket with a padded sleeve
+      laptop_fits: null
+      zips:
+        - words: Weatherproof main zips
+          basis: page
+          source: moment-everything-backpack-17l-21l
+          read: '2026-12-11'
+          quote: With weatherproof main zippers.
+      max_load: null
+      hip_belt: null
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets:
+        value:
+          count: 1
+          kind: external
+        basis: page
+        source: moment-everything-backpack-17l-21l
+        read: '2026-12-11'
+        quote: an expanding side pocket that holds a 1L bottle
+      hidden_pocket:
+        value: true
+        words: for cash or a passport
+        basis: page
+        source: moment-everything-backpack-17l-21l
+        read: '2026-12-11'
+        quote: a hidden zip pocket for cash or your passport
+      luggage_pass_through:
+        value: true
+        basis: page
+        source: moment-everything-backpack-17l-21l
+        read: '2026-12-11'
+        quote: luggage pass through on the rear panel
+features:
+  - id: moment-everything-backpack-17l-feature
+    text: "Swing the pack round to your front to reach the vertical pocket and its key leash."
+    scope: design
+    status: approved
+    sources:
+      - moment-everything-backpack-17l-21l
+    applies_to:
+      - moment-everything-backpack-17l-urban-ripstop
+claims: []

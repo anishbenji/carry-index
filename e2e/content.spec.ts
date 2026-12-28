@@ -67,7 +67,9 @@ test("sitemap.xml lists home, the listing, every public bag page and every conte
   const fabrics = ["uhmwpe", "nylon", "x-pac", "canvas", "ecopak"].map((fabric) => {
     const list = backpacks.map((model) => ({
       ...model,
-      builds: model.builds.filter((build) => build.fabric === fabric),
+      builds: model.builds.filter(
+        (build) => build.fabric === fabric || build.alsoFabrics?.some((also) => also === fabric),
+      ),
     }));
     return [`/backpacks/${fabric}`, list.filter((model) => model.builds.length > 0)] as const;
   });

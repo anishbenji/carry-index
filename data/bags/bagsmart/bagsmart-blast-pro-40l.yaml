@@ -1,0 +1,201 @@
+model:
+  id: bagsmart-blast-pro-40l
+  brand: bagsmart
+  label: Blast Pro 40L
+  family: Blast
+  category: backpack
+  sub_styles:
+    - travel-pack
+  carry_modes:
+    - backpack_straps
+    - hand
+  use:
+    - travel
+  build_class: structured
+  drawings:
+  - file: drawings/bagsmart-blast-pro-40l/sketch/bagsmart-blast-pro-40l-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/bagsmart-blast-pro-40l/sketch/bagsmart-blast-pro-40l-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/bagsmart-blast-pro-40l/sketch/bagsmart-blast-pro-40l-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/bagsmart-blast-pro-40l/sketch/bagsmart-blast-pro-40l-sketch-side.svg
+    kind: drawing
+    view: side
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/bagsmart-blast-pro-40l/sketch/bagsmart-blast-pro-40l-sketch-open.svg
+    kind: drawing
+    view: open
+    label: Laptop compartment
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews:
+    - source: nomads-nation-bagsmart-blast-pro-40l
+      covers: Measured about 18 × 13 × 9 in full, and 3.2 to 3.3 lb.
+      used_for: []
+    - source: pack-hacker-bagsmart-blast-pro-40l
+      covers: Calls the main compartment very spacious. A 16 in laptop fits.
+      used_for: []
+  pitch:
+    text: "A travel backpack for business trips with a laptop."
+    basis: ours
+    decided: '2026-12-27'
+    source: bagsmart-blast-pro-40l
+variants:
+  - id: bagsmart-blast-pro-40l-ripstop-nylon
+    name: Blast Pro 40L
+    short_name: Ripstop nylon
+    page: bagsmart-blast-pro-40l
+    link:
+      url: https://www.bagsmart.com/products/blast-pro-travel-backpack-40l
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell:
+        - bagsmart-diamond-ripstop-nylon
+      shell_as_written: Diamond Ripstop Nylon with a PFAS-Free Water-Repellent Finish
+      lining: Peach-fuzz fabric
+    volume_l: 40
+    weight_g: 1500
+    dims_cm:
+      h: 45
+      w: 33
+      d: 21.5
+    as_written:
+      weight: 1.5 kg
+      volume: 40L
+      dims: 33 cm × 21.5 cm × 45 cm
+    units:
+      weight:
+        metric:
+          g: 1500
+          from: maker
+        imperial:
+          lb: 3.31
+          from: converted
+      dims:
+        metric:
+          cm:
+            - 45
+            - 33
+            - 21.5
+          from: maker
+        imperial:
+          in:
+            - 17.7
+            - 13
+            - 8.5
+          from: converted
+    laptop:
+      max_in: 15.6
+    price:
+      amount: 109.99
+      currency: USD
+      seller: bagsmart
+    colourways:
+      - name: Oyster
+      - name: Umber
+      - name: Shade Blue
+      - name: Green Smoke
+      - name: Currant Red
+      - name: Cold Slate
+      - name: Vermilion
+      - name: Black
+    warranty: One-year warranty
+    notes:
+      weight_g: 'Pack Hacker lists 2.98 lb (1.4 kg). BAGSMART''s 1.5 kg is used.'
+      dims_cm: 'Pack Hacker lists a depth of 8.7 in (221 mm). BAGSMART''s 215 mm is used.'
+    checks:
+      - date: '2026-12-27'
+        source: bagsmart-blast-pro-40l
+        basis: page
+        method: Maker product page, US prices
+        fields:
+          - name
+          - fabric.shell
+          - volume_l
+          - weight_g
+          - dims_cm
+          - laptop
+          - price
+          - colourways
+          - warranty
+          - fabric.lining
+    card:
+      opens:
+        value: clamshell
+        words: Opens like a suitcase
+        basis: ours
+        decided: '2026-12-27'
+        looked_at:
+          - bagsmart-blast-pro-40l
+      laptop_access:
+        value: own_compartment
+        basis: page
+        source: pack-hacker-bagsmart-blast-pro-40l
+        read: '2026-12-27'
+        quote: At the back is a dedicated laptop compartment.
+      laptop_fits: null
+      zips:
+        - words: YKK outside
+          basis: page
+          source: bagsmart-blast-pro-40l
+          read: '2026-12-27'
+          quote: Premium Exterior YKK® Zipper
+      max_load: null
+      hip_belt:
+        value: included
+        words: Fixed
+        basis: page
+        source: pack-hacker-bagsmart-blast-pro-40l
+        read: '2026-12-27'
+        quote: The hip belt is non-removable
+      load_lifters:
+        value: true
+        basis: ours
+        decided: '2026-12-27'
+        looked_at:
+          - bagsmart-blast-pro-40l
+      frame_sheet: null
+      bottle_pockets:
+        value:
+          count: 1
+          kind: external
+        basis: ours
+        decided: '2026-12-27'
+        looked_at:
+          - bagsmart-blast-pro-40l
+      hidden_pocket: null
+      luggage_pass_through:
+        value: true
+        basis: ours
+        decided: '2026-12-27'
+        looked_at:
+          - bagsmart-blast-pro-40l
+          - pack-hacker-bagsmart-blast-pro-40l
+features:
+  - id: bagsmart-blast-pro-40l-feature
+    text: "You can lock the laptop sleeve to keep your computer secure in transit."
+    scope: design
+    status: approved
+    sources:
+      - bagsmart-blast-pro-40l
+    applies_to:
+      - bagsmart-blast-pro-40l-ripstop-nylon
+claims: []

@@ -1,0 +1,176 @@
+model:
+  id: topo-designs-rover-pack-mini-10l
+  brand: topo-designs
+  label: Rover Pack Mini
+  family: Rover Pack
+  category: backpack
+  sub_styles:
+    - rucksack
+    - daypack
+  carry_modes:
+    - backpack_straps
+    - hand
+  use:
+    - edc
+  build_class: structured
+  drawings:
+  - file: drawings/topo-designs-rover-pack-mini-10l/sketch/topo-designs-rover-pack-mini-10l-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/topo-designs-rover-pack-mini-10l/sketch/topo-designs-rover-pack-mini-10l-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/topo-designs-rover-pack-mini-10l/sketch/topo-designs-rover-pack-mini-10l-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/topo-designs-rover-pack-mini-10l/sketch/topo-designs-rover-pack-mini-10l-sketch-side.svg
+    kind: drawing
+    view: side
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews:
+    - source: pack-hacker-topo-designs-rover-pack-mini-10l
+      covers: Suits smaller frames and younger travellers, and can look a little awkward on bigger people. Packs down
+        into a larger travel bag.
+      used_for: []
+  pitch:
+    text: "A compact rucksack for errands in town or a day at a festival."
+    basis: ours
+    decided: '2026-12-27'
+    source: topo-designs-rover-pack-mini-10l
+variants:
+  - id: topo-designs-rover-pack-mini-10l-nylon
+    name: Rover Pack Mini
+    short_name: 420D recycled nylon
+    page: topo-designs-rover-pack-mini-10l
+    link:
+      url: https://topodesigns.com/products/rover-pack-mini-black-grid
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell:
+        - nylon-420d-recycled
+      shell_as_written: 420D recycled nylon pack cloth
+      lining: 210D recycled nylon pack cloth
+    volume_l: 10
+    weight_g: 418
+    dims_cm:
+      h: 34.5
+      w: 21.5
+      d: 9.5
+    as_written:
+      weight: 14.75 oz (US page); 0.43 kg (European page)
+      volume: 610 cu. In. / 10 L
+      dims: 13.5"h x 8.5"w x 3.75"d (US page); 21.5 w × 34.5 h × 9.5 d cm (8.5 × 13.5 × 3.75 in) (European page)
+    units:
+      weight:
+        metric:
+          g: 418
+          from: converted
+        imperial:
+          lb: 0.92
+          shown: 14.75 oz
+          from: maker
+      dims:
+        metric:
+          cm:
+            - 34.5
+            - 21.5
+            - 9.5
+          from: maker
+        imperial:
+          in:
+            - 13.5
+            - 8.5
+            - 3.75
+          from: maker
+    laptop:
+      max_in: 13
+    price:
+      amount: 79
+      currency: USD
+      seller: topo-designs
+    colourways:
+      - name: Black Grid
+      - name: Oil Green / Dark Pine
+      - name: Bone White / Cobalt
+      - name: Maroon / Salsa
+      - name: Very Peri / Forest
+      - name: Forest / Goldenrod
+      - name: Bone White / Beetle
+      - name: Bone White / Pond Blue
+      - name: Woodland
+    warranty: Lifetime warranty against defects in materials and workmanship.
+    made_in: Vietnam
+    checks:
+      - date: '2026-12-27'
+        source: topo-designs-rover-pack-mini-10l
+        basis: page
+        method: Maker product page, US prices
+        fields:
+          - name
+          - volume_l
+          - weight_g
+          - dims_cm
+          - fabric.shell
+          - price
+          - colourways
+          - laptop
+          - made_in
+          - warranty
+          - fabric.lining
+      - date: '2026-12-27'
+        source: topo-designs-rover-pack-mini-10l-eu
+        basis: page
+        method: Maker's European product page, for the metric figures
+        fields:
+          - dims_cm
+    card:
+      opens:
+        value: top
+        words: Drawstring under a buckled flap
+        basis: page
+        source: topo-designs-rover-pack-mini-10l
+        read: '2026-12-27'
+        quote: Drawstring cinch closure access to main compartment
+      laptop_access:
+        value: inside_main
+        basis: page
+        source: topo-designs-rover-pack-mini-10l
+        read: '2026-12-27'
+        quote: Internal laptop sleeve, fits most 13" laptops
+      laptop_fits: null
+      zips:
+        - words: YKK zips
+          basis: page
+          source: topo-designs-rover-pack-mini-10l
+          read: '2026-12-27'
+          quote: Heavy-duty YKK zippers
+      max_load: null
+      hip_belt: null
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets: null
+      hidden_pocket: null
+      luggage_pass_through: null
+features:
+  - id: topo-designs-rover-pack-mini-10l-feature
+    text: "Loops let you attach the small pack to a compatible travel bag."
+    scope: design
+    status: approved
+    sources:
+      - topo-designs-rover-pack-mini-10l
+    applies_to:
+      - topo-designs-rover-pack-mini-10l-nylon
+claims: []
