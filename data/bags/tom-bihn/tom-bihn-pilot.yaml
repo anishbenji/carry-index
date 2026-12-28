@@ -179,7 +179,7 @@ variants:
     fabric:
       shell:
         - tom-bihn-spectron-420d
-      shell_as_written: 420 Denier Spectron
+      shell_as_written: bluesign® certified Ultralight 420 denier UHMWPE/nylon Spectron ripstop
     volume_l: 13
     weight_g: 465
     dims_cm:
@@ -234,10 +234,10 @@ variants:
           - warranty
           - laptop
           - made_in
-      - date: '2026-12-27'
-        source: tom-bihn-materials
+      - date: '2026-12-28'
+        source: tom-bihn-pilot
         basis: page
-        method: Maker's materials page, for the fabric
+        method: Maker product page, the materials text for each colour
         fields:
           - fabric.shell
       - date: '2026-12-27'

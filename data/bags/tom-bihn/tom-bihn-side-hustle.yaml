@@ -156,7 +156,7 @@ variants:
     fabric:
       shell:
         - tom-bihn-spectron-420d
-      shell_as_written: 420 Denier Spectron
+      shell_as_written: Ultralight Spectron 420d UHMWPE / 420d nylon ripstop
     volume_l: 5.8
     weight_g: 300
     dims_cm:
@@ -206,10 +206,10 @@ variants:
           - dims_cm
           - fabric.shell
           - warranty
-      - date: '2026-12-27'
-        source: tom-bihn-materials
+      - date: '2026-12-28'
+        source: tom-bihn-side-hustle
         basis: page
-        method: Maker's materials page, for the fabric
+        method: Maker product page, the materials text for each colour
         fields:
           - fabric.shell
       - date: '2026-12-27'

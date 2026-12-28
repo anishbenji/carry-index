@@ -63,7 +63,7 @@ variants:
     fabric:
       shell:
         - tom-bihn-ballistic-nylon-630d
-      shell_as_written: 630 Denier 2x2 High Tenacity Ballistic Nylon
+      shell_as_written: bluesign® certified 630 denier High-Tenacity 2x2 Ballistic nylon
     volume_l: 45
     weight_g: 1305
     dims_cm:
@@ -118,10 +118,10 @@ variants:
           - warranty
           - laptop
           - made_in
-      - date: '2026-12-27'
-        source: tom-bihn-materials
+      - date: '2026-12-28'
+        source: tom-bihn-techonaut-45
         basis: page
-        method: Maker's materials page, for the fabric
+        method: Maker product page, the materials text for each colour
         fields:
           - fabric.shell
       - date: '2026-12-27'
@@ -309,7 +309,7 @@ variants:
     fabric:
       shell:
         - tom-bihn-ballistic-nylon-1050d
-      shell_as_written: 1050 Denier High Tenacity Ballistic Nylon
+      shell_as_written: U.S. high tenacity 1050 denier ballistic nylon
     volume_l: 45
     weight_g: 1360
     dims_cm:
@@ -363,10 +363,10 @@ variants:
           - warranty
           - laptop
           - made_in
-      - date: '2026-12-27'
-        source: tom-bihn-materials
+      - date: '2026-12-28'
+        source: tom-bihn-techonaut-45
         basis: page
-        method: Maker's materials page, for the fabric
+        method: Maker product page, the materials text for each colour
         fields:
           - fabric.shell
       - date: '2026-12-27'

@@ -165,7 +165,7 @@ variants:
     fabric:
       shell:
         - tom-bihn-ballistic-nylon-1050d
-      shell_as_written: 1050 Denier High Tenacity Ballistic Nylon
+      shell_as_written: U.S. high tenacity 1050 denier ballistic nylon
     volume_l: 30
     weight_g: 1295
     dims_cm:
@@ -217,10 +217,10 @@ variants:
           - fabric.shell
           - warranty
           - made_in
-      - date: '2026-12-27'
-        source: tom-bihn-materials
+      - date: '2026-12-28'
+        source: tom-bihn-aeronaut-30
         basis: page
-        method: Maker's materials page, for the fabric
+        method: Maker product page, the materials text for each colour
         fields:
           - fabric.shell
       - date: '2026-12-27'

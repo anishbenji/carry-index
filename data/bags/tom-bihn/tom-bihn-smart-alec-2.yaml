@@ -60,7 +60,7 @@ variants:
     fabric:
       shell:
         - tom-bihn-ballistic-nylon-630d
-      shell_as_written: 630 Denier 2x2 High Tenacity Ballistic Nylon
+      shell_as_written: 630 denier High-Tenacity 2x2 Ballistic nylon
       base: Black 1050 denier High Tenacity Ballistic nylon
     volume_l: 26
     weight_g: 960
@@ -116,10 +116,10 @@ variants:
           - warranty
           - laptop
           - made_in
-      - date: '2026-12-27'
-        source: tom-bihn-materials
+      - date: '2026-12-28'
+        source: tom-bihn-smart-alec-2
         basis: page
-        method: Maker's materials page, for the fabric
+        method: Maker product page, the materials text for each colour
         fields:
           - fabric.shell
       - date: '2026-12-27'
