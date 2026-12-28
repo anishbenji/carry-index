@@ -654,7 +654,7 @@ const reviewedSlingPairs = {
     "aer-street-sling / waterfield-traverse-sling",
     "alpaka-flight-sling-2l / tomtoc-aviator-t33-1-5l",
     "alpaka-flight-sling-2l / tomtoc-aviator-t35-1-5l",
-    "alpaka-flight-sling-2l / tomtoc-aviator-t37-1-3l",
+    "alpaka-flight-sling-2l / waterfield-shinjuku-sling",
     "alpaka-flight-sling-pro-2-5l / alpaka-metro-sling-max",
     "alpaka-flight-sling-pro-2-5l / rework-toshi-sling-2-5l-v2",
     "alpaka-flow-satchel-2l / alpaka-metro-sling-v2",

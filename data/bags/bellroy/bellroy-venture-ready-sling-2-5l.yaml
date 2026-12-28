@@ -7,7 +7,7 @@ model:
   sub_styles: [edc-sling]
   carry_modes: [shoulder]
   use: [edc, travel]
-  build_class: structured
+  build_class: ultralight
   drawings:
   - file: drawings/bellroy-venture-ready-sling-2-5l/sketch/bellroy-venture-ready-sling-2-5l-sketch-front.svg
     kind: drawing
