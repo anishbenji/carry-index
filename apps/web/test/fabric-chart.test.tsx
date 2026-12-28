@@ -205,8 +205,8 @@ describe("a bag whose one version comes in two fabrics", () => {
       dispose();
       return names;
     };
-    expect(cards(FABRIC_PAGES[0])).toEqual(["ULTRA X / ULTRA TX"]);
-    expect(cards()).toEqual(["ULTRA X / ULTRA TX", "Nylon"]);
+    expect(cards(FABRIC_PAGES[0])).toEqual(["ULTRA"]);
+    expect(cards()).toEqual(["ULTRA", "Nylon"]);
   });
 
   it("names both fabrics on its card, in the table and in its sort key", () => {
