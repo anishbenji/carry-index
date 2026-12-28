@@ -36,7 +36,7 @@ beforeEach(async () => {
   });
   document.body.innerHTML = `<div id="vplot" data-json="/chart.json" data-integrity="sha256-x">
     <div class="plot-controls" inert>
-      <b></b><button hidden>Clear filters</button><br><select></select>
+      <div><b></b><button hidden>Clear filters</button></div><select></select>
       <div class="held"></div><output></output><strong hidden></strong><span></span>
     </div>
     <div>${"<button></button>".repeat(5)}<div>${"<button></button>".repeat(4)}</div></div>

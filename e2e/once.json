@@ -561,6 +561,13 @@
   },
   {
     "file": "cold-section-links.spec.ts",
+    "title": "the chart's title keeps its words whole at 320 px with the text size at 200%, and the chart stays in place",
+    "tag": "phone-light",
+    "reason": "Sets 320x900 phone width only; the colour scheme changes no layout.",
+    "proof": "Run 28 Dec 2026: with the title kept to the width beside the button it failed phone-light, its words cut into letters."
+  },
+  {
+    "file": "cold-section-links.spec.ts",
     "title": "/slings?type=crossbody#map stays in place at 320 px when its filters apply after paint",
     "tag": "phone-light",
     "reason": "Sets a 320x900 window itself; dark changes colour only.",

@@ -1,4 +1,4 @@
-import type { Page } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import { MENU } from "./journal.ts";
 import { ONE_PAGE_LIST } from "./one-page.ts";
@@ -194,39 +194,87 @@ for (const [list, where] of [
   });
 }
 
+/** Opens a list at its chart with the chart's title still empty, then lets the filters apply and the title fill. */
+async function fillTitle(page: Page, path: string, title: RegExp, prepare: (plot: Locator) => Promise<void>) {
+  const gate = Promise.withResolvers<void>();
+  await page.route("**/listing-controls-*.js", async (route) => {
+    await gate.promise;
+    await route.continue();
+  });
+  await page.goto(`${path}#map`, { waitUntil: "domcontentloaded" });
+  const plot = page.locator("#vplot");
+  await prepare(plot);
+  const place = () =>
+    plot.evaluate((el) => {
+      const chart = el.querySelector(".chart-wrap")?.getBoundingClientRect().top ?? Number.NaN;
+      return chart - el.getBoundingClientRect().top;
+    });
+  const before = await place();
+  await expect(plot.locator(".plot-controls b")).toBeEmpty();
+  gate.resolve();
+  // A long list can name all its bags for a moment, before its filters apply.
+  await expect(plot.locator(".plot-controls b")).toHaveText(title);
+  await expect(plot.getByRole("button", { name: "Clear filters" })).toBeVisible();
+  return Math.abs((await place()) - before);
+}
+
 // The site's font can arrive too late for a first visit, which then keeps the system's: DejaVu Sans on Linux, as wide as
 // Verdana.
-for (const [width, path] of [
-  [320, "/slings?type=crossbody"],
-  [360, "/backpacks/x-pac?build=structured&volume=20-30"],
+for (const [width, path, title] of [
+  [320, "/slings?type=crossbody", /^Crossbodies · \d+ of \d+$/],
+  [360, "/backpacks/x-pac?build=structured&volume=20-30", /^20–30\sL · Structured · \d+ of \d+$/],
 ] as const) {
   test(`the chart of ${path} stays in place at ${width} px in a wide font when its title is filled`, {
     tag: "@phone-light",
   }, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
-    const gate = Promise.withResolvers<void>();
-    await page.route("**/listing-controls-*.js", async (route) => {
-      await gate.promise;
-      await route.continue();
-    });
-    await page.goto(`${path}#map`, { waitUntil: "domcontentloaded" });
-    const plot = page.locator("#vplot");
-    await plot.evaluate((el) => {
-      for (const part of [el, ...el.querySelectorAll<HTMLElement>(".plot-controls *, .plot-zoom *")])
-        part.style.fontFamily = 'Verdana, "DejaVu Sans", sans-serif';
-    });
-    const place = () =>
+    const moved = await fillTitle(page, path, title, (plot) =>
       plot.evaluate((el) => {
-        const top = (part: string) => el.querySelector(part)?.getBoundingClientRect().top ?? Number.NaN;
-        return top(".chart-wrap") - el.getBoundingClientRect().top;
-      });
-    const before = await place();
-    await expect(plot.locator(".plot-controls > b")).toBeEmpty();
-    gate.resolve();
-    await expect(plot.locator(".plot-controls > b")).toHaveText(/ · \d+ of \d+$/);
-    expect(Math.abs((await place()) - before)).toBeLessThanOrEqual(1);
+        for (const part of [el, ...el.querySelectorAll<HTMLElement>(".plot-controls *, .plot-zoom *")])
+          part.style.fontFamily = 'Verdana, "DejaVu Sans", sans-serif';
+      }),
+    );
+    expect(moved).toBeLessThanOrEqual(1);
   });
 }
+
+test("the chart's title keeps its words whole at 320 px with the text size at 200%, and the chart stays in place", {
+  tag: "@phone-light",
+}, async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 900 });
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send("Page.setFontSizes", { fontSizes: { standard: 32 } });
+  const moved = await fillTitle(page, "/slings?type=crossbody", /^Crossbodies · \d+ of \d+$/, async () => {});
+  expect(moved).toBeLessThanOrEqual(1);
+  const row = () =>
+    page.locator("#vplot").evaluate((el) => {
+      const title = el.querySelector(".plot-controls b");
+      const text = title?.firstChild;
+      const split = [...(text?.textContent ?? "").matchAll(/\S+/g)].filter(({ 0: word, index }) => {
+        const range = document.createRange();
+        range.setStart(text as Node, index);
+        range.setEnd(text as Node, index + word.length);
+        return new Set([...range.getClientRects()].map(({ top }) => top)).size > 1;
+      });
+      const plot = el.getBoundingClientRect();
+      const boxes = [title, ...el.querySelectorAll(".plot-controls :is(button, select, output)")].map(
+        (part) => part?.getBoundingClientRect() ?? new DOMRect(),
+      );
+      return {
+        split: split.map(([word]) => word),
+        outside: boxes.filter(({ left, right }) => left < plot.left - 1 || right > plot.right + 1).length,
+        overlaps: boxes.filter((a, i) =>
+          boxes.some(
+            (b, j) => j > i && a.left < b.right && b.left < a.right && a.top < b.bottom - 1 && b.top < a.bottom - 1,
+          ),
+        ).length,
+      };
+    });
+  expect(await row()).toEqual({ split: [], outside: 0, overlaps: 0 });
+  await page.locator("#vplot").getByRole("button", { name: "Clear filters" }).tap();
+  await expect(page.locator("#vplot .plot-controls b")).toHaveText(/^All bags · /);
+  expect(await row()).toEqual({ split: [], outside: 0, overlaps: 0 });
+});
 
 // The slings address is one where no section moves, yet Chromium counts cards that move above the window.
 for (const width of [320, 1280]) {

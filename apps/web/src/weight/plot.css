@@ -24,15 +24,21 @@
 #vplot .plot-controls button[hidden] {
   visibility: hidden;
 }
-/* The title is empty until the chart has loaded. Beside the button, two lines of it are as tall as the button, so
-   filling it moves nothing below. */
-#vplot .plot-controls > :is(b, button) {
-  vertical-align: middle;
+/* The title is empty until the chart has loaded, and the row holds its place: two lines, as tall as the button beside
+   them, or above the button where large text leaves the title less than 9.5em. Filling it then moves nothing below. */
+#vplot .plot-controls > div:first-child {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
 }
-#vplot .plot-controls > b {
-  display: inline-block;
-  max-width: calc(100% - 7.5em);
-  line-height: 1.2;
+#vplot .plot-controls b {
+  display: grid;
+  align-content: center;
+  flex: 1;
+  min-width: min(100%, 9.5em);
+  max-width: max-content;
+  min-height: 2.42em;
+  line-height: 1.21;
 }
 #vplot select {
   margin-top: 0.75rem;
