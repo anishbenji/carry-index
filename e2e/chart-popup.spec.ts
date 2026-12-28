@@ -61,6 +61,7 @@ test("a click on the chart draws no frame round it, and the keyboard's focus sta
   const outline = () => chart.svg.evaluate((el) => getComputedStyle(el).outlineStyle);
   await page.mouse.click(...(await mark(chart, MAX)));
   await expect(chart.pick).not.toHaveValue("-1");
+  await expect(chart.svg).toBeFocused();
   expect(await outline()).toBe("none");
   // The same chart reached by a key, as by a script that moves the keyboard to it.
   await page.keyboard.press("Tab");
@@ -227,7 +228,7 @@ const rows = (popup: Locator) =>
     }),
   );
 
-for (const path of LISTS)
+for (const path of [...LISTS, "/backpacks/nylon", "/backpacks/x-pac"])
   test(`the popup gives every bag on ${path} the facts the catalogue has, and its card's drawing`, {
     tag: "@once",
   }, async ({ page }) => {
@@ -241,17 +242,22 @@ for (const path of LISTS)
       await expect(popup).toHaveAccessibleName(name);
       const sized = bag.builds.filter((b) => b.capacityLitres !== null);
       const shown = await rows(popup);
-      expect(sorted(shown.map(({ cells }) => `${cells[0]} ${cells.at(-1)}`.replace(/\s/g, "")))).toEqual(
-        sorted(sized.map((b) => `${b.weightGrams}g${b.listPrice ? formatPrice(b.listPrice) : ""}`.replace(/\s/g, ""))),
+      const flat = (text: string) => text.replace(/\s/g, "");
+      expect(shown, name).toHaveLength(sized.length);
+      expect(sorted(shown.map(({ cells }) => flat(`${cells[0]} ${cells.at(-1)}`)))).toEqual(
+        sorted(sized.map((b) => flat(`${b.weightGrams}g${b.listPrice ? formatPrice(b.listPrice) : ""}`))),
       );
-      const fabrics = shown.map(({ name, small }) => `${name} ${small}`);
-      for (const b of sized) {
-        const wanted = shownFabrics(b);
+      // Each version's weight, price and fabrics are in one row.
+      for (const b of sized)
         expect(
-          fabrics.some((text) => wanted.every((fabric) => text.includes(fabric))),
-          `${name}: ${wanted}`,
+          shown.some(
+            (row) =>
+              flat(`${row.cells[0]}`) === `${b.weightGrams}g` &&
+              flat(`${row.cells.at(-1)}`) === flat(b.listPrice ? formatPrice(b.listPrice) : "") &&
+              shownFabrics(b).every((fabric) => `${row.name} ${row.small}`.includes(fabric)),
+          ),
+          `${name}: ${b.slug}`,
         ).toBe(true);
-      }
       priceless += sized.filter((b) => !b.listPrice).length;
       const card = page.locator(`[data-model="${bag.slug}"] img[src*="-sketch-front.svg"]`).first();
       if (await card.count())
@@ -284,6 +290,65 @@ test("the weights and densities follow the units, and a version picked by its do
   await page.mouse.click(second.x + second.width / 2, second.y + second.height / 2);
   await expect(popup.locator(".at th")).toContainText("X-Pac");
 });
+
+test("moving the mouse from one version's dot to another marks the other's row, and the popup stays put", {
+  tag: "@once",
+}, async ({ page }) => {
+  const chart = await openChart(page);
+  const { popup, plot, id } = chart;
+  await hover(page, await mark(chart, MAX));
+  await expect(popup.locator(".at th")).toContainText("Ripstop");
+  const card = await popup.boundingBox();
+  const second = await plot.locator(`[data-point="${await id(MAX)}"] .build-dot[fill="#b7490b"]`).boundingBox();
+  if (!second) throw Error("no second version");
+  await page.mouse.move(second.x + second.width / 2, second.y + second.height / 2);
+  await expect(popup.locator(".at th")).toContainText("X-Pac");
+  expect(await popup.boundingBox()).toEqual(card);
+});
+
+test(
+  "a bag zoomed until only the middle of its bar shows has its popup by that bar",
+  { tag: "@light" },
+  async ({ page }, { project }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    const { plot, svg, popup, id } = await openChart(page, "/slings");
+    const bag = plot.locator(`[data-point="${await id("CODEOFBELL X-PAK EVO")}"]`);
+    const bar = bag.locator(".range-bar");
+    await bar.evaluate((el) => el.scrollIntoView({ block: "center", behavior: "instant" }));
+    const whole = await bar.boundingBox();
+    if (!whole) throw Error("no bar");
+    const [x, y] = [whole.x + whole.width / 2, whole.y + whole.height / 2];
+    await page.mouse.move(x, y);
+    await page.keyboard.down("Control");
+    await expect(async () => {
+      if (await bag.locator(".build-dot").count()) await page.mouse.wheel(0, -100);
+      await expect(bag.locator(".build-dot")).toHaveCount(0, { timeout: 200 });
+    }).toPass();
+    await page.keyboard.up("Control");
+    await expect(svg).toHaveAttribute("aria-busy", "false");
+    await expect(bar).toHaveCount(1);
+    await page.mouse.move(5, 5);
+    await expect(popup).toBeHidden();
+
+    const phone = project.name.startsWith("phone");
+    // Low on a phone's screen, where the panel would cover it.
+    if (phone) await page.evaluate(() => scrollBy({ top: -innerHeight / 3, behavior: "instant" }));
+    const low = await bar.boundingBox();
+    if (!low) throw Error("no bar");
+    await (phone ? page.touchscreen.tap(x, low.y + low.height / 2) : page.mouse.click(x, low.y + low.height / 2));
+    await expect(popup).toHaveAccessibleName("CODEOFBELL X-PAK EVO");
+    const [at, card] = [await bar.boundingBox(), await popup.boundingBox()];
+    if (!at || !card) throw Error("no bar or no popup");
+    if (phone) expect(card.y - (at.y + at.height)).toBeGreaterThan(10);
+    else {
+      expect(card.x).toBeLessThan(x);
+      expect(card.x + card.width).toBeGreaterThan(x);
+      const gap = Math.max(card.y - (at.y + at.height), at.y - (card.y + card.height));
+      expect(gap).toBeGreaterThan(0);
+      expect(gap).toBeLessThan(30);
+    }
+  },
+);
 
 test("the area between a bag's weights and volumes is shaded while the bag is picked or compared", {
   tag: "@once",
@@ -401,6 +466,43 @@ test("the line shows a bag until a slow popup is ready, which then opens on that
   await expect(popup).toHaveAccessibleName(name);
   await expect(popup).toBeVisible();
 });
+
+const DISMISS: Record<string, (page: Page) => Promise<void>> = {
+  Escape: (page) => page.keyboard.press("Escape"),
+  "a tap elsewhere": (page) => page.locator("#map h2").first().click(),
+};
+for (const [way, dismiss] of Object.entries(DISMISS)) {
+  test(`${way} closes the line while the popup loads, and the popup then stays closed`, { tag: "@light" }, async ({
+    page,
+  }) => {
+    const gate = Promise.withResolvers<void>();
+    await page.route("**/assets/popup-*", async (route) => {
+      await gate.promise;
+      await route.continue();
+    });
+    const { plot, pick, popup, line } = await openChart(page);
+    await pick.selectOption({ index: 4 });
+    await expect(line).toHaveClass(/pinned/);
+    await dismiss(page);
+    await expect(line).not.toHaveClass(/pinned/);
+    await expect(pick).toHaveValue("-1");
+    gate.resolve();
+    await expect(plot).toHaveClass(/ready/);
+    await expect(popup).toBeHidden();
+  });
+
+  test(`${way} closes the line when the popup did not load`, { tag: "@light" }, async ({ page }) => {
+    await page.route("**/assets/popup-*", (route) => route.abort());
+    const { pick, line } = await openChart(page);
+    const failed = page.waitForEvent("requestfailed", (r) => r.url().includes("/assets/popup-"));
+    await pick.selectOption({ index: 4 });
+    await failed;
+    expect((await line.boundingBox())?.height).toBeGreaterThan(20);
+    await dismiss(page);
+    await expect.poll(async () => (await line.boundingBox())?.height).toBe(1);
+    await expect(pick).toHaveValue("-1");
+  });
+}
 
 type Place = [x: number, y: number];
 async function fingers(page: Page) {
@@ -534,6 +636,41 @@ for (const [width, text] of [
       }
     }
   });
+
+test(
+  "a bag with more versions than fit says how many, and each can be reached",
+  { tag: "@light" },
+  async ({ page }, { project }) => {
+    const { popup, pick } = await openChart(page);
+    const table = popup.getByRole("group", { name: "Versions" });
+    const count = popup.getByText(/^\d versions$/);
+    await pick.selectOption({ label: MAX });
+    await expect(table).toBeVisible();
+    await expect(count).toHaveCount(0);
+
+    await pick.selectOption({ label: "Ctactical CT21 Plus" });
+    await expect(count).toHaveText("8 versions");
+    await expect(count).toBeInViewport({ ratio: 1 });
+    const last = popup.locator("tr").last();
+    await expect(last).not.toBeInViewport();
+    if (project.name.startsWith("phone")) {
+      const touch = await fingers(page);
+      const box = await table.boundingBox();
+      if (!box) throw Error("no table");
+      const x = box.x + box.width / 2;
+      for (let swipe = 0; swipe < 3; swipe++) {
+        await touch("touchStart", [x, box.y + box.height - 20]);
+        for (let i = 1; i <= 8; i++) await touch("touchMove", [x, box.y + box.height - 20 - i * 20]);
+        await touch("touchEnd");
+      }
+    } else {
+      await table.focus();
+      await page.keyboard.press("End");
+    }
+    await expect(last).toBeInViewport({ ratio: 0.99 });
+    await expect(popup).toBeVisible();
+  },
+);
 
 test("with reduced motion the panel and the page move at once", { tag: "@phone-light" }, async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });

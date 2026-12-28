@@ -57,10 +57,9 @@ async function load(root: Plot) {
   const bags = records(data.models),
     { scale } = data,
     { fabrics, light, night } = scale;
-  const ui = root.querySelector<HTMLElement>(".plot-controls");
-  const svg = root.querySelector<SVGSVGElement>("svg.chart");
-  const axes = root.querySelector(".touch-axes");
-  if (!svg || !ui || !axes) return;
+  const ui = root.querySelector(".plot-controls") as HTMLElement;
+  const svg = root.querySelector("svg.chart") as SVGSVGElement;
+  const axes = root.querySelector(".touch-axes") as Element;
   const [row, pick, held, out, said] = ui.children as unknown as [
     HTMLElement,
     HTMLSelectElement,
@@ -100,7 +99,7 @@ async function load(root: Plot) {
       : "";
   };
   const { picks, toggle, write } = comparison(held, pick, about, () => {
-    const { top } = svg.getBoundingClientRect();
+    const top = svg.getBoundingClientRect().top;
     select(-1);
     write();
     // The list grows above the chart, which stays where the reader has it. Measured again here, as some browsers have
@@ -123,8 +122,7 @@ async function load(root: Plot) {
         scale,
         details: facts,
         picks,
-        marks: (i) => screen.find((s) => s.bag.idx === i),
-        spot: () => last,
+        now: () => [screen, last],
         select,
         highlight,
       });
@@ -176,9 +174,8 @@ async function load(root: Plot) {
   // Some platforms open the native menu on Down without committing a change.
   // Plain arrows preview each bag. Alt+Down and Space still open the menu.
   pick.onkeydown = (event) => {
-    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
-    const delta = event.key === "ArrowDown" ? 1 : event.key === "ArrowUp" ? -1 : 0;
-    if (!delta) return;
+    const delta = { ArrowDown: 1, ArrowUp: -1 }[event.key];
+    if (!delta || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
     event.preventDefault();
     const next = pick.options[pick.selectedIndex + delta];
     if (next) find(+next.value);
@@ -348,6 +345,13 @@ async function load(root: Plot) {
     if (twice) zoom.move(2, zoom.point(e));
     empty = tapped < 0 && !twice ? e.timeStamp : 0;
   };
+  // Here rather than with the popup, which may still be loading or never come.
+  addEventListener("keydown", (e) => {
+    if (e.key === "Escape") select(-1);
+  });
+  addEventListener("click", (e) => {
+    if (!card && !root.contains(e.target as Node)) select(-1);
+  });
   root.refresh();
   new IntersectionObserver(([entry]) => {
     out.classList.toggle("away", !entry?.isIntersecting);

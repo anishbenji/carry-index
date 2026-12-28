@@ -10,10 +10,8 @@ interface Host {
   details: ChartDetails;
   /** The bags being compared. */
   picks: ReadonlySet<number>;
-  /** A bag's marks as drawn, if it is on the chart. */
-  marks: (bag: number) => ScreenBag | undefined;
-  /** Where the reader last pointed, or nothing after the picker. */
-  spot: () => MouseEvent | undefined;
+  /** The bags as drawn, and where the reader last pointed, or nothing after the picker. */
+  now: () => [drawn: ScreenBag[], spot: MouseEvent | undefined];
   select: (bag: number) => void;
   /** Shows a bag for as long as the mouse is on it. Below 0 goes back to the chosen one. */
   highlight: (bag: number) => void;
@@ -38,7 +36,9 @@ const el = <K extends keyof HTMLElementTagNameMap>(tag: K, set: object = {}, ...
 };
 const tenth = (n: number) => (Math.round(n * 10) / 10).toFixed(1);
 
-export function popup({ bags, scale, details, picks, marks, spot, select, highlight }: Host): Card {
+export function popup({ bags, scale, details, picks, now, select, highlight }: Host): Card {
+  const marks = (id: number) => now()[0].find((s) => s.bag.idx === id),
+    spot = () => now()[1];
   const part = <T extends Element>(css: string) => document.querySelector<T>(`#vplot ${css}`) as T;
   const root = part<HTMLElement>(""),
     svg = part<SVGSVGElement>("svg.chart"),
@@ -116,11 +116,18 @@ export function popup({ bags, scale, details, picks, marks, spot, select, highli
     const heads = about ? [volume] : litres.map((l) => `${l}${NNBSP}L`);
     const table = el(
       "div",
-      { className: "rows" },
+      { className: "rows", role: "group", ariaLabel: "Versions" },
       el(
         "table",
         {},
-        el("tr", {}, el("td"), el("td"), ...heads.map((h) => el("th", { scope: "col" }, h)), el("td")),
+        el(
+          "tr",
+          {},
+          el("td", { className: "count" }),
+          el("td"),
+          ...heads.map((h) => el("th", { scope: "col" }, h)),
+          el("td"),
+        ),
         ...rows,
       ),
     );
@@ -172,6 +179,19 @@ export function popup({ bags, scale, details, picks, marks, spot, select, highli
 
   const rects = (g: Element) => [...g.querySelectorAll(".build-dot,.range-bar")].map((m) => m.getBoundingClientRect());
 
+  /** The place on each of a bag's bars in view nearest the pointer, or its middle after the picker. */
+  const onBars = (g: Element, spotted?: MouseEvent) => {
+    const frame = svg.getBoundingClientRect();
+    return [...g.querySelectorAll(".range-bar")].map((bar) => {
+      const r = bar.getBoundingClientRect();
+      const within = (from: number, to: number, at = (from + to) / 2) => Math.max(from, Math.min(at, to));
+      return new DOMRect(
+        within(Math.max(r.left, frame.left), Math.min(r.right, frame.right), spotted?.clientX),
+        within(Math.max(r.top, frame.top), Math.min(r.bottom, frame.bottom), spotted?.clientY),
+      );
+    });
+  };
+
   let away = false;
   /** Beside the bag's marks, on the side that covers the fewest marks of the compared bags. */
   const place = (g: Element, at: DOMRect) => {
@@ -201,7 +221,12 @@ export function popup({ bags, scale, details, picks, marks, spot, select, highli
 
   /** Lets the keyboard into a table that has to scroll, and keeps the page's foot clear of the panel. */
   const settle = () => {
-    const table = box.querySelector(".rows");
+    const table = box.querySelector(".rows"),
+      count = box.querySelector(".count");
+    // A phone shows no scrollbar, and the last row in view can end neatly at the edge.
+    if (table && count)
+      count.textContent =
+        table.scrollHeight > table.clientHeight ? `${table.querySelectorAll("[scope=row]").length} versions` : "";
     if (table && (table.scrollHeight > table.clientHeight || table.scrollWidth > table.clientWidth))
       table.setAttribute("tabindex", "0");
     else table?.removeAttribute("tabindex");
@@ -209,6 +234,37 @@ export function popup({ bags, scale, details, picks, marks, spot, select, highli
   };
   // Also when text or the window changes size, and when the panel comes back with a chart that was off the screen.
   new ResizeObserver(settle).observe(box);
+
+  /** Notes which of the bag's marks the reader is on, or its bar where a zoom leaves no mark, and the weight there. */
+  const aimAt = (bag: BagRecord, g: Element | null) => {
+    const on = marks(bag.idx),
+      dots = [...(g?.querySelectorAll(".build-dot") ?? [])].map((d) => d.getBoundingClientRect()),
+      spotted = spot();
+    if (g && !dots.length) dots.push(...onBars(g, spotted));
+    if (seen !== spotted || shown !== bag.idx) {
+      const far = (r: DOMRect) =>
+        spotted ? Math.hypot(r.x + r.width / 2 - spotted.clientX, r.y + r.height / 2 - spotted.clientY) : 0;
+      // The largest mark is drawn last, and stands for the bag when the picker chose it.
+      mark = dots.reduceRight((best, dot, i) => (far(dot) < far(dots[best] ?? dot) ? i : best), dots.length - 1);
+      version = bag.builds[0]?.grams;
+      const dot = dots[mark];
+      if (dot && on && on.yBot > on.yTop) {
+        const y = dot.y + dot.height / 2 - svg.getBoundingClientRect().y,
+          grams = bag.minG + ((on.yBot - y) / (on.yBot - on.yTop)) * (bag.maxG - bag.minG);
+        version = bag.builds.map((b) => b.grams).sort((a, b) => Math.abs(a - grams) - Math.abs(b - grams))[0];
+      }
+    }
+    seen = spotted;
+    return dots[mark] ?? dots.at(-1);
+  };
+  const write = (bag: BagRecord) => {
+    const key = [bag.idx, version, imperial(), ink(0), picks.has(bag.idx)].join();
+    if (key !== drawn) {
+      fill(bag, version);
+      settle();
+    }
+    drawn = key;
+  };
 
   const over = (id: number) => {
     const r = box.getBoundingClientRect(),
@@ -220,7 +276,15 @@ export function popup({ bags, scale, details, picks, marks, spot, select, highli
           Math.max(r.y - at.clientY, 0, at.clientY - r.bottom),
         )
       : 0;
-    if (id === aim) return;
+    if (id === aim) {
+      // Another version of the same bag: its row, with the popup where the reader has it.
+      const bag = bags[shown];
+      if (bag && id === shown) {
+        aimAt(bag, svg.querySelector(`[data-point="${id}"]`));
+        write(bag);
+      }
+      return;
+    }
     aim = id;
     clearTimeout(wait);
     wait = window.setTimeout(highlight, shown < 0 ? 0 : id < 0 || gap < before ? 300 : 120, id);
@@ -238,9 +302,7 @@ export function popup({ bags, scale, details, picks, marks, spot, select, highli
     shade();
     const bag = bags[id],
       g = svg.querySelector(`[data-point="${id}"]`),
-      on = marks(id),
-      spotted = spot(),
-      fresh = shown !== id || seen !== spotted;
+      fresh = shown !== id || seen !== spot();
     if (!bag || (!g && !phone.matches)) {
       // Focus never falls to the page when the popup it was in goes.
       if (box.contains(document.activeElement)) pick.focus({ preventScroll: true });
@@ -249,30 +311,12 @@ export function popup({ bags, scale, details, picks, marks, spot, select, highli
       shown = -1;
       return;
     }
-    const dots = [...(g?.querySelectorAll(".build-dot") ?? [])].map((d) => d.getBoundingClientRect());
-    if (fresh) {
-      const far = (r: DOMRect) =>
-        spotted ? Math.hypot(r.x + r.width / 2 - spotted.clientX, r.y + r.height / 2 - spotted.clientY) : 0;
-      // The largest mark is drawn last, and stands for the bag when the picker chose it.
-      mark = dots.reduceRight((best, dot, i) => (far(dot) < far(dots[best] ?? dot) ? i : best), dots.length - 1);
-      version = bag.builds[0]?.grams;
-      const dot = dots[mark];
-      if (dot && on && on.yBot > on.yTop) {
-        const y = dot.y + dot.height / 2 - svg.getBoundingClientRect().y,
-          grams = bag.minG + ((on.yBot - y) / (on.yBot - on.yTop)) * (bag.maxG - bag.minG);
-        version = bag.builds.map((b) => b.grams).sort((a, b) => Math.abs(a - grams) - Math.abs(b - grams))[0];
-      }
-    }
-    seen = spotted;
+    const at = aimAt(bag, g);
     shown = id;
     box.querySelector("p")?.remove();
     box.hidden = false;
     box.classList.toggle("kept", kept);
-    const key = [id, version, imperial(), ink(0), picks.has(id)].join();
-    if (key !== drawn) fill(bag, version);
-    drawn = key;
-    settle();
-    const at = dots[mark] ?? dots.at(-1);
+    write(bag);
     if (!phone.matches) {
       if (g && at) place(g, at);
       return;
@@ -295,14 +339,10 @@ export function popup({ bags, scale, details, picks, marks, spot, select, highli
   box.onpointerleave = (e) => {
     if (e.pointerType === "mouse" && !held()) over(-1);
   };
-  addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && shown >= 0) select(-1);
-  });
   addEventListener("click", ({ target }) => {
     // A control elsewhere on the page does its own work: the units button changes the popup's figures, for one.
     if (shown >= 0 && !(target as Element).closest?.("#vplot svg,.pop,a,button,input,select,label,summary")) select(-1);
   });
-
   // A bag picked from the list can be below the window: its card waits in the window until the page scrolls to the bag.
   addEventListener("scroll", () => {
     if (away && shown >= 0) show(shown, held());

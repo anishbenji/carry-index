@@ -407,6 +407,69 @@
   },
   {
     "file": "chart-popup.spec.ts",
+    "title": "moving the mouse from one version's dot to another marks the other's row, and the popup stays put",
+    "tag": "once",
+    "reason": "Needs a mouse, which phones lack; dark changes no behaviour.",
+    "proof": "Run 28 Dec 2026: with the row set only when another bag shows it failed desktop-light."
+  },
+  {
+    "file": "chart-popup.spec.ts",
+    "title": "a bag zoomed until only the middle of its bar shows has its popup by that bar",
+    "tag": "light",
+    "reason": "Dark changes no behaviour.",
+    "proof": "Run 28 Dec 2026: with the popup placed by dots alone it failed desktop-light and phone-light."
+  },
+  {
+    "file": "chart-popup.spec.ts",
+    "title": "Escape closes the line while the popup loads, and the popup then stays closed",
+    "tag": "light",
+    "reason": "Dark changes no behaviour.",
+    "proof": "Run 28 Dec 2026: with Escape heard only by the popup it failed desktop-light and phone-light."
+  },
+  {
+    "file": "chart-popup.spec.ts",
+    "title": "Escape closes the line when the popup did not load",
+    "tag": "light",
+    "reason": "Dark changes no behaviour.",
+    "proof": "Run 28 Dec 2026: with Escape heard only by the popup it failed desktop-light and phone-light."
+  },
+  {
+    "file": "chart-popup.spec.ts",
+    "title": "a tap elsewhere closes the line while the popup loads, and the popup then stays closed",
+    "tag": "light",
+    "reason": "Dark changes no behaviour.",
+    "proof": "Run 28 Dec 2026: with the tap heard only by the popup it failed desktop-light and phone-light."
+  },
+  {
+    "file": "chart-popup.spec.ts",
+    "title": "a tap elsewhere closes the line when the popup did not load",
+    "tag": "light",
+    "reason": "Dark changes no behaviour.",
+    "proof": "Run 28 Dec 2026: with the tap heard only by the popup it failed desktop-light and phone-light."
+  },
+  {
+    "file": "chart-popup.spec.ts",
+    "title": "a bag with more versions than fit says how many, and each can be reached",
+    "tag": "light",
+    "reason": "Dark changes no behaviour.",
+    "proof": "Run 28 Dec 2026: without the count it failed desktop-light and phone-light."
+  },
+  {
+    "file": "chart-popup.spec.ts",
+    "title": "the popup gives every bag on /backpacks/nylon the facts the catalogue has, and its card's drawing",
+    "tag": "once",
+    "reason": "Reads text and addresses, the same at every width and in dark.",
+    "proof": "Run 28 Dec 2026: with the prices left out of the details it failed desktop-light."
+  },
+  {
+    "file": "chart-popup.spec.ts",
+    "title": "the popup gives every bag on /backpacks/x-pac the facts the catalogue has, and its card's drawing",
+    "tag": "once",
+    "reason": "Reads text and addresses, the same at every width and in dark.",
+    "proof": "Run 28 Dec 2026: with the prices left out of the details it failed desktop-light."
+  },
+  {
+    "file": "chart-popup.spec.ts",
     "title": "the popup compares its bag, and says so when five are compared already",
     "tag": "light",
     "reason": "Dark changes no behaviour.",

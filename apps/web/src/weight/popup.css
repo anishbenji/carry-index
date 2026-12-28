@@ -90,6 +90,12 @@
   color: var(--dim);
   font-size: 0.8125rem;
 }
+#vplot .pop .count {
+  padding: 6px 0 0 28px;
+  color: var(--dim);
+  font-size: 0.8125rem;
+  text-align: left;
+}
 #vplot .pop th[scope="row"] {
   min-width: 104px;
   padding-left: 28px;
