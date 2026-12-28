@@ -12,6 +12,9 @@ const POPUP_FILES = /\/assets\/(?:popup|chart-details)-/;
 
 async function openChart(page: Page, path = "/backpacks") {
   await gotoReady(page, `${path}#map`);
+  // A numbered list puts itself back at `#map` as it starts, unless a wheel or a finger has moved it: a test's own
+  // scroll before that is undone, and its tap lands beside the chart.
+  await expect(page.locator("[data-facets]:not([data-ready])")).toHaveCount(0);
   const plot = page.locator("#vplot");
   await plot.scrollIntoViewIfNeeded();
   const svg = plot.locator("svg.chart");

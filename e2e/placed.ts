@@ -19,8 +19,8 @@ export const still = (el: Locator) =>
   }, LIMIT);
 
 /**
- * Brings an element's middle to a part of the window's height and gives that middle once the page stands still. What
- * lies above the chart can change height some frames after a scroll, and a place measured at once is then off.
+ * Brings an element's middle to a part of the window's height and gives that middle once the page stands still. The page
+ * can move by itself after a scroll, as the popup's own glide does, and a place measured at once is then off.
  */
 export async function placed(el: Locator, part = 0.5) {
   await el.evaluate(
