@@ -296,7 +296,7 @@ fabric family notes) is in `src/pages.tsx`.
   the class and colour identifies the fabric. The largest mark shows the lightest build.
   Builds of one bag at the same volume and weight share a mark, split into equal slices of their fabric colours.
   An upright bar joins a bag's lightest and heaviest builds. A level bar joins the main volume of its first build that
-  changes size to a small mark at each other volume (`expandsTo`, `compressesTo`), and the readout gives them in words.
+  changes size to a small mark at each other volume (`expandsTo`, `compressesTo`), and the line of text gives them in words.
   The bars and marks belong to the bag's one group, so a tap on any of them picks the bag. No name sits on a bar.
   Dashed guides run from red at the heavy end to green at the light end. Each caption sits nearest its
   own line and can turn sideways when the lines are close together. On a continuous scale a guide with no clear
@@ -348,6 +348,14 @@ fabric family notes) is in `src/pages.tsx`.
   live region says how many bags are in view, and between which volumes and weights.
 - `src/weight/compare.ts` holds up to five bags. They stay highlighted whatever the filters leave, wherever the zoomed
   part shows them, only they are named, and each is listed with its fabrics and weights on a button that removes it.
+- `src/weight/popup.ts` shows one bag's drawing, versions, fabrics, weights, densities and prices: beside its marks, or
+  in a panel at the foot of a phone. The chart's script loads it with `import()`, together with the details file its frame
+  names (`data-details`, checked against `chartDetailsSchema` by the seal), when the pointer reaches the chart or the
+  picker takes focus. Until both arrive, or if either fails, the chart's one line of text shows the bag's facts at the
+  foot of the window; after that the line is for screen readers only. Each file has its own size limit
+  (`docs/adr/amendments/0017-chart-popup.md`). The details follow the order of the chart's own data, and a front
+  drawing's address comes from the same set the cards use. A bag with several weights and several volumes has the area
+  between them shaded while it is picked or compared.
 - Every reference value a reader sees on a chart (gridlines, tick labels and the density lines) is a round number in the
   unit shown. A value is never converted from the other unit and printed with its decimals. Each unit gets its own round
   set. The guides of `/slings`, `/pouches`, `/totes` and `/duffels` come from one fixed list (`COMPACT_LINES`): 7 to

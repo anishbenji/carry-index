@@ -72,7 +72,7 @@ test("nothing of the popup loads before the chart is used, and it loads once", {
   const loaded: string[] = [];
   page.on("request", (request) => {
     const { pathname } = new URL(request.url());
-    if (POPUP_FILES.test(pathname) || pathname.startsWith("/drawings/able-carry-max")) loaded.push(pathname);
+    if (POPUP_FILES.test(pathname)) loaded.push(pathname);
   });
   const chart = await openChart(page);
   await page.mouse.move(2, 2);
@@ -87,13 +87,12 @@ test("nothing of the popup loads before the chart is used, and it loads once", {
   await hover(page, at);
   await expect(chart.popup).toBeVisible();
   await page.waitForLoadState("networkidle");
-  const [script, details, front, ...more] = loaded
-    .toSorted((a, b) => b.length - a.length || (a < b ? 1 : -1))
-    .reverse();
-  expect(script).toMatch(/^\/assets\/popup-[\w-]{8}\.js$/);
-  expect(details).toBe(await chart.plot.getAttribute("data-details"));
-  expect(front).toMatch(/-sketch-front\.svg$/);
-  expect(more).toEqual([]);
+  expect(loaded.toSorted((a, b) => (a < b ? -1 : 1))).toEqual([
+    await chart.plot.getAttribute("data-details"),
+    expect.stringMatching(/^\/assets\/popup-[\w-]{8}\.js$/),
+  ]);
+  const picture = chart.popup.locator("img");
+  await expect.poll(() => picture.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
 });
 
 test("the mouse can move from a dot into its popup, and leaving both closes it", { tag: "@once" }, async ({ page }) => {
