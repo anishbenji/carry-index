@@ -11,7 +11,7 @@ model:
   use:
     - edc
     - travel
-  build_class: structured
+  build_class: ultralight
   drawings:
   - file: drawings/osprey-transporter-roll-top-pack-30l/sketch/osprey-transporter-roll-top-pack-30l-sketch-front.svg
     kind: drawing

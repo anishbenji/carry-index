@@ -60,6 +60,7 @@ In its 2024 article, nylon maker Ascend put nylon 6,6 at about 40,000 rubs again
 - **Osprey Daylite 300D.** A 300D recycled polyester *(maker claim)* [^71].
 - **Osprey Daylite 300D ripstop.** A 300D recycled polyester with a ripstop grid *(maker claim)* [^70][^72][^73][^74][^75][^76][^77][^78].
 - **Osprey Driftshade 600D.** A heathered 600D recycled polyester *(maker claim)* [^79][^80].
+- **TX50.** The limited RAIDE edition of Pioneer Carry's [Global Pouch](/bags/pioneer-carry-global-pouch) uses TX50, a 50-denier high-tenacity polyester with a UHMWPE cross-ply *(retailer)* [^85].
 - **Polyester laminates.** X-Pac's RX line and ECOPAK put recycled polyester faces on laminates. See [X-Pac](/fabrics/x-pac#families) and [ECOPAK](/fabrics/ecopak).
 
 ## Recycled polyester {#recycled}

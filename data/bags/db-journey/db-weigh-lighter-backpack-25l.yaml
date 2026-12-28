@@ -105,6 +105,7 @@ variants:
         basis: page
         method: Maker product page, US store; regular price
         fields: [name, volume_l, weight_g, dims_cm, fabric.shell, fabric.lining, price, colourways, made_in, laptop, opening]
+        note: The page says "load adjusters". The clips at the top of the straps are for the hook-up system, not load lifters.
       - date: '2026-12-22'
         source: db-weigh-lighter-backpack-25l-monochrome
         basis: page
@@ -152,11 +153,11 @@ variants:
         read: '2026-12-22'
         quote: Adjustable hip belt
       load_lifters:
-        value: true
-        basis: page
-        source: db-weigh-lighter-backpack-25l-weigh-darker
-        read: '2026-12-22'
-        quote: Ergonomic padded shoulder straps with load adjusters
+        value: false
+        basis: ours
+        decided: '2026-12-28'
+        looked_at:
+        - db-weigh-lighter-backpack-25l-weigh-darker
       frame_sheet: null
       bottle_pockets: null
       hidden_pocket: null

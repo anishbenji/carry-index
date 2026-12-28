@@ -137,7 +137,9 @@ test("choosing a bag that changes size on a zoomed chart brings its main mark in
       .poll(
         () =>
           svg.evaluate((chart) => {
-            const at = Number(chart.querySelector(".hot .build-dot:last-of-type")?.getAttribute("cx"));
+            // The main mark is drawn last: a circle, or an ultralight bag's square.
+            const mark = [...chart.querySelectorAll<SVGGraphicsElement>(".hot .build-dot")].at(-1)?.getBBox();
+            const at = mark ? mark.x + mark.width / 2 : 0;
             return at > 43 && at < chart.clientWidth;
           }),
         { message: slug },

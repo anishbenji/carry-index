@@ -11,7 +11,7 @@ model:
     - hand
   use:
     - travel
-  build_class: structured
+  build_class: ultralight
   drawings:
   - file: drawings/tom-bihn-techonaut-45/sketch/tom-bihn-techonaut-45-sketch-front.svg
     kind: drawing

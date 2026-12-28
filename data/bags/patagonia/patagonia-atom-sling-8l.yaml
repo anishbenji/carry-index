@@ -11,7 +11,7 @@ model:
   use:
     - edc
     - outdoor
-  build_class: structured
+  build_class: ultralight
   drawings:
   - file: drawings/patagonia-atom-sling-8l/sketch/patagonia-atom-sling-8l-sketch-front.svg
     kind: drawing

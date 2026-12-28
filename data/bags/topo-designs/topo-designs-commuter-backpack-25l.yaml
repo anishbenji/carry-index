@@ -11,7 +11,7 @@ model:
     - hand
   use:
     - edc
-  build_class: structured
+  build_class: ultralight
   drawings:
   - file: drawings/topo-designs-commuter-backpack-25l/sketch/topo-designs-commuter-backpack-25l-sketch-front.svg
     kind: drawing

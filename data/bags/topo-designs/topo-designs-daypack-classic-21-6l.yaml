@@ -11,7 +11,7 @@ model:
     - hand
   use:
     - edc
-  build_class: structured
+  build_class: ultralight
   drawings:
   - file: drawings/topo-designs-daypack-classic-21-6l/sketch/topo-designs-daypack-classic-21-6l-sketch-front.svg
     kind: drawing
