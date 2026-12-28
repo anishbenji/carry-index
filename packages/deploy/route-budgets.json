@@ -1,5 +1,5 @@
 {
-  "$comment": "Size budgets by route type (ADR-0017, its amendment of 4 Dec 2026, docs/adr/amendments/0017-route-type-budgets.md, and its amendments of 20 Dec 2026, docs/adr/amendments/0017-bag-page-limit.md and docs/adr/amendments/0017-list-page-limit.md). Never auto-merges; a budget changes here only by a recorded decision. Page patterns are relative to the built site (apps/web/dist/client). A kB is 1,000 bytes. Every size is held at the larger of the build's compression levels and the edge's (gzip 8 and 9, Brotli 4 and 11).",
+  "$comment": "Size budgets by route type (ADR-0017, its amendment of 4 Dec 2026, docs/adr/amendments/0017-route-type-budgets.md, and its amendments of 20 Dec 2026, docs/adr/amendments/0017-bag-page-limit.md and docs/adr/amendments/0017-list-page-limit.md, and its amendment of 28 Dec 2026, docs/adr/amendments/0017-nylon-makers-limit.md). Never auto-merges; a budget changes here only by a recorded decision. Page patterns are relative to the built site (apps/web/dist/client). A kB is 1,000 bytes. Every size is held at the larger of the build's compression levels and the edge's (gzip 8 and 9, Brotli 4 and 11).",
   "routeTypes": {
     "home": {
       "description": "Home /",
@@ -99,9 +99,24 @@
       "failAt": 1,
       "javascript": { "limit": "8 kB", "counts": "widget-code-included" }
     },
+    "nylon-makers": {
+      "description": "The list of nylon bags by maker, /fabrics/nylon-makers only (ADR-0017 amendment of 28 Dec 2026)",
+      "pages": ["fabrics/nylon-makers.html"],
+      "html": "18 kB",
+      "failAt": 1,
+      "javascript": { "limit": "8 kB", "counts": "widget-code-included" }
+    },
     "learn": {
-      "description": "Learn note, glossary and hubs (/fabrics, /fabrics/<id>, /glossary, /learn, /gear)",
-      "pages": ["fabrics.html", "fabrics/*.html", "glossary.html", "learn.html", "gear.html"],
+      "description": "Learn note, glossary and hubs (/fabrics, /fabrics/<id>, /glossary, /learn, /gear). The fabrics patterns together match every note but nylon-makers, which has its own row",
+      "pages": [
+        "fabrics.html",
+        "fabrics/[!n]*.html",
+        "fabrics/n[!y]*.html",
+        "fabrics/nylon.html",
+        "glossary.html",
+        "learn.html",
+        "gear.html"
+      ],
       "html": "14 kB",
       "failAt": 1,
       "javascript": { "limit": "8 kB", "counts": "widget-code-included" }

@@ -1005,6 +1005,7 @@ renders every page and fails on the noun, allowing only the verb phrases it list
   home, item (`/gear/<slug>` for anything that is not a bag, ADR-0056), learn notes, glossary and hubs, journal, and
   `/sources`, `/about` and the 404 page, each 14 KB of HTML with CSS and 8 KB of JavaScript; bag detail pages
   (`/bags/<slug>`, `bag` route type, ADR-0017 amendment of 20 Dec 2026), 16 KB of HTML with CSS and 8 KB of JavaScript;
+  `/fabrics/nylon-makers` (`nylon-makers` route type, ADR-0017 amendment of 28 Dec 2026), 18 KB and 8 KB;
   category listings and collections, 40 KB of HTML with the opening portion in 14 KB (through the start of the cards on
   `/backpacks` and `/backpacks/uhmwpe`), and 15 KB of JavaScript before a widget opens. A listing or collection passes
   up to 39,999 B and fails at 40,000 B (ADR-0017 amendment of 20 Dec 2026, dropping the 90% early stop while staying
