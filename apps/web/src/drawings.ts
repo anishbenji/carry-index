@@ -369,6 +369,15 @@ export const DRAWINGS: Readonly<Record<string, string>> = {
   "pioneer-carry-global-pouch": "pioneer-carry-global-pouch",
   "pioneer-carry-global-pouch#pioneer-carry-global-pouch-raide": "pioneer-carry-global-pouch-raide",
   "heimplanet-transit-line-travel-pack-28l": "heimplanet-transit-line-travel-pack-28l",
+  "bellroy-lite-sling-7l": "bellroy-lite-sling-7l",
+  "bellroy-lite-sling-mini-4l": "bellroy-lite-sling-mini-4l",
+  "evergoods-transit-duffel-35l": "evergoods-transit-duffel-35l",
+  "evergoods-transit-duffel-25l": "evergoods-transit-duffel-25l",
+  "able-carry-core-sling": "able-carry-core-sling",
+  "matador-45l-global-travel-pack": "matador-45l-global-travel-pack",
+  "tortuga-daypack-pro": "tortuga-daypack-pro",
+  "tortuga-daily-carry-pro": "tortuga-daily-carry-pro",
+  "matador-35l-global-travel-pack": "matador-35l-global-travel-pack",
 };
 
 /** Required unless `BODY_CENTRES` declares one absent (`absentViews`). */
@@ -2093,6 +2102,50 @@ export const BODY_BOXES: Readonly<Record<string, BodyBoxes>> = {
     side: [273, 3309, [700, 86, 2504, 3438]],
     back: [264, 3315, [680, 82, 2746, 3446]],
   },
+  "bellroy-lite-sling-7l": {
+    front: [642, 2550, [315, 66, 5355, 2601]],
+    side: [133, 5579, [1197, 1267, 3220, 5712]],
+    back: [40, 2290, [290, 390, 5470, 2340]],
+  },
+  "bellroy-lite-sling-mini-4l": {
+    front: [732, 2652, [282, 120, 5442, 2718]],
+    side: [126, 5352, [1260, -1056, 4956, 5478]],
+    back: [732, 3312, [300, 1752, 5856, 3390]],
+  },
+  "evergoods-transit-duffel-35l": {
+    front: [543.3, 2526.5, [351, 1269, 3975, 2664]],
+    side: [758.9, 4176.2, [1920, 2260, 3825, 4330]],
+    back: [544.5, 2526.5, [246, 1269, 3975, 2664]],
+  },
+  "evergoods-transit-duffel-25l": {
+    front: [606.4, 3048, [832, 1968, 4692, 3212]],
+    side: [681.2, 3933, [2145, 2360, 3510, 4080]],
+    back: [631.1, 3009.3, [144, 1305, 4362, 3162]],
+  },
+  "able-carry-core-sling": {
+    front: [200.2, 2233.4, [126, 438, 4224, 2364]],
+    side: [204, 3657.4, [9900, 5290, 2700, 3750]],
+    back: [152.5, 2128.7, [102, 3246, 4206, 2238]],
+  },
+  "matador-45l-global-travel-pack": {
+    front: [428, 3536, [0, 0, 2548, 3840]],
+    back: [328, 4304, [0, 0, 3144, 4600]],
+  },
+  "tortuga-daypack-pro": {
+    front: [475.5, 5149, [-27, 21, 3612, 5340]],
+    side: [213.5, 4933.8, [72, 84, 3822, 5148]],
+    back: [146.1, 3845.3, [150, 42, 3540, 4050]],
+  },
+  "tortuga-daily-carry-pro": {
+    front: [130, 3477.4, [598, 310, 2856, 3608]],
+    side: [192.7, 3519.4, [312, 398, 2954, 3672]],
+    back: [457.7, 3751.2, [58, 54, 2908, 3892]],
+  },
+  "matador-35l-global-travel-pack": {
+    front: [308, 3980, [0, 0, 2800, 4160]],
+    side: [176.8, 4032.1, [0, 0, 2828, 4116]],
+    back: [400, 3968, [0, 0, 3800, 4160]],
+  },
 };
 
 /** Where a view's width or depth line is centred: `[centre, width]`, the body's middle and the viewBox's width it was
@@ -2486,6 +2539,15 @@ export const BODY_CENTRES: Readonly<
   "pioneer-carry-global-pouch": { front: [1617.5, 3233], side: null, back: null },
   "pioneer-carry-global-pouch-raide": { front: [1962.7, 3690], side: [898.2, 1585] },
   "heimplanet-transit-line-travel-pack-28l": { front: [1142, 2244], side: [1576, 2504], back: [1380, 2746] },
+  "bellroy-lite-sling-7l": { front: [2655, 5355], side: [1722, 3220], back: [2690, 5470] },
+  "bellroy-lite-sling-mini-4l": { front: [2688, 5442], side: [1644, 4956], back: [3300, 5856] },
+  "evergoods-transit-duffel-35l": { front: [1934.7, 3975], side: [1893.2, 3825], back: [2040, 3975] },
+  "evergoods-transit-duffel-25l": { front: [2217.8, 4692], side: [1695.9, 3510], back: [2308.5, 4362] },
+  "able-carry-core-sling": { front: [2117.2, 4224], side: [1335.9, 2700], back: [2132.1, 4206] },
+  "matador-45l-global-travel-pack": { front: [1254, 2548], side: null, back: [1520, 3144] },
+  "tortuga-daypack-pro": { front: [1841.2, 3612], side: [2441.4, 3822], back: [1740.2, 3540] },
+  "tortuga-daily-carry-pro": { front: [1425.1, 2856], side: [1116, 2954], back: [1489, 2908] },
+  "matador-35l-global-travel-pack": { front: [1400, 2800], side: [1760.8, 2828], back: [2050, 3800] },
 };
 
 /** The views a set's `BODY_CENTRES` row declares it does not have. */
@@ -2669,6 +2731,11 @@ export const BODY_EDGES: Readonly<Record<string, BodyEdges>> = {
   "pioneer-carry-commuter-zip-wallet": [163.5, 4371],
   "pioneer-carry-global-pouch": [17.3, 3204.4],
   "pioneer-carry-global-pouch-raide": [284.7, 3641.5],
+  "bellroy-lite-sling-7l": [966, 4335],
+  "bellroy-lite-sling-mini-4l": [1194, 4206],
+  "evergoods-transit-duffel-35l": [152.1, 3717.3],
+  "evergoods-transit-duffel-25l": [202.8, 4232.8],
+  "able-carry-core-sling": [105.6, 4128.6],
 };
 
 /** Throws unless the body's edges stand either side of its recorded middle, evenly to within 1 % of its width. */
@@ -2752,7 +2819,7 @@ export const DRAWING_FAMILIES: readonly {
   { limit: 600, bags: ["alpaka-bravo-brief-14", "alpaka-bravo-brief-16"] },
   { limit: 600, bags: ["alpaka-flow-satchel-2l", "alpaka-flow-satchel-4l", "alpaka-flow-satchel-10l"] },
   { limit: 600, bags: ["tomtoc-explorer-t21-10l", "tomtoc-explorer-t21-s"] },
-  { limit: 400, bags: ["able-carry-core-sling-mini", "able-carry-core-sling-plus"] },
+  { limit: 400, bags: ["able-carry-core-sling-mini", "able-carry-core-sling", "able-carry-core-sling-plus"] },
   { limit: 400, bags: ["evergoods-civic-access-sling-1l", "evergoods-civic-access-sling-2l"] },
 ];
 
@@ -2807,6 +2874,8 @@ export const ISO_BODY_LENGTHS: Readonly<Record<string, number>> = {
   "bellroy-tokyo-side-bag-1l": 3205,
   "bellroy-tokyo-work-bag-20l": 2757,
   "black-ember-tkx": 683,
+  "bellroy-lite-sling-7l": 5250,
+  "bellroy-lite-sling-mini-4l": 4140,
 };
 
 /**
