@@ -191,6 +191,7 @@ async function main(): Promise<void> {
       { buildShadowArtifact, detectProcessorModel, runOneRunLighthouse },
       { serializeSiteSnapshot, siteSnapshot },
       { detectRunnerCloud, formatCalibrationSummary, resolveSelectedPages, resultLines, runSpeedCheck },
+      { diagnosticLines },
     ] = await Promise.all([
       import("./root.ts"),
       import("../lighthouse.ts"),
@@ -198,6 +199,7 @@ async function main(): Promise<void> {
       import("../shadow.ts"),
       import("../site-fingerprint.ts"),
       import("../speed-check.ts"),
+      import("../speed-diagnostics.ts"),
     ]);
 
     state.cloud = detectRunnerCloud();
@@ -291,6 +293,7 @@ async function main(): Promise<void> {
     }
 
     for (const line of resultLines(result)) console.log(line);
+    for (const line of diagnosticLines(result.loads)) console.log(line);
 
     if (lighthouseSummary) {
       if (lighthouseSummary.error) {

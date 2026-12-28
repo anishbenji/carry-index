@@ -1,6 +1,6 @@
 import { closeSync, mkdirSync, mkdtempSync, openSync, readdirSync, readFileSync, rmSync, statSync } from "node:fs";
 import { createServer } from "node:net";
-import { tmpdir } from "node:os";
+import { cpus, tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { readPhotos } from "../../../pipeline/src/catalogue.ts";
 import type { LighthousePage, RunMetrics } from "../lighthouse.ts";
@@ -23,6 +23,7 @@ import {
   liveServerResponseRuleApplies,
   loadBaseSite,
   loadedRequests,
+  loadSummaryLines,
   navigationDiagnosticLines,
   pagesToMeasure,
   parseLighthouseArgs,
@@ -427,6 +428,7 @@ try {
     const confirmedAt = process.env.LIGHTHOUSE_GATE_CONFIRMED_AT;
     // Printing diagnostics never changes the gate's verdict (the live server-response rule reads cache status directly).
     try {
+      console.log(printable(`lighthouse: processor ${cpus()[0]?.model.trim() || "unknown"}`));
       for (const page of pages) {
         const pageRuns = runs.get(new URL(page.path, base).href) ?? [];
         const lines = navigationDiagnosticLines(
@@ -435,6 +437,7 @@ try {
           confirmedAt,
           live === undefined ? LOCAL_BUILT : parsed.built,
         );
+        lines.push(...loadSummaryLines(page, pageRuns, live === undefined ? LOCAL_BUILT : parsed.built));
         lines.push(...policyDiagnosticLines(page, pageRuns, live === undefined ? LOCAL_BUILT : parsed.built, photos));
         for (const line of lines) console.log(printable(line));
       }

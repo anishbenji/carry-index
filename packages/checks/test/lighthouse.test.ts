@@ -41,6 +41,7 @@ import {
   liveServerResponseRuleApplies,
   loadBaseSite,
   loadedRequests,
+  loadSummaryLines,
   logTail,
   median,
   navigationDiagnosticLines,
@@ -878,6 +879,14 @@ describe("runsByPage", () => {
       expect(lines[1]).toBe("  work: styleLayout 888 ms, other 1114 ms");
       expect(lines[14]).toBe("    and 199990 shorter");
       expect(lines.join()).not.toContain("secret");
+    });
+
+    it("sums up every load in one line, fast or slow, with its three longest tasks", () => {
+      const tasks = { details: { items: [...DETAIL.tasks.details.items, task(1700, 60, "Unattributable")] } };
+      expect(loadSummaryLines(page("fabric note"), [run(5, { ...DETAIL, tasks }), run(246, {})])).toEqual([
+        `lighthouse: load summary fabric note (/fabrics/ultra) run 1: total blocking time 5 ms; benchmark index 2402.5; first contentful paint 900 ms; work styleLayout 888 ms, other 1114 ms; long tasks 4, longest 200 ms at 935 ms (unattributable), 238 ms at 1191 ms (the page), 150 ms at 1453 ms (${ORIGIN}${WITHHELD_PATH})`,
+        "lighthouse: load summary fabric note (/fabrics/ultra) run 2: total blocking time 246 ms; benchmark index not available; first contentful paint 900 ms; work not available; long tasks not available",
+      ]);
     });
 
     it("never changes the verdict", () => {

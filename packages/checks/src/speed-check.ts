@@ -3,6 +3,8 @@ import type { Browser } from "@playwright/test";
 import { chromium } from "@playwright/test";
 import type { LighthousePage } from "./lighthouse.ts";
 import { journalPost, LIGHTHOUSE_PAGES, pagesToMeasure } from "./lighthouse.ts";
+import type { LoadDiagnostics } from "./speed-diagnostics.ts";
+import { loadDiagnostics } from "./speed-diagnostics.ts";
 
 /**
  * Frozen calibration and budget constants (AWS `ubuntu-24.04` reference `tdur` medians).
@@ -165,7 +167,7 @@ export interface SpeedCheckResult {
 /** A page's loads as measured; `order` is a load's place among all the run's page loads. */
 export interface PageLoads {
   path: string;
-  readings: readonly (RawTraceReading & { order: number })[];
+  readings: readonly (RawTraceReading & { order: number; diagnostics?: LoadDiagnostics | null })[];
 }
 
 export function detectRunnerCloud(dmiText?: string): RunnerCloud {
@@ -762,7 +764,8 @@ async function measureOne(browser: Browser, url: string, isCal: boolean) {
     );
     const pageTimes = { mainFrameId: frameTree.frame.id, ...navTimes };
 
-    return { ...dom, ...analyzeTrace(traceEvents, url, !isCal, pageTimes) };
+    const reading = analyzeTrace(traceEvents, url, !isCal, pageTimes);
+    return { ...dom, ...reading, diagnostics: isCal ? null : loadDiagnostics(traceEvents, url) };
   } finally {
     await context.close();
   }
