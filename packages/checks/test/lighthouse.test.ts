@@ -4671,7 +4671,7 @@ describe("loadedRequests", () => {
 
 describe("chromeFlags", () => {
   const LOCAL_EGRESS =
-    '--host-resolver-rules="MAP * ~NOTFOUND, EXCLUDE 127.0.0.1" --proxy-server=http://egress-blocked.invalid --proxy-bypass-list="<-loopback>;http://127.0.0.1:8828" --force-webrtc-ip-handling-policy=disable_non_proxied_udp --disable-quic --disable-blink-features=SharedWorker';
+    '--host-resolver-rules="MAP * ~NOTFOUND, EXCLUDE 127.0.0.1" --proxy-server=http://egress-blocked.invalid --proxy-bypass-list="<-loopback>;http://127.0.0.1:8828" --force-webrtc-ip-handling-policy=disable_non_proxied_udp --disable-quic --disable-blink-features=SharedWorker --disable-features=Translate,OptimizationHints,MediaRouter,DialMediaRouteProvider,CalculateNativeWinOcclusion,InterestFeedContentSuggestions,CertificateTransparencyComponentUpdater,AutofillServerCommunication,PrivacySandboxSettings4,SpareRendererForSitePerProcess';
 
   it("keeps Chromium's sandbox on everywhere but a GitHub-hosted Linux runner", () => {
     const local = [`--settings.chromeFlags=${LOCAL_EGRESS}`];
@@ -4693,7 +4693,7 @@ describe("chromeFlags", () => {
   it("lets Chromium resolve only the measured host and reach only its origin, locally and live", () => {
     expect(chromeFlags("darwin", {}, "http://127.0.0.1:8828")).toEqual([`--settings.chromeFlags=${LOCAL_EGRESS}`]);
     expect(chromeFlags("darwin", {}, "https://carryjournal.com")).toEqual([
-      '--settings.chromeFlags=--host-resolver-rules="MAP * ~NOTFOUND, EXCLUDE carryjournal.com" --proxy-server=http://egress-blocked.invalid --proxy-bypass-list="<-loopback>;https://carryjournal.com:443" --force-webrtc-ip-handling-policy=disable_non_proxied_udp --disable-quic --disable-blink-features=SharedWorker',
+      '--settings.chromeFlags=--host-resolver-rules="MAP * ~NOTFOUND, EXCLUDE carryjournal.com" --proxy-server=http://egress-blocked.invalid --proxy-bypass-list="<-loopback>;https://carryjournal.com:443" --force-webrtc-ip-handling-policy=disable_non_proxied_udp --disable-quic --disable-blink-features=SharedWorker --disable-features=Translate,OptimizationHints,MediaRouter,DialMediaRouteProvider,CalculateNativeWinOcclusion,InterestFeedContentSuggestions,CertificateTransparencyComponentUpdater,AutofillServerCommunication,PrivacySandboxSettings4,SpareRendererForSitePerProcess',
     ]);
   });
 
@@ -4718,8 +4718,25 @@ describe("chromeFlags", () => {
       "force-webrtc-ip-handling-policy": "disable_non_proxied_udp",
       "disable-quic": true,
       "disable-blink-features": "SharedWorker",
+      "disable-features":
+        "Translate,OptimizationHints,MediaRouter,DialMediaRouteProvider,CalculateNativeWinOcclusion,InterestFeedContentSuggestions,CertificateTransparencyComponentUpdater,AutofillServerCommunication,PrivacySandboxSettings4,SpareRendererForSitePerProcess",
       headless: "new",
     });
+  });
+
+  // Chromium keeps only the last `--disable-features`, and chrome-launcher puts its own before ours.
+  it("turns off the launcher's own features and the spare renderer, and nothing else", async () => {
+    const launcher = createRequire(join(LIGHTHOUSE_DIR, "package.json")).resolve("chrome-launcher");
+    const { Launcher } = (await import(pathToFileURL(launcher).href)) as {
+      Launcher: { new (options: { chromeFlags: string[] }): { flags: string[] }; defaultFlags(): string[] };
+    };
+    const features = (flags: readonly string[]) =>
+      flags.filter((flag) => flag.startsWith("--disable-features=")).map((flag) => flag.split("=")[1]?.split(","));
+    const own = features(Launcher.defaultFlags());
+    expect(own).toHaveLength(1);
+    const ours = /--disable-features=\S+/.exec(chromeFlags("darwin", {}, ORIGIN)[0] ?? "")?.[0] ?? "";
+    const launched = features(new Launcher({ chromeFlags: [ours] }).flags);
+    expect(launched.at(-1)).toEqual([...(own[0] ?? []), "SpareRendererForSitePerProcess"]);
   });
 
   it("refuses an origin whose host could not be written into the rules as one exact name", () => {
@@ -5730,7 +5747,7 @@ describe("paired speed-budget comparison against base (ADR-0017 amendment)", () 
       BASE_ORIGIN,
     ]);
     expect(flags).toEqual([
-      '--settings.chromeFlags=--no-sandbox --host-resolver-rules="MAP * ~NOTFOUND, EXCLUDE 127.0.0.1" --proxy-server=http://egress-blocked.invalid --proxy-bypass-list="<-loopback>;http://127.0.0.1:8828;http://127.0.0.1:8829" --force-webrtc-ip-handling-policy=disable_non_proxied_udp --disable-quic --disable-blink-features=SharedWorker',
+      '--settings.chromeFlags=--no-sandbox --host-resolver-rules="MAP * ~NOTFOUND, EXCLUDE 127.0.0.1" --proxy-server=http://egress-blocked.invalid --proxy-bypass-list="<-loopback>;http://127.0.0.1:8828;http://127.0.0.1:8829" --force-webrtc-ip-handling-policy=disable_non_proxied_udp --disable-quic --disable-blink-features=SharedWorker --disable-features=Translate,OptimizationHints,MediaRouter,DialMediaRouteProvider,CalculateNativeWinOcclusion,InterestFeedContentSuggestions,CertificateTransparencyComponentUpdater,AutofillServerCommunication,PrivacySandboxSettings4,SpareRendererForSitePerProcess',
     ]);
     expect(() => chromeFlags("darwin", {}, [])).toThrow(/egress rules/);
     expect(() => chromeFlags("darwin", {}, [ORIGIN, "https://a;b.example.com"])).toThrow(/egress rules/);
