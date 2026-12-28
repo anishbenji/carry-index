@@ -1470,6 +1470,41 @@
     "proof": "Run 26 Dec 2026 on a list of 21 bags: failed with a planted fault (pressed-button rings removed and filters at least 340 px wide)."
   },
   {
+    "file": "numbered-bags.spec.ts",
+    "title": "the page links look and sit as they do on /backpacks",
+    "tag": "light",
+    "reason": "Compares computed styles between two pages in the same theme; dark changes both pages' colours by the same tokens.",
+    "proof": "Run 29 Dec 2026: on main's build, whose /bags is one page, it failed desktop-light and phone-light."
+  },
+  {
+    "file": "numbered-bags.spec.ts",
+    "title": "filters from a numbered page cover every bag, keep focus, and Back returns to them",
+    "tag": "light",
+    "reason": "No own width; checks the rows, address, focus and count on desktop and phone; dark changes colour only.",
+    "proof": "Run 29 Dec 2026: on main's build, whose /bags is one page, it failed desktop-light and phone-light."
+  },
+  {
+    "file": "numbered-bags.spec.ts",
+    "title": "a type's address on /bags lands on the type, whatever page has it",
+    "tag": "light",
+    "reason": "No own width; checks addresses and scroll place on desktop and phone; dark changes colour only.",
+    "proof": "Run 29 Dec 2026: on main's build, whose /bags is one page, it failed desktop-light and phone-light."
+  },
+  {
+    "file": "numbered-bags.spec.ts",
+    "title": "the other bags failing to load leaves the page as it was, and Try again filters them all",
+    "tag": "light",
+    "reason": "No own width; checks the rows, address and message on desktop and phone; dark changes colour only.",
+    "proof": "Run 29 Dec 2026: on main's build, whose /bags is one page, it failed desktop-light and phone-light."
+  },
+  {
+    "file": "numbered-bags.spec.ts",
+    "title": "without scripts › the pages together list every bag once, and a type's address offers a link to its page",
+    "tag": "light",
+    "reason": "No own width; checks rows and links without scripts on desktop and phone; dark changes colour only.",
+    "proof": "Run 29 Dec 2026: on main's build, whose /bags is one page, it failed desktop-light and phone-light."
+  },
+  {
     "file": "published-lists.spec.ts",
     "title": "the published list of 20 or fewer asks for none of it",
     "tag": "once",
