@@ -239,9 +239,15 @@ ultra-400:
     source: https://www.dsptch.com/products/rollpack-rnd-edition-ultra-greyscale
   in_uhmwpe_section:
     decision: in
-    reasons: ULTRA 400X and ULTRA 400TX are both in the section, so either reading of "ULTRA400" gives the same answer.
+    reasons: Challenge gives ULTRA 400, ULTRA 400X and ULTRA 400TX the same face, 400d UHMWPE blended with high-tenacity polyester. Which of the three the Rollpack uses isn't confirmed.
     decided: '2026-12-28'
-  note: DSPTCH's Rollpack page writes "ULTRA400" and doesn't state X or TX.
+    draft:
+      test1_role:
+        finding: 'Challenge''s pages list "400d face Ultra-PE blended with high-tenacity polyester" for ULTRA 400, ULTRA 400X and ULTRA 400TX. Ultra-PE is its name for UHMWPE. Percentage: not published.'
+        sources:
+        - https://www.challenge-outdoor.com/ultra-collection
+        - https://www.challengesailcloth.com/ultraweave-collection-outdoor
+  note: DSPTCH's Rollpack page writes "ULTRA400". That can be the first ULTRA 400, which has no suffix, or ULTRA 400X or ULTRA 400TX; the page doesn't say which.
   checks:
   - date: '2026-12-10'
     source: dsptch-rollpack-rnd-edition-ultra-greyscale

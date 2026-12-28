@@ -436,7 +436,7 @@ export const FAMILIES: readonly {
     ...noteLink("ultra", "#x-tx"),
     text: "200- or 400-denier face. The TX grades add a 70-denier recycled-polyester ripstop backer. On 23 Oct 2026, Challenge said the backer improves durability and helps hold stitches. It listed the same tear and abrasion figures for ULTRA 200X and ULTRA 200TX, and for ULTRA 400X and ULTRA 400TX.",
     fabric: "uhmwpe",
-    styles: ["ULTRA 200X", "ULTRA 200TX", "ULTRA 400", "ULTRA 400X", "ULTRA 400TX"],
+    styles: ["ULTRA 200X", "ULTRA 200TX", "ULTRA 400X", "ULTRA 400TX"],
   },
   {
     name: "ULTRA 800",
