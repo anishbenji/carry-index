@@ -1,0 +1,162 @@
+model:
+  id: pioneer-carry-commuter-zip-wallet
+  brand: pioneer-carry
+  label: Commuter Zip Wallet
+  family: Commuter Zip Wallet
+  category: pouch
+  category_reason: Pioneer names it a wallet and describes it as a pouch; it has open space beyond cards and cash.
+  carry_modes: [hand]
+  use: [edc]
+  build_class: structured
+  drawings:
+  - file: drawings/pioneer-carry-commuter-zip-wallet/sketch/pioneer-carry-commuter-zip-wallet-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/pioneer-carry-commuter-zip-wallet/sketch/pioneer-carry-commuter-zip-wallet-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/pioneer-carry-commuter-zip-wallet/sketch/pioneer-carry-commuter-zip-wallet-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/pioneer-carry-commuter-zip-wallet/sketch/pioneer-carry-commuter-zip-wallet-sketch-open.svg
+    kind: drawing
+    view: open
+    label: Main compartment
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews: []
+  pitch:
+    text: "A compact pouch originally designed for cyclists."
+    basis: ours
+    decided: '2026-12-27'
+    source: pioneer-carry-commuter-zip-wallet
+variants:
+- id: pioneer-carry-commuter-zip-wallet-3xd
+  name: Commuter Zip Wallet
+  short_name: 3XD
+  page: pioneer-carry-commuter-zip-wallet
+  link:
+    url: https://pioneercarry.com/products/commuter-zip-wallet
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell:
+    - pioneer-3xd
+    shell_as_written: "3XD™"
+  volume_l: { estimate: 0.3 }
+  weight_g: 41
+  dims_cm: { h: 11, w: 16, d: 2.5 }
+  as_written:
+    weight: '41 grams'
+    dims: '6.30" x 4.33" x 0.98" (160mm x 110mm x 25mm)'
+  units:
+    weight:
+      metric: { g: 41, from: maker }
+      imperial: { lb: 0.09, from: converted }
+    dims:
+      metric: { cm: [11, 16, 2.5], from: maker }
+      imperial: { in: [4.33, 6.3, 0.98], from: maker }
+  price:
+    amount: 59
+    currency: USD
+    seller: pioneer-carry
+  warranty: Pioneer Carry covers the original owner’s pouch against manufacturing defects in materials and workmanship for up to 3 years.
+  colourways:
+  - name: Warm Charcoal 3XD
+    shell: pioneer-3xd
+  - name: Slate 3XD
+    shell: pioneer-3xd
+  - name: Navy 3XD
+    shell: pioneer-3xd
+  checks:
+  - date: '2026-12-27'
+    source: pioneer-carry-commuter-zip-wallet
+    basis: page
+    method: Maker product page and shop feed. It gives no volume.
+    fields: [name, volume_l, weight_g, dims_cm, fabric.shell, price, colourways, warranty]
+  card:
+    opens: null
+    laptop_access: null
+    laptop_fits: null
+    zips: []
+    max_load: null
+    hip_belt: null
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets: null
+    hidden_pocket: null
+    luggage_pass_through: null
+- id: pioneer-carry-commuter-zip-wallet-10xd
+  name: Commuter Zip Wallet
+  short_name: 10XD
+  page: pioneer-carry-commuter-zip-wallet
+  link:
+    url: https://pioneercarry.com/products/commuter-zip-wallet
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell:
+    - pioneer-10xd
+    shell_as_written: "10XD™"
+  volume_l: { estimate: 0.3 }
+  weight_g: 41
+  dims_cm: { h: 11, w: 16, d: 2.5 }
+  as_written:
+    weight: '41 grams'
+    dims: '6.30" x 4.33" x 0.98" (160mm x 110mm x 25mm)'
+  units:
+    weight:
+      metric: { g: 41, from: maker }
+      imperial: { lb: 0.09, from: converted }
+    dims:
+      metric: { cm: [11, 16, 2.5], from: maker }
+      imperial: { in: [4.33, 6.3, 0.98], from: maker }
+  price:
+    amount: 59
+    currency: USD
+    seller: pioneer-carry
+  warranty: Pioneer Carry covers the original owner’s pouch against manufacturing defects in materials and workmanship for up to 3 years.
+  colourways:
+  - name: Black White 10XD
+    shell: pioneer-10xd
+  checks:
+  - date: '2026-12-27'
+    source: pioneer-carry-commuter-zip-wallet
+    basis: page
+    method: Maker product page and shop feed. It gives no volume.
+    fields: [name, volume_l, weight_g, dims_cm, fabric.shell, price, colourways, warranty]
+  card:
+    opens: null
+    laptop_access: null
+    laptop_fits: null
+    zips: []
+    max_load: null
+    hip_belt: null
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets: null
+    hidden_pocket: null
+    luggage_pass_through: null
+features:
+- id: pioneer-carry-commuter-zip-wallet-feature
+  text: "An inner zip pocket keeps loose change from spilling out when you open the pouch."
+  scope: design
+  status: approved
+  sources:
+  - pioneer-carry-commuter-zip-wallet
+  - pack-hacker-pioneer-commuter-zip-wallet
+  applies_to:
+  - pioneer-carry-commuter-zip-wallet-3xd
+  - pioneer-carry-commuter-zip-wallet-10xd
+claims: []

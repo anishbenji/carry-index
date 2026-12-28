@@ -363,6 +363,8 @@ export const DRAWINGS: Readonly<Record<string, string>> = {
   "dsptch-mono-sling": "dsptch-mono-sling",
   "dsptch-rollpack-rnd-edition": "dsptch-rollpack-rnd-edition",
   "dsptch-slingpack-small": "dsptch-slingpack-small",
+  "pioneer-carry-safari-sling": "pioneer-carry-safari-sling",
+  "pioneer-carry-commuter-zip-wallet": "pioneer-carry-commuter-zip-wallet",
 };
 
 /** Required unless `BODY_CENTRES` declares one absent (`absentViews`). */
@@ -2064,6 +2066,14 @@ export const BODY_BOXES: Readonly<Record<string, BodyBoxes>> = {
     side: [18, 420, [26, 32, 351, 448]],
     back: [24, 393, [20, 26, 363, 446]],
   },
+  "pioneer-carry-safari-sling": {
+    front: [38, 1180, [172, 796, 2296, 1228]],
+    back: [950, 2272, [204, -40, 2296, 2320]],
+  },
+  "pioneer-carry-commuter-zip-wallet": {
+    front: [163.5, 2721, [-3, 51, 4530, 2883]],
+    back: [207, 1471.5, [1752, 735, 2529, 1692], 10.6],
+  },
 };
 
 /** Where a view's width or depth line is centred: `[centre, width]`, the body's middle and the viewBox's width it was
@@ -2451,6 +2461,8 @@ export const BODY_CENTRES: Readonly<
   "tom-bihn-synik-22": { front: [443, 887], side: [160, 405], back: [670, 1299] },
   "tom-bihn-synik-26": { front: [508, 1016], side: null, back: [281, 553] },
   "tom-bihn-techonaut-45": { front: [152, 310], side: [206, 351], back: [189, 363] },
+  "pioneer-carry-safari-sling": { front: [1342, 2296], side: null, back: [1196, 2296] },
+  "pioneer-carry-commuter-zip-wallet": { front: [2267.2, 4530], side: null, back: [1251.8, 2529] },
 };
 
 /** The views a set's `BODY_CENTRES` row declares it does not have. */
@@ -2630,6 +2642,8 @@ export const BODY_EDGES: Readonly<Record<string, BodyEdges>> = {
   "tom-bihn-pilot": [35, 1320],
   "tom-bihn-side-effect": [160, 1805],
   "tom-bihn-side-hustle": [165, 1480],
+  "pioneer-carry-safari-sling": [406, 2278],
+  "pioneer-carry-commuter-zip-wallet": [163.5, 4371],
 };
 
 /** Throws unless the body's edges stand either side of its recorded middle, evenly to within 1 % of its width. */

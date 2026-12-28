@@ -1089,6 +1089,12 @@ describe("loadDrawings", () => {
       "peak-design-travel-duffel-50l": ["travel-duffel-50l-versa-shell-600d", "travel-duffel-50l-x-pac-vx21"],
       "peak-design-travel-duffel-65l": ["travel-duffel-65l-versa-shell-600d"],
       "peak-design-travel-duffel-80l": ["travel-duffel-80l-versa-shell-600d"],
+      // Drawn as the front of the maker's photo has them, wider for their height than published.
+      "pioneer-carry-commuter-zip-wallet": [
+        "pioneer-carry-commuter-zip-wallet-10xd",
+        "pioneer-carry-commuter-zip-wallet-3xd",
+      ],
+      "pioneer-carry-safari-sling": ["pioneer-carry-safari-sling-mandarin-840"],
       "piorama-adjustable-bag-a10": ["piorama-adjustable-bag-a10"],
       "thule-aion-sling-2l": ["thule-aion-sling-2l-waxed-p600-canvas"],
       "tomtoc-wander-t26-5-5l": ["tomtoc-wander-t26-5-5l-cordura-ballistic", "tomtoc-wander-t26-5-5l-x-pac"],

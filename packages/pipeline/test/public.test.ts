@@ -3123,6 +3123,10 @@ const approved: Record<string, { versions: string[]; comparison?: string }> = {
   "pioneer-carry/pioneer-carry-threshold-pack": { versions: ["pioneer-carry-threshold-pack-mandarin-840"] },
   "pioneer-carry/pioneer-carry-duration-pack": { versions: ["pioneer-carry-duration-pack-mandarin-840"] },
   "pioneer-carry/pioneer-carry-savant-pack": { versions: ["pioneer-carry-savant-pack-mandarin-840"] },
+  "pioneer-carry/pioneer-carry-safari-sling": { versions: ["pioneer-carry-safari-sling-mandarin-840"] },
+  "pioneer-carry/pioneer-carry-commuter-zip-wallet": {
+    versions: ["pioneer-carry-commuter-zip-wallet-10xd", "pioneer-carry-commuter-zip-wallet-3xd"],
+  },
   "bellroy/bellroy-tech-kit": { versions: ["bellroy-tech-kit"] },
   "bellroy/bellroy-tech-kit-compact": { versions: ["bellroy-tech-kit-compact"] },
   "bellroy/bellroy-lite-tech-kit": { versions: ["bellroy-lite-tech-kit"] },

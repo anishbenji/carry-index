@@ -3117,3 +3117,45 @@ nylon-poly-420d-dot-grid:
       method: Maker material specification
       fields:
         - name_as_written
+pioneer-10xd:
+  name: 10XD
+  maker: Pioneer Carry
+  family: nylon
+  fibre: nylon with 20% UHMWPE
+  construction: Ripstop weave of high-density nylon and UHMWPE with a DWR coating
+  uhmwpe_role: not-published
+  uhmwpe_content:
+    published: true
+    statement: Pioneer gives 20% ultra-high-molecular-weight polyethylene and 80% high-density nylon.
+    source: https://pioneercarry.com/pages/materials
+  in_uhmwpe_section:
+    decision: not-applicable
+    reasons: 10XD is outside the UHMWPE section.
+  checks:
+  - date: '2026-12-25'
+    source: pioneer-carry-materials
+    basis: page
+    method: Maker's materials page
+    fields: [name, uhmwpe_content]
+    note: Does not say which yarns are UHMWPE, or give a denier or mill.
+pioneer-3xd:
+  name: 3XD
+  maker: Pioneer Carry
+  family: nylon
+  fibre: nylon
+  construction: 3-ply 100% high-density nylon, ripstop weave, DWR coating, matte finish
+  uhmwpe_role: none
+  uhmwpe_content:
+    published: false
+    statement: Pioneer specifies 3-ply 100% high-density nylon.
+    source: https://pioneercarry.com/pages/materials
+  in_uhmwpe_section:
+    decision: not-applicable
+    reasons: 3XD is outside the UHMWPE section.
+  note: Formerly known as 3PN.
+  checks:
+  - date: '2026-12-27'
+    source: pioneer-carry-materials
+    basis: page
+    method: Pioneer Carry's materials page.
+    fields: [name_as_written, uhmwpe_role, uhmwpe_content]

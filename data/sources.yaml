@@ -8820,3 +8820,33 @@ dsptch-slingpack-small-rnd-edition-x-pac-x50-light-army:
   publisher: DSPTCH
   archived: null
   last_ok: '2026-12-27'
+pioneer-carry-safari-sling:
+  url: https://pioneercarry.com/products/safari-sling
+  kind: maker-page
+  publisher: Pioneer Carry
+  archived: null
+  last_ok: '2026-12-27'
+pack-hacker-pioneer-safari-sling:
+  url: https://www.packhacker.com/travel-gear/pioneer/safari-sling/
+  kind: review
+  publisher: Pack Hacker
+  archived: null
+  last_ok: '2026-12-27'
+pioneer-carry-commuter-zip-wallet:
+  url: https://pioneercarry.com/products/commuter-zip-wallet
+  kind: maker-page
+  publisher: Pioneer Carry
+  archived: null
+  last_ok: '2026-12-27'
+pack-hacker-pioneer-commuter-zip-wallet:
+  url: https://www.packhacker.com/travel-gear/pioneer/commuter-zip-wallet/
+  kind: review
+  publisher: Pack Hacker
+  archived: null
+  last_ok: '2026-12-27'
+pioneer-carry-materials:
+  url: https://pioneercarry.com/pages/materials
+  kind: maker-page
+  publisher: Pioneer Carry
+  archived: null
+  last_ok: '2026-12-27'

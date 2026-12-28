@@ -104,6 +104,8 @@ In 2019 Carryology reported that EVERGOODS uses INVISTA's nylon 6,6 without the 
 
 - **MANDARIN 840:** a high-density nylon in a 2-layer dobby weave *(maker claim)* [^57][^58].
 - **Baby Ballistic 640D:** a high-density nylon in an Oxford weave *(maker claim)* [^57][^59].
+- **3XD:** a 3-ply high-density nylon ripstop with a matte finish and a DWR coating *(maker claim)* [^57].
+- **10XD:** a ripstop of 80% high-density nylon and 20% [UHMWPE](/fabrics/uhmwpe#pioneer) with a DWR coating *(maker claim)* [^57].
 
 ## Scarters {#scarters}
 
