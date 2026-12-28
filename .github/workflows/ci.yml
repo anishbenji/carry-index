@@ -228,14 +228,14 @@ jobs:
         if: steps.site-changes.outputs.needed != 'false'
         run: bun x playwright install chromium
       # An even split by test count leaves the first shards the slow tests that walk every bag. These weights, one per
-      # shard, are each shard's share of the tests for about equal time on equal machines (18 runs, 28 December 2026, with
-      # each machine's speed taken out). They are set for about 400 sets of drawings, 100 more than on that day, as those
+      # shard, are each shard's share of the tests for about equal time on equal machines (20 runs, 28 December 2026, with
+      # each machine's speed taken out). They are set for about 400 sets of drawings, 40 more than on that day, as those
       # slow tests grow with each one. They only move the cut points: every test still runs in exactly one shard.
       - name: End-to-end tests (one shard)
         if: steps.site-changes.outputs.needed != 'false'
         env:
           SHARD: ${{ matrix.shard }}
-          PWTEST_SHARD_WEIGHTS: "42:193:98:265:408:409:378:504"
+          PWTEST_SHARD_WEIGHTS: "41:193:105:278:385:409:396:505"
         run: bun run test:e2e --shard="$SHARD"
       # Playwright writes the page's text outline here when a test fails; it is lost with the machine otherwise.
       - name: Keep the failed tests' error files for 7 days
