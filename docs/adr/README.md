@@ -151,6 +151,7 @@ in [`docs/spike/results.md`](../spike/results.md). Each amendment now applies to
 | [Amends 0017](amendments/0017-chart-data-per-page.md) | Weight chart data is limited to 14,000 bytes for each page, no longer added up across charts; each chart page has one data file, checked | Accepted (owner, 2026-12-24) |
 | [Amends 0017](amendments/0017-bag-page-limit.md) | Bag detail pages (`/bags/<slug>`) move to their own `bag` route type with a 16,000-byte compressed HTML limit; every other route keeps its limit | Accepted (owner, 2026-12-20) |
 | [Amends 0017](amendments/0017-list-page-limit.md) | The five listing route types drop the 90% early stop and hold each page to 39,999 compressed bytes (still under 40 KB), keeping 20 full cards in HTML | Accepted (owner, 2026-12-20) |
+| [Amends 0017](amendments/0017-nylon-makers-limit.md) | `/fabrics/nylon-makers` gets its own route type with an 18,000-byte compressed HTML limit; every other fabric page keeps 14,000 | Proposed (28 Dec 2026); accepted when the owner merges it |
 
 ## Accepted by the owner, 8 Dec 2026 (bag types and addresses)
 

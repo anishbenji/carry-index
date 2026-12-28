@@ -648,7 +648,7 @@ for (const some of [false, true])
     await expect(plot.locator(".hot")).toHaveAttribute("data-point", chosen);
 
     await page.getByRole("button", { name: "Apply shared filters and sort" }).click();
-    await expect(plot.locator(".plot-controls > b")).toHaveText(new RegExp(` · ${matches} of ${pouches.length}$`));
+    await expect(plot.locator(".plot-controls b")).toHaveText(new RegExp(` · ${matches} of ${pouches.length}$`));
     await expect(svg).toHaveAttribute("aria-busy", "false");
     await expect(pick.locator("option")).toHaveCount(matches + 1);
     await expect(pick).toHaveValue("-1");

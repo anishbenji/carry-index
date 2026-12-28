@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024" role="img" aria-labelledby="title">
+  <title id="title">Three-quarter duffel line drawing</title>
+  <style>.paper{fill:#f3f5f4}.lines{fill:none;stroke:#1E1E1C;stroke-linecap:round;stroke-linejoin:round}.outline{stroke-width:10.5}.seam{stroke-width:5.5}.detail{stroke-width:3}.stitch{stroke-dasharray:9 9}.tight{stroke-dasharray:6 6}</style>
+  <rect class="paper" width="1024" height="1024"/>
+  <g class="lines">
+    <g id="ground-shadow">
+      <path fill="#1E1E1C" stroke="none" opacity=".11" d="M99 720Q95 660 271 601L777 452Q1005 555 870 630L411 815Q211 895 99 720Z"/>
+      <path class="detail" opacity=".46" d="M335 827L575 733M603 722L725 673M151 780L198 810"/>
+    </g>
+    <g id="rear-handle">
+      <path class="paper outline" d="M266 405C276 267 308 188 413 158C524 126 574 199 585 301L550 317C542 236 508 168 424 193C335 219 314 297 303 408Z"/>
+      <path class="detail stitch" d="M278 394C289 270 320 196 417 169C521 139 561 208 573 295"/>
+    </g>
+    <g id="barrel">
+      <path class="paper outline" d="M99 529C105 433 127 391 197 370L697 231C761 214 826 251 864 303C914 369 921 454 912 545Q908 592 870 607L358 810Q310 829 253 801L137 726Q85 693 90 629Z"/>
+      <path fill="#1E1E1C" stroke="none" opacity=".06" d="M99 529C105 433 127 391 197 370C311 347 396 475 392 626L388 734Q385 790 344 815Q299 827 253 801L137 726Q85 693 90 629Z"/>
+      <path class="seam" d="M183 374C311 337 396 475 392 626L388 734Q385 790 344 815"/>
+      <path class="detail stitch" d="M208 367C330 340 410 478 405 627L401 734Q400 780 374 802"/>
+      <path class="seam" d="M107 629C112 510 119 395 208 391C313 386 378 508 373 627L369 732Q364 840 254 781L150 713Q102 684 107 629Z"/>
+      <path class="seam" d="M285 383Q535 308 792 245"/>
+      <path class="detail stitch" d="M268 374Q497 305 773 239"/>
+      <path class="seam" d="M390 694L915 498"/>
+      <path class="detail stitch" d="M390 707L914 511"/>
+      <path class="seam" d="M140 514Q145 503 156 509L330 610Q341 616 340 628L337 737Q336 769 305 752L158 657Q141 646 140 627Z"/>
+      <path class="detail stitch" d="M152 538L152 627Q153 641 166 648L313 742Q326 750 326 734L329 642Z"/>
+      <path class="paper seam" d="M150 530L330 634L330 653L150 548Z"/>
+<g transform="translate(192 565)">
+      <path class="seam" d="M0 8V25"/>
+      <path class="paper seam" d="M-7 -8Q0 -12 7 -8L6 8Q0 11 -6 8Z"/>
+      <path class="paper seam" d="M-6 24Q0 21 6 24L7 38Q7 47 0 48Q-7 47 -7 38Z"/>
+      <path class="detail" d="M-4 35H4"/>
+</g>
+<g transform="translate(355 363)">
+      <path class="seam" d="M0 8V25"/>
+      <path class="paper seam" d="M-7 -8Q0 -12 7 -8L6 8Q0 11 -6 8Z"/>
+      <path class="paper seam" d="M-6 24Q0 21 6 24L7 38Q7 47 0 48Q-7 47 -7 38Z"/>
+      <path class="detail" d="M-4 35H4"/>
+</g>
+<g transform="translate(431 341)">
+      <path class="seam" d="M0 8V25"/>
+      <path class="paper seam" d="M-7 -8Q0 -12 7 -8L6 8Q0 11 -6 8Z"/>
+      <path class="paper seam" d="M-6 24Q0 21 6 24L7 38Q7 47 0 48Q-7 47 -7 38Z"/>
+      <path class="detail" d="M-4 35H4"/>
+</g>
+    </g>
+    <g id="carry-webbing">
+      <path class="paper outline" d="M493 471C489 332 522 244 620 217C724 189 769 267 771 384L733 396C731 294 701 233 630 253C554 275 529 344 535 459Z"/>
+      <path class="detail stitch" d="M504 456C501 332 532 251 623 227C718 201 757 272 760 377"/>
+      <path class="detail" d="M520 461C515 337 541 266 628 243Q711 217 733 321"/>
+      <path class="paper seam" d="M492 461L534 448Q547 583 534 740L491 757Q502 613 492 461Z"/>
+      <path class="paper seam" d="M732 388L772 376Q788 484 779 643L739 659Q748 498 732 388Z"/>
+      <path class="detail" d="M494 474L537 511L497 524L536 461M735 401L777 436L739 449L773 388"/>
+      <path class="detail stitch" d="M505 535Q512 659 500 751M530 527Q537 651 525 740M749 456Q758 552 748 649M770 450Q780 529 771 639"/>
+    </g>
+    <g id="attachment-ring">
+<g transform="translate(0 10)">
+      <path class="paper seam" d="M200 422L251 451L247 502L197 472Z"/>
+      <path class="detail" d="M205 434L242 490M245 457L203 467"/>
+      <path class="paper seam" d="M203 470Q201 459 211 465L249 487Q259 494 258 507L256 520Q254 537 239 527L210 509Q200 503 201 493Z"/>
+      <path class="paper seam" d="M214 480L244 498L243 515L213 496Z"/>
+    </g>
+    </g>
+  </g>
+</svg>

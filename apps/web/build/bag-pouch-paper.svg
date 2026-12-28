@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024" role="img" aria-labelledby="title">
+  <title id="title">Three-quarter pouch line drawing</title>
+  <style>.paper{fill:#f3f5f4}.lines{fill:none;stroke:#1E1E1C;stroke-linecap:round;stroke-linejoin:round}.outline{stroke-width:10.5}.seam{stroke-width:5.5}.detail{stroke-width:3}.stitch{stroke-dasharray:9 9}.tight{stroke-dasharray:6 6}</style>
+  <rect class="paper" width="1024" height="1024"/>
+  <g class="lines">
+    <g id="ground-shadow">
+      <path fill="#1E1E1C" stroke="none" opacity=".11" d="M252 714Q224 667 315 628L756 466Q931 504 884 591Q863 622 804 645L460 784Q338 835 252 714Z"/>
+      <path class="detail" opacity=".46" d="M427 786L632 705M656 696L728 666M275 744L315 773"/>
+    </g>
+    <g id="organiser">
+      <path class="paper outline" d="M249 454C250 397 270 356 321 341L732 230Q773 219 812 237L861 259Q903 278 905 334L912 533Q914 584 863 606L448 771Q405 788 371 770L281 711Q241 685 243 631Z"/>
+      <path fill="#1E1E1C" stroke="none" opacity=".06" d="M249 454C250 397 270 356 321 341L732 230Q773 219 812 237L861 259Q840 250 803 260L410 373Q348 392 345 466L339 673Q338 749 387 777L281 711Q241 685 243 631Z"/>
+      <path class="seam" d="M387 777Q338 749 339 673L345 466Q348 392 410 373L803 260Q840 250 861 259"/>
+      <path class="seam" d="M292 619L298 448Q301 375 364 356L762 243Q790 235 807 236"/>
+      <path class="detail stitch" d="M279 617L285 446Q287 374 349 348L744 239"/>
+      <path class="detail stitch" d="M325 729Q313 707 315 667L322 455Q324 383 387 365L786 252Q809 245 831 248"/>
+      <path class="detail" d="M254 663Q272 639 292 619L340 704"/>
+      <path class="paper seam" d="M292 586L310 597L308 634L290 622Z"/>
+      <path class="seam" d="M371 493Q371 468 395 460L853 322Q881 314 882 346L888 528Q889 570 852 585L430 749Q365 774 366 699Z"/>
+      <path class="detail stitch" d="M384 494Q384 477 400 472L850 336Q869 330 869 350L875 529Q876 560 846 573L427 737Q378 754 379 697Z"/>
+      <path fill="#1E1E1C" stroke="none" opacity=".14" d="M385 527L869 375L870 385L385 537Z"/>
+      <path class="paper seam" d="M385 508Q385 502 392 500L863 354Q869 352 869 359L869 376L385 528Z"/>
+<g transform="translate(485 483)">
+      <path class="seam" d="M0 8V25"/>
+      <path class="paper seam" d="M-7 -8Q0 -12 7 -8L6 8Q0 11 -6 8Z"/>
+      <path class="paper seam" d="M-6 24Q0 21 6 24L7 38Q7 47 0 48Q-7 47 -7 38Z"/>
+      <path class="detail" d="M-4 35H4"/>
+</g>
+<g transform="translate(419 340)">
+      <path class="seam" d="M0 8V25"/>
+      <path class="paper seam" d="M-7 -8Q0 -12 7 -8L6 8Q0 11 -6 8Z"/>
+      <path class="paper seam" d="M-6 24Q0 21 6 24L7 38Q7 47 0 48Q-7 47 -7 38Z"/>
+      <path class="detail" d="M-4 35H4"/>
+</g>
+<g transform="translate(543 305)">
+      <path class="seam" d="M0 8V25"/>
+      <path class="paper seam" d="M-7 -8Q0 -12 7 -8L6 8Q0 11 -6 8Z"/>
+      <path class="paper seam" d="M-6 24Q0 21 6 24L7 38Q7 47 0 48Q-7 47 -7 38Z"/>
+      <path class="detail" d="M-4 35H4"/>
+</g>
+    </g>
+    <g id="wrist-loop">
+      <path class="paper seam" d="M302 481L298 522L234 493L236 451Z"/>
+      <path class="detail" d="M292 482L290 511M282 478L280 507"/>
+      <path class="paper outline" d="M243 456C184 432 102 442 91 494C76 562 153 618 229 504L242 485C176 561 111 542 119 501Q129 459 235 490Z"/>
+      <path fill="#1E1E1C" stroke="none" opacity=".10" d="M101 527Q94 493 123 477C165 456 209 473 235 490Q129 459 119 501C111 542 176 561 242 485L229 504C176 584 119 573 101 527Z"/>
+      <path class="detail" d="M101 527Q94 493 123 477C165 456 209 473 235 490"/>
+      <path class="paper seam" d="M219 450L252 458L245 498L210 488Z"/>
+      <path class="detail" d="M226 454L219 490"/>
+    </g>
+  </g>
+</svg>

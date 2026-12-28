@@ -41,6 +41,7 @@ import {
   liveServerResponseRuleApplies,
   loadBaseSite,
   loadedRequests,
+  loadSummaryLines,
   logTail,
   median,
   navigationDiagnosticLines,
@@ -878,6 +879,14 @@ describe("runsByPage", () => {
       expect(lines[1]).toBe("  work: styleLayout 888 ms, other 1114 ms");
       expect(lines[14]).toBe("    and 199990 shorter");
       expect(lines.join()).not.toContain("secret");
+    });
+
+    it("sums up every load in one line, fast or slow, with its three longest tasks", () => {
+      const tasks = { details: { items: [...DETAIL.tasks.details.items, task(1700, 60, "Unattributable")] } };
+      expect(loadSummaryLines(page("fabric note"), [run(5, { ...DETAIL, tasks }), run(246, {})])).toEqual([
+        `lighthouse: load summary fabric note (/fabrics/ultra) run 1: total blocking time 5 ms; benchmark index 2402.5; first contentful paint 900 ms; work styleLayout 888 ms, other 1114 ms; long tasks 4, longest 200 ms at 935 ms (unattributable), 238 ms at 1191 ms (${ORIGIN}${PATH}), 150 ms at 1453 ms (${ORIGIN}${WITHHELD_PATH})`,
+        "lighthouse: load summary fabric note (/fabrics/ultra) run 2: total blocking time 246 ms; benchmark index not available; first contentful paint 900 ms; work not available; long tasks not available",
+      ]);
     });
 
     it("never changes the verdict", () => {
@@ -3527,7 +3536,12 @@ describe("the live command's local warm-up", { timeout: 15_000 }, () => {
     url?: string;
   }
   /** Runs the real command on one live page, with only its processes and network faked (`fake-lighthouse-run.ts`). */
-  function check(tbts: { warmUp: number | "fails"; live: number[]; hangs?: "start" | "load" | "stop" }) {
+  function check(tbts: {
+    warmUp: number | "fails";
+    live: number[];
+    hangs?: "start" | "load" | "stop";
+    breaksSummary?: true;
+  }) {
     const dir = mkdtempSync(join(tmpdir(), "carry-lighthouse-warm-up-"));
     folders.push(dir);
     const built = join(dir, "built");
@@ -3563,6 +3577,7 @@ describe("the live command's local warm-up", { timeout: 15_000 }, () => {
       warmUp: tbts.warmUp === "fails" ? null : [report(ORIGIN, tbts.warmUp, 0, tbts.warmUp > 0)],
       judged: tbts.live.map((tbt, i) => report(LIVE, tbt, i + 1)),
       hangs: tbts.hangs,
+      breaksSummary: tbts.breaksSummary,
     };
     writeFileSync(plan.events, "");
     writeFileSync(join(dir, "plan.json"), JSON.stringify(plan));
@@ -3611,6 +3626,24 @@ describe("the live command's local warm-up", { timeout: 15_000 }, () => {
     expect(status, output).toBe(1);
     expect(output).toContain("total blocking time: 80 ms on the middle of 3 runs");
   });
+
+  it.each([
+    { live: [5, 91, 0], status: 0, last: "every check passed" },
+    { live: [80, 90, 0], status: 1, last: "1 check(s) failed" },
+  ])(
+    "sums up every load after the verdict, and exits $status with or without the summaries",
+    ({ live, status, last }) => {
+      const summed = check({ warmUp: 0, live });
+      const broken = check({ warmUp: 0, live, breaksSummary: true });
+      const parts = (run: { stdout: string }) =>
+        run.stdout.replace(/ in \d+ s$/m, "").split(/^(?=lighthouse: processor |diagnostics: )/m);
+      const [before = "", after = ""] = parts(summed);
+      expect(before.trimEnd().split("\n").at(-1)).toBe(`lighthouse: ${last}`);
+      expect(after.match(/^lighthouse: load summary backpacks/gm)).toHaveLength(3);
+      expect(parts(broken)).toEqual([before, "diagnostics: the extra lines could not be made\n"]);
+      expect([summed.status, broken.status]).toEqual([status, status]);
+    },
+  );
 
   it("never lets the warm-up's report stand in for a missing live load", () => {
     const { status, output } = check({ warmUp: 0, live: [0, 0] });
@@ -4671,7 +4704,7 @@ describe("loadedRequests", () => {
 
 describe("chromeFlags", () => {
   const LOCAL_EGRESS =
-    '--host-resolver-rules="MAP * ~NOTFOUND, EXCLUDE 127.0.0.1" --proxy-server=http://egress-blocked.invalid --proxy-bypass-list="<-loopback>;http://127.0.0.1:8828" --force-webrtc-ip-handling-policy=disable_non_proxied_udp --disable-quic --disable-blink-features=SharedWorker';
+    '--host-resolver-rules="MAP * ~NOTFOUND, EXCLUDE 127.0.0.1" --proxy-server=http://egress-blocked.invalid --proxy-bypass-list="<-loopback>;http://127.0.0.1:8828" --force-webrtc-ip-handling-policy=disable_non_proxied_udp --disable-quic --disable-blink-features=SharedWorker --disable-features=Translate,OptimizationHints,MediaRouter,DialMediaRouteProvider,CalculateNativeWinOcclusion,InterestFeedContentSuggestions,CertificateTransparencyComponentUpdater,AutofillServerCommunication,PrivacySandboxSettings4,SpareRendererForSitePerProcess';
 
   it("keeps Chromium's sandbox on everywhere but a GitHub-hosted Linux runner", () => {
     const local = [`--settings.chromeFlags=${LOCAL_EGRESS}`];
@@ -4693,7 +4726,7 @@ describe("chromeFlags", () => {
   it("lets Chromium resolve only the measured host and reach only its origin, locally and live", () => {
     expect(chromeFlags("darwin", {}, "http://127.0.0.1:8828")).toEqual([`--settings.chromeFlags=${LOCAL_EGRESS}`]);
     expect(chromeFlags("darwin", {}, "https://carryjournal.com")).toEqual([
-      '--settings.chromeFlags=--host-resolver-rules="MAP * ~NOTFOUND, EXCLUDE carryjournal.com" --proxy-server=http://egress-blocked.invalid --proxy-bypass-list="<-loopback>;https://carryjournal.com:443" --force-webrtc-ip-handling-policy=disable_non_proxied_udp --disable-quic --disable-blink-features=SharedWorker',
+      '--settings.chromeFlags=--host-resolver-rules="MAP * ~NOTFOUND, EXCLUDE carryjournal.com" --proxy-server=http://egress-blocked.invalid --proxy-bypass-list="<-loopback>;https://carryjournal.com:443" --force-webrtc-ip-handling-policy=disable_non_proxied_udp --disable-quic --disable-blink-features=SharedWorker --disable-features=Translate,OptimizationHints,MediaRouter,DialMediaRouteProvider,CalculateNativeWinOcclusion,InterestFeedContentSuggestions,CertificateTransparencyComponentUpdater,AutofillServerCommunication,PrivacySandboxSettings4,SpareRendererForSitePerProcess',
     ]);
   });
 
@@ -4718,8 +4751,25 @@ describe("chromeFlags", () => {
       "force-webrtc-ip-handling-policy": "disable_non_proxied_udp",
       "disable-quic": true,
       "disable-blink-features": "SharedWorker",
+      "disable-features":
+        "Translate,OptimizationHints,MediaRouter,DialMediaRouteProvider,CalculateNativeWinOcclusion,InterestFeedContentSuggestions,CertificateTransparencyComponentUpdater,AutofillServerCommunication,PrivacySandboxSettings4,SpareRendererForSitePerProcess",
       headless: "new",
     });
+  });
+
+  // Chromium keeps only the last `--disable-features`, and chrome-launcher puts its own before ours.
+  it("turns off the launcher's own features and the spare renderer, and nothing else", async () => {
+    const launcher = createRequire(join(LIGHTHOUSE_DIR, "package.json")).resolve("chrome-launcher");
+    const { Launcher } = (await import(pathToFileURL(launcher).href)) as {
+      Launcher: { new (options: { chromeFlags: string[] }): { flags: string[] }; defaultFlags(): string[] };
+    };
+    const features = (flags: readonly string[]) =>
+      flags.filter((flag) => flag.startsWith("--disable-features=")).map((flag) => flag.split("=")[1]?.split(","));
+    const own = features(Launcher.defaultFlags());
+    expect(own).toHaveLength(1);
+    const ours = /--disable-features=\S+/.exec(chromeFlags("darwin", {}, ORIGIN)[0] ?? "")?.[0] ?? "";
+    const launched = features(new Launcher({ chromeFlags: [ours] }).flags);
+    expect(launched.at(-1)).toEqual([...(own[0] ?? []), "SpareRendererForSitePerProcess"]);
   });
 
   it("refuses an origin whose host could not be written into the rules as one exact name", () => {
@@ -5730,7 +5780,7 @@ describe("paired speed-budget comparison against base (ADR-0017 amendment)", () 
       BASE_ORIGIN,
     ]);
     expect(flags).toEqual([
-      '--settings.chromeFlags=--no-sandbox --host-resolver-rules="MAP * ~NOTFOUND, EXCLUDE 127.0.0.1" --proxy-server=http://egress-blocked.invalid --proxy-bypass-list="<-loopback>;http://127.0.0.1:8828;http://127.0.0.1:8829" --force-webrtc-ip-handling-policy=disable_non_proxied_udp --disable-quic --disable-blink-features=SharedWorker',
+      '--settings.chromeFlags=--no-sandbox --host-resolver-rules="MAP * ~NOTFOUND, EXCLUDE 127.0.0.1" --proxy-server=http://egress-blocked.invalid --proxy-bypass-list="<-loopback>;http://127.0.0.1:8828;http://127.0.0.1:8829" --force-webrtc-ip-handling-policy=disable_non_proxied_udp --disable-quic --disable-blink-features=SharedWorker --disable-features=Translate,OptimizationHints,MediaRouter,DialMediaRouteProvider,CalculateNativeWinOcclusion,InterestFeedContentSuggestions,CertificateTransparencyComponentUpdater,AutofillServerCommunication,PrivacySandboxSettings4,SpareRendererForSitePerProcess',
     ]);
     expect(() => chromeFlags("darwin", {}, [])).toThrow(/egress rules/);
     expect(() => chromeFlags("darwin", {}, [ORIGIN, "https://a;b.example.com"])).toThrow(/egress rules/);

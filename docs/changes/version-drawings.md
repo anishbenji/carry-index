@@ -1,1 +1,0 @@
-No change to the site. The checks on the bags' drawings now accept a set that belongs to one version of a bag, as well as a bag's own set. They still fail for a bag without its own set, a set no bag or version uses, and an unknown bag or version.

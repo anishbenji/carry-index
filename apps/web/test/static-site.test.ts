@@ -1551,7 +1551,7 @@ describe("staticSite", () => {
   }, 30_000);
 
   it.each([
-    [["tote"], "totes", "Totes", "Totes"],
+    [["tote"], "totes", "Totes", "Totes and totepacks"],
     [["duffel", "weekender"], "duffels", "Duffels", "Duffels and weekenders"],
   ])(
     "lists exactly the live bags of types %s at /%s, reached from /bags, the home page and the sitemap but not a footer",
