@@ -3180,3 +3180,25 @@ pioneer-raide-tx50:
     method: Shop page, specification line
     fields: [name, uhmwpe_role]
     note: No page read names the mill.
+dura-lite-ripstop:
+  name: Dura Lite Ripstop
+  maker: Bellroy
+  family: nylon
+  construction: Diamond and square ripstop grids in two tones
+  uhmwpe_role: none
+  uhmwpe_content:
+    published: false
+  in_uhmwpe_section:
+    decision: not-applicable
+  checks:
+  - date: '2026-12-28'
+    source: bellroy-lite-sling-7l
+    basis: page
+    method: Main material on the maker's product page, Fog colour
+    fields: [name]
+  - date: '2026-12-28'
+    source: bellroy-our-materials
+    basis: page
+    method: Maker's materials page
+    fields: [name, uhmwpe_role]
+    note: Gives the diamond and square ripstop grids and the two-tone effect, under recycled nylon. No denier, coating or mill.

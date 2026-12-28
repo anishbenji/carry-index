@@ -369,4 +369,6 @@ export const BODY_FINGERPRINTS: Readonly<Record<string, Readonly<Record<string, 
   "pioneer-carry-global-pouch": { front: "a3f7e1bc" },
   "pioneer-carry-global-pouch-raide": { front: "5ab3a4a4", side: "e96c24f1" },
   "heimplanet-transit-line-travel-pack-28l": { front: "2dd85d97", side: "5379c5a8", back: "130721f9" },
+  "bellroy-lite-sling-7l": { front: "a060d1b7", side: "838f54a5", back: "6d7a4681" },
+  "bellroy-lite-sling-mini-4l": { front: "87a5e7de", side: "13546ed9", back: "83ec78a8" },
 };

@@ -1069,6 +1069,12 @@ describe("loadDrawings", () => {
     const known = {
       "aer-travel-sling-2": ["aer-travel-sling-2-cordura-1680d", "aer-travel-sling-2-x-pac-vx42"],
       "bellroy-classic-sling-7l": ["bellroy-classic-sling-7l-canva-weave"],
+      // Drawn as the front of the maker's photos has them, wider for their height than published.
+      "bellroy-lite-sling-7l": ["bellroy-lite-sling-7l-dura-lite-nylon", "bellroy-lite-sling-7l-dura-lite-ripstop"],
+      "bellroy-lite-sling-mini-4l": [
+        "bellroy-lite-sling-mini-4l-dura-lite-nylon",
+        "bellroy-lite-sling-mini-4l-dura-lite-ripstop",
+      ],
       "bellroy-transit-sling-5l": ["bellroy-transit-sling-5l-recycled-dura-weave"],
       "bellroy-venture-ready-duffel-40l": ["bellroy-venture-ready-duffel-40l-baida-nylon"],
       "carryology-essentials-sling": ["carryology-essentials-sling-baida-nylon"],

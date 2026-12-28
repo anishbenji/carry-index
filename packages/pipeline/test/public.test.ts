@@ -3443,6 +3443,12 @@ const approved: Record<string, { versions: string[]; comparison?: string }> = {
       "tom-bihn-techonaut-45-spectron",
     ],
   },
+  "bellroy/bellroy-lite-sling-7l": {
+    versions: ["bellroy-lite-sling-7l-dura-lite-nylon", "bellroy-lite-sling-7l-dura-lite-ripstop"],
+  },
+  "bellroy/bellroy-lite-sling-mini-4l": {
+    versions: ["bellroy-lite-sling-mini-4l-dura-lite-nylon", "bellroy-lite-sling-mini-4l-dura-lite-ripstop"],
+  },
 };
 
 describe("the export CLI lists the data files it read, for the build graph (35 r9, P1)", () => {

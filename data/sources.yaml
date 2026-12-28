@@ -8898,3 +8898,39 @@ heimplanet-transit-line-travel-pack-28l:
   publisher: HEIMPLANET
   archived: null
   last_ok: '2026-12-27'
+bellroy-lite-sling-7l:
+  url: https://bellroy.com/products/lite-sling
+  kind: maker-page
+  publisher: Bellroy
+  archived: null
+  last_ok: '2026-12-28'
+pack-hacker-bellroy-lite-sling-7l:
+  url: https://www.packhacker.com/travel-gear/bellroy/lite-sling/
+  kind: review
+  publisher: Pack Hacker
+  archived: null
+  last_ok: '2026-12-28'
+hiconsumption-bellroy-lite-sling:
+  url: https://hiconsumption.com/style/bellroy-lite-sling-review
+  kind: review
+  publisher: HiConsumption
+  archived: null
+  last_ok: '2026-12-28'
+bellroy-lite-sling-mini-4l:
+  url: https://bellroy.com/products/lite-sling-mini
+  kind: maker-page
+  publisher: Bellroy
+  archived: null
+  last_ok: '2026-12-28'
+pack-hacker-bellroy-lite-sling-mini:
+  url: https://www.packhacker.com/travel-gear/bellroy/lite-sling-mini/
+  kind: review
+  publisher: Pack Hacker
+  archived: null
+  last_ok: '2026-12-28'
+the-gadgeteer-bellroy-lite-sling-mini:
+  url: https://the-gadgeteer.com/2023/09/16/bellroy-lite-sling-mini-review-i-love-this-minimalist-bag/
+  kind: review
+  publisher: The Gadgeteer
+  archived: null
+  last_ok: '2026-12-28'

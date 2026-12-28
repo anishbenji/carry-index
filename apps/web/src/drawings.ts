@@ -369,6 +369,8 @@ export const DRAWINGS: Readonly<Record<string, string>> = {
   "pioneer-carry-global-pouch": "pioneer-carry-global-pouch",
   "pioneer-carry-global-pouch#pioneer-carry-global-pouch-raide": "pioneer-carry-global-pouch-raide",
   "heimplanet-transit-line-travel-pack-28l": "heimplanet-transit-line-travel-pack-28l",
+  "bellroy-lite-sling-7l": "bellroy-lite-sling-7l",
+  "bellroy-lite-sling-mini-4l": "bellroy-lite-sling-mini-4l",
 };
 
 /** Required unless `BODY_CENTRES` declares one absent (`absentViews`). */
@@ -2093,6 +2095,16 @@ export const BODY_BOXES: Readonly<Record<string, BodyBoxes>> = {
     side: [273, 3309, [700, 86, 2504, 3438]],
     back: [264, 3315, [680, 82, 2746, 3446]],
   },
+  "bellroy-lite-sling-7l": {
+    front: [642, 2550, [315, 66, 5355, 2601]],
+    side: [133, 5579, [1197, 1267, 3220, 5712]],
+    back: [40, 2290, [290, 390, 5470, 2340]],
+  },
+  "bellroy-lite-sling-mini-4l": {
+    front: [732, 2652, [282, 120, 5442, 2718]],
+    side: [126, 5352, [1260, -1056, 4956, 5478]],
+    back: [732, 3312, [300, 1752, 5856, 3390]],
+  },
 };
 
 /** Where a view's width or depth line is centred: `[centre, width]`, the body's middle and the viewBox's width it was
@@ -2486,6 +2498,8 @@ export const BODY_CENTRES: Readonly<
   "pioneer-carry-global-pouch": { front: [1617.5, 3233], side: null, back: null },
   "pioneer-carry-global-pouch-raide": { front: [1962.7, 3690], side: [898.2, 1585] },
   "heimplanet-transit-line-travel-pack-28l": { front: [1142, 2244], side: [1576, 2504], back: [1380, 2746] },
+  "bellroy-lite-sling-7l": { front: [2655, 5355], side: [1722, 3220], back: [2690, 5470] },
+  "bellroy-lite-sling-mini-4l": { front: [2688, 5442], side: [1644, 4956], back: [3300, 5856] },
 };
 
 /** The views a set's `BODY_CENTRES` row declares it does not have. */
@@ -2669,6 +2683,8 @@ export const BODY_EDGES: Readonly<Record<string, BodyEdges>> = {
   "pioneer-carry-commuter-zip-wallet": [163.5, 4371],
   "pioneer-carry-global-pouch": [17.3, 3204.4],
   "pioneer-carry-global-pouch-raide": [284.7, 3641.5],
+  "bellroy-lite-sling-7l": [966, 4335],
+  "bellroy-lite-sling-mini-4l": [1194, 4206],
 };
 
 /** Throws unless the body's edges stand either side of its recorded middle, evenly to within 1 % of its width. */
@@ -2807,6 +2823,8 @@ export const ISO_BODY_LENGTHS: Readonly<Record<string, number>> = {
   "bellroy-tokyo-side-bag-1l": 3205,
   "bellroy-tokyo-work-bag-20l": 2757,
   "black-ember-tkx": 683,
+  "bellroy-lite-sling-7l": 5250,
+  "bellroy-lite-sling-mini-4l": 4140,
 };
 
 /**

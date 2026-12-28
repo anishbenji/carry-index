@@ -24,6 +24,7 @@ Some makers name a nylon of their own, such as Versa Shell or Axoflux. Others us
 - **Element Coated Nylon:** a weave finished with a water-based wax resin and polyurethane coating *(maker claim)* [^10].
 - **Coated Baida Ripstop:** a ripstop with a TPU coating *(maker claim)* [^10].
 - **Dura Lite Nylon:** a light fabric with a "broken" ripstop weave in contrast yarn *(maker claim)* [^10].
+- **Dura Lite Ripstop:** a light fabric with diamond and square ripstop grids in two tones *(maker claim)* [^10].
 
 ## Black Ember {#black-ember}
 
