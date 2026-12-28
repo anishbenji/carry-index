@@ -365,6 +365,13 @@
   },
   {
     "file": "chart-popup.spec.ts",
+    "title": "a click or a tap on the open bag's shading keeps its popup",
+    "tag": "light",
+    "reason": "Dark changes no behaviour.",
+    "proof": "Run 28 Dec 2026: with the click judged after the shading was redrawn it failed desktop-light and phone-light."
+  },
+  {
+    "file": "chart-popup.spec.ts",
     "title": "a click on the chart draws no frame round it, and the keyboard's focus stays visible",
     "tag": "once",
     "reason": "Needs a mouse, which phones lack; dark changes no behaviour.",

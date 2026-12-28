@@ -348,7 +348,10 @@ export function popup(
   };
   addEventListener("click", ({ target }) => {
     // A control elsewhere on the page does its own work: the units button changes the popup's figures, for one.
-    if (shown >= 0 && !(target as Element).closest?.("#vplot svg,.pop,a,button,input,select,label,summary")) select(-1);
+    // What the click has already redrawn, such as the open bag's shading, is off the page by now and has no parents.
+    const el = target as Element;
+    if (shown >= 0 && el.isConnected && !el.closest?.("#vplot svg,.pop,a,button,input,select,label,summary"))
+      select(-1);
   });
   // A bag picked from the list can be below the window: its card waits in the window until the page scrolls to the bag.
   addEventListener("scroll", () => {
