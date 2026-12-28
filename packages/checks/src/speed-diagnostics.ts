@@ -14,6 +14,12 @@ export interface LoadDiagnostics {
   /** When the page's font had arrived, which is not when it was used. Null when the trace does not say. */
   fontResponseEndMs: number | null;
   longTasks: Spans;
+  /** Two times of the largest paint the check scores, by the page's own entry for it. */
+  largestPaint: { paintTimeMs: number | null; presentationTimeMs: number | null };
+  /** Objects marked for layout as each layout before `paintTimeMs` began, added up: one laid out twice counts twice. */
+  dirtyObjects: number | null;
+  /** Objects in the last layout before `paintTimeMs` that covered the whole page. */
+  lastFullLayoutObjects: number | null;
 }
 
 /** At the 4x slowdown the blocking-time budget assumes, a task this long takes 50 ms. */
@@ -23,6 +29,8 @@ const field = (value: unknown, key: string): unknown =>
   typeof value === "object" && value !== null ? (value as Record<string, unknown>)[key] : undefined;
 const dataOf = (event: TraceEvent, key: string): unknown => field(field(event.args, "data"), key);
 const toMs = (us: number): number => Number((us / 1000).toFixed(1));
+const countOf = (value: unknown): number => (typeof value === "number" && value >= 0 ? value : Number.NaN);
+const orNull = (value: number): number | null => (Number.isFinite(value) ? value : null);
 
 /** Reads what `analyzeTrace` has already picked out of a trace, on its clock. Never throws: null when it cannot. */
 export function loadDiagnostics(trace: {
@@ -34,9 +42,13 @@ export function loadDiagnostics(trace: {
   paintTs: number;
   /** The page's own frame, when known. */
   frame: string | undefined;
+  /** The largest paint the check scores, the page's own entries for its largest paints, and when its clock starts. */
+  scored: TraceEvent | undefined;
+  startTs: number;
+  paints: unknown;
 }): LoadDiagnostics | null {
   try {
-    const { events, firstByteTs, paintTs } = trace;
+    const { events, firstByteTs, paintTs, scored, paints } = trace;
     const inPage = (frame: unknown) => trace.frame === undefined || frame === undefined || frame === trace.frame;
     const spans = (list: readonly TraceEvent[], keep: number, atLeastMs = 0): Spans => {
       const kept = list.flatMap(({ ts, dur = Number.NaN }) =>
@@ -71,7 +83,31 @@ export function loadDiagnostics(trace: {
       const finished = e.name === "ResourceFinish" && fonts.has(id) && dataOf(e, "didFail") !== true;
       if (finished && end >= firstByteTs && Number.isFinite(end)) fontResponseEndMs ??= toMs(end - firstByteTs);
     }
+    const size = scored && dataOf(scored, "size");
+    const navigation = scored && dataOf(scored, "performanceTimelineNavigationId");
+    const matches =
+      typeof size === "number" && typeof navigation === "number" && Array.isArray(paints)
+        ? paints.filter((p) => field(p, "size") === size && field(p, "navigationId") === navigation)
+        : [];
+    const entry = matches.length === 1 ? matches[0] : undefined;
+    // The page counts from its start mark, which is on the trace's clock. It gives 0 for a time it does not have.
+    const paintTsOf = (key: string) => trace.startTs + (countOf(field(entry, key)) || Number.NaN) * 1000;
+    const drawnTs = paintTsOf("paintTime");
+    // A layout that starts later is not in the frame that was scored, even when it starts before that frame is shown.
+    const layouts = beforePaint("Layout").filter((e) => e.ts >= firstByteTs && e.ts < drawnTs);
+    const layoutField = (e: TraceEvent | undefined, key: string) => field(field(e?.args, "beginData"), key);
+    const lastFull = layouts.findLast((e) => layoutField(e, "partialLayout") !== true);
+    const dirty = layouts.reduce((sum, e) => sum + countOf(layoutField(e, "dirtyObjects")), 0);
     return {
+      largestPaint: {
+        paintTimeMs: orNull(toMs(drawnTs - firstByteTs)),
+        presentationTimeMs: orNull(toMs(paintTsOf("presentationTime") - firstByteTs)),
+      },
+      dirtyObjects: Number.isFinite(drawnTs) ? orNull(dirty) : null,
+      lastFullLayoutObjects:
+        layoutField(lastFull, "partialLayout") === false
+          ? orNull(countOf(layoutField(lastFull, "totalObjects")))
+          : null,
       layouts: spans(beforePaint("Layout"), 4),
       styles: spans(beforePaint("UpdateLayoutTree"), 0),
       fontResponseEndMs,
@@ -108,6 +144,27 @@ export function diagnosticLines(
         ];
       });
       return `speed-check: more ${path} ${JSON.stringify(rows)}`;
+    }),
+  ];
+}
+
+/** One more line a page, with a row for each load; `null` stands for a value that is missing or matched no paint. */
+export function paintLines(loads: Parameters<typeof diagnosticLines>[0]): string[] {
+  return [
+    "speed-check: largest paint and layout objects, for the log only, ms from the first byte, objects only over the layouts that started before paintTime, null without it: order,paintTime,presentationTime,sumOfDirtyObjects,totalObjectsOfLastFullLayout",
+    ...loads.map(({ path, readings }) => {
+      const rows = readings.map(({ order, diagnostics: d }) =>
+        d
+          ? [
+              order,
+              d.largestPaint.paintTimeMs,
+              d.largestPaint.presentationTimeMs,
+              d.dirtyObjects,
+              d.lastFullLayoutObjects,
+            ]
+          : [order, null],
+      );
+      return `speed-check: paint ${path} ${JSON.stringify(rows)}`;
     }),
   ];
 }
