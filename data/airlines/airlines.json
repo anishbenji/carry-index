@@ -5214,7 +5214,7 @@
     35,
     20
    ],
-   "l": null,
+   "l": 100,
    "kg": 5,
    "units": {
     "printed": {
@@ -5222,7 +5222,9 @@
       "metric",
       "imperial"
      ],
-     "l": null,
+     "l": [
+      "metric"
+     ],
      "kg": [
       "metric"
      ]
@@ -5232,12 +5234,13 @@
      13,
      8
     ],
-    "l_in": null,
+    "l_in": 39.4,
     "lb": 11,
     "converted": [
+     "l_in",
      "lb"
     ],
-    "read": "2026-12-23",
+    "read": "2026-12-28",
     "from": "page"
    }
   },
@@ -5259,9 +5262,9 @@
    ]
   },
   "src": "https://drukair.com.bt/experience/before-you-fly/baggage-allowance/",
-  "v": "2026-12-23",
+  "v": "2026-12-28",
   "seed": null,
-  "quote": "t limit are as follows : Business Class 7 kgs Economy Class 5 kgs Infants No seat occupied (IN90) are not entitled to any baggage allowance. Seat Occupied (IN50) are entitled to normal adult baggage allowance. 2. What ar"
+  "quote": "should not exceed 100 cm … 45 x 35 x 20 cm (17 x 13 x 8 inches) … 5 kg for Economy class"
  },
  {
   "n": "easyJet",
@@ -6663,7 +6666,7 @@
     20.3
    ],
    "l": null,
-   "kg": null,
+   "kg": 15.9,
    "us": false,
    "no": false,
    "units": {
@@ -6672,7 +6675,9 @@
       "imperial"
      ],
      "l": null,
-     "kg": null
+     "kg": [
+      "imperial"
+     ]
     },
     "d_in": [
      18,
@@ -6680,11 +6685,12 @@
      8
     ],
     "l_in": null,
-    "lb": null,
+    "lb": 35,
     "converted": [
-     "d"
+     "d",
+     "kg"
     ],
-    "read": "2026-12-20",
+    "read": "2026-12-28",
     "from": "page"
    }
   },
@@ -6695,9 +6701,9 @@
    "gen": []
   },
   "src": "https://www.flyfrontier.com/travel/travel-info/bag-options/",
-  "v": "2026-12-20",
+  "v": "2026-12-28",
   "seed": "August 28, 2025",
-  "quote": "One included with all fares. 18in by 14in by 8in and up to 35lb including handles, wheels and straps Carry-On Bag Add when you book for the best price! 24in by 16in by 10in and up to 35lb including handles, wheels and s"
+  "quote": "Personal Item … 18in by 14in by 8in and up to 35lb … 24in by 16in by 10in and up to 35lb"
  },
  {
   "n": "Garuda Indonesia",
@@ -8321,13 +8327,38 @@
    }
   },
   "pi": {
-   "d": null,
+   "d": [
+    40,
+    30,
+    15
+   ],
    "l": null,
    "kg": null,
-   "us": true,
-   "no": false
+   "us": false,
+   "no": false,
+   "units": {
+    "printed": {
+     "d": [
+      "metric"
+     ],
+     "l": null,
+     "kg": null
+    },
+    "d_in": [
+     15.7,
+     11.8,
+     5.9
+    ],
+    "l_in": null,
+    "lb": null,
+    "converted": [
+     "d_in"
+    ],
+    "read": "2026-12-28",
+    "from": "page"
+   }
   },
-  "ckg": 12,
+  "ckg": 10,
   "cku": {
    "printed": {
     "kg": [
@@ -8335,9 +8366,9 @@
      "imperial"
     ]
    },
-   "lb": 26,
+   "lb": 22,
    "converted": [],
-   "read": "2026-12-21",
+   "read": "2026-12-28",
    "from": "page"
   },
   "notes": {
@@ -8346,9 +8377,9 @@
    "gen": []
   },
   "src": "https://www.kenya-airways.com/en/plan/baggage-information/hand-baggage/",
-  "v": "2026-12-21",
+  "v": "2026-12-28",
   "seed": "August 28, 2025",
-  "quote": "ER ROUTES* PERSONAL ACCESSORIES Business Class 2 piece (max L55xW25xH35cm each) + 1 Accessory (Total weight max 18kgs/39lbs) 2 piece (max L55xW25xH35cm each) + 1 Accessory (Total weight max 18kgs/39lbs) The items below,"
+  "quote": "L55xW25xH35cm … 12kgs/26lbs … 10kgs/22lbs … L40xW15xH30cms"
  },
  {
   "n": "KLM",
@@ -10950,24 +10981,35 @@
    "Asia"
   ],
   "co": {
-   "d": null,
+   "d": [
+    56,
+    45,
+    25
+   ],
    "l": null,
    "kg": 10,
    "units": {
     "printed": {
-     "d": null,
+     "d": [
+      "metric"
+     ],
      "l": null,
      "kg": [
       "metric"
      ]
     },
-    "d_in": null,
+    "d_in": [
+     22,
+     17.7,
+     9.8
+    ],
     "l_in": null,
     "lb": 22,
     "converted": [
+     "d_in",
      "lb"
     ],
-    "read": "2026-12-24",
+    "read": "2026-12-28",
     "from": "page"
    }
   },
@@ -11009,7 +11051,7 @@
   "ckg": null,
   "notes": {
    "co": [
-    "Paid \"Trolley Bag\" add-on, 10 kg; no size published"
+    "Paid \"Trolley Bag\" add-on, 10 kg"
    ],
    "pi": [
     "The free allowance: laptop bag, small plastic bag or small ladies' bag"
@@ -11017,9 +11059,9 @@
    "gen": []
   },
   "src": "https://www.salamair.com/en/plan/baggage-information",
-  "v": "2026-12-24",
+  "v": "2026-12-28",
   "seed": null,
-  "quote": "and Baggage SalamAir hand baggage allowance is one piece of 5KGs (under the aircraft seat), with dimensions not exceeding (25cm x 33cm x 20cm). This allowance includes one small laptop bag, one small plastic bag, or one"
+  "quote": "one piece of 5KGs … (25cm x 33cm x 20cm) … “Trolley Bag” service, which offers an extra 10 kg … (56cm x 45cm x 25cm)."
  },
  {
   "n": "SAS",

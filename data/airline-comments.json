@@ -911,8 +911,8 @@
   },
   {
     "airline": "Drukair",
-    "checked": "2026-11-15",
-    "evidence": "50bc35f3bba34a597910f41af11c3e07a6bca18633a9b83fd4637a6f453dab7e",
+    "checked": "2026-12-28",
+    "evidence": "af36242758325361a8c8aa49e4e0dcaedfd64f02c79e1a25d166d8db910635e1",
     "co": {
       "size": "printed units disagree",
       "weight": "Economy · Business 7 kg"
@@ -1158,8 +1158,8 @@
   },
   {
     "airline": "Frontier Airlines",
-    "checked": "2026-11-13",
-    "evidence": "816be61923d50af2c58924f45e8fe92f1d228d126bf66989db15d9573cf0cbf5",
+    "checked": "2026-12-28",
+    "evidence": "5296a2e3eefd854c6258a5c288d3a9a8e45441f7a2faee4a552d7430010bb8b2",
     "co": {
       "size": "paid bag",
       "weight": ""
@@ -1471,15 +1471,15 @@
   },
   {
     "airline": "Kenya Airways",
-    "checked": "2026-11-13",
-    "evidence": "f782a4abbf68670d11fd7a131b89c48e63dac0f1f033e68c8808f5a29ec54793",
+    "checked": "2026-12-28",
+    "evidence": "3372688403661d2beccf093f1e54fe46d7c0ece9ae6ae14360b3e3adefb8c468",
     "co": {
       "size": "check class, route and accessory allowance",
-      "weight": ""
+      "weight": "other routes · 12 kg (26 lb) shared to or from the EU, US or UK"
     },
     "pi": {
       "size": "check class, route and accessory allowance",
-      "weight": ""
+      "weight": "other routes · 12 kg (26 lb) shared to or from the EU, US or UK"
     }
   },
   {
@@ -1784,14 +1784,14 @@
   },
   {
     "airline": "Philippine Airlines",
-    "checked": "2026-11-13",
+    "checked": "2026-12-28",
     "evidence": "d7ce47ed0db6c599689814d0b09d02703adec7ad1ee2a6f7f06010a2b279504a",
     "co": {
       "size": "",
       "weight": ""
     },
     "pi": {
-      "size": "",
+      "size": "size for a laptop with case",
       "weight": ""
     }
   },
@@ -1940,8 +1940,8 @@
   },
   {
     "airline": "SalamAir",
-    "checked": "2026-11-17",
-    "evidence": "a416ec424bacd47805a79870ec9084dbe43506df4df69ca8262c694fb7e35d24",
+    "checked": "2026-12-28",
+    "evidence": "56effd80911e5531c17f2958e8b7754e855821d74e14dc13786e8b63c3fc732d",
     "co": {
       "size": "paid trolley bag",
       "weight": ""
