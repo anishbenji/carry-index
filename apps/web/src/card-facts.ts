@@ -6,7 +6,6 @@ export type CardCredit = NonNullable<PublicBuild["weightSource"]>;
 export interface ChecklistRow {
   label: string;
   text: string;
-  absent: boolean;
   /** Null when the value is our own assessment, which the row then says. */
   source: CardCredit | null;
 }
@@ -36,7 +35,6 @@ export function checklistRows(build: PublicBuild): ChecklistRow[] {
     const text = format(fact.value);
     rows.push({
       label,
-      absent: fact.value === "none",
       text: fact.words ? `${text} · ${fact.words}` : text,
       source: fact.source,
     });
