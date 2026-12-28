@@ -1091,6 +1091,8 @@ describe("loadDrawings", () => {
         "evergoods-civic-access-sling-2l-ballistic-840d",
         "evergoods-civic-access-sling-2l-x-pac-x42",
       ],
+      "evergoods-transit-duffel-25l": ["transit-duffel-25l-nylon", "transit-duffel-25l-x-pac"],
+      "evergoods-transit-duffel-35l": ["transit-duffel-35l-nylon", "transit-duffel-35l-x-pac"],
       "niid-neo-n1l": ["niid-neo-n1l-neo-shield"],
       // Taller for its width in the maker's photo than its published size.
       "patagonia-black-hole-duffel-40l": ["patagonia-black-hole-duffel-40l-900d"],

@@ -371,6 +371,10 @@ export const DRAWINGS: Readonly<Record<string, string>> = {
   "heimplanet-transit-line-travel-pack-28l": "heimplanet-transit-line-travel-pack-28l",
   "bellroy-lite-sling-7l": "bellroy-lite-sling-7l",
   "bellroy-lite-sling-mini-4l": "bellroy-lite-sling-mini-4l",
+  "evergoods-transit-duffel-35l": "evergoods-transit-duffel-35l",
+  "evergoods-transit-duffel-25l": "evergoods-transit-duffel-25l",
+  "able-carry-core-sling": "able-carry-core-sling",
+  "matador-45l-global-travel-pack": "matador-45l-global-travel-pack",
 };
 
 /** Required unless `BODY_CENTRES` declares one absent (`absentViews`). */
@@ -2105,6 +2109,25 @@ export const BODY_BOXES: Readonly<Record<string, BodyBoxes>> = {
     side: [126, 5352, [1260, -1056, 4956, 5478]],
     back: [732, 3312, [300, 1752, 5856, 3390]],
   },
+  "evergoods-transit-duffel-35l": {
+    front: [543.3, 2526.5, [351, 1269, 3975, 2664]],
+    side: [758.9, 4176.2, [1920, 2260, 3825, 4330]],
+    back: [544.5, 2526.5, [246, 1269, 3975, 2664]],
+  },
+  "evergoods-transit-duffel-25l": {
+    front: [606.4, 3048, [832, 1968, 4692, 3212]],
+    side: [681.2, 3933, [2145, 2360, 3510, 4080]],
+    back: [631.1, 3009.3, [144, 1305, 4362, 3162]],
+  },
+  "able-carry-core-sling": {
+    front: [200.2, 2233.4, [126, 438, 4224, 2364]],
+    side: [204, 3657.4, [9900, 5290, 2700, 3750]],
+    back: [152.5, 2128.7, [102, 3246, 4206, 2238]],
+  },
+  "matador-45l-global-travel-pack": {
+    front: [428, 3536, [0, 0, 2548, 3840]],
+    back: [328, 4304, [0, 0, 3144, 4600]],
+  },
 };
 
 /** Where a view's width or depth line is centred: `[centre, width]`, the body's middle and the viewBox's width it was
@@ -2500,6 +2523,10 @@ export const BODY_CENTRES: Readonly<
   "heimplanet-transit-line-travel-pack-28l": { front: [1142, 2244], side: [1576, 2504], back: [1380, 2746] },
   "bellroy-lite-sling-7l": { front: [2655, 5355], side: [1722, 3220], back: [2690, 5470] },
   "bellroy-lite-sling-mini-4l": { front: [2688, 5442], side: [1644, 4956], back: [3300, 5856] },
+  "evergoods-transit-duffel-35l": { front: [1934.7, 3975], side: [1893.2, 3825], back: [2040, 3975] },
+  "evergoods-transit-duffel-25l": { front: [2217.8, 4692], side: [1695.9, 3510], back: [2308.5, 4362] },
+  "able-carry-core-sling": { front: [2117.2, 4224], side: [1335.9, 2700], back: [2132.1, 4206] },
+  "matador-45l-global-travel-pack": { front: [1254, 2548], side: null, back: [1520, 3144] },
 };
 
 /** The views a set's `BODY_CENTRES` row declares it does not have. */
@@ -2685,6 +2712,9 @@ export const BODY_EDGES: Readonly<Record<string, BodyEdges>> = {
   "pioneer-carry-global-pouch-raide": [284.7, 3641.5],
   "bellroy-lite-sling-7l": [966, 4335],
   "bellroy-lite-sling-mini-4l": [1194, 4206],
+  "evergoods-transit-duffel-35l": [152.1, 3717.3],
+  "evergoods-transit-duffel-25l": [202.8, 4232.8],
+  "able-carry-core-sling": [105.6, 4128.6],
 };
 
 /** Throws unless the body's edges stand either side of its recorded middle, evenly to within 1 % of its width. */
@@ -2768,7 +2798,7 @@ export const DRAWING_FAMILIES: readonly {
   { limit: 600, bags: ["alpaka-bravo-brief-14", "alpaka-bravo-brief-16"] },
   { limit: 600, bags: ["alpaka-flow-satchel-2l", "alpaka-flow-satchel-4l", "alpaka-flow-satchel-10l"] },
   { limit: 600, bags: ["tomtoc-explorer-t21-10l", "tomtoc-explorer-t21-s"] },
-  { limit: 400, bags: ["able-carry-core-sling-mini", "able-carry-core-sling-plus"] },
+  { limit: 400, bags: ["able-carry-core-sling-mini", "able-carry-core-sling", "able-carry-core-sling-plus"] },
   { limit: 400, bags: ["evergoods-civic-access-sling-1l", "evergoods-civic-access-sling-2l"] },
 ];
 

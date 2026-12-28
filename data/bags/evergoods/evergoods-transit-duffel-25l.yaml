@@ -7,7 +7,38 @@ model:
   build_class: structured
   carry_modes: [hand, shoulder]
   use: [travel]
-  drawings: []
+  drawings:
+  - file: drawings/evergoods-transit-duffel-25l/sketch/evergoods-transit-duffel-25l-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: transit-duffel-25l-nylon
+    credit: Carry Journal
+    permission: own
+  - file: drawings/evergoods-transit-duffel-25l/sketch/evergoods-transit-duffel-25l-sketch-side.svg
+    kind: drawing
+    view: side
+    shows_variant: transit-duffel-25l-nylon
+    credit: Carry Journal
+    permission: own
+  - file: drawings/evergoods-transit-duffel-25l/sketch/evergoods-transit-duffel-25l-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: transit-duffel-25l-nylon
+    credit: Carry Journal
+    permission: own
+  - file: drawings/evergoods-transit-duffel-25l/sketch/evergoods-transit-duffel-25l-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: transit-duffel-25l-nylon
+    credit: Carry Journal
+    permission: own
+  - file: drawings/evergoods-transit-duffel-25l/sketch/evergoods-transit-duffel-25l-sketch-open.svg
+    kind: drawing
+    view: open
+    label: Main compartment
+    shows_variant: transit-duffel-25l-nylon
+    credit: Carry Journal
+    permission: own
   photos: []
   reviews:
   - source: pack-hacker-evergoods-transit-duffel-25l

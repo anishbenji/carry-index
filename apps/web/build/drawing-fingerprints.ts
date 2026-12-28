@@ -371,4 +371,8 @@ export const BODY_FINGERPRINTS: Readonly<Record<string, Readonly<Record<string, 
   "heimplanet-transit-line-travel-pack-28l": { front: "2dd85d97", side: "5379c5a8", back: "130721f9" },
   "bellroy-lite-sling-7l": { front: "a060d1b7", side: "838f54a5", back: "6d7a4681" },
   "bellroy-lite-sling-mini-4l": { front: "87a5e7de", side: "13546ed9", back: "83ec78a8" },
+  "evergoods-transit-duffel-35l": { front: "157d1d47", side: "3e0d22ee", back: "fe87e327" },
+  "evergoods-transit-duffel-25l": { front: "cf05fb55", side: "17ad077f", back: "625cfd54" },
+  "able-carry-core-sling": { front: "957035a1", side: "cbca10f9", back: "a373e625" },
+  "matador-45l-global-travel-pack": { front: "119d70a6", back: "ca0871a4" },
 };

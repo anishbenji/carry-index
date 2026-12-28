@@ -8,7 +8,38 @@ model:
   carry_modes: [shoulder]
   use: [edc]
   build_class: structured
-  drawings: []
+  drawings:
+  - file: drawings/able-carry-core-sling/sketch/able-carry-core-sling-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: able-carry-core-sling-ultra-200x
+    credit: Carry Journal
+    permission: own
+  - file: drawings/able-carry-core-sling/sketch/able-carry-core-sling-sketch-side.svg
+    kind: drawing
+    view: side
+    shows_variant: able-carry-core-sling-ultra-200x
+    credit: Carry Journal
+    permission: own
+  - file: drawings/able-carry-core-sling/sketch/able-carry-core-sling-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: able-carry-core-sling-ultra-200x
+    credit: Carry Journal
+    permission: own
+  - file: drawings/able-carry-core-sling/sketch/able-carry-core-sling-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: able-carry-core-sling-ultra-200x
+    credit: Carry Journal
+    permission: own
+  - file: drawings/able-carry-core-sling/sketch/able-carry-core-sling-sketch-open.svg
+    kind: drawing
+    view: open
+    label: Main compartment
+    shows_variant: able-carry-core-sling-ultra-200x
+    credit: Carry Journal
+    permission: own
   photos: []
   reviews:
   - source: pack-hacker-able-carry-core-sling
