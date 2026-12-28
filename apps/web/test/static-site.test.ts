@@ -840,7 +840,7 @@ it.each([
   ],
   ["full", "backpacks/canvas.html", false, [], []],
   ["full", "backpacks/canvas.html", true, [], []],
-  ["half", "backpacks/ecopak.html", false, [], []],
+  ["half", "backpacks/ecopak.html", false, ["aer-city-pack-pro-2-24l"], []],
   ["half", "backpacks/ecopak.html", true, [], []],
 ] as const)(
   "names every bag on the %s-height chart of %s but the accepted ones (imperial: %s)",
