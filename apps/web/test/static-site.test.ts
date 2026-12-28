@@ -508,7 +508,6 @@ const reviewedPhonePairs = [
   "matador-24l-adventure-pack / tom-bihn-synik-26",
   "mission-workshop-meridian-ls / tom-bihn-synik-26",
   "osprey-daylite-carry-on-travel-pack-35l / ula-dragonfly-36l",
-  "osprey-daylite-expandable-travel-pack-26-6 / topo-designs-global-pro-backpack-24l",
   "osprey-fairview-40 / osprey-farpoint-40",
   "osprey-fairview-70 / osprey-farpoint-70",
   "osprey-farpoint-40 / thule-aion-travel-backpack-40l",
