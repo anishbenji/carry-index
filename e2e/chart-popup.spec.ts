@@ -1,0 +1,551 @@
+import AxeBuilder from "@axe-core/playwright";
+import type { Locator, Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+import { shownFabrics } from "../apps/web/src/format.ts";
+import { formatPrice } from "../apps/web/src/listing-view.ts";
+import { hasVolume, listedBags } from "./charted-bags.ts";
+import { gotoReady, watch } from "./ready.ts";
+
+const LISTS = ["/backpacks", "/backpacks/uhmwpe", "/slings", "/pouches", "/totes", "/duffels"];
+const POPUP_FILES = /\/assets\/(?:popup|chart-details)-/;
+
+async function openChart(page: Page, path = "/backpacks") {
+  await gotoReady(page, `${path}#map`);
+  const plot = page.locator("#vplot");
+  await plot.scrollIntoViewIfNeeded();
+  const svg = plot.locator("svg.chart");
+  await plot.locator("[data-point]").first().waitFor();
+  await expect(svg).toHaveAttribute("aria-busy", "false");
+  const pick = plot.locator("select");
+  const id = async (name: string) =>
+    (await pick.locator("option").getByText(name, { exact: true }).getAttribute("value")) ?? "";
+  return { plot, svg, pick, id, popup: plot.locator(".pop"), line: plot.locator("output") };
+}
+type Chart = Awaited<ReturnType<typeof openChart>>;
+
+/** The middle of a bag's largest mark, once that mark stands in the middle of the window. */
+async function mark({ plot, id }: Chart, name: string) {
+  const dot = plot.locator(`[data-point="${await id(name)}"] .build-dot`).last();
+  await dot.evaluate((el) => el.scrollIntoView({ block: "center", behavior: "instant" }));
+  const box = await dot.boundingBox();
+  if (!box) throw Error(`no mark for ${name}`);
+  return [box.x + box.width / 2, box.y + box.height / 2] as const;
+}
+/** Puts the mouse on a bag as a hand does: from beside it, then onto it. */
+async function hover(page: Page, at: readonly [number, number]) {
+  await page.mouse.move(at[0] + 3, at[1] + 3);
+  await page.mouse.move(...at);
+}
+const focused = (page: Page) =>
+  page.evaluate(() => {
+    const el = document.activeElement as HTMLElement | null;
+    return el === document.body ? "the page" : el?.ariaLabel || el?.textContent?.slice(0, 20);
+  });
+const MAX = "Able Carry Max Backpack 32L";
+
+test("a dot under another bag's bar shows the dot's own bag", { tag: "@once" }, async ({ page }) => {
+  const chart = await openChart(page);
+  const [x, y] = await mark(chart, MAX);
+  // The Forge 30's bar passes over this dot, and the mouse comes along it.
+  await page.mouse.move(x - 40, y);
+  await expect(chart.line).toContainText("Forge 30");
+  await page.mouse.move(x, y, { steps: 8 });
+  await expect(chart.line).toContainText(MAX);
+  await expect(chart.popup).toHaveAccessibleName(MAX);
+});
+
+test("a click on the chart draws no frame round it, and the keyboard's focus stays visible", {
+  tag: "@once",
+}, async ({ page }) => {
+  const chart = await openChart(page);
+  const outline = () => chart.svg.evaluate((el) => getComputedStyle(el).outlineStyle);
+  await page.mouse.click(...(await mark(chart, MAX)));
+  await expect(chart.pick).not.toHaveValue("-1");
+  expect(await outline()).toBe("none");
+  // The same chart reached by a key, as by a script that moves the keyboard to it.
+  await page.keyboard.press("Tab");
+  await chart.svg.focus();
+  expect(await outline()).not.toBe("none");
+});
+
+test("nothing of the popup loads before the chart is used, and it loads once", { tag: "@once" }, async ({ page }) => {
+  const loaded: string[] = [];
+  page.on("request", (request) => {
+    const { pathname } = new URL(request.url());
+    if (POPUP_FILES.test(pathname) || pathname.startsWith("/drawings/able-carry-max")) loaded.push(pathname);
+  });
+  const chart = await openChart(page);
+  await page.mouse.move(2, 2);
+  await page.waitForLoadState("networkidle");
+  expect(loaded).toEqual([]);
+
+  const at = await mark(chart, MAX);
+  await hover(page, at);
+  await expect(chart.popup).toBeVisible();
+  await page.mouse.move(2, 2);
+  await expect(chart.popup).toBeHidden();
+  await hover(page, at);
+  await expect(chart.popup).toBeVisible();
+  await page.waitForLoadState("networkidle");
+  const [script, details, front, ...more] = loaded
+    .toSorted((a, b) => b.length - a.length || (a < b ? 1 : -1))
+    .reverse();
+  expect(script).toMatch(/^\/assets\/popup-[\w-]{8}\.js$/);
+  expect(details).toBe(await chart.plot.getAttribute("data-details"));
+  expect(front).toMatch(/-sketch-front\.svg$/);
+  expect(more).toEqual([]);
+});
+
+test("the mouse can move from a dot into its popup, and leaving both closes it", { tag: "@once" }, async ({ page }) => {
+  await page.clock.install();
+  const chart = await openChart(page);
+  const { popup } = chart;
+  const [x, y] = await mark(chart, MAX);
+  await hover(page, [x, y]);
+  await expect(popup).toBeVisible();
+  await expect(popup.getByRole("button", { name: "Close" })).toBeHidden();
+  const box = await popup.boundingBox();
+  if (!box) throw Error("no popup");
+  // In a straight line, over whatever bags lie on it, and then a while inside.
+  await page.clock.pauseAt(Date.now() + 1000);
+  const steps = 8;
+  for (let i = 1; i <= steps; i++) {
+    await page.mouse.move(x + ((box.x + 40 - x) * i) / steps, y + ((box.y + 60 - y) * i) / steps);
+    await page.clock.runFor(25);
+  }
+  await page.clock.runFor(1000);
+  await expect(popup).toHaveAccessibleName(MAX);
+  await page.clock.resume();
+  await page.mouse.move(2, 2);
+  await expect(popup).toBeHidden();
+  await expect(chart.svg.locator(".hot")).toHaveCount(0);
+});
+
+test("a click keeps the popup until Escape, its × or a click elsewhere", { tag: "@once" }, async ({ page }) => {
+  const chart = await openChart(page);
+  const { popup, pick } = chart;
+  const other = await mark(chart, "Aer Day Pack 3");
+  const ways: Record<string, () => Promise<unknown>> = {
+    Escape: () => page.keyboard.press("Escape"),
+    "×": () => popup.getByRole("button", { name: "Close" }).click(),
+    "a click on the page": () => page.locator("#map h2").first().click(),
+  };
+  for (const [way, close] of Object.entries(ways))
+    await test.step(way, async () => {
+      await page.mouse.click(...(await mark(chart, MAX)));
+      // Another bag under the mouse no longer changes it.
+      await hover(page, other);
+      await page.waitForTimeout(400);
+      await expect(popup).toHaveAccessibleName(MAX);
+      await expect(popup.getByRole("button", { name: "Close" })).toBeVisible();
+      await close();
+      await expect(popup).toBeHidden();
+      await expect(pick).toHaveValue("-1");
+    });
+});
+
+test("the picker opens the popup and keeps the keyboard, and Escape inside gives it back", { tag: "@once" }, async ({
+  page,
+}) => {
+  const errors = await watch(page);
+  const { popup, pick } = await openChart(page);
+  await pick.focus();
+  await page.keyboard.press("ArrowDown");
+  const first = await pick.locator("option").nth(1).textContent();
+  const second = await pick.locator("option").nth(2).textContent();
+  await expect(popup).toHaveAccessibleName(first ?? "");
+  await expect(pick).toBeFocused();
+  await page.keyboard.press("ArrowDown");
+  await expect(popup).toHaveAccessibleName(second ?? "");
+  for (const name of ["Close", "See the bag", "Add to compare"]) {
+    await page.keyboard.press("Tab");
+    expect(await focused(page)).toBe(name);
+    expect(await page.evaluate(() => getComputedStyle(document.activeElement as Element).outlineStyle)).toBe("solid");
+  }
+  await page.keyboard.press("Escape");
+  await expect(popup).toBeHidden();
+  await expect(pick).toBeFocused();
+
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("Enter");
+  await expect(popup).toBeHidden();
+  await expect(pick).toBeFocused();
+  expect(errors).toEqual([]);
+});
+
+test("the popup compares its bag, and says so when five are compared already", { tag: "@light" }, async ({ page }) => {
+  const { plot, popup, pick } = await openChart(page);
+  const add = popup.getByRole("button", { name: "Add to compare" });
+  for (const [i, index] of [3, 10, 17, 24, 31].entries()) {
+    await pick.selectOption({ index });
+    await add.click();
+    await expect(plot.getByRole("button", { name: /^Remove / })).toHaveCount(i + 1);
+    await expect(popup).toBeHidden();
+  }
+  await pick.selectOption({ index: 5 });
+  await add.press("Enter");
+  await expect(popup.getByText("Remove a bag to compare another.")).toBeVisible();
+  await expect(plot.getByRole("button", { name: /^Remove / })).toHaveCount(5);
+  await pick.selectOption({ index: 3 });
+  await expect(popup.getByText("Remove a bag to compare another.")).toHaveCount(0);
+  await popup.getByRole("button", { name: "Remove", exact: true }).click();
+  await expect(plot.getByRole("button", { name: /^Remove / })).toHaveCount(4);
+});
+
+/** The popup's version rows, each cell's text. */
+const rows = (popup: Locator) =>
+  popup.locator("tr:has(th[scope=row])").evaluateAll((all) =>
+    all.map((row) => {
+      const [label, ...cells] = [...row.children];
+      const small = label?.querySelector("small")?.textContent ?? "";
+      return {
+        name: label?.textContent?.slice(0, -small.length || undefined) ?? "",
+        small,
+        cells: cells.map((c) => c.textContent),
+      };
+    }),
+  );
+
+for (const path of LISTS)
+  test(`the popup gives every bag on ${path} the facts the catalogue has, and its card's drawing`, {
+    tag: "@once",
+  }, async ({ page }) => {
+    const chart = await openChart(page, path);
+    const { popup, pick } = chart;
+    const sorted = (list: string[]) => list.toSorted((a, b) => (a < b ? -1 : 1));
+    let priceless = 0;
+    for (const bag of listedBags(path).filter(hasVolume)) {
+      const name = `${bag.brand} ${bag.name}`;
+      await pick.selectOption({ label: name });
+      await expect(popup).toHaveAccessibleName(name);
+      const sized = bag.builds.filter((b) => b.capacityLitres !== null);
+      const shown = await rows(popup);
+      expect(sorted(shown.map(({ cells }) => `${cells[0]} ${cells.at(-1)}`.replace(/\s/g, "")))).toEqual(
+        sorted(sized.map((b) => `${b.weightGrams}g${b.listPrice ? formatPrice(b.listPrice) : ""}`.replace(/\s/g, ""))),
+      );
+      const fabrics = shown.map(({ name, small }) => `${name} ${small}`);
+      for (const b of sized) {
+        const wanted = shownFabrics(b);
+        expect(
+          fabrics.some((text) => wanted.every((fabric) => text.includes(fabric))),
+          `${name}: ${wanted}`,
+        ).toBe(true);
+      }
+      priceless += sized.filter((b) => !b.listPrice).length;
+      const card = page.locator(`[data-model="${bag.slug}"] img[src*="-sketch-front.svg"]`).first();
+      if (await card.count())
+        expect(await popup.locator("img").getAttribute("src")).toBe(await card.getAttribute("src"));
+    }
+    if (path === "/backpacks") expect(priceless).toBeGreaterThan(0);
+  });
+
+test("the weights and densities follow the units, and a version picked by its dot is marked", {
+  tag: "@once",
+}, async ({ page }) => {
+  const chart = await openChart(page);
+  const { popup, plot, id } = chart;
+  await page.mouse.click(...(await mark(chart, MAX)));
+  await expect(popup.locator("th[scope=col]")).toHaveText([/^30\sL$/, /^32\sL$/]);
+  const grams = await rows(popup);
+  expect(grams[0]?.cells[0]).toMatch(/^1\s800\sg$/);
+  expect(grams[0]?.cells.slice(1, 3).map((c) => c?.replace(/\s/g, ""))).toEqual(["60.0g/L", "56.3g/L"]);
+  await expect(popup.locator(".at th")).toContainText("Ripstop");
+
+  // The units button is no click elsewhere: the popup stays, in pounds.
+  await page.locator('[data-units-set="imperial"]').click();
+  await expect(popup.locator("td", { hasText: /lb$/ }).first()).toBeVisible();
+  const pounds = await rows(popup);
+  expect(pounds[0]?.cells.slice(1, 3).map((c) => c?.replace(/\s/g, ""))).toEqual(["7.6L/lb", "8.1L/lb"]);
+
+  await mark(chart, MAX);
+  const second = await plot.locator(`[data-point="${await id(MAX)}"] .build-dot[fill="#b7490b"]`).boundingBox();
+  if (!second) throw Error("no second version");
+  await page.mouse.click(second.x + second.width / 2, second.y + second.height / 2);
+  await expect(popup.locator(".at th")).toContainText("X-Pac");
+});
+
+test("the area between a bag's weights and volumes is shaded while the bag is picked or compared", {
+  tag: "@once",
+}, async ({ page }) => {
+  const { plot, svg, pick, id } = await openChart(page);
+  const max = await id(MAX);
+  const shaded = svg.locator(".range");
+  await pick.selectOption(max);
+  await expect(shaded).toHaveCount(1);
+  const [area, first, second, last] = await plot
+    .locator(`[data-point="${max}"] :is(.range, .build-dot)`)
+    .evaluateAll((all) =>
+      all.map((el) => {
+        const { x, y, width, height } = (el as SVGGraphicsElement).getBBox();
+        return el.matches(".range") ? [x, y, x + width, y + height] : [x + width / 2, y + height / 2];
+      }),
+    );
+  const dots = [first, second, last] as number[][];
+  const ends = (i: number) => [Math.min(...dots.map((d) => d[i] ?? 0)), Math.max(...dots.map((d) => d[i] ?? 0))];
+  const [[left, right], [top, bottom]] = [ends(0), ends(1)] as [number[], number[]];
+  for (const [i, edge] of [left, top, right, bottom].entries()) expect(area?.[i]).toBeCloseTo(edge ?? 0, 1);
+
+  await plot.locator(".plot-zoom").getByRole("button", { name: "Add to compare" }).click();
+  await expect(shaded).toHaveCount(1);
+  // One weight, so its level bar is the whole range.
+  await pick.selectOption(await id("Black Ember Forge 30"));
+  await expect(shaded).toHaveCount(1);
+  await plot.getByRole("button", { name: /^Remove / }).click();
+  await expect(shaded).toHaveCount(0);
+});
+
+for (const width of [1280, 1024])
+  test(`the popup stays in the window at ${width} px and covers none of its own bag's marks`, {
+    tag: "@once",
+  }, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    const { plot, pick, popup } = await openChart(page);
+    const ids = await pick
+      .locator("option")
+      .evaluateAll((all) => all.slice(1).map((o) => (o as HTMLOptionElement).value));
+    await pick.focus();
+    await expect(plot).toHaveClass(/ready/);
+    const sides = new Set<string>();
+    for (const id of ids) {
+      await plot
+        .locator(`[data-point="${id}"] .build-dot`)
+        .last()
+        .evaluate((el) => el.scrollIntoView({ block: "center", behavior: "instant" }));
+      await pick.evaluate((select: HTMLSelectElement, id) => {
+        select.value = id;
+        select.dispatchEvent(new Event("change"));
+      }, id);
+      const { box, marks, view } = await plot.evaluate((el, id) => {
+        const rect = (n: Element) => n.getBoundingClientRect().toJSON() as DOMRect;
+        return {
+          box: rect(el.querySelector(".pop") as Element),
+          marks: [...el.querySelectorAll(`[data-point="${id}"] :is(.build-dot, .range-bar)`)].map(rect),
+          view: [innerWidth, innerHeight] as const,
+        };
+      }, id);
+      const covered = marks.filter(
+        (m) => m.right > box.left && m.left < box.right && m.bottom > box.top && m.top < box.bottom,
+      );
+      expect(covered, id).toEqual([]);
+      expect(Math.min(box.left, box.top), id).toBeGreaterThanOrEqual(0);
+      expect(box.right, id).toBeLessThanOrEqual(view[0]);
+      expect(box.bottom, id).toBeLessThanOrEqual(view[1]);
+      const last = marks.at(-1);
+      if (last) sides.add(box.left > last.right ? "right" : box.right < last.left ? "left" : "above or below");
+    }
+    await expect(popup).toBeVisible();
+    expect(sides).toContain("right");
+    expect(sides).toContain("left");
+  });
+
+for (const file of ["popup", "chart-details"])
+  test(`without the ${file} file the line gives the bag's facts, and the next use asks again`, {
+    tag: "@light",
+  }, async ({ page }) => {
+    let refused = 0;
+    await page.route(`**/assets/${file}-*`, (route) => (refused++ ? route.continue() : route.abort()));
+    const { plot, pick, popup, line } = await openChart(page);
+    await pick.selectOption({ index: 4 });
+    const name = (await pick.locator("option").nth(4).textContent()) ?? "";
+    await expect.poll(() => refused).toBe(1);
+    await expect(popup).toHaveCount(0);
+    await expect(line).toHaveText(new RegExp(`^${name}.* L · .*\\d\\sg`));
+    // At the foot of the window, and whole.
+    const box = await line.boundingBox();
+    expect(box?.height).toBeGreaterThan(20);
+    expect(Math.round((box?.y ?? 0) + (box?.height ?? 0))).toBe(page.viewportSize()?.height);
+    expect(await line.evaluate((el) => el.scrollHeight - el.clientHeight)).toBe(0);
+
+    await pick.selectOption({ index: 5 });
+    await expect(popup).toBeVisible();
+    await expect(plot).toHaveClass(/ready/);
+    // The line stays for screen readers only.
+    expect((await line.boundingBox())?.height).toBe(1);
+  });
+
+test("the line shows a bag until a slow popup is ready, which then opens on that bag", { tag: "@light" }, async ({
+  page,
+}) => {
+  const gate = Promise.withResolvers<void>();
+  await page.route("**/assets/popup-*", async (route) => {
+    await gate.promise;
+    await route.continue();
+  });
+  const { pick, popup, line } = await openChart(page);
+  await pick.selectOption({ index: 4 });
+  const name = (await pick.locator("option").nth(4).textContent()) ?? "";
+  expect((await line.boundingBox())?.height).toBeGreaterThan(20);
+  await expect(line).toContainText(name);
+  gate.resolve();
+  await expect(popup).toHaveAccessibleName(name);
+  await expect(popup).toBeVisible();
+});
+
+type Place = [x: number, y: number];
+async function fingers(page: Page) {
+  const cdp = await page.context().newCDPSession(page);
+  return (type: "touchStart" | "touchMove" | "touchEnd", ...points: Place[]) =>
+    cdp.send("Input.dispatchTouchEvent", { type, touchPoints: points.map(([x, y], id) => ({ x, y, id })) });
+}
+
+test("on a phone a tap opens the panel clear of the bag, and a swipe down, × or a tap elsewhere closes it", {
+  tag: "@phone-light",
+}, async ({ page }) => {
+  const chart = await openChart(page);
+  const { plot, popup, pick, svg, id } = chart;
+  const dot = plot.locator(`[data-point="${await id(MAX)}"] .build-dot`).last();
+  const open = async () => {
+    const [x] = await mark(chart, MAX);
+    // Low on the screen, where the panel would cover it.
+    await page.evaluate(() => scrollBy({ top: -innerHeight / 2 + 60, behavior: "instant" }));
+    const box = await dot.boundingBox();
+    await page.touchscreen.tap(x, (box?.y ?? 0) + (box?.height ?? 0) / 2);
+    await expect(popup).toHaveAccessibleName(MAX);
+    // The page moves up just enough.
+    await expect
+      .poll(async () => {
+        const [mark, panel] = [await dot.boundingBox(), await popup.boundingBox()];
+        return (panel?.y ?? 0) - ((mark?.y ?? 0) + (mark?.height ?? 0));
+      })
+      .toBeGreaterThan(20);
+  };
+  const touch = await fingers(page);
+  const swipe = async (by: number) => {
+    const box = await popup.boundingBox();
+    if (!box) throw Error("no panel");
+    const [x, y] = [box.x + box.width / 2, box.y + 30];
+    await touch("touchStart", [x, y]);
+    for (let i = 1; i <= 6; i++) await touch("touchMove", [x, y + (by * i) / 6]);
+    await touch("touchEnd");
+  };
+
+  await open();
+  const size = await popup.boundingBox();
+  expect(Math.round((size?.y ?? 0) + (size?.height ?? 0))).toBe(page.viewportSize()?.height);
+  await swipe(30);
+  await expect.poll(async () => (await popup.boundingBox())?.y).toBe(size?.y);
+  await swipe(110);
+  await expect(popup).toBeHidden();
+  await expect(pick).toHaveValue("-1");
+
+  await open();
+  const close = popup.getByRole("button", { name: "Close" });
+  const target = await close.boundingBox();
+  expect(Math.min(target?.width ?? 0, target?.height ?? 0)).toBeGreaterThanOrEqual(44);
+  await close.tap();
+  await expect(popup).toBeHidden();
+
+  await open();
+  await svg.evaluate((el) => el.scrollIntoView({ block: "start", behavior: "instant" }));
+  await page.locator("#vplot .plot-controls b").tap();
+  await expect(popup).toBeHidden();
+});
+
+test("with the panel open one finger still scrolls the page and two still pinch it", {
+  tag: "@phone-light",
+}, async ({ page }) => {
+  const { svg, popup, pick } = await openChart(page);
+  await pick.selectOption({ index: 4 });
+  await expect(popup).toBeVisible();
+  const box = await popup.boundingBox();
+  if (!box) throw Error("no panel");
+  const touch = await fingers(page);
+  const from = await page.evaluate(() => scrollY);
+  const x = box.x + box.width / 2;
+  const above = Math.max((await svg.boundingBox())?.y ?? 0, 0) + 200;
+  await touch("touchStart", [x, above]);
+  for (let i = 1; i <= 8; i++) await touch("touchMove", [x, above - 15 * i]);
+  await touch("touchEnd");
+  await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(from + 60);
+  await expect(popup).toBeVisible();
+
+  const scale = () => page.evaluate(() => visualViewport?.scale ?? 0);
+  expect(await scale()).toBe(1);
+  const y = box.y + 40;
+  await touch("touchStart", [x - 20, y]);
+  await touch("touchStart", [x - 20, y], [x + 20, y]);
+  for (let i = 1; i <= 8; i++) await touch("touchMove", [x - 20 - 10 * i, y], [x + 20 + 10 * i, y]);
+  await touch("touchEnd");
+  await expect.poll(scale).toBeGreaterThan(1.5);
+  await expect(popup).toBeVisible();
+});
+
+for (const [width, text] of [
+  [320, 16],
+  [320, 32],
+  [390, 32],
+  [1280, 32],
+] as const)
+  test(`the popup fits a ${width} px window with ${text} px text on every list`, { tag: "@once" }, async ({ page }) => {
+    // The device's own font stands in when Archivo is late, and can be wider.
+    await page.route("**/*.woff2", (route) => route.abort());
+    await page.setViewportSize({ width, height: 800 });
+    const cdp = await page.context().newCDPSession(page);
+    await cdp.send("Page.setFontSizes", { fontSizes: { standard: text } });
+    for (const path of LISTS) {
+      const { plot, popup, pick } = await openChart(page, path);
+      const longest = await pick
+        .locator("option")
+        .evaluateAll(
+          (all) =>
+            (all.slice(1) as HTMLOptionElement[]).reduce((a, b) => (b.text.length > a.text.length ? b : a)).value,
+        );
+      for (const choice of [longest, "0"]) {
+        await pick.selectOption(choice);
+        await expect(popup).toBeVisible();
+        const found = await plot.evaluate((el) => {
+          const pop = el.querySelector(".pop") as HTMLElement;
+          const { left, right, top, bottom } = pop.getBoundingClientRect();
+          const cut = [pop, ...pop.querySelectorAll<HTMLElement>(".top, .top *, .do, .do *")]
+            .filter((n) => n.scrollWidth > n.clientWidth + 1 && getComputedStyle(n).display !== "inline")
+            .map((n) => n.className || n.tagName);
+          // What is wider than the panel scrolls inside it, for the keyboard too.
+          const table = pop.querySelector<HTMLElement>(".rows");
+          const more = !!table && (table.scrollWidth > table.clientWidth || table.scrollHeight > table.clientHeight);
+          return {
+            cut,
+            inside: left >= 0 && right <= innerWidth && top >= 0 && bottom <= innerHeight + 1,
+            sideways: document.documentElement.scrollWidth - innerWidth,
+            reachable: !more || table?.tabIndex === 0,
+          };
+        });
+        expect(found, `${path} ${choice}`).toEqual({ cut: [], inside: true, sideways: 0, reachable: true });
+      }
+    }
+  });
+
+test("with reduced motion the panel and the page move at once", { tag: "@phone-light" }, async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const { plot, popup, pick, id } = await openChart(page);
+  // A bag at the foot of the window, which the panel would cover.
+  const last = await id(MAX);
+  await pick.selectOption("0");
+  await expect(popup).toBeVisible();
+  await expect(popup).toHaveCSS("transition-duration", "0s");
+  await plot
+    .locator(`[data-point="${last}"] .build-dot`)
+    .last()
+    .evaluate((el) => {
+      el.scrollIntoView({ block: "end", behavior: "instant" });
+      scrollBy({ top: 40, behavior: "instant" });
+    });
+  const moves = await pick.evaluate(async (select: HTMLSelectElement, id) => {
+    const start = scrollY;
+    select.value = id;
+    select.dispatchEvent(new Event("change"));
+    const now = scrollY;
+    await new Promise((resolve) => setTimeout(resolve, 500));
+    return { start, now, later: scrollY };
+  }, last);
+  expect(moves.now).toBeGreaterThan(moves.start);
+  expect(moves.later).toBe(moves.now);
+});
+
+test("the open popup passes axe", async ({ page }) => {
+  const { popup, pick } = await openChart(page);
+  await pick.selectOption({ label: MAX });
+  await expect(popup).toBeVisible();
+  const { violations } = await new AxeBuilder({ page }).include("#vplot").analyze();
+  expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(", ")}`)).toEqual([]);
+});

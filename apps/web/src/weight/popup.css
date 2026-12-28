@@ -1,0 +1,216 @@
+/* Beside the chosen bag on a wide screen, and a panel at the foot of a phone's. Under the zoom buttons, which stay on
+   screen as the page moves. */
+#vplot .pop {
+  position: absolute;
+  z-index: 8;
+  display: flex;
+  flex-direction: column;
+  width: max-content;
+  min-width: 300px;
+  max-width: 400px;
+  background: var(--s);
+  color: var(--in);
+  border: 1px solid var(--dim);
+  border-radius: 6px;
+  font-size: 0.875rem;
+  line-height: 1.35;
+  box-shadow: 0 6px 24px #0003;
+}
+#vplot .pop[hidden] {
+  display: none;
+}
+#vplot .pop.kept {
+  border-color: currentColor;
+}
+#vplot .pop .top {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 12px;
+}
+#vplot .pop img {
+  position: static;
+  flex: none;
+  width: 56px;
+  height: 72px;
+  filter: var(--sf);
+}
+#vplot .pop .top > div {
+  flex: 1;
+}
+#vplot .pop span {
+  display: block;
+  color: var(--dim);
+  font-size: 0.8125rem;
+}
+#vplot .pop strong {
+  display: block;
+  font-size: 1.0625rem;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+#vplot .pop .x {
+  align-self: flex-start;
+  width: 32px;
+  height: 32px;
+  margin: -6px -6px 0 0;
+  padding: 0;
+  border: 0;
+  font-size: 1.25rem;
+}
+#vplot .pop:not(.kept) .x {
+  visibility: hidden;
+}
+#vplot .pop .rows {
+  border-block: 1px solid var(--l);
+  max-height: 264px;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+#vplot .pop table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+#vplot .pop :is(td, th) {
+  position: static;
+  padding: 6px 0 6px 12px;
+  border: 0;
+  background: none;
+  font-weight: 400;
+  text-align: right;
+  white-space: nowrap;
+  vertical-align: baseline;
+}
+#vplot .pop tr > :last-child {
+  padding-right: 12px;
+}
+#vplot .pop tr:first-child th {
+  padding-block: 6px 0;
+  color: var(--dim);
+  font-size: 0.8125rem;
+}
+#vplot .pop th[scope="row"] {
+  min-width: 104px;
+  padding-left: 28px;
+  text-align: left;
+  text-indent: -16px;
+  white-space: normal;
+}
+#vplot .pop i {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  margin-right: 7px;
+  border-radius: 50%;
+}
+#vplot .pop small {
+  display: block;
+  color: var(--dim);
+  font-size: 0.75rem;
+  line-height: 1.3;
+  text-indent: 0;
+}
+#vplot .pop .at {
+  background: var(--f);
+}
+#vplot .pop .at > * {
+  font-weight: 650;
+}
+#vplot .pop .at small {
+  font-weight: 400;
+}
+#vplot .pop p {
+  margin: 0;
+  padding: 8px 12px 0;
+}
+#vplot .pop .do {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+#vplot .pop .do > * {
+  all: unset;
+  box-sizing: border-box;
+  padding: 11px 12px;
+  font-weight: 600;
+  text-align: center;
+  cursor: pointer;
+}
+#vplot .pop .do > * + * {
+  border-left: 1px solid var(--l);
+}
+#vplot .pop .do > :hover {
+  background: var(--f);
+}
+#vplot .pop :focus-visible {
+  outline: 2px solid var(--a);
+  outline-offset: -2px;
+}
+#vplot .hot .range {
+  fill: currentColor;
+  fill-opacity: 0.16;
+  stroke: none;
+}
+@media (max-width: 760px) {
+  #vplot .pop {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 10;
+    width: auto;
+    max-width: none;
+    border-width: 1px 0 0;
+    border-radius: 12px 12px 0 0;
+    padding-bottom: env(safe-area-inset-bottom);
+    transition: translate 0.18s ease-out;
+  }
+  /* Out of the way when the chart is off the screen. */
+  #vplot:has(.away) .pop {
+    display: none;
+  }
+  /* The panel never covers what the keyboard moves to. */
+  html:has(#vplot .pop:not([hidden])):not(:has(.away)) {
+    scroll-padding-bottom: calc(var(--pop) + 8px);
+  }
+  #vplot .pop .top {
+    position: relative;
+    padding-top: 18px;
+    touch-action: pan-x pinch-zoom;
+  }
+  #vplot .pop .top::before {
+    content: "";
+    position: absolute;
+    top: 7px;
+    left: calc(50% - 18px);
+    width: 36px;
+    height: 4px;
+    border-radius: 2px;
+    background: var(--l);
+  }
+  #vplot .pop .x {
+    width: 44px;
+    height: 44px;
+    margin: -8px -8px 0 0;
+  }
+  #vplot .pop .rows {
+    max-height: 27vh;
+  }
+  #vplot .pop :is(td, th):not(:first-child) {
+    padding-left: 8px;
+  }
+  #vplot .pop th[scope="row"] {
+    min-width: 84px;
+  }
+  #vplot .pop .do > * {
+    padding-block: 14px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #vplot .pop {
+    transition: none;
+  }
+}
+@media (forced-colors: active) {
+  #vplot .pop i {
+    forced-color-adjust: none;
+  }
+}

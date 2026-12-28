@@ -30,7 +30,13 @@ for (const { path, width, part } of LISTS.flatMap((path) =>
     request,
     baseURL,
   }) => {
-    const page = await browser.newPage({ baseURL: baseURL ?? "", hasTouch: true, viewport: { width, height: 844 } });
+    // Without motion, as the page moves by itself when the panel would cover a bag, and a tap on a moving page misses.
+    const page = await browser.newPage({
+      baseURL: baseURL ?? "",
+      hasTouch: true,
+      reducedMotion: "reduce",
+      viewport: { width, height: 844 },
+    });
     const errors = await watch(page);
     await gotoReady(page, `${path}#map`);
     await page.locator("#vplot").scrollIntoViewIfNeeded();
@@ -81,9 +87,14 @@ for (const { path, width, part } of LISTS.flatMap((path) =>
       await mark.evaluate((e) => e.scrollIntoView({ block: "center" }));
       const box = await mark.boundingBox();
       if (!box) throw Error("missing dot");
-      await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
-      if (!(await page.locator(`#vplot [data-point="${i}"] text`).count()))
-        await expect(page.locator("#vplot strong")).toBeVisible();
+      const at = [box.x + box.width / 2, box.y + box.height / 2] as const;
+      // On a wide screen the last bag's popup can lie over this one, and a reader closes it first.
+      const covered = await page.evaluate(([x, y]) => !!document.elementFromPoint(x, y)?.closest(".pop"), at);
+      if (covered) await page.locator("#vplot .pop").getByRole("button", { name: "Close" }).tap();
+      await page.touchscreen.tap(...at);
+      await expect(
+        page.locator("#vplot").getByRole("group", { name: names.get(String(i)) ?? "missing option", exact: true }),
+      ).toBeVisible();
       await expect(pick).toHaveValue(String(i));
       await expect(output).toContainText(names.get(String(i)) ?? "missing option");
     }
@@ -133,15 +144,17 @@ test("a tap on a chosen or a compared bag leaves its mark in place until the cli
   await tap("0");
   for (const id of ["1", "2"]) {
     await pick.selectOption(id);
-    await plot.getByRole("button", { name: "Add to compare" }).tap();
+    await plot.locator(".plot-zoom").getByRole("button", { name: "Add to compare" }).tap();
   }
   await pick.selectOption("-1");
   await tap("1");
   // An iPad with a trackpad: its pointer rests on a mark while a finger taps.
   await pick.selectOption("-1");
   await expect(plot.locator("output")).not.toHaveClass(/pinned/);
+  await expect(plot.locator(".pop")).toBeHidden();
   await plot.locator('[data-point="1"] .build-dot').last().hover();
   await expect(plot.locator("output")).toHaveClass(/pinned/);
+  await expect(plot.locator(".pop")).toBeVisible();
   await tap("1");
   expect(errors).toEqual([]);
   await page.close();
@@ -311,7 +324,8 @@ for (const path of [
     await expect(frame.getByRole("button", { name: "Clear filters" })).toBeVisible();
     await expect(svg).toHaveAttribute("aria-busy", "false");
     await page.waitForLoadState("networkidle");
-    expect(loaded).toEqual([own]);
+    // Choosing a bag asked for the popup's details, once.
+    expect(loaded).toEqual([own, await frame.getAttribute("data-details")]);
   });
 
 test("the slings chart names the Type it follows, and Clear filters resets the list", async ({ page, request }) => {
@@ -767,7 +781,7 @@ test("on a list of one fabric the chart names each version it gives a weight for
   for (const build of model.builds)
     await expect(output).toContainText(`${build.shortName ?? build.name} ${build.weightGrams} g`);
   const details = await output.textContent();
-  await page.locator("#vplot").getByRole("button", { name: "Add to compare" }).click();
+  await page.locator("#vplot .plot-zoom").getByRole("button", { name: "Add to compare" }).click();
   await expect(page.locator("#vplot").getByRole("button", { name: /^Remove / })).toHaveText(`× ${details}`);
 });
 

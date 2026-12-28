@@ -611,17 +611,19 @@ test("on a phone a pinch stops at the chart's limits, and nothing jumps when the
 test("on a phone the chosen bag's details cover neither the axis nor the focused control beside five compared bags", {
   tag: "@phone-light",
 }, async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
   const { plot, svg, pick } = await openChart(page);
   for (const index of [3, 10, 17, 24, 31]) {
     await pick.selectOption({ index });
-    await plot.getByRole("button", { name: "Add to compare" }).tap();
+    await plot.locator(".plot-zoom").getByRole("button", { name: "Add to compare" }).tap();
   }
   await expect(plot.getByRole("button", { name: /^Remove / })).toHaveCount(5);
   // The page keeps room at its foot only for details that are there.
   const html = page.locator("html");
   await expect(html).toHaveCSS("scroll-padding-bottom", "auto");
   await pick.selectOption({ index: 5 });
-  const details = plot.locator("output");
+  const details = plot.locator(".pop");
+  await expect(details).toBeVisible();
   await expect(details).toHaveCSS("position", "fixed");
   await expect(html).not.toHaveCSS("scroll-padding-bottom", "auto");
   const edge = async () => (await details.boundingBox())?.y ?? 0;
@@ -644,6 +646,7 @@ test("on a phone the chosen bag's details cover neither the axis nor the focused
     return { after: !el?.closest("#vplot"), bottom: el?.getBoundingClientRect().bottom ?? Infinity };
   });
   expect(focused.after).toBe(true);
+  await expect(details).toBeVisible();
   await expect(details).toHaveCSS("position", "fixed");
   expect(focused.bottom).toBeLessThanOrEqual(await edge());
   await pick.selectOption("-1");
@@ -700,10 +703,10 @@ async function spare(plot: Locator, svg: Locator, bags: number) {
     const held = rects("svg.chart .hot");
     const shown = new Set([...el.querySelectorAll("svg.chart .hot")].map((n) => n.getAttribute("data-point")));
     if (shown.size !== bags) throw Error(`${shown.size} of ${bags} bags are on the chart`);
-    const details = el.querySelector("output.pinned")?.getBoundingClientRect().top ?? innerHeight;
+    const [details = { top: innerHeight }] = rects(".pop");
     return {
       above: Math.min(...held.map((r) => r.top)) - Math.max(...rects(".plot-zoom button").map((r) => r.bottom)),
-      below: Math.min(details, innerHeight) - Math.max(...held.map((r) => r.bottom)),
+      below: Math.min(details.top, innerHeight) - Math.max(...held.map((r) => r.bottom)),
     };
   }, bags);
 }
@@ -720,7 +723,8 @@ for (const [bags, indexes] of [
       const { plot, svg, pick } = await openChart(page);
       for (const index of indexes) {
         await pick.selectOption({ index });
-        if (indexes.length > 1) await plot.getByRole("button", { name: "Add to compare" }).tap();
+        if (indexes.length > 1) await plot.locator(".plot-zoom").getByRole("button", { name: "Add to compare" }).tap();
+        else await expect(plot.locator(".pop")).toBeVisible();
       }
       await svg.evaluate((el, start) => {
         const bar = document.querySelector<HTMLElement>("#vplot .plot-zoom")?.offsetHeight ?? 0;
@@ -758,8 +762,9 @@ test("zooming in names bags the whole chart has no room to name on a phone", { t
 test("up to five bags stay highlighted and listed in either unit, through filters, until each is removed", {
   tag: "@light",
 }, async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
   const { plot, svg, pick } = await openChart(page);
-  const compare = plot.getByRole("button", { name: "Add to compare" });
+  const compare = plot.locator(".plot-zoom").getByRole("button", { name: "Add to compare" });
   const listed = plot.getByRole("button", { name: /^Remove / });
   await expect(compare).toHaveAttribute("aria-disabled", "true");
   // By name, so a new bag never swaps one of them for another whose mark lies on its neighbour's.
@@ -791,7 +796,7 @@ test("up to five bags stay highlighted and listed in either unit, through filter
   await expect(svg.locator(".hot:has(text)")).toHaveCount(5);
   await pick.selectOption(six[0] ?? "");
   await expect(compare).toHaveCount(0);
-  await expect(plot.getByRole("button", { name: "Remove", exact: true })).toBeVisible();
+  await expect(plot.locator(".plot-zoom").getByRole("button", { name: "Remove", exact: true })).toBeVisible();
   await pick.selectOption(six[5] ?? "");
   await compare.click();
   await expect(listed).toHaveCount(5);
@@ -821,15 +826,26 @@ test("up to five bags stay highlighted and listed in either unit, through filter
   await expect(svg.locator(".hot")).toHaveCount(0);
 });
 
-test("the hint under Find a bag shows in full on a 320 px phone", { tag: "@once" }, async ({ page }) => {
+test("the details of a bag with one version show in full on a 320 px phone", { tag: "@once" }, async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 800 });
   // The device's own font stands in when Archivo is late, and can be wider.
   await page.route("**/*.woff2", (route) => route.abort());
   for (const list of LISTS) {
-    await openChart(page, `${list}#map`);
-    const hint = page.locator("#vplot output");
-    await expect(hint).toHaveText(/nearby bags\.$/);
-    expect(await hint.evaluate((el) => el.scrollHeight - el.clientHeight), list).toBe(0);
+    const { plot, pick } = await openChart(page, `${list}#map`);
+    await expect(plot.locator("output")).toHaveText(/nearby bags\.$/);
+    const one = await plot
+      .locator("[data-point]")
+      .evaluateAll((all) => all.find((g) => g.querySelectorAll(".build-dot").length === 1)?.getAttribute("data-point"));
+    await pick.selectOption(one ?? "");
+    const popup = plot.locator(".pop");
+    await expect(popup).toBeVisible();
+    const hidden = await popup.evaluate((el) =>
+      [el, ...el.querySelectorAll("*")].map((n) => [n.scrollHeight - n.clientHeight, n.scrollWidth - n.clientWidth]),
+    );
+    expect(
+      hidden.flat().filter((px) => px > 0),
+      list,
+    ).toEqual([]);
   }
 });
 
@@ -896,9 +912,9 @@ for (const list of LISTS)
       await fits();
       const pick = plot.locator("select");
       await pick.selectOption({ index: 3 });
-      await plot.getByRole("button", { name: "Add to compare" }).press("Enter");
+      await plot.locator(".plot-zoom").getByRole("button", { name: "Add to compare" }).press("Enter");
       await pick.selectOption({ index: 3 });
-      await expect(plot.getByRole("button", { name: "Remove", exact: true })).toBeVisible();
+      await expect(plot.locator(".plot-zoom").getByRole("button", { name: "Remove", exact: true })).toBeVisible();
       expect(await height(), `${width} px`).toBe(waiting);
       await fits();
       await page.unroute("**/listing-controls-*.js");
@@ -909,7 +925,7 @@ test("a zoomed comparison shows its focus and passes axe", async ({ page }) => {
   const { plot, svg, pick } = await openChart(page);
   for (const index of [2, 9]) {
     await pick.selectOption({ index });
-    await plot.getByRole("button", { name: "Add to compare" }).click();
+    await plot.locator(".plot-zoom").getByRole("button", { name: "Add to compare" }).click();
   }
   await plot.getByRole("button", { name: "Zoom in" }).focus();
   await page.keyboard.press("Enter");
@@ -924,7 +940,7 @@ test("a zoomed comparison shows its focus and passes axe", async ({ page }) => {
     "Move right",
   ]) {
     await page.keyboard.press("Tab");
-    const button = plot.getByRole("button", { name });
+    const button = plot.locator(".plot-zoom").getByRole("button", { name });
     await expect(button).toBeFocused();
     expect(await button.evaluate((el) => getComputedStyle(el).outlineStyle)).toBe("solid");
   }
