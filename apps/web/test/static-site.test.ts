@@ -540,7 +540,6 @@ const reviewedPhonePairs = [
   "tom-bihn-smart-alec-2 / topo-designs-klettersack-25l",
   "tom-bihn-smart-alec-2 / topo-designs-klettersack-25l",
   "tom-bihn-synapse-25 / topo-designs-rover-pack-tech-24-3l",
-  "tom-bihn-synapse-25 / ula-cicada-22l",
   "tom-bihn-synik-26 / tomtoc-urbanex-t77-26l",
   "topo-designs-daypack-classic-21-6l / topo-designs-rover-pack-classic-20l",
   "topo-designs-daypack-classic-21-6l / tortuga-superlite-daily",
