@@ -9,7 +9,7 @@ import { cardPages, gotoReady, paged, splitPages, watch } from "./ready.ts";
 
 /** The types whose page is reached from their heading on /bags, each with a volume filter that shows some of its bags. */
 const LISTS = [
-  { types: ["tote"], list: "totes", name: "Totes", title: "Totes", band: [20, 25] },
+  { types: ["tote"], list: "totes", name: "Totes", title: "Totes and totepacks", band: [20, 25] },
   {
     types: ["duffel", "weekender"],
     list: "duffels",
