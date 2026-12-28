@@ -547,6 +547,27 @@
   },
   {
     "file": "cold-section-links.spec.ts",
+    "title": "the chart of /slings?type=crossbody stays in place at 320 px in a wide font when its title is filled",
+    "tag": "phone-light",
+    "reason": "Sets 320x900 phone width only; the colour scheme changes no layout.",
+    "proof": "Run 28 Dec 2026: with the title's rule in plot.css left out it failed phone-light, the chart 20 px lower."
+  },
+  {
+    "file": "cold-section-links.spec.ts",
+    "title": "the chart of /backpacks/x-pac?build=structured&volume=20-30 stays in place at 360 px in a wide font when its title is filled",
+    "tag": "phone-light",
+    "reason": "Sets 360x900 phone width only; the colour scheme changes no layout.",
+    "proof": "Run 28 Dec 2026: with the title's rule in plot.css left out it failed phone-light, the chart 20 px lower."
+  },
+  {
+    "file": "cold-section-links.spec.ts",
+    "title": "the chart's title keeps its words whole at 320 px with the text size at 200%, and the chart stays in place",
+    "tag": "phone-light",
+    "reason": "Sets 320x900 phone width only; the colour scheme changes no layout.",
+    "proof": "Run 28 Dec 2026: with the title kept to the width beside the button it failed phone-light, its words cut into letters."
+  },
+  {
+    "file": "cold-section-links.spec.ts",
     "title": "/slings?type=crossbody#map stays in place at 320 px when its filters apply after paint",
     "tag": "phone-light",
     "reason": "Sets a 320x900 window itself; dark changes colour only.",
@@ -2861,6 +2882,20 @@
     "tag": "once",
     "reason": "Non-layout HTTP/console check: asserts 404 status & console error for unlisted photo; no viewport/theme rule.",
     "proof": "Expected: serve 200 instead of 404 for unlisted photo -> fails desktop-light."
+  },
+  {
+    "file": "reset-still.spec.ts",
+    "title": "Reset filters leaves the line a reader sees where it was on every list, with scroll anchoring auto",
+    "tag": "light",
+    "reason": "No own width, as the phone's panel is another height; dark changes colour only.",
+    "proof": "Run 28 Dec 2026: without the line held in Reset's click it failed desktop-light by up to 123 px and phone-light by up to 141 px."
+  },
+  {
+    "file": "reset-still.spec.ts",
+    "title": "Reset filters leaves the line a reader sees where it was on every list, with scroll anchoring none",
+    "tag": "light",
+    "reason": "No own width, as the phone's panel is another height; dark changes colour only.",
+    "proof": "Run 28 Dec 2026: without the line held in Reset's click it failed desktop-light by up to 123 px and phone-light by up to 141 px."
   },
   {
     "file": "scripts.spec.ts",

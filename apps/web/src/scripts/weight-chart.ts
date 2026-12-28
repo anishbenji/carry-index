@@ -57,16 +57,15 @@ async function load(root: Plot) {
   const svg = root.querySelector<SVGSVGElement>("svg.chart");
   const axes = root.querySelector(".touch-axes");
   if (!svg || !ui || !axes) return;
-  const [title, clear, , pick, held, out, tip, said] = ui.children as unknown as [
+  const [row, pick, held, out, tip, said] = ui.children as unknown as [
     HTMLElement,
-    HTMLButtonElement,
-    HTMLBRElement,
     HTMLSelectElement,
     HTMLElement,
     HTMLOutputElement,
     HTMLElement,
     HTMLElement,
   ];
+  const [title, clear] = row.children as unknown as [HTMLElement, HTMLButtonElement];
   const hint = out.textContent;
   const bar = ui.nextElementSibling as HTMLElement;
   const picture = root.querySelector("picture");
