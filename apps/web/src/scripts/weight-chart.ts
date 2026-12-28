@@ -134,7 +134,7 @@ async function load(root: Plot) {
       if (!g) continue;
       svg.classList.add("active");
       g.classList.add("hot");
-      g.parentNode?.appendChild(g);
+      g.parentNode?.append(g);
     }
     out.classList.toggle("pinned", id >= 0);
     const text = about(id) || (picks.size ? "" : hint);
@@ -148,7 +148,11 @@ async function load(root: Plot) {
   /** Shows the bag under the mouse. The popup waits first: a pointer on its way into it crosses other bags. */
   const over = (i: number) => (card ? card.over(i) : i !== hover && highlight(i));
   const select = (i: number) => {
-    if (i >= 0) void prepare();
+    if (i >= 0) {
+      // The next touch or wheel writes 1 here (boot.ts), and a popup that comes after it leaves the page where it is.
+      settings.t = settings.w = "2";
+      void prepare();
+    }
     chosen = i;
     pick.value = String(i);
     // A compared bag the filters leave out is on the chart but not in the picker.
@@ -358,7 +362,7 @@ async function load(root: Plot) {
     attributes: true,
     attributeFilter: ["data-theme", "data-units"],
   });
-  systemDark.addEventListener("change", redraw);
+  systemDark.onchange = redraw;
 }
 const root = document.querySelector<Plot>("#vplot");
 if (root)

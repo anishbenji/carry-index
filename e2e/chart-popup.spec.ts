@@ -591,6 +591,65 @@ test("on a phone a tap opens the panel clear of the bag, and a swipe down, × or
   await expect(popup).toBeHidden();
 });
 
+/** What a reader can be doing on a phone's page, or a small window's, when the first popup arrives. */
+const BUSY = {
+  "a finger on Add to compare": async (page: Page, at: Place) => {
+    const touch = await fingers(page);
+    await touch("touchStart", at);
+    return () => touch("touchEnd");
+  },
+  "the mouse on Add to compare": async (page: Page, at: Place) => {
+    await page.mouse.move(...at);
+    await page.mouse.down();
+    return () => page.mouse.up();
+  },
+  "a finger scrolling": async (page: Page, [x]: Place) => {
+    const touch = await fingers(page);
+    await touch("touchStart", [x, 500]);
+    for (let i = 1; i <= 6; i++) await touch("touchMove", [x, 500 - 10 * i]);
+    return () => touch("touchEnd");
+  },
+  "the wheel": async (page: Page) => {
+    await page.mouse.wheel(0, 40);
+    return async () => {};
+  },
+};
+/** Picks a bag low on the screen, where the panel covers it. The popup's file waits until `arrive` is called. */
+async function pickEarly(page: Page) {
+  const chart = await openChart(page);
+  const gate = Promise.withResolvers<void>();
+  await page.route(/\/assets\/popup-/, async (route) => {
+    await gate.promise;
+    await route.continue();
+  });
+  await page.touchscreen.tap(...(await mark(chart, MAX, 0.93)));
+  await expect(chart.pick.locator("option:checked")).toHaveText(MAX);
+  const arrive = async () => {
+    gate.resolve();
+    await expect(chart.popup).toBeVisible();
+  };
+  return { ...chart, arrive, dot: chart.plot.locator(".hot .build-dot").last() };
+}
+for (const [act, begin] of Object.entries(BUSY))
+  test(`the first popup leaves the page alone when it arrives under ${act}`, {
+    tag: "@phone-light",
+  }, async ({ page }) => {
+    const { plot, svg, popup, dot, arrive } = await pickEarly(page);
+    const compare = plot.locator(".plot-zoom").getByRole("button", { name: "Add to compare" });
+    const button = await still(compare);
+    const from = await page.evaluate(() => scrollY);
+    const end = await begin(page, [button.x + button.width / 2, button.y + button.height / 2]);
+    const onButton = act.endsWith("compare");
+    if (!onButton) await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(from);
+    const { y } = await still(svg);
+    await arrive();
+    expect((await still(svg)).y).toBe(y);
+    // The page had a reason to move: the panel covers the bag.
+    expect((await still(dot)).y).toBeGreaterThan((await still(popup)).y);
+    await end();
+    await expect(plot.getByRole("button", { name: `Remove ${MAX}` })).toHaveCount(onButton ? 1 : 0);
+  });
+
 test("with the panel open one finger still scrolls the page and two still pinch it", {
   tag: "@phone-light",
 }, async ({ page }) => {

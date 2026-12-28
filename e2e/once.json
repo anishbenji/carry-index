@@ -630,6 +630,34 @@
     "proof": "Run 28 Dec 2026: with the page always gliding it failed phone-light."
   },
   {
+    "file": "chart-popup.spec.ts",
+    "title": "the first popup leaves the page alone when it arrives under a finger on Add to compare",
+    "tag": "phone-light",
+    "reason": "The phone's panel only; dark changes no scrolling.",
+    "proof": "Run 29 Dec 2026: with the popup always clearing its bag it failed phone-light."
+  },
+  {
+    "file": "chart-popup.spec.ts",
+    "title": "the first popup leaves the page alone when it arrives under the mouse on Add to compare",
+    "tag": "phone-light",
+    "reason": "The phone's panel only; dark changes no scrolling.",
+    "proof": "Run 29 Dec 2026: with the popup always clearing its bag it failed phone-light."
+  },
+  {
+    "file": "chart-popup.spec.ts",
+    "title": "the first popup leaves the page alone when it arrives under a finger scrolling",
+    "tag": "phone-light",
+    "reason": "The phone's panel only; dark changes no scrolling.",
+    "proof": "Run 29 Dec 2026: with the popup always clearing its bag it failed phone-light."
+  },
+  {
+    "file": "chart-popup.spec.ts",
+    "title": "the first popup leaves the page alone when it arrives under the wheel",
+    "tag": "phone-light",
+    "reason": "The phone's panel only; dark changes no scrolling.",
+    "proof": "Run 29 Dec 2026: with the popup always clearing its bag it failed phone-light."
+  },
+  {
     "file": "chart.spec.ts",
     "title": "the chart's lines and marks take their colours and its text reads at 4.5:1, in the system scheme",
     "tag": "desktop",

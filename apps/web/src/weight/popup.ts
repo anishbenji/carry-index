@@ -333,7 +333,9 @@ export function popup(
     }
     // A phone turned upright leaves the card's place behind.
     box.removeAttribute("style");
-    const hidden = at && kept && fresh ? at.bottom + 24 + box.offsetHeight - innerHeight : 0;
+    // A late popup never moves the page under a reader who has done something since the pick, or holds a button down.
+    const free = settings.t !== "1" && settings.w !== "1" && !root.querySelector("button:active");
+    const hidden = at && kept && fresh && free ? at.bottom + 24 + box.offsetHeight - innerHeight : 0;
     if (hidden > 0) scrollBy({ top: hidden, behavior: still.matches ? "auto" : "smooth" });
   };
 
