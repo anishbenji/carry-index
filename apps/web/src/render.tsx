@@ -75,6 +75,15 @@ export function currentPath(page: StaticPage): string | undefined {
  */
 const TEXT_MARK = /<!--!\$-->/g;
 
+/** The airline summary's address and digest, and each bag's own counts and sizes as its page carries them. */
+export type AirlineData = VerifiedAsset & { own: Record<string, string> };
+
+function ownAirlines({ own }: AirlineData, slug: string): string {
+  const text = own[slug];
+  if (!text) throw new Error(`${slug}: no airline numbers for its page`);
+  return text;
+}
+
 /**
  * `latest` is the newest journal post, if there is one: the home page names it and every page's menu has Journal.
  * The footer links to the lead sections of the listings built for this catalogue. `fit` is the airline summary's
@@ -84,7 +93,7 @@ export function renderBody(
   page: StaticPage,
   latest?: Post,
   sections: readonly import("./directory.ts").TypeSection[] = [],
-  fit?: VerifiedAsset,
+  fit?: AirlineData,
 ): string {
   const usesFit =
     page.kind === "bag" || (page.kind === "backpacks" && page.fallback !== "compare" && page.models.some(showsFit));
@@ -110,6 +119,7 @@ export function renderBody(
             panels={page.panels}
             references={page.references}
             rank={page.rank}
+            airlines={fit && ownAirlines(fit, page.model.slug)}
           />
         ) : page.kind === "home" ? (
           <HomePage models={page.models} backpacks={page.backpacks} counts={page.counts} latest={latest} />

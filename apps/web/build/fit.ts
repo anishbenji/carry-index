@@ -64,13 +64,21 @@ export function fitAssets(path: string, css: { summary: string; rules: string })
     return { url: `/${file}`, integrity: `sha256-${hash.toString("base64")}` };
   }
   const { rows, bags }: Rules & { bags: Record<string, ReturnType<typeof unpack>["bag"]> } = exported("rules");
-  const parts = sizesFiles(Object.fromEntries(Object.entries(bags).map(([slug, v]) => [slug, packBag(v)])));
+  const packed = Object.fromEntries(Object.entries(bags).map(([slug, v]) => [slug, packBag(v)]));
+  const parts = sizesFiles(packed);
+  const models: Record<string, number[][][]> = exported("summary");
   const summary = asset("summary", {
     css: css.summary,
     words,
     rules: asset("rules", { help, css: css.rules, ...pack({ rows }) }),
     sizes: parts.map((part) => asset("sizes", part)),
-    models: exported("summary"),
+    models,
   });
-  return { files, summary };
+  const own = Object.fromEntries(
+    Object.entries(models).map(([slug, counts]) => [
+      slug,
+      JSON.stringify([counts, packed[slug]] satisfies [unknown, unknown]),
+    ]),
+  );
+  return { files, summary, own };
 }

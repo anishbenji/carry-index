@@ -1,4 +1,3 @@
-import { sizesFile } from "../../../../packages/deploy/src/airline-sizes.ts";
 import type { Bag, Pair, Piece, Row } from "./airlines.ts";
 import type { VerifiedAsset } from "./verified-asset.ts";
 import { add, adoptStyle, verifiedText } from "./verified-asset.ts";
@@ -143,7 +142,6 @@ export function initFit(): () => void {
   const el = box;
   const fit = document.querySelector("#fit") as HTMLDetailsElement;
   const panel = document.querySelector("#panel") as HTMLElement;
-  const slug = el.dataset.slug as string;
   const version = () => +(document.querySelector<HTMLInputElement>("[data-fit]:checked")?.dataset.fit ?? 0);
   // WebKit can retain a response even when its integrity check failed.
   let cache: RequestCache = "default";
@@ -168,7 +166,8 @@ export function initFit(): () => void {
     busy = true;
     try {
       summary ??= load(summaryAsset(document) as VerifiedAsset);
-      const { css, words, models, rules, sizes } = await summary;
+      const { css, words, rules } = await summary;
+      const [counts, bag] = JSON.parse(el.dataset.own as string);
       const draw = (counts: number[][]) => {
         repaint = bars(el, counts, words);
         repaint();
@@ -176,17 +175,13 @@ export function initFit(): () => void {
       if (!reset) {
         adoptStyle(document, css);
         add(el.nextElementSibling as HTMLElement, "p", words[4]);
-        reset = () => draw(models[slug][version()]);
+        reset = () => draw(counts[version()]);
         update();
       }
       if (fit.open) {
-        const [module, data, bags] = await Promise.all([
-          import("./airlines.ts"),
-          load(rules),
-          load(sizes[sizesFile(slug, sizes.length)]),
-        ]);
+        const [module, data] = await Promise.all([import("./airlines.ts"), load(rules)]);
         adoptStyle(document, data.css);
-        reset = module.default(panel, unpack(data, bags[slug]), version, add, draw, checkedDate, speaker, matching);
+        reset = module.default(panel, unpack(data, bag), version, add, draw, checkedDate, speaker, matching);
         return;
       }
     } catch {

@@ -409,8 +409,8 @@ it("leaves the rules file as it was when a bag is added, and changes only the on
         const raw = JSON.stringify(data);
         writeFileSync(join(`${exportPath}.fit`, `${kind}-${createHash("sha256").update(raw).digest("hex")}.json`), raw);
       }
-      const { files, summary } = fitAssets(exportPath, { summary: "", rules: "" });
-      return { files, ...JSON.parse(files.get(summary.url.slice(1)) as string) };
+      const { files, summary, own } = fitAssets(exportPath, { summary: "", rules: "" });
+      return { files, own, ...JSON.parse(files.get(summary.url.slice(1)) as string) };
     };
     const slugs = Array.from({ length: 20 }, (_, i) => `bag-${"x".repeat(i)}`);
     const before = built("before", slugs);
@@ -418,6 +418,7 @@ it("leaves the rules file as it was when a bag is added, and changes only the on
     expect(after.rules).toEqual(before.rules);
     const text = after.files.get(after.rules.url.slice(1)) as string;
     expect(new Set(Object.keys(JSON.parse(text)))).toEqual(new Set(["css", "help", "rows"]));
+    expect(after.own).toEqual({ ...before.own, "one-more-bag": before.own["bag-"] });
     const changed = (after.sizes as { url: string }[]).flatMap(({ url }, i) =>
       url === before.sizes[i].url ? [] : [i],
     );
@@ -427,6 +428,38 @@ it("leaves the rules file as it was when a bag is added, and changes only the on
     );
     expect(held).toHaveLength(slugs.length + 1);
     expect(new Set(held)).toEqual(new Set([...slugs, "one-more-bag"]));
+  } finally {
+    rmSync(base, { recursive: true, force: true });
+  }
+});
+
+it("gives each bag its own counts and sizes, version by version, for its page", () => {
+  const base = mkdtempSync(join(tmpdir(), "cj-fit-own-"));
+  try {
+    const exportPath = join(base, "site.catalogue.json");
+    mkdirSync(`${exportPath}.fit`);
+    const sizes = [
+      [[5000, 4000, 2500], 1500, "2026-12-19", "2026-12-19"],
+      [[5000, 4000, 2500], 1500, "2026-12-19", "2026-12-19"],
+      [[6000, 4000, 2500], 1700, "2026-12-19", "2026-12-20"],
+    ];
+    const counts = [[[1, 0, 0, 0]], [[1, 0, 0, 0]], [[0, 0, 1, 0]]];
+    for (const [kind, data] of Object.entries({
+      rules: { rows: [], bags: { sample: sizes, other: sizes.slice(2) } },
+      summary: { other: counts.slice(2), sample: counts },
+    })) {
+      const raw = JSON.stringify(data);
+      writeFileSync(join(`${exportPath}.fit`, `${kind}-${createHash("sha256").update(raw).digest("hex")}.json`), raw);
+    }
+    const { own } = fitAssets(exportPath, { summary: "", rules: "" });
+    const read = (slug: string) => {
+      const [ownCounts, bag] = JSON.parse(own[slug] as string);
+      const { bag: unpacked } = unpack({ rows: [], help: "" }, bag);
+      return [ownCounts, unpacked.map((v) => v && [v[0], v[1], v[2], v[3] ?? v[2]])];
+    };
+    expect(Object.keys(own)).toHaveLength(2);
+    expect(read("sample")).toEqual([counts, sizes]);
+    expect(read("other")).toEqual([counts.slice(2), sizes.slice(2)]);
   } finally {
     rmSync(base, { recursive: true, force: true });
   }

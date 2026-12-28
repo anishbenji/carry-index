@@ -596,7 +596,7 @@ export function staticSite(options: StaticSiteOptions): Plugin {
         combinedCss,
         pages,
         ...(sharing ? { images: sharing.images } : {}),
-        renderBody: (page) => renderPage(page, journal.posts[0], sections, fit?.summary),
+        renderBody: (page) => renderPage(page, journal.posts[0], sections, fit && { ...fit.summary, own: fit.own }),
         css,
         ...(homeSheet?.type === "asset" ? { homeCss: text(homeSheet.source) } : {}),
         ...(listingCss === undefined ? {} : { listingCss }),
