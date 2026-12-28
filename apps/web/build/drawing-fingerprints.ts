@@ -368,4 +368,5 @@ export const BODY_FINGERPRINTS: Readonly<Record<string, Readonly<Record<string, 
   "pioneer-carry-commuter-zip-wallet": { front: "a1faa7c1", back: "d23d3dac" },
   "pioneer-carry-global-pouch": { front: "a3f7e1bc" },
   "pioneer-carry-global-pouch-raide": { front: "5ab3a4a4", side: "e96c24f1" },
+  "heimplanet-transit-line-travel-pack-28l": { front: "2dd85d97", side: "5379c5a8", back: "130721f9" },
 };

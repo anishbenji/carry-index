@@ -368,6 +368,7 @@ export const DRAWINGS: Readonly<Record<string, string>> = {
   "pioneer-carry-commuter-zip-wallet": "pioneer-carry-commuter-zip-wallet",
   "pioneer-carry-global-pouch": "pioneer-carry-global-pouch",
   "pioneer-carry-global-pouch#pioneer-carry-global-pouch-raide": "pioneer-carry-global-pouch-raide",
+  "heimplanet-transit-line-travel-pack-28l": "heimplanet-transit-line-travel-pack-28l",
 };
 
 /** Required unless `BODY_CENTRES` declares one absent (`absentViews`). */
@@ -2087,6 +2088,11 @@ export const BODY_BOXES: Readonly<Record<string, BodyBoxes>> = {
     front: [56.2, 2519.8, [0, 0, 3690, 2576]],
     side: [51.3, 2521.5, [0, 0, 1585, 2576]],
   },
+  "heimplanet-transit-line-travel-pack-28l": {
+    front: [233, 3097, [842, 422, 2244, 3218]],
+    side: [273, 3309, [700, 86, 2504, 3438]],
+    back: [264, 3315, [680, 82, 2746, 3446]],
+  },
 };
 
 /** Where a view's width or depth line is centred: `[centre, width]`, the body's middle and the viewBox's width it was
@@ -2479,6 +2485,7 @@ export const BODY_CENTRES: Readonly<
   "pioneer-carry-commuter-zip-wallet": { front: [2267.2, 4530], side: null, back: [1251.8, 2529] },
   "pioneer-carry-global-pouch": { front: [1617.5, 3233], side: null, back: null },
   "pioneer-carry-global-pouch-raide": { front: [1962.7, 3690], side: [898.2, 1585] },
+  "heimplanet-transit-line-travel-pack-28l": { front: [1142, 2244], side: [1576, 2504], back: [1380, 2746] },
 };
 
 /** The views a set's `BODY_CENTRES` row declares it does not have. */

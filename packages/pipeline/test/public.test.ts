@@ -3287,6 +3287,9 @@ const approved: Record<string, { versions: string[]; comparison?: string }> = {
   "heimplanet/heimplanet-carry-essentials-commuter-pack-18l": {
     versions: ["heimplanet-carry-essentials-commuter-pack-18l-nylon"],
   },
+  "heimplanet/heimplanet-transit-line-travel-pack-28l": {
+    versions: ["heimplanet-transit-line-travel-pack-28l-dyecoshell"],
+  },
   "heimplanet/heimplanet-transit-line-daypack-24l": { versions: ["heimplanet-transit-line-daypack-24l-dyecoshell"] },
   "tomtoc/tomtoc-explorer-t21-10l": { versions: ["tomtoc-explorer-t21-10l-cordura-ballistic"] },
   "tomtoc/tomtoc-navigator-t24-7l": { versions: ["tomtoc-navigator-t24-7l-recycled-polyester"] },

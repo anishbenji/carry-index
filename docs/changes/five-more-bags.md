@@ -5,6 +5,7 @@
 - Pioneer Carry Commuter Zip Wallet in 3XD and 10XD, with its specs, sources and line drawings.
 - Pioneer Carry Global Pouch in 10XD, with its specs, sources and line drawings. Its limited RAIDE edition in white TX50 is a version of it, with its own weight, line drawings and photos.
 - Each new Pioneer Carry page says that its volume is our own estimate.
+- HEIMPLANET Transit Line Travel Pack 28L in Dyecoshell nylon, with its specs, sources and line drawings.
 
 ### Changed
 
