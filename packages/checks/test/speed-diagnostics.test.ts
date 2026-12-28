@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { PageTimes, TraceEvent } from "../src/speed-check.ts";
 import { analyzeTrace, evaluateSpeedPage } from "../src/speed-check.ts";
-import { diagnosticLines, largestPaints, paintLines } from "../src/speed-diagnostics.ts";
+import { diagnosticLines, paintLines } from "../src/speed-diagnostics.ts";
 
 const URL = "http://127.0.0.1:8828/backpacks";
 const FONT = "http://127.0.0.1:8828/assets/archivo-abc12345.woff2";
@@ -157,6 +157,7 @@ describe("the scored paint's own times and the objects laid out", () => {
     ["entries of another shape", [null, 3, {}]],
     ["no entry for that paint", PAINTS.slice(0, 1)],
     ["an entry without times", [{ size: 900, navigationId: 7 }]],
+    ["two entries for that paint", [...PAINTS, entry(900, 40, 52)]],
     ["times the page does not have", [entry(900, 0, Number.NaN)]],
   ])("are null with %s", (_, paints) => {
     expect(rows(paints)).toBe("speed-check: paint /backpacks [[1,null,null,null,null],[15,null]]");
@@ -167,6 +168,21 @@ describe("the scored paint's own times and the objects laid out", () => {
     expect(rows(PAINTS, bare)).toContain("[1,null,null,null,null]");
     const uncounted = TRACE.map((e) => (e.name === "Layout" ? { ...e, args: {} } : e));
     expect(rows(PAINTS, uncounted)).toContain("[1,58.2,70,null,null]");
+  });
+
+  it("come from the scored paint when another page's has the same time", () => {
+    const other = { ...candidate(80, 5000), pid: 2 };
+    expect(rows(PAINTS, [...TRACE, other])).toBe(rows(PAINTS));
+  });
+
+  it("are null when the start had to be worked out from the first paint", () => {
+    const load = { ...ev("loadEventStart", 60), args: { frame: "page" } };
+    const paint = { ...ev("firstContentfulPaint", 57), args: { frame: "page" } };
+    const lost = TRACE.slice(1);
+    expect(reading(PAINTS, [...lost, load]).startRecoveredFrom).toBe("load event");
+    expect(rows(PAINTS, [...lost, load])).toBe(rows(PAINTS));
+    expect(reading(PAINTS, [...lost, paint]).startRecoveredFrom).toBe("first paint");
+    expect(rows(PAINTS, [...lost, paint])).toContain("[1,null,null,null,null]");
   });
 
   it("change no other figure of the load, and no result", () => {
@@ -180,9 +196,5 @@ describe("the scored paint's own times and the objects laid out", () => {
       expect(reading(paints)).toMatchObject(plain);
       expect(result(paints)).toEqual(result(undefined));
     }
-  });
-
-  it("are null when the page cannot be asked", async () => {
-    expect(await largestPaints({ evaluate: () => Promise.reject(new Error("closed")) })).toBeNull();
   });
 });

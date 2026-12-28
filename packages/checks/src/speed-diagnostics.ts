@@ -1,4 +1,3 @@
-import type { Page } from "@playwright/test";
 import type { TraceEvent } from "./speed-check.ts";
 
 /** Some spans of a load: how many, their ms in all, and the longest as [start, length], in order of start. */
@@ -33,24 +32,6 @@ const toMs = (us: number): number => Number((us / 1000).toFixed(1));
 const countOf = (value: unknown): number => (typeof value === "number" && value >= 0 ? value : Number.NaN);
 const orNull = (value: number): number | null => (Number.isFinite(value) ? value : null);
 
-/** The page's largest-paint entries. Call it once the trace has ended. Never throws: null when there are none. */
-export async function largestPaints(page: Pick<Page, "evaluate">): Promise<unknown> {
-  try {
-    return await page.evaluate(
-      `new Promise((resolve) => {
-        setTimeout(() => resolve(null), 200);
-        new PerformanceObserver((list) =>
-          resolve(list.getEntries().map(({ size, navigationId, paintTime, presentationTime }) => ({
-            size, navigationId, paintTime, presentationTime,
-          }))),
-        ).observe({ type: "largest-contentful-paint", buffered: true });
-      })`,
-    );
-  } catch {
-    return null;
-  }
-}
-
 /** Reads what `analyzeTrace` has already picked out of a trace, on its clock. Never throws: null when it cannot. */
 export function loadDiagnostics(trace: {
   events: readonly TraceEvent[];
@@ -61,12 +42,13 @@ export function loadDiagnostics(trace: {
   paintTs: number;
   /** The page's own frame, when known. */
   frame: string | undefined;
-  /** When the page's own clock starts, and what `largestPaints` gave. */
+  /** The largest paint the check scores, the page's own entries for its largest paints, and when its clock starts. */
+  scored: TraceEvent | undefined;
   startTs: number;
   paints: unknown;
 }): LoadDiagnostics | null {
   try {
-    const { events, firstByteTs, paintTs } = trace;
+    const { events, firstByteTs, paintTs, scored, paints } = trace;
     const inPage = (frame: unknown) => trace.frame === undefined || frame === undefined || frame === trace.frame;
     const spans = (list: readonly TraceEvent[], keep: number, atLeastMs = 0): Spans => {
       const kept = list.flatMap(({ ts, dur = Number.NaN }) =>
@@ -101,14 +83,13 @@ export function loadDiagnostics(trace: {
       const finished = e.name === "ResourceFinish" && fonts.has(id) && dataOf(e, "didFail") !== true;
       if (finished && end >= firstByteTs && Number.isFinite(end)) fontResponseEndMs ??= toMs(end - firstByteTs);
     }
-    // Each new largest paint is larger than the one before, so its size tells it from the others.
-    const scored = events.findLast((e) => e.name === "largestContentfulPaint::Candidate" && e.ts === paintTs);
     const size = scored && dataOf(scored, "size");
     const navigation = scored && dataOf(scored, "performanceTimelineNavigationId");
-    const entry =
-      typeof size === "number" && typeof navigation === "number" && Array.isArray(trace.paints)
-        ? trace.paints.find((p) => field(p, "size") === size && field(p, "navigationId") === navigation)
-        : undefined;
+    const matches =
+      typeof size === "number" && typeof navigation === "number" && Array.isArray(paints)
+        ? paints.filter((p) => field(p, "size") === size && field(p, "navigationId") === navigation)
+        : [];
+    const entry = matches.length === 1 ? matches[0] : undefined;
     // The page counts from its start mark, which is on the trace's clock. It gives 0 for a time it does not have.
     const paintTsOf = (key: string) => trace.startTs + (countOf(field(entry, key)) || Number.NaN) * 1000;
     const drawnTs = paintTsOf("paintTime");
