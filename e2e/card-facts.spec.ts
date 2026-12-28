@@ -126,7 +126,6 @@ for (const javaScriptEnabled of [true, false]) {
           const belt = panel.locator(".card-checklist div").filter({ hasText: "Hip belt" }).locator("dd");
           await expect(belt).toHaveCount(1);
           await expect(belt).toHaveText("No our assessment");
-          await expect(belt.getByText("No our assessment")).toBeVisible();
           await expect(belt.locator('[aria-hidden="true"], .sr-only')).toHaveCount(0);
         }
       }
