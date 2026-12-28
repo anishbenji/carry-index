@@ -13,3 +13,4 @@
 - The polyester article adds the TX50 of the RAIDE edition.
 - Eighteen light bags are now listed as Ultralight: the Piorama Adjustable Bag A10, GORUCK Bullet Ruck Classic 15L, Able Carry Thirteen Daybag 13L, Osprey Daylite 13L, Osprey Daylite Plus 20L, Cotopaxi Allpa 18L Daypack, Bellroy Classic Backpack 20L, EVERGOODS MOUNTAIN Panel Loader 22L, Patagonia Black Hole Pack 25L, Almond Oak Travel Backpack V1 25L, Bellroy Venture Grab Pack 27L, Osprey Daylite Expandable Travel Pack 26+6, Cotopaxi Allpa 26L Daypack, Bellroy Lite Travel Pack 30L, Patagonia Black Hole Pack 32L, Osprey Daylite Carry-On Travel Pack 35, Bellroy Lite Travel Pack 38L and Osprey Daylite Carry-On Travel Pack 44.
 - Seven more light bags are now listed as Ultralight: the Topo Designs Commuter Backpack, Daypack Classic, Rover Pack Classic and Rover Pack Mini, TOM BIHN Synapse 25 and Smart Alec 2.0, and Fjällräven Räven 20.
+- The Db Weigh Lighter Backpack 25L no longer lists load lifters.
