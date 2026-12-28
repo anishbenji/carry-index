@@ -1,0 +1,1 @@
+No change to the site. The browser-test jobs have new shares, meant to keep them even now that the drawing test runs in more parts, and the tests of the live speed check finish sooner. The speed check's log now also gives, for each page load, two times of the largest paint it scores and how many objects the browser laid out before it was drawn. Limits and results are unchanged.
