@@ -1,5 +1,8 @@
 import { expect, test } from "@playwright/test";
-import { comparisonOf, gotoReady } from "./ready.ts";
+import { KEEP_DRAWING } from "./launch.ts";
+import { comparisonOf, gotoReady, inArchivo } from "./ready.ts";
+
+test.use({ launchOptions: { args: ["--font-render-hinting=none", KEEP_DRAWING] } });
 
 for (const path of ["/backpacks/uhmwpe", "/backpacks"]) {
   for (const [width, fallback] of [
@@ -24,6 +27,7 @@ for (const path of ["/backpacks/uhmwpe", "/backpacks"]) {
         await table.evaluate((box: HTMLElement) => {
           box.style.fontFamily = 'Verdana, "DejaVu Sans", sans-serif';
         });
+      else await inArchivo(page);
       const failures: string[] = [];
       for (const units of ["metric", "imperial"]) {
         await page.locator(`[data-units-set="${units}"]`).click();
