@@ -13,7 +13,7 @@ model:
   use:
   - edc
   - travel
-  build_class: structured
+  build_class: ultralight
   drawings:
   - file: drawings/patagonia-black-hole-pack-32l/sketch/patagonia-black-hole-pack-32l-sketch-front.svg
     kind: drawing

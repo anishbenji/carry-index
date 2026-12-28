@@ -7,7 +7,7 @@ model:
   sub_styles: [daypack]
   carry_modes: [backpack_straps, hand]
   use: [edc, travel]
-  build_class: structured
+  build_class: ultralight
   drawings:
   - file: drawings/osprey-daylite-plus-20l/sketch/osprey-daylite-plus-20l-sketch-front.svg
     kind: drawing

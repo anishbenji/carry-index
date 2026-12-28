@@ -296,6 +296,7 @@ export const DRAWINGS: Readonly<Record<string, string>> = {
   "aer-pro-brief": "aer-pro-brief",
   "aer-tech-brief": "aer-tech-brief",
   "aer-gym-tote-2": "aer-gym-tote-2",
+  "aer-simple-tote": "aer-simple-tote",
   "aer-simple-pouch": "aer-simple-pouch",
   "tomtoc-explorer-t21-10l": "tomtoc-explorer-t21-10l",
   "tomtoc-navigator-t24-7l": "tomtoc-navigator-t24-7l",
@@ -363,6 +364,11 @@ export const DRAWINGS: Readonly<Record<string, string>> = {
   "dsptch-mono-sling": "dsptch-mono-sling",
   "dsptch-rollpack-rnd-edition": "dsptch-rollpack-rnd-edition",
   "dsptch-slingpack-small": "dsptch-slingpack-small",
+  "pioneer-carry-safari-sling": "pioneer-carry-safari-sling",
+  "pioneer-carry-commuter-zip-wallet": "pioneer-carry-commuter-zip-wallet",
+  "pioneer-carry-global-pouch": "pioneer-carry-global-pouch",
+  "pioneer-carry-global-pouch#pioneer-carry-global-pouch-raide": "pioneer-carry-global-pouch-raide",
+  "heimplanet-transit-line-travel-pack-28l": "heimplanet-transit-line-travel-pack-28l",
 };
 
 /** Required unless `BODY_CENTRES` declares one absent (`absentViews`). */
@@ -1750,6 +1756,11 @@ export const BODY_BOXES: Readonly<Record<string, BodyBoxes>> = {
     side: [36, 315, [54, 46, 68, 321]],
     back: [23, 298, [9, 27, 429, 304]],
   },
+  "aer-simple-tote": {
+    front: [408, 960, [314, 99, 565, 980]],
+    side: [391, 965, [447, 96, 265, 985]],
+    back: [405, 960, [319, 99, 560, 980]],
+  },
   "aer-tech-brief": {
     front: [220, 881, [114, 145, 967, 898]],
     side: [204, 872, [371, 159, 403, 889]],
@@ -2063,6 +2074,24 @@ export const BODY_BOXES: Readonly<Record<string, BodyBoxes>> = {
     front: [23, 413, [27, 19, 310, 421]],
     side: [18, 420, [26, 32, 351, 448]],
     back: [24, 393, [20, 26, 363, 446]],
+  },
+  "pioneer-carry-safari-sling": {
+    front: [38, 1180, [172, 796, 2296, 1228]],
+    back: [950, 2272, [204, -40, 2296, 2320]],
+  },
+  "pioneer-carry-commuter-zip-wallet": {
+    front: [163.5, 2721, [-3, 51, 4530, 2883]],
+    back: [163.5, 2721, [-3, 51, 4530, 2883]],
+  },
+  "pioneer-carry-global-pouch": { front: [18, 2560, [0, 0, 3233, 2576]] },
+  "pioneer-carry-global-pouch-raide": {
+    front: [56.2, 2519.8, [0, 0, 3690, 2576]],
+    side: [51.3, 2521.5, [0, 0, 1585, 2576]],
+  },
+  "heimplanet-transit-line-travel-pack-28l": {
+    front: [233, 3097, [842, 422, 2244, 3218]],
+    side: [273, 3309, [700, 86, 2504, 3438]],
+    back: [264, 3315, [680, 82, 2746, 3446]],
   },
 };
 
@@ -2383,6 +2412,7 @@ export const BODY_CENTRES: Readonly<
   "aer-gym-tote-2": { front: [365, 737], side: [178, 355], back: [373, 746] },
   "aer-pro-brief": { front: [434, 865], side: [139, 362], back: [437, 873] },
   "aer-simple-pouch": { front: [207, 433], side: [34, 68], back: [222, 429] },
+  "aer-simple-tote": { front: [284, 565], side: [140, 265], back: [280, 560] },
   "aer-tech-brief": { front: [493, 967], side: [201, 403], back: [463, 949] },
   "aer-tech-sling-3": { front: [439, 865], side: [232, 369], back: [449, 881] },
   "gossamer-gear-aero-jet": { front: [410, 811], side: null, back: [477, 964] },
@@ -2451,6 +2481,11 @@ export const BODY_CENTRES: Readonly<
   "tom-bihn-synik-22": { front: [443, 887], side: [160, 405], back: [670, 1299] },
   "tom-bihn-synik-26": { front: [508, 1016], side: null, back: [281, 553] },
   "tom-bihn-techonaut-45": { front: [152, 310], side: [206, 351], back: [189, 363] },
+  "pioneer-carry-safari-sling": { front: [1342, 2296], side: null, back: [1196, 2296] },
+  "pioneer-carry-commuter-zip-wallet": { front: [2267.2, 4530], side: null, back: [2262.8, 4530] },
+  "pioneer-carry-global-pouch": { front: [1617.5, 3233], side: null, back: null },
+  "pioneer-carry-global-pouch-raide": { front: [1962.7, 3690], side: [898.2, 1585] },
+  "heimplanet-transit-line-travel-pack-28l": { front: [1142, 2244], side: [1576, 2504], back: [1380, 2746] },
 };
 
 /** The views a set's `BODY_CENTRES` row declares it does not have. */
@@ -2630,6 +2665,10 @@ export const BODY_EDGES: Readonly<Record<string, BodyEdges>> = {
   "tom-bihn-pilot": [35, 1320],
   "tom-bihn-side-effect": [160, 1805],
   "tom-bihn-side-hustle": [165, 1480],
+  "pioneer-carry-safari-sling": [406, 2278],
+  "pioneer-carry-commuter-zip-wallet": [163.5, 4371],
+  "pioneer-carry-global-pouch": [17.3, 3204.4],
+  "pioneer-carry-global-pouch-raide": [284.7, 3641.5],
 };
 
 /** Throws unless the body's edges stand either side of its recorded middle, evenly to within 1 % of its width. */

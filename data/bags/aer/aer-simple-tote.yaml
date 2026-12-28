@@ -1,0 +1,166 @@
+model:
+  id: aer-simple-tote
+  brand: aer
+  label: Simple Tote
+  family: Simple Tote
+  category: tote
+  carry_modes:
+    - shoulder
+    - hand
+  use:
+    - edc
+  build_class: ultralight
+  drawings:
+  - file: drawings/aer-simple-tote/sketch/aer-simple-tote-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/aer-simple-tote/sketch/aer-simple-tote-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/aer-simple-tote/sketch/aer-simple-tote-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/aer-simple-tote/sketch/aer-simple-tote-sketch-side.svg
+    kind: drawing
+    view: side
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews:
+    - source: pack-hacker-aer-simple-tote
+      covers: Useful outside pockets; the open top does not stop theft. Earns affiliate commission.
+      used_for: []
+  pitch:
+    text: "A light tote for days out in town."
+    basis: ours
+    decided: '2026-12-27'
+    source: aer-simple-tote
+variants:
+  - id: aer-simple-tote-ultra-400x
+    name: Simple Tote
+    short_name: Ultra
+    page: aer-simple-tote
+    link:
+      url: https://aersf.com/products/simple-tote
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell:
+        - ultra-400x
+      shell_as_written: Ultra400X exterior by Challenge Sailcloth
+      other: YKK® waterproof zippers, Fidlock® magnetic V-BUCKLE
+    volume_l: 14
+    weight_g: 227
+    dims_cm:
+      h: 38
+      w: 33
+      d: 7.5
+    as_written:
+      weight: 0.5 lbs
+      volume: 14 L
+      dims: 'Height: 15" (38 cm) Width: 13" (33 cm) Depth: 3" (7.5 cm)'
+    price:
+      amount: 139
+      currency: USD
+      seller: aer
+    colourways:
+      - name: Black
+      - name: White
+    made_in: China
+    warranty: Lifetime warranty against defects in materials and workmanship
+    checks:
+      - date: '2026-12-11'
+        source: aer-simple-tote
+        basis: page
+        method: Maker product page, US store
+        fields:
+          - name
+          - fabric.shell
+          - volume_l
+          - weight_g
+          - dims_cm
+          - colourways
+          - price
+      - date: '2026-12-27'
+        source: rushfaster-aer-simple-tote
+        basis: page
+        method: Retailer product specification
+        fields:
+          - made_in
+      - date: '2026-12-11'
+        source: aer-warranty
+        basis: page
+        method: Brand-wide warranty page
+        fields:
+          - warranty
+      - date: '2026-12-27'
+        source: aer-simple-tote
+        basis: page
+        method: Stock on the maker's US product page
+        fields:
+          - colourways
+        note: Both colours were in stock on 27 Dec 2026.
+    units:
+      weight:
+        metric:
+          g: 227
+          from: converted
+        imperial:
+          lb: 0.5
+          from: maker
+      dims:
+        metric:
+          cm:
+            - 38
+            - 33
+            - 7.5
+          from: maker
+        imperial:
+          in:
+            - 15
+            - 13
+            - 3
+          from: maker
+    card:
+      opens:
+        value: top
+        words: Open top, magnetic buckle
+        basis: page
+        source: aer-simple-tote
+        read: '2026-12-11'
+        quote: Adjustable strap with Fidlock® magnetic V-BUCKLE
+      laptop_access: null
+      laptop_fits: null
+      zips:
+        - words: YKK waterproof zips
+          basis: page
+          source: aer-simple-tote
+          read: '2026-12-11'
+          quote: YKK® waterproof zippers
+      max_load: null
+      hip_belt: null
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets: null
+      hidden_pocket: null
+      luggage_pass_through: null
+features:
+  - id: aer-simple-tote-feature
+    text: "Drain holes let water escape from the front pockets when you put wet gear inside."
+    scope: design
+    status: approved
+    sources:
+      - pack-hacker-aer-simple-tote
+    applies_to:
+      - aer-simple-tote-ultra-400x
+claims: []

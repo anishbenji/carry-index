@@ -7858,6 +7858,24 @@ nomads-nation-aer-gym-tote-2:
   publisher: Nomads Nation
   archived: null
   last_ok: '2026-12-27'
+aer-simple-tote:
+  url: https://aersf.com/products/simple-tote
+  kind: maker-page
+  publisher: Aer
+  archived: null
+  last_ok: '2026-12-27'
+rushfaster-aer-simple-tote:
+  url: https://rushfaster.com.au/products/aer-simple-tote-ultra
+  kind: retailer
+  publisher: Rushfaster
+  archived: null
+  last_ok: '2026-12-27'
+pack-hacker-aer-simple-tote:
+  url: https://www.packhacker.com/travel-gear/aer/simple-tote/
+  kind: review
+  publisher: Pack Hacker
+  archived: null
+  last_ok: '2026-12-27'
 aer-simple-pouch:
   url: https://aersf.com/products/simple-pouch
   kind: maker-page
@@ -8818,5 +8836,65 @@ dsptch-slingpack-small-rnd-edition-x-pac-x50-light-army:
   url: https://www.dsptch.com/products/slingpack-small-rnd-edition-x-pac-x50-light-army
   kind: maker-page
   publisher: DSPTCH
+  archived: null
+  last_ok: '2026-12-27'
+pioneer-carry-safari-sling:
+  url: https://pioneercarry.com/products/safari-sling
+  kind: maker-page
+  publisher: Pioneer Carry
+  archived: null
+  last_ok: '2026-12-27'
+pack-hacker-pioneer-safari-sling:
+  url: https://www.packhacker.com/travel-gear/pioneer/safari-sling/
+  kind: review
+  publisher: Pack Hacker
+  archived: null
+  last_ok: '2026-12-27'
+pioneer-carry-commuter-zip-wallet:
+  url: https://pioneercarry.com/products/commuter-zip-wallet
+  kind: maker-page
+  publisher: Pioneer Carry
+  archived: null
+  last_ok: '2026-12-27'
+pack-hacker-pioneer-commuter-zip-wallet:
+  url: https://www.packhacker.com/travel-gear/pioneer/commuter-zip-wallet/
+  kind: review
+  publisher: Pack Hacker
+  archived: null
+  last_ok: '2026-12-27'
+pioneer-carry-materials:
+  url: https://pioneercarry.com/pages/materials
+  kind: maker-page
+  publisher: Pioneer Carry
+  archived: null
+  last_ok: '2026-12-27'
+pioneer-carry-global-pouch:
+  url: https://pioneercarry.com/products/global-pouch
+  kind: maker-page
+  publisher: Pioneer Carry
+  archived: null
+  last_ok: '2026-12-25'
+pioneer-carry-global-pouch-raide:
+  url: https://web.archive.org/web/20260318185536/https://pioneercarry.com/products/global-pouch
+  kind: maker-page
+  publisher: Pioneer Carry
+  archived: null
+  last_ok: '2026-12-25'
+urban-cred-pioneer-global-pouch-raide:
+  url: https://urbancred.com/products/global-pouch-raide-x-pioneer-limited-edition
+  kind: retailer
+  publisher: Urban Cred
+  archived: null
+  last_ok: '2026-12-25'
+pack-hacker-pioneer-global-pouch:
+  url: https://www.packhacker.com/travel-gear/pioneer/global-pouch/
+  kind: review
+  publisher: Pack Hacker
+  archived: null
+  last_ok: '2026-12-25'
+heimplanet-transit-line-travel-pack-28l:
+  url: https://en.heimplanet.com/products/taschen-transit-line-travel-pack-28-black?country=US
+  kind: maker-page
+  publisher: HEIMPLANET
   archived: null
   last_ok: '2026-12-27'

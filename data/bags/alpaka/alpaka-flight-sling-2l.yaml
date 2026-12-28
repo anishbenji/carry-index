@@ -11,7 +11,7 @@ model:
   use:
   - edc
   - travel
-  build_class: structured
+  build_class: ultralight
   drawings:
   - file: drawings/alpaka-flight-sling-2l/sketch/alpaka-flight-sling-2l-sketch-front.svg
     kind: drawing

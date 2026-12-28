@@ -11,7 +11,7 @@ model:
   use:
     - edc
     - travel
-  build_class: structured
+  build_class: ultralight
   drawings:
   - file: drawings/tom-bihn-smart-alec-2/sketch/tom-bihn-smart-alec-2-sketch-front.svg
     kind: drawing
