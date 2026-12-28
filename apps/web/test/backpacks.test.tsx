@@ -328,7 +328,7 @@ describe("backpack listing", () => {
       dispose();
       return links;
     };
-    const ultraCard = ["ULTRA 200 / ULTRA 400", "/fabrics/ultra#generations"];
+    const ultraCard = ["ULTRA", "/fabrics/ultra#generations"];
     expect(cards([ultra])).toEqual([ultraCard]);
     for (const style of ["5.0 oz Dyneema Composite Fabric", "Example Dyneema Composite Fabric"])
       expect(cards([ultra, shelled("dcf-pack", style, "Dyneema Composite")]), style).toEqual([

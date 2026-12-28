@@ -432,18 +432,11 @@ export const FAMILIES: readonly {
   families?: readonly string[];
 }[] = [
   {
-    name: "ULTRA 200 / ULTRA 400",
+    name: "ULTRA",
     ...noteLink("ultra", "#generations"),
-    text: "200- or 400-denier face. The TX grades add a 70-denier recycled-polyester ripstop backer. On 23 Oct 2026, Challenge said the backer improves durability and helps hold stitches. It listed the same tear and abrasion figures for ULTRA 200X and ULTRA 200TX, and for ULTRA 400X and ULTRA 400TX.",
+    text: "200-, 400- or 800-denier face. The TX grades add a 70-denier recycled-polyester ripstop backer. On 23 Oct 2026, Challenge said the backer improves durability and helps hold stitches. It listed the same tear and abrasion figures for ULTRA 200X and ULTRA 200TX, and for ULTRA 400X and ULTRA 400TX.",
     fabric: "uhmwpe",
-    styles: ["ULTRA 200X", "ULTRA 200TX", "ULTRA 400", "ULTRA 400X", "ULTRA 400TX"],
-  },
-  {
-    name: "ULTRA 800",
-    ...noteLink("ultra", "#generations"),
-    text: "An 800-denier face woven from UHMWPE and high-tenacity polyester, bonded to a film. The first ULTRA fabrics, sold around 2021–22, have no diagonal cross-ply yarns. The X styles added them in 2023, with a thicker film.",
-    fabric: "uhmwpe",
-    styles: ["ULTRA 800"],
+    styles: ["ULTRA 200X", "ULTRA 200TX", "ULTRA 400", "ULTRA 400X", "ULTRA 400TX", "ULTRA 800"],
   },
   {
     name: "ALUULA Graflyte",
