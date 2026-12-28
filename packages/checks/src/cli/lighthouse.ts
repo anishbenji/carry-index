@@ -1,6 +1,6 @@
 import { closeSync, mkdirSync, mkdtempSync, openSync, readdirSync, readFileSync, rmSync, statSync } from "node:fs";
 import { createServer } from "node:net";
-import { tmpdir } from "node:os";
+import { cpus, tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { readPhotos } from "../../../pipeline/src/catalogue.ts";
 import type { LighthousePage, RunMetrics } from "../lighthouse.ts";
@@ -23,6 +23,7 @@ import {
   liveServerResponseRuleApplies,
   loadBaseSite,
   loadedRequests,
+  loadSummaryLines,
   navigationDiagnosticLines,
   pagesToMeasure,
   parseLighthouseArgs,
@@ -44,6 +45,7 @@ import { LIVE_REQUEST_TIMEOUT_MS, liveClock, rawFetch } from "../live-size.ts";
 import type { GroupProcess } from "../process-group.ts";
 import { spawnGroup } from "../process-group.ts";
 import { siteSnapshot, WARN_REASON_LABELS } from "../site-fingerprint.ts";
+import { printDiagnostics } from "../speed-diagnostics.ts";
 import { REPO_ROOT } from "./root.ts";
 
 /**
@@ -657,6 +659,14 @@ try {
         ? `passed with ${warnings.length} speed-budget warning(s) (${summaryLabel})`
         : "every check passed";
   console.log(`lighthouse: ${summary} in ${elapsed} s`);
+  if (live !== undefined) {
+    printDiagnostics(() =>
+      [
+        `lighthouse: processor ${cpus()[0]?.model.trim() || "unknown"}`,
+        ...outcomes.flatMap((o) => loadSummaryLines(o.page, o.runs, siteDir)),
+      ].map(printable),
+    );
+  }
 } catch (error) {
   console.error(printable(redactUrls(`lighthouse: ${error instanceof Error ? error.message : String(error)}`)));
 } finally {

@@ -14,6 +14,8 @@ const plan = JSON.parse(readFileSync(process.env.FAKE_LIGHTHOUSE_PLAN ?? "", "ut
   judged: unknown[];
   /** What hangs, if anything: the server never answers, the warm-up load never ends, or only the stop never ends. */
   hangs?: "start" | "load" | "stop";
+  /** Whether making the load summaries throws. */
+  breaksSummary?: true;
 };
 
 /** With a hang, a second takes a millisecond until the warm-up server is told to stop, so no test waits out a limit. */
@@ -107,6 +109,15 @@ const SWAPS = [
     "export function rawFetch(",
     "export const rawFetch = fakes.rawFetch;\nfunction _real(",
   ),
+  ...(plan.breaksSummary
+    ? [
+        swap(
+          /[\\/]src[\\/]lighthouse\.ts$/,
+          "export function loadSummaryLines(",
+          'export const loadSummaryLines = () => { throw new Error("broken"); };\nfunction _real(',
+        ),
+      ]
+    : []),
 ];
 plugin({
   name: "fake-lighthouse-run",

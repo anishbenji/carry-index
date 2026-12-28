@@ -3,6 +3,8 @@ import type { Browser } from "@playwright/test";
 import { chromium } from "@playwright/test";
 import type { LighthousePage } from "./lighthouse.ts";
 import { journalPost, LIGHTHOUSE_PAGES, pagesToMeasure } from "./lighthouse.ts";
+import type { LoadDiagnostics } from "./speed-diagnostics.ts";
+import { loadDiagnostics } from "./speed-diagnostics.ts";
 
 /**
  * Frozen calibration and budget constants (AWS `ubuntu-24.04` reference `tdur` medians).
@@ -74,6 +76,7 @@ export interface RawTraceReading {
   /** What the page's start was worked out from when the trace had no start mark for it; null when it had one. */
   startRecoveredFrom: StartAnchor | null;
   figures: LoadFigures;
+  diagnostics?: LoadDiagnostics | null;
 }
 
 /**
@@ -545,6 +548,14 @@ export function analyzeTrace(
       jsFromControlsMs: fromControls.jsMs,
       controlsOwnJsMs: workBeforePaint(controlsEvalTs, controlsSpans).jsMs,
     },
+    diagnostics: loadDiagnostics({
+      events,
+      complete,
+      topTasks,
+      firstByteTs: ttfbTs,
+      paintTs: effectiveLcpTs,
+      frame: pageTimes?.mainFrameId,
+    }),
   };
 }
 

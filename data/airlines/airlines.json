@@ -11480,12 +11480,16 @@
     25
    ],
    "l": null,
-   "kg": 10,
+   "kg": 12,
    "units": {
     "printed": {
-     "d": null,
+     "d": [
+      "metric"
+     ],
      "l": null,
-     "kg": null
+     "kg": [
+      "metric"
+     ]
     },
     "d_in": [
      21.7,
@@ -11493,12 +11497,12 @@
      9.8
     ],
     "l_in": null,
-    "lb": 22,
+    "lb": 26.5,
     "converted": [
      "d_in",
      "lb"
     ],
-    "read": "2026-11-14",
+    "read": "2026-12-28",
     "from": "quote"
    }
   },
@@ -11506,7 +11510,7 @@
    "d": [
     45,
     35,
-    25
+    20
    ],
    "l": null,
    "kg": null,
@@ -11523,14 +11527,14 @@
     "d_in": [
      17.7,
      13.8,
-     9.8
+     7.9
     ],
     "l_in": null,
     "lb": null,
     "converted": [
      "d_in"
     ],
-    "read": "2026-11-14",
+    "read": "2026-12-28",
     "from": "quote"
    }
   },
@@ -11540,10 +11544,10 @@
    "pi": [],
    "gen": []
   },
-  "src": "https://www.skyairline.com/en/unitedstates/equipaje",
-  "v": "2026-11-10",
+  "src": "https://www.skyairline.com/es/chile/equipaje",
+  "v": "2026-12-28",
   "seed": "August 28, 2025",
-  "quote": "to pay for it, and it will be sent to the hold. Dimensions 25 x 35 x 45 cm, including wheels, pockets, and handles. Dimensions 25 x 35 x 45 cm, including wheels, pockets, and handles. Considerations for your handbag Ver"
+  "quote": "Dimensiones 45x35x20 cm … Dimensiones 25x35x55 cm … Su peso no debe superar los 12 kg."
  },
  {
   "n": "Skymark Airlines",
