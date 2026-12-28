@@ -2081,7 +2081,7 @@ export const BODY_BOXES: Readonly<Record<string, BodyBoxes>> = {
   },
   "pioneer-carry-commuter-zip-wallet": {
     front: [163.5, 2721, [-3, 51, 4530, 2883]],
-    back: [207, 1471.5, [1752, 735, 2529, 1692], 10.6],
+    back: [163.5, 2721, [-3, 51, 4530, 2883]],
   },
   "pioneer-carry-global-pouch": { front: [18, 2560, [0, 0, 3233, 2576]] },
   "pioneer-carry-global-pouch-raide": {
@@ -2482,7 +2482,7 @@ export const BODY_CENTRES: Readonly<
   "tom-bihn-synik-26": { front: [508, 1016], side: null, back: [281, 553] },
   "tom-bihn-techonaut-45": { front: [152, 310], side: [206, 351], back: [189, 363] },
   "pioneer-carry-safari-sling": { front: [1342, 2296], side: null, back: [1196, 2296] },
-  "pioneer-carry-commuter-zip-wallet": { front: [2267.2, 4530], side: null, back: [1251.8, 2529] },
+  "pioneer-carry-commuter-zip-wallet": { front: [2267.2, 4530], side: null, back: [2262.8, 4530] },
   "pioneer-carry-global-pouch": { front: [1617.5, 3233], side: null, back: null },
   "pioneer-carry-global-pouch-raide": { front: [1962.7, 3690], side: [898.2, 1585] },
   "heimplanet-transit-line-travel-pack-28l": { front: [1142, 2244], side: [1576, 2504], back: [1380, 2746] },
