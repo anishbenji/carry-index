@@ -48,7 +48,7 @@ The standard [Allpa 18L](/bags/cotopaxi-allpa-18l-daypack) uses recycled 840D ba
 - **840D ballistic nylon 6:** a balanced ballistic weave with a PU back, for CIVIC shells, duffels and slings *(maker claim)* [^26].
 - **420D high-tenacity nylon:** for travel and mountain shells and CIVIC linings *(maker claim)* [^26]. It is nylon 6 in Solution Dyed Black and nylon 6,6 in the other colours *(maker claim)* [^27][^28][^29][^30]. The CIVIC Travel Bag [35L](/bags/evergoods-civic-travel-bag-35l) comes only in Solution Dyed Black, so it is nylon 6 *(maker claim)* [^27].
 - **210D high-tenacity nylon 6,6:** for cubes, linings and the shell of the MOUNTAIN Panel Loader *(maker claim)* [^26][^31].
-- **EVERGOODS 420D nylon 6 with light-coloured laminate:** a solution-dyed black nylon *(maker claim)* [^32].
+- **420D nylon 6 with light-coloured laminate:** a solution-dyed black nylon *(maker claim)* [^32].
 
 In 2019 Carryology reported that EVERGOODS uses INVISTA's nylon 6,6 without the CORDURA label [^33].
 
