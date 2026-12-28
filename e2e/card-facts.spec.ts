@@ -115,7 +115,7 @@ for (const javaScriptEnabled of [true, false]) {
     });
 
     test("Civic 26L hip belt has a visible cross and a spoken answer", async ({ page }) => {
-      for (const path of ["/bags/evergoods-civic-travel-bag-26l", "/backpacks/uhmwpe"]) {
+      for (const path of ["/bags/evergoods-civic-travel-bag-26l", "/backpacks/uhmwpe/page/2"]) {
         await page.goto(path);
         const card = page.locator(
           path.startsWith("/bags/") ? ".spec-sheet > .card" : "#bag-evergoods-civic-travel-bag-26l",
