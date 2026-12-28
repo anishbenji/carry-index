@@ -111,6 +111,7 @@ test.each(["pass", "header", "noindex", "stale", "fragment", "query", "location"
             const hash = fault === "location" && url.pathname === "/packs/" ? "" : "#backpacks";
             return new Response(null, { status: 302, headers: { location: `/bags${query}${hash}` } });
           }
+          if (url.pathname === "/bags/page/2") return new Response("", { status: 404 });
           if (url.pathname === "/backpacks/page/2") return new Response("", { status: fault === "404" ? 200 : 404 });
           const headers = new Headers();
           for (const line of MINIMAL_HEADERS.split("\n").filter((line) => line.startsWith("  "))) {
@@ -130,6 +131,7 @@ test.each(["pass", "header", "noindex", "stale", "fragment", "query", "location"
           "/packs/",
           "/uhmwpe-backpacks",
           "/uhmwpe-backpacks/",
+          "/bags/page/2",
           "/backpacks/page/2",
         ]);
       } else await expect(run).rejects.toThrow();
@@ -138,6 +140,46 @@ test.each(["pass", "header", "noindex", "stale", "fragment", "query", "location"
     }
   },
 );
+
+test.each([
+  ["to another numbered page of /bags", "/totes /bags/page/2#totes 302\n", true],
+  ["back to the first page of /bags", "/totes /bags#totes 302\n", true],
+  ["to another type", "/totes /bags/page/2#duffels 302\n", false],
+  ["to a page 1", "/totes /bags/page/1#totes 302\n", false],
+  ["to a page 0", "/totes /bags/page/0#totes 302\n", false],
+  ["to a page 02", "/totes /bags/page/02#totes 302\n", false],
+  ["below a numbered page", "/totes /bags/page/2/x#totes 302\n", false],
+  ["to another list", "/totes /slings/page/2#totes 302\n", false],
+])("main's address of a type may move %s: %s", async (_, rule, passes) => {
+  const site = minimalSite({ _redirects: rule });
+  try {
+    const body = '<main id="backpacks"></main>';
+    for (const path of ["index", "bags", "bags/page/2", "backpacks", "bags/aer-city-pack-2", "fabrics/ultra"])
+      writeTree(site.root, { [`${path}.html`]: body });
+    for (const id of ["uhmwpe", "nylon", "x-pac", "canvas", "ecopak"])
+      writeTree(site.root, { [`backpacks/${id}.html`]: body });
+    const run = smoke(
+      site.root,
+      "https://example.com",
+      async (url) => {
+        const [path = "", target = ""] = rule.split(" ");
+        if (url.pathname.startsWith(path))
+          return new Response(null, { status: 302, headers: { location: target.replace("#", `${url.search}#`) } });
+        if (!existsSync(join(site.root, `${url.pathname === "/" ? "index" : url.pathname}.html`)))
+          return new Response(null, { status: 404 });
+        const headers = new Headers({ "x-robots-tag": "noindex" });
+        for (const line of MINIMAL_HEADERS.split("\n").filter((line) => line.startsWith("  ")))
+          headers.set(line.slice(2, line.indexOf(":")), line.slice(line.indexOf(":") + 2));
+        return new Response(body, { headers });
+      },
+      rule.includes("/page/") ? "/totes /bags#totes 302\n" : "/totes /bags/page/3#totes 302\n",
+    );
+    if (passes) expect(await run).toBe(1);
+    else await expect(run).rejects.toThrow("missing short-address redirect from main");
+  } finally {
+    site.cleanup();
+  }
+});
 
 const PASSES = ["pass", "numbered", "shrunk", "totes", "duffels"];
 test.each([

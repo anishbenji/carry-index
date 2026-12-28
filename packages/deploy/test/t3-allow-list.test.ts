@@ -159,6 +159,31 @@ describe("T3 only allow-listed files upload", () => {
     }
   });
 
+  test("T3 /bags takes numbered pages from 2 up, and nothing else below it or below another list", async () => {
+    expect(
+      await problemsFor({ "bags/page/2.html": HTML, "bags/page/9.html": HTML, "bags/page/10.html": HTML }),
+    ).toEqual([]);
+    const refused = [
+      "backpacks/leather/page/2.html",
+      "bags/compare/2.html",
+      "bags/page/-2.html",
+      "bags/page/0.html",
+      "bags/page/02.html",
+      "bags/page/1.html",
+      "bags/page/2/index.html",
+      "bags/page/2/x.html",
+      "bags/page/2x.html",
+      "bags/page/two.html",
+      "bags/totes/page/2.html",
+      "fabrics/page/2.html",
+      "journal/page/2.html",
+      "x/bags/page/2.html",
+    ];
+    expect(await problemsFor(Object.fromEntries(refused.map((path) => [path, HTML])))).toEqual(
+      refused.map((path) => ({ path, rule: "no-matching-row" })),
+    );
+  });
+
   test("T3 the reviewed WOFF2 font in assets/ is accepted (ADR-0050: one self-hosted font file)", async () => {
     expect(await problemsFor({ "assets/example-latin-AbCd_9-z.woff2": REVIEWED_FONT })).toEqual([]);
   });
