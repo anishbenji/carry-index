@@ -16,4 +16,5 @@
 - Two light slings are now listed as Ultralight: the Osprey Daylite Sling and Patagonia Atom Sling 8L.
 - Three more light slings are now listed as Ultralight: the Bellroy Venture Ready Sling 2.5L, Able Carry Core Sling Mini and ALPAKA Flight Sling 2L.
 - The Bellroy Lite Tech Kit is now listed as Ultralight.
+- The TOM BIHN Pilot is now listed as Ultralight.
 - The Db Weigh Lighter Backpack 25L no longer lists load lifters.
