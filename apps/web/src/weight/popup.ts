@@ -372,6 +372,11 @@ export function popup(
   box.onpointermove = (e) => {
     if (from !== undefined && e.isPrimary) box.style.translate = `0 ${Math.max(0, e.clientY - from)}px`;
   };
+  // `touch-action` only hides the glide that Chrome starts from a quick swipe: on Android it still runs, and the next tap
+  // is spent on stopping it.
+  box.ontouchmove = (e) => {
+    if (from !== undefined && !e.touches[1]) e.preventDefault();
+  };
   box.onpointerup = box.onpointercancel = (e) => {
     if (from === undefined || !e.isPrimary) return;
     const far = e.type === "pointerup" && e.clientY - from > 56;
