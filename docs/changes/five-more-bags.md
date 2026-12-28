@@ -15,4 +15,5 @@
 - Ten more light bags are now listed as Ultralight: the Topo Designs Commuter Backpack, Daypack Classic, Rover Pack Classic and Rover Pack Mini, TOM BIHN Synapse 25, Smart Alec 2.0 and Techonaut 45, Fjällräven Räven 20 and Skule 28, and Osprey Transporter Roll Top Pack 30L.
 - Two light slings are now listed as Ultralight: the Osprey Daylite Sling and Patagonia Atom Sling 8L.
 - Three more light slings are now listed as Ultralight: the Bellroy Venture Ready Sling 2.5L, Able Carry Core Sling Mini and ALPAKA Flight Sling 2L.
+- The Bellroy Lite Tech Kit is now listed as Ultralight.
 - The Db Weigh Lighter Backpack 25L no longer lists load lifters.
