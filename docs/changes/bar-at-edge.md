@@ -1,1 +1,0 @@
-No change to the site. On a weight chart whose axis ends inside a bag's volume bar, the bar now ends at the chart's edge and the mark beyond it isn't drawn. Both were drawn past the edge, where the chart hides them. The chart's script also holds its letter widths as text, which makes it smaller.

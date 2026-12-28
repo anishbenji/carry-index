@@ -701,6 +701,7 @@ describe("the public URL rule (35 r9, P1)", () => {
       "www.codeofbell.com": { variant: "[0-9]{1,16}" },
       "www.peakdesign.com": { Size: "(?:3|6|10|15|20|22|30|35|45|50|65|80)L", Color: "Black|Coyote\\+X-Pac%E2%84%A2" },
       "bellroy.com": { size: "2\\.5l|3l|4l|5l|6l|7l|13l|20l|22l|26l|28l|30l|38l|40l|55l|14in|16in|standard|compact" },
+      "en.heimplanet.com": { country: "US" },
     });
   });
 
@@ -851,6 +852,44 @@ describe("the public URL rule (35 r9, P1)", () => {
       ["another maker's host", "https://maker.example.com/products/pack?size=4l"],
       ["a host that starts like the shop's", "https://bellroy.com.example.com/products/pack?size=4l"],
       ["a port", "https://bellroy.com:8443/products/venture-ready-sling?size=4l"],
+    ])("refuses %s", (_name, url) => {
+      expect(() => publicUrl(url)).toThrow(/^a published URL may keep only its host's listed query parameter$/);
+      expect(parse(withBuild({ productUrl: url })).success).toBe(false);
+    });
+  });
+
+  describe("HEIMPLANET's country links", () => {
+    const shop = "https://en.heimplanet.com/products";
+    const pack = `${shop}/taschen-transit-line-travel-pack-28-black`;
+
+    it.each([
+      `${pack}?country=US`,
+      pack,
+      `${shop}/carry-essentials-commuter-pack-schwarz`,
+      "https://en.heimplanet.com/pages/materials",
+    ])("allows %s", (url) => {
+      expect(publicUrl(url)).toBe(url);
+      expect(parse(withBuild({ productUrl: url })).success).toBe(true);
+    });
+
+    it.each([
+      ["another country", `${pack}?country=DE`],
+      ["the country in another case", `${pack}?country=us`],
+      ["the name in another case", `${pack}?Country=US`],
+      ["no country", `${pack}?country=`],
+      ["more after the country", `${pack}?country=USA`],
+      ["a second parameter after it", `${pack}?country=US&variant=1`],
+      ["a second parameter before it", `${pack}?variant=1&country=US`],
+      ["the country twice", `${pack}?country=US&country=US`],
+      ["another parameter", `${pack}?variant=1`],
+      ["the home page", "https://en.heimplanet.com/?country=US"],
+      ["a page that is not a product", "https://en.heimplanet.com/pages/materials?country=US"],
+      ["the product list", `${shop}/?country=US`],
+      ["a path below a product", `${pack}/reviews?country=US`],
+      ["a path that climbs out of the products", `${shop}/../account?country=US`],
+      ["the shop's other host", "https://www.heimplanet.com/products/pack?country=US"],
+      ["another maker's host", "https://maker.example.com/products/pack?country=US"],
+      ["a host that starts like the shop's", "https://en.heimplanet.com.example.com/products/pack?country=US"],
     ])("refuses %s", (_name, url) => {
       expect(() => publicUrl(url)).toThrow(/^a published URL may keep only its host's listed query parameter$/);
       expect(parse(withBuild({ productUrl: url })).success).toBe(false);

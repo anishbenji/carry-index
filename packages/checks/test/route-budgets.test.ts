@@ -438,7 +438,7 @@ describe("evaluateRouteBudgets: the 90% cutoff (review r2)", () => {
     );
   });
 
-  it("holds the committed listings to 39,999 B, bag pages to 16,000 B and every other non-listing route to 14,000 B", () => {
+  it("holds the committed listings to 39,999 B, bag pages to 16,000 B, the nylon makers page to 18,000 B and every other non-listing route to 14,000 B", () => {
     const parsed = parseRouteBudgets(REAL);
     if (!parsed.ok) throw new Error("the committed budgets do not parse");
     for (const name of ["listing", "backpacks", "backpack-comparison", "directory", "collection"] as const) {
@@ -449,6 +449,9 @@ describe("evaluateRouteBudgets: the 90% cutoff (review r2)", () => {
     const bag = parsed.budgets.routeTypes.bag;
     if (bag === undefined) throw new Error("no bag route type");
     expect(largestPassingSize(bag)).toBe(16_000);
+    const nylonMakers = parsed.budgets.routeTypes["nylon-makers"];
+    if (nylonMakers === undefined) throw new Error("no nylon-makers route type");
+    expect(largestPassingSize(nylonMakers)).toBe(18_000);
     for (const name of ["home", "item", "learn", "journal", "site"] as const) {
       const row = parsed.budgets.routeTypes[name];
       if (row === undefined) throw new Error(`no ${name} route type`);
@@ -456,29 +459,44 @@ describe("evaluateRouteBudgets: the 90% cutoff (review r2)", () => {
     }
   });
 
+  const words = (count: number) => {
+    let seed = 19;
+    const chunks: string[] = [];
+    for (let i = 0; i < count; i++) {
+      seed = (seed * 48271) % 2147483647;
+      chunks.push(seed.toString(36));
+    }
+    return chunks.join(" ");
+  };
+  const htmlOver = (limit: number, wrap = (body: string) => page(`<p>${body}</p>`)) => {
+    // The compressed size grows almost in step with the word count, so scaling lands within 1% in a few tries; a
+    // bisection compressed some forty pages and ran close to the test's time limit on a busy machine.
+    let count = Math.ceil(limit / 4);
+    for (let tries = 0; tries < 10; tries++) {
+      const html = wrap(words(count));
+      const c = compressed(html);
+      const size = Math.max(c.gzip, c.brotli);
+      if (size > limit && size <= limit * 1.01) return { html, size };
+      count = Math.ceil((count * limit * 1.005) / size);
+    }
+    throw new Error(`no page just over ${limit} B found`);
+  };
+
+  it("passes the nylon makers page at 16,000 B and fails it just over 18,000 B, and its neighbours just over 14,000 B, under the committed budgets", () => {
+    const neighbours = ["fabrics.html", "fabrics/nylon.html", "fabrics/ultra.html", "fabrics/x-pac-makers.html"];
+    const over14k = htmlOver(14_000).html;
+    const makers = "fabrics/nylon-makers.html";
+    expect(evaluateRouteBudgets(site({ [makers]: htmlOver(16_000).html, ...CAPPED })).ok).toBe(true);
+    const over = evaluateRouteBudgets(
+      site({ [makers]: htmlOver(18_000).html, ...Object.fromEntries(neighbours.map((f) => [f, over14k])), ...CAPPED }),
+    );
+    expect(over.ok).toBe(false);
+    const failing = (file: string) => over.lines.find((line) => line.includes(`${file} (`) && line.includes("HTML"));
+    expect(failing(makers)).toMatch(/\(nylon-makers\): HTML .*limit 18000 B: FAIL/);
+    for (const file of neighbours) expect(failing(file), file).toMatch(/\(learn\): HTML .*limit 14000 B: FAIL/);
+  });
+
   it("fails a listing just over 39,999 B, a bag page just over 16,000 B and a non-bag page just over 14,000 B under the committed budgets", () => {
-    const words = (count: number) => {
-      let seed = 19;
-      const chunks: string[] = [];
-      for (let i = 0; i < count; i++) {
-        seed = (seed * 48271) % 2147483647;
-        chunks.push(seed.toString(36));
-      }
-      return chunks.join(" ");
-    };
-    const htmlOver = (limit: number, wrap = (body: string) => page(`<p>${body}</p>`)) => {
-      // The compressed size grows almost in step with the word count, so scaling lands within 1% in a few tries; a
-      // bisection compressed some forty pages and ran close to the test's time limit on a busy machine.
-      let count = Math.ceil(limit / 4);
-      for (let tries = 0; tries < 10; tries++) {
-        const html = wrap(words(count));
-        const c = compressed(html);
-        const size = Math.max(c.gzip, c.brotli);
-        if (size > limit && size <= limit * 1.01) return { html, size };
-        count = Math.ceil((count * limit * 1.005) / size);
-      }
-      throw new Error(`no page just over ${limit} B found`);
-    };
     const between14kAnd16k = htmlOver(14_000);
     expect(between14kAnd16k.size).toBeGreaterThan(14_000);
     expect(between14kAnd16k.size).toBeLessThanOrEqual(16_000);
@@ -546,6 +564,10 @@ describe("matchRouteTypes", () => {
       "bags/ula-cicada-22l.html",
       "fabrics.html",
       "fabrics/ultra.html",
+      "fabrics/nylon.html",
+      "fabrics/nylon-makers.html",
+      "fabrics/x-pac-makers.html",
+      "fabrics/new-fabric.html",
       "glossary.html",
       "gear.html",
       "journal.html",
@@ -585,6 +607,10 @@ describe("matchRouteTypes", () => {
       "bags/ula-cicada-22l.html": "bag",
       "fabrics.html": "learn",
       "fabrics/ultra.html": "learn",
+      "fabrics/nylon.html": "learn",
+      "fabrics/nylon-makers.html": "nylon-makers",
+      "fabrics/x-pac-makers.html": "learn",
+      "fabrics/new-fabric.html": "learn",
       "glossary.html": "learn",
       "gear.html": "learn",
       "journal.html": "journal",
@@ -594,6 +620,9 @@ describe("matchRouteTypes", () => {
       "sources/makers.html": "site",
       "404.html": "site",
     });
+    expect(matchRouteTypes(["fabrics/nylon-makers-2.html"], budgets).problems).toEqual([
+      "route size: fabrics/nylon-makers-2.html: a built page that matches no route type",
+    ]);
   });
 
   it("refuses a page two route types claim", () => {
@@ -726,7 +755,7 @@ describe("the committed route budgets", () => {
     expect(parsed.ok ? [] : parsed.problems).toEqual([]);
   });
 
-  it("stay within ADR-0017 and its route-type, bag-page-limit and list-page-limit amendments", () => {
+  it("stay within ADR-0017 and its route-type, bag-page-limit, list-page-limit and nylon-makers-limit amendments", () => {
     if (!parsed.ok) throw new Error("the committed budgets do not parse");
     expect(adr0017Problems(parsed.budgets)).toEqual([]);
   });

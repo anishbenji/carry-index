@@ -1,1 +1,0 @@
-No change to the site. In pounds, the backpacks weight chart now has one more place to try for the label of a density line, for phones about 340 to 355 px wide where heavy bags sit close to the 7 L/lb line.
