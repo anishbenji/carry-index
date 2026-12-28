@@ -2877,6 +2877,20 @@
     "proof": "Expected: serve 200 instead of 404 for unlisted photo -> fails desktop-light."
   },
   {
+    "file": "reset-still.spec.ts",
+    "title": "Reset filters leaves the line a reader sees where it was on every list, with scroll anchoring auto",
+    "tag": "light",
+    "reason": "No own width, as the phone's panel is another height; dark changes colour only.",
+    "proof": "Run 28 Dec 2026: without the line held in Reset's click it failed desktop-light by up to 123 px and phone-light by up to 141 px."
+  },
+  {
+    "file": "reset-still.spec.ts",
+    "title": "Reset filters leaves the line a reader sees where it was on every list, with scroll anchoring none",
+    "tag": "light",
+    "reason": "No own width, as the phone's panel is another height; dark changes colour only.",
+    "proof": "Run 28 Dec 2026: without the line held in Reset's click it failed desktop-light by up to 123 px and phone-light by up to 141 px."
+  },
+  {
     "file": "scripts.spec.ts",
     "title": "controls stay hidden with scripts off and reveal with zero CSP or console errors when scripts run",
     "tag": "light",
