@@ -6,7 +6,7 @@ model:
   category: pouch
   carry_modes: [hand]
   use: [travel, edc]
-  build_class: structured
+  build_class: ultralight
   drawings:
   - file: drawings/pioneer-carry-global-pouch/sketch/pioneer-carry-global-pouch-sketch-front.svg
     kind: drawing

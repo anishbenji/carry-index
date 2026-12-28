@@ -7,7 +7,7 @@ model:
   category_reason: Pioneer names it a wallet and describes it as a pouch; it has open space beyond cards and cash.
   carry_modes: [hand]
   use: [edc]
-  build_class: structured
+  build_class: ultralight
   drawings:
   - file: drawings/pioneer-carry-commuter-zip-wallet/sketch/pioneer-carry-commuter-zip-wallet-sketch-front.svg
     kind: drawing
