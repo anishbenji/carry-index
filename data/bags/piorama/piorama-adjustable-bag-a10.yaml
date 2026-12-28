@@ -6,7 +6,7 @@ model:
   sub_styles: [convertible-duffel]
   carry_modes: [hand, shoulder, backpack_straps]
   use: [travel]
-  build_class: structured
+  build_class: ultralight
   drawings:
   - file: drawings/piorama-adjustable-bag-a10/sketch/piorama-adjustable-bag-a10-sketch-front.svg
     kind: drawing

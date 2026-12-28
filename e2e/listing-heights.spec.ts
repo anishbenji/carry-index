@@ -3,29 +3,12 @@ import { expect, test } from "@playwright/test";
 import { publishedLists } from "./drawing-catalogue.ts";
 import { KEEP_DRAWING } from "./launch.ts";
 import { ONE_PAGE_SITE } from "./one-page.ts";
-import { onlySplit } from "./ready.ts";
+import { inArchivo, onlySplit } from "./ready.ts";
 
 // Disable font hinting so Linux headless Chromium wraps text at subpixel widths like macOS/phones.
 test.use({ launchOptions: { args: ["--font-render-hinting=none", KEEP_DRAWING] } });
 
 const LISTING = "/backpacks/uhmwpe";
-
-// Archivo is font-display: optional; warm it so reserved heights match webfont metrics, not fallback.
-const inArchivo = (page: Page) =>
-  page.evaluate(async () => {
-    const rule = [...document.styleSheets]
-      .flatMap((sheet) => [...sheet.cssRules])
-      .find((found) => found instanceof CSSFontFaceRule);
-    if (!(rule instanceof CSSFontFaceRule)) throw new Error("no @font-face rule on the page");
-    const of = (name: string) => rule.style.getPropertyValue(name);
-    const face = new FontFace("Archivo", of("src"), {
-      weight: of("font-weight"),
-      stretch: of("font-stretch"),
-      display: "block",
-    });
-    document.fonts.add(await face.load());
-    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
-  });
 
 const headingSettles = (page: Page, target: string) =>
   page.locator(target).evaluate(async (el) => {

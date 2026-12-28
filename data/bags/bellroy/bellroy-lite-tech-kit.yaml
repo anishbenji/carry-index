@@ -7,7 +7,7 @@ model:
   sub_styles: [tech-pouch]
   carry_modes: [hand]
   use: [edc, travel]
-  build_class: structured
+  build_class: ultralight
   drawings:
   - file: drawings/bellroy-lite-tech-kit/sketch/bellroy-lite-tech-kit-sketch-front.svg
     kind: drawing

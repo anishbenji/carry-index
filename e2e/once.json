@@ -2836,63 +2836,168 @@
   },
   {
     "file": "photos.spec.ts",
-    "title": "every live bag's drawings, lines and labels can be seen whole at 320, 360, 380px, third 1",
+    "title": "every live bag's drawings, lines and labels can be seen whole at 320, 360, 380px (part 1 of 8)",
     "tag": "once",
     "reason": "Explicit desktop/multi-width or DOM/HTTP/no-JS check; dark adds no signal.",
     "proof": "Expected: reduce a view's room below 4.5 px at [320, 360, 380] -> fails desktop-light."
   },
   {
     "file": "photos.spec.ts",
-    "title": "every live bag's drawings, lines and labels can be seen whole at 320, 360, 380px, third 2",
+    "title": "every live bag's drawings, lines and labels can be seen whole at 320, 360, 380px (part 2 of 8)",
     "tag": "once",
     "reason": "Explicit desktop/multi-width or DOM/HTTP/no-JS check; dark adds no signal.",
     "proof": "Expected: reduce a view's room below 4.5 px at [320, 360, 380] -> fails desktop-light."
   },
   {
     "file": "photos.spec.ts",
-    "title": "every live bag's drawings, lines and labels can be seen whole at 320, 360, 380px, third 3",
+    "title": "every live bag's drawings, lines and labels can be seen whole at 320, 360, 380px (part 3 of 8)",
     "tag": "once",
     "reason": "Explicit desktop/multi-width or DOM/HTTP/no-JS check; dark adds no signal.",
     "proof": "Expected: reduce a view's room below 4.5 px at [320, 360, 380] -> fails desktop-light."
   },
   {
     "file": "photos.spec.ts",
-    "title": "every live bag's drawings, lines and labels can be seen whole at 390, 430px, third 1",
+    "title": "every live bag's drawings, lines and labels can be seen whole at 320, 360, 380px (part 4 of 8)",
+    "tag": "once",
+    "reason": "Explicit desktop/multi-width or DOM/HTTP/no-JS check; dark adds no signal.",
+    "proof": "Expected: reduce a view's room below 4.5 px at [320, 360, 380] -> fails desktop-light."
+  },
+  {
+    "file": "photos.spec.ts",
+    "title": "every live bag's drawings, lines and labels can be seen whole at 320, 360, 380px (part 5 of 8)",
+    "tag": "once",
+    "reason": "Explicit desktop/multi-width or DOM/HTTP/no-JS check; dark adds no signal.",
+    "proof": "Expected: reduce a view's room below 4.5 px at [320, 360, 380] -> fails desktop-light."
+  },
+  {
+    "file": "photos.spec.ts",
+    "title": "every live bag's drawings, lines and labels can be seen whole at 320, 360, 380px (part 6 of 8)",
+    "tag": "once",
+    "reason": "Explicit desktop/multi-width or DOM/HTTP/no-JS check; dark adds no signal.",
+    "proof": "Expected: reduce a view's room below 4.5 px at [320, 360, 380] -> fails desktop-light."
+  },
+  {
+    "file": "photos.spec.ts",
+    "title": "every live bag's drawings, lines and labels can be seen whole at 320, 360, 380px (part 7 of 8)",
+    "tag": "once",
+    "reason": "Explicit desktop/multi-width or DOM/HTTP/no-JS check; dark adds no signal.",
+    "proof": "Expected: reduce a view's room below 4.5 px at [320, 360, 380] -> fails desktop-light."
+  },
+  {
+    "file": "photos.spec.ts",
+    "title": "every live bag's drawings, lines and labels can be seen whole at 320, 360, 380px (part 8 of 8)",
+    "tag": "once",
+    "reason": "Explicit desktop/multi-width or DOM/HTTP/no-JS check; dark adds no signal.",
+    "proof": "Expected: reduce a view's room below 4.5 px at [320, 360, 380] -> fails desktop-light."
+  },
+  {
+    "file": "photos.spec.ts",
+    "title": "every live bag's drawings, lines and labels can be seen whole at 390, 430px (part 1 of 8)",
     "tag": "once",
     "reason": "Explicit desktop/multi-width or DOM/HTTP/no-JS check; dark adds no signal.",
     "proof": "Expected: reduce a view's room below 4.5 px at [390, 430] -> fails desktop-light."
   },
   {
     "file": "photos.spec.ts",
-    "title": "every live bag's drawings, lines and labels can be seen whole at 390, 430px, third 2",
+    "title": "every live bag's drawings, lines and labels can be seen whole at 390, 430px (part 2 of 8)",
     "tag": "once",
     "reason": "Explicit desktop/multi-width or DOM/HTTP/no-JS check; dark adds no signal.",
     "proof": "Expected: reduce a view's room below 4.5 px at [390, 430] -> fails desktop-light."
   },
   {
     "file": "photos.spec.ts",
-    "title": "every live bag's drawings, lines and labels can be seen whole at 390, 430px, third 3",
+    "title": "every live bag's drawings, lines and labels can be seen whole at 390, 430px (part 3 of 8)",
     "tag": "once",
     "reason": "Explicit desktop/multi-width or DOM/HTTP/no-JS check; dark adds no signal.",
     "proof": "Expected: reduce a view's room below 4.5 px at [390, 430] -> fails desktop-light."
   },
   {
     "file": "photos.spec.ts",
-    "title": "every live bag's drawings, lines and labels can be seen whole at 1280, 900, 1920px, third 1",
+    "title": "every live bag's drawings, lines and labels can be seen whole at 390, 430px (part 4 of 8)",
+    "tag": "once",
+    "reason": "Explicit desktop/multi-width or DOM/HTTP/no-JS check; dark adds no signal.",
+    "proof": "Expected: reduce a view's room below 4.5 px at [390, 430] -> fails desktop-light."
+  },
+  {
+    "file": "photos.spec.ts",
+    "title": "every live bag's drawings, lines and labels can be seen whole at 390, 430px (part 5 of 8)",
+    "tag": "once",
+    "reason": "Explicit desktop/multi-width or DOM/HTTP/no-JS check; dark adds no signal.",
+    "proof": "Expected: reduce a view's room below 4.5 px at [390, 430] -> fails desktop-light."
+  },
+  {
+    "file": "photos.spec.ts",
+    "title": "every live bag's drawings, lines and labels can be seen whole at 390, 430px (part 6 of 8)",
+    "tag": "once",
+    "reason": "Explicit desktop/multi-width or DOM/HTTP/no-JS check; dark adds no signal.",
+    "proof": "Expected: reduce a view's room below 4.5 px at [390, 430] -> fails desktop-light."
+  },
+  {
+    "file": "photos.spec.ts",
+    "title": "every live bag's drawings, lines and labels can be seen whole at 390, 430px (part 7 of 8)",
+    "tag": "once",
+    "reason": "Explicit desktop/multi-width or DOM/HTTP/no-JS check; dark adds no signal.",
+    "proof": "Expected: reduce a view's room below 4.5 px at [390, 430] -> fails desktop-light."
+  },
+  {
+    "file": "photos.spec.ts",
+    "title": "every live bag's drawings, lines and labels can be seen whole at 390, 430px (part 8 of 8)",
+    "tag": "once",
+    "reason": "Explicit desktop/multi-width or DOM/HTTP/no-JS check; dark adds no signal.",
+    "proof": "Expected: reduce a view's room below 4.5 px at [390, 430] -> fails desktop-light."
+  },
+  {
+    "file": "photos.spec.ts",
+    "title": "every live bag's drawings, lines and labels can be seen whole at 1280, 900, 1920px (part 1 of 8)",
     "tag": "once",
     "reason": "Explicit desktop/multi-width or DOM/HTTP/no-JS check; dark adds no signal.",
     "proof": "Expected: reduce a view's room below 4.5 px at [1280, 900, 1920] -> fails desktop-light."
   },
   {
     "file": "photos.spec.ts",
-    "title": "every live bag's drawings, lines and labels can be seen whole at 1280, 900, 1920px, third 2",
+    "title": "every live bag's drawings, lines and labels can be seen whole at 1280, 900, 1920px (part 2 of 8)",
     "tag": "once",
     "reason": "Explicit desktop/multi-width or DOM/HTTP/no-JS check; dark adds no signal.",
     "proof": "Expected: reduce a view's room below 4.5 px at [1280, 900, 1920] -> fails desktop-light."
   },
   {
     "file": "photos.spec.ts",
-    "title": "every live bag's drawings, lines and labels can be seen whole at 1280, 900, 1920px, third 3",
+    "title": "every live bag's drawings, lines and labels can be seen whole at 1280, 900, 1920px (part 3 of 8)",
+    "tag": "once",
+    "reason": "Explicit desktop/multi-width or DOM/HTTP/no-JS check; dark adds no signal.",
+    "proof": "Expected: reduce a view's room below 4.5 px at [1280, 900, 1920] -> fails desktop-light."
+  },
+  {
+    "file": "photos.spec.ts",
+    "title": "every live bag's drawings, lines and labels can be seen whole at 1280, 900, 1920px (part 4 of 8)",
+    "tag": "once",
+    "reason": "Explicit desktop/multi-width or DOM/HTTP/no-JS check; dark adds no signal.",
+    "proof": "Expected: reduce a view's room below 4.5 px at [1280, 900, 1920] -> fails desktop-light."
+  },
+  {
+    "file": "photos.spec.ts",
+    "title": "every live bag's drawings, lines and labels can be seen whole at 1280, 900, 1920px (part 5 of 8)",
+    "tag": "once",
+    "reason": "Explicit desktop/multi-width or DOM/HTTP/no-JS check; dark adds no signal.",
+    "proof": "Expected: reduce a view's room below 4.5 px at [1280, 900, 1920] -> fails desktop-light."
+  },
+  {
+    "file": "photos.spec.ts",
+    "title": "every live bag's drawings, lines and labels can be seen whole at 1280, 900, 1920px (part 6 of 8)",
+    "tag": "once",
+    "reason": "Explicit desktop/multi-width or DOM/HTTP/no-JS check; dark adds no signal.",
+    "proof": "Expected: reduce a view's room below 4.5 px at [1280, 900, 1920] -> fails desktop-light."
+  },
+  {
+    "file": "photos.spec.ts",
+    "title": "every live bag's drawings, lines and labels can be seen whole at 1280, 900, 1920px (part 7 of 8)",
+    "tag": "once",
+    "reason": "Explicit desktop/multi-width or DOM/HTTP/no-JS check; dark adds no signal.",
+    "proof": "Expected: reduce a view's room below 4.5 px at [1280, 900, 1920] -> fails desktop-light."
+  },
+  {
+    "file": "photos.spec.ts",
+    "title": "every live bag's drawings, lines and labels can be seen whole at 1280, 900, 1920px (part 8 of 8)",
     "tag": "once",
     "reason": "Explicit desktop/multi-width or DOM/HTTP/no-JS check; dark adds no signal.",
     "proof": "Expected: reduce a view's room below 4.5 px at [1280, 900, 1920] -> fails desktop-light."

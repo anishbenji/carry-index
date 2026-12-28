@@ -8,7 +8,7 @@ model:
   sub_styles: [haul-pack]
   carry_modes: [backpack_straps, hand]
   use: [travel, outdoor]
-  build_class: structured
+  build_class: ultralight
   drawings:
   - file: drawings/bellroy-venture-grab-pack-27l/sketch/bellroy-venture-grab-pack-27l-sketch-front.svg
     kind: drawing

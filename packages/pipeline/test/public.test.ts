@@ -3123,6 +3123,13 @@ const approved: Record<string, { versions: string[]; comparison?: string }> = {
   "pioneer-carry/pioneer-carry-threshold-pack": { versions: ["pioneer-carry-threshold-pack-mandarin-840"] },
   "pioneer-carry/pioneer-carry-duration-pack": { versions: ["pioneer-carry-duration-pack-mandarin-840"] },
   "pioneer-carry/pioneer-carry-savant-pack": { versions: ["pioneer-carry-savant-pack-mandarin-840"] },
+  "pioneer-carry/pioneer-carry-safari-sling": { versions: ["pioneer-carry-safari-sling-mandarin-840"] },
+  "pioneer-carry/pioneer-carry-commuter-zip-wallet": {
+    versions: ["pioneer-carry-commuter-zip-wallet-10xd", "pioneer-carry-commuter-zip-wallet-3xd"],
+  },
+  "pioneer-carry/pioneer-carry-global-pouch": {
+    versions: ["pioneer-carry-global-pouch-10xd", "pioneer-carry-global-pouch-raide"],
+  },
   "bellroy/bellroy-tech-kit": { versions: ["bellroy-tech-kit"] },
   "bellroy/bellroy-tech-kit-compact": { versions: ["bellroy-tech-kit-compact"] },
   "bellroy/bellroy-lite-tech-kit": { versions: ["bellroy-lite-tech-kit"] },
@@ -3272,12 +3279,16 @@ const approved: Record<string, { versions: string[]; comparison?: string }> = {
   "aer/aer-gym-tote-2": { versions: ["aer-gym-tote-2-cordura-1680d", "aer-gym-tote-2-x-pac-vx42"] },
   "aer/aer-pro-brief": { versions: ["aer-pro-brief-cordura-recor-840d"] },
   "aer/aer-simple-pouch": { versions: ["aer-simple-pouch-ultra-400x"] },
+  "aer/aer-simple-tote": { versions: ["aer-simple-tote-ultra-400x"] },
   "aer/aer-tech-brief": { versions: ["aer-tech-brief-cordura-1680d"] },
   "aer/aer-tech-sling-3": { versions: ["aer-tech-sling-3-cordura-1680d", "aer-tech-sling-3-x-pac-vx42"] },
   "gossamer-gear/gossamer-gear-aero-jet": { versions: ["gossamer-gear-aero-jet-robic"] },
   "gossamer-gear/gossamer-gear-piku-sling": { versions: ["gossamer-gear-piku-sling-robic"] },
   "heimplanet/heimplanet-carry-essentials-commuter-pack-18l": {
     versions: ["heimplanet-carry-essentials-commuter-pack-18l-nylon"],
+  },
+  "heimplanet/heimplanet-transit-line-travel-pack-28l": {
+    versions: ["heimplanet-transit-line-travel-pack-28l-dyecoshell"],
   },
   "heimplanet/heimplanet-transit-line-daypack-24l": { versions: ["heimplanet-transit-line-daypack-24l-dyecoshell"] },
   "tomtoc/tomtoc-explorer-t21-10l": { versions: ["tomtoc-explorer-t21-10l-cordura-ballistic"] },

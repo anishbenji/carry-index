@@ -12,7 +12,7 @@ model:
   use:
   - edc
   - travel
-  build_class: structured
+  build_class: ultralight
   drawings:
   - file: drawings/cotopaxi-allpa-26l-daypack/sketch/cotopaxi-allpa-26l-daypack-sketch-front.svg
     kind: drawing
