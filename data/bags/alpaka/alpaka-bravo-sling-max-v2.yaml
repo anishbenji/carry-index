@@ -1,0 +1,203 @@
+model:
+  id: alpaka-bravo-sling-max-v2
+  brand: alpaka
+  label: Bravo Sling Max V2
+  family: Bravo
+  category: sling
+  sub_styles:
+    - tech-sling
+  carry_modes:
+    - shoulder
+    - hand
+  use:
+    - edc
+  build_class: structured
+  drawings:
+  - file: drawings/alpaka-bravo-sling-max-v2/sketch/alpaka-bravo-sling-max-v2-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/alpaka-bravo-sling-max-v2/sketch/alpaka-bravo-sling-max-v2-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/alpaka-bravo-sling-max-v2/sketch/alpaka-bravo-sling-max-v2-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/alpaka-bravo-sling-max-v2/sketch/alpaka-bravo-sling-max-v2-sketch-side.svg
+    kind: drawing
+    view: side
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews:
+    - source: pack-hacker-alpaka-bravo-sling-max-v2
+      covers: Lists 10 L; ALPAKA now prints 8 L. Sticks out about 5 inches however little is packed. Updated 30 Jul 2024.
+        Earns affiliate commission.
+      used_for: []
+    - source: nomads-nation-alpaka-bravo-sling-max-v2
+      covers: Behaves like something bigger than a sling. Quotes 10 L; ALPAKA now prints 8 L. Page dated 10 Dec 2026. The
+        author founded Fyro, a competing bag brand.
+      used_for: []
+  pitch:
+    text: "A sling with a padded sleeve for a 14-inch MacBook Pro."
+    basis: ours
+    decided: '2026-12-27'
+    source: alpaka-bravo-sling-max-v2
+variants:
+  - id: alpaka-bravo-sling-max-v2-x-pac-vx21
+    name: Bravo Sling Max V2
+    short_name: X-Pac VX21
+    page: alpaka-bravo-sling-max-v2
+    link:
+      url: https://alpakagear.com/products/bravo-sling-max-v2
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell:
+        - x-pac-vx21
+      shell_as_written: X-Pac® VX21 210D
+      lining: 210D Square Ripstop Nylon in Vivid Orange
+    volume_l: 8
+    weight_g: 650
+    dims_cm:
+      h: 26
+      w: 39
+      d: 14
+    as_written:
+      weight: 650g without strap
+      volume: 8L
+      dims: 'Length: 39 cm (15.35") Height: 26 cm (10.23") Depth: 14 cm (5.51")'
+      laptop: Padded, soft-lined laptop sleeve fits a 14" MacBook Pro
+    laptop:
+      max_in: 14
+      type: MacBook Pro
+    price:
+      amount: 159
+      currency: USD
+      seller: alpaka
+    colourways:
+      - name: Black
+      - name: Dark Green
+    made_in: China
+    warranty: Lifetime warranty against manufacturing defects; repair first, else store credit or a replacement of the same
+      value
+    checks:
+      - date: '2026-12-27'
+        source: alpaka-bravo-sling-max-v2
+        basis: page
+        method: Maker product page, US store in USD
+        fields:
+          - name
+          - fabric.shell
+          - volume_l
+          - weight_g
+          - dims_cm
+          - colourways
+          - fabric.lining
+          - price
+          - laptop
+        note: 'ALPAKA''s weight is without the strap. Out of stock on 27 Dec 2026 and left out: Black and Army Green, both Axogrid 300D.'
+      - date: '2026-12-27'
+        source: alpaka-our-quality
+        basis: page
+        method: Brand-wide production page and owner ruling of 30 Nov 2026
+        fields:
+          - made_in
+      - date: '2026-12-27'
+        source: alpaka-warranty
+        basis: page
+        method: Brand-wide warranty page
+        fields:
+          - warranty
+    units:
+      weight:
+        metric:
+          g: 650
+          from: maker
+        imperial:
+          lb: 1.43
+          from: converted
+      dims:
+        metric:
+          cm:
+            - 26
+            - 39
+            - 14
+          from: maker
+        imperial:
+          in:
+            - 10.23
+            - 15.35
+            - 5.51
+          from: maker
+    card:
+      opens: null
+      laptop_access: null
+      laptop_fits:
+        value:
+          inches: 14
+          device: MacBook Pro
+        basis: page
+        source: alpaka-bravo-sling-max-v2
+        read: '2026-12-27'
+        quote: Padded, soft-lined laptop sleeve fits a 14" MacBook Pro
+      zips:
+        - words: Lockable zips
+          basis: page
+          source: alpaka-bravo-sling-max-v2
+          read: '2026-12-27'
+          quote: Anti-theft, lockable zippers
+        - words: YKK AquaGuard zips
+          basis: page
+          source: alpaka-bravo-sling-max-v2
+          read: '2026-12-27'
+          quote: Waterproof YKK AquaGuard zippers
+      max_load: null
+      hip_belt: null
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets: null
+      hidden_pocket:
+        value: true
+        words: rear
+        basis: page
+        source: alpaka-bravo-sling-max-v2
+        read: '2026-12-27'
+        quote: Discreet rear zip pocket
+      luggage_pass_through:
+        value: true
+        basis: page
+        source: alpaka-bravo-sling-max-v2
+        read: '2026-12-27'
+        quote: Briefcase-style grab handle / luggage pass-through
+features:
+  - id: alpaka-bravo-sling-max-v2-feature
+    text: "Charge your phone through the outside USB port while your power bank stays inside."
+    scope: design
+    status: approved
+    sources:
+      - alpaka-bravo-sling-max-v2
+    applies_to:
+      - alpaka-bravo-sling-max-v2-x-pac-vx21
+claims:
+  - id: alpaka-bravo-sling-max-v2-note-weight
+    kind: note
+    text: "ALPAKA lists 650 g without the strap."
+    support: "ALPAKA's product page"
+    scope: general
+    basis: unstated
+    about: weight_g
+    sources:
+      - alpaka-bravo-sling-max-v2
+    observed_on:
+      - alpaka-bravo-sling-max-v2-x-pac-vx21
+    status: approved

@@ -1,0 +1,185 @@
+model:
+  id: alpaka-bravo-brief-14
+  brand: alpaka
+  label: Bravo Brief 14″
+  family: Bravo
+  category: briefcase
+  sub_styles:
+    - soft-briefcase
+  carry_modes:
+    - hand
+    - shoulder
+  use:
+    - edc
+  build_class: structured
+  drawings:
+  - file: drawings/alpaka-bravo-brief-14/sketch/alpaka-bravo-brief-14-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/alpaka-bravo-brief-14/sketch/alpaka-bravo-brief-14-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/alpaka-bravo-brief-14/sketch/alpaka-bravo-brief-14-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews: []
+  pitch:
+    text: "A briefcase that takes a 14-inch laptop in the main compartment."
+    basis: ours
+    decided: '2026-12-27'
+    source: alpaka-bravo-brief-14
+variants:
+  - id: alpaka-bravo-brief-14-axoflux-400d
+    name: Bravo Brief 14″
+    short_name: Axoflux 400D
+    page: alpaka-bravo-brief-14
+    link:
+      url: https://alpakagear.com/products/bravo-brief-14
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell:
+        - alpaka-axoflux-400d-nylon
+      shell_as_written: Axoflux 400D ripstop nylon
+      lining: Axoflux X-Grid 150D ripstop polyester in Gray
+      lining_material: alpaka-axoflux-x-grid-150d-polyester
+    volume_l: 13
+    weight_g: 860
+    dims_cm:
+      h: 26
+      w: 39
+      d: 13
+    as_written:
+      weight: 860g (1.9lbs)
+      volume: 13L
+      dims: 'Height: 26cm (10.2”) Width: 39cm (15.3”) Depth: 13cm (5.1”)'
+      laptop: Main compartment fits 14” laptop
+    laptop:
+      max_in: 14
+    shoulder_strap:
+      cm:
+        - 80
+        - 140
+      in:
+        - 31.5
+        - 55.1
+    price:
+      amount: 119
+      currency: USD
+      seller: alpaka
+    colourways:
+      - name: Black
+      - name: Green
+      - name: Moonlight Blue
+    made_in: China
+    warranty: Lifetime warranty against manufacturing defects; repair first, else store credit or a replacement of the same
+      value
+    checks:
+      - date: '2026-12-27'
+        source: alpaka-bravo-brief-14
+        basis: page
+        method: Maker product page, US store in USD
+        fields:
+          - name
+          - fabric.shell
+          - volume_l
+          - weight_g
+          - dims_cm
+          - colourways
+          - fabric.lining
+          - price
+          - shoulder_strap
+          - laptop
+      - date: '2026-12-27'
+        source: alpaka-our-quality
+        basis: page
+        method: Brand-wide production page and owner ruling of 30 Nov 2026
+        fields:
+          - made_in
+      - date: '2026-12-27'
+        source: alpaka-warranty
+        basis: page
+        method: Brand-wide warranty page
+        fields:
+          - warranty
+    units:
+      weight:
+        metric:
+          g: 860
+          from: maker
+        imperial:
+          lb: 1.9
+          from: maker
+      dims:
+        metric:
+          cm:
+            - 26
+            - 39
+            - 13
+          from: maker
+        imperial:
+          in:
+            - 10.2
+            - 15.3
+            - 5.1
+          from: maker
+    card:
+      opens: null
+      laptop_access:
+        value: inside_main
+        basis: ours
+        decided: '2026-12-27'
+        looked_at:
+          - alpaka-bravo-brief-14
+      laptop_fits:
+        value:
+          inches: 14
+          device: laptop
+        basis: page
+        source: alpaka-bravo-brief-14
+        read: '2026-12-27'
+        quote: Main compartment fits 14” laptop
+      zips:
+        - words: YKK zips
+          basis: page
+          source: alpaka-bravo-brief-14
+          read: '2026-12-27'
+          quote: Weather-resistant fabric and YKK zippers
+      max_load: null
+      hip_belt: null
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets: null
+      hidden_pocket:
+        value: true
+        words: back
+        basis: page
+        source: alpaka-bravo-brief-14
+        read: '2026-12-27'
+        quote: Hidden back pocket
+      luggage_pass_through:
+        value: true
+        basis: page
+        source: alpaka-bravo-brief-14
+        read: '2026-12-27'
+        quote: Luggage pass-through
+features:
+  - id: alpaka-bravo-brief-14-feature
+    text: "A hidden back pocket keeps your passport out of sight when you open the briefcase."
+    scope: design
+    status: approved
+    sources:
+      - alpaka-bravo-brief-14
+    applies_to:
+      - alpaka-bravo-brief-14-axoflux-400d
+claims: []

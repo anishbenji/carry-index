@@ -133,7 +133,7 @@ test("direct Type links, keyboard reset and ordinary anchors", async ({ page }) 
   expect(results.violations).toEqual([]);
 });
 
-test("sort alone waits for Apply and the two five-litre labels stay separate", async ({ page }) => {
+test("sort alone waits for Apply and the names on the graph stay separate", async ({ page }) => {
   await page.goto("/slings?sort=weight-desc");
   const first = page.locator(".card").first();
   expect(Math.min(...allWeights)).toBeLessThan(Math.max(...allWeights));
@@ -153,20 +153,35 @@ test("sort alone waits for Apply and the two five-litre labels stay separate", a
   expect(Math.min(...((await cardFigures(first))[0]?.grams ?? []))).toBe(Math.min(...weights(heaviest)));
   await page.emulateMedia({ forcedColors: "active" });
   await page.locator("#vplot").scrollIntoViewIfNeeded();
-  const names = ["bellroy-classic-sling-5l", "bellroy-transit-sling-5l"].map((slug) =>
-    page.locator(`#vplot [data-m="${slug}"] text`),
-  );
   for (const units of ["Metric", "Imperial"]) {
     await page.getByRole("button", { name: units, exact: true }).click();
     // The redraw that puts the unit on the axis also places the names for it.
     await expect(page.locator("#vplot svg.chart text").first()).toHaveText(units === "Metric" ? "g" : "lb");
-    const [a = [], b = []] = await Promise.all(
-      names.map((lines) => lines.evaluateAll((els) => els.map((el) => el.getBoundingClientRect().toJSON()))),
+    const names = await page.locator("#vplot [data-m]:has(text)").evaluateAll((bags) =>
+      bags.map((bag) => ({
+        slug: (bag as SVGElement).dataset.m,
+        lines: [...bag.querySelectorAll("text")].map((line) => line.getBoundingClientRect().toJSON()),
+      })),
     );
-    expect(a.length && b.length).toBeGreaterThan(0);
-    for (const p of a)
-      for (const q of b)
-        expect(p.bottom <= q.top || q.bottom <= p.top || p.right <= q.left || q.right <= p.left).toBe(true);
+    // Two bags whose marks sit close together, each with its name.
+    for (const slug of ["bellroy-venture-sling-6l", "dsptch-unit-sling-bag"])
+      expect(
+        names.map((bag) => bag.slug),
+        units,
+      ).toContain(slug);
+    // Every pair, so the closest two are always among them, whichever bags are added.
+    let closest = Number.POSITIVE_INFINITY;
+    const overlapping: string[] = [];
+    for (const [i, a] of names.entries())
+      for (const b of names.slice(i + 1))
+        for (const p of a.lines)
+          for (const q of b.lines) {
+            const [x, y] = [Math.max(p.left - q.right, q.left - p.right), Math.max(p.top - q.bottom, q.top - p.bottom)];
+            if (x < 0 && y < 0) overlapping.push(`${a.slug} / ${b.slug}`);
+            closest = Math.min(closest, Math.hypot(Math.max(x, 0), Math.max(y, 0)));
+          }
+    expect(overlapping).toEqual([]);
+    expect(closest, "two names sit close together").toBeLessThan(15);
   }
 });
 

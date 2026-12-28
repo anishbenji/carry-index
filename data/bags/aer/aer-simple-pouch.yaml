@@ -1,0 +1,161 @@
+model:
+  id: aer-simple-pouch
+  brand: aer
+  label: Simple Pouch
+  family: Simple Pouch
+  category: pouch
+  sub_styles:
+    - edc-organizer
+  carry_modes:
+    - shoulder
+  use:
+    - edc
+  build_class: ultralight
+  drawings:
+  - file: drawings/aer-simple-pouch/sketch/aer-simple-pouch-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/aer-simple-pouch/sketch/aer-simple-pouch-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/aer-simple-pouch/sketch/aer-simple-pouch-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/aer-simple-pouch/sketch/aer-simple-pouch-sketch-side.svg
+    kind: drawing
+    view: side
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews:
+    - source: pack-hacker-aer-simple-pouch
+      covers: Worn low like a sacoche; the thin strap twists. Earns affiliate commission.
+      used_for: []
+  pitch:
+    text: "A sling that doubles as an organiser pouch."
+    basis: ours
+    decided: '2026-12-27'
+    source: aer-simple-pouch
+variants:
+  - id: aer-simple-pouch-ultra-400x
+    name: Simple Pouch
+    short_name: Ultra
+    page: aer-simple-pouch
+    link:
+      url: https://aersf.com/products/simple-pouch
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell:
+        - ultra-400x
+      shell_as_written: Ultra400X exterior by Challenge Sailcloth
+      other: YKK® waterproof zippers
+    volume_l: 0.6
+    weight_g: 91
+    dims_cm:
+      h: 18
+      w: 23
+      d: 2
+    as_written:
+      weight: 0.2 lbs
+      volume: 0.6 L
+      dims: 'Length: 9.25" (23 cm) Width: 7.25" (18 cm) Depth: 0.75" (2 cm)'
+    price:
+      amount: 69
+      currency: USD
+      seller: aer
+    colourways:
+      - name: Black
+      - name: White
+    made_in: China
+    warranty: Lifetime warranty against defects in materials and workmanship
+    checks:
+      - date: '2026-12-08'
+        source: aer-simple-pouch
+        basis: page
+        method: Maker product page, US store
+        fields:
+          - name
+          - fabric.shell
+          - volume_l
+          - weight_g
+          - dims_cm
+          - colourways
+          - price
+      - date: '2026-12-27'
+        source: rushfaster-aer-simple-pouch
+        basis: page
+        method: Retailer product specification
+        fields:
+          - made_in
+      - date: '2026-12-11'
+        source: aer-warranty
+        basis: page
+        method: Brand-wide warranty page
+        fields:
+          - warranty
+      - date: '2026-12-27'
+        source: aer-simple-pouch
+        basis: page
+        method: Stock on the maker's US product page
+        fields:
+          - colourways
+        note: Both colours were in stock on 27 Dec 2026.
+    units:
+      weight:
+        metric:
+          g: 91
+          from: converted
+        imperial:
+          lb: 0.2
+          from: maker
+      dims:
+        metric:
+          cm:
+            - 18
+            - 23
+            - 2
+          from: maker
+        imperial:
+          in:
+            - 7.25
+            - 9.25
+            - 0.75
+          from: maker
+    card:
+      opens: null
+      laptop_access: null
+      laptop_fits: null
+      zips:
+        - words: YKK waterproof zips
+          basis: page
+          source: aer-simple-pouch
+          read: '2026-12-08'
+          quote: YKK® waterproof zippers
+      max_load: null
+      hip_belt: null
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets: null
+      hidden_pocket: null
+      luggage_pass_through: null
+features:
+  - id: aer-simple-pouch-feature
+    text: "A shared mesh divider lets either front compartment borrow space from the other."
+    scope: design
+    status: approved
+    sources:
+      - pack-hacker-aer-simple-pouch
+    applies_to:
+      - aer-simple-pouch-ultra-400x
+claims: []
