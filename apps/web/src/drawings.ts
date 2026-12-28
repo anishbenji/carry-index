@@ -377,6 +377,7 @@ export const DRAWINGS: Readonly<Record<string, string>> = {
   "matador-45l-global-travel-pack": "matador-45l-global-travel-pack",
   "tortuga-daypack-pro": "tortuga-daypack-pro",
   "tortuga-daily-carry-pro": "tortuga-daily-carry-pro",
+  "matador-35l-global-travel-pack": "matador-35l-global-travel-pack",
 };
 
 /** Required unless `BODY_CENTRES` declares one absent (`absentViews`). */
@@ -2140,6 +2141,11 @@ export const BODY_BOXES: Readonly<Record<string, BodyBoxes>> = {
     side: [192.7, 3519.4, [312, 398, 2954, 3672]],
     back: [457.7, 3751.2, [58, 54, 2908, 3892]],
   },
+  "matador-35l-global-travel-pack": {
+    front: [308, 3980, [0, 0, 2800, 4160]],
+    side: [176.8, 4032.1, [0, 0, 2828, 4116]],
+    back: [400, 3968, [0, 0, 3800, 4160]],
+  },
 };
 
 /** Where a view's width or depth line is centred: `[centre, width]`, the body's middle and the viewBox's width it was
@@ -2541,6 +2547,7 @@ export const BODY_CENTRES: Readonly<
   "matador-45l-global-travel-pack": { front: [1254, 2548], side: null, back: [1520, 3144] },
   "tortuga-daypack-pro": { front: [1841.2, 3612], side: [2441.4, 3822], back: [1740.2, 3540] },
   "tortuga-daily-carry-pro": { front: [1425.1, 2856], side: [1116, 2954], back: [1489, 2908] },
+  "matador-35l-global-travel-pack": { front: [1400, 2800], side: [1760.8, 2828], back: [2050, 3800] },
 };
 
 /** The views a set's `BODY_CENTRES` row declares it does not have. */

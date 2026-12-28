@@ -377,4 +377,5 @@ export const BODY_FINGERPRINTS: Readonly<Record<string, Readonly<Record<string, 
   "matador-45l-global-travel-pack": { front: "119d70a6", back: "ca0871a4" },
   "tortuga-daypack-pro": { front: "6af0429b", side: "0c786879", back: "9a56a91a" },
   "tortuga-daily-carry-pro": { front: "3d0cc9ec", side: "8e4de66d", back: "41c2cc03" },
+  "matador-35l-global-travel-pack": { front: "53307064", side: "df01f9e1", back: "975a13bb" },
 };

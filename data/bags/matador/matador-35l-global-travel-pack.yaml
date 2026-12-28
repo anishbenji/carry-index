@@ -8,7 +8,38 @@ model:
   carry_modes: [backpack_straps, hand]
   use: [travel]
   build_class: structured
-  drawings: []
+  drawings:
+  - file: drawings/matador-35l-global-travel-pack/sketch/matador-35l-global-travel-pack-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: matador-35l-global-travel-pack-nylon-420d-recycled
+    credit: Carry Journal
+    permission: own
+  - file: drawings/matador-35l-global-travel-pack/sketch/matador-35l-global-travel-pack-sketch-side.svg
+    kind: drawing
+    view: side
+    shows_variant: matador-35l-global-travel-pack-nylon-420d-recycled
+    credit: Carry Journal
+    permission: own
+  - file: drawings/matador-35l-global-travel-pack/sketch/matador-35l-global-travel-pack-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: matador-35l-global-travel-pack-nylon-420d-recycled
+    credit: Carry Journal
+    permission: own
+  - file: drawings/matador-35l-global-travel-pack/sketch/matador-35l-global-travel-pack-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: matador-35l-global-travel-pack-nylon-420d-recycled
+    credit: Carry Journal
+    permission: own
+  - file: drawings/matador-35l-global-travel-pack/sketch/matador-35l-global-travel-pack-sketch-open.svg
+    kind: drawing
+    view: open
+    label: Main compartment
+    shows_variant: matador-35l-global-travel-pack-nylon-420d-recycled
+    credit: Carry Journal
+    permission: own
   photos: []
   reviews:
   - source: pack-hacker-matador-35l-global-travel-pack
