@@ -48,7 +48,7 @@ import {
   withCsp,
 } from "./csp.ts";
 import { omitEndTags } from "./end-tags.ts";
-import { CARDS_IN_HTML, fabricLists, isBackpack, laterList, PAGE_LINKS_CSS } from "./later-cards.ts";
+import { BAGS_PAGE_LINKS_CSS, CARDS_IN_HTML, fabricLists, isBackpack, laterList } from "./later-cards.ts";
 
 /**
  * N2 (ADR-0017): the whole site's CSS under 10 KB compressed, read as 10,000 bytes at the levels Cloudflare
@@ -933,7 +933,7 @@ export function assembleSite(options: {
           ...(["card", "catalogue", "comparison", "other-lists"] as const).map((flag) => [flag, false] as const),
         ],
         CARD_BLOCKS.map(({ flag }) => [flag, false] as const),
-      ) + (bagsPages.length > 1 ? `${PAGE_LINKS_CSS}[data-pages][hidden]{display:none}` : ""),
+      ) + (bagsPages.length > 1 ? BAGS_PAGE_LINKS_CSS : ""),
     );
   /** The sheet a page gets: its own, else the next larger one given, else the shared one. */
   const sheetOf = (page: StaticPage): SheetName =>

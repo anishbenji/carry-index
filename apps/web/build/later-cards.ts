@@ -36,6 +36,8 @@ export const PAGE_LINKS_CSS =
   "[data-pages]{display:flex;flex-wrap:wrap;align-items:center;margin:1rem 0;border-block:1px solid var(--l);padding:.5rem 0}" +
   "[data-pages] a{padding:.5rem .75rem;border-inline-start:1px solid var(--l)}[data-pages] a:first-child{border:0}" +
   "[data-pages] [aria-current]{font-weight:750;text-decoration:none;background:var(--f)}";
+/** The same on `/bags`, whose links have no `.bpacks` around them to set the space above. They go while a filter is on. */
+export const BAGS_PAGE_LINKS_CSS = `${PAGE_LINKS_CSS}[data-pages]{margin-top:calc(.735rem + .46vw)}[data-pages][hidden]{display:none}`;
 
 /**
  * The large list's own rules, in the listing sheet only when there is one.

@@ -375,8 +375,8 @@ read it. Only approve public material. This workflow starts after it lands on `m
    Both Workers use the same dry run, upload, verification, promotion and rollback checks.
 5. The credential-free smoke step compares every page in `builtPages` byte for byte and checks all seven security
    headers, exact `X-Robots-Tag: noindex`, every redirect with a query, `/bags#backpacks` and a past-end 404 on
-   `/backpacks` and each built combined listing.
-   Every short-address rule from main must still be present. The summary says when main has none.
+   `/bags`, `/backpacks` and each built combined listing.
+   Every short-address rule from main must still be present; a type may move to another numbered page of `/bags`. The summary says when main has none.
    A PR that deliberately changes a short-address redirect fails the preview smoke check until main carries the change.
    A separate runner collects one Lighthouse run on `/backpacks`, prints scores in the summary and keeps
    the JSON report as `preview-lighthouse` for three days. Collection errors and missing reports fail the job.

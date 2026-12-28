@@ -6,6 +6,7 @@ import { drawingViews } from "../apps/web/src/drawing-scale.ts";
 import type { DrawingSet } from "../apps/web/src/drawings.ts";
 import { buildStatus, modelSummary } from "../apps/web/src/view.ts";
 import { readPhotos } from "../packages/pipeline/src/catalogue.ts";
+import { BAGS_PAGES } from "./bags-pages.ts";
 import { approvedViews, exportedDrawingSets, exportedModels, setPanel } from "./drawing-catalogue.ts";
 import { MENU } from "./journal.ts";
 import { KEEP_DRAWING } from "./launch.ts";
@@ -956,9 +957,14 @@ test("a page address with a trailing slash redirects to the one without", { tag:
 });
 
 test("every page sends the security headers, with a hash-only CSP", { tag: "@once" }, async ({ page }) => {
-  const site = { csp: "", scriptHashes: 3, used: new Set<string>() };
-  const bags = { csp: "", scriptHashes: 2, used: new Set<string>() };
-  const paths = ["/", "/learn", LISTING, "/fabrics/ultra", "/no-such-page", ONE_BUILD_BAG, "/bags/no-such-bag"];
+  // The numbered pages of /bags have the boot snippet of the home page, and one that asks for their other pages.
+  const numbered = BAGS_PAGES.length > 1;
+  const site = { csp: "", scriptHashes: numbered ? 4 : 3, used: new Set<string>() };
+  const bags = { csp: "", scriptHashes: numbered ? 4 : 2, used: new Set<string>() };
+  const paths = [
+    ...["/", "/learn", LISTING, "/fabrics/ultra", "/no-such-page", ONE_BUILD_BAG, "/bags/no-such-bag"],
+    ...BAGS_PAGES,
+  ];
   for (const path of paths) {
     const response = await page.request.get(path);
     const headers = response.headers();
@@ -991,11 +997,13 @@ test("every page sends the security headers, with a hash-only CSP", { tag: "@onc
       inline.push(body.slice(at + "<script>".length, end));
     }
     expect(inline, path).toHaveLength(1);
-    const own = `'sha256-${createHash("sha256")
-      .update(inline[0] ?? "", "utf8")
-      .digest("base64")}'`;
-    expect(scriptSources.slice(1), path).toContain(own);
-    policy.used.add(own);
+    const early = /<script data-early="[^"]*">([^<]*)<\/script>/.exec(body)?.[1];
+    expect(early !== undefined, path).toBe(numbered && BAGS_PAGES.includes(path));
+    for (const script of [...inline, ...(early ? [early] : [])]) {
+      const own = `'sha256-${createHash("sha256").update(script, "utf8").digest("base64")}'`;
+      expect(scriptSources.slice(1), path).toContain(own);
+      policy.used.add(own);
+    }
     for (const name of ["style-src"]) {
       const sources = directives.get(name) ?? [];
       expect(sources.length, name).toBeGreaterThan(0);

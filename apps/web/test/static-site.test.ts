@@ -16,7 +16,7 @@ import { hasCopyProblem, hasProcessVoice, readerText } from "../../../packages/d
 import { FABRIC_PAGES } from "../../../packages/deploy/src/fabric-pages.ts";
 import { checkHeaders } from "../../../packages/deploy/src/headers.ts";
 import { loadDrawings } from "../build/drawings.ts";
-import { CARDS_IN_HTML, laterPath, PAGE_LINKS_CSS } from "../build/later-cards.ts";
+import { BAGS_PAGE_LINKS_CSS, CARDS_IN_HTML, laterPath } from "../build/later-cards.ts";
 import * as inputs from "../build/load-site.ts";
 import { SECURITY_TXT_EXPIRES } from "../build/notes.ts";
 import { edgeBytes, sitePages, usesUnits } from "../build/site.ts";
@@ -2246,10 +2246,7 @@ describe("staticSite", () => {
       expect(sheetOf(`backpacks/${id}.html`), id).toBe(split ? sheetOf("backpacks.html") : inlined);
     }
     // /bags takes the listing sheet without the rules added for its cards, and with those of its page links.
-    const bagsSheet =
-      bagsFiles().length > 1
-        ? `${listingSheet.source}${PAGE_LINKS_CSS}[data-pages][hidden]{display:none}`
-        : listingSheet.source;
+    const bagsSheet = bagsFiles().length > 1 ? `${listingSheet.source}${BAGS_PAGE_LINKS_CSS}` : listingSheet.source;
     for (const file of bagsFiles()) expect(sheetOf(file), file).toBe(bagsSheet);
     const shared = readFileSync(join(out, "client.sheets/listing.css"), "utf8");
     expect(shared).toContain(listingSheet.source);
