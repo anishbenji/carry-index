@@ -1055,11 +1055,13 @@ describe("loadDrawings", () => {
   });
 
   it("has the body's edges for the bags wider than tall and no other", () => {
-    const wide = catalogue.models.filter(({ builds }) =>
-      builds.some(({ dimensionsMm: size }) => size && size.width > size.height),
+    // Each version counts for the set it is drawn by: its own, or else the bag's.
+    const sets = catalogue.models.flatMap(({ slug, builds, drawings }) =>
+      builds
+        .filter(({ dimensionsMm: size }) => size && size.width > size.height)
+        .flatMap((build) => DRAWINGS[setKey(slug, drawings.find(({ version }) => version === build.slug) ?? {})] ?? []),
     );
-    const sets = wide.flatMap(({ slug }) => DRAWINGS[slug] ?? []);
-    expect(Object.keys(BODY_EDGES).sort(byName)).toEqual(sets.sort(byName));
+    expect(Object.keys(BODY_EDGES).sort(byName)).toEqual([...new Set(sets)].sort(byName));
   });
 
   it("draws every bag wider than tall within 12 % of its published proportions, but the ones named", () => {
