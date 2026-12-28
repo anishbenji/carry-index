@@ -519,10 +519,17 @@ export function initDirectory(doc: Document): void {
     reset.type = "button";
     reset.textContent = "Reset filters";
     reset.addEventListener("click", () => {
-      chosen = empty;
-      clearFields();
-      change(true);
+      // The button goes, so what stays still is the panel's first line on screen, below the filters that come back.
+      const line = [...panel.querySelectorAll("legend, label, button")].find(
+        (el) => el !== reset && el.getClientRects().length && el.getBoundingClientRect().top >= 0,
+      );
+      // First, or `change` holds the focused control as well: WebKit scrolls by whole pixels, and two scrolls lose two.
       openButton.focus({ preventScroll: true });
+      hold(() => {
+        chosen = empty;
+        clearFields();
+        change(true);
+      }, line);
     });
     reset.style.justifySelf = "start";
     panel.prepend(field);
