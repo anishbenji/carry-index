@@ -85,7 +85,8 @@ When shipping a content change, run `bun apps/web/build/make-sharing.ts` from th
 changes under `apps/web/build/sharing/`. The script uses the installed Playwright Chromium offline. It draws missing
 1200 × 630 PNGs, checks that the text fits and removes obsolete cards. Bag cards use the approved three-quarter
 drawing (the front one until a bag has it), maker, model, litres and weight in both units. A journal post's card uses the same drawing of the first bag the
-post links to. Other cards, and posts that link to no bag, use `apps/web/build/bag-site-paper.svg`.
+post links to. The slings, pouches, totes and duffels lists each have their own drawing (`LIST_DRAWINGS`, by the list's
+first type). Other cards, and posts that link to no bag, use `apps/web/build/bag-site-paper.svg`.
 A title whose text does not fit is set smaller (80, then 64 px); if it still does not fit, the script stops with the page's name.
 A picture whose compressed bytes spell an email address by chance is compressed again with the same pixels.
 

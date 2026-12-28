@@ -251,6 +251,31 @@ describe("sharing images", () => {
     expect(picture("See [fabrics](/fabrics).")).toBe(readFileSync(join(app, "build/bag-site-paper.svg"), "utf8"));
   });
 
+  it("shows a list's own drawing, and the site's on a list without one", () => {
+    const types = ["backpack", "sling", "pouch", "tote", "duffel"] as const;
+    const models = types.map((category) => ({ ...model, category, slug: `example-${category}` }));
+    const drawings = Object.fromEntries(models.map(({ slug }) => [slug, { front: iso, side: iso, iso }]));
+    const pages = sitePages({ ...CATALOGUE, models, listing: [] }, drawings);
+    const totes = pages.find(({ file }) => file === "totes.html");
+    if (totes?.page.kind !== "backpacks" || !totes.page.group) throw new Error("no totes page");
+    const group = { ...totes.page.group, types: ["messenger"] as const };
+    const other = { ...totes, file: "other.html", page: { ...totes.page, group } };
+    const { cards } = sharingCards(app, [...pages, other], new Map([[iso.src, "<svg/>"]]));
+    const picture = (page: string) => {
+      const html = cards.find((card) => card.page === page)?.html;
+      return Buffer.from(html?.match(/<img src="data:image\/svg\+xml;base64,([^"]+)/)?.[1] ?? "", "base64").toString();
+    };
+    for (const [page, file] of [
+      ["slings.html", "bag-sling-paper.svg"],
+      ["pouches.html", "bag-pouch-paper.svg"],
+      ["totes.html", "bag-tote-paper.svg"],
+      ["duffels.html", "bag-duffel-paper.svg"],
+      ["other.html", "bag-site-paper.svg"],
+      ["backpacks.html", "bag-site-paper.svg"],
+    ] as const)
+      expect(picture(page), page).toBe(readFileSync(join(app, "build", file), "utf8"));
+  });
+
   it("stops for a missing or obsolete image with the regeneration command", () => {
     const folder = mkdtempSync(join(tmpdir(), "cj-sharing-"));
     try {
