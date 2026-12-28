@@ -39,6 +39,9 @@ export const NOT_FOUND_FILE = "404.html";
 /** The directory of every bag (ADR-0056). */
 export const BAGS_PATH = "/bags";
 export const BAGS_FILE = "bags.html";
+/** The most bags a page of `/bags` lists. A longer list has numbered pages (`directoryPages`). */
+export const BAGS_PER_PAGE = 200;
+export const bagsPagePath = (n: number): string => (n > 1 ? `${BAGS_PATH}/page/${n}` : BAGS_PATH);
 
 export const HOME_PATH = "/";
 export const HOME_FILE = "index.html";
