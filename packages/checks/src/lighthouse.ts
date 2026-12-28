@@ -720,6 +720,34 @@ function mainThreadLines(label: string, run: RunMetrics, siteDir?: string): stri
   ];
 }
 
+const SUMMARY_TASKS_PRINTED = 3;
+
+/**
+ * One short line per load, fast or slow, so that a load over the blocking-time budget can be compared with those of
+ * the runs that passed. For the log only.
+ */
+export function loadSummaryLines(page: LighthousePage, runs: readonly RunMetrics[], siteDir?: string): string[] {
+  return runs.map((run, i) => {
+    const { benchmarkIndex, groups, longTasks } = run.mainThread ?? {};
+    const missing = "not available";
+    const shown = [...(longTasks ?? [])]
+      .sort((a, b) => b.ms - a.ms)
+      .slice(0, SUMMARY_TASKS_PRINTED)
+      .sort((a, b) => a.start - b.start)
+      .map(({ start, ms, url }) => {
+        const owner = url === "Unattributable" ? "unattributable" : safeUrl(url, siteDir);
+        return `${asMs(ms)} at ${asMs(start)} (${owner})`;
+      });
+    return [
+      `lighthouse: load summary ${page.name} (${page.path}) run ${i + 1}: total blocking time ${asMs(run.tbt)}`,
+      `benchmark index ${benchmarkIndex ?? missing}`,
+      `first contentful paint ${asMs(run.fcp)}`,
+      `work ${groups?.length ? groups.map(({ name, ms }) => `${name} ${asMs(ms)}`).join(", ") : missing}`,
+      `long tasks ${longTasks?.length ?? missing}${shown.length > 0 ? `, longest ${shown.join(", ")}` : ""}`,
+    ].join("; ");
+  });
+}
+
 /**
  * One line per ordered report, including an explicit marker for each unavailable field; then, when a load's blocking
  * time is `SLOW_LOAD_TBT_MS` or more, what kept each such load's main thread busy, and the first faster load's to compare.
