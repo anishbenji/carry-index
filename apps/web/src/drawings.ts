@@ -375,6 +375,8 @@ export const DRAWINGS: Readonly<Record<string, string>> = {
   "evergoods-transit-duffel-25l": "evergoods-transit-duffel-25l",
   "able-carry-core-sling": "able-carry-core-sling",
   "matador-45l-global-travel-pack": "matador-45l-global-travel-pack",
+  "tortuga-daypack-pro": "tortuga-daypack-pro",
+  "tortuga-daily-carry-pro": "tortuga-daily-carry-pro",
 };
 
 /** Required unless `BODY_CENTRES` declares one absent (`absentViews`). */
@@ -2128,6 +2130,16 @@ export const BODY_BOXES: Readonly<Record<string, BodyBoxes>> = {
     front: [428, 3536, [0, 0, 2548, 3840]],
     back: [328, 4304, [0, 0, 3144, 4600]],
   },
+  "tortuga-daypack-pro": {
+    front: [475.5, 5149, [-27, 21, 3612, 5340]],
+    side: [213.5, 4933.8, [72, 84, 3822, 5148]],
+    back: [146.1, 3845.3, [150, 42, 3540, 4050]],
+  },
+  "tortuga-daily-carry-pro": {
+    front: [130, 3477.4, [598, 310, 2856, 3608]],
+    side: [192.7, 3519.4, [312, 398, 2954, 3672]],
+    back: [457.7, 3751.2, [58, 54, 2908, 3892]],
+  },
 };
 
 /** Where a view's width or depth line is centred: `[centre, width]`, the body's middle and the viewBox's width it was
@@ -2527,6 +2539,8 @@ export const BODY_CENTRES: Readonly<
   "evergoods-transit-duffel-25l": { front: [2217.8, 4692], side: [1695.9, 3510], back: [2308.5, 4362] },
   "able-carry-core-sling": { front: [2117.2, 4224], side: [1335.9, 2700], back: [2132.1, 4206] },
   "matador-45l-global-travel-pack": { front: [1254, 2548], side: null, back: [1520, 3144] },
+  "tortuga-daypack-pro": { front: [1841.2, 3612], side: [2441.4, 3822], back: [1740.2, 3540] },
+  "tortuga-daily-carry-pro": { front: [1425.1, 2856], side: [1116, 2954], back: [1489, 2908] },
 };
 
 /** The views a set's `BODY_CENTRES` row declares it does not have. */

@@ -8,7 +8,31 @@ model:
   sub_styles: [daypack]
   carry_modes: [backpack_straps, hand]
   use: [travel, edc]
-  drawings: []
+  drawings:
+  - file: drawings/tortuga-daily-carry-pro/sketch/tortuga-daily-carry-pro-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: tortuga-daily-carry-pro
+    credit: Carry Journal
+    permission: own
+  - file: drawings/tortuga-daily-carry-pro/sketch/tortuga-daily-carry-pro-sketch-side.svg
+    kind: drawing
+    view: side
+    shows_variant: tortuga-daily-carry-pro
+    credit: Carry Journal
+    permission: own
+  - file: drawings/tortuga-daily-carry-pro/sketch/tortuga-daily-carry-pro-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: tortuga-daily-carry-pro
+    credit: Carry Journal
+    permission: own
+  - file: drawings/tortuga-daily-carry-pro/sketch/tortuga-daily-carry-pro-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: tortuga-daily-carry-pro
+    credit: Carry Journal
+    permission: own
   photos: []
   reviews:
   - source: pack-hacker-tortuga-daily-carry-pro

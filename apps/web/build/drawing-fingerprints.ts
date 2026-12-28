@@ -375,4 +375,6 @@ export const BODY_FINGERPRINTS: Readonly<Record<string, Readonly<Record<string, 
   "evergoods-transit-duffel-25l": { front: "cf05fb55", side: "17ad077f", back: "625cfd54" },
   "able-carry-core-sling": { front: "957035a1", side: "cbca10f9", back: "a373e625" },
   "matador-45l-global-travel-pack": { front: "119d70a6", back: "ca0871a4" },
+  "tortuga-daypack-pro": { front: "6af0429b", side: "0c786879", back: "9a56a91a" },
+  "tortuga-daily-carry-pro": { front: "3d0cc9ec", side: "8e4de66d", back: "41c2cc03" },
 };
