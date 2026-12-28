@@ -779,8 +779,8 @@ measurements, footer elsewhere) loads the page's controls module after the first
 render `<FacetControls />` above the results. Opening Filter and sort builds the panel from the list data.
 Escape inside the panel closes it and returns to its button.
 Filters match `data-t` tokens on cards, rows and versions, including either maker of a collaboration and
-the kind of bag (`build` in the address: structured, ultralight or packable). Buttons use `aria-pressed`. Reset filters hides itself, so it moves focus to Filter and sort without
-scrolling. The sort includes price, grams per litre
+the kind of bag (`build` in the address: structured, ultralight or packable). Buttons use `aria-pressed`. Reset filters hides itself, so it moves focus to Filter and sort, and
+scrolls only to keep the panel's first line on screen where it was as filters come back above it. The sort includes price, grams per litre
 and fabric when fabric labels differ. Lists in one currency sort by exact price. Mixed lists sort by exact USD
 prices and the displayed dollar estimates for other currencies, even after filtering. A list's price range, the
 comparison table's Price column and its marks use dollars throughout, with the rounded estimate for a price in another
