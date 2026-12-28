@@ -4,7 +4,7 @@ import { chromium } from "@playwright/test";
 import type { LighthousePage } from "./lighthouse.ts";
 import { journalPost, LIGHTHOUSE_PAGES, pagesToMeasure } from "./lighthouse.ts";
 import type { LoadDiagnostics } from "./speed-diagnostics.ts";
-import { loadDiagnostics } from "./speed-diagnostics.ts";
+import { largestPaints, loadDiagnostics } from "./speed-diagnostics.ts";
 
 /**
  * Frozen calibration and budget constants (AWS `ubuntu-24.04` reference `tdur` medians).
@@ -114,6 +114,8 @@ export interface PageTimes {
   /** 0 when the page has not painted. */
   fcpMs: number;
   responseStartMs: number;
+  /** The page's own largest-paint entries, for the log only. */
+  largestPaints?: unknown;
 }
 
 export interface PageSpeedResult {
@@ -555,6 +557,8 @@ export function analyzeTrace(
       firstByteTs: ttfbTs,
       paintTs: effectiveLcpTs,
       frame: pageTimes?.mainFrameId,
+      startTs: navTs,
+      paints: pageTimes?.largestPaints,
     }),
   };
 }
@@ -764,14 +768,18 @@ async function measureOne(browser: Browser, url: string, isCal: boolean) {
         );
 
     const { frameTree } = await cdp.send("Page.getFrameTree");
-    const navTimes = await page.evaluate<Omit<PageTimes, "mainFrameId">>(
+    const navTimes = await page.evaluate<Omit<PageTimes, "mainFrameId" | "largestPaints">>(
       `(({ loadEventStart, responseStart }) => ({
         loadEventStartMs: loadEventStart,
         responseStartMs: responseStart,
         fcpMs: performance.getEntriesByName("first-contentful-paint")[0]?.startTime ?? 0,
       }))(performance.getEntriesByType("navigation")[0])`,
     );
-    const pageTimes = { mainFrameId: frameTree.frame.id, ...navTimes };
+    const pageTimes = {
+      mainFrameId: frameTree.frame.id,
+      ...navTimes,
+      largestPaints: isCal ? null : await largestPaints(page),
+    };
 
     return { ...dom, ...analyzeTrace(traceEvents, url, !isCal, pageTimes) };
   } finally {

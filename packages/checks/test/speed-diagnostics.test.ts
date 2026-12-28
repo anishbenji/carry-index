@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { PageTimes, TraceEvent } from "../src/speed-check.ts";
-import { analyzeTrace } from "../src/speed-check.ts";
-import { diagnosticLines } from "../src/speed-diagnostics.ts";
+import { analyzeTrace, evaluateSpeedPage } from "../src/speed-check.ts";
+import { diagnosticLines, largestPaints, paintLines } from "../src/speed-diagnostics.ts";
 
 const URL = "http://127.0.0.1:8828/backpacks";
 const FONT = "http://127.0.0.1:8828/assets/archivo-abc12345.woff2";
@@ -116,5 +116,73 @@ describe("a load's diagnostics", () => {
     };
     const broken = LOAD.map((e) => (e.name === "Layout" ? { ...e, args } : e));
     expect(analyzeTrace(broken, URL)).toEqual({ ...analyzeTrace(LOAD, URL), diagnostics: null });
+  });
+});
+
+describe("the scored paint's own times and the objects laid out", () => {
+  const layout = (ms: number, dirtyObjects: number, totalObjects: number, partialLayout = false): TraceEvent => ({
+    ...ev("Layout", ms, 5),
+    args: { beginData: { dirtyObjects, totalObjects, partialLayout } },
+  });
+  const candidate = (ms: number, size: number) =>
+    ev("largestContentfulPaint::Candidate", ms, undefined, { size, performanceTimelineNavigationId: 7 });
+  const entry = (size: number, paintTime: number, presentationTime: number, navigationId = 7) => ({
+    size,
+    navigationId,
+    paintTime,
+    presentationTime,
+  });
+  const LAYOUTS = [layout(30, 600, 600), layout(50, 1000, 1010), layout(56, 40, 45, true)];
+  const TRACE = [...START, ev("RunTask", 25, 45), ...LAYOUTS, candidate(60, 100), candidate(80, 900)];
+  const PAINTS = [entry(100, 48.2, 60), entry(900, 68.2, 80), entry(900, 5, 8, 6)];
+  const times = { mainFrameId: "page", loadEventStartMs: 60, fcpMs: 60, responseStartMs: 10 };
+  const reading = (paints?: unknown, events = TRACE) =>
+    analyzeTrace(events, URL, true, { ...times, largestPaints: paints });
+  const rows = (paints?: unknown, events = TRACE) =>
+    paintLines([{ path: "/backpacks", readings: [{ order: 1, ...reading(paints, events) }, { order: 15 }] }])[1];
+
+  it("come from the entry for the paint the check scores, and from the layouts before it was drawn", () => {
+    expect(rows(PAINTS)).toBe("speed-check: paint /backpacks [[1,58.2,70,1640,1010],[15,null]]");
+  });
+
+  it("leave out a layout that starts after the paint was drawn, though before it was shown", () => {
+    // Drawn at 68.2 and shown at 80.
+    expect(rows(PAINTS, [...TRACE, layout(68.1, 7, 1017)])).toContain("[1,58.2,70,1647,1017]");
+    expect(rows(PAINTS, [...TRACE, layout(68.3, 7, 1017)])).toBe(rows(PAINTS));
+    expect(rows(PAINTS, [...TRACE, layout(90, 7, 1017)])).toBe(rows(PAINTS));
+  });
+
+  it.each([
+    ["no entries", null],
+    ["entries of another shape", [null, 3, {}]],
+    ["no entry for that paint", PAINTS.slice(0, 1)],
+    ["an entry without times", [{ size: 900, navigationId: 7 }]],
+    ["times the page does not have", [entry(900, 0, Number.NaN)]],
+  ])("are null with %s", (_, paints) => {
+    expect(rows(paints)).toBe("speed-check: paint /backpacks [[1,null,null,null,null],[15,null]]");
+  });
+
+  it("are null when the trace does not name the paint or count the objects", () => {
+    const bare = TRACE.map((e) => (["Layout", PAINT.name].includes(e.name) ? { ...e, args: {} } : e));
+    expect(rows(PAINTS, bare)).toContain("[1,null,null,null,null]");
+    const uncounted = TRACE.map((e) => (e.name === "Layout" ? { ...e, args: {} } : e));
+    expect(rows(PAINTS, uncounted)).toContain("[1,58.2,70,null,null]");
+  });
+
+  it("change no other figure of the load, and no result", () => {
+    const { diagnostics: _, ...plain } = reading();
+    const page = { name: "backpacks", path: "/backpacks", lead: "text" as const, listing: true };
+    const result = (paints: unknown) => {
+      const run = { ...reading(paints), blockingCount: 0, preloadFonts: 0, fontBlockRules: 0 };
+      return evaluateSpeedPage(page, [run, run, run], 10, 10);
+    };
+    for (const paints of [PAINTS, null, "odd", [entry(900, -1, Number.POSITIVE_INFINITY)]]) {
+      expect(reading(paints)).toMatchObject(plain);
+      expect(result(paints)).toEqual(result(undefined));
+    }
+  });
+
+  it("are null when the page cannot be asked", async () => {
+    expect(await largestPaints({ evaluate: () => Promise.reject(new Error("closed")) })).toBeNull();
   });
 });
