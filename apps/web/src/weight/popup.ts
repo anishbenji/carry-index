@@ -2,20 +2,6 @@ import type { ChartDetails, WeightChart } from "@cj/schema";
 import type { BagRecord, ScreenBag } from "./place.ts";
 import css from "./popup.css?inline";
 
-/** What the chart's script, which loads this file when the chart is first used, gives it. */
-interface Host {
-  bags: readonly BagRecord[];
-  /** Its fabrics' colours, in each theme. */
-  scale: Pick<WeightChart["scale"], "light" | "night">;
-  details: ChartDetails;
-  /** The bags being compared. */
-  picks: ReadonlySet<number>;
-  /** The bags as drawn, and where the reader last pointed, or nothing after the picker. */
-  now: () => [drawn: ScreenBag[], spot: MouseEvent | undefined];
-  select: (bag: number) => void;
-  /** Shows a bag for as long as the mouse is on it. Below 0 goes back to the chosen one. */
-  highlight: (bag: number) => void;
-}
 export interface Card {
   box: HTMLElement;
   /** Shows a bag, kept until it is closed or only while the mouse is on it. Below 0 closes. */
@@ -36,7 +22,21 @@ const el = <K extends keyof HTMLElementTagNameMap>(tag: K, set: object = {}, ...
 };
 const tenth = (n: number) => (Math.round(n * 10) / 10).toFixed(1);
 
-export function popup({ bags, scale, details, picks, now, select, highlight }: Host): Card {
+/**
+ * The popup, for the chart's script, which loads this file when the chart is first used. `scale` has the fabrics'
+ * colours in each theme, `picks` the bags being compared. `now` gives the bags as drawn, and where the reader last
+ * pointed, or nothing after the picker. `highlight` shows a bag for as long as the mouse is on it, and below 0 goes back
+ * to the chosen one. Plain arguments, as their names would take the calling script past its limit.
+ */
+export function popup(
+  bags: readonly BagRecord[],
+  scale: Pick<WeightChart["scale"], "light" | "night">,
+  details: ChartDetails,
+  picks: ReadonlySet<number>,
+  now: () => [drawn: ScreenBag[], spot: MouseEvent | undefined],
+  select: (bag: number) => void,
+  highlight: (bag: number) => void,
+): Card {
   const marks = (id: number) => now()[0].find((s) => s.bag.idx === id),
     spot = () => now()[1];
   const part = <T extends Element>(css: string) => document.querySelector<T>(`#vplot ${css}`) as T;

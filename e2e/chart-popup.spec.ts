@@ -462,6 +462,10 @@ test("the line shows a bag until a slow popup is ready, which then opens on that
   const name = (await pick.locator("option").nth(4).textContent()) ?? "";
   expect((await line.boundingBox())?.height).toBeGreaterThan(20);
   await expect(line).toContainText(name);
+  // A control elsewhere on the page is no tap elsewhere.
+  await page.locator('[data-units-set="imperial"]').click();
+  await expect(line).toHaveText(new RegExp(`^${name}.*\\d\\slb`));
+  await expect(line).toHaveClass(/pinned/);
   gate.resolve();
   await expect(popup).toHaveAccessibleName(name);
   await expect(popup).toBeVisible();

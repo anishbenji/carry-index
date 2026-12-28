@@ -117,15 +117,7 @@ async function load(root: Plot) {
     loading = true;
     try {
       const [facts, { popup }] = await Promise.all([read(details, seal), import("../weight/popup.ts")]);
-      card = popup({
-        bags,
-        scale,
-        details: facts,
-        picks,
-        now: () => [screen, last],
-        select,
-        highlight,
-      });
+      card = popup(bags, scale, facts, picks, () => [screen, last], select, highlight);
       // Not `highlight`, which moves marks: this can come in the middle of a tap.
       card.show(hover < 0 ? chosen : hover, hover < 0);
     } catch {
@@ -280,8 +272,8 @@ async function load(root: Plot) {
   const target = (el: EventTarget | null) =>
     +((el as Element | null)?.closest<SVGGElement>("[data-point]")?.dataset.point ?? -1);
   const place = ({ clientX, clientY }: MouseEvent) => {
-    const r = svg.getBoundingClientRect();
-    return [clientX - r.x, clientY - r.y] as const;
+    const { x, y } = svg.getBoundingClientRect();
+    return [clientX - x, clientY - y] as const;
   };
   /** The bags within reach of a place, nearest first. A dot's centre comes before a bar that passes over it. */
   const near = (e: MouseEvent, x: number, y: number) => {
@@ -350,7 +342,8 @@ async function load(root: Plot) {
     if (e.key === "Escape") select(-1);
   });
   addEventListener("click", (e) => {
-    if (!card && !root.contains(e.target as Node)) select(-1);
+    // A control does its own work: the units button changes the line's figures, for one.
+    if (!card && !(e.target as Element).closest("svg,a,button,input,select,label,summary")) select(-1);
   });
   root.refresh();
   new IntersectionObserver(([entry]) => {

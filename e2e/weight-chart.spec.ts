@@ -84,7 +84,11 @@ for (const { path, width, part } of LISTS.flatMap((path) =>
     await choose(Array.from({ length: start }, (_, i) => String(i)));
     for (let i = start; i < to; i++) {
       const mark = page.locator(`#vplot [data-point="${i}"] .build-dot`).last();
-      await mark.evaluate((e) => e.scrollIntoView({ block: "center" }));
+      // The popup of a bag picked out of view moves with the scroll, a frame later.
+      await mark.evaluate((e) => {
+        e.scrollIntoView({ block: "center" });
+        return new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+      });
       const box = await mark.boundingBox();
       if (!box) throw Error("missing dot");
       const at = [box.x + box.width / 2, box.y + box.height / 2] as const;
