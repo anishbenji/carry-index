@@ -371,6 +371,7 @@ const CROWDED: Partial<Record<string, number>> = {
   "patagonia-black-hole-mini-mlc-30l": 14,
   "codeofbell-x-pak-sport": 5,
   "heimplanet-transit-line-daypack-24l": 4,
+  "heimplanet-transit-line-travel-pack-28l": 4,
   "fjallraven-farden-carry-on-pack-42": 4,
 };
 
