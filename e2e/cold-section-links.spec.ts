@@ -194,6 +194,40 @@ for (const [list, where] of [
   });
 }
 
+// The site's font can arrive too late for a first visit, which then keeps the system's: DejaVu Sans on Linux, as wide as
+// Verdana.
+for (const [width, path] of [
+  [320, "/slings?type=crossbody"],
+  [360, "/backpacks/x-pac?build=structured&volume=20-30"],
+] as const) {
+  test(`the chart of ${path} stays in place at ${width} px in a wide font when its title is filled`, {
+    tag: "@phone-light",
+  }, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    const gate = Promise.withResolvers<void>();
+    await page.route("**/listing-controls-*.js", async (route) => {
+      await gate.promise;
+      await route.continue();
+    });
+    await page.goto(`${path}#map`, { waitUntil: "domcontentloaded" });
+    const plot = page.locator("#vplot");
+    await plot.evaluate((el) => {
+      for (const part of [el, ...el.querySelectorAll<HTMLElement>(".plot-controls *, .plot-zoom *")])
+        part.style.fontFamily = 'Verdana, "DejaVu Sans", sans-serif';
+    });
+    const place = () =>
+      plot.evaluate((el) => {
+        const top = (part: string) => el.querySelector(part)?.getBoundingClientRect().top ?? Number.NaN;
+        return top(".chart-wrap") - el.getBoundingClientRect().top;
+      });
+    const before = await place();
+    await expect(plot.locator(".plot-controls > b")).toBeEmpty();
+    gate.resolve();
+    await expect(plot.locator(".plot-controls > b")).toHaveText(/ · \d+ of \d+$/);
+    expect(Math.abs((await place()) - before)).toBeLessThanOrEqual(1);
+  });
+}
+
 // The slings address is one where no section moves, yet Chromium counts cards that move above the window.
 for (const width of [320, 1280]) {
   for (const path of ["/backpacks/x-pac?build=structured", "/slings?type=crossbody"]) {

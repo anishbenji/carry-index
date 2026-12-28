@@ -547,6 +547,20 @@
   },
   {
     "file": "cold-section-links.spec.ts",
+    "title": "the chart of /slings?type=crossbody stays in place at 320 px in a wide font when its title is filled",
+    "tag": "phone-light",
+    "reason": "Sets 320x900 phone width only; the colour scheme changes no layout.",
+    "proof": "Run 28 Dec 2026: with the title's rule in plot.css left out it failed phone-light, the chart 20 px lower."
+  },
+  {
+    "file": "cold-section-links.spec.ts",
+    "title": "the chart of /backpacks/x-pac?build=structured&volume=20-30 stays in place at 360 px in a wide font when its title is filled",
+    "tag": "phone-light",
+    "reason": "Sets 360x900 phone width only; the colour scheme changes no layout.",
+    "proof": "Run 28 Dec 2026: with the title's rule in plot.css left out it failed phone-light, the chart 20 px lower."
+  },
+  {
+    "file": "cold-section-links.spec.ts",
     "title": "/slings?type=crossbody#map stays in place at 320 px when its filters apply after paint",
     "tag": "phone-light",
     "reason": "Sets a 320x900 window itself; dark changes colour only.",
