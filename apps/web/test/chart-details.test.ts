@@ -4,6 +4,7 @@ import { allowListRow } from "../../../packages/deploy/src/allow-list.ts";
 import { chartDetails, detailsAsset, weightAssets } from "../build/weight-chart.ts";
 import { openingKey } from "../src/drawing-sets.ts";
 import type { DrawingSet } from "../src/drawings.ts";
+import { shownFabrics } from "../src/format.ts";
 import { CATALOGUE } from "./fixtures.ts";
 
 const base = CATALOGUE.models[0] as PublicModel;
@@ -46,6 +47,30 @@ it("lists each bag's versions in the order of the chart's own points", async () 
     // A bag's only version goes by its fabric.
     [["", "$189", 1]],
   ]);
+});
+
+it("keeps each version's facts together on a list of one fabric, where a version in two fabrics is one point", async () => {
+  const split = version("Split", {
+    weightGrams: 700,
+    alsoFabrics: ["nylon"],
+    listPrice: { amount: 150, currency: "USD" },
+  });
+  const models = [model("two", split, heavy)];
+  const { fabric } = split;
+  const { files, frame } = await weightAssets(models, undefined, fabric);
+  const chart = JSON.parse(files.get(frame.url.slice(1)) ?? "") as WeightChart;
+  const details = chartDetails(models, drawings, fabric);
+  let from = 0;
+  const rows = details.bags[0]?.[2].map(([name, shell, price, count]) => {
+    const points = chart.models[0]?.[4].slice(from, from + count) ?? [];
+    from += count;
+    return [name, details.fabrics[shell], points.map(([, grams]) => grams), price];
+  });
+  expect(rows).toEqual([
+    ["Split", shownFabrics(split).join(" · "), [700], "$150"],
+    ["Heavy", shownFabrics(heavy).join(" · "), [900], "$189"],
+  ]);
+  expect(from).toBe(chart.models[0]?.[4].length);
 });
 
 it("gives a bag its card's front drawing, and none to a bag without one", () => {

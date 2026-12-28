@@ -82,10 +82,17 @@ function chartOrder(model: PublicModel): SizedBuild[] {
   return model.builds.filter(isSized).toSorted((a, b) => last(a) - last(b) || a.weightGrams - b.weightGrams);
 }
 
-/** What the chart's popup adds to the chart's data, in the same order. `drawings` are the sets the cards show. */
+/** The fabric of each point a version has on the chart: one for each of its fabrics, or the one the whole list shares. */
+const pointFabrics = (build: PublicBuild, oneFabric?: Fabric) => (oneFabric ? [oneFabric] : buildFabrics(build));
+
+/**
+ * What the chart's popup adds to the chart's data, in the same order. `drawings` are the sets the cards show, and
+ * `oneFabric` is the chart's own.
+ */
 export function chartDetails(
   models: readonly PublicModel[],
   drawings: Readonly<Record<string, DrawingSet>>,
+  oneFabric?: Fabric,
 ): ChartDetails {
   const makers: string[] = [];
   const fabricList: string[] = [];
@@ -108,7 +115,7 @@ export function chartDetails(
         allVersions(model).length > 1 ? versionName(b) : "",
         place(fabricList, shownFabrics(b).join(" · ")),
         b.listPrice ? formatPrice(b.listPrice) : "",
-        buildFabrics(b).length,
+        pointFabrics(b, oneFabric).length,
       ]),
     ];
   });
@@ -147,7 +154,7 @@ export async function weightAssets(models: readonly PublicModel[], scale: ScaleN
       builds.flatMap((b) => {
         const ownName = allVersions(m).length > 1 ? versionName(b) : "";
         const name = oneFabric ? ownName : b.alsoFabrics && fabricNames(b);
-        return (oneFabric ? [oneFabric] : buildFabrics(b)).map((fabric): WeightChart["models"][number][4][number] => [
+        return pointFabrics(b, oneFabric).map((fabric): WeightChart["models"][number][4][number] => [
           b.capacityLitres,
           b.weightGrams,
           (fabrics as readonly string[]).indexOf(formatFabric(fabric)),

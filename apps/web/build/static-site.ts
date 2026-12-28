@@ -353,7 +353,7 @@ export function staticSite(options: StaticSiteOptions): Plugin {
           if (page.kind === "backpacks" && sizedModels(page.models).length > 0 && !page.fallback)
             plots.set(file, {
               ...(await weightAssets(page.models, page.group?.scale, page.fabric?.id)),
-              details: detailsAsset(page.models, siteData.drawings.sets),
+              details: detailsAsset(page.models, siteData.drawings.sets, page.fabric?.id),
             });
       if (plots.size) {
         this.emitFile({ type: "chunk", id: resolve(scriptsDir, "weight-chart.ts"), name: "weight-chart" });
