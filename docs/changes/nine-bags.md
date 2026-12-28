@@ -8,3 +8,7 @@
 
 - "Nylon by maker" adds Bellroy's Dura Lite Ripstop.
 - The ECOPAK note lists the Tortuga Daily Carry Pro and Daypack Pro. The Daypack Pro is the first bag listed in ECOPAK EPX70RS.
+
+### Fixed
+
+- The HEIMPLANET Transit Line Travel Pack 28L drawings are see-through. In dark mode the bag appeared as a solid black shape, and in light mode its white fill hid the grid.
