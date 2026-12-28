@@ -101,7 +101,7 @@ describe("the fabric section", () => {
             text(c.querySelector(".used")),
           ]),
         ).toEqual([
-          ["ULTRA X / ULTRA TX", "Used by: Example Maker Example Pack 30L"],
+          ["ULTRA 200 / ULTRA 400", "Used by: Example Maker Example Pack 30L"],
           ["ALUULA Graflyte", 'Used by: Example Maker Example Pack 30L; Second Maker Test Bag <20L> & "Co"'],
           ["ALPAKA Axodyne", 'Used by: Example Maker Example Pack 30L; Second Maker Test Bag <20L> & "Co"'],
         ]);
@@ -121,7 +121,7 @@ describe("the fabric section", () => {
           /^\S.*\.$/.test(text(card.querySelector("p")) ?? ""),
         ]);
         expect(cards).toEqual([
-          ["ULTRA X / ULTRA TX", 0, true],
+          ["ULTRA 200 / ULTRA 400", 0, true],
           ["ALUULA Graflyte", 0, true],
           ["ALPAKA Axodyne", 0, true],
         ]);

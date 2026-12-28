@@ -305,7 +305,7 @@ describe("backpack listing", () => {
       card.querySelector(".used")?.textContent.includes("xpac-pack"),
     ]);
     expect(cards).toEqual([
-      ["/fabrics/ultra#x-tx", false],
+      ["/fabrics/ultra#generations", false],
       ["/fabrics/x-pac#build", true],
     ]);
     dispose();
@@ -328,7 +328,7 @@ describe("backpack listing", () => {
       dispose();
       return links;
     };
-    const ultraCard = ["ULTRA X / ULTRA TX", "/fabrics/ultra#x-tx"];
+    const ultraCard = ["ULTRA 200 / ULTRA 400", "/fabrics/ultra#generations"];
     expect(cards([ultra])).toEqual([ultraCard]);
     for (const style of ["5.0 oz Dyneema Composite Fabric", "Example Dyneema Composite Fabric"])
       expect(cards([ultra, shelled("dcf-pack", style, "Dyneema Composite")]), style).toEqual([
