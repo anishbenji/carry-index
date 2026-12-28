@@ -361,6 +361,6 @@ export const BODY_FINGERPRINTS: Readonly<Record<string, Readonly<Record<string, 
   "tom-bihn-smart-alec-2": { front: "85d45767", back: "59427ecc" },
   "tom-bihn-synapse-25": { front: "0adba7f4", side: "0b82d0ec", back: "2d1007d9" },
   "tom-bihn-synik-22": { front: "016a7a9a", side: "4102d763", back: "59c5c594" },
-  "tom-bihn-synik-26": { front: "972b3a98", back: "4eef977b" },
+  "tom-bihn-synik-26": { front: "972b3a98", back: "6f3622d5" },
   "tom-bihn-techonaut-45": { front: "1a99c87a", side: "e7bfe45d", back: "557451d1" },
 };
