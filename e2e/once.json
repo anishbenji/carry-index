@@ -658,6 +658,20 @@
     "proof": "Run 29 Dec 2026: with the popup always clearing its bag it failed phone-light."
   },
   {
+    "file": "chart-popup.spec.ts",
+    "title": "the first popup leaves the page alone when it arrives after Page Up",
+    "tag": "phone-light",
+    "reason": "The phone's panel only; dark changes no scrolling.",
+    "proof": "Run 29 Dec 2026: with only touches and the wheel counted it failed phone-light."
+  },
+  {
+    "file": "chart-popup.spec.ts",
+    "title": "the first popup clears its bag when only the page has moved since the pick",
+    "tag": "phone-light",
+    "reason": "The phone's panel only; dark changes no scrolling.",
+    "proof": "Run 29 Dec 2026: with the scroll position alone compared it failed phone-light."
+  },
+  {
     "file": "chart.spec.ts",
     "title": "the chart's lines and marks take their colours and its text reads at 4.5:1, in the system scheme",
     "tag": "desktop",

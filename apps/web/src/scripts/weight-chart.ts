@@ -149,8 +149,8 @@ async function load(root: Plot) {
   const over = (i: number) => (card ? card.over(i) : i !== hover && highlight(i));
   const select = (i: number) => {
     if (i >= 0) {
-      // The next touch or wheel writes 1 here (boot.ts), and a popup that comes after it leaves the page where it is.
-      settings.t = settings.w = "2";
+      // Where the page and the chart stand, for a popup that comes later. The next touch writes 1 over it (boot.ts).
+      settings.t = String([svg.getBoundingClientRect().top, scrollY]);
       void prepare();
     }
     chosen = i;
@@ -188,7 +188,7 @@ async function load(root: Plot) {
     clearTimeout(timer);
     svg.ariaBusy = "true";
     const pinch = !!svg.style.scale;
-    const dark = settings.theme === "dark" || (settings.theme !== "light" && systemDark.matches);
+    const dark = settings.theme ? settings.theme === "dark" : systemDark.matches;
     const [active] = matched(root);
     // A held bag stays on the chart whatever the filters leave.
     if (active) for (const i of picks) active.add(bags[i]?.slug ?? "");
@@ -359,7 +359,6 @@ async function load(root: Plot) {
     write();
     redraw();
   }).observe(document.documentElement, {
-    attributes: true,
     attributeFilter: ["data-theme", "data-units"],
   });
   systemDark.onchange = redraw;

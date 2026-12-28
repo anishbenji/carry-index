@@ -306,7 +306,16 @@ export function popup(
     aim = shown;
   });
 
+  // This code can come long after the pick, and then never moves the page under a finger or a button held down, or once
+  // the reader has scrolled by any means. That changes both numbers. A page that grows above the chart changes only one.
+  const [top = 0, y] = (settings.t ?? "").split(",").map(Number);
+  let busy =
+    y === undefined ||
+    (Math.abs(scrollY - y) > 1 && Math.abs(svg.getBoundingClientRect().top - top) > 1) ||
+    !!root.querySelector("button:active");
   const show = (id: number, kept: boolean) => {
+    const free = !busy;
+    busy = false;
     clearTimeout(wait);
     aim = kept ? -1 : id;
     shade();
@@ -333,8 +342,6 @@ export function popup(
     }
     // A phone turned upright leaves the card's place behind.
     box.removeAttribute("style");
-    // A late popup never moves the page under a reader who has done something since the pick, or holds a button down.
-    const free = settings.t !== "1" && settings.w !== "1" && !root.querySelector("button:active");
     const hidden = at && kept && fresh && free ? at.bottom + 24 + box.offsetHeight - innerHeight : 0;
     if (hidden > 0) scrollBy({ top: hidden, behavior: still.matches ? "auto" : "smooth" });
   };

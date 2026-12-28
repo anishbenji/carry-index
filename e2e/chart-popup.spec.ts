@@ -650,6 +650,50 @@ for (const [act, begin] of Object.entries(BUSY))
     await expect(plot.getByRole("button", { name: `Remove ${MAX}` })).toHaveCount(onButton ? 1 : 0);
   });
 
+test("the first popup leaves the page alone when it arrives after Page Up", {
+  tag: "@phone-light",
+}, async ({ page }) => {
+  const gate = Promise.withResolvers<void>();
+  await page.route(/\/assets\/popup-/, async (route) => {
+    await gate.promise;
+    await route.continue();
+  });
+  const { svg, pick, popup } = await openChart(page);
+  await pick.focus();
+  await page.keyboard.press("ArrowDown");
+  await expect(pick).not.toHaveValue("-1");
+  // Page Up scrolls nothing while the picker has the focus.
+  await page.keyboard.press("Tab");
+  await still(svg);
+  const from = await page.evaluate(() => scrollY);
+  await page.keyboard.press("PageUp");
+  await expect.poll(() => page.evaluate(() => scrollY)).toBeLessThan(from - 100);
+  const { y } = await still(svg);
+  gate.resolve();
+  // Shown, though with the chart off the screen the panel stays out of the way.
+  await expect(popup).not.toHaveAttribute("hidden");
+  expect((await still(svg)).y).toBe(y);
+});
+
+test("the first popup clears its bag when only the page has moved since the pick", {
+  tag: "@phone-light",
+}, async ({ page }) => {
+  const { svg, popup, dot, arrive } = await pickEarly(page);
+  const from = await page.evaluate(() => scrollY);
+  const { y } = await still(svg);
+  // Something above the chart grows, and the browser scrolls to keep the chart in its place.
+  await page.locator("#packs").evaluate((el) => {
+    const more = document.createElement("div");
+    more.style.height = "300px";
+    el.before(more);
+  });
+  await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(from + 200);
+  expect((await still(svg)).y).toBeCloseTo(y, 0);
+  await arrive();
+  const mark = await still(dot);
+  expect(mark.y + mark.height).toBeLessThan((await still(popup)).y);
+});
+
 test("with the panel open one finger still scrolls the page and two still pinch it", {
   tag: "@phone-light",
 }, async ({ page }) => {
