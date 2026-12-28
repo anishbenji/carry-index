@@ -195,6 +195,23 @@ test("a bag picked from the list below the window has its popup beside it once t
   expect(card.y + card.height).toBeGreaterThanOrEqual(at.y + at.height);
 });
 
+test("a bag picked from the list low in the window has its popup whole, clear of the list and the buttons", {
+  tag: "@once",
+}, async ({ page }) => {
+  const { plot, popup, pick } = await openChart(page);
+  await pick.evaluate((el) => {
+    el.scrollIntoView({ block: "end", behavior: "instant" });
+    scrollBy({ top: 60, behavior: "instant" });
+  });
+  await pick.selectOption({ label: "Ctactical CT21 Plus" });
+  await expect(popup).toBeInViewport({ ratio: 1 });
+  const [card, list, bar] = await Promise.all([popup, pick, plot.locator(".plot-zoom")].map((el) => el.boundingBox()));
+  if (!card || !list || !bar) throw Error("no popup, list or buttons");
+  expect(card.height).toBeGreaterThan(300);
+  expect(card.y + card.height <= list.y || card.y >= bar.y + bar.height).toBe(true);
+  await expect(pick).toBeInViewport({ ratio: 1 });
+});
+
 test("the popup compares its bag, and says so when five are compared already", { tag: "@light" }, async ({ page }) => {
   const { plot, popup, pick } = await openChart(page);
   const add = popup.getByRole("button", { name: "Add to compare" });

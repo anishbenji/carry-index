@@ -470,6 +470,13 @@
   },
   {
     "file": "chart-popup.spec.ts",
+    "title": "a bag picked from the list low in the window has its popup whole, clear of the list and the buttons",
+    "tag": "once",
+    "reason": "On a phone the popup is fixed to the foot of the window; dark changes no behaviour.",
+    "proof": "Run 28 Dec 2026: with the popup kept under the buttons it failed desktop-light."
+  },
+  {
+    "file": "chart-popup.spec.ts",
     "title": "the popup compares its bag, and says so when five are compared already",
     "tag": "light",
     "reason": "Dark changes no behaviour.",

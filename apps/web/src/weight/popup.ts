@@ -198,12 +198,19 @@ export function popup(
     const own = rects(g),
       frame = svg.getBoundingClientRect(),
       base = root.getBoundingClientRect();
-    const top = Math.max(0, (root.querySelector(".plot-zoom")?.getBoundingClientRect().bottom ?? 0) + 4);
+    let top = Math.max(0, (root.querySelector(".plot-zoom")?.getBoundingClientRect().bottom ?? 0) + 4),
+      foot = innerHeight - 8;
     away = at.y < top || at.bottom > innerHeight;
+    box.style.maxHeight = "";
+    // A bag picked from the list low in the window has its card above the list, until the page scrolls to the bag.
+    const over = Math.min((pick.parentElement?.getBoundingClientRect().top ?? 0) - 8, foot);
+    if (away && foot - top < box.offsetHeight && over > foot - top) [top, foot] = [8, over];
     // With large text or a low window, the versions scroll in what is left.
-    box.style.maxHeight = `${innerHeight - top - 8}px`;
+    box.style.maxHeight = `${foot - top}px`;
+    // The count of versions can make the card taller.
+    settle();
     const { offsetWidth: w, offsetHeight: h } = box;
-    const y = Math.max(top, Math.min(at.y + at.height / 2 - 44, innerHeight - h - 8));
+    const y = Math.max(top, Math.min(at.y + at.height / 2 - 44, foot - h));
     const others = [...svg.querySelectorAll(".hot")].filter((o) => o !== g).flatMap(rects);
     const covers = (x: number) =>
       others.filter((m) => m.right > x && m.left < x + w && m.bottom > y && m.top < y + h).length;
@@ -216,7 +223,7 @@ export function popup(
     const left = x ?? Math.max(frame.x, Math.min(at.x - w / 2, frame.right - w));
     box.style.left = `${left - base.x}px`;
     const wanted = x !== undefined ? y : below + h < innerHeight || above < top ? below : above;
-    box.style.top = `${Math.max(top, Math.min(wanted, innerHeight - h - 8)) - base.y}px`;
+    box.style.top = `${Math.max(top, Math.min(wanted, foot - h)) - base.y}px`;
   };
 
   /** Lets the keyboard into a table that has to scroll, and keeps the page's foot clear of the panel. */
