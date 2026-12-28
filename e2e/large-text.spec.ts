@@ -1,6 +1,10 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
-import { comparisonOf, gotoReady } from "./ready.ts";
+import { KEEP_DRAWING } from "./launch.ts";
+import { comparisonOf, gotoReady, inArchivo } from "./ready.ts";
+
+// Without this, Chromium on Linux makes EMBERTEX 109 px wide at 150% text, not the 104 px a phone shows.
+test.use({ launchOptions: { args: ["--font-render-hinting=none", KEEP_DRAWING] } });
 
 /** The reader's text size, set on the page's root as a browser extension or a reader's own style does. */
 const textAt = (page: Page, size: string) =>
@@ -17,6 +21,7 @@ for (const list of ["/backpacks", "/slings", "/pouches"])
     for (const width of [390, 412]) {
       await page.setViewportSize({ width, height: 844 });
       await gotoReady(page, await comparisonOf(page.request, list));
+      await inArchivo(page);
       for (const size of ["150%", "200%"]) {
         await textAt(page, size);
         const cells = page.locator(".table-scroll tr > :nth-child(2)");
@@ -49,6 +54,7 @@ test("the home page's introduction and numbers stay on a phone's screen with lar
   for (const width of [320, 390]) {
     await page.setViewportSize({ width, height: 844 });
     await gotoReady(page, "/");
+    await inArchivo(page);
     for (const size of ["150%", "200%"]) {
       await textAt(page, size);
       expect(await page.evaluate(() => document.documentElement.scrollWidth), `${width} px at ${size}`).toBe(width);
