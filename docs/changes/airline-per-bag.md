@@ -1,0 +1,3 @@
+### Changed
+
+- On backpack pages and lists, a bag past the ten lightest now says how much of the list it is lighter than, such as "Lighter than 8 in 10 backpacks listed".

@@ -92,12 +92,32 @@ it.each([
 });
 
 it.each([
-  [21, "21st"],
-  [12, "12th"],
-  [3, "3rd"],
-])("writes place %i as %s without a bag count", (place, word) => {
+  [2, "2nd lightest bag listed"],
+  [3, "3rd lightest bag listed"],
+  [10, "10th lightest bag listed"],
+  [11, "Lighter than 6 in 10 bags listed"],
+  [15, "Lighter than 5 in 10 bags listed"],
+  [27, "Lighter than 1 in 10 bags listed"],
+  [28, "Heavier than 9 in 10 bags listed"],
+  [30, "Heaviest bag listed"],
+])("tells place %i of 30 as %s", (place, line) => {
   const bags = Array.from({ length: 30 }, (_, i) => ({ slug: `b${i}`, low: 100 + i, high: 100 + i }));
-  expect(rankBags(bags).get(`b${place - 1}`)?.line).toBe(`${word} lightest bag listed`);
+  expect(rankBags(bags).get(`b${place - 1}`)?.line).toBe(line);
+});
+
+it("counts only the heavier bags for bags tied past the tenth place, and gives no weight for the tie", () => {
+  const bags = Array.from({ length: 20 }, (_, i) => {
+    const low = i === 11 || i === 12 ? 111 : 100 + i;
+    return { slug: `b${i}`, low, high: low, poundsAtLow: [i] };
+  });
+  // Places 12 and 13 share one weight, so 7 of the 20 are heavier.
+  const rank = rankBags(bags, "UHMWPE backpack").get("b12");
+  expect(rank).toEqual({
+    position: 12,
+    of: 20,
+    weightGrams: 111,
+    line: "Lighter than 3 in 10 UHMWPE backpacks listed",
+  });
 });
 
 const generatedBags = (n: number) =>
@@ -114,7 +134,7 @@ const naiveRank = (bags: ReturnType<typeof generatedBags>, bag: ReturnType<typeo
   };
 };
 
-it("matches the reference rank for ties, the lowest and highest and has no bag count in the line", () => {
+it("matches the reference rank for ties, the lowest and highest, and every tenth holds", () => {
   for (const n of [1, 2, 3, 7, 18, 50, 333]) {
     const bags = generatedBags(n);
     const ranks = rankBags(bags);
@@ -123,8 +143,10 @@ it("matches the reference rank for ties, the lowest and highest and has no bag c
       const expected = naiveRank(bags, bag);
       expect(rank).toMatchObject({ position: expected.position, of: n });
       const line = rank?.line ?? "";
+      const share = (count: number) => Math.floor((10 * count) / n);
+      const heavier = share(bags.filter((other) => other.low > bag.low).length);
       if (n === 1) expect(line).toBe("The only bag listed");
-      else {
+      else if (expected.position <= 10 || expected.heaviest) {
         expect(line.startsWith("Joint ")).toBe(expected.tie);
         expect(line.replace(/^Joint /, "")).toMatch(
           expected.position === 1
@@ -134,7 +156,8 @@ it("matches the reference rank for ties, the lowest and highest and has no bag c
               : /^\d+(st|nd|rd|th) lightest bag listed$/,
         );
         expect(line.replace(/\b\d+(st|nd|rd|th)\b/, "")).not.toMatch(/\d/);
-      }
+      } else if (heavier) expect(line).toBe(`Lighter than ${heavier} in 10 bags listed`);
+      else expect(line).toBe(`Heavier than ${share(expected.position - 1)} in 10 bags listed`);
     }
   }
   expect(
