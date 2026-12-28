@@ -21,7 +21,7 @@ An independent fact-check on 23 Oct 2026 compared every number and claim on this
 
 - A reputable source on bottle-to-fibre vs textile-to-textile rPET, and on rPET vs virgin yarn quality.
 
-## Sources (82, numbered as on the page)
+## Sources (84, numbered as on the page)
 
 1. [Britannica — Polyethylene terephthalate](https://www.britannica.com/science/polyethylene-terephthalate)
 2. [Swicofil — Fibre density chart](https://www.swicofil.com/commerce/basic-information/yarn-manual/density-chart)
@@ -105,3 +105,5 @@ An independent fact-check on 23 Oct 2026 compared every number and claim on this
 80. [Osprey — Daylite Sling Bag Driftshade](https://www.osprey.com/daylitetm-sling-bag-driftshade)
 81. [ALPAKA — Materials](https://alpakagear.com/pages/materials)
 82. [Patagonia — Atom Sling 8L](https://www.patagonia.com/product/atom-sling-bag-8-liters/48262.html)
+83. [Fjällräven — Räven 20](https://www.fjallraven.com/us/en-us/bags-gear/backpacks-bags/laptop-bags/raven-202/)
+84. [Fjällräven — Skule 28](https://www.fjallraven.com/us/en-us/bags-gear/backpacks-bags/daypacks/skule-28/)

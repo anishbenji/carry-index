@@ -1,0 +1,318 @@
+model:
+  id: tom-bihn-synapse-25
+  brand: tom-bihn
+  label: Synapse 25
+  family: Synapse
+  category: backpack
+  sub_styles:
+    - daypack
+  carry_modes:
+    - backpack_straps
+    - hand
+  use:
+    - edc
+    - travel
+  build_class: structured
+  drawings:
+  - file: drawings/tom-bihn-synapse-25/sketch/tom-bihn-synapse-25-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/tom-bihn-synapse-25/sketch/tom-bihn-synapse-25-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/tom-bihn-synapse-25/sketch/tom-bihn-synapse-25-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/tom-bihn-synapse-25/sketch/tom-bihn-synapse-25-sketch-side.svg
+    kind: drawing
+    view: side
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews:
+    - source: pack-hacker-tom-bihn-synapse-25
+      covers: Thoughtful and customisable. The rounded shape makes the full capacity hard to use, and large items
+        pack badly.
+      used_for: []
+    - source: half-half-travel-tom-bihn-synapse-25
+      covers: Plenty of space and organisation. It expands a lot as it fills and can serve as the only bag on a
+        trip.
+      used_for: []
+  pitch:
+    text: "A commuter backpack for larger frames with room for weekends away."
+    basis: ours
+    decided: '2026-12-27'
+    source: tom-bihn-synapse-25
+variants:
+  - id: tom-bihn-synapse-25-ballistic-630d
+    name: Synapse 25
+    short_name: 630d Ballistic
+    page: tom-bihn-synapse-25
+    link:
+      url: https://tombihn.com/products/synapse-25
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell:
+        - tom-bihn-ballistic-nylon-630d
+      shell_as_written: bluesign® certified 630 denier High-Tenacity 2x2 Ballistic nylon
+    volume_l: 25
+    weight_g: 900
+    dims_cm:
+      h: 50.8
+      w: 34
+      d: 23
+    as_written:
+      weight: '630d Ballistic: 1 lb 15.8 oz / 900 grams'
+      volume: 25 liters / 1526 cubic inches
+      dims: 13.4" (w) x 20" (h) x 9.1" (d) / 340 (w) x 508 (h) x 230 (d) mm
+    units:
+      weight:
+        metric:
+          g: 900
+          from: maker
+        imperial:
+          lb: 1.99
+          shown: 1 lb 15.8 oz
+          from: maker
+      dims:
+        metric:
+          cm:
+            - 50.8
+            - 34
+            - 23
+          from: maker
+        imperial:
+          in:
+            - 20
+            - 13.4
+            - 9.1
+          from: maker
+    laptop:
+      max_in: 16
+    price:
+      amount: 265
+      currency: USD
+      seller: tom-bihn
+    warranty: Lifetime guarantee.
+    made_in: USA
+    checks:
+      - date: '2026-12-11'
+        source: tom-bihn-synapse-25
+        basis: page
+        method: Maker product page, US prices, as saved on 11 Dec 2026
+        fields:
+          - name
+          - volume_l
+          - weight_g
+          - dims_cm
+          - fabric.shell
+          - warranty
+          - laptop
+          - made_in
+      - date: '2026-12-28'
+        source: tom-bihn-synapse-25
+        basis: page
+        method: Maker product page, the materials text for each colour
+        fields:
+          - fabric.shell
+      - date: '2026-12-27'
+        source: tom-bihn-synapse-25
+        basis: page
+        method: Maker product page, US prices, read in a browser
+        fields:
+          - price
+      - date: '2026-12-27'
+        source: tom-bihn-synapse-25
+        basis: page
+        method: Stock on the maker's US product page
+        fields:
+          - colourways
+        note: 9 of the 20 colours in this fabric could be ordered on 27 Dec 2026.
+    card:
+      opens:
+        value: clamshell_partial
+        words: Half-zip main compartment
+        basis: page
+        source: tom-bihn-synapse-25
+        read: '2026-12-11'
+        quote: Half-zip main compartment makes packing intuitive.
+      laptop_access:
+        value: inside_main
+        basis: page
+        source: tom-bihn-synapse-25
+        read: '2026-12-11'
+        quote: Built-in Cache loops to attach a laptop up to 16”
+      laptop_fits: null
+      zips:
+        - words: '#10 YKK Racquet-Coil main zip'
+          basis: page
+          source: tom-bihn-synapse-25
+          read: '2026-12-11'
+          quote: '1x #10 YKK Racquet-Coil water-repellent zipper with metal slider'
+      max_load: null
+      hip_belt:
+        value: included
+        basis: page
+        source: tom-bihn-synapse-25
+        read: '2026-12-11'
+        quote: 1x Gatekeeper Waist Strap
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets:
+        value:
+          count: 1
+          kind: external
+        basis: page
+        source: tom-bihn-synapse-25
+        read: '2026-12-11'
+        quote: The 32 oz water bottle pocket is intentionally in the middle
+      hidden_pocket: null
+      luggage_pass_through: null
+  - id: tom-bihn-synapse-25-spectron
+    name: Synapse 25
+    short_name: 420 Spectron
+    page: tom-bihn-synapse-25
+    link:
+      url: https://tombihn.com/products/synapse-25
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell:
+        - tom-bihn-spectron-420d
+      shell_as_written: 420 denier Spectron / nylon ripstop
+    volume_l: 25
+    weight_g: 790
+    dims_cm:
+      h: 50.8
+      w: 34
+      d: 23
+    as_written:
+      weight: '420d Spectron: 1lb 11.9 oz / 790 grams'
+      volume: 25 liters / 1526 cubic inches
+      dims: 13.4" (w) x 20" (h) x 9.1" (d) / 340 (w) x 508 (h) x 230 (d) mm
+    units:
+      weight:
+        metric:
+          g: 790
+          from: maker
+        imperial:
+          lb: 1.74
+          shown: 1 lb 11.9 oz
+          from: maker
+      dims:
+        metric:
+          cm:
+            - 50.8
+            - 34
+            - 23
+          from: maker
+        imperial:
+          in:
+            - 20
+            - 13.4
+            - 9.1
+          from: maker
+    laptop:
+      max_in: 16
+    price:
+      amount: 265
+      currency: USD
+      seller: tom-bihn
+    warranty: Lifetime guarantee.
+    made_in: USA
+    checks:
+      - date: '2026-12-11'
+        source: tom-bihn-synapse-25
+        basis: page
+        method: Maker product page, US prices, as saved on 11 Dec 2026
+        fields:
+          - name
+          - volume_l
+          - weight_g
+          - dims_cm
+          - fabric.shell
+          - warranty
+          - laptop
+          - made_in
+      - date: '2026-12-28'
+        source: tom-bihn-synapse-25
+        basis: page
+        method: Maker product page, the materials text for each colour
+        fields:
+          - fabric.shell
+        note: 'The page gives 420 denier for most Spectron colours and "Ultralight Spectron 400d UHMWPE / 420d nylon ripstop" for three.'
+      - date: '2026-12-27'
+        source: tom-bihn-synapse-25
+        basis: page
+        method: Maker product page, US prices, read in a browser
+        fields:
+          - price
+      - date: '2026-12-27'
+        source: tom-bihn-synapse-25
+        basis: page
+        method: Stock on the maker's US product page
+        fields:
+          - colourways
+        note: 5 of the 9 colours in this fabric could be ordered on 27 Dec 2026.
+    card:
+      opens:
+        value: clamshell_partial
+        words: Half-zip main compartment
+        basis: page
+        source: tom-bihn-synapse-25
+        read: '2026-12-11'
+        quote: Half-zip main compartment makes packing intuitive.
+      laptop_access:
+        value: inside_main
+        basis: page
+        source: tom-bihn-synapse-25
+        read: '2026-12-11'
+        quote: Built-in Cache loops to attach a laptop up to 16”
+      laptop_fits: null
+      zips:
+        - words: '#10 YKK Racquet-Coil main zip'
+          basis: page
+          source: tom-bihn-synapse-25
+          read: '2026-12-11'
+          quote: '1x #10 YKK Racquet-Coil water-repellent zipper with metal slider'
+      max_load: null
+      hip_belt:
+        value: included
+        basis: page
+        source: tom-bihn-synapse-25
+        read: '2026-12-11'
+        quote: 1x Gatekeeper Waist Strap
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets:
+        value:
+          count: 1
+          kind: external
+        basis: page
+        source: tom-bihn-synapse-25
+        read: '2026-12-11'
+        quote: The 32 oz water bottle pocket is intentionally in the middle
+      hidden_pocket: null
+      luggage_pass_through: null
+features:
+  - id: tom-bihn-synapse-25-feature
+    text: "Your bottle rides in the middle to keep the load balanced."
+    scope: design
+    status: approved
+    sources:
+      - tom-bihn-synapse-25
+    applies_to:
+      - tom-bihn-synapse-25-ballistic-630d
+      - tom-bihn-synapse-25-spectron
+claims: []

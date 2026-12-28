@@ -1,0 +1,177 @@
+model:
+  id: fjallraven-raven-28
+  brand: fjallraven
+  label: Räven 28
+  family: Räven
+  category: backpack
+  sub_styles:
+    - daypack
+  carry_modes:
+    - backpack_straps
+    - hand
+  use:
+    - edc
+  build_class: structured
+  drawings:
+  - file: drawings/fjallraven-raven-28/sketch/fjallraven-raven-28-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/fjallraven-raven-28/sketch/fjallraven-raven-28-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/fjallraven-raven-28/sketch/fjallraven-raven-28-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/fjallraven-raven-28/sketch/fjallraven-raven-28-sketch-side.svg
+    kind: drawing
+    view: side
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews:
+    - source: treeline-review-fjallraven-raven-28
+      covers: Durable and practical every day; not the choice for longer trips.
+      used_for: []
+  pitch:
+    text: "A commuter backpack with a separate compartment for a laptop up to 15 inches."
+    basis: ours
+    decided: '2026-12-27'
+    source: fjallraven-raven-28-au
+variants:
+  - id: fjallraven-raven-28-g-1000
+    name: Räven 28
+    short_name: Räven 28
+    page: fjallraven-raven-28
+    link:
+      url: https://www.fjallraven.com/us/en-us/bags-gear/backpacks-bags/laptop-bags/raven-282/
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell:
+        - fjallraven-g-1000-heavyduty
+      shell_as_written: 'G-1000® HeavyDuty: 65% polyester (recycled), 35% cotton (organic)'
+      lining: 100% polyamide (recycled)
+    volume_l: 28
+    weight_g: 1000
+    dims_cm:
+      h: 47
+      w: 31
+      d: 21
+    as_written:
+      weight: 1000 g
+      volume: 28 l
+      dims: 47 cm × 31 cm × 21 cm
+    laptop:
+      max_in: 15
+    price:
+      amount: 130
+      currency: USD
+      seller: fjallraven
+    colourways:
+      - name: Green
+      - name: Black
+      - name: Basalt
+      - name: Khaki Dust
+      - name: Port
+      - name: Black-Black
+      - name: Dark Olive
+      - name: Navy
+      - name: Frost Green
+    warranty: Limited lifetime warranty against manufacturing defects (US)
+    checks:
+      - date: '2026-12-27'
+        source: fjallraven-raven-28
+        basis: page
+        method: Search engine's copy of the maker's US page
+        fields:
+          - fabric.lining
+      - date: '2026-12-27'
+        source: fjallraven-raven-28
+        basis: page
+        method: Maker's US product page, read in a browser
+        fields:
+          - name
+          - fabric.shell
+          - volume_l
+          - weight_g
+          - dims_cm
+          - price
+          - laptop
+          - colourways
+      - date: '2026-12-27'
+        source: fjallraven-warranty
+        basis: page
+        method: Brand-wide warranty page
+        fields:
+          - warranty
+    units:
+      weight:
+        metric:
+          g: 1000
+          from: maker
+        imperial:
+          lb: 2.2
+          from: converted
+      dims:
+        metric:
+          cm:
+            - 47
+            - 31
+            - 21
+          from: maker
+        imperial:
+          in:
+            - 18.5
+            - 12.2
+            - 8.3
+          from: converted
+    card:
+      opens:
+        value: clamshell_partial
+        words: Partial clamshell zip
+        basis: ours
+        decided: '2026-12-27'
+        looked_at:
+          - fjallraven-raven-28-au
+      laptop_access:
+        value: own_compartment
+        basis: page
+        source: fjallraven-raven-28-au
+        read: '2026-12-11'
+        quote: Separate Laptop compartment for laptops up to 15”
+      laptop_fits: null
+      zips: []
+      max_load: null
+      hip_belt: null
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets:
+        value:
+          count: 2
+          kind: external
+        basis: page
+        source: fjallraven-raven-28-au
+        read: '2026-12-11'
+        quote: two side pockets for drink bottles
+      hidden_pocket: null
+      luggage_pass_through: null
+features:
+  - id: fjallraven-raven-28-feature
+    text: "A webbing loop lets you fasten gear to the side of the pack."
+    scope: design
+    status: approved
+    sources:
+      - fjallraven-raven-28-au
+    applies_to:
+      - fjallraven-raven-28-g-1000
+claims: []

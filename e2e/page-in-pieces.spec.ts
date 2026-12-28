@@ -709,7 +709,7 @@ for (const width of [700, 1280]) {
       const shifts = await observeShifts(page);
       release.resolve();
       await page.waitForLoadState("load");
-      await expect(cards).toHaveCount(3);
+      await expect(cards).toHaveCount(4);
       await frames();
       expect(await shifts.jsonValue()).toEqual([]);
     } finally {

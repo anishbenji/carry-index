@@ -1,0 +1,352 @@
+model:
+  id: tom-bihn-synik-22
+  brand: tom-bihn
+  label: Synik 22
+  family: Synik
+  category: backpack
+  sub_styles:
+    - travel-pack
+    - daypack
+  carry_modes:
+    - backpack_straps
+    - hand
+  use:
+    - edc
+    - travel
+  build_class: structured
+  drawings:
+  - file: drawings/tom-bihn-synik-22/sketch/tom-bihn-synik-22-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/tom-bihn-synik-22/sketch/tom-bihn-synik-22-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/tom-bihn-synik-22/sketch/tom-bihn-synik-22-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/tom-bihn-synik-22/sketch/tom-bihn-synik-22-sketch-side.svg
+    kind: drawing
+    view: side
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews:
+    - source: pack-hacker-tom-bihn-synik-22
+      covers: A smaller pack with thickly padded shoulder straps. A short page with no verdict.
+      used_for: []
+    - source: imore-tom-bihn-synik-22
+      covers: Comfortable and spacious for its size. The zips are stiff with one hand and the laptop compartment
+        is a tight fit.
+      used_for: []
+  pitch:
+    text: "A compact backpack for shorter people with room for most 13-inch laptops."
+    basis: ours
+    decided: '2026-12-27'
+    source: tom-bihn-synik-22
+variants:
+  - id: tom-bihn-synik-22-ballistic-630d
+    name: Synik 22
+    short_name: 630d Ballistic
+    page: tom-bihn-synik-22
+    link:
+      url: https://tombihn.com/products/synik-22
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell:
+        - tom-bihn-ballistic-nylon-630d
+      shell_as_written: 630 denier high tenacity 2x2 ballistic nylon (bluesign® certified)
+    volume_l: 22
+    weight_g: 1180
+    dims_cm:
+      h: 41
+      w: 29
+      d: 24
+    as_written:
+      weight: '630 Ballistic: 2 lb 9.6 oz / 1180 grams'
+      volume: 22 liters / 1340 cubic inches
+      dims: 11.4" (w) x 16.0" (h) x 7.1" - 9.4" (d) / 290 (w) x 410 (h) x 180 - 240 (d) mm
+    units:
+      weight:
+        metric:
+          g: 1180
+          from: maker
+        imperial:
+          lb: 2.6
+          shown: 2 lb 9.6 oz
+          from: maker
+      dims:
+        metric:
+          cm:
+            - 41
+            - 29
+            - 24
+          from: maker
+        imperial:
+          in:
+            - 16
+            - 11.4
+            - 9.4
+          from: maker
+    laptop:
+      max_in: 13
+    price:
+      amount: 345
+      currency: USD
+      seller: tom-bihn
+    warranty: Lifetime guarantee.
+    made_in: USA
+    checks:
+      - date: '2026-12-11'
+        source: tom-bihn-synik-22
+        basis: page
+        method: Maker product page, US prices, as saved on 11 Dec 2026
+        fields:
+          - name
+          - volume_l
+          - weight_g
+          - dims_cm
+          - fabric.shell
+          - warranty
+          - laptop
+          - made_in
+      - date: '2026-12-28'
+        source: tom-bihn-synik-22
+        basis: page
+        method: Maker product page, the materials text for each colour
+        fields:
+          - fabric.shell
+      - date: '2026-12-27'
+        source: tom-bihn-synik-22
+        basis: page
+        method: Maker product page, US prices, read in a browser
+        fields:
+          - price
+      - date: '2026-12-27'
+        source: tom-bihn-synik-22
+        basis: page
+        method: Stock on the maker's US product page
+        fields:
+          - colourways
+        note: 8 of the 26 colours in this fabric could be ordered on 27 Dec 2026.
+    card:
+      opens:
+        value: clamshell
+        words: Full clamshell
+        basis: page
+        source: tom-bihn-synik-22
+        read: '2026-12-11'
+        quote: Full Clamshell Opening makes packing for longer trips a breeze
+      laptop_access:
+        value: own_compartment
+        basis: page
+        source: tom-bihn-synik-22
+        read: '2026-12-11'
+        quote: Built-in Laptop compartment with two-way entry.
+      laptop_fits: null
+      zips:
+        - words: '#10 YKK Aquaguard main zip'
+          basis: page
+          source: tom-bihn-synik-22
+          read: '2026-12-11'
+          quote: '1x #10 YKK Aquaguard® water-repellent zipper with metal slider'
+      max_load: null
+      hip_belt:
+        value: included
+        basis: page
+        source: tom-bihn-synik-22
+        read: '2026-12-11'
+        quote: 1x Gatekeeper Waist Strap
+      load_lifters: null
+      frame_sheet:
+        value: true
+        words: Removable frame with an aluminium half-stay
+        basis: page
+        source: tom-bihn-synik-22
+        read: '2026-12-11'
+        quote: 1x Internal Frame w/ Aluminum Half-Stay
+      bottle_pockets:
+        value:
+          count: 1
+          kind: external
+        basis: page
+        source: tom-bihn-synik-22
+        read: '2026-12-11'
+        quote: The 32 oz water bottle pocket is intentionally in the middle
+      hidden_pocket: null
+      luggage_pass_through:
+        value: true
+        basis: page
+        source: tom-bihn-synik-22
+        read: '2026-12-11'
+        quote: Luggage pass-through sleeve to attach to your rolling luggage.
+  - id: tom-bihn-synik-22-spectron
+    name: Synik 22
+    short_name: 420 Spectron
+    page: tom-bihn-synik-22
+    link:
+      url: https://tombihn.com/products/synik-22
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell:
+        - tom-bihn-spectron-420d
+      shell_as_written: Ultralight Spectron 400d UHMWPE / 420d nylon ripstop
+    volume_l: 22
+    weight_g: 1100
+    dims_cm:
+      h: 41
+      w: 29
+      d: 24
+    as_written:
+      weight: '420 Spectron : 2 lb 6.8 oz / 1100 grams'
+      volume: 22 liters / 1340 cubic inches
+      dims: 11.4" (w) x 16.0" (h) x 7.1" - 9.4" (d) / 290 (w) x 410 (h) x 180 - 240 (d) mm
+    units:
+      weight:
+        metric:
+          g: 1100
+          from: maker
+        imperial:
+          lb: 2.43
+          shown: 2 lb 6.8 oz
+          from: maker
+      dims:
+        metric:
+          cm:
+            - 41
+            - 29
+            - 24
+          from: maker
+        imperial:
+          in:
+            - 16
+            - 11.4
+            - 9.4
+          from: maker
+    laptop:
+      max_in: 13
+    price:
+      amount: 345
+      currency: USD
+      seller: tom-bihn
+    warranty: Lifetime guarantee.
+    made_in: USA
+    checks:
+      - date: '2026-12-11'
+        source: tom-bihn-synik-22
+        basis: page
+        method: Maker product page, US prices, as saved on 11 Dec 2026
+        fields:
+          - name
+          - volume_l
+          - weight_g
+          - dims_cm
+          - fabric.shell
+          - warranty
+          - laptop
+          - made_in
+      - date: '2026-12-27'
+        source: tom-bihn-materials
+        basis: page
+        method: Maker's materials page, for the fabric
+        fields:
+          - fabric.shell
+      - date: '2026-12-27'
+        source: tom-bihn-synik-22
+        basis: page
+        method: Maker product page, US prices, read in a browser
+        fields:
+          - price
+      - date: '2026-12-27'
+        source: tom-bihn-synik-22
+        basis: page
+        method: Stock on the maker's US product page
+        fields:
+          - colourways
+        note: 3 of the 6 colours in this fabric could be ordered on 27 Dec 2026.
+    card:
+      opens:
+        value: clamshell
+        words: Full clamshell
+        basis: page
+        source: tom-bihn-synik-22
+        read: '2026-12-11'
+        quote: Full Clamshell Opening makes packing for longer trips a breeze
+      laptop_access:
+        value: own_compartment
+        basis: page
+        source: tom-bihn-synik-22
+        read: '2026-12-11'
+        quote: Built-in Laptop compartment with two-way entry.
+      laptop_fits: null
+      zips:
+        - words: '#10 YKK Aquaguard main zip'
+          basis: page
+          source: tom-bihn-synik-22
+          read: '2026-12-11'
+          quote: '1x #10 YKK Aquaguard® water-repellent zipper with metal slider'
+      max_load: null
+      hip_belt:
+        value: included
+        basis: page
+        source: tom-bihn-synik-22
+        read: '2026-12-11'
+        quote: 1x Gatekeeper Waist Strap
+      load_lifters: null
+      frame_sheet:
+        value: true
+        words: Removable frame with an aluminium half-stay
+        basis: page
+        source: tom-bihn-synik-22
+        read: '2026-12-11'
+        quote: 1x Internal Frame w/ Aluminum Half-Stay
+      bottle_pockets:
+        value:
+          count: 1
+          kind: external
+        basis: page
+        source: tom-bihn-synik-22
+        read: '2026-12-11'
+        quote: The 32 oz water bottle pocket is intentionally in the middle
+      hidden_pocket: null
+      luggage_pass_through:
+        value: true
+        basis: page
+        source: tom-bihn-synik-22
+        read: '2026-12-11'
+        quote: Luggage pass-through sleeve to attach to your rolling luggage.
+features:
+  - id: tom-bihn-synik-22-feature
+    text: "The stiff main zip keeps the pack from falling open when partly undone."
+    scope: design
+    status: approved
+    sources:
+      - tom-bihn-synik-22
+    applies_to:
+      - tom-bihn-synik-22-ballistic-630d
+      - tom-bihn-synik-22-spectron
+claims:
+- id: tom-bihn-synik-22-note-size
+  kind: note
+  text: "TOM BIHN gives its depth as 180 to 240 mm."
+  support: "TOM BIHN's product page"
+  scope: general
+  basis: unstated
+  about: dims_cm
+  sources:
+  - tom-bihn-synik-22
+  observed_on:
+  - tom-bihn-synik-22-ballistic-630d
+  - tom-bihn-synik-22-spectron
+  status: approved

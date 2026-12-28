@@ -1,0 +1,687 @@
+model:
+  id: dsptch-rollpack-rnd-edition
+  brand: dsptch
+  label: Rollpack
+  family: Rollpack
+  category: backpack
+  sub_styles:
+    - daypack
+  carry_modes:
+    - backpack_straps
+    - hand
+  use:
+    - edc
+  build_class: structured
+  drawings:
+  - file: drawings/dsptch-rollpack-rnd-edition/sketch/dsptch-rollpack-rnd-edition-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/dsptch-rollpack-rnd-edition/sketch/dsptch-rollpack-rnd-edition-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/dsptch-rollpack-rnd-edition/sketch/dsptch-rollpack-rnd-edition-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/dsptch-rollpack-rnd-edition/sketch/dsptch-rollpack-rnd-edition-sketch-side.svg
+    kind: drawing
+    view: side
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews: []
+  pitch:
+    text: "A roomy roll-top backpack with a sleeve for a laptop up to 16 inches."
+    basis: ours
+    decided: '2026-12-27'
+    source: dsptch-rollpack-rnd-edition-dyneema
+variants:
+  - id: dsptch-rollpack-rnd-edition-dyneema
+    name: Rollpack - RND Edition - Dyneema
+    short_name: Dyneema
+    page: dsptch-rollpack-rnd-edition-dyneema
+    link:
+      url: https://www.dsptch.com/products/rollpack-rnd-edition-dyneema
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell:
+        - dyneema-composite-fabric-5-0oz
+      shell_as_written: 5.0 oz Dyneema Composite Fabric
+      lining: 400D Nylon Packcloth with DWR coating
+      other: 1680D Ballistic Nylon w/ DWR coating
+    volume_l: 27
+    expands_to_l: 30
+    weight_g: 1043
+    dims_cm:
+      h: 50.8
+      w: 30.5
+      d: 21.6
+    as_written:
+      weight: 2.3 lbs
+      volume: 27 - 30L
+      dims: 20" x 12" x 8.5"
+    laptop:
+      max_in: 16
+    price:
+      amount: 498
+      currency: USD
+      seller: dsptch
+    release: regular
+    colourways:
+      - name: Black
+    made_in: USA
+    warranty: Lifetime Guarantee
+    checks:
+      - date: '2026-12-10'
+        source: dsptch-rollpack-rnd-edition-dyneema
+        basis: page
+        method: Maker product page, US prices
+        fields:
+          - name
+          - volume_l
+          - weight_g
+          - expands_to_l
+          - dims_cm
+          - fabric.shell
+          - fabric.lining
+          - price
+          - colourways
+          - made_in
+          - warranty
+          - laptop
+      - date: '2026-12-27'
+        source: dsptch-rollpack-rnd-edition-dyneema
+        basis: page
+        method: Stock on the maker's US product page
+        fields:
+          - colourways
+        note: The page lists this version as in stock on 27 Dec 2026.
+    units:
+      weight:
+        metric:
+          g: 1043
+          from: converted
+        imperial:
+          lb: 2.3
+          from: maker
+      dims:
+        metric:
+          cm:
+            - 50.8
+            - 30.5
+            - 21.6
+          from: converted
+        imperial:
+          in:
+            - 20
+            - 12
+            - 8.5
+          from: maker
+    card:
+      opens:
+        value: roll_top
+        words: Roll top, plus a side zip
+        basis: page
+        source: dsptch-rollpack-rnd-edition-dyneema
+        read: '2026-12-10'
+        quote: can be accessed from the top or through a side zipper
+      laptop_access:
+        value: side_zip
+        basis: page
+        source: dsptch-rollpack-rnd-edition-dyneema
+        read: '2026-12-10'
+        quote: a side zipper, which also provides direct entry to the laptop sleeve
+      laptop_fits: null
+      zips:
+        - words: YKK AquaGuard coil zips
+          basis: page
+          source: dsptch-rollpack-rnd-edition-dyneema
+          read: '2026-12-10'
+          quote: YKK brand Aquaguard Coil Zippers
+      max_load: null
+      hip_belt: null
+      load_lifters:
+        value: true
+        basis: page
+        source: dsptch-rollpack-rnd-edition-dyneema
+        read: '2026-12-10'
+        quote: load lifters, and padded shoulder straps
+      frame_sheet: null
+      bottle_pockets:
+        value:
+          count: 2
+          kind: external
+        basis: page
+        source: dsptch-rollpack-rnd-edition-dyneema
+        read: '2026-12-10'
+        quote: side compression straps double as bottle pocket adjusters
+      hidden_pocket: null
+      luggage_pass_through: null
+  - id: dsptch-rollpack-rnd-edition-epx400
+    name: Rollpack - RND Edition - EPX400 - Black/Grid
+    short_name: ECOPAK EPX400
+    page: dsptch-rollpack-rnd-edition-ecopak-black-grid
+    link:
+      url: https://www.dsptch.com/products/rollpack-rnd-edition-ecopak-black-grid
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell:
+        - ecopak-epx400
+      shell_as_written: ECOPAK EPX400 - Black
+      lining: 400D Nylon Packcloth with DWR coating
+      other: 210D Nylon Ripstop - Black/Silver; 1680D Ballistic Nylon w/ DWR coating
+    volume_l: 27
+    expands_to_l: 30
+    weight_g: 1134
+    dims_cm:
+      h: 50.8
+      w: 30.5
+      d: 21.6
+    as_written:
+      weight: 2.5 lbs
+      volume: 27 - 30L
+      dims: 20" x 12" x 8.5"
+    laptop:
+      max_in: 16
+    price:
+      amount: 498
+      currency: USD
+      seller: dsptch
+    release: regular
+    colourways:
+      - name: Black/Grid
+    made_in: USA
+    warranty: Lifetime Guarantee
+    checks:
+      - date: '2026-12-10'
+        source: dsptch-rollpack-rnd-edition-ecopak-black-grid
+        basis: page
+        method: Maker product page, US prices
+        note: The page lists this version as sold out on 10 Dec 2026.
+        fields:
+          - name
+          - volume_l
+          - weight_g
+          - expands_to_l
+          - dims_cm
+          - fabric.shell
+          - fabric.lining
+          - price
+          - colourways
+          - made_in
+          - warranty
+          - laptop
+      - date: '2026-12-27'
+        source: dsptch-rollpack-rnd-edition-ecopak-black-grid
+        basis: page
+        method: Stock on the maker's US product page
+        fields:
+          - colourways
+        note: The page lists this version as sold out on 27 Dec 2026.
+    units:
+      weight:
+        metric:
+          g: 1134
+          from: converted
+        imperial:
+          lb: 2.5
+          from: maker
+      dims:
+        metric:
+          cm:
+            - 50.8
+            - 30.5
+            - 21.6
+          from: converted
+        imperial:
+          in:
+            - 20
+            - 12
+            - 8.5
+          from: maker
+    card:
+      opens:
+        value: roll_top
+        words: Roll top, plus a side zip
+        basis: page
+        source: dsptch-rollpack-rnd-edition-ecopak-black-grid
+        read: '2026-12-10'
+        quote: can be accessed from the top or through a side zipper
+      laptop_access:
+        value: side_zip
+        basis: page
+        source: dsptch-rollpack-rnd-edition-ecopak-black-grid
+        read: '2026-12-10'
+        quote: a side zipper, which also provides direct entry to the laptop sleeve
+      laptop_fits: null
+      zips:
+        - words: YKK AquaGuard coil zips
+          basis: page
+          source: dsptch-rollpack-rnd-edition-ecopak-black-grid
+          read: '2026-12-10'
+          quote: YKK brand Aquaguard Coil Zippers
+      max_load: null
+      hip_belt: null
+      load_lifters:
+        value: true
+        basis: page
+        source: dsptch-rollpack-rnd-edition-ecopak-black-grid
+        read: '2026-12-10'
+        quote: load lifters, and padded shoulder straps
+      frame_sheet: null
+      bottle_pockets:
+        value:
+          count: 2
+          kind: external
+        basis: page
+        source: dsptch-rollpack-rnd-edition-ecopak-black-grid
+        read: '2026-12-10'
+        quote: side compression straps double as bottle pocket adjusters
+      hidden_pocket: null
+      luggage_pass_through: null
+  - id: dsptch-rollpack-rnd-edition-epx200
+    name: Rollpack - RND Edition - ECOPAK - Coyote
+    short_name: ECOPAK EPX200
+    page: dsptch-rollpack-rnd-edition-ecopak-coyote
+    link:
+      url: https://www.dsptch.com/products/rollpack-rnd-edition-ecopak-coyote
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell:
+        - ecopak-epx200
+      shell_as_written: ECOPAK EPX200 - Coyote
+      lining: 400D Nylon Packcloth with DWR coating
+      other: 420D ROBIC Nylon - Dark Olive; 1680D Ballistic Nylon w/ DWR coating
+    volume_l: 27
+    expands_to_l: 30
+    weight_g: 1043
+    dims_cm:
+      h: 50.8
+      w: 30.5
+      d: 21.6
+    as_written:
+      weight: 2.3 lbs
+      volume: 27 - 30L
+      dims: 20" x 12" x 8.5"
+    laptop:
+      max_in: 16
+    price:
+      amount: 498
+      currency: USD
+      seller: dsptch
+    release: regular
+    colourways:
+      - name: Coyote
+    made_in: USA
+    warranty: Lifetime Guarantee
+    checks:
+      - date: '2026-12-10'
+        source: dsptch-rollpack-rnd-edition-ecopak-coyote
+        basis: page
+        method: Maker product page, US prices
+        note: The page lists this version as sold out on 10 Dec 2026.
+        fields:
+          - name
+          - volume_l
+          - weight_g
+          - expands_to_l
+          - dims_cm
+          - fabric.shell
+          - fabric.lining
+          - price
+          - colourways
+          - made_in
+          - warranty
+          - laptop
+      - date: '2026-12-27'
+        source: dsptch-rollpack-rnd-edition-ecopak-coyote
+        basis: page
+        method: Stock on the maker's US product page
+        fields:
+          - colourways
+        note: The page lists this version as sold out on 27 Dec 2026.
+    units:
+      weight:
+        metric:
+          g: 1043
+          from: converted
+        imperial:
+          lb: 2.3
+          from: maker
+      dims:
+        metric:
+          cm:
+            - 50.8
+            - 30.5
+            - 21.6
+          from: converted
+        imperial:
+          in:
+            - 20
+            - 12
+            - 8.5
+          from: maker
+    card:
+      opens:
+        value: roll_top
+        words: Roll top, plus a side zip
+        basis: page
+        source: dsptch-rollpack-rnd-edition-ecopak-coyote
+        read: '2026-12-10'
+        quote: can be accessed from the top or through a side zipper
+      laptop_access:
+        value: side_zip
+        basis: page
+        source: dsptch-rollpack-rnd-edition-ecopak-coyote
+        read: '2026-12-10'
+        quote: a side zipper, which also provides direct entry to the laptop sleeve
+      laptop_fits: null
+      zips:
+        - words: YKK Racquet Coil zips
+          basis: page
+          source: dsptch-rollpack-rnd-edition-ecopak-coyote
+          read: '2026-12-10'
+          quote: YKK brand Racquet Coil Zippers
+      max_load: null
+      hip_belt: null
+      load_lifters:
+        value: true
+        basis: page
+        source: dsptch-rollpack-rnd-edition-ecopak-coyote
+        read: '2026-12-10'
+        quote: load lifters, and padded shoulder straps
+      frame_sheet: null
+      bottle_pockets:
+        value:
+          count: 2
+          kind: external
+        basis: page
+        source: dsptch-rollpack-rnd-edition-ecopak-coyote
+        read: '2026-12-10'
+        quote: side compression straps double as bottle pocket adjusters
+      hidden_pocket: null
+      luggage_pass_through: null
+  - id: dsptch-rollpack-rnd-edition-ultra
+    name: Rollpack - RND Edition - Ultra - Greyscale
+    short_name: ULTRA 400
+    page: dsptch-rollpack-rnd-edition-ultra-greyscale
+    link:
+      url: https://www.dsptch.com/products/rollpack-rnd-edition-ultra-greyscale
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell:
+        - ultra-400
+      shell_as_written: ECOPAK ULTRA400 - Black Magic
+      lining: 400D Nylon Packcloth with DWR coating
+      other: ECOPAK ULTRA100 - Charcoal Gray; 1680D Ballistic Nylon w/ DWR coating
+    volume_l: 27
+    expands_to_l: 30
+    weight_g: 1043
+    dims_cm:
+      h: 50.8
+      w: 30.5
+      d: 21.6
+    as_written:
+      weight: 2.3 lbs
+      volume: 27 - 30L
+      dims: 20" x 12" x 8.5"
+    laptop:
+      max_in: 16
+    price:
+      amount: 498
+      currency: USD
+      seller: dsptch
+    release: regular
+    colourways:
+      - name: Greyscale
+    made_in: USA
+    warranty: Lifetime Guarantee
+    checks:
+      - date: '2026-12-10'
+        source: dsptch-rollpack-rnd-edition-ultra-greyscale
+        basis: page
+        method: Maker product page, US prices
+        note: The page lists this version as sold out on 10 Dec 2026.
+        fields:
+          - name
+          - volume_l
+          - weight_g
+          - expands_to_l
+          - dims_cm
+          - fabric.shell
+          - fabric.lining
+          - price
+          - colourways
+          - made_in
+          - warranty
+          - laptop
+      - date: '2026-12-27'
+        source: dsptch-rollpack-rnd-edition-ultra-greyscale
+        basis: page
+        method: Stock on the maker's US product page
+        fields:
+          - colourways
+        note: The page lists this version as sold out on 27 Dec 2026.
+    units:
+      weight:
+        metric:
+          g: 1043
+          from: converted
+        imperial:
+          lb: 2.3
+          from: maker
+      dims:
+        metric:
+          cm:
+            - 50.8
+            - 30.5
+            - 21.6
+          from: converted
+        imperial:
+          in:
+            - 20
+            - 12
+            - 8.5
+          from: maker
+    card:
+      opens:
+        value: roll_top
+        words: Roll top, plus a side zip
+        basis: page
+        source: dsptch-rollpack-rnd-edition-ultra-greyscale
+        read: '2026-12-10'
+        quote: can be accessed from the top or through a side zipper
+      laptop_access:
+        value: side_zip
+        basis: page
+        source: dsptch-rollpack-rnd-edition-ultra-greyscale
+        read: '2026-12-10'
+        quote: a side zipper, which also provides direct entry to the laptop sleeve
+      laptop_fits: null
+      zips:
+        - words: YKK AquaGuard coil zips
+          basis: page
+          source: dsptch-rollpack-rnd-edition-ultra-greyscale
+          read: '2026-12-10'
+          quote: YKK brand Aquaguard Coil Zippers
+      max_load: null
+      hip_belt: null
+      load_lifters:
+        value: true
+        basis: page
+        source: dsptch-rollpack-rnd-edition-ultra-greyscale
+        read: '2026-12-10'
+        quote: load lifters, and padded shoulder straps
+      frame_sheet: null
+      bottle_pockets:
+        value:
+          count: 2
+          kind: external
+        basis: page
+        source: dsptch-rollpack-rnd-edition-ultra-greyscale
+        read: '2026-12-10'
+        quote: side compression straps double as bottle pocket adjusters
+      hidden_pocket: null
+      luggage_pass_through: null
+  - id: dsptch-rollpack-rnd-edition-x-pac-x50
+    name: Rollpack - RND Edition - X-PAC X50 - Light Army
+    short_name: X-Pac X50
+    page: dsptch-rollpack-rnd-edition-x-pac-x50-light-army
+    link:
+      url: https://www.dsptch.com/products/rollpack-rnd-edition-x-pac-x50-light-army
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell:
+        - x-pac-x50-tactical
+      shell_as_written: X-PAC X50 Tactical
+      lining: 400D Nylon Packcloth with DWR coating
+    volume_l: 27
+    expands_to_l: 30
+    weight_g: 1089
+    dims_cm:
+      h: 50.8
+      w: 30.5
+      d: 21.6
+    as_written:
+      weight: 2.4 lbs
+      volume: 27 - 30L
+      dims: 20" x 12" x 8.5"
+    laptop:
+      max_in: 16
+    price:
+      amount: 498
+      currency: USD
+      seller: dsptch
+    release: regular
+    colourways:
+      - name: Light Army
+    made_in: USA
+    warranty: Lifetime Guarantee
+    checks:
+      - date: '2026-12-27'
+        source: dsptch-rollpack-rnd-edition-x-pac-x50-light-army
+        basis: page
+        method: Maker product page, US prices
+        fields:
+          - name
+          - volume_l
+          - weight_g
+          - expands_to_l
+          - dims_cm
+          - fabric.shell
+          - fabric.lining
+          - price
+          - colourways
+          - made_in
+          - warranty
+          - laptop
+        note: The page lists this version as sold out on 27 Dec 2026.
+    units:
+      weight:
+        metric:
+          g: 1089
+          from: converted
+        imperial:
+          lb: 2.4
+          from: maker
+      dims:
+        metric:
+          cm:
+            - 50.8
+            - 30.5
+            - 21.6
+          from: converted
+        imperial:
+          in:
+            - 20
+            - 12
+            - 8.5
+          from: maker
+    card:
+      opens:
+        value: roll_top
+        words: Roll top, plus a side zip
+        basis: page
+        source: dsptch-rollpack-rnd-edition-x-pac-x50-light-army
+        read: '2026-12-27'
+        quote: can be accessed from the top or through a side zipper
+      laptop_access:
+        value: side_zip
+        basis: page
+        source: dsptch-rollpack-rnd-edition-x-pac-x50-light-army
+        read: '2026-12-27'
+        quote: a side zipper, which also provides direct entry to the laptop sleeve
+      laptop_fits: null
+      zips:
+        - words: YKK Racquet Coil zips
+          basis: page
+          source: dsptch-rollpack-rnd-edition-x-pac-x50-light-army
+          read: '2026-12-10'
+          quote: YKK brand Racquet Coil Zippers
+      max_load: null
+      hip_belt: null
+      load_lifters:
+        value: true
+        basis: page
+        source: dsptch-rollpack-rnd-edition-x-pac-x50-light-army
+        read: '2026-12-27'
+        quote: load lifters, and padded shoulder straps
+      frame_sheet: null
+      bottle_pockets:
+        value:
+          count: 2
+          kind: external
+        basis: page
+        source: dsptch-rollpack-rnd-edition-x-pac-x50-light-army
+        read: '2026-12-10'
+        quote: side compression straps double as bottle pocket adjusters
+      hidden_pocket: null
+      luggage_pass_through: null
+features:
+  - id: dsptch-rollpack-rnd-edition-feature
+    text: "A side zip lets you reach your laptop without unrolling the top."
+    scope: design
+    status: approved
+    sources:
+      - dsptch-rollpack-rnd-edition-dyneema
+      - dsptch-rollpack-rnd-edition-ecopak-black-grid
+      - dsptch-rollpack-rnd-edition-ecopak-coyote
+      - dsptch-rollpack-rnd-edition-ultra-greyscale
+      - dsptch-rollpack-rnd-edition-x-pac-x50-light-army
+    applies_to:
+      - dsptch-rollpack-rnd-edition-dyneema
+      - dsptch-rollpack-rnd-edition-epx400
+      - dsptch-rollpack-rnd-edition-epx200
+      - dsptch-rollpack-rnd-edition-ultra
+      - dsptch-rollpack-rnd-edition-x-pac-x50
+claims:
+  - id: dsptch-rollpack-rnd-edition-note-size
+    kind: note
+    text: "DSPTCH gives one outside size for the 27 to 30 litre range."
+    support: "DSPTCH's product page"
+    scope: general
+    basis: unstated
+    about: dims_cm
+    sources:
+      - dsptch-rollpack-rnd-edition-dyneema
+    observed_on:
+      - dsptch-rollpack-rnd-edition-dyneema
+      - dsptch-rollpack-rnd-edition-epx400
+      - dsptch-rollpack-rnd-edition-epx200
+      - dsptch-rollpack-rnd-edition-ultra
+      - dsptch-rollpack-rnd-edition-x-pac-x50
+    status: approved

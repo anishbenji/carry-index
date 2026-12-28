@@ -48,7 +48,7 @@ From Hyperlite Mountain Gear's name map [^12][^13]. Dyneema's Fabric Finder has 
 
 **Hybrid shop names.** On 23 Oct 2026, Ripstop by the Roll sold Hybrid 3.2 as "2.92 oz Hybrid". It weighs 108 g/m² [^8][^14]. The shop's "5.0 oz Hybrid" is Dyneema Hybrid 5.1, with a 150D polyester face [^11][^15]. Dyneema Hybrid 5.0 has a 70D nylon face [^10]. Product codes such as CT9HK.18/wov.6 identify the grade.
 
-One version of DSPTCH's [Cinch Tote 25L](/bags/dsptch-cinch-tote-25l) uses a "5.0 oz Dyneema Composite Fabric" *(maker claim)* [^39].
+DSPTCH uses a "5.0 oz Dyneema Composite Fabric" on one version each of the [Cinch Tote 25L](/bags/dsptch-cinch-tote-25l), [Ruckpack](/bags/dsptch-ruckpack), [Rollpack RND Edition](/bags/dsptch-rollpack-rnd-edition), [Mono Sling](/bags/dsptch-mono-sling) and [Slingpack Small](/bags/dsptch-slingpack-small) *(maker claim)* [^39][^40][^41][^42][^43].
 
 ## Dyneema composite weight, tear, puncture and hydrostatic head {#numbers}
 

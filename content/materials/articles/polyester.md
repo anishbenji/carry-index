@@ -51,6 +51,8 @@ In its 2024 article, nylon maker Ascend put nylon 6,6 at about 40,000 rubs again
 - **Bellroy Recycled Dura Weave.** A light, tear-resistant recycled polyester *(maker claim)* [^46].
 - **Bellroy Canva Weave.** A recycled polyester with a matte, canvas-like finish *(maker claim)* [^46].
 - **400-denier recycled polyester ripstop.** Patagonia lists a 7.3 oz fabric with a PU coating, made from 100% postconsumer recycled polyester *(maker claim)* [^82].
+- **G-1000 HeavyDuty.** Fjällräven's cloth of 65% recycled polyester and 35% organic cotton *(maker claim)* [^83].
+- **600D recycled polyester.** A 600-denier fabric that Fjällräven lists as 100% recycled *(maker claim)* [^84].
 - **Thule 800D nylon / polyester.** A mix of the two fibres *(maker claim)* [^47][^48][^49][^50]. See [Nylon by maker](/fabrics/nylon-makers#thule) for the bags.
 - **Minaal Picton v2 600D.** The shell of the [Crossbody 2.0](/bags/minaal-crossbody-2-0). Minaal says it's made from recycled plastic bottles *(maker claim)* [^58]. Pack Hacker calls it recycled polyester *(reviewer)* [^59]. An independent review calls it a 600D fabric made from recycled yarn *(reviewer)* [^60].
 - **Patagonia Black Hole 300D.** A recycled polyester ripstop with a recycled TPU film. It's the body of the [Micro MLC 22L](/bags/patagonia-black-hole-micro-mlc-22l), [Mini MLC 30L](/bags/patagonia-black-hole-mini-mlc-30l), [MLC 45L](/bags/patagonia-black-hole-mlc-45l) and Black Hole Packs [25L](/bags/patagonia-black-hole-pack-25l) and [32L](/bags/patagonia-black-hole-pack-32l) *(maker claim)* [^61][^62][^63][^64][^65].

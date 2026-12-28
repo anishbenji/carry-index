@@ -164,8 +164,8 @@ test("sort alone waits for Apply and the names on the graph stay separate", asyn
         lines: [...bag.querySelectorAll("text")].map((line) => line.getBoundingClientRect().toJSON()),
       })),
     );
-    // Two bags whose marks sit close together, each with its name.
-    for (const slug of ["bellroy-venture-sling-6l", "dsptch-unit-sling-bag"])
+    // Bags whose marks sit close together, each with its name: the first two on a wide screen, the last two on a phone.
+    for (const slug of ["bellroy-venture-ready-sling-2-5l", "bellroy-venture-ready-sling-4l", "osprey-daylite-sling"])
       expect(
         names.map((bag) => bag.slug),
         units,

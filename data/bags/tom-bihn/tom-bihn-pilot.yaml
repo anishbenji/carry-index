@@ -1,0 +1,306 @@
+model:
+  id: tom-bihn-pilot
+  brand: tom-bihn
+  label: Pilot
+  category: briefcase
+  sub_styles:
+    - soft-briefcase
+  carry_modes:
+    - hand
+    - shoulder
+  use:
+    - edc
+    - travel
+  build_class: structured
+  drawings:
+  - file: drawings/tom-bihn-pilot/sketch/tom-bihn-pilot-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/tom-bihn-pilot/sketch/tom-bihn-pilot-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/tom-bihn-pilot/sketch/tom-bihn-pilot-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews:
+    - source: pack-hacker-tom-bihn-pilot
+      covers: A compact personal item with a centred bottle pocket. Full pockets take room from each other, and
+        there is no laptop padding.
+      used_for: []
+  pitch:
+    text: "A travel briefcase with room for a work laptop up to 14 inches."
+    basis: ours
+    decided: '2026-12-27'
+    source: tom-bihn-pilot
+variants:
+  - id: tom-bihn-pilot-ballistic-630d
+    name: Pilot
+    short_name: 630d Ballistic
+    page: tom-bihn-pilot
+    link:
+      url: https://tombihn.com/products/pilot
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell:
+        - tom-bihn-ballistic-nylon-630d
+      shell_as_written: bluesign® certified 630d High-Tenacity 2x2 Ballistic nylon
+    volume_l: 13
+    weight_g: 575
+    dims_cm:
+      h: 29
+      w: 39
+      d: 13
+    as_written:
+      weight: '630d high tenacity ballistic nylon: 1 lbs 4.3 oz / 575 grams'
+      volume: 13 liters / 800 cu. in.
+      dims: 15.4" (w) x 11.4" (h) x 5.1" (d) / 390 (w) x 290 (h) x 130 (d) mm
+    units:
+      weight:
+        metric:
+          g: 575
+          from: maker
+        imperial:
+          lb: 1.27
+          shown: 1 lb 4.3 oz
+          from: maker
+      dims:
+        metric:
+          cm:
+            - 29
+            - 39
+            - 13
+          from: maker
+        imperial:
+          in:
+            - 11.4
+            - 15.4
+            - 5.1
+          from: maker
+    laptop:
+      max_in: 14
+    price:
+      amount: 195
+      currency: USD
+      seller: tom-bihn
+    warranty: Lifetime guarantee against defects in materials and workmanship.
+    made_in: USA
+    checks:
+      - date: '2026-12-11'
+        source: tom-bihn-pilot
+        basis: page
+        method: Maker product page, US prices, as saved on 11 Dec 2026
+        fields:
+          - name
+          - volume_l
+          - weight_g
+          - dims_cm
+          - fabric.shell
+          - warranty
+          - laptop
+          - made_in
+      - date: '2026-12-27'
+        source: tom-bihn-materials
+        basis: page
+        method: Maker's materials page, for the fabric
+        fields:
+          - fabric.shell
+      - date: '2026-12-27'
+        source: tom-bihn-pilot
+        basis: page
+        method: Maker product page, US prices, read in a browser
+        fields:
+          - price
+      - date: '2026-12-27'
+        source: tom-bihn-pilot
+        basis: page
+        method: Stock on the maker's US product page
+        fields:
+          - colourways
+        note: 4 of the 35 colours in this fabric could be ordered on 27 Dec 2026.
+    card:
+      opens:
+        value: top
+        words: Zipped top
+        basis: ours
+        decided: '2026-12-27'
+        looked_at:
+          - tom-bihn-pilot
+      laptop_access:
+        value: inside_main
+        basis: page
+        source: tom-bihn-pilot
+        read: '2026-12-11'
+        quote: Cache loops to attach a laptop up to 14”
+      laptop_fits: null
+      zips:
+        - words: '#8 and #10 YKK Racquet-Coil zips'
+          basis: page
+          source: tom-bihn-pilot
+          read: '2026-12-11'
+          quote: '#8 and #10 YKK Racquet-Coil water-repellent zippers'
+      max_load: null
+      hip_belt: null
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets:
+        value:
+          count: 1
+          kind: external
+        basis: page
+        source: tom-bihn-pilot
+        read: '2026-12-11'
+        quote: The center pocket can fit most 32oz water bottles.
+      hidden_pocket: null
+      luggage_pass_through:
+        value: true
+        basis: page
+        source: tom-bihn-pilot
+        read: '2026-12-11'
+        quote: Luggage pass-through sleeve to attach to your rolling luggage.
+  - id: tom-bihn-pilot-spectron
+    name: Pilot
+    short_name: 420 Spectron
+    page: tom-bihn-pilot
+    link:
+      url: https://tombihn.com/products/pilot
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell:
+        - tom-bihn-spectron-420d
+      shell_as_written: bluesign® certified Ultralight 420 denier UHMWPE/nylon Spectron ripstop
+    volume_l: 13
+    weight_g: 465
+    dims_cm:
+      h: 29
+      w: 39
+      d: 13
+    as_written:
+      weight: '420d Spectron: 16.4 oz / 465 grams'
+      volume: 13 liters / 800 cu. in.
+      dims: 15.4" (w) x 11.4" (h) x 5.1" (d) / 390 (w) x 290 (h) x 130 (d) mm
+    units:
+      weight:
+        metric:
+          g: 465
+          from: maker
+        imperial:
+          lb: 1.03
+          shown: 16.4 oz
+          from: maker
+      dims:
+        metric:
+          cm:
+            - 29
+            - 39
+            - 13
+          from: maker
+        imperial:
+          in:
+            - 11.4
+            - 15.4
+            - 5.1
+          from: maker
+    laptop:
+      max_in: 14
+    price:
+      amount: 195
+      currency: USD
+      seller: tom-bihn
+    warranty: Lifetime guarantee against defects in materials and workmanship.
+    made_in: USA
+    checks:
+      - date: '2026-12-11'
+        source: tom-bihn-pilot
+        basis: page
+        method: Maker product page, US prices, as saved on 11 Dec 2026
+        fields:
+          - name
+          - volume_l
+          - weight_g
+          - dims_cm
+          - fabric.shell
+          - warranty
+          - laptop
+          - made_in
+      - date: '2026-12-28'
+        source: tom-bihn-pilot
+        basis: page
+        method: Maker product page, the materials text for each colour
+        fields:
+          - fabric.shell
+      - date: '2026-12-27'
+        source: tom-bihn-pilot
+        basis: page
+        method: Maker product page, US prices, read in a browser
+        fields:
+          - price
+      - date: '2026-12-27'
+        source: tom-bihn-pilot
+        basis: page
+        method: Stock on the maker's US product page
+        fields:
+          - colourways
+        note: 4 of the 8 colours in this fabric could be ordered on 27 Dec 2026.
+    card:
+      opens:
+        value: top
+        words: Zipped top
+        basis: ours
+        decided: '2026-12-27'
+        looked_at:
+          - tom-bihn-pilot
+      laptop_access:
+        value: inside_main
+        basis: page
+        source: tom-bihn-pilot
+        read: '2026-12-11'
+        quote: Cache loops to attach a laptop up to 14”
+      laptop_fits: null
+      zips:
+        - words: '#8 and #10 YKK Racquet-Coil zips'
+          basis: page
+          source: tom-bihn-pilot
+          read: '2026-12-11'
+          quote: '#8 and #10 YKK Racquet-Coil water-repellent zippers'
+      max_load: null
+      hip_belt: null
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets:
+        value:
+          count: 1
+          kind: external
+        basis: page
+        source: tom-bihn-pilot
+        read: '2026-12-11'
+        quote: The center pocket can fit most 32oz water bottles.
+      hidden_pocket: null
+      luggage_pass_through:
+        value: true
+        basis: page
+        source: tom-bihn-pilot
+        read: '2026-12-11'
+        quote: Luggage pass-through sleeve to attach to your rolling luggage.
+features:
+  - id: tom-bihn-pilot-feature
+    text: "The middle pocket takes a large water bottle."
+    scope: design
+    status: approved
+    sources:
+      - tom-bihn-pilot
+    applies_to:
+      - tom-bihn-pilot-ballistic-630d
+      - tom-bihn-pilot-spectron
+claims: []

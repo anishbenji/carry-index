@@ -1,0 +1,272 @@
+model:
+  id: tom-bihn-aeronaut-30
+  brand: tom-bihn
+  label: Aeronaut 30
+  family: Aeronaut
+  category: duffel
+  sub_styles:
+    - convertible-duffel
+  carry_modes:
+    - hand
+    - backpack_straps
+  use:
+    - travel
+  build_class: structured
+  drawings:
+  - file: drawings/tom-bihn-aeronaut-30/sketch/tom-bihn-aeronaut-30-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/tom-bihn-aeronaut-30/sketch/tom-bihn-aeronaut-30-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/tom-bihn-aeronaut-30/sketch/tom-bihn-aeronaut-30-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/tom-bihn-aeronaut-30/sketch/tom-bihn-aeronaut-30-sketch-side.svg
+    kind: drawing
+    view: side
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews:
+    - source: nomads-nation-tom-bihn-aeronaut-30
+      covers: Light, with roomy end pockets and three ways to carry. Less comfortable as a backpack, and it does
+        not stand up reliably.
+      used_for: []
+  pitch:
+    text: "A compact duffel for short trips that you can wear as a backpack."
+    basis: ours
+    decided: '2026-12-27'
+    source: tom-bihn-aeronaut-30
+variants:
+  - id: tom-bihn-aeronaut-30-ballistic-630d
+    name: Aeronaut 30
+    short_name: 630d Ballistic
+    page: tom-bihn-aeronaut-30
+    link:
+      url: https://tombihn.com/products/aeronaut-30
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell:
+        - tom-bihn-ballistic-nylon-630d
+      shell_as_written: bluesign® certified High-Tenacity 630 denier Ballistic nylon
+    volume_l: 30
+    weight_g: 1170
+    dims_cm:
+      h: 32
+      w: 50
+      d: 20
+    as_written:
+      weight: '630d ballistic nylon: 2 lbs, 9 oz / 1170 grams'
+      volume: 30 liters / 1830 cu. in.
+      dims: 19.7" (w) x 12.6" (h) x 7.9" (d) / 500 (w) x 320 (h) x 200 (d) mm
+    units:
+      weight:
+        metric:
+          g: 1170
+          from: maker
+        imperial:
+          lb: 2.56
+          shown: 2 lb 9 oz
+          from: maker
+      dims:
+        metric:
+          cm:
+            - 32
+            - 50
+            - 20
+          from: maker
+        imperial:
+          in:
+            - 12.6
+            - 19.7
+            - 7.9
+          from: maker
+    price:
+      amount: 345
+      currency: USD
+      seller: tom-bihn
+    warranty: Lifetime guarantee against defects in materials and workmanship.
+    made_in: USA
+    checks:
+      - date: '2026-12-11'
+        source: tom-bihn-aeronaut-30
+        basis: page
+        method: Maker product page, US prices, as saved on 11 Dec 2026
+        fields:
+          - name
+          - volume_l
+          - weight_g
+          - dims_cm
+          - fabric.shell
+          - warranty
+          - made_in
+      - date: '2026-12-27'
+        source: tom-bihn-materials
+        basis: page
+        method: Maker's materials page, for the fabric
+        fields:
+          - fabric.shell
+      - date: '2026-12-27'
+        source: tom-bihn-aeronaut-30
+        basis: page
+        method: Maker product page, US prices, read in a browser
+        fields:
+          - price
+      - date: '2026-12-27'
+        source: tom-bihn-aeronaut-30
+        basis: page
+        method: Stock on the maker's US product page
+        fields:
+          - colourways
+        note: 5 of the 14 colours in this fabric could be ordered on 27 Dec 2026.
+    card:
+      opens:
+        value: front_panel
+        words: U-shaped main opening
+        basis: page
+        source: tom-bihn-aeronaut-30
+        read: '2026-12-11'
+        quote: Main compartment opens wide, U-shaped style.
+      laptop_access: null
+      laptop_fits: null
+      zips:
+        - words: '#10 YKK Racquet-Coil zips, lockable sliders'
+          basis: page
+          source: tom-bihn-aeronaut-30
+          read: '2026-12-11'
+          quote: '#10 YKK Racquet Coil Water-Repellent Zippers with lockable sliders'
+      max_load: null
+      hip_belt: null
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets: null
+      hidden_pocket: null
+      luggage_pass_through: null
+  - id: tom-bihn-aeronaut-30-ballistic-1050d
+    name: Aeronaut 30
+    short_name: 1050d Ballistic
+    page: tom-bihn-aeronaut-30
+    link:
+      url: https://tombihn.com/products/aeronaut-30
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell:
+        - tom-bihn-ballistic-nylon-1050d
+      shell_as_written: U.S. high tenacity 1050 denier ballistic nylon
+    volume_l: 30
+    weight_g: 1295
+    dims_cm:
+      h: 32
+      w: 50
+      d: 20
+    as_written:
+      weight: '1050d ballistic nylon: 2 lbs, 14 oz / 1295 grams'
+      volume: 30 liters / 1830 cu. in.
+      dims: 19.7" (w) x 12.6" (h) x 7.9" (d) / 500 (w) x 320 (h) x 200 (d) mm
+    units:
+      weight:
+        metric:
+          g: 1295
+          from: maker
+        imperial:
+          lb: 2.88
+          shown: 2 lb 14 oz
+          from: maker
+      dims:
+        metric:
+          cm:
+            - 32
+            - 50
+            - 20
+          from: maker
+        imperial:
+          in:
+            - 12.6
+            - 19.7
+            - 7.9
+          from: maker
+    price:
+      amount: 345
+      currency: USD
+      seller: tom-bihn
+    warranty: Lifetime guarantee against defects in materials and workmanship.
+    made_in: USA
+    checks:
+      - date: '2026-12-11'
+        source: tom-bihn-aeronaut-30
+        basis: page
+        method: Maker product page, US prices, as saved on 11 Dec 2026
+        fields:
+          - name
+          - volume_l
+          - weight_g
+          - dims_cm
+          - fabric.shell
+          - warranty
+          - made_in
+      - date: '2026-12-28'
+        source: tom-bihn-aeronaut-30
+        basis: page
+        method: Maker product page, the materials text for each colour
+        fields:
+          - fabric.shell
+      - date: '2026-12-27'
+        source: tom-bihn-aeronaut-30
+        basis: page
+        method: Maker product page, US prices, read in a browser
+        fields:
+          - price
+      - date: '2026-12-27'
+        source: tom-bihn-aeronaut-30
+        basis: page
+        method: Stock on the maker's US product page
+        fields:
+          - colourways
+        note: 1 of the 4 colours in this fabric could be ordered on 27 Dec 2026.
+    card:
+      opens:
+        value: front_panel
+        words: U-shaped main opening
+        basis: page
+        source: tom-bihn-aeronaut-30
+        read: '2026-12-11'
+        quote: Main compartment opens wide, U-shaped style.
+      laptop_access: null
+      laptop_fits: null
+      zips:
+        - words: '#10 YKK Racquet-Coil zips, lockable sliders'
+          basis: page
+          source: tom-bihn-aeronaut-30
+          read: '2026-12-11'
+          quote: '#10 YKK Racquet Coil Water-Repellent Zippers with lockable sliders'
+      max_load: null
+      hip_belt: null
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets: null
+      hidden_pocket: null
+      luggage_pass_through: null
+features:
+  - id: tom-bihn-aeronaut-30-feature
+    text: "Unzip the divider to turn the separate end pockets and main compartment into one long space."
+    scope: design
+    status: approved
+    sources:
+      - tom-bihn-aeronaut-30
+    applies_to:
+      - tom-bihn-aeronaut-30-ballistic-630d
+      - tom-bihn-aeronaut-30-ballistic-1050d
+claims: []

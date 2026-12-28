@@ -1,0 +1,310 @@
+model:
+  id: tom-bihn-smart-alec-2
+  brand: tom-bihn
+  label: Smart Alec 2.0
+  category: backpack
+  sub_styles:
+    - rucksack
+  carry_modes:
+    - backpack_straps
+    - hand
+  use:
+    - edc
+    - travel
+  build_class: structured
+  drawings:
+  - file: drawings/tom-bihn-smart-alec-2/sketch/tom-bihn-smart-alec-2-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/tom-bihn-smart-alec-2/sketch/tom-bihn-smart-alec-2-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/tom-bihn-smart-alec-2/sketch/tom-bihn-smart-alec-2-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/tom-bihn-smart-alec-2/sketch/tom-bihn-smart-alec-2-sketch-open.svg
+    kind: drawing
+    view: open
+    label: Main compartment
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews:
+    - source: pack-hacker-tom-bihn-smart-alec-2
+      covers: Roomy and not over-divided, with an enclosed bottle pocket. A bit long on smaller frames.
+      used_for: []
+  pitch:
+    text: "A top-loading rucksack with an open main compartment you can fit out with pouches."
+    basis: ours
+    decided: '2026-12-27'
+    source: tom-bihn-smart-alec-2
+variants:
+  - id: tom-bihn-smart-alec-2-ballistic-630d
+    name: Smart Alec 2.0
+    short_name: 630d Ballistic
+    page: tom-bihn-smart-alec-2
+    link:
+      url: https://tombihn.com/products/smart-alec-2
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell:
+        - tom-bihn-ballistic-nylon-630d
+      shell_as_written: 630 denier High-Tenacity 2x2 Ballistic nylon
+      base: Black 1050 denier High Tenacity Ballistic nylon
+    volume_l: 26
+    weight_g: 960
+    dims_cm:
+      h: 40
+      w: 31
+      d: 24
+    as_written:
+      weight: '630d Ballistic: 2 lb 1.9 oz / 960 grams'
+      volume: 26 liters / 1585 cubic inches
+      dims: 15.7" (h) x 12.2" (w) x 9.4" (d) / 400mm (h) x 310mm (w) x 240mm (d)
+    units:
+      weight:
+        metric:
+          g: 960
+          from: maker
+        imperial:
+          lb: 2.12
+          shown: 2 lb 1.9 oz
+          from: maker
+      dims:
+        metric:
+          cm:
+            - 40
+            - 31
+            - 24
+          from: maker
+        imperial:
+          in:
+            - 15.7
+            - 12.2
+            - 9.4
+          from: maker
+    laptop:
+      max_in: 16
+    price:
+      amount: 315
+      currency: USD
+      seller: tom-bihn
+    warranty: Lifetime guarantee.
+    made_in: USA
+    checks:
+      - date: '2026-12-11'
+        source: tom-bihn-smart-alec-2
+        basis: page
+        method: Maker product page, US prices, as saved on 11 Dec 2026
+        fields:
+          - name
+          - volume_l
+          - weight_g
+          - dims_cm
+          - fabric.shell
+          - warranty
+          - laptop
+          - made_in
+      - date: '2026-12-28'
+        source: tom-bihn-smart-alec-2
+        basis: page
+        method: Maker product page, the materials text for each colour
+        fields:
+          - fabric.shell
+      - date: '2026-12-27'
+        source: tom-bihn-smart-alec-2
+        basis: page
+        method: Maker product page, US prices, read in a browser
+        fields:
+          - price
+      - date: '2026-12-27'
+        source: tom-bihn-smart-alec-2
+        basis: page
+        method: Stock on the maker's US product page
+        fields:
+          - colourways
+        note: 4 of the 9 colours in this fabric could be ordered on 27 Dec 2026.
+    card:
+      opens:
+        value: top
+        words: Top-loading
+        basis: page
+        source: tom-bihn-smart-alec-2
+        read: '2026-12-11'
+        quote: Capacious main compartment with top-loading design.
+      laptop_access:
+        value: own_compartment
+        basis: page
+        source: tom-bihn-smart-alec-2
+        read: '2026-12-11'
+        quote: Built-in padded laptop compartment with two-way entry.
+      laptop_fits: null
+      zips:
+        - words: '#10 YKK Racquet-Coil main zip, lockable sliders'
+          basis: page
+          source: tom-bihn-smart-alec-2
+          read: '2026-12-11'
+          quote: '1x #10 YKK Racquet-Coil Water-Repellent Zipper with lockable metal sliders'
+      max_load: null
+      hip_belt:
+        value: included
+        basis: page
+        source: tom-bihn-smart-alec-2
+        read: '2026-12-11'
+        quote: 1x Gatekeeper waist strap
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets: null
+      hidden_pocket: null
+      luggage_pass_through:
+        value: true
+        basis: page
+        source: tom-bihn-smart-alec-2
+        read: '2026-12-11'
+        quote: Luggage pass-through sleeve to attach to your rolling luggage.
+  - id: tom-bihn-smart-alec-2-spectron
+    name: Smart Alec 2.0
+    short_name: 420 Spectron
+    page: tom-bihn-smart-alec-2
+    link:
+      url: https://tombihn.com/products/smart-alec-2
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell:
+        - tom-bihn-spectron-420d
+      shell_as_written: Ultralight Spectron 420d UHMWPE / 420d nylon ripstop
+      base: Black 1050 denier High Tenacity Ballistic nylon
+    volume_l: 26
+    weight_g: 870
+    dims_cm:
+      h: 40
+      w: 31
+      d: 24
+    as_written:
+      weight: '420d Spectron: 1 lb 14.7 oz / 870 grams'
+      volume: 26 liters / 1585 cubic inches
+      dims: 15.7" (h) x 12.2" (w) x 9.4" (d) / 400mm (h) x 310mm (w) x 240mm (d)
+    units:
+      weight:
+        metric:
+          g: 870
+          from: maker
+        imperial:
+          lb: 1.92
+          shown: 1 lb 14.7 oz
+          from: maker
+      dims:
+        metric:
+          cm:
+            - 40
+            - 31
+            - 24
+          from: maker
+        imperial:
+          in:
+            - 15.7
+            - 12.2
+            - 9.4
+          from: maker
+    laptop:
+      max_in: 16
+    price:
+      amount: 315
+      currency: USD
+      seller: tom-bihn
+    warranty: Lifetime guarantee.
+    made_in: USA
+    checks:
+      - date: '2026-12-11'
+        source: tom-bihn-smart-alec-2
+        basis: page
+        method: Maker product page, US prices, as saved on 11 Dec 2026
+        fields:
+          - name
+          - volume_l
+          - weight_g
+          - dims_cm
+          - fabric.shell
+          - warranty
+          - laptop
+          - made_in
+      - date: '2026-12-27'
+        source: tom-bihn-materials
+        basis: page
+        method: Maker's materials page, for the fabric
+        fields:
+          - fabric.shell
+      - date: '2026-12-27'
+        source: tom-bihn-smart-alec-2
+        basis: page
+        method: Maker product page, US prices, read in a browser
+        fields:
+          - price
+      - date: '2026-12-27'
+        source: tom-bihn-smart-alec-2
+        basis: page
+        method: Stock on the maker's US product page
+        fields:
+          - colourways
+        note: 1 of the 2 colours in this fabric could be ordered on 27 Dec 2026.
+    card:
+      opens:
+        value: top
+        words: Top-loading
+        basis: page
+        source: tom-bihn-smart-alec-2
+        read: '2026-12-11'
+        quote: Capacious main compartment with top-loading design.
+      laptop_access:
+        value: own_compartment
+        basis: page
+        source: tom-bihn-smart-alec-2
+        read: '2026-12-11'
+        quote: Built-in padded laptop compartment with two-way entry.
+      laptop_fits: null
+      zips:
+        - words: '#10 YKK Racquet-Coil main zip, lockable sliders'
+          basis: page
+          source: tom-bihn-smart-alec-2
+          read: '2026-12-11'
+          quote: '1x #10 YKK Racquet-Coil Water-Repellent Zipper with lockable metal sliders'
+      max_load: null
+      hip_belt:
+        value: included
+        basis: page
+        source: tom-bihn-smart-alec-2
+        read: '2026-12-11'
+        quote: 1x Gatekeeper waist strap
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets: null
+      hidden_pocket: null
+      luggage_pass_through:
+        value: true
+        basis: page
+        source: tom-bihn-smart-alec-2
+        read: '2026-12-11'
+        quote: Luggage pass-through sleeve to attach to your rolling luggage.
+features:
+  - id: tom-bihn-smart-alec-2-feature
+    text: "A removable bungee and loops hold a bike helmet or jacket within reach."
+    scope: design
+    status: approved
+    sources:
+      - tom-bihn-smart-alec-2
+    applies_to:
+      - tom-bihn-smart-alec-2-ballistic-630d
+      - tom-bihn-smart-alec-2-spectron
+claims: []
