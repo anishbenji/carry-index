@@ -231,9 +231,12 @@ export function popup(
     const table = box.querySelector(".rows"),
       count = box.querySelector(".count");
     // A phone shows no scrollbar, and the last row in view can end neatly at the edge.
-    if (table && count)
-      count.textContent =
-        table.scrollHeight > table.clientHeight ? `${table.querySelectorAll("[scope=row]").length} versions` : "";
+    if (table && count) {
+      // Measured without the count: it can widen its column until the versions fit, and would then come and go for ever.
+      count.textContent = "";
+      const n = table.querySelectorAll("[scope=row]").length;
+      if (n > 1 && table.scrollHeight > table.clientHeight) count.textContent = `${n} versions`;
+    }
     if (table && (table.scrollHeight > table.clientHeight || table.scrollWidth > table.clientWidth))
       table.setAttribute("tabindex", "0");
     else table?.removeAttribute("tabindex");

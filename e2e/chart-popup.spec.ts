@@ -645,6 +645,8 @@ for (const [width, text] of [
       for (const choice of [longest, "0"]) {
         await pick.selectOption(choice);
         await expect(popup).toBeVisible();
+        await still(popup);
+        await expect(popup.getByText("1 versions")).toHaveCount(0);
         const found = await plot.evaluate((el) => {
           const pop = el.querySelector(".pop") as HTMLElement;
           const { left, right, top, bottom } = pop.getBoundingClientRect();
