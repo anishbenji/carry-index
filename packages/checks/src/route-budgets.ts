@@ -54,8 +54,8 @@ export function loadRouteBudgets(
 const LISTING_TYPES = new Set(["listing", "backpacks", "backpack-comparison", "directory", "collection"]);
 
 /**
- * Where `budgets` go past ADR-0017 and its route-type, bag-page-limit and list-page-limit amendments, one line per
- * breach naming the route type or file cap; empty when they stay within. Changing a figure here needs a recorded decision.
+ * Where `budgets` go past ADR-0017 and its route-type, bag-page-limit, list-page-limit and nylon-makers-limit
+ * amendments, one line per breach naming the route type or file cap; empty when they stay within. Changing a figure here needs a recorded decision.
  */
 export function adr0017Problems(budgets: RouteBudgets): string[] {
   const problems: string[] = [];
@@ -75,8 +75,9 @@ export function adr0017Problems(budgets: RouteBudgets): string[] {
       atMost(`${name}: fold html`, row.fold?.html, 14_000);
       atMost(`${name}: javascript limit`, row.javascript.limit, 15_000);
       if (row.forecast === undefined) problems.push(`${name}: forecast is missing, ADR-0017 sets one`);
-    } else if (name === "bag") {
-      exactly(`${name}: html`, row.html, 16_000);
+    } else if (name === "bag" || name === "nylon-makers") {
+      exactly(`${name}: html`, row.html, name === "bag" ? 16_000 : 18_000);
+      if (name === "nylon-makers") exactly(`${name}: pages`, row.pages.join(), "fabrics/nylon-makers.html");
       atMost(`${name}: failAt`, row.failAt, 1);
       atMost(`${name}: javascript limit`, row.javascript.limit, 8_000);
       exactly(`${name}: javascript counts`, row.javascript.counts, "widget-code-included");
