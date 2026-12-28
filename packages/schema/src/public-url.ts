@@ -13,6 +13,7 @@
  * with what the sources on file need (29 Nov 2026): YouTube's video id, the WordPress post id four sites' links use, and
  * the version a shop's page opens on where one page sells several. Peak Design's backpack page opens the 20L on a size
  * alone, so its links carry the colour too. Bellroy's default size on one page can change, so its links name the size.
+ * HEIMPLANET sells some bags on a page that answers 404 outside the US unless the link names the country.
  */
 export const PUBLIC_QUERY_PARAMS: Readonly<Record<string, Readonly<Record<string, string>>>> = {
   "www.youtube.com": { v: "[A-Za-z0-9_-]{11}" },
@@ -24,11 +25,13 @@ export const PUBLIC_QUERY_PARAMS: Readonly<Record<string, Readonly<Record<string
   "www.codeofbell.com": { variant: "[0-9]{1,16}" },
   "www.peakdesign.com": { Size: "(?:3|6|10|15|20|22|30|35|45|50|65|80)L", Color: "Black|Coyote\\+X-Pac%E2%84%A2" },
   "bellroy.com": { size: "2\\.5l|3l|4l|5l|6l|7l|13l|20l|22l|26l|28l|30l|38l|40l|55l|14in|16in|standard|compact" },
+  "en.heimplanet.com": { country: "US" },
 };
 
 /** The only paths (a regular-expression source) a listed host's query may follow; a host not listed here takes any. */
 const PUBLIC_QUERY_PATHS: Readonly<Record<string, string>> = {
   "bellroy.com": "/products/[a-z0-9-]+",
+  "en.heimplanet.com": "/products/[a-z0-9-]+",
 };
 
 /**
