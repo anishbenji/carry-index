@@ -1,6 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
+import { still } from "./placed.ts";
 import { gotoReady, watch } from "./ready.ts";
 
 const LIST = "/backpacks";
@@ -8,6 +9,8 @@ const LISTS = [LIST, "/backpacks/uhmwpe", "/slings"];
 
 async function openChart(page: Page, path = `${LIST}#map`) {
   await gotoReady(page, path);
+  // A numbered list puts itself back at `#map` as it starts, which would undo this scroll.
+  await expect(page.locator("[data-facets]:not([data-ready])")).toHaveCount(0);
   const plot = page.locator("#vplot");
   await plot.scrollIntoViewIfNeeded();
   await plot.locator("[data-point]").first().waitFor();
@@ -247,7 +250,7 @@ test("a drag and the arrow keys pan a zoomed chart, and a drag leaves the chosen
   await svg.press("+");
   await svg.press("+");
   let before = await axes(svg);
-  const still = await page.evaluate(() => scrollY);
+  const rest = await page.evaluate(() => scrollY);
   for (const [key, axis, way] of [
     ["ArrowRight", "litres", 1],
     ["ArrowLeft", "litres", -1],
@@ -259,7 +262,7 @@ test("a drag and the arrow keys pan a zoomed chart, and a drag leaves the chosen
     expect(Math.sign((now[axis][0] ?? 0) - (before[axis][0] ?? 0)), key).toBe(way);
     before = now;
   }
-  expect(await page.evaluate(() => scrollY)).toBe(still);
+  expect(await page.evaluate(() => scrollY)).toBe(rest);
   // The bag nearest the middle, so the drag leaves it on the chart.
   const id = await svg.evaluate((el) => {
     const middle = (b: DOMRect) => [b.x + b.width / 2, b.y + b.height / 2] as const;
@@ -272,8 +275,10 @@ test("a drag and the arrow keys pan a zoomed chart, and a drag leaves the chosen
     return marks.reduce((a, b) => (off(b) < off(a) ? b : a)).dataset.point ?? "";
   });
   await pick.selectOption(id);
+  // The first bag's popup comes a moment later, and on a phone moves the page.
+  await expect(page.locator("#vplot .pop")).toBeVisible();
   const mark = svg.locator(`[data-point="${id}"] .build-dot`).first();
-  const was = await mark.boundingBox();
+  const was = await still(mark);
   const from = await emptySpot(svg);
   await page.mouse.move(from.x, from.y);
   await page.mouse.down();
@@ -281,7 +286,7 @@ test("a drag and the arrow keys pan a zoomed chart, and a drag leaves the chosen
   await page.mouse.up();
   await axes(svg);
   const now = await mark.boundingBox();
-  if (!was || !now) throw Error("missing mark");
+  if (!now) throw Error("missing mark");
   expect(Math.abs(now.x - (was.x - 90))).toBeLessThan(1);
   expect(Math.abs(now.y - (was.y - 60))).toBeLessThan(1);
   await expect(pick).toHaveValue(id);
@@ -587,10 +592,11 @@ test("on a phone a pinch stops at the chart's limits, and nothing jumps when the
     const room = ([id, [x, y]]: [string, Place]) =>
       Math.min(...all.flatMap(([other, [a, b]]) => (other === id ? [] : [Math.hypot(a - x, b - y)])));
     await pick.selectOption(all.reduce((a, b) => (room(b) > room(a) ? b : a))[0]);
+    // The first bag's popup comes a moment later, and moves the page.
+    await expect(plot.locator(".pop")).toBeVisible();
     await plot.getByRole("button", { name: "Zoom to these" }).tap();
     await axes(svg);
-    const at = await svg.locator(".hot .build-dot").first().boundingBox();
-    if (!at) throw Error("no mark");
+    const at = await still(svg.locator(".hot .build-dot").first());
     const [x, y] = [at.x + at.width / 2, at.y + at.height / 2];
     await glide(
       touch,
@@ -780,6 +786,8 @@ test("up to five bags stay highlighted and listed in either unit, through filter
   );
   for (const [i, id] of six.slice(0, 5).entries()) {
     await pick.selectOption(id);
+    // The first bag's popup comes a moment later, and on a phone moves the page.
+    await expect(plot.locator(".pop")).toBeVisible();
     const details = await plot.locator("output").textContent();
     const { y } = (await svg.boundingBox()) ?? { y: 0 };
     await compare.click();
