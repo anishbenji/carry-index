@@ -1,89 +1,81 @@
 import type { TraceEvent } from "./speed-check.ts";
 
-/** A main-thread span: its start, in ms from the first byte, and its length in ms. */
-type Span = readonly [startMs: number, ms: number];
+/** Some spans of a load: how many, their ms in all, and the longest as [start, length], in order of start. */
+interface Spans {
+  count: number;
+  ms: number;
+  longest: [startMs: number, ms: number][];
+}
 
 /** What a load's trace says about its layouts, font and long tasks, for the log only: no verdict reads it. */
 export interface LoadDiagnostics {
-  /** Layouts that started before the largest paint; null when the trace has no such paint. */
-  layouts: { count: number; ms: number; longest: Span[] } | null;
-  /** Style passes that started before the largest paint; null when the trace has no such paint. */
-  styles: { count: number; ms: number } | null;
-  /** When the first font's response ended. The font may be applied later, or not at all. Null when the trace lacks it. */
+  layouts: Spans;
+  styles: Spans;
+  /** When the page's font had arrived, which is not when it was used. Null when the trace does not say. */
   fontResponseEndMs: number | null;
-  /** The longest tasks of at least `LONG_TASK_MS`, before or after the paint. */
-  longTasks: { count: number; longest: Span[] };
+  longTasks: Spans;
 }
 
 /** At the 4x slowdown the blocking-time budget assumes, a task this long takes 50 ms. */
 const LONG_TASK_MS = 12.5;
-const LAYOUTS_PRINTED = 4;
-const TASKS_PRINTED = 3;
 
 const field = (value: unknown, key: string): unknown =>
   typeof value === "object" && value !== null ? (value as Record<string, unknown>)[key] : undefined;
 const dataOf = (event: TraceEvent, key: string): unknown => field(field(event.args, "data"), key);
-const rounded = (ms: number): number => Number(ms.toFixed(1));
+const toMs = (us: number): number => Number((us / 1000).toFixed(1));
 
-/**
- * Reads a finished trace the speed check has already judged. It never throws: null means the trace has no start mark or
- * no first byte to count from.
- */
-export function loadDiagnostics(events: readonly TraceEvent[], navUrl: string): LoadDiagnostics | null {
+/** Reads what `analyzeTrace` has already picked out of a trace, on its clock. Never throws: null when it cannot. */
+export function loadDiagnostics(trace: {
+  events: readonly TraceEvent[];
+  /** The main thread's finished events, and its tasks without those inside another. */
+  complete: readonly TraceEvent[];
+  topTasks: readonly TraceEvent[];
+  firstByteTs: number;
+  paintTs: number;
+  /** The page's own frame, when known. */
+  frame: string | undefined;
+}): LoadDiagnostics | null {
   try {
-    const start = events.find((e) => e.name === "navigationStart" && dataOf(e, "documentLoaderURL") === navUrl);
-    const request = events.find((e) => e.name === "ResourceSendRequest" && dataOf(e, "url") === navUrl);
-    const requestId = request && dataOf(request, "requestId");
-    const firstByte = events.find(
-      (e) => e.name === "ResourceReceiveResponse" && requestId !== undefined && dataOf(e, "requestId") === requestId,
-    );
-    if (!start || !firstByte) return null;
+    const { events, firstByteTs, paintTs } = trace;
+    const inPage = (frame: unknown) => trace.frame === undefined || frame === undefined || frame === trace.frame;
+    const spans = (list: readonly TraceEvent[], keep: number, atLeastMs = 0): Spans => {
+      const kept = list.flatMap(({ ts, dur = Number.NaN }) =>
+        ts >= firstByteTs && dur >= atLeastMs * 1000 && Number.isFinite(ts + dur) ? [{ ts, dur }] : [],
+      );
+      const longest = [...kept].sort((a, b) => b.dur - a.dur).slice(0, keep);
+      return {
+        count: kept.length,
+        ms: toMs(kept.reduce((sum, { dur }) => sum + dur, 0)),
+        longest: longest.sort((a, b) => a.ts - b.ts).map(({ ts, dur }) => [toMs(ts - firstByteTs), toMs(dur)]),
+      };
+    };
+    const beforePaint = (name: string) =>
+      trace.complete.filter(
+        (e) => e.name === name && e.ts < paintTs && inPage(field(field(e.args, "beginData"), "frame")),
+      );
 
-    const main = events.filter((e) => e.pid === start.pid && e.tid === start.tid && e.ts >= firstByte.ts);
-    const spans = (...names: string[]): Span[] =>
-      main
-        .filter((e) => names.includes(e.name) && e.ph === "X" && Number.isFinite(e.dur))
-        .map((e) => [(e.ts - firstByte.ts) / 1000, (e.dur ?? 0) / 1000] as const);
-    const longest = (list: readonly Span[], count: number): Span[] =>
-      [...list]
-        .sort((a, b) => b[1] - a[1])
-        .slice(0, count)
-        .sort((a, b) => a[0] - b[0])
-        .map(([at, ms]) => [rounded(at), rounded(ms)]);
-
-    const paint = main.findLast((e) => e.name === "largestContentfulPaint::Candidate");
-    const beforePaint = (name: string): Span[] | null =>
-      paint ? spans(name).filter(([at]) => at < (paint.ts - firstByte.ts) / 1000) : null;
-    const total = (list: readonly Span[]) => ({
-      count: list.length,
-      ms: rounded(list.reduce((sum, [, ms]) => sum + ms, 0)),
-    });
-    const layouts = beforePaint("Layout");
-    const styles = beforePaint("UpdateLayoutTree");
-
-    const fonts = new Set(
-      events
-        .filter((e) => e.name === "ResourceSendRequest" && /\.woff2(?:$|\?)/.test(String(dataOf(e, "url"))))
-        .map((e) => dataOf(e, "requestId")),
-    );
-    const fontEnd = events.find((e) => e.name === "ResourceFinish" && fonts.has(dataOf(e, "requestId")));
-
-    // A trace can hold each task twice, one inside the other under its two names.
-    const tasks: Span[] = [];
-    let end = Number.NEGATIVE_INFINITY;
-    for (const [at, ms] of spans("RunTask", "ThreadControllerImpl::RunTask").sort(
-      (a, b) => a[0] - b[0] || b[1] - a[1],
-    )) {
-      if (at < end) continue;
-      end = at + ms;
-      if (ms >= LONG_TASK_MS) tasks.push([at, ms]);
+    const fonts = new Set<unknown>();
+    let fontResponseEndMs: number | null = null;
+    for (const e of events) {
+      const id = dataOf(e, "requestId");
+      if (typeof id !== "string") continue;
+      if (
+        e.name === "ResourceSendRequest" &&
+        String(dataOf(e, "url")).endsWith(".woff2") &&
+        inPage(dataOf(e, "frame"))
+      ) {
+        fonts.add(id);
+      }
+      // In seconds on the trace's clock; the event's own time is only when the page was told.
+      const end = Number(dataOf(e, "finishTime")) * 1_000_000;
+      const finished = e.name === "ResourceFinish" && fonts.has(id) && dataOf(e, "didFail") !== true;
+      if (finished && end >= firstByteTs && Number.isFinite(end)) fontResponseEndMs ??= toMs(end - firstByteTs);
     }
-
     return {
-      layouts: layouts && { ...total(layouts), longest: longest(layouts, LAYOUTS_PRINTED) },
-      styles: styles && total(styles),
-      fontResponseEndMs: fontEnd ? rounded((fontEnd.ts - firstByte.ts) / 1000) : null,
-      longTasks: { count: tasks.length, longest: longest(tasks, TASKS_PRINTED) },
+      layouts: spans(beforePaint("Layout"), 4),
+      styles: spans(beforePaint("UpdateLayoutTree"), 0),
+      fontResponseEndMs,
+      longTasks: spans(trace.topTasks, 3, LONG_TASK_MS),
     };
   } catch {
     return null;
@@ -98,24 +90,33 @@ export function diagnosticLines(
   }[],
 ): string[] {
   return [
-    `speed-check: more on each load, for the log only, ms from the first byte: order,layoutsBeforePaint,layoutMs,longestLayouts[start,ms],stylesBeforePaint,styleMs,fontResponseEnd,tasksOver${LONG_TASK_MS}ms,longestTasks[start,ms]`,
+    `speed-check: more on each load, for the log only, elapsed ms from the first byte; layouts and styles are whole spans that started before the paint, tasks are whole: order,layouts,layoutMs,longestLayouts[start,ms],styles,styleMs,fontResponseEnd,tasksOf${LONG_TASK_MS}msOrMore,longestTasks[start,ms]`,
     ...loads.map(({ path, readings }) => {
-      const rows = readings.map(({ order, diagnostics: d }) =>
-        d
-          ? [
-              order,
-              d.layouts?.count ?? null,
-              d.layouts?.ms ?? null,
-              d.layouts?.longest ?? null,
-              d.styles?.count ?? null,
-              d.styles?.ms ?? null,
-              d.fontResponseEndMs,
-              d.longTasks.count,
-              d.longTasks.longest,
-            ]
-          : [order, null],
-      );
+      const rows = readings.map(({ order, diagnostics: d }) => {
+        if (!d) return [order, null];
+        const { layouts, styles, fontResponseEndMs: font, longTasks: tasks } = d;
+        return [
+          order,
+          layouts.count,
+          layouts.ms,
+          layouts.longest,
+          styles.count,
+          styles.ms,
+          font,
+          tasks.count,
+          tasks.longest,
+        ];
+      });
       return `speed-check: more ${path} ${JSON.stringify(rows)}`;
     }),
   ];
+}
+
+/** Prints lines for the log only: an error in making them costs those lines, never the check's result. */
+export function printDiagnostics(lines: () => readonly string[]): void {
+  try {
+    for (const line of lines()) console.log(line);
+  } catch {
+    console.log("diagnostics: the extra lines could not be made");
+  }
 }

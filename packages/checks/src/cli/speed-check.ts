@@ -191,7 +191,7 @@ async function main(): Promise<void> {
       { buildShadowArtifact, detectProcessorModel, runOneRunLighthouse },
       { serializeSiteSnapshot, siteSnapshot },
       { detectRunnerCloud, formatCalibrationSummary, resolveSelectedPages, resultLines, runSpeedCheck },
-      { diagnosticLines },
+      { diagnosticLines, printDiagnostics },
     ] = await Promise.all([
       import("./root.ts"),
       import("../lighthouse.ts"),
@@ -293,7 +293,6 @@ async function main(): Promise<void> {
     }
 
     for (const line of resultLines(result)) console.log(line);
-    for (const line of diagnosticLines(result.loads)) console.log(line);
 
     if (lighthouseSummary) {
       if (lighthouseSummary.error) {
@@ -326,6 +325,7 @@ async function main(): Promise<void> {
       }
       if (!warnOnly) process.exitCode = 1;
     }
+    printDiagnostics(() => diagnosticLines(result.loads));
   } catch (error) {
     const msg = error instanceof Error ? error.message : String(error);
     if (warnOnly) {

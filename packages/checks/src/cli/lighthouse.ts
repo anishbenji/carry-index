@@ -45,6 +45,7 @@ import { LIVE_REQUEST_TIMEOUT_MS, liveClock, rawFetch } from "../live-size.ts";
 import type { GroupProcess } from "../process-group.ts";
 import { spawnGroup } from "../process-group.ts";
 import { siteSnapshot, WARN_REASON_LABELS } from "../site-fingerprint.ts";
+import { printDiagnostics } from "../speed-diagnostics.ts";
 import { REPO_ROOT } from "./root.ts";
 
 /**
@@ -428,7 +429,6 @@ try {
     const confirmedAt = process.env.LIGHTHOUSE_GATE_CONFIRMED_AT;
     // Printing diagnostics never changes the gate's verdict (the live server-response rule reads cache status directly).
     try {
-      console.log(printable(`lighthouse: processor ${cpus()[0]?.model.trim() || "unknown"}`));
       for (const page of pages) {
         const pageRuns = runs.get(new URL(page.path, base).href) ?? [];
         const lines = navigationDiagnosticLines(
@@ -437,7 +437,6 @@ try {
           confirmedAt,
           live === undefined ? LOCAL_BUILT : parsed.built,
         );
-        lines.push(...loadSummaryLines(page, pageRuns, live === undefined ? LOCAL_BUILT : parsed.built));
         lines.push(...policyDiagnosticLines(page, pageRuns, live === undefined ? LOCAL_BUILT : parsed.built, photos));
         for (const line of lines) console.log(printable(line));
       }
@@ -660,6 +659,14 @@ try {
         ? `passed with ${warnings.length} speed-budget warning(s) (${summaryLabel})`
         : "every check passed";
   console.log(`lighthouse: ${summary} in ${elapsed} s`);
+  if (live !== undefined) {
+    printDiagnostics(() =>
+      [
+        `lighthouse: processor ${cpus()[0]?.model.trim() || "unknown"}`,
+        ...outcomes.flatMap((o) => loadSummaryLines(o.page, o.runs, siteDir)),
+      ].map(printable),
+    );
+  }
 } catch (error) {
   console.error(printable(redactUrls(`lighthouse: ${error instanceof Error ? error.message : String(error)}`)));
 } finally {

@@ -736,7 +736,7 @@ export function loadSummaryLines(page: LighthousePage, runs: readonly RunMetrics
       .sort((a, b) => a.start - b.start)
       .map(({ start, ms, url }) => {
         const owner = url === "Unattributable" ? "unattributable" : safeUrl(url, siteDir);
-        return `${asMs(ms)} at ${asMs(start)} (${URL.parse(url)?.pathname === page.path ? "the page" : owner})`;
+        return `${asMs(ms)} at ${asMs(start)} (${owner})`;
       });
     return [
       `lighthouse: load summary ${page.name} (${page.path}) run ${i + 1}: total blocking time ${asMs(run.tbt)}`,

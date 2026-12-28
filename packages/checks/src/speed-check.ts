@@ -76,6 +76,7 @@ export interface RawTraceReading {
   /** What the page's start was worked out from when the trace had no start mark for it; null when it had one. */
   startRecoveredFrom: StartAnchor | null;
   figures: LoadFigures;
+  diagnostics?: LoadDiagnostics | null;
 }
 
 /**
@@ -167,7 +168,7 @@ export interface SpeedCheckResult {
 /** A page's loads as measured; `order` is a load's place among all the run's page loads. */
 export interface PageLoads {
   path: string;
-  readings: readonly (RawTraceReading & { order: number; diagnostics?: LoadDiagnostics | null })[];
+  readings: readonly (RawTraceReading & { order: number })[];
 }
 
 export function detectRunnerCloud(dmiText?: string): RunnerCloud {
@@ -547,6 +548,14 @@ export function analyzeTrace(
       jsFromControlsMs: fromControls.jsMs,
       controlsOwnJsMs: workBeforePaint(controlsEvalTs, controlsSpans).jsMs,
     },
+    diagnostics: loadDiagnostics({
+      events,
+      complete,
+      topTasks,
+      firstByteTs: ttfbTs,
+      paintTs: effectiveLcpTs,
+      frame: pageTimes?.mainFrameId,
+    }),
   };
 }
 
@@ -764,8 +773,7 @@ async function measureOne(browser: Browser, url: string, isCal: boolean) {
     );
     const pageTimes = { mainFrameId: frameTree.frame.id, ...navTimes };
 
-    const reading = analyzeTrace(traceEvents, url, !isCal, pageTimes);
-    return { ...dom, ...reading, diagnostics: isCal ? null : loadDiagnostics(traceEvents, url) };
+    return { ...dom, ...analyzeTrace(traceEvents, url, !isCal, pageTimes) };
   } finally {
     await context.close();
   }
