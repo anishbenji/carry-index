@@ -1,5 +1,5 @@
-import type { PublicModel } from "@cj/schema";
 import { modelSummary, modelsByLightest } from "../apps/web/src/view.ts";
+import type { PublicModel } from "../packages/schema/src/public.ts";
 
 /**
  * The order of a list with a filter that every version of these bags passes: a filtered list places each bag by the

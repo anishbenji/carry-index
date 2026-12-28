@@ -677,8 +677,7 @@ for (const some of [false, true])
     const unnamed = await lit.evaluateAll((all) =>
       all.filter((el) => !el.querySelector("text")).map((el) => (el as SVGElement).dataset.m),
     );
-    // The one pouch without a name on a phone. The owner leaves the names on the charts to the editors.
-    expect(unnamed).toEqual((page.viewportSize()?.width ?? 0) < 600 ? ["alpaka-flight-pouch"] : []);
+    expect(unnamed).toEqual([]);
     await pick.selectOption(chosen);
     await expect(plot.locator(".hot")).toHaveAttribute("data-m", other ?? "");
   });
