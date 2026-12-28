@@ -17,8 +17,7 @@ export async function gotoReady(page: Page, path: string): Promise<Response | nu
 /**
  * Sets the open page in Archivo. The font is `font-display: optional`, so a first visit is in Archivo or in the
  * system's font by how fast the file came, and a test that measures text has to choose. A file that uses this also
- * needs `--font-render-hinting=none`: Chromium on Linux otherwise rounds each letter to a whole pixel, which phones
- * do not.
+ * needs `--font-render-hinting=none`, or headless Chromium on Linux rounds each letter to a whole pixel.
  */
 export const inArchivo = (page: Page): Promise<void> =>
   page.evaluate(async () => {
