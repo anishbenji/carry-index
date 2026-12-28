@@ -8,6 +8,7 @@ import { modelsByLightest } from "../apps/web/src/view.ts";
 import { cardFigures } from "./card-figures.ts";
 import { hasVolume } from "./charted-bags.ts";
 import { cardDrawings, exportedModels } from "./drawing-catalogue.ts";
+import { filteredByLightest } from "./filtered-order.ts";
 import { cardPages, comparisonOf, watch } from "./ready.ts";
 
 const shared = "/slings?type=sling&style=sacoche&sort=weight-desc#type=crossbody";
@@ -65,7 +66,7 @@ async function expectCards(page: Page, models: typeof bags) {
   await expect(page.locator("[data-count]")).toContainText(
     models === bags ? `${bags.length} bags` : `${models.length} of ${bags.length} bags`,
   );
-  const first = modelsByLightest(models).slice(0, CARDS_IN_HTML);
+  const first = (models === bags ? modelsByLightest(models) : filteredByLightest(models)).slice(0, CARDS_IN_HTML);
   await expect
     .poll(() => cards.evaluateAll((all) => all.map((el) => el.getAttribute("data-model"))))
     .toEqual(first.map((m) => m.slug));

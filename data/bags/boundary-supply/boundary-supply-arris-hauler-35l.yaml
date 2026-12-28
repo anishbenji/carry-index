@@ -1,0 +1,178 @@
+model:
+  id: boundary-supply-arris-hauler-35l
+  brand: boundary-supply
+  label: ARRIS Hauler 35L
+  family: ARRIS
+  category: backpack
+  sub_styles:
+    - travel-pack
+  carry_modes:
+    - backpack_straps
+    - hand
+  use:
+    - travel
+    - outdoor
+  build_class: structured
+  drawings:
+  - file: drawings/boundary-supply-arris-hauler-35l/sketch/boundary-supply-arris-hauler-35l-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/boundary-supply-arris-hauler-35l/sketch/boundary-supply-arris-hauler-35l-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/boundary-supply-arris-hauler-35l/sketch/boundary-supply-arris-hauler-35l-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/boundary-supply-arris-hauler-35l/sketch/boundary-supply-arris-hauler-35l-sketch-side.svg
+    kind: drawing
+    view: side
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/boundary-supply-arris-hauler-35l/sketch/boundary-supply-arris-hauler-35l-sketch-open.svg
+    kind: drawing
+    view: open
+    label: Main compartment
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews: []
+  pitch:
+    text: "A travel backpack for overnight trips with a laptop and a change of clothes."
+    basis: ours
+    decided: '2026-12-27'
+    source: boundary-supply-arris-hauler-35l
+variants:
+  - id: boundary-supply-arris-hauler-35l-nylon-400d-tpu
+    name: ARRIS Hauler Backpack - 35L
+    short_name: 400D coated nylon
+    page: boundary-supply-arris-hauler-35l
+    link:
+      url: https://www.boundarysupply.com/products/arris-pack
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell:
+        - boundary-supply-nylon-400d-tpu
+      shell_as_written: 400D waterproof TPU-coated nylon with DWR finish
+    volume_l: 35
+    weight_g: 1860
+    dims_cm:
+      h: 55.9
+      w: 33
+      d: 22.9
+    notes:
+      dims_cm: The specification says 22 x 13 x 9 in. One gallery photo is marked 21 in by 12 in.
+    as_written:
+      weight: 4.1 lbs. / 1.86 kg
+      volume: 35 L
+      dims: 13W x 22H x 9D"
+    laptop:
+      max_in: 17
+    price:
+      amount: 399
+      currency: USD
+      seller: boundary-supply
+    release: regular
+    colourways:
+      - name: Olive
+    checks:
+      - date: '2026-12-10'
+        source: boundary-supply-arris-hauler-35l
+        basis: page
+        method: Maker product page, US prices
+        fields:
+          - name
+          - volume_l
+          - weight_g
+          - dims_cm
+          - fabric.shell
+          - price
+          - colourways
+          - laptop
+    units:
+      weight:
+        metric:
+          g: 1860
+          from: maker
+        imperial:
+          lb: 4.1
+          from: maker
+      dims:
+        metric:
+          cm:
+            - 55.9
+            - 33
+            - 22.9
+          from: converted
+        imperial:
+          in:
+            - 22
+            - 13
+            - 9
+          from: maker
+    card:
+      opens:
+        value: clamshell
+        words: Clamshell
+        basis: page
+        source: pack-hacker-boundary-supply-arris-pack
+        read: '2026-12-27'
+        quote: The pack has a clamshell opening.
+      laptop_access:
+        value: inside_main
+        basis: ours
+        decided: '2026-12-27'
+        looked_at:
+          - boundary-supply-arris-hauler-35l
+      laptop_fits: null
+      zips:
+        - words: YKK AquaGuard
+          basis: page
+          source: boundary-supply-arris-hauler-35l
+          read: '2026-12-10'
+          quote: YKK® AquaGuard zippers keep water out.
+      max_load: null
+      hip_belt:
+        value: included
+        basis: ours
+        decided: '2026-12-27'
+        looked_at:
+          - boundary-supply-arris-hauler-35l
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets:
+        value:
+          count: 1
+          kind: external
+        basis: page
+        source: boundary-supply-arris-hauler-35l
+        read: '2026-12-10'
+        quote: Expandable side pocket for bottle or tripod.
+      hidden_pocket: null
+      luggage_pass_through:
+        value: true
+        basis: page
+        source: boundary-supply-arris-hauler-35l
+        read: '2026-12-10'
+        quote: Luggage handle pass-through strap.
+features:
+  - id: boundary-supply-arris-hauler-35l-feature
+    text: "The separate wet bag keeps dirty clothes away from clean ones."
+    scope: design
+    status: approved
+    sources:
+      - boundary-supply-arris-hauler-35l
+    applies_to:
+      - boundary-supply-arris-hauler-35l-nylon-400d-tpu
+claims: []
