@@ -11,7 +11,7 @@ model:
     - hand
   use:
     - edc
-  build_class: structured
+  build_class: ultralight
   drawings:
   - file: drawings/fjallraven-skule-28/sketch/fjallraven-skule-28-sketch-front.svg
     kind: drawing
