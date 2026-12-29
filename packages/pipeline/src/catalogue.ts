@@ -8,9 +8,8 @@ import type { Photo } from "./photos.ts";
 import { brandIdSchema, photosOf } from "./photos.ts";
 
 // The source files hold far more (sources, claims, prices, photos, notes); these stripping shapes read only the
-// keys a `Bag` is made from, plus a model's classification and what else decides the section listing (a material's
-// section decision, the section's rule). They are local on purpose: the public surface stays `bagSchema`, which every
-// build is checked against before it leaves this module.
+// keys a `Bag` is made from, plus a model's classification and the section's rule. They are local on purpose: the
+// public surface stays `bagSchema`, which every build is checked against before it leaves this module.
 const namesFile = z.record(
   brandIdSchema,
   z.object({ name: z.string().min(1), image_permission: z.object({ status: z.string().optional() }).optional() }),
@@ -20,7 +19,6 @@ const materialsFile = z.record(
   z.object({
     fibre: z.string().optional(),
     family: z.string().optional(),
-    in_uhmwpe_section: z.object({ decision: z.string() }).optional(),
   }),
 );
 /**
@@ -30,7 +28,7 @@ const materialsFile = z.record(
 const sectionFile = z.object({
   rule: z.object({
     category: z.string().min(1),
-    shell_material: z.literal("in_uhmwpe_section.decision == in"),
+    shell_material: z.literal("any fibre == UHMWPE"),
   }),
 });
 /**
@@ -193,8 +191,8 @@ export function photosFrom(input: CatalogueInput): Photo[] {
 /**
  * The public catalogue export: every model with all its builds (the bag pages), and the section listing: the same
  * models with only the builds the section rule admits, a model with none left out (G2). A build is listed when its
- * model's category is the rule's and every one of its shell materials has `in_uhmwpe_section.decision: in`. `read`
- * lets a caller that parses the same files share the documents (`readYamlOnce`).
+ * model's category is the rule's and UHMWPE is the fibre of one of its shell materials. `read` lets a caller that
+ * parses the same files share the documents (`readYamlOnce`).
  */
 export function exportFrom(input: CatalogueInput & { section: string }, read = readYaml): CatalogueExport {
   const { rule } = parseYaml(sectionFile, SECTION_PATH, input.section, read);
@@ -267,13 +265,7 @@ function parseModels(input: CatalogueInput, rule?: { category: string }, read = 
         });
         if (!result.success)
           throw new InputError(`${path}: build ${variant.id}: ${zodProblems(result.error, bagSchema)}`);
-        const shell = variant.fabric?.shell ?? [];
-        const inSection =
-          rule !== undefined &&
-          file.model.category === rule.category &&
-          shell.length > 0 &&
-          shell.every((id) => entryOf(materials, id)?.in_uhmwpe_section?.decision === "in");
-        if (inSection) listed.push(result.data);
+        if (file.model.category === rule?.category && fabrics.has("uhmwpe")) listed.push(result.data);
         return result.data;
       });
     if (builds.length === 0) throw new InputError(`${path}: model ${slug} has no listed build`);

@@ -10,7 +10,7 @@ Sits in `~/code/the-carry-index/`, beside the existing `data/airlines/` and `too
 |---|---|
 | `data/bags/<brand>/<model>.yaml` | One file per bag: the model (with its review list and sourcing line), its builds (specs, link out, check log), maker features, pros and cons, lines now computed, and the old page's strings under `legacy` |
 | `data/brands.yaml` | Makers, with image-permission state |
-| `data/materials.yaml` | Fabrics, with the UHMWPE-section decision per fabric |
+| `data/materials.yaml` | Fabrics |
 | `data/sources.yaml` | Every page a fact points at |
 | `data/sections/uhmwpe-backpacks.yaml` | The listing page: rule, exclusions, revision |
 | `schema/carry-journal.schema.json` | JSON Schema for all of the above |

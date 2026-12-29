@@ -1,10 +1,11 @@
-# One listing page.
+# One listing page. Its fabrics were picked one by one until 30 Dec 2026; the reasons are in data/materials.yaml at
+# commit 3eb0328da, under in_uhmwpe_section.
 id: uhmwpe-backpacks
 title: UHMWPE backpacks
 category: backpack
 rule:
   category: backpack
-  shell_material: in_uhmwpe_section.decision == in
+  shell_material: any fibre == UHMWPE
   tests:
   - UHMWPE is a main structural part of the fabric, going by the maker's own description
   - The maker sells it as a UHMWPE fabric
