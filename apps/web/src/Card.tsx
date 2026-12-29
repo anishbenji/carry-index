@@ -50,7 +50,17 @@ import {
   sourceVersion,
 } from "./listing-view.ts";
 import { curlyQuotes } from "./markdown.ts";
-import { ByUnits, ExpandsTo, Length, Litres, PerLitre, PerLitreRange, Weight } from "./measures.tsx";
+import {
+  ByUnits,
+  CompressesTo,
+  ExpandsTo,
+  Length,
+  Litres,
+  PerLitre,
+  PerLitreRange,
+  VolumeSpread,
+  Weight,
+} from "./measures.tsx";
 import { photoClass, photoGroups, photoSizes } from "./photos.ts";
 import { bagPath, versionId, versionPath } from "./routes.ts";
 import {
@@ -62,7 +72,16 @@ import {
   formatWeightDifference,
 } from "./scripts/units.ts";
 import type { BagRank, Range } from "./view.ts";
-import { allVersions, buildStatus, litresOf, modelSummary, statusScope, valuesOf, versionName } from "./view.ts";
+import {
+  allVersions,
+  buildStatus,
+  litresOf,
+  modelSummary,
+  statusScope,
+  valuesOf,
+  versionName,
+  volumeRange,
+} from "./view.ts";
 
 /**
  * One card per model, on the listing and on the bag's own page (v29's card anatomy, items 1 to 7): the header with the
@@ -167,6 +186,7 @@ export function cardHrefs(model: PublicModel): string[] {
     const shown = [b.weightSource, b.dimensionsMm && b.dimensionsSource, ...facts.opening.sources];
     const extras = [
       b.capacitySource,
+      b.compressesTo?.source,
       b.expandsTo?.source,
       b.expandsTo?.size?.source,
       b.packedSize?.source,
@@ -1000,6 +1020,14 @@ function Specs(props: { build: PublicBuild; subject: string; bag: boolean; perLi
           <Show when={b.capacitySource}>
             {(source) => <Per source={source()} what="volume" build={props.subject} credit={props.bag} />}
           </Show>
+          <Show when={b.compressesTo}>
+            {(smaller) => (
+              <>
+                <CompressesTo l={smaller().litres} />
+                <Per source={smaller().source} what="compressed volume" build={props.subject} credit={props.bag} />
+              </>
+            )}
+          </Show>
           <Show when={b.expandsTo}>
             {(larger) => (
               <>
@@ -1291,17 +1319,24 @@ function Glance(props: { build: PublicBuild; rank?: BagRank | undefined }) {
     <div class="ataglance">
       <h4>At a glance</h4>
       <p class="gl-line">
-        {b.capacityLitres !== null && (
-          <>
-            <Litres l={b.capacityLitres} estimated={b.capacityEstimated} /> ·{" "}
-          </>
-        )}
+        <Show when={volumeRange([b])}>
+          {(range) => (
+            <>
+              <VolumeSpread range={range()} estimated={b.capacityEstimated} /> ·{" "}
+            </>
+          )}
+        </Show>
         <Weight repeat g={b.weightGrams} imperial={formatCardWeight(b.imperialWeight)} />
         <Unverified when={b.weightSource === null} />
         {b.gramsPerLitre !== null && (
           <>
             {" "}
-            · <PerLitre v={b.gramsPerLitre} />
+            ·{" "}
+            <Show when={b.compressesTo || b.expandsTo} fallback={<PerLitre v={b.gramsPerLitre} />}>
+              <span class="nb">
+                <PerLitre v={b.gramsPerLitre} /> at {formatCapacity(b.capacityLitres ?? 0)}
+              </span>
+            </Show>
           </>
         )}
         <Show when={b.listPrice}>

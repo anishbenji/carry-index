@@ -19,7 +19,8 @@ export const cardFigures = (cards: Locator): Promise<CardFigures[]> =>
       const litres = [card, ...card.querySelectorAll("[data-vol]")].flatMap((el) => el.getAttribute("data-vol") ?? []);
       return {
         grams: versions?.map((version) => Number(version[1])) ?? [Number(card.getAttribute("data-weight-g"))],
-        litres: litres.map(Number),
+        // The volume that sorts comes first, before any size the version expands or compresses to.
+        litres: litres.map(Number.parseFloat),
         prices: versions?.map((version) => price(version[2])) ?? [price(card.getAttribute("data-price"))],
       };
     }),

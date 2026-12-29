@@ -888,7 +888,7 @@ export function assembleSite(options: {
   const bagSheetOf = (page: Extract<StaticPage, { kind: "bag" }>) => {
     const classes = classesUsed(bagBodies.get(page) ?? "");
     const flags = cardFlags(
-      page.model.builds.length > 1 || classes.has("bsw"),
+      page.model.builds.length > 1 || classes.has("bsw") || classes.has("rng"),
       classes.has("no-draw"),
       classes.has("unv"),
     );

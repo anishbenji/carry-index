@@ -4,6 +4,7 @@ import { fabricNoteId } from "./listing-view.ts";
 import type { TypeGroup } from "./routes.ts";
 import { BACKPACK_FALLBACK_FILE, BAGS_PATH, BAGS_PER_PAGE, bagsPagePath, TYPE_GROUPS, UHMWPE_PATH } from "./routes.ts";
 import { makerId, NO_VOLUME, parse, passes, range, VOLUME_BANDS } from "./scripts/listing-rules.ts";
+import { volumeRange } from "./view.ts";
 
 /** A bag type's section of `/bags`: its name, and its id there, which is also its short address (ADR-0056). */
 export interface TypeSection {
@@ -147,7 +148,11 @@ export const entryTokens = (model: PublicModel): string =>
     ...model.carryModes.map((mode) => `c${mode}`),
   ].join(" ");
 
-/** A token for each family a version is listed under, plus a token for each shell grade that has a filter of its own. */
+/**
+ * A token for each family a version is listed under, plus a token for each shell grade that has a filter of its own.
+ * `vol` starts with the volume in the record, which sorts, and goes on to any smaller or larger size: `35-45` or
+ * `35,30-45`.
+ */
 export function versionTokens(build: PublicModel["builds"][number]) {
   const fabrics = new Set<string>(buildFabrics(build));
   for (const { style } of build.shellFabrics) {
@@ -155,7 +160,11 @@ export function versionTokens(build: PublicModel["builds"][number]) {
     const id = style === "Axodyne" ? "axodyne" : fabricNoteId(style);
     if (id) fabrics.add(id);
   }
-  return { t: [...fabrics].map((id) => `f${id}`).join(" "), vol: String(build.capacityLitres ?? NO_VOLUME) };
+  const litres = build.capacityLitres;
+  const [low, high] = volumeRange([build]) ?? [];
+  const span = low === high ? low : `${low}-${high}`;
+  const vol = String(litres === null ? NO_VOLUME : low === litres ? span : `${litres},${span}`);
+  return { t: [...fabrics].map((id) => `f${id}`).join(" "), vol };
 }
 
 /** The bags and versions a filter link leaves showing, by the rules the browser applies to the same link. */
