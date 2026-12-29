@@ -650,6 +650,7 @@ describe("contentPages", () => {
       "fabrics/dcf.html",
       "fabrics/canvas.html",
       "fabrics/nylon-makers.html",
+      "fabrics/polyester-makers.html",
       "fabrics/compare.html",
       "glossary.html",
       "learn.html",
@@ -712,7 +713,7 @@ describe("contentPages: a model made with a second maker (F-8)", () => {
 
 describe("withBags: the bags in each fabric, by maker (D115)", () => {
   type Models = (typeof CATALOGUE)["models"];
-  /** With nylon's written page only when a test gives it notes. */
+  /** With a written makers page only when a test gives nylon's its notes. */
   const articlesOf = (models: Models, notes?: string) => {
     const dir = contentDir();
     if (notes) {
@@ -721,7 +722,9 @@ describe("withBags: the bags in each fabric, by maker (D115)", () => {
       writeFileSync(join(dir, "articles", "nylon.md"), note);
     }
     const { articles } = loadContent(dir);
-    const written = notes ? articles : articles.filter(({ sheet }) => sheet.id !== "nylon-makers");
+    const written = articles.filter(
+      ({ sheet }) => sheet.parent === undefined || (notes && sheet.id === "nylon-makers"),
+    );
     return new Map(withBags(written, models).map((article) => [article.sheet.id, article]));
   };
   /** Each heading as "# Maker", and each item or paragraph with its links as "[text](address)". */
@@ -839,7 +842,7 @@ describe("withBags: the bags in each fabric, by maker (D115)", () => {
     const both = version("Mixed", DUCK, { fabric: "polyester", alsoFabrics: ["canvas"] });
     const rows = ["# Second Maker", "Example duck: [Pack](/bags/pack)."];
     expect(listed("canvas", [bag("Pack", [both])])).toEqual(rows);
-    expect(listed("polyester", [bag("Pack", [both])])).toEqual(rows);
+    expect(lines(articlesOf([bag("Pack", [both])]).get("polyester-makers")?.blocks)).toEqual(rows);
   });
 
   it("orders makers A to Z whatever their capitals, and bags as on /bags, with a second maker's bag under both", () => {
@@ -940,6 +943,7 @@ describe("withBags: the bags in each fabric, by maker (D115)", () => {
   it.each([
     ["x-pac", "X-Pac", shell("X-Pac VX21", "X-Pac", "x-pac")],
     ["ultra", "ULTRA", shell("ULTRA 200X", "ULTRA X", "uhmwpe")],
+    ["polyester", "Polyester", shell("Example 600D", "polyester", "polyester")],
   ])("gives %s a page of its own for its bags, which its note links to by maker", (id, name, main) => {
     const models = [bag("Pack", [version("Tan", main)]), bag("Sling", [version("Tan", main)], { brand: "Aer" })];
     const articles = articlesOf(models);

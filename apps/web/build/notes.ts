@@ -32,6 +32,7 @@ import { FABRIC_PAGES, NOT_FOUND_FILE, UHMWPE_FILE } from "../src/routes.ts";
 import { cleanFigure, readSvgFile, shortLines } from "./drawings.ts";
 import { byMaker, inlineAnd, makerLists } from "./maker-lists.ts";
 import { NYLON_SOURCE_IDS } from "./nylon-source-ids.ts";
+import { POLYESTER_SOURCE_IDS } from "./polyester-source-ids.ts";
 import type { PageSpec } from "./site.ts";
 
 /**
@@ -60,6 +61,12 @@ export const SHEETS: readonly Sheet[] = [
   { id: "index", path: FABRICS_PATH, label: "Start here" },
   ...FABRIC_SHEETS.map(([id, label]) => ({ id, path: fabricPath(id), label })),
   { id: "nylon-makers", path: fabricPath("nylon-makers"), label: "Nylon by maker", parent: fabricPath("nylon") },
+  {
+    id: "polyester-makers",
+    path: fabricPath("polyester-makers"),
+    label: "Polyester by maker",
+    parent: fabricPath("polyester"),
+  },
   { id: "compare", path: COMPARE_FABRICS_PATH, label: "Compare" },
   { id: "glossary", path: GLOSSARY_PATH, label: "Glossary" },
 ];
@@ -316,19 +323,25 @@ function withRefs(article: Article, change: (refs: Refs) => Refs): Article {
   };
 }
 
+const KEPT_SOURCE_IDS: ReadonlyMap<string, readonly string[]> = new Map([
+  ["nylon", NYLON_SOURCE_IDS],
+  ["polyester", POLYESTER_SOURCE_IDS],
+]);
+
 /**
- * The articles, with the nylon article's sources under the `#src-` ids they had before some moved to "Nylon by maker",
- * whatever their numbers now. Any other source, or a second one with the same address,
- * takes an id past those, so an old link never opens a different source.
+ * The articles, with the nylon and polyester articles' sources under the `#src-` ids they had before some moved to
+ * "Nylon by maker" and "Polyester by maker", whatever their numbers now. Any other source, or a second one with the same
+ * address, takes an id past those, so an old link never opens a different source.
  */
-export function keepNylonSourceIds(articles: readonly Article[]): Article[] {
+export function keepSourceIds(articles: readonly Article[]): Article[] {
   return articles.map((article) => {
-    if (article.sheet.id !== "nylon") return article;
+    const kept = KEPT_SOURCE_IDS.get(article.sheet.id);
+    if (!kept) return article;
     const sourceIds: number[] = [];
     for (const [i, source] of article.sources.entries()) {
       const link = [...inlines(source)].find((inline) => inline.kind === "link");
-      const old = NYLON_SOURCE_IDS.indexOf(link?.href ?? "") + 1;
-      sourceIds.push(old === 0 || sourceIds.includes(old) ? NYLON_SOURCE_IDS.length + i + 1 : old);
+      const old = kept.indexOf(link?.href ?? "") + 1;
+      sourceIds.push(old === 0 || sourceIds.includes(old) ? kept.length + i + 1 : old);
     }
     const ids = (refs: Refs): Refs => ({ ...refs, ids: refs.numbers.map((n) => sourceIds[n - 1] ?? n) });
     return { ...withRefs(article, ids), sourceIds };
@@ -520,7 +533,7 @@ export function checkLinks(articles: readonly Article[], pages: readonly string[
  * The fabrics with too many bags to name on their note (its page budget, N2): each has a page of its own for them,
  * `/fabrics/<id>-makers`. A list, not a measurement: every new address needs a line in `data/published-addresses.json`.
  */
-const MAKER_PAGES: readonly string[] = ["nylon", "x-pac", "ultra"];
+const MAKER_PAGES: readonly string[] = ["nylon", "x-pac", "ultra", "polyester"];
 
 /** A fabric's name inside a sentence. Polyester has no backpack page to take it from (D675). */
 const nameInText = ({ id, label }: Sheet): string =>
@@ -572,12 +585,13 @@ function withNotes(written: Article, lists: readonly Block[], real: boolean): Bl
 
 /**
  * The articles with the bags in each fabric, by maker, from the catalogue: on the note, or on a page of its own that the
- * note links to, under the heading the note has for it or else last. Nylon's page also has written notes.
+ * note links to, under the heading the note has for it or else last. Nylon's and polyester's pages also have
+ * written notes.
  */
 export function withBags(articles: readonly Article[], models: readonly PublicModel[], real = true): Article[] {
   return articles.flatMap((article): Article[] => {
     const { id, label, path } = article.sheet;
-    // Nylon's written page comes with its note, below.
+    // A written page comes with its note, below.
     if (MAKER_PAGES.some((fabric) => id === `${fabric}-makers`)) return [];
     if (!FABRIC_IDS.has(id)) return [article];
     const own = MAKER_PAGES.includes(id);

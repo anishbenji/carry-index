@@ -46,8 +46,10 @@ describe("a bag page's fabric names", () => {
         ),
       ),
     );
-    const own = named.filter((href) => href.startsWith("/fabrics/nylon-makers#"));
-    expect(own.length, "makers' own nylons link to their sections").toBeGreaterThan(0);
+    for (const page of ["/fabrics/nylon-makers#", "/fabrics/polyester-makers#"]) {
+      const own = named.filter((href) => href.startsWith(page));
+      expect(own.length, `makers' own fabrics link to their sections on ${page}`).toBeGreaterThan(0);
+    }
     expect(
       brokenNotes([...FAMILY_NOTES.values(), ...grades, ...named], withBags(articles(), models, true)),
       "fabric names linking to a missing note",
@@ -97,7 +99,7 @@ describe("the committed fabric notes (35 r12, P1)", () => {
 
   it("carry a series credit with three links on every note, except a page that belongs to one", () => {
     const loaded = articles().filter((a) => a.sheet.parent === undefined);
-    expect(loaded.length === SHEETS.length - 1, "one page belongs to a note").toBe(true);
+    expect(loaded.length === SHEETS.length - 2, "two pages belong to a note").toBe(true);
     const emptyCredit = loaded.filter((a) => inlineText(a.credit ?? []).trim().length === 0).length;
     expect(emptyCredit, "fabric notes missing credit text").toBe(0);
     const wrongLinks = loaded.filter((a) => a.credit?.filter((node) => node.kind === "link").length !== 3).length;

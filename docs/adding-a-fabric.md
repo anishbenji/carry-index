@@ -34,12 +34,12 @@ with its reason in `LEFT_OUT` there, and a grade with its own note needs a line 
 | `content/materials/articles/<id>.md` | Write the note | `fabric-places` (`note`) when bags are listed under a fabric without one |
 | `content/materials/<id>.md` | Its numbered sources, series credit and date | The build, and `apps/web/test/fabric-links.test.ts` |
 | `FABRIC_SHEETS` in `apps/web/build/notes.ts` | Add the id and label. This makes the page, its place in the notes' menu, its line on `/learn` and its sitemap entry | `fabric-places` (`note`) |
-| `withBags` in the same file | Nothing: once the id is in `FABRIC_SHEETS`, the note lists every bag with a version whose main fabric it is, by maker and exact fabric. A note about one maker's nylon goes in `articles/nylon-makers.md`, starting with the fabric's exact name from the records; the build adds its bags, and stops if no bag from that maker has it | `fabric-places` (`note's bags`), and the D115 test in `static-site` |
+| `withBags` in the same file | Nothing: once the id is in `FABRIC_SHEETS`, the note lists every bag with a version whose main fabric it is, by maker and exact fabric. A note about one maker's nylon or polyester goes in `articles/nylon-makers.md` or `articles/polyester-makers.md`, under the maker's heading, as a bullet that starts with the fabric's exact name from the records (`- **Example 600D:** …`), with its sources in `nylon-makers.md` or `polyester-makers.md`; the build adds its bags, and stops if no bag from that maker has it | `fabric-places` (`note's bags`), and the D115 test in `static-site` |
 
 ### When the bags no longer fit the note
 
 `bun run size` stops a note over its 14,000 B. When the list of bags is what takes it there, give the list a page of its
-own, as X-Pac and ULTRA have. The owner has approved the addresses `/fabrics/<id>-makers` for any fabric that needs one.
+own, as X-Pac, ULTRA and polyester have. The owner has approved the addresses `/fabrics/<id>-makers` for any fabric that needs one.
 
 1. Add the id to `MAKER_PAGES` in `apps/web/build/notes.ts`. The page, the note's links to it and its sitemap entry follow.
 2. Add `/fabrics/<id>-makers` to `data/published-addresses.json`.
@@ -69,7 +69,7 @@ Never choose by the measured size at build time: an address must not come and go
 | Fabric cards on `/backpacks`, `/slings` and `/pouches` (`FAMILIES` in `apps/web/src/listing-view.ts`) | Add a card, or the grade to an existing card | `apps/web/test/static-site.test.ts`, "has a family card for every shell fabric"; `fabric-links.test.ts` for the card's link |
 | Links from a grade to its note (`fabricNoteId` in the same file; a grade) | Add a rule for the grade's name. It also makes the `?fabric=<id>` filter | `fabric-places` (`bag filter`) |
 | Links from a bag page to a listed fabric's note (`FAMILY_NOTES` in the same file; also Axodyne and the like) | Add the family name | `fabric-places` (`bag page link`) for a listed fabric; by hand for a grade without a note |
-| Links from a bag page to a maker's section of `/fabrics/nylon-makers` | Nothing in code: where `maker` in the fabric's `data/materials.yaml` record is the bag's own brand ("Example Maker" or "Example Maker; mill not stated"), its bag pages link to that section | The build; `fabric-links.test.ts` for the section |
+| Links from a bag page to a maker's section of `/fabrics/nylon-makers` or `/fabrics/polyester-makers` | Nothing in code: where `maker` in the fabric's `data/materials.yaml` record is the bag's own brand ("Example Maker" or "Example Maker; mill not stated"), its bag pages link to that section, whose anchor is `makerId` of the brand | The build; `fabric-links.test.ts` for the section |
 | Filter buttons (`NAMES` in `apps/web/src/scripts/directory-dom.ts`) | Add the name, unless it is the id with a capital first letter | `fabric-places` (`bag filter`) |
 | Chart (*listed*): `fabrics`, `light` and `night` in `apps/web/build/weight-scale.ts` | Add the name and a colour for each theme | The deploy gate refuses the chart's data |
 | Chart schema (*listed*): `packages/schema/src/weight-chart.ts` | Add the name to the list, raise its three counts and the highest index (`index.max`) | Type check for the name; the deploy gate for the rest |
