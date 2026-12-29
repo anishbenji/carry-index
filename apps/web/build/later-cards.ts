@@ -5,6 +5,7 @@ import { checkCard } from "../../../packages/deploy/src/card-tree.ts";
 import { filterModels } from "../src/directory.ts";
 import { CARDS_IN_HTML, FABRIC_PAGES, fabricListFile } from "../src/routes.ts";
 import type { LaterRow } from "../src/scripts/later-cards.ts";
+import { CARD } from "../src/scripts/later-cards.ts";
 import { modelsByLightest } from "../src/view.ts";
 
 /**
@@ -135,9 +136,12 @@ export function laterList(html: string): (start?: number, script?: string) => La
   // On a long list nearly every card is in every page's files, so each is written as JSON once.
   const [rowTexts, cardTexts] = [rows, cards].map((items) => items.map((item) => JSON.stringify(item)));
   return (start = 0, script = "") => {
-    const others = (texts: string[] = []) =>
-      `[${texts.filter((_, i) => i < start || i >= start + CARDS_IN_HTML).join(",")}]`;
-    const [rowsJson, cardsJson] = [others(rowTexts), others(cardTexts)];
+    const others = (texts: string[] = []) => texts.filter((_, i) => i < start || i >= start + CARDS_IN_HTML);
+    const later = others(cardTexts);
+    // The browser splits the file where a card begins.
+    if (!later.every((text) => text.lastIndexOf(CARD) === 0))
+      throw new Error(`later cards: a card does not begin with ${CARD}, or holds it twice`);
+    const [rowsJson, cardsJson] = [others(rowTexts), later].map((texts) => `[${texts.join(",")}]`);
     const build = createHash("sha256").update(script).update(`[${rowsJson},${cardsJson}]`).digest("hex").slice(0, 8);
     return {
       build,
