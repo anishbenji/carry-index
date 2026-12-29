@@ -1,0 +1,144 @@
+model:
+  id: bellroy-lite-ready-pack-18l
+  brand: bellroy
+  label: Lite Ready Pack 18L
+  family: Lite Ready Pack
+  category: backpack
+  sub_styles: [daypack]
+  carry_modes: [backpack_straps, hand]
+  use: [edc, outdoor]
+  build_class: ultralight
+  drawings:
+  - file: drawings/bellroy-lite-ready-pack-18l/sketch/bellroy-lite-ready-pack-18l-sketch-front.svg
+    kind: drawing
+    view: front
+    shows_variant: bellroy-lite-ready-pack-18l-dura-lite-nylon
+    credit: Carry Journal
+    permission: own
+  - file: drawings/bellroy-lite-ready-pack-18l/sketch/bellroy-lite-ready-pack-18l-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    shows_variant: bellroy-lite-ready-pack-18l-dura-lite-nylon
+    credit: Carry Journal
+    permission: own
+  - file: drawings/bellroy-lite-ready-pack-18l/sketch/bellroy-lite-ready-pack-18l-sketch-back.svg
+    kind: drawing
+    view: back
+    shows_variant: bellroy-lite-ready-pack-18l-dura-lite-nylon
+    credit: Carry Journal
+    permission: own
+  - file: drawings/bellroy-lite-ready-pack-18l/sketch/bellroy-lite-ready-pack-18l-sketch-open.svg
+    kind: drawing
+    view: open
+    label: Main compartment
+    shows_variant: bellroy-lite-ready-pack-18l-dura-lite-nylon
+    credit: Carry Journal
+    permission: own
+  photos: []
+  reviews:
+  - source: pack-hacker-bellroy-lite-ready-pack
+    covers: "An earlier version in another fabric. Pack Hacker fits quite a bit of gear inside, though the front pocket sags."
+    used_for: []
+  pitch:
+    text: "A daypack for rainy walks with coated zips and water-resistant fabric."
+    basis: ours
+    decided: '2026-12-29'
+    source: bellroy-lite-ready-pack-18l
+variants:
+- id: bellroy-lite-ready-pack-18l-dura-lite-nylon
+  name: Lite Ready Pack 18L
+  page: bellroy-lite-ready-pack-18l
+  link:
+    url: https://bellroy.com/products/lite-ready-pack
+    kind: product-page
+    affiliate_url: null
+  fabric:
+    shell:
+    - dura-lite-nylon
+    shell_as_written: Dura Lite Nylon
+  volume_l: 18
+  weight_g: 350
+  dims_cm:
+    h: 45
+    w: 30
+    d: 12
+  as_written:
+    weight: "12.3oz"
+    volume: "18L"
+    dims: "External Dimensions 17.7 × 11.8 × 4.7 in"
+  shoulder_strap:
+    cm: [42, 82]
+    in: [16.5, 32.3]
+  units:
+    weight:
+      metric: { g: 350, from: maker }
+      imperial: { lb: 0.77, shown: 12.3 oz, from: maker }
+    dims:
+      metric: { cm: [45, 30, 12], from: maker }
+      imperial: { in: [17.7, 11.8, 4.7], from: maker }
+  price:
+    amount: 139
+    currency: USD
+    seller: bellroy
+  warranty: Bellroy covers faults in materials and workmanship for 6 years.
+  colourways:
+  - name: Black
+    shell: dura-lite-nylon
+  - name: River Rock
+    shell: dura-lite-nylon
+  - name: Ash
+    shell: dura-lite-nylon
+  checks:
+  - date: '2026-12-28'
+    source: bellroy-lite-ready-pack-18l
+    basis: page
+    method: Maker page in the US view (oz, inches, USD) and the metric view (g, mm). Unlabelled dimensions read as H × W × D.
+    fields: [name, fabric.shell, volume_l, weight_g, dims_cm, price, warranty, shoulder_strap, colourways]
+  - date: '2026-12-29'
+    source: bellroy-lite-ready-pack-18l
+    basis: page
+    method: Maker's US page opened live from a US location with US shipping; country US, currency USD, $139 for all three colours.
+    fields: [price]
+  - date: '2026-12-29'
+    source: rei-bellroy-lite-ready-pack
+    basis: page
+    method: REI product page, US price $139
+    fields: [price]
+  card:
+    opens:
+      value: front_panel
+      words: "Drop-down front panel"
+      basis: page
+      source: bellroy-lite-ready-pack-18l
+      read: '2026-12-28'
+      quote: "Drop-down front panel"
+    laptop_access: null
+    laptop_fits: null
+    zips:
+    - words: "Water-resistant coated zips"
+      basis: page
+      source: bellroy-lite-ready-pack-18l
+      read: '2026-12-28'
+      quote: "Water-resistant coated zippers and fabric"
+    max_load: null
+    hip_belt: null
+    load_lifters: null
+    frame_sheet: null
+    bottle_pockets:
+      value: { count: 1, kind: stretch }
+      basis: page
+      source: bellroy-lite-ready-pack-18l
+      read: '2026-12-28'
+      quote: "External elasticized water bottle pocket"
+    hidden_pocket: null
+    luggage_pass_through: null
+features:
+- id: bellroy-lite-ready-pack-18l-feature
+  text: "Hang a hydration bladder from the loop inside and run the tube down a shoulder strap."
+  scope: design
+  status: approved
+  sources:
+  - bellroy-lite-ready-pack-18l
+  applies_to:
+  - bellroy-lite-ready-pack-18l-dura-lite-nylon
+claims: []

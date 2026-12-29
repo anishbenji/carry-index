@@ -7,6 +7,7 @@ Some of these bags also come in other fabrics. The [polyester article](/fabrics/
 ## ALPAKA {#alpaka}
 
 - **Axoflux 300D polyester:** recycled and PFAS-free *(maker claim)* [^1][^2].
+- **Axoflux 600D recycled polyester:** the recycled polyester shell of the Black and Army Green versions *(maker claim)* [^46].
 
 ## Bellroy {#bellroy}
 
