@@ -234,6 +234,9 @@ export const DRAWINGS: Readonly<Record<string, string>> = {
   "osprey-transporter-travel-pack-36": "osprey-transporter-travel-pack-36",
   "osprey-transporter-travel-pack-44": "osprey-transporter-travel-pack-44",
   "piorama-adjustable-bag-a10": "piorama-adjustable-bag-a10",
+  "piorama-adjustable-bag-a10#46 L": "piorama-adjustable-bag-a10-46l",
+  "piorama-adjustable-bag-a10#62 L": "piorama-adjustable-bag-a10-62l",
+  "piorama-adjustable-bag-a10#Backpack": "piorama-adjustable-bag-a10-backpack",
   "aer-day-pack-3": "aer-day-pack-3",
   "aer-duffel-pack-3": "aer-duffel-pack-3",
   "aer-fit-pack-3": "aer-fit-pack-3",
@@ -1526,6 +1529,11 @@ export const BODY_BOXES: Readonly<Record<string, BodyBoxes>> = {
   "piorama-adjustable-bag-a10": {
     front: [53, 386, [0, 0, 650, 447]],
   },
+  "piorama-adjustable-bag-a10-backpack": {
+    front: [32, 940, [-32, -32, 582, 972]],
+    side: [32, 932, [-32, -32, 777, 964]],
+    back: [31, 926, [-31, -31, 607, 1044]],
+  },
   "aer-day-pack-3": {
     front: [75.5, 909, [0, 0, 694, 938]],
     side: [79.5, 922.3, [0, 0, 710, 952]],
@@ -2595,6 +2603,9 @@ export const BODY_CENTRES: Readonly<
   "osprey-transporter-travel-pack-36": { front: [972, 1888], side: null, back: null },
   "osprey-transporter-travel-pack-44": { front: [913, 1759], side: null, back: null },
   "piorama-adjustable-bag-a10": { front: [325, 650], side: null, back: null },
+  "piorama-adjustable-bag-a10-46l": { front: null, side: null, back: null },
+  "piorama-adjustable-bag-a10-62l": { front: null, side: null, back: null },
+  "piorama-adjustable-bag-a10-backpack": { front: [299, 582], side: [498, 777], back: [301, 607] },
   "aer-day-pack-3": { front: [358.4, 694], side: [234.6, 710], back: [348.1, 710] },
   "aer-duffel-pack-3": { front: [168, 338], side: [252, 385], back: [172.5, 345] },
   "aer-fit-pack-3": { front: [359, 688], side: [270.8, 862], back: [346.6, 704] },
@@ -3125,7 +3136,15 @@ export const ISO_BODY_LENGTHS: Readonly<Record<string, number>> = {
  * How long each state of a bag is drawn, in mm, by drawing folder: the front's body height, or a ¾'s longest inked side
  * where that is its only view. A state has no published size of its own in the catalogue, so its page prints none.
  */
-export const STATE_LENGTHS: Readonly<Record<string, number>> = {};
+export const STATE_LENGTHS: Readonly<Record<string, number>> = {
+  // Piorama publishes no length at 46 L. Measured by the width of the front pocket, which is the same at every size: 582 mm
+  // against the published 406 mm at 31 L, and 653 mm against the published 813 mm at 62 L. This is halfway.
+  "piorama-adjustable-bag-a10-46l": 617,
+  // Published.
+  "piorama-adjustable-bag-a10-62l": 813,
+  // Measured against the published 311 mm width; Piorama publishes no size for the bag worn on the back.
+  "piorama-adjustable-bag-a10-backpack": 575,
+};
 
 /**
  * Checks the `view`'s own body box, where it has one, against its drawing's `viewBox`: measured on that very viewBox, all

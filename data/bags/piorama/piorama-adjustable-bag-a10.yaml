@@ -20,6 +20,48 @@ model:
     shows_variant: null
     credit: Carry Journal
     permission: own
+  - file: drawings/piorama-adjustable-bag-a10-46l/sketch/piorama-adjustable-bag-a10-46l-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    state: 46 L
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/piorama-adjustable-bag-a10-62l/sketch/piorama-adjustable-bag-a10-62l-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    state: 62 L
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/piorama-adjustable-bag-a10-backpack/sketch/piorama-adjustable-bag-a10-backpack-sketch-front.svg
+    kind: drawing
+    view: front
+    state: Backpack
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/piorama-adjustable-bag-a10-backpack/sketch/piorama-adjustable-bag-a10-backpack-sketch-side.svg
+    kind: drawing
+    view: side
+    state: Backpack
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/piorama-adjustable-bag-a10-backpack/sketch/piorama-adjustable-bag-a10-backpack-sketch-back.svg
+    kind: drawing
+    view: back
+    state: Backpack
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
+  - file: drawings/piorama-adjustable-bag-a10-backpack/sketch/piorama-adjustable-bag-a10-backpack-sketch-iso.svg
+    kind: drawing
+    view: three-quarter
+    state: Backpack
+    shows_variant: null
+    credit: Carry Journal
+    permission: own
   photos: []
   reviews: []
   pitch:
