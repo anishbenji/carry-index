@@ -1,1 +1,1 @@
-No change to the site. A browser test of the bag lists waits for the first card's drawings to finish loading before it checks how they load.
+No change to the site. A browser test of the bag lists waits for the first card's drawings to finish loading before it checks how they load, and a test that opens every bag's page is shared out by the number of bags, so it takes no longer as bags are added.
