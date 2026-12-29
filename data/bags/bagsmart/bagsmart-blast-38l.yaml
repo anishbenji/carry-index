@@ -176,4 +176,192 @@ features:
       - bagsmart-blast-38l-mesh
     applies_to:
       - bagsmart-blast-38l-mesh
-claims: []
+claims:
+  - id: bsb38-pro-4
+    kind: pro
+    text: It’s good value, with lots of pockets and room to expand.
+    voice: reviewers
+    support: four reviews, one of them sponsored
+    scope: design
+    basis: review
+    sources:
+      - pack-hacker-bagsmart-blast-mesh
+      - travel-leisure-bagsmart-blast-38l
+      - nomads-nation-bagsmart-blast
+      - half-half-travel-bagsmart-blast-38l
+    observed_on: &id001
+      - bagsmart-blast-38l-mesh
+    status: approved
+    source_notes:
+      - source: pack-hacker-bagsmart-blast-mesh
+        version: null
+        about: Two weeks of use. Affiliate links.
+      - source: travel-leisure-bagsmart-blast-38l
+        version: null
+        about: Owner of the 38 L mesh version, used on five trips. Affiliate links.
+      - source: nomads-nation-bagsmart-blast
+        version: several Blast versions
+        about: Tested four versions, including the expandable one and the mesh one. Affiliate links. The author founded
+          Fyro.
+      - source: half-half-travel-bagsmart-blast-38l
+        version: null
+        about: Sponsored by BAGSMART, which also sent the bag free. Affiliate links.
+    evidence:
+      status: supported
+      note: All four call the bag good value or affordable, count plenty of pockets and used or describe the expansion.
+        Nomads Nation adds that it does not feel like a full jump to 38 L.
+      checked: '2026-12-29'
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.
+  - id: bsb38-pro-5
+    kind: pro
+    text: It’s light for its size and easy to carry with a lighter load.
+    voice: reviewers
+    support: four reviews, one of them sponsored
+    scope: design
+    basis: review
+    sources:
+      - travel-leisure-bagsmart-blast-38l
+      - nomads-nation-bagsmart-blast
+      - half-half-travel-bagsmart-blast-38l
+      - pack-hacker-bagsmart-blast-mesh
+    observed_on: *id001
+    status: approved
+    source_notes:
+      - source: travel-leisure-bagsmart-blast-38l
+        version: null
+        about: Owner of the 38 L mesh version, used on five trips. Affiliate links.
+      - source: nomads-nation-bagsmart-blast
+        version: several Blast versions
+        about: Tested four versions, including the expandable one and the mesh one. Affiliate links. The author founded
+          Fyro.
+      - source: half-half-travel-bagsmart-blast-38l
+        version: null
+        about: Sponsored by BAGSMART, which also sent the bag free. Affiliate links.
+      - source: pack-hacker-bagsmart-blast-mesh
+        version: null
+        about: Two weeks of use. Affiliate links.
+    evidence:
+      status: supported
+      note: Travel + Leisure, Nomads Nation and Half Half Travel all find the bag light. Pack Hacker puts it on the
+        lighter side. Nomads Nation finds it comfortable with lighter loads, and Pack Hacker found it sagged backwards
+        when heavy.
+      checked: '2026-12-29'
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.
+  - id: bsb38-pro-1
+    kind: pro
+    text: With the expansion zip closed, it can fit under a plane seat.
+    voice: reviewers
+    support: one underseat trial and two reviews of the unexpanded fit
+    scope: design
+    basis: review
+    sources:
+      - pack-hacker-bagsmart-blast-mesh
+      - half-half-travel-bagsmart-blast-38l
+      - nomads-nation-bagsmart-blast
+    observed_on:
+      - bagsmart-blast-38l-mesh
+    status: approved
+    source_notes:
+      - source: pack-hacker-bagsmart-blast-mesh
+        version: null
+        about: Two weeks of use. Affiliate links.
+      - source: half-half-travel-bagsmart-blast-38l
+        version: null
+        about: Sponsored by BAGSMART, which also sent the bag free. Affiliate links.
+      - source: nomads-nation-bagsmart-blast
+        version: several Blast versions
+        about: Tested four versions, including the expandable one and the mesh one. Affiliate links. The author founded
+          Fyro.
+    evidence:
+      status: supported
+      note: Pack Hacker actually put the pack under a seat. Half Half Travel and Nomads Nation describe the unexpanded
+        configuration. This establishes a possible fit, without guarantees across aircraft or airline rules.
+      checked: '2026-12-29'
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.
+  - id: bsb38-con-4
+    kind: con
+    text: The materials and hardware are basic, so it isn’t built for heavy-duty travel.
+    voice: reviewers
+    support: two reviews
+    scope: design
+    basis: review
+    sources:
+      - pack-hacker-bagsmart-blast-mesh
+      - nomads-nation-bagsmart-blast
+    observed_on: *id001
+    status: approved
+    source_notes:
+      - source: pack-hacker-bagsmart-blast-mesh
+        version: null
+        about: Two weeks of use. Affiliate links.
+      - source: nomads-nation-bagsmart-blast
+        version: several Blast versions
+        about: Tested four versions, including the expandable one and the mesh one. Affiliate links. The author founded
+          Fyro.
+    evidence:
+      status: supported
+      note: Pack Hacker describes a simple nylon and unbranded hardware, and rates the build as okay. Nomads Nation
+        finds the materials basic and less rugged, and prefers other bags for heavy-duty travel. Nomads Nation also
+        praises the stitching and the smooth zips, so the point leaves those out.
+      checked: '2026-12-29'
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.
+  - id: bsb38-con-3
+    kind: con
+    text: The shoulder straps feel less comfortable under a heavy load.
+    voice: reviewers
+    support: one Mesh trial and one multi-version review
+    scope: design
+    basis: review
+    sources:
+      - pack-hacker-bagsmart-blast-mesh
+      - nomads-nation-bagsmart-blast
+    observed_on:
+      - bagsmart-blast-38l-mesh
+    status: approved
+    source_notes:
+      - source: pack-hacker-bagsmart-blast-mesh
+        version: null
+        about: Two weeks of use. Affiliate links.
+      - source: nomads-nation-bagsmart-blast
+        version: several Blast versions
+        about: Tested four versions, including the expandable one and the mesh one. Affiliate links. The author founded
+          Fyro.
+    evidence:
+      status: supported
+      note: Pack Hacker felt a full Mesh pack pull backwards. Nomads Nation favoured lighter loads given the limited
+        padding. Only the first reports backward pull.
+      checked: '2026-12-29'
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.
+  - id: bsb38-con-1
+    kind: con
+    text: There isn’t much padding under the laptop.
+    voice: reviewers
+    support: one Mesh trial and one multi-version review
+    scope: design
+    basis: review
+    sources:
+      - pack-hacker-bagsmart-blast-mesh
+      - nomads-nation-bagsmart-blast
+    observed_on:
+      - bagsmart-blast-38l-mesh
+    status: approved
+    source_notes:
+      - source: pack-hacker-bagsmart-blast-mesh
+        version: null
+        about: Two weeks of use. Affiliate links.
+      - source: nomads-nation-bagsmart-blast
+        version: several Blast versions
+        about: Tested four versions, including the expandable one and the mesh one. Affiliate links. The author founded
+          Fyro.
+    evidence:
+      status: supported
+      note: Pack Hacker found the Mesh sleeve sat on the base. Nomads Nation reports minimal padding underneath in its
+        multi-version review.
+      checked: '2026-12-29'
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.

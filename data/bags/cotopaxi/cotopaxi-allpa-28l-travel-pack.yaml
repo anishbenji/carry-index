@@ -331,4 +331,139 @@ features:
   applies_to:
   - allpa-28l-travel-pack-del-dia
   - allpa-28l-travel-pack-840d
-claims: []
+claims:
+  - id: ca28-pro-1
+    kind: pro
+    text: Socks and underwear fit in the lid pockets, leaving the main compartment for bulkier clothes.
+    voice: reviewers
+    support: two reviews of the layout and one of this packing arrangement
+    scope: design
+    basis: review
+    sources:
+      - one-bag-travels-cotopaxi-allpa-28l-travel-pack
+      - pack-hacker-cotopaxi-allpa-28l-travel-pack
+    observed_on:
+      - allpa-28l-travel-pack-840d
+    status: approved
+    source_notes:
+      - source: one-bag-travels-cotopaxi-allpa-28l-travel-pack
+        version: null
+        about: Current standard 840D pack. Lid pockets for socks and underwear, with bulkier clothing opposite.
+      - source: pack-hacker-cotopaxi-allpa-28l-travel-pack
+        version: null
+        about: Current standard 840D pack. Packing clothing behind the internal mesh divisions.
+    evidence:
+      status: supported
+      note: One Bag Travels, Packing the Cotopaxi Allpa 28, uses this split. Pack Hacker, Inside The Backpack, found
+        the built-in compartments useful and notes that compression cubes could fit more. Cotopaxi Japan’s Del Día page
+        confirms the shared functions.
+      checked: '2026-12-29'
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.
+  - id: ca28-pro-4
+    kind: pro
+    text: The coated nylon feels tough, a bit like a tarpaulin.
+    voice: reviewers
+    support: two reviews of the fabric and one comparison with a tarpaulin
+    scope: material
+    basis: review
+    sources:
+      - one-bag-travels-cotopaxi-allpa-28l-travel-pack
+      - pack-hacker-cotopaxi-allpa-28l-travel-pack
+    observed_on:
+      - allpa-28l-travel-pack-840d
+    applies_to:
+      - allpa-28l-travel-pack-840d
+    status: approved
+    source_notes:
+      - source: one-bag-travels-cotopaxi-allpa-28l-travel-pack
+        version: null
+        about: Redesigned 840D nylon model. The comparison also covers the earlier polyester pack.
+      - source: pack-hacker-cotopaxi-allpa-28l-travel-pack
+        version: null
+        about: Redesigned 28 L with the coated 840D shell. No Del Día test.
+    evidence:
+      status: supported
+      note: One Bag Travels, Materials, describes the toughness of the redesigned nylon. Pack Hacker, Materials and
+        Aesthetic, compares the coated finish to a tarp. Both used the standard 840D pack.
+      checked: '2026-12-29'
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.
+  - id: ca28-pro-2
+    kind: pro
+    text: A small wash bag fits in the larger front compartment, handy at airport security.
+    voice: reviewers
+    support: one review
+    scope: design
+    basis: review
+    sources:
+      - pack-hacker-cotopaxi-allpa-28l-travel-pack
+    observed_on:
+      - allpa-28l-travel-pack-840d
+    status: approved
+    source_notes:
+      - source: pack-hacker-cotopaxi-allpa-28l-travel-pack
+        version: null
+        about: Current standard 840D pack. Small wash bag in the larger front compartment.
+    evidence:
+      status: supported
+      note: Pack Hacker, Inside The Backpack, put a wash bag in the larger compartment for easy inspection. The small
+        outside pocket is shallower. One Bag Travels, Front Pocket, confirms the layout but used the lid for toiletries.
+        Cotopaxi Japan describes matching functions on Del Día. Only the standard bag was tried.
+      checked: '2026-12-29'
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.
+  - id: ca28-con-1
+    kind: con
+    text: A wide insulated bottle can be a tight squeeze in the side pocket.
+    voice: reviewers
+    support: two reviews of wide bottles and one of an insulated bottle
+    scope: design
+    basis: review
+    sources:
+      - pack-hacker-cotopaxi-allpa-28l-travel-pack
+      - one-bag-travels-cotopaxi-allpa-28l-travel-pack
+    observed_on:
+      - allpa-28l-travel-pack-840d
+    status: approved
+    source_notes:
+      - source: pack-hacker-cotopaxi-allpa-28l-travel-pack
+        version: null
+        about: Current standard 840D pack. Insulated and plastic bottles of the same volume.
+      - source: one-bag-travels-cotopaxi-allpa-28l-travel-pack
+        version: null
+        about: Current standard 840D pack. Fit of especially wide bottles in the stretch pocket.
+    evidence:
+      status: supported
+      note: Pack Hacker, External Components, struggled with a wide insulated bottle while a slimmer plastic bottle
+        of the same volume fitted. One Bag Travels, Water Bottle Pocket, found the widest bottles troublesome. Cotopaxi
+        Japan’s Del Día listing and both US records confirm stretch mesh. The fit observations are from the standard
+        bag only.
+      checked: '2026-12-29'
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.
+  - id: ca28-con-2
+    kind: con
+    text: A bulky wash bag up front can crowd the upper mesh pocket inside.
+    voice: reviewers
+    support: one review
+    scope: design
+    basis: review
+    sources:
+      - pack-hacker-cotopaxi-allpa-28l-travel-pack
+    observed_on:
+      - allpa-28l-travel-pack-840d
+    status: approved
+    source_notes:
+      - source: pack-hacker-cotopaxi-allpa-28l-travel-pack
+        version: null
+        about: Current standard 840D pack. Upper mesh pocket sharing space with the front compartment.
+    evidence:
+      status: supported
+      note: Pack Hacker, Cons and Inside The Backpack, describes the upper mesh pocket immediately behind the compartment
+        used for toiletries. The two share space. One Bag Travels confirms the layout only. Cotopaxi Japan’s Del Día
+        page and the recorded US Del Día Dark open photo support the shared layout. Loaded fit was observed on the standard
+        bag only.
+      checked: '2026-12-29'
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.

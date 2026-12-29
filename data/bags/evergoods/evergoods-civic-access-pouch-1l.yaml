@@ -346,4 +346,110 @@ features:
   - civic-access-pouch-1l
   - civic-access-pouch-1l-x-pac
   - civic-access-pouch-1l-waxed-canvas
-claims: []
+claims:
+  - id: cap1n-pro-1
+    kind: pro
+    text: The magnetic flap snaps shut and stays closed inside a bag.
+    voice: reviewers
+    support: two reviews of the catch and one of it in a bag
+    scope: design
+    basis: review
+    sources:
+      - pack-hacker-civic-access-pouch-1l
+      - the-brooks-review-evergoods-civic-access-pouch-1l
+    observed_on:
+      - civic-access-pouch-1l
+    applies_to:
+      - civic-access-pouch-1l
+      - civic-access-pouch-1l-x-pac
+    status: approved
+    source_notes:
+      - source: pack-hacker-civic-access-pouch-1l
+        version: null
+        about: 420D nylon folding pouch with magnetic flap.
+      - source: the-brooks-review-evergoods-civic-access-pouch-1l
+        version: null
+        about: Personally purchased 420D nylon pouch with the magnetic flap.
+    evidence:
+      status: supported
+      note: Pack Hacker, External Components, found a firm catch. The Brooks Review, Using It, Like A Lot, opened it
+        repeatedly and found it stayed shut in a bag. A full load can make alignment harder.
+      checked: '2026-12-29'
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.
+  - id: cap1n-pro-2
+    kind: pro
+    text: There’s room for bulky chargers behind the mesh.
+    voice: reviewers
+    support: two reviews
+    scope: design
+    basis: review
+    sources:
+      - the-brooks-review-evergoods-civic-access-pouch-1l
+      - pack-hacker-civic-access-pouch-1l
+    observed_on:
+      - civic-access-pouch-1l
+    status: approved
+    source_notes:
+      - source: the-brooks-review-evergoods-civic-access-pouch-1l
+        version: null
+        about: Personally purchased 420D nylon pouch with the magnetic flap.
+      - source: pack-hacker-civic-access-pouch-1l
+        version: null
+        about: 420D nylon folding pouch with magnetic flap.
+    evidence:
+      status: supported
+      note: The Brooks Review, Using It, Like A Lot, packed several chargers and used the deeper sections for bulky
+        items. Pack Hacker, Inside The Pouch, packed a charger and other electronics and describes the gussets.
+      checked: '2026-12-29'
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.
+  - id: cap1n-con-1
+    kind: con
+    text: Small things left loose in the fold can fall out through the open sides.
+    voice: reviewers
+    support: one review
+    scope: design
+    basis: review
+    sources:
+      - pack-hacker-civic-access-pouch-1l
+    observed_on:
+      - civic-access-pouch-1l
+    status: approved
+    source_notes:
+      - source: pack-hacker-civic-access-pouch-1l
+        version: null
+        about: 420D nylon folding pouch with magnetic flap.
+    evidence:
+      status: supported
+      note: Pack Hacker, Inside The Pouch, points out that items placed between the halves are uncontained. The risk
+        concerns loose items only.
+      checked: '2026-12-29'
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.
+  - id: cap1n-con-2
+    kind: con
+    text: When the pouch is full, the magnets can be tricky to line up.
+    voice: reviewers
+    support: one review
+    scope: design
+    basis: review
+    sources:
+      - pack-hacker-civic-access-pouch-1l
+    observed_on:
+      - civic-access-pouch-1l
+    applies_to:
+      - civic-access-pouch-1l
+      - civic-access-pouch-1l-x-pac
+    status: approved
+    source_notes:
+      - source: pack-hacker-civic-access-pouch-1l
+        version: null
+        about: 420D nylon folding pouch with magnetic flap.
+    evidence:
+      status: supported
+      note: Pack Hacker, Inside The Pouch, found the flap harder to align over a mouse, charger, cables and phone. It
+        still held once closed. The Brooks Review reported no release in transit.
+      checked: '2026-12-29'
+      method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
+    wording_note: The owner approved this wording on 29 Dec 2026.
