@@ -143,11 +143,23 @@ const MASK = "\u0001";
 export const GAP = "\u001f";
 
 /**
+ * Stands for each space inside a source name the page marks (`copy-voice.ts`, `NAME_MARK`), so only `doubledWords`
+ * reads the name's own words as apart ("Half Half Travel"). Every other rule, and a finding's text, reads a space.
+ */
+export const NAME_SPACE = "\u001e";
+
+/**
  * `text` as a reader would quote it in a finding: each `GAP` read as a space, curly double quotation marks folded to
  * plain ones (the idiom text keeps their direction for `maskQuoted`), and white space collapsed.
  */
 export function readable(text: string): string {
-  return text.replaceAll(GAP, " ").replaceAll("“", '"').replaceAll("”", '"').replace(/\s+/g, " ").trim();
+  return text
+    .replaceAll(GAP, " ")
+    .replaceAll(NAME_SPACE, " ")
+    .replaceAll("“", '"')
+    .replaceAll("”", '"')
+    .replace(/\s+/g, " ")
+    .trim();
 }
 
 /** A letter or a digit: a double quotation mark straight after one closes a quotation or is an inch mark (`5"`). */
@@ -195,24 +207,11 @@ const WORD = /\p{L}+(?:'\p{L}+)*/gu;
 /** A character that joins a run of letters into a longer token: a digit, an underscore or a hyphen. */
 const JOINER = /[\p{N}_-]/u;
 
-/** A review site the pages cite, whose name repeats a word; only this exact spelling as a whole name may. */
-const DOUBLED_NAME = "Half Half Travel";
-
-/** What may follow `DOUBLED_NAME`, or its possessive: nothing, a space, a `GAP` or closing punctuation. */
-const AFTER_NAME = ` ${GAP}.,:;!?)"`;
-
-/** Whether `DOUBLED_NAME` stands at `at` and ends there as a whole name. */
-function isDoubledName(line: string, at: number): boolean {
-  if (!line.startsWith(DOUBLED_NAME, at)) return false;
-  const end = at + DOUBLED_NAME.length;
-  return AFTER_NAME.includes(line.charAt(line.startsWith("'s", end) ? end + 2 : end));
-}
-
 /**
  * Each word repeated straight after itself with one space between ("not not", "The the"), by one forward scan over the
  * line's words. Only whole words count: a word glued to a digit, underscore or hyphen ("3mm mm", "the 2x x scale",
  * "co-op op") is part of a figure, unit or compound and is skipped, and punctuation between two words breaks the pair
- * ("table, table"), as does a `GAP` ("in <cite> in"). `DOUBLED_NAME` is let through.
+ * ("table, table"), as does a `GAP` ("in <cite> in") or a `NAME_SPACE`.
  */
 export function doubledWords(line: string, meter: Meter = { steps: 0 }): IdiomHit[] {
   meter.steps += line.length + 1;
@@ -228,8 +227,7 @@ export function doubledWords(line: string, meter: Meter = { steps: 0 }): IdiomHi
       whole &&
       at === previous.at + previous.word.length + 1 &&
       line.charAt(at - 1) === " " &&
-      previous.word.toLowerCase() === word.toLowerCase() &&
-      !isDoubledName(line, previous.at)
+      previous.word.toLowerCase() === word.toLowerCase()
     ) {
       hits.push({ at: previous.at, rule: DOUBLED_WORD_RULE, phrase: line.slice(previous.at, end) });
     }
@@ -300,7 +298,8 @@ export function notJustBut(line: string, meter: Meter = { steps: 0 }): IdiomHit[
  * (each pattern counts as a pass over the whole line) go to `meter`.
  */
 export function idiomHits(line: string, meter: Meter = { steps: 0 }): IdiomHit[] {
-  const masked = maskQuoted(line, meter);
+  const named = maskQuoted(line, meter);
+  const masked = named.replaceAll(NAME_SPACE, " ");
   const hits: IdiomHit[] = [];
   for (const { id, pattern } of IDIOM_RULES) {
     meter.steps += masked.length + 1;
@@ -309,7 +308,7 @@ export function idiomHits(line: string, meter: Meter = { steps: 0 }): IdiomHit[]
       hits.push({ at: match.index, rule: id, phrase: line.slice(match.index, match.index + match[0].length) });
   }
   // One push per hit: a long paragraph can hold more hits than a call may take arguments (73 gate r1, P2).
-  for (const hit of doubledWords(masked, meter)) hits.push(hit);
+  for (const hit of doubledWords(named, meter)) hits.push(hit);
   for (const hit of emDash(masked, meter)) hits.push(hit);
   for (const hit of notJustBut(masked, meter)) hits.push(hit);
   return hits;
@@ -317,13 +316,14 @@ export function idiomHits(line: string, meter: Meter = { steps: 0 }): IdiomHit[]
 
 /** Whether a line has any AI idiom: the gate's form, which stops at the first pass that finds one (`meter` as above). */
 export function hasIdiom(line: string, meter: Meter = { steps: 0 }): boolean {
-  const masked = maskQuoted(line, meter);
+  const named = maskQuoted(line, meter);
+  const masked = named.replaceAll(NAME_SPACE, " ");
   return (
     IDIOM_RULES.some(({ pattern }) => {
       meter.steps += masked.length + 1;
       return pattern.test(masked);
     }) ||
-    doubledWords(masked, meter).length > 0 ||
+    doubledWords(named, meter).length > 0 ||
     emDash(masked, meter).length > 0 ||
     notJustBut(masked, meter).length > 0
   );

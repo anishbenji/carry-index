@@ -407,14 +407,7 @@ describe("idiom-doubled-word: a forward scan over whole words", () => {
     ["It is is light, and and dry.", ["is is", "and and"]],
     ["It’s it’s light.", ["It's it's"]],
     ["It is half half empty.", ["half half"]],
-    ["Half Half Travelling light.", ["Half Half"]],
-    ["half half travel", ["half half"]],
-    ["Half Half Travel-Size", ["Half Half"]],
-    ["Half Half Travel‑Size", ["Half Half"]],
-    ["Half Half Travel’n Gear", ["Half Half"]],
-    ["Half Half Travel’sort", ["Half Half"]],
-    ["Half Half Half Travel tested it.", ["Half Half"]],
-    ["Half Half Travel tested the the pack.", ["the the"]],
+    ["Half Half Travel tested it.", ["Half Half"]],
   ])("%j fails on %j", (sentence, phrases) => {
     expect(doubledWords(sentence.replaceAll("’", "'")).map((h) => h.phrase)).toEqual(phrases);
   });
@@ -427,13 +420,53 @@ describe("idiom-doubled-word: a forward scan over whole words", () => {
     ["A co-op op shop."],
     ["Twenty 20 g bags."],
     ["A 210D d backer."],
-    ["Half Half Travel tested it."],
-    ["In Half Half Travel's review it sags."],
-    ["Half Half Travel, 12 May 2026"],
-    ["It sags (Half Half Travel)."],
-    ["Half Half Travel"],
   ])("%j passes", (sentence) => {
     expect(doubledWords(sentence)).toEqual([]);
+  });
+
+  describe("a source name the page marks (data-name)", () => {
+    const name = '<a data-name="" href="https://example.com/">Half Half Travel</a>';
+    const label = (text: string) => name.replace("<a ", `<a aria-label="${text}" `);
+    const doubled = (phrase: string) => [{ rule: DOUBLED_WORD_RULE, phrase }];
+
+    it("passes, in its text and in the labels of links", () => {
+      for (const html of [
+        `<p>It sags (${name}).</p>`,
+        `<p>${name}'s review, 12 May 2026</p>`,
+        '<p>From <span data-name="">Half Half Travel</span></p>',
+        `<p>${label("Half Half Travel on the Example Pack")}</p>`,
+        `<p>${name} (<a aria-label="archived copy of Half Half Travel on the Example Pack" href="https://example.org/">copy</a>)</p>`,
+      ]) {
+        expectClean(page(html));
+        expect(hasCopyProblem(page(html))).toBe(false);
+      }
+      expect(readerText(page(`<p>${label("Half Half Travel on the Example Pack")}</p>`))).toBe(
+        "Example\nHalf Half Travel\nHalf Half Travel on the Example Pack",
+      );
+    });
+
+    it.each([
+      ["our doubled word before it", `<p>It is in the the ${name} review.</p>`, "the the"],
+      ["our doubled word after it", `<p>${name} tested the the pack.</p>`, "the the"],
+      ["our word repeating its first word", `<p>Only half ${name} readers.</p>`, "half Half"],
+      ["the name typed without the mark", `<p>${name}. Half Half Travel tested it.</p>`, "Half Half"],
+      ["a doubled word beside it in a label", `<p>${label("Half Half Travel on the the Example Pack")}</p>`, "the the"],
+      [
+        "the name in a label with no mark on the page",
+        '<p><a aria-label="Half Half Travel" href="/">x</a></p>',
+        "Half Half",
+      ],
+      ["a mark around more than plain text", '<p><span data-name="">the <b>the</b> pack</span></p>', "the the"],
+    ])("still fails %s", (_, html, phrase) => {
+      expect(found(page(html))).toEqual(doubled(phrase));
+      expect(hasCopyProblem(page(html))).toBe(true);
+    });
+
+    it("turns off no other rule", () => {
+      const other = page('<p>Read <span data-name="">Robust Robust Reviews</span>.</p>');
+      expect(found(other)).toEqual([{ rule: "idiom-chatbot-word", phrase: "Robust" }]);
+      expect(rules(page('<p><span data-name="">Do the heavy lifting</span></p>'))).toEqual(["idiom-heavy-lifting"]);
+    });
   });
 
   it("reads a doubled word across inline markup, a line break or a no-break space as the reader does", () => {
