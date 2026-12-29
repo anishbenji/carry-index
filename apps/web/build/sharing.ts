@@ -114,7 +114,12 @@ export function sharingCards(app: string, pages: readonly PageSpec[], pictures: 
   );
   for (const spec of pages) {
     const { file, page } = spec;
-    if (page.kind === "notFound" || (page.kind === "backpacks" && page.fallback)) continue;
+    if (
+      page.kind === "notFound" ||
+      (page.kind === "backpacks" && page.fallback) ||
+      (page.kind === "bags" && page.number)
+    )
+      continue;
     const linked = linkedBag(page, pictureOf);
     const own = page.kind === "backpacks" && page.group && LIST_DRAWINGS[page.group.types[0]];
     const generic = own ? reader.read(own[0]) : profile;

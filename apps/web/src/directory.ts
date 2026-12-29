@@ -2,7 +2,7 @@ import type { PublicModel } from "@cj/schema";
 import { buildFabrics } from "./format.ts";
 import { fabricNoteId } from "./listing-view.ts";
 import type { TypeGroup } from "./routes.ts";
-import { BACKPACK_FALLBACK_FILE, BAGS_PATH, TYPE_GROUPS, UHMWPE_PATH } from "./routes.ts";
+import { BACKPACK_FALLBACK_FILE, BAGS_PATH, BAGS_PER_PAGE, bagsPagePath, TYPE_GROUPS, UHMWPE_PATH } from "./routes.ts";
 import { makerId, NO_VOLUME, parse, passes, range, VOLUME_BANDS } from "./scripts/listing-rules.ts";
 
 /** A bag type's section of `/bags`: its name, and its id there, which is also its short address (ADR-0056). */
@@ -86,6 +86,42 @@ export function directorySections(
   });
 }
 
+type DirectorySection = ReturnType<typeof directorySections>[number];
+
+/**
+ * The sections on each page of `/bags`, in the one order. A type that does not fit in what is left of a page starts the
+ * next one, and only a type longer than a whole page is cut: it goes on at the top of the next page, where the types
+ * after it follow.
+ */
+export function directoryPages(models: readonly PublicModel[]): [DirectorySection[], ...DirectorySection[][]] {
+  const pages: [DirectorySection[], ...DirectorySection[][]] = [[]];
+  let page = pages[0];
+  let room = BAGS_PER_PAGE;
+  for (const section of directorySections(models)) {
+    for (let from = 0; from < section.models.length; from += BAGS_PER_PAGE) {
+      const [first, ...rest] = section.models.slice(from, from + BAGS_PER_PAGE);
+      if (!first) break;
+      if (rest.length >= room) {
+        page = [];
+        pages.push(page);
+        room = BAGS_PER_PAGE;
+      }
+      page.push({ ...section, models: [first, ...rest] });
+      room -= rest.length + 1;
+    }
+  }
+  return pages;
+}
+
+/** Where each type with a bag starts: its section's page of `/bags`, by the section's id. */
+export function sectionPages(pages: readonly (readonly TypeSection[])[]): Map<string, string> {
+  const paths = new Map<string, string>();
+  pages.forEach((sections, i) => {
+    for (const { id } of sections) if (!paths.has(id)) paths.set(id, bagsPagePath(i + 1));
+  });
+  return paths;
+}
+
 /** The number of bags `/bags` shows beside its filters; the home page shows the same one. */
 export const directoryTotal = (models: readonly PublicModel[]): number =>
   directorySections(models).reduce((sum, section) => sum + section.models.length, 0);
@@ -151,8 +187,8 @@ export function volumePills(models: readonly PublicModel[]) {
 }
 
 /**
- * The `_redirects` rules of the types' short addresses: temporary, to the type's section while it has a bag, and to
- * `/bags` once it has none but `published` (`data/published-addresses.json`) still promises the address. A type with a
+ * The `_redirects` rules of the types' short addresses: temporary, to the type's section, on the page of
+ * `/bags` it starts on, while it has a bag, and to `/bags` once it has none but `published` (`data/published-addresses.json`) still promises the address. A type with a
  * page of its own (`files`) has no rule. The retired UHMWPE address moves permanently. Cloudflare carries the query over.
  */
 export function shortAddressRules(
@@ -160,7 +196,7 @@ export function shortAddressRules(
   published: readonly string[],
   files: readonly string[],
 ): string {
-  const live = new Set(directorySections(models).map((section) => section.id));
+  const live = sectionPages(directoryPages(models));
   const aliases = new Map<string, string>();
   for (const group of combinedListings(models)) {
     if (files.includes(group.file))
@@ -171,7 +207,8 @@ export function shortAddressRules(
       ({ id }) => !files.includes(`${id}.html`) && (aliases.has(id) || live.has(id) || published.includes(`/${id}`)),
     )
     .flatMap(({ id }) => {
-      const to = aliases.get(id) ?? (live.has(id) ? `${BAGS_PATH}#${id}` : BAGS_PATH);
+      const page = live.get(id);
+      const to = aliases.get(id) ?? (page ? `${page}#${id}` : BAGS_PATH);
       return [`/${id} ${to} 302\n`, `/${id}/ ${to} 302\n`];
     })
     .join("");
