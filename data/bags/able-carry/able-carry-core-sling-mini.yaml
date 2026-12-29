@@ -355,11 +355,12 @@ claims:
     status: approved
     source_notes:
       - source: pack-hacker-able-carry-core-sling-mini
-        version: Ripstop
+        version: null
         about: The exterior section names the 210-denier ripstop test sample. Affiliate links.
     evidence:
       status: supported
-      note: Pack Hacker detached and reversed the strap to change the buckle position.
+      note: 'Pack Hacker detached and reversed the strap to change the buckle position. Reviewed builds: Pack Hacker,
+        Ripstop.'
       checked: "2026-12-29"
       method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
     wording_note: The owner approved this wording on 29 Dec 2026.
@@ -377,12 +378,12 @@ claims:
     status: approved
     source_notes:
       - source: pack-hacker-able-carry-core-sling-mini
-        version: Ripstop
+        version: null
         about: The exterior section names the 210-denier ripstop test sample. Affiliate links.
     evidence:
       status: supported
-      note: Pack Hacker names both as examples for the pair of mesh pockets on one wall. The review does not specify
-        keeping keys apart.
+      note: 'Pack Hacker names both as examples for the pair of mesh pockets on one wall. The review does not specify
+        keeping keys apart. Reviewed builds: Pack Hacker, Ripstop.'
       checked: "2026-12-29"
       method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
     wording_note: The owner approved this wording on 29 Dec 2026.
@@ -401,15 +402,15 @@ claims:
     status: approved
     source_notes:
       - source: pack-hacker-able-carry-core-sling-mini
-        version: Ripstop
+        version: null
         about: The exterior section names the 210-denier ripstop test sample. Affiliate links.
       - source: nomads-nation-able-carry-core-sling-mini
-        version: Ripstop
+        version: null
         about: Nomads Nation describes the ripstop Mini in the test and material table. The author founded Fyro.
     evidence:
       status: supported
-      note: Pack Hacker noticed pressure with longer wear. Nomads Nation distinguishes light daily use from the
-        pressure that builds with heavier items over time.
+      note: 'Pack Hacker noticed pressure with longer wear. Nomads Nation distinguishes light daily use from the pressure
+        that builds with heavier items over time. Reviewed builds: Pack Hacker, Ripstop; Nomads Nation, Ripstop.'
       checked: "2026-12-29"
       method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
     wording_note: The owner approved this wording on 29 Dec 2026.
@@ -427,11 +428,11 @@ claims:
     status: approved
     source_notes:
       - source: pack-hacker-able-carry-core-sling-mini
-        version: Ripstop
+        version: null
         about: The exterior section names the 210-denier ripstop test sample. Affiliate links.
     evidence:
       status: supported
-      note: Pack Hacker saw the outline change with a phone in the front pocket.
+      note: 'Pack Hacker saw the outline change with a phone in the front pocket. Reviewed builds: Pack Hacker, Ripstop.'
       checked: "2026-12-29"
       method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
     wording_note: The owner approved this wording on 29 Dec 2026.
@@ -449,12 +450,12 @@ claims:
     status: approved
     source_notes:
       - source: pack-hacker-able-carry-core-sling-mini
-        version: Ripstop
+        version: null
         about: The exterior section names the 210-denier ripstop test sample. Affiliate links.
     evidence:
       status: supported
-      note: Pack Hacker found the centrally mounted leash moved around and obstructed access when unused. It
-        detaches.
+      note: 'Pack Hacker found the centrally mounted leash moved around and obstructed access when unused. It detaches.
+        Reviewed builds: Pack Hacker, Ripstop.'
       checked: "2026-12-29"
       method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
     wording_note: The owner approved this wording on 29 Dec 2026.

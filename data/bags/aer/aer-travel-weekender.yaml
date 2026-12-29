@@ -346,11 +346,12 @@ claims:
     status: approved
     source_notes:
       - source: the-gadgeteer-aer-travel-weekender
-        version: CORDURA
+        version: null
         about: Aer supplied the ballistic nylon bag for testing.
     evidence:
       status: supported
-      note: The Gadgeteer loaded the large compartment without having to prop it open.
+      note: 'The Gadgeteer loaded the large compartment without having to prop it open. Reviewed builds: The Gadgeteer,
+        CORDURA.'
       checked: "2026-12-29"
       method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
     wording_note: The owner approved this wording on 29 Dec 2026.
@@ -369,14 +370,15 @@ claims:
     status: approved
     source_notes:
       - source: the-gadgeteer-aer-travel-weekender
-        version: CORDURA
+        version: null
         about: Aer supplied the ballistic nylon bag for testing.
       - source: pack-hacker-aer-travel-weekender
-        version: CORDURA
+        version: null
         about: The review identifies 1680D ballistic nylon. Affiliate links.
     evidence:
       status: supported
-      note: The Gadgeteer centred the floating pad. Pack Hacker describes it sliding in either direction.
+      note: 'The Gadgeteer centred the floating pad. Pack Hacker describes it sliding in either direction. Reviewed
+        builds: The Gadgeteer, CORDURA; Pack Hacker, CORDURA.'
       checked: "2026-12-29"
       method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
     wording_note: The owner approved this wording on 29 Dec 2026.
@@ -394,11 +396,12 @@ claims:
     status: approved
     source_notes:
       - source: pack-hacker-aer-travel-weekender
-        version: CORDURA
+        version: null
         about: The review identifies 1680D ballistic nylon. Affiliate links.
     evidence:
       status: supported
-      note: Pack Hacker notes the unelasticated openings and the risk of bottles falling out in crossbody use.
+      note: 'Pack Hacker notes the unelasticated openings and the risk of bottles falling out in crossbody use. Reviewed
+        builds: Pack Hacker, CORDURA.'
       checked: "2026-12-29"
       method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
     wording_note: The owner approved this wording on 29 Dec 2026.
@@ -417,15 +420,15 @@ claims:
     status: approved
     source_notes:
       - source: pack-hacker-aer-travel-weekender
-        version: CORDURA
+        version: null
         about: The review identifies 1680D ballistic nylon. Affiliate links.
       - source: nomads-nation-aer-travel-weekender
-        version: CORDURA
+        version: null
         about: The reviewer identifies 1680D ballistic nylon and founded competing brand Fyro.
     evidence:
       status: supported
-      note: Pack Hacker found the track hard to work. Nomads Nation describes resistance from the coating and uses
-        the tabs for leverage.
+      note: 'Pack Hacker found the track hard to work. Nomads Nation describes resistance from the coating and uses
+        the tabs for leverage. Reviewed builds: Pack Hacker, CORDURA; Nomads Nation, CORDURA.'
       checked: "2026-12-29"
       method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
     wording_note: The owner approved this wording on 29 Dec 2026.
@@ -443,11 +446,12 @@ claims:
     status: approved
     source_notes:
       - source: pack-hacker-aer-travel-weekender
-        version: CORDURA
+        version: null
         about: The review identifies 1680D ballistic nylon. Affiliate links.
     evidence:
       status: supported
-      note: Pack Hacker found less space in the second pocket with gloves, a hat and a jacket in front.
+      note: 'Pack Hacker found less space in the second pocket with gloves, a hat and a jacket in front. Reviewed
+        builds: Pack Hacker, CORDURA.'
       checked: "2026-12-29"
       method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
     wording_note: The owner approved this wording on 29 Dec 2026.

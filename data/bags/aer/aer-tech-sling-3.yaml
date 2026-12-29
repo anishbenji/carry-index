@@ -329,21 +329,22 @@ claims:
     status: approved
     source_notes:
       - source: pack-hacker-aer-tech-sling-3
-        version: CORDURA
+        version: null
         about: Affiliate links.
       - source: nomads-nation-aer-tech-sling-3
-        version: both fabrics
+        version: null
         about: The outlet runs its own bag brand.
       - source: alex-kwa-aer-tech-sling-3
-        version: X-Pac
+        version: null
         about: Daily use.
       - source: 9to5toys-aer-tech-sling-3
-        version: CORDURA
+        version: null
         about: A few weeks of use.
     evidence:
       status: supported
-      note: Pack Hacker, Nomads Nation, Alex Kwa and 9to5Toys describe switching the buckle ends. The fixed pad
-        still limits positioning.
+      note: 'Pack Hacker, Nomads Nation, Alex Kwa and 9to5Toys describe switching the buckle ends. The fixed pad still
+        limits positioning. Reviewed builds: Pack Hacker, CORDURA; Nomads Nation, both fabrics; Alex Kwa, X-Pac; 9to5Toys,
+        CORDURA.'
       checked: "2026-12-29"
       method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
     wording_note: The owner approved this wording on 29 Dec 2026.
@@ -363,15 +364,15 @@ claims:
     status: approved
     source_notes:
       - source: pack-hacker-aer-tech-sling-3
-        version: CORDURA
+        version: null
         about: Affiliate links.
       - source: nomads-nation-aer-tech-sling-3
-        version: both fabrics
+        version: null
         about: The outlet runs its own bag brand.
     evidence:
       status: supported
-      note: Pack Hacker saw a small gap under the sleeve. Nomads Nation describes a false bottom. Neither tested a
-        hard landing.
+      note: 'Pack Hacker saw a small gap under the sleeve. Nomads Nation describes a false bottom. Neither tested
+        a hard landing. Reviewed builds: Pack Hacker, CORDURA; Nomads Nation, both fabrics.'
       checked: "2026-12-29"
       method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
     wording_note: The owner approved this wording on 29 Dec 2026.
@@ -380,23 +381,22 @@ claims:
     text: A light layer fits beside the laptop if you don’t carry many accessories.
     voice: reviewers
     support: one review
-    scope: material
+    scope: design
     basis: review
     sources:
       - pack-hacker-aer-tech-sling-3
     observed_on:
       - aer-tech-sling-3-cordura-1680d
-    applies_to:
-      - aer-tech-sling-3-cordura-1680d
     status: approved
     source_notes:
       - source: pack-hacker-aer-tech-sling-3
-        version: CORDURA
+        version: null
         about: Affiliate links.
     evidence:
       status: supported
-      note: Pack Hacker specifies a small tech kit for this load on CORDURA. The other accounts cover different
-        combinations.
+      note: 'Pack Hacker specifies a small tech kit for this load on CORDURA. The other accounts cover different combinations.
+        Aer’s two pages give the same 14″ laptop pocket and the same 38 x 26 x 10 cm for both fabrics (aersf.com/products/tech-sling-3
+        and /tech-sling-3-x-pac, read 29 Dec 2026). Reviewed builds: Pack Hacker, CORDURA.'
       checked: "2026-12-29"
       method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
     wording_note: The owner approved this wording on 29 Dec 2026.
@@ -416,15 +416,15 @@ claims:
     status: approved
     source_notes:
       - source: pack-hacker-aer-tech-sling-3
-        version: CORDURA
+        version: null
         about: Affiliate links.
       - source: alex-kwa-aer-tech-sling-3
-        version: X-Pac
+        version: null
         about: Daily use.
     evidence:
       status: supported
-      note: Pack Hacker struggled to position the stitched pad. Alex Kwa had to choose between the preferred strap
-        length and the position of the pad.
+      note: 'Pack Hacker struggled to position the stitched pad. Alex Kwa had to choose between the preferred strap
+        length and the position of the pad. Reviewed builds: Pack Hacker, CORDURA; Alex Kwa, X-Pac.'
       checked: "2026-12-29"
       method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
     wording_note: The owner approved this wording on 29 Dec 2026.
@@ -444,12 +444,12 @@ claims:
     status: approved
     source_notes:
       - source: alex-kwa-aer-tech-sling-3
-        version: X-Pac
+        version: null
         about: Daily use.
     evidence:
       status: supported
-      note: Alex Kwa felt extra resistance around the corners of the X-Pac version with a cased tablet and daily
-        gear inside. No snag or equivalent CORDURA result was reported.
+      note: 'Alex Kwa felt extra resistance around the corners of the X-Pac version with a cased tablet and daily
+        gear inside. No snag or equivalent CORDURA result was reported. Reviewed builds: Alex Kwa, X-Pac.'
       checked: "2026-12-29"
       method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
     wording_note: The owner approved this wording on 29 Dec 2026.

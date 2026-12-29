@@ -226,15 +226,16 @@ claims:
     status: approved
     source_notes:
       - source: toms-guide-alpaka-bravo-backpack-23l
-        version: Axoflux 400D version
+        version: null
         about: 500 miles of commuting. Affiliate links.
       - source: nomads-nation-alpaka-bravo-backpack-23l
-        version: Axoflux 400D version
+        version: null
         about: One week of daily use. Affiliate links. Author founded Fyro.
     evidence:
       status: supported
-      note: Tom’s Guide tested stability rushing for trains with electronics. Nomads Nation also credits the chest
-        strap with keeping the pack steady.
+      note: 'Tom’s Guide tested stability rushing for trains with electronics. Nomads Nation also credits the chest
+        strap with keeping the pack steady. Reviewed builds: Tom''s Guide, Axoflux 400D version; Nomads Nation, Axoflux
+        400D version.'
       checked: "2026-12-29"
       method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
     wording_note: The owner approved this wording on 29 Dec 2026.
@@ -252,12 +253,12 @@ claims:
     status: approved
     source_notes:
       - source: pack-hacker-alpaka-bravo-backpack-23l
-        version: Axoflux 400D version
+        version: null
         about: Two weeks of use. Affiliate links.
     evidence:
       status: supported
-      note: Pack Hacker describes the concealed fold that opens out around a bulky load. No claim about the shape of
-        the whole bag.
+      note: 'Pack Hacker describes the concealed fold that opens out around a bulky load. No claim about the shape
+        of the whole bag. Reviewed builds: Pack Hacker, Axoflux 400D version.'
       checked: "2026-12-29"
       method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
     wording_note: The owner approved this wording on 29 Dec 2026.
@@ -276,15 +277,16 @@ claims:
     status: approved
     source_notes:
       - source: pack-hacker-alpaka-bravo-backpack-23l
-        version: Axoflux 400D version
+        version: null
         about: Two weeks of use. Affiliate links.
       - source: nomads-nation-alpaka-bravo-backpack-23l
-        version: Axoflux 400D version
+        version: null
         about: One week of daily use. Affiliate links. Author founded Fyro.
     evidence:
       status: supported
-      note: Pack Hacker found a rigid item stopped the front folding down. Nomads Nation found that filling the
-        pocket narrowed the opening and impeded access to the bottom.
+      note: 'Pack Hacker found a rigid item stopped the front folding down. Nomads Nation found that filling the pocket
+        narrowed the opening and impeded access to the bottom. Reviewed builds: Pack Hacker, Axoflux 400D version;
+        Nomads Nation, Axoflux 400D version.'
       checked: "2026-12-29"
       method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
     wording_note: The owner approved this wording on 29 Dec 2026.

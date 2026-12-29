@@ -363,15 +363,15 @@ claims:
     status: approved
     source_notes:
       - source: pack-hacker-aer-tech-pack-3
-        version: X-Pac
+        version: null
         about: Affiliate links.
       - source: the-gadgeteer-aer-tech-pack-3
-        version: CORDURA
+        version: null
         about: Free sample.
     evidence:
       status: supported
-      note: The Gadgeteer shows power bricks and accessories in the front panel. Pack Hacker sometimes left a pouch
-        behind, though bulky items fill the space.
+      note: 'The Gadgeteer shows power bricks and accessories in the front panel. Pack Hacker sometimes left a pouch
+        behind, though bulky items fill the space. Reviewed builds: Pack Hacker, X-Pac; The Gadgeteer, CORDURA.'
       checked: "2026-12-29"
       method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
     wording_note: The owner approved this wording on 29 Dec 2026.
@@ -392,18 +392,19 @@ claims:
     status: approved
     source_notes:
       - source: pack-hacker-aer-tech-pack-3
-        version: X-Pac
+        version: null
         about: Affiliate links.
       - source: nomads-nation-aer-tech-pack-3
-        version: CORDURA
+        version: null
         about: The outlet runs its own bag brand.
       - source: the-gadgeteer-aer-tech-pack-3
-        version: CORDURA
+        version: null
         about: Free sample.
     evidence:
       status: supported
-      note: Pack Hacker describes the raised compartment, Nomads Nation a partial false bottom and The Gadgeteer a
-        suspended sleeve. None establishes impact protection.
+      note: 'Pack Hacker describes the raised compartment, Nomads Nation a partial false bottom and The Gadgeteer
+        a suspended sleeve. None establishes impact protection. Reviewed builds: Pack Hacker, X-Pac; Nomads Nation,
+        CORDURA; The Gadgeteer, CORDURA.'
       checked: "2026-12-29"
       method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
     wording_note: The owner approved this wording on 29 Dec 2026.
@@ -424,18 +425,19 @@ claims:
     status: approved
     source_notes:
       - source: pack-hacker-aer-tech-pack-3
-        version: X-Pac
+        version: null
         about: Affiliate links.
       - source: nomads-nation-aer-tech-pack-3
-        version: CORDURA
+        version: null
         about: The outlet runs its own bag brand.
       - source: the-gadgeteer-aer-tech-pack-3
-        version: CORDURA
+        version: null
         about: Free sample.
     evidence:
       status: supported
-      note: The Gadgeteer shows the shorter run on the bottle side. Pack Hacker and Nomads Nation describe the
-        uneven opening and differ on how awkward it is to pack.
+      note: 'The Gadgeteer shows the shorter run on the bottle side. Pack Hacker and Nomads Nation describe the uneven
+        opening and differ on how awkward it is to pack. Reviewed builds: Pack Hacker, X-Pac; Nomads Nation, CORDURA;
+        The Gadgeteer, CORDURA.'
       checked: "2026-12-29"
       method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
     wording_note: The owner approved this wording on 29 Dec 2026.
@@ -456,18 +458,19 @@ claims:
     status: approved
     source_notes:
       - source: pack-hacker-aer-tech-pack-3
-        version: X-Pac
+        version: null
         about: Affiliate links.
       - source: nomads-nation-aer-tech-pack-3
-        version: CORDURA
+        version: null
         about: The outlet runs its own bag brand.
       - source: the-gadgeteer-aer-tech-pack-3
-        version: CORDURA
+        version: null
         about: Free sample.
     evidence:
       status: supported
-      note: Pack Hacker could not fit a wide Nalgene. Nomads Nation just fitted a litre Yeti. The Gadgeteer favoured
-        a narrower bottle. Width matters more here than a stated volume.
+      note: 'Pack Hacker could not fit a wide Nalgene. Nomads Nation just fitted a litre Yeti. The Gadgeteer favoured
+        a narrower bottle. Width matters more here than a stated volume. Reviewed builds: Pack Hacker, X-Pac; Nomads
+        Nation, CORDURA; The Gadgeteer, CORDURA.'
       checked: "2026-12-29"
       method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
     wording_note: The owner approved this wording on 29 Dec 2026.

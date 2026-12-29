@@ -357,15 +357,16 @@ claims:
     status: approved
     source_notes:
       - source: pack-hacker-aer-day-pack-3
-        version: CORDURA
+        version: null
         about: Pack Hacker describes the coated nylon face and grey lining. Affiliate links.
       - source: nomads-nation-aer-day-pack-3
-        version: CORDURA
+        version: null
         about: The review describes the coated nylon front and ballistic sides. The author founded Fyro.
     evidence:
       status: supported
-      note: Both CORDURA reviews credit the harness under load. Pack Hacker found the full pack comfortable. Nomads
-        Nation credits the thick shoulder padding but warns of a stiff back on smaller frames.
+      note: 'Both CORDURA reviews credit the harness under load. Pack Hacker found the full pack comfortable. Nomads
+        Nation credits the thick shoulder padding but warns of a stiff back on smaller frames. Reviewed builds: Pack
+        Hacker, CORDURA; Nomads Nation, CORDURA.'
       checked: "2026-12-29"
       method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
     wording_note: The owner approved this wording on 29 Dec 2026.
@@ -384,15 +385,15 @@ claims:
     status: approved
     source_notes:
       - source: pack-hacker-aer-day-pack-3
-        version: CORDURA
+        version: null
         about: Pack Hacker describes the coated nylon face and grey lining. Affiliate links.
       - source: nomads-nation-aer-day-pack-3
-        version: CORDURA
+        version: null
         about: The review describes the coated nylon front and ballistic sides. The author founded Fyro.
     evidence:
       status: supported
-      note: Pack Hacker identifies separate pockets for a Kindle and a travel mouse. Nomads Nation names both items.
-        The three-row layout is shared.
+      note: 'Pack Hacker identifies separate pockets for a Kindle and a travel mouse. Nomads Nation names both items.
+        The three-row layout is shared. Reviewed builds: Pack Hacker, CORDURA; Nomads Nation, CORDURA.'
       checked: "2026-12-29"
       method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
     wording_note: The owner approved this wording on 29 Dec 2026.
@@ -412,15 +413,15 @@ claims:
     status: approved
     source_notes:
       - source: alex-kwa-aer-day-pack-3
-        version: X-Pac VX42
+        version: null
         about: The author explicitly identifies the sample in the introduction. Affiliate links.
       - source: pack-hacker-aer-day-pack-3
-        version: CORDURA
+        version: null
         about: Pack Hacker describes the coated nylon face and grey lining. Affiliate links.
     evidence:
       status: supported
-      note: Alex Kwa carried both devices on X-Pac. Pack Hacker describes the tablet slot in front of the padded
-        laptop sleeve on CORDURA.
+      note: 'Alex Kwa carried both devices on X-Pac. Pack Hacker describes the tablet slot in front of the padded
+        laptop sleeve on CORDURA. Reviewed builds: Alex Kwa, X-Pac VX42; Pack Hacker, CORDURA.'
       checked: "2026-12-29"
       method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
     wording_note: The owner approved this wording on 29 Dec 2026.
@@ -440,15 +441,16 @@ claims:
     status: approved
     source_notes:
       - source: pack-hacker-aer-day-pack-3
-        version: CORDURA
+        version: null
         about: Pack Hacker describes the coated nylon face and grey lining. Affiliate links.
       - source: alex-kwa-aer-day-pack-3
-        version: X-Pac VX42
+        version: null
         about: The author explicitly identifies the sample in the introduction. Affiliate links.
     evidence:
       status: supported
-      note: Pack Hacker had little space after adding a hard glasses case and tech pouch to the devices. Alex Kwa
-        found only thin items would fit with the front pocket loaded.
+      note: 'Pack Hacker had little space after adding a hard glasses case and tech pouch to the devices. Alex Kwa
+        found only thin items would fit with the front pocket loaded. Reviewed builds: Pack Hacker, CORDURA; Alex
+        Kwa, X-Pac VX42.'
       checked: "2026-12-29"
       method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
     wording_note: The owner approved this wording on 29 Dec 2026.
@@ -466,12 +468,12 @@ claims:
     status: approved
     source_notes:
       - source: pack-hacker-aer-day-pack-3
-        version: CORDURA
+        version: null
         about: Pack Hacker describes the coated nylon face and grey lining. Affiliate links.
     evidence:
       status: supported
-      note: Pack Hacker had to remove the test bottle on CORDURA to open the main zip fully. Bottle shape and size
-        can change whether it gets in the way.
+      note: 'Pack Hacker had to remove the test bottle on CORDURA to open the main zip fully. Bottle shape and size
+        can change whether it gets in the way. Reviewed builds: Pack Hacker, CORDURA.'
       checked: "2026-12-29"
       method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
     wording_note: The owner approved this wording on 29 Dec 2026.

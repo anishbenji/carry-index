@@ -323,17 +323,17 @@ claims:
     status: approved
     source_notes:
       - source: pack-hacker-cotopaxi-allpa-35l-travel-pack
-        version: 840D nylon
+        version: null
         about: Pack Hacker tested the updated Rusty colour with the bottle pocket. Only current-version observations
           used. Affiliate links.
       - source: cleverhiker-cotopaxi-allpa-35l-travel-pack
-        version: 840D nylon
+        version: null
         about: The reviewed 35L has the coated nylon exterior and side bottle pocket. The stray 50L duffel caption is
           excluded.
     evidence:
       status: supported
-      note: Pack Hacker found the mesh covers held clothes without cubes. CleverHiker also found the mesh
-        compartments secure.
+      note: 'Pack Hacker found the mesh covers held clothes without cubes. CleverHiker also found the mesh compartments
+        secure. Reviewed builds: Pack Hacker, 840D nylon; CleverHiker, 840D nylon.'
       checked: "2026-12-29"
       method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
     wording_note: The owner approved this wording on 29 Dec 2026.
@@ -352,17 +352,17 @@ claims:
     status: approved
     source_notes:
       - source: outdoorgearlab-cotopaxi-allpa-35l-travel-pack
-        version: 840D nylon
+        version: null
         about: GearLab identifies the updated recycled 840D shell and bottle pocket. Test bag purchased. Affiliate
           links.
       - source: pack-hacker-cotopaxi-allpa-35l-travel-pack
-        version: 840D nylon
+        version: null
         about: Pack Hacker tested the updated Rusty colour with the bottle pocket. Only current-version observations
           used. Affiliate links.
     evidence:
       status: supported
-      note: OutdoorGearLab reports spare footwear and four to seven days of clothing. Pack Hacker stacked rolled
-        clothes above shoes.
+      note: 'OutdoorGearLab reports spare footwear and four to seven days of clothing. Pack Hacker stacked rolled
+        clothes above shoes. Reviewed builds: OutdoorGearLab, 840D nylon; Pack Hacker, 840D nylon.'
       checked: "2026-12-29"
       method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
     wording_note: The owner approved this wording on 29 Dec 2026.
@@ -382,21 +382,22 @@ claims:
     status: approved
     source_notes:
       - source: outdoorgearlab-cotopaxi-allpa-35l-travel-pack
-        version: 840D nylon
+        version: null
         about: GearLab identifies the updated recycled 840D shell and bottle pocket. Test bag purchased. Affiliate
           links.
       - source: cleverhiker-cotopaxi-allpa-35l-travel-pack
-        version: 840D nylon
+        version: null
         about: The reviewed 35L has the coated nylon exterior and side bottle pocket. The stray 50L duffel caption is
           excluded.
       - source: pack-hacker-cotopaxi-allpa-35l-travel-pack
-        version: 840D nylon
+        version: null
         about: Pack Hacker tested the updated Rusty colour with the bottle pocket. Only current-version observations
           used. Affiliate links.
     evidence:
       status: supported
-      note: OutdoorGearLab and CleverHiker credit the belt on long walks. Pack Hacker found it distributed weight
-        well when it reached the hips, though it can sit high on a long torso.
+      note: 'OutdoorGearLab and CleverHiker credit the belt on long walks. Pack Hacker found it distributed weight
+        well when it reached the hips, though it can sit high on a long torso. Reviewed builds: OutdoorGearLab, 840D
+        nylon; CleverHiker, 840D nylon; Pack Hacker, 840D nylon.'
       checked: "2026-12-29"
       method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
     wording_note: The owner approved this wording on 29 Dec 2026.
@@ -415,17 +416,17 @@ claims:
     status: approved
     source_notes:
       - source: outdoorgearlab-cotopaxi-allpa-35l-travel-pack
-        version: 840D nylon
+        version: null
         about: GearLab identifies the updated recycled 840D shell and bottle pocket. Test bag purchased. Affiliate
           links.
       - source: pack-hacker-cotopaxi-allpa-35l-travel-pack
-        version: 840D nylon
+        version: null
         about: Pack Hacker tested the updated Rusty colour with the bottle pocket. Only current-version observations
           used. Affiliate links.
     evidence:
       status: supported
-      note: OutdoorGearLab warns of the laptop sliding to the ground. Pack Hacker recommends laying the pack on its
-        side before opening the pocket.
+      note: 'OutdoorGearLab warns of the laptop sliding to the ground. Pack Hacker recommends laying the pack on its
+        side before opening the pocket. Reviewed builds: OutdoorGearLab, 840D nylon; Pack Hacker, 840D nylon.'
       checked: "2026-12-29"
       method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
     wording_note: The owner approved this wording on 29 Dec 2026.
@@ -443,13 +444,13 @@ claims:
     status: approved
     source_notes:
       - source: pack-hacker-cotopaxi-allpa-35l-travel-pack
-        version: 840D nylon
+        version: null
         about: Pack Hacker tested the updated Rusty colour with the bottle pocket. Only current-version observations
           used. Affiliate links.
     evidence:
       status: supported
-      note: Pack Hacker felt the stowed belt through the back panel on the 840D version without finding it
-        uncomfortable. The claim is about feeling the belt through the padding.
+      note: 'Pack Hacker felt the stowed belt through the back panel on the 840D version without finding it uncomfortable.
+        The claim is about feeling the belt through the padding. Reviewed builds: Pack Hacker, 840D nylon.'
       checked: "2026-12-29"
       method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
     wording_note: The owner approved this wording on 29 Dec 2026.

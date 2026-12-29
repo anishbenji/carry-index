@@ -50,7 +50,8 @@ model:
   reviews:
   - source: outdoorgearlab-patagonia-black-hole-micro-mlc
     covers: 'Opens like a clam shell. One side is a zipped compartment that "can hold one to two days'' worth of clothing";
-      the other has a laptop sleeve open at the top and side. Rides equally well on broad shoulders or smaller frames.'
+      the other has a laptop sleeve open at the top and side. Rides well on broad
+      shoulders or smaller frames, but may be a little snug on larger bodies.'
     used_for: []
   pitch:
     text: "An underseat backpack for a change of clothes and shoes."
@@ -204,17 +205,20 @@ claims:
     status: approved
     source_notes:
       - source: outdoorgearlab-patagonia-black-hole-micro-mlc
-        version: Micro MLC 22L
+        version: null
         about: GearLab purchased its test bag. Its comparison table identifies the 22L Micro. Affiliate links.
       - source: danny-packs-video-patagonia-black-hole-micro-mlc-22l
-        version: Micro MLC 22L
+        version: null
         about: Video, read from its public captions.
       - source: one-bag-travels-video-patagonia-black-hole-micro-mlc-22l
-        version: Micro MLC 22L
+        version: null
         about: Video comparing the Micro with the Mini MLC, read from its public captions; only the Micro’s part is used.
     evidence:
       status: supported
-      note: OutdoorGearLab describes one side for clothes and a laptop sleeve in the other. Danny Packs packs a clothes cube on one side and a charging cable on the laptop side. One Bag Travels shows both halves with cables and a laptop packed.
+      note: 'OutdoorGearLab describes one side for clothes and a laptop sleeve in the other. Danny Packs packs a clothes
+        cube on one side and a charging cable on the laptop side. One Bag Travels shows both halves with cables and
+        a laptop packed. Reviewed builds: OutdoorGearLab, Micro MLC 22L; Danny Packs (YouTube), Micro MLC 22L; One
+        Bag Travels (YouTube), Micro MLC 22L.'
       checked: "2026-12-29"
       method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
     wording_note: The owner approved this wording on 29 Dec 2026.
@@ -233,14 +237,16 @@ claims:
     status: approved
     source_notes:
       - source: outdoorgearlab-patagonia-black-hole-micro-mlc
-        version: Micro MLC 22L
+        version: null
         about: GearLab purchased its test bag. Its comparison table identifies the 22L Micro. Affiliate links.
       - source: danny-packs-video-patagonia-black-hole-micro-mlc-22l
-        version: Micro MLC 22L
+        version: null
         about: Video, read from its public captions.
     evidence:
       status: supported
-      note: OutdoorGearLab carried it briefcase-style and says the shoulder straps can be tucked away. Danny Packs unclips and hides the straps for briefcase carry.
+      note: 'OutdoorGearLab carried it briefcase-style and says the shoulder straps can be tucked away. Danny Packs
+        unclips and hides the straps for briefcase carry. Reviewed builds: OutdoorGearLab, Micro MLC 22L; Danny Packs
+        (YouTube), Micro MLC 22L.'
       checked: "2026-12-29"
       method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
     wording_note: The owner approved this wording on 29 Dec 2026.
@@ -258,12 +264,12 @@ claims:
     status: approved
     source_notes:
       - source: outdoorgearlab-patagonia-black-hole-micro-mlc
-        version: Micro MLC 22L
+        version: null
         about: GearLab purchased its test bag. Its comparison table identifies the 22L Micro. Affiliate links.
     evidence:
       status: supported
-      note: OutdoorGearLab’s laptop protection caption describes the open top and side and judges the sleeve less
-        secure. This refers to the sleeve inside the bag.
+      note: 'OutdoorGearLab’s laptop protection caption describes the open top and side and judges the sleeve less
+        secure. This refers to the sleeve inside the bag. Reviewed builds: OutdoorGearLab, Micro MLC 22L.'
       checked: "2026-12-29"
       method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
     wording_note: The owner approved this wording on 29 Dec 2026.
@@ -281,11 +287,12 @@ claims:
     status: approved
     source_notes:
       - source: outdoorgearlab-patagonia-black-hole-micro-mlc
-        version: Micro MLC 22L
+        version: null
         about: GearLab purchased its test bag. Its comparison table identifies the 22L Micro. Affiliate links.
     evidence:
       status: supported
-      note: OutdoorGearLab’s comfort section identifies the unpadded shoulder strap.
+      note: 'OutdoorGearLab’s comfort section identifies the unpadded shoulder strap. Reviewed builds: OutdoorGearLab,
+        Micro MLC 22L.'
       checked: "2026-12-29"
       method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
     wording_note: The owner approved this wording on 29 Dec 2026.
@@ -303,12 +310,12 @@ claims:
     status: approved
     source_notes:
       - source: outdoorgearlab-patagonia-black-hole-micro-mlc
-        version: Micro MLC 22L
+        version: null
         about: GearLab purchased its test bag. Its comparison table identifies the 22L Micro. Affiliate links.
     evidence:
       status: supported
-      note: OutdoorGearLab clipped a bottle to the daisy chain and lists no external holder. The claim about space
-        lost up front could not be checked.
+      note: 'OutdoorGearLab clipped a bottle to the daisy chain and lists no external holder. The claim about space
+        lost up front could not be checked. Reviewed builds: OutdoorGearLab, Micro MLC 22L.'
       checked: "2026-12-29"
       method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
     wording_note: The owner approved this wording on 29 Dec 2026.

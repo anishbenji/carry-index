@@ -365,18 +365,19 @@ claims:
   status: approved
   source_notes:
     - source: brooks-review-tom-bihn-synik-22
-      version: 2019 Parapack, 22 L
+      version: 2019 version
       about: Supplied production-ready 22 L. The accompanying 30 L sample contributes no size-specific findings.
     - source: imore-tom-bihn-synik-22
-      version: 2019 version, 22L
+      version: 2019 version
       about: Sent free.
     - source: rosemary-orchard-tom-bihn-synik-22
-      version: 2019 22 L, Aubergine/Northwest Sky
+      version: 2019 version
       about: Won in a draw.
   evidence:
     status: supported
-    note: Brooks and iMore preferred the outside opening on the early 22 L. Orchard also used it. Current photos
-      show side removal. No particular laptop fit is assumed.
+    note: 'Brooks and iMore preferred the outside opening on the early 22 L. Orchard also used it. Current photos
+      show side removal. No particular laptop fit is assumed. Reviewed builds: The Brooks Review, 2019 Parapack, 22
+      L; iMore, 2019 version, 22L; Rosemary Orchard, 2019 22 L, Aubergine/Northwest Sky.'
     checked: "2026-12-29"
     method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
   wording_note: The owner approved this wording on 29 Dec 2026.
@@ -394,15 +395,16 @@ claims:
   status: approved
   source_notes:
     - source: rosemary-orchard-tom-bihn-synik-22
-      version: 2019 22 L, Aubergine/Northwest Sky
+      version: 2019 version
       about: Won in a draw.
     - source: imore-tom-bihn-synik-22
-      version: 2019 version, 22L
+      version: 2019 version
       about: Sent free.
   evidence:
     status: supported
-    note: Orchard inserted a laptop diagonally and iMore removed one at an angle on early 22 L packs. The shorter
-      side opening remains. Confirm with a close-fitting laptop on current stock before approval.
+    note: 'Orchard inserted a laptop diagonally and iMore removed one at an angle on early 22 L packs. The shorter
+      side opening remains. Reviewed builds: Rosemary Orchard, 2019 22 L, Aubergine/Northwest Sky; iMore, 2019 version,
+      22L.'
     checked: "2026-12-29"
     method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
   wording_note: The owner approved this wording on 29 Dec 2026.
@@ -420,15 +422,16 @@ claims:
   status: approved
   source_notes:
     - source: rosemary-orchard-tom-bihn-synik-22
-      version: 2019 22 L, Aubergine/Northwest Sky
+      version: 2019 version
       about: Won in a draw.
     - source: imore-tom-bihn-synik-22
-      version: 2019 version, 22L
+      version: 2019 version
       about: Sent free.
   evidence:
     status: supported
-    note: Orchard needed both hands at the corner from fully open. iMore had occasional one-handed difficulty. The
-      current stiff AquaGuard zip matches the design. Confirm the corner on current stock before approval.
+    note: 'Orchard needed both hands at the corner from fully open. iMore had occasional one-handed difficulty. The
+      current stiff AquaGuard zip matches the design. Reviewed builds: Rosemary Orchard, 2019 22 L, Aubergine/Northwest
+      Sky; iMore, 2019 version, 22L.'
     checked: "2026-12-29"
     method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
   wording_note: The owner approved this wording on 29 Dec 2026.

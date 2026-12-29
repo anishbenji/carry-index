@@ -179,15 +179,16 @@ claims:
     status: approved
     source_notes:
       - source: pack-hacker-tortuga-travel-backpack-pro-v2-34l
-        version: 34 L V2
+        version: null
         about: Exact-size V2 hands-on review. Separate from the earlier SHELL200 pack.
       - source: nomads-nation-tortuga-travel-pro-34l-40l
-        version: 34L and 40L V2
+        version: null
         about: Hands-on packout test. Affiliate links. Author founded Fyro.
     evidence:
       status: supported
-      note: Pack Hacker identifies mesh dividers in the front organiser and two expanding mesh pockets in the lid.
-        Nomads Nation uses the lid pockets during its 34 L packing test.
+      note: 'Pack Hacker identifies mesh dividers in the front organiser and two expanding mesh pockets in the lid.
+        Nomads Nation uses the lid pockets during its 34 L packing test. Reviewed builds: Pack Hacker, 34 L V2; Nomads
+        Nation, 34L and 40L V2.'
       checked: "2026-12-29"
       method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
     wording_note: The owner approved this wording on 29 Dec 2026.
@@ -208,22 +209,23 @@ claims:
     status: approved
     source_notes:
       - source: pack-hacker-tortuga-travel-backpack-pro-v2-34l
-        version: 34 L V2
+        version: null
         about: Exact-size V2 hands-on review. Separate from the earlier SHELL200 pack.
       - source: nomads-nation-tortuga-travel-pro-34l-40l
-        version: 34L and 40L V2
+        version: null
         about: Hands-on test. Affiliate links. Author founded Fyro.
       - source: outdoorgearlab-tortuga-travel-backpack-pro-40l
-        version: 40L V2
+        version: 40L
         about: 40L size, shared V2 ECOPAK EPX200 shell and coated YKK zips. Bought and tested. Affiliate links.
       - source: indie-traveller-tortuga-travel-backpack-pro
-        version: 40L V2
+        version: 40L
         about: 40L size, shared V2 ECOPAK EPX200 shell and coated YKK zips. Affiliate links.
     evidence:
       status: supported
-      note: Pack Hacker confirms the 34 L materials and Nomads Nation identifies the common shell and coated zips.
-        OutdoorGearLab and Indie Traveller used the 40 L in wet weather. No specific intensity or cover-free
-        trial is attributed to the 34 L.
+      note: 'Pack Hacker confirms the 34 L materials and Nomads Nation identifies the common shell and coated zips.
+        OutdoorGearLab and Indie Traveller used the 40 L in wet weather. No specific intensity or cover-free trial
+        is attributed to the 34 L. Reviewed builds: Pack Hacker, 34 L V2; Nomads Nation, 34L and 40L V2; OutdoorGearLab,
+        40L V2; Indie Traveller, 40L V2.'
       checked: "2026-12-29"
       method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
     wording_note: The owner approved this wording on 29 Dec 2026.
@@ -242,15 +244,16 @@ claims:
     status: approved
     source_notes:
       - source: nomads-nation-tortuga-travel-pro-34l-40l
-        version: 34L and 40L V2
+        version: null
         about: Hands-on test. Affiliate links. Author founded Fyro.
       - source: pack-hacker-tortuga-travel-backpack-pro-v2-34l
-        version: 34 L V2
+        version: null
         about: Exact-size V2 hands-on review. Separate from the earlier SHELL200 pack.
     evidence:
       status: supported
-      note: Nomads Nation reports the obstruction without specifying a V2 size. Pack Hacker’s 34 L photo shows a
-        bottle partly across the grip. No second handling test is implied.
+      note: 'Nomads Nation reports the obstruction without specifying a V2 size. Pack Hacker’s 34 L photo shows a
+        bottle partly across the grip. No second handling test is implied. Reviewed builds: Nomads Nation, 34L and
+        40L V2; Pack Hacker, 34 L V2.'
       checked: "2026-12-29"
       method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
     wording_note: The owner approved this wording on 29 Dec 2026.

@@ -340,18 +340,20 @@ claims:
     status: approved
     source_notes:
       - source: pack-hacker-alpaka-traverse-backpack-30l
-        version: Axoflux 400D version
+        version: null
         about: Two weeks of use. Affiliate links.
       - source: nomads-nation-alpaka-traverse-backpack-30l
-        version: Axoflux 400D version
+        version: null
         about: Hands-on daily and travel test. Affiliate links. Author founded Fyro.
       - source: wandering-woods-alpaka-traverse-backpack-30l
-        version: Axoflux 400D version
+        version: null
         about: One-week winter Europe trip. Gifted by ALPAKA.
     evidence:
       status: supported
-      note: Pack Hacker, Nomads Nation and The Wandering Woods describe access through the broad suitcase opening.
-        The Wandering Woods would have liked the zips to go farther. This opening is shared with X-Pac.
+      note: 'Pack Hacker, Nomads Nation and The Wandering Woods describe access through the broad suitcase opening.
+        The Wandering Woods would have liked the zips to go farther. This opening is shared with X-Pac. Reviewed builds:
+        Pack Hacker, Axoflux 400D version; Nomads Nation, Axoflux 400D version; The Wandering Woods, Axoflux 400D
+        version.'
       checked: "2026-12-29"
       method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
     wording_note: The owner approved this wording on 29 Dec 2026.
@@ -360,7 +362,7 @@ claims:
     text: The padded straps stay comfortable on long walks with a full pack.
     voice: reviewers
     support: three reviews of loaded comfort, one on hours of walking
-    scope: material
+    scope: design
     basis: review
     sources:
       - wandering-woods-alpaka-traverse-backpack-30l
@@ -368,23 +370,24 @@ claims:
       - nomads-nation-alpaka-traverse-backpack-30l
     observed_on:
       - alpaka-traverse-backpack-30l-axoflux-400d
-    applies_to:
-      - alpaka-traverse-backpack-30l-axoflux-400d
     status: approved
     source_notes:
       - source: wandering-woods-alpaka-traverse-backpack-30l
-        version: Axoflux 400D version
+        version: null
         about: One-week winter Europe trip. Gifted by ALPAKA.
       - source: pack-hacker-alpaka-traverse-backpack-30l
-        version: Axoflux 400D version
+        version: null
         about: Two weeks of use. Affiliate links.
       - source: nomads-nation-alpaka-traverse-backpack-30l
-        version: Axoflux 400D version
+        version: null
         about: Hands-on daily and travel test. Affiliate links. Author founded Fyro.
     evidence:
       status: supported
-      note: The Wandering Woods walked for hours with winter gear. Pack Hacker and Nomads Nation support loaded
-        comfort. Pack Hacker recommends the chest strap for weight and cautions about very long carries.
+      note: 'The Wandering Woods walked for hours with winter gear. Pack Hacker and Nomads Nation support loaded comfort.
+        Pack Hacker recommends the chest strap for weight and cautions about very long carries. ALPAKA lists the same
+        EVA-padded shoulder straps for X-Pac X42 (alpakagear.com/products/traverse-backpack-30l) and X50 (/traverse-backpack-30l-multicam-black),
+        read 29 Dec 2026. Reviewed builds: The Wandering Woods, Axoflux 400D version; Pack Hacker, Axoflux 400D version;
+        Nomads Nation, Axoflux 400D version.'
       checked: "2026-12-29"
       method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
     wording_note: The owner approved this wording on 29 Dec 2026.
@@ -404,18 +407,19 @@ claims:
     status: approved
     source_notes:
       - source: wandering-woods-alpaka-traverse-backpack-30l
-        version: Axoflux 400D version
+        version: null
         about: One-week winter Europe trip. Gifted by ALPAKA.
       - source: pack-hacker-alpaka-traverse-backpack-30l
-        version: Axoflux 400D version
+        version: null
         about: Two weeks of use. Affiliate links.
       - source: nomads-nation-alpaka-traverse-backpack-30l
-        version: Axoflux 400D version
+        version: null
         about: Hands-on daily and travel test. Affiliate links. Author founded Fyro.
     evidence:
       status: supported
-      note: The Wandering Woods carried bare sunglasses there. Pack Hacker and Nomads Nation confirm the lined top
-        pocket. No scratch protection is guaranteed.
+      note: 'The Wandering Woods carried bare sunglasses there. Pack Hacker and Nomads Nation confirm the lined top
+        pocket. No scratch protection is guaranteed. Reviewed builds: The Wandering Woods, Axoflux 400D version; Pack
+        Hacker, Axoflux 400D version; Nomads Nation, Axoflux 400D version.'
       checked: "2026-12-29"
       method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
     wording_note: The owner approved this wording on 29 Dec 2026.
@@ -424,23 +428,23 @@ claims:
     text: There’s no raised base to keep the laptop clear of the floor.
     voice: reviewers
     support: one review
-    scope: material
+    scope: design
     basis: review
     sources:
       - nomads-nation-alpaka-traverse-backpack-30l
     observed_on:
       - alpaka-traverse-backpack-30l-axoflux-400d
-    applies_to:
-      - alpaka-traverse-backpack-30l-axoflux-400d
     status: approved
     source_notes:
       - source: nomads-nation-alpaka-traverse-backpack-30l
-        version: Axoflux 400D version
+        version: null
         about: Hands-on daily and travel test. Affiliate links. Author founded Fyro.
     evidence:
       status: supported
-      note: Nomads Nation found no raised base beneath the laptop sleeve on Axoflux. No test established contact
-        with the outer base or the effect of a drop. This finding does not extend to X-Pac.
+      note: 'Nomads Nation found no raised base beneath the laptop sleeve on Axoflux. No test established contact
+        with the outer base or the effect of a drop. ALPAKA describes the same 16″ laptop compartment for X-Pac X42
+        (alpakagear.com/products/traverse-backpack-30l) and X50 (/traverse-backpack-30l-multicam-black), and neither
+        page mentions a raised base, read 29 Dec 2026. Reviewed builds: Nomads Nation, Axoflux 400D version.'
       checked: "2026-12-29"
       method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
     wording_note: The owner approved this wording on 29 Dec 2026.
@@ -449,27 +453,27 @@ claims:
     text: Wide bottles are a tight fit, especially with the pack full.
     voice: reviewers
     support: two reviews, one on width and one on packing
-    scope: material
+    scope: design
     basis: review
     sources:
       - pack-hacker-alpaka-traverse-backpack-30l
       - nomads-nation-alpaka-traverse-backpack-30l
     observed_on:
       - alpaka-traverse-backpack-30l-axoflux-400d
-    applies_to:
-      - alpaka-traverse-backpack-30l-axoflux-400d
     status: approved
     source_notes:
       - source: pack-hacker-alpaka-traverse-backpack-30l
-        version: Axoflux 400D version
+        version: null
         about: Two weeks of use. Affiliate links.
       - source: nomads-nation-alpaka-traverse-backpack-30l
-        version: Axoflux 400D version
+        version: null
         about: Hands-on daily and travel test. Affiliate links. Author founded Fyro.
     evidence:
       status: supported
-      note: Pack Hacker found wider bottles harder to fit. Nomads Nation describes the squeeze with a full pack. The
-        X-Pac versions have no equivalent fit check.
+      note: 'Pack Hacker found wider bottles harder to fit. Nomads Nation describes the squeeze with a full pack.
+        ALPAKA gives the bottle pocket the same 10 cm limit for X-Pac X42 (alpakagear.com/products/traverse-backpack-30l)
+        and X50 (/traverse-backpack-30l-multicam-black), read 29 Dec 2026. Reviewed builds: Pack Hacker, Axoflux 400D
+        version; Nomads Nation, Axoflux 400D version.'
       checked: "2026-12-29"
       method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
     wording_note: The owner approved this wording on 29 Dec 2026.

@@ -175,15 +175,16 @@ claims:
     status: approved
     source_notes:
       - source: pack-hacker-able-carry-max-backpack-30l
-        version: VX21, Tarmac Black
+        version: null
         about: Earlier fixed 30 L production pack in Tarmac Black VX21. Ocean Blue was not tested. Affiliate links.
       - source: alex-kwa-able-carry-max-backpack-30l
-        version: VX21, black pre-production sample
+        version: pre-production sample
         about: Black VX21 pre-production sample. Used only to corroborate the earlier Tarmac Black production review.
     evidence:
       status: supported
-      note: Pack Hacker describes four pockets for adapters and cables. Alex Kwa confirms the cable fit on an early
-        sample but found a bulky charger too large. The production review establishes the VX21 layout.
+      note: 'Pack Hacker describes four pockets for adapters and cables. Alex Kwa confirms the cable fit on an early
+        sample but found a bulky charger too large. The production review establishes the VX21 layout. Reviewed builds:
+        Pack Hacker, VX21, Tarmac Black; Alex Kwa, VX21, black pre-production sample.'
       checked: "2026-12-29"
       method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
     wording_note: The owner approved this wording on 29 Dec 2026.
@@ -201,15 +202,16 @@ claims:
     status: approved
     source_notes:
       - source: pack-hacker-able-carry-max-backpack-30l
-        version: VX21, Tarmac Black
+        version: null
         about: Earlier fixed 30 L production pack in Tarmac Black VX21. Ocean Blue was not tested. Affiliate links.
       - source: alex-kwa-able-carry-max-backpack-30l
-        version: VX21, black pre-production sample
+        version: pre-production sample
         about: Black VX21 pre-production sample. Used only to corroborate the earlier Tarmac Black production review.
     evidence:
       status: supported
-      note: Pack Hacker closed the pocket over a 32 oz bottle. Alex Kwa needed spare space for a litre bottle on the
-        early pack. Nomads Nation could not fit a litre Nalgene. No size is promised.
+      note: 'Pack Hacker closed the pocket over a 32 oz bottle. Alex Kwa needed spare space for a litre bottle on
+        the early pack. Nomads Nation could not fit a litre Nalgene. No size is promised. Reviewed builds: Pack Hacker,
+        VX21, Tarmac Black; Alex Kwa, VX21, black pre-production sample.'
       checked: "2026-12-29"
       method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
     wording_note: The owner approved this wording on 29 Dec 2026.
@@ -228,12 +230,13 @@ claims:
     status: approved
     source_notes:
       - source: pack-hacker-able-carry-max-backpack-30l
-        version: VX21, Tarmac Black
+        version: null
         about: Earlier fixed 30 L production pack in Tarmac Black VX21. Ocean Blue was not tested. Affiliate links.
     evidence:
       status: supported
-      note: Pack Hacker attributes restricted access to the load and stiff VX21 on Tarmac Black. This was the same
-        fabric in an earlier colour, with no direct test of Ocean Blue.
+      note: 'Pack Hacker attributes restricted access to the load and stiff VX21 on Tarmac Black. This was the same
+        fabric in an earlier colour, with no direct test of Ocean Blue. Reviewed builds: Pack Hacker, VX21, Tarmac
+        Black.'
       checked: "2026-12-29"
       method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
     wording_note: The owner approved this wording on 29 Dec 2026.
@@ -251,15 +254,16 @@ claims:
     status: approved
     source_notes:
       - source: pack-hacker-able-carry-max-backpack-30l
-        version: VX21, Tarmac Black
+        version: null
         about: Earlier fixed 30 L production pack in Tarmac Black VX21. Ocean Blue was not tested. Affiliate links.
       - source: alex-kwa-able-carry-max-backpack-30l
-        version: VX21, black pre-production sample
+        version: pre-production sample
         about: Black VX21 pre-production sample. Used only to corroborate the earlier Tarmac Black production review.
     evidence:
       status: supported
-      note: Pack Hacker describes the bottle displacing main compartment space on the production pack. Alex Kwa saw
-        the same trade-off on an early sample.
+      note: 'Pack Hacker describes the bottle displacing main compartment space on the production pack. Alex Kwa saw
+        the same trade-off on an early sample. Reviewed builds: Pack Hacker, VX21, Tarmac Black; Alex Kwa, VX21, black
+        pre-production sample.'
       checked: "2026-12-29"
       method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
     wording_note: The owner approved this wording on 29 Dec 2026.

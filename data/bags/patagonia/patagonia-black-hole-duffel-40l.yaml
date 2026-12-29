@@ -215,17 +215,20 @@ claims:
   status: approved
   source_notes:
     - source: matador-network-patagonia-black-hole-duffel-40l
-      version: Earlier glossy 40L
+      version: earlier version
       about: One tester’s own 40L, glossy in the photos. Affiliate links.
     - source: one-bag-travels-patagonia-black-hole-duffel-40l
-      version: Earlier glossy 40L
+      version: earlier version
       about: 2022 review of the glossy 40L. Affiliate links.
     - source: pack-hacker-patagonia-black-hole-duffel-40l
-      version: Earlier 40L
+      version: earlier version
       about: Classic Navy sample tested for three weeks; the article was updated on 27 Feb 2026. Affiliate links.
   evidence:
     status: supported
-    note: Matador Network praises access through the wide U-shaped zip. One Bag Travels found the bag very easy to pack, and also credits its thick fabric for standing up. Pack Hacker describes a horseshoe zip and plenty of room for packing cubes.
+    note: 'Matador Network praises access through the wide U-shaped zip. One Bag Travels found the bag very easy to
+      pack, and also credits its thick fabric for standing up. Pack Hacker describes a horseshoe zip and plenty of
+      room for packing cubes. Reviewed builds: Matador Network, Earlier glossy 40L; One Bag Travels, Earlier glossy
+      40L; Pack Hacker, Earlier 40L.'
     checked: "2026-12-29"
     method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
   wording_note: The owner approved this wording on 29 Dec 2026.
@@ -244,14 +247,16 @@ claims:
   status: approved
   source_notes:
     - source: pack-hacker-patagonia-black-hole-duffel-40l
-      version: Earlier 40L
+      version: earlier version
       about: Classic Navy sample tested for three weeks; the article was updated on 27 Feb 2026. Affiliate links.
     - source: matador-network-patagonia-black-hole-duffel-40l
-      version: Earlier glossy 40L
+      version: earlier version
       about: One tester’s own 40L, glossy in the photos. Affiliate links.
   evidence:
     status: supported
-    note: Pack Hacker suggests removing the backpack straps before checking the bag in, so they don’t catch. Matador Network found them easy to add and remove.
+    note: 'Pack Hacker suggests removing the backpack straps before checking the bag in, so they don’t catch. Matador
+      Network found them easy to add and remove. Reviewed builds: Pack Hacker, Earlier 40L; Matador Network, Earlier
+      glossy 40L.'
     checked: "2026-12-29"
     method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
   wording_note: The owner approved this wording on 29 Dec 2026.
@@ -270,14 +275,16 @@ claims:
   status: approved
   source_notes:
     - source: gq-patagonia-black-hole-duffel
-      version: Matte 40L
+      version: null
       about: GQ tested the matte 40L and 70L for a month. Only observations explicitly covering both bags are used. Affiliate links.
     - source: one-bag-travels-patagonia-black-hole-duffel-40l
-      version: Earlier glossy 40L
+      version: earlier version
       about: 2022 review of the glossy 40L. Affiliate links.
   evidence:
     status: supported
-    note: GQ describes only a mesh lid pocket and a second small pocket. One Bag Travels describes one big compartment and lists compression straps among the missing features.
+    note: 'GQ describes only a mesh lid pocket and a second small pocket. One Bag Travels describes one big compartment
+      and lists compression straps among the missing features. Reviewed builds: GQ, Matte 40L; One Bag Travels, Earlier
+      glossy 40L.'
     checked: "2026-12-29"
     method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
   wording_note: The owner approved this wording on 29 Dec 2026.
@@ -296,14 +303,15 @@ claims:
   status: approved
   source_notes:
     - source: pack-hacker-patagonia-black-hole-duffel-40l
-      version: Earlier 40L
+      version: earlier version
       about: Classic Navy sample tested for three weeks; the article was updated on 27 Feb 2026. Affiliate links.
     - source: patagonia-black-hole-duffel-40l-us
-      version: Matte 40L
+      version: null
       about: One owner review of 20 Dec 2026 on Patagonia’s own page.
   evidence:
     status: supported
-    note: Pack Hacker found the stiff material makes it difficult to pack into its own pocket. An owner on Patagonia’s page reports the same difficulty.
+    note: 'Pack Hacker found the stiff material makes it difficult to pack into its own pocket. An owner on Patagonia’s
+      page reports the same difficulty. Reviewed builds: Pack Hacker, Earlier 40L; Patagonia, Matte 40L.'
     checked: "2026-12-29"
     method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
   wording_note: The owner approved this wording on 29 Dec 2026.

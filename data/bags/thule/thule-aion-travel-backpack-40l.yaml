@@ -183,15 +183,15 @@ claims:
     status: approved
     source_notes:
       - source: cleverhiker-thule-aion-40l
-        version: 40L
+        version: null
         about: Several months of use.
       - source: traveltomtom-thule-aion-40l
-        version: 40L
+        version: null
         about: Gifted. A weekend trip.
     evidence:
       status: supported
-      note: CleverHiker and Traveltomtom describe the internal straps holding the load in the 40 L pack. This does
-        not imply the security of a zipped divider.
+      note: 'CleverHiker and Traveltomtom describe the internal straps holding the load in the 40 L pack. This does
+        not imply the security of a zipped divider. Reviewed builds: CleverHiker, 40L; Traveltomtom, 40L.'
       checked: "2026-12-29"
       method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
     wording_note: The owner approved this wording on 29 Dec 2026.
@@ -210,15 +210,15 @@ claims:
     status: approved
     source_notes:
       - source: better-trail-thule-aion-40l
-        version: 40L
+        version: null
         about: Hands-on review of the 40 L pack.
       - source: cleverhiker-thule-aion-40l
-        version: 40L
+        version: null
         about: Several months of use.
     evidence:
       status: supported
-      note: Better Trail noticed the depth under load. CleverHiker saw it with a week’s packing. They differed on
-        comfort.
+      note: 'Better Trail noticed the depth under load. CleverHiker saw it with a week’s packing. They differed on
+        comfort. Reviewed builds: Better Trail, 40L; CleverHiker, 40L.'
       checked: "2026-12-29"
       method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
     wording_note: The owner approved this wording on 29 Dec 2026.
@@ -237,14 +237,15 @@ claims:
     status: approved
     source_notes:
       - source: cleverhiker-thule-aion-40l
-        version: 40L
+        version: null
         about: Several months of use.
       - source: better-trail-thule-aion-40l
-        version: 40L
+        version: null
         about: Hands-on review of the 40 L pack.
     evidence:
       status: supported
-      note: CleverHiker and Better Trail both saw early scuffs. Only CleverHiker reported grime sticking.
+      note: 'CleverHiker and Better Trail both saw early scuffs. Only CleverHiker reported grime sticking. Reviewed
+        builds: CleverHiker, 40L; Better Trail, 40L.'
       checked: "2026-12-29"
       method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
     wording_note: The owner approved this wording on 29 Dec 2026.
@@ -262,12 +263,12 @@ claims:
     status: approved
     source_notes:
       - source: better-trail-thule-aion-40l
-        version: 40L
+        version: null
         about: Hands-on review of the 40 L pack.
     evidence:
       status: supported
-      note: Better Trail’s organisation section describes the padded laptop area cutting into the rest of the
-        packing space.
+      note: 'Better Trail’s organisation section describes the padded laptop area cutting into the rest of the packing
+        space. Reviewed builds: Better Trail, 40L.'
       checked: "2026-12-29"
       method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
     wording_note: The owner approved this wording on 29 Dec 2026.

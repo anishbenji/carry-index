@@ -180,22 +180,23 @@ claims:
     status: approved
     source_notes:
       - source: pack-hacker-tortuga-travel-backpack-pro-v2-40l
-        version: 40 L V2
+        version: null
         about: Exact-size V2 hands-on review. Separate from the earlier SHELL200 pack.
       - source: nomads-nation-tortuga-travel-pro-34l-40l
-        version: 40L V2
+        version: null
         about: Hands-on packout test. Affiliate links. Author founded Fyro.
       - source: indie-traveller-tortuga-travel-backpack-pro
-        version: 40L V2
+        version: null
         about: Hands-on trip. Affiliate links.
       - source: outdoorgearlab-tortuga-travel-backpack-pro-40l
-        version: 40 L V2, autumn 2026
-        about: Purchased test pack with EPX200 and clasp-equipped hip belt. Use the updated review body, not the older
-          comparison cell. Affiliate links.
+        version: null
+        about: Purchased test pack with EPX200 and clasp-equipped hip belt. Read from the updated review body. Affiliate
+          links.
     evidence:
       status: supported
-      note: Pack Hacker’s V2 fit notes describe shoulder relief on longer walks. Nomads Nation, Indie Traveller and
-        OutdoorGearLab all found support under load on the updated 40 L.
+      note: 'Pack Hacker’s V2 fit notes describe shoulder relief on longer walks. Nomads Nation, Indie Traveller and
+        OutdoorGearLab all found support under load on the updated 40 L. Reviewed builds: Pack Hacker, 40 L V2; Nomads
+        Nation, 40L V2; Indie Traveller, 40L V2; OutdoorGearLab, 40 L V2, autumn 2026.'
       checked: "2026-12-29"
       method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
     wording_note: The owner approved this wording on 29 Dec 2026.
@@ -215,20 +216,20 @@ claims:
     status: approved
     source_notes:
       - source: outdoorgearlab-tortuga-travel-backpack-pro-40l
-        version: 40 L V2, autumn 2026
-        about: Purchased test pack with EPX200 and clasp-equipped hip belt. Use the updated review body, not the older
-          comparison cell. Affiliate links.
+        version: null
+        about: Purchased test pack with EPX200 and clasp-equipped hip belt. Read from the updated review body. Affiliate
+          links.
       - source: indie-traveller-tortuga-travel-backpack-pro
-        version: 40L V2
+        version: null
         about: Hands-on trip. Affiliate links.
       - source: nomads-nation-tortuga-travel-pro-34l-40l
-        version: 40L V2
+        version: null
         about: Hands-on test. Affiliate links. Author founded Fyro.
     evidence:
       status: supported
-      note: OutdoorGearLab reports dry contents in light to medium rain. Indie Traveller used the V2 in wet weather
-        without a cover. Nomads Nation confirms materials only. The two weather accounts supply different
-        details.
+      note: 'OutdoorGearLab reports dry contents in light to medium rain. Indie Traveller used the V2 in wet weather
+        without a cover. Nomads Nation confirms materials only. The two weather accounts supply different details.
+        Reviewed builds: OutdoorGearLab, 40 L V2, autumn 2026; Indie Traveller, 40L V2; Nomads Nation, 40L V2.'
       checked: "2026-12-29"
       method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
     wording_note: The owner approved this wording on 29 Dec 2026.
@@ -248,19 +249,20 @@ claims:
     status: approved
     source_notes:
       - source: nomads-nation-tortuga-travel-pro-34l-40l
-        version: 40L V2
+        version: null
         about: Hands-on packout test. Affiliate links. Author founded Fyro.
       - source: indie-traveller-tortuga-travel-backpack-pro
-        version: 40L V2
+        version: null
         about: Hands-on trip. Affiliate links.
       - source: outdoorgearlab-tortuga-travel-backpack-pro-40l
-        version: 40 L V2, autumn 2026
-        about: Purchased test pack with EPX200 and clasp-equipped hip belt. Use the updated review body, not the older
-          comparison cell. Affiliate links.
+        version: null
+        about: Purchased test pack with EPX200 and clasp-equipped hip belt. Read from the updated review body. Affiliate
+          links.
     evidence:
       status: supported
-      note: Nomads Nation’s packing section, Indie Traveller’s organisation notes and OutdoorGearLab’s updated V2
-        review show the visible contents of the divided mesh lid and front organiser.
+      note: 'Nomads Nation’s packing section, Indie Traveller’s organisation notes and OutdoorGearLab’s updated V2
+        review show the visible contents of the divided mesh lid and front organiser. Reviewed builds: Nomads Nation,
+        40L V2; Indie Traveller, 40L V2; OutdoorGearLab, 40 L V2, autumn 2026.'
       checked: "2026-12-29"
       method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
     wording_note: The owner approved this wording on 29 Dec 2026.
@@ -279,16 +281,16 @@ claims:
     status: approved
     source_notes:
       - source: nomads-nation-tortuga-travel-pro-34l-40l
-        version: 40L V2
+        version: null
         about: Hands-on packout test. Affiliate links. Author founded Fyro.
       - source: outdoorgearlab-tortuga-travel-backpack-pro-40l
-        version: 40 L V2, autumn 2026
-        about: Purchased test pack with EPX200 and clasp-equipped hip belt. Use the updated review body, not the older
-          comparison cell. Affiliate links.
+        version: null
+        about: Purchased test pack with EPX200 and clasp-equipped hip belt. Read from the updated review body. Affiliate
+          links.
     evidence:
       status: supported
-      note: Nomads Nation describes the loaded 40 L as substantial. OutdoorGearLab specifically reports bulk in
-        crowds and on daily trips.
+      note: 'Nomads Nation describes the loaded 40 L as substantial. OutdoorGearLab specifically reports bulk in crowds
+        and on daily trips. Reviewed builds: Nomads Nation, 40L V2; OutdoorGearLab, 40 L V2, autumn 2026.'
       checked: "2026-12-29"
       method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
     wording_note: The owner approved this wording on 29 Dec 2026.
@@ -306,14 +308,14 @@ claims:
     status: approved
     source_notes:
       - source: outdoorgearlab-tortuga-travel-backpack-pro-40l
-        version: 40 L V2, autumn 2026
-        about: Purchased test pack with EPX200 and clasp-equipped hip belt. Use the updated review body, not the older
-          comparison cell. Affiliate links.
+        version: null
+        about: Purchased test pack with EPX200 and clasp-equipped hip belt. Read from the updated review body. Affiliate
+          links.
     evidence:
       status: supported
-      note: OutdoorGearLab reports this on the autumn V2 sample with a clasp. Pack Hacker removed the belt without
-        commenting on stiffness. The earlier hook-and-loop belt and the smaller pack’s optional belt are
-        excluded.
+      note: 'OutdoorGearLab reports this on the autumn V2 sample with a clasp. Pack Hacker removed the belt without
+        commenting on stiffness. The earlier hook-and-loop belt and the smaller pack’s optional belt are excluded.
+        Reviewed builds: OutdoorGearLab, 40 L V2, autumn 2026.'
       checked: "2026-12-29"
       method: Research agent found the sources; a separate checker re-opened each one and checked the line against it.
     wording_note: The owner approved this wording on 29 Dec 2026.
