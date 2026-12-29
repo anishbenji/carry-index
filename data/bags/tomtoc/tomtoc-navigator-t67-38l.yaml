@@ -36,7 +36,7 @@ model:
     - file: drawings/tomtoc-navigator-t67-38l/sketch/tomtoc-navigator-t67-38l-sketch-open.svg
       kind: drawing
       view: open
-      label: Main compartment
+      label: Laptop compartment
       shows_variant: tomtoc-navigator-t67-38l-rpet-1680d
       credit: Carry Journal
       permission: own

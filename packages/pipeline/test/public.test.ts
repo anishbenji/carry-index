@@ -3488,6 +3488,96 @@ const approved: Record<string, { versions: string[]; comparison?: string }> = {
   "evergoods/evergoods-civic-daily-tote-24l": {
     versions: ["evergoods-civic-daily-tote-24l-840d-ballistic-nylon"],
   },
+  "topo-designs/topo-designs-global-travel-bag-30l": {
+    versions: ["topo-designs-global-travel-bag-30l"],
+  },
+  "peak-design/peak-design-outdoor-sling-7l": {
+    versions: ["peak-design-outdoor-sling-7l"],
+  },
+  "peak-design/peak-design-outdoor-sling-4l": {
+    versions: ["peak-design-outdoor-sling-4l"],
+  },
+  "peak-design/peak-design-outdoor-sling-2l": {
+    versions: ["peak-design-outdoor-sling-2l"],
+  },
+  "alpaka/alpaka-essential-backpack-16l": {
+    versions: ["alpaka-essential-backpack-16l-axoflux-210d", "alpaka-essential-backpack-16l-x-pac-vx21"],
+  },
+  "alpaka/alpaka-essential-backpack-pro-22l": {
+    versions: ["alpaka-essential-backpack-pro-22l"],
+  },
+  "tom-bihn/tom-bihn-bixi": {
+    versions: ["tom-bihn-bixi"],
+  },
+  "tom-bihn/tom-bihn-luminary-15": {
+    versions: ["tom-bihn-luminary-15"],
+  },
+  "aer/aer-travel-pack-4-remix": {
+    versions: ["aer-travel-pack-4-remix-cordura"],
+  },
+  "six-moon-designs/six-moon-designs-all-day-carry-v2-35l": {
+    versions: [
+      "six-moon-designs-all-day-carry-v2-35l-ultra-200x",
+      "six-moon-designs-all-day-carry-v2-35l-robic",
+      "six-moon-designs-all-day-carry-v2-35l-vx21",
+    ],
+  },
+  "six-moon-designs/six-moon-designs-all-day-carry-v2-45l": {
+    versions: [
+      "six-moon-designs-all-day-carry-v2-45l-ultra-200x",
+      "six-moon-designs-all-day-carry-v2-45l-robic",
+      "six-moon-designs-all-day-carry-v2-45l-vx21",
+    ],
+  },
+  "tomtoc/tomtoc-light-t12-accessory-pouch-1l": {
+    versions: [
+      "tomtoc-light-t12-accessory-pouch-1l-rpet-600d",
+      "tomtoc-light-t12-accessory-pouch-1l-moss-green-ripstop",
+      "tomtoc-light-t12-accessory-pouch-1l-pro-nylon",
+    ],
+  },
+  "tomtoc/tomtoc-light-t12-accessory-pouch-1-8l": {
+    versions: ["tomtoc-light-t12-accessory-pouch-1-8l-rpet-600d", "tomtoc-light-t12-accessory-pouch-1-8l-pro-nylon"],
+  },
+  "tomtoc/tomtoc-terra-a27-portable-pouch": {
+    versions: ["tomtoc-terra-a27-portable-pouch-recycled-nylon"],
+  },
+  "tomtoc/tomtoc-navigator-t66-liteway-28l": {
+    versions: ["tomtoc-navigator-t66-liteway-28l-ripstop", "tomtoc-navigator-t66-liteway-28l-trail-wanderer"],
+  },
+  "tomtoc/tomtoc-navigator-t66-liteway-40l": {
+    versions: ["tomtoc-navigator-t66-liteway-40l-ripstop", "tomtoc-navigator-t66-liteway-40l-trail-wanderer"],
+  },
+  "tomtoc/tomtoc-navigator-t67-38l": {
+    versions: ["tomtoc-navigator-t67-38l-rpet-1680d"],
+  },
+  "bagsmart/bagsmart-blast-4-5l-hanging-toiletry-bag": {
+    versions: ["bagsmart-blast-4-5l-hanging-toiletry-bag-nylon"],
+  },
+  "bagsmart/bagsmart-faro-29l": {
+    versions: ["bagsmart-faro-29l-300d-oxford"],
+  },
+  "bagsmart/bagsmart-blast-28l": {
+    versions: ["bagsmart-blast-28l-taslon"],
+  },
+  "bagsmart/bagsmart-faro-light-backpack-0-5": {
+    versions: ["bagsmart-faro-light-backpack-0-5-cordura"],
+  },
+  "nomatic/nomatic-system-travel-backpack-41l": {
+    versions: ["nomatic-system-travel-backpack-41l-cordura-500d"],
+  },
+  "nomatic/nomatic-system-hybrid-sling-3l": {
+    versions: ["nomatic-system-hybrid-sling-3l-cordura-500d"],
+  },
+  "nomatic/nomatic-travel-duffel-bag-40l": {
+    versions: ["nomatic-travel-duffel-bag-40l-poly-nylon"],
+  },
+  "nomatic/nomatic-travel-pouch-0-4l": {
+    versions: ["nomatic-travel-pouch-0-4l-1680d"],
+  },
+  "pioneer-carry/pioneer-carry-global-pouch-xl": {
+    versions: ["pioneer-carry-global-pouch-xl-baby-ballistic"],
+  },
 };
 
 describe("the export CLI lists the data files it read, for the build graph (35 r9, P1)", () => {

@@ -7,7 +7,7 @@ model:
   sub_styles: [travel-pack]
   carry_modes: [backpack_straps, hand]
   use: [travel]
-  build_class: structured
+  build_class: ultralight
   drawings:
     - file: drawings/bagsmart-blast-28l/sketch/bagsmart-blast-28l-sketch-front.svg
       kind: drawing
@@ -36,7 +36,7 @@ model:
     - file: drawings/bagsmart-blast-28l/sketch/bagsmart-blast-28l-sketch-open.svg
       kind: drawing
       view: open
-      label: Main compartment
+      label: Laptop compartment
       shows_variant: bagsmart-blast-28l-taslon
       credit: Carry Journal
       permission: own

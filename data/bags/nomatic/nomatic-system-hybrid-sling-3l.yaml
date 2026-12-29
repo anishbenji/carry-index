@@ -144,6 +144,28 @@ claims:
       note: Pack Hacker describes the accordion divider and mesh pockets keeping small items organised in the retail sling. Cables are an example.
       checked: '2026-12-29'
       method: Paraphrased from hands-on sources; version and layout checked against the maker’s page.
+  - id: nshs3-pro-2
+    kind: pro
+    text: You can reach the sling through the top pocket of the matching 31L backpack.
+    voice: reviewers
+    support: one review of access and one of the attachment system
+    scope: design
+    basis: review
+    sources: [nomads-nation-nomatic-system-travel-backpack-31l, pack-hacker-nomatic-system-hybrid-sling-3l]
+    observed_on: [nomatic-system-hybrid-sling-3l-cordura-500d]
+    status: approved
+    source_notes:
+      - source: nomads-nation-nomatic-system-travel-backpack-31l
+        version: null
+        about: Retail 3 L sling shown with the 31 L backpack. Only observations about the sling and that pairing are used.
+      - source: pack-hacker-nomatic-system-hybrid-sling-3l
+        version: null
+        about: Retail 3 L sling. The written test and companion video count once.
+    evidence:
+      status: supported
+      note: Nomads Nation explains access through the top pocket of the 31 L pack (02:25–02:32). Under-seat use is a suggestion. Pack Hacker confirms the fit with the wider System range. Nomatic confirms the upper pocket fits the sling.
+      checked: '2026-12-29'
+      method: Paraphrased from hands-on sources; version and layout checked against the maker’s page.
   - id: nshs3-con-1
     kind: con
     text: The dividers leave little space for bulky items.

@@ -36,7 +36,7 @@ model:
     - file: drawings/tomtoc-light-t12-accessory-pouch-1-8l/sketch/tomtoc-light-t12-accessory-pouch-1-8l-sketch-open.svg
       kind: drawing
       view: open
-      label: Main compartment
+      label: Main and front pockets
       shows_variant: tomtoc-light-t12-accessory-pouch-1-8l-rpet-600d
       credit: Carry Journal
       permission: own
@@ -45,14 +45,18 @@ model:
     - source: nomads-nation-tomtoc-light-t12
       covers: Tested standard Black 600D 1L and 1.8L. Found the 1.8L stands upright when packed and fits AirPods, cables, a wallet, glasses, a notebook and a phone, while larger electronics will not fit.
       used_for: []
+    - source: pack-hacker-tomtoc-light-t12-m
+      covers: Filed under non-Pro M ($25.99) but photos and text match Pro 1.8L white-grid fabric and PU-coated external zips. Lists 180 g without saying it was weighed; found the main bay roomy for a small kit and the front pocket best for flat items.
+      used_for: []
   pitch:
-    text: A smooth polyester pouch for a laptop charger and mouse.
+    text: A pouch for a laptop charger and mouse.
     basis: ours
     decided: '2026-12-29'
     source: tomtoc-light-t12-accessory-pouch-1-8l
 variants:
   - id: tomtoc-light-t12-accessory-pouch-1-8l-rpet-600d
     name: Light-T12 Electronic Accessory Pouch 1.8L
+    short_name: 600D recycled polyester
     page: tomtoc-light-t12-accessory-pouch-1-8l
     link:
       url: https://www.tomtoc.com/products/light-t12-electronic-accessory-pouch-m
@@ -113,11 +117,75 @@ variants:
       bottle_pockets: null
       hidden_pocket: null
       luggage_pass_through: null
+  - id: tomtoc-light-t12-accessory-pouch-1-8l-pro-nylon
+    name: Light-T12 Electronic Accessory Pouch Pro 1.8L
+    short_name: Pro, nylon
+    page: tomtoc-light-t12-accessory-pouch-pro-1-8l
+    link:
+      url: https://www.tomtoc.com/products/light-t12-electronic-accessory-pouch-pro-m
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell: [nylon-unspecified]
+      shell_as_written: PFC-free C0 nylon exterior
+    volume_l: 1.8
+    weight_g: 142
+    dims_cm: {h: 13, w: 24.5, d: 7}
+    as_written:
+      weight: 0.31 lbs (142 g)
+      volume: 1.8L
+      dims: 'Width: 9.65" (24.5 cm) × Height: 5.12" (13 cm) × Depth: 2.76" (7 cm)'
+    units:
+      weight:
+        metric: {g: 142, from: maker}
+        imperial: {lb: 0.31, from: maker}
+      dims:
+        metric: {cm: [13, 24.5, 7], from: maker}
+        imperial: {in: [5.12, 9.65, 2.76], from: maker}
+    opening: Dual top zips (front pocket and main compartment)
+    price: {amount: 39.99, currency: USD, seller: tomtoc}
+    warranty: 1 year, or 2 years if the bag is registered.
+    colourways:
+      - {name: Black, shell: nylon-unspecified}
+      - {name: Navy Blue, shell: nylon-unspecified}
+      - {name: Green, shell: nylon-unspecified}
+      - {name: Brown, shell: nylon-unspecified}
+    notes:
+      weight_g: Pack Hacker lists 6.35 oz (180 g) for a white-grid Pro-style unit, with no statement that it was weighed.
+      fabric: Denier, recycled share and mill are not stated on the maker page or images.
+    checks:
+      - date: '2026-12-29'
+        source: tomtoc-light-t12-accessory-pouch-pro-1-8l
+        basis: page
+        method: US maker product page; regular price before 10% cart discount.
+        fields: [name, fabric.shell, volume_l, weight_g, dims_cm, price, colourways, opening]
+      - date: '2026-12-29'
+        source: tomtoc-warranty
+        basis: page
+        method: 'Maker warranty policy: one year from purchase, two when registered.'
+        fields: [warranty]
+    card:
+      opens: null
+      laptop_access: null
+      laptop_fits: null
+      zips:
+        - words: Water-resistant zipper
+          basis: page
+          source: tomtoc-light-t12-accessory-pouch-pro-1-8l
+          read: '2026-12-29'
+          quote: Water-resistant zipper
+      max_load: null
+      hip_belt: null
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets: null
+      hidden_pocket: null
+      luggage_pass_through: null
 features:
   - id: tomtoc-light-t12-accessory-pouch-1-8l-feature
     text: Coiled cables fit in a separate compartment at the front.
     scope: design
     status: approved
-    sources: [tomtoc-light-t12-accessory-pouch-1-8l]
-    applies_to: [tomtoc-light-t12-accessory-pouch-1-8l-rpet-600d]
+    sources: [tomtoc-light-t12-accessory-pouch-1-8l, tomtoc-light-t12-accessory-pouch-pro-1-8l]
+    applies_to: [tomtoc-light-t12-accessory-pouch-1-8l-rpet-600d, tomtoc-light-t12-accessory-pouch-1-8l-pro-nylon]
 claims: []

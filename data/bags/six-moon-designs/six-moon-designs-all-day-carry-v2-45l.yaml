@@ -7,7 +7,7 @@ model:
   sub_styles: [travel-pack]
   carry_modes: [backpack_straps, hand]
   use: [travel, outdoor]
-  build_class: structured
+  build_class: ultralight
   drawings:
     - file: drawings/six-moon-designs-all-day-carry-v2-45l/sketch/six-moon-designs-all-day-carry-v2-45l-sketch-front.svg
       kind: drawing
@@ -131,6 +131,8 @@ variants:
         source: six-moon-designs-all-day-carry-v2
         read: '2026-12-29'
         quote: Luggage pass-through A 19 cm opening fits more roller bag handles.
+    notes:
+      weight_g: Classed ultralight; its full set of hiking-pack features makes it heavier than usual for the class.
   - id: six-moon-designs-all-day-carry-v2-45l-robic
     name: All Day Carry V2 45L Robic
     short_name: Robic
@@ -215,6 +217,8 @@ variants:
         source: six-moon-designs-all-day-carry-v2
         read: '2026-12-29'
         quote: Luggage pass-through A 19 cm opening fits more roller bag handles.
+    notes:
+      weight_g: Classed ultralight; its full set of hiking-pack features makes it heavier than usual for the class.
   - id: six-moon-designs-all-day-carry-v2-45l-vx21
     name: All Day Carry V2 45L X-Pac VX21
     short_name: X-Pac VX21
@@ -300,6 +304,8 @@ variants:
         source: six-moon-designs-all-day-carry-v2
         read: '2026-12-29'
         quote: Luggage pass-through A 19 cm opening fits more roller bag handles.
+    notes:
+      weight_g: Classed ultralight; its full set of hiking-pack features makes it heavier than usual for the class.
 features:
   - id: six-moon-designs-all-day-carry-v2-45l-feature
     text: Move the shoulder straps up or down to fit the length of your back.

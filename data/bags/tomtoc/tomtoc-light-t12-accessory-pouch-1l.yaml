@@ -40,7 +40,7 @@ model:
       covers: Tested both 1L (Small) and 1.8L (Medium) in standard Black 600D polyester. Noted the 1L fills quickly and barely fits a Magic Mouse beside cables and a battery.
       used_for: []
   pitch:
-    text: A small polyester pouch for a phone charger and earbuds.
+    text: A small pouch for a phone charger and earbuds.
     basis: ours
     decided: '2026-12-29'
     source: tomtoc-light-t12-accessory-pouch-1l
@@ -174,11 +174,78 @@ variants:
       bottle_pockets: null
       hidden_pocket: null
       luggage_pass_through: null
+  - id: tomtoc-light-t12-accessory-pouch-1l-pro-nylon
+    name: Light-T12 Electronic Accessory Pouch Pro 1L
+    short_name: Pro, nylon
+    page: tomtoc-light-t12-accessory-pouch-pro-1l
+    link:
+      url: https://www.tomtoc.com/products/light-t12-electronic-accessory-pouch-pro-s
+      kind: product-page
+      affiliate_url: null
+    fabric:
+      shell: [nylon-unspecified]
+      shell_as_written: PFC-free C0 nylon construction
+    volume_l: 1
+    weight_g: 100
+    dims_cm: {h: 12, w: 23.5, d: 6.5}
+    as_written:
+      weight: 0.22 lbs (100 g)
+      volume: 1L
+      dims: 'Height: 9.25" (23.5 cm) × Width: 4.72" (12.0 cm) × Depth: 2.56" (6.5 cm)'
+    units:
+      weight:
+        metric: {g: 100, from: maker}
+        imperial: {lb: 0.22, from: maker}
+      dims:
+        metric: {cm: [12, 23.5, 6.5], from: maker}
+        imperial: {in: [4.72, 9.25, 2.56], from: maker}
+    opening: Single top zip
+    price: {amount: 34.99, currency: USD, seller: tomtoc}
+    warranty: 1 year, or 2 years if the bag is registered.
+    colourways:
+      - {name: Black, shell: nylon-unspecified}
+      - {name: Navy Blue, shell: nylon-unspecified}
+      - {name: Green, shell: nylon-unspecified}
+      - {name: Brown, shell: nylon-unspecified}
+    notes:
+      dims_cm: Maker text swaps Height (9.25 in / 23.5 cm) and Width (4.72 in / 12.0 cm); photos show landscape 12 × 23.5 × 6.5 cm.
+      fabric: Denier, recycled share and mill are not stated on the maker page or images.
+    checks:
+      - date: '2026-12-29'
+        source: tomtoc-light-t12-accessory-pouch-pro-1l
+        basis: page
+        method: US maker product page; regular price before 10% cart discount.
+        fields: [name, fabric.shell, volume_l, weight_g, dims_cm, price, colourways, opening]
+      - date: '2026-12-29'
+        source: tomtoc-warranty
+        basis: page
+        method: 'Maker warranty policy: one year from purchase, two when registered.'
+        fields: [warranty]
+    card:
+      opens: null
+      laptop_access: null
+      laptop_fits: null
+      zips:
+        - words: Water-resistant zipper
+          basis: page
+          source: tomtoc-light-t12-accessory-pouch-pro-1l
+          read: '2026-12-29'
+          quote: Water-resistant zipper for added protection
+      max_load: null
+      hip_belt: null
+      load_lifters: null
+      frame_sheet: null
+      bottle_pockets: null
+      hidden_pocket: null
+      luggage_pass_through: null
 features:
   - id: tomtoc-light-t12-accessory-pouch-1l-feature
     text: The phone sleeve and cable pockets share the same top zip.
     scope: design
     status: approved
-    sources: [tomtoc-light-t12-accessory-pouch-1l]
-    applies_to: [tomtoc-light-t12-accessory-pouch-1l-rpet-600d, tomtoc-light-t12-accessory-pouch-1l-moss-green-ripstop]
+    sources: [tomtoc-light-t12-accessory-pouch-1l, tomtoc-light-t12-accessory-pouch-pro-1l]
+    applies_to:
+      - tomtoc-light-t12-accessory-pouch-1l-rpet-600d
+      - tomtoc-light-t12-accessory-pouch-1l-moss-green-ripstop
+      - tomtoc-light-t12-accessory-pouch-1l-pro-nylon
 claims: []

@@ -72,7 +72,7 @@ variants:
       shell_as_written: 90% Polyester / 10% Nylon
     volume_l: 40
     weight_g: 1551
-    dims_cm: {h: 22.9, w: 53.3, d: 35.6}
+    dims_cm: {h: 53.3, w: 35.6, d: 22.9}
     as_written:
       weight: 3.42 lbs
       volume: 40L
@@ -82,8 +82,8 @@ variants:
         metric: {g: 1551, from: converted}
         imperial: {lb: 3.42, from: maker}
       dims:
-        metric: {cm: [22.9, 53.3, 35.6], from: converted}
-        imperial: {in: [9, 21, 14], from: maker}
+        metric: {cm: [53.3, 35.6, 22.9], from: converted}
+        imperial: {in: [21, 14, 9], from: maker}
     opening: Clamshell
     laptop: {max_in: 16}
     price: {amount: 329.99, currency: USD, seller: nomatic}
@@ -93,7 +93,7 @@ variants:
       - {name: Olive, shell: nomatic-90-polyester-10-nylon}
       - {name: Navy, shell: nomatic-90-polyester-10-nylon}
     notes:
-      dims_cm: Recorded in the maker's duffel orientation (9" H × 21" W × 14" D). Standing upright in backpack orientation it is 53.3 H × 35.6 W × 22.9 D cm.
+      dims_cm: Upright, as the maker's specification picture marks it (21 in tall, 14 in wide, 9 in deep). Its text gives the same sizes with the bag lying flat.
       weight_g: Current v2 spec is 3.42 lbs (1551 g; B&H V2 lists 1,551.3 g). Pack Hacker's older crowdfunded v1 review lists 4.45 lb (2 kg) with no weighing method.
     checks:
       - date: '2026-12-29'

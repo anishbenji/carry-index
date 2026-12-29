@@ -29,7 +29,7 @@ model:
     - file: drawings/bagsmart-blast-4-5l-hanging-toiletry-bag/sketch/bagsmart-blast-4-5l-hanging-toiletry-bag-sketch-open.svg
       kind: drawing
       view: open
-      label: Main compartment
+      label: Hanging open
       shows_variant: bagsmart-blast-4-5l-hanging-toiletry-bag-nylon
       credit: Carry Journal
       permission: own

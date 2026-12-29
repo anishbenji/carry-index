@@ -7,7 +7,7 @@ model:
   sub_styles: [daypack]
   carry_modes: [backpack_straps, hand]
   use: [edc]
-  build_class: ultralight
+  build_class: structured
   drawings:
     - file: drawings/tom-bihn-luminary-15/sketch/tom-bihn-luminary-15-sketch-front.svg
       kind: drawing
