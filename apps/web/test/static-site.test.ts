@@ -347,6 +347,7 @@ it.each([
     const { models, scale }: WeightChart = JSON.parse(files.get(frame.url.slice(1)) ?? "");
     expect(frame.short).toBe(size === "half");
     const bags = records(models);
+    expect(bags.length).toBeGreaterThan(0);
     const height = frame.short ? 560 : 1000;
     // The widths the page gives the drawing at 320 and 390 px.
     for (const width of [278, 348])

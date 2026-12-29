@@ -37,10 +37,11 @@ export function guidesFor(
 /**
  * The fewest names a chart of `bags` bags may show on a screen or in a drawing `width` px wide. A small chart names most
  * of its bags; on a crowded one the names stop fitting, so a longer list does not ask for more. No bag is named here: one
- * without a name can still be picked and tapped.
+ * without a name can still be picked and tapped. Each share leaves today's charts at least three names or 15 % to spare,
+ * so a few new bags close together do not fail it.
  */
 export function fewestNames(bags: number, width: number): number {
-  const [share, most] = width < 330 ? [0.65, 18] : width < 500 ? [0.7, 20] : [0.9, 55];
+  const [share, most] = width < 330 ? [0.65, 18] : width < 500 ? [0.6, 20] : [0.85, 50];
   return Math.floor(Math.min(bags * share, most));
 }
 

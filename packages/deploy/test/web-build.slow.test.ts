@@ -68,7 +68,8 @@ function bagProblems(bags: readonly BagFile[], site: ReadonlyMap<string, string>
       const listed = variants.filter((version) => version.record !== "comparison").map((version) => version.id);
       const versions = new Set(shown([`bags/${model.id}.html`], /\sdata-version="v-([^"]+)"/g));
       const missing = listed.length > 1 ? listed.filter((id) => !versions.has(id)) : [];
-      const kept = variants.filter((version) => version.record === "comparison" && text.includes(version.id));
+      const whole = (id: string) => new RegExp(`(?<![\\w-])(?:v-)?${id}(?![\\w-])`);
+      const kept = variants.filter((version) => version.record === "comparison" && whole(version.id).test(text));
       return [
         ...missing.map((id) => `${id}: not on its bag's page`),
         ...[...versions].filter((id) => !listed.includes(id)).map((id) => `${id}: on its bag's page but not listed`),
@@ -220,6 +221,7 @@ describe("the site against the bag files", () => {
     expect(problems({ "assets/later.json": '["one-kept"]' })).toEqual([
       "one-kept: only for comparison, but on the site",
     ]);
+    expect(problems({ "assets/later.json": '["one-kept-in-canvas"]' })).toEqual([]);
   });
 });
 

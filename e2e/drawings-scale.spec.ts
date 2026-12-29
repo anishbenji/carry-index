@@ -376,10 +376,13 @@ async function checkLoneBack(draw: Locator, where: string): Promise<void> {
 /** The build places a page's rows in the width of a pair, which leaves this much of the panel free on either side. */
 const PAGE_ROOM = (PAGE_VIEW_WIDTH - PAGE_PAIR_WIDTH) / 2;
 
+/** The furthest a back may stand off its front on a bag's page where neither row has room to move nearer, in px. */
+const FULL_ROW_OFF = 35;
+
 /**
  * On a desktop, which shows every row at once, a back that starts a row stands under the front, to `most` px. On a bag's
- * page, where two wide rows can fill the panel, it may stand off it once neither row has room to move nearer (`beside`,
- * the px a full row still leaves).
+ * page, where two wide rows can fill the panel, it may stand up to `FULL_ROW_OFF` off it once neither row has room to
+ * move nearer (`beside`, the px a full row still leaves).
  */
 function checkUnder(views: Measured[], code: string, where: string, most = 1.5, beside?: number): void {
   const [front, side, back] = ["front", "side", "back"].map((view) =>
@@ -388,8 +391,8 @@ function checkUnder(views: Measured[], code: string, where: string, most = 1.5, 
   if (!front || !back || sameRow(front, back) || (side && sameRow(side, back))) return;
   const off = Math.abs(back.middle - front.middle);
   const [left, right] = back.middle > front.middle ? [back, front] : [front, back];
-  const free = beside === undefined ? off : Math.max(left.room.left, right.room.right) - beside;
-  expect(Math.min(off, free), `${where} ${code}: the back under the front`).toBeLessThanOrEqual(most);
+  const full = beside !== undefined && Math.max(left.room.left, right.room.right) - beside <= most;
+  expect(off, `${where} ${code}: the back under the front`).toBeLessThanOrEqual(full ? FULL_ROW_OFF : most);
 }
 
 async function checkDrawing(draw: Locator, slug: string, code: string, where: string): Promise<number> {

@@ -3409,10 +3409,12 @@ describe("readPublicExport on the repository's data", () => {
   });
 
   it("names each bag's file for its bag", () => {
+    expect(files.length).toBeGreaterThan(0);
     expect(files.filter(({ path, id }) => basename(path, ".yaml") !== id)).toEqual([]);
   });
 
   it("exports each bag file's listed versions and no other through the strict schema", () => {
+    expect(files.length).toBeGreaterThan(0);
     expect(catalogue.models.map((m) => m.slug).sort(byCodeUnit)).toEqual(files.map(({ id }) => id).sort(byCodeUnit));
     for (const { id, listed, kept } of files) {
       const builds = catalogue.models.find((m) => m.slug === id)?.builds ?? [];
