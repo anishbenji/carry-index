@@ -190,10 +190,10 @@
   "combined_kg": null,
   "fareNote": "",
   "source": "https://www.bangkokair.com/baggage-allowance",
-  "quote": "Aircraft Type Cabin Baggage Maximum Weight ATR72 50 x 36 x 23 centimeter 7 kilograms Airbus 319 56 x 36 x 23 centimeter 7 kilograms Airbus 320 56 x 36 x 23 centimeter 7 kilograms",
-  "checked": "2026-11-13",
+  "quote": "One item of cabin baggage for adult child and infant with seat (except infant without seat). … ATR72 50 x 36 x 23 centimeter 7 kilograms; Airbus 319 56 x 36 x 23 centimeter 7 kilograms; Airbus 320 56 x 36 x 23 centimeter 7 kilograms",
+  "checked": "2026-12-30",
   "status": "verified",
-  "by": "manual (apply.mjs)"
+  "by": "manual (Chrome reading)"
  },
  {
   "name": "Peach",
@@ -374,10 +374,10 @@
   "combined_kg": null,
   "fareNote": "",
   "source": "https://www.biman-airlines.com/baggageAll#list-item-2",
-  "quote": "Economy Class Carry-on/Cabin baggage one piece total weight not exceeding 07 KGs with the size of 56cm x 36cm x 23cm ... including the handle, pockets and wheels",
-  "checked": "2026-11-13",
+  "quote": "Carry-on/Cabin baggage one piece total weight not exceeding 07 KGs with the size of 56cm x 36cm x 23cm (20in x 15in x 10in), including the handle, pockets and wheels for each passenger. … Chrome note: A ladies' handbag, notebook or small camera, on top of the allowance. No size given",
+  "checked": "2026-12-30",
   "status": "verified",
-  "by": "manual (apply.mjs)"
+  "by": "manual (Chrome reading)"
  },
  {
   "name": "Pakistan International Airlines",
@@ -635,10 +635,10 @@
   "combined_kg": null,
   "fareNote": "",
   "source": "https://www.airserbia.com/en/explore/services/baggage",
-  "quote": "Hand luggage Up to 8kg Personal item Up to 4kg ... Weight Dimensions up to 8 kg 40 x 23 x 55 cm (Length x Width x Height)",
-  "checked": "2026-11-13",
+  "quote": "up to 8 kg 40 x 23 x 55 cm (Length x Width x Height) … It may be placed under the seat in front of you and It should not exceed the prescribed weight up to 4kg.",
+  "checked": "2026-12-30",
   "status": "verified",
-  "by": "manual (apply.mjs)"
+  "by": "manual (Chrome reading)"
  },
  {
   "name": "Air Tahiti",
@@ -772,10 +772,10 @@
   "combined_kg": null,
   "fareNote": "",
   "source": "https://www.voeazul.com.br/us/en/your-trip/plan/luggage/carry-on-and-personal-luggage",
-  "quote": "Carry-on Luggage The maximum limit for this type of luggage is up to 115 cm (adding up all sides of the suitcase, including pockets, wheels, and handles) and up to 10kg. Height: 55 cm Width: 35 cm Length: 25 cm ... Personal Item ... up to 100 cm (adding up all sides), with no weight restriction. Height: 45 cm Width: 35 cm Length: 20 cm",
-  "checked": "2026-11-13",
+  "quote": "The maximum limit for this type of luggage is up to 115 cm (adding up all sides of the suitcase, including pockets, wheels, and handles) and up to 10kg. … The maximum limit for this type of luggage is up to 100 cm (adding up all sides), with no weight restriction. … Chrome note: 55 × 35 × 25 cm, 115 cm total, including pockets, wheels and handles … Chrome note: One, 45 × 35 × 20 cm, 100 cm total, no weight limit",
+  "checked": "2026-12-30",
   "status": "verified",
-  "by": "manual (apply.mjs)"
+  "by": "manual (Chrome reading)"
  },
  {
   "name": "Copa Airlines",
@@ -1462,26 +1462,25 @@
    "units": {
     "printed": {
      "d": [
-      "metric"
+      "metric",
+      "imperial"
      ],
      "l": null,
      "kg": [
-      "metric"
+      "metric",
+      "imperial"
      ]
     },
     "d_in": [
-     21.7,
-     13.8,
-     9.8
+     22,
+     14,
+     10
     ],
     "l_in": null,
     "lb": 22,
-    "converted": [
-     "d_in",
-     "lb"
-    ],
-    "read": "2026-11-14",
-    "from": "quote"
+    "converted": [],
+    "read": "2026-12-30",
+    "from": "page"
    }
   },
   "personal": {
@@ -1497,32 +1496,31 @@
    "units": {
     "printed": {
      "d": [
-      "metric"
+      "metric",
+      "imperial"
      ],
      "l": null,
      "kg": null
     },
     "d_in": [
-     17.7,
-     13.8,
-     7.9
+     18,
+     14,
+     8
     ],
     "l_in": null,
     "lb": null,
-    "converted": [
-     "d_in"
-    ],
-    "read": "2026-11-14",
-    "from": "quote"
+    "converted": [],
+    "read": "2026-12-30",
+    "from": "page"
    }
   },
   "combined_kg": null,
   "fareNote": "",
-  "source": "https://ayuda.avianca.com/hc/en-us/articles/13080259544219-What-is-carry-on-baggage-and-how-can-I-purchase-it",
-  "quote": "It is a small carry-on bag with a maximum weight of 10 kg and maximum dimensions of 55 × 35 × 25 cm (height, length, and width), including wheels and handles. [personal item article:] Its maximum size is 45 × 35 × 20 cm ... and it must fit under the seat in front of you.",
-  "checked": "2026-11-13",
+  "source": "https://www.avianca.com/en/my-booking/prepare-your-trip/baggage",
+  "quote": "Maximum size: 55 x 35 x 25 cm (22 × 14 × 10 in), height, length, and width, including wheels and handles. … All of our fares allow you to bring a personal item for free. … Chrome note: 10 kg (22 lb) … Chrome note: One, 45 × 35 × 20 cm (18 × 14 × 8 in), under the seat, free on every fare",
+  "checked": "2026-12-30",
   "status": "verified",
-  "by": "manual (apply.mjs)"
+  "by": "manual (Chrome reading)"
  },
  {
   "name": "Vueling",
@@ -1650,10 +1648,10 @@
   "combined_kg": null,
   "fareNote": "",
   "source": "https://www.airseychelles.com/en/travel-info/baggage-information",
-  "quote": "All hand baggage should not exceed the maximum dimensions of 55cm (height) x 40cm (width) x 20cm (depth). Baggage Allowance - Regional Flights ... Economy class Checked baggage 30 kg Hand baggage 7 kg",
-  "checked": "2026-11-13",
+  "quote": "All hand baggage should not exceed the maximum dimensions of 55cm (height) x 40cm (width) x 20cm (depth). … Acceptable hand baggage will include either a handbag, laptop bag, slim-line backpack or briefcase. … Chrome note: 7 kg in Economy and 12 kg in Business on regional flights",
+  "checked": "2026-12-30",
   "status": "verified",
-  "by": "manual (apply.mjs)"
+  "by": "manual (Chrome reading)"
  },
  {
   "name": "Mokulele Airlines",
@@ -2508,5 +2506,306 @@
   "checked": "2026-12-29",
   "status": "verified",
   "by": "manual (apply.mjs)"
+ },
+ {
+  "name": "Air Premia",
+  "region": [
+   "Asia",
+   "North America"
+  ],
+  "carryOn": {
+   "dims_cm": [
+    55,
+    40,
+    20
+   ],
+   "linear_cm": 115,
+   "weight_kg": null,
+   "units": {
+    "printed": {
+     "d": [
+      "metric",
+      "imperial"
+     ],
+     "l": [
+      "metric",
+      "imperial"
+     ],
+     "kg": null
+    },
+    "d_in": [
+     21.6,
+     15.7,
+     7.8
+    ],
+    "l_in": 45.2,
+    "lb": null,
+    "converted": [],
+    "read": "2026-11-14",
+    "from": "quote"
+   }
+  },
+  "personal": {
+   "dims_cm": [
+    50,
+    30,
+    20
+   ],
+   "linear_cm": 100,
+   "weight_kg": null,
+   "underSeatOnly": false,
+   "allowed": true,
+   "units": {
+    "printed": {
+     "d": null,
+     "l": null,
+     "kg": null
+    },
+    "d_in": [
+     19.7,
+     11.8,
+     7.9
+    ],
+    "l_in": 39.4,
+    "lb": null,
+    "converted": [
+     "d_in",
+     "l_in"
+    ],
+    "read": "2026-11-14",
+    "from": "quote"
+   }
+  },
+  "combined_kg": 10,
+  "fareNote": "",
+  "source": "https://www.airpremia.com/a/en/support/baggage/free-baggage",
+  "quote": "The total of the three dimensions must not exceed 115 cm (45.2 inches), with each dimension limited to a maximum of 55 cm (A, 21.6 inches), 40 cm (B, 15.7 inches), and 20 cm (C, 7.8 inches). … The weight is included within the carry-on baggage allowance (up to 10 kg (22 lbs)) … Chrome note: One, 100 cm total, at most 50 × 30 × 20 cm. Its weight counts within the 10 kg",
+  "checked": "2026-12-30",
+  "status": "verified",
+  "seedDiff": "Not in seed.",
+  "combinedUnits": {
+   "printed": {
+    "kg": [
+     "metric",
+     "imperial"
+    ]
+   },
+   "lb": 22,
+   "converted": [],
+   "read": "2026-12-30",
+   "from": "page"
+  },
+  "by": "manual (Chrome reading)"
+ },
+ {
+  "name": "AJet",
+  "region": [
+   "Europe",
+   "Middle East"
+  ],
+  "carryOn": {
+   "dims_cm": [
+    55,
+    40,
+    23
+   ],
+   "linear_cm": null,
+   "weight_kg": 8,
+   "units": {
+    "printed": {
+     "d": [
+      "metric"
+     ],
+     "l": null,
+     "kg": [
+      "metric"
+     ]
+    },
+    "d_in": [
+     21.7,
+     15.7,
+     9.1
+    ],
+    "l_in": null,
+    "lb": 17.6,
+    "converted": [
+     "d_in",
+     "lb"
+    ],
+    "read": "2026-11-14",
+    "from": "quote"
+   }
+  },
+  "personal": {
+   "dims_cm": [
+    40,
+    30,
+    15
+   ],
+   "linear_cm": null,
+   "weight_kg": 4,
+   "underSeatOnly": true,
+   "allowed": true,
+   "units": {
+    "printed": {
+     "d": null,
+     "l": null,
+     "kg": null
+    },
+    "d_in": [
+     15.7,
+     11.8,
+     5.9
+    ],
+    "l_in": null,
+    "lb": 8.8,
+    "converted": [
+     "d_in",
+     "lb"
+    ],
+    "read": "2026-11-14",
+    "from": "quote"
+   }
+  },
+  "combined_kg": null,
+  "fareNote": "",
+  "source": "https://ajet.com/en/corporate/rules-and-conditions/baggage",
+  "quote": "On international and Ercan flights, the Basic Package includes only one (1) bag that fits under the seat, with size and weight not exceeding 40x30x15 cm and 4 kg. … in the Ecojet, Flex, and Premium packages, one (1) cabin bag with dimensions and weight not exceeding 55x40x23 cm and 8 kg is also permitted.",
+  "checked": "2026-12-30",
+  "status": "verified",
+  "seedDiff": "Not in seed.",
+  "by": "manual (Chrome reading)"
+ },
+ {
+  "name": "Alliance Air",
+  "region": [
+   "Asia"
+  ],
+  "carryOn": {
+   "dims_cm": [
+    40,
+    30,
+    15
+   ],
+   "linear_cm": 85,
+   "weight_kg": 5,
+   "units": {
+    "printed": {
+     "d": [
+      "metric",
+      "imperial"
+     ],
+     "l": [
+      "metric"
+     ],
+     "kg": null
+    },
+    "d_in": [
+     16,
+     12,
+     6
+    ],
+    "l_in": 33.5,
+    "lb": 11,
+    "converted": [
+     "l_in",
+     "lb"
+    ],
+    "read": "2026-11-14",
+    "from": "quote"
+   }
+  },
+  "personal": {
+   "dims_cm": null,
+   "linear_cm": null,
+   "weight_kg": null,
+   "underSeatOnly": false,
+   "allowed": true
+  },
+  "combined_kg": null,
+  "fareNote": "",
+  "source": "https://plone.allianceair.in/allianceair/en/assets/policy/baggage-policy-eff-07-08-2025.pdf",
+  "quote": "Only one piece of hand baggage having maximum weight of 5kg is permitted including Laptop or Ladies purse free of charge. … In addition to one piece of cabin baggage or package, passengers will be permitted to carry one following personal item, subject to Security Regulations … Chrome note: 40 × 30 × 15 cm (16 × 12 × 6 in), 85 cm total",
+  "checked": "2026-12-30",
+  "status": "verified",
+  "seedDiff": "Not in seed.",
+  "by": "manual (Chrome reading)"
+ },
+ {
+  "name": "Belavia",
+  "region": [
+   "Europe"
+  ],
+  "carryOn": {
+   "dims_cm": [
+    55,
+    40,
+    25
+   ],
+   "linear_cm": null,
+   "weight_kg": 10,
+   "units": {
+    "printed": {
+     "d": [
+      "metric"
+     ],
+     "l": null,
+     "kg": [
+      "metric"
+     ]
+    },
+    "d_in": [
+     21.7,
+     15.7,
+     9.8
+    ],
+    "l_in": null,
+    "lb": 22,
+    "converted": [
+     "d_in",
+     "lb"
+    ],
+    "read": "2026-11-14",
+    "from": "quote"
+   }
+  },
+  "personal": {
+   "dims_cm": [
+    40,
+    30,
+    10
+   ],
+   "linear_cm": null,
+   "weight_kg": 5,
+   "underSeatOnly": false,
+   "allowed": true,
+   "units": {
+    "printed": {
+     "d": null,
+     "l": null,
+     "kg": null
+    },
+    "d_in": [
+     15.7,
+     11.8,
+     3.9
+    ],
+    "l_in": null,
+    "lb": 11,
+    "converted": [
+     "d_in",
+     "lb"
+    ],
+    "read": "2026-11-14",
+    "from": "quote"
+   }
+  },
+  "combined_kg": null,
+  "fareNote": "",
+  "source": "https://en.belavia.by/baggage/unchecked_baggage/",
+  "quote": "Must not exceed the size of 55x40x25 cm … The above additional items, unless otherwise specified, in packed form shall not exceed 5 kg in weight and 40x30x10 cm in size. … Chrome note: 10 kg in Economy, 1 piece; Business 2 pieces of 10 kg; charter flights 5 kg",
+  "checked": "2026-12-30",
+  "status": "verified",
+  "by": "manual (Chrome reading)"
  }
 ]

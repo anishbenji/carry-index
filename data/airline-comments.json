@@ -288,7 +288,7 @@
   {
     "airline": "Air Premia",
     "checked": "2026-11-13",
-    "evidence": "d8d70275bc78013ff679de6773e591a140f7c815f8f09bacc27a7e3e49c58a08",
+    "evidence": "0c253edfcbc1412e6512f28ed718d7590ffeda600b17f5599a77efd9f8b90581",
     "co": {
       "size": "Economy",
       "weight": "Wide Premium allows two 10 kg bags"
@@ -300,8 +300,8 @@
   },
   {
     "airline": "Air Serbia",
-    "checked": "2026-11-13",
-    "evidence": "0754037bc8a9e91736c23b03df831ac2cd5118218ee14f0acee4486382f84d06",
+    "checked": "2026-12-30",
+    "evidence": "bfb3d39f85032a33f7c91aab67d6531226173e0b7e48e1d6a22ab3921707e5a5",
     "co": {
       "size": "",
       "weight": ""
@@ -313,8 +313,8 @@
   },
   {
     "airline": "Air Seychelles",
-    "checked": "2026-11-13",
-    "evidence": "b90311f55308d02c7a09b117fd3e314e410c1cdd37ea52822be338236bc4dc9d",
+    "checked": "2026-12-30",
+    "evidence": "5ed73287ddcfe8d7a7fc9aa7129ba328d15dc12726a4b6a11e05a2e115ffdbfd",
     "co": {
       "size": "regional flights",
       "weight": ""
@@ -391,8 +391,8 @@
   },
   {
     "airline": "AJet",
-    "checked": "2026-11-13",
-    "evidence": "ceb87e9bd71585fbec045d6dfcee0389199364feff03d00f7a403fbce3eac617",
+    "checked": "2026-12-30",
+    "evidence": "141af39252094c18e1828a19bc1f2742fb0d580bbcd74705a21e7de60aa67eb3",
     "co": {
       "size": "not on International Basic",
       "weight": ""
@@ -443,8 +443,8 @@
   },
   {
     "airline": "Alliance Air",
-    "checked": "2026-11-13",
-    "evidence": "d933f36deb09c48c88788579a28daeee046de06588fe33ea403e9bcba398a24c",
+    "checked": "2026-12-30",
+    "evidence": "9f90fe1d8d191924dd14a0dd976d21eff856c10a269ef3e9edfc55c574fadccd",
     "co": {
       "size": "laptop counts too",
       "weight": "Charges apply above 5 kg"
@@ -535,7 +535,7 @@
   {
     "airline": "Avianca",
     "checked": "2026-11-13",
-    "evidence": "004c7c8d88201e83de94efcf01cb2727b8df50799f8a39a1c2f38b3456b3fa86",
+    "evidence": "c34b113786a18ca59ef12583c479724995768c863433eac8ea2b1ac3530e6254",
     "co": {
       "size": "not on Basic",
       "weight": ""
@@ -560,8 +560,8 @@
   },
   {
     "airline": "Azul",
-    "checked": "2026-11-13",
-    "evidence": "5e33e0fa328c7083576700bb59cef2ab208543cf74105c147f205d9506d410de",
+    "checked": "2026-12-30",
+    "evidence": "dd9321e6c408270114241d81a74e7d9eb44b8912b6c7d997f1ac0be4d4cc9a6d",
     "co": {
       "size": "",
       "weight": ""
@@ -586,8 +586,8 @@
   },
   {
     "airline": "Bangkok Airways",
-    "checked": "2026-11-13",
-    "evidence": "507143719607c3c91e097b782f58772cad132f28f5bde9f29d00f633c100804b",
+    "checked": "2026-12-30",
+    "evidence": "9798a0823b7af67849d229b8b983a4397ef7ccd28e55d1fff126cbb8890e3c18",
     "co": {
       "size": "Airbus 319/320 only",
       "weight": ""
@@ -612,8 +612,8 @@
   },
   {
     "airline": "Belavia",
-    "checked": "2026-11-13",
-    "evidence": "61eb62c90b8b5f35fd6f3d72b29c2b6ed567a6f9ca3ab483ec2fb30c06c73461",
+    "checked": "2026-12-30",
+    "evidence": "f76d1ded07952b4f92f2e87492bf24fcd7ce190da1118c82827876b644e4e3e8",
     "co": {
       "size": "",
       "weight": ""
@@ -625,8 +625,8 @@
   },
   {
     "airline": "Biman Bangladesh",
-    "checked": "2026-11-13",
-    "evidence": "8d644b63028fb5d0bbed361a99f24b6635c5c6c7f7ee3a40849a3a57ad926b98",
+    "checked": "2026-12-30",
+    "evidence": "da88701961d92dbd8b8c23b00e7b641f877da3c7f229ed2401aba3c691c85e27",
     "co": {
       "size": "Economy",
       "weight": ""
