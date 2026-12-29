@@ -50,7 +50,7 @@ variants:
       kind: product-page
       affiliate_url: null
     fabric:
-      shell: [polyester-400d-recycled]
+      shell: [polyester-400d]
       shell_as_written: Sustainable 400D Ripstop Polyester
       base: 1680D Abrasion-resistant Polyester
       base_material: polyester-1680d
@@ -73,10 +73,10 @@ variants:
     price: {amount: 99.99, currency: USD, seller: tomtoc}
     warranty: 1 year, or 2 years if the bag is registered.
     colourways:
-      - {name: Green, shell: polyester-400d-recycled}
-      - {name: Gray, shell: polyester-400d-recycled}
-      - {name: Black, shell: polyester-400d-recycled}
-      - {name: Dark Blue, shell: polyester-400d-recycled}
+      - {name: Green, shell: polyester-400d}
+      - {name: Gray, shell: polyester-400d}
+      - {name: Black, shell: polyester-400d}
+      - {name: Dark Blue, shell: polyester-400d}
     notes:
       weight_g: Earlier listings (Pack Hacker, Booked It Travel) cited 2.36 lb (1.07 kg); live maker page states 2.47 lbs (1.12 kg). Nomads Nation listed 2.6 lb (1.18 kg).
     checks:

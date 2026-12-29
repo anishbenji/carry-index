@@ -51,7 +51,7 @@ model:
     source: pack-hacker-pioneer-global-pouch-xl
 variants:
   - id: pioneer-carry-global-pouch-xl-baby-ballistic
-    name: Global Pouch XL Baby Ballistic
+    name: Global Pouch XL
     short_name: Baby Ballistic
     page: pioneer-carry-global-pouch-xl
     link:

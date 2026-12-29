@@ -4,7 +4,7 @@ model:
   label: Travel Pack 4 Remix
   family: Travel Pack 4
   category: backpack
-  sub_styles: [travel-pack, daypack]
+  sub_styles: [travel-pack]
   carry_modes: [backpack_straps, hand]
   use: [edc, travel]
   build_class: structured

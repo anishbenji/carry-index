@@ -53,7 +53,7 @@ variants:
       kind: product-page
       affiliate_url: null
     fabric:
-      shell: [polyester-400d-recycled]
+      shell: [polyester-400d]
       shell_as_written: Sustainable 400D Ripstop Polyester
       base: 1680D Abrasion-resistant Polyester
       base_material: polyester-1680d
@@ -76,10 +76,10 @@ variants:
     price: {amount: 89.99, currency: USD, seller: tomtoc}
     warranty: 1 year, or 2 years if the bag is registered.
     colourways:
-      - {name: Black, shell: polyester-400d-recycled}
-      - {name: Gray, shell: polyester-400d-recycled}
-      - {name: Green, shell: polyester-400d-recycled}
-      - {name: Dark Blue, shell: polyester-400d-recycled}
+      - {name: Black, shell: polyester-400d}
+      - {name: Gray, shell: polyester-400d}
+      - {name: Green, shell: polyester-400d}
+      - {name: Dark Blue, shell: polyester-400d}
     notes:
       weight_g: Pack Hacker text states 2.09 lb (950 g) and spec box 2.2 lb (1 kg); Nomads Nation lists 2.3 lb (1.04 kg).
       fabric: Nomads Nation refers to the shell as ripstop nylon; maker page and gallery cards state 400D ripstop polyester with 1680D polyester base.
@@ -329,7 +329,6 @@ claims:
     basis: review
     sources: [pack-hacker-tomtoc-navigator-t66-liteway-28l, nomads-nation-tomtoc-navigator-t66-liteway]
     observed_on: [tomtoc-navigator-t66-liteway-28l-ripstop]
-    applies_to: [tomtoc-navigator-t66-liteway-28l-ripstop]
     status: approved
     source_notes:
       - source: pack-hacker-tomtoc-navigator-t66-liteway-28l
